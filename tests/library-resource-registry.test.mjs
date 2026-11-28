@@ -256,6 +256,21 @@ assert.equal(favoritePage.items.length, 1, "Referências favoritas devem ser res
 assert.equal(favoritePage.items[0].reference.uuid, "Scene.xyz");
 assert.equal(favoritePage.hasMore, false);
 
+const favoriteQualified = await foundryProvider.list({
+  kind: "document",
+  ids: ["Scene.xyz"],
+  query: "source:world tag:world type:scenes folder:cenas name:sala"
+});
+assert.equal(favoriteQualified.total, 1,
+  "Referenced Foundry documents must apply the same structured query as catalog pages.");
+const favoriteExcluded = await foundryProvider.list({
+  kind: "document",
+  ids: ["Scene.xyz"],
+  query: "name:inexistente"
+});
+assert.equal(favoriteExcluded.total, 0,
+  "A referenced Foundry resource must not bypass the active text query.");
+
 const registry = createLibraryResourceRegistry();
 registry.register(nexusProvider);
 registry.register(foundryProvider);
@@ -301,6 +316,17 @@ const referencedPage = await registry.list({
 });
 assert.equal(referencedPage.items.length, 2, "A consulta por referências deve buscar itens de qualquer posição do catálogo.");
 assert.deepEqual(referencedPage.items.map(item => item.providerId).sort(), ["foundry-documents", "nexus-library"]);
+
+const filteredFoundryReference = await registry.list({
+  query: "source:world tag:world type:scenes name:sala",
+  references: [{ providerId: "foundry-documents", id: "Scene.xyz" }]
+});
+assert.equal(filteredFoundryReference.total, 1);
+const excludedFoundryReference = await registry.list({
+  query: "name:inexistente",
+  references: [{ providerId: "foundry-documents", id: "Scene.xyz" }]
+});
+assert.equal(excludedFoundryReference.total, 0);
 
 const brokenRegistry = createLibraryResourceRegistry();
 brokenRegistry.register({
