@@ -113,10 +113,17 @@ export async function resolveLibrarySmartViewPage({
   }
   const orderedKeys = [...new Set((Array.isArray(keys) ? keys : []).map(String).filter(Boolean))];
   const size = Math.min(PAGE_SIZE, Math.max(1, Math.floor(Number(pageSize) || PAGE_SIZE)));
+  const errors = [];
+  const errorSnapshot = () => [...new Map(errors.map(error => [
+    String(error?.providerId ?? "") + ":" + String(error?.message ?? error),
+    error
+  ])).values()];
   const listBatch = async (keyBatch, limit) => {
     const references = keyBatch.map(getLibraryCatalogPreferenceReference).filter(Boolean);
-    if (!references.length) return { items: [], total: 0 };
-    return registry.list({ ...filters, references, limit });
+    if (!references.length) return { items: [], total: 0, errors: [] };
+    const page = await registry.list({ ...filters, references, limit });
+    if (Array.isArray(page?.errors)) errors.push(...page.errors);
+    return page;
   };
 
   let total;
@@ -130,7 +137,8 @@ export async function resolveLibrarySmartViewPage({
       items: orderedKeys.map(key => byKey.get(key)).filter(Boolean),
       total: Math.max(0, Number(page?.total) || 0),
       hasMore: false,
-      cursor: { smartOffset: orderedKeys.length }
+      cursor: { smartOffset: orderedKeys.length },
+      errors: errorSnapshot()
     };
   } else {
     total = 0;
@@ -142,7 +150,7 @@ export async function resolveLibrarySmartViewPage({
   }
 
   if (total === 0 || Number(loadedCount) >= total) {
-    return { items: [], total, hasMore: false, cursor: { smartOffset: orderedKeys.length } };
+    return { items: [], total, hasMore: false, cursor: { smartOffset: orderedKeys.length }, errors: errorSnapshot() };
   }
 
   let scanOffset = Math.min(orderedKeys.length, Math.max(0, Math.floor(Number(offset) || 0)));
@@ -160,7 +168,8 @@ export async function resolveLibrarySmartViewPage({
     items,
     total,
     hasMore: scanOffset < orderedKeys.length && Number(loadedCount) + items.length < total,
-    cursor: { smartOffset: scanOffset }
+    cursor: { smartOffset: scanOffset },
+    errors: errorSnapshot()
   };
 }
 
@@ -1207,13 +1216,18 @@ export function createLibraryCatalogExplorer({
     detailFavorite.append(makeElement("i", favoriteIsActive ? "fa-solid fa-star" : "fa-regular fa-star"));
     detailFavorite.addEventListener("click", async () => {
       let active = false;
-      await savePreferences(current => {
-        active = current.favorites.includes(favoriteKey);
-        const favorites = active
-          ? current.favorites.filter(item => item !== favoriteKey)
-          : [favoriteKey, ...current.favorites].slice(0, 500);
-        return { ...current, favorites };
-      });
+      try {
+        await savePreferences(current => {
+          active = current.favorites.includes(favoriteKey);
+          const favorites = active
+            ? current.favorites.filter(item => item !== favoriteKey)
+            : [favoriteKey, ...current.favorites].slice(0, 500);
+          return { ...current, favorites };
+        });
+      } catch (error) {
+        detail.append(makeElement("p", "nexus-library-empty", "Não foi possível atualizar os favoritos: " + error.message));
+        return;
+      }
       detailFavorite.classList.toggle("is-favorite", !active);
       detailFavorite.setAttribute("aria-pressed", String(!active));
       detailFavorite.setAttribute("aria-label", active ? "Adicionar aos favoritos" : "Remover dos favoritos");
@@ -1580,9 +1594,10 @@ export function createLibraryCatalogExplorer({
               : null;
     let page;
     if (smartKeys) {
-      page = await resolveLibrarySmartViewPage({
-        registry,
-        keys: smartKeys,
+      try {
+        page = await resolveLibrarySmartViewPage({
+          registry,
+          keys: smartKeys,
         offset: smartOffset,
         pageSize: PAGE_SIZE,
         loadedCount: currentResources.length,
@@ -1595,22 +1610,29 @@ export function createLibraryCatalogExplorer({
           tags: currentTag === "all" ? [] : [currentTag],
           origin: currentOrigin
         },
-        isCurrent: () => version === renderRequestVersion
-      });
+          isCurrent: () => version === renderRequestVersion
+        });
+      } catch (error) {
+        page = { items: [], total: 0, hasMore: false, cursor: { smartOffset: smartKeys.length }, errors: [{ message: String(error?.message ?? error) }] };
+      }
       if (!page) return;
       smartOffset = page.cursor.smartOffset;
       smartTotal = page.total;
     } else {
-      page = await registry.list({
-        query: currentQuery,
-        kind: currentKind,
-        type: currentType,
-        limit: PAGE_SIZE,
-        cursor,
-        compendiumIds: currentCompendiumIds,
-        tags: currentTag === "all" ? [] : [currentTag],
-        origin: currentOrigin
-      });
+      try {
+        page = await registry.list({
+          query: currentQuery,
+          kind: currentKind,
+          type: currentType,
+          limit: PAGE_SIZE,
+          cursor,
+          compendiumIds: currentCompendiumIds,
+          tags: currentTag === "all" ? [] : [currentTag],
+          origin: currentOrigin
+        });
+      } catch (error) {
+        page = { items: [], total: 0, hasMore: false, cursor: {}, errors: [{ message: String(error?.message ?? error) }] };
+      }
     }
     if (version !== renderRequestVersion) return;
 
@@ -1724,7 +1746,7 @@ export function createLibraryCatalogExplorer({
     for (const resource of visible) container.append(renderResourceCard(resource, preferences));
     if (!visible.length && !folderEntries.length) {
       const message = page.errors?.length
-        ? "Algumas fontes da Biblioteca não puderam ser consultadas."
+        ? "Não foi possível consultar a Biblioteca: " + String(page.errors[0]?.message ?? page.errors[0])
         : currentSmartView === "favorites" ? "Nenhum favorito nesta página do catálogo."
           : currentSmartView === "recent" ? "Nenhum item recente nesta página do catálogo."
             : "Nenhum recurso corresponde à pesquisa.";
