@@ -14,6 +14,7 @@ import {
   toggleLibraryCollectionResource,
   removeLibraryCollection,
   normalizeLibraryPreferences,
+  updateLibraryPreferences,
   ensureLibraryDefaultFolders,
   createLibraryShortcut,
   removeLibraryShortcut,
@@ -162,4 +163,62 @@ test("duplicar pasta copia apenas a hierarquia organizacional", () => {
   assert.equal(copiedChild.name, "Tokens");
   assert.equal(copied.preferences.assignments["media:image-1"], "source-child");
   assert.equal(copied.preferences.folders.length, 4);
+});
+
+
+test("gravações concorrentes de preferências aplicam atualizações sobre o snapshot mais recente", async () => {
+  const user = {
+    stored: createEmptyLibraryPreferences(),
+    writes: 0,
+    getFlag(scope, key) {
+      assert.equal(scope, "nexus");
+      assert.equal(key, "libraryPreferences");
+      return this.stored;
+    },
+    async setFlag(scope, key, value) {
+      this.writes++;
+      await new Promise(resolve => setTimeout(resolve, this.writes === 1 ? 10 : 0));
+      this.stored = value;
+      return value;
+    }
+  };
+
+  await Promise.all([
+    updateLibraryPreferences(user, current => ({
+      ...current,
+      favorites: ["nexus-library:components:health"]
+    })),
+    updateLibraryPreferences(user, current => ({
+      ...current,
+      recent: ["foundry-documents:Actor.abc"]
+    }))
+  ]);
+
+  assert.deepEqual(user.stored.favorites, ["nexus-library:components:health"]);
+  assert.deepEqual(user.stored.recent, ["foundry-documents:Actor.abc"]);
+  assert.equal(user.writes, 2);
+});
+
+test("uma falha de persistência não bloqueia atualizações posteriores de preferências", async () => {
+  const user = {
+    stored: createEmptyLibraryPreferences(),
+    failNextWrite: true,
+    getFlag() { return this.stored; },
+    async setFlag(scope, key, value) {
+      if (this.failNextWrite) {
+        this.failNextWrite = false;
+        throw new Error("falha simulada");
+      }
+      this.stored = value;
+      return value;
+    }
+  };
+
+  await assert.rejects(
+    updateLibraryPreferences(user, current => ({ ...current, favorites: ["item:a"] })),
+    /falha simulada/
+  );
+  await updateLibraryPreferences(user, current => ({ ...current, recent: ["item:b"] }));
+  assert.deepEqual(user.stored.favorites, []);
+  assert.deepEqual(user.stored.recent, ["item:b"]);
 });
