@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel } from "../scripts/library/catalog-explorer.js";
+import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, resolveLibrarySmartViewPage, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel } from "../scripts/library/catalog-explorer.js";
 
 assert.equal(
   getLibraryCatalogResourceKey({
@@ -221,3 +221,71 @@ assert.equal(monospacePreview.kind, "font");
 assert.equal(monospacePreview.family, "ui-monospace, SFMono-Regular, Consolas, monospace");
 assert.equal(monospacePreview.sample, "Lorem ipsum dolor sit amet",
   "Font specimens must use the resolved font family for both Aa and the longer sample.");
+
+
+test("smart views paginate by matching resources and preserve the stored key order", async () => {
+  const matchingIds = new Set(["item-0", "item-17", "item-34", "item-51", "item-68"]);
+  const calls = [];
+  const registry = {
+    async list({ references, limit }) {
+      calls.push({ references: references.length, limit });
+      const items = references.map(reference => {
+        const id = String(reference.id).split(":").at(-1);
+        if (!matchingIds.has(id)) return null;
+        return {
+          providerId: "nexus-library",
+          id,
+          name: id,
+          reference: { providerId: "nexus-library", collection: "components", id }
+        };
+      }).filter(Boolean);
+      return { items: items.slice(0, limit), total: items.length };
+    }
+  };
+  const keys = Array.from({ length: 75 }, (_, index) => "components:item-" + index);
+  const first = await resolveLibrarySmartViewPage({ registry, keys, pageSize: 3 });
+  assert.deepEqual(first.items.map(item => item.id), ["item-0", "item-17", "item-34"]);
+  assert.equal(first.total, 5);
+  assert.equal(first.hasMore, true);
+  assert.equal(first.cursor.smartOffset, 36);
+
+  const countCallsBeforeNextPage = calls.filter(call => call.limit === 1).length;
+  const second = await resolveLibrarySmartViewPage({
+    registry,
+    keys,
+    offset: first.cursor.smartOffset,
+    pageSize: 3,
+    loadedCount: first.items.length,
+    knownTotal: first.total
+  });
+  assert.deepEqual(second.items.map(item => item.id), ["item-51", "item-68"]);
+  assert.equal(second.total, 5);
+  assert.equal(second.hasMore, false);
+  assert.equal(calls.filter(call => call.limit === 1).length, countCallsBeforeNextPage,
+    "Loading another page must reuse the already calculated smart-view total.");
+});
+
+test("smart-view totals count reference collections in bounded batches", async () => {
+  const calls = [];
+  const registry = {
+    async list({ references, limit }) {
+      calls.push({ count: references.length, limit });
+      const items = references.map(reference => {
+        const id = String(reference.id).split(":").at(-1);
+        return {
+          providerId: "nexus-library",
+          id,
+          name: id,
+          reference: { providerId: "nexus-library", collection: "components", id }
+        };
+      });
+      return { items: items.slice(0, limit), total: items.length };
+    }
+  };
+  const keys = Array.from({ length: 601 }, (_, index) => "components:item-" + index);
+  const page = await resolveLibrarySmartViewPage({ registry, keys, pageSize: 30 });
+  assert.equal(page.total, 601);
+  assert.equal(page.items.length, 30);
+  assert.equal(page.hasMore, true);
+  assert.deepEqual(calls.filter(call => call.limit === 1).map(call => call.count), [500, 101]);
+});
