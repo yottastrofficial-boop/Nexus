@@ -82,3 +82,86 @@ Correções críticas e de alta prioridade realizadas na branch `fix/critical-hi
 - Comparar APIs efetivamente utilizadas com o Foundry VTT 14.360.
 
 Este registro descreve somente mudanças já realizadas e verificações ainda pendentes; não declara a release pronta.
+
+---
+
+# Registro de estabilização — 2026-11-28
+
+## Base e escopo
+
+- Base: NEXUS `1.0.0.143`, derivada da `main` sem alterar a release publicada.
+- Branch: `stabilization/v1.0.0.143-20261128`.
+- PR de trabalho: #125, mantido em rascunho.
+- Escopo: Biblioteca, preferências, serviços, cache de mídia, acessibilidade e documentação.
+
+## Correções implementadas nesta rodada
+
+1. **Pesquisa estruturada unificada**
+   - O provedor NEXUS reutiliza o parser compartilhado.
+   - O Foundry disponibiliza origem e classificações derivadas ao parser.
+   - Consultas em referências salvas também respeitam os qualificadores; documentos referenciados não ignoram mais a pesquisa.
+   - Busca por texto livre continua indexando etiquetas.
+
+2. **Persistência atômica de preferências**
+   - Adiciona atualização funcional serializada por usuário.
+   - Cada gravação lê o snapshot mais recente antes de aplicar a mutação.
+   - Explorer e Application migrados para atualizadores funcionais.
+   - Testes cobrem gravações concorrentes e recuperação após falha.
+
+3. **Paginação e totais das visões inteligentes**
+   - Totais são calculados após filtros, em lotes limitados de referências.
+   - Páginas percorrem referências até preencher a página com resultados correspondentes.
+   - A ordem armazenada de favoritos/Recentes é preservada na resolução.
+   - Erros dos provedores são propagados para estados vazios acionáveis.
+
+4. **Recentes**
+   - A ordenação padrão mantém a ordem cronológica persistida, do mais recente para o mais antigo.
+
+5. **Inspector e seleção**
+   - Requisições antigas são invalidadas ao selecionar pastas, alterar seleção múltipla, trocar resultados ou desmontar o Explorer.
+   - Falha ao registrar o histórico não impede a abertura do recurso.
+   - Seleções obsoletas são removidas quando uma nova página substitui o catálogo; a seleção é mantida durante paginação incremental.
+
+6. **Registro de serviços e diagnósticos**
+   - Falhas de inicialização permanecem consultáveis após a instância falha ser removida.
+   - O diagnóstico informa estado e mensagem de erro.
+   - Uma nova inicialização bem-sucedida limpa a falha anterior.
+
+7. **Cache de mídia**
+   - Blobs maiores que o limite não são armazenados.
+   - O total retornado representa bytes reais, sem mascarar ultrapassagens.
+   - Testes cobrem rejeição de arquivos excessivos e descarte de entradas antigas.
+
+8. **Ciclo de vida e acessibilidade**
+   - Explorer possui descarte explícito dos listeners delegados.
+   - A Application descarta o Explorer e listeners de raiz em remount/close.
+   - Abas do Inspector suportam setas, Home e End.
+   - Menus contextuais suportam navegação por teclado e restauração de foco.
+
+9. **Documentação e regressões**
+   - Corrigidas referências a um adaptador de ficha e a uma folha CSS que não existem na árvore atual.
+   - Ampliados testes de pesquisa, preferências, smart views, seleção, listeners, teclado, serviços e cache.
+
+## Preservação
+
+- Nenhuma regra, fórmula ou mecânica do RPG foi alterada.
+- Nenhum identificador persistente ou formato de dados foi migrado.
+- Nenhuma gravação foi executada em dados reais de usuários.
+- `main` e a release `1.0.0.143` permanecem inalteradas.
+- Nenhuma release foi publicada.
+
+## Validação automatizada
+
+- `Validate NEXUS`: aprovado no commit `f047839`.
+- `Validate and Release`: aprovado no commit `f047839`; publicação não executada por se tratar de branch de PR.
+- Os testes de regressão adicionados nesta rodada passaram no CI.
+
+## Pendências deliberadamente não executadas
+
+1. **Integração do cache ao processamento de mídia:** o cache está disponível como serviço lazy, mas o pipeline atual não define um contrato uniforme de saída Blob para todas as operações. Integrar sem esse contrato poderia alterar tipos de retorno e compatibilidade. Reavaliar quando houver um fluxo de mídia derivada que possa ser cacheado com segurança.
+2. **Modularização do Catalog Explorer e Library Application:** adiada até a validação funcional da versão. A extração de controladores/renderers é melhoria estrutural, não correção necessária para o conjunto de bugs atual.
+3. **Consolidação CSS:** adiada. As folhas atuais foram mapeadas; remover cascatas antes de capturas de referência e testes visuais teria risco desnecessário.
+4. **Validação manual no Foundry VTT 14 build 360:** ainda pendente. CI não substitui testes de abertura/fechamento, persistência, busca, seleção, Inspector, compêndios e interação com outros módulos em uma instância real.
+
+Este registro não declara a versão estável enquanto a validação manual no Foundry permanecer pendente.
+
