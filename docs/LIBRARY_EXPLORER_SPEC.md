@@ -28,7 +28,7 @@ A Biblioteca é um explorador universal de conteúdos reutilizáveis. Coleções
 - **Ordenação:** pastas aparecem primeiro em A–Z e, em seguida, os recursos em A–Z; a ordenação padrão não exige um seletor de pastas.
 - **Visualização:** grade e lista compartilham os mesmos controles e padrões de cartão.
 
-As visões Todos os itens, Favoritos e Recentes agregam conteúdo salvo. Os elementos padrão do catálogo continuam disponíveis na área Elementos disponíveis; não são convertidos artificialmente em definições pessoais.
+As visões Todos os itens, Favoritos e Recentes agregam conteúdo salvo. Recentes mantém a ordem cronológica do registro (mais recente primeiro) quando a ordenação padrão está ativa. Os elementos padrão do catálogo continuam disponíveis na área Elementos disponíveis; não são convertidos artificialmente em definições pessoais.
 
 ## Contrato de pesquisa
 
