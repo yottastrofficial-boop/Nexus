@@ -57,3 +57,44 @@ O harness `tools/foundry-testing` inclui `sidebar-diagnostic.spec.js`, que captu
 - [ ] Confirmar que a largura padrão da sidebar não foi alterada.
 - [ ] Repetir em tema claro, escuro e alto contraste, no Foundry VTT 14 build 360.
 - [ ] Não considerar a etapa validada apenas pela aprovação do CI; anexar captura real do cliente Foundry.
+
+## Roteiro manual de estabilidade — Biblioteca Universal (V14)
+
+**Escopo:** validar os fluxos alterados na estabilização 1.0.0.143 diretamente no Foundry VTT 14 build 360. Este roteiro é manual; não requer Playwright, automação de navegador ou alteração na campanha principal.
+
+### Preparação segura
+
+- [ ] Usar uma instalação Foundry VTT 14 build 360 com a branch/pacote candidato instalado.
+- [ ] Criar ou selecionar um mundo descartável com NEXUS e entrar como GM.
+- [ ] Confirmar a versão carregada em `game.system.version`.
+- [ ] Registrar o estado inicial de `game.nexus.getDiagnostics()` e do console.
+- [ ] Criar somente recursos de teste identificáveis (por exemplo, prefixo `TESTE ESTABILIDADE`); não importar dados reais.
+- [ ] Manter uma lista dos recursos criados para removê-los ao final.
+
+### Casos de teste
+
+| ID | Ação | Resultado esperado |
+|---|---|---|
+| LIB-M01 | Abrir a Biblioteca, fechar e abrir novamente; repetir após alternar para outra janela. | Uma única janela da Biblioteca; sem duplicação, overlay preso ou listener repetido. |
+| LIB-M02 | Pesquisar um recurso NEXUS por nome e texto livre; repetir com `name:`, `type:`, `folder:` e `tag:`. | Resultados coerentes com o campo; texto livre continua encontrando etiquetas; acentos e maiúsculas não alteram indevidamente a correspondência. |
+| LIB-M03 | Pesquisar documentos do mundo e de um compêndio visível usando `source:world` e `source:compendium`; combinar com `type:`, `folder:`, `tag:` e uma frase entre aspas. | Qualificadores combinam por AND e a origem distingue mundo de compêndio. Compêndios não solicitados não são indexados automaticamente. |
+| LIB-M04 | Usar exclusão como `-tag:...` e combinar dois qualificadores positivos. | Recursos excluídos não aparecem; todos os termos positivos precisam corresponder. |
+| LIB-M05 | Adicionar e remover favoritos; abrir recursos diferentes e consultar Recentes na ordenação padrão. | Favoritos persistem; Recentes apresenta o último recurso aberto primeiro. Outras ordenações explícitas continuam funcionando. |
+| LIB-M06 | Em rápida sucessão, alterar uma pasta e favoritar outro recurso; fechar e reabrir a Biblioteca. | As duas alterações persistem; uma gravação não sobrescreve a outra. |
+| LIB-M07 | Selecionar um recurso e imediatamente selecionar outro ou uma pasta. | O Inspector termina mostrando somente o alvo atual; detalhes antigos não substituem a seleção mais recente. |
+| LIB-M08 | Selecionar vários recursos com Ctrl/Cmd e Shift; depois trocar a pesquisa ou a visão. | A seleção múltipla corresponde aos recursos visíveis e não mantém alvos obsoletos para ações em lote. |
+| LIB-M09 | Navegar pelas abas do Inspector com setas, Home e End; abrir menu contextual e navegar com setas, Home e End; fechar com Esc. | Foco acompanha a seleção, Esc fecha o menu e o foco retorna ao elemento anterior. |
+| LIB-M10 | Alternar Grade/Lista, abrir detalhes, mudar de visão inteligente e carregar páginas adicionais. | Contadores correspondem aos filtros ativos; paginação não cria páginas vazias quando ainda há resultados correspondentes. |
+| LIB-M11 | Abrir duas fichas e a Biblioteca, alternar entre elas e fechar a Biblioteca. | Nenhuma ficha perde estado; a Biblioteca fecha sem deixar listeners ou controles presos. |
+| LIB-M12 | Consultar `game.nexus.getDiagnostics()` antes e depois de abrir a Biblioteca. | Diagnóstico é somente leitura; serviços não relacionados não são inicializados apenas pela consulta. |
+
+### Critérios de aprovação
+
+- [ ] Todos os casos aplicáveis aprovados, sem exceções silenciosas.
+- [ ] Nenhum erro novo no console atribuído ao NEXUS.
+- [ ] Nenhuma alteração inesperada em Actors, layouts, componentes ou dados persistentes.
+- [ ] Recursos temporários removidos e mundo descartável mantido isolado.
+- [ ] Registrar versão do Foundry, versão NEXUS, resultado por ID e capturas dos casos com falha.
+
+**Regra de bloqueio:** qualquer falha em LIB-M01 a LIB-M10 impede a integração da PR. Falhas em LIB-M11 ou LIB-M12 também precisam ser investigadas antes de declarar a estabilização concluída. CI aprovado, isoladamente, não substitui este roteiro.
+
