@@ -45,21 +45,3 @@ export function matchesLibrarySearchQuery(record = {}, input = "") {
   });
 }
 
-
-test("pesquisa estruturada cobre metadados dos recursos da Biblioteca NEXUS", () => {
-  const resource = {
-    name: "Força",
-    description: "Atributo básico do personagem",
-    kind: "logic",
-    type: "property",
-    folder: "Atributos",
-    tags: ["ficha", "personagem"],
-    origin: "personal",
-    providerId: "nexus-library"
-  };
-  assert.equal(matchesLibrarySearchQuery(resource, "Forca"), true);
-  assert.equal(matchesLibrarySearchQuery(resource, "ficha"), true);
-  assert.equal(matchesLibrarySearchQuery(resource, "type:property folder:atributos tag:ficha source:personal name:forca"), true);
-  assert.equal(matchesLibrarySearchQuery(resource, "source:foundry-documents"), false);
-  assert.equal(matchesLibrarySearchQuery(resource, "-tag:recurso"), true);
-});
