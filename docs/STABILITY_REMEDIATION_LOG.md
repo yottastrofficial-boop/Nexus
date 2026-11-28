@@ -163,8 +163,8 @@ Este registro descreve somente mudanças já realizadas e verificações ainda p
 
 ## Validação automatizada
 
-- `Validate NEXUS`: aprovado no HEAD `518cf438f6ce387051b936fb9122d2ed7015e538` (workflow `46203510474`).
-- `Validate and Release`: aprovado no mesmo HEAD (workflow `46203510462`); pacote 1.0.0.144 construído, ZIP verificado e artefato enviado. A etapa de publicação foi ignorada corretamente por se tratar de PR.
+- `Validate NEXUS`: aprovado no HEAD `04f411d8b379f1c5dec6938dc178e4ca6558ac63` (workflow `46203584571`).
+- `Validate and Release`: aprovado no mesmo HEAD (workflow `46203584548`); pacote 1.0.0.144 construído, ZIP verificado e artefato enviado. A etapa de publicação foi ignorada corretamente por se tratar de PR.
 - Verificação de sintaxe: 73/73 arquivos.
 - Suíte automatizada: 55/55 arquivos de teste aprovados.
 - Nenhum teste Playwright foi adicionado ou executado; o roteiro funcional do Foundry permanece manual.
