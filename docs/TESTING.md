@@ -8,7 +8,7 @@ Complementar as validações estáticas e unitárias do CI com testes funcionais
 
 1. **Validação estática (CI):** sintaxe, manifesto, imports, templates, CSS, empacotamento e contratos de regressão.
 2. **Testes unitários:** funções puras, migrações, normalização, merge e cálculos sem depender do Foundry.
-3. **Testes funcionais locais:** Playwright controla uma instância real do Foundry e verifica inicialização, permissões, criação de documentos e renderização da ficha.
+3. **Testes funcionais locais:** cenários executados em uma instalação real do Foundry, com roteiro manual reproduzível e evidências registradas. Não dependem de Playwright.
 4. **Validação manual:** inspeção visual, responsividade, usabilidade e cenários que exigem julgamento humano.
 
 ## Executar o Testing Bridge
@@ -38,7 +38,6 @@ O smoke test atual confirma inicialização, mundo correto, sistema NEXUS, sess�
 - Mídia e comportamento em diferentes resoluções.
 - Duas fichas/janelas e concorrência de gravação.
 - Atualização sobre a versão anterior preservando Actors e layouts.
-- Biblioteca Universal: abertura/fechamento, pesquisa estruturada, alternância Grade/Lista, visões inteligentes, Inspector, compêndios, seleção e persistência de preferências.
 
 
 ## Diagnóstico funcional do sidebar V14
