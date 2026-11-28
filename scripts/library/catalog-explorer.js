@@ -1638,7 +1638,6 @@ export function createLibraryCatalogExplorer({
       }
       return compareText(left.name ?? left.title ?? left.label, right.name ?? right.title ?? right.label);
     });
-    }
 
     const folderEntries = currentSmartView === "all" &&
       (Boolean(currentFolder) || (currentKind === "all" && currentType === "all"))
