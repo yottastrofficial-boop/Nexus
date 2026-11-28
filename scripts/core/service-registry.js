@@ -11,6 +11,7 @@ const VALID_SERVICE_NAME = /^[a-z][a-z0-9]*(?:[.-][a-z0-9]+)*$/i;
 export function createNexusServiceRegistry({ context = {}, logger = console } = {}) {
   const definitions = new Map();
   const instances = new Map();
+  const failures = new Map();
   const resolving = new Set();
   const creationOrder = [];
   let disposed = false;
@@ -34,7 +35,10 @@ export function createNexusServiceRegistry({ context = {}, logger = console } = 
     if (definitions.has(key) && !replace) throw new Error("Serviço já registrado: " + key);
     const deps = [...new Set(dependencies.map(assertName))];
     definitions.set(key, { key, factory, dependencies: deps, dispose });
-    if (replace) instances.delete(key);
+    if (replace) {
+      instances.delete(key);
+      failures.delete(key);
+    }
     return api;
   };
 
@@ -47,6 +51,7 @@ export function createNexusServiceRegistry({ context = {}, logger = console } = 
     }
     if (definitions.has(key) && !replace) throw new Error("Serviço já registrado: " + key);
     definitions.set(key, { key, factory: () => value, dependencies: [], dispose });
+    failures.delete(key);
     instances.set(key, { value, promise: Promise.resolve(value), state: "ready", error: null });
     if (!creationOrder.includes(key)) creationOrder.push(key);
     return value;
@@ -114,11 +119,13 @@ export function createNexusServiceRegistry({ context = {}, logger = console } = 
         if (value === undefined) throw new Error("A fábrica retornou undefined para o serviço: " + key);
         entry.value = value;
         entry.state = "ready";
+        failures.delete(key);
         if (!creationOrder.includes(key)) creationOrder.push(key);
         return value;
       } catch (error) {
         entry.state = "failed";
         entry.error = error;
+        failures.set(key, error);
         instances.delete(key);
         throw error;
       } finally {
@@ -152,9 +159,11 @@ export function createNexusServiceRegistry({ context = {}, logger = console } = 
       if (value && typeof value.then === "function") throw new Error("A fábrica do serviço " + key + " é assíncrona; use resolve().");
       if (value === undefined) throw new Error("A fábrica retornou undefined para o serviço: " + key);
       instances.set(key, { value, promise: Promise.resolve(value), state: "ready", error: null });
+      failures.delete(key);
       if (!creationOrder.includes(key)) creationOrder.push(key);
       return value;
     } catch (error) {
+      failures.set(key, error);
       instances.delete(key);
       throw error;
     } finally {
@@ -180,11 +189,13 @@ export function createNexusServiceRegistry({ context = {}, logger = console } = 
 
   const list = () => [...definitions.keys()].map(name => {
     const entry = instances.get(name);
+    const failure = entry ? null : failures.get(name);
+    const error = entry?.error ?? failure;
     return Object.freeze({
       name,
       dependencies: [...(definitions.get(name)?.dependencies ?? [])],
-      state: entry?.state ?? "registered",
-      error: entry?.error ? String(entry.error.message ?? entry.error) : ""
+      state: entry?.state ?? (failure ? "failed" : "registered"),
+      error: error ? String(error.message ?? error) : ""
     });
   });
 
@@ -219,6 +230,7 @@ export function createNexusServiceRegistry({ context = {}, logger = console } = 
       }
       instances.clear();
       definitions.clear();
+      failures.clear();
       creationOrder.length = 0;
       return { disposed: true, errors };
     })();
