@@ -337,3 +337,19 @@ test("abas do Inspector suportam navegação por setas, Home e End", () => {
   assert.equal(getLibraryTabIndexForKey("End", 0, 2), 1);
   assert.equal(getLibraryTabIndexForKey("Escape", 0, 2), -1);
 });
+
+
+test("smart views preserve provider errors for actionable empty states", async () => {
+  const registry = {
+    async list() {
+      return { items: [], total: 0, errors: [{ providerId: "provider-broken", message: "fonte indisponível" }] };
+    }
+  };
+  const page = await resolveLibrarySmartViewPage({
+    registry,
+    keys: ["components:item-1"],
+    pageSize: 30
+  });
+  assert.equal(page.total, 0);
+  assert.equal(page.errors[0].message, "fonte indisponível");
+});
