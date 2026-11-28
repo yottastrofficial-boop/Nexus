@@ -15,7 +15,7 @@ import { createResourceLifecycleManager } from "./core/resource-lifecycle.js";
 import { createFoundryDocumentBridge } from "./core/foundry-document-bridge.js";
 import { createDefaultLibraryResourceRegistry } from "./core/library-resource-registry.js";
 import { createLibraryApplicationClass } from "./library/library-application.js";
-import { normalizeLibraryPreferences } from "./core/library-preferences.js";
+import { readNexusLibraryPreferences, updateNexusLibraryPreferences } from "./core/library-preferences-store.js";
 import { createLibraryBackupService } from "./library/library-backup-service.js";
 import { createLibraryTransferRegistry } from "./core/library-transfer-registry.js";
 import { NEXUS_COMPONENTS } from "./core/component-types.js";
@@ -140,11 +140,8 @@ Hooks.once("init", () => {
       ApplicationV2: foundry.applications.api.ApplicationV2,
       HandlebarsApplicationMixin: foundry.applications.api.HandlebarsApplicationMixin,
       registry,
-      getPreferences: () => normalizeLibraryPreferences(game.user?.getFlag?.("nexus", "libraryPreferences")),
-      savePreferences: preferences => {
-        if (typeof game.user?.setFlag !== "function") throw new Error("Não foi possível salvar as preferências da Biblioteca.");
-        return game.user.setFlag("nexus", "libraryPreferences", preferences);
-      }
+      getPreferences: () => readNexusLibraryPreferences(game.user),
+      updatePreferences: updater => updateNexusLibraryPreferences(game.user, updater)
     }), { dependencies: ["library.registry"] });
   game.nexus.library.Application = LibraryApplication;
   const LibraryMenuApplication = class extends LibraryApplication {

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel } from "../scripts/library/catalog-explorer.js";
+import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel, countSmartLibraryResources, getSmartLibraryPaginationState, sortLibraryResourcesByRecentOrder, createLibraryRequestGate } from "../scripts/library/catalog-explorer.js";
 
 assert.equal(
   getLibraryCatalogResourceKey({
@@ -221,3 +221,73 @@ assert.equal(monospacePreview.kind, "font");
 assert.equal(monospacePreview.family, "ui-monospace, SFMono-Regular, Consolas, monospace");
 assert.equal(monospacePreview.sample, "Lorem ipsum dolor sit amet",
   "Font specimens must use the resolved font family for both Aa and the longer sample.");
+
+
+test("smart-view counts apply filters across all reference batches before pagination", async () => {
+  const keys = Array.from({ length: 501 }, (_, index) => `components:item-${index}`);
+  const matches = new Set(["components:item-4", "components:item-499", "components:item-500"]);
+  const calls = [];
+  const registry = {
+    async list(options) {
+      calls.push(options);
+      return {
+        items: [],
+        total: options.references.filter(reference => matches.has(reference.id)).length,
+        errors: []
+      };
+    }
+  };
+  const result = await countSmartLibraryResources({
+    registry,
+    keys,
+    query: "type:component",
+    kind: "component",
+    tags: ["sheet"],
+    origin: "personal"
+  });
+  assert.equal(result.total, 3);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].references.length, 500);
+  assert.equal(calls[1].references.length, 1);
+  assert.equal(calls[0].limit, 1);
+  assert.equal(calls[0].query, "type:component");
+  assert.deepEqual(result.errors, []);
+});
+
+test("smart-view pagination continues only while filtered results remain", () => {
+  assert.deepEqual(getSmartLibraryPaginationState({
+    offset: 0, keyCount: 90, pageKeyCount: 30, loadedCount: 0, pageCount: 0, total: 4
+  }), { nextOffset: 30, hasMore: true });
+  assert.deepEqual(getSmartLibraryPaginationState({
+    offset: 30, keyCount: 90, pageKeyCount: 30, loadedCount: 0, pageCount: 4, total: 4
+  }), { nextOffset: 60, hasMore: false });
+  assert.deepEqual(getSmartLibraryPaginationState({
+    offset: 60, keyCount: 90, pageKeyCount: 30, loadedCount: 2, pageCount: 0, total: 5
+  }), { nextOffset: 90, hasMore: false });
+});
+
+
+test("Recentes preserva a ordem cronológica registrada, independentemente do nome", () => {
+  const resources = [
+    { providerId: "nexus-library", id: "components:older", name: "Aardvark", reference: { collection: "components", id: "older" } },
+    { providerId: "nexus-library", id: "components:newer", name: "Zulu", reference: { collection: "components", id: "newer" } },
+    { providerId: "nexus-library", id: "components:middle", name: "Beta", reference: { collection: "components", id: "middle" } }
+  ];
+  const ordered = sortLibraryResourcesByRecentOrder(resources, [
+    "components:newer", "components:middle", "components:older"
+  ]);
+  assert.deepEqual(ordered.map(resource => resource.reference.id), ["newer", "middle", "older"]);
+  assert.equal(resources[0].reference.id, "older", "A ordenação não deve mutar o array de origem.");
+});
+
+
+test("o Inspector invalida respostas assíncronas quando a seleção muda", () => {
+  const requests = createLibraryRequestGate();
+  const firstRequest = requests.begin();
+  assert.equal(requests.isCurrent(firstRequest), true);
+  requests.invalidate();
+  assert.equal(requests.isCurrent(firstRequest), false);
+  const secondRequest = requests.begin();
+  assert.equal(requests.isCurrent(secondRequest), true);
+  assert.equal(requests.isCurrent(firstRequest), false);
+});

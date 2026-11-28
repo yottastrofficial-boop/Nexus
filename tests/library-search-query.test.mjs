@@ -29,3 +29,21 @@ test("qualificadores desconhecidos permanecem como busca textual", () => {
 test("consulta vazia corresponde a todos os documentos", () => {
   assert.equal(matchesLibrarySearchQuery({ name: "Qualquer coisa" }, ""), true);
 });
+
+
+test("a pesquisa livre inclui metadados, etiquetas e origem dos recursos NEXUS", () => {
+  const resource = {
+    name: "Força",
+    description: "Atributo básico",
+    kind: "logic",
+    type: "property",
+    folder: "Atributos",
+    tags: ["ficha", "personagem"],
+    origin: "personal",
+    providerId: "nexus-library"
+  };
+  assert.equal(matchesLibrarySearchQuery(resource, "personagem"), true);
+  assert.equal(matchesLibrarySearchQuery(resource, "type:property source:nexus-library"), true);
+  assert.equal(matchesLibrarySearchQuery(resource, "folder:atributos tag:ficha"), true);
+  assert.equal(matchesLibrarySearchQuery(resource, "name:forca"), true);
+});

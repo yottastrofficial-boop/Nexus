@@ -76,6 +76,22 @@ assert.equal(nexusPage.hasMore, true);
 assert.equal(nexusPage.nextCursor, 2);
 assert.ok(nexusPage.items.every(item => !Object.hasOwn(item, "payload")),
   "A listagem deve expor metadados, não payloads completos.");
+const structuredComponent = await nexusProvider.list({ query: "type:component tag:ficha name:indicador" });
+assert.equal(structuredComponent.total, 1,
+  "O provedor NEXUS deve aplicar qualificadores estruturados antes da paginação.");
+assert.equal(structuredComponent.items[0].reference.id, "component-health");
+const freeTextTag = await nexusProvider.list({ query: "ficha" });
+assert.ok(freeTextTag.items.some(item =>
+  item.reference?.collection === "components" && item.reference?.id === "component-health"),
+  "A busca textual deve incluir etiquetas dos recursos.");
+const accentedName = await nexusProvider.list({ query: "name:forca" });
+assert.ok(accentedName.items.some(item => item.name === "Força"),
+  "A busca por nome deve ignorar diferenças de acentuação.");
+const personalSource = await nexusProvider.list({ query: "source:personal" });
+assert.ok(personalSource.items.length > 0 && personalSource.items.every(item => item.origin === "personal"));
+const excludedTag = await nexusProvider.list({ query: "name:indicador -tag:ficha" });
+assert.equal(excludedTag.total, 0, "Termos negativos devem ser aplicados antes da paginação.");
+
 const themePage = await nexusProvider.list({ type: "theme", limit: 20 });
 const customThemeResource = themePage.items.find(item => item.reference?.collection === "themes" && item.reference?.id === "theme-preview");
 assert.equal(customThemeResource?.themePreview?.typography?.family, "Georgia");
@@ -275,6 +291,21 @@ const referencedPage = await registry.list({
 });
 assert.equal(referencedPage.items.length, 2, "A consulta por referências deve buscar itens de qualquer posição do catálogo.");
 assert.deepEqual(referencedPage.items.map(item => item.providerId).sort(), ["foundry-documents", "nexus-library"]);
+
+const genericSearchRegistry = createLibraryResourceRegistry();
+genericSearchRegistry.register({
+  id: "module-search",
+  list: async () => [
+    { id: "module:map", kind: "asset", type: "map", name: "Fortaleza", tags: ["regional"], origin: "module", reference: {} },
+    { id: "module:music", kind: "asset", type: "sound", name: "Trilha", tags: ["music"], origin: "module", reference: {} }
+  ]
+});
+const genericSearchResult = await genericSearchRegistry.list({
+  source: "module-search",
+  query: "source:module-search type:map tag:regional name:fortaleza"
+});
+assert.equal(genericSearchResult.items.length, 1,
+  "O registro deve aplicar o contrato estruturado como filtro defensivo para provedores adicionais.");
 
 const brokenRegistry = createLibraryResourceRegistry();
 brokenRegistry.register({
