@@ -124,6 +124,13 @@ assert.equal(oversizedResult.reason, "exceeds-limit");
 assert.equal(await mediaCache.get("oversized"), null,
   "A blob larger than the configured cache limit must not remain stored.");
 
+const replacementCache = createIndexedDbMediaCache({ indexedDBRef: createFakeIndexedDB(), maxBytes: 1024 * 1024 });
+await replacementCache.put("same-key", new Blob(["valid cached data"]));
+const rejectedReplacement = await replacementCache.put("same-key", oversizedBlob);
+assert.equal(rejectedReplacement.cached, false);
+assert.equal(await replacementCache.get("same-key"), null,
+  "Rejecting an oversized replacement must invalidate any stale value stored under the same key.");
+
 const olderBlob = new Blob([new Uint8Array(700 * 1024)], { type: "image/png" });
 const newerBlob = new Blob([new Uint8Array(700 * 1024)], { type: "image/png" });
 await mediaCache.put("older", olderBlob);
