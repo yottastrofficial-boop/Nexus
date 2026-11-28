@@ -64,7 +64,6 @@ Os relatórios ficam em `playwright-report/`; traces, screenshots e vídeos de f
 2. Cria um Actor temporário do tipo `player-character`, abre sua ficha e verifica a estrutura principal.
 3. Remove o Actor temporário em um bloco `finally`, inclusive quando uma asserção falha.
 4. Captura erros de página; falhas atribuídas ao NEXUS reprovam o smoke test. Erros de outros módulos são anexados ao relatório para diagnóstico, sem reprovar automaticamente o NEXUS.
-5. Abre a Biblioteca Universal pela API pública, testa campo de pesquisa, alternância Grade/Lista, navegação entre visões inteligentes e o ciclo fechar/reabrir sem duplicar a janela. O cenário não cria nem altera recursos persistidos.
 
 ## Diagnóstico do sidebar V14
 
