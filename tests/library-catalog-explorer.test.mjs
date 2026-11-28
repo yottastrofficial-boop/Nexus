@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, resolveLibrarySmartViewPage, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel } from "../scripts/library/catalog-explorer.js";
+import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, resolveLibrarySmartViewPage, sortLibraryRecentResources, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel } from "../scripts/library/catalog-explorer.js";
 
 assert.equal(
   getLibraryCatalogResourceKey({
@@ -288,4 +288,19 @@ test("smart-view totals count reference collections in bounded batches", async (
   assert.equal(page.items.length, 30);
   assert.equal(page.hasMore, true);
   assert.deepEqual(calls.filter(call => call.limit === 1).map(call => call.count), [500, 101]);
+});
+
+
+test("Recentes preserva a ordem cronológica mais recente primeiro", () => {
+  const resources = [
+    { providerId: "foundry-documents", id: "Actor.older", name: "A — antigo" },
+    { providerId: "foundry-documents", id: "Actor.newest", name: "Z — recente" },
+    { providerId: "foundry-documents", id: "Actor.middle", name: "M — intermediário" }
+  ];
+  const sorted = sortLibraryRecentResources(resources, [
+    "foundry-documents:Actor.newest",
+    "foundry-documents:Actor.middle",
+    "foundry-documents:Actor.older"
+  ]);
+  assert.deepEqual(sorted.map(resource => resource.id), ["Actor.newest", "Actor.middle", "Actor.older"]);
 });
