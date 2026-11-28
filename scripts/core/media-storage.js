@@ -93,6 +93,8 @@ export function createIndexedDbMediaCache({ indexedDBRef = globalThis.indexedDB,
     if (!blob || typeof blob.size !== "number") throw new TypeError("Cache aceita somente Blob/File.");
     const cacheKey = String(key);
     if (blob.size > limit) {
+      // Do not leave an older value under the same key after rejecting its replacement.
+      await remove(cacheKey);
       return { key: cacheKey, cached: false, reason: "exceeds-limit", limitBytes: limit };
     }
     const db = await open();
