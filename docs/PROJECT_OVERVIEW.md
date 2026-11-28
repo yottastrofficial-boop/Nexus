@@ -1,6 +1,10 @@
-## Estado do código — 1.0.0.143 (main em validação)
+## Estado do código — 1.0.0.144 (candidata em PR #125)
 
-A main torna o cache IndexedDB lazy e adiciona `game.nexus.getDiagnostics()`, um snapshot somente leitura de versões, readiness e estados/dependências do registry. A consulta não resolve factories nem instancia serviços. CI e pacote serão confirmados pelo workflow; o manifesto estável anterior é 1.0.0.142. Teste funcional no Foundry VTT 14 build 360 permanece manual.
+A revisão de estabilização consolida correções na Biblioteca Universal e na infraestrutura: pesquisa estruturada uniforme entre providers, persistência serializada de preferências, paginação/Recentes, Inspector e seleção, feedback de falhas parciais, lifecycle/teclado, diagnóstico de serviços e cache LRU. Schemas, IDs, flags, formatos persistidos e regras do RPG permanecem preservados. CI automatizado deve ser confirmado no HEAD atual; validação funcional no Foundry VTT 14 build 360 permanece manual e bloqueia a integração.
+
+## Estado do código — 1.0.0.143 (publicada)
+
+A main torna o cache IndexedDB lazy e adiciona game.nexus.getDiagnostics(), um snapshot somente leitura de versões, readiness e estados/dependências do registry. A consulta não resolve factories nem instancia serviços. Release v1.0.0.143, asset nexus.zip e manifesto estável foram confirmados; teste funcional no Foundry VTT 14 build 360 permanece manual.
 
 ## Estado do código — 1.0.0.142 (publicada)
 
