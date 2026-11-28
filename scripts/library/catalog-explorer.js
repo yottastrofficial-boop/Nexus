@@ -1761,7 +1761,12 @@ export function createLibraryCatalogExplorer({
     const heading = container.closest("[data-library-section-panel]")?.querySelector("[data-library-collection-heading]");
     const count = container.closest("[data-library-section-panel]")?.querySelector("[data-library-collection-count]");
     if (heading) heading.textContent = "Biblioteca";
-    if (count) count.textContent = `${currentResources.length} exibidos · ${page.total} encontrados`;
+    if (count) {
+      count.textContent = `${currentResources.length} exibidos · ${page.total} encontrados${page.errors?.length ? " · fontes indisponíveis" : ""}`;
+      if (page.errors?.length) {
+        count.title = page.errors.map(error => String(error?.message ?? error)).join("\n");
+      } else count.removeAttribute("title");
+    }
     if (!append) {
       detail.dataset.selectedProvider = "";
       detail.dataset.selectedResource = "";
