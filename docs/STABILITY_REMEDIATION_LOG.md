@@ -112,7 +112,7 @@ Este registro descreve somente mudanças já realizadas e verificações ainda p
    - Totais são calculados após filtros, em lotes limitados de referências.
    - Páginas percorrem referências até preencher a página com resultados correspondentes.
    - A ordem armazenada de favoritos/Recentes é preservada na resolução.
-   - Erros dos provedores são propagados para estados vazios acionáveis.
+   - Erros dos provedores são propagados para estados vazios acionáveis e também sinalizados no contador quando há resultados parciais.
 
 4. **Recentes**
    - A ordenação padrão mantém a ordem cronológica persistida, do mais recente para o mais antigo.
@@ -155,11 +155,12 @@ Este registro descreve somente mudanças já realizadas e verificações ainda p
 
 ## Validação automatizada
 
-- `Validate NEXUS`: aprovado no commit `cd0888bd88c959aa32a7affb63feaaa4901ec51a` (workflow `46202785536`).
-- `Validate and Release`: aprovado no mesmo commit (workflow `46202785548`); validação de pacote, ZIP e upload de artefato concluídos; publicação ignorada por se tratar de PR.
+- `Validate NEXUS`: aprovado no commit `ed94e9da2d0be37e21e0a2cb5f0713a7e216a0ca` (workflow `46202956431`).
+- `Validate and Release`: aprovado no mesmo commit (workflow `46202956396`); validação de pacote, ZIP e upload de artefato concluídos; publicação ignorada por se tratar de PR.
 - Verificação de sintaxe: 73/73 arquivos.
 - Suíte automatizada: 55/55 arquivos de teste aprovados.
 - Nenhum teste Playwright foi adicionado ou executado nesta rodada; o roteiro funcional do Foundry permanece manual.
+- O runner registrou aviso não bloqueante de depreciação do runtime Node 20 em `actions/checkout@v4`, `actions/setup-node@v4` e `actions/upload-artifact@v4`; os workflows concluíram com sucesso. Atualização dessas dependências fica como manutenção de CI separada.
 - O roteiro manual LIB-M01 a LIB-M12 foi registrado em `docs/TESTING.md`, com critérios de bloqueio para integração.
 
 ## Pendências deliberadamente não executadas
