@@ -18,8 +18,8 @@ CI e empacotamento não substituem validação funcional real. A versão não de
 
 | ID | Item | Estado |
 |---|---|---|
-| S-01 | Unificar pesquisa estruturada nos provedores nativos da Biblioteca | Correção e testes principais aprovados; cobertura adicional do registro aguardando CI; Foundry pendente |
-| S-02 | Serializar gravações de preferências sem sobrescrever snapshots recentes | Pendente |
+| S-01 | Unificar pesquisa estruturada nos provedores nativos da Biblioteca | CI e pacote aprovados; validação no Foundry pendente |
+| S-02 | Serializar gravações de preferências sem sobrescrever snapshots recentes | Implementação e testes adicionados; CI e validação no Foundry pendentes |
 | S-03 | Corrigir contadores e paginação das visualizações inteligentes | Pendente |
 | S-04 | Corrigir ordenação cronológica de Recentes | Pendente |
 | S-05 | Invalidar carregamentos assíncronos obsoletos do Inspector | Pendente |
@@ -46,6 +46,13 @@ CI e empacotamento não substituem validação funcional real. A versão não de
 - A busca textual passa a considerar metadados relevantes do recurso, incluindo tipo, categoria, origem, provedor e etiquetas.
 - O filtro defensivo do registro aplica o mesmo contrato aos provedores que não sejam o bridge Foundry.
 - Testes cobrem parser, provedor NEXUS, filtro defensivo do registro e consulta estruturada em provedor adicional. A primeira rodada de CI aprovou o parser/provedor; a nova cobertura aguarda execução. Validação funcional no Foundry VTT 14 build 360 continua pendente.
+
+### S-02 — Persistência transacional das preferências
+
+- A gravação de snapshots completos foi substituída por operações de leitura-modificação-gravação executadas sobre o estado persistido mais recente.
+- As operações são serializadas por usuário, com recuperação da fila após falha de gravação.
+- As ações da Application e do Catalog Explorer foram migradas para atualizadores; não devem mais gravar snapshots obtidos antes da entrada na fila.
+- Foram adicionados testes de concorrência, recuperação após falha e isolamento entre usuários. CI e validação funcional no Foundry ainda pendentes.
 
 ## Limitações conhecidas
 
