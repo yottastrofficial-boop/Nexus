@@ -57,6 +57,16 @@ export function populateLibraryCompendiumSelect(select, selectedIds = []) {
 }
 
 const resourceKey = getLibraryCatalogResourceKey;
+
+/** Keeps Recentes in the persisted newest-first order when the default sort is active. */
+export function sortLibraryRecentResources(resources, recentKeys) {
+  const positions = new Map((Array.isArray(recentKeys) ? recentKeys : []).map((key, index) => [String(key), index]));
+  return [...(Array.isArray(resources) ? resources : [])].sort((left, right) => {
+    const leftPosition = positions.get(resourceKey(left)) ?? Number.POSITIVE_INFINITY;
+    const rightPosition = positions.get(resourceKey(right)) ?? Number.POSITIVE_INFINITY;
+    return leftPosition === rightPosition ? 0 : leftPosition - rightPosition;
+  });
+}
 export const getLibraryCatalogPreferenceReference = key => {
   const value = String(key ?? "");
   const separator = value.indexOf(":");
@@ -1591,15 +1601,17 @@ export function createLibraryCatalogExplorer({
       item => categoryLabels[item.kind] || item.kind, "Todas", categoryDefaults));
     typeOptions?.replaceChildren(...optionList(currentResources, item => item.type,
       item => item.documentType || item.type, "Todos", typeDefaults));
-    const visible = currentResources.filter(resource => {
+    let visible = currentResources.filter(resource => {
       const key = resourceKey(resource);
       if (currentSmartView === "favorites" && !preferences.favorites.includes(key)) return false;
       if (currentSmartView === "recent" && !preferences.recent.includes(key)) return false;
       if (smartKeys && !smartKeys.includes(key)) return false;
       return true;
     });
+    const preserveRecentOrder = currentSmartView === "recent" && currentSortMode === "name-asc";
+    if (preserveRecentOrder) visible = sortLibraryRecentResources(visible, preferences.recent);
     const compareText = (left, right) => String(left ?? "").localeCompare(String(right ?? ""), "pt-BR", { sensitivity: "base", numeric: true });
-    visible.sort((left, right) => {
+    if (!preserveRecentOrder) visible.sort((left, right) => {
       if (currentSortMode === "name-desc") return compareText(right.name ?? right.title ?? right.label, left.name ?? left.title ?? left.label);
       if (currentSortMode === "type-asc" || currentSortMode === "type-desc") {
         const categoryLabel = resource => resource.kind === "theme" ? "Coleção visual"
@@ -1626,6 +1638,7 @@ export function createLibraryCatalogExplorer({
       }
       return compareText(left.name ?? left.title ?? left.label, right.name ?? right.title ?? right.label);
     });
+    }
 
     const folderEntries = currentSmartView === "all" &&
       (Boolean(currentFolder) || (currentKind === "all" && currentType === "all"))
