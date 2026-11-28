@@ -10,6 +10,15 @@ import { createLibraryTabManager } from "./library-tab-manager.js";
  * by the sheet adapter. It owns window lifecycle and navigation, not providers
  * or persisted definitions.
  */
+export function getLibraryMenuFocusIndex(key, currentIndex, count) {
+  if (!Number.isInteger(count) || count <= 0) return -1;
+  if (key === "ArrowDown") return currentIndex < 0 ? 0 : (currentIndex + 1) % count;
+  if (key === "ArrowUp") return currentIndex < 0 ? count - 1 : (currentIndex - 1 + count) % count;
+  if (key === "Home") return 0;
+  if (key === "End") return count - 1;
+  return -1;
+}
+
 const showLibraryContextMenu = (event, items) => {
   event.preventDefault();
   document.querySelectorAll(".nexus-library-context-menu").forEach(menu => menu.remove());
@@ -41,14 +50,30 @@ const showLibraryContextMenu = (event, items) => {
     });
     menu.append(button);
   }
+  const previousFocus = document.activeElement;
   document.body.append(menu);
+  let cleaned = false;
   const cleanup = () => {
+    if (cleaned) return;
+    cleaned = true;
     menu.remove();
     document.removeEventListener("pointerdown", onPointerDown, true);
     document.removeEventListener("keydown", onKeyDown, true);
+    if (previousFocus?.isConnected) previousFocus.focus();
   };
   const onPointerDown = nextEvent => { if (!menu.contains(nextEvent.target)) cleanup(); };
-  const onKeyDown = nextEvent => { if (nextEvent.key === "Escape") { nextEvent.preventDefault(); cleanup(); } };
+  const onKeyDown = nextEvent => {
+    if (nextEvent.key === "Escape") {
+      nextEvent.preventDefault();
+      cleanup();
+      return;
+    }
+    const buttons = [...menu.querySelectorAll("button:not(:disabled)")];
+    const nextIndex = getLibraryMenuFocusIndex(nextEvent.key, buttons.indexOf(document.activeElement), buttons.length);
+    if (nextIndex < 0) return;
+    nextEvent.preventDefault();
+    buttons[nextIndex]?.focus();
+  };
   document.addEventListener("pointerdown", onPointerDown, true);
   document.addEventListener("keydown", onKeyDown, true);
   menu.querySelector("button:not(:disabled)")?.focus();
