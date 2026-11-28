@@ -1,3 +1,15 @@
+## 1.0.0.144 — Estabilização da Biblioteca e infraestrutura
+
+- Unifica a pesquisa estruturada entre os provedores NEXUS e os documentos nativos do Foundry, com qualificadores, exclusões, frases e normalização consistentes.
+- Serializa alterações concorrentes nas preferências da Biblioteca, preservando mutações sucessivas do mesmo usuário.
+- Corrige contagens e paginação das visões inteligentes, ordem cronológica de Recentes e invalidação de operações obsoletas do Inspector.
+- Mantém a seleção múltipla coerente com os recursos atualmente visíveis e sinaliza falhas parciais de provedores.
+- Fortalece o ciclo de vida da Biblioteca: descarte de listeners, menus contextuais e navegação por teclado.
+- Mantém falhas de inicialização de serviços visíveis nos diagnósticos.
+- Corrige o cache de mídia para rejeitar substituições excessivas sem conservar dados obsoletos e aplicar eviction LRU por último acesso.
+- Adiciona regressões automatizadas e roteiro manual de estabilidade para Foundry VTT 14 build 360.
+- Preserva schemas, IDs, flags, formatos persistidos e regras do RPG. A validação funcional no cliente Foundry permanece pendente.
+
 ## 1.0.0.143 — Diagnóstico do sistema e cache de mídia sob demanda
 
 - Move a criação do objeto de cache IndexedDB para o primeiro acesso a `game.nexus.media.cache`; o bootstrap mantém a compatibilidade da fachada e não instancia o cache durante `init`.
