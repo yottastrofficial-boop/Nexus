@@ -20,7 +20,7 @@ CI e empacotamento não substituem validação funcional real. A versão não de
 |---|---|---|
 | S-01 | Unificar pesquisa estruturada nos provedores nativos da Biblioteca | CI e pacote aprovados; validação no Foundry pendente |
 | S-02 | Serializar gravações de preferências sem sobrescrever snapshots recentes | CI e pacote aprovados; validação no Foundry pendente |
-| S-03 | Corrigir contadores e paginação das visualizações inteligentes | Implementação e testes adicionados; CI pendente |
+| S-03 | Corrigir contadores e paginação das visualizações inteligentes | CI e pacote aprovados; validação no Foundry pendente |
 | S-04 | Corrigir ordenação cronológica de Recentes | Pendente |
 | S-05 | Invalidar carregamentos assíncronos obsoletos do Inspector | Pendente |
 | S-06 | Eliminar seleção múltipla obsoleta | Pendente |
@@ -58,7 +58,7 @@ CI e empacotamento não substituem validação funcional real. A versão não de
 
 - O total agora é calculado com as mesmas consultas, filtros e referências usadas pela visualização, em lotes de até 500 IDs.
 - A paginação mantém a ordem das referências salvas e só oferece próxima página enquanto ainda houver resultados filtrados não exibidos.
-- Testes cobrem coleções acima de um lote, filtros e páginas vazias causadas por filtros. CI e validação no Foundry pendentes.
+- Testes cobrem coleções acima de um lote, filtros e páginas vazias causadas por filtros. CI passou com 56/56 arquivos de teste e 74/74 verificações de sintaxe; validação no Foundry pendente.
 
 ## Limitações conhecidas
 
