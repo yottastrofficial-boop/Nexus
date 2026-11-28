@@ -70,7 +70,7 @@ assert.equal(storage.resolve(jxl).id, "nexus.test.external");
 assert.equal(uploads, 1);
 await assert.rejects(() => foundry.upload({ file: jxl, path: "test.jxl" }), /não é aceita/);
 await assert.rejects(() => storage.upload({ file: jxl, path: "../bad.jxl" }), /Caminho/);
-console.log("NEXUS media infrastructure: testes aprovados.");
+
 
 function createFakeIndexedDB() {
   const stores = new Map();
@@ -161,3 +161,5 @@ assert.throws(() => createWorkerMediaAdapter({
   WorkerClass: FakeWorker,
   baseUrl: "https://foundry.example/game"
 }), /remotos/);
+
+console.log("NEXUS media infrastructure: testes aprovados.");
