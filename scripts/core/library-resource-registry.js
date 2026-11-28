@@ -1,4 +1,5 @@
 import { THEME_PALETTES } from "./theme.js";
+import { matchesLibrarySearchQuery } from "./library-search-query.js";
 import { DESIGN_PROFILE_SCHEMA_VERSION } from "./design-profile.js";
 import {
   NEXUS_LIBRARY_COLLECTIONS,
@@ -187,9 +188,11 @@ function normalizeResource(raw, providerId, defaultOrigin = providerId) {
 
 function matchesText(resource, query) {
   if (!query || resource.providerId === "foundry-documents") return true;
-  const haystack = [resource.name, resource.description, resource.type, resource.folder, ...resource.tags]
-    .join(" ").toLocaleLowerCase();
-  return haystack.includes(query);
+  const searchText = [
+    resource.name, resource.description, resource.type, resource.folder,
+    ...(Array.isArray(resource.tags) ? resource.tags : [])
+  ].join(" ");
+  return matchesLibrarySearchQuery({ ...resource, searchText }, query);
 }
 
 /**
@@ -236,7 +239,7 @@ export function createLibraryResourceRegistry() {
     tags = [],
     origin = "all"
   } = {}) => {
-    const search = cleanText(query, 160).toLocaleLowerCase();
+    const search = cleanText(query, 240);
     const requestedKind = cleanText(kind, 48) || "all";
     const requestedType = cleanText(type, 64) || "all";
     const pageSize = safeLimit(limit);
@@ -499,7 +502,7 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
 
   const list = async ({ query = "", kind = "all", type = "all", limit = 30, cursor = 0, ids = [], tags = [], origin = "all" } = {}) => {
     const resources = await getMetadata();
-    const search = cleanText(query, 160).toLocaleLowerCase();
+    const search = cleanText(query, 240);
     const requestedIds = new Set(Array.isArray(ids) ? ids.map(String).slice(0, 500) : []);
     const requestedTags = Array.isArray(tags) ? tags.map(value => String(value).toLocaleLowerCase()) : [];
     const filtered = resources.filter(resource =>
