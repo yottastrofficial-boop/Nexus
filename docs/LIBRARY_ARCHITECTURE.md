@@ -13,7 +13,8 @@ A separação é por responsabilidade e ciclo de vida, não por quantidade de ar
 | `scripts/core/library-resource-registry.js` | Contratos de provedores, busca, filtros, paginação, resolução e ações contextuais | DOM, ficha, apresentação ou execução de conteúdo arbitrário |
 | `scripts/core/component-types.js` | Registro de tipos de componentes compartilhado por ficha, Biblioteca e validação de transferências | Dependências de interface ou DOM |
 | `scripts/core/library-store.js` | Persistência e validação das definições pessoais NEXUS | Documentos Foundry ou preferências visuais |
-| `scripts/core/library-preferences.js` | Pastas, favoritos, recentes, coleções universais e atribuições | Alterar definições ou documentos de origem |
+| `scripts/core/library-preferences.js` | Transformações puras de pastas, favoritos, recentes, coleções universais e atribuições | Persistência ou alteração de definições e documentos de origem |
+| `scripts/core/library-preferences-store.js` | Leitura e gravação transacional das preferências por usuário, com fila de read-modify-write | Alterar definições da Biblioteca ou documentos Foundry |
 | `scripts/core/logic-schemas.js` | Validadores inertes dos cinco tipos de Lógica, usando o parser seguro do Core | Executar código ou registrar executores arbitrários |
 | `scripts/library/logic-editors.js` | Campos especializados para editar payloads de Lógica no Inspector | Executar payloads ou controlar persistência diretamente |
 | `scripts/library/catalog-explorer.js` | Cartões, seleção, Inspector, ações contextuais e organização por referência | Conhecer Actor, Canvas, templates de ficha ou regras de aplicação |
@@ -81,7 +82,7 @@ Os identificadores de tipo do filtro devem corresponder às chaves de `FoundryDo
 - Pastas, favoritos e recentes armazenam referências estáveis, não cópias de documentos.
 - Chaves antigas como `components:<id>` continuam resolvíveis; documentos Foundry usam `foundry-documents:<uuid>`.
 - Pastas globais podem organizar recursos de provedores diferentes; pastas vinculadas a uma coleção respeitam seu escopo.
-- Preferências usam `schemaVersion: 3`. Pastas têm `parentId`, suportam subpastas e podem ser movidas por arrastar e soltar; a migração preserva pastas antigas como raiz e repara ciclos/referências inválidas.
+- Preferências usam `schemaVersion: 4` e são persistidas por `library-preferences-store.js`, que serializa atualizações por usuário e aplica cada transformação sobre o snapshot mais recente. A lógica de domínio permanece em `library-preferences.js`. Pastas têm `parentId`, suportam subpastas e podem ser movidas por arrastar e soltar; a migração preserva pastas antigas como raiz e repara ciclos/referências inválidas.
 - Excluir uma pasta remove também suas subpastas e limpa apenas as atribuições de pasta; os recursos originais permanecem intactos.
 - A barra de pesquisa usa uma única superfície; filtros secundários ficam recolhidos em popover compacto. Cards compartilham uma área de miniatura de dimensões uniformes; recursos pessoais podem guardar miniatura por URL HTTP(S) ou caminho relativo seguro. Favoritos usam controle de ícone sem painel decorativo.
 - Coleções universais são agrupamentos curados independentes de pastas; podem conter referências de qualquer provedor e tipo, sem duplicar os recursos.
