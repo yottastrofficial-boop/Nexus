@@ -81,15 +81,19 @@ export function createIndexedDbMediaCache({ indexedDBRef = globalThis.indexedDB,
   };
   const put = async (key, blob, metadata = {}) => {
     if (!blob || typeof blob.size !== "number") throw new TypeError("Cache aceita somente Blob/File.");
+    const cacheKey = String(key);
+    if (blob.size > limit) {
+      return { key: cacheKey, cached: false, reason: "exceeds-limit", limitBytes: limit };
+    }
     const db = await open();
     const tx = db.transaction(storeName, "readwrite");
     const store = tx.objectStore(storeName);
-    store.put({ key: String(key), blob, size: blob.size, metadata, updatedAt: Date.now() });
+    store.put({ key: cacheKey, blob, size: blob.size, metadata, updatedAt: Date.now() });
     const records = await getAll(store);
     let total = records.reduce((sum, item) => sum + (Number(item.size) || 0), 0);
     for (const item of records.sort((a, b) => a.updatedAt - b.updatedAt)) {
       if (total <= limit) break;
-      if (item.key === String(key)) continue;
+      if (item.key === cacheKey) continue;
       store.delete(item.key);
       total -= Number(item.size) || 0;
     }
@@ -98,7 +102,7 @@ export function createIndexedDbMediaCache({ indexedDBRef = globalThis.indexedDB,
       tx.onerror = () => reject(tx.error ?? new Error("Falha ao gravar cache de mídia."));
       tx.onabort = () => reject(tx.error ?? new Error("Gravação de cache cancelada."));
     });
-    return { key: String(key), cachedBytes: Math.min(total, limit) };
+    return { key: cacheKey, cached: true, cachedBytes: total, limitBytes: limit };
   };
   const remove = async key => {
     const db = await open(), tx = db.transaction(storeName, "readwrite");
