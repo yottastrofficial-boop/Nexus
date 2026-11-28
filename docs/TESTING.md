@@ -38,6 +38,7 @@ O smoke test atual confirma inicialização, mundo correto, sistema NEXUS, sess�
 - Mídia e comportamento em diferentes resoluções.
 - Duas fichas/janelas e concorrência de gravação.
 - Atualização sobre a versão anterior preservando Actors e layouts.
+- Biblioteca Universal: abertura/fechamento, pesquisa estruturada, alternância Grade/Lista, visões inteligentes, Inspector, compêndios, seleção e persistência de preferências.
 
 
 ## Diagnóstico funcional do sidebar V14
