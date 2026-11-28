@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createLibraryApplicationClass } from "../scripts/library/library-application.js";
+import { createLibraryApplicationClass, getLibraryMenuFocusIndex } from "../scripts/library/library-application.js";
 
 test("a Biblioteca pode ser construída sem dependência da ficha", () => {
   class FakeApplicationV2 {
@@ -41,4 +41,15 @@ test("a criação da aplicação rejeita contratos incompletos", () => {
     getPreferences: () => ({}),
     savePreferences: async () => {}
   }), /catálogo universal/);
+});
+
+
+test("menus de contexto permitem navegação circular por teclado", () => {
+  assert.equal(getLibraryMenuFocusIndex("ArrowDown", 0, 3), 1);
+  assert.equal(getLibraryMenuFocusIndex("ArrowDown", 2, 3), 0);
+  assert.equal(getLibraryMenuFocusIndex("ArrowUp", 0, 3), 2);
+  assert.equal(getLibraryMenuFocusIndex("ArrowUp", -1, 3), 2);
+  assert.equal(getLibraryMenuFocusIndex("Home", 2, 3), 0);
+  assert.equal(getLibraryMenuFocusIndex("End", 0, 3), 2);
+  assert.equal(getLibraryMenuFocusIndex("Escape", 0, 3), -1);
 });
