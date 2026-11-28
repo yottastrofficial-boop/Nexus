@@ -163,7 +163,5 @@ Este registro descreve somente mudanças já realizadas e verificações ainda p
 3. **Consolidação CSS:** adiada. As folhas atuais foram mapeadas; remover cascatas antes de capturas de referência e testes visuais teria risco desnecessário.
 4. **Validação manual no Foundry VTT 14 build 360:** ainda pendente. CI não substitui testes de abertura/fechamento, persistência, busca, seleção, Inspector, compêndios e interação com outros módulos em uma instância real.
 
-- **Harness funcional da Biblioteca:** adicionado `tools/foundry-testing/tests/library-stability.spec.js`. O cenário abre a Biblioteca pela API pública, valida pesquisa, alternância Grade/Lista, navegação entre visões inteligentes e fechamento/reabertura sem duplicação; não cria nem altera recursos persistidos. A documentação do harness e a estratégia de testes foram atualizadas. O cenário depende de Foundry VTT 14 em execução, mundo descartável e sessão GM; ainda não foi executado neste ambiente.
-
 Este registro não declara a versão estável enquanto a validação manual no Foundry permanecer pendente.
 
