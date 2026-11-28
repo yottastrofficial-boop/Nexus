@@ -30,6 +30,19 @@ A Biblioteca é um explorador universal de conteúdos reutilizáveis. Coleções
 
 As visões Todos os itens, Favoritos e Recentes agregam conteúdo salvo. Os elementos padrão do catálogo continuam disponíveis na área Elementos disponíveis; não são convertidos artificialmente em definições pessoais.
 
+## Contrato de pesquisa
+
+A pesquisa global utiliza o parser compartilhado `library-search-query.js`. Os termos são combinados por AND; frases entre aspas preservam espaços; o prefixo `-` exclui um termo. Qualificadores suportados: `name:`, `type:`, `source:`, `folder:` e `tag:`. A comparação é insensível a maiúsculas e acentos.
+
+- `name:` pesquisa o nome do recurso.
+- `type:` pesquisa tipo e subtipo.
+- `source:` pesquisa origem do recurso; no Foundry, distingue mundo e compêndio, além de aceitar rótulo/ID do pacote.
+- `folder:` pesquisa a pasta.
+- `tag:` pesquisa etiquetas e classificações derivadas do tipo/origem.
+- Texto livre continua pesquisando os metadados globais, incluindo etiquetas.
+
+Todos os provedores integrados devem aplicar a consulta estruturada antes da paginação. A Biblioteca mantém etiquetas pesquisáveis pela busca global; isso não cria um filtro de etiquetas permanente na lista.
+
 ## Cartões e Inspector
 
 Os cartões seguem uma estrutura comum de prévia, título, metadado e estado de favorito. A área de prévia possui altura uniforme; temas em grade apresentam uma amostra inerte do próprio perfil (hierarquia de texto, destaque, barras, botões, campo e paleta), enquanto em lista usam um marcador compacto com fundo, acento e borda do tema. Fontes exibem Aa e Lorem ipsum com variações tipográficas normal, bold e italic; suas pilhas CSS usam famílias disponíveis no sistema e fallbacks locais. Recursos pessoais podem usar uma imagem personalizada. A prévia usa dados inertes e não executa HTML, CSS, JavaScript ou expressões importadas.
