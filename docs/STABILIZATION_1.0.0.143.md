@@ -21,7 +21,7 @@ CI e empacotamento não substituem validação funcional real. A versão não de
 | S-01 | Unificar pesquisa estruturada nos provedores nativos da Biblioteca | CI e pacote aprovados; validação no Foundry pendente |
 | S-02 | Serializar gravações de preferências sem sobrescrever snapshots recentes | CI e pacote aprovados; validação no Foundry pendente |
 | S-03 | Corrigir contadores e paginação das visualizações inteligentes | CI e pacote aprovados; validação no Foundry pendente |
-| S-04 | Corrigir ordenação cronológica de Recentes | Implementação e teste adicionados; CI pendente |
+| S-04 | Corrigir ordenação cronológica de Recentes | CI e pacote aprovados; validação no Foundry pendente |
 | S-05 | Invalidar carregamentos assíncronos obsoletos do Inspector | Pendente |
 | S-06 | Eliminar seleção múltipla obsoleta | Pendente |
 | S-07 | Preservar falhas no diagnóstico do Service Registry | Pendente |
@@ -64,7 +64,7 @@ CI e empacotamento não substituem validação funcional real. A versão não de
 
 - A ordem salva em `preferences.recent` agora é preservada pelo catálogo, sem ser substituída pela ordenação alfabética geral.
 - O seletor exibe `Acesso: mais recente`; na visualização Recentes, os controles de ordenação ficam desabilitados e identificam explicitamente a ordem cronológica. Em outras visualizações, a ordenação recente pode ser selecionada normalmente.
-- Teste de regressão valida a ordem por referência e garante que o array original não seja mutado. CI e validação no Foundry pendentes.
+- Teste de regressão valida a ordem por referência e garante que o array original não seja mutado. CI passou com 56/56 arquivos de teste e 74/74 verificações de sintaxe; validação no Foundry pendente.
 
 ## Limitações conhecidas
 
