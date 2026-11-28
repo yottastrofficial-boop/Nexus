@@ -1,5 +1,6 @@
 import { THEME_PALETTES } from "./theme.js";
 import { matchesLibrarySearchQuery } from "./library-search-query.js";
+import { buildFoundryDocumentSearchRecord } from "./foundry-document-bridge.js";
 import { DESIGN_PROFILE_SCHEMA_VERSION } from "./design-profile.js";
 import {
   NEXUS_LIBRARY_COLLECTIONS,
@@ -754,8 +755,15 @@ export function createFoundryLibraryProvider({ documentBridge } = {}) {
           return null;
         }
       }));
-      const items = records.filter(record => record && !(record.documentName === "Item" && String(record.documentType ?? "").toLocaleLowerCase() === "weapon") && (requestedType === "all" || record.type === requestedType))
-        .map(toResource).filter(resource => (!requestedTags.length || requestedTags.every(tag => resource.tags.some(value => value.toLocaleLowerCase() === tag))) && (origin === "all" || resource.origin === origin));
+      const items = records.filter(record =>
+        record &&
+        !(record.documentName === "Item" && String(record.documentType ?? "").toLocaleLowerCase() === "weapon") &&
+        (requestedType === "all" || record.type === requestedType) &&
+        matchesLibrarySearchQuery(buildFoundryDocumentSearchRecord(record), query)
+      ).map(toResource).filter(resource =>
+        (!requestedTags.length || requestedTags.every(tag => resource.tags.some(value => value.toLocaleLowerCase() === tag))) &&
+        (origin === "all" || resource.origin === origin)
+      );
       return { items, total: items.length, hasMore: false, nextCursor: null, errors: [] };
     }
 
