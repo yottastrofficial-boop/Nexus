@@ -130,13 +130,15 @@ Este registro descreve somente mudanças já realizadas e verificações ainda p
 7. **Cache de mídia**
    - Blobs maiores que o limite não são armazenados.
    - O total retornado representa bytes reais, sem mascarar ultrapassagens.
-   - Testes cobrem rejeição de arquivos excessivos e descarte de entradas antigas.
+   - Leituras atualizam o último acesso; a remoção por pressão de espaço aplica LRU.
+   - Testes cobrem rejeição de arquivos excessivos, descarte de entradas antigas e preservação dos itens recentemente acessados.
 
 8. **Ciclo de vida e acessibilidade**
    - Explorer possui descarte explícito dos listeners delegados.
    - A Application descarta o Explorer e listeners de raiz em remount/close.
    - Abas do Inspector suportam setas, Home e End.
    - Menus contextuais suportam navegação por teclado e restauração de foco.
+   - A substituição de um menu existente descarta os listeners globais anteriores, evitando acúmulo de handlers e restauração de foco obsoleta.
 
 9. **Documentação e regressões**
    - Corrigidas referências a um adaptador de ficha e a uma folha CSS que não existem na árvore atual.
@@ -152,9 +154,11 @@ Este registro descreve somente mudanças já realizadas e verificações ainda p
 
 ## Validação automatizada
 
-- `Validate NEXUS`: aprovado no commit `f047839`.
-- `Validate and Release`: aprovado no commit `f047839`; publicação não executada por se tratar de branch de PR.
-- Os testes de regressão adicionados nesta rodada passaram no CI.
+- `Validate NEXUS`: aprovado no commit `98128462582d400852c5b943e727e2061b472bee` (workflow `46202554227`).
+- `Validate and Release`: aprovado no mesmo commit (workflow `46202554569`); validação de pacote, ZIP e upload de artefato concluídos; publicação ignorada por se tratar de PR.
+- Verificação de sintaxe: 73/73 arquivos.
+- Suíte automatizada: 55/55 arquivos de teste aprovados.
+- Nenhum teste Playwright foi adicionado ou executado nesta rodada; o roteiro funcional do Foundry permanece manual.
 
 ## Pendências deliberadamente não executadas
 
