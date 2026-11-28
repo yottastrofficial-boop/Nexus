@@ -60,7 +60,7 @@ O harness `tools/foundry-testing` inclui `sidebar-diagnostic.spec.js`, que captu
 
 ## Roteiro manual de estabilidade — Biblioteca Universal (V14)
 
-**Escopo:** validar os fluxos alterados na estabilização 1.0.0.143 diretamente no Foundry VTT 14 build 360. Este roteiro é manual; não requer Playwright, automação de navegador ou alteração na campanha principal.
+**Escopo:** validar os fluxos alterados na estabilização 1.0.0.144 diretamente no Foundry VTT 14 build 360. Este roteiro é manual; não requer Playwright, automação de navegador ou alteração na campanha principal.
 
 ### Preparação segura
 
