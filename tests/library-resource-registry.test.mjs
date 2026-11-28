@@ -292,6 +292,21 @@ const referencedPage = await registry.list({
 assert.equal(referencedPage.items.length, 2, "A consulta por referências deve buscar itens de qualquer posição do catálogo.");
 assert.deepEqual(referencedPage.items.map(item => item.providerId).sort(), ["foundry-documents", "nexus-library"]);
 
+const genericSearchRegistry = createLibraryResourceRegistry();
+genericSearchRegistry.register({
+  id: "module-search",
+  list: async () => [
+    { id: "module:map", kind: "asset", type: "map", name: "Fortaleza", tags: ["regional"], origin: "module", reference: {} },
+    { id: "module:music", kind: "asset", type: "sound", name: "Trilha", tags: ["music"], origin: "module", reference: {} }
+  ]
+});
+const genericSearchResult = await genericSearchRegistry.list({
+  source: "module-search",
+  query: "source:module-search type:map tag:regional name:fortaleza"
+});
+assert.equal(genericSearchResult.items.length, 1,
+  "O registro deve aplicar o contrato estruturado como filtro defensivo para provedores adicionais.");
+
 const brokenRegistry = createLibraryResourceRegistry();
 brokenRegistry.register({
   id: "provider-broken",

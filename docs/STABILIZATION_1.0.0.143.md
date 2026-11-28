@@ -18,7 +18,7 @@ CI e empacotamento não substituem validação funcional real. A versão não de
 
 | ID | Item | Estado |
 |---|---|---|
-| S-01 | Unificar pesquisa estruturada nos provedores nativos da Biblioteca | Correção aplicada; nova execução de CI pendente |
+| S-01 | Unificar pesquisa estruturada nos provedores nativos da Biblioteca | CI e pacote aprovados; validação no Foundry pendente |
 | S-02 | Serializar gravações de preferências sem sobrescrever snapshots recentes | Pendente |
 | S-03 | Corrigir contadores e paginação das visualizações inteligentes | Pendente |
 | S-04 | Corrigir ordenação cronológica de Recentes | Pendente |
@@ -45,7 +45,7 @@ CI e empacotamento não substituem validação funcional real. A versão não de
 - A pesquisa do provedor NEXUS passa a usar o parser comum antes da paginação, preservando AND, frases, qualificadores, exclusões e normalização de acentos.
 - A busca textual passa a considerar metadados relevantes do recurso, incluindo tipo, categoria, origem, provedor e etiquetas.
 - O filtro defensivo do registro aplica o mesmo contrato aos provedores que não sejam o bridge Foundry.
-- Testes de regressão foram adicionados; aprovação da suíte e revisão do comportamento continuam pendentes até a execução do workflow.
+- Testes de parser, provedor NEXUS e filtro defensivo do registro foram adicionados. CI e empacotamento passaram nos workflows de PR; validação funcional no Foundry VTT 14 build 360 continua pendente.
 
 ## Limitações conhecidas
 
