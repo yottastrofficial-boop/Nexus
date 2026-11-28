@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, resolveLibrarySmartViewPage, sortLibraryRecentResources, retainVisibleLibrarySelection, createLibraryEventScope, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel } from "../scripts/library/catalog-explorer.js";
+import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, resolveLibrarySmartViewPage, sortLibraryRecentResources, retainVisibleLibrarySelection, createLibraryEventScope, getLibraryTabIndexForKey, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel } from "../scripts/library/catalog-explorer.js";
 
 assert.equal(
   getLibraryCatalogResourceKey({
@@ -326,4 +326,14 @@ test("event scope removes delegated listeners on dispose and is idempotent", () 
   scope.dispose();
   target.dispatchEvent(new Event("click"));
   assert.equal(calls, 1);
+});
+
+
+test("abas do Inspector suportam navegação por setas, Home e End", () => {
+  assert.equal(getLibraryTabIndexForKey("ArrowRight", 0, 2), 1);
+  assert.equal(getLibraryTabIndexForKey("ArrowRight", 1, 2), 0);
+  assert.equal(getLibraryTabIndexForKey("ArrowLeft", 0, 2), 1);
+  assert.equal(getLibraryTabIndexForKey("Home", 1, 2), 0);
+  assert.equal(getLibraryTabIndexForKey("End", 0, 2), 1);
+  assert.equal(getLibraryTabIndexForKey("Escape", 0, 2), -1);
 });
