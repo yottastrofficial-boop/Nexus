@@ -38,8 +38,11 @@ test("falha de factory não deixa instância quebrada e pode ser tentada novamen
     return { ready: true };
   });
   await assert.rejects(registry.resolve("core.retry"), /temporário/);
-  assert.equal(registry.list()[0].state, "registered");
+  assert.equal(registry.list()[0].state, "failed");
+  assert.equal(registry.list()[0].error, "temporário");
   assert.deepEqual(await registry.resolve("core.retry"), { ready: true });
+  assert.equal(registry.list()[0].state, "ready");
+  assert.equal(registry.list()[0].error, "");
 });
 
 test("publica serviços existentes idempotentemente e rejeita colisões", () => {
