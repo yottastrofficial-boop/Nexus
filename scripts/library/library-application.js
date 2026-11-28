@@ -156,6 +156,10 @@ export function createLibraryApplicationClass({
     }
 
     async _mountExplorer() {
+      this._explorer?.dispose?.();
+      this._explorer = null;
+      this._libraryUiController?.abort?.();
+      this._libraryUiController = new AbortController();
       const root = this.element;
       const container = root?.querySelector("[data-library-generic-items]");
       const detail = root?.querySelector("[data-library-generic-details]");
@@ -252,10 +256,10 @@ export function createLibraryApplicationClass({
       });
       root.addEventListener("click", event => {
         if (!event.target.closest(".nexus-library-list-filter")) closeListFilterPopovers();
-      });
+      }, { signal: this._libraryUiController.signal });
       root.addEventListener("keydown", event => {
         if (event.key === "Escape") closeListFilterPopovers();
-      });
+      }, { signal: this._libraryUiController.signal });
       const applyListColumnWidths = () => {
         const widths = this._libraryListColumnWidths;
         if (!widths || widths.length < 3) return;
@@ -1592,6 +1596,10 @@ export function createLibraryApplicationClass({
     async close(options = {}) {
       this._closeLibraryContextMenu?.();
       this._closeLibraryContextMenu = null;
+      this._explorer?.dispose?.();
+      this._explorer = null;
+      this._libraryUiController?.abort?.();
+      this._libraryUiController = null;
       if (this._searchTimer) clearTimeout(this._searchTimer);
       this._searchTimer = 0;
       this._explorer = null;
