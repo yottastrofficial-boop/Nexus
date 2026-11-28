@@ -19,8 +19,12 @@ export function getLibraryMenuFocusIndex(key, currentIndex, count) {
   return -1;
 }
 
+let activeLibraryContextMenuCleanup = null;
+
 const showLibraryContextMenu = (event, items) => {
   event.preventDefault();
+  activeLibraryContextMenuCleanup?.();
+  activeLibraryContextMenuCleanup = null;
   document.querySelectorAll(".nexus-library-context-menu").forEach(menu => menu.remove());
   const menu = document.createElement("div");
   menu.className = "nexus-library-context-menu";
@@ -59,6 +63,7 @@ const showLibraryContextMenu = (event, items) => {
     menu.remove();
     document.removeEventListener("pointerdown", onPointerDown, true);
     document.removeEventListener("keydown", onKeyDown, true);
+    if (activeLibraryContextMenuCleanup === cleanup) activeLibraryContextMenuCleanup = null;
     if (previousFocus?.isConnected) previousFocus.focus();
   };
   const onPointerDown = nextEvent => { if (!menu.contains(nextEvent.target)) cleanup(); };
@@ -74,6 +79,7 @@ const showLibraryContextMenu = (event, items) => {
     nextEvent.preventDefault();
     buttons[nextIndex]?.focus();
   };
+  activeLibraryContextMenuCleanup = cleanup;
   document.addEventListener("pointerdown", onPointerDown, true);
   document.addEventListener("keydown", onKeyDown, true);
   menu.querySelector("button:not(:disabled)")?.focus();
