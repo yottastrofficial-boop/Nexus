@@ -6,7 +6,7 @@ A main contém a melhoria de inicialização do cache de mídia e o snapshot pú
 - `manifest.json` permanece na última versão estável até o workflow validar o pacote.
 - O snapshot diagnóstico não instancia serviços.
 - Teste funcional no Foundry VTT 14 build 360 permanece manual.
-- A branch de estabilização está em PR #125 (rascunho); os testes automatizados do repositório passaram nos commits registrados no log de estabilização. O harness Playwright da Biblioteca foi adicionado, mas ainda exige execução local em mundo descartável antes de promover a revisão a checkpoint funcional.
+- A branch de estabilização está em PR #125 (rascunho); os testes automatizados do repositório passaram nos commits registrados no log de estabilização. A validação funcional da Biblioteca continua pendente e será feita por roteiro manual no Foundry VTT 14, sem depender de Playwright.
 
 ## Estado de distribuição — 1.0.0.142 (publicada)
 
