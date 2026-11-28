@@ -1633,7 +1633,6 @@ export function createLibraryApplicationClass({
       this._libraryUiController = null;
       if (this._searchTimer) clearTimeout(this._searchTimer);
       this._searchTimer = 0;
-      this._explorer = null;
       return super.close(options);
     }
   };
