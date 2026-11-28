@@ -9,6 +9,7 @@ import { toggleLibraryCollectionResource } from "../core/library-preferences.js"
 import { getLibraryDesignProfilePreviewModel } from "./theme-inspector.js";
 
 const PAGE_SIZE = 30;
+const SMART_REFERENCE_BATCH_SIZE = 500;
 const LEGACY_COLLECTIONS = new Set(["components", "groups", "layouts", "templates", "assets", "media", "themes", "styles", "properties", "rules", "behaviors", "flows", "functions", "world-flows"]);
 
 export const getLibraryCatalogResourceKey = resource => {
@@ -67,6 +68,49 @@ export const getLibraryCatalogPreferenceReference = key => {
   }
   return { providerId: prefix, id: value.slice(separator + 1) };
 };
+
+export async function countSmartLibraryResources({
+  registry,
+  keys = [],
+  query = "",
+  kind = "all",
+  type = "all",
+  compendiumIds = [],
+  tags = [],
+  origin = "all"
+} = {}) {
+  if (!registry || typeof registry.list !== "function") throw new TypeError("O contador precisa de um registro válido da Biblioteca.");
+  const resourceKeys = Array.isArray(keys) ? keys : [];
+  let total = 0;
+  const errors = [];
+  for (let offset = 0; offset < resourceKeys.length; offset += SMART_REFERENCE_BATCH_SIZE) {
+    const references = resourceKeys.slice(offset, offset + SMART_REFERENCE_BATCH_SIZE)
+      .map(getLibraryCatalogPreferenceReference).filter(Boolean);
+    if (!references.length) continue;
+    const page = await registry.list({
+      query, kind, type, limit: 1, references, compendiumIds, tags, origin
+    });
+    total += Math.max(0, Number(page?.total) || 0);
+    if (Array.isArray(page?.errors)) errors.push(...page.errors);
+  }
+  return { total, errors };
+}
+
+export function getSmartLibraryPaginationState({
+  offset = 0,
+  keyCount = 0,
+  pageKeyCount = 0,
+  loadedCount = 0,
+  pageCount = 0,
+  total = 0
+} = {}) {
+  const nextOffset = Math.min(Math.max(0, keyCount), Math.max(0, offset) + Math.max(0, pageKeyCount));
+  const displayedCount = Math.max(0, loadedCount) + Math.max(0, pageCount);
+  return {
+    nextOffset,
+    hasMore: nextOffset < keyCount && displayedCount < total
+  };
+}
 const text = (value, fallback = "") => String(value ?? fallback);
 
 function makeElement(tag, className, content = "") {
@@ -790,6 +834,8 @@ export function createLibraryCatalogExplorer({
   let currentCardSize = "medium";
   let currentSortMode = "name-asc";
   let smartOffset = 0;
+  let smartTotal = 0;
+  let smartCountErrors = [];
 
   const renderEmpty = message => {
     container.replaceChildren(makeElement("p", "nexus-library-empty", message));
@@ -1411,6 +1457,8 @@ export function createLibraryCatalogExplorer({
       detailRequestVersion++;
       cursor = {};
       smartOffset = 0;
+      smartTotal = 0;
+      smartCountErrors = [];
       currentResources = [];
       container.replaceChildren();
     }
@@ -1443,32 +1491,47 @@ export function createLibraryCatalogExplorer({
               : null;
     let page;
     if (smartKeys) {
+      const filters = {
+        query: currentQuery,
+        kind: currentKind,
+        type: currentType,
+        compendiumIds: currentCompendiumIds,
+        tags: currentTag === "all" ? [] : [currentTag],
+        origin: currentOrigin
+      };
+      if (!append) {
+        const counted = await countSmartLibraryResources({ registry, keys: smartKeys, ...filters });
+        if (version !== renderRequestVersion) return;
+        smartTotal = counted.total;
+        smartCountErrors = counted.errors;
+      }
       const keyPage = smartKeys.slice(smartOffset, smartOffset + PAGE_SIZE);
       const references = keyPage.map(getLibraryCatalogPreferenceReference).filter(Boolean);
       if (references.length) {
-        page = await registry.list({
-          query: currentQuery,
-          kind: currentKind,
-          type: currentType,
-          limit: PAGE_SIZE,
-          references,
-          compendiumIds: currentCompendiumIds,
-          tags: currentTag === "all" ? [] : [currentTag],
-          origin: currentOrigin
-        });
+        page = await registry.list({ ...filters, limit: PAGE_SIZE, references });
         if (version !== renderRequestVersion) return;
       } else {
         page = { items: [], total: 0, hasMore: false, cursor: {}, errors: [] };
       }
       const byKey = new Map(page.items.map(resource => [resourceKey(resource), resource]));
+      const orderedItems = keyPage.map(key => byKey.get(key)).filter(Boolean);
+      const pagination = getSmartLibraryPaginationState({
+        offset: smartOffset,
+        keyCount: smartKeys.length,
+        pageKeyCount: keyPage.length,
+        loadedCount: append ? currentResources.length : 0,
+        pageCount: orderedItems.length,
+        total: smartTotal
+      });
       page = {
         ...page,
-        items: keyPage.map(key => byKey.get(key)).filter(Boolean),
-        total: smartKeys.length,
-        hasMore: smartOffset + keyPage.length < smartKeys.length,
-        cursor: { smartOffset: smartOffset + keyPage.length }
+        items: orderedItems,
+        total: smartTotal,
+        hasMore: pagination.hasMore,
+        cursor: { smartOffset: pagination.nextOffset },
+        errors: [...(page.errors ?? []), ...smartCountErrors]
       };
-      smartOffset += keyPage.length;
+      smartOffset = pagination.nextOffset;
     } else {
       page = await registry.list({
         query: currentQuery,
