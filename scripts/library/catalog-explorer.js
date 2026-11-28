@@ -1069,22 +1069,22 @@ export function createLibraryCatalogExplorer({
     detailFavorite.addEventListener("click", async () => {
       try {
         const saved = await updatePreferences(current => {
-        const active = current.favorites.includes(favoriteKey);
-        const favorites = active
-          ? current.favorites.filter(item => item !== favoriteKey)
-          : [favoriteKey, ...current.favorites].slice(0, 500);
-        return { ...current, favorites };
-      });
-      const isFavorite = saved.favorites.includes(favoriteKey);
-      detailFavorite.classList.toggle("is-favorite", isFavorite);
-      detailFavorite.setAttribute("aria-pressed", String(isFavorite));
-      detailFavorite.setAttribute("aria-label", isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos");
-      detailFavorite.title = detailFavorite.getAttribute("aria-label");
+          const active = current.favorites.includes(favoriteKey);
+          const favorites = active
+            ? current.favorites.filter(item => item !== favoriteKey)
+            : [favoriteKey, ...current.favorites].slice(0, 500);
+          return { ...current, favorites };
+        });
+        const isFavorite = saved.favorites.includes(favoriteKey);
+        detailFavorite.classList.toggle("is-favorite", isFavorite);
+        detailFavorite.setAttribute("aria-pressed", String(isFavorite));
+        detailFavorite.setAttribute("aria-label", isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos");
+        detailFavorite.title = detailFavorite.getAttribute("aria-label");
         detailFavorite.replaceChildren(makeElement("i", isFavorite ? "fa-solid fa-star" : "fa-regular fa-star"));
         container.querySelectorAll("[data-library-resource-key]").forEach(card => {
-        if (card.dataset.libraryResourceKey !== favoriteKey) return;
-        const button = card.querySelector("[data-library-resource-favorite]");
-        if (!button) return;
+          if (card.dataset.libraryResourceKey !== favoriteKey) return;
+          const button = card.querySelector("[data-library-resource-favorite]");
+          if (!button) return;
           button.classList.toggle("is-favorite", isFavorite);
           button.setAttribute("aria-pressed", String(isFavorite));
           button.setAttribute("aria-label", isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos");
