@@ -1817,12 +1817,17 @@ export function createLibraryCatalogExplorer({
       );
       if (!resource) return;
       const key = resourceKey(resource);
-      await savePreferences(current => {
-        const favorites = current.favorites.includes(key)
-          ? current.favorites.filter(item => item !== key)
-          : [key, ...current.favorites].slice(0, 500);
-        return { ...current, favorites };
-      });
+      try {
+        await savePreferences(current => {
+          const favorites = current.favorites.includes(key)
+            ? current.favorites.filter(item => item !== key)
+            : [key, ...current.favorites].slice(0, 500);
+          return { ...current, favorites };
+        });
+      } catch (error) {
+        globalThis.ui?.notifications?.warn?.("Não foi possível atualizar os favoritos: " + error.message);
+        return;
+      }
       await render();
       return;
     }
