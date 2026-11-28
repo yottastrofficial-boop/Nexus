@@ -1617,29 +1617,29 @@ export function createLibraryCatalogExplorer({
     } else {
       visible.sort((left, right) => {
         if (currentSortMode === "name-desc") return compareText(right.name ?? right.title ?? right.label, left.name ?? left.title ?? left.label);
-      if (currentSortMode === "type-asc" || currentSortMode === "type-desc") {
-        const categoryLabel = resource => resource.kind === "theme" ? "Coleção visual"
-          : resource.reference?.builtin === "font" ? "Fonte"
-            : resource.documentType ?? resource.kind ?? resource.type;
-        const order = compareText(categoryLabel(left), categoryLabel(right));
-        return (currentSortMode === "type-desc" ? -order : order) || compareText(left.name ?? left.title, right.name ?? right.title);
-      }
-      if (currentSortMode === "source-asc" || currentSortMode === "source-desc") {
-        const order = compareText(left.origin ?? left.source ?? left.providerId, right.origin ?? right.source ?? right.providerId);
-        return (currentSortMode === "source-desc" ? -order : order) || compareText(left.name ?? left.title, right.name ?? right.title);
-      }
-      if (currentSortMode === "size-desc" || currentSortMode === "size-asc") {
-        const order = (Number(left.sizeBytes) || 0) - (Number(right.sizeBytes) || 0);
-        return (currentSortMode === "size-desc" ? -order : order) || compareText(left.name, right.name);
-      }
-      if (currentSortMode === "modified-desc" || currentSortMode === "modified-asc") {
-        const order = (Date.parse(left.modifiedAt ?? "") || 0) - (Date.parse(right.modifiedAt ?? "") || 0);
-        return (currentSortMode === "modified-desc" ? -order : order) || compareText(left.name, right.name);
-      }
-      if (currentSortMode === "tag-asc" || currentSortMode === "tag-desc") {
-        const order = compareText((left.tags ?? []).join(", "), (right.tags ?? []).join(", "));
-        return (currentSortMode === "tag-desc" ? -order : order) || compareText(left.name, right.name);
-      }
+        if (currentSortMode === "type-asc" || currentSortMode === "type-desc") {
+          const categoryLabel = resource => resource.kind === "theme" ? "Coleção visual"
+            : resource.reference?.builtin === "font" ? "Fonte"
+              : resource.documentType ?? resource.kind ?? resource.type;
+          const order = compareText(categoryLabel(left), categoryLabel(right));
+          return (currentSortMode === "type-desc" ? -order : order) || compareText(left.name ?? left.title, right.name ?? right.title);
+        }
+        if (currentSortMode === "source-asc" || currentSortMode === "source-desc") {
+          const order = compareText(left.origin ?? left.source ?? left.providerId, right.origin ?? right.source ?? right.providerId);
+          return (currentSortMode === "source-desc" ? -order : order) || compareText(left.name ?? left.title, right.name ?? right.title);
+        }
+        if (currentSortMode === "size-desc" || currentSortMode === "size-asc") {
+          const order = (Number(left.sizeBytes) || 0) - (Number(right.sizeBytes) || 0);
+          return (currentSortMode === "size-desc" ? -order : order) || compareText(left.name, right.name);
+        }
+        if (currentSortMode === "modified-desc" || currentSortMode === "modified-asc") {
+          const order = (Date.parse(left.modifiedAt ?? "") || 0) - (Date.parse(right.modifiedAt ?? "") || 0);
+          return (currentSortMode === "modified-desc" ? -order : order) || compareText(left.name, right.name);
+        }
+        if (currentSortMode === "tag-asc" || currentSortMode === "tag-desc") {
+          const order = compareText((left.tags ?? []).join(", "), (right.tags ?? []).join(", "));
+          return (currentSortMode === "tag-desc" ? -order : order) || compareText(left.name, right.name);
+        }
         return compareText(left.name ?? left.title ?? left.label, right.name ?? right.title ?? right.label);
       });
     }

@@ -697,6 +697,7 @@ export function createLibraryApplicationClass({
       const render = async () => {
         const isRecentView = this._state.smartView === "recent";
         if (sortControl) {
+          sortControl.value = isRecentView ? "recent-desc" : (this._state.sortMode || "name-asc");
           sortControl.disabled = isRecentView;
           sortControl.title = isRecentView ? "Recentes usa ordem cronológica." : "Classificar recursos";
           sortControl.setAttribute("aria-label", isRecentView ? "Recentes em ordem cronológica" : "Classificar");
