@@ -1079,7 +1079,7 @@ export function createLibraryApplicationClass({
             }
             return preferences;
           });
-          if (clipboard.mode === "move") this._libraryClipboard = null;
+          if (this._libraryClipboard === clipboard && clipboard.mode === "move") this._libraryClipboard = null;
           refreshFolders(); refreshShortcuts(); await render();
         };
         this._closeLibraryContextMenu?.();
@@ -1170,7 +1170,7 @@ export function createLibraryApplicationClass({
                 }
                 return preferences;
               });
-              if (clipboard.mode === "move") this._libraryClipboard = null;
+              if (this._libraryClipboard === clipboard && clipboard.mode === "move") this._libraryClipboard = null;
               refreshFolders(); refreshShortcuts(); await render();
             }}
           ]);
@@ -1238,7 +1238,8 @@ export function createLibraryApplicationClass({
             const name = String(result?.name ?? "").trim();
             const targetReference = getLibraryCatalogPreferenceReference(resourceKey);
             if (!name || !targetReference) return;
-            await this._updatePreferences(current => createLibraryShortcut(current, { name, resourceKey, reference: targetReference, folderId: this._state.folder }).preferences);
+            const folderId = this._state.folder;
+            await this._updatePreferences(current => createLibraryShortcut(current, { name, resourceKey, reference: targetReference, folderId }).preferences);
             refreshShortcuts(); notify("info", "Atalho criado.");
           }},
           { label: "Adicionar aos favoritos", action: async () => {
@@ -1309,7 +1310,7 @@ export function createLibraryApplicationClass({
           }
           return preferences;
         });
-        if (clipboard.mode === "move") this._libraryClipboard = null;
+        if (this._libraryClipboard === clipboard && clipboard.mode === "move") this._libraryClipboard = null;
         refreshFolders(); refreshShortcuts();
         await render();
         updateCommandbar();
@@ -1506,6 +1507,7 @@ export function createLibraryApplicationClass({
               return;
             }
             if (action === "shortcut") {
+              const folderId = this._state.folder;
               const result = await promptLibraryValue("Criar atalho", [
                 { name: "name", label: "Nome", maxLength: 80 },
                 { name: "reference", label: "UUID do Foundry ou chave de recurso", maxLength: 160 }
@@ -1521,7 +1523,7 @@ export function createLibraryApplicationClass({
               }
               if (!reference) throw new Error("A referência deve ser um UUID do Foundry ou uma chave de recurso válida.");
               await this._updatePreferences(current => createLibraryShortcut(current, {
-                name, resourceKey, reference, folderId: this._state.folder
+                name, resourceKey, reference, folderId
               }).preferences);
               refreshShortcuts(); notify("info", "Atalho criado na Biblioteca.");
               return;
