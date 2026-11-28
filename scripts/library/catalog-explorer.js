@@ -19,6 +19,15 @@ export const getLibraryCatalogResourceKey = resource => {
   }
   return `${String(resource?.providerId ?? "")}:${String(resource?.id ?? "")}`;
 };
+
+export function sortLibraryResourcesByRecentOrder(resources = [], recentKeys = []) {
+  const order = new Map((Array.isArray(recentKeys) ? recentKeys : [])
+    .map((key, index) => [String(key), index]));
+  return [...(Array.isArray(resources) ? resources : [])].sort((left, right) =>
+    (order.get(resourceKey(left)) ?? Number.MAX_SAFE_INTEGER) -
+    (order.get(resourceKey(right)) ?? Number.MAX_SAFE_INTEGER)
+  );
+}
 const canAccessCompendium = pack => {
   if (!pack || pack.visible === false) return false;
   const user = globalThis.game?.user;
@@ -1603,8 +1612,11 @@ export function createLibraryCatalogExplorer({
       return true;
     });
     const compareText = (left, right) => String(left ?? "").localeCompare(String(right ?? ""), "pt-BR", { sensitivity: "base", numeric: true });
-    visible.sort((left, right) => {
-      if (currentSortMode === "name-desc") return compareText(right.name ?? right.title ?? right.label, left.name ?? left.title ?? left.label);
+    if (currentSmartView === "recent") {
+      visible.splice(0, visible.length, ...sortLibraryResourcesByRecentOrder(visible, preferences.recent));
+    } else {
+      visible.sort((left, right) => {
+        if (currentSortMode === "name-desc") return compareText(right.name ?? right.title ?? right.label, left.name ?? left.title ?? left.label);
       if (currentSortMode === "type-asc" || currentSortMode === "type-desc") {
         const categoryLabel = resource => resource.kind === "theme" ? "Coleção visual"
           : resource.reference?.builtin === "font" ? "Fonte"
@@ -1628,8 +1640,9 @@ export function createLibraryCatalogExplorer({
         const order = compareText((left.tags ?? []).join(", "), (right.tags ?? []).join(", "));
         return (currentSortMode === "tag-desc" ? -order : order) || compareText(left.name, right.name);
       }
-      return compareText(left.name ?? left.title ?? left.label, right.name ?? right.title ?? right.label);
-    });
+        return compareText(left.name ?? left.title ?? left.label, right.name ?? right.title ?? right.label);
+      });
+    }
 
     const folderEntries = currentSmartView === "all" &&
       (Boolean(currentFolder) || (currentKind === "all" && currentType === "all"))

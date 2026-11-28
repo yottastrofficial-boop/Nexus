@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel, countSmartLibraryResources, getSmartLibraryPaginationState } from "../scripts/library/catalog-explorer.js";
+import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel, countSmartLibraryResources, getSmartLibraryPaginationState, sortLibraryResourcesByRecentOrder } from "../scripts/library/catalog-explorer.js";
 
 assert.equal(
   getLibraryCatalogResourceKey({
@@ -264,4 +264,18 @@ test("smart-view pagination continues only while filtered results remain", () =>
   assert.deepEqual(getSmartLibraryPaginationState({
     offset: 60, keyCount: 90, pageKeyCount: 30, loadedCount: 2, pageCount: 0, total: 5
   }), { nextOffset: 90, hasMore: false });
+});
+
+
+test("Recentes preserva a ordem cronológica registrada, independentemente do nome", () => {
+  const resources = [
+    { providerId: "nexus-library", id: "components:older", name: "Aardvark", reference: { collection: "components", id: "older" } },
+    { providerId: "nexus-library", id: "components:newer", name: "Zulu", reference: { collection: "components", id: "newer" } },
+    { providerId: "nexus-library", id: "components:middle", name: "Beta", reference: { collection: "components", id: "middle" } }
+  ];
+  const ordered = sortLibraryResourcesByRecentOrder(resources, [
+    "components:newer", "components:middle", "components:older"
+  ]);
+  assert.deepEqual(ordered.map(resource => resource.reference.id), ["newer", "middle", "older"]);
+  assert.equal(resources[0].reference.id, "older", "A ordenação não deve mutar o array de origem.");
 });
