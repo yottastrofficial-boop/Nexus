@@ -1031,11 +1031,10 @@ export function createLibraryCatalogExplorer({
     detail.dataset.selectedResource = resource.id;
     detail.replaceChildren(makeElement("p", "nexus-library-detail-placeholder", "Carregando detalhes…"));
 
-    const preferences = getPreferences();
-    await savePreferences({
-      ...preferences,
-      recent: [key, ...preferences.recent.filter(item => item !== key)].slice(0, 30)
-    });
+    await savePreferences(current => ({
+      ...current,
+      recent: [key, ...current.recent.filter(item => item !== key)].slice(0, 30)
+    }));
     let resolved;
     try {
       resolved = await registry.resolve(resource.reference, resource);
@@ -1064,12 +1063,14 @@ export function createLibraryCatalogExplorer({
     detailFavorite.title = detailFavorite.getAttribute("aria-label");
     detailFavorite.append(makeElement("i", favoriteIsActive ? "fa-solid fa-star" : "fa-regular fa-star"));
     detailFavorite.addEventListener("click", async () => {
-      const current = getPreferences();
-      const active = current.favorites.includes(favoriteKey);
-      const favorites = active
-        ? current.favorites.filter(item => item !== favoriteKey)
-        : [favoriteKey, ...current.favorites].slice(0, 500);
-      await savePreferences({ ...current, favorites });
+      let active = false;
+      await savePreferences(current => {
+        active = current.favorites.includes(favoriteKey);
+        const favorites = active
+          ? current.favorites.filter(item => item !== favoriteKey)
+          : [favoriteKey, ...current.favorites].slice(0, 500);
+        return { ...current, favorites };
+      });
       detailFavorite.classList.toggle("is-favorite", !active);
       detailFavorite.setAttribute("aria-pressed", String(!active));
       detailFavorite.setAttribute("aria-label", active ? "Adicionar aos favoritos" : "Remover dos favoritos");
@@ -1165,11 +1166,14 @@ export function createLibraryCatalogExplorer({
     }
     folderSelect.value = preferences.assignments[key] ?? "";
     folderSelect.addEventListener("change", async () => {
-      const current = getPreferences();
-      const assignments = { ...current.assignments };
-      if (folderSelect.value) assignments[key] = folderSelect.value;
-      else delete assignments[key];
-      try { await savePreferences({ ...current, assignments }); }
+      try {
+        await savePreferences(current => {
+          const assignments = { ...current.assignments };
+          if (folderSelect.value) assignments[key] = folderSelect.value;
+          else delete assignments[key];
+          return { ...current, assignments };
+        });
+      }
       catch (error) { detail.append(makeElement("p", "nexus-library-empty", "Não foi possível salvar a pasta: " + error.message)); }
     });
     folderLabel.append(folderSelect);
@@ -1186,8 +1190,7 @@ export function createLibraryCatalogExplorer({
         checkbox.checked = collection.resources.includes(key);
         checkbox.addEventListener("change", async () => {
           try {
-            const updated = toggleLibraryCollectionResource(getPreferences(), collection.id, key);
-            await savePreferences(updated);
+            await savePreferences(current => toggleLibraryCollectionResource(current, collection.id, key));
             if (currentCollectionId === collection.id && !checkbox.checked) await render();
           } catch (error) {
             detail.append(makeElement("p", "nexus-library-empty", "Não foi possível atualizar a coleção: " + error.message));
@@ -1309,15 +1312,16 @@ export function createLibraryCatalogExplorer({
         try {
           await registry.executeAction(action.id, resource.reference, resource);
           if (action.id === "delete") {
-            const current = getPreferences();
-            const assignments = { ...current.assignments };
-            delete assignments[key];
-            await savePreferences({
-              ...current,
-              assignments,
-              favorites: current.favorites.filter(item => item !== key),
-              recent: current.recent.filter(item => item !== key),
-              collections: current.collections.map(collection => ({ ...collection, resources: collection.resources.filter(item => item !== key) }))
+            await savePreferences(current => {
+              const assignments = { ...current.assignments };
+              delete assignments[key];
+              return {
+                ...current,
+                assignments,
+                favorites: current.favorites.filter(item => item !== key),
+                recent: current.recent.filter(item => item !== key),
+                collections: current.collections.map(collection => ({ ...collection, resources: collection.resources.filter(item => item !== key) }))
+              };
             });
           }
           await render();
@@ -1629,16 +1633,17 @@ export function createLibraryCatalogExplorer({
     if (favorite && container.contains(favorite)) {
       event.preventDefault();
       event.stopPropagation();
-      const preferences = getPreferences();
       const resource = currentResources.find(item =>
         item.providerId === favorite.dataset.libraryProvider && item.id === favorite.dataset.libraryResourceFavorite
       );
       if (!resource) return;
       const key = resourceKey(resource);
-      const favorites = preferences.favorites.includes(key)
-        ? preferences.favorites.filter(item => item !== key)
-        : [key, ...preferences.favorites].slice(0, 500);
-      await savePreferences({ ...preferences, favorites });
+      await savePreferences(current => {
+        const favorites = current.favorites.includes(key)
+          ? current.favorites.filter(item => item !== key)
+          : [key, ...current.favorites].slice(0, 500);
+        return { ...current, favorites };
+      });
       await render();
       return;
     }
