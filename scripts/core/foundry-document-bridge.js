@@ -119,10 +119,17 @@ export function createFoundryDocumentBridge({
     // Keep restricted real-world weapon categories out of the searchable/importable
     // NEXUS catalog while allowing unrelated RPG document types.
     if (record.documentName === "Item" && String(record.documentType ?? "").toLocaleLowerCase() === "weapon") return false;
-    if (!matchesLibrarySearchQuery(record, query)) return false;
     const recordOrigin = record.isCompendium ? "compendium" : "world";
+    const recordTags = [record.type, record.documentType, recordOrigin]
+      .map(value => String(value).toLocaleLowerCase());
+    const queryRecord = {
+      ...record,
+      origin: recordOrigin,
+      tags: [...(Array.isArray(record.tags) ? record.tags : []), ...recordTags],
+      searchText: [record.searchText, ...recordTags].filter(Boolean).join(" ")
+    };
+    if (!matchesLibrarySearchQuery(queryRecord, query)) return false;
     if (origin !== "all" && recordOrigin !== origin) return false;
-    const recordTags = [record.type, record.documentType, record.isCompendium ? "compendium" : "world"].map(value => String(value).toLocaleLowerCase());
     return !tags.length || tags.every(tag => recordTags.includes(String(tag).toLocaleLowerCase()));
   };
 
