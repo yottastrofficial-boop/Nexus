@@ -206,7 +206,7 @@ Os cards usam preview quadrado, sem moldura/painel interno, com imagens em objec
 
 ## Padrão visual reutilizável — Biblioteca 1.0.0.138
 
-A Biblioteca mantém uma única camada de contrato visual, carregada após os estilos base e o Design System: `styles/nexus-library-ui-contract.css`. Regras antigas de pesquisa foram removidas dos estilos legados para impedir que uma nova definição seja sobrescrita por cascatas concorrentes.
+A implementação atual não possui `styles/nexus-library-ui-contract.css`. Os estilos da Biblioteca estão distribuídos entre `styles/nexus-universal-library.css`, `styles/nexus-design-system.css` e a folha legada `styles/nexus-v1.0.0.css`. A consolidação dessas responsabilidades permanece uma tarefa estrutural; até lá, alterações visuais devem identificar a origem e a precedência das regras antes de remover ou sobrescrever seletores legados.
 
 ### Pesquisa
 
