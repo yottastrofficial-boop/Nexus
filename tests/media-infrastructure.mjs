@@ -134,6 +134,24 @@ assert.equal(await mediaCache.get("older"), null,
   "The oldest entry must be evicted until the cache is within its actual limit.");
 assert.equal((await mediaCache.get("newer")).size, 700 * 1024);
 
+const lruCache = createIndexedDbMediaCache({ indexedDBRef: createFakeIndexedDB(), maxBytes: 1536 * 1024 });
+const originalNow = Date.now;
+let logicalTime = 1000;
+Date.now = () => (logicalTime += 100);
+try {
+  const mediumBlob = new Blob([new Uint8Array(600 * 1024)], { type: "image/png" });
+  await lruCache.put("least-recent", mediumBlob);
+  await lruCache.put("recently-used", mediumBlob);
+  assert.equal((await lruCache.get("least-recent")).size, 600 * 1024);
+  await lruCache.put("new-entry", mediumBlob);
+  assert.equal(await lruCache.get("recently-used"), null,
+    "A cache must evict the least recently accessed entry, not merely the oldest inserted entry.");
+  assert.equal((await lruCache.get("least-recent")).size, 600 * 1024);
+  assert.equal((await lruCache.get("new-entry")).size, 600 * 1024);
+} finally {
+  Date.now = originalNow;
+}
+
 
 class FakeWorker {
   constructor(url) { this.url = url; this.listeners = {}; this.terminated = false; }
