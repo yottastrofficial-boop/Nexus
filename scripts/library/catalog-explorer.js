@@ -73,6 +73,15 @@ export function retainVisibleLibrarySelection(selectedKeys, visibleKeys) {
   const visible = new Set(Array.from(visibleKeys ?? [], String));
   return new Set(Array.from(selectedKeys ?? [], String).filter(key => visible.has(key)));
 }
+
+export function getLibraryTabIndexForKey(key, currentIndex, count) {
+  if (!Number.isInteger(currentIndex) || !Number.isInteger(count) || count <= 0) return -1;
+  if (key === "ArrowRight") return (currentIndex + 1) % count;
+  if (key === "ArrowLeft") return (currentIndex - 1 + count) % count;
+  if (key === "Home") return 0;
+  if (key === "End") return count - 1;
+  return -1;
+}
 export const getLibraryCatalogPreferenceReference = key => {
   const value = String(key ?? "");
   const separator = value.indexOf(":");
@@ -1062,6 +1071,7 @@ export function createLibraryCatalogExplorer({
     const tabs = makeElement("div", "nexus-library-inspector-tabs");
     tabs.setAttribute("role", "tablist");
     tabs.setAttribute("aria-label", "Visualização do recurso");
+    tabs.setAttribute("aria-orientation", "horizontal");
 
     const previewTab = makeElement("button", "nexus-library-inspector-tab-button", "Padrão");
     previewTab.type = "button";
@@ -1116,6 +1126,18 @@ export function createLibraryCatalogExplorer({
     root.append(tabs, previewPanel, detailsPanel);
     return { root, detailsPanel };
   };
+
+  eventScope.listen(detail, "keydown", event => {
+    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const tab = target?.closest("[data-library-inspector-tab]");
+    if (!tab || !detail.contains(tab)) return;
+    const tabs = [...(tab.closest(".nexus-library-inspector-tabs")?.querySelectorAll("[data-library-inspector-tab]") ?? [])];
+    const nextIndex = getLibraryTabIndexForKey(event.key, tabs.indexOf(tab), tabs.length);
+    if (nextIndex < 0) return;
+    event.preventDefault();
+    tabs[nextIndex]?.focus();
+    tabs[nextIndex]?.click();
+  });
 
   eventScope.listen(detail, "click", event => {
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
