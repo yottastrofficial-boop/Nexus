@@ -19,7 +19,7 @@ CI e empacotamento não substituem validação funcional real. A versão não de
 | ID | Item | Estado |
 |---|---|---|
 | S-01 | Unificar pesquisa estruturada nos provedores nativos da Biblioteca | CI e pacote aprovados; validação no Foundry pendente |
-| S-02 | Serializar gravações de preferências sem sobrescrever snapshots recentes | Implementação e testes adicionados; CI e validação no Foundry pendentes |
+| S-02 | Serializar gravações de preferências sem sobrescrever snapshots recentes | CI e pacote aprovados; validação no Foundry pendente |
 | S-03 | Corrigir contadores e paginação das visualizações inteligentes | Pendente |
 | S-04 | Corrigir ordenação cronológica de Recentes | Pendente |
 | S-05 | Invalidar carregamentos assíncronos obsoletos do Inspector | Pendente |
@@ -52,7 +52,7 @@ CI e empacotamento não substituem validação funcional real. A versão não de
 - A gravação de snapshots completos foi substituída por operações de leitura-modificação-gravação executadas sobre o estado persistido mais recente.
 - As operações são serializadas por usuário, com recuperação da fila após falha de gravação.
 - As ações da Application e do Catalog Explorer foram migradas para atualizadores; não devem mais gravar snapshots obtidos antes da entrada na fila.
-- Foram adicionados testes de concorrência, recuperação após falha e isolamento entre usuários. CI e validação funcional no Foundry ainda pendentes.
+- Foram adicionados testes de concorrência, recuperação após falha e isolamento entre usuários. CI passou com 56/56 arquivos de teste e 74/74 verificações de sintaxe; validação funcional no Foundry ainda pendente.
 
 ## Limitações conhecidas
 
