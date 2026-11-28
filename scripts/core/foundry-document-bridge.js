@@ -1,5 +1,19 @@
 import { matchesLibrarySearchQuery } from "./library-search-query.js";
 
+export function buildFoundryDocumentSearchRecord(record) {
+  const origin = record?.isCompendium ? "compendium" : "world";
+  const derivedTags = [record?.type, record?.documentType, origin]
+    .filter(Boolean)
+    .map(value => String(value).toLocaleLowerCase());
+  return {
+    ...record,
+    origin,
+    tags: [...(Array.isArray(record?.tags) ? record.tags : []), ...derivedTags],
+    searchText: [record?.searchText, ...derivedTags].filter(Boolean).join(" ")
+  };
+}
+
+
 /**
  * NEXUS Foundry Document Bridge — referências leves a documentos nativos.
  *
@@ -119,15 +133,10 @@ export function createFoundryDocumentBridge({
     // Keep restricted real-world weapon categories out of the searchable/importable
     // NEXUS catalog while allowing unrelated RPG document types.
     if (record.documentName === "Item" && String(record.documentType ?? "").toLocaleLowerCase() === "weapon") return false;
-    const recordOrigin = record.isCompendium ? "compendium" : "world";
+    const queryRecord = buildFoundryDocumentSearchRecord(record);
+    const recordOrigin = queryRecord.origin;
     const recordTags = [record.type, record.documentType, recordOrigin]
       .map(value => String(value).toLocaleLowerCase());
-    const queryRecord = {
-      ...record,
-      origin: recordOrigin,
-      tags: [...(Array.isArray(record.tags) ? record.tags : []), ...recordTags],
-      searchText: [record.searchText, ...recordTags].filter(Boolean).join(" ")
-    };
     if (!matchesLibrarySearchQuery(queryRecord, query)) return false;
     if (origin !== "all" && recordOrigin !== origin) return false;
     return !tags.length || tags.every(tag => recordTags.includes(String(tag).toLocaleLowerCase()));
