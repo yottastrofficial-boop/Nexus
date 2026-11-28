@@ -18,7 +18,7 @@ CI e empacotamento não substituem validação funcional real. A versão não de
 
 | ID | Item | Estado |
 |---|---|---|
-| S-01 | Unificar pesquisa estruturada nos provedores nativos da Biblioteca | Em implementação; CI pendente |
+| S-01 | Unificar pesquisa estruturada nos provedores nativos da Biblioteca | Correção aplicada; nova execução de CI pendente |
 | S-02 | Serializar gravações de preferências sem sobrescrever snapshots recentes | Pendente |
 | S-03 | Corrigir contadores e paginação das visualizações inteligentes | Pendente |
 | S-04 | Corrigir ordenação cronológica de Recentes | Pendente |

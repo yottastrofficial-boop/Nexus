@@ -81,7 +81,8 @@ assert.equal(structuredComponent.total, 1,
   "O provedor NEXUS deve aplicar qualificadores estruturados antes da paginação.");
 assert.equal(structuredComponent.items[0].reference.id, "component-health");
 const freeTextTag = await nexusProvider.list({ query: "ficha" });
-assert.ok(freeTextTag.items.some(item => item.reference?.id === "components:component-health"),
+assert.ok(freeTextTag.items.some(item =>
+  item.reference?.collection === "components" && item.reference?.id === "component-health"),
   "A busca textual deve incluir etiquetas dos recursos.");
 const accentedName = await nexusProvider.list({ query: "name:forca" });
 assert.ok(accentedName.items.some(item => item.name === "Força"),
