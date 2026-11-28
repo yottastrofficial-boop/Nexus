@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel, countSmartLibraryResources, getSmartLibraryPaginationState, sortLibraryResourcesByRecentOrder } from "../scripts/library/catalog-explorer.js";
+import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel, countSmartLibraryResources, getSmartLibraryPaginationState, sortLibraryResourcesByRecentOrder, createLibraryRequestGate } from "../scripts/library/catalog-explorer.js";
 
 assert.equal(
   getLibraryCatalogResourceKey({
@@ -278,4 +278,16 @@ test("Recentes preserva a ordem cronológica registrada, independentemente do no
   ]);
   assert.deepEqual(ordered.map(resource => resource.reference.id), ["newer", "middle", "older"]);
   assert.equal(resources[0].reference.id, "older", "A ordenação não deve mutar o array de origem.");
+});
+
+
+test("o Inspector invalida respostas assíncronas quando a seleção muda", () => {
+  const requests = createLibraryRequestGate();
+  const firstRequest = requests.begin();
+  assert.equal(requests.isCurrent(firstRequest), true);
+  requests.invalidate();
+  assert.equal(requests.isCurrent(firstRequest), false);
+  const secondRequest = requests.begin();
+  assert.equal(requests.isCurrent(secondRequest), true);
+  assert.equal(requests.isCurrent(firstRequest), false);
 });

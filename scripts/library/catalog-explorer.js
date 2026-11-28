@@ -28,6 +28,15 @@ export function sortLibraryResourcesByRecentOrder(resources = [], recentKeys = [
     (order.get(resourceKey(right)) ?? Number.MAX_SAFE_INTEGER)
   );
 }
+
+export function createLibraryRequestGate() {
+  let version = 0;
+  return Object.freeze({
+    begin: () => ++version,
+    invalidate: () => ++version,
+    isCurrent: requestVersion => requestVersion === version
+  });
+}
 const canAccessCompendium = pack => {
   if (!pack || pack.visible === false) return false;
   const user = globalThis.game?.user;
@@ -825,7 +834,7 @@ export function createLibraryCatalogExplorer({
   let cursor = {};
   let hasMore = false;
   let renderRequestVersion = 0;
-  let detailRequestVersion = 0;
+  const detailRequests = createLibraryRequestGate();
   let currentResources = [];
   const selectedResourceKeys = new Set();
   let lastSelectedResourceKey = "";
@@ -1079,7 +1088,7 @@ export function createLibraryCatalogExplorer({
   });
 
   const renderDetails = async resource => {
-    const version = ++detailRequestVersion;
+    const version = detailRequests.begin();
     currentInspectorTab = "preview";
     const key = resourceKey(resource);
     detail.dataset.selectedProvider = resource.providerId;
@@ -1094,21 +1103,22 @@ export function createLibraryCatalogExplorer({
     } catch (error) {
       globalThis.ui?.notifications?.warn?.("Não foi possível atualizar o histórico da Biblioteca: " + error.message);
     }
+    if (!detailRequests.isCurrent(version)) return;
     let resolved;
     try {
       resolved = await registry.resolve(resource.reference, resource);
     } catch (error) {
-      if (version !== detailRequestVersion) return;
+      if (!detailRequests.isCurrent(version)) return;
       detail.replaceChildren(makeElement("p", "nexus-library-empty", "Não foi possível abrir este recurso: " + error.message));
       return;
     }
-    if (version !== detailRequestVersion) return;
+    if (!detailRequests.isCurrent(version)) return;
     let updateInfo = null;
     if (typeof getUpdateInfo === "function") {
       try { updateInfo = await getUpdateInfo(resource, resolved); }
       catch (error) { updateInfo = { error: error.message }; }
     }
-    if (version !== detailRequestVersion) return;
+    if (!detailRequests.isCurrent(version)) return;
 
     const heading = makeElement("div", "nexus-library-detail-heading");
     heading.append(makeElement("strong", "nexus-library-detail-title", resource.name));
@@ -1463,7 +1473,7 @@ export function createLibraryCatalogExplorer({
     currentSortMode = ["recent-desc", "name-asc", "name-desc", "type-asc", "type-desc", "source-asc", "source-desc", "size-desc", "size-asc", "modified-desc", "modified-asc", "tag-asc", "tag-desc"].includes(sortMode) ? sortMode : "name-asc";
     const version = ++renderRequestVersion;
     if (!append) {
-      detailRequestVersion++;
+      detailRequests.invalidate();
       cursor = {};
       smartOffset = 0;
       smartTotal = 0;
@@ -1689,6 +1699,7 @@ export function createLibraryCatalogExplorer({
       event.preventDefault();
       event.stopPropagation();
       selectedFolderId = folderSelection.dataset.libraryFolderSelect;
+      detailRequests.invalidate();
       detail.dataset.selectedProvider = "";
       detail.dataset.selectedResource = "";
       container.querySelectorAll("[data-library-folder-select]").forEach(item => {
@@ -1766,6 +1777,7 @@ export function createLibraryCatalogExplorer({
         item.classList.toggle("is-selected", active); item.setAttribute("aria-pressed", String(active));
       });
       if (multi || event.shiftKey) {
+        detailRequests.invalidate();
         detail.dataset.selectedProvider = ""; detail.dataset.selectedResource = "";
         detail.replaceChildren(makeElement("p", "nexus-library-detail-placeholder", `${selectedResourceKeys.size} selecionado(s). Clique com o botão direito para criar uma coleção.`));
       } else await renderDetails(resource);
