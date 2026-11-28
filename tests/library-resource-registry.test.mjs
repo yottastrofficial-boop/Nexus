@@ -129,7 +129,7 @@ const accentInsensitivePage = await nexusProvider.list({
 });
 assert.equal(accentInsensitivePage.total, 1,
   "Structured search must ignore accents consistently with the shared parser.");
-assert.equal(accentInsensitivePage.items[0].id, "media-map");
+assert.equal(accentInsensitivePage.items[0].id, "media:media-map");
 const freeTextTagPage = await nexusProvider.list({ query: "tipografia" });
 assert.equal(freeTextTagPage.total, 9,
   "Tags remain searchable through global free-text search.");
