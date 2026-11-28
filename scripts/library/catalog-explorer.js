@@ -1460,7 +1460,7 @@ export function createLibraryCatalogExplorer({
     currentCompendiumIds = Array.isArray(compendiumIds) ? [...new Set(compendiumIds.map(String).filter(Boolean))].slice(0, 32) : [];
     currentViewMode = viewMode === "list" ? "list" : "grid";
     currentCardSize = ["small", "medium", "large"].includes(cardSize) ? cardSize : "medium";
-    currentSortMode = ["name-asc", "name-desc", "type-asc", "type-desc", "source-asc", "source-desc", "size-desc", "size-asc", "modified-desc", "modified-asc", "tag-asc", "tag-desc"].includes(sortMode) ? sortMode : "name-asc";
+    currentSortMode = ["recent-desc", "name-asc", "name-desc", "type-asc", "type-desc", "source-asc", "source-desc", "size-desc", "size-asc", "modified-desc", "modified-asc", "tag-asc", "tag-desc"].includes(sortMode) ? sortMode : "name-asc";
     const version = ++renderRequestVersion;
     if (!append) {
       detailRequestVersion++;
@@ -1612,7 +1612,7 @@ export function createLibraryCatalogExplorer({
       return true;
     });
     const compareText = (left, right) => String(left ?? "").localeCompare(String(right ?? ""), "pt-BR", { sensitivity: "base", numeric: true });
-    if (currentSmartView === "recent") {
+    if (currentSmartView === "recent" || currentSortMode === "recent-desc") {
       visible.splice(0, visible.length, ...sortLibraryResourcesByRecentOrder(visible, preferences.recent));
     } else {
       visible.sort((left, right) => {

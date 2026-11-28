@@ -705,6 +705,7 @@ export function createLibraryApplicationClass({
         if (nameSortControl) {
           nameSortControl.disabled = isRecentView;
           nameSortControl.title = isRecentView ? "Recentes usa ordem cronológica." : "Ordenar por nome";
+          nameSortControl.setAttribute("aria-label", isRecentView ? "Recentes em ordem cronológica" : "Ordenar por nome");
         }
         this._tabManager.setActiveState(this._state);
         this._tabManager.recordNavigation(currentLocation());
@@ -966,7 +967,7 @@ export function createLibraryApplicationClass({
         void render();
       });
       sortControl?.addEventListener("change", () => {
-        const allowedSortModes = ["name-asc", "name-desc", "type-asc", "type-desc", "source-asc", "source-desc", "size-desc", "size-asc", "modified-desc", "modified-asc", "tag-asc", "tag-desc"];
+        const allowedSortModes = ["recent-desc", "name-asc", "name-desc", "type-asc", "type-desc", "source-asc", "source-desc", "size-desc", "size-asc", "modified-desc", "modified-asc", "tag-asc", "tag-desc"];
         this._state.sortMode = allowedSortModes.includes(sortControl.value) ? sortControl.value : "name-asc";
         void render();
       });
