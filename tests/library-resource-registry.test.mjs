@@ -118,6 +118,25 @@ assert.ok(personalNexusPage.items.length > 0);
 assert.ok(personalNexusPage.items.every(item => item.origin === "personal"),
   "Origin filtering must distinguish personal definitions from built-in resources.");
 
+const structuredFontPage = await nexusProvider.list({
+  query: "name:inter type:font source:core folder:assets-fontes tag:tipografia"
+});
+assert.equal(structuredFontPage.total, 1,
+  "The NEXUS provider must apply the shared structured query before pagination.");
+assert.equal(structuredFontPage.items[0].id, "builtin-font:inter");
+const accentInsensitivePage = await nexusProvider.list({
+  query: "name:regiao source:personal tag:mapa"
+});
+assert.equal(accentInsensitivePage.total, 1,
+  "Structured search must ignore accents consistently with the shared parser.");
+assert.equal(accentInsensitivePage.items[0].id, "media-map");
+const freeTextTagPage = await nexusProvider.list({ query: "tipografia" });
+assert.equal(freeTextTagPage.total, 9,
+  "Tags remain searchable through global free-text search.");
+const excludedFontPage = await nexusProvider.list({ query: "name:inter -tag:fonte" });
+assert.equal(excludedFontPage.total, 0,
+  "Negative qualifiers must be applied by the NEXUS provider before pagination.");
+
 const component = await nexusProvider.resolve({
   providerId: "nexus-library",
   collection: "components",
@@ -241,6 +260,13 @@ const registry = createLibraryResourceRegistry();
 registry.register(nexusProvider);
 registry.register(foundryProvider);
 assert.throws(() => registry.register(nexusProvider), /já registrado/);
+
+const structuredUnifiedPage = await registry.list({
+  query: "name:inter type:font source:core folder:assets-fontes tag:tipografia"
+});
+assert.equal(structuredUnifiedPage.total, 1,
+  "The registry must preserve the shared query contract after provider normalization.");
+assert.equal(structuredUnifiedPage.items[0].id, "builtin-font:inter");
 
 const unifiedPage = await registry.list({ limit: 2 });
 assert.equal(unifiedPage.items.length, 4,
