@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, resolveLibrarySmartViewPage, sortLibraryRecentResources, retainVisibleLibrarySelection, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel } from "../scripts/library/catalog-explorer.js";
+import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, resolveLibrarySmartViewPage, sortLibraryRecentResources, retainVisibleLibrarySelection, createLibraryEventScope, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel } from "../scripts/library/catalog-explorer.js";
 
 assert.equal(
   getLibraryCatalogResourceKey({
@@ -312,4 +312,18 @@ test("seleção múltipla remove referências que deixam de estar visíveis", ()
     ["components:a", "components:b", "components:c"]
   );
   assert.deepEqual([...retained], ["components:a", "components:b"]);
+});
+
+
+test("event scope removes delegated listeners on dispose and is idempotent", () => {
+  const scope = createLibraryEventScope();
+  const target = new EventTarget();
+  let calls = 0;
+  scope.listen(target, "click", () => { calls += 1; });
+  target.dispatchEvent(new Event("click"));
+  assert.equal(calls, 1);
+  scope.dispose();
+  scope.dispose();
+  target.dispatchEvent(new Event("click"));
+  assert.equal(calls, 1);
 });
