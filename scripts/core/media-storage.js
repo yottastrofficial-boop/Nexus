@@ -75,8 +75,18 @@ export function createIndexedDbMediaCache({ indexedDBRef = globalThis.indexedDB,
   });
   const getAll = async store => requestValue(store.getAll());
   const get = async key => {
-    const db = await open(), tx = db.transaction(storeName, "readonly");
-    const record = await requestValue(tx.objectStore(storeName).get(String(key)));
+    const db = await open(), tx = db.transaction(storeName, "readwrite");
+    const store = tx.objectStore(storeName);
+    const record = await requestValue(store.get(String(key)));
+    if (record) {
+      record.updatedAt = Date.now();
+      store.put(record);
+    }
+    await new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error ?? new Error("Falha ao atualizar acesso ao cache de mídia."));
+      tx.onabort = () => reject(tx.error ?? new Error("Leitura do cache de mídia cancelada."));
+    });
     return record?.blob ?? null;
   };
   const put = async (key, blob, metadata = {}) => {
