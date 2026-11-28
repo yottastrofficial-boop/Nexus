@@ -5,9 +5,9 @@ A main contém o cache de mídia lazy e o snapshot público de diagnóstico. A r
 - system.json e manifest.json declaram 1.0.0.143 e apontam para o pacote publicado.
 - O último checkpoint funcional confirmado no Foundry continua sendo 1.0.0.70; a validação visual/funcional de versões posteriores permanece manual.
 
-## Candidata — 1.0.0.144 (PR #125, rascunho)
+## Versão em preparação — 1.0.0.144 (PR #125, rascunho)
 
-A branch de estabilização prepara correções da Biblioteca Universal e da infraestrutura, sem publicar release ou alterar o manifesto estável.
+A branch de revisão prepara correções da Biblioteca Universal e da infraestrutura, sem publicar release ou alterar o manifesto estável.
 
 - system.json declara 1.0.0.144 e aponta para o pacote candidato.
 - manifest.json permanece em 1.0.0.143 até o workflow oficial confirmar a release v1.0.0.144 e o asset nexus.zip.
