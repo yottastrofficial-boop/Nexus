@@ -85,11 +85,19 @@ Este registro descreve somente mudanças já realizadas e verificações ainda p
 
 ---
 
+## Preparação de distribuição — candidata 1.0.0.144
+
+- A release v1.0.0.143 já existe e contém o asset nexus.zip confirmado; sua tag e pacote não serão reutilizados.
+- system.json foi atualizado para 1.0.0.144 e aponta para o futuro pacote da mesma versão.
+- manifest.json permanece em 1.0.0.143, que é a última versão distribuída pelo canal estável.
+- A sincronização do manifesto para 1.0.0.144 permanece sob responsabilidade do workflow oficial, depois da publicação e verificação do asset.
+- A candidata não deve ser publicada nem integrada enquanto a validação manual da Biblioteca no Foundry VTT 14 build 360 estiver pendente.
+
 # Registro de estabilização — 2026-11-28
 
 ## Base e escopo
 
-- Base: NEXUS `1.0.0.143`, derivada da `main` sem alterar a release publicada.
+- Base de origem: NEXUS `1.0.0.143`, já publicada; versão candidata desta estabilização: `1.0.0.144`.
 - Branch: `stabilization/v1.0.0.143-20261128`.
 - PR de trabalho: #125, mantido em rascunho.
 - Escopo: Biblioteca, preferências, serviços, cache de mídia, acessibilidade e documentação.
