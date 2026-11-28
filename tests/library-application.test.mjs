@@ -12,14 +12,14 @@ test("a Biblioteca pode ser construída sem dependência da ficha", () => {
   const FakeMixin = Base => class extends Base {};
   const registry = { list: async () => ({ items: [], total: 0, hasMore: false, cursor: {} }) };
   const getPreferences = () => ({ schemaVersion: 1, folders: [], assignments: {}, favorites: [], recent: [] });
-  const savePreferences = async value => value;
+  const updatePreferences = async updater => updater(getPreferences());
 
   const LibraryApplication = createLibraryApplicationClass({
     ApplicationV2: FakeApplicationV2,
     HandlebarsApplicationMixin: FakeMixin,
     registry,
     getPreferences,
-    savePreferences
+    updatePreferences
   });
   const application = new LibraryApplication();
 
@@ -39,6 +39,6 @@ test("a criação da aplicação rejeita contratos incompletos", () => {
     HandlebarsApplicationMixin: Base => Base,
     registry: {},
     getPreferences: () => ({}),
-    savePreferences: async () => {}
+    updatePreferences: async updater => updater({})
   }), /catálogo universal/);
 });
