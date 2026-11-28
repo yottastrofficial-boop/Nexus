@@ -157,6 +157,29 @@ export async function resolveLibrarySmartViewPage({
 
 const text = (value, fallback = "") => String(value ?? fallback);
 
+export function createLibraryEventScope() {
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  const cleanups = [];
+  let disposed = false;
+  const listen = (target, type, handler, options = {}) => {
+    if (disposed || !target?.addEventListener) return;
+    if (controller) {
+      const normalized = typeof options === "boolean" ? { capture: options } : (options ?? {});
+      target.addEventListener(type, handler, { ...normalized, signal: controller.signal });
+    } else {
+      target.addEventListener(type, handler, options);
+      cleanups.push(() => target.removeEventListener(type, handler, options));
+    }
+  };
+  const dispose = () => {
+    if (disposed) return;
+    disposed = true;
+    controller?.abort();
+    for (const cleanup of cleanups.splice(0)) cleanup();
+  };
+  return Object.freeze({ listen, dispose });
+}
+
 function makeElement(tag, className, content = "") {
   const element = document.createElement(tag);
   if (className) element.className = className;
@@ -857,6 +880,8 @@ export function createLibraryCatalogExplorer({
     throw new TypeError("O Explorer precisa dos elementos e callbacks de preferências.");
   }
 
+  const eventScope = createLibraryEventScope();
+  let disposed = false;
   let cursor = {};
   let hasMore = false;
   let renderRequestVersion = 0;
@@ -1092,7 +1117,7 @@ export function createLibraryCatalogExplorer({
     return { root, detailsPanel };
   };
 
-  detail.addEventListener("click", event => {
+  eventScope.listen(detail, "click", event => {
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
     const tab = target?.closest("[data-library-inspector-tab]");
     if (!tab || !detail.contains(tab)) return;
@@ -1113,6 +1138,7 @@ export function createLibraryCatalogExplorer({
   });
 
   const renderDetails = async resource => {
+    if (disposed) return;
     const version = ++detailRequestVersion;
     currentInspectorTab = "preview";
     const key = resourceKey(resource);
@@ -1480,6 +1506,7 @@ export function createLibraryCatalogExplorer({
   };
 
   const render = async ({ query = currentQuery, smartView = currentSmartView, folder = currentFolder, collectionId = currentCollectionId, tag = currentTag, origin = currentOrigin, kind = currentKind, type = currentType, compendiumIds = currentCompendiumIds, viewMode = currentViewMode, cardSize = currentCardSize, sortMode = currentSortMode, folderFilter = null, append = false } = {}) => {
+    if (disposed) return;
     currentQuery = text(query).trim();
     currentSmartView = smartView;
     currentFolder = folder;
@@ -1698,7 +1725,7 @@ export function createLibraryCatalogExplorer({
     }
   };
 
-  container.addEventListener("click", async event => {
+  eventScope.listen(container, "click", async event => {
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
     const folderSelection = target?.closest("[data-library-folder-select]");
     if (folderSelection && container.contains(folderSelection)) {
@@ -1791,7 +1818,7 @@ export function createLibraryCatalogExplorer({
     }
   });
 
-  container.addEventListener("dblclick", async event => {
+  eventScope.listen(container, "dblclick", async event => {
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
     const folder = target?.closest("[data-library-open-folder]");
     if (!folder || !container.contains(folder)) return;
@@ -1800,7 +1827,7 @@ export function createLibraryCatalogExplorer({
     if (typeof onOpenFolder === "function") await onOpenFolder(folder.dataset.libraryOpenFolder);
   });
 
-  container.addEventListener("keydown", async event => {
+  eventScope.listen(container, "keydown", async event => {
     if (event.key !== "Enter") return;
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
     const folder = target?.closest("[data-library-open-folder]");
@@ -1810,7 +1837,7 @@ export function createLibraryCatalogExplorer({
     if (typeof onOpenFolder === "function") await onOpenFolder(folder.dataset.libraryOpenFolder);
   });
 
-  container.addEventListener("contextmenu", event => {
+  eventScope.listen(container, "contextmenu", event => {
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
     const card = target?.closest("[data-library-resource-key]");
     if (!card || !container.contains(card)) return;
@@ -1828,8 +1855,18 @@ export function createLibraryCatalogExplorer({
       container.dispatchEvent(new CustomEvent("nexus-library-multi-selection-context", { bubbles: true, detail: { event, keys: [...selectedResourceKeys] } }));
     }
   });
+  const dispose = () => {
+    if (disposed) return;
+    disposed = true;
+    renderRequestVersion++;
+    detailRequestVersion++;
+    eventScope.dispose();
+    selectedResourceKeys.clear();
+    currentResources = [];
+  };
   return Object.freeze({
     render,
+    dispose,
     getState: () => Object.freeze({ cursor, hasMore, count: currentResources.length })
   });
 }
