@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, resolveLibrarySmartViewPage, sortLibraryRecentResources, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel } from "../scripts/library/catalog-explorer.js";
+import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, resolveLibrarySmartViewPage, sortLibraryRecentResources, retainVisibleLibrarySelection, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel } from "../scripts/library/catalog-explorer.js";
 
 assert.equal(
   getLibraryCatalogResourceKey({
@@ -303,4 +303,13 @@ test("Recentes preserva a ordem cronológica mais recente primeiro", () => {
     "foundry-documents:Actor.older"
   ]);
   assert.deepEqual(sorted.map(resource => resource.id), ["Actor.newest", "Actor.middle", "Actor.older"]);
+});
+
+
+test("seleção múltipla remove referências que deixam de estar visíveis", () => {
+  const retained = retainVisibleLibrarySelection(
+    new Set(["components:a", "components:b", "foundry-documents:Actor.hidden"]),
+    ["components:a", "components:b", "components:c"]
+  );
+  assert.deepEqual([...retained], ["components:a", "components:b"]);
 });
