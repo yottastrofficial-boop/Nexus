@@ -131,7 +131,8 @@ Este registro descreve somente mudanças já realizadas e verificações ainda p
    - Blobs maiores que o limite não são armazenados.
    - O total retornado representa bytes reais, sem mascarar ultrapassagens.
    - Leituras atualizam o último acesso; a remoção por pressão de espaço aplica LRU.
-   - Testes cobrem rejeição de arquivos excessivos, descarte de entradas antigas e preservação dos itens recentemente acessados.
+   - Uma substituição rejeitada por exceder o limite invalida o valor antigo sob a mesma chave, evitando cache obsoleto.
+   - Testes cobrem rejeição de arquivos excessivos, descarte de entradas antigas, preservação dos itens recentemente acessados e invalidação de substituições excessivas.
 
 8. **Ciclo de vida e acessibilidade**
    - Explorer possui descarte explícito dos listeners delegados.
@@ -154,8 +155,8 @@ Este registro descreve somente mudanças já realizadas e verificações ainda p
 
 ## Validação automatizada
 
-- `Validate NEXUS`: aprovado no commit `41e2fd9f68339eed0877ed2612166f35b97561d8` (workflow `46202676900`).
-- `Validate and Release`: aprovado no mesmo commit (workflow `46202676904`); validação de pacote, ZIP e upload de artefato concluídos; publicação ignorada por se tratar de PR.
+- `Validate NEXUS`: aprovado no commit `cd0888bd88c959aa32a7affb63feaaa4901ec51a` (workflow `46202785536`).
+- `Validate and Release`: aprovado no mesmo commit (workflow `46202785548`); validação de pacote, ZIP e upload de artefato concluídos; publicação ignorada por se tratar de PR.
 - Verificação de sintaxe: 73/73 arquivos.
 - Suíte automatizada: 55/55 arquivos de teste aprovados.
 - Nenhum teste Playwright foi adicionado ou executado nesta rodada; o roteiro funcional do Foundry permanece manual.
