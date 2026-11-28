@@ -143,4 +143,34 @@ test("pesquisa estruturada encontra campos indexados de documentos e compêndios
   assert.equal(result.items[0].name, "Bola de Fogo");
   assert.equal(result.items[0].documentType, "spell");
   assert.match(result.items[0].searchText, /flamejante/i);
+
+  const qualifiedCompendium = await bridge.list({
+    type: "items",
+    query: "source:compendium tag:compendium type:spell name:bola",
+    compendiumIds: ["nexus.core"]
+  });
+  assert.equal(qualifiedCompendium.total, 1,
+    "Foundry compendium origin must be available to source: and tag: qualifiers.");
+});
+
+test("pesquisa estruturada reconhece origem e tags derivadas de documentos do mundo", async () => {
+  const actor = {
+    id: "actor-world",
+    uuid: "Actor.actor-world",
+    documentName: "Actor",
+    name: "Guardiã da Região",
+    type: "npc",
+    folder: { name: "Bosque Antigo" },
+    system: { details: { biography: { value: "Protetora da floresta" } } }
+  };
+  const bridge = createFoundryDocumentBridge({
+    gameRef: { user: { isGM: true }, actors: new Map([[actor.id, actor]]) }
+  });
+  const result = await bridge.list({
+    type: "actors",
+    query: "source:world tag:world type:npc folder:bosque name:regiao"
+  });
+  assert.equal(result.total, 1,
+    "World origin, derived tags, document type, folder and accent-insensitive name must compose.");
+  assert.equal(result.items[0].uuid, "Actor.actor-world");
 });
