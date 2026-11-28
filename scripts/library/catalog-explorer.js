@@ -1031,10 +1031,14 @@ export function createLibraryCatalogExplorer({
     detail.dataset.selectedResource = resource.id;
     detail.replaceChildren(makeElement("p", "nexus-library-detail-placeholder", "Carregando detalhes…"));
 
-    await updatePreferences(current => ({
-      ...current,
-      recent: [key, ...current.recent.filter(item => item !== key)].slice(0, 30)
-    }));
+    try {
+      await updatePreferences(current => ({
+        ...current,
+        recent: [key, ...current.recent.filter(item => item !== key)].slice(0, 30)
+      }));
+    } catch (error) {
+      globalThis.ui?.notifications?.warn?.("Não foi possível atualizar o histórico da Biblioteca: " + error.message);
+    }
     let resolved;
     try {
       resolved = await registry.resolve(resource.reference, resource);
@@ -1063,7 +1067,8 @@ export function createLibraryCatalogExplorer({
     detailFavorite.title = detailFavorite.getAttribute("aria-label");
     detailFavorite.append(makeElement("i", favoriteIsActive ? "fa-solid fa-star" : "fa-regular fa-star"));
     detailFavorite.addEventListener("click", async () => {
-      const saved = await updatePreferences(current => {
+      try {
+        const saved = await updatePreferences(current => {
         const active = current.favorites.includes(favoriteKey);
         const favorites = active
           ? current.favorites.filter(item => item !== favoriteKey)
@@ -1075,17 +1080,20 @@ export function createLibraryCatalogExplorer({
       detailFavorite.setAttribute("aria-pressed", String(isFavorite));
       detailFavorite.setAttribute("aria-label", isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos");
       detailFavorite.title = detailFavorite.getAttribute("aria-label");
-      detailFavorite.replaceChildren(makeElement("i", isFavorite ? "fa-solid fa-star" : "fa-regular fa-star"));
-      container.querySelectorAll("[data-library-resource-key]").forEach(card => {
+        detailFavorite.replaceChildren(makeElement("i", isFavorite ? "fa-solid fa-star" : "fa-regular fa-star"));
+        container.querySelectorAll("[data-library-resource-key]").forEach(card => {
         if (card.dataset.libraryResourceKey !== favoriteKey) return;
         const button = card.querySelector("[data-library-resource-favorite]");
         if (!button) return;
-        button.classList.toggle("is-favorite", !active);
-        button.setAttribute("aria-pressed", String(!active));
-        button.setAttribute("aria-label", active ? "Adicionar aos favoritos" : "Remover dos favoritos");
-        button.title = button.getAttribute("aria-label");
-        button.replaceChildren(makeElement("i", active ? "fa-regular fa-star" : "fa-solid fa-star"));
-      });
+          button.classList.toggle("is-favorite", isFavorite);
+          button.setAttribute("aria-pressed", String(isFavorite));
+          button.setAttribute("aria-label", isFavorite ? "Remover dos favoritos" : "Adicionar aos favoritos");
+          button.title = button.getAttribute("aria-label");
+          button.replaceChildren(makeElement("i", isFavorite ? "fa-solid fa-star" : "fa-regular fa-star"));
+        });
+      } catch (error) {
+        globalThis.ui?.notifications?.warn?.("Não foi possível atualizar os favoritos: " + error.message);
+      }
     });
     heading.append(detailFavorite);
     const meta = makeElement("p", "nexus-library-summary-meta",
@@ -1173,8 +1181,9 @@ export function createLibraryCatalogExplorer({
           else delete assignments[key];
           return { ...current, assignments };
         });
-      } }
-      catch (error) { detail.append(makeElement("p", "nexus-library-empty", "Não foi possível salvar a pasta: " + error.message)); }
+      } catch (error) {
+        detail.append(makeElement("p", "nexus-library-empty", "Não foi possível salvar a pasta: " + error.message));
+      }
     });
     folderLabel.append(folderSelect);
 
@@ -1633,18 +1642,22 @@ export function createLibraryCatalogExplorer({
     if (favorite && container.contains(favorite)) {
       event.preventDefault();
       event.stopPropagation();
-      const preferences = getPreferences();
       const resource = currentResources.find(item =>
         item.providerId === favorite.dataset.libraryProvider && item.id === favorite.dataset.libraryResourceFavorite
       );
       if (!resource) return;
       const key = resourceKey(resource);
-      await updatePreferences(current => {
-        const favorites = current.favorites.includes(key)
-          ? current.favorites.filter(item => item !== key)
-          : [key, ...current.favorites].slice(0, 500);
-        return { ...current, favorites };
-      });
+      try {
+        await updatePreferences(current => {
+          const favorites = current.favorites.includes(key)
+            ? current.favorites.filter(item => item !== key)
+            : [key, ...current.favorites].slice(0, 500);
+          return { ...current, favorites };
+        });
+      } catch (error) {
+        globalThis.ui?.notifications?.warn?.("Não foi possível atualizar os favoritos: " + error.message);
+        return;
+      }
       await render();
       return;
     }
