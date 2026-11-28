@@ -67,6 +67,12 @@ export function sortLibraryRecentResources(resources, recentKeys) {
     return leftPosition === rightPosition ? 0 : leftPosition - rightPosition;
   });
 }
+
+/** Removes hidden/stale selections when a new non-appended result page replaces the catalog. */
+export function retainVisibleLibrarySelection(selectedKeys, visibleKeys) {
+  const visible = new Set(Array.from(visibleKeys ?? [], String));
+  return new Set(Array.from(selectedKeys ?? [], String).filter(key => visible.has(key)));
+}
 export const getLibraryCatalogPreferenceReference = key => {
   const value = String(key ?? "");
   const separator = value.indexOf(":");
@@ -1114,10 +1120,16 @@ export function createLibraryCatalogExplorer({
     detail.dataset.selectedResource = resource.id;
     detail.replaceChildren(makeElement("p", "nexus-library-detail-placeholder", "Carregando detalhes…"));
 
-    await savePreferences(current => ({
-      ...current,
-      recent: [key, ...current.recent.filter(item => item !== key)].slice(0, 30)
-    }));
+    try {
+      await savePreferences(current => ({
+        ...current,
+        recent: [key, ...current.recent.filter(item => item !== key)].slice(0, 30)
+      }));
+    } catch (error) {
+      if (version !== detailRequestVersion) return;
+      globalThis.ui?.notifications?.warn?.("Não foi possível registrar o acesso em Recentes: " + error.message);
+    }
+    if (version !== detailRequestVersion) return;
     let resolved;
     try {
       resolved = await registry.resolve(resource.reference, resource);
@@ -1483,6 +1495,7 @@ export function createLibraryCatalogExplorer({
     const version = ++renderRequestVersion;
     if (!append) {
       detailRequestVersion++;
+      selectedFolderId = "";
       cursor = {};
       smartOffset = 0;
       smartTotal = null;
@@ -1554,6 +1567,14 @@ export function createLibraryCatalogExplorer({
 
     cursor = page.cursor ?? {};
     hasMore = Boolean(page.hasMore);
+    if (!append) {
+      const retained = retainVisibleLibrarySelection(selectedResourceKeys, page.items.map(resourceKey));
+      selectedResourceKeys.clear();
+      for (const key of retained) selectedResourceKeys.add(key);
+      if (!selectedResourceKeys.has(lastSelectedResourceKey)) {
+        lastSelectedResourceKey = [...selectedResourceKeys].at(-1) ?? "";
+      }
+    }
     currentResources = append ? [...currentResources, ...page.items] : [...page.items];
     const tagOptions = container.closest(".nexus-library-panel")?.querySelector("#nexus-library-tag-options");
     if (tagOptions) {
@@ -1684,6 +1705,13 @@ export function createLibraryCatalogExplorer({
       event.preventDefault();
       event.stopPropagation();
       selectedFolderId = folderSelection.dataset.libraryFolderSelect;
+      detailRequestVersion++;
+      selectedResourceKeys.clear();
+      lastSelectedResourceKey = "";
+      container.querySelectorAll("[data-library-resource]").forEach(item => {
+        item.classList.remove("is-selected");
+        item.setAttribute("aria-pressed", "false");
+      });
       detail.dataset.selectedProvider = "";
       detail.dataset.selectedResource = "";
       container.querySelectorAll("[data-library-folder-select]").forEach(item => {
@@ -1756,6 +1784,7 @@ export function createLibraryCatalogExplorer({
         item.classList.toggle("is-selected", active); item.setAttribute("aria-pressed", String(active));
       });
       if (multi || event.shiftKey) {
+        detailRequestVersion++;
         detail.dataset.selectedProvider = ""; detail.dataset.selectedResource = "";
         detail.replaceChildren(makeElement("p", "nexus-library-detail-placeholder", `${selectedResourceKeys.size} selecionado(s). Clique com o botão direito para criar uma coleção.`));
       } else await renderDetails(resource);
