@@ -1,3 +1,10 @@
+## 1.0.0.161 — Correção da Biblioteca e do Estúdio (regressão)
+
+- Copia os resultados imutáveis do registro antes de aplicar filtros e atribuições de pasta, evitando a falha ao modificar `items` e restaurando a consulta das pastas.
+- Simplifica as opções do Estúdio para não declarar `minWidth/minHeight` nem reutilizar opções herdadas congeladas no submenu do Foundry V14.
+- Reduz a identificação de atalhos a um único ícone de vínculo no canto inferior direito, no estilo do Explorador do Windows.
+- Mantém a remoção de atalhos no menu de contexto e no comando Excluir, sempre preservando o recurso original.
+
 ## Em revisão — Biblioteca modular e transferência de grupos
 
 - Expõe `game.nexus.library.registerModule()` e `getModules()` para que módulos futuros contribuam com provedores e adaptadores de transferência na Biblioteca Universal.
@@ -5,13 +12,6 @@
 - Permite arrastar grupos salvos da Biblioteca para o Canvas, recriando IDs e respeitando a posição de soltura.
 - Reduz o indicador de atalho a uma pequena seta ↗ no canto inferior direito, sem texto ou botão de vínculo.
 - Adiciona testes de contrato para registro de módulos, pastas e inserção de grupos. CI e validação manual no Foundry VTT 14 são gates; manifesto e versão estável não são alterados nesta etapa.
-
-## 1.0.0.161 — Correção da Biblioteca e do Estúdio (regressão)
-
-- Copia os resultados imutáveis do registro antes de aplicar filtros e atribuições de pasta, evitando a falha ao modificar `items` e restaurando a consulta das pastas.
-- Simplifica as opções do Estúdio para não declarar `minWidth/minHeight` nem reutilizar opções herdadas congeladas no submenu do Foundry V14.
-- Reduz a identificação de atalhos a um único ícone de vínculo no canto inferior direito, no estilo do Explorador do Windows.
-- Mantém a remoção de atalhos no menu de contexto e no comando Excluir, sempre preservando o recurso original.
 
 ## 1.0.0.160 — Correção de localização da Biblioteca e Estúdio
 
