@@ -27,6 +27,7 @@ test("Inspector model previews the complete semantic palette and visual settings
   assert.equal(model.palette.length, 18);
   assert.equal(model.palette.find(color => color.key === "panel").value, profile.palette.panel);
   assert.equal(model.typography.family, "serif");
+  assert.match(model.cssExample, /--nexus-panel-bg:/);
   assert.equal(model.typography.baseSize, 15);
   assert.equal(model.layout.densityLabel, "Espaçosa");
   assert.equal(model.layout.radiusLabel, "Suave");
@@ -165,8 +166,8 @@ test("campaign application fails visibly when the Foundry confirmation API is un
 
 test("built-in theme preview resolves its own preset, typography, full palette and component defaults", () => {
   const model = getLibraryDesignProfilePreviewModel({
-    id: "builtin-theme:medieval",
-    name: "Medieval",
+    id: "builtin-theme:style-medieval",
+    name: "Fantasia Medieval",
     previewColors: [{ label: "canvasColor", value: "#1b1712" }],
     reference: { builtin: "theme", key: "style-medieval" }
   });
