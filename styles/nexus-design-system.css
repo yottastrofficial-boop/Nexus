@@ -1785,3 +1785,12 @@ html.nexus-design-system[data-nexus-theme="style-cyberpunk"] .nexus-design-surfa
 html.nexus-design-system[data-nexus-theme="style-cyberpunk"] .nexus-design-surface :is(button,.button):focus-visible {
   box-shadow: 0 0 0 2px var(--nexus-panel-bg), 0 0 0 4px var(--nexus-highlight-color), 0 0 12px color-mix(in srgb, var(--nexus-highlight-color) 35%, transparent);
 }
+
+/* Search field is transparent: only its wrapper owns the panel border. */
+html .nexus-library-application .nexus-library-navigation-search input.nexus-library-search,
+html .nexus-library-application .nexus-library-navigation-search input.nexus-library-search:focus,
+html .nexus-library-application .nexus-library-navigation-search input.nexus-library-search:focus-visible {
+  border:0!important; border-radius:0!important; outline:0!important;
+  background:transparent!important; box-shadow:none!important;
+  -webkit-appearance:none!important; appearance:none!important;
+}
