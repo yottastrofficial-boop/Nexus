@@ -596,7 +596,7 @@ export function createLibraryApplicationClass({
             if (!next) return;
             this._state = next.state;
             syncControlsFromState();
-            refreshFolders(); refreshCollections(); refreshShortcuts();
+            refreshFolders(); refreshCollections(); 
             await render();
           });
           const close = document.createElement("button");
@@ -611,7 +611,7 @@ export function createLibraryApplicationClass({
             const next = this._tabManager.close(tab.id);
             this._state = next.state;
             syncControlsFromState();
-            refreshFolders(); refreshCollections(); refreshShortcuts();
+            refreshFolders(); refreshCollections(); 
             await render();
           });
           item.append(label, close);
@@ -628,7 +628,7 @@ export function createLibraryApplicationClass({
           const next = this._tabManager.create(this._state, getTabTitle(this._state));
           this._state = next.state;
           syncControlsFromState();
-          refreshFolders(); refreshCollections(); refreshShortcuts();
+          refreshFolders(); refreshCollections(); 
           await render();
         });
         tabStrip.append(add);
@@ -744,7 +744,7 @@ export function createLibraryApplicationClass({
         this._state.folder = location.folder;
         this._state.collectionId = location.collectionId;
         syncControlsFromState();
-        refreshFolders(); refreshCollections(); refreshShortcuts();
+        refreshFolders(); refreshCollections(); 
         await render();
       };
       root.querySelector("[data-library-history-back]")?.addEventListener("click", () => applyHistoryLocation(this._tabManager.back()));
@@ -756,7 +756,7 @@ export function createLibraryApplicationClass({
         this._state.folder = folder.parentId || "";
         this._state.smartView = "all";
         this._state.collectionId = "";
-        refreshFolders(); refreshCollections(); refreshShortcuts();
+        refreshFolders(); refreshCollections(); 
         await render();
       });
       root.querySelector("[data-library-refresh]")?.addEventListener("click", () => render());
@@ -772,7 +772,7 @@ export function createLibraryApplicationClass({
           this._tabManager.setActiveState(this._state);
           this._state = this._tabManager.activate(next.id).state;
           syncControlsFromState();
-          refreshFolders(); refreshCollections(); refreshShortcuts();
+          refreshFolders(); refreshCollections(); 
           await render();
           tabStrip.querySelector('[aria-selected="true"]')?.focus();
         } else if (event.key.toLowerCase() === "t") {
@@ -780,7 +780,7 @@ export function createLibraryApplicationClass({
           const next = this._tabManager.create(this._state, getTabTitle(this._state));
           this._state = next.state;
           syncControlsFromState();
-          refreshFolders(); refreshCollections(); refreshShortcuts();
+          refreshFolders(); refreshCollections(); 
           await render();
           tabStrip.querySelector('[aria-selected="true"]')?.focus();
         } else if (event.key.toLowerCase() === "w") {
@@ -788,7 +788,7 @@ export function createLibraryApplicationClass({
           this._tabManager.setActiveState(this._state);
           this._state = this._tabManager.close().state;
           syncControlsFromState();
-          refreshFolders(); refreshCollections(); refreshShortcuts();
+          refreshFolders(); refreshCollections(); 
           await render();
           tabStrip.querySelector('[aria-selected="true"]')?.focus();
         }
@@ -805,7 +805,7 @@ export function createLibraryApplicationClass({
           );
           if (!accepted) return;
           await savePreferences(current => removeLibraryShortcut(current, shortcutId));
-          refreshShortcuts();
+          
           await render();
           updateCommandbar();
           notify("info", "Atalho removido. O recurso original foi preservado.");
@@ -879,7 +879,7 @@ export function createLibraryApplicationClass({
             });
           }
         }
-        refreshFolders(); refreshShortcuts();
+        refreshFolders(); 
         await render();
         updateCommandbar();
       };
@@ -1348,7 +1348,7 @@ export function createLibraryApplicationClass({
                 this._state.smartView = "collection";
                 this._state.collectionId = createdCollection.id;
                 this._state.folder = "";
-                refreshCollections(); refreshFolders(); refreshShortcuts();
+                refreshCollections(); refreshFolders(); 
                 await render();
                 notify("info", "Conjunto criada com " + createdCollection.resources.length + " recursos.");
               } catch (error) { notify("warn", error.message); }
@@ -1377,7 +1377,7 @@ export function createLibraryApplicationClass({
             const accepted = await confirmLibraryAction("Remover atalho", "<p>Remover somente este atalho? O recurso original será preservado.</p>");
             if (!accepted) return;
             await savePreferences(current => removeLibraryShortcut(current, shortcutId));
-            refreshShortcuts(); await render(); updateCommandbar();
+             await render(); updateCommandbar();
             notify("info", "Atalho removido.");
           }}] : []),
           { label: "Adicionar aos favoritos", action: async () => {
@@ -1488,7 +1488,7 @@ export function createLibraryApplicationClass({
               const name = String(result?.name ?? "").trim();
               if (!name) return;
               await savePreferences(latest => renameLibraryShortcut(latest, shortcutId, name));
-              refreshShortcuts();
+              
               await render();
             } else {
               const action = detail.querySelector('[data-library-action="edit-metadata"]');
@@ -1532,7 +1532,7 @@ export function createLibraryApplicationClass({
             });
             const completed = shortcutEntries.length + deletedKeys.length;
             notify(failed.length ? "warn" : "info", completed + " item(ns) removido(s)." + (failed.length ? " Falhas: " + failed.join("; ") : ""));
-            refreshShortcuts();
+            
             await render();
             updateCommandbar();
           } else if (this._state.folder && !selectedResourceCard()) {
