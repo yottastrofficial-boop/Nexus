@@ -1,3 +1,40 @@
+# Validação manual — Temas NEXUS 1.0.0.155
+
+## Catálogo e migração
+- [ ] Confirmar que o seletor contém somente Padrão NEXUS, sete temas cromáticos e quatro temas de estilo.
+- [ ] Confirmar que presets antigos não aparecem mais no seletor nem na Biblioteca.
+- [ ] Confirmar que perfis ativos antigos são normalizados para o padrão NEXUS e que regras/dados de ficha permanecem intactos.
+- [ ] Confirmar que a Biblioteca apresenta somente as quatro pilhas tipográficas padrão NEXUS.
+- [ ] Confirmar que fontes importadas antigas não aparecem no catálogo.
+- [ ] Confirmar que nenhum perfil legado ou fonte foi apagado silenciosamente dos registros persistidos.
+
+## Temas cromáticos
+- [ ] Testar Vermelho, Laranja, Amarelo, Verde, Azul, Anil e Violeta em fichas, Biblioteca, Estúdio e superfícies Foundry integradas.
+- [ ] Confirmar que somente a paleta muda: hierarquia, espaçamento, geometria e comportamento permanecem equivalentes ao padrão NEXUS.
+- [ ] Verificar legibilidade, estados hover/ativo/foco, campos, menus, rolagem, bordas e texto secundário.
+
+## Temas de estilo
+- [ ] Fantasia Medieval: conferir tom rústico dourado, serifas e acabamento suave sem prejudicar leitura.
+- [ ] Horror Cósmico: conferir verde sombrio e misterioso, mantendo contraste suficiente.
+- [ ] Herói: conferir vermelho vibrante, sem contraste excessivo ou brilho agressivo.
+- [ ] Cyberpunk: conferir azul futurista, bordas e brilho neon discretos, sem poluição visual.
+- [ ] Confirmar que nenhum tema altera fórmulas, dados, rolagens, regras ou comportamento dos componentes.
+
+## CSS e Biblioteca
+- [ ] Abrir um tema no Inspector e expandir a amostra CSS; conferir valores coerentes com a paleta.
+- [ ] Abrir Estúdio > Personalização avançada; editar CSS escopado e confirmar prévia local.
+- [ ] Confirmar rejeição de seletores globais, URLs, imports, código executável e declarações fora da allowlist.
+- [ ] Confirmar que cards em grade não exibem `nexus-library-favorite`.
+- [ ] Confirmar que a ação de favorito permanece na Lista e no Inspector e que a visão Favoritos continua funcionando.
+
+## Regressão
+- [ ] Testar GM e jogador simultaneamente, troca de tema de campanha, preferência pessoal e persistência.
+- [ ] Confirmar isolamento de aplicações de terceiros e ausência de erros no console.
+- [ ] Registrar versão do NEXUS, build do Foundry, navegador, módulos ativos e capturas dos quatro temas de estilo.
+
+**Aprovação:** não declarar validação visual concluída apenas com CI ou testes de contrato. Todos os itens visuais devem ser verificados em Foundry VTT 14 real.
+
+---
 ## Regressão 1.0.0.122 — Biblioteca e ficha
 
 - [ ] Testar consultas com frases, qualificadores combinados e exclusões.
