@@ -180,6 +180,13 @@ export function createLibraryApplicationClass({
         createId: () => globalThis.foundry?.utils?.randomID?.(8) ?? "library-tab-" + Date.now()
       });
       this._state = this._tabManager.getActiveState();
+      if (this._state.smartView === "shortcut") {
+        const legacyShortcut = normalizeLibraryPreferences(this._getPreferences()).shortcuts.find(item => item.id === this._state.collectionId);
+        this._state.smartView = "all";
+        this._state.folder = legacyShortcut?.folderId ?? "";
+        this._state.collectionId = "";
+        this._tabManager.setActiveState(this._state);
+      }
       this._explorer = null;
       this._context = {};
       this._searchTimer = 0;
@@ -449,22 +456,7 @@ export function createLibraryApplicationClass({
           nav.append(button);
         }
       };
-      const refreshShortcuts = () => {
-        const nav = root.querySelector("[data-library-app-shortcuts]");
-        if (!nav) return;
-        nav.replaceChildren();
-        for (const shortcut of normalizeLibraryPreferences(this._getPreferences()).shortcuts) {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "nexus-library-custom-folder nexus-library-shortcut";
-          button.dataset.libraryShortcut = shortcut.id;
-          button.innerHTML = '<i class="fa-solid fa-link" aria-hidden="true"></i><span></span>';
-          button.querySelector("span").textContent = shortcut.name;
-          button.classList.toggle("active", this._state.smartView === "shortcut" && this._state.collectionId === shortcut.id);
-          nav.append(button);
-        }
-      };
-      refreshShortcuts();
+
 
       const appRoot = root.closest(".nexus-library-application") ?? root;
       const nativeHeader = this.window?.header ?? appRoot.querySelector(".window-header");
@@ -534,7 +526,6 @@ export function createLibraryApplicationClass({
         if (state.smartView === "favorites") return "Favoritos";
         if (state.smartView === "recent") return "Recentes";
         if (state.smartView === "collection") return prefs.collections.find(item => item.id === state.collectionId)?.name ?? "Conjunto";
-        if (state.smartView === "shortcut") return prefs.shortcuts.find(item => item.id === state.collectionId)?.name ?? "Atalho";
         return "Biblioteca";
       };
       const updateTabTitle = () => this._tabManager.renameActive(getTabTitle(this._state));
@@ -563,7 +554,7 @@ export function createLibraryApplicationClass({
             this._state.smartView = location.smartView;
             this._state.folder = location.folder;
             this._state.collectionId = location.collectionId;
-            refreshFolders(); refreshCollections(); refreshShortcuts();
+            refreshFolders(); refreshCollections(); 
             await render();
           });
           breadcrumbs.append(button);
@@ -1379,7 +1370,7 @@ export function createLibraryApplicationClass({
             const targetReference = getLibraryCatalogPreferenceReference(resourceKey);
             if (!name || !targetReference) return;
             await savePreferences(current => createLibraryShortcut(current, { name, resourceKey, reference: targetReference, folderId: this._state.folder }).preferences);
-            refreshShortcuts(); notify("info", "Atalho criado.");
+            await render(); notify("info", "Atalho criado.");
           }},
           ...(card.dataset.libraryShortcutId ? [{ label: "Remover atalho", action: async () => {
             const shortcutId = card.dataset.libraryShortcutId;
@@ -1729,7 +1720,7 @@ export function createLibraryApplicationClass({
               await savePreferences(current => createLibraryShortcut(current, {
                 name, resourceKey, reference, folderId: this._state.folder
               }).preferences);
-              refreshShortcuts(); notify("info", "Atalho criado na Biblioteca.");
+              await render(); notify("info", "Atalho criado na Biblioteca.");
               return;
             }
             if (action === "layout" || action === "component") {
