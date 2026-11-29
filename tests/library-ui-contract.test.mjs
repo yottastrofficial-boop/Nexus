@@ -9,6 +9,7 @@ const libraryTemplate = readFileSync(new URL("../templates/library/library.hbs",
 const libraryApplication = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
 const catalogExplorer = readFileSync(new URL("../scripts/library/catalog-explorer.js", import.meta.url), "utf8");
 const previewRenderer = readFileSync(new URL("../scripts/library/preview-renderer.js", import.meta.url), "utf8");
+const legacyStyles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
 
 const actorSheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
 const actorListeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
@@ -299,3 +300,29 @@ assert.ok(styles.includes('data-view-mode="list"] .nexus-library-list-name-cell 
   styles.includes("font-size: 22px !important;"),
   "List-mode icons must use the readable 22px glyph rule inside the 32px preview.");
 console.log("NEXUS 1.0.0.153 preview regressions: OK");
+
+
+assert.ok(previewRenderer.includes('stage.className = "nexus-library-scaled-preview-stage"'),
+  "Scaled theme previews must use a class isolated from the legacy preview contract.");
+assert.ok(styles.includes(".nexus-library-scaled-preview-stage") &&
+  !legacyStyles.includes(".nexus-library-scaled-preview-stage"),
+  "Only the universal Library stylesheet may own the scaled preview stage.");
+assert.match(designSystem, /:not\(\.nexus-library-font-specimen\):not\(\.nexus-library-font-specimen \*\)/,
+  "Global profile typography must not override font specimen descendants.");
+assert.match(designSystem, /:not\(\.nexus-library-theme-window-preview\):not\(\.nexus-library-theme-window-preview \*\)/,
+  "Global profile typography must not override theme-specific preview typography.");
+assert.match(catalogExplorer, /function resolveLibraryFontFamily\(resource = \{\}, resolved = \{\}\)/,
+  "Grid and Inspector must share a single font-family resolver.");
+assert.match(catalogExplorer, /resolveLibraryFontFamily\(resource, resolved\)/,
+  "The Inspector must use the shared font-family resolver.");
+assert.match(catalogExplorer, /resolveLibraryFontFamily\(resource\)/,
+  "The Grid must use the shared font-family resolver.");
+assert.match(catalogExplorer, /fontUsedFamily = "not-exposed"/,
+  "The renderer must not claim that CSSOM reveals the concrete font used per glyph.");
+assert.match(catalogExplorer, /fontRegistered/);
+assert.match(catalogExplorer, /fontFoundryLoaded/);
+assert.match(catalogExplorer, /fontFallbackState/);
+assert.match(catalogExplorer, /matchingFaceLoaded/);
+assert.doesNotMatch(catalogExplorer, /faces\.length \? "css-loaded"/,
+  "A non-empty FontFaceSet result alone must not be reported as a successful requested-family match.");
+console.log("NEXUS 1.0.0.154 preview isolation contracts: OK");
