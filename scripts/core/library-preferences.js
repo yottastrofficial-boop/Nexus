@@ -433,6 +433,27 @@ export function createLibraryShortcut(raw, { id, name, resourceKey, reference, f
   return { preferences, shortcut: preferences.shortcuts.at(-1) };
 }
 
+/**
+ * Moves a resource to the Library workspace root. Since the root displays
+ * folders and shortcuts (not the entire catalog), preserve visibility by
+ * creating a root shortcut while clearing its previous folder assignment.
+ */
+export function moveLibraryEntryToRoot(raw, { name, resourceKey, reference } = {}) {
+  let preferences = normalizeLibraryPreferences(raw);
+  const key = cleanText(resourceKey, 160);
+  if (!key) throw new Error("Referência de recurso inválida.");
+  delete preferences.assignments[key];
+  const existingRootShortcut = preferences.shortcuts.find(item => item.resourceKey === key && !item.folderId);
+  if (existingRootShortcut) return preferences;
+  preferences = createLibraryShortcut(preferences, {
+    name: cleanText(name) || "Recurso",
+    resourceKey: key,
+    reference,
+    folderId: ""
+  }).preferences;
+  return preferences;
+}
+
 export function renameLibraryShortcut(raw, shortcutId, name) {
   const preferences = normalizeLibraryPreferences(raw);
   const shortcut = preferences.shortcuts.find(item => item.id === shortcutId);
