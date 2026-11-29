@@ -326,9 +326,9 @@ export function ensureLibraryDefaultFolders(raw) {
       const id = "nexus-base-" + key;
       let folder = preferences.folders.find(item => item.id === id);
       if (!folder) {
-        const created = createLibraryFolder(preferences, { id, name, collection: "", parentId });
-        Object.assign(preferences, created.preferences);
-        folder = created.folder;
+        if (preferences.folders.length >= MAX_FOLDERS) throw new Error("A Biblioteca não tem espaço para concluir a migração da taxonomia.");
+        folder = { id, name, collection: "", parentId, isDefault: true };
+        preferences.folders.push(folder);
       }
       folder.name = name;
       folder.collection = "";
