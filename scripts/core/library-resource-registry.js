@@ -450,15 +450,10 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
       }, "nexus-library"));
     }
     const builtInFonts = [
-      { id: "inter", name: "Inter", family: '"Inter", system-ui, sans-serif', description: "Fonte de interface preferencial declarada pelo stylesheet NEXUS.", tags: ["fonte", "tipografia", "interface", "ui"] },
-      { id: "system-ui", name: "System UI", family: "system-ui, sans-serif", description: "Fonte de sistema usada como fallback nativo.", tags: ["fonte", "tipografia", "sistema", "ui"] },
-      { id: "arial", name: "Arial", family: "Arial, Helvetica, sans-serif", description: "Sans-serif compatível com sistemas comuns.", tags: ["fonte", "tipografia", "sans-serif"] },
-      { id: "roboto", name: "Roboto", family: 'Roboto, "Segoe UI", Arial, sans-serif', description: "Sans-serif de desenho neutro; usa Roboto quando instalada e fallback do sistema quando necessário.", tags: ["fonte", "tipografia", "sans-serif", "interface"] },
-      { id: "impact", name: "Impact", family: 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif', description: "Display condensada e pesada para títulos curtos.", tags: ["fonte", "tipografia", "display", "condensada"] },
-      { id: "block", name: "Arial Black", family: '"Arial Black", Impact, sans-serif', description: "Sans-serif de peso alto e desenho compacto para títulos e chamadas.", tags: ["fonte", "tipografia", "display", "negrito"] },
-      { id: "script", name: "Segoe Script", family: '"Segoe Script", "Brush Script MT", cursive', description: "Pilha cursiva do sistema, com fallback cursive.", tags: ["fonte", "tipografia", "cursiva", "script"] },
-      { id: "georgia", name: "Georgia", family: 'Georgia, "Times New Roman", serif', description: "Serifada de leitura, com contraste visível em títulos e parágrafos.", tags: ["fonte", "tipografia", "serifada"] },
-      { id: "monospace", name: "Monospace", family: "ui-monospace, SFMono-Regular, Consolas, monospace", description: "Pilha monoespaçada usada em campos e trechos técnicos.", tags: ["fonte", "tipografia", "monoespaçada", "código"] }
+      { id: "inter", name: "Inter", family: '"Inter", system-ui, sans-serif', description: "Tipografia padrão da interface NEXUS.", tags: ["fonte", "tipografia", "padrão", "ui"] },
+      { id: "system-ui", name: "System UI", family: "system-ui, sans-serif", description: "Família nativa do sistema operacional e do navegador.", tags: ["fonte", "tipografia", "sistema"] },
+      { id: "serif", name: "Serifada do sistema", family: "serif", description: "Família serifada genérica, resolvida pelo sistema.", tags: ["fonte", "tipografia", "serifada"] },
+      { id: "monospace", name: "Monoespaçada do sistema", family: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", description: "Família monoespaçada nativa para dados e trechos técnicos.", tags: ["fonte", "tipografia", "monoespaçada", "código"] }
     ];
     for (const font of builtInFonts) {
       resources.push(normalizeResource({
@@ -664,15 +659,10 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
     }
     if (reference?.builtin === "font") {
       const fonts = {
-        inter: { name: "Inter", family: '"Inter", system-ui, sans-serif', category: "Interface" },
+        inter: { name: "Inter", family: '"Inter", system-ui, sans-serif', category: "Padrão NEXUS" },
         "system-ui": { name: "System UI", family: "system-ui, sans-serif", category: "Sistema" },
-        arial: { name: "Arial", family: "Arial, Helvetica, sans-serif", category: "Sans-serif" },
-        roboto: { name: "Roboto", family: 'Roboto, "Segoe UI", Arial, sans-serif', category: "Sans-serif" },
-        impact: { name: "Impact", family: 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif', category: "Display" },
-        block: { name: "Arial Black", family: '"Arial Black", Impact, sans-serif', category: "Display" },
-        script: { name: "Segoe Script", family: '"Segoe Script", "Brush Script MT", cursive', category: "Cursiva" },
-        georgia: { name: "Georgia", family: 'Georgia, "Times New Roman", serif', category: "Serifada" },
-        monospace: { name: "Monospace", family: "ui-monospace, SFMono-Regular, Consolas, monospace", category: "Código" }
+        serif: { name: "Serifada do sistema", family: "serif", category: "Sistema" },
+        monospace: { name: "Monoespaçada do sistema", family: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", category: "Sistema" }
       };
       return fonts[String(reference.key)] ?? null;
     }
