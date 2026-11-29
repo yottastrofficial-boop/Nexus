@@ -2,8 +2,8 @@ import { DEFAULT_DESIGN_THEME, DESIGN_THEME_CHOICES } from "./design-constants.j
 import { THEME_TOKENS } from "./theme.js";
 import { validateDesignCss } from "./design-custom-css.js";
 
-export const DESIGN_PROFILE_SCHEMA_VERSION = 3;
-export const DESIGN_PROFILE_FORMAT = "NEXUS-DESIGN/3";
+export const DESIGN_PROFILE_SCHEMA_VERSION = 4;
+export const DESIGN_PROFILE_FORMAT = "NEXUS-DESIGN/4";
 export const DESIGN_COMPONENT_CATEGORIES = Object.freeze({
   buttons: { label: "Botões e controles", description: "Ações, comandos e controles interativos." },
   panels: { label: "Painéis", description: "Painéis laterais, janelas e áreas de ferramentas." },
@@ -22,13 +22,10 @@ export const DESIGN_PROFILE_PALETTE_KEYS = Object.freeze([
 ]);
 
 export const DESIGN_FONT_CHOICES = Object.freeze({
-  Inter: "Inter",
-  Arial: "Arial",
-  Georgia: "Georgia",
-  "Trebuchet MS": "Trebuchet MS",
-  Verdana: "Verdana",
+  Inter: "Inter — padrão NEXUS",
   "system-ui": "Padrão do sistema",
-  monospace: "Monoespaçada"
+  serif: "Serifada do sistema",
+  monospace: "Monoespaçada do sistema"
 });
 
 export const DESIGN_DENSITY_CHOICES = Object.freeze({
@@ -82,15 +79,15 @@ export function createDefaultDesignProfile(themeId = DEFAULT_DESIGN_THEME) {
     components: createDefaultComponentStyles(theme),
     customCss: Object.fromEntries(Object.keys(DESIGN_COMPONENT_CATEGORIES).map(key => [key, ""])),
     typography: {
-      family: theme.fontFamily ?? (safeThemeId === "steam" ? "Arial" : safeThemeId === "pixel-art" ? "monospace" : "Inter"),
+      family: theme.fontFamily ?? "Inter",
       baseSize: 13,
       secondarySize: 11,
       valueSize: 20,
       lineHeight: 1.45
     },
     layout: {
-      density: safeThemeId === "steam" || safeThemeId === "pixel-art" ? "compact" : "comfortable",
-      radius: safeThemeId === "steam" || safeThemeId === "pixel-art" ? "sharp" : safeThemeId === "medieval" ? "soft" : "rounded",
+      density: theme.density ?? "comfortable",
+      radius: theme.radius ?? "rounded",
       spacing: 1,
       controlHeight: 34
     },
@@ -105,11 +102,12 @@ export function normalizeDesignProfile(raw, { fallbackPreset = DEFAULT_DESIGN_TH
   const source = isRecord(raw) ? raw : {};
   const preset = Object.hasOwn(DESIGN_THEME_CHOICES, source.preset) ? source.preset : fallbackPreset;
   const defaults = createDefaultDesignProfile(preset);
-  const paletteSource = isRecord(source.palette) ? source.palette : {};
-  const typographySource = isRecord(source.typography) ? source.typography : {};
-  const layoutSource = isRecord(source.layout) ? source.layout : {};
+  const legacyProfile = Number(source.schemaVersion ?? 1) < DESIGN_PROFILE_SCHEMA_VERSION;
+  const paletteSource = !legacyProfile && isRecord(source.palette) ? source.palette : {};
+  const typographySource = !legacyProfile && isRecord(source.typography) ? source.typography : {};
+  const layoutSource = !legacyProfile && isRecord(source.layout) ? source.layout : {};
   const accessibilitySource = isRecord(source.accessibility) ? source.accessibility : {};
-  const componentsSource = isRecord(source.components) ? source.components : {};
+  const componentsSource = !legacyProfile && isRecord(source.components) ? source.components : {};
   const palette = Object.fromEntries(DESIGN_PROFILE_PALETTE_KEYS.map(key => [
     key, normalizeColor(paletteSource[key], defaults.palette[key])
   ]));
@@ -125,7 +123,7 @@ export function normalizeDesignProfile(raw, { fallbackPreset = DEFAULT_DESIGN_TH
       radius: clamp(current.radius, 0, 18, fallback.radius)
     }];
   }));
-  const cssSource = isRecord(source.customCss) ? source.customCss : {};
+  const cssSource = !legacyProfile && isRecord(source.customCss) ? source.customCss : {};
   const customCss = Object.fromEntries(Object.keys(DESIGN_COMPONENT_CATEGORIES).map(key => { const v = validateDesignCss(typeof cssSource[key] === "string" ? cssSource[key] : ""); return [key, v.valid ? v.css : ""]; }));
   const family = Object.hasOwn(DESIGN_FONT_CHOICES, typographySource.family)
     ? typographySource.family
@@ -208,7 +206,7 @@ export function importDesignProfile(payload) {
   let parsed;
   try { parsed = JSON.parse(source); }
   catch { throw new TypeError("O arquivo não contém JSON válido."); }
-  if (!isRecord(parsed) || !["NEXUS-DESIGN/1", "NEXUS-DESIGN/2", DESIGN_PROFILE_FORMAT].includes(parsed.format) || !isRecord(parsed.profile)) {
+  if (!isRecord(parsed) || !["NEXUS-DESIGN/1", "NEXUS-DESIGN/2", "NEXUS-DESIGN/3", DESIGN_PROFILE_FORMAT].includes(parsed.format) || !isRecord(parsed.profile)) {
     throw new TypeError("Formato de perfil NEXUS inválido ou incompatível.");
   }
   if (Number(parsed.profile.schemaVersion ?? 1) > DESIGN_PROFILE_SCHEMA_VERSION) {
