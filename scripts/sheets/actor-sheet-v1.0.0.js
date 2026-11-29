@@ -2897,7 +2897,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     return true;
   }
 
-  async _addSavedGroupToCanvas(groupId, overrides = {}) {
+  async _addSavedGroupToCanvas(groupId, overrides = {}, position = null) {
     const saved = game.user?.getFlag?.("nexus", "libraryGroups") ?? [];
     const composition = saved.find(item => item.id === groupId);
     if (!composition?.components?.length) return false;
@@ -2950,7 +2950,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
     const width = Math.max(...sourceComponents.map(item => (Number(item.x) || 0) + (Number(item.w) || item.definition.w)));
     const height = Math.max(...sourceComponents.map(item => (Number(item.y) || 0) + (Number(item.h) || item.definition.h)));
-    const origin = this._findFreePosition(layout, Math.min(width, layout.width), Math.min(height, layout.height));
+    const origin = position && Number.isFinite(Number(position.x)) && Number.isFinite(Number(position.y))
+      ? { x: clamp(Number(position.x), 0, Math.max(0, layout.width - Math.min(width, layout.width))),
+          y: clamp(Number(position.y), 0, Math.max(0, layout.height - Math.min(height, layout.height))) }
+      : this._findFreePosition(layout, Math.min(width, layout.width), Math.min(height, layout.height));
     this._captureHistory();
 
     let stackOrder = Math.max(-1, ...(layout.components ?? []).map(existing => Number(existing.stackOrder) || 0));

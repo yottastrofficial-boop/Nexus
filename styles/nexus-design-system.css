@@ -1475,16 +1475,11 @@ html.nexus-design-system .nexus-library-application .nexus-library-generic-card.
   position:relative!important;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-shortcut-badge {
-  position:absolute!important; z-index:2!important; right:7px!important; bottom:7px!important;
-  display:grid!important; place-items:center!important; width:18px!important; height:18px!important;
-  border:1px solid var(--nexus-panel-border,#40546b)!important; border-radius:50%!important;
-  color:var(--nexus-panel-text,#e7edf5)!important;
-  background:var(--nexus-panel-surface,#202e3e)!important;
-  font-size:10px!important; line-height:1!important;
-  box-shadow:0 1px 3px #0006!important;
-}
-html.nexus-design-system .nexus-library-application .nexus-library-shortcut-badge i {
-  display:block!important; font-size:9px!important; line-height:1!important;
+  position:absolute!important; z-index:2!important; right:3px!important; bottom:3px!important;
+  display:block!important; width:auto!important; height:auto!important; padding:0!important;
+  border:0!important; border-radius:0!important; color:#fff!important;
+  background:transparent!important; font-size:13px!important; font-weight:800!important;
+  line-height:1!important; text-shadow:0 1px 2px #000!important; box-shadow:none!important;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-inspector-tabs {
   display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important;

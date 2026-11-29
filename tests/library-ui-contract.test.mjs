@@ -7,6 +7,7 @@ const designSystem = readFileSync(new URL("../styles/nexus-design-system.css", i
 const libraryUiContract = designSystem;
 const libraryTemplate = readFileSync(new URL("../templates/library/library.hbs", import.meta.url), "utf8");
 const libraryApplication = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
+const bootstrap = readFileSync(new URL("../scripts/nexus-v1.0.0.js", import.meta.url), "utf8");
 const libraryPreferences = readFileSync(new URL("../scripts/core/library-preferences.js", import.meta.url), "utf8");
 const resourceRegistry = readFileSync(new URL("../scripts/core/library-resource-registry.js", import.meta.url), "utf8");
 const catalogExplorer = readFileSync(new URL("../scripts/library/catalog-explorer.js", import.meta.url), "utf8");
@@ -60,11 +61,13 @@ assert.ok(libraryPreferences.includes("if (folder.isDefault) throw new Error") &
   libraryPreferences.includes("removeLibraryResourceReferences"),
   "Default folders must be protected in the preference layer and resource deletion must clean all references.");
 assert.ok(catalogExplorer.includes("nexus-library-shortcut-badge") &&
-  catalogExplorer.includes('fa-solid fa-link') &&
-  !catalogExplorer.includes("nexus-library-shortcut-remove") &&
+  catalogExplorer.includes('badge.textContent = "↗"') &&
+  !catalogExplorer.includes('fa-solid fa-link') &&
+  !libraryTemplate.includes("data-library-app-shortcuts") &&
+  !libraryApplication.includes("refreshShortcuts") &&
   libraryApplication.includes("Remover atalho") &&
   libraryApplication.includes("removeLibraryShortcut"),
-  "Shortcuts must use one Explorer-style link glyph and remain removable without deleting their source.");
+  "Shortcuts must appear in their assigned folders with a small arrow overlay, not a separate shortcut view.");
 assert.ok(catalogExplorer.includes("getSelectedResources") && libraryApplication.includes("getSelectedResourceEntries") &&
   libraryApplication.includes("pasteClipboardInto") && libraryApplication.includes("selectAllVisible") &&
   libraryApplication.includes('event.key === "Delete"'),
@@ -79,6 +82,19 @@ assert.ok(libraryTemplate.includes('<details class="nexus-library-actions-menu">
   libraryTemplate.includes('data-library-backup-export') &&
   libraryTemplate.includes('data-library-backup-import-file'),
   "Backup and restore actions must live in a compact overflow menu.");
+assert.ok(libraryApplication.includes("exportLibraryEntry") &&
+  libraryApplication.includes("createNexusSharePackage") &&
+  libraryApplication.includes("parseNexusSharePackage") &&
+  libraryApplication.includes("importLibraryEntryFile") &&
+  libraryTemplate.includes('data-library-new-action="resource-import"') &&
+  libraryTemplate.includes("data-library-resource-import-file"),
+  "The Library must expose validated individual card/group/layout JSON import and export.");
+assert.ok(libraryApplication.includes("importModuleCardFile") &&
+  libraryApplication.includes("prepareTransfer") &&
+  libraryApplication.includes("exportModuleResourceCard") &&
+  bootstrap.includes('id: "nexus-card-file"') &&
+  bootstrap.includes("registerSourceAdapter"),
+  "Typed module cards must use registered transfer destinations and module serializers.");
 assert.doesNotMatch(libraryTemplate, /nexus-library-header-actions" role="group" aria-label="Backup da Biblioteca"/,
   "Backup actions must no longer occupy the primary toolbar row.");
 assert.ok(libraryApplication.includes('root.querySelector("[data-library-clear-search]")') &&
@@ -120,8 +136,12 @@ assert.match(catalogExplorer, /application\/x-nexus-library-resource/,
   "Library cards must preserve the NEXUS transfer payload.");
 assert.match(catalogExplorer, /setData\("text\/plain", nativeData\)/,
   "Native Foundry documents must use the standard UUID drag contract.");
-assert.match(actorListeners, /_addSavedLibraryComponent\(payload\.entryId, \{\}, position\)/,
+assert.match(actorListeners, /_addSavedLibraryComponent\?\.\(item\.entryId, \{\}, position\)/,
   "Saved components must be insertable by dropping directly onto the Canvas.");
+assert.match(actorListeners, /\["components", "groups"\]/,
+  "Library drag-and-drop must accept saved group compositions as well as individual components.");
+assert.ok(actorSheet.includes("_addSavedGroupToCanvas(groupId, overrides = {}, position = null)"),
+  "Saved groups must preserve their composition while being placed at the drop coordinates.");
 assert.match(actorListeners, /nexusLibraryCanvasDropBound/,
   "Canvas drop listeners must be bound once per rendered sheet root.");
 assert.match(actorSheet, /position: \{ width: 1100, height: 920 \}/,

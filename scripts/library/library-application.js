@@ -4,6 +4,8 @@ import { createLibraryThemeApplicationAdapter } from "./theme-inspector.js";
 import { createLibraryFolder, normalizeLibraryPreferences, ensureLibraryDefaultFolders, renameLibraryFolder, removeLibraryFolder, moveLibraryFolder, duplicateLibraryFolderTree, assignLibraryEntryFolder, createLibraryCollection, renameLibraryCollection, removeLibraryCollection, createLibraryShortcut, removeLibraryShortcut, moveLibraryShortcut, renameLibraryShortcut, moveLibraryEntryToRoot, removeLibraryResourceReferences, updateLibraryFolderAppearance, resetLibraryFolderAppearance, setLibraryFolderCollapsed } from "../core/library-preferences.js";
 import { updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryTabManager } from "./library-tab-manager.js";
+import { createNexusSharePackage, parseNexusSharePackage } from "../core/library-sharing.js";
+import { NEXUS_COMPONENTS } from "../core/component-types.js";
 
 const LIBRARY_FOLDER_ICON_CLASSES = Object.freeze({
   folder: "fa-regular fa-folder", actors: "fa-solid fa-user-group", dragon: "fa-solid fa-dragon",
@@ -449,23 +451,6 @@ export function createLibraryApplicationClass({
           nav.append(button);
         }
       };
-      const refreshShortcuts = () => {
-        const nav = root.querySelector("[data-library-app-shortcuts]");
-        if (!nav) return;
-        nav.replaceChildren();
-        for (const shortcut of normalizeLibraryPreferences(this._getPreferences()).shortcuts) {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "nexus-library-custom-folder nexus-library-shortcut";
-          button.dataset.libraryShortcut = shortcut.id;
-          button.innerHTML = '<i class="fa-solid fa-link" aria-hidden="true"></i><span></span>';
-          button.querySelector("span").textContent = shortcut.name;
-          button.classList.toggle("active", this._state.smartView === "shortcut" && this._state.collectionId === shortcut.id);
-          nav.append(button);
-        }
-      };
-      refreshShortcuts();
-
       const appRoot = root.closest(".nexus-library-application") ?? root;
       const nativeHeader = this.window?.header ?? appRoot.querySelector(".window-header");
       const tabStrip = root.querySelector("[data-library-tabs]");
@@ -534,7 +519,6 @@ export function createLibraryApplicationClass({
         if (state.smartView === "favorites") return "Favoritos";
         if (state.smartView === "recent") return "Recentes";
         if (state.smartView === "collection") return prefs.collections.find(item => item.id === state.collectionId)?.name ?? "Conjunto";
-        if (state.smartView === "shortcut") return prefs.shortcuts.find(item => item.id === state.collectionId)?.name ?? "Atalho";
         return "Biblioteca";
       };
       const updateTabTitle = () => this._tabManager.renameActive(getTabTitle(this._state));
@@ -563,8 +547,7 @@ export function createLibraryApplicationClass({
             this._state.smartView = location.smartView;
             this._state.folder = location.folder;
             this._state.collectionId = location.collectionId;
-            refreshFolders(); refreshCollections(); refreshShortcuts();
-            await render();
+            refreshFolders(); refreshCollections(); await render();
           });
           breadcrumbs.append(button);
         };
@@ -605,8 +588,7 @@ export function createLibraryApplicationClass({
             if (!next) return;
             this._state = next.state;
             syncControlsFromState();
-            refreshFolders(); refreshCollections(); refreshShortcuts();
-            await render();
+            refreshFolders(); refreshCollections(); await render();
           });
           const close = document.createElement("button");
           close.type = "button";
@@ -620,8 +602,7 @@ export function createLibraryApplicationClass({
             const next = this._tabManager.close(tab.id);
             this._state = next.state;
             syncControlsFromState();
-            refreshFolders(); refreshCollections(); refreshShortcuts();
-            await render();
+            refreshFolders(); refreshCollections(); await render();
           });
           item.append(label, close);
           tabStrip.append(item);
@@ -637,8 +618,7 @@ export function createLibraryApplicationClass({
           const next = this._tabManager.create(this._state, getTabTitle(this._state));
           this._state = next.state;
           syncControlsFromState();
-          refreshFolders(); refreshCollections(); refreshShortcuts();
-          await render();
+          refreshFolders(); refreshCollections(); await render();
         });
         tabStrip.append(add);
       };
@@ -753,8 +733,7 @@ export function createLibraryApplicationClass({
         this._state.folder = location.folder;
         this._state.collectionId = location.collectionId;
         syncControlsFromState();
-        refreshFolders(); refreshCollections(); refreshShortcuts();
-        await render();
+        refreshFolders(); refreshCollections(); await render();
       };
       root.querySelector("[data-library-history-back]")?.addEventListener("click", () => applyHistoryLocation(this._tabManager.back()));
       root.querySelector("[data-library-history-forward]")?.addEventListener("click", () => applyHistoryLocation(this._tabManager.forward()));
@@ -765,8 +744,7 @@ export function createLibraryApplicationClass({
         this._state.folder = folder.parentId || "";
         this._state.smartView = "all";
         this._state.collectionId = "";
-        refreshFolders(); refreshCollections(); refreshShortcuts();
-        await render();
+        refreshFolders(); refreshCollections(); await render();
       });
       root.querySelector("[data-library-refresh]")?.addEventListener("click", () => render());
       tabStrip?.addEventListener("keydown", async event => {
@@ -781,29 +759,147 @@ export function createLibraryApplicationClass({
           this._tabManager.setActiveState(this._state);
           this._state = this._tabManager.activate(next.id).state;
           syncControlsFromState();
-          refreshFolders(); refreshCollections(); refreshShortcuts();
-          await render();
+          refreshFolders(); refreshCollections(); await render();
           tabStrip.querySelector('[aria-selected="true"]')?.focus();
         } else if (event.key.toLowerCase() === "t") {
           this._tabManager.setActiveState(this._state);
           const next = this._tabManager.create(this._state, getTabTitle(this._state));
           this._state = next.state;
           syncControlsFromState();
-          refreshFolders(); refreshCollections(); refreshShortcuts();
-          await render();
+          refreshFolders(); refreshCollections(); await render();
           tabStrip.querySelector('[aria-selected="true"]')?.focus();
         } else if (event.key.toLowerCase() === "w") {
           if (tabs.length <= 1) return;
           this._tabManager.setActiveState(this._state);
           this._state = this._tabManager.close().state;
           syncControlsFromState();
-          refreshFolders(); refreshCollections(); refreshShortcuts();
-          await render();
+          refreshFolders(); refreshCollections(); await render();
           tabStrip.querySelector('[aria-selected="true"]')?.focus();
         }
       });
       renderChrome();
       const notify = (method, message) => globalThis.ui?.notifications?.[method]?.(message);
+      const exportLibraryEntry = async (kind, entry) => {
+        const code = createNexusSharePackage(kind, entry, Object.keys(NEXUS_COMPONENTS));
+        const safeName = String(entry?.name ?? entry?.label ?? kind).normalize("NFKD")
+          .replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9_-]+/g, "-")
+          .replace(/^-+|-+$/g, "").slice(0, 48) || kind;
+        const blob = new Blob([code], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "nexus-" + kind + "-" + safeName + ".json";
+        link.hidden = true;
+        try { document.body.append(link); link.click(); }
+        finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+        notify("info", "Pacote individual exportado em JSON.");
+      };
+      const exportModuleResourceCard = async (reference, resource) => {
+        const library = globalThis.game?.nexus?.library;
+        if (!library?.exportResourceCard) throw new Error("A exportação de cards do módulo não está disponível.");
+        const resolved = await library.resolve(reference, resource);
+        const code = await library.exportResourceCard(reference.providerId, reference, resolved ?? resource);
+        const safeName = String(resource?.name ?? "card").normalize("NFKD")
+          .replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9_-]+/g, "-")
+          .replace(/^-+|-+$/g, "").slice(0, 48) || "card";
+        const blob = new Blob([code], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url; link.download = "nexus-card-" + safeName + ".json"; link.hidden = true;
+        try { document.body.append(link); link.click(); }
+        finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+        notify("info", "Card do módulo exportado em NEXUS-CARD/1.");
+      };
+      const importModuleCardFile = async source => {
+        const library = globalThis.game?.nexus?.library;
+        if (!library?.parseCard || !library?.prepareTransfer || !library?.commitTransfer) {
+          throw new Error("O pipeline de importação da Biblioteca não está disponível.");
+        }
+        const card = library.parseCard(source);
+        const adapters = library.getTransferAdapters?.().destinations ?? [];
+        const context = { moduleId: card.moduleId, type: card.type, typeVersion: card.typeVersion, name: card.name };
+        const plans = [];
+        for (const adapter of adapters) {
+          try {
+            const preview = await library.prepareTransfer({
+              sourceId: "nexus-card-file", destinationId: adapter.id, input: source, context
+            });
+            if (preview.compatible > 0) plans.push({ adapter, preview });
+            else library.discardTransfer?.(preview.planId);
+          } catch (error) {
+            console.debug("NEXUS | Destino não compatível com o card importado:", adapter.id, error?.message);
+          }
+        }
+        if (!plans.length) {
+          throw new Error("Nenhum módulo instalado registrou um destino compatível para este tipo de card: " + card.type + ".");
+        }
+        const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
+        if (typeof DialogV2?.confirm !== "function") {
+          for (const plan of plans) library.discardTransfer?.(plan.preview.planId);
+          throw new Error("A confirmação de importação do Foundry não está disponível.");
+        }
+        try {
+          let selected = plans[0];
+          if (plans.length > 1) {
+            const options = plans.map(plan => "<option value=\"" + String(plan.adapter.id).replace(/&/g, "&amp;").replace(/\"/g, "&quot;") + "\">" +
+              String(plan.adapter.label).replace(/[&<>"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[character]) +
+              "</option>").join("");
+            const result = await DialogV2.input({
+              window: { title: "Escolher destino do card" },
+              content: "<label>Destino do módulo<select name=\"destination\">" + options + "</select></label>",
+              ok: { label: "Continuar" }, rejectClose: false
+            });
+            selected = plans.find(plan => plan.adapter.id === result?.destination);
+            if (!selected) return { cancelled: true };
+          }
+          const safeName = String(card.name).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+          const accepted = await DialogV2.confirm({
+            window: { title: "Prévia de importação do card" },
+            content: "<p>Card: <strong>" + safeName + "</strong></p><p>Tipo: " + card.type + "</p><p>Destino: " + selected.adapter.label + "</p><p>Os dados serão validados pelo módulo e não executarão código importado.</p>",
+            yes: { label: "Importar card" }, no: { label: "Cancelar" }, rejectClose: false
+          });
+          if (!accepted) return { cancelled: true };
+          const result = await library.commitTransfer(selected.preview.planId, context);
+          notify("info", "Card importado para o módulo " + card.moduleId + ".");
+          return result;
+        } finally {
+          for (const plan of plans) library.discardTransfer?.(plan.preview.planId);
+        }
+      };
+      const importLibraryEntryFile = async file => {
+        if (!file) return;
+        if (file.size > 262144) throw new Error("O arquivo individual excede o limite de 256 KB.");
+        const source = await file.text();
+        if (source.trim().startsWith("NEXUS-CARD/1")) return importModuleCardFile(source);
+        const parsed = parseNexusSharePackage(source, Object.keys(NEXUS_COMPONENTS));
+        const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
+        if (typeof DialogV2?.confirm !== "function") throw new Error("A confirmação de importação do Foundry não está disponível.");
+        const kindLabel = { component: "componente/card", group: "grupo", layout: "layout" }[parsed.kind] || parsed.kind;
+        const escapedName = String(parsed.name).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+        const accepted = await DialogV2.confirm({
+          window: { title: "Importar recurso individual" },
+          content: "<p>Tipo: " + kindLabel + "</p><p>Nome: <strong>" + escapedName + "</strong></p><p>O pacote será validado e salvo como um novo recurso, sem sobrescrever o original.</p>",
+          yes: { label: "Importar para a Biblioteca" }, no: { label: "Cancelar" }, rejectClose: false
+        });
+        if (!accepted) return { cancelled: true };
+        const id = globalThis.foundry?.utils?.randomID?.(10) ?? "import-" + Date.now();
+        const collection = parsed.kind === "component" ? "components" : parsed.kind === "group" ? "groups" : "layouts";
+        const entry = parsed.kind === "component"
+          ? { id, label: parsed.payload.label ?? parsed.name, type: parsed.payload.type, settings: parsed.payload.settings }
+          : parsed.kind === "group"
+            ? { id: "libgrp-" + id, name: parsed.name, groupSettings: parsed.payload.groupSettings, components: parsed.payload.components, groups: parsed.payload.groups }
+            : { id: "liblayout-" + id, name: parsed.name, layout: parsed.payload };
+        const cap = collection === "components" ? 200 : 100;
+        await updateNexusLibraryCollection(globalThis.game?.user, collection, entries => [...entries, entry].slice(-cap));
+        if (this._state.folder) {
+          try { await savePreferences(current => assignLibraryEntryFolder(current, collection, entry.id, this._state.folder)); }
+          catch (error) { notify("warn", "O recurso foi importado, mas não foi possível atribuí-lo à pasta atual: " + error.message); }
+        }
+        refreshFolders();
+        await render();
+        notify("info", "Recurso individual importado para a Biblioteca.");
+        return parsed;
+      };
       container.addEventListener("nexus-library-remove-shortcut", async event => {
         const shortcutId = String(event.detail?.shortcutId ?? "");
         if (!shortcutId) return;
@@ -814,7 +910,6 @@ export function createLibraryApplicationClass({
           );
           if (!accepted) return;
           await savePreferences(current => removeLibraryShortcut(current, shortcutId));
-          refreshShortcuts();
           await render();
           updateCommandbar();
           notify("info", "Atalho removido. O recurso original foi preservado.");
@@ -888,8 +983,7 @@ export function createLibraryApplicationClass({
             });
           }
         }
-        refreshFolders(); refreshShortcuts();
-        await render();
+        refreshFolders(); await render();
         updateCommandbar();
       };
       const backupService = () => globalThis.game?.nexus?.library?.backup;
@@ -1328,8 +1422,7 @@ export function createLibraryApplicationClass({
                 this._state.smartView = "collection";
                 this._state.collectionId = createdCollection.id;
                 this._state.folder = "";
-                refreshCollections(); refreshFolders(); refreshShortcuts();
-                await render();
+                refreshCollections(); refreshFolders(); await render();
                 notify("info", "Conjunto criada com " + createdCollection.resources.length + " recursos.");
               } catch (error) { notify("warn", error.message); }
             }
@@ -1343,6 +1436,21 @@ export function createLibraryApplicationClass({
         this._closeLibraryContextMenu?.();
         this._closeLibraryContextMenu = showLibraryContextMenu(event, [
           { label: "Copiar", action: () => setClipboard("copy") },
+          ...(() => {
+            const collection = String(reference.collection ?? "");
+            const kind = collection === "components" ? "component" : collection === "groups" ? "group" : collection === "layouts" ? "layout" : "";
+            const id = String(reference.id ?? "");
+            if (!kind || reference.providerId !== "nexus-library" || !id) return [];
+            const flagKey = collection === "components" ? "libraryComponents" : collection === "groups" ? "libraryGroups" : "libraryLayouts";
+            const entry = (globalThis.game?.user?.getFlag?.("nexus", flagKey) ?? []).find(item => String(item.id) === id);
+            return entry ? [{ label: "Exportar " + (kind === "component" ? "card/componente" : kind === "group" ? "grupo" : "layout"), action: () => exportLibraryEntry(kind, entry) }] : [];
+          })(),
+          ...(() => {
+            const library = globalThis.game?.nexus?.library;
+            if (!reference.providerId || !library?.canExportCard?.(reference.providerId)) return [];
+            const resource = this._explorer?.getResource?.(resourceKey);
+            return [{ label: "Exportar card do módulo", action: () => exportModuleResourceCard(reference, resource) }];
+          })(),
           { label: "Recortar", action: () => setClipboard("move") },
           { label: "Criar atalho", disabled: Boolean(card.dataset.libraryShortcutId), action: async () => {
             const result = await promptLibraryValue("Criar atalho", [{ name: "name", label: "Nome do atalho", value: resourceName, maxLength: 80 }]);
@@ -1350,14 +1458,14 @@ export function createLibraryApplicationClass({
             const targetReference = getLibraryCatalogPreferenceReference(resourceKey);
             if (!name || !targetReference) return;
             await savePreferences(current => createLibraryShortcut(current, { name, resourceKey, reference: targetReference, folderId: this._state.folder }).preferences);
-            refreshShortcuts(); notify("info", "Atalho criado.");
+            notify("info", "Atalho criado.");
           }},
           ...(card.dataset.libraryShortcutId ? [{ label: "Remover atalho", action: async () => {
             const shortcutId = card.dataset.libraryShortcutId;
             const accepted = await confirmLibraryAction("Remover atalho", "<p>Remover somente este atalho? O recurso original será preservado.</p>");
             if (!accepted) return;
             await savePreferences(current => removeLibraryShortcut(current, shortcutId));
-            refreshShortcuts(); await render(); updateCommandbar();
+            await render(); updateCommandbar();
             notify("info", "Atalho removido.");
           }}] : []),
           { label: "Adicionar aos favoritos", action: async () => {
@@ -1468,7 +1576,6 @@ export function createLibraryApplicationClass({
               const name = String(result?.name ?? "").trim();
               if (!name) return;
               await savePreferences(latest => renameLibraryShortcut(latest, shortcutId, name));
-              refreshShortcuts();
               await render();
             } else {
               const action = detail.querySelector('[data-library-action="edit-metadata"]');
@@ -1512,7 +1619,6 @@ export function createLibraryApplicationClass({
             });
             const completed = shortcutEntries.length + deletedKeys.length;
             notify(failed.length ? "warn" : "info", completed + " item(ns) removido(s)." + (failed.length ? " Falhas: " + failed.join("; ") : ""));
-            refreshShortcuts();
             await render();
             updateCommandbar();
           } else if (this._state.folder && !selectedResourceCard()) {
@@ -1642,6 +1748,13 @@ export function createLibraryApplicationClass({
         createMenu.hidden = !createMenu.hidden;
         createToggle.setAttribute("aria-expanded", String(!createMenu.hidden));
       });
+      const resourceImportInput = root.querySelector("[data-library-resource-import-file]");
+      resourceImportInput?.addEventListener("change", async () => {
+        const file = resourceImportInput.files?.[0];
+        try { await importLibraryEntryFile(file); }
+        catch (error) { notify("warn", "Não foi possível importar o recurso: " + error.message); }
+        finally { resourceImportInput.value = ""; }
+      });
       root.querySelectorAll("[data-library-new-action]:not([data-library-new-action='folder'])").forEach(button => {
         button.addEventListener("click", async event => {
           event.preventDefault();
@@ -1649,6 +1762,10 @@ export function createLibraryApplicationClass({
           createToggle?.setAttribute("aria-expanded", "false");
           const action = button.dataset.libraryNewAction;
           try {
+            if (action === "resource-import") {
+              root.querySelector("[data-library-resource-import-file]")?.click();
+              return;
+            }
             if (action === "asset") {
               const input = document.createElement("input");
               input.type = "file";
@@ -1700,7 +1817,7 @@ export function createLibraryApplicationClass({
               await savePreferences(current => createLibraryShortcut(current, {
                 name, resourceKey, reference, folderId: this._state.folder
               }).preferences);
-              refreshShortcuts(); notify("info", "Atalho criado na Biblioteca.");
+              notify("info", "Atalho criado na Biblioteca.");
               return;
             }
             if (action === "layout" || action === "component") {
