@@ -88,6 +88,12 @@ assert.ok(libraryApplication.includes("exportLibraryEntry") &&
   libraryTemplate.includes('data-library-new-action="resource-import"') &&
   libraryTemplate.includes("data-library-resource-import-file"),
   "The Library must expose validated individual card/group/layout JSON import and export.");
+assert.ok(libraryApplication.includes("importModuleCardFile") &&
+  libraryApplication.includes("prepareTransfer") &&
+  libraryApplication.includes("exportModuleResourceCard") &&
+  bootstrap.includes('id: "nexus-card-file"') &&
+  bootstrap.includes("registerSourceAdapter"),
+  "Typed module cards must use registered transfer destinations and module serializers.");
 assert.doesNotMatch(libraryTemplate, /nexus-library-header-actions" role="group" aria-label="Backup da Biblioteca"/,
   "Backup actions must no longer occupy the primary toolbar row.");
 assert.ok(libraryApplication.includes('root.querySelector("[data-library-clear-search]")') &&
