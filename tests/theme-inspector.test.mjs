@@ -4,10 +4,10 @@ import { createDefaultDesignProfile } from "../scripts/core/design-profile.js";
 import { getLibraryDesignProfilePreviewModel, createLibraryThemeApplicationAdapter } from "../scripts/library/theme-inspector.js";
 
 test("Inspector model previews the complete semantic palette and visual settings", () => {
-  const profile = createDefaultDesignProfile("medieval");
+  const profile = createDefaultDesignProfile("style-medieval");
   profile.id = "medieval-library";
   profile.name = "Cidadela";
-  profile.typography.family = "Georgia";
+  profile.typography.family = "serif";
   profile.typography.baseSize = 15;
   profile.layout.density = "spacious";
   profile.layout.radius = "soft";
@@ -23,10 +23,10 @@ test("Inspector model previews the complete semantic palette and visual settings
 
   assert.equal(model.supported, true);
   assert.equal(model.name, "Cidadela");
-  assert.equal(model.presetLabel, "Medieval");
+  assert.equal(model.presetLabel, "Fantasia Medieval");
   assert.equal(model.palette.length, 18);
   assert.equal(model.palette.find(color => color.key === "panel").value, profile.palette.panel);
-  assert.equal(model.typography.family, "Georgia");
+  assert.equal(model.typography.family, "serif");
   assert.equal(model.typography.baseSize, 15);
   assert.equal(model.layout.densityLabel, "Espaçosa");
   assert.equal(model.layout.radiusLabel, "Suave");
@@ -78,7 +78,7 @@ test("theme application adapter exposes only scopes authorized by the Design Sys
   };
   const adapter = createLibraryThemeApplicationAdapter({ getDesign: () => design });
   const resource = { kind: "theme" };
-  const resolved = { kind: "design-profile", profile: createDefaultDesignProfile("steam") };
+  const resolved = { kind: "design-profile", profile: createDefaultDesignProfile("color-blue") };
 
   assert.equal(adapter.canApplyTheme(resource, resolved, "world"), false);
   assert.equal(adapter.canApplyTheme(resource, resolved, "user"), true);
@@ -102,7 +102,7 @@ test("applying a campaign theme requires explicit confirmation and saves to worl
     }
   });
   const resource = { kind: "theme" };
-  const resolved = { kind: "design-profile", profile: createDefaultDesignProfile("linux") };
+  const resolved = { kind: "design-profile", profile: createDefaultDesignProfile("color-violet") };
 
   assert.equal(await adapter.onApplyTheme(resource, resolved, "world"), true);
   assert.equal(confirmations, 1);
@@ -121,7 +121,7 @@ test("cancelled campaign application never writes and personal application does 
     confirm: async () => { confirmations++; return false; }
   });
   const resource = { kind: "theme" };
-  const resolved = { kind: "design-profile", profile: createDefaultDesignProfile("light") };
+  const resolved = { kind: "design-profile", profile: createDefaultDesignProfile("color-yellow") };
 
   assert.equal(await adapter.onApplyTheme(resource, resolved, "world"), false);
   assert.equal(calls.length, 0);
@@ -168,11 +168,11 @@ test("built-in theme preview resolves its own preset, typography, full palette a
     id: "builtin-theme:medieval",
     name: "Medieval",
     previewColors: [{ label: "canvasColor", value: "#1b1712" }],
-    reference: { builtin: "theme", key: "medieval" }
+    reference: { builtin: "theme", key: "style-medieval" }
   });
   assert.equal(model.supported, true);
-  assert.equal(model.preset, "medieval");
-  assert.equal(model.typography.family, "Georgia");
+  assert.equal(model.preset, "style-medieval");
+  assert.equal(model.typography.family, "serif");
   assert.equal(model.palette.find(color => color.key === "canvas").value, "#1b1712");
   assert.equal(model.palette.length, 18);
   assert.equal(model.components.panels.background, model.palette.find(color => color.key === "surface").value);
@@ -184,18 +184,18 @@ test("custom theme preview uses sanitized profile metadata, not the active globa
     id: "themes:custom-medieval",
     name: "Meu tema",
     themePreview: {
-      schemaVersion: 3,
-      preset: "medieval",
+      schemaVersion: 4,
+      preset: "style-medieval",
       name: "Meu tema",
       palette: { canvas: "#111111", panel: "#222222", text: "#eeeeee" },
-      typography: { family: "Georgia", baseSize: 15 },
+      typography: { family: "serif", baseSize: 15 },
       layout: { density: "spacious", radius: "soft", spacing: 1.5, controlHeight: 40 },
       components: { buttons: { background: "#123456", text: "#ffffff", border: "#456789", borderStyle: "dashed", borderWidth: 2, radius: 9 } }
     }
   });
-  assert.equal(model.preset, "medieval");
+  assert.equal(model.preset, "style-medieval");
   assert.equal(model.palette.find(color => color.key === "canvas").value, "#111111");
-  assert.equal(model.typography.family, "Georgia");
+  assert.equal(model.typography.family, "serif");
   assert.equal(model.components.buttons.background, "#123456");
   assert.equal(model.components.buttons.borderStyle, "dashed");
 });
