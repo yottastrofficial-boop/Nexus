@@ -94,18 +94,12 @@ export function createDesignStudioApplicationClass({
     }
     static PARTS = { main: { template: "systems/nexus/templates/apps/design-studio.hbs" } };
 
-    constructor(options = {}) {
-      // The settings submenu may supply frozen options; ApplicationV2 normalizes
-      // nested position fields, so give it a mutable copy.
-      const mutableOptions = clone(options ?? {});
-      // Some Foundry submenu wrappers expose position as a non-enumerable
-      // inherited property; copy it explicitly because Object.keys/for..in
-      // cannot guarantee that ApplicationV2 receives a writable target.
-      if (options && typeof options === "object") {
-        if ("position" in options) mutableOptions.position = clone(options.position);
-        if ("window" in options) mutableOptions.window = clone(options.window);
-      }
-      super(mutableOptions);
+    constructor(_submenuOptions = {}) {
+      // Foundry V14 Settings submenu passes its own frozen position options to
+      // the registered ApplicationV2 class. This studio owns its window
+      // geometry, so intentionally discard those injected options rather than
+      // forwarding a non-extensible position object into ApplicationV2.
+      super({});
       design.application = this;
       this._target = globalThis.game?.user?.isGM ? "world" : "user";
       this._library = library;
