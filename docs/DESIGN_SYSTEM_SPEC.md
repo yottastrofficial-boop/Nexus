@@ -4,6 +4,22 @@
 
 Unificar a identidade visual das fichas, ferramentas NEXUS e superfícies nativas selecionadas do Foundry, mantendo aparência independente das regras e dos dados dos documentos.
 
+## Catálogo visual reiniciado — 1.0.0.155
+
+O catálogo de presets é composto somente por:
+
+- **Padrão NEXUS:** `nexus-dark`, referência original do sistema.
+- **Temas cromáticos:** Vermelho, Laranja, Amarelo, Verde, Azul, Anil e Violeta. Alteram a paleta sem mudar a estrutura base.
+- **Temas de estilo:** Fantasia Medieval, Horror Cósmico, Herói e Cyberpunk. Além das cores, aplicam ajustes discretos de tipografia, geometria e acabamento visual.
+
+A biblioteca tipográfica nativa oferece somente pilhas seguras: Inter, System UI, serifada genérica e monoespaçada genérica. Não empacota fontes externas nem presume que famílias instaladas no computador estejam disponíveis em todos os clientes.
+
+O schema de perfil passa para `NEXUS-DESIGN/4`. Perfis de versões anteriores são normalizados para o padrão NEXUS, removendo da aparência ativa as antigas paletas, fontes e regras CSS. Entradas de tema antigas e fontes importadas antigas deixam de ser exibidas no catálogo; os registros persistidos são preservados nesta etapa para evitar exclusão irreversível e poderão ser limpos com uma migração explícita posterior.
+
+O Inspector apresenta uma amostra CSS derivada dos tokens do tema. A edição permanece no Estúdio de Aparência, na seção de personalização avançada. O CSS continua sujeito à allowlist, ao escopo de categoria e aos limites de `scripts/core/design-custom-css.js`; não é executado código importado.
+
+A grade da Biblioteca não exibe estrela em cada card. Favoritar continua disponível na Lista e no Inspector, e a visão inteligente Favoritos permanece funcional.
+
 ## Propriedade e precedência
 
 A configuração visual possui três níveis explícitos. A configuração de campanha é autoritativa no armazenamento do mundo Foundry; a aplicação de CSS e tokens acontece em cada cliente, porque a interface é renderizada no navegador:
