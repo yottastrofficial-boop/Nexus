@@ -4,6 +4,7 @@ import { writeNexusLibraryCollection, updateNexusLibraryCollection } from "../co
 import { createLibraryDefinition, createLibraryComponentInstance, planLibraryDefinitionUpdate } from "../core/library-models.js";
 import { getLibraryMediaInsertionSource } from "../library/catalog-explorer.js";
 import { applyScopedTheme } from "../core/theme.js";
+import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
 
 import { activateActorPropertyValueListeners } from "./actor-property-value-listeners.js";
 import { activateActorPropertyPickerListeners } from "./actor-property-picker-listeners.js";
@@ -175,6 +176,43 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
   const { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, NEXUS_SKILLS, collectPropertyPaths, getNexusRollAliasEntries, buildPropertyPickerCatalog, renderPropertyPicker, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, clone, getPath, getResourceValuePaths, getNativePropertyDefinitions, getAliasDefinitions, safeAliasKey, clamp, isMediaSource, isVideoSource, isImageSource, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } = dependencies;
 
     const currentRoot = html?.[0];
+    const installLibraryDragHandles = () => {
+      const canvas = currentRoot?.querySelector?.(".nexus-canvas");
+      if (!canvas) return;
+      canvas.querySelectorAll(".nexus-component[data-id]").forEach(card => {
+        if (card.querySelector("[data-nexus-library-drag-handle]")) return;
+        const handle = document.createElement("button");
+        handle.type = "button";
+        handle.draggable = true;
+        handle.className = "nexus-library-drag-handle";
+        handle.dataset.nexusLibraryDragHandle = "true";
+        handle.setAttribute("aria-label", "Arrastar card ou grupo para a Biblioteca");
+        handle.title = "Arraste para a Biblioteca";
+        handle.innerHTML = '<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>';
+        handle.addEventListener("pointerdown", event => event.stopPropagation());
+        handle.addEventListener("click", event => event.stopPropagation());
+        handle.addEventListener("dragstart", event => {
+          if (!event.dataTransfer) return;
+          try {
+            const payload = createSheetLibraryDragPayload({
+              layout: sheet._currentLayout,
+              componentId: card.dataset.id,
+              selectedGroupId: sheet._selectedGroupId ?? "",
+              hierarchy: sheet._groupHierarchy,
+              componentTypes: COMPONENTS
+            });
+            if (!payload) return;
+            event.dataTransfer.setData("application/x-nexus-sheet-resource", JSON.stringify(payload));
+            event.dataTransfer.effectAllowed = "copy";
+          } catch (error) {
+            event.preventDefault();
+            globalThis.ui?.notifications?.warn?.("Não foi possível preparar o recurso para a Biblioteca: " + error.message);
+          }
+        });
+        card.append(handle);
+      });
+    };
+    installLibraryDragHandles();
     if (currentRoot && !currentRoot.dataset.nexusLibraryCanvasDropBound) {
       currentRoot.dataset.nexusLibraryCanvasDropBound = "true";
       const getCanvasTarget = event => {
