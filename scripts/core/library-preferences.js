@@ -400,6 +400,24 @@ export function ensureLibraryDefaultFolders(raw) {
 }
 
 /** Creates a personal shortcut to a catalog resource; it never clones the source document. */
+/** Resolves a canonical Library folder from a human-readable path. */
+export function getLibraryFolderIdByPath(raw, path) {
+  const preferences = ensureLibraryDefaultFolders(raw);
+  const parts = (Array.isArray(path) ? path : String(path ?? "").split(/[\\/›>]/))
+    .map(value => cleanText(value, 80)).filter(Boolean);
+  if (parts[0]?.toLocaleLowerCase("pt-BR") === "biblioteca") parts.shift();
+  let parentId = "";
+  for (const part of parts) {
+    const folder = preferences.folders.find(item =>
+      (item.parentId || "") === parentId &&
+      item.name.toLocaleLowerCase("pt-BR") === part.toLocaleLowerCase("pt-BR")
+    );
+    if (!folder) return "";
+    parentId = folder.id;
+  }
+  return parentId;
+}
+
 export function createLibraryShortcut(raw, { id, name, resourceKey, reference, folderId = "" } = {}) {
   const preferences = normalizeLibraryPreferences(raw);
   const key = cleanText(resourceKey, 160);
