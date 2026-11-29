@@ -1791,6 +1791,12 @@ export function createLibraryCatalogExplorer({
     container.dataset.viewMode = currentViewMode;
     container.dataset.cardSize = currentCardSize;
     const preferences = getPreferences();
+    const isFolderListing = currentSmartView === "all" && Boolean(currentFolder) && !folderFilter;
+    const folderResourceKeys = isFolderListing ? [...new Set([
+      ...Object.entries(preferences.assignments).filter(([, folderId]) => folderId === currentFolder).map(([key]) => key),
+      ...preferences.shortcuts.filter(shortcut => shortcut.folderId === currentFolder).map(shortcut => shortcut.resourceKey)
+    ])] : [];
+    const rootShortcutKeys = preferences.shortcuts.filter(shortcut => !shortcut.folderId).map(shortcut => shortcut.resourceKey);
     const smartKeys = currentSmartView === "favorites"
       ? preferences.favorites
       : currentSmartView === "recent"
@@ -1800,14 +1806,39 @@ export function createLibraryCatalogExplorer({
           : currentSmartView === "shortcut"
             ? [preferences.shortcuts.find(shortcut => shortcut.id === currentCollectionId)?.resourceKey].filter(Boolean)
             : currentFolder
-              ? folderFilter ? null : (() => {
-                // Explorer semantics: only direct assignments belong to this folder.
-                // Child folders are rendered separately; their resources are not duplicated here.
-                return Object.entries(preferences.assignments).filter(([, folderId]) => folderId === currentFolder).map(([key]) => key);
-              })()
-              : null;
+              ? null
+              : currentQuery ? null : rootShortcutKeys;
     let page;
-    if (smartKeys) {
+    if (isFolderListing) {
+      const references = folderResourceKeys.map(key => {
+        const reference = getLibraryCatalogPreferenceReference(key);
+        return reference ? { providerId: reference.providerId, id: reference.id } : null;
+      }).filter(Boolean);
+      try {
+        page = await registry.list({
+          query: currentQuery,
+          kind: currentKind,
+          type: currentType,
+          limit: PAGE_SIZE,
+          cursor,
+          compendiumIds: currentCompendiumIds,
+          tags: currentTag === "all" ? [] : [currentTag],
+          origin: currentOrigin,
+          references,
+          libraryFolderId: currentFolder
+        });
+        const shortcutKeys = new Set(preferences.shortcuts.filter(shortcut => shortcut.folderId === currentFolder).map(shortcut => shortcut.resourceKey));
+        page.items = page.items.filter(resource => {
+          const key = resourceKey(resource);
+          const assignedFolder = preferences.assignments[key];
+          return assignedFolder === currentFolder || shortcutKeys.has(key) || (!assignedFolder && resource.libraryFolderId === currentFolder);
+        });
+        page.items = [...new Map(page.items.map(resource => [resourceKey(resource), resource])).values()];
+        if (!page.hasMore) page.total = page.items.length;
+      } catch (error) {
+        page = { items: [], total: 0, hasMore: false, cursor: {}, errors: [{ message: String(error?.message ?? error) }] };
+      }
+    } else if (smartKeys) {
       try {
         page = await resolveLibrarySmartViewPage({
           registry,
