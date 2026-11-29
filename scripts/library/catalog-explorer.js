@@ -2166,6 +2166,24 @@ export function createLibraryCatalogExplorer({
   return Object.freeze({
     render,
     dispose,
-    getState: () => Object.freeze({ cursor, hasMore, count: currentResources.length })
+    getState: () => Object.freeze({ cursor, hasMore, count: currentResources.length }),
+    getSelectedResources: () => currentResources.filter(resource => selectedResourceKeys.has(resourceKey(resource))),
+    selectAllVisible: () => {
+      selectedResourceKeys.clear();
+      for (const resource of currentResources) selectedResourceKeys.add(resourceKey(resource));
+      container.querySelectorAll("[data-library-resource]").forEach(item => {
+        const key = item.closest("[data-library-resource-key]")?.dataset.libraryResourceKey;
+        const active = Boolean(key && selectedResourceKeys.has(key));
+        item.classList.toggle("is-selected", active);
+        item.setAttribute("aria-pressed", String(active));
+      });
+      if (selectedResourceKeys.size) {
+        detailRequestVersion++;
+        detail.dataset.selectedProvider = "";
+        detail.dataset.selectedResource = "";
+        detail.replaceChildren(makeElement("p", "nexus-library-detail-placeholder", `${selectedResourceKeys.size} selecionado(s).`));
+      }
+      return selectedResourceKeys.size;
+    }
   });
 }
