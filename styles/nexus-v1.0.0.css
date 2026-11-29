@@ -10049,3 +10049,6 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 .nexus-universal-card-tags span { padding:2px 5px; border:1px solid var(--nexus-panel-border,#3c5067); border-radius:10px; font-size:9px; }
 .nexus-universal-card-body > button { min-height:24px; margin-top:3px; padding:3px 8px; border:1px solid var(--nexus-panel-border,#3c5067); border-radius:4px; color:inherit; background:var(--nexus-panel-hover,#26394d); font-size:10px; cursor:pointer; }
 .nexus-universal-card-body > button:focus-visible { outline:2px solid var(--nexus-highlight-color,#78b7e8); outline-offset:2px; }
+
+.nexus-universal-card-media { display:block; width:100%; max-width:100%; max-height:100px; margin-top:3px; }
+.nexus-universal-card audio.nexus-universal-card-media { height:30px; }
