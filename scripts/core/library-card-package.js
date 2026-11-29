@@ -75,7 +75,14 @@ export function parseNexusCardPackage(input, limits = {}) {
       Number(source.version) !== CARD_VERSION || !source.card) {
     throw new Error("Formato de card NEXUS desconhecido ou incompatível.");
   }
-  return createNexusCardPackage(source.card, limits);
+  return createNexusCardPackage({
+    id: source.card.id,
+    moduleId: source.card.moduleId,
+    cardType: source.card.type,
+    name: source.card.name,
+    data: source.card.data,
+    metadata: source.card.metadata
+  }, limits);
 }
 
 export const NEXUS_CARD_FORMAT = CARD_FORMAT;
