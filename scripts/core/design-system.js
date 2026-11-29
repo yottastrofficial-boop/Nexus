@@ -204,7 +204,7 @@ export function installNexusDesignSystem({
       || element?.classList?.contains?.("nexus-panel-window")
       || name.startsWith("Nexus");
     const isCoreConfiguration = CORE_CONFIGURATION_NAMES.has(name);
-    const preserveNativeFoundry = getEffectiveTheme().theme === "foundry";
+    const preserveNativeFoundry = false;
     if (preserveNativeFoundry && !isNexusApplication) return;
     if (isCoreConfiguration) {
       element?.classList?.add("nexus-themed-application");
