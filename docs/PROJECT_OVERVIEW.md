@@ -1,6 +1,10 @@
-## Estado do código — 1.0.0.152 (candidata na PR #127)
+## Estado do código — 1.0.0.153 (em validação)
 
-A candidata aprimora o Preview Renderer da Biblioteca: fontes são desenhadas diretamente na área do cartão, ícones e SVGs aproveitam o espaço disponível, imagens preservam proporções e temas mantêm a mini-janela abstrata. A implementação usa CSS/DOM nativos, sem dependências de captura, cache persistente ou execução de conteúdo importado. Schemas, IDs, flags, formatos persistidos e regras do RPG permanecem preservados. CI e publicação são gates pendentes; inspeção visual no Foundry VTT 14 build 360 permanece manual.
+A revisão corrige o tamanho dos glifos na Lista, conecta recursos tipados a uma representação visual compacta, acompanha o carregamento das fontes por APIs públicas do Foundry e do navegador e reaplica o fallback às imagens clonadas. O conteúdo importado continua inerte; schemas, IDs, flags, formatos persistidos e regras do RPG permanecem preservados. CI, pacote ZIP e publicação são gates pendentes; inspeção visual no Foundry VTT 14 build 360 permanece manual.
+
+## Estado do código — 1.0.0.152 (publicada)
+
+A versão 1.0.0.152 aprimorou o Preview Renderer da Biblioteca: fontes são desenhadas diretamente na área do cartão, ícones e SVGs aproveitam o espaço disponível, imagens preservam proporções e temas mantêm a mini-janela abstrata. A implementação usa CSS/DOM nativos, sem dependências de captura, cache persistente ou execução de conteúdo importado. A release e o manifesto foram sincronizados pelo workflow oficial; inspeção visual no Foundry VTT 14 build 360 permanece manual.
 
 ## Estado do código — 1.0.0.151 (candidata na PR #126)
 
