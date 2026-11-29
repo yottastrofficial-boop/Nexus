@@ -3,6 +3,7 @@ import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { writeNexusLibraryCollection, updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryDefinition, createLibraryComponentInstance, planLibraryDefinitionUpdate } from "../core/library-models.js";
 import { getLibraryMediaInsertionSource } from "../library/catalog-explorer.js";
+import { createNexusCardPackage } from "../core/library-card-package.js";
 import { applyScopedTheme } from "../core/theme.js";
 
 import { activateActorPropertyValueListeners } from "./actor-property-value-listeners.js";
@@ -184,6 +185,35 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
     const currentRoot = html?.[0];
     if (currentRoot && !currentRoot.dataset.nexusLibraryCanvasDropBound) {
       currentRoot.dataset.nexusLibraryCanvasDropBound = "true";
+      currentRoot.addEventListener("pointerdown", event => {
+        if (event.target?.closest?.("[data-library-card-drag-handle]")) event.stopPropagation();
+      }, true);
+      currentRoot.addEventListener("dragstart", event => {
+        const handle = event.target?.closest?.("[data-library-card-drag-handle]");
+        if (!handle || !event.dataTransfer) return;
+        const componentId = String(handle.dataset.libraryCardDragHandle ?? "");
+        const component = sheet._currentLayout?.components?.find(item => String(item.id) === componentId);
+        if (!component || !COMPONENTS[component.type]) { event.preventDefault(); return; }
+        const settings = clone(component);
+        for (const key of ["id", "definition", "x", "y", "z", "stackOrder"]) delete settings[key];
+        const label = String(component.customLabel || COMPONENTS[component.type].label || "Componente").trim().slice(0, 48);
+        const portable = createNexusCardPackage({
+          id: component.id,
+          moduleId: "nexus",
+          cardType: "component",
+          name: label,
+          data: { type: component.type, label, settings },
+          metadata: { tags: ["component"], source: "actor-component" }
+        });
+        event.dataTransfer.setData("application/x-nexus-card", JSON.stringify(portable));
+        event.dataTransfer.setData("text/plain", label);
+        event.dataTransfer.effectAllowed = "copy";
+        handle.classList.add("is-dragging-library-card");
+        event.stopPropagation();
+      });
+      currentRoot.addEventListener("dragend", event => {
+        event.target?.closest?.("[data-library-card-drag-handle]")?.classList.remove("is-dragging-library-card");
+      });
       const getCanvasTarget = event => {
         const target = event.target instanceof Element ? event.target : event.target?.parentElement;
         return target?.closest?.(".nexus-canvas") ?? null;
