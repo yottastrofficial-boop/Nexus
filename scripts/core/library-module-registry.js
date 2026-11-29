@@ -38,6 +38,22 @@ function cloneJson(value, depth = 0, budget = { bytes: 0 }) {
 }
 
 const cleanText = (value, max) => String(value ?? "").trim().slice(0, max);
+function normalizeThumbnailSource(value) {
+  const source = cleanText(value, 2048);
+  if (!source || source.includes(String.fromCharCode(92)) || /[\\u0000-\\u001f]/.test(source)) return "";
+  if (/^https?:\\/\\//i.test(source)) {
+    try {
+      const url = new URL(source);
+      return ["http:", "https:"].includes(url.protocol) && !url.username && !url.password ? url.href : "";
+    } catch { return ""; }
+  }
+  if (/^[a-z][a-z0-9+.-]*:/i.test(source) || source.startsWith("//")) return "";
+  let segments;
+  try { segments = source.split(/[?#]/, 1)[0].split("/").map(part => decodeURIComponent(part)); }
+  catch { return ""; }
+  if (segments.some(part => part === "." || part === ".." || part.includes("/"))) return "";
+  return /^\\/?[a-z0-9_.-]+(?:\\/[a-z0-9_.-]+)*(?:[?#][^\\s]*)?$/i.test(source) ? source : "";
+}
 const createDefaultId = () => globalThis.foundry?.utils?.randomID?.(12) ??
   globalThis.crypto?.randomUUID?.() ?? "card-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
 const folderId = value => ("nexus-module-" + String(value).toLowerCase().replace(/[^a-z0-9-]/g, "-")).replace(/-+/g, "-").slice(0, 64);
@@ -61,7 +77,7 @@ function normalizeCard(raw, moduleRecord, typeRecord, createId) {
     name,
     description: cleanText(raw.description, 1000),
     tags,
-    thumbnail: cleanText(raw.thumbnail, 2048),
+    thumbnail: normalizeThumbnailSource(raw.thumbnail),
     folderId: cleanText(raw.folderId, 64) || typeRecord.folderId,
     data,
     createdAt: cleanText(raw.createdAt, 40) || new Date().toISOString(),
@@ -239,7 +255,7 @@ export function createLibraryModuleRegistry({ getUser = () => globalThis.game?.u
     const moduleRecord = getModule(raw.card?.moduleId);
     const typeRecord = getCardType(raw.card?.moduleId, raw.card?.cardType);
     if (!moduleRecord || !typeRecord) throw new Error("O módulo ou tipo deste card não está instalado/registrado.");
-    const card = normalizeCard(raw.card, moduleRecord, typeRecord, createId);
+    const card = normalizeCard({ ...raw.card, folderId: typeRecord.folderId }, moduleRecord, typeRecord, createId);
     const existing = await getCard(card.id);
     return Object.freeze({
       format: CARD_FORMAT,
