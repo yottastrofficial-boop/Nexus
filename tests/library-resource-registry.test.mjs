@@ -71,7 +71,7 @@ const nexusProvider = createNexusLibraryProvider({
 
 const nexusPage = await nexusProvider.list({ limit: 2 });
 assert.equal(nexusPage.items.length, 2);
-assert.equal(nexusPage.total, 23, "A listagem inclui coleções pessoais, catálogo de componentes, temas e nove pilhas de fontes nativas.");
+assert.equal(nexusPage.total, 22, "A listagem inclui coleções pessoais, catálogo de componentes, temas e quatro pilhas de fontes nativas.");
 assert.equal(nexusPage.hasMore, true);
 assert.equal(nexusPage.nextCursor, 2);
 assert.ok(nexusPage.items.every(item => !Object.hasOwn(item, "payload")),
@@ -85,7 +85,7 @@ assert.equal(Object.hasOwn(customThemeResource.themePreview, "customCss"), false
   "Theme preview metadata must exclude custom CSS so previewing a theme never executes imported styles.");
 
 const fontsPage = await nexusProvider.list({ type: "font", limit: 10 });
-assert.equal(fontsPage.total, 9, "The Library exposes the native font stacks used by the NEXUS UI.");
+assert.equal(fontsPage.total, 4, "The Library exposes the native font stacks used by the NEXUS UI.");
 const interFont = fontsPage.items.find(item => item.id === "builtin-font:inter");
 assert.ok(interFont && interFont.kind === "style" && interFont.tags.includes("fonte"));
 assert.equal(interFont.folder, "assets-fontes",
