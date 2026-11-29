@@ -2497,7 +2497,7 @@ await (async () => {
 })();
 
 
-assert.match(sheetListeners, /payload\.collection === "groups"/, "O Canvas deve aceitar grupos salvos arrastados da Biblioteca");
+assert.match(sheetListeners, /\["components", "groups"\]\.includes\(payload\.collection\)/, "O Canvas deve aceitar grupos salvos arrastados da Biblioteca");
 assert.match(sheetListeners, /sheet\._addSavedGroupToCanvas\(payload\.entryId, \{\}, position\)/, "O grupo deve ser inserido no ponto de soltura");
 assert.match(sheet, /async _addSavedGroupToCanvas\(groupId, overrides = \{\}, position = null\)/, "A inserção de grupo deve aceitar posição explícita");
 assert.match(libraryCatalogExplorer, /"↗"/, "O atalho deve usar apenas o glifo de seta");
