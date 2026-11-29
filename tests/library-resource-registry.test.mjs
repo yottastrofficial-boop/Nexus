@@ -91,14 +91,12 @@ assert.ok(interFont && interFont.kind === "style" && interFont.tags.includes("fo
 assert.equal(interFont.folder, "assets-fontes",
   "Native font metadata must be classified in the global assets Fonts folder.");
 
-const robotoFont = fontsPage.items.find(item => item.reference?.key === "roboto");
-assert.equal(robotoFont?.fontFamily, 'Roboto, "Segoe UI", Arial, sans-serif');
-const scriptFont = await nexusProvider.resolve({ providerId: "nexus-library", builtin: "font", key: "script" });
-assert.equal(scriptFont.family, '"Segoe Script", "Brush Script MT", cursive');
-const displayFont = await nexusProvider.resolve({ providerId: "nexus-library", builtin: "font", key: "impact" });
-assert.match(displayFont.family, /Impact/);
-const blockFont = await nexusProvider.resolve({ providerId: "nexus-library", builtin: "font", key: "block" });
-assert.match(blockFont.family, /Arial Black/);
+const systemFont = fontsPage.items.find(item => item.reference?.key === "system-ui");
+assert.equal(systemFont?.fontFamily, "system-ui, sans-serif");
+const serifFont = await nexusProvider.resolve({ providerId: "nexus-library", builtin: "font", key: "serif" });
+assert.equal(serifFont.family, "serif");
+const monoFont = await nexusProvider.resolve({ providerId: "nexus-library", builtin: "font", key: "monospace" });
+assert.match(monoFont.family, /ui-monospace/);
 const resolvedInter = await nexusProvider.resolve({ providerId: "nexus-library", builtin: "font", key: "inter" });
 assert.equal(resolvedInter.family, '"Inter", system-ui, sans-serif', "Font resources resolve to their documented CSS family stack.");
 
