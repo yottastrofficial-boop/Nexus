@@ -1,14 +1,14 @@
-## Candidata em revisão — 1.0.0.162
+## Publicação em preparação — 1.0.0.163
 
-**Versão 1.0.0.162** é a versão em revisão desta branch; ainda não foi publicada no canal estável.
+**Versão 1.0.0.163** é a versão candidata desta publicação. O código funcional preserva a base já distribuída na 1.0.0.162; esta revisão atualiza a identificação do pacote para 1.0.0.163, sem declarar novas funcionalidades.
 
-A candidata 1.0.0.162 integra a Biblioteca modular: módulos podem registrar tipos de cards, providers, pastas e adaptadores; atalhos aparecem como cards comuns; componentes e grupos podem ser transferidos nos dois sentidos entre Biblioteca e ficha, com validação dos pacotes. A CI e o pacote precisam concluir; o teste visual/funcional no Foundry VTT 14.360 continua manual.
+O `system.json` declara 1.0.0.163 e aponta para o pacote correspondente. A versão estável atualmente publicada é a **1.0.0.162**, disponível pelo manifesto `manifest.json`. O workflow oficial deve validar a suíte, gerar o ZIP e confirmar o asset `nexus.zip` antes de sincronizar o manifesto para 1.0.0.163.
 
-O `system.json` da branch declara 1.0.0.162 para o pacote candidato. O manifesto de instalação `manifest.json` permanece na **versão estável 1.0.0.161** e só será sincronizado pelo workflow após a publicação e confirmação do asset `nexus.zip`. Não use a URL de download da candidata como release estável antes desse processo.
+A compatibilidade declarada permanece Foundry VTT 14, build 360. A validação funcional no cliente real continua manual; o último checkpoint funcional confirmado permanece em 1.0.0.70.
 
-## Atualização publicada — 1.0.0.161
+## Atualização publicada — 1.0.0.162
 
-**Versão 1.0.0.161** é a release estável publicada e permanece no canal de instalação. A candidata 1.0.0.162 ainda não foi publicada. Compatibilidade declarada: Foundry VTT 14, build 360; a validação funcional no cliente real continua manual e o último checkpoint funcional confirmado permanece em 1.0.0.70.
+**Versão 1.0.0.162** é a release estável publicada e permanece no canal de instalação. A versão 1.0.0.163 está em preparação para publicação. Compatibilidade declarada: Foundry VTT 14, build 360; a validação funcional no cliente real continua manual e o último checkpoint funcional confirmado permanece em 1.0.0.70.
 
 ## Atualização publicada — 1.0.0.159
 

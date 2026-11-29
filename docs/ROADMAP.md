@@ -1,11 +1,18 @@
-## 1.0.0.162 — Biblioteca modular (candidata)
+## 1.0.0.163 — Publicação do pacote (em preparação)
+
+- Atualiza a versão declarada do pacote para 1.0.0.163, preservando o código funcional já distribuído na 1.0.0.162.
+- Não declara novas funcionalidades nesta atualização de metadados.
+- CI, empacotamento, release e confirmação do asset `nexus.zip` são gates obrigatórios antes da sincronização do manifesto.
+- A validação visual/funcional no Foundry VTT 14.360 continua manual; o último checkpoint funcional confirmado permanece em 1.0.0.70.
+
+## 1.0.0.162 — Biblioteca modular (publicada)
 
 - Registro namespaced para módulos, tipos de cards, providers e adaptadores de transferência.
 - Pastas de módulos criadas sob Sistema, com caminhos estáveis e preparação idempotente.
 - Atalhos integrados ao catálogo como cards comuns.
 - Transferência bidirecional de componentes e grupos entre Biblioteca e ficha, com validação de payloads e remapeamento de IDs.
 - Testes automatizados adicionados; teste visual/funcional no Foundry VTT 14.360 ainda precisa ser executado.
-- `system.json` aponta para a candidata 1.0.0.162; o manifesto estável permanece em 1.0.0.161 até release e confirmação do ZIP.
+- Release `v1.0.0.162` e asset `nexus.zip` confirmados; o manifesto estável aponta para essa versão.
 
 ## 1.0.0.161 — Correção da regressão da Biblioteca e do Estúdio
 

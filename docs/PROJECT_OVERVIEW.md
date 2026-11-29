@@ -1,6 +1,6 @@
-A revisão candidata **1.0.0.162** prepara a Biblioteca modular para extensões: módulos podem registrar tipos de cards, providers, pastas e adaptadores de transferência; atalhos são apresentados como cards comuns; componentes e grupos podem ser transferidos entre Biblioteca e ficha. Os payloads são validados e permanecem dados inertes. A CI e o empacotamento são gates automatizados; a validação visual/funcional no cliente Foundry VTT 14.360 continua manual.
+A versão candidata **1.0.0.163** atualiza os metadados do pacote Foundry, preservando o código funcional já distribuído na 1.0.0.162. Esta atualização não declara funcionalidades novas. O workflow precisa validar a suíte, gerar o pacote e confirmar o asset `nexus.zip` antes de sincronizar o manifesto.
 
-O pacote candidato `system.json` declara 1.0.0.162. O manifesto estável `manifest.json` permanece em 1.0.0.161 até que o workflow publique a release e confirme o asset `nexus.zip`. O último checkpoint funcional confirmado no Foundry permanece em 1.0.0.70.
+O `system.json` declara 1.0.0.163 e aponta para o pacote candidato correspondente. A versão estável publicada em `manifest.json` é 1.0.0.162, cuja release e asset `nexus.zip` estão confirmados. O último checkpoint funcional confirmado no Foundry permanece em 1.0.0.70; a validação visual/funcional da versão candidata no cliente Foundry VTT 14.360 continua manual.
 
 ## Estado do código — 1.0.0.155 (em revisão)
 

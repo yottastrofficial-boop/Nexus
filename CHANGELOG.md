@@ -1,3 +1,10 @@
+## 1.0.0.163 — Atualização de metadados do pacote
+
+- Atualiza a versão declarada do pacote Foundry para 1.0.0.163.
+- Preserva o código funcional e os recursos já distribuídos na 1.0.0.162; esta publicação não declara funcionalidades novas.
+- O manifesto estável permanece na 1.0.0.162 até que o workflow valide a suíte, gere o pacote e confirme o asset `nexus.zip` da release 1.0.0.163.
+- Compatibilidade declarada: Foundry VTT 14, build 360. A validação funcional no cliente real continua manual; o último checkpoint funcional confirmado permanece em 1.0.0.70.
+
 ## 1.0.0.162 — Biblioteca modular e transferência bidirecional (candidata)
 
 - Introduz registro público de módulos em `game.nexus.library`, com IDs namespaced, tipos de cards versionados, providers e adaptadores de origem/destino.
