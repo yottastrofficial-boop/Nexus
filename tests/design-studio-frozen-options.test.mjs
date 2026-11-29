@@ -63,10 +63,20 @@ const inheritedSubmenuPrototype = Object.freeze({
   window: deepFreeze({ title: "Inherited submenu" })
 });
 const inheritedFrozenSubmenuOptions = Object.freeze(Object.create(inheritedSubmenuPrototype));
+const nonEnumerablePrototype = {};
+Object.defineProperty(nonEnumerablePrototype, "position", {
+  value: deepFreeze({ width: 760, height: 540 }),
+  enumerable: false
+});
+const nonEnumerableFrozenOptions = Object.freeze(Object.create(Object.freeze(nonEnumerablePrototype)));
 
 assert.doesNotThrow(() => new NexusDesignStudio(frozenMenuOptions));
 assert.doesNotThrow(() => new NexusDesignStudio(frozenCustomPrototypeOptions));
 assert.doesNotThrow(() => new NexusDesignStudio(inheritedFrozenSubmenuOptions));
+assert.doesNotThrow(() => new NexusDesignStudio(nonEnumerableFrozenOptions));
+const nonEnumerableInstance = new NexusDesignStudio(nonEnumerableFrozenOptions);
+assert.equal(nonEnumerableInstance.options.position.width, 760);
+assert.equal(Object.isFrozen(nonEnumerableInstance.options.position), false);
 const inheritedInstance = new NexusDesignStudio(inheritedFrozenSubmenuOptions);
 assert.equal(inheritedInstance.options.position.width, 880);
 assert.equal(Object.isFrozen(inheritedInstance.options.position), false);
