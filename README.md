@@ -1,22 +1,22 @@
-## Atualização em preparação — 1.0.0.153
+## Atualização em preparação — 1.0.0.154
 
-A revisão corrige a escala dos ícones na Lista, conecta a classificação de recursos tipados à prévia semântica do cartão, valida o carregamento tipográfico de forma assíncrona usando APIs públicas do Foundry/navegador e reaplica o fallback de imagem às miniaturas clonadas. Conteúdo importado continua inerte; não são adicionadas dependências externas.
+A revisão isola o palco escalonado das regras CSS legadas, protege as famílias tipográficas dos espécimes, unifica a resolução entre Grid e Inspector e distingue carregamento confirmado de fallback possível. Conteúdo importado continua inerte; não são adicionadas dependências externas.
 
 # NEXUS RPG
 
 <p align="center">
   <strong>Uma base modular para fichas de RPG no Foundry Virtual Tabletop.</strong><br>
-  Projeto em desenvolvimento · Versão publicada 1.0.0.152 · Foundry VTT 14
+  Projeto em desenvolvimento · Versão publicada 1.0.0.153 · Foundry VTT 14
 </p>
 
 <p align="center">
-  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.0.0.152-6750A4">
+  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.0.0.153-6750A4">
   <img alt="Foundry VTT" src="https://img.shields.io/badge/Foundry%20VTT-v14-orange">
   <img alt="Idioma" src="https://img.shields.io/badge/idioma-pt--BR-009739">
   <img alt="Status" src="https://img.shields.io/badge/status-em%20desenvolvimento-blue">
 </p>
 
-**Versão 1.0.0.152** é a release publicada e sincronizada com o manifesto. **Versão 1.0.0.153** está em preparação, com correções para miniaturas da Lista, fontes, recursos tipados e fallback de imagens. O workflow só sincroniza o manifesto depois de publicar e verificar o pacote ZIP. A validação visual/funcional no Foundry VTT 14 build 360 permanece manual.
+**Versão 1.0.0.153** é a release publicada e sincronizada com o manifesto. **Versão 1.0.0.154** está em preparação, com isolamento dos renderizadores e correções tipográficas. O manifesto estável permanece em .153 até que CI, pacote, release e asset .154 sejam confirmados pelo workflow oficial. A validação visual/funcional no Foundry VTT 14 build 360 permanece manual.
 
 O **NEXUS** é um projeto de RPG que também busca oferecer uma experiência flexível de criação e utilização de fichas. Este repositório contém a implementação do sistema para **Foundry VTT**, com foco atual em uma ficha Canvas modular, componentes configuráveis e uma biblioteca de elementos.
 
