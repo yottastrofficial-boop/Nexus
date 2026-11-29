@@ -139,6 +139,23 @@ Hooks.once("init", () => {
   game.nexus.library.getCardTypes = () => game.nexus.library.modules.getCardTypes();
   game.nexus.library.exportCard = options => game.nexus.library.modules.exportCard(options);
   game.nexus.library.parseCard = source => game.nexus.library.modules.parseCard(source);
+  game.nexus.library.canExportCard = providerId => game.nexus.library.modules.canExportResource(providerId);
+  game.nexus.library.exportResourceCard = (providerId, reference, resource) =>
+    game.nexus.library.modules.exportResourceCard(providerId, reference, resource);
+  // Typed card files enter the same transfer pipeline used by future module importers.
+  game.nexus.library.registerSourceAdapter({
+    id: "nexus-card-file",
+    label: "NEXUS Card JSON",
+    read: source => {
+      const card = game.nexus.library.parseCard(source);
+      return {
+        format: "NEXUS-CARD/1",
+        version: 1,
+        metadata: { moduleId: card.moduleId, type: card.type, typeVersion: card.typeVersion, name: card.name },
+        items: [{ id: "card", type: card.type, name: card.name, data: card.data }]
+      };
+    }
+  });
   registerLazyService("library.backup", () => createLibraryBackupService({
     getUser: () => game.user,
     getCatalog: () => NEXUS_LIBRARY_CATALOG,
