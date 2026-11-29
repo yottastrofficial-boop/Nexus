@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getLibraryPreviewScale, getLibraryPreviewRenderer } from "../scripts/library/preview-renderer.js";
-import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, resolveLibrarySmartViewPage, sortLibraryRecentResources, retainVisibleLibrarySelection, createLibraryEventScope, getLibraryTabIndexForKey, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel, getLibraryFolderPath, createLibraryResourceDragPayload } from "../scripts/library/catalog-explorer.js";
+import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, resolveLibrarySmartViewPage, sortLibraryRecentResources, retainVisibleLibrarySelection, createLibraryEventScope, getLibraryTabIndexForKey, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel, getLibraryFolderPath, createLibraryResourceDragPayload, cloneLibraryPageForFiltering } from "../scripts/library/catalog-explorer.js";
 
 assert.equal(
   getLibraryCatalogResourceKey({
@@ -51,6 +51,23 @@ assert.deepEqual(
 assert.equal(getLibraryCatalogPreferenceReference("invalid"), null);
 
 console.log("Library catalog Explorer identity tests passed.");
+
+test("folder filtering copies immutable provider pages into a writable view", () => {
+  const frozenPage = Object.freeze({
+    items: Object.freeze([{ id: "theme-1" }, { id: "font-1" }]),
+    total: 2,
+    hasMore: false
+  });
+  const localPage = cloneLibraryPageForFiltering(frozenPage);
+  assert.notEqual(localPage, frozenPage);
+  assert.notEqual(localPage.items, frozenPage.items);
+  assert.doesNotThrow(() => {
+    localPage.items = localPage.items.filter(item => item.id === "theme-1");
+    localPage.total = localPage.items.length;
+  });
+  assert.deepEqual(localPage.items.map(item => item.id), ["theme-1"]);
+  assert.equal(frozenPage.items.length, 2, "The immutable provider snapshot must remain unchanged.");
+});
 
 test("compendium selector exposes only packs allowed by Foundry permissions", () => {
   const previousGame = globalThis.game;
