@@ -98,6 +98,13 @@ export function createDesignStudioApplicationClass({
       // The settings submenu may supply frozen options; ApplicationV2 normalizes
       // nested position fields, so give it a mutable copy.
       const mutableOptions = clone(options ?? {});
+      // Some Foundry submenu wrappers expose position as a non-enumerable
+      // inherited property; copy it explicitly because Object.keys/for..in
+      // cannot guarantee that ApplicationV2 receives a writable target.
+      if (options && typeof options === "object") {
+        if ("position" in options) mutableOptions.position = clone(options.position);
+        if ("window" in options) mutableOptions.window = clone(options.window);
+      }
       super(mutableOptions);
       design.application = this;
       this._target = globalThis.game?.user?.isGM ? "world" : "user";
