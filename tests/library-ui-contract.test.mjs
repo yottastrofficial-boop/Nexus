@@ -327,3 +327,8 @@ assert.match(catalogExplorer, /matchingFaceLoaded/);
 assert.doesNotMatch(catalogExplorer, /faces\.length \? "css-loaded"/,
   "A non-empty FontFaceSet result alone must not be reported as a successful requested-family match.");
 console.log("NEXUS 1.0.0.154 preview isolation contracts: OK");
+
+assert.match(catalogExplorer, /if \(currentViewMode === "list"\) card\.append\(favorite\)/, "Grid cards must not show favorite badges; list view keeps its favorite action.");
+assert.match(catalogExplorer, /nexus-library-theme-css-details/, "Theme Inspector exposes a compact CSS sample.");
+assert.match(catalogExplorer, /Amostra de CSS/, "Theme CSS sample is discoverable in the Inspector.");
+assert.match(themeInspector, /cssExample:/, "Theme preview model provides a palette-derived CSS sample.");
