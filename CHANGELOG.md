@@ -1,4 +1,4 @@
-## 1.0.0.144 — Estabilização da Biblioteca e infraestrutura
+## 1.0.0.145 — Estabilização da Biblioteca e infraestrutura
 
 - Unifica a pesquisa estruturada entre os provedores NEXUS e os documentos nativos do Foundry, com qualificadores, exclusões, frases e normalização consistentes.
 - Serializa alterações concorrentes nas preferências da Biblioteca, preservando mutações sucessivas do mesmo usuário.
