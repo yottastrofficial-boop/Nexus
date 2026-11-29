@@ -1303,7 +1303,7 @@ export function createLibraryCatalogExplorer({
       const badge = makeElement("span", "nexus-library-shortcut-badge");
       badge.setAttribute("aria-label", "Atalho; o recurso original será preservado.");
       badge.title = "Atalho para o recurso original";
-      badge.append(makeElement("i", "fa-solid fa-link"));
+      badge.textContent = "↗";
       card.append(badge);
     }
     if (currentViewMode === "list") card.append(favorite);
