@@ -147,6 +147,13 @@ assert.match(moduleBridge, /libraryFolderId: resource\.libraryFolderId \|\| fold
   "Module providers must share the Library and receive module-owned default folder assignments.");
 assert.match(cardPackage, /NEXUS-CARD/);
 assert.match(cardPackage, /parseNexusCardPackage/);
+assert.match(libraryTemplate, /data-library-new-action="card"/,
+  "The Library must offer a direct portable-card import action.");
+assert.match(libraryApplication, /importCardPackage/);
+assert.match(libraryApplication, /exportLibraryCard/);
+assert.match(libraryApplication, /application\\/x-nexus-card/,
+  "The Library must accept portable cards dragged from compatible NEXUS interfaces.");
+
 
 
 assert.match(libraryApplication, /ensureLibraryDefaultFolders/,
