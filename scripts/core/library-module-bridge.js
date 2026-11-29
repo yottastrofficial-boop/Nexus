@@ -15,6 +15,7 @@ export function createLibraryModuleBridge({
     throw new TypeError("O bridge de módulos precisa de getPreferences(), savePreferences() e registerProvider().");
   }
   const modules = new Map();
+  const cardHandlers = new Map();
 
   const cleanId = value => {
     const id = String(value ?? "").trim().toLowerCase();
@@ -74,6 +75,23 @@ export function createLibraryModuleBridge({
     return { rootPath, rootId: moduleRootId, folderIds };
   }
 
+  const registerCardHandler = ({ moduleId, cardType, validate = null, apply = null, importCard = null } = {}) => {
+    const namespace = cleanId(moduleId);
+    const type = String(cardType ?? "").trim().toLowerCase();
+    if (!/^[a-z][a-z0-9._:-]{0,127}$/.test(type) ||
+        (validate !== null && typeof validate !== "function") ||
+        (apply !== null && typeof apply !== "function") ||
+        (importCard !== null && typeof importCard !== "function")) {
+      throw new TypeError("O manipulador de card precisa de módulo, tipo e callbacks válidos.");
+    }
+    if (!modules.has(namespace)) throw new Error("Registre o módulo antes de registrar seus tipos de card.");
+    const key = namespace + ":" + type;
+    if (cardHandlers.has(key)) throw new Error("Tipo de card já registrado: " + key);
+    const handler = Object.freeze({ moduleId: namespace, cardType: type, validate, apply, importCard });
+    cardHandlers.set(key, handler);
+    return () => cardHandlers.get(key) === handler ? cardHandlers.delete(key) : false;
+  };
+
   const registerModule = async ({ id, name, provider = null, folders = [], folderMap = {} } = {}) => {
     const moduleId = cleanId(id);
     const moduleName = cleanName(name);
@@ -118,6 +136,7 @@ export function createLibraryModuleBridge({
       folderId: folderState.rootId,
       folderIdFor,
       registerProvider: addProvider,
+      registerCardHandler: handler => registerCardHandler({ ...handler, moduleId }),
       getFolders: () => [...folderState.folderIds.entries()].map(([path, folderId]) => ({ path, folderId }))
     });
     modules.set(moduleId, { record, providerDisposers });
@@ -128,6 +147,7 @@ export function createLibraryModuleBridge({
     const moduleId = String(id ?? "").trim().toLowerCase();
     const entry = modules.get(moduleId);
     if (!entry) return false;
+    for (const key of [...cardHandlers.keys()]) if (key.startsWith(moduleId + ":")) cardHandlers.delete(key);
     for (const dispose of entry.providerDisposers.reverse()) {
       try { dispose?.(); } catch { /* provider cleanup must not remove user content */ }
     }
@@ -138,6 +158,8 @@ export function createLibraryModuleBridge({
   return Object.freeze({
     registerModule,
     unregisterModule,
+    registerCardHandler,
+    getCardHandler: (moduleId, cardType) => cardHandlers.get(String(moduleId ?? "").trim().toLowerCase() + ":" + String(cardType ?? "").trim().toLowerCase()) ?? null,
     getModules: () => [...modules.values()].map(({ record }) => ({
       id: record.id, name: record.name, folderId: record.folderId
     }))
