@@ -1,6 +1,6 @@
-## Estado do código — 1.0.0.158 (em desenvolvimento)
+## Estado do código — 1.0.0.159 (em desenvolvimento)
 
-A Biblioteca passa a separar a raiz em Campanha, Sistema e Sistema +; Favoritos e Recentes permanecem como visões. Temas e Fontes são organizados em Sistema/Aparência; Mídias e demais recursos de campanha ficam em Campanha. A migração v4 preserva atribuições e IDs estáveis sem mover documentos ou arquivos físicos. Pastas exibem somente recursos atribuídos diretamente; arrastar uma seleção move todos os itens, e o Inspector resolve a localização real por caminho hierárquico. A árvore inicia recolhida e a pesquisa mantém uma única moldura. Testes automatizados e publicação são gates; validação visual/funcional no Foundry VTT 14 permanece manual.
+A Biblioteca passa a ter somente Campanha e Sistema como pastas raiz; Sistema + deixa de ser semeada e vira apenas um conceito de extensão. A raiz mostra pastas e atalhos, não o catálogo completo. A migração v5 remove também Recursos visuais sob Atores, protege pastas padrão e preserva recursos e pastas pessoais. O Explorer oferece operações em seleção múltipla; mover substitui a atribuição anterior. Provedores de módulos podem declarar libraryFolderId para inserir recursos em categorias canônicas. Actors player-character e npc são classificados automaticamente na Biblioteca pessoal de quem os cria. A busca recebe correção de largura, e o Estúdio recebe proteção adicional para opções herdadas congeladas. CI e validação visual no Foundry VTT 14 permanecem gates distintos.
 
 ## Estado do código — 1.0.0.155 (em revisão)
 
