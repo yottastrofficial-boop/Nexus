@@ -15,7 +15,9 @@ function createActorSheetLibraryContext(sheet) {
   sheet._getLibraryBackupService?.();
   const canApplyResource = (resource, resolved) => {
     const reference = resource?.reference ?? {};
-    if (sheet.rendered !== true || reference.providerId !== "nexus-library") return false;
+    if (sheet.rendered !== true) return false;
+    if (reference.providerId === "nexus-module-cards") return game.nexus?.library?.modules?.canInsert?.(resolved) === true;
+    if (reference.providerId !== "nexus-library") return false;
     if (["components", "groups", "layouts", "themes", "assets"].includes(reference.collection) || ["asset", "theme"].includes(reference.builtin)) return true;
     return reference.collection === "media" && Boolean(getLibraryMediaInsertionSource(resource, resolved));
   };
@@ -25,6 +27,7 @@ function createActorSheetLibraryContext(sheet) {
       return false;
     }
     const reference = resource?.reference ?? {};
+    if (reference.providerId === "nexus-module-cards") return game.nexus?.library?.modules?.applyToSheet?.(resolved, sheet, { source: "library-inspector", resource }) ?? false;
     if (reference.providerId !== "nexus-library") return false;
     if (reference.collection === "components") return sheet._addSavedLibraryComponent?.(reference.id) ?? false;
     if (reference.collection === "groups") return sheet._addSavedGroupToCanvas?.(reference.id) ?? false;
@@ -200,10 +203,10 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         if (!raw) return;
         let payload;
         try { payload = JSON.parse(raw); } catch { return; }
-        // Only personal component definitions are inserted into the Canvas in
-        // this first adapter. Native Foundry Documents keep their native drop
-        // workflow and all other Library resource types remain non-destructive.
-        if (payload?.providerId !== "nexus-library" || payload.collection !== "components" || !payload.entryId) return;
+        const isNexusComponent = payload?.providerId === "nexus-library" && payload.collection === "components";
+        const isNexusGroup = payload?.providerId === "nexus-library" && payload.collection === "groups";
+        const isModuleCard = payload?.providerId === "nexus-module-cards" && payload.entryId;
+        if ((!isNexusComponent && !isNexusGroup && !isModuleCard) || !payload.entryId) return;
         event.preventDefault();
         event.stopPropagation();
         canvas.classList.remove("nexus-library-drop-target");
@@ -216,11 +219,18 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
             x: Math.max(0, (event.clientX - rect.left) * scaleX),
             y: Math.max(0, (event.clientY - rect.top) * scaleY)
           };
-          const inserted = await sheet._addSavedLibraryComponent(payload.entryId, {}, position);
-          if (!inserted) globalThis.ui?.notifications?.warn?.("Este componente não está mais disponível na sua Biblioteca.");
+          let inserted = false;
+          if (isNexusComponent) inserted = await sheet._addSavedLibraryComponent(payload.entryId, {}, position);
+          else if (isNexusGroup) inserted = await sheet._addSavedGroupToCanvas(payload.entryId, {}, position);
+          else {
+            const modules = game.nexus?.library?.modules;
+            const card = await modules?.getCard?.(payload.entryId);
+            if (card && modules?.canInsert?.(card)) inserted = await modules.applyToSheet(card, sheet, { source: "library-drag-drop", position });
+          }
+          if (!inserted) globalThis.ui?.notifications?.warn?.("Este recurso não está mais disponível ou não possui integração com a ficha.");
         } catch (error) {
           console.error("NEXUS | Falha ao inserir recurso da Biblioteca no Canvas.", error);
-          globalThis.ui?.notifications?.error?.("Não foi possível inserir este componente no Canvas.");
+          globalThis.ui?.notifications?.error?.("Não foi possível inserir este recurso no Canvas.");
         }
       });
     }
