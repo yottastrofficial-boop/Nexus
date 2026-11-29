@@ -1344,7 +1344,7 @@ export function createLibraryApplicationClass({
         this._closeLibraryContextMenu = showLibraryContextMenu(event, [
           { label: "Copiar", action: () => setClipboard("copy") },
           { label: "Recortar", action: () => setClipboard("move") },
-          { label: "Criar atalho", action: async () => {
+          { label: "Criar atalho", disabled: Boolean(card.dataset.libraryShortcutId), action: async () => {
             const result = await promptLibraryValue("Criar atalho", [{ name: "name", label: "Nome do atalho", value: resourceName, maxLength: 80 }]);
             const name = String(result?.name ?? "").trim();
             const targetReference = getLibraryCatalogPreferenceReference(resourceKey);
@@ -1352,6 +1352,14 @@ export function createLibraryApplicationClass({
             await savePreferences(current => createLibraryShortcut(current, { name, resourceKey, reference: targetReference, folderId: this._state.folder }).preferences);
             refreshShortcuts(); notify("info", "Atalho criado.");
           }},
+          ...(card.dataset.libraryShortcutId ? [{ label: "Remover atalho", action: async () => {
+            const shortcutId = card.dataset.libraryShortcutId;
+            const accepted = await confirmLibraryAction("Remover atalho", "<p>Remover somente este atalho? O recurso original será preservado.</p>");
+            if (!accepted) return;
+            await savePreferences(current => removeLibraryShortcut(current, shortcutId));
+            refreshShortcuts(); await render(); updateCommandbar();
+            notify("info", "Atalho removido.");
+          }}] : []),
           { label: "Adicionar aos favoritos", action: async () => {
             await savePreferences(current => {
               const favorites = current.favorites.includes(resourceKey)
