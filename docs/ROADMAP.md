@@ -1,4 +1,13 @@
-## 1.0.0.150 — Estabilização da Biblioteca e infraestrutura (integrada; publicação pendente)
+## 1.0.0.151 — Pré-visualização universal da Biblioteca (candidata na PR #126)
+
+- Corrige a falha preferences is not defined no Inspector.
+- Introduz renderer compartilhado para DOM escalado, imagens e prévias tipadas.
+- Simplifica temas para janela abstrata sem texto e ajusta fontes para caber sem cortes.
+- Adiciona testes automatizados de escala e contratos, além de LIB-P01 a LIB-P07 para validação visual.
+- Não altera regras, fórmulas, schemas, IDs ou formatos persistidos.
+- A publicação depende do CI e do workflow de release; validação visual no Foundry permanece manual.
+
+## 1.0.0.150 — Estabilização da Biblioteca e infraestrutura (publicada)
 
 - Unifica a pesquisa estruturada entre provedores NEXUS e documentos nativos do Foundry.
 - Corrige concorrência de preferências, paginação/contadores, Recentes, Inspector e seleção múltipla.

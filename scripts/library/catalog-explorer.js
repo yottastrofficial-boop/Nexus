@@ -7,6 +7,7 @@
  */
 import { toggleLibraryCollectionResource } from "../core/library-preferences.js";
 import { getLibraryDesignProfilePreviewModel } from "./theme-inspector.js";
+import { createLibraryPreviewFrame, getLibraryPreviewRenderer } from "./preview-renderer.js";
 
 const PAGE_SIZE = 30;
 const LEGACY_COLLECTIONS = new Set(["components", "groups", "layouts", "templates", "assets", "media", "themes", "styles", "properties", "rules", "behaviors", "flows", "functions", "world-flows"]);
@@ -469,20 +470,15 @@ function createLibraryResourceBarCardPreview(resource) {
   return preview;
 }
 
-function createLibraryThemeSample({ name = "Tema", palette = [], typography = {}, layout = {}, components = {}, compact = false } = {}) {
+function createLibraryThemeSample({ palette = [], typography = {}, layout = {}, components = {}, compact = false } = {}) {
   const tokens = getLibraryThemePreviewTokens(palette);
-  const root = makeElement("div", compact
-    ? "nexus-library-theme-sample nexus-library-theme-card-preview"
-    : "nexus-library-theme-sample nexus-library-theme-live-preview");
+  const root = makeElement("div", "nexus-library-theme-window-preview");
   root.dataset.previewSize = compact ? "compact" : "full";
-  root.dataset.themePreset = String(layout.preset ?? "");
+  root.setAttribute("aria-hidden", "true");
   for (const [key, value] of Object.entries(tokens)) root.style.setProperty("--nexus-library-theme-" + key, value);
   const family = safeFontFamily(typography.family) || "system-ui, sans-serif";
   root.style.setProperty("--nexus-library-theme-font", family);
-  root.style.setProperty("--nexus-library-theme-font-size", (compact ? 7 : Number(typography.baseSize) || 13) + "px");
-  root.style.setProperty("--nexus-library-theme-radius", layout.radius === "sharp" ? "0px" : layout.radius === "soft" ? "4px" : compact ? "5px" : "8px");
-  root.style.setProperty("--nexus-library-theme-control-height", (compact ? 12 : Math.max(28, Math.min(44, Number(layout.controlHeight) || 34))) + "px");
-  root.style.setProperty("--nexus-library-theme-gap", compact ? "3px" : Math.max(4, (Number(layout.spacing) || 1) * 8) + "px");
+  root.style.setProperty("--nexus-library-theme-radius", layout.radius === "sharp" ? "0px" : layout.radius === "soft" ? "5px" : "10px");
   for (const [key, style] of Object.entries(components ?? {})) {
     if (!["buttons", "panels", "containers", "highlights", "fields"].includes(key) || !style) continue;
     const prefix = "--nexus-library-theme-component-" + key + "-";
@@ -491,45 +487,43 @@ function createLibraryThemeSample({ name = "Tema", palette = [], typography = {}
       if (value !== undefined && value !== null && value !== "") root.style.setProperty(prefix + token, String(value));
     }
   }
-
-  const header = makeElement("header", "nexus-library-theme-live-header");
-  header.append(makeElement("small", "", compact ? "NEXUS · PRÉVIA" : "NEXUS · PRÉVIA"),
-    makeElement("strong", "", String(name).slice(0, compact ? 18 : 64)));
-  root.append(header);
-
-  const body = makeElement("div", "nexus-library-theme-live-body");
-  const nav = makeElement("nav", "nexus-library-theme-live-nav");
-  nav.append(makeElement("span", "is-active", "Ficha"),
-    makeElement("span", "", compact ? "Atrib." : "Atributos"),
-    makeElement("span", "", "Efeitos"));
-  body.append(nav);
-
-  const panel = makeElement("section", "nexus-library-theme-live-panel");
-  panel.append(makeElement("small", "", compact ? "PERSONAGEM" : "PERSONAGEM · EXEMPLO"));
-  panel.append(makeElement("strong", "", compact ? "Exemplo de interface" : "Exemplo de interface"));
-  panel.append(makeElement("span", "nexus-library-theme-live-highlight", compact ? "Destaque selecionado" : "Destaque selecionado"));
-
-  const resource = makeElement("div", "nexus-library-theme-live-resource");
-  resource.append(makeElement("small", "", compact ? "PV · 32 / 40" : "PV · 32 / 40"));
-  const track = makeElement("span", "nexus-library-theme-live-track");
-  const fill = makeElement("i", "");
-  fill.style.width = "68%";
-  track.append(fill);
-  resource.append(track);
-  panel.append(resource);
-
-  const card = makeElement("div", "nexus-library-theme-live-card");
-  card.append(makeElement("small", "", "ATRIBUTO"), makeElement("strong", "", "FOR 16"));
-  panel.append(card);
-
-  const field = makeElement("span", "nexus-library-theme-live-field", compact ? "Campo de exemplo" : "Campo de exemplo");
-  const controls = makeElement("div", "nexus-library-theme-live-controls");
-  controls.append(field,
-    makeElement("button", "nexus-library-theme-live-button", compact ? "Ação" : "Ação"),
-    makeElement("button", "nexus-library-theme-live-button is-secondary", "Secundário"));
-  panel.append(controls);
-  body.append(panel);
-  root.append(body);
+  const window = makeElement("div", "nexus-library-theme-window");
+  const topbar = makeElement("div", "nexus-library-theme-window-topbar");
+  const traffic = makeElement("span", "nexus-library-theme-window-traffic");
+  for (let index = 0; index < 3; index += 1) traffic.append(makeElement("i", ""));
+  topbar.append(traffic, makeElement("span", "nexus-library-theme-window-titlebar"));
+  const body = makeElement("div", "nexus-library-theme-window-body");
+  const sidebar = makeElement("div", "nexus-library-theme-window-sidebar");
+  for (let index = 0; index < 4; index += 1) {
+    const item = makeElement("span", index === 0 ? "is-active" : "");
+    item.append(makeElement("i", ""), makeElement("b", ""));
+    sidebar.append(item);
+  }
+  const content = makeElement("div", "nexus-library-theme-window-content");
+  const header = makeElement("div", "nexus-library-theme-window-heading");
+  header.append(makeElement("i", ""), makeElement("span", ""));
+  const highlight = makeElement("div", "nexus-library-theme-window-highlight");
+  highlight.append(makeElement("i", ""), makeElement("span", ""));
+  const meters = makeElement("div", "nexus-library-theme-window-meters");
+  for (const width of ["72%", "46%"]) {
+    const meter = makeElement("span", "");
+    const fill = makeElement("i", "");
+    fill.style.width = width;
+    meter.append(fill);
+    meters.append(meter);
+  }
+  const cards = makeElement("div", "nexus-library-theme-window-cards");
+  for (let index = 0; index < 3; index += 1) {
+    const card = makeElement("span", index === 0 ? "is-active" : "");
+    card.append(makeElement("i", ""), makeElement("b", ""));
+    cards.append(card);
+  }
+  const controls = makeElement("div", "nexus-library-theme-window-controls");
+  controls.append(makeElement("i", ""), makeElement("i", "is-secondary"));
+  content.append(header, highlight, meters, cards, controls);
+  body.append(sidebar, content);
+  window.append(topbar, body);
+  root.append(window);
   return root;
 }
 
@@ -702,6 +696,20 @@ function safeFontFamily(value) {
   return family && family.length <= 180 && /^[\w\s'",.-]+$/.test(family) ? family : "";
 }
 
+function createLibraryFontSpecimen(family, compact = false) {
+  const specimen = makeElement("div", "nexus-library-font-specimen");
+  specimen.style.setProperty("font-family", family, "important");
+  specimen.setAttribute("aria-hidden", "true");
+  specimen.append(
+    makeElement("strong", "nexus-library-font-specimen-aa", "Aa"),
+    makeElement("span", "nexus-library-font-specimen-alphabet", "Aa Bb Cc Dd Ee Ff"),
+    makeElement("small", "nexus-library-font-specimen-glyphs", "0123456789 · !?&%")
+  );
+  if (compact) specimen.dataset.compact = "true";
+  try { void document.fonts?.load?.("72px " + family).catch(() => {}); } catch {}
+  return specimen;
+}
+
 function renderLibraryFontPreview(resource, resolved) {
   if (resource?.reference?.builtin !== "font") return null;
   const model = getLibraryResourcePreviewModel(resource, resolved);
@@ -710,14 +718,7 @@ function renderLibraryFontPreview(resource, resolved) {
   section.dataset.previewKind = "font";
   section.style.setProperty("--nexus-library-preview-font", family);
   section.style.setProperty("font-family", family, "important");
-  const samples = makeElement("div", "nexus-library-font-preview-samples");
-  samples.style.setProperty("font-family", family, "important");
-  const aa = makeElement("strong", "nexus-library-font-preview-aa", "Aa");
-  const lorem = makeElement("p", "nexus-library-font-preview-lorem", "Lorem Epsum");
-  const glyphs = makeElement("span", "nexus-library-font-preview-glyphs", "12345 !@#$%");
-  for (const sample of [aa, lorem, glyphs]) sample.style.setProperty("font-family", family, "important");
-  samples.append(aa, lorem, glyphs);
-  section.append(samples);
+  section.append(createLibraryFontSpecimen(family));
   return section;
 }
 
@@ -970,26 +971,27 @@ export function createLibraryCatalogExplorer({
     select.setAttribute("aria-pressed", String(selectedResourceKeys.has(key)));
 
     const preview = makeElement("span", "nexus-library-generic-preview");
-    const thumbnail = text(resource.thumbnail).trim();
+    const thumbnail = safeMediaSource(text(resource.thumbnail).trim());
     const builtin = resource.reference?.builtin;
-    if (builtin === "font") {
+    const previewRenderer = getLibraryPreviewRenderer(resource);
+    const previewDimension = currentViewMode === "list" ? 32 : ({ small: 32, medium: 64, large: 128 }[currentCardSize] ?? 64);
+    if (previewRenderer === "scaled-dom" && builtin === "font") {
       preview.dataset.previewKind = "font";
-      const specimen = makeElement("strong", "nexus-library-font-grid-specimen", "Aa");
-      specimen.style.setProperty("font-family", safeFontFamily(resource.fontFamily) || "system-ui, sans-serif", "important");
-      specimen.setAttribute("aria-hidden", "true");
-      preview.append(specimen);
-    } else if (resource.kind === "theme") {
+      const family = safeFontFamily(resource.fontFamily) || "system-ui, sans-serif";
+      preview.append(createLibraryPreviewFrame(createLibraryFontSpecimen(family, true), {
+        contentWidth: 320, contentHeight: 280, viewportWidth: previewDimension, viewportHeight: previewDimension, kind: "font"
+      }));
+    } else if (previewRenderer === "scaled-dom" && resource.kind === "theme") {
       preview.dataset.previewKind = "theme";
       const themeModel = getLibraryDesignProfilePreviewModel(resource);
       const themeColors = themeModel?.palette ?? (Array.isArray(resource.previewColors) ? resource.previewColors : []);
-      preview.append(createLibraryThemeSample({
-        name: resource.name,
+      preview.append(createLibraryPreviewFrame(createLibraryThemeSample({
         palette: themeColors,
         typography: themeModel?.typography ?? {},
         layout: { ...(themeModel?.layout ?? {}), preset: themeModel?.preset },
         components: themeModel?.components ?? {},
         compact: true
-      }));
+      }), { contentWidth: 280, contentHeight: 200, viewportWidth: previewDimension, viewportHeight: previewDimension, kind: "theme" }));
     } else if (getLibraryResourceBarCardPreviewModel(resource)) {
       preview.dataset.previewKind = "resource-bar";
       preview.append(createLibraryResourceBarCardPreview(resource));
@@ -1208,7 +1210,8 @@ export function createLibraryCatalogExplorer({
     const detailFavorite = makeElement("button", "nexus-library-detail-favorite");
     detailFavorite.type = "button";
     const favoriteKey = key;
-    const favoriteIsActive = getPreferences().favorites.includes(favoriteKey);
+    const preferences = getPreferences();
+    const favoriteIsActive = preferences.favorites.includes(favoriteKey);
     detailFavorite.classList.toggle("is-favorite", favoriteIsActive);
     detailFavorite.setAttribute("aria-pressed", String(favoriteIsActive));
     detailFavorite.setAttribute("aria-label", favoriteIsActive ? "Remover dos favoritos" : "Adicionar aos favoritos");
@@ -1265,7 +1268,6 @@ export function createLibraryCatalogExplorer({
     if (resource.kind === "theme") {
       const palette = themeModel?.palette ?? themeColors;
       const sample = createLibraryThemeSample({
-        name: resource.name,
         palette,
         typography: themeModel?.typography ?? {},
         layout: { ...(themeModel?.layout ?? {}), preset: themeModel?.preset },

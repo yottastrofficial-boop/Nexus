@@ -1,4 +1,8 @@
-## Estado da main — 1.0.0.143 (publicada)
+## Atualização em revisão — 1.0.0.151 (PR #126)
+
+Esta revisão implementa a pré-visualização universal e corrige o Inspector. O manifesto estável permanece na 1.0.0.150 até que CI, pacote ZIP, release e asset sejam confirmados pelo workflow oficial. A inspeção visual no Foundry VTT 14 build 360 continua manual.
+
+## Estado da main — 1.0.0.150 (publicada)
 
 A main contém o cache de mídia lazy e o snapshot público de diagnóstico. A release v1.0.0.143, o asset nexus.zip e a sincronização do manifesto foram confirmados pelo workflow oficial.
 

@@ -217,7 +217,7 @@ assert.ok(libraryTemplate.includes('data-library-open-list-filter="category"') &
   libraryTemplate.includes('data-library-type list="nexus-library-type-options"') &&
   !libraryTemplate.includes("data-library-tag"),
   "Category and type filters must be searchable from list headers; tags remain searchable only through global search.");
-assert.ok(catalogExplorer.includes("nexus-library-theme-card-preview") &&
+assert.ok(catalogExplorer.includes("nexus-library-theme-window-preview") &&
   libraryUiContract.includes("nexus-library-theme-card-preview") &&
   catalogExplorer.includes("getLibraryThemePreviewTokens"),
   "Theme cards must use the shared, token-driven mini-interface preview.");
@@ -239,20 +239,19 @@ assert.ok(catalogExplorer.includes("data-library-open-folder") &&
 assert.ok(libraryApplication.includes('"assets-globais": { kind: "asset" }') === false &&
   libraryApplication.includes("folder: this._state.folder"),
   "Assets global must behave as a parent directory instead of a file-type filter that hides child folders.");
-assert.ok(catalogExplorer.includes("nexus-library-font-grid-specimen") &&
+assert.ok(catalogExplorer.includes("nexus-library-font-specimen") &&
   catalogExplorer.includes("resource.fontFamily") &&
-  catalogExplorer.includes('"Aa"') &&
-  catalogExplorer.includes("Lorem ipsum dolor sit amet") &&
-  !catalogExplorer.includes("nexus-library-font-specimen") &&
+  catalogExplorer.includes("Aa Bb Cc Dd Ee Ff") &&
+  catalogExplorer.includes("createLibraryPreviewFrame") &&
   !catalogExplorer.includes("nexus-library-resource-preview-facts"),
-  "Font metadata stays out of the visual preview while the compact Aa card remains.");
+  "Font specimens are scaled as a complete set instead of clipping a single Aa glyph.");
 assert.ok(catalogExplorer.includes("nexus-library-design-preview") &&
   catalogExplorer.includes("nexus-library-theme-preview") &&
-  catalogExplorer.includes("nexus-library-theme-card-preview") &&
+  catalogExplorer.includes("nexus-library-theme-window-preview") &&
   catalogExplorer.includes("getLibraryThemePreviewTokens") &&
   catalogExplorer.includes("getLibraryResourceBarCardPreviewModel") &&
   libraryUiContract.includes("nexus-library-theme-swatches"),
-  "Theme cards and Inspector share token-driven previews, and resource-meter cards have a visible preview.");
+  "Theme cards use an abstract token-driven window and resource-meter cards retain their preview.");
 assert.ok(styles.includes("nexus-library-folder-card") &&
   styles.includes("nexus-library-folder-preview") &&
   styles.includes("--nexus-library-preview-size: 64px") &&
@@ -263,3 +262,10 @@ assert.ok(actorSheet.includes("position: { width: 1100, height: 920 }") &&
   actorSheet.includes("window: { resizable: true }"),
   "The character sheet must provide enough default viewport for the 800px configured canvas.");
 console.log("NEXUS 1.0.0.130 folder, preview and canvas contracts: OK");
+
+ 
+assert.match(catalogExplorer, /const preferences = getPreferences\(\);[\s\S]*?preferences\.folders\.filter/);
+assert.match(catalogExplorer, /createLibraryPreviewFrame/);
+assert.match(catalogExplorer, /getLibraryPreviewRenderer/);
+assert.match(catalogExplorer, /nexus-library-theme-window-preview/);
+assert.doesNotMatch(catalogExplorer, /nexus-library-theme-live-header[\s\S]*?Exemplo de interface/);

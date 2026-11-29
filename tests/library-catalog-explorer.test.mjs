@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { getLibraryPreviewScale, getLibraryPreviewRenderer } from "../scripts/library/preview-renderer.js";
 import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, resolveLibrarySmartViewPage, sortLibraryRecentResources, retainVisibleLibrarySelection, createLibraryEventScope, getLibraryTabIndexForKey, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel } from "../scripts/library/catalog-explorer.js";
 
 assert.equal(
@@ -352,4 +353,20 @@ test("smart views preserve provider errors for actionable empty states", async (
   });
   assert.equal(page.total, 0);
   assert.equal(page.errors[0].message, "fonte indisponível");
+});
+
+ 
+test("universal preview scaling preserves proportions without cropping or upscaling", () => {
+  assert.equal(getLibraryPreviewScale({ contentWidth: 280, contentHeight: 200, viewportWidth: 64, viewportHeight: 64 }), 64 / 280);
+  assert.equal(getLibraryPreviewScale({ contentWidth: 100, contentHeight: 400, viewportWidth: 64, viewportHeight: 64 }), 0.16);
+  assert.equal(getLibraryPreviewScale({ contentWidth: 600, contentHeight: 100, viewportWidth: 64, viewportHeight: 64 }), 64 / 600);
+  assert.equal(getLibraryPreviewScale({ contentWidth: 32, contentHeight: 32, viewportWidth: 64, viewportHeight: 64 }), 1);
+  assert.equal(getLibraryPreviewScale({ contentWidth: 0, contentHeight: 1, viewportWidth: 64, viewportHeight: 64 }), 0);
+});
+test("universal preview renderer selects scaled, raster, typed and icon fallbacks", () => {
+  assert.equal(getLibraryPreviewRenderer({ kind: "theme" }), "scaled-dom");
+  assert.equal(getLibraryPreviewRenderer({ reference: { builtin: "font" } }), "scaled-dom");
+  assert.equal(getLibraryPreviewRenderer({ kind: "media", thumbnail: "map.webp" }), "raster");
+  assert.equal(getLibraryPreviewRenderer({ kind: "composition" }), "typed");
+  assert.equal(getLibraryPreviewRenderer({ kind: "unknown" }), "icon");
 });
