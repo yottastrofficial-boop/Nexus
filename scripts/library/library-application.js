@@ -1362,6 +1362,15 @@ export function createLibraryApplicationClass({
         this._closeLibraryContextMenu?.();
         this._closeLibraryContextMenu = showLibraryContextMenu(event, [
           { label: "Copiar", action: () => setClipboard("copy") },
+          ...(() => {
+            const collection = String(reference.collection ?? "");
+            const kind = collection === "components" ? "component" : collection === "groups" ? "group" : collection === "layouts" ? "layout" : "";
+            const id = String(reference.id ?? "");
+            if (!kind || reference.providerId !== "nexus-library" || !id) return [];
+            const flagKey = collection === "components" ? "libraryComponents" : collection === "groups" ? "libraryGroups" : "libraryLayouts";
+            const entry = (globalThis.game?.user?.getFlag?.("nexus", flagKey) ?? []).find(item => String(item.id) === id);
+            return entry ? [{ label: "Exportar " + (kind === "component" ? "card/componente" : kind === "group" ? "grupo" : "layout"), action: () => exportLibraryEntry(kind, entry) }] : [];
+          })(),
           { label: "Recortar", action: () => setClipboard("move") },
           { label: "Criar atalho", disabled: Boolean(card.dataset.libraryShortcutId), action: async () => {
             const result = await promptLibraryValue("Criar atalho", [{ name: "name", label: "Nome do atalho", value: resourceName, maxLength: 80 }]);
