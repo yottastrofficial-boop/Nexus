@@ -1,4 +1,4 @@
-import { createLibraryCatalogExplorer, populateLibraryCompendiumSelect, getLibraryCatalogPreferenceReference } from "./catalog-explorer.js";
+import { createLibraryCatalogExplorer, populateLibraryCompendiumSelect, getLibraryCatalogPreferenceReference, getLibraryCatalogResourceKey } from "./catalog-explorer.js";
 import { createLogicAssetEditor } from "./logic-editors.js";
 import { createLibraryThemeApplicationAdapter } from "./theme-inspector.js";
 import { createLibraryFolder, normalizeLibraryPreferences, ensureLibraryDefaultFolders, renameLibraryFolder, removeLibraryFolder, moveLibraryFolder, duplicateLibraryFolderTree, assignLibraryEntryFolder, createLibraryCollection, renameLibraryCollection, removeLibraryCollection, createLibraryShortcut, removeLibraryShortcut, removeLibraryResourceReferences, updateLibraryFolderAppearance, resetLibraryFolderAppearance, setLibraryFolderCollapsed } from "../core/library-preferences.js";
@@ -1414,7 +1414,32 @@ export function createLibraryApplicationClass({
       });
       root.querySelector('[data-library-command="delete"]')?.addEventListener("click", async () => {
         try {
-          if (this._state.folder && !selectedResourceCard()) {
+          const selectedResources = this._explorer?.getSelectedResources?.() ?? [];
+          if (selectedResources.length) {
+            const deletable = selectedResources.filter(resource => resource?.providerId === "nexus-library"
+              && resource?.reference?.collection && resource?.reference?.id
+              && this._registry.getActions?.(resource.reference, resource)?.some(action => action.id === "delete"));
+            if (!deletable.length) {
+              notify("warn", "Somente recursos pessoais criados na Biblioteca podem ser excluídos por aqui.");
+              return;
+            }
+            const protectedCount = selectedResources.length - deletable.length;
+            const accepted = await confirmLibraryAction(
+              "Excluir recursos pessoais",
+              "<p>Excluir " + deletable.length + " recurso(s) pessoal(is)? Esta ação não pode ser desfeita." +
+                (protectedCount ? " " + protectedCount + " recurso(s) padrão, de módulo ou do Foundry serão preservados." : "") + "</p>"
+            );
+            if (!accepted) return;
+            const deletedKeys = [];
+            for (const resource of deletable) {
+              await this._registry.executeAction("delete", resource.reference, resource);
+              deletedKeys.push(getLibraryCatalogResourceKey(resource));
+            }
+            if (deletedKeys.length) await savePreferences(current => removeLibraryResourceReferences(current, deletedKeys));
+            notify("info", deletedKeys.length + " recurso(s) excluído(s).");
+            await render();
+            updateCommandbar();
+          } else if (this._state.folder && !selectedResourceCard()) {
             const folderId = this._state.folder;
             const accepted = await confirmLibraryAction("Excluir pasta", "<p>A pasta e suas subpastas serão removidas da organização. Os recursos continuarão na Biblioteca.</p>");
             if (!accepted) return;
