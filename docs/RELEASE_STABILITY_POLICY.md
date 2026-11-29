@@ -1,4 +1,4 @@
-## Versão em revisão — 1.0.0.162
+## Versão candidata em revisão — 1.0.0.162
 
 A candidata adiciona o registro modular da Biblioteca, tipos de cards namespaced/versionados, providers, adaptadores, pastas de módulo e transferência bidirecional de componentes/grupos entre Biblioteca e ficha. Os payloads importados continuam sendo dados inertes e passam por validação.
 
