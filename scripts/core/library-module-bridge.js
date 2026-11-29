@@ -32,6 +32,7 @@ export function createLibraryModuleBridge({
     const rootPath = ["Módulos", moduleName];
     const paths = [[], ...requestedPaths.map(normalizePath)].filter(path => path.length <= 8);
     const uniquePaths = [...new Map(paths.map(path => [path.join("\u0000"), path])).values()];
+    let moduleRootId = "";
     const preferences = await savePreferences(current => {
       let next = normalizeLibraryPreferences(current);
       const ensure = (name, parentId, id) => {
@@ -52,6 +53,7 @@ export function createLibraryModuleBridge({
       const modulesRoot = ensure("Módulos", "", "nexus-modules-root");
       const rootId = "nexus-module-" + slug(moduleId).slice(0, 38);
       const moduleRoot = ensure(moduleName, modulesRoot.id, rootId);
+      moduleRootId = moduleRoot.id;
       const folderIds = new Map([["", moduleRoot.id]]);
       for (const path of uniquePaths) {
         let parentId = moduleRoot.id;
@@ -67,7 +69,7 @@ export function createLibraryModuleBridge({
       }
       return next;
     });
-    return { rootPath, rootId: preferences.folders.find(folder => folder.id === "nexus-module-" + slug(moduleId).slice(0, 38))?.id ?? "", folderIds };
+    return { rootPath, rootId: moduleRootId, folderIds };
   }
 
   const registerModule = async ({ id, name, provider = null, folders = [], folderMap = {} } = {}) => {
