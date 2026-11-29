@@ -35,7 +35,10 @@ export function createLibraryBackupService({
       const entries = Array.isArray(data[collection]) ? data[collection] : [];
       store.collections[collection] = entries.map((entry, index) => {
         const copy = structuredClone(entry);
-        if (["components", "groups", "cards", "layouts"].includes(collection)) copy.id = makeEntryId(collection, index);
+        if (collection === "cards") {
+          copy.sourceId = String(copy.sourceId ?? copy.id ?? "");
+          copy.id = makeEntryId(collection, index);
+        } else if (["components", "groups", "layouts"].includes(collection)) copy.id = makeEntryId(collection, index);
         else copy.id = String(copy.id ?? makeEntryId(collection, index));
         return copy;
       });
