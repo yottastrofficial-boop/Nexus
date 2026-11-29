@@ -19,6 +19,8 @@ import { createLibraryApplicationClass } from "./library/library-application.js"
 import { normalizeLibraryPreferences, getLibraryFolderIdByPath, updateLibraryPreferences } from "./core/library-preferences.js";
 import { createLibraryBackupService } from "./library/library-backup-service.js";
 import { createLibraryTransferRegistry } from "./core/library-transfer-registry.js";
+import { createLibraryModuleRegistry } from "./core/library-module-registry.js";
+import { createLibraryModuleFolderService } from "./core/library-module-folders.js";
 import { NEXUS_COMPONENTS } from "./core/component-types.js";
 import { THEME_PALETTES, THEME_TOKENS, applyThemeTokens } from "./core/theme.js";
 import { installNexusDesignSystem } from "./core/design-system.js";
@@ -123,6 +125,20 @@ Hooks.once("init", () => {
     sources: game.nexus.library.transfers.listSources(),
     destinations: game.nexus.library.transfers.listDestinations()
   });
+  // Módulos futuros compartilham cards, pastas, provedores e transferências da Biblioteca.
+  const libraryModuleFolders = createLibraryModuleFolderService({ getUser: () => game.user });
+  game.nexus.library.modules = createLibraryModuleRegistry({
+    registerProvider: game.nexus.library.registerProvider,
+    registerSourceAdapter: game.nexus.library.registerSourceAdapter,
+    registerDestinationAdapter: game.nexus.library.registerDestinationAdapter,
+    ensureFolderPath: (path, moduleId, label) => libraryModuleFolders.ensure(path, moduleId, label)
+  });
+  game.nexus.library.registerModule = descriptor => game.nexus.library.modules.registerModule(descriptor);
+  game.nexus.library.registerCardType = (moduleId, descriptor) => game.nexus.library.modules.registerCardType(moduleId, descriptor);
+  game.nexus.library.getModules = () => game.nexus.library.modules.getModules();
+  game.nexus.library.getCardTypes = () => game.nexus.library.modules.getCardTypes();
+  game.nexus.library.exportCard = options => game.nexus.library.modules.exportCard(options);
+  game.nexus.library.parseCard = source => game.nexus.library.modules.parseCard(source);
   registerLazyService("library.backup", () => createLibraryBackupService({
     getUser: () => game.user,
     getCatalog: () => NEXUS_LIBRARY_CATALOG,
@@ -253,7 +269,9 @@ Hooks.once("init", () => {
   });
 });
 
-Hooks.once("ready", () => {
+Hooks.once("ready", async () => {
+  try { await game.nexus?.library?.modules?.ensureFolders?.(); }
+  catch (error) { console.warn("NEXUS | Não foi possível preparar as pastas dos módulos da Biblioteca.", error); }
   try {
     const report = game.nexus?.logic?.loadLibrary?.();
     if (report?.errors?.length) console.warn("NEXUS | Alguns ativos da Lógica não puderam ser carregados.", report.errors);
