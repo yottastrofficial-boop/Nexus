@@ -2495,3 +2495,12 @@ await (async () => {
   assert.equal(providers.has(registration.providerId), false);
   assert.equal(api.getRegistered().length, 0);
 })();
+
+
+assert.match(sheetListeners, /payload\.collection === "groups"/, "O Canvas deve aceitar grupos salvos arrastados da Biblioteca");
+assert.match(sheetListeners, /sheet\._addSavedGroupToCanvas\(payload\.entryId, \{\}, position\)/, "O grupo deve ser inserido no ponto de soltura");
+assert.match(sheet, /async _addSavedGroupToCanvas\(groupId, overrides = \{\}, position = null\)/, "A inserção de grupo deve aceitar posição explícita");
+assert.match(libraryCatalogExplorer, /"↗"/, "O atalho deve usar apenas o glifo de seta");
+assert.doesNotMatch(libraryCatalogExplorer, /fa-solid fa-link/, "O atalho não deve usar o ícone de vínculo");
+assert.match(await read("styles/nexus-design-system.css"), /width:11px!important; height:11px!important/, "A seta de atalho deve ser discreta");
+assert.match(await read("scripts/nexus-v1.0.0.js"), /game\.nexus\.library\.registerModule = descriptor => libraryModuleApi\.register\(descriptor\)/, "A API de módulos deve ser exposta publicamente");
