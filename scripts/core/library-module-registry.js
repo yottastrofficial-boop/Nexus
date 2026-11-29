@@ -1,8 +1,8 @@
 import { updateNexusLibraryStore } from "./library-store.js";
 import { createLibraryFolder, updateLibraryPreferences } from "./library-preferences.js";
 
-const MODULE_ID_PATTERN = /^[a-z][a-z0-9-]{1,47}$/i;
-const CARD_TYPE_PATTERN = /^[a-z][a-z0-9-]{0,39}$/i;
+const MODULE_ID_PATTERN = /^[a-z][a-z0-9-]{1,31}$/i;
+const CARD_TYPE_PATTERN = /^[a-z][a-z0-9-]{0,29}$/i;
 const CARD_FORMAT = "NEXUS-MODULE-CARD";
 const CARD_FORMAT_VERSION = 1;
 const MAX_CARD_BYTES = 512 * 1024;
@@ -164,6 +164,7 @@ export function createLibraryModuleRegistry({ getUser = () => globalThis.game?.u
     const moduleRecord = getModule(input?.moduleId);
     if (!moduleRecord) throw new Error("Módulo não registrado.");
     await moduleRecord.folderPromise;
+    await ensureModuleFolders(moduleRecord.id);
     const card = createCard(input);
     const user = getUser();
     if (!user) throw new Error("O usuário do Foundry ainda não está disponível.");
@@ -177,14 +178,16 @@ export function createLibraryModuleRegistry({ getUser = () => globalThis.game?.u
     return card;
   };
 
-  const listCards = async ({ moduleId = "", cardType = "", query = "", tags = [], libraryFolderId = "", limit = 50, cursor = 0 } = {}) => {
+  const listCards = async ({ moduleId = "", cardType = "", query = "", tags = [], ids = [], libraryFolderId = "", limit = 50, cursor = 0 } = {}) => {
     const user = getUser();
     if (!user) return { items: [], total: 0, hasMore: false, nextCursor: null };
     const canonical = user.getFlag?.("nexus", "libraryStore");
     const entries = Array.isArray(canonical?.collections?.moduleCards) ? canonical.collections.moduleCards : [];
     const search = cleanText(query, 240).toLocaleLowerCase("pt-BR");
     const tagSet = new Set((Array.isArray(tags) ? tags : []).map(value => cleanText(value, 48).toLocaleLowerCase("pt-BR")).filter(Boolean));
+    const requestedIds = new Set((Array.isArray(ids) ? ids : []).map(String));
     const filtered = entries.filter(card =>
+      (!requestedIds.size || requestedIds.has(String(card.id))) &&
       (!moduleId || card.moduleId === moduleId) &&
       (!cardType || card.cardType === cardType) &&
       (!libraryFolderId || card.folderId === libraryFolderId) &&
@@ -319,13 +322,14 @@ export function createLibraryModuleCardsProvider({ modules } = {}) {
         query: options.query,
         tags: options.tags,
         libraryFolderId: options.libraryFolderId,
+        ids: options.ids,
         limit: options.limit,
         cursor: options.cursor
       });
       return {
         ...page,
         items: page.items.map(card => ({
-          id: "moduleCards:" + card.id,
+          id: card.id,
           kind: "module-card",
           type: card.moduleId + "." + card.cardType,
           name: card.name,
@@ -339,6 +343,20 @@ export function createLibraryModuleCardsProvider({ modules } = {}) {
         }))
       };
     },
-    resolve: reference => modules.getCard(reference.id)
+    resolve: reference => modules.getCard(reference.id),
+    getActions: () => [{ id: "export-card", label: "Exportar card" }],
+    executeAction: async (actionId, reference) => {
+      if (actionId !== "export-card") throw new Error("Ação de card desconhecida.");
+      const content = await modules.exportCard(reference.id);
+      const card = await modules.getCard(reference.id);
+      const blob = new Blob([content], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "nexus-card-" + String(card?.name ?? "recurso").toLowerCase().replace(/[^a-z0-9-]+/g, "-").slice(0, 48) + ".json";
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      return { exported: true };
+    }
   };
 }
