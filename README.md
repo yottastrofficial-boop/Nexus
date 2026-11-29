@@ -6,7 +6,7 @@ O `system.json` da branch declara 1.0.0.162 para o pacote candidato. O manifesto
 
 ## Atualização publicada — 1.0.0.161
 
-A versão 1.0.0.161 permanece no canal estável de instalação. A candidata 1.0.0.162 ainda não foi publicada. Compatibilidade declarada: Foundry VTT 14, build 360; a validação funcional no cliente real continua manual e o último checkpoint funcional confirmado permanece em 1.0.0.70.
+**Versão 1.0.0.161** é a release estável publicada e permanece no canal de instalação. A candidata 1.0.0.162 ainda não foi publicada. Compatibilidade declarada: Foundry VTT 14, build 360; a validação funcional no cliente real continua manual e o último checkpoint funcional confirmado permanece em 1.0.0.70.
 
 ## Atualização publicada — 1.0.0.159
 
