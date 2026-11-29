@@ -6,6 +6,7 @@ import { getLibraryMediaInsertionSource } from "../library/catalog-explorer.js";
 import { applyScopedTheme } from "../core/theme.js";
 import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
 import { createUniversalCardModel, normalizeUniversalCard } from "../core/universal-card-model.js";
+import { isAudioSource } from "./actor-sheet-media.js";
 
 import { activateActorPropertyValueListeners } from "./actor-property-value-listeners.js";
 import { activateActorPropertyPickerListeners } from "./actor-property-picker-listeners.js";
@@ -336,7 +337,24 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
               continue;
             }
             const reference = entry?.reference ?? { providerId: entry?.providerId, id: entry?.entryId, collection: entry?.collection };
-            const universalCard = createUniversalCardModel({ ...entry, reference });
+            let mediaPresentation = {};
+            if (reference?.providerId === "nexus-library" && reference.collection === "media") {
+              try {
+                const resolved = await globalThis.game?.nexus?.library?.resolve?.(reference, entry);
+                const source = String(resolved?.path ?? resolved?.url ?? resolved?.src ?? "").trim();
+                if (isMediaSource(source)) {
+                  const mediaType = isAudioSource(source) ? "audio" : isVideoSource(source) ? "video" : isImageSource(source) ? "image" : "";
+                  mediaPresentation = {
+                    mediaSource: source,
+                    mediaType,
+                    ...(mediaType === "image" && !entry.thumbnail ? { thumbnail: source } : {})
+                  };
+                }
+              } catch (error) {
+                console.warn("NEXUS | Não foi possível resolver a prévia de mídia do cartão universal.", error);
+              }
+            }
+            const universalCard = createUniversalCardModel({ ...entry, ...mediaPresentation, reference });
             if (await sheet._addComponent("universal-card", { position, template: { universalCard } })) insertedCount++;
           }
           if (!insertedCount) throw new Error("Nenhum conteúdo pôde ser representado na ficha.");
