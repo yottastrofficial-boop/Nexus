@@ -73,7 +73,7 @@ test("theme typography uses its preset font unless a layout explicitly overrides
   assert.equal(values.get("--nexus-font-family"), '"Inter", sans-serif');
 
   applyThemeTokens(element, { theme: "style-medieval", fontFamily: "Inter; color: red" });
-  assert.equal(values.get("--nexus-font-family"), '"serif", sans-serif');
+  assert.equal(values.get("--nexus-font-family"), "serif, sans-serif");
 });
 
 
@@ -206,6 +206,7 @@ test("design profile diagnostics calculate text contrast and imports use a versi
 
 test("profile-to-layout maps custom tokens to the existing theme renderer contract", () => {
   const profile = createDefaultDesignProfile("style-cyberpunk");
+  profile.typography.family = "monospace";
   profile.palette.panel = "#112233";
   profile.typography.baseSize = 15;
   profile.layout.density = "spacious";
