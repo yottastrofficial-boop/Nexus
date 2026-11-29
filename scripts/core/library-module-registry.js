@@ -40,7 +40,7 @@ function cloneJson(value, depth = 0, budget = { bytes: 0 }) {
 const cleanText = (value, max) => String(value ?? "").trim().slice(0, max);
 function normalizeThumbnailSource(value) {
   const source = cleanText(value, 2048);
-  if (!source || source.includes(String.fromCharCode(92)) || /[\\u0000-\\u001f]/.test(source)) return "";
+  if (!source || source.includes(String.fromCharCode(92)) || /[\u0000-\u001f]/.test(source)) return "";
   if (/^https?:\\/\\//i.test(source)) {
     try {
       const url = new URL(source);
