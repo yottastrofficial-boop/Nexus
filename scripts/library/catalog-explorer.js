@@ -1175,7 +1175,7 @@ export function createLibraryCatalogExplorer({
       card.dataset.libraryShortcutId = shortcut.id;
       card.classList.add("is-library-shortcut");
       card.setAttribute("aria-label", "Atalho da Biblioteca: " + displayName);
-      card.title = "Atalho para " + resource.name;
+      card.title = resource.name;
     }
     card.dataset.libraryReference = JSON.stringify(resource.reference ?? {});
     const select = makeElement("button", "nexus-library-generic-item");
@@ -1302,8 +1302,8 @@ export function createLibraryCatalogExplorer({
       // a second action button. Removal remains available through Delete/context menu.
       const badge = makeElement("span", "nexus-library-shortcut-badge");
       badge.setAttribute("aria-label", "Atalho; o recurso original será preservado.");
-      badge.title = "Atalho para o recurso original";
-      badge.append(makeElement("i", "fa-solid fa-link"));
+      badge.title = "Recurso vinculado";
+      badge.append(makeElement("i", "fa-solid fa-arrow-up-right-from-square"));
       card.append(badge);
     }
     if (currentViewMode === "list") card.append(favorite);
