@@ -1,10 +1,10 @@
-## 1.0.0.154 — Isolamento e consistência das pré-visualizações (em preparação)
+## 1.0.0.154 — Isolamento e consistência das pré-visualizações (publicada)
 
 - Isola o palco escalonado de temas das regras CSS legadas.
 - Preserva a tipografia específica dos espécimes e dos previews de temas.
 - Unifica a resolução de famílias de fontes entre Grid e Inspector.
 - Distingue registro, carregamento confirmado, disponibilidade genérica e estados não verificáveis.
-- Adiciona testes automatizados de geometria e contratos; validação visual no Foundry VTT 14 build 360 continua manual.
+- Adiciona testes automatizados de geometria e contratos; CI e pacote foram aprovados e a release/manifesto foram publicados. A validação visual/funcional no Foundry VTT 14 continua manual; o checkpoint funcional permanece em 1.0.0.70.
 
 ## 1.0.0.153 — Correções dos renderizadores da Biblioteca (publicada)
 
