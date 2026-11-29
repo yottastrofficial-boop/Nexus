@@ -81,6 +81,13 @@ assert.ok(libraryTemplate.includes('<details class="nexus-library-actions-menu">
   libraryTemplate.includes('data-library-backup-export') &&
   libraryTemplate.includes('data-library-backup-import-file'),
   "Backup and restore actions must live in a compact overflow menu.");
+assert.ok(libraryApplication.includes("exportLibraryEntry") &&
+  libraryApplication.includes("createNexusSharePackage") &&
+  libraryApplication.includes("parseNexusSharePackage") &&
+  libraryApplication.includes("importLibraryEntryFile") &&
+  libraryTemplate.includes('data-library-new-action="resource-import"') &&
+  libraryTemplate.includes("data-library-resource-import-file"),
+  "The Library must expose validated individual card/group/layout JSON import and export.");
 assert.doesNotMatch(libraryTemplate, /nexus-library-header-actions" role="group" aria-label="Backup da Biblioteca"/,
   "Backup actions must no longer occupy the primary toolbar row.");
 assert.ok(libraryApplication.includes('root.querySelector("[data-library-clear-search]")') &&
