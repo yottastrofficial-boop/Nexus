@@ -730,13 +730,13 @@ export function createFoundryLibraryProvider({ documentBridge } = {}) {
     origin = "all",
     libraryFolderId = ""
   } = {}) => {
-    if (libraryFolderId && !Array.isArray(ids) || false) return { items: [], total: 0, hasMore: false, nextCursor: null };
     if (kind !== "all" && kind !== "document") {
       return { items: [], total: 0, hasMore: false, nextCursor: null };
     }
     const validTypes = new Set(Object.keys(documentBridge.types ?? {}));
     const requestedType = type === "all" || !validTypes.has(type) ? "all" : type;
     const requestedIds = [...new Set(Array.isArray(ids) ? ids.map(String).filter(Boolean).slice(0, 500) : [])];
+    if (libraryFolderId && !requestedIds.length) return { items: [], total: 0, hasMore: false, nextCursor: null };
 
     if (requestedIds.length) {
       const requestedTags = Array.isArray(tags) ? tags.map(value => String(value).toLocaleLowerCase()) : [];
