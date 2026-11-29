@@ -3,7 +3,7 @@
 - Substitui os presets visuais antigos por um padrão NEXUS, sete temas cromáticos e quatro temas de estilo.
 - Cria Fantasia Medieval, Horror Cósmico, Herói e Cyberpunk com assinaturas tipográficas, geométricas e de superfície próprias, preservando a estrutura dos componentes.
 - Reduz a biblioteca de fontes às pilhas padrão NEXUS: Inter, System UI, serifada e monoespaçada.
-- Migra perfis antigos para o padrão NEXUS ao normalizar o schema 4; perfis legados da Biblioteca deixam de aparecer no catálogo, sem apagar silenciosamente os dados persistidos.
+- Migra perfis ativos antigos para o padrão NEXUS ao normalizar o schema 4; na primeira abertura da Biblioteca, remove os perfis salvos antigos e fontes importadas da biblioteca pessoal de cada usuário, preservando estilos que não sejam fontes.
 - Adiciona uma amostra CSS derivada da paleta no Inspector e mantém o editor avançado escopado no Estúdio de Aparência.
 - Remove o botão de favorito dos cards em grade; a ação permanece disponível na Lista, no Inspector e na visão Favoritos.
 - Preserva regras, fórmulas, schemas de documentos, IDs de recursos e conteúdo importado inerte.
