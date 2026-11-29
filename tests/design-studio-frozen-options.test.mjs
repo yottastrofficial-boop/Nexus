@@ -53,10 +53,10 @@ const frozenMenuOptions = deepFreeze({
 const customPosition = Object.create(Object.freeze({ inheritedFlag: true }));
 customPosition.width = 980;
 customPosition.height = 700;
-const frozenCustomPrototypeOptions = deepFreeze(Object.assign(Object.create(Object.freeze({ menuSource: true }), {
+const frozenCustomPrototypeOptions = deepFreeze(Object.assign(Object.create(Object.freeze({ menuSource: true })), {
   position: customPosition,
   window: { title: "Custom menu" }
-})));
+}));
 
 assert.doesNotThrow(() => new NexusDesignStudio(frozenMenuOptions));
 assert.doesNotThrow(() => new NexusDesignStudio(frozenCustomPrototypeOptions));
