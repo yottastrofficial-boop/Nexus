@@ -1005,6 +1005,35 @@ export function createLibraryApplicationClass({
         } catch (error) { notify("error", "Não foi possível importar o arquivo: " + error.message); }
         finally { backupFile.value = ""; }
       });
+      const moduleCardFile = root.querySelector("[data-library-module-card-file]");
+      root.querySelector("[data-library-module-card-import]")?.addEventListener("click", () => moduleCardFile?.click());
+      moduleCardFile?.addEventListener("change", async () => {
+        const file = moduleCardFile.files?.[0];
+        if (!file) return;
+        try {
+          if (file.size > 512 * 1024) throw new Error("O arquivo excede o limite de 512 KB.");
+          const modules = globalThis.game?.nexus?.library?.modules;
+          if (!modules) throw new Error("O registro de módulos da Biblioteca não está disponível.");
+          const preview = await modules.prepareImport(await file.text());
+          const escape = value => String(value ?? "").replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+          const conflict = preview.conflict ? "<p>Já existe um card com este ID. A importação criará uma cópia, sem substituir o original.</p>" : "";
+          const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
+          if (typeof DialogV2?.confirm !== "function") throw new Error("O diálogo de confirmação do Foundry não está disponível.");
+          const accepted = await DialogV2.confirm({
+            window: { title: "Importar card de módulo" },
+            content: "<p><strong>" + escape(preview.card.name) + "</strong></p><p>Módulo: " + escape(preview.card.moduleId) + " · Tipo: " + escape(preview.card.cardType) + "</p>" + conflict + "<p>O conteúdo será importado como dados; não será executado.</p>",
+            yes: { label: "Importar cópia" },
+            no: { label: "Cancelar" },
+            rejectClose: false
+          });
+          if (!accepted) return;
+          const result = await modules.commitImport(preview, { conflictMode: "duplicate" });
+          notify("info", "Card importado: " + result.card.name + ".");
+          refreshFolders();
+          await render();
+        } catch (error) { notify("error", "Não foi possível importar o card: " + error.message); }
+        finally { moduleCardFile.value = ""; }
+      });
       const clearSearch = () => {
         if (!search) return;
         search.value = "";
