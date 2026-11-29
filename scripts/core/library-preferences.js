@@ -415,6 +415,28 @@ export function createLibraryShortcut(raw, { id, name, resourceKey, reference, f
   return { preferences, shortcut: preferences.shortcuts.at(-1) };
 }
 
+export function renameLibraryShortcut(raw, shortcutId, name) {
+  const preferences = normalizeLibraryPreferences(raw);
+  const shortcut = preferences.shortcuts.find(item => item.id === shortcutId);
+  if (!shortcut) throw new Error("O atalho selecionado não existe.");
+  const cleanName = cleanText(name);
+  if (!cleanName) throw new Error("Informe um nome para o atalho.");
+  shortcut.name = cleanName;
+  return preferences;
+}
+
+export function moveLibraryShortcut(raw, shortcutId, folderId = "") {
+  const preferences = normalizeLibraryPreferences(raw);
+  const shortcut = preferences.shortcuts.find(item => item.id === shortcutId);
+  if (!shortcut) throw new Error("O atalho selecionado não existe.");
+  const targetId = cleanText(folderId, 64);
+  if (targetId && !preferences.folders.some(folder => folder.id === targetId)) {
+    throw new Error("A pasta de destino do atalho não existe.");
+  }
+  shortcut.folderId = targetId;
+  return preferences;
+}
+
 export function removeLibraryShortcut(raw, shortcutId) {
   const preferences = normalizeLibraryPreferences(raw);
   preferences.shortcuts = preferences.shortcuts.filter(item => item.id !== shortcutId);
