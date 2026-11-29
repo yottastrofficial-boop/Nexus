@@ -10035,3 +10035,27 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 .nexus-sheet .nexus-canvas-scroll { min-height:0 !important; box-sizing:border-box !important; }
 .nexus-sheet .nexus-canvas-scroll { padding:12px !important; max-width:100% !important; max-height:100% !important; }
 .nexus-sheet[data-mode="play"] .nexus-canvas-scroll { padding:10px !important; }
+
+/* Shortcut cards remain ordinary resources in their assigned Library folder.
+   The small, non-interactive arrow is the only visible shortcut decoration. */
+.nexus-library-generic-card.is-library-shortcut .nexus-library-shortcut-badge {
+  position:absolute;
+  right:5px;
+  bottom:5px;
+  z-index:3;
+  display:grid;
+  place-items:center;
+  width:15px;
+  height:15px;
+  border:1px solid #52657a;
+  border-radius:3px;
+  color:#dce8f4;
+  background:#17212d;
+  font-size:9px;
+  line-height:1;
+  pointer-events:none;
+}
+.nexus-library-generic-card.is-library-shortcut .nexus-library-shortcut-badge i {
+  font-size:9px;
+  line-height:1;
+}
