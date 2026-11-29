@@ -61,6 +61,7 @@ export function createUniversalCardModel(resource={}) {
     title:cleanText(resource.name ?? resource.title ?? "Conteúdo",120) || "Conteúdo",
     subtitle:[type,cleanText(resource.origin,32)].filter(Boolean).join(" · "),
     description:cleanText(resource.description,400), thumbnail:resource.thumbnail,
+    mediaSource:resource.mediaSource, mediaType:resource.mediaType,
     icon:ICONS[iconKey] ?? ICONS[kind] ?? ICONS.document,
     tags:resource.tags, capabilities:resource.capabilities
   });
@@ -76,6 +77,8 @@ export function normalizeUniversalCard(raw) {
     subtitle:cleanText(raw.subtitle,100),
     description:cleanText(raw.description,400),
     thumbnail:normalizeThumbnail(raw.thumbnail),
+    mediaSource:normalizeThumbnail(raw.mediaSource),
+    mediaType:["audio","video","image"].includes(raw.mediaType) ? raw.mediaType : "",
     icon:/^fa-(?:solid|regular|brands|light|thin|duotone) fa-[a-z0-9-]+$/.test(icon) ? icon : ICONS.document,
     tags:Object.freeze(normalizeTags(raw.tags)),
     capabilities:Object.freeze(normalizeCapabilities(raw.capabilities))
