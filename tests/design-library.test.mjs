@@ -14,7 +14,7 @@ function makeDesign() { const applied = []; return { applied, async saveProfile(
 test("salva perfis completos na coleção themes canônica", async () => {
   const user = makeUser(), design = makeDesign(); let sequence = 0;
   const library = createDesignLibraryService({ getUser: () => user, design, createId: () => "theme-" + (++sequence) });
-  const profile = createDefaultDesignProfile("medieval");
+  const profile = createDefaultDesignProfile("style-medieval");
   profile.name = "Bosque Antigo"; profile.palette.panel = "#123456"; profile.typography.baseSize = 16;
   profile.layout.density = "spacious"; profile.accessibility.reducedMotion = true;
   const saved = await library.save(profile);
@@ -36,27 +36,27 @@ test("duplica, renomeia, aplica e exclui sem alterar o perfil ativo implicitamen
   assert.equal((await library.remove(copy.id)).removed, true);
   assert.equal(library.get(copy.id), null); assert.equal(library.get(saved.id).name, saved.name);
 });
-test("exporta perfis NEXUS-DESIGN/3 e continua importando NEXUS-DESIGN/1", async () => {
+test("exporta perfis NEXUS-DESIGN/4 e continua importando NEXUS-DESIGN/1", async () => {
   const source = makeUser(), target = makeUser(), design = makeDesign();
   const a = createDesignLibraryService({ getUser: () => source, design, createId: () => "source-theme" });
   const b = createDesignLibraryService({ getUser: () => target, design, createId: () => "target-theme" });
-  const profile = createDefaultDesignProfile("pixel-art"); profile.name = "Pixel NEXUS"; profile.palette.accent = "#abcdef";
+  const profile = createDefaultDesignProfile("style-cyberpunk"); profile.name = "Pixel NEXUS"; profile.palette.accent = "#abcdef";
   await a.save(profile); const imported = await b.import(a.export("source-theme"));
-  assert.equal(imported.profile.preset, "pixel-art"); assert.equal(imported.profile.palette.accent, "#abcdef");
-  assert.equal(imported.profile.typography.family, "monospace");
-  assert.ok(a.export("source-theme").includes('"format": "NEXUS-DESIGN/3"'));
+  assert.equal(imported.profile.preset, "style-cyberpunk"); assert.equal(imported.profile.palette.accent, "#abcdef");
+  assert.equal(imported.profile.typography.family, "Inter");
+  assert.ok(a.export("source-theme").includes('"format": "NEXUS-DESIGN/4"'));
   const legacy = JSON.stringify({ format: "NEXUS-DESIGN/1", profile: {
     schemaVersion: 1, preset: "nexus-dark", name: "Legado", palette: { panel: "#123456" },
     typography: { family: "Inter" }, layout: {}, accessibility: {}
   } });
   const legacyImported = await b.import(legacy);
   assert.equal(legacyImported.profile.name, "Legado");
-  assert.equal(legacyImported.profile.schemaVersion, 3);
+  assert.equal(legacyImported.profile.schemaVersion, 4);
 });
 test("serializa gravações concorrentes e preserva todos os perfis", async () => {
   const user = makeUser(); let sequence = 0;
   const library = createDesignLibraryService({ getUser: () => user, design: makeDesign(), createId: () => "parallel-" + (++sequence) });
-  await Promise.all([library.save(createDefaultDesignProfile("light")), library.save(createDefaultDesignProfile("steam")), library.save(createDefaultDesignProfile("linux"))]);
+  await Promise.all([library.save(createDefaultDesignProfile("color-yellow")), library.save(createDefaultDesignProfile("color-blue")), library.save(createDefaultDesignProfile("color-violet"))]);
   assert.equal(library.list().length, 3); assert.equal(new Set(library.list().map(entry => entry.id)).size, 3);
 });
 test("rejeita importação inválida e operações sobre perfis inexistentes", async () => {
@@ -70,7 +70,7 @@ test("rejeita importação inválida e operações sobre perfis inexistentes", a
 
 test("bloqueia exclusão quando outra coleção referencia o perfil salvo", async () => {
   const user = makeUser(), library = createDesignLibraryService({ getUser: () => user, design: makeDesign(), createId: () => "theme-dependent" });
-  const saved = await library.save(createDefaultDesignProfile("medieval"));
+  const saved = await library.save(createDefaultDesignProfile("style-medieval"));
   const store = user.flags.get("libraryStore");
   store.collections.components.push({ id: "dependent-component", dependencies: [saved.id] });
   await user.setFlag("nexus", "libraryStore", store);
@@ -96,7 +96,7 @@ test("preserva perfis de schema futuro sem expor nem sobrescrever dados desconhe
 
 test("Universal Library indexa e resolve perfis salvos como recursos de tema", async () => {
   const user = makeUser(), library = createDesignLibraryService({ getUser: () => user, design: makeDesign(), createId: () => "indexed-theme" });
-  const saved = await library.save(createDefaultDesignProfile("steam"));
+  const saved = await library.save(createDefaultDesignProfile("color-blue"));
   const provider = createNexusLibraryProvider({ getUser: () => user, catalog: { assets: [], themes: [] } });
   const result = await provider.list({ kind: "theme" });
   const resource = result.items.find(item => item.reference?.collection === "themes" && item.reference.id === saved.id);
@@ -104,14 +104,14 @@ test("Universal Library indexa e resolve perfis salvos como recursos de tema", a
   assert.equal(resource.kind, "theme");
   const resolved = await provider.resolve(resource.reference, resource);
   assert.equal(resolved.kind, "design-profile");
-  assert.equal(resolved.profile.preset, "steam");
+  assert.equal(resolved.profile.preset, "color-blue");
   assert.equal(resolved.profile.layout.density, "compact");
 });
 
 
 test("ações genéricas da Universal Library mantêm identidade e nome do perfil visual", async () => {
   const user = makeUser(), library = createDesignLibraryService({ getUser: () => user, design: makeDesign(), createId: () => "indexed-theme" });
-  const saved = await library.save(createDefaultDesignProfile("medieval"));
+  const saved = await library.save(createDefaultDesignProfile("style-medieval"));
   const provider = createNexusLibraryProvider({ getUser: () => user, catalog: { assets: [], themes: [] } });
   const reference = { providerId: "nexus-library", collection: "themes", id: saved.id };
   await provider.executeAction("edit-metadata", reference, { name: "Cidadela" });
