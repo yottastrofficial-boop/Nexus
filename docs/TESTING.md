@@ -150,4 +150,5 @@ Executar em mundo descartável, GM, Foundry VTT 14; não considerar a suíte aut
 - [ ] Arrastar um Cartão universal do Canvas para a Biblioteca e depois de volta; referência, título, descrição, miniatura e etiquetas devem permanecer.
 - [ ] Arrastar um componente ou grupo NEXUS da Biblioteca para o Canvas; o fluxo nativo existente deve continuar inserindo componente/grupo, não um Cartão universal.
 - [ ] Arrastar um cartão universal de módulo sem ação de abertura; a ficha deve manter a referência e informar que o provedor ainda não oferece uma ação.
+- [ ] Arrastar áudio, vídeo e imagem da Biblioteca para a Ficha; o mesmo Cartão universal deve exibir controles de mídia ou miniatura conforme o formato, sem pré-carregar áudio/vídeo.
 - [ ] Revalidar permissões após a referência ser criada; perder acesso ao documento deve produzir aviso, nunca exibir dados em cache como se o acesso continuasse válido.
