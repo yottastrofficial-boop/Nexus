@@ -29,6 +29,10 @@ test("module resources share the Library and receive stable module folders", asy
   assert.equal(page.items[0].libraryFolderId, module.folderIdFor(["Magias", "Feitiços"]));
   assert.notEqual(page.items[0].libraryFolderId, module.folderId);
   assert.ok(preferences.folders.some(folder => folder.id === module.folderId && folder.name === "Magias"));
+  const disposeHandler = module.registerCardHandler({ cardType: "spell", validate: data => data?.cost >= 0, apply: () => true });
+  assert.equal(bridge.getCardHandler("nexus-magic", "spell").apply(), true);
+  assert.equal(bridge.getCardHandler("nexus-magic", "spell").validate({ cost: 1 }), true);
+  assert.equal(disposeHandler(), true);
   assert.equal(bridge.getModules().length, 1);
   assert.equal(bridge.unregisterModule("nexus-magic"), true);
   assert.equal(providers.has("nexus-magic-content"), false);
