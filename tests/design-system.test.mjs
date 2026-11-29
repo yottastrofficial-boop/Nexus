@@ -8,6 +8,8 @@ import {
   installNexusDesignSystem
 } from "../scripts/core/design-system.js";
 import { THEME_TOKENS, applyThemeTokens } from "../scripts/core/theme.js";
+import { DESIGN_THEME_CHOICES } from "../scripts/core/design-constants.js";
+import { DESIGN_FONT_CHOICES } from "../scripts/core/design-profile.js";
 import { createDesignStudioApplicationClass } from "../scripts/apps/design-studio.js";
 import {
   createDefaultDesignProfile,
@@ -19,28 +21,59 @@ import {
 } from "../scripts/core/design-profile.js";
 
 
+
+test("the rebuilt theme catalog contains only the NEXUS base, seven color themes and four style themes", () => {
+  assert.deepEqual(Object.keys(DESIGN_THEME_CHOICES), [
+    "nexus-dark", "color-red", "color-orange", "color-yellow", "color-green",
+    "color-blue", "color-indigo", "color-violet", "style-medieval",
+    "style-cosmic-horror", "style-hero", "style-cyberpunk"
+  ]);
+  assert.deepEqual(Object.keys(THEME_TOKENS).sort(), Object.keys(DESIGN_THEME_CHOICES).sort());
+  assert.deepEqual(Object.keys(DESIGN_FONT_CHOICES), ["Inter", "system-ui", "serif", "monospace"]);
+  for (const theme of Object.values(THEME_TOKENS)) {
+    for (const key of ["panel", "surface", "input", "border", "text", "muted", "hover", "scroll", "windowHeader", "windowContent", "menu", "placeholder", "resourceButton", "canvas", "card", "accent", "highlight", "button"]) {
+      assert.match(theme[key], /^#[0-9a-f]{6}$/i, "every preset must define the complete semantic palette");
+    }
+  }
+});
+
+test("legacy theme profiles reset to the NEXUS base during schema migration", () => {
+  const legacy = normalizeDesignProfile({
+    schemaVersion: 3,
+    preset: "medieval",
+    palette: { panel: "#ffffff", accent: "#ff00ff" },
+    typography: { family: "Georgia" },
+    customCss: { panels: ":scope { box-shadow: 0 0 20px #fff; }" }
+  });
+  assert.equal(legacy.preset, DEFAULT_DESIGN_THEME);
+  assert.equal(legacy.palette.panel, THEME_TOKENS[DEFAULT_DESIGN_THEME].panel);
+  assert.equal(legacy.palette.accent, THEME_TOKENS[DEFAULT_DESIGN_THEME].accent);
+  assert.equal(legacy.typography.family, "Inter");
+  assert.equal(legacy.customCss.panels, "");
+});
+
 test("theme typography uses its preset font unless a layout explicitly overrides it", () => {
   const values = new Map();
   const element = {
     style: { setProperty(key, value) { values.set(key, value); } },
     dataset: {}
   };
-  applyThemeTokens(element, { theme: "medieval" });
-  assert.equal(values.get("--nexus-font-family"), '"Georgia", sans-serif');
-  assert.equal(values.get("--nexus-font-ui"), '"Georgia", sans-serif');
+  applyThemeTokens(element, { theme: "style-medieval" });
+  assert.equal(values.get("--nexus-font-family"), "serif, sans-serif");
+  assert.equal(values.get("--nexus-font-ui"), "serif, sans-serif");
   assert.equal(values.get("--nexus-font-data"), "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace");
 
-  applyThemeTokens(element, { theme: "pixel-art" });
-  assert.equal(values.get("--nexus-font-family"), "monospace, sans-serif");
-
-  applyThemeTokens(element, { theme: "steam" });
-  assert.equal(values.get("--nexus-font-family"), '"Arial", sans-serif');
-
-  applyThemeTokens(element, { theme: "medieval", fontFamily: "Inter" });
+  applyThemeTokens(element, { theme: "style-cyberpunk" });
   assert.equal(values.get("--nexus-font-family"), '"Inter", sans-serif');
 
-  applyThemeTokens(element, { theme: "medieval", fontFamily: "Inter; color: red" });
-  assert.equal(values.get("--nexus-font-family"), '"Georgia", sans-serif');
+  applyThemeTokens(element, { theme: "color-blue" });
+  assert.equal(values.get("--nexus-font-family"), '"Inter", sans-serif');
+
+  applyThemeTokens(element, { theme: "style-medieval", fontFamily: "Inter" });
+  assert.equal(values.get("--nexus-font-family"), '"Inter", sans-serif');
+
+  applyThemeTokens(element, { theme: "style-medieval", fontFamily: "Inter; color: red" });
+  assert.equal(values.get("--nexus-font-family"), "serif, sans-serif");
 });
 
 
@@ -76,14 +109,14 @@ test("theme renderer applies custom palette, density, spacing and accessibility 
   assert.equal(values.get("--nexus-button-secondary-text"), "#fefefe", "Secondary buttons use the active semantic text.");
 
   applyThemeTokens(element, {
-    theme: "medieval",
+    theme: "style-medieval",
     palette: { panel: "url(javascript:alert(1))", text: "red", accent: "#abc" },
     canvasColor: "url(https://example.invalid/track)"
   });
-  assert.equal(values.get("--nexus-panel-bg"), THEME_TOKENS.medieval.panel);
-  assert.equal(values.get("--nexus-panel-text"), THEME_TOKENS.medieval.text);
+  assert.equal(values.get("--nexus-panel-bg"), THEME_TOKENS["style-medieval"].panel);
+  assert.equal(values.get("--nexus-panel-text"), THEME_TOKENS["style-medieval"].text);
   assert.equal(values.get("--nexus-panel-accent"), "#aabbcc");
-  assert.equal(values.get("--nexus-canvas-color"), THEME_TOKENS.medieval.canvas);
+  assert.equal(values.get("--nexus-canvas-color"), THEME_TOKENS["style-medieval"].canvas);
 });
 
 
@@ -96,7 +129,7 @@ test("Design Studio uses ApplicationV2, exposes allowed scopes and blocks unauth
     async _onClose() {}
   }
   const design = {
-    getProfile: () => createDefaultDesignProfile("midnight"),
+    getProfile: () => createDefaultDesignProfile("color-indigo"),
     canEditScope: scope => scope === "user",
     saveProfile: async profile => profile,
     preview() {},
@@ -110,12 +143,12 @@ test("Design Studio uses ApplicationV2, exposes allowed scopes and blocks unauth
   const app = new Application();
   const context = await app._prepareContext();
   assert.equal(context.baseContext, true);
-  assert.equal(context.profile.preset, "midnight");
+  assert.equal(context.profile.preset, "color-indigo");
   assert.equal(context.targetOptions.length, 1);
   assert.equal(context.targetOptions[0].value, "user");
   assert.equal(context.componentStyleCategories.length, 5);
   assert.equal(context.componentStyleCategories[0].colors[0].path, "components.buttons.background");
-  assert.ok(context.presetChoices.some(choice => choice.value === "foundry"));
+  assert.ok(context.presetChoices.some(choice => choice.value === "style-cyberpunk"));
   assert.equal(app._canRender({}), true);
 
   const denied = createDesignStudioApplicationClass({
@@ -128,18 +161,18 @@ test("Design Studio uses ApplicationV2, exposes allowed scopes and blocks unauth
 
 test("design profiles normalize values, reject unsafe CSS payloads and preserve schema", () => {
   const profile = normalizeDesignProfile({
-    preset: "medieval",
+    preset: "style-medieval",
     name: "  Minha campanha  ",
     palette: { panel: "url(javascript:alert(1))", text: "#fff", accent: "#12abef" },
     typography: { family: "url(https://example.invalid/font)", baseSize: 99, secondarySize: null, lineHeight: 0.2 },
     layout: { density: "extreme", radius: "sharp", spacing: null, controlHeight: 100 },
     accessibility: { contrast: "high", reducedMotion: true }
   });
-  assert.equal(profile.preset, "medieval");
+  assert.equal(profile.preset, "style-medieval");
   assert.equal(profile.name, "Minha campanha");
-  assert.equal(profile.palette.panel, THEME_TOKENS.medieval.panel);
+  assert.equal(profile.palette.panel, THEME_TOKENS["style-medieval"].panel);
   assert.equal(profile.palette.text, "#ffffff");
-  assert.equal(profile.typography.family, "Georgia");
+  assert.equal(profile.typography.family, "serif");
   assert.equal(profile.typography.baseSize, 18);
   assert.equal(profile.typography.secondarySize, 11);
   assert.equal(profile.typography.lineHeight, 1.2);
@@ -149,9 +182,9 @@ test("design profiles normalize values, reject unsafe CSS payloads and preserve 
   assert.equal(profile.layout.controlHeight, 44);
   assert.equal(profile.accessibility.contrast, "high");
   assert.equal(profile.accessibility.reducedMotion, true);
-  assert.equal(profile.components.buttons.background, THEME_TOKENS.medieval.button);
+  assert.equal(profile.components.buttons.background, THEME_TOKENS["style-medieval"].button);
   assert.equal(profile.components.buttons.borderStyle, "solid");
-  const customized = normalizeDesignProfile({ preset: "medieval", components: { buttons: { background: "#abc", borderStyle: "invalid", borderWidth: 99, radius: -5 } } });
+  const customized = normalizeDesignProfile({ preset: "style-medieval", components: { buttons: { background: "#abc", borderStyle: "invalid", borderWidth: 99, radius: -5 } } });
   assert.equal(customized.components.buttons.background, "#aabbcc");
   assert.equal(customized.components.buttons.borderStyle, "solid");
   assert.equal(customized.components.buttons.borderWidth, 4);
@@ -172,14 +205,15 @@ test("design profile diagnostics calculate text contrast and imports use a versi
 });
 
 test("profile-to-layout maps custom tokens to the existing theme renderer contract", () => {
-  const profile = createDefaultDesignProfile("pixel-art");
+  const profile = createDefaultDesignProfile("style-cyberpunk");
+  profile.typography.family = "monospace";
   profile.palette.panel = "#112233";
   profile.typography.baseSize = 15;
   profile.layout.density = "spacious";
   profile.layout.controlHeight = 40;
   profile.accessibility.reducedMotion = true;
   const layout = profileToThemeLayout(profile);
-  assert.equal(layout.theme, "pixel-art");
+  assert.equal(layout.theme, "style-cyberpunk");
   assert.equal(layout.palette.panel, "#112233");
   assert.equal(layout.fontFamily, "monospace");
   assert.equal(layout.fontSize, 15);
@@ -242,24 +276,24 @@ test("Design System normalizes unknown theme IDs and malformed settings safely",
 
 test("campaign, system and personal theme precedence is explicit", () => {
   assert.deepEqual(resolveDesignTheme(
-    { theme: "medieval", allowPlayerOverrides: true },
-    { mode: "world", theme: "light" }
-  ), { theme: "medieval", source: "world", mode: "world", allowPlayerOverrides: true });
+    { theme: "style-medieval", allowPlayerOverrides: true },
+    { mode: "world", theme: "color-yellow" }
+  ), { theme: "style-medieval", source: "world", mode: "world", allowPlayerOverrides: true });
   assert.deepEqual(resolveDesignTheme(
-    { theme: "medieval", allowPlayerOverrides: true },
-    { mode: "system", theme: "light" }
+    { theme: "style-medieval", allowPlayerOverrides: true },
+    { mode: "system", theme: "color-yellow" }
   ), { theme: "nexus-dark", source: "system", mode: "system", allowPlayerOverrides: true });
   assert.deepEqual(resolveDesignTheme(
-    { theme: "medieval", allowPlayerOverrides: true },
-    { mode: "personal", theme: "light" }
-  ), { theme: "light", source: "user", mode: "personal", allowPlayerOverrides: true });
+    { theme: "style-medieval", allowPlayerOverrides: true },
+    { mode: "personal", theme: "color-yellow" }
+  ), { theme: "color-yellow", source: "user", mode: "personal", allowPlayerOverrides: true });
 });
 
 test("campaign can enforce its theme without deleting personal preferences", () => {
   assert.deepEqual(resolveDesignTheme(
-    { theme: "medieval", allowPlayerOverrides: false },
-    { mode: "personal", theme: "light" }
-  ), { theme: "medieval", source: "world", mode: "world", allowPlayerOverrides: false });
+    { theme: "style-medieval", allowPlayerOverrides: false },
+    { mode: "personal", theme: "color-yellow" }
+  ), { theme: "style-medieval", source: "world", mode: "world", allowPlayerOverrides: false });
 });
 
 test("installer registers authoritative world settings and per-user preferences", async () => {
@@ -323,36 +357,36 @@ test("installer registers authoritative world settings and per-user preferences"
   assert.equal(root.dataset.nexusThemeSource, "world");
   assert.ok(root.classList.values.has("nexus-design-system"));
 
-  const campaignProfile = createDefaultDesignProfile("medieval");
+  const campaignProfile = createDefaultDesignProfile("style-medieval");
   campaignProfile.name = "Campanha de Teste";
   campaignProfile.palette.panel = "#302010";
   await design.saveProfile(campaignProfile, "world");
   assert.equal(design.getProfile("world").name, "Campanha de Teste");
-  assert.equal(design.getEffectiveTheme().theme, "medieval");
-  assert.equal(root.dataset.nexusTheme, "medieval");
+  assert.equal(design.getEffectiveTheme().theme, "style-medieval");
+  assert.equal(root.dataset.nexusTheme, "style-medieval");
 
-  const previewProfile = createDefaultDesignProfile("light");
+  const previewProfile = createDefaultDesignProfile("color-yellow");
   design.preview(previewProfile);
-  assert.equal(root.dataset.nexusTheme, "light");
+  assert.equal(root.dataset.nexusTheme, "color-yellow");
   assert.equal(root.dataset.nexusThemeSource, "preview");
   design.clearPreview();
-  assert.equal(root.dataset.nexusTheme, "medieval");
+  assert.equal(root.dataset.nexusTheme, "style-medieval");
 
-  values.set("nexus.designWorldTheme", "medieval");
-  records.get("nexus.designWorldTheme").onChange("medieval");
-  assert.equal(root.dataset.nexusTheme, "medieval");
+  values.set("nexus.designWorldTheme", "style-medieval");
+  records.get("nexus.designWorldTheme").onChange("style-medieval");
+  assert.equal(root.dataset.nexusTheme, "style-medieval");
 
   values.set("nexus.designUserMode", "personal");
-  values.set("nexus.designUserTheme", "light");
+  values.set("nexus.designUserTheme", "color-yellow");
   design.apply();
-  assert.equal(root.dataset.nexusTheme, "light");
+  assert.equal(root.dataset.nexusTheme, "color-yellow");
   assert.equal(root.dataset.nexusThemeSource, "user");
 
   values.set("nexus.designAllowPlayerOverrides", false);
   assert.equal(design.canEditScope("user"), false);
-  await assert.rejects(() => design.saveProfile(createDefaultDesignProfile("light"), "user"), /não permite/);
+  await assert.rejects(() => design.saveProfile(createDefaultDesignProfile("color-yellow"), "user"), /não permite/);
   design.apply();
-  assert.equal(root.dataset.nexusTheme, "medieval");
+  assert.equal(root.dataset.nexusTheme, "style-medieval");
   assert.equal(root.dataset.nexusThemeSource, "world");
 
   class ActorDirectory {}
@@ -371,7 +405,7 @@ test("installer registers authoritative world settings and per-user preferences"
 });
 
 
-test("Foundry VTT preset preserves native Foundry applications while keeping NEXUS surfaces themed", () => {
+test("NEXUS themes apply consistently to integrated Foundry and NEXUS applications", () => {
   const handlers = new Map();
   const gameRef = { user: { isGM: false }, settings: {
     settings: new Map(),
@@ -381,11 +415,11 @@ test("Foundry VTT preset preserves native Foundry applications while keeping NEX
   const root = { style: { setProperty() {}, getPropertyValue() { return ""; }, getPropertyPriority() { return ""; }, removeProperty() {} }, dataset: {}, classList: { add() {}, remove() {} } };
   const hooks = { once() {}, on(name, callback) { handlers.set(name, callback); return name; }, off() {} };
   const design = installNexusDesignSystem({ gameRef, documentRef: { documentElement: root }, hooks, themeTokens: THEME_TOKENS, applyThemeTokens });
-  design.preview(createDefaultDesignProfile("foundry"));
+  design.preview(createDefaultDesignProfile("nexus-dark"));
   const render = handlers.get("renderApplicationV2");
   const nativeClasses = new Set();
   render({ constructor: { name: "ActorDirectory" } }, { classList: { add: value => nativeClasses.add(value) } });
-  assert.equal(nativeClasses.size, 0, "Native directories retain Foundry styling in the Foundry VTT preset.");
+  assert.ok(nativeClasses.has("nexus-themed-application"), "Integrated Foundry directories inherit the active NEXUS theme.");
   const nexusClasses = new Set();
   render({ constructor: { name: "NexusDesignStudio" } }, { classList: { add: value => nexusClasses.add(value) } });
   assert.ok(nexusClasses.has("nexus-themed-application"), "NEXUS applications keep their own design surface.");

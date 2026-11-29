@@ -5,15 +5,100 @@ export const DEFAULT_LAYOUT = {
   components: [], links: []
 };
 
+const createColorTheme = ({ panel, surface, input, border, text, muted, hover, scroll, windowHeader, windowContent, menu, placeholder, resourceButton, canvas, card, accent, highlight, button }) => ({
+  panel, surface, input, border, text, muted, hover, scroll, windowHeader, windowContent,
+  menu, placeholder, resourceButton, canvas, card, accent, highlight, button
+});
+
 export const THEME_TOKENS = {
-  "nexus-dark": { panel: "#182330", surface: "#202e3e", input: "#111b27", border: "#3c5067", text: "#e7edf5", muted: "#9aadc2", hover: "#2a3d52", scroll: "#111923", windowHeader: "#223246", windowContent: "#192431", menu: "#202f40", placeholder: "#91a6bd", resourceButton: "#315b7d", canvas: "#171f2a", card: "#273443", accent: "#52647b", highlight: "#78b7e8", button: "#315b7d" },
-  foundry: { panel: "#191813", surface: "#25241f", input: "#11110f", border: "#4c4a43", text: "#e5e4d9", muted: "#a6a497", hover: "#333129", scroll: "#12120f", windowHeader: "#26251f", windowContent: "#1c1b17", menu: "#26251f", placeholder: "#8d8b7d", resourceButton: "#3f463c", canvas: "#191813", card: "#24231e", accent: "#6c6a5e", highlight: "#c9a64b", button: "#3f463c" },
-  midnight: { panel: "#101a2b", surface: "#18283d", input: "#0b1422", border: "#304a68", text: "#e6f0fc", muted: "#91a9c5", hover: "#223c5a", scroll: "#0b1422", windowHeader: "#18283d", windowContent: "#101a2b", menu: "#18283d", placeholder: "#91a9c5", resourceButton: "#244c78", canvas: "#0c1220", card: "#18253a", accent: "#355477", highlight: "#80c8ff", button: "#244c78" },
-  light: { panel: "#e8edf3", surface: "#ffffff", input: "#f5f7fa", border: "#aab8c8", text: "#243247", muted: "#586b80", hover: "#dce6f0", scroll: "#dce6f0", windowHeader: "#ffffff", windowContent: "#e8edf3", menu: "#ffffff", placeholder: "#718096", resourceButton: "#d7e8f7", canvas: "#e8edf3", card: "#ffffff", accent: "#8797aa", highlight: "#276fa8", button: "#d7e8f7" },
-  steam: { panel: "#101b2b", surface: "#1b2d42", input: "#0b1624", border: "#31516b", text: "#e7f1fb", muted: "#9ab4cc", hover: "#263f58", scroll: "#0b1624", windowHeader: "#16283b", windowContent: "#101b2b", menu: "#1b2d42", placeholder: "#88a8c4", resourceButton: "#1769a6", canvas: "#0c1725", card: "#1b2d42", accent: "#367ba8", highlight: "#66c0f4", button: "#1769a6" },
-  linux: { panel: "#191724", surface: "#262338", input: "#11101a", border: "#51466b", text: "#eeeaf7", muted: "#b0a5c8", hover: "#39334f", scroll: "#11101a", windowHeader: "#242036", windowContent: "#191724", menu: "#262338", placeholder: "#a89cbe", resourceButton: "#6554a3", canvas: "#14121e", card: "#262338", accent: "#6554a3", highlight: "#8bd5ca", button: "#6554a3" },
-  medieval: { panel: "#282018", surface: "#3b2e20", input: "#1c1712", border: "#80633d", text: "#f0e3c7", muted: "#bda981", hover: "#4a3926", scroll: "#1c1712", windowHeader: "#3b2e20", windowContent: "#282018", menu: "#302519", placeholder: "#b39d75", resourceButton: "#77532c", canvas: "#1b1712", card: "#30251b", accent: "#85663f", highlight: "#d7aa59", button: "#77532c", fontFamily: "Georgia" },
-  "pixel-art": { panel: "#17152b", surface: "#29264a", input: "#100f20", border: "#5a568a", text: "#f4f0ff", muted: "#b8b2d8", hover: "#39345f", scroll: "#100f20", windowHeader: "#29264a", windowContent: "#17152b", menu: "#29264a", placeholder: "#aaa3d2", resourceButton: "#6b5bd2", canvas: "#100f20", card: "#29264a", accent: "#7569d9", highlight: "#ffcf70", button: "#6b5bd2", fontFamily: "monospace" }
+  "nexus-dark": createColorTheme({
+    panel: "#182330", surface: "#202e3e", input: "#111b27", border: "#3c5067",
+    text: "#e7edf5", muted: "#9aadc2", hover: "#2a3d52", scroll: "#111923",
+    windowHeader: "#223246", windowContent: "#192431", menu: "#202f40",
+    placeholder: "#91a6bd", resourceButton: "#315b7d", canvas: "#171f2a",
+    card: "#273443", accent: "#52647b", highlight: "#78b7e8", button: "#315b7d"
+  }),
+  "color-red": createColorTheme({
+    panel: "#251a21", surface: "#33232d", input: "#19131a", border: "#60404e",
+    text: "#f4e9ed", muted: "#c1a5ae", hover: "#432b37", scroll: "#181219",
+    windowHeader: "#3a2530", windowContent: "#251b23", menu: "#30212b",
+    placeholder: "#b999a5", resourceButton: "#873f50", canvas: "#1b141b",
+    card: "#35232e", accent: "#b85b6d", highlight: "#ef8995", button: "#873f50"
+  }),
+  "color-orange": createColorTheme({
+    panel: "#271e18", surface: "#38291f", input: "#1b1511", border: "#68503c",
+    text: "#f5ede5", muted: "#c9b19b", hover: "#493528", scroll: "#1a140f",
+    windowHeader: "#403022", windowContent: "#281f19", menu: "#35271e",
+    placeholder: "#bea58d", resourceButton: "#956039", canvas: "#1c1611",
+    card: "#3a2a20", accent: "#c27b43", highlight: "#f0ad68", button: "#956039"
+  }),
+  "color-yellow": createColorTheme({
+    panel: "#272416", surface: "#39331f", input: "#1b1910", border: "#655b37",
+    text: "#f5f0df", muted: "#c8bd94", hover: "#494329", scroll: "#19170e",
+    windowHeader: "#40391f", windowContent: "#282516", menu: "#35301e",
+    placeholder: "#b9ad82", resourceButton: "#88722f", canvas: "#1d1b11",
+    card: "#3b3420", accent: "#b59a43", highlight: "#e8cf78", button: "#88722f"
+  }),
+  "color-green": createColorTheme({
+    panel: "#18231f", surface: "#22332c", input: "#111a16", border: "#3d5c4e",
+    text: "#e7f2eb", muted: "#9eb9a9", hover: "#2d463a", scroll: "#101914",
+    windowHeader: "#263a30", windowContent: "#19251f", menu: "#223229",
+    placeholder: "#91ad9c", resourceButton: "#356c50", canvas: "#141e19",
+    card: "#26392f", accent: "#4c936d", highlight: "#8acba2", button: "#356c50"
+  }),
+  "color-blue": createColorTheme({
+    panel: "#18212b", surface: "#223143", input: "#111923", border: "#3d5873",
+    text: "#e8f0f8", muted: "#a2b7cc", hover: "#2d4259", scroll: "#101722",
+    windowHeader: "#26394e", windowContent: "#19232e", menu: "#223144",
+    placeholder: "#94abc2", resourceButton: "#356b9b", canvas: "#141d28",
+    card: "#26374a", accent: "#4b86bd", highlight: "#85bff0", button: "#356b9b"
+  }),
+  "color-indigo": createColorTheme({
+    panel: "#1d1c2b", surface: "#2b2940", input: "#141321", border: "#4b496e",
+    text: "#eeedfa", muted: "#b0aed0", hover: "#393653", scroll: "#12111e",
+    windowHeader: "#302d49", windowContent: "#1e1d2e", menu: "#29273d",
+    placeholder: "#a5a2c8", resourceButton: "#514b91", canvas: "#171624",
+    card: "#2d2b43", accent: "#7770c5", highlight: "#aaa5f0", button: "#514b91"
+  }),
+  "color-violet": createColorTheme({
+    panel: "#231b2a", surface: "#33263d", input: "#19131f", border: "#60476e",
+    text: "#f2eaf7", muted: "#c1a8cd", hover: "#44304f", scroll: "#17111c",
+    windowHeader: "#392944", windowContent: "#241c2c", menu: "#30243a",
+    placeholder: "#b69bc2", resourceButton: "#764b91", canvas: "#1a1420",
+    card: "#35283f", accent: "#9867b4", highlight: "#c69be0", button: "#764b91"
+  }),
+  "style-medieval": {
+    panel: "#2b2118", surface: "#3c2e20", input: "#201811", border: "#80613a",
+    text: "#f4e6c9", muted: "#c5b18a", hover: "#4b3927", scroll: "#1a140e",
+    windowHeader: "#45311f", windowContent: "#2b2118", menu: "#38291d",
+    placeholder: "#b59a70", resourceButton: "#80572d", canvas: "#20180f",
+    card: "#3b2c1e", accent: "#9a7440", highlight: "#d8b36a", button: "#80572d",
+    fontFamily: "serif", radius: "soft"
+  },
+  "style-cosmic-horror": {
+    panel: "#17211f", surface: "#202e2a", input: "#0f1715", border: "#3d5a4e",
+    text: "#dce9df", muted: "#91aa9a", hover: "#2b4038", scroll: "#0d1412",
+    windowHeader: "#263a32", windowContent: "#182320", menu: "#202f29",
+    placeholder: "#8da697", resourceButton: "#315e49", canvas: "#111a17",
+    card: "#24352d", accent: "#527d62", highlight: "#91b89a", button: "#315e49",
+    fontFamily: "Inter", radius: "soft"
+  },
+  "style-hero": {
+    panel: "#281b20", surface: "#38242b", input: "#1b1318", border: "#69404b",
+    text: "#f7ecee", muted: "#c9a7ad", hover: "#4b2d37", scroll: "#191116",
+    windowHeader: "#40262e", windowContent: "#291c22", menu: "#35232b",
+    placeholder: "#c09ba3", resourceButton: "#a83f4e", canvas: "#1c1419",
+    card: "#3b252e", accent: "#d34f5e", highlight: "#f17b83", button: "#a83f4e",
+    fontFamily: "Inter", radius: "rounded"
+  },
+  "style-cyberpunk": {
+    panel: "#101d2b", surface: "#172b3d", input: "#0a1520", border: "#28566d",
+    text: "#e4f5fb", muted: "#8fb9c9", hover: "#203e54", scroll: "#09131d",
+    windowHeader: "#173247", windowContent: "#101f2d", menu: "#172d40",
+    placeholder: "#83adbf", resourceButton: "#126b91", canvas: "#0b1722",
+    card: "#1a3043", accent: "#16a0c7", highlight: "#57d8f2", button: "#126b91",
+    fontFamily: "Inter", radius: "sharp"
+  }
 };
 
 export const THEME_PALETTES = Object.fromEntries(Object.entries(THEME_TOKENS).map(([id, theme]) => [id, {
@@ -26,8 +111,8 @@ export const THEME_PALETTES = Object.fromEntries(Object.entries(THEME_TOKENS).ma
 export const applyThemeTokens = (element, layout = {}, beforeApply = null) => {
   if (!element?.style) return;
   const theme = THEME_TOKENS[layout.theme] ?? THEME_TOKENS["nexus-dark"];
-  const allowedFonts = new Set(["Inter", "Arial", "Georgia", "Trebuchet MS", "Verdana", "system-ui", "monospace"]);
-  const fallbackFont = theme.fontFamily ?? (layout.theme === "steam" ? "Arial" : layout.theme === "pixel-art" ? "monospace" : "Inter");
+  const allowedFonts = new Set(["Inter", "system-ui", "serif", "monospace"]);
+  const fallbackFont = theme.fontFamily ?? "Inter";
   const requestedFont = String(layout.fontFamily ?? fallbackFont);
   const fontFamily = allowedFonts.has(requestedFont) ? requestedFont : fallbackFont;
   const safeNumber = (value, min, max, fallback) => {
@@ -96,10 +181,10 @@ export const applyThemeTokens = (element, layout = {}, beforeApply = null) => {
     "--nexus-button-secondary-text": theme.text,
     "--nexus-button-primary-hover": `color-mix(in srgb, ${color("button", layoutColors.button)} 82%, ${color("text", theme.text)})`,
     "--nexus-button-primary-text": color("text", theme.text),
-    "--nexus-state-success": layout.theme === "light" ? "#247647" : "#79c99a",
-    "--nexus-state-warning": layout.theme === "light" ? "#8a5a12" : "#e6bd68",
-    "--nexus-state-danger": layout.theme === "light" ? "#a83232" : "#e58a8a",
-    "--nexus-state-info": layout.theme === "light" ? "#245f91" : "#83bce8",
+    "--nexus-state-success": "#79c99a",
+    "--nexus-state-warning": "#e6bd68",
+    "--nexus-state-danger": "#e58a8a",
+    "--nexus-state-info": "#83bce8",
     "--nexus-resource-button": theme.resourceButton,
     "--nexus-window-header": layoutColors.windowHeader,
     "--nexus-window-content": layoutColors.windowContent,
@@ -115,13 +200,13 @@ export const applyThemeTokens = (element, layout = {}, beforeApply = null) => {
     "--nexus-control-border": theme.border, "--nexus-control-hover": theme.hover,
     "--nexus-tab-bg": color("panel", theme.panel), "--nexus-tab-active": color("accent", theme.accent),
     "--nexus-header-text": color("text", theme.text), "--nexus-card-border": theme.border,
-    "--nexus-card-shadow": layout.theme === "steam" ? "0 4px 14px #0007" : "0 2px 8px #0003",
+    "--nexus-card-shadow": layout.theme === "style-cyberpunk" ? "0 0 14px #16a0c733" : "0 2px 8px #0003",
     "--nexus-nav-bg": theme.panel, "--nexus-nav-hover": theme.hover,
     "--nexus-menu-border": theme.border,
     "--nexus-button-hover": color("hover", theme.hover),
-    "--nexus-radius-small": ["steam", "pixel-art"].includes(layout.theme) ? "0px" : layout.theme === "medieval" ? "5px" : "6px",
-    "--nexus-radius-panel": layout.theme === "steam" ? "2px" : "8px",
-    "--nexus-spacing-unit": layout.theme === "steam" ? "6px" : "8px",
+    "--nexus-radius-small": layout.theme === "style-cyberpunk" ? "2px" : layout.theme === "style-medieval" || layout.theme === "style-cosmic-horror" ? "5px" : "6px",
+    "--nexus-radius-panel": layout.theme === "style-cyberpunk" ? "3px" : "8px",
+    "--nexus-spacing-unit": layout.theme === "style-cyberpunk" ? "7px" : "8px",
     "--nexus-font-ui": `${fontFamilyToken}, sans-serif`,
     "--nexus-font-data": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
     "--nexus-font-code": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",

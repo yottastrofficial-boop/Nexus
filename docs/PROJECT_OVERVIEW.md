@@ -1,3 +1,7 @@
+## Estado do código — 1.0.0.155 (em revisão)
+
+O catálogo visual está sendo reconstruído: padrão NEXUS, sete temas cromáticos e quatro estilos (Fantasia Medieval, Horror Cósmico, Herói e Cyberpunk). A tipografia nativa foi reduzida a pilhas seguras do sistema; o Inspector exibe amostra CSS e a edição avançada continua escopada no Estúdio. Favoritos deixam de ocupar os cards em grade, mas permanecem na Lista e no Inspector. Perfis ativos antigos são normalizados para o padrão; a primeira abertura remove uma única vez os temas salvos e fontes importadas da biblioteca pessoal, preservando as demais coleções. CI e validação visual permanecem pendentes.
+
 ## Estado do código — 1.0.0.154 (publicada)
 
 A revisão isola o palco escalonado das regras legadas, protege a tipografia dos espécimes e dos previews de temas, unifica a resolução de famílias entre Grid e Inspector e torna explícitos os estados de registro/carregamento/fallback. CI, testes e pacote foram aprovados; a release `v1.0.0.154` e o asset `nexus.zip` foram publicados, e `system.json`/`manifest.json` estão sincronizados. A inspeção visual/funcional no Foundry VTT 14 continua pendente; o último checkpoint funcional confirmado permanece 1.0.0.70.

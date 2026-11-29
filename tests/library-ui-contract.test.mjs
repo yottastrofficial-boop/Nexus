@@ -8,6 +8,7 @@ const libraryUiContract = designSystem;
 const libraryTemplate = readFileSync(new URL("../templates/library/library.hbs", import.meta.url), "utf8");
 const libraryApplication = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
 const catalogExplorer = readFileSync(new URL("../scripts/library/catalog-explorer.js", import.meta.url), "utf8");
+const themeInspector = readFileSync(new URL("../scripts/library/theme-inspector.js", import.meta.url), "utf8");
 const previewRenderer = readFileSync(new URL("../scripts/library/preview-renderer.js", import.meta.url), "utf8");
 const legacyStyles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
 
@@ -327,3 +328,8 @@ assert.match(catalogExplorer, /matchingFaceLoaded/);
 assert.doesNotMatch(catalogExplorer, /faces\.length \? "css-loaded"/,
   "A non-empty FontFaceSet result alone must not be reported as a successful requested-family match.");
 console.log("NEXUS 1.0.0.154 preview isolation contracts: OK");
+
+assert.match(catalogExplorer, /if \(currentViewMode === "list"\) card\.append\(favorite\)/, "Grid cards must not show favorite badges; list view keeps its favorite action.");
+assert.match(catalogExplorer, /nexus-library-theme-css-details/, "Theme Inspector exposes a compact CSS sample.");
+assert.match(catalogExplorer, /Amostra de CSS/, "Theme CSS sample is discoverable in the Inspector.");
+assert.match(themeInspector, /cssExample:/, "Theme preview model provides a palette-derived CSS sample.");

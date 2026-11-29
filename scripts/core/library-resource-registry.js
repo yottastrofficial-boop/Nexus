@@ -1,4 +1,5 @@
 import { THEME_PALETTES } from "./theme.js";
+import { DESIGN_THEME_CHOICES } from "./design-constants.js";
 import { matchesLibrarySearchQuery } from "./library-search-query.js";
 import { buildFoundryDocumentSearchRecord } from "./foundry-document-bridge.js";
 import { DESIGN_PROFILE_SCHEMA_VERSION } from "./design-profile.js";
@@ -6,7 +7,8 @@ import {
   NEXUS_LIBRARY_COLLECTIONS,
   getLegacyNexusLibraryFlags,
   readNexusLibraryStore,
-  updateNexusLibraryStore
+  updateNexusLibraryStore,
+  resetNexusThemeAndFontResources
 } from "./library-store.js";
 /**
  * NEXUS Universal Library Resource Registry.
@@ -34,16 +36,7 @@ const COLLECTION_TYPES = Object.freeze({
   flows: "flow",
   functions: "function"
 });
-const THEME_LABELS = Object.freeze({
-  "nexus-dark": "NEXUS Escuro",
-  foundry: "Foundry VTT",
-  midnight: "Meia-noite",
-  light: "Claro",
-  steam: "Steam",
-  linux: "Linux",
-  medieval: "Medieval",
-  "pixel-art": "Pixel Art"
-});
+const THEME_LABELS = DESIGN_THEME_CHOICES;
 const COLLECTION_KINDS = Object.freeze({
   components: "component",
   groups: "composition",
@@ -368,6 +361,7 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
 
   const getCollections = async user => {
     if (!user) return {};
+    await resetNexusThemeAndFontResources(user);
     const canonical = user.getFlag?.("nexus", "libraryStore");
     if (canonical?.collections && typeof canonical.collections === "object" &&
         Number(canonical.schemaVersion ?? 1) <= 2) return canonical.collections;
@@ -381,6 +375,8 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
     for (const [collection, entries] of Object.entries(collections)) {
       if (!Array.isArray(entries) || !COLLECTION_KINDS[collection]) continue;
       for (const entry of entries) {
+        if (collection === "themes" && entry?.kind === "design-profile" && Number(entry.profile?.schemaVersion ?? 1) < DESIGN_PROFILE_SCHEMA_VERSION) continue;
+        if (collection === "styles" && String(entry?.type ?? "").toLowerCase() === "font") continue;
         resources.push(normalizeResource({
           id: collection + ":" + String(entry.id),
           kind: COLLECTION_KINDS[collection],
@@ -430,7 +426,7 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
       }, "nexus-library"));
     }
     const builtInThemes = [
-      ...Object.entries(THEME_PALETTES).map(([id, palette]) => ({ id, name: id, palette })),
+      ...Object.entries(THEME_PALETTES).filter(([id]) => Object.hasOwn(DESIGN_THEME_CHOICES, id)).map(([id, palette]) => ({ id, name: DESIGN_THEME_CHOICES[id], palette })),
       ...(Array.isArray(catalog.themes) ? catalog.themes : [])
     ];
     for (const theme of builtInThemes) {
@@ -450,15 +446,10 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
       }, "nexus-library"));
     }
     const builtInFonts = [
-      { id: "inter", name: "Inter", family: '"Inter", system-ui, sans-serif', description: "Fonte de interface preferencial declarada pelo stylesheet NEXUS.", tags: ["fonte", "tipografia", "interface", "ui"] },
-      { id: "system-ui", name: "System UI", family: "system-ui, sans-serif", description: "Fonte de sistema usada como fallback nativo.", tags: ["fonte", "tipografia", "sistema", "ui"] },
-      { id: "arial", name: "Arial", family: "Arial, Helvetica, sans-serif", description: "Sans-serif compatível com sistemas comuns.", tags: ["fonte", "tipografia", "sans-serif"] },
-      { id: "roboto", name: "Roboto", family: 'Roboto, "Segoe UI", Arial, sans-serif', description: "Sans-serif de desenho neutro; usa Roboto quando instalada e fallback do sistema quando necessário.", tags: ["fonte", "tipografia", "sans-serif", "interface"] },
-      { id: "impact", name: "Impact", family: 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif', description: "Display condensada e pesada para títulos curtos.", tags: ["fonte", "tipografia", "display", "condensada"] },
-      { id: "block", name: "Arial Black", family: '"Arial Black", Impact, sans-serif', description: "Sans-serif de peso alto e desenho compacto para títulos e chamadas.", tags: ["fonte", "tipografia", "display", "negrito"] },
-      { id: "script", name: "Segoe Script", family: '"Segoe Script", "Brush Script MT", cursive', description: "Pilha cursiva do sistema, com fallback cursive.", tags: ["fonte", "tipografia", "cursiva", "script"] },
-      { id: "georgia", name: "Georgia", family: 'Georgia, "Times New Roman", serif', description: "Serifada de leitura, com contraste visível em títulos e parágrafos.", tags: ["fonte", "tipografia", "serifada"] },
-      { id: "monospace", name: "Monospace", family: "ui-monospace, SFMono-Regular, Consolas, monospace", description: "Pilha monoespaçada usada em campos e trechos técnicos.", tags: ["fonte", "tipografia", "monoespaçada", "código"] }
+      { id: "inter", name: "Inter", family: '"Inter", system-ui, sans-serif', description: "Tipografia padrão da interface NEXUS.", tags: ["fonte", "tipografia", "padrão", "ui"] },
+      { id: "system-ui", name: "System UI", family: "system-ui, sans-serif", description: "Família nativa do sistema operacional e do navegador.", tags: ["fonte", "tipografia", "sistema"] },
+      { id: "serif", name: "Serifada do sistema", family: "serif", description: "Família serifada genérica, resolvida pelo sistema.", tags: ["fonte", "tipografia", "serifada"] },
+      { id: "monospace", name: "Monoespaçada do sistema", family: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", description: "Família monoespaçada nativa para dados e trechos técnicos.", tags: ["fonte", "tipografia", "monoespaçada", "código"] }
     ];
     for (const font of builtInFonts) {
       resources.push(normalizeResource({
@@ -660,19 +651,14 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
       return (catalog.assets ?? []).find(item => String(item.key) === String(reference.key)) ?? null;
     }
     if (reference?.builtin === "theme") {
-      return [...Object.entries(THEME_PALETTES).map(([id, palette]) => ({ id, name: id, palette })), ...(catalog.themes ?? [])].find(item => String(item.id ?? item.key) === String(reference.key)) ?? null;
+      return [...Object.entries(THEME_PALETTES).filter(([id]) => Object.hasOwn(DESIGN_THEME_CHOICES, id)).map(([id, palette]) => ({ id, name: DESIGN_THEME_CHOICES[id], palette })), ...(catalog.themes ?? [])].find(item => String(item.id ?? item.key) === String(reference.key)) ?? null;
     }
     if (reference?.builtin === "font") {
       const fonts = {
-        inter: { name: "Inter", family: '"Inter", system-ui, sans-serif', category: "Interface" },
+        inter: { name: "Inter", family: '"Inter", system-ui, sans-serif', category: "Padrão NEXUS" },
         "system-ui": { name: "System UI", family: "system-ui, sans-serif", category: "Sistema" },
-        arial: { name: "Arial", family: "Arial, Helvetica, sans-serif", category: "Sans-serif" },
-        roboto: { name: "Roboto", family: 'Roboto, "Segoe UI", Arial, sans-serif', category: "Sans-serif" },
-        impact: { name: "Impact", family: 'Impact, Haettenschweiler, "Arial Narrow Bold", sans-serif', category: "Display" },
-        block: { name: "Arial Black", family: '"Arial Black", Impact, sans-serif', category: "Display" },
-        script: { name: "Segoe Script", family: '"Segoe Script", "Brush Script MT", cursive', category: "Cursiva" },
-        georgia: { name: "Georgia", family: 'Georgia, "Times New Roman", serif', category: "Serifada" },
-        monospace: { name: "Monospace", family: "ui-monospace, SFMono-Regular, Consolas, monospace", category: "Código" }
+        serif: { name: "Serifada do sistema", family: "serif", category: "Sistema" },
+        monospace: { name: "Monoespaçada do sistema", family: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace", category: "Sistema" }
       };
       return fonts[String(reference.key)] ?? null;
     }

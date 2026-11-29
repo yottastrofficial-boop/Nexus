@@ -5,7 +5,7 @@ import {
   createFoundryLibraryProvider,
   createDefaultLibraryResourceRegistry
 } from "../scripts/core/library-resource-registry.js";
-import { createEmptyNexusLibraryStore, updateNexusLibraryStore } from "../scripts/core/library-store.js";
+import { createEmptyNexusLibraryStore, updateNexusLibraryStore, resetNexusThemeAndFontResources } from "../scripts/core/library-store.js";
 
 const hookListeners = new Map();
 globalThis.Hooks = {
@@ -18,10 +18,10 @@ store.collections.themes.push({
   id: "theme-preview",
   name: "Tema personalizado",
   profile: {
-    schemaVersion: 3,
-    preset: "medieval",
+    schemaVersion: 4,
+    preset: "style-medieval",
     palette: { canvas: "#111111", panel: "#222222", text: "#eeeeee" },
-    typography: { family: "Georgia", baseSize: 15 },
+    typography: { family: "serif", baseSize: 15 },
     layout: { density: "spacious", radius: "soft", spacing: 1.5, controlHeight: 40 },
     components: {
       buttons: { background: "#123456", text: "#ffffff", border: "#456789", borderStyle: "dashed", borderWidth: 2, radius: 9 }
@@ -53,6 +53,7 @@ store.collections.behaviors.push({
 const user = {
   libraryStore: store,
   getFlag(scope, key) {
+    if (scope === "nexus" && key === "libraryThemeFontReset155") return true;
     return scope === "nexus" && key === "libraryStore" ? this.libraryStore : undefined;
   },
   async setFlag(scope, key, value) {
@@ -60,6 +61,27 @@ const user = {
     return value;
   }
 };
+
+
+// The first user-library load removes all previous theme profiles and font resources once.
+{
+  const resetStore = createEmptyNexusLibraryStore();
+  resetStore.collections.themes.push({ id: "old-theme", kind: "design-profile", profile: { schemaVersion: 4 } });
+  resetStore.collections.styles.push(
+    { id: "old-font", type: "font", fontFamily: "Old Font" },
+    { id: "kept-style", type: "style", name: "Estilo preservado" }
+  );
+  const flags = new Map([["libraryStore", resetStore]]);
+  const resetUser = {
+    getFlag(scope, key) { return scope === "nexus" ? (key === "libraryStore" ? flags.get(key) : flags.get(key)) : undefined; },
+    async setFlag(scope, key, value) { if (scope === "nexus") flags.set(key, value); return value; }
+  };
+  assert.equal(await resetNexusThemeAndFontResources(resetUser), true);
+  assert.equal(flags.get("libraryStore").collections.themes.length, 0);
+  assert.deepEqual(flags.get("libraryStore").collections.styles.map(entry => entry.id), ["kept-style"]);
+  assert.equal(flags.get("libraryThemeFontReset155"), true);
+  assert.equal(await resetNexusThemeAndFontResources(resetUser), false, "The cleanup must run only once per user.");
+}
 
 const nexusProvider = createNexusLibraryProvider({
   getUser: () => user,
@@ -71,34 +93,32 @@ const nexusProvider = createNexusLibraryProvider({
 
 const nexusPage = await nexusProvider.list({ limit: 2 });
 assert.equal(nexusPage.items.length, 2);
-assert.equal(nexusPage.total, 23, "A listagem inclui coleções pessoais, catálogo de componentes, temas e nove pilhas de fontes nativas.");
+assert.equal(nexusPage.total, 22, "A listagem inclui coleções pessoais, catálogo de componentes, temas e quatro pilhas de fontes nativas.");
 assert.equal(nexusPage.hasMore, true);
 assert.equal(nexusPage.nextCursor, 2);
 assert.ok(nexusPage.items.every(item => !Object.hasOwn(item, "payload")),
   "A listagem deve expor metadados, não payloads completos.");
 const themePage = await nexusProvider.list({ type: "theme", limit: 20 });
 const customThemeResource = themePage.items.find(item => item.reference?.collection === "themes" && item.reference?.id === "theme-preview");
-assert.equal(customThemeResource?.themePreview?.typography?.family, "Georgia");
+assert.equal(customThemeResource?.themePreview?.typography?.family, "serif");
 assert.equal(customThemeResource?.themePreview?.components?.buttons?.background, "#123456");
 assert.equal(customThemeResource?.themePreview?.components?.buttons?.borderStyle, "dashed");
 assert.equal(Object.hasOwn(customThemeResource.themePreview, "customCss"), false,
   "Theme preview metadata must exclude custom CSS so previewing a theme never executes imported styles.");
 
 const fontsPage = await nexusProvider.list({ type: "font", limit: 10 });
-assert.equal(fontsPage.total, 9, "The Library exposes the native font stacks used by the NEXUS UI.");
+assert.equal(fontsPage.total, 4, "The Library exposes the native font stacks used by the NEXUS UI.");
 const interFont = fontsPage.items.find(item => item.id === "builtin-font:inter");
 assert.ok(interFont && interFont.kind === "style" && interFont.tags.includes("fonte"));
 assert.equal(interFont.folder, "assets-fontes",
   "Native font metadata must be classified in the global assets Fonts folder.");
 
-const robotoFont = fontsPage.items.find(item => item.reference?.key === "roboto");
-assert.equal(robotoFont?.fontFamily, 'Roboto, "Segoe UI", Arial, sans-serif');
-const scriptFont = await nexusProvider.resolve({ providerId: "nexus-library", builtin: "font", key: "script" });
-assert.equal(scriptFont.family, '"Segoe Script", "Brush Script MT", cursive');
-const displayFont = await nexusProvider.resolve({ providerId: "nexus-library", builtin: "font", key: "impact" });
-assert.match(displayFont.family, /Impact/);
-const blockFont = await nexusProvider.resolve({ providerId: "nexus-library", builtin: "font", key: "block" });
-assert.match(blockFont.family, /Arial Black/);
+const systemFont = fontsPage.items.find(item => item.reference?.key === "system-ui");
+assert.equal(systemFont?.fontFamily, "system-ui, sans-serif");
+const serifFont = await nexusProvider.resolve({ providerId: "nexus-library", builtin: "font", key: "serif" });
+assert.equal(serifFont.family, "serif");
+const monoFont = await nexusProvider.resolve({ providerId: "nexus-library", builtin: "font", key: "monospace" });
+assert.match(monoFont.family, /ui-monospace/);
 const resolvedInter = await nexusProvider.resolve({ providerId: "nexus-library", builtin: "font", key: "inter" });
 assert.equal(resolvedInter.family, '"Inter", system-ui, sans-serif', "Font resources resolve to their documented CSS family stack.");
 
@@ -131,7 +151,7 @@ assert.equal(accentInsensitivePage.total, 1,
   "Structured search must ignore accents consistently with the shared parser.");
 assert.equal(accentInsensitivePage.items[0].id, "media:media-map");
 const freeTextTagPage = await nexusProvider.list({ query: "tipografia" });
-assert.equal(freeTextTagPage.total, 9,
+assert.equal(freeTextTagPage.total, 4,
   "Tags remain searchable through global free-text search.");
 const excludedFontPage = await nexusProvider.list({ query: "name:inter -tag:fonte" });
 assert.equal(excludedFontPage.total, 0,

@@ -16,8 +16,11 @@ const PALETTE_LABELS = Object.freeze({
 });
 
 const PRESET_LABELS = Object.freeze({
-  "nexus-dark": "NEXUS Escuro", midnight: "Meia-noite", light: "Claro",
-  steam: "Steam", linux: "Linux", medieval: "Medieval", "pixel-art": "Pixel Art"
+  "nexus-dark": "NEXUS — Padrão",
+  "color-red": "Vermelho", "color-orange": "Laranja", "color-yellow": "Amarelo",
+  "color-green": "Verde", "color-blue": "Azul", "color-indigo": "Anil", "color-violet": "Violeta",
+  "style-medieval": "Fantasia Medieval", "style-cosmic-horror": "Horror Cósmico",
+  "style-hero": "Herói", "style-cyberpunk": "Cyberpunk"
 });
 const DENSITY_LABELS = Object.freeze({ compact: "Compacta", comfortable: "Confortável", spacious: "Espaçosa" });
 const RADIUS_LABELS = Object.freeze({ sharp: "Angular", soft: "Suave", rounded: "Arredondada" });
@@ -108,6 +111,17 @@ export function getLibraryDesignProfilePreviewModel(raw) {
       radiusLabel: RADIUS_LABELS[profile.layout.radius]
     }),
     accessibility: Object.freeze({ ...profile.accessibility }),
+    cssExample: [
+      ":root[data-nexus-theme=\"" + profile.preset + "\"] {",
+      "  --nexus-panel-bg: " + profile.palette.panel + ";",
+      "  --nexus-panel-surface: " + profile.palette.surface + ";",
+      "  --nexus-panel-text: " + profile.palette.text + ";",
+      "  --nexus-panel-border: " + profile.palette.border + ";",
+      "  --nexus-panel-accent: " + profile.palette.accent + ";",
+      "  --nexus-button-bg: " + profile.palette.button + ";",
+      "  --nexus-highlight-color: " + profile.palette.highlight + ";",
+      "}"
+    ].join("\n"),
     diagnostics: Object.freeze({
       checks: Object.freeze(diagnostics.checks.map(check => Object.freeze({ ...check }))),
       warnings: Object.freeze([...diagnostics.warnings])

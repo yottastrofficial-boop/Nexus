@@ -1,3 +1,7 @@
+## Atualização em revisão — 1.0.0.155
+
+A Versão 1.0.0.155 candidata reinicia os presets visuais e tipográficos, introduz sete temas cromáticos e quatro estilos, apresenta amostra CSS no Inspector e remove estrelas dos cards em grade. A primeira abertura da Biblioteca limpa os temas salvos e fontes importadas antigos da biblioteca pessoal, preservando outros estilos e coleções. A validação automatizada e visual ainda está em andamento.
+
 ## Atualização publicada — 1.0.0.154
 
 A revisão isola o palco escalonado das regras CSS legadas, protege as famílias tipográficas dos espécimes, unifica a resolução entre Grid e Inspector e distingue carregamento confirmado de fallback possível. Conteúdo importado continua inerte; não são adicionadas dependências externas.

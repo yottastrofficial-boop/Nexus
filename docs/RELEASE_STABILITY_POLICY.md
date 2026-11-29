@@ -1,3 +1,7 @@
+## Versão em revisão — 1.0.0.155
+
+A branch `feature/rebuild-design-themes-fonts-20261129` contém a reconstrução do catálogo de temas e fontes. `system.json` declara a versão em revisão 1.0.0.155 e aponta para o pacote da mesma versão; `manifest.json` permanece no canal estável 1.0.0.154 até a validação automatizada, a inspeção visual no Foundry VTT e a publicação oficial. Nenhuma release 1.0.0.155 deve ser anunciada antes desses gates.
+
 ## Estado de distribuição — 1.0.0.154 (publicada)
 
 A PR #128 foi integrada à `main` no commit `1c640c459da8fd800beb1733885f7d0cd71bf005`. O workflow `46229263602` concluiu com sucesso: validação automatizada, construção do pacote, publicação da release `v1.0.0.154`, confirmação do asset `nexus.zip` e sincronização do manifesto.

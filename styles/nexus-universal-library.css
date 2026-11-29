@@ -3563,6 +3563,38 @@ html.nexus-design-system .nexus-library-application .nexus-library-font-preview-
   font-size: 14px !important;
   letter-spacing: .04em !important;
 }
+html.nexus-design-system .nexus-library-application .nexus-library-theme-css-details {
+  margin-top: 10px;
+  border: 1px solid var(--nexus-panel-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-theme-css-details > summary {
+  padding: 9px 11px;
+  cursor: pointer;
+  color: var(--nexus-panel-text);
+  font-size: 12px;
+  font-weight: 650;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-theme-css-note {
+  margin: 0;
+  padding: 0 11px 8px;
+  color: var(--nexus-panel-muted);
+  font-size: 11px;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-theme-css-sample {
+  max-height: 210px;
+  overflow: auto;
+  margin: 0;
+  padding: 11px;
+  background: var(--nexus-panel-input);
+  color: var(--nexus-panel-text);
+  font: 11px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  white-space: pre;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-theme-css-sample code {
+  font: inherit;
+}
 html.nexus-design-system .nexus-library-application .nexus-library-theme-palette-details {
   width: 100% !important;
   min-width: 0 !important;

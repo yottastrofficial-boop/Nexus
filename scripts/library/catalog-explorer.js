@@ -1231,7 +1231,8 @@ export function createLibraryCatalogExplorer({
       }
       event.dataTransfer.effectAllowed = "copyMove";
     });
-    card.append(select, favorite);
+    card.append(select);
+    if (currentViewMode === "list") card.append(favorite);
     return card;
   };
 
@@ -1448,6 +1449,15 @@ export function createLibraryCatalogExplorer({
       const paletteDetails = makeElement("details", "nexus-library-theme-palette-details");
       paletteDetails.append(makeElement("summary", "", "Paleta de cores"), swatches);
       themePreview.append(paletteDetails);
+      if (themeModel?.cssExample) {
+        const cssDetails = makeElement("details", "nexus-library-theme-css-details");
+        const cssSummary = makeElement("summary", "", "Amostra de CSS");
+        const cssNote = makeElement("p", "nexus-library-theme-css-note", "Exemplo de referência gerado a partir da paleta. A edição avançada fica no Estúdio de Aparência.");
+        const code = makeElement("pre", "nexus-library-theme-css-sample");
+        code.append(makeElement("code", "", themeModel.cssExample));
+        cssDetails.append(cssSummary, cssNote, code);
+        themePreview.append(cssDetails);
+      }
     }
     const facts = makeElement("dl", "nexus-library-resource-facts");
     const resourceFacts = [
