@@ -1168,10 +1168,15 @@ export function createLibraryApplicationClass({
               .filter(entry => entry && typeof entry.collection === "string" && typeof entry.entryId === "string")
               .map(entry => [entry.collection + ":" + entry.entryId, entry])).values()];
             if (!uniqueEntries.length) throw new Error("O arrasto não contém recursos válidos.");
-            await savePreferences(current => uniqueEntries.reduce(
-              (next, entry) => assignLibraryEntryFolder(next, entry.collection, entry.entryId, targetFolderId),
-              current
-            ));
+            await savePreferences(current => uniqueEntries.reduce((next, entry) => {
+              if (entry.shortcutId) return moveLibraryShortcut(next, entry.shortcutId, targetFolderId);
+              if (!targetFolderId) return moveLibraryEntryToRoot(next, {
+                name: entry.name,
+                resourceKey: entry.collection + ":" + entry.entryId,
+                reference: entry.reference
+              });
+              return assignLibraryEntryFolder(next, entry.collection, entry.entryId, targetFolderId);
+            }, current));
           } else if (folderPayload) {
             await savePreferences(current => moveLibraryFolder(current, folderPayload, targetFolderId));
           } else return;
