@@ -27,6 +27,7 @@ import { activateActorSheetResourceListeners } from "../scripts/sheets/actor-she
 import { slugifyActorAlias, isSafeActorAliasKey, normalizeActorAliasDefinition, createUniqueActorAliasKey, moveActorAliasCustomData, replaceActorAliasLayoutReferences, createActorAliasDefaultValue, createActorAliasCopyDefinition, getActorAliasCustomValue } from "../scripts/core/actor-aliases.js";
 import { isMediaSource, isImageSource, isVideoSource, isAudioSource, isUsableTokenSource, getMediaKind, DEFAULT_FOUNDRY_TOKEN_IMAGE } from "../scripts/sheets/actor-sheet-media.js";
 import { applyGroupLayouts, normalizeGroupPresentation } from "../scripts/core/group-composition.js";
+import { createLibraryModuleApi } from "../scripts/core/library-module-api.js";
 
 // Attribute initialization must preserve legacy nested storage and metadata.
 {
@@ -2443,3 +2444,54 @@ assert.match(css,/\.application\.nexus-window \{ min-width: 800px !important; \}
 assert.doesNotMatch(css,/\.application\.nexus-window \{ min-width: 800px !important; min-height: 800px !important; \}/,"A janela não deve impor altura mínima fixa ao estado minimizado");
 assert.match(css,/nexus-library-detail-tabs/,"O Inspector deve possuir navegação lateral compacta");
 assert.match(css,/nexus-library-generic-items\[data-view-mode="list"\]/,"A lista deve possuir apresentação própria");
+
+
+// Optional modules share the universal Library and receive their own stable folder tree.
+await (async () => {
+  const flags = new Map();
+  const user = {
+    getFlag: (scope, key) => flags.get(scope + ":" + key),
+    setFlag: async (scope, key, value) => { flags.set(scope + ":" + key, value); return value; }
+  };
+  const providers = new Map();
+  const library = {
+    registerProvider: provider => {
+      providers.set(provider.id, provider);
+      return () => providers.delete(provider.id);
+    }
+  };
+  const api = createLibraryModuleApi({ library, getUser: () => user });
+  const registration = await api.register({
+    id: "spell-workbench",
+    name: "Criação de Magias",
+    version: "1.0.0",
+    folderPaths: ["Magias", "Magias/Escolas", "Rituais"],
+    provider: {
+      list: async () => ({
+        items: [
+          { id: "spell-001", kind: "card", type: "spell", name: "Luz Arcana", folderPath: "Magias" },
+          { id: "ritual-001", kind: "card", type: "ritual", name: "Círculo de Proteção", folderPath: "Rituais" }
+        ],
+        total: 2
+      })
+    }
+  });
+  assert.equal(registration.providerId, "module-spell-workbench");
+  assert.equal(registration.folderId, "nexus-module-spell-workbench");
+  const provider = providers.get(registration.providerId);
+  assert.ok(provider, "O módulo deve registrar seu provedor no catálogo universal");
+  const page = await provider.list({});
+  assert.equal(page.items.length, 2);
+  assert.equal(page.items[0].libraryFolderId, registration.getFolderId("Magias"));
+  assert.equal(page.items[1].libraryFolderId, registration.getFolderId("Rituais"));
+  const preferences = normalizeLibraryPreferences(user.getFlag("nexus", "libraryPreferences"));
+  const modulesFolder = preferences.folders.find(folder => folder.id === "nexus-module-root");
+  const moduleFolder = preferences.folders.find(folder => folder.id === registration.folderId);
+  assert.equal(modulesFolder.name, "Módulos");
+  assert.equal(moduleFolder.parentId, modulesFolder.id);
+  assert.ok(preferences.folders.some(folder => folder.name === "Escolas" && folder.parentId === registration.getFolderId("Magias")));
+  assert.equal(api.getRegistered().length, 1);
+  assert.equal(registration.unregister(), true);
+  assert.equal(providers.has(registration.providerId), false);
+  assert.equal(api.getRegistered().length, 0);
+})();
