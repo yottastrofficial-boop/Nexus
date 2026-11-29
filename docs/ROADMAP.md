@@ -1,12 +1,14 @@
-## 1.0.0.158 — Biblioteca organizada por domínio
+## 1.0.0.159 — Biblioteca como espaço de trabalho
 
-- Introduz a raiz com Campanha, Sistema e Sistema +; Favoritos e Recentes são visões transversais.
-- Organiza Temas e Fontes em Sistema/Aparência; cria a árvore de Itens, Registros, Mídias e Outros em Campanha.
-- Prevê Animações e Efeitos como categorias de mídia, sem antecipar seus editores ou renderizadores.
-- Amplia a migração para v4 e corrige a clonagem das opções congeladas do Estúdio.
-- Exibe apenas atribuições diretas nas pastas; implementa arrasto múltiplo e localização real no Inspector.
-- Inicia a árvore recolhida e remove os controles globais de expansão.
-- CI e publicação pelo workflow são gates; validação funcional no Foundry VTT 14 permanece manual.
+- Mantém somente Campanha e Sistema como pastas raiz; Sistema + deixa de ser semeada e Recursos visuais sai de Atores.
+- A raiz passa a mostrar pastas e atalhos, sem listar todos os recursos do catálogo.
+- Adiciona migração v5, proteção de pastas padrão e limpeza das referências ao excluir recursos pessoais.
+- Expande recortar/copiar/colar/mover/excluir para seleção múltipla e atalhos de teclado.
+- Define `libraryFolderId` como contrato de roteamento de recursos de módulos para pastas canônicas.
+- Classifica Actors recém-criados por tipo na Biblioteca pessoal do criador.
+- Corrige a largura do input de pesquisa e amplia a clonagem de opções herdadas do Estúdio.
+- CI e pacote são gates; abertura do Estúdio e inspeção visual no Foundry VTT 14 permanecem validação manual.
+
 
 ## 1.0.0.155 — Reconstrução dos temas e fontes (em revisão)
 
