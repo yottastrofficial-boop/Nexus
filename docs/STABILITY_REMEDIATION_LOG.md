@@ -189,3 +189,11 @@ Este registro não declara a versão estável enquanto a validação manual no F
 - A tag existente foi preservada, sem exclusão ou movimentação. A versão da revisão integrada foi avançada para `1.0.0.145` para evitar reutilização de uma versão já reservada.
 - O manifesto estável permanece em `1.0.0.143` até a publicação e verificação do asset `nexus.zip` da `1.0.0.145`.
 - A validação funcional manual LIB-M01 a LIB-M12 no Foundry VTT 14 build 360 continua pendente e deve ser registrada após a instalação.
+
+
+## Validação consolidada da candidata 1.0.0.145 — 2026-11-29
+
+- Os arquivos de metadados e documentação foram consolidados na main com a versão candidata `1.0.0.145` e manifesto estável `1.0.0.143`.
+- No HEAD consolidado `86f0918aa5a12e794485e32057b6a0a2ab105af2`, `Validate NEXUS` (workflow `46205690667`) e `Validate and Release` (workflow `46205690676`) concluíram com sucesso na etapa de validação e empacotamento; a etapa de release foi ignorada porque este commit era documental.
+- As execuções anteriores durante a atualização sequencial de documentação encontraram estados intermediários inconsistentes e falharam; esses estados foram corrigidos e a validação do HEAD consolidado passou.
+- A publicação estável será disparada por um commit dedicado com o marcador `[release]`, após esta consolidação.
