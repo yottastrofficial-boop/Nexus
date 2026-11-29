@@ -18,10 +18,10 @@ store.collections.themes.push({
   id: "theme-preview",
   name: "Tema personalizado",
   profile: {
-    schemaVersion: 3,
-    preset: "medieval",
+    schemaVersion: 4,
+    preset: "style-medieval",
     palette: { canvas: "#111111", panel: "#222222", text: "#eeeeee" },
-    typography: { family: "Georgia", baseSize: 15 },
+    typography: { family: "serif", baseSize: 15 },
     layout: { density: "spacious", radius: "soft", spacing: 1.5, controlHeight: 40 },
     components: {
       buttons: { background: "#123456", text: "#ffffff", border: "#456789", borderStyle: "dashed", borderWidth: 2, radius: 9 }
