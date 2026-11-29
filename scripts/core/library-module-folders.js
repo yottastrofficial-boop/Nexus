@@ -31,13 +31,20 @@ export function createLibraryModuleFolderService({ getUser } = {}) {
       const preferences = normalizeLibraryPreferences(current);
       let parentId = "";
       const currentPath = [];
-      for (const part of parts) {
+      for (let index = 0; index < parts.length; index++) {
+        const part = parts[index];
         currentPath.push(part);
-        let folder = preferences.folders.find(item => item.parentId === parentId &&
-          item.name.toLocaleLowerCase("pt-BR") === part.toLocaleLowerCase("pt-BR"));
+        const stableId = index === 0 && part.toLocaleLowerCase("pt-BR") === "módulos"
+          ? "nexus-modules-root"
+          : stableFolderId(moduleId, currentPath);
+        let folder = preferences.folders.find(item => item.id === stableId && item.parentId === parentId);
+        if (!folder && index === 0) {
+          folder = preferences.folders.find(item => item.parentId === parentId &&
+            item.name.toLocaleLowerCase("pt-BR") === part.toLocaleLowerCase("pt-BR"));
+        }
         if (!folder) {
           if (preferences.folders.length >= 250) throw new Error("A Biblioteca atingiu o limite de pastas.");
-          folder = { id: stableFolderId(moduleId, currentPath), name: part, collection: "", parentId };
+          folder = { id: stableId, name: part, collection: "", parentId };
           preferences.folders.push(folder);
         }
         parentId = folder.id;
