@@ -469,6 +469,63 @@ export function createLibraryApplicationClass({
       };
       refreshShortcuts();
 
+      // Documentos nativos arrastados do Foundry entram como atalhos UUID;
+      // o documento original nunca é copiado nem alterado.
+      root.addEventListener("dragover", event => {
+        const types = Array.from(event.dataTransfer?.types ?? []);
+        if (types.includes("application/x-nexus-library-resource") || types.includes("application/x-nexus-sheet-resource")) return;
+        if (!types.some(type => type === "text/plain" || type === "application/json")) return;
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+        root.classList.add("is-sheet-resource-drop-target");
+      });
+      root.addEventListener("drop", async event => {
+        const types = Array.from(event.dataTransfer?.types ?? []);
+        if (types.includes("application/x-nexus-library-resource") || types.includes("application/x-nexus-sheet-resource")) return;
+        if (!types.some(type => type === "text/plain" || type === "application/json")) return;
+        let nativePayload = null;
+        for (const mime of ["text/plain", "application/json"]) {
+          const raw = event.dataTransfer?.getData?.(mime);
+          if (!raw || raw.length > 16384) continue;
+          try {
+            const parsed = JSON.parse(raw);
+            if (typeof parsed?.uuid === "string" && typeof parsed?.type === "string") { nativePayload = parsed; break; }
+          } catch {}
+        }
+        if (!nativePayload) return;
+        event.preventDefault();
+        event.stopPropagation();
+        root.classList.remove("is-sheet-resource-drop-target");
+        try {
+          const document = await globalThis.game?.nexus?.documents?.resolve?.({ uuid: nativePayload.uuid });
+          if (!document || document.documentName !== nativePayload.type) throw new Error("O documento Foundry não corresponde ao UUID recebido.");
+          const metadata = globalThis.game.nexus.documents.reference(document);
+          const reference = {
+            providerId: "foundry-documents", id: metadata.uuid, uuid: metadata.uuid,
+            documentName: metadata.documentName, documentType: metadata.documentType, pack: metadata.pack
+          };
+          const resourceKey = "foundry-documents:" + metadata.uuid;
+          const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+          const folderRow = target?.closest?.("[data-library-folder-drop]");
+          const folderId = folderRow?.dataset.libraryFolderDrop ?? this._state.folder ?? "";
+          const preferences = normalizeLibraryPreferences(this._getPreferences());
+          if (preferences.shortcuts.some(shortcut => shortcut.resourceKey === resourceKey && shortcut.folderId === folderId)) {
+            globalThis.ui?.notifications?.info?.("Este documento já possui um atalho nesta pasta.");
+            return;
+          }
+          await savePreferences(current => createLibraryShortcut(current, {
+            name: metadata.name, resourceKey, reference, folderId
+          }).preferences);
+          refreshFolders();
+          refreshShortcuts();
+          await render();
+          updateCommandbar();
+          globalThis.ui?.notifications?.info?.("Referência do documento adicionada à Biblioteca; o original foi preservado.");
+        } catch (error) {
+          globalThis.ui?.notifications?.warn?.("Não foi possível adicionar o documento à Biblioteca: " + String(error?.message ?? error));
+        }
+      });
+
       // Recebe snapshots de cards/grupos arrastados da ficha. O payload é
       // validado como pacote NEXUS antes de qualquer gravação.
       root.addEventListener("dragover", event => {

@@ -25,6 +25,7 @@ export const NEXUS_COMPONENTS = Object.freeze({
   "asset-notes": { label: "Anotações", namespace: "nexus.asset.notes", w: 240, h: 160, path: "", kind: "asset-notes" },
   "asset-image": { label: "Imagem", namespace: "nexus.asset.image", w: 120, h: 120, path: "", kind: "asset-image" },
   "asset-link": { label: "Link", namespace: "nexus.asset.link", w: 180, h: 50, path: "", kind: "asset-link" },
+  "universal-card": { label: "Cartão universal", namespace: "nexus.library.card.universal", w: 220, h: 120, path: "", kind: "universal-card" },
   "sheet-name": { label: "Nome do personagem", namespace: "nexus.sheet.identity.name", w: 300, h: 70, path: "name", kind: "sheet-element", variant: "name" },
   "sheet-level": { label: "Nível", namespace: "nexus.sheet.progression.level", w: 100, h: 70, path: "identity.level", kind: "sheet-element", variant: "level" },
   "sheet-lineage": { label: "Linhagem", namespace: "nexus.sheet.identity.lineage", w: 180, h: 70, path: "identity.lineage", kind: "sheet-element", variant: "lineage" },

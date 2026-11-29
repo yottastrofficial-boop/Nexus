@@ -139,3 +139,16 @@ Executar em mundo descartável, GM, Foundry VTT 14; não considerar a suíte aut
 - [ ] Confirmar que a árvore inicia recolhida e que cada pasta pode ser expandida individualmente, sem controles globais de expandir/recolher.
 - [ ] Confirmar que a borda existe somente no contêiner da pesquisa, não no input, incluindo foco e foco visível.
 - [ ] Abrir o Estúdio de Aparência pelo submenu nativo e confirmar que não ocorre o erro de opções congeladas/minWidth.
+
+
+### Cartões universais e transferência entre Foundry, Biblioteca e Ficha — candidata
+
+- [ ] Arrastar um Actor do diretório do Foundry para a Biblioteca; deve surgir um atalho UUID na pasta-alvo sem duplicar o Actor.
+- [ ] Arrastar uma Scene e um Journal Entry para a Biblioteca; os atalhos devem abrir os documentos originais e respeitar permissões.
+- [ ] Arrastar Actor, Scene, Journal Entry, Playlist e RollTable da Biblioteca para o Canvas; cada conteúdo deve virar o mesmo tipo de Cartão universal.
+- [ ] Abrir um Cartão universal de documento Foundry; deve abrir a ficha nativa ou visualizar a Scene, sem criar cópia.
+- [ ] Arrastar um Cartão universal do Canvas para a Biblioteca e depois de volta; referência, título, descrição, miniatura e etiquetas devem permanecer.
+- [ ] Arrastar um componente ou grupo NEXUS da Biblioteca para o Canvas; o fluxo nativo existente deve continuar inserindo componente/grupo, não um Cartão universal.
+- [ ] Arrastar um cartão universal de módulo sem ação de abertura; a ficha deve manter a referência e informar que o provedor ainda não oferece uma ação.
+- [ ] Arrastar áudio, vídeo e imagem da Biblioteca para a Ficha; o mesmo Cartão universal deve exibir controles de mídia ou miniatura conforme o formato, sem pré-carregar áudio/vídeo.
+- [ ] Revalidar permissões após a referência ser criada; perder acesso ao documento deve produzir aviso, nunca exibir dados em cache como se o acesso continuasse válido.
