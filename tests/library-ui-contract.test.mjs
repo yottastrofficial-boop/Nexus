@@ -176,8 +176,9 @@ assert.ok(resourceRegistry.includes("libraryFolderId: entry.libraryFolderId ?? g
 assert.match(resourceRegistry, /nexus-base-nexus-temas/);
 assert.match(resourceRegistry, /nexus-base-assets-fontes/);
 assert.match(libraryApplication, /folderFilter: null/);
-assert.match(libraryApplication, /if \\(entry\\.shortcutId\\) return moveLibraryShortcut/);
-assert.match(libraryApplication, /if \\(!targetFolderId\\) return moveLibraryEntryToRoot/,
+assert.ok(libraryApplication.includes("if (entry.shortcutId) return moveLibraryShortcut(next, entry.shortcutId, targetFolderId);"));
+assert.ok(libraryApplication.includes("if (!targetFolderId) return moveLibraryEntryToRoot(next, {"),
+  "Dropping a resource on the Library root must preserve a visible root shortcut.");
   "Dropping a resource on the Library root must preserve a visible root shortcut.");
 
 assert.match(libraryApplication, /Criar conjunto com[\s\S]*?selectedKeys\.slice\(0, 500\)/, "Right-clicking a multi-selection creates a Conjunto of the selected resource references.");
