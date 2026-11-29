@@ -1158,14 +1158,20 @@ export function createLibraryCatalogExplorer({
 
   const renderResourceCard = (resource, preferences) => {
     const key = resourceKey(resource);
+    const shortcut = currentSmartView === "all" && !currentQuery
+      ? preferences.shortcuts.find(item => item.resourceKey === key && item.folderId === currentFolder
+        && preferences.assignments[key] !== currentFolder)
+      : null;
+    const displayName = shortcut?.name || resource.name;
     const card = makeElement("article", "nexus-library-generic-card");
     card.dataset.libraryResourceKey = key;
+    if (shortcut) card.dataset.libraryShortcutId = shortcut.id;
     card.dataset.libraryReference = JSON.stringify(resource.reference ?? {});
     const select = makeElement("button", "nexus-library-generic-item");
     select.type = "button";
     select.dataset.libraryResource = resource.id;
     select.dataset.libraryProvider = resource.providerId;
-    select.setAttribute("aria-label", `${resource.name}, ${resource.type}`);
+    select.setAttribute("aria-label", `${displayName}, ${resource.type}`);
     select.classList.toggle("is-selected", selectedResourceKeys.has(key));
     select.setAttribute("aria-pressed", String(selectedResourceKeys.has(key)));
 
@@ -1216,7 +1222,7 @@ export function createLibraryCatalogExplorer({
       preview.append(icon);
     }
 
-    const name = makeElement("strong", "nexus-library-card-name", resource.name);
+    const name = makeElement("strong", "nexus-library-card-name", displayName);
     const nameCell = makeElement("span", "nexus-library-list-name-cell");
     const listPreview = preview.cloneNode(true);
     const listImage = listPreview.querySelector("img");
@@ -2158,6 +2164,11 @@ export function createLibraryCatalogExplorer({
     dispose,
     getState: () => Object.freeze({ cursor, hasMore, count: currentResources.length }),
     getSelectedResources: () => currentResources.filter(resource => selectedResourceKeys.has(resourceKey(resource))),
+    getSelectedResourceEntries: () => currentResources.filter(resource => selectedResourceKeys.has(resourceKey(resource))).map(resource => {
+      const key = resourceKey(resource);
+      const card = [...container.querySelectorAll("[data-library-resource-key]")].find(item => item.dataset.libraryResourceKey === key);
+      return { resource, shortcutId: card?.dataset.libraryShortcutId ?? "" };
+    }),
     selectAllVisible: () => {
       selectedResourceKeys.clear();
       for (const resource of currentResources) selectedResourceKeys.add(resourceKey(resource));
