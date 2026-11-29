@@ -3,6 +3,8 @@ import { createLogicAssetEditor } from "./logic-editors.js";
 import { createLibraryThemeApplicationAdapter } from "./theme-inspector.js";
 import { createLibraryFolder, normalizeLibraryPreferences, ensureLibraryDefaultFolders, renameLibraryFolder, removeLibraryFolder, moveLibraryFolder, duplicateLibraryFolderTree, assignLibraryEntryFolder, createLibraryCollection, renameLibraryCollection, removeLibraryCollection, createLibraryShortcut, removeLibraryShortcut, moveLibraryShortcut, renameLibraryShortcut, moveLibraryEntryToRoot, removeLibraryResourceReferences, updateLibraryFolderAppearance, resetLibraryFolderAppearance, setLibraryFolderCollapsed } from "../core/library-preferences.js";
 import { updateNexusLibraryCollection } from "../core/library-store.js";
+import { createLibraryDefinition } from "../core/library-models.js";
+import { NEXUS_COMPONENTS } from "../core/component-types.js";
 import { createNexusCardPackage, parseNexusCardPackage } from "../core/library-card-package.js";
 import { createLibraryTabManager } from "./library-tab-manager.js";
 
@@ -796,10 +798,8 @@ export function createLibraryApplicationClass({
       });
       renderChrome();
       const notify = (method, message) => globalThis.ui?.notifications?.[method]?.(message);
-      const importCardFile = async file => {
-        if (!file) return false;
-        if (file.size > 2 * 1024 * 1024) throw new Error("O arquivo do card excede 2 MB.");
-        const packageData = parseNexusCardPackage(await file.text());
+      const importCardPackage = async source => {
+        const packageData = parseNexusCardPackage(source);
         const card = packageData.card;
         const handler = globalThis.game?.nexus?.library?.getCardHandler?.(card.moduleId, card.type);
         if (typeof handler?.validate === "function" && await handler.validate(card.data, { card }) !== true) {
@@ -816,6 +816,59 @@ export function createLibraryApplicationClass({
         const moduleRecord = globalThis.game?.nexus?.library?.getModules?.().find(item => item.id === card.moduleId);
         const targetFolder = this._state.folder || moduleRecord?.folderId || "nexus-base-nexus-componentes";
         const id = globalThis.foundry?.utils?.randomID?.(10) ?? "card-" + Date.now().toString(36);
+
+        if (card.moduleId === "nexus" && card.type === "component") {
+          const type = String(card.data?.type ?? "");
+          if (!NEXUS_COMPONENTS[type] || !card.data?.settings || typeof card.data.settings !== "object" || Array.isArray(card.data.settings)) {
+            throw new Error("O card de componente NEXUS não contém um tipo ou configuração compatível.");
+          }
+          const definition = createLibraryDefinition({
+            id, type, label: card.data.label || card.name,
+            settings: card.data.settings,
+            metadata: { ...(card.metadata ?? {}), importedFromCard: card.id, libraryFolderId: targetFolder }
+          });
+          definition.libraryFolderId = targetFolder;
+          await updateNexusLibraryCollection(globalThis.game?.user, "components", entries => {
+            if (entries.length >= 500) throw new Error("A coleção de componentes atingiu o limite de 500 itens.");
+            entries.push(definition);
+            return entries;
+          });
+          refreshFolders();
+          await render();
+          notify("info", "Componente importado para a Biblioteca.");
+          return true;
+        }
+
+        if (card.moduleId === "nexus" && card.type === "group") {
+          const composition = card.data;
+          if (!Array.isArray(composition?.components) || !composition.components.length ||
+              composition.components.some(component => !NEXUS_COMPONENTS[String(component?.type ?? "")])) {
+            throw new Error("O card de grupo NEXUS não contém componentes compatíveis.");
+          }
+          const entry = {
+            ...composition, id, sourceId: card.id, name: card.name,
+            libraryFolderId: targetFolder
+          };
+          await updateNexusLibraryCollection(globalThis.game?.user, "groups", entries => {
+            if (entries.length >= 250) throw new Error("A coleção de grupos atingiu o limite de 250 itens.");
+            entries.push(entry);
+            return entries;
+          });
+          refreshFolders();
+          await render();
+          notify("info", "Grupo importado para a Biblioteca.");
+          return true;
+        }
+
+        if (typeof handler?.importCard === "function") {
+          const imported = await handler.importCard({ card, data: card.data, folderId: targetFolder, user: globalThis.game?.user });
+          if (imported === false) throw new Error("O módulo não concluiu a importação deste card.");
+          refreshFolders();
+          await render();
+          notify("info", "Card importado pelo módulo.");
+          return true;
+        }
+
         const entry = {
           id, sourceId: card.id, moduleId: card.moduleId, cardType: card.type,
           name: card.name, data: card.data, metadata: card.metadata,
@@ -832,6 +885,11 @@ export function createLibraryApplicationClass({
         notify("info", "Card importado para a Biblioteca.");
         return true;
       };
+      const importCardFile = async file => {
+        if (!file) return false;
+        if (file.size > 2 * 1024 * 1024) throw new Error("O arquivo do card excede 2 MB.");
+        return importCardPackage(await file.text());
+      };
       const exportLibraryCard = async reference => {
         const resolved = await this._registry.resolve(reference);
         if (!resolved) throw new Error("O card não está mais disponível.");
@@ -846,6 +904,7 @@ export function createLibraryApplicationClass({
         } else if (reference.collection === "components") {
           cardType = "component";
           name = String(resolved.label ?? name);
+          data = { type: resolved.type, label: resolved.label, settings: resolved.settings ?? {} };
         } else if (reference.collection === "groups") {
           cardType = "group";
           name = String(resolved.name ?? name);
