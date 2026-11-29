@@ -33,6 +33,7 @@ export function createLibraryModuleBridge({
     const paths = [[], ...requestedPaths.map(normalizePath)].filter(path => path.length <= 8);
     const uniquePaths = [...new Map(paths.map(path => [path.join("\u0000"), path])).values()];
     let moduleRootId = "";
+    const folderIds = new Map();
     const preferences = await savePreferences(current => {
       let next = normalizeLibraryPreferences(current);
       const ensure = (name, parentId, id) => {
@@ -54,7 +55,8 @@ export function createLibraryModuleBridge({
       const rootId = "nexus-module-" + slug(moduleId).slice(0, 38);
       const moduleRoot = ensure(moduleName, modulesRoot.id, rootId);
       moduleRootId = moduleRoot.id;
-      const folderIds = new Map([["", moduleRoot.id]]);
+      folderIds.clear();
+      folderIds.set("", moduleRoot.id);
       for (const path of uniquePaths) {
         let parentId = moduleRoot.id;
         let cumulative = [];
