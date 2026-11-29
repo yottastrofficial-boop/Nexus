@@ -21,7 +21,8 @@ import {
   duplicateLibraryFolderTree,
   updateLibraryFolderAppearance,
   resetLibraryFolderAppearance,
-  setLibraryFolderCollapsed
+  setLibraryFolderCollapsed,
+  removeLibraryResourceReferences
 } from "../scripts/core/library-preferences.js";
 
 test("pastas universais podem ser criadas, renomeadas e removidas sem apagar recursos", () => {
@@ -120,13 +121,13 @@ test("normalização preserva pastas legadas como raiz e repara hierarquia invá
   assert.equal(migrated.folders.filter(folder => folder.parentId === "").length, 3);
 });
 
-test("estrutura inicial da Biblioteca separa Campanha, Sistema e Sistema +", () => {
+test("estrutura inicial contém Campanha e Sistema; Sistema + não é uma pasta padrão", () => {
   const seeded = ensureLibraryDefaultFolders(createEmptyLibraryPreferences());
   assert.equal(seeded.baseFoldersInitialized, true);
-  assert.equal(seeded.baseTaxonomyVersion, 4);
+  assert.equal(seeded.baseTaxonomyVersion, 5);
   const byId = new Map(seeded.folders.map(folder => [folder.id, folder]));
   const roots = seeded.folders.filter(folder => !folder.parentId).map(folder => folder.name).sort();
-  assert.deepEqual(roots, ["Campanha", "Sistema", "Sistema +"]);
+  assert.deepEqual(roots, ["Campanha", "Sistema"]);
   assert.equal(byId.get("nexus-base-atores").parentId, "nexus-base-campanha");
   assert.ok(byId.has("nexus-base-atores-player-characters"));
   assert.ok(byId.has("nexus-base-atores-non-player-characters"));
@@ -144,7 +145,9 @@ test("estrutura inicial da Biblioteca separa Campanha, Sistema e Sistema +", () 
   assert.equal(byId.get("nexus-base-macros").parentId, "nexus-base-outros");
   assert.ok(byId.has("nexus-base-macros-automacoes"));
   assert.ok(byId.has("nexus-base-macros-codigos"));
-  assert.ok(byId.has("nexus-base-sistema-mais-modulos"));
+  assert.equal(byId.has("nexus-base-sistema-mais"), false);
+  assert.equal(byId.has("nexus-base-sistema-mais-modulos"), false);
+  assert.equal(byId.has("nexus-base-atores-recursos-visuais"), false);
   const expandable = new Set(seeded.folders.map(folder => folder.parentId).filter(Boolean));
   assert.ok([...expandable].every(id => seeded.collapsedFolders.includes(id)), "All expandable folders start collapsed.");
   assert.ok(seeded.folders.every(folder => !folder.parentId || byId.has(folder.parentId)));
@@ -155,7 +158,7 @@ test("migração da taxonomia preserva pastas pessoais e redireciona recursos le
   const legacy = {
     schemaVersion: 5,
     baseFoldersInitialized: true,
-    baseTaxonomyVersion: 3,
+    baseTaxonomyVersion: 4,
     folders: [
       { id: "nexus-base-audio", name: "Áudio", isDefault: true },
       { id: "nexus-base-audio-musica", name: "Música", parentId: "nexus-base-audio", isDefault: true },
@@ -167,6 +170,11 @@ test("migração da taxonomia preserva pastas pessoais e redireciona recursos le
       { id: "nexus-base-nexus-temas", name: "Temas", parentId: "nexus-base-nexus-appearance", isDefault: true },
       { id: "nexus-base-cenas", name: "Cenas", isDefault: true },
       { id: "nexus-base-cenas-placeables", name: "Elementos de cena", parentId: "nexus-base-cenas", isDefault: true },
+      { id: "nexus-base-atores", name: "Atores", isDefault: true },
+      { id: "nexus-base-atores-recursos-visuais", name: "Recursos visuais", parentId: "nexus-base-atores", isDefault: true },
+      { id: "nexus-base-sistema-mais", name: "Sistema +", isDefault: true },
+      { id: "nexus-base-sistema-mais-modulos", name: "Módulos", parentId: "nexus-base-sistema-mais", isDefault: true },
+      { id: "module-personal-folder", name: "Extras do módulo", parentId: "nexus-base-sistema-mais-modulos" },
       { id: "campaign-music", name: "Trilha da campanha", parentId: "nexus-base-audio-musica" },
       { id: "campaign-subfolder", name: "Sessão 01", parentId: "campaign-music" }
     ],
@@ -174,7 +182,9 @@ test("migração da taxonomia preserva pastas pessoais e redireciona recursos le
       "media:legacy-track": "nexus-base-audio-musica",
       "media:campaign-track": "campaign-music",
       "media:font": "nexus-base-assets-fontes",
-      "design:theme": "nexus-base-nexus-temas"
+      "design:theme": "nexus-base-nexus-temas",
+      "actor:portrait": "nexus-base-atores-recursos-visuais",
+      "module:legacy": "nexus-base-sistema-mais-modulos"
     },
     favorites: ["media:legacy-track"],
     recent: ["media:campaign-track"],
@@ -184,21 +194,53 @@ test("migração da taxonomia preserva pastas pessoais e redireciona recursos le
   };
   const migrated = ensureLibraryDefaultFolders(legacy);
   const folders = new Map(migrated.folders.map(folder => [folder.id, folder]));
-  assert.equal(migrated.baseTaxonomyVersion, 4);
+  assert.equal(migrated.baseTaxonomyVersion, 5);
   assert.equal(folders.get("nexus-base-audio-playlists").parentId, "nexus-base-assets-audio");
   assert.equal(folders.get("nexus-base-assets-fontes").parentId, "nexus-base-nexus-appearance");
   assert.equal(folders.get("nexus-base-nexus-temas").parentId, "nexus-base-nexus-appearance");
   assert.equal(folders.get("nexus-base-nexus-appearance").parentId, "nexus-base-sistema");
   assert.equal(folders.get("campaign-music").parentId, "nexus-base-assets-audio");
   assert.equal(folders.get("campaign-subfolder").parentId, "campaign-music");
+  assert.equal(folders.has("nexus-base-sistema-mais"), false);
+  assert.equal(folders.has("nexus-base-sistema-mais-modulos"), false);
+  assert.equal(folders.has("nexus-base-atores-recursos-visuais"), false);
+  assert.equal(folders.get("module-personal-folder").parentId, "nexus-base-sistema");
   assert.equal(migrated.assignments["media:legacy-track"], "nexus-base-assets-audio");
   assert.equal(migrated.assignments["media:campaign-track"], "campaign-music");
   assert.equal(migrated.assignments["media:font"], "nexus-base-assets-fontes");
   assert.equal(migrated.assignments["design:theme"], "nexus-base-nexus-temas");
+  assert.equal(migrated.assignments["actor:portrait"], "nexus-base-atores");
+  assert.equal(migrated.assignments["module:legacy"], "nexus-base-sistema");
   assert.deepEqual(migrated.favorites, ["media:legacy-track"]);
   assert.deepEqual(migrated.recent, ["media:campaign-track"]);
   assert.deepEqual(migrated.collections[0].resources, ["media:campaign-track"]);
   assert.equal(ensureLibraryDefaultFolders(migrated).folders.length, migrated.folders.length);
+});
+
+test("pastas padrão não podem ser renomeadas, movidas ou excluídas", () => {
+  const seeded = ensureLibraryDefaultFolders(createEmptyLibraryPreferences());
+  assert.throws(() => renameLibraryFolder(seeded, "nexus-base-campanha", "Minha campanha"), /não podem ser renomeadas/);
+  assert.throws(() => moveLibraryFolder(seeded, "nexus-base-campanha", ""), /não podem ser movidas/);
+  assert.throws(() => removeLibraryFolder(seeded, "nexus-base-campanha"), /não podem ser excluídas/);
+  const personal = createLibraryFolder(seeded, { id: "my-folder", name: "Minhas notas", parentId: "nexus-base-campanha" });
+  assert.equal(renameLibraryFolder(personal.preferences, "my-folder", "Notas").folders.find(item => item.id === "my-folder").name, "Notas");
+  assert.equal(removeLibraryFolder(personal.preferences, "my-folder").folders.some(item => item.id === "my-folder"), false);
+});
+
+test("excluir recurso pessoal limpa atribuição, favoritos, recentes, conjuntos e atalhos", () => {
+  let preferences = createLibraryFolder(createEmptyLibraryPreferences(), { id: "folder", name: "Pessoal" }).preferences;
+  preferences = assignLibraryEntryFolder(preferences, "components", "component-1", "folder");
+  preferences = toggleLibraryFavorite(preferences, "components", "component-1");
+  preferences = recordLibraryRecent(preferences, "components", "component-1");
+  const created = createLibraryCollection(preferences, { id: "set", name: "Conjunto" });
+  preferences = toggleLibraryCollectionResource(created.preferences, "set", "components:component-1");
+  preferences = createLibraryShortcut(preferences, { id: "shortcut", name: "Atalho", resourceKey: "components:component-1", reference: { providerId: "nexus-library", id: "components:component-1" } }).preferences;
+  const cleaned = removeLibraryResourceReferences(preferences, ["components:component-1"]);
+  assert.equal(cleaned.assignments["components:component-1"], undefined);
+  assert.deepEqual(cleaned.favorites, []);
+  assert.deepEqual(cleaned.recent, []);
+  assert.deepEqual(cleaned.collections[0].resources, []);
+  assert.equal(cleaned.shortcuts.length, 0);
 });
 
 test("aparência de pastas aceita somente cores e ícones permitidos e pode ser restaurada", () => {
