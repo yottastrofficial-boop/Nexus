@@ -48,7 +48,18 @@ const frozenMenuOptions = deepFreeze({
   window: { title: "Menu" }
 });
 
+// Foundry submenu configuration can carry custom-prototype option objects;
+// they must also be converted to mutable plain configuration objects.
+const customPosition = Object.create(Object.freeze({ inheritedFlag: true }));
+customPosition.width = 980;
+customPosition.height = 700;
+const frozenCustomPrototypeOptions = deepFreeze(Object.assign(Object.create(Object.freeze({ menuSource: true })), {
+  position: customPosition,
+  window: { title: "Custom menu" }
+}));
+
 assert.doesNotThrow(() => new NexusDesignStudio(frozenMenuOptions));
+assert.doesNotThrow(() => new NexusDesignStudio(frozenCustomPrototypeOptions));
 const instance = new NexusDesignStudio(frozenMenuOptions);
 assert.equal(Object.isFrozen(instance.options.position), false);
 assert.equal(instance.options.position.minWidth, 200);

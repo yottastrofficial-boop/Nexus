@@ -42,7 +42,7 @@ assert.match(designSystem, /:focus-visible/,
 
 assert.doesNotMatch(libraryTemplate, /data-library-folders-expand-all|data-library-folders-collapse-all/,
   "The folder tree must not expose global expand/collapse controls.");
-assert.ok(libraryApplication.includes("baseTaxonomyVersion < 3"),
+assert.ok(libraryApplication.includes("baseTaxonomyVersion < 4"),
   "Initialized users must receive versioned folder taxonomy migrations.");
 assert.ok(catalogExplorer.includes("folderId === currentFolder"),
   "Folder contents must use direct assignment, not recursive ancestor aggregation.");

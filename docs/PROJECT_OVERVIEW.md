@@ -1,6 +1,6 @@
-## Estado do código — 1.0.0.157 (em publicação)
+## Estado do código — 1.0.0.158 (em desenvolvimento)
 
-A Biblioteca recebe semântica de explorador de arquivos: taxonomia v3 migrada para usuários existentes, Fontes dentro de Assets globais, Temas em NEXUS/Aparência e subpastas Automações/Códigos em Macros. Pastas exibem somente recursos atribuídos diretamente; arrastar uma seleção move todos os itens, e o Inspector resolve a localização real por caminho hierárquico. A árvore inicia recolhida e a pesquisa mantém uma única moldura. CI, pacote e publicação são gates; validação visual/funcional no Foundry VTT 14 permanece manual.
+A Biblioteca passa a separar a raiz em Campanha, Sistema e Sistema +; Favoritos e Recentes permanecem como visões. Temas e Fontes são organizados em Sistema/Aparência; Mídias e demais recursos de campanha ficam em Campanha. A migração v4 preserva atribuições e IDs estáveis sem mover documentos ou arquivos físicos. Pastas exibem somente recursos atribuídos diretamente; arrastar uma seleção move todos os itens, e o Inspector resolve a localização real por caminho hierárquico. A árvore inicia recolhida e a pesquisa mantém uma única moldura. Testes automatizados e publicação são gates; validação visual/funcional no Foundry VTT 14 permanece manual.
 
 ## Estado do código — 1.0.0.155 (em revisão)
 

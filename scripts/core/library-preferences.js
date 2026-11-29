@@ -166,61 +166,106 @@ export function createLibraryFolder(raw, { id, name, collection = "", parentId =
 }
 
 const LIBRARY_BASE_TREE = [
-  ["atores", "Atores", [
-    ["atores-assets", "Recursos de personagem", [
-      ["atores-retratos", "Ilustrações", []], ["atores-tokens", "Tokens", []], ["atores-icones", "Ícones", []]
+  ["campanha", "Campanha", [
+    ["atores", "Atores", [
+      ["atores-player-characters", "Player Characters", []],
+      ["atores-non-player-characters", "Non-Player Characters", []],
+      ["atores-recursos-visuais", "Recursos visuais", []]
+    ]],
+    ["cenas", "Cenas", []],
+    ["itens", "Itens", [
+      ["itens-itens", "Itens", [
+        ["itens-acessorios", "Acessórios", []],
+        ["itens-armas", "Armas", []],
+        ["itens-consumiveis", "Consumíveis", []],
+        ["itens-equipamentos", "Equipamentos", []],
+        ["itens-recipientes", "Recipientes", []],
+        ["itens-utilitarios", "Utilitários", []],
+        ["itens-missao", "Missão", []],
+        ["itens-especiais", "Especiais", []]
+      ]],
+      ["itens-caracteristicas", "Características", [
+        ["itens-classes", "Classes", [
+          ["itens-arquetipos", "Arquétipos", []]
+        ]],
+        ["itens-origens", "Origens", [
+          ["itens-ancestralidades", "Ancestralidades", []],
+          ["itens-legados", "Legados", []],
+          ["itens-talentos", "Talentos", []]
+        ]]
+      ]]
+    ]],
+    ["documentos", "Registros", [
+      ["documentos-diarios", "Diários", []],
+      ["documentos-missoes", "Missões", []],
+      ["documentos-lojas", "Lojas", []]
+    ]],
+    ["assets-globais", "Mídias", [
+      ["assets-textos", "Textos", []],
+      ["assets-imagens", "Imagens", []],
+      ["assets-audio", "Áudios", [
+        ["audio-playlists", "Playlists", []]
+      ]],
+      ["assets-videos", "Vídeos", []],
+      ["assets-animacoes", "Animações", []],
+      ["assets-efeitos", "Efeitos", []]
+    ]],
+    ["outros", "Outros", [
+      ["outros-encontros", "Encontros", []],
+      ["compendios", "Compêndios", []],
+      ["baralhos", "Baralhos", []],
+      ["tabelas-rolagem", "Tabelas de Rolagem", []],
+      ["macros", "Macros", [
+        ["macros-automacoes", "Automações", []],
+        ["macros-codigos", "Códigos", []]
+      ]]
     ]]
   ]],
-  ["itens", "Itens", [
-    ["itens-personagem", "Opções de personagem", [
-      ["itens-classes", "Classes", []], ["itens-origens", "Origens", []], ["itens-legados", "Legados", []]
-    ]],
-    ["itens-equipamentos", "Equipamentos", []]
-  ]],
-  ["cenas", "Cenas", []], ["documentos", "Diários", []], ["baralhos", "Baralhos", []],
-  ["tabelas-rolagem", "Tabelas de Rolagem", []], ["audio-playlists", "Playlists", []],
-  ["compendios", "Compêndios", []], ["macros", "Macros", [
-    ["macros-automacoes", "Automações", []], ["macros-codigos", "Códigos", []]
-  ]],
-  ["assets-globais", "Assets globais", [
-    ["assets-imagens", "Imagens", []], ["assets-audio", "Áudio", []],
-    ["assets-icones", "Ícones", []], ["assets-texturas", "Texturas", []],
-    ["assets-fontes", "Fontes", []], ["assets-outros", "Outros arquivos", []]
-  ]],
-  ["nexus", "NEXUS", [
+  ["sistema", "Sistema", [
     ["nexus-appearance", "Aparência", [
-      ["nexus-temas", "Temas", []], ["nexus-estilos-visuais", "Estilos visuais", []]
+      ["nexus-temas", "Temas", []],
+      ["assets-fontes", "Fontes", []],
+      ["nexus-estilos-visuais", "Estilos visuais", []]
     ]],
-    ["nexus-componentes", "Componentes", []], ["nexus-composicoes", "Composições", []],
-    ["nexus-layouts", "Layouts", []], ["nexus-templates", "Modelos", []],
+    ["nexus-componentes", "Componentes", []],
+    ["nexus-composicoes", "Composições", []],
+    ["nexus-layouts", "Layouts", []],
+    ["nexus-templates", "Modelos", []],
     ["nexus-logica", "Lógica", [
-      ["nexus-propriedades", "Propriedades", []], ["nexus-regras", "Regras", []],
-      ["nexus-comportamentos", "Comportamentos", []], ["nexus-fluxos", "Fluxos", []], ["nexus-funcoes", "Funções", []]
+      ["nexus-propriedades", "Propriedades", []],
+      ["nexus-regras", "Regras", []],
+      ["nexus-comportamentos", "Comportamentos", []],
+      ["nexus-fluxos", "Fluxos", []],
+      ["nexus-funcoes", "Funções", []]
     ]]
+  ]],
+  ["sistema-mais", "Sistema +", [
+    ["sistema-mais-modulos", "Módulos", []]
   ]]
 ];
 
 const LIBRARY_LEGACY_FOLDER_TARGETS = Object.freeze({
-  "nexus-base-atores-assets": "nexus-base-atores-assets",
-  "nexus-base-atores-retratos": "nexus-base-atores-assets",
-  "nexus-base-atores-tokens": "nexus-base-atores-assets",
-  "nexus-base-atores-icones": "nexus-base-atores-assets",
-  "nexus-base-atores-assets-outros": "nexus-base-atores-assets",
+  "nexus-base-atores-assets": "nexus-base-atores-recursos-visuais",
+  "nexus-base-atores-retratos": "nexus-base-atores-recursos-visuais",
+  "nexus-base-atores-tokens": "nexus-base-atores-recursos-visuais",
+  "nexus-base-atores-icones": "nexus-base-atores-recursos-visuais",
+  "nexus-base-atores-assets-outros": "nexus-base-atores-recursos-visuais",
   "nexus-base-atores-layouts": "nexus-base-atores",
   "nexus-base-atores-modelos-ficha": "nexus-base-atores",
   "nexus-base-atores-relacionados": "nexus-base-atores",
-  "nexus-base-itens-classes": "nexus-base-itens-personagem",
-  "nexus-base-itens-origens": "nexus-base-itens-personagem",
-  "nexus-base-itens-legados": "nexus-base-itens-personagem",
-  "nexus-base-itens-acoes": "nexus-base-itens",
-  "nexus-base-itens-conteudo": "nexus-base-itens",
+  "nexus-base-itens-personagem": "nexus-base-itens-caracteristicas",
+  "nexus-base-itens-classes": "nexus-base-itens-classes",
+  "nexus-base-itens-origens": "nexus-base-itens-origens",
+  "nexus-base-itens-legados": "nexus-base-itens-legados",
+  "nexus-base-itens-acoes": "nexus-base-itens-itens",
+  "nexus-base-itens-conteudo": "nexus-base-itens-itens",
   "nexus-base-itens-equipamentos": "nexus-base-itens-equipamentos",
-  "nexus-base-itens-armas": "nexus-base-itens-equipamentos",
+  "nexus-base-itens-armas": "nexus-base-itens-armas",
   "nexus-base-itens-armaduras": "nexus-base-itens-equipamentos",
-  "nexus-base-itens-consumiveis": "nexus-base-itens-equipamentos",
-  "nexus-base-itens-conteineres": "nexus-base-itens-equipamentos",
-  "nexus-base-itens-equipamentos-outros": "nexus-base-itens-equipamentos",
-  "nexus-base-itens-assets": "nexus-base-itens",
+  "nexus-base-itens-consumiveis": "nexus-base-itens-consumiveis",
+  "nexus-base-itens-conteineres": "nexus-base-itens-recipientes",
+  "nexus-base-itens-equipamentos-outros": "nexus-base-itens-itens",
+  "nexus-base-itens-assets": "nexus-base-itens-itens",
   "nexus-base-itens-layouts": "nexus-base-itens",
   "nexus-base-itens-modelos": "nexus-base-itens",
   "nexus-base-itens-relacionados": "nexus-base-itens",
@@ -243,7 +288,7 @@ const LIBRARY_LEGACY_FOLDER_TARGETS = Object.freeze({
   "nexus-base-documentos-regras": "nexus-base-documentos",
   "nexus-base-documentos-lore": "nexus-base-documentos",
   "nexus-base-documentos-aventuras": "nexus-base-documentos",
-  "nexus-base-documentos-missoes": "nexus-base-documentos",
+  "nexus-base-documentos-missoes": "nexus-base-documentos-missoes",
   "nexus-base-documentos-personagens": "nexus-base-documentos",
   "nexus-base-documentos-locais": "nexus-base-documentos",
   "nexus-base-documentos-referencias": "nexus-base-documentos",
@@ -261,20 +306,20 @@ const LIBRARY_LEGACY_FOLDER_TARGETS = Object.freeze({
   "nexus-base-compendios-nexus": "nexus-base-compendios",
   "nexus-base-compendios-mundo": "nexus-base-compendios",
   "nexus-base-compendios-referencias": "nexus-base-compendios",
-  "nexus-base-assets-imagens": "nexus-base-assets-globais",
-  "nexus-base-assets-icones": "nexus-base-assets-globais",
-  "nexus-base-assets-texturas": "nexus-base-assets-globais",
+  "nexus-base-assets-imagens": "nexus-base-assets-imagens",
+  "nexus-base-assets-icones": "nexus-base-assets-imagens",
+  "nexus-base-assets-texturas": "nexus-base-assets-imagens",
   "nexus-base-assets-fontes": "nexus-base-assets-fontes",
   "nexus-base-assets-outros": "nexus-base-assets-globais",
+  "nexus-base-nexus": "nexus-base-sistema",
   "nexus-base-nexus-layouts": "nexus-base-nexus-layouts",
   "nexus-base-nexus-componentes": "nexus-base-nexus-componentes",
   "nexus-base-nexus-temas": "nexus-base-nexus-temas",
   "nexus-base-nexus-templates": "nexus-base-nexus-templates",
   "nexus-base-nexus-regras": "nexus-base-nexus-regras",
   "nexus-base-nexus-comportamentos": "nexus-base-nexus-comportamentos",
-  "nexus-base-nexus-extensoes": "nexus-base-nexus"
+  "nexus-base-nexus-extensoes": "nexus-base-sistema-mais-modulos"
 });
-
 const flattenLibraryBaseTree = (nodes, parentId = "") => nodes.flatMap(([key, name, children]) => {
   const id = "nexus-base-" + key;
   return [{ id, name, parentId }, ...flattenLibraryBaseTree(children, id)];
@@ -282,7 +327,7 @@ const flattenLibraryBaseTree = (nodes, parentId = "") => nodes.flatMap(([key, na
 
 export function ensureLibraryDefaultFolders(raw) {
   const preferences = normalizeLibraryPreferences(raw);
-  if (preferences.baseFoldersInitialized && preferences.baseTaxonomyVersion >= 3) return preferences;
+  if (preferences.baseFoldersInitialized && preferences.baseTaxonomyVersion >= 4) return preferences;
   const desired = flattenLibraryBaseTree(LIBRARY_BASE_TREE);
   const desiredById = new Map(desired.map(folder => [folder.id, folder]));
   const desiredIds = new Set(desiredById.keys());
@@ -344,14 +389,14 @@ export function ensureLibraryDefaultFolders(raw) {
   const validFolderIds = new Set(preferences.folders.map(folder => folder.id));
   preferences.collapsedFolders = preferences.collapsedFolders.filter(id => validFolderIds.has(id));
   const parentIds = new Set(preferences.folders.map(folder => folder.parentId).filter(Boolean));
-  // Taxonomy v3 defaults every expandable branch to collapsed while preserving
+  // Taxonomy v4 defaults every expandable branch to collapsed while preserving
   // any existing collapsed state.
   preferences.collapsedFolders = [...new Set([
     ...preferences.collapsedFolders.filter(id => validFolderIds.has(id)),
     ...parentIds
   ])];
   preferences.baseFoldersInitialized = true;
-  preferences.baseTaxonomyVersion = 3;
+  preferences.baseTaxonomyVersion = 4;
   return normalizeLibraryPreferences(preferences);
 }
 
