@@ -30,24 +30,27 @@ test("new world Actors are assigned to the creator's personal Library without mo
   const hooks = createHooks();
   const flags = new Map();
   const user = {
+    id: "gm-1",
     getFlag: (_scope, key) => flags.get(key),
     async setFlag(_scope, key, value) { flags.set(key, structuredClone(value)); }
   };
   const otherFlags = new Map();
   const otherUser = {
+    id: "player-2",
     getFlag: (_scope, key) => otherFlags.get(key),
     async setFlag(_scope, key, value) { otherFlags.set(key, structuredClone(value)); }
   };
-  const gameRef = { user: otherUser, users: new Map([["gm-1", user]]) };
+  const gameRef = { user, users: new Map([["gm-1", user], ["player-2", otherUser]]) };
   const dispose = installNexusLibraryActorOrganization({ hooks, gameRef });
   const actor = { id: "npc-1", uuid: "Actor.npc-1", type: "npc", folder: "Native Foundry folder" };
   hooks.call("createActor", actor, {}, "gm-1");
+  hooks.call("createActor", { uuid: "Actor.remote", type: "npc" }, {}, "player-2");
   await new Promise(resolve => setImmediate(resolve));
 
   const preferences = flags.get("libraryPreferences");
   assert.equal(preferences.assignments["foundry-documents:Actor.npc-1"], "nexus-base-atores-non-player-characters");
   assert.equal(actor.folder, "Native Foundry folder");
-  assert.equal(otherFlags.has("libraryPreferences"), false);
+  assert.equal(otherFlags.has("libraryPreferences"), false, "A client must not write another user's personal preferences.");
   dispose();
   assert.equal(hooks.count("createActor"), 0);
 });
