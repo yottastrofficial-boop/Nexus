@@ -18,7 +18,7 @@ export function normalizeUniversalCardReference(raw) {
   const providerId=cleanText(raw.providerId,64), id=cleanText(raw.id ?? raw.uuid,256);
   if (!/^[a-z][a-z0-9._-]{1,63}$/i.test(providerId) || !id) return null;
   const reference={providerId,id};
-  for (const key of ["uuid","collection","documentName","documentType","pack"]) {
+  for (const key of ["uuid","collection","documentName","documentType","pack","builtin","key","scope","moduleId","version"]) {
     const value=cleanText(raw[key],256);
     if (value) reference[key]=value;
   }
