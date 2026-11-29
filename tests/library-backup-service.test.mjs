@@ -16,6 +16,7 @@ function makeUser(store = createEmptyNexusLibraryStore()) {
 test("backup export is owned by the Library and includes every collection plus world flows", () => {
   const store = createEmptyNexusLibraryStore();
   store.collections.components.push({ id: "component-a", label: "Token", type: "token", settings: { w: 100, h: 100 } });
+  store.collections.cards.push({ id: "spell-a", moduleId: "nexus-magic", cardType: "spell", name: "Luz Arcana", data: { cost: 2 }, metadata: {} });
   store.collections.assets.push({ id: "asset-custom", key: "custom-asset", type: "token", label: "Asset personalizado", template: {} });
   store.collections.properties.push({ id: "property-a", name: "Propriedade" });
   store.collections.functions.push({ id: "function-a", name: "Função", expression: "1 + 1" });
@@ -32,6 +33,8 @@ test("backup export is owned by the Library and includes every collection plus w
   const code = service.exportCode();
   const parsed = parseNexusLibraryBackup(code, ["token"]);
   assert.equal(parsed.collections.properties.length, 1);
+  assert.equal(parsed.collections.cards.length, 1);
+  assert.equal(parsed.collections.cards[0].cardType, "spell");
   assert.equal(parsed.collections.functions.length, 1);
   assert.equal(parsed.collections.assets.length, 2);
   assert.ok(parsed.collections.flows.some(entry => entry.origin === "personal"));
@@ -41,6 +44,7 @@ test("backup export is owned by the Library and includes every collection plus w
 test("backup import merges into the canonical store, preserves world-flow scope and mirrors legacy flags", async () => {
   const sourceStore = createEmptyNexusLibraryStore();
   sourceStore.collections.components.push({ id: "component-a", label: "Token", type: "token", settings: { w: 100, h: 100 } });
+  sourceStore.collections.cards.push({ id: "spell-a", moduleId: "nexus-magic", cardType: "spell", name: "Luz Arcana", data: { cost: 2 }, metadata: {} });
   sourceStore.collections.properties.push({ id: "property-a", name: "Propriedade" });
   sourceStore.collections.functions.push({ id: "function-a", name: "Função", expression: "1 + 1" });
   sourceStore.collections.flows.push({ id: "personal-flow", name: "Fluxo pessoal", flow: { name: "Fluxo pessoal", triggers: [], conditions: [], actions: [] } });
@@ -68,6 +72,8 @@ test("backup import merges into the canonical store, preserves world-flow scope 
   const result = await targetService.importCode(code, { createId: collection => `${collection}-generated-${++sequence}` });
 
   assert.equal(result.report.added.components, 1);
+  assert.equal(result.report.added.cards, 1);
+  assert.equal(targetUser.flags.get("libraryStore").collections.cards[0].cardType, "spell");
   assert.equal(result.report.added.properties, 1);
   assert.equal(result.report.added.functions, 1);
   assert.equal(result.report.added.flows, 1);
