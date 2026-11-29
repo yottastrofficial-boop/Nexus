@@ -394,4 +394,13 @@ test("drag payload includes every selected resource and keeps the single-item co
   const multiple = createLibraryResourceDragPayload(resources);
   assert.equal(multiple.resources.length, 2);
   assert.deepEqual(multiple.resources.map(item => item.entryId), ["font-a", "Actor.abc"]);
+  const shortcutPayload = createLibraryResourceDragPayload([{
+    providerId: "nexus-library",
+    id: "themes:theme-a",
+    reference: { providerId: "nexus-library", collection: "themes", id: "theme-a" },
+    name: "Tema A",
+    shortcutId: "shortcut-a"
+  }]);
+  assert.equal(shortcutPayload.shortcutId, "shortcut-a",
+    "Dragging a shortcut must preserve shortcut identity so drop moves the link, not the source resource.");
 });
