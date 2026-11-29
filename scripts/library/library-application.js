@@ -4,6 +4,9 @@ import { createLibraryThemeApplicationAdapter } from "./theme-inspector.js";
 import { createLibraryFolder, normalizeLibraryPreferences, ensureLibraryDefaultFolders, renameLibraryFolder, removeLibraryFolder, moveLibraryFolder, duplicateLibraryFolderTree, assignLibraryEntryFolder, createLibraryCollection, renameLibraryCollection, removeLibraryCollection, createLibraryShortcut, removeLibraryShortcut, moveLibraryShortcut, renameLibraryShortcut, moveLibraryEntryToRoot, removeLibraryResourceReferences, updateLibraryFolderAppearance, resetLibraryFolderAppearance, setLibraryFolderCollapsed } from "../core/library-preferences.js";
 import { updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryTabManager } from "./library-tab-manager.js";
+import { NEXUS_COMPONENTS } from "../core/component-types.js";
+import { createLibraryDefinition } from "../core/library-models.js";
+import { createNexusSharePackage, parseNexusSharePackage } from "../core/library-sharing.js";
 
 const LIBRARY_FOLDER_ICON_CLASSES = Object.freeze({
   folder: "fa-regular fa-folder", actors: "fa-solid fa-user-group", dragon: "fa-solid fa-dragon",
@@ -465,6 +468,75 @@ export function createLibraryApplicationClass({
         }
       };
       refreshShortcuts();
+
+      // Recebe snapshots de cards/grupos arrastados da ficha. O payload é
+      // validado como pacote NEXUS antes de qualquer gravação.
+      root.addEventListener("dragover", event => {
+        const types = Array.from(event.dataTransfer?.types ?? []);
+        if (!types.includes("application/x-nexus-sheet-resource")) return;
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+        root.classList.add("is-sheet-resource-drop-target");
+      });
+      root.addEventListener("dragleave", event => {
+        if (!root.contains(event.relatedTarget)) root.classList.remove("is-sheet-resource-drop-target");
+      });
+      root.addEventListener("drop", async event => {
+        const types = Array.from(event.dataTransfer?.types ?? []);
+        if (!types.includes("application/x-nexus-sheet-resource")) return;
+        const raw = event.dataTransfer.getData("application/x-nexus-sheet-resource");
+        if (!raw) return;
+        event.preventDefault();
+        event.stopPropagation();
+        root.classList.remove("is-sheet-resource-drop-target");
+        try {
+          if (raw.length > 1048576) throw new Error("O arrasto excede o limite de 1 MB.");
+          const payload = JSON.parse(raw);
+          if (payload?.format !== "NEXUS-SHEET-RESOURCE" || payload.version !== 1 ||
+              !Array.isArray(payload.items) || payload.items.length < 1 || payload.items.length > 20) {
+            throw new Error("O formato de transferência da ficha não é compatível.");
+          }
+          const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+          const folderRow = target?.closest?.("[data-library-folder-drop]");
+          const targetFolderId = folderRow?.dataset.libraryFolderDrop ?? this._state.folder ?? "";
+          const componentTypes = Object.keys(NEXUS_COMPONENTS);
+          let savedCount = 0;
+          for (const item of payload.items) {
+            if (item?.kind === "component") {
+              const parsed = parseNexusSharePackage(createNexusSharePackage("component", {
+                name: item.name, type: item.type, settings: item.settings
+              }, componentTypes), componentTypes);
+              const id = foundry.utils.randomID(10);
+              const definition = createLibraryDefinition({
+                id, version: 1, label: parsed.name, type: parsed.payload.type,
+                settings: parsed.payload.settings,
+                metadata: { createdAt: new Date().toISOString(), source: "sheet-drag" }
+              });
+              await updateNexusLibraryCollection(globalThis.game?.user, "components", entries => [...entries, definition].slice(-200));
+              if (targetFolderId) await savePreferences(current => assignLibraryEntryFolder(current, "components", id, targetFolderId));
+            } else if (item?.kind === "group") {
+              const parsed = parseNexusSharePackage(createNexusSharePackage("group", item, componentTypes), componentTypes);
+              const id = "libgrp-" + foundry.utils.randomID(8);
+              const entry = {
+                id, name: parsed.name, groupSettings: parsed.payload.groupSettings,
+                components: parsed.payload.components, groups: parsed.payload.groups
+              };
+              await updateNexusLibraryCollection(globalThis.game?.user, "groups", entries => [...entries, entry].slice(-100));
+              if (targetFolderId) await savePreferences(current => assignLibraryEntryFolder(current, "groups", id, targetFolderId));
+            } else {
+              throw new Error("Tipo de card desconhecido no arrasto.");
+            }
+            savedCount++;
+          }
+          refreshFolders();
+          refreshCollections();
+          await render();
+          updateCommandbar();
+          globalThis.ui?.notifications?.info?.(savedCount + " card(s)/grupo(s) salvo(s) na Biblioteca.");
+        } catch (error) {
+          globalThis.ui?.notifications?.warn?.("Não foi possível salvar o arrasto na Biblioteca: " + error.message);
+        }
+      });
 
       const appRoot = root.closest(".nexus-library-application") ?? root;
       const nativeHeader = this.window?.header ?? appRoot.querySelector(".window-header");
