@@ -4,7 +4,7 @@ A candidata 1.0.0.158 reorganiza a Biblioteca por domínio (Campanha, Sistema e 
 
 ## Versão candidata — 1.0.0.158
 
-**Versão 1.0.0.158** é a candidata preparada nesta revisão. A versão 1.0.0.156 permanece a release estável instalada pelo manifesto até o workflow confirmar o pacote `nexus.zip` da 1.0.0.158.
+**Versão 1.0.0.158** é a candidata preparada nesta revisão. A versão 1.0.0.157 permanece a release estável instalada pelo manifesto até o workflow confirmar o pacote `nexus.zip` da 1.0.0.158.
 
 ## Atualização publicada — 1.0.0.155
 
