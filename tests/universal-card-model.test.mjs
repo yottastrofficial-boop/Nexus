@@ -11,7 +11,7 @@ test("creates one generic card model for different content families", () => {
   const audio = createUniversalCardModel({
     kind:"media",type:"audio",name:"Ambiente",origin:"personal",
     reference:{providerId:"nexus-library",id:"media-1",collection:"media"},
-    thumbnail:"worlds/demo/audio-cover.webp",capabilities:["play","preview"]
+    thumbnail:"worlds/demo/audio-cover.webp",mediaSource:"worlds/demo/ambience.ogg",mediaType:"audio",capabilities:["play","preview"]
   });
   assert.equal(actor.reference.providerId,"foundry-documents");
   assert.equal(actor.reference.id,"Actor.abc123");
@@ -22,17 +22,20 @@ test("creates one generic card model for different content families", () => {
   assert.equal(builtin.key,"asset-1");
   assert.equal(audio.icon,"fa-solid fa-photo-film");
   assert.equal(audio.capabilities.includes("play"),true);
+  assert.equal(audio.mediaType,"audio");
+  assert.equal(audio.mediaSource,"worlds/demo/ambience.ogg");
 });
 
 test("normalizes unsafe fields and executable URLs", () => {
   const card=normalizeUniversalCard({
     reference:{providerId:"foundry-documents",uuid:"Scene.abc"},
-    thumbnail:"javascript:alert(1)",icon:"fa-solid fa-user",
+    thumbnail:"javascript:alert(1)",mediaSource:"javascript:alert(1)",mediaType:"audio",icon:"fa-solid fa-user",
     tags:["safe","__proto__","safe","x".repeat(80)],
     capabilities:["open","execute","play"]
   });
   assert.ok(card);
   assert.equal(card.thumbnail,"");
+  assert.equal(card.mediaSource,"");
   assert.equal(card.icon,"fa-solid fa-user");
   assert.deepEqual(card.capabilities,["open","play"]);
   assert.equal(card.tags.includes("__proto__"),true);
