@@ -2460,6 +2460,7 @@ assert.match(css,/nexus-library-generic-items\[data-view-mode="list"\]/,"A lista
     cardTypes: [{ id: "spell", label: "Magias", insert: async card => ({ inserted: card.id }) }]
   });
   await registered.ready;
+  assert.throws(() => modules.registerModule({ id: "genericcards", label: "Cards genéricos", cardTypes: [{ id: "generic", label: "Genérico" }] }), /categoria compatível/);
   const saved = await modules.saveCard({
     moduleId: "spellbook",
     cardType: "spell",
