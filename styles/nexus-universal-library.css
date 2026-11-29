@@ -4050,3 +4050,37 @@ html.nexus-design-system .nexus-library-folder-tree-actions button:focus-visible
   opacity: .9;
 }
 .nexus-library-shortcut-badge i { font-size: inherit; }
+
+
+/* Dedicated drag handle avoids hijacking the Canvas' normal component movement. */
+.nexus-component .nexus-library-drag-handle {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid var(--nexus-border-color, currentColor);
+  border-radius: 4px;
+  background: var(--nexus-panel-background, Canvas);
+  color: var(--nexus-accent-color, currentColor);
+  font-size: 10px;
+  line-height: 1;
+  cursor: grab;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 100ms ease;
+}
+.nexus-component:hover .nexus-library-drag-handle,
+.nexus-component .nexus-library-drag-handle:focus-visible {
+  opacity: .95;
+  pointer-events: auto;
+}
+.nexus-component .nexus-library-drag-handle:active { cursor: grabbing; }
+.nexus-library-application.is-sheet-resource-drop-target {
+  outline: 2px dashed var(--nexus-accent-color, currentColor);
+  outline-offset: -4px;
+}
