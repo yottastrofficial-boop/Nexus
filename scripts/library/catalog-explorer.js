@@ -1298,12 +1298,10 @@ export function createLibraryCatalogExplorer({
     });
     card.append(select);
     if (shortcut) {
-      // Explorer-style shortcut overlay: one link glyph, without badge text or
-      // a second action button. Removal remains available through Delete/context menu.
-      const badge = makeElement("span", "nexus-library-shortcut-badge");
+      // Small Windows-style shortcut arrow only; the original resource remains untouched.
+      const badge = makeElement("span", "nexus-library-shortcut-badge", "↗");
       badge.setAttribute("aria-label", "Atalho; o recurso original será preservado.");
       badge.title = "Atalho para o recurso original";
-      badge.append(makeElement("i", "fa-solid fa-link"));
       card.append(badge);
     }
     if (currentViewMode === "list") card.append(favorite);
