@@ -138,8 +138,8 @@ export function createLibraryModuleRegistry({
   };
 
   const getModules = () => Object.freeze([...modules.values()].map(item => Object.freeze({
-    id: item.id, label: item.label, version: item.version,
-    folderPath: Object.freeze([...item.folderPath]), cardTypes: Object.freeze([...item.cardTypeIds])
+    id: item.id, label: item.label, version: item.version, providerId: item.providerId,
+    canExportCard: Boolean(item.exportCard), folderPath: Object.freeze([...item.folderPath]), cardTypes: Object.freeze([...item.cardTypeIds])
   })));
   const getCardTypes = () => Object.freeze([...cardTypes.values()].map(item => Object.freeze({
     id: item.id, moduleId: item.moduleId, localId: item.localId, label: item.label, version: item.version, icon: item.icon
