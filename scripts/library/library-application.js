@@ -825,6 +825,24 @@ export function createLibraryApplicationClass({
       });
       renderChrome();
       const notify = (method, message) => globalThis.ui?.notifications?.[method]?.(message);
+      container.addEventListener("nexus-library-remove-shortcut", async event => {
+        const shortcutId = String(event.detail?.shortcutId ?? "");
+        if (!shortcutId) return;
+        try {
+          const accepted = await confirmLibraryAction(
+            "Excluir atalho",
+            "<p>Remover este atalho da Biblioteca? O recurso original será mantido.</p>"
+          );
+          if (!accepted) return;
+          await savePreferences(current => removeLibraryShortcut(current, shortcutId));
+          refreshShortcuts();
+          await render();
+          updateCommandbar();
+          notify("info", "Atalho removido. O recurso original foi preservado.");
+        } catch (error) {
+          notify("warn", "Não foi possível remover o atalho: " + error.message);
+        }
+      }, { signal: this._libraryUiController.signal });
       const getClipboardResources = clipboard => Array.isArray(clipboard?.resources)
         ? clipboard.resources
         : clipboard?.resourceKey ? [clipboard] : [];
