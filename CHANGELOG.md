@@ -1,3 +1,13 @@
+## 1.0.0.151 — Pré-visualização universal da Biblioteca
+
+- Corrige a referência ausente de preferências no Inspector.
+- Introduz Preview Renderer compartilhado para miniaturas em escala, raster e representações tipadas.
+- Simplifica temas para janela abstrata sem textos ou dados de exemplo.
+- Redimensiona espécimes tipográficos como conjunto, evitando cortes em fontes largas e altas.
+- Mantém imagens proporcionais e conteúdo importado inerte.
+- Adiciona testes de escala, seleção de renderizador e contrato do Inspector.
+- Não altera fórmulas, regras, schemas, IDs ou formatos persistidos.
+
 ## 1.0.0.150 — Estabilização da Biblioteca e infraestrutura
 
 - Unifica a pesquisa estruturada entre os provedores NEXUS e os documentos nativos do Foundry, com qualificadores, exclusões, frases e normalização consistentes.

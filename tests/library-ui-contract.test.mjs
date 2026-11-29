@@ -263,3 +263,10 @@ assert.ok(actorSheet.includes("position: { width: 1100, height: 920 }") &&
   actorSheet.includes("window: { resizable: true }"),
   "The character sheet must provide enough default viewport for the 800px configured canvas.");
 console.log("NEXUS 1.0.0.130 folder, preview and canvas contracts: OK");
+
+ 
+assert.match(catalogExplorer, /const preferences = getPreferences\(\);[\s\S]*?preferences\.folders\.filter/);
+assert.match(catalogExplorer, /createLibraryPreviewFrame/);
+assert.match(catalogExplorer, /getLibraryPreviewRenderer/);
+assert.match(catalogExplorer, /nexus-library-theme-window-preview/);
+assert.doesNotMatch(catalogExplorer, /nexus-library-theme-live-header[\s\S]*?Exemplo de interface/);

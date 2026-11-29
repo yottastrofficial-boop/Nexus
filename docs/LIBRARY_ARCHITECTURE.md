@@ -75,6 +75,10 @@ O Inspector resolve o recurso selecionado sob demanda e apresenta uma prévia es
 
 Os identificadores de tipo do filtro devem corresponder às chaves de `FoundryDocumentBridge.types`; por exemplo, RollTables usa a chave interna `tables`. A interface pode exibir rótulos mais amigáveis sem alterar o contrato do provedor.
 
+## Renderização universal de prévias
+
+scripts/library/preview-renderer.js classifica e dimensiona prévias sem acoplar o Explorer ao domínio de cada recurso. getLibraryPreviewRenderer escolhe scaled-dom, raster, typed ou icon. getLibraryPreviewScale calcula escala proporcional limitada a 1. createLibraryPreviewFrame envolve somente elementos DOM criados pelo NEXUS. Temas usam janela abstrata sem textos; fontes usam espécime completo reduzido como conjunto; imagens mantêm proporção e estruturas usam miniaturas tipadas. O renderer não clona nem executa conteúdo importado e não altera recursos originais. Cache persistente de rasterizações DOM fica fora desta etapa e depende de medição e política de invalidação.
+
 ## Persistência e identidade
 
 - Definições pessoais ficam no armazenamento canônico do usuário; flags antigas são espelhadas durante compatibilidade.

@@ -1,4 +1,4 @@
-## Prévia de temas e fontes — contrato v6 (1.0.0.139)
+## Prévia universal — contrato v7 (1.0.0.151)
 
 - A prévia de tema no Grid e no Inspector deve derivar do perfil do próprio recurso selecionado, nunca do perfil global atualmente aplicado ao Foundry ou ao NEXUS.
 - O resolver aceita perfis atuais e entradas legadas. Para temas internos, usa a chave estável do preset; não usa o ID `builtin-theme:<preset>` como preset.
@@ -9,6 +9,12 @@
 - A raiz e os descendentes de cada preview têm escopo tipográfico explícito para evitar herança de seletores globais do Foundry/NEXUS.
 - Metadados de preview de temas pessoais incluem somente tokens visuais validados. `customCss` não é executado nem incluído na miniatura.
 - A prévia é demonstrativa e inerte; não executa componentes, HTML, CSS ou JavaScript armazenados no recurso.
+- Grade e Inspector usam DOM próprio em escala, imagem proporcional ou representação tipada.
+- O renderer calcula escala uniforme limitada a 1 e não corta nem deforma o conteúdo.
+- Temas usam uma janela abstrata sem textos, nomes ou valores de exemplo.
+- Fontes usam espécime próprio reduzido como conjunto; o Inspector mantém quebra de linha e altura automática.
+- Imagens mantêm proporção; estruturas usam miniaturas tipadas ou fallback.
+- Definições importadas não são clonadas como HTML nem executadas; schemas, IDs e dados persistidos permanecem intactos.
 
 # Biblioteca NEXUS — contrato de definições, coleções e instâncias
 

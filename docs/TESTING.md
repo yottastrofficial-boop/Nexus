@@ -88,6 +88,18 @@ O harness `tools/foundry-testing` inclui `sidebar-diagnostic.spec.js`, que captu
 | LIB-M11 | Abrir duas fichas e a Biblioteca, alternar entre elas e fechar a Biblioteca. | Nenhuma ficha perde estado; a Biblioteca fecha sem deixar listeners ou controles presos. |
 | LIB-M12 | Consultar `game.nexus.getDiagnostics()` antes e depois de abrir a Biblioteca. | Diagnóstico é somente leitura; serviços não relacionados não são inicializados apenas pela consulta. |
 
+### Pré-visualização universal — roteiro manual
+
+- [ ] Abrir temas diferentes e confirmar mini-janela sem textos ou valores de exemplo.
+- [ ] Comparar fontes altas, largas, condensadas e decorativas na grade e no Inspector; nenhum glifo pode ser cortado.
+- [ ] Redimensionar a janela e alternar tamanhos de cartão; proporções estáveis.
+- [ ] Conferir imagens horizontais, verticais e quadradas sem corte ou esticamento.
+- [ ] Abrir componentes, grupos, layouts, mídia, estilos e lógica; confirmar miniatura tipada ou fallback sem execução de payloads.
+- [ ] Verificar carregamento tardio de fontes e ausência de erros no console.
+- [ ] Confirmar que a grade não resolve documentos completos em massa.
+
+IDs sugeridos: LIB-P01 a LIB-P07; testes visuais não são substituídos por testes unitários.
+
 ### Critérios de aprovação
 
 - [ ] Todos os casos aplicáveis aprovados, sem exceções silenciosas.
