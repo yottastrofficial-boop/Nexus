@@ -176,6 +176,10 @@ assert.match(resourceRegistry, /libraryFolderId: entry\\.libraryFolderId \\?\\? 
 assert.match(resourceRegistry, /nexus-base-nexus-temas/);
 assert.match(resourceRegistry, /nexus-base-assets-fontes/);
 assert.match(libraryApplication, /folderFilter: null/);
+assert.match(libraryApplication, /if \\(entry\\.shortcutId\\) return moveLibraryShortcut/);
+assert.match(libraryApplication, /if \\(!targetFolderId\\) return moveLibraryEntryToRoot/,
+  "Dropping a resource on the Library root must preserve a visible root shortcut.");
+
 assert.match(libraryApplication, /Criar conjunto com[\s\S]*?selectedKeys\.slice\(0, 500\)/, "Right-clicking a multi-selection creates a Conjunto of the selected resource references.");
 assert.match(catalogExplorer, /selectedResourceKeys[\s\S]*?event\.shiftKey[\s\S]*?nexus-library-multi-selection-context/, "The catalog supports Ctrl/Shift multi-selection and context actions.");
 assert.match(catalogExplorer, /currentSortMode === "size-desc"[\s\S]*?currentSortMode === "modified-desc"[\s\S]*?currentSortMode === "tag-asc"/, "Explorer sorting supports size, modification date and tags.");
