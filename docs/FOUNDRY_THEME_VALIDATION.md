@@ -6,7 +6,7 @@
 - [ ] Confirmar que perfis ativos antigos são normalizados para o padrão NEXUS e que regras/dados de ficha permanecem intactos.
 - [ ] Confirmar que a Biblioteca apresenta somente as quatro pilhas tipográficas padrão NEXUS.
 - [ ] Confirmar que fontes importadas antigas não aparecem no catálogo.
-- [ ] Confirmar que nenhum perfil legado ou fonte foi apagado silenciosamente dos registros persistidos.
+- [ ] Confirmar que a migração única remove temas salvos e fontes antigas da Biblioteca pessoal e preserva estilos não tipográficos e demais coleções.
 
 ## Temas cromáticos
 - [ ] Testar Vermelho, Laranja, Amarelo, Verde, Azul, Anil e Violeta em fichas, Biblioteca, Estúdio e superfícies Foundry integradas.
