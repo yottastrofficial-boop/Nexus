@@ -1397,7 +1397,27 @@ export function createLibraryApplicationClass({
           }]);
           return;
         }
-        const resourceKey = card.dataset.libraryResourceKey;
+        const cardDropZone = root.querySelector(".nexus-library-main");
+      cardDropZone?.addEventListener("dragover", event => {
+        const files = Array.from(event.dataTransfer?.types ?? []).includes("Files");
+        if (!files) return;
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+        cardDropZone.classList.add("nexus-library-card-drop-target");
+      }, { signal: this._libraryUiController.signal });
+      cardDropZone?.addEventListener("dragleave", event => {
+        if (!cardDropZone.contains(event.relatedTarget)) cardDropZone.classList.remove("nexus-library-card-drop-target");
+      }, { signal: this._libraryUiController.signal });
+      cardDropZone?.addEventListener("drop", async event => {
+        const file = event.dataTransfer?.files?.[0];
+        if (!file || !/\.json$/i.test(file.name) && file.type !== "application/json") return;
+        event.preventDefault();
+        event.stopPropagation();
+        cardDropZone.classList.remove("nexus-library-card-drop-target");
+        try { await importCardFile(file); }
+        catch (error) { notify("warn", "Não foi possível importar o card: " + error.message); }
+      }, { signal: this._libraryUiController.signal });
+      const resourceKey = card.dataset.libraryResourceKey;
         let reference = {};
         try { reference = JSON.parse(card.dataset.libraryReference || "{}"); } catch {}
         const resourceName = card.querySelector(".nexus-library-generic-item strong")?.textContent || "Recurso";
@@ -1405,6 +1425,9 @@ export function createLibraryApplicationClass({
         this._closeLibraryContextMenu = showLibraryContextMenu(event, [
           { label: "Copiar", action: () => setClipboard("copy") },
           { label: "Recortar", action: () => setClipboard("move") },
+          ...(reference.providerId === "nexus-library" && ["cards", "components", "groups"].includes(reference.collection)
+            ? [{ label: "Exportar card JSON", action: () => exportLibraryCard(reference) }]
+            : []),
           { label: "Criar atalho", disabled: Boolean(card.dataset.libraryShortcutId), action: async () => {
             const result = await promptLibraryValue("Criar atalho", [{ name: "name", label: "Nome do atalho", value: resourceName, maxLength: 80 }]);
             const name = String(result?.name ?? "").trim();
@@ -1710,6 +1733,22 @@ export function createLibraryApplicationClass({
           createToggle?.setAttribute("aria-expanded", "false");
           const action = button.dataset.libraryNewAction;
           try {
+            if (action === "card") {
+              const input = document.createElement("input");
+              input.type = "file";
+              input.accept = ".json,application/json";
+              input.hidden = true;
+              root.append(input);
+              input.addEventListener("change", async () => {
+                const file = input.files?.[0];
+                input.remove();
+                if (!file) return;
+                try { await importCardFile(file); }
+                catch (error) { notify("warn", "Não foi possível importar o card: " + error.message); }
+              }, { once: true });
+              input.click();
+              return;
+            }
             if (action === "asset") {
               const input = document.createElement("input");
               input.type = "file";
