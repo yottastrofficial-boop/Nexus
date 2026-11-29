@@ -35,7 +35,7 @@ const moduleLibrary = await game.nexus.library.registerModule({
 });
 ```
 
-O bridge cria uma pasta em **Biblioteca → Módulos → Magias** e subpastas declaradas. Cada recurso recebe `moduleId` e uma `libraryFolderId` padrão, salvo se o provedor já fornecer uma pasta. A pasta é organização pessoal; desregistrar o módulo remove somente seus provedores da sessão, nunca cards, pastas ou documentos do usuário.
+O bridge cria uma pasta em **Biblioteca → Módulos → Magias** e subpastas declaradas. Cada recurso recebe `moduleId` e uma `libraryFolderId` padrão, salvo se o provedor já fornecer uma pasta. A pasta é organização pessoal; desregistrar o módulo remove somente seus provedores da sessão, nunca cards, pastas ou documentos do usuário. Os cards importados ficam na coleção pessoal universal `cards`, aparecem no mesmo catálogo e podem ser organizados em qualquer pasta.
 
 O módulo também pode registrar mais de um provedor usando `moduleLibrary.registerProvider(provider)`, e obter as pastas com `moduleLibrary.getFolders()`. Para inserir recursos em uma pasta existente, use `game.nexus.library.getFolderId("Módulos/Magias/Cards/Magias")`.
 
@@ -54,7 +54,24 @@ const fileData = game.nexus.library.createCardPackage({
 });
 ```
 
-Use `game.nexus.library.parseCardPackage(json)` para validar um arquivo antes de apresentar a prévia de importação. O envelope valida versão, namespace, profundidade, tamanho e dados JSON simples. Não aceita funções nem executa HTML, JavaScript, macros ou comportamentos.
+Use `game.nexus.library.parseCardPackage(json)` para validar um arquivo antes de apresentar a prévia de importação. O envelope valida versão, namespace, profundidade, tamanho e dados JSON simples. Não aceita funções nem executa HTML, JavaScript, macros ou comportamentos. A Biblioteca permite importar o arquivo pelo menu **Importar card** ou arrastando o JSON para a área principal; exporte cards, componentes e grupos pelo menu de contexto do item.
+
+## Aplicação de cards de módulo
+
+Um módulo pode registrar um handler depois de registrar-se na Biblioteca:
+
+```js
+moduleLibrary.registerCardHandler({
+  cardType: "spell",
+  validate: (data, context) => isValidSpell(data),
+  apply: async ({ card, data, resource, sheet }) => {
+    // Aplicação específica do módulo; conteúdo do card permanece dado inerte.
+    return addSpellToActor(sheet.actor, data);
+  }
+});
+```
+
+O handler só é chamado quando a ação de inserir o card é solicitada. O NEXUS valida o card e delega a aplicação ao módulo confiável; não executa conteúdo recebido no JSON. `getCardHandler(moduleId, cardType)` permite consultar um handler registrado.
 
 ## Contratos para implementação gradual
 
@@ -69,4 +86,4 @@ Os provedores devem retornar metadados leves e não carregar mídia pesada duran
 
 ## Estado desta etapa
 
-A etapa inicial disponibiliza o bridge de registro de módulos, o formato portátil de card e o drop de componentes/grupos salvos no Canvas. A interface de exportação/importação individual e os adaptadores adicionais de origem/destino serão conectados em etapas posteriores, sem alterar o envelope ou criar janelas específicas por módulo.
+A etapa inicial disponibiliza o bridge de registro de módulos, o formato portátil de card, coleção universal de cards, importação/exportação individual em JSON, drop de arquivos para a Biblioteca e drag de componentes/grupos salvos para o Canvas. Permanecem para etapas posteriores o drag direto de componentes da ficha para a Biblioteca e adaptadores adicionais de origem/destino, sem alterar o envelope ou criar janelas específicas por módulo.
