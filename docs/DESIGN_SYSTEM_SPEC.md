@@ -14,7 +14,7 @@ O catálogo de presets é composto somente por:
 
 A biblioteca tipográfica nativa oferece somente pilhas seguras: Inter, System UI, serifada genérica e monoespaçada genérica. Não empacota fontes externas nem presume que famílias instaladas no computador estejam disponíveis em todos os clientes.
 
-O schema de perfil passa para `NEXUS-DESIGN/4`. Perfis de versões anteriores são normalizados para o padrão NEXUS, removendo da aparência ativa as antigas paletas, fontes e regras CSS. Entradas de tema antigas e fontes importadas antigas deixam de ser exibidas no catálogo; os registros persistidos são preservados nesta etapa para evitar exclusão irreversível e poderão ser limpos com uma migração explícita posterior.
+O schema de perfil passa para `NEXUS-DESIGN/4`. Perfis de versões anteriores são normalizados para o padrão NEXUS, removendo da aparência ativa as antigas paletas, fontes e regras CSS. Na primeira abertura da Biblioteca após a atualização, a migração `libraryThemeFontReset155` remove todos os registros da coleção pessoal de temas e os recursos tipográficos da coleção de estilos daquele usuário. Estilos que não sejam fontes e as demais coleções são preservados. A migração é idempotente e executada uma única vez por usuário.
 
 O Inspector apresenta uma amostra CSS derivada dos tokens do tema. A edição permanece no Estúdio de Aparência, na seção de personalização avançada. O CSS continua sujeito à allowlist, ao escopo de categoria e aos limites de `scripts/core/design-custom-css.js`; não é executado código importado.
 
