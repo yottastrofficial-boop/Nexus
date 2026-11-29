@@ -280,14 +280,14 @@ Pastas podem guardar uma aparência pessoal validada (cor hexadecimal e chave de
 
 O rótulo de interface **Conjuntos** representa os agrupamentos universais armazenados no campo compatível `collections`. Conjuntos relacionam referências; pastas organizam hierarquicamente. A ação futura de carregar um Conjunto exigirá validação de referências, permissões, prévia e confirmação explícita.
 
-A árvore oferece comandos para expandir ou recolher todos os ramos de uma só vez; a ação atualiza a preferência do usuário sem modificar a hierarquia.
 
+## Semântica de explorador de arquivos — taxonomia v4
 
-## Semântica de explorador de arquivos — taxonomia v3
-
+- A raiz exibe somente **Campanha**, **Sistema** e **Sistema +**. Favoritos e Recentes permanecem como visões transversais.
 - A pasta aberta lista recursos atribuídos diretamente a ela e suas subpastas imediatas. Recursos atribuídos a descendentes não são repetidos em cada ancestral.
 - A atribuição de pasta é metadado pessoal do usuário; não altera o documento de origem do Foundry nem o move no diretório nativo.
 - O Inspector distingue a pasta de origem do documento e a localização pessoal da Biblioteca. A localização pessoal é resolvida pelo ID persistido e exibida como caminho hierárquico.
 - Arrastar um cartão que pertence à seleção transporta a seleção completa; o destino aplica todas as atribuições em uma única atualização. Arrastar um cartão não selecionado move somente esse recurso.
-- A migração versionada v3 reposiciona Fontes em Assets globais, mantém Temas em NEXUS/Aparência e cria Automações e Códigos em Macros. IDs estáveis e atribuições existentes são preservados.
-- Todas as pastas expansíveis começam recolhidas após a migração; a expansão/recolhimento continua disponível individualmente.
+- Temas e Fontes são organizados em Sistema/Aparência. Mídias de campanha ficam em Campanha/Mídias; animações e efeitos são categorias previstas, sem implicar suporte de edição ou reprodução já implementado.
+- A migração v4 remapeia IDs antigos para as categorias correspondentes, preservando IDs estáveis quando possível e sem mover documentos nativos ou arquivos físicos.
+- Todas as pastas expansíveis começam recolhidas após a migração; a expansão/recolhimento individual continua disponível.
