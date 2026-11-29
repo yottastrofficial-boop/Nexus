@@ -151,7 +151,7 @@ assert.match(libraryTemplate, /data-library-new-action="card"/,
   "The Library must offer a direct portable-card import action.");
 assert.match(libraryApplication, /importCardPackage/);
 assert.match(libraryApplication, /exportLibraryCard/);
-assert.match(libraryApplication, /application\\/x-nexus-card/,
+assert.match(libraryApplication, /application\/x-nexus-card/,
   "The Library must accept portable cards dragged from compatible NEXUS interfaces.");
 
 
