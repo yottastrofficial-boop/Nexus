@@ -1,0 +1,55 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createSheetLibraryDragPayload } from "../scripts/sheets/library-sheet-drag-transfer.js";
+
+const types = { text: { label: "Texto" }, image: { label: "Imagem" } };
+
+test("component drag serializes reusable settings without sheet identity or coordinates", () => {
+  const payload = createSheetLibraryDragPayload({
+    layout: { components: [{ id: "c-1", type: "text", customLabel: "Meu Card", x: 45, y: 90, z: 2, stackOrder: 4, w: 200, h: 80, text: "Conteúdo" }] },
+    componentId: "c-1",
+    componentTypes: types
+  });
+  assert.equal(payload.format, "NEXUS-SHEET-RESOURCE");
+  assert.equal(payload.items[0].kind, "component");
+  assert.equal(payload.items[0].name, "Meu Card");
+  assert.equal(payload.items[0].settings.id, undefined);
+  assert.equal(payload.items[0].settings.x, undefined);
+  assert.equal(payload.items[0].settings.w, 200);
+});
+
+test("dragging a member of a selected group exports the full nested composition", () => {
+  const layout = {
+    components: [
+      { id: "c-1", type: "text", x: 30, y: 40, w: 100, h: 40, text: "A" },
+      { id: "c-2", type: "text", x: 140, y: 80, w: 100, h: 40, text: "B" }
+    ],
+    groups: [
+      { id: "g-1", name: "Grupo", parentGroupId: "", componentIds: ["c-1"], x: 30, y: 40, w: 210, h: 80 },
+      { id: "g-2", name: "Subgrupo", parentGroupId: "g-1", componentIds: ["c-2"], x: 140, y: 80, w: 100, h: 40 }
+    ]
+  };
+  const hierarchy = {
+    descendants: new Map([["g-1", ["c-1", "c-2"]]]),
+    parentById: new Map([["g-1", ""], ["g-2", "g-1"]])
+  };
+  const payload = createSheetLibraryDragPayload({
+    layout, componentId: "c-1", selectedGroupId: "g-1", hierarchy, componentTypes: types
+  });
+  const group = payload.items[0];
+  assert.equal(group.kind, "group");
+  assert.equal(group.components.length, 2);
+  assert.equal(group.components[0].x, 0);
+  assert.equal(group.components[0].y, 0);
+  assert.equal(group.groups[0].parentGroupId, "");
+  assert.equal(group.groups[1].parentGroupId, "g-1");
+  assert.equal(group.components[0].id, undefined);
+});
+
+test("drag payload rejects prototype keys and missing component IDs", () => {
+  assert.throws(() => createSheetLibraryDragPayload({
+    layout: { components: [{ id: "c-1", type: "text", constructor: "bad" }] },
+    componentId: "c-1", componentTypes: types
+  }), /chave proibida/i);
+  assert.equal(createSheetLibraryDragPayload({ layout: { components: [] }, componentId: "missing", componentTypes: types }), null);
+});
