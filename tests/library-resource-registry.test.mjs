@@ -5,7 +5,7 @@ import {
   createFoundryLibraryProvider,
   createDefaultLibraryResourceRegistry
 } from "../scripts/core/library-resource-registry.js";
-import { createEmptyNexusLibraryStore, updateNexusLibraryStore } from "../scripts/core/library-store.js";
+import { createEmptyNexusLibraryStore, updateNexusLibraryStore, resetNexusThemeAndFontResources } from "../scripts/core/library-store.js";
 
 const hookListeners = new Map();
 globalThis.Hooks = {
@@ -53,6 +53,7 @@ store.collections.behaviors.push({
 const user = {
   libraryStore: store,
   getFlag(scope, key) {
+    if (scope === "nexus" && key === "libraryThemeFontReset155") return true;
     return scope === "nexus" && key === "libraryStore" ? this.libraryStore : undefined;
   },
   async setFlag(scope, key, value) {
@@ -60,6 +61,27 @@ const user = {
     return value;
   }
 };
+
+
+// The first user-library load removes all previous theme profiles and font resources once.
+{
+  const resetStore = createEmptyNexusLibraryStore();
+  resetStore.collections.themes.push({ id: "old-theme", kind: "design-profile", profile: { schemaVersion: 4 } });
+  resetStore.collections.styles.push(
+    { id: "old-font", type: "font", fontFamily: "Old Font" },
+    { id: "kept-style", type: "style", name: "Estilo preservado" }
+  );
+  const flags = new Map([["libraryStore", resetStore]]);
+  const resetUser = {
+    getFlag(scope, key) { return scope === "nexus" ? (key === "libraryStore" ? flags.get(key) : flags.get(key)) : undefined; },
+    async setFlag(scope, key, value) { if (scope === "nexus") flags.set(key, value); return value; }
+  };
+  assert.equal(await resetNexusThemeAndFontResources(resetUser), true);
+  assert.equal(flags.get("libraryStore").collections.themes.length, 0);
+  assert.deepEqual(flags.get("libraryStore").collections.styles.map(entry => entry.id), ["kept-style"]);
+  assert.equal(flags.get("libraryThemeFontReset155"), true);
+  assert.equal(await resetNexusThemeAndFontResources(resetUser), false, "The cleanup must run only once per user.");
+}
 
 const nexusProvider = createNexusLibraryProvider({
   getUser: () => user,
