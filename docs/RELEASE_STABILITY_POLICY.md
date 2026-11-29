@@ -2,7 +2,7 @@
 
 A versão 1.0.0.160 corrige o Estúdio, o roteamento de temas/fontes/estilos, a consulta de recursos por pasta, as operações de mover e a distinção/removibilidade de atalhos; também evita apagar dados pessoais de temas/fontes durante a inicialização.
 
-- `system.json` e `manifest.json` da candidata declaram 1.0.0.160 e apontam para o pacote correspondente.
+- `system.json` e `manifest.json` da versão em desenvolvimento declaram 1.0.0.160 e apontam para o pacote correspondente.
 - A versão estável continua 1.0.0.159 até a confirmação do asset `nexus.zip` da 1.0.0.160 pelo workflow oficial.
 - Não promover o checkpoint funcional confirmado: permanece em 1.0.0.70 até validação real no cliente Foundry.
 - Compatibilidade declarada: mínimo Foundry 14, verified 14.360; inspeção funcional no cliente Foundry continua manual.
