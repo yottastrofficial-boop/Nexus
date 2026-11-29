@@ -19,6 +19,7 @@ O catálogo não implementa os componentes. A inserção depende do registro e d
 - **Básicos:** token e indicador de recurso genérico;
 - **Elementos:** texto, valor vinculado, campo editável, imagem, anotações, medidor, tabela e estruturas;
 - **Pré-configurados:** elementos da ficha com configurações iniciais úteis;
-- **Temas:** paletas visuais aplicáveis à ficha.
+- **Temas:** padrão NEXUS, sete temas cromáticos e quatro temas de estilo; perfis antigos de schema anterior deixam de ser exibidos.
+- **Fontes:** pilhas padrão NEXUS (Inter, System UI, serifada e monoespaçada); fontes importadas antigas deixam de ser exibidas nesta revisão.
 
-A Biblioteca oferece busca global, filtro dinâmico por etiquetas, visões universais de itens salvos/favoritos/recentes, pastas pessoais livres ou vinculadas a uma coleção, cartões padronizados em grade/lista e Inspector contextual. O Inspector permite editar metadados, duplicar e excluir itens salvos com proteção de dependências. A visão universal agrega dados sem alterar seu tipo semântico; inserção/aplicação de alguns tipos permanece nas áreas especializadas. A validação visual e funcional no Foundry VTT 14 build 360 continua necessária.
+A Biblioteca oferece busca global, filtro dinâmico por etiquetas, visões universais de itens salvos/favoritos/recentes; a estrela é exibida na Lista e no Inspector, não nos cards em grade, pastas pessoais livres ou vinculadas a uma coleção, cartões padronizados em grade/lista e Inspector contextual. O Inspector permite editar metadados, duplicar e excluir itens salvos com proteção de dependências. A visão universal agrega dados sem alterar seu tipo semântico; inserção/aplicação de alguns tipos permanece nas áreas especializadas. A validação visual e funcional no Foundry VTT 14 build 360 continua necessária.
