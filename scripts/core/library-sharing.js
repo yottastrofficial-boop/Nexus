@@ -418,6 +418,7 @@ export function createNexusLibraryBackup(snapshot = {}, componentTypes = []) {
       const parsed = parseNexusSharePackage(createNexusSharePackage("group", entry, componentTypes), componentTypes);
       return { sourceId: String(entry.sourceId ?? entry.id ?? ""), name: parsed.name, groupSettings: parsed.payload.groupSettings, components: parsed.payload.components, groups: parsed.payload.groups };
     }),
+    cards: sanitizeJsonValue(Array.isArray(snapshot.cards) ? snapshot.cards : []),
     layouts: (Array.isArray(snapshot.layouts) ? snapshot.layouts : []).map(entry => {
       const parsed = parseNexusSharePackage(createNexusSharePackage("layout", entry, componentTypes), componentTypes);
       return { sourceId: String(entry.sourceId ?? entry.id ?? ""), name: parsed.name, layout: parsed.payload };
@@ -434,7 +435,7 @@ export function createNexusLibraryBackup(snapshot = {}, componentTypes = []) {
     functions: sanitizeJsonValue(Array.isArray(snapshot.functions) ? snapshot.functions : [])
   };
   if (collections.components.length > 200 || collections.groups.length > 100 || collections.layouts.length > 100 ||
-      collections.assets.length > 200 || Object.keys(collections.themes).length > 100 || collections.flows.length > 200 ||
+      collections.cards.length > 1000 || collections.assets.length > 200 || Object.keys(collections.themes).length > 100 || collections.flows.length > 200 ||
       collections.templates.length > 100 || collections.media.length > 200 || collections.styles.length > 200 ||
       collections.properties.length > 200 || collections.rules.length > 200 ||
       collections.behaviors.length > 200 || collections.functions.length > 200) {
@@ -496,6 +497,7 @@ export function parseNexusLibraryBackup(code, componentTypes = []) {
     name: raw.name,
     components: Array.isArray(data.components) ? data.components : [],
     groups: Array.isArray(data.groups) ? data.groups : [],
+    cards: Array.isArray(data.cards) ? data.cards : [],
     layouts: Array.isArray(data.layouts) ? data.layouts : [],
     assets: Array.isArray(data.assets) ? data.assets : [],
     themes: data.themes && typeof data.themes === "object" ? data.themes : {},
