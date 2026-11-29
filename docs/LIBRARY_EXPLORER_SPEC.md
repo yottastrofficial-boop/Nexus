@@ -238,3 +238,16 @@ A implementação atual não possui `styles/nexus-library-ui-contract.css`. Os e
 - O estado visual selecionado é explícito e consistente: a aba ativa usa o tratamento de destaque; a inativa usa superfície neutra.
 
 Esta hierarquia e os tokens da prévia são contratos para futuras adições, evitando que cada recurso redefina a pesquisa, as abas, o espaçamento ou a estrutura de apresentação.
+
+
+## Pré-visualizações adaptativas — 1.0.0.152
+
+O Explorer escolhe a apresentação pela família do recurso, não por um palco HTML universal:
+
+- **Fontes:** o espécime é renderizado diretamente dentro da área do cartão. O tamanho do glifo principal acompanha a dimensão Pequeno/Médio/Grande; amostras secundárias desaparecem no modo Pequeno e na Lista.
+- **Temas:** continuam usando a mini-janela abstrata, dimensionada proporcionalmente por `createLibraryPreviewFrame`.
+- **Ícones:** glifos e SVG usam a maior área segura do cartão, com proporção preservada.
+- **Imagens e mídia:** continuam em `object-fit: contain`, com largura e altura adaptadas ao cartão.
+- **Recursos tipados:** continuam usando a representação semântica ou o ícone de fallback; conteúdo importado não é executado.
+
+A estratégia usa CSS e DOM nativos do navegador. Não adiciona biblioteca de captura HTML, renderização raster persistente, cache ou dependência externa. `ResizeObserver` fica reservado para casos em que medições reais demonstrem que o CSS responsivo não é suficiente.
