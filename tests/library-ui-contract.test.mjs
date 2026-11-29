@@ -60,11 +60,13 @@ assert.ok(libraryPreferences.includes("if (folder.isDefault) throw new Error") &
   libraryPreferences.includes("removeLibraryResourceReferences"),
   "Default folders must be protected in the preference layer and resource deletion must clean all references.");
 assert.ok(catalogExplorer.includes("nexus-library-shortcut-badge") &&
-  catalogExplorer.includes('fa-solid fa-link') &&
-  !catalogExplorer.includes("nexus-library-shortcut-remove") &&
+  catalogExplorer.includes('badge.textContent = "↗"') &&
+  !catalogExplorer.includes('fa-solid fa-link') &&
+  !libraryTemplate.includes("data-library-app-shortcuts") &&
+  !libraryApplication.includes("refreshShortcuts") &&
   libraryApplication.includes("Remover atalho") &&
   libraryApplication.includes("removeLibraryShortcut"),
-  "Shortcuts must use one Explorer-style link glyph and remain removable without deleting their source.");
+  "Shortcuts must appear in their assigned folders with a small arrow overlay, not a separate shortcut view.");
 assert.ok(catalogExplorer.includes("getSelectedResources") && libraryApplication.includes("getSelectedResourceEntries") &&
   libraryApplication.includes("pasteClipboardInto") && libraryApplication.includes("selectAllVisible") &&
   libraryApplication.includes('event.key === "Delete"'),
@@ -122,6 +124,10 @@ assert.match(catalogExplorer, /setData\("text\/plain", nativeData\)/,
   "Native Foundry documents must use the standard UUID drag contract.");
 assert.match(actorListeners, /_addSavedLibraryComponent\(payload\.entryId, \{\}, position\)/,
   "Saved components must be insertable by dropping directly onto the Canvas.");
+assert.match(actorListeners, /\["components", "groups"\]/,
+  "Library drag-and-drop must accept saved group compositions as well as individual components.");
+assert.match(actorSheet, /_addSavedGroupToCanvas\(groupId, overrides = \{}, position = null\)/,
+  "Saved groups must preserve their composition while being placed at the drop coordinates.");
 assert.match(actorListeners, /nexusLibraryCanvasDropBound/,
   "Canvas drop listeners must be bound once per rendered sheet root.");
 assert.match(actorSheet, /position: \{ width: 1100, height: 920 \}/,
