@@ -4,7 +4,7 @@ A candidata 1.0.0.156 integra a taxonomia enxuta da Biblioteca, a migração ver
 
 ## Versão candidata — 1.0.0.156
 
-A versão 1.0.0.156 é candidata à publicação. A versão 1.0.0.155 permanece a release estável instalada pelo manifesto até o workflow confirmar o pacote `nexus.zip` da 1.0.0.156.
+**Versão 1.0.0.156** é a versão candidata integrada à main; aguarda confirmação do workflow de publicação. A versão 1.0.0.155 permanece a release estável instalada pelo manifesto até o workflow confirmar o pacote `nexus.zip` da 1.0.0.156.
 
 ## Atualização publicada — 1.0.0.155
 
