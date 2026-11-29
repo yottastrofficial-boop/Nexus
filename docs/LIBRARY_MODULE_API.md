@@ -41,6 +41,8 @@ const unregister = game.nexus.library.registerModule({
 
 ## Cards e intercâmbio
 
+Recursos pessoais do núcleo (componentes/cards, grupos e layouts) podem ser exportados individualmente pelo menu contextual do item e importados pelo comando **Novo → Importar card, grupo ou layout**. O pacote interoperável do núcleo usa `NEXUS-PACK/1`; a importação valida o schema, mostra uma confirmação e cria um novo registro, sem sobrescrever o item existente. O backup completo da Biblioteca continua separado.
+
 O contrato de card define conteúdo estruturado como dados, não como HTML ou código executável. Cada tipo fornece \`validate(data)\` e pode opcionalmente fornecer \`serialize(data)\` e \`deserialize(data)\`.
 
 A exportação individual usa o formato \`NEXUS-CARD/1\`. O arquivo registra módulo, tipo, versão do tipo, nome, metadados e payload validado. \`game.nexus.library.exportCard({ type, name, data, metadata })\` exporta; \`game.nexus.library.parseCard(text)\` valida e retorna uma estrutura inerte. A importação para um destino real deve passar pelo adaptador do módulo e pela prévia/confirmacão de transferência.
