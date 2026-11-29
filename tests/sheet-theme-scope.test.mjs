@@ -17,12 +17,12 @@ const env = (effective, active = true) => ({
   design: effective ? { getEffectiveTheme: () => effective } : undefined,
   root: { classList: { contains: name => active && name === "nexus-design-system" } }
 });
-const GLOBAL_LIGHT = { theme: "light", allowPlayerOverrides: true };
+const GLOBAL_LIGHT = { theme: "color-yellow", allowPlayerOverrides: true };
 const defaultLayout = () => ({ ...structuredClone(DEFAULT_LAYOUT), ...structuredClone(THEME_PALETTES["nexus-dark"]) });
 
 // --- customization detection -------------------------------------------------
 assert.equal(isLayoutThemeCustomized(defaultLayout()), false, "Saved defaults are not a customization.");
-assert.equal(isLayoutThemeCustomized({ ...defaultLayout(), theme: "light" }), true);
+assert.equal(isLayoutThemeCustomized({ ...defaultLayout(), theme: "color-yellow" }), true);
 assert.equal(isLayoutThemeCustomized({ ...defaultLayout(), accentColor: "#ff0000" }), true);
 assert.equal(isLayoutThemeCustomized({ ...defaultLayout(), customThemeId: "abc" }), true);
 assert.equal(isLayoutThemeCustomized({ ...defaultLayout(), cardColor: THEME_PALETTES["nexus-dark"].cardColor.toUpperCase() }), false,
@@ -44,7 +44,7 @@ applyScopedTheme(sheet, { ...defaultLayout(), theme: "midnight" }, { colors: tru
 assert.ok(sheet.props.size > 5, "Local mode writes the sheet tokens.");
 applyScopedTheme(sheet, defaultLayout(), { colors: true }, env(GLOBAL_LIGHT));
 assert.equal(sheet.props.size, 0, "Following the global profile must leave no inline token on the sheet.");
-assert.equal(sheet.dataset.theme, "light", "Legacy [data-theme] selectors must follow the global preset.");
+assert.equal(sheet.dataset.theme, "color-yellow", "Legacy [data-theme] selectors must follow the global preset.");
 
 // --- customized sheet still wins locally; policy can override it ------------
 const custom = element();
@@ -86,7 +86,7 @@ const createWorld = (initial = {}) => {
 
 // Policy: campaign allows -> forbids -> allows again, with the sheet re-scoping on each announcement.
 {
-  const world = createWorld({ designWorldTheme: "light" });
+  const world = createWorld({ designWorldTheme: "color-yellow" });
   const sheetEl = element();
   const layout = { ...defaultLayout(), accentColor: "#ff0000" };
   const rescope = () => applyScopedTheme(sheetEl, layout, { colors: true }, world.environment);
@@ -95,7 +95,7 @@ const createWorld = (initial = {}) => {
   assert.equal(sheetEl.props.get("--nexus-accent-color"), "#ff0000", "Customized sheet keeps its local accent while overrides are allowed.");
   world.change("designAllowPlayerOverrides", false);
   assert.equal(sheetEl.props.size, 0, "Forbidding individual themes must clear local tokens on the open sheet.");
-  assert.equal(sheetEl.dataset.theme, "light", "Cleared sheet follows the campaign preset.");
+  assert.equal(sheetEl.dataset.theme, "color-yellow", "Cleared sheet follows the campaign preset.");
   world.change("designAllowPlayerOverrides", true);
   assert.equal(sheetEl.props.get("--nexus-accent-color"), "#ff0000", "Re-enabling the policy restores the customization.");
 }
@@ -109,8 +109,8 @@ const createWorld = (initial = {}) => {
   rescope();
   assert.equal(sheetEl.dataset.theme, "nexus-dark");
   assert.equal(sheetEl.props.size, 0);
-  world.change("designWorldTheme", "light");
-  assert.equal(sheetEl.dataset.theme, "light", "Legacy [data-theme] selectors follow the new profile live.");
+  world.change("designWorldTheme", "color-yellow");
+  assert.equal(sheetEl.dataset.theme, "color-yellow", "Legacy [data-theme] selectors follow the new profile live.");
   assert.equal(sheetEl.props.size, 0, "Following sheets never hold inline tokens.");
 }
 
@@ -153,7 +153,7 @@ console.log("NEXUS sheet theme scope: OK");
 // --- legacy light-theme rules must not hard-code colors (they would ignore custom profiles) ---
 {
   const legacy = read("../styles/nexus-v1.0.0.css").replace(/\/\*[\s\S]*?\*\//g, "");
-  const lightRules = [...legacy.matchAll(/([^{}]*data-theme="light"[^{}]*)\{([^{}]*)\}/g)];
+  const lightRules = [...legacy.matchAll(/([^{}]*data-theme="color-yellow"[^{}]*)\{([^{}]*)\}/g)];
   assert.ok(lightRules.length >= 4, "The legacy light-theme rules must still exist.");
   for (const [, selector, body] of lightRules) {
     for (const declaration of body.split(";").filter(part => /^\s*(color|background|border-color)\s*:/.test(part))) {
