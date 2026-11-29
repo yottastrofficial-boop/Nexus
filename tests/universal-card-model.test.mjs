@@ -17,6 +17,9 @@ test("creates one generic card model for different content families", () => {
   assert.equal(actor.reference.id,"Actor.abc123");
   assert.equal(actor.icon,"fa-solid fa-user");
   assert.equal(audio.reference.collection,"media");
+  const builtin = normalizeUniversalCardReference({ providerId:"nexus-library", id:"asset-1", builtin:"asset", key:"asset-1" });
+  assert.equal(builtin.builtin,"asset");
+  assert.equal(builtin.key,"asset-1");
   assert.equal(audio.icon,"fa-solid fa-photo-film");
   assert.equal(audio.capabilities.includes("play"),true);
 });
