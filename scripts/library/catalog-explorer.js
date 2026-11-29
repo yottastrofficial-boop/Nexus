@@ -96,10 +96,13 @@ export function createLibraryResourceDragPayload(resources) {
     const separator = key.indexOf(":");
     if (separator <= 0 || separator === key.length - 1) continue;
     entries.set(key, {
+      format: "NEXUS-LIBRARY-DRAG/1",
       providerId: resource.providerId,
       collection: key.slice(0, separator),
       entryId: key.slice(separator + 1),
       reference: resource.reference,
+      moduleId: String(resource.moduleId ?? resource.reference?.moduleId ?? ""),
+      cardType: String(resource.cardType ?? resource.type ?? ""),
       kind: resource.kind,
       type: resource.type,
       name: resource.name,
