@@ -522,7 +522,9 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
       (!requestedIds.size || requestedIds.has(resource.id)) &&
       (!requestedTags.length || requestedTags.every(tag => resource.tags.some(value => value.toLocaleLowerCase() === tag))) &&
       (origin === "all" || resource.origin === origin) &&
-      (!libraryFolderId || resource.libraryFolderId === libraryFolderId) &&
+      // Explicit personal assignments/shortcuts override a resource's default
+      // destination, so referenced items must still be returned from that folder.
+      (!libraryFolderId || requestedIds.has(resource.id) || resource.libraryFolderId === libraryFolderId) &&
       (kind === "all" || resource.kind === kind) &&
       (type === "all" || resource.type === type) &&
       matchesText(resource, search)
