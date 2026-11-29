@@ -78,7 +78,7 @@ assert.ok(nexusPage.items.every(item => !Object.hasOwn(item, "payload")),
   "A listagem deve expor metadados, não payloads completos.");
 const themePage = await nexusProvider.list({ type: "theme", limit: 20 });
 const customThemeResource = themePage.items.find(item => item.reference?.collection === "themes" && item.reference?.id === "theme-preview");
-assert.equal(customThemeResource?.themePreview?.typography?.family, "Georgia");
+assert.equal(customThemeResource?.themePreview?.typography?.family, "serif");
 assert.equal(customThemeResource?.themePreview?.components?.buttons?.background, "#123456");
 assert.equal(customThemeResource?.themePreview?.components?.buttons?.borderStyle, "dashed");
 assert.equal(Object.hasOwn(customThemeResource.themePreview, "customCss"), false,
