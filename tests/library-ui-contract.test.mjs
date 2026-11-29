@@ -122,8 +122,10 @@ assert.match(catalogExplorer, /application\/x-nexus-library-resource/,
   "Library cards must preserve the NEXUS transfer payload.");
 assert.match(catalogExplorer, /setData\("text\/plain", nativeData\)/,
   "Native Foundry documents must use the standard UUID drag contract.");
-assert.match(actorListeners, /_addSavedLibraryComponent\(payload\.entryId, \{\}, position\)/,
+assert.match(actorListeners, /_addSavedLibraryComponent\(entry\.entryId, \{\}, position\)/,
   "Saved components must be insertable by dropping directly onto the Canvas.");
+assert.match(actorListeners, /_addSavedGroupToCanvas\(entry\.entryId, \{\}, position\)/,
+  "Saved groups must be insertable by dropping directly onto the Canvas.");
 assert.match(actorListeners, /nexusLibraryCanvasDropBound/,
   "Canvas drop listeners must be bound once per rendered sheet root.");
 assert.match(actorSheet, /position: \{ width: 1100, height: 920 \}/,
