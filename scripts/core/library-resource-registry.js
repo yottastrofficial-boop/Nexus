@@ -519,7 +519,7 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
     const search = cleanText(query, 240);
     const requestedTags = Array.isArray(tags) ? tags.map(value => String(value).toLocaleLowerCase()) : [];
     const filtered = resources.filter(resource =>
-      (!requestedIds.size || requestedIds.has(resource.id)) &&
+      (!requestedIds.size || requestedIds.has(resource.id) || (libraryFolderId && resource.libraryFolderId === libraryFolderId)) &&
       (!requestedTags.length || requestedTags.every(tag => resource.tags.some(value => value.toLocaleLowerCase() === tag))) &&
       (origin === "all" || resource.origin === origin) &&
       // Explicit personal assignments/shortcuts override a resource's default
