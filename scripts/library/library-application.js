@@ -3,6 +3,7 @@ import { createLogicAssetEditor } from "./logic-editors.js";
 import { createLibraryThemeApplicationAdapter } from "./theme-inspector.js";
 import { createLibraryFolder, normalizeLibraryPreferences, ensureLibraryDefaultFolders, renameLibraryFolder, removeLibraryFolder, moveLibraryFolder, duplicateLibraryFolderTree, assignLibraryEntryFolder, createLibraryCollection, renameLibraryCollection, removeLibraryCollection, createLibraryShortcut, removeLibraryShortcut, moveLibraryShortcut, renameLibraryShortcut, moveLibraryEntryToRoot, removeLibraryResourceReferences, updateLibraryFolderAppearance, resetLibraryFolderAppearance, setLibraryFolderCollapsed } from "../core/library-preferences.js";
 import { updateNexusLibraryCollection } from "../core/library-store.js";
+import { createNexusCardPackage, parseNexusCardPackage } from "../core/library-card-package.js";
 import { createLibraryTabManager } from "./library-tab-manager.js";
 
 const LIBRARY_FOLDER_ICON_CLASSES = Object.freeze({
@@ -795,6 +796,75 @@ export function createLibraryApplicationClass({
       });
       renderChrome();
       const notify = (method, message) => globalThis.ui?.notifications?.[method]?.(message);
+      const importCardFile = async file => {
+        if (!file) return false;
+        if (file.size > 2 * 1024 * 1024) throw new Error("O arquivo do card excede 2 MB.");
+        const packageData = parseNexusCardPackage(await file.text());
+        const card = packageData.card;
+        const handler = globalThis.game?.nexus?.library?.getCardHandler?.(card.moduleId, card.type);
+        if (typeof handler?.validate === "function" && await handler.validate(card.data, { card }) !== true) {
+          throw new Error("O módulo de destino recusou a validação deste card.");
+        }
+        const accepted = await confirmLibraryAction(
+          "Importar card",
+          "<p>Importar <strong>" + Handlebars.escapeExpression(card.name) + "</strong>?</p>" +
+          "<p>Módulo: " + Handlebars.escapeExpression(card.moduleId) +
+          " · Tipo: " + Handlebars.escapeExpression(card.type) + "</p>" +
+          "<p>O conteúdo será salvo como card da Biblioteca. Nenhum script ou macro será executado.</p>"
+        );
+        if (!accepted) return false;
+        const moduleRecord = globalThis.game?.nexus?.library?.getModules?.().find(item => item.id === card.moduleId);
+        const targetFolder = this._state.folder || moduleRecord?.folderId || "nexus-base-nexus-componentes";
+        const id = globalThis.foundry?.utils?.randomID?.(10) ?? "card-" + Date.now().toString(36);
+        const entry = {
+          id, sourceId: card.id, moduleId: card.moduleId, cardType: card.type,
+          name: card.name, data: card.data, metadata: card.metadata,
+          libraryFolderId: targetFolder,
+          tags: Array.isArray(card.metadata?.tags) ? card.metadata.tags.slice(0, 20) : []
+        };
+        await updateNexusLibraryCollection(globalThis.game?.user, "cards", entries => {
+          if (entries.length >= 1000) throw new Error("A coleção de cards atingiu o limite de 1000 itens.");
+          entries.push(entry);
+          return entries;
+        });
+        refreshFolders();
+        await render();
+        notify("info", "Card importado para a Biblioteca.");
+        return true;
+      };
+      const exportLibraryCard = async reference => {
+        const resolved = await this._registry.resolve(reference);
+        if (!resolved) throw new Error("O card não está mais disponível.");
+        let moduleId = "nexus", cardType = String(reference.collection ?? "resource"), data = resolved;
+        let name = String(resolved.name ?? resolved.label ?? resolved.title ?? "Card NEXUS");
+        let metadata = resolved.metadata ?? {};
+        if (reference.collection === "cards") {
+          moduleId = String(resolved.moduleId ?? "nexus");
+          cardType = String(resolved.cardType ?? resolved.type ?? "card");
+          data = resolved.data ?? {};
+          name = String(resolved.name ?? name);
+        } else if (reference.collection === "components") {
+          cardType = "component";
+          name = String(resolved.label ?? name);
+        } else if (reference.collection === "groups") {
+          cardType = "group";
+          name = String(resolved.name ?? name);
+        }
+        const portable = createNexusCardPackage({
+          id: String(resolved.sourceId ?? resolved.id ?? reference.id),
+          moduleId, cardType, name, data, metadata
+        });
+        const blob = new Blob([JSON.stringify(portable, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = (name.replace(/[^a-z0-9_-]+/gi, "-").replace(/^-|-$/g, "").slice(0, 80) || "nexus-card") + ".nexus-card.json";
+        document.body.append(anchor);
+        anchor.click();
+        anchor.remove();
+        URL.revokeObjectURL(url);
+        notify("info", "Card exportado em JSON.");
+      };
       container.addEventListener("nexus-library-remove-shortcut", async event => {
         const shortcutId = String(event.detail?.shortcutId ?? "");
         if (!shortcutId) return;
