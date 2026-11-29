@@ -5,7 +5,7 @@
  * about Actor sheets, Canvas components, or the persistence implementation.
  * The caller supplies the registry and user-preference callbacks.
  */
-import { toggleLibraryCollectionResource } from "../core/library-preferences.js";
+import { toggleLibraryCollectionResource, removeLibraryResourceReferences } from "../core/library-preferences.js";
 import { getLibraryDesignProfilePreviewModel } from "./theme-inspector.js";
 import { createLibraryPreviewFrame, getLibraryPreviewRenderer } from "./preview-renderer.js";
 
@@ -1692,17 +1692,7 @@ export function createLibraryCatalogExplorer({
         try {
           await registry.executeAction(action.id, resource.reference, resource);
           if (action.id === "delete") {
-            await savePreferences(current => {
-              const assignments = { ...current.assignments };
-              delete assignments[key];
-              return {
-                ...current,
-                assignments,
-                favorites: current.favorites.filter(item => item !== key),
-                recent: current.recent.filter(item => item !== key),
-                collections: current.collections.map(collection => ({ ...collection, resources: collection.resources.filter(item => item !== key) }))
-              };
-            });
+            await savePreferences(current => removeLibraryResourceReferences(current, [key]));
           }
           await render();
         } catch (error) {
