@@ -125,6 +125,8 @@ Hooks.once("init", () => {
   game.nexus.library.registerModule = options => libraryModules.registerModule(options);
   game.nexus.library.unregisterModule = id => libraryModules.unregisterModule(id);
   game.nexus.library.getModules = () => libraryModules.getModules();
+  game.nexus.library.registerCardHandler = handler => libraryModules.registerCardHandler(handler);
+  game.nexus.library.getCardHandler = (moduleId, cardType) => libraryModules.getCardHandler(moduleId, cardType);
   // Every module can use the same safe, versioned portable-card envelope.
   game.nexus.library.createCardPackage = options => createNexusCardPackage(options);
   game.nexus.library.parseCardPackage = (input, limits) => parseNexusCardPackage(input, limits);
