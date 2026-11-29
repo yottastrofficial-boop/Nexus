@@ -7,7 +7,8 @@ import {
   NEXUS_LIBRARY_COLLECTIONS,
   getLegacyNexusLibraryFlags,
   readNexusLibraryStore,
-  updateNexusLibraryStore
+  updateNexusLibraryStore,
+  resetNexusThemeAndFontResources
 } from "./library-store.js";
 /**
  * NEXUS Universal Library Resource Registry.
@@ -360,6 +361,7 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
 
   const getCollections = async user => {
     if (!user) return {};
+    await resetNexusThemeAndFontResources(user);
     const canonical = user.getFlag?.("nexus", "libraryStore");
     if (canonical?.collections && typeof canonical.collections === "object" &&
         Number(canonical.schemaVersion ?? 1) <= 2) return canonical.collections;
