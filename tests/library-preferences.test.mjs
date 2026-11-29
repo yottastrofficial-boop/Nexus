@@ -24,7 +24,8 @@ import {
   updateLibraryFolderAppearance,
   resetLibraryFolderAppearance,
   setLibraryFolderCollapsed,
-  removeLibraryResourceReferences
+  removeLibraryResourceReferences,
+  getLibraryFolderIdByPath
 } from "../scripts/core/library-preferences.js";
 
 test("pastas universais podem ser criadas, renomeadas e removidas sem apagar recursos", () => {
@@ -217,6 +218,19 @@ test("migração da taxonomia preserva pastas pessoais e redireciona recursos le
   assert.deepEqual(migrated.recent, ["media:campaign-track"]);
   assert.deepEqual(migrated.collections[0].resources, ["media:campaign-track"]);
   assert.equal(ensureLibraryDefaultFolders(migrated).folders.length, migrated.folders.length);
+});
+
+test("módulos podem localizar pastas canônicas por caminho estável", () => {
+  const seeded = ensureLibraryDefaultFolders(createEmptyLibraryPreferences());
+  assert.equal(
+    getLibraryFolderIdByPath(seeded, "Biblioteca/Campanha/Itens/Características/Classes"),
+    "nexus-base-itens-classes"
+  );
+  assert.equal(
+    getLibraryFolderIdByPath(seeded, ["Sistema", "Aparência", "Temas"]),
+    "nexus-base-nexus-temas"
+  );
+  assert.equal(getLibraryFolderIdByPath(seeded, "Sistema +/Módulos"), "");
 });
 
 test("pastas padrão não podem ser renomeadas, movidas ou excluídas", () => {
