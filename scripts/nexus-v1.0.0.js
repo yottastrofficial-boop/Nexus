@@ -19,6 +19,7 @@ import { createLibraryApplicationClass } from "./library/library-application.js"
 import { normalizeLibraryPreferences, getLibraryFolderIdByPath, updateLibraryPreferences } from "./core/library-preferences.js";
 import { createLibraryBackupService } from "./library/library-backup-service.js";
 import { createLibraryTransferRegistry } from "./core/library-transfer-registry.js";
+import { createLibraryModuleRegistry, createLibraryModuleCardsProvider } from "./core/library-module-registry.js";
 import { NEXUS_COMPONENTS } from "./core/component-types.js";
 import { THEME_PALETTES, THEME_TOKENS, applyThemeTokens } from "./core/theme.js";
 import { installNexusDesignSystem } from "./core/design-system.js";
@@ -93,7 +94,9 @@ Hooks.once("init", () => {
   // Os provedores retornam metadados leves; o conteúdo completo é resolvido sob demanda.
   game.nexus.library ??= {};
   game.nexus.library.designProfiles ??= game.nexus.design.library;
-  game.nexus.library.registry = registerService("library.registry", ({ documents }) => createDefaultLibraryResourceRegistry({
+  game.nexus.library.modules ??= registerService("library.modules", () => createLibraryModuleRegistry({ getUser: () => game.user }));
+  game.nexus.library.registry = registerService("library.registry", ({ documents }) => {
+    const registry = createDefaultLibraryResourceRegistry({
     getUser: () => game.user,
     getWorldFlows: () => {
       try { return game.settings.get("nexus", "interactionLibrary") ?? []; }
@@ -101,7 +104,10 @@ Hooks.once("init", () => {
     },
     documentBridge: documents,
     catalog: NEXUS_LIBRARY_CATALOG
-  }), { dependencies: ["documents"] });
+    });
+    registry.register(createLibraryModuleCardsProvider({ modules: game.nexus.library.modules }));
+    return registry;
+  }, { dependencies: ["documents", "library.modules"] });
   game.nexus.library.list = options => game.nexus.library.registry.list(options);
   game.nexus.library.resolve = (reference, resource) => game.nexus.library.registry.resolve(reference, resource);
   game.nexus.library.getActions = (reference, resource) => game.nexus.library.registry.getActions(reference, resource);
@@ -109,6 +115,12 @@ Hooks.once("init", () => {
     game.nexus.library.registry.executeAction(actionId, reference, resource, params);
   game.nexus.library.registerProvider = provider => game.nexus.library.registry.register(provider);
   game.nexus.library.getProviders = () => game.nexus.library.registry.getProviders();
+  game.nexus.library.registerModule = definition => game.nexus.library.modules.registerModule(definition);
+  game.nexus.library.saveModuleCard = card => game.nexus.library.modules.saveCard(card);
+  game.nexus.library.exportModuleCard = id => game.nexus.library.modules.exportCard(id);
+  game.nexus.library.prepareModuleCardImport = source => game.nexus.library.modules.prepareImport(source);
+  game.nexus.library.commitModuleCardImport = (preview, options) => game.nexus.library.modules.commitImport(preview, options);
+  game.nexus.library.applyModuleCard = (id, sheet, context) => game.nexus.library.modules.applyToSheet(id, sheet, context);
   // Resolve stable canonical folders by path so module providers do not need
   // to create duplicate extension roots or mutate user folder preferences.
   game.nexus.library.getFolderId = path =>
