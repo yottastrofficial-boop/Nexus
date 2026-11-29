@@ -128,6 +128,12 @@ assert.match(actorListeners, /_addSavedGroupToCanvas\(entry\.entryId, \{\}, posi
   "Saved groups must be insertable by dropping directly onto the Canvas.");
 assert.match(actorListeners, /nexusLibraryCanvasDropBound/,
   "Canvas drop listeners must be bound once per rendered sheet root.");
+assert.ok(actorListeners.includes("createSheetLibraryDragPayload") &&
+  actorListeners.includes("application/x-nexus-sheet-resource") &&
+  libraryApplication.includes("NEXUS-SHEET-RESOURCE") &&
+  libraryApplication.includes("createNexusSharePackage") &&
+  styles.includes("nexus-library-drag-handle"),
+  "Cards and groups must drag from the sheet into the Library through a validated data-only payload.");
 assert.match(actorSheet, /position: \{ width: 1100, height: 920 \}/,
   "The initial sheet window must provide a larger viewport for the configured Canvas.");
 assert.match(actorSheet, /window: \{ resizable: true \}/,
