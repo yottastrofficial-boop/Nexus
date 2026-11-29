@@ -164,26 +164,28 @@ A visualização em grade é isolada da folha legada: o contêiner universal nã
 O Grid mostra miniatura e nome; metadados de categoria/tipo pertencem à Lista e aos filtros, nunca aos cartões em grade. Pastas são elementos de navegação e não recebem categoria/tipo nem entram nas facetas de recursos. Favoritos ficam sobrepostos no canto superior direito do cartão. A prévia de fonte usa “Aa” no cartão e, no Inspector, “Aa” seguido apenas de “Lorem ipsum dolor sit amet.”.
 
 
-## Taxonomia da Biblioteca por domínio — versão 4
+## Taxonomia da Biblioteca por domínio — versão 5
 
-A taxonomia padrão é versionada separadamente do schema das preferências. `baseTaxonomyVersion: 4` identifica a estrutura que separa os conteúdos de campanha dos recursos internos do sistema.
+A taxonomia padrão é versionada separadamente do schema das preferências. `baseTaxonomyVersion: 5` identifica a organização por domínio. A raiz real contém somente **Campanha** e **Sistema**. **Favoritos**, **Recentes** e atalhos são acessos rápidos, não pastas da taxonomia. A página inicial exibe as pastas raiz e os atalhos nela colocados; recursos do catálogo aparecem ao abrir sua pasta ou ao executar uma pesquisa global.
 
-A raiz da Biblioteca contém somente três pastas: **Campanha**, **Sistema** e **Sistema +**. **Favoritos** e **Recentes** são visões transversais de navegação, não pastas da taxonomia. A página inicial não expõe categorias internas como Assets globais, Temas ou Fontes.
-
-- **Campanha** reúne Atores, Cenas, Itens, Registros, Mídias e Outros. A árvore de Itens separa itens utilizáveis de Características; Registros agrupa Diários, Missões e Lojas; Mídias prevê Textos, Imagens, Áudios, Vídeos, Animações e Efeitos.
+- **Campanha** reúne Atores, Cenas, Itens, Registros, Mídias e Outros. A pasta Atores contém Player Characters e Non-Player Characters; não há uma pasta padrão de recursos visuais.
 - **Sistema** reúne Aparência (Temas, Fontes e Estilos visuais), Componentes, Composições, Layouts, Modelos e Lógica.
-- **Sistema +** reserva a organização para extensões e módulos adicionais; a pasta Módulos é o ponto inicial para essa expansão.
+- **Sistema + não é uma pasta padrão.** É um espaço conceitual de extensão, não semeado na árvore. Módulos devem apontar seus recursos para IDs canônicos existentes sempre que houver categoria correspondente; só devem solicitar uma pasta extra quando realmente precisarem de uma categoria nova.
 
-A migração:
-- reaproveita IDs estáveis das pastas padrão que continuam semanticamente válidas, mesmo quando rótulo ou posição mudam;
-- move a localização organizacional de Temas e Fontes para Sistema/Aparência sem duplicar suas definições;
-- redireciona atribuições antigas para as novas categorias, preservando favoritos, recentes, Conjuntos, atalhos e pastas pessoais;
-- não move, duplica, renomeia nem exclui documentos Foundry ou arquivos físicos;
-- mantém pastas pessoais descendentes ligadas ao destino semântico correspondente sempre que o pai padrão antigo é consolidado;
-- é idempotente e só avança a versão após montar a estrutura e remapear as referências em memória.
+A migração v5:
+- preserva IDs estáveis das pastas padrão mantidas;
+- remove Sistema +, Módulos e Recursos visuais da árvore padrão, redirecionando atribuições antigas para Sistema ou Atores sem apagar os recursos;
+- preserva pastas pessoais descendentes ao reparentear pastas padrão removidas;
+- preserva favoritos, recentes, Conjuntos, atalhos e pastas pessoais;
+- não move documentos Foundry nem arquivos físicos; a localização da Biblioteca é metadado pessoal;
+- é idempotente e só avança a versão após montar a estrutura e remapear referências.
 
-A árvore inicial é uma estrutura de partida, não uma lista fechada. Pastas pessoais e extensões de módulos continuam permitidas; novas famílias como animações e efeitos podem ganhar classificações mais específicas quando seus contratos e ferramentas forem implementados. Conjuntos continuam sendo agrupamentos de referências: nesta base, nenhum recurso é ativado ou inserido automaticamente ao abrir um Conjunto.
+Ao criar um Actor mundial do tipo `player-character` ou `npc`, a Biblioteca atribui automaticamente o documento à pasta correspondente nas preferências pessoais do usuário criador. Isso não altera a pasta nativa do Foundry. Tipos genéricos e documentos de compêndio não são classificados automaticamente.
 
-## Semântica de pastas (taxonomia v4)
+Os provedores de recursos podem declarar `libraryFolderId` (ou `defaultFolderId`) em cada recurso e receber o mesmo campo nas consultas `list`. O valor deve ser o ID estável da pasta de destino, por exemplo `nexus-base-itens-classes`. Assim, um módulo que adiciona classes as apresenta diretamente em Campanha/Itens/Características/Classes, sem criar uma raiz Sistema + nem escrever nas preferências do usuário. A atribuição pessoal explícita do usuário prevalece sobre o destino padrão do provedor.
+
+A Biblioteca permite operações de explorador sobre pastas pessoais e recursos pessoais: criar, renomear, recortar, copiar, colar, mover e excluir. Pastas padrão são imutáveis. Documentos Foundry e recursos de módulos/core não são excluídos pelo comando de exclusão pessoal; recursos NEXUS pessoais podem ser duplicados ou excluídos conforme as ações oferecidas pelo provedor. Copiar um documento externo cria um atalho, não uma cópia do documento original.
+
+## Semântica de pastas (taxonomia v5)
 
 A Biblioteca segue o modelo de explorador: ao abrir uma pasta, lista somente recursos cuja atribuição pessoal aponta diretamente para o ID dessa pasta, além das subpastas imediatas. Não agrega itens de descendentes nos ancestrais. A localização mostrada no Inspector é calculada a partir de `preferences.assignments` e da hierarquia `parentId`; metadados de pasta da origem são apresentados separadamente.
