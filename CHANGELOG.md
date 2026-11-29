@@ -1,3 +1,16 @@
+## 1.0.0.159 — Biblioteca como espaço de trabalho
+
+- Mantém somente Campanha e Sistema como pastas raiz; Sistema + deixa de ser semeada como pasta real e Recursos visuais sai de Atores.
+- A raiz da Biblioteca exibe as pastas iniciais e atalhos de raiz, sem listar todos os recursos do catálogo; a busca global continua disponível.
+- Migra a taxonomia v4→v5, redireciona atribuições antigas e preserva pastas pessoais, favoritos, recentes, Conjuntos e atalhos.
+- Protege pastas padrão contra renomeação, movimentação e exclusão; permite operações de Explorer sobre pastas pessoais.
+- Implementa recortar, copiar, colar, mover e excluir para seleção múltipla; recursos NEXUS pessoais são duplicados, referências externas viram atalhos.
+- Limpa atribuições, favoritos, recentes, Conjuntos e atalhos quando um recurso pessoal é excluído.
+- Define `libraryFolderId` como contrato de roteamento para provedores de módulos; recursos podem ser apresentados em classes, itens e outras pastas canônicas sem uma raiz Sistema +.
+- Classifica Actors mundiais recém-criados: `player-character` em Player Characters e `npc` em Non-Player Characters, nas preferências pessoais do criador, sem alterar a pasta nativa do Foundry.
+- Corrige o input `nexus-library-search` para preencher a largura disponível do grid, em vez de colapsar para zero.
+- Amplia a clonagem das opções do Estúdio para incluir propriedades enumeráveis herdadas de protótipos congelados e adiciona teste de regressão.
+
 ## 1.0.0.158 — Biblioteca organizada por domínio
 
 - Substitui a taxonomia rasa por três raízes: Campanha, Sistema e Sistema +; Favoritos e Recentes permanecem como visões.
