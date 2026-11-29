@@ -200,10 +200,13 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         if (!raw) return;
         let payload;
         try { payload = JSON.parse(raw); } catch { return; }
-        // Only personal component definitions are inserted into the Canvas in
-        // this first adapter. Native Foundry Documents keep their native drop
-        // workflow and all other Library resource types remain non-destructive.
-        if (payload?.providerId !== "nexus-library" || payload.collection !== "components" || !payload.entryId) return;
+        // The Library uses typed cards. Only NEXUS personal components and
+        // saved groups can be placed on this Canvas; native Foundry documents
+        // retain their own drag contract.
+        const entries = Array.isArray(payload?.resources) ? payload.resources : [payload];
+        const supported = entries.filter(entry => entry?.providerId === "nexus-library" &&
+          ((entry.collection === "components" && entry.entryId) || (entry.collection === "groups" && entry.entryId)));
+        if (!supported.length || supported.length !== entries.length) return;
         event.preventDefault();
         event.stopPropagation();
         canvas.classList.remove("nexus-library-drop-target");
@@ -212,15 +215,25 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
           const layout = sheet._currentLayout ?? {};
           const scaleX = rect.width > 0 ? Number(layout.width || 800) / rect.width : 1;
           const scaleY = rect.height > 0 ? Number(layout.height || 800) / rect.height : 1;
-          const position = {
+          const origin = {
             x: Math.max(0, (event.clientX - rect.left) * scaleX),
             y: Math.max(0, (event.clientY - rect.top) * scaleY)
           };
-          const inserted = await sheet._addSavedLibraryComponent(payload.entryId, {}, position);
-          if (!inserted) globalThis.ui?.notifications?.warn?.("Este componente não está mais disponível na sua Biblioteca.");
+          let insertedCount = 0;
+          for (let index = 0; index < supported.length; index++) {
+            const entry = supported[index];
+            const inserted = entry.collection === "groups"
+              ? await sheet._addSavedGroupToCanvas(entry.entryId)
+              : await sheet._addSavedLibraryComponent(entry.entryId, {}, {
+                  x: origin.x + (index % 4) * 24,
+                  y: origin.y + Math.floor(index / 4) * 24
+                });
+            if (inserted) insertedCount++;
+          }
+          if (!insertedCount) globalThis.ui?.notifications?.warn?.("Os cards arrastados não estão mais disponíveis na sua Biblioteca.");
         } catch (error) {
-          console.error("NEXUS | Falha ao inserir recurso da Biblioteca no Canvas.", error);
-          globalThis.ui?.notifications?.error?.("Não foi possível inserir este componente no Canvas.");
+          console.error("NEXUS | Falha ao inserir cards da Biblioteca no Canvas.", error);
+          globalThis.ui?.notifications?.error?.("Não foi possível inserir os cards no Canvas.");
         }
       });
     }
