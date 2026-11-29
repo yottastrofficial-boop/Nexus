@@ -19,6 +19,7 @@ import { createLibraryApplicationClass } from "./library/library-application.js"
 import { normalizeLibraryPreferences, getLibraryFolderIdByPath, updateLibraryPreferences } from "./core/library-preferences.js";
 import { createLibraryBackupService } from "./library/library-backup-service.js";
 import { createLibraryTransferRegistry } from "./core/library-transfer-registry.js";
+import { createLibraryModuleApi } from "./core/library-module-api.js";
 import { NEXUS_COMPONENTS } from "./core/component-types.js";
 import { THEME_PALETTES, THEME_TOKENS, applyThemeTokens } from "./core/theme.js";
 import { installNexusDesignSystem } from "./core/design-system.js";
@@ -123,6 +124,12 @@ Hooks.once("init", () => {
     sources: game.nexus.library.transfers.listSources(),
     destinations: game.nexus.library.transfers.listDestinations()
   });
+  const libraryModuleApi = registerService("library.moduleApi", () => createLibraryModuleApi({
+    library: game.nexus.library,
+    getUser: () => game.user
+  }), { dependencies: ["library.registry"] });
+  game.nexus.library.registerModule = descriptor => libraryModuleApi.register(descriptor);
+  game.nexus.library.getModules = () => libraryModuleApi.getRegistered();
   registerLazyService("library.backup", () => createLibraryBackupService({
     getUser: () => game.user,
     getCatalog: () => NEXUS_LIBRARY_CATALOG,
