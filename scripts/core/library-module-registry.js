@@ -32,16 +32,16 @@ function cloneJson(value) {
 }
 
 function normalizeFolderPath(path) {
-  const parts = (Array.isArray(path) ? path : String(path ?? "").split(/[\\/›>]/))
+  const parts = (Array.isArray(path) ? path : String(path ?? "").split(/[\/\\›>]/))
     .map(value => cleanText(value, 48)).filter(Boolean);
   if (parts.length > MAX_FOLDER_DEPTH) throw new Error("A estrutura de pastas do módulo é profunda demais.");
-  if (parts.some(part => /[\\u0000-\\u001f]/.test(part))) throw new Error("Nome de pasta inválido.");
+  if (parts.some(part => /[\u0000-\u001f]/.test(part))) throw new Error("Nome de pasta inválido.");
   return parts;
 }
 
 function folderId(moduleId, path) {
   const suffix = path.map(part => part.toLocaleLowerCase("pt-BR")
-    .normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "folder").join("-");
   return ("nexus-module-" + moduleId.replace(/[^a-z0-9-]/gi, "-") + (suffix ? "-" + suffix : "")).slice(0, 64);
 }
