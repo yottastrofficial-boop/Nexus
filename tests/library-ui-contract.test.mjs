@@ -239,20 +239,19 @@ assert.ok(catalogExplorer.includes("data-library-open-folder") &&
 assert.ok(libraryApplication.includes('"assets-globais": { kind: "asset" }') === false &&
   libraryApplication.includes("folder: this._state.folder"),
   "Assets global must behave as a parent directory instead of a file-type filter that hides child folders.");
-assert.ok(catalogExplorer.includes("nexus-library-font-grid-specimen") &&
+assert.ok(catalogExplorer.includes("nexus-library-font-specimen") &&
   catalogExplorer.includes("resource.fontFamily") &&
-  catalogExplorer.includes('"Aa"') &&
-  catalogExplorer.includes("Lorem ipsum dolor sit amet") &&
-  !catalogExplorer.includes("nexus-library-font-specimen") &&
+  catalogExplorer.includes("Aa Bb Cc Dd Ee Ff") &&
+  catalogExplorer.includes("createLibraryPreviewFrame") &&
   !catalogExplorer.includes("nexus-library-resource-preview-facts"),
-  "Font metadata stays out of the visual preview while the compact Aa card remains.");
+  "Font specimens are scaled as a complete set instead of clipping a single Aa glyph.");
 assert.ok(catalogExplorer.includes("nexus-library-design-preview") &&
   catalogExplorer.includes("nexus-library-theme-preview") &&
-  catalogExplorer.includes("nexus-library-theme-card-preview") &&
+  catalogExplorer.includes("nexus-library-theme-window-preview") &&
   catalogExplorer.includes("getLibraryThemePreviewTokens") &&
   catalogExplorer.includes("getLibraryResourceBarCardPreviewModel") &&
   libraryUiContract.includes("nexus-library-theme-swatches"),
-  "Theme cards and Inspector share token-driven previews, and resource-meter cards have a visible preview.");
+  "Theme cards use an abstract token-driven window and resource-meter cards retain their preview.");
 assert.ok(styles.includes("nexus-library-folder-card") &&
   styles.includes("nexus-library-folder-preview") &&
   styles.includes("--nexus-library-preview-size: 64px") &&

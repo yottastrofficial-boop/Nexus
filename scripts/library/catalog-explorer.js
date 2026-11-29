@@ -974,11 +974,12 @@ export function createLibraryCatalogExplorer({
     const thumbnail = safeMediaSource(text(resource.thumbnail).trim());
     const builtin = resource.reference?.builtin;
     const previewRenderer = getLibraryPreviewRenderer(resource);
+    const previewDimension = currentViewMode === "list" ? 32 : ({ small: 32, medium: 64, large: 128 }[currentCardSize] ?? 64);
     if (previewRenderer === "scaled-dom" && builtin === "font") {
       preview.dataset.previewKind = "font";
       const family = safeFontFamily(resource.fontFamily) || "system-ui, sans-serif";
       preview.append(createLibraryPreviewFrame(createLibraryFontSpecimen(family, true), {
-        contentWidth: 280, contentHeight: 200, viewportWidth: 64, viewportHeight: 64, kind: "font"
+        contentWidth: 280, contentHeight: 200, viewportWidth: previewDimension, viewportHeight: previewDimension, kind: "font"
       }));
     } else if (previewRenderer === "scaled-dom" && resource.kind === "theme") {
       preview.dataset.previewKind = "theme";
@@ -990,7 +991,7 @@ export function createLibraryCatalogExplorer({
         layout: { ...(themeModel?.layout ?? {}), preset: themeModel?.preset },
         components: themeModel?.components ?? {},
         compact: true
-      }), { contentWidth: 280, contentHeight: 200, viewportWidth: 64, viewportHeight: 64, kind: "theme" }));
+      }), { contentWidth: 280, contentHeight: 200, viewportWidth: previewDimension, viewportHeight: previewDimension, kind: "theme" }));
     } else if (getLibraryResourceBarCardPreviewModel(resource)) {
       preview.dataset.previewKind = "resource-bar";
       preview.append(createLibraryResourceBarCardPreview(resource));
