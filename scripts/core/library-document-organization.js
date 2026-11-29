@@ -20,7 +20,10 @@ export function installNexusLibraryActorOrganization({ hooks, gameRef } = {}) {
     const folderId = getDefaultLibraryFolderForActorType(actor?.type);
     if (!folderId || !actor?.uuid || actor.pack) return;
 
-    const owner = (userId && gameRef.users?.get?.(userId)) || gameRef.user;
+    // Hooks are broadcast to every client. Only the creator's client may write
+    // that user's personal Library preferences.
+    if (userId && gameRef.user?.id && userId !== gameRef.user.id) return;
+    const owner = gameRef.user;
     if (!owner || typeof owner.setFlag !== "function") return;
 
     void updateLibraryPreferences(owner, current => {
