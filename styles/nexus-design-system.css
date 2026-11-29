@@ -1815,3 +1815,20 @@ html.nexus-design-system .nexus-library-application .nexus-library-card-drop-tar
   outline-offset:-5px!important;
   background:color-mix(in srgb,var(--nexus-panel-accent,#78b7e8) 8%,transparent)!important;
 }
+
+
+/* Reusable sheet cards expose a discreet drag affordance only in configuration mode. */
+html.nexus-design-system .nexus-component-library-drag-handle {
+  position:absolute!important; top:3px!important; right:3px!important; z-index:20!important;
+  display:grid!important; place-items:center!important; width:18px!important; height:18px!important;
+  padding:0!important; border:1px solid var(--nexus-panel-border,#40546b)!important;
+  border-radius:4px!important; color:var(--nexus-panel-text,#e7edf5)!important;
+  background:var(--nexus-panel-surface,#202e3e)!important; font-size:12px!important;
+  line-height:1!important; opacity:0!important; pointer-events:none!important;
+  cursor:grab!important; box-shadow:0 1px 3px #0005!important;
+}
+html.nexus-design-system .nexus-component:hover .nexus-component-library-drag-handle,
+html.nexus-design-system .nexus-component-library-drag-handle:focus-visible {
+  opacity:1!important; pointer-events:auto!important;
+}
+html.nexus-design-system .nexus-component-library-drag-handle.is-dragging-library-card { cursor:grabbing!important; }
