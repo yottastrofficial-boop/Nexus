@@ -108,6 +108,17 @@ export function getLibraryDesignProfilePreviewModel(raw) {
       radiusLabel: RADIUS_LABELS[profile.layout.radius]
     }),
     accessibility: Object.freeze({ ...profile.accessibility }),
+    cssExample: [
+      ":root[data-nexus-theme=\"" + profile.preset + "\"] {",
+      "  --nexus-panel-bg: " + profile.palette.panel + ";",
+      "  --nexus-panel-surface: " + profile.palette.surface + ";",
+      "  --nexus-panel-text: " + profile.palette.text + ";",
+      "  --nexus-panel-border: " + profile.palette.border + ";",
+      "  --nexus-panel-accent: " + profile.palette.accent + ";",
+      "  --nexus-button-bg: " + profile.palette.button + ";",
+      "  --nexus-highlight-color: " + profile.palette.highlight + ";",
+      "}"
+    ].join("\\n"),
     diagnostics: Object.freeze({
       checks: Object.freeze(diagnostics.checks.map(check => Object.freeze({ ...check }))),
       warnings: Object.freeze([...diagnostics.warnings])
