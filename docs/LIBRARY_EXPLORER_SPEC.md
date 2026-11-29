@@ -240,6 +240,17 @@ A implementação atual não possui `styles/nexus-library-ui-contract.css`. Os e
 Esta hierarquia e os tokens da prévia são contratos para futuras adições, evitando que cada recurso redefina a pesquisa, as abas, o espaçamento ou a estrutura de apresentação.
 
 
+## Isolamento dos renderizadores — 1.0.0.154
+
+- O palco DOM escalonado usa `nexus-library-scaled-preview-stage`, uma classe exclusiva. Não reutilizar `nexus-library-preview-stage`, que pertence a componentes legados e possui regras de geometria próprias.
+- A moldura controla somente a área de visualização; o palco mantém suas dimensões-base inline e recebe a transformação calculada. A área de clipping pertence à moldura.
+- A tipografia global do Design System não deve alcançar os descendentes de `nexus-library-font-specimen` nem de `nexus-library-theme-window-preview`.
+- Grid, Lista e Inspector resolvem a família por `resolveLibraryFontFamily(resource, resolved)`; o recurso e seus dados resolvidos seguem a mesma precedência.
+- O diagnóstico separa família declarada, definição registrada em `CONFIG.fontDefinitions`, família carregada por `FontConfig.getAvailableFonts()`, face CSS carregada e família genérica do navegador.
+- A ausência de uma face confirmada significa estado não verificável/fallback possível, nunca sucesso presumido.
+- A família efetivamente selecionada por glifo é marcada como não exposta pela API DOM; não inferir esse valor a partir de `getComputedStyle()`.
+- Conteúdo importado permanece inerte; nenhuma regra, fórmula, identidade ou estrutura persistida é alterada.
+
 ## Correções dos renderizadores — 1.0.0.153
 
 - **Lista:** mantém a área de prévia em 32px e renderiza glifos/imagens/SVG em até 28px, com glifos Font Awesome em 22px.
