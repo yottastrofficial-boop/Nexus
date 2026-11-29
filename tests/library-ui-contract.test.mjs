@@ -269,3 +269,16 @@ assert.match(catalogExplorer, /createLibraryPreviewFrame/);
 assert.match(catalogExplorer, /getLibraryPreviewRenderer/);
 assert.match(catalogExplorer, /nexus-library-theme-window-preview/);
 assert.doesNotMatch(catalogExplorer, /nexus-library-theme-live-header[\s\S]*?Exemplo de interface/);
+
+
+assert.ok(catalogExplorer.includes('preview.dataset.previewKind = "raster"') &&
+  catalogExplorer.includes('preview.dataset.previewKind = "icon"'),
+  "Raster and icon cards must expose renderer-specific preview kinds.");
+assert.ok(catalogExplorer.includes("preview.append(specimen)") &&
+  !catalogExplorer.includes("createLibraryPreviewFrame(createLibraryFontSpecimen"),
+  "Font glyphs must render directly in the available card area, not be scaled as a large HTML stage.");
+assert.ok(styles.includes('generic-preview[data-preview-kind="font"] .nexus-library-font-specimen-aa') &&
+  styles.includes('generic-preview[data-preview-kind="icon"] > i') &&
+  styles.includes("calc(var(--nexus-library-preview-size) * .86)"),
+  "Font and icon previews must adapt to the selected card size.");
+console.log("NEXUS adaptive Library preview contracts: OK");
