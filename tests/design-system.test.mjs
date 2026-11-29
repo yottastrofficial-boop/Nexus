@@ -60,7 +60,7 @@ test("theme typography uses its preset font unless a layout explicitly overrides
   };
   applyThemeTokens(element, { theme: "style-medieval" });
   assert.equal(values.get("--nexus-font-family"), "serif, sans-serif");
-  assert.equal(values.get("--nexus-font-ui"), '"serif", sans-serif');
+  assert.equal(values.get("--nexus-font-ui"), "serif, sans-serif");
   assert.equal(values.get("--nexus-font-data"), "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace");
 
   applyThemeTokens(element, { theme: "style-cyberpunk" });
@@ -113,10 +113,10 @@ test("theme renderer applies custom palette, density, spacing and accessibility 
     palette: { panel: "url(javascript:alert(1))", text: "red", accent: "#abc" },
     canvasColor: "url(https://example.invalid/track)"
   });
-  assert.equal(values.get("--nexus-panel-bg"), THEME_TOKENS.medieval.panel);
-  assert.equal(values.get("--nexus-panel-text"), THEME_TOKENS.medieval.text);
+  assert.equal(values.get("--nexus-panel-bg"), THEME_TOKENS["style-medieval"].panel);
+  assert.equal(values.get("--nexus-panel-text"), THEME_TOKENS["style-medieval"].text);
   assert.equal(values.get("--nexus-panel-accent"), "#aabbcc");
-  assert.equal(values.get("--nexus-canvas-color"), THEME_TOKENS.medieval.canvas);
+  assert.equal(values.get("--nexus-canvas-color"), THEME_TOKENS["style-medieval"].canvas);
 });
 
 
@@ -129,7 +129,7 @@ test("Design Studio uses ApplicationV2, exposes allowed scopes and blocks unauth
     async _onClose() {}
   }
   const design = {
-    getProfile: () => createDefaultDesignProfile("midnight"),
+    getProfile: () => createDefaultDesignProfile("color-indigo"),
     canEditScope: scope => scope === "user",
     saveProfile: async profile => profile,
     preview() {},
@@ -143,12 +143,12 @@ test("Design Studio uses ApplicationV2, exposes allowed scopes and blocks unauth
   const app = new Application();
   const context = await app._prepareContext();
   assert.equal(context.baseContext, true);
-  assert.equal(context.profile.preset, "midnight");
+  assert.equal(context.profile.preset, "color-indigo");
   assert.equal(context.targetOptions.length, 1);
   assert.equal(context.targetOptions[0].value, "user");
   assert.equal(context.componentStyleCategories.length, 5);
   assert.equal(context.componentStyleCategories[0].colors[0].path, "components.buttons.background");
-  assert.ok(context.presetChoices.some(choice => choice.value === "foundry"));
+  assert.ok(context.presetChoices.some(choice => choice.value === "style-cyberpunk"));
   assert.equal(app._canRender({}), true);
 
   const denied = createDesignStudioApplicationClass({
@@ -170,7 +170,7 @@ test("design profiles normalize values, reject unsafe CSS payloads and preserve 
   });
   assert.equal(profile.preset, "style-medieval");
   assert.equal(profile.name, "Minha campanha");
-  assert.equal(profile.palette.panel, THEME_TOKENS.medieval.panel);
+  assert.equal(profile.palette.panel, THEME_TOKENS["style-medieval"].panel);
   assert.equal(profile.palette.text, "#ffffff");
   assert.equal(profile.typography.family, "serif");
   assert.equal(profile.typography.baseSize, 18);
@@ -182,7 +182,7 @@ test("design profiles normalize values, reject unsafe CSS payloads and preserve 
   assert.equal(profile.layout.controlHeight, 44);
   assert.equal(profile.accessibility.contrast, "high");
   assert.equal(profile.accessibility.reducedMotion, true);
-  assert.equal(profile.components.buttons.background, THEME_TOKENS.medieval.button);
+  assert.equal(profile.components.buttons.background, THEME_TOKENS["style-medieval"].button);
   assert.equal(profile.components.buttons.borderStyle, "solid");
   const customized = normalizeDesignProfile({ preset: "style-medieval", components: { buttons: { background: "#abc", borderStyle: "invalid", borderWidth: 99, radius: -5 } } });
   assert.equal(customized.components.buttons.background, "#aabbcc");
@@ -214,7 +214,7 @@ test("profile-to-layout maps custom tokens to the existing theme renderer contra
   const layout = profileToThemeLayout(profile);
   assert.equal(layout.theme, "style-cyberpunk");
   assert.equal(layout.palette.panel, "#112233");
-  assert.equal(layout.fontFamily, "monospace");
+  assert.equal(layout.fontFamily, "Inter");
   assert.equal(layout.fontSize, 15);
   assert.equal(layout.density, "spacious");
   assert.equal(layout.controlHeight, 40);
