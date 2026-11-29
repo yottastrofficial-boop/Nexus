@@ -113,7 +113,7 @@ export function createLibraryModuleRegistry({
     const version = cleanText(descriptor?.version ?? "1.0.0", 32);
     if (!MODULE_ID_PATTERN.test(id) || !label) throw new TypeError("Módulo precisa de id estável e nome.");
     if (modules.has(id)) throw new Error("Módulo da Biblioteca já registrado: " + id);
-    if (!/^\\d+\\.\\d+\\.\\d+(?:[-+][a-z0-9.-]+)?$/i.test(version)) throw new TypeError("Versão do módulo inválida.");
+    if (!/^\d+\.\d+\.\d+(?:[-+][a-z0-9.-]+)?$/i.test(version)) throw new TypeError("Versão do módulo inválida.");
 
     const declaredFolderPaths = [...new Map((Array.isArray(descriptor.folders) ? descriptor.folders : [])
       .map(normalizeFolderPath).filter(path => path.length)
