@@ -4,6 +4,8 @@ import { createLibraryThemeApplicationAdapter } from "./theme-inspector.js";
 import { createLibraryFolder, normalizeLibraryPreferences, ensureLibraryDefaultFolders, renameLibraryFolder, removeLibraryFolder, moveLibraryFolder, duplicateLibraryFolderTree, assignLibraryEntryFolder, createLibraryCollection, renameLibraryCollection, removeLibraryCollection, createLibraryShortcut, removeLibraryShortcut, moveLibraryShortcut, renameLibraryShortcut, moveLibraryEntryToRoot, removeLibraryResourceReferences, updateLibraryFolderAppearance, resetLibraryFolderAppearance, setLibraryFolderCollapsed } from "../core/library-preferences.js";
 import { updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryTabManager } from "./library-tab-manager.js";
+import { createNexusSharePackage, parseNexusSharePackage } from "../core/library-sharing.js";
+import { NEXUS_COMPONENTS } from "../core/component-types.js";
 
 const LIBRARY_FOLDER_ICON_CLASSES = Object.freeze({
   folder: "fa-regular fa-folder", actors: "fa-solid fa-user-group", dragon: "fa-solid fa-dragon",
@@ -777,6 +779,53 @@ export function createLibraryApplicationClass({
       });
       renderChrome();
       const notify = (method, message) => globalThis.ui?.notifications?.[method]?.(message);
+      const exportLibraryEntry = async (kind, entry) => {
+        const code = createNexusSharePackage(kind, entry, Object.keys(NEXUS_COMPONENTS));
+        const safeName = String(entry?.name ?? entry?.label ?? kind).normalize("NFKD")
+          .replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9_-]+/g, "-")
+          .replace(/^-+|-+$/g, "").slice(0, 48) || kind;
+        const blob = new Blob([code], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "nexus-" + kind + "-" + safeName + ".json";
+        link.hidden = true;
+        try { document.body.append(link); link.click(); }
+        finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+        notify("info", "Pacote individual exportado em JSON.");
+      };
+      const importLibraryEntryFile = async file => {
+        if (!file) return;
+        if (file.size > 262144) throw new Error("O arquivo individual excede o limite de 256 KB.");
+        const parsed = parseNexusSharePackage(await file.text(), Object.keys(NEXUS_COMPONENTS));
+        const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
+        if (typeof DialogV2?.confirm !== "function") throw new Error("A confirmação de importação do Foundry não está disponível.");
+        const kindLabel = { component: "componente/card", group: "grupo", layout: "layout" }[parsed.kind] || parsed.kind;
+        const escapedName = String(parsed.name).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+        const accepted = await DialogV2.confirm({
+          window: { title: "Importar recurso individual" },
+          content: "<p>Tipo: " + kindLabel + "</p><p>Nome: <strong>" + escapedName + "</strong></p><p>O pacote será validado e salvo como um novo recurso, sem sobrescrever o original.</p>",
+          yes: { label: "Importar para a Biblioteca" }, no: { label: "Cancelar" }, rejectClose: false
+        });
+        if (!accepted) return { cancelled: true };
+        const id = globalThis.foundry?.utils?.randomID?.(10) ?? "import-" + Date.now();
+        const collection = parsed.kind === "component" ? "components" : parsed.kind === "group" ? "groups" : "layouts";
+        const entry = parsed.kind === "component"
+          ? { id, label: parsed.payload.label ?? parsed.name, type: parsed.payload.type, settings: parsed.payload.settings }
+          : parsed.kind === "group"
+            ? { id: "libgrp-" + id, name: parsed.name, groupSettings: parsed.payload.groupSettings, components: parsed.payload.components, groups: parsed.payload.groups }
+            : { id: "liblayout-" + id, name: parsed.name, layout: parsed.payload };
+        const cap = collection === "components" ? 200 : 100;
+        await updateNexusLibraryCollection(globalThis.game?.user, collection, entries => [...entries, entry].slice(-cap));
+        if (this._state.folder) {
+          try { await savePreferences(current => assignLibraryEntryFolder(current, collection, entry.id, this._state.folder)); }
+          catch (error) { notify("warn", "O recurso foi importado, mas não foi possível atribuí-lo à pasta atual: " + error.message); }
+        }
+        refreshFolders();
+        await render();
+        notify("info", "Recurso individual importado para a Biblioteca.");
+        return parsed;
+      };
       container.addEventListener("nexus-library-remove-shortcut", async event => {
         const shortcutId = String(event.detail?.shortcutId ?? "");
         if (!shortcutId) return;
