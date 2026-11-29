@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getLibraryPreviewScale, getLibraryPreviewRenderer } from "../scripts/library/preview-renderer.js";
-import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, resolveLibrarySmartViewPage, sortLibraryRecentResources, retainVisibleLibrarySelection, createLibraryEventScope, getLibraryTabIndexForKey, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel } from "../scripts/library/catalog-explorer.js";
+import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, resolveLibrarySmartViewPage, sortLibraryRecentResources, retainVisibleLibrarySelection, createLibraryEventScope, getLibraryTabIndexForKey, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel, getLibraryFolderPath, createLibraryResourceDragPayload } from "../scripts/library/catalog-explorer.js";
 
 assert.equal(
   getLibraryCatalogResourceKey({
@@ -369,4 +369,29 @@ test("universal preview renderer selects scaled, raster, typed and icon fallback
   assert.equal(getLibraryPreviewRenderer({ kind: "media", thumbnail: "map.webp" }), "raster");
   assert.equal(getLibraryPreviewRenderer({ kind: "composition" }), "typed");
   assert.equal(getLibraryPreviewRenderer({ kind: "unknown" }), "icon");
+});
+
+
+test("Inspector folder path follows the actual assigned folder hierarchy", () => {
+  const preferences = { folders: [
+    { id: "root", name: "Assets globais", parentId: "" },
+    { id: "fonts", name: "Fontes", parentId: "root" }
+  ], assignments: { "media:font": "fonts" } };
+  assert.equal(getLibraryFolderPath(preferences, "fonts"), "Assets globais / Fontes");
+  assert.equal(getLibraryFolderPath(preferences, preferences.assignments["media:font"]), "Assets globais / Fontes");
+  assert.equal(getLibraryFolderPath(preferences, "missing"), "");
+});
+
+test("drag payload includes every selected resource and keeps the single-item contract", () => {
+  const resources = [
+    { providerId: "nexus-library", id: "font-a", name: "Fonte A", kind: "style", type: "font", reference: { collection: "styles", id: "font-a" } },
+    { providerId: "foundry-documents", id: "Actor.abc", name: "Actor A", kind: "document", type: "Actor", reference: { uuid: "Actor.abc", documentName: "Actor" } }
+  ];
+  const single = createLibraryResourceDragPayload([resources[0]]);
+  assert.equal(single.collection, "styles");
+  assert.equal(single.entryId, "font-a");
+  assert.equal(single.resources, undefined);
+  const multiple = createLibraryResourceDragPayload(resources);
+  assert.equal(multiple.resources.length, 2);
+  assert.deepEqual(multiple.resources.map(item => item.entryId), ["font-a", "Actor.abc"]);
 });
