@@ -498,12 +498,12 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
   });
 
   const list = async ({ query = "", kind = "all", type = "all", limit = 30, cursor = 0, ids = [], tags = [], origin = "all", libraryFolderId = "" } = {}) => {
-    const resources = await getMetadata();
-    if (libraryFolderId && !Array.isArray(ids || []) .length) {
+    const requestedIds = new Set(Array.isArray(ids) ? ids.map(String).slice(0, 500) : []);
+    if (libraryFolderId && !requestedIds.size) {
       return { items: [], total: 0, hasMore: false, nextCursor: null };
     }
+    const resources = await getMetadata();
     const search = cleanText(query, 240);
-    const requestedIds = new Set(Array.isArray(ids) ? ids.map(String).slice(0, 500) : []);
     const requestedTags = Array.isArray(tags) ? tags.map(value => String(value).toLocaleLowerCase()) : [];
     const filtered = resources.filter(resource =>
       (!requestedIds.size || requestedIds.has(resource.id)) &&
