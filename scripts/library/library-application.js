@@ -678,18 +678,19 @@ export function createLibraryApplicationClass({
       };
       const updateCommandbar = () => {
         const status = root.querySelector("[data-library-commandbar-status]");
-        const selectedResources = this._explorer?.getSelectedResources?.() ?? [];
+        const selectedEntries = this._explorer?.getSelectedResourceEntries?.() ?? [];
+        const selectedResources = selectedEntries.map(entry => entry.resource);
         const selectedName = selectedResources[0]?.name ?? "";
-        const selectedResource = selectedResources.length > 0;
+        const selectedResource = selectedEntries.length > 0;
         const currentPreferences = normalizeLibraryPreferences(this._getPreferences());
         const currentFolder = currentPreferences.folders.find(item => item.id === this._state.folder);
         const selectedFolder = !selectedResource && Boolean(currentFolder);
         const canEditFolder = Boolean(selectedFolder && !currentFolder.isDefault);
-        const canRenameResource = selectedResources.length === 1 && selectedResources[0]?.providerId === "nexus-library"
-          && Boolean(selectedResources[0]?.reference?.collection && selectedResources[0]?.reference?.id);
-        const canDeleteResource = selectedResources.some(resource => resource?.providerId === "nexus-library"
-          && resource?.reference?.collection && resource?.reference?.id
-          && this._registry.getActions?.(resource.reference, resource)?.some(action => action.id === "delete"));
+        const canRenameResource = selectedEntries.length === 1 && (Boolean(selectedEntries[0]?.shortcutId) ||
+          (selectedResources[0]?.providerId === "nexus-library" && Boolean(selectedResources[0]?.reference?.collection && selectedResources[0]?.reference?.id)));
+        const canDeleteResource = selectedEntries.some(entry => entry.shortcutId || (entry.resource?.providerId === "nexus-library"
+          && entry.resource?.reference?.collection && entry.resource?.reference?.id
+          && this._registry.getActions?.(entry.resource.reference, entry.resource)?.some(action => action.id === "delete")));
         const selected = selectedResource || selectedFolder;
         const labels = {
           cut: selectedResource || canEditFolder,
@@ -1442,37 +1443,61 @@ export function createLibraryApplicationClass({
             refreshFolders(); refreshBreadcrumbsAfterRename();
             await render();
           } else {
-            const action = detail.querySelector('[data-library-action="edit-metadata"]');
-            if (!action) { notify("warn", "Este recurso não oferece edição de metadados."); return; }
-            action.click();
+            const selectedEntries = this._explorer?.getSelectedResourceEntries?.() ?? [];
+            if (selectedEntries.length === 1 && selectedEntries[0].shortcutId) {
+              const shortcutId = selectedEntries[0].shortcutId;
+              const current = normalizeLibraryPreferences(this._getPreferences());
+              const shortcut = current.shortcuts.find(item => item.id === shortcutId);
+              if (!shortcut) return;
+              const result = await promptLibraryValue("Renomear atalho", [{ name: "name", label: "Novo nome", value: shortcut.name, maxLength: 80 }]);
+              const name = String(result?.name ?? "").trim();
+              if (!name) return;
+              await savePreferences(latest => renameLibraryShortcut(latest, shortcutId, name));
+              refreshShortcuts();
+              await render();
+            } else {
+              const action = detail.querySelector('[data-library-action="edit-metadata"]');
+              if (!action) { notify("warn", "Este recurso não oferece edição de metadados."); return; }
+              action.click();
+            }
           }
         } catch (error) { notify("warn", error.message); }
       });
       root.querySelector('[data-library-command="delete"]')?.addEventListener("click", async () => {
         try {
-          const selectedResources = this._explorer?.getSelectedResources?.() ?? [];
-          if (selectedResources.length) {
-            const deletable = selectedResources.filter(resource => resource?.providerId === "nexus-library"
-              && resource?.reference?.collection && resource?.reference?.id
-              && this._registry.getActions?.(resource.reference, resource)?.some(action => action.id === "delete"));
-            if (!deletable.length) {
-              notify("warn", "Somente recursos pessoais criados na Biblioteca podem ser excluídos por aqui.");
+          const selectedEntries = this._explorer?.getSelectedResourceEntries?.() ?? [];
+          if (selectedEntries.length) {
+            const shortcutEntries = selectedEntries.filter(entry => entry.shortcutId);
+            const deletable = selectedEntries.filter(entry => !entry.shortcutId && entry.resource?.providerId === "nexus-library"
+              && entry.resource?.reference?.collection && entry.resource?.reference?.id
+              && this._registry.getActions?.(entry.resource.reference, entry.resource)?.some(action => action.id === "delete"));
+            if (!shortcutEntries.length && !deletable.length) {
+              notify("warn", "Somente atalhos pessoais e recursos pessoais criados na Biblioteca podem ser excluídos por aqui.");
               return;
             }
-            const protectedCount = selectedResources.length - deletable.length;
+            const protectedCount = selectedEntries.length - shortcutEntries.length - deletable.length;
             const accepted = await confirmLibraryAction(
-              "Excluir recursos pessoais",
-              "<p>Excluir " + deletable.length + " recurso(s) pessoal(is)? Esta ação não pode ser desfeita." +
+              "Excluir itens selecionados",
+              "<p>Remover " + shortcutEntries.length + " atalho(s) e excluir " + deletable.length + " recurso(s) pessoal(is)?" +
                 (protectedCount ? " " + protectedCount + " recurso(s) padrão, de módulo ou do Foundry serão preservados." : "") + "</p>"
             );
             if (!accepted) return;
             const deletedKeys = [];
-            for (const resource of deletable) {
-              await this._registry.executeAction("delete", resource.reference, resource);
-              deletedKeys.push(getLibraryCatalogResourceKey(resource));
+            const failed = [];
+            for (const entry of deletable) {
+              try {
+                await this._registry.executeAction("delete", entry.resource.reference, entry.resource);
+                deletedKeys.push(getLibraryCatalogResourceKey(entry.resource));
+              } catch (error) { failed.push(error.message); }
             }
-            if (deletedKeys.length) await savePreferences(current => removeLibraryResourceReferences(current, deletedKeys));
-            notify("info", deletedKeys.length + " recurso(s) excluído(s).");
+            await savePreferences(current => {
+              let next = deletedKeys.length ? removeLibraryResourceReferences(current, deletedKeys) : normalizeLibraryPreferences(current);
+              for (const entry of shortcutEntries) next = removeLibraryShortcut(next, entry.shortcutId);
+              return next;
+            });
+            const completed = shortcutEntries.length + deletedKeys.length;
+            notify(failed.length ? "warn" : "info", completed + " item(ns) removido(s)." + (failed.length ? " Falhas: " + failed.join("; ") : ""));
+            refreshShortcuts();
             await render();
             updateCommandbar();
           } else if (this._state.folder && !selectedResourceCard()) {
