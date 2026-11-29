@@ -34,7 +34,8 @@ const COLLECTION_TYPES = Object.freeze({
   rules: "rule",
   behaviors: "behavior",
   flows: "flow",
-  functions: "function"
+  functions: "function",
+  moduleCards: "module-card"
 });
 const THEME_LABELS = DESIGN_THEME_CHOICES;
 
@@ -63,7 +64,8 @@ const COLLECTION_KINDS = Object.freeze({
   rules: "logic",
   behaviors: "logic",
   flows: "logic",
-  functions: "logic"
+  functions: "logic",
+  moduleCards: "module-card"
 });
 
 const cleanText = (value, max = 240) => String(value ?? "").trim().slice(0, max);
@@ -382,7 +384,7 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
     await resetNexusThemeAndFontResources(user);
     const canonical = user.getFlag?.("nexus", "libraryStore");
     if (canonical?.collections && typeof canonical.collections === "object" &&
-        Number(canonical.schemaVersion ?? 1) <= 2) return canonical.collections;
+        Number(canonical.schemaVersion ?? 1) <= 3) return canonical.collections;
     const { getLegacyNexusLibraryFlags, readNexusLibraryStore } = await import("./library-store.js");
     return readNexusLibraryStore(user, getLegacyNexusLibraryFlags(user)).store.collections;
   };
@@ -406,7 +408,7 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
           previewColors: Object.entries(entry.profile?.palette ?? entry.palette ?? {}).filter(([, value]) => typeof value === "string" && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)).slice(0, 18).map(([label, value]) => ({ label, value })),
           themePreview: collection === "themes" ? (entry.profile ?? entry) : undefined,
           folder: entry.folder ?? "",
-          libraryFolderId: entry.libraryFolderId ?? getDefaultLibraryFolderId(collection, entry),
+          libraryFolderId: entry.libraryFolderId ?? entry.folderId ?? getDefaultLibraryFolderId(collection, entry),
           origin: entry.origin ?? "personal",
           reference: { providerId: "nexus-library", collection, id: String(entry.id) },
           capabilities: ["resolve"]
