@@ -5,14 +5,14 @@ A main contém o cache de mídia lazy e o snapshot público de diagnóstico. A r
 - system.json e manifest.json declaram 1.0.0.143 e apontam para o pacote publicado.
 - O último checkpoint funcional confirmado no Foundry continua sendo 1.0.0.70; a validação visual/funcional de versões posteriores permanece manual.
 
-## Versão em preparação — 1.0.0.144 (PR #125, rascunho)
+## Versão integrada — 1.0.0.145 (PR #125)
 
-A branch de revisão prepara correções da Biblioteca Universal e da infraestrutura, sem publicar release ou alterar o manifesto estável.
+A PR #125 foi integrada à main no commit `c8b2ddd434043c0f6426d51ecd29a13575e74639`. O manifesto estável permanece na 1.0.0.143 até a publicação e confirmação do asset da 1.0.0.145.
 
-- system.json declara 1.0.0.144 e aponta para o pacote candidato.
-- manifest.json permanece em 1.0.0.143 até o workflow oficial confirmar a release v1.0.0.144 e o asset nexus.zip.
-- CI automatizado deve passar no HEAD final da PR.
-- A validação funcional manual no Foundry VTT 14 build 360 continua pendente e bloqueia a integração.
+- system.json declara 1.0.0.145 e aponta para o pacote da mesma versão.
+- manifest.json permanece em 1.0.0.143 até o workflow oficial confirmar a release e o asset nexus.zip.
+- A tag v1.0.0.144 foi preservada porque já apontava para outro commit; a publicação desta revisão foi renumerada para 1.0.0.145.
+- A validação funcional manual no Foundry VTT 14 build 360 continua pendente.
 
 ## Estado de distribuição — 1.0.0.142 (publicada)
 
