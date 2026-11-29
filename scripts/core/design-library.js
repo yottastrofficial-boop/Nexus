@@ -1,4 +1,4 @@
-import { getLegacyNexusLibraryFlags, readNexusLibraryStore, updateNexusLibraryCollection } from "./library-store.js";
+import { getLegacyNexusLibraryFlags, readNexusLibraryStore, updateNexusLibraryCollection, resetNexusThemeAndFontResources } from "./library-store.js";
 import { DESIGN_PROFILE_SCHEMA_VERSION, normalizeDesignProfile, exportDesignProfile, importDesignProfile } from "./design-profile.js";
 
 const MAX_PROFILES = 100;
