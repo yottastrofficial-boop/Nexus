@@ -169,8 +169,7 @@ const LIBRARY_BASE_TREE = [
   ["campanha", "Campanha", [
     ["atores", "Atores", [
       ["atores-player-characters", "Player Characters", []],
-      ["atores-non-player-characters", "Non-Player Characters", []],
-      ["atores-recursos-visuais", "Recursos visuais", []]
+      ["atores-non-player-characters", "Non-Player Characters", []]
     ]],
     ["cenas", "Cenas", []],
     ["itens", "Itens", [
@@ -239,13 +238,11 @@ const LIBRARY_BASE_TREE = [
       ["nexus-funcoes", "Funções", []]
     ]]
   ]],
-  ["sistema-mais", "Sistema +", [
-    ["sistema-mais-modulos", "Módulos", []]
-  ]]
 ];
 
 const LIBRARY_LEGACY_FOLDER_TARGETS = Object.freeze({
-  "nexus-base-atores-assets": "nexus-base-atores-recursos-visuais",
+  "nexus-base-atores-recursos-visuais": "nexus-base-atores",
+  "nexus-base-atores-assets": "nexus-base-atores",
   "nexus-base-atores-retratos": "nexus-base-atores-recursos-visuais",
   "nexus-base-atores-tokens": "nexus-base-atores-recursos-visuais",
   "nexus-base-atores-icones": "nexus-base-atores-recursos-visuais",
@@ -318,7 +315,9 @@ const LIBRARY_LEGACY_FOLDER_TARGETS = Object.freeze({
   "nexus-base-nexus-templates": "nexus-base-nexus-templates",
   "nexus-base-nexus-regras": "nexus-base-nexus-regras",
   "nexus-base-nexus-comportamentos": "nexus-base-nexus-comportamentos",
-  "nexus-base-nexus-extensoes": "nexus-base-sistema-mais-modulos"
+  "nexus-base-nexus-extensoes": "nexus-base-sistema",
+  "nexus-base-sistema-mais": "nexus-base-sistema",
+  "nexus-base-sistema-mais-modulos": "nexus-base-sistema"
 });
 const flattenLibraryBaseTree = (nodes, parentId = "") => nodes.flatMap(([key, name, children]) => {
   const id = "nexus-base-" + key;
@@ -327,7 +326,7 @@ const flattenLibraryBaseTree = (nodes, parentId = "") => nodes.flatMap(([key, na
 
 export function ensureLibraryDefaultFolders(raw) {
   const preferences = normalizeLibraryPreferences(raw);
-  if (preferences.baseFoldersInitialized && preferences.baseTaxonomyVersion >= 4) return preferences;
+  if (preferences.baseFoldersInitialized && preferences.baseTaxonomyVersion >= 5) return preferences;
   const desired = flattenLibraryBaseTree(LIBRARY_BASE_TREE);
   const desiredById = new Map(desired.map(folder => [folder.id, folder]));
   const desiredIds = new Set(desiredById.keys());
@@ -389,14 +388,14 @@ export function ensureLibraryDefaultFolders(raw) {
   const validFolderIds = new Set(preferences.folders.map(folder => folder.id));
   preferences.collapsedFolders = preferences.collapsedFolders.filter(id => validFolderIds.has(id));
   const parentIds = new Set(preferences.folders.map(folder => folder.parentId).filter(Boolean));
-  // Taxonomy v4 defaults every expandable branch to collapsed while preserving
+  // Taxonomy v5 defaults every expandable branch to collapsed while preserving
   // any existing collapsed state.
   preferences.collapsedFolders = [...new Set([
     ...preferences.collapsedFolders.filter(id => validFolderIds.has(id)),
     ...parentIds
   ])];
   preferences.baseFoldersInitialized = true;
-  preferences.baseTaxonomyVersion = 4;
+  preferences.baseTaxonomyVersion = 5;
   return normalizeLibraryPreferences(preferences);
 }
 
@@ -480,6 +479,7 @@ export function renameLibraryFolder(raw, folderId, name) {
   const preferences = normalizeLibraryPreferences(raw);
   const folder = preferences.folders.find(item => item.id === folderId);
   if (!folder) throw new Error("A pasta selecionada não existe.");
+  if (folder.isDefault) throw new Error("Pastas padrão do NEXUS não podem ser renomeadas.");
   const cleanName = cleanText(name);
   if (!cleanName) throw new Error("Informe um nome para a pasta.");
   if (preferences.folders.some(item =>
@@ -585,6 +585,7 @@ export function moveLibraryFolder(raw, folderId, parentId = "") {
   const preferences = normalizeLibraryPreferences(raw);
   const folder = preferences.folders.find(item => item.id === folderId);
   if (!folder) throw new Error("A pasta selecionada não existe.");
+  if (folder.isDefault) throw new Error("Pastas padrão do NEXUS não podem ser movidas.");
   const nextParentId = cleanText(parentId, 64);
   const parent = nextParentId ? preferences.folders.find(item => item.id === nextParentId) : null;
   if (nextParentId && (!parent || parent.collection !== folder.collection)) {
@@ -604,8 +605,27 @@ export function moveLibraryFolder(raw, folderId, parentId = "") {
   return preferences;
 }
 
+/** Removes stale personal references after a user-owned resource is deleted. */
+export function removeLibraryResourceReferences(raw, resourceKeys = []) {
+  const preferences = normalizeLibraryPreferences(raw);
+  const keys = new Set((Array.isArray(resourceKeys) ? resourceKeys : [resourceKeys]).map(value => cleanText(value, 160)).filter(Boolean));
+  if (!keys.size) return preferences;
+  for (const key of keys) delete preferences.assignments[key];
+  preferences.favorites = preferences.favorites.filter(key => !keys.has(key));
+  preferences.recent = preferences.recent.filter(key => !keys.has(key));
+  preferences.collections = preferences.collections.map(collection => ({
+    ...collection,
+    resources: collection.resources.filter(key => !keys.has(key))
+  }));
+  preferences.shortcuts = preferences.shortcuts.filter(shortcut => !keys.has(shortcut.resourceKey));
+  return preferences;
+}
+
 export function removeLibraryFolder(raw, folderId) {
   const preferences = normalizeLibraryPreferences(raw);
+  const folder = preferences.folders.find(item => item.id === folderId);
+  if (!folder) throw new Error("A pasta selecionada não existe.");
+  if (folder.isDefault) throw new Error("Pastas padrão do NEXUS não podem ser excluídas.");
   const descendants = new Set([folderId]);
   let changed = true;
   while (changed) {
