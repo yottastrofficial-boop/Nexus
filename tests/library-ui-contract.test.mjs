@@ -126,6 +126,10 @@ assert.match(catalogExplorer, /setData\("text\/plain", nativeData\)/,
   "Native Foundry documents must use the standard UUID drag contract.");
 assert.match(actorListeners, /_addSavedLibraryComponent\(entry\.entryId, \{\}, \{/,
   "Saved component cards must be insertable by dropping directly onto the Canvas.");
+assert.match(actorSheet, /data-library-card-drag-handle/,
+  "Sheet components must expose a discreet drag handle in configuration mode.");
+assert.match(actorListeners, /application\/x-nexus-card/,
+  "A component dragged from the sheet must transfer as a portable card package.");
 assert.match(actorListeners, /_addSavedGroupToCanvas\(entry\.entryId\)/,
   "Saved group cards must preserve their hierarchy when dropped onto the Canvas.");
 assert.match(actorListeners, /nexusLibraryCanvasDropBound/,
