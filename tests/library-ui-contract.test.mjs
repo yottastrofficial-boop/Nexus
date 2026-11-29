@@ -57,6 +57,11 @@ assert.ok(!libraryPreferences.includes('["sistema-mais", "Sistema +", [') && !li
 assert.ok(libraryPreferences.includes("if (folder.isDefault) throw new Error") &&
   libraryPreferences.includes("removeLibraryResourceReferences"),
   "Default folders must be protected in the preference layer and resource deletion must clean all references.");
+assert.ok(catalogExplorer.includes("nexus-library-shortcut-badge") &&
+  catalogExplorer.includes("data-library-remove-shortcut") &&
+  libraryApplication.includes("nexus-library-remove-shortcut") &&
+  libraryApplication.includes("removeLibraryShortcut"),
+  "Shortcuts must be visually identified and removable independently from their source.");
 assert.ok(catalogExplorer.includes("getSelectedResources") && libraryApplication.includes("getSelectedResourceEntries") &&
   libraryApplication.includes("pasteClipboardInto") && libraryApplication.includes("selectAllVisible") &&
   libraryApplication.includes('event.key === "Delete"'),
