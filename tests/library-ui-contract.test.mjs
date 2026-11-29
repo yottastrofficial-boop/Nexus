@@ -217,7 +217,7 @@ assert.ok(libraryTemplate.includes('data-library-open-list-filter="category"') &
   libraryTemplate.includes('data-library-type list="nexus-library-type-options"') &&
   !libraryTemplate.includes("data-library-tag"),
   "Category and type filters must be searchable from list headers; tags remain searchable only through global search.");
-assert.ok(catalogExplorer.includes("nexus-library-theme-card-preview") &&
+assert.ok(catalogExplorer.includes("nexus-library-theme-window-preview") &&
   libraryUiContract.includes("nexus-library-theme-card-preview") &&
   catalogExplorer.includes("getLibraryThemePreviewTokens"),
   "Theme cards must use the shared, token-driven mini-interface preview.");

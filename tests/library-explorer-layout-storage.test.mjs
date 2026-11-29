@@ -27,12 +27,12 @@ test("list rows use exactly Name, Category and Type, including folders", () => {
 });
 
 test("font and theme cards stay compact in grid while Inspector retains the full preview", () => {
-  assert.match(explorer, /if \(builtin === "font"\)/);
-  assert.match(explorer, /nexus-library-font-grid-specimen/);
+  assert.match(explorer, /previewRenderer === "scaled-dom" && builtin === "font"/);
+  assert.match(explorer, /nexus-library-font-specimen/);
   assert.match(explorer, /resource\.fontFamily/);
   assert.match(explorer, /fa-solid fa-palette/);
-  assert.doesNotMatch(explorer, /nexus-library-font-specimen|nexus-library-resource-preview-facts/);
-  assert.match(explorer, /nexus-library-theme-card-preview/);
+  assert.doesNotMatch(explorer, /nexus-library-font-preview-samples|nexus-library-resource-preview-facts/);
+  assert.match(explorer, /nexus-library-theme-window-preview/);
   assert.match(explorer, /nexus-library-resource-meter-card-preview/);
   assert.match(explorer, /nexus-library-inspector-tabs/);
   assert.match(explorer, /nexus-library-design-preview/);
@@ -49,11 +49,11 @@ test("Inspector starts on Padrão, places identity in Padrão and technical meta
   assert.match(explorer, /nexus-library-resource-preview-summary/);
   assert.doesNotMatch(explorer, /nexus-library-resource-preview-title/);
   assert.match(explorer, /function renderLibraryFontPreview/);
-  assert.match(explorer, /nexus-library-font-preview-samples/);
-  assert.match(explorer, /nexus-library-font-preview-aa/);
-  assert.match(explorer, /nexus-library-font-preview-glyphs/);
+  assert.match(explorer, /nexus-library-font-specimen/);
+  assert.match(explorer, /nexus-library-font-specimen-aa/);
+  assert.match(explorer, /nexus-library-font-specimen-glyphs/);
   assert.match(explorer, /themeModel\?\.palette/);
-  assert.match(explorer, /nexus-library-theme-live-preview/);
+  assert.match(explorer, /nexus-library-theme-window-preview/);
   assert.match(explorer, /currentInspectorTab = "preview"/);
   assert.match(explorer, /await renderDetails\(resource\)/);
 });
