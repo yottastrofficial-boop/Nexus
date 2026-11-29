@@ -312,6 +312,9 @@ assert.equal(structuredUnifiedPage.total, 1,
   "The registry must preserve the shared query contract after provider normalization.");
 assert.equal(structuredUnifiedPage.items[0].id, "builtin-font:inter");
 
+const folderFontPage = await registry.list({ libraryFolderId: "nexus-base-assets-fontes", limit: 10 });
+assert.equal(folderFontPage.total, 4,
+  "The unified registry must list all default font resources without a personal shortcut.");
 const folderThemePage = await registry.list({ libraryFolderId: "nexus-base-nexus-temas", limit: 30 });
 assert.ok(folderThemePage.items.some(item => item.reference?.id === "theme-preview"),
   "The unified registry must discover default-folder resources without explicit personal assignments.");
