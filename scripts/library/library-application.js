@@ -217,7 +217,7 @@ export function createLibraryApplicationClass({
         return this._savePreferences(current => normalizeLibraryPreferences(updater(normalizeLibraryPreferences(current))));
       };
       const preferences = normalizeLibraryPreferences(this._getPreferences());
-      if (!preferences.baseFoldersInitialized) {
+      if (!preferences.baseFoldersInitialized || preferences.baseTaxonomyVersion < 3) {
         try { await savePreferences(current => ensureLibraryDefaultFolders(current)); }
         catch (error) { globalThis.ui?.notifications?.warn?.("Não foi possível inicializar a estrutura da Biblioteca: " + error.message); }
       }
@@ -374,7 +374,7 @@ export function createLibraryApplicationClass({
         button.setAttribute("aria-pressed", String(active));
       });
 
-      this._collapsedLibraryFolders ??= new Set(preferences.collapsedFolders);
+      this._collapsedLibraryFolders ??= new Set(normalizeLibraryPreferences(this._getPreferences()).collapsedFolders);
       const refreshFolders = () => {
         const nav = root.querySelector("[data-library-app-folders]");
         if (!nav) return;
@@ -432,25 +432,6 @@ export function createLibraryApplicationClass({
         for (const folder of childrenByParent.get("") ?? []) appendTree(folder, nav);
       };
       refreshFolders();
-      const expandAllFolders = root.querySelector("[data-library-folders-expand-all]");
-      const collapseAllFolders = root.querySelector("[data-library-folders-collapse-all]");
-      expandAllFolders?.addEventListener("click", async () => {
-        try {
-          await savePreferences(current => ({ ...current, collapsedFolders: [] }));
-          this._collapsedLibraryFolders.clear();
-          refreshFolders();
-        } catch (error) { notify("warn", "Não foi possível expandir as pastas: " + error.message); }
-      });
-      collapseAllFolders?.addEventListener("click", async () => {
-        const latest = normalizeLibraryPreferences(this._getPreferences());
-        const parents = new Set(latest.folders.map(folder => folder.parentId).filter(Boolean));
-        const collapsed = latest.folders.filter(folder => parents.has(folder.id)).map(folder => folder.id);
-        try {
-          await savePreferences(current => ({ ...current, collapsedFolders: collapsed }));
-          this._collapsedLibraryFolders = new Set(collapsed);
-          refreshFolders();
-        } catch (error) { notify("warn", "Não foi possível recolher as pastas: " + error.message); }
-      });
       const refreshCollections = () => {
         const nav = root.querySelector("[data-library-app-collections]");
         if (!nav) return;
@@ -1107,8 +1088,17 @@ export function createLibraryApplicationClass({
           const resourcePayload = event.dataTransfer?.getData("application/x-nexus-library-resource");
           const folderPayload = event.dataTransfer?.getData("application/x-nexus-library-folder");
           if (resourcePayload) {
-            const reference = JSON.parse(resourcePayload);
-            await savePreferences(current => assignLibraryEntryFolder(current, reference.collection, reference.entryId, targetFolderId));
+            const payload = JSON.parse(resourcePayload);
+            const entries = Array.isArray(payload.resources) && payload.resources.length
+              ? payload.resources : [payload];
+            const uniqueEntries = [...new Map(entries
+              .filter(entry => entry && typeof entry.collection === "string" && typeof entry.entryId === "string")
+              .map(entry => [entry.collection + ":" + entry.entryId, entry])).values()];
+            if (!uniqueEntries.length) throw new Error("O arrasto não contém recursos válidos.");
+            await savePreferences(current => uniqueEntries.reduce(
+              (next, entry) => assignLibraryEntryFolder(next, entry.collection, entry.entryId, targetFolderId),
+              current
+            ));
           } else if (folderPayload) {
             await savePreferences(current => moveLibraryFolder(current, folderPayload, targetFolderId));
           } else return;

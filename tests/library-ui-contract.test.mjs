@@ -40,6 +40,14 @@ assert.doesNotMatch(catalogExplorer, /rolltables/,
 assert.match(designSystem, /:focus-visible/,
   "Os controles devem preservar foco visível para navegação por teclado.");
 
+assert.doesNotMatch(libraryTemplate, /data-library-folders-expand-all|data-library-folders-collapse-all/,
+  "The folder tree must not expose global expand/collapse controls.");
+assert.ok(libraryApplication.includes("baseTaxonomyVersion < 3"),
+  "Initialized users must receive versioned folder taxonomy migrations.");
+assert.ok(catalogExplorer.includes("folderId === currentFolder"),
+  "Folder contents must use direct assignment, not recursive ancestor aggregation.");
+assert.ok(catalogExplorer.includes("createLibraryResourceDragPayload"),
+  "A selected multi-item drag must carry all selected resources.");
 assert.match(libraryTemplate, /data-library-clear-search/,
   "The search field must provide an explicit accessible clear action.");
 assert.match(libraryTemplate, /Buscar por nome, descrição ou etiqueta/,
@@ -80,6 +88,7 @@ assert.ok(libraryUiContract.includes(".nexus-library-navigation-search input.nex
   "The rebuilt search must use one icon/input/clear control grid.");
 assert.doesNotMatch(styles, /nexus-library-search-wrap/, "The legacy universal stylesheet must not retain competing search rules.");
 assert.match(designSystem, /nexus-library-navigation-search \.nexus-library-search-wrap/, "The Design System must contain the rewritten navigation search control.");
+assert.match(designSystem, /input\.nexus-library-search[\s\S]*?border:0!important[\s\S]*?background:transparent!important/, "The input must remain borderless and transparent; only the wrapper owns the panel.");
 
 
 assert.match(libraryTemplate, /aria-describedby="nexus-library-search-help"/,

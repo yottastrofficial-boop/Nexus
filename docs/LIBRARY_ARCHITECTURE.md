@@ -166,7 +166,7 @@ O Grid mostra miniatura e nome; metadados de categoria/tipo pertencem à Lista e
 
 ## Taxonomia enxuta, aparência de pastas e Conjuntos — base 2
 
-A taxonomia inicial da Biblioteca é versionada separadamente do schema das preferências. `baseTaxonomyVersion: 2` permite evoluir a organização padrão sem confundir a migração estrutural com a migração do formato dos dados.
+A taxonomia inicial da Biblioteca é versionada separadamente do schema das preferências. `baseTaxonomyVersion: 3` permite evoluir a organização padrão sem confundir a migração estrutural com a migração do formato dos dados.
 
 As raízes mantêm a nomenclatura reconhecível do Foundry: **Atores, Itens, Cenas, Diários, Baralhos, Tabelas de Rolagem, Playlists, Compêndios e Macros**. A Biblioteca acrescenta **Mídia** para arquivos reutilizáveis e **NEXUS** para definições próprias do sistema. As subdivisões padrão são poucas e representam diferenças técnicas ou semânticas reais; categorias de campanha, gênero ou finalidade ficam a cargo do usuário.
 
@@ -185,3 +185,8 @@ O estado expandido/recolhido também é pessoal e persistido em `collapsedFolder
 **Conjuntos** é o nome apresentado na interface para os agrupamentos universais que historicamente são armazenados no campo `collections`. O nome interno e os IDs são mantidos para compatibilidade. Um Conjunto reúne referências a recursos de diferentes provedores sem copiá-los; pastas continuam sendo hierarquia de organização. A preparação e o carregamento coordenado de um Conjunto permanecem uma etapa futura: nenhum recurso é ativado ou inserido automaticamente nesta base.
 
 A navegação também oferece ações explícitas para expandir ou recolher toda a árvore. Essas ações atualizam a mesma preferência individual usada pelos controles de cada pasta.
+
+
+## Semântica de pastas (taxonomia v3)
+
+A Biblioteca segue o modelo de explorador: ao abrir uma pasta, lista somente recursos cuja atribuição pessoal aponta diretamente para o ID dessa pasta, além das subpastas imediatas. Não agrega itens de descendentes nos ancestrais. A localização mostrada no Inspector é calculada a partir de `preferences.assignments` e da hierarquia `parentId`; metadados de pasta da origem são apresentados separadamente.

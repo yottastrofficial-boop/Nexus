@@ -179,14 +179,17 @@ const LIBRARY_BASE_TREE = [
   ]],
   ["cenas", "Cenas", []], ["documentos", "Diários", []], ["baralhos", "Baralhos", []],
   ["tabelas-rolagem", "Tabelas de Rolagem", []], ["audio-playlists", "Playlists", []],
-  ["compendios", "Compêndios", []], ["macros", "Macros", []],
-  ["assets-globais", "Mídia", [
+  ["compendios", "Compêndios", []], ["macros", "Macros", [
+    ["macros-automacoes", "Automações", []], ["macros-codigos", "Códigos", []]
+  ]],
+  ["assets-globais", "Assets globais", [
     ["assets-imagens", "Imagens", []], ["assets-audio", "Áudio", []],
-    ["assets-icones", "Ícones", []], ["assets-texturas", "Texturas", []], ["assets-outros", "Outros arquivos", []]
+    ["assets-icones", "Ícones", []], ["assets-texturas", "Texturas", []],
+    ["assets-fontes", "Fontes", []], ["assets-outros", "Outros arquivos", []]
   ]],
   ["nexus", "NEXUS", [
     ["nexus-appearance", "Aparência", [
-      ["nexus-temas", "Temas", []], ["assets-fontes", "Fontes", []], ["nexus-estilos-visuais", "Estilos visuais", []]
+      ["nexus-temas", "Temas", []], ["nexus-estilos-visuais", "Estilos visuais", []]
     ]],
     ["nexus-componentes", "Componentes", []], ["nexus-composicoes", "Composições", []],
     ["nexus-layouts", "Layouts", []], ["nexus-templates", "Modelos", []],
@@ -279,7 +282,7 @@ const flattenLibraryBaseTree = (nodes, parentId = "") => nodes.flatMap(([key, na
 
 export function ensureLibraryDefaultFolders(raw) {
   const preferences = normalizeLibraryPreferences(raw);
-  if (preferences.baseFoldersInitialized && preferences.baseTaxonomyVersion >= 2) return preferences;
+  if (preferences.baseFoldersInitialized && preferences.baseTaxonomyVersion >= 3) return preferences;
   const desired = flattenLibraryBaseTree(LIBRARY_BASE_TREE);
   const desiredById = new Map(desired.map(folder => [folder.id, folder]));
   const desiredIds = new Set(desiredById.keys());
@@ -340,12 +343,15 @@ export function ensureLibraryDefaultFolders(raw) {
   ensureNodes(LIBRARY_BASE_TREE);
   const validFolderIds = new Set(preferences.folders.map(folder => folder.id));
   preferences.collapsedFolders = preferences.collapsedFolders.filter(id => validFolderIds.has(id));
-  if (!preferences.collapsedFolders.length) {
-    const parentIds = new Set(preferences.folders.map(folder => folder.parentId).filter(Boolean));
-    preferences.collapsedFolders = preferences.folders.filter(folder => parentIds.has(folder.id)).map(folder => folder.id);
-  }
+  const parentIds = new Set(preferences.folders.map(folder => folder.parentId).filter(Boolean));
+  // Taxonomy v3 defaults every expandable branch to collapsed while preserving
+  // any existing collapsed state.
+  preferences.collapsedFolders = [...new Set([
+    ...preferences.collapsedFolders.filter(id => validFolderIds.has(id)),
+    ...parentIds
+  ])];
   preferences.baseFoldersInitialized = true;
-  preferences.baseTaxonomyVersion = 2;
+  preferences.baseTaxonomyVersion = 3;
   return normalizeLibraryPreferences(preferences);
 }
 

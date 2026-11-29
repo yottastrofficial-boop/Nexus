@@ -1,10 +1,11 @@
-## Versão em publicação — 1.0.0.156
+## Versão em revisão — 1.0.0.157
 
-A main contém a taxonomia atualizada da Biblioteca e a correção do Estúdio de Aparência. O commit de publicação foi iniciado; o workflow deve validar testes, construir o ZIP, publicar a release v1.0.0.156 e somente depois sincronizar o manifesto estável. A inspeção visual/funcional no Foundry VTT 14 permanece manual.
+A versão 1.0.0.157 corrige a organização e os fluxos de movimentação da Biblioteca: migração de taxonomia v2→v3, atribuição direta por pasta, arrasto múltiplo, localização real no Inspector, árvore recolhida por padrão e campo de pesquisa sem borda interna. O workflow deve validar testes e pacote; após integração com marcador `[release]`, publicar a release e sincronizar o manifesto somente depois de confirmar o asset `nexus.zip`.
 
-- O manifesto estável permanece em 1.0.0.155 até a confirmação do asset `nexus.zip` da 1.0.0.156.
-- Não promover o checkpoint funcional confirmado: permanece 1.0.0.70 até validação real no cliente Foundry.
-- Compatibilidade declarada: mínimo Foundry 14, verified 14.360.
+- `system.json` declara 1.0.0.157 e aponta para o pacote da mesma versão.
+- O manifesto estável permanece em 1.0.0.156 até a confirmação do asset da 1.0.0.157 pelo workflow oficial.
+- Não promover o checkpoint funcional confirmado: permanece em 1.0.0.70 até validação real no cliente Foundry.
+- Compatibilidade declarada: mínimo Foundry 14, verified 14.360; inspeção funcional no cliente Foundry continua manual.
 
 ## Versão em revisão — 1.0.0.155
 

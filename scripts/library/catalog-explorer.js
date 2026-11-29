@@ -69,6 +69,41 @@ export function populateLibraryCompendiumSelect(select, selectedIds = []) {
 
 const resourceKey = getLibraryCatalogResourceKey;
 
+export function getLibraryFolderPath(preferences, folderId) {
+  const folders = Array.isArray(preferences?.folders) ? preferences.folders : [];
+  let folder = folders.find(item => item.id === String(folderId ?? ""));
+  if (!folder) return "";
+  const names = [];
+  const visited = new Set();
+  while (folder && !visited.has(folder.id)) {
+    visited.add(folder.id);
+    names.push(String(folder.name ?? ""));
+    folder = folders.find(item => item.id === folder.parentId);
+  }
+  return names.reverse().filter(Boolean).join(" / ");
+}
+
+export function createLibraryResourceDragPayload(resources) {
+  const entries = new Map();
+  for (const resource of Array.isArray(resources) ? resources : []) {
+    const key = resourceKey(resource);
+    const separator = key.indexOf(":");
+    if (separator <= 0 || separator === key.length - 1) continue;
+    entries.set(key, {
+      providerId: resource.providerId,
+      collection: key.slice(0, separator),
+      entryId: key.slice(separator + 1),
+      reference: resource.reference,
+      kind: resource.kind,
+      type: resource.type,
+      name: resource.name
+    });
+  }
+  const values = [...entries.values()];
+  if (!values.length) return null;
+  return values.length === 1 ? values[0] : { ...values[0], resources: values };
+}
+
 /** Keeps Recentes in the persisted newest-first order when the default sort is active. */
 export function sortLibraryRecentResources(resources, recentKeys) {
   const positions = new Map((Array.isArray(recentKeys) ? recentKeys : []).map((key, index) => [String(key), index]));
@@ -1221,17 +1256,13 @@ export function createLibraryCatalogExplorer({
     favorite.append(makeElement("i", isFavorite ? "fa-solid fa-star" : "fa-regular fa-star"));
     card.draggable = true;
     card.addEventListener("dragstart", event => {
-      const separator = key.indexOf(":");
-      if (separator <= 0 || !event.dataTransfer) return;
-      const payload = {
-        providerId: resource.providerId,
-        collection: key.slice(0, separator),
-        entryId: key.slice(separator + 1),
-        reference: resource.reference,
-        kind: resource.kind,
-        type: resource.type,
-        name: resource.name
-      };
+      if (!event.dataTransfer) return;
+      const dragKeys = selectedResourceKeys.has(key) ? [...selectedResourceKeys] : [key];
+      const dragResources = dragKeys
+        .map(selectedKey => currentResources.find(item => resourceKey(item) === selectedKey))
+        .filter(Boolean);
+      const payload = createLibraryResourceDragPayload(dragResources.length ? dragResources : [resource]);
+      if (!payload) return;
       event.dataTransfer.setData("application/x-nexus-library-resource", JSON.stringify(payload));
       // Native Foundry drag contract: documents remain UUID references and are
       // resolved by the destination's own drop handler.
@@ -1475,7 +1506,8 @@ export function createLibraryCatalogExplorer({
       ["Provedor", resource.providerId],
       ["Tipo", resource.type],
       ["Origem", resource.origin],
-      ["Pasta", resource.folder],
+      ["Pasta de origem", resource.folder],
+      ["Localização na Biblioteca", getLibraryFolderPath(preferences, preferences.assignments[key]) || "Biblioteca (raiz)"],
       ["Etiquetas", resource.tags.join(", ") || "—"],
       ["Estilo", resource.style ?? resource.reference?.style ?? ""],
       ["Versão", "v" + String(resource.version ?? 1)],
@@ -1486,9 +1518,13 @@ export function createLibraryCatalogExplorer({
       resourceFacts.push(["Versão", "v" + String(resource.version ?? resolved?.version ?? 1)]);
       resourceFacts.push(["Versões anteriores", String(resolved?.history?.length ?? 0)]);
     }
+    let libraryLocationValue = null;
     for (const [label, value] of resourceFacts) {
       if (!value) continue;
-      facts.append(makeElement("dt", "", label), makeElement("dd", "", value));
+      const term = makeElement("dt", "", label);
+      const description = makeElement("dd", "", value);
+      if (label === "Localização na Biblioteca") libraryLocationValue = description;
+      facts.append(term, description);
     }
 
     const folderLabel = makeElement("label", "nexus-library-folder-assignment", "Pasta pessoal");
@@ -1499,7 +1535,7 @@ export function createLibraryCatalogExplorer({
     for (const folder of preferences.folders.filter(item =>
       !item.collection || item.collection === resource.providerId || item.collection === resource.reference?.collection
     )) {
-      const option = makeElement("option", "", folder.name);
+      const option = makeElement("option", "", getLibraryFolderPath(preferences, folder.id) || folder.name);
       option.value = folder.id;
       folderSelect.append(option);
     }
@@ -1512,6 +1548,11 @@ export function createLibraryCatalogExplorer({
           else delete assignments[key];
           return { ...current, assignments };
         });
+        const latest = getPreferences();
+        folderSelect.value = latest.assignments[key] ?? "";
+        if (libraryLocationValue) {
+          libraryLocationValue.textContent = getLibraryFolderPath(latest, latest.assignments[key]) || "Biblioteca (raiz)";
+        }
       }
       catch (error) { detail.append(makeElement("p", "nexus-library-empty", "Não foi possível salvar a pasta: " + error.message)); }
     });
@@ -1760,18 +1801,9 @@ export function createLibraryCatalogExplorer({
             ? [preferences.shortcuts.find(shortcut => shortcut.id === currentCollectionId)?.resourceKey].filter(Boolean)
             : currentFolder
               ? folderFilter ? null : (() => {
-                const folderIds = new Set([currentFolder]);
-                let changed = true;
-                while (changed) {
-                  changed = false;
-                  for (const item of preferences.folders) {
-                    if (item.parentId && folderIds.has(item.parentId) && !folderIds.has(item.id)) {
-                      folderIds.add(item.id);
-                      changed = true;
-                    }
-                  }
-                }
-                return Object.entries(preferences.assignments).filter(([, folderId]) => folderIds.has(folderId)).map(([key]) => key);
+                // Explorer semantics: only direct assignments belong to this folder.
+                // Child folders are rendered separately; their resources are not duplicated here.
+                return Object.entries(preferences.assignments).filter(([, folderId]) => folderId === currentFolder).map(([key]) => key);
               })()
               : null;
     let page;

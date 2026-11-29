@@ -1,10 +1,10 @@
-## Atualização em revisão — 1.0.0.156
+## Atualização em revisão — 1.0.0.157
 
-A candidata 1.0.0.156 integra a taxonomia enxuta da Biblioteca, a migração versionada e idempotente, a personalização de pastas, a navegação persistente e os agrupamentos apresentados como Conjuntos. Também corrige a clonagem de opções do Estúdio de Aparência para evitar objetos congelados recebidos pelo submenu do Foundry. CI e publicação do pacote estão em validação; a confirmação visual/funcional no Foundry VTT 14 será feita após a instalação pelo manifesto.
+A candidata 1.0.0.157 aprimora a Biblioteca como explorador de arquivos: corrige a migração da taxonomia, elimina a repetição de recursos em pastas ancestrais, move seleção múltipla por arrastar e soltar, mostra a localização real no Inspector, inicia a árvore recolhida e remove a borda interna da pesquisa. A versão candidata aguarda validação automatizada e publicação pelo workflow oficial; a verificação visual/funcional no Foundry VTT 14 permanece manual.
 
-## Versão candidata — 1.0.0.156
+## Versão candidata — 1.0.0.157
 
-**Versão 1.0.0.156** é a versão candidata integrada à main; aguarda confirmação do workflow de publicação. A versão 1.0.0.155 permanece a release estável instalada pelo manifesto até o workflow confirmar o pacote `nexus.zip` da 1.0.0.156.
+**Versão 1.0.0.157** é a candidata preparada nesta revisão. A versão 1.0.0.156 permanece a release estável instalada pelo manifesto até o workflow confirmar o pacote `nexus.zip` da 1.0.0.157.
 
 ## Atualização publicada — 1.0.0.155
 
@@ -14,11 +14,11 @@ A revisão isola o palco escalonado das regras CSS legadas, protege as famílias
 
 <p align="center">
   <strong>Uma base modular para fichas de RPG no Foundry Virtual Tabletop.</strong><br>
-  Projeto em desenvolvimento · Versão publicada 1.0.0.155 · Foundry VTT 14
+  Projeto em desenvolvimento · Versão publicada 1.0.0.156 · Foundry VTT 14
 </p>
 
 <p align="center">
-  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.0.0.154-6750A4">
+  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.0.0.156-6750A4">
   <img alt="Foundry VTT" src="https://img.shields.io/badge/Foundry%20VTT-v14-orange">
   <img alt="Idioma" src="https://img.shields.io/badge/idioma-pt--BR-009739">
   <img alt="Status" src="https://img.shields.io/badge/status-em%20desenvolvimento-blue">

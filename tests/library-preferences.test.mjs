@@ -123,7 +123,7 @@ test("normalização preserva pastas legadas como raiz e repara hierarquia invá
 test("estrutura inicial da Biblioteca é completa, localizada e aplicada uma única vez", () => {
   const seeded = ensureLibraryDefaultFolders(createEmptyLibraryPreferences());
   assert.equal(seeded.baseFoldersInitialized, true);
-  assert.equal(seeded.baseTaxonomyVersion, 2);
+  assert.equal(seeded.baseTaxonomyVersion, 3);
   const byId = new Map(seeded.folders.map(folder => [folder.id, folder]));
   for (const id of [
     "nexus-base-atores", "nexus-base-itens", "nexus-base-cenas", "nexus-base-documentos",
@@ -131,11 +131,17 @@ test("estrutura inicial da Biblioteca é completa, localizada e aplicada uma ún
     "nexus-base-compendios", "nexus-base-macros", "nexus-base-assets-globais", "nexus-base-nexus"
   ]) assert.ok(byId.has(id), id);
   assert.equal(byId.get("nexus-base-documentos").name, "Diários");
-  assert.equal(byId.get("nexus-base-assets-globais").name, "Mídia");
+  assert.equal(byId.get("nexus-base-assets-globais").name, "Assets globais");
   assert.equal(byId.get("nexus-base-audio-playlists").parentId, "");
   assert.ok(byId.has("nexus-base-itens-personagem"));
   assert.ok(byId.has("nexus-base-nexus-appearance"));
   assert.ok(byId.has("nexus-base-nexus-logica"));
+  assert.equal(byId.get("nexus-base-assets-fontes").parentId, "nexus-base-assets-globais");
+  assert.equal(byId.get("nexus-base-nexus-temas").parentId, "nexus-base-nexus-appearance");
+  assert.ok(byId.has("nexus-base-macros-automacoes"));
+  assert.ok(byId.has("nexus-base-macros-codigos"));
+  const expandable = new Set(seeded.folders.map(folder => folder.parentId).filter(Boolean));
+  assert.ok([...expandable].every(id => seeded.collapsedFolders.includes(id)), "All expandable folders start collapsed.");
   assert.ok(!byId.has("nexus-base-audio"));
   assert.ok(!byId.has("nexus-base-cenas-placeables"));
   assert.ok(!seeded.folders.some(folder => /Música de combate|Música de exploração|placeables/i.test(folder.name)));
@@ -173,7 +179,7 @@ test("migração da taxonomia preserva pastas pessoais, atribuições e referên
   const migrated = ensureLibraryDefaultFolders(legacy);
   const folders = new Map(migrated.folders.map(folder => [folder.id, folder]));
   assert.equal(folders.get("nexus-base-audio-playlists").parentId, "");
-  assert.equal(folders.get("nexus-base-assets-fontes").parentId, "nexus-base-nexus-appearance");
+  assert.equal(folders.get("nexus-base-assets-fontes").parentId, "nexus-base-assets-globais");
   assert.equal(folders.get("campaign-music").parentId, "nexus-base-assets-audio");
   assert.equal(folders.get("campaign-subfolder").parentId, "campaign-music");
   assert.equal(migrated.assignments["media:legacy-track"], "nexus-base-assets-audio");
@@ -183,6 +189,25 @@ test("migração da taxonomia preserva pastas pessoais, atribuições e referên
   assert.deepEqual(migrated.recent, ["media:campaign-track"]);
   assert.deepEqual(migrated.collections[0].resources, ["media:campaign-track"]);
   assert.equal(ensureLibraryDefaultFolders(migrated).folders.length, migrated.folders.length);
+});
+
+test("taxonomia v3 migra preferências já inicializadas na v2", () => {
+  const v2 = ensureLibraryDefaultFolders(createEmptyLibraryPreferences());
+  v2.baseTaxonomyVersion = 2;
+  v2.baseFoldersInitialized = true;
+  v2.folders = v2.folders.filter(folder => !["nexus-base-macros-automacoes", "nexus-base-macros-codigos"].includes(folder.id));
+  v2.folders.find(folder => folder.id === "nexus-base-assets-fontes").parentId = "nexus-base-nexus-appearance";
+  v2.folders.find(folder => folder.id === "nexus-base-assets-globais").name = "Mídia";
+  v2.collapsedFolders = [];
+  const migrated = ensureLibraryDefaultFolders(v2);
+  const byId = new Map(migrated.folders.map(folder => [folder.id, folder]));
+  assert.equal(migrated.baseTaxonomyVersion, 3);
+  assert.equal(byId.get("nexus-base-assets-globais").name, "Assets globais");
+  assert.equal(byId.get("nexus-base-assets-fontes").parentId, "nexus-base-assets-globais");
+  assert.ok(byId.has("nexus-base-nexus-temas"));
+  assert.ok(byId.has("nexus-base-macros-automacoes"));
+  assert.ok(byId.has("nexus-base-macros-codigos"));
+  assert.ok(migrated.collapsedFolders.includes("nexus-base-assets-globais"));
 });
 
 test("aparência de pastas aceita somente cores e ícones permitidos e pode ser restaurada", () => {

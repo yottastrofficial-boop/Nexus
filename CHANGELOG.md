@@ -1,3 +1,13 @@
+## 1.0.0.157 — Biblioteca mais próxima de um explorador de arquivos
+
+- Corrige a taxonomia inicial e migração de pastas: Assets globais, Fontes, Temas e subpastas iniciais de Macros.
+- Pastas exibem somente recursos atribuídos diretamente; itens de subpastas deixam de aparecer repetidos nos ancestrais.
+- Arrastar uma seleção múltipla move todos os recursos selecionados para a pasta de destino em uma única atualização.
+- Inspector mostra a localização pessoal real da Biblioteca com caminho hierárquico, separada da pasta de origem.
+- Pastas iniciam recolhidas; removidos os controles globais de expandir/recolher.
+- Pesquisa mantém apenas a borda do contêiner; input sem borda ou painel interno.
+- Adiciona testes de regressão para migração v2→v3, caminhos de pasta e payload de arrasto múltiplo.
+
 ## 1.0.0.156 — Biblioteca reorganizada e correção do Estúdio
 
 - Mantém nomes familiares do Foundry para as categorias principais, incluindo Atores, Itens, Cenas, Diários, Baralhos, Tabelas de Rolagem, Playlists, Compêndios e Macros.
