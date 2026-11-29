@@ -19,6 +19,7 @@ import { createLibraryApplicationClass } from "./library/library-application.js"
 import { normalizeLibraryPreferences, getLibraryFolderIdByPath, updateLibraryPreferences } from "./core/library-preferences.js";
 import { createLibraryBackupService } from "./library/library-backup-service.js";
 import { createLibraryTransferRegistry } from "./core/library-transfer-registry.js";
+import { createLibraryModuleRegistry } from "./core/library-module-registry.js";
 import { NEXUS_COMPONENTS } from "./core/component-types.js";
 import { THEME_PALETTES, THEME_TOKENS, applyThemeTokens } from "./core/theme.js";
 import { installNexusDesignSystem } from "./core/design-system.js";
@@ -123,6 +124,20 @@ Hooks.once("init", () => {
     sources: game.nexus.library.transfers.listSources(),
     destinations: game.nexus.library.transfers.listDestinations()
   });
+  // Módulos futuros contribuem com cards, pastas, provedores e adaptadores
+  // para a Biblioteca universal; não criam catálogo ou janela paralelos.
+  registerLazyService("library.modules", () => createLibraryModuleRegistry({
+    libraryRegistry: game.nexus.library.registry,
+    transferRegistry: game.nexus.library.transfers,
+    getUser: () => game.user,
+    getPreferences: () => game.user?.getFlag?.("nexus", "libraryPreferences"),
+    savePreferences: updater => updateLibraryPreferences(game.user, updater)
+  }), game.nexus.library, "modules", { dependencies: ["library.registry"] });
+  game.nexus.library.registerModule = descriptor => game.nexus.library.modules.registerModule(descriptor);
+  game.nexus.library.getModules = () => game.nexus.library.modules.getModules();
+  game.nexus.library.getModuleCardTypes = () => game.nexus.library.modules.getCardTypes();
+  game.nexus.library.getModuleCardType = id => game.nexus.library.modules.getCardType(id);
+  game.nexus.library.ensureModuleFolders = () => game.nexus.library.modules.ensureFolders();
   registerLazyService("library.backup", () => createLibraryBackupService({
     getUser: () => game.user,
     getCatalog: () => NEXUS_LIBRARY_CATALOG,
@@ -254,6 +269,8 @@ Hooks.once("init", () => {
 });
 
 Hooks.once("ready", () => {
+  void game.nexus?.library?.modules?.ensureFolders?.().catch(error =>
+    console.warn("NEXUS | Não foi possível preparar pastas dos módulos da Biblioteca.", error));
   try {
     const report = game.nexus?.logic?.loadLibrary?.();
     if (report?.errors?.length) console.warn("NEXUS | Alguns ativos da Lógica não puderam ser carregados.", report.errors);
