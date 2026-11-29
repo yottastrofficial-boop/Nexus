@@ -1,4 +1,12 @@
-## 1.0.0.152 — Pré-visualizações adaptativas da Biblioteca (candidata na PR #127)
+## 1.0.0.153 — Correções dos renderizadores da Biblioteca (em preparação)
+
+- Aumenta o glifo na Lista para 22px dentro de uma área de preview de 32px.
+- Conecta recursos classificados como tipados à prévia semântica do cartão.
+- Registra o estado de carregamento das fontes com FontConfig público e CSS Font Loading.
+- Reassocia o fallback de erro às imagens clonadas na Lista.
+- Mantém o conteúdo importado inerte e não adiciona dependências externas.
+
+## 1.0.0.152 — Pré-visualizações adaptativas da Biblioteca (publicada)
 
 - Renderiza fontes diretamente no espaço disponível, com espécime responsivo e sem reduzir um palco HTML grande.
 - Amplia ícones e SVGs na grade e mantém imagens proporcionais.

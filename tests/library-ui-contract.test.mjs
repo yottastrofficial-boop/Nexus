@@ -8,6 +8,7 @@ const libraryUiContract = designSystem;
 const libraryTemplate = readFileSync(new URL("../templates/library/library.hbs", import.meta.url), "utf8");
 const libraryApplication = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
 const catalogExplorer = readFileSync(new URL("../scripts/library/catalog-explorer.js", import.meta.url), "utf8");
+const previewRenderer = readFileSync(new URL("../scripts/library/preview-renderer.js", import.meta.url), "utf8");
 
 const actorSheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
 const actorListeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
@@ -282,3 +283,19 @@ assert.ok(styles.includes('generic-preview[data-preview-kind="font"] .nexus-libr
   styles.includes("calc(var(--nexus-library-preview-size) * .86)"),
   "Font and icon previews must adapt to the selected card size.");
 console.log("NEXUS adaptive Library preview contracts: OK");
+
+
+assert.match(previewRenderer, /\["component", "composition", "layout", "template", "style", "logic", "document"\]\.includes\(resource\?\.kind\)/,
+  "Typed resources must keep their semantic renderer classification.");
+assert.match(catalogExplorer, /previewRenderer === "typed"[\s\S]*?createLibraryTypedCardPreview\(resource\)/,
+  "Typed resources must render their semantic preview in catalog cards.");
+assert.match(catalogExplorer, /function bindLibraryRasterFallback[\s\S]*?preview\.replaceChildren\(fallback\)/,
+  "Raster previews must provide an independent fallback handler.");
+assert.match(catalogExplorer, /const listImage = listPreview\.querySelector\("img"\)[\s\S]*?bindLibraryRasterFallback\(listImage, listPreview, resource\)/,
+  "Cloned list thumbnails must receive their own image-error fallback handler.");
+assert.match(catalogExplorer, /FontConfig[\s\S]*?getAvailableFonts[\s\S]*?fontLoadState/,
+  "Font specimens must consult the public Foundry font registry and record asynchronous load state.");
+assert.ok(styles.includes('data-view-mode="list"] .nexus-library-list-name-cell > .nexus-library-generic-preview > i') &&
+  styles.includes("font-size: 22px !important;"),
+  "List-mode icons must use the readable 22px glyph rule inside the 32px preview.");
+console.log("NEXUS 1.0.0.153 preview regressions: OK");

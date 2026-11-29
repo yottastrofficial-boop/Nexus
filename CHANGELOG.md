@@ -1,3 +1,12 @@
+## 1.0.0.153 — Correções dos renderizadores da Biblioteca
+
+- Aumenta os glifos da Lista para 22px, dentro de uma área de prévia de 32px; imagens e SVG usam até 28px.
+- Conecta a classificação de recursos tipados à prévia semântica inerte nos cartões.
+- Consulta a lista pública de fontes carregadas pelo Foundry e registra o resultado do carregamento assíncrono de cada espécime.
+- Reassocia o tratamento de erro e fallback à imagem clonada na Lista.
+- Acrescenta contratos de regressão para renderizadores tipados, fontes, dimensionamento e fallback.
+- Não adiciona dependências externas nem altera regras, fórmulas, schemas, IDs ou dados persistidos.
+
 ## 1.0.0.152 — Pré-visualizações adaptativas da Biblioteca
 
 - Renderiza espécimes tipográficos diretamente na área disponível, evitando reduzir um palco HTML de 320 × 280 px para miniaturas pequenas.

@@ -240,6 +240,14 @@ A implementação atual não possui `styles/nexus-library-ui-contract.css`. Os e
 Esta hierarquia e os tokens da prévia são contratos para futuras adições, evitando que cada recurso redefina a pesquisa, as abas, o espaçamento ou a estrutura de apresentação.
 
 
+## Correções dos renderizadores — 1.0.0.153
+
+- **Lista:** mantém a área de prévia em 32px e renderiza glifos/imagens/SVG em até 28px, com glifos Font Awesome em 22px.
+- **Fontes:** consulta `FontConfig.getAvailableFonts()` quando disponível e aguarda `document.fonts.load()`; o espécime registra se a família veio do Foundry, de uma face CSS, de uma pilha de sistema/fallback ou se não pôde ser verificada.
+- **Recursos tipados:** a classificação `typed` passa a acionar uma representação semântica inerte nos cartões.
+- **Imagens:** a cópia independente usada na Lista recebe seu próprio listener de erro e fallback, pois `cloneNode(true)` não copia listeners registrados por `addEventListener()`.
+- Conteúdo importado permanece inerte; nenhuma regra, fórmula, identidade ou estrutura persistida é alterada.
+
 ## Pré-visualizações adaptativas — 1.0.0.152
 
 O Explorer escolhe a apresentação pela família do recurso, não por um palco HTML universal:

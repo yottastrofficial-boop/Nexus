@@ -706,8 +706,50 @@ function createLibraryFontSpecimen(family, compact = false) {
     makeElement("small", "nexus-library-font-specimen-glyphs", "0123456789 · !?&%")
   );
   if (compact) specimen.dataset.compact = "true";
-  try { void document.fonts?.load?.("72px " + family).catch(() => {}); } catch {}
+  specimen.dataset.fontFamily = family;
+  try {
+    const fontConfig = globalThis.foundry?.applications?.settings?.menus?.FontConfig;
+    const available = typeof fontConfig?.getAvailableFonts === "function"
+      ? fontConfig.getAvailableFonts()
+      : [];
+    const primaryFamily = family.split(",")[0].trim().replace(/^["']|["']$/g, "");
+    const foundryLoaded = Array.isArray(available) &&
+      available.some(name => String(name).toLocaleLowerCase() === primaryFamily.toLocaleLowerCase());
+    const loading = document.fonts?.load?.("72px " + family);
+    if (loading && typeof loading.then === "function") {
+      loading.then(faces => {
+        specimen.dataset.fontLoadState = foundryLoaded ? "foundry-loaded"
+          : Array.isArray(faces) && faces.length ? "css-loaded" : "system-or-fallback";
+      }).catch(() => { specimen.dataset.fontLoadState = "fallback"; });
+    } else {
+      specimen.dataset.fontLoadState = foundryLoaded ? "foundry-loaded" : "unverified";
+    }
+  } catch {
+    specimen.dataset.fontLoadState = "unverified";
+  }
   return specimen;
+}
+
+function bindLibraryRasterFallback(image, preview, resource) {
+  image.addEventListener("error", () => {
+    if (image.parentElement !== preview) return;
+    const fallback = makeElement("i", getLibraryResourceIcon(resource));
+    fallback.setAttribute("aria-hidden", "true");
+    preview.replaceChildren(fallback);
+  }, { once: true });
+}
+
+function createLibraryTypedCardPreview(resource) {
+  const preview = makeElement("span", "nexus-library-typed-card-preview");
+  preview.dataset.resourceKind = String(resource?.kind ?? "resource");
+  const icon = makeElement("i", getLibraryResourceIcon(resource));
+  icon.setAttribute("aria-hidden", "true");
+  const label = String(resource?.type ?? resource?.kind ?? "Recurso")
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/[_-]+/g, " ")
+    .slice(0, 20);
+  preview.append(icon, makeElement("small", "", label));
+  return preview;
 }
 
 function renderLibraryFontPreview(resource, resolved) {
@@ -1005,13 +1047,11 @@ export function createLibraryCatalogExplorer({
       image.alt = "";
       image.loading = "lazy";
       image.decoding = "async";
-      image.addEventListener("error", () => {
-        if (image.parentElement !== preview) return;
-        const fallback = makeElement("i", getLibraryResourceIcon(resource));
-        fallback.setAttribute("aria-hidden", "true");
-        preview.replaceChildren(fallback);
-      }, { once: true });
+      bindLibraryRasterFallback(image, preview, resource);
       preview.append(image);
+    } else if (previewRenderer === "typed") {
+      preview.dataset.previewKind = "typed";
+      preview.append(createLibraryTypedCardPreview(resource));
     } else {
       preview.dataset.previewKind = "icon";
       const icon = makeElement("i", getLibraryResourceIcon(resource));
@@ -1021,7 +1061,10 @@ export function createLibraryCatalogExplorer({
 
     const name = makeElement("strong", "nexus-library-card-name", resource.name);
     const nameCell = makeElement("span", "nexus-library-list-name-cell");
-    nameCell.append(preview.cloneNode(true), name.cloneNode(true));
+    const listPreview = preview.cloneNode(true);
+    const listImage = listPreview.querySelector("img");
+    if (listImage) bindLibraryRasterFallback(listImage, listPreview, resource);
+    nameCell.append(listPreview, name.cloneNode(true));
     const categoryLabels = {
       component: "Componente", composition: "Composição", layout: "Layout", template: "Modelo",
       asset: "Asset", media: "Mídia", theme: "Coleção visual", style: "Estilo", logic: "Lógica", document: "Documento"

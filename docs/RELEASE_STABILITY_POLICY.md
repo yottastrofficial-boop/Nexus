@@ -1,6 +1,10 @@
-## Atualização em revisão — 1.0.0.152 (PR #127)
+## Atualização em revisão — 1.0.0.153
 
-Esta revisão aprimora as miniaturas adaptativas da Biblioteca. `system.json` declara a versão em integração 1.0.0.152; o manifesto estável permanece na 1.0.0.151 até que CI, pacote ZIP, release e asset sejam confirmados pelo workflow oficial. A inspeção visual no Foundry VTT 14 build 360 continua manual.
+A revisão corrige a escala dos ícones na Lista, integra a prévia semântica dos recursos tipados, registra o carregamento de fontes por APIs públicas e corrige o fallback de imagens clonadas. `system.json` declara 1.0.0.153. O manifesto será sincronizado pelo workflow somente após CI, pacote ZIP, release e asset confirmados. A inspeção visual no Foundry VTT 14 build 360 continua manual.
+
+## Estado publicado — 1.0.0.152
+
+A versão 1.0.0.152 foi publicada e sincronizada pelo workflow oficial após a confirmação do pacote. A validação visual/funcional no Foundry VTT 14 build 360 continua manual.
 
 ## Atualização em revisão — 1.0.0.151 (PR #126)
 
