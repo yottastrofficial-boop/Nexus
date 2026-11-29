@@ -162,3 +162,26 @@ Configurações pequenas não devem gerar um arquivo físico por ajuste. O armaz
 A visualização em grade é isolada da folha legada: o contêiner universal não reutiliza a classe antiga de assets. As colunas usam preenchimento adaptativo da largura disponível, sem impor uma largura máxima fixa aos cartões. O seletor Pequeno/Médio/Grande controla a dimensão **de exibição** da área de prévia (32/64/128 CSS px), não a resolução nem as dimensões do arquivo original. Imagens maiores são reduzidas proporcionalmente com `object-fit: contain`; não são esticadas nem recortadas. Quando não há miniatura, o catálogo apresenta um ícone representativo do recurso.
 
 O Grid mostra miniatura e nome; metadados de categoria/tipo pertencem à Lista e aos filtros, nunca aos cartões em grade. Pastas são elementos de navegação e não recebem categoria/tipo nem entram nas facetas de recursos. Favoritos ficam sobrepostos no canto superior direito do cartão. A prévia de fonte usa “Aa” no cartão e, no Inspector, “Aa” seguido apenas de “Lorem ipsum dolor sit amet.”.
+
+
+## Taxonomia enxuta, aparência de pastas e Conjuntos — base 2
+
+A taxonomia inicial da Biblioteca é versionada separadamente do schema das preferências. `baseTaxonomyVersion: 2` permite evoluir a organização padrão sem confundir a migração estrutural com a migração do formato dos dados.
+
+As raízes mantêm a nomenclatura reconhecível do Foundry: **Atores, Itens, Cenas, Diários, Baralhos, Tabelas de Rolagem, Playlists, Compêndios e Macros**. A Biblioteca acrescenta **Mídia** para arquivos reutilizáveis e **NEXUS** para definições próprias do sistema. As subdivisões padrão são poucas e representam diferenças técnicas ou semânticas reais; categorias de campanha, gênero ou finalidade ficam a cargo do usuário.
+
+A migração da taxonomia:
+- reaproveita IDs estáveis quando uma pasta padrão continua existindo, mesmo que seu rótulo ou posição mude;
+- consolida pastas padrão antigas em destinos semânticos explícitos;
+- preserva pastas pessoais e suas hierarquias, reparentando apenas quando o contêiner padrão antigo deixa de existir;
+- remapeia atribuições e atalhos que apontavam para pastas padrão consolidadas;
+- não move, duplica, renomeia nem exclui documentos ou arquivos físicos;
+- é idempotente e só avança `baseTaxonomyVersion` depois de concluir a transformação em memória.
+
+A aparência de pasta é metadado de preferência do usuário, separado do recurso. Cada pasta pode receber uma cor hexadecimal validada e um ícone escolhido de uma lista permitida; restaurar o padrão remove somente essa personalização. A cor é aplicada de forma discreta ao ícone, sem aceitar classes CSS ou conteúdo arbitrário.
+
+O estado expandido/recolhido também é pessoal e persistido em `collapsedFolders`. A primeira migração recolhe pastas que possuem descendentes; depois disso, a escolha do usuário prevalece. Expandir ou recolher uma pasta não altera sua classificação nem a atribuição de recursos.
+
+**Conjuntos** é o nome apresentado na interface para os agrupamentos universais que historicamente são armazenados no campo `collections`. O nome interno e os IDs são mantidos para compatibilidade. Um Conjunto reúne referências a recursos de diferentes provedores sem copiá-los; pastas continuam sendo hierarquia de organização. A preparação e o carregamento coordenado de um Conjunto permanecem uma etapa futura: nenhum recurso é ativado ou inserido automaticamente nesta base.
+
+A navegação também oferece ações explícitas para expandir ou recolher toda a árvore. Essas ações atualizam a mesma preferência individual usada pelos controles de cada pasta.

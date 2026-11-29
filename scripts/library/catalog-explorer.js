@@ -10,6 +10,16 @@ import { getLibraryDesignProfilePreviewModel } from "./theme-inspector.js";
 import { createLibraryPreviewFrame, getLibraryPreviewRenderer } from "./preview-renderer.js";
 
 const PAGE_SIZE = 30;
+const LIBRARY_FOLDER_ICON_CLASSES = Object.freeze({
+  folder: "fa-regular fa-folder", actors: "fa-solid fa-user-group", dragon: "fa-solid fa-dragon",
+  equipment: "fa-solid fa-box-open", map: "fa-solid fa-map", book: "fa-solid fa-book",
+  dice: "fa-solid fa-dice-d20", cards: "fa-solid fa-clone", music: "fa-solid fa-music",
+  image: "fa-solid fa-image", landscape: "fa-solid fa-mountain-sun", palette: "fa-solid fa-palette",
+  font: "fa-solid fa-font", puzzle: "fa-solid fa-puzzle-piece", layers: "fa-solid fa-layer-group",
+  scroll: "fa-solid fa-scroll", sparkles: "fa-solid fa-wand-magic-sparkles",
+  archive: "fa-solid fa-box-archive", star: "fa-solid fa-star"
+});
+
 const LEGACY_COLLECTIONS = new Set(["components", "groups", "layouts", "templates", "assets", "media", "themes", "styles", "properties", "rules", "behaviors", "flows", "functions", "world-flows"]);
 
 export const getLibraryCatalogResourceKey = resource => {
@@ -1093,7 +1103,8 @@ export function createLibraryCatalogExplorer({
     button.title = "Clique para selecionar; duplo clique para abrir";
     button.setAttribute("aria-pressed", "false");
     const preview = makeElement("span", "nexus-library-generic-preview nexus-library-folder-preview");
-    preview.append(makeElement("i", "fa-solid fa-folder", ""));
+    preview.append(makeElement("i", LIBRARY_FOLDER_ICON_CLASSES[folder.appearance?.icon] ?? LIBRARY_FOLDER_ICON_CLASSES.folder, ""));
+    if (folder.appearance?.color) preview.style.setProperty("--nexus-library-folder-color", folder.appearance.color);
     const name = makeElement("strong", "nexus-library-card-name", folder.name);
     if (currentViewMode === "list") {
       const nameCell = makeElement("span", "nexus-library-list-name-cell");
@@ -1178,9 +1189,9 @@ export function createLibraryCatalogExplorer({
     nameCell.append(listPreview, name.cloneNode(true));
     const categoryLabels = {
       component: "Componente", composition: "Composição", layout: "Layout", template: "Modelo",
-      asset: "Asset", media: "Mídia", theme: "Coleção visual", style: "Estilo", logic: "Lógica", document: "Documento"
+      asset: "Asset", media: "Mídia", theme: "Conjunto visual", style: "Estilo", logic: "Lógica", document: "Documento"
     };
-    const category = resource.kind === "theme" ? "Coleção visual"
+    const category = resource.kind === "theme" ? "Conjunto visual"
       : builtin === "font" ? "Fonte"
         : categoryLabels[resource.kind] || resource.kind || "Recurso";
     const typeLabels = {
@@ -1507,9 +1518,9 @@ export function createLibraryCatalogExplorer({
     folderLabel.append(folderSelect);
 
     const collectionSection = makeElement("div", "nexus-library-resource-collections");
-    collectionSection.append(makeElement("strong", "", "Coleções"));
+    collectionSection.append(makeElement("strong", "", "Conjuntos"));
     if (!preferences.collections.length) {
-      collectionSection.append(makeElement("p", "", "Nenhuma coleção criada."));
+      collectionSection.append(makeElement("p", "", "Nenhuma conjunto criada."));
     } else {
       for (const collection of preferences.collections) {
         const label = makeElement("label", "nexus-library-collection-membership");
@@ -1521,7 +1532,7 @@ export function createLibraryCatalogExplorer({
             await savePreferences(current => toggleLibraryCollectionResource(current, collection.id, key));
             if (currentCollectionId === collection.id && !checkbox.checked) await render();
           } catch (error) {
-            detail.append(makeElement("p", "nexus-library-empty", "Não foi possível atualizar a coleção: " + error.message));
+            detail.append(makeElement("p", "nexus-library-empty", "Não foi possível atualizar a conjunto: " + error.message));
           }
         });
         label.append(checkbox, makeElement("span", "", collection.name));
@@ -1832,7 +1843,7 @@ export function createLibraryCatalogExplorer({
     const typeOptions = container.closest(".nexus-library-panel")?.querySelector("#nexus-library-type-options");
     const categoryLabels = {
       component: "Componente", composition: "Composição", layout: "Layout", template: "Modelo",
-      asset: "Asset", media: "Mídia", theme: "Coleção visual", style: "Estilo", logic: "Lógica", document: "Documento"
+      asset: "Asset", media: "Mídia", theme: "Conjunto visual", style: "Estilo", logic: "Lógica", document: "Documento"
     };
     const optionList = (records, keyOf, labelOf, allLabel, defaults = []) => {
       const values = new Map([["all", allLabel], ...defaults]);
@@ -1850,7 +1861,7 @@ export function createLibraryCatalogExplorer({
     };
     const categoryDefaults = [
       ["component", "Componente"], ["composition", "Composição"], ["layout", "Layout"],
-      ["template", "Modelo"], ["asset", "Asset"], ["media", "Mídia"], ["theme", "Coleção visual"],
+      ["template", "Modelo"], ["asset", "Asset"], ["media", "Mídia"], ["theme", "Conjunto visual"],
       ["style", "Estilo"], ["logic", "Lógica"], ["document", "Documento"]
     ];
     const typeDefaults = [
@@ -1877,7 +1888,7 @@ export function createLibraryCatalogExplorer({
     if (!preserveRecentOrder) visible.sort((left, right) => {
       if (currentSortMode === "name-desc") return compareText(right.name ?? right.title ?? right.label, left.name ?? left.title ?? left.label);
       if (currentSortMode === "type-asc" || currentSortMode === "type-desc") {
-        const categoryLabel = resource => resource.kind === "theme" ? "Coleção visual"
+        const categoryLabel = resource => resource.kind === "theme" ? "Conjunto visual"
           : resource.reference?.builtin === "font" ? "Fonte"
             : resource.documentType ?? resource.kind ?? resource.type;
         const order = compareText(categoryLabel(left), categoryLabel(right));
@@ -2038,7 +2049,7 @@ export function createLibraryCatalogExplorer({
       if (multi || event.shiftKey) {
         detailRequestVersion++;
         detail.dataset.selectedProvider = ""; detail.dataset.selectedResource = "";
-        detail.replaceChildren(makeElement("p", "nexus-library-detail-placeholder", `${selectedResourceKeys.size} selecionado(s). Clique com o botão direito para criar uma coleção.`));
+        detail.replaceChildren(makeElement("p", "nexus-library-detail-placeholder", `${selectedResourceKeys.size} selecionado(s). Clique com o botão direito para criar uma conjunto.`));
       } else await renderDetails(resource);
     }
   });

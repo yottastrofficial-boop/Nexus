@@ -81,4 +81,20 @@ test("Foundry storage does not claim a physical move operation that its public a
   assert.match(libraryArchitecture, /pasta lógica de organização/);
 });
 
+
+test("folder appearance is rendered as a validated icon accent and universal groups are labeled Conjuntos", () => {
+  assert.match(explorer, /folder\.appearance\?\.icon/);
+  assert.match(explorer, /folder\.appearance\?\.color/);
+  assert.match(application, /Personalizar aparência/);
+  assert.match(application, /setLibraryFolderCollapsed/);
+  assert.match(application, /data-library-folders-expand-all/);
+  assert.match(application, /data-library-folders-collapse-all/);
+  assert.match(template, /data-library-folders-expand-all/);
+  assert.match(template, /data-library-folders-collapse-all/);
+  assert.match(template, /Conjuntos/);
+  assert.match(explorer, /Conjuntos/);
+  assert.match(libraryArchitecture, /baseTaxonomyVersion: 2/);
+  assert.match(libraryArchitecture, /nenhum recurso é ativado ou inserido automaticamente/i);
+});
+
 console.log("NEXUS Library Explorer layout/storage contracts: OK");
