@@ -179,7 +179,6 @@ assert.match(libraryApplication, /folderFilter: null/);
 assert.ok(libraryApplication.includes("if (entry.shortcutId) return moveLibraryShortcut(next, entry.shortcutId, targetFolderId);"));
 assert.ok(libraryApplication.includes("if (!targetFolderId) return moveLibraryEntryToRoot(next, {"),
   "Dropping a resource on the Library root must preserve a visible root shortcut.");
-  "Dropping a resource on the Library root must preserve a visible root shortcut.");
 
 assert.match(libraryApplication, /Criar conjunto com[\s\S]*?selectedKeys\.slice\(0, 500\)/, "Right-clicking a multi-selection creates a Conjunto of the selected resource references.");
 assert.match(catalogExplorer, /selectedResourceKeys[\s\S]*?event\.shiftKey[\s\S]*?nexus-library-multi-selection-context/, "The catalog supports Ctrl/Shift multi-selection and context actions.");
