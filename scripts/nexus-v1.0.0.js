@@ -19,6 +19,8 @@ import { createLibraryApplicationClass } from "./library/library-application.js"
 import { normalizeLibraryPreferences, getLibraryFolderIdByPath, updateLibraryPreferences } from "./core/library-preferences.js";
 import { createLibraryBackupService } from "./library/library-backup-service.js";
 import { createLibraryTransferRegistry } from "./core/library-transfer-registry.js";
+import { createLibraryModuleBridge } from "./core/library-module-bridge.js";
+import { createNexusCardPackage, parseNexusCardPackage } from "./core/library-card-package.js";
 import { NEXUS_COMPONENTS } from "./core/component-types.js";
 import { THEME_PALETTES, THEME_TOKENS, applyThemeTokens } from "./core/theme.js";
 import { installNexusDesignSystem } from "./core/design-system.js";
@@ -113,6 +115,19 @@ Hooks.once("init", () => {
   // to create duplicate extension roots or mutate user folder preferences.
   game.nexus.library.getFolderId = path =>
     getLibraryFolderIdByPath(game.user?.getFlag?.("nexus", "libraryPreferences"), path);
+  // Module extensions register typed resources and receive a stable personal
+  // folder tree without creating a separate Library window or catalog.
+  const libraryModules = registerService("library.moduleBridge", () => createLibraryModuleBridge({
+    getPreferences: () => normalizeLibraryPreferences(game.user?.getFlag?.("nexus", "libraryPreferences")),
+    savePreferences: updater => updateLibraryPreferences(game.user, updater),
+    registerProvider: provider => game.nexus.library.registerProvider(provider)
+  }));
+  game.nexus.library.registerModule = options => libraryModules.registerModule(options);
+  game.nexus.library.unregisterModule = id => libraryModules.unregisterModule(id);
+  game.nexus.library.getModules = () => libraryModules.getModules();
+  // Every module can use the same safe, versioned portable-card envelope.
+  game.nexus.library.createCardPackage = options => createNexusCardPackage(options);
+  game.nexus.library.parseCardPackage = (input, limits) => parseNexusCardPackage(input, limits);
   registerLazyService("library.transfers", () => createLibraryTransferRegistry(), game.nexus.library, "transfers");
   game.nexus.library.registerSourceAdapter = adapter => game.nexus.library.transfers.registerSource(adapter);
   game.nexus.library.registerDestinationAdapter = adapter => game.nexus.library.transfers.registerDestination(adapter);
