@@ -3769,3 +3769,100 @@ html.nexus-design-system .nexus-library-application .nexus-library-font-preview 
 html.nexus-design-system .nexus-library-application .nexus-library-font-preview .nexus-library-font-specimen-aa { font-size: clamp(44px, 7vw, 84px); line-height: 1.2; }
 html.nexus-design-system .nexus-library-application .nexus-library-font-preview .nexus-library-font-specimen-alphabet { font-size: clamp(18px, 3vw, 28px); }
 html.nexus-design-system .nexus-library-application .nexus-library-font-preview .nexus-library-font-specimen-glyphs { font-size: clamp(14px, 2vw, 20px); }
+
+
+/* 1.0.0.152 — Adaptive Library previews: content-first typography and scalable artwork. */
+html.nexus-design-system .nexus-library-application .nexus-library-generic-items[data-view-mode="grid"] .nexus-library-generic-preview[data-preview-kind="font"] {
+  display: grid !important;
+  place-items: center !important;
+  padding: 2px !important;
+  overflow: hidden !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-generic-preview[data-preview-kind="font"] > .nexus-library-font-specimen {
+  display: grid !important;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(0px, calc(var(--nexus-library-preview-size, 64px) * .035), 5px);
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  text-align: center;
+  box-sizing: border-box;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-generic-preview[data-preview-kind="font"] .nexus-library-font-specimen-aa {
+  display: block !important;
+  max-width: 100%;
+  color: var(--nexus-panel-text, #edf0f6);
+  font-size: clamp(20px, calc(var(--nexus-library-preview-size, 64px) * .66), 82px) !important;
+  font-weight: 650;
+  line-height: .95 !important;
+  white-space: nowrap;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-generic-preview[data-preview-kind="font"] .nexus-library-font-specimen-alphabet {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--nexus-panel-muted, #a5b6c9);
+  font-size: clamp(6px, calc(var(--nexus-library-preview-size, 64px) * .14), 16px);
+  line-height: 1.1;
+  white-space: nowrap;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-generic-preview[data-preview-kind="font"] .nexus-library-font-specimen-glyphs {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--nexus-panel-muted, #a5b6c9);
+  font-size: clamp(5px, calc(var(--nexus-library-preview-size, 64px) * .105), 13px);
+  line-height: 1;
+  white-space: nowrap;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-generic-items[data-view-mode="grid"][data-card-size="small"] .nexus-library-generic-preview[data-preview-kind="font"] .nexus-library-font-specimen-alphabet,
+html.nexus-design-system .nexus-library-application .nexus-library-generic-items[data-view-mode="grid"][data-card-size="small"] .nexus-library-generic-preview[data-preview-kind="font"] .nexus-library-font-specimen-glyphs {
+  display: none !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-generic-items[data-view-mode="list"] .nexus-library-generic-preview[data-preview-kind="font"] > .nexus-library-font-specimen {
+  display: grid !important;
+  grid-template-rows: 1fr !important;
+  padding: 0 !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-generic-items[data-view-mode="list"] .nexus-library-generic-preview[data-preview-kind="font"] .nexus-library-font-specimen-aa {
+  font-size: 18px !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-generic-items[data-view-mode="list"] .nexus-library-generic-preview[data-preview-kind="font"] .nexus-library-font-specimen-alphabet,
+html.nexus-design-system .nexus-library-application .nexus-library-generic-items[data-view-mode="list"] .nexus-library-generic-preview[data-preview-kind="font"] .nexus-library-font-specimen-glyphs {
+  display: none !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-generic-items[data-view-mode="grid"] .nexus-library-generic-preview[data-preview-kind="raster"] > img {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain !important;
+  object-position: center !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-generic-items[data-view-mode="grid"] .nexus-library-generic-preview[data-preview-kind="icon"] > i {
+  width: 100% !important;
+  height: 100% !important;
+  font-size: clamp(28px, calc(var(--nexus-library-preview-size) * .86), 108px) !important;
+  line-height: 1 !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-generic-items[data-view-mode="grid"] .nexus-library-generic-preview[data-preview-kind="icon"] > svg {
+  display: block;
+  width: 88% !important;
+  height: 88% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: contain;
+}
