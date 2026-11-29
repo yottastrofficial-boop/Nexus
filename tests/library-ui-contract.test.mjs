@@ -57,8 +57,9 @@ assert.ok(!libraryPreferences.includes('["sistema-mais", "Sistema +", [') && !li
 assert.ok(libraryPreferences.includes("if (folder.isDefault) throw new Error") &&
   libraryPreferences.includes("removeLibraryResourceReferences"),
   "Default folders must be protected in the preference layer and resource deletion must clean all references.");
-assert.ok(libraryApplication.includes("getSelectedResources") && libraryApplication.includes("pasteClipboardInto") &&
-  libraryApplication.includes("selectAllVisible") && libraryApplication.includes('event.key === "Delete"'),
+assert.ok(catalogExplorer.includes("getSelectedResources") && libraryApplication.includes("getSelectedResourceEntries") &&
+  libraryApplication.includes("pasteClipboardInto") && libraryApplication.includes("selectAllVisible") &&
+  libraryApplication.includes('event.key === "Delete"'),
   "Explorer commands must operate on multi-selection and expose keyboard shortcuts.");
 assert.ok(catalogExplorer.includes("createLibraryResourceDragPayload"),
   "A selected multi-item drag must carry all selected resources.");
