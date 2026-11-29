@@ -21,16 +21,14 @@ import { validateDesignCss } from "../core/design-custom-css.js";
 const clone = value => {
   if (Array.isArray(value)) return value.map(clone);
   if (value && typeof value === "object") {
-    const prototype = Object.getPrototypeOf(value);
-    if (prototype === Object.prototype || prototype === null) {
-      const mutable = Object.create(prototype);
-      for (const [key, nested] of Object.entries(value)) mutable[key] = clone(nested);
-      return mutable;
-    }
+    // Application options may be frozen objects with custom prototypes. Foundry's
+    // deepClone can preserve those descriptors, so copy enumerable configuration
+    // data into fresh plain objects instead of delegating to deepClone.
+    const mutable = {};
+    for (const key of Object.keys(value)) mutable[key] = clone(value[key]);
+    return mutable;
   }
-  return globalThis.foundry?.utils?.deepClone
-    ? globalThis.foundry.utils.deepClone(value)
-    : value;
+  return value;
 };
 
 function setPath(target, path, value) {
