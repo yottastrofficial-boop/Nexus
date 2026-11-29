@@ -18,6 +18,8 @@ import {
   ensureLibraryDefaultFolders,
   createLibraryShortcut,
   removeLibraryShortcut,
+  moveLibraryShortcut,
+  renameLibraryShortcut,
   duplicateLibraryFolderTree,
   updateLibraryFolderAppearance,
   resetLibraryFolderAppearance,
@@ -272,6 +274,24 @@ test("atalhos preservam a referência original e podem ser removidos", () => {
   assert.equal(created.preferences.shortcuts.length, 1);
   const removed = removeLibraryShortcut(created.preferences, "shortcut-actor");
   assert.equal(removed.shortcuts.length, 0);
+});
+
+test("atalhos podem ser renomeados, movidos e removidos sem alterar o recurso original", () => {
+  const root = createLibraryFolder(createEmptyLibraryPreferences(), { id: "root", name: "Raiz" });
+  const target = createLibraryFolder(root.preferences, { id: "target", name: "Destino" });
+  const created = createLibraryShortcut(target.preferences, {
+    id: "shortcut",
+    name: "Atalho original",
+    resourceKey: "foundry-documents:Actor.abc",
+    reference: { providerId: "foundry-documents", id: "Actor.abc" },
+    folderId: "root"
+  });
+  const renamed = renameLibraryShortcut(created.preferences, "shortcut", "Ator principal");
+  assert.equal(renamed.shortcuts[0].name, "Ator principal");
+  const moved = moveLibraryShortcut(renamed, "shortcut", "target");
+  assert.equal(moved.shortcuts[0].folderId, "target");
+  assert.throws(() => moveLibraryShortcut(moved, "shortcut", "missing"), /não existe/);
+  assert.equal(removeLibraryShortcut(moved, "shortcut").shortcuts.length, 0);
 });
 
 test("duplicar pasta copia apenas a hierarquia organizacional", () => {
