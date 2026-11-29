@@ -174,9 +174,9 @@ test("migração da taxonomia preserva pastas pessoais, atribuições e referên
   const folders = new Map(migrated.folders.map(folder => [folder.id, folder]));
   assert.equal(folders.get("nexus-base-audio-playlists").parentId, "");
   assert.equal(folders.get("nexus-base-assets-fontes").parentId, "nexus-base-nexus-appearance");
-  assert.equal(folders.get("campaign-music").parentId, "nexus-base-audio-playlists");
+  assert.equal(folders.get("campaign-music").parentId, "nexus-base-assets-audio");
   assert.equal(folders.get("campaign-subfolder").parentId, "campaign-music");
-  assert.equal(migrated.assignments["media:legacy-track"], "nexus-base-audio-playlists");
+  assert.equal(migrated.assignments["media:legacy-track"], "nexus-base-assets-audio");
   assert.equal(migrated.assignments["media:campaign-track"], "campaign-music");
   assert.equal(migrated.assignments["media:font"], "nexus-base-assets-fontes");
   assert.deepEqual(migrated.favorites, ["media:legacy-track"]);
