@@ -794,10 +794,68 @@ export function createLibraryApplicationClass({
         finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
         notify("info", "Pacote individual exportado em JSON.");
       };
+      const importModuleCardFile = async source => {
+        const library = globalThis.game?.nexus?.library;
+        if (!library?.parseCard || !library?.prepareTransfer || !library?.commitTransfer) {
+          throw new Error("O pipeline de importação da Biblioteca não está disponível.");
+        }
+        const card = library.parseCard(source);
+        const adapters = library.getTransferAdapters?.().destinations ?? [];
+        const context = { moduleId: card.moduleId, type: card.type, typeVersion: card.typeVersion, name: card.name };
+        const plans = [];
+        for (const adapter of adapters) {
+          try {
+            const preview = await library.prepareTransfer({
+              sourceId: "nexus-card-file", destinationId: adapter.id, input: source, context
+            });
+            if (preview.compatible > 0) plans.push({ adapter, preview });
+            else library.discardTransfer?.(preview.planId);
+          } catch (error) {
+            console.debug("NEXUS | Destino não compatível com o card importado:", adapter.id, error?.message);
+          }
+        }
+        if (!plans.length) {
+          throw new Error("Nenhum módulo instalado registrou um destino compatível para este tipo de card: " + card.type + ".");
+        }
+        const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
+        if (typeof DialogV2?.confirm !== "function") {
+          for (const plan of plans) library.discardTransfer?.(plan.preview.planId);
+          throw new Error("A confirmação de importação do Foundry não está disponível.");
+        }
+        try {
+          let selected = plans[0];
+          if (plans.length > 1) {
+            const options = plans.map(plan => "<option value=\"" + String(plan.adapter.id).replace(/&/g, "&amp;").replace(/\"/g, "&quot;") + "\">" +
+              String(plan.adapter.label).replace(/[&<>"]/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[character]) +
+              "</option>").join("");
+            const result = await DialogV2.input({
+              window: { title: "Escolher destino do card" },
+              content: "<label>Destino do módulo<select name=\"destination\">" + options + "</select></label>",
+              ok: { label: "Continuar" }, rejectClose: false
+            });
+            selected = plans.find(plan => plan.adapter.id === result?.destination);
+            if (!selected) return { cancelled: true };
+          }
+          const safeName = String(card.name).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
+          const accepted = await DialogV2.confirm({
+            window: { title: "Prévia de importação do card" },
+            content: "<p>Card: <strong>" + safeName + "</strong></p><p>Tipo: " + card.type + "</p><p>Destino: " + selected.adapter.label + "</p><p>Os dados serão validados pelo módulo e não executarão código importado.</p>",
+            yes: { label: "Importar card" }, no: { label: "Cancelar" }, rejectClose: false
+          });
+          if (!accepted) return { cancelled: true };
+          const result = await library.commitTransfer(selected.preview.planId, context);
+          notify("info", "Card importado para o módulo " + card.moduleId + ".");
+          return result;
+        } finally {
+          for (const plan of plans) library.discardTransfer?.(plan.preview.planId);
+        }
+      };
       const importLibraryEntryFile = async file => {
         if (!file) return;
         if (file.size > 262144) throw new Error("O arquivo individual excede o limite de 256 KB.");
-        const parsed = parseNexusSharePackage(await file.text(), Object.keys(NEXUS_COMPONENTS));
+        const source = await file.text();
+        if (source.trim().startsWith("NEXUS-CARD/1")) return importModuleCardFile(source);
+        const parsed = parseNexusSharePackage(source, Object.keys(NEXUS_COMPONENTS));
         const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
         if (typeof DialogV2?.confirm !== "function") throw new Error("A confirmação de importação do Foundry não está disponível.");
         const kindLabel = { component: "componente/card", group: "grupo", layout: "layout" }[parsed.kind] || parsed.kind;
