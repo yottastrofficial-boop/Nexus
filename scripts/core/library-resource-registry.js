@@ -37,6 +37,19 @@ const COLLECTION_TYPES = Object.freeze({
   functions: "function"
 });
 const THEME_LABELS = DESIGN_THEME_CHOICES;
+
+// Canonical default destinations for resources that are intrinsically part of
+// the NEXUS catalog. User folder assignments still override these locations.
+function getDefaultLibraryFolderId(collection, entry = {}) {
+  if (collection === "themes") return "nexus-base-nexus-temas";
+  if (collection === "styles") {
+    return String(entry.type ?? entry.kind ?? "").toLowerCase() === "font"
+      ? "nexus-base-assets-fontes"
+      : "nexus-base-nexus-estilos-visuais";
+  }
+  return "";
+}
+
 const COLLECTION_KINDS = Object.freeze({
   components: "component",
   groups: "composition",
@@ -393,6 +406,7 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
           previewColors: Object.entries(entry.profile?.palette ?? entry.palette ?? {}).filter(([, value]) => typeof value === "string" && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)).slice(0, 18).map(([label, value]) => ({ label, value })),
           themePreview: collection === "themes" ? (entry.profile ?? entry) : undefined,
           folder: entry.folder ?? "",
+          libraryFolderId: entry.libraryFolderId ?? getDefaultLibraryFolderId(collection, entry),
           origin: entry.origin ?? "personal",
           reference: { providerId: "nexus-library", collection, id: String(entry.id) },
           capabilities: ["resolve"]
@@ -440,6 +454,7 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
         kind: "theme",
         type: "theme",
         folder: "nexus-temas",
+        libraryFolderId: "nexus-base-nexus-temas",
         name: theme.name ?? theme.label ?? THEME_LABELS[theme.id] ?? theme.id,
         description: theme.description ?? "",
         tags: theme.tags ?? [],
@@ -467,6 +482,7 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
         tags: font.tags,
         origin: "core",
         folder: "assets-fontes",
+        libraryFolderId: "nexus-base-assets-fontes",
         reference: { providerId: "nexus-library", builtin: "font", key: font.id },
         capabilities: ["resolve"]
       }, "nexus-library"));
@@ -499,9 +515,6 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
 
   const list = async ({ query = "", kind = "all", type = "all", limit = 30, cursor = 0, ids = [], tags = [], origin = "all", libraryFolderId = "" } = {}) => {
     const requestedIds = new Set(Array.isArray(ids) ? ids.map(String).slice(0, 500) : []);
-    if (libraryFolderId && !requestedIds.size) {
-      return { items: [], total: 0, hasMore: false, nextCursor: null };
-    }
     const resources = await getMetadata();
     const search = cleanText(query, 240);
     const requestedTags = Array.isArray(tags) ? tags.map(value => String(value).toLocaleLowerCase()) : [];
@@ -509,6 +522,7 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
       (!requestedIds.size || requestedIds.has(resource.id)) &&
       (!requestedTags.length || requestedTags.every(tag => resource.tags.some(value => value.toLocaleLowerCase() === tag))) &&
       (origin === "all" || resource.origin === origin) &&
+      (!libraryFolderId || resource.libraryFolderId === libraryFolderId) &&
       (kind === "all" || resource.kind === kind) &&
       (type === "all" || resource.type === type) &&
       matchesText(resource, search)
