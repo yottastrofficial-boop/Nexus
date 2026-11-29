@@ -184,6 +184,6 @@ A migração:
 
 A árvore inicial é uma estrutura de partida, não uma lista fechada. Pastas pessoais e extensões de módulos continuam permitidas; novas famílias como animações e efeitos podem ganhar classificações mais específicas quando seus contratos e ferramentas forem implementados.
 
-## Semântica de pastas (taxonomia v3)
+## Semântica de pastas (taxonomia v4)
 
 A Biblioteca segue o modelo de explorador: ao abrir uma pasta, lista somente recursos cuja atribuição pessoal aponta diretamente para o ID dessa pasta, além das subpastas imediatas. Não agrega itens de descendentes nos ancestrais. A localização mostrada no Inspector é calculada a partir de `preferences.assignments` e da hierarquia `parentId`; metadados de pasta da origem são apresentados separadamente.
