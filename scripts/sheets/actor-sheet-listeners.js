@@ -4,6 +4,7 @@ import { writeNexusLibraryCollection, updateNexusLibraryCollection } from "../co
 import { createLibraryDefinition, createLibraryComponentInstance, planLibraryDefinitionUpdate } from "../core/library-models.js";
 import { getLibraryMediaInsertionSource } from "../library/catalog-explorer.js";
 import { applyScopedTheme } from "../core/theme.js";
+import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
 
 import { activateActorPropertyValueListeners } from "./actor-property-value-listeners.js";
 import { activateActorPropertyPickerListeners } from "./actor-property-picker-listeners.js";
@@ -175,6 +176,43 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
   const { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, NEXUS_SKILLS, collectPropertyPaths, getNexusRollAliasEntries, buildPropertyPickerCatalog, renderPropertyPicker, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, clone, getPath, getResourceValuePaths, getNativePropertyDefinitions, getAliasDefinitions, safeAliasKey, clamp, isMediaSource, isVideoSource, isImageSource, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } = dependencies;
 
     const currentRoot = html?.[0];
+    const installLibraryDragHandles = () => {
+      const canvas = currentRoot?.querySelector?.(".nexus-canvas");
+      if (!canvas) return;
+      canvas.querySelectorAll(".nexus-component[data-id]").forEach(card => {
+        if (card.querySelector("[data-nexus-library-drag-handle]")) return;
+        const handle = document.createElement("button");
+        handle.type = "button";
+        handle.draggable = true;
+        handle.className = "nexus-library-drag-handle";
+        handle.dataset.nexusLibraryDragHandle = "true";
+        handle.setAttribute("aria-label", "Arrastar card ou grupo para a Biblioteca");
+        handle.title = "Arraste para a Biblioteca";
+        handle.innerHTML = '<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>';
+        handle.addEventListener("pointerdown", event => event.stopPropagation());
+        handle.addEventListener("click", event => event.stopPropagation());
+        handle.addEventListener("dragstart", event => {
+          if (!event.dataTransfer) return;
+          try {
+            const payload = createSheetLibraryDragPayload({
+              layout: sheet._currentLayout,
+              componentId: card.dataset.id,
+              selectedGroupId: sheet._selectedGroupId ?? "",
+              hierarchy: sheet._groupHierarchy,
+              componentTypes: COMPONENTS
+            });
+            if (!payload) return;
+            event.dataTransfer.setData("application/x-nexus-sheet-resource", JSON.stringify(payload));
+            event.dataTransfer.effectAllowed = "copy";
+          } catch (error) {
+            event.preventDefault();
+            globalThis.ui?.notifications?.warn?.("Não foi possível preparar o recurso para a Biblioteca: " + error.message);
+          }
+        });
+        card.append(handle);
+      });
+    };
+    installLibraryDragHandles();
     if (currentRoot && !currentRoot.dataset.nexusLibraryCanvasDropBound) {
       currentRoot.dataset.nexusLibraryCanvasDropBound = "true";
       const getCanvasTarget = event => {
@@ -200,10 +238,16 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         if (!raw) return;
         let payload;
         try { payload = JSON.parse(raw); } catch { return; }
-        // Only personal component definitions are inserted into the Canvas in
-        // this first adapter. Native Foundry Documents keep their native drop
-        // workflow and all other Library resource types remain non-destructive.
-        if (payload?.providerId !== "nexus-library" || payload.collection !== "components" || !payload.entryId) return;
+        // Componentes e grupos pessoais podem ser copiados para o Canvas.
+        // Documentos Foundry e recursos de módulos mantêm seus destinos próprios.
+        if (payload?.providerId !== "nexus-library") return;
+        const entries = Array.isArray(payload.resources) && payload.resources.length ? payload.resources : [payload];
+        const validEntries = entries.filter(entry =>
+          entry?.providerId === "nexus-library" &&
+          ["components", "groups"].includes(entry.collection) &&
+          typeof entry.entryId === "string" && entry.entryId.length > 0
+        );
+        if (!validEntries.length) return;
         event.preventDefault();
         event.stopPropagation();
         canvas.classList.remove("nexus-library-drop-target");
@@ -212,15 +256,24 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
           const layout = sheet._currentLayout ?? {};
           const scaleX = rect.width > 0 ? Number(layout.width || 800) / rect.width : 1;
           const scaleY = rect.height > 0 ? Number(layout.height || 800) / rect.height : 1;
-          const position = {
+          const basePosition = {
             x: Math.max(0, (event.clientX - rect.left) * scaleX),
             y: Math.max(0, (event.clientY - rect.top) * scaleY)
           };
-          const inserted = await sheet._addSavedLibraryComponent(payload.entryId, {}, position);
-          if (!inserted) globalThis.ui?.notifications?.warn?.("Este componente não está mais disponível na sua Biblioteca.");
+          let insertedCount = 0;
+          for (const [index, entry] of validEntries.entries()) {
+            const position = { x: basePosition.x + index * 24, y: basePosition.y + index * 24 };
+            const inserted = entry.collection === "components"
+              ? await sheet._addSavedLibraryComponent(entry.entryId, {}, position)
+              : await sheet._addSavedGroupToCanvas(entry.entryId, {}, position);
+            if (inserted) insertedCount++;
+          }
+          if (insertedCount !== validEntries.length) {
+            globalThis.ui?.notifications?.warn?.("Alguns recursos não puderam ser inseridos; confira se ainda existem na Biblioteca.");
+          }
         } catch (error) {
           console.error("NEXUS | Falha ao inserir recurso da Biblioteca no Canvas.", error);
-          globalThis.ui?.notifications?.error?.("Não foi possível inserir este componente no Canvas.");
+          globalThis.ui?.notifications?.error?.("Não foi possível inserir este recurso no Canvas.");
         }
       });
     }

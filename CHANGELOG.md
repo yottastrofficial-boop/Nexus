@@ -1,3 +1,15 @@
+## 1.0.0.162 — Biblioteca modular e transferência bidirecional (candidata)
+
+- Introduz registro público de módulos em `game.nexus.library`, com IDs namespaced, tipos de cards versionados, providers e adaptadores de origem/destino.
+- Cria pastas de módulos sob **Sistema**, incluindo subpastas declaradas e pastas por tipo de card; a preparação é idempotente.
+- Mantém cards de módulos como JSON inerte, com validação, limites de tamanho/profundidade e rejeição de chaves perigosas.
+- Integra atalhos ao catálogo como cards comuns na raiz ou em pastas, preservando o recurso original.
+- Permite arrastar componentes, grupos e seleções da Biblioteca para a ficha, com remapeamento de IDs e posicionamento.
+- Permite salvar componentes e grupos da ficha na Biblioteca por uma alça dedicada, sem interferir no arrasto normal do Canvas.
+- Adiciona testes de contrato e documentação para registro modular e transferências bidirecionais.
+- `system.json` declara 1.0.0.162; `manifest.json` permanece em 1.0.0.161 até a publicação e confirmação do ZIP pelo workflow.
+- CI e empacotamento precisam ser aprovados. A validação visual/funcional no Foundry VTT 14.360 permanece manual; esta candidata não promove o checkpoint funcional, que continua em 1.0.0.70.
+
 ## 1.0.0.161 — Correção da Biblioteca e do Estúdio (regressão)
 
 - Copia os resultados imutáveis do registro antes de aplicar filtros e atribuições de pasta, evitando a falha ao modificar `items` e restaurando a consulta das pastas.

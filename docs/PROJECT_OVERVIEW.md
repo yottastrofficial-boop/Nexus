@@ -1,6 +1,6 @@
-A revisão candidata 1.0.0.161 corrige a consulta das pastas ao copiar as páginas imutáveis do registro antes de filtrar, reduz o indicador de atalho a um único ícone de vínculo no canto inferior direito e simplifica os defaults do Estúdio para evitar mutações de opções congeladas. A CI e a publicação ainda são gates; validação no cliente Foundry VTT 14.360 continua manual.
+A revisão candidata **1.0.0.162** prepara a Biblioteca modular para extensões: módulos podem registrar tipos de cards, providers, pastas e adaptadores de transferência; atalhos são apresentados como cards comuns; componentes e grupos podem ser transferidos entre Biblioteca e ficha. Os payloads são validados e permanecem dados inertes. A CI e o empacotamento são gates automatizados; a validação visual/funcional no cliente Foundry VTT 14.360 continua manual.
 
-A revisão 1.0.0.160 corrige a abertura do Estúdio ao descartar as opções congeladas injetadas pelo submenu. A Biblioteca agora atribui destinos canônicos a temas e fontes, inclui recursos por destino padrão sem exigir atalhos, permite que atribuições pessoais sobrescrevam esses destinos e remove filtros rígidos de tipo das pastas. Atalhos são identificados visualmente, podem ser excluídos sem remover a origem e preservam sua identidade no arrastar/soltar; soltar na raiz cria um atalho. A inicialização preserva temas e fontes salvos. CI automatizada e validação visual no Foundry VTT 14 são gates distintos.
+O pacote candidato `system.json` declara 1.0.0.162. O manifesto estável `manifest.json` permanece em 1.0.0.161 até que o workflow publique a release e confirme o asset `nexus.zip`. O último checkpoint funcional confirmado no Foundry permanece em 1.0.0.70.
 
 ## Estado do código — 1.0.0.155 (em revisão)
 

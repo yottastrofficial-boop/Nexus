@@ -60,11 +60,13 @@ assert.ok(libraryPreferences.includes("if (folder.isDefault) throw new Error") &
   libraryPreferences.includes("removeLibraryResourceReferences"),
   "Default folders must be protected in the preference layer and resource deletion must clean all references.");
 assert.ok(catalogExplorer.includes("nexus-library-shortcut-badge") &&
-  catalogExplorer.includes('fa-solid fa-link') &&
+  catalogExplorer.includes('fa-solid fa-arrow-up-right-from-square') &&
+  !libraryTemplate.includes("data-library-app-shortcuts") &&
+  !libraryTemplate.includes(">Atalhos</div>") &&
   !catalogExplorer.includes("nexus-library-shortcut-remove") &&
   libraryApplication.includes("Remover atalho") &&
   libraryApplication.includes("removeLibraryShortcut"),
-  "Shortcuts must use one Explorer-style link glyph and remain removable without deleting their source.");
+  "Shortcuts must appear as ordinary root/folder cards with a compact arrow and remain removable without deleting their source.");
 assert.ok(catalogExplorer.includes("getSelectedResources") && libraryApplication.includes("getSelectedResourceEntries") &&
   libraryApplication.includes("pasteClipboardInto") && libraryApplication.includes("selectAllVisible") &&
   libraryApplication.includes('event.key === "Delete"'),
@@ -120,10 +122,18 @@ assert.match(catalogExplorer, /application\/x-nexus-library-resource/,
   "Library cards must preserve the NEXUS transfer payload.");
 assert.match(catalogExplorer, /setData\("text\/plain", nativeData\)/,
   "Native Foundry documents must use the standard UUID drag contract.");
-assert.match(actorListeners, /_addSavedLibraryComponent\(payload\.entryId, \{\}, position\)/,
+assert.match(actorListeners, /_addSavedLibraryComponent\(entry\.entryId, \{\}, position\)/,
   "Saved components must be insertable by dropping directly onto the Canvas.");
+assert.match(actorListeners, /_addSavedGroupToCanvas\(entry\.entryId, \{\}, position\)/,
+  "Saved groups must be insertable by dropping directly onto the Canvas.");
 assert.match(actorListeners, /nexusLibraryCanvasDropBound/,
   "Canvas drop listeners must be bound once per rendered sheet root.");
+assert.ok(actorListeners.includes("createSheetLibraryDragPayload") &&
+  actorListeners.includes("application/x-nexus-sheet-resource") &&
+  libraryApplication.includes("NEXUS-SHEET-RESOURCE") &&
+  libraryApplication.includes("createNexusSharePackage") &&
+  styles.includes("nexus-library-drag-handle"),
+  "Cards and groups must drag from the sheet into the Library through a validated data-only payload.");
 assert.match(actorSheet, /position: \{ width: 1100, height: 920 \}/,
   "The initial sheet window must provide a larger viewport for the configured Canvas.");
 assert.match(actorSheet, /window: \{ resizable: true \}/,
