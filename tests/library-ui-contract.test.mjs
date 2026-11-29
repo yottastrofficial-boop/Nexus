@@ -63,7 +63,7 @@ assert.ok(libraryPreferences.includes("if (folder.isDefault) throw new Error") &
   libraryPreferences.includes("removeLibraryResourceReferences"),
   "Default folders must be protected in the preference layer and resource deletion must clean all references.");
 assert.ok(catalogExplorer.includes("nexus-library-shortcut-badge") &&
-  catalogExplorer.includes('fa-solid fa-link') &&
+  catalogExplorer.includes('badge.textContent = "↗"') &&
   !catalogExplorer.includes("nexus-library-shortcut-remove") &&
   libraryApplication.includes("Remover atalho") &&
   libraryApplication.includes("removeLibraryShortcut"),
@@ -82,6 +82,7 @@ assert.ok(libraryTemplate.includes('<details class="nexus-library-actions-menu">
   libraryTemplate.includes('data-library-backup-export') &&
   libraryTemplate.includes('data-library-backup-import-file'),
   "Backup and restore actions must live in a compact overflow menu.");
+assert.doesNotMatch(libraryTemplate, /data-library-app-shortcuts/, "Shortcuts must not occupy a separate navigation panel.");
 assert.doesNotMatch(libraryTemplate, /nexus-library-header-actions" role="group" aria-label="Backup da Biblioteca"/,
   "Backup actions must no longer occupy the primary toolbar row.");
 assert.ok(libraryApplication.includes('root.querySelector("[data-library-clear-search]")') &&
