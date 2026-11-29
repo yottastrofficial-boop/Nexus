@@ -46,7 +46,7 @@ export function updateLibraryPreferences(user, updater) {
 }
 
 const LIBRARY_FOLDER_ICON_KEYS = new Set([
-  "folder", "actors", "dragon", "swords", "map", "book", "dice", "cards",
+  "folder", "actors", "dragon", "equipment", "map", "book", "dice", "cards",
   "music", "image", "landscape", "palette", "font", "puzzle", "layers",
   "scroll", "sparkles", "archive", "star"
 ]);
@@ -175,7 +175,7 @@ const LIBRARY_BASE_TREE = [
     ["itens-personagem", "Opções de personagem", [
       ["itens-classes", "Classes", []], ["itens-origens", "Origens", []], ["itens-legados", "Legados", []]
     ]],
-    ["itens-equipamentos", "Equipamentos", [["itens-armas", "Armas", []], ["itens-armaduras", "Armaduras", []]]]
+    ["itens-equipamentos", "Equipamentos", []]
   ]],
   ["cenas", "Cenas", []], ["documentos", "Diários", []], ["baralhos", "Baralhos", []],
   ["tabelas-rolagem", "Tabelas de Rolagem", []], ["audio-playlists", "Playlists", []],

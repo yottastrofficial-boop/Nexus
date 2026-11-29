@@ -183,3 +183,5 @@ A aparência de pasta é metadado de preferência do usuário, separado do recur
 O estado expandido/recolhido também é pessoal e persistido em `collapsedFolders`. A primeira migração recolhe pastas que possuem descendentes; depois disso, a escolha do usuário prevalece. Expandir ou recolher uma pasta não altera sua classificação nem a atribuição de recursos.
 
 **Conjuntos** é o nome apresentado na interface para os agrupamentos universais que historicamente são armazenados no campo `collections`. O nome interno e os IDs são mantidos para compatibilidade. Um Conjunto reúne referências a recursos de diferentes provedores sem copiá-los; pastas continuam sendo hierarquia de organização. A preparação e o carregamento coordenado de um Conjunto permanecem uma etapa futura: nenhum recurso é ativado ou inserido automaticamente nesta base.
+
+A navegação também oferece ações explícitas para expandir ou recolher toda a árvore. Essas ações atualizam a mesma preferência individual usada pelos controles de cada pasta.

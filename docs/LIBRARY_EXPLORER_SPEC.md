@@ -279,3 +279,5 @@ As pastas-raiz nativas preservam os nomes familiares do Foundry: Atores, Itens, 
 Pastas podem guardar uma aparência pessoal validada (cor hexadecimal e chave de ícone permitida). A aparência não altera o recurso nem o caminho do arquivo. O estado de expansão é persistido por usuário; pastas com descendentes começam recolhidas na migração inicial.
 
 O rótulo de interface **Conjuntos** representa os agrupamentos universais armazenados no campo compatível `collections`. Conjuntos relacionam referências; pastas organizam hierarquicamente. A ação futura de carregar um Conjunto exigirá validação de referências, permissões, prévia e confirmação explícita.
+
+A árvore oferece comandos para expandir ou recolher todos os ramos de uma só vez; a ação atualiza a preferência do usuário sem modificar a hierarquia.

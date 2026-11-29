@@ -432,6 +432,25 @@ export function createLibraryApplicationClass({
         for (const folder of childrenByParent.get("") ?? []) appendTree(folder, nav);
       };
       refreshFolders();
+      const expandAllFolders = root.querySelector("[data-library-folders-expand-all]");
+      const collapseAllFolders = root.querySelector("[data-library-folders-collapse-all]");
+      expandAllFolders?.addEventListener("click", async () => {
+        try {
+          await savePreferences(current => ({ ...current, collapsedFolders: [] }));
+          this._collapsedLibraryFolders.clear();
+          refreshFolders();
+        } catch (error) { notify("warn", "Não foi possível expandir as pastas: " + error.message); }
+      });
+      collapseAllFolders?.addEventListener("click", async () => {
+        const latest = normalizeLibraryPreferences(this._getPreferences());
+        const parents = new Set(latest.folders.map(folder => folder.parentId).filter(Boolean));
+        const collapsed = latest.folders.filter(folder => parents.has(folder.id)).map(folder => folder.id);
+        try {
+          await savePreferences(current => ({ ...current, collapsedFolders: collapsed }));
+          this._collapsedLibraryFolders = new Set(collapsed);
+          refreshFolders();
+        } catch (error) { notify("warn", "Não foi possível recolher as pastas: " + error.message); }
+      });
       const refreshCollections = () => {
         const nav = root.querySelector("[data-library-app-collections]");
         if (!nav) return;

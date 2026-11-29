@@ -87,6 +87,10 @@ test("folder appearance is rendered as a validated icon accent and universal gro
   assert.match(explorer, /folder\.appearance\?\.color/);
   assert.match(application, /Personalizar aparência/);
   assert.match(application, /setLibraryFolderCollapsed/);
+  assert.match(application, /data-library-folders-expand-all/);
+  assert.match(application, /data-library-folders-collapse-all/);
+  assert.match(template, /data-library-folders-expand-all/);
+  assert.match(template, /data-library-folders-collapse-all/);
   assert.match(template, /Conjuntos/);
   assert.match(explorer, /Conjuntos/);
   assert.match(libraryArchitecture, /baseTaxonomyVersion: 2/);

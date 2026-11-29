@@ -12,7 +12,7 @@ import { createLibraryPreviewFrame, getLibraryPreviewRenderer } from "./preview-
 const PAGE_SIZE = 30;
 const LIBRARY_FOLDER_ICON_CLASSES = Object.freeze({
   folder: "fa-regular fa-folder", actors: "fa-solid fa-user-group", dragon: "fa-solid fa-dragon",
-  swords: "fa-solid fa-khanda", map: "fa-solid fa-map", book: "fa-solid fa-book",
+  equipment: "fa-solid fa-box-open", map: "fa-solid fa-map", book: "fa-solid fa-book",
   dice: "fa-solid fa-dice-d20", cards: "fa-solid fa-clone", music: "fa-solid fa-music",
   image: "fa-solid fa-image", landscape: "fa-solid fa-mountain-sun", palette: "fa-solid fa-palette",
   font: "fa-solid fa-font", puzzle: "fa-solid fa-puzzle-piece", layers: "fa-solid fa-layer-group",
