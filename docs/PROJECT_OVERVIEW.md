@@ -1,3 +1,7 @@
+## Estado do código — 1.0.0.152 (candidata na PR #127)
+
+A candidata aprimora o Preview Renderer da Biblioteca: fontes são desenhadas diretamente na área do cartão, ícones e SVGs aproveitam o espaço disponível, imagens preservam proporções e temas mantêm a mini-janela abstrata. A implementação usa CSS/DOM nativos, sem dependências de captura, cache persistente ou execução de conteúdo importado. Schemas, IDs, flags, formatos persistidos e regras do RPG permanecem preservados. CI e publicação são gates pendentes; inspeção visual no Foundry VTT 14 build 360 permanece manual.
+
 ## Estado do código — 1.0.0.151 (candidata na PR #126)
 
 A candidata corrige a referência ausente de preferências no Inspector e introduz o Preview Renderer universal: temas usam uma janela abstrata sem texto demonstrativo, fontes são reduzidas proporcionalmente como conjunto e imagens/estruturas mantêm representações adequadas. O contrato mantém conteúdo importado inerte e preserva schemas, IDs, flags, formatos persistidos e regras do RPG. A validação automatizada e a publicação pelo workflow são gates pendentes; a inspeção visual no Foundry VTT 14 build 360 permanece manual.

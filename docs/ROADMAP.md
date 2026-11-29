@@ -1,3 +1,11 @@
+## 1.0.0.152 — Pré-visualizações adaptativas da Biblioteca (candidata na PR #127)
+
+- Renderiza fontes diretamente no espaço disponível, com espécime responsivo e sem reduzir um palco HTML grande.
+- Amplia ícones e SVGs na grade e mantém imagens proporcionais.
+- Preserva a mini-janela abstrata de temas e o conteúdo importado inerte.
+- Não adiciona dependências de captura HTML, cache persistente ou alterações em regras e schemas.
+- A publicação depende do CI e do workflow de release; validação visual no Foundry permanece manual.
+
 ## 1.0.0.151 — Pré-visualização universal da Biblioteca (candidata na PR #126)
 
 - Corrige a falha preferences is not defined no Inspector.
