@@ -240,7 +240,7 @@ const LIBRARY_BASE_TREE = [
     ]]
   ]],
   ["sistema-mais", "Sistema +", [
-    ["sistema-modulos", "Módulos", []]
+    ["sistema-mais-modulos", "Módulos", []]
   ]]
 ];
 
