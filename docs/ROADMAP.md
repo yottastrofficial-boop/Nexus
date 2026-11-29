@@ -1,3 +1,12 @@
+## 1.0.0.162 — Biblioteca modular (candidata)
+
+- Registro namespaced para módulos, tipos de cards, providers e adaptadores de transferência.
+- Pastas de módulos criadas sob Sistema, com caminhos estáveis e preparação idempotente.
+- Atalhos integrados ao catálogo como cards comuns.
+- Transferência bidirecional de componentes e grupos entre Biblioteca e ficha, com validação de payloads e remapeamento de IDs.
+- Testes automatizados adicionados; teste visual/funcional no Foundry VTT 14.360 ainda precisa ser executado.
+- `system.json` aponta para a candidata 1.0.0.162; o manifesto estável permanece em 1.0.0.161 até release e confirmação do ZIP.
+
 ## 1.0.0.161 — Correção da regressão da Biblioteca e do Estúdio
 
 - Copia páginas imutáveis do registro para uma visão local mutável antes de aplicar filtros de pasta, corrigindo o erro de consulta.
