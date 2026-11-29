@@ -843,6 +843,7 @@ export function createLibraryApplicationClass({
           if (!entries.length) throw new Error("A área de transferência não contém recursos válidos.");
           if (clipboard.mode === "move") {
             await savePreferences(current => entries.reduce((next, entry) => {
+              if (entry.shortcutId) return moveLibraryShortcut(next, entry.shortcutId, targetFolderId);
               const key = String(entry.resourceKey ?? "");
               const separator = key.indexOf(":");
               if (separator <= 0 || separator === key.length - 1) throw new Error("Referência copiada inválida.");
@@ -854,9 +855,9 @@ export function createLibraryApplicationClass({
             const shortcuts = [];
             for (const entry of entries) {
               const reference = entry.reference ?? {};
-              const actions = reference.providerId === "nexus-library" && reference.collection && reference.id
+              const actions = !entry.shortcutId && reference.providerId === "nexus-library" && reference.collection && reference.id
                 ? this._registry.getActions?.(reference, entry.resource) ?? [] : [];
-              if (actions.some(action => action.id === "duplicate")) duplicates.push(entry);
+              if (!entry.shortcutId && actions.some(action => action.id === "duplicate")) duplicates.push(entry);
               else shortcuts.push(entry);
             }
             const createdCopies = [];
