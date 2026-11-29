@@ -16,7 +16,7 @@ import { createResourceLifecycleManager } from "./core/resource-lifecycle.js";
 import { createFoundryDocumentBridge } from "./core/foundry-document-bridge.js";
 import { createDefaultLibraryResourceRegistry } from "./core/library-resource-registry.js";
 import { createLibraryApplicationClass } from "./library/library-application.js";
-import { normalizeLibraryPreferences, updateLibraryPreferences } from "./core/library-preferences.js";
+import { normalizeLibraryPreferences, getLibraryFolderIdByPath, updateLibraryPreferences } from "./core/library-preferences.js";
 import { createLibraryBackupService } from "./library/library-backup-service.js";
 import { createLibraryTransferRegistry } from "./core/library-transfer-registry.js";
 import { NEXUS_COMPONENTS } from "./core/component-types.js";
@@ -109,6 +109,10 @@ Hooks.once("init", () => {
     game.nexus.library.registry.executeAction(actionId, reference, resource, params);
   game.nexus.library.registerProvider = provider => game.nexus.library.registry.register(provider);
   game.nexus.library.getProviders = () => game.nexus.library.registry.getProviders();
+  // Resolve stable canonical folders by path so module providers do not need
+  // to create duplicate extension roots or mutate user folder preferences.
+  game.nexus.library.getFolderId = path =>
+    getLibraryFolderIdByPath(game.user?.getFlag?.("nexus", "libraryPreferences"), path);
   registerLazyService("library.transfers", () => createLibraryTransferRegistry(), game.nexus.library, "transfers");
   game.nexus.library.registerSourceAdapter = adapter => game.nexus.library.transfers.registerSource(adapter);
   game.nexus.library.registerDestinationAdapter = adapter => game.nexus.library.transfers.registerDestination(adapter);
