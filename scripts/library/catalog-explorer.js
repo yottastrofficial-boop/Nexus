@@ -978,9 +978,12 @@ export function createLibraryCatalogExplorer({
     if (previewRenderer === "scaled-dom" && builtin === "font") {
       preview.dataset.previewKind = "font";
       const family = safeFontFamily(resource.fontFamily) || "system-ui, sans-serif";
-      preview.append(createLibraryPreviewFrame(createLibraryFontSpecimen(family, true), {
-        contentWidth: 320, contentHeight: 280, viewportWidth: previewDimension, viewportHeight: previewDimension, kind: "font"
-      }));
+      // Typography is content, not a miniature interface: render it directly in
+      // the available card area so 32px/64px/128px cards remain legible.
+      const specimen = createLibraryFontSpecimen(family, true);
+      specimen.dataset.previewScale = String(previewDimension);
+      preview.style.setProperty("--nexus-library-preview-size", previewDimension + "px");
+      preview.append(specimen);
     } else if (previewRenderer === "scaled-dom" && resource.kind === "theme") {
       preview.dataset.previewKind = "theme";
       const themeModel = getLibraryDesignProfilePreviewModel(resource);
@@ -996,6 +999,7 @@ export function createLibraryCatalogExplorer({
       preview.dataset.previewKind = "resource-bar";
       preview.append(createLibraryResourceBarCardPreview(resource));
     } else if (thumbnail) {
+      preview.dataset.previewKind = "raster";
       const image = document.createElement("img");
       image.src = thumbnail;
       image.alt = "";
@@ -1009,6 +1013,7 @@ export function createLibraryCatalogExplorer({
       }, { once: true });
       preview.append(image);
     } else {
+      preview.dataset.previewKind = "icon";
       const icon = makeElement("i", getLibraryResourceIcon(resource));
       icon.setAttribute("aria-hidden", "true");
       preview.append(icon);
