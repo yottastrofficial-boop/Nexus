@@ -1159,13 +1159,17 @@ export function createLibraryCatalogExplorer({
   const renderResourceCard = (resource, preferences) => {
     const key = resourceKey(resource);
     const shortcut = currentSmartView === "all" && !currentQuery
-      ? preferences.shortcuts.find(item => item.resourceKey === key && item.folderId === currentFolder
-        && preferences.assignments[key] !== currentFolder)
+      ? preferences.shortcuts.find(item => item.resourceKey === key && item.folderId === currentFolder)
       : null;
     const displayName = shortcut?.name || resource.name;
     const card = makeElement("article", "nexus-library-generic-card");
     card.dataset.libraryResourceKey = key;
-    if (shortcut) card.dataset.libraryShortcutId = shortcut.id;
+    if (shortcut) {
+      card.dataset.libraryShortcutId = shortcut.id;
+      card.classList.add("is-library-shortcut");
+      card.setAttribute("aria-label", "Atalho da Biblioteca: " + displayName);
+      card.title = "Atalho para " + resource.name;
+    }
     card.dataset.libraryReference = JSON.stringify(resource.reference ?? {});
     const select = makeElement("button", "nexus-library-generic-item");
     select.type = "button";
@@ -1280,6 +1284,18 @@ export function createLibraryCatalogExplorer({
       event.dataTransfer.effectAllowed = "copyMove";
     });
     card.append(select);
+    if (shortcut) {
+      const badge = makeElement("span", "nexus-library-shortcut-badge", "Atalho");
+      badge.setAttribute("aria-label", "Este item é um atalho; o recurso original não será excluído.");
+      card.append(badge);
+      const removeShortcut = makeElement("button", "nexus-library-shortcut-remove");
+      removeShortcut.type = "button";
+      removeShortcut.dataset.libraryRemoveShortcut = shortcut.id;
+      removeShortcut.setAttribute("aria-label", "Excluir atalho " + displayName);
+      removeShortcut.title = "Excluir somente este atalho";
+      removeShortcut.append(makeElement("i", "fa-solid fa-link-slash"));
+      card.append(removeShortcut);
+    }
     if (currentViewMode === "list") card.append(favorite);
     return card;
   };
@@ -2017,6 +2033,16 @@ export function createLibraryCatalogExplorer({
 
   eventScope.listen(container, "click", async event => {
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const removeShortcut = target?.closest("[data-library-remove-shortcut]");
+    if (removeShortcut && container.contains(removeShortcut)) {
+      event.preventDefault();
+      event.stopPropagation();
+      container.dispatchEvent(new CustomEvent("nexus-library-remove-shortcut", {
+        bubbles: true,
+        detail: { shortcutId: removeShortcut.dataset.libraryRemoveShortcut }
+      }));
+      return;
+    }
     const folderSelection = target?.closest("[data-library-folder-select]");
     if (folderSelection && container.contains(folderSelection)) {
       event.preventDefault();
