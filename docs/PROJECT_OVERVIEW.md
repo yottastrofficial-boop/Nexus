@@ -1,6 +1,6 @@
-## Estado do código — 1.0.0.154 (em preparação)
+## Estado do código — 1.0.0.154 (publicada)
 
-A revisão isola o palco escalonado das regras legadas, protege a tipografia dos espécimes e dos previews de temas, unifica a resolução de famílias entre Grid e Inspector e torna explícitos os estados de registro/carregamento/fallback. Os testes automatizados cobrem geometria e contratos; CI, pacote e publicação são gates pendentes. A inspeção visual/funcional no Foundry VTT 14 build 360 permanece manual.
+A revisão isola o palco escalonado das regras legadas, protege a tipografia dos espécimes e dos previews de temas, unifica a resolução de famílias entre Grid e Inspector e torna explícitos os estados de registro/carregamento/fallback. CI, testes e pacote foram aprovados; a release `v1.0.0.154` e o asset `nexus.zip` foram publicados, e `system.json`/`manifest.json` estão sincronizados. A inspeção visual/funcional no Foundry VTT 14 continua pendente; o último checkpoint funcional confirmado permanece 1.0.0.70.
 
 ## Estado do código — 1.0.0.153 (publicada)
 
