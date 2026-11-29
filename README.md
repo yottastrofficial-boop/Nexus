@@ -1,3 +1,15 @@
+## Atualização em revisão — 1.0.0.161
+
+A candidata 1.0.0.161 corrige a falha de leitura das pastas causada por páginas imutáveis do registro, reduz a identificação de atalhos a um único ícone de vínculo no canto inferior direito e simplifica as opções do Estúdio para evitar a mutação de objetos congelados do submenu. CI e pacote estão em validação; a abertura e movimentação real no Foundry VTT 14.360 ainda precisam de teste manual.
+
+## Versão candidata — 1.0.0.161
+
+**Versão 1.0.0.161** é a candidata desta revisão. O manifesto estável permanece na **Versão 1.0.0.160**, já publicada, até que o workflow confirme a validação e publique o pacote correspondente à 1.0.0.161.
+
+## Atualização publicada — 1.0.0.160
+
+**Versão 1.0.0.160** é a release estável publicada e sincronizada com o manifesto. A candidata 1.0.0.161 não deve ser instalada pelo manifesto antes da confirmação do workflow oficial.
+
 ## Atualização em revisão — 1.0.0.160
 
 A revisão corrige a passagem de opções congeladas ao Estúdio, implementa destinos reais para temas/fontes/estilos, torna a consulta por pasta independente de atalhos, permite mover recursos de qualquer tipo, identifica e exclui atalhos sem apagar a origem, preserva a identidade dos atalhos no arrastar e soltar e impede a limpeza destrutiva de temas/fontes durante a inicialização. A CI validará regressões e pacote; a abertura real no Foundry VTT 14 continua sendo teste manual.
