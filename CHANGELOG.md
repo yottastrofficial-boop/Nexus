@@ -1,3 +1,12 @@
+## 1.0.0.156 — Biblioteca reorganizada e correção do Estúdio
+
+- Mantém nomes familiares do Foundry para as categorias principais, incluindo Atores, Itens, Cenas, Diários, Baralhos, Tabelas de Rolagem, Playlists, Compêndios e Macros.
+- Simplifica a taxonomia inicial e migra a árvore padrão de forma versionada e idempotente, preservando pastas pessoais, atribuições e referências existentes.
+- Adiciona personalização de cor e ícone para pastas, restauração do padrão e persistência da expansão/recolhimento.
+- Apresenta agrupamentos multi-recurso como Conjuntos na interface, preservando o armazenamento legado e sem implementar carregamento automático de conjuntos.
+- Corrige a clonagem das opções do Estúdio de Aparência para lidar com objetos de configuração congelados pelo Foundry VTT 14.
+- CI e pacote em validação/publicação pelo workflow oficial. Teste visual e funcional no Foundry VTT 14 permanece manual.
+
 ## 1.0.0.155 — Reconstrução dos temas e fontes
 
 - Substitui os presets visuais antigos por um padrão NEXUS, sete temas cromáticos e quatro temas de estilo.

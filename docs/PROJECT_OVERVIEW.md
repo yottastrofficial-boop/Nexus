@@ -1,3 +1,7 @@
+## Estado do código — 1.0.0.156 (candidata à publicação)
+
+A Biblioteca passa a usar uma taxonomia inicial enxuta, com nomes familiares do Foundry, migração versionada e preservação de pastas pessoais e referências. Pastas podem receber cor/ícone e manter estado de navegação; os agrupamentos aparecem como Conjuntos, sem carregamento automático integrado nesta versão. O Estúdio de Aparência recebe uma correção para opções de aplicação congeladas. CI e publicação do pacote seguem pelo workflow; validação visual/funcional no Foundry VTT 14 permanece manual.
+
 ## Estado do código — 1.0.0.155 (em revisão)
 
 O catálogo visual está sendo reconstruído: padrão NEXUS, sete temas cromáticos e quatro estilos (Fantasia Medieval, Horror Cósmico, Herói e Cyberpunk). A tipografia nativa foi reduzida a pilhas seguras do sistema; o Inspector exibe amostra CSS e a edição avançada continua escopada no Estúdio. Favoritos deixam de ocupar os cards em grade, mas permanecem na Lista e no Inspector. Perfis ativos antigos são normalizados para o padrão; a primeira abertura remove uma única vez os temas salvos e fontes importadas da biblioteca pessoal, preservando as demais coleções. CI e validação visual permanecem pendentes.

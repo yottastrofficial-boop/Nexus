@@ -1,3 +1,11 @@
+## 1.0.0.156 — Biblioteca reorganizada e Estúdio estabilizado (candidata)
+
+- Preserva nomes de categorias familiares do Foundry e reduz subdivisões padrão.
+- Adiciona migração versionada, aparência de pasta e navegação persistente.
+- Converte a apresentação dos agrupamentos para Conjuntos, sem romper a estrutura de armazenamento atual.
+- Corrige a mutabilidade das opções recebidas pelo Estúdio de Aparência.
+- CI, pacote e publicação são gates do workflow; a validação visual/funcional no Foundry VTT 14 será feita após a instalação.
+
 ## 1.0.0.155 — Reconstrução dos temas e fontes (em revisão)
 
 - Reinicia o catálogo com o padrão NEXUS, sete temas cromáticos e quatro temas de estilo.

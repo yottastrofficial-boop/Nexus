@@ -1,3 +1,11 @@
+## Versão em publicação — 1.0.0.156
+
+A main contém a taxonomia atualizada da Biblioteca e a correção do Estúdio de Aparência. O commit de publicação foi iniciado; o workflow deve validar testes, construir o ZIP, publicar a release v1.0.0.156 e somente depois sincronizar o manifesto estável. A inspeção visual/funcional no Foundry VTT 14 permanece manual.
+
+- O manifesto estável permanece em 1.0.0.155 até a confirmação do asset `nexus.zip` da 1.0.0.156.
+- Não promover o checkpoint funcional confirmado: permanece 1.0.0.70 até validação real no cliente Foundry.
+- Compatibilidade declarada: mínimo Foundry 14, verified 14.360.
+
 ## Versão em revisão — 1.0.0.155
 
 A branch `feature/rebuild-design-themes-fonts-20261129` contém a reconstrução do catálogo de temas e fontes. `system.json` declara a versão em revisão 1.0.0.155 e aponta para o pacote da mesma versão; `manifest.json` permanece no canal estável 1.0.0.154 até a validação automatizada, a inspeção visual no Foundry VTT e a publicação oficial. Nenhuma release 1.0.0.155 deve ser anunciada antes desses gates.

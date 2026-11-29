@@ -1,8 +1,12 @@
-## Atualização em revisão — 1.0.0.155
+## Atualização em revisão — 1.0.0.156
 
-A Versão 1.0.0.155 candidata reinicia os presets visuais e tipográficos, introduz sete temas cromáticos e quatro estilos, apresenta amostra CSS no Inspector e remove estrelas dos cards em grade. A primeira abertura da Biblioteca limpa os temas salvos e fontes importadas antigos da biblioteca pessoal, preservando outros estilos e coleções. A validação automatizada e visual ainda está em andamento.
+A candidata 1.0.0.156 integra a taxonomia enxuta da Biblioteca, a migração versionada e idempotente, a personalização de pastas, a navegação persistente e os agrupamentos apresentados como Conjuntos. Também corrige a clonagem de opções do Estúdio de Aparência para evitar objetos congelados recebidos pelo submenu do Foundry. CI e publicação do pacote estão em validação; a confirmação visual/funcional no Foundry VTT 14 será feita após a instalação pelo manifesto.
 
-## Atualização publicada — 1.0.0.154
+## Versão candidata — 1.0.0.156
+
+A versão 1.0.0.156 é candidata à publicação. A versão 1.0.0.155 permanece a release estável instalada pelo manifesto até o workflow confirmar o pacote `nexus.zip` da 1.0.0.156.
+
+## Atualização publicada — 1.0.0.155
 
 A revisão isola o palco escalonado das regras CSS legadas, protege as famílias tipográficas dos espécimes, unifica a resolução entre Grid e Inspector e distingue carregamento confirmado de fallback possível. Conteúdo importado continua inerte; não são adicionadas dependências externas.
 
@@ -10,7 +14,7 @@ A revisão isola o palco escalonado das regras CSS legadas, protege as famílias
 
 <p align="center">
   <strong>Uma base modular para fichas de RPG no Foundry Virtual Tabletop.</strong><br>
-  Projeto em desenvolvimento · Versão publicada 1.0.0.154 · Foundry VTT 14
+  Projeto em desenvolvimento · Versão publicada 1.0.0.155 · Foundry VTT 14
 </p>
 
 <p align="center">
@@ -20,7 +24,7 @@ A revisão isola o palco escalonado das regras CSS legadas, protege as famílias
   <img alt="Status" src="https://img.shields.io/badge/status-em%20desenvolvimento-blue">
 </p>
 
-**Versão 1.0.0.154** é a release publicada e sincronizada com `manifest.json`. O pacote `nexus.zip` foi validado e publicado pelo workflow oficial. A inspeção visual/funcional da Biblioteca no Foundry VTT 14 permanece pendente; por isso, esta publicação não promove o checkpoint funcional, que continua em 1.0.0.70. O manifesto mantém `verified: 14.360`; a build 14.371 já está disponível, mas ainda não foi validada neste projeto.
+**Versão 1.0.0.155** é a release publicada e sincronizada com `manifest.json`. O pacote `nexus.zip` foi validado e publicado pelo workflow oficial. A inspeção visual/funcional da Biblioteca no Foundry VTT 14 permanece pendente; por isso, esta publicação não promove o checkpoint funcional, que continua em 1.0.0.70. O manifesto mantém `verified: 14.360`; a build 14.371 já está disponível, mas ainda não foi validada neste projeto.
 
 O **NEXUS** é um projeto de RPG que também busca oferecer uma experiência flexível de criação e utilização de fichas. Este repositório contém a implementação do sistema para **Foundry VTT**, com foco atual em uma ficha Canvas modular, componentes configuráveis e uma biblioteca de elementos.
 
