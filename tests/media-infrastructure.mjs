@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createMediaCapabilityService, createMediaProcessingPipeline, createBrowserMediaAdapter, createWorkerMediaAdapter } from "../scripts/core/media-service.js";
-import { createFoundryMediaStorageAdapter, createExternalMediaStorageAdapter, createMediaStorageRouter } from "../scripts/core/media-storage.js";
+import { createFoundryMediaStorageAdapter, createExternalMediaStorageAdapter, createMediaStorageRouter, createIndexedDbMediaCache } from "../scripts/core/media-storage.js";
 import { createResourceLifecycleManager } from "../scripts/core/resource-lifecycle.js";
 
 const registry = {
@@ -70,7 +70,95 @@ assert.equal(storage.resolve(jxl).id, "nexus.test.external");
 assert.equal(uploads, 1);
 await assert.rejects(() => foundry.upload({ file: jxl, path: "test.jxl" }), /não é aceita/);
 await assert.rejects(() => storage.upload({ file: jxl, path: "../bad.jxl" }), /Caminho/);
-console.log("NEXUS media infrastructure: testes aprovados.");
+
+
+function createFakeIndexedDB() {
+  const stores = new Map();
+  const makeRequest = value => {
+    const request = { result: undefined, onsuccess: null, onerror: null };
+    setTimeout(() => {
+      request.result = typeof value === "function" ? value() : value;
+      request.onsuccess?.();
+    }, 0);
+    return request;
+  };
+  const db = {
+    objectStoreNames: { contains: name => stores.has(name) },
+    createObjectStore(name) {
+      const records = new Map();
+      const store = {
+        createIndex() {},
+        put(record) { records.set(record.key, record); return makeRequest(record); },
+        getAll() { return makeRequest(() => [...records.values()]); },
+        get(key) { return makeRequest(() => records.get(String(key))); },
+        delete(key) { records.delete(String(key)); },
+        clear() { records.clear(); }
+      };
+      stores.set(name, store);
+      return store;
+    },
+    transaction(name) {
+      const transaction = { objectStore: () => stores.get(name), oncomplete: null, onerror: null, onabort: null };
+      setTimeout(() => transaction.oncomplete?.(), 10);
+      return transaction;
+    }
+  };
+  return {
+    open() {
+      const request = { result: null, onupgradeneeded: null, onsuccess: null, onerror: null };
+      setTimeout(() => {
+        request.result = db;
+        request.onupgradeneeded?.();
+        request.onsuccess?.();
+      }, 0);
+      return request;
+    }
+  };
+}
+
+const mediaCache = createIndexedDbMediaCache({ indexedDBRef: createFakeIndexedDB(), maxBytes: 1024 * 1024 });
+const oversizedBlob = new Blob([new Uint8Array(1024 * 1024 + 1)], { type: "image/png" });
+const oversizedResult = await mediaCache.put("oversized", oversizedBlob);
+assert.equal(oversizedResult.cached, false);
+assert.equal(oversizedResult.reason, "exceeds-limit");
+assert.equal(await mediaCache.get("oversized"), null,
+  "A blob larger than the configured cache limit must not remain stored.");
+
+const replacementCache = createIndexedDbMediaCache({ indexedDBRef: createFakeIndexedDB(), maxBytes: 1024 * 1024 });
+await replacementCache.put("same-key", new Blob(["valid cached data"]));
+const rejectedReplacement = await replacementCache.put("same-key", oversizedBlob);
+assert.equal(rejectedReplacement.cached, false);
+assert.equal(await replacementCache.get("same-key"), null,
+  "Rejecting an oversized replacement must invalidate any stale value stored under the same key.");
+
+const olderBlob = new Blob([new Uint8Array(700 * 1024)], { type: "image/png" });
+const newerBlob = new Blob([new Uint8Array(700 * 1024)], { type: "image/png" });
+await mediaCache.put("older", olderBlob);
+const cacheResult = await mediaCache.put("newer", newerBlob);
+assert.equal(cacheResult.cached, true);
+assert.equal(cacheResult.cachedBytes, 700 * 1024);
+assert.equal(await mediaCache.get("older"), null,
+  "The oldest entry must be evicted until the cache is within its actual limit.");
+assert.equal((await mediaCache.get("newer")).size, 700 * 1024);
+
+const lruCache = createIndexedDbMediaCache({ indexedDBRef: createFakeIndexedDB(), maxBytes: 1536 * 1024 });
+const originalNow = Date.now;
+let logicalTime = 1000;
+Date.now = () => (logicalTime += 100);
+try {
+  const mediumBlob = new Blob([new Uint8Array(600 * 1024)], { type: "image/png" });
+  await lruCache.put("least-recent", mediumBlob);
+  await lruCache.put("recently-used", mediumBlob);
+  assert.equal((await lruCache.get("least-recent")).size, 600 * 1024);
+  await lruCache.put("new-entry", mediumBlob);
+  assert.equal(await lruCache.get("recently-used"), null,
+    "A cache must evict the least recently accessed entry, not merely the oldest inserted entry.");
+  assert.equal((await lruCache.get("least-recent")).size, 600 * 1024);
+  assert.equal((await lruCache.get("new-entry")).size, 600 * 1024);
+} finally {
+  Date.now = originalNow;
+}
+
 
 class FakeWorker {
   constructor(url) { this.url = url; this.listeners = {}; this.terminated = false; }
@@ -98,3 +186,5 @@ assert.throws(() => createWorkerMediaAdapter({
   WorkerClass: FakeWorker,
   baseUrl: "https://foundry.example/game"
 }), /remotos/);
+
+console.log("NEXUS media infrastructure: testes aprovados.");

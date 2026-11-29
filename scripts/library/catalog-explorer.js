@@ -57,6 +57,31 @@ export function populateLibraryCompendiumSelect(select, selectedIds = []) {
 }
 
 const resourceKey = getLibraryCatalogResourceKey;
+
+/** Keeps Recentes in the persisted newest-first order when the default sort is active. */
+export function sortLibraryRecentResources(resources, recentKeys) {
+  const positions = new Map((Array.isArray(recentKeys) ? recentKeys : []).map((key, index) => [String(key), index]));
+  return [...(Array.isArray(resources) ? resources : [])].sort((left, right) => {
+    const leftPosition = positions.get(resourceKey(left)) ?? Number.POSITIVE_INFINITY;
+    const rightPosition = positions.get(resourceKey(right)) ?? Number.POSITIVE_INFINITY;
+    return leftPosition === rightPosition ? 0 : leftPosition - rightPosition;
+  });
+}
+
+/** Removes hidden/stale selections when a new non-appended result page replaces the catalog. */
+export function retainVisibleLibrarySelection(selectedKeys, visibleKeys) {
+  const visible = new Set(Array.from(visibleKeys ?? [], String));
+  return new Set(Array.from(selectedKeys ?? [], String).filter(key => visible.has(key)));
+}
+
+export function getLibraryTabIndexForKey(key, currentIndex, count) {
+  if (!Number.isInteger(currentIndex) || !Number.isInteger(count) || count <= 0) return -1;
+  if (key === "ArrowRight") return (currentIndex + 1) % count;
+  if (key === "ArrowLeft") return (currentIndex - 1 + count) % count;
+  if (key === "Home") return 0;
+  if (key === "End") return count - 1;
+  return -1;
+}
 export const getLibraryCatalogPreferenceReference = key => {
   const value = String(key ?? "");
   const separator = value.indexOf(":");
@@ -67,7 +92,111 @@ export const getLibraryCatalogPreferenceReference = key => {
   }
   return { providerId: prefix, id: value.slice(separator + 1) };
 };
+
+/**
+ * Resolves a smart-view page in the user's stored key order while applying the
+ * same catalog filters and calculating totals from the complete reference set.
+ * Large collections are counted in bounded batches; page scans stop once full.
+ */
+export async function resolveLibrarySmartViewPage({
+  registry,
+  keys = [],
+  offset = 0,
+  pageSize = PAGE_SIZE,
+  loadedCount = 0,
+  knownTotal = null,
+  filters = {},
+  isCurrent = () => true
+} = {}) {
+  if (!registry || typeof registry.list !== "function") {
+    throw new TypeError("A página inteligente precisa de um registro válido da Biblioteca.");
+  }
+  const orderedKeys = [...new Set((Array.isArray(keys) ? keys : []).map(String).filter(Boolean))];
+  const size = Math.min(PAGE_SIZE, Math.max(1, Math.floor(Number(pageSize) || PAGE_SIZE)));
+  const errors = [];
+  const errorSnapshot = () => [...new Map(errors.map(error => [
+    String(error?.providerId ?? "") + ":" + String(error?.message ?? error),
+    error
+  ])).values()];
+  const listBatch = async (keyBatch, limit) => {
+    const references = keyBatch.map(getLibraryCatalogPreferenceReference).filter(Boolean);
+    if (!references.length) return { items: [], total: 0, errors: [] };
+    const page = await registry.list({ ...filters, references, limit });
+    if (Array.isArray(page?.errors)) errors.push(...page.errors);
+    return page;
+  };
+
+  let total;
+  if (knownTotal !== null && knownTotal !== undefined && Number.isFinite(Number(knownTotal))) {
+    total = Math.max(0, Number(knownTotal));
+  } else if (orderedKeys.length <= size) {
+    const page = await listBatch(orderedKeys, size);
+    if (!isCurrent()) return null;
+    const byKey = new Map((Array.isArray(page?.items) ? page.items : []).map(resource => [resourceKey(resource), resource]));
+    return {
+      items: orderedKeys.map(key => byKey.get(key)).filter(Boolean),
+      total: Math.max(0, Number(page?.total) || 0),
+      hasMore: false,
+      cursor: { smartOffset: orderedKeys.length },
+      errors: errorSnapshot()
+    };
+  } else {
+    total = 0;
+    for (let start = 0; start < orderedKeys.length; start += 500) {
+      const summary = await listBatch(orderedKeys.slice(start, start + 500), 1);
+      if (!isCurrent()) return null;
+      total += Math.max(0, Number(summary?.total) || 0);
+    }
+  }
+
+  if (total === 0 || Number(loadedCount) >= total) {
+    return { items: [], total, hasMore: false, cursor: { smartOffset: orderedKeys.length }, errors: errorSnapshot() };
+  }
+
+  let scanOffset = Math.min(orderedKeys.length, Math.max(0, Math.floor(Number(offset) || 0)));
+  const items = [];
+  while (scanOffset < orderedKeys.length && items.length < size) {
+    const keyBatch = orderedKeys.slice(scanOffset, scanOffset + size);
+    const page = await listBatch(keyBatch, size);
+    if (!isCurrent()) return null;
+    const byKey = new Map((Array.isArray(page?.items) ? page.items : []).map(resource => [resourceKey(resource), resource]));
+    items.push(...keyBatch.map(key => byKey.get(key)).filter(Boolean));
+    scanOffset += keyBatch.length;
+  }
+
+  return {
+    items,
+    total,
+    hasMore: scanOffset < orderedKeys.length && Number(loadedCount) + items.length < total,
+    cursor: { smartOffset: scanOffset },
+    errors: errorSnapshot()
+  };
+}
+
 const text = (value, fallback = "") => String(value ?? fallback);
+
+export function createLibraryEventScope() {
+  const controller = typeof AbortController === "function" ? new AbortController() : null;
+  const cleanups = [];
+  let disposed = false;
+  const listen = (target, type, handler, options = {}) => {
+    if (disposed || !target?.addEventListener) return;
+    if (controller) {
+      const normalized = typeof options === "boolean" ? { capture: options } : (options ?? {});
+      target.addEventListener(type, handler, { ...normalized, signal: controller.signal });
+    } else {
+      target.addEventListener(type, handler, options);
+      cleanups.push(() => target.removeEventListener(type, handler, options));
+    }
+  };
+  const dispose = () => {
+    if (disposed) return;
+    disposed = true;
+    controller?.abort();
+    for (const cleanup of cleanups.splice(0)) cleanup();
+  };
+  return Object.freeze({ listen, dispose });
+}
 
 function makeElement(tag, className, content = "") {
   const element = document.createElement(tag);
@@ -769,6 +898,8 @@ export function createLibraryCatalogExplorer({
     throw new TypeError("O Explorer precisa dos elementos e callbacks de preferências.");
   }
 
+  const eventScope = createLibraryEventScope();
+  let disposed = false;
   let cursor = {};
   let hasMore = false;
   let renderRequestVersion = 0;
@@ -790,6 +921,7 @@ export function createLibraryCatalogExplorer({
   let currentCardSize = "medium";
   let currentSortMode = "name-asc";
   let smartOffset = 0;
+  let smartTotal = null;
 
   const renderEmpty = message => {
     container.replaceChildren(makeElement("p", "nexus-library-empty", message));
@@ -948,6 +1080,7 @@ export function createLibraryCatalogExplorer({
     const tabs = makeElement("div", "nexus-library-inspector-tabs");
     tabs.setAttribute("role", "tablist");
     tabs.setAttribute("aria-label", "Visualização do recurso");
+    tabs.setAttribute("aria-orientation", "horizontal");
 
     const previewTab = makeElement("button", "nexus-library-inspector-tab-button", "Padrão");
     previewTab.type = "button";
@@ -1003,7 +1136,19 @@ export function createLibraryCatalogExplorer({
     return { root, detailsPanel };
   };
 
-  detail.addEventListener("click", event => {
+  eventScope.listen(detail, "keydown", event => {
+    const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const tab = target?.closest("[data-library-inspector-tab]");
+    if (!tab || !detail.contains(tab)) return;
+    const tabs = [...(tab.closest(".nexus-library-inspector-tabs")?.querySelectorAll("[data-library-inspector-tab]") ?? [])];
+    const nextIndex = getLibraryTabIndexForKey(event.key, tabs.indexOf(tab), tabs.length);
+    if (nextIndex < 0) return;
+    event.preventDefault();
+    tabs[nextIndex]?.focus();
+    tabs[nextIndex]?.click();
+  });
+
+  eventScope.listen(detail, "click", event => {
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
     const tab = target?.closest("[data-library-inspector-tab]");
     if (!tab || !detail.contains(tab)) return;
@@ -1024,6 +1169,7 @@ export function createLibraryCatalogExplorer({
   });
 
   const renderDetails = async resource => {
+    if (disposed) return;
     const version = ++detailRequestVersion;
     currentInspectorTab = "preview";
     const key = resourceKey(resource);
@@ -1031,11 +1177,16 @@ export function createLibraryCatalogExplorer({
     detail.dataset.selectedResource = resource.id;
     detail.replaceChildren(makeElement("p", "nexus-library-detail-placeholder", "Carregando detalhes…"));
 
-    const preferences = getPreferences();
-    await savePreferences({
-      ...preferences,
-      recent: [key, ...preferences.recent.filter(item => item !== key)].slice(0, 30)
-    });
+    try {
+      await savePreferences(current => ({
+        ...current,
+        recent: [key, ...current.recent.filter(item => item !== key)].slice(0, 30)
+      }));
+    } catch (error) {
+      if (version !== detailRequestVersion) return;
+      globalThis.ui?.notifications?.warn?.("Não foi possível registrar o acesso em Recentes: " + error.message);
+    }
+    if (version !== detailRequestVersion) return;
     let resolved;
     try {
       resolved = await registry.resolve(resource.reference, resource);
@@ -1064,12 +1215,19 @@ export function createLibraryCatalogExplorer({
     detailFavorite.title = detailFavorite.getAttribute("aria-label");
     detailFavorite.append(makeElement("i", favoriteIsActive ? "fa-solid fa-star" : "fa-regular fa-star"));
     detailFavorite.addEventListener("click", async () => {
-      const current = getPreferences();
-      const active = current.favorites.includes(favoriteKey);
-      const favorites = active
-        ? current.favorites.filter(item => item !== favoriteKey)
-        : [favoriteKey, ...current.favorites].slice(0, 500);
-      await savePreferences({ ...current, favorites });
+      let active = false;
+      try {
+        await savePreferences(current => {
+          active = current.favorites.includes(favoriteKey);
+          const favorites = active
+            ? current.favorites.filter(item => item !== favoriteKey)
+            : [favoriteKey, ...current.favorites].slice(0, 500);
+          return { ...current, favorites };
+        });
+      } catch (error) {
+        detail.append(makeElement("p", "nexus-library-empty", "Não foi possível atualizar os favoritos: " + error.message));
+        return;
+      }
       detailFavorite.classList.toggle("is-favorite", !active);
       detailFavorite.setAttribute("aria-pressed", String(!active));
       detailFavorite.setAttribute("aria-label", active ? "Adicionar aos favoritos" : "Remover dos favoritos");
@@ -1165,11 +1323,14 @@ export function createLibraryCatalogExplorer({
     }
     folderSelect.value = preferences.assignments[key] ?? "";
     folderSelect.addEventListener("change", async () => {
-      const current = getPreferences();
-      const assignments = { ...current.assignments };
-      if (folderSelect.value) assignments[key] = folderSelect.value;
-      else delete assignments[key];
-      try { await savePreferences({ ...current, assignments }); }
+      try {
+        await savePreferences(current => {
+          const assignments = { ...current.assignments };
+          if (folderSelect.value) assignments[key] = folderSelect.value;
+          else delete assignments[key];
+          return { ...current, assignments };
+        });
+      }
       catch (error) { detail.append(makeElement("p", "nexus-library-empty", "Não foi possível salvar a pasta: " + error.message)); }
     });
     folderLabel.append(folderSelect);
@@ -1186,8 +1347,7 @@ export function createLibraryCatalogExplorer({
         checkbox.checked = collection.resources.includes(key);
         checkbox.addEventListener("change", async () => {
           try {
-            const updated = toggleLibraryCollectionResource(getPreferences(), collection.id, key);
-            await savePreferences(updated);
+            await savePreferences(current => toggleLibraryCollectionResource(current, collection.id, key));
             if (currentCollectionId === collection.id && !checkbox.checked) await render();
           } catch (error) {
             detail.append(makeElement("p", "nexus-library-empty", "Não foi possível atualizar a coleção: " + error.message));
@@ -1309,15 +1469,16 @@ export function createLibraryCatalogExplorer({
         try {
           await registry.executeAction(action.id, resource.reference, resource);
           if (action.id === "delete") {
-            const current = getPreferences();
-            const assignments = { ...current.assignments };
-            delete assignments[key];
-            await savePreferences({
-              ...current,
-              assignments,
-              favorites: current.favorites.filter(item => item !== key),
-              recent: current.recent.filter(item => item !== key),
-              collections: current.collections.map(collection => ({ ...collection, resources: collection.resources.filter(item => item !== key) }))
+            await savePreferences(current => {
+              const assignments = { ...current.assignments };
+              delete assignments[key];
+              return {
+                ...current,
+                assignments,
+                favorites: current.favorites.filter(item => item !== key),
+                recent: current.recent.filter(item => item !== key),
+                collections: current.collections.map(collection => ({ ...collection, resources: collection.resources.filter(item => item !== key) }))
+              };
             });
           }
           await render();
@@ -1381,6 +1542,7 @@ export function createLibraryCatalogExplorer({
   };
 
   const render = async ({ query = currentQuery, smartView = currentSmartView, folder = currentFolder, collectionId = currentCollectionId, tag = currentTag, origin = currentOrigin, kind = currentKind, type = currentType, compendiumIds = currentCompendiumIds, viewMode = currentViewMode, cardSize = currentCardSize, sortMode = currentSortMode, folderFilter = null, append = false } = {}) => {
+    if (disposed) return;
     currentQuery = text(query).trim();
     currentSmartView = smartView;
     currentFolder = folder;
@@ -1396,8 +1558,10 @@ export function createLibraryCatalogExplorer({
     const version = ++renderRequestVersion;
     if (!append) {
       detailRequestVersion++;
+      selectedFolderId = "";
       cursor = {};
       smartOffset = 0;
+      smartTotal = null;
       currentResources = [];
       container.replaceChildren();
     }
@@ -1430,48 +1594,58 @@ export function createLibraryCatalogExplorer({
               : null;
     let page;
     if (smartKeys) {
-      const keyPage = smartKeys.slice(smartOffset, smartOffset + PAGE_SIZE);
-      const references = keyPage.map(getLibraryCatalogPreferenceReference).filter(Boolean);
-      if (references.length) {
+      try {
+        page = await resolveLibrarySmartViewPage({
+          registry,
+          keys: smartKeys,
+        offset: smartOffset,
+        pageSize: PAGE_SIZE,
+        loadedCount: currentResources.length,
+        knownTotal: smartTotal,
+        filters: {
+          query: currentQuery,
+          kind: currentKind,
+          type: currentType,
+          compendiumIds: currentCompendiumIds,
+          tags: currentTag === "all" ? [] : [currentTag],
+          origin: currentOrigin
+        },
+          isCurrent: () => version === renderRequestVersion
+        });
+      } catch (error) {
+        page = { items: [], total: 0, hasMore: false, cursor: { smartOffset: smartKeys.length }, errors: [{ message: String(error?.message ?? error) }] };
+      }
+      if (!page) return;
+      smartOffset = page.cursor.smartOffset;
+      smartTotal = page.total;
+    } else {
+      try {
         page = await registry.list({
           query: currentQuery,
           kind: currentKind,
           type: currentType,
           limit: PAGE_SIZE,
-          references,
+          cursor,
           compendiumIds: currentCompendiumIds,
           tags: currentTag === "all" ? [] : [currentTag],
           origin: currentOrigin
         });
-        if (version !== renderRequestVersion) return;
-      } else {
-        page = { items: [], total: 0, hasMore: false, cursor: {}, errors: [] };
+      } catch (error) {
+        page = { items: [], total: 0, hasMore: false, cursor: {}, errors: [{ message: String(error?.message ?? error) }] };
       }
-      const byKey = new Map(page.items.map(resource => [resourceKey(resource), resource]));
-      page = {
-        ...page,
-        items: keyPage.map(key => byKey.get(key)).filter(Boolean),
-        total: smartKeys.length,
-        hasMore: smartOffset + keyPage.length < smartKeys.length,
-        cursor: { smartOffset: smartOffset + keyPage.length }
-      };
-      smartOffset += keyPage.length;
-    } else {
-      page = await registry.list({
-        query: currentQuery,
-        kind: currentKind,
-        type: currentType,
-        limit: PAGE_SIZE,
-        cursor,
-        compendiumIds: currentCompendiumIds,
-        tags: currentTag === "all" ? [] : [currentTag],
-        origin: currentOrigin
-      });
     }
     if (version !== renderRequestVersion) return;
 
     cursor = page.cursor ?? {};
     hasMore = Boolean(page.hasMore);
+    if (!append) {
+      const retained = retainVisibleLibrarySelection(selectedResourceKeys, page.items.map(resourceKey));
+      selectedResourceKeys.clear();
+      for (const key of retained) selectedResourceKeys.add(key);
+      if (!selectedResourceKeys.has(lastSelectedResourceKey)) {
+        lastSelectedResourceKey = [...selectedResourceKeys].at(-1) ?? "";
+      }
+    }
     currentResources = append ? [...currentResources, ...page.items] : [...page.items];
     const tagOptions = container.closest(".nexus-library-panel")?.querySelector("#nexus-library-tag-options");
     if (tagOptions) {
@@ -1519,15 +1693,17 @@ export function createLibraryCatalogExplorer({
       item => categoryLabels[item.kind] || item.kind, "Todas", categoryDefaults));
     typeOptions?.replaceChildren(...optionList(currentResources, item => item.type,
       item => item.documentType || item.type, "Todos", typeDefaults));
-    const visible = currentResources.filter(resource => {
+    let visible = currentResources.filter(resource => {
       const key = resourceKey(resource);
       if (currentSmartView === "favorites" && !preferences.favorites.includes(key)) return false;
       if (currentSmartView === "recent" && !preferences.recent.includes(key)) return false;
       if (smartKeys && !smartKeys.includes(key)) return false;
       return true;
     });
+    const preserveRecentOrder = currentSmartView === "recent" && currentSortMode === "name-asc";
+    if (preserveRecentOrder) visible = sortLibraryRecentResources(visible, preferences.recent);
     const compareText = (left, right) => String(left ?? "").localeCompare(String(right ?? ""), "pt-BR", { sensitivity: "base", numeric: true });
-    visible.sort((left, right) => {
+    if (!preserveRecentOrder) visible.sort((left, right) => {
       if (currentSortMode === "name-desc") return compareText(right.name ?? right.title ?? right.label, left.name ?? left.title ?? left.label);
       if (currentSortMode === "type-asc" || currentSortMode === "type-desc") {
         const categoryLabel = resource => resource.kind === "theme" ? "Coleção visual"
@@ -1570,7 +1746,7 @@ export function createLibraryCatalogExplorer({
     for (const resource of visible) container.append(renderResourceCard(resource, preferences));
     if (!visible.length && !folderEntries.length) {
       const message = page.errors?.length
-        ? "Algumas fontes da Biblioteca não puderam ser consultadas."
+        ? "Não foi possível consultar a Biblioteca: " + String(page.errors[0]?.message ?? page.errors[0])
         : currentSmartView === "favorites" ? "Nenhum favorito nesta página do catálogo."
           : currentSmartView === "recent" ? "Nenhum item recente nesta página do catálogo."
             : "Nenhum recurso corresponde à pesquisa.";
@@ -1585,7 +1761,12 @@ export function createLibraryCatalogExplorer({
     const heading = container.closest("[data-library-section-panel]")?.querySelector("[data-library-collection-heading]");
     const count = container.closest("[data-library-section-panel]")?.querySelector("[data-library-collection-count]");
     if (heading) heading.textContent = "Biblioteca";
-    if (count) count.textContent = `${currentResources.length} exibidos · ${page.total} encontrados`;
+    if (count) {
+      count.textContent = `${currentResources.length} exibidos · ${page.total} encontrados${page.errors?.length ? " · fontes indisponíveis" : ""}`;
+      if (page.errors?.length) {
+        count.title = page.errors.map(error => String(error?.message ?? error)).join("\n");
+      } else count.removeAttribute("title");
+    }
     if (!append) {
       detail.dataset.selectedProvider = "";
       detail.dataset.selectedResource = "";
@@ -1593,13 +1774,20 @@ export function createLibraryCatalogExplorer({
     }
   };
 
-  container.addEventListener("click", async event => {
+  eventScope.listen(container, "click", async event => {
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
     const folderSelection = target?.closest("[data-library-folder-select]");
     if (folderSelection && container.contains(folderSelection)) {
       event.preventDefault();
       event.stopPropagation();
       selectedFolderId = folderSelection.dataset.libraryFolderSelect;
+      detailRequestVersion++;
+      selectedResourceKeys.clear();
+      lastSelectedResourceKey = "";
+      container.querySelectorAll("[data-library-resource]").forEach(item => {
+        item.classList.remove("is-selected");
+        item.setAttribute("aria-pressed", "false");
+      });
       detail.dataset.selectedProvider = "";
       detail.dataset.selectedResource = "";
       container.querySelectorAll("[data-library-folder-select]").forEach(item => {
@@ -1629,16 +1817,22 @@ export function createLibraryCatalogExplorer({
     if (favorite && container.contains(favorite)) {
       event.preventDefault();
       event.stopPropagation();
-      const preferences = getPreferences();
       const resource = currentResources.find(item =>
         item.providerId === favorite.dataset.libraryProvider && item.id === favorite.dataset.libraryResourceFavorite
       );
       if (!resource) return;
       const key = resourceKey(resource);
-      const favorites = preferences.favorites.includes(key)
-        ? preferences.favorites.filter(item => item !== key)
-        : [key, ...preferences.favorites].slice(0, 500);
-      await savePreferences({ ...preferences, favorites });
+      try {
+        await savePreferences(current => {
+          const favorites = current.favorites.includes(key)
+            ? current.favorites.filter(item => item !== key)
+            : [key, ...current.favorites].slice(0, 500);
+          return { ...current, favorites };
+        });
+      } catch (error) {
+        globalThis.ui?.notifications?.warn?.("Não foi possível atualizar os favoritos: " + error.message);
+        return;
+      }
       await render();
       return;
     }
@@ -1671,13 +1865,14 @@ export function createLibraryCatalogExplorer({
         item.classList.toggle("is-selected", active); item.setAttribute("aria-pressed", String(active));
       });
       if (multi || event.shiftKey) {
+        detailRequestVersion++;
         detail.dataset.selectedProvider = ""; detail.dataset.selectedResource = "";
         detail.replaceChildren(makeElement("p", "nexus-library-detail-placeholder", `${selectedResourceKeys.size} selecionado(s). Clique com o botão direito para criar uma coleção.`));
       } else await renderDetails(resource);
     }
   });
 
-  container.addEventListener("dblclick", async event => {
+  eventScope.listen(container, "dblclick", async event => {
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
     const folder = target?.closest("[data-library-open-folder]");
     if (!folder || !container.contains(folder)) return;
@@ -1686,7 +1881,7 @@ export function createLibraryCatalogExplorer({
     if (typeof onOpenFolder === "function") await onOpenFolder(folder.dataset.libraryOpenFolder);
   });
 
-  container.addEventListener("keydown", async event => {
+  eventScope.listen(container, "keydown", async event => {
     if (event.key !== "Enter") return;
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
     const folder = target?.closest("[data-library-open-folder]");
@@ -1696,7 +1891,7 @@ export function createLibraryCatalogExplorer({
     if (typeof onOpenFolder === "function") await onOpenFolder(folder.dataset.libraryOpenFolder);
   });
 
-  container.addEventListener("contextmenu", event => {
+  eventScope.listen(container, "contextmenu", event => {
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
     const card = target?.closest("[data-library-resource-key]");
     if (!card || !container.contains(card)) return;
@@ -1714,8 +1909,18 @@ export function createLibraryCatalogExplorer({
       container.dispatchEvent(new CustomEvent("nexus-library-multi-selection-context", { bubbles: true, detail: { event, keys: [...selectedResourceKeys] } }));
     }
   });
+  const dispose = () => {
+    if (disposed) return;
+    disposed = true;
+    renderRequestVersion++;
+    detailRequestVersion++;
+    eventScope.dispose();
+    selectedResourceKeys.clear();
+    currentResources = [];
+  };
   return Object.freeze({
     render,
+    dispose,
     getState: () => Object.freeze({ cursor, hasMore, count: currentResources.length })
   });
 }

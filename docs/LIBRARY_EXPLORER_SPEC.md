@@ -28,7 +28,20 @@ A Biblioteca é um explorador universal de conteúdos reutilizáveis. Coleções
 - **Ordenação:** pastas aparecem primeiro em A–Z e, em seguida, os recursos em A–Z; a ordenação padrão não exige um seletor de pastas.
 - **Visualização:** grade e lista compartilham os mesmos controles e padrões de cartão.
 
-As visões Todos os itens, Favoritos e Recentes agregam conteúdo salvo. Os elementos padrão do catálogo continuam disponíveis na área Elementos disponíveis; não são convertidos artificialmente em definições pessoais.
+As visões Todos os itens, Favoritos e Recentes agregam conteúdo salvo. Recentes mantém a ordem cronológica do registro (mais recente primeiro) quando a ordenação padrão está ativa. Os elementos padrão do catálogo continuam disponíveis na área Elementos disponíveis; não são convertidos artificialmente em definições pessoais.
+
+## Contrato de pesquisa
+
+A pesquisa global utiliza o parser compartilhado `library-search-query.js`. Os termos são combinados por AND; frases entre aspas preservam espaços; o prefixo `-` exclui um termo. Qualificadores suportados: `name:`, `type:`, `source:`, `folder:` e `tag:`. A comparação é insensível a maiúsculas e acentos.
+
+- `name:` pesquisa o nome do recurso.
+- `type:` pesquisa tipo e subtipo.
+- `source:` pesquisa origem do recurso; no Foundry, distingue mundo e compêndio, além de aceitar rótulo/ID do pacote.
+- `folder:` pesquisa a pasta.
+- `tag:` pesquisa etiquetas e classificações derivadas do tipo/origem.
+- Texto livre continua pesquisando os metadados globais, incluindo etiquetas.
+
+Todos os provedores integrados devem aplicar a consulta estruturada antes da paginação. A Biblioteca mantém etiquetas pesquisáveis pela busca global; isso não cria um filtro de etiquetas permanente na lista.
 
 ## Cartões e Inspector
 
@@ -193,7 +206,7 @@ Os cards usam preview quadrado, sem moldura/painel interno, com imagens em objec
 
 ## Padrão visual reutilizável — Biblioteca 1.0.0.138
 
-A Biblioteca mantém uma única camada de contrato visual, carregada após os estilos base e o Design System: `styles/nexus-library-ui-contract.css`. Regras antigas de pesquisa foram removidas dos estilos legados para impedir que uma nova definição seja sobrescrita por cascatas concorrentes.
+A implementação atual não possui `styles/nexus-library-ui-contract.css`. Os estilos da Biblioteca estão distribuídos entre `styles/nexus-universal-library.css`, `styles/nexus-design-system.css` e a folha legada `styles/nexus-v1.0.0.css`. A consolidação dessas responsabilidades permanece uma tarefa estrutural; até lá, alterações visuais devem identificar a origem e a precedência das regras antes de remover ou sobrescrever seletores legados.
 
 ### Pesquisa
 

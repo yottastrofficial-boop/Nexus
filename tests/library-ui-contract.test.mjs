@@ -233,7 +233,7 @@ console.log("NEXUS Library 1.0.0.132 visual refinement contracts: OK");
 
 assert.ok(catalogExplorer.includes("data-library-open-folder") &&
   catalogExplorer.includes("data-library-folder-select") &&
-  catalogExplorer.includes('addEventListener("dblclick"') &&
+  catalogExplorer.includes('eventScope.listen(container, "dblclick"') &&
   catalogExplorer.includes("renderFolderCard") && catalogExplorer.includes("folderEntries"),
   "Folder single click selects and double click opens the selected folder.");
 assert.ok(libraryApplication.includes('"assets-globais": { kind: "asset" }') === false &&

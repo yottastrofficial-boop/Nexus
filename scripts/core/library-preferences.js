@@ -10,6 +10,41 @@ const MAX_COLLECTION_RESOURCES = 1000;
 const cleanText = (value, limit = 80) => String(value ?? "").trim().slice(0, limit);
 const referenceKey = (collection, entryId) => `${String(collection ?? "")}:${String(entryId ?? "")}`;
 
+const preferenceWriteQueues = new WeakMap();
+
+function enqueueLibraryPreferencesWrite(user, operation) {
+  const previous = preferenceWriteQueues.get(user) ?? Promise.resolve();
+  const pending = previous.catch(() => {}).then(operation);
+  preferenceWriteQueues.set(user, pending);
+  return pending.finally(() => {
+    if (preferenceWriteQueues.get(user) === pending) preferenceWriteQueues.delete(user);
+  });
+}
+
+/**
+ * Applies a read-modify-write update against the latest user preference snapshot.
+ * Concurrent operations for the same user are serialized to prevent stale snapshots
+ * from overwriting unrelated folders, favorites, recents or collections.
+ */
+export function updateLibraryPreferences(user, updater) {
+  if (!user || (typeof user !== "object" && typeof user !== "function")) {
+    throw new Error("Não foi possível identificar o usuário da Biblioteca.");
+  }
+  if (typeof user.setFlag !== "function") {
+    throw new Error("Não foi possível salvar as preferências da Biblioteca.");
+  }
+  if (typeof updater !== "function") {
+    throw new TypeError("A atualização das preferências precisa ser uma função.");
+  }
+  return enqueueLibraryPreferencesWrite(user, async () => {
+    const current = normalizeLibraryPreferences(user.getFlag?.("nexus", "libraryPreferences"));
+    const result = await updater(current);
+    const saved = normalizeLibraryPreferences(result ?? current);
+    await user.setFlag("nexus", "libraryPreferences", saved);
+    return saved;
+  });
+}
+
 export function createEmptyLibraryPreferences() {
   return { schemaVersion: 4, baseFoldersInitialized: false, folders: [], assignments: {}, favorites: [], recent: [], collections: [], shortcuts: [] };
 }

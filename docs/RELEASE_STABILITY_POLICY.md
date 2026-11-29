@@ -1,11 +1,18 @@
-## Estado da main — 1.0.0.143
+## Estado da main — 1.0.0.143 (publicada)
 
-A main contém a melhoria de inicialização do cache de mídia e o snapshot público de diagnóstico. A publicação estável e a sincronização do manifesto dependem do workflow oficial confirmar CI, ZIP e asset.
+A main contém o cache de mídia lazy e o snapshot público de diagnóstico. A release v1.0.0.143, o asset nexus.zip e a sincronização do manifesto foram confirmados pelo workflow oficial.
 
-- `system.json` declara 1.0.0.143 e aponta para o ZIP correspondente.
-- `manifest.json` permanece na última versão estável até o workflow validar o pacote.
-- O snapshot diagnóstico não instancia serviços.
-- Teste funcional no Foundry VTT 14 build 360 permanece manual.
+- system.json e manifest.json declaram 1.0.0.143 e apontam para o pacote publicado.
+- O último checkpoint funcional confirmado no Foundry continua sendo 1.0.0.70; a validação visual/funcional de versões posteriores permanece manual.
+
+## Versão em preparação — 1.0.0.144 (PR #125, rascunho)
+
+A branch de revisão prepara correções da Biblioteca Universal e da infraestrutura, sem publicar release ou alterar o manifesto estável.
+
+- system.json declara 1.0.0.144 e aponta para o pacote candidato.
+- manifest.json permanece em 1.0.0.143 até o workflow oficial confirmar a release v1.0.0.144 e o asset nexus.zip.
+- CI automatizado deve passar no HEAD final da PR.
+- A validação funcional manual no Foundry VTT 14 build 360 continua pendente e bloqueia a integração.
 
 ## Estado de distribuição — 1.0.0.142 (publicada)
 

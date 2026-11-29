@@ -118,6 +118,25 @@ assert.ok(personalNexusPage.items.length > 0);
 assert.ok(personalNexusPage.items.every(item => item.origin === "personal"),
   "Origin filtering must distinguish personal definitions from built-in resources.");
 
+const structuredFontPage = await nexusProvider.list({
+  query: "name:inter type:font source:core folder:assets-fontes tag:tipografia"
+});
+assert.equal(structuredFontPage.total, 1,
+  "The NEXUS provider must apply the shared structured query before pagination.");
+assert.equal(structuredFontPage.items[0].id, "builtin-font:inter");
+const accentInsensitivePage = await nexusProvider.list({
+  query: "name:regiao source:personal tag:mapa"
+});
+assert.equal(accentInsensitivePage.total, 1,
+  "Structured search must ignore accents consistently with the shared parser.");
+assert.equal(accentInsensitivePage.items[0].id, "media:media-map");
+const freeTextTagPage = await nexusProvider.list({ query: "tipografia" });
+assert.equal(freeTextTagPage.total, 9,
+  "Tags remain searchable through global free-text search.");
+const excludedFontPage = await nexusProvider.list({ query: "name:inter -tag:fonte" });
+assert.equal(excludedFontPage.total, 0,
+  "Negative qualifiers must be applied by the NEXUS provider before pagination.");
+
 const component = await nexusProvider.resolve({
   providerId: "nexus-library",
   collection: "components",
@@ -237,10 +256,32 @@ assert.equal(favoritePage.items.length, 1, "Referências favoritas devem ser res
 assert.equal(favoritePage.items[0].reference.uuid, "Scene.xyz");
 assert.equal(favoritePage.hasMore, false);
 
+const favoriteQualified = await foundryProvider.list({
+  kind: "document",
+  ids: ["Scene.xyz"],
+  query: "source:world tag:world type:scenes folder:cenas name:sala"
+});
+assert.equal(favoriteQualified.total, 1,
+  "Referenced Foundry documents must apply the same structured query as catalog pages.");
+const favoriteExcluded = await foundryProvider.list({
+  kind: "document",
+  ids: ["Scene.xyz"],
+  query: "name:inexistente"
+});
+assert.equal(favoriteExcluded.total, 0,
+  "A referenced Foundry resource must not bypass the active text query.");
+
 const registry = createLibraryResourceRegistry();
 registry.register(nexusProvider);
 registry.register(foundryProvider);
 assert.throws(() => registry.register(nexusProvider), /já registrado/);
+
+const structuredUnifiedPage = await registry.list({
+  query: "name:inter type:font source:core folder:assets-fontes tag:tipografia"
+});
+assert.equal(structuredUnifiedPage.total, 1,
+  "The registry must preserve the shared query contract after provider normalization.");
+assert.equal(structuredUnifiedPage.items[0].id, "builtin-font:inter");
 
 const unifiedPage = await registry.list({ limit: 2 });
 assert.equal(unifiedPage.items.length, 4,
@@ -275,6 +316,17 @@ const referencedPage = await registry.list({
 });
 assert.equal(referencedPage.items.length, 2, "A consulta por referências deve buscar itens de qualquer posição do catálogo.");
 assert.deepEqual(referencedPage.items.map(item => item.providerId).sort(), ["foundry-documents", "nexus-library"]);
+
+const filteredFoundryReference = await registry.list({
+  query: "source:world tag:world type:scenes name:sala",
+  references: [{ providerId: "foundry-documents", id: "Scene.xyz" }]
+});
+assert.equal(filteredFoundryReference.total, 1);
+const excludedFoundryReference = await registry.list({
+  query: "name:inexistente",
+  references: [{ providerId: "foundry-documents", id: "Scene.xyz" }]
+});
+assert.equal(excludedFoundryReference.total, 0);
 
 const brokenRegistry = createLibraryResourceRegistry();
 brokenRegistry.register({

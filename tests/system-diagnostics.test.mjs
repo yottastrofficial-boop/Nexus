@@ -34,3 +34,19 @@ test("snapshot reports system and service states without resolving lazy services
 test("diagnostics validates its registry dependency", () => {
   assert.throws(() => createNexusDiagnostics(), /service registry/);
 });
+
+
+test("diagnostics expose failed services and their last error without resolving other services", async () => {
+  let lazyCreated = 0;
+  const registry = createNexusServiceRegistry();
+  registry.register("core.lazy", () => { lazyCreated += 1; return {}; });
+  registry.register("core.failed", () => { throw new Error("falha de inicialização"); });
+  await assert.rejects(registry.resolve("core.failed"), /falha de inicialização/);
+
+  const snapshot = createNexusDiagnostics({ registry }).snapshot();
+  assert.equal(lazyCreated, 0);
+  assert.equal(snapshot.summary.failed, 1);
+  assert.equal(snapshot.summary.registered, 1);
+  assert.equal(snapshot.services.find(service => service.name === "core.failed").state, "failed");
+  assert.equal(snapshot.services.find(service => service.name === "core.failed").error, "falha de inicialização");
+});

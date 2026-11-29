@@ -10,8 +10,21 @@ import { createLibraryTabManager } from "./library-tab-manager.js";
  * by the sheet adapter. It owns window lifecycle and navigation, not providers
  * or persisted definitions.
  */
+export function getLibraryMenuFocusIndex(key, currentIndex, count) {
+  if (!Number.isInteger(count) || count <= 0) return -1;
+  if (key === "ArrowDown") return currentIndex < 0 ? 0 : (currentIndex + 1) % count;
+  if (key === "ArrowUp") return currentIndex < 0 ? count - 1 : (currentIndex - 1 + count) % count;
+  if (key === "Home") return 0;
+  if (key === "End") return count - 1;
+  return -1;
+}
+
+let activeLibraryContextMenuCleanup = null;
+
 const showLibraryContextMenu = (event, items) => {
   event.preventDefault();
+  activeLibraryContextMenuCleanup?.();
+  activeLibraryContextMenuCleanup = null;
   document.querySelectorAll(".nexus-library-context-menu").forEach(menu => menu.remove());
   const menu = document.createElement("div");
   menu.className = "nexus-library-context-menu";
@@ -41,14 +54,32 @@ const showLibraryContextMenu = (event, items) => {
     });
     menu.append(button);
   }
+  const previousFocus = document.activeElement;
   document.body.append(menu);
+  let cleaned = false;
   const cleanup = () => {
+    if (cleaned) return;
+    cleaned = true;
     menu.remove();
     document.removeEventListener("pointerdown", onPointerDown, true);
     document.removeEventListener("keydown", onKeyDown, true);
+    if (activeLibraryContextMenuCleanup === cleanup) activeLibraryContextMenuCleanup = null;
+    if (previousFocus?.isConnected) previousFocus.focus();
   };
   const onPointerDown = nextEvent => { if (!menu.contains(nextEvent.target)) cleanup(); };
-  const onKeyDown = nextEvent => { if (nextEvent.key === "Escape") { nextEvent.preventDefault(); cleanup(); } };
+  const onKeyDown = nextEvent => {
+    if (nextEvent.key === "Escape") {
+      nextEvent.preventDefault();
+      cleanup();
+      return;
+    }
+    const buttons = [...menu.querySelectorAll("button:not(:disabled)")];
+    const nextIndex = getLibraryMenuFocusIndex(nextEvent.key, buttons.indexOf(document.activeElement), buttons.length);
+    if (nextIndex < 0) return;
+    nextEvent.preventDefault();
+    buttons[nextIndex]?.focus();
+  };
+  activeLibraryContextMenuCleanup = cleanup;
   document.addEventListener("pointerdown", onPointerDown, true);
   document.addEventListener("keydown", onKeyDown, true);
   menu.querySelector("button:not(:disabled)")?.focus();
@@ -156,15 +187,22 @@ export function createLibraryApplicationClass({
     }
 
     async _mountExplorer() {
+      this._explorer?.dispose?.();
+      this._explorer = null;
+      this._libraryUiController?.abort?.();
+      this._libraryUiController = new AbortController();
       const root = this.element;
       const container = root?.querySelector("[data-library-generic-items]");
       const detail = root?.querySelector("[data-library-generic-details]");
       if (!container || !detail) return;
 
-      let preferences = normalizeLibraryPreferences(this._getPreferences());
+      const savePreferences = updater => {
+        if (typeof updater !== "function") throw new TypeError("A Biblioteca exige atualizações funcionais de preferências.");
+        return this._savePreferences(current => normalizeLibraryPreferences(updater(normalizeLibraryPreferences(current))));
+      };
+      const preferences = normalizeLibraryPreferences(this._getPreferences());
       if (!preferences.baseFoldersInitialized) {
-        preferences = ensureLibraryDefaultFolders(preferences);
-        try { await this._savePreferences(preferences); }
+        try { await savePreferences(current => ensureLibraryDefaultFolders(current)); }
         catch (error) { globalThis.ui?.notifications?.warn?.("Não foi possível inicializar a estrutura da Biblioteca: " + error.message); }
       }
       this._state.viewMode = this._state.viewMode === "list" ? "list" : "grid";
@@ -174,7 +212,7 @@ export function createLibraryApplicationClass({
         container,
         detail,
         getPreferences: () => normalizeLibraryPreferences(this._getPreferences()),
-        savePreferences: value => this._savePreferences(normalizeLibraryPreferences(value)),
+        savePreferences,
         canApplyResource: (resource, resolved) => this._context.canApplyResource?.(resource, resolved) === true,
         onApplyResource: this._context.applyResource,
         getUpdateInfo: this._context.getUpdateInfo,
@@ -249,10 +287,10 @@ export function createLibraryApplicationClass({
       });
       root.addEventListener("click", event => {
         if (!event.target.closest(".nexus-library-list-filter")) closeListFilterPopovers();
-      });
+      }, { signal: this._libraryUiController.signal });
       root.addEventListener("keydown", event => {
         if (event.key === "Escape") closeListFilterPopovers();
-      });
+      }, { signal: this._libraryUiController.signal });
       const applyListColumnWidths = () => {
         const widths = this._libraryListColumnWidths;
         if (!widths || widths.length < 3) return;
@@ -1030,9 +1068,9 @@ export function createLibraryApplicationClass({
           const folderPayload = event.dataTransfer?.getData("application/x-nexus-library-folder");
           if (resourcePayload) {
             const reference = JSON.parse(resourcePayload);
-            await this._savePreferences(assignLibraryEntryFolder(this._getPreferences(), reference.collection, reference.entryId, targetFolderId));
+            await savePreferences(current => assignLibraryEntryFolder(current, reference.collection, reference.entryId, targetFolderId));
           } else if (folderPayload) {
-            await this._savePreferences(moveLibraryFolder(this._getPreferences(), folderPayload, targetFolderId));
+            await savePreferences(current => moveLibraryFolder(current, folderPayload, targetFolderId));
           } else return;
           refreshFolders();
           await render();
@@ -1048,33 +1086,35 @@ export function createLibraryApplicationClass({
         const pasteInto = async targetFolderId => {
           const clipboard = this._libraryClipboard;
           if (!clipboard) return;
-          let preferences = normalizeLibraryPreferences(this._getPreferences());
-          if (clipboard.type === "folder") {
-            if (clipboard.mode === "copy") {
-              preferences = duplicateLibraryFolderTree(preferences, clipboard.folderId, {
-                parentId: targetFolderId,
-                idPrefix: "copy-" + (globalThis.foundry?.utils?.randomID?.(5) ?? "nexus")
-              }).preferences;
-            } else {
-              preferences = moveLibraryFolder(preferences, clipboard.folderId, targetFolderId);
-              this._libraryClipboard = null;
+          await savePreferences(current => {
+            let preferences = normalizeLibraryPreferences(current);
+            if (clipboard.type === "folder") {
+              if (clipboard.mode === "copy") {
+                preferences = duplicateLibraryFolderTree(preferences, clipboard.folderId, {
+                  parentId: targetFolderId,
+                  idPrefix: "copy-" + (globalThis.foundry?.utils?.randomID?.(5) ?? "nexus")
+                }).preferences;
+              } else {
+                preferences = moveLibraryFolder(preferences, clipboard.folderId, targetFolderId);
+                this._libraryClipboard = null;
+              }
+            } else if (clipboard.type === "resource") {
+              if (clipboard.mode === "copy") {
+                preferences = createLibraryShortcut(preferences, {
+                  name: clipboard.name + " (atalho)",
+                  resourceKey: clipboard.resourceKey,
+                  reference: clipboard.reference,
+                  folderId: targetFolderId
+                }).preferences;
+              } else {
+                const separator = clipboard.resourceKey.indexOf(":");
+                if (separator <= 0) throw new Error("Referência copiada inválida.");
+                preferences = assignLibraryEntryFolder(preferences, clipboard.resourceKey.slice(0, separator), clipboard.resourceKey.slice(separator + 1), targetFolderId);
+                this._libraryClipboard = null;
+              }
             }
-          } else if (clipboard.type === "resource") {
-            if (clipboard.mode === "copy") {
-              preferences = createLibraryShortcut(preferences, {
-                name: clipboard.name + " (atalho)",
-                resourceKey: clipboard.resourceKey,
-                reference: clipboard.reference,
-                folderId: targetFolderId
-              }).preferences;
-            } else {
-              const separator = clipboard.resourceKey.indexOf(":");
-              if (separator <= 0) throw new Error("Referência copiada inválida.");
-              preferences = assignLibraryEntryFolder(preferences, clipboard.resourceKey.slice(0, separator), clipboard.resourceKey.slice(separator + 1), targetFolderId);
-              this._libraryClipboard = null;
-            }
-          }
-          await this._savePreferences(preferences);
+            return preferences;
+          });
           refreshFolders(); refreshShortcuts(); await render();
         };
         this._closeLibraryContextMenu?.();
@@ -1083,10 +1123,9 @@ export function createLibraryApplicationClass({
             const result = await promptLibraryValue("Nova subpasta", [{ name: "name", label: "Nome da pasta", maxLength: 80 }]);
             const name = String(result?.name ?? "").trim();
             if (!name) return;
-            const created = createLibraryFolder(this._getPreferences(), {
+            await savePreferences(current => createLibraryFolder(current, {
               id: globalThis.foundry?.utils?.randomID?.(10), name, collection: folder.collection, parentId: folderId
-            });
-            await this._savePreferences(created.preferences);
+            }).preferences);
             this._collapsedLibraryFolders.delete(folderId);
             refreshFolders(); await render();
           }},
@@ -1094,7 +1133,7 @@ export function createLibraryApplicationClass({
             const result = await promptLibraryValue("Renomear pasta", [{ name: "name", label: "Novo nome", value: folder.name, maxLength: 80 }]);
             const name = String(result?.name ?? "").trim();
             if (!name) return;
-            await this._savePreferences(renameLibraryFolder(this._getPreferences(), folderId, name));
+            await savePreferences(current => renameLibraryFolder(current, folderId, name));
             refreshFolders(); await render();
           }},
           { label: "Recortar", action: async () => {
@@ -1110,20 +1149,23 @@ export function createLibraryApplicationClass({
           { label: "Colar dentro", disabled: !this._libraryClipboard, action: () => pasteInto(folderId) },
           { separator: true },
           { label: "Mover para raiz", action: async () => {
-            await this._savePreferences(moveLibraryFolder(this._getPreferences(), folderId, ""));
+            await savePreferences(current => moveLibraryFolder(current, folderId, ""));
             refreshFolders(); await render();
           }},
           { label: "Excluir pasta", danger: true, action: async () => {
             const accepted = await confirmLibraryAction("Excluir pasta", "<p>A pasta e suas subpastas serão removidas da organização. Os recursos continuarão na Biblioteca, sem serem apagados.</p>");
             if (!accepted) return;
-            const current = normalizeLibraryPreferences(this._getPreferences());
-            const descendants = new Set([folderId]);
-            let changed = true;
-            while (changed) {
-              changed = false;
-              for (const item of current.folders) if (item.parentId && descendants.has(item.parentId) && !descendants.has(item.id)) { descendants.add(item.id); changed = true; }
-            }
-            await this._savePreferences(removeLibraryFolder(current, folderId));
+            let descendants = new Set([folderId]);
+            await savePreferences(current => {
+              const latest = normalizeLibraryPreferences(current);
+              descendants = new Set([folderId]);
+              let changed = true;
+              while (changed) {
+                changed = false;
+                for (const item of latest.folders) if (item.parentId && descendants.has(item.parentId) && !descendants.has(item.id)) { descendants.add(item.id); changed = true; }
+              }
+              return removeLibraryFolder(latest, folderId);
+            });
             if (descendants.has(this._state.folder)) this._state.folder = "";
             this._tabManager.setActiveState(this._state);
             this._tabManager.clearFolderReferences(descendants);
@@ -1144,19 +1186,21 @@ export function createLibraryApplicationClass({
             { label: "Colar na raiz", disabled: !this._libraryClipboard, action: async () => {
               const clipboard = this._libraryClipboard;
               if (!clipboard) return;
-              let preferences = normalizeLibraryPreferences(this._getPreferences());
-              if (clipboard.type === "folder") {
-                preferences = clipboard.mode === "copy"
-                  ? duplicateLibraryFolderTree(preferences, clipboard.folderId, { parentId: "", idPrefix: "copy-" + (globalThis.foundry?.utils?.randomID?.(5) ?? "nexus") }).preferences
-                  : moveLibraryFolder(preferences, clipboard.folderId, "");
-              } else if (clipboard.type === "resource") {
-                if (clipboard.mode === "copy") preferences = createLibraryShortcut(preferences, { name: clipboard.name + " (atalho)", resourceKey: clipboard.resourceKey, reference: clipboard.reference }).preferences;
-                else {
-                  const separator = clipboard.resourceKey.indexOf(":");
-                  if (separator > 0) preferences = assignLibraryEntryFolder(preferences, clipboard.resourceKey.slice(0, separator), clipboard.resourceKey.slice(separator + 1), "");
+              await savePreferences(current => {
+                let preferences = normalizeLibraryPreferences(current);
+                if (clipboard.type === "folder") {
+                  preferences = clipboard.mode === "copy"
+                    ? duplicateLibraryFolderTree(preferences, clipboard.folderId, { parentId: "", idPrefix: "copy-" + (globalThis.foundry?.utils?.randomID?.(5) ?? "nexus") }).preferences
+                    : moveLibraryFolder(preferences, clipboard.folderId, "");
+                } else if (clipboard.type === "resource") {
+                  if (clipboard.mode === "copy") preferences = createLibraryShortcut(preferences, { name: clipboard.name + " (atalho)", resourceKey: clipboard.resourceKey, reference: clipboard.reference }).preferences;
+                  else {
+                    const separator = clipboard.resourceKey.indexOf(":");
+                    if (separator > 0) preferences = assignLibraryEntryFolder(preferences, clipboard.resourceKey.slice(0, separator), clipboard.resourceKey.slice(separator + 1), "");
+                  }
                 }
-              }
-              await this._savePreferences(preferences);
+                return preferences;
+              });
               if (clipboard.mode === "move") this._libraryClipboard = null;
               refreshFolders(); refreshShortcuts(); await render();
             }}
@@ -1184,18 +1228,22 @@ export function createLibraryApplicationClass({
               const name = String(result?.name ?? "").trim();
               if (!name) return;
               try {
-                const created = createLibraryCollection(this._getPreferences(), {
-                  id: globalThis.foundry?.utils?.randomID?.(10),
-                  name
+                let createdCollection;
+                await savePreferences(current => {
+                  const created = createLibraryCollection(current, {
+                    id: globalThis.foundry?.utils?.randomID?.(10),
+                    name
+                  });
+                  created.collection.resources = selectedKeys.slice(0, 500);
+                  createdCollection = created.collection;
+                  return created.preferences;
                 });
-                created.collection.resources = selectedKeys.slice(0, 500);
-                await this._savePreferences(created.preferences);
                 this._state.smartView = "collection";
-                this._state.collectionId = created.collection.id;
+                this._state.collectionId = createdCollection.id;
                 this._state.folder = "";
                 refreshCollections(); refreshFolders(); refreshShortcuts();
                 await render();
-                notify("info", "Coleção criada com " + created.collection.resources.length + " recursos.");
+                notify("info", "Coleção criada com " + createdCollection.resources.length + " recursos.");
               } catch (error) { notify("warn", error.message); }
             }
           }]);
@@ -1222,13 +1270,16 @@ export function createLibraryApplicationClass({
             const name = String(result?.name ?? "").trim();
             const targetReference = getLibraryCatalogPreferenceReference(resourceKey);
             if (!name || !targetReference) return;
-            await this._savePreferences(createLibraryShortcut(this._getPreferences(), { name, resourceKey, reference: targetReference, folderId: this._state.folder }).preferences);
+            await savePreferences(current => createLibraryShortcut(current, { name, resourceKey, reference: targetReference, folderId: this._state.folder }).preferences);
             refreshShortcuts(); notify("info", "Atalho criado.");
           }},
           { label: "Adicionar aos favoritos", action: async () => {
-            const current = normalizeLibraryPreferences(this._getPreferences());
-            const favorites = current.favorites.includes(resourceKey) ? current.favorites.filter(key => key !== resourceKey) : [resourceKey, ...current.favorites].slice(0, 500);
-            await this._savePreferences({ ...current, favorites });
+            await savePreferences(current => {
+              const favorites = current.favorites.includes(resourceKey)
+                ? current.favorites.filter(key => key !== resourceKey)
+                : [resourceKey, ...current.favorites].slice(0, 500);
+              return { ...current, favorites };
+            });
             await render();
           }}
         ]);
@@ -1263,33 +1314,35 @@ export function createLibraryApplicationClass({
         const clipboard = this._libraryClipboard;
         if (!clipboard) return;
         const targetFolderId = this._state.folder || "";
-        let preferences = normalizeLibraryPreferences(this._getPreferences());
-        if (clipboard.type === "folder") {
-          if (clipboard.mode === "copy") {
-            preferences = duplicateLibraryFolderTree(preferences, clipboard.folderId, {
-              parentId: targetFolderId,
-              idPrefix: "copy-" + (globalThis.foundry?.utils?.randomID?.(5) ?? "nexus")
-            }).preferences;
-          } else {
-            preferences = moveLibraryFolder(preferences, clipboard.folderId, targetFolderId);
-            this._libraryClipboard = null;
+        await savePreferences(current => {
+          let preferences = normalizeLibraryPreferences(current);
+          if (clipboard.type === "folder") {
+            if (clipboard.mode === "copy") {
+              preferences = duplicateLibraryFolderTree(preferences, clipboard.folderId, {
+                parentId: targetFolderId,
+                idPrefix: "copy-" + (globalThis.foundry?.utils?.randomID?.(5) ?? "nexus")
+              }).preferences;
+            } else {
+              preferences = moveLibraryFolder(preferences, clipboard.folderId, targetFolderId);
+              this._libraryClipboard = null;
+            }
+          } else if (clipboard.type === "resource") {
+            if (clipboard.mode === "copy") {
+              preferences = createLibraryShortcut(preferences, {
+                name: clipboard.name + " (atalho)",
+                resourceKey: clipboard.resourceKey,
+                reference: clipboard.reference,
+                folderId: targetFolderId
+              }).preferences;
+            } else {
+              const separator = clipboard.resourceKey.indexOf(":");
+              if (separator <= 0) throw new Error("Referência copiada inválida.");
+              preferences = assignLibraryEntryFolder(preferences, clipboard.resourceKey.slice(0, separator), clipboard.resourceKey.slice(separator + 1), targetFolderId);
+              this._libraryClipboard = null;
+            }
           }
-        } else if (clipboard.type === "resource") {
-          if (clipboard.mode === "copy") {
-            preferences = createLibraryShortcut(preferences, {
-              name: clipboard.name + " (atalho)",
-              resourceKey: clipboard.resourceKey,
-              reference: clipboard.reference,
-              folderId: targetFolderId
-            }).preferences;
-          } else {
-            const separator = clipboard.resourceKey.indexOf(":");
-            if (separator <= 0) throw new Error("Referência copiada inválida.");
-            preferences = assignLibraryEntryFolder(preferences, clipboard.resourceKey.slice(0, separator), clipboard.resourceKey.slice(separator + 1), targetFolderId);
-            this._libraryClipboard = null;
-          }
-        }
-        await this._savePreferences(preferences);
+          return preferences;
+        });
         refreshFolders(); refreshShortcuts();
         await render();
         updateCommandbar();
@@ -1309,7 +1362,7 @@ export function createLibraryApplicationClass({
             const result = await promptLibraryValue("Renomear pasta", [{ name: "name", label: "Novo nome", value: folder.name, maxLength: 80 }]);
             const name = String(result?.name ?? "").trim();
             if (!name) return;
-            await this._savePreferences(renameLibraryFolder(current, folder.id, name));
+            await savePreferences(latest => renameLibraryFolder(latest, folder.id, name));
             refreshFolders(); refreshBreadcrumbsAfterRename();
             await render();
           } else {
@@ -1323,20 +1376,23 @@ export function createLibraryApplicationClass({
         try {
           if (this._state.folder && !selectedResourceCard()) {
             const folderId = this._state.folder;
-            const current = normalizeLibraryPreferences(this._getPreferences());
-            const descendants = new Set([folderId]);
-            let changed = true;
-            while (changed) {
-              changed = false;
-              for (const item of current.folders) {
-                if (item.parentId && descendants.has(item.parentId) && !descendants.has(item.id)) {
-                  descendants.add(item.id); changed = true;
-                }
-              }
-            }
             const accepted = await confirmLibraryAction("Excluir pasta", "<p>A pasta e suas subpastas serão removidas da organização. Os recursos continuarão na Biblioteca.</p>");
             if (!accepted) return;
-            await this._savePreferences(removeLibraryFolder(current, folderId));
+            let descendants = new Set([folderId]);
+            await savePreferences(current => {
+              const latest = normalizeLibraryPreferences(current);
+              descendants = new Set([folderId]);
+              let changed = true;
+              while (changed) {
+                changed = false;
+                for (const item of latest.folders) {
+                  if (item.parentId && descendants.has(item.parentId) && !descendants.has(item.id)) {
+                    descendants.add(item.id); changed = true;
+                  }
+                }
+              }
+              return removeLibraryFolder(latest, folderId);
+            });
             if (descendants.has(this._state.folder)) this._state.folder = "";
             this._tabManager.setActiveState(this._state);
             this._tabManager.clearFolderReferences(descendants);
@@ -1374,14 +1430,17 @@ export function createLibraryApplicationClass({
         const name = String(result?.name ?? "").trim();
         if (!name) return;
         try {
-          const current = normalizeLibraryPreferences(this._getPreferences());
-          const created = createLibraryCollection(current, {
-            id: globalThis.foundry?.utils?.randomID?.(10),
-            name
+          let createdCollection;
+          await savePreferences(current => {
+            const created = createLibraryCollection(current, {
+              id: globalThis.foundry?.utils?.randomID?.(10),
+              name
+            });
+            createdCollection = created.collection;
+            return created.preferences;
           });
-          await this._savePreferences(created.preferences);
           this._state.smartView = "collection";
-          this._state.collectionId = created.collection.id;
+          this._state.collectionId = createdCollection.id;
           this._state.folder = "";
           refreshCollections();
           refreshFolders();
@@ -1422,13 +1481,13 @@ export function createLibraryApplicationClass({
               rejectClose: false
             });
             if (!accepted) return;
-            await this._savePreferences(removeLibraryCollection(this._getPreferences(), collectionId));
+            await savePreferences(current => removeLibraryCollection(current, collectionId));
             if (this._state.collectionId === collectionId) { this._state.collectionId = ""; this._state.smartView = "all"; }
             root.querySelectorAll("[data-library-smart-view]").forEach(item => item.classList.toggle("active", item.dataset.librarySmartView === this._state.smartView));
           } else {
             const name = String(result?.name ?? "").trim();
             if (!name) return;
-            await this._savePreferences(renameLibraryCollection(this._getPreferences(), collectionId, name));
+            await savePreferences(current => renameLibraryCollection(current, collectionId, name));
           }
           refreshCollections();
           await render();
@@ -1473,7 +1532,7 @@ export function createLibraryApplicationClass({
                   };
                   await updateNexusLibraryCollection(globalThis.game?.user, "media", entries => [...entries, entry]);
                   if (this._state.folder) {
-                    await this._savePreferences(assignLibraryEntryFolder(this._getPreferences(), "media", id, this._state.folder));
+                    await savePreferences(current => assignLibraryEntryFolder(current, "media", id, this._state.folder));
                   }
                   refreshFolders(); await render();
                   notify("info", "Asset importado para a Biblioteca.");
@@ -1497,7 +1556,7 @@ export function createLibraryApplicationClass({
                 reference = { providerId: "foundry-documents", id: rawReference };
               }
               if (!reference) throw new Error("A referência deve ser um UUID do Foundry ou uma chave de recurso válida.");
-              await this._savePreferences(createLibraryShortcut(this._getPreferences(), {
+              await savePreferences(current => createLibraryShortcut(current, {
                 name, resourceKey, reference, folderId: this._state.folder
               }).preferences);
               refreshShortcuts(); notify("info", "Atalho criado na Biblioteca.");
@@ -1515,7 +1574,7 @@ export function createLibraryApplicationClass({
                 ? { id, name, description: "", tags: ["layout"], width: 800, height: 800, components: [], groups: [] }
                 : { id, name, description: "", tags: ["component"], type: "text", settings: { label: name, text: "", w: 160, h: 48 } };
               await updateNexusLibraryCollection(globalThis.game?.user, collection, entries => [...entries, entry]);
-              if (this._state.folder) await this._savePreferences(assignLibraryEntryFolder(this._getPreferences(), collection, id, this._state.folder));
+              if (this._state.folder) await savePreferences(current => assignLibraryEntryFolder(current, collection, id, this._state.folder));
               refreshFolders(); await render();
               notify("info", action === "layout" ? "Layout criado." : "Componente criado.");
             }
@@ -1537,18 +1596,22 @@ export function createLibraryApplicationClass({
         const name = String(result?.name ?? "").trim();
         if (!name) return;
         try {
-          const current = normalizeLibraryPreferences(this._getPreferences());
           const parentId = this._state.folder || "";
-          const parent = parentId ? current.folders.find(folder => folder.id === parentId) : null;
-          const created = createLibraryFolder(current, {
-            id: globalThis.foundry?.utils?.randomID?.(10),
-            name,
-            collection: parent?.collection ?? "",
-            parentId
+          let createdFolder;
+          await savePreferences(current => {
+            const latest = normalizeLibraryPreferences(current);
+            const parent = parentId ? latest.folders.find(folder => folder.id === parentId) : null;
+            const created = createLibraryFolder(latest, {
+              id: globalThis.foundry?.utils?.randomID?.(10),
+              name,
+              collection: parent?.collection ?? "",
+              parentId
+            });
+            createdFolder = created.folder;
+            return created.preferences;
           });
           if (parentId) this._collapsedLibraryFolders.delete(parentId);
-          await this._savePreferences(created.preferences);
-          this._state.folder = created.folder.id;
+          this._state.folder = createdFolder.id;
           this._state.collectionId = "";
           this._state.smartView = "all";
           refreshFolders();
@@ -1564,9 +1627,12 @@ export function createLibraryApplicationClass({
     async close(options = {}) {
       this._closeLibraryContextMenu?.();
       this._closeLibraryContextMenu = null;
+      this._explorer?.dispose?.();
+      this._explorer = null;
+      this._libraryUiController?.abort?.();
+      this._libraryUiController = null;
       if (this._searchTimer) clearTimeout(this._searchTimer);
       this._searchTimer = 0;
-      this._explorer = null;
       return super.close(options);
     }
   };

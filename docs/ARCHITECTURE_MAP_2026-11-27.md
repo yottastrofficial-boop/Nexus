@@ -79,7 +79,7 @@ A refatoração deve manter a classe como fachada/coordenadora até que os servi
 | Transfer | `library-transfer-registry.js`, `library-backup-service.js` | Adaptadores, validação, preview, conflitos e confirmação. |
 | Application | `library-application.js` | Lifecycle ApplicationV2, navegação e janela. |
 | Explorer/Inspector | `catalog-explorer.js`, `logic-editors.js` | Catálogo, cartões/lista, seleção, Inspector e editores. |
-| Sheet adapter | `scripts/sheets/library-view.js` | Integração contextual com a ficha; não é fonte de verdade do catálogo. |
+| Integração com fichas | Não há adaptador dedicado `scripts/sheets/library-view.js` na árvore atual. | A Biblioteca é composta pela ApplicationV2 em `scripts/library/library-application.js` e pelo Explorer em `scripts/library/catalog-explorer.js`; integração contextual futura deve continuar como adaptador, não como fonte de verdade. |
 
 ### Design System e mídia
 

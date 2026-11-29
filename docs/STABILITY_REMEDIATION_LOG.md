@@ -82,3 +82,101 @@ Correções críticas e de alta prioridade realizadas na branch `fix/critical-hi
 - Comparar APIs efetivamente utilizadas com o Foundry VTT 14.360.
 
 Este registro descreve somente mudanças já realizadas e verificações ainda pendentes; não declara a release pronta.
+
+---
+
+## Preparação de distribuição — candidata 1.0.0.144
+
+- A release v1.0.0.143 já existe e contém o asset nexus.zip confirmado; sua tag e pacote não serão reutilizados.
+- system.json foi atualizado para 1.0.0.144 e aponta para o futuro pacote da mesma versão.
+- manifest.json permanece em 1.0.0.143, que é a última versão distribuída pelo canal estável.
+- A sincronização do manifesto para 1.0.0.144 permanece sob responsabilidade do workflow oficial, depois da publicação e verificação do asset.
+- A candidata não deve ser publicada nem integrada enquanto a validação manual da Biblioteca no Foundry VTT 14 build 360 estiver pendente.
+
+# Registro de estabilização — 2026-11-28
+
+## Base e escopo
+
+- Base de origem: NEXUS `1.0.0.143`, já publicada; versão candidata desta estabilização: `1.0.0.144`.
+- Branch: `stabilization/v1.0.0.143-20261128`.
+- PR de trabalho: #125, mantido em rascunho.
+- Escopo: Biblioteca, preferências, serviços, cache de mídia, acessibilidade e documentação.
+
+## Correções implementadas nesta rodada
+
+1. **Pesquisa estruturada unificada**
+   - O provedor NEXUS reutiliza o parser compartilhado.
+   - O Foundry disponibiliza origem e classificações derivadas ao parser.
+   - Consultas em referências salvas também respeitam os qualificadores; documentos referenciados não ignoram mais a pesquisa.
+   - Busca por texto livre continua indexando etiquetas.
+
+2. **Persistência atômica de preferências**
+   - Adiciona atualização funcional serializada por usuário.
+   - Cada gravação lê o snapshot mais recente antes de aplicar a mutação.
+   - Explorer e Application migrados para atualizadores funcionais.
+   - Testes cobrem gravações concorrentes e recuperação após falha.
+
+3. **Paginação e totais das visões inteligentes**
+   - Totais são calculados após filtros, em lotes limitados de referências.
+   - Páginas percorrem referências até preencher a página com resultados correspondentes.
+   - A ordem armazenada de favoritos/Recentes é preservada na resolução.
+   - Erros dos provedores são propagados para estados vazios acionáveis e também sinalizados no contador quando há resultados parciais.
+
+4. **Recentes**
+   - A ordenação padrão mantém a ordem cronológica persistida, do mais recente para o mais antigo.
+
+5. **Inspector e seleção**
+   - Requisições antigas são invalidadas ao selecionar pastas, alterar seleção múltipla, trocar resultados ou desmontar o Explorer.
+   - Falha ao registrar o histórico não impede a abertura do recurso.
+   - Seleções obsoletas são removidas quando uma nova página substitui o catálogo; a seleção é mantida durante paginação incremental.
+
+6. **Registro de serviços e diagnósticos**
+   - Falhas de inicialização permanecem consultáveis após a instância falha ser removida.
+   - O diagnóstico informa estado e mensagem de erro.
+   - Uma nova inicialização bem-sucedida limpa a falha anterior.
+
+7. **Cache de mídia**
+   - Blobs maiores que o limite não são armazenados.
+   - O total retornado representa bytes reais, sem mascarar ultrapassagens.
+   - Leituras atualizam o último acesso; a remoção por pressão de espaço aplica LRU.
+   - Uma substituição rejeitada por exceder o limite invalida o valor antigo sob a mesma chave, evitando cache obsoleto.
+   - Testes cobrem rejeição de arquivos excessivos, descarte de entradas antigas, preservação dos itens recentemente acessados e invalidação de substituições excessivas.
+
+8. **Ciclo de vida e acessibilidade**
+   - Explorer possui descarte explícito dos listeners delegados.
+   - A Application descarta o Explorer e listeners de raiz em remount/close.
+   - Abas do Inspector suportam setas, Home e End.
+   - Menus contextuais suportam navegação por teclado e restauração de foco.
+   - A substituição de um menu existente descarta os listeners globais anteriores, evitando acúmulo de handlers e restauração de foco obsoleta.
+
+9. **Documentação e regressões**
+   - Corrigidas referências a um adaptador de ficha e a uma folha CSS que não existem na árvore atual.
+   - Ampliados testes de pesquisa, preferências, smart views, seleção, listeners, teclado, serviços e cache.
+
+## Preservação
+
+- Nenhuma regra, fórmula ou mecânica do RPG foi alterada.
+- Nenhum identificador persistente ou formato de dados foi migrado.
+- Nenhuma gravação foi executada em dados reais de usuários.
+- `main` e a release `1.0.0.143` permanecem inalteradas.
+- Nenhuma release foi publicada.
+
+## Validação automatizada
+
+- `Validate NEXUS`: aprovado no HEAD `04f411d8b379f1c5dec6938dc178e4ca6558ac63` (workflow `46203584571`).
+- `Validate and Release`: aprovado no mesmo HEAD (workflow `46203584548`); pacote 1.0.0.144 construído, ZIP verificado e artefato enviado. A etapa de publicação foi ignorada corretamente por se tratar de PR.
+- Verificação de sintaxe: 73/73 arquivos.
+- Suíte automatizada: 55/55 arquivos de teste aprovados.
+- Nenhum teste Playwright foi adicionado ou executado; o roteiro funcional do Foundry permanece manual.
+- O runner registrou aviso não bloqueante de depreciação do runtime Node 20 nas actions v4; os workflows concluíram com sucesso. Atualização dessas dependências fica como manutenção de CI separada.
+- O roteiro manual LIB-M01 a LIB-M12 foi registrado em `docs/TESTING.md`, com critérios de bloqueio para integração.
+
+## Pendências deliberadamente não executadas
+
+1. **Integração do cache ao processamento de mídia:** o cache está disponível como serviço lazy, mas o pipeline atual não define um contrato uniforme de saída Blob para todas as operações. Integrar sem esse contrato poderia alterar tipos de retorno e compatibilidade. Reavaliar quando houver um fluxo de mídia derivada que possa ser cacheado com segurança.
+2. **Modularização do Catalog Explorer e Library Application:** adiada até a validação funcional da versão. A extração de controladores/renderers é melhoria estrutural, não correção necessária para o conjunto de bugs atual.
+3. **Consolidação CSS:** adiada. As folhas atuais foram mapeadas; remover cascatas antes de capturas de referência e testes visuais teria risco desnecessário.
+4. **Validação manual no Foundry VTT 14 build 360:** ainda pendente. CI não substitui testes de abertura/fechamento, persistência, busca, seleção, Inspector, compêndios e interação com outros módulos em uma instância real.
+
+Este registro não declara a versão estável enquanto a validação manual no Foundry permanecer pendente.
+
