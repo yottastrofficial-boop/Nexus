@@ -1,6 +1,11 @@
-## Atualização em revisão — 1.0.0.154
+## Estado de distribuição — 1.0.0.154 (publicada)
 
-A revisão isola o palco escalonado das regras legadas, protege as famílias tipográficas dos espécimes e dos previews de temas, unifica a resolução de fontes e explicita os estados de carregamento/fallback. `system.json` declara a versão em revisão 1.0.0.154; `manifest.json` permanece na versão estável 1.0.0.153. O workflow só publicará e sincronizará o manifesto após CI, pacote ZIP, release e asset confirmados. A inspeção visual no Foundry VTT 14 build 360 continua manual.
+A PR #128 foi integrada à `main` no commit `1c640c459da8fd800beb1733885f7d0cd71bf005`. O workflow `46229263602` concluiu com sucesso: validação automatizada, construção do pacote, publicação da release `v1.0.0.154`, confirmação do asset `nexus.zip` e sincronização do manifesto.
+
+- `system.json` e `manifest.json` declaram 1.0.0.154 e apontam para `https://github.com/yottastrofficial-boop/Nexus/releases/download/v1.0.0.154/nexus.zip`.
+- Asset `nexus.zip`: 512.246 bytes; SHA-256 `12cc4b42772e15edee2807f12095d14f012b0d0ed4e6ee63c6a8fa0e9927d218`.
+- Compatibilidade declarada: mínimo Foundry 14; `verified: 14.360`. A build 14.371 é a versão estável mais recente consultada, mas não foi testada neste projeto e, portanto, não foi declarada como verificada.
+- A validação visual/funcional da Biblioteca no Foundry VTT 14 permanece manual. A publicação não promove o checkpoint funcional: o último checkpoint confirmado continua em 1.0.0.70.
 
 ## Estado publicado — 1.0.0.153
 
