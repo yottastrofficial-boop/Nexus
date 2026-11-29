@@ -217,7 +217,7 @@ export function createLibraryApplicationClass({
         return this._savePreferences(current => normalizeLibraryPreferences(updater(normalizeLibraryPreferences(current))));
       };
       const preferences = normalizeLibraryPreferences(this._getPreferences());
-      if (!preferences.baseFoldersInitialized || preferences.baseTaxonomyVersion < 4) {
+      if (!preferences.baseFoldersInitialized || preferences.baseTaxonomyVersion < 5) {
         try { await savePreferences(current => ensureLibraryDefaultFolders(current)); }
         catch (error) { globalThis.ui?.notifications?.warn?.("Não foi possível inicializar a estrutura da Biblioteca: " + error.message); }
       }
