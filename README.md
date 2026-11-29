@@ -16,7 +16,7 @@ A main inclui cache de mídia sob demanda e diagnóstico somente leitura dos ser
   <img alt="Status" src="https://img.shields.io/badge/status-em%20desenvolvimento-blue">
 </p>
 
-**Versão 1.0.0.143** é a release publicada e está sincronizada com o manifesto estável. **Versão 1.0.0.144** está em preparação na PR #125, com correções de estabilidade da Biblioteca e infraestrutura; seu manifesto de distribuição só será sincronizado após o workflow publicar e verificar o pacote. A validação visual/funcional no Foundry VTT 14 build 360 permanece manual.
+**Versão 1.0.0.143** permanece como release estável publicada e sincronizada com o manifesto. **Versão 1.0.0.145** está integrada à main e reúne correções de estabilidade da Biblioteca e infraestrutura. A tag `v1.0.0.144` já estava reservada por um commit anterior e foi preservada; por isso, a nova publicação usa a versão 1.0.0.145. O manifesto estável só avança após o workflow publicar e verificar o pacote. A validação visual/funcional no Foundry VTT 14 build 360 permanece manual.
 
 O **NEXUS** é um projeto de RPG que também busca oferecer uma experiência flexível de criação e utilização de fichas. Este repositório contém a implementação do sistema para **Foundry VTT**, com foco atual em uma ficha Canvas modular, componentes configuráveis e uma biblioteca de elementos.
 
