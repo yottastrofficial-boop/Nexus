@@ -26,12 +26,12 @@ test("theme typography uses its preset font unless a layout explicitly overrides
     dataset: {}
   };
   applyThemeTokens(element, { theme: "style-medieval" });
-  assert.equal(values.get("--nexus-font-family"), '"serif", sans-serif');
+  assert.equal(values.get("--nexus-font-family"), "serif, sans-serif");
   assert.equal(values.get("--nexus-font-ui"), '"serif", sans-serif');
   assert.equal(values.get("--nexus-font-data"), "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace");
 
   applyThemeTokens(element, { theme: "style-cyberpunk" });
-  assert.equal(values.get("--nexus-font-family"), "Inter, sans-serif");
+  assert.equal(values.get("--nexus-font-family"), '"Inter", sans-serif');
 
   applyThemeTokens(element, { theme: "color-blue" });
   assert.equal(values.get("--nexus-font-family"), '"Inter", sans-serif');
