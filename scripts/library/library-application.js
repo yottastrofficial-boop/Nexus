@@ -1282,7 +1282,17 @@ export function createLibraryApplicationClass({
           event.preventDefault();
           const selectedKeys = [...new Set(selectedCards.map(item => item.dataset.libraryResourceKey).filter(Boolean))];
           this._closeLibraryContextMenu?.();
-          this._closeLibraryContextMenu = showLibraryContextMenu(event, [{
+          this._closeLibraryContextMenu = showLibraryContextMenu(event, [
+          {
+            label: "Recortar seleção",
+            action: () => setClipboard("move")
+          },
+          {
+            label: "Copiar seleção",
+            action: () => setClipboard("copy")
+          },
+          { separator: true },
+          {
             label: "Criar conjunto com " + selectedKeys.length + " recursos",
             action: async () => {
               const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
@@ -1323,16 +1333,8 @@ export function createLibraryApplicationClass({
         const resourceName = card.querySelector(".nexus-library-generic-item strong")?.textContent || "Recurso";
         this._closeLibraryContextMenu?.();
         this._closeLibraryContextMenu = showLibraryContextMenu(event, [
-          { label: "Copiar referência", action: async () => {
-            this._libraryClipboard = { type: "resource", resourceKey, reference: getLibraryCatalogPreferenceReference(resourceKey), name: resourceName, mode: "copy" };
-            notify("info", "Referência copiada para a Biblioteca.");
-            updateCommandbar();
-          }},
-          { label: "Recortar referência", action: async () => {
-            this._libraryClipboard = { type: "resource", resourceKey, reference: getLibraryCatalogPreferenceReference(resourceKey), name: resourceName, mode: "move" };
-            notify("info", "Referência recortada. Use Colar em uma pasta.");
-            updateCommandbar();
-          }},
+          { label: "Copiar", action: () => setClipboard("copy") },
+          { label: "Recortar", action: () => setClipboard("move") },
           { label: "Criar atalho", action: async () => {
             const result = await promptLibraryValue("Criar atalho", [{ name: "name", label: "Nome do atalho", value: resourceName, maxLength: 80 }]);
             const name = String(result?.name ?? "").trim();
@@ -1387,6 +1389,38 @@ export function createLibraryApplicationClass({
         updateCommandbar();
       };
       const pasteClipboard = async () => pasteClipboardInto(this._state.folder || "");
+      root.addEventListener("keydown", event => {
+        const target = event.target;
+        const editing = target instanceof HTMLElement && (
+          target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)
+        );
+        if (editing || !(event.ctrlKey || event.metaKey)) return;
+        const key = String(event.key ?? "").toLowerCase();
+        if (key === "a") {
+          event.preventDefault();
+          this._explorer?.selectAllVisible?.();
+          updateCommandbar();
+        } else if (key === "c" || key === "x") {
+          event.preventDefault();
+          setClipboard(key === "c" ? "copy" : "move");
+        } else if (key === "v") {
+          event.preventDefault();
+          void pasteClipboard().catch(error => notify("warn", error.message));
+        } else if (key === "shift" && event.key.toLowerCase() === "n") {
+          event.preventDefault();
+          root.querySelector("[data-library-create-folder]")?.click();
+        }
+      });
+      root.addEventListener("keydown", event => {
+        if (event.target instanceof HTMLElement && (event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName))) return;
+        if (event.key === "Delete") {
+          const button = root.querySelector('[data-library-command="delete"]');
+          if (button && !button.disabled) { event.preventDefault(); button.click(); }
+        } else if (event.key === "F2") {
+          const button = root.querySelector('[data-library-command="rename"]');
+          if (button && !button.disabled) { event.preventDefault(); button.click(); }
+        }
+      });
       root.querySelector('[data-library-command="cut"]')?.addEventListener("click", () => setClipboard("move"));
       root.querySelector('[data-library-command="copy"]')?.addEventListener("click", () => setClipboard("copy"));
       root.querySelector('[data-library-command="paste"]')?.addEventListener("click", async () => {
