@@ -142,6 +142,7 @@ Hooks.once("init", () => {
   game.nexus.library.canExportCard = providerId => game.nexus.library.modules.canExportResource(providerId);
   game.nexus.library.exportResourceCard = (providerId, reference, resource) =>
     game.nexus.library.modules.exportResourceCard(providerId, reference, resource);
+  game.nexus.library.canExportCard = providerId => game.nexus.library.modules.canExportResource(providerId);
   // Typed card files enter the same transfer pipeline used by future module importers.
   game.nexus.library.registerSourceAdapter({
     id: "nexus-card-file",
