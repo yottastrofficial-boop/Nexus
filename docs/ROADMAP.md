@@ -1,10 +1,10 @@
-## 1.0.0.156 — Biblioteca reorganizada e Estúdio estabilizado (candidata)
+## 1.0.0.157 — Biblioteca com semântica de explorador
 
-- Preserva nomes de categorias familiares do Foundry e reduz subdivisões padrão.
-- Adiciona migração versionada, aparência de pasta e navegação persistente.
-- Converte a apresentação dos agrupamentos para Conjuntos, sem romper a estrutura de armazenamento atual.
-- Corrige a mutabilidade das opções recebidas pelo Estúdio de Aparência.
-- CI, pacote e publicação são gates do workflow; a validação visual/funcional no Foundry VTT 14 será feita após a instalação.
+- Corrige a migração v2→v3 para usuários já inicializados.
+- Organiza Assets globais/Fontes, NEXUS/Aparência/Temas e Macros/Automações/Códigos.
+- Exibe apenas atribuições diretas nas pastas; implementa arrasto múltiplo e localização real no Inspector.
+- Inicia a árvore recolhida e remove os controles globais de expansão.
+- CI e publicação pelo workflow são gates; validação funcional no Foundry VTT 14 permanece manual.
 
 ## 1.0.0.155 — Reconstrução dos temas e fontes (em revisão)
 
