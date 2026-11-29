@@ -1,6 +1,6 @@
 ## Versão em revisão — 1.0.0.161
 
-A candidata corrige a página congelada do registro da Biblioteca, simplifica o ícone de atalho e reduz os defaults ApplicationV2 do Estúdio. `system.json` declara 1.0.0.161 e aponta para o pacote da candidata; `manifest.json` permanece na versão estável publicada 1.0.0.160 até a confirmação do asset `nexus.zip` pelo workflow oficial.
+A revisão corrige a página congelada do registro da Biblioteca, simplifica o ícone de atalho e reduz os defaults ApplicationV2 do Estúdio. `system.json` declara 1.0.0.161 e aponta para o pacote em revisão; `manifest.json` permanece na versão estável publicada 1.0.0.160 até a confirmação do asset `nexus.zip` pelo workflow oficial.
 
 - Não promover o checkpoint funcional confirmado: permanece em 1.0.0.70 até validação real no cliente Foundry.
 - Compatibilidade declarada: mínimo Foundry 14, verified 14.360; inspeção funcional no cliente continua manual.
