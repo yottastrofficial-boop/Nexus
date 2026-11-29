@@ -18,7 +18,10 @@ import {
   ensureLibraryDefaultFolders,
   createLibraryShortcut,
   removeLibraryShortcut,
-  duplicateLibraryFolderTree
+  duplicateLibraryFolderTree,
+  updateLibraryFolderAppearance,
+  resetLibraryFolderAppearance,
+  setLibraryFolderCollapsed
 } from "../scripts/core/library-preferences.js";
 
 test("pastas universais podem ser criadas, renomeadas e removidas sem apagar recursos", () => {
@@ -57,7 +60,7 @@ test("favoritos e recentes aceitam identidades de provedores diferentes", () => 
 test("coleções universais agrupam referências de provedores e tipos diferentes", () => {
   const legacy = { schemaVersion: 1, folders: [], assignments: {}, favorites: [], recent: [] };
   const migrated = normalizeLibraryPreferences(legacy);
-  assert.equal(migrated.schemaVersion, 4);
+  assert.equal(migrated.schemaVersion, 5);
   assert.deepEqual(migrated.collections, []);
 
   const created = createLibraryCollection(migrated, { id: "collection-session", name: "Sessão" });
@@ -85,7 +88,7 @@ test("pastas suportam hierarquia, movimentação e remoção recursiva sem ciclo
   const grandchild = createLibraryFolder(child.preferences, {
     id: "folder-grandchild", name: "Mapas", parentId: "folder-child"
   });
-  assert.equal(grandchild.preferences.schemaVersion, 4);
+  assert.equal(grandchild.preferences.schemaVersion, 5);
   assert.equal(grandchild.folder.parentId, "folder-child");
   assert.throws(
     () => moveLibraryFolder(grandchild.preferences, "folder-root", "folder-grandchild"),
@@ -120,23 +123,84 @@ test("normalização preserva pastas legadas como raiz e repara hierarquia invá
 test("estrutura inicial da Biblioteca é completa, localizada e aplicada uma única vez", () => {
   const seeded = ensureLibraryDefaultFolders(createEmptyLibraryPreferences());
   assert.equal(seeded.baseFoldersInitialized, true);
+  assert.equal(seeded.baseTaxonomyVersion, 2);
   const byId = new Map(seeded.folders.map(folder => [folder.id, folder]));
-  assert.ok(byId.has("nexus-base-atores"));
-  assert.ok(byId.has("nexus-base-atores-assets"));
-  assert.ok(byId.has("nexus-base-itens-classes"));
-  assert.ok(byId.has("nexus-base-itens-origens"));
-  assert.ok(byId.has("nexus-base-itens-legados"));
-  assert.ok(byId.has("nexus-base-itens-acoes"));
-  assert.ok(byId.has("nexus-base-itens-armas"));
-  assert.ok(byId.has("nexus-base-itens-conteineres"));
-  assert.ok(byId.has("nexus-base-cenas-placeables"));
-  assert.ok(byId.has("nexus-base-cenas-paredes"));
-  assert.ok(byId.has("nexus-base-cenas-regioes"));
-  assert.ok(byId.has("nexus-base-audio-playlists"));
-  assert.ok(byId.has("nexus-base-compendios"));
-  assert.ok(!seeded.folders.some(folder => /itens mágicos|placeables/i.test(folder.name)));
+  for (const id of [
+    "nexus-base-atores", "nexus-base-itens", "nexus-base-cenas", "nexus-base-documentos",
+    "nexus-base-baralhos", "nexus-base-tabelas-rolagem", "nexus-base-audio-playlists",
+    "nexus-base-compendios", "nexus-base-macros", "nexus-base-assets-globais", "nexus-base-nexus"
+  ]) assert.ok(byId.has(id), id);
+  assert.equal(byId.get("nexus-base-documentos").name, "Diários");
+  assert.equal(byId.get("nexus-base-assets-globais").name, "Mídia");
+  assert.equal(byId.get("nexus-base-audio-playlists").parentId, "");
+  assert.ok(byId.has("nexus-base-itens-personagem"));
+  assert.ok(byId.has("nexus-base-nexus-appearance"));
+  assert.ok(byId.has("nexus-base-nexus-logica"));
+  assert.ok(!byId.has("nexus-base-audio"));
+  assert.ok(!byId.has("nexus-base-cenas-placeables"));
+  assert.ok(!seeded.folders.some(folder => /Música de combate|Música de exploração|placeables/i.test(folder.name)));
   assert.ok(seeded.folders.every(folder => !folder.parentId || byId.has(folder.parentId)));
+  assert.ok(seeded.collapsedFolders.length > 0);
   assert.equal(ensureLibraryDefaultFolders(seeded).folders.length, seeded.folders.length);
+});
+
+test("migração da taxonomia preserva pastas pessoais, atribuições e referências antigas", () => {
+  const legacy = {
+    schemaVersion: 4,
+    baseFoldersInitialized: true,
+    folders: [
+      { id: "nexus-base-audio", name: "Áudio", isDefault: true },
+      { id: "nexus-base-audio-musica", name: "Música", parentId: "nexus-base-audio", isDefault: true },
+      { id: "nexus-base-audio-playlists", name: "Playlists", parentId: "nexus-base-audio", isDefault: true },
+      { id: "nexus-base-assets-globais", name: "Assets globais", isDefault: true },
+      { id: "nexus-base-assets-fontes", name: "Fontes", parentId: "nexus-base-assets-globais", isDefault: true },
+      { id: "nexus-base-cenas", name: "Cenas", isDefault: true },
+      { id: "nexus-base-cenas-placeables", name: "Elementos de cena", parentId: "nexus-base-cenas", isDefault: true },
+      { id: "campaign-music", name: "Trilha da campanha", parentId: "nexus-base-audio-musica" },
+      { id: "campaign-subfolder", name: "Sessão 01", parentId: "campaign-music" }
+    ],
+    assignments: {
+      "media:legacy-track": "nexus-base-audio-musica",
+      "media:campaign-track": "campaign-music",
+      "media:font": "nexus-base-assets-fontes"
+    },
+    favorites: ["media:legacy-track"],
+    recent: ["media:campaign-track"],
+    collections: [{ id: "set-1", name: "Masmorra", description: "", resources: ["media:campaign-track"] }],
+    shortcuts: [],
+    collapsedFolders: []
+  };
+  const migrated = ensureLibraryDefaultFolders(legacy);
+  const folders = new Map(migrated.folders.map(folder => [folder.id, folder]));
+  assert.equal(folders.get("nexus-base-audio-playlists").parentId, "");
+  assert.equal(folders.get("nexus-base-assets-fontes").parentId, "nexus-base-nexus-appearance");
+  assert.equal(folders.get("campaign-music").parentId, "nexus-base-audio-playlists");
+  assert.equal(folders.get("campaign-subfolder").parentId, "campaign-music");
+  assert.equal(migrated.assignments["media:legacy-track"], "nexus-base-audio-playlists");
+  assert.equal(migrated.assignments["media:campaign-track"], "campaign-music");
+  assert.equal(migrated.assignments["media:font"], "nexus-base-assets-fontes");
+  assert.deepEqual(migrated.favorites, ["media:legacy-track"]);
+  assert.deepEqual(migrated.recent, ["media:campaign-track"]);
+  assert.deepEqual(migrated.collections[0].resources, ["media:campaign-track"]);
+  assert.equal(ensureLibraryDefaultFolders(migrated).folders.length, migrated.folders.length);
+});
+
+test("aparência de pastas aceita somente cores e ícones permitidos e pode ser restaurada", () => {
+  const root = createLibraryFolder(createEmptyLibraryPreferences(), { id: "folder-style", name: "Criaturas" });
+  const styled = updateLibraryFolderAppearance(root.preferences, "folder-style", { color: "#64748b", icon: "dragon" });
+  assert.deepEqual(styled.folders[0].appearance, { color: "#64748b", icon: "dragon" });
+  assert.throws(() => updateLibraryFolderAppearance(styled, "folder-style", { color: "red", icon: "dragon" }), /hexadecimal/);
+  assert.throws(() => updateLibraryFolderAppearance(styled, "folder-style", { color: "#64748b", icon: "fa-arbitrary" }), /não é permitido/);
+  const reset = resetLibraryFolderAppearance(styled, "folder-style");
+  assert.equal(reset.folders[0].appearance, undefined);
+});
+
+test("estado de expansão é persistido por usuário e removido com a pasta", () => {
+  const root = createLibraryFolder(createEmptyLibraryPreferences(), { id: "folder-expand", name: "NEXUS" });
+  const collapsed = setLibraryFolderCollapsed(root.preferences, "folder-expand", true);
+  assert.deepEqual(collapsed.collapsedFolders, ["folder-expand"]);
+  const expanded = setLibraryFolderCollapsed(collapsed, "folder-expand", false);
+  assert.deepEqual(expanded.collapsedFolders, []);
 });
 
 test("atalhos preservam a referência original e podem ser removidos", () => {

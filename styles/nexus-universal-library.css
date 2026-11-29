@@ -3984,3 +3984,17 @@ html.nexus-design-system .nexus-library-application .nexus-library-typed-card-pr
 html.nexus-design-system .nexus-library-application .nexus-library-generic-items[data-view-mode="list"] .nexus-library-typed-card-preview > i {
   font-size: 22px !important;
 }
+
+
+/* Folder identity is subtle by default; custom colors affect only the folder icon. */
+html.nexus-design-system .nexus-library-custom-folder > i,
+html.nexus-design-system .nexus-library-folder-preview > i {
+  color: var(--nexus-library-folder-color, var(--nexus-panel-muted, #a5b6c9));
+}
+html.nexus-design-system .nexus-library-custom-folder:hover > i,
+html.nexus-design-system .nexus-library-custom-folder.active > i {
+  color: var(--nexus-library-folder-color, var(--nexus-highlight-color, #9fc5e8));
+}
+html.nexus-design-system .nexus-library-folder-preview {
+  color: var(--nexus-library-folder-color, var(--nexus-panel-muted, #a5b6c9));
+}

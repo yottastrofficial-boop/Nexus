@@ -45,13 +45,27 @@ export function updateLibraryPreferences(user, updater) {
   });
 }
 
+const LIBRARY_FOLDER_ICON_KEYS = new Set([
+  "folder", "actors", "dragon", "swords", "map", "book", "dice", "cards",
+  "music", "image", "landscape", "palette", "font", "puzzle", "layers",
+  "scroll", "sparkles", "archive", "star"
+]);
+const LIBRARY_FOLDER_COLOR = /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i;
+
+function normalizeLibraryFolderAppearance(raw) {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const color = typeof raw.color === "string" && LIBRARY_FOLDER_COLOR.test(raw.color.trim()) ? raw.color.trim().toLowerCase() : "";
+  const icon = LIBRARY_FOLDER_ICON_KEYS.has(String(raw.icon ?? "")) ? String(raw.icon) : "";
+  return color || icon ? { ...(color ? { color } : {}), ...(icon ? { icon } : {}) } : null;
+}
+
 export function createEmptyLibraryPreferences() {
-  return { schemaVersion: 4, baseFoldersInitialized: false, folders: [], assignments: {}, favorites: [], recent: [], collections: [], shortcuts: [] };
+  return { schemaVersion: 5, baseTaxonomyVersion: 0, baseFoldersInitialized: false, folders: [], assignments: {}, favorites: [], recent: [], collections: [], shortcuts: [], collapsedFolders: [] };
 }
 
 export function normalizeLibraryPreferences(raw = {}) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return createEmptyLibraryPreferences();
-  const source = [1, 2, 3, 4].includes(raw.schemaVersion) ? raw : {};
+  const source = [1, 2, 3, 4, 5].includes(raw.schemaVersion) ? raw : {};
   const rawFolders = Array.isArray(source.folders) ? source.folders : [];
   const assignments = source.assignments && typeof source.assignments === "object" && !Array.isArray(source.assignments) ? source.assignments : {};
   const favorites = Array.isArray(source.favorites) ? source.favorites : [];
@@ -65,7 +79,8 @@ export function normalizeLibraryPreferences(raw = {}) {
       name: cleanText(folder?.name) || "Pasta sem nome",
       collection: cleanText(folder?.collection, 32),
       parentId: cleanText(folder?.parentId, 64),
-      isDefault: folder?.isDefault === true
+      isDefault: folder?.isDefault === true,
+      ...(normalizeLibraryFolderAppearance(folder?.appearance) ? { appearance: normalizeLibraryFolderAppearance(folder?.appearance) } : {})
     } : null];
   }).filter(([id, value]) => id && value)).values()].slice(0, MAX_FOLDERS);
   const folderById = new Map(folders.map(folder => [folder.id, folder]));
@@ -88,7 +103,8 @@ export function normalizeLibraryPreferences(raw = {}) {
   }
   const validFolderIds = new Set(folders.map(folder => folder.id));
   return {
-    schemaVersion: 4,
+    schemaVersion: 5,
+    baseTaxonomyVersion: Math.max(0, Math.floor(Number(source.baseTaxonomyVersion) || 0)),
     baseFoldersInitialized: source.baseFoldersInitialized === true,
     folders,
     assignments: Object.fromEntries(Object.entries(assignments)
@@ -109,6 +125,7 @@ export function normalizeLibraryPreferences(raw = {}) {
         resources
       }];
     }).filter(([id, value]) => id && value)).values()].slice(0, MAX_COLLECTIONS),
+    collapsedFolders: [...new Set((Array.isArray(source.collapsedFolders) ? source.collapsedFolders : []).filter(value => typeof value === "string" && value.length <= 64 && validFolderIds.has(value)))],
     shortcuts: [...new Map(shortcuts.map(shortcut => {
       const id = cleanText(shortcut?.id, 64);
       const resourceKey = cleanText(shortcut?.resourceKey, 160);
@@ -150,69 +167,185 @@ export function createLibraryFolder(raw, { id, name, collection = "", parentId =
 
 const LIBRARY_BASE_TREE = [
   ["atores", "Atores", [
-    ["atores-assets", "Assets", [["atores-retratos", "Retratos", []], ["atores-tokens", "Tokens", []], ["atores-icones", "Ícones", []], ["atores-assets-outros", "Outros assets", []]]],
-    ["atores-layouts", "Layouts", []],
-    ["atores-modelos-ficha", "Modelos de ficha", []],
-    ["atores-relacionados", "Recursos relacionados", []]
+    ["atores-assets", "Recursos de personagem", [
+      ["atores-retratos", "Ilustrações", []], ["atores-tokens", "Tokens", []], ["atores-icones", "Ícones", []]
+    ]]
   ]],
   ["itens", "Itens", [
-    ["itens-classes", "Classes", []], ["itens-origens", "Origens", []], ["itens-legados", "Legados", []], ["itens-acoes", "Ações", []],
-    ["itens-conteudo", "Itens", [
-      ["itens-equipamentos", "Equipamentos", [
-      ["itens-armas", "Armas", []], ["itens-armaduras", "Armaduras", []], ["itens-consumiveis", "Consumíveis", []],
-      ["itens-conteineres", "Contêineres", []], ["itens-equipamentos-outros", "Outros equipamentos", []]
-      ]]
+    ["itens-personagem", "Opções de personagem", [
+      ["itens-classes", "Classes", []], ["itens-origens", "Origens", []], ["itens-legados", "Legados", []]
     ]],
-    ["itens-assets", "Assets", []], ["itens-layouts", "Layouts", []], ["itens-modelos", "Modelos de item", []], ["itens-relacionados", "Recursos relacionados", []]
+    ["itens-equipamentos", "Equipamentos", [["itens-armas", "Armas", []], ["itens-armaduras", "Armaduras", []]]]
   ]],
-  ["cenas", "Cenas", [
-    ["cenas-conteudo", "Cenas", []], ["cenas-mapas", "Mapas", []], ["cenas-elementos", "Elementos de mapa", []],
-    ["cenas-placeables", "Elementos de cena", [
-      ["cenas-tokens", "Tokens", []], ["cenas-tiles", "Tiles", []], ["cenas-desenhos", "Desenhos", []],
-      ["cenas-paredes", "Paredes", []], ["cenas-luzes", "Luzes ambientes", []], ["cenas-sons", "Sons ambientes", []],
-      ["cenas-notas", "Notas", []], ["cenas-modelos-medidos", "Modelos medidos", []], ["cenas-regioes", "Regiões", []],
-      ["cenas-comportamentos-regiao", "Comportamentos de região", []]
+  ["cenas", "Cenas", []], ["documentos", "Diários", []], ["baralhos", "Baralhos", []],
+  ["tabelas-rolagem", "Tabelas de Rolagem", []], ["audio-playlists", "Playlists", []],
+  ["compendios", "Compêndios", []], ["macros", "Macros", []],
+  ["assets-globais", "Mídia", [
+    ["assets-imagens", "Imagens", []], ["assets-audio", "Áudio", []],
+    ["assets-icones", "Ícones", []], ["assets-texturas", "Texturas", []], ["assets-outros", "Outros arquivos", []]
+  ]],
+  ["nexus", "NEXUS", [
+    ["nexus-appearance", "Aparência", [
+      ["nexus-temas", "Temas", []], ["assets-fontes", "Fontes", []], ["nexus-estilos-visuais", "Estilos visuais", []]
     ]],
-    ["cenas-assets", "Assets", []], ["cenas-modelos", "Modelos de cena", []]
-  ]],
-  ["documentos", "Documentos", [
-    ["documentos-regras", "Regras", []], ["documentos-lore", "Lore", []], ["documentos-aventuras", "Aventuras", []],
-    ["documentos-missoes", "Missões", []], ["documentos-personagens", "Personagens e NPCs", []],
-    ["documentos-locais", "Locais", []], ["documentos-referencias", "Referências", []]
-  ]],
-  ["baralhos", "Baralhos", [["baralhos-cartas", "Cartas", []], ["baralhos-assets", "Assets", []], ["baralhos-modelos", "Modelos", []]]],
-  ["tabelas-rolagem", "Tabelas de rolagem", [["tabelas-conteudo", "Tabelas", []], ["tabelas-modelos", "Modelos", []]]],
-  ["audio", "Áudio", [["audio-playlists", "Playlists", []], ["audio-musica", "Música", []], ["audio-ambientes", "Ambientes", []], ["audio-efeitos", "Efeitos sonoros", []], ["audio-assets", "Assets de áudio", []]]],
-  ["compendios", "Compêndios", [["compendios-nexus", "Compêndios NEXUS", []], ["compendios-mundo", "Compêndios do mundo", []], ["compendios-referencias", "Referências externas", []]]],
-  ["macros", "Macros", []],
-  ["assets-globais", "Assets globais", [["assets-imagens", "Imagens", []], ["assets-icones", "Ícones", []], ["assets-texturas", "Texturas", []], ["assets-fontes", "Fontes", []], ["assets-outros", "Outros arquivos", []]]],
-  ["nexus", "NEXUS", [["nexus-layouts", "Layouts", []], ["nexus-componentes", "Componentes", []], ["nexus-temas", "Coleções visuais", []], ["nexus-templates", "Templates", []], ["nexus-regras", "Regras", []], ["nexus-comportamentos", "Comportamentos", []], ["nexus-extensoes", "Extensões", []]]]
+    ["nexus-componentes", "Componentes", []], ["nexus-composicoes", "Composições", []],
+    ["nexus-layouts", "Layouts", []], ["nexus-templates", "Modelos", []],
+    ["nexus-logica", "Lógica", [
+      ["nexus-propriedades", "Propriedades", []], ["nexus-regras", "Regras", []],
+      ["nexus-comportamentos", "Comportamentos", []], ["nexus-fluxos", "Fluxos", []], ["nexus-funcoes", "Funções", []]
+    ]]
+  ]]
 ];
 
-/** Adds the initial domain-based tree once, without overwriting or reclassifying user folders. */
+const LIBRARY_LEGACY_FOLDER_TARGETS = Object.freeze({
+  "nexus-base-atores-assets": "nexus-base-atores-assets",
+  "nexus-base-atores-retratos": "nexus-base-atores-assets",
+  "nexus-base-atores-tokens": "nexus-base-atores-assets",
+  "nexus-base-atores-icones": "nexus-base-atores-assets",
+  "nexus-base-atores-assets-outros": "nexus-base-atores-assets",
+  "nexus-base-atores-layouts": "nexus-base-atores",
+  "nexus-base-atores-modelos-ficha": "nexus-base-atores",
+  "nexus-base-atores-relacionados": "nexus-base-atores",
+  "nexus-base-itens-classes": "nexus-base-itens-personagem",
+  "nexus-base-itens-origens": "nexus-base-itens-personagem",
+  "nexus-base-itens-legados": "nexus-base-itens-personagem",
+  "nexus-base-itens-acoes": "nexus-base-itens",
+  "nexus-base-itens-conteudo": "nexus-base-itens",
+  "nexus-base-itens-equipamentos": "nexus-base-itens-equipamentos",
+  "nexus-base-itens-armas": "nexus-base-itens-equipamentos",
+  "nexus-base-itens-armaduras": "nexus-base-itens-equipamentos",
+  "nexus-base-itens-consumiveis": "nexus-base-itens-equipamentos",
+  "nexus-base-itens-conteineres": "nexus-base-itens-equipamentos",
+  "nexus-base-itens-equipamentos-outros": "nexus-base-itens-equipamentos",
+  "nexus-base-itens-assets": "nexus-base-itens",
+  "nexus-base-itens-layouts": "nexus-base-itens",
+  "nexus-base-itens-modelos": "nexus-base-itens",
+  "nexus-base-itens-relacionados": "nexus-base-itens",
+  "nexus-base-cenas-conteudo": "nexus-base-cenas",
+  "nexus-base-cenas-mapas": "nexus-base-cenas",
+  "nexus-base-cenas-elementos": "nexus-base-cenas",
+  "nexus-base-cenas-placeables": "nexus-base-cenas",
+  "nexus-base-cenas-tokens": "nexus-base-cenas",
+  "nexus-base-cenas-tiles": "nexus-base-cenas",
+  "nexus-base-cenas-desenhos": "nexus-base-cenas",
+  "nexus-base-cenas-paredes": "nexus-base-cenas",
+  "nexus-base-cenas-luzes": "nexus-base-cenas",
+  "nexus-base-cenas-sons": "nexus-base-cenas",
+  "nexus-base-cenas-notas": "nexus-base-cenas",
+  "nexus-base-cenas-modelos-medidos": "nexus-base-cenas",
+  "nexus-base-cenas-regioes": "nexus-base-cenas",
+  "nexus-base-cenas-comportamentos-regiao": "nexus-base-cenas",
+  "nexus-base-cenas-assets": "nexus-base-cenas",
+  "nexus-base-cenas-modelos": "nexus-base-cenas",
+  "nexus-base-documentos-regras": "nexus-base-documentos",
+  "nexus-base-documentos-lore": "nexus-base-documentos",
+  "nexus-base-documentos-aventuras": "nexus-base-documentos",
+  "nexus-base-documentos-missoes": "nexus-base-documentos",
+  "nexus-base-documentos-personagens": "nexus-base-documentos",
+  "nexus-base-documentos-locais": "nexus-base-documentos",
+  "nexus-base-documentos-referencias": "nexus-base-documentos",
+  "nexus-base-baralhos-cartas": "nexus-base-baralhos",
+  "nexus-base-baralhos-assets": "nexus-base-baralhos",
+  "nexus-base-baralhos-modelos": "nexus-base-baralhos",
+  "nexus-base-tabelas-conteudo": "nexus-base-tabelas-rolagem",
+  "nexus-base-tabelas-modelos": "nexus-base-tabelas-rolagem",
+  "nexus-base-audio": "nexus-base-audio-playlists",
+  "nexus-base-audio-playlists": "nexus-base-audio-playlists",
+  "nexus-base-audio-musica": "nexus-base-audio-playlists",
+  "nexus-base-audio-ambientes": "nexus-base-audio-playlists",
+  "nexus-base-audio-efeitos": "nexus-base-audio-playlists",
+  "nexus-base-audio-assets": "nexus-base-audio-playlists",
+  "nexus-base-compendios-nexus": "nexus-base-compendios",
+  "nexus-base-compendios-mundo": "nexus-base-compendios",
+  "nexus-base-compendios-referencias": "nexus-base-compendios",
+  "nexus-base-assets-imagens": "nexus-base-assets-globais",
+  "nexus-base-assets-icones": "nexus-base-assets-globais",
+  "nexus-base-assets-texturas": "nexus-base-assets-globais",
+  "nexus-base-assets-fontes": "nexus-base-assets-fontes",
+  "nexus-base-assets-outros": "nexus-base-assets-globais",
+  "nexus-base-nexus-layouts": "nexus-base-nexus-layouts",
+  "nexus-base-nexus-componentes": "nexus-base-nexus-componentes",
+  "nexus-base-nexus-temas": "nexus-base-nexus-temas",
+  "nexus-base-nexus-templates": "nexus-base-nexus-templates",
+  "nexus-base-nexus-regras": "nexus-base-nexus-regras",
+  "nexus-base-nexus-comportamentos": "nexus-base-nexus-comportamentos",
+  "nexus-base-nexus-extensoes": "nexus-base-nexus"
+});
+
+const flattenLibraryBaseTree = (nodes, parentId = "") => nodes.flatMap(([key, name, children]) => {
+  const id = "nexus-base-" + key;
+  return [{ id, name, parentId }, ...flattenLibraryBaseTree(children, id)];
+});
+
 export function ensureLibraryDefaultFolders(raw) {
   const preferences = normalizeLibraryPreferences(raw);
-  if (preferences.baseFoldersInitialized) return preferences;
+  if (preferences.baseFoldersInitialized && preferences.baseTaxonomyVersion >= 2) return preferences;
+  const desired = flattenLibraryBaseTree(LIBRARY_BASE_TREE);
+  const desiredById = new Map(desired.map(folder => [folder.id, folder]));
+  const desiredIds = new Set(desiredById.keys());
+  const legacyDefaults = new Set(preferences.folders.filter(folder => folder.isDefault).map(folder => folder.id));
+  const resolveLegacyTarget = folderId => {
+    let current = String(folderId ?? "");
+    const visited = new Set();
+    while (current && !visited.has(current)) {
+      visited.add(current);
+      if (desiredIds.has(current)) return current;
+      const mapped = LIBRARY_LEGACY_FOLDER_TARGETS[current];
+      if (mapped && desiredIds.has(mapped)) return mapped;
+      current = preferences.folders.find(folder => folder.id === current)?.parentId ?? "";
+    }
+    return "";
+  };
+  const migratedFolders = [];
+  for (const folder of preferences.folders) {
+    if (folder.isDefault) {
+      if (!desiredIds.has(folder.id)) continue;
+      const target = desiredById.get(folder.id);
+      migratedFolders.push({ ...folder, name: target.name, collection: "", parentId: target.parentId, isDefault: true });
+    } else {
+      const parentId = folder.parentId && legacyDefaults.has(folder.parentId) && !desiredIds.has(folder.parentId)
+        ? resolveLegacyTarget(folder.parentId) : folder.parentId;
+      migratedFolders.push({ ...folder, parentId });
+    }
+  }
+  preferences.folders = migratedFolders;
+  const validAfterMigration = new Set([...desiredIds, ...preferences.folders.map(folder => folder.id)]);
+  for (const [key, folderId] of Object.entries(preferences.assignments)) {
+    if (!validAfterMigration.has(folderId) && legacyDefaults.has(folderId)) {
+      const targetId = resolveLegacyTarget(folderId);
+      if (targetId) preferences.assignments[key] = targetId;
+      else delete preferences.assignments[key];
+    }
+  }
+  preferences.shortcuts = preferences.shortcuts.map(shortcut => (
+    !shortcut.folderId || validAfterMigration.has(shortcut.folderId)
+      ? shortcut : { ...shortcut, folderId: resolveLegacyTarget(shortcut.folderId) }
+  ));
   const ensureNodes = (nodes, parentId = "") => {
     for (const [key, name, children] of nodes) {
       const id = "nexus-base-" + key;
       let folder = preferences.folders.find(item => item.id === id);
-      if (!folder) folder = preferences.folders.find(item =>
-        item.parentId === parentId && item.collection === "" &&
-        item.name.toLocaleLowerCase("pt-BR") === name.toLocaleLowerCase("pt-BR")
-      );
       if (!folder) {
         const created = createLibraryFolder(preferences, { id, name, collection: "", parentId });
         Object.assign(preferences, created.preferences);
         folder = created.folder;
       }
+      folder.name = name;
+      folder.collection = "";
+      folder.parentId = parentId;
       folder.isDefault = true;
-      if (key === "nexus-temas" && folder.name === "Temas") folder.name = "Coleções visuais";
       ensureNodes(children, folder.id);
     }
   };
   ensureNodes(LIBRARY_BASE_TREE);
+  const validFolderIds = new Set(preferences.folders.map(folder => folder.id));
+  preferences.collapsedFolders = preferences.collapsedFolders.filter(id => validFolderIds.has(id));
+  if (!preferences.collapsedFolders.length) {
+    const parentIds = new Set(preferences.folders.map(folder => folder.parentId).filter(Boolean));
+    preferences.collapsedFolders = preferences.folders.filter(folder => parentIds.has(folder.id)).map(folder => folder.id);
+  }
   preferences.baseFoldersInitialized = true;
+  preferences.baseTaxonomyVersion = 2;
   return normalizeLibraryPreferences(preferences);
 }
 
@@ -307,6 +440,41 @@ export function renameLibraryFolder(raw, folderId, name) {
     throw new Error("Já existe uma pasta com esse nome nesta coleção.");
   }
   folder.name = cleanName;
+  return preferences;
+}
+
+/** Applies a validated per-folder color and icon without changing its resources. */
+export function updateLibraryFolderAppearance(raw, folderId, appearance = {}) {
+  const preferences = normalizeLibraryPreferences(raw);
+  const folder = preferences.folders.find(item => item.id === folderId);
+  if (!folder) throw new Error("A pasta selecionada não existe.");
+  const color = String(appearance?.color ?? "").trim();
+  const icon = String(appearance?.icon ?? "").trim();
+  if (color && !LIBRARY_FOLDER_COLOR.test(color)) throw new Error("A cor da pasta precisa estar em hexadecimal.");
+  if (icon && !LIBRARY_FOLDER_ICON_KEYS.has(icon)) throw new Error("O ícone selecionado não é permitido.");
+  const normalized = normalizeLibraryFolderAppearance({ color, icon });
+  if (normalized) folder.appearance = normalized;
+  else delete folder.appearance;
+  return preferences;
+}
+
+/** Removes only the custom appearance; the folder and its organization remain intact. */
+export function resetLibraryFolderAppearance(raw, folderId) {
+  const preferences = normalizeLibraryPreferences(raw);
+  const folder = preferences.folders.find(item => item.id === folderId);
+  if (!folder) throw new Error("A pasta selecionada não existe.");
+  delete folder.appearance;
+  return preferences;
+}
+
+/** Persists expansion state per user, independently from folder/resource assignments. */
+export function setLibraryFolderCollapsed(raw, folderId, collapsed) {
+  const preferences = normalizeLibraryPreferences(raw);
+  if (!preferences.folders.some(folder => folder.id === folderId)) throw new Error("A pasta selecionada não existe.");
+  const next = new Set(preferences.collapsedFolders);
+  if (collapsed === true) next.add(folderId);
+  else next.delete(folderId);
+  preferences.collapsedFolders = [...next];
   return preferences;
 }
 

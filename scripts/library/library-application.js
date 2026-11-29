@@ -1,9 +1,25 @@
 import { createLibraryCatalogExplorer, populateLibraryCompendiumSelect, getLibraryCatalogPreferenceReference } from "./catalog-explorer.js";
 import { createLogicAssetEditor } from "./logic-editors.js";
 import { createLibraryThemeApplicationAdapter } from "./theme-inspector.js";
-import { createLibraryFolder, normalizeLibraryPreferences, ensureLibraryDefaultFolders, renameLibraryFolder, removeLibraryFolder, moveLibraryFolder, duplicateLibraryFolderTree, assignLibraryEntryFolder, createLibraryCollection, renameLibraryCollection, removeLibraryCollection, createLibraryShortcut, removeLibraryShortcut } from "../core/library-preferences.js";
+import { createLibraryFolder, normalizeLibraryPreferences, ensureLibraryDefaultFolders, renameLibraryFolder, removeLibraryFolder, moveLibraryFolder, duplicateLibraryFolderTree, assignLibraryEntryFolder, createLibraryCollection, renameLibraryCollection, removeLibraryCollection, createLibraryShortcut, removeLibraryShortcut, updateLibraryFolderAppearance, resetLibraryFolderAppearance, setLibraryFolderCollapsed } from "../core/library-preferences.js";
 import { updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryTabManager } from "./library-tab-manager.js";
+
+const LIBRARY_FOLDER_ICON_CLASSES = Object.freeze({
+  folder: "fa-regular fa-folder", actors: "fa-solid fa-user-group", dragon: "fa-solid fa-dragon",
+  swords: "fa-solid fa-khanda", map: "fa-solid fa-map", book: "fa-solid fa-book",
+  dice: "fa-solid fa-dice-d20", cards: "fa-solid fa-clone", music: "fa-solid fa-music",
+  image: "fa-solid fa-image", landscape: "fa-solid fa-mountain-sun", palette: "fa-solid fa-palette",
+  font: "fa-solid fa-font", puzzle: "fa-solid fa-puzzle-piece", layers: "fa-solid fa-layer-group",
+  scroll: "fa-solid fa-scroll", sparkles: "fa-solid fa-wand-magic-sparkles",
+  archive: "fa-solid fa-box-archive", star: "fa-solid fa-star"
+});
+const LIBRARY_FOLDER_ICON_LABELS = Object.freeze({
+  folder: "Pasta", actors: "Atores", dragon: "Criatura", swords: "Armas", map: "Mapa",
+  book: "Livro", dice: "Dado", cards: "Cartas", music: "Música", image: "Imagem",
+  landscape: "Paisagem", palette: "Paleta", font: "Fonte", puzzle: "Componente",
+  layers: "Camadas", scroll: "Pergaminho", sparkles: "Magia", archive: "Arquivo", star: "Favorito"
+});
 
 /**
  * Standalone ApplicationV2 shell for the same universal Library services used
@@ -358,7 +374,7 @@ export function createLibraryApplicationClass({
         button.setAttribute("aria-pressed", String(active));
       });
 
-      this._collapsedLibraryFolders ??= new Set(preferences.folders.filter(folder => folder.isDefault && folder.parentId && preferences.folders.some(child => child.parentId === folder.id)).map(folder => folder.id));
+      this._collapsedLibraryFolders ??= new Set(preferences.collapsedFolders);
       const refreshFolders = () => {
         const nav = root.querySelector("[data-library-app-folders]");
         if (!nav) return;
@@ -397,8 +413,10 @@ export function createLibraryApplicationClass({
           button.type = "button";
           button.className = "nexus-library-custom-folder";
           button.dataset.libraryFolder = folder.id;
-          button.innerHTML = '<i class="fa-regular fa-folder" aria-hidden="true"></i><span></span>';
+          const iconClass = LIBRARY_FOLDER_ICON_CLASSES[folder.appearance?.icon] ?? LIBRARY_FOLDER_ICON_CLASSES.folder;
+          button.innerHTML = '<i class="' + iconClass + '" aria-hidden="true"></i><span></span>';
           button.querySelector("span").textContent = folder.name;
+          if (folder.appearance?.color) button.style.setProperty("--nexus-library-folder-color", folder.appearance.color);
           button.classList.toggle("active", this._state.folder === folder.id);
           row.append(toggle, button);
           parent.append(row);
@@ -515,7 +533,7 @@ export function createLibraryApplicationClass({
         if (state.folder) return prefs.folders.find(folder => folder.id === state.folder)?.name ?? "Pasta";
         if (state.smartView === "favorites") return "Favoritos";
         if (state.smartView === "recent") return "Recentes";
-        if (state.smartView === "collection") return prefs.collections.find(item => item.id === state.collectionId)?.name ?? "Coleção";
+        if (state.smartView === "collection") return prefs.collections.find(item => item.id === state.collectionId)?.name ?? "Conjunto";
         if (state.smartView === "shortcut") return prefs.shortcuts.find(item => item.id === state.collectionId)?.name ?? "Atalho";
         return "Biblioteca";
       };
@@ -1023,8 +1041,11 @@ export function createLibraryApplicationClass({
         const toggle = target?.closest("[data-library-folder-toggle]");
         if (toggle) {
           const id = toggle.dataset.libraryFolderToggle;
-          if (this._collapsedLibraryFolders.has(id)) this._collapsedLibraryFolders.delete(id);
-          else this._collapsedLibraryFolders.add(id);
+          const collapsed = !this._collapsedLibraryFolders.has(id);
+          if (collapsed) this._collapsedLibraryFolders.add(id);
+          else this._collapsedLibraryFolders.delete(id);
+          try { await savePreferences(current => setLibraryFolderCollapsed(current, id, collapsed)); }
+          catch (error) { notify("warn", "Não foi possível salvar a navegação: " + error.message); }
           refreshFolders();
           return;
         }
@@ -1127,6 +1148,7 @@ export function createLibraryApplicationClass({
               id: globalThis.foundry?.utils?.randomID?.(10), name, collection: folder.collection, parentId: folderId
             }).preferences);
             this._collapsedLibraryFolders.delete(folderId);
+            await savePreferences(current => setLibraryFolderCollapsed(current, folderId, false));
             refreshFolders(); await render();
           }},
           { label: "Renomear", action: async () => {
@@ -1135,6 +1157,27 @@ export function createLibraryApplicationClass({
             if (!name) return;
             await savePreferences(current => renameLibraryFolder(current, folderId, name));
             refreshFolders(); await render();
+          }},
+          { label: "Personalizar aparência", action: async () => {
+            const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
+            if (typeof DialogV2?.input !== "function") throw new Error("O diálogo de personalização do Foundry não está disponível.");
+            const options = Object.entries(LIBRARY_FOLDER_ICON_LABELS).map(([value, label]) =>
+              '<option value="' + value + '"' + (value === (folder.appearance?.icon ?? "folder") ? " selected" : "") + '>' + label + '</option>'
+            ).join("");
+            const result = await DialogV2.input({
+              window: { title: "Personalizar pasta" },
+              content: '<label class="nexus-library-dialog-field">Cor <input type="color" name="color" value="' + (folder.appearance?.color ?? "#64748b") + '"></label>' +
+                '<label class="nexus-library-dialog-field">Ícone <select name="icon">' + options + '</select></label>',
+              ok: { label: "Salvar" },
+              rejectClose: false
+            });
+            if (!result) return;
+            await savePreferences(current => updateLibraryFolderAppearance(current, folderId, result));
+            refreshFolders();
+          }},
+          { label: "Restaurar aparência padrão", disabled: !folder.appearance, action: async () => {
+            await savePreferences(current => resetLibraryFolderAppearance(current, folderId));
+            refreshFolders();
           }},
           { label: "Recortar", action: async () => {
             this._libraryClipboard = { type: "folder", folderId, mode: "move" };
@@ -1215,14 +1258,14 @@ export function createLibraryApplicationClass({
           const selectedKeys = [...new Set(selectedCards.map(item => item.dataset.libraryResourceKey).filter(Boolean))];
           this._closeLibraryContextMenu?.();
           this._closeLibraryContextMenu = showLibraryContextMenu(event, [{
-            label: "Criar coleção com " + selectedKeys.length + " recursos",
+            label: "Criar conjunto com " + selectedKeys.length + " recursos",
             action: async () => {
               const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
               if (typeof DialogV2?.input !== "function") return;
               const result = await DialogV2.input({
-                window: { title: "Criar coleção dos recursos selecionados" },
-                content: '<label>Nome da coleção<input type="text" name="name" maxlength="80" autocomplete="off"></label>',
-                ok: { label: "Criar coleção" },
+                window: { title: "Criar conjunto dos recursos selecionados" },
+                content: '<label>Nome da conjunto<input type="text" name="name" maxlength="80" autocomplete="off"></label>',
+                ok: { label: "Criar conjunto" },
                 rejectClose: false
               });
               const name = String(result?.name ?? "").trim();
@@ -1243,7 +1286,7 @@ export function createLibraryApplicationClass({
                 this._state.folder = "";
                 refreshCollections(); refreshFolders(); refreshShortcuts();
                 await render();
-                notify("info", "Coleção criada com " + createdCollection.resources.length + " recursos.");
+                notify("info", "Conjunto criada com " + createdCollection.resources.length + " recursos.");
               } catch (error) { notify("warn", error.message); }
             }
           }]);
@@ -1422,9 +1465,9 @@ export function createLibraryApplicationClass({
         const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
         if (typeof DialogV2?.input !== "function") return;
         const result = await DialogV2.input({
-          window: { title: "Nova coleção universal" },
-          content: '<label>Nome da coleção<input type="text" name="name" maxlength="80" autocomplete="off"></label>',
-          ok: { label: "Criar coleção" },
+          window: { title: "Nova conjunto universal" },
+          content: '<label>Nome da conjunto<input type="text" name="name" maxlength="80" autocomplete="off"></label>',
+          ok: { label: "Criar conjunto" },
           rejectClose: false
         });
         const name = String(result?.name ?? "").trim();
@@ -1460,12 +1503,12 @@ export function createLibraryApplicationClass({
         if (typeof DialogV2?.input !== "function") return;
         try {
           const result = await DialogV2.input({
-            window: { title: "Gerenciar coleção" },
-            content: '<label>Nome da coleção<input type="text" name="name" maxlength="80" autocomplete="off"></label>',
+            window: { title: "Gerenciar conjunto" },
+            content: '<label>Nome da conjunto<input type="text" name="name" maxlength="80" autocomplete="off"></label>',
             ok: { label: "Renomear" },
             buttons: [{
               action: "delete-collection",
-              label: "Excluir coleção",
+              label: "Excluir conjunto",
               class: "nexus-library-delete-folder",
               callback: () => ({ action: "delete-collection" })
             }],
@@ -1474,8 +1517,8 @@ export function createLibraryApplicationClass({
           if (result?.action === "delete-collection") {
             const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
             const accepted = typeof DialogV2?.confirm === "function" && await DialogV2.confirm({
-              window: { title: "Excluir coleção" },
-              content: "<p>Os recursos não serão apagados; apenas a coleção será removida.</p>",
+              window: { title: "Excluir conjunto" },
+              content: "<p>Os recursos não serão apagados; apenas a conjunto será removida.</p>",
               yes: { label: "Excluir" },
               no: { label: "Cancelar" },
               rejectClose: false

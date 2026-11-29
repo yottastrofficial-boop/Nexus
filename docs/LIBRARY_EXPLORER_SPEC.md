@@ -270,3 +270,12 @@ O Explorer escolhe a apresentação pela família do recurso, não por um palco 
 - **Recursos tipados:** continuam usando a representação semântica ou o ícone de fallback; conteúdo importado não é executado.
 
 A estratégia usa CSS e DOM nativos do navegador. Não adiciona biblioteca de captura HTML, renderização raster persistente, cache ou dependência externa. `ResizeObserver` fica reservado para casos em que medições reais demonstrem que o CSS responsivo não é suficiente.
+
+
+## Taxonomia e navegação — base 2
+
+As pastas-raiz nativas preservam os nomes familiares do Foundry: Atores, Itens, Cenas, Diários, Baralhos, Tabelas de Rolagem, Playlists, Compêndios e Macros. Mídia e NEXUS são raízes adicionais do sistema. A árvore padrão evita classificações por campanha, gênero ou finalidade; essas subdivisões são criadas pelo usuário.
+
+Pastas podem guardar uma aparência pessoal validada (cor hexadecimal e chave de ícone permitida). A aparência não altera o recurso nem o caminho do arquivo. O estado de expansão é persistido por usuário; pastas com descendentes começam recolhidas na migração inicial.
+
+O rótulo de interface **Conjuntos** representa os agrupamentos universais armazenados no campo compatível `collections`. Conjuntos relacionam referências; pastas organizam hierarquicamente. A ação futura de carregar um Conjunto exigirá validação de referências, permissões, prévia e confirmação explícita.
