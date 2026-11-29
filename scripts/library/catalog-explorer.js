@@ -2200,6 +2200,7 @@ export function createLibraryCatalogExplorer({
     render,
     dispose,
     getState: () => Object.freeze({ cursor, hasMore, count: currentResources.length }),
+    getResource: key => currentResources.find(resource => resourceKey(resource) === String(key ?? "")) ?? null,
     getSelectedResources: () => currentResources.filter(resource => selectedResourceKeys.has(resourceKey(resource))),
     getSelectedResourceEntries: () => currentResources.filter(resource => selectedResourceKeys.has(resourceKey(resource))).map(resource => {
       const key = resourceKey(resource);
