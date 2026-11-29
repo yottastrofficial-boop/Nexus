@@ -16,7 +16,7 @@ test("creates and parses a portable, versioned card envelope", () => {
 test("rejects invalid namespaces, executable values and prototype keys", () => {
   assert.throws(() => createNexusCardPackage({ id: "x", moduleId: "../bad", cardType: "spell", name: "Bad", data: {} }));
   assert.throws(() => createNexusCardPackage({ id: "x", moduleId: "nexus", cardType: "spell", name: "Bad", data: { action() {} } }), /JSON simples/);
-  const unsafe = JSON.parse('{"format":"NEXUS-CARD","version":1,"card":{"id":"x","moduleId":"nexus","cardType":"spell","name":"Bad","data":{"__proto__":{"polluted":true}},"metadata":{}}}');
+  const unsafe = JSON.parse('{"format":"NEXUS-CARD","version":1,"card":{"id":"x","moduleId":"nexus","type":"spell","name":"Bad","data":{"__proto__":{"polluted":true}},"metadata":{}}}');
   assert.throws(() => parseNexusCardPackage(unsafe), /chave proibida/);
 });
 
