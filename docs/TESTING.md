@@ -124,3 +124,18 @@ IDs sugeridos: LIB-P01 a LIB-P07; testes visuais não são substituídos por tes
 - [ ] Verificar carregamento tardio de fontes e ausência de erros no console.
 
 A aprovação visual continua manual no Foundry VTT 14 build 360; CI e contratos automatizados não substituem a inspeção no cliente.
+
+
+## Biblioteca — semântica de explorador de arquivos (1.0.0.157)
+
+Executar em mundo descartável, GM, Foundry VTT 14; não considerar a suíte automatizada substituta da validação real.
+
+- [ ] Abrir uma pasta com subpastas e confirmar que a pasta pai mostra apenas recursos atribuídos diretamente e as subpastas, sem repetir recursos descendentes.
+- [ ] Colocar uma fonte em Assets globais/Fontes; confirmar que aparece em Fontes, não como recurso repetido no pai, e que o Inspector mostra o caminho correto.
+- [ ] Confirmar que Temas aparece em NEXUS/Aparência/Temas e que Macros contém Automações e Códigos.
+- [ ] Selecionar vários recursos com Ctrl/Cmd ou Shift, arrastar um deles para outra pasta e confirmar que todos os selecionados foram movidos.
+- [ ] Arrastar um recurso não selecionado e confirmar que somente ele muda de pasta.
+- [ ] Abrir o Inspector e comparar a localização pessoal exibida com a atribuição real; mudar a pasta e confirmar que o caminho atualiza imediatamente.
+- [ ] Confirmar que a árvore inicia recolhida e que cada pasta pode ser expandida individualmente, sem controles globais de expandir/recolher.
+- [ ] Confirmar que a borda existe somente no contêiner da pesquisa, não no input, incluindo foco e foco visível.
+- [ ] Abrir o Estúdio de Aparência pelo submenu nativo e confirmar que não ocorre o erro de opções congeladas/minWidth.
