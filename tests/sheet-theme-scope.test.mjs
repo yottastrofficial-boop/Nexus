@@ -153,7 +153,7 @@ console.log("NEXUS sheet theme scope: OK");
 // --- legacy light-theme rules must not hard-code colors (they would ignore custom profiles) ---
 {
   const legacy = read("../styles/nexus-v1.0.0.css").replace(/\/\*[\s\S]*?\*\//g, "");
-  const lightRules = [...legacy.matchAll(/([^{}]*data-theme="color-yellow"[^{}]*)\{([^{}]*)\}/g)];
+  const lightRules = [...legacy.matchAll(/([^{}]*data-theme="light"[^{}]*)\{([^{}]*)\}/g)];
   assert.ok(lightRules.length >= 4, "The legacy light-theme rules must still exist.");
   for (const [, selector, body] of lightRules) {
     for (const declaration of body.split(";").filter(part => /^\s*(color|background|border-color)\s*:/.test(part))) {
