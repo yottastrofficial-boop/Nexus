@@ -1,10 +1,10 @@
-## Atualização em revisão — 1.0.0.158
+## Atualização em revisão — 1.0.0.159
 
-A candidata 1.0.0.158 reorganiza a Biblioteca por domínio (Campanha, Sistema e Sistema +), migra Temas e Fontes para Sistema/Aparência e corrige a cópia das opções congeladas do Estúdio. A versão candidata aguarda validação automatizada e publicação pelo workflow oficial; a verificação visual/funcional no Foundry VTT 14 permanece manual.
+A candidata 1.0.0.159 transforma a Biblioteca em um espaço de trabalho: a raiz mostra Campanha, Sistema e atalhos, sem despejar o catálogo inteiro; Sistema + deixa de ser uma pasta padrão. A migração v5 protege pastas do sistema, amplia operações do Explorer em seleção múltipla, permite roteamento de recursos de módulos para IDs canônicos, classifica Actors recém-criados por tipo e corrige a largura da pesquisa. A correção do Estúdio recebe cobertura para opções herdadas congeladas. Testes automatizados e pacote serão confirmados pelo workflow; validação real no Foundry VTT 14 continua manual.
 
-## Versão candidata — 1.0.0.158
+## Versão candidata — 1.0.0.159
 
-**Versão 1.0.0.158** é a candidata preparada nesta revisão. A versão 1.0.0.157 permanece a release estável instalada pelo manifesto até o workflow confirmar o pacote `nexus.zip` da 1.0.0.158.
+**Versão 1.0.0.159** é a candidata preparada nesta revisão. A versão 1.0.0.158 permanece a release estável instalada pelo manifesto até o workflow confirmar o pacote `nexus.zip` da 1.0.0.159.
 
 ## Atualização publicada — 1.0.0.155
 

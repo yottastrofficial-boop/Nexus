@@ -89,11 +89,11 @@ test("folder appearance is rendered as a validated icon accent and universal gro
   assert.match(application, /setLibraryFolderCollapsed/);
   assert.doesNotMatch(application, /data-library-folders-expand-all|data-library-folders-collapse-all/);
   assert.doesNotMatch(template, /data-library-folders-expand-all|data-library-folders-collapse-all/);
-  assert.match(application, /baseTaxonomyVersion < 4/);
+  assert.match(application, /baseTaxonomyVersion < 5/);
   assert.match(application, /new Set\(normalizeLibraryPreferences\(this\._getPreferences\(\)\)\.collapsedFolders\)/);
   assert.match(template, /Conjuntos/);
   assert.match(explorer, /Conjuntos/);
-  assert.match(libraryArchitecture, /baseTaxonomyVersion: 4/);
+  assert.match(libraryArchitecture, /baseTaxonomyVersion: 5/);
   assert.match(libraryArchitecture, /nenhum recurso é ativado ou inserido automaticamente/i);
 });
 

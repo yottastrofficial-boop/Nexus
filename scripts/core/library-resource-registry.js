@@ -170,6 +170,7 @@ function normalizeResource(raw, providerId, defaultOrigin = providerId) {
     fontFamily: cleanText(raw.fontFamily, 180),
     themePreview: normalizeThemePreview(raw.themePreview),
     folder: cleanText(raw.folder, 160),
+    libraryFolderId: cleanText(raw.libraryFolderId ?? raw.defaultFolderId, 64),
     sizeBytes: Number.isFinite(Number(raw.sizeBytes ?? raw.size)) && Number(raw.sizeBytes ?? raw.size) >= 0 ? Number(raw.sizeBytes ?? raw.size) : null,
     modifiedAt: cleanText(raw.modifiedAt ?? raw.updatedAt ?? raw.lastModified, 40),
     origin: cleanText(raw.origin, 48) || defaultOrigin,
@@ -231,9 +232,11 @@ export function createLibraryResourceRegistry() {
     compendiumIds = [],
     references = [],
     tags = [],
-    origin = "all"
+    origin = "all",
+    libraryFolderId = ""
   } = {}) => {
     const search = cleanText(query, 240);
+    const requestedLibraryFolderId = cleanText(libraryFolderId, 64);
     const requestedKind = cleanText(kind, 48) || "all";
     const requestedType = cleanText(type, 64) || "all";
     const pageSize = safeLimit(limit);
@@ -244,7 +247,7 @@ export function createLibraryResourceRegistry() {
       : [];
     const selected = [...providers.values()].filter(provider =>
       (source === "all" || provider.id === source) &&
-      (!normalizedReferences.length || normalizedReferences.some(reference => reference.providerId === provider.id))
+      (requestedLibraryFolderId || !normalizedReferences.length || normalizedReferences.some(reference => reference.providerId === provider.id))
     );
     const results = await Promise.all(selected.map(async provider => {
       try {
@@ -257,7 +260,8 @@ export function createLibraryResourceRegistry() {
           compendiumIds: Array.isArray(compendiumIds) ? compendiumIds.slice(0, 32).map(String) : [],
           ids: normalizedReferences.filter(reference => reference.providerId === provider.id).map(reference => String(reference.id)),
           tags: normalizedTags,
-          origin
+          origin,
+          libraryFolderId: requestedLibraryFolderId
         });
         const rawItems = Array.isArray(page) ? page : page?.items;
         if (!Array.isArray(rawItems)) throw new Error("O provedor não retornou uma lista de recursos.");
@@ -266,6 +270,7 @@ export function createLibraryResourceRegistry() {
           (requestedType === "all" || item.type === requestedType) &&
           (!normalizedTags.length || normalizedTags.every(tag => item.tags.some(value => value.toLocaleLowerCase() === tag))) &&
           (origin === "all" || item.origin === origin) &&
+          (!requestedLibraryFolderId || normalizedReferences.some(reference => reference.providerId === provider.id && reference.id === item.id) || item.libraryFolderId === requestedLibraryFolderId) &&
           matchesText(item, search)
         );
         return {
@@ -492,10 +497,13 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
     }
   });
 
-  const list = async ({ query = "", kind = "all", type = "all", limit = 30, cursor = 0, ids = [], tags = [], origin = "all" } = {}) => {
+  const list = async ({ query = "", kind = "all", type = "all", limit = 30, cursor = 0, ids = [], tags = [], origin = "all", libraryFolderId = "" } = {}) => {
+    const requestedIds = new Set(Array.isArray(ids) ? ids.map(String).slice(0, 500) : []);
+    if (libraryFolderId && !requestedIds.size) {
+      return { items: [], total: 0, hasMore: false, nextCursor: null };
+    }
     const resources = await getMetadata();
     const search = cleanText(query, 240);
-    const requestedIds = new Set(Array.isArray(ids) ? ids.map(String).slice(0, 500) : []);
     const requestedTags = Array.isArray(tags) ? tags.map(value => String(value).toLocaleLowerCase()) : [];
     const filtered = resources.filter(resource =>
       (!requestedIds.size || requestedIds.has(resource.id)) &&
@@ -719,7 +727,8 @@ export function createFoundryLibraryProvider({ documentBridge } = {}) {
     compendiumIds = [],
     ids = [],
     tags = [],
-    origin = "all"
+    origin = "all",
+    libraryFolderId = ""
   } = {}) => {
     if (kind !== "all" && kind !== "document") {
       return { items: [], total: 0, hasMore: false, nextCursor: null };
@@ -727,6 +736,7 @@ export function createFoundryLibraryProvider({ documentBridge } = {}) {
     const validTypes = new Set(Object.keys(documentBridge.types ?? {}));
     const requestedType = type === "all" || !validTypes.has(type) ? "all" : type;
     const requestedIds = [...new Set(Array.isArray(ids) ? ids.map(String).filter(Boolean).slice(0, 500) : [])];
+    if (libraryFolderId && !requestedIds.length) return { items: [], total: 0, hasMore: false, nextCursor: null };
 
     if (requestedIds.length) {
       const requestedTags = Array.isArray(tags) ? tags.map(value => String(value).toLocaleLowerCase()) : [];

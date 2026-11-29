@@ -7,6 +7,8 @@ const designSystem = readFileSync(new URL("../styles/nexus-design-system.css", i
 const libraryUiContract = designSystem;
 const libraryTemplate = readFileSync(new URL("../templates/library/library.hbs", import.meta.url), "utf8");
 const libraryApplication = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
+const libraryPreferences = readFileSync(new URL("../scripts/core/library-preferences.js", import.meta.url), "utf8");
+const resourceRegistry = readFileSync(new URL("../scripts/core/library-resource-registry.js", import.meta.url), "utf8");
 const catalogExplorer = readFileSync(new URL("../scripts/library/catalog-explorer.js", import.meta.url), "utf8");
 const themeInspector = readFileSync(new URL("../scripts/library/theme-inspector.js", import.meta.url), "utf8");
 const previewRenderer = readFileSync(new URL("../scripts/library/preview-renderer.js", import.meta.url), "utf8");
@@ -42,10 +44,23 @@ assert.match(designSystem, /:focus-visible/,
 
 assert.doesNotMatch(libraryTemplate, /data-library-folders-expand-all|data-library-folders-collapse-all/,
   "The folder tree must not expose global expand/collapse controls.");
-assert.ok(libraryApplication.includes("baseTaxonomyVersion < 4"),
+assert.ok(libraryApplication.includes("baseTaxonomyVersion < 5"),
   "Initialized users must receive versioned folder taxonomy migrations.");
 assert.ok(catalogExplorer.includes("folderId === currentFolder"),
   "Folder contents must use direct assignment, not recursive ancestor aggregation.");
+assert.ok(catalogExplorer.includes("rootShortcutKeys") && catalogExplorer.includes("currentQuery ? null : rootShortcutKeys"),
+  "The Library root must show only its folders and root shortcuts unless a global search is active.");
+assert.ok(catalogExplorer.includes("libraryFolderId: currentFolder") && resourceRegistry.includes("libraryFolderId: requestedLibraryFolderId"),
+  "Module resources must be able to target a canonical Library folder by stable ID.");
+assert.ok(!libraryPreferences.includes('["sistema-mais", "Sistema +", [') && !libraryPreferences.includes('["atores-recursos-visuais", "Recursos visuais", []]'),
+  "Sistema + and Actor visual assets must not be seeded as default folders.");
+assert.ok(libraryPreferences.includes("if (folder.isDefault) throw new Error") &&
+  libraryPreferences.includes("removeLibraryResourceReferences"),
+  "Default folders must be protected in the preference layer and resource deletion must clean all references.");
+assert.ok(catalogExplorer.includes("getSelectedResources") && libraryApplication.includes("getSelectedResourceEntries") &&
+  libraryApplication.includes("pasteClipboardInto") && libraryApplication.includes("selectAllVisible") &&
+  libraryApplication.includes('event.key === "Delete"'),
+  "Explorer commands must operate on multi-selection and expose keyboard shortcuts.");
 assert.ok(catalogExplorer.includes("createLibraryResourceDragPayload"),
   "A selected multi-item drag must carry all selected resources.");
 assert.match(libraryTemplate, /data-library-clear-search/,
@@ -236,6 +251,8 @@ assert.ok(catalogExplorer.includes("nexus-library-theme-window-preview") &&
   "Theme cards must use the shared, token-driven mini-interface preview.");
 assert.ok(libraryUiContract.includes("input.nexus-library-search:focus") && libraryUiContract.includes("border:0!important"),
   "The search input must not draw a second border inside its single wrapper.");
+assert.ok(libraryUiContract.includes("width:100%!important; min-width:0!important; max-width:none!important; height:32px!important"),
+  "The search input must occupy the available grid track instead of collapsing to zero width.");
 assert.ok(libraryApplication.includes("button.append(textNode)") &&
   !libraryApplication.includes("button.append(icon, textNode)") &&
   libraryApplication.includes('separator.textContent = "/"') &&

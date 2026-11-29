@@ -5,7 +5,7 @@
  * about Actor sheets, Canvas components, or the persistence implementation.
  * The caller supplies the registry and user-preference callbacks.
  */
-import { toggleLibraryCollectionResource } from "../core/library-preferences.js";
+import { toggleLibraryCollectionResource, removeLibraryResourceReferences } from "../core/library-preferences.js";
 import { getLibraryDesignProfilePreviewModel } from "./theme-inspector.js";
 import { createLibraryPreviewFrame, getLibraryPreviewRenderer } from "./preview-renderer.js";
 
@@ -1158,14 +1158,20 @@ export function createLibraryCatalogExplorer({
 
   const renderResourceCard = (resource, preferences) => {
     const key = resourceKey(resource);
+    const shortcut = currentSmartView === "all" && !currentQuery
+      ? preferences.shortcuts.find(item => item.resourceKey === key && item.folderId === currentFolder
+        && preferences.assignments[key] !== currentFolder)
+      : null;
+    const displayName = shortcut?.name || resource.name;
     const card = makeElement("article", "nexus-library-generic-card");
     card.dataset.libraryResourceKey = key;
+    if (shortcut) card.dataset.libraryShortcutId = shortcut.id;
     card.dataset.libraryReference = JSON.stringify(resource.reference ?? {});
     const select = makeElement("button", "nexus-library-generic-item");
     select.type = "button";
     select.dataset.libraryResource = resource.id;
     select.dataset.libraryProvider = resource.providerId;
-    select.setAttribute("aria-label", `${resource.name}, ${resource.type}`);
+    select.setAttribute("aria-label", `${displayName}, ${resource.type}`);
     select.classList.toggle("is-selected", selectedResourceKeys.has(key));
     select.setAttribute("aria-pressed", String(selectedResourceKeys.has(key)));
 
@@ -1216,7 +1222,7 @@ export function createLibraryCatalogExplorer({
       preview.append(icon);
     }
 
-    const name = makeElement("strong", "nexus-library-card-name", resource.name);
+    const name = makeElement("strong", "nexus-library-card-name", displayName);
     const nameCell = makeElement("span", "nexus-library-list-name-cell");
     const listPreview = preview.cloneNode(true);
     const listImage = listPreview.querySelector("img");
@@ -1692,17 +1698,7 @@ export function createLibraryCatalogExplorer({
         try {
           await registry.executeAction(action.id, resource.reference, resource);
           if (action.id === "delete") {
-            await savePreferences(current => {
-              const assignments = { ...current.assignments };
-              delete assignments[key];
-              return {
-                ...current,
-                assignments,
-                favorites: current.favorites.filter(item => item !== key),
-                recent: current.recent.filter(item => item !== key),
-                collections: current.collections.map(collection => ({ ...collection, resources: collection.resources.filter(item => item !== key) }))
-              };
-            });
+            await savePreferences(current => removeLibraryResourceReferences(current, [key]));
           }
           await render();
         } catch (error) {
@@ -1791,6 +1787,12 @@ export function createLibraryCatalogExplorer({
     container.dataset.viewMode = currentViewMode;
     container.dataset.cardSize = currentCardSize;
     const preferences = getPreferences();
+    const isFolderListing = currentSmartView === "all" && Boolean(currentFolder) && !folderFilter;
+    const folderResourceKeys = isFolderListing ? [...new Set([
+      ...Object.entries(preferences.assignments).filter(([, folderId]) => folderId === currentFolder).map(([key]) => key),
+      ...preferences.shortcuts.filter(shortcut => shortcut.folderId === currentFolder).map(shortcut => shortcut.resourceKey)
+    ])] : [];
+    const rootShortcutKeys = preferences.shortcuts.filter(shortcut => !shortcut.folderId).map(shortcut => shortcut.resourceKey);
     const smartKeys = currentSmartView === "favorites"
       ? preferences.favorites
       : currentSmartView === "recent"
@@ -1800,14 +1802,39 @@ export function createLibraryCatalogExplorer({
           : currentSmartView === "shortcut"
             ? [preferences.shortcuts.find(shortcut => shortcut.id === currentCollectionId)?.resourceKey].filter(Boolean)
             : currentFolder
-              ? folderFilter ? null : (() => {
-                // Explorer semantics: only direct assignments belong to this folder.
-                // Child folders are rendered separately; their resources are not duplicated here.
-                return Object.entries(preferences.assignments).filter(([, folderId]) => folderId === currentFolder).map(([key]) => key);
-              })()
-              : null;
+              ? null
+              : currentQuery ? null : rootShortcutKeys;
     let page;
-    if (smartKeys) {
+    if (isFolderListing) {
+      const references = folderResourceKeys.map(key => {
+        const reference = getLibraryCatalogPreferenceReference(key);
+        return reference ? { providerId: reference.providerId, id: reference.id } : null;
+      }).filter(Boolean);
+      try {
+        page = await registry.list({
+          query: currentQuery,
+          kind: currentKind,
+          type: currentType,
+          limit: PAGE_SIZE,
+          cursor,
+          compendiumIds: currentCompendiumIds,
+          tags: currentTag === "all" ? [] : [currentTag],
+          origin: currentOrigin,
+          references,
+          libraryFolderId: currentFolder
+        });
+        const shortcutKeys = new Set(preferences.shortcuts.filter(shortcut => shortcut.folderId === currentFolder).map(shortcut => shortcut.resourceKey));
+        page.items = page.items.filter(resource => {
+          const key = resourceKey(resource);
+          const assignedFolder = preferences.assignments[key];
+          return assignedFolder === currentFolder || shortcutKeys.has(key) || (!assignedFolder && resource.libraryFolderId === currentFolder);
+        });
+        page.items = [...new Map(page.items.map(resource => [resourceKey(resource), resource])).values()];
+        if (!page.hasMore) page.total = page.items.length;
+      } catch (error) {
+        page = { items: [], total: 0, hasMore: false, cursor: {}, errors: [{ message: String(error?.message ?? error) }] };
+      }
+    } else if (smartKeys) {
       try {
         page = await resolveLibrarySmartViewPage({
           registry,
@@ -2135,6 +2162,29 @@ export function createLibraryCatalogExplorer({
   return Object.freeze({
     render,
     dispose,
-    getState: () => Object.freeze({ cursor, hasMore, count: currentResources.length })
+    getState: () => Object.freeze({ cursor, hasMore, count: currentResources.length }),
+    getSelectedResources: () => currentResources.filter(resource => selectedResourceKeys.has(resourceKey(resource))),
+    getSelectedResourceEntries: () => currentResources.filter(resource => selectedResourceKeys.has(resourceKey(resource))).map(resource => {
+      const key = resourceKey(resource);
+      const card = [...container.querySelectorAll("[data-library-resource-key]")].find(item => item.dataset.libraryResourceKey === key);
+      return { resource, shortcutId: card?.dataset.libraryShortcutId ?? "" };
+    }),
+    selectAllVisible: () => {
+      selectedResourceKeys.clear();
+      for (const resource of currentResources) selectedResourceKeys.add(resourceKey(resource));
+      container.querySelectorAll("[data-library-resource]").forEach(item => {
+        const key = item.closest("[data-library-resource-key]")?.dataset.libraryResourceKey;
+        const active = Boolean(key && selectedResourceKeys.has(key));
+        item.classList.toggle("is-selected", active);
+        item.setAttribute("aria-pressed", String(active));
+      });
+      if (selectedResourceKeys.size) {
+        detailRequestVersion++;
+        detail.dataset.selectedProvider = "";
+        detail.dataset.selectedResource = "";
+        detail.replaceChildren(makeElement("p", "nexus-library-detail-placeholder", `${selectedResourceKeys.size} selecionado(s).`));
+      }
+      return selectedResourceKeys.size;
+    }
   });
 }
