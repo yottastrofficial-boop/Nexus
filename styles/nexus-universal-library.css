@@ -4028,3 +4028,25 @@ html.nexus-design-system .nexus-library-folder-tree-actions button:focus-visible
   color: var(--nexus-panel-text, #edf0f6);
   background: var(--nexus-panel-hover, #ffffff12);
 }
+
+
+/* Compact Windows-style shortcut indicator; shortcuts remain ordinary catalog cards. */
+.nexus-library-generic-card.is-library-shortcut { position: relative; }
+.nexus-library-shortcut-badge {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border: 1px solid var(--nexus-border-color, currentColor);
+  border-radius: 3px;
+  background: var(--nexus-panel-background, Canvas);
+  color: var(--nexus-accent-color, currentColor);
+  font-size: 9px;
+  line-height: 1;
+  pointer-events: none;
+  opacity: .9;
+}
+.nexus-library-shortcut-badge i { font-size: inherit; }
