@@ -5,6 +5,14 @@
 - Reduz a identificação de atalhos a um único ícone de vínculo no canto inferior direito, no estilo do Explorador do Windows.
 - Mantém a remoção de atalhos no menu de contexto e no comando Excluir, sempre preservando o recurso original.
 
+## Em revisão — Biblioteca modular e transferência de grupos
+
+- Expõe `game.nexus.library.registerModule()` e `getModules()` para que módulos futuros contribuam com provedores e adaptadores de transferência na Biblioteca Universal.
+- Cria uma pasta por módulo em Sistema → Módulos, com subpastas declaradas ou descobertas por `folderPath`; recursos continuam sob responsabilidade do módulo.
+- Permite arrastar grupos salvos da Biblioteca para o Canvas, recriando IDs e respeitando a posição de soltura.
+- Reduz o indicador de atalho a uma pequena seta ↗ no canto inferior direito, sem texto ou botão de vínculo.
+- Adiciona testes de contrato para registro de módulos, pastas e inserção de grupos. CI e validação manual no Foundry VTT 14 são gates; manifesto e versão estável não são alterados nesta etapa.
+
 ## 1.0.0.160 — Correção de localização da Biblioteca e Estúdio
 
 - Corrige a abertura do Estúdio pelo menu do Foundry: opções de janela injetadas pelo submenu são descartadas, e o Estúdio usa geometria própria mutável.

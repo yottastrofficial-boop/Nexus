@@ -200,10 +200,11 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         if (!raw) return;
         let payload;
         try { payload = JSON.parse(raw); } catch { return; }
-        // Only personal component definitions are inserted into the Canvas in
-        // this first adapter. Native Foundry Documents keep their native drop
-        // workflow and all other Library resource types remain non-destructive.
-        if (payload?.providerId !== "nexus-library" || payload.collection !== "components" || !payload.entryId) return;
+        // Personal components and saved compositions are inserted as fresh
+        // Canvas instances. Native Foundry Documents keep their native drop
+        // workflow; other Library resources remain non-destructive.
+        if (payload?.providerId !== "nexus-library" ||
+          !["components", "groups"].includes(payload.collection) || !payload.entryId) return;
         event.preventDefault();
         event.stopPropagation();
         canvas.classList.remove("nexus-library-drop-target");
@@ -216,11 +217,17 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
             x: Math.max(0, (event.clientX - rect.left) * scaleX),
             y: Math.max(0, (event.clientY - rect.top) * scaleY)
           };
-          const inserted = await sheet._addSavedLibraryComponent(payload.entryId, {}, position);
-          if (!inserted) globalThis.ui?.notifications?.warn?.("Este componente não está mais disponível na sua Biblioteca.");
+          const inserted = payload.collection === "groups"
+            ? await sheet._addSavedGroupToCanvas(payload.entryId, {}, position)
+            : await sheet._addSavedLibraryComponent(payload.entryId, {}, position);
+          if (!inserted) globalThis.ui?.notifications?.warn?.(
+            payload.collection === "groups"
+              ? "Este grupo não está mais disponível na sua Biblioteca."
+              : "Este componente não está mais disponível na sua Biblioteca."
+          );
         } catch (error) {
           console.error("NEXUS | Falha ao inserir recurso da Biblioteca no Canvas.", error);
-          globalThis.ui?.notifications?.error?.("Não foi possível inserir este componente no Canvas.");
+          globalThis.ui?.notifications?.error?.("Não foi possível inserir este recurso no Canvas.");
         }
       });
     }

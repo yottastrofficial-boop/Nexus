@@ -60,11 +60,12 @@ assert.ok(libraryPreferences.includes("if (folder.isDefault) throw new Error") &
   libraryPreferences.includes("removeLibraryResourceReferences"),
   "Default folders must be protected in the preference layer and resource deletion must clean all references.");
 assert.ok(catalogExplorer.includes("nexus-library-shortcut-badge") &&
-  catalogExplorer.includes('fa-solid fa-link') &&
+  catalogExplorer.includes('"↗"') &&
+  !catalogExplorer.includes("fa-solid fa-link") &&
   !catalogExplorer.includes("nexus-library-shortcut-remove") &&
   libraryApplication.includes("Remover atalho") &&
   libraryApplication.includes("removeLibraryShortcut"),
-  "Shortcuts must use one Explorer-style link glyph and remain removable without deleting their source.");
+  "Shortcuts must use one compact Windows-style arrow and remain removable without deleting their source.");
 assert.ok(catalogExplorer.includes("getSelectedResources") && libraryApplication.includes("getSelectedResourceEntries") &&
   libraryApplication.includes("pasteClipboardInto") && libraryApplication.includes("selectAllVisible") &&
   libraryApplication.includes('event.key === "Delete"'),
