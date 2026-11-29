@@ -31,11 +31,11 @@ export function createLibraryBackupService({
     const builtinThemeIds = new Set(Object.keys(themePalettes ?? {}));
     const makeEntryId = (collection, index) => String(createId(collection, index));
 
-    for (const collection of ["components", "groups", "layouts", "templates", "media", "styles", "properties", "rules", "behaviors", "functions"]) {
+    for (const collection of ["components", "groups", "cards", "layouts", "templates", "media", "styles", "properties", "rules", "behaviors", "functions"]) {
       const entries = Array.isArray(data[collection]) ? data[collection] : [];
       store.collections[collection] = entries.map((entry, index) => {
         const copy = structuredClone(entry);
-        if (["components", "groups", "layouts"].includes(collection)) copy.id = makeEntryId(collection, index);
+        if (["components", "groups", "cards", "layouts"].includes(collection)) copy.id = makeEntryId(collection, index);
         else copy.id = String(copy.id ?? makeEntryId(collection, index));
         return copy;
       });
@@ -124,6 +124,7 @@ export function createLibraryBackupService({
       name: "Biblioteca NEXUS",
       components: store.collections.components,
       groups: store.collections.groups,
+      cards: store.collections.cards,
       layouts: store.collections.layouts,
       assets: [
         ...(Array.isArray(catalog.assets) ? catalog.assets : []),
