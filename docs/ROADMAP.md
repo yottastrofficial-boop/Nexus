@@ -3,7 +3,7 @@
 - Reinicia o catálogo com o padrão NEXUS, sete temas cromáticos e quatro temas de estilo.
 - Cria Fantasia Medieval, Horror Cósmico, Herói e Cyberpunk mantendo estrutura e comportamento dos componentes.
 - Reduz as opções de fonte às famílias padrão do NEXUS e do sistema.
-- Perfis antigos são normalizados para o padrão NEXUS; perfis antigos da Biblioteca e fontes importadas legadas deixam de aparecer no catálogo, sem exclusão silenciosa de dados persistidos.
+- Perfis ativos antigos são normalizados para o padrão NEXUS; na primeira abertura da Biblioteca, perfis salvos antigos e fontes importadas são removidos uma única vez da biblioteca pessoal de cada usuário, preservando estilos que não sejam fontes.
 - Inspector de temas apresenta uma amostra CSS simples; edição avançada continua no Estúdio de Aparência, com CSS validado e escopado.
 - Cards em grade deixam de exibir o botão estrela; favoritos continuam disponíveis na Lista e no Inspector.
 - Validação visual no Foundry VTT 14 permanece pendente até execução manual.
