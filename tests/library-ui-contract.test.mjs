@@ -63,7 +63,8 @@ assert.ok(catalogExplorer.includes("nexus-library-shortcut-badge") &&
   catalogExplorer.includes('fa-solid fa-arrow-up-right-from-square') &&
   !catalogExplorer.includes("nexus-library-shortcut-remove") &&
   libraryApplication.includes("Remover atalho") &&
-  libraryApplication.includes("removeLibraryShortcut") &&\n  !libraryTemplate.includes("data-library-app-shortcuts"),
+  libraryApplication.includes("removeLibraryShortcut") &&
+  !libraryTemplate.includes("data-library-app-shortcuts"),
   "Shortcuts must use one Explorer-style link glyph and remain removable without deleting their source.");
 assert.ok(catalogExplorer.includes("getSelectedResources") && libraryApplication.includes("getSelectedResourceEntries") &&
   libraryApplication.includes("pasteClipboardInto") && libraryApplication.includes("selectAllVisible") &&
