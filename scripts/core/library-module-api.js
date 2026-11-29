@@ -9,11 +9,19 @@ const MODULE_ID_PATTERN = /^[a-z][a-z0-9-]{1,35}$/;
 const cleanText = (value, limit = 80) => String(value ?? "").trim().slice(0, limit);
 
 function normalizeModuleId(value) {
-  const id = cleanText(value, 36).toLowerCase();
-  if (!MODULE_ID_PATTERN.test(id)) {
+  const id = String(value ?? "").trim().toLowerCase();
+  if (id.length > 36 || !MODULE_ID_PATTERN.test(id)) {
     throw new TypeError("O módulo precisa de um ID estável em formato kebab-case (2–36 caracteres).");
   }
   return id;
+}
+
+function namespacedAdapterId(moduleId, adapter) {
+  const adapterId = cleanText(adapter?.id, 12).toLowerCase();
+  if (!/^[a-z][a-z0-9._-]{1,11}$/i.test(adapterId)) {
+    throw new TypeError("Cada adaptador do módulo precisa de um ID curto e estável (2–12 caracteres).");
+  }
+  return "module." + moduleId + "." + adapterId;
 }
 
 function normalizeFolderPath(value) {
@@ -170,7 +178,7 @@ export function createLibraryModuleApi({ library, getUser } = {}) {
     const removers = [typeof providerRegistration === "function" ? providerRegistration : null].filter(Boolean);
     try {
       for (const adapter of Array.isArray(descriptor.sourceAdapters) ? descriptor.sourceAdapters : []) {
-        const id = "module." + moduleId + "." + cleanText(adapter?.id, 32);
+        const id = namespacedAdapterId(moduleId, adapter);
         const unregister = library.registerSourceAdapter?.({
           ...adapter,
           id,
@@ -180,7 +188,7 @@ export function createLibraryModuleApi({ library, getUser } = {}) {
         if (typeof unregister === "function") removers.push(unregister);
       }
       for (const adapter of Array.isArray(descriptor.destinationAdapters) ? descriptor.destinationAdapters : []) {
-        const id = "module." + moduleId + "." + cleanText(adapter?.id, 32);
+        const id = namespacedAdapterId(moduleId, adapter);
         const unregister = library.registerDestinationAdapter?.({
           ...adapter,
           id,
