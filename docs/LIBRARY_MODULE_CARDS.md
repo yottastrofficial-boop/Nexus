@@ -8,7 +8,7 @@ Os cards de módulos usam a coleção persistente `moduleCards` do armazenamento
 
 ## Registro de módulo
 
-O módulo registra uma identidade estável e seus tipos de card durante a inicialização. Cada tipo pode fornecer um callback `insert` para integrar o card à ficha NEXUS.
+O módulo registra uma identidade estável e seus tipos de card durante a inicialização. Cada tipo pode fornecer um callback `insert` para integrar o card à ficha NEXUS. O contrato modular aceita categorias de regras e personagem como magia, habilidade, regra, traço, característica, efeito, talento, condição e recurso; módulos registram subtipos com prefixos compatíveis.
 
 ```js
 Hooks.once("ready", async () => {
