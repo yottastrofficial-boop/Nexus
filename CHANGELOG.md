@@ -1,3 +1,12 @@
+## 1.0.0.158 — Biblioteca organizada por domínio
+
+- Substitui a taxonomia rasa por três raízes: Campanha, Sistema e Sistema +; Favoritos e Recentes permanecem como visões.
+- Organiza Atores, Itens, Registros, Mídias e Outros sob Campanha, incluindo categorias previstas para Animações e Efeitos.
+- Move Temas e Fontes para Sistema/Aparência, mantendo seus identificadores e redirecionando atribuições antigas sem duplicar recursos.
+- Mantém Componentes, Composições, Layouts, Modelos e Lógica sob Sistema; cria a área inicial de Módulos em Sistema +.
+- Amplia a migração versionada para v4, preservando favoritos, recentes, Conjuntos, atalhos e pastas pessoais.
+- Corrige a clonagem de opções do Estúdio para normalizar objetos congelados mesmo quando possuem protótipos personalizados; amplia o teste de regressão.
+
 ## 1.0.0.157 — Biblioteca mais próxima de um explorador de arquivos
 
 - Corrige a taxonomia inicial e migração de pastas: Assets globais, Fontes, Temas e subpastas iniciais de Macros.
