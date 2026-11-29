@@ -1448,9 +1448,8 @@ export function createLibraryApplicationClass({
           ...(() => {
             const library = globalThis.game?.nexus?.library;
             if (!reference.providerId || !library?.canExportCard?.(reference.providerId)) return [];
-            const selected = this._explorer?.getSelectedResourceEntries?.().find(entry =>
-              entry.resourceKey === resourceKey || getLibraryCatalogResourceKey(entry.resource) === resourceKey);
-            return [{ label: "Exportar card do módulo", action: () => exportModuleResourceCard(reference, selected?.resource) }];
+            const resource = this._explorer?.getResource?.(resourceKey);
+            return [{ label: "Exportar card do módulo", action: () => exportModuleResourceCard(reference, resource) }];
           })(),
           { label: "Recortar", action: () => setClipboard("move") },
           { label: "Criar atalho", disabled: Boolean(card.dataset.libraryShortcutId), action: async () => {
