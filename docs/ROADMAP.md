@@ -1,3 +1,10 @@
+## 1.0.0.161 — Correção da regressão da Biblioteca e do Estúdio
+
+- Copia páginas imutáveis do registro para uma visão local mutável antes de aplicar filtros de pasta, corrigindo o erro de consulta.
+- Usa somente um ícone de vínculo no canto inferior direito dos atalhos; remoção fica no menu de contexto/Excluir.
+- Simplifica os defaults do Estúdio e remove minWidth/minHeight que estavam envolvidos na falha de abertura pelo submenu.
+- CI e pacote são gates; teste de uso real no Foundry VTT 14.360 permanece manual.
+
 ## 1.0.0.160 — Correção de localização da Biblioteca e Estúdio
 
 - Corrige a abertura do Estúdio ignorando opções congeladas fornecidas pelo submenu.
