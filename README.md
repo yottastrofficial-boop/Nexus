@@ -6,6 +6,10 @@ A revisão corrige a passagem de opções congeladas ao Estúdio, implementa des
 
 **Versão 1.0.0.160** é a candidata preparada nesta revisão. A versão 1.0.0.159 permanece estável no manifesto até o workflow confirmar o pacote `nexus.zip` da 1.0.0.160.
 
+## Atualização publicada — 1.0.0.159
+
+**Versão 1.0.0.159** é a release estável anterior e permanece disponível pelo manifesto enquanto a candidata 1.0.0.160 passa pelos gates automatizados e pela publicação oficial.
+
 ## Atualização publicada — 1.0.0.155
 
 A revisão isola o palco escalonado das regras CSS legadas, protege as famílias tipográficas dos espécimes, unifica a resolução entre Grid e Inspector e distingue carregamento confirmado de fallback possível. Conteúdo importado continua inerte; não são adicionadas dependências externas.
