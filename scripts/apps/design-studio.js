@@ -15,9 +15,23 @@ import {
 import { DESIGN_THEME_CHOICES } from "../core/design-constants.js";
 import { validateDesignCss } from "../core/design-custom-css.js";
 
-const clone = value => globalThis.foundry?.utils?.deepClone
-  ? globalThis.foundry.utils.deepClone(value)
-  : JSON.parse(JSON.stringify(value));
+// Foundry's deepClone may preserve non-extensible descriptors on frozen
+// submenu options. ApplicationV2 mutates its merged position object, so clone
+// plain configuration trees into fresh writable objects before passing them on.
+const clone = value => {
+  if (Array.isArray(value)) return value.map(clone);
+  if (value && typeof value === "object") {
+    const prototype = Object.getPrototypeOf(value);
+    if (prototype === Object.prototype || prototype === null) {
+      const mutable = Object.create(prototype);
+      for (const [key, nested] of Object.entries(value)) mutable[key] = clone(nested);
+      return mutable;
+    }
+  }
+  return globalThis.foundry?.utils?.deepClone
+    ? globalThis.foundry.utils.deepClone(value)
+    : value;
+};
 
 function setPath(target, path, value) {
   const parts = String(path).split(".");
@@ -53,7 +67,7 @@ export function createDesignStudioApplicationClass({
   const BaseApplication = HandlebarsApplicationMixin(ApplicationV2);
   // ApplicationV2 mutates nested position options during construction. Foundry's
   // submenu can pass frozen option objects, so clone inherited defaults first.
-  const inheritedOptions = clone(ApplicationV2.DEFAULT_OPTIONS ?? {});
+  const inheritedOptions = clone(BaseApplication.DEFAULT_OPTIONS ?? ApplicationV2.DEFAULT_OPTIONS ?? {});
   const defaultOptions = {
     ...inheritedOptions,
     id: "nexus-design-studio",

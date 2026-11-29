@@ -27,6 +27,10 @@ class FakeApplicationV2 {
 }
 
 const HandlebarsApplicationMixin = Base => class extends Base {};
+// Simulate a Foundry clone helper that returns frozen data instead of a
+// fresh mutable tree. ApplicationV2 must never receive those frozen branches.
+globalThis.foundry = { utils: { deepClone: value => deepFreeze(value) } };
+
 const design = {
   getProfile: () => ({ preset: "nexus-dark" }),
   saveProfile: async () => true,
@@ -46,8 +50,10 @@ const frozenMenuOptions = deepFreeze({
 
 assert.doesNotThrow(() => new NexusDesignStudio(frozenMenuOptions));
 const instance = new NexusDesignStudio(frozenMenuOptions);
+assert.equal(Object.isFrozen(instance.options.position), false);
 assert.equal(instance.options.position.minWidth, 200);
 assert.equal(instance.options.position.width, 1024);
+assert.equal(Object.isFrozen(instance.options.window), false);
 assert.notEqual(instance.options.window, frozenMenuOptions.window,
   "Nested submenu options must be deeply cloned before ApplicationV2 mutates them.");
 const firstDefaults = NexusDesignStudio.DEFAULT_OPTIONS;
@@ -59,4 +65,5 @@ assert.equal(NexusDesignStudio.DEFAULT_OPTIONS.position.minWidth, 360);
 assert.equal(NexusDesignStudio.DEFAULT_OPTIONS.position.minHeight, 420);
 assert.equal(NexusDesignStudio.DEFAULT_OPTIONS.position.width, 1100);
 assert.equal(NexusDesignStudio.DEFAULT_OPTIONS.position.height, 760);
+delete globalThis.foundry;
 console.log("Design Studio accepts frozen Foundry submenu options.");
