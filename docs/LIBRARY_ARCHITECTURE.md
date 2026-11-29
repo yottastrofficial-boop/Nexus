@@ -182,7 +182,7 @@ A migração:
 - mantém pastas pessoais descendentes ligadas ao destino semântico correspondente sempre que o pai padrão antigo é consolidado;
 - é idempotente e só avança a versão após montar a estrutura e remapear as referências em memória.
 
-A árvore inicial é uma estrutura de partida, não uma lista fechada. Pastas pessoais e extensões de módulos continuam permitidas; novas famílias como animações e efeitos podem ganhar classificações mais específicas quando seus contratos e ferramentas forem implementados.
+A árvore inicial é uma estrutura de partida, não uma lista fechada. Pastas pessoais e extensões de módulos continuam permitidas; novas famílias como animações e efeitos podem ganhar classificações mais específicas quando seus contratos e ferramentas forem implementados. Conjuntos continuam sendo agrupamentos de referências: nesta base, nenhum recurso é ativado ou inserido automaticamente ao abrir um Conjunto.
 
 ## Semântica de pastas (taxonomia v4)
 
