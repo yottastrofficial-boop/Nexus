@@ -16,6 +16,7 @@ function createActorSheetLibraryContext(sheet) {
   const canApplyResource = (resource, resolved) => {
     const reference = resource?.reference ?? {};
     if (sheet.rendered !== true || reference.providerId !== "nexus-library") return false;
+    if (reference.collection === "cards") return Boolean(globalThis.game?.nexus?.library?.getCardHandler?.(resolved?.moduleId, resolved?.cardType)?.apply);
     if (["components", "groups", "layouts", "themes", "assets"].includes(reference.collection) || ["asset", "theme"].includes(reference.builtin)) return true;
     return reference.collection === "media" && Boolean(getLibraryMediaInsertionSource(resource, resolved));
   };
@@ -26,6 +27,12 @@ function createActorSheetLibraryContext(sheet) {
     }
     const reference = resource?.reference ?? {};
     if (reference.providerId !== "nexus-library") return false;
+    if (reference.collection === "cards") {
+      const handler = globalThis.game?.nexus?.library?.getCardHandler?.(resolved?.moduleId, resolved?.cardType);
+      if (typeof handler?.apply !== "function") return false;
+      if (typeof handler.validate === "function" && await handler.validate(resolved?.data, { resource, sheet }) !== true) return false;
+      return handler.apply({ card: resolved, data: resolved?.data, resource, sheet });
+    }
     if (reference.collection === "components") return sheet._addSavedLibraryComponent?.(reference.id) ?? false;
     if (reference.collection === "groups") return sheet._addSavedGroupToCanvas?.(reference.id) ?? false;
     if (reference.collection === "layouts") return sheet._addSavedLayoutToActor?.(reference.id) ?? false;
