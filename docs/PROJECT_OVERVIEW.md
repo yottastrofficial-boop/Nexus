@@ -1,6 +1,6 @@
-A versão candidata **1.0.0.163** atualiza os metadados do pacote Foundry, preservando o código funcional já distribuído na 1.0.0.162. Esta atualização não declara funcionalidades novas. O workflow precisa validar a suíte, gerar o pacote e confirmar o asset `nexus.zip` antes de sincronizar o manifesto.
+A versão **1.0.0.163** foi publicada como atualização de metadados do pacote Foundry, preservando o código funcional distribuído na 1.0.0.162. Não foram declaradas funcionalidades novas nesta atualização.
 
-O `system.json` declara 1.0.0.163 e aponta para o pacote candidato correspondente. A versão estável publicada em `manifest.json` é 1.0.0.162, cuja release e asset `nexus.zip` estão confirmados. O último checkpoint funcional confirmado no Foundry permanece em 1.0.0.70; a validação visual/funcional da versão candidata no cliente Foundry VTT 14.360 continua manual.
+O `system.json` e o `manifest.json` declaram 1.0.0.163 e apontam para o ZIP correspondente. CI, empacotamento, release e asset `nexus.zip` foram confirmados pelo workflow oficial. A validação funcional no Foundry VTT 14.360 foi confirmada pelo responsável do projeto; o último checkpoint funcional registrado permanece em 1.0.0.70.
 
 ## Estado do código — 1.0.0.155 (em revisão)
 

@@ -2,8 +2,8 @@
 
 - Atualiza a versão declarada do pacote Foundry para 1.0.0.163.
 - Preserva o código funcional e os recursos já distribuídos na 1.0.0.162; esta publicação não declara funcionalidades novas.
-- O manifesto estável permanece na 1.0.0.162 até que o workflow valide a suíte, gere o pacote e confirme o asset `nexus.zip` da release 1.0.0.163.
-- Compatibilidade declarada: Foundry VTT 14, build 360. A validação funcional no cliente real continua manual; o último checkpoint funcional confirmado permanece em 1.0.0.70.
+- O workflow validou a suíte, construiu o pacote, publicou a release `v1.0.0.163`, confirmou o asset `nexus.zip` e sincronizou `manifest.json` e `system.json`.
+- Compatibilidade declarada: Foundry VTT 14, build 360. A validação funcional foi confirmada pelo responsável do projeto; o último checkpoint funcional registrado permanece em 1.0.0.70.
 
 ## 1.0.0.162 — Biblioteca modular e transferência bidirecional (candidata)
 

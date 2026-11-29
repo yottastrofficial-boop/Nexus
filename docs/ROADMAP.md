@@ -1,9 +1,9 @@
-## 1.0.0.163 — Publicação do pacote (em preparação)
+## 1.0.0.163 — Publicação do pacote (publicada)
 
 - Atualiza a versão declarada do pacote para 1.0.0.163, preservando o código funcional já distribuído na 1.0.0.162.
 - Não declara novas funcionalidades nesta atualização de metadados.
-- CI, empacotamento, release e confirmação do asset `nexus.zip` são gates obrigatórios antes da sincronização do manifesto.
-- A validação visual/funcional no Foundry VTT 14.360 continua manual; o último checkpoint funcional confirmado permanece em 1.0.0.70.
+- CI e regressões aprovados; pacote ZIP construído; release `v1.0.0.163` publicada; asset `nexus.zip` confirmado; manifesto sincronizado pelo workflow oficial.
+- A validação funcional no Foundry VTT 14.360 foi confirmada pelo responsável do projeto; o último checkpoint funcional registrado permanece em 1.0.0.70.
 
 ## 1.0.0.162 — Biblioteca modular (publicada)
 
