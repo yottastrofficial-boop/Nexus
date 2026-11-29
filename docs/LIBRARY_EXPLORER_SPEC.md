@@ -196,12 +196,12 @@ A futura criação assistida deverá ser construída sobre adaptadores de transf
 
 ## Taxonomia inicial e operações de organização — referência histórica 1.0.0.123
 
-A árvore descrita nesta seção registra a organização histórica da versão 1.0.0.123. A estrutura vigente é a taxonomia v4 documentada ao final deste arquivo. A árvore continua sendo metadado de organização do usuário, não uma validação de tipo: qualquer recurso pode ser movido para qualquer pasta pessoal.
+A árvore descrita nesta seção registra a organização histórica da versão 1.0.0.123. A estrutura vigente é a taxonomia v5 documentada ao final deste arquivo. A árvore continua sendo metadado de organização do usuário, não uma validação de tipo: qualquer recurso pode ser movido para qualquer pasta pessoal.
 
 - **Atores:** atores e recursos associados; Player, NPC e criatura são tags, não subpastas obrigatórias. Assets, layouts, modelos de ficha e recursos relacionados ficam no domínio de Atores.
 - **Itens:** Classes, Origens, Legados, Ações e Itens. Itens pode conter Equipamentos, Armas, Armaduras, Consumíveis, Contêineres e Outros equipamentos; também há Assets, Layouts, Modelos de item e recursos relacionados. Não há pasta-base de itens mágicos.
 - **Cenas:** Cenas, Mapas, Elementos de mapa e Elementos de cena. A subárvore de elementos usa rótulos em português para Tokens, Tiles, Desenhos, Paredes, Luzes ambientes, Sons ambientes, Notas, Modelos medidos, Regiões e Comportamentos de região.
-- **Campanha** contém Atores, Cenas, Itens, Registros, Mídias e Outros; **Sistema** contém Aparência, Componentes, Composições, Layouts, Modelos e Lógica; **Sistema +** reserva a expansão relacionada a módulos.
+- **Campanha** contém Atores, Cenas, Itens, Registros, Mídias e Outros; **Sistema** contém Aparência, Componentes, Composições, Layouts, Modelos e Lógica. Sistema + não é semeado como pasta real.
 
 A árvore oferece disclosure expandir/recolher e preserva a hierarquia. O menu contextual permite criar subpasta, renomear, recortar, copiar, colar, mover para raiz e excluir a organização. Excluir uma pasta remove apenas a estrutura e desassocia recursos; documentos do Foundry não são apagados. Copiar uma pasta duplica somente a estrutura, nunca documentos ou arquivos.
 
@@ -281,13 +281,17 @@ Pastas podem guardar uma aparência pessoal validada (cor hexadecimal e chave de
 O rótulo de interface **Conjuntos** representa os agrupamentos universais armazenados no campo compatível `collections`. Conjuntos relacionam referências; pastas organizam hierarquicamente. A ação futura de carregar um Conjunto exigirá validação de referências, permissões, prévia e confirmação explícita.
 
 
-## Semântica de explorador de arquivos — taxonomia v4
+## Semântica de explorador de arquivos — taxonomia v5
 
-- A raiz exibe somente **Campanha**, **Sistema** e **Sistema +**. Favoritos e Recentes permanecem como visões transversais.
-- A pasta aberta lista recursos atribuídos diretamente a ela e suas subpastas imediatas. Recursos atribuídos a descendentes não são repetidos em cada ancestral.
-- A atribuição de pasta é metadado pessoal do usuário; não altera o documento de origem do Foundry nem o move no diretório nativo.
-- O Inspector distingue a pasta de origem do documento e a localização pessoal da Biblioteca. A localização pessoal é resolvida pelo ID persistido e exibida como caminho hierárquico.
-- Arrastar um cartão que pertence à seleção transporta a seleção completa; o destino aplica todas as atribuições em uma única atualização. Arrastar um cartão não selecionado move somente esse recurso.
-- Temas e Fontes são organizados em Sistema/Aparência. Mídias de campanha ficam em Campanha/Mídias; animações e efeitos são categorias previstas, sem implicar suporte de edição ou reprodução já implementado.
-- A migração v4 remapeia IDs antigos para as categorias correspondentes, preservando IDs estáveis quando possível e sem mover documentos nativos ou arquivos físicos.
-- Todas as pastas expansíveis começam recolhidas após a migração; a expansão/recolhimento individual continua disponível.
+- A raiz real exibe somente **Campanha** e **Sistema**. **Sistema +** é uma área conceitual opcional, não uma pasta padrão. Favoritos, Recentes e atalhos são acessos rápidos.
+- A página inicial mostra pastas raiz e atalhos atribuídos à raiz; não consulta nem despeja o catálogo completo. A pesquisa sem pasta selecionada continua sendo global.
+- A pasta aberta lista recursos atribuídos diretamente a ela, atalhos nela colocados e recursos de provedores cujo `libraryFolderId` corresponda ao ID da pasta. A atribuição pessoal explícita prevalece sobre a classificação padrão do provedor.
+- Módulos devem declarar `libraryFolderId` com IDs canônicos estáveis (por exemplo, `nexus-base-itens-classes`) e atender esse filtro na função `list`; não devem criar uma pasta Sistema + só para registrar recursos que já têm categoria.
+- Atribuição de pasta é metadado pessoal; não altera o documento nativo do Foundry nem move arquivos físicos. Ao mover, a atribuição anterior é substituída pela nova, retirando o recurso da listagem da pasta de origem.
+- O Inspector distingue a pasta de origem do documento e a localização pessoal da Biblioteca.
+- Atalhos permanecem referências, não cópias. Copiar recurso pessoal NEXUS duplica o recurso; copiar documento Foundry ou referência externa cria um atalho.
+- Pastas padrão não podem ser renomeadas, movidas ou excluídas. Pastas pessoais podem ser criadas, renomeadas, movidas, copiadas e excluídas. A exclusão de pasta remove apenas a organização, não os recursos.
+- A seleção múltipla é aceita por comandos de arrastar, recortar, copiar, colar e excluir. Atalhos de teclado: Ctrl/Cmd+A, C, X, V, Delete, F2 e Ctrl/Cmd+Shift+N.
+- Ao criar Actor mundial, `player-character` vai para Player Characters e `npc` para Non-Player Characters na Biblioteca pessoal de quem criou o documento; a pasta nativa do Foundry não é alterada.
+- A migração v5 redireciona pastas antigas removidas para destinos seguros e preserva pastas pessoais, favoritos, recentes, Conjuntos e atalhos.
+- Todas as pastas expansíveis continuam iniciando recolhidas; a expansão/recolhimento individual permanece disponível.
