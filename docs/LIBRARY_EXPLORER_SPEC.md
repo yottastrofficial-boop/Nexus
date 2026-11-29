@@ -55,7 +55,7 @@ Os cartões seguem uma estrutura comum de prévia, título, metadado e estado de
 
 ### Refinamento visual 1.0.0.131
 
-A lista usa somente Nome, Categoria e Tipo. Os filtros de Categoria e Tipo são pesquisáveis e abertos pelo respectivo cabeçalho; as sugestões são derivadas dos recursos carregados e complementadas pelos tipos nativos conhecidos. Etiquetas não são filtro separado: aparecem nos detalhes e podem ser localizadas pela busca global. A lista mantém o redimensionamento das colunas. O breadcrumb representa níveis com `/`, por exemplo `Biblioteca/Assets globais/Fontes`.
+A lista usa somente Nome, Categoria e Tipo. Os filtros de Categoria e Tipo são pesquisáveis e abertos pelo respectivo cabeçalho; as sugestões são derivadas dos recursos carregados e complementadas pelos tipos nativos conhecidos. Etiquetas não são filtro separado: aparecem nos detalhes e podem ser localizadas pela busca global. A lista mantém o redimensionamento das colunas. O breadcrumb representa níveis com `/`, por exemplo `Biblioteca/Sistema/Aparência/Fontes`.
 
 O Inspector genérico permite:
 - consultar prévias contextuais seguras;
@@ -194,14 +194,14 @@ O adaptador é compartilhado pela janela independente e pela visão embutida na 
 A futura criação assistida deverá ser construída sobre adaptadores de transferência, com registros JSON tipados, versão de schema, validação, prévia e confirmação. A origem não poderá executar código nem gravar diretamente no Actor. O destino da ficha será responsável por mapear os campos aceitos, mostrar conflitos e aplicar somente após confirmação. Os schemas e adaptadores concretos ainda não fazem parte da implementação atual.
 
 
-## Taxonomia inicial e operações de organização — 1.0.0.123
+## Taxonomia inicial e operações de organização — referência histórica 1.0.0.123
 
-A Biblioteca pode inicializar uma árvore base por domínio uma única vez. A árvore é metadado de organização do usuário, não uma validação de tipo: qualquer recurso pode ser movido para qualquer pasta pessoal. A migração preserva pastas existentes e não reclassifica automaticamente os recursos já atribuídos.
+A árvore descrita nesta seção registra a organização histórica da versão 1.0.0.123. A estrutura vigente é a taxonomia v4 documentada ao final deste arquivo. A árvore continua sendo metadado de organização do usuário, não uma validação de tipo: qualquer recurso pode ser movido para qualquer pasta pessoal.
 
 - **Atores:** atores e recursos associados; Player, NPC e criatura são tags, não subpastas obrigatórias. Assets, layouts, modelos de ficha e recursos relacionados ficam no domínio de Atores.
 - **Itens:** Classes, Origens, Legados, Ações e Itens. Itens pode conter Equipamentos, Armas, Armaduras, Consumíveis, Contêineres e Outros equipamentos; também há Assets, Layouts, Modelos de item e recursos relacionados. Não há pasta-base de itens mágicos.
 - **Cenas:** Cenas, Mapas, Elementos de mapa e Elementos de cena. A subárvore de elementos usa rótulos em português para Tokens, Tiles, Desenhos, Paredes, Luzes ambientes, Sons ambientes, Notas, Modelos medidos, Regiões e Comportamentos de região.
-- **Documentos, Baralhos, Tabelas de rolagem, Áudio, Compêndios, Macros, Assets globais e NEXUS** mantêm áreas próprias, incluindo seus recursos relacionados.
+- **Campanha** contém Atores, Cenas, Itens, Registros, Mídias e Outros; **Sistema** contém Aparência, Componentes, Composições, Layouts, Modelos e Lógica; **Sistema +** reserva a expansão relacionada a módulos.
 
 A árvore oferece disclosure expandir/recolher e preserva a hierarquia. O menu contextual permite criar subpasta, renomear, recortar, copiar, colar, mover para raiz e excluir a organização. Excluir uma pasta remove apenas a estrutura e desassocia recursos; documentos do Foundry não são apagados. Copiar uma pasta duplica somente a estrutura, nunca documentos ou arquivos.
 
