@@ -794,6 +794,22 @@ export function createLibraryApplicationClass({
         finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
         notify("info", "Pacote individual exportado em JSON.");
       };
+      const exportModuleResourceCard = async (reference, resource) => {
+        const library = globalThis.game?.nexus?.library;
+        if (!library?.exportResourceCard) throw new Error("A exportação de cards do módulo não está disponível.");
+        const resolved = await library.resolve(reference, resource);
+        const code = await library.exportResourceCard(reference.providerId, reference, resolved ?? resource);
+        const safeName = String(resource?.name ?? "card").normalize("NFKD")
+          .replace(/[\u0300-\u036f]/g, "").replace(/[^a-zA-Z0-9_-]+/g, "-")
+          .replace(/^-+|-+$/g, "").slice(0, 48) || "card";
+        const blob = new Blob([code], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url; link.download = "nexus-card-" + safeName + ".json"; link.hidden = true;
+        try { document.body.append(link); link.click(); }
+        finally { link.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); }
+        notify("info", "Card do módulo exportado em NEXUS-CARD/1.");
+      };
       const importModuleCardFile = async source => {
         const library = globalThis.game?.nexus?.library;
         if (!library?.parseCard || !library?.prepareTransfer || !library?.commitTransfer) {
@@ -1428,6 +1444,13 @@ export function createLibraryApplicationClass({
             const flagKey = collection === "components" ? "libraryComponents" : collection === "groups" ? "libraryGroups" : "libraryLayouts";
             const entry = (globalThis.game?.user?.getFlag?.("nexus", flagKey) ?? []).find(item => String(item.id) === id);
             return entry ? [{ label: "Exportar " + (kind === "component" ? "card/componente" : kind === "group" ? "grupo" : "layout"), action: () => exportLibraryEntry(kind, entry) }] : [];
+          })(),
+          ...(() => {
+            const library = globalThis.game?.nexus?.library;
+            if (!reference.providerId || !library?.canExportCard?.(reference.providerId)) return [];
+            const selected = this._explorer?.getSelectedResourceEntries?.().find(entry =>
+              entry.resourceKey === resourceKey || getLibraryCatalogResourceKey(entry.resource) === resourceKey);
+            return [{ label: "Exportar card do módulo", action: () => exportModuleResourceCard(reference, selected?.resource) }];
           })(),
           { label: "Recortar", action: () => setClipboard("move") },
           { label: "Criar atalho", disabled: Boolean(card.dataset.libraryShortcutId), action: async () => {
