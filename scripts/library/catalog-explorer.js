@@ -698,10 +698,13 @@ function safeFontFamily(value) {
 
 function resolveLibraryFontFamily(resource = {}, resolved = {}) {
   const data = resolved && typeof resolved === "object" && !Array.isArray(resolved) ? resolved : {};
-  return safeFontFamily(
-    data.family ?? data.typography?.family ?? data.fontFamily ??
-    resource?.fontFamily ?? resource?.metadata?.fontFamily
-  );
+  return [
+    data.family,
+    data.typography?.family,
+    data.fontFamily,
+    resource?.fontFamily,
+    resource?.metadata?.fontFamily
+  ].map(safeFontFamily).find(Boolean) ?? "";
 }
 
 const GENERIC_FONT_FAMILIES = new Set([
@@ -743,8 +746,14 @@ function createLibraryFontSpecimen(family, compact = false) {
   specimen.dataset.fontFallbackState = "possible";
 
   const definitions = globalThis.CONFIG?.fontDefinitions;
-  const definitionKeys = definitions && typeof definitions === "object" ? Object.keys(definitions) : null;
-  const registered = definitionKeys
+  let worldDefinitions = null;
+  try { worldDefinitions = globalThis.game?.settings?.get?.("core", "fonts") ?? null; } catch {}
+  const definitionKeys = [
+    ...(definitions && typeof definitions === "object" ? Object.keys(definitions) : []),
+    ...(worldDefinitions && typeof worldDefinitions === "object" ? Object.keys(worldDefinitions) : [])
+  ];
+  const hasRegistrationSource = Boolean(definitions || worldDefinitions);
+  const registered = hasRegistrationSource
     ? definitionKeys.some(name => String(name).toLocaleLowerCase() === primaryFamily)
     : null;
   specimen.dataset.fontRegistered = registered === null ? "unknown" : String(registered);
