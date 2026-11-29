@@ -55,6 +55,8 @@ A exportação individual usa o formato `NEXUS-CARD/1`. O arquivo registra módu
 - `registerCardType(moduleId, descriptor)`
 - `getModules()`
 - `getCardTypes()`
+- `canExportCard(providerId)`
+- `exportResourceCard(providerId, reference, resource)`
 - `exportCard(options)`
 - `parseCard(text)`
 
