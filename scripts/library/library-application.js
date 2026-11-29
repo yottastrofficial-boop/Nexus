@@ -1364,9 +1364,9 @@ export function createLibraryApplicationClass({
         return selected?.closest("[data-library-resource-key]") ?? null;
       };
       const setClipboard = mode => {
-        const selectedResources = this._explorer?.getSelectedResources?.() ?? [];
-        if (selectedResources.length) {
-          const resources = selectedResources.map(resource => {
+        const selectedEntries = this._explorer?.getSelectedResourceEntries?.() ?? [];
+        if (selectedEntries.length) {
+          const resources = selectedEntries.map(({ resource, shortcutId }) => {
             const resourceKey = getLibraryCatalogResourceKey(resource);
             return {
               resourceKey,
@@ -1374,7 +1374,8 @@ export function createLibraryApplicationClass({
               reference: resource.reference ?? {},
               shortcutReference: getLibraryCatalogPreferenceReference(resourceKey),
               name: resource.name,
-              resource
+              resource,
+              shortcutId
             };
           });
           this._libraryClipboard = { type: "resource", resources, mode };
