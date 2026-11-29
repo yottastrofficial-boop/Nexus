@@ -3684,13 +3684,27 @@ html.nexus-design-system .nexus-library-application .nexus-library-breadcrumbs {
 }
 
  
+
+html.nexus-design-system .nexus-library-application .nexus-library-font-specimen-status {
+  display: block;
+  max-width: 100%;
+  color: var(--nexus-panel-muted, #a5b6c9);
+  font-size: 9px;
+  line-height: 1.3;
+  text-align: center;
+  white-space: normal;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-font-specimen-status[hidden] {
+  display: none !important;
+}
+
 /* Universal scaled previews: full NEXUS-owned specimens are fitted, never cropped. */
 html.nexus-design-system .nexus-library-application .nexus-library-preview-frame {
   position: relative; display: block; flex: 0 0 auto; width: var(--nexus-library-preview-width, 64px);
   height: var(--nexus-library-preview-height, 64px); min-width: 0; min-height: 0; overflow: hidden; contain: layout paint;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-preview-stage { position: absolute; top: 50%; left: 50%; display: block; transform-origin: center; }
-html.nexus-design-system .nexus-library-application .nexus-library-preview-stage > * { width: 100%; height: 100%; }
+html.nexus-design-system .nexus-library-application .nexus-library-scaled-preview-stage { position: absolute; top: 50%; left: 50%; display: block; transform-origin: center; }
+html.nexus-design-system .nexus-library-application .nexus-library-scaled-preview-stage > * { width: 100%; height: 100%; }
 html.nexus-design-system .nexus-library-application .nexus-library-theme-window-preview {
   display: block; box-sizing: border-box; width: 100%; height: 100%; padding: 8px;
   background: var(--nexus-library-theme-canvas, #171f2a); color: var(--nexus-library-theme-text, #e7edf5);
