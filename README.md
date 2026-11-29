@@ -1,5 +1,7 @@
 ## Candidata em revisão — 1.0.0.162
 
+**Versão 1.0.0.162** é a versão em revisão desta branch; ainda não foi publicada no canal estável.
+
 A candidata 1.0.0.162 integra a Biblioteca modular: módulos podem registrar tipos de cards, providers, pastas e adaptadores; atalhos aparecem como cards comuns; componentes e grupos podem ser transferidos nos dois sentidos entre Biblioteca e ficha, com validação dos pacotes. A CI e o pacote precisam concluir; o teste visual/funcional no Foundry VTT 14.360 continua manual.
 
 O `system.json` da branch declara 1.0.0.162 para o pacote candidato. O manifesto de instalação `manifest.json` permanece na **versão estável 1.0.0.161** e só será sincronizado pelo workflow após a publicação e confirmação do asset `nexus.zip`. Não use a URL de download da candidata como release estável antes desse processo.
