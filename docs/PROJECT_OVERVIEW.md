@@ -1,6 +1,6 @@
-## Estado do código — 1.0.0.156 (candidata à publicação)
+## Estado do código — 1.0.0.157 (em publicação)
 
-A Biblioteca passa a usar uma taxonomia inicial enxuta, com nomes familiares do Foundry, migração versionada e preservação de pastas pessoais e referências. Pastas podem receber cor/ícone e manter estado de navegação; os agrupamentos aparecem como Conjuntos, sem carregamento automático integrado nesta versão. O Estúdio de Aparência recebe uma correção para opções de aplicação congeladas. CI e publicação do pacote seguem pelo workflow; validação visual/funcional no Foundry VTT 14 permanece manual.
+A Biblioteca recebe semântica de explorador de arquivos: taxonomia v3 migrada para usuários existentes, Fontes dentro de Assets globais, Temas em NEXUS/Aparência e subpastas Automações/Códigos em Macros. Pastas exibem somente recursos atribuídos diretamente; arrastar uma seleção move todos os itens, e o Inspector resolve a localização real por caminho hierárquico. A árvore inicia recolhida e a pesquisa mantém uma única moldura. CI, pacote e publicação são gates; validação visual/funcional no Foundry VTT 14 permanece manual.
 
 ## Estado do código — 1.0.0.155 (em revisão)
 
