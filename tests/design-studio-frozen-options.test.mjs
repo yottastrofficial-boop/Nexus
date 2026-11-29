@@ -58,8 +58,18 @@ const frozenCustomPrototypeOptions = deepFreeze(Object.assign(Object.create(Obje
   window: { title: "Custom menu" }
 }));
 
+const inheritedSubmenuPrototype = Object.freeze({
+  position: deepFreeze({ width: 880, height: 640 }),
+  window: deepFreeze({ title: "Inherited submenu" })
+});
+const inheritedFrozenSubmenuOptions = Object.freeze(Object.create(inheritedSubmenuPrototype));
+
 assert.doesNotThrow(() => new NexusDesignStudio(frozenMenuOptions));
 assert.doesNotThrow(() => new NexusDesignStudio(frozenCustomPrototypeOptions));
+assert.doesNotThrow(() => new NexusDesignStudio(inheritedFrozenSubmenuOptions));
+const inheritedInstance = new NexusDesignStudio(inheritedFrozenSubmenuOptions);
+assert.equal(inheritedInstance.options.position.width, 880);
+assert.equal(Object.isFrozen(inheritedInstance.options.position), false);
 const instance = new NexusDesignStudio(frozenMenuOptions);
 assert.equal(Object.isFrozen(instance.options.position), false);
 assert.equal(instance.options.position.minWidth, 200);
