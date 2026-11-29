@@ -27,9 +27,14 @@ function normalizeFolderPath(value) {
 }
 
 function folderIdForPath(moduleId, path) {
-  const suffix = path.map(part => part.normalize("NFKD").replace(/[\\u0300-\\u036f]/g, "")
-    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "")).filter(Boolean).join("-");
-  return ("nexus-module-" + moduleId + (suffix ? "-" + suffix : "")).slice(0, 64);
+  const value = path.join("/").toLocaleLowerCase("pt-BR");
+  let hash = 2166136261;
+  for (let index = 0; index < value.length; index++) {
+    hash ^= value.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  const suffix = (hash >>> 0).toString(36);
+  return ("nexus-module-" + moduleId + "-" + suffix).slice(0, 64);
 }
 
 /**
