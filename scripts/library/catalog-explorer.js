@@ -96,7 +96,8 @@ export function createLibraryResourceDragPayload(resources) {
       reference: resource.reference,
       kind: resource.kind,
       type: resource.type,
-      name: resource.name
+      name: resource.name,
+      ...(resource.shortcutId ? { shortcutId: String(resource.shortcutId) } : {})
     });
   }
   const values = [...entries.values()];
@@ -1269,7 +1270,13 @@ export function createLibraryCatalogExplorer({
       if (!event.dataTransfer) return;
       const dragKeys = selectedResourceKeys.has(key) ? [...selectedResourceKeys] : [key];
       const dragResources = dragKeys
-        .map(selectedKey => currentResources.find(item => resourceKey(item) === selectedKey))
+        .map(selectedKey => {
+          const item = currentResources.find(candidate => resourceKey(candidate) === selectedKey);
+          if (!item) return null;
+          const itemCard = [...container.querySelectorAll("[data-library-resource-key]")]
+            .find(candidate => candidate.dataset.libraryResourceKey === selectedKey);
+          return { ...item, shortcutId: itemCard?.dataset.libraryShortcutId ?? "" };
+        })
         .filter(Boolean);
       const payload = createLibraryResourceDragPayload(dragResources.length ? dragResources : [resource]);
       if (!payload) return;
