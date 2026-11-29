@@ -1182,40 +1182,7 @@ export function createLibraryApplicationClass({
         const folderId = button.dataset.libraryFolder;
         const folder = normalizeLibraryPreferences(this._getPreferences()).folders.find(item => item.id === folderId);
         if (!folder) return;
-        const pasteInto = async targetFolderId => {
-          const clipboard = this._libraryClipboard;
-          if (!clipboard) return;
-          await savePreferences(current => {
-            let preferences = normalizeLibraryPreferences(current);
-            if (clipboard.type === "folder") {
-              if (clipboard.mode === "copy") {
-                preferences = duplicateLibraryFolderTree(preferences, clipboard.folderId, {
-                  parentId: targetFolderId,
-                  idPrefix: "copy-" + (globalThis.foundry?.utils?.randomID?.(5) ?? "nexus")
-                }).preferences;
-              } else {
-                preferences = moveLibraryFolder(preferences, clipboard.folderId, targetFolderId);
-                this._libraryClipboard = null;
-              }
-            } else if (clipboard.type === "resource") {
-              if (clipboard.mode === "copy") {
-                preferences = createLibraryShortcut(preferences, {
-                  name: clipboard.name + " (atalho)",
-                  resourceKey: clipboard.resourceKey,
-                  reference: clipboard.reference,
-                  folderId: targetFolderId
-                }).preferences;
-              } else {
-                const separator = clipboard.resourceKey.indexOf(":");
-                if (separator <= 0) throw new Error("Referência copiada inválida.");
-                preferences = assignLibraryEntryFolder(preferences, clipboard.resourceKey.slice(0, separator), clipboard.resourceKey.slice(separator + 1), targetFolderId);
-                this._libraryClipboard = null;
-              }
-            }
-            return preferences;
-          });
-          refreshFolders(); refreshShortcuts(); await render();
-        };
+        const pasteInto = targetFolderId => pasteClipboardInto(targetFolderId);
         this._closeLibraryContextMenu?.();
         this._closeLibraryContextMenu = showLibraryContextMenu(event, [
           { label: "Nova subpasta", action: async () => {
@@ -1229,7 +1196,7 @@ export function createLibraryApplicationClass({
             await savePreferences(current => setLibraryFolderCollapsed(current, folderId, false));
             refreshFolders(); await render();
           }},
-          { label: "Renomear", action: async () => {
+          { label: "Renomear", disabled: folder.isDefault, action: async () => {
             const result = await promptLibraryValue("Renomear pasta", [{ name: "name", label: "Novo nome", value: folder.name, maxLength: 80 }]);
             const name = String(result?.name ?? "").trim();
             if (!name) return;
@@ -1257,23 +1224,23 @@ export function createLibraryApplicationClass({
             await savePreferences(current => resetLibraryFolderAppearance(current, folderId));
             refreshFolders();
           }},
-          { label: "Recortar", action: async () => {
+          { label: "Recortar", disabled: folder.isDefault, action: async () => {
             this._libraryClipboard = { type: "folder", folderId, mode: "move" };
             notify("info", "Pasta recortada. Use Colar em uma pasta de destino.");
             updateCommandbar();
           }},
-          { label: "Copiar", action: async () => {
+          { label: "Copiar", disabled: folder.isDefault, action: async () => {
             this._libraryClipboard = { type: "folder", folderId, mode: "copy" };
             notify("info", "Estrutura da pasta copiada. Os documentos originais não serão duplicados.");
             updateCommandbar();
           }},
           { label: "Colar dentro", disabled: !this._libraryClipboard, action: () => pasteInto(folderId) },
           { separator: true },
-          { label: "Mover para raiz", action: async () => {
+          { label: "Mover para raiz", disabled: folder.isDefault, action: async () => {
             await savePreferences(current => moveLibraryFolder(current, folderId, ""));
             refreshFolders(); await render();
           }},
-          { label: "Excluir pasta", danger: true, action: async () => {
+          { label: "Excluir pasta", danger: true, disabled: folder.isDefault, action: async () => {
             const accepted = await confirmLibraryAction("Excluir pasta", "<p>A pasta e suas subpastas serão removidas da organização. Os recursos continuarão na Biblioteca, sem serem apagados.</p>");
             if (!accepted) return;
             let descendants = new Set([folderId]);
@@ -1304,27 +1271,7 @@ export function createLibraryApplicationClass({
           this._closeLibraryContextMenu?.();
           this._closeLibraryContextMenu = showLibraryContextMenu(event, [
             { label: "Nova pasta", action: async () => root.querySelector("[data-library-create-folder]")?.click() },
-            { label: "Colar na raiz", disabled: !this._libraryClipboard, action: async () => {
-              const clipboard = this._libraryClipboard;
-              if (!clipboard) return;
-              await savePreferences(current => {
-                let preferences = normalizeLibraryPreferences(current);
-                if (clipboard.type === "folder") {
-                  preferences = clipboard.mode === "copy"
-                    ? duplicateLibraryFolderTree(preferences, clipboard.folderId, { parentId: "", idPrefix: "copy-" + (globalThis.foundry?.utils?.randomID?.(5) ?? "nexus") }).preferences
-                    : moveLibraryFolder(preferences, clipboard.folderId, "");
-                } else if (clipboard.type === "resource") {
-                  if (clipboard.mode === "copy") preferences = createLibraryShortcut(preferences, { name: clipboard.name + " (atalho)", resourceKey: clipboard.resourceKey, reference: clipboard.reference }).preferences;
-                  else {
-                    const separator = clipboard.resourceKey.indexOf(":");
-                    if (separator > 0) preferences = assignLibraryEntryFolder(preferences, clipboard.resourceKey.slice(0, separator), clipboard.resourceKey.slice(separator + 1), "");
-                  }
-                }
-                return preferences;
-              });
-              if (clipboard.mode === "move") this._libraryClipboard = null;
-              refreshFolders(); refreshShortcuts(); await render();
-            }}
+            { label: "Colar na raiz", disabled: !this._libraryClipboard, action: () => pasteClipboardInto("") }
           ]);
           return;
         }
@@ -1414,60 +1361,32 @@ export function createLibraryApplicationClass({
         return selected?.closest("[data-library-resource-key]") ?? null;
       };
       const setClipboard = mode => {
-        const card = selectedResourceCard();
-        if (card) {
-          const resourceKey = card.dataset.libraryResourceKey;
-          let reference = {};
-          try { reference = JSON.parse(card.dataset.libraryReference || "{}"); } catch {}
-          const name = card.querySelector(".nexus-library-generic-item strong")?.textContent?.trim() || "Recurso";
-          this._libraryClipboard = {
-            type: "resource", resourceKey,
-            reference: getLibraryCatalogPreferenceReference(resourceKey),
-            name, mode
-          };
+        const selectedResources = this._explorer?.getSelectedResources?.() ?? [];
+        if (selectedResources.length) {
+          const resources = selectedResources.map(resource => {
+            const resourceKey = getLibraryCatalogResourceKey(resource);
+            return {
+              resourceKey,
+              providerId: resource.providerId,
+              reference: resource.reference ?? {},
+              shortcutReference: getLibraryCatalogPreferenceReference(resourceKey),
+              name: resource.name,
+              resource
+            };
+          });
+          this._libraryClipboard = { type: "resource", resources, mode };
         } else if (this._state.folder) {
+          const folder = normalizeLibraryPreferences(this._getPreferences()).folders.find(item => item.id === this._state.folder);
+          if (!folder || folder.isDefault) {
+            notify("warn", "Pastas padrão não podem ser recortadas ou copiadas.");
+            return;
+          }
           this._libraryClipboard = { type: "folder", folderId: this._state.folder, mode };
         } else return;
-        notify("info", mode === "copy" ? "Item copiado para a Biblioteca." : "Item recortado. Escolha uma pasta e use Colar.");
+        notify("info", mode === "copy" ? "Seleção copiada. Colar duplica recursos pessoais e cria atalhos para referências externas." : "Seleção recortada. Escolha o destino e use Colar.");
         updateCommandbar();
       };
-      const pasteClipboard = async () => {
-        const clipboard = this._libraryClipboard;
-        if (!clipboard) return;
-        const targetFolderId = this._state.folder || "";
-        await savePreferences(current => {
-          let preferences = normalizeLibraryPreferences(current);
-          if (clipboard.type === "folder") {
-            if (clipboard.mode === "copy") {
-              preferences = duplicateLibraryFolderTree(preferences, clipboard.folderId, {
-                parentId: targetFolderId,
-                idPrefix: "copy-" + (globalThis.foundry?.utils?.randomID?.(5) ?? "nexus")
-              }).preferences;
-            } else {
-              preferences = moveLibraryFolder(preferences, clipboard.folderId, targetFolderId);
-              this._libraryClipboard = null;
-            }
-          } else if (clipboard.type === "resource") {
-            if (clipboard.mode === "copy") {
-              preferences = createLibraryShortcut(preferences, {
-                name: clipboard.name + " (atalho)",
-                resourceKey: clipboard.resourceKey,
-                reference: clipboard.reference,
-                folderId: targetFolderId
-              }).preferences;
-            } else {
-              const separator = clipboard.resourceKey.indexOf(":");
-              if (separator <= 0) throw new Error("Referência copiada inválida.");
-              preferences = assignLibraryEntryFolder(preferences, clipboard.resourceKey.slice(0, separator), clipboard.resourceKey.slice(separator + 1), targetFolderId);
-              this._libraryClipboard = null;
-            }
-          }
-          return preferences;
-        });
-        refreshFolders(); refreshShortcuts();
-        await render();
-        updateCommandbar();
-      };
+      const pasteClipboard = async () => pasteClipboardInto(this._state.folder || "");
       root.querySelector('[data-library-command="cut"]')?.addEventListener("click", () => setClipboard("move"));
       root.querySelector('[data-library-command="copy"]')?.addEventListener("click", () => setClipboard("copy"));
       root.querySelector('[data-library-command="paste"]')?.addEventListener("click", async () => {
