@@ -144,6 +144,7 @@ export function createLibraryModuleRegistry({
     id: item.id, moduleId: item.moduleId, localId: item.localId, label: item.label, version: item.version, icon: item.icon
   })));
   const resolveCardType = id => cardTypes.get(cleanText(id, 128)) ?? null;
+  const ensureFolders = () => Promise.all([...modules.values()].map(item => ensureFolderPath(item.folderPath, item.id, item.label)));
 
   const exportCard = ({ type, name, data, metadata = {} } = {}) => {
     const descriptor = resolveCardType(type);
@@ -179,5 +180,5 @@ export function createLibraryModuleRegistry({
     });
   };
 
-  return Object.freeze({ registerModule, registerCardType, getModules, getCardTypes, resolveCardType, exportCard, parseCard });
+  return Object.freeze({ registerModule, registerCardType, getModules, getCardTypes, resolveCardType, ensureFolders, exportCard, parseCard });
 }
