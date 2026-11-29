@@ -10,6 +10,16 @@ import { getLibraryDesignProfilePreviewModel } from "./theme-inspector.js";
 import { createLibraryPreviewFrame, getLibraryPreviewRenderer } from "./preview-renderer.js";
 
 const PAGE_SIZE = 30;
+const LIBRARY_FOLDER_ICON_CLASSES = Object.freeze({
+  folder: "fa-regular fa-folder", actors: "fa-solid fa-user-group", dragon: "fa-solid fa-dragon",
+  swords: "fa-solid fa-khanda", map: "fa-solid fa-map", book: "fa-solid fa-book",
+  dice: "fa-solid fa-dice-d20", cards: "fa-solid fa-clone", music: "fa-solid fa-music",
+  image: "fa-solid fa-image", landscape: "fa-solid fa-mountain-sun", palette: "fa-solid fa-palette",
+  font: "fa-solid fa-font", puzzle: "fa-solid fa-puzzle-piece", layers: "fa-solid fa-layer-group",
+  scroll: "fa-solid fa-scroll", sparkles: "fa-solid fa-wand-magic-sparkles",
+  archive: "fa-solid fa-box-archive", star: "fa-solid fa-star"
+});
+
 const LEGACY_COLLECTIONS = new Set(["components", "groups", "layouts", "templates", "assets", "media", "themes", "styles", "properties", "rules", "behaviors", "flows", "functions", "world-flows"]);
 
 export const getLibraryCatalogResourceKey = resource => {
@@ -1093,16 +1103,7 @@ export function createLibraryCatalogExplorer({
     button.title = "Clique para selecionar; duplo clique para abrir";
     button.setAttribute("aria-pressed", "false");
     const preview = makeElement("span", "nexus-library-generic-preview nexus-library-folder-preview");
-    const folderIcons = {
-      folder: "fa-regular fa-folder", actors: "fa-solid fa-user-group", dragon: "fa-solid fa-dragon",
-      swords: "fa-solid fa-khanda", map: "fa-solid fa-map", book: "fa-solid fa-book",
-      dice: "fa-solid fa-dice-d20", cards: "fa-solid fa-clone", music: "fa-solid fa-music",
-      image: "fa-solid fa-image", landscape: "fa-solid fa-mountain-sun", palette: "fa-solid fa-palette",
-      font: "fa-solid fa-font", puzzle: "fa-solid fa-puzzle-piece", layers: "fa-solid fa-layer-group",
-      scroll: "fa-solid fa-scroll", sparkles: "fa-solid fa-wand-magic-sparkles",
-      archive: "fa-solid fa-box-archive", star: "fa-solid fa-star"
-    };
-    preview.append(makeElement("i", folderIcons[folder.appearance?.icon] ?? folderIcons.folder, ""));
+    preview.append(makeElement("i", LIBRARY_FOLDER_ICON_CLASSES[folder.appearance?.icon] ?? LIBRARY_FOLDER_ICON_CLASSES.folder, ""));
     if (folder.appearance?.color) preview.style.setProperty("--nexus-library-folder-color", folder.appearance.color);
     const name = makeElement("strong", "nexus-library-card-name", folder.name);
     if (currentViewMode === "list") {

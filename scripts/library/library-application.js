@@ -1042,10 +1042,10 @@ export function createLibraryApplicationClass({
         if (toggle) {
           const id = toggle.dataset.libraryFolderToggle;
           const collapsed = !this._collapsedLibraryFolders.has(id);
+          try { await savePreferences(current => setLibraryFolderCollapsed(current, id, collapsed)); }
+          catch (error) { notify("warn", "Não foi possível salvar a navegação: " + error.message); return; }
           if (collapsed) this._collapsedLibraryFolders.add(id);
           else this._collapsedLibraryFolders.delete(id);
-          try { await savePreferences(current => setLibraryFolderCollapsed(current, id, collapsed)); }
-          catch (error) { notify("warn", "Não foi possível salvar a navegação: " + error.message); }
           refreshFolders();
           return;
         }
