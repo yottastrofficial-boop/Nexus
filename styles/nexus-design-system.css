@@ -1473,29 +1473,18 @@ html.nexus-design-system .nexus-library-application .nexus-library-navigation-se
 }
 html.nexus-design-system .nexus-library-application .nexus-library-generic-card.is-library-shortcut {
   position:relative!important;
-  border-style:dashed!important;
-  border-color:color-mix(in srgb,var(--nexus-panel-highlight,var(--nexus-highlight-color,#78b7e8)) 58%,var(--nexus-panel-border,#40546b))!important;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-shortcut-badge {
-  position:absolute!important; z-index:2!important; top:6px!important; right:6px!important;
-  display:inline-flex!important; align-items:center!important; gap:4px!important;
-  max-width:calc(100% - 12px)!important; padding:3px 6px!important;
-  border:1px solid var(--nexus-panel-highlight,var(--nexus-highlight-color,#78b7e8))!important;
-  border-radius:5px!important; color:var(--nexus-panel-text,#e7edf5)!important;
-  background:var(--nexus-panel-surface,#202e3e)!important;
-  font-size:9px!important; font-weight:700!important; line-height:1.2!important;
-}
-html.nexus-design-system .nexus-library-application .nexus-library-shortcut-remove {
-  position:absolute!important; z-index:3!important; top:6px!important; left:6px!important;
-  display:grid!important; place-items:center!important; width:24px!important; height:24px!important;
-  min-width:24px!important; margin:0!important; padding:0!important;
-  border:1px solid var(--nexus-panel-border,#40546b)!important; border-radius:6px!important;
-  color:var(--nexus-panel-muted,#9aadc2)!important; background:var(--nexus-panel-surface,#202e3e)!important;
-  box-shadow:none!important;
-}
-html.nexus-design-system .nexus-library-application .nexus-library-shortcut-remove:hover {
+  position:absolute!important; z-index:2!important; right:7px!important; bottom:7px!important;
+  display:grid!important; place-items:center!important; width:18px!important; height:18px!important;
+  border:1px solid var(--nexus-panel-border,#40546b)!important; border-radius:50%!important;
   color:var(--nexus-panel-text,#e7edf5)!important;
-  border-color:var(--nexus-panel-highlight,var(--nexus-highlight-color,#78b7e8))!important;
+  background:var(--nexus-panel-surface,#202e3e)!important;
+  font-size:10px!important; line-height:1!important;
+  box-shadow:0 1px 3px #0006!important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-shortcut-badge i {
+  display:block!important; font-size:9px!important; line-height:1!important;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-inspector-tabs {
   display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important;

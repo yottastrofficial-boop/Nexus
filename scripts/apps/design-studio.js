@@ -68,16 +68,15 @@ export function createDesignStudioApplicationClass({
   }
 
   const BaseApplication = HandlebarsApplicationMixin(ApplicationV2);
-  // ApplicationV2 mutates nested position options during construction. Foundry's
-  // submenu can pass frozen option objects, so clone inherited defaults first.
-  const inheritedOptions = clone(BaseApplication.DEFAULT_OPTIONS ?? ApplicationV2.DEFAULT_OPTIONS ?? {});
+  // Keep this application's defaults independent from Foundry's frozen
+  // Settings submenu option bags. V14 merges nested position settings during
+  // ApplicationV2 construction; minWidth/minHeight can trigger mutation of a
+  // non-extensible position object in the native Settings flow.
   const defaultOptions = {
-    ...inheritedOptions,
     id: "nexus-design-studio",
-    classes: [...new Set([...(Array.isArray(inheritedOptions.classes) ? inheritedOptions.classes : []), "nexus", "nexus-design-studio"])],
-    position: { ...(inheritedOptions.position ?? {}), width: 1100, height: 760, minWidth: 360, minHeight: 420 },
+    classes: ["nexus", "nexus-design-studio"],
+    position: { width: 1100, height: 760 },
     window: {
-      ...(inheritedOptions.window ?? {}),
       title: "Estúdio de Aparência NEXUS",
       icon: "fa-solid fa-palette",
       frame: true,

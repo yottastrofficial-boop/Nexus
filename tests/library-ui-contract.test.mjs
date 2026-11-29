@@ -46,6 +46,8 @@ assert.doesNotMatch(libraryTemplate, /data-library-folders-expand-all|data-libra
   "The folder tree must not expose global expand/collapse controls.");
 assert.ok(libraryApplication.includes("baseTaxonomyVersion < 5"),
   "Initialized users must receive versioned folder taxonomy migrations.");
+assert.ok(catalogExplorer.includes("cloneLibraryPageForFiltering(page)"),
+  "Frozen registry snapshots must be copied before folder filters mutate their item list.");
 assert.ok(catalogExplorer.includes("folderId === currentFolder"),
   "Folder contents must use direct assignment, not recursive ancestor aggregation.");
 assert.ok(catalogExplorer.includes("rootShortcutKeys") && catalogExplorer.includes("currentQuery ? null : rootShortcutKeys"),
@@ -58,10 +60,11 @@ assert.ok(libraryPreferences.includes("if (folder.isDefault) throw new Error") &
   libraryPreferences.includes("removeLibraryResourceReferences"),
   "Default folders must be protected in the preference layer and resource deletion must clean all references.");
 assert.ok(catalogExplorer.includes("nexus-library-shortcut-badge") &&
-  catalogExplorer.includes("data-library-remove-shortcut") &&
-  libraryApplication.includes("nexus-library-remove-shortcut") &&
+  catalogExplorer.includes('fa-solid fa-link') &&
+  !catalogExplorer.includes("nexus-library-shortcut-remove") &&
+  libraryApplication.includes("Remover atalho") &&
   libraryApplication.includes("removeLibraryShortcut"),
-  "Shortcuts must be visually identified and removable independently from their source.");
+  "Shortcuts must use one Explorer-style link glyph and remain removable without deleting their source.");
 assert.ok(catalogExplorer.includes("getSelectedResources") && libraryApplication.includes("getSelectedResourceEntries") &&
   libraryApplication.includes("pasteClipboardInto") && libraryApplication.includes("selectAllVisible") &&
   libraryApplication.includes('event.key === "Delete"'),

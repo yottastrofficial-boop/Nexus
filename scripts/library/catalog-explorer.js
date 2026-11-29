@@ -22,6 +22,12 @@ const LIBRARY_FOLDER_ICON_CLASSES = Object.freeze({
 
 const LEGACY_COLLECTIONS = new Set(["components", "groups", "layouts", "templates", "assets", "media", "themes", "styles", "properties", "rules", "behaviors", "flows", "functions", "world-flows"]);
 
+export function cloneLibraryPageForFiltering(page) {
+  // Providers return immutable snapshots. The Explorer applies local folder
+  // filters, so only the page shell and items array need writable copies.
+  return { ...(page && typeof page === "object" ? page : {}), items: Array.isArray(page?.items) ? [...page.items] : [] };
+}
+
 export const getLibraryCatalogResourceKey = resource => {
   const reference = resource?.reference ?? {};
   if (resource?.providerId === "nexus-library" && reference.collection && reference.id) {
@@ -1292,16 +1298,13 @@ export function createLibraryCatalogExplorer({
     });
     card.append(select);
     if (shortcut) {
-      const badge = makeElement("span", "nexus-library-shortcut-badge", "Atalho");
-      badge.setAttribute("aria-label", "Este item é um atalho; o recurso original não será excluído.");
+      // Explorer-style shortcut overlay: one link glyph, without badge text or
+      // a second action button. Removal remains available through Delete/context menu.
+      const badge = makeElement("span", "nexus-library-shortcut-badge");
+      badge.setAttribute("aria-label", "Atalho; o recurso original será preservado.");
+      badge.title = "Atalho para o recurso original";
+      badge.append(makeElement("i", "fa-solid fa-link"));
       card.append(badge);
-      const removeShortcut = makeElement("button", "nexus-library-shortcut-remove");
-      removeShortcut.type = "button";
-      removeShortcut.dataset.libraryRemoveShortcut = shortcut.id;
-      removeShortcut.setAttribute("aria-label", "Excluir atalho " + displayName);
-      removeShortcut.title = "Excluir somente este atalho";
-      removeShortcut.append(makeElement("i", "fa-solid fa-link-slash"));
-      card.append(removeShortcut);
     }
     if (currentViewMode === "list") card.append(favorite);
     return card;
@@ -1846,6 +1849,7 @@ export function createLibraryCatalogExplorer({
           references,
           libraryFolderId: currentFolder
         });
+        page = cloneLibraryPageForFiltering(page);
         const shortcutKeys = new Set(preferences.shortcuts.filter(shortcut => shortcut.folderId === currentFolder).map(shortcut => shortcut.resourceKey));
         page.items = page.items.filter(resource => {
           const key = resourceKey(resource);

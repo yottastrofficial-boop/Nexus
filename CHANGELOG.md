@@ -1,3 +1,10 @@
+## 1.0.0.161 — Correção da Biblioteca e do Estúdio (regressão)
+
+- Copia os resultados imutáveis do registro antes de aplicar filtros e atribuições de pasta, evitando a falha ao modificar `items` e restaurando a consulta das pastas.
+- Simplifica as opções do Estúdio para não declarar `minWidth/minHeight` nem reutilizar opções herdadas congeladas no submenu do Foundry V14.
+- Reduz a identificação de atalhos a um único ícone de vínculo no canto inferior direito, no estilo do Explorador do Windows.
+- Mantém a remoção de atalhos no menu de contexto e no comando Excluir, sempre preservando o recurso original.
+
 ## 1.0.0.160 — Correção de localização da Biblioteca e Estúdio
 
 - Corrige a abertura do Estúdio pelo menu do Foundry: opções de janela injetadas pelo submenu são descartadas, e o Estúdio usa geometria própria mutável.
