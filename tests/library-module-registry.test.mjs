@@ -54,6 +54,19 @@ test("rejects executable payloads, missing module types and invalid card data", 
   assert.throws(() => registry.exportCard({ type: "nexus-spells:spell", data: { cost: 1 } }), /não são válidos/);
 });
 
+test("module resources can export through their registered typed serializer", async () => {
+  const { registry } = makeRegistry();
+  registry.registerModule({
+    id: "nexus-spells", label: "Magias",
+    provider: { id: "spell-catalog", list: async () => [] },
+    cardTypes: [{ id: "spell", label: "Magia", validate: data => typeof data.name === "string" }],
+    exportCard: (reference, resource) => ({ type: "nexus-spells:spell", name: resource.name, data: resource.data })
+  });
+  assert.equal(registry.canExportResource("spell-catalog"), true);
+  const code = await registry.exportResourceCard("spell-catalog", { id: "spell-1" }, { name: "Faísca", data: { name: "Faísca" } });
+  assert.equal(registry.parseCard(code).name, "Faísca");
+});
+
 test("module disposal unregisters its provider and card types", () => {
   const { registry, providers } = makeRegistry();
   const dispose = registry.registerModule({
