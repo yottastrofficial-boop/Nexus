@@ -1,6 +1,10 @@
-## Atualização em revisão — 1.0.0.153
+## Atualização em revisão — 1.0.0.154
 
-A revisão corrige a escala dos ícones na Lista, integra a prévia semântica dos recursos tipados, registra o carregamento de fontes por APIs públicas e corrige o fallback de imagens clonadas. `system.json` declara 1.0.0.153. O manifesto será sincronizado pelo workflow somente após CI, pacote ZIP, release e asset confirmados. A inspeção visual no Foundry VTT 14 build 360 continua manual.
+A revisão isola o palco escalonado das regras legadas, protege as famílias tipográficas dos espécimes e dos previews de temas, unifica a resolução de fontes e explicita os estados de carregamento/fallback. `system.json` declara a candidata 1.0.0.154; `manifest.json` permanece na versão estável 1.0.0.153. O workflow só publicará e sincronizará o manifesto após CI, pacote ZIP, release e asset confirmados. A inspeção visual no Foundry VTT 14 build 360 continua manual.
+
+## Estado publicado — 1.0.0.153
+
+O histórico da `main` registra a publicação da 1.0.0.153 após a confirmação do pacote; `system.json` e `manifest.json` declaram a mesma versão e o download correspondente. A validação visual/funcional no Foundry VTT 14 build 360 continua manual.
 
 ## Estado publicado — 1.0.0.152
 
