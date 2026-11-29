@@ -1,7 +1,7 @@
 import { createLibraryCatalogExplorer, populateLibraryCompendiumSelect, getLibraryCatalogPreferenceReference } from "./catalog-explorer.js";
 import { createLogicAssetEditor } from "./logic-editors.js";
 import { createLibraryThemeApplicationAdapter } from "./theme-inspector.js";
-import { createLibraryFolder, normalizeLibraryPreferences, ensureLibraryDefaultFolders, renameLibraryFolder, removeLibraryFolder, moveLibraryFolder, duplicateLibraryFolderTree, assignLibraryEntryFolder, createLibraryCollection, renameLibraryCollection, removeLibraryCollection, createLibraryShortcut, removeLibraryShortcut, updateLibraryFolderAppearance, resetLibraryFolderAppearance, setLibraryFolderCollapsed } from "../core/library-preferences.js";
+import { createLibraryFolder, normalizeLibraryPreferences, ensureLibraryDefaultFolders, renameLibraryFolder, removeLibraryFolder, moveLibraryFolder, duplicateLibraryFolderTree, assignLibraryEntryFolder, createLibraryCollection, renameLibraryCollection, removeLibraryCollection, createLibraryShortcut, removeLibraryShortcut, removeLibraryResourceReferences, updateLibraryFolderAppearance, resetLibraryFolderAppearance, setLibraryFolderCollapsed } from "../core/library-preferences.js";
 import { updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryTabManager } from "./library-tab-manager.js";
 
@@ -678,27 +678,32 @@ export function createLibraryApplicationClass({
       };
       const updateCommandbar = () => {
         const status = root.querySelector("[data-library-commandbar-status]");
-        const selectedButton = container.querySelector(".nexus-library-generic-item.is-selected");
-        const selectedCard = selectedButton?.closest("[data-library-resource-key]");
-        const selectedName = selectedButton?.querySelector("strong")?.textContent?.trim() || "";
-        const selectedResource = Boolean(selectedCard && detail.dataset.selectedResource);
-        const selectedFolder = !selectedResource && Boolean(this._state.folder);
-        const canRenameResource = selectedResource;
-        const canDeleteResource = selectedResource;
+        const selectedResources = this._explorer?.getSelectedResources?.() ?? [];
+        const selectedName = selectedResources[0]?.name ?? "";
+        const selectedResource = selectedResources.length > 0;
+        const currentPreferences = normalizeLibraryPreferences(this._getPreferences());
+        const currentFolder = currentPreferences.folders.find(item => item.id === this._state.folder);
+        const selectedFolder = !selectedResource && Boolean(currentFolder);
+        const canEditFolder = Boolean(selectedFolder && !currentFolder.isDefault);
+        const canRenameResource = selectedResources.length === 1 && selectedResources[0]?.providerId === "nexus-library"
+          && Boolean(selectedResources[0]?.reference?.collection && selectedResources[0]?.reference?.id);
+        const canDeleteResource = selectedResources.some(resource => resource?.providerId === "nexus-library"
+          && resource?.reference?.collection && resource?.reference?.id
+          && this._registry.getActions?.(resource.reference, resource)?.some(action => action.id === "delete"));
         const selected = selectedResource || selectedFolder;
         const labels = {
-          cut: selected,
-          copy: selected,
+          cut: selectedResource || canEditFolder,
+          copy: selectedResource || canEditFolder,
           paste: Boolean(this._libraryClipboard),
-          rename: selectedFolder || (selectedResource && canRenameResource),
-          delete: selectedFolder || (selectedResource && canDeleteResource)
+          rename: canEditFolder || canRenameResource,
+          delete: canEditFolder || canDeleteResource
         };
         for (const [command, enabled] of Object.entries(labels)) {
           const button = root.querySelector('[data-library-command="' + command + '"]');
           if (button) button.disabled = !enabled;
         }
         if (status) {
-          status.textContent = selectedResource ? "Selecionado: " + (selectedName || "Recurso")
+          status.textContent = selectedResource ? selectedResources.length + " recurso(s) selecionado(s)" + (selectedName ? ": " + selectedName : "")
             : selectedFolder ? "Pasta: " + (normalizeLibraryPreferences(this._getPreferences()).folders.find(item => item.id === this._state.folder)?.name ?? "Pasta")
               : this._libraryClipboard ? "Item pronto para colar" : "Nenhum item selecionado";
         }
@@ -819,6 +824,70 @@ export function createLibraryApplicationClass({
       });
       renderChrome();
       const notify = (method, message) => globalThis.ui?.notifications?.[method]?.(message);
+      const getClipboardResources = clipboard => Array.isArray(clipboard?.resources)
+        ? clipboard.resources
+        : clipboard?.resourceKey ? [clipboard] : [];
+      const pasteClipboardInto = async (targetFolderId = "") => {
+        const clipboard = this._libraryClipboard;
+        if (!clipboard) return;
+        if (clipboard.type === "folder") {
+          await savePreferences(current => clipboard.mode === "copy"
+            ? duplicateLibraryFolderTree(current, clipboard.folderId, {
+              parentId: targetFolderId,
+              idPrefix: "copy-" + (globalThis.foundry?.utils?.randomID?.(5) ?? "nexus")
+            }).preferences
+            : moveLibraryFolder(current, clipboard.folderId, targetFolderId));
+          if (clipboard.mode === "move") this._libraryClipboard = null;
+        } else if (clipboard.type === "resource") {
+          const entries = getClipboardResources(clipboard);
+          if (!entries.length) throw new Error("A área de transferência não contém recursos válidos.");
+          if (clipboard.mode === "move") {
+            await savePreferences(current => entries.reduce((next, entry) => {
+              const key = String(entry.resourceKey ?? "");
+              const separator = key.indexOf(":");
+              if (separator <= 0 || separator === key.length - 1) throw new Error("Referência copiada inválida.");
+              return assignLibraryEntryFolder(next, key.slice(0, separator), key.slice(separator + 1), targetFolderId);
+            }, normalizeLibraryPreferences(current)));
+            this._libraryClipboard = null;
+          } else {
+            const duplicates = [];
+            const shortcuts = [];
+            for (const entry of entries) {
+              const reference = entry.reference ?? {};
+              const actions = reference.providerId === "nexus-library" && reference.collection && reference.id
+                ? this._registry.getActions?.(reference, entry.resource) ?? [] : [];
+              if (actions.some(action => action.id === "duplicate")) duplicates.push(entry);
+              else shortcuts.push(entry);
+            }
+            const createdCopies = [];
+            for (const entry of duplicates) {
+              const result = await this._registry.executeAction("duplicate", entry.reference, entry.resource);
+              if (!result?.entry?.id) throw new Error("O provedor não confirmou a duplicação de " + (entry.name || "um recurso") + ".");
+              createdCopies.push({ collection: entry.reference.collection, id: result.entry.id });
+            }
+            await savePreferences(current => {
+              let next = normalizeLibraryPreferences(current);
+              for (const copy of createdCopies) next = assignLibraryEntryFolder(next, copy.collection, copy.id, targetFolderId);
+              for (const entry of shortcuts) {
+                const reference = entry.shortcutReference ?? getLibraryCatalogPreferenceReference(entry.resourceKey);
+                if (!reference || !(reference.id || reference.uuid)) {
+                  throw new Error("Este recurso não permite duplicação nem criação de atalho: " + (entry.name || entry.resourceKey));
+                }
+                next = createLibraryShortcut(next, {
+                  name: (entry.name || "Recurso") + " (atalho)",
+                  resourceKey: entry.resourceKey,
+                  reference,
+                  folderId: targetFolderId
+                }).preferences;
+              }
+              return next;
+            });
+          }
+        }
+        refreshFolders(); refreshShortcuts();
+        await render();
+        updateCommandbar();
+      };
       const backupService = () => globalThis.game?.nexus?.library?.backup;
       const makeImportPreview = async source => {
         const backup = backupService();
