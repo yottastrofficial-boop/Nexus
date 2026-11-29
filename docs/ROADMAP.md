@@ -1,11 +1,11 @@
-## 1.0.0.144 — Estabilização da Biblioteca e infraestrutura (em preparação)
+## 1.0.0.145 — Estabilização da Biblioteca e infraestrutura (integrada; publicação pendente)
 
 - Unifica a pesquisa estruturada entre provedores NEXUS e documentos nativos do Foundry.
 - Corrige concorrência de preferências, paginação/contadores, Recentes, Inspector e seleção múltipla.
 - Fortalece feedback de falhas parciais, ciclo de vida e navegação por teclado.
 - Corrige diagnóstico de serviços e política LRU do cache de mídia.
 - CI e pacote devem passar no workflow; validação funcional manual no Foundry VTT 14 build 360 continua sendo gate de integração.
-- A versão estável do manifesto permanece 1.0.0.143 até a publicação e confirmação do asset da 1.0.0.144.
+- A tag v1.0.0.144 já estava reservada por um commit anterior sem release correspondente e foi preservada. A publicação desta revisão usa 1.0.0.145; o manifesto estável permanece em 1.0.0.143 até a confirmação do asset nexus.zip da nova versão.
 
 ## 1.0.0.143 — Cache lazy e diagnóstico de serviços (main)
 
