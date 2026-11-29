@@ -638,7 +638,7 @@ export function getLibraryResourcePreviewModel(resource = {}, resolved = {}) {
     };
   }
   if (reference.builtin === "font") {
-    const family = safeFontFamily(data.family ?? resource.fontFamily) || "system-ui, sans-serif";
+    const family = resolveLibraryFontFamily(resource, data) || "system-ui, sans-serif";
     return {
       kind: "font",
       title: "Prévia tipográfica",
@@ -696,37 +696,148 @@ function safeFontFamily(value) {
   return family && family.length <= 180 && /^[\w\s'",.-]+$/.test(family) ? family : "";
 }
 
+function resolveLibraryFontFamily(resource = {}, resolved = {}) {
+  const data = resolved && typeof resolved === "object" && !Array.isArray(resolved) ? resolved : {};
+  return [
+    data.family,
+    data.typography?.family,
+    data.fontFamily,
+    resource?.fontFamily,
+    resource?.metadata?.fontFamily
+  ].map(safeFontFamily).find(Boolean) ?? "";
+}
+
+const GENERIC_FONT_FAMILIES = new Set([
+  "serif", "sans-serif", "monospace", "system-ui", "ui-serif",
+  "ui-sans-serif", "ui-monospace", "ui-rounded", "cursive",
+  "fantasy", "math", "fangsong"
+]);
+
+function normalizeFontFamilyName(value) {
+  return String(value ?? "").split(",", 1)[0].trim().replace(/^["']|["']$/g, "").toLocaleLowerCase();
+}
+
+function updateLibraryFontStatus(specimen, status, message, fallbackState = "possible") {
+  specimen.dataset.fontLoadState = status;
+  specimen.dataset.fontFallbackState = fallbackState;
+  const statusElement = specimen.querySelector(".nexus-library-font-specimen-status");
+  if (statusElement) statusElement.textContent = message;
+}
+
 function createLibraryFontSpecimen(family, compact = false) {
   const specimen = makeElement("div", "nexus-library-font-specimen");
   specimen.style.setProperty("font-family", family, "important");
+  specimen.style.setProperty("--nexus-library-preview-font", family);
   specimen.setAttribute("aria-hidden", "true");
+  const status = makeElement("small", "nexus-library-font-specimen-status", "Verificando carregamento…");
+  status.hidden = compact;
   specimen.append(
     makeElement("strong", "nexus-library-font-specimen-aa", "Aa"),
     makeElement("span", "nexus-library-font-specimen-alphabet", "Aa Bb Cc Dd Ee Ff"),
-    makeElement("small", "nexus-library-font-specimen-glyphs", "0123456789 · !?&%")
+    makeElement("small", "nexus-library-font-specimen-glyphs", "0123456789 · !?&%"),
+    status
   );
   if (compact) specimen.dataset.compact = "true";
-  specimen.dataset.fontFamily = family;
+
+  const primaryFamily = normalizeFontFamilyName(family);
+  specimen.dataset.fontDeclaredFamily = family;
+  // CSSOM exposes the requested stack, not the concrete font selected per glyph.
+  specimen.dataset.fontUsedFamily = "not-exposed";
+  specimen.dataset.fontFallbackState = "possible";
+
+  const definitions = globalThis.CONFIG?.fontDefinitions;
+  let worldDefinitions = null;
+  try { worldDefinitions = globalThis.game?.settings?.get?.("core", "fonts") ?? null; } catch {}
+  const definitionKeys = [
+    ...(definitions && typeof definitions === "object" ? Object.keys(definitions) : []),
+    ...(worldDefinitions && typeof worldDefinitions === "object" ? Object.keys(worldDefinitions) : [])
+  ];
+  const hasRegistrationSource = Boolean(definitions || worldDefinitions);
+  const registered = hasRegistrationSource
+    ? definitionKeys.some(name => String(name).toLocaleLowerCase() === primaryFamily)
+    : null;
+  specimen.dataset.fontRegistered = registered === null ? "unknown" : String(registered);
+
+  const fontConfig = globalThis.foundry?.applications?.settings?.menus?.FontConfig;
+  let foundryFonts = [];
   try {
-    const fontConfig = globalThis.foundry?.applications?.settings?.menus?.FontConfig;
     const available = typeof fontConfig?.getAvailableFonts === "function"
       ? fontConfig.getAvailableFonts()
       : [];
-    const primaryFamily = family.split(",")[0].trim().replace(/^["']|["']$/g, "");
-    const foundryLoaded = Array.isArray(available) &&
-      available.some(name => String(name).toLocaleLowerCase() === primaryFamily.toLocaleLowerCase());
-    const loading = document.fonts?.load?.("72px " + family);
-    if (loading && typeof loading.then === "function") {
-      loading.then(faces => {
-        specimen.dataset.fontLoadState = foundryLoaded ? "foundry-loaded"
-          : Array.isArray(faces) && faces.length ? "css-loaded" : "system-or-fallback";
-      }).catch(() => { specimen.dataset.fontLoadState = "fallback"; });
-    } else {
-      specimen.dataset.fontLoadState = foundryLoaded ? "foundry-loaded" : "unverified";
-    }
-  } catch {
-    specimen.dataset.fontLoadState = "unverified";
+    if (Array.isArray(available)) foundryFonts = available.map(normalizeFontFamilyName);
+  } catch {}
+  const foundryLoaded = foundryFonts.includes(primaryFamily);
+  specimen.dataset.fontFoundryLoaded = String(foundryLoaded);
+
+  if (GENERIC_FONT_FAMILIES.has(primaryFamily)) {
+    specimen.dataset.fontAvailability = "generic";
+    updateLibraryFontStatus(
+      specimen, "generic",
+      "Família genérica do navegador; a seleção efetiva por glifo não é exposta.",
+      "per-glyph-unknown"
+    );
+    return specimen;
   }
+  if (foundryLoaded) {
+    specimen.dataset.fontAvailability = "foundry-loaded";
+    updateLibraryFontStatus(
+      specimen, "loaded-foundry",
+      "Família carregada pelo Foundry; a seleção efetiva por glifo não é exposta.",
+      "per-glyph-unknown"
+    );
+    return specimen;
+  }
+
+  const fontSet = document.fonts;
+  if (!fontSet || typeof fontSet.load !== "function") {
+    specimen.dataset.fontAvailability = "unknown";
+    updateLibraryFontStatus(specimen, "unverified",
+      "Carregamento não verificável neste navegador; fallback possível.");
+    return specimen;
+  }
+
+  const escapedFamily = primaryFamily.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  let loading;
+  try {
+    loading = fontSet.load('72px "' + escapedFamily + '"', "Aa 0123456789");
+  } catch {
+    specimen.dataset.fontAvailability = "unknown";
+    updateLibraryFontStatus(specimen, "error",
+      "Falha ao verificar a fonte; fallback possível.");
+    return specimen;
+  }
+  if (!loading || typeof loading.then !== "function") {
+    specimen.dataset.fontAvailability = "unknown";
+    updateLibraryFontStatus(specimen, "unverified",
+      "Carregamento não confirmado; fallback possível.");
+    return specimen;
+  }
+
+  specimen.dataset.fontAvailability = "pending";
+  specimen.dataset.fontLoadState = "loading";
+  loading.then(faces => {
+    const matchingFaceLoaded = Array.isArray(faces) && faces.some(face =>
+      normalizeFontFamilyName(face?.family) === primaryFamily && face?.status === "loaded"
+    );
+    if (matchingFaceLoaded) {
+      specimen.dataset.fontAvailability = "css-face-loaded";
+      updateLibraryFontStatus(
+        specimen, "loaded-css",
+        "Face CSS carregada; a seleção efetiva por glifo não é exposta.",
+        "per-glyph-unknown"
+      );
+    } else {
+      specimen.dataset.fontAvailability = "unknown";
+      updateLibraryFontStatus(
+        specimen, "not-confirmed",
+        "Fonte específica não confirmada; fallback possível."
+      );
+    }
+  }).catch(() => {
+    specimen.dataset.fontAvailability = "unknown";
+    updateLibraryFontStatus(specimen, "error",
+      "Falha ao carregar/verificar a fonte; fallback possível.");
+  });
   return specimen;
 }
 
@@ -755,7 +866,7 @@ function createLibraryTypedCardPreview(resource) {
 function renderLibraryFontPreview(resource, resolved) {
   if (resource?.reference?.builtin !== "font") return null;
   const model = getLibraryResourcePreviewModel(resource, resolved);
-  const family = safeFontFamily(model?.family ?? resolved?.family ?? resource.fontFamily) || "system-ui, sans-serif";
+  const family = resolveLibraryFontFamily(resource, resolved) || model?.family || "system-ui, sans-serif";
   const section = makeElement("section", "nexus-library-font-preview");
   section.dataset.previewKind = "font";
   section.style.setProperty("--nexus-library-preview-font", family);
@@ -1019,7 +1130,7 @@ export function createLibraryCatalogExplorer({
     const previewDimension = currentViewMode === "list" ? 32 : ({ small: 32, medium: 64, large: 128 }[currentCardSize] ?? 64);
     if (previewRenderer === "scaled-dom" && builtin === "font") {
       preview.dataset.previewKind = "font";
-      const family = safeFontFamily(resource.fontFamily) || "system-ui, sans-serif";
+      const family = resolveLibraryFontFamily(resource) || "system-ui, sans-serif";
       // Typography is content, not a miniature interface: render it directly in
       // the available card area so 32px/64px/128px cards remain legible.
       const specimen = createLibraryFontSpecimen(family, true);

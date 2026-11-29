@@ -1,4 +1,12 @@
-## 1.0.0.153 — Correções dos renderizadores da Biblioteca (em preparação)
+## 1.0.0.154 — Isolamento e consistência das pré-visualizações (em preparação)
+
+- Isola o palco escalonado de temas das regras CSS legadas.
+- Preserva a tipografia específica dos espécimes e dos previews de temas.
+- Unifica a resolução de famílias de fontes entre Grid e Inspector.
+- Distingue registro, carregamento confirmado, disponibilidade genérica e estados não verificáveis.
+- Adiciona testes automatizados de geometria e contratos; validação visual no Foundry VTT 14 build 360 continua manual.
+
+## 1.0.0.153 — Correções dos renderizadores da Biblioteca (publicada)
 
 - Aumenta o glifo na Lista para 22px dentro de uma área de preview de 32px.
 - Conecta recursos classificados como tipados à prévia semântica do cartão.

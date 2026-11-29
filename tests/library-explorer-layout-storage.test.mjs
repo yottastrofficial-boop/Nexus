@@ -29,7 +29,7 @@ test("list rows use exactly Name, Category and Type, including folders", () => {
 test("font and theme cards stay compact in grid while Inspector retains the full preview", () => {
   assert.match(explorer, /previewRenderer === "scaled-dom" && builtin === "font"/);
   assert.match(explorer, /nexus-library-font-specimen/);
-  assert.match(explorer, /resource\.fontFamily/);
+  assert.match(explorer, /resolveLibraryFontFamily\(resource\)/);
   assert.match(explorer, /fa-solid fa-palette/);
   assert.doesNotMatch(explorer, /nexus-library-font-preview-samples|nexus-library-resource-preview-facts/);
   assert.match(explorer, /nexus-library-theme-window-preview/);

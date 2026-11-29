@@ -1,6 +1,10 @@
-## Estado do código — 1.0.0.153 (em validação)
+## Estado do código — 1.0.0.154 (em preparação)
 
-A revisão corrige o tamanho dos glifos na Lista, conecta recursos tipados a uma representação visual compacta, acompanha o carregamento das fontes por APIs públicas do Foundry e do navegador e reaplica o fallback às imagens clonadas. O conteúdo importado continua inerte; schemas, IDs, flags, formatos persistidos e regras do RPG permanecem preservados. CI, pacote ZIP e publicação são gates pendentes; inspeção visual no Foundry VTT 14 build 360 permanece manual.
+A revisão isola o palco escalonado das regras legadas, protege a tipografia dos espécimes e dos previews de temas, unifica a resolução de famílias entre Grid e Inspector e torna explícitos os estados de registro/carregamento/fallback. Os testes automatizados cobrem geometria e contratos; CI, pacote e publicação são gates pendentes. A inspeção visual/funcional no Foundry VTT 14 build 360 permanece manual.
+
+## Estado do código — 1.0.0.153 (publicada)
+
+A revisão corrige o tamanho dos glifos na Lista, conecta recursos tipados a uma representação visual compacta, consulta APIs públicas de fontes e reaplica o fallback às imagens clonadas. O conteúdo importado continua inerte; schemas, IDs, flags, formatos persistidos e regras do RPG permanecem preservados. O manifesto estável foi sincronizado para 1.0.0.153 após a publicação registrada no histórico.
 
 ## Estado do código — 1.0.0.152 (publicada)
 

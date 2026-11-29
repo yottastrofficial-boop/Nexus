@@ -1,3 +1,7 @@
+## Renderizadores da Biblioteca — revisão 1.0.0.154
+
+A camada de pré-visualização compartilha moldura, ciclo de vida e estados, mas mantém estratégias por tipo. O palco DOM escalonado de temas possui classe própria para não herdar contratos CSS legados; imagens, ícones, fontes e recursos tipados não devem ser forçados a utilizar esse palco. A família tipográfica é resolvida por um helper compartilhado entre Grid e Inspector. O Design System global exclui as árvores de espécimes de fonte e de miniaturas de tema para preservar a tipografia declarada pelo próprio recurso. O diagnóstico de fontes distingue definição registrada, fonte carregada pelo Foundry, face CSS carregada e família genérica; não afirma qual fonte foi selecionada por glifo quando a API do navegador não expõe esse dado.
+
 ## Atualização 1.0.0.125 — bootstrap por serviços
 
 O bootstrap agora constrói serviços centrais por factories registradas em `game.nexus.services` e resolve dependências síncronas em ordem durante `init`. Design, Design Library, Design Studio, Resource Lifecycle, Document Bridge, Library Registry/Transfer/Backup/Application, Media Format/Capabilities/Pipeline/Storage e Logic Registry/Runtime/Foundry Integration usam contratos explícitos. A fachada `game.nexus.*` continua disponível para compatibilidade. Fábricas assíncronas continuam usando `resolve()` fora do caminho síncrono de `init`.
