@@ -1,6 +1,6 @@
-## Candidata em revisão — 1.0.0.155
+## Versão em revisão — 1.0.0.155
 
-A branch `feature/rebuild-design-themes-fonts-20261129` prepara a reconstrução do catálogo de temas e fontes. `system.json` declara a candidata 1.0.0.155 e aponta para o pacote da mesma versão; `manifest.json` permanece no canal estável 1.0.0.154 até a validação automatizada, a inspeção visual no Foundry VTT e a publicação oficial. Nenhuma release 1.0.0.155 deve ser anunciada antes desses gates.
+A branch `feature/rebuild-design-themes-fonts-20261129` contém a reconstrução do catálogo de temas e fontes. `system.json` declara a versão em revisão 1.0.0.155 e aponta para o pacote da mesma versão; `manifest.json` permanece no canal estável 1.0.0.154 até a validação automatizada, a inspeção visual no Foundry VTT e a publicação oficial. Nenhuma release 1.0.0.155 deve ser anunciada antes desses gates.
 
 ## Estado de distribuição — 1.0.0.154 (publicada)
 
