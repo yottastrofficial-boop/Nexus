@@ -55,7 +55,7 @@ export function createUniversalCardModel(resource={}) {
   if (!reference) throw new TypeError("O cartão universal precisa de uma referência estável.");
   const kind=cleanText(resource.kind ?? "content",48).toLowerCase();
   const type=cleanText(resource.type ?? resource.documentType ?? kind,64);
-  const iconKey=cleanText(resource.documentName ?? type ?? kind,48).toLowerCase();
+  const iconKey=cleanText(resource.documentName ?? resource.reference?.documentName ?? type ?? kind,48).toLowerCase();
   return normalizeUniversalCard({
     schemaVersion:1, reference,
     title:cleanText(resource.name ?? resource.title ?? "Conteúdo",120) || "Conteúdo",
