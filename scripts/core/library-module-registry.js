@@ -3,6 +3,7 @@ import { createLibraryFolder, updateLibraryPreferences } from "./library-prefere
 
 const MODULE_ID_PATTERN = /^[a-z][a-z0-9-]{1,31}$/i;
 const CARD_TYPE_PATTERN = /^[a-z][a-z0-9-]{0,29}$/i;
+const MODULE_CARD_TYPE_PATTERN = /^(?:spell|spells|magic|magia|magias|ability|abilities|habilidade|habilidades|rule|rules|regra|regras|trait|traits|feature|features|caracteristica|caracteristicas|effect|effects|efeito|efeitos|talent|talentos|condition|conditions|condicao|condicoes|resource|resources|recurso|recursos)(?:-[a-z0-9-]+)?$/i;
 const CARD_FORMAT = "NEXUS-MODULE-CARD";
 const CARD_FORMAT_VERSION = 1;
 const MAX_CARD_BYTES = 512 * 1024;
@@ -125,8 +126,8 @@ export function createLibraryModuleRegistry({ getUser = () => globalThis.game?.u
     for (const rawType of cardTypes) {
       const typeId = cleanText(rawType?.id, 40);
       const typeLabel = cleanText(rawType?.label, 80);
-      if (!CARD_TYPE_PATTERN.test(typeId) || !typeLabel || types.has(typeId)) {
-        throw new TypeError("Cada tipo de card precisa de ID único e rótulo.");
+      if (!CARD_TYPE_PATTERN.test(typeId) || !MODULE_CARD_TYPE_PATTERN.test(typeId) || !typeLabel || types.has(typeId)) {
+        throw new TypeError("Cada tipo de card precisa de ID único, rótulo e uma categoria compatível com cards de magia, habilidade ou regra.");
       }
       if (rawType.insert !== undefined && typeof rawType.insert !== "function") {
         throw new TypeError("insert precisa ser uma função confiável do módulo.");
