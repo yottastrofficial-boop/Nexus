@@ -1,10 +1,10 @@
-## Atualização em revisão — 1.0.0.159
+## Atualização em revisão — 1.0.0.160
 
-A candidata 1.0.0.159 transforma a Biblioteca em um espaço de trabalho: a raiz mostra Campanha, Sistema e atalhos, sem despejar o catálogo inteiro; Sistema + deixa de ser uma pasta padrão. A migração v5 protege pastas do sistema, amplia operações do Explorer em seleção múltipla, permite roteamento de recursos de módulos para IDs canônicos, classifica Actors recém-criados por tipo e corrige a largura da pesquisa. A correção do Estúdio recebe cobertura para opções herdadas congeladas. Testes automatizados e pacote serão confirmados pelo workflow; validação real no Foundry VTT 14 continua manual.
+A revisão corrige a passagem de opções congeladas ao Estúdio, implementa destinos reais para temas/fontes/estilos, torna a consulta por pasta independente de atalhos, permite mover recursos de qualquer tipo, identifica e exclui atalhos sem apagar a origem, preserva a identidade dos atalhos no arrastar e soltar e impede a limpeza destrutiva de temas/fontes durante a inicialização. A CI validará regressões e pacote; a abertura real no Foundry VTT 14 continua sendo teste manual.
 
-## Versão candidata — 1.0.0.159
+## Versão candidata — 1.0.0.160
 
-**Versão 1.0.0.159** é a candidata preparada nesta revisão. A versão 1.0.0.158 permanece a release estável instalada pelo manifesto até o workflow confirmar o pacote `nexus.zip` da 1.0.0.159.
+**Versão 1.0.0.160** é a candidata preparada nesta revisão. A versão 1.0.0.159 permanece estável no manifesto até o workflow confirmar o pacote `nexus.zip` da 1.0.0.160.
 
 ## Atualização publicada — 1.0.0.155
 
