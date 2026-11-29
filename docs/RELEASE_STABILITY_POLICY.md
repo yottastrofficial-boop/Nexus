@@ -1,12 +1,12 @@
-## Versão candidata em revisão — 1.0.0.162
+## Versão em revisão — 1.0.0.162
 
-A candidata adiciona o registro modular da Biblioteca, tipos de cards namespaced/versionados, providers, adaptadores, pastas de módulo e transferência bidirecional de componentes/grupos entre Biblioteca e ficha. Os payloads importados continuam sendo dados inertes e passam por validação.
+A versão em revisão adiciona o registro modular da Biblioteca, tipos de cards namespaced/versionados, providers, adaptadores, pastas de módulo e transferência bidirecional de componentes/grupos entre Biblioteca e ficha. Os payloads importados continuam sendo dados inertes e passam por validação.
 
-- `system.json` declara 1.0.0.162 e aponta para o pacote candidato correspondente.
+- `system.json` declara 1.0.0.162 e aponta para o pacote em revisão correspondente.
 - `manifest.json` permanece na versão estável 1.0.0.161; o workflow só deve sincronizá-lo depois da publicação e confirmação do asset `nexus.zip`.
 - CI e empacotamento precisam estar aprovados antes da integração.
 - Teste visual/funcional manual no Foundry VTT 14.360 ainda é obrigatório antes da publicação estável.
-- O último checkpoint funcional confirmado permanece em 1.0.0.70; esta candidata não altera esse estado.
+- O último checkpoint funcional confirmado permanece em 1.0.0.70; esta revisão não altera esse estado.
 
 ## Estado estável publicado — 1.0.0.161
 
