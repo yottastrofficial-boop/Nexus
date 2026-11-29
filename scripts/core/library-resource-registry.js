@@ -35,16 +35,7 @@ const COLLECTION_TYPES = Object.freeze({
   flows: "flow",
   functions: "function"
 });
-const THEME_LABELS = Object.freeze({
-  "nexus-dark": "NEXUS Escuro",
-  foundry: "Foundry VTT",
-  midnight: "Meia-noite",
-  light: "Claro",
-  steam: "Steam",
-  linux: "Linux",
-  medieval: "Medieval",
-  "pixel-art": "Pixel Art"
-});
+const THEME_LABELS = DESIGN_THEME_CHOICES;
 const COLLECTION_KINDS = Object.freeze({
   components: "component",
   groups: "composition",
