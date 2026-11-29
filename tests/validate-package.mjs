@@ -27,6 +27,7 @@ import { activateActorSheetResourceListeners } from "../scripts/sheets/actor-she
 import { slugifyActorAlias, isSafeActorAliasKey, normalizeActorAliasDefinition, createUniqueActorAliasKey, moveActorAliasCustomData, replaceActorAliasLayoutReferences, createActorAliasDefaultValue, createActorAliasCopyDefinition, getActorAliasCustomValue } from "../scripts/core/actor-aliases.js";
 import { isMediaSource, isImageSource, isVideoSource, isAudioSource, isUsableTokenSource, getMediaKind, DEFAULT_FOUNDRY_TOKEN_IMAGE } from "../scripts/sheets/actor-sheet-media.js";
 import { applyGroupLayouts, normalizeGroupPresentation } from "../scripts/core/group-composition.js";
+import { createLibraryModuleRegistry, createLibraryModuleCardsProvider } from "../scripts/core/library-module-registry.js";
 
 // Attribute initialization must preserve legacy nested storage and metadata.
 {
@@ -1014,7 +1015,7 @@ assert.match(sheetCode, /component\.actionType = \["roll","proficiency","resourc
 assert.match(template, /data-action-type="{{component.actionType}}"/, "O card deve expor sua ação configurada");
 assert.match(sheetCode, /if \(!sheet\._selectedIds\.has\(id\)\) setSelection\(\[id\]\)/, "Arrastar um membro não deve reduzir a seleção de grupo");
 assert.match(sheetCode, /_saveSelectedGroupToLibrary\(\)/, "Grupos devem poder ser salvos na Biblioteca");
-assert.match(sheetCode, /_addSavedGroupToCanvas\(groupId(?:, overrides = \{\})?\)/, "Grupos salvos devem poder ser inseridos no Canvas");
+assert.match(sheetCode, /_addSavedGroupToCanvas\(groupId(?:, overrides = \{\})?(?:, position = null)?\)/, "Grupos salvos devem poder ser inseridos no Canvas");
 assert.match(sheetCode, /showPopover\(\)/, "O seletor de cores deve abrir na camada superior");
 assert.match(template, /data-text-style-command="align-left"/, "O Inspector deve oferecer ferramentas de alinhamento por ícones");
 assert.match(propertySchema, /exib: "PV"/, "A propriedade PV deve possuir abreviação própria");
@@ -2270,7 +2271,7 @@ assert.equal(futureActor.writes, 0, "Um esquema futuro não deve receber gravaç
     libraryRules: [{ id:"rule-1", sourceId:"rule:damage", name:"Dano", expression:"1d6" }],
     interactionLibrary: [{ id:"flow-1", name:"Ao clicar", flow:{ id:"flow-1", triggers:[], conditions:[], actions:[] } }]
   });
-  assert.equal(legacy.schemaVersion, 2);
+  assert.equal(legacy.schemaVersion, 3);
   assert.equal(legacy.collections.components.length, 1);
   assert.equal(legacy.collections.groups.length, 1);
   assert.equal(legacy.collections.layouts.length, 1);
@@ -2443,3 +2444,43 @@ assert.match(css,/\.application\.nexus-window \{ min-width: 800px !important; \}
 assert.doesNotMatch(css,/\.application\.nexus-window \{ min-width: 800px !important; min-height: 800px !important; \}/,"A janela não deve impor altura mínima fixa ao estado minimizado");
 assert.match(css,/nexus-library-detail-tabs/,"O Inspector deve possuir navegação lateral compacta");
 assert.match(css,/nexus-library-generic-items\[data-view-mode="list"\]/,"A lista deve possuir apresentação própria");
+
+{
+  let sequence = 0;
+  const flags = { nexus: {} };
+  const user = {
+    getFlag(scope, key) { return flags[scope]?.[key]; },
+    async setFlag(scope, key, value) { flags[scope] ??= {}; flags[scope][key] = value; return value; }
+  };
+  const modules = createLibraryModuleRegistry({ getUser: () => user, createId: () => "module-card-" + (++sequence) });
+  const registered = modules.registerModule({
+    id: "spellbook",
+    label: "Grimório",
+    version: "1.0.0",
+    cardTypes: [{ id: "spell", label: "Magias", insert: async card => ({ inserted: card.id }) }]
+  });
+  await registered.ready;
+  assert.throws(() => modules.registerModule({ id: "genericcards", label: "Cards genéricos", cardTypes: [{ id: "generic", label: "Genérico" }] }), /categoria compatível/);
+  const saved = await modules.saveCard({
+    moduleId: "spellbook",
+    cardType: "spell",
+    name: "Luz",
+    description: "Uma magia de exemplo.",
+    tags: ["utilidade"],
+    data: { rank: 1, text: "Texto de regras inerte." }
+  });
+  assert.equal(saved.folderId, "nexus-module-spellbook-spell");
+  assert.equal((await modules.getCard(saved.id)).name, "Luz");
+  const exported = await modules.exportCard(saved.id);
+  const preview = await modules.prepareImport(exported);
+  assert.equal(preview.conflict, true);
+  const duplicate = await modules.commitImport(preview, { conflictMode: "duplicate" });
+  assert.notEqual(duplicate.card.id, saved.id);
+  assert.equal((await modules.listCards({ moduleId: "spellbook" })).total, 2);
+  assert.equal(modules.canInsert(saved), true);
+  assert.deepEqual(await modules.applyToSheet(saved, {}, {}), { inserted: saved.id });
+  const provider = createLibraryModuleCardsProvider({ modules });
+  const page = await provider.list({ query: "luz", limit: 10, cursor: 0 });
+  assert.equal(page.total, 2);
+  assert.equal(page.items[0].kind, "module-card");
+}

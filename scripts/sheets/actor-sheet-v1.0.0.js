@@ -2897,7 +2897,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     return true;
   }
 
-  async _addSavedGroupToCanvas(groupId, overrides = {}) {
+  async _addSavedGroupToCanvas(groupId, overrides = {}, position = null) {
     const saved = game.user?.getFlag?.("nexus", "libraryGroups") ?? [];
     const composition = saved.find(item => item.id === groupId);
     if (!composition?.components?.length) return false;
@@ -2948,9 +2948,16 @@ export class NexusActorSheet extends NexusActorSheetBase {
       return result;
     };
 
-    const width = Math.max(...sourceComponents.map(item => (Number(item.x) || 0) + (Number(item.w) || item.definition.w)));
-    const height = Math.max(...sourceComponents.map(item => (Number(item.y) || 0) + (Number(item.h) || item.definition.h)));
-    const origin = this._findFreePosition(layout, Math.min(width, layout.width), Math.min(height, layout.height));
+    const minX = Math.min(...sourceComponents.map(item => Number(item.x) || 0));
+    const minY = Math.min(...sourceComponents.map(item => Number(item.y) || 0));
+    const maxX = Math.max(...sourceComponents.map(item => (Number(item.x) || 0) + (Number(item.w) || item.definition.w)));
+    const maxY = Math.max(...sourceComponents.map(item => (Number(item.y) || 0) + (Number(item.h) || item.definition.h)));
+    const width = Math.max(1, maxX - minX), height = Math.max(1, maxY - minY);
+    const requestedPosition = position && Number.isFinite(Number(position.x)) && Number.isFinite(Number(position.y))
+      ? { x: Math.max(0, Number(position.x)), y: Math.max(0, Number(position.y)) }
+      : null;
+    const freePosition = requestedPosition ?? this._findFreePosition(layout, Math.min(width, layout.width), Math.min(height, layout.height));
+    const origin = { x: freePosition.x - minX, y: freePosition.y - minY };
     this._captureHistory();
 
     let stackOrder = Math.max(-1, ...(layout.components ?? []).map(existing => Number(existing.stackOrder) || 0));
@@ -2978,6 +2985,12 @@ export class NexusActorSheet extends NexusActorSheetBase {
       copy.id = groupIds.get(oldId);
       copy.parentGroupId = source.parentGroupId ? groupIds.get(String(source.parentGroupId)) ?? "" : "";
       copy.componentIds = (source.componentIds ?? []).map(id => componentIds.get(String(id))).filter(Boolean);
+      if (copy.layoutOrigin && typeof copy.layoutOrigin === "object") {
+        copy.layoutOrigin = {
+          x: origin.x + (Number(copy.layoutOrigin.x) || minX),
+          y: origin.y + (Number(copy.layoutOrigin.y) || minY)
+        };
+      }
       const isRoot = oldId === String(sourceGroups.find(group => !group.parentGroupId)?.id);
       if (isRoot) {
         copy.name = String(overrides.name ?? composition.name ?? copy.name ?? "Grupo").trim().slice(0, 48) || "Grupo";

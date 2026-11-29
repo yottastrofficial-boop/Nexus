@@ -34,13 +34,15 @@ const COLLECTION_TYPES = Object.freeze({
   rules: "rule",
   behaviors: "behavior",
   flows: "flow",
-  functions: "function"
+  functions: "function",
+  moduleCards: "module-card"
 });
 const THEME_LABELS = DESIGN_THEME_CHOICES;
 
 // Canonical default destinations for resources that are intrinsically part of
 // the NEXUS catalog. User folder assignments still override these locations.
 function getDefaultLibraryFolderId(collection, entry = {}) {
+  if (collection === "moduleCards") return String(entry.folderId ?? "");
   if (collection === "themes") return "nexus-base-nexus-temas";
   if (collection === "styles") {
     return String(entry.type ?? entry.kind ?? "").toLowerCase() === "font"
@@ -63,7 +65,8 @@ const COLLECTION_KINDS = Object.freeze({
   rules: "logic",
   behaviors: "logic",
   flows: "logic",
-  functions: "logic"
+  functions: "logic",
+  moduleCards: "module-card"
 });
 
 const cleanText = (value, max = 240) => String(value ?? "").trim().slice(0, max);
@@ -382,7 +385,7 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
     await resetNexusThemeAndFontResources(user);
     const canonical = user.getFlag?.("nexus", "libraryStore");
     if (canonical?.collections && typeof canonical.collections === "object" &&
-        Number(canonical.schemaVersion ?? 1) <= 2) return canonical.collections;
+        Number(canonical.schemaVersion ?? 1) <= 3) return canonical.collections;
     const { getLegacyNexusLibraryFlags, readNexusLibraryStore } = await import("./library-store.js");
     return readNexusLibraryStore(user, getLegacyNexusLibraryFlags(user)).store.collections;
   };
