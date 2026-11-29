@@ -1668,6 +1668,13 @@ export function createLibraryApplicationClass({
         createMenu.hidden = !createMenu.hidden;
         createToggle.setAttribute("aria-expanded", String(!createMenu.hidden));
       });
+      const resourceImportInput = root.querySelector("[data-library-resource-import-file]");
+      resourceImportInput?.addEventListener("change", async () => {
+        const file = resourceImportInput.files?.[0];
+        try { await importLibraryEntryFile(file); }
+        catch (error) { notify("warn", "Não foi possível importar o recurso: " + error.message); }
+        finally { resourceImportInput.value = ""; }
+      });
       root.querySelectorAll("[data-library-new-action]:not([data-library-new-action='folder'])").forEach(button => {
         button.addEventListener("click", async event => {
           event.preventDefault();
@@ -1675,6 +1682,10 @@ export function createLibraryApplicationClass({
           createToggle?.setAttribute("aria-expanded", "false");
           const action = button.dataset.libraryNewAction;
           try {
+            if (action === "resource-import") {
+              root.querySelector("[data-library-resource-import-file]")?.click();
+              return;
+            }
             if (action === "asset") {
               const input = document.createElement("input");
               input.type = "file";
