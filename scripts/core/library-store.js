@@ -258,6 +258,22 @@ export function writeNexusLibraryCollection(user, collection, entries) {
 
 
 /** Atomically updates one collection and mirrors its legacy flag for older NEXUS builds. */
+/**
+ * One-time user-library reset requested for the NEXUS 1.0.0.155 visual catalog.
+ * Removes saved theme profiles and imported font resources, while preserving
+ * every unrelated collection and non-font style resource.
+ */
+export async function resetNexusThemeAndFontResources(user) {
+  if (typeof user?.getFlag !== "function" || typeof user?.setFlag !== "function") return false;
+  if (user.getFlag("nexus", "libraryThemeFontReset155") === true) return false;
+  await updateNexusLibraryCollection(user, "themes", () => []);
+  await updateNexusLibraryCollection(user, "styles", entries => entries.filter(entry =>
+    String(entry?.type ?? entry?.kind ?? "").toLowerCase() !== "font"
+  ));
+  await user.setFlag("nexus", "libraryThemeFontReset155", true);
+  return true;
+}
+
 export function updateNexusLibraryCollection(user, collection, updater) {
   if (!NEXUS_LIBRARY_COLLECTIONS.includes(collection)) throw new Error("Coleção desconhecida: " + collection);
   if (typeof updater !== "function") throw new TypeError("A atualização da Biblioteca precisa ser uma função.");
