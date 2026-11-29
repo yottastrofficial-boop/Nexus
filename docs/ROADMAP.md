@@ -1,14 +1,13 @@
-## 1.0.0.159 — Biblioteca como espaço de trabalho
+## 1.0.0.160 — Correção de localização da Biblioteca e Estúdio
 
-- Mantém somente Campanha e Sistema como pastas raiz; Sistema + deixa de ser semeada e Recursos visuais sai de Atores.
-- A raiz passa a mostrar pastas e atalhos, sem listar todos os recursos do catálogo.
-- Adiciona migração v5, proteção de pastas padrão e limpeza das referências ao excluir recursos pessoais.
-- Expande recortar/copiar/colar/mover/excluir para seleção múltipla e atalhos de teclado.
-- Define `libraryFolderId` como contrato de roteamento de recursos de módulos para pastas canônicas.
-- Classifica Actors recém-criados por tipo na Biblioteca pessoal do criador.
-- Corrige a largura do input de pesquisa e amplia a clonagem de opções herdadas do Estúdio.
-- CI e pacote são gates; abertura do Estúdio e inspeção visual no Foundry VTT 14 permanecem validação manual.
-
+- Corrige a abertura do Estúdio ignorando opções congeladas fornecidas pelo submenu.
+- Define destinos canônicos para temas, fontes e estilos visuais.
+- Lista recursos por destino padrão mesmo sem atalhos, respeitando atribuições pessoais.
+- Remove filtros de tipo das pastas para permitir movimentação livre de recursos.
+- Identifica e remove atalhos sem excluir os recursos originais.
+- Preserva a identidade de atalhos no arrastar/soltar e cria acesso de raiz ao mover para a Biblioteca.
+- Preserva temas e fontes salvos durante a inicialização.
+- CI automatizada é obrigatória; teste manual de Estúdio no Foundry VTT 14 continua pendente.
 
 ## 1.0.0.155 — Reconstrução dos temas e fontes (em revisão)
 
