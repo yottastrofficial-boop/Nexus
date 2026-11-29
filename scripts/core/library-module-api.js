@@ -86,13 +86,27 @@ export function createLibraryModuleApi({ library, getUser } = {}) {
       return next;
     });
     const normalized = normalizeLibraryPreferences(preferences);
-    const modulesFolder = normalized.folders.find(folder => folder.id === "nexus-module-root");
-    const moduleFolder = normalized.folders.find(folder => folder.id === "nexus-module-" + moduleId);
+    const systemFolder = normalized.folders.find(folder => folder.id === "nexus-base-sistema");
+    const modulesFolder = normalized.folders.find(folder =>
+      folder.parentId === systemFolder?.id && folder.collection === "" &&
+      folder.name.toLocaleLowerCase("pt-BR") === "módulos"
+    );
+    const moduleFolder = normalized.folders.find(folder =>
+      folder.parentId === modulesFolder?.id && folder.collection === "" &&
+      folder.name.toLocaleLowerCase("pt-BR") === moduleName.toLocaleLowerCase("pt-BR")
+    );
     const folderIds = new Map([["", moduleFolder?.id ?? ""]]);
     for (const parts of paths) {
-      const id = folderIdForPath(moduleId, parts);
-      const folder = normalized.folders.find(item => item.id === id);
-      if (folder) folderIds.set(parts.join("/").toLocaleLowerCase("pt-BR"), folder.id);
+      let parentId = moduleFolder?.id ?? "";
+      for (let index = 0; index < parts.length; index++) {
+        const folder = normalized.folders.find(item =>
+          item.parentId === parentId && item.collection === "" &&
+          item.name.toLocaleLowerCase("pt-BR") === parts[index].toLocaleLowerCase("pt-BR")
+        );
+        if (!folder) break;
+        parentId = folder.id;
+        folderIds.set(parts.slice(0, index + 1).join("/").toLocaleLowerCase("pt-BR"), folder.id);
+      }
     }
     return { modulesFolderId: modulesFolder?.id ?? "", moduleFolderId: moduleFolder?.id ?? "", folderIds };
   };
@@ -105,6 +119,9 @@ export function createLibraryModuleApi({ library, getUser } = {}) {
       throw new TypeError("O módulo precisa de id, name e provider.list().");
     }
     if (registrations.has(moduleId)) throw new Error("Este módulo já foi registrado na Biblioteca: " + moduleId);
+    if (library.getProviders?.().some(provider => provider.id === "module-" + moduleId)) {
+      throw new Error("Já existe um provedor com este ID na Biblioteca: module-" + moduleId);
+    }
     const providerId = "module-" + moduleId;
     const folderPaths = Array.isArray(descriptor.folderPaths) ? descriptor.folderPaths.map(normalizeFolderPath) : [];
     const folders = await ensureModuleFolders(moduleId, moduleName, folderPaths);
