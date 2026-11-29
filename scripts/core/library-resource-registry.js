@@ -1,4 +1,5 @@
 import { THEME_PALETTES } from "./theme.js";
+import { DESIGN_THEME_CHOICES } from "./design-constants.js";
 import { matchesLibrarySearchQuery } from "./library-search-query.js";
 import { buildFoundryDocumentSearchRecord } from "./foundry-document-bridge.js";
 import { DESIGN_PROFILE_SCHEMA_VERSION } from "./design-profile.js";
@@ -430,7 +431,7 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
       }, "nexus-library"));
     }
     const builtInThemes = [
-      ...Object.entries(THEME_PALETTES).map(([id, palette]) => ({ id, name: id, palette })),
+      ...Object.entries(THEME_PALETTES).filter(([id]) => Object.hasOwn(DESIGN_THEME_CHOICES, id)).map(([id, palette]) => ({ id, name: DESIGN_THEME_CHOICES[id], palette })),
       ...(Array.isArray(catalog.themes) ? catalog.themes : [])
     ];
     for (const theme of builtInThemes) {
@@ -655,7 +656,7 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
       return (catalog.assets ?? []).find(item => String(item.key) === String(reference.key)) ?? null;
     }
     if (reference?.builtin === "theme") {
-      return [...Object.entries(THEME_PALETTES).map(([id, palette]) => ({ id, name: id, palette })), ...(catalog.themes ?? [])].find(item => String(item.id ?? item.key) === String(reference.key)) ?? null;
+      return [...Object.entries(THEME_PALETTES).filter(([id]) => Object.hasOwn(DESIGN_THEME_CHOICES, id)).map(([id, palette]) => ({ id, name: DESIGN_THEME_CHOICES[id], palette })), ...(catalog.themes ?? [])].find(item => String(item.id ?? item.key) === String(reference.key)) ?? null;
     }
     if (reference?.builtin === "font") {
       const fonts = {
