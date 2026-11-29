@@ -110,3 +110,17 @@ IDs sugeridos: LIB-P01 a LIB-P07; testes visuais não são substituídos por tes
 
 **Regra de bloqueio:** qualquer falha em LIB-M01 a LIB-M10 impede a integração da PR. Falhas em LIB-M11 ou LIB-M12 também precisam ser investigadas antes de declarar a estabilização concluída. CI aprovado, isoladamente, não substitui este roteiro.
 
+
+
+## Pré-visualizações adaptativas da Biblioteca — candidata 1.0.0.152
+
+- [ ] Comparar fontes altas, largas, condensadas e decorativas em Pequeno, Médio e Grande; o espécime deve ocupar o cartão sem cortes nem redução excessiva.
+- [ ] Confirmar que a amostra de fonte em Lista permanece legível e compacta.
+- [ ] Conferir ícones Font Awesome, SVG e imagens pequenas; devem aproveitar a área do cartão sem distorção.
+- [ ] Conferir imagens horizontais, verticais e quadradas; nenhuma deve ser esticada ou cortada.
+- [ ] Confirmar que a janela abstrata dos temas mantém a composição e as cores em todos os tamanhos.
+- [ ] Redimensionar a janela da Biblioteca e alternar Grid/Lista; verificar estabilidade das proporções.
+- [ ] Confirmar que miniaturas de recursos importados continuam inertes e que nenhum payload é executado.
+- [ ] Verificar carregamento tardio de fontes e ausência de erros no console.
+
+A aprovação visual continua manual no Foundry VTT 14 build 360; CI e contratos automatizados não substituem a inspeção no cliente.
