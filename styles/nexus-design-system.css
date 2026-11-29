@@ -1807,3 +1807,11 @@ html .nexus-library-application .nexus-library-navigation-search input.nexus-lib
   background:transparent!important; box-shadow:none!important;
   -webkit-appearance:none!important; appearance:none!important;
 }
+
+
+/* File-drop target for portable NEXUS cards. */
+html.nexus-design-system .nexus-library-application .nexus-library-card-drop-target {
+  outline:2px dashed var(--nexus-panel-accent,#78b7e8)!important;
+  outline-offset:-5px!important;
+  background:color-mix(in srgb,var(--nexus-panel-accent,#78b7e8) 8%,transparent)!important;
+}
