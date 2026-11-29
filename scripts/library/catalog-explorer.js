@@ -979,7 +979,7 @@ export function createLibraryCatalogExplorer({
       preview.dataset.previewKind = "font";
       const family = safeFontFamily(resource.fontFamily) || "system-ui, sans-serif";
       preview.append(createLibraryPreviewFrame(createLibraryFontSpecimen(family, true), {
-        contentWidth: 280, contentHeight: 200, viewportWidth: previewDimension, viewportHeight: previewDimension, kind: "font"
+        contentWidth: 320, contentHeight: 280, viewportWidth: previewDimension, viewportHeight: previewDimension, kind: "font"
       }));
     } else if (previewRenderer === "scaled-dom" && resource.kind === "theme") {
       preview.dataset.previewKind = "theme";
