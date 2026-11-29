@@ -189,3 +189,10 @@ A Biblioteca permite operações de explorador sobre pastas pessoais e recursos 
 ## Semântica de pastas (taxonomia v5)
 
 A Biblioteca segue o modelo de explorador: ao abrir uma pasta, lista somente recursos cuja atribuição pessoal aponta diretamente para o ID dessa pasta, além das subpastas imediatas. Não agrega itens de descendentes nos ancestrais. A localização mostrada no Inspector é calculada a partir de `preferences.assignments` e da hierarquia `parentId`; metadados de pasta da origem são apresentados separadamente.
+
+
+## Integração de módulos futuros
+
+Módulos opcionais devem usar a API comum descrita em [API de módulos da Biblioteca](./LIBRARY_MODULE_API.md). O registro cria um provedor universal namespaceado, uma pasta em **Sistema → Módulos → <Nome>** e subpastas declaradas ou descobertas por `folderPath`. Os recursos permanecem no domínio do módulo; a Biblioteca oferece descoberta, organização e transferência comuns.
+
+Um módulo pode registrar adaptadores de origem/destino para formatos próprios, mas deve passar pelo pipeline de pacote inerte, validação, prévia e confirmação. Não deve criar uma janela ou catálogo paralelo, nem executar conteúdo importado.
