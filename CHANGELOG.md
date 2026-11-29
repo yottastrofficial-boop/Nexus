@@ -1,3 +1,12 @@
+## 1.0.0.154 — Isolamento dos renderizadores da Biblioteca
+
+- Dá ao palco escalonado de temas uma classe própria, sem herdar dimensões e regras legadas de `.nexus-library-preview-stage`.
+- Corrige a cascata tipográfica global para preservar as famílias declaradas pelos espécimes de fontes e pelos previews de temas.
+- Unifica a resolução de famílias entre Grid e Inspector.
+- Diferencia fontes registradas no Foundry, carregadas pelo Foundry, faces CSS carregadas, famílias genéricas e estados não verificáveis.
+- Não declara a família efetivamente usada por glifo quando o navegador não expõe essa informação; fallback incerto permanece identificado como possível.
+- Adiciona testes de geometria do palco e contratos de regressão; preserva dados persistidos e conteúdo importado inerte.
+
 ## 1.0.0.153 — Correções dos renderizadores da Biblioteca
 
 - Aumenta os glifos da Lista para 22px, dentro de uma área de prévia de 32px; imagens e SVG usam até 28px.
