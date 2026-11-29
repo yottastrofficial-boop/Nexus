@@ -14,7 +14,7 @@ export function createDesignLibraryService({ getUser, design, createId } = {}) {
     const user = getUser();
     if (!user) throw new Error("Não foi possível identificar o usuário da Biblioteca.");
     return readNexusLibraryStore(user, getLegacyNexusLibraryFlags(user)).store.collections.themes
-      .filter(entry => entry?.kind === "design-profile" && entry.profile && Number(entry.profile.schemaVersion ?? 1) <= DESIGN_PROFILE_SCHEMA_VERSION)
+      .filter(entry => entry?.kind === "design-profile" && entry.profile && Number(entry.profile.schemaVersion ?? 1) === DESIGN_PROFILE_SCHEMA_VERSION)
       .map(entry => ({ ...clone(entry), profile: normalizeDesignProfile(entry.profile) }));
   };
   const get = id => { const entry = readEntries().find(item => item.id === String(id ?? "")); return entry ? clone(entry) : null; };
