@@ -74,13 +74,14 @@ export function createLibraryModuleRegistry({
     const label = cleanText(descriptor?.label, 80) || id;
     const folderPath = (Array.isArray(descriptor?.folderPath) ? descriptor.folderPath : ["Módulos", label])
       .map(value => cleanText(value, 80)).filter(Boolean).slice(0, 8);
-    const record = { id, label, version: cleanText(descriptor?.version, 32), folderPath, cardTypeIds: [], disposers: [] };
+    const record = { id, label, version: cleanText(descriptor?.version, 32), folderPath, cardTypeIds: [], disposers: [], providerId: "", exportCard: typeof descriptor?.exportCard === "function" ? descriptor.exportCard : null };
     modules.set(id, record);
     try {
       if (descriptor?.provider) {
         const source = descriptor.provider;
         if (typeof source.list !== "function") throw new TypeError("O provedor do módulo precisa de list().");
         const providerId = cleanText(source.id, 64) || id;
+        record.providerId = providerId;
         record.disposers.push(registerProvider({
           ...source, id: providerId, label: source.label || label, origin: source.origin || "module",
           list: async options => {
@@ -144,6 +145,14 @@ export function createLibraryModuleRegistry({
     id: item.id, moduleId: item.moduleId, localId: item.localId, label: item.label, version: item.version, icon: item.icon
   })));
   const resolveCardType = id => cardTypes.get(cleanText(id, 128)) ?? null;
+  const canExportResource = providerId => [...modules.values()].some(item => item.providerId === cleanText(providerId, 64) && Boolean(item.exportCard));
+  const exportResourceCard = async (providerId, reference, resource) => {
+    const owner = [...modules.values()].find(item => item.providerId === cleanText(providerId, 64) && item.exportCard);
+    if (!owner) throw new Error("Este módulo não registrou exportação de cards.");
+    const payload = await owner.exportCard(reference, resource);
+    if (!payload || typeof payload !== "object") throw new Error("O módulo não retornou um card exportável.");
+    return exportCard(payload);
+  };
   const ensureFolders = () => Promise.all([...modules.values()].map(item => ensureFolderPath(item.folderPath, item.id, item.label)));
 
   const exportCard = ({ type, name, data, metadata = {} } = {}) => {
@@ -180,5 +189,5 @@ export function createLibraryModuleRegistry({
     });
   };
 
-  return Object.freeze({ registerModule, registerCardType, getModules, getCardTypes, resolveCardType, ensureFolders, exportCard, parseCard });
+  return Object.freeze({ registerModule, registerCardType, getModules, getCardTypes, resolveCardType, ensureFolders, canExportResource, exportResourceCard, exportCard, parseCard });
 }
