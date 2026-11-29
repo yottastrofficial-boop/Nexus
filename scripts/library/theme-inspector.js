@@ -118,7 +118,7 @@ export function getLibraryDesignProfilePreviewModel(raw) {
       "  --nexus-button-bg: " + profile.palette.button + ";",
       "  --nexus-highlight-color: " + profile.palette.highlight + ";",
       "}"
-    ].join("\\n"),
+    ].join("\n"),
     diagnostics: Object.freeze({
       checks: Object.freeze(diagnostics.checks.map(check => Object.freeze({ ...check }))),
       warnings: Object.freeze([...diagnostics.warnings])
