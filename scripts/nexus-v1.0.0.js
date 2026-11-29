@@ -3,6 +3,7 @@ import { createNexusDiagnostics } from "./core/system-diagnostics.js";
 import { NexusActorSheet } from "./sheets/actor-sheet-v1.0.0.js";
 import { NEXUS_SKILLS } from "./core/skills.js";
 import { installNexusActorDocumentLifecycle } from "./core/actor-document-lifecycle.js";
+import { installNexusLibraryActorOrganization } from "./core/library-document-organization.js";
 import { createMediaFormatRegistry } from "./core/media-format-registry.js";
 import { createLogicRegistry } from "./core/logic-registry.js";
 import { createNexusLogicSchemas } from "./core/logic-schemas.js";
@@ -276,3 +277,6 @@ installNexusActorDocumentLifecycle({
   skills: NEXUS_SKILLS,
   defaultTokenImage: DEFAULT_TOKEN_IMAGE
 });
+
+// New world Actors receive a personal Library location based on their sheet type.
+installNexusLibraryActorOrganization({ hooks: Hooks, gameRef: game });
