@@ -96,10 +96,13 @@ export function createLibraryResourceDragPayload(resources) {
     const separator = key.indexOf(":");
     if (separator <= 0 || separator === key.length - 1) continue;
     entries.set(key, {
+      format: "NEXUS-LIBRARY-DRAG/1",
       providerId: resource.providerId,
       collection: key.slice(0, separator),
       entryId: key.slice(separator + 1),
       reference: resource.reference,
+      moduleId: String(resource.moduleId ?? resource.reference?.moduleId ?? ""),
+      cardType: String(resource.cardType ?? resource.type ?? ""),
       kind: resource.kind,
       type: resource.type,
       name: resource.name,
@@ -1303,7 +1306,7 @@ export function createLibraryCatalogExplorer({
       const badge = makeElement("span", "nexus-library-shortcut-badge");
       badge.setAttribute("aria-label", "Atalho; o recurso original será preservado.");
       badge.title = "Atalho para o recurso original";
-      badge.append(makeElement("i", "fa-solid fa-link"));
+      badge.textContent = "↗";
       card.append(badge);
     }
     if (currentViewMode === "list") card.append(favorite);
@@ -1825,9 +1828,7 @@ export function createLibraryCatalogExplorer({
         ? preferences.recent
         : currentSmartView === "collection"
           ? preferences.collections.find(collection => collection.id === currentCollectionId)?.resources ?? []
-          : currentSmartView === "shortcut"
-            ? [preferences.shortcuts.find(shortcut => shortcut.id === currentCollectionId)?.resourceKey].filter(Boolean)
-            : currentFolder
+          : currentFolder
               ? null
               : currentQuery ? null : rootShortcutKeys;
     let page;

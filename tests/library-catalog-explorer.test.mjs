@@ -401,12 +401,15 @@ test("Inspector folder path follows the actual assigned folder hierarchy", () =>
 
 test("drag payload includes every selected resource and keeps the single-item contract", () => {
   const resources = [
-    { providerId: "nexus-library", id: "font-a", name: "Fonte A", kind: "style", type: "font", reference: { collection: "styles", id: "font-a" } },
+    { providerId: "nexus-library", id: "font-a", name: "Fonte A", kind: "style", type: "font", moduleId: "nexus-fonts", cardType: "font-profile", reference: { collection: "styles", id: "font-a" } },
     { providerId: "foundry-documents", id: "Actor.abc", name: "Actor A", kind: "document", type: "Actor", reference: { uuid: "Actor.abc", documentName: "Actor" } }
   ];
   const single = createLibraryResourceDragPayload([resources[0]]);
   assert.equal(single.collection, "styles");
   assert.equal(single.entryId, "font-a");
+  assert.equal(single.format, "NEXUS-LIBRARY-DRAG/1");
+  assert.equal(single.moduleId, "nexus-fonts");
+  assert.equal(single.cardType, "font-profile");
   assert.equal(single.resources, undefined);
   const multiple = createLibraryResourceDragPayload(resources);
   assert.equal(multiple.resources.length, 2);

@@ -24,6 +24,7 @@ const LOGIC_TYPE_BY_COLLECTION = Object.freeze({ properties: "property", rules: 
 const COLLECTION_TYPES = Object.freeze({
   components: "component",
   groups: "composition",
+  cards: "card",
   layouts: "layout",
   templates: "template",
   assets: "asset",
@@ -41,6 +42,7 @@ const THEME_LABELS = DESIGN_THEME_CHOICES;
 // Canonical default destinations for resources that are intrinsically part of
 // the NEXUS catalog. User folder assignments still override these locations.
 function getDefaultLibraryFolderId(collection, entry = {}) {
+  if (collection === "cards") return entry.libraryFolderId || "nexus-base-nexus-componentes";
   if (collection === "themes") return "nexus-base-nexus-temas";
   if (collection === "styles") {
     return String(entry.type ?? entry.kind ?? "").toLowerCase() === "font"
@@ -53,6 +55,7 @@ function getDefaultLibraryFolderId(collection, entry = {}) {
 const COLLECTION_KINDS = Object.freeze({
   components: "component",
   groups: "composition",
+  cards: "card",
   layouts: "layout",
   templates: "template",
   assets: "asset",
@@ -173,6 +176,8 @@ function normalizeResource(raw, providerId, defaultOrigin = providerId) {
     kind,
     type,
     name,
+    moduleId: cleanText(raw.moduleId, 64),
+    cardType: cleanText(raw.cardType, 128),
     version: Math.max(1, Number(raw.version) || 1),
     description: cleanText(raw.description, 1000),
     tags: Object.freeze(tags),
@@ -398,7 +403,9 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
         resources.push(normalizeResource({
           id: collection + ":" + String(entry.id),
           kind: COLLECTION_KINDS[collection],
-          type: COLLECTION_TYPES[collection] === "component" ? String(entry.type ?? "component") : COLLECTION_TYPES[collection] ?? collection,
+          type: COLLECTION_TYPES[collection] === "component" ? String(entry.type ?? "component") : COLLECTION_TYPES[collection] === "card" ? String(entry.cardType ?? entry.type ?? "card") : COLLECTION_TYPES[collection] ?? collection,
+          moduleId: entry.moduleId,
+          cardType: entry.cardType,
           name: entry.name ?? entry.label ?? entry.title ?? entry.id,
           description: entry.description ?? "",
           tags: entry.tags ?? [],

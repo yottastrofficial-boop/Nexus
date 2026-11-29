@@ -15,8 +15,12 @@ const previewRenderer = readFileSync(new URL("../scripts/library/preview-rendere
 const legacyStyles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
 
 const actorSheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
+const actorSheetTemplate = readFileSync(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
 const actorListeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
 const documentBridge = readFileSync(new URL("../scripts/core/foundry-document-bridge.js", import.meta.url), "utf8");
+const moduleBridge = readFileSync(new URL("../scripts/core/library-module-bridge.js", import.meta.url), "utf8");
+const cardPackage = readFileSync(new URL("../scripts/core/library-card-package.js", import.meta.url), "utf8");
+const systemBootstrap = readFileSync(new URL("../scripts/nexus-v1.0.0.js", import.meta.url), "utf8");
 
 
 assert.equal(manifest.styles.at(-1), "styles/nexus-design-system.css",
@@ -60,7 +64,7 @@ assert.ok(libraryPreferences.includes("if (folder.isDefault) throw new Error") &
   libraryPreferences.includes("removeLibraryResourceReferences"),
   "Default folders must be protected in the preference layer and resource deletion must clean all references.");
 assert.ok(catalogExplorer.includes("nexus-library-shortcut-badge") &&
-  catalogExplorer.includes('fa-solid fa-link') &&
+  catalogExplorer.includes('badge.textContent = "↗"') &&
   !catalogExplorer.includes("nexus-library-shortcut-remove") &&
   libraryApplication.includes("Remover atalho") &&
   libraryApplication.includes("removeLibraryShortcut"),
@@ -79,6 +83,7 @@ assert.ok(libraryTemplate.includes('<details class="nexus-library-actions-menu">
   libraryTemplate.includes('data-library-backup-export') &&
   libraryTemplate.includes('data-library-backup-import-file'),
   "Backup and restore actions must live in a compact overflow menu.");
+assert.doesNotMatch(libraryTemplate, /data-library-app-shortcuts/, "Shortcuts must not occupy a separate navigation panel.");
 assert.doesNotMatch(libraryTemplate, /nexus-library-header-actions" role="group" aria-label="Backup da Biblioteca"/,
   "Backup actions must no longer occupy the primary toolbar row.");
 assert.ok(libraryApplication.includes('root.querySelector("[data-library-clear-search]")') &&
@@ -120,8 +125,14 @@ assert.match(catalogExplorer, /application\/x-nexus-library-resource/,
   "Library cards must preserve the NEXUS transfer payload.");
 assert.match(catalogExplorer, /setData\("text\/plain", nativeData\)/,
   "Native Foundry documents must use the standard UUID drag contract.");
-assert.match(actorListeners, /_addSavedLibraryComponent\(payload\.entryId, \{\}, position\)/,
-  "Saved components must be insertable by dropping directly onto the Canvas.");
+assert.match(actorListeners, /_addSavedLibraryComponent\(entry\.entryId, \{\}, \{/,
+  "Saved component cards must be insertable by dropping directly onto the Canvas.");
+assert.match(actorSheetTemplate, /data-library-card-drag-handle/,
+  "Sheet components must expose a discreet drag handle in configuration mode.");
+assert.match(actorListeners, /application\/x-nexus-card/,
+  "A component dragged from the sheet must transfer as a portable card package.");
+assert.match(actorListeners, /_addSavedGroupToCanvas\(entry\.entryId\)/,
+  "Saved group cards must preserve their hierarchy when dropped onto the Canvas.");
 assert.match(actorListeners, /nexusLibraryCanvasDropBound/,
   "Canvas drop listeners must be bound once per rendered sheet root.");
 assert.match(actorSheet, /position: \{ width: 1100, height: 920 \}/,
@@ -135,6 +146,20 @@ assert.match(documentBridge, /matchesLibrarySearchQuery/,
 assert.match(documentBridge, /documentType: String\(entry\.type \?\? ""\)/,
   "Compendium index subtype must be retained for precise filtering.");
 console.log("NEXUS library import/search contracts: OK");
+assert.match(systemBootstrap, /game\.nexus\.library\.registerModule/);
+assert.match(systemBootstrap, /game\.nexus\.library\.createCardPackage/);
+assert.match(moduleBridge, /libraryFolderId: resource\.libraryFolderId \|\| folderIdFor\(itemPath\)/,
+  "Module providers must share the Library and receive module-owned default folder assignments.");
+assert.match(cardPackage, /NEXUS-CARD/);
+assert.match(cardPackage, /parseNexusCardPackage/);
+assert.match(libraryTemplate, /data-library-new-action="card"/,
+  "The Library must offer a direct portable-card import action.");
+assert.match(libraryApplication, /importCardPackage/);
+assert.match(libraryApplication, /exportLibraryCard/);
+assert.match(libraryApplication, /application\/x-nexus-card/,
+  "The Library must accept portable cards dragged from compatible NEXUS interfaces.");
+
+
 
 assert.match(libraryApplication, /ensureLibraryDefaultFolders/,
   "The Library should initialize the user-editable base folder taxonomy once.");

@@ -7,11 +7,11 @@
  */
 export const NEXUS_LIBRARY_SCHEMA_VERSION = 2;
 export const NEXUS_LIBRARY_COLLECTIONS = Object.freeze([
-  "components", "groups", "layouts", "templates", "assets", "media",
+  "components", "groups", "cards", "layouts", "templates", "assets", "media",
   "themes", "styles", "properties", "rules", "behaviors", "flows", "functions"
 ]);
 const COLLECTION_LIMITS = Object.freeze({
-  components: 500, groups: 250, layouts: 100, templates: 100,
+  components: 500, groups: 250, cards: 1000, layouts: 100, templates: 100,
   assets: 500, media: 500, themes: 100, styles: 250,
   properties: 500, rules: 250, behaviors: 500, flows: 500, functions: 250
 });

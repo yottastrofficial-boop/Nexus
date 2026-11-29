@@ -1475,16 +1475,13 @@ html.nexus-design-system .nexus-library-application .nexus-library-generic-card.
   position:relative!important;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-shortcut-badge {
-  position:absolute!important; z-index:2!important; right:7px!important; bottom:7px!important;
-  display:grid!important; place-items:center!important; width:18px!important; height:18px!important;
-  border:1px solid var(--nexus-panel-border,#40546b)!important; border-radius:50%!important;
+  position:absolute!important; z-index:2!important; right:5px!important; bottom:5px!important;
+  display:grid!important; place-items:center!important; width:14px!important; height:14px!important;
+  border:1px solid var(--nexus-panel-border,#40546b)!important; border-radius:3px!important;
   color:var(--nexus-panel-text,#e7edf5)!important;
   background:var(--nexus-panel-surface,#202e3e)!important;
-  font-size:10px!important; line-height:1!important;
+  font-size:12px!important; font-weight:800!important; line-height:1!important;
   box-shadow:0 1px 3px #0006!important;
-}
-html.nexus-design-system .nexus-library-application .nexus-library-shortcut-badge i {
-  display:block!important; font-size:9px!important; line-height:1!important;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-inspector-tabs {
   display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important;
@@ -1810,3 +1807,28 @@ html .nexus-library-application .nexus-library-navigation-search input.nexus-lib
   background:transparent!important; box-shadow:none!important;
   -webkit-appearance:none!important; appearance:none!important;
 }
+
+
+/* File-drop target for portable NEXUS cards. */
+html.nexus-design-system .nexus-library-application .nexus-library-card-drop-target {
+  outline:2px dashed var(--nexus-panel-accent,#78b7e8)!important;
+  outline-offset:-5px!important;
+  background:color-mix(in srgb,var(--nexus-panel-accent,#78b7e8) 8%,transparent)!important;
+}
+
+
+/* Reusable sheet cards expose a discreet drag affordance only in configuration mode. */
+html.nexus-design-system .nexus-component-library-drag-handle {
+  position:absolute!important; top:3px!important; right:3px!important; z-index:20!important;
+  display:grid!important; place-items:center!important; width:18px!important; height:18px!important;
+  padding:0!important; border:1px solid var(--nexus-panel-border,#40546b)!important;
+  border-radius:4px!important; color:var(--nexus-panel-text,#e7edf5)!important;
+  background:var(--nexus-panel-surface,#202e3e)!important; font-size:12px!important;
+  line-height:1!important; opacity:0!important; pointer-events:none!important;
+  cursor:grab!important; box-shadow:0 1px 3px #0005!important;
+}
+html.nexus-design-system .nexus-component:hover .nexus-component-library-drag-handle,
+html.nexus-design-system .nexus-component-library-drag-handle:focus-visible {
+  opacity:1!important; pointer-events:auto!important;
+}
+html.nexus-design-system .nexus-component-library-drag-handle.is-dragging-library-card { cursor:grabbing!important; }
