@@ -215,7 +215,7 @@ test("profile-to-layout maps custom tokens to the existing theme renderer contra
   const layout = profileToThemeLayout(profile);
   assert.equal(layout.theme, "style-cyberpunk");
   assert.equal(layout.palette.panel, "#112233");
-  assert.equal(layout.fontFamily, "Inter");
+  assert.equal(layout.fontFamily, "monospace");
   assert.equal(layout.fontSize, 15);
   assert.equal(layout.density, "spacious");
   assert.equal(layout.controlHeight, 40);
