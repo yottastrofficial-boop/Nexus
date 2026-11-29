@@ -57,6 +57,11 @@ assert.ok(!libraryPreferences.includes('["sistema-mais", "Sistema +", [') && !li
 assert.ok(libraryPreferences.includes("if (folder.isDefault) throw new Error") &&
   libraryPreferences.includes("removeLibraryResourceReferences"),
   "Default folders must be protected in the preference layer and resource deletion must clean all references.");
+assert.ok(catalogExplorer.includes("nexus-library-shortcut-badge") &&
+  catalogExplorer.includes("data-library-remove-shortcut") &&
+  libraryApplication.includes("nexus-library-remove-shortcut") &&
+  libraryApplication.includes("removeLibraryShortcut"),
+  "Shortcuts must be visually identified and removable independently from their source.");
 assert.ok(catalogExplorer.includes("getSelectedResources") && libraryApplication.includes("getSelectedResourceEntries") &&
   libraryApplication.includes("pasteClipboardInto") && libraryApplication.includes("selectAllVisible") &&
   libraryApplication.includes('event.key === "Delete"'),
@@ -166,7 +171,15 @@ assert.doesNotMatch(libraryTemplate, /data-library-list-column="(?:size|modified
 assert.doesNotMatch(libraryTemplate, /data-library-create-collection/, "Empty collections must not be advertised as a permanent sidebar destination.");
 assert.doesNotMatch(libraryTemplate, /data-library-tag|nexus-library-tag-options/, "Tags are not exposed as a dedicated filter; they remain searchable through the global query.");
 assert.match(libraryApplication, /data-library-resize[\s\S]*?pointerdown[\s\S]*?setPointerCapture/, "Sidebar and Inspector resize hit areas must work with pointer input.");
-assert.match(libraryApplication, /defaultFolderFilters[\s\S]*?assets-fontes[\s\S]*?nexus-temas/, "Default folders must query relevant native catalog resources.");
+assert.doesNotMatch(libraryApplication, /defaultFolderFilters/, "Folders must not be hard-filtered by resource type; personal assignment controls location.");
+assert.ok(resourceRegistry.includes("libraryFolderId: entry.libraryFolderId ?? getDefaultLibraryFolderId(collection, entry)"), "Personal themes and styles must receive canonical default folder IDs.");
+assert.match(resourceRegistry, /nexus-base-nexus-temas/);
+assert.match(resourceRegistry, /nexus-base-assets-fontes/);
+assert.match(libraryApplication, /folderFilter: null/);
+assert.ok(libraryApplication.includes("if (entry.shortcutId) return moveLibraryShortcut(next, entry.shortcutId, targetFolderId);"));
+assert.ok(libraryApplication.includes("if (!targetFolderId) return moveLibraryEntryToRoot(next, {"),
+  "Dropping a resource on the Library root must preserve a visible root shortcut.");
+
 assert.match(libraryApplication, /Criar conjunto com[\s\S]*?selectedKeys\.slice\(0, 500\)/, "Right-clicking a multi-selection creates a Conjunto of the selected resource references.");
 assert.match(catalogExplorer, /selectedResourceKeys[\s\S]*?event\.shiftKey[\s\S]*?nexus-library-multi-selection-context/, "The catalog supports Ctrl/Shift multi-selection and context actions.");
 assert.match(catalogExplorer, /currentSortMode === "size-desc"[\s\S]*?currentSortMode === "modified-desc"[\s\S]*?currentSortMode === "tag-asc"/, "Explorer sorting supports size, modification date and tags.");
@@ -174,8 +187,6 @@ assert.match(styles, /nexus-library-generic-items\[data-view-mode="list"\][\s\S]
 assert.match(styles, /nexus-library-panel-resizer:hover::after[\s\S]*?nexus-accent/, "Resize separators remain visually quiet until hover/focus.");
 assert.match(styles, /nexus-library-folder-row > \.nexus-library-folder-toggle:hover[\s\S]*?background: transparent !important/, "Folder disclosure arrows do not receive a second button highlight.");
 assert.match(catalogExplorer, /\["font", "Fonte"\]/, "Built-in fonts can be filtered through the searchable type suggestions.");
-assert.match(libraryApplication, /"assets-fontes": \{ kind: "style", type: "font" \}/, "The Fonts folder maps to native font resources.");
-assert.match(libraryApplication, /"nexus-temas": \{ kind: "theme" \}/, "The Themes folder maps to built-in and personal themes.");
 console.log("NEXUS Library taxonomy and context actions contracts: OK");
 
 assert.match(libraryTemplate, /data-library-tabs/,

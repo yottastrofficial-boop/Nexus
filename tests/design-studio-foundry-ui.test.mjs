@@ -35,7 +35,9 @@ assert.match(app, /minHeight: 420/);
 assert.ok(app.includes("const inheritedOptions = clone(BaseApplication.DEFAULT_OPTIONS"));
 assert.ok(app.includes("static get DEFAULT_OPTIONS()"));
 assert.ok(app.includes("return clone(defaultOptions);"));
-assert.ok(app.includes("const mutableOptions = clone(options ?? {});"));
+assert.ok(app.includes("constructor(_submenuOptions = {})"));
+assert.ok(app.includes("super({});"),
+  "The Settings submenu's frozen options must not be forwarded into ApplicationV2.");
 assert.match(css, /\.nexus-design-studio \{ min-width: min\(96vw, 720px\) !important; max-width: 96vw !important; \}/);
 assert.match(bootstrap, /DesignStudioMenuApplication = DesignStudioApplication/);
 assert.match(bootstrap, /registerStudio\(DesignStudioMenuApplication\)/);

@@ -1,9 +1,9 @@
-## Versão em revisão — 1.0.0.159
+## Versão em revisão — 1.0.0.160
 
-A versão 1.0.0.159 transforma a raiz em espaço de trabalho (Campanha e Sistema), remove Sistema + da árvore padrão, migra a taxonomia v4→v5, adiciona operações de Explorer em seleção múltipla, roteamento de recursos de módulos por libraryFolderId, classificação automática de Actors, corrige a largura da pesquisa e amplia a clonagem de opções herdadas do Estúdio. O workflow deve validar testes e pacote; após integração com marcador `[release]`, publicar a release e sincronizar o manifesto somente depois de confirmar o asset `nexus.zip`.
+A versão 1.0.0.160 corrige o Estúdio, o roteamento de temas/fontes/estilos, a consulta de recursos por pasta, as operações de mover e a distinção/removibilidade de atalhos; também evita apagar dados pessoais de temas/fontes durante a inicialização.
 
-- `system.json` declara 1.0.0.159 e aponta para o pacote da mesma versão.
-- O manifesto estável permanece em 1.0.0.158 até a confirmação do asset da 1.0.0.159 pelo workflow oficial.
+- `system.json` e `manifest.json` da versão em desenvolvimento declaram 1.0.0.160 e apontam para o pacote correspondente.
+- A versão estável continua 1.0.0.159 até a confirmação do asset `nexus.zip` da 1.0.0.160 pelo workflow oficial.
 - Não promover o checkpoint funcional confirmado: permanece em 1.0.0.70 até validação real no cliente Foundry.
 - Compatibilidade declarada: mínimo Foundry 14, verified 14.360; inspeção funcional no cliente Foundry continua manual.
 

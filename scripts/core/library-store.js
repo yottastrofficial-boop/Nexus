@@ -266,12 +266,11 @@ export function writeNexusLibraryCollection(user, collection, entries) {
 export async function resetNexusThemeAndFontResources(user) {
   if (typeof user?.getFlag !== "function" || typeof user?.setFlag !== "function") return false;
   if (user.getFlag("nexus", "libraryThemeFontReset155") === true) return false;
-  await updateNexusLibraryCollection(user, "themes", () => []);
-  await updateNexusLibraryCollection(user, "styles", entries => entries.filter(entry =>
-    String(entry?.type ?? entry?.kind ?? "").toLowerCase() !== "font"
-  ));
+  // Earlier releases cleared these collections as a one-time catalog reset.
+  // That behavior is unsafe for user-authored data: mark the migration handled
+  // without deleting themes or font entries from either canonical or legacy flags.
   await user.setFlag("nexus", "libraryThemeFontReset155", true);
-  return true;
+  return false;
 }
 
 export function updateNexusLibraryCollection(user, collection, updater) {

@@ -63,7 +63,7 @@ const user = {
 };
 
 
-// The first user-library load removes all previous theme profiles and font resources once.
+// The first user-library load must preserve saved theme profiles and font resources.
 {
   const resetStore = createEmptyNexusLibraryStore();
   resetStore.collections.themes.push({ id: "old-theme", kind: "design-profile", profile: { schemaVersion: 4 } });
@@ -76,11 +76,13 @@ const user = {
     getFlag(scope, key) { return scope === "nexus" ? (key === "libraryStore" ? flags.get(key) : flags.get(key)) : undefined; },
     async setFlag(scope, key, value) { if (scope === "nexus") flags.set(key, value); return value; }
   };
-  assert.equal(await resetNexusThemeAndFontResources(resetUser), true);
-  assert.equal(flags.get("libraryStore").collections.themes.length, 0);
-  assert.deepEqual(flags.get("libraryStore").collections.styles.map(entry => entry.id), ["kept-style"]);
+  assert.equal(await resetNexusThemeAndFontResources(resetUser), false);
+  assert.equal(flags.get("libraryStore").collections.themes.length, 1,
+    "Initialization must not delete saved themes.");
+  assert.deepEqual(flags.get("libraryStore").collections.styles.map(entry => entry.id), ["old-font", "kept-style"],
+    "Initialization must preserve custom font resources.");
   assert.equal(flags.get("libraryThemeFontReset155"), true);
-  assert.equal(await resetNexusThemeAndFontResources(resetUser), false, "The cleanup must run only once per user.");
+  assert.equal(await resetNexusThemeAndFontResources(resetUser), false, "The non-destructive migration marker is set once.");
 }
 
 const nexusProvider = createNexusLibraryProvider({
@@ -112,6 +114,13 @@ const interFont = fontsPage.items.find(item => item.id === "builtin-font:inter")
 assert.ok(interFont && interFont.kind === "style" && interFont.tags.includes("fonte"));
 assert.equal(interFont.folder, "assets-fontes",
   "Native font metadata must be classified in the global assets Fonts folder.");
+assert.equal(interFont.libraryFolderId, "nexus-base-assets-fontes");
+const folderFonts = await nexusProvider.list({ libraryFolderId: "nexus-base-assets-fontes", limit: 10 });
+assert.equal(folderFonts.total, 4, "All native font stacks must appear directly in the canonical Fonts folder.");
+assert.ok(folderFonts.items.every(item => item.libraryFolderId === "nexus-base-assets-fontes"));
+const folderThemes = await nexusProvider.list({ libraryFolderId: "nexus-base-nexus-temas", limit: 30 });
+assert.ok(folderThemes.items.some(item => item.reference?.collection === "themes" && item.reference.id === "theme-preview"),
+  "Personal theme profiles and built-in themes must share the canonical Themes folder.");
 
 const systemFont = fontsPage.items.find(item => item.reference?.key === "system-ui");
 assert.equal(systemFont?.fontFamily, "system-ui, sans-serif");
@@ -303,6 +312,12 @@ assert.equal(structuredUnifiedPage.total, 1,
   "The registry must preserve the shared query contract after provider normalization.");
 assert.equal(structuredUnifiedPage.items[0].id, "builtin-font:inter");
 
+const folderFontPage = await registry.list({ libraryFolderId: "nexus-base-assets-fontes", limit: 10 });
+assert.equal(folderFontPage.total, 4,
+  "The unified registry must list all default font resources without a personal shortcut.");
+const folderThemePage = await registry.list({ libraryFolderId: "nexus-base-nexus-temas", limit: 30 });
+assert.ok(folderThemePage.items.some(item => item.reference?.id === "theme-preview"),
+  "The unified registry must discover default-folder resources without explicit personal assignments.");
 const unifiedPage = await registry.list({ limit: 2 });
 assert.equal(unifiedPage.items.length, 4,
   "Cada provedor pode contribuir uma página para o mesmo explorador.");

@@ -1,3 +1,14 @@
+## 1.0.0.160 — Correção de localização da Biblioteca e Estúdio
+
+- Corrige a abertura do Estúdio pelo menu do Foundry: opções de janela injetadas pelo submenu são descartadas, e o Estúdio usa geometria própria mutável.
+- Atribui destinos canônicos a temas (Sistema/Aparência/Temas), fontes (Sistema/Aparência/Fontes) e estilos visuais.
+- Corrige o catálogo por pasta para incluir recursos com destino padrão, mesmo sem atalhos ou atribuições pessoais.
+- A atribuição pessoal prevalece sobre o destino padrão; mover entre pastas substitui a localização anterior.
+- Remove filtros rígidos de tipo das pastas para permitir organizar qualquer recurso suportado.
+- Atalhos passam a ser visualmente identificados e podem ser removidos diretamente sem excluir o recurso original.
+- Arrastar atalhos preserva sua identidade; soltar um recurso na raiz cria um atalho visível.
+- Impede que a inicialização da Biblioteca apague temas salvos ou fontes personalizadas.
+
 ## 1.0.0.159 — Biblioteca como espaço de trabalho
 
 - Mantém somente Campanha e Sistema como pastas raiz; Sistema + deixa de ser semeada como pasta real e Recursos visuais sai de Atores.

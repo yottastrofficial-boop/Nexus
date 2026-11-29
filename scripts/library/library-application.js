@@ -731,38 +731,17 @@ export function createLibraryApplicationClass({
         syncNameSortControl();
         updateCommandbar();
       };
-      const defaultFolderFilters = {
-        "atores": { kind: "document", type: "actors" },
-        "itens": { kind: "document", type: "items" },
-        "cenas": { kind: "document", type: "scenes" },
-        "documentos": { kind: "document", type: "journals" },
-        "baralhos": { kind: "document", type: "cards" },
-        "tabelas-rolagem": { kind: "document", type: "tables" },
-        "macros": { kind: "document", type: "macros" },
-        "audio": { kind: "media" },
-        "assets-fontes": { kind: "style", type: "font" },
-        "assets-imagens": { kind: "media" },
-        "assets-icones": { kind: "asset" },
-        "assets-texturas": { kind: "media" },
-        "assets-outros": { kind: "asset" },
-        "nexus-temas": { kind: "theme" },
-        "nexus-componentes": { kind: "component" },
-        "nexus-layouts": { kind: "layout" },
-        "nexus-templates": { kind: "template" },
-        "nexus-regras": { kind: "logic", type: "rule" },
-        "nexus-comportamentos": { kind: "logic", type: "behavior" }
-      };
+      // Folder membership is controlled by personal assignments and provider
+      // default destinations. Do not type-filter folders: users must be able to
+      // move any supported resource into any personal or canonical folder.
       const render = async () => {
         this._tabManager.setActiveState(this._state);
         this._tabManager.recordNavigation(currentLocation());
         renderChrome();
-        const folderFilter = defaultFolderFilters[this._state.folder] ?? null;
         const explorerState = {
           ...this._state,
           folder: this._state.folder,
-          kind: this._state.kind === "all" ? folderFilter?.kind ?? "all" : this._state.kind,
-          type: this._state.type === "all" ? folderFilter?.type ?? "all" : this._state.type,
-          folderFilter
+          folderFilter: null
         };
         const result = await this._explorer?.render(explorerState);
         updateCommandbar();
@@ -825,6 +804,24 @@ export function createLibraryApplicationClass({
       });
       renderChrome();
       const notify = (method, message) => globalThis.ui?.notifications?.[method]?.(message);
+      container.addEventListener("nexus-library-remove-shortcut", async event => {
+        const shortcutId = String(event.detail?.shortcutId ?? "");
+        if (!shortcutId) return;
+        try {
+          const accepted = await confirmLibraryAction(
+            "Excluir atalho",
+            "<p>Remover este atalho da Biblioteca? O recurso original será mantido.</p>"
+          );
+          if (!accepted) return;
+          await savePreferences(current => removeLibraryShortcut(current, shortcutId));
+          refreshShortcuts();
+          await render();
+          updateCommandbar();
+          notify("info", "Atalho removido. O recurso original foi preservado.");
+        } catch (error) {
+          notify("warn", "Não foi possível remover o atalho: " + error.message);
+        }
+      }, { signal: this._libraryUiController.signal });
       const getClipboardResources = clipboard => Array.isArray(clipboard?.resources)
         ? clipboard.resources
         : clipboard?.resourceKey ? [clipboard] : [];
@@ -1171,10 +1168,15 @@ export function createLibraryApplicationClass({
               .filter(entry => entry && typeof entry.collection === "string" && typeof entry.entryId === "string")
               .map(entry => [entry.collection + ":" + entry.entryId, entry])).values()];
             if (!uniqueEntries.length) throw new Error("O arrasto não contém recursos válidos.");
-            await savePreferences(current => uniqueEntries.reduce(
-              (next, entry) => assignLibraryEntryFolder(next, entry.collection, entry.entryId, targetFolderId),
-              current
-            ));
+            await savePreferences(current => uniqueEntries.reduce((next, entry) => {
+              if (entry.shortcutId) return moveLibraryShortcut(next, entry.shortcutId, targetFolderId);
+              if (!targetFolderId) return moveLibraryEntryToRoot(next, {
+                name: entry.name,
+                resourceKey: entry.collection + ":" + entry.entryId,
+                reference: entry.reference
+              });
+              return assignLibraryEntryFolder(next, entry.collection, entry.entryId, targetFolderId);
+            }, current));
           } else if (folderPayload) {
             await savePreferences(current => moveLibraryFolder(current, folderPayload, targetFolderId));
           } else return;
