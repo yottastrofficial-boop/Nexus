@@ -1,7 +1,9 @@
-## 1.0.0.157 — Biblioteca com semântica de explorador
+## 1.0.0.158 — Biblioteca organizada por domínio
 
-- Corrige a migração v2→v3 para usuários já inicializados.
-- Organiza Assets globais/Fontes, NEXUS/Aparência/Temas e Macros/Automações/Códigos.
+- Introduz a raiz com Campanha, Sistema e Sistema +; Favoritos e Recentes são visões transversais.
+- Organiza Temas e Fontes em Sistema/Aparência; cria a árvore de Itens, Registros, Mídias e Outros em Campanha.
+- Prevê Animações e Efeitos como categorias de mídia, sem antecipar seus editores ou renderizadores.
+- Amplia a migração para v4 e corrige a clonagem das opções congeladas do Estúdio.
 - Exibe apenas atribuições diretas nas pastas; implementa arrasto múltiplo e localização real no Inspector.
 - Inicia a árvore recolhida e remove os controles globais de expansão.
 - CI e publicação pelo workflow são gates; validação funcional no Foundry VTT 14 permanece manual.
