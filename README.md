@@ -149,6 +149,7 @@ Use o endereço do `manifest.json` acima como manifesto de instalação e atuali
 - [Como contribuir](CONTRIBUTING.md)
 - [Histórico de alterações](CHANGELOG.md)
 - [Documentação da biblioteca](assets/library/README.md)
+- [API de módulos da Biblioteca](docs/LIBRARY_MODULE_API.md)
 
 ## Pesquisa avançada da Biblioteca
 
