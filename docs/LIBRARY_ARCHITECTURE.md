@@ -197,6 +197,7 @@ O componente `universal-card` é a representação genérica de conteúdos que n
 
 - Componentes e grupos NEXUS continuam usando seus adaptadores nativos de inserção.
 - Outros recursos do catálogo, incluindo documentos Foundry e conteúdos de módulos, podem ser representados como um único Cartão universal no Canvas.
+- A mesma representação pode expor controles nativos de áudio/vídeo ou miniatura de imagem quando o conteúdo e a origem permitem; isso é uma capacidade opcional do cartão, não um tipo de cartão separado.
 - O botão do cartão resolve novamente a referência e usa ações declaradas pelo provedor; documentos Foundry são abertos por suas fichas nativas (Scenes usam a ação nativa de visualização quando disponível).
 - Documentos arrastados do Sidebar/Compêndio para a Biblioteca são adicionados como atalhos por UUID. A referência não duplica o documento e continua sujeita às permissões do Foundry.
 - Arrastar um Cartão universal da Ficha para a Biblioteca salva sua definição como componente NEXUS, preservando a referência e os metadados.
