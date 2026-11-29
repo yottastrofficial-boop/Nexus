@@ -361,6 +361,27 @@ const partial = await brokenRegistry.list();
 assert.equal(partial.items.length, 1);
 assert.equal(partial.errors[0].message, "fonte indisponível");
 
+const moduleFolderRegistry = createLibraryResourceRegistry();
+let requestedModuleFolder = "";
+moduleFolderRegistry.register({
+  id: "nexus-class-addon",
+  origin: "module",
+  list: async ({ libraryFolderId = "" } = {}) => {
+    requestedModuleFolder = libraryFolderId;
+    const items = [
+      { id: "class-chronomancer", kind: "document", type: "feature", name: "Cronomante", libraryFolderId: "nexus-base-itens-classes", reference: { providerId: "nexus-class-addon", id: "class-chronomancer" } },
+      { id: "extra-companion", kind: "document", type: "feature", name: "Companheiro", libraryFolderId: "nexus-base-itens-especiais", reference: { providerId: "nexus-class-addon", id: "extra-companion" } }
+    ];
+    const filtered = libraryFolderId ? items.filter(item => item.libraryFolderId === libraryFolderId) : items;
+    return { items: filtered, total: filtered.length, hasMore: false, nextCursor: null };
+  }
+});
+const moduleClasses = await moduleFolderRegistry.list({ libraryFolderId: "nexus-base-itens-classes" });
+assert.equal(requestedModuleFolder, "nexus-base-itens-classes");
+assert.deepEqual(moduleClasses.items.map(item => item.id), ["class-chronomancer"]);
+assert.equal(moduleClasses.items[0].libraryFolderId, "nexus-base-itens-classes",
+  "Module resources can declare their canonical Library destination by stable folder ID.");
+
 const defaults = createDefaultLibraryResourceRegistry({
   getUser: () => user,
   documentBridge,
