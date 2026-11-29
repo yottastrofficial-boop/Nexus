@@ -4,7 +4,7 @@ A candidata 1.0.0.162 integra a Biblioteca modular: módulos podem registrar tip
 
 O `system.json` da branch declara 1.0.0.162 para o pacote candidato. O manifesto de instalação `manifest.json` permanece na **versão estável 1.0.0.161** e só será sincronizado pelo workflow após a publicação e confirmação do asset `nexus.zip`. Não use a URL de download da candidata como release estável antes desse processo.
 
-## Versão 1.0.0.161 — estável publicada
+## Atualização publicada — 1.0.0.161
 
 A versão 1.0.0.161 permanece no canal estável de instalação. A candidata 1.0.0.162 ainda não foi publicada. Compatibilidade declarada: Foundry VTT 14, build 360; a validação funcional no cliente real continua manual e o último checkpoint funcional confirmado permanece em 1.0.0.70.
 
