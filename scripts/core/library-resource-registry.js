@@ -42,6 +42,7 @@ const THEME_LABELS = DESIGN_THEME_CHOICES;
 // Canonical default destinations for resources that are intrinsically part of
 // the NEXUS catalog. User folder assignments still override these locations.
 function getDefaultLibraryFolderId(collection, entry = {}) {
+  if (collection === "moduleCards") return String(entry.folderId ?? "");
   if (collection === "themes") return "nexus-base-nexus-temas";
   if (collection === "styles") {
     return String(entry.type ?? entry.kind ?? "").toLowerCase() === "font"
@@ -408,7 +409,7 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
           previewColors: Object.entries(entry.profile?.palette ?? entry.palette ?? {}).filter(([, value]) => typeof value === "string" && /^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)).slice(0, 18).map(([label, value]) => ({ label, value })),
           themePreview: collection === "themes" ? (entry.profile ?? entry) : undefined,
           folder: entry.folder ?? "",
-          libraryFolderId: entry.libraryFolderId ?? entry.folderId ?? getDefaultLibraryFolderId(collection, entry),
+          libraryFolderId: entry.libraryFolderId ?? getDefaultLibraryFolderId(collection, entry),
           origin: entry.origin ?? "personal",
           reference: { providerId: "nexus-library", collection, id: String(entry.id) },
           capabilities: ["resolve"]
