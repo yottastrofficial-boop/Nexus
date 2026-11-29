@@ -126,7 +126,7 @@ assert.match(actorListeners, /_addSavedLibraryComponent\?\.\(item\.entryId, \{\}
   "Saved components must be insertable by dropping directly onto the Canvas.");
 assert.match(actorListeners, /\["components", "groups"\]/,
   "Library drag-and-drop must accept saved group compositions as well as individual components.");
-assert.match(actorSheet, /_addSavedGroupToCanvas\(groupId, overrides = \{}, position = null\)/,
+assert.ok(actorSheet.includes("_addSavedGroupToCanvas(groupId, overrides = {}, position = null)"),
   "Saved groups must preserve their composition while being placed at the drop coordinates.");
 assert.match(actorListeners, /nexusLibraryCanvasDropBound/,
   "Canvas drop listeners must be bound once per rendered sheet root.");
