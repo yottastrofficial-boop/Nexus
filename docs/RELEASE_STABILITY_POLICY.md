@@ -1,9 +1,9 @@
-## Versão em revisão — 1.0.0.157
+## Versão em revisão — 1.0.0.158
 
-A versão 1.0.0.157 corrige a organização e os fluxos de movimentação da Biblioteca: migração de taxonomia v2→v3, atribuição direta por pasta, arrasto múltiplo, localização real no Inspector, árvore recolhida por padrão e campo de pesquisa sem borda interna. O workflow deve validar testes e pacote; após integração com marcador `[release]`, publicar a release e sincronizar o manifesto somente depois de confirmar o asset `nexus.zip`.
+A versão 1.0.0.158 reorganiza a Biblioteca em Campanha, Sistema e Sistema +, migra a taxonomia v3→v4, reposiciona Temas e Fontes em Sistema/Aparência e amplia a proteção de opções congeladas no Estúdio. O workflow deve validar testes e pacote; após integração com marcador `[release]`, publicar a release e sincronizar o manifesto somente depois de confirmar o asset `nexus.zip`.
 
-- `system.json` declara 1.0.0.157 e aponta para o pacote da mesma versão.
-- O manifesto estável permanece em 1.0.0.156 até a confirmação do asset da 1.0.0.157 pelo workflow oficial.
+- `system.json` declara 1.0.0.158 e aponta para o pacote da mesma versão.
+- O manifesto estável permanece em 1.0.0.157 até a confirmação do asset da 1.0.0.158 pelo workflow oficial.
 - Não promover o checkpoint funcional confirmado: permanece em 1.0.0.70 até validação real no cliente Foundry.
 - Compatibilidade declarada: mínimo Foundry 14, verified 14.360; inspeção funcional no cliente Foundry continua manual.
 
