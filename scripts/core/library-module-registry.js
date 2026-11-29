@@ -115,7 +115,7 @@ export function createLibraryModuleRegistry({
     if (modules.has(id)) throw new Error("Módulo da Biblioteca já registrado: " + id);
     if (!/^\\d+\\.\\d+\\.\\d+(?:[-+][a-z0-9.-]+)?$/i.test(version)) throw new TypeError("Versão do módulo inválida.");
 
-    const folderPaths = [...new Map((Array.isArray(descriptor.folders) ? descriptor.folders : [])
+    const declaredFolderPaths = [...new Map((Array.isArray(descriptor.folders) ? descriptor.folders : [])
       .map(normalizeFolderPath).filter(path => path.length)
       .map(path => [path.join("/").toLocaleLowerCase("pt-BR"), path])).values()];
     const typeDescriptors = (Array.isArray(descriptor.cardTypes) ? descriptor.cardTypes : []).map(raw => {
@@ -137,6 +137,8 @@ export function createLibraryModuleRegistry({
       });
     });
 
+    const folderPaths = [...new Map([...declaredFolderPaths, ...typeDescriptors.map(type => type.folderPath).filter(path => path.length)]
+      .map(path => [path.join("/").toLocaleLowerCase("pt-BR"), path])).values()];
     const disposers = [];
     const module = {
       id, label, version, folderPaths, folderIds: Object.freeze({}),
