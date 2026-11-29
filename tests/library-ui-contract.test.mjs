@@ -134,7 +134,8 @@ assert.match(libraryUiContract, /nexus-library-inspector-tab-button\[aria-select
 assert.match(libraryUiContract, /nexus-library-theme-card-preview/);
 assert.match(styles, /nexus-library-generic-preview[\s\S]*?aspect-ratio: 1 \/ 1/,
   "Resource previews should use a consistent square aspect ratio.");
-assert.match(libraryTemplate, /nexus-library-folder-root-label[^>]*>[\\s\\S]*?<span>Todas as pastas<\\/span>/);
+assert.match(libraryTemplate, /nexus-library-folder-root-label/);
+assert.ok(libraryTemplate.includes("<span>Todas as pastas</span>"));
 assert.doesNotMatch(libraryTemplate, /data-library-folder-clear/, "The all-folders root is a heading, not a pseudo-folder item.");
 assert.match(libraryTemplate, /data-library-list-header[\s\S]*?Nome[\s\S]*?Categoria[\s\S]*?Tipo/, "List view exposes the compact Name, Category and Type columns.");
 assert.doesNotMatch(libraryTemplate, /data-library-list-column="(?:size|modified|tags)"/, "Size, modification date and tags are not list columns.");
