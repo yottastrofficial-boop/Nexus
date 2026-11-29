@@ -1,6 +1,6 @@
 ## Atualização em revisão — 1.0.0.155
 
-A candidata reinicia os presets visuais e tipográficos, introduz sete temas cromáticos e quatro estilos, apresenta amostra CSS no Inspector e remove estrelas dos cards em grade. A validação automatizada e visual ainda está em andamento.
+A versão 1.0.0.155 candidata reinicia os presets visuais e tipográficos, introduz sete temas cromáticos e quatro estilos, apresenta amostra CSS no Inspector e remove estrelas dos cards em grade. A validação automatizada e visual ainda está em andamento.
 
 ## Atualização publicada — 1.0.0.154
 
