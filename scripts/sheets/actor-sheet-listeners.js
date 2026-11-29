@@ -5,6 +5,7 @@ import { createLibraryDefinition, createLibraryComponentInstance, planLibraryDef
 import { getLibraryMediaInsertionSource } from "../library/catalog-explorer.js";
 import { applyScopedTheme } from "../core/theme.js";
 import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
+import { createUniversalCardModel, normalizeUniversalCard } from "../core/universal-card-model.js";
 
 import { activateActorPropertyValueListeners } from "./actor-property-value-listeners.js";
 import { activateActorPropertyPickerListeners } from "./actor-property-picker-listeners.js";
@@ -213,16 +214,67 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       });
     };
     installLibraryDragHandles();
+    if (currentRoot && !currentRoot.dataset.nexusUniversalCardInteractionsBound) {
+      currentRoot.dataset.nexusUniversalCardInteractionsBound = "true";
+      currentRoot.addEventListener("click", async event => {
+        const button = event.target?.closest?.("[data-universal-card-open]");
+        if (!button || !currentRoot.contains(button)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const component = sheet._currentLayout?.components?.find(item => String(item.id) === String(button.dataset.componentId));
+        const card = normalizeUniversalCard(component?.universalCard);
+        if (!card) {
+          globalThis.ui?.notifications?.warn?.("A referência deste cartão não está mais disponível.");
+          return;
+        }
+        try {
+          const reference = card.reference;
+          if (reference.providerId === "foundry-documents") {
+            const document = await globalThis.game?.nexus?.documents?.resolve?.(reference);
+            if (!document) throw new Error("O documento não está disponível.");
+            if (document.documentName === "Scene" && typeof document.view === "function") await document.view();
+            else if (document.sheet?.render) await document.sheet.render({ force: true });
+            else throw new Error("Este documento não possui uma ficha que possa ser aberta.");
+            return;
+          }
+          const actions = globalThis.game?.nexus?.library?.getActions?.(reference) ?? [];
+          const action = actions.find(item => ["open", "play", "preview"].includes(item.id));
+          if (action) {
+            await globalThis.game.nexus.library.executeAction(action.id, reference);
+            return;
+          }
+          const resolved = await globalThis.game?.nexus?.library?.resolve?.(reference);
+          if (resolved?.sheet?.render) {
+            await resolved.sheet.render({ force: true });
+            return;
+          }
+          globalThis.ui?.notifications?.info?.("Este conteúdo está referenciado. O provedor ainda não declarou uma ação de abertura para ele.");
+        } catch (error) {
+          globalThis.ui?.notifications?.warn?.("Não foi possível abrir o conteúdo: " + String(error?.message ?? error));
+        }
+      });
+    }
     if (currentRoot && !currentRoot.dataset.nexusLibraryCanvasDropBound) {
       currentRoot.dataset.nexusLibraryCanvasDropBound = "true";
       const getCanvasTarget = event => {
         const target = event.target instanceof Element ? event.target : event.target?.parentElement;
         return target?.closest?.(".nexus-canvas") ?? null;
       };
+      const parseNativeDocumentPayload = dataTransfer => {
+        for (const mime of ["text/plain", "application/json"]) {
+          const raw = dataTransfer?.getData?.(mime);
+          if (!raw || raw.length > 16384) continue;
+          try {
+            const parsed = JSON.parse(raw);
+            if (typeof parsed?.uuid === "string" && typeof parsed?.type === "string") return parsed;
+          } catch {}
+        }
+        return null;
+      };
       currentRoot.addEventListener("dragover", event => {
         const canvas = getCanvasTarget(event);
         const types = Array.from(event.dataTransfer?.types ?? []);
-        if (!canvas || !types.includes("application/x-nexus-library-resource")) return;
+        if (!canvas || !types.some(type => ["application/x-nexus-library-resource", "text/plain", "application/json"].includes(type))) return;
         event.preventDefault();
         if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
         canvas.classList.add("nexus-library-drop-target");
@@ -233,21 +285,11 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       });
       currentRoot.addEventListener("drop", async event => {
         const canvas = getCanvasTarget(event);
-        if (!canvas || !event.dataTransfer?.types || !Array.from(event.dataTransfer.types).includes("application/x-nexus-library-resource")) return;
-        const raw = event.dataTransfer.getData("application/x-nexus-library-resource");
-        if (!raw) return;
-        let payload;
-        try { payload = JSON.parse(raw); } catch { return; }
-        // Componentes e grupos pessoais podem ser copiados para o Canvas.
-        // Documentos Foundry e recursos de módulos mantêm seus destinos próprios.
-        if (payload?.providerId !== "nexus-library") return;
-        const entries = Array.isArray(payload.resources) && payload.resources.length ? payload.resources : [payload];
-        const validEntries = entries.filter(entry =>
-          entry?.providerId === "nexus-library" &&
-          ["components", "groups"].includes(entry.collection) &&
-          typeof entry.entryId === "string" && entry.entryId.length > 0
-        );
-        if (!validEntries.length) return;
+        if (!canvas) return;
+        const types = Array.from(event.dataTransfer?.types ?? []);
+        const hasLibraryPayload = types.includes("application/x-nexus-library-resource");
+        const nativePayload = hasLibraryPayload ? null : parseNativeDocumentPayload(event.dataTransfer);
+        if (!hasLibraryPayload && !nativePayload) return;
         event.preventDefault();
         event.stopPropagation();
         canvas.classList.remove("nexus-library-drop-target");
@@ -260,20 +302,50 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
             x: Math.max(0, (event.clientX - rect.left) * scaleX),
             y: Math.max(0, (event.clientY - rect.top) * scaleY)
           };
-          let insertedCount = 0;
-          for (const [index, entry] of validEntries.entries()) {
-            const position = { x: basePosition.x + index * 24, y: basePosition.y + index * 24 };
-            const inserted = entry.collection === "components"
-              ? await sheet._addSavedLibraryComponent(entry.entryId, {}, position)
-              : await sheet._addSavedGroupToCanvas(entry.entryId, {}, position);
-            if (inserted) insertedCount++;
+          let entries = [];
+          if (hasLibraryPayload) {
+            const raw = event.dataTransfer.getData("application/x-nexus-library-resource");
+            if (!raw || raw.length > 1048576) throw new Error("O arrasto excede o limite de 1 MB.");
+            const payload = JSON.parse(raw);
+            entries = Array.isArray(payload.resources) && payload.resources.length ? payload.resources : [payload];
+          } else {
+            const document = await globalThis.game?.nexus?.documents?.resolve?.({ uuid: nativePayload.uuid });
+            if (!document || document.documentName !== nativePayload.type) throw new Error("O documento Foundry não corresponde ao UUID recebido.");
+            const metadata = globalThis.game.nexus.documents.reference(document);
+            entries = [{
+              providerId: "foundry-documents", kind: "document", type: metadata.type,
+              name: metadata.name, description: metadata.description, thumbnail: metadata.img,
+              origin: metadata.origin, documentName: metadata.documentName, documentType: metadata.documentType,
+              reference: {
+                providerId: "foundry-documents", id: metadata.uuid, uuid: metadata.uuid,
+                documentName: metadata.documentName, documentType: metadata.documentType, pack: metadata.pack
+              },
+              capabilities: ["resolve", "open", "reference"]
+            }];
           }
-          if (insertedCount !== validEntries.length) {
-            globalThis.ui?.notifications?.warn?.("Alguns recursos não puderam ser inseridos; confira se ainda existem na Biblioteca.");
+          if (!Array.isArray(entries) || !entries.length || entries.length > 20) throw new Error("O arrasto não contém uma quantidade válida de conteúdos.");
+          let insertedCount = 0;
+          for (const [index, entry] of entries.entries()) {
+            const position = { x: basePosition.x + index * 24, y: basePosition.y + index * 24 };
+            if (entry?.providerId === "nexus-library" && entry.collection === "components" && typeof entry.entryId === "string") {
+              if (await sheet._addSavedLibraryComponent(entry.entryId, {}, position)) insertedCount++;
+              continue;
+            }
+            if (entry?.providerId === "nexus-library" && entry.collection === "groups" && typeof entry.entryId === "string") {
+              if (await sheet._addSavedGroupToCanvas(entry.entryId, {}, position)) insertedCount++;
+              continue;
+            }
+            const reference = entry?.reference ?? { providerId: entry?.providerId, id: entry?.entryId, collection: entry?.collection };
+            const universalCard = createUniversalCardModel({ ...entry, reference });
+            if (await sheet._addComponent("universal-card", { position, template: { universalCard } })) insertedCount++;
+          }
+          if (!insertedCount) throw new Error("Nenhum conteúdo pôde ser representado na ficha.");
+          if (insertedCount !== entries.length) {
+            globalThis.ui?.notifications?.warn?.("Alguns conteúdos não puderam ser inseridos; os demais foram preservados.");
           }
         } catch (error) {
-          console.error("NEXUS | Falha ao inserir recurso da Biblioteca no Canvas.", error);
-          globalThis.ui?.notifications?.error?.("Não foi possível inserir este recurso no Canvas.");
+          console.error("NEXUS | Falha ao inserir conteúdo universal no Canvas.", error);
+          globalThis.ui?.notifications?.warn?.("Não foi possível inserir o conteúdo no Canvas: " + String(error?.message ?? error));
         }
       });
     }
