@@ -105,7 +105,7 @@ test("Universal Library indexa e resolve perfis salvos como recursos de tema", a
   const resolved = await provider.resolve(resource.reference, resource);
   assert.equal(resolved.kind, "design-profile");
   assert.equal(resolved.profile.preset, "color-blue");
-  assert.equal(resolved.profile.layout.density, "compact");
+  assert.equal(resolved.profile.layout.density, "comfortable");
 });
 
 
