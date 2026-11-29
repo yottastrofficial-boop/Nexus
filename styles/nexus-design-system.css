@@ -1445,8 +1445,9 @@ html.nexus-design-system .nexus-library-application .nexus-library-navigation-se
 html.nexus-design-system .nexus-library-application .nexus-library-navigation-search input.nexus-library-search,
 html.nexus-design-system .nexus-library-application .nexus-library-navigation-search input.nexus-library-search:focus,
 html.nexus-design-system .nexus-library-application .nexus-library-navigation-search input.nexus-library-search:focus-visible {
-  box-sizing:border-box!important; display:block!important; flex:1 1 auto!important;
-  width:0!important; min-width:0!important; max-width:none!important; height:32px!important; min-height:0!important;
+  box-sizing:border-box!important; display:block!important; flex:none!important;
+  width:100%!important; min-width:0!important; max-width:none!important; height:32px!important; min-height:0!important;
+  align-self:stretch!important;
   margin:0!important; padding:0!important; border:0!important; border-radius:0!important; outline:0!important;
   color:var(--nexus-panel-text,#e7edf5)!important; background:transparent!important; box-shadow:none!important;
   font:inherit!important; font-size:12px!important; line-height:1.2!important;
