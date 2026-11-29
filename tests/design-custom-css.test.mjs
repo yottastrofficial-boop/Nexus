@@ -29,13 +29,13 @@ assert.doesNotMatch(built, /body\s*\{/);
 const profile = createDefaultDesignProfile();
 profile.customCss.buttons = valid.css;
 const normalized = normalizeDesignProfile(profile);
-assert.equal(normalized.schemaVersion, 3);
+assert.equal(normalized.schemaVersion, 4);
 assert.equal(normalized.customCss.buttons, valid.css);
 assert.equal(normalized.customCss.panels, "");
 const exported = exportDesignProfile(normalized);
 assert.equal(importDesignProfile(exported).customCss.buttons, valid.css);
 const legacy = importDesignProfile({ format: "NEXUS-DESIGN/2", profile: { schemaVersion: 2, preset: "nexus-dark" } });
-assert.equal(legacy.schemaVersion, 3);
+assert.equal(legacy.schemaVersion, 4);
 assert.deepEqual(legacy.customCss, { buttons: "", panels: "", containers: "", highlights: "", fields: "" });
 
 console.log("Advanced CSS validation, scoping and profile migration: OK");
