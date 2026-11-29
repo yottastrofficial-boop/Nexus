@@ -22,6 +22,7 @@ export function createDesignLibraryService({ getUser, design, createId } = {}) {
   const save = async (rawProfile, { id = "" } = {}) => {
     const user = getUser();
     if (!user) throw new Error("Não foi possível identificar o usuário da Biblioteca.");
+    await resetNexusThemeAndFontResources(user);
     const profile = normalizeDesignProfile(rawProfile), requestedId = String(id ?? "").trim();
     let savedEntry;
     await updateNexusLibraryCollection(user, "themes", entries => {
