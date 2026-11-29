@@ -1406,7 +1406,7 @@ export function createLibraryApplicationClass({
         } else if (key === "v") {
           event.preventDefault();
           void pasteClipboard().catch(error => notify("warn", error.message));
-        } else if (key === "shift" && event.key.toLowerCase() === "n") {
+        } else if (key === "n" && event.shiftKey) {
           event.preventDefault();
           root.querySelector("[data-library-create-folder]")?.click();
         }
