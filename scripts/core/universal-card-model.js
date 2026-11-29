@@ -15,7 +15,7 @@ const isPlainObject = value => Boolean(value && typeof value==="object" && !Arra
 
 export function normalizeUniversalCardReference(raw) {
   if (!isPlainObject(raw)) return null;
-  const providerId=cleanText(raw.providerId,64), id=cleanText(raw.id ?? raw.uuid,256);
+  const providerId=cleanText(raw.providerId,64), id=cleanText(raw.id ?? raw.uuid ?? raw.key,256);
   if (!/^[a-z][a-z0-9._-]{1,63}$/i.test(providerId) || !id) return null;
   const reference={providerId,id};
   for (const key of ["uuid","collection","documentName","documentType","pack","builtin","key","scope","moduleId","version"]) {
