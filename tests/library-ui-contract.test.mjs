@@ -15,6 +15,7 @@ const previewRenderer = readFileSync(new URL("../scripts/library/preview-rendere
 const legacyStyles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
 
 const actorSheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
+const actorSheetTemplate = readFileSync(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
 const actorListeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
 const documentBridge = readFileSync(new URL("../scripts/core/foundry-document-bridge.js", import.meta.url), "utf8");
 const moduleBridge = readFileSync(new URL("../scripts/core/library-module-bridge.js", import.meta.url), "utf8");
@@ -126,7 +127,7 @@ assert.match(catalogExplorer, /setData\("text\/plain", nativeData\)/,
   "Native Foundry documents must use the standard UUID drag contract.");
 assert.match(actorListeners, /_addSavedLibraryComponent\(entry\.entryId, \{\}, \{/,
   "Saved component cards must be insertable by dropping directly onto the Canvas.");
-assert.match(actorSheet, /data-library-card-drag-handle/,
+assert.match(actorSheetTemplate, /data-library-card-drag-handle/,
   "Sheet components must expose a discreet drag handle in configuration mode.");
 assert.match(actorListeners, /application\/x-nexus-card/,
   "A component dragged from the sheet must transfer as a portable card package.");
