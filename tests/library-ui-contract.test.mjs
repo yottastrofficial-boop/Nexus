@@ -242,11 +242,12 @@ assert.ok(libraryApplication.includes('"assets-globais": { kind: "asset" }') ===
   libraryApplication.includes("folder: this._state.folder"),
   "Assets global must behave as a parent directory instead of a file-type filter that hides child folders.");
 assert.ok(catalogExplorer.includes("nexus-library-font-specimen") &&
-  catalogExplorer.includes("resource.fontFamily") &&
+  catalogExplorer.includes("resolveLibraryFontFamily(resource)") &&
+  catalogExplorer.includes("resolveLibraryFontFamily(resource, resolved)") &&
   catalogExplorer.includes("Aa Bb Cc Dd Ee Ff") &&
   catalogExplorer.includes("createLibraryPreviewFrame") &&
   !catalogExplorer.includes("nexus-library-resource-preview-facts"),
-  "Font specimens are scaled as a complete set instead of clipping a single Aa glyph.");
+  "Grid and Inspector use the same resolved font family while preserving specimen typography.");
 assert.ok(catalogExplorer.includes("nexus-library-design-preview") &&
   catalogExplorer.includes("nexus-library-theme-preview") &&
   catalogExplorer.includes("nexus-library-theme-window-preview") &&
