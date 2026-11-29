@@ -1,6 +1,6 @@
 ## Estado do código — 1.0.0.155 (em revisão)
 
-O catálogo visual está sendo reconstruído: padrão NEXUS, sete temas cromáticos e quatro estilos (Fantasia Medieval, Horror Cósmico, Herói e Cyberpunk). A tipografia nativa foi reduzida a pilhas seguras do sistema; o Inspector exibe amostra CSS e a edição avançada continua escopada no Estúdio. Favoritos deixam de ocupar os cards em grade, mas permanecem na Lista e no Inspector. Perfis antigos são normalizados para o padrão e recursos legados deixam de ser exibidos, sem exclusão silenciosa dos registros persistidos. CI e validação visual permanecem pendentes.
+O catálogo visual está sendo reconstruído: padrão NEXUS, sete temas cromáticos e quatro estilos (Fantasia Medieval, Horror Cósmico, Herói e Cyberpunk). A tipografia nativa foi reduzida a pilhas seguras do sistema; o Inspector exibe amostra CSS e a edição avançada continua escopada no Estúdio. Favoritos deixam de ocupar os cards em grade, mas permanecem na Lista e no Inspector. Perfis ativos antigos são normalizados para o padrão; a primeira abertura remove uma única vez os temas salvos e fontes importadas da biblioteca pessoal, preservando as demais coleções. CI e validação visual permanecem pendentes.
 
 ## Estado do código — 1.0.0.154 (publicada)
 
