@@ -1764,3 +1764,24 @@ html.nexus-design-system .nexus-library-application .nexus-library-font-preview 
   font-family:var(--nexus-library-preview-font,system-ui,sans-serif)!important;
 }
 
+
+
+/* NEXUS theme families — restrained stylistic signatures layered over shared structure. */
+html.nexus-design-system[data-nexus-theme="style-medieval"] .nexus-design-surface :is(.nexus-panel-window,.nexus-tool-panel,.nexus-library-card,.nexus-design-studio-section) {
+  border-color: color-mix(in srgb, var(--nexus-panel-accent) 62%, var(--nexus-panel-border));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nexus-highlight-color) 10%, transparent);
+}
+html.nexus-design-system[data-nexus-theme="style-cosmic-horror"] .nexus-design-surface :is(.nexus-panel-window,.nexus-tool-panel,.nexus-library-card) {
+  border-color: color-mix(in srgb, var(--nexus-panel-accent) 48%, var(--nexus-panel-border));
+  box-shadow: 0 3px 14px color-mix(in srgb, var(--nexus-panel-bg) 72%, #000);
+}
+html.nexus-design-system[data-nexus-theme="style-hero"] .nexus-design-surface :is(.nexus-panel-window,.nexus-tool-panel,.nexus-library-card) {
+  border-color: color-mix(in srgb, var(--nexus-panel-accent) 44%, var(--nexus-panel-border));
+}
+html.nexus-design-system[data-nexus-theme="style-cyberpunk"] .nexus-design-surface :is(.nexus-panel-window,.nexus-tool-panel,.nexus-library-card,.nexus-design-studio-section) {
+  border-color: color-mix(in srgb, var(--nexus-highlight-color) 42%, var(--nexus-panel-border));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--nexus-panel-accent) 14%, transparent), 0 0 16px color-mix(in srgb, var(--nexus-panel-accent) 12%, transparent);
+}
+html.nexus-design-system[data-nexus-theme="style-cyberpunk"] .nexus-design-surface :is(button,.button):focus-visible {
+  box-shadow: 0 0 0 2px var(--nexus-panel-bg), 0 0 0 4px var(--nexus-highlight-color), 0 0 12px color-mix(in srgb, var(--nexus-highlight-color) 35%, transparent);
+}
