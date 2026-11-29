@@ -8,6 +8,8 @@ import {
   installNexusDesignSystem
 } from "../scripts/core/design-system.js";
 import { THEME_TOKENS, applyThemeTokens } from "../scripts/core/theme.js";
+import { DESIGN_THEME_CHOICES } from "../scripts/core/design-constants.js";
+import { DESIGN_FONT_CHOICES } from "../scripts/core/design-profile.js";
 import { createDesignStudioApplicationClass } from "../scripts/apps/design-studio.js";
 import {
   createDefaultDesignProfile,
@@ -18,6 +20,37 @@ import {
   profileToThemeLayout
 } from "../scripts/core/design-profile.js";
 
+
+
+test("the rebuilt theme catalog contains only the NEXUS base, seven color themes and four style themes", () => {
+  assert.deepEqual(Object.keys(DESIGN_THEME_CHOICES), [
+    "nexus-dark", "color-red", "color-orange", "color-yellow", "color-green",
+    "color-blue", "color-indigo", "color-violet", "style-medieval",
+    "style-cosmic-horror", "style-hero", "style-cyberpunk"
+  ]);
+  assert.deepEqual(Object.keys(THEME_TOKENS).sort(), Object.keys(DESIGN_THEME_CHOICES).sort());
+  assert.deepEqual(Object.keys(DESIGN_FONT_CHOICES), ["Inter", "system-ui", "serif", "monospace"]);
+  for (const theme of Object.values(THEME_TOKENS)) {
+    for (const key of ["panel", "surface", "input", "border", "text", "muted", "hover", "scroll", "windowHeader", "windowContent", "menu", "placeholder", "resourceButton", "canvas", "card", "accent", "highlight", "button"]) {
+      assert.match(theme[key], /^#[0-9a-f]{6}$/i, "every preset must define the complete semantic palette");
+    }
+  }
+});
+
+test("legacy theme profiles reset to the NEXUS base during schema migration", () => {
+  const legacy = normalizeDesignProfile({
+    schemaVersion: 3,
+    preset: "medieval",
+    palette: { panel: "#ffffff", accent: "#ff00ff" },
+    typography: { family: "Georgia" },
+    customCss: { panels: ":scope { box-shadow: 0 0 20px #fff; }" }
+  });
+  assert.equal(legacy.preset, DEFAULT_DESIGN_THEME);
+  assert.equal(legacy.palette.panel, THEME_TOKENS[DEFAULT_DESIGN_THEME].panel);
+  assert.equal(legacy.palette.accent, THEME_TOKENS[DEFAULT_DESIGN_THEME].accent);
+  assert.equal(legacy.typography.family, "Inter");
+  assert.equal(legacy.customCss.panels, "");
+});
 
 test("theme typography uses its preset font unless a layout explicitly overrides it", () => {
   const values = new Map();
