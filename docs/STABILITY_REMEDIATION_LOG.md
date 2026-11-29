@@ -197,3 +197,12 @@ Este registro não declara a versão estável enquanto a validação manual no F
 - No HEAD consolidado `86f0918aa5a12e794485e32057b6a0a2ab105af2`, `Validate NEXUS` (workflow `46205690667`) e `Validate and Release` (workflow `46205690676`) concluíram com sucesso na etapa de validação e empacotamento; a etapa de release foi ignorada porque este commit era documental.
 - As execuções anteriores durante a atualização sequencial de documentação encontraram estados intermediários inconsistentes e falharam; esses estados foram corrigidos e a validação do HEAD consolidado passou.
 - A publicação estável será disparada por um commit dedicado com o marcador `[release]`, após esta consolidação.
+
+
+## Versão final da revisão integrada — 1.0.0.150 — 2026-11-29
+
+- A tag `v1.0.0.145` também já estava reservada por um commit anterior (`bfb33b978b1dcec60724496e5d22fcf308f81cc7`), sem release GitHub correspondente. A verificação das refs mostrou ainda as tags `v1.0.0.146`, `v1.0.0.147` e `v1.0.0.149` ocupadas por outros commits.
+- Nenhuma tag anterior foi apagada, movida ou reutilizada. A revisão integrada da Biblioteca/infraestrutura passa a ser distribuída como `1.0.0.150`, próxima versão acima da maior tag já reservada.
+- `system.json` declara `1.0.0.150` e aponta para `v1.0.0.150/nexus.zip`; `manifest.json` permanece na última release estável confirmada, `1.0.0.143`, até o workflow publicar e verificar o novo asset.
+- A validação consolidada da versão candidata anterior passou em `Validate NEXUS` e `Validate and Release`; esta atualização final executará novamente CI e empacotamento antes da publicação.
+- A validação funcional manual LIB-M01 a LIB-M12 no Foundry VTT 14 build 360 continua pendente e deve ser realizada após a instalação.

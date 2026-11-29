@@ -1,6 +1,6 @@
-## Estado do código — 1.0.0.145 (integrada à main; publicação pendente)
+## Estado do código — 1.0.0.150 (integrada à main; publicação pendente)
 
-A revisão de estabilização consolida correções na Biblioteca Universal e na infraestrutura: pesquisa estruturada uniforme entre providers, persistência serializada de preferências, paginação/Recentes, Inspector e seleção, feedback de falhas parciais, lifecycle/teclado, diagnóstico de serviços e cache LRU. Schemas, IDs, flags, formatos persistidos e regras do RPG permanecem preservados. A PR #125 foi integrada à main. A validação automatizada no commit de integração passou; a publicação da 1.0.0.145 depende do workflow e a validação funcional no Foundry VTT 14 build 360 permanece manual.
+A revisão de estabilização consolida correções na Biblioteca Universal e na infraestrutura: pesquisa estruturada uniforme entre providers, persistência serializada de preferências, paginação/Recentes, Inspector e seleção, feedback de falhas parciais, lifecycle/teclado, diagnóstico de serviços e cache LRU. Schemas, IDs, flags, formatos persistidos e regras do RPG permanecem preservados. A PR #125 foi integrada à main. A validação automatizada no commit de integração passou; a publicação da 1.0.0.150 depende do workflow e a validação funcional no Foundry VTT 14 build 360 permanece manual.
 
 ## Estado do código — 1.0.0.143 (publicada)
 
