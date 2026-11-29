@@ -29,7 +29,7 @@ export function createLibraryPreviewFrame(content, {
   frame.style.setProperty("--nexus-library-preview-width", Number(viewportWidth) + "px");
   frame.style.setProperty("--nexus-library-preview-height", Number(viewportHeight) + "px");
   const stage = document.createElement("span");
-  stage.className = "nexus-library-preview-stage";
+  stage.className = "nexus-library-scaled-preview-stage";
   stage.style.width = Number(contentWidth) + "px";
   stage.style.height = Number(contentHeight) + "px";
   stage.style.transform = "translate(-50%, -50%) scale(" + scale + ")";
