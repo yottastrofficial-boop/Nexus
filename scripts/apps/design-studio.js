@@ -25,7 +25,12 @@ const clone = value => {
     // deepClone can preserve those descriptors, so copy enumerable configuration
     // data into fresh plain objects instead of delegating to deepClone.
     const mutable = {};
-    for (const key of Object.keys(value)) mutable[key] = clone(value[key]);
+    // Foundry submenu option bags can inherit their position object from a
+    // frozen prototype. Flatten enumerable inherited settings as well.
+    for (const key in value) {
+      if (key === "__proto__" || key === "prototype" || key === "constructor") continue;
+      mutable[key] = clone(value[key]);
+    }
     return mutable;
   }
   return value;
