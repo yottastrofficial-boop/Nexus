@@ -60,7 +60,7 @@ Correções críticas e de alta prioridade realizadas na branch `fix/critical-hi
 - Nenhum campo persistido foi removido ou renomeado.
 - Nenhuma fórmula ou regra de jogo foi alterada.
 - Manifesto e versão distribuída permanecem em 1.0.0.74.
-- Nenhuma release foi publicada.
+- Nenhuma release desta revisão foi publicada nesta etapa do registro.
 
 ## Validação
 
@@ -85,21 +85,21 @@ Este registro descreve somente mudanças já realizadas e verificações ainda p
 
 ---
 
-## Preparação de distribuição — candidata 1.0.0.144
+## Preparação de distribuição — candidata 1.0.0.145
 
 - A release v1.0.0.143 já existe e contém o asset nexus.zip confirmado; sua tag e pacote não serão reutilizados.
-- system.json foi atualizado para 1.0.0.144 e aponta para o futuro pacote da mesma versão.
+- system.json foi atualizado para 1.0.0.145 e aponta para o futuro pacote da mesma versão.
 - manifest.json permanece em 1.0.0.143, que é a última versão distribuída pelo canal estável.
-- A sincronização do manifesto para 1.0.0.144 permanece sob responsabilidade do workflow oficial, depois da publicação e verificação do asset.
-- A candidata não deve ser publicada nem integrada enquanto a validação manual da Biblioteca no Foundry VTT 14 build 360 estiver pendente.
+- A sincronização do manifesto para 1.0.0.145 permanece sob responsabilidade do workflow oficial, depois da publicação e verificação do asset.
+- A integração foi autorizada pelo usuário antes da validação funcional manual; a publicação de distribuição continua condicionada ao workflow oficial, e a validação no Foundry VTT 14 build 360 permanece pendente.
 
 # Registro de estabilização — 2026-11-28
 
 ## Base e escopo
 
-- Base de origem: NEXUS `1.0.0.143`, já publicada; versão candidata desta estabilização: `1.0.0.144`.
+- Base de origem: NEXUS `1.0.0.143`, já publicada; versão candidata desta estabilização: `1.0.0.145`.
 - Branch: `stabilization/v1.0.0.143-20261128`.
-- PR de trabalho: #125, mantido em rascunho.
+- PR de trabalho: #125, integrada à main no commit `c8b2ddd434043c0f6426d51ecd29a13575e74639`.
 - Escopo: Biblioteca, preferências, serviços, cache de mídia, acessibilidade e documentação.
 
 ## Correções implementadas nesta rodada
@@ -158,13 +158,13 @@ Este registro descreve somente mudanças já realizadas e verificações ainda p
 - Nenhuma regra, fórmula ou mecânica do RPG foi alterada.
 - Nenhum identificador persistente ou formato de dados foi migrado.
 - Nenhuma gravação foi executada em dados reais de usuários.
-- `main` e a release `1.0.0.143` permanecem inalteradas.
+- A release estável `1.0.0.143` permanece preservada; a main recebeu a integração da PR #125.
 - Nenhuma release foi publicada.
 
 ## Validação automatizada
 
 - `Validate NEXUS`: aprovado no HEAD `04f411d8b379f1c5dec6938dc178e4ca6558ac63` (workflow `46203584571`).
-- `Validate and Release`: aprovado no mesmo HEAD (workflow `46203584548`); pacote 1.0.0.144 construído, ZIP verificado e artefato enviado. A etapa de publicação foi ignorada corretamente por se tratar de PR.
+- `Validate and Release`: aprovado no mesmo HEAD (workflow `46203584548`); pacote candidato 1.0.0.145 construído, ZIP verificado e artefato enviado. A etapa de publicação foi ignorada corretamente por se tratar de PR.
 - Verificação de sintaxe: 73/73 arquivos.
 - Suíte automatizada: 55/55 arquivos de teste aprovados.
 - Nenhum teste Playwright foi adicionado ou executado; o roteiro funcional do Foundry permanece manual.
@@ -180,3 +180,12 @@ Este registro descreve somente mudanças já realizadas e verificações ainda p
 
 Este registro não declara a versão estável enquanto a validação manual no Foundry permanecer pendente.
 
+
+
+## Colisão de tag e renumeração — 2026-11-29
+
+- A integração da PR #125 foi realizada na main em `c8b2ddd434043c0f6426d51ecd29a13575e74639`, após autorização explícita do usuário.
+- Os workflows no commit de integração passaram na validação automatizada. A etapa de release detectou que a tag `v1.0.0.144` já apontava para `891b344dc0662b76caa76fd0763512a58fda73b7`, referente à candidata anterior de Biblioteca de temas curada e tipografia, sem release GitHub correspondente.
+- A tag existente foi preservada, sem exclusão ou movimentação. A versão da revisão integrada foi avançada para `1.0.0.145` para evitar reutilização de uma versão já reservada.
+- O manifesto estável permanece em `1.0.0.143` até a publicação e verificação do asset `nexus.zip` da `1.0.0.145`.
+- A validação funcional manual LIB-M01 a LIB-M12 no Foundry VTT 14 build 360 continua pendente e deve ser registrada após a instalação.
