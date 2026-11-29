@@ -1,3 +1,13 @@
+## 1.0.0.152 — Pré-visualizações adaptativas da Biblioteca
+
+- Renderiza espécimes tipográficos diretamente na área disponível, evitando reduzir um palco HTML de 320 × 280 px para miniaturas pequenas.
+- Adapta amostras de fontes aos tamanhos Pequeno/Médio/Grande; simplifica a amostra em Lista para preservar legibilidade.
+- Identifica explicitamente miniaturas raster e ícones para aplicar dimensionamento específico por família.
+- Amplia ícones vetoriais e glifos na grade, preservando proporções de imagens e SVG.
+- Mantém a prévia de tema em janela abstrata e seu renderizador proporcional dedicado.
+- Preserva conteúdo importado inerte, sem captura HTML, dependências de terceiros ou cache persistente.
+- Adiciona contratos de regressão para as estratégias de miniatura.
+- Não altera regras, fórmulas, schemas, IDs ou formatos persistidos.
 ## 1.0.0.151 — Pré-visualização universal da Biblioteca
 
 - Corrige a referência ausente de preferências no Inspector.
