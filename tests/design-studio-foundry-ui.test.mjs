@@ -32,7 +32,7 @@ assert.match(template, /nexus-design-catalog-item/);
 assert.match(app, /data-design-category-filter/);
 assert.match(app, /minWidth: 360/);
 assert.match(app, /minHeight: 420/);
-assert.ok(app.includes("const inheritedOptions = clone(ApplicationV2.DEFAULT_OPTIONS"));
+assert.ok(app.includes("const inheritedOptions = clone(BaseApplication.DEFAULT_OPTIONS"));
 assert.ok(app.includes("static get DEFAULT_OPTIONS()"));
 assert.ok(app.includes("return clone(defaultOptions);"));
 assert.ok(app.includes("const mutableOptions = clone(options ?? {});"));
