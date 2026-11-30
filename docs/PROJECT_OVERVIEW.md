@@ -1,3 +1,7 @@
+## Estado da versão — 1.0.0.167 (candidata à publicação)
+
+A candidata inclui correções da Biblioteca: remoção reversível de recursos externos, restauração de conteúdos padrão, miniaturas no preview e movimentação real para a raiz. A release e o manifesto estável só serão sincronizados após aprovação da CI e confirmação do asset `nexus.zip`. A validação funcional no Foundry VTT 14.360 permanece manual; o checkpoint funcional permanece em 1.0.0.70.
+
 ## Estado da versão — 1.0.0.166 publicada
 
 A 1.0.0.166 amplia a Biblioteca com importação em lote de pastas e compêndios, cópia independente e referência UUID, organização híbrida, Composições de Conteúdo, salvamento explícito da ficha para a Biblioteca e prévia de inserção no Canvas. A validação funcional no Foundry VTT 14.360 continua manual; o checkpoint funcional permanece em 1.0.0.70.
