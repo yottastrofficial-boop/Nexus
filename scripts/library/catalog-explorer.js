@@ -960,7 +960,24 @@ function renderGenericLibraryPreview(resource) {
   const visual = makeElement("div", "nexus-library-generic-resource-preview-visual");
   const icon = makeElement("i", getLibraryResourceIcon(resource));
   icon.setAttribute("aria-hidden", "true");
-  visual.append(icon);
+  const thumbnail = safeMediaSource(resource.thumbnail);
+  if (thumbnail) {
+    const image = document.createElement("img");
+    image.className = "nexus-library-resource-preview-thumbnail";
+    image.src = thumbnail;
+    image.alt = resource.name ? "Miniatura de " + resource.name : "Miniatura do recurso";
+    image.loading = "lazy";
+    image.decoding = "async";
+    image.addEventListener("error", () => {
+      image.remove();
+      if (!visual.contains(icon)) visual.append(icon);
+      visual.dataset.thumbnailState = "fallback";
+    }, { once: true });
+    visual.append(image);
+    visual.dataset.thumbnailState = "loaded";
+  } else {
+    visual.append(icon);
+  }
   if (resource.kind === "document" && ["cards", "card"].includes(String(resource.type).toLowerCase())) {
     visual.classList.add("is-card-deck");
     visual.append(makeElement("span", "nexus-library-generic-resource-preview-card"));
@@ -1930,6 +1947,9 @@ export function createLibraryCatalogExplorer({
     }
     if (version !== renderRequestVersion) return;
 
+    const hiddenResourceKeys = new Set(getPreferences().hiddenResourceKeys ?? []);
+    page.items = (Array.isArray(page.items) ? page.items : []).filter(resource => !hiddenResourceKeys.has(resourceKey(resource)));
+    page.total = Math.max(page.items.length, Number(page.total) || 0);
     cursor = page.cursor ?? {};
     hasMore = Boolean(page.hasMore);
     if (!append) {
