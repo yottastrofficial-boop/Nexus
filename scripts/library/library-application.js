@@ -1737,7 +1737,7 @@ export function createLibraryApplicationClass({
           },
           { separator: true },
           {
-            label: "Criar conjunto com " + selectedKeys.length + " recursos",
+            label: "Compactar seleção (" + selectedKeys.length + " recursos)",
             action: async () => {
               const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
               if (typeof DialogV2?.input !== "function") return;
