@@ -650,8 +650,13 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
 
     if (actionId === "delete") {
       const dependents = NEXUS_LIBRARY_COLLECTIONS.flatMap(name => current.collections[name]
-        .filter(entry => String(entry.id) !== id && Array.isArray(entry.dependencies))
-        .filter(entry => entry.dependencies.some(dependency => String(typeof dependency === "string" ? dependency : dependency?.id ?? "") === id)));
+        .filter(entry => String(entry.id) !== id)
+        .filter(entry =>
+          (Array.isArray(entry.dependencies) && entry.dependencies.some(dependency =>
+            String(typeof dependency === "string" ? dependency : dependency?.id ?? "") === id)) ||
+          (name === "compositions" && Array.isArray(entry.entries) && entry.entries.some(child =>
+            child?.kind === "composition" && String(child.compositionId ?? "") === id))
+        ));
       const logicDependents = logicCollections.has(collection)
         ? (globalThis.game?.nexus?.logic?.registry?.getDependents?.(id) ?? []) : [];
       if (dependents.length || logicDependents.length) {
