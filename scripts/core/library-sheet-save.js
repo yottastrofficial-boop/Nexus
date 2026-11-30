@@ -35,7 +35,8 @@ function normalizeSheetPayload(payload, componentTypes) {
           version: 1,
           label: parsed.name,
           type: parsed.payload.type,
-          settings: parsed.payload.settings
+          settings: parsed.payload.settings,
+          metadata: { createdAt: new Date().toISOString(), source: "sheet" }
         })
       });
     } else if (item?.kind === "group") {
@@ -45,6 +46,8 @@ function normalizeSheetPayload(payload, componentTypes) {
         entry: {
           id: "libgrp-" + (globalThis.foundry?.utils?.randomID?.(8) ?? Date.now()),
           kind: "group",
+          createdAt: new Date().toISOString(),
+          source: "sheet",
           name: parsed.name,
           groupSettings: parsed.payload.groupSettings,
           components: parsed.payload.components,
