@@ -1,3 +1,12 @@
+## 1.0.0.169 — Canvas fixo e Biblioteca visual
+
+- Fixa o Canvas em 800 × 800 px e aplica 8 px de margem em todos os modos; viewports menores usam rolagem, sem reduzir a escala do conteúdo.
+- Fixa a janela da ficha em 816 × 874 px, contabilizando separadamente o cabeçalho e a área útil do Canvas.
+- Define a janela inicial da Biblioteca em 900 × 600 px e painéis laterais de 200 px.
+- Integra salvamento e escolha de destino em um navegador visual de pastas dentro da própria Biblioteca, com árvore, breadcrumbs, tiles, nome, tipo e ações de confirmar/cancelar.
+- Padroniza o foco da Biblioteca com ApplicationV2#bringToFront().
+- Testes automatizados atualizados para as novas dimensões e o fluxo de salvamento.
+
 ## 1.0.0.168 — Biblioteca, menus contextuais e recursos da ficha
 
 - Unifica os menus contextuais da Biblioteca, do Canvas e dos componentes em um único renderizador adaptável ao contexto, com suporte a submenus e navegação por teclado.
