@@ -46,6 +46,9 @@ export function getFoundryFolderPath(folder, folders = []) {
 
 export function classifyFoundryLibraryDocument(document) {
   const documentName = String(document?.documentName ?? document?.constructor?.metadata?.name ?? "").trim();
+  if (documentName === "Item" && String(document?.type ?? "").toLocaleLowerCase() === "weapon") {
+    throw new Error("Este subtipo de documento não está disponível para importação na Biblioteca NEXUS.");
+  }
   const base = DOCUMENT_DESTINATIONS[documentName];
   if (!base) {
     return Object.freeze({
