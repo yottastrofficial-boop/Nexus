@@ -1436,17 +1436,27 @@ export function createLibraryApplicationClass({
           }},
           { label: "Colar", disabled: !this._libraryClipboard, action: () => pasteInto(folderId) },
           { separator: true },
-          { label: "Nova subpasta", action: async () => {
-            const result = await promptLibraryValue("Nova subpasta", [{ name: "name", label: "Nome da pasta", maxLength: 80 }]);
-            const name = String(result?.name ?? "").trim();
-            if (!name) return;
-            await savePreferences(current => createLibraryFolder(current, {
-              id: globalThis.foundry?.utils?.randomID?.(10), name, collection: folder.collection, parentId: folderId
-            }).preferences);
-            this._collapsedLibraryFolders.delete(folderId);
-            await savePreferences(current => setLibraryFolderCollapsed(current, folderId, false));
-            refreshFolders(); await render();
-          }},
+          { label: "Novo", children: [
+            { label: "Pasta", action: async () => {
+              const result = await promptLibraryValue("Nova subpasta", [{ name: "name", label: "Nome da pasta", maxLength: 80 }]);
+              const name = String(result?.name ?? "").trim();
+              if (!name) return;
+              await savePreferences(current => createLibraryFolder(current, {
+                id: globalThis.foundry?.utils?.randomID?.(10), name, collection: folder.collection, parentId: folderId
+              }).preferences);
+              this._collapsedLibraryFolders.delete(folderId);
+              await savePreferences(current => setLibraryFolderCollapsed(current, folderId, false));
+              refreshFolders(); await render();
+            }},
+            { label: "Card", action: async () => {
+              this._state.smartView = "all";
+              this._state.collectionId = "";
+              this._state.folder = folderId;
+              refreshFolders();
+              await render();
+              root.querySelector("[data-library-new-action='component']")?.click();
+            }}
+          ]},
           { label: "Renomear", disabled: folder.isDefault, action: async () => {
             const result = await promptLibraryValue("Renomear pasta", [{ name: "name", label: "Novo nome", value: folder.name, maxLength: 80 }]);
             const name = String(result?.name ?? "").trim();
@@ -1634,10 +1644,21 @@ export function createLibraryApplicationClass({
         const card = target?.closest("[data-library-resource-key]");
         if (!card) {
           this._closeLibraryContextMenu?.();
+          const currentFolder = normalizeLibraryPreferences(this._getPreferences()).folders.find(item => item.id === this._state.folder);
           this._closeLibraryContextMenu = showLibraryContextMenu(event, [
-            { label: "Nova pasta", action: async () => root.querySelector("[data-library-create-folder]")?.click() },
+            { label: "Novo", children: [
+              { label: "Pasta", action: async () => root.querySelector("[data-library-create-folder]")?.click() },
+              { label: "Card", action: async () => root.querySelector("[data-library-new-action='component']")?.click() }
+            ]},
+            { label: "Colar", disabled: !this._libraryClipboard, action: () => pasteClipboardInto(this._state.folder || "") },
+            { separator: true },
             { label: "Verificar integridade", action: checkLibraryIntegrity },
-            { label: "Colar na raiz", disabled: !this._libraryClipboard, action: () => pasteClipboardInto("") }
+            { label: "Propriedades", action: () => showLibraryProperties("Propriedades da pasta", [
+              ["Nome", currentFolder?.name ?? "Biblioteca"],
+              ["Caminho", currentFolder ? getLibraryFolderPath(this._getPreferences(), currentFolder.id) : "Biblioteca (raiz)"],
+              ["Tipo", currentFolder?.collection || "Pasta da Biblioteca"],
+              ["Subpastas", currentFolder ? normalizeLibraryPreferences(this._getPreferences()).folders.filter(item => item.parentId === currentFolder.id).length : normalizeLibraryPreferences(this._getPreferences()).folders.filter(item => !item.parentId).length]
+            ])}
           ]);
           return;
         }
@@ -1685,6 +1706,16 @@ export function createLibraryApplicationClass({
             label: "Colar",
             disabled: !this._libraryClipboard,
             action: () => pasteClipboardInto(this._state.folder || "")
+          },
+          {
+            label: "Criar atalho",
+            disabled: true,
+            action: () => {}
+          },
+          {
+            label: "Renomear",
+            disabled: true,
+            action: () => {}
           },
           {
             label: "Excluir",
@@ -1789,6 +1820,15 @@ export function createLibraryApplicationClass({
             refreshShortcuts(); notify("info", "Atalho criado.");
           }},
           { separator: true },
+          { label: "Criar atalho", disabled: selectedEntries.length !== 1 || Boolean(entry?.shortcutId) || !getLibraryCatalogPreferenceReference(resourceKey), action: async () => {
+            const result = await promptLibraryValue("Criar atalho", [{ name: "name", label: "Nome do atalho", value: resourceName, maxLength: 80 }]);
+            const name = String(result?.name ?? "").trim();
+            const targetReference = getLibraryCatalogPreferenceReference(resourceKey);
+            if (!name || !targetReference) return;
+            await savePreferences(current => createLibraryShortcut(current, { name, resourceKey, reference: targetReference, folderId: this._state.folder }).preferences);
+            refreshShortcuts(); notify("info", "Atalho criado.");
+          }},
+          { label: "Renomear", disabled: !(selectedEntries.length === 1 && (Boolean(entry?.shortcutId) || (resource?.providerId === "nexus-library" && Boolean(resource?.reference?.collection && resource?.reference?.id)))), action: () => root.querySelector('[data-library-command="rename"]')?.click() },
           { label: "Excluir", danger: true, disabled: !canDelete, action: deleteSelected },
           { label: "Propriedades", action: () => showLibraryProperties("Propriedades do recurso", [
             ["Nome", resourceName],
