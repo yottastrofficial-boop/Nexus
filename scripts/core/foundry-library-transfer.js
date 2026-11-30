@@ -117,8 +117,11 @@ export function getFoundryLibraryImportSources({ gameRef = globalThis.game } = {
 async function readFoundrySource(input, { gameRef, documentBridge }) {
   const sourceType = String(input?.sourceType ?? "");
   const sourceId = clean(input?.sourceId, 192);
-  const mode = String(input?.mode ?? "copy");
-  if (!["copy", "reference"].includes(mode)) throw new Error("Escolha copiar ou criar referências.");
+  const requestedMode = String(input?.mode ?? "reference");
+  if (!["copy", "reference"].includes(requestedMode)) throw new Error("Modo de importação inválido.");
+  // Compatibility: legacy "copy" requests now create UUID references. The
+  // Library does not duplicate native Foundry documents into system compendia.
+  const mode = "reference";
   if (!sourceId) throw new Error("Selecione uma origem para importar.");
   let records = [];
   let folders = [];
@@ -198,58 +201,6 @@ function buildDestinationPreview(items, metadata) {
   };
 }
 
-function getManagedPackName(documentName) {
-  const collection = DOCUMENT_COLLECTIONS[documentName];
-  if (!collection) throw new Error("Tipo de documento não suportado pelo armazenamento da Biblioteca.");
-  return PACK_PREFIX + collection;
-}
-
-async function getOrCreateManagedPack(documentName, gameRef) {
-  const name = getManagedPackName(documentName);
-  const collectionId = "world." + name;
-  let pack = gameRef.packs?.get?.(collectionId);
-  if (pack) {
-    if (pack.documentName !== documentName) throw new Error("O compêndio interno NEXUS existe com um tipo incompatível.");
-    const owner = gameRef.user?.isGM === true ||
-      pack.testUserPermission?.(gameRef.user, globalThis.CONST?.DOCUMENT_OWNERSHIP_LEVELS?.OWNER ?? 3) === true;
-    if (!owner) throw new Error("Você não possui permissão para gravar no compêndio interno da Biblioteca.");
-    return pack;
-  }
-  if (gameRef.user?.isGM !== true) {
-    throw new Error("Somente o Mestre pode criar o armazenamento interno da Biblioteca. Peça ao Mestre para inicializar os compêndios NEXUS.");
-  }
-  const CompendiumCollection = globalThis.foundry?.documents?.collections?.CompendiumCollection;
-  if (typeof CompendiumCollection?.createCompendium !== "function") {
-    throw new Error("A API pública de criação de compêndios do Foundry não está disponível.");
-  }
-  const ownership = {
-    GAMEMASTER: globalThis.CONST?.DOCUMENT_OWNERSHIP_LEVELS?.OWNER ?? 3,
-    ASSISTANT: globalThis.CONST?.DOCUMENT_OWNERSHIP_LEVELS?.OWNER ?? 3,
-    PLAYER: globalThis.CONST?.DOCUMENT_OWNERSHIP_LEVELS?.OBSERVER ?? 2
-  };
-  pack = await CompendiumCollection.createCompendium({
-    name,
-    label: "NEXUS · Biblioteca · " + documentName,
-    type: documentName,
-    package: "world",
-    system: gameRef.system?.id ?? "nexus",
-    ownership
-  });
-  if (!pack || pack.documentName !== documentName) throw new Error("O Foundry não criou o compêndio interno esperado.");
-  return pack;
-}
-
-async function getExistingCopy(pack, sourceUuid) {
-  if (typeof pack?.getIndex !== "function") return null;
-  try {
-    const index = await pack.getIndex({ fields: ["flags.nexus.libraryImport.sourceUuid"] });
-    const found = valuesOf(index).find(entry => String(entry?.flags?.nexus?.libraryImport?.sourceUuid ?? "") === sourceUuid);
-    return found ? { id: String(found._id ?? found.id), uuid: String(found.uuid ?? pack.getUuid(found._id ?? found.id)) } : null;
-  } catch {
-    return null;
-  }
-}
-
 function makeShortcut(current, item, uuid, folderId, document) {
   const reference = {
     providerId: "foundry-documents",
@@ -277,73 +228,38 @@ async function commitFoundryLibraryImport(preview, items, metadata, {
   documentBridge,
   savePreferences
 }) {
-  const mode = metadata?.mode === "reference" ? "reference" : "copy";
   const previewById = new Map((preview?.items ?? []).map(item => [String(item.id), item]));
   const completed = [];
   const failures = [];
-  const packByType = new Map();
-  const originalLockStates = new Map();
 
-  try {
-    for (const item of items) {
-      try {
-        const destination = previewById.get(String(item.sourceId ?? item.id));
-        if (!destination) throw new Error("O destino deste documento não consta na prévia.");
-        const source = await documentBridge.resolve({ uuid: item.data.uuid });
-        if (source.documentName !== item.data.documentName) throw new Error("O documento de origem mudou de tipo.");
-
-        let targetDocument = source;
-        if (mode === "copy") {
-          let pack = packByType.get(source.documentName);
-          if (!pack) {
-            pack = await getOrCreateManagedPack(source.documentName, gameRef);
-            packByType.set(source.documentName, pack);
-            const wasLocked = Boolean(pack.locked);
-            originalLockStates.set(pack, wasLocked);
-            if (wasLocked) await pack.configure({ locked: false });
-          }
-          const existing = await getExistingCopy(pack, source.uuid);
-          if (existing) {
-            targetDocument = await pack.getDocument(existing.id);
-            if (!targetDocument) throw new Error("A cópia já registrada não pôde ser resolvida.");
-          } else {
-            targetDocument = await pack.importDocument(source, {
-              keepId: false,
-              clearFolder: true,
-              clearOwnership: true
-            });
-            if (!targetDocument) throw new Error("O Foundry não concluiu a cópia do documento.");
-            await targetDocument.update({
-              "flags.nexus.libraryImport.sourceUuid": source.uuid,
-              "flags.nexus.libraryImport.importedAt": new Date().toISOString()
-            });
-          }
-        }
-
-        completed.push({
-          item,
-          document: targetDocument,
-          uuid: String(targetDocument.uuid ?? ""),
-          destinationPath: destination.destinationPath
-        });
-      } catch (error) {
-        failures.push({ name: item.name, message: String(error?.message ?? error) });
-      }
-    }
-  } finally {
-    for (const [pack, wasLocked] of originalLockStates) {
-      if (wasLocked) {
-        try { await pack.configure({ locked: true }); }
-        catch (error) { failures.push({ name: pack.title ?? pack.collection, message: "Não foi possível restaurar o bloqueio do compêndio: " + String(error?.message ?? error) }); }
-      }
+  // Foundry documents stay in their native world/compendium. Resolve again at
+  // commit time so existence and permissions are revalidated before saving
+  // only a stable UUID reference in the user's Library preferences.
+  for (const item of items) {
+    try {
+      const destination = previewById.get(String(item.sourceId ?? item.id));
+      if (!destination) throw new Error("O destino deste documento não consta na prévia.");
+      const source = await documentBridge.resolve({ uuid: item.data.uuid });
+      if (source.documentName !== item.data.documentName) throw new Error("O documento de origem mudou de tipo.");
+      const reference = documentBridge.reference(source);
+      const uuid = String(reference?.uuid ?? source.uuid ?? "");
+      if (!uuid) throw new Error("O documento não possui uma referência UUID estável.");
+      completed.push({
+        item,
+        document: source,
+        uuid,
+        destinationPath: destination.destinationPath
+      });
+    } catch (error) {
+      failures.push({ name: item.name, message: String(error?.message ?? error) });
     }
   }
 
   if (!completed.length) {
-    throw new Error(failures.map(item => item.name + ": " + item.message).join(" ") || "Nenhum documento foi importado.");
+    throw new Error(failures.map(item => item.name + ": " + item.message).join(" ") || "Nenhum documento foi adicionado.");
   }
-
   if (typeof savePreferences !== "function") throw new Error("O salvamento das preferências da Biblioteca não está disponível.");
+
   await savePreferences(current => {
     let next = normalizeLibraryPreferences(current);
     for (const result of completed) {
@@ -360,11 +276,11 @@ async function commitFoundryLibraryImport(preview, items, metadata, {
     imported: completed.length,
     skipped: 0,
     failed: failures.length,
-    mode,
+    mode: "reference",
     failures: Object.freeze(failures),
     message: failures.length
-      ? completed.length + " documento(s) adicionados; " + failures.length + " falha(s) precisam de revisão."
-      : completed.length + " documento(s) adicionados à Biblioteca."
+      ? completed.length + " referência(s) adicionada(s); " + failures.length + " falha(s) precisam de revisão."
+      : completed.length + " referência(s) adicionada(s) à Biblioteca."
   });
 }
 
