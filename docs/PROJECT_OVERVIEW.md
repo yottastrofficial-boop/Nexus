@@ -1,3 +1,7 @@
+## Estado da versão — 1.0.0.164 em validação
+
+A `main` está preparando a versão de pacote 1.0.0.164 como atualização de metadados, sem declarar novos recursos. `system.json` identifica a candidata; `manifest.json` permanece na versão estável 1.0.0.163 até a validação automatizada, a construção do ZIP e a confirmação do asset oficial.
+
 A versão **1.0.0.163** foi publicada como atualização de metadados do pacote Foundry, preservando o código funcional distribuído na 1.0.0.162. Não foram declaradas funcionalidades novas nesta atualização.
 
 O `system.json` e o `manifest.json` declaram 1.0.0.163 e apontam para o ZIP correspondente. CI, empacotamento, release e asset `nexus.zip` foram confirmados pelo workflow oficial. A validação funcional no Foundry VTT 14.360 foi confirmada pelo responsável do projeto; o último checkpoint funcional registrado permanece em 1.0.0.70.
