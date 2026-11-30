@@ -687,19 +687,48 @@ export function removeLibraryFolder(raw, folderId, { allowDefault = false } = {}
   const folder = preferences.folders.find(item => item.id === folderId);
   if (!folder) throw new Error("A pasta selecionada não existe.");
   if (folder.isDefault && !allowDefault) throw new Error("Esta pasta padrão é importante para o NEXUS. Confirme explicitamente a exclusão para removê-la.");
+
+  const byId = new Map(preferences.folders.map(item => [item.id, item]));
   const descendants = new Set([folderId]);
   let changed = true;
   while (changed) {
     changed = false;
-    for (const folder of preferences.folders) {
-      if (folder.parentId && descendants.has(folder.parentId) && !descendants.has(folder.id)) {
-        descendants.add(folder.id);
+    for (const item of preferences.folders) {
+      if (item.parentId && descendants.has(item.parentId) && !descendants.has(item.id)) {
+        descendants.add(item.id);
         changed = true;
       }
     }
   }
-  preferences.folders = preferences.folders.filter(folder => !descendants.has(folder.id));
-  for (const [key, value] of Object.entries(preferences.assignments)) if (descendants.has(value)) delete preferences.assignments[key];
-  preferences.shortcuts = preferences.shortcuts.map(shortcut => descendants.has(shortcut.folderId) ? { ...shortcut, folderId: "" } : shortcut);
+
+  const removedIds = new Set(folder.isDefault && allowDefault
+    ? [...descendants].filter(id => byId.get(id)?.isDefault)
+    : descendants);
+  const survivingFolders = preferences.folders.filter(item => !removedIds.has(item.id));
+  const nearestSurvivingParent = parentId => {
+    let currentId = String(parentId ?? "");
+    const visited = new Set();
+    while (currentId && !visited.has(currentId) && removedIds.has(currentId)) {
+      visited.add(currentId);
+      currentId = byId.get(currentId)?.parentId ?? "";
+    }
+    return currentId && byId.has(currentId) && !removedIds.has(currentId) ? currentId : "";
+  };
+
+  for (const item of survivingFolders) {
+    if (removedIds.has(item.parentId)) item.parentId = nearestSurvivingParent(item.parentId);
+  }
+  preferences.folders = survivingFolders;
+
+  for (const [key, assignedFolderId] of Object.entries(preferences.assignments)) {
+    if (removedIds.has(assignedFolderId)) {
+      const fallback = nearestSurvivingParent(assignedFolderId);
+      if (fallback) preferences.assignments[key] = fallback;
+      else delete preferences.assignments[key];
+    }
+  }
+  preferences.shortcuts = preferences.shortcuts.map(shortcut => removedIds.has(shortcut.folderId)
+    ? { ...shortcut, folderId: nearestSurvivingParent(shortcut.folderId) }
+    : shortcut);
   return preferences;
 }
