@@ -273,8 +273,10 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const component = event.target.closest(".nexus-component");
       const groupSurface = event.target.closest(".nexus-group-surface");
       const groupId = String(groupSurface?.dataset.groupId ?? "");
-      if (component && !sheet._selectedIds.has(component.dataset.id)) setSelection([component.dataset.id]);
-      else if (groupSurface) {
+      if (component) {
+        if (!sheet._selectedIds.has(component.dataset.id)) setSelection([component.dataset.id]);
+        sheet._selectedGroupId = null;
+      } else if (groupSurface) {
         const group = groupsById.get(groupId);
         if (group) {
           sheet._selectedGroupId = group.id;
