@@ -178,23 +178,22 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
   const { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, NEXUS_SKILLS, collectPropertyPaths, getNexusRollAliasEntries, buildPropertyPickerCatalog, renderPropertyPicker, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, clone, getPath, getResourceValuePaths, getNativePropertyDefinitions, getAliasDefinitions, safeAliasKey, clamp, isMediaSource, isVideoSource, isImageSource, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } = dependencies;
 
     const currentRoot = html?.[0];
-    const installLibraryDragHandles = () => {
+    const installLibrarySaveButtons = () => {
       const canvas = currentRoot?.querySelector?.(".nexus-canvas");
       if (!canvas) return;
       canvas.querySelectorAll(".nexus-component[data-id]").forEach(card => {
-        if (card.querySelector("[data-nexus-library-drag-handle]")) return;
-        const handle = document.createElement("button");
-        handle.type = "button";
-        handle.draggable = true;
-        handle.className = "nexus-library-drag-handle";
-        handle.dataset.nexusLibraryDragHandle = "true";
-        handle.setAttribute("aria-label", "Arrastar card ou grupo para a Biblioteca");
-        handle.title = "Arraste para a Biblioteca";
-        handle.innerHTML = '<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>';
-        handle.addEventListener("pointerdown", event => event.stopPropagation());
-        handle.addEventListener("click", event => event.stopPropagation());
-        handle.addEventListener("dragstart", event => {
-          if (!event.dataTransfer) return;
+        if (card.querySelector("[data-nexus-library-save-button]")) return;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "nexus-library-drag-handle";
+        button.dataset.nexusLibrarySaveButton = "true";
+        button.setAttribute("aria-label", "Salvar na Biblioteca");
+        button.title = "Salvar na Biblioteca";
+        button.innerHTML = '<i class="fa-solid fa-bookmark" aria-hidden="true"></i>';
+        button.addEventListener("pointerdown", event => event.stopPropagation());
+        button.addEventListener("click", async event => {
+          event.preventDefault();
+          event.stopPropagation();
           try {
             const payload = createSheetLibraryDragPayload({
               layout: sheet._currentLayout,
@@ -203,18 +202,18 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
               hierarchy: sheet._groupHierarchy,
               componentTypes: COMPONENTS
             });
-            if (!payload) return;
-            event.dataTransfer.setData("application/x-nexus-sheet-resource", JSON.stringify(payload));
-            event.dataTransfer.effectAllowed = "copy";
+            if (!payload) throw new Error("Não foi possível preparar este recurso para a Biblioteca.");
+            const save = globalThis.game?.nexus?.library?.saveSheetResource;
+            if (typeof save !== "function") throw new Error("O salvamento na Biblioteca não está disponível.");
+            await save(payload);
           } catch (error) {
-            event.preventDefault();
-            globalThis.ui?.notifications?.warn?.("Não foi possível preparar o recurso para a Biblioteca: " + error.message);
+            globalThis.ui?.notifications?.warn?.("Não foi possível salvar na Biblioteca: " + String(error?.message ?? error));
           }
         });
-        card.append(handle);
+        card.append(button);
       });
     };
-    installLibraryDragHandles();
+    installLibrarySaveButtons();
     if (currentRoot && !currentRoot.dataset.nexusUniversalCardInteractionsBound) {
       currentRoot.dataset.nexusUniversalCardInteractionsBound = "true";
       currentRoot.addEventListener("click", async event => {
