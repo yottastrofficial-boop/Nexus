@@ -1,6 +1,10 @@
-## Estado de distribuição — 1.0.0.165 (publicação autorizada)
+## Estado de distribuição — 1.0.0.165 (publicada)
 
-`system.json` declara 1.0.0.165. O workflow oficial valida CI e regressões, constrói o pacote, publica a release, confirma o asset `nexus.zip` e sincroniza `manifest.json` e `system.json` somente após a confirmação do pacote.
+`system.json` e `manifest.json` declaram 1.0.0.165 e apontam para `https://github.com/yottastrofficial-boop/Nexus/releases/download/v1.0.0.165/nexus.zip`. Workflow oficial `46337017585` concluiu com sucesso: validação, construção do pacote, publicação da release e confirmação do asset `nexus.zip` (542.026 bytes).
+
+- Release: `https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.165`.
+- O checkpoint funcional não é promovido: permanece em 1.0.0.70 até validação real no Foundry VTT 14.360.
+- A publicação automatizada não substitui o roteiro manual em mundo descartável para drag-and-drop, permissões, persistência e abertura de fichas.
 
 - Cartões guardam referências estáveis e metadados seguros, não snapshots completos nem código executável.
 - UUIDs e permissões são revalidados no momento da ação; Actor e Item não são convertidos entre si.
