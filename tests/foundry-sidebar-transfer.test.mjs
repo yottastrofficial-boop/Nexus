@@ -128,7 +128,7 @@ test("rejects an Actor UUID when the import contract expects an Item", async () 
     documentName: "Item",
     documentBridge: { resolve: async () => ({ documentName: "Actor" }) },
     gameRef: { items: { documentClass: { create: async () => ({}) } } }
-  }), /não aponta para um documento do tipo Item/i);
+  }), /não corresponde a um documento do tipo Item/i);
 });
 
 
@@ -145,7 +145,8 @@ test("preflights every resolved UUID before importing any document in a batch", 
     documentBridge: {
       resolve: async ({ uuid }) => ({
         documentName: uuid === "Actor.actor-1" ? "Actor" : "Item",
-        id: "resolved-" + uuid
+        id: "resolved-" + uuid,
+        toObject: () => ({ name: "Actor de teste" })
       })
     }
   }), /não corresponde a um documento do tipo Actor/i);
