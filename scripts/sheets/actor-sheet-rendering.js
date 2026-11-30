@@ -1,3 +1,4 @@
+import { updateSheetResourcePreview } from "./actor-sheet-media.js";
 const renderFontAwesomeTokens = root => {
   if (!root) return;
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -151,6 +152,20 @@ export function renderActorSheetAdaptiveContent(sheet, root, createMedia, { reso
     for (const component of sheet._currentLayout?.components ?? []) {
       if (!componentById.has(component.id)) componentById.set(component.id, component);
     }
+    root.querySelectorAll(".nexus-component[data-id]").forEach(card => {
+      const component = componentById.get(card.dataset.id);
+      if (component?.type !== "sheet-resource") return;
+      const context = sheet._componentContext?.(component);
+      updateSheetResourcePreview(card.querySelector(".nexus-sheet-resource-preview"), {
+        label: context?.sheetResourceLabel ?? component.sheetContent1 ?? "PV",
+        icon: context?.sheetResourceIcon ?? component.sheetContent2 ?? "❤️",
+        current: context?.value ?? "—",
+        max: context?.max ?? "—",
+        color: component.sheetColor ?? "#d94b4b",
+        trackColor: component.sheetTrackColor ?? "#080d14",
+        orientation: component.sheetOrientation ?? "horizontal"
+      });
+    });
     root.querySelectorAll(".nexus-component[data-id]").forEach(card=>{
       const component=componentById.get(card.dataset.id); if(!component || component.type==="token" || component.type==="asset-image") return;
       const definition=COMPONENTS[component.type] ?? {};
