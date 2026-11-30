@@ -4052,8 +4052,8 @@ html.nexus-design-system .nexus-library-folder-tree-actions button:focus-visible
 .nexus-library-shortcut-badge i { font-size: inherit; }
 
 
-/* Dedicated drag handle avoids hijacking the Canvas' normal component movement. */
-.nexus-component .nexus-library-drag-handle {
+/* Explicit Library save action; it never interferes with Canvas dragging. */
+.nexus-component .nexus-library-save-button {
   position: absolute;
   top: 3px;
   right: 3px;
@@ -4069,17 +4069,17 @@ html.nexus-design-system .nexus-library-folder-tree-actions button:focus-visible
   color: var(--nexus-accent-color, currentColor);
   font-size: 10px;
   line-height: 1;
-  cursor: grab;
+  cursor: pointer;
   opacity: 0;
   pointer-events: none;
   transition: opacity 100ms ease;
 }
-.nexus-component:hover .nexus-library-drag-handle,
-.nexus-component .nexus-library-drag-handle:focus-visible {
+.nexus-component:hover .nexus-library-save-button,
+.nexus-component .nexus-library-save-button:focus-visible {
   opacity: .95;
   pointer-events: auto;
 }
-.nexus-component .nexus-library-drag-handle:active { cursor: grabbing; }
+.nexus-component .nexus-library-save-button:active { cursor: pointer; }
 .nexus-library-application.is-sheet-resource-drop-target {
   outline: 2px dashed var(--nexus-accent-color, currentColor);
   outline-offset: -4px;
