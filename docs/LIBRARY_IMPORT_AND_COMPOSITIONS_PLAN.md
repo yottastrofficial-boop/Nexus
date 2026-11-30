@@ -44,7 +44,6 @@ Adapters must remain independent from UI. Imported payloads are data only; do no
 Map document classes to canonical taxonomy paths:
 - Actor -> Campanha / Atores; split player characters and NPCs when subtype metadata is reliable.
 - Scene -> Campanha / Cenas.
-- Item -> Campanha / Itens; refine by known safe subtype only when the subtype is reliable.
 - JournalEntry -> Campanha / Registros / Diários.
 - Macro, Playlist, RollTable, Cards -> their existing appropriate campaign branches.
 - Unknown/unsupported types -> Campanha / Outros.
