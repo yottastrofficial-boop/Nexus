@@ -57,56 +57,72 @@ export async function importFoundrySceneToWorld({ uuid, gameRef, documentBridge 
 }
 
 /**
- * Installs a focused drop target on the native Scene directory.
- * The Foundry document bridge re-resolves the UUID at drop time, so stale
- * metadata in the Library never grants access to a document.
+ * Installs delegated drop targets on the native Scene directory and its
+ * sidebar navigation tab. The UUID is re-resolved at drop time.
  */
-export function installFoundrySidebarTransfer({ hooks, gameRef = globalThis.game, documentBridge = gameRef?.nexus?.documents } = {}) {
-  if (!hooks || typeof hooks.on !== "function") throw new TypeError("O sistema de Hooks do Foundry é obrigatório.");
-  const attached = new WeakSet();
+export function installFoundrySidebarTransfer({ documentRef = globalThis.document, gameRef = globalThis.game, documentBridge = gameRef?.nexus?.documents } = {}) {
+  if (!documentRef || typeof documentRef.addEventListener !== "function") {
+    throw new TypeError("O documento do Foundry é obrigatório para instalar o destino de arrasto.");
+  }
+  let activeTarget = null;
+  const getTarget = target => target?.closest?.(
+    "#scenes, #sidebar-tabs [data-tab='scenes'], #sidebar [data-tab='scenes']"
+  ) ?? null;
 
-  const onRenderSceneDirectory = app => {
-    const element = app?.element;
-    if (!element || typeof element.addEventListener !== "function" || attached.has(element)) return;
-    attached.add(element);
-
-    element.addEventListener("dragover", event => {
-      if (!Array.from(event.dataTransfer?.types ?? []).includes(LIBRARY_RESOURCE_MIME)) return;
-      event.preventDefault();
-      if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
-      element.classList?.add("nexus-library-import-drop-target");
-    }, true);
-
-    element.addEventListener("dragleave", event => {
-      if (!element.contains?.(event.relatedTarget)) element.classList?.remove("nexus-library-import-drop-target");
-    }, true);
-
-    element.addEventListener("drop", async event => {
-      if (!Array.from(event.dataTransfer?.types ?? []).includes(LIBRARY_RESOURCE_MIME)) return;
-      const raw = event.dataTransfer?.getData?.(LIBRARY_RESOURCE_MIME) ?? "";
-      let parsed;
-      try { parsed = parseFoundrySceneLibraryDrag(raw); }
-      catch (error) {
-        event.preventDefault();
-        event.stopPropagation();
-        element.classList?.remove("nexus-library-import-drop-target");
-        globalThis.ui?.notifications?.warn?.(error.message);
-        return;
-      }
-      if (!parsed) return;
-      event.preventDefault();
-      event.stopPropagation();
-      element.classList?.remove("nexus-library-import-drop-target");
-      try {
-        const imported = await importFoundrySceneToWorld({ uuid: parsed.uuid, gameRef, documentBridge });
-        await app.render?.({ force: true });
-        globalThis.ui?.notifications?.info?.("Cena importada para o mundo: " + String(imported.name ?? parsed.name) + ".");
-      } catch (error) {
-        globalThis.ui?.notifications?.warn?.("Não foi possível importar a cena: " + String(error?.message ?? error));
-      }
-    }, true);
+  const onDragOver = event => {
+    if (!Array.from(event.dataTransfer?.types ?? []).includes(LIBRARY_RESOURCE_MIME)) return;
+    const target = getTarget(event.target);
+    if (!target) return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+    if (activeTarget && activeTarget !== target) activeTarget.classList?.remove("nexus-library-import-drop-target");
+    activeTarget = target;
+    target.classList?.add("nexus-library-import-drop-target");
   };
 
-  hooks.on("renderSceneDirectory", onRenderSceneDirectory);
-  return () => hooks.off?.("renderSceneDirectory", onRenderSceneDirectory);
+  const onDragLeave = event => {
+    if (!activeTarget || activeTarget.contains?.(event.relatedTarget)) return;
+    activeTarget.classList?.remove("nexus-library-import-drop-target");
+    activeTarget = null;
+  };
+
+  const onDrop = async event => {
+    if (!Array.from(event.dataTransfer?.types ?? []).includes(LIBRARY_RESOURCE_MIME)) return;
+    const target = getTarget(event.target);
+    if (!target) return;
+    const raw = event.dataTransfer?.getData?.(LIBRARY_RESOURCE_MIME) ?? "";
+    let parsed;
+    try { parsed = parseFoundrySceneLibraryDrag(raw); }
+    catch (error) {
+      event.preventDefault();
+      event.stopPropagation();
+      target.classList?.remove("nexus-library-import-drop-target");
+      activeTarget = null;
+      globalThis.ui?.notifications?.warn?.(error.message);
+      return;
+    }
+    if (!parsed) return;
+    event.preventDefault();
+    event.stopPropagation();
+    target.classList?.remove("nexus-library-import-drop-target");
+    activeTarget = null;
+    try {
+      const imported = await importFoundrySceneToWorld({ uuid: parsed.uuid, gameRef, documentBridge });
+      gameRef.scenes.render?.();
+      globalThis.ui?.notifications?.info?.("Cena importada para o mundo: " + String(imported.name ?? parsed.name) + ".");
+    } catch (error) {
+      globalThis.ui?.notifications?.warn?.("Não foi possível importar a cena: " + String(error?.message ?? error));
+    }
+  };
+
+  documentRef.addEventListener("dragover", onDragOver, true);
+  documentRef.addEventListener("dragleave", onDragLeave, true);
+  documentRef.addEventListener("drop", onDrop, true);
+  return () => {
+    documentRef.removeEventListener("dragover", onDragOver, true);
+    documentRef.removeEventListener("dragleave", onDragLeave, true);
+    documentRef.removeEventListener("drop", onDrop, true);
+    activeTarget?.classList?.remove("nexus-library-import-drop-target");
+    activeTarget = null;
+  };
 }
