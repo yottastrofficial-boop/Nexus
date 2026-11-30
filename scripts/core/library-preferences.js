@@ -113,7 +113,7 @@ export function normalizeLibraryPreferences(raw = {}) {
       .map(([key, value]) => [key, cleanText(value, 64)])),
     favorites: [...new Set(favorites.filter(value => typeof value === "string" && value.length <= 160))].slice(0, MAX_FAVORITES),
     recent: [...new Set(recent.filter(value => typeof value === "string" && value.length <= 160))].slice(0, MAX_RECENT),
-    hiddenResourceKeys: [...new Set(hiddenResourceKeys.filter(value => typeof value === "string" && value.length <= 160))].slice(0, 1000),
+    hiddenResourceKeys: [...new Set(hiddenResourceKeys.filter(value => typeof value === "string" && value.length > 0 && value.length <= 160))].slice(0, 1000),
     collections: [...new Map(collections.map(collection => {
       const id = cleanText(collection?.id, 64);
       if (!id) return [null, null];
