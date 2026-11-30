@@ -1,0 +1,88 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { saveSheetResourceToLibrary, getLibraryFolderOptions } from "../scripts/core/library-sheet-save.js";
+
+function createUser() {
+  const flags = new Map();
+  return {
+    flags,
+    getFlag(_scope, key) { return flags.get(key); },
+    async setFlag(_scope, key, value) { flags.set(key, structuredClone(value)); }
+  };
+}
+
+test("salva um componente da ficha com uma única atualização canônica", async () => {
+  const user = createUser();
+  const payload = {
+    format: "NEXUS-SHEET-RESOURCE",
+    version: 1,
+    items: [{ kind: "component", name: "Barra de PV", type: "text", settings: { text: "PV" } }]
+  };
+  const result = await saveSheetResourceToLibrary(payload, { user, componentTypes: ["text"] });
+  const store = user.getFlag("nexus", "libraryStore");
+  assert.equal(result.saved, 1);
+  assert.equal(store.collections.components.length, 1);
+  assert.equal(store.collections.components[0].label, "Barra de PV");
+  assert.deepEqual(store.collections.components[0].settings, { text: "PV" });
+  assert.equal(user.getFlag("nexus", "libraryComponents").length, 1);
+});
+
+test("salva grupos e componentes em lote sem alterar a origem da ficha", async () => {
+  const user = createUser();
+  const original = {
+    format: "NEXUS-SHEET-RESOURCE",
+    version: 1,
+    items: [{
+      kind: "group",
+      name: "Conjunto",
+      groupSettings: {},
+      components: [{ sourceId: "a", type: "text", x: 0, y: 0, settings: { text: "A" } }],
+      groups: [{ id: "root", name: "Conjunto", parentGroupId: "", componentIds: ["a"] }]
+    }]
+  };
+  const snapshot = structuredClone(original);
+  const result = await saveSheetResourceToLibrary(original, { user, componentTypes: ["text"] });
+  const store = user.getFlag("nexus", "libraryStore");
+  assert.equal(result.saved, 1);
+  assert.equal(store.collections.groups.length, 1);
+  assert.equal(store.collections.groups[0].name, "Conjunto");
+  assert.deepEqual(original, snapshot);
+});
+
+test("atribui o recurso à pasta escolhida em uma única atualização de preferências", async () => {
+  const user = createUser();
+  let preferences = {};
+  let writes = 0;
+  const result = await saveSheetResourceToLibrary({
+    format: "NEXUS-SHEET-RESOURCE",
+    version: 1,
+    items: [{ kind: "component", name: "PV", type: "text", settings: {} }]
+  }, {
+    user,
+    componentTypes: ["text"],
+    folderId: "target-folder",
+    savePreferences: async updater => {
+      writes++;
+      preferences = updater(preferences);
+      return preferences;
+    }
+  });
+  assert.equal(result.saved, 1);
+  assert.equal(writes, 1);
+  assert.equal(Object.values(preferences.assignments).length, 1);
+});
+
+test("lista destinos hierárquicos da Biblioteca", () => {
+  const options = getLibraryFolderOptions({});
+  assert.ok(options.some(option => option.label === "Sistema / Componentes"));
+  assert.ok(options.some(option => option.label === "Campanha / Atores"));
+});
+
+test("rejeita payloads de ficha inválidos antes de gravar", async () => {
+  const user = createUser();
+  await assert.rejects(
+    saveSheetResourceToLibrary({ format: "invalid", items: [] }, { user, componentTypes: ["text"] }),
+    /formato de transferência válido/
+  );
+  assert.equal(user.getFlag("nexus", "libraryStore"), undefined);
+});
