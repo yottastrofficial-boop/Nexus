@@ -178,23 +178,22 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
   const { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, NEXUS_SKILLS, collectPropertyPaths, getNexusRollAliasEntries, buildPropertyPickerCatalog, renderPropertyPicker, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, clone, getPath, getResourceValuePaths, getNativePropertyDefinitions, getAliasDefinitions, safeAliasKey, clamp, isMediaSource, isVideoSource, isImageSource, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } = dependencies;
 
     const currentRoot = html?.[0];
-    const installLibraryDragHandles = () => {
+    const installLibrarySaveButtons = () => {
       const canvas = currentRoot?.querySelector?.(".nexus-canvas");
       if (!canvas) return;
       canvas.querySelectorAll(".nexus-component[data-id]").forEach(card => {
-        if (card.querySelector("[data-nexus-library-drag-handle]")) return;
-        const handle = document.createElement("button");
-        handle.type = "button";
-        handle.draggable = true;
-        handle.className = "nexus-library-drag-handle";
-        handle.dataset.nexusLibraryDragHandle = "true";
-        handle.setAttribute("aria-label", "Arrastar card ou grupo para a Biblioteca");
-        handle.title = "Arraste para a Biblioteca";
-        handle.innerHTML = '<i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i>';
-        handle.addEventListener("pointerdown", event => event.stopPropagation());
-        handle.addEventListener("click", event => event.stopPropagation());
-        handle.addEventListener("dragstart", event => {
-          if (!event.dataTransfer) return;
+        if (card.querySelector("[data-nexus-library-save-button]")) return;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "nexus-library-save-button";
+        button.dataset.nexusLibrarySaveButton = "true";
+        button.setAttribute("aria-label", "Salvar na Biblioteca");
+        button.title = "Salvar na Biblioteca";
+        button.innerHTML = '<i class="fa-solid fa-bookmark" aria-hidden="true"></i>';
+        button.addEventListener("pointerdown", event => event.stopPropagation());
+        button.addEventListener("click", async event => {
+          event.preventDefault();
+          event.stopPropagation();
           try {
             const payload = createSheetLibraryDragPayload({
               layout: sheet._currentLayout,
@@ -203,18 +202,18 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
               hierarchy: sheet._groupHierarchy,
               componentTypes: COMPONENTS
             });
-            if (!payload) return;
-            event.dataTransfer.setData("application/x-nexus-sheet-resource", JSON.stringify(payload));
-            event.dataTransfer.effectAllowed = "copy";
+            if (!payload) throw new Error("Não foi possível preparar este recurso para a Biblioteca.");
+            const save = globalThis.game?.nexus?.library?.saveSheetResource;
+            if (typeof save !== "function") throw new Error("O salvamento na Biblioteca não está disponível.");
+            await save(payload);
           } catch (error) {
-            event.preventDefault();
-            globalThis.ui?.notifications?.warn?.("Não foi possível preparar o recurso para a Biblioteca: " + error.message);
+            globalThis.ui?.notifications?.warn?.("Não foi possível salvar na Biblioteca: " + String(error?.message ?? error));
           }
         });
-        card.append(handle);
+        card.append(button);
       });
     };
-    installLibraryDragHandles();
+    installLibrarySaveButtons();
     if (currentRoot && !currentRoot.dataset.nexusUniversalCardInteractionsBound) {
       currentRoot.dataset.nexusUniversalCardInteractionsBound = "true";
       currentRoot.addEventListener("click", async event => {
@@ -272,6 +271,22 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         }
         return null;
       };
+      const updateDropPreview = (canvas, event, types) => {
+        let preview = canvas.querySelector(".nexus-library-drop-preview");
+        if (!preview) {
+          preview = document.createElement("div");
+          preview.className = "nexus-library-drop-preview";
+          preview.setAttribute("aria-hidden", "true");
+          canvas.append(preview);
+        }
+        const rect = canvas.getBoundingClientRect();
+        preview.style.left = Math.max(0, event.clientX - rect.left) + "px";
+        preview.style.top = Math.max(0, event.clientY - rect.top) + "px";
+        preview.textContent = types.includes("application/x-nexus-library-resource")
+          ? "Soltar para inserir na ficha"
+          : "Soltar documento aqui";
+      };
+      const removeDropPreview = canvas => canvas?.querySelector?.(".nexus-library-drop-preview")?.remove();
       currentRoot.addEventListener("dragover", event => {
         const canvas = getCanvasTarget(event);
         const types = Array.from(event.dataTransfer?.types ?? []);
@@ -279,10 +294,14 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         event.preventDefault();
         if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
         canvas.classList.add("nexus-library-drop-target");
+        updateDropPreview(canvas, event, types);
       });
       currentRoot.addEventListener("dragleave", event => {
         const canvas = getCanvasTarget(event);
-        if (canvas && !canvas.contains(event.relatedTarget)) canvas.classList.remove("nexus-library-drop-target");
+        if (canvas && !canvas.contains(event.relatedTarget)) {
+          canvas.classList.remove("nexus-library-drop-target");
+          removeDropPreview(canvas);
+        }
       });
       currentRoot.addEventListener("drop", async event => {
         const canvas = getCanvasTarget(event);
@@ -291,9 +310,17 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         const hasLibraryPayload = types.includes("application/x-nexus-library-resource");
         const nativePayload = hasLibraryPayload ? null : parseNativeDocumentPayload(event.dataTransfer);
         if (!hasLibraryPayload && !nativePayload) return;
+        const supportedDocumentNames = new Set(["Actor", "Scene", "JournalEntry", "Macro", "Playlist", "RollTable", "Cards"]);
+        if (!hasLibraryPayload && nativePayload && !supportedDocumentNames.has(nativePayload.type)) {
+          event.preventDefault();
+          removeDropPreview(canvas);
+          globalThis.ui?.notifications?.warn?.("Este tipo de documento não é compatível com a ficha.");
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         canvas.classList.remove("nexus-library-drop-target");
+        removeDropPreview(canvas);
         try {
           const rect = canvas.getBoundingClientRect();
           const layout = sheet._currentLayout ?? {};
@@ -326,7 +353,14 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
           }
           if (!Array.isArray(entries) || !entries.length || entries.length > 20) throw new Error("O arrasto não contém uma quantidade válida de conteúdos.");
           let insertedCount = 0;
+          let rejectedCount = 0;
+          const batchEntries = [];
           for (const [index, entry] of entries.entries()) {
+            const documentName = String(entry?.documentName ?? entry?.reference?.documentName ?? "");
+            if (documentName && !supportedDocumentNames.has(documentName)) {
+              rejectedCount++;
+              continue;
+            }
             const position = { x: basePosition.x + index * 24, y: basePosition.y + index * 24 };
             if (entry?.providerId === "nexus-library" && entry.collection === "components" && typeof entry.entryId === "string") {
               if (await sheet._addSavedLibraryComponent(entry.entryId, {}, position)) insertedCount++;
@@ -355,11 +389,19 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
               }
             }
             const universalCard = createUniversalCardModel({ ...entry, ...mediaPresentation, reference });
-            if (await sheet._addComponent("universal-card", { position, template: { universalCard } })) insertedCount++;
+            batchEntries.push({ type: "universal-card", options: { position, template: { universalCard } } });
           }
-          if (!insertedCount) throw new Error("Nenhum conteúdo pôde ser representado na ficha.");
-          if (insertedCount !== entries.length) {
-            globalThis.ui?.notifications?.warn?.("Alguns conteúdos não puderam ser inseridos; os demais foram preservados.");
+          if (batchEntries.length) {
+            const batchResult = await sheet._addComponentsBatch(batchEntries);
+            insertedCount += batchResult.ids.length;
+            if (batchResult.failures.length) {
+              globalThis.ui?.notifications?.warn?.(batchResult.failures.length + " conteúdo(s) não puderam ser inseridos.");
+            }
+          }
+          if (!insertedCount) throw new Error("Nenhum conteúdo compatível pôde ser representado na ficha.");
+          if (rejectedCount) globalThis.ui?.notifications?.warn?.(rejectedCount + " documento(s) não são compatíveis com a ficha.");
+          if (insertedCount !== entries.length - rejectedCount) {
+            globalThis.ui?.notifications?.warn?.("Alguns conteúdos compatíveis não puderam ser inseridos; os demais foram preservados.");
           }
         } catch (error) {
           console.error("NEXUS | Falha ao inserir conteúdo universal no Canvas.", error);

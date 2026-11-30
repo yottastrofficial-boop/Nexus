@@ -41,6 +41,28 @@ export function createLibraryBackupService({
       });
     }
 
+    const incomingCompositions = Array.isArray(data.compositions) ? data.compositions : [];
+    const compositionIdMap = new Map(incomingCompositions.map((entry, index) => [
+      String(entry.id ?? ""), makeEntryId("compositions", index)
+    ]));
+    store.collections.compositions = incomingCompositions.map((entry, index) => {
+      const copy = structuredClone(entry);
+      copy.id = compositionIdMap.get(String(entry.id ?? "")) ?? makeEntryId("compositions", index);
+      copy.sourceId = String(entry.sourceId ?? entry.id ?? "");
+      copy.entries = (Array.isArray(copy.entries) ? copy.entries : []).map(item => {
+        if (item?.kind !== "composition") return item;
+        const oldId = String(item.compositionId ?? item.reference?.id ?? "");
+        const mappedId = compositionIdMap.get(oldId);
+        if (!mappedId) return item;
+        return {
+          ...item,
+          compositionId: mappedId,
+          reference: { ...item.reference, id: mappedId }
+        };
+      });
+      return copy;
+    });
+
     store.collections.assets = (Array.isArray(data.assets) ? data.assets : [])
       .filter(asset => !builtinAssetKeys.has(String(asset.key)))
       .map((asset, index) => ({
@@ -78,6 +100,7 @@ export function createLibraryBackupService({
     const legacyFlags = {
       components: "libraryComponents",
       groups: "libraryGroups",
+      compositions: "libraryCompositions",
       layouts: "libraryLayouts",
       templates: "libraryTemplates",
       assets: "libraryAssets",
@@ -124,6 +147,7 @@ export function createLibraryBackupService({
       name: "Biblioteca NEXUS",
       components: store.collections.components,
       groups: store.collections.groups,
+      compositions: store.collections.compositions,
       layouts: store.collections.layouts,
       assets: [
         ...(Array.isArray(catalog.assets) ? catalog.assets : []),

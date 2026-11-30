@@ -1,3 +1,13 @@
+## 1.0.0.166 — Biblioteca e composições
+
+- Importação em lote de pastas do mundo e compêndios, com prévia antes da confirmação.
+- Separação entre cópia independente e referência UUID.
+- Organização híbrida por taxonomia, preservando subpastas relevantes.
+- Composições de Conteúdo separadas dos Grupos do Canvas, com criação, compartilhamento e backup.
+- Salvamento explícito de componentes e grupos da ficha para a Biblioteca.
+- Prévia de posicionamento no Canvas e inserção em lote para reduzir operações repetidas.
+- A validação funcional no Foundry VTT 14.360 continua manual; o checkpoint funcional permanece em 1.0.0.70.
+
 ## 1.0.0.165 — Actors, Items e Cartões Universais (candidata)
 
 - Integra Actors e Items entre Biblioteca, ficha e sidebar nativa por transferências tipadas.

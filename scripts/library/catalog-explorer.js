@@ -20,7 +20,7 @@ const LIBRARY_FOLDER_ICON_CLASSES = Object.freeze({
   archive: "fa-solid fa-box-archive", star: "fa-solid fa-star"
 });
 
-const LEGACY_COLLECTIONS = new Set(["components", "groups", "layouts", "templates", "assets", "media", "themes", "styles", "properties", "rules", "behaviors", "flows", "functions", "world-flows"]);
+const LEGACY_COLLECTIONS = new Set(["components", "groups", "compositions", "layouts", "templates", "assets", "media", "themes", "styles", "properties", "rules", "behaviors", "flows", "functions", "world-flows"]);
 
 export function cloneLibraryPageForFiltering(page) {
   // Providers return immutable snapshots. The Explorer applies local folder
@@ -268,6 +268,7 @@ function makeElement(tag, className, content = "") {
 const LIBRARY_RESOURCE_ICONS = Object.freeze({
   component: "fa-solid fa-puzzle-piece",
   composition: "fa-solid fa-layer-group",
+  group: "fa-solid fa-object-group",
   layout: "fa-solid fa-table-columns",
   template: "fa-solid fa-file-lines",
   asset: "fa-solid fa-cube",
@@ -615,7 +616,25 @@ export function getLibraryResourcePreviewModel(resource = {}, resolved = {}) {
       mediaType
     };
   }
-  if (resource.kind === "composition" || collection === "groups") {
+  if (collection === "compositions") {
+    const entries = Array.isArray(data.entries) ? data.entries : [];
+    const nested = entries.filter(entry => entry?.kind === "composition").length;
+    const copies = entries.filter(entry => entry?.mode === "copy").length;
+    const references = entries.filter(entry => entry?.mode === "reference").length;
+    return {
+      kind: "composition",
+      title: "Composição de conteúdo",
+      summary: `${countLabel(entries.length, "recurso")} · ${countLabel(nested, "subcomposição")}`,
+      members: [],
+      details: [
+        ["Recursos", String(entries.length)],
+        ["Cópias", String(copies)],
+        ["Referências", String(references)],
+        ["Subcomposições", String(nested)]
+      ]
+    };
+  }
+  if (collection === "groups") {
     const rawMembers = Array.isArray(data.components) ? data.components : Array.isArray(data.members) ? data.members : [];
     const members = rawMembers.slice(0, 64).map(item => {
       const source = item && typeof item === "object" ? item : {};

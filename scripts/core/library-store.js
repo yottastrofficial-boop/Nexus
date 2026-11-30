@@ -1,3 +1,4 @@
+import { createLibraryComposition, validateLibraryCompositionGraph } from "./library-compositions.js";
 /**
  * NEXUS Library Store — contrato unificado de coleções reutilizáveis.
  *
@@ -5,13 +6,13 @@
  * Conteúdo HTML/CSS/JS avançado, quando suportado futuramente, permanece texto
  * inerte durante importação; este serviço nunca executa conteúdo importado.
  */
-export const NEXUS_LIBRARY_SCHEMA_VERSION = 2;
+export const NEXUS_LIBRARY_SCHEMA_VERSION = 3;
 export const NEXUS_LIBRARY_COLLECTIONS = Object.freeze([
-  "components", "groups", "layouts", "templates", "assets", "media",
+  "components", "groups", "compositions", "layouts", "templates", "assets", "media",
   "themes", "styles", "properties", "rules", "behaviors", "flows", "functions"
 ]);
 const COLLECTION_LIMITS = Object.freeze({
-  components: 500, groups: 250, layouts: 100, templates: 100,
+  components: 500, groups: 250, compositions: 250, layouts: 100, templates: 100,
   assets: 500, media: 500, themes: 100, styles: 250,
   properties: 500, rules: 250, behaviors: 500, flows: 500, functions: 250
 });
@@ -96,9 +97,13 @@ export function normalizeNexusLibraryStore(raw = {}) {
       const copy = cloneJson(entry);
       copy.id = String(copy.id ?? makeId(name.slice(0, -1) || "entry", index)).slice(0, 128);
       if (copy.sourceId !== undefined) copy.sourceId = String(copy.sourceId).slice(0, 128);
-      return copy;
+      if (name !== "compositions") return copy;
+      const composition = createLibraryComposition(copy);
+      if (copy.sourceId !== undefined) composition.sourceId = String(copy.sourceId).slice(0, 128);
+      return composition;
     });
   }
+  validateLibraryCompositionGraph(store.collections.compositions);
   return store;
 }
 
@@ -109,7 +114,7 @@ export function normalizeNexusLibraryStore(raw = {}) {
 export function migrateLegacyNexusLibrary(flags = {}) {
   const store = createEmptyNexusLibraryStore();
   const mapping = {
-    components: "libraryComponents", groups: "libraryGroups", layouts: "libraryLayouts",
+    components: "libraryComponents", groups: "libraryGroups", compositions: "libraryCompositions", layouts: "libraryLayouts",
     assets: "libraryAssets", themes: "libraryThemes", styles: "libraryStyles",
     properties: "libraryProperties", rules: "libraryRules", behaviors: "libraryBehaviors",
     media: "libraryMedia", templates: "libraryTemplates", functions: "libraryFunctions"
@@ -212,7 +217,7 @@ export function updateNexusLibraryStore(user, updater) {
 }
 
 const LEGACY_LIBRARY_FLAG_BY_COLLECTION = Object.freeze({
-  components: "libraryComponents", groups: "libraryGroups", layouts: "libraryLayouts",
+  components: "libraryComponents", groups: "libraryGroups", compositions: "libraryCompositions", layouts: "libraryLayouts",
   templates: "libraryTemplates", assets: "libraryAssets", media: "libraryMedia",
   themes: "libraryThemes", styles: "libraryStyles", properties: "libraryProperties",
   rules: "libraryRules", behaviors: "libraryBehaviors", flows: "interactionLibrary",
