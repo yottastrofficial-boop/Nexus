@@ -259,6 +259,11 @@ assert.match(styles, /--nexus-library-navigation-width/,
   "The folder navigation width should be controlled by a user-adjustable CSS variable.");
 assert.match(styles, /--nexus-library-inspector-width/,
   "The Inspector width should be controlled by a user-adjustable CSS variable.");
+assert.match(styles, /--nexus-library-navigation-width: 200px/);
+assert.match(styles, /--nexus-library-inspector-width: 200px/);
+assert.match(libraryApplication, /_libraryPanelSizes \\?\\?= \\{ navigation: 200, inspector: 200 \\}/);
+assert.match(libraryApplication, /openOperation\\(options = \\{\\}\\)/);
+assert.doesNotMatch(libraryApplication, /chooseLibraryFolderDestination/);
 console.log("NEXUS browser-style Library shell contract: OK");
 
 assert.doesNotMatch(libraryApplication, /bindPanelResizer|_panelSizes/,
@@ -342,9 +347,9 @@ assert.ok(styles.includes("nexus-library-folder-card") &&
   styles.includes("-webkit-line-clamp: 3") &&
   styles.includes("nexus-library-inspector-tabs"),
   "Grid uses a true 64px preview, up to three title lines, and a separate Inspector Details tab.");
-assert.ok(actorSheet.includes("position: { width: 1100, height: 920 }") &&
-  actorSheet.includes("window: { resizable: true }"),
-  "The character sheet must provide enough default viewport for the 800px configured canvas.");
+assert.ok(actorSheet.includes("position: { width: 816, height: 874 }") &&
+  actorSheet.includes("window: { resizable: false }"),
+  "The character sheet must preserve the fixed 800px Canvas and separately accounted header.");
 console.log("NEXUS 1.0.0.130 folder, preview and canvas contracts: OK");
 
  
