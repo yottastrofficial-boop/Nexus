@@ -404,3 +404,13 @@ test("uma falha de persistência não bloqueia atualizações posteriores de pre
   assert.deepEqual(user.stored.favorites, []);
   assert.deepEqual(user.stored.recent, ["item:b"]);
 });
+
+
+test("itens ocultos da Biblioteca são normalizados, limitados e preservados", () => {
+  const normalized = normalizeLibraryPreferences({
+    ...createEmptyLibraryPreferences(),
+    hiddenResourceKeys: ["foundry-documents:Actor.a", "foundry-documents:Actor.a", "", 7, "module-provider:asset-1"]
+  });
+  assert.deepEqual(normalized.hiddenResourceKeys, ["foundry-documents:Actor.a", "module-provider:asset-1"]);
+  assert.equal(normalizeLibraryPreferences({ ...normalized, hiddenResourceKeys: ["x".repeat(161)] }).hiddenResourceKeys.length, 0);
+});
