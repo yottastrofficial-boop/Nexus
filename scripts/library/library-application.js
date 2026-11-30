@@ -9,6 +9,7 @@ import { createLibraryDefinition } from "../core/library-models.js";
 import { createNexusSharePackage, parseNexusSharePackage } from "../core/library-sharing.js";
 import { createLibraryComposition } from "../core/library-compositions.js";
 import { saveSheetResourceToLibrary } from "../core/library-sheet-save.js";
+import { showUniversalContextMenu, getUniversalMenuFocusIndex } from "../core/context-menu.js";
 
 const LIBRARY_FOLDER_ICON_CLASSES = Object.freeze({
   folder: "fa-regular fa-folder", actors: "fa-solid fa-user-group", dragon: "fa-solid fa-dragon",
@@ -32,86 +33,17 @@ const LIBRARY_FOLDER_ICON_LABELS = Object.freeze({
  * or persisted definitions.
  */
 export function getLibraryMenuFocusIndex(key, currentIndex, count) {
-  if (!Number.isInteger(count) || count <= 0) return -1;
-  if (key === "ArrowDown") return currentIndex < 0 ? 0 : (currentIndex + 1) % count;
-  if (key === "ArrowUp") return currentIndex < 0 ? count - 1 : (currentIndex - 1 + count) % count;
-  if (key === "Home") return 0;
-  if (key === "End") return count - 1;
-  return -1;
+  return getUniversalMenuFocusIndex(key, currentIndex, count);
 }
 
 let activeLibraryContextMenuCleanup = null;
 
 const showLibraryContextMenu = (event, items) => {
-  event.preventDefault();
   activeLibraryContextMenuCleanup?.();
-  activeLibraryContextMenuCleanup = null;
-  document.querySelectorAll(".nexus-library-context-menu").forEach(menu => menu.remove());
-  const menu = document.createElement("div");
-  menu.className = "nexus-library-context-menu";
-  menu.setAttribute("role", "menu");
-  menu.setAttribute("aria-label", "Ações contextuais da Biblioteca");
-  menu.tabIndex = -1;
-  menu.style.position = "fixed";
-  menu.style.zIndex = "100000";
-  const viewportPadding = 8;
-  const maxMenuHeight = Math.max(120, Math.min(480, window.innerHeight - viewportPadding * 2));
-  menu.style.maxHeight = maxMenuHeight + "px";
-  menu.style.overflowY = "auto";
-  menu.style.left = Math.max(viewportPadding, Math.min(event.clientX, window.innerWidth - 290)) + "px";
-  menu.style.top = Math.max(viewportPadding, Math.min(event.clientY, window.innerHeight - maxMenuHeight - viewportPadding)) + "px";
-  for (const item of items) {
-    if (item.separator) {
-      const separator = document.createElement("div");
-      separator.className = "nexus-library-context-separator";
-      separator.setAttribute("role", "separator");
-      menu.append(separator);
-      continue;
-    }
-    const button = document.createElement("button");
-    button.type = "button";
-    button.setAttribute("role", "menuitem");
-    button.tabIndex = -1;
-    button.textContent = item.label;
-    button.disabled = item.disabled === true;
-    if (item.danger) button.classList.add("is-danger");
-    button.addEventListener("click", async () => {
-      cleanup();
-      try { await item.action?.(); }
-      catch (error) { globalThis.ui?.notifications?.warn?.(String(error?.message ?? error)); }
-    });
-    menu.append(button);
-  }
-  const previousFocus = document.activeElement;
-  document.body.append(menu);
-  let cleaned = false;
-  const cleanup = () => {
-    if (cleaned) return;
-    cleaned = true;
-    menu.remove();
-    document.removeEventListener("pointerdown", onPointerDown, true);
-    document.removeEventListener("keydown", onKeyDown, true);
-    if (activeLibraryContextMenuCleanup === cleanup) activeLibraryContextMenuCleanup = null;
-    if (previousFocus?.isConnected) previousFocus.focus();
-  };
-  const onPointerDown = nextEvent => { if (!menu.contains(nextEvent.target)) cleanup(); };
-  const onKeyDown = nextEvent => {
-    if (nextEvent.key === "Escape" || nextEvent.key === "Tab") {
-      if (nextEvent.key === "Escape") nextEvent.preventDefault();
-      cleanup();
-      return;
-    }
-    const buttons = [...menu.querySelectorAll("button:not(:disabled)")];
-    const nextIndex = getLibraryMenuFocusIndex(nextEvent.key, buttons.indexOf(document.activeElement), buttons.length);
-    if (nextIndex < 0) return;
-    nextEvent.preventDefault();
-    buttons[nextIndex]?.focus();
-  };
-  activeLibraryContextMenuCleanup = cleanup;
-  document.addEventListener("pointerdown", onPointerDown, true);
-  document.addEventListener("keydown", onKeyDown, true);
-  menu.querySelector("button:not(:disabled)")?.focus();
-  return cleanup;
+  activeLibraryContextMenuCleanup = showUniversalContextMenu(event, items, {
+    ariaLabel: "Ações contextuais da Biblioteca"
+  });
+  return activeLibraryContextMenuCleanup;
 };
 
 const promptLibraryValue = async (title, fields) => {
