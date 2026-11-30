@@ -636,8 +636,8 @@ html.nexus-design-system .nexus-library-application .nexus-library-new-menu butt
 
 /* Browser-style Library shell: tabs, path navigation and resizable panes. */
 html.nexus-design-system .nexus-library-application {
-  --nexus-library-navigation-width: 224px;
-  --nexus-library-inspector-width: 292px;
+  --nexus-library-navigation-width: 200px;
+  --nexus-library-inspector-width: 200px;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-panel {
   grid-template-columns: var(--nexus-library-navigation-width) 5px minmax(0, 1fr) !important;
@@ -876,8 +876,8 @@ html.nexus-design-system .nexus-library-application .nexus-library-panel-resizer
 }
 @media (max-width: 1040px) {
   html.nexus-design-system .nexus-library-application {
-    --nexus-library-navigation-width: 176px;
-    --nexus-library-inspector-width: 232px;
+    --nexus-library-navigation-width: 200px;
+    --nexus-library-inspector-width: 200px;
   }
   html.nexus-design-system .nexus-library-application .nexus-library-panel {
     grid-template-columns: var(--nexus-library-navigation-width) 5px minmax(0, 1fr) !important;
@@ -4245,3 +4245,31 @@ html.nexus-design-system .nexus-library-folder-tree-actions button:focus-visible
   bottom: 0 !important;
   left: 0 !important;
 }
+
+/* Integrated Windows-like Save As / destination browser. */
+html.nexus-design-system .nexus-library-application .nexus-library-panel{position:relative}
+html.nexus-design-system .nexus-library-operation{position:absolute;inset:0;z-index:40;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;min-width:0;min-height:0;padding:12px;color:var(--nexus-panel-text,#edf0f6);background:var(--nexus-panel-bg,#182330)}
+html.nexus-design-system .nexus-library-operation header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:8px;border-bottom:1px solid var(--nexus-panel-border,#40546b)}
+html.nexus-design-system .nexus-library-operation header small{color:var(--nexus-panel-muted,#a5b6c9);font-size:10px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+html.nexus-design-system .nexus-library-operation header h2{margin:3px 0 2px;font-size:17px}
+html.nexus-design-system .nexus-library-operation header p{margin:0;color:var(--nexus-panel-muted,#a5b6c9);font-size:11px}
+html.nexus-design-system .nexus-library-operation-browser{display:grid;grid-template-columns:200px minmax(0,1fr) 200px;gap:9px;min-width:0;min-height:0}
+html.nexus-design-system .nexus-library-operation-tree,html.nexus-design-system .nexus-library-operation-inspector{display:flex;flex-direction:column;gap:6px;min-width:0;min-height:0;padding:8px;overflow:auto;border:1px solid var(--nexus-panel-border,#40546b);border-radius:7px;background:var(--nexus-panel-surface,#202d3d)}
+html.nexus-design-system .nexus-library-operation-tree button{display:flex;align-items:center;gap:8px;width:100%;min-height:28px;border:0;border-radius:5px;color:inherit;background:transparent;text-align:left}
+html.nexus-design-system .nexus-library-operation-tree button.is-current,html.nexus-design-system .nexus-library-operation-tree button.is-selected{background:var(--nexus-panel-hover,#30445a)}
+html.nexus-design-system .nexus-library-operation-breadcrumbs{display:flex;align-items:center;gap:4px;min-width:0;min-height:31px;padding:4px 7px;overflow:hidden;border:1px solid var(--nexus-panel-border,#40546b);border-radius:6px;background:var(--nexus-panel-card,#263649);white-space:nowrap}
+html.nexus-design-system .nexus-library-operation-breadcrumbs button{border:0;color:inherit;background:transparent;font-size:11px}
+html.nexus-design-system .nexus-library-operation-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px}
+html.nexus-design-system .nexus-library-operation-toolbar button,html.nexus-design-system .nexus-library-operation-new-folder button{min-height:28px;padding:5px 8px;border:1px solid var(--nexus-panel-border,#40546b);border-radius:5px;color:inherit;background:var(--nexus-panel-card,#263649);font-size:11px}
+html.nexus-design-system .nexus-library-operation-folder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));align-content:start;gap:8px;min-width:0;min-height:0;flex:1 1 auto;padding:5px 2px;overflow:auto}
+html.nexus-design-system .nexus-library-operation-folder{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0;min-height:92px;padding:9px 6px;border:1px solid transparent;border-radius:7px;color:inherit;background:transparent;text-align:center}
+html.nexus-design-system .nexus-library-operation-folder>i{color:var(--nexus-highlight-color,#78b7e8);font-size:30px}
+html.nexus-design-system .nexus-library-operation-folder.is-selected{border-color:var(--nexus-highlight-color,#78b7e8);background:color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 12%,transparent)}
+html.nexus-design-system .nexus-library-operation-empty{display:grid;place-content:center;min-height:120px;color:var(--nexus-panel-muted,#a5b6c9);text-align:center}
+html.nexus-design-system .nexus-library-operation footer{display:flex;align-items:end;justify-content:space-between;gap:12px;padding-top:9px;border-top:1px solid var(--nexus-panel-border,#40546b)}
+html.nexus-design-system .nexus-library-operation footer label{display:flex;flex-direction:column;gap:4px;flex:1;color:var(--nexus-panel-muted,#a5b6c9);font-size:10px}
+html.nexus-design-system .nexus-library-operation footer input,html.nexus-design-system .nexus-library-operation-new-folder input{min-height:31px;padding:5px 8px;border:1px solid var(--nexus-panel-border,#40546b);border-radius:5px;color:var(--nexus-panel-text,#edf0f6);background:var(--nexus-panel-input,#111b27)}
+html.nexus-design-system .nexus-library-operation footer button{min-height:32px;margin-left:6px;padding:6px 11px;border:1px solid var(--nexus-panel-border,#40546b);border-radius:6px;color:inherit;background:var(--nexus-panel-card,#263649)}
+html.nexus-design-system .nexus-library-operation footer button[data-op-confirm]{border-color:var(--nexus-highlight-color,#78b7e8);color:#fff;background:var(--nexus-panel-button,#315b7d)}
+html.nexus-design-system .nexus-library-operation-new-folder[hidden]{display:none!important}
+@media(max-width:760px){html.nexus-design-system .nexus-library-operation-browser{grid-template-columns:140px minmax(0,1fr)}html.nexus-design-system .nexus-library-operation-inspector{display:none}}
