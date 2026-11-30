@@ -1567,6 +1567,19 @@ export function createLibraryApplicationClass({
       });
 
       const resourceContainer = root.querySelector("[data-library-generic-items]");
+      root.addEventListener("keydown", event => {
+        if (!(event.key === "ContextMenu" || (event.shiftKey && event.key === "F10"))) return;
+        const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+        if (!target || target.closest("input,textarea,select,[contenteditable=true]")) return;
+        event.preventDefault();
+        const rect = target.getBoundingClientRect();
+        target.dispatchEvent(new MouseEvent("contextmenu", {
+          bubbles: true,
+          cancelable: true,
+          clientX: rect.left + Math.min(rect.width / 2, 120),
+          clientY: rect.top + Math.min(rect.height / 2, 120)
+        }));
+      });
       resourceContainer?.addEventListener("contextmenu", event => {
         const target = event.target instanceof Element ? event.target : event.target?.parentElement;
         const card = target?.closest("[data-library-resource-key]");
@@ -1587,6 +1600,30 @@ export function createLibraryApplicationClass({
           const selectedKeys = [...new Set(selectedCards.map(item => item.dataset.libraryResourceKey).filter(Boolean))];
           this._closeLibraryContextMenu?.();
           this._closeLibraryContextMenu = showLibraryContextMenu(event, [
+          { label: "Abrir", action: () => {
+            selectedCards[0]?.querySelector(".nexus-library-generic-item")?.click();
+            detail.focus?.();
+          }},
+          { label: "Adicionar aos favoritos", action: async () => {
+            const entries = this._explorer?.getSelectedResourceEntries?.() ?? [];
+            const keys = entries.map(item => getLibraryCatalogResourceKey(item.resource));
+            await savePreferences(current => {
+              const favorites = [...(current.favorites ?? [])];
+              const allFavorite = keys.length > 0 && keys.every(key => favorites.includes(key));
+              return { ...current, favorites: allFavorite ? favorites.filter(key => !keys.includes(key)) :
+                [...new Set([...keys, ...favorites])].slice(0, 500) };
+            });
+            await render();
+          }},
+          { label: "Copiar como caminho", disabled: true },
+          { label: "Enviar para…", action: async () => {
+            const destinationId = await chooseLibraryFolderDestination(this._getPreferences(), this._state.folder || "");
+            if (destinationId === null) return;
+            setClipboard("move");
+            await pasteClipboardInto(destinationId);
+            refreshFolders(); refreshShortcuts(); await render(); updateCommandbar();
+          }},
+          { separator: true },
           {
             label: "Recortar seleção",
             action: () => setClipboard("move")
@@ -1594,6 +1631,24 @@ export function createLibraryApplicationClass({
           {
             label: "Copiar seleção",
             action: () => setClipboard("copy")
+          },
+          {
+            label: "Colar",
+            disabled: !this._libraryClipboard,
+            action: () => pasteClipboardInto(this._state.folder || "")
+          },
+          {
+            label: "Excluir",
+            danger: true,
+            action: () => root.querySelector('[data-library-command="delete"]')?.click()
+          },
+          {
+            label: "Propriedades",
+            action: () => showLibraryProperties("Propriedades da seleção", [
+              ["Itens selecionados", selectedKeys.length],
+              ["Tipo", "Seleção múltipla"],
+              ["Destino atual", getLibraryFolderPath(this._getPreferences(), this._state.folder)]
+            ])
           },
           { separator: true },
           {
