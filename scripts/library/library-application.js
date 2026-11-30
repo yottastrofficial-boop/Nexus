@@ -2012,7 +2012,7 @@ export function createLibraryApplicationClass({
             refreshShortcuts();
             await render();
             updateCommandbar();
-          }          } else if (this._state.folder && !selectedResourceCard()) {
+          } else if (this._state.folder && !selectedResourceCard()) {
             const folderId = this._state.folder;
             const currentFolder = normalizeLibraryPreferences(this._getPreferences()).folders.find(item => item.id === folderId);
             const accepted = await confirmLibraryAction("Excluir pasta", "<p>A pasta e suas subpastas serão removidas da organização. Os recursos continuarão na Biblioteca.</p>" + (currentFolder?.isDefault ? "<p><strong>Atenção:</strong> esta é uma pasta padrão importante do NEXUS. Ela poderá ser restaurada em Verificar integridade.</p>" : ""));
