@@ -83,6 +83,21 @@ test("origem de pasta gera pacote tipado sem copiar documentos na prévia", asyn
   assert.equal(transfer.metadata.mode, "reference");
 });
 
+test("documento individual arrastado é lido em modo cópia", async () => {
+  const { gameRef, documentBridge, actor } = createWorld();
+  const registry = createRegistry();
+  registerFoundryLibraryTransferAdapters({
+    transferRegistry: registry, gameRef, documentBridge,
+    savePreferences: async updater => updater({})
+  });
+  const transfer = await registry.adapters.source.read({
+    sourceType: "document", sourceId: actor.uuid, mode: "copy"
+  });
+  assert.equal(transfer.items.length, 1);
+  assert.equal(transfer.items[0].data.uuid, actor.uuid);
+  assert.equal(transfer.metadata.mode, "copy");
+});
+
 test("prévia apresenta taxonomia e subpastas preservadas", async () => {
   const { gameRef, documentBridge } = createWorld();
   const registry = createRegistry();
