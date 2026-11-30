@@ -1,3 +1,4 @@
+import { createLibraryComposition, validateLibraryCompositionGraph } from "./library-compositions.js";
 /**
  * NEXUS Library Store — contrato unificado de coleções reutilizáveis.
  *
@@ -96,9 +97,10 @@ export function normalizeNexusLibraryStore(raw = {}) {
       const copy = cloneJson(entry);
       copy.id = String(copy.id ?? makeId(name.slice(0, -1) || "entry", index)).slice(0, 128);
       if (copy.sourceId !== undefined) copy.sourceId = String(copy.sourceId).slice(0, 128);
-      return copy;
+      return name === "compositions" ? createLibraryComposition(copy) : copy;
     });
   }
+  validateLibraryCompositionGraph(store.collections.compositions);
   return store;
 }
 
