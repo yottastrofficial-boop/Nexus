@@ -181,7 +181,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
     const openSheetLibraryContextMenu = (event, card, groupId = "") => {
       event.preventDefault();
       event.stopPropagation();
-      currentRoot.querySelectorAll(".nexus-sheet-library-context-menu").forEach(menu => menu.remove());
+      currentRoot._nexusSheetLibraryContextCleanup?.();
       const menu = document.createElement("div");
       menu.className = "nexus-sheet-library-context-menu";
       menu.setAttribute("role", "menu");
@@ -204,7 +204,11 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         menu.remove();
         document.removeEventListener("pointerdown", outside, true);
         document.removeEventListener("keydown", keydown, true);
+        if (currentRoot._nexusSheetLibraryContextCleanup === cleanup) {
+          currentRoot._nexusSheetLibraryContextCleanup = null;
+        }
       };
+      currentRoot._nexusSheetLibraryContextCleanup = cleanup;
       const outside = nextEvent => { if (!menu.contains(nextEvent.target)) cleanup(); };
       const keydown = nextEvent => { if (nextEvent.key === "Escape") { nextEvent.preventDefault(); cleanup(); } };
       document.addEventListener("pointerdown", outside, true);
