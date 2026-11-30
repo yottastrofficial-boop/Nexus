@@ -1,37 +1,58 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { importFoundrySceneToWorld, parseFoundrySceneLibraryDrag } from "../scripts/core/foundry-sidebar-transfer.js";
+import {
+  assertFoundrySidebarCompatibility,
+  getFoundrySidebarDirectory,
+  importFoundryDocumentToWorld,
+  importFoundrySceneToWorld,
+  parseFoundryLibraryDrag,
+  parseFoundrySceneLibraryDrag
+} from "../scripts/core/foundry-sidebar-transfer.js";
 
-const scenePayload = overrides => JSON.stringify({
+const resource = (documentName, uuid = documentName + ".source1") => ({
   providerId: "foundry-documents",
-  name: "Cena de teste",
-  reference: { providerId: "foundry-documents", uuid: "Scene.scene123", documentName: "Scene" },
-  ...overrides
+  name: "Documento de teste",
+  reference: { providerId: "foundry-documents", uuid, documentName }
 });
+const payload = (...resources) => JSON.stringify(resources.length === 1 ? resources[0] : { resources });
 
-test("accepts one Foundry Scene reference from the Library", () => {
-  assert.deepEqual(parseFoundrySceneLibraryDrag(scenePayload()), {
-    uuid: "Scene.scene123",
+test("accepts a typed Foundry Scene reference from the Library", () => {
+  assert.deepEqual(parseFoundrySceneLibraryDrag(payload(resource("Scene"))), {
+    uuid: "Scene.source1",
     documentName: "Scene",
-    name: "Cena de teste"
+    name: "Documento de teste"
   });
 });
 
-test("ignores non-Foundry Library resources and rejects wrong sidebar document types", () => {
-  assert.equal(parseFoundrySceneLibraryDrag(JSON.stringify({
+test("parses supported native document families without erasing their types", () => {
+  const names = ["Actor", "Item", "Scene", "JournalEntry", "Macro", "Playlist", "RollTable", "Cards"];
+  for (const name of names) {
+    const parsed = parseFoundryLibraryDrag(payload(resource(name)));
+    assert.equal(parsed[0].documentName, name);
+    assert.equal(getFoundrySidebarDirectory(
+      { Actor: "actors", Item: "items", Scene: "scenes", JournalEntry: "journal",
+        Macro: "macros", Playlist: "playlists", RollTable: "tables", Cards: "cards" }[name]
+    ).documentName, name);
+  }
+});
+
+test("rejects a document dropped into a different native directory", () => {
+  const actor = parseFoundryLibraryDrag(payload(resource("Actor")));
+  assert.throws(() => assertFoundrySidebarCompatibility(actor, "scenes"), /aceita Scene.*Actor.*Nenhum documento foi importado/i);
+  assert.throws(() => parseFoundrySceneLibraryDrag(payload(resource("Actor"))), /aceita cenas/i);
+});
+
+test("ignores resources that are not native Foundry documents", () => {
+  assert.throws(() => parseFoundryLibraryDrag(payload({
     providerId: "nexus-library",
-    reference: { providerId: "nexus-library", id: "component-1" }
-  })), null);
-  assert.throws(() => parseFoundrySceneLibraryDrag(scenePayload({
-    reference: { providerId: "foundry-documents", uuid: "Actor.actor123", documentName: "Actor" }
-  })), /aceita cenas/i);
+    reference: { providerId: "nexus-library", id: "media-1", collection: "media" }
+  })), /documentos nativos do Foundry/i);
 });
 
 test("rejects multi-selection and malformed drag payloads", () => {
-  assert.throws(() => parseFoundrySceneLibraryDrag(JSON.stringify({
-    resources: [{ providerId: "foundry-documents" }, { providerId: "foundry-documents" }]
-  })), /uma cena por vez/i);
-  assert.throws(() => parseFoundrySceneLibraryDrag("{"), /pacote NEXUS válido/i);
+  assert.equal(parseFoundryLibraryDrag(payload(resource("Actor"), resource("Scene"))).length, 2);
+  assert.throws(() => parseFoundryLibraryDrag("{"), /pacote NEXUS válido/i);
+  assert.throws(() => parseFoundryLibraryDrag(payload(...Array.from({ length: 21 }, () => resource("Scene")))), /um a vinte/i);
 });
 
 test("imports a compendium Scene through the Foundry world collection API", async () => {
@@ -74,4 +95,36 @@ test("copies a world Scene with a fresh ID instead of replacing its source", asy
     data: { name: "Cena original", folder: null },
     options: { renderSheet: false }
   });
+});
+
+test("copies an Actor only into the Actors collection", async () => {
+  const source = {
+    documentName: "Actor",
+    toObject: () => ({ _id: "actor-source", name: "Personagem", type: "npc", folder: "folder1" })
+  };
+  let created;
+  const imported = { id: "actor-copy", name: "Personagem" };
+  const result = await importFoundryDocumentToWorld({
+    uuid: "Actor.actor-source",
+    documentName: "Actor",
+    documentBridge: { resolve: async () => source },
+    gameRef: {
+      actors: {
+        documentClass: {
+          create: async data => { created = data; return imported; }
+        }
+      }
+    }
+  });
+  assert.equal(result, imported);
+  assert.deepEqual(created, { name: "Personagem", type: "npc", folder: null });
+});
+
+test("rejects an Actor UUID when the import contract expects an Item", async () => {
+  await assert.rejects(() => importFoundryDocumentToWorld({
+    uuid: "Actor.actor-source",
+    documentName: "Item",
+    documentBridge: { resolve: async () => ({ documentName: "Actor" }) },
+    gameRef: { items: { documentClass: { create: async () => ({}) } } }
+  }), /não aponta para um documento do tipo Item/i);
 });
