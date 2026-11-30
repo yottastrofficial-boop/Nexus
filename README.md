@@ -1,6 +1,6 @@
 **Versão atual 1.0.0.169** reúne as correções de Canvas fixo e o navegador visual de operações da Biblioteca. **Versão 1.0.0.168** reúne a unificação dos menus contextuais, melhorias na seleção e organização da Biblioteca e correções na transferência e apresentação de componentes da ficha. A publicação depende da validação automatizada e da confirmação do pacote oficial. A validação funcional no Foundry VTT 14.360 permanece manual; o checkpoint funcional não é promovido por CI.
 
-**Versão 1.0.0.167** é a release estável atualmente indicada no manifesto de instalação.
+**Versão 1.0.0.169** é a release estável indicada no manifesto de instalação.
 
 A atualização integra documentos suportados e recursos da ficha entre Biblioteca, ficha e sidebar por adaptadores tipados, com Cartões Universais para referências e recursos sem inserção nativa. A validação funcional no Foundry VTT 14.360 continua sendo um gate manual e não é inferida a partir do CI.
 
