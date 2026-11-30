@@ -1810,3 +1810,11 @@ html .nexus-library-application .nexus-library-navigation-search input.nexus-lib
   background:transparent!important; box-shadow:none!important;
   -webkit-appearance:none!important; appearance:none!important;
 }
+
+/* Fixed Canvas contract: 800×800 with an 8px gutter in every mode. */
+html.nexus-design-system .nexus-sheet{width:100%!important;height:100%!important;min-height:0!important}
+html.nexus-design-system .nexus-sheet .nexus-workspace{height:calc(100% - 58px)!important;min-height:0!important}
+html.nexus-design-system .nexus-sheet .nexus-canvas-stage{width:100%!important;height:100%!important;min-width:0!important;min-height:0!important}
+html.nexus-design-system .nexus-sheet .nexus-canvas-scroll{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;box-sizing:border-box!important;padding:8px!important;overflow:auto!important}
+html.nexus-design-system .nexus-sheet .nexus-canvas{flex:0 0 800px!important;width:800px!important;min-width:800px!important;max-width:800px!important;height:800px!important;min-height:800px!important;max-height:800px!important;margin:auto!important;transform:none!important}
+html.nexus-design-system .application.nexus.sheet.actor,html.nexus-design-system .window-app.nexus.sheet.actor{width:816px!important;height:874px!important;min-width:816px!important;min-height:874px!important;max-width:816px!important;max-height:874px!important}
