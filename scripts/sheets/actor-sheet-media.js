@@ -124,6 +124,8 @@ export const updateSheetResourcePreview = (root, settings = {}) => {
     label = "PV", icon = "❤️", current = 32, max = 40,
     color = "#3198ce", trackColor = "#080d14", orientation = "horizontal"
   } = settings;
+  root.setAttribute("aria-valuenow", current == null || current === "" ? "0" : String(current));
+  root.setAttribute("aria-valuemax", max == null || max === "" ? "0" : String(max));
   const nodes = root.querySelectorAll(".nexus-sheet-resource-label,.nexus-sheet-resource-icon");
   setPreviewContent(nodes[0], label);
   setPreviewContent(nodes[1], icon);
