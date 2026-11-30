@@ -185,7 +185,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         if (card.querySelector("[data-nexus-library-save-button]")) return;
         const button = document.createElement("button");
         button.type = "button";
-        button.className = "nexus-library-drag-handle";
+        button.className = "nexus-library-save-button";
         button.dataset.nexusLibrarySaveButton = "true";
         button.setAttribute("aria-label", "Salvar na Biblioteca");
         button.title = "Salvar na Biblioteca";
