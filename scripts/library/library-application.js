@@ -50,10 +50,16 @@ const showLibraryContextMenu = (event, items) => {
   const menu = document.createElement("div");
   menu.className = "nexus-library-context-menu";
   menu.setAttribute("role", "menu");
+  menu.setAttribute("aria-label", "Ações contextuais da Biblioteca");
+  menu.tabIndex = -1;
   menu.style.position = "fixed";
   menu.style.zIndex = "100000";
-  menu.style.left = Math.max(8, Math.min(event.clientX, window.innerWidth - 250)) + "px";
-  menu.style.top = Math.max(8, Math.min(event.clientY, window.innerHeight - 360)) + "px";
+  const viewportPadding = 8;
+  const maxMenuHeight = Math.max(120, Math.min(480, window.innerHeight - viewportPadding * 2));
+  menu.style.maxHeight = maxMenuHeight + "px";
+  menu.style.overflowY = "auto";
+  menu.style.left = Math.max(viewportPadding, Math.min(event.clientX, window.innerWidth - 290)) + "px";
+  menu.style.top = Math.max(viewportPadding, Math.min(event.clientY, window.innerHeight - maxMenuHeight - viewportPadding)) + "px";
   for (const item of items) {
     if (item.separator) {
       const separator = document.createElement("div");
@@ -65,6 +71,7 @@ const showLibraryContextMenu = (event, items) => {
     const button = document.createElement("button");
     button.type = "button";
     button.setAttribute("role", "menuitem");
+    button.tabIndex = -1;
     button.textContent = item.label;
     button.disabled = item.disabled === true;
     if (item.danger) button.classList.add("is-danger");
@@ -89,8 +96,8 @@ const showLibraryContextMenu = (event, items) => {
   };
   const onPointerDown = nextEvent => { if (!menu.contains(nextEvent.target)) cleanup(); };
   const onKeyDown = nextEvent => {
-    if (nextEvent.key === "Escape") {
-      nextEvent.preventDefault();
+    if (nextEvent.key === "Escape" || nextEvent.key === "Tab") {
+      if (nextEvent.key === "Escape") nextEvent.preventDefault();
       cleanup();
       return;
     }
