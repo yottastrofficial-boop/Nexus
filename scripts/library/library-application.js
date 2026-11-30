@@ -225,12 +225,13 @@ export function createLibraryApplicationClass({
       const prefs=normalizeLibraryPreferences(this._getPreferences()),folders=prefs.folders.filter(x=>!x.collection),byId=new Map(folders.map(x=>[x.id,x]));
       if(!byId.has(op.current))op.current="";if(!byId.has(op.selected))op.selected=op.current;
       const path=id=>id?"Biblioteca / "+getLibraryFolderPath(prefs,id):"Biblioteca";
-      const currentPath=op.current?getLibraryFolderPath(prefs,op.current).split(" / "):[],crumbs=[{id:"",name:"Biblioteca"}];let parent="";
-      for(const name of currentPath){const f=folders.find(x=>x.parentId===parent&&x.name===name);if(f){crumbs.push(f);parent=f.id;}}
+      const ancestors=[];let current=byId.get(op.current),visited=new Set();
+      while(current&&!visited.has(current.id)&&ancestors.length<32){visited.add(current.id);ancestors.unshift(current);current=byId.get(current.parentId);}
+      const crumbs=[{id:"",name:"Biblioteca"},...ancestors];
       const tree=folders.map(f=>{let depth=0,p=f.parentId,guard=0;while(p&&byId.has(p)&&guard++<12){depth++;p=byId.get(p).parentId;}return '<button type="button" data-op-tree="'+escapeLibraryHtml(f.id)+'" class="'+(f.id===op.current?'is-current ':'')+(f.id===op.selected?'is-selected':'')+'" style="padding-left:'+(8+depth*13)+'px"><i class="fa-regular fa-folder"></i>'+escapeLibraryHtml(f.name)+'</button>';}).join("");
       const tiles=folders.filter(f=>(f.parentId||"")===op.current).map(f=>'<button type="button" data-op-tile="'+escapeLibraryHtml(f.id)+'" class="nexus-library-operation-folder'+(f.id===op.selected?' is-selected':'')+'"><i class="fa-regular fa-folder"></i><strong>'+escapeLibraryHtml(f.name)+'</strong></button>').join("")||'<p class="nexus-library-operation-empty">Esta pasta não contém subpastas.</p>';
       const save=op.type==="save",items=Array.isArray(op.payload?.items)?op.payload.items:[],kind=[...new Set(items.map(x=>x?.kind==="group"?"Grupo":"Componente"))].join(" + ")||"Recurso";
-      const overlay=document.createElement("section");overlay.className="nexus-library-operation";
+      const overlay=document.createElement("section");overlay.className="nexus-library-operation";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label",save?"Salvar na Biblioteca":"Escolher pasta de destino");
       overlay.innerHTML='<header><div><small>Biblioteca NEXUS</small><h2>'+(save?'Salvar na Biblioteca':'Escolher pasta de destino')+'</h2><p>'+(save?'Escolha o destino e confirme o recurso.':'Selecione a pasta de destino.')+'</p></div><button type="button" data-op-cancel aria-label="Fechar">×</button></header>'+
         '<div class="nexus-library-operation-browser"><aside class="nexus-library-operation-tree"><button type="button" data-op-root>Biblioteca</button>'+tree+'</aside><main>'+
         '<nav class="nexus-library-operation-breadcrumbs">'+crumbs.map((x,i)=>(i?' › ':'')+'<button type="button" data-op-crumb="'+escapeLibraryHtml(x.id)+'">'+escapeLibraryHtml(x.name)+'</button>').join("")+'</nav>'+
@@ -239,10 +240,10 @@ export function createLibraryApplicationClass({
         '<div class="nexus-library-operation-folder-grid">'+tiles+'</div></main><aside class="nexus-library-operation-inspector"><strong data-op-selected>'+
         escapeLibraryHtml(byId.get(op.selected)?.name??"Biblioteca (raiz)")+'</strong><small>'+escapeLibraryHtml(path(op.selected))+'</small>'+
         (save?'<hr><span>Tipo: '+escapeLibraryHtml(kind)+'</span><span>'+items.length+' recurso(s)</span>':'')+'</aside></div>'+
-        '<footer>'+(save?'<label>Nome do recurso<input data-operation-name maxlength="80" value="'+escapeLibraryHtml(op.name||"Seleção da ficha")+'"></label>':'<span>Destino: '+escapeLibraryHtml(path(op.selected))+'</span>')+
+        '<footer>'+(save?'<label>Nome do recurso<input data-operation-name maxlength="80" value="'+escapeLibraryHtml(op.name||"Seleção da ficha")+'"></label>':'<span>Destino: <span data-op-footer-path>'+escapeLibraryHtml(path(op.selected))+'</span></span>')+
         '<div><button type="button" data-op-cancel>Cancelar</button><button type="button" data-op-confirm>'+(save?'Salvar':'Mover')+'</button></div></footer>';
       host.append(overlay);this._operationOverlay=overlay;
-      const update=()=>{overlay.querySelectorAll("[data-op-selected]").forEach(x=>x.textContent=byId.get(op.selected)?.name??"Biblioteca (raiz)");overlay.querySelectorAll("[data-op-tile]").forEach(x=>x.classList.toggle("is-selected",x.dataset.opTile===op.selected));};
+      const update=()=>{overlay.querySelectorAll("[data-op-selected]").forEach(x=>x.textContent=byId.get(op.selected)?.name??"Biblioteca (raiz)");overlay.querySelectorAll("[data-op-selected-path],[data-op-footer-path]").forEach(x=>x.textContent=path(op.selected));overlay.querySelectorAll("[data-op-tile]").forEach(x=>x.classList.toggle("is-selected",x.dataset.opTile===op.selected));};
       const navigate=id=>{op.current=byId.has(id)?id:"";op.selected=op.current;this._renderLibraryOperation();};
       overlay.querySelector("[data-op-root]")?.addEventListener("click",()=>navigate(""));
       overlay.querySelectorAll("[data-op-tree],[data-op-crumb]").forEach(x=>x.addEventListener("click",()=>navigate(x.dataset.opTree??x.dataset.opCrumb)));
