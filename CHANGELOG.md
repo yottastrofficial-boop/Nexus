@@ -1,7 +1,7 @@
 ## 1.0.0.164 — Atualização de metadados do pacote
 
 - Atualiza a versão do pacote Foundry para 1.0.0.164, preservando a base funcional atual; não declara novos recursos.
-- A release e a sincronização do manifesto serão confirmadas pelo workflow oficial após validação e publicação do `nexus.zip`.
+- A validação automatizada e os contratos de consistência passaram após a correção documental; o workflow oficial publicará a release e sincronizará o manifesto somente após confirmar o `nexus.zip`.
 
 ## 1.0.0.163 — Atualização de metadados do pacote
 
