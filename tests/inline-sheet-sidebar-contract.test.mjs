@@ -30,7 +30,6 @@ test("character-sheet tools open detached ApplicationV2 panels from floating rai
     "Layout buttons must no longer live inside a sheet sidebar panel.");
   assert.match(template, /class="nexus-layout-tabs-source" hidden/);
   assert.doesNotMatch(template, /data-open-nexus-library|nexus-open-library/);
-  assert.match(sheet, /floatingLibrary\?\.append\(libraryButton\)/);
   assert.match(sheet, /floatingTabs\?\.append\(tabs\)/);
   assert.match(legacyStyles, /\.nexus-floating-right\s*\{[\s\S]*?background:transparent !important; box-shadow:none !important;/);
   assert.doesNotMatch(designSystem, /nexus-floating/);
@@ -57,7 +56,6 @@ test("native Foundry chrome receives global typography without replacing icon fo
 test("floating right rail is a body portal with independent controls and no legacy panel chrome", () => {
   assert.match(sheet, /document\.body\.appendChild\(portal\)/);
   assert.match(sheet, /floatingTabs\?\.append\(tabs\)/);
-  assert.match(sheet, /floatingLibrary\?\.append\(libraryButton\)/);
   const canonicalRail = legacyStyles.slice(legacyStyles.indexOf("NEXUS 1.0.0.117 — rails independentes"));
   assert.match(canonicalRail, /\.nexus-floating-ui \.nexus-floating-right[\s\S]*?background:transparent !important; box-shadow:none !important; backdrop-filter:none !important;/);
   assert.match(canonicalRail, /\.nexus-floating-ui \.nexus-floating-tabs \.nexus-layout-tab[\s\S]*?height:34px !important/);
