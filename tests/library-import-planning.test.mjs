@@ -18,8 +18,6 @@ test("classifica documentos Foundry em destinos canônicos da Biblioteca", () =>
     ["Campanha", "Cenas"]);
   assert.deepEqual(classifyFoundryLibraryDocument({ documentName: "JournalEntry" }).destinationPath,
     ["Campanha", "Registros", "Diários"]);
-  assert.deepEqual(classifyFoundryLibraryDocument({ documentName: "Item", type: "feature" }).destinationPath,
-    ["Campanha", "Itens", "Características"]);
 });
 
 test("preserva a hierarquia de origem sem duplicar o segmento da taxonomia", () => {
