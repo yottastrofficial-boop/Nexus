@@ -11,10 +11,9 @@ assert.match(template, /class="nexus-layout-tabs-source" hidden/,
   "The tab source must not render as an attached sidebar panel.");
 assert.doesNotMatch(template, /class="nexus-sidebar nexus-sidebar-right"/,
   "The actor sheet must not keep a permanent right sidebar for layout navigation.");
-assert.match(sheet, /const libraryButton = root\.querySelector\("\.nexus-open-library"\)/);
-assert.match(sheet, /floatingLibrary\?\.append\(libraryButton\)/,
-  "The Library entry remains accessible in the detached floating control group.");
-assert.match(sheet, /floatingTabs\?\.append\(tabs\)/,
+assert.doesNotMatch(sheet, /nexus-open-library|libraryButton|floatingLibrary/, "The obsolete Library launcher must not be mounted in the sheet.");
+assert.doesNotMatch(template, /nexus-open-library|data-open-nexus-library/);
+assert.match(sheet, /floatingTabs\\?\\.append\\(tabs\\)/, "Layout buttons remain in the floating portal.");
   "Layout buttons are moved into the floating portal outside the sheet's layout.");
 const floatingRightRule = legacy.slice(legacy.indexOf("NEXUS 1.0.0.117 — rails independentes"));
 assert.ok(floatingRightRule.includes(".nexus-floating-ui .nexus-floating-right {") &&
