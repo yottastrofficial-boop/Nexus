@@ -143,11 +143,11 @@ Executar em mundo descartável, GM, Foundry VTT 14; não considerar a suíte aut
 
 ### Importação da Biblioteca para a sidebar nativa — candidata
 
-- [ ] Em mundo descartável e como GM, arrastar uma Scene da Biblioteca para a aba Cenas; deve criar uma cópia no mundo, sem substituir a cena de origem.
+- [ ] Em mundo descartável e como GM, arrastar Actor, Item, Scene, Journal Entry, Macro, Playlist, RollTable e Cards para suas respectivas abas nativas; cada destino deve criar uma cópia do mesmo tipo, sem substituir a origem.\n- [ ] Soltar um Actor em Cenas, um Item em Atores ou qualquer outro tipo incompatível; deve avisar o tipo aceito e não criar nenhum documento.
 - [ ] Repetir soltando diretamente sobre o ícone/aba Cenas na navegação da sidebar e sobre o conteúdo da pasta; ambos os destinos devem importar a mesma cópia sem executar duas vezes.
 - [ ] Repetir com uma Scene de compêndio; deve usar a importação nativa do Foundry e gerar um documento do mundo.
-- [ ] Arrastar um documento que não seja Scene para a aba Cenas; deve informar que o destino não aceita aquele tipo e não criar documentos.
-- [ ] Arrastar mais de uma Scene de uma vez; deve recusar o lote nesta primeira etapa, sem importação parcial.
+- [ ] Arrastar mídia (áudio, vídeo ou imagem) para uma aba de documento nativo; deve recusar sem converter o recurso em Actor, Item ou outro documento indevido.
+- [ ] Arrastar vários documentos do mesmo tipo; deve importar cada documento e informar claramente qualquer falha parcial.\n- [ ] Arrastar seleção com tipos misturados; deve recusar o lote inteiro antes de criar documentos.
 - [ ] Fechar e reabrir a sidebar durante a sessão; o destino de arrasto não deve acumular listeners.
 - [ ] Confirmar que a cena original e seus dados continuam intactos e que a nova cópia aparece na lista de Cenas.
 
