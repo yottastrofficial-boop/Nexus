@@ -236,9 +236,9 @@ export function createLibraryApplicationClass({
         '<div class="nexus-library-operation-browser"><aside class="nexus-library-operation-tree"><button type="button" data-op-root>Biblioteca</button>'+tree+'</aside><main>'+
         '<nav class="nexus-library-operation-breadcrumbs">'+crumbs.map((x,i)=>(i?' › ':'')+'<button type="button" data-op-crumb="'+escapeLibraryHtml(x.id)+'">'+escapeLibraryHtml(x.name)+'</button>').join("")+'</nav>'+
         '<div class="nexus-library-operation-toolbar"><span>Pastas</span><button type="button" data-op-new>＋ Nova pasta</button></div>'+
-        '<form data-op-new-form hidden><input data-op-new-name placeholder="Nome da nova pasta" maxlength="80"><button type="submit">Criar</button></form>'+
+        '<form class="nexus-library-operation-new-folder" data-op-new-form hidden><input data-op-new-name placeholder="Nome da nova pasta" maxlength="80"><button type="submit">Criar</button></form>'+
         '<div class="nexus-library-operation-folder-grid">'+tiles+'</div></main><aside class="nexus-library-operation-inspector"><strong data-op-selected>'+
-        escapeLibraryHtml(byId.get(op.selected)?.name??"Biblioteca (raiz)")+'</strong><small>'+escapeLibraryHtml(path(op.selected))+'</small>'+
+        escapeLibraryHtml(byId.get(op.selected)?.name??"Biblioteca (raiz)")+'</strong><small data-op-selected-path>'+escapeLibraryHtml(path(op.selected))+'</small>'+
         (save?'<hr><span>Tipo: '+escapeLibraryHtml(kind)+'</span><span>'+items.length+' recurso(s)</span>':'')+'</aside></div>'+
         '<footer>'+(save?'<label>Nome do recurso<input data-operation-name maxlength="80" value="'+escapeLibraryHtml(op.name||"Seleção da ficha")+'"></label>':'<span>Destino: <span data-op-footer-path>'+escapeLibraryHtml(path(op.selected))+'</span></span>')+
         '<div><button type="button" data-op-cancel>Cancelar</button><button type="button" data-op-confirm>'+(save?'Salvar':'Mover')+'</button></div></footer>';

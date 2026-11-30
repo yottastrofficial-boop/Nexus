@@ -1,3 +1,9 @@
+## 1.0.0.170 — Correção do navegador de destino da Biblioteca
+
+- Atualiza o caminho exibido no Inspector ao selecionar outra pasta no navegador de destino.
+- Aplica o estilo dedicado ao formulário de criação de pasta.
+- Adiciona contratos de regressão para o caminho selecionado e o formulário.
+
 ## 1.0.0.169 — Canvas fixo e Biblioteca visual
 
 - Fixa o Canvas em 800 × 800 px e aplica 8 px de margem em todos os modos; viewports menores usam rolagem, sem reduzir a escala do conteúdo.

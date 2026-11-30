@@ -262,6 +262,13 @@ assert.match(styles, /--nexus-library-navigation-width: 200px/);
 assert.match(styles, /--nexus-library-inspector-width: 200px/);
 assert.match(libraryApplication, /_libraryPanelSizes \?\?= \{ navigation: 200, inspector: 200 \}/);
 assert.ok(libraryApplication.includes("openOperation(options = {})"));
+assert.match(libraryApplication, /<small data-op-selected-path>[\\s\\S]*?path\\(op\\.selected\\)\\)/,
+  "The destination inspector path must update with the selected folder.");
+assert.ok(libraryApplication.includes('data-op-selected-path],[data-op-footer-path]'),
+  "The selected destination path must be refreshed in both the inspector and footer.");
+assert.ok(libraryApplication.includes('class="nexus-library-operation-new-folder"') &&
+  styles.includes("nexus-library-operation-new-folder[hidden]"),
+  "The new-folder form must use its dedicated styling and hidden state.");
 assert.doesNotMatch(libraryApplication, /chooseLibraryFolderDestination/);
 console.log("NEXUS browser-style Library shell contract: OK");
 
