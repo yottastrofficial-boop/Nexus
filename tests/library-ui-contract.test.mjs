@@ -261,7 +261,7 @@ assert.match(styles, /--nexus-library-inspector-width/,
 assert.match(styles, /--nexus-library-navigation-width: 200px/);
 assert.match(styles, /--nexus-library-inspector-width: 200px/);
 assert.match(libraryApplication, /_libraryPanelSizes \?\?= \{ navigation: 200, inspector: 200 \}/);
-assert.match(libraryApplication, /openOperation\\(options = \{\}\\)/);
+assert.ok(libraryApplication.includes("openOperation(options = {})"));
 assert.doesNotMatch(libraryApplication, /chooseLibraryFolderDestination/);
 console.log("NEXUS browser-style Library shell contract: OK");
 
