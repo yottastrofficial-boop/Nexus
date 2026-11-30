@@ -1666,6 +1666,7 @@ export function createLibraryApplicationClass({
         const selectedBeforeContextMenu = this._explorer?.getSelectedResourceEntries?.() ?? [];
         if (!selectedBeforeContextMenu.some(item => getLibraryCatalogResourceKey(item.resource) === clickedKey)) {
           this._explorer?.selectResourceKeys?.([clickedKey]);
+          updateCommandbar();
         }
         const selectedCards = [...resourceContainer.querySelectorAll(".nexus-library-generic-item.is-selected")]
           .map(button => button.closest("[data-library-resource-key]"))
