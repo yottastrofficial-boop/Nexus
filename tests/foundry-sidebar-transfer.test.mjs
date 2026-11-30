@@ -7,7 +7,8 @@ import {
   importFoundrySceneToWorld,
   installFoundrySidebarTransfer,
   parseFoundryLibraryDrag,
-  parseFoundrySceneLibraryDrag
+  parseFoundrySceneLibraryDrag,
+  prepareFoundrySidebarImports
 } from "../scripts/core/foundry-sidebar-transfer.js";
 
 const resource = (documentName, uuid = documentName + ".source1") => ({
@@ -130,6 +131,26 @@ test("rejects an Actor UUID when the import contract expects an Item", async () 
   }), /não aponta para um documento do tipo Item/i);
 });
 
+
+test("preflights every resolved UUID before importing any document in a batch", async () => {
+  const actor = resource("Actor", "Actor.actor-1");
+  const forgedActor = resource("Actor", "Compendium.world.items.Item.item-1");
+  const entries = parseFoundryLibraryDrag(payload(actor, forgedActor));
+  let createCalls = 0;
+  await assert.rejects(() => prepareFoundrySidebarImports(entries, {
+    tabId: "actors",
+    gameRef: {
+      actors: { documentClass: { create: async () => { createCalls++; return {}; } } }
+    },
+    documentBridge: {
+      resolve: async ({ uuid }) => ({
+        documentName: uuid === "Actor.actor-1" ? "Actor" : "Item",
+        id: "resolved-" + uuid
+      })
+    }
+  }), /não corresponde a um documento do tipo Actor/i);
+  assert.equal(createCalls, 0);
+});
 
 test("delegated drop listener imports an Actor only on the Actors directory", async () => {
   const listeners = new Map();
