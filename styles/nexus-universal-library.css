@@ -4084,3 +4084,10 @@ html.nexus-design-system .nexus-library-folder-tree-actions button:focus-visible
   outline: 2px dashed var(--nexus-accent-color, currentColor);
   outline-offset: -4px;
 }
+
+/* Native Foundry Scene directory highlights a valid NEXUS Library drop. */
+#scenes.nexus-library-import-drop-target,
+#scenes.nexus-library-import-drop-target .window-content {
+  outline: 2px dashed var(--nexus-accent-color, currentColor);
+  outline-offset: -4px;
+}
