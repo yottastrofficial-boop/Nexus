@@ -266,7 +266,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     };
     sheet._closeContextMenu?.();
     sheet._closeContextMenu = null;
-    listen(canvas, "contextmenu", event => {
+    listen(canvas,"contextmenu", event => {
       if (sheet._mode !== "appearance") return;
       event.preventDefault();
       event.stopPropagation();
