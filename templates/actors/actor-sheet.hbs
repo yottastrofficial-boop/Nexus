@@ -23,10 +23,6 @@
                 <label class="nexus-check"><input type="checkbox" data-layout-setting="snapEnabled" {{#if nexus.layout.snapEnabled}}checked{{/if}}> Encaixar na grade</label>
                 <label>Tamanho da grade<input type="number" min="5" max="100" step="5" value="{{nexus.layout.gridSize}}" data-layout-setting="gridSize"></label>
                 <label class="nexus-check"><input type="checkbox" data-layout-setting="guidesEnabled" {{#if nexus.layout.guidesEnabled}}checked{{/if}}> Alinhamento inteligente</label>
-                <hr>
-                <h4>Dimensões da ficha</h4>
-                <label>Largura<input type="number" min="800" max="1000" step="10" value="{{nexus.layout.width}}" data-layout-setting="width"></label>
-                <label>Altura<input type="number" min="300" max="3000" step="10" value="{{nexus.layout.height}}" data-layout-setting="height"></label>
               </section>
             </div>
           </section>
@@ -342,7 +338,7 @@ remove legacy typography selects                  <label class="nexus-inspector-
     </aside>
     <main class="nexus-canvas-stage">
       <div class="nexus-canvas-scroll">
-        <div class="nexus-canvas" data-grid-size="{{nexus.layout.gridSize}}" data-layout-width="{{nexus.layout.width}}" data-layout-height="{{nexus.layout.height}}" data-grid="{{nexus.layout.gridEnabled}}" data-snap="{{nexus.layout.snapEnabled}}" data-guides="{{nexus.layout.guidesEnabled}}" style="width:{{nexus.layout.width}}px;height:{{nexus.layout.height}}px;--nexus-grid-size:{{nexus.layout.gridSize}}px;--nexus-canvas-color:{{nexus.layout.canvasColor}};--nexus-card-color:{{nexus.layout.cardColor}};--nexus-accent-color:{{nexus.layout.accentColor}}">
+        <div class="nexus-canvas" data-grid-size="{{nexus.layout.gridSize}}" data-layout-width="800" data-layout-height="800" data-grid="{{nexus.layout.gridEnabled}}" data-snap="{{nexus.layout.snapEnabled}}" data-guides="{{nexus.layout.guidesEnabled}}" style="width:800px;height:800px;--nexus-grid-size:{{nexus.layout.gridSize}}px;--nexus-canvas-color:{{nexus.layout.canvasColor}};--nexus-card-color:{{nexus.layout.cardColor}};--nexus-accent-color:{{nexus.layout.accentColor}}">
           <div class="nexus-guides"></div><div class="nexus-marquee" hidden></div>
           {{#each nexus.rendered as |component|}}
             <article class="nexus-component {{#if component.hidden}}is-layer-hidden{{/if}} {{#if component.locked}}is-locked{{/if}} {{#if component.hasClickInteraction}}is-rollable is-actionable{{/if}} {{#if component.hasKeyboardInteraction}}is-keyboard-actionable{{/if}} {{#if component.representationActive}}has-representation{{/if}}" data-id="{{component.id}}" data-type="{{component.type}}" data-action-type="{{component.actionType}}" data-has-click-interaction="{{component.hasClickInteraction}}" data-has-keyboard-interaction="{{component.hasKeyboardInteraction}}" {{#if component.isInteractive}}tabindex="0" role="button" aria-label="Executar interação do componente"{{/if}} {{#if component.hidden}}hidden{{/if}} data-label-position="{{component.labelPosition}}" style="left:{{component.x}}px;top:{{component.y}}px;width:{{component.w}}px;height:{{component.h}}px;z-index:{{component.renderZ}};--nexus-layer:{{component.renderZ}};--nexus-component-font-size:{{component.fontSize}}px;--nexus-component-font-family:{{component.fontFamily}};--nexus-component-text-align:{{component.textAlign}};--nexus-component-font-weight:{{component.fontWeight}};--nexus-component-font-style:{{component.fontStyle}};--nexus-component-text-transform:{{component.textTransform}};--nexus-component-letter-spacing:{{component.letterSpacing}}px;--nexus-component-line-height:{{component.lineHeight}};{{#if component.resourceColor}}--nexus-resource-color:{{component.resourceColor}};{{/if}}{{#if component.backgroundColor}}--nexus-component-bg:{{component.backgroundColor}};{{/if}}{{#if component.borderColor}}--nexus-component-border:{{component.borderColor}};{{/if}}{{#if component.hasBorderRadius}}--nexus-component-radius:{{component.borderRadius}}px;{{/if}}{{#if component.hasOpacity}}--nexus-component-opacity:{{component.opacity}}%;{{/if}}">
@@ -421,7 +417,6 @@ remove legacy typography selects                  <label class="nexus-inspector-
     </main>
 
     <div class="nexus-layout-tabs-source" hidden aria-hidden="true">
-      <button type="button" class="nexus-open-library" data-open-nexus-library title="Abrir Biblioteca Universal" aria-label="Abrir Biblioteca Universal"><i class="fa-solid fa-book-open" aria-hidden="true"></i></button>
       <div class="nexus-layout-tabs">
         {{#each nexus.layouts as |layout|}}
           <div class="nexus-layout-tab-item">
