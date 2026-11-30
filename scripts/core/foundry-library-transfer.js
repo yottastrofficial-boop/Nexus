@@ -5,6 +5,7 @@ const SOURCE_ID = "foundry-library-source";
 const DESTINATION_ID = "nexus-library-content";
 const DOCUMENT_COLLECTIONS = Object.freeze({
   Actor: "actors",
+  Item: "items",
   Scene: "scenes",
   JournalEntry: "journal",
   Macro: "macros",
