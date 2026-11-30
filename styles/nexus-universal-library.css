@@ -510,6 +510,61 @@ html.nexus-design-system .nexus-library-application .nexus-library-new-menu butt
   background: var(--nexus-panel-hover, #30445a) !important;
 }
 
+/* Shared context menu surface for every NEXUS editing context. */
+.nexus-universal-context-menu {
+  display: grid;
+  gap: 2px;
+  min-width: 216px;
+  max-width: min(280px, calc(100vw - 16px));
+  padding: 5px;
+  border: 1px solid var(--nexus-panel-border, #40546b);
+  border-radius: 8px;
+  color: var(--nexus-panel-text, #e7edf5);
+  background: var(--nexus-panel-surface, #202d3d);
+  box-shadow: 0 12px 30px #0009;
+}
+.nexus-universal-context-entry { position: relative; min-width: 0; }
+.nexus-universal-context-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  min-height: 30px;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 5px;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  font-size: 12px;
+}
+.nexus-universal-context-menu button:hover,
+.nexus-universal-context-menu button:focus-visible {
+  background: var(--nexus-panel-hover, #30445a);
+  outline: 2px solid transparent;
+}
+.nexus-universal-context-menu button:disabled { opacity: .45; cursor: not-allowed; }
+.nexus-universal-context-menu button.is-danger { color: var(--nexus-danger, #f08c8c); }
+.nexus-universal-context-arrow { margin-left: auto; font-size: 16px; line-height: 1; }
+.nexus-universal-context-separator {
+  height: 1px;
+  margin: 4px 2px;
+  background: var(--nexus-panel-border, #40546b);
+}
+.nexus-universal-context-submenu {
+  position: absolute !important;
+  top: -5px;
+  left: calc(100% - 2px);
+  z-index: 1;
+  min-width: 190px;
+  max-height: min(70vh, 420px);
+  overflow-y: auto;
+}
+.nexus-universal-context-submenu.opens-left { left: auto; right: calc(100% - 2px); }
+.nexus-universal-context-submenu[hidden] { display: none !important; }
+
 /* Native-like context menu, detached from the Library panel clipping. */
 .nexus-library-context-menu {
   max-height: min(70vh, 480px);
