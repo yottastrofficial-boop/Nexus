@@ -82,40 +82,58 @@ export function assertFoundrySidebarCompatibility(entries, tabId) {
   return directory;
 }
 
-export async function importFoundryDocumentToWorld({ uuid, documentName, gameRef, documentBridge }) {
+/** Resolve and validate every source and destination API before any batch mutation. */
+export async function prepareFoundrySidebarImports(entries, { tabId, gameRef, documentBridge } = {}) {
+  const directory = assertFoundrySidebarCompatibility(entries, tabId);
   if (!gameRef || !documentBridge?.resolve) {
     throw new Error("O serviço de documentos do Foundry não está disponível.");
   }
-  const expectedTab = DIRECTORY_BY_DOCUMENT[String(documentName ?? "")];
-  const directory = expectedTab ? FOUNDRY_SIDEBAR_DIRECTORIES[expectedTab] : null;
-  if (!directory) throw new Error("Tipo de documento sem destino nativo compatível.");
 
-  const source = await documentBridge.resolve({ uuid });
-  if (source?.documentName !== directory.documentName) {
-    throw new Error("O UUID não aponta para um documento do tipo " + directory.documentName + ".");
-  }
-  const collection = gameRef[directory.collection];
-  if (!collection) throw new Error("A coleção nativa de " + directory.label + " não está disponível.");
-
-  if (source.pack) {
-    const pack = gameRef.packs?.get?.(String(source.pack));
-    if (!pack || pack.documentName !== directory.documentName || typeof collection.importFromCompendium !== "function") {
-      throw new Error("O compêndio de origem não está disponível para importar este tipo de documento.");
+  const preparedEntries = await Promise.all(entries.map(async entry => {
+    const source = await documentBridge.resolve({ uuid: entry.uuid });
+    if (source?.documentName !== directory.documentName) {
+      throw new Error("A referência " + entry.uuid + " não corresponde a um documento do tipo " + directory.documentName + ".");
     }
-    const imported = await collection.importFromCompendium(pack, source.id);
+
+    const collection = gameRef[directory.collection];
+    if (!collection) throw new Error("A coleção nativa de " + directory.label + " não está disponível.");
+
+    if (source.pack) {
+      const pack = gameRef.packs?.get?.(String(source.pack));
+      if (!pack || pack.documentName !== directory.documentName || typeof collection.importFromCompendium !== "function") {
+        throw new Error("O compêndio de origem não está disponível para importar este tipo de documento.");
+      }
+      return Object.freeze({ entry, source, collection, pack, directory, sourceKind: "compendium" });
+    }
+
+    const DocumentClass = collection.documentClass ?? source.constructor;
+    if (typeof DocumentClass?.create !== "function" || typeof source.toObject !== "function") {
+      throw new Error("A API de criação de " + directory.label + " não está disponível.");
+    }
+    return Object.freeze({ entry, source, collection, DocumentClass, directory, sourceKind: "world" });
+  }));
+
+  return Object.freeze({ directory, entries: Object.freeze(preparedEntries) });
+}
+
+export async function importFoundryDocumentToWorld({ uuid, documentName, gameRef, documentBridge, prepared = null }) {
+  const plan = prepared ?? (await prepareFoundrySidebarImports(
+    [{ uuid, documentName, name: "Documento" }],
+    { tabId: DIRECTORY_BY_DOCUMENT[String(documentName ?? "")], gameRef, documentBridge }
+  )).entries[0];
+  if (!plan?.source || !plan?.directory) throw new Error("O plano de importação do documento é inválido.");
+
+  if (plan.sourceKind === "compendium") {
+    const imported = await plan.collection.importFromCompendium(plan.pack, plan.source.id);
     if (!imported) throw new Error("O Foundry não concluiu a importação do documento.");
     return imported;
   }
 
-  const DocumentClass = collection.documentClass ?? source.constructor;
-  if (typeof DocumentClass?.create !== "function" || typeof source.toObject !== "function") {
-    throw new Error("A API de criação de " + directory.label + " não está disponível.");
-  }
-  const data = source.toObject();
+  const data = plan.source.toObject();
   delete data._id;
   delete data._stats;
   data.folder = null;
-  const imported = await DocumentClass.create(data, { renderSheet: false });
+  const imported = await plan.DocumentClass.create(data, { renderSheet: false });
   if (!imported) throw new Error("O Foundry não concluiu a cópia do documento.");
   return imported;
 }
@@ -179,16 +197,18 @@ export function installFoundrySidebarTransfer({
     try {
       const raw = event.dataTransfer?.getData?.(LIBRARY_RESOURCE_MIME) ?? "";
       const entries = parseFoundryLibraryDrag(raw);
-      const directory = assertFoundrySidebarCompatibility(entries, target.tabId);
+      const plan = await prepareFoundrySidebarImports(entries, { tabId: target.tabId, gameRef, documentBridge });
+      const directory = plan.directory;
       const imported = [];
       const failures = [];
-      for (const entry of entries) {
+      for (const prepared of plan.entries) {
         try {
           imported.push(await importFoundryDocumentToWorld({
-            uuid: entry.uuid,
-            documentName: entry.documentName,
+            uuid: prepared.entry.uuid,
+            documentName: prepared.entry.documentName,
             gameRef,
-            documentBridge
+            documentBridge,
+            prepared
           }));
         } catch (error) {
           failures.push(String(error?.message ?? error));
