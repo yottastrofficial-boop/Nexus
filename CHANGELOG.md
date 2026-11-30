@@ -6,6 +6,7 @@
 - Adiciona testes de regressão para cópia/importação de Items, cartões tipados e rejeição de destinos incompatíveis.
 - `system.json` declara 1.0.0.165; `manifest.json` permanece na versão estável 1.0.0.164 até a publicação oficial.
 - A validação funcional no Foundry VTT 14.360 permanece obrigatória.
+- Workflow oficial `46337017585` concluiu com sucesso: pacote construído, release `v1.0.0.165` publicada, asset `nexus.zip` confirmado (542.026 bytes) e manifesto sincronizado.
 
 ## 1.0.0.164 — Atualização de metadados do pacote
 
