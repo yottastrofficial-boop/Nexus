@@ -1958,21 +1958,23 @@ export function createLibraryApplicationClass({
           const selectedEntries = this._explorer?.getSelectedResourceEntries?.() ?? [];
           if (selectedEntries.length) {
             const shortcutEntries = selectedEntries.filter(entry => entry.shortcutId);
-            const deletable = selectedEntries.filter(entry => !entry.shortcutId && entry.resource?.providerId === "nexus-library"
+            const resourceEntries = selectedEntries.filter(entry => !entry.shortcutId && entry.resource);
+            const deletable = resourceEntries.filter(entry => entry.resource?.providerId === "nexus-library"
               && entry.resource?.reference?.collection && entry.resource?.reference?.id
               && this._registry.getActions?.(entry.resource.reference, entry.resource)?.some(action => action.id === "delete"));
-            if (!shortcutEntries.length && !deletable.length) {
-              notify("warn", "Somente atalhos pessoais e recursos pessoais criados na Biblioteca podem ser excluídos por aqui.");
+            const removableFromLibrary = resourceEntries.filter(entry => !deletable.includes(entry));
+            if (!shortcutEntries.length && !deletable.length && !removableFromLibrary.length) {
+              notify("warn", "Não foi possível identificar itens selecionados para remover.");
               return;
             }
-            const protectedCount = selectedEntries.length - shortcutEntries.length - deletable.length;
             const accepted = await confirmLibraryAction(
-              "Excluir itens selecionados",
-              "<p>Remover " + shortcutEntries.length + " atalho(s) e excluir " + deletable.length + " recurso(s) pessoal(is)?" +
-                (protectedCount ? " " + protectedCount + " recurso(s) padrão, de módulo ou do Foundry serão preservados." : "") + "</p>"
+              "Excluir ou remover itens selecionados",
+              "<p>Excluir definitivamente " + deletable.length + " recurso(s) pessoal(is) e remover " + (shortcutEntries.length + removableFromLibrary.length) + " item(ns) da organização da Biblioteca?</p>" +
+                "<p>Itens padrão, de módulos e do Foundry serão apenas ocultados da Biblioteca. Os arquivos e documentos originais não serão apagados e poderão ser restaurados em Verificar integridade.</p>"
             );
             if (!accepted) return;
             const deletedKeys = [];
+            const hiddenKeys = removableFromLibrary.map(entry => getLibraryCatalogResourceKey(entry.resource));
             const failed = [];
             for (const entry of deletable) {
               try {
@@ -1983,14 +1985,15 @@ export function createLibraryApplicationClass({
             await savePreferences(current => {
               let next = deletedKeys.length ? removeLibraryResourceReferences(current, deletedKeys) : normalizeLibraryPreferences(current);
               for (const entry of shortcutEntries) next = removeLibraryShortcut(next, entry.shortcutId);
-              return next;
+              next.hiddenResourceKeys = [...new Set([...(next.hiddenResourceKeys ?? []), ...hiddenKeys])].slice(0, 1000);
+              return normalizeLibraryPreferences(next);
             });
-            const completed = shortcutEntries.length + deletedKeys.length;
-            notify(failed.length ? "warn" : "info", completed + " item(ns) removido(s)." + (failed.length ? " Falhas: " + failed.join("; ") : ""));
+            const completed = shortcutEntries.length + deletedKeys.length + hiddenKeys.length;
+            notify(failed.length ? "warn" : "info", completed + " item(ns) removido(s) da Biblioteca." + (failed.length ? " Falhas: " + failed.join("; ") : ""));
             refreshShortcuts();
             await render();
             updateCommandbar();
-          } else if (this._state.folder && !selectedResourceCard()) {
+          }          } else if (this._state.folder && !selectedResourceCard()) {
             const folderId = this._state.folder;
             const currentFolder = normalizeLibraryPreferences(this._getPreferences()).folders.find(item => item.id === folderId);
             const accepted = await confirmLibraryAction("Excluir pasta", "<p>A pasta e suas subpastas serão removidas da organização. Os recursos continuarão na Biblioteca.</p>" + (currentFolder?.isDefault ? "<p><strong>Atenção:</strong> esta é uma pasta padrão importante do NEXUS. Ela poderá ser restaurada em Verificar integridade.</p>" : ""));
