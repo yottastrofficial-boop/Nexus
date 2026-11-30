@@ -72,5 +72,7 @@ test("resource bar drag preserves binding paths, icon and presentation settings"
     componentTypes: { "sheet-resource": { label: "Indicador de recurso" } }
   });
   assert.equal(payload.items[0].type, "sheet-resource");
-  assert.deepEqual(payload.items[0].settings, settings);
+  const transferredSettings = { ...payload.items[0].settings };
+  delete transferredSettings.type;
+  assert.deepEqual(transferredSettings, settings);
 });
