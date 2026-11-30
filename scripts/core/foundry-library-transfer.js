@@ -14,7 +14,6 @@ const DOCUMENT_COLLECTIONS = Object.freeze({
   Cards: "cards"
 });
 const SUPPORTED_DOCUMENTS = new Set(Object.keys(DOCUMENT_COLLECTIONS));
-const PACK_PREFIX = "nexus-library-";
 const MAX_IMPORT_ITEMS = 2000;
 const clean = (value, limit = 160) => String(value ?? "").trim().slice(0, limit);
 const valuesOf = collection => {
