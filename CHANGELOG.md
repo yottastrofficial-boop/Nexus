@@ -19,11 +19,6 @@
 - O workflow validou a suíte, construiu o pacote, publicou a release `v1.0.0.163`, confirmou o asset `nexus.zip` e sincronizou `manifest.json` e `system.json`.
 - Compatibilidade declarada: Foundry VTT 14, build 360. A validação funcional foi confirmada pelo responsável do projeto; o último checkpoint funcional registrado permanece em 1.0.0.70.
 
-## 1.0.0.164 — Atualização de metadados (publicada)
-
-- Publica o pacote NEXUS 1.0.0.164 e sincroniza o manifesto após confirmação do workflow oficial.
-- Não declara novas funcionalidades em relação à base funcional anterior.
-
 ## 1.0.0.162 — Biblioteca modular e transferência bidirecional (candidata)
 
 - Introduz registro público de módulos em `game.nexus.library`, com IDs namespaced, tipos de cards versionados, providers e adaptadores de origem/destino.
