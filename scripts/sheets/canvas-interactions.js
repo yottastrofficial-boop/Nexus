@@ -254,7 +254,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     const saveSelectionToLibrary = async (componentId, groupId) => {
       const payload = createSheetLibraryDragPayload({
         layout: sheet._currentLayout,
-        componentId: componentId ?? "",
+        componentId: componentId || [...(sheet._selectedIds ?? [])][0] || "",
         selectedGroupId: groupId || sheet._selectedGroupId || "",
         hierarchy: sheet._groupHierarchy,
         componentTypes: COMPONENTS
