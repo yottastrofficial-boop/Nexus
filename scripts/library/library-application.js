@@ -883,6 +883,7 @@ export function createLibraryApplicationClass({
         const currentFolder = currentPreferences.folders.find(item => item.id === this._state.folder);
         const selectedFolder = !selectedResource && Boolean(currentFolder);
         const canEditFolder = Boolean(selectedFolder && !currentFolder.isDefault);
+        const canDeleteFolder = Boolean(selectedFolder);
         const canRenameResource = selectedEntries.length === 1 && (Boolean(selectedEntries[0]?.shortcutId) ||
           (selectedResources[0]?.providerId === "nexus-library" && Boolean(selectedResources[0]?.reference?.collection && selectedResources[0]?.reference?.id)));
         const canDeleteResource = selectedEntries.some(entry => entry.shortcutId || (entry.resource?.providerId === "nexus-library"
@@ -894,7 +895,7 @@ export function createLibraryApplicationClass({
           copy: selectedResource || canEditFolder,
           paste: Boolean(this._libraryClipboard),
           rename: canEditFolder || canRenameResource,
-          delete: canEditFolder || canDeleteResource
+          delete: canDeleteFolder || canDeleteResource
         };
         for (const [command, enabled] of Object.entries(labels)) {
           const button = root.querySelector('[data-library-command="' + command + '"]');
@@ -1456,8 +1457,8 @@ export function createLibraryApplicationClass({
             await savePreferences(current => moveLibraryFolder(current, folderId, ""));
             refreshFolders(); await render();
           }},
-          { label: "Excluir", danger: true, disabled: folder.isDefault, action: async () => {
-            const accepted = await confirmLibraryAction("Excluir pasta", "<p>A pasta e suas subpastas serão removidas da organização. Os recursos continuarão na Biblioteca, sem serem apagados.</p>");
+          { label: "Excluir", danger: true, action: async () => {
+            const accepted = await confirmLibraryAction("Excluir pasta", "<p>A pasta e suas subpastas serão removidas da organização. Os recursos continuarão na Biblioteca, sem serem apagados.</p>" + (folder.isDefault ? "<p><strong>Atenção:</strong> esta é uma pasta padrão importante do NEXUS. Ela poderá ser restaurada em Verificar integridade; confirme apenas se deseja removê-la agora.</p>" : ""));
             if (!accepted) return;
             let descendants = new Set([folderId]);
             await savePreferences(current => {
@@ -1468,7 +1469,7 @@ export function createLibraryApplicationClass({
                 changed = false;
                 for (const item of latest.folders) if (item.parentId && descendants.has(item.parentId) && !descendants.has(item.id)) { descendants.add(item.id); changed = true; }
               }
-              return removeLibraryFolder(latest, folderId);
+              return removeLibraryFolder(latest, folderId, { allowDefault: true });
             });
             if (descendants.has(this._state.folder)) this._state.folder = "";
             this._tabManager.setActiveState(this._state);
@@ -1762,7 +1763,8 @@ export function createLibraryApplicationClass({
             updateCommandbar();
           } else if (this._state.folder && !selectedResourceCard()) {
             const folderId = this._state.folder;
-            const accepted = await confirmLibraryAction("Excluir pasta", "<p>A pasta e suas subpastas serão removidas da organização. Os recursos continuarão na Biblioteca.</p>");
+            const currentFolder = normalizeLibraryPreferences(this._getPreferences()).folders.find(item => item.id === folderId);
+            const accepted = await confirmLibraryAction("Excluir pasta", "<p>A pasta e suas subpastas serão removidas da organização. Os recursos continuarão na Biblioteca.</p>" + (currentFolder?.isDefault ? "<p><strong>Atenção:</strong> esta é uma pasta padrão importante do NEXUS. Ela poderá ser restaurada em Verificar integridade.</p>" : ""));
             if (!accepted) return;
             let descendants = new Set([folderId]);
             await savePreferences(current => {
