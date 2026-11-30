@@ -20,6 +20,18 @@ const ACTOR_SUBTYPE_DESTINATIONS = Object.freeze({
   "player-character": "Player Characters",
   character: "Player Characters"
 });
+const SOURCE_FOLDER_ALIASES = Object.freeze({
+  npcs: "Non-Player Characters",
+  pnjs: "Non-Player Characters",
+  "non player characters": "Non-Player Characters",
+  personagens: "Player Characters",
+  characters: "Player Characters",
+  "player characters": "Player Characters",
+  scenes: "Cenas",
+  journals: "Diários",
+  "journal entries": "Diários"
+});
+
 
 function getFolderRecord(folderId, folders) {
   if (!folderId) return null;
@@ -90,7 +102,9 @@ function getPathOverlap(left, right) {
 export function buildHybridLibraryDestinationPath(document, sourceFolderPath = []) {
   const classification = classifyFoundryLibraryDocument(document);
   const sourcePath = (Array.isArray(sourceFolderPath) ? sourceFolderPath : [])
-    .map(cleanSegment).filter(Boolean).slice(-MAX_PATH_DEPTH);
+    .map(cleanSegment).filter(Boolean).slice(-MAX_PATH_DEPTH)
+    .map(segment => SOURCE_FOLDER_ALIASES[segment.toLocaleLowerCase("pt-BR")] ?? segment);
+  if (sourcePath.length && sourcePath.at(-1).toLocaleLowerCase("pt-BR") === classification.destinationPath.at(-1).toLocaleLowerCase("pt-BR")) sourcePath.pop();
   const overlap = getPathOverlap(classification.destinationPath, sourcePath);
   const destinationPath = [...classification.destinationPath, ...sourcePath.slice(overlap)].slice(0, MAX_PATH_DEPTH);
   return Object.freeze({
