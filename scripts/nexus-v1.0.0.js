@@ -21,6 +21,7 @@ import { normalizeLibraryPreferences, getLibraryFolderIdByPath, updateLibraryPre
 import { createLibraryBackupService } from "./library/library-backup-service.js";
 import { createLibraryTransferRegistry } from "./core/library-transfer-registry.js";
 import { registerFoundryLibraryTransferAdapters, getFoundryLibraryImportSources } from "./core/foundry-library-transfer.js";
+import { promptSaveSheetResource } from "./core/library-sheet-save.js";
 import { createLibraryModuleRegistry } from "./core/library-module-registry.js";
 import { NEXUS_COMPONENTS } from "./core/component-types.js";
 import { THEME_PALETTES, THEME_TOKENS, applyThemeTokens } from "./core/theme.js";
@@ -129,6 +130,12 @@ Hooks.once("init", () => {
     destinations: game.nexus.library.transfers.listDestinations()
   });
   game.nexus.library.getFoundryImportSources = () => getFoundryLibraryImportSources({ gameRef: game });
+  game.nexus.library.saveSheetResource = payload => promptSaveSheetResource(payload, {
+    gameRef: game,
+    componentTypes: NEXUS_COMPONENTS,
+    getPreferences: () => game.user?.getFlag?.("nexus", "libraryPreferences"),
+    savePreferences: updater => updateLibraryPreferences(game.user, updater)
+  });
   if (!game.nexus.library._foundryTransferAdaptersInstalled) {
     game.nexus.library._foundryTransferAdaptersCleanup = registerFoundryLibraryTransferAdapters({
       transferRegistry: game.nexus.library.transfers,
