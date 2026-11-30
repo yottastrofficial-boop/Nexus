@@ -386,8 +386,7 @@ export function registerFoundryLibraryTransferAdapters({
   const unregisterDestination = transferRegistry.registerDestination({
     id: DESTINATION_ID,
     label: "Biblioteca NEXUS",
-    supports: item => SUPPORTED_DOCUMENTS.has(item.type) &&
-
+    supports: item => SUPPORTED_DOCUMENTS.has(item.type),
     preview: (items, { metadata }) => buildDestinationPreview(items, metadata),
     commit: (preview, items, { metadata }) => commitFoundryLibraryImport(preview, items, metadata, {
       gameRef, documentBridge, getPreferences, savePreferences
