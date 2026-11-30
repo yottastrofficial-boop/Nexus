@@ -29,7 +29,7 @@ function normalizeCompositionEntry(raw, index) {
   const kind = raw.kind === "composition" ? "composition" : "resource";
   const reference = raw.reference && typeof raw.reference === "object" ? raw.reference : {};
   const providerId = cleanText(reference.providerId, 64);
-  const resourceId = cleanText(reference.id ?? reference.uuid, 192);
+  const resourceId = cleanText(reference.id ?? reference.uuid ?? reference.key ?? raw.resourceId, 192);
   if (!providerId || !resourceId) throw new Error("Cada item precisa de uma referência estável.");
   const mode = ["copy", "reference"].includes(raw.mode) ? raw.mode : "reference";
   const compositionId = kind === "composition" ? cleanText(raw.compositionId ?? resourceId, 128) : "";
@@ -40,7 +40,7 @@ function normalizeCompositionEntry(raw, index) {
     ...(kind === "composition" ? { compositionId } : {}),
     name: cleanText(raw.name, 160) || "Recurso sem nome",
     mode,
-    reference: { providerId, id: resourceId },
+    reference: { ...cloneJson(reference), providerId, id: resourceId },
     folderPath: cleanPath(raw.folderPath),
     ...(raw.documentName ? { documentName: cleanText(raw.documentName, 64) } : {}),
     ...(raw.description ? { description: cleanText(raw.description, 500) } : {})
