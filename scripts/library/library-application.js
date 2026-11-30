@@ -498,6 +498,12 @@ export function createLibraryApplicationClass({
           } catch {}
         }
         if (!nativePayload) return;
+        const supportedDocumentNames = new Set(["Actor", "Scene", "JournalEntry", "Macro", "Playlist", "RollTable", "Cards"]);
+        if (!supportedDocumentNames.has(nativePayload.type)) {
+          event.preventDefault();
+          globalThis.ui?.notifications?.warn?.("Este tipo de documento não é compatível com a Biblioteca.");
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         root.classList.remove("is-sheet-resource-drop-target");
