@@ -1974,10 +1974,15 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
   async _addComponent(type, options = {}) {
     if (!COMPONENTS[type]) throw new Error(`Tipo de componente não registrado: ${String(type)}`);
-    this._pendingLibraryViewport = this._captureLibraryViewport();
-    const layouts = await this._readLayouts(), requestedActive = this._activeLayoutId(), active = layouts[requestedActive] ? requestedActive : "principal", layout = this._normalizeLayout(clone(layouts[active] ?? DEFAULT_LAYOUT)), d = COMPONENTS[type];
+    const batchContext = options.batchContext ?? null;
+    if (!batchContext) this._pendingLibraryViewport = this._captureLibraryViewport();
+    const layouts = batchContext?.layouts ?? await this._readLayouts();
+    const requestedActive = batchContext?.active ?? this._activeLayoutId();
+    const active = layouts[requestedActive] ? requestedActive : "principal";
+    const layout = batchContext?.layout ?? this._normalizeLayout(clone(layouts[active] ?? DEFAULT_LAYOUT));
+    const d = COMPONENTS[type];
     layout.components = Array.isArray(layout.components) ? layout.components : [];
-    this._captureHistory();
+    if (!batchContext) this._captureHistory();
     const verticalResource = type === "sheet-resource" && options.template?.sheetOrientation === "vertical";
     const baseW = clamp(Number(options.template?.w) || (verticalResource ? 100 : Number(d.w)) || 160, 80, Math.min(600, layout.width));
     const baseH = clamp(Number(options.template?.h) || (verticalResource ? 190 : Number(d.h)) || 90, 48, Math.min(500, layout.height));
@@ -2033,11 +2038,47 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const templateKeys = ["customLabel","binding","customBinding","dataPath","text","localValue","placeholder","rows","columns","cells","resourceLabel","backgroundColor","borderColor","borderRadius","opacity","sheetVariant","sheetCode","sheetHint","currentPath","maxPath","sheetLabel","sheetIcon","sheetContent1","sheetContent2","sheetColor","sheetTrackColor","sheetOrientation","previewCurrent","previewMax","attributePreset","tokenImage","headingFontSize","headingFontFamily","fontSize","fontFamily","textAlign","fontWeight","fontStyle","textTransform","letterSpacing","lineHeight","labelPosition","showLabel","contentStyle","headingStyle","actionType","rollFormula","actionPath","proficiencyLevel","proficiencyLabels","imageFit","imagePosition","imageOpacity","tokenFrameMode","tokenFrameSource","tokenFrameColor","tokenFrameWidth","tokenShape","tokenOverlay","tokenBackgroundColor","layerIcon","layerImage","universalCard"];
     for (const key of templateKeys) if (Object.hasOwn(options.template ?? {}, key)) component[key] = clone(options.template[key]);
     layout.components.push(component);
-    layouts[active] = layout; this._selectedIds = new Set([id]); this._selectedGroupId = null;
+    layouts[active] = layout;
+    if (batchContext) {
+      batchContext.ids.push(id);
+      return id;
+    }
+    this._selectedIds = new Set([id]); this._selectedGroupId = null;
     await this._writeLayouts(layouts, active);
+    this._currentLayout = layout;
     await this.render({ force: true });
     return id;
   }
+
+  async _addComponentsBatch(entries = []) {
+    if (!Array.isArray(entries) || !entries.length) return { ids: [], failures: [] };
+    if (entries.length > 20) throw new Error("O limite é de 20 componentes por inserção em lote.");
+    this._pendingLibraryViewport = this._captureLibraryViewport();
+    const layouts = await this._readLayouts();
+    const requestedActive = this._activeLayoutId();
+    const active = layouts[requestedActive] ? requestedActive : "principal";
+    const layout = this._normalizeLayout(clone(layouts[active] ?? DEFAULT_LAYOUT));
+    layout.components = Array.isArray(layout.components) ? layout.components : [];
+    this._captureHistory();
+    const batchContext = { layouts, active, layout, ids: [] };
+    const failures = [];
+    for (const entry of entries) {
+      try {
+        await this._addComponent(entry.type, { ...(entry.options ?? {}), batchContext });
+      } catch (error) {
+        failures.push({ type: entry.type, message: String(error?.message ?? error) });
+      }
+    }
+    if (!batchContext.ids.length) return { ids: [], failures };
+    layouts[active] = layout;
+    this._selectedIds = new Set(batchContext.ids);
+    this._selectedGroupId = null;
+    await this._writeLayouts(layouts, active);
+    this._currentLayout = layout;
+    await this.render({ force: true });
+    return { ids: batchContext.ids, failures };
+  }
+
   async _saveLibraryDefinitionFromTemplate(type, template = {}, label = "") {
     if (!COMPONENTS[type]) throw new Error(`Tipo de componente não registrado: ${String(type)}`);
     const settings = clone(template);
