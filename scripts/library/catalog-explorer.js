@@ -616,7 +616,25 @@ export function getLibraryResourcePreviewModel(resource = {}, resolved = {}) {
       mediaType
     };
   }
-  if (resource.kind === "composition" || collection === "groups") {
+  if (collection === "compositions") {
+    const entries = Array.isArray(data.entries) ? data.entries : [];
+    const nested = entries.filter(entry => entry?.kind === "composition").length;
+    const copies = entries.filter(entry => entry?.mode === "copy").length;
+    const references = entries.filter(entry => entry?.mode === "reference").length;
+    return {
+      kind: "composition",
+      title: "Composição de conteúdo",
+      summary: `${countLabel(entries.length, "recurso")} · ${countLabel(nested, "subcomposição")}`,
+      members: [],
+      details: [
+        ["Recursos", String(entries.length)],
+        ["Cópias", String(copies)],
+        ["Referências", String(references)],
+        ["Subcomposições", String(nested)]
+      ]
+    };
+  }
+  if (collection === "groups") {
     const rawMembers = Array.isArray(data.components) ? data.components : Array.isArray(data.members) ? data.members : [];
     const members = rawMembers.slice(0, 64).map(item => {
       const source = item && typeof item === "object" ? item : {};
