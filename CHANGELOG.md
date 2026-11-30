@@ -1,3 +1,11 @@
+## 1.0.0.167 — Biblioteca: integridade e organização
+
+- Permite remover da Biblioteca itens externos sem apagar o documento original; itens ocultos podem ser restaurados pela verificação de integridade.
+- A verificação de integridade identifica pastas padrão ausentes e conteúdos padrão ocultados, permitindo restaurar itens selecionados ou todos sem sobrescrever conteúdo pessoal.
+- Corrige a movimentação para a raiz para funcionar como movimento real, em vez de criar atalhos.
+- Melhora a prévia de recursos com miniaturas de imagem e fallback de ícone.
+- Validação automatizada em andamento. A publicação está condicionada à aprovação da CI e à confirmação do asset `nexus.zip`; teste funcional no Foundry VTT 14.360 continua manual.
+
 ## 1.0.0.166 — Biblioteca: importação inteligente e composições
 
 - Adiciona importação em lote de pastas do mundo e compêndios, com prévia de conteúdo e destino antes da confirmação.
