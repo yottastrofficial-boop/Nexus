@@ -83,7 +83,7 @@ test("origem de pasta gera pacote tipado sem copiar documentos na prévia", asyn
   assert.equal(transfer.metadata.mode, "reference");
 });
 
-test("documento individual arrastado é lido em modo cópia", async () => {
+test("documento individual arrastado é lido como referência", async () => {
   const { gameRef, documentBridge, actor } = createWorld();
   const registry = createRegistry();
   registerFoundryLibraryTransferAdapters({
@@ -95,7 +95,7 @@ test("documento individual arrastado é lido em modo cópia", async () => {
   });
   assert.equal(transfer.items.length, 1);
   assert.equal(transfer.items[0].data.uuid, actor.uuid);
-  assert.equal(transfer.metadata.mode, "copy");
+  assert.equal(transfer.metadata.mode, "reference");
 });
 
 test("prévia apresenta taxonomia e subpastas preservadas", async () => {
@@ -139,10 +139,13 @@ test("referência adiciona atalho UUID sem criar cópia no mundo", async () => {
   assert.equal(actor.uuid, "Actor.actor-1");
 });
 
-test("cópia independente usa compêndio gerenciado e preserva a origem", async () => {
-  const { gameRef, documentBridge, actor, created } = createWorld();
+test("modo legado de cópia cria referência UUID sem gravar em compêndio", async () => {
+  const { gameRef, documentBridge, actor } = createWorld();
   const registry = createRegistry();
   let preferences = {};
+  let compendiumWrites = 0;
+  const pack = gameRef.packs.get("world.nexus-library-actors");
+  pack.importDocument = async () => { compendiumWrites++; throw new Error("não deveria gravar"); };
   registerFoundryLibraryTransferAdapters({
     transferRegistry: registry, gameRef, documentBridge,
     savePreferences: async updater => { preferences = updater(preferences); return preferences; }
@@ -156,8 +159,39 @@ test("cópia independente usa compêndio gerenciado e preserva a origem", async 
   const result = await registry.adapters.destination.commit(preview, transfer.items, {
     metadata: transfer.metadata
   });
+  assert.equal(result.mode, "reference");
   assert.equal(result.imported, 1);
-  assert.equal(preferences.shortcuts[0].reference.id, created.uuid);
+  assert.equal(preferences.shortcuts[0].reference.id, actor.uuid);
   assert.equal(actor.uuid, "Actor.actor-1");
-  assert.equal(created.flags["flags.nexus.libraryImport.sourceUuid"], actor.uuid);
+  assert.equal(compendiumWrites, 0);
+});;
+
+test("Items compatíveis são reconhecidos e organizados por referência", async () => {
+  const { gameRef, documentBridge } = createWorld();
+  const item = {
+    id: "item-1", uuid: "Item.item-1", documentName: "Item",
+    type: "equipment", name: "Mochila", folder: null
+  };
+  gameRef.items = new Map([[item.id, item]]);
+  const resolve = documentBridge.resolve;
+  documentBridge.resolve = async ({ uuid }) => uuid === item.uuid ? item : resolve({ uuid });
+  const registry = createRegistry();
+  let preferences = {};
+  registerFoundryLibraryTransferAdapters({
+    transferRegistry: registry, gameRef, documentBridge,
+    savePreferences: async updater => { preferences = updater(preferences); return preferences; }
+  });
+  const transfer = await registry.adapters.source.read({
+    sourceType: "document", sourceId: item.uuid, mode: "reference"
+  });
+  const preview = await registry.adapters.destination.preview(transfer.items, {
+    metadata: transfer.metadata
+  });
+  assert.equal(transfer.items[0].data.documentName, "Item");
+  assert.equal(preview.items[0].destinationLabel, "Campanha / Itens");
+  const result = await registry.adapters.destination.commit(preview, transfer.items, {
+    metadata: transfer.metadata
+  });
+  assert.equal(result.imported, 1);
+  assert.equal(preferences.shortcuts[0].reference.id, item.uuid);
 });
