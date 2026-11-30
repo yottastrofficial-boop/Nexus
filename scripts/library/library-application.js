@@ -1819,15 +1819,6 @@ export function createLibraryApplicationClass({
             await savePreferences(current => createLibraryShortcut(current, { name, resourceKey, reference: targetReference, folderId: this._state.folder }).preferences);
             refreshShortcuts(); notify("info", "Atalho criado.");
           }},
-          { separator: true },
-          { label: "Criar atalho", disabled: selectedEntries.length !== 1 || Boolean(entry?.shortcutId) || !getLibraryCatalogPreferenceReference(resourceKey), action: async () => {
-            const result = await promptLibraryValue("Criar atalho", [{ name: "name", label: "Nome do atalho", value: resourceName, maxLength: 80 }]);
-            const name = String(result?.name ?? "").trim();
-            const targetReference = getLibraryCatalogPreferenceReference(resourceKey);
-            if (!name || !targetReference) return;
-            await savePreferences(current => createLibraryShortcut(current, { name, resourceKey, reference: targetReference, folderId: this._state.folder }).preferences);
-            refreshShortcuts(); notify("info", "Atalho criado.");
-          }},
           { label: "Renomear", disabled: !(selectedEntries.length === 1 && (Boolean(entry?.shortcutId) || (resource?.providerId === "nexus-library" && Boolean(resource?.reference?.collection && resource?.reference?.id)))), action: () => root.querySelector('[data-library-command="rename"]')?.click() },
           { label: "Excluir", danger: true, disabled: !canDelete, action: deleteSelected },
           { label: "Propriedades", action: () => showLibraryProperties("Propriedades do recurso", [
