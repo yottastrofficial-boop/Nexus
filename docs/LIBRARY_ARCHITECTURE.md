@@ -189,3 +189,16 @@ A Biblioteca permite operações de explorador sobre pastas pessoais e recursos 
 ## Semântica de pastas (taxonomia v5)
 
 A Biblioteca segue o modelo de explorador: ao abrir uma pasta, lista somente recursos cuja atribuição pessoal aponta diretamente para o ID dessa pasta, além das subpastas imediatas. Não agrega itens de descendentes nos ancestrais. A localização mostrada no Inspector é calculada a partir de `preferences.assignments` e da hierarquia `parentId`; metadados de pasta da origem são apresentados separadamente.
+ 
+
+## Cartão universal e integração bidirecional — candidata
+
+O componente `universal-card` é a representação genérica de conteúdos que não possuem inserção nativa na ficha. Ele guarda somente uma referência estável do provedor e metadados de apresentação seguros (título, descrição curta, miniatura, etiquetas e capacidades). Não serializa documentos Foundry nem payloads executáveis.
+
+- Componentes e grupos NEXUS continuam usando seus adaptadores nativos de inserção.
+- Outros recursos do catálogo, incluindo documentos Foundry e conteúdos de módulos, podem ser representados como um único Cartão universal no Canvas.
+- A mesma representação pode expor controles nativos de áudio/vídeo ou miniatura de imagem quando o conteúdo e a origem permitem; isso é uma capacidade opcional do cartão, não um tipo de cartão separado.
+- O botão do cartão resolve novamente a referência e usa ações declaradas pelo provedor; documentos Foundry são abertos por suas fichas nativas (Scenes usam a ação nativa de visualização quando disponível).
+- Documentos arrastados do Sidebar/Compêndio para a Biblioteca são adicionados como atalhos por UUID. A referência não duplica o documento e continua sujeita às permissões do Foundry.
+- Arrastar um Cartão universal da Ficha para a Biblioteca salva sua definição como componente NEXUS, preservando a referência e os metadados.
+- A representação é um componente genérico. Não são criadas classes de cartão independentes para Actor, Scene, áudio, imagem ou Item.
