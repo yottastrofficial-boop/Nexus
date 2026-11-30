@@ -1,3 +1,7 @@
+## Preparação da versão 1.0.0.167 — candidata
+
+A candidata reúne correções da Biblioteca e atualização de metadados. O manifesto estável permanece na versão publicada anterior até que a suíte automatizada passe, o ZIP seja construído e o asset oficial seja confirmado pelo workflow. A validação funcional no Foundry VTT 14.360 continua manual; a publicação não promove o checkpoint funcional, que permanece em 1.0.0.70.
+
 ## Versão publicada 1.0.0.166 — Biblioteca e composições
 
 A 1.0.0.166 disponibiliza a nova importação da Biblioteca, cópia independente e referência UUID, organização híbrida, Composições de Conteúdo e o novo fluxo explícito de salvamento da ficha para a Biblioteca.
