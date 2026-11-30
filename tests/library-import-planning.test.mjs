@@ -14,6 +14,8 @@ test("classifica documentos Foundry em destinos canônicos da Biblioteca", () =>
     ["Campanha", "Atores", "Non-Player Characters"]);
   assert.deepEqual(classifyFoundryLibraryDocument({ documentName: "Actor", type: "player-character" }).destinationPath,
     ["Campanha", "Atores", "Player Characters"]);
+  assert.deepEqual(classifyFoundryLibraryDocument({ documentName: "Item", type: "equipment" }).destinationPath,
+    ["Campanha", "Itens"]);
   assert.deepEqual(classifyFoundryLibraryDocument({ documentName: "Scene" }).destinationPath,
     ["Campanha", "Cenas"]);
   assert.deepEqual(classifyFoundryLibraryDocument({ documentName: "JournalEntry" }).destinationPath,
