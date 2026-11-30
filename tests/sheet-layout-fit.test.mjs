@@ -8,33 +8,23 @@ const legacyCss = read("styles/nexus-v1.0.0.css");
 const template = read("templates/actors/actor-sheet.hbs");
 const sheetSource = read("scripts/sheets/actor-sheet-v1.0.0.js");
 
-// --- Pure scale computation -------------------------------------------------
-assert.equal(computeCanvasFitScale({ viewportWidth: 1000, viewportHeight: 1000, canvasWidth: 800, canvasHeight: 800 }), 1, "Nunca amplia o Canvas");
-assert.equal(computeCanvasFitScale({ viewportWidth: 780, viewportHeight: 700, canvasWidth: 800, canvasHeight: 800 }), 0.875, "Reduz pelo eixo mais restritivo");
-assert.equal(computeCanvasFitScale({ viewportWidth: 10, viewportHeight: 10, canvasWidth: 800, canvasHeight: 800 }), 0.25, "Respeita o limite mínimo");
-assert.equal(computeCanvasFitScale({ viewportWidth: 0, viewportHeight: 700, canvasWidth: 800, canvasHeight: 800 }), 1, "Viewport inválido não distorce");
-assert.equal(computeCanvasFitScale({ viewportWidth: 500, viewportHeight: 500, canvasWidth: "x", canvasHeight: 800 }), 1, "Dimensões inválidas não distorcem");
-
-// --- DOM integration with fakes ---------------------------------------------
-const observers = [];
-globalThis.ResizeObserver = class { constructor(cb) { this.cb = cb; this.connected = true; observers.push(this); } observe() {} disconnect() { this.connected = false; } };
-globalThis.getComputedStyle = () => ({ paddingLeft: "10px", paddingRight: "10px", paddingTop: "10px", paddingBottom: "10px" });
+// --- Fixed logical Canvas ---------------------------------------------------
+assert.equal(computeCanvasFitScale({ viewportWidth: 1000, viewportHeight: 1000, canvasWidth: 800, canvasHeight: 800 }), 1);
+assert.equal(computeCanvasFitScale({ viewportWidth: 780, viewportHeight: 700, canvasWidth: 800, canvasHeight: 800 }), 1, "A viewport menor deve gerar rolagem, não escala.");
+assert.equal(computeCanvasFitScale({ viewportWidth: 10, viewportHeight: 10, canvasWidth: 800, canvasHeight: 800 }), 1);
+assert.equal(computeCanvasFitScale({ viewportWidth: 0, viewportHeight: 700, canvasWidth: 800, canvasHeight: 800 }), 1);
 const values = {};
-const canvas = { isConnected: true, dataset: { layoutWidth: "800", layoutHeight: "800" }, style: { setProperty: (key, value) => { values[key] = value; } } };
-const scroller = { clientWidth: 800, clientHeight: 720 };
-const root = { dataset: { mode: "play" }, querySelector: selector => selector === ".nexus-canvas-scroll" ? scroller : selector === ".nexus-canvas" ? canvas : null };
-const cleanup = installCanvasFit(root);
-assert.equal(values["--nexus-fit-scale"], "0.875", "Modo padrão ajusta o Canvas (720-20)/800");
-root.dataset.mode = "appearance"; observers[0].cb();
-assert.equal(values["--nexus-fit-scale"], "1", "Modo Aparência edita em pixels reais");
-root.dataset.mode = "config"; scroller.clientWidth = 1200; scroller.clientHeight = 1200; observers[0].cb();
-assert.equal(values["--nexus-fit-scale"], "1", "Janela grande não reduz");
+const canvas = { style: { setProperty: (key, value) => { values[key] = value; } } };
+const cleanup = installCanvasFit({ querySelector: selector => selector === ".nexus-canvas" ? canvas : null });
+assert.equal(values["--nexus-fit-scale"], "1");
 cleanup();
-assert.equal(observers.every(observer => !observer.connected), true, "A limpeza desconecta os observadores");
-assert.equal(typeof installCanvasFit({ querySelector: () => null }), "function", "Sem DOM, retorna limpeza vazia");
-
-assert.match(sheetSource, /this\._nexusViewportCleanup\?\.\(\);\s*this\._nexusViewportCleanup = installCanvasFit\(form\);/, "A ficha instala o ajuste a cada renderização e libera o anterior");
-assert.match(designCss, /\.nexus-sheet:is\(\[data-mode="play"\], \[data-mode="config"\]\) \.nexus-canvas \{[^}]*scale\(var\(--nexus-fit-scale, 1\)\)/, "O CSS aplica a escala somente nos modos padrão e configuração");
+assert.equal(typeof installCanvasFit({ querySelector: () => null }), "function");
+assert.match(sheetSource, /position: \\{ width: 816, height: 874 \\}/);
+assert.match(sheetSource, /window: \\{ resizable: false \\}/);
+assert.match(sheetSource, /layout\\.width = 800;\\s*layout\\.height = 800;/);
+assert.match(template, /data-layout-width="800" data-layout-height="800" style="width:800px;height:800px;/);
+assert.match(designCss, /nexus-canvas-scroll[\\s\\S]*?padding:8px!important[\\s\\S]*?overflow:auto!important/);
+assert.match(designCss, /nexus-canvas[\\s\\S]*?width:800px!important[\\s\\S]*?height:800px!important[\\s\\S]*?transform:none!important/);
 
 // --- Grid: each mode has exactly one workspace column ------------------------
 const rules = css => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(match => ({ selector: match[1].trim(), body: match[2] }));
