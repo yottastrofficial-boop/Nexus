@@ -1,3 +1,4 @@
+import { createLibraryComposition } from "./library-compositions.js";
 import { DESIGN_PROFILE_SCHEMA_VERSION } from "./design-profile.js";
 
 const MAX_SHARE_CODE_LENGTH = 262144;
@@ -313,7 +314,7 @@ export function parseNexusLayoutShareCode(code, componentTypes = []) {
 }
 
 
-const SHARE_PACKAGE_KINDS = new Set(["component", "group", "layout"]);
+const SHARE_PACKAGE_KINDS = new Set(["component", "group", "layout", "composition"]);
 
 /**
  * Unified, versioned exchange envelope for reusable NEXUS library entries.
@@ -346,11 +347,14 @@ export function createNexusSharePackage(kind, entry, componentTypes = []) {
     const normalized = parseNexusGroupShareCode(createNexusGroupShareCode(group), componentTypes);
     payload = normalized;
     name = normalized.name;
-  } else {
+  } else if (type === "layout") {
     const layout = entry?.layout ?? entry;
     const normalized = parseNexusLayoutShareCode(createNexusLayoutShareCode({ ...sanitizeJsonValue(layout), name }), componentTypes);
     payload = normalized.layout;
     name = normalized.name;
+  } else {
+    payload = createLibraryComposition(entry);
+    name = payload.name.slice(0, 48) || "Composição";
   }
 
   const code = "NEXUS-PACK/1\\n" + JSON.stringify({
@@ -392,8 +396,10 @@ export function parseNexusSharePackage(code, componentTypes = []) {
     payload = { type, label: name, settings: normalized };
   } else if (raw.kind === "group") {
     payload = parseNexusGroupShareCode(createNexusGroupShareCode(raw.payload), componentTypes);
-  } else {
+  } else if (raw.kind === "layout") {
     payload = parseNexusLayoutShareCode(createNexusLayoutShareCode({ ...sanitizeJsonValue(raw.payload), name }), componentTypes).layout;
+  } else {
+    payload = createLibraryComposition(raw.payload);
   }
   return { kind: raw.kind, name, payload };
 }
