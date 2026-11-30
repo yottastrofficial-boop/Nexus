@@ -1,3 +1,12 @@
+## Preparação da 1.0.0.164 — publicação pendente
+
+A versão 1.0.0.164 está em validação como atualização de metadados do pacote Foundry. Não declara novas funcionalidades.
+
+- `system.json` declara 1.0.0.164 e deve apontar para o ZIP dessa versão.
+- `manifest.json` permanece na release estável 1.0.0.163 até CI, empacotamento, publicação e confirmação do asset `nexus.zip`.
+- A primeira execução do workflow falhou em contratos de consistência documental; não publicou a release e não sincronizou o manifesto.
+- A validação funcional no Foundry não é inferida a partir do bump de versão.
+
 ## Estado de distribuição — 1.0.0.163 (publicada)
 
 A versão 1.0.0.163 atualiza os metadados do pacote Foundry e preserva o código funcional já distribuído na 1.0.0.162; não declara funcionalidades novas.
