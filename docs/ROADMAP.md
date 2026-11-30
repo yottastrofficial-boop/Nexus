@@ -1,9 +1,9 @@
-## 1.0.0.170 — Correção do navegador de destino (candidata)
+## 1.0.0.170 — Correção do navegador de destino (publicada)
 
 - Corrige a atualização do caminho no Inspector quando outra pasta é selecionada.
 - Conecta o formulário de nova pasta ao estilo dedicado.
 - Acrescenta contratos de regressão para os dois comportamentos.
-- CI e publicação dependem da aprovação; validação funcional no Foundry VTT 14.360 continua manual.
+- CI aprovada (68/68 arquivos de teste), pacote construído e release publicada: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.170. A validação funcional no Foundry VTT 14.360 continua manual.
 
 ## 1.0.0.169 — Canvas fixo e Biblioteca visual (publicada)
 

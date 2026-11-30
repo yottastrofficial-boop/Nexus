@@ -1,6 +1,6 @@
-## Estado da versão — 1.0.0.170 (correção preparada para publicação)
+## Estado da versão — 1.0.0.170 publicada
 
-A revisão corrige a atualização do caminho selecionado no Inspector do navegador visual de destino e conecta o formulário de nova pasta ao estilo dedicado. A release e o manifesto estável só serão sincronizados após aprovação da CI e confirmação do asset `nexus.zip`. A validação funcional no Foundry VTT 14.360 permanece manual; o checkpoint funcional permanece em 1.0.0.70.
+A revisão corrige a atualização do caminho selecionado no Inspector do navegador visual de destino e conecta o formulário de nova pasta ao estilo dedicado. A CI passou (68/68 arquivos de teste), o pacote `nexus.zip` foi construído e a release/manifesto estável foram publicados e sincronizados: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.170. A validação funcional no Foundry VTT 14.360 permanece manual; o checkpoint funcional permanece em 1.0.0.70.
 
 ## Estado da versão — 1.0.0.167 publicada
 
