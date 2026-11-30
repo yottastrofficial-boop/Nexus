@@ -1,6 +1,6 @@
-**Versão 1.0.0.167** é a candidata de publicação com correções da Biblioteca: remoção segura/reversível de itens externos, restauração de conteúdos padrão, miniaturas no preview e movimentação real para a raiz. A release será disponibilizada após a validação automatizada e a confirmação do pacote. A validação visual e funcional no Foundry VTT 14.360 permanece manual; o checkpoint funcional não é promovido por CI.
+**Versão 1.0.0.168** reúne a unificação dos menus contextuais, melhorias na seleção e organização da Biblioteca e correções na transferência e apresentação de componentes da ficha. A publicação depende da validação automatizada e da confirmação do pacote oficial. A validação funcional no Foundry VTT 14.360 permanece manual; o checkpoint funcional não é promovido por CI.
 
-**Versão 1.0.0.166** é a release estável mais recente do NEXUS, publicada e indicada no manifesto de instalação.
+**Versão 1.0.0.167** é a release estável atualmente indicada no manifesto de instalação.
 
 A atualização integra documentos suportados e recursos da ficha entre Biblioteca, ficha e sidebar por adaptadores tipados, com Cartões Universais para referências e recursos sem inserção nativa. A validação funcional no Foundry VTT 14.360 continua sendo um gate manual e não é inferida a partir do CI.
 
