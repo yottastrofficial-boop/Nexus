@@ -1,4 +1,4 @@
-## Candidata 1.0.0.165 — Actors, Items e Cartões Universais
+## Revisão 1.0.0.165 — Actors, Items e Cartões Universais
 
 `system.json` declara 1.0.0.165. `manifest.json` permanece em 1.0.0.164 até que CI, regressões, pacote ZIP, publicação da release e confirmação do asset `nexus.zip` sejam concluídos pelo workflow oficial.
 
@@ -6,7 +6,7 @@
 - UUIDs e permissões são revalidados no momento da ação; Actor e Item não são convertidos entre si.
 - O filtro de segurança existente para subtipos de Item bloqueados permanece intacto.
 - Foundry VTT 14.360 exige validação funcional manual em mundo descartável; CI não substitui drag-and-drop, permissões, persistência e abertura de fichas no cliente real.
-- O checkpoint funcional não é promovido automaticamente por esta candidata.
+- O checkpoint funcional não é promovido automaticamente por esta revisão.
 
 ## Preparação da 1.0.0.164 — publicação pendente
 
