@@ -2,7 +2,7 @@ const MAX_COMPOSITION_ITEMS = 1000;
 const MAX_COMPOSITION_DEPTH = 12;
 const cleanText = (value, limit = 160) => String(value ?? "").trim().slice(0, limit);
 const cleanPath = value => (Array.isArray(value) ? value : [])
-  .map(segment => cleanText(segment, 80).replace(/[\\/\\u0000-\\u001f]/g, " ").trim())
+  .map(segment => cleanText(segment, 80).replace(/[\\/\u0000-\u001f]/g, " ").trim())
   .filter(Boolean).slice(0, MAX_COMPOSITION_DEPTH);
 
 function cloneJson(value, depth = 0) {
