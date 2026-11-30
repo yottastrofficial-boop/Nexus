@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { saveSheetResourceToLibrary, getLibraryFolderOptions } from "../scripts/core/library-sheet-save.js";
+import { ensureLibraryDefaultFolders } from "../scripts/core/library-preferences.js";
 
 function createUser() {
   const flags = new Map();
@@ -23,7 +24,9 @@ test("salva um componente da ficha com uma única atualização canônica", asyn
   assert.equal(result.saved, 1);
   assert.equal(store.collections.components.length, 1);
   assert.equal(store.collections.components[0].label, "Barra de PV");
-  assert.deepEqual(store.collections.components[0].settings, { text: "PV" });
+  assert.equal(store.collections.components[0].settings.text, "PV");
+  assert.equal(store.collections.components[0].settings.w, 100);
+  assert.equal(store.collections.components[0].settings.h, 100);
   assert.equal(user.getFlag("nexus", "libraryComponents").length, 1);
 });
 
@@ -51,9 +54,9 @@ test("salva grupos e componentes em lote sem alterar a origem da ficha", async (
 
 test("atribui o recurso à pasta escolhida em uma única atualização de preferências", async () => {
   const user = createUser();
-  let preferences = {};
+  let preferences = ensureLibraryDefaultFolders({});
   let writes = 0;
-  const targetFolderId = getLibraryFolderOptions({}).find(option => option.label === "Sistema / Componentes").id;
+  const targetFolderId = getLibraryFolderOptions(preferences).find(option => option.label === "Sistema / Componentes").id;
   const result = await saveSheetResourceToLibrary({
     format: "NEXUS-SHEET-RESOURCE",
     version: 1,
