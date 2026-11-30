@@ -26,8 +26,8 @@ test("pacote de compartilhamento preserva composição e referências", () => {
 });
 
 test("backup completo preserva coleção de composições", () => {
-  const code = createNexusLibraryBackup({ name: "Biblioteca", compositions: [composition] });
-  const parsed = parseNexusLibraryBackup(code);
+  const code = createNexusLibraryBackup({ name: "Biblioteca", compositions: [composition] }, ["text"]);
+  const parsed = parseNexusLibraryBackup(code, ["text"]);
   assert.equal(parsed.collections.compositions.length, 1);
   assert.equal(parsed.collections.compositions[0].name, "Vila de Valdora");
 });
