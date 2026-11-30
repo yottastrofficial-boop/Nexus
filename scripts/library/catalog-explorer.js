@@ -2248,6 +2248,31 @@ export function createLibraryCatalogExplorer({
     dispose,
     getState: () => Object.freeze({ cursor, hasMore, count: currentResources.length }),
     getSelectedResources: () => currentResources.filter(resource => selectedResourceKeys.has(resourceKey(resource))),
+    selectResourceKeys: (keys, { additive = false } = {}) => {
+      const available = new Set(currentResources.map(resourceKey));
+      if (!additive) selectedResourceKeys.clear();
+      for (const key of Array.isArray(keys) ? keys.map(String) : []) {
+        if (available.has(key)) selectedResourceKeys.add(key);
+      }
+      lastSelectedResourceKey = [...selectedResourceKeys].at(-1) ?? "";
+      container.querySelectorAll("[data-library-resource]").forEach(item => {
+        const itemKey = item.closest("[data-library-resource-key]")?.dataset.libraryResourceKey;
+        const active = Boolean(itemKey && selectedResourceKeys.has(itemKey));
+        item.classList.toggle("is-selected", active);
+        item.setAttribute("aria-pressed", String(active));
+      });
+      if (selectedResourceKeys.size === 1) {
+        const resource = currentResources.find(item => selectedResourceKeys.has(resourceKey(item)));
+        if (resource) void renderDetails(resource);
+      } else {
+        detailRequestVersion++;
+        detail.dataset.selectedProvider = "";
+        detail.dataset.selectedResource = "";
+        detail.replaceChildren(makeElement("p", "nexus-library-detail-placeholder",
+          selectedResourceKeys.size ? selectedResourceKeys.size + " selecionado(s)." : "Nenhum recurso selecionado."));
+      }
+      return selectedResourceKeys.size;
+    },
     getSelectedResourceEntries: () => currentResources.filter(resource => selectedResourceKeys.has(resourceKey(resource))).map(resource => {
       const key = resourceKey(resource);
       const card = [...container.querySelectorAll("[data-library-resource-key]")].find(item => item.dataset.libraryResourceKey === key);
