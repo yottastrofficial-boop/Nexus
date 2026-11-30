@@ -1,13 +1,9 @@
 import { createLibraryDefinition } from "./library-models.js";
 import { createNexusSharePackage, parseNexusSharePackage } from "./library-sharing.js";
 import { updateNexusLibraryStore } from "./library-store.js";
-import { assignLibraryEntryFolder, ensureLibraryDefaultFolders, getLibraryFolderIdByPath, normalizeLibraryPreferences } from "./library-preferences.js";
+import { assignLibraryEntryFolder, ensureLibraryDefaultFolders, getLibraryFolderIdByPath } from "./library-preferences.js";
 
 const clean = (value, limit = 160) => String(value ?? "").trim().slice(0, limit);
-const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({
-  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-})[character]);
-
 function getComponentTypeList(componentTypes) {
   if (Array.isArray(componentTypes)) return componentTypes.map(String);
   if (componentTypes && typeof componentTypes === "object") return Object.keys(componentTypes);
@@ -137,63 +133,18 @@ export async function saveSheetResourceToLibrary(payload, {
 }
 
 /** Presents a destination/name preview before committing a sheet-to-Library save. */
-export async function promptSaveSheetResource(payload, {
-  gameRef = globalThis.game,
-  componentTypes,
-  getPreferences,
-  savePreferences
-} = {}) {
-  const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
-  if (typeof DialogV2?.input !== "function" || typeof DialogV2?.confirm !== "function") {
-    throw new Error("Os diálogos do Foundry não estão disponíveis para salvar na Biblioteca.");
-  }
+/** Opens the Library and presents the save workflow inside its own window. */
+export async function promptSaveSheetResource(payload, { gameRef = globalThis.game, componentTypes, getPreferences } = {}) {
   const items = normalizeSheetPayload(payload, componentTypes);
   const preferences = ensureLibraryDefaultFolders(getPreferences?.() ?? gameRef?.user?.getFlag?.("nexus", "libraryPreferences"));
-  const options = getLibraryFolderOptions(preferences);
-  const defaultFolderId = getLibraryFolderIdByPath(preferences, ["Sistema", "Componentes"]);
-  const defaultFolder = options.some(option => option.id === defaultFolderId) ? defaultFolderId : "";
+  const initialFolderId = getLibraryFolderIdByPath(preferences, ["Sistema", "Componentes"]);
   const initialName = items.length === 1 ? String(items[0].entry.label ?? items[0].entry.name ?? "") : "Seleção da ficha";
-  const optionMarkup = options.map(option =>
-    '<option value="' + escapeHtml(option.id) + '"' + (option.id === defaultFolder ? " selected" : "") + '>' +
-    escapeHtml(option.label) + '</option>'
-  ).join("");
-  const selection = await DialogV2.input({
-    window: { title: "Salvar na Biblioteca" },
-    content:
-      '<label class="nexus-library-dialog-field">Nome' +
-      '<input type="text" name="name" maxlength="120" value="' + escapeHtml(initialName) + '"></label>' +
-      '<label class="nexus-library-dialog-field">Pasta de destino' +
-      '<select name="folderId">' + optionMarkup + '</select></label>',
-    ok: { label: "Pré-visualizar" },
-    rejectClose: false
-  });
-  if (!selection) return null;
-  const targetName = clean(selection.name, 120) || initialName;
-  const targetFolderId = clean(selection.folderId, 64);
-  const folderLabel = options.find(option => option.id === targetFolderId)?.label ?? "Pasta padrão da Biblioteca";
-  const summary = items.map(item =>
-    '<li><strong>' + escapeHtml(item.entry.label ?? item.entry.name) + '</strong> — ' +
-    (item.collection === "groups" ? "Grupo do Canvas" : "Componente reutilizável") + '</li>'
-  ).join("");
-  const accepted = await DialogV2.confirm({
-    window: { title: "Confirmar salvamento" },
-    content:
-      '<p>O conteúdo será salvo como definição reutilizável. A instância atual da ficha não será alterada.</p>' +
-      '<p><strong>Destino:</strong> ' + escapeHtml(folderLabel) + '</p>' +
-      '<ul>' + summary + '</ul>',
-    yes: { label: "Salvar na Biblioteca" },
-    no: { label: "Cancelar" },
-    rejectClose: false
-  });
-  if (!accepted) return null;
-  const result = await saveSheetResourceToLibrary(payload, {
-    user: gameRef?.user,
-    componentTypes,
-    folderId: targetFolderId,
-    name: targetName,
-    savePreferences
-  });
-  globalThis.ui?.notifications?.info?.(result.saved + " recurso(s) salvo(s) na Biblioteca.");
-  for (const warning of result.warnings) globalThis.ui?.notifications?.warn?.(warning);
+  const library = gameRef?.nexus?.library;
+  if (typeof library?.open !== "function") throw new Error("A janela da Biblioteca não está disponível para salvar este recurso.");
+  const application = await library.open();
+  if (typeof application?.openOperation !== "function") throw new Error("A Biblioteca não oferece o fluxo visual de salvamento nesta versão.");
+  const result = await application.openOperation({ type: "save", payload, componentTypes, initialFolderId, initialName });
+  if (!result) return null;
+  await application.render?.({ force: true });
   return result;
 }
