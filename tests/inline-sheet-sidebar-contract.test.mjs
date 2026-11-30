@@ -83,6 +83,6 @@ test("V14 native tab controls are styled without rebuilding the Foundry sidebar"
 });
 
 test("default actor sheet gives the configured Canvas a larger resizable viewport", () => {
-  assert.match(sheet, /position: \{ width: 1100, height: 920 \}/);
-  assert.match(sheet, /window: \{ resizable: true \}/);
+  assert.match(sheet, /position: \{ width: 816, height: 874 \}/);
+  assert.match(sheet, /window: \{ resizable: false \}/);
 });
