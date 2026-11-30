@@ -53,3 +53,24 @@ test("drag payload rejects prototype keys and missing component IDs", () => {
   }), /chave proibida/i);
   assert.equal(createSheetLibraryDragPayload({ layout: { components: [] }, componentId: "missing", componentTypes: types }), null);
 });
+
+test("resource bar drag preserves binding paths, icon and presentation settings", () => {
+  const settings = {
+    currentPath: "resources.pv.value",
+    maxPath: "resources.pv.max",
+    sheetContent1: "Vitalidade",
+    sheetContent2: "identity.token.img",
+    sheetColor: "#d94b4b",
+    sheetTrackColor: "#101820",
+    sheetOrientation: "vertical",
+    w: 220,
+    h: 180
+  };
+  const payload = createSheetLibraryDragPayload({
+    layout: { components: [{ id: "resource-1", type: "sheet-resource", x: 10, y: 20, ...settings }] },
+    componentId: "resource-1",
+    componentTypes: { "sheet-resource": { label: "Indicador de recurso" } }
+  });
+  assert.equal(payload.items[0].type, "sheet-resource");
+  assert.deepEqual(payload.items[0].settings, settings);
+});
