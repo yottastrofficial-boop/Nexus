@@ -1,3 +1,13 @@
+## Candidata 1.0.0.165 — Actors, Items e Cartões Universais
+
+`system.json` declara 1.0.0.165 para a revisão de integração tipada. `manifest.json` permanece na versão estável 1.0.0.164 até que CI, regressões, pacote ZIP, publicação da release e confirmação do asset `nexus.zip` sejam concluídos pelo workflow oficial.
+
+- A implementação usa referências UUID e revalida permissões na hora da ação; não serializa documentos Foundry completos em cartões.
+- A compatibilidade de tipo é validada antes de importar para a sidebar; Actor e Item não são convertidos entre si.
+- O subtipo de Item bloqueado pelo filtro existente do Document Bridge continua indisponível.
+- Foundry VTT 14.360 exige validação funcional manual em mundo descartável; CI não substitui drag-and-drop, permissões, persistência e abertura de fichas no cliente real.
+- O checkpoint funcional não é promovido automaticamente por esta candidata.
+
 ## Versão em revisão — 1.0.0.162
 
 A versão em revisão adiciona o registro modular da Biblioteca, tipos de cards namespaced/versionados, providers, adaptadores, pastas de módulo e transferência bidirecional de componentes/grupos entre Biblioteca e ficha. Os payloads importados continuam sendo dados inertes e passam por validação.
