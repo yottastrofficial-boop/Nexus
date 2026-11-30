@@ -73,8 +73,6 @@ export function activateActorSheetResourceListeners(sheet, html, dependencies) {
         trackColor: component.sheetTrackColor ?? "#080d14",
         orientation: component.sheetOrientation ?? "horizontal"
       });
-      const values = card.querySelector(".nexus-sheet-resource-values");
-      if (values && !values.querySelector("input")) values.textContent = value + " / " + max;
     }
   });
 
