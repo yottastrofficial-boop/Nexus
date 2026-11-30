@@ -261,8 +261,8 @@ assert.match(styles, /--nexus-library-inspector-width/,
   "The Inspector width should be controlled by a user-adjustable CSS variable.");
 assert.match(styles, /--nexus-library-navigation-width: 200px/);
 assert.match(styles, /--nexus-library-inspector-width: 200px/);
-assert.match(libraryApplication, /_libraryPanelSizes \\?\\?= \\{ navigation: 200, inspector: 200 \\}/);
-assert.match(libraryApplication, /openOperation\\(options = \\{\\}\\)/);
+assert.match(libraryApplication, /_libraryPanelSizes \?\?= \{ navigation: 200, inspector: 200 \}/);
+assert.match(libraryApplication, /openOperation\\(options = \{\}\\)/);
 assert.doesNotMatch(libraryApplication, /chooseLibraryFolderDestination/);
 console.log("NEXUS browser-style Library shell contract: OK");
 
