@@ -56,15 +56,15 @@ assert.ok(catalogExplorer.includes("libraryFolderId: currentFolder") && resource
   "Module resources must be able to target a canonical Library folder by stable ID.");
 assert.ok(!libraryPreferences.includes('["sistema-mais", "Sistema +", [') && !libraryPreferences.includes('["atores-recursos-visuais", "Recursos visuais", []]'),
   "Sistema + and Actor visual assets must not be seeded as default folders.");
-assert.ok(libraryPreferences.includes("if (folder.isDefault) throw new Error") &&
+assert.ok(libraryPreferences.includes("if (folder.isDefault && !allowDefault) throw new Error") &&
   libraryPreferences.includes("removeLibraryResourceReferences"),
-  "Default folders must be protected in the preference layer and resource deletion must clean all references.");
+  "Default folders require explicit deletion authorization and resource deletion must clean all references.");
 assert.ok(catalogExplorer.includes("nexus-library-shortcut-badge") &&
   catalogExplorer.includes('fa-solid fa-arrow-up-right-from-square') &&
   !libraryTemplate.includes("data-library-app-shortcuts") &&
   !libraryTemplate.includes(">Atalhos</div>") &&
   !catalogExplorer.includes("nexus-library-shortcut-remove") &&
-  libraryApplication.includes("Remover atalho") &&
+  libraryApplication.includes('label: "Excluir"') &&
   libraryApplication.includes("removeLibraryShortcut"),
   "Shortcuts must appear as ordinary root/folder cards with a compact arrow and remain removable without deleting their source.");
 assert.ok(catalogExplorer.includes("getSelectedResources") && libraryApplication.includes("getSelectedResourceEntries") &&
