@@ -6,6 +6,7 @@ const cleanSegment = value => String(value ?? "").replace(/[\\/\u0000-\u001f]/g,
 
 const DOCUMENT_DESTINATIONS = Object.freeze({
   Actor: Object.freeze(["Campanha", "Atores"]),
+  Item: Object.freeze(["Campanha", "Itens"]),
   Scene: Object.freeze(["Campanha", "Cenas"]),
   JournalEntry: Object.freeze(["Campanha", "Registros", "Diários"]),
   Macro: Object.freeze(["Campanha", "Outros", "Macros"]),
