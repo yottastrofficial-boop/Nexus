@@ -60,7 +60,7 @@ function normalizeLibraryFolderAppearance(raw) {
 }
 
 export function createEmptyLibraryPreferences() {
-  return { schemaVersion: 5, baseTaxonomyVersion: 0, baseFoldersInitialized: false, folders: [], assignments: {}, favorites: [], recent: [], collections: [], shortcuts: [], collapsedFolders: [] };
+  return { schemaVersion: 5, baseTaxonomyVersion: 0, baseFoldersInitialized: false, folders: [], assignments: {}, favorites: [], recent: [], collections: [], shortcuts: [], collapsedFolders: [], hiddenResourceKeys: [] };
 }
 
 export function normalizeLibraryPreferences(raw = {}) {
@@ -72,6 +72,7 @@ export function normalizeLibraryPreferences(raw = {}) {
   const recent = Array.isArray(source.recent) ? source.recent : [];
   const collections = Array.isArray(source.collections) ? source.collections : [];
   const shortcuts = Array.isArray(source.shortcuts) ? source.shortcuts : [];
+  const hiddenResourceKeys = Array.isArray(source.hiddenResourceKeys) ? source.hiddenResourceKeys : [];
   const folders = [...new Map(rawFolders.map(folder => {
     const id = cleanText(folder?.id, 64);
     return [id, id ? {
@@ -112,6 +113,7 @@ export function normalizeLibraryPreferences(raw = {}) {
       .map(([key, value]) => [key, cleanText(value, 64)])),
     favorites: [...new Set(favorites.filter(value => typeof value === "string" && value.length <= 160))].slice(0, MAX_FAVORITES),
     recent: [...new Set(recent.filter(value => typeof value === "string" && value.length <= 160))].slice(0, MAX_RECENT),
+    hiddenResourceKeys: [...new Set(hiddenResourceKeys.filter(value => typeof value === "string" && value.length <= 160))].slice(0, 1000),
     collections: [...new Map(collections.map(collection => {
       const id = cleanText(collection?.id, 64);
       if (!id) return [null, null];
