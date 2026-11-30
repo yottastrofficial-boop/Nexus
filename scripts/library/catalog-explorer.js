@@ -20,7 +20,7 @@ const LIBRARY_FOLDER_ICON_CLASSES = Object.freeze({
   archive: "fa-solid fa-box-archive", star: "fa-solid fa-star"
 });
 
-const LEGACY_COLLECTIONS = new Set(["components", "groups", "layouts", "templates", "assets", "media", "themes", "styles", "properties", "rules", "behaviors", "flows", "functions", "world-flows"]);
+const LEGACY_COLLECTIONS = new Set(["components", "groups", "compositions", "layouts", "templates", "assets", "media", "themes", "styles", "properties", "rules", "behaviors", "flows", "functions", "world-flows"]);
 
 export function cloneLibraryPageForFiltering(page) {
   // Providers return immutable snapshots. The Explorer applies local folder
@@ -268,6 +268,7 @@ function makeElement(tag, className, content = "") {
 const LIBRARY_RESOURCE_ICONS = Object.freeze({
   component: "fa-solid fa-puzzle-piece",
   composition: "fa-solid fa-layer-group",
+  group: "fa-solid fa-object-group",
   layout: "fa-solid fa-table-columns",
   template: "fa-solid fa-file-lines",
   asset: "fa-solid fa-cube",
