@@ -3292,7 +3292,18 @@ html.nexus-design-system .nexus-library-application .nexus-library-generic-resou
   padding: 4px 0;
   text-align: center;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-generic-resource-preview-visual {
+html.nexus-design-system .nexus-library-application .nexus-library-resource-preview-thumbnail {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 6px;
+}
+.nexus-library-generic-resource-preview-visual[data-thumbnail-state="loaded"] > i {
+  display: none;
+}
+.nexus-library-generic-resource-preview-visual {
   position: relative;
   display: grid;
   place-items: center;
