@@ -1,4 +1,4 @@
-import { createLibraryFolder, getLibraryFolderIdByPath, normalizeLibraryPreferences } from "./library-preferences.js";
+import { createLibraryFolder, ensureLibraryDefaultFolders, getLibraryFolderIdByPath, normalizeLibraryPreferences } from "./library-preferences.js";
 
 const MAX_PATH_DEPTH = 12;
 const MAX_IMPORT_ITEMS = 2000;
@@ -141,7 +141,7 @@ export function buildFoundryLibraryImportPreview({ documents = [], folders = [],
 
 /** Creates/reuses logical Library folders without changing any physical Foundry folder. */
 export function ensureLibraryFolderPath(rawPreferences, path, { createId } = {}) {
-  const preferences = normalizeLibraryPreferences(rawPreferences);
+  const preferences = ensureLibraryDefaultFolders(rawPreferences);
   const segments = (Array.isArray(path) ? path : String(path ?? "").split(/[\\/›>]/))
     .map(cleanSegment).filter(Boolean).slice(0, MAX_PATH_DEPTH);
   if (!segments.length) throw new Error("O destino da Biblioteca não possui um caminho válido.");
