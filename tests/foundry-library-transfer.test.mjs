@@ -1,0 +1,148 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  getFoundryLibraryImportSources,
+  registerFoundryLibraryTransferAdapters
+} from "../scripts/core/foundry-library-transfer.js";
+
+function createRegistry() {
+  const adapters = {};
+  return {
+    adapters,
+    registerSource(adapter) { adapters.source = adapter; return () => delete adapters.source; },
+    registerDestination(adapter) { adapters.destination = adapter; return () => delete adapters.destination; }
+  };
+}
+
+function createWorld() {
+  const actorFolder = { id: "folder-npc", name: "NPCs", type: "Actor", folder: null };
+  const actor = {
+    id: "actor-1", uuid: "Actor.actor-1", documentName: "Actor", type: "npc",
+    name: "Guarda da Vila", folder: actorFolder
+  };
+  const created = {
+    id: "copy-1", uuid: "Compendium.world.nexus-library-actors.Actor.copy-1",
+    documentName: "Actor", type: "npc", name: actor.name, pack: "world.nexus-library-actors",
+    update: async data => { created.flags = data; return created; }
+  };
+  const pack = {
+    collection: "world.nexus-library-actors",
+    documentName: "Actor",
+    title: "NEXUS · Biblioteca · Actor",
+    locked: false,
+    testUserPermission: () => true,
+    getIndex: async () => [],
+    importDocument: async () => created,
+    getDocument: async () => created,
+    configure: async () => {}
+  };
+  const gameRef = {
+    user: { isGM: false },
+    system: { id: "nexus" },
+    folders: new Map([[actorFolder.id, actorFolder]]),
+    actors: new Map([[actor.id, actor]]),
+    packs: new Map([[pack.collection, pack]])
+  };
+  const documentBridge = {
+    reference: document => ({ uuid: document.uuid }),
+    resolve: async ({ uuid }) => uuid === actor.uuid ? actor : null
+  };
+  return { gameRef, documentBridge, actor, created };
+}
+
+test("lista pastas do mundo e compêndios acessíveis como origens", () => {
+  const { gameRef } = createWorld();
+  gameRef.packs.set("module.sample.actors", {
+    collection: "module.sample.actors", documentName: "Actor", visible: true,
+    title: "Atores de exemplo", metadata: { label: "Atores de exemplo" },
+    testUserPermission: () => true
+  });
+  const sources = getFoundryLibraryImportSources({ gameRef });
+  assert.equal(sources.length, 2);
+  assert.ok(sources.some(source => source.sourceType === "world-folder" && source.sourceId === "folder-npc"));
+  assert.ok(sources.some(source => source.sourceType === "compendium" && source.sourceId === "module.sample.actors"));
+});
+
+test("origem de pasta gera pacote tipado sem copiar documentos na prévia", async () => {
+  const { gameRef, documentBridge, actor } = createWorld();
+  const registry = createRegistry();
+  registerFoundryLibraryTransferAdapters({
+    transferRegistry: registry,
+    gameRef,
+    documentBridge,
+    savePreferences: async updater => updater({})
+  });
+  const transfer = await registry.adapters.source.read({
+    sourceType: "world-folder",
+    sourceId: "folder-npc",
+    mode: "reference"
+  });
+  assert.equal(transfer.items.length, 1);
+  assert.equal(transfer.items[0].data.uuid, actor.uuid);
+  assert.deepEqual(transfer.items[0].data.folderPath, ["NPCs"]);
+  assert.equal(transfer.metadata.mode, "reference");
+});
+
+test("prévia apresenta taxonomia e subpastas preservadas", async () => {
+  const { gameRef, documentBridge } = createWorld();
+  const registry = createRegistry();
+  registerFoundryLibraryTransferAdapters({
+    transferRegistry: registry, gameRef, documentBridge,
+    savePreferences: async updater => updater({})
+  });
+  const transfer = await registry.adapters.source.read({
+    sourceType: "world-folder", sourceId: "folder-npc", mode: "reference"
+  });
+  const preview = await registry.adapters.destination.preview(transfer.items, {
+    metadata: transfer.metadata
+  });
+  assert.equal(preview.total, 1);
+  assert.equal(preview.items[0].destinationLabel,
+    "Campanha / Atores / Non-Player Characters / NPCs");
+});
+
+test("referência adiciona atalho UUID sem criar cópia no mundo", async () => {
+  const { gameRef, documentBridge, actor } = createWorld();
+  const registry = createRegistry();
+  let preferences = {};
+  registerFoundryLibraryTransferAdapters({
+    transferRegistry: registry, gameRef, documentBridge,
+    savePreferences: async updater => { preferences = updater(preferences); return preferences; }
+  });
+  const transfer = await registry.adapters.source.read({
+    sourceType: "world-folder", sourceId: "folder-npc", mode: "reference"
+  });
+  const preview = await registry.adapters.destination.preview(transfer.items, {
+    metadata: transfer.metadata
+  });
+  const result = await registry.adapters.destination.commit(preview, transfer.items, {
+    metadata: transfer.metadata
+  });
+  assert.equal(result.imported, 1);
+  assert.equal(preferences.shortcuts.length, 1);
+  assert.equal(preferences.shortcuts[0].reference.id, actor.uuid);
+  assert.equal(actor.uuid, "Actor.actor-1");
+});
+
+test("cópia independente usa compêndio gerenciado e preserva a origem", async () => {
+  const { gameRef, documentBridge, actor, created } = createWorld();
+  const registry = createRegistry();
+  let preferences = {};
+  registerFoundryLibraryTransferAdapters({
+    transferRegistry: registry, gameRef, documentBridge,
+    savePreferences: async updater => { preferences = updater(preferences); return preferences; }
+  });
+  const transfer = await registry.adapters.source.read({
+    sourceType: "world-folder", sourceId: "folder-npc", mode: "copy"
+  });
+  const preview = await registry.adapters.destination.preview(transfer.items, {
+    metadata: transfer.metadata
+  });
+  const result = await registry.adapters.destination.commit(preview, transfer.items, {
+    metadata: transfer.metadata
+  });
+  assert.equal(result.imported, 1);
+  assert.equal(preferences.shortcuts[0].reference.id, created.uuid);
+  assert.equal(actor.uuid, "Actor.actor-1");
+  assert.equal(created.flags["flags.nexus.libraryImport.sourceUuid"], actor.uuid);
+});
