@@ -204,12 +204,15 @@ Hooks.once("init", () => {
     if (current?.rendered) {
       current.setContext(context);
       const rendered = current.render({ force: true });
-      current.bringToTop?.();
+      current.bringToFront?.();
       return Promise.resolve(rendered).then(() => current);
     }
     const application = new LibraryApplication().setContext(context);
     game.nexus.library.application = application;
-    return Promise.resolve(application.render({ force: true })).then(() => application);
+    return Promise.resolve(application.render({ force: true })).then(() => {
+      application.bringToFront?.();
+      return application;
+    });
   };
   if (typeof game.settings?.registerMenu === "function" && !game.settings.menus?.has?.("nexus.universalLibrary")) {
     game.settings.registerMenu("nexus", "universalLibrary", {
