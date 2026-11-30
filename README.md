@@ -1,10 +1,12 @@
-## Atualização publicada — 1.0.0.163
+## Preparação para publicação — 1.0.0.164
 
-**Versão 1.0.0.163** é a release estável publicada e sincronizada com o manifesto de instalação. O código funcional preserva a base distribuída na 1.0.0.162; esta atualização altera os metadados de versão, sem declarar novas funcionalidades.
+**Versão 1.0.0.164** é a versão candidata da `main` após a atualização de metadados. Esta revisão não declara novos recursos. O workflow oficial está validando o pacote; a publicação só ocorrerá após a suíte, o ZIP e o asset serem confirmados.
 
-O `system.json` e o `manifest.json` declaram 1.0.0.163 e apontam para `https://github.com/yottastrofficial-boop/Nexus/releases/download/v1.0.0.163/nexus.zip`. O workflow oficial aprovou a validação, construiu o pacote, publicou a release e confirmou o asset `nexus.zip`.
+## Última versão estável — 1.0.0.163
 
-A compatibilidade declarada permanece Foundry VTT 14, build 360. A validação funcional no cliente real foi confirmada pelo responsável do projeto; o último checkpoint funcional registrado permanece em 1.0.0.70.
+**Versão 1.0.0.163** é a release estável publicada e sincronizada com o manifesto de instalação. O `manifest.json` permanece nessa versão até que a 1.0.0.164 seja validada e publicada. O pacote estável contém a base funcional distribuída na 1.0.0.162.
+
+A compatibilidade declarada é Foundry VTT 14, build 360. A validação funcional no cliente real e o checkpoint registrado devem ser tratados conforme a política de estabilidade do projeto.
 
 ## Atualização publicada — 1.0.0.162
 
