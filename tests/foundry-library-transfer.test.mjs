@@ -58,7 +58,7 @@ test("lista pastas do mundo e compêndios acessíveis como origens", () => {
     testUserPermission: () => true
   });
   const sources = getFoundryLibraryImportSources({ gameRef });
-  assert.equal(sources.length, 2);
+  assert.equal(sources.length, 3);
   assert.ok(sources.some(source => source.sourceType === "world-folder" && source.sourceId === "folder-npc"));
   assert.ok(sources.some(source => source.sourceType === "compendium" && source.sourceId === "module.sample.actors"));
 });
