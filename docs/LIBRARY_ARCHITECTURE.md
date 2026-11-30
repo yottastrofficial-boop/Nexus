@@ -189,3 +189,13 @@ A Biblioteca permite operações de explorador sobre pastas pessoais e recursos 
 ## Semântica de pastas (taxonomia v5)
 
 A Biblioteca segue o modelo de explorador: ao abrir uma pasta, lista somente recursos cuja atribuição pessoal aponta diretamente para o ID dessa pasta, além das subpastas imediatas. Não agrega itens de descendentes nos ancestrais. A localização mostrada no Inspector é calculada a partir de `preferences.assignments` e da hierarquia `parentId`; metadados de pasta da origem são apresentados separadamente.
+
+
+## Integração tipada de Actors e Items — candidata 1.0.0.165
+
+Actors e Items nativos do Foundry são recursos de primeira classe do catálogo, identificados por UUID e resolvidos sob demanda pelo Foundry Document Bridge. A Biblioteca não mantém cópias paralelas desses documentos: atalhos e cartões guardam referências e metadados seguros.
+
+O Canvas utiliza o componente único `universal-card` para documentos e recursos sem inserção nativa. O cartão pode apresentar título, contexto, descrição, miniatura/ícone e capacidades declaradas, mas não guarda snapshots completos do Actor/Item nem executa payloads importados. Componentes e grupos NEXUS continuam utilizando seus fluxos nativos de inserção.
+
+A sidebar usa adaptadores por tipo. Um Actor só pode ser importado na coleção Atores; um Item só pode ser importado na coleção Itens. A compatibilidade do lote é validada antes de qualquer gravação. Documentos de compêndio usam a API de importação nativa; documentos do mundo são copiados sem o ID original e sem a pasta de origem. A resolução por UUID revalida permissões no momento da ação.
+

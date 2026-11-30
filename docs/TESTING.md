@@ -139,3 +139,24 @@ Executar em mundo descartável, GM, Foundry VTT 14; não considerar a suíte aut
 - [ ] Confirmar que a árvore inicia recolhida e que cada pasta pode ser expandida individualmente, sem controles globais de expandir/recolher.
 - [ ] Confirmar que a borda existe somente no contêiner da pesquisa, não no input, incluindo foco e foco visível.
 - [ ] Abrir o Estúdio de Aparência pelo submenu nativo e confirmar que não ocorre o erro de opções congeladas/minWidth.
+
+
+## Actors, Items e Cartões Universais — candidata 1.0.0.165
+
+Executar em mundo descartável, sessão GM, Foundry VTT 14 build 360. Não usar a campanha principal.
+
+- [ ] Arrastar um Actor do diretório nativo para a Biblioteca; deve criar atalho UUID sem duplicar o documento.
+- [ ] Arrastar um Item do diretório nativo para a Biblioteca; deve criar atalho UUID e preservar o subtipo.
+- [ ] Arrastar Actor e Item da Biblioteca para a ficha; cada um deve virar Cartão universal com tipo, UUID, nome e miniatura corretos.
+- [ ] Arrastar Actor e Item do Foundry para a ficha; deve produzir o mesmo Cartão universal, sem serializar o documento inteiro.
+- [ ] Arrastar Cartão universal da ficha para a Biblioteca e de volta; referência e metadados devem permanecer.
+- [ ] Arrastar Actor para a aba Itens e Item para a aba Atores; ambos devem ser recusados sem criar documentos.
+- [ ] Arrastar Actor para Atores e Item para Itens; deve criar cópias com novos IDs e preservar dados, imagem e subtipo.
+- [ ] Repetir a importação com documentos de compêndio; deve usar a API nativa de importação do Foundry.
+- [ ] Testar um lote com tipos misturados; o lote inteiro deve ser recusado antes de qualquer gravação.
+- [ ] Revogar/perder acesso ao documento de origem e tentar abrir o cartão; deve informar indisponibilidade, sem revelar snapshot antigo.
+- [ ] Confirmar que componentes e grupos NEXUS continuam sendo inseridos pelo fluxo nativo, não como cartões universais.
+- [ ] Confirmar que itens bloqueados pelo filtro de segurança existente continuam indisponíveis.
+- [ ] Conferir console, persistência e remoção dos recursos temporários ao final.
+
+**Gate:** CI aprovado não substitui estes testes no Foundry real. Registrar resultado, versão do Foundry/NEXUS e evidências de cada falha.

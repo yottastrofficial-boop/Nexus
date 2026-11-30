@@ -1,3 +1,9 @@
+## Estado da candidata — 1.0.0.165
+
+A candidata concentra a integração prática em Actors e Items e usa Cartões Universais para representar recursos sem inserção nativa. A Biblioteca continua com catálogo único; a ficha e a sidebar usam adaptadores tipados. Documentos são referenciados por UUID, resolvidos novamente na ação e nunca serializados integralmente nos cartões. A validação funcional no Foundry VTT 14.360 continua pendente.
+
+`system.json` declara 1.0.0.165. `manifest.json` permanece em 1.0.0.164 até CI, pacote e publicação oficial.
+
 ## Estado da versão — 1.0.0.164 em validação
 
 A `main` está preparando a versão de pacote 1.0.0.164 como atualização de metadados, sem declarar novos recursos. `system.json` identifica a candidata; `manifest.json` permanece na versão estável 1.0.0.163 até a validação automatizada, a construção do ZIP e a confirmação do asset oficial.

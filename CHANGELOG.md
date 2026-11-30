@@ -1,3 +1,12 @@
+## 1.0.0.165 — Actors, Items e Cartões Universais
+
+- Integra documentos Actor e Item entre Biblioteca, ficha e sidebar por adaptadores tipados.
+- Usa uma representação universal de cartão para referências de documentos e recursos sem inserção nativa.
+- Preserva UUIDs, subtipos e metadados; cópias de documentos do mundo recebem novos IDs, enquanto compêndios usam a API nativa do Foundry.
+- Adiciona testes de regressão para cópia/importação de Items, cartões tipados e rejeição de destinos incompatíveis.
+- `system.json` declara 1.0.0.165; `manifest.json` permanece na versão estável 1.0.0.164 até a publicação oficial.
+- A validação funcional no Foundry VTT 14.360 permanece obrigatória.
+
 ## 1.0.0.164 — Atualização de metadados do pacote
 
 - Atualiza a versão do pacote Foundry para 1.0.0.164, preservando a base funcional atual; não declara novos recursos.

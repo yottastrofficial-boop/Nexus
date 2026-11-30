@@ -1,3 +1,12 @@
+## 1.0.0.165 — Actors, Items e Cartões Universais (candidata)
+
+- Integra Actors e Items entre Biblioteca, ficha e sidebar nativa por transferências tipadas.
+- Representa referências de documentos e recursos sem inserção nativa pelo mesmo componente universal.
+- Preserva subtipos e dados de Item; importa compêndios pela API nativa e copia documentos do mundo com novo ID.
+- Rejeita destinos incompatíveis antes de qualquer gravação e mantém recursos não documentais fora de diretórios nativos.
+- Adiciona testes automatizados de regressão para Items e cartões tipados.
+- CI, empacotamento e validação real no Foundry VTT 14.360 são gates; manifesto estável permanece em 1.0.0.164.
+
 ## 1.0.0.164 — Preparação da publicação (em validação)
 
 - Atualiza os metadados do pacote para 1.0.0.164, sem declarar funcionalidades novas.

@@ -1,3 +1,13 @@
+## Estado de distribuição — 1.0.0.165 (publicação autorizada)
+
+`system.json` declara 1.0.0.165. O workflow oficial valida CI e regressões, constrói o pacote, publica a release, confirma o asset `nexus.zip` e sincroniza `manifest.json` e `system.json` somente após a confirmação do pacote.
+
+- Cartões guardam referências estáveis e metadados seguros, não snapshots completos nem código executável.
+- UUIDs e permissões são revalidados no momento da ação; Actor e Item não são convertidos entre si.
+- O filtro de segurança existente para subtipos de Item bloqueados permanece intacto.
+- Foundry VTT 14.360 exige validação funcional manual em mundo descartável; CI não substitui drag-and-drop, permissões, persistência e abertura de fichas no cliente real.
+- O checkpoint funcional não é promovido automaticamente por esta revisão.
+
 ## Preparação da 1.0.0.164 — publicação pendente
 
 A versão 1.0.0.164 está em validação como atualização de metadados do pacote Foundry. Não declara novas funcionalidades.

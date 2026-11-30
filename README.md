@@ -1,10 +1,10 @@
-## Preparação para publicação — 1.0.0.164
+**Versão 1.0.0.165** é a release estável mais recente do NEXUS, publicada e indicada no manifesto de instalação.
 
-**Versão 1.0.0.164** é a versão candidata da `main` após a atualização de metadados. Esta revisão não declara novos recursos. O workflow oficial está validando o pacote; a publicação só ocorrerá após a suíte, o ZIP e o asset serem confirmados.
+A atualização integra Actors e Items entre Biblioteca, ficha e sidebar por adaptadores tipados, com Cartões Universais para referências e recursos sem inserção nativa. A validação funcional no Foundry VTT 14.360 continua sendo um gate manual e não é inferida a partir do CI.
 
-## Última versão estável — 1.0.0.163
+## Versão estável anterior — 1.0.0.164
 
-**Versão 1.0.0.163** é a release estável publicada e sincronizada com o manifesto de instalação. O `manifest.json` permanece nessa versão até que a 1.0.0.164 seja validada e publicada. O pacote estável contém a base funcional distribuída na 1.0.0.162.
+A release 1.0.0.164 foi substituída pela versão 1.0.0.165. Consulte o changelog para o histórico.
 
 A compatibilidade declarada é Foundry VTT 14, build 360. A validação funcional no cliente real e o checkpoint registrado devem ser tratados conforme a política de estabilidade do projeto.
 
