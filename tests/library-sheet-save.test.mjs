@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { saveSheetResourceToLibrary, getLibraryFolderOptions } from "../scripts/core/library-sheet-save.js";
+import { saveSheetResourceToLibrary, getLibraryFolderOptions, promptSaveSheetResource } from "../scripts/core/library-sheet-save.js";
 import { ensureLibraryDefaultFolders } from "../scripts/core/library-preferences.js";
 
 function createUser() {
@@ -114,4 +114,21 @@ test("salva a definição de uma barra de recurso sem perder caminhos e aparênc
   }
   assert.equal(definition.settings.w, 100);
   assert.equal(definition.settings.h, 100);
+});
+
+test("o salvamento da ficha abre a Biblioteca e delega a interface de destino a ela", async () => {
+  let received = null, rendered = false;
+  const application = {
+    async openOperation(options) { received = options; return { saved: 1, items: [] }; },
+    async render() { rendered = true; }
+  };
+  const gameRef = { user: { getFlag: () => ({}) }, nexus: { library: { open: async () => application } } };
+  const payload = { format: "NEXUS-SHEET-RESOURCE", version: 1,
+    items: [{ kind: "component", name: "PV", type: "text", settings: {} }] };
+  const result = await promptSaveSheetResource(payload, { gameRef, componentTypes: ["text"], getPreferences: () => ({}) });
+  assert.equal(result.saved, 1);
+  assert.equal(received.type, "save");
+  assert.equal(received.initialName, "PV");
+  assert.equal(received.payload, payload);
+  assert.equal(rendered, true);
 });
