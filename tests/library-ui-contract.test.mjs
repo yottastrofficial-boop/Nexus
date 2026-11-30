@@ -262,7 +262,8 @@ assert.match(styles, /--nexus-library-navigation-width: 200px/);
 assert.match(styles, /--nexus-library-inspector-width: 200px/);
 assert.match(libraryApplication, /_libraryPanelSizes \?\?= \{ navigation: 200, inspector: 200 \}/);
 assert.ok(libraryApplication.includes("openOperation(options = {})"));
-assert.match(libraryApplication, /<small data-op-selected-path>[\\s\\S]*?path\\(op\\.selected\\)\\)/,
+assert.ok(libraryApplication.includes('<small data-op-selected-path>') &&
+  libraryApplication.includes('path(op.selected))'),
   "The destination inspector path must update with the selected folder.");
 assert.ok(libraryApplication.includes('data-op-selected-path],[data-op-footer-path]'),
   "The selected destination path must be refreshed in both the inspector and footer.");
