@@ -112,4 +112,6 @@ test("salva a definição de uma barra de recurso sem perder caminhos e aparênc
   for (const [key, value] of Object.entries(settings)) {
     assert.equal(definition.settings[key], value, "preserves " + key);
   }
+  assert.equal(definition.settings.w, 100);
+  assert.equal(definition.settings.h, 100);
 });
