@@ -1,4 +1,4 @@
-## Candidata 1.0.0.166 — Biblioteca e composições
+## Versão em validação 1.0.0.166 — Biblioteca e composições
 
 A 1.0.0.166 prepara a nova importação da Biblioteca, cópia independente e referência UUID, organização híbrida, Composições de Conteúdo e o novo fluxo explícito de salvamento da ficha para a Biblioteca.
 
