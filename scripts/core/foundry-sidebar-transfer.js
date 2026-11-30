@@ -36,7 +36,7 @@ function normalizeDraggedResource(resource) {
   return Object.freeze({
     uuid,
     documentName,
-    name: String(resource.name ?? "Documento").replace(/[\\u0000-\\u001f\\u007f]/g, " ").slice(0, 160)
+    name: String(resource.name ?? "Documento").slice(0, 160)
   });
 }
 
