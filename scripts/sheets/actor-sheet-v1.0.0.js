@@ -1077,8 +1077,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const value = String(path || "").replace(/^system\./, "");
       return /^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*$/.test(value) && !value.split(".").some(part => ["__proto__", "prototype", "constructor"].includes(part)) ? value : "";
     };
-    const currentResourcePath = sheetResource ? safeResourcePath(component.currentPath ?? (String(component.sheetCode).toUpperCase() === "REC" ? "" : "resources.pv.value")) : "";
-    const maximumResourcePath = sheetResource ? safeResourcePath(component.maxPath ?? (String(component.sheetCode).toUpperCase() === "REC" ? "" : "resources.pv.max")) : "";
+    const currentResourcePath = sheetResource ? safeResourcePath(component.currentPath || (String(component.sheetCode).toUpperCase() === "REC" ? "" : "resources.pv.value")) : "";
+    const maximumResourcePath = sheetResource ? safeResourcePath(component.maxPath || (String(component.sheetCode).toUpperCase() === "REC" ? "" : "resources.pv.max")) : "";
     const resolveResourcePresentation = (rawValue, fallback) => {
       const source = String(rawValue ?? fallback).trim() || fallback;
       const binding = resolveNexusBinding(this.actor, source);
@@ -1386,7 +1386,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         if (values?.querySelector("input")) {
           writeInput(values, "input:first-of-type", current);
           writeInput(values, "input:last-of-type", maximum);
-        } else if (values) values.textContent = `${current} / ${maximum}`;
+        }
       } else if (context.kind === "sheet-element" && context.sheetVariant === "attribute") {
         writeText(card, ".nexus-sheet-element small", component.text ?? "Atributo");
         writeText(card, ".nexus-sheet-element strong", current);
