@@ -1,4 +1,10 @@
-## 1.0.0.168 — Biblioteca, menus contextuais e recursos da ficha (candidata)
+## 1.0.0.169 — Canvas fixo e Biblioteca visual (candidata)
+
+- Canvas fixo em 800 × 800 px com margem de 8 px e rolagem em viewports menores.
+- Janela da ficha fixa; cabeçalho contabilizado separadamente da área do Canvas.
+- Biblioteca com janela inicial de 900 × 600 px e painéis laterais de 200 px.
+- Salvamento e escolha de destino dentro da Biblioteca, usando navegador visual de pastas.
+
 
 - Unificação dos menus contextuais da Biblioteca, Canvas e componentes, com submenus e navegação por teclado.
 - Criação de pastas e cards pelo menu de contexto em áreas vazias da Biblioteca.
