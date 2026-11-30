@@ -14,7 +14,6 @@ assert.doesNotMatch(template, /class="nexus-sidebar nexus-sidebar-right"/,
 assert.doesNotMatch(sheet, /nexus-open-library|libraryButton|floatingLibrary/, "The obsolete Library launcher must not be mounted in the sheet.");
 assert.doesNotMatch(template, /nexus-open-library|data-open-nexus-library/);
 assert.ok(sheet.includes("floatingTabs?.append(tabs)"), "Layout buttons remain in the floating portal.");
-  "Layout buttons are moved into the floating portal outside the sheet's layout.");
 const floatingRightRule = legacy.slice(legacy.indexOf("NEXUS 1.0.0.117 — rails independentes"));
 assert.ok(floatingRightRule.includes(".nexus-floating-ui .nexus-floating-right {") &&
   floatingRightRule.includes("background:transparent !important; box-shadow:none !important; backdrop-filter:none !important;"),
