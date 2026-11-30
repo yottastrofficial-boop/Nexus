@@ -318,7 +318,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         const hasLibraryPayload = types.includes("application/x-nexus-library-resource");
         const nativePayload = hasLibraryPayload ? null : parseNativeDocumentPayload(event.dataTransfer);
         if (!hasLibraryPayload && !nativePayload) return;
-        const supportedDocumentNames = new Set(["Actor", "Scene", "JournalEntry", "Macro", "Playlist", "RollTable", "Cards"]);
+        const supportedDocumentNames = new Set(["Actor", "Item", "Scene", "JournalEntry", "Macro", "Playlist", "RollTable", "Cards"]);
         if (!hasLibraryPayload && nativePayload && !supportedDocumentNames.has(nativePayload.type)) {
           event.preventDefault();
           removeDropPreview(canvas);
