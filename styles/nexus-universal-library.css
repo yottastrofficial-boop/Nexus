@@ -512,6 +512,8 @@ html.nexus-design-system .nexus-library-application .nexus-library-new-menu butt
 
 /* Native-like context menu, detached from the Library panel clipping. */
 .nexus-library-context-menu {
+  max-height: min(70vh, 480px);
+  overflow-y: auto;
   display: grid;
   gap: 2px;
   min-width: 210px;
@@ -552,6 +554,29 @@ html.nexus-design-system .nexus-library-application .nexus-library-new-menu butt
   height: 1px;
   margin: 4px 2px;
   background: var(--nexus-panel-border, #40546b);
+}
+
+.nexus-library-integrity-list {
+  display: grid;
+  gap: 5px;
+  max-height: min(48vh, 360px);
+  margin-top: 8px;
+  padding: 8px;
+  overflow: auto;
+  border: 1px solid var(--nexus-panel-border, #40546b);
+  border-radius: 6px;
+}
+.nexus-library-integrity-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  margin: 5px 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+.nexus-library-property-row {
+  margin: 5px 0;
+  overflow-wrap: anywhere;
 }
 
 /* Browser-style Library shell: tabs, path navigation and resizable panes. */
