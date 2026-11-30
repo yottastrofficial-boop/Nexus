@@ -2429,7 +2429,7 @@ assert.match(css,/nexus-library-generic-preview/,"Os cartões genéricos devem u
 assert.match(template,/role="meter" aria-valuemin="0" aria-valuemax="{{component.max}}"/,"A barra de recurso deve expor seus valores acessíveis sem renderizar texto");
 assert.match(css,/background:#8994a3!important/,"A barra de recurso deve usar preenchimento neutro");
 const resourceBarMarkup = template.slice(template.indexOf('{{else if (eq component.sheetVariant "resource")}}'), template.indexOf('{{else if (eq component.sheetVariant "derived")}}'));
-assert.doesNotMatch(resourceBarMarkup,/nexus-sheet-resource-label|nexus-sheet-resource-icon|nexus-sheet-resource-values/,"A barra de recurso não deve renderizar rótulo, ícone ou valores");
+assert.match(resourceBarMarkup,/nexus-sheet-resource-label[\s\S]*?nexus-sheet-resource-icon[\s\S]*?nexus-sheet-resource-values/,"A barra de recurso deve renderizar rótulo, ícone e valores sincronizados.");
 const resourceBarDefinition = NEXUS_LIBRARY_CATALOG.assets.find(asset => asset.type === "sheet-resource");
 assert.ok(resourceBarDefinition, "A Biblioteca deve manter a definição do componente de barra");
 assert.deepEqual(resourceBarDefinition.tags, ["recurso", "barra", "indicador"]);
