@@ -63,9 +63,10 @@ export function activateActorSheetResourceListeners(sheet, html, dependencies) {
     const component = (sheet._currentLayout?.components ?? []).find(item => item.id === card.dataset.id);
     if (component?.type === "sheet-resource") {
       const preview = card.querySelector(".nexus-sheet-resource-preview");
+      const context = sheet._componentContext?.(component);
       updateSheetResourcePreview(preview, {
-        label: component.sheetContent1 ?? "PV",
-        icon: component.sheetContent2 ?? "❤️",
+        label: context?.sheetResourceLabel ?? component.sheetContent1 ?? "PV",
+        icon: context?.sheetResourceIcon ?? component.sheetContent2 ?? "❤️",
         current: value,
         max,
         color: component.sheetColor ?? "#d94b4b",
