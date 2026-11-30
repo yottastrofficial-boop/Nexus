@@ -90,3 +90,24 @@ test("rejeita payloads de ficha inválidos antes de gravar", async () => {
   );
   assert.equal(user.getFlag("nexus", "libraryStore"), undefined);
 });
+
+test("salva a definição de uma barra de recurso sem perder caminhos e aparência", async () => {
+  const user = createUser();
+  const settings = {
+    currentPath: "resources.pv.value",
+    maxPath: "resources.pv.max",
+    sheetContent1: "Vitalidade",
+    sheetContent2: "icons/svg/heart.svg",
+    sheetColor: "#d94b4b",
+    sheetTrackColor: "#101820",
+    sheetOrientation: "vertical"
+  };
+  const result = await saveSheetResourceToLibrary({
+    format: "NEXUS-SHEET-RESOURCE",
+    version: 1,
+    items: [{ kind: "component", name: "Barra de PV", type: "sheet-resource", settings }]
+  }, { user, componentTypes: ["sheet-resource"] });
+  const definition = user.getFlag("nexus", "libraryStore").collections.components[0];
+  assert.equal(result.saved, 1);
+  assert.deepEqual(definition.settings, settings);
+});
