@@ -1,9 +1,17 @@
-## 1.0.0.167 — Biblioteca: integridade e organização (candidata)
+## 1.0.0.168 — Biblioteca, menus contextuais e recursos da ficha (candidata)
+
+- Unificação dos menus contextuais da Biblioteca, Canvas e componentes, com submenus e navegação por teclado.
+- Criação de pastas e cards pelo menu de contexto em áreas vazias da Biblioteca.
+- Seleção programática e criação de conjuntos pela ação Compactar, sem duplicar recursos de origem.
+- Inserção de assets nativos como componentes reais no Canvas e melhoria da transferência de barras de recurso.
+- Rótulos, ícones, valores, cores e orientação das barras de recurso são preservados e resolvidos na ficha.
+- CI, pacote e release dependem de aprovação; validação funcional no Foundry VTT 14.360 continua manual.
+
+## 1.0.0.167 — Biblioteca: integridade e organização (publicada)
 
 - Remoção reversível de recursos externos da Biblioteca e restauração pelo verificador de integridade.
 - Restauração de pastas padrão ausentes sem sobrescrever conteúdo pessoal.
 - Movimento real de recursos para a raiz e miniaturas na prévia.
-- Publicação depende de CI, ZIP e asset confirmados; validação funcional no Foundry VTT 14.360 continua manual.
 
 ## 1.0.0.166 — Biblioteca e composições
 
