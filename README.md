@@ -1,4 +1,4 @@
-**Build candidato 1.0.0.166** está em validação automatizada para a nova Biblioteca. O manifesto de instalação continua apontando para a release estável 1.0.0.165 até a publicação oficial.
+**Versão 1.0.0.166** está em validação automatizada para a nova Biblioteca. O manifesto de instalação continua apontando para a release estável 1.0.0.165 até a publicação oficial.
 
 **Versão 1.0.0.165** é a release estável mais recente do NEXUS, publicada e indicada no manifesto de instalação.
 
