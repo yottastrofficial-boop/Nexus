@@ -1,4 +1,4 @@
-## 1.0.0.165 — Actors, Items e Cartões Universais (candidata)
+## 1.0.0.165 — Actors, Items e Cartões Universais (em desenvolvimento)
 
 - Integra documentos Actor e Item entre Biblioteca, ficha e sidebar por adaptadores tipados.
 - Usa uma representação universal de cartão para referências de documentos e recursos sem inserção nativa.
@@ -18,6 +18,11 @@
 - Preserva o código funcional e os recursos já distribuídos na 1.0.0.162; esta publicação não declara funcionalidades novas.
 - O workflow validou a suíte, construiu o pacote, publicou a release `v1.0.0.163`, confirmou o asset `nexus.zip` e sincronizou `manifest.json` e `system.json`.
 - Compatibilidade declarada: Foundry VTT 14, build 360. A validação funcional foi confirmada pelo responsável do projeto; o último checkpoint funcional registrado permanece em 1.0.0.70.
+
+## 1.0.0.164 — Atualização de metadados (publicada)
+
+- Publica o pacote NEXUS 1.0.0.164 e sincroniza o manifesto após confirmação do workflow oficial.
+- Não declara novas funcionalidades em relação à base funcional anterior.
 
 ## 1.0.0.162 — Biblioteca modular e transferência bidirecional (candidata)
 
