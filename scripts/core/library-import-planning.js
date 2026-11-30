@@ -110,7 +110,9 @@ export function buildFoundryLibraryImportPreview({ documents = [], folders = [],
     const sourceFolder = typeof document.folder === "object"
       ? document.folder
       : getFolderRecord(document.folder, folderCollection);
-    const sourceFolderPath = getFoundryFolderPath(sourceFolder, folderCollection);
+    const sourceFolderPath = Array.isArray(document.folderPath)
+      ? document.folderPath.map(cleanSegment).filter(Boolean).slice(0, MAX_PATH_DEPTH)
+      : getFoundryFolderPath(sourceFolder, folderCollection);
     const plan = buildHybridLibraryDestinationPath(document, sourceFolderPath);
     return Object.freeze({
       sourceUuid: String(document.uuid),
