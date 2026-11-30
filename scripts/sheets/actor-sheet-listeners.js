@@ -7,6 +7,7 @@ import { applyScopedTheme } from "../core/theme.js";
 import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
 import { createUniversalCardModel, normalizeUniversalCard } from "../core/universal-card-model.js";
 import { isAudioSource } from "./actor-sheet-media.js";
+import { showUniversalContextMenu } from "../core/context-menu.js";
 
 import { activateActorPropertyValueListeners } from "./actor-property-value-listeners.js";
 import { activateActorPropertyPickerListeners } from "./actor-property-picker-listeners.js";
@@ -179,60 +180,31 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
 
     const currentRoot = html?.[0];
     const openSheetLibraryContextMenu = (event, card, groupId = "") => {
-      event.preventDefault();
-      event.stopPropagation();
       currentRoot._nexusSheetLibraryContextCleanup?.();
-      const menu = document.createElement("div");
-      menu.className = "nexus-sheet-library-context-menu";
-      menu.setAttribute("role", "menu");
-      menu.setAttribute("aria-label", "Ações do recurso da ficha");
-      menu.style.position = "fixed";
-      menu.style.zIndex = "100000";
-      menu.style.left = Math.max(8, Math.min(event.clientX, window.innerWidth - 240)) + "px";
-      menu.style.top = Math.max(8, Math.min(event.clientY, window.innerHeight - 90)) + "px";
-      const saveButton = document.createElement("button");
-      saveButton.type = "button";
-      saveButton.setAttribute("role", "menuitem");
-      saveButton.textContent = "Salvar na Biblioteca…";
-      const closeButton = document.createElement("button");
-      closeButton.type = "button";
-      closeButton.setAttribute("role", "menuitem");
-      closeButton.textContent = "Cancelar";
-      menu.append(saveButton, closeButton);
-      currentRoot.append(menu);
-      const cleanup = () => {
-        menu.remove();
-        document.removeEventListener("pointerdown", outside, true);
-        document.removeEventListener("keydown", keydown, true);
-        if (currentRoot._nexusSheetLibraryContextCleanup === cleanup) {
-          currentRoot._nexusSheetLibraryContextCleanup = null;
-        }
-      };
-      currentRoot._nexusSheetLibraryContextCleanup = cleanup;
-      const outside = nextEvent => { if (!menu.contains(nextEvent.target)) cleanup(); };
-      const keydown = nextEvent => { if (nextEvent.key === "Escape") { nextEvent.preventDefault(); cleanup(); } };
-      document.addEventListener("pointerdown", outside, true);
-      document.addEventListener("keydown", keydown, true);
-      saveButton.focus();
-      closeButton.addEventListener("click", cleanup);
-      saveButton.addEventListener("click", async () => {
-        cleanup();
-        try {
-          const payload = createSheetLibraryDragPayload({
-            layout: sheet._currentLayout,
-            componentId: card?.dataset?.id ?? "",
-            selectedGroupId: groupId || sheet._selectedGroupId || "",
-            hierarchy: sheet._groupHierarchy,
-            componentTypes: COMPONENTS
-          });
-          if (!payload) throw new Error("Não foi possível preparar este recurso para a Biblioteca.");
-          const save = globalThis.game?.nexus?.library?.saveSheetResource;
-          if (typeof save !== "function") throw new Error("O salvamento na Biblioteca não está disponível.");
-          await save(payload);
-        } catch (error) {
-          globalThis.ui?.notifications?.warn?.("Não foi possível salvar na Biblioteca: " + String(error?.message ?? error));
-        }
-      });
+      currentRoot._nexusSheetLibraryContextCleanup = showUniversalContextMenu(event, [
+        {
+          label: "Salvar na Biblioteca…",
+          action: async () => {
+            try {
+              const payload = createSheetLibraryDragPayload({
+                layout: sheet._currentLayout,
+                componentId: card?.dataset?.id ?? "",
+                selectedGroupId: groupId || sheet._selectedGroupId || "",
+                hierarchy: sheet._groupHierarchy,
+                componentTypes: COMPONENTS
+              });
+              if (!payload) throw new Error("Não foi possível preparar este recurso para a Biblioteca.");
+              const save = globalThis.game?.nexus?.library?.saveSheetResource;
+              if (typeof save !== "function") throw new Error("O salvamento na Biblioteca não está disponível.");
+              await save(payload);
+            } catch (error) {
+              globalThis.ui?.notifications?.warn?.("Não foi possível salvar na Biblioteca: " + String(error?.message ?? error));
+            }
+          }
+        },
+        { separator: true },
+        { label: "Cancelar", action: () => {} }
+      ], { ariaLabel: "Ações do componente da ficha" });
     };
     if (currentRoot && !currentRoot.dataset.nexusSheetLibraryContextMenuBound) {
       currentRoot.dataset.nexusSheetLibraryContextMenuBound = "true";
