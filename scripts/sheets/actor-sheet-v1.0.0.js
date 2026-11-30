@@ -1082,7 +1082,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const resolveResourcePresentation = (rawValue, fallback) => {
       const source = String(rawValue ?? fallback).trim() || fallback;
       const binding = resolveNexusBinding(this.actor, source);
-      const resolved = binding?.value;
+      const rawResolved = binding?.value;
+      const resolved = rawResolved && typeof rawResolved === "object"
+        ? (rawResolved.img ?? rawResolved.src ?? rawResolved.icon ?? rawResolved.value)
+        : rawResolved;
       if ((binding?.path || binding?.expression) && resolved !== undefined && resolved !== null && String(resolved).trim()) {
         return String(resolved).trim();
       }
