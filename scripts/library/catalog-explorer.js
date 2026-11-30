@@ -1861,7 +1861,7 @@ export function createLibraryCatalogExplorer({
       ...Object.entries(preferences.assignments).filter(([, folderId]) => folderId === currentFolder).map(([key]) => key),
       ...preferences.shortcuts.filter(shortcut => shortcut.folderId === currentFolder).map(shortcut => shortcut.resourceKey)
     ])] : [];
-    const rootShortcutKeys = preferences.shortcuts.filter(shortcut => !shortcut.folderId).map(shortcut => shortcut.resourceKey);
+    const rootShortcutKeys = [...preferences.rootEntries, ...preferences.shortcuts.filter(shortcut => !shortcut.folderId).map(shortcut => shortcut.resourceKey)];
     const smartKeys = currentSmartView === "favorites"
       ? preferences.favorites
       : currentSmartView === "recent"
