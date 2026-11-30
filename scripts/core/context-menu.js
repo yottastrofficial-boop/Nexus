@@ -31,7 +31,7 @@ export function showUniversalContextMenu(event, items = [], {
   menu.setAttribute("aria-label", ariaLabel);
   menu.tabIndex = -1;
 
-  const focusableItems = surface => [...surface.querySelectorAll(":scope > button:not(:disabled)")];
+  const focusableItems = surface => [...surface.querySelectorAll(":scope > .nexus-universal-context-entry > button:not(:disabled)")];
   const closeSubmenus = surface => {
     for (const submenu of surface.querySelectorAll(".nexus-universal-context-submenu")) {
       submenu.hidden = true;
