@@ -143,7 +143,7 @@ test("delegated drop listener imports an Actor only on the Actors directory", as
     contains: () => false
   };
   const eventTarget = {
-    closest: selector => selector === "#actors" ? target : null
+    closest: selector => selector.includes("#actors") ? target : null
   };
   let created = null;
   let prevented = false;
