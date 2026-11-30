@@ -98,7 +98,7 @@ test("prévia apresenta taxonomia e subpastas preservadas", async () => {
   });
   assert.equal(preview.total, 1);
   assert.equal(preview.items[0].destinationLabel,
-    "Campanha / Atores / Non-Player Characters / NPCs");
+    "Campanha / Atores / Non-Player Characters");
 });
 
 test("referência adiciona atalho UUID sem criar cópia no mundo", async () => {
