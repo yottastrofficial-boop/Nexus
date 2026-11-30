@@ -377,7 +377,7 @@ const actorSheetRendering = await read("scripts/sheets/actor-sheet-rendering.js"
 const sheetCode = [sheet, sheetListeners, canvasInteractions, canvasPlayInteractions, libraryApplication, libraryCatalogExplorer, actorSheetRendering, propertyPickerView, panelWindow, themeModule].join("\n");
 
 assert.match(sheetListeners, /game\.nexus\?\.library\?\.open/, "A ficha deve abrir a Biblioteca Universal compartilhada");
-assert.match(template, /data-open-nexus-library/, "A ficha deve expor um acesso direto à Biblioteca Universal");
+assert.doesNotMatch(template, /data-open-nexus-library|nexus-open-library/, "A ficha não deve exibir o antigo botão de abertura da Biblioteca");
 assert.doesNotMatch(template, /nexus-library-panel|data-tool-panel="library"/, "A ficha não deve duplicar a interface da Biblioteca");
 assert.doesNotMatch(sheet, /library-view\.js|mountLibraryView|_mountLibrary/, "O adaptador embutido legado deve estar ausente");
 assert.doesNotMatch(sheetListeners, /nexus-library-panel|mountLibraryView/, "Os listeners da ficha não devem montar a Biblioteca antiga");
@@ -1396,7 +1396,7 @@ assert.match(sheet,/writeNexusLibraryCollection\(game\.user, "groups"/,"Blocos e
 assert.match(sheet,/writeNexusLibraryCollection\(game\.user, "layouts"/,"Configurações completas de ficha devem ser persistidas no armazenamento unificado");
 assert.match(css,/aspect-ratio:1 \/ 1 !important/,"Os cartões da Biblioteca devem ter prévias quadradas");
 assert.match(css,/overflow:auto !important; overscroll-behavior:contain/,"As grades devem rolar independentemente para evitar cortes");
-assert.match(template, /data-open-nexus-library/, "A ficha deve expor acesso à Biblioteca Universal");
+assert.doesNotMatch(template, /data-open-nexus-library|nexus-open-library/, "A ficha não deve exibir o antigo botão de abertura da Biblioteca");
 assert.match(libraryApplication, /data-library-backup-export/, "A aplicação deve expor exportação de backup");
 
 
