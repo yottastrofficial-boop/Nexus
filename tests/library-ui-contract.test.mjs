@@ -129,12 +129,18 @@ assert.match(actorListeners, /_addSavedGroupToCanvas\(entry\.entryId, \{\}, posi
 assert.match(actorListeners, /nexusLibraryCanvasDropBound/,
   "Canvas drop listeners must be bound once per rendered sheet root.");
 assert.ok(actorListeners.includes("createSheetLibraryDragPayload") &&
-  actorListeners.includes("data-nexus-library-save-button") &&
+  actorListeners.includes("nexusSheetLibraryContextMenuBound") &&
+  !actorListeners.includes("data-nexus-library-save-button") &&
   actorListeners.includes("saveSheetResource") &&
   libraryApplication.includes("NEXUS-SHEET-RESOURCE") &&
   libraryApplication.includes("saveSheetResourceToLibrary") &&
-  styles.includes("nexus-library-save-button"),
-  "Cards and groups must use an explicit save-to-Library action with a validated data-only payload.");
+  styles.includes("nexus-sheet-library-context-menu"),
+  "Cards and groups must save through a context menu and destination picker, without a persistent bookmark button.");
+assert.ok(libraryApplication.includes("Copiar como caminho") &&
+  libraryApplication.includes("Enviar para…") &&
+  libraryApplication.includes("Propriedades") &&
+  libraryApplication.includes("Verificar integridade"),
+  "The Library context menu must expose standard file actions and integrity recovery.");
 assert.match(actorSheet, /position: \{ width: 1100, height: 920 \}/,
   "The initial sheet window must provide a larger viewport for the configured Canvas.");
 assert.match(actorSheet, /window: \{ resizable: true \}/,
