@@ -131,6 +131,13 @@ async function readFoundrySource(input, { gameRef, documentBridge }) {
       try { documentBridge.reference(document); return true; }
       catch { return false; }
     });
+  } else if (sourceType === "document") {
+    const document = await documentBridge.resolve({ uuid: sourceId });
+    if (!document || !SUPPORTED_DOCUMENTS.has(String(document.documentName ?? ""))) {
+      throw new Error("O documento arrastado não é compatível ou não está acessível.");
+    }
+    records = [document];
+    folders = valuesOf(gameRef.folders);
   } else if (sourceType === "compendium") {
     const pack = gameRef.packs?.get?.(sourceId);
     if (!canViewPack(pack, gameRef.user)) throw new Error("Compêndio indisponível ou sem permissão.");
