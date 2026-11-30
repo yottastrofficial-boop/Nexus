@@ -1,6 +1,6 @@
-## Revisão 1.0.0.165 — Actors, Items e Cartões Universais
+## Estado de distribuição — 1.0.0.165 (publicação autorizada)
 
-`system.json` declara 1.0.0.165. `manifest.json` permanece em 1.0.0.164 até que CI, regressões, pacote ZIP, publicação da release e confirmação do asset `nexus.zip` sejam concluídos pelo workflow oficial.
+`system.json` declara 1.0.0.165. O workflow oficial valida CI e regressões, constrói o pacote, publica a release, confirma o asset `nexus.zip` e sincroniza `manifest.json` e `system.json` somente após a confirmação do pacote.
 
 - Cartões guardam referências estáveis e metadados seguros, não snapshots completos nem código executável.
 - UUIDs e permissões são revalidados no momento da ação; Actor e Item não são convertidos entre si.
