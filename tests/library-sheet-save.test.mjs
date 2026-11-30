@@ -53,6 +53,7 @@ test("atribui o recurso à pasta escolhida em uma única atualização de prefer
   const user = createUser();
   let preferences = {};
   let writes = 0;
+  const targetFolderId = getLibraryFolderOptions({}).find(option => option.label === "Sistema / Componentes").id;
   const result = await saveSheetResourceToLibrary({
     format: "NEXUS-SHEET-RESOURCE",
     version: 1,
@@ -60,7 +61,7 @@ test("atribui o recurso à pasta escolhida em uma única atualização de prefer
   }, {
     user,
     componentTypes: ["text"],
-    folderId: "target-folder",
+    folderId: targetFolderId,
     savePreferences: async updater => {
       writes++;
       preferences = updater(preferences);
