@@ -2126,7 +2126,7 @@ export function createLibraryApplicationClass({
                 window: { title: "Importar conteúdo para a Biblioteca" },
                 content:
                   '<label class="nexus-library-dialog-field">Origem' +
-                  '<select name="source">' + sourceOptions + '</select></label>' +
+                  '<select name="source">' + sourceOptions + '</select></label>',
                 ok: { label: "Analisar importação" },
                 rejectClose: false
               });
