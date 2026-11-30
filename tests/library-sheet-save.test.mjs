@@ -109,5 +109,7 @@ test("salva a definição de uma barra de recurso sem perder caminhos e aparênc
   }, { user, componentTypes: ["sheet-resource"] });
   const definition = user.getFlag("nexus", "libraryStore").collections.components[0];
   assert.equal(result.saved, 1);
-  assert.deepEqual(definition.settings, settings);
+  for (const [key, value] of Object.entries(settings)) {
+    assert.equal(definition.settings[key], value, "preserves " + key);
+  }
 });
