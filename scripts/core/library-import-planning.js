@@ -6,7 +6,6 @@ const cleanSegment = value => String(value ?? "").replace(/[\\/\\u0000-\\u001f]/
 
 const DOCUMENT_DESTINATIONS = Object.freeze({
   Actor: Object.freeze(["Campanha", "Atores"]),
-  Item: Object.freeze(["Campanha", "Itens", "Itens"]),
   Scene: Object.freeze(["Campanha", "Cenas"]),
   JournalEntry: Object.freeze(["Campanha", "Registros", "Diários"]),
   Macro: Object.freeze(["Campanha", "Outros", "Macros"]),
@@ -74,8 +73,6 @@ export function classifyFoundryLibraryDocument(document) {
     const subtype = String(document?.type ?? "").toLocaleLowerCase();
     const actorBranch = ACTOR_SUBTYPE_DESTINATIONS[subtype];
     if (actorBranch) destinationPath.push(actorBranch);
-  } else if (documentName === "Item" && String(document?.type ?? "").toLocaleLowerCase() === "feature") {
-    destinationPath = ["Campanha", "Itens", "Características"];
   }
   const category = ({
     Actor: "actors", Item: "items", Scene: "scenes", JournalEntry: "journals",
