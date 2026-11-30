@@ -60,7 +60,7 @@ function normalizeLibraryFolderAppearance(raw) {
 }
 
 export function createEmptyLibraryPreferences() {
-  return { schemaVersion: 5, baseTaxonomyVersion: 0, baseFoldersInitialized: false, folders: [], assignments: {}, favorites: [], recent: [], collections: [], shortcuts: [], collapsedFolders: [], hiddenResourceKeys: [] };
+  return { schemaVersion: 5, baseTaxonomyVersion: 0, baseFoldersInitialized: false, folders: [], assignments: {}, favorites: [], recent: [], collections: [], shortcuts: [], collapsedFolders: [], hiddenResourceKeys: [], rootEntries: [] };
 }
 
 export function normalizeLibraryPreferences(raw = {}) {
@@ -73,6 +73,7 @@ export function normalizeLibraryPreferences(raw = {}) {
   const collections = Array.isArray(source.collections) ? source.collections : [];
   const shortcuts = Array.isArray(source.shortcuts) ? source.shortcuts : [];
   const hiddenResourceKeys = Array.isArray(source.hiddenResourceKeys) ? source.hiddenResourceKeys : [];
+  const rootEntries = Array.isArray(source.rootEntries) ? source.rootEntries : [];
   const folders = [...new Map(rawFolders.map(folder => {
     const id = cleanText(folder?.id, 64);
     return [id, id ? {
@@ -114,6 +115,7 @@ export function normalizeLibraryPreferences(raw = {}) {
     favorites: [...new Set(favorites.filter(value => typeof value === "string" && value.length <= 160))].slice(0, MAX_FAVORITES),
     recent: [...new Set(recent.filter(value => typeof value === "string" && value.length <= 160))].slice(0, MAX_RECENT),
     hiddenResourceKeys: [...new Set(hiddenResourceKeys.filter(value => typeof value === "string" && value.length > 0 && value.length <= 160))].slice(0, 1000),
+    rootEntries: [...new Set(rootEntries.filter(value => typeof value === "string" && value.length > 0 && value.length <= 160))].slice(0, 1000),
     collections: [...new Map(collections.map(collection => {
       const id = cleanText(collection?.id, 64);
       if (!id) return [null, null];
@@ -436,23 +438,15 @@ export function createLibraryShortcut(raw, { id, name, resourceKey, reference, f
 }
 
 /**
- * Moves a resource to the Library workspace root. Since the root displays
- * folders and shortcuts (not the entire catalog), preserve visibility by
- * creating a root shortcut while clearing its previous folder assignment.
+ * Moves a resource into the workspace root as a real Library entry.
+ * It changes only the user's organization; it never creates a shortcut.
  */
 export function moveLibraryEntryToRoot(raw, { name, resourceKey, reference } = {}) {
-  let preferences = normalizeLibraryPreferences(raw);
+  const preferences = normalizeLibraryPreferences(raw);
   const key = cleanText(resourceKey, 160);
   if (!key) throw new Error("Referência de recurso inválida.");
   delete preferences.assignments[key];
-  const existingRootShortcut = preferences.shortcuts.find(item => item.resourceKey === key && !item.folderId);
-  if (existingRootShortcut) return preferences;
-  preferences = createLibraryShortcut(preferences, {
-    name: cleanText(name) || "Recurso",
-    resourceKey: key,
-    reference,
-    folderId: ""
-  }).preferences;
+  preferences.rootEntries = [...new Set([...preferences.rootEntries, key])].slice(-1000);
   return preferences;
 }
 
@@ -514,8 +508,10 @@ export function assignLibraryEntryFolder(raw, collection, entryId, folderId = ""
   if (folderId && !preferences.folders.some(folder => folder.id === folderId && (!folder.collection || folder.collection === collection))) {
     throw new Error("A pasta selecionada não pertence a esta coleção.");
   }
-  if (folderId) preferences.assignments[key] = folderId;
-  else delete preferences.assignments[key];
+  if (folderId) {
+    preferences.assignments[key] = folderId;
+    preferences.rootEntries = preferences.rootEntries.filter(item => item !== key);
+  } else delete preferences.assignments[key];
   return preferences;
 }
 
@@ -674,6 +670,7 @@ export function removeLibraryResourceReferences(raw, resourceKeys = []) {
   const keys = new Set((Array.isArray(resourceKeys) ? resourceKeys : [resourceKeys]).map(value => cleanText(value, 160)).filter(Boolean));
   if (!keys.size) return preferences;
   for (const key of keys) delete preferences.assignments[key];
+  preferences.rootEntries = preferences.rootEntries.filter(key => !keys.has(key));
   preferences.favorites = preferences.favorites.filter(key => !keys.has(key));
   preferences.recent = preferences.recent.filter(key => !keys.has(key));
   preferences.collections = preferences.collections.map(collection => ({
