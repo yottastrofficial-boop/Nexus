@@ -114,7 +114,7 @@ export function showUniversalContextMenu(event, items = [], {
   menu.style.position = "fixed";
   menu.style.zIndex = "100000";
   menu.style.maxHeight = height + "px";
-  menu.style.overflowY = "auto";
+  menu.style.overflow = "visible";
   menu.style.left = Math.max(padding, Math.min(Number(event.clientX) || padding, (windowRef?.innerWidth ?? 1280) - width - padding)) + "px";
   menu.style.top = Math.max(padding, Math.min(Number(event.clientY) || padding, (windowRef?.innerHeight ?? 720) - height - padding)) + "px";
   documentRef.body.append(menu);
