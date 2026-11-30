@@ -14,6 +14,7 @@ import { createMediaCapabilityService, createMediaProcessingPipeline, createBrow
 import { createFoundryMediaStorageAdapter, createMediaStorageRouter, createIndexedDbMediaCache, createMediaCacheKey } from "./core/media-storage.js";
 import { createResourceLifecycleManager } from "./core/resource-lifecycle.js";
 import { createFoundryDocumentBridge } from "./core/foundry-document-bridge.js";
+import { installFoundrySidebarTransfer } from "./core/foundry-sidebar-transfer.js";
 import { createDefaultLibraryResourceRegistry } from "./core/library-resource-registry.js";
 import { createLibraryApplicationClass } from "./library/library-application.js";
 import { normalizeLibraryPreferences, getLibraryFolderIdByPath, updateLibraryPreferences } from "./core/library-preferences.js";
@@ -90,6 +91,8 @@ Hooks.once("init", () => {
   registerLazyService("resources", () => createResourceLifecycleManager(), game.nexus, "resources");
   // Referências leves a documentos Foundry; nenhuma listagem é carregada no init.
   game.nexus.documents = registerService("documents", () => createFoundryDocumentBridge({ gameRef: game, fromUuidRef: globalThis.fromUuid }));
+  // A primeira transferência nativa da Biblioteca para a sidebar importa cenas por meio da API V14.
+  installFoundrySidebarTransfer({ hooks: Hooks, gameRef: game, documentBridge: game.nexus.documents });
   // Um catálogo único agrega recursos NEXUS, lógica e documentos Foundry por provedores.
   // Os provedores retornam metadados leves; o conteúdo completo é resolvido sob demanda.
   game.nexus.library ??= {};
