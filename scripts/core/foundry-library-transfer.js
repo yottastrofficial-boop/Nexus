@@ -5,7 +5,6 @@ const SOURCE_ID = "foundry-library-source";
 const DESTINATION_ID = "nexus-library-content";
 const DOCUMENT_COLLECTIONS = Object.freeze({
   Actor: "actors",
-  Item: "items",
   Scene: "scenes",
   JournalEntry: "journal",
   Macro: "macros",
@@ -70,7 +69,6 @@ function buildTransferItem(document, { folderPath = [], packId = "" } = {}) {
   const documentName = String(document.documentName ?? "");
   const documentType = String(document.type ?? "");
   if (!SUPPORTED_DOCUMENTS.has(documentName)) return null;
-  if (documentName === "Item" && documentType.toLocaleLowerCase() === "weapon") return null;
   const uuid = String(document.uuid ?? "");
   if (!uuid) return null;
   return {
@@ -285,9 +283,6 @@ async function commitFoundryLibraryImport(preview, items, metadata, {
         if (!destination) throw new Error("O destino deste documento não consta na prévia.");
         const source = await documentBridge.resolve({ uuid: item.data.uuid });
         if (source.documentName !== item.data.documentName) throw new Error("O documento de origem mudou de tipo.");
-        if (source.documentName === "Item" && String(source.type ?? "").toLocaleLowerCase() === "weapon") {
-          throw new Error("Este subtipo de documento não está disponível para importação na Biblioteca NEXUS.");
-        }
 
         let targetDocument = source;
         if (mode === "copy") {
@@ -392,7 +387,7 @@ export function registerFoundryLibraryTransferAdapters({
     id: DESTINATION_ID,
     label: "Biblioteca NEXUS",
     supports: item => SUPPORTED_DOCUMENTS.has(item.type) &&
-      !(item.type === "Item" && String(item.data?.documentType ?? "").toLocaleLowerCase() === "weapon"),
+
     preview: (items, { metadata }) => buildDestinationPreview(items, metadata),
     commit: (preview, items, { metadata }) => commitFoundryLibraryImport(preview, items, metadata, {
       gameRef, documentBridge, getPreferences, savePreferences
