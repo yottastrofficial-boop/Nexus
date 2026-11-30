@@ -1856,20 +1856,22 @@ export function createLibraryCatalogExplorer({
     container.dataset.viewMode = currentViewMode;
     container.dataset.cardSize = currentCardSize;
     const preferences = getPreferences();
+    const hiddenResourceKeySet = new Set(preferences.hiddenResourceKeys ?? []);
     const isFolderListing = currentSmartView === "all" && Boolean(currentFolder) && !folderFilter;
     const folderResourceKeys = isFolderListing ? [...new Set([
       ...Object.entries(preferences.assignments).filter(([, folderId]) => folderId === currentFolder).map(([key]) => key),
       ...preferences.shortcuts.filter(shortcut => shortcut.folderId === currentFolder).map(shortcut => shortcut.resourceKey)
-    ])] : [];
-    const rootShortcutKeys = [...preferences.rootEntries, ...preferences.shortcuts.filter(shortcut => !shortcut.folderId).map(shortcut => shortcut.resourceKey)];
+    ])].filter(key => !hiddenResourceKeySet.has(key)) : [];
+    const rootShortcutKeys = [...new Set([...preferences.rootEntries, ...preferences.shortcuts.filter(shortcut => !shortcut.folderId).map(shortcut => shortcut.resourceKey)])]
+      .filter(key => !hiddenResourceKeySet.has(key));
     const smartKeys = currentSmartView === "favorites"
-      ? preferences.favorites
+      ? preferences.favorites.filter(key => !hiddenResourceKeySet.has(key))
       : currentSmartView === "recent"
-        ? preferences.recent
+        ? preferences.recent.filter(key => !hiddenResourceKeySet.has(key))
         : currentSmartView === "collection"
-          ? preferences.collections.find(collection => collection.id === currentCollectionId)?.resources ?? []
+          ? (preferences.collections.find(collection => collection.id === currentCollectionId)?.resources ?? []).filter(key => !hiddenResourceKeySet.has(key))
           : currentSmartView === "shortcut"
-            ? [preferences.shortcuts.find(shortcut => shortcut.id === currentCollectionId)?.resourceKey].filter(Boolean)
+            ? [preferences.shortcuts.find(shortcut => shortcut.id === currentCollectionId)?.resourceKey].filter(key => key && !hiddenResourceKeySet.has(key))
             : currentFolder
               ? null
               : currentQuery ? null : rootShortcutKeys;
@@ -1947,8 +1949,7 @@ export function createLibraryCatalogExplorer({
     }
     if (version !== renderRequestVersion) return;
 
-    const hiddenResourceKeys = new Set(getPreferences().hiddenResourceKeys ?? []);
-    page.items = (Array.isArray(page.items) ? page.items : []).filter(resource => !hiddenResourceKeys.has(resourceKey(resource)));
+    page.items = (Array.isArray(page.items) ? page.items : []).filter(resource => !hiddenResourceKeySet.has(resourceKey(resource)));
     page.total = Math.max(page.items.length, Number(page.total) || 0);
     cursor = page.cursor ?? {};
     hasMore = Boolean(page.hasMore);
