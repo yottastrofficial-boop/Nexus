@@ -682,11 +682,11 @@ export function removeLibraryResourceReferences(raw, resourceKeys = []) {
   return preferences;
 }
 
-export function removeLibraryFolder(raw, folderId) {
+export function removeLibraryFolder(raw, folderId, { allowDefault = false } = {}) {
   const preferences = normalizeLibraryPreferences(raw);
   const folder = preferences.folders.find(item => item.id === folderId);
   if (!folder) throw new Error("A pasta selecionada não existe.");
-  if (folder.isDefault) throw new Error("Pastas padrão do NEXUS não podem ser excluídas.");
+  if (folder.isDefault && !allowDefault) throw new Error("Esta pasta padrão é importante para o NEXUS. Confirme explicitamente a exclusão para removê-la.");
   const descendants = new Set([folderId]);
   let changed = true;
   while (changed) {
