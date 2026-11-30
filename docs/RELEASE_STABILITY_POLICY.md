@@ -1,6 +1,6 @@
 ## Versão publicada 1.0.0.166 — Biblioteca e composições
 
-A 1.0.0.166 prepara a nova importação da Biblioteca, cópia independente e referência UUID, organização híbrida, Composições de Conteúdo e o novo fluxo explícito de salvamento da ficha para a Biblioteca.
+A 1.0.0.166 disponibiliza a nova importação da Biblioteca, cópia independente e referência UUID, organização híbrida, Composições de Conteúdo e o novo fluxo explícito de salvamento da ficha para a Biblioteca.
 
 - `system.json` e `manifest.json` declaram 1.0.0.166.
 - Release oficial: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.166.
