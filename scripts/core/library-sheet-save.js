@@ -64,7 +64,7 @@ function normalizeSheetPayload(payload, componentTypes) {
 export function getLibraryFolderOptions(rawPreferences) {
   const preferences = ensureLibraryDefaultFolders(rawPreferences);
   const byParent = new Map();
-  for (const folder of preferences.folders) {
+  for (const folder of preferences.folders.filter(item => !item.collection)) {
     const parentId = folder.parentId || "";
     if (!byParent.has(parentId)) byParent.set(parentId, []);
     byParent.get(parentId).push(folder);
