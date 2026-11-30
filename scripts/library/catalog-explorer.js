@@ -103,6 +103,13 @@ export function createLibraryResourceDragPayload(resources) {
       kind: resource.kind,
       type: resource.type,
       name: resource.name,
+      description: resource.description,
+      thumbnail: resource.thumbnail,
+      tags: resource.tags,
+      capabilities: resource.capabilities,
+      origin: resource.origin,
+      documentName: resource.reference?.documentName,
+      documentType: resource.reference?.documentType,
       ...(resource.shortcutId ? { shortcutId: String(resource.shortcutId) } : {})
     });
   }
