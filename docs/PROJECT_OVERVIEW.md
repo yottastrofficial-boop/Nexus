@@ -1,4 +1,4 @@
-## Estado da versão — 1.0.0.168 (candidata à publicação)
+## Estado da versão — 1.0.0.169 (candidata à publicação)
 
 A candidata reúne a unificação dos menus contextuais da Biblioteca, Canvas e componentes, criação contextual de pastas/cards, seleção e agrupamento de recursos, inserção nativa de assets e melhorias na transferência e apresentação das barras de recurso. A release e o manifesto estável só serão sincronizados após aprovação da CI e confirmação do asset `nexus.zip`. A validação funcional no Foundry VTT 14.360 permanece manual; o checkpoint funcional permanece em 1.0.0.70.
 
