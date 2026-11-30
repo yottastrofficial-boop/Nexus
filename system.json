@@ -1,7 +1,7 @@
 {
   "id": "nexus",
   "title": "NEXUS RPG",
-  "description": "Sistema NEXUS RPG para Foundry Virtual Tabletop, com ficha modular Canvas e interface visual unificada.",
+  "description": "Sistema NEXUS RPG para Foundry Virtual Tabletop, com ficha modular Canvas, Biblioteca integrada e menus contextuais unificados.",
   "version": "1.0.0.168",
   "compatibility": {
     "minimum": "14",
