@@ -295,7 +295,7 @@ test("atalhos preservam a referência original e podem ser removidos", () => {
   assert.equal(removed.shortcuts.length, 0);
 });
 
-test("mover um recurso para a raiz remove sua atribuição e preserva acesso por atalho", () => {
+test("mover um recurso para a raiz realiza movimento real sem criar atalho", () => {
   const seeded = ensureLibraryDefaultFolders(createEmptyLibraryPreferences());
   const folder = createLibraryFolder(seeded, { id: "personal-folder", name: "Minha pasta" });
   const assigned = assignLibraryEntryFolder(folder.preferences, "foundry-documents", "Actor.abc", "personal-folder");
@@ -305,15 +305,13 @@ test("mover um recurso para a raiz remove sua atribuição e preserva acesso por
     reference: { providerId: "foundry-documents", id: "Actor.abc" }
   });
   assert.equal(moved.assignments["foundry-documents:Actor.abc"], undefined);
-  assert.equal(moved.shortcuts.length, 1);
-  assert.equal(moved.shortcuts[0].folderId, "");
-  assert.equal(moved.shortcuts[0].resourceKey, "foundry-documents:Actor.abc");
+  assert.deepEqual(moved.rootEntries, ["foundry-documents:Actor.abc"]);
+  assert.equal(moved.shortcuts.length, 0, "A operação mover não deve criar atalho.");
   const repeated = moveLibraryEntryToRoot(moved, {
     name: "Ator de teste",
-    resourceKey: "foundry-documents:Actor.abc",
-    reference: { providerId: "foundry-documents", id: "Actor.abc" }
+    resourceKey: "foundry-documents:Actor.abc"
   });
-  assert.equal(repeated.shortcuts.length, 1, "Moving an already-rooted resource must not create duplicate shortcuts.");
+  assert.deepEqual(repeated.rootEntries, ["foundry-documents:Actor.abc"], "Mover novamente não deve duplicar entradas.");
 });
 
 test("atalhos podem ser renomeados, movidos e removidos sem alterar o recurso original", () => {
