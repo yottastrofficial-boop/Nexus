@@ -1,3 +1,9 @@
+## 1.0.0.164 — Preparação da publicação (em validação)
+
+- Atualiza os metadados do pacote para 1.0.0.164, sem declarar funcionalidades novas.
+- O manifesto estável permanece em 1.0.0.163 até a suíte, o ZIP e o asset da release 1.0.0.164 serem confirmados.
+- A validação automatizada está em correção após apontar divergências documentais entre a versão candidata e a estável.
+
 ## 1.0.0.163 — Publicação do pacote (publicada)
 
 - Atualiza a versão declarada do pacote para 1.0.0.163, preservando o código funcional já distribuído na 1.0.0.162.
