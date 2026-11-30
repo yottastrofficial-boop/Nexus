@@ -1,3 +1,13 @@
+## 1.0.0.166 — Biblioteca: importação inteligente e composições
+
+- Adiciona importação em lote de pastas do mundo e compêndios, com prévia de conteúdo e destino antes da confirmação.
+- Separa explicitamente cópia independente e referência UUID; cópias ficam em compêndios gerenciados pelo NEXUS e referências preservam o documento original.
+- Organiza os conteúdos pela taxonomia da Biblioteca e preserva subpastas relevantes da origem.
+- Introduz Composições de Conteúdo como coleção própria, distinta dos Grupos do Canvas, com criação a partir de recursos selecionados e suporte a pacotes/backups.
+- Substitui a alça de arraste da ficha por **Salvar na Biblioteca**, com escolha de pasta e prévia.
+- Otimiza a transferência da ficha para a Biblioteca com gravação em lote; adiciona prévia visual da posição de inserção no Canvas e loteia a inserção de cartões universais.
+- CI e testes automatizados aprovados. A validação funcional no Foundry VTT 14.360 permanece manual; o checkpoint funcional continua em 1.0.0.70.
+
 ## 1.0.0.165 — Actors, Items e Cartões Universais
 
 - Integra documentos Actor e Item entre Biblioteca, ficha e sidebar por adaptadores tipados.
