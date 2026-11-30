@@ -2,7 +2,7 @@ import { createLibraryFolder, ensureLibraryDefaultFolders, getLibraryFolderIdByP
 
 const MAX_PATH_DEPTH = 12;
 const MAX_IMPORT_ITEMS = 2000;
-const cleanSegment = value => String(value ?? "").replace(/[\\/\\u0000-\\u001f]/g, " ").replace(/\\s+/g, " ").trim().slice(0, 80);
+const cleanSegment = value => String(value ?? "").replace(/[\\/\u0000-\u001f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 80);
 
 const DOCUMENT_DESTINATIONS = Object.freeze({
   Actor: Object.freeze(["Campanha", "Atores"]),
