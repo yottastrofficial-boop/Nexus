@@ -234,13 +234,17 @@ test("módulos podem localizar pastas canônicas por caminho estável", () => {
   assert.equal(getLibraryFolderIdByPath(seeded, "Sistema +/Módulos"), "");
 });
 
-test("pastas padrão não podem ser renomeadas, movidas ou excluídas", () => {
+test("pastas padrão podem ser excluídas com confirmação explícita sem apagar pastas pessoais", () => {
   const seeded = ensureLibraryDefaultFolders(createEmptyLibraryPreferences());
   assert.throws(() => renameLibraryFolder(seeded, "nexus-base-campanha", "Minha campanha"), /não podem ser renomeadas/);
   assert.throws(() => moveLibraryFolder(seeded, "nexus-base-campanha", ""), /não podem ser movidas/);
-  assert.throws(() => removeLibraryFolder(seeded, "nexus-base-campanha"), /não podem ser excluídas/);
+  assert.throws(() => removeLibraryFolder(seeded, "nexus-base-campanha"), /importante para o NEXUS/);
+
   const personal = createLibraryFolder(seeded, { id: "my-folder", name: "Minhas notas", parentId: "nexus-base-campanha" });
-  assert.equal(renameLibraryFolder(personal.preferences, "my-folder", "Notas").folders.find(item => item.id === "my-folder").name, "Notas");
+  const removed = removeLibraryFolder(personal.preferences, "nexus-base-campanha", { allowDefault: true });
+  assert.equal(removed.folders.some(item => item.id === "nexus-base-campanha"), false);
+  assert.equal(removed.folders.find(item => item.id === "my-folder")?.parentId, "");
+  assert.equal(removed.folders.some(item => item.id === "nexus-base-campanha-atores"), false);
   assert.equal(removeLibraryFolder(personal.preferences, "my-folder").folders.some(item => item.id === "my-folder"), false);
 });
 
