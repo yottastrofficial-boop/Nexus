@@ -379,6 +379,20 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
               continue;
             }
             const reference = entry?.reference ?? { providerId: entry?.providerId, id: entry?.entryId, collection: entry?.collection };
+            if (reference.providerId === "nexus-library" && (reference.builtin === "asset" || reference.collection === "assets")) {
+              const resolvedAsset = await globalThis.game?.nexus?.library?.resolve?.(reference, entry);
+              const componentType = String(resolvedAsset?.type ?? resolvedAsset?.componentType ?? "");
+              if (componentType && COMPONENTS[componentType]) {
+                const inserted = await sheet._addComponent(componentType, {
+                  format: resolvedAsset.format,
+                  template: resolvedAsset.template ?? resolvedAsset.settings ?? {},
+                  position
+                });
+                if (inserted) insertedCount++;
+                else rejectedCount++;
+                continue;
+              }
+            }
             let mediaPresentation = {};
             if (reference?.providerId === "nexus-library" && reference.collection === "media") {
               try {
