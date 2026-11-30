@@ -1,6 +1,6 @@
-## Preparação da versão 1.0.0.169 — publicação condicionada à CI
+## Preparação da versão 1.0.0.170 — correção condicionada à CI
 
-A versão 1.0.0.169 reúne Canvas fixo de 800 × 800 px com margem de 8 px, janela de ficha fixa, Biblioteca inicial de 900 × 600 px, painéis laterais de 200 px e navegador visual integrado para salvar e escolher destinos. O manifesto estável só será considerado publicado após a suíte automatizada passar, o ZIP ser construído e o asset oficial ser confirmado pelo workflow. A validação funcional no Foundry VTT 14.360 continua manual; o checkpoint funcional permanece em 1.0.0.70.
+A versão 1.0.0.170 corrige o caminho do Inspector no navegador de destino da Biblioteca e a classe de estilo do formulário de nova pasta. A versão 1.0.0.169 já publicou Canvas fixo, janela de ficha fixa, Biblioteca inicial de 900 × 600 px, painéis laterais de 200 px e navegador visual integrado para salvar e escolher destinos. A versão 1.0.0.170 só será publicada após a suíte automatizada passar, o ZIP ser construído e o asset oficial ser confirmado pelo workflow. A validação funcional no Foundry VTT 14.360 continua manual; o checkpoint funcional permanece em 1.0.0.70.
 
 ## Versão publicada 1.0.0.166 — Biblioteca e composições
 

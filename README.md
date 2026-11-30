@@ -1,6 +1,6 @@
-**Versão atual 1.0.0.169** reúne as correções de Canvas fixo e o navegador visual de operações da Biblioteca. **Versão 1.0.0.168** reúne a unificação dos menus contextuais, melhorias na seleção e organização da Biblioteca e correções na transferência e apresentação de componentes da ficha. A publicação depende da validação automatizada e da confirmação do pacote oficial. A validação funcional no Foundry VTT 14.360 permanece manual; o checkpoint funcional não é promovido por CI.
+**Versão atual 1.0.0.170** corrige o caminho selecionado no Inspector do navegador de destino da Biblioteca e mantém as melhorias de Canvas e operações publicadas na versão anterior. **Versão 1.0.0.168** reúne a unificação dos menus contextuais, melhorias na seleção e organização da Biblioteca e correções na transferência e apresentação de componentes da ficha. A publicação depende da validação automatizada e da confirmação do pacote oficial. A validação funcional no Foundry VTT 14.360 permanece manual; o checkpoint funcional não é promovido por CI.
 
-**Versão 1.0.0.169** é a release estável indicada no manifesto de instalação.
+**Versão 1.0.0.170** é a release estável indicada no manifesto de instalação.
 
 A atualização integra documentos suportados e recursos da ficha entre Biblioteca, ficha e sidebar por adaptadores tipados, com Cartões Universais para referências e recursos sem inserção nativa. A validação funcional no Foundry VTT 14.360 continua sendo um gate manual e não é inferida a partir do CI.
 
@@ -26,11 +26,11 @@ A revisão isola o palco escalonado das regras CSS legadas, protege as famílias
 
 <p align="center">
   <strong>Uma base modular para fichas de RPG no Foundry Virtual Tabletop.</strong><br>
-  Projeto em desenvolvimento · Versão publicada 1.0.0.169 · Foundry VTT 14
+  Projeto em desenvolvimento · Versão publicada 1.0.0.170 · Foundry VTT 14
 </p>
 
 <p align="center">
-  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.0.0.169-6750A4">
+  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.0.0.170-6750A4">
   <img alt="Foundry VTT" src="https://img.shields.io/badge/Foundry%20VTT-v14-orange">
   <img alt="Idioma" src="https://img.shields.io/badge/idioma-pt--BR-009739">
   <img alt="Status" src="https://img.shields.io/badge/status-em%20desenvolvimento-blue">
