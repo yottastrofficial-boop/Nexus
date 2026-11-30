@@ -1382,6 +1382,78 @@ export function createLibraryApplicationClass({
           await render();
         } catch (error) { notify("warn", error.message); }
       });
+      const checkLibraryIntegrity = async () => {
+        try {
+          const current = normalizeLibraryPreferences(this._getPreferences());
+          const seed = normalizeLibraryPreferences({
+            ...current,
+            folders: current.folders.filter(folder => !folder.isDefault),
+            baseFoldersInitialized: false,
+            baseTaxonomyVersion: 0
+          });
+          const expected = ensureLibraryDefaultFolders(seed);
+          const existing = new Set(current.folders.filter(folder => folder.isDefault).map(folder => folder.id));
+          const missing = expected.folders.filter(folder => folder.isDefault && !existing.has(folder.id));
+          if (!missing.length) {
+            notify("info", "Integridade verificada: todas as pastas padrão do NEXUS estão presentes.");
+            return;
+          }
+          const options = missing.map(folder => {
+            const path = getLibraryFolderPath(expected, folder.id);
+            return '<label class="nexus-library-integrity-option"><input type="checkbox" name="restore_' +
+              escapeLibraryHtml(folder.id) + '" value="true" checked> ' + escapeLibraryHtml(path) + '</label>';
+          }).join("");
+          const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
+          if (typeof DialogV2?.input !== "function") throw new Error("O diálogo de integridade do Foundry não está disponível.");
+          const selection = await DialogV2.input({
+            window: { title: "Verificar integridade da Biblioteca" },
+            content: '<p>Foram encontradas ' + missing.length + ' pasta(s) padrão ausente(s). Selecione o que deseja restaurar.</p>' +
+              '<p>Pastas e recursos pessoais existentes serão preservados; somente pastas padrão ausentes serão recriadas.</p>' +
+              '<label class="nexus-library-integrity-option"><input type="checkbox" name="restoreAll" value="true"> Restaurar todas</label>' +
+              '<div class="nexus-library-integrity-list">' + options + '</div>',
+            ok: { label: "Restaurar selecionadas" },
+            rejectClose: false
+          });
+          if (!selection) return;
+          const selected = selection.restoreAll === true || selection.restoreAll === "true"
+            ? missing.map(folder => folder.id)
+            : missing.filter(folder => selection["restore_" + folder.id] === true || selection["restore_" + folder.id] === "true")
+              .map(folder => folder.id);
+          if (!selected.length) {
+            notify("info", "Nenhuma pasta foi selecionada para restauração.");
+            return;
+          }
+          const restoreIds = new Set(selected);
+          const byId = new Map(expected.folders.map(folder => [folder.id, folder]));
+          for (const id of [...restoreIds]) {
+            let parentId = byId.get(id)?.parentId ?? "";
+            const visited = new Set();
+            while (parentId && !visited.has(parentId)) {
+              visited.add(parentId);
+              restoreIds.add(parentId);
+              parentId = byId.get(parentId)?.parentId ?? "";
+            }
+          }
+          await savePreferences(raw => {
+            const latest = normalizeLibraryPreferences(raw);
+            const latestIds = new Set(latest.folders.map(folder => folder.id));
+            const additions = expected.folders.filter(folder => folder.isDefault && restoreIds.has(folder.id) && !latestIds.has(folder.id));
+            return normalizeLibraryPreferences({
+              ...latest,
+              folders: [...latest.folders, ...additions],
+              baseFoldersInitialized: true,
+              baseTaxonomyVersion: Math.max(latest.baseTaxonomyVersion, 5),
+              collapsedFolders: [...new Set([...latest.collapsedFolders, ...additions.map(folder => folder.id)])]
+            });
+          });
+          refreshFolders();
+          await render();
+          notify("info", selected.length + " pasta(s) padrão restaurada(s).");
+        } catch (error) {
+          notify("warn", "Não foi possível verificar/restaurar a Biblioteca: " + String(error?.message ?? error));
+        }
+      };
+      root.querySelector("[data-library-integrity-check]")?.addEventListener("click", checkLibraryIntegrity);
       root.querySelector("[data-library-app-folders]")?.addEventListener("contextmenu", event => {
         const target = event.target instanceof Element ? event.target : event.target?.parentElement;
         const button = target?.closest("[data-library-folder]");
@@ -1495,6 +1567,7 @@ export function createLibraryApplicationClass({
           this._closeLibraryContextMenu?.();
           this._closeLibraryContextMenu = showLibraryContextMenu(event, [
             { label: "Nova pasta", action: async () => root.querySelector("[data-library-create-folder]")?.click() },
+            { label: "Verificar integridade", action: checkLibraryIntegrity },
             { label: "Colar na raiz", disabled: !this._libraryClipboard, action: () => pasteClipboardInto("") }
           ]);
           return;
