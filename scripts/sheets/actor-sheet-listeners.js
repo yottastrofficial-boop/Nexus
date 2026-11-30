@@ -310,6 +310,13 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         const hasLibraryPayload = types.includes("application/x-nexus-library-resource");
         const nativePayload = hasLibraryPayload ? null : parseNativeDocumentPayload(event.dataTransfer);
         if (!hasLibraryPayload && !nativePayload) return;
+        const supportedDocumentNames = new Set(["Actor", "Scene", "JournalEntry", "Macro", "Playlist", "RollTable", "Cards"]);
+        if (!hasLibraryPayload && nativePayload && !supportedDocumentNames.has(nativePayload.type)) {
+          event.preventDefault();
+          removeDropPreview(canvas);
+          globalThis.ui?.notifications?.warn?.("Este tipo de documento não é compatível com a ficha.");
+          return;
+        }
         event.preventDefault();
         event.stopPropagation();
         canvas.classList.remove("nexus-library-drop-target");
@@ -346,8 +353,14 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
           }
           if (!Array.isArray(entries) || !entries.length || entries.length > 20) throw new Error("O arrasto não contém uma quantidade válida de conteúdos.");
           let insertedCount = 0;
+          let rejectedCount = 0;
           const batchEntries = [];
           for (const [index, entry] of entries.entries()) {
+            const documentName = String(entry?.documentName ?? entry?.reference?.documentName ?? "");
+            if (documentName && !supportedDocumentNames.has(documentName)) {
+              rejectedCount++;
+              continue;
+            }
             const position = { x: basePosition.x + index * 24, y: basePosition.y + index * 24 };
             if (entry?.providerId === "nexus-library" && entry.collection === "components" && typeof entry.entryId === "string") {
               if (await sheet._addSavedLibraryComponent(entry.entryId, {}, position)) insertedCount++;
@@ -385,9 +398,10 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
               globalThis.ui?.notifications?.warn?.(batchResult.failures.length + " conteúdo(s) não puderam ser inseridos.");
             }
           }
-          if (!insertedCount) throw new Error("Nenhum conteúdo pôde ser representado na ficha.");
-          if (insertedCount !== entries.length) {
-            globalThis.ui?.notifications?.warn?.("Alguns conteúdos não puderam ser inseridos; os demais foram preservados.");
+          if (!insertedCount) throw new Error("Nenhum conteúdo compatível pôde ser representado na ficha.");
+          if (rejectedCount) globalThis.ui?.notifications?.warn?.(rejectedCount + " documento(s) não são compatíveis com a ficha.");
+          if (insertedCount !== entries.length - rejectedCount) {
+            globalThis.ui?.notifications?.warn?.("Alguns conteúdos compatíveis não puderam ser inseridos; os demais foram preservados.");
           }
         } catch (error) {
           console.error("NEXUS | Falha ao inserir conteúdo universal no Canvas.", error);
