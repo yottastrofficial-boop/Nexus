@@ -59,7 +59,7 @@ test("prévia lista documentos e destinos sem persistir conteúdo", () => {
   });
   assert.equal(preview.total, 2);
   assert.equal(preview.mode, "copy");
-  assert.equal(preview.items[0].destinationLabel, "Campanha / Atores / Non-Player Characters / NPCs");
+  assert.equal(preview.items[0].destinationLabel, "Campanha / Atores / Non-Player Characters");
   assert.equal(preview.items[1].destinationLabel, "Campanha / Cenas");
   assert.equal(preview.destinations.length, 2);
 });
