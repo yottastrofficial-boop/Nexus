@@ -2,6 +2,8 @@ import { findBestAlignmentMatch } from "../core/canvas-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { buildGroupHierarchy } from "../core/group-hierarchy.js";
 import { createListenerScope } from "../core/listener-scope.js";
+import { showUniversalContextMenu } from "../core/context-menu.js";
+import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
 
 /**
  * Canvas gestures, selection visuals, pointer interactions and keyboard controls.
@@ -201,39 +203,122 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     renderGroups();
     updateConnectedCorners();
     const sizeReadout = document.createElement("div"); sizeReadout.className = "nexus-resize-readout"; sizeReadout.hidden = true; canvas.append(sizeReadout);
-    const contextMenu = document.createElement("div"); contextMenu.className = "nexus-context-menu"; contextMenu.hidden = true;
-    contextMenu.innerHTML = `<button type="button" data-context-action="add-card">Adicionar card</button><hr><button type="button" data-context-action="edit">Propriedades</button><hr><button type="button" data-context-action="group">Agrupar seleção</button><button type="button" data-context-action="link">Criar vínculo</button><button type="button" data-context-action="ungroup">Desagrupar</button><hr><button type="button" data-context-action="duplicate">Duplicar</button><button type="button" data-context-action="front">Trazer para frente</button><button type="button" data-context-action="back">Enviar para trás</button><hr><button type="button" data-context-action="delete" class="danger">Excluir</button>`;
-    root.append(contextMenu);
-    const closeContext = () => { contextMenu.hidden = true; };
-    listen(contextMenu,"click", async event => {
-      event.preventDefault(); event.stopPropagation();
-      const action = event.target.closest("[data-context-action]")?.dataset.contextAction; if (!action) return; closeContext();
-      const ids=[...(sheet._selectedIds??[])];
-      if(action==="add-card"){await sheet._addComponent("custom-card", { template: { customLabel: "Card", text: "" } });return;}
-      if(action==="edit"){sheet._mode="appearance";const groupId=contextMenu.dataset.groupId;if(groupId)sheet._selectedGroupId=groupId;else{sheet._selectedGroupId=null;sheet._componentEditorTargetId=ids.length===1?ids[0]:null;}sheet._openAppearancePanels??=new Set();sheet._openAppearancePanels.add("component");sheet.render({force:true});}
-      if(action==="group") await sheet._groupSelection($(root));
-      if(action==="link") await sheet._createComponentLink(ids);
-      if(action==="ungroup") await sheet._ungroupSelection($(root));
-      if(action==="duplicate") await sheet._duplicateComponents(ids);
-      if(action==="front") await sheet._changeLayer("front");
-      if(action==="back") await sheet._changeLayer("back");
-      if(action==="delete") await sheet._deleteComponents(ids);
-    });
-    listen(root,"pointerdown", event => { if(!contextMenu.contains(event.target)) closeContext(); }, true);
-    listen(canvas,"contextmenu", event => {
-      if(sheet._mode!=="appearance") return; event.preventDefault(); event.stopPropagation();
-      const component=event.target.closest(".nexus-component");
-      const groupSurface=event.target.closest(".nexus-group-surface");
-      contextMenu.dataset.groupId=groupSurface?.dataset.groupId??"";
-      if(component && !sheet._selectedIds.has(component.dataset.id)) setSelection([component.dataset.id]);
-      else if(groupSurface){const group = groupsById.get(groupSurface.dataset.groupId);if(group){sheet._selectedGroupId=group.id;setSelection(membersByGroupId.get(String(group.id))?.map(element => element.dataset.id) ?? []);}}
-      const count=sheet._selectedIds?.size??0;
-      contextMenu.querySelector('[data-context-action="group"]').disabled=count<2;
-      contextMenu.querySelector('[data-context-action="link"]').disabled=count<2;
-      contextMenu.querySelector('[data-context-action="ungroup"]').disabled=!(sheet._selectedGroupId || (sheet._activeGroups??[]).some(g=>(g.componentIds??[]).every(id=>sheet._selectedIds.has(id))));
-      contextMenu.querySelector('[data-context-action="edit"]').disabled=count!==1;
-      contextMenu.querySelectorAll('[data-context-action="duplicate"],[data-context-action="front"],[data-context-action="back"],[data-context-action="delete"]').forEach(b=>{b.disabled=count===0;});
-      contextMenu.hidden=false; contextMenu.style.left=`${Math.min(event.clientX-root.getBoundingClientRect().left,root.clientWidth-210)}px`; contextMenu.style.top=`${Math.min(event.clientY-root.getBoundingClientRect().top,root.clientHeight-260)}px`;
+    const copySelectedComponents = () => {
+      const ids = [...(sheet._selectedIds ?? [])];
+      if (!ids.length) return false;
+      const components = (sheet._currentLayout?.components ?? []).filter(component => ids.includes(component.id)).map(clone);
+      const groups = (sheet._currentLayout?.groups ?? [])
+        .filter(group => (group.componentIds ?? []).length >= 2 && (group.componentIds ?? []).every(id => ids.includes(id)))
+        .map(clone);
+      sheet._clipboard = { components, groups };
+      return true;
+    };
+    const pasteClipboardComponents = async () => {
+      const clipboard = Array.isArray(sheet._clipboard) ? { components: sheet._clipboard, groups: [] } : sheet._clipboard;
+      if (!clipboard?.components?.length) return false;
+      sheet._captureHistory();
+      const layouts = await sheet._readLayouts();
+      const active = sheet._activeLayoutId();
+      const layout = layouts[active];
+      if (!layout) return false;
+      const offset = layout.gridSize || 20;
+      const idMap = new Map(clipboard.components.map(component => [component.id, `cmp-${foundry.utils.randomID(8)}`]));
+      const firstStackOrder = Math.max(-1, ...layout.components.map(component => Number(component.stackOrder) || 0)) + 1;
+      const copies = clipboard.components.map((component, index) => ({
+        ...clone(component),
+        id: idMap.get(component.id),
+        x: clamp(component.x + offset, 0, layout.width - component.w),
+        y: clamp(component.y + offset, 0, layout.height - component.h),
+        z: Number(component.z) || 0,
+        stackOrder: firstStackOrder + index
+      }));
+      layout.components.push(...copies);
+      layout.groups ??= [];
+      const groupCopies = (clipboard.groups ?? []).map(group => ({
+        ...clone(group),
+        id: `grp-${foundry.utils.randomID(8)}`,
+        componentIds: group.componentIds.filter(id => idMap.has(id)).map(id => idMap.get(id))
+      })).filter(group => group.componentIds.length >= 2);
+      layout.groups.push(...groupCopies);
+      await sheet._writeLayouts(layouts, active);
+      sheet._selectedIds = new Set(copies.map(component => component.id));
+      sheet._selectedGroupId = groupCopies[0]?.id ?? null;
+      sheet.render({ force: true });
+      return true;
+    };
+    const cutSelectedComponents = async () => {
+      const ids = [...(sheet._selectedIds ?? [])];
+      if (!ids.length || !copySelectedComponents()) return;
+      await sheet._deleteComponents(ids);
+    };
+    const saveSelectionToLibrary = async (componentId, groupId) => {
+      const payload = createSheetLibraryDragPayload({
+        layout: sheet._currentLayout,
+        componentId: componentId ?? "",
+        selectedGroupId: groupId || sheet._selectedGroupId || "",
+        hierarchy: sheet._groupHierarchy,
+        componentTypes: COMPONENTS
+      });
+      if (!payload) throw new Error("Não foi possível preparar este recurso para a Biblioteca.");
+      const save = globalThis.game?.nexus?.library?.saveSheetResource;
+      if (typeof save !== "function") throw new Error("O salvamento na Biblioteca não está disponível.");
+      await save(payload);
+    };
+    sheet._closeContextMenu?.();
+    sheet._closeContextMenu = null;
+    listen(canvas, "contextmenu", event => {
+      if (sheet._mode !== "appearance") return;
+      event.preventDefault();
+      event.stopPropagation();
+      const component = event.target.closest(".nexus-component");
+      const groupSurface = event.target.closest(".nexus-group-surface");
+      const groupId = String(groupSurface?.dataset.groupId ?? "");
+      if (component && !sheet._selectedIds.has(component.dataset.id)) setSelection([component.dataset.id]);
+      else if (groupSurface) {
+        const group = groupsById.get(groupId);
+        if (group) {
+          sheet._selectedGroupId = group.id;
+          setSelection(membersByGroupId.get(String(group.id))?.map(element => element.dataset.id) ?? []);
+        }
+      }
+      const ids = [...(sheet._selectedIds ?? [])];
+      const count = ids.length;
+      const selectedGroupId = groupId || sheet._selectedGroupId || "";
+      const canUngroup = Boolean(selectedGroupId || (sheet._activeGroups ?? []).some(group =>
+        (group.componentIds ?? []).every(id => sheet._selectedIds.has(id))
+      ));
+      const openProperties = () => {
+        sheet._mode = "appearance";
+        sheet._selectedGroupId = selectedGroupId || null;
+        sheet._componentEditorTargetId = selectedGroupId ? null : (count === 1 ? ids[0] : null);
+        sheet._openAppearancePanels ??= new Set();
+        sheet._openAppearancePanels.add("component");
+        sheet.render({ force: true });
+      };
+      sheet._closeContextMenu?.();
+      sheet._closeContextMenu = showUniversalContextMenu(event, [
+        { label: "Recortar", disabled: count === 0, action: cutSelectedComponents },
+        { label: "Copiar", disabled: count === 0, action: copySelectedComponents },
+        { label: "Colar", disabled: !(sheet._clipboard?.components?.length || Array.isArray(sheet._clipboard)), action: pasteClipboardComponents },
+        { separator: true },
+        { label: "Novo", children: [
+          { label: "Card", action: async () => sheet._addComponent("custom-card", { template: { customLabel: "Card", text: "" } }) }
+        ]},
+        { label: "Salvar na Biblioteca…", disabled: count === 0, action: () => saveSelectionToLibrary(component?.dataset?.id ?? "", selectedGroupId) },
+        { label: "Propriedades", disabled: count !== 1 && !selectedGroupId, action: openProperties },
+        { separator: true },
+        { label: "Agrupar seleção", disabled: count < 2, action: () => sheet._groupSelection($(root)) },
+        { label: "Criar vínculo", disabled: count < 2, action: () => sheet._createComponentLink(ids) },
+        { label: "Desagrupar", disabled: !canUngroup, action: () => sheet._ungroupSelection($(root)) },
+        { separator: true },
+        { label: "Duplicar", disabled: count === 0, action: () => sheet._duplicateComponents(ids) },
+        { label: "Trazer para frente", disabled: count === 0, action: () => sheet._changeLayer("front") },
+        { label: "Enviar para trás", disabled: count === 0, action: () => sheet._changeLayer("back") },
+        { label: "Excluir", danger: true, disabled: count === 0, action: () => sheet._deleteComponents(ids) }
+      ], {
+        ariaLabel: "Ações do Canvas",
+        onError: error => globalThis.ui?.notifications?.warn?.(String(error?.message ?? error))
+      });
     });
     let gesture=null;
     // Centraliza a seleção no método da ficha. A implementação compartilhada
@@ -586,16 +671,14 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if(mod&&event.key.toLowerCase()==="z"){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();if(event.shiftKey)await sheet._restoreHistory(sheet._redoStack,sheet._undoStack);else await sheet._restoreHistory(sheet._undoStack,sheet._redoStack);restoreCanvasKeyboardFocus();return;}
       if(mod&&event.key.toLowerCase()==="y"){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();await sheet._restoreHistory(sheet._redoStack,sheet._undoStack);restoreCanvasKeyboardFocus();return;}
       if(mod&&event.key.toLowerCase()==="c"){
-        const ids=[...(sheet._selectedIds??[])]; if(!ids.length)return;
-        event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();
-        const components=(sheet._currentLayout?.components??[]).filter(c=>ids.includes(c.id)).map(clone);
-        const groups=(sheet._currentLayout?.groups??[]).filter(g=>(g.componentIds??[]).length>=2&&(g.componentIds??[]).every(id=>ids.includes(id))).map(clone);
-        sheet._clipboard={components,groups};return;
+        if(!copySelectedComponents())return;
+        event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();return;
       }
       if(mod&&event.key.toLowerCase()==="v"){
-        const clip=Array.isArray(sheet._clipboard)?{components:sheet._clipboard,groups:[]}:sheet._clipboard;
-        if(!clip?.components?.length)return;
-        event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();sheet._captureHistory();const layouts=await sheet._readLayouts(),active=sheet._activeLayoutId(),l=layouts[active],offset=l.gridSize||20,idMap=new Map(clip.components.map(c=>[c.id,`cmp-${foundry.utils.randomID(8)}`]));const firstStackOrder=Math.max(-1,...l.components.map(c=>Number(c.stackOrder)||0))+1;const copies=clip.components.map((c,index)=>({...clone(c),id:idMap.get(c.id),x:clamp(c.x+offset,0,l.width-c.w),y:clamp(c.y+offset,0,l.height-c.h),z:Number(c.z)||0,stackOrder:firstStackOrder+index}));l.components.push(...copies);l.groups??=[];const groupCopies=(clip.groups??[]).map(g=>({...clone(g),id:`grp-${foundry.utils.randomID(8)}`,componentIds:g.componentIds.filter(id=>idMap.has(id)).map(id=>idMap.get(id))})).filter(g=>g.componentIds.length>=2);l.groups.push(...groupCopies);await sheet._writeLayouts(layouts,active);sheet._selectedIds=new Set(copies.map(c=>c.id));sheet._selectedGroupId=groupCopies[0]?.id??null;sheet.render({ force: true });restoreCanvasKeyboardFocus();return;}
+        if(!sheet._clipboard?.components?.length && !Array.isArray(sheet._clipboard))return;
+        event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();
+        await pasteClipboardComponents();restoreCanvasKeyboardFocus();return;
+      }
       if(mod&&event.key.toLowerCase()==="a"){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();setSelection(elements().map(el=>el.dataset.id));}
       else if(mod&&event.key.toLowerCase()==="d"){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();await sheet._duplicateComponents([...sheet._selectedIds]);restoreCanvasKeyboardFocus();}
       else if(event.key==="Escape"){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();setSelection([]);sheet._selectedGroupId=null;}
@@ -649,7 +732,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if (!directlyActive) return false;
     });
     listen(window,"keydown",keyHandler,true);
-    sheet._nexusKeyCleanup = () => { listenerScope.abort(); void flushKeyboardMove(); Hooks.off("preDeleteToken", tokenDeletionGuardId); if(pointerMoveFrame)cancelAnimationFrame(pointerMoveFrame); clearInteractionCursor(); };
+    sheet._nexusKeyCleanup = () => { sheet._closeContextMenu?.(); sheet._closeContextMenu = null; listenerScope.abort(); void flushKeyboardMove(); Hooks.off("preDeleteToken", tokenDeletionGuardId); if(pointerMoveFrame)cancelAnimationFrame(pointerMoveFrame); clearInteractionCursor(); };
     root.querySelectorAll('[data-action="add-component"]').forEach(button=>{button.draggable=true;listen(button,"dragstart",e=>e.dataTransfer.setData("text/plain",button.dataset.type));});
     listen(canvas,"dragover",e=>e.preventDefault());
     listen(canvas,"drop",async e=>{e.preventDefault();const type=e.dataTransfer.getData("text/plain");if(!COMPONENTS[type])return;const p=point(e),layouts=await sheet._readLayouts(),active=sheet._activeLayoutId(),l=layouts[active];sheet._captureHistory();const w=100,h=100;let x=p.x-w/2,y=p.y-h/2;if(l.snapEnabled){x=Math.round(x/l.gridSize)*l.gridSize;y=Math.round(y/l.gridSize)*l.gridSize;}const id=`cmp-${foundry.utils.randomID(8)}`;l.components.push({id,type,x:clamp(x,0,l.width-w),y:clamp(y,0,l.height-h),w,h,z:0,stackOrder:Math.max(-1,...l.components.map(c=>Number(c.stackOrder)||0))+1});sheet._selectedIds=new Set([id]);await sheet._writeLayouts(layouts,active);sheet.render({ force: true });});
