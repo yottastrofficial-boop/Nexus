@@ -141,6 +141,15 @@ Executar em mundo descartável, GM, Foundry VTT 14; não considerar a suíte aut
 - [ ] Abrir o Estúdio de Aparência pelo submenu nativo e confirmar que não ocorre o erro de opções congeladas/minWidth.
 
 
+### Importação da Biblioteca para a sidebar nativa — candidata
+
+- [ ] Em mundo descartável e como GM, arrastar uma Scene da Biblioteca para a aba Cenas; deve criar uma cópia no mundo, sem substituir a cena de origem.
+- [ ] Repetir com uma Scene de compêndio; deve usar a importação nativa do Foundry e gerar um documento do mundo.
+- [ ] Arrastar um documento que não seja Scene para a aba Cenas; deve informar que o destino não aceita aquele tipo e não criar documentos.
+- [ ] Arrastar mais de uma Scene de uma vez; deve recusar o lote nesta primeira etapa, sem importação parcial.
+- [ ] Fechar e reabrir a sidebar durante a sessão; o destino de arrasto não deve acumular listeners.
+- [ ] Confirmar que a cena original e seus dados continuam intactos e que a nova cópia aparece na lista de Cenas.
+
 ### Cartões universais e transferência entre Foundry, Biblioteca e Ficha — candidata
 
 - [ ] Arrastar um Actor do diretório do Foundry para a Biblioteca; deve surgir um atalho UUID na pasta-alvo sem duplicar o Actor.
