@@ -178,42 +178,74 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
   const { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, NEXUS_SKILLS, collectPropertyPaths, getNexusRollAliasEntries, buildPropertyPickerCatalog, renderPropertyPicker, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, clone, getPath, getResourceValuePaths, getNativePropertyDefinitions, getAliasDefinitions, safeAliasKey, clamp, isMediaSource, isVideoSource, isImageSource, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } = dependencies;
 
     const currentRoot = html?.[0];
-    const installLibrarySaveButtons = () => {
-      const canvas = currentRoot?.querySelector?.(".nexus-canvas");
-      if (!canvas) return;
-      canvas.querySelectorAll(".nexus-component[data-id]").forEach(card => {
-        if (card.querySelector("[data-nexus-library-save-button]")) return;
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "nexus-library-save-button";
-        button.dataset.nexusLibrarySaveButton = "true";
-        button.setAttribute("aria-label", "Salvar na Biblioteca");
-        button.title = "Salvar na Biblioteca";
-        button.innerHTML = '<i class="fa-solid fa-bookmark" aria-hidden="true"></i>';
-        button.addEventListener("pointerdown", event => event.stopPropagation());
-        button.addEventListener("click", async event => {
-          event.preventDefault();
-          event.stopPropagation();
-          try {
-            const payload = createSheetLibraryDragPayload({
-              layout: sheet._currentLayout,
-              componentId: card.dataset.id,
-              selectedGroupId: sheet._selectedGroupId ?? "",
-              hierarchy: sheet._groupHierarchy,
-              componentTypes: COMPONENTS
-            });
-            if (!payload) throw new Error("Não foi possível preparar este recurso para a Biblioteca.");
-            const save = globalThis.game?.nexus?.library?.saveSheetResource;
-            if (typeof save !== "function") throw new Error("O salvamento na Biblioteca não está disponível.");
-            await save(payload);
-          } catch (error) {
-            globalThis.ui?.notifications?.warn?.("Não foi possível salvar na Biblioteca: " + String(error?.message ?? error));
-          }
-        });
-        card.append(button);
+    const openSheetLibraryContextMenu = (event, card, groupId = "") => {
+      event.preventDefault();
+      event.stopPropagation();
+      currentRoot.querySelectorAll(".nexus-sheet-library-context-menu").forEach(menu => menu.remove());
+      const menu = document.createElement("div");
+      menu.className = "nexus-sheet-library-context-menu";
+      menu.setAttribute("role", "menu");
+      menu.setAttribute("aria-label", "Ações do recurso da ficha");
+      menu.style.position = "fixed";
+      menu.style.zIndex = "100000";
+      menu.style.left = Math.max(8, Math.min(event.clientX, window.innerWidth - 240)) + "px";
+      menu.style.top = Math.max(8, Math.min(event.clientY, window.innerHeight - 90)) + "px";
+      const saveButton = document.createElement("button");
+      saveButton.type = "button";
+      saveButton.setAttribute("role", "menuitem");
+      saveButton.textContent = "Salvar na Biblioteca…";
+      const closeButton = document.createElement("button");
+      closeButton.type = "button";
+      closeButton.setAttribute("role", "menuitem");
+      closeButton.textContent = "Cancelar";
+      menu.append(saveButton, closeButton);
+      currentRoot.append(menu);
+      const cleanup = () => {
+        menu.remove();
+        document.removeEventListener("pointerdown", outside, true);
+        document.removeEventListener("keydown", keydown, true);
+      };
+      const outside = nextEvent => { if (!menu.contains(nextEvent.target)) cleanup(); };
+      const keydown = nextEvent => { if (nextEvent.key === "Escape") { nextEvent.preventDefault(); cleanup(); } };
+      document.addEventListener("pointerdown", outside, true);
+      document.addEventListener("keydown", keydown, true);
+      saveButton.focus();
+      closeButton.addEventListener("click", cleanup);
+      saveButton.addEventListener("click", async () => {
+        cleanup();
+        try {
+          const payload = createSheetLibraryDragPayload({
+            layout: sheet._currentLayout,
+            componentId: card?.dataset?.id ?? "",
+            selectedGroupId: groupId || sheet._selectedGroupId || "",
+            hierarchy: sheet._groupHierarchy,
+            componentTypes: COMPONENTS
+          });
+          if (!payload) throw new Error("Não foi possível preparar este recurso para a Biblioteca.");
+          const save = globalThis.game?.nexus?.library?.saveSheetResource;
+          if (typeof save !== "function") throw new Error("O salvamento na Biblioteca não está disponível.");
+          await save(payload);
+        } catch (error) {
+          globalThis.ui?.notifications?.warn?.("Não foi possível salvar na Biblioteca: " + String(error?.message ?? error));
+        }
       });
     };
-    installLibrarySaveButtons();
+    if (currentRoot && !currentRoot.dataset.nexusSheetLibraryContextMenuBound) {
+      currentRoot.dataset.nexusSheetLibraryContextMenuBound = "true";
+      currentRoot.addEventListener("contextmenu", event => {
+        const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+        const componentCard = target?.closest(".nexus-component[data-id]");
+        if (componentCard && currentRoot.contains(componentCard)) {
+          openSheetLibraryContextMenu(event, componentCard);
+          return;
+        }
+        const group = target?.closest("[data-group-id], [data-group], .nexus-canvas-group, .nexus-group");
+        if (group && currentRoot.contains(group)) {
+          const groupId = String(group.dataset.groupId ?? group.dataset.group ?? group.dataset.id ?? "");
+          if (groupId) openSheetLibraryContextMenu(event, null, groupId);
+        }
+      });
+    }
     if (currentRoot && !currentRoot.dataset.nexusUniversalCardInteractionsBound) {
       currentRoot.dataset.nexusUniversalCardInteractionsBound = "true";
       currentRoot.addEventListener("click", async event => {
