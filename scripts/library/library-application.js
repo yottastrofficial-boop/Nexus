@@ -1072,11 +1072,16 @@ export function createLibraryApplicationClass({
             for (const entry of duplicates) {
               const result = await this._registry.executeAction("duplicate", entry.reference, entry.resource);
               if (!result?.entry?.id) throw new Error("O provedor não confirmou a duplicação de " + (entry.name || "um recurso") + ".");
-              createdCopies.push({ collection: entry.reference.collection, id: result.entry.id });
+              createdCopies.push({ collection: entry.reference.collection, id: result.entry.id, name: entry.name + " (cópia)" });
             }
             await savePreferences(current => {
               let next = normalizeLibraryPreferences(current);
-              for (const copy of createdCopies) next = assignLibraryEntryFolder(next, copy.collection, copy.id, targetFolderId);
+              for (const copy of createdCopies) {
+                const resourceKey = copy.collection + ":" + copy.id;
+                next = targetFolderId
+                  ? assignLibraryEntryFolder(next, copy.collection, copy.id, targetFolderId)
+                  : moveLibraryEntryToRoot(next, { name: copy.name, resourceKey });
+              }
               for (const entry of shortcuts) {
                 const reference = entry.shortcutReference ?? getLibraryCatalogPreferenceReference(entry.resourceKey);
                 if (!reference || !(reference.id || reference.uuid)) {
