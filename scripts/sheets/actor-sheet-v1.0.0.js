@@ -538,10 +538,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
   static DEFAULT_OPTIONS = foundry.utils.mergeObject(ActorSheetV2.DEFAULT_OPTIONS, {
     classes: ["nexus", "sheet", "actor"],
-    // Give the 800px default design canvas enough viewport to render at its
-    // configured scale instead of shrinking to fit the former narrow window.
-    position: { width: 1100, height: 920 },
-    window: { resizable: true }
+    // 800px Canvas + 8px padding on each side; the 58px Foundry header is accounted separately.
+    position: { width: 816, height: 874 },
+    window: { resizable: false }
   }, { inplace: false });
 
   static PARTS = {
@@ -899,8 +898,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   _normalizeLayout(layout) {
-    layout.width = clamp(normalizeNexusComponentDimension(Number(layout.width) || 800, 800), 800, 1000);
-    layout.height = clamp(normalizeNexusComponentDimension(Number(layout.height) || 800, 800), 300, 3000);
+    // Canvas geometry is fixed across every saved layout.
+    layout.width = 800;
+    layout.height = 800;
     layout.gridSize = clamp(normalizeNexusComponentDimension(Number(layout.gridSize) || 20, 20), 10, 100);
     layout.gridEnabled ??= true; layout.snapEnabled ??= true; layout.guidesEnabled ??= true;
     layout.fontSize ??= 13; layout.secondaryFontSize ??= 11; layout.valueFontSize ??= 20;
@@ -2415,9 +2415,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active]; if (!layout) return;
     this._captureHistory();
     const key = input.dataset.layoutSetting;
-    if (key === "width") layout.width = clamp(Number(input.value) || 800, 800, 1000);
-    else if (key === "height") layout.height = clamp(Number(input.value) || 800, 300, 3000);
-    else if (key === "gridSize") layout.gridSize = clamp(Number(input.value) || 20, 5, 100);
+    if (key === "width" || key === "height") {
+      layout.width = 800;
+      layout.height = 800;
+      return;
+    } else if (key === "gridSize") layout.gridSize = clamp(Number(input.value) || 20, 5, 100);
     else if (["canvasColor", "cardColor", "accentColor", "highlightColor", "buttonColor", "scrollColor", "windowHeaderColor", "windowContentColor", "menuColor", "placeholderColor", "fontFamily"].includes(key)) layout[key] = input.value;
     else if (key === "theme") {
       delete layout.customThemeId;
@@ -3655,7 +3657,6 @@ if (!hasPath) propertyValueInput.value = "";
     const leftRail = root.querySelector(".nexus-appearance-rail");
     const sourceDrawer = root.querySelector(".nexus-appearance-drawer");
     const tabs = root.querySelector(".nexus-layout-tabs");
-    const libraryButton = root.querySelector(".nexus-open-library");
     const panelKeys = ["style", "component", "layers", "library", "aliases", "settings", "behavior"];
     const panelTitles = { style: "Aparência global", component: "Propriedades", layers: "Organização", library: "Biblioteca de elementos", aliases: "Estrutura de dados", settings: "Configurações do editor", behavior: "Comportamento" };
     const panelSizes = { style: [400, 600], component: [400, 600], layers: [400, 600], library: [900, 600], aliases: [400, 600], settings: [400, 600], behavior: [900, 600] };
@@ -3705,9 +3706,7 @@ if (!hasPath) propertyValueInput.value = "";
     }));
     sourceDrawer?.remove();
     leftRail?.remove();
-    const floatingLibrary = portal.querySelector(".nexus-floating-library");
     const floatingTabs = portal.querySelector(".nexus-floating-tabs");
-    if (libraryButton) floatingLibrary?.append(libraryButton);
     if (tabs) floatingTabs?.append(tabs);
     root.querySelector(".nexus-layout-tabs-source")?.remove();
     let pendingLayoutClick = null;
