@@ -119,6 +119,9 @@ const confirmLibraryAction = async (title, content) => {
   if (typeof DialogV2?.confirm !== "function") throw new Error("O diálogo de confirmação do Foundry não está disponível.");
   return DialogV2.confirm({ window: { title }, content, yes: { label: "Confirmar" }, no: { label: "Cancelar" }, rejectClose: false });
 };
+const escapeLibraryHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+})[character]);
 
 export function createLibraryApplicationClass({
   ApplicationV2,
@@ -1778,6 +1781,69 @@ export function createLibraryApplicationClass({
           createToggle?.setAttribute("aria-expanded", "false");
           const action = button.dataset.libraryNewAction;
           try {
+            if (action === "foundry-import") {
+              const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
+              if (typeof DialogV2?.input !== "function") throw new Error("O diálogo de importação do Foundry não está disponível.");
+              const sources = globalThis.game?.nexus?.library?.getFoundryImportSources?.() ?? [];
+              if (!sources.length) throw new Error("Não foram encontradas pastas ou compêndios compatíveis e acessíveis.");
+              const sourceOptions = sources.map(source =>
+                '<option value="' + escapeLibraryHtml(source.sourceType + "::" + source.sourceId) + '">' +
+                escapeLibraryHtml(source.label) + '</option>'
+              ).join("");
+              const selection = await DialogV2.input({
+                window: { title: "Importar conteúdo para a Biblioteca" },
+                content:
+                  '<label class="nexus-library-dialog-field">Origem' +
+                  '<select name="source">' + sourceOptions + '</select></label>' +
+                  '<label class="nexus-library-dialog-field">Operação' +
+                  '<select name="mode">' +
+                  '<option value="copy">Copiar para a Biblioteca · cópia independente</option>' +
+                  '<option value="reference">Criar referência · vínculo com o original</option>' +
+                  '</select></label>',
+                ok: { label: "Analisar importação" },
+                rejectClose: false
+              });
+              if (!selection?.source) return;
+              const [sourceType, ...sourceParts] = String(selection.source).split("::");
+              const sourceId = sourceParts.join("::");
+              const mode = selection.mode === "reference" ? "reference" : "copy";
+              const prepared = await globalThis.game.nexus.library.prepareTransfer({
+                sourceId: "foundry-library-source",
+                destinationId: "nexus-library-content",
+                input: { sourceType, sourceId, mode }
+              });
+              const destinationPreview = prepared.destinationPreview ?? {};
+              const previewItems = Array.isArray(destinationPreview.items) ? destinationPreview.items : [];
+              const visibleItems = previewItems.slice(0, 80).map(item =>
+                '<li><strong>' + escapeLibraryHtml(item.name) + '</strong><span> — ' +
+                escapeLibraryHtml(item.destinationLabel) + '</span></li>'
+              ).join("");
+              const remaining = Math.max(0, previewItems.length - 80);
+              const previewContent =
+                '<p><strong>' + Number(prepared.compatible ?? 0) + '</strong> documento(s) compatível(is) encontrados.</p>' +
+                '<p>' + (mode === "copy"
+                  ? 'Serão criadas cópias independentes nos compêndios gerenciados pelo NEXUS. A origem não será alterada.'
+                  : 'Serão criados vínculos com os documentos originais. Nenhum documento será duplicado.') + '</p>' +
+                '<p><strong>Organização híbrida:</strong> os documentos serão classificados por tipo e suas subpastas de origem serão preservadas quando aplicável.</p>' +
+                '<ul class="nexus-library-import-preview-list">' + visibleItems + '</ul>' +
+                (remaining ? '<p>Mais ' + remaining + ' documento(s) serão incluídos na operação.</p>' : '') +
+                (prepared.unsupported?.length ? '<p>' + prepared.unsupported.length + ' item(ns) incompatíveis serão ignorados.</p>' : '');
+              const accepted = await confirmLibraryAction("Prévia da importação", previewContent);
+              if (!accepted) {
+                globalThis.game.nexus.library.discardTransfer(prepared.planId);
+                return;
+              }
+              const committed = await globalThis.game.nexus.library.commitTransfer(prepared.planId);
+              refreshFolders();
+              refreshShortcuts();
+              await render();
+              notify(committed.failed ? "warn" : "info", committed.message ?? "Importação concluída.");
+              if (Array.isArray(committed.failures) && committed.failures.length) {
+                const details = committed.failures.slice(0, 5).map(item => item.name + ": " + item.message).join(" · ");
+                notify("warn", details);
+              }
+              return;
+            }
             if (action === "asset") {
               const input = document.createElement("input");
               input.type = "file";
