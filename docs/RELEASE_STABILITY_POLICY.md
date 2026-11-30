@@ -1,10 +1,11 @@
-## Versão em validação 1.0.0.166 — Biblioteca e composições
+## Versão publicada 1.0.0.166 — Biblioteca e composições
 
 A 1.0.0.166 prepara a nova importação da Biblioteca, cópia independente e referência UUID, organização híbrida, Composições de Conteúdo e o novo fluxo explícito de salvamento da ficha para a Biblioteca.
 
-- `system.json` declara 1.0.0.166 e aponta para o pacote `v1.0.0.166/nexus.zip`.
-- `manifest.json` permanece na versão publicada 1.0.0.165 até que o workflow oficial publique e confirme o novo asset.
-- CI e regressões aprovados no workflow de validação da PR #146; o pacote Foundry é construído pelo workflow de publicação após a integração.
+- `system.json` e `manifest.json` declaram 1.0.0.166.
+- Release oficial: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.166.
+- Asset `nexus.zip` publicado e verificado: 558.772 bytes.
+- CI, regressões e publicação do pacote aprovados no workflow https://github.com/yottastrofficial-boop/Nexus/actions/runs/46355234542.
 - A validação funcional no Foundry VTT 14.360 permanece manual: importação de pastas/compêndios, cópia, referência, permissões, organização híbrida, composições, salvar da ficha para a Biblioteca e inserção no Canvas.
 - O checkpoint funcional permanece em 1.0.0.70. A publicação não será tratada como confirmação de comportamento visual/funcional no cliente Foundry.
 
