@@ -28,6 +28,7 @@ function normalizeCompositionEntry(raw, index) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw new Error("Item inválido na composição: " + index + ".");
   const kind = raw.kind === "composition" ? "composition" : "resource";
   const reference = raw.reference && typeof raw.reference === "object" ? raw.reference : {};
+  if (String(reference.documentName ?? raw.documentName ?? "") === "Item") throw new Error("Este tipo de documento não pode ser incluído em composições da Biblioteca.");
   const providerId = cleanText(reference.providerId, 64);
   const resourceId = cleanText(reference.id ?? reference.uuid ?? reference.key ?? raw.resourceId, 192);
   if (!providerId || !resourceId) throw new Error("Cada item precisa de uma referência estável.");
