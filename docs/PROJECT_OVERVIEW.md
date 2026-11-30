@@ -1,3 +1,9 @@
+## Estado da candidata — 1.0.0.165
+
+A candidata concentra a integração de documentos nativos em Actors e Items e a representação de recursos por Cartões Universais. A Biblioteca continua usando um catálogo e provedores únicos; o adaptador da sidebar valida o tipo antes de importar, e o Canvas usa referências estáveis em vez de serializar documentos completos. Testes adicionais cobrem os fluxos de Item; a validação funcional no Foundry VTT 14.360 continua pendente.
+
+`system.json` declara 1.0.0.165. `manifest.json` permanece em 1.0.0.164 até a confirmação do CI, pacote, release e asset oficial.
+
 A revisão candidata **1.0.0.162** prepara a Biblioteca modular para extensões: módulos podem registrar tipos de cards, providers, pastas e adaptadores de transferência; atalhos são apresentados como cards comuns; componentes e grupos podem ser transferidos entre Biblioteca e ficha. Os payloads são validados e permanecem dados inertes. A CI e o empacotamento são gates automatizados; a validação visual/funcional no cliente Foundry VTT 14.360 continua manual.
 
 O pacote candidato `system.json` declara 1.0.0.162. O manifesto estável `manifest.json` permanece em 1.0.0.161 até que o workflow publique a release e confirme o asset `nexus.zip`. O último checkpoint funcional confirmado no Foundry permanece em 1.0.0.70.
