@@ -1,6 +1,6 @@
 **Versão 1.0.0.164** é a versão estável publicada e indicada no manifesto de instalação.
 
-**Em desenvolvimento: 1.0.0.165** — integração tipada de Actors e Items entre Biblioteca, ficha e sidebar, com Cartões Universais para referências e recursos sem inserção nativa. A validação funcional no Foundry VTT 14.360 ainda é obrigatória.
+**Versão 1.0.0.165** está em desenvolvimento — integração tipada de Actors e Items entre Biblioteca, ficha e sidebar, com Cartões Universais para referências e recursos sem inserção nativa. A validação funcional no Foundry VTT 14.360 ainda é obrigatória.
 
 ## Última versão estável anterior — 1.0.0.163
 
