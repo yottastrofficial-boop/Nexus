@@ -1743,7 +1743,7 @@ export function createLibraryApplicationClass({
               if (typeof DialogV2?.input !== "function") return;
               const result = await DialogV2.input({
                 window: { title: "Criar conjunto dos recursos selecionados" },
-                content: '<label>Nome da conjunto<input type="text" name="name" maxlength="80" autocomplete="off"></label>',
+                content: '<label>Nome do conjunto<input type="text" name="name" maxlength="80" autocomplete="off"></label>',
                 ok: { label: "Criar conjunto" },
                 rejectClose: false
               });
@@ -1765,7 +1765,7 @@ export function createLibraryApplicationClass({
                 this._state.folder = "";
                 refreshCollections(); refreshFolders(); refreshShortcuts();
                 await render();
-                notify("info", "Conjunto criada com " + createdCollection.resources.length + " recursos.");
+                notify("info", "Conjunto criado com " + createdCollection.resources.length + " recursos.");
               } catch (error) { notify("warn", error.message); }
             }
           }]);
@@ -1816,10 +1816,10 @@ export function createLibraryApplicationClass({
           { label: "Recortar", action: () => setClipboard("move") },
           { label: "Copiar", action: () => setClipboard("copy") },
           { label: "Colar", disabled: !this._libraryClipboard, action: () => pasteClipboardInto(this._state.folder || "") },
-          { label: "Criar atalho", disabled: selectedEntries.length !== 1 || Boolean(entry?.shortcutId) || !getLibraryCatalogPreferenceReference(resourceKey), action: async () => {
+          { label: "Criar atalho", disabled: selectedEntries.length !== 1 || Boolean(entry?.shortcutId) || !resource?.reference, action: async () => {
             const result = await promptLibraryValue("Criar atalho", [{ name: "name", label: "Nome do atalho", value: resourceName, maxLength: 80 }]);
             const name = String(result?.name ?? "").trim();
-            const targetReference = getLibraryCatalogPreferenceReference(resourceKey);
+            const targetReference = resource?.reference;
             if (!name || !targetReference) return;
             await savePreferences(current => createLibraryShortcut(current, { name, resourceKey, reference: targetReference, folderId: this._state.folder }).preferences);
             refreshShortcuts(); notify("info", "Atalho criado.");
@@ -2033,7 +2033,7 @@ export function createLibraryApplicationClass({
         if (typeof DialogV2?.input !== "function") return;
         const result = await DialogV2.input({
           window: { title: "Nova conjunto universal" },
-          content: '<label>Nome da conjunto<input type="text" name="name" maxlength="80" autocomplete="off"></label>',
+          content: '<label>Nome do conjunto<input type="text" name="name" maxlength="80" autocomplete="off"></label>',
           ok: { label: "Criar conjunto" },
           rejectClose: false
         });
@@ -2071,7 +2071,7 @@ export function createLibraryApplicationClass({
         try {
           const result = await DialogV2.input({
             window: { title: "Gerenciar conjunto" },
-            content: '<label>Nome da conjunto<input type="text" name="name" maxlength="80" autocomplete="off"></label>',
+            content: '<label>Nome do conjunto<input type="text" name="name" maxlength="80" autocomplete="off"></label>',
             ok: { label: "Renomear" },
             buttons: [{
               action: "delete-collection",
