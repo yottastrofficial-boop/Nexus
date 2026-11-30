@@ -7,6 +7,7 @@ import { createLibraryTabManager } from "./library-tab-manager.js";
 import { NEXUS_COMPONENTS } from "../core/component-types.js";
 import { createLibraryDefinition } from "../core/library-models.js";
 import { createNexusSharePackage, parseNexusSharePackage } from "../core/library-sharing.js";
+import { createLibraryComposition } from "../core/library-compositions.js";
 
 const LIBRARY_FOLDER_ICON_CLASSES = Object.freeze({
   folder: "fa-regular fa-folder", actors: "fa-solid fa-user-group", dragon: "fa-solid fa-dragon",
@@ -1842,6 +1843,45 @@ export function createLibraryApplicationClass({
                 const details = committed.failures.slice(0, 5).map(item => item.name + ": " + item.message).join(" · ");
                 notify("warn", details);
               }
+              return;
+            }
+            if (action === "composition") {
+              const selectedEntries = this._explorer?.getSelectedResourceEntries?.() ?? [];
+              const safeEntries = selectedEntries.filter(({ resource }) =>
+                resource?.reference?.documentName !== "Item" && resource?.documentName !== "Item"
+              );
+              if (!safeEntries.length) throw new Error("Selecione recursos compatíveis na Biblioteca antes de criar uma composição.");
+              const result = await promptLibraryValue("Nova composição", [
+                { name: "name", label: "Nome da composição", maxLength: 120 }
+              ]);
+              const name = String(result?.name ?? "").trim();
+              if (!name) return;
+              const entries = safeEntries.map(({ resource }, index) => {
+                const reference = resource.reference && typeof resource.reference === "object" ? resource.reference : {};
+                const providerId = String(reference.providerId ?? resource.providerId ?? "").trim();
+                const referenceId = String(reference.id ?? reference.uuid ?? reference.key ?? resource.id ?? "").trim();
+                if (!providerId || !referenceId) return null;
+                const isNestedComposition = reference.collection === "compositions";
+                return {
+                  id: globalThis.foundry?.utils?.randomID?.(8) ?? "entry-" + (index + 1),
+                  kind: isNestedComposition ? "composition" : "resource",
+                  ...(isNestedComposition ? { compositionId: referenceId } : {}),
+                  name: String(resource.name ?? "Recurso").slice(0, 160),
+                  mode: "reference",
+                  reference: { ...reference, providerId, id: referenceId },
+                  folderPath: []
+                };
+              }).filter(Boolean);
+              if (!entries.length) throw new Error("Não foi possível obter referências válidas dos recursos selecionados.");
+              const id = globalThis.foundry?.utils?.randomID?.(10) ?? "composition-" + Date.now();
+              const composition = createLibraryComposition({ id, name, entries });
+              await updateNexusLibraryCollection(globalThis.game?.user, "compositions", current => [...current, composition].slice(-250));
+              if (this._state.folder) {
+                await savePreferences(current => assignLibraryEntryFolder(current, "compositions", id, this._state.folder));
+              }
+              refreshFolders();
+              await render();
+              notify("info", "Composição criada com " + entries.length + " recurso(s).");
               return;
             }
             if (action === "asset") {
