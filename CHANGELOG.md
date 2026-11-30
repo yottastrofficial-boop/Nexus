@@ -1,3 +1,12 @@
+## 1.0.0.165 — Actors, Items e Cartões Universais (candidata)
+
+- Consolida os fluxos tipados de Actor e Item entre Biblioteca, ficha e sidebar nativa.
+- Usa cartões universais para referências e recursos sem inserção nativa, sem criar classes visuais isoladas por origem.
+- Preserva UUIDs como referências, metadados de apresentação e dados nativos; cópias para o mundo recebem novos IDs.
+- Adiciona testes de regressão para cópia de Items do mundo, importação de Items de compêndio, cartões Actor/Item e rejeição de destinos incompatíveis.
+- `system.json` declara 1.0.0.165; `manifest.json` permanece na versão estável 1.0.0.164 até CI, pacote e release oficial.
+- A validação real no Foundry VTT 14.360 permanece obrigatória antes de promover a candidata.
+
 ## 1.0.0.162 — Biblioteca modular e transferência bidirecional (candidata)
 
 - Introduz registro público de módulos em `game.nexus.library`, com IDs namespaced, tipos de cards versionados, providers e adaptadores de origem/destino.
