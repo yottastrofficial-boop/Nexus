@@ -1,7 +1,7 @@
 import { createLibraryCatalogExplorer, populateLibraryCompendiumSelect, getLibraryCatalogPreferenceReference, getLibraryCatalogResourceKey } from "./catalog-explorer.js";
 import { createLogicAssetEditor } from "./logic-editors.js";
 import { createLibraryThemeApplicationAdapter } from "./theme-inspector.js";
-import { createLibraryFolder, normalizeLibraryPreferences, ensureLibraryDefaultFolders, renameLibraryFolder, removeLibraryFolder, moveLibraryFolder, duplicateLibraryFolderTree, assignLibraryEntryFolder, createLibraryCollection, renameLibraryCollection, removeLibraryCollection, createLibraryShortcut, removeLibraryShortcut, moveLibraryShortcut, renameLibraryShortcut, moveLibraryEntryToRoot, removeLibraryResourceReferences, updateLibraryFolderAppearance, resetLibraryFolderAppearance, setLibraryFolderCollapsed } from "../core/library-preferences.js";
+import { createLibraryFolder, normalizeLibraryPreferences, ensureLibraryDefaultFolders, getLibraryFolderIdByPath, renameLibraryFolder, removeLibraryFolder, moveLibraryFolder, duplicateLibraryFolderTree, assignLibraryEntryFolder, createLibraryCollection, renameLibraryCollection, removeLibraryCollection, createLibraryShortcut, removeLibraryShortcut, moveLibraryShortcut, renameLibraryShortcut, moveLibraryEntryToRoot, removeLibraryResourceReferences, updateLibraryFolderAppearance, resetLibraryFolderAppearance, setLibraryFolderCollapsed } from "../core/library-preferences.js";
 import { updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryTabManager } from "./library-tab-manager.js";
 import { NEXUS_COMPONENTS } from "../core/component-types.js";
@@ -1567,6 +1567,100 @@ export function createLibraryApplicationClass({
       });
 
       const resourceContainer = root.querySelector("[data-library-generic-items]");
+      const libraryDropTarget = root.querySelector(".nexus-library-body") ?? resourceContainer;
+      const parseFoundryDropPayload = dataTransfer => {
+        for (const mime of ["application/x-foundry-document", "text/plain", "application/json"]) {
+          const raw = dataTransfer?.getData?.(mime);
+          if (!raw || raw.length > 16384) continue;
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") return parsed;
+          } catch {}
+        }
+        return null;
+      };
+      libraryDropTarget?.addEventListener("dragover", event => {
+        const types = Array.from(event.dataTransfer?.types ?? []);
+        if (!types.some(type => ["application/x-foundry-document", "text/plain", "application/json"].includes(type))) return;
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+        libraryDropTarget.classList.add("nexus-library-foundry-drop-target");
+      });
+      libraryDropTarget?.addEventListener("dragleave", event => {
+        if (!libraryDropTarget.contains(event.relatedTarget)) libraryDropTarget.classList.remove("nexus-library-foundry-drop-target");
+      });
+      libraryDropTarget?.addEventListener("drop", async event => {
+        const payload = parseFoundryDropPayload(event.dataTransfer);
+        if (!payload) return;
+        const supportedDocuments = new Set(["Actor", "Scene", "JournalEntry", "Macro", "Playlist", "RollTable", "Cards"]);
+        const rawType = String(payload.documentName ?? payload.type ?? "");
+        const uuid = String(payload.uuid ?? "");
+        let sourceType = "document";
+        let sourceId = uuid;
+        if (rawType === "Folder" || uuid.startsWith("Folder.")) {
+          const folderId = String(payload.id ?? uuid.replace(/^Folder\./, ""));
+          const folder = globalThis.game?.folders?.get?.(folderId);
+          if (!folder || !supportedDocuments.has(String(folder.type ?? ""))) {
+            event.preventDefault();
+            event.stopPropagation();
+            libraryDropTarget.classList.remove("nexus-library-foundry-drop-target");
+            notify("warn", "A pasta arrastada não contém documentos compatíveis com a Biblioteca.");
+            return;
+          }
+          sourceType = "world-folder";
+          sourceId = folderId;
+        } else if (!uuid || !supportedDocuments.has(rawType)) {
+          event.preventDefault();
+          event.stopPropagation();
+          libraryDropTarget.classList.remove("nexus-library-foundry-drop-target");
+          notify("warn", "Este tipo de documento do Foundry não pode ser copiado para a Biblioteca.");
+          return;
+        }
+        event.preventDefault();
+        event.stopPropagation();
+        libraryDropTarget.classList.remove("nexus-library-foundry-drop-target");
+        try {
+          const prepared = await globalThis.game?.nexus?.library?.prepareTransfer?.({
+            sourceId: "foundry-library-source",
+            destinationId: "nexus-library-content",
+            input: { sourceType, sourceId, mode: "copy" }
+          });
+          if (!prepared?.planId) throw new Error("O Foundry não conseguiu preparar a cópia.");
+          const previewItems = Array.isArray(prepared.destinationPreview?.items) ? prepared.destinationPreview.items : [];
+          const visibleItems = previewItems.slice(0, 40).map(item =>
+            '<li><strong>' + escapeLibraryHtml(item.name) + '</strong> — ' + escapeLibraryHtml(item.destinationLabel) + '</li>'
+          ).join("");
+          const accepted = await confirmLibraryAction("Copiar para a Biblioteca", 
+            '<p>O conteúdo arrastado será copiado para compêndios gerenciados pelo NEXUS. A origem será preservada e nenhum vínculo será criado.</p>' +
+            '<p><strong>' + Number(prepared.compatible ?? 0) + '</strong> documento(s) compatível(is).</p>' +
+            '<ul class="nexus-library-import-preview-list">' + visibleItems + '</ul>' +
+            (previewItems.length > 40 ? '<p>Mais ' + (previewItems.length - 40) + ' documento(s) serão copiados.</p>' : '') +
+            (prepared.unsupported?.length ? '<p>' + prepared.unsupported.length + ' item(ns) incompatíveis serão ignorados.</p>' : ''));
+          if (!accepted) {
+            globalThis.game.nexus.library.discardTransfer?.(prepared.planId);
+            return;
+          }
+          const committed = await globalThis.game.nexus.library.commitTransfer(prepared.planId);
+          const first = previewItems[0];
+          const destinationPath = first?.destinationPath ?? first?.destinationLabel ?? "";
+          const destinationFolderId = destinationPath
+            ? getLibraryFolderIdByPath(this._getPreferences(), destinationPath)
+            : "";
+          this._state.smartView = "all";
+          this._state.collectionId = "";
+          this._state.folder = destinationFolderId;
+          syncControlsFromState();
+          refreshFolders();
+          refreshShortcuts();
+          await render();
+          notify(committed.failed ? "warn" : "info", committed.message ?? "Cópia adicionada à Biblioteca.");
+          if (Array.isArray(committed.failures) && committed.failures.length) {
+            notify("warn", committed.failures.slice(0, 5).map(item => item.name + ": " + item.message).join(" · "));
+          }
+        } catch (error) {
+          notify("warn", "Não foi possível copiar para a Biblioteca: " + String(error?.message ?? error));
+        }
+      });
       root.addEventListener("keydown", event => {
         if (!(event.key === "ContextMenu" || (event.shiftKey && event.key === "F10"))) return;
         const target = event.target instanceof Element ? event.target : event.target?.parentElement;
