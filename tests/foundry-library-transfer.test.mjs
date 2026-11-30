@@ -164,7 +164,7 @@ test("modo legado de cópia cria referência UUID sem gravar em compêndio", asy
   assert.equal(preferences.shortcuts[0].reference.id, actor.uuid);
   assert.equal(actor.uuid, "Actor.actor-1");
   assert.equal(compendiumWrites, 0);
-});;
+});
 
 test("Items compatíveis são reconhecidos e organizados por referência", async () => {
   const { gameRef, documentBridge } = createWorld();
