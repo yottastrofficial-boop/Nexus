@@ -1,3 +1,13 @@
+## 1.0.0.168 — Biblioteca, menus contextuais e recursos da ficha
+
+- Unifica os menus contextuais da Biblioteca, do Canvas e dos componentes em um único renderizador adaptável ao contexto, com suporte a submenus e navegação por teclado.
+- Adiciona ações contextuais para pastas vazias, incluindo criação de pastas/cards e acesso às propriedades.
+- Expõe seleção programática de recursos na Biblioteca e ajusta o menu de multisseleção para a ação **Compactar**, que cria conjuntos sem duplicar os recursos de origem.
+- Corrige a inserção de assets nativos da Biblioteca no Canvas para instanciar o componente real, em vez de criar um cartão genérico.
+- Melhora a transferência e a apresentação das barras de recurso, preservando vínculos de propriedades, rótulos, ícones, valores, cores e orientação.
+- Amplia o recebimento de documentos compatíveis na ficha para incluir Items.
+- CI e testes automatizados aprovados. A validação funcional no Foundry VTT 14.360 — especialmente drag-and-drop, exclusão/restauração e persistência — continua manual; o checkpoint funcional não é promovido por CI.
+
 ## 1.0.0.167 — Biblioteca: integridade e organização
 
 - Permite remover da Biblioteca itens externos sem apagar o documento original; itens ocultos podem ser restaurados pela verificação de integridade.
