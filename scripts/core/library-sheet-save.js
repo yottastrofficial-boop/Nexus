@@ -118,7 +118,7 @@ export async function saveSheetResourceToLibrary(payload, {
   }
   if (folderId && typeof savePreferences === "function") {
     await savePreferences(current => {
-      let next = normalizeLibraryPreferences(current);
+      let next = ensureLibraryDefaultFolders(current);
       for (const item of normalized) {
         next = assignLibraryEntryFolder(next, item.collection, item.entry.id, folderId);
       }
