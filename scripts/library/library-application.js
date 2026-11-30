@@ -1401,33 +1401,52 @@ export function createLibraryApplicationClass({
           const expected = ensureLibraryDefaultFolders(seed);
           const existing = new Set(current.folders.filter(folder => folder.isDefault).map(folder => folder.id));
           const missing = expected.folders.filter(folder => folder.isDefault && !existing.has(folder.id));
-          if (!missing.length) {
+          const hiddenKeys = [...current.hiddenResourceKeys];
+          let hiddenResources = [];
+          if (hiddenKeys.length) {
+            const references = hiddenKeys.map(getLibraryCatalogPreferenceReference).filter(Boolean);
+            try {
+              const page = await this._registry.list({ references, limit: Math.min(500, references.length) });
+              const byKey = new Map((page.items ?? []).map(resource => [getLibraryCatalogResourceKey(resource), resource]));
+              hiddenResources = hiddenKeys.map(key => ({ key, name: byKey.get(key)?.name ?? key }));
+            } catch { hiddenResources = hiddenKeys.map(key => ({ key, name: key })); }
+          }
+          if (!missing.length && !hiddenKeys.length) {
             notify("info", "Integridade verificada: todas as pastas padrão do NEXUS estão presentes.");
             return;
           }
-          const options = missing.map(folder => {
+          const folderOptions = missing.map(folder => {
             const path = getLibraryFolderPath(expected, folder.id);
-            return '<label class="nexus-library-integrity-option"><input type="checkbox" name="restore_' +
+            return '<label class="nexus-library-integrity-option"><input type="checkbox" name="restoreFolder_' +
               escapeLibraryHtml(folder.id) + '" value="true" checked> ' + escapeLibraryHtml(path) + '</label>';
           }).join("");
+          const hiddenOptions = hiddenResources.map((resource, index) =>
+            '<label class="nexus-library-integrity-option"><input type="checkbox" name="restoreHidden_' + index +
+            '" value="true" checked> ' + escapeLibraryHtml(resource.name) + '</label>'
+          ).join("");
           const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
           if (typeof DialogV2?.input !== "function") throw new Error("O diálogo de integridade do Foundry não está disponível.");
           const selection = await DialogV2.input({
             window: { title: "Verificar integridade da Biblioteca" },
-            content: '<p>Foram encontradas ' + missing.length + ' pasta(s) padrão ausente(s). Selecione o que deseja restaurar.</p>' +
-              '<p>Pastas e recursos pessoais existentes serão preservados; somente pastas padrão ausentes serão recriadas.</p>' +
-              '<label class="nexus-library-integrity-option"><input type="checkbox" name="restoreAll" value="true"> Restaurar todas</label>' +
-              '<div class="nexus-library-integrity-list">' + options + '</div>',
-            ok: { label: "Restaurar selecionadas" },
+            content: '<p>Pastas padrão ausentes: ' + missing.length + '. Itens ocultos da Biblioteca: ' + hiddenKeys.length + '.</p>' +
+              '<p>Pastas e recursos pessoais existentes serão preservados. Itens externos apenas voltarão a aparecer na Biblioteca; os arquivos originais não serão alterados.</p>' +
+              '<label class="nexus-library-integrity-option"><input type="checkbox" name="restoreAll" value="true"> Restaurar todas as pastas padrão</label>' +
+              '<div class="nexus-library-integrity-list">' + folderOptions + '</div>' +
+              (hiddenResources.length ? '<strong>Itens removidos da Biblioteca</strong><label class="nexus-library-integrity-option"><input type="checkbox" name="restoreHiddenAll" value="true"> Restaurar todos os itens ocultos</label><div class="nexus-library-integrity-list">' + hiddenOptions + '</div>' : ''),
+            ok: { label: "Restaurar selecionados" },
             rejectClose: false
           });
           if (!selection) return;
           const selected = selection.restoreAll === true || selection.restoreAll === "true"
             ? missing.map(folder => folder.id)
-            : missing.filter(folder => selection["restore_" + folder.id] === true || selection["restore_" + folder.id] === "true")
+            : missing.filter(folder => selection["restoreFolder_" + folder.id] === true || selection["restoreFolder_" + folder.id] === "true")
               .map(folder => folder.id);
-          if (!selected.length) {
-            notify("info", "Nenhuma pasta foi selecionada para restauração.");
+          const restoreHiddenAll = selection.restoreHiddenAll === true || selection.restoreHiddenAll === "true";
+          const selectedHidden = restoreHiddenAll ? hiddenKeys : hiddenResources
+            .filter((resource, index) => selection["restoreHidden_" + index] === true || selection["restoreHidden_" + index] === "true")
+            .map(resource => resource.key);
+          if (!selected.length && !selectedHidden.length) {
+            notify("info", "Nenhum item foi selecionado para restauração.");
             return;
           }
           const restoreIds = new Set(selected);
@@ -1448,6 +1467,7 @@ export function createLibraryApplicationClass({
             return normalizeLibraryPreferences({
               ...latest,
               folders: [...latest.folders, ...additions],
+              hiddenResourceKeys: latest.hiddenResourceKeys.filter(key => !selectedHidden.includes(key)),
               baseFoldersInitialized: true,
               baseTaxonomyVersion: Math.max(latest.baseTaxonomyVersion, 5),
               collapsedFolders: [...new Set([...latest.collapsedFolders, ...additions.map(folder => folder.id)])]
@@ -1455,7 +1475,7 @@ export function createLibraryApplicationClass({
           });
           refreshFolders();
           await render();
-          notify("info", selected.length + " pasta(s) padrão restaurada(s).");
+          notify("info", selected.length + " pasta(s) padrão e " + selectedHidden.length + " item(ns) restaurado(s).");
         } catch (error) {
           notify("warn", "Não foi possível verificar/restaurar a Biblioteca: " + String(error?.message ?? error));
         }
