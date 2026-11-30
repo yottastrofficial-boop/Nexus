@@ -22,7 +22,7 @@ assert.equal(typeof installCanvasFit({ querySelector: () => null }), "function")
 assert.match(sheetSource, /position: \{ width: 816, height: 874 \}/);
 assert.match(sheetSource, /window: \{ resizable: false \}/);
 assert.match(sheetSource, /layout\.width = 800;\s*layout\.height = 800;/);
-assert.match(template, /data-layout-width="800" data-layout-height="800"[\\s\\S]*?style="width:800px;height:800px;/);
+assert.match(template, /data-layout-width="800" data-layout-height="800"[\s\S]*?style="width:800px;height:800px;/);
 assert.match(designCss, /nexus-canvas-scroll[\s\S]*?padding:8px!important[\s\S]*?overflow:auto!important/);
 assert.match(designCss, /nexus-canvas[\s\S]*?width:800px!important[\s\S]*?height:800px!important[\s\S]*?transform:none!important/);
 
