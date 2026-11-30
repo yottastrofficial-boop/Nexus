@@ -97,7 +97,10 @@ export function normalizeNexusLibraryStore(raw = {}) {
       const copy = cloneJson(entry);
       copy.id = String(copy.id ?? makeId(name.slice(0, -1) || "entry", index)).slice(0, 128);
       if (copy.sourceId !== undefined) copy.sourceId = String(copy.sourceId).slice(0, 128);
-      return name === "compositions" ? createLibraryComposition(copy) : copy;
+      if (name !== "compositions") return copy;
+      const composition = createLibraryComposition(copy);
+      if (copy.sourceId !== undefined) composition.sourceId = String(copy.sourceId).slice(0, 128);
+      return composition;
     });
   }
   validateLibraryCompositionGraph(store.collections.compositions);
