@@ -136,6 +136,15 @@ assert.ok(actorListeners.includes("createSheetLibraryDragPayload") &&
   libraryApplication.includes("saveSheetResourceToLibrary") &&
   styles.includes("nexus-sheet-library-context-menu"),
   "Cards and groups must save through a context menu and destination picker, without a persistent bookmark button.");
+assert.ok(libraryPreferences.includes("hiddenResourceKeys") &&
+  catalogExplorer.includes("hiddenResourceKeys") &&
+  libraryApplication.includes("restoreHiddenAll") &&
+  libraryApplication.includes("Itens externos apenas voltarão a aparecer na Biblioteca"),
+  "Default, module and Foundry resources must be removable from the Library without deleting their originals, and recoverable via integrity check.");
+assert.ok(catalogExplorer.includes("nexus-library-resource-preview-thumbnail") &&
+  catalogExplorer.includes("safeMediaSource(resource.thumbnail)") &&
+  catalogExplorer.includes('image.addEventListener("error"'),
+  "Resource thumbnails must render as images with a safe fallback rather than exposing their path as the visual.");
 assert.ok(libraryApplication.includes("Copiar como caminho") &&
   libraryApplication.includes("Enviar para…") &&
   libraryApplication.includes("Propriedades") &&
