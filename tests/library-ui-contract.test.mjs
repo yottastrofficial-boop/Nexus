@@ -17,6 +17,8 @@ const legacyStyles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.m
 const actorSheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
 const actorListeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
 const documentBridge = readFileSync(new URL("../scripts/core/foundry-document-bridge.js", import.meta.url), "utf8");
+const canvasInteractions = readFileSync(new URL("../scripts/sheets/canvas-interactions.js", import.meta.url), "utf8");
+const universalContextMenu = readFileSync(new URL("../scripts/core/context-menu.js", import.meta.url), "utf8");
 
 
 assert.equal(manifest.styles.at(-1), "styles/nexus-design-system.css",
@@ -216,6 +218,17 @@ assert.match(styles, /nexus-library-generic-items\[data-view-mode="list"\][\s\S]
 assert.match(styles, /nexus-library-panel-resizer:hover::after[\s\S]*?nexus-accent/, "Resize separators remain visually quiet until hover/focus.");
 assert.match(styles, /nexus-library-folder-row > \.nexus-library-folder-toggle:hover[\s\S]*?background: transparent !important/, "Folder disclosure arrows do not receive a second button highlight.");
 assert.match(catalogExplorer, /\["font", "Fonte"\]/, "Built-in fonts can be filtered through the searchable type suggestions.");
+assert.match(libraryApplication, /showUniversalContextMenu/, "A Biblioteca deve usar o renderizador contextual compartilhado.");
+assert.match(actorListeners, /showUniversalContextMenu/, "Os componentes da ficha devem usar o mesmo renderizador contextual.");
+assert.match(canvasInteractions, /showUniversalContextMenu/, "O Canvas deve usar o mesmo renderizador contextual.");
+assert.match(universalContextMenu, /nexus-universal-context-submenu[\s\S]*?ArrowRight[\s\S]*?ArrowLeft/, "O menu compartilhado deve suportar submenus e navegação por teclado.");
+assert.match(styles, /\.nexus-universal-context-menu/, "Todos os contextos devem compartilhar a mesma apresentação visual.");
+assert.match(libraryApplication, /selectResourceKeys\?\.\(\[clickedKey\]\)/, "O clique direito deve selecionar o recurso antes de executar ações.");
+assert.match(catalogExplorer, /selectResourceKeys: \(keys/, "O Explorer deve expor seleção programática para menus contextuais.");
+assert.match(actorListeners, /reference\.builtin === "asset"[\s\S]*?sheet\._addComponent/, "Assets nativos como a barra de recurso devem ser inseridos como componentes reais.");
+assert.match(actorListeners, /new Set\(\["Actor", "Item"/, "Items compatíveis devem poder ser arrastados para a ficha.");
+assert.match(actorSheet, /component\.currentPath \|\|[\s\S]*?resources\.pv\.value/, "Campos de recurso vazios devem usar o vínculo padrão de PV.");
+assert.match(actorSheet, /sheetResourceLabel, sheetResourceIcon/, "A ficha deve resolver rótulos e ícones dinâmicos da barra de recurso.");
 console.log("NEXUS Library taxonomy and context actions contracts: OK");
 
 assert.match(libraryTemplate, /data-library-tabs/,
