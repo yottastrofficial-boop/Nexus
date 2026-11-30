@@ -92,7 +92,7 @@ Hooks.once("init", () => {
   // Referências leves a documentos Foundry; nenhuma listagem é carregada no init.
   game.nexus.documents = registerService("documents", () => createFoundryDocumentBridge({ gameRef: game, fromUuidRef: globalThis.fromUuid }));
   // A primeira transferência nativa da Biblioteca para a sidebar importa cenas por meio da API V14.
-  installFoundrySidebarTransfer({ hooks: Hooks, gameRef: game, documentBridge: game.nexus.documents });
+  installFoundrySidebarTransfer({ documentRef: document, gameRef: game, documentBridge: game.nexus.documents });
   // Um catálogo único agrega recursos NEXUS, lógica e documentos Foundry por provedores.
   // Os provedores retornam metadados leves; o conteúdo completo é resolvido sob demanda.
   game.nexus.library ??= {};
