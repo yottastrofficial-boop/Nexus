@@ -1807,8 +1807,7 @@ export function createLibraryApplicationClass({
         const resourceName = resource?.name ?? card.querySelector(".nexus-library-generic-item strong")?.textContent ?? "Recurso";
         const currentPreferences = normalizeLibraryPreferences(this._getPreferences());
         const resourcePath = getLibraryResourcePath(currentPreferences, resourceKey, resourceName);
-        const canDelete = Boolean(entry?.shortcutId || (resource?.reference?.collection && resource?.reference?.id &&
-          this._registry.getActions?.(resource.reference, resource)?.some(action => action.id === "delete")));
+        const canDelete = Boolean(entry?.shortcutId || resource);
         const toggleFavorites = async () => {
           await savePreferences(current => {
             const favorites = [...(current.favorites ?? [])];
@@ -1830,7 +1829,7 @@ export function createLibraryApplicationClass({
         const deleteSelected = async () => {
           const deleteButton = root.querySelector('[data-library-command="delete"]');
           if (deleteButton && !deleteButton.disabled) await deleteButton.click();
-          else notify("warn", "Este recurso não pode ser excluído pela Biblioteca.");
+          else notify("warn", "Este recurso não pode ser removido da Biblioteca.");
         };
         this._closeLibraryContextMenu?.();
         this._closeLibraryContextMenu = showLibraryContextMenu(event, [
