@@ -1,3 +1,5 @@
+> **Candidata 1.0.0.165:** integração tipada de Actors e Items entre Biblioteca, ficha e sidebar, com Cartões Universais para referências e recursos. O manifesto estável permanece em 1.0.0.164 até a publicação oficial. A validação funcional no Foundry VTT 14.360 ainda é obrigatória.
+
 ## Candidata em revisão — 1.0.0.162
 
 **Versão 1.0.0.162** é a versão em revisão desta branch; ainda não foi publicada no canal estável.
