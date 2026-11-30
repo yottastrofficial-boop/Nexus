@@ -271,6 +271,22 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         }
         return null;
       };
+      const updateDropPreview = (canvas, event, types) => {
+        let preview = canvas.querySelector(".nexus-library-drop-preview");
+        if (!preview) {
+          preview = document.createElement("div");
+          preview.className = "nexus-library-drop-preview";
+          preview.setAttribute("aria-hidden", "true");
+          canvas.append(preview);
+        }
+        const rect = canvas.getBoundingClientRect();
+        preview.style.left = Math.max(0, event.clientX - rect.left) + "px";
+        preview.style.top = Math.max(0, event.clientY - rect.top) + "px";
+        preview.textContent = types.includes("application/x-nexus-library-resource")
+          ? "Soltar para inserir na ficha"
+          : "Soltar documento aqui";
+      };
+      const removeDropPreview = canvas => canvas?.querySelector?.(".nexus-library-drop-preview")?.remove();
       currentRoot.addEventListener("dragover", event => {
         const canvas = getCanvasTarget(event);
         const types = Array.from(event.dataTransfer?.types ?? []);
@@ -278,10 +294,14 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         event.preventDefault();
         if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
         canvas.classList.add("nexus-library-drop-target");
+        updateDropPreview(canvas, event, types);
       });
       currentRoot.addEventListener("dragleave", event => {
         const canvas = getCanvasTarget(event);
-        if (canvas && !canvas.contains(event.relatedTarget)) canvas.classList.remove("nexus-library-drop-target");
+        if (canvas && !canvas.contains(event.relatedTarget)) {
+          canvas.classList.remove("nexus-library-drop-target");
+          removeDropPreview(canvas);
+        }
       });
       currentRoot.addEventListener("drop", async event => {
         const canvas = getCanvasTarget(event);
@@ -293,6 +313,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         event.preventDefault();
         event.stopPropagation();
         canvas.classList.remove("nexus-library-drop-target");
+        removeDropPreview(canvas);
         try {
           const rect = canvas.getBoundingClientRect();
           const layout = sheet._currentLayout ?? {};
@@ -325,6 +346,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
           }
           if (!Array.isArray(entries) || !entries.length || entries.length > 20) throw new Error("O arrasto não contém uma quantidade válida de conteúdos.");
           let insertedCount = 0;
+          const batchEntries = [];
           for (const [index, entry] of entries.entries()) {
             const position = { x: basePosition.x + index * 24, y: basePosition.y + index * 24 };
             if (entry?.providerId === "nexus-library" && entry.collection === "components" && typeof entry.entryId === "string") {
@@ -354,7 +376,14 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
               }
             }
             const universalCard = createUniversalCardModel({ ...entry, ...mediaPresentation, reference });
-            if (await sheet._addComponent("universal-card", { position, template: { universalCard } })) insertedCount++;
+            batchEntries.push({ type: "universal-card", options: { position, template: { universalCard } } });
+          }
+          if (batchEntries.length) {
+            const batchResult = await sheet._addComponentsBatch(batchEntries);
+            insertedCount += batchResult.ids.length;
+            if (batchResult.failures.length) {
+              globalThis.ui?.notifications?.warn?.(batchResult.failures.length + " conteúdo(s) não puderam ser inseridos.");
+            }
           }
           if (!insertedCount) throw new Error("Nenhum conteúdo pôde ser representado na ficha.");
           if (insertedCount !== entries.length) {
