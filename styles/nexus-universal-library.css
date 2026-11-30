@@ -4052,34 +4052,37 @@ html.nexus-design-system .nexus-library-folder-tree-actions button:focus-visible
 .nexus-library-shortcut-badge i { font-size: inherit; }
 
 
-/* Explicit Library save action; it never interferes with Canvas dragging. */
-.nexus-component .nexus-library-save-button {
-  position: absolute;
-  top: 3px;
-  right: 3px;
-  z-index: 30;
+/* Right-click save menu for reusable sheet cards and groups. */
+.nexus-sheet-library-context-menu {
   display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  padding: 0;
-  border: 1px solid var(--nexus-border-color, currentColor);
-  border-radius: 4px;
-  background: var(--nexus-panel-background, Canvas);
-  color: var(--nexus-accent-color, currentColor);
-  font-size: 10px;
-  line-height: 1;
-  cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 100ms ease;
+  gap: 2px;
+  min-width: 208px;
+  max-width: min(260px, calc(100vw - 16px));
+  padding: 5px;
+  border: 1px solid var(--nexus-panel-border, #40546b);
+  border-radius: 8px;
+  color: var(--nexus-panel-text, #e7edf5);
+  background: var(--nexus-panel-surface, #202d3d);
+  box-shadow: 0 12px 30px #0009;
 }
-.nexus-component:hover .nexus-library-save-button,
-.nexus-component .nexus-library-save-button:focus-visible {
-  opacity: .95;
-  pointer-events: auto;
+.nexus-sheet-library-context-menu button {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 5px;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  font-size: 12px;
 }
-.nexus-component .nexus-library-save-button:active { cursor: pointer; }
+.nexus-sheet-library-context-menu button:hover,
+.nexus-sheet-library-context-menu button:focus-visible {
+  background: var(--nexus-panel-hover, #30445a);
+  outline: 2px solid transparent;
+}
 .nexus-library-application.is-sheet-resource-drop-target {
   outline: 2px dashed var(--nexus-accent-color, currentColor);
   outline-offset: -4px;
