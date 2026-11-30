@@ -5,6 +5,7 @@ import {
   getFoundrySidebarDirectory,
   importFoundryDocumentToWorld,
   importFoundrySceneToWorld,
+  installFoundrySidebarTransfer,
   parseFoundryLibraryDrag,
   parseFoundrySceneLibraryDrag
 } from "../scripts/core/foundry-sidebar-transfer.js";
@@ -127,4 +128,56 @@ test("rejects an Actor UUID when the import contract expects an Item", async () 
     documentBridge: { resolve: async () => ({ documentName: "Actor" }) },
     gameRef: { items: { documentClass: { create: async () => ({}) } } }
   }), /não aponta para um documento do tipo Item/i);
+});
+
+
+test("delegated drop listener imports an Actor only on the Actors directory", async () => {
+  const listeners = new Map();
+  const documentRef = {
+    addEventListener: (type, handler) => listeners.set(type, handler),
+    removeEventListener: type => listeners.delete(type)
+  };
+  const classes = new Set();
+  const target = {
+    classList: { add: value => classes.add(value), remove: value => classes.delete(value) },
+    contains: () => false
+  };
+  const eventTarget = {
+    closest: selector => selector === "#actors" ? target : null
+  };
+  let created = null;
+  let prevented = false;
+  let stopped = false;
+  let rendered = false;
+  const imported = { name: "Actor copiado" };
+  const dispose = installFoundrySidebarTransfer({
+    documentRef,
+    gameRef: {
+      actors: {
+        documentClass: { create: async data => { created = data; return imported; } },
+        render: () => { rendered = true; }
+      }
+    },
+    documentBridge: {
+      resolve: async () => ({
+        documentName: "Actor",
+        toObject: () => ({ _id: "source", name: "Actor copiado", folder: null })
+      })
+    }
+  });
+  await listeners.get("drop")({
+    target: eventTarget,
+    dataTransfer: {
+      types: ["application/x-nexus-library-resource"],
+      getData: () => payload(resource("Actor"))
+    },
+    preventDefault: () => { prevented = true; },
+    stopPropagation: () => { stopped = true; }
+  });
+  assert.equal(prevented, true);
+  assert.equal(stopped, true);
+  assert.deepEqual(created, { name: "Actor copiado", folder: null });
+  assert.equal(rendered, true);
+  dispose();
+  assert.equal(listeners.size, 0);
 });
