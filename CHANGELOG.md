@@ -1,4 +1,4 @@
-## 1.0.0.165 — Actors, Items e Cartões Universais (em desenvolvimento)
+## 1.0.0.165 — Actors, Items e Cartões Universais
 
 - Integra documentos Actor e Item entre Biblioteca, ficha e sidebar por adaptadores tipados.
 - Usa uma representação universal de cartão para referências de documentos e recursos sem inserção nativa.
