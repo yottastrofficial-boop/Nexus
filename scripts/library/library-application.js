@@ -584,7 +584,7 @@ export function createLibraryApplicationClass({
           } catch {}
         }
         if (!nativePayload) return;
-        const supportedDocumentNames = new Set(["Actor", "Scene", "JournalEntry", "Macro", "Playlist", "RollTable", "Cards"]);
+        const supportedDocumentNames = new Set(["Actor", "Item", "Scene", "JournalEntry", "Macro", "Playlist", "RollTable", "Cards"]);
         if (!supportedDocumentNames.has(nativePayload.type)) {
           event.preventDefault();
           globalThis.ui?.notifications?.warn?.("Este tipo de documento não é compatível com a Biblioteca.");
@@ -893,9 +893,7 @@ export function createLibraryApplicationClass({
         const canDeleteFolder = Boolean(selectedFolder);
         const canRenameResource = selectedEntries.length === 1 && (Boolean(selectedEntries[0]?.shortcutId) ||
           (selectedResources[0]?.providerId === "nexus-library" && Boolean(selectedResources[0]?.reference?.collection && selectedResources[0]?.reference?.id)));
-        const canDeleteResource = selectedEntries.some(entry => entry.shortcutId || (entry.resource?.providerId === "nexus-library"
-          && entry.resource?.reference?.collection && entry.resource?.reference?.id
-          && this._registry.getActions?.(entry.resource.reference, entry.resource)?.some(action => action.id === "delete")));
+        const canDeleteResource = selectedEntries.some(entry => Boolean(entry.shortcutId || entry.resource));
         const selected = selectedResource || selectedFolder;
         const labels = {
           cut: selectedResource || canEditFolder,
@@ -1617,7 +1615,7 @@ export function createLibraryApplicationClass({
       libraryDropTarget?.addEventListener("drop", async event => {
         const payload = parseFoundryDropPayload(event.dataTransfer);
         if (!payload) return;
-        const supportedDocuments = new Set(["Actor", "Scene", "JournalEntry", "Macro", "Playlist", "RollTable", "Cards"]);
+        const supportedDocuments = new Set(["Actor", "Item", "Scene", "JournalEntry", "Macro", "Playlist", "RollTable", "Cards"]);
         const rawType = String(payload.documentName ?? payload.type ?? "");
         const uuid = String(payload.uuid ?? "");
         let sourceType = "document";
@@ -1648,15 +1646,15 @@ export function createLibraryApplicationClass({
           const prepared = await globalThis.game?.nexus?.library?.prepareTransfer?.({
             sourceId: "foundry-library-source",
             destinationId: "nexus-library-content",
-            input: { sourceType, sourceId, mode: "copy" }
+            input: { sourceType, sourceId, mode: "reference" }
           });
           if (!prepared?.planId) throw new Error("O Foundry não conseguiu preparar a cópia.");
           const previewItems = Array.isArray(prepared.destinationPreview?.items) ? prepared.destinationPreview.items : [];
           const visibleItems = previewItems.slice(0, 40).map(item =>
             '<li><strong>' + escapeLibraryHtml(item.name) + '</strong> — ' + escapeLibraryHtml(item.destinationLabel) + '</li>'
           ).join("");
-          const accepted = await confirmLibraryAction("Copiar para a Biblioteca", 
-            '<p>O conteúdo arrastado será copiado para compêndios gerenciados pelo NEXUS. A origem será preservada e nenhum vínculo será criado.</p>' +
+          const accepted = await confirmLibraryAction("Adicionar à Biblioteca", 
+            '<p>O conteúdo arrastado será adicionado como referência aos documentos originais do Foundry. Nenhum documento será duplicado, movido ou alterado.</p>' +
             '<p><strong>' + Number(prepared.compatible ?? 0) + '</strong> documento(s) compatível(is).</p>' +
             '<ul class="nexus-library-import-preview-list">' + visibleItems + '</ul>' +
             (previewItems.length > 40 ? '<p>Mais ' + (previewItems.length - 40) + ' documento(s) serão copiados.</p>' : '') +
