@@ -372,19 +372,6 @@ export function createLibraryApplicationClass({
       if (confirm) confirm.textContent = save ? "Salvar" : "Mover";
       nameInput?.addEventListener("input", () => { op.name = nameInput.value; }, { signal });
       footer.querySelector("[data-op-cancel]")?.addEventListener("click", () => this._finishLibraryOperation(null), { signal });
-      footer.querySelector("[data-op-new-folder]")?.addEventListener("click", async () => {
-        try {
-          const result = await promptLibraryValue("Nova pasta de destino", [{ name: "name", label: "Nome da pasta", maxLength: 80 }]);
-          const name = String(result?.name ?? "").trim();
-          if (!name) return;
-          const id = globalThis.foundry?.utils?.randomID?.(10) ?? "folder-" + Date.now();
-          await this._savePreferences(current => createLibraryFolder(current, { id, name, parentId: op.selected || "" }).preferences);
-          this._state.folder = id;
-          op.selected = id;
-          await this.render({ force: true });
-          this._renderLibraryOperation();
-        } catch (error) { globalThis.ui?.notifications?.warn?.("Não foi possível criar a pasta: " + String(error?.message ?? error)); }
-      }, { signal });
       confirm?.addEventListener("click", async () => {
         if (!save) { this._finishLibraryOperation(op.selected || ""); return; }
         const name = String(nameInput?.value ?? "").trim();
@@ -1080,13 +1067,6 @@ export function createLibraryApplicationClass({
               }
             }];
             if (runtime?.coordinator) {
-              actions.push({
-                label: "Abrir em janela separada",
-                action: async () => {
-                  this._tabManager.setActiveState(this._state);
-                  await runtime.coordinator.detachTab(tab.id, { title: tab.title, detach: true });
-                }
-              });
               const otherWindows = runtime.workspace.getWindows().filter(window => window.id !== this._workspaceWindowId);
               for (const window of otherWindows) {
                 actions.push({
@@ -1147,6 +1127,37 @@ export function createLibraryApplicationClass({
           tabStrip.querySelector('[aria-selected="true"]')?.focus();
         });
         tabStrip.append(add);
+
+        const windowMenuButton = document.createElement("button");
+        windowMenuButton.type = "button";
+        windowMenuButton.className = "nexus-library-window-menu";
+        windowMenuButton.setAttribute("aria-label", "Opções da janela");
+        windowMenuButton.setAttribute("aria-haspopup", "menu");
+        windowMenuButton.title = "Opções da janela";
+        windowMenuButton.innerHTML = '<i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>';
+        windowMenuButton.addEventListener("click", event => {
+          event.preventDefault();
+          event.stopPropagation();
+          const actions = [{
+            label: "Pop-Out",
+            action: async () => {
+              if (typeof this.detachWindow !== "function") {
+                throw new Error("Esta janela não oferece o recurso nativo Pop-Out do Foundry.");
+              }
+              await this.detachWindow();
+            }
+          }];
+          if (this.element?.ownerDocument && this.element.ownerDocument !== globalThis.document &&
+              this._workspaceRuntime?.coordinator) {
+            actions.push({
+              label: "Reanexar janela",
+              action: async () => this._workspaceRuntime.coordinator.attachWindow(this._workspaceWindowId)
+            });
+          }
+          this._closeLibraryContextMenu?.();
+          this._closeLibraryContextMenu = showLibraryContextMenu(event, actions);
+        });
+        tabStrip.append(windowMenuButton);
       };
       const syncControlsFromState = () => {
         this._collapsedLibraryFolders = new Set(Array.isArray(this._state.collapsedFolderIds)
