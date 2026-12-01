@@ -75,6 +75,7 @@ test("limpa grupos órfãos e preserva janelas vazias válidas", () => {
   const b = workspace.createTab({ title: "B", groupId: "grupo" });
   workspace.closeTab(b.id);
   assert.equal(workspace.getTab(a.id).groupId, null);
+  workspace.closeTab(a.id);
   assert.equal(workspace.closeWindow("window-1"), true);
   assert.equal(workspace.getWindows().length, 0);
 });
