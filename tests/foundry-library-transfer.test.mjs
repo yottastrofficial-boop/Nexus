@@ -139,7 +139,7 @@ test("referência adiciona atalho UUID sem criar cópia no mundo", async () => {
   assert.equal(actor.uuid, "Actor.actor-1");
 });
 
-test("modo legado de cópia cria referência UUID sem gravar em compêndio", async () => {
+test("modo referência nunca duplica o documento de origem", async () => {
   const { gameRef, documentBridge, actor } = createWorld();
   const registry = createRegistry();
   let preferences = {};
@@ -151,7 +151,7 @@ test("modo legado de cópia cria referência UUID sem gravar em compêndio", asy
     savePreferences: async updater => { preferences = updater(preferences); return preferences; }
   });
   const transfer = await registry.adapters.source.read({
-    sourceType: "world-folder", sourceId: "folder-npc", mode: "copy"
+    sourceType: "world-folder", sourceId: "folder-npc", mode: "reference"
   });
   const preview = await registry.adapters.destination.preview(transfer.items, {
     metadata: transfer.metadata
@@ -194,4 +194,47 @@ test("Items compatíveis são reconhecidos e organizados por referência", async
   });
   assert.equal(result.imported, 1);
   assert.equal(preferences.shortcuts[0].reference.id, item.uuid);
+});
+
+
+test("modo cópia cria documento independente em compêndio gerenciado e mantém UUID de origem", async () => {
+  const { gameRef, documentBridge, actor, created } = createWorld();
+  gameRef.user.isGM = true;
+  const registry = createRegistry();
+  let preferences = {};
+  let imported = 0;
+  const originalCollection = globalThis.CompendiumCollection;
+  const managedPack = {
+    importDocument: async source => {
+      imported++;
+      assert.equal(source.uuid, actor.uuid);
+      return created;
+    }
+  };
+  globalThis.CompendiumCollection = {
+    createCompendium: async options => {
+      assert.equal(options.type, "Actor");
+      assert.equal(options.package, "world");
+      return managedPack;
+    }
+  };
+  try {
+    registerFoundryLibraryTransferAdapters({
+      transferRegistry: registry, gameRef, documentBridge,
+      savePreferences: async updater => { preferences = updater(preferences); return preferences; }
+    });
+    const transfer = await registry.adapters.source.read({
+      sourceType: "document", sourceId: actor.uuid, mode: "copy"
+    });
+    assert.equal(transfer.metadata.mode, "copy");
+    const preview = await registry.adapters.destination.preview(transfer.items, { metadata: transfer.metadata });
+    const result = await registry.adapters.destination.commit(preview, transfer.items, { metadata: transfer.metadata });
+    assert.equal(result.mode, "copy");
+    assert.equal(imported, 1);
+    assert.equal(preferences.shortcuts[0].reference.id, created.uuid);
+    assert.equal(preferences.shortcuts[0].reference.originUuid, actor.uuid);
+    assert.equal(preferences.shortcuts[0].reference.resourceMode, "copy");
+  } finally {
+    globalThis.CompendiumCollection = originalCollection;
+  }
 });
