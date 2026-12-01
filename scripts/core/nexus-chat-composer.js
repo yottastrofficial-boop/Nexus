@@ -213,10 +213,8 @@ export function createNexusChatComposer({
       status.dataset.state = "pending";
       try {
         if (message) {
-          await chatService.send({
-            content: "<p class=\"nexus-chat-composer-text\">" + message
-              .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
-              .replace(/\n/g, "<br>") + "</p>",
+          await chatService.sendText({
+            content: message,
             context: getExplicitChatContext(gameRef)
           });
           textarea.value = "";
