@@ -18,6 +18,7 @@ function safeMediaSource(value) {
     } catch { return ""; }
   }
   if (/^(?:data:|javascript:|file:|blob:|\\\\|\/\/)/i.test(source)) return "";
+  if (source.split(/[?#]/, 1)[0].split("/").some(segment => segment === "..")) return "";
   return source.startsWith("/") || /^[\w.-]+(?:\/[\w.-]+)*\.[a-z0-9]{2,8}(?:[?#][^\s]*)?$/i.test(source) ? source : "";
 }
 
