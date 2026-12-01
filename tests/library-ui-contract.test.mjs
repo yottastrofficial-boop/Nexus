@@ -58,9 +58,12 @@ assert.ok(catalogExplorer.includes("libraryFolderId: currentFolder") && resource
   "Module resources must be able to target a canonical Library folder by stable ID.");
 assert.ok(!libraryPreferences.includes('["sistema-mais", "Sistema +", [') && !libraryPreferences.includes('["atores-recursos-visuais", "Recursos visuais", []]'),
   "Sistema + and Actor visual assets must not be seeded as default folders.");
-assert.ok(libraryPreferences.includes("if (folder.isDefault && !allowDefault) throw new Error") &&
-  libraryPreferences.includes("removeLibraryResourceReferences"),
-  "Default folders require explicit deletion authorization and resource deletion must clean all references.");
+assert.doesNotMatch(libraryPreferences, /if \(folder\.isDefault && !allowDefault\) throw new Error/,
+  "Default folders can be deleted through normal Library actions.");
+assert.ok(libraryPreferences.includes("restoreMissing = false") && libraryPreferences.includes("ensureNodes(LIBRARY_BASE_TREE)"),
+  "The explicit restore action recreates missing standard folders without replacing personal entries.");
+assert.ok(libraryPreferences.includes("removeLibraryResourceReferences"),
+  "Resource deletion must clean all Library references.");
 assert.ok(catalogExplorer.includes("nexus-library-shortcut-badge") &&
   catalogExplorer.includes('fa-solid fa-arrow-up-right-from-square') &&
   !libraryTemplate.includes("data-library-app-shortcuts") &&
@@ -262,14 +265,18 @@ assert.match(styles, /--nexus-library-navigation-width: 200px/);
 assert.match(styles, /--nexus-library-inspector-width: 200px/);
 assert.match(libraryApplication, /_libraryPanelSizes \?\?= \{ navigation: 200, inspector: 200 \}/);
 assert.ok(libraryApplication.includes("openOperation(options = {})"));
-assert.ok(libraryApplication.includes('<small data-op-selected-path>') &&
-  libraryApplication.includes('path(op.selected))'),
-  "The destination inspector path must update with the selected folder.");
-assert.ok(libraryApplication.includes('data-op-selected-path],[data-op-footer-path]'),
-  "The selected destination path must be refreshed in both the inspector and footer.");
-assert.ok(libraryApplication.includes('class="nexus-library-operation-new-folder"') &&
-  styles.includes("nexus-library-operation-new-folder[hidden]"),
-  "The new-folder form must use its dedicated styling and hidden state.");
+assert.ok(libraryApplication.includes("data-library-operation-footer") &&
+  libraryTemplate.includes("data-library-operation-footer") &&
+  libraryApplication.includes("this._renderLibraryOperation()"),
+  "Destination/save controls must be attached to the original Library workspace, not a duplicate browser.");
+assert.ok(libraryApplication.includes("nexus-library-folder-context") &&
+  catalogExplorer.includes("nexus-library-folder-context") &&
+  libraryApplication.includes("allowDefault: true"),
+  "Grid/List folder context menus must expose deletion for standard and personal folders.");
+assert.ok(libraryApplication.includes("groupTabs(sourceId, tab.id)") &&
+  libraryApplication.includes("application/x-nexus-library-tab") &&
+  tabManager.includes("groupTabs(tabId, targetTabId)"),
+  "Library tabs can be grouped by dragging one tab onto another.");
 assert.doesNotMatch(libraryApplication, /chooseLibraryFolderDestination/);
 console.log("NEXUS browser-style Library shell contract: OK");
 
