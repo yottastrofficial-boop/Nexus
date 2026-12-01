@@ -703,7 +703,7 @@ export function createLibraryApplicationClass({
           if (!raw || raw.length > 16384) continue;
           try {
             const parsed = JSON.parse(raw);
-            if (typeof parsed?.uuid === "string" && (typeof parsed?.type === "string" || typeof parsed?.documentName === "string")) { nativePayload = parsed; break; }
+            if ((typeof parsed?.uuid === "string" || typeof parsed?.documentUuid === "string" || typeof parsed?.id === "string") && (typeof parsed?.type === "string" || typeof parsed?.documentName === "string" || typeof parsed?.documentType === "string")) { nativePayload = parsed; break; }
           } catch {}
         }
         if (!nativePayload) return;
