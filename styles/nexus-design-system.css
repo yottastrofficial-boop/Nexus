@@ -1014,8 +1014,8 @@ html.nexus-design-system:not([data-nexus-theme="foundry"]) ::selection {
   color: var(--nexus-ui-text); background: color-mix(in srgb, var(--nexus-ui-accent) 38%, transparent);
 }
 /* Window actions remain icon controls rather than square tiles. */
-html.nexus-design-system:not([data-nexus-theme="foundry"]) :is(.application, .window-app) .window-header :is(.header-control, .window-control, button),
-html.nexus-design-system .nexus-panel-window .window-header :is(.header-control, .window-control, button) {
+html.nexus-design-system:not([data-nexus-theme="foundry"]) :is(.application, .window-app) .window-header :is(.header-control, .window-control, button):not(.nexus-library-tab-label):not(.nexus-library-tab-close):not(.nexus-library-tab-add),
+html.nexus-design-system .nexus-panel-window .window-header :is(.header-control, .window-control, button):not(.nexus-library-tab-label):not(.nexus-library-tab-close):not(.nexus-library-tab-add) {
   appearance: none; inline-size: 28px !important; min-inline-size: 28px !important;
   block-size: 28px !important; min-block-size: 28px !important;
   padding: 0 !important; border: 0 !important; border-radius: 50% !important; background: transparent !important;
