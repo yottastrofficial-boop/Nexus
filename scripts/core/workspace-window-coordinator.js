@@ -76,7 +76,7 @@ export function createWorkspaceWindowCoordinator({
         closing.delete(id);
         applications.delete(id);
         const current = getWindow(id);
-        if (current) workspace.closeWindow(id, { discardTabs: true });
+        if (current && !current.tabIds.length) workspace.closeWindow(id, { discardTabs: true });
         throw error;
       }
       await notify();
