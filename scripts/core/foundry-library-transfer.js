@@ -282,6 +282,7 @@ async function commitFoundryLibraryImport(preview, items, metadata, {
   const previewById = new Map((preview?.items ?? []).map(item => [String(item.id), item]));
   const completed = [];
   const failures = [];
+  const copiedBySource = new Map();
 
   for (const item of items) {
     let importedDocument = null;
@@ -298,7 +299,7 @@ async function commitFoundryLibraryImport(preview, items, metadata, {
 
       if (mode === "copy") {
         pack = await getManagedPack(source.documentName, gameRef);
-        const existing = await getManagedCopyBySource(pack, source.uuid);
+        const existing = copiedBySource.get(String(source.uuid)) ?? await getManagedCopyBySource(pack, source.uuid);
         if (existing) {
           target = existing;
           targetUuid = String(existing.uuid ?? pack.getUuid?.(existing.id) ?? "");
@@ -319,6 +320,7 @@ async function commitFoundryLibraryImport(preview, items, metadata, {
           target = importedDocument;
           targetUuid = String(importedDocument.uuid ?? pack.getUuid?.(importedDocument.id) ?? "");
           targetPack = String(pack.collection);
+          copiedBySource.set(String(source.uuid), importedDocument);
         }
       } else {
         const reference = documentBridge.reference(source);
