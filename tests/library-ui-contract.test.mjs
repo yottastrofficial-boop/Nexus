@@ -490,3 +490,26 @@ assert.match(libraryApplication, /signal: uiController\.signal/);
 assert.match(libraryApplication, /if \(uiController\.signal\.aborted \|\| this\._libraryUiController !== uiController\) return;/,
   "A superseded asynchronous Library mount must stop before attaching handlers to a newer render.");
 console.log("NEXUS Library stale render cancellation contract: OK");
+
+
+assert.match(libraryApplication, /nexus-library-breadcrumb-ellipsis/);
+assert.match(libraryApplication, /_breadcrumbResizeObserver/);
+assert.doesNotMatch(libraryApplication, /if \(chain\.length >= 3\)/,
+  "Breadcrumbs must not hard-cap the path at only two folders; visible depth should adapt to available width.");
+assert.match(libraryApplication, /application\\/x-foundry-document/);
+assert.match(libraryApplication, /Documento adicionado à Biblioteca como referência/,
+  "Dragging a native Foundry document to the Library must retain a shortcut fallback if the transfer adapter is unavailable.");
+assert.doesNotMatch(libraryTemplate, /Nome do recurso/,
+  "The save-resource field must remain accessible through its aria-label without a visible label.");
+assert.match(libraryTemplate, /data-op-confirm[\\s\\S]*?data-op-cancel/,
+  "The save action must precede Cancel in the operation footer.");
+assert.match(styles, /nexus-explorer-tree-folder\\.active[\\s\\S]*?5%/,
+  "Active tree folders should use a quiet highlight without an accent border.");
+assert.match(actorListeners, /getLibraryDropDimensions/);
+assert.match(actorListeners, /basePosition\\.x - dropSize\\.width \\/ 2/);
+assert.match(actorListeners, /nexus-library-drop-preview/);
+assert.doesNotMatch(actorListeners, /Soltar para inserir na ficha/,
+  "The sheet drop preview must show a resource representation instead of a generic instruction.");
+assert.match(actorListeners, /application\\/x-foundry-document/,
+  "The sheet drop target must accept Foundry's native document drag MIME type.");
+console.log("NEXUS Library breadcrumb, import, and sheet drop preview contracts: OK");
