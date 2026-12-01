@@ -2130,6 +2130,7 @@ export function createLibraryCatalogExplorer({
         makeElement("p", "", "Clique duas vezes para abrir esta pasta.")
       );
       detail.replaceChildren(panel);
+      container.dispatchEvent(new CustomEvent("nexus-library-folder-selected", { bubbles: true, detail: { folderId: selectedFolderId } }));
       return;
     }
     const loadMore = target?.closest("[data-library-load-more]");
@@ -2218,6 +2219,15 @@ export function createLibraryCatalogExplorer({
 
   eventScope.listen(container, "contextmenu", event => {
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const folderCard = target?.closest("[data-library-folder-entry]");
+    if (folderCard && container.contains(folderCard)) {
+      event.preventDefault();
+      container.dispatchEvent(new CustomEvent("nexus-library-folder-context", {
+        bubbles: true,
+        detail: { event, folderId: folderCard.dataset.libraryFolderEntry }
+      }));
+      return;
+    }
     const card = target?.closest("[data-library-resource-key]");
     if (!card || !container.contains(card)) return;
     const key = card.dataset.libraryResourceKey;
