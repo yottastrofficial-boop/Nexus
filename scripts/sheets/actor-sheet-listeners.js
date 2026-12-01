@@ -342,8 +342,8 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         const size = getLibraryDropDimensions(entry);
         const previewWidth = Math.max(64, size.width / Math.max(.01, scaleX));
         const previewHeight = Math.max(48, size.height / Math.max(.01, scaleY));
-        preview.style.width = previewWidth + "px";
-        preview.style.height = previewHeight + "px";
+        preview.style.setProperty("width", previewWidth + "px", "important");
+        preview.style.setProperty("height", previewHeight + "px", "important");
         preview.style.left = Math.max(previewWidth / 2, Math.min(rect.width - previewWidth / 2, event.clientX - rect.left)) + "px";
         preview.style.top = Math.max(previewHeight / 2, Math.min(rect.height - previewHeight / 2, event.clientY - rect.top)) + "px";
         preview.replaceChildren();
