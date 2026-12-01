@@ -710,8 +710,11 @@ export function createLibraryApplicationClass({
               break;
             }
           } catch {}
-          const uuidMatch = raw.trim().match(/^(Actor|Item|Scene|JournalEntry|Macro|Playlist|RollTable|Cards)\\.([A-Za-z0-9_-]+)$/);
-          if (uuidMatch) { nativePayload = { type: uuidMatch[1], uuid: raw.trim(), id: uuidMatch[2] }; break; }
+          const rawUuid = raw.trim();
+          const uuidParts = rawUuid.split(".");
+          if (uuidParts.length === 2 && ["Actor", "Item", "Scene", "JournalEntry", "Macro", "Playlist", "RollTable", "Cards", "Folder"].includes(uuidParts[0]) && uuidParts[1]) {
+            return { type: uuidParts[0], uuid: rawUuid, id: uuidParts[1] };
+          }
         }
         if (!nativePayload) return;
         const nativeType = String(nativePayload.documentName ?? nativePayload.documentType ?? nativePayload.type ?? "");
