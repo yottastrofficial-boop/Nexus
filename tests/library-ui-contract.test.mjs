@@ -469,3 +469,15 @@ assert.doesNotMatch(libraryApplication, /confirmLibraryAction\(\s*"Excluir atalh
   "Shortcut removal must not show a redundant confirmation dialog.");
 assert.doesNotMatch(libraryApplication, /confirmLibraryAction\(\s*"Excluir ou remover itens selecionados"/,
   "Library resource deletion must not show a redundant confirmation dialog.");
+
+
+assert.ok(libraryApplication.includes('<select name="mode">') &&
+  libraryApplication.includes('value="copy"') &&
+  libraryApplication.includes('value="reference"') &&
+  libraryApplication.includes('selection.mode') &&
+  libraryApplication.includes('mode === "copy"'),
+  "Foundry import must let the user choose real Copy or UUID Reference and explain the selected semantics.");
+assert.ok(libraryApplication.includes('globalThis.game?.user?.isGM === true') &&
+  libraryApplication.includes('Cópia independente (compêndio gerenciado)'),
+  "The Copy option must only be offered to GMs with permission to create managed world compendia.");
+console.log("NEXUS Copy/Reference import UI contract: OK");
