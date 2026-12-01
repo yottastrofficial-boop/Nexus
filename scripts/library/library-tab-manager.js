@@ -272,6 +272,15 @@ export function createLibraryTabManager(initialState = {}, {
       if (!workspace.getWindows().some(window => window.id === windowId)) {
         workspace.createWindow({ id: windowId, title: "Biblioteca" });
       }
+      if (!workspace.getTabs(windowId).length) {
+        workspace.createTab({
+          windowId,
+          type: "library",
+          title: "Biblioteca",
+          state: clone(initialState)
+        });
+      }
+      workspace.activateWindow(windowId);
       histories.clear();
       const savedHistories = snapshot.histories && typeof snapshot.histories === "object" ? snapshot.histories : {};
       for (const tab of workspace.getTabs()) {
