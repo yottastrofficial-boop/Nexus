@@ -1,6 +1,11 @@
-## Estado da versão — 1.0.0.172 (em preparação)
+## Estado da versão — 1.0.0.173 (em revisão)
 
-A versão 1.0.0.172 corrige menus contextuais e submenus cortados, amplia ações do Grid, redesenha o rodapé de operação, adiciona abas destacáveis e transferência entre janelas, limita a indentação da árvore, remove confirmações redundantes de exclusão, alinha preview/inserção de arraste e compacta barras de recurso para 100 × 20 px. CI, pacote e publicação ainda pendentes. A validação funcional no Foundry VTT 14.360 continua manual; o checkpoint funcional permanece em 1.0.0.70.
+A correção da Biblioteca reorganiza a grade raiz e o corpo em áreas explícitas, posiciona Grid/Lista e Inspector em três colunas, faz o rodapé atravessar a largura total, retira as abas do cabeçalho arrastável do Foundry e sincroniza movimentos entre janelas. CI e pacote passaram (70/70 arquivos). Teste visual/funcional no Foundry VTT 14.360 ainda é necessário antes da publicação.
+
+## Estado da versão — 1.0.0.172 publicada
+
+A versão 1.0.0.172 foi publicada, mas o teste funcional do usuário revelou regressões na Biblioteca. A release corretiva 1.0.0.173 está em revisão; a publicação fica condicionada à validação funcional no Foundry VTT 14.360.
+
 
 ## Estado da versão — 1.0.0.171 publicada
 
