@@ -174,7 +174,20 @@ export function createLibraryApplicationClass({
       this._tabManager = createLibraryTabManager(this._state, {
         createId: () => globalThis.foundry?.utils?.randomID?.(8) ?? "library-tab-" + Date.now()
       });
+      this._workspaceSessionManager = globalThis.game?.nexus?.workspace?.createSessionManager?.(
+        this._tabManager, { workspaceId: "library" }
+      ) ?? null;
+      this._workspaceSessionRestorePromise = Promise.resolve(this._workspaceSessionManager?.restore?.())
+        .then(restored => {
+          if (restored) this._state = this._tabManager.getActiveState();
+          return Boolean(restored);
+        })
+        .catch(error => {
+          globalThis.ui?.notifications?.warn?.("Não foi possível restaurar a sessão da Biblioteca: " + String(error?.message ?? error));
+          return false;
+        });
       this._state = this._tabManager.getActiveState();
+      this._workspaceSaveTimer = 0;
       this._explorer = null;
       this._context = {};
       this._searchTimer = 0;
@@ -183,6 +196,18 @@ export function createLibraryApplicationClass({
       this._libraryOperation = null;
       this._operationFooterController = null;
       this._librarySelectedFolderId = "";
+    }
+
+    _scheduleWorkspaceSessionSave() {
+      if (!this._workspaceSessionManager) return;
+      if (this._workspaceSaveTimer) clearTimeout(this._workspaceSaveTimer);
+      this._workspaceSaveTimer = setTimeout(async () => {
+        this._workspaceSaveTimer = 0;
+        try { await this._workspaceSessionManager.save(); }
+        catch (error) {
+          globalThis.ui?.notifications?.warn?.("Não foi possível salvar a sessão da Biblioteca: " + String(error?.message ?? error));
+        }
+      }, 500);
     }
 
     setContext(context = {}) {
@@ -196,6 +221,7 @@ export function createLibraryApplicationClass({
     }
 
     async _onRender(context, options) {
+      await this._workspaceSessionRestorePromise;
       await super._onRender(context, options);
       await this._mountExplorer();
       if (this._libraryOperation) this._renderLibraryOperation();
@@ -1030,6 +1056,7 @@ export function createLibraryApplicationClass({
           folderFilter: null
         };
         const result = await this._explorer?.render(explorerState);
+        this._scheduleWorkspaceSessionSave();
         updateCommandbar();
         return result;
       };
@@ -2541,6 +2568,13 @@ export function createLibraryApplicationClass({
     }
 
     async close(options = {}) {
+      if (this._workspaceSaveTimer) clearTimeout(this._workspaceSaveTimer);
+      this._workspaceSaveTimer = 0;
+      this._tabManager.setActiveState(this._state);
+      try { await this._workspaceSessionManager?.save?.(); }
+      catch (error) {
+        globalThis.ui?.notifications?.warn?.("Não foi possível salvar a sessão da Biblioteca: " + String(error?.message ?? error));
+      }
       this._finishLibraryOperation(null);
       this._closeLibraryContextMenu?.();
       this._closeLibraryContextMenu = null;
