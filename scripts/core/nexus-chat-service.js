@@ -50,6 +50,7 @@ export function createNexusChatService({
   hooks = globalThis.Hooks,
   expressionEngine,
   documentBridge = gameRef?.nexus?.documents,
+  audioAdapter = gameRef?.nexus?.audio,
   resolveUuid = globalThis.fromUuid
 } = {}) {
   if (!expressionEngine) throw new TypeError("expressionEngine é obrigatório.");
@@ -94,6 +95,13 @@ export function createNexusChatService({
       body = '<img class="nexus-chat-resource-image" src="' + escapeHtml(thumbnail) + '" alt="' + name + '">';
     } else if (source && /^image\//i.test(String(resource.mimeType ?? ""))) {
       body = '<img class="nexus-chat-resource-image" src="' + escapeHtml(source) + '" alt="' + name + '">';
+    }
+    const audioUuid = String(reference?.uuid ?? resource.documentUuid ?? resource.uuid ?? "");
+    if (["playlist", "playlist-sound", "playlistsound"].includes(type) || resource.documentType === "Playlist" || resource.documentType === "PlaylistSound") {
+      if (audioUuid && audioAdapter) {
+        body = '<button type="button" data-nexus-audio-uuid="' + escapeHtml(audioUuid) + '">Reproduzir no Foundry</button>' +
+          '<button type="button" data-nexus-audio-stop-uuid="' + escapeHtml(audioUuid) + '">Parar</button>';
+      } else body = '<p>Referência de Playlist indisponível.</p>';
     }
     const referenceData = mode === "reference" && reference ? JSON.stringify(reference) : "";
     const refAttr = referenceData ? ' data-nexus-resource-reference="' + escapeHtml(referenceData) + '"' : "";
@@ -144,8 +152,29 @@ export function createNexusChatService({
     }
   };
 
-  on("renderChatMessageHTML", (_message, html) => { void hydrate(html); });
-  on("renderChatMessage", (_message, html) => { void hydrate(html); });
+  const bindAudioControls = html => {
+    const root = toRoot(html);
+    if (!root || root.dataset.nexusAudioBound === "true") return;
+    root.dataset.nexusAudioBound = "true";
+    root.addEventListener("click", async event => {
+      const playButton = event.target?.closest?.("[data-nexus-audio-uuid]");
+      const stopButton = event.target?.closest?.("[data-nexus-audio-stop-uuid]");
+      const button = playButton ?? stopButton;
+      if (!button || !root.contains(button)) return;
+      event.preventDefault(); event.stopPropagation();
+      const uuid = button.dataset.nexusAudioUuid ?? button.dataset.nexusAudioStopUuid;
+      try {
+        if (!audioAdapter) throw new Error("Controlador de áudio NEXUS indisponível.");
+        if (stopButton) await audioAdapter.stop(uuid);
+        else await audioAdapter.play(uuid);
+        globalThis.ui?.notifications?.info?.(stopButton ? "Reprodução interrompida." : "Reprodução enviada ao tocador do Foundry.");
+      } catch (error) {
+        globalThis.ui?.notifications?.warn?.(String(error?.message ?? error));
+      }
+    });
+  };
+  on("renderChatMessageHTML", (_message, html) => { void hydrate(html); bindAudioControls(html); });
+  on("renderChatMessage", (_message, html) => { void hydrate(html); bindAudioControls(html); });
   on("updateActor", () => {
     for (const node of globalThis.document?.querySelectorAll?.("[data-nexus-live-uuid]") ?? [] {
       if (node.dataset.nexusLiveUuid.startsWith("Actor.")) void hydrate(node.closest(".chat-message") ?? node);
