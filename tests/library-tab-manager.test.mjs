@@ -110,3 +110,25 @@ test("tab groups are cleared when ungrouping or closing leaves a singleton", () 
   manager.close(third.id);
   assert.equal(manager.getTabs().find(tab => tab.id === first.id).groupId, null);
 });
+
+test("history restores complete per-tab state while retaining the legacy location API", () => {
+  const manager = createLibraryTabManager({ folder: "", query: "" });
+  manager.recordNavigation({ folder: "actors" }, { folder: "actors", query: "orc", filters: { kind: "npc" } });
+  manager.recordNavigation({ folder: "items" }, { folder: "items", query: "sword", filters: { rarity: "rare" } });
+  assert.deepEqual(manager.back(), { smartView: "all", folder: "actors", collectionId: "" });
+  assert.deepEqual(manager.getHistoryState(), { folder: "actors", query: "orc", filters: { kind: "npc" } });
+  manager.recordNavigation({ folder: "actors" }, { folder: "actors", query: "goblin", filters: { kind: "monster" } });
+  assert.equal(manager.canForward(), false);
+  assert.deepEqual(manager.getHistoryState(), { folder: "actors", query: "goblin", filters: { kind: "monster" } });
+});
+
+test("collapsed folder state remains independent between Library tabs", () => {
+  const manager = createLibraryTabManager({ folder: "", collapsedFolderIds: ["system"] });
+  const first = manager.getActive();
+  const second = manager.create({ folder: "", collapsedFolderIds: ["campaign"] }, "Outra");
+  manager.setActiveState(second.state);
+  manager.activate(first.id);
+  assert.deepEqual(manager.getActiveState().collapsedFolderIds, ["system"]);
+  manager.activate(second.id);
+  assert.deepEqual(manager.getActiveState().collapsedFolderIds, ["campaign"]);
+});
