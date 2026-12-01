@@ -141,8 +141,9 @@ Hooks.once("init", () => {
       }
       return value;
     },
-    roll: async formula => {
-      const roll = new Roll(String(formula));
+    roll: async (formula, context = {}) => {
+      const safeFormula = await game.nexus.expressions.renderTemplate(String(formula), context);
+      const roll = new Roll(safeFormula, context);
       await roll.evaluate();
       return roll.total;
     }
