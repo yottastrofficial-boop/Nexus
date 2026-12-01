@@ -433,3 +433,13 @@ assert.match(catalogExplorer, /if \(currentViewMode === "list"\) card\.append\(f
 assert.match(catalogExplorer, /nexus-library-theme-css-details/, "Theme Inspector exposes a compact CSS sample.");
 assert.match(catalogExplorer, /Amostra de CSS/, "Theme CSS sample is discoverable in the Inspector.");
 assert.match(themeInspector, /cssExample:/, "Theme preview model provides a palette-derived CSS sample.");
+
+
+assert.match(designSystem, /\.nexus-library-section-tabs[\s\S]*?overflow-y: auto !important/);
+assert.match(designSystem, /\.nexus-library-section-tabs > button[\s\S]*?flex: 0 0 auto !important/,
+  "Library navigation entries must keep their natural height instead of shrinking into one another.");
+assert.match(designSystem, /\.nexus-library-custom-folders,[\s\S]*?\.nexus-library-folder-children[\s\S]*?flex: 0 0 auto !important/,
+  "Folder collections and nested branches must retain their row heights while the sidebar scrolls.");
+assert.match(designSystem, /\.nexus-library-folder-row[\s\S]*?flex: 0 0 auto !important/,
+  "Folder rows must not compress vertically when the Library window becomes shorter.");
+console.log("NEXUS Library vertical navigation overflow contract: OK");
