@@ -91,7 +91,7 @@ test("documento individual arrastado é lido como referência", async () => {
     savePreferences: async updater => updater({})
   });
   const transfer = await registry.adapters.source.read({
-    sourceType: "document", sourceId: actor.uuid, mode: "copy"
+    sourceType: "document", sourceId: actor.uuid, mode: "reference"
   });
   assert.equal(transfer.items.length, 1);
   assert.equal(transfer.items[0].data.uuid, actor.uuid);
