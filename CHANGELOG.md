@@ -1,3 +1,12 @@
+## 1.0.0.177 — Biblioteca Explorer: layout, árvore e janelas
+
+- Separa Pop-Out da janela (menu de três pontos) de Detach por arraste de guia para fora.
+- Reorganiza a área de operação da Biblioteca: rodapé inferior comum, sem resumo nem botão Nova pasta, com Cancelar antes da ação principal.
+- Ajusta a árvore para alinhamento consistente dos toggles, indentação mais econômica e nomes de pastas alinhados à esquerda.
+- Ajusta a geometria do Grid para evitar sobreposição de cartões ao reduzir a altura da janela e manter espécimes de fonte dentro do cartão.
+- A integração foi feita sobre a main; validação automatizada e pacote são gates do workflow de release.
+- A validação visual/funcional no Foundry VTT 14.360 permanece manual e não é declarada concluída nesta publicação.
+
 ## 1.0.0.176 — Biblioteca Explorer V2 e Workspace multi-janela
 
 - Extrai Tree Model e renderer acessível com navegação por teclado, foco e rolagem preservados.
