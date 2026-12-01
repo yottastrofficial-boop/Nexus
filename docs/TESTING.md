@@ -162,3 +162,21 @@ Executar em mundo descartável, sessão GM, Foundry VTT 14 build 360. Não usar 
 - [ ] Conferir console, persistência e remoção dos recursos temporários ao final.
 
 **Gate:** CI aprovado não substitui estes testes no Foundry real. Registrar resultado, versão do Foundry/NEXUS e evidências de cada falha.
+
+
+## Biblioteca — abas, cabeçalho e ciclo de renderização (candidata 1.0.0.171)
+
+Executar em Foundry VTT 14 build 360, com a janela em tamanho normal e reduzido.
+
+- [ ] Confirmar que os rótulos das abas ocupam a largura disponível e não viram botões circulares/ovais no cabeçalho.
+- [ ] Confirmar que Fechar e Nova aba mantêm dimensões compactas e áreas de clique distintas.
+- [ ] Navegar pelas abas com ←/→, Home e End; confirmar foco visível, ordem correta e ativação por Enter/Espaço.
+- [ ] Alternar, criar e fechar abas; confirmar que o foco retorna à aba ativa e que o estado de cada aba é preservado.
+- [ ] Arrastar uma aba para a borda esquerda/direita de outra; confirmar reordenação e indicador visual de inserção.
+- [ ] Arrastar uma aba para o centro de outra; confirmar agrupamento. Usar Shift no destino para desagrupar.
+- [ ] Fechar ou desagrupar membros até restar apenas uma aba; confirmar que o indicador de grupo desaparece da aba restante.
+- [ ] Repetir alternância de abas, atualização, navegação e operações de arrastar/soltar; confirmar que cada ação é executada uma única vez.
+- [ ] Arrastar uma aba lentamente pelo cabeçalho e também arrastar a janela pelo espaço livre; confirmar que as duas interações não disputam o mesmo gesto.
+- [ ] Reduzir a altura da janela com muitas pastas abertas; confirmar que as linhas mantêm altura natural e somente a árvore rola.
+
+**Gate:** registrar resultado por caso e capturas dos defeitos visuais. CI aprovado não substitui a validação no Foundry real.
