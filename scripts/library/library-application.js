@@ -925,6 +925,28 @@ export function createLibraryApplicationClass({
           chain.forEach((item, index) => addCrumb(item.name, { smartView: "all", folder: item.id, collectionId: "" }, index === chain.length - 1, fullPath));
         }
       };
+      tabStrip?.addEventListener("dragover", event => {
+        const types = Array.from(event.dataTransfer?.types ?? []);
+        if (!types.includes("application/x-nexus-library-tab")) return;
+        event.preventDefault();
+      });
+      tabStrip?.addEventListener("drop", async event => {
+        if (event.target?.closest?.(".nexus-library-tab")) return;
+        const sourceId = event.dataTransfer?.getData("application/x-nexus-library-tab");
+        if (!sourceId) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const runtime = this._workspaceRuntime;
+        runtime?.handledTabDrags?.add(sourceId);
+        const sourceTab = runtime?.workspace?.getTab(sourceId);
+        if (sourceTab && sourceTab.windowId !== this._workspaceWindowId) {
+          await runtime.coordinator?.moveTab(sourceId, this._workspaceWindowId);
+        } else {
+          const tabs = this._tabManager.getTabs();
+          this._tabManager.move(sourceId, Math.max(0, tabs.length - 1));
+          renderTabs();
+        }
+      });
       const renderTabs = () => {
         if (!tabStrip) return;
         tabStrip.replaceChildren();
@@ -941,7 +963,19 @@ export function createLibraryApplicationClass({
             if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
             item.classList.add("is-dragging");
           });
-          item.addEventListener("dragend", () => item.classList.remove("is-dragging"));
+          item.addEventListener("dragend", event => {
+            item.classList.remove("is-dragging");
+            const runtime = this._workspaceRuntime;
+            if (runtime?.handledTabDrags?.delete(tab.id)) return;
+            const bounds = this.element?.getBoundingClientRect?.();
+            const outside = bounds && (event.clientX < bounds.left || event.clientX > bounds.right ||
+              event.clientY < bounds.top || event.clientY > bounds.bottom);
+            if (outside && runtime?.coordinator) {
+              void runtime.coordinator.detachTab(tab.id, { title: tab.title, detach: true }).catch(error =>
+                globalThis.ui?.notifications?.warn?.("Não foi possível destacar a guia: " + String(error?.message ?? error))
+              );
+            }
+          });
           item.addEventListener("dragover", event => {
             const types = Array.from(event.dataTransfer?.types ?? []);
             if (!types.includes("application/x-nexus-library-tab")) return;
@@ -958,17 +992,26 @@ export function createLibraryApplicationClass({
             if (item.contains(event.relatedTarget)) return;
             item.classList.remove("is-drop-before", "is-drop-after", "is-drop-target");
           });
-          item.addEventListener("drop", event => {
+          item.addEventListener("drop", async event => {
             const sourceId = event.dataTransfer?.getData("application/x-nexus-library-tab");
             if (!sourceId || sourceId === tab.id) return;
             event.preventDefault();
+            event.stopPropagation();
+            const runtime = this._workspaceRuntime;
+            runtime?.handledTabDrags?.add(sourceId);
+            const sourceTab = runtime?.workspace?.getTab(sourceId);
             const tabs = this._tabManager.getTabs();
-            const sourceIndex = tabs.findIndex(entry => entry.id === sourceId);
             const targetIndex = tabs.findIndex(entry => entry.id === tab.id);
             const bounds = item.getBoundingClientRect();
             const edgeSize = Math.min(18, bounds.width * 0.25);
             const before = event.clientX <= bounds.left + edgeSize;
             const after = event.clientX >= bounds.right - edgeSize;
+            if (sourceTab && sourceTab.windowId !== this._workspaceWindowId) {
+              const insertionIndex = Math.max(0, targetIndex + (before ? 0 : 1));
+              await runtime.coordinator?.moveTab(sourceId, this._workspaceWindowId, insertionIndex);
+              return;
+            }
+            const sourceIndex = tabs.findIndex(entry => entry.id === sourceId);
             if ((before || after) && sourceIndex >= 0 && targetIndex >= 0) {
               const insertionIndex = targetIndex + (after ? 1 : 0);
               const destination = insertionIndex > sourceIndex ? insertionIndex - 1 : insertionIndex;
@@ -1012,6 +1055,49 @@ export function createLibraryApplicationClass({
             tabStrip.querySelector('[aria-selected="true"]')?.focus();
           });
           item.append(label, close);
+          item.addEventListener("contextmenu", event => {
+            event.preventDefault();
+            const runtime = this._workspaceRuntime;
+            const actions = [];
+            if (runtime?.coordinator) {
+              actions.push({
+                label: "Abrir em janela separada",
+                action: async () => {
+                  this._tabManager.setActiveState(this._state);
+                  await runtime.coordinator.detachTab(tab.id, { title: tab.title, detach: true });
+                }
+              });
+              const otherWindows = runtime.workspace.getWindows().filter(window => window.id !== this._workspaceWindowId);
+              for (const window of otherWindows) {
+                actions.push({
+                  label: "Mover para " + window.title,
+                  action: async () => {
+                    this._tabManager.setActiveState(this._state);
+                    await runtime.coordinator.moveTab(tab.id, window.id);
+                  }
+                });
+              }
+              if (this._workspaceWindowId !== "library-window") {
+                actions.push({
+                  label: "Mover para janela principal",
+                  action: async () => {
+                    this._tabManager.setActiveState(this._state);
+                    await runtime.coordinator.moveTab(tab.id, "library-window");
+                  }
+                });
+              }
+              if (this.element?.ownerDocument && this.element.ownerDocument !== globalThis.document) {
+                actions.push({
+                  label: "Reanexar esta janela",
+                  action: async () => runtime.coordinator.attachWindow(this._workspaceWindowId)
+                });
+              }
+            }
+            if (actions.length) {
+              this._closeLibraryContextMenu?.();
+              this._closeLibraryContextMenu = showLibraryContextMenu(event, actions);
+            }
+          });
           tabStrip.append(item);
         }
         const add = document.createElement("button");
