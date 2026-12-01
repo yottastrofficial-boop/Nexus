@@ -76,6 +76,9 @@ export function createWorkspaceManager({
       const tab = getTab(id);
       return tab ? cloneValue(tab.state) : null;
     },
+    // Compatibility escape hatch for the Library adapter historical mutable state API.
+    // New modules should use getTabState(), which returns an isolated clone.
+    getTabStateReference: id => getTab(id)?.state ?? null,
     getActiveTab: (windowId = activeWindowId) => snapshotTab(activeTab(windowId)),
     getActiveState: (windowId = activeWindowId) => {
       const tab = activeTab(windowId);
