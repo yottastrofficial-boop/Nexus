@@ -1,6 +1,6 @@
-## Estado de distribuição — 1.0.0.175 (candidata na main)
+## Estado de distribuição — 1.0.0.175 (em validação)
 
-A candidata 1.0.0.175 foi enviada diretamente à `main` para validação automatizada. Ela corrige a geometria e a prévia de arraste do Canvas, a prévia de Custom Cards e o efeito glass apenas do painel flutuante esquerdo. A correção da importação de Actors ainda aguarda confirmação de qual direção do fluxo falha.
+A versão 1.0.0.175 foi enviada diretamente à `main` para validação automatizada. Ela corrige a geometria e a prévia de arraste do Canvas, a prévia de Custom Cards e o efeito glass apenas do painel flutuante esquerdo. A correção da importação de Actors ainda aguarda confirmação de qual direção do fluxo falha.
 
 - `system.json` declara 1.0.0.175 e aponta para o ZIP candidato dessa versão.
 - `manifest.json` permanece estável em 1.0.0.174 até a conclusão dos gates e a publicação oficial.
