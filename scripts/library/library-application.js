@@ -4,6 +4,7 @@ import { createLibraryThemeApplicationAdapter } from "./theme-inspector.js";
 import { createLibraryFolder, normalizeLibraryPreferences, ensureLibraryDefaultFolders, getLibraryFolderIdByPath, renameLibraryFolder, removeLibraryFolder, moveLibraryFolder, duplicateLibraryFolderTree, assignLibraryEntryFolder, createLibraryCollection, renameLibraryCollection, removeLibraryCollection, createLibraryShortcut, removeLibraryShortcut, moveLibraryShortcut, renameLibraryShortcut, moveLibraryEntryToRoot, removeLibraryResourceReferences, updateLibraryFolderAppearance, resetLibraryFolderAppearance, setLibraryFolderCollapsed } from "../core/library-preferences.js";
 import { updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryTabManager } from "./library-tab-manager.js";
+import { renderExplorerTree, handleExplorerTreeKeydown } from "./explorer-tree-renderer.js";
 import { NEXUS_COMPONENTS } from "../core/component-types.js";
 import { createLibraryDefinition } from "../core/library-models.js";
 import { createNexusSharePackage, parseNexusSharePackage } from "../core/library-sharing.js";
@@ -532,72 +533,15 @@ export function createLibraryApplicationClass({
       const refreshFolders = () => {
         const nav = root.querySelector("[data-library-app-folders]");
         if (!nav) return;
-        const previousScrollTop = nav.scrollTop;
-        const focusedControl = nav.contains(document.activeElement) ? document.activeElement : null;
-        const focusTarget = focusedControl?.dataset?.libraryFolderToggle
-          ? { type: "toggle", id: focusedControl.dataset.libraryFolderToggle }
-          : focusedControl?.dataset?.libraryFolder
-            ? { type: "folder", id: focusedControl.dataset.libraryFolder }
-            : null;
         const preferences = normalizeLibraryPreferences(this._getPreferences());
-        nav.replaceChildren();
-        const childrenByParent = new Map();
-        for (const folder of preferences.folders) {
-          const parentId = folder.parentId || "";
-          if (!childrenByParent.has(parentId)) childrenByParent.set(parentId, []);
-          childrenByParent.get(parentId).push(folder);
-        }
-        for (const children of childrenByParent.values()) {
-          children.sort((left, right) => left.name.localeCompare(right.name, "pt-BR", { sensitivity: "base" }));
-        }
-        // Render recursively into explicit containers, preserving folder order.
-        const appendTree = (folder, parent, depth = 0) => {
-          const children = childrenByParent.get(folder.id) ?? [];
-          const expanded = !this._collapsedLibraryFolders.has(folder.id);
-          const row = document.createElement("div");
-          row.className = "nexus-library-folder-row";
-          row.dataset.libraryFolderDrop = folder.id;
-          row.dataset.depth = String(Math.min(depth, 8));
-          row.draggable = true;
-          const toggle = document.createElement("button");
-          toggle.type = "button";
-          toggle.className = "nexus-library-folder-toggle";
-          toggle.dataset.libraryFolderToggle = folder.id;
-          toggle.hidden = children.length === 0;
-          toggle.setAttribute("aria-label", expanded ? "Recolher subpastas" : "Expandir subpastas");
-          toggle.setAttribute("aria-expanded", String(expanded));
-          const childrenId = "nexus-library-folder-children-" + String(folder.id).replace(/[^a-zA-Z0-9_-]/g, "-");
-          if (children.length) toggle.setAttribute("aria-controls", childrenId);
-          toggle.innerHTML = '<i class="fa-solid ' + (expanded ? "fa-chevron-down" : "fa-chevron-right") + '" aria-hidden="true"></i>';
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "nexus-library-custom-folder";
-          button.dataset.libraryFolder = folder.id;
-          const iconClass = LIBRARY_FOLDER_ICON_CLASSES[folder.appearance?.icon] ?? LIBRARY_FOLDER_ICON_CLASSES.folder;
-          button.innerHTML = '<i class="' + iconClass + '" aria-hidden="true"></i><span></span>';
-          button.querySelector("span").textContent = folder.name;
-          if (folder.appearance?.color) button.style.setProperty("--nexus-library-folder-color", folder.appearance.color);
-          button.classList.toggle("active", this._state.folder === folder.id);
-          row.append(toggle, button);
-          parent.append(row);
-          if (children.length && expanded) {
-            const nested = document.createElement("div");
-            nested.className = "nexus-library-folder-children";
-            nested.id = childrenId;
-            nested.dataset.parentFolder = folder.id;
-            for (const child of children) appendTree(child, nested, depth + 1);
-            parent.append(nested);
-          }
-        };
-        for (const folder of childrenByParent.get("") ?? []) appendTree(folder, nav);
-        nav.scrollTop = previousScrollTop;
-        if (focusTarget) {
-          const selector = focusTarget.type === "toggle" ? "[data-library-folder-toggle]" : "[data-library-folder]";
-          const restoredFocus = [...nav.querySelectorAll(selector)]
-            .find(element => element.dataset[focusTarget.type === "toggle" ? "libraryFolderToggle" : "libraryFolder"] === focusTarget.id);
-          restoredFocus?.focus({ preventScroll: true });
-          nav.scrollTop = previousScrollTop;
-        }
+        renderExplorerTree({
+          container: nav,
+          nodes: preferences.folders,
+          collapsedIds: this._collapsedLibraryFolders,
+          selectedId: this._state.folder,
+          iconClasses: LIBRARY_FOLDER_ICON_CLASSES,
+          documentRef: document
+        });
       };
       refreshFolders();
       const refreshCollections = () => {
@@ -1459,6 +1403,15 @@ export function createLibraryApplicationClass({
         void render();
       }));
       const folderNav = root.querySelector("[data-library-app-folders]");
+      folderNav?.addEventListener("keydown", event => {
+        handleExplorerTreeKeydown(event, folderNav, {
+          onSelect: id => [...folderNav.querySelectorAll("[data-library-folder]")].find(item => item.dataset.libraryFolder === id)?.click(),
+          onToggle: (id, expanded) => {
+            const toggle = [...folderNav.querySelectorAll("[data-library-folder-toggle]")].find(item => item.dataset.libraryFolderToggle === id);
+            if (toggle && (toggle.getAttribute("aria-expanded") === "true") !== expanded) toggle.click();
+          }
+        });
+      });
       folderNav?.addEventListener("click", async event => {
         const target = event.target instanceof Element ? event.target : event.target?.parentElement;
         const toggle = target?.closest("[data-library-folder-toggle]");
