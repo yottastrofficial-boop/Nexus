@@ -4323,12 +4323,12 @@ html.nexus-design-system .nexus-library-application .nexus-library-tab.is-draggi
 }
 
 
-/* 1.0.0.173 — explicit outer rows and inner workspace placement.
-   The body is the outer row-5 grid item; its section panel belongs to row 1
-   of the body's nested three-column grid. */
+/* 1.0.0.173 — explicit outer shell and nested body grid.
+   The body is outer row 5. Inside it, navigation/content share row 1;
+   the operation footer spans all three columns in row 2. */
 html.nexus-design-system .nexus-library-application .nexus-library-panel {
   grid-template-columns: minmax(0, 1fr) !important;
-  grid-template-rows: auto auto auto auto minmax(0, 1fr) auto !important;
+  grid-template-rows: auto auto auto auto minmax(0, 1fr) !important;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-standalone > .nexus-library-tabs {
   display: flex !important;
@@ -4352,6 +4352,7 @@ html.nexus-design-system .nexus-library-application .nexus-library-body {
   grid-row: 5;
   display: grid !important;
   grid-template-columns: var(--nexus-library-navigation-width, 200px) 6px minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) auto !important;
   min-width: 0 !important;
   min-height: 0 !important;
 }
@@ -4370,8 +4371,8 @@ html.nexus-design-system .nexus-library-application .nexus-library-section-panel
   min-height: 0 !important;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-operation-footer {
-  grid-column: 1;
-  grid-row: 6;
+  grid-column: 1 / -1 !important;
+  grid-row: 2 !important;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-operation-footer {
   grid-column: 1 / -1 !important;
