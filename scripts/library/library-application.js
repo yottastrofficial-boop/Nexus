@@ -344,6 +344,8 @@ export function createLibraryApplicationClass({
           this._state.smartView = "all";
           this._state.collectionId = "";
           this._state.folder = String(folderId ?? "");
+          this._librarySelectedFolderId = "";
+          if (this._libraryOperation) this._libraryOperation.selected = this._state.folder;
           syncControlsFromState();
           root.querySelectorAll("[data-library-smart-view]").forEach(item =>
             item.classList.toggle("active", item.dataset.librarySmartView === "all"));
@@ -352,6 +354,58 @@ export function createLibraryApplicationClass({
           await render();
         }
       });
+
+      container.addEventListener("nexus-library-folder-selected", event => {
+        this._librarySelectedFolderId = String(event.detail?.folderId ?? "");
+        if (this._libraryOperation) this._libraryOperation.selected = this._librarySelectedFolderId;
+        this._renderLibraryOperation();
+        updateCommandbar();
+      }, { signal: this._libraryUiController.signal });
+      container.addEventListener("nexus-library-folder-context", async event => {
+        const folderId = String(event.detail?.folderId ?? "");
+        const contextEvent = event.detail?.event;
+        const folder = normalizeLibraryPreferences(this._getPreferences()).folders.find(item => item.id === folderId);
+        if (!folder || !contextEvent) return;
+        this._librarySelectedFolderId = folderId;
+        updateCommandbar();
+        this._closeLibraryContextMenu?.();
+        this._closeLibraryContextMenu = showLibraryContextMenu(contextEvent, [
+          { label: "Abrir pasta", action: async () => {
+            this._state.smartView = "all"; this._state.collectionId = ""; this._state.folder = folderId;
+            this._librarySelectedFolderId = "";
+            if (this._libraryOperation) this._libraryOperation.selected = folderId;
+            refreshFolders(); refreshCollections(); refreshShortcuts();
+            await render(); this._renderLibraryOperation();
+          }},
+          { label: "Copiar caminho", action: () => copyLibraryText(getLibraryFolderPath(this._getPreferences(), folderId)) },
+          { separator: true },
+          { label: "Excluir pasta", danger: true, action: async () => {
+            const accepted = await confirmLibraryAction("Excluir pasta", "<p>Excluir a pasta e suas subpastas padrão? Recursos pessoais serão preservados e movidos para o nível superior disponível.</p>");
+            if (!accepted) return;
+            let descendants = new Set([folderId]);
+            await savePreferences(current => {
+              const latest = normalizeLibraryPreferences(current);
+              descendants = new Set([folderId]);
+              let changed = true;
+              while (changed) {
+                changed = false;
+                for (const item of latest.folders) if (item.parentId && descendants.has(item.parentId) && !descendants.has(item.id)) { descendants.add(item.id); changed = true; }
+              }
+              return removeLibraryFolder(latest, folderId, { allowDefault: true });
+            });
+            if (descendants.has(this._state.folder)) this._state.folder = "";
+            this._tabManager.clearFolderReferences(descendants);
+            this._librarySelectedFolderId = "";
+            refreshFolders(); refreshCollections(); refreshShortcuts();
+            await render(); updateCommandbar();
+          }},
+          { label: "Propriedades", action: () => showLibraryProperties("Propriedades da pasta", [
+            ["Nome", folder.name], ["Caminho", getLibraryFolderPath(this._getPreferences(), folderId)],
+            ["Pasta padrão", folder.isDefault ? "Sim" : "Não"],
+            ["Subpastas", normalizeLibraryPreferences(this._getPreferences()).folders.filter(item => item.parentId === folderId).length]
+          ])}
+        ]);
+      }, { signal: this._libraryUiController.signal });
 
       const search = root.querySelector("[data-library-search]");
       const searchClear = root.querySelector("[data-library-clear-search]");
@@ -1514,6 +1568,15 @@ export function createLibraryApplicationClass({
         }
       };
       root.querySelector("[data-library-integrity-check]")?.addEventListener("click", checkLibraryIntegrity);
+      root.querySelector("[data-library-restore-default-folders]")?.addEventListener("click", async () => {
+        try {
+          const before = normalizeLibraryPreferences(this._getPreferences()).folders.filter(folder => folder.isDefault).length;
+          await savePreferences(current => ensureLibraryDefaultFolders(current, { restoreMissing: true }));
+          const after = normalizeLibraryPreferences(this._getPreferences()).folders.filter(folder => folder.isDefault).length;
+          refreshFolders(); refreshCollections(); await render();
+          notify("info", Math.max(0, after - before) + " pasta(s) padrão restaurada(s).");
+        } catch (error) { notify("warn", "Não foi possível restaurar as pastas padrão: " + String(error?.message ?? error)); }
+      });
       root.querySelector("[data-library-app-folders]")?.addEventListener("contextmenu", event => {
         const target = event.target instanceof Element ? event.target : event.target?.parentElement;
         const button = target?.closest("[data-library-folder]");
