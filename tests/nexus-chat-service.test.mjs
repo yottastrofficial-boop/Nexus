@@ -27,8 +27,8 @@ test("Chat bridge sends template content through native ChatMessage and stores m
       hooks: makeHooks(),
       expressionEngine: createNexusExpressionEngine()
     });
-    await service.send({ content: "PV {{actor.system.pv.value}}", context: { actor: { system: { pv: { value: 9 } } } } });
-    assert.equal(created[0].content, "PV 9");
+    await service.send({ content: "PV {{actor.system.pv.value}} / {{self.actor.system.pv.value}}", context: { actor: { system: { pv: { value: 9 } } } } });
+    assert.equal(created[0].content, "PV 9 / 9");
     assert.equal(created[0].flags.nexus.chatMode, "snapshot");
     service.destroy();
   } finally {
