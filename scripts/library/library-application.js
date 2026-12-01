@@ -301,13 +301,14 @@ export function createLibraryApplicationClass({
       this._explorer?.dispose?.();
       this._explorer = null;
       this._libraryUiController?.abort?.();
-      this._libraryUiController = new AbortController();
+      const uiController = new AbortController();
+      this._libraryUiController = uiController;
       const root = this.element;
       const container = root?.querySelector("[data-library-generic-items]");
       const detail = root?.querySelector("[data-library-generic-details]");
       if (!container || !detail) return;
       const listenOnRoot = (type, handler, options = {}) =>
-        root.addEventListener(type, handler, { ...options, signal: this._libraryUiController.signal });
+        root.addEventListener(type, handler, { ...options, signal: uiController.signal });
 
       const savePreferences = updater => {
         if (typeof updater !== "function") throw new TypeError("A Biblioteca exige atualizações funcionais de preferências.");
@@ -318,6 +319,7 @@ export function createLibraryApplicationClass({
         try { await savePreferences(current => ensureLibraryDefaultFolders(current)); }
         catch (error) { globalThis.ui?.notifications?.warn?.("Não foi possível inicializar a estrutura da Biblioteca: " + error.message); }
       }
+      if (uiController.signal.aborted || this._libraryUiController !== uiController) return;
       this._state.viewMode = this._state.viewMode === "list" ? "list" : "grid";
       this._explorer = createLibraryCatalogExplorer({
         registry: this._registry,
@@ -364,7 +366,7 @@ export function createLibraryApplicationClass({
         if (this._libraryOperation) this._libraryOperation.selected = this._librarySelectedFolderId;
         this._renderLibraryOperation();
         updateCommandbar();
-      }, { signal: this._libraryUiController.signal });
+      }, { signal: uiController.signal });
       container.addEventListener("nexus-library-folder-context", async event => {
         const folderId = String(event.detail?.folderId ?? "");
         const contextEvent = event.detail?.event;
@@ -409,7 +411,7 @@ export function createLibraryApplicationClass({
             ["Subpastas", normalizeLibraryPreferences(this._getPreferences()).folders.filter(item => item.parentId === folderId).length]
           ])}
         ]);
-      }, { signal: this._libraryUiController.signal });
+      }, { signal: uiController.signal });
 
       const search = root.querySelector("[data-library-search]");
       const searchClear = root.querySelector("[data-library-clear-search]");
@@ -455,10 +457,10 @@ export function createLibraryApplicationClass({
       });
       listenOnRoot("click", event => {
         if (!event.target.closest(".nexus-library-list-filter")) closeListFilterPopovers();
-      }, { signal: this._libraryUiController.signal });
+      }, { signal: uiController.signal });
       listenOnRoot("keydown", event => {
         if (event.key === "Escape") closeListFilterPopovers();
-      }, { signal: this._libraryUiController.signal });
+      }, { signal: uiController.signal });
       const applyListColumnWidths = () => {
         const widths = this._libraryListColumnWidths;
         if (!widths || widths.length < 3) return;
@@ -1144,7 +1146,7 @@ export function createLibraryApplicationClass({
           await render();
           tabStrip.querySelector('[aria-selected="true"]')?.focus();
         }
-      }, { signal: this._libraryUiController.signal });
+      }, { signal: uiController.signal });
       renderChrome();
       const notify = (method, message) => globalThis.ui?.notifications?.[method]?.(message);
       container.addEventListener("nexus-library-remove-shortcut", async event => {
@@ -1164,7 +1166,7 @@ export function createLibraryApplicationClass({
         } catch (error) {
           notify("warn", "Não foi possível remover o atalho: " + error.message);
         }
-      }, { signal: this._libraryUiController.signal });
+      }, { signal: uiController.signal });
       const getClipboardResources = clipboard => Array.isArray(clipboard?.resources)
         ? clipboard.resources
         : clipboard?.resourceKey ? [clipboard] : [];
