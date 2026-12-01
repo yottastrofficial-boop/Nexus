@@ -180,7 +180,8 @@ export function createLibraryApplicationClass({
       this._libraryClipboard = null;
       this._closeLibraryContextMenu = null;
       this._libraryOperation = null;
-      this._operationOverlay = null;
+      this._operationFooterController = null;
+      this._librarySelectedFolderId = "";
     }
 
     setContext(context = {}) {
@@ -865,7 +866,8 @@ export function createLibraryApplicationClass({
           });
           item.addEventListener("dragend", () => item.classList.remove("is-dragging"));
           item.addEventListener("dragover", event => {
-            if (event.dataTransfer?.types?.includes("application/x-nexus-library-tab")) event.preventDefault();
+            const types = Array.from(event.dataTransfer?.types ?? []);
+            if (types.includes("application/x-nexus-library-tab")) event.preventDefault();
           });
           item.addEventListener("drop", event => {
             const sourceId = event.dataTransfer?.getData("application/x-nexus-library-tab");
@@ -2294,6 +2296,8 @@ export function createLibraryApplicationClass({
               syncControlsFromState();
               refreshFolders(); refreshCollections(); refreshShortcuts();
               await render();
+              this._tabManager.renameActive(action === "foundry-import" ? "Importação" : "Novo asset");
+              renderTabs();
             }
             if (action === "foundry-import") {
               const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
