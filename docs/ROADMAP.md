@@ -1,10 +1,10 @@
-## 1.0.0.177 — Biblioteca Explorer (em validação)
+## 1.0.0.177 — Biblioteca Explorer (publicada)
 
 - Separa Pop-Out pelo menu de janela de Detach por arraste da guia para fora.
 - Move o rodapé de operação para baixo dos painéis e remove resumo e Nova pasta.
 - Ajusta alinhamento e recuo da árvore, reduzindo a perda de espaço em níveis profundos.
 - Ajusta a geometria do Grid para redimensionamento vertical.
-- CI de release falhou inicialmente por contratos de versão/documentação desatualizados; correções de documentação e metadados estão sendo aplicadas antes de repetir a publicação.
+- CI, pacote nexus.zip, release e sincronização do manifesto foram concluídos pelo workflow oficial.
 - Validação manual no Foundry VTT 14.360 continua pendente.
 
 ## 1.0.0.176 — Biblioteca Explorer V2 e Workspace multi-janela (publicada)
