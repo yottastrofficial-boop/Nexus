@@ -1,6 +1,6 @@
-**Versão 1.0.0.171 publicada** reúne a Biblioteca em um único fluxo, centraliza as preferências de aparência no Estúdio e corrige a área útil e geometria do Canvas. CI e validação do pacote passaram; a validação funcional no Foundry VTT 14.360 permanece manual. O checkpoint funcional continua em 1.0.0.70.
+**Versão 1.0.0.172 em preparação** corrige menus contextuais cortados, operações da Biblioteca, abas destacáveis, transferência entre janelas, preview de arraste e barras de recurso compactas. CI e validação do pacote ainda serão executadas; teste funcional no Foundry VTT 14.360 permanece manual.
 
-**Versão estável publicada: 1.0.0.171.** Release oficial: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.171.
+**Versão estável publicada: 1.0.0.171.** A 1.0.0.172 está em preparação; o manifesto estável permanece na 1.0.0.171 até a publicação oficial.
 
 A atualização integra documentos suportados e recursos da ficha entre Biblioteca, ficha e sidebar por adaptadores tipados, com Cartões Universais para referências e recursos sem inserção nativa. A validação funcional no Foundry VTT 14.360 continua sendo um gate manual e não é inferida a partir do CI.
 
@@ -26,11 +26,11 @@ A revisão isola o palco escalonado das regras CSS legadas, protege as famílias
 
 <p align="center">
   <strong>Uma base modular para fichas de RPG no Foundry Virtual Tabletop.</strong><br>
-  Projeto em desenvolvimento · Versão publicada 1.0.0.171 · Foundry VTT 14
+  Projeto em desenvolvimento · Candidata 1.0.0.172 · Foundry VTT 14
 </p>
 
 <p align="center">
-  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.0.0.171-6750A4">
+  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.0.0.172-6750A4">
   <img alt="Foundry VTT" src="https://img.shields.io/badge/Foundry%20VTT-v14-orange">
   <img alt="Idioma" src="https://img.shields.io/badge/idioma-pt--BR-009739">
   <img alt="Status" src="https://img.shields.io/badge/status-em%20desenvolvimento-blue">
