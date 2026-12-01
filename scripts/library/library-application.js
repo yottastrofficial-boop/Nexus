@@ -1066,7 +1066,8 @@ export function createLibraryApplicationClass({
             item.classList.remove("is-dragging");
             tabStrip.classList.remove("is-tab-dragging");
             const bounds = appRoot.getBoundingClientRect();
-            const outside = (event.clientX || event.clientY) &&
+            const hasCoordinates = Number.isFinite(event.clientX) && Number.isFinite(event.clientY);
+            const outside = hasCoordinates &&
               (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom);
             if (outside) void this._detachLibraryTabToWindow(tab.id);
           });
