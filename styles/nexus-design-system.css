@@ -1818,3 +1818,29 @@ html.nexus-design-system .nexus-sheet .nexus-canvas-stage{width:100%!important;h
 html.nexus-design-system .nexus-sheet .nexus-canvas-scroll{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;box-sizing:border-box!important;padding:8px!important;overflow:auto!important}
 html.nexus-design-system .nexus-sheet .nexus-canvas{flex:0 0 800px!important;width:800px!important;min-width:800px!important;max-width:800px!important;height:800px!important;min-height:800px!important;max-height:800px!important;margin:auto!important;transform:none!important}
 html.nexus-design-system .application.nexus.sheet.actor,html.nexus-design-system .window-app.nexus.sheet.actor{width:816px!important;height:874px!important;min-width:816px!important;min-height:874px!important;max-width:816px!important;max-height:874px!important}
+
+
+/* 1.0.0.171 — Canvas dimensions refer to the actual drawable area. */
+html.nexus-design-system .nexus-sheet .nexus-canvas-scroll {
+  padding: 0 !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+  overflow: auto !important;
+}
+html.nexus-design-system .nexus-sheet .nexus-canvas-stage {
+  padding: 0 !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+}
+html.nexus-design-system .nexus-sheet .nexus-canvas {
+  min-width: 800px !important;
+  min-height: 800px !important;
+  margin: 0 !important;
+  box-sizing: content-box !important;
+  flex: 0 0 auto !important;
+}
+html.nexus-design-system .nexus-design-studio .nexus-design-preferences-note {
+  color: var(--nexus-ui-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
