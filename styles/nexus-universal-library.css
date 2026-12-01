@@ -4422,6 +4422,28 @@ html.nexus-design-system .nexus-library-application .nexus-library-operation-act
   box-sizing: border-box !important;
 }
 
+/* Preserve the compact/mobile layout after the final desktop grid contract. */
+@media (max-width: 760px) {
+  html.nexus-design-system .nexus-library-application .nexus-library-body {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  html.nexus-design-system .nexus-library-application .nexus-library-section-tabs,
+  html.nexus-design-system .nexus-library-application .nexus-library-sidebar-resizer {
+    display: none !important;
+  }
+  html.nexus-design-system .nexus-library-application .nexus-library-section-panel {
+    grid-column: 1 !important;
+  }
+  html.nexus-design-system .nexus-library-application .nexus-library-workspace {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+  }
+  html.nexus-design-system .nexus-library-application .nexus-library-inspector-resizer,
+  html.nexus-design-system .nexus-library-application .nexus-library-details {
+    display: none !important;
+  }
+}
+
 /* Tab strip is not a Foundry window drag handle; selected tabs have no pill/highlight. */
 html.nexus-design-system .nexus-library-application .nexus-library-native-tabs,
 html.nexus-design-system .nexus-library-application .nexus-library-tabs {
