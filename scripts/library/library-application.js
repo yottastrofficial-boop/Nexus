@@ -457,6 +457,34 @@ export function createLibraryApplicationClass({
             await savePreferences(current => renameLibraryFolder(current, folderId, name));
             refreshFolders(); await render();
           }},
+          { label: "Duplicar pasta", disabled: folder.isDefault, action: async () => {
+            await savePreferences(current => duplicateLibraryFolderTree(current, folderId, {
+              parentId: folder.parentId || "",
+              idPrefix: "copy-" + (globalThis.foundry?.utils?.randomID?.(4) ?? "folder")
+            }).preferences);
+            refreshFolders(); await render();
+          }},
+          { label: "Personalizar aparência", action: async () => {
+            const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
+            if (typeof DialogV2?.input !== "function") return;
+            const options = Object.entries(LIBRARY_FOLDER_ICON_LABELS).map(([value, label]) =>
+              '<option value="' + value + '"' + (value === (folder.appearance?.icon ?? "folder") ? " selected" : "") + '>' + label + '</option>'
+            ).join("");
+            const result = await DialogV2.input({
+              window: { title: "Personalizar pasta" },
+              content: '<label class="nexus-library-dialog-field">Cor <input type="color" name="color" value="' + (folder.appearance?.color ?? "#64748b") + '"></label>' +
+                '<label class="nexus-library-dialog-field">Ícone <select name="icon">' + options + '</select></label>',
+              ok: { label: "Salvar" },
+              rejectClose: false
+            });
+            if (!result) return;
+            await savePreferences(current => updateLibraryFolderAppearance(current, folderId, result));
+            refreshFolders();
+          }},
+          { label: "Restaurar aparência padrão", disabled: !folder.appearance, action: async () => {
+            await savePreferences(current => resetLibraryFolderAppearance(current, folderId));
+            refreshFolders();
+          }},
           { label: "Mover para raiz", disabled: folder.isDefault, action: async () => {
             await savePreferences(current => moveLibraryFolder(current, folderId, ""));
             refreshFolders(); await render();
