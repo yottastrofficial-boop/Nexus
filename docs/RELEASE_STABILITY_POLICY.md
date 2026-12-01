@@ -1,3 +1,7 @@
+## Estado de distribuição — 1.0.0.171 (candidata)
+
+A versão candidata consolida a Biblioteca, o Estúdio de Aparência e a geometria do Canvas. Não será considerada publicada até CI, ZIP e asset da release serem confirmados pelo workflow oficial. A validação funcional no Foundry VTT 14.360 continua manual; o checkpoint funcional permanece em 1.0.0.70.
+
 ## Estado de distribuição — 1.0.0.170 (publicada)
 
 A versão 1.0.0.170 corrige o caminho do Inspector no navegador de destino da Biblioteca e a classe de estilo do formulário de nova pasta. A versão 1.0.0.169 já publicou Canvas fixo, janela de ficha fixa, Biblioteca inicial de 900 × 600 px, painéis laterais de 200 px e navegador visual integrado para salvar e escolher destinos. A versão 1.0.0.170 foi publicada após a CI passar (68/68 arquivos de teste), construção do ZIP e confirmação do asset pelo workflow oficial. A release oficial é https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.170. Asset `nexus.zip`: 569.023 bytes; SHA-256 `54102d7b3bdf930f7e466cdae3a3c7be0c15cc455a44f111f8511352ce7a7b61`. Workflow: https://github.com/yottastrofficial-boop/Nexus/actions/runs/46509888791. A validação funcional no Foundry VTT 14.360 continua manual; o checkpoint funcional permanece em 1.0.0.70.
