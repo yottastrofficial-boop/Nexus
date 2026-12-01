@@ -2056,21 +2056,24 @@ export function createLibraryApplicationClass({
         event.stopPropagation();
         libraryDropTarget.classList.remove("nexus-library-foundry-drop-target");
         try {
+          const mode = globalThis.game?.user?.isGM ? "copy" : "reference";
           const prepared = await globalThis.game?.nexus?.library?.prepareTransfer?.({
             sourceId: "foundry-library-source",
             destinationId: "nexus-library-content",
-            input: { sourceType, sourceId, mode: "reference" }
+            input: { sourceType, sourceId, mode }
           });
-          if (!prepared?.planId) throw new Error("O Foundry não conseguiu preparar a cópia.");
+          if (!prepared?.planId) throw new Error("O Foundry não conseguiu preparar a transferência.");
           const previewItems = Array.isArray(prepared.destinationPreview?.items) ? prepared.destinationPreview.items : [];
           const visibleItems = previewItems.slice(0, 40).map(item =>
             '<li><strong>' + escapeLibraryHtml(item.name) + '</strong> — ' + escapeLibraryHtml(item.destinationLabel) + '</li>'
           ).join("");
           const accepted = await confirmLibraryAction("Adicionar à Biblioteca", 
-            '<p>O conteúdo arrastado será adicionado como referência aos documentos originais do Foundry. Nenhum documento será duplicado, movido ou alterado.</p>' +
+            (mode === "copy"
+              ? '<p>Será criada uma cópia original no compêndio gerenciado da Biblioteca. O documento de origem permanecerá intacto.</p>'
+              : '<p>Será criada uma referência ao documento original. Nenhum documento será duplicado, movido ou alterado.</p>') +
             '<p><strong>' + Number(prepared.compatible ?? 0) + '</strong> documento(s) compatível(is).</p>' +
             '<ul class="nexus-library-import-preview-list">' + visibleItems + '</ul>' +
-            (previewItems.length > 40 ? '<p>Mais ' + (previewItems.length - 40) + ' documento(s) serão copiados.</p>' : '') +
+            (previewItems.length > 40 ? '<p>Mais ' + (previewItems.length - 40) + ' documento(s) serão adicionados.</p>' : '') +
             (prepared.unsupported?.length ? '<p>' + prepared.unsupported.length + ' item(ns) incompatíveis serão ignorados.</p>' : ''));
           if (!accepted) {
             globalThis.game.nexus.library.discardTransfer?.(prepared.planId);
@@ -2089,12 +2092,12 @@ export function createLibraryApplicationClass({
           refreshFolders();
           refreshShortcuts();
           await render();
-          notify(committed.failed ? "warn" : "info", committed.message ?? "Cópia adicionada à Biblioteca.");
+          notify(committed.failed ? "warn" : "info", committed.message ?? "Transferência adicionada à Biblioteca.");
           if (Array.isArray(committed.failures) && committed.failures.length) {
             notify("warn", committed.failures.slice(0, 5).map(item => item.name + ": " + item.message).join(" · "));
           }
         } catch (error) {
-          notify("warn", "Não foi possível copiar para a Biblioteca: " + String(error?.message ?? error));
+          notify("warn", "Não foi possível adicionar à Biblioteca: " + String(error?.message ?? error));
         }
       });
       listenOnRoot("keydown", event => {
@@ -2619,14 +2622,17 @@ export function createLibraryApplicationClass({
                 window: { title: "Importar conteúdo para a Biblioteca" },
                 content:
                   '<label class="nexus-library-dialog-field">Origem' +
-                  '<select name="source">' + sourceOptions + '</select></label>',
+                  '<select name="source">' + sourceOptions + '</select></label>' +
+                  '<label class="nexus-library-dialog-field">Como adicionar' +
+                  '<select name="mode"><option value="copy">Criar cópia original na Biblioteca</option>' +
+                  '<option value="reference">Criar referência ao documento original</option></select></label>',
                 ok: { label: "Analisar importação" },
                 rejectClose: false
               });
               if (!selection?.source) return;
               const [sourceType, ...sourceParts] = String(selection.source).split("::");
               const sourceId = sourceParts.join("::");
-              const mode = "reference";
+              const mode = selection.mode === "reference" ? "reference" : "copy";
               const prepared = await globalThis.game.nexus.library.prepareTransfer({
                 sourceId: "foundry-library-source",
                 destinationId: "nexus-library-content",
@@ -2641,7 +2647,9 @@ export function createLibraryApplicationClass({
               const remaining = Math.max(0, previewItems.length - 80);
               const previewContent =
                 '<p><strong>' + Number(prepared.compatible ?? 0) + '</strong> documento(s) compatível(is) encontrados.</p>' +
-                '<p>Serão criados vínculos com os documentos originais. Nenhum documento será duplicado, movido ou alterado.</p>' +
+                (mode === "copy"
+                  ? '<p>Serão criadas cópias originais nos compêndios gerenciados da Biblioteca. Os documentos de origem permanecerão intactos.</p>'
+                  : '<p>Serão criados vínculos com os documentos originais. Nenhum documento será duplicado, movido ou alterado.</p>') +
                 '<p><strong>Organização híbrida:</strong> os documentos serão classificados por tipo e suas subpastas de origem serão preservadas quando aplicável.</p>' +
                 '<ul class="nexus-library-import-preview-list">' + visibleItems + '</ul>' +
                 (remaining ? '<p>Mais ' + remaining + ' documento(s) serão incluídos na operação.</p>' : '') +
