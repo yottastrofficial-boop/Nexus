@@ -171,21 +171,90 @@ export function createLibraryApplicationClass({
         cardSize: "medium",
         sortMode: "name-asc"
       };
-      this._tabManager = createLibraryTabManager(this._state, {
-        createId: () => globalThis.foundry?.utils?.randomID?.(8) ?? "library-tab-" + Date.now()
-      });
-      this._workspaceSessionManager = globalThis.game?.nexus?.workspace?.createSessionManager?.(
-        this._tabManager, { workspaceId: "library" }
-      ) ?? null;
-      this._workspaceSessionRestorePromise = Promise.resolve(this._workspaceSessionManager?.restore?.())
-        .then(restored => {
-          if (restored) this._state = this._tabManager.getActiveState();
-          return Boolean(restored);
-        })
-        .catch(error => {
-          globalThis.ui?.notifications?.warn?.("Não foi possível restaurar a sessão da Biblioteca: " + String(error?.message ?? error));
-          return false;
+      this._workspaceWindowId = String(options.workspaceWindowId ?? "library-window");
+      const nexus = globalThis.game?.nexus;
+      const workspaceApi = nexus?.workspace;
+      const libraryNamespace = nexus?.library;
+      let runtime = libraryNamespace?.workspaceRuntime ?? null;
+      if (!runtime && typeof workspaceApi?.createManager === "function") {
+        runtime = {
+          workspace: workspaceApi.createManager({
+            initialWindowId: "library-window",
+            initialWindowTitle: "Biblioteca",
+            createId: () => globalThis.foundry?.utils?.randomID?.(10) ?? "workspace-" + Date.now()
+          }),
+          histories: new Map(),
+          adapters: new Map(),
+          applications: new Map(),
+          sessionManager: null,
+          restorePromise: null,
+          coordinator: null
+        };
+        if (libraryNamespace) libraryNamespace.workspaceRuntime = runtime;
+      }
+      if (runtime?.workspace) {
+        if (!runtime.workspace.getWindows().some(window => window.id === this._workspaceWindowId)) {
+          runtime.workspace.createWindow({ id: this._workspaceWindowId, title: "Biblioteca" });
+        }
+        this._tabManager = createLibraryTabManager(this._state, {
+          workspaceManager: runtime.workspace,
+          windowId: this._workspaceWindowId,
+          sharedHistories: runtime.histories,
+          createId: () => globalThis.foundry?.utils?.randomID?.(8) ?? "library-tab-" + Date.now()
         });
+        runtime.adapters.set(this._workspaceWindowId, this._tabManager);
+        if (!runtime.sessionManager && typeof workspaceApi?.createSessionManager === "function") {
+          try {
+            runtime.sessionManager = workspaceApi.createSessionManager(this._tabManager, { workspaceId: "library" });
+          } catch (error) {
+            globalThis.ui?.notifications?.warn?.("A persistência da sessão da Biblioteca não está disponível: " + String(error?.message ?? error));
+          }
+        }
+        if (!runtime.restorePromise) {
+          runtime.restorePromise = Promise.resolve(runtime.sessionManager?.restore?.())
+            .then(restored => Boolean(restored))
+            .catch(error => {
+              globalThis.ui?.notifications?.warn?.("Não foi possível restaurar a sessão da Biblioteca: " + String(error?.message ?? error));
+              return false;
+            });
+        }
+        if (!runtime.coordinator && typeof workspaceApi?.createWindowCoordinator === "function") {
+          runtime.coordinator = workspaceApi.createWindowCoordinator({
+            workspace: runtime.workspace,
+            mainWindowId: "library-window",
+            createApplication: async windowId => new NexusLibraryApplication({
+              workspaceWindowId: windowId,
+              id: "nexus-library-" + windowId
+            }),
+            ensureWindowTab: windowId => {
+              let adapter = runtime.adapters.get(windowId);
+              if (!adapter) {
+                adapter = createLibraryTabManager({}, {
+                  workspaceManager: runtime.workspace,
+                  windowId,
+                  sharedHistories: runtime.histories,
+                  createId: () => globalThis.foundry?.utils?.randomID?.(8) ?? "library-tab-" + Date.now()
+                });
+                runtime.adapters.set(windowId, adapter);
+              }
+              if (!adapter.getTabs().length) adapter.create({}, "Biblioteca");
+            },
+            onWorkspaceChange: async () => runtime.sessionManager?.save?.()
+          });
+        }
+        runtime.applications.set(this._workspaceWindowId, this);
+        runtime.coordinator?.registerWindow(this._workspaceWindowId, this);
+        this._workspaceRuntime = runtime;
+        this._workspaceSessionManager = runtime.sessionManager;
+        this._workspaceSessionRestorePromise = runtime.restorePromise;
+      } else {
+        this._tabManager = createLibraryTabManager(this._state, {
+          createId: () => globalThis.foundry?.utils?.randomID?.(8) ?? "library-tab-" + Date.now()
+        });
+        this._workspaceRuntime = null;
+        this._workspaceSessionManager = null;
+        this._workspaceSessionRestorePromise = Promise.resolve(false);
+      }
       this._state = this._tabManager.getActiveState();
       this._workspaceSaveTimer = 0;
       this._activeExplorerTabId = "";
@@ -223,6 +292,10 @@ export function createLibraryApplicationClass({
 
     async _onRender(context, options) {
       await this._workspaceSessionRestorePromise;
+      if (this._workspaceRuntime) {
+        this._state = this._tabManager.getActiveState();
+        await this._workspaceRuntime.coordinator?.ensureWindowApplications?.();
+      }
       await super._onRender(context, options);
       await this._mountExplorer();
       if (this._libraryOperation) this._renderLibraryOperation();
@@ -326,6 +399,7 @@ export function createLibraryApplicationClass({
 
     async _mountExplorer() {
 
+      this._state = this._tabManager.getActiveState();
       this._explorer?.dispose?.();
       this._explorer = null;
       this._activeExplorerTabId = "";
@@ -2600,7 +2674,9 @@ export function createLibraryApplicationClass({
       this._libraryUiController = null;
       if (this._searchTimer) clearTimeout(this._searchTimer);
       this._searchTimer = 0;
-      return super.close(options);
+      const closed = await super.close(options);
+      this._workspaceRuntime?.applications.delete(this._workspaceWindowId);
+      return closed;
     }
   };
 }
