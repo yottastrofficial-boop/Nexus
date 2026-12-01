@@ -1354,6 +1354,10 @@ export function createLibraryCatalogExplorer({
         event.dataTransfer.setData("application/json", nativeData);
       }
       event.dataTransfer.effectAllowed = "copyMove";
+      if (typeof event.dataTransfer.setDragImage === "function") {
+        const bounds = card.getBoundingClientRect();
+        event.dataTransfer.setDragImage(card, Math.round(bounds.width / 2), Math.round(bounds.height / 2));
+      }
     });
     card.append(select);
     if (shortcut) {
