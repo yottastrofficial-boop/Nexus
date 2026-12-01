@@ -2594,7 +2594,7 @@ export function createLibraryApplicationClass({
                 (mode === "copy"
                   ? '<p>Serão criadas cópias independentes nos compêndios gerenciados do mundo. O documento de origem não será alterado. Mídias externas e UUIDs de dependências podem continuar vinculados à origem.</p>'
                   : '<p>Serão criados vínculos com os documentos originais. Nenhum documento será duplicado, movido ou alterado.</p>') +
-                '<p><strong>Organização híbrida:</strong> os documentos serão classificados por tipo e suas subpastas de origem serão preservadas quando aplicável.</p> +
+                '<p><strong>Organização híbrida:</strong> os documentos serão classificados por tipo e suas subpastas de origem serão preservadas quando aplicável.</p>' +
                 '<ul class="nexus-library-import-preview-list">' + visibleItems + '</ul>' +
                 (remaining ? '<p>Mais ' + remaining + ' documento(s) serão incluídos na operação.</p>' : '') +
                 (prepared.unsupported?.length ? '<p>' + prepared.unsupported.length + ' item(ns) incompatíveis serão ignorados.</p>' : '');
