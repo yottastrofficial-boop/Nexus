@@ -29,6 +29,7 @@ assert.match(css, /grid-template-columns:\s*158px minmax\(0, 1\.12fr\) minmax\(2
 assert.match(template, /data-design-category-filter/);
 assert.match(template, /data-design-setting="designAllowPlayerOverrides"/);
 assert.match(template, /data-design-setting="designUserMode"/);
+assert.match(template, /data-design-section="preferences"/);
 assert.match(app, /data-design-setting/);
 assert.match(template, /data-design-preview-category/);
 assert.match(template, /nexus-design-catalog-item/);
