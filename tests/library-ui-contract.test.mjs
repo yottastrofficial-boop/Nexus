@@ -7,6 +7,7 @@ const designSystem = readFileSync(new URL("../styles/nexus-design-system.css", i
 const libraryUiContract = designSystem;
 const libraryTemplate = readFileSync(new URL("../templates/library/library.hbs", import.meta.url), "utf8");
 const libraryApplication = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
+const explorerTreeRenderer = readFileSync(new URL("../scripts/library/explorer-tree-renderer.js", import.meta.url), "utf8");
 const tabManager = readFileSync(new URL("../scripts/library/library-tab-manager.js", import.meta.url), "utf8");
 const libraryPreferences = readFileSync(new URL("../scripts/core/library-preferences.js", import.meta.url), "utf8");
 const resourceRegistry = readFileSync(new URL("../scripts/core/library-resource-registry.js", import.meta.url), "utf8");
@@ -283,7 +284,7 @@ console.log("NEXUS browser-style Library shell contract: OK");
 
 assert.doesNotMatch(libraryApplication, /bindPanelResizer|_panelSizes/,
   "The redesigned Library must not retain unused resize-handle logic.");
-assert.match(libraryApplication, /setAttribute\("aria-controls", childrenId\)/,
+assert.match(explorerTreeRenderer, /setAttribute\("aria-controls", childrenId\)/,
   "Folder disclosure buttons must identify the nested tree region they control.");
 assert.match(styles, /folder-row > \.nexus-library-custom-folder::before[\s\S]*?content: none !important/,
   "Folder labels must not show a second decorative arrow beside the functional disclosure control.");
