@@ -884,13 +884,36 @@ export function createLibraryApplicationClass({
           item.addEventListener("dragend", () => item.classList.remove("is-dragging"));
           item.addEventListener("dragover", event => {
             const types = Array.from(event.dataTransfer?.types ?? []);
-            if (types.includes("application/x-nexus-library-tab")) event.preventDefault();
+            if (!types.includes("application/x-nexus-library-tab")) return;
+            event.preventDefault();
+            const bounds = item.getBoundingClientRect();
+            const edgeSize = Math.min(18, bounds.width * 0.25);
+            const before = event.clientX <= bounds.left + edgeSize;
+            const after = event.clientX >= bounds.right - edgeSize;
+            item.classList.toggle("is-drop-before", before);
+            item.classList.toggle("is-drop-after", after);
+            item.classList.toggle("is-drop-target", !before && !after);
+          });
+          item.addEventListener("dragleave", event => {
+            if (item.contains(event.relatedTarget)) return;
+            item.classList.remove("is-drop-before", "is-drop-after", "is-drop-target");
           });
           item.addEventListener("drop", event => {
             const sourceId = event.dataTransfer?.getData("application/x-nexus-library-tab");
             if (!sourceId || sourceId === tab.id) return;
             event.preventDefault();
-            if (event.shiftKey) this._tabManager.ungroupTab(sourceId);
+            const tabs = this._tabManager.getTabs();
+            const sourceIndex = tabs.findIndex(entry => entry.id === sourceId);
+            const targetIndex = tabs.findIndex(entry => entry.id === tab.id);
+            const bounds = item.getBoundingClientRect();
+            const edgeSize = Math.min(18, bounds.width * 0.25);
+            const before = event.clientX <= bounds.left + edgeSize;
+            const after = event.clientX >= bounds.right - edgeSize;
+            if ((before || after) && sourceIndex >= 0 && targetIndex >= 0) {
+              const insertionIndex = targetIndex + (after ? 1 : 0);
+              const destination = insertionIndex > sourceIndex ? insertionIndex - 1 : insertionIndex;
+              this._tabManager.move(sourceId, destination);
+            } else if (event.shiftKey) this._tabManager.ungroupTab(sourceId);
             else this._tabManager.groupTabs(sourceId, tab.id);
             renderTabs();
           });
