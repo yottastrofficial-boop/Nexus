@@ -53,6 +53,7 @@ export function createWorkspaceWindowCoordinator({
     registerWindow(windowId, application) {
       const id = String(windowId ?? "").trim();
       if (!id || !getWindow(id) || !application) throw new Error("A janela ou a aplicação não é válida.");
+      if (applications.get(id) === application) return application;
       applications.set(id, application);
       application.addEventListener?.("close", () => { void handleExternalClose(id); }, { once: true });
       return application;
