@@ -36,6 +36,18 @@ export function getLibraryMenuFocusIndex(key, currentIndex, count) {
   return getUniversalMenuFocusIndex(key, currentIndex, count);
 }
 
+export function normalizeLibraryResourceDropPayload(payload) {
+  const entries = Array.isArray(payload?.resources) && payload.resources.length ? payload.resources : [payload];
+  if (!entries.length || entries.length > 20) throw new Error("A transferência deve conter de 1 a 20 recursos.");
+  return entries.map(entry => {
+    if (entry?.shortcutId) return { shortcutId: String(entry.shortcutId) };
+    const collection = String(entry?.collection ?? "");
+    const entryId = String(entry?.entryId ?? "");
+    if (!collection || !entryId) throw new Error("O recurso arrastado não contém uma referência de Biblioteca válida.");
+    return { collection, entryId };
+  });
+}
+
 let activeLibraryContextMenuCleanup = null;
 
 const showLibraryContextMenu = (event, items) => {
@@ -685,22 +697,17 @@ export function createLibraryApplicationClass({
         event.preventDefault();
         event.stopPropagation();
         try {
-          const payload = JSON.parse(raw);
-          const entries = Array.isArray(payload?.resources) && payload.resources.length ? payload.resources : [payload];
-          if (!entries.length || entries.length > 20) throw new Error("A transferência deve conter de 1 a 20 recursos.");
+          const entries = normalizeLibraryResourceDropPayload(JSON.parse(raw));
           const folderRow = target.closest("[data-library-folder-drop]");
           const targetFolderId = folderRow?.dataset.libraryFolderDrop ?? this._state.folder ?? "";
           await savePreferences(current => {
             let next = normalizeLibraryPreferences(current);
             for (const entry of entries) {
-              if (entry?.shortcutId) {
-                next = moveLibraryShortcut(next, String(entry.shortcutId), targetFolderId);
+              if (entry.shortcutId) {
+                next = moveLibraryShortcut(next, entry.shortcutId, targetFolderId);
                 continue;
               }
-              const collection = String(entry?.collection ?? "");
-              const entryId = String(entry?.entryId ?? "");
-              if (!collection || !entryId) throw new Error("O recurso arrastado não contém uma referência de Biblioteca válida.");
-              next = assignLibraryEntryFolder(next, collection, entryId, targetFolderId);
+              next = assignLibraryEntryFolder(next, entry.collection, entry.entryId, targetFolderId);
             }
             return next;
           });
