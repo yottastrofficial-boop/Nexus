@@ -2012,6 +2012,28 @@ html.nexus-design-system .nexus-library-application .nexus-library-operation-act
 }
 html.nexus-design-system .nexus-library-application .nexus-library-operation-summary { display: none !important; }
 
+/* Folder depth is expressed once per row, not compounded by every ancestor. */
+html.nexus-design-system .nexus-library-application .nexus-library-folder-children {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  border-left: 0 !important;
+  gap: 4px !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-folder-row {
+  padding-left: var(--nexus-library-folder-indent, 0px) !important;
+  gap: 4px !important;
+  min-height: 32px !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-folder-toggle {
+  flex: 0 0 20px !important;
+  width: 20px !important;
+  min-width: 20px !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-folder-row > .nexus-library-custom-folder {
+  min-height: 30px !important;
+  gap: 7px !important;
+}
+
 html.nexus-design-system .nexus-library-application .nexus-library-tab-detach {
   display: grid;
   place-items: center;
