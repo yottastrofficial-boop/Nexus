@@ -230,6 +230,45 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
         histories.set(tab.id, history);
       }
     },
+    serializeSession() {
+      return {
+        schemaVersion: 1,
+        workspace: workspace.serializeSession(),
+        histories: Object.fromEntries([...histories].map(([id, history]) => [id, {
+          entries: clone(history.entries),
+          index: history.index
+        }]))
+      };
+    },
+    restoreSession(snapshot) {
+      if (!snapshot || snapshot.schemaVersion !== 1 || !snapshot.workspace ||
+          !Array.isArray(snapshot.workspace.windows) ||
+          snapshot.workspace.windows.length !== 1 ||
+          snapshot.workspace.windows[0]?.id !== "library-window") {
+        throw new Error("A sessão da Biblioteca possui formato inválido ou incompatível.");
+      }
+      workspace.restoreSession(snapshot.workspace);
+      histories.clear();
+      const savedHistories = snapshot.histories && typeof snapshot.histories === "object" ? snapshot.histories : {};
+      for (const tab of workspace.getTabs("library-window")) {
+        const saved = savedHistories[tab.id];
+        const entries = Array.isArray(saved?.entries) ? saved.entries.slice(-100).map(entry => ({
+          location: normalizeLocation(entry?.location ?? entry),
+          state: clone(entry?.state ?? workspace.getTabState(tab.id) ?? {})
+        })) : [];
+        histories.set(tab.id, entries.length ? {
+          entries,
+          index: Math.max(0, Math.min(entries.length - 1, Math.trunc(Number(saved?.index) || 0)))
+        } : {
+          entries: [{
+            location: normalizeLocation(workspace.getTabState(tab.id)),
+            state: clone(workspace.getTabState(tab.id) ?? {})
+          }],
+          index: 0
+        });
+      }
+      return active();
+    },
     resetHistory(location, state = {}) {
       const tab = active();
       if (!tab) return;
