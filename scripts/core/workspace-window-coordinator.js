@@ -118,6 +118,7 @@ export function createWorkspaceWindowCoordinator({
         }
       }
       await api.ensureWindowApplications();
+      workspace.activateWindow(targetWindowId);
       await Promise.all([renderWindow(sourceWindowId), renderWindow(targetWindowId)]);
       await notify();
       return true;
@@ -137,6 +138,7 @@ export function createWorkspaceWindowCoordinator({
             await api.closeWindow(sourceWindowId, { discardTabs: true });
           }
         }
+        workspace.activateWindow(result.windowId);
         await renderWindow(sourceWindowId);
         await notify();
         return { ...result, application };
