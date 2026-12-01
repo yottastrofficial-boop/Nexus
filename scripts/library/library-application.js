@@ -186,6 +186,7 @@ export function createLibraryApplicationClass({
           histories: new Map(),
           adapters: new Map(),
           applications: new Map(),
+          handledTabDrags: new Set(),
           sessionManager: null,
           restorePromise: null,
           coordinator: null
@@ -193,6 +194,7 @@ export function createLibraryApplicationClass({
         if (libraryNamespace) libraryNamespace.workspaceRuntime = runtime;
       }
       if (runtime?.workspace) {
+        runtime.handledTabDrags ??= new Set();
         if (!runtime.workspace.getWindows().some(window => window.id === this._workspaceWindowId)) {
           runtime.workspace.createWindow({ id: this._workspaceWindowId, title: "Biblioteca" });
         }
