@@ -2,8 +2,6 @@
 
 **Última release publicada existente: 1.0.0.173.** O manifesto estável permanece na versão que está efetivamente publicada nele até que o workflow oficial confirme o pacote 1.0.0.174.
 
-**Versão estável publicada: 1.0.0.170.** O manifesto da `main` permanece nessa versão até a conclusão da publicação da 1.0.0.171.
-
 A atualização integra documentos suportados e recursos da ficha entre Biblioteca, ficha e sidebar por adaptadores tipados, com Cartões Universais para referências e recursos sem inserção nativa. A validação funcional no Foundry VTT 14.360 continua sendo um gate manual e não é inferida a partir do CI.
 
 ## Histórico de versões anteriores
