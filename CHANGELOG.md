@@ -1,3 +1,12 @@
+## 1.0.0.176 — Biblioteca Explorer V2 e Workspace multi-janela
+
+- Extrai Tree Model e renderer acessível com navegação por teclado, foco e rolagem preservados.
+- Isola a seleção múltipla por chaves estáveis e mantém seleção/expansão/histórico no estado individual de cada guia.
+- Introduz Workspace Core reutilizável para guias, janelas, grupos, fixação, transferência, duplicação, junção e snapshots.
+- Integra a Biblioteca a múltiplas instâncias ApplicationV2, com destaque/reanexação, movimentação entre janelas e recuperação de guias ao fechar uma janela.
+- Persiste sessões por usuário Foundry, com gravações serializadas e restauração validada; sessões com propriedade/ordem inconsistente agora são rejeitadas atomicamente.
+- Preserva Store, Preferences, IDs, referências e espelhos de compatibilidade legados; não remove flags antigas nem reescreve a cascata CSS histórica.
+- A validação automatizada cobre modelos, adapter, coordinator e contratos. Drag-out, detach/attach, fechamento de janelas e restauração após reload ainda exigem validação manual no Foundry VTT 14 build 360.
 ## 1.0.0.175 — Correções de prévia e geometria do Canvas
 
 - Substitui dimensões fixas de 100 × 100 px pelas dimensões canônicas de cada tipo de componente ao inserir no Canvas.
