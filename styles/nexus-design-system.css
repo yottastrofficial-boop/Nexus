@@ -1975,3 +1975,22 @@ html.nexus-design-system .nexus-sheet .nexus-resource-bar {
   margin: 0 !important;
   border-radius: 4px !important;
 }
+
+html.nexus-design-system .nexus-library-application .nexus-library-tab-detach {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  padding: 0;
+  border: 0 !important;
+  border-radius: 3px !important;
+  background: transparent !important;
+  color: inherit;
+  opacity: .65;
+  box-shadow: none !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-tab-detach:hover {
+  opacity: 1;
+  background: var(--nexus-panel-hover, #35485f) !important;
+}
