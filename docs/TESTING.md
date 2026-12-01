@@ -87,6 +87,7 @@ O harness `tools/foundry-testing` inclui `sidebar-diagnostic.spec.js`, que captu
 | LIB-M10 | Alternar Grade/Lista, abrir detalhes, mudar de visão inteligente e carregar páginas adicionais. | Contadores correspondem aos filtros ativos; paginação não cria páginas vazias quando ainda há resultados correspondentes. |
 | LIB-M11 | Abrir duas fichas e a Biblioteca, alternar entre elas e fechar a Biblioteca. | Nenhuma ficha perde estado; a Biblioteca fecha sem deixar listeners ou controles presos. |
 | LIB-M12 | Consultar `game.nexus.getDiagnostics()` antes e depois de abrir a Biblioteca. | Diagnóstico é somente leitura; serviços não relacionados não são inicializados apenas pela consulta. |
+| LIB-M13 | Reduzir gradualmente a altura da janela da Biblioteca até o limite utilizável, mantendo várias pastas e subpastas expandidas; depois rolar a navegação até o fim. | Ícones e linhas mantêm altura legível, nunca se sobrepõem nem são comprimidos; somente a área de navegação rola e todos os destinos continuam acessíveis. |
 
 ### Pré-visualização universal — roteiro manual
 
