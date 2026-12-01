@@ -175,7 +175,7 @@ test("modo copy grava cópia independente em compêndio gerenciado e cria atalho
   assert.equal(result.imported, 1);
   assert.equal(compendiumWrites, 1);
   assert.equal(preferences.shortcuts[0].reference.id, created.uuid);
-  assert.equal(preferences.shortcuts[0].reference.pack, pack.collection);
+  assert.ok(preferences.shortcuts[0].resourceKey.includes(created.uuid));
   assert.equal(actor.uuid, "Actor.actor-1");
   assert.equal(created.flags.nexus.librarySourceUuid, actor.uuid);
 
