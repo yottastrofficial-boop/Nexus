@@ -1,6 +1,6 @@
-## Estado de distribuição — 1.0.0.177 (candidata em validação)
+## Estado de distribuição — 1.0.0.177 (em validação)
 
-A main contém os ajustes do Explorer da Biblioteca. A primeira execução de publicação falhou nos contratos de versão/documentação, antes da montagem do pacote; os metadados e documentos estão sendo corrigidos e a validação será repetida. A release estável e o manifesto continuam em 1.0.0.176 até a confirmação do pacote 1.0.0.177.
+A main contém os ajustes do Explorer da Biblioteca. A execução de publicação anterior foi bloqueada pelos contratos de versão/documentação antes da montagem do pacote; os metadados e documentos foram revisados para nova validação. A release estável e o manifesto continuam em 1.0.0.176 até a confirmação do pacote 1.0.0.177.
 
 - system.json na main está preparado para 1.0.0.177 e aponta para o URL de pacote dessa versão, que ainda precisa ser criado pelo workflow.
 - manifest.json permanece no canal estável 1.0.0.176 até o workflow confirmar o asset.
