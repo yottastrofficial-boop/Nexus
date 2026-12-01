@@ -452,4 +452,8 @@ assert.ok(libraryApplication.includes("const previousScrollTop = nav.scrollTop")
 console.log("NEXUS Library tree navigation continuity contract: OK");
 
 
-assert.match(libraryApplication, /const listenOnRoot = \(type, handler, options = \{\}\) =>\s*root\.addEventListener\(type, handler, \{ \.\.\.options, signal: this\._libraryUiController\.signal \}\)/,\n  "All persistent Library root listeners must be scoped to the current render lifecycle.");\nassert.equal((libraryApplication.match(/root\\.addEventListener\\(/g) ?? []).length, 1,\n  "Root listeners must use the lifecycle-scoped helper instead of accumulating on every ApplicationV2 render.");\nconsole.log("NEXUS Library root listener lifecycle contract: OK");\n
+assert.match(libraryApplication, /const listenOnRoot = \(type, handler, options = \{\}\) =>\s*root\.addEventListener\(type, handler, \{ \.\.\.options, signal: this\._libraryUiController\.signal \}\)/,
+  "All persistent Library root listeners must be scoped to the current render lifecycle.");
+assert.equal((libraryApplication.match(/root\\.addEventListener\\(/g) ?? []).length, 1,
+  "Root listeners must use the lifecycle-scoped helper instead of accumulating on every ApplicationV2 render.");
+console.log("NEXUS Library root listener lifecycle contract: OK");
