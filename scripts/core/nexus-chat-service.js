@@ -110,6 +110,32 @@ export function createNexusChatService({
     return send({ content: html, context, mode });
   };
 
+  const sendLibraryReference = async ({ reference, resource = null, mode = "reference", context = {} } = {}) => {
+    if (!reference || typeof reference !== "object" || !reference.providerId) throw new TypeError("Referência da Biblioteca inválida.");
+    const library = gameRef?.nexus?.library;
+    if (typeof library?.resolve !== "function") throw new Error("Biblioteca NEXUS indisponível.");
+    const resolved = await library.resolve(reference, resource);
+    if (!resolved) throw new Error("O recurso referenciado não foi encontrado.");
+    let descriptor;
+    if (resolved.documentName) {
+      descriptor = {
+        name: resolved.name ?? resolved.label ?? "Documento Foundry",
+        description: resolved.description ?? "",
+        type: resolved.documentName === "PlaylistSound" ? "playlist-sound" : resolved.documentName.toLowerCase(),
+        documentType: resolved.documentName,
+        uuid: resolved.uuid,
+        documentUuid: resolved.uuid,
+        thumbnail: resolved.img ?? resolved.texture?.src ?? "",
+        path: resolved.path ?? ""
+      };
+    } else if (typeof resolved === "object") {
+      descriptor = { ...(resource ?? {}), ...resolved, reference };
+    } else descriptor = { ...(resource ?? {}), name: String(resolved), reference };
+    descriptor.reference ??= reference;
+    if (!descriptor.uuid && reference.uuid) descriptor.uuid = reference.uuid;
+    return sendResource({ resource: descriptor, reference, mode, context });
+  };
+
   const sendLiveValue = async ({ uuid, path, label = "", presentation = "text", context = {} } = {}) => {
     const safeUuid = String(uuid ?? "").trim();
     const safePath = safePropertyPath(path);
@@ -175,14 +201,14 @@ export function createNexusChatService({
   };
   on("renderChatMessageHTML", (_message, html) => { void hydrate(html); bindAudioControls(html); });
   on("renderChatMessage", (_message, html) => { void hydrate(html); bindAudioControls(html); });
-  on("updateActor", () => {
+  on("updateActor", actor => {
     for (const node of (globalThis.document?.querySelectorAll?.("[data-nexus-live-uuid]") ?? [])) {
-      if (node.dataset.nexusLiveUuid.startsWith("Actor.")) void hydrate(node.closest(".chat-message") ?? node);
+      if (node.dataset.nexusLiveUuid === actor?.uuid) void hydrate(node.closest(".chat-message") ?? node);
     }
   });
-  on("updateItem", () => {
+  on("updateItem", item => {
     for (const node of (globalThis.document?.querySelectorAll?.("[data-nexus-live-uuid]") ?? [])) {
-      if (node.dataset.nexusLiveUuid.startsWith("Item.")) void hydrate(node.closest(".chat-message") ?? node);
+      if (node.dataset.nexusLiveUuid === item?.uuid) void hydrate(node.closest(".chat-message") ?? node);
     }
   });
 
@@ -190,6 +216,7 @@ export function createNexusChatService({
     renderTemplate,
     send,
     sendResource,
+    sendLibraryReference,
     sendLiveValue,
     hydrate,
     destroy: () => cleanup.splice(0).forEach(dispose => dispose())
