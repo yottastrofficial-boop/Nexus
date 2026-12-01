@@ -100,6 +100,14 @@ export function createLibraryTabManager(initialState = {}, {
       if (!current || current.windowId !== windowId) return null;
       return workspace.activateTab(id);
     },
+    duplicate(id = active()?.id, title = "") {
+      const source = workspace.getTab(id);
+      if (!source || source.windowId !== windowId) return null;
+      const duplicate = workspace.duplicateTab(id, { windowId, title: title || source.title });
+      if (!duplicate) return null;
+      histories.set(duplicate.id, clone(historyFor(id)));
+      return workspace.getTab(duplicate.id);
+    },
     create(state = workspace.getActiveState(windowId) ?? {}, title = "Nova aba") {
       const tab = workspace.createTab({
         windowId,
