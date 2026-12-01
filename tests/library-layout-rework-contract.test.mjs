@@ -23,6 +23,10 @@ test("rodapé é irmão do painel principal e atravessa as três áreas", () => 
     "operation footer must be a sibling after the main section panel inside body");
   assert.match(styles, /\.nexus-library-operation-footer\s*\{[\s\S]*?grid-column:\s*1\s*\/\s*-1[\s\S]*?grid-row:\s*2/);
   assert.match(styles, /\.nexus-library-operation-actions\s*\{[\s\S]*?flex-direction:\s*column/);
+  assert.match(styles, /\.nexus-library-workspace\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\) 6px minmax\(180px,\s*var\(--nexus-library-inspector-width/);
+  assert.match(styles, /\.nexus-library-main\s*\{\s*grid-column:\s*1/);
+  assert.match(styles, /\.nexus-library-inspector-resizer\s*\{\s*grid-column:\s*2/);
+  assert.match(styles, /\.nexus-library-details\s*\{\s*grid-column:\s*3/);
 });
 
 test("tabs não são montadas na alça de arraste nativa do Foundry", () => {
