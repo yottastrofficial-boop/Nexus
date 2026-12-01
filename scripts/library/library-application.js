@@ -352,6 +352,7 @@ export function createLibraryApplicationClass({
           refreshFolders();
           refreshCollections();
           await render();
+          this._renderLibraryOperation();
         }
       });
 
@@ -1423,6 +1424,7 @@ export function createLibraryApplicationClass({
         refreshFolders();
         refreshCollections();
         await render();
+        this._renderLibraryOperation();
       });
       folderNav?.addEventListener("dragstart", event => {
         const row = event.target instanceof Element ? event.target.closest("[data-library-folder-drop]") : null;
