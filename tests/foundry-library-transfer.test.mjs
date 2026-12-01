@@ -238,3 +238,27 @@ test("modo cópia cria documento independente em compêndio gerenciado e mantém
     globalThis.CompendiumCollection = originalCollection;
   }
 });
+
+
+test("índice de compêndio sem UUID explícito gera UUID Compendium válido", async () => {
+  const { gameRef, documentBridge } = createWorld();
+  const actorPack = {
+    collection: "module.sample.actors",
+    documentName: "Actor",
+    title: "Atores de teste",
+    visible: true,
+    testUserPermission: () => true,
+    getIndex: async () => [{ _id: "npc-77", name: "Sentinela", type: "npc", folder: null }],
+    getDocument: async () => null
+  };
+  gameRef.packs.set(actorPack.collection, actorPack);
+  const registry = createRegistry();
+  registerFoundryLibraryTransferAdapters({
+    transferRegistry: registry, gameRef, documentBridge,
+    savePreferences: async updater => updater({})
+  });
+  const transfer = await registry.adapters.source.read({
+    sourceType: "compendium", sourceId: actorPack.collection, mode: "reference"
+  });
+  assert.equal(transfer.items[0].data.uuid, "Compendium.module.sample.actors.npc-77");
+});
