@@ -125,6 +125,13 @@ Conteúdo importado permanece dado inerte. HTML, CSS, JavaScript, macros ou comp
 - Evitar dependência circular entre ficha e Biblioteca. A Biblioteca não importa classes ou templates da ficha.
 - Não extrair funções minúsculas apenas para aumentar a quantidade de arquivos.
 
+## Abas e janelas da Biblioteca
+
+- Arrastar uma aba para fora dos limites da janela da Biblioteca cria uma nova janela interna do Foundry (`detach: false`), mantendo a aplicação no espaço de janelas do Foundry.
+- O gesto de arrastar não ativa automaticamente o Pop-Out nativo do navegador/Foundry.
+- O Pop-Out é uma ação explícita no menu de três pontos de cada aba, ao lado do botão de fechar. Essa ação destaca a aba usando o mecanismo nativo do Foundry.
+- Duplicar uma aba continua disponível no menu contextual; mover/organizar abas dentro da barra mantém o comportamento de agrupamento e ordenação.
+
 ## Estado e limitações
 
 A integração atual possui catálogo universal, ações contextuais para recursos pessoais NEXUS, abertura de documentos Foundry, pastas hierárquicas, favoritos/recentes, coleções mistas por referência, filtros por categoria/tipo/origem/etiqueta, janela independente e backup completo com prévia.
