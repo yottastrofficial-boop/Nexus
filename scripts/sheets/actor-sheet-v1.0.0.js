@@ -915,6 +915,13 @@ export class NexusActorSheet extends NexusActorSheetBase {
     layout.components = layout.components.filter(component => component && typeof component === "object" && !Array.isArray(component)).map((component, index) => {
       component.id = String(component.id ?? `cmp-legacy-${index + 1}`);
       component.type ??= component.componentType ?? component.kind ?? "";
+      // Migrate only the old built-in resource-bar defaults; keep intentional
+      // custom sizing untouched.
+      if (["pv-bar", "pm-bar", "pe-bar"].includes(component.type) &&
+          Number(component.w) === 250 && Number(component.h) === 80) {
+        component.w = 100;
+        component.h = 20;
+      }
       return component;
     });
     if (!Array.isArray(layout.groups)) layout.groups = layout.groups && typeof layout.groups === "object" ? Object.values(layout.groups) : [];
