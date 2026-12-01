@@ -260,7 +260,8 @@ export function createNexusChatService({
   };
 
   const refreshLibraryReference = async node => {
-    if (!node?.dataset?.nexusResourceReference) return false;
+    if (!node?.dataset?.nexusResourceReference || node.dataset.nexusResourceRefreshing === "true") return false;
+    node.dataset.nexusResourceRefreshing = "true";
     const status = node.querySelector("[data-nexus-resource-status]");
     const button = node.querySelector("[data-nexus-resource-refresh]");
     try {
@@ -303,6 +304,7 @@ export function createNexusChatService({
       return false;
     } finally {
       if (button) button.disabled = false;
+      delete node.dataset.nexusResourceRefreshing;
     }
   };
 
