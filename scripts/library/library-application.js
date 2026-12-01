@@ -913,7 +913,7 @@ export function createLibraryApplicationClass({
             crumbNodes[index].separator.hidden = true;
           }
           const ellipsisSeparator = document.createElement("span");
-          ellipsisSeparator.className = "nexus-library-breadcrumb-separator";
+          ellipsisSeparator.className = "nexus-library-breadcrumb-separator nexus-library-breadcrumb-overflow-separator";
           ellipsisSeparator.textContent = "/";
           ellipsisSeparator.setAttribute("aria-hidden", "true");
           const ellipsis = document.createElement("button");
@@ -2894,6 +2894,10 @@ export function createLibraryApplicationClass({
       this._finishLibraryOperation(null);
       this._closeLibraryContextMenu?.();
       this._closeLibraryContextMenu = null;
+      this._breadcrumbResizeObserver?.disconnect?.();
+      this._breadcrumbResizeObserver = null;
+      this._breadcrumbObserved = false;
+      this._breadcrumbFit = null;
       this._explorer?.dispose?.();
       this._explorer = null;
       this._libraryUiController?.abort?.();
