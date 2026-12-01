@@ -34,6 +34,7 @@ export function createWorkspaceWindowCoordinator({
     const fallback = workspace.getWindows().find(item => item.id !== windowId)?.id ?? "";
     if (fallback) {
       for (const tabId of [...window.tabIds]) workspace.moveTab(tabId, fallback);
+      await api.ensureWindowApplications();
       await renderWindow(fallback);
     } else {
       // Keep the last logical window and its tabs alive so reopening the host
@@ -165,6 +166,7 @@ export function createWorkspaceWindowCoordinator({
         closing.add(sourceId);
         try { await sourceApp.close?.(); } finally { closing.delete(sourceId); }
       }
+      await api.ensureWindowApplications();
       await renderWindow(targetId);
       await notify();
       return true;
@@ -175,6 +177,7 @@ export function createWorkspaceWindowCoordinator({
       if (!window) return false;
       if (window.tabIds.length && moveTabsTo && moveTabsTo !== id && getWindow(moveTabsTo)) {
         for (const tabId of [...window.tabIds]) workspace.moveTab(tabId, moveTabsTo);
+        await api.ensureWindowApplications();
         await renderWindow(moveTabsTo);
       } else if (window.tabIds.length && discardTabs !== true) {
         return false;
