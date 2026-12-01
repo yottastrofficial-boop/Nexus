@@ -152,7 +152,8 @@ export function createLibraryApplicationClass({
     };
 
     constructor(options = {}) {
-      super({ id: "nexus-library", ...options });
+      const { libraryInitialState, libraryInitialTitle, ...applicationOptions } = options;
+      super({ id: "nexus-library", ...applicationOptions });
       this._registry = registry;
       this._getPreferences = getPreferences;
       this._savePreferences = savePreferences;
@@ -168,11 +169,13 @@ export function createLibraryApplicationClass({
         compendiumIds: [],
         viewMode: "grid",
         cardSize: "medium",
-        sortMode: "name-asc"
+        sortMode: "name-asc",
+        ...(libraryInitialState && typeof libraryInitialState === "object" ? libraryInitialState : {})
       };
       this._tabManager = createLibraryTabManager(this._state, {
         createId: () => globalThis.foundry?.utils?.randomID?.(8) ?? "library-tab-" + Date.now()
       });
+      if (libraryInitialTitle) this._tabManager.renameActive(libraryInitialTitle);
       this._state = this._tabManager.getActiveState();
       this._explorer = null;
       this._context = {};
@@ -237,6 +240,36 @@ export function createLibraryApplicationClass({
       this.element?.classList.remove("has-library-operation");
       op.resolve(value ?? null);
     }
+    async _detachLibraryTabToWindow(tabId) {
+      const tab = this._tabManager.getTabs().find(item => item.id === tabId);
+      const state = this._tabManager.getTabState(tabId);
+      if (!tab || !state) return false;
+      const position = this.position ?? this.options?.position ?? {};
+      const newWindow = new this.constructor({
+        id: "nexus-library-" + (globalThis.foundry?.utils?.randomID?.(8) ?? Date.now()),
+        libraryInitialState: state,
+        libraryInitialTitle: tab.title,
+        position: {
+          left: Math.max(12, Number(position.left ?? 80) + 28),
+          top: Math.max(12, Number(position.top ?? 80) + 28),
+          width: 900,
+          height: 600
+        }
+      });
+      try {
+        await newWindow.render({ force: true });
+        newWindow.bringToFront?.();
+      } catch (error) {
+        globalThis.ui?.notifications?.warn?.("Não foi possível abrir a aba em outra janela: " + String(error?.message ?? error));
+        return false;
+      }
+      this._tabManager.setActiveState(this._state);
+      const next = this._tabManager.close(tabId);
+      this._state = next.state;
+      await this.render({ force: true });
+      return true;
+    }
+
     _renderLibraryOperation() {
       const op = this._libraryOperation;
       const footer = this.element?.querySelector("[data-library-operation-footer]");
@@ -528,6 +561,7 @@ export function createLibraryApplicationClass({
           row.className = "nexus-library-folder-row";
           row.dataset.libraryFolderDrop = folder.id;
           row.dataset.depth = String(Math.min(depth, 8));
+          row.style.setProperty("--nexus-library-folder-indent", Math.min(depth, 5) * 9 + "px");
           row.draggable = true;
           const toggle = document.createElement("button");
           toggle.type = "button";
@@ -705,6 +739,11 @@ export function createLibraryApplicationClass({
       const appRoot = root.closest(".nexus-library-application") ?? root;
       const nativeHeader = this.window?.header ?? appRoot.querySelector(".window-header");
       const tabStrip = root.querySelector("[data-library-tabs]");
+      if (tabStrip) {
+        for (const eventName of ["pointerdown", "mousedown", "touchstart"]) {
+          tabStrip.addEventListener(eventName, event => event.stopPropagation());
+        }
+      }
       if (nativeHeader && tabStrip && !nativeHeader.contains(tabStrip)) {
         nativeHeader.classList.add("nexus-library-native-header");
         tabStrip.classList.add("nexus-library-native-tabs");
@@ -839,24 +878,55 @@ export function createLibraryApplicationClass({
           if (tab.groupId) item.dataset.libraryTabGroup = tab.groupId;
           item.draggable = true;
           item.setAttribute("role", "presentation");
+          // The tab strip is mounted inside Foundry's native title bar. Stop
+          // pointer events here so they never initiate window dragging.
+          for (const eventName of ["pointerdown", "mousedown", "touchstart"]) {
+            item.addEventListener(eventName, event => event.stopPropagation());
+          }
           item.addEventListener("dragstart", event => {
+            event.stopPropagation();
             if (event.target?.closest?.(".nexus-library-tab-close")) { event.preventDefault(); return; }
             event.dataTransfer?.setData("application/x-nexus-library-tab", tab.id);
-            if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
+            if (event.dataTransfer) {
+              event.dataTransfer.effectAllowed = "move";
+              try { event.dataTransfer.setDragImage(item, 18, 16); } catch {}
+            }
             item.classList.add("is-dragging");
           });
-          item.addEventListener("dragend", () => item.classList.remove("is-dragging"));
+          item.addEventListener("dragend", event => {
+            event.stopPropagation();
+            item.classList.remove("is-dragging");
+            tabStrip.classList.remove("is-tab-dragging");
+            const bounds = appRoot.getBoundingClientRect();
+            const outside = (event.clientX || event.clientY) &&
+              (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom);
+            if (outside) void this._detachLibraryTabToWindow(tab.id);
+          });
           item.addEventListener("dragover", event => {
             const types = Array.from(event.dataTransfer?.types ?? []);
-            if (types.includes("application/x-nexus-library-tab")) event.preventDefault();
+            if (types.includes("application/x-nexus-library-tab")) {
+              event.preventDefault();
+              event.stopPropagation();
+            }
           });
           item.addEventListener("drop", event => {
+            event.stopPropagation();
             const sourceId = event.dataTransfer?.getData("application/x-nexus-library-tab");
             if (!sourceId || sourceId === tab.id) return;
             event.preventDefault();
             if (event.shiftKey) this._tabManager.ungroupTab(sourceId);
             else this._tabManager.groupTabs(sourceId, tab.id);
             renderTabs();
+          });
+          item.addEventListener("contextmenu", event => {
+            event.preventDefault();
+            event.stopPropagation();
+            this._closeLibraryContextMenu?.();
+            const menuItems = [
+              { label: "Desvincular em nova janela", action: () => this._detachLibraryTabToWindow(tab.id) },
+              { label: "Desagrupar", disabled: !tab.groupId, action: () => { this._tabManager.ungroupTab(tab.id); renderTabs(); } }
+            ];
+            this._closeLibraryContextMenu = showLibraryContextMenu(event, menuItems);
           });
           const label = document.createElement("button");
           label.type = "button";
