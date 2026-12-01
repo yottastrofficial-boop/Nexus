@@ -1181,11 +1181,7 @@ export function createLibraryApplicationClass({
         const shortcutId = String(event.detail?.shortcutId ?? "");
         if (!shortcutId) return;
         try {
-          const accepted = await confirmLibraryAction(
-            "Excluir atalho",
-            "<p>Remover este atalho da Biblioteca? O recurso original será mantido.</p>"
-          );
-          if (!accepted) return;
+          // Remove apenas o atalho; o recurso original permanece intacto.
           await savePreferences(current => removeLibraryShortcut(current, shortcutId));
           refreshShortcuts();
           await render();
@@ -1752,8 +1748,7 @@ export function createLibraryApplicationClass({
             refreshFolders(); await render();
           }},
           { label: "Excluir", danger: true, action: async () => {
-            const accepted = await confirmLibraryAction("Excluir pasta", "<p>A pasta e suas subpastas serão removidas da organização. Os recursos continuarão na Biblioteca, sem serem apagados.</p>" + (folder.isDefault ? "<p><strong>Atenção:</strong> esta é uma pasta padrão importante do NEXUS. Ela poderá ser restaurada em Verificar integridade; confirme apenas se deseja removê-la agora.</p>" : ""));
-            if (!accepted) return;
+            // Excluir a pasta é imediato; recursos e documentos continuam preservados.
             let descendants = new Set([folderId]);
             await savePreferences(current => {
               const latest = normalizeLibraryPreferences(current);
@@ -1898,12 +1893,20 @@ export function createLibraryApplicationClass({
           const currentFolder = normalizeLibraryPreferences(this._getPreferences()).folders.find(item => item.id === this._state.folder);
           this._closeLibraryContextMenu = showLibraryContextMenu(event, [
             { label: "Novo", children: [
-              { label: "Pasta", action: async () => root.querySelector("[data-library-create-folder]")?.click() },
-              { label: "Card", action: async () => root.querySelector("[data-library-new-action='component']")?.click() }
+              { label: "Pasta", action: () => root.querySelector("[data-library-create-folder]")?.click() },
+              { label: "Componente", action: () => root.querySelector("[data-library-new-action='component']")?.click() },
+              { label: "Layout", action: () => root.querySelector("[data-library-new-action='layout']")?.click() },
+              { label: "Composição", action: () => root.querySelector("[data-library-new-action='composition']")?.click() }
+            ]},
+            { label: "Importar", children: [
+              { label: "Asset", action: () => root.querySelector("[data-library-new-action='asset']")?.click() },
+              { label: "Pasta ou compêndio", action: () => root.querySelector("[data-library-new-action='foundry-import']")?.click() },
+              { label: "Atalho", action: () => root.querySelector("[data-library-new-action='shortcut']")?.click() }
             ]},
             { label: "Colar", disabled: !this._libraryClipboard, action: () => pasteClipboardInto(this._state.folder || "") },
             { separator: true },
-            { label: "Verificar integridade", action: checkLibraryIntegrity },
+            { label: "Atualizar", action: async () => { refreshFolders(); refreshCollections(); refreshShortcuts(); await render(); } },
+            { label: "Verificar integridade / restaurar pastas padrão", action: checkLibraryIntegrity },
             { label: "Propriedades", action: () => showLibraryProperties("Propriedades da pasta", [
               ["Nome", currentFolder?.name ?? "Biblioteca"],
               ["Caminho", currentFolder ? getLibraryFolderPath(this._getPreferences(), currentFolder.id) : "Biblioteca (raiz)"],
@@ -2212,12 +2215,7 @@ export function createLibraryApplicationClass({
               notify("warn", "Não foi possível identificar itens selecionados para remover.");
               return;
             }
-            const accepted = await confirmLibraryAction(
-              "Excluir ou remover itens selecionados",
-              "<p>Excluir definitivamente " + deletable.length + " recurso(s) pessoal(is) e remover " + (shortcutEntries.length + removableFromLibrary.length) + " item(ns) da organização da Biblioteca?</p>" +
-                "<p>Itens padrão, de módulos e do Foundry serão apenas ocultados da Biblioteca. Os arquivos e documentos originais não serão apagados e poderão ser restaurados em Verificar integridade.</p>"
-            );
-            if (!accepted) return;
+            // Excluir/remover é imediato. Documentos externos são ocultados, não apagados.
             const deletedKeys = [];
             const hiddenKeys = removableFromLibrary.map(entry => getLibraryCatalogResourceKey(entry.resource));
             const failed = [];
@@ -2241,8 +2239,7 @@ export function createLibraryApplicationClass({
           } else if ((this._librarySelectedFolderId || this._state.folder) && !selectedResourceCard()) {
             const folderId = this._librarySelectedFolderId || this._state.folder;
             const currentFolder = normalizeLibraryPreferences(this._getPreferences()).folders.find(item => item.id === folderId);
-            const accepted = await confirmLibraryAction("Excluir pasta", "<p>A pasta e suas subpastas serão removidas da organização. Os recursos continuarão na Biblioteca.</p>" + (currentFolder?.isDefault ? "<p><strong>Atenção:</strong> esta é uma pasta padrão importante do NEXUS. Ela poderá ser restaurada em Verificar integridade.</p>" : ""));
-            if (!accepted) return;
+            // Excluir a pasta é imediato; recursos e documentos continuam preservados.
             let descendants = new Set([folderId]);
             await savePreferences(current => {
               const latest = normalizeLibraryPreferences(current);
