@@ -162,7 +162,11 @@ export function createWorkspaceManager({
       let index = targetIndex === undefined ? target.tabIds.length : clampIndex(targetIndex, target.tabIds.length);
       index = tab.pinned ? Math.min(index, pinnedCount) : Math.max(index, pinnedCount);
       target.tabIds.splice(index, 0, tab.id);
-      if (!target.activeTabId || target === source || wasActive) target.activeTabId = tab.id;
+      if (source === target) {
+        if (wasActive) target.activeTabId = tab.id;
+      } else if (!target.activeTabId || wasActive) {
+        target.activeTabId = tab.id;
+      }
       activeWindowId = target.id;
       ensureActive(source);
       ensureActive(target);
