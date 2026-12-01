@@ -1,6 +1,7 @@
-## Estado de distribuição — 1.0.0.172 (em preparação)
+## Estado de distribuição — 1.0.0.173 (em revisão)
 
-A 1.0.0.172 está em revisão na branch `fix/library-context-tabs-drag-resourcebar-20261201`. `system.json` identifica a versão em preparação e aponta para seu ZIP futuro; `manifest.json` permanece na release estável 1.0.0.171 até aprovação, CI, construção do pacote, publicação e confirmação do asset oficial. O teste funcional no Foundry VTT 14.360 continua manual; o checkpoint funcional permanece em 1.0.0.70.
+A versão 1.0.0.173 reorganiza a Biblioteca após regressões observadas em 1.0.0.172. CI e validação do pacote passaram (70/70 arquivos), mas a validação funcional no Foundry VTT 14.360 ainda não foi feita. `system.json` descreve o pacote em revisão; `manifest.json` permanece na release estável 1.0.0.172. Não publicar nem atualizar o manifesto até o teste funcional confirmar que o Grid, Inspector/preview, rodapé, abas e transferência entre janelas funcionam.
+
 
 ## Estado de distribuição — 1.0.0.171 (publicada)
 
