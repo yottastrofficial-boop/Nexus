@@ -1,7 +1,6 @@
-## Estado da versão — 1.0.0.175 (candidata)
+## Estado da versão — 1.0.0.176 (candidata)
 
-A revisão corrige a geometria de inserção e a prévia visual de arraste no Canvas usando as dimensões canônicas dos componentes, acrescenta prévia explícita para Custom Cards e remove blur/fundo glass apenas do painel flutuante esquerdo. A importação de Actors continua pendente de confirmação do sentido do fluxo afetado. CI e pacote são gates obrigatórios; o teste funcional no Foundry VTT 14.360 continua manual. O manifesto estável permanece na 1.0.0.174 até a publicação confirmada da 1.0.0.175.
-
+A revisão integra a Biblioteca ao Workspace Core: guias com estado independente, seleção/expansão/histórico por guia, múltiplas janelas ApplicationV2, transferência, destaque/reanexação e persistência de sessão por usuário. A restauração valida a propriedade das guias antes de aplicar o snapshot. A compatibilidade do Store e das flags legadas foi preservada. CI e pacote são gates obrigatórios; drag-out, detach/attach e restauração após reload ainda precisam de validação funcional no Foundry VTT 14.360. A versão estável anterior é 1.0.0.175.
 ## Estado histórico da base — 1.0.0.171 (restaurada)
 
 A candidata integra o fluxo de destino à Biblioteca original, adiciona exclusão/restauração de pastas padrão, abas agrupáveis, preferências no Estúdio de Aparência e ajustes de precisão do Canvas. CI e pacote estão em validação; o teste funcional no Foundry VTT 14.360 continua manual. O checkpoint funcional permanece em 1.0.0.70.
