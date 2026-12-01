@@ -385,6 +385,24 @@ export function createLibraryApplicationClass({
         this._librarySelectedFolderId = folderId;
         updateCommandbar();
         this._closeLibraryContextMenu?.();
+        const deleteFolder = async () => {
+          let descendants = new Set([folderId]);
+          await savePreferences(current => {
+            const latest = normalizeLibraryPreferences(current);
+            descendants = new Set([folderId]);
+            let changed = true;
+            while (changed) {
+              changed = false;
+              for (const item of latest.folders) if (item.parentId && descendants.has(item.parentId) && !descendants.has(item.id)) { descendants.add(item.id); changed = true; }
+            }
+            return removeLibraryFolder(latest, folderId, { allowDefault: true });
+          });
+          if (descendants.has(this._state.folder)) this._state.folder = "";
+          this._tabManager.clearFolderReferences(descendants);
+          this._librarySelectedFolderId = "";
+          refreshFolders(); refreshCollections(); refreshShortcuts();
+          await render(); updateCommandbar();
+        };
         this._closeLibraryContextMenu = showLibraryContextMenu(contextEvent, [
           { label: "Abrir pasta", action: async () => {
             this._state.smartView = "all"; this._state.collectionId = ""; this._state.folder = folderId;
@@ -394,27 +412,44 @@ export function createLibraryApplicationClass({
             await render(); this._renderLibraryOperation();
           }},
           { label: "Copiar caminho", action: () => copyLibraryText(getLibraryFolderPath(this._getPreferences(), folderId)) },
-          { separator: true },
-          { label: "Excluir pasta", danger: true, action: async () => {
-            const accepted = await confirmLibraryAction("Excluir pasta", "<p>Excluir a pasta e suas subpastas padrão? Recursos pessoais serão preservados e movidos para o nível superior disponível.</p>");
-            if (!accepted) return;
-            let descendants = new Set([folderId]);
-            await savePreferences(current => {
-              const latest = normalizeLibraryPreferences(current);
-              descendants = new Set([folderId]);
-              let changed = true;
-              while (changed) {
-                changed = false;
-                for (const item of latest.folders) if (item.parentId && descendants.has(item.parentId) && !descendants.has(item.id)) { descendants.add(item.id); changed = true; }
-              }
-              return removeLibraryFolder(latest, folderId, { allowDefault: true });
-            });
-            if (descendants.has(this._state.folder)) this._state.folder = "";
-            this._tabManager.clearFolderReferences(descendants);
-            this._librarySelectedFolderId = "";
-            refreshFolders(); refreshCollections(); refreshShortcuts();
-            await render(); updateCommandbar();
+          { label: "Enviar para…", disabled: folder.isDefault, action: async () => {
+            const destinationId = await this.openOperation({ type: "move", initialFolderId: folder.parentId || "" });
+            if (destinationId === null) return;
+            await savePreferences(current => moveLibraryFolder(current, folderId, destinationId));
+            refreshFolders(); await render();
           }},
+          { label: "Novo", children: [
+            { label: "Subpasta", action: async () => {
+              const result = await promptLibraryValue("Nova subpasta", [{ name: "name", label: "Nome da pasta", maxLength: 80 }]);
+              const name = String(result?.name ?? "").trim();
+              if (!name) return;
+              await savePreferences(current => createLibraryFolder(current, { id: globalThis.foundry?.utils?.randomID?.(10), name, collection: folder.collection, parentId: folderId }).preferences);
+              this._collapsedLibraryFolders.delete(folderId);
+              await savePreferences(current => setLibraryFolderCollapsed(current, folderId, false));
+              refreshFolders(); await render();
+            }},
+            { label: "Componente", action: async () => {
+              this._state.smartView = "all"; this._state.collectionId = ""; this._state.folder = folderId;
+              refreshFolders(); await render();
+              root.querySelector("[data-library-new-action='component']")?.click();
+            }}
+          ]},
+          { label: "Recortar", disabled: folder.isDefault, action: () => { this._libraryClipboard = { type: "folder", folderId, mode: "move" }; updateCommandbar(); } },
+          { label: "Copiar", disabled: folder.isDefault, action: () => { this._libraryClipboard = { type: "folder", folderId, mode: "copy" }; updateCommandbar(); } },
+          { label: "Colar dentro", disabled: !this._libraryClipboard, action: () => pasteClipboardInto(folderId) },
+          { label: "Renomear", disabled: folder.isDefault, action: async () => {
+            const result = await promptLibraryValue("Renomear pasta", [{ name: "name", label: "Novo nome", value: folder.name, maxLength: 80 }]);
+            const name = String(result?.name ?? "").trim();
+            if (!name) return;
+            await savePreferences(current => renameLibraryFolder(current, folderId, name));
+            refreshFolders(); await render();
+          }},
+          { label: "Mover para raiz", disabled: folder.isDefault, action: async () => {
+            await savePreferences(current => moveLibraryFolder(current, folderId, ""));
+            refreshFolders(); await render();
+          }},
+          { label: "Excluir", danger: true, action: deleteFolder },
+          { separator: true },
           { label: "Propriedades", action: () => showLibraryProperties("Propriedades da pasta", [
             ["Nome", folder.name], ["Caminho", getLibraryFolderPath(this._getPreferences(), folderId)],
             ["Pasta padrão", folder.isDefault ? "Sim" : "Não"],
