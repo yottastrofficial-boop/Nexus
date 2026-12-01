@@ -188,6 +188,7 @@ export function createLibraryApplicationClass({
         });
       this._state = this._tabManager.getActiveState();
       this._workspaceSaveTimer = 0;
+      this._activeExplorerTabId = "";
       this._explorer = null;
       this._context = {};
       this._searchTimer = 0;
@@ -327,6 +328,7 @@ export function createLibraryApplicationClass({
 
       this._explorer?.dispose?.();
       this._explorer = null;
+      this._activeExplorerTabId = "";
       this._libraryUiController?.abort?.();
       const uiController = new AbortController();
       this._libraryUiController = uiController;
@@ -362,6 +364,11 @@ export function createLibraryApplicationClass({
         canUpdateDefinition: this._context.canUpdateDefinition,
         onUpdateDefinition: this._context.updateDefinition,
         applyLabel: this._context.applyLabel ?? "Aplicar ao contexto",
+        onSelectionChange: keys => {
+          this._state.selectedResourceKeys = Array.isArray(keys) ? [...keys] : [];
+          this._tabManager.setActiveState(this._state);
+          this._scheduleWorkspaceSessionSave();
+        },
         renderSpecializedEditor: (resource, resolved) => {
           if (resource?.providerId !== "nexus-library" || resource?.kind !== "logic") return null;
           const logic = globalThis.game?.nexus?.logic;
@@ -1050,12 +1057,21 @@ export function createLibraryApplicationClass({
         this._tabManager.setActiveState(this._state);
         this._tabManager.recordNavigation(currentLocation(), this._state);
         renderChrome();
+        const activeTabId = this._tabManager.getActive()?.id ?? "";
+        const tabChanged = activeTabId !== this._activeExplorerTabId;
+        const restoreSelection = Array.isArray(this._state.selectedResourceKeys)
+          ? [...this._state.selectedResourceKeys] : [];
+        if (tabChanged) this._explorer?.selectResourceKeys?.([]);
         const explorerState = {
           ...this._state,
           folder: this._state.folder,
           folderFilter: null
         };
         const result = await this._explorer?.render(explorerState);
+        if (tabChanged) {
+          this._explorer?.selectResourceKeys?.(restoreSelection);
+          this._activeExplorerTabId = activeTabId;
+        }
         this._scheduleWorkspaceSessionSave();
         updateCommandbar();
         return result;
