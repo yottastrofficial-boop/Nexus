@@ -51,7 +51,7 @@ const source = Object.freeze({
 });
 
 test("managed pack name is deterministic and Foundry creation is GM-only", async () => {
-  assert.equal(getManagedLibraryPackName("JournalEntry"), "nexus-library-journalentry");
+  assert.equal(getManagedLibraryPackName("JournalEntry"), "nexus-library-journal");
   const gameRef = { user: { isGM: false }, packs: new Map(), system: { id: "nexus" } };
   await assert.rejects(() => getManagedLibraryPack("Actor", {
     gameRef,
