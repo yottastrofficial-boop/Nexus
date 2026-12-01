@@ -18,6 +18,7 @@ import { installFoundrySidebarTransfer } from "./core/foundry-sidebar-transfer.j
 import { createDefaultLibraryResourceRegistry } from "./core/library-resource-registry.js";
 import { createNexusExpressionEngine } from "./core/nexus-expression-engine.js";
 import { createNexusChatService } from "./core/nexus-chat-service.js";
+import { createFoundryAudioAdapter } from "./core/foundry-audio-adapter.js";
 import { createLibraryApplicationClass } from "./library/library-application.js";
 import { createWorkspaceManager } from "./core/workspace-manager.js";
 import { createFoundryWorkspaceSessionManager } from "./core/workspace-session-manager.js";
@@ -110,6 +111,8 @@ Hooks.once("init", () => {
   registerLazyService("resources", () => createResourceLifecycleManager(), game.nexus, "resources");
   // Referências leves a documentos Foundry; nenhuma listagem é carregada no init.
   game.nexus.documents = registerService("documents", () => createFoundryDocumentBridge({ gameRef: game, fromUuidRef: globalThis.fromUuid }));
+  // Native Playlist/PlaylistSound controls: the Foundry document API owns playback state.
+  game.nexus.audio ??= createFoundryAudioAdapter({ gameRef: game, resolveUuid: globalThis.fromUuid });
   // Chat bridge: templates and references use a safe parser and native ChatMessage.
   game.nexus.expressions ??= createNexusExpressionEngine({
     resolveReference: (path, context) => {
@@ -149,6 +152,7 @@ Hooks.once("init", () => {
     hooks: Hooks,
     expressionEngine: game.nexus.expressions,
     documentBridge: game.nexus.documents,
+    audioAdapter: game.nexus.audio,
     resolveUuid: globalThis.fromUuid
   });
   // A primeira transferência nativa da Biblioteca para a sidebar importa cenas por meio da API V14.
