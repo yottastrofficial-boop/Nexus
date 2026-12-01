@@ -55,7 +55,6 @@ export function normalizeChatLibraryDrop(payload) {
 }
 
 function getExplicitChatContext(gameRef) {
-  const controlled = Array.from(gameRef?.user?.targets ?? []);
   const token = globalThis.canvas?.tokens?.controlled?.length === 1
     ? globalThis.canvas.tokens.controlled[0]
     : null;
