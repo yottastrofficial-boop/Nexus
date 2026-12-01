@@ -137,12 +137,12 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
       const tab = active();
       if (tab) workspace.renameTab(tab.id, title);
     },
-    recordNavigation(location) {
+    recordNavigation(location, state = {}) {
       const tab = active();
       if (!tab) return false;
       const history = historyFor(tab.id);
       if (!history.entries.length) {
-        history.entries = [{ location: normalizeLocation(location), state: clone(arguments[1] ?? {}) }];
+        history.entries = [{ location: normalizeLocation(location), state: clone(state) }];
         history.index = 0;
         histories.set(tab.id, history);
         return true;
@@ -177,17 +177,22 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
       if (history.index >= history.entries.length - 1) return null;
       history.index += 1;
       histories.set(tab.id, history);
-      return clone(history.entries[history.index]);
+      return clone(history.entries[history.index]?.location ?? history.entries[history.index]);
     },
     clearFolderReferences(folderIds = []) {
       const removed = new Set([...folderIds].map(String));
       if (!removed.size) return;
       for (const tab of workspace.getTabs("library-window")) {
         const current = workspace.getTab(tab.id);
-        const state = current?.state ?? {};
-        if (removed.has(String(state.folder ?? ""))) {
-          workspace.setTabState(tab.id, { ...state, folder: "", smartView: "all", collectionId: "" });
-        }
+        const currentState = current?.state ?? {};
+        const nextCurrentState = {
+          ...currentState,
+          ...(removed.has(String(currentState.folder ?? "")) ? { folder: "", smartView: "all", collectionId: "" } : {}),
+          ...(Array.isArray(currentState.collapsedFolderIds)
+            ? { collapsedFolderIds: currentState.collapsedFolderIds.filter(id => !removed.has(String(id))) }
+            : {})
+        };
+        workspace.setTabState(tab.id, nextCurrentState);
         const history = historyFor(tab.id);
         const nextEntries = [];
         let nextIndex = 0;
@@ -221,7 +226,7 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
         histories.set(tab.id, history);
       }
     },
-    resetHistory(location) {
+    resetHistory(location, state = {}) {
       const tab = active();
       if (!tab) return;
       histories.set(tab.id, { entries: [{ location: normalizeLocation(location), state: clone(arguments[1] ?? {}) }], index: 0 });
