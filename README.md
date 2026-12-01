@@ -1,6 +1,6 @@
-**Versão 1.0.0.176 (candidata)** integra a Biblioteca ao Workspace multi-janela, com estado independente por guia, seleção/histórico, transferência, destaque/reanexação e persistência de sessões. A validação automatizada e o pacote são gates obrigatórios; a validação funcional/visual no Foundry VTT 14.360 permanece manual.
+**Versão 1.0.0.176 (publicada)** integra a Biblioteca ao Workspace multi-janela, com estado independente por guia, seleção/histórico, transferência, destaque/reanexação e persistência de sessões. CI, pacote, release e manifesto foram confirmados; a validação funcional/visual no Foundry VTT 14.360 permanece manual.
 
-**Última release publicada existente: 1.0.0.175.** O manifesto estável permanece na versão efetivamente publicada até que o workflow oficial confirme o pacote 1.0.0.175.
+**Última release publicada: 1.0.0.176.** [Consultar a release e o pacote oficial](https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.176).
 
 A atualização integra documentos suportados e recursos da ficha entre Biblioteca, ficha e sidebar por adaptadores tipados, com Cartões Universais para referências e recursos sem inserção nativa. A validação funcional no Foundry VTT 14.360 continua sendo um gate manual e não é inferida a partir do CI.
 
