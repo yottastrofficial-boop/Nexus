@@ -4342,3 +4342,17 @@ html.nexus-design-system .nexus-library-application .nexus-library-tab.is-drop-a
 html.nexus-design-system .nexus-library-application .nexus-library-tab.is-drop-target {
   background: color-mix(in srgb, var(--nexus-panel-highlight, #78b7e8) 12%, transparent);
 }
+
+
+/* Explorer V2 tree semantics and keyboard focus. */
+html.nexus-design-system .nexus-library-application [data-library-app-folders][role="tree"] {
+  outline: none;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-folder-row[role="treeitem"]:focus-visible {
+  outline: 2px solid var(--nexus-focus-ring, var(--nexus-accent, #6cb8e8));
+  outline-offset: -2px;
+  border-radius: 5px;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-folder-children[hidden] {
+  display: none !important;
+}
