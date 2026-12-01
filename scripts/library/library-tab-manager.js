@@ -29,6 +29,7 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
     return {
       id: nextId(),
       title: String(title || "Biblioteca"),
+      groupId: null,
       state: snapshot,
       history: [location],
       historyIndex: 0
@@ -41,6 +42,7 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
   const list = () => tabs.map(tab => ({
     id: tab.id,
     title: tab.title,
+    groupId: tab.groupId ?? null,
     active: tab.id === activeTabId,
     historyIndex: tab.historyIndex,
     historyLength: tab.history.length
@@ -76,6 +78,29 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
         activeTabId = tabs[Math.max(0, index - 1)].id;
       }
       return active();
+    },
+    groupTabs(tabId, targetTabId) {
+      const source = tabs.find(tab => tab.id === tabId);
+      const target = tabs.find(tab => tab.id === targetTabId);
+      if (!source || !target || source.id === target.id) return null;
+      const groupId = target.groupId || source.groupId || "tab-group-" + nextId();
+      source.groupId = groupId;
+      target.groupId = groupId;
+      return groupId;
+    },
+    ungroupTab(tabId) {
+      const tab = tabs.find(item => item.id === tabId);
+      if (!tab) return false;
+      tab.groupId = null;
+      return true;
+    },
+    move(tabId, targetIndex) {
+      const index = tabs.findIndex(tab => tab.id === tabId);
+      if (index < 0) return false;
+      const [tab] = tabs.splice(index, 1);
+      const destination = Math.max(0, Math.min(tabs.length, Math.trunc(Number(targetIndex) || 0)));
+      tabs.splice(destination, 0, tab);
+      return true;
     },
     renameActive(title) {
       active().title = String(title || "Biblioteca");
