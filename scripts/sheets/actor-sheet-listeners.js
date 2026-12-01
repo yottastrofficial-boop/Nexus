@@ -278,7 +278,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
               (typeof parsed.uuid === "string" || typeof parsed.documentUuid === "string" || typeof parsed.id === "string") &&
               (typeof parsed.type === "string" || typeof parsed.documentName === "string" || typeof parsed.documentType === "string")) return parsed;
           } catch {}
-          const match = raw.trim().match(/^(Actor|Item|Scene|JournalEntry|Macro|Playlist|RollTable|Cards)\\.([A-Za-z0-9_-]+)$/);
+          const match = raw.trim().match(/^(Actor|Item|Scene|JournalEntry|Macro|Playlist|RollTable|Cards)\.([A-Za-z0-9_-]+)$/);
           if (match) return { type: match[1], uuid: raw.trim(), id: match[2] };
         }
         return null;
@@ -323,7 +323,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         preview.style.top = Math.max(previewHeight / 2, Math.min(rect.height - previewHeight / 2, event.clientY - rect.top)) + "px";
         preview.replaceChildren();
         const thumbnail = String(entry?.thumbnail ?? entry?.img ?? "");
-        if (/^(https?:|blob:|data:image\\/(png|jpeg|gif|webp);)/i.test(thumbnail)) {
+        if (/^(https?:|blob:|data:image\/(png|jpeg|gif|webp);)/i.test(thumbnail)) {
           const image = document.createElement("img");
           image.src = thumbnail;
           image.alt = "";
