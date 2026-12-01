@@ -202,7 +202,7 @@ export function createNexusExpressionEngine(services = {}) {
   const renderTemplate = async (template, context = {}) => {
     const source = String(template ?? "");
     if (source.length > MAX_TEMPLATE_LENGTH) throw new RangeError("Modelo de mensagem longo demais.");
-    const pattern = /\\{\\{([\\s\\S]*?)\\}\\}/g;
+    const pattern = /\{\{([\s\S]*?)\}\}/g;
     const matches = [...source.matchAll(pattern)];
     let output = "", cursor = 0;
     for (const match of matches) {
