@@ -60,3 +60,29 @@ test("Resource message escapes text and embeds supported audio only for safe sou
     globalThis.ChatMessage = original;
   }
 });
+
+
+test("Plain-text chat messages escape interpolated document values", async () => {
+  const original = globalThis.ChatMessage;
+  const created = [];
+  globalThis.ChatMessage = {
+    getSpeaker: () => ({}),
+    create: async data => { created.push(data); return data; }
+  };
+  try {
+    const service = createNexusChatService({
+      gameRef: { messages: {}, user: {} },
+      hooks: makeHooks(),
+      expressionEngine: createNexusExpressionEngine()
+    });
+    await service.sendText({
+      content: "Nome: {{actor.name}}",
+      context: { actor: { name: "<img src=x onerror=alert(1)>" } }
+    });
+    assert.match(created[0].content, /&lt;img/);
+    assert.doesNotMatch(created[0].content, /<img/);
+    service.destroy();
+  } finally {
+    globalThis.ChatMessage = original;
+  }
+});
