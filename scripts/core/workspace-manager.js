@@ -212,7 +212,8 @@ export function createWorkspaceManager({
         if (remaining.length < 2) remaining.forEach(item => { item.groupId = null; });
       }
       const pinnedCount = window.tabIds.filter(tabId => getTab(tabId)?.pinned).length;
-      window.tabIds.splice(pinnedCount, 0, tab.id);
+      const insertionIndex = tab.pinned ? pinnedCount : window.tabIds.length;
+      window.tabIds.splice(insertionIndex, 0, tab.id);
       return true;
     },
     reorderTab(id, targetIndex) {
