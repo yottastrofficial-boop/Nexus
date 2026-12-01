@@ -61,7 +61,20 @@ export function createNexusChatService({
     cleanup.push(() => hooks.off?.(name, id));
   };
 
-  const renderTemplate = (template, context = {}) => expressionEngine.renderTemplate(template, context);
+  const createContext = ({ actor = null, token = null, scene = null, user = gameRef?.user, ...extra } = {}) => ({
+    ...extra,
+    actor,
+    token,
+    scene,
+    user,
+    self: { ...(extra.self ?? {}), actor: extra.self?.actor ?? actor, token: extra.self?.token ?? token, scene: extra.self?.scene ?? scene, user: extra.self?.user ?? user }
+  });
+  const normalizeContext = context => {
+    if (!context || typeof context !== "object") return createContext();
+    if (context.self?.actor || !context.actor) return context;
+    return { ...context, self: { ...(context.self ?? {}), actor: context.actor } };
+  };
+  const renderTemplate = (template, context = {}) => expressionEngine.renderTemplate(template, normalizeContext(context));
 
   const send = async ({ content, context = {}, speaker = null, flavor = "", whisper = null, mode = "snapshot" } = {}) => {
     const rendered = await renderTemplate(content, context);
@@ -213,6 +226,7 @@ export function createNexusChatService({
   });
 
   return Object.freeze({
+    createContext,
     renderTemplate,
     send,
     sendResource,
