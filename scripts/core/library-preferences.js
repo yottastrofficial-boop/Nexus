@@ -65,6 +65,9 @@ export function createEmptyLibraryPreferences() {
 
 export function normalizeLibraryPreferences(raw = {}) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return createEmptyLibraryPreferences();
+  if (Number.isFinite(Number(raw.schemaVersion)) && Number(raw.schemaVersion) > 5) {
+    throw new Error("Estas preferências da Biblioteca foram criadas por uma versão mais nova do NEXUS.");
+  }
   const source = [1, 2, 3, 4, 5].includes(raw.schemaVersion) ? raw : {};
   const rawFolders = Array.isArray(source.folders) ? source.folders : [];
   const assignments = source.assignments && typeof source.assignments === "object" && !Array.isArray(source.assignments) ? source.assignments : {};
