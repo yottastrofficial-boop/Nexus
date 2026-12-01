@@ -128,7 +128,14 @@ export function renderExplorerTree({
     const key = focus.type === "toggle" ? "libraryFolderToggle"
       : focus.type === "item" ? "libraryFolderItem" : "libraryFolder";
     const target = [...container.querySelectorAll(selector)].find(element => element.dataset[key] === focus.id);
-    if (target && !isHiddenByAncestor(target, container)) target.focus({ preventScroll: true });
+    if (target && !isHiddenByAncestor(target, container)) {
+      const focusedRow = target.closest?.("[data-library-folder-item]");
+      if (focusedRow) {
+        container.querySelectorAll("[data-library-folder-item]").forEach(item => { item.tabIndex = -1; });
+        focusedRow.tabIndex = 0;
+      }
+      target.focus({ preventScroll: true });
+    }
     container.scrollTop = scrollTop;
   }
   return index;
