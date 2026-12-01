@@ -1,11 +1,11 @@
-## 1.0.0.174 — Auditoria e estabilização da Biblioteca (em preparação)
+## 1.0.0.175 — Correções de prévia e geometria do Canvas (candidata)
 
-- Base funcional restaurada: 1.0.0.171; as tags/releases históricas 1.0.0.172 e 1.0.0.173 são preservadas e não reutilizadas.
-- Corrige a compressão vertical da árvore e preserva rolagem/foco após reconstrução.
-- Corrige a geometria dos controles das abas no cabeçalho; adiciona navegação por teclado e reordenação por arrastar/soltar.
-- Vincula eventos ao ciclo de renderização e cancela montagens assíncronas que foram substituídas.
-- Endurece validação do armazenamento, preferências e operações concorrentes de recursos.
-- CI, pacote e publicação estável precisam ser aprovados. A inspeção visual/funcional no Foundry VTT 14.360 continua manual; checkpoint funcional não é promovido por CI.
+- Usa as dimensões canônicas dos componentes para a prévia e a inserção definitiva no Canvas.
+- Unifica centralização no cursor, snapping e limites, com representações visuais específicas durante o arraste.
+- Corrige a prévia de Custom Cards na Biblioteca e mantém cards vazios visíveis em modo de edição.
+- Remove blur, backdrop-filter e sombra somente do painel flutuante esquerdo.
+- A importação de Actors permanece pendente de confirmação do fluxo afetado: Foundry → Biblioteca, Biblioteca → Foundry ou ambos.
+- CI e pacote são gates obrigatórios. A inspeção visual/funcional no Foundry VTT 14.360 continua manual; o manifesto estável permanece em 1.0.0.174 até a publicação confirmada.
 
 ## 1.0.0.171 — Biblioteca integrada, Estúdio e Canvas (base restaurada)
 

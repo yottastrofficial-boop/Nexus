@@ -1,16 +1,16 @@
-## Estado de distribuição — 1.0.0.174 (em preparação)
+## Estado de distribuição — 1.0.0.175 (candidata na main)
 
-A 1.0.0.174 é preparada sobre o código restaurado da 1.0.0.171. As tags/releases históricas 1.0.0.172 e 1.0.0.173 permanecem imutáveis; não são reutilizadas. A `main` só será atualizada após a revisão final e a aprovação da validação automatizada.
+A candidata 1.0.0.175 foi enviada diretamente à `main` para validação automatizada. Ela corrige a geometria e a prévia de arraste do Canvas, a prévia de Custom Cards e o efeito glass apenas do painel flutuante esquerdo. A correção da importação de Actors ainda aguarda confirmação de qual direção do fluxo falha.
 
-- `system.json` declara 1.0.0.174 e aponta para o ZIP dessa versão.
-- `manifest.json` continua sendo o manifesto estável já publicado até que o workflow confirme a release e sincronize o novo pacote.
+- `system.json` declara 1.0.0.175 e aponta para o ZIP candidato dessa versão.
+- `manifest.json` permanece estável em 1.0.0.174 até a conclusão dos gates e a publicação oficial.
 - O workflow oficial exige o marcador exato [release] no commit da `main`, executa a suíte, constrói o ZIP, publica a tag/release, confirma o asset e só então sincroniza `manifest.json` e `system.json`.
 - CI e empacotamento não substituem a validação visual/funcional no Foundry VTT 14 build 360. O checkpoint funcional só deve ser promovido após confirmação manual.
 
 
 ## Estado histórico — 1.0.0.171 (base restaurada)
 
-A 1.0.0.171 possui release/tag histórica, mas foi restaurada como base da `main` depois das regressões observadas nas linhas 1.0.0.172 e 1.0.0.173. A versão publicada mais recente continua sendo 1.0.0.173; a nova versão em preparação para `main` e manifesto é 1.0.0.174. A restauração da base não apaga nem reutiliza tags ou releases anteriores.
+A 1.0.0.171 possui release/tag histórica, mas foi restaurada como base da `main` depois das regressões observadas nas linhas 1.0.0.172 e 1.0.0.173. A versão publicada mais recente é 1.0.0.174; a nova versão em preparação para publicação é 1.0.0.175. A restauração da base não apaga nem reutiliza tags ou releases anteriores.
 
 ## Estado de distribuição — 1.0.0.170 (publicada)
 
