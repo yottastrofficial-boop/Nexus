@@ -871,19 +871,28 @@ export function createLibraryApplicationClass({
       });
 
       const appRoot = root.closest(".nexus-library-application") ?? root;
-      const nativeHeader = this.window?.header ?? appRoot.querySelector(".window-header");
+      // Keep browser-like tabs inside the Library's own layout, not in Foundry's
+      // draggable native title bar. This avoids pointer capture/window-drag conflicts.
       const tabStrip = root.querySelector("[data-library-tabs]");
-      if (tabStrip) {
-        for (const eventName of ["pointerdown", "mousedown", "touchstart"]) {
-          tabStrip.addEventListener(eventName, event => event.stopPropagation());
-        }
-      }
-      if (nativeHeader && tabStrip && !nativeHeader.contains(tabStrip)) {
-        nativeHeader.classList.add("nexus-library-native-header");
-        tabStrip.classList.add("nexus-library-native-tabs");
-        nativeHeader.prepend(tabStrip);
-      }
       appRoot.classList.add("nexus-library-native-window");
+      if (tabStrip) {
+        tabStrip.addEventListener("dragover", event => {
+          if (!Array.from(event.dataTransfer?.types ?? []).includes("application/x-nexus-library-tab")) return;
+          event.preventDefault();
+          event.stopPropagation();
+        });
+        tabStrip.addEventListener("drop", event => {
+          const sourceId = event.dataTransfer?.getData("application/x-nexus-library-tab");
+          if (!sourceId) return;
+          const targetTab = event.target instanceof Element ? event.target.closest("[data-library-tab-id]") : null;
+          if (targetTab) return;
+          event.preventDefault();
+          event.stopPropagation();
+          const lastIndex = Math.max(0, this._tabManager.getTabs().length - 1);
+          this._tabManager.move(sourceId, lastIndex);
+          renderTabs();
+        });
+      }
       this._libraryPanelSizes ??= { navigation: 200, inspector: 200 };
       const applyLibraryPanelSizes = () => {
         appRoot.style.setProperty("--nexus-library-navigation-width", this._libraryPanelSizes.navigation + "px");
