@@ -656,7 +656,7 @@ export function createLibraryApplicationClass({
           collapsedIds: this._collapsedLibraryFolders,
           selectedId: this._state.folder,
           iconClasses: LIBRARY_FOLDER_ICON_CLASSES,
-          documentRef: document
+          documentRef: root.ownerDocument ?? document
         });
       };
       refreshFolders();
@@ -1076,6 +1076,17 @@ export function createLibraryApplicationClass({
                   action: async () => {
                     this._tabManager.setActiveState(this._state);
                     await runtime.coordinator.moveTab(tab.id, window.id);
+                  }
+                });
+              }
+              if (otherWindows.length) {
+                actions.push({
+                  label: "Reunir todas as janelas aqui",
+                  action: async () => {
+                    this._tabManager.setActiveState(this._state);
+                    for (const window of otherWindows) {
+                      await runtime.coordinator.mergeWindows(window.id, this._workspaceWindowId);
+                    }
                   }
                 });
               }
