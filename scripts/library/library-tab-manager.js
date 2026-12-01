@@ -1,8 +1,11 @@
+import { createWorkspaceManager } from "../core/workspace-manager.js";
+
 const clone = value => {
   if (typeof globalThis.structuredClone === "function") {
     try { return globalThis.structuredClone(value); } catch {}
   }
-  return JSON.parse(JSON.stringify(value ?? {}));
+  if (value === undefined) return undefined;
+  return JSON.parse(JSON.stringify(value));
 };
 
 const normalizeLocation = location => ({
@@ -16,153 +19,185 @@ const locationKey = location => {
   return value.smartView + "|" + value.folder + "|" + value.collectionId;
 };
 
+/**
+ * Library-specific tab adapter over the generic Workspace Core.
+ * The adapter retains Library navigation history while the Workspace owns
+ * tab identity, state isolation, grouping, ordering and window ownership.
+ */
 export function createLibraryTabManager(initialState = {}, { createId } = {}) {
-  const makeId = createId ?? (() => "tab-" + Math.random().toString(36).slice(2, 10));
   let sequence = 0;
-  const nextId = () => {
-    sequence += 1;
-    return String(makeId(sequence));
-  };
-  const makeTab = (state, title = "Biblioteca") => {
-    const snapshot = clone(state);
-    const location = normalizeLocation(snapshot);
-    return {
-      id: nextId(),
-      title: String(title || "Biblioteca"),
-      groupId: null,
-      state: snapshot,
-      history: [location],
-      historyIndex: 0
-    };
-  };
-  let tabs = [makeTab(initialState)];
-  let activeTabId = tabs[0].id;
+  const makeId = createId ?? (() => "library-tab-" + Math.random().toString(36).slice(2, 10));
+  const workspace = createWorkspaceManager({
+    initialWindowId: "library-window",
+    initialWindowTitle: "Biblioteca",
+    createId: () => String(makeId(++sequence))
+  });
+  const initial = workspace.createTab({
+    windowId: "library-window",
+    type: "library",
+    title: "Biblioteca",
+    state: clone(initialState)
+  });
+  const histories = new Map([[initial.id, {
+    entries: [normalizeLocation(initialState)],
+    index: 0
+  }]]);
 
-  const active = () => tabs.find(tab => tab.id === activeTabId) ?? tabs[0];
-  const list = () => tabs.map(tab => ({
-    id: tab.id,
-    title: tab.title,
-    groupId: tab.groupId ?? null,
-    active: tab.id === activeTabId,
-    historyIndex: tab.historyIndex,
-    historyLength: tab.history.length
-  }));
+  const active = () => workspace.getActiveTab("library-window");
+  const historyFor = id => histories.get(id) ?? { entries: [], index: 0 };
+  const list = () => workspace.getTabs("library-window").map(tab => {
+    const history = historyFor(tab.id);
+    return {
+      id: tab.id,
+      title: tab.title,
+      groupId: tab.groupId ?? null,
+      active: tab.active,
+      historyIndex: history.index,
+      historyLength: history.entries.length
+    };
+  });
+  const getTab = id => workspace.getTab(id);
 
   return {
+    getWorkspaceManager: () => workspace,
     getActive: active,
     getTabs: list,
-    getActiveState: () => active()?.state ?? {},
-    getTabState: id => tabs.find(tab => tab.id === id)?.state ?? null,
-    setActiveState: state => { active().state = state; },
+    getActiveState: () => workspace.getActiveState("library-window") ?? {},
+    getTabState: id => workspace.getTabState(id),
+    setActiveState: state => workspace.setActiveState(state, "library-window"),
     activate(id) {
-      if (!tabs.some(tab => tab.id === id)) return null;
-      activeTabId = id;
-      return active();
+      const tab = workspace.activateTab(id);
+      return tab?.windowId === "library-window" ? tab : null;
     },
-    create(state = active().state, title = "Nova aba") {
-      const tab = makeTab(state, title);
-      tabs.push(tab);
-      activeTabId = tab.id;
+    create(state = workspace.getActiveState("library-window") ?? {}, title = "Nova aba") {
+      const tab = workspace.createTab({
+        windowId: "library-window",
+        type: "library",
+        state: clone(state),
+        title
+      });
+      histories.set(tab.id, { entries: [normalizeLocation(state)], index: 0 });
       return tab;
     },
-    close(id = activeTabId) {
-      const index = tabs.findIndex(tab => tab.id === id);
-      if (index < 0) return active();
-      const wasActive = tabs[index].id === activeTabId;
-      const removedGroupId = tabs[index].groupId;
-      tabs.splice(index, 1);
-      if (!tabs.length) {
-        const tab = makeTab(initialState, "Biblioteca");
-        tabs.push(tab);
-        activeTabId = tab.id;
-      } else if (wasActive) {
-        activeTabId = tabs[Math.max(0, index - 1)].id;
-      }
-      if (removedGroupId && tabs.filter(tab => tab.groupId === removedGroupId).length < 2) {
-        for (const tab of tabs) if (tab.groupId === removedGroupId) tab.groupId = null;
+    close(id = active()?.id) {
+      if (!id) return active();
+      histories.delete(id);
+      workspace.closeTab(id);
+      if (!workspace.getTabs("library-window").length) {
+        const replacement = workspace.createTab({
+          windowId: "library-window",
+          type: "library",
+          title: "Biblioteca",
+          state: clone(initialState)
+        });
+        histories.set(replacement.id, { entries: [normalizeLocation(initialState)], index: 0 });
       }
       return active();
     },
     groupTabs(tabId, targetTabId) {
-      const source = tabs.find(tab => tab.id === tabId);
-      const target = tabs.find(tab => tab.id === targetTabId);
-      if (!source || !target || source.id === target.id) return null;
-      const groupId = target.groupId || source.groupId || "tab-group-" + nextId();
-      const previousGroupIds = new Set([source.groupId, target.groupId].filter(Boolean));
-      for (const tab of tabs) if (previousGroupIds.has(tab.groupId) || tab.id === source.id || tab.id === target.id) tab.groupId = groupId;
+      const source = getTab(tabId);
+      const target = getTab(targetTabId);
+      if (!source || !target || source.id === target.id ||
+          source.windowId !== "library-window" || target.windowId !== "library-window") return null;
+      const groupId = target.groupId || source.groupId || "tab-group-" + String(makeId(++sequence));
+      const previous = new Set([source.groupId, target.groupId].filter(Boolean));
+      for (const tab of workspace.getTabs("library-window")) {
+        if (previous.has(tab.groupId) || tab.id === source.id || tab.id === target.id) {
+          workspace.setTabGroup(tab.id, groupId);
+        }
+      }
       return groupId;
     },
     ungroupTab(tabId) {
-      const tab = tabs.find(item => item.id === tabId);
-      if (!tab) return false;
+      const tab = getTab(tabId);
+      if (!tab || tab.windowId !== "library-window") return false;
       const groupId = tab.groupId;
-      tab.groupId = null;
-      if (groupId && tabs.filter(item => item.groupId === groupId).length < 2) {
-        for (const item of tabs) if (item.groupId === groupId) item.groupId = null;
+      workspace.setTabGroup(tabId, null);
+      if (groupId) {
+        const remaining = workspace.getTabs("library-window").filter(item => item.groupId === groupId);
+        if (remaining.length < 2) for (const item of remaining) workspace.setTabGroup(item.id, null);
       }
       return true;
     },
     move(tabId, targetIndex) {
-      const index = tabs.findIndex(tab => tab.id === tabId);
-      if (index < 0) return false;
-      const [tab] = tabs.splice(index, 1);
-      const destination = Math.max(0, Math.min(tabs.length, Math.trunc(Number(targetIndex) || 0)));
-      tabs.splice(destination, 0, tab);
-      return true;
+      const tab = getTab(tabId);
+      return tab?.windowId === "library-window" ? workspace.reorderTab(tabId, targetIndex) : false;
     },
     renameActive(title) {
-      active().title = String(title || "Biblioteca");
+      const tab = active();
+      if (tab) workspace.renameTab(tab.id, title);
     },
     recordNavigation(location) {
       const tab = active();
+      if (!tab) return false;
+      const history = historyFor(tab.id);
+      if (!history.entries.length) {
+        history.entries = [normalizeLocation(location)];
+        history.index = 0;
+        histories.set(tab.id, history);
+        return true;
+      }
       const next = normalizeLocation(location);
-      const current = tab.history[tab.historyIndex];
-      if (locationKey(current) === locationKey(next)) return false;
-      tab.history = tab.history.slice(0, tab.historyIndex + 1);
-      tab.history.push(next);
-      if (tab.history.length > 100) tab.history.shift();
-      tab.historyIndex = tab.history.length - 1;
+      if (locationKey(history.entries[history.index]) === locationKey(next)) return false;
+      history.entries = history.entries.slice(0, history.index + 1);
+      history.entries.push(next);
+      if (history.entries.length > 100) history.entries.shift();
+      history.index = history.entries.length - 1;
+      histories.set(tab.id, history);
       return true;
     },
-    canBack: () => active().historyIndex > 0,
-    canForward: () => active().historyIndex < active().history.length - 1,
+    canBack: () => historyFor(active()?.id).index > 0,
+    canForward: () => {
+      const history = historyFor(active()?.id);
+      return history.index < history.entries.length - 1;
+    },
     back() {
       const tab = active();
-      if (tab.historyIndex <= 0) return null;
-      tab.historyIndex -= 1;
-      return clone(tab.history[tab.historyIndex]);
+      if (!tab) return null;
+      const history = historyFor(tab.id);
+      if (history.index <= 0) return null;
+      history.index -= 1;
+      histories.set(tab.id, history);
+      return clone(history.entries[history.index]);
     },
     forward() {
       const tab = active();
-      if (tab.historyIndex >= tab.history.length - 1) return null;
-      tab.historyIndex += 1;
-      return clone(tab.history[tab.historyIndex]);
+      if (!tab) return null;
+      const history = historyFor(tab.id);
+      if (history.index >= history.entries.length - 1) return null;
+      history.index += 1;
+      histories.set(tab.id, history);
+      return clone(history.entries[history.index]);
     },
     clearFolderReferences(folderIds = []) {
       const removed = new Set([...folderIds].map(String));
       if (!removed.size) return;
-      for (const tab of tabs) {
-        if (removed.has(String(tab.state?.folder ?? ""))) {
-          tab.state = { ...tab.state, folder: "", smartView: "all", collectionId: "" };
+      for (const tab of workspace.getTabs("library-window")) {
+        const current = workspace.getTab(tab.id);
+        const state = current?.state ?? {};
+        if (removed.has(String(state.folder ?? ""))) {
+          workspace.setTabState(tab.id, { ...state, folder: "", smartView: "all", collectionId: "" });
         }
-        const history = [];
+        const history = historyFor(tab.id);
+        const nextEntries = [];
         let nextIndex = 0;
-        for (let index = 0; index < tab.history.length; index += 1) {
-          const entry = tab.history[index];
+        for (let index = 0; index < history.entries.length; index += 1) {
+          const entry = history.entries[index];
           const next = removed.has(String(entry.folder ?? ""))
             ? { smartView: "all", folder: "", collectionId: "" }
             : normalizeLocation(entry);
-          if (!history.length || locationKey(history[history.length - 1]) !== locationKey(next)) history.push(next);
-          if (index === tab.historyIndex) nextIndex = history.length - 1;
+          if (!nextEntries.length || locationKey(nextEntries[nextEntries.length - 1]) !== locationKey(next)) nextEntries.push(next);
+          if (index === history.index) nextIndex = nextEntries.length - 1;
         }
-        tab.history = history.length ? history : [normalizeLocation(tab.state)];
-        tab.historyIndex = Math.min(nextIndex, tab.history.length - 1);
+        history.entries = nextEntries.length ? nextEntries : [normalizeLocation(workspace.getTabState(tab.id))];
+        history.index = Math.min(nextIndex, history.entries.length - 1);
+        histories.set(tab.id, history);
       }
     },
     resetHistory(location) {
       const tab = active();
-      tab.history = [normalizeLocation(location)];
-      tab.historyIndex = 0;
+      if (!tab) return;
+      histories.set(tab.id, { entries: [normalizeLocation(location)], index: 0 });
     }
   };
 }
