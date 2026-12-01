@@ -95,6 +95,6 @@ assert.equal(Object.isFrozen(NexusDesignStudio.DEFAULT_OPTIONS.position), false)
 assert.equal(NexusDesignStudio.DEFAULT_OPTIONS.position.minWidth, undefined);
 assert.equal(NexusDesignStudio.DEFAULT_OPTIONS.position.minHeight, undefined);
 assert.equal(NexusDesignStudio.DEFAULT_OPTIONS.position.width, 900);
-assert.equal(NexusDesignStudio.DEFAULT_OPTIONS.position.height, 760);
+assert.equal(NexusDesignStudio.DEFAULT_OPTIONS.position.height, 600);
 delete globalThis.foundry;
 console.log("Design Studio accepts frozen Foundry submenu options.");
