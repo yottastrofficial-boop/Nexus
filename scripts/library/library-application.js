@@ -529,7 +529,14 @@ export function createLibraryApplicationClass({
         button.setAttribute("aria-pressed", String(active));
       });
 
-      this._collapsedLibraryFolders ??= new Set(normalizeLibraryPreferences(this._getPreferences()).collapsedFolders);
+      const initialLibraryPreferences = normalizeLibraryPreferences(this._getPreferences());
+      if (!Array.isArray(this._state.collapsedFolderIds)) this._state.collapsedFolderIds = [...initialLibraryPreferences.collapsedFolders];
+      this._collapsedLibraryFolders = new Set(this._state.collapsedFolderIds);
+      this._tabManager.setActiveState(this._state);
+      const syncCollapsedFolderState = () => {
+        this._state.collapsedFolderIds = [...this._collapsedLibraryFolders];
+        this._tabManager.setActiveState(this._state);
+      };
       const refreshFolders = () => {
         const nav = root.querySelector("[data-library-app-folders]");
         if (!nav) return;
@@ -918,6 +925,9 @@ export function createLibraryApplicationClass({
         tabStrip.append(add);
       };
       const syncControlsFromState = () => {
+        this._collapsedLibraryFolders = new Set(Array.isArray(this._state.collapsedFolderIds)
+          ? this._state.collapsedFolderIds
+          : normalizeLibraryPreferences(this._getPreferences()).collapsedFolders);
         const values = [
           ["[data-library-search]", this._state.query],
           ["[data-library-tag]", this._state.tag],
@@ -1012,7 +1022,7 @@ export function createLibraryApplicationClass({
       // move any supported resource into any personal or canonical folder.
       const render = async () => {
         this._tabManager.setActiveState(this._state);
-        this._tabManager.recordNavigation(currentLocation());
+        this._tabManager.recordNavigation(currentLocation(), this._state);
         renderChrome();
         const explorerState = {
           ...this._state,
@@ -1023,17 +1033,23 @@ export function createLibraryApplicationClass({
         updateCommandbar();
         return result;
       };
-      const applyHistoryLocation = async location => {
+      const applyHistoryLocation = async (location, state = null) => {
         if (!location) return;
-        this._state.smartView = location.smartView;
-        this._state.folder = location.folder;
-        this._state.collectionId = location.collectionId;
+        if (state && typeof state === "object") this._state = { ...state };
+        else {
+          this._state.smartView = location.smartView;
+          this._state.folder = location.folder;
+          this._state.collectionId = location.collectionId;
+        }
+        this._tabManager.setActiveState(this._state);
         syncControlsFromState();
         refreshFolders(); refreshCollections(); refreshShortcuts();
         await render();
       };
-      root.querySelector("[data-library-history-back]")?.addEventListener("click", () => applyHistoryLocation(this._tabManager.back()));
-      root.querySelector("[data-library-history-forward]")?.addEventListener("click", () => applyHistoryLocation(this._tabManager.forward()));
+      root.querySelector("[data-library-history-back]")?.addEventListener("click", () =>
+        applyHistoryLocation(this._tabManager.back(), this._tabManager.getHistoryState()));
+      root.querySelector("[data-library-history-forward]")?.addEventListener("click", () =>
+        applyHistoryLocation(this._tabManager.forward(), this._tabManager.getHistoryState()));
       root.querySelector("[data-library-history-up]")?.addEventListener("click", async () => {
         const prefs = normalizeLibraryPreferences(this._getPreferences());
         const folder = prefs.folders.find(item => item.id === this._state.folder);
@@ -1422,6 +1438,7 @@ export function createLibraryApplicationClass({
           catch (error) { notify("warn", "Não foi possível salvar a navegação: " + error.message); return; }
           if (collapsed) this._collapsedLibraryFolders.add(id);
           else this._collapsedLibraryFolders.delete(id);
+          syncCollapsedFolderState();
           refreshFolders();
           return;
         }
@@ -1620,6 +1637,7 @@ export function createLibraryApplicationClass({
                 id: globalThis.foundry?.utils?.randomID?.(10), name, collection: folder.collection, parentId: folderId
               }).preferences);
               this._collapsedLibraryFolders.delete(folderId);
+              syncCollapsedFolderState();
               await savePreferences(current => setLibraryFolderCollapsed(current, folderId, false));
               refreshFolders(); await render();
             }},
@@ -2508,6 +2526,7 @@ export function createLibraryApplicationClass({
             return created.preferences;
           });
           if (parentId) this._collapsedLibraryFolders.delete(parentId);
+          syncCollapsedFolderState();
           this._state.folder = createdFolder.id;
           this._state.collectionId = "";
           this._state.smartView = "all";
