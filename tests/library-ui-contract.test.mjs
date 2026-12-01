@@ -481,3 +481,11 @@ assert.ok(styles.includes(".nexus-library-tab.is-drop-before::before") &&
   styles.includes(".nexus-library-tab.is-drop-after::after"),
   "Tab reordering must expose clear before/after drop indicators.");
 console.log("NEXUS Library tab reorder interaction contract: OK");
+
+
+assert.match(libraryApplication, /const uiController = new AbortController\(\);[\s\S]*?this\._libraryUiController = uiController;/,
+  "Each Library mount must retain its own AbortController rather than reading a controller that a newer render may replace.");
+assert.match(libraryApplication, /signal: uiController\.signal/);
+assert.match(libraryApplication, /if \(uiController\.signal\.aborted \|\| this\._libraryUiController !== uiController\) return;/,
+  "A superseded asynchronous Library mount must stop before attaching handlers to a newer render.");
+console.log("NEXUS Library stale render cancellation contract: OK");
