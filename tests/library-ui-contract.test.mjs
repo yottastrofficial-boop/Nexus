@@ -456,3 +456,14 @@ assert.ok(designSystem.includes("nexus-library-tab-detach") &&
   designSystem.includes("border-radius: 0 !important"),
   "Tab detach controls must be visible and selected tabs must not use the pill highlight.");
 console.log("NEXUS 1.0.0.172 Library interaction contracts: OK");
+
+assert.ok(libraryApplication.includes("Duplicar pasta") &&
+  libraryApplication.includes("Personalizar aparência") &&
+  libraryApplication.includes("Pasta ou compêndio"),
+  "Grid folder and empty-area context menus must expose the complete organization/import actions.");
+assert.doesNotMatch(libraryApplication, /confirmLibraryAction\("Excluir pasta"/,
+  "Folder deletion must not show a redundant confirmation dialog.");
+assert.doesNotMatch(libraryApplication, /confirmLibraryAction\(\s*"Excluir atalho"/,
+  "Shortcut removal must not show a redundant confirmation dialog.");
+assert.doesNotMatch(libraryApplication, /confirmLibraryAction\(\s*"Excluir ou remover itens selecionados"/,
+  "Library resource deletion must not show a redundant confirmation dialog.");
