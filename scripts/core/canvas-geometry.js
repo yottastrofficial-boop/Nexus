@@ -1,4 +1,27 @@
 /**
+ * Converts client pointer coordinates into the Canvas' logical pixel space,
+ * accounting for CSS zoom/transforms and the canvas border.
+ */
+export function getCanvasPointerPosition(event, canvas, layoutWidth = 800, layoutHeight = 800) {
+  const rect = canvas?.getBoundingClientRect?.();
+  if (!rect || rect.width <= 0 || rect.height <= 0) return { x: 0, y: 0 };
+  const offsetWidth = Math.max(1, Number(canvas.offsetWidth) || rect.width);
+  const offsetHeight = Math.max(1, Number(canvas.offsetHeight) || rect.height);
+  const displayScaleX = rect.width / offsetWidth;
+  const displayScaleY = rect.height / offsetHeight;
+  const contentWidth = Math.max(1, Number(canvas.clientWidth) || offsetWidth);
+  const contentHeight = Math.max(1, Number(canvas.clientHeight) || offsetHeight);
+  const x = (Number(event?.clientX ?? rect.left) - rect.left - (Number(canvas.clientLeft) || 0) * displayScaleX) *
+    (Math.max(1, Number(layoutWidth) || 800) / contentWidth);
+  const y = (Number(event?.clientY ?? rect.top) - rect.top - (Number(canvas.clientTop) || 0) * displayScaleY) *
+    (Math.max(1, Number(layoutHeight) || 800) / contentHeight);
+  return {
+    x: Math.max(0, Math.min(Math.max(1, Number(layoutWidth) || 800), x)),
+    y: Math.max(0, Math.min(Math.max(1, Number(layoutHeight) || 800), y))
+  };
+}
+
+/**
  * Geometry helpers shared by Canvas alignment and regression tests.
  * These functions operate on plain rectangles and have no Foundry dependencies.
  */
