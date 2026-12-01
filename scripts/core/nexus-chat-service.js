@@ -69,7 +69,7 @@ export function createNexusChatService({
       throw new Error("ChatMessage do Foundry não está disponível.");
     }
     const ChatMessageClass = globalThis.ChatMessage ?? gameRef.messages.documentClass;
-    const data = { content: rendered, speaker: speaker ?? (context.actor ? ChatMessageClass.getSpeaker({ actor: context.actor }) : ChatMessageClass.getSpeaker()), type: CONST?.CHAT_MESSAGE_TYPES?.OTHER ?? 0 };
+    const data = { content: rendered, speaker: speaker ?? (context.actor ? ChatMessageClass.getSpeaker({ actor: context.actor }) : ChatMessageClass.getSpeaker()), type: globalThis.CONST?.CHAT_MESSAGE_TYPES?.OTHER ?? 0 };
     if (flavor) data.flavor = escapeHtml(flavor);
     if (Array.isArray(whisper) && whisper.length) data.whisper = whisper;
     data.flags ??= {};
@@ -147,7 +147,7 @@ export function createNexusChatService({
   on("renderChatMessageHTML", (_message, html) => { void hydrate(html); });
   on("renderChatMessage", (_message, html) => { void hydrate(html); });
   on("updateActor", () => {
-    for (const node of document.querySelectorAll("[data-nexus-live-uuid]")) {
+    for (const node of globalThis.document?.querySelectorAll?.("[data-nexus-live-uuid]") ?? [] {
       if (node.dataset.nexusLiveUuid.startsWith("Actor.")) void hydrate(node.closest(".chat-message") ?? node);
     }
   });
