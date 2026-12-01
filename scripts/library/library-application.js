@@ -254,6 +254,7 @@ export function createLibraryApplicationClass({
     }
     async _detachLibraryTabToWindow(tabId) {
       const tab = this._tabManager.getTabs().find(item => item.id === tabId);
+      if (this._tabManager.getActive()?.id === tabId) this._tabManager.setActiveState(this._state);
       const state = this._tabManager.getTabState(tabId);
       if (!tab || !state) return false;
       const position = this.position ?? this.options?.position ?? {};
