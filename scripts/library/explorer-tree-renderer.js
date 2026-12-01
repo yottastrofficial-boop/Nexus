@@ -162,7 +162,7 @@ export function handleExplorerTreeKeydown(event, container, { onSelect, onToggle
       if (row.hasAttribute("aria-expanded") && !expanded) onToggle?.(id, true);
       else if (expanded) {
         const groupId = row.getAttribute("aria-owns");
-        const group = groupId ? container.querySelector("#" + globalThis.CSS?.escape?.(groupId)) : null;
+        const group = groupId ? container.querySelector('[id="' + groupId + '"]') : null;
         focusRow(group?.querySelector("[data-library-folder-item]"));
       } else handled = false;
       break;
