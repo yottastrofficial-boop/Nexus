@@ -34,6 +34,8 @@ test("tabs não são montadas na alça de arraste nativa do Foundry", () => {
   assert.match(app, /Keep browser-like tabs inside the Library's own layout/);
   assert.match(app, /item\.append\(label, detach, close\)/);
   assert.match(app, /_detachingLibraryTabs/);
+  assert.match(app, /await newWindow\.detachWindow\(\)/,
+    "A new ApplicationV2 must be detached to create a separate browser window; render(force) alone stays in the current Foundry document.");
 });
 
 test("transferências entre janelas usam sincronização entre contextos", () => {
