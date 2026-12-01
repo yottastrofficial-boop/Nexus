@@ -443,3 +443,10 @@ assert.match(designSystem, /\.nexus-library-custom-folders,[\s\S]*?\.nexus-libra
 assert.match(designSystem, /\.nexus-library-folder-row[\s\S]*?flex: 0 0 auto !important/,
   "Folder rows must not compress vertically when the Library window becomes shorter.");
 console.log("NEXUS Library vertical navigation overflow contract: OK");
+
+
+assert.ok(libraryApplication.includes("const previousScrollTop = nav.scrollTop") &&
+  libraryApplication.includes("restoredFocus?.focus({ preventScroll: true })") &&
+  libraryApplication.includes("nav.scrollTop = previousScrollTop"),
+  "Refreshing the folder tree must preserve its scroll position and restore focus to the same folder control.");
+console.log("NEXUS Library tree navigation continuity contract: OK");
