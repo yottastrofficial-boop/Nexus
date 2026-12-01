@@ -79,3 +79,29 @@ test("limpa grupos órfãos e preserva janelas vazias válidas", () => {
   assert.equal(workspace.closeWindow("window-1"), true);
   assert.equal(workspace.getWindows().length, 0);
 });
+
+test("mantém guias fixadas antes das demais ao criar, reordenar e transferir", () => {
+  const workspace = makeWorkspace();
+  const pinnedA = workspace.createTab({ title: "Fixada A", pinned: true });
+  const regular = workspace.createTab({ title: "Normal" });
+  const pinnedB = workspace.createTab({ title: "Fixada B", pinned: true });
+  assert.deepEqual(workspace.getTabs("window-1").map(tab => tab.id), [pinnedA.id, pinnedB.id, regular.id]);
+  workspace.reorderTab(regular.id, 0);
+  assert.deepEqual(workspace.getTabs("window-1").map(tab => tab.id), [pinnedA.id, pinnedB.id, regular.id]);
+  workspace.reorderTab(pinnedB.id, 2);
+  assert.deepEqual(workspace.getTabs("window-1").map(tab => tab.id), [pinnedA.id, pinnedB.id, regular.id]);
+  const other = workspace.createWindow();
+  workspace.transferTab(pinnedA.id, other.id, 0);
+  assert.equal(workspace.getTabs(other.id)[0].pinned, true);
+});
+
+test("restaura a ordem visual das guias após reordenação e serialização", () => {
+  const workspace = makeWorkspace();
+  const a = workspace.createTab({ title: "A" });
+  const b = workspace.createTab({ title: "B" });
+  const c = workspace.createTab({ title: "C" });
+  workspace.reorderTab(c.id, 0);
+  const restored = makeWorkspace();
+  restored.restoreSession(workspace.serializeSession());
+  assert.deepEqual(restored.getTabs("window-1").map(tab => tab.id), [c.id, a.id, b.id]);
+});
