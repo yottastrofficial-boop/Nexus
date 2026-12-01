@@ -904,17 +904,13 @@ export function createLibraryApplicationClass({
           folder = folder.parentId ? prefs.folders.find(item => item.id === folder.parentId) : null;
         }
         const fullPath = ["Biblioteca", ...chain.map(item => item.name)].join(" / ");
-        if (chain.length >= 3) {
-          const omittedEnd = chain.length - 3;
-          addCrumb("…", { smartView: "all", folder: chain[omittedEnd].id, collectionId: "" }, false, fullPath);
-          chain.slice(-2).forEach((item, index) => addCrumb(item.name, { smartView: "all", folder: item.id, collectionId: "" }, index === 1, fullPath));
-        } else {
-          addCrumb("Biblioteca", rootLocation, !this._state.folder && this._state.smartView === "all", fullPath);
-          if (this._state.smartView !== "all") {
-            addCrumb(getTabTitle({ ...this._state, folder: "" }), { smartView: this._state.smartView, folder: "", collectionId: this._state.collectionId }, !this._state.folder, fullPath);
-          }
-          chain.forEach((item, index) => addCrumb(item.name, { smartView: "all", folder: item.id, collectionId: "" }, index === chain.length - 1, fullPath));
+        addCrumb("Biblioteca", rootLocation, !this._state.folder && this._state.smartView === "all", fullPath);
+        if (this._state.smartView !== "all") {
+          addCrumb(getTabTitle({ ...this._state, folder: "" }), { smartView: this._state.smartView, folder: "", collectionId: this._state.collectionId }, !this._state.folder, fullPath);
         }
+        chain.forEach((item, index) =>
+          addCrumb(item.name, { smartView: "all", folder: item.id, collectionId: "" }, index === chain.length - 1, fullPath)
+        );
       };
       tabStrip?.addEventListener("dragover", event => {
         const types = Array.from(event.dataTransfer?.types ?? []);
