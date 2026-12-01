@@ -278,8 +278,11 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
               (typeof parsed.uuid === "string" || typeof parsed.documentUuid === "string" || typeof parsed.id === "string") &&
               (typeof parsed.type === "string" || typeof parsed.documentName === "string" || typeof parsed.documentType === "string")) return parsed;
           } catch {}
-          const match = raw.trim().match(/^(Actor|Item|Scene|JournalEntry|Macro|Playlist|RollTable|Cards)\.([A-Za-z0-9_-]+)$/);
-          if (match) return { type: match[1], uuid: raw.trim(), id: match[2] };
+          const rawUuid = raw.trim();
+          const uuidParts = rawUuid.split(".");
+          if (uuidParts.length === 2 && ["Actor", "Item", "Scene", "JournalEntry", "Macro", "Playlist", "RollTable", "Cards"].includes(uuidParts[0]) && uuidParts[1]) {
+            return { type: uuidParts[0], uuid: rawUuid, id: uuidParts[1] };
+          }
         }
         return null;
       };
