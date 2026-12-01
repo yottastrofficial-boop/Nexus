@@ -443,3 +443,38 @@ console.log("Universal Library Resource Registry: OK");
   assert.ok(raceUser.libraryStore.collections.components.some(entry => entry.id === "component-race"),
     "A resource with a newly saved dependent must survive the stale delete request.");
 }
+
+
+// Duplicate actions must clone the latest resource snapshot, not a stale pre-queue copy.
+{
+  const duplicateStore = createEmptyNexusLibraryStore();
+  duplicateStore.collections.components.push({ id: "component-duplicate-race", name: "Nome original" });
+  const duplicateUser = {
+    libraryStore: duplicateStore,
+    getFlag(scope, key) {
+      if (scope !== "nexus") return undefined;
+      if (key === "libraryThemeFontReset155") return true;
+      if (key === "libraryStore") return this.libraryStore;
+      return undefined;
+    },
+    async setFlag(scope, key, value) {
+      if (scope === "nexus" && key === "libraryStore") this.libraryStore = value;
+      return value;
+    }
+  };
+  const duplicateProvider = createNexusLibraryProvider({ getUser: () => duplicateUser, catalog: { assets: [], themes: [] } });
+  let releaseWrite;
+  const writeGate = new Promise(resolve => { releaseWrite = resolve; });
+  const renameWrite = updateNexusLibraryStore(duplicateUser, async latest => {
+    await writeGate;
+    latest.collections.components.find(entry => entry.id === "component-duplicate-race").name = "Nome atualizado";
+    return latest;
+  });
+  const duplication = duplicateProvider.executeAction("duplicate", {
+    providerId: "nexus-library", collection: "components", id: "component-duplicate-race"
+  });
+  releaseWrite();
+  await renameWrite;
+  const duplicated = await duplication;
+  assert.equal(duplicated.entry.name, "Nome atualizado (cópia)");
+}
