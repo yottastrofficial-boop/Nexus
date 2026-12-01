@@ -4276,7 +4276,18 @@ html.nexus-design-system .nexus-library-operation-new-folder[hidden]{display:non
 
 
 /* 1.0.0.171 — Library Explorer polish and integrated operation footer. */
+html.nexus-design-system .nexus-library-application .nexus-library-section-panel {
+  display: grid !important;
+  grid-template-rows: minmax(0, 1fr) auto !important;
+  min-height: 0 !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-workspace {
+  grid-row: 1;
+  min-height: 0 !important;
+  height: auto !important;
+}
 html.nexus-design-system .nexus-library-application .nexus-library-operation-footer {
+  grid-row: 2;
   display: grid;
   grid-template-columns: minmax(180px, 1fr) minmax(160px, 280px) auto;
   align-items: end;
