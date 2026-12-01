@@ -910,6 +910,7 @@ export function createLibraryApplicationClass({
             syncControlsFromState();
             refreshFolders(); refreshCollections(); refreshShortcuts();
             await render();
+            tabStrip.querySelector('[aria-selected="true"]')?.focus();
           });
           const close = document.createElement("button");
           close.type = "button";
@@ -925,6 +926,7 @@ export function createLibraryApplicationClass({
             syncControlsFromState();
             refreshFolders(); refreshCollections(); refreshShortcuts();
             await render();
+            tabStrip.querySelector('[aria-selected="true"]')?.focus();
           });
           item.append(label, close);
           tabStrip.append(item);
@@ -942,6 +944,7 @@ export function createLibraryApplicationClass({
           syncControlsFromState();
           refreshFolders(); refreshCollections(); refreshShortcuts();
           await render();
+          tabStrip.querySelector('[aria-selected="true"]')?.focus();
         });
         tabStrip.append(add);
       };
@@ -1074,6 +1077,19 @@ export function createLibraryApplicationClass({
       });
       root.querySelector("[data-library-refresh]")?.addEventListener("click", () => render());
       tabStrip?.addEventListener("keydown", async event => {
+        const focusedTab = event.target instanceof Element ? event.target.closest('[role="tab"]') : null;
+        if (focusedTab && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
+          const tabButtons = [...tabStrip.querySelectorAll('[role="tab"]')];
+          const currentIndex = tabButtons.indexOf(focusedTab);
+          if (currentIndex < 0 || !tabButtons.length) return;
+          const nextIndex = event.key === "Home" ? 0
+            : event.key === "End" ? tabButtons.length - 1
+              : (currentIndex + (event.key === "ArrowRight" ? 1 : -1) + tabButtons.length) % tabButtons.length;
+          event.preventDefault();
+          tabButtons.forEach((button, index) => { button.tabIndex = index === nextIndex ? 0 : -1; });
+          tabButtons[nextIndex].focus();
+          return;
+        }
         if (!event.ctrlKey || !["Tab", "t", "T", "w", "W"].includes(event.key)) return;
         event.preventDefault();
         const tabs = this._tabManager.getTabs();
@@ -1105,7 +1121,7 @@ export function createLibraryApplicationClass({
           await render();
           tabStrip.querySelector('[aria-selected="true"]')?.focus();
         }
-      });
+      }, { signal: this._libraryUiController.signal });
       renderChrome();
       const notify = (method, message) => globalThis.ui?.notifications?.[method]?.(message);
       container.addEventListener("nexus-library-remove-shortcut", async event => {
