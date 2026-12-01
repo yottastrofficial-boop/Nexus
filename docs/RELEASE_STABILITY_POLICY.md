@@ -8,7 +8,9 @@ A 1.0.0.174 é preparada sobre o código restaurado da 1.0.0.171. As tags/releas
 - CI e empacotamento não substituem a validação visual/funcional no Foundry VTT 14 build 360. O checkpoint funcional só deve ser promovido após confirmação manual.
 
 
-A versão em preparação consolida a Biblioteca, o Estúdio de Aparência e a geometria do Canvas. Não será considerada publicada até CI, ZIP e asset da release serem confirmados pelo workflow oficial. A validação funcional no Foundry VTT 14.360 continua manual; o checkpoint funcional permanece em 1.0.0.70.
+## Estado histórico — 1.0.0.171 (base restaurada)
+
+A 1.0.0.171 possui release/tag histórica, mas foi restaurada como base da `main` depois das regressões observadas nas linhas 1.0.0.172 e 1.0.0.173. A versão publicada mais recente continua sendo 1.0.0.173; a nova candidata para `main` e manifesto é 1.0.0.174. A restauração da base não apaga nem reutiliza tags ou releases anteriores.
 
 ## Estado de distribuição — 1.0.0.170 (publicada)
 
