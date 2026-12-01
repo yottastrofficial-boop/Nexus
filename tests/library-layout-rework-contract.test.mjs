@@ -5,6 +5,9 @@ import { readFile } from "node:fs/promises";
 const template = await readFile(new URL("../templates/library/library.hbs", import.meta.url), "utf8");
 const styles = await readFile(new URL("../styles/nexus-universal-library.css", import.meta.url), "utf8");
 const app = await readFile(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
+const finalLayoutStart = styles.lastIndexOf("/* 1.0.0.173 — explicit outer shell");
+assert.ok(finalLayoutStart >= 0, "The final Library layout contract must be present in the universal stylesheet");
+const finalLayout = styles.slice(finalLayoutStart);
 
 test("a folha universal da Biblioteca define o shell em cinco linhas explícitas", () => {
   assert.match(styles, /\.nexus-library-panel\s*\{[\s\S]*?grid-template-rows:\s*auto auto auto auto minmax\(0,\s*1fr\)/);
