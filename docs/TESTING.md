@@ -164,7 +164,7 @@ Executar em mundo descartável, sessão GM, Foundry VTT 14 build 360. Não usar 
 **Gate:** CI aprovado não substitui estes testes no Foundry real. Registrar resultado, versão do Foundry/NEXUS e evidências de cada falha.
 
 
-## Biblioteca — abas, cabeçalho e ciclo de renderização (candidata 1.0.0.171)
+## Biblioteca — abas, cabeçalho e ciclo de renderização (1.0.0.174)
 
 Executar em Foundry VTT 14 build 360, com a janela em tamanho normal e reduzido.
 
