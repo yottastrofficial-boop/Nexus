@@ -1,6 +1,6 @@
-## Estado da versão — 1.0.0.174 (em preparação)
+## Estado da versão — 1.0.0.175 (candidata)
 
-A revisão estabiliza a Biblioteca sobre a base restaurada 1.0.0.171, corrige navegação, abas, ciclo de renderização, validação e concorrência. As releases históricas 1.0.0.172 e 1.0.0.173 são preservadas; a versão 1.0.0.174 será publicada somente após CI, pacote ZIP e asset confirmados. O teste funcional no Foundry VTT 14.360 continua manual. O checkpoint funcional permanece em 1.0.0.70.
+A revisão corrige a geometria de inserção e a prévia visual de arraste no Canvas usando as dimensões canônicas dos componentes, acrescenta prévia explícita para Custom Cards e remove blur/fundo glass apenas do painel flutuante esquerdo. A importação de Actors continua pendente de confirmação do sentido do fluxo afetado. CI e pacote são gates obrigatórios; o teste funcional no Foundry VTT 14.360 continua manual. O manifesto estável permanece na 1.0.0.174 até a publicação confirmada da 1.0.0.175.
 
 ## Estado histórico da base — 1.0.0.171 (restaurada)
 

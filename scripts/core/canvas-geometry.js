@@ -73,3 +73,36 @@ export function findBestAlignmentMatch(sources, targets, axis, tolerance = 7) {
   }
   return best;
 }
+
+
+/** Resolve canonical component dimensions with a safe legacy fallback. */
+export function getCanvasComponentDimensions(type, componentTypes = {}) {
+  const definition = componentTypes?.[String(type ?? "")] ?? {};
+  const dimension = value => {
+    const numeric = Number(value);
+    return Number.isFinite(numeric) && numeric > 0 ? numeric : 100;
+  };
+  return { w: dimension(definition.w), h: dimension(definition.h) };
+}
+
+/** Center a component on the pointer, then apply the same snap/clamp rules for preview and drop. */
+export function getCanvasDropRect(point = {}, layout = {}, definition = {}) {
+  const dimension = value => {
+    const numeric = Number(value);
+    return Number.isFinite(numeric) && numeric > 0 ? numeric : 100;
+  };
+  const w = dimension(definition.w), h = dimension(definition.h);
+  const positive = (value, fallback) => {
+    const numeric = Number(value);
+    return Number.isFinite(numeric) && numeric > 0 ? numeric : fallback;
+  };
+  const width = positive(layout.width, 800), height = positive(layout.height, 800);
+  const gridSize = positive(layout.gridSize ?? layout.grid, 20);
+  let x = (Number(point.x) || 0) - w / 2, y = (Number(point.y) || 0) - h / 2;
+  if (layout.snapEnabled === true || layout.snap === true) {
+    x = Math.round(x / gridSize) * gridSize;
+    y = Math.round(y / gridSize) * gridSize;
+  }
+  return { x: Math.min(Math.max(0, x), Math.max(0, width - w)),
+    y: Math.min(Math.max(0, y), Math.max(0, height - h)), w, h };
+}

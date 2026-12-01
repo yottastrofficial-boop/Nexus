@@ -369,7 +369,7 @@ remove legacy typography selects                  <label class="nexus-inspector-
                 {{else if (eq component.kind "resource-ring")}}
                   <div class="nexus-resource-ring" style="--nexus-resource-percent:{{component.percent}}%"><div class="nexus-resource-ring-values">{{#if (eq nexus.mode "config")}}<input type="number" data-system-path="{{component.path}}.value" value="{{component.value}}" aria-label="Valor atual de {{component.label}}"><span>/</span><input type="number" data-system-path="{{component.path}}.max" value="{{component.max}}" aria-label="Valor máximo de {{component.label}}">{{else}}<strong>{{component.value}}</strong><span>/</span><strong>{{component.max}}</strong>{{/if}}</div></div>
                 {{else if (eq component.kind "custom")}}
-                  {{#if component.hasContent}}<div class="nexus-custom-card-value">{{component.value}}</div>{{/if}}
+                  {{#if component.hasContent}}<div class="nexus-custom-card-value">{{component.value}}</div>{{else if (ne nexus.mode "play")}}<div class="nexus-custom-card-value is-placeholder">Conteúdo do card</div>{{/if}}
                 {{else if (eq component.kind "sheet-element")}}
                   <div class="nexus-sheet-element is-{{component.sheetVariant}}">
                     {{#if (eq component.sheetVariant "name")}}{{#if (eq nexus.mode "config")}}{{#if (ne component.updateSource false)}}<input class="nexus-config-inline-field" type="text" data-system-path="{{component.path}}" value="{{component.value}}" aria-label="Editar valor vinculado">{{else}}<strong>{{component.value}}</strong>{{/if}}{{else}}<strong>{{component.value}}</strong>{{/if}}

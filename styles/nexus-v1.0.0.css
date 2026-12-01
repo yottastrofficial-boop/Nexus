@@ -10052,3 +10052,20 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 
 .nexus-universal-card-media { display:block; width:100%; max-width:100%; max-height:100px; margin-top:3px; }
 .nexus-universal-card audio.nexus-universal-card-media { height:30px; }
+
+
+/* NEXUS 1.0.0.175 — drag preview uses the canonical component footprint. */
+.nexus-canvas .nexus-canvas-drag-preview {
+  z-index:2147483000 !important; opacity:.78 !important;
+  border:1px dashed var(--nexus-highlight-color,#78b7e8) !important;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 24%,transparent) !important;
+  pointer-events:none !important; transition:none !important;
+}
+.nexus-canvas-drag-preview .nexus-component-content { overflow:hidden !important; }
+.nexus-canvas-drag-preview .nexus-custom-card-value.is-placeholder { opacity:.58; font-style:italic; }
+
+/* Ordinary transparency only; the right rail is intentionally unchanged. */
+.nexus-floating-ui .nexus-floating-left {
+  background:transparent !important; backdrop-filter:none !important;
+  -webkit-backdrop-filter:none !important; box-shadow:none !important;
+}

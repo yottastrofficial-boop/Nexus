@@ -1,3 +1,13 @@
+## 1.0.0.175 — Correções de prévia e geometria do Canvas
+
+- Substitui dimensões fixas de 100 × 100 px pelas dimensões canônicas de cada tipo de componente ao inserir no Canvas.
+- Unifica o cálculo de posição, snapping e limites entre a prévia de arraste e a inserção definitiva.
+- Adiciona uma prévia visual tipada durante o arraste, incluindo representações específicas para barras, anéis de recurso e Custom Cards.
+- Mantém Custom Cards vazios visíveis como prévia de edição e apresenta seus rótulos/conteúdos no Inspector da Biblioteca.
+- Remove blur, backdrop-filter e sombra do painel flutuante esquerdo, preservando o painel direito e os demais elementos.
+- A importação de Actors permanece em diagnóstico até confirmar se a falha ocorre em Foundry → Biblioteca, Biblioteca → Foundry ou em ambos.
+- CI e validação do pacote são gates obrigatórios. A inspeção visual/funcional no Foundry VTT 14.360 permanece manual.
+
 ## 1.0.0.174 — Auditoria e estabilização da Biblioteca
 
 - Usa como base funcional exata a versão restaurada 1.0.0.171; as releases históricas 1.0.0.172 e 1.0.0.173 não são reutilizadas.

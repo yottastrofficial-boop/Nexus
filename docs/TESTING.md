@@ -180,3 +180,12 @@ Executar em Foundry VTT 14 build 360, com a janela em tamanho normal e reduzido.
 - [ ] Reduzir a altura da janela com muitas pastas abertas; confirmar que as linhas mantêm altura natural e somente a árvore rola.
 
 **Gate:** registrar resultado por caso e capturas dos defeitos visuais. CI aprovado não substitui a validação no Foundry real.
+
+
+## Regressões da candidata 1.0.0.175
+
+- Arrastar cada componente do painel para o Canvas: confirmar dimensões canônicas, centralização no cursor, snapping, limites e limpeza da prévia em drop/cancelamento.
+- Conferir que barras, anéis, Custom Cards, tokens e demais componentes exibem uma prévia compatível com o tipo real.
+- Abrir um Custom Card vazio e outro preenchido: confirmar o placeholder somente em modo de edição, rótulo opcional e conteúdo.
+- Conferir que somente o painel flutuante esquerdo perdeu blur/fundo glass; o painel direito deve permanecer inalterado.
+- Repetir a validação com zoom/escala do Canvas e com diferentes tamanhos de layout.

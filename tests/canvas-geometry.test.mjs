@@ -35,3 +35,21 @@ console.log("NEXUS canvas-geometry: testes aprovados.");
 
 assert.deepEqual(roundCanvasRect({ x: 12.49, y: -2.6, w: 799.7, h: 800.4 }), { x: 12, y: -3, w: 800, h: 800 });
 assert.deepEqual(roundCanvasRect({ x: 0, y: 0, w: 0, h: 0 }), { x: 0, y: 0, w: 1, h: 1 });
+
+
+import { getCanvasComponentDimensions, getCanvasDropRect } from "../scripts/core/canvas-geometry.js";
+
+assert.deepEqual(getCanvasComponentDimensions("pv-bar", { "pv-bar": { w: 250, h: 80 } }), { w: 250, h: 80 });
+assert.deepEqual(getCanvasComponentDimensions("unknown", {}), { w: 100, h: 100 });
+assert.deepEqual(
+  getCanvasDropRect({ x: 200, y: 100 }, { width: 800, height: 600 }, { w: 250, h: 80 }),
+  { x: 75, y: 60, w: 250, h: 80 }
+);
+assert.deepEqual(
+  getCanvasDropRect({ x: 200, y: 100 }, { width: 800, height: 600, snap: true, grid: 20 }, { w: 250, h: 80 }),
+  { x: 80, y: 60, w: 250, h: 80 }
+);
+assert.deepEqual(
+  getCanvasDropRect({ x: 799, y: 599 }, { width: 800, height: 600 }, { w: 250, h: 80 }),
+  { x: 550, y: 520, w: 250, h: 80 }
+);

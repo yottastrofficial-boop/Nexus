@@ -421,3 +421,26 @@ test("drag payload includes every selected resource and keeps the single-item co
   assert.equal(shortcutPayload.shortcutId, "shortcut-a",
     "Dragging a shortcut must preserve shortcut identity so drop moves the link, not the source resource.");
 });
+
+
+test("Custom Cards expose their custom heading and content in the Library preview model", () => {
+  const preview = getLibraryResourcePreviewModel(
+    { kind: "component", name: "Card salvo", reference: { collection: "components" } },
+    { kind: "component", type: "custom-card", settings: { customLabel: "Anotações", text: "Uma descrição de exemplo", showLabel: true } }
+  );
+  assert.equal(preview.kind, "component");
+  assert.equal(preview.preview.type, "custom-card");
+  assert.equal(preview.preview.label, "Anotações");
+  assert.equal(preview.preview.value, "Uma descrição de exemplo");
+  assert.equal(preview.preview.hasValue, true);
+  assert.equal(preview.preview.showLabel, true);
+});
+
+test("empty Custom Cards remain previewable without inventing content", () => {
+  const preview = getLibraryResourcePreviewModel(
+    { kind: "component", name: "Card vazio", reference: { collection: "components" } },
+    { kind: "component", type: "custom-card", settings: { customLabel: "Ficha", text: "", showLabel: false } }
+  );
+  assert.equal(preview.preview.hasValue, false);
+  assert.equal(preview.preview.showLabel, false);
+});

@@ -1906,3 +1906,16 @@ html.nexus-design-system .nexus-library-application .nexus-library-folder-row > 
 html.nexus-design-system .nexus-library-application .nexus-library-folder-toggle {
   flex-shrink: 0 !important;
 }
+
+
+/* NEXUS 1.0.0.175 — readable, card-shaped Custom Card previews in the Library. */
+html.nexus-design-system .nexus-library-custom-card-preview-value {
+  display:grid; place-items:center; width:100%; min-height:42px; padding:8px;
+  border:1px solid var(--nexus-ui-border); border-radius:5px;
+  color:var(--nexus-ui-text); background:var(--nexus-ui-field);
+  text-align:center; white-space:pre-wrap; overflow-wrap:anywhere;
+  font-size:10px; line-height:1.35;
+}
+html.nexus-design-system .nexus-library-custom-card-preview-value.is-placeholder {
+  border-style:dashed; color:var(--nexus-ui-muted); font-style:italic;
+}

@@ -694,10 +694,17 @@ export function getLibraryResourcePreviewModel(resource = {}, resolved = {}) {
     const sourcePreview = source
       ? getLibraryResourcePreviewModel({ kind: "media", reference: { collection: "media" } }, { path: source })
       : null;
+    const previewLabel = String(
+      (type === "custom-card" ? settings.customLabel ?? data.customLabel : undefined) ??
+      settings.label ?? settings.title ?? data.label ?? resource.name ?? type
+    ).slice(0, 80);
+    const previewValue = String(
+      settings.previewValue ?? settings.value ?? settings.text ?? data.previewValue ?? data.text ?? ""
+    ).slice(0, 80);
     const preview = {
-      type,
-      label: String(settings.label ?? settings.title ?? data.label ?? resource.name ?? type).slice(0, 80),
-      value: String(settings.previewValue ?? settings.value ?? settings.text ?? data.previewValue ?? "").slice(0, 80),
+      type, label: previewLabel, value: previewValue,
+      hasValue: previewValue.trim().length > 0,
+      showLabel: settings.showLabel !== false && data.showLabel !== false && !!previewLabel,
       current: Number(settings.previewCurrent ?? settings.current ?? 32),
       max: Number(settings.previewMax ?? settings.max ?? 40),
       source: sourcePreview?.mediaType === "image" ? sourcePreview.source : ""
@@ -1049,7 +1056,14 @@ function renderLibraryResourcePreview(resource, resolved) {
     const stage = makeElement("div", "nexus-library-component-preview");
     const surface = makeElement("div", "nexus-library-component-preview-surface");
     surface.dataset.componentType = type;
-    if (["resource-meter", "asset-meter", "pv", "sheet-resource"].includes(type)) {
+    if (type === "custom-card") {
+      if (preview.showLabel) surface.append(makeElement("div", "nexus-library-component-preview-heading", preview.label));
+      surface.append(makeElement(
+        "div",
+        "nexus-library-custom-card-preview-value" + (preview.hasValue ? "" : " is-placeholder"),
+        preview.hasValue ? preview.value : "Conteúdo do card"
+      ));
+    } else if (["resource-meter", "asset-meter", "pv", "sheet-resource"].includes(type)) {
       const heading = makeElement("div", "nexus-library-component-preview-heading");
       heading.append(makeElement("strong", "", preview.label), makeElement("small", "", "32 / 40"));
       const track = makeElement("span", "nexus-library-component-preview-track");
