@@ -272,7 +272,7 @@ export function createLibraryApplicationClass({
           const name = String(result?.name ?? "").trim();
           if (!name) return;
           const id = globalThis.foundry?.utils?.randomID?.(10) ?? "folder-" + Date.now();
-          await this._savePreferences(current => createLibraryFolder(current, { id, name, parentId: this._state.folder || "" }).preferences);
+          await this._savePreferences(current => createLibraryFolder(current, { id, name, parentId: op.selected || "" }).preferences);
           this._state.folder = id;
           op.selected = id;
           await this.render({ force: true });
