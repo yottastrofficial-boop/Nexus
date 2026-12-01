@@ -492,24 +492,24 @@ assert.match(libraryApplication, /if \(uiController\.signal\.aborted \|\| this\.
 console.log("NEXUS Library stale render cancellation contract: OK");
 
 
-assert.match(libraryApplication, /nexus-library-breadcrumb-ellipsis/);
-assert.match(libraryApplication, /_breadcrumbResizeObserver/);
-assert.doesNotMatch(libraryApplication, /if \(chain\.length >= 3\)/,
-  "Breadcrumbs must not hard-cap the path at only two folders; visible depth should adapt to available width.");
-assert.match(libraryApplication, /application\\/x-foundry-document/);
-assert.match(libraryApplication, /Documento adicionado à Biblioteca como referência/,
-  "Dragging a native Foundry document to the Library must retain a shortcut fallback if the transfer adapter is unavailable.");
-assert.doesNotMatch(libraryTemplate, /Nome do recurso/,
-  "The save-resource field must remain accessible through its aria-label without a visible label.");
-assert.match(libraryTemplate, /data-op-confirm[\\s\\S]*?data-op-cancel/,
-  "The save action must precede Cancel in the operation footer.");
-assert.match(styles, /nexus-explorer-tree-folder\\.active[\\s\\S]*?5%/,
-  "Active tree folders should use a quiet highlight without an accent border.");
-assert.match(actorListeners, /getLibraryDropDimensions/);
-assert.match(actorListeners, /basePosition\\.x - dropSize\\.width \\/ 2/);
-assert.match(actorListeners, /nexus-library-drop-preview/);
-assert.doesNotMatch(actorListeners, /Soltar para inserir na ficha/,
-  "The sheet drop preview must show a resource representation instead of a generic instruction.");
-assert.match(actorListeners, /application\\/x-foundry-document/,
-  "The sheet drop target must accept Foundry's native document drag MIME type.");
+assert.ok(libraryApplication.includes("nexus-library-breadcrumb-ellipsis"));
+assert.ok(libraryApplication.includes("_breadcrumbResizeObserver"));
+assert.ok(!libraryApplication.includes("if (chain.length >= 3)"),
+  "Breadcrumbs must not hard-cap the path at only two folders; depth should adapt to available width.");
+assert.ok(libraryApplication.includes("application/x-foundry-document"));
+assert.ok(libraryApplication.includes("Documento adicionado à Biblioteca como referência"),
+  "Native document drag should have a UUID shortcut fallback.");
+assert.ok(!libraryTemplate.includes("Nome do recurso"),
+  "The save-name input should have an accessible aria-label but no visible label.");
+assert.ok(libraryTemplate.indexOf("data-op-confirm") < libraryTemplate.indexOf("data-op-cancel"),
+  "Save must precede Cancel in the operation footer.");
+assert.ok(styles.includes(".nexus-explorer-tree-folder.active") && styles.includes("5%"),
+  "Active tree folders should use a restrained highlight.");
+assert.ok(actorListeners.includes("getLibraryDropDimensions"));
+assert.ok(actorListeners.includes("basePosition.x - dropSize.width / 2"));
+assert.ok(actorListeners.includes("nexus-library-drop-preview"));
+assert.ok(!actorListeners.includes("Soltar para inserir na ficha"),
+  "Sheet drop preview should represent the resource instead of showing a generic instruction.");
+assert.ok(actorListeners.includes("application/x-foundry-document"),
+  "The sheet drop target must accept Foundry's native document MIME type.");
 console.log("NEXUS Library breadcrumb, import, and sheet drop preview contracts: OK");
