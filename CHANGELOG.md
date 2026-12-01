@@ -1,3 +1,16 @@
+## 1.0.0.171 — Biblioteca integrada, aparência e precisão do Canvas
+
+- Unifica o navegador de destino e o salvamento na Biblioteca original: a operação passa a aparecer em um rodapé integrado, mantendo a mesma árvore, grid/lista, pesquisa, Inspector e navegação.
+- Corrige a seleção de destino por pasta e cria novas subpastas no destino selecionado; salvar/mover utiliza o identificador de pasta selecionado.
+- Permite excluir pastas padrão e pessoais pelo Grid/Lista e adiciona uma ação explícita para restaurar pastas padrão ausentes, preservando pastas pessoais.
+- Adiciona menu contextual de pasta no Grid/Lista, sincroniza a seleção de pasta com a barra de comandos e corrige a hierarquia da árvore lateral.
+- Comprime breadcrumbs ancestrais em “…” e mantém os segmentos próximos com nomes completos; remove bordas concorrentes da pesquisa.
+- Abre fluxos de importação/novo recurso em novas abas da Biblioteca e permite agrupar abas arrastando uma sobre a outra; Shift+arraste desagrupa.
+- Move as preferências de aparência individual para o Estúdio de Aparência, adiciona a seção Preferências e ajusta a janela inicial para 900 × 600 px.
+- Mantém o Canvas com área útil mínima de 800 × 800 px, remove padding de viewport, evita redução automática em janelas menores e arredonda geometria persistida para pixels inteiros.
+- Adiciona contratos de regressão para exclusão/restauração de pastas, abas agrupadas, preferências do Estúdio e geometria.
+- CI e validação automatizada são gates de publicação; teste funcional e visual no Foundry VTT 14.360 permanece manual.
+
 ## 1.0.0.170 — Correção do navegador de destino da Biblioteca
 
 - Atualiza o caminho exibido no Inspector ao selecionar outra pasta no navegador de destino.

@@ -343,7 +343,9 @@ test("installer registers authoritative world settings and per-user preferences"
   assert.equal(records.get("nexus.designWorldTheme").scope, "world");
   assert.equal(records.get("nexus.designWorldTheme").config, false);
   assert.equal(records.get("nexus.designAllowPlayerOverrides").scope, "world");
+  assert.equal(records.get("nexus.designAllowPlayerOverrides").config, false, "world appearance policy is edited in Design Studio");
   assert.equal(records.get("nexus.designUserMode").scope, "user");
+  assert.equal(records.get("nexus.designUserMode").config, false, "personal appearance preference is edited in Design Studio");
   assert.equal(records.get("nexus.designUserTheme").scope, "user");
   assert.equal(records.get("nexus.designUserTheme").config, false);
   assert.equal(records.get("nexus.designWorldProfile").scope, "world");

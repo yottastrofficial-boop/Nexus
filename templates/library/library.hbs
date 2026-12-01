@@ -68,6 +68,7 @@
         <div class="nexus-library-actions-popover">
           <strong>Backup e restauração</strong>
           <button type="button" data-library-integrity-check><i class="fa-solid fa-shield-check" aria-hidden="true"></i><span>Verificar integridade</span></button>
+          <button type="button" data-library-restore-default-folders><i class="fa-solid fa-folder-plus" aria-hidden="true"></i><span>Restaurar pastas padrão</span></button>
           <button type="button" data-library-backup-copy><i class="fa-solid fa-copy" aria-hidden="true"></i><span>Copiar backup</span></button>
           <button type="button" data-library-backup-export><i class="fa-solid fa-file-export" aria-hidden="true"></i><span>Exportar backup</span></button>
           <button type="button" data-library-backup-import-code><i class="fa-solid fa-code" aria-hidden="true"></i><span>Importar código</span></button>
@@ -132,6 +133,20 @@
           <div class="nexus-library-detail-placeholder"><p>Selecione um recurso para consultar seus detalhes.</p></div>
         </aside>
       </div>
+    <section class="nexus-library-operation-footer" data-library-operation-footer hidden aria-label="Operação da Biblioteca">
+      <div class="nexus-library-operation-summary">
+        <strong data-op-type>Destino da operação</strong>
+        <span>Destino selecionado: <span data-op-selected-path>Biblioteca</span></span>
+      </div>
+      <label data-op-name-wrap hidden>Nome do recurso
+        <input type="text" data-operation-name maxlength="80" autocomplete="off">
+      </label>
+      <div class="nexus-library-operation-actions">
+        <button type="button" data-op-new-folder>Nova pasta</button>
+        <button type="button" data-op-cancel>Cancelar</button>
+        <button type="button" data-op-confirm>Confirmar</button>
+      </div>
+    </section>
     </section>
   </div>
 </section>

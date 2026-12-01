@@ -180,7 +180,8 @@ export function createLibraryApplicationClass({
       this._libraryClipboard = null;
       this._closeLibraryContextMenu = null;
       this._libraryOperation = null;
-      this._operationOverlay = null;
+      this._operationFooterController = null;
+      this._librarySelectedFolderId = "";
     }
 
     setContext(context = {}) {
@@ -196,63 +197,103 @@ export function createLibraryApplicationClass({
     async _onRender(context, options) {
       await super._onRender(context, options);
       await this._mountExplorer();
+      if (this._libraryOperation) this._renderLibraryOperation();
     }
 
 
     async openOperation(options = {}) {
-      if (!this.element?.isConnected) await this.render({ force: true });
       if (this._libraryOperation) this._finishLibraryOperation(null);
       const prefs = normalizeLibraryPreferences(this._getPreferences());
       const ids = new Set(prefs.folders.filter(folder => !folder.collection).map(folder => folder.id));
       const initial = ids.has(String(options.initialFolderId ?? "")) ? String(options.initialFolderId) : "";
+      this._state.smartView = "all";
+      this._state.collectionId = "";
+      this._state.folder = initial;
+      this._librarySelectedFolderId = "";
       this.bringToFront?.();
       return new Promise((resolve, reject) => {
-        this._libraryOperation = { type: options.type === "save" ? "save" : "move", payload: options.payload,
-          componentTypes: options.componentTypes ?? NEXUS_COMPONENTS, name: String(options.initialName ?? ""),
-          current: initial, selected: initial, resolve, reject };
-        try { this._renderLibraryOperation(); } catch (error) { this._libraryOperation = null; reject(error); }
+        this._libraryOperation = {
+          type: options.type === "save" ? "save" : "move",
+          payload: options.payload,
+          componentTypes: options.componentTypes ?? NEXUS_COMPONENTS,
+          name: String(options.initialName ?? ""),
+          selected: initial,
+          resolve,
+          reject
+        };
+        Promise.resolve(this.render({ force: true })).then(() => this._renderLibraryOperation()).catch(error => {
+          this._libraryOperation = null;
+          reject(error);
+        });
       });
     }
     _finishLibraryOperation(value) {
-      const op = this._libraryOperation; if (!op) return;
-      this._libraryOperation = null; this._operationOverlay?.remove(); this._operationOverlay = null; op.resolve(value ?? null);
+      const op = this._libraryOperation;
+      if (!op) return;
+      this._libraryOperation = null;
+      this._operationFooterController?.abort();
+      const footer = this.element?.querySelector("[data-library-operation-footer]");
+      if (footer) footer.hidden = true;
+      this.element?.classList.remove("has-library-operation");
+      op.resolve(value ?? null);
     }
     _renderLibraryOperation() {
-      const op=this._libraryOperation;if(!op)return;
-      const oldName=this._operationOverlay?.querySelector("[data-operation-name]")?.value;if(typeof oldName==="string")op.name=oldName;
-      this._operationOverlay?.remove();
-      const host=this.element?.querySelector(".nexus-library-panel")??this.element;if(!host)throw new Error("A janela da Biblioteca não está disponível.");
-      const prefs=normalizeLibraryPreferences(this._getPreferences()),folders=prefs.folders.filter(x=>!x.collection),byId=new Map(folders.map(x=>[x.id,x]));
-      if(!byId.has(op.current))op.current="";if(!byId.has(op.selected))op.selected=op.current;
-      const path=id=>id?"Biblioteca / "+getLibraryFolderPath(prefs,id):"Biblioteca";
-      const ancestors=[];let current=byId.get(op.current),visited=new Set();
-      while(current&&!visited.has(current.id)&&ancestors.length<32){visited.add(current.id);ancestors.unshift(current);current=byId.get(current.parentId);}
-      const crumbs=[{id:"",name:"Biblioteca"},...ancestors];
-      const tree=folders.map(f=>{let depth=0,p=f.parentId,guard=0;while(p&&byId.has(p)&&guard++<12){depth++;p=byId.get(p).parentId;}return '<button type="button" data-op-tree="'+escapeLibraryHtml(f.id)+'" class="'+(f.id===op.current?'is-current ':'')+(f.id===op.selected?'is-selected':'')+'" style="padding-left:'+(8+depth*13)+'px"><i class="fa-regular fa-folder"></i>'+escapeLibraryHtml(f.name)+'</button>';}).join("");
-      const tiles=folders.filter(f=>(f.parentId||"")===op.current).map(f=>'<button type="button" data-op-tile="'+escapeLibraryHtml(f.id)+'" class="nexus-library-operation-folder'+(f.id===op.selected?' is-selected':'')+'"><i class="fa-regular fa-folder"></i><strong>'+escapeLibraryHtml(f.name)+'</strong></button>').join("")||'<p class="nexus-library-operation-empty">Esta pasta não contém subpastas.</p>';
-      const save=op.type==="save",items=Array.isArray(op.payload?.items)?op.payload.items:[],kind=[...new Set(items.map(x=>x?.kind==="group"?"Grupo":"Componente"))].join(" + ")||"Recurso";
-      const overlay=document.createElement("section");overlay.className="nexus-library-operation";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label",save?"Salvar na Biblioteca":"Escolher pasta de destino");
-      overlay.innerHTML='<header><div><small>Biblioteca NEXUS</small><h2>'+(save?'Salvar na Biblioteca':'Escolher pasta de destino')+'</h2><p>'+(save?'Escolha o destino e confirme o recurso.':'Selecione a pasta de destino.')+'</p></div><button type="button" data-op-cancel aria-label="Fechar">×</button></header>'+
-        '<div class="nexus-library-operation-browser"><aside class="nexus-library-operation-tree"><button type="button" data-op-root>Biblioteca</button>'+tree+'</aside><main>'+
-        '<nav class="nexus-library-operation-breadcrumbs">'+crumbs.map((x,i)=>(i?' › ':'')+'<button type="button" data-op-crumb="'+escapeLibraryHtml(x.id)+'">'+escapeLibraryHtml(x.name)+'</button>').join("")+'</nav>'+
-        '<div class="nexus-library-operation-toolbar"><span>Pastas</span><button type="button" data-op-new>＋ Nova pasta</button></div>'+
-        '<form class="nexus-library-operation-new-folder" data-op-new-form hidden><input data-op-new-name placeholder="Nome da nova pasta" maxlength="80"><button type="submit">Criar</button></form>'+
-        '<div class="nexus-library-operation-folder-grid">'+tiles+'</div></main><aside class="nexus-library-operation-inspector"><strong data-op-selected>'+
-        escapeLibraryHtml(byId.get(op.selected)?.name??"Biblioteca (raiz)")+'</strong><small data-op-selected-path>'+escapeLibraryHtml(path(op.selected))+'</small>'+
-        (save?'<hr><span>Tipo: '+escapeLibraryHtml(kind)+'</span><span>'+items.length+' recurso(s)</span>':'')+'</aside></div>'+
-        '<footer>'+(save?'<label>Nome do recurso<input data-operation-name maxlength="80" value="'+escapeLibraryHtml(op.name||"Seleção da ficha")+'"></label>':'<span>Destino: <span data-op-footer-path>'+escapeLibraryHtml(path(op.selected))+'</span></span>')+
-        '<div><button type="button" data-op-cancel>Cancelar</button><button type="button" data-op-confirm>'+(save?'Salvar':'Mover')+'</button></div></footer>';
-      host.append(overlay);this._operationOverlay=overlay;
-      const update=()=>{overlay.querySelectorAll("[data-op-selected]").forEach(x=>x.textContent=byId.get(op.selected)?.name??"Biblioteca (raiz)");overlay.querySelectorAll("[data-op-selected-path],[data-op-footer-path]").forEach(x=>x.textContent=path(op.selected));overlay.querySelectorAll("[data-op-tile]").forEach(x=>x.classList.toggle("is-selected",x.dataset.opTile===op.selected));};
-      const navigate=id=>{op.current=byId.has(id)?id:"";op.selected=op.current;this._renderLibraryOperation();};
-      overlay.querySelector("[data-op-root]")?.addEventListener("click",()=>navigate(""));
-      overlay.querySelectorAll("[data-op-tree],[data-op-crumb]").forEach(x=>x.addEventListener("click",()=>navigate(x.dataset.opTree??x.dataset.opCrumb)));
-      overlay.querySelectorAll("[data-op-tile]").forEach(x=>{x.addEventListener("click",()=>{op.selected=x.dataset.opTile;update();});x.addEventListener("dblclick",()=>navigate(x.dataset.opTile));});
-      overlay.querySelector("[data-op-new]")?.addEventListener("click",()=>{const form=overlay.querySelector("[data-op-new-form]");form.hidden=!form.hidden;form.querySelector("input")?.focus();});
-      overlay.querySelector("[data-op-new-form]")?.addEventListener("submit",async e=>{e.preventDefault();const name=String(overlay.querySelector("[data-op-new-name]")?.value??"").trim();if(!name)return;try{const id=globalThis.foundry?.utils?.randomID?.(10)??"folder-"+Date.now();await this._savePreferences(cur=>createLibraryFolder(cur,{id,name,parentId:op.current||""}).preferences);op.current=id;op.selected=id;this._renderLibraryOperation();}catch(error){globalThis.ui?.notifications?.warn?.(error.message);}});
-      overlay.querySelectorAll("[data-op-cancel]").forEach(x=>x.addEventListener("click",()=>this._finishLibraryOperation(null)));
-      overlay.querySelector("[data-op-confirm]")?.addEventListener("click",async()=>{if(!save){this._finishLibraryOperation(op.selected||"");return;}const name=String(overlay.querySelector("[data-operation-name]")?.value??"").trim();if(!name){overlay.querySelector("[data-operation-name]")?.focus();return;}try{const result=await saveSheetResourceToLibrary(op.payload,{user:globalThis.game?.user,componentTypes:op.componentTypes,folderId:op.selected||"",name,savePreferences:updater=>this._savePreferences(updater)});globalThis.ui?.notifications?.info?.(result.saved+" recurso(s) salvo(s) na Biblioteca.");this._finishLibraryOperation(result);}catch(error){globalThis.ui?.notifications?.warn?.("Não foi possível salvar: "+String(error?.message??error));}});
-      (save?overlay.querySelector("[data-operation-name]"):overlay.querySelector("[data-op-confirm]"))?.focus?.();
+      const op = this._libraryOperation;
+      const footer = this.element?.querySelector("[data-library-operation-footer]");
+      if (!footer) return;
+      this._operationFooterController?.abort();
+      this._operationFooterController = new AbortController();
+      const signal = this._operationFooterController.signal;
+      footer.hidden = !op;
+      this.element?.classList.toggle("has-library-operation", Boolean(op));
+      if (!op) return;
+      const preferences = normalizeLibraryPreferences(this._getPreferences());
+      const folders = preferences.folders.filter(folder => !folder.collection);
+      const validIds = new Set(folders.map(folder => folder.id));
+      if (!validIds.has(op.selected)) op.selected = this._state.folder || "";
+      const path = op.selected ? "Biblioteca / " + getLibraryFolderPath(preferences, op.selected) : "Biblioteca";
+      const save = op.type === "save";
+      const items = Array.isArray(op.payload?.items) ? op.payload.items : [];
+      const kinds = [...new Set(items.map(item => item?.kind === "group" ? "Grupo" : "Componente"))];
+      const nameWrap = footer.querySelector("[data-op-name-wrap]");
+      if (nameWrap) nameWrap.hidden = !save;
+      const nameInput = footer.querySelector("[data-operation-name]");
+      if (nameInput) nameInput.value = op.name || (items.length === 1 ? String(items[0]?.entry?.label ?? items[0]?.entry?.name ?? "") : "Seleção da ficha");
+      const pathNode = footer.querySelector("[data-op-selected-path]");
+      if (pathNode) { pathNode.textContent = path; pathNode.title = path; }
+      const typeNode = footer.querySelector("[data-op-type]");
+      if (typeNode) typeNode.textContent = save ? (kinds.join(" + ") || "Recurso") + " · " + items.length + " recurso(s)" : "Destino da operação";
+      const confirm = footer.querySelector("[data-op-confirm]");
+      if (confirm) confirm.textContent = save ? "Salvar" : "Mover";
+      nameInput?.addEventListener("input", () => { op.name = nameInput.value; }, { signal });
+      footer.querySelector("[data-op-cancel]")?.addEventListener("click", () => this._finishLibraryOperation(null), { signal });
+      footer.querySelector("[data-op-new-folder]")?.addEventListener("click", async () => {
+        try {
+          const result = await promptLibraryValue("Nova pasta de destino", [{ name: "name", label: "Nome da pasta", maxLength: 80 }]);
+          const name = String(result?.name ?? "").trim();
+          if (!name) return;
+          const id = globalThis.foundry?.utils?.randomID?.(10) ?? "folder-" + Date.now();
+          await this._savePreferences(current => createLibraryFolder(current, { id, name, parentId: op.selected || "" }).preferences);
+          this._state.folder = id;
+          op.selected = id;
+          await this.render({ force: true });
+          this._renderLibraryOperation();
+        } catch (error) { globalThis.ui?.notifications?.warn?.("Não foi possível criar a pasta: " + String(error?.message ?? error)); }
+      }, { signal });
+      confirm?.addEventListener("click", async () => {
+        if (!save) { this._finishLibraryOperation(op.selected || ""); return; }
+        const name = String(nameInput?.value ?? "").trim();
+        if (!name) { nameInput?.focus(); return; }
+        try {
+          const result = await saveSheetResourceToLibrary(op.payload, {
+            user: globalThis.game?.user, componentTypes: op.componentTypes, folderId: op.selected || "", name,
+            savePreferences: updater => this._savePreferences(updater)
+          });
+          globalThis.ui?.notifications?.info?.(result.saved + " recurso(s) salvo(s) na Biblioteca.");
+          this._finishLibraryOperation(result);
+        } catch (error) { globalThis.ui?.notifications?.warn?.("Não foi possível salvar: " + String(error?.message ?? error)); }
+      }, { signal });
+      (save ? nameInput : confirm)?.focus?.();
     }
 
     async _mountExplorer() {
@@ -304,14 +345,69 @@ export function createLibraryApplicationClass({
           this._state.smartView = "all";
           this._state.collectionId = "";
           this._state.folder = String(folderId ?? "");
+          this._librarySelectedFolderId = "";
+          if (this._libraryOperation) this._libraryOperation.selected = this._state.folder;
           syncControlsFromState();
           root.querySelectorAll("[data-library-smart-view]").forEach(item =>
             item.classList.toggle("active", item.dataset.librarySmartView === "all"));
           refreshFolders();
           refreshCollections();
           await render();
+          this._renderLibraryOperation();
         }
       });
+
+      container.addEventListener("nexus-library-folder-selected", event => {
+        this._librarySelectedFolderId = String(event.detail?.folderId ?? "");
+        if (this._libraryOperation) this._libraryOperation.selected = this._librarySelectedFolderId;
+        this._renderLibraryOperation();
+        updateCommandbar();
+      }, { signal: this._libraryUiController.signal });
+      container.addEventListener("nexus-library-folder-context", async event => {
+        const folderId = String(event.detail?.folderId ?? "");
+        const contextEvent = event.detail?.event;
+        const folder = normalizeLibraryPreferences(this._getPreferences()).folders.find(item => item.id === folderId);
+        if (!folder || !contextEvent) return;
+        this._librarySelectedFolderId = folderId;
+        updateCommandbar();
+        this._closeLibraryContextMenu?.();
+        this._closeLibraryContextMenu = showLibraryContextMenu(contextEvent, [
+          { label: "Abrir pasta", action: async () => {
+            this._state.smartView = "all"; this._state.collectionId = ""; this._state.folder = folderId;
+            this._librarySelectedFolderId = "";
+            if (this._libraryOperation) this._libraryOperation.selected = folderId;
+            refreshFolders(); refreshCollections(); refreshShortcuts();
+            await render(); this._renderLibraryOperation();
+          }},
+          { label: "Copiar caminho", action: () => copyLibraryText(getLibraryFolderPath(this._getPreferences(), folderId)) },
+          { separator: true },
+          { label: "Excluir pasta", danger: true, action: async () => {
+            const accepted = await confirmLibraryAction("Excluir pasta", "<p>Excluir a pasta e suas subpastas padrão? Recursos pessoais serão preservados e movidos para o nível superior disponível.</p>");
+            if (!accepted) return;
+            let descendants = new Set([folderId]);
+            await savePreferences(current => {
+              const latest = normalizeLibraryPreferences(current);
+              descendants = new Set([folderId]);
+              let changed = true;
+              while (changed) {
+                changed = false;
+                for (const item of latest.folders) if (item.parentId && descendants.has(item.parentId) && !descendants.has(item.id)) { descendants.add(item.id); changed = true; }
+              }
+              return removeLibraryFolder(latest, folderId, { allowDefault: true });
+            });
+            if (descendants.has(this._state.folder)) this._state.folder = "";
+            this._tabManager.clearFolderReferences(descendants);
+            this._librarySelectedFolderId = "";
+            refreshFolders(); refreshCollections(); refreshShortcuts();
+            await render(); updateCommandbar();
+          }},
+          { label: "Propriedades", action: () => showLibraryProperties("Propriedades da pasta", [
+            ["Nome", folder.name], ["Caminho", getLibraryFolderPath(this._getPreferences(), folderId)],
+            ["Pasta padrão", folder.isDefault ? "Sim" : "Não"],
+            ["Subpastas", normalizeLibraryPreferences(this._getPreferences()).folders.filter(item => item.parentId === folderId).length]
+          ])}
+        ]);
+      }, { signal: this._libraryUiController.signal });
 
       const search = root.querySelector("[data-library-search]");
       const searchClear = root.querySelector("[data-library-clear-search]");
@@ -451,7 +547,6 @@ export function createLibraryApplicationClass({
           row.className = "nexus-library-folder-row";
           row.dataset.libraryFolderDrop = folder.id;
           row.dataset.depth = String(Math.min(depth, 8));
-          row.style.setProperty("--nexus-library-folder-depth", String(Math.min(depth, 12)));
           row.draggable = true;
           const toggle = document.createElement("button");
           toggle.type = "button";
@@ -702,7 +797,7 @@ export function createLibraryApplicationClass({
       const renderBreadcrumbs = () => {
         if (!breadcrumbs) return;
         breadcrumbs.replaceChildren();
-        const addCrumb = (label, location, isLast = false) => {
+        const addCrumb = (label, location, isLast = false, title = label) => {
           if (breadcrumbs.childElementCount) {
             const separator = document.createElement("span");
             separator.className = "nexus-library-breadcrumb-separator";
@@ -717,32 +812,41 @@ export function createLibraryApplicationClass({
           textNode.textContent = label;
           button.append(textNode);
           button.dataset.libraryBreadcrumbType = location.folder ? "folder" : location.smartView || "library";
-          button.title = label;
+          button.title = title;
           button.disabled = isLast;
           button.addEventListener("click", async () => {
             this._state.smartView = location.smartView;
             this._state.folder = location.folder;
             this._state.collectionId = location.collectionId;
+            if (this._libraryOperation) this._libraryOperation.selected = location.folder;
             refreshFolders(); refreshCollections(); refreshShortcuts();
             await render();
+            this._renderLibraryOperation();
           });
           breadcrumbs.append(button);
         };
         const rootLocation = { smartView: "all", folder: "", collectionId: "" };
-        addCrumb("Biblioteca", rootLocation, !this._state.folder && this._state.smartView === "all");
-        if (this._state.smartView !== "all") {
-          addCrumb(getTabTitle({ ...this._state, folder: "" }), { smartView: this._state.smartView, folder: "", collectionId: this._state.collectionId }, !this._state.folder);
-        }
         const prefs = normalizeLibraryPreferences(this._getPreferences());
         const chain = [];
         let folder = prefs.folders.find(item => item.id === this._state.folder);
         const seen = new Set();
-        while (folder && !seen.has(folder.id)) {
+        while (folder && !seen.has(folder.id) && chain.length < 64) {
           seen.add(folder.id);
           chain.unshift(folder);
           folder = folder.parentId ? prefs.folders.find(item => item.id === folder.parentId) : null;
         }
-        chain.forEach((item, index) => addCrumb(item.name, { smartView: "all", folder: item.id, collectionId: "" }, index === chain.length - 1));
+        const fullPath = ["Biblioteca", ...chain.map(item => item.name)].join(" / ");
+        if (chain.length >= 3) {
+          const omittedEnd = chain.length - 3;
+          addCrumb("…", { smartView: "all", folder: chain[omittedEnd].id, collectionId: "" }, false, fullPath);
+          chain.slice(-2).forEach((item, index) => addCrumb(item.name, { smartView: "all", folder: item.id, collectionId: "" }, index === 1, fullPath));
+        } else {
+          addCrumb("Biblioteca", rootLocation, !this._state.folder && this._state.smartView === "all", fullPath);
+          if (this._state.smartView !== "all") {
+            addCrumb(getTabTitle({ ...this._state, folder: "" }), { smartView: this._state.smartView, folder: "", collectionId: this._state.collectionId }, !this._state.folder, fullPath);
+          }
+          chain.forEach((item, index) => addCrumb(item.name, { smartView: "all", folder: item.id, collectionId: "" }, index === chain.length - 1, fullPath));
+        }
       };
       const renderTabs = () => {
         if (!tabStrip) return;
@@ -750,7 +854,29 @@ export function createLibraryApplicationClass({
         for (const tab of this._tabManager.getTabs()) {
           const item = document.createElement("div");
           item.className = "nexus-library-tab";
+          item.dataset.libraryTabId = tab.id;
+          if (tab.groupId) item.dataset.libraryTabGroup = tab.groupId;
+          item.draggable = true;
           item.setAttribute("role", "presentation");
+          item.addEventListener("dragstart", event => {
+            if (event.target?.closest?.(".nexus-library-tab-close")) { event.preventDefault(); return; }
+            event.dataTransfer?.setData("application/x-nexus-library-tab", tab.id);
+            if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
+            item.classList.add("is-dragging");
+          });
+          item.addEventListener("dragend", () => item.classList.remove("is-dragging"));
+          item.addEventListener("dragover", event => {
+            const types = Array.from(event.dataTransfer?.types ?? []);
+            if (types.includes("application/x-nexus-library-tab")) event.preventDefault();
+          });
+          item.addEventListener("drop", event => {
+            const sourceId = event.dataTransfer?.getData("application/x-nexus-library-tab");
+            if (!sourceId || sourceId === tab.id) return;
+            event.preventDefault();
+            if (event.shiftKey) this._tabManager.ungroupTab(sourceId);
+            else this._tabManager.groupTabs(sourceId, tab.id);
+            renderTabs();
+          });
           const label = document.createElement("button");
           label.type = "button";
           label.className = "nexus-library-tab-label";
@@ -844,8 +970,10 @@ export function createLibraryApplicationClass({
         const selectedResource = selectedEntries.length > 0;
         const currentPreferences = normalizeLibraryPreferences(this._getPreferences());
         const currentFolder = currentPreferences.folders.find(item => item.id === this._state.folder);
-        const selectedFolder = !selectedResource && Boolean(currentFolder);
-        const canEditFolder = Boolean(selectedFolder && !currentFolder.isDefault);
+        const selectedFolderId = this._librarySelectedFolderId || currentFolder?.id || "";
+        const selectedFolderRecord = currentPreferences.folders.find(item => item.id === selectedFolderId);
+        const selectedFolder = !selectedResource && Boolean(selectedFolderRecord);
+        const canEditFolder = Boolean(selectedFolder && !selectedFolderRecord.isDefault);
         const canDeleteFolder = Boolean(selectedFolder);
         const canRenameResource = selectedEntries.length === 1 && (Boolean(selectedEntries[0]?.shortcutId) ||
           (selectedResources[0]?.providerId === "nexus-library" && Boolean(selectedResources[0]?.reference?.collection && selectedResources[0]?.reference?.id)));
@@ -864,7 +992,7 @@ export function createLibraryApplicationClass({
         }
         if (status) {
           status.textContent = selectedResource ? selectedResources.length + " recurso(s) selecionado(s)" + (selectedName ? ": " + selectedName : "")
-            : selectedFolder ? "Pasta: " + (normalizeLibraryPreferences(this._getPreferences()).folders.find(item => item.id === this._state.folder)?.name ?? "Pasta")
+            : selectedFolder ? "Pasta: " + (selectedFolderRecord?.name ?? "Pasta")
               : this._libraryClipboard ? "Item pronto para colar" : "Nenhum item selecionado";
         }
       };
@@ -1292,10 +1420,13 @@ export function createLibraryApplicationClass({
         this._state.smartView = "all";
         this._state.collectionId = "";
         this._state.folder = clear ? "" : folderButton.dataset.libraryFolder;
+        this._librarySelectedFolderId = "";
+        if (this._libraryOperation) this._libraryOperation.selected = this._state.folder;
         root.querySelectorAll("[data-library-smart-view]").forEach(item => item.classList.toggle("active", item.dataset.librarySmartView === "all"));
         refreshFolders();
         refreshCollections();
         await render();
+        this._renderLibraryOperation();
       });
       folderNav?.addEventListener("dragstart", event => {
         const row = event.target instanceof Element ? event.target.closest("[data-library-folder-drop]") : null;
@@ -1440,6 +1571,15 @@ export function createLibraryApplicationClass({
         }
       };
       root.querySelector("[data-library-integrity-check]")?.addEventListener("click", checkLibraryIntegrity);
+      root.querySelector("[data-library-restore-default-folders]")?.addEventListener("click", async () => {
+        try {
+          const before = normalizeLibraryPreferences(this._getPreferences()).folders.filter(folder => folder.isDefault).length;
+          await savePreferences(current => ensureLibraryDefaultFolders(current, { restoreMissing: true }));
+          const after = normalizeLibraryPreferences(this._getPreferences()).folders.filter(folder => folder.isDefault).length;
+          refreshFolders(); refreshCollections(); await render();
+          notify("info", Math.max(0, after - before) + " pasta(s) padrão restaurada(s).");
+        } catch (error) { notify("warn", "Não foi possível restaurar as pastas padrão: " + String(error?.message ?? error)); }
+      });
       root.querySelector("[data-library-app-folders]")?.addEventListener("contextmenu", event => {
         const target = event.target instanceof Element ? event.target : event.target?.parentElement;
         const button = target?.closest("[data-library-folder]");
@@ -1665,6 +1805,7 @@ export function createLibraryApplicationClass({
       });
       resourceContainer?.addEventListener("contextmenu", event => {
         const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+        if (target?.closest("[data-library-folder-entry]")) return;
         const card = target?.closest("[data-library-resource-key]");
         if (!card) {
           this._closeLibraryContextMenu?.();
@@ -1862,7 +2003,10 @@ export function createLibraryApplicationClass({
         ]);
       });
 
-      resourceContainer?.addEventListener("click", () => updateCommandbar());
+      resourceContainer?.addEventListener("click", event => {
+        if (!event.target?.closest?.("[data-library-folder-select]")) this._librarySelectedFolderId = "";
+        updateCommandbar();
+      });
       folderNav?.addEventListener("click", () => queueMicrotask(updateCommandbar));
 
       const selectedResourceCard = () => {
@@ -2008,8 +2152,8 @@ export function createLibraryApplicationClass({
             refreshShortcuts();
             await render();
             updateCommandbar();
-          } else if (this._state.folder && !selectedResourceCard()) {
-            const folderId = this._state.folder;
+          } else if ((this._librarySelectedFolderId || this._state.folder) && !selectedResourceCard()) {
+            const folderId = this._librarySelectedFolderId || this._state.folder;
             const currentFolder = normalizeLibraryPreferences(this._getPreferences()).folders.find(item => item.id === folderId);
             const accepted = await confirmLibraryAction("Excluir pasta", "<p>A pasta e suas subpastas serão removidas da organização. Os recursos continuarão na Biblioteca.</p>" + (currentFolder?.isDefault ? "<p><strong>Atenção:</strong> esta é uma pasta padrão importante do NEXUS. Ela poderá ser restaurada em Verificar integridade.</p>" : ""));
             if (!accepted) return;
@@ -2026,9 +2170,10 @@ export function createLibraryApplicationClass({
                   }
                 }
               }
-              return removeLibraryFolder(latest, folderId);
+              return removeLibraryFolder(latest, folderId, { allowDefault: true });
             });
             if (descendants.has(this._state.folder)) this._state.folder = "";
+            this._librarySelectedFolderId = "";
             this._tabManager.setActiveState(this._state);
             this._tabManager.clearFolderReferences(descendants);
             refreshFolders(); refreshBreadcrumbsAfterRename();
@@ -2143,6 +2288,17 @@ export function createLibraryApplicationClass({
           createToggle?.setAttribute("aria-expanded", "false");
           const action = button.dataset.libraryNewAction;
           try {
+            if (action === "foundry-import" || action === "asset") {
+              this._tabManager.setActiveState(this._state);
+              const tabState = { ...this._state, query: "" };
+              const next = this._tabManager.create(tabState, action === "foundry-import" ? "Importação" : "Novo asset");
+              this._state = next.state;
+              syncControlsFromState();
+              refreshFolders(); refreshCollections(); refreshShortcuts();
+              await render();
+              this._tabManager.renameActive(action === "foundry-import" ? "Importação" : "Novo asset");
+              renderTabs();
+            }
             if (action === "foundry-import") {
               const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
               if (typeof DialogV2?.input !== "function") throw new Error("O diálogo de importação do Foundry não está disponível.");

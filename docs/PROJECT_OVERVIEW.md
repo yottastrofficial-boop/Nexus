@@ -1,3 +1,7 @@
+## Estado da versão — 1.0.0.171 (candidata)
+
+A candidata integra o fluxo de destino à Biblioteca original, adiciona exclusão/restauração de pastas padrão, abas agrupáveis, preferências no Estúdio de Aparência e ajustes de precisão do Canvas. CI e pacote estão em validação; o teste funcional no Foundry VTT 14.360 continua manual. O checkpoint funcional permanece em 1.0.0.70.
+
 ## Estado da versão — 1.0.0.170 publicada
 
 A revisão corrige a atualização do caminho selecionado no Inspector do navegador visual de destino e conecta o formulário de nova pasta ao estilo dedicado. A CI passou (68/68 arquivos de teste), o pacote `nexus.zip` foi construído e a release/manifesto estável foram publicados e sincronizados: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.170. A validação funcional no Foundry VTT 14.360 permanece manual; o checkpoint funcional permanece em 1.0.0.70.

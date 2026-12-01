@@ -75,15 +75,15 @@ assert.doesNotThrow(() => new NexusDesignStudio(frozenCustomPrototypeOptions));
 assert.doesNotThrow(() => new NexusDesignStudio(inheritedFrozenSubmenuOptions));
 assert.doesNotThrow(() => new NexusDesignStudio(nonEnumerableFrozenOptions));
 const nonEnumerableInstance = new NexusDesignStudio(nonEnumerableFrozenOptions);
-assert.equal(nonEnumerableInstance.options.position.width, 1100, "The studio owns its window geometry and ignores submenu position.");
+assert.equal(nonEnumerableInstance.options.position.width, 900, "The studio owns its window geometry and ignores submenu position.");
 assert.equal(Object.isFrozen(nonEnumerableInstance.options.position), false);
 const inheritedInstance = new NexusDesignStudio(inheritedFrozenSubmenuOptions);
-assert.equal(inheritedInstance.options.position.width, 1100, "Inherited submenu options must not override studio defaults.");
+assert.equal(inheritedInstance.options.position.width, 900, "Inherited submenu options must not override studio defaults.");
 assert.equal(Object.isFrozen(inheritedInstance.options.position), false);
 const instance = new NexusDesignStudio(frozenMenuOptions);
 assert.equal(Object.isFrozen(instance.options.position), false);
 assert.equal(instance.options.position.minWidth, 200);
-assert.equal(instance.options.position.width, 1100, "Frozen submenu options are ignored entirely.");
+assert.equal(instance.options.position.width, 900, "Frozen submenu options are ignored entirely.");
 assert.equal(Object.isFrozen(instance.options.window), false);
 assert.notEqual(instance.options.window, frozenMenuOptions.window,
   "Nested submenu options must be deeply cloned before ApplicationV2 mutates them.");
@@ -94,7 +94,7 @@ assert.notEqual(firstDefaults.position, secondDefaults.position,
 assert.equal(Object.isFrozen(NexusDesignStudio.DEFAULT_OPTIONS.position), false);
 assert.equal(NexusDesignStudio.DEFAULT_OPTIONS.position.minWidth, undefined);
 assert.equal(NexusDesignStudio.DEFAULT_OPTIONS.position.minHeight, undefined);
-assert.equal(NexusDesignStudio.DEFAULT_OPTIONS.position.width, 1100);
-assert.equal(NexusDesignStudio.DEFAULT_OPTIONS.position.height, 760);
+assert.equal(NexusDesignStudio.DEFAULT_OPTIONS.position.width, 900);
+assert.equal(NexusDesignStudio.DEFAULT_OPTIONS.position.height, 600);
 delete globalThis.foundry;
 console.log("Design Studio accepts frozen Foundry submenu options.");

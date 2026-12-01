@@ -35,7 +35,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     const componentElements = [...canvas.querySelectorAll(".nexus-component")];
     const elements = () => componentElements;
     const rectOf = el => ({ x: parseFloat(el.style.left)||0, y: parseFloat(el.style.top)||0, w: parseFloat(el.style.width)||el.offsetWidth, h: parseFloat(el.style.height)||el.offsetHeight });
-    const clampBox = (b,l) => { b.w=Math.max(20,Math.min(b.w,l.width-b.x)); b.h=Math.max(20,Math.min(b.h,l.height-b.y)); b.x=clamp(b.x,0,l.width-b.w); b.y=clamp(b.y,0,l.height-b.h); return b; };
+    const clampBox = (b,l) => { b.x=Math.round(b.x); b.y=Math.round(b.y); b.w=Math.round(Math.max(20,Math.min(b.w,l.width-b.x))); b.h=Math.round(Math.max(20,Math.min(b.h,l.height-b.y))); b.x=Math.round(clamp(b.x,0,l.width-b.w)); b.y=Math.round(clamp(b.y,0,l.height-b.h)); return b; };
     const clearGuides = () => { if (guides) guides.replaceChildren(); };
     const drawGuides = lines => {
       if (!guides) return;

@@ -1,3 +1,14 @@
+## 1.0.0.171 — Biblioteca integrada, Estúdio e Canvas (candidata)
+
+- Operações de salvar/mover integradas ao rodapé da Biblioteca original, sem navegador duplicado; seleção de pasta atualiza o destino real.
+- Exclusão de pastas padrão e pessoais no Grid/Lista; restauração explícita das pastas padrão ausentes, sem sobrescrever conteúdo pessoal.
+- Menus contextuais de pasta no Grid/Lista, seleção de pasta sincronizada com comandos e árvore hierárquica com indentação não cumulativa.
+- Breadcrumbs com ancestrais compactados em “…” e nomes completos próximos; pesquisa com superfície única.
+- Fluxos de importação/novo recurso em abas da Biblioteca; abas agrupáveis por arrastar e desagrupáveis com Shift+arraste.
+- Preferências de aparência individual centralizadas no Estúdio de Aparência; janela inicial do Estúdio alinhada à Biblioteca (900 × 600 px).
+- Canvas com área útil mínima de 800 × 800 px, sem padding interno, rolagem em viewport menor e coordenadas/dimensões inteiras.
+- CI, pacote e release precisam ser aprovados. Teste visual/funcional no Foundry VTT 14.360 continua manual; checkpoint funcional não é promovido por CI.
+
 ## 1.0.0.170 — Correção do navegador de destino (publicada)
 
 - Corrige a atualização do caminho no Inspector quando outra pasta é selecionada.
