@@ -1994,3 +1994,8 @@ html.nexus-design-system .nexus-library-application .nexus-library-tab-detach:ho
   opacity: 1;
   background: var(--nexus-panel-hover, #35485f) !important;
 }
+
+html.nexus-design-system .nexus-library-application .nexus-library-tab[data-library-tab-group] .nexus-library-tab-label {
+  border-bottom-color: transparent !important;
+  box-shadow: none !important;
+}
