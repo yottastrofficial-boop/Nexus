@@ -1902,9 +1902,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-folder-row {
   flex: 0 0 auto !important;
   min-height: 23px;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-folder-row > .nexus-library-custom-folder {
-  flex-shrink: 0 !important;
-}
 html.nexus-design-system .nexus-library-application .nexus-library-folder-row > .nexus-library-custom-folder > i,
 html.nexus-design-system .nexus-library-application .nexus-library-folder-toggle {
   flex-shrink: 0 !important;
