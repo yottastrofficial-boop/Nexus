@@ -914,8 +914,10 @@ export function createLibraryApplicationClass({
         const selectedResource = selectedEntries.length > 0;
         const currentPreferences = normalizeLibraryPreferences(this._getPreferences());
         const currentFolder = currentPreferences.folders.find(item => item.id === this._state.folder);
-        const selectedFolder = !selectedResource && Boolean(currentFolder);
-        const canEditFolder = Boolean(selectedFolder && !currentFolder.isDefault);
+        const selectedFolderId = this._librarySelectedFolderId || currentFolder?.id || "";
+        const selectedFolderRecord = currentPreferences.folders.find(item => item.id === selectedFolderId);
+        const selectedFolder = !selectedResource && Boolean(selectedFolderRecord);
+        const canEditFolder = Boolean(selectedFolder && !selectedFolderRecord.isDefault);
         const canDeleteFolder = Boolean(selectedFolder);
         const canRenameResource = selectedEntries.length === 1 && (Boolean(selectedEntries[0]?.shortcutId) ||
           (selectedResources[0]?.providerId === "nexus-library" && Boolean(selectedResources[0]?.reference?.collection && selectedResources[0]?.reference?.id)));
@@ -934,7 +936,7 @@ export function createLibraryApplicationClass({
         }
         if (status) {
           status.textContent = selectedResource ? selectedResources.length + " recurso(s) selecionado(s)" + (selectedName ? ": " + selectedName : "")
-            : selectedFolder ? "Pasta: " + (normalizeLibraryPreferences(this._getPreferences()).folders.find(item => item.id === this._state.folder)?.name ?? "Pasta")
+            : selectedFolder ? "Pasta: " + (selectedFolderRecord?.name ?? "Pasta")
               : this._libraryClipboard ? "Item pronto para colar" : "Nenhum item selecionado";
         }
       };
@@ -1362,6 +1364,8 @@ export function createLibraryApplicationClass({
         this._state.smartView = "all";
         this._state.collectionId = "";
         this._state.folder = clear ? "" : folderButton.dataset.libraryFolder;
+        this._librarySelectedFolderId = "";
+        if (this._libraryOperation) this._libraryOperation.selected = this._state.folder;
         root.querySelectorAll("[data-library-smart-view]").forEach(item => item.classList.toggle("active", item.dataset.librarySmartView === "all"));
         refreshFolders();
         refreshCollections();
@@ -1932,7 +1936,10 @@ export function createLibraryApplicationClass({
         ]);
       });
 
-      resourceContainer?.addEventListener("click", () => updateCommandbar());
+      resourceContainer?.addEventListener("click", event => {
+        if (!event.target?.closest?.("[data-library-folder-select]")) this._librarySelectedFolderId = "";
+        updateCommandbar();
+      });
       folderNav?.addEventListener("click", () => queueMicrotask(updateCommandbar));
 
       const selectedResourceCard = () => {
@@ -2078,8 +2085,8 @@ export function createLibraryApplicationClass({
             refreshShortcuts();
             await render();
             updateCommandbar();
-          } else if (this._state.folder && !selectedResourceCard()) {
-            const folderId = this._state.folder;
+          } else if ((this._librarySelectedFolderId || this._state.folder) && !selectedResourceCard()) {
+            const folderId = this._librarySelectedFolderId || this._state.folder;
             const currentFolder = normalizeLibraryPreferences(this._getPreferences()).folders.find(item => item.id === folderId);
             const accepted = await confirmLibraryAction("Excluir pasta", "<p>A pasta e suas subpastas serão removidas da organização. Os recursos continuarão na Biblioteca.</p>" + (currentFolder?.isDefault ? "<p><strong>Atenção:</strong> esta é uma pasta padrão importante do NEXUS. Ela poderá ser restaurada em Verificar integridade.</p>" : ""));
             if (!accepted) return;
@@ -2096,9 +2103,10 @@ export function createLibraryApplicationClass({
                   }
                 }
               }
-              return removeLibraryFolder(latest, folderId);
+              return removeLibraryFolder(latest, folderId, { allowDefault: true });
             });
             if (descendants.has(this._state.folder)) this._state.folder = "";
+            this._librarySelectedFolderId = "";
             this._tabManager.setActiveState(this._state);
             this._tabManager.clearFolderReferences(descendants);
             refreshFolders(); refreshBreadcrumbsAfterRename();
