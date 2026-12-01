@@ -96,3 +96,33 @@ Uma guia tem um único proprietário. Transferir significa mudar sua propriedade
 - Testes unitários novos cobrem invariantes da árvore, gerenciador genérico e adapter da Biblioteca.
 
 **Limitação desta entrega:** múltiplas janelas ainda não foram conectadas à interface ApplicationV2; Pop-Out, sincronização cross-window e restauração após reinício exigem implementação e validação próprias. A interface atual continua sendo uma única janela da Biblioteca.
+
+
+## 8. Avanços posteriores na mesma branch
+
+- Tree renderer extraído para `scripts/library/explorer-tree-renderer.js`, com roles ARIA, hierarquia, foco restaurado, scroll preservado e teclado.
+- Expansão da árvore movida para `collapsedFolderIds` no estado de cada guia; a preferência global permanece como valor inicial para novas guias.
+- Histórico do adapter agora mantém snapshots completos de navegação, além da localização compatível com a API antiga.
+- Adicionado `scripts/core/explorer-selection-model.js` e integrado ao catálogo; seleção múltipla, intervalo, Ctrl/toggle e retenção de itens visíveis usam chaves estáveis.
+- Seleção de recursos é salva no estado da guia e restaurada ao alternar guias.
+- Adicionado `scripts/core/workspace-session-manager.js`: persistência por usuário Foundry, separação por módulo, limite de tamanho e fila de gravação compartilhada por usuário.
+- Adicionado `scripts/core/workspace-window-coordinator.js`: coordenação genérica de aplicações host, transferência, destaque, reanexação, junção e recuperação quando uma janela fecha.
+- O adapter da Biblioteca aceita um Workspace compartilhado e janelas independentes.
+- A ApplicationV2 da Biblioteca passou a usar o Workspace compartilhado, restaurar sessões e criar instâncias para janelas restauradas.
+- Guias agora têm ações de contexto para destacar/mover e suportam drag-and-drop entre barras de guias. Drag-out solicita uma janela ApplicationV2 destacada.
+- A integração usa os métodos públicos `ApplicationV2.detachWindow()` e `attachWindow()` documentados para Foundry V14; a validação em runtime ainda está pendente.
+
+## 9. Auditoria adicional da cascata CSS
+
+Uma análise estática simples de `nexus-universal-library.css` identificou múltiplas regras para os mesmos seletores. Há poucos blocos exatamente duplicados, mas muitos seletores reaparecem com declarações diferentes. Isso sugere uma cascata de evolução/override, não uma lista de duplicatas que possa ser apagada mecanicamente.
+
+**Decisão:** não remover blocos CSS em massa. A próxima limpeza deve comparar propriedades e condições (media queries, estados, escopo) e migrar por componente, com screenshots/testes de regressão no Foundry. A nova regra de foco da árvore foi adicionada de forma escopada.
+
+## 10. Estado atualizado
+
+- **Etapa 0 — Auditoria:** parcialmente concluída. O inventário de flags legadas e a cascata CSS ainda precisam de rastreamento por consumidor/propriedade.
+- **Etapa 1 — Especificação:** primeira versão registrada em `docs/EXPLORER_V2_SPEC.md`.
+- **Etapa 2 — Tree System:** modelo, integração com preferências e renderer acessível implementados; validação manual no Foundry pendente.
+- **Etapa 3 — Explorer Core:** seleção extraída e integrada; Inspector, renderers Grid/List/Details, comandos e clipboard ainda precisam de separação adicional.
+- **Etapa 4 — Workspace Core:** manager, session store, coordinator, adapter multi-window e integração ApplicationV2 implementados em código; testes automatizados cobrem o modelo e coordinator, não substituem validação real do host.
+- **Etapas 5 e 6:** integração e validação final permanecem abertas. Não houve publicação de release.
