@@ -1,6 +1,7 @@
-**Versão 1.0.0.172 em preparação** corrige menus contextuais cortados, operações da Biblioteca, abas destacáveis, transferência entre janelas, preview de arraste e barras de recurso compactas. CI e validação do pacote ainda serão executadas; teste funcional no Foundry VTT 14.360 permanece manual.
+**Correção da Biblioteca 1.0.0.173 em revisão** reorganiza o layout para manter a árvore, o Grid/Lista e o Inspector em posições explícitas; o rodapé ocupa toda a largura inferior. Também corrige abas e sincronização de transferências entre janelas. CI e pacote aprovados (70/70 arquivos); teste visual/funcional no Foundry VTT 14.360 ainda precisa ser realizado antes da publicação.
 
-**Versão estável publicada: 1.0.0.171.** A 1.0.0.172 está em preparação; o manifesto estável permanece na 1.0.0.171 até a publicação oficial.
+**Versão estável publicada: 1.0.0.172.** [Release oficial](https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.172). A 1.0.0.173 está em revisão; o manifesto estável permanece em 1.0.0.172 até validação funcional.
+
 
 A atualização integra documentos suportados e recursos da ficha entre Biblioteca, ficha e sidebar por adaptadores tipados, com Cartões Universais para referências e recursos sem inserção nativa. A validação funcional no Foundry VTT 14.360 continua sendo um gate manual e não é inferida a partir do CI.
 
