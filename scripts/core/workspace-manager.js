@@ -65,8 +65,8 @@ export function createWorkspaceManager({
       tabIds: [...window.tabIds],
       activeTabId: window.activeTabId
     })),
-    getTabs: (windowId = "") => tabs
-      .filter(tab => !windowId || tab.windowId === clean(windowId))
+    getTabs: (windowId = "") => (windowId ? [getWindow(windowId)].filter(Boolean) : windows)
+      .flatMap(window => window.tabIds.map(id => getTab(id)).filter(Boolean))
       .map(tab => ({
         id: tab.id, type: tab.type, title: tab.title, windowId: tab.windowId,
         pinned: tab.pinned, groupId: tab.groupId, active: getWindow(tab.windowId)?.activeTabId === tab.id
@@ -158,9 +158,9 @@ export function createWorkspaceManager({
       const wasActive = source.activeTabId === tab.id;
       if (wasActive) source.activeTabId = source.tabIds[Math.max(0, sourceIndex - 1)] ?? source.tabIds[0] ?? null;
       tab.windowId = target.id;
-      const index = targetIndex === undefined
-        ? target.tabIds.length
-        : clampIndex(targetIndex, target.tabIds.length);
+      const pinnedCount = target.tabIds.filter(tabId => getTab(tabId)?.pinned).length;
+      let index = targetIndex === undefined ? target.tabIds.length : clampIndex(targetIndex, target.tabIds.length);
+      index = tab.pinned ? Math.min(index, pinnedCount) : Math.max(index, pinnedCount);
       target.tabIds.splice(index, 0, tab.id);
       if (!target.activeTabId || target === source || wasActive) target.activeTabId = tab.id;
       activeWindowId = target.id;
@@ -189,7 +189,7 @@ export function createWorkspaceManager({
         type: source.type,
         title: title ?? source.title + " (cópia)",
         state: source.state,
-        pinned: false,
+        pinned: source.pinned,
         groupId: source.groupId
       });
     },
@@ -200,7 +200,10 @@ export function createWorkspaceManager({
       const current = window.tabIds.indexOf(tab.id);
       if (current < 0) return false;
       window.tabIds.splice(current, 1);
-      window.tabIds.splice(clampIndex(targetIndex, window.tabIds.length), 0, tab.id);
+      const pinnedCount = window.tabIds.filter(tabId => getTab(tabId)?.pinned).length;
+      let index = clampIndex(targetIndex, window.tabIds.length);
+      index = tab.pinned ? Math.min(index, pinnedCount) : Math.max(index, pinnedCount);
+      window.tabIds.splice(index, 0, tab.id);
       return true;
     },
     closeTab(id) {
@@ -224,12 +227,10 @@ export function createWorkspaceManager({
       if (!source || !target || source.id === target.id) return false;
       const moving = [...source.tabIds];
       const sourceActive = source.activeTabId;
-      for (const tabId of moving) {
-        const tab = getTab(tabId);
-        if (tab) tab.windowId = target.id;
-      }
-      target.tabIds.push(...moving);
+      const targetActive = target.activeTabId;
+      for (const tabId of moving) api.moveTab(tabId, target.id);
       if (activateMoved && sourceActive && getTab(sourceActive)) target.activeTabId = sourceActive;
+      else if (targetActive && getTab(targetActive)) target.activeTabId = targetActive;
       ensureActive(target);
       windows.splice(windows.indexOf(source), 1);
       if (activeWindowId === source.id) activeWindowId = target.id;
