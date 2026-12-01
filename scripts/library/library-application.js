@@ -962,8 +962,10 @@ export function createLibraryApplicationClass({
             const outside = bounds && (event.clientX < bounds.left || event.clientX > bounds.right ||
               event.clientY < bounds.top || event.clientY > bounds.bottom);
             if (outside && runtime?.coordinator) {
-              void runtime.coordinator.detachTab(tab.id, { title: tab.title, detach: true }).catch(error =>
-                globalThis.ui?.notifications?.warn?.("Não foi possível destacar a guia: " + String(error?.message ?? error))
+              // Dragging a tab out of the Library creates an internal Foundry
+              // application window. Browser/native Pop-Out is an explicit action.
+              void runtime.coordinator.detachTab(tab.id, { title: tab.title, detach: false }).catch(error =>
+                globalThis.ui?.notifications?.warn?.("Não foi possível abrir a guia em uma nova janela do Foundry: " + String(error?.message ?? error))
               );
             }
           });
@@ -1045,7 +1047,40 @@ export function createLibraryApplicationClass({
             await render();
             tabStrip.querySelector('[aria-selected="true"]')?.focus();
           });
-          item.append(label, close);
+          const tabMenu = document.createElement("button");
+          tabMenu.type = "button";
+          tabMenu.className = "nexus-library-tab-menu";
+          tabMenu.setAttribute("aria-label", "Opções da aba " + tab.title);
+          tabMenu.setAttribute("aria-haspopup", "menu");
+          tabMenu.title = "Opções da aba";
+          tabMenu.innerHTML = '<i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>';
+          tabMenu.addEventListener("click", event => {
+            event.preventDefault();
+            event.stopPropagation();
+            const actions = [{
+              label: "Duplicar guia",
+              action: async () => {
+                this._tabManager.setActiveState(this._state);
+                const duplicate = this._tabManager.duplicate(tab.id);
+                if (duplicate) {
+                  this._state = duplicate.state;
+                  await render();
+                }
+              }
+            }];
+            const runtime = this._workspaceRuntime;
+            if (runtime?.coordinator) {
+              actions.unshift({
+                label: "Pop-Out",
+                action: async () => {
+                  await runtime.coordinator.detachTab(tab.id, { title: tab.title, detach: true });
+                }
+              });
+            }
+            this._closeLibraryContextMenu?.();
+            this._closeLibraryContextMenu = showLibraryContextMenu(event, actions);
+          });
+          item.append(label, tabMenu, close);
           item.addEventListener("contextmenu", event => {
             event.preventDefault();
             const runtime = this._workspaceRuntime;
@@ -1066,6 +1101,14 @@ export function createLibraryApplicationClass({
                 renderTabs();
               }
             }];
+            if (runtime?.coordinator) {
+              actions.unshift({
+                label: "Pop-Out",
+                action: async () => {
+                  await runtime.coordinator.detachTab(tab.id, { title: tab.title, detach: true });
+                }
+              });
+            }
             if (runtime?.coordinator) {
               const otherWindows = runtime.workspace.getWindows().filter(window => window.id !== this._workspaceWindowId);
               for (const window of otherWindows) {
@@ -1138,15 +1181,7 @@ export function createLibraryApplicationClass({
         windowMenuButton.addEventListener("click", event => {
           event.preventDefault();
           event.stopPropagation();
-          const actions = [{
-            label: "Pop-Out",
-            action: async () => {
-              if (typeof this.detachWindow !== "function") {
-                throw new Error("Esta janela não oferece o recurso nativo Pop-Out do Foundry.");
-              }
-              await this.detachWindow();
-            }
-          }];
+          const actions = [];
           if (this.element?.ownerDocument && this.element.ownerDocument !== globalThis.document &&
               this._workspaceRuntime?.coordinator) {
             actions.push({
