@@ -160,6 +160,11 @@ export function createLibraryTabManager(initialState = {}, {
       }
       return true;
     },
+    setPinned(id, pinned) {
+      const tab = workspace.getTab(id);
+      if (!tab || tab.windowId !== windowId) return false;
+      return workspace.setTabPinned(id, pinned);
+    },
     move(tabId, targetIndex) {
       const tab = getTab(tabId);
       return tab?.windowId === windowId ? workspace.reorderTab(tabId, targetIndex) : false;
