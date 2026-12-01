@@ -423,3 +423,17 @@ test("itens ocultos da Biblioteca são normalizados, limitados e preservados", (
   assert.deepEqual(normalized.hiddenResourceKeys, ["foundry-documents:Actor.a", "module-provider:asset-1"]);
   assert.equal(normalizeLibraryPreferences({ ...normalized, hiddenResourceKeys: ["x".repeat(161)] }).hiddenResourceKeys.length, 0);
 });
+
+
+test("preferências de versão futura são recusadas sem serem convertidas em preferências vazias", () => {
+  const future = {
+    ...createEmptyLibraryPreferences(),
+    schemaVersion: 6,
+    folders: [{ id: "future-folder", name: "Preservar" }],
+    favorites: ["foundry-documents:Actor.future"]
+  };
+  assert.throws(
+    () => normalizeLibraryPreferences(future),
+    /versão mais nova do NEXUS/
+  );
+});
