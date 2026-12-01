@@ -192,6 +192,146 @@ export function createNexusChatService({
     }
   };
 
+
+  const normalizeLibraryDropPayload = raw => {
+    let payload = raw;
+    if (typeof raw === "string") {
+      if (raw.length > 16384) throw new RangeError("O recurso arrastado é grande demais.");
+      try { payload = JSON.parse(raw); } catch { throw new TypeError("Dados de arrasto inválidos."); }
+    }
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw new TypeError("Dados de Biblioteca inválidos.");
+    const entries = Array.isArray(payload.resources) ? payload.resources : [payload];
+    if (!entries.length || entries.length > 12) throw new RangeError("Arraste de 1 a 12 recursos por vez.");
+    return entries.map(entry => {
+      if (!entry || typeof entry !== "object" || typeof entry.providerId !== "string" ||
+          typeof entry.collection !== "string" || typeof entry.entryId !== "string" ||
+          !entry.providerId || !entry.collection || !entry.entryId) {
+        throw new TypeError("O recurso não contém uma referência válida da Biblioteca.");
+      }
+      const sourceReference = entry.reference && typeof entry.reference === "object" ? entry.reference : {};
+      const reference = {
+        ...sourceReference,
+        providerId: entry.providerId,
+        collection: entry.collection,
+        id: entry.entryId
+      };
+      return { ...entry, id: entry.entryId, reference };
+    });
+  };
+
+  const installComposer = () => {
+    const installed = new WeakSet();
+    on("renderChatLog", (application, html) => {
+      const root = toRoot(html) ?? toRoot(application?.element);
+      if (!root || installed.has(root)) return;
+      installed.add(root);
+      const form = root.querySelector("#chat-form, .chat-form, form");
+      if (!form) return;
+      const controller = new AbortController();
+      cleanup.push(() => controller.abort());
+      const signal = controller.signal;
+      const toolbar = document.createElement("div");
+      toolbar.className = "nexus-chat-composer-toolbar";
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "nexus-chat-composer-toggle";
+      toggle.textContent = "NEXUS";
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.setAttribute("aria-label", "Abrir compositor NEXUS");
+      const hint = document.createElement("span");
+      hint.className = "nexus-chat-composer-hint";
+      hint.textContent = "Arraste recursos da Biblioteca para o chat";
+      toolbar.append(toggle, hint);
+      const panel = document.createElement("section");
+      panel.className = "nexus-chat-composer-panel";
+      panel.hidden = true;
+      const title = document.createElement("label");
+      title.textContent = "Mensagem NEXUS";
+      const textarea = document.createElement("textarea");
+      textarea.rows = 3;
+      textarea.maxLength = MAX_CHAT_CONTENT;
+      textarea.placeholder = "Escreva uma mensagem ou use {{self.actor.name}} e {{self.actor.system...}}";
+      textarea.setAttribute("aria-label", "Conteúdo da mensagem NEXUS");
+      const controls = document.createElement("div");
+      controls.className = "nexus-chat-composer-actions";
+      const insert = document.createElement("button");
+      insert.type = "button";
+      insert.textContent = "Inserir expressão";
+      const mode = document.createElement("select");
+      mode.setAttribute("aria-label", "Modo de envio dos recursos");
+      for (const [value, label] of [["snapshot", "Enviar recurso como cópia"], ["reference", "Enviar referência"]]) {
+        const option = document.createElement("option");
+        option.value = value; option.textContent = label; mode.append(option);
+      }
+      const sendButton = document.createElement("button");
+      sendButton.type = "button";
+      sendButton.className = "nexus-chat-composer-send";
+      sendButton.textContent = "Enviar";
+      controls.append(insert, mode, sendButton);
+      panel.append(title, textarea, controls);
+      form.append(toolbar, panel);
+      toggle.addEventListener("click", () => {
+        panel.hidden = !panel.hidden;
+        toggle.setAttribute("aria-expanded", String(!panel.hidden));
+        if (!panel.hidden) textarea.focus();
+      }, { signal });
+      insert.addEventListener("click", () => {
+        const snippet = "{{self.actor.name}}";
+        const start = textarea.selectionStart ?? textarea.value.length;
+        const end = textarea.selectionEnd ?? start;
+        textarea.setRangeText(snippet, start, end, "end");
+        textarea.focus();
+      }, { signal });
+      sendButton.addEventListener("click", async () => {
+        const message = textarea.value.trim();
+        if (!message) { textarea.focus(); return; }
+        const actor = globalThis.canvas?.tokens?.controlled?.[0]?.actor ?? gameRef?.user?.character ?? null;
+        try {
+          await send({ content: message, context: createContext({ actor }) });
+          textarea.value = "";
+          panel.hidden = true;
+          toggle.setAttribute("aria-expanded", "false");
+        } catch (error) {
+          globalThis.ui?.notifications?.warn?.("Não foi possível enviar a mensagem NEXUS: " + String(error?.message ?? error));
+        }
+      }, { signal });
+
+      const dropSurface = root.querySelector("#chat-log, .chat-log") ?? root;
+      dropSurface.addEventListener("dragover", event => {
+        if (!Array.from(event.dataTransfer?.types ?? []).includes("application/x-nexus-library-resource")) return;
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+        root.classList.add("nexus-chat-library-drop-active");
+      }, { signal });
+      dropSurface.addEventListener("dragleave", event => {
+        if (event.relatedTarget && dropSurface.contains(event.relatedTarget)) return;
+        root.classList.remove("nexus-chat-library-drop-active");
+      }, { signal });
+      dropSurface.addEventListener("drop", async event => {
+        const raw = event.dataTransfer?.getData?.("application/x-nexus-library-resource");
+        if (!raw) return;
+        event.preventDefault();
+        event.stopPropagation();
+        root.classList.remove("nexus-chat-library-drop-active");
+        try {
+          const entries = normalizeLibraryDropPayload(raw);
+          const actor = globalThis.canvas?.tokens?.controlled?.[0]?.actor ?? gameRef?.user?.character ?? null;
+          for (const entry of entries) {
+            await sendLibraryReference({
+              reference: entry.reference,
+              resource: entry,
+              mode: mode.value,
+              context: createContext({ actor })
+            });
+          }
+          globalThis.ui?.notifications?.info?.(entries.length === 1 ? "Recurso enviado ao chat." : entries.length + " recursos enviados ao chat.");
+        } catch (error) {
+          globalThis.ui?.notifications?.warn?.("Não foi possível enviar o recurso: " + String(error?.message ?? error));
+        }
+      }, { signal });
+    });
+  };
+
   const bindAudioControls = html => {
     const root = toRoot(html);
     if (!root || root.dataset.nexusAudioBound === "true") return;
@@ -213,6 +353,7 @@ export function createNexusChatService({
       }
     });
   };
+  installComposer();
   on("renderChatMessageHTML", (_message, html) => { void hydrate(html); bindAudioControls(html); });
   on("renderChatMessage", (_message, html) => { void hydrate(html); bindAudioControls(html); });
   on("updateActor", actor => {
