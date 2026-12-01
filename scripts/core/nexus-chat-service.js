@@ -22,6 +22,32 @@ function safeMediaSource(value) {
   return source.startsWith("/") || /^[\w.-]+(?:\/[\w.-]+)*\.[a-z0-9]{2,8}(?:[?#][^\s]*)?$/i.test(source) ? source : "";
 }
 
+export function normalizeNexusLibraryDropPayload(raw) {
+let payload = raw;
+    if (typeof raw === "string") {
+      if (raw.length > 16384) throw new RangeError("O recurso arrastado é grande demais.");
+      try { payload = JSON.parse(raw); } catch { throw new TypeError("Dados de arrasto inválidos."); }
+    }
+    if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw new TypeError("Dados de Biblioteca inválidos.");
+    const entries = Array.isArray(payload.resources) ? payload.resources : [payload];
+    if (!entries.length || entries.length > 12) throw new RangeError("Arraste de 1 a 12 recursos por vez.");
+    return entries.map(entry => {
+      if (!entry || typeof entry !== "object" || typeof entry.providerId !== "string" ||
+          typeof entry.collection !== "string" || typeof entry.entryId !== "string" ||
+          !entry.providerId || !entry.collection || !entry.entryId) {
+        throw new TypeError("O recurso não contém uma referência válida da Biblioteca.");
+      }
+      const sourceReference = entry.reference && typeof entry.reference === "object" ? entry.reference : {};
+      const reference = {
+        ...sourceReference,
+        providerId: entry.providerId,
+        collection: entry.collection,
+        id: entry.entryId
+      };
+      return { ...entry, id: entry.entryId, reference };
+    });
+}
+
 function safePropertyPath(path) {
   const value = String(path ?? "").trim();
   if (!value || value.length > 300 || value.split(".").some(part => !part || BLOCKED_PATH_PARTS.has(part) || part.startsWith("_"))) {
@@ -193,31 +219,7 @@ export function createNexusChatService({
   };
 
 
-  const normalizeLibraryDropPayload = raw => {
-    let payload = raw;
-    if (typeof raw === "string") {
-      if (raw.length > 16384) throw new RangeError("O recurso arrastado é grande demais.");
-      try { payload = JSON.parse(raw); } catch { throw new TypeError("Dados de arrasto inválidos."); }
-    }
-    if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw new TypeError("Dados de Biblioteca inválidos.");
-    const entries = Array.isArray(payload.resources) ? payload.resources : [payload];
-    if (!entries.length || entries.length > 12) throw new RangeError("Arraste de 1 a 12 recursos por vez.");
-    return entries.map(entry => {
-      if (!entry || typeof entry !== "object" || typeof entry.providerId !== "string" ||
-          typeof entry.collection !== "string" || typeof entry.entryId !== "string" ||
-          !entry.providerId || !entry.collection || !entry.entryId) {
-        throw new TypeError("O recurso não contém uma referência válida da Biblioteca.");
-      }
-      const sourceReference = entry.reference && typeof entry.reference === "object" ? entry.reference : {};
-      const reference = {
-        ...sourceReference,
-        providerId: entry.providerId,
-        collection: entry.collection,
-        id: entry.entryId
-      };
-      return { ...entry, id: entry.entryId, reference };
-    });
-  };
+  const normalizeLibraryDropPayload = normalizeNexusLibraryDropPayload;
 
   const installComposer = () => {
     const installed = new WeakSet();
