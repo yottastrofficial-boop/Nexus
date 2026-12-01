@@ -244,7 +244,7 @@ async function commitFoundryLibraryImport(preview, items, metadata, {
     try {
       const destination = previewById.get(String(item.sourceId ?? item.id));
       if (!destination) throw new Error("O destino deste documento não consta na prévia.");
-      const source = await documentBridge.resolve({ uuid: getSourceUuid(item) });
+      const source = await documentBridge.resolve({ uuid: String(item?.data?.uuid ?? item?.sourceId ?? item?.id ?? "") });
       if (!source || source.documentName !== item.data.documentName) throw new Error("O documento de origem mudou, não existe ou não está acessível.");
       let target = source;
       let targetUuid = String(source.uuid ?? "");
