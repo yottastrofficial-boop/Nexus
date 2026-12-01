@@ -1,6 +1,8 @@
-## Estado da versão — 1.0.0.176 (candidata)
+## Estado da versão — 1.0.0.176 (publicada)
 
-A revisão integra a Biblioteca ao Workspace Core: guias com estado independente, seleção/expansão/histórico por guia, múltiplas janelas ApplicationV2, transferência, destaque/reanexação e persistência de sessão por usuário. A restauração valida a propriedade das guias antes de aplicar o snapshot. A compatibilidade do Store e das flags legadas foi preservada. CI e pacote são gates obrigatórios; drag-out, detach/attach e restauração após reload ainda precisam de validação funcional no Foundry VTT 14.360. A versão estável anterior é 1.0.0.175.
+A release 1.0.0.176 integra a Biblioteca ao Workspace Core: guias com estado independente, seleção/expansão/histórico por guia, múltiplas janelas ApplicationV2, transferência, destaque/reanexação e persistência de sessão por usuário. A restauração valida a propriedade das guias antes de aplicar o snapshot. A compatibilidade do Store e das flags legadas foi preservada. CI: 297 testes aprovados, 0 falhas, 77/77 arquivos de teste e 90/90 arquivos JavaScript verificados; pacote e asset `nexus.zip` confirmados e manifesto sincronizado.
+
+Release: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.176. A validação funcional no Foundry VTT 14.360 permanece manual; drag-out, detach/attach, fechamento/recuperação e restauração após reload ainda precisam de teste no cliente real.
 ## Estado histórico da base — 1.0.0.171 (restaurada)
 
 A candidata integra o fluxo de destino à Biblioteca original, adiciona exclusão/restauração de pastas padrão, abas agrupáveis, preferências no Estúdio de Aparência e ajustes de precisão do Canvas. CI e pacote estão em validação; o teste funcional no Foundry VTT 14.360 continua manual. O checkpoint funcional permanece em 1.0.0.70.
