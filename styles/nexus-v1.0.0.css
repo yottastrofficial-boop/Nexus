@@ -10069,3 +10069,24 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   background:transparent !important; backdrop-filter:none !important;
   -webkit-backdrop-filter:none !important; box-shadow:none !important;
 }
+
+
+/* NEXUS Chat resource cards and client-side live references. */
+.nexus-chat-resource-card {
+  display:flex; flex-direction:column; gap:8px; max-width:100%;
+  padding:10px; border:1px solid var(--nexus-panel-border,#43566d);
+  border-radius:8px; background:var(--nexus-panel-bg,rgba(20,28,38,.72));
+}
+.nexus-chat-resource-card > header { font-size:1.05em; }
+.nexus-chat-resource-card > p { margin:0; white-space:pre-wrap; }
+.nexus-chat-resource-card audio,
+.nexus-chat-resource-card video { display:block; width:100%; max-width:100%; }
+.nexus-chat-resource-image { display:block; max-width:100%; max-height:360px; object-fit:contain; }
+.nexus-chat-live-value { display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.nexus-chat-live-value.is-progress { display:flex; flex-direction:column; align-items:stretch; gap:4px; min-width:100px; }
+.nexus-chat-live-value.is-progress .nexus-chat-live-content {
+  display:block; width:100%; padding:4px 7px; border-radius:5px;
+  background:linear-gradient(to right,var(--nexus-highlight-color,#78b7e8) var(--nexus-chat-live-percent,0%),transparent var(--nexus-chat-live-percent,0%));
+  border:1px solid var(--nexus-panel-border,#43566d); font-variant-numeric:tabular-nums;
+}
+.nexus-chat-live-label { font-weight:600; }
