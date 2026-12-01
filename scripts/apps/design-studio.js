@@ -12,7 +12,7 @@ import {
   DESIGN_COMPONENT_CATEGORIES,
   DESIGN_BORDER_STYLE_CHOICES,
 } from "../core/design-profile.js";
-import { DESIGN_THEME_CHOICES } from "../core/design-constants.js";
+import { DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from "../core/design-constants.js";
 import { validateDesignCss } from "../core/design-custom-css.js";
 
 // Foundry's deepClone may preserve non-extensible descriptors on frozen
@@ -75,7 +75,7 @@ export function createDesignStudioApplicationClass({
   const defaultOptions = {
     id: "nexus-design-studio",
     classes: ["nexus", "nexus-design-studio"],
-    position: { width: 1100, height: 760 },
+    position: { width: 900, height: 600 },
     window: {
       title: "Estúdio de Aparência NEXUS",
       icon: "fa-solid fa-palette",
@@ -120,6 +120,10 @@ export function createDesignStudioApplicationClass({
       const context = await super._prepareContext(options);
       this._draft ??= clone(design.getProfile(this._target));
       const diagnostics = getDesignProfileDiagnostics(this._draft);
+      let worldAllowPlayerOverrides = true;
+      let userAppearanceMode = "world";
+      try { worldAllowPlayerOverrides = globalThis.game?.settings?.get?.("nexus", "designAllowPlayerOverrides") !== false; } catch {}
+      try { userAppearanceMode = String(globalThis.game?.settings?.get?.("nexus", "designUserMode") ?? "world"); } catch {}
       let libraryProfiles = [];
       let libraryUnavailable = false;
       try { libraryProfiles = this._library?.list?.() ?? []; }
@@ -136,6 +140,9 @@ export function createDesignStudioApplicationClass({
         libraryUnavailable,
         canEditWorld: globalThis.game?.user?.isGM === true,
         canEditUser: design.canEditScope("user"),
+        worldAllowPlayerOverrides,
+        userAppearanceMode,
+        userModeChoices: Object.entries(DESIGN_MODE_CHOICES).map(([value, label]) => ({ value, label, selected: value === userAppearanceMode })),
         targetOptions: [
           ...(design.canEditScope("world") ? [{ value: "world", label: "Campanha", selected: this._target === "world" }] : []),
           ...(design.canEditScope("user") ? [{ value: "user", label: "Meu usuário", selected: this._target === "user" }] : [])
