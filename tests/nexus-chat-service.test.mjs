@@ -6,7 +6,7 @@ import { createNexusChatService } from "../scripts/core/nexus-chat-service.js";
 function makeHooks() {
   const listeners = new Map();
   return {
-    on(name, fn) { const id = Symbol(name); (listeners.get(name) ?? listeners.set(name, []).get(name)).set(id, fn); return id; },
+    on(name, fn) { const id = Symbol(name); if (!listeners.has(name)) listeners.set(name, new Map()); listeners.get(name).set(id, fn); return id; },
     off(name, id) { listeners.get(name)?.delete(id); },
     emit(name, ...args) { for (const fn of listeners.get(name)?.values() ?? []) fn(...args); }
   };
