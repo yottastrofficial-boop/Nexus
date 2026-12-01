@@ -69,6 +69,18 @@ test("salva e restaura sessões com validação de referências", () => {
   assert.throws(() => restored.restoreSession({ schemaVersion: 99, windows: [], tabs: [] }), /incompatível/);
 });
 
+test("rejeita sessões com propriedade inconsistente sem alterar o Workspace atual", () => {
+  const workspace = makeWorkspace();
+  const tab = workspace.createTab({ title: "Preservada", state: { query: "original" } });
+  const before = workspace.serializeSession();
+  const damaged = structuredClone(before);
+  damaged.windows[0].tabIds = [];
+
+  assert.throws(() => workspace.restoreSession(damaged), /referências para guias ausentes|ordem de guias inconsistente/);
+  assert.deepEqual(workspace.serializeSession(), before);
+  assert.equal(workspace.getTab(tab.id).title, "Preservada");
+});
+
 test("limpa grupos órfãos e preserva janelas vazias válidas", () => {
   const workspace = makeWorkspace();
   const a = workspace.createTab({ title: "A", groupId: "grupo" });
