@@ -742,7 +742,7 @@ export function createLibraryApplicationClass({
       const renderBreadcrumbs = () => {
         if (!breadcrumbs) return;
         breadcrumbs.replaceChildren();
-        const addCrumb = (label, location, isLast = false) => {
+        const addCrumb = (label, location, isLast = false, title = label) => {
           if (breadcrumbs.childElementCount) {
             const separator = document.createElement("span");
             separator.className = "nexus-library-breadcrumb-separator";
@@ -757,32 +757,41 @@ export function createLibraryApplicationClass({
           textNode.textContent = label;
           button.append(textNode);
           button.dataset.libraryBreadcrumbType = location.folder ? "folder" : location.smartView || "library";
-          button.title = label;
+          button.title = title;
           button.disabled = isLast;
           button.addEventListener("click", async () => {
             this._state.smartView = location.smartView;
             this._state.folder = location.folder;
             this._state.collectionId = location.collectionId;
+            if (this._libraryOperation) this._libraryOperation.selected = location.folder;
             refreshFolders(); refreshCollections(); refreshShortcuts();
             await render();
+            this._renderLibraryOperation();
           });
           breadcrumbs.append(button);
         };
         const rootLocation = { smartView: "all", folder: "", collectionId: "" };
-        addCrumb("Biblioteca", rootLocation, !this._state.folder && this._state.smartView === "all");
-        if (this._state.smartView !== "all") {
-          addCrumb(getTabTitle({ ...this._state, folder: "" }), { smartView: this._state.smartView, folder: "", collectionId: this._state.collectionId }, !this._state.folder);
-        }
         const prefs = normalizeLibraryPreferences(this._getPreferences());
         const chain = [];
         let folder = prefs.folders.find(item => item.id === this._state.folder);
         const seen = new Set();
-        while (folder && !seen.has(folder.id)) {
+        while (folder && !seen.has(folder.id) && chain.length < 64) {
           seen.add(folder.id);
           chain.unshift(folder);
           folder = folder.parentId ? prefs.folders.find(item => item.id === folder.parentId) : null;
         }
-        chain.forEach((item, index) => addCrumb(item.name, { smartView: "all", folder: item.id, collectionId: "" }, index === chain.length - 1));
+        const fullPath = ["Biblioteca", ...chain.map(item => item.name)].join(" / ");
+        if (chain.length >= 3) {
+          const omittedEnd = chain.length - 3;
+          addCrumb("…", { smartView: "all", folder: chain[omittedEnd].id, collectionId: "" }, false, fullPath);
+          chain.slice(-2).forEach((item, index) => addCrumb(item.name, { smartView: "all", folder: item.id, collectionId: "" }, index === 1, fullPath));
+        } else {
+          addCrumb("Biblioteca", rootLocation, !this._state.folder && this._state.smartView === "all", fullPath);
+          if (this._state.smartView !== "all") {
+            addCrumb(getTabTitle({ ...this._state, folder: "" }), { smartView: this._state.smartView, folder: "", collectionId: this._state.collectionId }, !this._state.folder, fullPath);
+          }
+          chain.forEach((item, index) => addCrumb(item.name, { smartView: "all", folder: item.id, collectionId: "" }, index === chain.length - 1, fullPath));
+        }
       };
       const renderTabs = () => {
         if (!tabStrip) return;
@@ -790,7 +799,28 @@ export function createLibraryApplicationClass({
         for (const tab of this._tabManager.getTabs()) {
           const item = document.createElement("div");
           item.className = "nexus-library-tab";
+          item.dataset.libraryTabId = tab.id;
+          if (tab.groupId) item.dataset.libraryTabGroup = tab.groupId;
+          item.draggable = true;
           item.setAttribute("role", "presentation");
+          item.addEventListener("dragstart", event => {
+            if (event.target?.closest?.(".nexus-library-tab-close")) { event.preventDefault(); return; }
+            event.dataTransfer?.setData("application/x-nexus-library-tab", tab.id);
+            if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
+            item.classList.add("is-dragging");
+          });
+          item.addEventListener("dragend", () => item.classList.remove("is-dragging"));
+          item.addEventListener("dragover", event => {
+            if (event.dataTransfer?.types?.includes("application/x-nexus-library-tab")) event.preventDefault();
+          });
+          item.addEventListener("drop", event => {
+            const sourceId = event.dataTransfer?.getData("application/x-nexus-library-tab");
+            if (!sourceId || sourceId === tab.id) return;
+            event.preventDefault();
+            if (event.shiftKey) this._tabManager.ungroupTab(sourceId);
+            else this._tabManager.groupTabs(sourceId, tab.id);
+            renderTabs();
+          });
           const label = document.createElement("button");
           label.type = "button";
           label.className = "nexus-library-tab-label";
