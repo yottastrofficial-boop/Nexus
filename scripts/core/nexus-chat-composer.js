@@ -102,7 +102,6 @@ export function createNexusChatComposer({
   chatService = gameRef?.nexus?.chat
 } = {}) {
   const hookIds = [];
-  const mounted = new WeakSet();
   const on = (name, callback) => {
     if (typeof hooks?.on !== "function") return;
     hookIds.push([name, hooks.on(name, callback)]);
@@ -110,7 +109,7 @@ export function createNexusChatComposer({
 
   const mount = html => {
     const root = asRoot(html);
-    if (!root || mounted.has(root) || !chatService) return;
+    if (!root || root.querySelector("[data-nexus-chat-composer]") || !chatService) return;
     const nativeForm = root.querySelector(".chat-form, #chat-form, form.chat-form");
     if (!nativeForm?.parentElement) return;
     const panel = makeComposer(documentRef);
@@ -242,7 +241,6 @@ export function createNexusChatComposer({
     });
 
     nativeForm.parentElement.insertBefore(panel, nativeForm);
-    mounted.add(root);
   };
 
   on("renderChatLog", (_application, html) => mount(html));
