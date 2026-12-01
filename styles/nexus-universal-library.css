@@ -4370,6 +4370,12 @@ html.nexus-design-system .nexus-library-application .nexus-library-section-panel
   min-width: 0 !important;
   min-height: 0 !important;
 }
+html.nexus-design-system .nexus-library-application .nexus-library-workspace {
+  grid-template-columns: minmax(0, 1fr) 6px minmax(180px, var(--nexus-library-inspector-width, 200px)) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
 html.nexus-design-system .nexus-library-application .nexus-library-operation-footer {
   grid-column: 1 / -1 !important;
   grid-row: 2 !important;
