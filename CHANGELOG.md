@@ -6,7 +6,9 @@
 - Integra a Biblioteca a múltiplas instâncias ApplicationV2, com destaque/reanexação, movimentação entre janelas e recuperação de guias ao fechar uma janela.
 - Persiste sessões por usuário Foundry, com gravações serializadas e restauração validada; sessões com propriedade/ordem inconsistente agora são rejeitadas atomicamente.
 - Preserva Store, Preferences, IDs, referências e espelhos de compatibilidade legados; não remove flags antigas nem reescreve a cascata CSS histórica.
-- A validação automatizada cobre modelos, adapter, coordinator e contratos. Drag-out, detach/attach, fechamento de janelas e restauração após reload ainda exigem validação manual no Foundry VTT 14 build 360.
+- CI: 297 testes aprovados, 0 falhas, 77/77 arquivos de teste e 90/90 arquivos JavaScript verificados; pacote construído, release publicada e manifesto sincronizado.
+- Release oficial: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.176.
+- Drag-out, detach/attach, fechamento de janelas e restauração após reload ainda exigem validação manual no Foundry VTT 14 build 360.
 ## 1.0.0.175 — Correções de prévia e geometria do Canvas
 
 - Substitui dimensões fixas de 100 × 100 px pelas dimensões canônicas de cada tipo de componente ao inserir no Canvas.
