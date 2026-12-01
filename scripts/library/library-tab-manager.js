@@ -148,7 +148,11 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
         return true;
       }
       const next = normalizeLocation(location);
-      if (locationKey(history.entries[history.index]?.location ?? history.entries[history.index]) === locationKey(next)) return false;
+      if (locationKey(history.entries[history.index]?.location ?? history.entries[history.index]) === locationKey(next)) {
+        history.entries[history.index] = { location: next, state: clone(state) };
+        histories.set(tab.id, history);
+        return false;
+      }
       history.entries = history.entries.slice(0, history.index + 1);
       history.entries.push({ location: next, state: clone(state) });
       if (history.entries.length > 100) history.entries.shift();
