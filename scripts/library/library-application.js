@@ -2047,19 +2047,19 @@ export function createLibraryApplicationClass({
       const resourceContainer = root.querySelector("[data-library-generic-items]");
       const libraryDropTarget = root.querySelector(".nexus-library-body") ?? resourceContainer;
       const parseFoundryDropPayload = dataTransfer => {
-        for (const mime of ["application/x-foundry-document", "text/plain", "application/json"]) {
+        for (const mime of ["application/x-foundry-document", "application/json", "text/plain"]) {
           const raw = dataTransfer?.getData?.(mime);
           if (!raw || raw.length > 16384) continue;
           try {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === "object") return parsed;
           } catch {}
-        }
           const rawUuid = raw.trim();
           const uuidParts = rawUuid.split(".");
           if (uuidParts.length === 2 && ["Actor", "Item", "Scene", "JournalEntry", "Macro", "Playlist", "RollTable", "Cards", "Folder"].includes(uuidParts[0]) && uuidParts[1]) {
             return { type: uuidParts[0], uuid: rawUuid, id: uuidParts[1] };
           }
+        }
         return null;
       };
       libraryDropTarget?.addEventListener("dragover", event => {
