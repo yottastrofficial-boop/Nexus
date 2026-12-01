@@ -696,14 +696,14 @@ export function createLibraryApplicationClass({
       listenOnRoot("drop", async event => {
         const types = Array.from(event.dataTransfer?.types ?? []);
         if (types.includes("application/x-nexus-library-resource") || types.includes("application/x-nexus-sheet-resource")) return;
-        if (!types.some(type => type === "text/plain" || type === "application/json")) return;
+        if (!types.some(type => ["application/x-foundry-document", "text/plain", "application/json"].includes(type))) return;
         let nativePayload = null;
-        for (const mime of ["text/plain", "application/json"]) {
+        for (const mime of ["application/x-foundry-document", "application/json", "text/plain"]) {
           const raw = event.dataTransfer?.getData?.(mime);
           if (!raw || raw.length > 16384) continue;
           try {
             const parsed = JSON.parse(raw);
-            if (typeof parsed?.uuid === "string" && typeof parsed?.type === "string") { nativePayload = parsed; break; }
+            if (typeof parsed?.uuid === "string" && (typeof parsed?.type === "string" || typeof parsed?.documentName === "string")) { nativePayload = parsed; break; }
           } catch {}
         }
         if (!nativePayload) return;
@@ -2038,13 +2038,15 @@ export function createLibraryApplicationClass({
       const resourceContainer = root.querySelector("[data-library-generic-items]");
       const libraryDropTarget = root.querySelector(".nexus-library-body") ?? resourceContainer;
       const parseFoundryDropPayload = dataTransfer => {
-        for (const mime of ["application/x-foundry-document", "text/plain", "application/json"]) {
+        for (const mime of ["application/x-foundry-document", "application/json", "text/plain"]) {
           const raw = dataTransfer?.getData?.(mime);
           if (!raw || raw.length > 16384) continue;
           try {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === "object") return parsed;
           } catch {}
+          const uuidMatch = raw.trim().match(/^(Actor|Item|Scene|JournalEntry|Macro|Playlist|RollTable|Cards|Folder)\\.([A-Za-z0-9_-]+)$/);
+          if (uuidMatch) return { type: uuidMatch[1], uuid: raw.trim(), id: uuidMatch[2] };
         }
         return null;
       };
@@ -2127,6 +2129,36 @@ export function createLibraryApplicationClass({
             notify("warn", committed.failures.slice(0, 5).map(item => item.name + ": " + item.message).join(" · "));
           }
         } catch (error) {
+          // Fallback for native documents when the transfer registry is not ready.
+          if (sourceType === "document" && sourceId) {
+            try {
+              const bridge = globalThis.game?.nexus?.documents;
+              const document = await bridge?.resolve?.({ uuid: sourceId });
+              if (!document || !supportedDocuments.has(String(document.documentName ?? ""))) throw error;
+              const metadata = bridge.reference(document);
+              const reference = {
+                providerId: "foundry-documents", id: metadata.uuid, uuid: metadata.uuid,
+                documentName: metadata.documentName, documentType: metadata.documentType, pack: metadata.pack
+              };
+              const resourceKey = "foundry-documents:" + metadata.uuid;
+              const folderId = this._state.folder || "";
+              const preferences = normalizeLibraryPreferences(this._getPreferences());
+              if (!preferences.shortcuts.some(item => item.resourceKey === resourceKey && item.folderId === folderId)) {
+                await savePreferences(current => createLibraryShortcut(current, {
+                  name: metadata.name, resourceKey, reference, folderId
+                }).preferences);
+              }
+              this._state.smartView = "all";
+              this._state.collectionId = "";
+              this._state.folder = folderId;
+              refreshFolders(); refreshShortcuts();
+              await render();
+              notify("info", "Documento adicionado à Biblioteca como referência; o original foi preservado.");
+              return;
+            } catch (fallbackError) {
+              console.warn("NEXUS | Fallback de atalho para documento do Foundry falhou.", fallbackError);
+            }
+          }
           notify("warn", "Não foi possível copiar para a Biblioteca: " + String(error?.message ?? error));
         }
       });
