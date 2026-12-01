@@ -499,8 +499,8 @@ assert.ok(!libraryApplication.includes("if (chain.length >= 3)"),
 assert.ok(libraryApplication.includes("application/x-foundry-document"));
 assert.ok(libraryApplication.includes("Documento adicionado à Biblioteca como referência"),
   "Native document drag should have a UUID shortcut fallback.");
-assert.ok(!libraryTemplate.includes("Nome do recurso"),
-  "The save-name input should have an accessible aria-label but no visible label.");
+assert.ok(libraryTemplate.includes('aria-label="Nome do recurso"') && !libraryTemplate.includes("<label data-op-name-wrap"),
+  "The save-name input should be accessible without a visible label.");
 assert.ok(libraryTemplate.indexOf("data-op-confirm") < libraryTemplate.indexOf("data-op-cancel"),
   "Save must precede Cancel in the operation footer.");
 assert.ok(styles.includes(".nexus-explorer-tree-folder.active") && styles.includes("5%"),
