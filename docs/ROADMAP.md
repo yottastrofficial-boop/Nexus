@@ -1,4 +1,13 @@
-## 1.0.0.171 — Biblioteca integrada, Estúdio e Canvas (candidata)
+## 1.0.0.174 — Auditoria e estabilização da Biblioteca (em preparação)
+
+- Base funcional restaurada: 1.0.0.171; as tags/releases históricas 1.0.0.172 e 1.0.0.173 são preservadas e não reutilizadas.
+- Corrige a compressão vertical da árvore e preserva rolagem/foco após reconstrução.
+- Corrige a geometria dos controles das abas no cabeçalho; adiciona navegação por teclado e reordenação por arrastar/soltar.
+- Vincula eventos ao ciclo de renderização e cancela montagens assíncronas que foram substituídas.
+- Endurece validação do armazenamento, preferências e operações concorrentes de recursos.
+- CI, pacote e publicação estável precisam ser aprovados. A inspeção visual/funcional no Foundry VTT 14.360 continua manual; checkpoint funcional não é promovido por CI.
+
+## 1.0.0.171 — Biblioteca integrada, Estúdio e Canvas (base restaurada)
 
 - Operações de salvar/mover integradas ao rodapé da Biblioteca original, sem navegador duplicado; seleção de pasta atualiza o destino real.
 - Exclusão de pastas padrão e pessoais no Grid/Lista; restauração explícita das pastas padrão ausentes, sem sobrescrever conteúdo pessoal.
