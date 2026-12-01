@@ -1192,7 +1192,9 @@ export function createLibraryApplicationClass({
           this._closeLibraryContextMenu?.();
           this._closeLibraryContextMenu = showLibraryContextMenu(event, actions);
         });
-        tabStrip.append(windowMenuButton);
+        if (this.element?.ownerDocument !== globalThis.document && this._workspaceRuntime?.coordinator) {
+          tabStrip.append(windowMenuButton);
+        }
       };
       const syncControlsFromState = () => {
         this._collapsedLibraryFolders = new Set(Array.isArray(this._state.collapsedFolderIds)
