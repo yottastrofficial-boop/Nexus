@@ -7,7 +7,7 @@
 - Sincroniza movimentos entre janelas da Biblioteca via BroadcastChannel, com fallback local, para atualizar a janela de origem e de destino.
 - Restaura indentação limitada e não cumulativa da árvore de pastas.
 - Acrescenta contratos de regressão para a estrutura do layout, footer, abas e transferência entre contextos.
-- CI e validação do pacote aprovadas (70/70 arquivos de teste). Teste funcional/visual no Foundry VTT 14.360 permanece obrigatório antes da publicação.
+- O commit anterior da candidata registrou 70/70 arquivos de teste; esse resultado não cobre os commits posteriores. Os testes e a validação do pacote devem ser executados novamente no HEAD atual. Teste funcional/visual no Foundry VTT 14.360 permanece obrigatório antes da publicação.
 
 ## 1.0.0.172 — Biblioteca, abas e barras de recurso
 
