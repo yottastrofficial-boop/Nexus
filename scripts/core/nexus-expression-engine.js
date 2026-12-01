@@ -114,6 +114,7 @@ function safeGetPath(root, path) {
       if (!(key in value)) return undefined;
     }
     value = value[key];
+    if (typeof value === "function") return undefined;
   }
   return value;
 }
@@ -193,7 +194,11 @@ export function createNexusExpressionEngine(services = {}) {
     }
     return cache.get(text);
   };
-  const evaluate = async (source, context = {}) => {\n    const value = await evaluateAst(compile(source), context, services);\n    if (typeof value === "number" && !Number.isFinite(value)) throw new RangeError("O resultado numérico não é finito.");\n    return value;\n  };
+  const evaluate = async (source, context = {}) => {
+    const value = await evaluateAst(compile(source), context, services);
+    if (typeof value === "number" && !Number.isFinite(value)) throw new RangeError("O resultado numérico não é finito.");
+    return value;
+  };
   const renderTemplate = async (template, context = {}) => {
     const source = String(template ?? "");
     if (source.length > MAX_TEMPLATE_LENGTH) throw new RangeError("Modelo de mensagem longo demais.");
