@@ -295,6 +295,28 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         } catch { return null; }
       };
       const getLibraryDropDimensions = entry => {
+        const components = Array.isArray(entry?.components) ? entry.components : [];
+        if (entry?.kind === "group" && components.length) {
+          const bounds = components.map(item => {
+            const definition = COMPONENTS?.[String(item?.type ?? "")];
+            const width = Number(item?.w ?? item?.width ?? definition?.w ?? 220);
+            const height = Number(item?.h ?? item?.height ?? definition?.h ?? 120);
+            return {
+              x: Number(item?.x ?? 0) || 0,
+              y: Number(item?.y ?? 0) || 0,
+              width: Math.max(40, Number.isFinite(width) ? width : 220),
+              height: Math.max(30, Number.isFinite(height) ? height : 120)
+            };
+          });
+          const left = Math.min(...bounds.map(item => item.x));
+          const top = Math.min(...bounds.map(item => item.y));
+          const right = Math.max(...bounds.map(item => item.x + item.width));
+          const bottom = Math.max(...bounds.map(item => item.y + item.height));
+          return {
+            width: Math.max(40, Math.min(1000, right - left)),
+            height: Math.max(30, Math.min(1000, bottom - top))
+          };
+        }
         const componentType = String(entry?.type ?? entry?.componentType ?? "");
         const definition = COMPONENTS?.[componentType];
         const width = Number(entry?.settings?.w ?? entry?.w ?? definition?.w ?? 220);
