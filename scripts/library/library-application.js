@@ -197,6 +197,7 @@ export function createLibraryApplicationClass({
       this._libraryOperation = null;
       this._operationFooterController = null;
       this._librarySelectedFolderId = "";
+      this._libraryInstanceId = globalThis.foundry?.utils?.randomID?.(8) ?? "library-" + Date.now();
     }
 
     setContext(context = {}) {
@@ -706,6 +707,17 @@ export function createLibraryApplicationClass({
       };
       refreshShortcuts();
 
+      const refreshAfterLibraryTransfer = event => {
+        if (event.detail?.sourceId === this._libraryInstanceId) return;
+        refreshFolders(); refreshCollections(); refreshShortcuts();
+        void render().then(updateCommandbar).catch(error =>
+          globalThis.ui?.notifications?.warn?.("Não foi possível atualizar a Biblioteca após uma transferência: " + String(error?.message ?? error))
+        );
+      };
+      globalThis.window?.addEventListener("nexus-library-resource-transfer", refreshAfterLibraryTransfer);
+      this._libraryUiController.signal.addEventListener("abort", () =>
+        globalThis.window?.removeEventListener("nexus-library-resource-transfer", refreshAfterLibraryTransfer), { once: true });
+
       // Recebe recursos arrastados entre janelas da Biblioteca. Como o catálogo
       // é compartilhado, a transferência altera a pasta/atalho de destino, não duplica
       // o documento original.
@@ -740,6 +752,9 @@ export function createLibraryApplicationClass({
             }
             return next;
           });
+          globalThis.window?.dispatchEvent(new CustomEvent("nexus-library-resource-transfer", {
+            detail: { sourceId: this._libraryInstanceId, targetFolderId, count: entries.length }
+          }));
           refreshFolders(); refreshCollections(); refreshShortcuts();
           await render();
           updateCommandbar();
