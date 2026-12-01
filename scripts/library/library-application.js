@@ -2076,8 +2076,8 @@ export function createLibraryApplicationClass({
         const payload = parseFoundryDropPayload(event.dataTransfer);
         if (!payload) return;
         const supportedDocuments = new Set(["Actor", "Item", "Scene", "JournalEntry", "Macro", "Playlist", "RollTable", "Cards"]);
-        const rawType = String(payload.documentName ?? payload.type ?? "");
-        const uuid = String(payload.uuid ?? "");
+        const rawType = String(payload.documentName ?? payload.documentType ?? payload.type ?? "");
+        const uuid = String(payload.uuid ?? payload.documentUuid ?? (payload.id && rawType ? rawType + "." + payload.id : ""));
         let sourceType = "document";
         let sourceId = uuid;
         if (rawType === "Folder" || uuid.startsWith("Folder.")) {
