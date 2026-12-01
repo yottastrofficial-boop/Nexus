@@ -110,3 +110,16 @@ test("ao fechar externamente uma janela, devolve suas guias a outra janela", asy
   assert.equal(workspace.getWindows().length, 1);
   assert.equal(applications.get(other.id).closed, true);
 });
+
+test("preserves the final window and its tabs when its host is closed", async () => {
+  const { workspace, coordinator } = setup();
+  const tab = workspace.createTab({ title: "A", state: { query: "preservar" } });
+  const app = await coordinator.openWindow({ windowId: "window-1" });
+  await app.close();
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(workspace.getWindows().length, 1);
+  assert.equal(workspace.getTab(tab.id).windowId, "window-1");
+  assert.equal(workspace.getTabState(tab.id).query, "preservar");
+  const reopened = await coordinator.openWindow({ windowId: "window-1" });
+  assert.ok(reopened);
+});
