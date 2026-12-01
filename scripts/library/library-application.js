@@ -698,8 +698,8 @@ export function createLibraryApplicationClass({
         event.stopPropagation();
         try {
           const entries = normalizeLibraryResourceDropPayload(JSON.parse(raw));
-          const folderRow = target.closest("[data-library-folder-drop]");
-          const targetFolderId = folderRow?.dataset.libraryFolderDrop ?? this._state.folder ?? "";
+          const folderRow = target.closest("[data-library-folder-drop], [data-library-folder-entry]");
+          const targetFolderId = folderRow?.dataset.libraryFolderDrop ?? folderRow?.dataset.libraryFolderEntry ?? this._state.folder ?? "";
           await savePreferences(current => {
             let next = normalizeLibraryPreferences(current);
             for (const entry of entries) {
