@@ -48,12 +48,12 @@ export function renderExplorerTree({
     );
     const expanded = children.length > 0 && !collapsed.has(folder.id);
     const row = documentRef.createElement("div");
-    row.className = "nexus-library-folder-row";
+    row.className = "nexus-explorer-tree-row";
     row.dataset.libraryFolderDrop = folder.id;
     row.dataset.libraryFolderItem = folder.id;
     row.dataset.libraryFolderParent = folder.parentId ?? "";
     row.dataset.depth = String(Math.min(depth, 8));
-    row.style.setProperty("--nexus-library-folder-depth", String(Math.min(depth, 8)));
+    row.style.setProperty("--nexus-explorer-tree-depth", String(Math.min(depth, 8)));
     row.draggable = true;
     row.setAttribute("role", "treeitem");
     row.setAttribute("aria-level", String(depth + 1));
@@ -66,7 +66,7 @@ export function renderExplorerTree({
 
     const toggle = documentRef.createElement("button");
     toggle.type = "button";
-    toggle.className = "nexus-library-folder-toggle";
+    toggle.className = "nexus-explorer-tree-toggle";
     toggle.dataset.libraryFolderToggle = folder.id;
     toggle.hidden = children.length === 0;
     toggle.tabIndex = -1;
@@ -84,7 +84,7 @@ export function renderExplorerTree({
 
     const button = documentRef.createElement("button");
     button.type = "button";
-    button.className = "nexus-library-custom-folder";
+    button.className = "nexus-explorer-tree-folder";
     button.dataset.libraryFolder = folder.id;
     button.tabIndex = -1;
     const icon = documentRef.createElement("i");
@@ -100,7 +100,7 @@ export function renderExplorerTree({
 
     if (children.length) {
       const group = documentRef.createElement("div");
-      group.className = "nexus-library-folder-children";
+      group.className = "nexus-explorer-tree-children";
       group.id = childrenId;
       group.dataset.parentFolder = folder.id;
       group.setAttribute("role", "group");
