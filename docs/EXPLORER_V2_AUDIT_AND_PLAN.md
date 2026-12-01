@@ -130,7 +130,7 @@ Uma análise estática simples de `nexus-universal-library.css` identificou múl
 
 A candidata 1.0.0.176 não declara a Biblioteca Explorer V2 integralmente concluída. Ela entrega a fundação Tree/Selection/Workspace e a integração multi-janela em código, mantendo explicitamente as tarefas de modularização visual e validação do host.
 
-**Verificação automatizada anterior:** no commit `5e293a3d269fef63106d9e10599a7862c04c5961`, a CI executou 47 arquivos de teste, totalizando 291 testes aprovados e 0 falhas, além da validação do pacote. O resultado mais recente deve ser consultado no workflow do HEAD da candidata e não substitui testes manuais no Foundry VTT 14 build 360.
+**Verificação automatizada da release 1.0.0.176:** o HEAD da PR #153 passou com 297 testes aprovados e 0 falhas, 77/77 arquivos de teste e 90/90 arquivos JavaScript verificados. O pacote foi construído, a release `v1.0.0.176` foi publicada, o asset `nexus.zip` foi confirmado e o manifesto foi sincronizado no commit `0b74b6c9867d4d68c74c25c24b3cf03b0284635a`. Isso não substitui testes manuais no Foundry VTT 14 build 360.
 
 
 ## 11. Compatibilidade legada — consumidor da ficha
