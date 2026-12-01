@@ -96,8 +96,9 @@ export function createLibraryTabManager(initialState = {}, {
     },
     setActiveState: state => workspace.setActiveState(state, windowId),
     activate(id) {
-      const tab = workspace.activateTab(id);
-      return tab?.windowId === windowId ? tab : null;
+      const current = workspace.getTab(id);
+      if (!current || current.windowId !== windowId) return null;
+      return workspace.activateTab(id);
     },
     create(state = workspace.getActiveState(windowId) ?? {}, title = "Nova aba") {
       const tab = workspace.createTab({
@@ -111,6 +112,8 @@ export function createLibraryTabManager(initialState = {}, {
     },
     close(id = active()?.id) {
       if (!id) return active();
+      const tab = workspace.getTab(id);
+      if (!tab || tab.windowId !== windowId) return active();
       histories.delete(id);
       workspace.closeTab(id);
       if (!workspace.getTabs(windowId).length) {
