@@ -178,6 +178,7 @@ export function createLibraryApplicationClass({
       let runtime = libraryNamespace?.workspaceRuntime ?? null;
       if (!runtime && typeof workspaceApi?.createManager === "function") {
         runtime = {
+          defaultState: JSON.parse(JSON.stringify(this._state)),
           workspace: workspaceApi.createManager({
             initialWindowId: "library-window",
             initialWindowTitle: "Biblioteca",
@@ -194,6 +195,7 @@ export function createLibraryApplicationClass({
         if (libraryNamespace) libraryNamespace.workspaceRuntime = runtime;
       }
       if (runtime?.workspace) {
+        runtime.defaultState ??= JSON.parse(JSON.stringify(this._state));
         runtime.handledTabDrags ??= new Set();
         if (!runtime.workspace.getWindows().some(window => window.id === this._workspaceWindowId)) {
           runtime.workspace.createWindow({ id: this._workspaceWindowId, title: "Biblioteca" });
@@ -231,7 +233,7 @@ export function createLibraryApplicationClass({
             ensureWindowTab: windowId => {
               let adapter = runtime.adapters.get(windowId);
               if (!adapter) {
-                adapter = createLibraryTabManager({}, {
+                adapter = createLibraryTabManager(runtime.defaultState ?? {}, {
                   workspaceManager: runtime.workspace,
                   windowId,
                   sharedHistories: runtime.histories,
@@ -239,7 +241,7 @@ export function createLibraryApplicationClass({
                 });
                 runtime.adapters.set(windowId, adapter);
               }
-              if (!adapter.getTabs().length) adapter.create({}, "Biblioteca");
+              if (!adapter.getTabs().length) adapter.create(runtime.defaultState ?? {}, "Biblioteca");
             },
             onWorkspaceChange: async () => runtime.sessionManager?.save?.()
           });
