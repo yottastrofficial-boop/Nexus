@@ -129,3 +129,10 @@ Uma análise estática simples de `nexus-universal-library.css` identificou múl
 
 
 **Verificação automatizada registrada:** no commit `5e293a3d269fef63106d9e10599a7862c04c5961`, a CI executou 47 arquivos de teste, totalizando 291 testes aprovados e 0 falhas, além da validação do pacote. Esse resultado não substitui os testes manuais no Foundry VTT 14 build 360.
+
+
+## 11. Compatibilidade legada — consumidor da ficha
+
+A auditoria localizou leituras diretas das antigas flags pessoais de coleções em `scripts/sheets/actor-sheet-v1.0.0.js`. Essas leituras foram migradas para `readNexusLibraryCollection()`, enquanto as gravações continuam usando `writeNexusLibraryCollection()`.
+
+Isso estabelece o Store unificado como caminho de leitura da ficha, sem remover os espelhos antigos. A remoção desses espelhos continua bloqueada até confirmar que versões anteriores e integrações externas não dependem deles.
