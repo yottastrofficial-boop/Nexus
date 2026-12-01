@@ -30,11 +30,17 @@ export function activateCanvasViewport(sheet, html) {
     const stageHeight = stage.clientHeight;
     if (stageWidth <= 0 || stageHeight <= 0) return;
 
-    const width = Number(canvas.dataset.layoutWidth) || 800;
-    const height = Number(canvas.dataset.layoutHeight) || 800;
-    const scaleX = Math.max(1, stageWidth - 24) / width;
-    const scaleY = Math.max(1, stageHeight - 24) / height;
-    const scale = Number(Math.max(0.25, Math.min(1.5, Math.min(scaleX, scaleY))).toFixed(4));
+    const width = Math.max(800, Math.round(Number(canvas.dataset.layoutWidth) || 800));
+    const height = Math.max(800, Math.round(Number(canvas.dataset.layoutHeight) || 800));
+    canvas.style.width = width + "px";
+    canvas.style.height = height + "px";
+    canvas.style.minWidth = width + "px";
+    canvas.style.minHeight = height + "px";
+    canvas.style.boxSizing = "content-box";
+    const scaleX = stageWidth / width;
+    const scaleY = stageHeight / height;
+    // Nunca reduzir o Canvas para caber no viewport: áreas menores rolam.
+    const scale = Number(Math.max(1, Math.min(1.5, Math.min(scaleX, scaleY))).toFixed(4));
 
     // Evita escrita de estilo e invalidação de layout quando o zoom não mudou.
     if (scale === lastScale) return;
