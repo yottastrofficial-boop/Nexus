@@ -1872,3 +1872,106 @@ html.nexus-design-system .nexus-library-application .nexus-library-navigation-se
 html.nexus-design-system .nexus-library-application .nexus-library-navigation-search .nexus-library-search-wrap > input.nexus-library-search::-webkit-search-cancel-button {
   display: none;
 }
+
+
+/* 1.0.0.172 — final structural overrides for the unified Library workspace. */
+html.nexus-design-system .nexus-library-application .nexus-library-panel {
+  grid-template-rows: auto auto auto auto minmax(0, 1fr) auto !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-section-panel {
+  grid-column: 3 !important;
+  grid-row: 5 !important;
+  min-height: 0 !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-footer {
+  grid-column: 1 / -1 !important;
+  grid-row: 6 !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 180px) !important;
+  align-items: center !important;
+  gap: 12px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  box-sizing: border-box !important;
+  padding: 8px 12px !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-footer[hidden] { display: none !important; }
+html.nexus-design-system .nexus-library-application .nexus-library-operation-summary { display: none !important; }
+html.nexus-design-system .nexus-library-application .nexus-library-operation-actions {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  gap: 5px !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-actions button {
+  width: 100% !important;
+  min-height: 28px !important;
+  box-sizing: border-box !important;
+}
+
+html.nexus-design-system .nexus-library-application .nexus-library-tab,
+html.nexus-design-system .nexus-library-application .nexus-library-tab:has(.nexus-library-tab-label[aria-selected="true"]) {
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-tab-label[aria-selected="true"],
+html.nexus-design-system .nexus-library-application .nexus-library-tab-label:focus,
+html.nexus-design-system .nexus-library-application .nexus-library-tab-label:focus-visible {
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+html.nexus-design-system .nexus-library-application .nexus-library-folder-children {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  border-left: 0 !important;
+  gap: 4px !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-folder-row {
+  padding-left: var(--nexus-library-folder-indent, 0px) !important;
+  gap: 4px !important;
+  min-height: 32px;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-folder-toggle {
+  flex-basis: 20px !important;
+  width: 20px !important;
+  min-width: 20px !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-folder-row > .nexus-library-custom-folder {
+  min-height: 30px !important;
+  gap: 7px !important;
+}
+
+html.nexus-design-system .nexus-sheet .nexus-component:has(.nexus-resource-bar) {
+  width: 100px !important;
+  height: 20px !important;
+  min-width: 100px !important;
+  min-height: 20px !important;
+  max-width: 100px !important;
+  max-height: 20px !important;
+  box-sizing: border-box !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+html.nexus-design-system .nexus-sheet .nexus-component:has(.nexus-resource-bar) .nexus-component-content {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+html.nexus-design-system .nexus-sheet .nexus-resource-bar {
+  width: 100px !important;
+  height: 20px !important;
+  min-height: 20px !important;
+  box-sizing: border-box !important;
+  margin: 0 !important;
+  border-radius: 4px !important;
+}
