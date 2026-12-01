@@ -4319,3 +4319,140 @@ html.nexus-design-system .nexus-library-application .nexus-library-tab.is-draggi
   html.nexus-design-system .nexus-library-application .nexus-library-operation-footer { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
   html.nexus-design-system .nexus-library-application .nexus-library-operation-actions { justify-content: flex-start; }
 }
+
+
+/* 1.0.0.172 — operation footer spans navigation, catalog and Inspector. */
+html.nexus-design-system .nexus-library-application .nexus-library-panel {
+  grid-template-rows: auto auto auto auto minmax(0, 1fr) auto !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-section-panel {
+  grid-column: 3 !important;
+  grid-row: 5 !important;
+  min-height: 0 !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-footer {
+  grid-column: 1 / -1 !important;
+  grid-row: 6 !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 180px) !important;
+  align-items: center !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  padding: 8px 12px !important;
+  border: 1px solid var(--nexus-panel-border, #40546b) !important;
+  border-radius: 7px !important;
+  background: var(--nexus-panel-surface, #202d3d) !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-footer[hidden] {
+  display: none !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-footer .nexus-library-operation-summary {
+  display: none !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-footer [data-op-name-wrap] {
+  min-width: 0;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-footer [data-operation-name] {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-actions {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: center !important;
+  gap: 5px !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-actions button {
+  width: 100% !important;
+  min-height: 28px !important;
+  box-sizing: border-box !important;
+}
+
+/* Tab strip is not a Foundry window drag handle; selected tabs have no pill/highlight. */
+html.nexus-design-system .nexus-library-application .nexus-library-native-tabs,
+html.nexus-design-system .nexus-library-application .nexus-library-tabs {
+  -webkit-user-select: none;
+  user-select: none;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-tab {
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-tab:has(.nexus-library-tab-label[aria-selected="true"]) {
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-tab-label[aria-selected="true"],
+html.nexus-design-system .nexus-library-application .nexus-library-tab-label:focus,
+html.nexus-design-system .nexus-library-application .nexus-library-tab-label:focus-visible {
+  border: 0 !important;
+  border-radius: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+/* A shallow, capped indentation keeps deep folder trees readable in narrow panes. */
+html.nexus-design-system .nexus-library-application .nexus-library-folder-children {
+  margin-left: 0 !important;
+  padding-left: 0 !important;
+  border-left: 0 !important;
+  gap: 4px !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-folder-row {
+  padding-left: var(--nexus-library-folder-indent, 0px) !important;
+  gap: 4px !important;
+  min-height: 32px;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-folder-toggle {
+  flex-basis: 20px !important;
+  width: 20px !important;
+  min-width: 20px !important;
+  height: 28px !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-folder-row > .nexus-library-custom-folder {
+  min-height: 30px !important;
+  gap: 7px !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-folder-row > .nexus-library-custom-folder > span {
+  text-overflow: ellipsis;
+}
+
+/* Context menus scroll rather than lose actions below the viewport. Submenus
+   are fixed to the viewport to avoid being clipped by the scrolling parent. */
+.nexus-universal-context-menu {
+  max-height: min(520px, calc(100vh - 16px));
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+.nexus-universal-context-submenu {
+  position: fixed !important;
+  top: auto;
+  left: auto;
+  right: auto;
+  max-height: min(70vh, 420px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.nexus-universal-context-submenu.opens-left {
+  left: auto;
+  right: auto;
+}
+
+/* Resource-bar components are compact 100 × 20 px indicators, not value rows. */
+html.nexus-design-system .nexus-sheet .nexus-resource-bar {
+  width: 100px !important;
+  height: 20px !important;
+  box-sizing: border-box !important;
+}
+html.nexus-design-system .nexus-sheet .nexus-resource-bar-values {
+  display: none !important;
+}
