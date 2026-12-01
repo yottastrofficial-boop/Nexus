@@ -293,47 +293,90 @@ export function createWorkspaceManager({
       if (snapshot.windows.length > maxWindows || snapshot.tabs.length > maxTabs) {
         throw new Error("A sessão do Workspace excede os limites permitidos.");
       }
+
+      // Validate the complete ownership graph before changing live state. A
+      // damaged session must fail atomically instead of silently dropping tabs.
       const nextWindows = [];
       const nextTabs = [];
       const windowIds = new Set();
       const tabIds = new Set();
+      const declaredOwners = new Map();
       for (const raw of snapshot.windows) {
-        const id = clean(raw?.id);
-        if (!id || windowIds.has(id)) continue;
+        if (!raw || typeof raw !== "object" || Array.isArray(raw) || !Array.isArray(raw.tabIds)) {
+          throw new Error("A sessão do Workspace contém uma janela inválida.");
+        }
+        const id = clean(raw.id);
+        if (!id || windowIds.has(id)) {
+          throw new Error("A sessão do Workspace contém identificadores de janela inválidos ou duplicados.");
+        }
         windowIds.add(id);
-        nextWindows.push({ id, title: clean(raw.title) || initialWindowTitle, tabIds: [], activeTabId: null });
+        nextWindows.push({
+          id,
+          title: clean(raw.title) || initialWindowTitle,
+          tabIds: [],
+          activeTabId: null
+        });
+        for (const rawTabId of raw.tabIds) {
+          const tabId = clean(rawTabId);
+          if (!tabId || declaredOwners.has(tabId)) {
+            throw new Error("A sessão do Workspace contém uma guia sem identidade única.");
+          }
+          declaredOwners.set(tabId, id);
+        }
       }
-      if (!nextWindows.length) nextWindows.push({ id: initialWindowId, title: initialWindowTitle, tabIds: [], activeTabId: null });
+      if (!nextWindows.length) {
+        if (snapshot.tabs.length) throw new Error("A sessão contém guias sem uma janela proprietária.");
+        nextWindows.push({ id: initialWindowId, title: initialWindowTitle, tabIds: [], activeTabId: null });
+      }
       const nextWindowById = new Map(nextWindows.map(window => [window.id, window]));
       for (const raw of snapshot.tabs) {
-        const id = clean(raw?.id);
-        const window = nextWindowById.get(clean(raw?.windowId));
-        if (!id || tabIds.has(id) || !window) continue;
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+          throw new Error("A sessão do Workspace contém uma guia inválida.");
+        }
+        const id = clean(raw.id);
+        const ownerId = clean(raw.windowId);
+        const window = nextWindowById.get(ownerId);
+        if (!id || windowIds.has(id) || tabIds.has(id) || !window || declaredOwners.get(id) !== ownerId) {
+          throw new Error("A sessão do Workspace contém uma guia com referência de propriedade inválida.");
+        }
         tabIds.add(id);
-        const tab = {
-          id, type: clean(raw.type) || "content", title: clean(raw.title) || "Nova guia",
-          state: cloneValue(raw.state), windowId: window.id,
-          pinned: raw.pinned === true, groupId: clean(raw.groupId) || null
-        };
-        nextTabs.push(tab);
+        nextTabs.push({
+          id,
+          type: clean(raw.type) || "content",
+          title: clean(raw.title) || "Nova guia",
+          state: cloneValue(raw.state),
+          windowId: window.id,
+          pinned: raw.pinned === true,
+          groupId: clean(raw.groupId) || null
+        });
       }
+      if (declaredOwners.size !== tabIds.size) {
+        throw new Error("A sessão do Workspace contém referências para guias ausentes.");
+      }
+
       for (const window of nextWindows) {
         const rawWindow = snapshot.windows.find(item => clean(item?.id) === window.id);
         const owned = new Set(nextTabs.filter(tab => tab.windowId === window.id).map(tab => tab.id));
-        const ordered = [];
-        for (const tabId of Array.isArray(rawWindow?.tabIds) ? rawWindow.tabIds : []) {
-          const id = clean(tabId);
-          if (owned.has(id) && !ordered.includes(id)) ordered.push(id);
+        const ordered = rawWindow.tabIds.map(clean);
+        if (ordered.some(id => !owned.has(id)) || ordered.length !== owned.size ||
+            new Set(ordered).size !== ordered.length) {
+          throw new Error("A sessão do Workspace contém uma ordem de guias inconsistente.");
         }
-        for (const tab of nextTabs) if (tab.windowId === window.id && !ordered.includes(tab.id)) ordered.push(tab.id);
         window.tabIds = ordered;
-        const desiredActive = clean(rawWindow?.activeTabId);
-        window.activeTabId = window.tabIds.includes(desiredActive) ? desiredActive : window.tabIds[0] ?? null;
+        const desiredActive = clean(rawWindow.activeTabId);
+        if (desiredActive && !owned.has(desiredActive)) {
+          throw new Error("A sessão do Workspace aponta para uma guia ativa que não pertence à janela.");
+        }
+        window.activeTabId = desiredActive || window.tabIds[0] || null;
       }
+      const desiredWindow = clean(snapshot.activeWindowId);
+      if (desiredWindow && !nextWindowById.has(desiredWindow)) {
+        throw new Error("A sessão do Workspace aponta para uma janela ativa inexistente.");
+      }
+
       windows.splice(0, windows.length, ...nextWindows);
       tabs.splice(0, tabs.length, ...nextTabs);
-      activeWindowId = nextWindowById.has(clean(snapshot.activeWindowId))
-        ? clean(snapshot.activeWindowId) : nextWindows[0].id;
+      activeWindowId = desiredWindow || nextWindows[0].id;
       return api.serializeSession();
     }
   };
