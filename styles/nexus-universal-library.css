@@ -1185,8 +1185,10 @@ html.nexus-design-system .nexus-library-application .nexus-library-panel {
   box-shadow: none !important;
   overflow: hidden;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-shell > .nexus-library-tabs {
-  display: none !important;
+html.nexus-design-system .nexus-library-application .nexus-library-standalone > .nexus-library-tabs {
+  display: flex !important;
+  grid-column: 1 / -1;
+  grid-row: 1;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-navigation-bar {
   grid-column: 1;
@@ -4321,14 +4323,62 @@ html.nexus-design-system .nexus-library-application .nexus-library-tab.is-draggi
 }
 
 
-/* 1.0.0.172 — operation footer spans navigation, catalog and Inspector. */
+/* 1.0.0.173 — explicit outer shell and nested body grid.
+   The body is outer row 5. Inside it, navigation/content share row 1;
+   the operation footer spans all three columns in row 2. */
 html.nexus-design-system .nexus-library-application .nexus-library-panel {
-  grid-template-rows: auto auto auto auto minmax(0, 1fr) auto !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: auto auto auto auto minmax(0, 1fr) !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-standalone > .nexus-library-tabs {
+  display: flex !important;
+  grid-column: 1;
+  grid-row: 1;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-navigation-bar {
+  grid-column: 1;
+  grid-row: 2;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-commandbar {
+  grid-column: 1;
+  grid-row: 3;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-filter-wrap {
+  grid-column: 1;
+  grid-row: 4;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-body {
+  grid-column: 1;
+  grid-row: 5;
+  display: grid !important;
+  grid-template-columns: var(--nexus-library-navigation-width, 200px) 6px minmax(0, 1fr) !important;
+  grid-template-rows: minmax(0, 1fr) auto !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-section-tabs {
+  grid-column: 1;
+  grid-row: 1;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-sidebar-resizer {
+  grid-column: 2;
+  grid-row: 1;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-section-panel {
   grid-column: 3 !important;
-  grid-row: 5 !important;
+  grid-row: 1 !important;
+  min-width: 0 !important;
   min-height: 0 !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-workspace {
+  grid-template-columns: minmax(0, 1fr) 6px minmax(180px, var(--nexus-library-inspector-width, 200px)) !important;
+  grid-template-rows: minmax(0, 1fr) !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-footer {
+  grid-column: 1 / -1 !important;
+  grid-row: 2 !important;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-operation-footer {
   grid-column: 1 / -1 !important;
@@ -4370,6 +4420,28 @@ html.nexus-design-system .nexus-library-application .nexus-library-operation-act
   width: 100% !important;
   min-height: 28px !important;
   box-sizing: border-box !important;
+}
+
+/* Preserve the compact/mobile layout after the final desktop grid contract. */
+@media (max-width: 760px) {
+  html.nexus-design-system .nexus-library-application .nexus-library-body {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  html.nexus-design-system .nexus-library-application .nexus-library-section-tabs,
+  html.nexus-design-system .nexus-library-application .nexus-library-sidebar-resizer {
+    display: none !important;
+  }
+  html.nexus-design-system .nexus-library-application .nexus-library-section-panel {
+    grid-column: 1 !important;
+  }
+  html.nexus-design-system .nexus-library-application .nexus-library-workspace {
+    grid-template-columns: minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) !important;
+  }
+  html.nexus-design-system .nexus-library-application .nexus-library-inspector-resizer,
+  html.nexus-design-system .nexus-library-application .nexus-library-details {
+    display: none !important;
+  }
 }
 
 /* Tab strip is not a Foundry window drag handle; selected tabs have no pill/highlight. */

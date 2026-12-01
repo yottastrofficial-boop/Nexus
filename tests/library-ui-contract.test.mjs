@@ -26,8 +26,8 @@ assert.equal(manifest.styles.at(-1), "styles/nexus-design-system.css",
   "The Design System must remain the final stylesheet and contain the shared Library contract.");
 assert.ok(manifest.styles.includes("styles/nexus-universal-library.css"),
   "A camada complementar deve ser carregada depois do stylesheet legado.");
-assert.match(styles, /\.nexus-library-application \.nexus-library-workspace[\s\S]*?grid-template-columns: minmax\(0, 1fr\) var\(--nexus-library-inspector-width\)/,
-  "A Biblioteca independente deve manter o Inspector lateral em desktop.");
+assert.match(designSystem, /\.nexus-library-workspace[\s\S]*?grid-template-columns: minmax\(0, 1fr\) 6px minmax\(180px, var\(--nexus-library-inspector-width/,
+  "The Library workspace must explicitly allocate Grid, resize handle and Inspector columns.");
 assert.match(styles, /\.nexus-library-application \.nexus-library-details[\s\S]*?overflow: auto/,
   "O Inspector deve ter rolagem independente e não ser recortado.");
 assert.match(styles, /@media \(max-width: 720px\)[\s\S]*?\.nexus-library-details/,
@@ -244,8 +244,10 @@ assert.doesNotMatch(libraryTemplate, /data-library-resize-sidebar|data-library-r
   "The redesigned Explorer must not expose visible pane-resizer controls.");
 assert.doesNotMatch(libraryTemplate, /nexus-tool-panel/,
   "The standalone Library must not be wrapped in an additional nested tool panel.");
-assert.match(libraryApplication, /this\.window\?\.header[\s\S]*?nativeHeader\.prepend\(tabStrip\)/,
-  "Browser tabs must be mounted in the native Foundry window header.");
+assert.doesNotMatch(libraryApplication, /nativeHeader\.prepend\(tabStrip\)/,
+  "Browser tabs must remain inside the Library workspace, not the Foundry window drag handle.");
+assert.match(libraryApplication, /Keep browser-like tabs inside the Library's own layout/,
+  "The tab strip must be mounted in the Library workspace to avoid window-drag interference.");
 assert.match(libraryApplication, /title: ""/,
   "The native window header must not repeat the Library title beside its tabs.");
 assert.match(libraryTemplate, /data-library-sort/,
@@ -467,3 +469,15 @@ assert.doesNotMatch(libraryApplication, /confirmLibraryAction\(\s*"Excluir atalh
   "Shortcut removal must not show a redundant confirmation dialog.");
 assert.doesNotMatch(libraryApplication, /confirmLibraryAction\(\s*"Excluir ou remover itens selecionados"/,
   "Library resource deletion must not show a redundant confirmation dialog.");
+
+
+assert.ok(libraryApplication.includes('<select name="mode">') &&
+  libraryApplication.includes('value="copy"') &&
+  libraryApplication.includes('value="reference"') &&
+  libraryApplication.includes('selection.mode') &&
+  libraryApplication.includes('mode === "copy"'),
+  "Foundry import must let the user choose real Copy or UUID Reference and explain the selected semantics.");
+assert.ok(libraryApplication.includes('globalThis.game?.user?.isGM === true') &&
+  libraryApplication.includes('Cópia independente (compêndio gerenciado)'),
+  "The Copy option must only be offered to GMs with permission to create managed world compendia.");
+console.log("NEXUS Copy/Reference import UI contract: OK");

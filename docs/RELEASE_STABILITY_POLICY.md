@@ -1,6 +1,7 @@
-## Estado de distribuição — 1.0.0.172 (em preparação)
+## Estado de distribuição — 1.0.0.173 (em revisão)
 
-A 1.0.0.172 está em revisão na branch `fix/library-context-tabs-drag-resourcebar-20261201`. `system.json` identifica a versão em preparação e aponta para seu ZIP futuro; `manifest.json` permanece na release estável 1.0.0.171 até aprovação, CI, construção do pacote, publicação e confirmação do asset oficial. O teste funcional no Foundry VTT 14.360 continua manual; o checkpoint funcional permanece em 1.0.0.70.
+A versão 1.0.0.173 corrige regressões estruturais da Biblioteca e implementa Copy/Reference separados. Copy usa compêndios gerenciados por tipo, exige GM, preserva o documento original, registra UUID de origem para deduplicação e tenta rollback se a persistência da organização falhar. O código passou por correções após CI detectar regressões; o HEAD final ainda precisa de CI verde e pacote validado. A validação funcional no Foundry VTT 14.360 permanece manual. `system.json` descreve a versão em revisão; `manifest.json` só deve ser sincronizado após o workflow oficial confirmar o pacote e a release.
+
 
 ## Estado de distribuição — 1.0.0.171 (publicada)
 

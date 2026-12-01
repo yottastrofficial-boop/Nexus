@@ -36,6 +36,14 @@ export function getLibraryMenuFocusIndex(key, currentIndex, count) {
   return getUniversalMenuFocusIndex(key, currentIndex, count);
 }
 
+export function shouldDetachLibraryTabAfterDrag({ clientX, clientY, bounds, dropEffect } = {}) {
+  if (![clientX, clientY, bounds?.left, bounds?.right, bounds?.top, bounds?.bottom].every(Number.isFinite)) return false;
+  // Chromium reports (0, 0) when a drag is canceled with Escape. Treat that
+  // sentinel as cancellation instead of accidentally detaching the tab.
+  if (clientX === 0 && clientY === 0 && dropEffect === "none") return false;
+  return clientX < bounds.left || clientX > bounds.right || clientY < bounds.top || clientY > bounds.bottom;
+}
+
 export function normalizeLibraryResourceDropPayload(payload) {
   const entries = Array.isArray(payload?.resources) && payload.resources.length ? payload.resources : [payload];
   if (!entries.length || entries.length > 20) throw new Error("A transferência deve conter de 1 a 20 recursos.");
@@ -254,34 +262,49 @@ export function createLibraryApplicationClass({
       op.resolve(value ?? null);
     }
     async _detachLibraryTabToWindow(tabId) {
+      this._detachingLibraryTabs ??= new Set();
+      if (this._detachingLibraryTabs.has(tabId)) return false;
       const tab = this._tabManager.getTabs().find(item => item.id === tabId);
-      if (this._tabManager.getActive()?.id === tabId) this._tabManager.setActiveState(this._state);
-      const state = this._tabManager.getTabState(tabId);
-      if (!tab || !state) return false;
-      const position = this.position ?? this.options?.position ?? {};
-      const newWindow = new this.constructor({
-        id: "nexus-library-" + (globalThis.foundry?.utils?.randomID?.(8) ?? Date.now()),
-        libraryInitialState: state,
-        libraryInitialTitle: tab.title,
-        position: {
-          left: Math.max(12, Number(position.left ?? 80) + 28),
-          top: Math.max(12, Number(position.top ?? 80) + 28),
-          width: 900,
-          height: 600
-        }
-      });
+      if (!tab) return false;
+      this._detachingLibraryTabs.add(tabId);
       try {
-        await newWindow.render({ force: true });
-        newWindow.bringToFront?.();
-      } catch (error) {
-        globalThis.ui?.notifications?.warn?.("Não foi possível abrir a aba em outra janela: " + String(error?.message ?? error));
-        return false;
+        if (this._tabManager.getActive()?.id === tabId) this._tabManager.setActiveState(this._state);
+        const state = this._tabManager.getTabState(tabId);
+        if (!state) return false;
+        const position = this.position ?? this.options?.position ?? {};
+        const newWindow = new this.constructor({
+          id: "nexus-library-" + (globalThis.foundry?.utils?.randomID?.(8) ?? Date.now()),
+          libraryInitialState: state,
+          libraryInitialTitle: tab.title,
+          position: {
+            left: Math.max(12, Math.round(Number(position.left ?? 80) + 28)),
+            top: Math.max(12, Math.round(Number(position.top ?? 80) + 28)),
+            width: 900,
+            height: 600
+          }
+        });
+        try {
+          await newWindow.render({ force: true });
+          // ApplicationV2#render only creates the application in the current
+          // Foundry document. Explicitly detach it to open a separate browser
+          // window before removing the source tab.
+          if (typeof newWindow.detachWindow !== "function") {
+            throw new Error("ApplicationV2.detachWindow não está disponível nesta versão do Foundry.");
+          }
+          await newWindow.detachWindow();
+          newWindow.bringToFront?.();
+        } catch (error) {
+          globalThis.ui?.notifications?.warn?.("Não foi possível abrir a aba em outra janela: " + String(error?.message ?? error));
+          return false;
+        }
+        this._tabManager.setActiveState(this._state);
+        const next = this._tabManager.close(tabId);
+        this._state = next.state;
+        await this.render({ force: true });
+        return true;
+      } finally {
+        this._detachingLibraryTabs.delete(tabId);
       }
-      this._tabManager.setActiveState(this._state);
-      const next = this._tabManager.close(tabId);
-      this._state = next.state;
-      await this.render({ force: true });
-      return true;
     }
 
     _renderLibraryOperation() {
@@ -707,16 +730,35 @@ export function createLibraryApplicationClass({
       };
       refreshShortcuts();
 
+      let librarySyncChannel = null;
+      try {
+        if (typeof globalThis.BroadcastChannel === "function") {
+          librarySyncChannel = new globalThis.BroadcastChannel("nexus-library-sync-v1");
+        }
+      } catch { /* Cross-window refresh gracefully falls back to same-window events. */ }
       const refreshAfterLibraryTransfer = event => {
-        if (event.detail?.sourceId === this._libraryInstanceId) return;
+        const detail = event?.data ?? event?.detail ?? {};
+        if (detail.sourceId === this._libraryInstanceId || detail.type !== "resource-transfer") return;
         refreshFolders(); refreshCollections(); refreshShortcuts();
         void render().then(updateCommandbar).catch(error =>
           globalThis.ui?.notifications?.warn?.("Não foi possível atualizar a Biblioteca após uma transferência: " + String(error?.message ?? error))
         );
       };
-      globalThis.window?.addEventListener("nexus-library-resource-transfer", refreshAfterLibraryTransfer);
-      this._libraryUiController.signal.addEventListener("abort", () =>
-        globalThis.window?.removeEventListener("nexus-library-resource-transfer", refreshAfterLibraryTransfer), { once: true });
+      if (librarySyncChannel) {
+        librarySyncChannel.addEventListener("message", refreshAfterLibraryTransfer);
+      } else {
+        globalThis.window?.addEventListener("nexus-library-resource-transfer", refreshAfterLibraryTransfer);
+      }
+      this._libraryUiController.signal.addEventListener("abort", () => {
+        librarySyncChannel?.removeEventListener("message", refreshAfterLibraryTransfer);
+        librarySyncChannel?.close();
+        globalThis.window?.removeEventListener("nexus-library-resource-transfer", refreshAfterLibraryTransfer);
+      }, { once: true });
+      const publishLibraryTransfer = detail => {
+        const message = { ...detail, type: "resource-transfer", sourceId: this._libraryInstanceId };
+        if (librarySyncChannel) librarySyncChannel.postMessage(message);
+        else globalThis.window?.dispatchEvent(new CustomEvent("nexus-library-resource-transfer", { detail: message }));
+      };
 
       // Recebe recursos arrastados entre janelas da Biblioteca. Como o catálogo
       // é compartilhado, a transferência altera a pasta/atalho de destino, não duplica
@@ -752,9 +794,7 @@ export function createLibraryApplicationClass({
             }
             return next;
           });
-          globalThis.window?.dispatchEvent(new CustomEvent("nexus-library-resource-transfer", {
-            detail: { sourceId: this._libraryInstanceId, targetFolderId, count: entries.length }
-          }));
+          publishLibraryTransfer({ targetFolderId, count: entries.length });
           refreshFolders(); refreshCollections(); refreshShortcuts();
           await render();
           updateCommandbar();
@@ -871,19 +911,28 @@ export function createLibraryApplicationClass({
       });
 
       const appRoot = root.closest(".nexus-library-application") ?? root;
-      const nativeHeader = this.window?.header ?? appRoot.querySelector(".window-header");
+      // Keep browser-like tabs inside the Library's own layout, not in Foundry's
+      // draggable native title bar. This avoids pointer capture/window-drag conflicts.
       const tabStrip = root.querySelector("[data-library-tabs]");
-      if (tabStrip) {
-        for (const eventName of ["pointerdown", "mousedown", "touchstart"]) {
-          tabStrip.addEventListener(eventName, event => event.stopPropagation());
-        }
-      }
-      if (nativeHeader && tabStrip && !nativeHeader.contains(tabStrip)) {
-        nativeHeader.classList.add("nexus-library-native-header");
-        tabStrip.classList.add("nexus-library-native-tabs");
-        nativeHeader.prepend(tabStrip);
-      }
       appRoot.classList.add("nexus-library-native-window");
+      if (tabStrip) {
+        tabStrip.addEventListener("dragover", event => {
+          if (!Array.from(event.dataTransfer?.types ?? []).includes("application/x-nexus-library-tab")) return;
+          event.preventDefault();
+          event.stopPropagation();
+        });
+        tabStrip.addEventListener("drop", event => {
+          const sourceId = event.dataTransfer?.getData("application/x-nexus-library-tab");
+          if (!sourceId) return;
+          const targetTab = event.target instanceof Element ? event.target.closest("[data-library-tab-id]") : null;
+          if (targetTab) return;
+          event.preventDefault();
+          event.stopPropagation();
+          const lastIndex = Math.max(0, this._tabManager.getTabs().length - 1);
+          this._tabManager.move(sourceId, lastIndex);
+          renderTabs();
+        });
+      }
       this._libraryPanelSizes ??= { navigation: 200, inspector: 200 };
       const applyLibraryPanelSizes = () => {
         appRoot.style.setProperty("--nexus-library-navigation-width", this._libraryPanelSizes.navigation + "px");
@@ -1012,8 +1061,8 @@ export function createLibraryApplicationClass({
           if (tab.groupId) item.dataset.libraryTabGroup = tab.groupId;
           item.draggable = true;
           item.setAttribute("role", "presentation");
-          // The tab strip is mounted inside Foundry's native title bar. Stop
-          // pointer events here so they never initiate window dragging.
+          // Tabs live inside the Library content. Stop pointer events from
+          // reaching Foundry's window-drag handlers.
           for (const eventName of ["pointerdown", "mousedown", "touchstart"]) {
             item.addEventListener(eventName, event => event.stopPropagation());
           }
@@ -1032,8 +1081,12 @@ export function createLibraryApplicationClass({
             item.classList.remove("is-dragging");
             tabStrip.classList.remove("is-tab-dragging");
             const bounds = appRoot.getBoundingClientRect();
-            const outside = (event.clientX || event.clientY) &&
-              (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom);
+            const outside = shouldDetachLibraryTabAfterDrag({
+              clientX: event.clientX,
+              clientY: event.clientY,
+              bounds,
+              dropEffect: event.dataTransfer?.dropEffect
+            });
             if (outside) void this._detachLibraryTabToWindow(tab.id);
           });
           item.addEventListener("dragover", event => {
@@ -2505,14 +2558,25 @@ export function createLibraryApplicationClass({
                 window: { title: "Importar conteúdo para a Biblioteca" },
                 content:
                   '<label class="nexus-library-dialog-field">Origem' +
-                  '<select name="source">' + sourceOptions + '</select></label>',
+                  '<select name="source">' + sourceOptions + '</select></label>' +
+                  '<label class="nexus-library-dialog-field">Modo de importação' +
+                  '<select name="mode">' +
+                  (globalThis.game?.user?.isGM === true
+                    ? '<option value="copy">Cópia independente (compêndio gerenciado)</option>'
+                    : '') +
+                  '<option value="reference" selected>Referência ao documento original</option>' +
+                  '</select></label>' +
+                  (globalThis.game?.user?.isGM === true
+                    ? '<p>A cópia é independente do documento original, mas arquivos de mídia externos e referências UUID internas podem continuar apontando para os recursos de origem.</p>'
+                    : '<p>Somente referências estão disponíveis para jogadores. Cópias gerenciadas exigem permissão de Mestre.</p>'),
                 ok: { label: "Analisar importação" },
                 rejectClose: false
               });
               if (!selection?.source) return;
               const [sourceType, ...sourceParts] = String(selection.source).split("::");
               const sourceId = sourceParts.join("::");
-              const mode = "reference";
+              const mode = String(selection.mode ?? "reference") === "copy" && globalThis.game.user?.isGM === true
+                ? "copy" : "reference";
               const prepared = await globalThis.game.nexus.library.prepareTransfer({
                 sourceId: "foundry-library-source",
                 destinationId: "nexus-library-content",
@@ -2527,7 +2591,9 @@ export function createLibraryApplicationClass({
               const remaining = Math.max(0, previewItems.length - 80);
               const previewContent =
                 '<p><strong>' + Number(prepared.compatible ?? 0) + '</strong> documento(s) compatível(is) encontrados.</p>' +
-                '<p>Serão criados vínculos com os documentos originais. Nenhum documento será duplicado, movido ou alterado.</p>' +
+                (mode === "copy"
+                  ? '<p>Serão criadas cópias independentes nos compêndios gerenciados do mundo. O documento de origem não será alterado. Mídias externas e UUIDs de dependências podem continuar vinculados à origem.</p>'
+                  : '<p>Serão criados vínculos com os documentos originais. Nenhum documento será duplicado, movido ou alterado.</p>') +
                 '<p><strong>Organização híbrida:</strong> os documentos serão classificados por tipo e suas subpastas de origem serão preservadas quando aplicável.</p>' +
                 '<ul class="nexus-library-import-preview-list">' + visibleItems + '</ul>' +
                 (remaining ? '<p>Mais ' + remaining + ' documento(s) serão incluídos na operação.</p>' : '') +

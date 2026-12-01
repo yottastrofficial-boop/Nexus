@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createLibraryApplicationClass, getLibraryMenuFocusIndex, normalizeLibraryResourceDropPayload } from "../scripts/library/library-application.js";
+import { createLibraryApplicationClass, getLibraryMenuFocusIndex, normalizeLibraryResourceDropPayload, shouldDetachLibraryTabAfterDrag } from "../scripts/library/library-application.js";
 
 test("a Biblioteca pode ser construída sem dependência da ficha", () => {
   class FakeApplicationV2 {
@@ -91,4 +91,12 @@ test("payload de recurso da Biblioteca valida itens simples e múltiplos", () =>
   ]);
   assert.throws(() => normalizeLibraryResourceDropPayload({ collection: "", entryId: "" }), /referência/);
   assert.throws(() => normalizeLibraryResourceDropPayload({ resources: Array(21).fill({ collection: "c", entryId: "e" }) }), /1 a 20/);
+});
+
+test("drag cancel at the browser sentinel does not detach a tab", () => {
+  const bounds = { left: 100, top: 100, right: 800, bottom: 600 };
+  assert.equal(shouldDetachLibraryTabAfterDrag({ clientX: 0, clientY: 0, dropEffect: "none", bounds }), false);
+  assert.equal(shouldDetachLibraryTabAfterDrag({ clientX: 200, clientY: 200, dropEffect: "none", bounds }), false);
+  assert.equal(shouldDetachLibraryTabAfterDrag({ clientX: 900, clientY: 200, dropEffect: "move", bounds }), true);
+  assert.equal(shouldDetachLibraryTabAfterDrag({ clientX: NaN, clientY: 200, dropEffect: "move", bounds }), false);
 });

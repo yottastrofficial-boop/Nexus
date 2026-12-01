@@ -1,13 +1,18 @@
-## 1.0.0.172 — Correções de interação da Biblioteca e ficha (em preparação)
+## 1.0.0.173 — Reestruturação da Biblioteca (em revisão)
 
-- Menus contextuais completos e posicionados dentro do viewport, com rolagem para listas longas.
-- Rodapé de operação integrado a toda a largura da Biblioteca, sem resumo nem botão de nova pasta; Salvar/Mover acima e Cancelar abaixo.
-- Abas destacáveis em janelas separadas, com eventos de drag isolados do movimento da janela; transferência de recursos entre janelas por arraste.
-- Árvore de pastas com espaçamento equilibrado e indentação limitada.
-- Remoção de confirmações redundantes de exclusão da Biblioteca.
-- Preview de arraste da Biblioteca para a ficha alinhado à posição lógica de inserção.
-- Barras de recurso reduzidas para 100 × 20 px, sem fração numérica, com migração dos tamanhos padrão antigos.
-- Publicação condicionada à CI, validação do pacote, ZIP e asset oficial; teste funcional no Foundry VTT 14.360 permanece manual.
+- Grade raiz e corpo com posições explícitas, sem itens implícitos que empurrem o Grid para baixo da árvore.
+- Rodapé de operação em toda a largura inferior das três áreas.
+- Workspace com três colunas definidas: Grid/Lista, divisor e Inspector/preview.
+- Abas dentro do workspace, fora do cabeçalho arrastável do Foundry; desvinculação com proteção contra operações duplicadas.
+- Transferência entre janelas sincronizada por BroadcastChannel.
+- Árvore com indentação limitada e não cumulativa.
+- CI/pacote: 70/70 arquivos de teste. Teste funcional no Foundry VTT 14.360 ainda pendente antes da publicação.
+
+## 1.0.0.172 — Biblioteca, abas e barras de recurso (publicada)
+
+- Release oficial: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.172.
+- O teste do usuário identificou falhas visuais/funcionais na Biblioteca; a correção estrutural está sendo preparada em 1.0.0.173.
+
 
 ## 1.0.0.171 — Biblioteca integrada, Estúdio e Canvas (publicada)
 
