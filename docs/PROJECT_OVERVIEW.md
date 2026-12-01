@@ -1,6 +1,6 @@
-## Estado da versão — 1.0.0.171 (candidata)
+## Estado da versão — 1.0.0.171 publicada
 
-A candidata integra o fluxo de destino à Biblioteca original, adiciona exclusão/restauração de pastas padrão, abas agrupáveis, preferências no Estúdio de Aparência e ajustes de precisão do Canvas. CI e pacote estão em validação; o teste funcional no Foundry VTT 14.360 continua manual. O checkpoint funcional permanece em 1.0.0.70.
+A versão 1.0.0.171 reúne o fluxo de destino à Biblioteca original, exclusão/restauração de pastas padrão, abas agrupáveis, preferências no Estúdio de Aparência e ajustes de precisão do Canvas. CI e validação do pacote passaram; a release oficial foi publicada: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.171. Asset `nexus.zip`: 572.001 bytes; SHA-256 `222e8ae405c4d7272e711609c2a7aa721452b467472ae43579288558cc9db064`. A validação funcional no Foundry VTT 14.360 permanece manual; o checkpoint funcional continua em 1.0.0.70.
 
 ## Estado da versão — 1.0.0.170 publicada
 
