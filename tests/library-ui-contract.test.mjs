@@ -446,9 +446,9 @@ assert.match(designSystem, /\.nexus-library-folder-row[\s\S]*?flex: 0 0 auto !im
 console.log("NEXUS Library vertical navigation overflow contract: OK");
 
 
-assert.ok(libraryApplication.includes("const previousScrollTop = nav.scrollTop") &&
-  libraryApplication.includes("restoredFocus?.focus({ preventScroll: true })") &&
-  libraryApplication.includes("nav.scrollTop = previousScrollTop"),
+assert.match(explorerTreeRenderer, /const scrollTop = container\.scrollTop/);
+assert.match(explorerTreeRenderer, /target\.focus\(\{ preventScroll: true \}\)/);
+assert.match(explorerTreeRenderer, /container\.scrollTop = scrollTop/,
   "Refreshing the folder tree must preserve its scroll position and restore focus to the same folder control.");
 console.log("NEXUS Library tree navigation continuity contract: OK");
 
