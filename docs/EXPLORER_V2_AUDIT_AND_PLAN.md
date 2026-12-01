@@ -126,3 +126,6 @@ Uma análise estática simples de `nexus-universal-library.css` identificou múl
 - **Etapa 3 — Explorer Core:** seleção extraída e integrada; Inspector, renderers Grid/List/Details, comandos e clipboard ainda precisam de separação adicional.
 - **Etapa 4 — Workspace Core:** manager, session store, coordinator, adapter multi-window e integração ApplicationV2 implementados em código; testes automatizados cobrem o modelo e coordinator, não substituem validação real do host.
 - **Etapas 5 e 6:** integração e validação final permanecem abertas. Não houve publicação de release.
+
+
+**Verificação automatizada registrada:** no commit `5e293a3d269fef63106d9e10599a7862c04c5961`, a CI executou 47 arquivos de teste, totalizando 291 testes aprovados e 0 falhas, além da validação do pacote. Esse resultado não substitui os testes manuais no Foundry VTT 14 build 360.
