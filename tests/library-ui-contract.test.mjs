@@ -26,8 +26,8 @@ assert.equal(manifest.styles.at(-1), "styles/nexus-design-system.css",
   "The Design System must remain the final stylesheet and contain the shared Library contract.");
 assert.ok(manifest.styles.includes("styles/nexus-universal-library.css"),
   "A camada complementar deve ser carregada depois do stylesheet legado.");
-assert.match(styles, /\.nexus-library-application \.nexus-library-workspace[\s\S]*?grid-template-columns: minmax\(0, 1fr\) var\(--nexus-library-inspector-width\)/,
-  "A Biblioteca independente deve manter o Inspector lateral em desktop.");
+assert.match(designSystem, /\.nexus-library-workspace[\s\S]*?grid-template-columns: minmax\(0, 1fr\) 6px minmax\(180px, var\(--nexus-library-inspector-width/,
+  "The Library workspace must explicitly allocate Grid, resize handle and Inspector columns.");
 assert.match(styles, /\.nexus-library-application \.nexus-library-details[\s\S]*?overflow: auto/,
   "O Inspector deve ter rolagem independente e não ser recortado.");
 assert.match(styles, /@media \(max-width: 720px\)[\s\S]*?\.nexus-library-details/,
