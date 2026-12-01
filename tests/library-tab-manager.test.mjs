@@ -134,3 +134,17 @@ test("collapsed folder state remains independent between Library tabs", () => {
   manager.activate(second.id);
   assert.deepEqual(manager.getActiveState().collapsedFolderIds, ["campaign"]);
 });
+
+test("duplicar uma guia preserva histórico sem compartilhar o estado mutável", () => {
+  const manager = createLibraryTabManager({ folder: "actors", query: "orc" });
+  manager.recordNavigation({ folder: "items" }, { folder: "items", query: "sword" });
+  const source = manager.getActive();
+  const duplicate = manager.duplicate(source.id);
+  assert.notEqual(duplicate.id, source.id);
+  assert.deepEqual(duplicate.state, source.state);
+  assert.deepEqual(manager.getTabs().map(tab => tab.id), [source.id, duplicate.id]);
+  assert.deepEqual(manager.getHistoryState(), { folder: "items", query: "sword" });
+  manager.setActiveState({ ...duplicate.state, query: "changed" });
+  manager.activate(source.id);
+  assert.equal(manager.getActiveState().query, "sword");
+});
