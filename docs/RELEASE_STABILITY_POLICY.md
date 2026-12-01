@@ -10,7 +10,7 @@ A 1.0.0.174 é preparada sobre o código restaurado da 1.0.0.171. As tags/releas
 
 ## Estado histórico — 1.0.0.171 (base restaurada)
 
-A 1.0.0.171 possui release/tag histórica, mas foi restaurada como base da `main` depois das regressões observadas nas linhas 1.0.0.172 e 1.0.0.173. A versão publicada mais recente continua sendo 1.0.0.173; a nova candidata para `main` e manifesto é 1.0.0.174. A restauração da base não apaga nem reutiliza tags ou releases anteriores.
+A 1.0.0.171 possui release/tag histórica, mas foi restaurada como base da `main` depois das regressões observadas nas linhas 1.0.0.172 e 1.0.0.173. A versão publicada mais recente continua sendo 1.0.0.173; a nova versão em preparação para `main` e manifesto é 1.0.0.174. A restauração da base não apaga nem reutiliza tags ou releases anteriores.
 
 ## Estado de distribuição — 1.0.0.170 (publicada)
 
