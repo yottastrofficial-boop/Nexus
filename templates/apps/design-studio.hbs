@@ -21,6 +21,7 @@
       <button type="button" id="nexus-design-tab-layout" data-design-section="layout" role="tab" aria-controls="nexus-design-layout" aria-selected="false" aria-pressed="false">Layout</button>
       <button type="button" id="nexus-design-tab-accessibility" data-design-section="accessibility" role="tab" aria-controls="nexus-design-accessibility" aria-selected="false" aria-pressed="false">Acessibilidade</button>
       <button type="button" id="nexus-design-tab-advanced" data-design-section="advanced" role="tab" aria-controls="nexus-design-advanced" aria-selected="false" aria-pressed="false">CSS avançado</button>
+      <button type="button" id="nexus-design-tab-preferences" data-design-section="preferences" role="tab" aria-controls="nexus-design-preferences" aria-selected="false" aria-pressed="false">Preferências</button>
     </nav>
 
     <main class="nexus-design-studio-editor">
@@ -108,6 +109,18 @@
           {{#each diagnostics.checks}}<li class="{{#if passes}}is-valid{{else}}is-warning{{/if}}">{{label}} — {{ratio}}:1</li>{{/each}}
         </ul>
         <p class="{{#if warnings.length}}nexus-design-warning{{else}}nexus-design-success{{/if}}" data-design-diagnostics-message>{{#if warnings.length}}<i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i> Alguns pares de cores precisam de mais contraste. Revise a paleta antes de compartilhar.{{else}}<i class="fa-solid fa-check" aria-hidden="true"></i> Os pares de texto avaliados atendem ao contraste selecionado.{{/if}}</p>
+      </section>
+      <section class="nexus-design-studio-section" id="nexus-design-preferences" data-design-section-panel="preferences" role="tabpanel" aria-labelledby="nexus-design-tab-preferences" hidden>
+        <div class="nexus-design-section-heading"><div><h3>Preferências de aparência</h3><p>As opções de aparência e personalização ficam reunidas neste estúdio.</p></div></div>
+        {{#if canEditWorld}}
+        <label class="nexus-design-check"><input type="checkbox" data-design-setting="designAllowPlayerOverrides" {{#if worldAllowPlayerOverrides}}checked{{/if}}><span>Permitir temas e perfis individuais</span></label>
+        {{/if}}
+        <label class="nexus-design-field"><span>Minha preferência de aparência</span>
+          <select data-design-setting="designUserMode">
+            {{#each userModeChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
+          </select>
+        </label>
+        <p class="nexus-design-preferences-note">A aparência individual respeita a permissão definida pelo Mestre. Os botões de importar, exportar, restaurar e salvar continuam disponíveis no rodapé do estúdio.</p>
       </section>
     </main>
 
