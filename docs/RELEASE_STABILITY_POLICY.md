@@ -1,6 +1,6 @@
-## Estado de distribuição — 1.0.0.171 (candidata)
+## Estado de distribuição — 1.0.0.171 (em preparação)
 
-A versão candidata consolida a Biblioteca, o Estúdio de Aparência e a geometria do Canvas. Não será considerada publicada até CI, ZIP e asset da release serem confirmados pelo workflow oficial. A validação funcional no Foundry VTT 14.360 continua manual; o checkpoint funcional permanece em 1.0.0.70.
+A versão em preparação consolida a Biblioteca, o Estúdio de Aparência e a geometria do Canvas. Não será considerada publicada até CI, ZIP e asset da release serem confirmados pelo workflow oficial. A validação funcional no Foundry VTT 14.360 continua manual; o checkpoint funcional permanece em 1.0.0.70.
 
 ## Estado de distribuição — 1.0.0.170 (publicada)
 
