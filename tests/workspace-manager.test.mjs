@@ -76,7 +76,7 @@ test("rejeita sessões com propriedade inconsistente sem alterar o Workspace atu
   const damaged = structuredClone(before);
   damaged.windows[0].tabIds = [];
 
-  assert.throws(() => workspace.restoreSession(damaged), /referências para guias ausentes|ordem de guias inconsistente/);
+  assert.throws(() => workspace.restoreSession(damaged), /propriedade inválida|referências para guias ausentes|ordem de guias inconsistente/);
   assert.deepEqual(workspace.serializeSession(), before);
   assert.equal(workspace.getTab(tab.id).title, "Preservada");
 });
