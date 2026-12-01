@@ -1,6 +1,7 @@
-**Versão 1.0.0.176 (publicada; estável).** [Consultar a release e o pacote oficial](https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.176).
+**Versão 1.0.0.177 (publicada).** [Release oficial e pacote nexus.zip](https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.177).
 
-**Versão 1.0.0.177 (main em validação).** Esta atualização melhora o layout do Explorer da Biblioteca, a hierarquia da árvore, o grid responsivo e separa Pop-Out de Detach. A publicação está condicionada aos testes automatizados e à criação/validação do pacote; a validação visual/funcional no Foundry VTT 14.360 permanece manual.
+A atualização aprimora o layout do Explorer da Biblioteca, a árvore, o Grid responsivo e separa Pop-Out de Detach. O workflow oficial validou os testes, construiu o pacote e sincronizou o manifesto. A validação visual/funcional no Foundry VTT 14.360 permanece manual.
+
 
 A atualização integra documentos suportados e recursos da ficha entre Biblioteca, ficha e sidebar por adaptadores tipados, com Cartões Universais para referências e recursos sem inserção nativa. A validação funcional no Foundry VTT 14.360 continua sendo um gate manual e não é inferida a partir do CI.
 
@@ -26,11 +27,11 @@ A revisão isola o palco escalonado das regras CSS legadas, protege as famílias
 
 <p align="center">
   <strong>Uma base modular para fichas de RPG no Foundry Virtual Tabletop.</strong><br>
-  Projeto em desenvolvimento · Candidata 1.0.0.176 · Foundry VTT 14
+  Projeto em desenvolvimento · Versão publicada 1.0.0.177 · Foundry VTT 14
 </p>
 
 <p align="center">
-  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.0.0.176-6750A4">
+  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.0.0.177-6750A4">
   <img alt="Foundry VTT" src="https://img.shields.io/badge/Foundry%20VTT-v14-orange">
   <img alt="Idioma" src="https://img.shields.io/badge/idioma-pt--BR-009739">
   <img alt="Status" src="https://img.shields.io/badge/status-em%20desenvolvimento-blue">
