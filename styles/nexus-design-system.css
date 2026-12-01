@@ -1844,3 +1844,31 @@ html.nexus-design-system .nexus-design-studio .nexus-design-preferences-note {
   font-size: 11px;
   line-height: 1.5;
 }
+
+
+/* 1.0.0.171 — Search has one border-owning wrapper and a transparent native input. */
+html.nexus-design-system .nexus-library-application .nexus-library-navigation-search .nexus-library-search-wrap {
+  box-sizing: border-box !important;
+  border: 1px solid var(--nexus-panel-border, #40546b) !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-navigation-search .nexus-library-search-wrap:focus-within {
+  border-color: var(--nexus-highlight-color, #78b7e8) !important;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 22%, transparent) !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-navigation-search .nexus-library-search-wrap > input.nexus-library-search {
+  min-width: 0 !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-navigation-search .nexus-library-search-wrap > input.nexus-library-search::-webkit-search-decoration,
+html.nexus-design-system .nexus-library-application .nexus-library-navigation-search .nexus-library-search-wrap > input.nexus-library-search::-webkit-search-cancel-button {
+  display: none;
+}
