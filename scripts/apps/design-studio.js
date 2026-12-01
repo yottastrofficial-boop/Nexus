@@ -190,6 +190,20 @@ export function createDesignStudioApplicationClass({
       const listenerOptions = { signal: this._listeners.signal };
       root?.addEventListener("input", event => this._onProfileInput(event), listenerOptions);
       root?.addEventListener("change", event => this._onProfileChange(event), listenerOptions);
+      root?.addEventListener("change", async event => {
+        const control = event.target?.closest?.("[data-design-setting]");
+        if (!control || !root.contains(control)) return;
+        const key = control.dataset.designSetting;
+        const value = control.type === "checkbox" ? control.checked : String(control.value ?? "");
+        if (key === "designAllowPlayerOverrides" && !globalThis.game?.user?.isGM) return;
+        try {
+          await globalThis.game?.settings?.set?.("nexus", key, value);
+          globalThis.ui?.notifications?.info?.("Preferência de aparência atualizada.");
+          await this.render({ force: true });
+        } catch (error) {
+          globalThis.ui?.notifications?.warn?.("Não foi possível salvar a preferência: " + String(error?.message ?? error));
+        }
+      }, listenerOptions);
       root?.addEventListener("change", event => {
         const filter = event.target?.closest?.("[data-design-category-filter]");
         if (!filter || !root.contains(filter)) return;
