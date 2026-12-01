@@ -2216,8 +2216,40 @@ export function createLibraryCatalogExplorer({
   });
 
   eventScope.listen(container, "keydown", async event => {
-    if (event.key !== "Enter") return;
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+    const editable = target?.closest("input, textarea, select, [contenteditable='true']");
+    if (!editable && (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "a") {
+      event.preventDefault();
+      selection.selectAll(currentResources.map(resourceKey));
+      notifySelectionChanged();
+      container.querySelectorAll("[data-library-resource]").forEach(item => {
+        const key = item.closest("[data-library-resource-key]")?.dataset.libraryResourceKey;
+        const active = Boolean(key && selection.has(key));
+        item.classList.toggle("is-selected", active);
+        item.setAttribute("aria-pressed", String(active));
+      });
+      detailRequestVersion++;
+      detail.dataset.selectedProvider = "";
+      detail.dataset.selectedResource = "";
+      detail.replaceChildren(makeElement("p", "nexus-library-detail-placeholder",
+        selection.size + " selecionado(s)."));
+      return;
+    }
+    if (!editable && event.key === "Escape" && selection.size) {
+      event.preventDefault();
+      selection.clear();
+      notifySelectionChanged();
+      container.querySelectorAll("[data-library-resource]").forEach(item => {
+        item.classList.remove("is-selected");
+        item.setAttribute("aria-pressed", "false");
+      });
+      detailRequestVersion++;
+      detail.dataset.selectedProvider = "";
+      detail.dataset.selectedResource = "";
+      detail.replaceChildren(makeElement("p", "nexus-library-detail-placeholder", "Nenhum recurso selecionado."));
+      return;
+    }
+    if (event.key !== "Enter") return;
     const folder = target?.closest("[data-library-open-folder]");
     if (!folder || !container.contains(folder)) return;
     event.preventDefault();
