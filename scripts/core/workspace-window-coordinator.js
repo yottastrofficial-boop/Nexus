@@ -6,6 +6,7 @@ export function createWorkspaceWindowCoordinator({
   workspace,
   createApplication,
   mainWindowId = "window-1",
+  ensureWindowTab = null,
   onWorkspaceChange = null
 } = {}) {
   if (!workspace || typeof workspace.getWindows !== "function" ||
@@ -35,7 +36,11 @@ export function createWorkspaceWindowCoordinator({
       for (const tabId of [...window.tabIds]) workspace.moveTab(tabId, fallback);
       await renderWindow(fallback);
     } else {
-      for (const tabId of [...window.tabIds]) workspace.closeTab(tabId);
+      // Keep the last logical window and its tabs alive so reopening the host
+      // application can reconnect to the same in-memory workspace.
+      applications.delete(windowId);
+      await notify();
+      return;
     }
     workspace.closeWindow(windowId, { discardTabs: true });
     applications.delete(windowId);
@@ -61,7 +66,13 @@ export function createWorkspaceWindowCoordinator({
         if (detach && typeof existing.detachWindow === "function") await existing.detachWindow();
         return existing;
       }
-      const application = await createApplication(id);
+      let application;
+      try { application = await createApplication(id); }
+      catch (error) {
+        const current = getWindow(id);
+        if (current && !current.tabIds.length) workspace.closeWindow(id, { discardTabs: true });
+        throw error;
+      }
       if (!application) throw new Error("A fábrica não criou a aplicação da janela.");
       api.registerWindow(id, application);
       try {
@@ -96,6 +107,15 @@ export function createWorkspaceWindowCoordinator({
       if (!tab || !getWindow(targetWindowId)) return false;
       const sourceWindowId = tab.windowId;
       if (!workspace.moveTab(tabId, targetWindowId, targetIndex)) return false;
+      const source = getWindow(sourceWindowId);
+      if (source && !source.tabIds.length && sourceWindowId !== targetWindowId) {
+        if (sourceWindowId === mainWindowId && typeof ensureWindowTab === "function") {
+          await ensureWindowTab(sourceWindowId);
+        } else if (sourceWindowId !== mainWindowId) {
+          await api.closeWindow(sourceWindowId, { discardTabs: true });
+        }
+      }
+      await api.ensureWindowApplications();
       await Promise.all([renderWindow(sourceWindowId), renderWindow(targetWindowId)]);
       await notify();
       return true;
@@ -107,7 +127,16 @@ export function createWorkspaceWindowCoordinator({
       const result = workspace.detachTab(tabId, { title: title || tab.title });
       try {
         const application = await api.openWindow({ windowId: result.windowId, title: title || tab.title, detach });
+        const source = getWindow(sourceWindowId);
+        if (source && !source.tabIds.length) {
+          if (sourceWindowId === mainWindowId && typeof ensureWindowTab === "function") {
+            await ensureWindowTab(sourceWindowId);
+          } else if (sourceWindowId !== mainWindowId) {
+            await api.closeWindow(sourceWindowId, { discardTabs: true });
+          }
+        }
         await renderWindow(sourceWindowId);
+        await notify();
         return { ...result, application };
       } catch (error) {
         workspace.moveTab(tabId, sourceWindowId);
