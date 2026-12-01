@@ -1,6 +1,6 @@
 ## Estado da versão — 1.0.0.173 (em revisão)
 
-A correção da Biblioteca reorganiza a grade raiz e o corpo em áreas explícitas, posiciona Grid/Lista e Inspector em três colunas, faz o rodapé atravessar a largura total, retira as abas do cabeçalho arrastável do Foundry e sincroniza movimentos entre janelas. CI e pacote passaram (70/70 arquivos). Teste visual/funcional no Foundry VTT 14.360 ainda é necessário antes da publicação.
+A correção da Biblioteca reorganiza a grade raiz e o corpo em áreas explícitas, posiciona Grid/Lista e Inspector em três colunas, faz o rodapé atravessar a largura total, retira as abas do cabeçalho arrastável do Foundry e sincroniza movimentos entre janelas. O resultado 70/70 pertence a um commit anterior e não valida o HEAD atual; CI e pacote precisam ser reexecutados. Teste visual/funcional no Foundry VTT 14.360 ainda é necessário antes da publicação.
 
 ## Estado da versão — 1.0.0.172 publicada
 
