@@ -433,3 +433,26 @@ assert.match(catalogExplorer, /if \(currentViewMode === "list"\) card\.append\(f
 assert.match(catalogExplorer, /nexus-library-theme-css-details/, "Theme Inspector exposes a compact CSS sample.");
 assert.match(catalogExplorer, /Amostra de CSS/, "Theme CSS sample is discoverable in the Inspector.");
 assert.match(themeInspector, /cssExample:/, "Theme preview model provides a palette-derived CSS sample.");
+
+assert.ok(libraryTemplate.includes('data-library-operation-footer') &&
+  !libraryTemplate.includes('nexus-library-operation-summary') &&
+  !libraryTemplate.includes('data-op-new-folder'),
+  "The operation footer must be summary-free and must not contain a create-folder button.");
+assert.ok(libraryApplication.includes('pointerdown', ) === false || libraryApplication.includes('event.stopPropagation()'),
+  "Library tab pointer gestures must not bubble to Foundry's window drag handle.");
+assert.ok(libraryApplication.includes("_detachLibraryTabToWindow") &&
+  libraryApplication.includes("nexus-library-tab-detach"),
+  "Tabs must be detachable into separate Library windows.");
+assert.ok(libraryApplication.includes("normalizeLibraryResourceDropPayload") &&
+  libraryApplication.includes("application/x-nexus-library-resource"),
+  "Library windows must accept validated resource transfers from each other.");
+assert.ok(styles.includes("overflow-y: auto") &&
+  styles.includes("max-height: min(520px, calc(100vh - 16px))"),
+  "Universal context menus must scroll rather than clip actions off-screen.");
+assert.ok(designSystem.includes("--nexus-library-folder-indent") &&
+  designSystem.includes("margin-left: 0 !important"),
+  "Folder indentation must be capped and avoid cumulative horizontal overflow.");
+assert.ok(designSystem.includes("nexus-library-tab-detach") &&
+  designSystem.includes("border-radius: 0 !important"),
+  "Tab detach controls must be visible and selected tabs must not use the pill highlight.");
+console.log("NEXUS 1.0.0.172 Library interaction contracts: OK");
