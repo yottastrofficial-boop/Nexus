@@ -1067,9 +1067,14 @@ export function createLibraryApplicationClass({
             const runtime = this._workspaceRuntime;
             if (runtime?.coordinator) {
               actions.unshift({
-                label: "Pop-Out",
+                label: "Pop-Out (janela separada)",
                 action: async () => {
                   await runtime.coordinator.detachTab(tab.id, { title: tab.title, detach: true });
+                }
+              }, {
+                label: "Abrir em nova janela do Foundry",
+                action: async () => {
+                  await runtime.coordinator.detachTab(tab.id, { title: tab.title, detach: false });
                 }
               });
             }
