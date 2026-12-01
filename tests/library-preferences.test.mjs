@@ -255,7 +255,7 @@ test("restaurar pastas padrão recria apenas as ausentes e preserva pastas pesso
   const restored = ensureLibraryDefaultFolders(withoutDefault, { restoreMissing: true });
   assert.ok(restored.folders.some(folder => folder.id === "nexus-base-campanha"));
   assert.ok(restored.folders.some(folder => folder.id === "restore-personal"));
-  assert.equal(restored.folders.find(folder => folder.id === "restore-personal")?.parentId, "nexus-base-campanha");
+  assert.equal(restored.folders.find(folder => folder.id === "restore-personal")?.parentId, "", "personal folders are not silently re-parented when defaults return");
   assert.equal(ensureLibraryDefaultFolders(restored, { restoreMissing: true }).folders.length, restored.folders.length);
 });
 
