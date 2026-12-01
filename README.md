@@ -1,6 +1,6 @@
 **Versão 1.0.0.176 (publicada; estável).** [Consultar a release e o pacote oficial](https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.176).
 
-**Versão da main em preparação: 1.0.0.177.** Esta atualização melhora o layout do Explorer da Biblioteca, a hierarquia da árvore, o grid responsivo e separa Pop-Out de Detach. A publicação está condicionada aos testes automatizados e à criação/validação do pacote; a validação visual/funcional no Foundry VTT 14.360 permanece manual.
+**Versão 1.0.0.177 (main em validação).** Esta atualização melhora o layout do Explorer da Biblioteca, a hierarquia da árvore, o grid responsivo e separa Pop-Out de Detach. A publicação está condicionada aos testes automatizados e à criação/validação do pacote; a validação visual/funcional no Foundry VTT 14.360 permanece manual.
 
 A atualização integra documentos suportados e recursos da ficha entre Biblioteca, ficha e sidebar por adaptadores tipados, com Cartões Universais para referências e recursos sem inserção nativa. A validação funcional no Foundry VTT 14.360 continua sendo um gate manual e não é inferida a partir do CI.
 
