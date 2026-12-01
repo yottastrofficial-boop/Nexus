@@ -649,20 +649,26 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
     }
 
     if (actionId === "delete") {
-      const dependents = NEXUS_LIBRARY_COLLECTIONS.flatMap(name => current.collections[name]
-        .filter(entry => String(entry.id) !== id)
-        .filter(entry =>
-          (Array.isArray(entry.dependencies) && entry.dependencies.some(dependency =>
-            String(typeof dependency === "string" ? dependency : dependency?.id ?? "") === id)) ||
-          (name === "compositions" && Array.isArray(entry.entries) && entry.entries.some(child =>
-            child?.kind === "composition" && String(child.compositionId ?? "") === id))
-        ));
-      const logicDependents = logicCollections.has(collection)
-        ? (globalThis.game?.nexus?.logic?.registry?.getDependents?.(id) ?? []) : [];
-      if (dependents.length || logicDependents.length) {
-        throw new Error("Este recurso possui dependências e não pode ser excluído agora.");
-      }
       const saved = await updateNexusLibraryStore(user, store => {
+        const latest = store.collections[collection].find(entry => String(entry.id) === id);
+        if (!latest) throw new Error("O recurso não existe mais na Biblioteca.");
+        if (collection === "themes" && latest.kind === "design-profile" &&
+            Number(latest.profile?.schemaVersion ?? 1) > DESIGN_PROFILE_SCHEMA_VERSION) {
+          throw new Error("Este perfil foi criado por uma versão mais recente do NEXUS e não pode ser alterado nesta versão.");
+        }
+        const dependents = NEXUS_LIBRARY_COLLECTIONS.flatMap(name => store.collections[name]
+          .filter(entry => String(entry.id) !== id)
+          .filter(entry =>
+            (Array.isArray(entry.dependencies) && entry.dependencies.some(dependency =>
+              String(typeof dependency === "string" ? dependency : dependency?.id ?? "") === id)) ||
+            (name === "compositions" && Array.isArray(entry.entries) && entry.entries.some(child =>
+              child?.kind === "composition" && String(child.compositionId ?? "") === id))
+          ));
+        const logicDependents = logicCollections.has(collection)
+          ? (globalThis.game?.nexus?.logic?.registry?.getDependents?.(id) ?? []) : [];
+        if (dependents.length || logicDependents.length) {
+          throw new Error("Este recurso possui dependências e não pode ser excluído agora.");
+        }
         store.collections[collection] = store.collections[collection].filter(entry => String(entry.id) !== id);
         return store;
       });
