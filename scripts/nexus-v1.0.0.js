@@ -19,6 +19,7 @@ import { createDefaultLibraryResourceRegistry } from "./core/library-resource-re
 import { createLibraryApplicationClass } from "./library/library-application.js";
 import { createWorkspaceManager } from "./core/workspace-manager.js";
 import { createFoundryWorkspaceSessionManager } from "./core/workspace-session-manager.js";
+import { createWorkspaceWindowCoordinator } from "./core/workspace-window-coordinator.js";
 import { normalizeLibraryPreferences, getLibraryFolderIdByPath, updateLibraryPreferences } from "./core/library-preferences.js";
 import { createLibraryBackupService } from "./library/library-backup-service.js";
 import { createLibraryTransferRegistry } from "./core/library-transfer-registry.js";
@@ -39,6 +40,7 @@ Hooks.once("init", () => {
   // Workspace Core is domain-agnostic; modules create isolated workspaces through this factory.
   game.nexus.workspace ??= {};
   game.nexus.workspace.createManager ??= options => createWorkspaceManager(options);
+  game.nexus.workspace.createWindowCoordinator ??= options => createWorkspaceWindowCoordinator(options);
   game.nexus.workspace.createSessionManager ??= (workspace, options = {}) => createFoundryWorkspaceSessionManager({
     workspace,
     user: options.user ?? game.user,
