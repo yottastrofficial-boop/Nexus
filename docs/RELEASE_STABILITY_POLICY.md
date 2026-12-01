@@ -1,3 +1,7 @@
+## Estado de distribuição — 1.0.0.172 (em preparação)
+
+A 1.0.0.172 está em revisão na branch `fix/library-context-tabs-drag-resourcebar-20261201`. `system.json` identifica a versão candidata e aponta para seu ZIP futuro; `manifest.json` permanece na release estável 1.0.0.171 até aprovação, CI, construção do pacote, publicação e confirmação do asset oficial. O teste funcional no Foundry VTT 14.360 continua manual; o checkpoint funcional permanece em 1.0.0.70.
+
 ## Estado de distribuição — 1.0.0.171 (publicada)
 
 A versão 1.0.0.171 foi publicada após CI, validação do pacote, construção do ZIP e confirmação do asset pelo workflow oficial. Release: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.171. Asset `nexus.zip`: 572.001 bytes; SHA-256 `222e8ae405c4d7272e711609c2a7aa721452b467472ae43579288558cc9db064`. A validação funcional no Foundry VTT 14.360 continua manual; o checkpoint funcional permanece em 1.0.0.70.
