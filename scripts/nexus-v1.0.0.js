@@ -17,6 +17,7 @@ import { createFoundryDocumentBridge } from "./core/foundry-document-bridge.js";
 import { installFoundrySidebarTransfer } from "./core/foundry-sidebar-transfer.js";
 import { createDefaultLibraryResourceRegistry } from "./core/library-resource-registry.js";
 import { createLibraryApplicationClass } from "./library/library-application.js";
+import { createWorkspaceManager } from "./core/workspace-manager.js";
 import { normalizeLibraryPreferences, getLibraryFolderIdByPath, updateLibraryPreferences } from "./core/library-preferences.js";
 import { createLibraryBackupService } from "./library/library-backup-service.js";
 import { createLibraryTransferRegistry } from "./core/library-transfer-registry.js";
@@ -34,6 +35,9 @@ import { NEXUS_LIBRARY_CATALOG } from "../assets/library/catalog.js";
 Hooks.once("init", () => {
   // Registro próprio do NEXUS; adaptadores pesados serão carregados sob demanda.
   game.nexus ??= {};
+  // Workspace Core is domain-agnostic; modules create isolated workspaces through this factory.
+  game.nexus.workspace ??= {};
+  game.nexus.workspace.createManager ??= options => createWorkspaceManager(options);
   // Registro público de serviços: dependências compartilhadas por subsistemas,
   // módulos e futuras integrações, sem acoplamento à classe da ficha.
   game.nexus.services ??= createNexusServiceRegistry({ context: { systemId: "nexus", version: game.system.version } });
