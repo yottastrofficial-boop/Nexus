@@ -105,3 +105,17 @@ test("restaura a ordem visual das guias após reordenação e serialização", (
   restored.restoreSession(workspace.serializeSession());
   assert.deepEqual(restored.getTabs("window-1").map(tab => tab.id), [c.id, a.id, b.id]);
 });
+
+test("fixa e desafixa guias mantendo a ordem e a guia ativa", () => {
+  const workspace = makeWorkspace();
+  const first = workspace.createTab({ title: "A" });
+  const second = workspace.createTab({ title: "B" });
+  const third = workspace.createTab({ title: "C" });
+  workspace.activateTab(second.id);
+  workspace.setTabPinned(third.id, true);
+  assert.deepEqual(workspace.getTabs("window-1").map(tab => tab.id), [third.id, first.id, second.id]);
+  assert.equal(workspace.getActiveTab("window-1").id, second.id);
+  workspace.setTabPinned(third.id, false);
+  assert.deepEqual(workspace.getTabs("window-1").map(tab => tab.id), [first.id, second.id, third.id]);
+  assert.equal(workspace.getActiveTab("window-1").id, second.id);
+});
