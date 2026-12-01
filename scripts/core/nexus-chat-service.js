@@ -46,6 +46,56 @@ function toRoot(html) {
   return null;
 }
 
+export function normalizeChatLibraryReference(reference) {
+  if (!reference || typeof reference !== "object" || Array.isArray(reference)) {
+    throw new TypeError("Referência da Biblioteca inválida.");
+  }
+  const providerId = String(reference.providerId ?? "").trim();
+  const id = String(reference.id ?? "").trim();
+  if (!/^[a-z][a-z0-9._-]{1,63}$/i.test(providerId) || !id || id.length > 512) {
+    throw new TypeError("A referência precisa de providerId e id estáveis.");
+  }
+  let serialized;
+  try { serialized = JSON.stringify(reference); }
+  catch { throw new TypeError("A referência não pode ser serializada."); }
+  if (!serialized || serialized.length > 8192) throw new RangeError("Referência da Biblioteca excede o limite.");
+  const parsed = JSON.parse(serialized);
+  const validate = (value, depth = 0) => {
+    if (depth > 8) throw new RangeError("Referência profunda demais.");
+    if (value === null || ["string", "number", "boolean"].includes(typeof value)) {
+      if (typeof value === "number" && !Number.isFinite(value)) throw new TypeError("Número inválido na referência.");
+      return;
+    }
+    if (Array.isArray(value)) return value.slice(0, 64).forEach(item => validate(item, depth + 1));
+    if (typeof value !== "object") throw new TypeError("Formato inválido na referência.");
+    for (const [key, child] of Object.entries(value)) {
+      if (["__proto__", "prototype", "constructor"].includes(key)) throw new TypeError("Chave não permitida na referência.");
+      validate(child, depth + 1);
+    }
+  };
+  validate(parsed);
+  parsed.providerId = providerId;
+  parsed.id = id;
+  return parsed;
+}
+
+function libraryResourceDescriptor(resolved, fallback = {}) {
+  if (resolved?.documentName) {
+    return {
+      name: resolved.name ?? resolved.label ?? fallback.name ?? "Documento Foundry",
+      description: resolved.description ?? fallback.description ?? "",
+      type: resolved.documentName === "PlaylistSound" ? "playlist-sound" : String(resolved.documentName).toLowerCase(),
+      documentType: resolved.documentName,
+      uuid: resolved.uuid,
+      documentUuid: resolved.uuid,
+      thumbnail: resolved.img ?? resolved.texture?.src ?? fallback.thumbnail ?? "",
+      path: resolved.path ?? fallback.path ?? ""
+    };
+  }
+  if (resolved && typeof resolved === "object") return { ...fallback, ...resolved };
+  return { ...fallback, name: String(resolved ?? fallback.name ?? "Recurso NEXUS") };
+}
+
 export function createNexusChatService({
   gameRef = globalThis.game,
   hooks = globalThis.Hooks,
@@ -128,37 +178,43 @@ export function createNexusChatService({
           '<button type="button" data-nexus-audio-stop-uuid="' + escapeHtml(audioUuid) + '">Parar</button>';
       } else body = '<p>Referência de Playlist indisponível.</p>';
     }
-    const referenceData = mode === "reference" && reference ? JSON.stringify(reference) : "";
-    const refAttr = referenceData ? ' data-nexus-resource-reference="' + escapeHtml(referenceData) + '"' : "";
-    const html = '<article class="nexus-chat-resource-card"' + refAttr + '><header><strong>' + name + '</strong></header>' +
-      body + (description ? '<p>' + description + '</p>' : "") + '</article>';
+    let referenceData = "";
+    let seedData = "";
+    if (mode === "reference" && reference) {
+      try {
+        referenceData = JSON.stringify(normalizeChatLibraryReference(reference));
+        const seed = {
+          name: String(resource.name ?? resource.title ?? ""),
+          description: String(resource.description ?? ""),
+          type: String(resource.type ?? resource.kind ?? ""),
+          thumbnail: String(resource.thumbnail ?? resource.img ?? ""),
+          mediaUrl: String(resource.mediaUrl ?? resource.src ?? resource.path ?? resource.url ?? ""),
+          mimeType: String(resource.mimeType ?? ""),
+          documentType: String(resource.documentType ?? ""),
+          uuid: String(resource.uuid ?? resource.documentUuid ?? "")
+        };
+        seedData = JSON.stringify(seed);
+      } catch { referenceData = ""; seedData = ""; }
+    }
+    const refAttr = referenceData
+      ? ' data-nexus-resource-reference="' + escapeHtml(referenceData) + '" data-nexus-resource-seed="' + escapeHtml(seedData) + '"'
+      : "";
+    const refresh = referenceData ? '<button type="button" class="nexus-chat-resource-refresh" data-nexus-resource-refresh>Atualizar referência</button><span class="nexus-chat-resource-status" aria-live="polite"></span>' : "";
+    const html = '<article class="nexus-chat-resource-card"' + refAttr + '><header><strong data-nexus-resource-title>' + name + '</strong>' + refresh + '</header>' +
+      body + (description ? '<p data-nexus-resource-description>' + description + '</p>' : '<p data-nexus-resource-description hidden></p>') + '</article>';
     return send({ content: html, context, mode });
   };
 
   const sendLibraryReference = async ({ reference, resource = null, mode = "reference", context = {} } = {}) => {
-    if (!reference || typeof reference !== "object" || !reference.providerId) throw new TypeError("Referência da Biblioteca inválida.");
+    const safeReference = normalizeChatLibraryReference(reference);
     const library = gameRef?.nexus?.library;
     if (typeof library?.resolve !== "function") throw new Error("Biblioteca NEXUS indisponível.");
-    const resolved = await library.resolve(reference, resource);
+    const resolved = await library.resolve(safeReference, resource);
     if (!resolved) throw new Error("O recurso referenciado não foi encontrado.");
-    let descriptor;
-    if (resolved.documentName) {
-      descriptor = {
-        name: resolved.name ?? resolved.label ?? "Documento Foundry",
-        description: resolved.description ?? "",
-        type: resolved.documentName === "PlaylistSound" ? "playlist-sound" : resolved.documentName.toLowerCase(),
-        documentType: resolved.documentName,
-        uuid: resolved.uuid,
-        documentUuid: resolved.uuid,
-        thumbnail: resolved.img ?? resolved.texture?.src ?? "",
-        path: resolved.path ?? ""
-      };
-    } else if (typeof resolved === "object") {
-      descriptor = { ...(resource ?? {}), ...resolved, reference };
-    } else descriptor = { ...(resource ?? {}), name: String(resolved), reference };
-    descriptor.reference ??= reference;
-    if (!descriptor.uuid && reference.uuid) descriptor.uuid = reference.uuid;
-    return sendResource({ resource: descriptor, reference, mode, context });
+    const descriptor = libraryResourceDescriptor(resolved, resource ?? {});
+    descriptor.reference = safeReference;
+    descriptor.uuid ??= safeReference.uuid;
+    return sendResource({ resource: descriptor, reference: safeReference, mode, context });
   };
 
   const sendLiveValue = async ({ uuid, path, label = "", presentation = "text", context = {} } = {}) => {
@@ -203,6 +259,53 @@ export function createNexusChatService({
     }
   };
 
+  const refreshLibraryReference = async node => {
+    if (!node?.dataset?.nexusResourceReference) return false;
+    const status = node.querySelector("[data-nexus-resource-status]");
+    const button = node.querySelector("[data-nexus-resource-refresh]");
+    try {
+      const reference = normalizeChatLibraryReference(JSON.parse(node.dataset.nexusResourceReference));
+      const seed = node.dataset.nexusResourceSeed ? JSON.parse(node.dataset.nexusResourceSeed) : {};
+      const library = gameRef?.nexus?.library;
+      if (typeof library?.resolve !== "function") throw new Error("Biblioteca indisponível.");
+      if (button) button.disabled = true;
+      if (status) status.textContent = "Atualizando…";
+      const resolved = await library.resolve(reference, seed);
+      if (!resolved) throw new Error("Recurso não encontrado.");
+      const descriptor = libraryResourceDescriptor(resolved, seed);
+      const title = node.querySelector("[data-nexus-resource-title]");
+      const description = node.querySelector("[data-nexus-resource-description]");
+      if (title) title.textContent = String(descriptor.name ?? descriptor.title ?? "Recurso NEXUS");
+      if (description) {
+        description.textContent = String(descriptor.description ?? "");
+        description.hidden = !description.textContent;
+      }
+      const image = node.querySelector("img.nexus-chat-resource-image");
+      const thumbnail = safeMediaSource(descriptor.thumbnail ?? descriptor.img ?? "");
+      if (image && thumbnail) {
+        image.src = thumbnail;
+        image.alt = String(descriptor.name ?? descriptor.title ?? "Recurso NEXUS");
+      } else if (!image && thumbnail) {
+        const nextImage = documentRef?.createElement?.("img");
+        if (nextImage) {
+          nextImage.className = "nexus-chat-resource-image";
+          nextImage.loading = "lazy";
+          nextImage.src = thumbnail;
+          nextImage.alt = String(descriptor.name ?? descriptor.title ?? "Recurso NEXUS");
+          const header = node.querySelector("header");
+          header?.after(nextImage);
+        }
+      }
+      if (status) status.textContent = "Referência atualizada.";
+      return true;
+    } catch (error) {
+      if (status) status.textContent = "Referência indisponível.";
+      return false;
+    } finally {
+      if (button) button.disabled = false;
+    }
+  };
+
   const bindAudioControls = html => {
     const root = toRoot(html);
     if (!root || root.dataset.nexusAudioBound === "true") return;
@@ -224,8 +327,23 @@ export function createNexusChatService({
       }
     });
   };
-  on("renderChatMessageHTML", (_message, html) => { void hydrate(html); bindAudioControls(html); });
-  on("renderChatMessage", (_message, html) => { void hydrate(html); bindAudioControls(html); });
+  const bindLibraryReferenceControls = html => {
+    const root = toRoot(html);
+    if (!root || root.dataset.nexusLibraryReferenceBound === "true") return;
+    root.dataset.nexusLibraryReferenceBound = "true";
+    root.addEventListener("click", event => {
+      const button = event.target?.closest?.("[data-nexus-resource-refresh]");
+      if (!button || !root.contains(button)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      void refreshLibraryReference(button.closest(".nexus-chat-resource-card"));
+    });
+    const cards = root.matches?.("[data-nexus-resource-reference]") ? [root] : [];
+    cards.push(...(root.querySelectorAll?.("[data-nexus-resource-reference]") ?? []));
+    for (const card of cards) void refreshLibraryReference(card);
+  };
+  on("renderChatMessageHTML", (_message, html) => { void hydrate(html); bindAudioControls(html); bindLibraryReferenceControls(html); });
+  on("renderChatMessage", (_message, html) => { void hydrate(html); bindAudioControls(html); bindLibraryReferenceControls(html); });
   on("updateActor", actor => {
     for (const node of (globalThis.document?.querySelectorAll?.("[data-nexus-live-uuid]") ?? [])) {
       if (node.dataset.nexusLiveUuid === actor?.uuid) void hydrate(node.closest(".chat-message") ?? node);
