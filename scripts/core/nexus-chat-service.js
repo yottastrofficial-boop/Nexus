@@ -199,7 +199,7 @@ export function createNexusChatService({
     const refAttr = referenceData
       ? ' data-nexus-resource-reference="' + escapeHtml(referenceData) + '" data-nexus-resource-seed="' + escapeHtml(seedData) + '"'
       : "";
-    const refresh = referenceData ? '<button type="button" class="nexus-chat-resource-refresh" data-nexus-resource-refresh>Atualizar referência</button><span class="nexus-chat-resource-status" aria-live="polite"></span>' : "";
+    const refresh = referenceData ? '<button type="button" class="nexus-chat-resource-refresh" data-nexus-resource-refresh>Atualizar referência</button><span data-nexus-resource-status class="nexus-chat-resource-status" aria-live="polite"></span>' : "";
     const html = '<article class="nexus-chat-resource-card"' + refAttr + '><header><strong data-nexus-resource-title>' + name + '</strong>' + refresh + '</header>' +
       body + (description ? '<p data-nexus-resource-description>' + description + '</p>' : '<p data-nexus-resource-description hidden></p>') + '</article>';
     return send({ content: html, context, mode });
