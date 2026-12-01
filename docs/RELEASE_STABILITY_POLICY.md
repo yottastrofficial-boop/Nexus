@@ -1,6 +1,6 @@
 ## Estado de distribuição — 1.0.0.173 (em revisão)
 
-A versão 1.0.0.173 reorganiza a Biblioteca após regressões observadas em 1.0.0.172. O resultado 70/70 pertence a um commit anterior e não valida o HEAD atual; CI e pacote precisam ser reexecutados. A validação funcional no Foundry VTT 14.360 ainda não foi feita. `system.json` descreve o pacote em revisão; `manifest.json` permanece na release estável 1.0.0.172. Não publicar nem atualizar o manifesto até o teste funcional confirmar que o Grid, Inspector/preview, rodapé, abas e transferência entre janelas funcionam.
+A versão 1.0.0.173 corrige regressões estruturais da Biblioteca e implementa Copy/Reference separados. Copy usa compêndios gerenciados por tipo, exige GM, preserva o documento original, registra UUID de origem para deduplicação e tenta rollback se a persistência da organização falhar. O código passou por correções após CI detectar regressões; o HEAD final ainda precisa de CI verde e pacote validado. A validação funcional no Foundry VTT 14.360 permanece manual. `system.json` descreve a candidata; `manifest.json` só deve ser sincronizado após o workflow oficial confirmar o pacote e a release.
 
 
 ## Estado de distribuição — 1.0.0.171 (publicada)
