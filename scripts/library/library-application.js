@@ -251,35 +251,16 @@ export function createLibraryApplicationClass({
       const folders = preferences.folders.filter(folder => !folder.collection);
       const validIds = new Set(folders.map(folder => folder.id));
       if (!validIds.has(op.selected)) op.selected = this._state.folder || "";
-      const path = op.selected ? "Biblioteca / " + getLibraryFolderPath(preferences, op.selected) : "Biblioteca";
       const save = op.type === "save";
       const items = Array.isArray(op.payload?.items) ? op.payload.items : [];
-      const kinds = [...new Set(items.map(item => item?.kind === "group" ? "Grupo" : "Componente"))];
       const nameWrap = footer.querySelector("[data-op-name-wrap]");
       if (nameWrap) nameWrap.hidden = !save;
       const nameInput = footer.querySelector("[data-operation-name]");
       if (nameInput) nameInput.value = op.name || (items.length === 1 ? String(items[0]?.entry?.label ?? items[0]?.entry?.name ?? "") : "Seleção da ficha");
-      const pathNode = footer.querySelector("[data-op-selected-path]");
-      if (pathNode) { pathNode.textContent = path; pathNode.title = path; }
-      const typeNode = footer.querySelector("[data-op-type]");
-      if (typeNode) typeNode.textContent = save ? (kinds.join(" + ") || "Recurso") + " · " + items.length + " recurso(s)" : "Destino da operação";
       const confirm = footer.querySelector("[data-op-confirm]");
       if (confirm) confirm.textContent = save ? "Salvar" : "Mover";
       nameInput?.addEventListener("input", () => { op.name = nameInput.value; }, { signal });
       footer.querySelector("[data-op-cancel]")?.addEventListener("click", () => this._finishLibraryOperation(null), { signal });
-      footer.querySelector("[data-op-new-folder]")?.addEventListener("click", async () => {
-        try {
-          const result = await promptLibraryValue("Nova pasta de destino", [{ name: "name", label: "Nome da pasta", maxLength: 80 }]);
-          const name = String(result?.name ?? "").trim();
-          if (!name) return;
-          const id = globalThis.foundry?.utils?.randomID?.(10) ?? "folder-" + Date.now();
-          await this._savePreferences(current => createLibraryFolder(current, { id, name, parentId: op.selected || "" }).preferences);
-          this._state.folder = id;
-          op.selected = id;
-          await this.render({ force: true });
-          this._renderLibraryOperation();
-        } catch (error) { globalThis.ui?.notifications?.warn?.("Não foi possível criar a pasta: " + String(error?.message ?? error)); }
-      }, { signal });
       confirm?.addEventListener("click", async () => {
         if (!save) { this._finishLibraryOperation(op.selected || ""); return; }
         const name = String(nameInput?.value ?? "").trim();
