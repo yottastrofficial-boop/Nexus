@@ -1,3 +1,7 @@
+## Estado da versão — 1.0.0.172 (em preparação)
+
+A versão 1.0.0.172 corrige menus contextuais e submenus cortados, amplia ações do Grid, redesenha o rodapé de operação, adiciona abas destacáveis e transferência entre janelas, limita a indentação da árvore, remove confirmações redundantes de exclusão, alinha preview/inserção de arraste e compacta barras de recurso para 100 × 20 px. CI, pacote e publicação ainda pendentes. A validação funcional no Foundry VTT 14.360 continua manual; o checkpoint funcional permanece em 1.0.0.70.
+
 ## Estado da versão — 1.0.0.171 publicada
 
 A versão 1.0.0.171 reúne o fluxo de destino à Biblioteca original, exclusão/restauração de pastas padrão, abas agrupáveis, preferências no Estúdio de Aparência e ajustes de precisão do Canvas. CI e validação do pacote passaram; a release oficial foi publicada: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.171. Asset `nexus.zip`: 572.001 bytes; SHA-256 `222e8ae405c4d7272e711609c2a7aa721452b467472ae43579288558cc9db064`. A validação funcional no Foundry VTT 14.360 permanece manual; o checkpoint funcional continua em 1.0.0.70.
