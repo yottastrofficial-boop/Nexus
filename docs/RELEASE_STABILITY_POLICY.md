@@ -1,6 +1,6 @@
 ## Estado de distribuição — 1.0.0.173 (em revisão)
 
-A versão 1.0.0.173 reorganiza a Biblioteca após regressões observadas em 1.0.0.172. CI e validação do pacote passaram (70/70 arquivos), mas a validação funcional no Foundry VTT 14.360 ainda não foi feita. `system.json` descreve o pacote em revisão; `manifest.json` permanece na release estável 1.0.0.172. Não publicar nem atualizar o manifesto até o teste funcional confirmar que o Grid, Inspector/preview, rodapé, abas e transferência entre janelas funcionam.
+A versão 1.0.0.173 reorganiza a Biblioteca após regressões observadas em 1.0.0.172. O resultado 70/70 pertence a um commit anterior e não valida o HEAD atual; CI e pacote precisam ser reexecutados. A validação funcional no Foundry VTT 14.360 ainda não foi feita. `system.json` descreve o pacote em revisão; `manifest.json` permanece na release estável 1.0.0.172. Não publicar nem atualizar o manifesto até o teste funcional confirmar que o Grid, Inspector/preview, rodapé, abas e transferência entre janelas funcionam.
 
 
 ## Estado de distribuição — 1.0.0.171 (publicada)
