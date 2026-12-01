@@ -244,8 +244,10 @@ assert.doesNotMatch(libraryTemplate, /data-library-resize-sidebar|data-library-r
   "The redesigned Explorer must not expose visible pane-resizer controls.");
 assert.doesNotMatch(libraryTemplate, /nexus-tool-panel/,
   "The standalone Library must not be wrapped in an additional nested tool panel.");
-assert.match(libraryApplication, /this\.window\?\.header[\s\S]*?nativeHeader\.prepend\(tabStrip\)/,
-  "Browser tabs must be mounted in the native Foundry window header.");
+assert.doesNotMatch(libraryApplication, /nativeHeader\.prepend\(tabStrip\)/,
+  "Browser tabs must remain inside the Library workspace, not the Foundry window drag handle.");
+assert.match(libraryApplication, /Keep browser-like tabs inside the Library's own layout/,
+  "The tab strip must be mounted in the Library workspace to avoid window-drag interference.");
 assert.match(libraryApplication, /title: ""/,
   "The native window header must not repeat the Library title beside its tabs.");
 assert.match(libraryTemplate, /data-library-sort/,
