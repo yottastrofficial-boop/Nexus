@@ -1951,18 +1951,32 @@ html.nexus-design-system .nexus-library-application .nexus-library-section-panel
   overflow: hidden !important;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-workspace {
-  grid-template-columns: minmax(0, 1fr) minmax(180px, var(--nexus-library-inspector-width, 240px)) !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) 6px minmax(180px, var(--nexus-library-inspector-width, 240px)) !important;
   grid-template-rows: minmax(0, 1fr) !important;
+  gap: 8px !important;
   width: 100% !important;
   height: 100% !important;
   min-width: 0 !important;
   min-height: 0 !important;
 }
+html.nexus-design-system .nexus-library-application .nexus-library-main {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+}
 html.nexus-design-system .nexus-library-application .nexus-library-inspector-resizer {
+  grid-column: 2 !important;
+  grid-row: 1 !important;
+  display: block !important;
   width: 6px !important;
   min-width: 6px !important;
+  max-width: 6px !important;
   cursor: col-resize !important;
   touch-action: none;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-details {
+  grid-column: 3 !important;
+  grid-row: 1 !important;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-operation-footer {
   grid-column: 1 / -1 !important;
@@ -2063,13 +2077,19 @@ html.nexus-design-system .nexus-library-application .nexus-library-tab-label:foc
   }
   html.nexus-design-system .nexus-library-application .nexus-library-workspace {
     grid-template-columns: minmax(0, 1fr) !important;
-    grid-template-rows: minmax(0, 1fr) auto !important;
+    grid-template-rows: minmax(180px, 1fr) minmax(180px, auto) !important;
     overflow: auto !important;
+  }
+  html.nexus-design-system .nexus-library-application .nexus-library-main {
+    grid-column: 1 !important;
+    grid-row: 1 !important;
   }
   html.nexus-design-system .nexus-library-application .nexus-library-inspector-resizer {
     display: none !important;
   }
   html.nexus-design-system .nexus-library-application .nexus-library-details {
+    grid-column: 1 !important;
+    grid-row: 2 !important;
     height: auto !important;
     max-height: 320px !important;
   }
