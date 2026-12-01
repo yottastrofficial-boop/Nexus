@@ -1,6 +1,6 @@
-## Estado da versão — 1.0.0.177 (candidata em validação)
+## Estado da versão — 1.0.0.177 (publicada)
 
-A main contém os ajustes do Explorer da Biblioteca: Pop-Out pelo menu de janela, Detach por drag-out, rodapé de operação inferior, árvore com indentação/alinhamento revisados e Grid com dimensionamento ajustado. A publicação está aguardando a suíte automatizada e a criação do pacote. A validação visual/funcional no Foundry VTT 14.360 permanece manual.
+A release https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.177 contém os ajustes do Explorer da Biblioteca: Pop-Out pelo menu de janela, Detach por drag-out, rodapé de operação inferior, árvore com indentação/alinhamento revisados e Grid com dimensionamento ajustado. CI e pacote nexus.zip foram aprovados e o manifesto foi sincronizado. A validação visual/funcional no Foundry VTT 14.360 permanece manual.
 
 ## Estado da versão — 1.0.0.176 (publicada)
 
