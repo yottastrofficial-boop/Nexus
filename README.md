@@ -1,4 +1,4 @@
-**Versão atual 1.0.0.170** corrige o caminho selecionado no Inspector do navegador de destino da Biblioteca e mantém as melhorias de Canvas e operações publicadas na versão anterior. **Versão 1.0.0.168** reúne a unificação dos menus contextuais, melhorias na seleção e organização da Biblioteca e correções na transferência e apresentação de componentes da ficha. A versão 1.0.0.170 foi publicada após validação automatizada e confirmação do pacote oficial. A validação funcional no Foundry VTT 14.360 permanece manual; o checkpoint funcional não é promovido por CI.
+**Versão candidata 1.0.0.171** reúne a Biblioteca em um único fluxo, centraliza preferências de aparência no Estúdio e corrige a área útil e geometria do Canvas. A versão 1.0.0.171 está em validação automatizada; a validação funcional no Foundry VTT 14.360 permanece manual. **Versão estável anterior: 1.0.0.170.**
 
 **Versão 1.0.0.170** é a release estável indicada no manifesto de instalação.
 
