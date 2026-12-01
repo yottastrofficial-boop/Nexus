@@ -32,3 +32,11 @@ As referências declaram dependências (document UUID + property path). Atualiza
 4. Adaptador Playlist/PlaylistSound nativo.
 5. Composer e drag-and-drop da Biblioteca.
 6. Validação multiusuário na versão Foundry suportada.
+
+
+## Composer e integração com a Biblioteca
+- O compositor é montado dentro do ChatLog nativo e mantém o formulário original disponível.
+- A Biblioteca envia o payload `application/x-nexus-library-resource`; o compositor aceita um recurso ou uma seleção múltipla (até 20 itens por arrasto).
+- Texto e recursos podem ser enviados na mesma ação. Cada recurso é resolvido pelo providerId + referência e enviado pelo serviço de chat existente.
+- O modo Snapshot/Referência é aplicado aos recursos da fila. A referência viva genérica continua limitada aos tipos implementados pelo serviço.
+- O contexto de expressão só é preenchido automaticamente quando há exatamente um token controlado com Actor; sem isso, o usuário pode escrever texto normal sem inferência de personagem.
