@@ -328,9 +328,9 @@ const flattenLibraryBaseTree = (nodes, parentId = "") => nodes.flatMap(([key, na
   return [{ id, name, parentId }, ...flattenLibraryBaseTree(children, id)];
 });
 
-export function ensureLibraryDefaultFolders(raw) {
+export function ensureLibraryDefaultFolders(raw, { restoreMissing = false } = {}) {
   const preferences = normalizeLibraryPreferences(raw);
-  if (preferences.baseFoldersInitialized && preferences.baseTaxonomyVersion >= 5) return preferences;
+  if (preferences.baseFoldersInitialized && preferences.baseTaxonomyVersion >= 5 && !restoreMissing) return preferences;
   const desired = flattenLibraryBaseTree(LIBRARY_BASE_TREE);
   const desiredById = new Map(desired.map(folder => [folder.id, folder]));
   const desiredIds = new Set(desiredById.keys());
@@ -685,7 +685,6 @@ export function removeLibraryFolder(raw, folderId, { allowDefault = false } = {}
   const preferences = normalizeLibraryPreferences(raw);
   const folder = preferences.folders.find(item => item.id === folderId);
   if (!folder) throw new Error("A pasta selecionada não existe.");
-  if (folder.isDefault && !allowDefault) throw new Error("Esta pasta padrão é importante para o NEXUS. Confirme explicitamente a exclusão para removê-la.");
 
   const byId = new Map(preferences.folders.map(item => [item.id, item]));
   const descendants = new Set([folderId]);
