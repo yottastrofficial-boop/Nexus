@@ -36,6 +36,14 @@ export function getLibraryMenuFocusIndex(key, currentIndex, count) {
   return getUniversalMenuFocusIndex(key, currentIndex, count);
 }
 
+export function shouldDetachLibraryTabAfterDrag({ clientX, clientY, bounds, dropEffect } = {}) {
+  if (![clientX, clientY, bounds?.left, bounds?.right, bounds?.top, bounds?.bottom].every(Number.isFinite)) return false;
+  // Chromium reports (0, 0) when a drag is canceled with Escape. Treat that
+  // sentinel as cancellation instead of accidentally detaching the tab.
+  if (clientX === 0 && clientY === 0 && dropEffect === "none") return false;
+  return clientX < bounds.left || clientX > bounds.right || clientY < bounds.top || clientY > bounds.bottom;
+}
+
 export function normalizeLibraryResourceDropPayload(payload) {
   const entries = Array.isArray(payload?.resources) && payload.resources.length ? payload.resources : [payload];
   if (!entries.length || entries.length > 20) throw new Error("A transferência deve conter de 1 a 20 recursos.");
@@ -1073,9 +1081,12 @@ export function createLibraryApplicationClass({
             item.classList.remove("is-dragging");
             tabStrip.classList.remove("is-tab-dragging");
             const bounds = appRoot.getBoundingClientRect();
-            const hasCoordinates = Number.isFinite(event.clientX) && Number.isFinite(event.clientY);
-            const outside = hasCoordinates &&
-              (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom);
+            const outside = shouldDetachLibraryTabAfterDrag({
+              clientX: event.clientX,
+              clientY: event.clientY,
+              bounds,
+              dropEffect: event.dataTransfer?.dropEffect
+            });
             if (outside) void this._detachLibraryTabToWindow(tab.id);
           });
           item.addEventListener("dragover", event => {
