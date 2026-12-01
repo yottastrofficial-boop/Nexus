@@ -1,4 +1,8 @@
-## Estado da versão — 1.0.0.171 (candidata)
+## Estado da versão — 1.0.0.174 (em preparação)
+
+A revisão estabiliza a Biblioteca sobre a base restaurada 1.0.0.171, corrige navegação, abas, ciclo de renderização, validação e concorrência. As releases históricas 1.0.0.172 e 1.0.0.173 são preservadas; a versão 1.0.0.174 será publicada somente após CI, pacote ZIP e asset confirmados. O teste funcional no Foundry VTT 14.360 continua manual. O checkpoint funcional permanece em 1.0.0.70.
+
+## Estado histórico da base — 1.0.0.171 (restaurada)
 
 A candidata integra o fluxo de destino à Biblioteca original, adiciona exclusão/restauração de pastas padrão, abas agrupáveis, preferências no Estúdio de Aparência e ajustes de precisão do Canvas. CI e pacote estão em validação; o teste funcional no Foundry VTT 14.360 continua manual. O checkpoint funcional permanece em 1.0.0.70.
 

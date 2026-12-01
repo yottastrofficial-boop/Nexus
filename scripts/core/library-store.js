@@ -77,11 +77,15 @@ export function normalizeNexusLibraryStore(raw = {}) {
   if (Number(raw.schemaVersion ?? NEXUS_LIBRARY_SCHEMA_VERSION) > NEXUS_LIBRARY_SCHEMA_VERSION) {
     throw new Error("Esta Biblioteca foi criada por uma versão mais nova do NEXUS.");
   }
-  const source = raw.collections && typeof raw.collections === "object" ? raw.collections : raw;
+  const hasCollections = Object.prototype.hasOwnProperty.call(raw, "collections");
+  if (hasCollections && (!raw.collections || typeof raw.collections !== "object" || Array.isArray(raw.collections))) {
+    throw new Error("A Biblioteca possui uma estrutura de coleções inválida.");
+  }
+  const source = hasCollections ? raw.collections : raw;
   const store = createEmptyNexusLibraryStore();
 
   // Metadados adicionados por versões compatíveis devem sobreviver à normalização.
-  if (raw.collections && typeof raw.collections === "object") {
+  if (hasCollections) {
     for (const [key, value] of Object.entries(raw)) {
       if (key === "schemaVersion" || key === "collections" || NEXUS_LIBRARY_COLLECTIONS.includes(key) || FORBIDDEN_KEYS.has(key)) continue;
       store[key] = cloneJson(value);
@@ -95,7 +99,8 @@ export function normalizeNexusLibraryStore(raw = {}) {
     store.collections[name] = entries.map((entry, index) => {
       if (!entry || typeof entry !== "object" || Array.isArray(entry)) throw new Error(`Um item da coleção "${name}" é inválido.`);
       const copy = cloneJson(entry);
-      copy.id = String(copy.id ?? makeId(name.slice(0, -1) || "entry", index)).slice(0, 128);
+      const explicitId = String(copy.id ?? "").trim().slice(0, 128);
+      copy.id = explicitId || makeId(name.slice(0, -1) || "entry", index);
       if (copy.sourceId !== undefined) copy.sourceId = String(copy.sourceId).slice(0, 128);
       if (name !== "compositions") return copy;
       const composition = createLibraryComposition(copy);

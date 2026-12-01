@@ -1128,6 +1128,7 @@ html.nexus-design-system .nexus-library-application .nexus-library-tabs .nexus-l
 }
 html.nexus-design-system .nexus-library-application .nexus-library-tab-label {
   display: block;
+  border-radius: 0;
   min-width: 0;
   min-height: 0;
   padding: 0;
@@ -4318,4 +4319,26 @@ html.nexus-design-system .nexus-library-application .nexus-library-tab.is-draggi
 @media(max-width:900px) {
   html.nexus-design-system .nexus-library-application .nexus-library-operation-footer { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
   html.nexus-design-system .nexus-library-application .nexus-library-operation-actions { justify-content: flex-start; }
+}
+
+
+/* Tab drop targets: edges reorder tabs; the center remains the grouping target. */
+html.nexus-design-system .nexus-library-application .nexus-library-tab {
+  position: relative;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-tab.is-drop-before::before,
+html.nexus-design-system .nexus-library-application .nexus-library-tab.is-drop-after::after {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  border-radius: 1px;
+  background: var(--nexus-panel-highlight, var(--nexus-highlight-color, #78b7e8));
+  content: "";
+  pointer-events: none;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-tab.is-drop-before::before { left: -2px; }
+html.nexus-design-system .nexus-library-application .nexus-library-tab.is-drop-after::after { right: -2px; }
+html.nexus-design-system .nexus-library-application .nexus-library-tab.is-drop-target {
+  background: color-mix(in srgb, var(--nexus-panel-highlight, #78b7e8) 12%, transparent);
 }

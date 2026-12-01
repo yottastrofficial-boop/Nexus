@@ -93,3 +93,20 @@ test("tabs can be grouped, ungrouped and reordered without losing their state", 
   assert.equal(manager.getTabs()[0].id, third.id);
   assert.equal(manager.getTabState(first.id).folder, "root");
 });
+
+
+test("tab groups are cleared when ungrouping or closing leaves a singleton", () => {
+  let id = 0;
+  const manager = createLibraryTabManager({}, { createId: () => "tab-" + (++id) });
+  const first = manager.getActive();
+  const second = manager.create({}, "Segunda");
+  manager.groupTabs(first.id, second.id);
+  manager.ungroupTab(second.id);
+  assert.equal(manager.getTabs().find(tab => tab.id === first.id).groupId, null);
+  assert.equal(manager.getTabs().find(tab => tab.id === second.id).groupId, null);
+
+  const third = manager.create({}, "Terceira");
+  manager.groupTabs(first.id, third.id);
+  manager.close(third.id);
+  assert.equal(manager.getTabs().find(tab => tab.id === first.id).groupId, null);
+});

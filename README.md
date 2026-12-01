@@ -1,6 +1,6 @@
-**Versão 1.0.0.171 (em preparação)** reúne a Biblioteca em um único fluxo, centraliza preferências de aparência no Estúdio e corrige a área útil e geometria do Canvas. A versão 1.0.0.171 está em validação automatizada; a validação funcional no Foundry VTT 14.360 permanece manual. **Versão estável anterior: 1.0.0.170.**
+**Versão 1.0.0.174 (em preparação)** reúne a rodada de auditoria e estabilização da Biblioteca sobre a base restaurada 1.0.0.171. As versões 1.0.0.172 e 1.0.0.173 possuem releases históricas, mas a `main` foi deliberadamente restaurada para 1.0.0.171 após regressões. A 1.0.0.174 só será publicada após CI, pacote ZIP e asset confirmados; a validação funcional/visual no Foundry VTT 14.360 permanece manual.
 
-**Versão estável publicada: 1.0.0.170.** O manifesto da `main` permanece nessa versão até a conclusão da publicação da 1.0.0.171.
+**Última release publicada existente: 1.0.0.173.** O manifesto estável permanece na versão que está efetivamente publicada nele até que o workflow oficial confirme o pacote 1.0.0.174.
 
 A atualização integra documentos suportados e recursos da ficha entre Biblioteca, ficha e sidebar por adaptadores tipados, com Cartões Universais para referências e recursos sem inserção nativa. A validação funcional no Foundry VTT 14.360 continua sendo um gate manual e não é inferida a partir do CI.
 
@@ -26,7 +26,7 @@ A revisão isola o palco escalonado das regras CSS legadas, protege as famílias
 
 <p align="center">
   <strong>Uma base modular para fichas de RPG no Foundry Virtual Tabletop.</strong><br>
-  Projeto em desenvolvimento · Versão publicada 1.0.0.170 · Foundry VTT 14
+  Projeto em desenvolvimento · Candidata 1.0.0.174 · Foundry VTT 14
 </p>
 
 <p align="center">

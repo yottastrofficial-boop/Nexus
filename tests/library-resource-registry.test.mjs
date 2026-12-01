@@ -406,3 +406,75 @@ assert.deepEqual(defaults.getProviders().map(provider => provider.id).sort(),
   ["foundry-documents", "nexus-library"]);
 
 console.log("Universal Library Resource Registry: OK");
+
+
+// A dependent may be saved while a delete action is waiting in the per-user write queue.
+// The delete must inspect the latest snapshot inside its own serialized transaction.
+{
+  const raceStore = createEmptyNexusLibraryStore();
+  raceStore.collections.components.push({ id: "component-race", name: "Componente em uso" });
+  const raceUser = {
+    libraryStore: raceStore,
+    getFlag(scope, key) {
+      if (scope !== "nexus") return undefined;
+      if (key === "libraryThemeFontReset155") return true;
+      if (key === "libraryStore") return this.libraryStore;
+      return undefined;
+    },
+    async setFlag(scope, key, value) {
+      if (scope === "nexus" && key === "libraryStore") this.libraryStore = value;
+      return value;
+    }
+  };
+  const raceProvider = createNexusLibraryProvider({ getUser: () => raceUser, catalog: { assets: [], themes: [] } });
+  let releaseWrite;
+  const writeGate = new Promise(resolve => { releaseWrite = resolve; });
+  const dependentWrite = updateNexusLibraryStore(raceUser, async latest => {
+    await writeGate;
+    latest.collections.components.push({ id: "dependent-race", dependencies: ["component-race"] });
+    return latest;
+  });
+  const deletion = raceProvider.executeAction("delete", {
+    providerId: "nexus-library", collection: "components", id: "component-race"
+  });
+  releaseWrite();
+  await dependentWrite;
+  await assert.rejects(deletion, /dependências/);
+  assert.ok(raceUser.libraryStore.collections.components.some(entry => entry.id === "component-race"),
+    "A resource with a newly saved dependent must survive the stale delete request.");
+}
+
+
+// Duplicate actions must clone the latest resource snapshot, not a stale pre-queue copy.
+{
+  const duplicateStore = createEmptyNexusLibraryStore();
+  duplicateStore.collections.components.push({ id: "component-duplicate-race", name: "Nome original" });
+  const duplicateUser = {
+    libraryStore: duplicateStore,
+    getFlag(scope, key) {
+      if (scope !== "nexus") return undefined;
+      if (key === "libraryThemeFontReset155") return true;
+      if (key === "libraryStore") return this.libraryStore;
+      return undefined;
+    },
+    async setFlag(scope, key, value) {
+      if (scope === "nexus" && key === "libraryStore") this.libraryStore = value;
+      return value;
+    }
+  };
+  const duplicateProvider = createNexusLibraryProvider({ getUser: () => duplicateUser, catalog: { assets: [], themes: [] } });
+  let releaseWrite;
+  const writeGate = new Promise(resolve => { releaseWrite = resolve; });
+  const renameWrite = updateNexusLibraryStore(duplicateUser, async latest => {
+    await writeGate;
+    latest.collections.components.find(entry => entry.id === "component-duplicate-race").name = "Nome atualizado";
+    return latest;
+  });
+  const duplication = duplicateProvider.executeAction("duplicate", {
+    providerId: "nexus-library", collection: "components", id: "component-duplicate-race"
+  });
+  releaseWrite();
+  await renameWrite;
+  const duplicated = await duplication;
+  assert.equal(duplicated.entry.name, "Nome atualizado (cópia)");
+}

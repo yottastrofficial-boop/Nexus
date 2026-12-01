@@ -301,11 +301,14 @@ export function createLibraryApplicationClass({
       this._explorer?.dispose?.();
       this._explorer = null;
       this._libraryUiController?.abort?.();
-      this._libraryUiController = new AbortController();
+      const uiController = new AbortController();
+      this._libraryUiController = uiController;
       const root = this.element;
       const container = root?.querySelector("[data-library-generic-items]");
       const detail = root?.querySelector("[data-library-generic-details]");
       if (!container || !detail) return;
+      const listenOnRoot = (type, handler, options = {}) =>
+        root.addEventListener(type, handler, { ...options, signal: uiController.signal });
 
       const savePreferences = updater => {
         if (typeof updater !== "function") throw new TypeError("A Biblioteca exige atualizações funcionais de preferências.");
@@ -316,6 +319,7 @@ export function createLibraryApplicationClass({
         try { await savePreferences(current => ensureLibraryDefaultFolders(current)); }
         catch (error) { globalThis.ui?.notifications?.warn?.("Não foi possível inicializar a estrutura da Biblioteca: " + error.message); }
       }
+      if (uiController.signal.aborted || this._libraryUiController !== uiController) return;
       this._state.viewMode = this._state.viewMode === "list" ? "list" : "grid";
       this._explorer = createLibraryCatalogExplorer({
         registry: this._registry,
@@ -362,7 +366,7 @@ export function createLibraryApplicationClass({
         if (this._libraryOperation) this._libraryOperation.selected = this._librarySelectedFolderId;
         this._renderLibraryOperation();
         updateCommandbar();
-      }, { signal: this._libraryUiController.signal });
+      }, { signal: uiController.signal });
       container.addEventListener("nexus-library-folder-context", async event => {
         const folderId = String(event.detail?.folderId ?? "");
         const contextEvent = event.detail?.event;
@@ -407,7 +411,7 @@ export function createLibraryApplicationClass({
             ["Subpastas", normalizeLibraryPreferences(this._getPreferences()).folders.filter(item => item.parentId === folderId).length]
           ])}
         ]);
-      }, { signal: this._libraryUiController.signal });
+      }, { signal: uiController.signal });
 
       const search = root.querySelector("[data-library-search]");
       const searchClear = root.querySelector("[data-library-clear-search]");
@@ -451,12 +455,12 @@ export function createLibraryApplicationClass({
           }
         });
       });
-      root.addEventListener("click", event => {
+      listenOnRoot("click", event => {
         if (!event.target.closest(".nexus-library-list-filter")) closeListFilterPopovers();
-      }, { signal: this._libraryUiController.signal });
-      root.addEventListener("keydown", event => {
+      }, { signal: uiController.signal });
+      listenOnRoot("keydown", event => {
         if (event.key === "Escape") closeListFilterPopovers();
-      }, { signal: this._libraryUiController.signal });
+      }, { signal: uiController.signal });
       const applyListColumnWidths = () => {
         const widths = this._libraryListColumnWidths;
         if (!widths || widths.length < 3) return;
@@ -528,6 +532,13 @@ export function createLibraryApplicationClass({
       const refreshFolders = () => {
         const nav = root.querySelector("[data-library-app-folders]");
         if (!nav) return;
+        const previousScrollTop = nav.scrollTop;
+        const focusedControl = nav.contains(document.activeElement) ? document.activeElement : null;
+        const focusTarget = focusedControl?.dataset?.libraryFolderToggle
+          ? { type: "toggle", id: focusedControl.dataset.libraryFolderToggle }
+          : focusedControl?.dataset?.libraryFolder
+            ? { type: "folder", id: focusedControl.dataset.libraryFolder }
+            : null;
         const preferences = normalizeLibraryPreferences(this._getPreferences());
         nav.replaceChildren();
         const childrenByParent = new Map();
@@ -579,6 +590,14 @@ export function createLibraryApplicationClass({
           }
         };
         for (const folder of childrenByParent.get("") ?? []) appendTree(folder, nav);
+        nav.scrollTop = previousScrollTop;
+        if (focusTarget) {
+          const selector = focusTarget.type === "toggle" ? "[data-library-folder-toggle]" : "[data-library-folder]";
+          const restoredFocus = [...nav.querySelectorAll(selector)]
+            .find(element => element.dataset[focusTarget.type === "toggle" ? "libraryFolderToggle" : "libraryFolder"] === focusTarget.id);
+          restoredFocus?.focus({ preventScroll: true });
+          nav.scrollTop = previousScrollTop;
+        }
       };
       refreshFolders();
       const refreshCollections = () => {
@@ -617,7 +636,7 @@ export function createLibraryApplicationClass({
 
       // Documentos nativos arrastados do Foundry entram como atalhos UUID;
       // o documento original nunca é copiado nem alterado.
-      root.addEventListener("dragover", event => {
+      listenOnRoot("dragover", event => {
         const types = Array.from(event.dataTransfer?.types ?? []);
         if (types.includes("application/x-nexus-library-resource") || types.includes("application/x-nexus-sheet-resource")) return;
         if (!types.some(type => type === "text/plain" || type === "application/json")) return;
@@ -625,7 +644,7 @@ export function createLibraryApplicationClass({
         if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
         root.classList.add("is-sheet-resource-drop-target");
       });
-      root.addEventListener("drop", async event => {
+      listenOnRoot("drop", async event => {
         const types = Array.from(event.dataTransfer?.types ?? []);
         if (types.includes("application/x-nexus-library-resource") || types.includes("application/x-nexus-sheet-resource")) return;
         if (!types.some(type => type === "text/plain" || type === "application/json")) return;
@@ -680,17 +699,17 @@ export function createLibraryApplicationClass({
 
       // Recebe snapshots de cards/grupos arrastados da ficha. O payload é
       // validado como pacote NEXUS antes de qualquer gravação.
-      root.addEventListener("dragover", event => {
+      listenOnRoot("dragover", event => {
         const types = Array.from(event.dataTransfer?.types ?? []);
         if (!types.includes("application/x-nexus-sheet-resource")) return;
         event.preventDefault();
         if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
         root.classList.add("is-sheet-resource-drop-target");
       });
-      root.addEventListener("dragleave", event => {
+      listenOnRoot("dragleave", event => {
         if (!root.contains(event.relatedTarget)) root.classList.remove("is-sheet-resource-drop-target");
       });
-      root.addEventListener("drop", async event => {
+      listenOnRoot("drop", async event => {
         const types = Array.from(event.dataTransfer?.types ?? []);
         if (!types.includes("application/x-nexus-sheet-resource")) return;
         const raw = event.dataTransfer.getData("application/x-nexus-sheet-resource");
@@ -867,13 +886,36 @@ export function createLibraryApplicationClass({
           item.addEventListener("dragend", () => item.classList.remove("is-dragging"));
           item.addEventListener("dragover", event => {
             const types = Array.from(event.dataTransfer?.types ?? []);
-            if (types.includes("application/x-nexus-library-tab")) event.preventDefault();
+            if (!types.includes("application/x-nexus-library-tab")) return;
+            event.preventDefault();
+            const bounds = item.getBoundingClientRect();
+            const edgeSize = Math.min(18, bounds.width * 0.25);
+            const before = event.clientX <= bounds.left + edgeSize;
+            const after = event.clientX >= bounds.right - edgeSize;
+            item.classList.toggle("is-drop-before", before);
+            item.classList.toggle("is-drop-after", after);
+            item.classList.toggle("is-drop-target", !before && !after);
+          });
+          item.addEventListener("dragleave", event => {
+            if (item.contains(event.relatedTarget)) return;
+            item.classList.remove("is-drop-before", "is-drop-after", "is-drop-target");
           });
           item.addEventListener("drop", event => {
             const sourceId = event.dataTransfer?.getData("application/x-nexus-library-tab");
             if (!sourceId || sourceId === tab.id) return;
             event.preventDefault();
-            if (event.shiftKey) this._tabManager.ungroupTab(sourceId);
+            const tabs = this._tabManager.getTabs();
+            const sourceIndex = tabs.findIndex(entry => entry.id === sourceId);
+            const targetIndex = tabs.findIndex(entry => entry.id === tab.id);
+            const bounds = item.getBoundingClientRect();
+            const edgeSize = Math.min(18, bounds.width * 0.25);
+            const before = event.clientX <= bounds.left + edgeSize;
+            const after = event.clientX >= bounds.right - edgeSize;
+            if ((before || after) && sourceIndex >= 0 && targetIndex >= 0) {
+              const insertionIndex = targetIndex + (after ? 1 : 0);
+              const destination = insertionIndex > sourceIndex ? insertionIndex - 1 : insertionIndex;
+              this._tabManager.move(sourceId, destination);
+            } else if (event.shiftKey) this._tabManager.ungroupTab(sourceId);
             else this._tabManager.groupTabs(sourceId, tab.id);
             renderTabs();
           });
@@ -893,6 +935,7 @@ export function createLibraryApplicationClass({
             syncControlsFromState();
             refreshFolders(); refreshCollections(); refreshShortcuts();
             await render();
+            tabStrip.querySelector('[aria-selected="true"]')?.focus();
           });
           const close = document.createElement("button");
           close.type = "button";
@@ -908,6 +951,7 @@ export function createLibraryApplicationClass({
             syncControlsFromState();
             refreshFolders(); refreshCollections(); refreshShortcuts();
             await render();
+            tabStrip.querySelector('[aria-selected="true"]')?.focus();
           });
           item.append(label, close);
           tabStrip.append(item);
@@ -925,6 +969,7 @@ export function createLibraryApplicationClass({
           syncControlsFromState();
           refreshFolders(); refreshCollections(); refreshShortcuts();
           await render();
+          tabStrip.querySelector('[aria-selected="true"]')?.focus();
         });
         tabStrip.append(add);
       };
@@ -1057,6 +1102,19 @@ export function createLibraryApplicationClass({
       });
       root.querySelector("[data-library-refresh]")?.addEventListener("click", () => render());
       tabStrip?.addEventListener("keydown", async event => {
+        const focusedTab = event.target instanceof Element ? event.target.closest('[role="tab"]') : null;
+        if (focusedTab && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
+          const tabButtons = [...tabStrip.querySelectorAll('[role="tab"]')];
+          const currentIndex = tabButtons.indexOf(focusedTab);
+          if (currentIndex < 0 || !tabButtons.length) return;
+          const nextIndex = event.key === "Home" ? 0
+            : event.key === "End" ? tabButtons.length - 1
+              : (currentIndex + (event.key === "ArrowRight" ? 1 : -1) + tabButtons.length) % tabButtons.length;
+          event.preventDefault();
+          tabButtons.forEach((button, index) => { button.tabIndex = index === nextIndex ? 0 : -1; });
+          tabButtons[nextIndex].focus();
+          return;
+        }
         if (!event.ctrlKey || !["Tab", "t", "T", "w", "W"].includes(event.key)) return;
         event.preventDefault();
         const tabs = this._tabManager.getTabs();
@@ -1088,7 +1146,7 @@ export function createLibraryApplicationClass({
           await render();
           tabStrip.querySelector('[aria-selected="true"]')?.focus();
         }
-      });
+      }, { signal: uiController.signal });
       renderChrome();
       const notify = (method, message) => globalThis.ui?.notifications?.[method]?.(message);
       container.addEventListener("nexus-library-remove-shortcut", async event => {
@@ -1108,7 +1166,7 @@ export function createLibraryApplicationClass({
         } catch (error) {
           notify("warn", "Não foi possível remover o atalho: " + error.message);
         }
-      }, { signal: this._libraryUiController.signal });
+      }, { signal: uiController.signal });
       const getClipboardResources = clipboard => Array.isArray(clipboard?.resources)
         ? clipboard.resources
         : clipboard?.resourceKey ? [clipboard] : [];
@@ -1790,7 +1848,7 @@ export function createLibraryApplicationClass({
           notify("warn", "Não foi possível copiar para a Biblioteca: " + String(error?.message ?? error));
         }
       });
-      root.addEventListener("keydown", event => {
+      listenOnRoot("keydown", event => {
         if (!(event.key === "ContextMenu" || (event.shiftKey && event.key === "F10"))) return;
         const target = event.target instanceof Element ? event.target : event.target?.parentElement;
         if (!target || target.closest("input,textarea,select,[contenteditable=true]")) return;
@@ -2041,7 +2099,7 @@ export function createLibraryApplicationClass({
         updateCommandbar();
       };
       const pasteClipboard = async () => pasteClipboardInto(this._state.folder || "");
-      root.addEventListener("keydown", event => {
+      listenOnRoot("keydown", event => {
         const target = event.target;
         const editing = target instanceof HTMLElement && (
           target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)
@@ -2063,7 +2121,7 @@ export function createLibraryApplicationClass({
           root.querySelector("[data-library-create-folder]")?.click();
         }
       });
-      root.addEventListener("keydown", event => {
+      listenOnRoot("keydown", event => {
         if (event.target instanceof HTMLElement && (event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName))) return;
         if (event.key === "Delete") {
           const button = root.querySelector('[data-library-command="delete"]');

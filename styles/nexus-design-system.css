@@ -1014,8 +1014,8 @@ html.nexus-design-system:not([data-nexus-theme="foundry"]) ::selection {
   color: var(--nexus-ui-text); background: color-mix(in srgb, var(--nexus-ui-accent) 38%, transparent);
 }
 /* Window actions remain icon controls rather than square tiles. */
-html.nexus-design-system:not([data-nexus-theme="foundry"]) :is(.application, .window-app) .window-header :is(.header-control, .window-control, button),
-html.nexus-design-system .nexus-panel-window .window-header :is(.header-control, .window-control, button) {
+html.nexus-design-system:not([data-nexus-theme="foundry"]) :is(.application, .window-app) .window-header :is(.header-control, .window-control, button):not(.nexus-library-tab-label):not(.nexus-library-tab-close):not(.nexus-library-tab-add),
+html.nexus-design-system .nexus-panel-window .window-header :is(.header-control, .window-control, button):not(.nexus-library-tab-label):not(.nexus-library-tab-close):not(.nexus-library-tab-add) {
   appearance: none; inline-size: 28px !important; min-inline-size: 28px !important;
   block-size: 28px !important; min-block-size: 28px !important;
   padding: 0 !important; border: 0 !important; border-radius: 50% !important; background: transparent !important;
@@ -1871,4 +1871,38 @@ html.nexus-design-system .nexus-library-application .nexus-library-navigation-se
 html.nexus-design-system .nexus-library-application .nexus-library-navigation-search .nexus-library-search-wrap > input.nexus-library-search::-webkit-search-decoration,
 html.nexus-design-system .nexus-library-application .nexus-library-navigation-search .nexus-library-search-wrap > input.nexus-library-search::-webkit-search-cancel-button {
   display: none;
+}
+
+
+/* 1.0.0.171 — Keep Library navigation rows at their natural height.
+   The sidebar is the scroll viewport; its entries must never flex-shrink to fit. */
+html.nexus-design-system .nexus-library-application .nexus-library-section-tabs {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: flex-start !important;
+  min-height: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-section-tabs > button,
+html.nexus-design-system .nexus-library-application .nexus-library-section-tabs > .nexus-library-custom-folder-heading,
+html.nexus-design-system .nexus-library-application .nexus-library-section-tabs > .nexus-library-custom-folders,
+html.nexus-design-system .nexus-library-application .nexus-library-section-tabs > .nexus-library-collections-section {
+  flex: 0 0 auto !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-custom-folders,
+html.nexus-design-system .nexus-library-application .nexus-library-folder-children {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 0 0 auto !important;
+  min-height: max-content !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-folder-row {
+  flex: 0 0 auto !important;
+  min-height: 23px;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-folder-row > .nexus-library-custom-folder > i,
+html.nexus-design-system .nexus-library-application .nexus-library-folder-toggle {
+  flex-shrink: 0 !important;
 }

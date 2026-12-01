@@ -1,3 +1,14 @@
+## 1.0.0.174 — Auditoria e estabilização da Biblioteca
+
+- Usa como base funcional exata a versão restaurada 1.0.0.171; as releases históricas 1.0.0.172 e 1.0.0.173 não são reutilizadas.
+- Corrige a compressão vertical de linhas e ícones na navegação da Biblioteca e preserva rolagem/foco ao reconstruir a árvore.
+- Corrige a geometria dos controles de abas no cabeçalho, adiciona navegação por teclado e reordenação por arrastar/soltar.
+- Vincula listeners ao ciclo de renderização e cancela montagens assíncronas substituídas.
+- Endurece a validação do armazenamento e das preferências contra estruturas inválidas e schemas futuros.
+- Revalida dependências e obtém o snapshot mais recente nas operações concorrentes de duplicação e exclusão.
+- Adiciona testes de regressão e roteiro manual para o Foundry VTT 14 build 360.
+- CI e validação de pacote são gates obrigatórios. A inspeção visual/funcional no Foundry real permanece manual e não é inferida a partir do CI.
+
 ## 1.0.0.171 — Biblioteca integrada, aparência e precisão do Canvas
 
 - Unifica o navegador de destino e o salvamento na Biblioteca original: a operação passa a aparecer em um rodapé integrado, mantendo a mesma árvore, grid/lista, pesquisa, Inspector e navegação.

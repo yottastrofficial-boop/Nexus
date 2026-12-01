@@ -87,6 +87,8 @@ O harness `tools/foundry-testing` inclui `sidebar-diagnostic.spec.js`, que captu
 | LIB-M10 | Alternar Grade/Lista, abrir detalhes, mudar de visão inteligente e carregar páginas adicionais. | Contadores correspondem aos filtros ativos; paginação não cria páginas vazias quando ainda há resultados correspondentes. |
 | LIB-M11 | Abrir duas fichas e a Biblioteca, alternar entre elas e fechar a Biblioteca. | Nenhuma ficha perde estado; a Biblioteca fecha sem deixar listeners ou controles presos. |
 | LIB-M12 | Consultar `game.nexus.getDiagnostics()` antes e depois de abrir a Biblioteca. | Diagnóstico é somente leitura; serviços não relacionados não são inicializados apenas pela consulta. |
+| LIB-M13 | Reduzir gradualmente a altura da janela da Biblioteca até o limite utilizável, mantendo várias pastas e subpastas expandidas; depois rolar a navegação até o fim. | Ícones e linhas mantêm altura legível, nunca se sobrepõem nem são comprimidos; somente a área de navegação rola e todos os destinos continuam acessíveis. |
+| LIB-M14 | Rolar a árvore até uma pasta distante, focar seu controle de expansão e expandir/recolher; repetir após renomear ou mover uma pasta. | A árvore mantém a posição de rolagem e restaura o foco no controle correspondente quando ele continua disponível. |
 
 ### Pré-visualização universal — roteiro manual
 
@@ -160,3 +162,21 @@ Executar em mundo descartável, sessão GM, Foundry VTT 14 build 360. Não usar 
 - [ ] Conferir console, persistência e remoção dos recursos temporários ao final.
 
 **Gate:** CI aprovado não substitui estes testes no Foundry real. Registrar resultado, versão do Foundry/NEXUS e evidências de cada falha.
+
+
+## Biblioteca — abas, cabeçalho e ciclo de renderização (1.0.0.174)
+
+Executar em Foundry VTT 14 build 360, com a janela em tamanho normal e reduzido.
+
+- [ ] Confirmar que os rótulos das abas ocupam a largura disponível e não viram botões circulares/ovais no cabeçalho.
+- [ ] Confirmar que Fechar e Nova aba mantêm dimensões compactas e áreas de clique distintas.
+- [ ] Navegar pelas abas com ←/→, Home e End; confirmar foco visível, ordem correta e ativação por Enter/Espaço.
+- [ ] Alternar, criar e fechar abas; confirmar que o foco retorna à aba ativa e que o estado de cada aba é preservado.
+- [ ] Arrastar uma aba para a borda esquerda/direita de outra; confirmar reordenação e indicador visual de inserção.
+- [ ] Arrastar uma aba para o centro de outra; confirmar agrupamento. Usar Shift no destino para desagrupar.
+- [ ] Fechar ou desagrupar membros até restar apenas uma aba; confirmar que o indicador de grupo desaparece da aba restante.
+- [ ] Repetir alternância de abas, atualização, navegação e operações de arrastar/soltar; confirmar que cada ação é executada uma única vez.
+- [ ] Arrastar uma aba lentamente pelo cabeçalho e também arrastar a janela pelo espaço livre; confirmar que as duas interações não disputam o mesmo gesto.
+- [ ] Reduzir a altura da janela com muitas pastas abertas; confirmar que as linhas mantêm altura natural e somente a árvore rola.
+
+**Gate:** registrar resultado por caso e capturas dos defeitos visuais. CI aprovado não substitui a validação no Foundry real.

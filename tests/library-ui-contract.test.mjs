@@ -433,3 +433,59 @@ assert.match(catalogExplorer, /if \(currentViewMode === "list"\) card\.append\(f
 assert.match(catalogExplorer, /nexus-library-theme-css-details/, "Theme Inspector exposes a compact CSS sample.");
 assert.match(catalogExplorer, /Amostra de CSS/, "Theme CSS sample is discoverable in the Inspector.");
 assert.match(themeInspector, /cssExample:/, "Theme preview model provides a palette-derived CSS sample.");
+
+
+assert.match(designSystem, /\.nexus-library-section-tabs[\s\S]*?overflow-y: auto !important/);
+assert.match(designSystem, /\.nexus-library-section-tabs > button[\s\S]*?flex: 0 0 auto !important/,
+  "Library navigation entries must keep their natural height instead of shrinking into one another.");
+assert.match(designSystem, /\.nexus-library-custom-folders,[\s\S]*?\.nexus-library-folder-children[\s\S]*?flex: 0 0 auto !important/,
+  "Folder collections and nested branches must retain their row heights while the sidebar scrolls.");
+assert.match(designSystem, /\.nexus-library-folder-row[\s\S]*?flex: 0 0 auto !important/,
+  "Folder rows must not compress vertically when the Library window becomes shorter.");
+console.log("NEXUS Library vertical navigation overflow contract: OK");
+
+
+assert.ok(libraryApplication.includes("const previousScrollTop = nav.scrollTop") &&
+  libraryApplication.includes("restoredFocus?.focus({ preventScroll: true })") &&
+  libraryApplication.includes("nav.scrollTop = previousScrollTop"),
+  "Refreshing the folder tree must preserve its scroll position and restore focus to the same folder control.");
+console.log("NEXUS Library tree navigation continuity contract: OK");
+
+
+assert.match(libraryApplication, /const listenOnRoot = \(type, handler, options = \{\}\) =>\s*root\.addEventListener\(type, handler, \{ \.\.\.options, signal: uiController\.signal \}\)/,
+  "All persistent Library root listeners must be scoped to the current render lifecycle.");
+assert.equal((libraryApplication.match(/root\.addEventListener\(/g) ?? []).length, 1,
+  "Root listeners must use the lifecycle-scoped helper instead of accumulating on every ApplicationV2 render.");
+console.log("NEXUS Library root listener lifecycle contract: OK");
+
+
+assert.match(designSystem, /\.window-header :is\(\.header-control, \.window-control, button\):not\(\.nexus-library-tab-label\):not\(\.nexus-library-tab-close\):not\(\.nexus-library-tab-add\)/,
+  "The global circular window-control style must not turn Library tab controls into ellipses.");
+assert.match(styles, /\.nexus-library-tab-label \{[\s\S]*?border-radius: 0;/,
+  "Library tab labels must keep their own flat geometry inside the native window header.");
+console.log("NEXUS Library tab header geometry contract: OK");
+
+
+assert.match(libraryApplication, /tabStrip\?\.addEventListener\("keydown", async event => \{[\s\S]*?\}, \{ signal: uiController\.signal \}\);/,
+  "The persistent native-header tab strip must remove its keyboard listener when the Library re-renders.");
+assert.ok(libraryApplication.includes('["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)'),
+  "Library tabs must support the standard horizontal tab-list keyboard navigation.");
+console.log("NEXUS Library tab keyboard and lifecycle contract: OK");
+
+
+assert.match(libraryApplication, /this\._tabManager\.move\(sourceId, destination\)/,
+  "Dragging a tab to either edge of another tab must invoke the existing reorder operation.");
+assert.match(libraryApplication, /this\._tabManager\.groupTabs\(sourceId, tab\.id\)/,
+  "Dropping in the center of another tab must retain the existing grouping interaction.");
+assert.ok(styles.includes(".nexus-library-tab.is-drop-before::before") &&
+  styles.includes(".nexus-library-tab.is-drop-after::after"),
+  "Tab reordering must expose clear before/after drop indicators.");
+console.log("NEXUS Library tab reorder interaction contract: OK");
+
+
+assert.match(libraryApplication, /const uiController = new AbortController\(\);[\s\S]*?this\._libraryUiController = uiController;/,
+  "Each Library mount must retain its own AbortController rather than reading a controller that a newer render may replace.");
+assert.match(libraryApplication, /signal: uiController\.signal/);
+assert.match(libraryApplication, /if \(uiController\.signal\.aborted \|\| this\._libraryUiController !== uiController\) return;/,
+  "A superseded asynchronous Library mount must stop before attaching handlers to a newer render.");
+console.log("NEXUS Library stale render cancellation contract: OK");
