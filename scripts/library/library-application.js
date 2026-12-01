@@ -528,6 +528,13 @@ export function createLibraryApplicationClass({
       const refreshFolders = () => {
         const nav = root.querySelector("[data-library-app-folders]");
         if (!nav) return;
+        const previousScrollTop = nav.scrollTop;
+        const focusedControl = nav.contains(document.activeElement) ? document.activeElement : null;
+        const focusTarget = focusedControl?.dataset?.libraryFolderToggle
+          ? { type: "toggle", id: focusedControl.dataset.libraryFolderToggle }
+          : focusedControl?.dataset?.libraryFolder
+            ? { type: "folder", id: focusedControl.dataset.libraryFolder }
+            : null;
         const preferences = normalizeLibraryPreferences(this._getPreferences());
         nav.replaceChildren();
         const childrenByParent = new Map();
@@ -579,6 +586,14 @@ export function createLibraryApplicationClass({
           }
         };
         for (const folder of childrenByParent.get("") ?? []) appendTree(folder, nav);
+        nav.scrollTop = previousScrollTop;
+        if (focusTarget) {
+          const selector = focusTarget.type === "toggle" ? "[data-library-folder-toggle]" : "[data-library-folder]";
+          const restoredFocus = [...nav.querySelectorAll(selector)]
+            .find(element => element.dataset[focusTarget.type === "toggle" ? "libraryFolderToggle" : "libraryFolder"] === focusTarget.id);
+          restoredFocus?.focus({ preventScroll: true });
+          nav.scrollTop = previousScrollTop;
+        }
       };
       refreshFolders();
       const refreshCollections = () => {
