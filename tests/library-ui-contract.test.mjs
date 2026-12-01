@@ -438,7 +438,7 @@ assert.ok(libraryTemplate.includes('data-library-operation-footer') &&
   !libraryTemplate.includes('nexus-library-operation-summary') &&
   !libraryTemplate.includes('data-op-new-folder'),
   "The operation footer must be summary-free and must not contain a create-folder button.");
-assert.ok(libraryApplication.includes('pointerdown', ) === false || libraryApplication.includes('event.stopPropagation()'),
+assert.ok(libraryApplication.includes('event.stopPropagation()'),
   "Library tab pointer gestures must not bubble to Foundry's window drag handle.");
 assert.ok(libraryApplication.includes("_detachLibraryTabToWindow") &&
   libraryApplication.includes("nexus-library-tab-detach"),
