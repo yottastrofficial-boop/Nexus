@@ -196,63 +196,103 @@ export function createLibraryApplicationClass({
     async _onRender(context, options) {
       await super._onRender(context, options);
       await this._mountExplorer();
+      if (this._libraryOperation) this._renderLibraryOperation();
     }
 
 
     async openOperation(options = {}) {
-      if (!this.element?.isConnected) await this.render({ force: true });
       if (this._libraryOperation) this._finishLibraryOperation(null);
       const prefs = normalizeLibraryPreferences(this._getPreferences());
       const ids = new Set(prefs.folders.filter(folder => !folder.collection).map(folder => folder.id));
       const initial = ids.has(String(options.initialFolderId ?? "")) ? String(options.initialFolderId) : "";
+      this._state.smartView = "all";
+      this._state.collectionId = "";
+      this._state.folder = initial;
+      this._librarySelectedFolderId = "";
       this.bringToFront?.();
       return new Promise((resolve, reject) => {
-        this._libraryOperation = { type: options.type === "save" ? "save" : "move", payload: options.payload,
-          componentTypes: options.componentTypes ?? NEXUS_COMPONENTS, name: String(options.initialName ?? ""),
-          current: initial, selected: initial, resolve, reject };
-        try { this._renderLibraryOperation(); } catch (error) { this._libraryOperation = null; reject(error); }
+        this._libraryOperation = {
+          type: options.type === "save" ? "save" : "move",
+          payload: options.payload,
+          componentTypes: options.componentTypes ?? NEXUS_COMPONENTS,
+          name: String(options.initialName ?? ""),
+          selected: initial,
+          resolve,
+          reject
+        };
+        Promise.resolve(this.render({ force: true })).then(() => this._renderLibraryOperation()).catch(error => {
+          this._libraryOperation = null;
+          reject(error);
+        });
       });
     }
     _finishLibraryOperation(value) {
-      const op = this._libraryOperation; if (!op) return;
-      this._libraryOperation = null; this._operationOverlay?.remove(); this._operationOverlay = null; op.resolve(value ?? null);
+      const op = this._libraryOperation;
+      if (!op) return;
+      this._libraryOperation = null;
+      this._operationFooterController?.abort();
+      const footer = this.element?.querySelector("[data-library-operation-footer]");
+      if (footer) footer.hidden = true;
+      this.element?.classList.remove("has-library-operation");
+      op.resolve(value ?? null);
     }
     _renderLibraryOperation() {
-      const op=this._libraryOperation;if(!op)return;
-      const oldName=this._operationOverlay?.querySelector("[data-operation-name]")?.value;if(typeof oldName==="string")op.name=oldName;
-      this._operationOverlay?.remove();
-      const host=this.element?.querySelector(".nexus-library-panel")??this.element;if(!host)throw new Error("A janela da Biblioteca não está disponível.");
-      const prefs=normalizeLibraryPreferences(this._getPreferences()),folders=prefs.folders.filter(x=>!x.collection),byId=new Map(folders.map(x=>[x.id,x]));
-      if(!byId.has(op.current))op.current="";if(!byId.has(op.selected))op.selected=op.current;
-      const path=id=>id?"Biblioteca / "+getLibraryFolderPath(prefs,id):"Biblioteca";
-      const ancestors=[];let current=byId.get(op.current),visited=new Set();
-      while(current&&!visited.has(current.id)&&ancestors.length<32){visited.add(current.id);ancestors.unshift(current);current=byId.get(current.parentId);}
-      const crumbs=[{id:"",name:"Biblioteca"},...ancestors];
-      const tree=folders.map(f=>{let depth=0,p=f.parentId,guard=0;while(p&&byId.has(p)&&guard++<12){depth++;p=byId.get(p).parentId;}return '<button type="button" data-op-tree="'+escapeLibraryHtml(f.id)+'" class="'+(f.id===op.current?'is-current ':'')+(f.id===op.selected?'is-selected':'')+'" style="padding-left:'+(8+depth*13)+'px"><i class="fa-regular fa-folder"></i>'+escapeLibraryHtml(f.name)+'</button>';}).join("");
-      const tiles=folders.filter(f=>(f.parentId||"")===op.current).map(f=>'<button type="button" data-op-tile="'+escapeLibraryHtml(f.id)+'" class="nexus-library-operation-folder'+(f.id===op.selected?' is-selected':'')+'"><i class="fa-regular fa-folder"></i><strong>'+escapeLibraryHtml(f.name)+'</strong></button>').join("")||'<p class="nexus-library-operation-empty">Esta pasta não contém subpastas.</p>';
-      const save=op.type==="save",items=Array.isArray(op.payload?.items)?op.payload.items:[],kind=[...new Set(items.map(x=>x?.kind==="group"?"Grupo":"Componente"))].join(" + ")||"Recurso";
-      const overlay=document.createElement("section");overlay.className="nexus-library-operation";overlay.setAttribute("role","dialog");overlay.setAttribute("aria-modal","true");overlay.setAttribute("aria-label",save?"Salvar na Biblioteca":"Escolher pasta de destino");
-      overlay.innerHTML='<header><div><small>Biblioteca NEXUS</small><h2>'+(save?'Salvar na Biblioteca':'Escolher pasta de destino')+'</h2><p>'+(save?'Escolha o destino e confirme o recurso.':'Selecione a pasta de destino.')+'</p></div><button type="button" data-op-cancel aria-label="Fechar">×</button></header>'+
-        '<div class="nexus-library-operation-browser"><aside class="nexus-library-operation-tree"><button type="button" data-op-root>Biblioteca</button>'+tree+'</aside><main>'+
-        '<nav class="nexus-library-operation-breadcrumbs">'+crumbs.map((x,i)=>(i?' › ':'')+'<button type="button" data-op-crumb="'+escapeLibraryHtml(x.id)+'">'+escapeLibraryHtml(x.name)+'</button>').join("")+'</nav>'+
-        '<div class="nexus-library-operation-toolbar"><span>Pastas</span><button type="button" data-op-new>＋ Nova pasta</button></div>'+
-        '<form class="nexus-library-operation-new-folder" data-op-new-form hidden><input data-op-new-name placeholder="Nome da nova pasta" maxlength="80"><button type="submit">Criar</button></form>'+
-        '<div class="nexus-library-operation-folder-grid">'+tiles+'</div></main><aside class="nexus-library-operation-inspector"><strong data-op-selected>'+
-        escapeLibraryHtml(byId.get(op.selected)?.name??"Biblioteca (raiz)")+'</strong><small data-op-selected-path>'+escapeLibraryHtml(path(op.selected))+'</small>'+
-        (save?'<hr><span>Tipo: '+escapeLibraryHtml(kind)+'</span><span>'+items.length+' recurso(s)</span>':'')+'</aside></div>'+
-        '<footer>'+(save?'<label>Nome do recurso<input data-operation-name maxlength="80" value="'+escapeLibraryHtml(op.name||"Seleção da ficha")+'"></label>':'<span>Destino: <span data-op-footer-path>'+escapeLibraryHtml(path(op.selected))+'</span></span>')+
-        '<div><button type="button" data-op-cancel>Cancelar</button><button type="button" data-op-confirm>'+(save?'Salvar':'Mover')+'</button></div></footer>';
-      host.append(overlay);this._operationOverlay=overlay;
-      const update=()=>{overlay.querySelectorAll("[data-op-selected]").forEach(x=>x.textContent=byId.get(op.selected)?.name??"Biblioteca (raiz)");overlay.querySelectorAll("[data-op-selected-path],[data-op-footer-path]").forEach(x=>x.textContent=path(op.selected));overlay.querySelectorAll("[data-op-tile]").forEach(x=>x.classList.toggle("is-selected",x.dataset.opTile===op.selected));};
-      const navigate=id=>{op.current=byId.has(id)?id:"";op.selected=op.current;this._renderLibraryOperation();};
-      overlay.querySelector("[data-op-root]")?.addEventListener("click",()=>navigate(""));
-      overlay.querySelectorAll("[data-op-tree],[data-op-crumb]").forEach(x=>x.addEventListener("click",()=>navigate(x.dataset.opTree??x.dataset.opCrumb)));
-      overlay.querySelectorAll("[data-op-tile]").forEach(x=>{x.addEventListener("click",()=>{op.selected=x.dataset.opTile;update();});x.addEventListener("dblclick",()=>navigate(x.dataset.opTile));});
-      overlay.querySelector("[data-op-new]")?.addEventListener("click",()=>{const form=overlay.querySelector("[data-op-new-form]");form.hidden=!form.hidden;form.querySelector("input")?.focus();});
-      overlay.querySelector("[data-op-new-form]")?.addEventListener("submit",async e=>{e.preventDefault();const name=String(overlay.querySelector("[data-op-new-name]")?.value??"").trim();if(!name)return;try{const id=globalThis.foundry?.utils?.randomID?.(10)??"folder-"+Date.now();await this._savePreferences(cur=>createLibraryFolder(cur,{id,name,parentId:op.current||""}).preferences);op.current=id;op.selected=id;this._renderLibraryOperation();}catch(error){globalThis.ui?.notifications?.warn?.(error.message);}});
-      overlay.querySelectorAll("[data-op-cancel]").forEach(x=>x.addEventListener("click",()=>this._finishLibraryOperation(null)));
-      overlay.querySelector("[data-op-confirm]")?.addEventListener("click",async()=>{if(!save){this._finishLibraryOperation(op.selected||"");return;}const name=String(overlay.querySelector("[data-operation-name]")?.value??"").trim();if(!name){overlay.querySelector("[data-operation-name]")?.focus();return;}try{const result=await saveSheetResourceToLibrary(op.payload,{user:globalThis.game?.user,componentTypes:op.componentTypes,folderId:op.selected||"",name,savePreferences:updater=>this._savePreferences(updater)});globalThis.ui?.notifications?.info?.(result.saved+" recurso(s) salvo(s) na Biblioteca.");this._finishLibraryOperation(result);}catch(error){globalThis.ui?.notifications?.warn?.("Não foi possível salvar: "+String(error?.message??error));}});
-      (save?overlay.querySelector("[data-operation-name]"):overlay.querySelector("[data-op-confirm]"))?.focus?.();
+      const op = this._libraryOperation;
+      const footer = this.element?.querySelector("[data-library-operation-footer]");
+      if (!footer) return;
+      this._operationFooterController?.abort();
+      this._operationFooterController = new AbortController();
+      const signal = this._operationFooterController.signal;
+      footer.hidden = !op;
+      this.element?.classList.toggle("has-library-operation", Boolean(op));
+      if (!op) return;
+      const preferences = normalizeLibraryPreferences(this._getPreferences());
+      const folders = preferences.folders.filter(folder => !folder.collection);
+      const validIds = new Set(folders.map(folder => folder.id));
+      if (!validIds.has(op.selected)) op.selected = this._state.folder || "";
+      const path = op.selected ? "Biblioteca / " + getLibraryFolderPath(preferences, op.selected) : "Biblioteca";
+      const save = op.type === "save";
+      const items = Array.isArray(op.payload?.items) ? op.payload.items : [];
+      const kinds = [...new Set(items.map(item => item?.kind === "group" ? "Grupo" : "Componente"))];
+      const nameWrap = footer.querySelector("[data-op-name-wrap]");
+      if (nameWrap) nameWrap.hidden = !save;
+      const nameInput = footer.querySelector("[data-operation-name]");
+      if (nameInput) nameInput.value = op.name || (items.length === 1 ? String(items[0]?.entry?.label ?? items[0]?.entry?.name ?? "") : "Seleção da ficha");
+      const pathNode = footer.querySelector("[data-op-selected-path]");
+      if (pathNode) { pathNode.textContent = path; pathNode.title = path; }
+      const typeNode = footer.querySelector("[data-op-type]");
+      if (typeNode) typeNode.textContent = save ? (kinds.join(" + ") || "Recurso") + " · " + items.length + " recurso(s)" : "Destino da operação";
+      const confirm = footer.querySelector("[data-op-confirm]");
+      if (confirm) confirm.textContent = save ? "Salvar" : "Mover";
+      nameInput?.addEventListener("input", () => { op.name = nameInput.value; }, { signal });
+      footer.querySelector("[data-op-cancel]")?.addEventListener("click", () => this._finishLibraryOperation(null), { signal });
+      footer.querySelector("[data-op-new-folder]")?.addEventListener("click", async () => {
+        try {
+          const result = await promptLibraryValue("Nova pasta de destino", [{ name: "name", label: "Nome da pasta", maxLength: 80 }]);
+          const name = String(result?.name ?? "").trim();
+          if (!name) return;
+          const id = globalThis.foundry?.utils?.randomID?.(10) ?? "folder-" + Date.now();
+          await this._savePreferences(current => createLibraryFolder(current, { id, name, parentId: this._state.folder || "" }).preferences);
+          this._state.folder = id;
+          op.selected = id;
+          await this.render({ force: true });
+          this._renderLibraryOperation();
+        } catch (error) { globalThis.ui?.notifications?.warn?.("Não foi possível criar a pasta: " + String(error?.message ?? error)); }
+      }, { signal });
+      confirm?.addEventListener("click", async () => {
+        if (!save) { this._finishLibraryOperation(op.selected || ""); return; }
+        const name = String(nameInput?.value ?? "").trim();
+        if (!name) { nameInput?.focus(); return; }
+        try {
+          const result = await saveSheetResourceToLibrary(op.payload, {
+            user: globalThis.game?.user, componentTypes: op.componentTypes, folderId: op.selected || "", name,
+            savePreferences: updater => this._savePreferences(updater)
+          });
+          globalThis.ui?.notifications?.info?.(result.saved + " recurso(s) salvo(s) na Biblioteca.");
+          this._finishLibraryOperation(result);
+        } catch (error) { globalThis.ui?.notifications?.warn?.("Não foi possível salvar: " + String(error?.message ?? error)); }
+      }, { signal });
+      (save ? nameInput : confirm)?.focus?.();
     }
 
     async _mountExplorer() {
