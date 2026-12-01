@@ -1,10 +1,12 @@
-## Estado de distribuição — 1.0.0.177 (em validação)
+## Estado de distribuição — 1.0.0.177 (publicada)
 
-A main contém os ajustes do Explorer da Biblioteca. A execução de publicação anterior foi bloqueada pelos contratos de versão/documentação antes da montagem do pacote; os metadados e documentos foram revisados para nova validação. A release estável e o manifesto continuam em 1.0.0.176 até a confirmação do pacote 1.0.0.177.
+A versão 1.0.0.177 foi validada pelo workflow oficial, o pacote nexus.zip foi construído e confirmado como asset enviado, e o manifesto estável foi sincronizado.
 
-- system.json na main está preparado para 1.0.0.177 e aponta para o URL de pacote dessa versão, que ainda precisa ser criado pelo workflow.
-- manifest.json permanece no canal estável 1.0.0.176 até o workflow confirmar o asset.
-- A validação funcional/visual no Foundry VTT 14.360 permanece manual; não declarar Pop-Out, drag-out, grid ou árvore validados no cliente real apenas com CI.
+- system.json e manifest.json declaram 1.0.0.177 e apontam para https://github.com/yottastrofficial-boop/Nexus/releases/download/v1.0.0.177/nexus.zip.
+- Release: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.177.
+- CI e pacote concluídos com sucesso pelo workflow https://github.com/yottastrofficial-boop/Nexus/actions/runs/46617944489.
+- A validação visual/funcional no Foundry VTT 14 build 360 permanece manual. Pop-Out, drag-out, redimensionamento do Grid, árvore profunda e restauração entre janelas precisam ser conferidos no cliente real.
+- O último checkpoint funcional confirmado permanece em 1.0.0.70; esta publicação não promove esse checkpoint.
 
 ## Estado de distribuição — 1.0.0.176 (publicada)
 
