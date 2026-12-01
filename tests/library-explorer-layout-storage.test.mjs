@@ -90,7 +90,9 @@ test("folder appearance is rendered as a validated icon accent and universal gro
   assert.doesNotMatch(application, /data-library-folders-expand-all|data-library-folders-collapse-all/);
   assert.doesNotMatch(template, /data-library-folders-expand-all|data-library-folders-collapse-all/);
   assert.match(application, /baseTaxonomyVersion < 5/);
-  assert.match(application, /new Set\(normalizeLibraryPreferences\(this\._getPreferences\(\)\)\.collapsedFolders\)/);
+  assert.match(application, /this\._state\.collapsedFolderIds/);
+  assert.match(application, /new Set\(this\._state\.collapsedFolderIds\)/);
+  assert.match(application, /syncCollapsedFolderState/);
   assert.match(template, /Conjuntos/);
   assert.match(explorer, /Conjuntos/);
   assert.match(libraryArchitecture, /baseTaxonomyVersion: 5/);
