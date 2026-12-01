@@ -289,10 +289,18 @@ export function createWorkspaceManager({
           pinned: raw.pinned === true, groupId: clean(raw.groupId) || null
         };
         nextTabs.push(tab);
-        window.tabIds.push(id);
       }
       for (const window of nextWindows) {
-        const desiredActive = clean(snapshot.windows.find(item => clean(item?.id) === window.id)?.activeTabId);
+        const rawWindow = snapshot.windows.find(item => clean(item?.id) === window.id);
+        const owned = new Set(nextTabs.filter(tab => tab.windowId === window.id).map(tab => tab.id));
+        const ordered = [];
+        for (const tabId of Array.isArray(rawWindow?.tabIds) ? rawWindow.tabIds : []) {
+          const id = clean(tabId);
+          if (owned.has(id) && !ordered.includes(id)) ordered.push(id);
+        }
+        for (const tab of nextTabs) if (tab.windowId === window.id && !ordered.includes(tab.id)) ordered.push(tab.id);
+        window.tabIds = ordered;
+        const desiredActive = clean(rawWindow?.activeTabId);
         window.activeTabId = window.tabIds.includes(desiredActive) ? desiredActive : window.tabIds[0] ?? null;
       }
       windows.splice(0, windows.length, ...nextWindows);
