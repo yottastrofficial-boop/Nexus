@@ -1,5 +1,15 @@
 const MANAGED_PACK_PREFIX = "nexus-library-";
 const SOURCE_FLAG = "librarySourceUuid";
+const DOCUMENT_PACK_SUFFIX = Object.freeze({
+  Actor: "actors",
+  Item: "items",
+  Scene: "scenes",
+  JournalEntry: "journal",
+  Macro: "macros",
+  Playlist: "playlists",
+  RollTable: "tables",
+  Cards: "cards"
+});
 
 const valuesOf = collection => {
   if (Array.isArray(collection)) return collection;
@@ -8,8 +18,12 @@ const valuesOf = collection => {
   return [];
 };
 
-export const getManagedLibraryPackName = documentName =>
-  MANAGED_PACK_PREFIX + String(documentName ?? "").toLowerCase().replace(/[^a-z0-9-]/g, "-");
+export const getManagedLibraryPackName = documentName => {
+  const type = String(documentName ?? "");
+  const suffix = DOCUMENT_PACK_SUFFIX[type] ??
+    type.toLowerCase().replace(/[^a-z0-9-]/g, "-");
+  return MANAGED_PACK_PREFIX + suffix;
+};
 
 export async function getManagedLibraryPack(documentName, {
   gameRef = globalThis.game,
