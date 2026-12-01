@@ -2047,7 +2047,7 @@ export function createLibraryApplicationClass({
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === "object") return parsed;
           } catch {}
-          const uuidMatch = raw.trim().match(/^(Actor|Item|Scene|JournalEntry|Macro|Playlist|RollTable|Cards|Folder)\\.([A-Za-z0-9_-]+)$/);
+          const uuidMatch = raw.trim().match(/^(Actor|Item|Scene|JournalEntry|Macro|Playlist|RollTable|Cards|Folder)\.([A-Za-z0-9_-]+)$/);
           if (uuidMatch) return { type: uuidMatch[1], uuid: raw.trim(), id: uuidMatch[2] };
         }
         return null;
