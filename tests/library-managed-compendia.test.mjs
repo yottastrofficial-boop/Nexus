@@ -4,7 +4,8 @@ import {
   findManagedLibraryCopy,
   getManagedLibraryPack,
   getManagedLibraryPackName,
-  importManagedLibraryCopy
+  importManagedLibraryCopy,
+  rollbackManagedLibraryCopy
 } from "../scripts/core/library-managed-compendia.js";
 
 function makePack({ locked = true, sourceUuid = null, failUpdate = false } = {}) {
@@ -119,4 +120,21 @@ test("index lookup refuses unsafe unresolved duplicate records", async () => {
   await assert.rejects(() => findManagedLibraryCopy({
     getIndex: async () => [{ _id: "broken", flags: { nexus: { librarySourceUuid: source.uuid } } }]
   }, source.uuid), /não foi possível resolvê-la/);
+});
+
+test("rollback removes the managed copy while preserving the pack lock", async () => {
+  const { pack, copy, calls } = makePack({ locked: true });
+  await rollbackManagedLibraryCopy(copy, pack, {
+    gameRef: { user: { isGM: true } }
+  });
+  assert.ok(calls.some(call => call[0] === "delete"));
+  assert.deepEqual(calls.filter(call => call[0] === "configure").map(call => call[1]),
+    [{ locked: false }, { locked: true }]);
+});
+
+test("rollback requires GM permission", async () => {
+  const { pack, copy } = makePack({ locked: false });
+  await assert.rejects(() => rollbackManagedLibraryCopy(copy, pack, {
+    gameRef: { user: { isGM: false } }
+  }), /Mestre/);
 });
