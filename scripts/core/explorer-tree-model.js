@@ -9,7 +9,9 @@ const cleanId = value => String(value ?? "").trim();
 export function normalizeExplorerTree(nodes, { maxNodes = 500 } = {}) {
   const source = Array.isArray(nodes) ? nodes : [];
   const unique = new Map();
-  for (const raw of source.slice(0, Math.max(0, maxNodes))) {
+  const limit = Math.max(0, Math.trunc(Number(maxNodes) || 0));
+  for (const raw of source) {
+    if (unique.size >= limit) break;
     if (!raw || typeof raw !== "object" || Array.isArray(raw)) continue;
     const id = cleanId(raw.id);
     if (!id || unique.has(id)) continue;
