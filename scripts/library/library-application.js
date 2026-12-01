@@ -1802,6 +1802,7 @@ export function createLibraryApplicationClass({
       });
       resourceContainer?.addEventListener("contextmenu", event => {
         const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+        if (target?.closest("[data-library-folder-entry]")) return;
         const card = target?.closest("[data-library-resource-key]");
         if (!card) {
           this._closeLibraryContextMenu?.();
@@ -2284,6 +2285,15 @@ export function createLibraryApplicationClass({
           createToggle?.setAttribute("aria-expanded", "false");
           const action = button.dataset.libraryNewAction;
           try {
+            if (action === "foundry-import" || action === "asset") {
+              this._tabManager.setActiveState(this._state);
+              const tabState = { ...this._state, query: "" };
+              const next = this._tabManager.create(tabState, action === "foundry-import" ? "Importação" : "Novo asset");
+              this._state = next.state;
+              syncControlsFromState();
+              refreshFolders(); refreshCollections(); refreshShortcuts();
+              await render();
+            }
             if (action === "foundry-import") {
               const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
               if (typeof DialogV2?.input !== "function") throw new Error("O diálogo de importação do Foundry não está disponível.");
