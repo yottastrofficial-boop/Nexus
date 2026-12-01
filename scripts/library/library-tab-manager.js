@@ -24,30 +24,50 @@ const locationKey = location => {
  * The adapter retains Library navigation history while the Workspace owns
  * tab identity, state isolation, grouping, ordering and window ownership.
  */
-export function createLibraryTabManager(initialState = {}, { createId } = {}) {
+export function createLibraryTabManager(initialState = {}, {
+  createId,
+  workspaceManager = null,
+  windowId = "library-window",
+  sharedHistories = null
+} = {}) {
   let sequence = 0;
   const makeId = createId ?? (() => "library-tab-" + Math.random().toString(36).slice(2, 10));
-  const workspace = createWorkspaceManager({
-    initialWindowId: "library-window",
+  const workspace = workspaceManager ?? createWorkspaceManager({
+    initialWindowId: windowId,
     initialWindowTitle: "Biblioteca",
     createId: () => String(makeId(++sequence))
   });
-  const initial = workspace.createTab({
-    windowId: "library-window",
-    type: "library",
-    title: "Biblioteca",
-    state: clone(initialState)
-  });
-  const histories = new Map([[initial.id, {
-    entries: [{ location: normalizeLocation(initialState), state: clone(initialState) }],
-    index: 0
-  }]]);
+  if (!workspace.getWindows().some(window => window.id === windowId)) {
+    workspace.createWindow({ id: windowId, title: "Biblioteca" });
+  }
+  const histories = sharedHistories ?? new Map();
+  if (!workspace.getTabs(windowId).length) {
+    const initial = workspace.createTab({
+      windowId,
+      type: "library",
+      title: "Biblioteca",
+      state: clone(initialState)
+    });
+    histories.set(initial.id, {
+      entries: [{ location: normalizeLocation(initialState), state: clone(initialState) }],
+      index: 0
+    });
+  }
+  for (const tab of workspace.getTabs()) {
+    if (!histories.has(tab.id)) {
+      const state = workspace.getTabState(tab.id) ?? {};
+      histories.set(tab.id, {
+        entries: [{ location: normalizeLocation(state), state: clone(state) }],
+        index: 0
+      });
+    }
+  }
 
-  const active = () => workspace.getActiveTab("library-window");
+  const active = () => workspace.getActiveTab(windowId);
   const historyFor = id => histories.get(id) ?? { entries: [], index: 0 };
   const list = () => {
-    const summaries = new Map(workspace.getTabs("library-window").map(tab => [tab.id, tab]));
-    const orderedIds = workspace.getWindows().find(window => window.id === "library-window")?.tabIds ?? [];
+    const summaries = new Map(workspace.getTabs(windowId).map(tab => [tab.id, tab]));
+    const orderedIds = workspace.getWindows().find(window => window.id === windowId)?.tabIds ?? [];
     return orderedIds.map(id => summaries.get(id)).filter(Boolean).map(tab => {
     const history = historyFor(tab.id);
     return {
@@ -66,7 +86,7 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
     getWorkspaceManager: () => workspace,
     getActive: active,
     getTabs: list,
-    getActiveState: () => workspace.getActiveState("library-window") ?? {},
+    getActiveState: () => workspace.getActiveState(windowId) ?? {},
     getTabState: id => workspace.getTabStateReference(id),
     getHistoryState: () => {
       const tab = active();
@@ -74,14 +94,14 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
       const entry = historyFor(tab.id).entries[historyFor(tab.id).index];
       return entry?.state ? clone(entry.state) : null;
     },
-    setActiveState: state => workspace.setActiveState(state, "library-window"),
+    setActiveState: state => workspace.setActiveState(state, windowId),
     activate(id) {
       const tab = workspace.activateTab(id);
-      return tab?.windowId === "library-window" ? tab : null;
+      return tab?.windowId === windowId ? tab : null;
     },
-    create(state = workspace.getActiveState("library-window") ?? {}, title = "Nova aba") {
+    create(state = workspace.getActiveState(windowId) ?? {}, title = "Nova aba") {
       const tab = workspace.createTab({
-        windowId: "library-window",
+        windowId,
         type: "library",
         state: clone(state),
         title
@@ -93,9 +113,9 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
       if (!id) return active();
       histories.delete(id);
       workspace.closeTab(id);
-      if (!workspace.getTabs("library-window").length) {
+      if (!workspace.getTabs(windowId).length) {
         const replacement = workspace.createTab({
-          windowId: "library-window",
+          windowId,
           type: "library",
           title: "Biblioteca",
           state: clone(initialState)
@@ -108,10 +128,10 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
       const source = getTab(tabId);
       const target = getTab(targetTabId);
       if (!source || !target || source.id === target.id ||
-          source.windowId !== "library-window" || target.windowId !== "library-window") return null;
+          source.windowId !== windowId || target.windowId !== windowId) return null;
       const groupId = target.groupId || source.groupId || "tab-group-" + String(makeId(++sequence));
       const previous = new Set([source.groupId, target.groupId].filter(Boolean));
-      for (const tab of workspace.getTabs("library-window")) {
+      for (const tab of workspace.getTabs(windowId)) {
         if (previous.has(tab.groupId) || tab.id === source.id || tab.id === target.id) {
           workspace.setTabGroup(tab.id, groupId);
         }
@@ -120,18 +140,18 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
     },
     ungroupTab(tabId) {
       const tab = getTab(tabId);
-      if (!tab || tab.windowId !== "library-window") return false;
+      if (!tab || tab.windowId !== windowId) return false;
       const groupId = tab.groupId;
       workspace.setTabGroup(tabId, null);
       if (groupId) {
-        const remaining = workspace.getTabs("library-window").filter(item => item.groupId === groupId);
+        const remaining = workspace.getTabs(windowId).filter(item => item.groupId === groupId);
         if (remaining.length < 2) for (const item of remaining) workspace.setTabGroup(item.id, null);
       }
       return true;
     },
     move(tabId, targetIndex) {
       const tab = getTab(tabId);
-      return tab?.windowId === "library-window" ? workspace.reorderTab(tabId, targetIndex) : false;
+      return tab?.windowId === windowId ? workspace.reorderTab(tabId, targetIndex) : false;
     },
     renameActive(title) {
       const tab = active();
@@ -186,7 +206,7 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
     clearFolderReferences(folderIds = []) {
       const removed = new Set([...folderIds].map(String));
       if (!removed.size) return;
-      for (const tab of workspace.getTabs("library-window")) {
+      for (const tab of workspace.getTabs()) {
         const current = workspace.getTab(tab.id);
         const currentState = current?.state ?? {};
         const nextCurrentState = {
@@ -242,15 +262,16 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
     },
     restoreSession(snapshot) {
       if (!snapshot || snapshot.schemaVersion !== 1 || !snapshot.workspace ||
-          !Array.isArray(snapshot.workspace.windows) ||
-          snapshot.workspace.windows.length !== 1 ||
-          snapshot.workspace.windows[0]?.id !== "library-window") {
+          !Array.isArray(snapshot.workspace.windows)) {
         throw new Error("A sessão da Biblioteca possui formato inválido ou incompatível.");
       }
       workspace.restoreSession(snapshot.workspace);
+      if (!workspace.getWindows().some(window => window.id === windowId)) {
+        workspace.createWindow({ id: windowId, title: "Biblioteca" });
+      }
       histories.clear();
       const savedHistories = snapshot.histories && typeof snapshot.histories === "object" ? snapshot.histories : {};
-      for (const tab of workspace.getTabs("library-window")) {
+      for (const tab of workspace.getTabs()) {
         const saved = savedHistories[tab.id];
         const entries = Array.isArray(saved?.entries) ? saved.entries.slice(-100).map(entry => ({
           location: normalizeLocation(entry?.location ?? entry),
