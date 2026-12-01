@@ -4769,3 +4769,21 @@ html.nexus-design-system .nexus-library-application .nexus-explorer-tree-folder 
 html.nexus-design-system .nexus-library-application [data-op-name-wrap][hidden] { display: none !important; }
 html.nexus-design-system .nexus-library-application .nexus-library-generic-card .nexus-library-generic-item > strong { font-size: 10px !important; }
 html.nexus-design-system .nexus-library-application .nexus-library-generic-card .nexus-library-generic-item > small { font-size: 9px !important; }
+
+html.nexus-design-system .nexus-library-application .nexus-explorer-tree-children {
+  margin-left: 0 !important;
+  padding-left: 6px !important;
+  border-left-color: color-mix(in srgb, var(--nexus-panel-border, #40546b) 55%, transparent) !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-folder-preview > i {
+  display: grid !important;
+  place-items: center !important;
+  width: 30px !important;
+  height: 26px !important;
+  font-size: 24px !important;
+  color: var(--nexus-library-folder-color, var(--nexus-panel-muted, #a5b6c9)) !important;
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / 16%));
+}
+html.nexus-design-system .nexus-library-application .nexus-library-card-name {
+  font-size: 10px !important;
+}
