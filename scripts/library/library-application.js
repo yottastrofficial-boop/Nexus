@@ -254,34 +254,42 @@ export function createLibraryApplicationClass({
       op.resolve(value ?? null);
     }
     async _detachLibraryTabToWindow(tabId) {
+      this._detachingLibraryTabs ??= new Set();
+      if (this._detachingLibraryTabs.has(tabId)) return false;
       const tab = this._tabManager.getTabs().find(item => item.id === tabId);
-      if (this._tabManager.getActive()?.id === tabId) this._tabManager.setActiveState(this._state);
-      const state = this._tabManager.getTabState(tabId);
-      if (!tab || !state) return false;
-      const position = this.position ?? this.options?.position ?? {};
-      const newWindow = new this.constructor({
-        id: "nexus-library-" + (globalThis.foundry?.utils?.randomID?.(8) ?? Date.now()),
-        libraryInitialState: state,
-        libraryInitialTitle: tab.title,
-        position: {
-          left: Math.max(12, Number(position.left ?? 80) + 28),
-          top: Math.max(12, Number(position.top ?? 80) + 28),
-          width: 900,
-          height: 600
-        }
-      });
+      if (!tab) return false;
+      this._detachingLibraryTabs.add(tabId);
       try {
-        await newWindow.render({ force: true });
-        newWindow.bringToFront?.();
-      } catch (error) {
-        globalThis.ui?.notifications?.warn?.("Não foi possível abrir a aba em outra janela: " + String(error?.message ?? error));
-        return false;
+        if (this._tabManager.getActive()?.id === tabId) this._tabManager.setActiveState(this._state);
+        const state = this._tabManager.getTabState(tabId);
+        if (!state) return false;
+        const position = this.position ?? this.options?.position ?? {};
+        const newWindow = new this.constructor({
+          id: "nexus-library-" + (globalThis.foundry?.utils?.randomID?.(8) ?? Date.now()),
+          libraryInitialState: state,
+          libraryInitialTitle: tab.title,
+          position: {
+            left: Math.max(12, Math.round(Number(position.left ?? 80) + 28)),
+            top: Math.max(12, Math.round(Number(position.top ?? 80) + 28)),
+            width: 900,
+            height: 600
+          }
+        });
+        try {
+          await newWindow.render({ force: true });
+          newWindow.bringToFront?.();
+        } catch (error) {
+          globalThis.ui?.notifications?.warn?.("Não foi possível abrir a aba em outra janela: " + String(error?.message ?? error));
+          return false;
+        }
+        this._tabManager.setActiveState(this._state);
+        const next = this._tabManager.close(tabId);
+        this._state = next.state;
+        await this.render({ force: true });
+        return true;
+      } finally {
+        this._detachingLibraryTabs.delete(tabId);
       }
-      this._tabManager.setActiveState(this._state);
-      const next = this._tabManager.close(tabId);
-      this._state = next.state;
-      await this.render({ force: true });
-      return true;
     }
 
     _renderLibraryOperation() {
