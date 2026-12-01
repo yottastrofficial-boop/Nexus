@@ -1,4 +1,4 @@
-**Versão candidata 1.0.0.171** reúne a Biblioteca em um único fluxo, centraliza preferências de aparência no Estúdio e corrige a área útil e geometria do Canvas. A versão 1.0.0.171 está em validação automatizada; a validação funcional no Foundry VTT 14.360 permanece manual. **Versão estável anterior: 1.0.0.170.**
+**Versão 1.0.0.171 (em preparação)** reúne a Biblioteca em um único fluxo, centraliza preferências de aparência no Estúdio e corrige a área útil e geometria do Canvas. A versão 1.0.0.171 está em validação automatizada; a validação funcional no Foundry VTT 14.360 permanece manual. **Versão estável anterior: 1.0.0.170.**
 
 **Versão estável publicada: 1.0.0.170.** O manifesto da `main` permanece nessa versão até a conclusão da publicação da 1.0.0.171.
 
