@@ -4,6 +4,7 @@
  * independent session per module/workspace ID.
  */
 const clean = value => String(value ?? "").trim();
+const userWriteQueues = new WeakMap();
 const clone = value => {
   if (value === undefined) return undefined;
   return JSON.parse(JSON.stringify(value));
@@ -28,11 +29,14 @@ export function createFoundryWorkspaceSessionManager({
   if (!id) throw new TypeError("O Workspace precisa de um identificador de sessão.");
   const scope = clean(namespace) || "nexus";
   const flagName = clean(flag) || "workspaceSessions";
-  let queue = Promise.resolve();
-
+  let queueState = userWriteQueues.get(user);
+  if (!queueState) {
+    queueState = { promise: Promise.resolve() };
+    userWriteQueues.set(user, queueState);
+  }
   const enqueue = task => {
-    const result = queue.then(task, task);
-    queue = result.catch(() => undefined);
+    const result = queueState.promise.then(task, task);
+    queueState.promise = result.catch(() => undefined);
     return result;
   };
   const readStore = async () => {
@@ -55,7 +59,7 @@ export function createFoundryWorkspaceSessionManager({
       });
     },
     async restore() {
-      await queue;
+      await queueState.promise;
       const store = await readStore();
       const snapshot = store[id];
       if (!snapshot) return false;
