@@ -77,8 +77,8 @@ export function createNexusChatService({
   };
   const renderTemplate = (template, context = {}) => expressionEngine.renderTemplate(template, normalizeContext(context));
 
-  const send = async ({ content, context = {}, speaker = null, flavor = "", whisper = null, mode = "snapshot" } = {}) => {
-    const rendered = await renderTemplate(content, context);
+  const send = async ({ content, context = {}, speaker = null, flavor = "", whisper = null, mode = "snapshot", renderExpressions = true } = {}) => {
+    const rendered = renderExpressions ? await renderTemplate(content, context) : String(content ?? "");
     if (rendered.length > MAX_CHAT_CONTENT) throw new RangeError("Mensagem longa demais.");
     if (typeof gameRef?.messages?.documentClass?.create !== "function" && typeof globalThis.ChatMessage?.create !== "function") {
       throw new Error("ChatMessage do Foundry não está disponível.");
@@ -91,6 +91,17 @@ export function createNexusChatService({
     data.flags.nexus ??= {};
     data.flags.nexus.chatMode = mode === "reference" ? "reference" : "snapshot";
     return ChatMessageClass.create(data);
+  };
+
+  const sendText = async ({ content, context = {}, ...options } = {}) => {
+    const rendered = await renderTemplate(content, context);
+    const safeText = escapeHtml(rendered).replace(/\r?\n/g, "<br>");
+    return send({
+      ...options,
+      content: '<p class="nexus-chat-composer-text">' + safeText + '</p>',
+      context,
+      renderExpressions: false
+    });
   };
 
   const sendResource = async ({ resource, reference = resource?.reference, mode = "snapshot", context = {} } = {}) => {
@@ -230,6 +241,7 @@ export function createNexusChatService({
     createContext,
     renderTemplate,
     send,
+    sendText,
     sendResource,
     sendLibraryReference,
     sendLiveValue,
