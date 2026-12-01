@@ -97,3 +97,42 @@ test("Library live references require stable provider and resource IDs and bound
   assert.throws(() => normalizeChatLibraryReference({ providerId: "module.test", id: "x", payload: "x".repeat(9000) }), /limite/);
   assert.throws(() => normalizeChatLibraryReference({ providerId: "module.test", id: "x", nested: { constructor: "blocked" } }), /Chave não permitida/);
 });
+
+
+test("Library reference messages include a safe explicit refresh control", async () => {
+  const original = globalThis.ChatMessage;
+  const created = [];
+  let resolveCalls = 0;
+  globalThis.ChatMessage = {
+    getSpeaker: () => ({}),
+    create: async data => { created.push(data); return data; }
+  };
+  try {
+    const service = createNexusChatService({
+      gameRef: {
+        messages: {}, user: {},
+        nexus: { library: { resolve: async (reference, seed) => {
+          resolveCalls++;
+          assert.equal(reference.providerId, "module.test");
+          assert.equal(reference.id, "entry-1");
+          return { name: "Updated title", description: "Updated description", thumbnail: "icons/example.webp" };
+        } } }
+      },
+      hooks: makeHooks(),
+      expressionEngine: createNexusExpressionEngine()
+    });
+    await service.sendLibraryReference({
+      reference: { providerId: "module.test", id: "entry-1" },
+      resource: { name: "Initial title", type: "asset" },
+      mode: "reference"
+    });
+    assert.equal(resolveCalls, 1);
+    assert.match(created[0].content, /data-nexus-resource-reference=/);
+    assert.match(created[0].content, /data-nexus-resource-refresh/);
+    assert.match(created[0].content, /Initial title/);
+    assert.equal(created[0].flags.nexus.chatMode, "reference");
+    service.destroy();
+  } finally {
+    globalThis.ChatMessage = original;
+  }
+});
