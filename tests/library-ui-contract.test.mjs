@@ -490,3 +490,28 @@ assert.match(libraryApplication, /signal: uiController\.signal/);
 assert.match(libraryApplication, /if \(uiController\.signal\.aborted \|\| this\._libraryUiController !== uiController\) return;/,
   "A superseded asynchronous Library mount must stop before attaching handlers to a newer render.");
 console.log("NEXUS Library stale render cancellation contract: OK");
+
+
+assert.ok(libraryApplication.includes("nexus-library-breadcrumb-ellipsis"));
+assert.ok(libraryApplication.includes("_breadcrumbResizeObserver"));
+assert.ok(!libraryApplication.includes("if (chain.length >= 3)"),
+  "Breadcrumbs must not hard-cap the path at only two folders; depth should adapt to available width.");
+assert.ok(libraryApplication.includes("application/x-foundry-document"));
+assert.ok(libraryApplication.includes("Documento adicionado à Biblioteca como referência"),
+  "Native document drag should have a UUID shortcut fallback.");
+assert.ok(libraryTemplate.includes('aria-label="Nome do recurso"') && !libraryTemplate.includes("<label data-op-name-wrap"),
+  "The save-name input should be accessible without a visible label.");
+assert.ok(libraryTemplate.indexOf("data-op-confirm") < libraryTemplate.indexOf("data-op-cancel"),
+  "Save must precede Cancel in the operation footer.");
+assert.ok(styles.includes(".nexus-explorer-tree-folder.active") && styles.includes("5%"),
+  "Active tree folders should use a restrained highlight.");
+assert.ok(actorListeners.includes("getLibraryDropDimensions"));
+assert.ok(actorListeners.includes("basePosition.x - dropSize.width / 2"));
+assert.ok(actorListeners.includes("getLibraryDropDimensions"));
+assert.ok(catalogExplorer.includes("setDragImage(card"));
+assert.ok(actorListeners.includes("nexus-library-drop-preview"));
+assert.ok(!actorListeners.includes("Soltar para inserir na ficha"),
+  "Sheet drop preview should represent the resource instead of showing a generic instruction.");
+assert.ok(actorListeners.includes("application/x-foundry-document"),
+  "The sheet drop target must accept Foundry's native document MIME type.");
+console.log("NEXUS Library breadcrumb, import, and sheet drop preview contracts: OK");

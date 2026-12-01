@@ -12,7 +12,7 @@ import { createExplorerSelectionModel } from "../core/explorer-selection-model.j
 
 const PAGE_SIZE = 30;
 const LIBRARY_FOLDER_ICON_CLASSES = Object.freeze({
-  folder: "fa-regular fa-folder", actors: "fa-solid fa-user-group", dragon: "fa-solid fa-dragon",
+  folder: "fa-solid fa-folder-open", actors: "fa-solid fa-users", dragon: "fa-solid fa-dragon",
   equipment: "fa-solid fa-box-open", map: "fa-solid fa-map", book: "fa-solid fa-book",
   dice: "fa-solid fa-dice-d20", cards: "fa-solid fa-clone", music: "fa-solid fa-music",
   image: "fa-solid fa-image", landscape: "fa-solid fa-mountain-sun", palette: "fa-solid fa-palette",
@@ -1354,6 +1354,10 @@ export function createLibraryCatalogExplorer({
         event.dataTransfer.setData("application/json", nativeData);
       }
       event.dataTransfer.effectAllowed = "copyMove";
+      if (typeof event.dataTransfer.setDragImage === "function") {
+        const bounds = card.getBoundingClientRect();
+        event.dataTransfer.setDragImage(card, Math.round(bounds.width / 2), Math.round(bounds.height / 2));
+      }
     });
     card.append(select);
     if (shortcut) {

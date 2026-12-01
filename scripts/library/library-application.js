@@ -13,7 +13,7 @@ import { saveSheetResourceToLibrary } from "../core/library-sheet-save.js";
 import { showUniversalContextMenu, getUniversalMenuFocusIndex } from "../core/context-menu.js";
 
 const LIBRARY_FOLDER_ICON_CLASSES = Object.freeze({
-  folder: "fa-regular fa-folder", actors: "fa-solid fa-user-group", dragon: "fa-solid fa-dragon",
+  folder: "fa-solid fa-folder-open", actors: "fa-solid fa-users", dragon: "fa-solid fa-dragon",
   swords: "fa-solid fa-khanda", map: "fa-solid fa-map", book: "fa-solid fa-book",
   dice: "fa-solid fa-dice-d20", cards: "fa-solid fa-clone", music: "fa-solid fa-music",
   image: "fa-solid fa-image", landscape: "fa-solid fa-mountain-sun", palette: "fa-solid fa-palette",
@@ -696,30 +696,44 @@ export function createLibraryApplicationClass({
       listenOnRoot("drop", async event => {
         const types = Array.from(event.dataTransfer?.types ?? []);
         if (types.includes("application/x-nexus-library-resource") || types.includes("application/x-nexus-sheet-resource")) return;
-        if (!types.some(type => type === "text/plain" || type === "application/json")) return;
-        let nativePayload = null;
-        for (const mime of ["text/plain", "application/json"]) {
+        if (!types.some(type => ["application/x-foundry-document", "text/plain", "application/json"].includes(type))) return;
+        let payload = null;
+        for (const mime of ["application/x-foundry-document", "application/json", "text/plain"]) {
           const raw = event.dataTransfer?.getData?.(mime);
           if (!raw || raw.length > 16384) continue;
           try {
             const parsed = JSON.parse(raw);
-            if (typeof parsed?.uuid === "string" && typeof parsed?.type === "string") { nativePayload = parsed; break; }
+            if (parsed && typeof parsed === "object" &&
+              (typeof parsed.uuid === "string" || typeof parsed.documentUuid === "string" || typeof parsed.id === "string") &&
+              (typeof parsed.type === "string" || typeof parsed.documentName === "string" || typeof parsed.documentType === "string")) {
+              payload = parsed;
+              break;
+            }
           } catch {}
+          const rawUuid = raw.trim();
+          const uuidParts = rawUuid.split(".");
+          if (uuidParts.length === 2 && ["Actor", "Item", "Scene", "JournalEntry", "Macro", "Playlist", "RollTable", "Cards"].includes(uuidParts[0]) && uuidParts[1]) {
+            payload = { type: uuidParts[0], uuid: rawUuid, id: uuidParts[1] };
+            break;
+          }
         }
-        if (!nativePayload) return;
-        const supportedDocumentNames = new Set(["Actor", "Item", "Scene", "JournalEntry", "Macro", "Playlist", "RollTable", "Cards"]);
-        if (!supportedDocumentNames.has(nativePayload.type)) {
+        if (!payload) return;
+        const nativeType = String(payload.documentName ?? payload.documentType ?? payload.type ?? "");
+        const nativeUuid = String(payload.uuid ?? payload.documentUuid ?? (payload.id && nativeType ? nativeType + "." + payload.id : ""));
+        const supportedDocuments = new Set(["Actor", "Item", "Scene", "JournalEntry", "Macro", "Playlist", "RollTable", "Cards"]);
+        if (!nativeUuid || !supportedDocuments.has(nativeType)) {
           event.preventDefault();
-          globalThis.ui?.notifications?.warn?.("Este tipo de documento não é compatível com a Biblioteca.");
+          event.stopPropagation();
+          notify("warn", "Este tipo de documento não é compatível com a Biblioteca.");
           return;
         }
         event.preventDefault();
         event.stopPropagation();
-        root.classList.remove("is-sheet-resource-drop-target");
         try {
-          const document = await globalThis.game?.nexus?.documents?.resolve?.({ uuid: nativePayload.uuid });
-          if (!document || document.documentName !== nativePayload.type) throw new Error("O documento Foundry não corresponde ao UUID recebido.");
-          const metadata = globalThis.game.nexus.documents.reference(document);
+          const bridge = globalThis.game?.nexus?.documents;
+          const document = await bridge?.resolve?.({ uuid: nativeUuid });
+          if (!document || document.documentName !== nativeType) throw new Error("O documento Foundry não corresponde ao UUID recebido.");
+          const metadata = bridge.reference(document);
           const reference = {
             providerId: "foundry-documents", id: metadata.uuid, uuid: metadata.uuid,
             documentName: metadata.documentName, documentType: metadata.documentType, pack: metadata.pack
@@ -730,19 +744,21 @@ export function createLibraryApplicationClass({
           const folderId = folderRow?.dataset.libraryFolderDrop ?? this._state.folder ?? "";
           const preferences = normalizeLibraryPreferences(this._getPreferences());
           if (preferences.shortcuts.some(shortcut => shortcut.resourceKey === resourceKey && shortcut.folderId === folderId)) {
-            globalThis.ui?.notifications?.info?.("Este documento já possui um atalho nesta pasta.");
+            notify("info", "Este documento já possui um atalho nesta pasta.");
             return;
           }
           await savePreferences(current => createLibraryShortcut(current, {
             name: metadata.name, resourceKey, reference, folderId
           }).preferences);
-          refreshFolders();
-          refreshShortcuts();
+          this._state.smartView = "all";
+          this._state.collectionId = "";
+          this._state.folder = folderId;
+          refreshFolders(); refreshShortcuts();
           await render();
           updateCommandbar();
-          globalThis.ui?.notifications?.info?.("Referência do documento adicionada à Biblioteca; o original foi preservado.");
+          notify("info", "Referência do documento adicionada à Biblioteca; o original foi preservado.");
         } catch (error) {
-          globalThis.ui?.notifications?.warn?.("Não foi possível adicionar o documento à Biblioteca: " + String(error?.message ?? error));
+          notify("warn", "Não foi possível adicionar o documento à Biblioteca: " + String(error?.message ?? error));
         }
       });
 
@@ -865,14 +881,12 @@ export function createLibraryApplicationClass({
       const renderBreadcrumbs = () => {
         if (!breadcrumbs) return;
         breadcrumbs.replaceChildren();
+        const crumbNodes = [];
         const addCrumb = (label, location, isLast = false, title = label) => {
-          if (breadcrumbs.childElementCount) {
-            const separator = document.createElement("span");
-            separator.className = "nexus-library-breadcrumb-separator";
-            separator.textContent = "/";
-            separator.setAttribute("aria-hidden", "true");
-            breadcrumbs.append(separator);
-          }
+          const separator = document.createElement("span");
+          separator.className = "nexus-library-breadcrumb-separator";
+          separator.textContent = "/";
+          separator.setAttribute("aria-hidden", "true");
           const button = document.createElement("button");
           button.type = "button";
           button.className = "nexus-library-breadcrumb";
@@ -891,7 +905,64 @@ export function createLibraryApplicationClass({
             await render();
             this._renderLibraryOperation();
           });
-          breadcrumbs.append(button);
+          breadcrumbs.append(separator, button);
+          crumbNodes.push({ separator, button, location, label });
+        };
+        const fitBreadcrumbs = () => {
+          if (!breadcrumbs.isConnected || !crumbNodes.length) return;
+          breadcrumbs.querySelector(".nexus-library-breadcrumb-ellipsis")?.remove();
+          breadcrumbs.querySelector(".nexus-library-breadcrumb-overflow-separator")?.remove();
+          crumbNodes.forEach((item, index) => {
+            item.button.hidden = false;
+            item.separator.hidden = index === 0;
+          });
+          const width = breadcrumbs.clientWidth, gap = 4, separatorWidth = 6;
+          const widths = crumbNodes.map(item => Math.max(24, item.button.scrollWidth));
+          const total = widths.reduce((sum, value) => sum + value, 0) +
+            Math.max(0, crumbNodes.length - 1) * (separatorWidth + gap);
+          if (total <= width || crumbNodes.length < 3) return;
+          const lastIndex = crumbNodes.length - 1;
+          for (let index = 1; index < lastIndex; index++) {
+            crumbNodes[index].button.hidden = true;
+            crumbNodes[index].separator.hidden = true;
+          }
+          const ellipsisSeparator = document.createElement("span");
+          ellipsisSeparator.className = "nexus-library-breadcrumb-separator nexus-library-breadcrumb-overflow-separator";
+          ellipsisSeparator.textContent = "/";
+          ellipsisSeparator.setAttribute("aria-hidden", "true");
+          const ellipsis = document.createElement("button");
+          ellipsis.type = "button";
+          ellipsis.className = "nexus-library-breadcrumb nexus-library-breadcrumb-ellipsis";
+          ellipsis.textContent = "…";
+          ellipsis.title = crumbNodes.map(item => item.label).join(" / ");
+          ellipsis.setAttribute("aria-label", "Mostrar caminho intermediário");
+          const hiddenLocation = crumbNodes[1].location;
+          ellipsis.addEventListener("click", async () => {
+            this._state.smartView = hiddenLocation.smartView;
+            this._state.folder = hiddenLocation.folder;
+            this._state.collectionId = hiddenLocation.collectionId;
+            refreshFolders(); refreshCollections(); refreshShortcuts();
+            await render();
+          });
+          breadcrumbs.insertBefore(ellipsisSeparator, crumbNodes[1].separator);
+          breadcrumbs.insertBefore(ellipsis, crumbNodes[1].separator);
+          const measure = () => {
+            const visible = crumbNodes.filter(item => !item.button.hidden);
+            return visible.reduce((sum, item) => sum + Math.max(24, item.button.scrollWidth), 0) +
+              visible.length * (separatorWidth + gap) + Math.max(20, ellipsis.scrollWidth);
+          };
+          for (let index = lastIndex - 1; index >= 1; index--) {
+            crumbNodes[index].button.hidden = false;
+            crumbNodes[index].separator.hidden = false;
+            if (measure() > width) {
+              crumbNodes[index].button.hidden = true;
+              crumbNodes[index].separator.hidden = true;
+            }
+          }
+          if (crumbNodes.slice(1, lastIndex).every(item => !item.button.hidden)) {
+            ellipsis.remove();
+            ellipsisSeparator.remove();
+          }
         };
         const rootLocation = { smartView: "all", folder: "", collectionId: "" };
         const prefs = normalizeLibraryPreferences(this._getPreferences());
@@ -899,21 +970,25 @@ export function createLibraryApplicationClass({
         let folder = prefs.folders.find(item => item.id === this._state.folder);
         const seen = new Set();
         while (folder && !seen.has(folder.id) && chain.length < 64) {
-          seen.add(folder.id);
-          chain.unshift(folder);
+          seen.add(folder.id); chain.unshift(folder);
           folder = folder.parentId ? prefs.folders.find(item => item.id === folder.parentId) : null;
         }
         const fullPath = ["Biblioteca", ...chain.map(item => item.name)].join(" / ");
-        if (chain.length >= 3) {
-          const omittedEnd = chain.length - 3;
-          addCrumb("…", { smartView: "all", folder: chain[omittedEnd].id, collectionId: "" }, false, fullPath);
-          chain.slice(-2).forEach((item, index) => addCrumb(item.name, { smartView: "all", folder: item.id, collectionId: "" }, index === 1, fullPath));
-        } else {
-          addCrumb("Biblioteca", rootLocation, !this._state.folder && this._state.smartView === "all", fullPath);
-          if (this._state.smartView !== "all") {
-            addCrumb(getTabTitle({ ...this._state, folder: "" }), { smartView: this._state.smartView, folder: "", collectionId: this._state.collectionId }, !this._state.folder, fullPath);
+        addCrumb("Biblioteca", rootLocation, !this._state.folder && this._state.smartView === "all", fullPath);
+        if (this._state.smartView !== "all") addCrumb(getTabTitle({ ...this._state, folder: "" }), {
+          smartView: this._state.smartView, folder: "", collectionId: this._state.collectionId
+        }, !this._state.folder, fullPath);
+        chain.forEach((item, index) => addCrumb(item.name, {
+          smartView: "all", folder: item.id, collectionId: ""
+        }, index === chain.length - 1, fullPath));
+        fitBreadcrumbs();
+        if (typeof globalThis.ResizeObserver === "function") {
+          this._breadcrumbResizeObserver ??= new globalThis.ResizeObserver(() => this._breadcrumbFit?.());
+          this._breadcrumbFit = fitBreadcrumbs;
+          if (!this._breadcrumbObserved) {
+            this._breadcrumbResizeObserver.observe(breadcrumbs);
+            this._breadcrumbObserved = true;
           }
-          chain.forEach((item, index) => addCrumb(item.name, { smartView: "all", folder: item.id, collectionId: "" }, index === chain.length - 1, fullPath));
         }
       };
       tabStrip?.addEventListener("dragover", event => {
@@ -1972,13 +2047,18 @@ export function createLibraryApplicationClass({
       const resourceContainer = root.querySelector("[data-library-generic-items]");
       const libraryDropTarget = root.querySelector(".nexus-library-body") ?? resourceContainer;
       const parseFoundryDropPayload = dataTransfer => {
-        for (const mime of ["application/x-foundry-document", "text/plain", "application/json"]) {
+        for (const mime of ["application/x-foundry-document", "application/json", "text/plain"]) {
           const raw = dataTransfer?.getData?.(mime);
           if (!raw || raw.length > 16384) continue;
           try {
             const parsed = JSON.parse(raw);
             if (parsed && typeof parsed === "object") return parsed;
           } catch {}
+          const rawUuid = raw.trim();
+          const uuidParts = rawUuid.split(".");
+          if (uuidParts.length === 2 && ["Actor", "Item", "Scene", "JournalEntry", "Macro", "Playlist", "RollTable", "Cards", "Folder"].includes(uuidParts[0]) && uuidParts[1]) {
+            return { type: uuidParts[0], uuid: rawUuid, id: uuidParts[1] };
+          }
         }
         return null;
       };
@@ -1996,8 +2076,8 @@ export function createLibraryApplicationClass({
         const payload = parseFoundryDropPayload(event.dataTransfer);
         if (!payload) return;
         const supportedDocuments = new Set(["Actor", "Item", "Scene", "JournalEntry", "Macro", "Playlist", "RollTable", "Cards"]);
-        const rawType = String(payload.documentName ?? payload.type ?? "");
-        const uuid = String(payload.uuid ?? "");
+        const rawType = String(payload.documentName ?? payload.documentType ?? payload.type ?? "");
+        const uuid = String(payload.uuid ?? payload.documentUuid ?? (payload.id && rawType ? rawType + "." + payload.id : ""));
         let sourceType = "document";
         let sourceId = uuid;
         if (rawType === "Folder" || uuid.startsWith("Folder.")) {
@@ -2061,6 +2141,35 @@ export function createLibraryApplicationClass({
             notify("warn", committed.failures.slice(0, 5).map(item => item.name + ": " + item.message).join(" · "));
           }
         } catch (error) {
+          if (sourceType === "document" && sourceId) {
+            try {
+              const bridge = globalThis.game?.nexus?.documents;
+              const document = await bridge?.resolve?.({ uuid: sourceId });
+              if (!document || !supportedDocuments.has(String(document.documentName ?? ""))) throw error;
+              const metadata = bridge.reference(document);
+              const reference = {
+                providerId: "foundry-documents", id: metadata.uuid, uuid: metadata.uuid,
+                documentName: metadata.documentName, documentType: metadata.documentType, pack: metadata.pack
+              };
+              const resourceKey = "foundry-documents:" + metadata.uuid;
+              const folderId = event.target?.closest?.("[data-library-folder-drop]")?.dataset.libraryFolderDrop ?? this._state.folder ?? "";
+              const preferences = normalizeLibraryPreferences(this._getPreferences());
+              if (!preferences.shortcuts.some(item => item.resourceKey === resourceKey && item.folderId === folderId)) {
+                await savePreferences(current => createLibraryShortcut(current, {
+                  name: metadata.name, resourceKey, reference, folderId
+                }).preferences);
+              }
+              this._state.smartView = "all";
+              this._state.collectionId = "";
+              this._state.folder = folderId;
+              refreshFolders(); refreshShortcuts();
+              await render();
+              notify("info", "Documento adicionado à Biblioteca como referência; o original foi preservado.");
+              return;
+            } catch (fallbackError) {
+              console.warn("NEXUS | Fallback de referência de documento falhou.", fallbackError);
+            }
+          }
           notify("warn", "Não foi possível copiar para a Biblioteca: " + String(error?.message ?? error));
         }
       });
@@ -2796,6 +2905,10 @@ export function createLibraryApplicationClass({
       this._finishLibraryOperation(null);
       this._closeLibraryContextMenu?.();
       this._closeLibraryContextMenu = null;
+      this._breadcrumbResizeObserver?.disconnect?.();
+      this._breadcrumbResizeObserver = null;
+      this._breadcrumbObserved = false;
+      this._breadcrumbFit = null;
       this._explorer?.dispose?.();
       this._explorer = null;
       this._libraryUiController?.abort?.();

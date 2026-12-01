@@ -269,15 +269,62 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         return target?.closest?.(".nexus-canvas") ?? null;
       };
       const parseNativeDocumentPayload = dataTransfer => {
-        for (const mime of ["text/plain", "application/json"]) {
+        for (const mime of ["application/x-foundry-document", "application/json", "text/plain"]) {
           const raw = dataTransfer?.getData?.(mime);
           if (!raw || raw.length > 16384) continue;
           try {
             const parsed = JSON.parse(raw);
-            if (typeof parsed?.uuid === "string" && typeof parsed?.type === "string") return parsed;
+            if (parsed && typeof parsed === "object" &&
+              (typeof parsed.uuid === "string" || typeof parsed.documentUuid === "string" || typeof parsed.id === "string") &&
+              (typeof parsed.type === "string" || typeof parsed.documentName === "string" || typeof parsed.documentType === "string")) return parsed;
           } catch {}
+          const rawUuid = raw.trim();
+          const uuidParts = rawUuid.split(".");
+          if (uuidParts.length === 2 && ["Actor", "Item", "Scene", "JournalEntry", "Macro", "Playlist", "RollTable", "Cards"].includes(uuidParts[0]) && uuidParts[1]) {
+            return { type: uuidParts[0], uuid: rawUuid, id: uuidParts[1] };
+          }
         }
         return null;
+      };
+      const readLibraryDragEntry = dataTransfer => {
+        try {
+          const raw = dataTransfer?.getData?.("application/x-nexus-library-resource");
+          if (!raw || raw.length > 1048576) return null;
+          const payload = JSON.parse(raw);
+          return Array.isArray(payload.resources) ? payload.resources[0] ?? null : payload;
+        } catch { return null; }
+      };
+      const getLibraryDropDimensions = entry => {
+        const components = Array.isArray(entry?.components) ? entry.components : [];
+        if (entry?.kind === "group" && components.length) {
+          const bounds = components.map(item => {
+            const definition = COMPONENTS?.[String(item?.type ?? "")];
+            const width = Number(item?.w ?? item?.width ?? definition?.w ?? 220);
+            const height = Number(item?.h ?? item?.height ?? definition?.h ?? 120);
+            return {
+              x: Number(item?.x ?? 0) || 0,
+              y: Number(item?.y ?? 0) || 0,
+              width: Math.max(40, Number.isFinite(width) ? width : 220),
+              height: Math.max(30, Number.isFinite(height) ? height : 120)
+            };
+          });
+          const left = Math.min(...bounds.map(item => item.x));
+          const top = Math.min(...bounds.map(item => item.y));
+          const right = Math.max(...bounds.map(item => item.x + item.width));
+          const bottom = Math.max(...bounds.map(item => item.y + item.height));
+          return {
+            width: Math.max(40, Math.min(1000, right - left)),
+            height: Math.max(30, Math.min(1000, bottom - top))
+          };
+        }
+        const componentType = String(entry?.type ?? entry?.componentType ?? "");
+        const definition = COMPONENTS?.[componentType];
+        const width = Number(entry?.settings?.w ?? entry?.w ?? definition?.w ?? 220);
+        const height = Number(entry?.settings?.h ?? entry?.h ?? definition?.h ?? 120);
+        return {
+          width: Math.max(40, Math.min(1000, Number.isFinite(width) ? width : 220)),
+          height: Math.max(30, Math.min(1000, Number.isFinite(height) ? height : 120))
+        };
       };
       const updateDropPreview = (canvas, event, types) => {
         let preview = canvas.querySelector(".nexus-library-drop-preview");
@@ -288,11 +335,29 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
           canvas.append(preview);
         }
         const rect = canvas.getBoundingClientRect();
-        preview.style.left = Math.max(0, event.clientX - rect.left) + "px";
-        preview.style.top = Math.max(0, event.clientY - rect.top) + "px";
-        preview.textContent = types.includes("application/x-nexus-library-resource")
-          ? "Soltar para inserir na ficha"
-          : "Soltar documento aqui";
+        const layout = sheet._currentLayout ?? {};
+        const scaleX = rect.width > 0 ? Number(layout.width || 800) / rect.width : 1;
+        const scaleY = rect.height > 0 ? Number(layout.height || 800) / rect.height : 1;
+        const entry = types.includes("application/x-nexus-library-resource") ? readLibraryDragEntry(event.dataTransfer) : null;
+        const size = getLibraryDropDimensions(entry);
+        const previewWidth = Math.max(64, size.width / Math.max(.01, scaleX));
+        const previewHeight = Math.max(48, size.height / Math.max(.01, scaleY));
+        preview.style.setProperty("width", previewWidth + "px", "important");
+        preview.style.setProperty("height", previewHeight + "px", "important");
+        preview.style.left = Math.max(previewWidth / 2, Math.min(rect.width - previewWidth / 2, event.clientX - rect.left)) + "px";
+        preview.style.top = Math.max(previewHeight / 2, Math.min(rect.height - previewHeight / 2, event.clientY - rect.top)) + "px";
+        preview.replaceChildren();
+        const thumbnail = String(entry?.thumbnail ?? entry?.img ?? "");
+        if (/^(https?:|blob:|data:image\/(png|jpeg|gif|webp);)/i.test(thumbnail)) {
+          const image = document.createElement("img");
+          image.src = thumbnail;
+          image.alt = "";
+          image.draggable = false;
+          preview.append(image);
+        }
+        const label = document.createElement("strong");
+        label.textContent = String(entry?.name ?? entry?.label ?? (types.includes("application/x-nexus-library-resource") ? "Recurso da Biblioteca" : "Documento do Foundry"));
+        preview.append(label);
       };
       const removeDropPreview = canvas => canvas?.querySelector?.(".nexus-library-drop-preview")?.remove();
       currentRoot.addEventListener("dragover", event => {
@@ -334,9 +399,10 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
           const layout = sheet._currentLayout ?? {};
           const scaleX = rect.width > 0 ? Number(layout.width || 800) / rect.width : 1;
           const scaleY = rect.height > 0 ? Number(layout.height || 800) / rect.height : 1;
+          // Cursor position is the visual center of the item, not its top-left.
           const basePosition = {
-            x: Math.max(0, (event.clientX - rect.left) * scaleX),
-            y: Math.max(0, (event.clientY - rect.top) * scaleY)
+            x: Math.max(0, Math.min(Number(layout.width || 800), (event.clientX - rect.left) * scaleX)),
+            y: Math.max(0, Math.min(Number(layout.height || 800), (event.clientY - rect.top) * scaleY))
           };
           let entries = [];
           if (hasLibraryPayload) {
@@ -369,7 +435,11 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
               rejectedCount++;
               continue;
             }
-            const position = { x: basePosition.x + index * 24, y: basePosition.y + index * 24 };
+            const dropSize = getLibraryDropDimensions(entry);
+            const position = {
+              x: clamp(basePosition.x - dropSize.width / 2 + index * 24, 0, Math.max(0, Number(layout.width || 800) - dropSize.width)),
+              y: clamp(basePosition.y - dropSize.height / 2 + index * 24, 0, Math.max(0, Number(layout.height || 800) - dropSize.height))
+            };
             if (entry?.providerId === "nexus-library" && entry.collection === "components" && typeof entry.entryId === "string") {
               if (await sheet._addSavedLibraryComponent(entry.entryId, {}, position)) insertedCount++;
               continue;
