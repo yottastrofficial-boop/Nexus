@@ -197,6 +197,20 @@ export function createWorkspaceManager({
         groupId: source.groupId
       });
     },
+    setTabPinned(id, pinned) {
+      const tab = getTab(id);
+      const window = tab && getWindow(tab.windowId);
+      if (!tab || !window) return false;
+      const currentIndex = window.tabIds.indexOf(tab.id);
+      if (currentIndex < 0) return false;
+      window.tabIds.splice(currentIndex, 1);
+      tab.pinned = pinned === true;
+      if (tab.pinned) tab.groupId = null;
+      const pinnedCount = window.tabIds.filter(tabId => getTab(tabId)?.pinned).length;
+      const insertionIndex = tab.pinned ? pinnedCount : pinnedCount;
+      window.tabIds.splice(insertionIndex, 0, tab.id);
+      return true;
+    },
     reorderTab(id, targetIndex) {
       const tab = getTab(id);
       if (!tab) return false;
