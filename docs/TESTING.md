@@ -88,6 +88,7 @@ O harness `tools/foundry-testing` inclui `sidebar-diagnostic.spec.js`, que captu
 | LIB-M11 | Abrir duas fichas e a Biblioteca, alternar entre elas e fechar a Biblioteca. | Nenhuma ficha perde estado; a Biblioteca fecha sem deixar listeners ou controles presos. |
 | LIB-M12 | Consultar `game.nexus.getDiagnostics()` antes e depois de abrir a Biblioteca. | Diagnóstico é somente leitura; serviços não relacionados não são inicializados apenas pela consulta. |
 | LIB-M13 | Reduzir gradualmente a altura da janela da Biblioteca até o limite utilizável, mantendo várias pastas e subpastas expandidas; depois rolar a navegação até o fim. | Ícones e linhas mantêm altura legível, nunca se sobrepõem nem são comprimidos; somente a área de navegação rola e todos os destinos continuam acessíveis. |
+| LIB-M14 | Rolar a árvore até uma pasta distante, focar seu controle de expansão e expandir/recolher; repetir após renomear ou mover uma pasta. | A árvore mantém a posição de rolagem e restaura o foco no controle correspondente quando ele continua disponível. |
 
 ### Pré-visualização universal — roteiro manual
 
