@@ -118,8 +118,10 @@ test("history restores complete per-tab state while retaining the legacy locatio
   assert.deepEqual(manager.back(), { smartView: "all", folder: "actors", collectionId: "" });
   assert.deepEqual(manager.getHistoryState(), { folder: "actors", query: "orc", filters: { kind: "npc" } });
   manager.recordNavigation({ folder: "actors" }, { folder: "actors", query: "goblin", filters: { kind: "monster" } });
-  assert.equal(manager.canForward(), false);
+  assert.equal(manager.canForward(), true);
   assert.deepEqual(manager.getHistoryState(), { folder: "actors", query: "goblin", filters: { kind: "monster" } });
+  assert.deepEqual(manager.forward(), { smartView: "all", folder: "items", collectionId: "" });
+  assert.equal(manager.getHistoryState().query, "sword");
 });
 
 test("collapsed folder state remains independent between Library tabs", () => {
