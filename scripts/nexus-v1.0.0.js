@@ -18,6 +18,7 @@ import { installFoundrySidebarTransfer } from "./core/foundry-sidebar-transfer.j
 import { createDefaultLibraryResourceRegistry } from "./core/library-resource-registry.js";
 import { createNexusExpressionEngine } from "./core/nexus-expression-engine.js";
 import { createNexusChatService } from "./core/nexus-chat-service.js";
+import { createNexusChatComposer } from "./core/nexus-chat-composer.js";
 import { createFoundryAudioAdapter } from "./core/foundry-audio-adapter.js";
 import { createLibraryApplicationClass } from "./library/library-application.js";
 import { createWorkspaceManager } from "./core/workspace-manager.js";
@@ -155,6 +156,12 @@ Hooks.once("init", () => {
     documentBridge: game.nexus.documents,
     audioAdapter: game.nexus.audio,
     resolveUuid: globalThis.fromUuid
+  });
+  game.nexus.chatComposer ??= createNexusChatComposer({
+    hooks: Hooks,
+    gameRef: game,
+    documentRef: document,
+    chatService: game.nexus.chat
   });
   // A primeira transferência nativa da Biblioteca para a sidebar importa cenas por meio da API V14.
   installFoundrySidebarTransfer({ documentRef: document, gameRef: game, documentBridge: game.nexus.documents });
