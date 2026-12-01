@@ -895,6 +895,8 @@ export function createLibraryApplicationClass({
         };
         const fitBreadcrumbs = () => {
           if (!breadcrumbs.isConnected || !crumbNodes.length) return;
+          breadcrumbs.querySelector(".nexus-library-breadcrumb-ellipsis")?.remove();
+          breadcrumbs.querySelector(".nexus-library-breadcrumb-overflow-separator")?.remove();
           crumbNodes.forEach((item, index) => {
             item.button.hidden = false;
             item.separator.hidden = index === 0;
