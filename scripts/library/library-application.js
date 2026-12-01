@@ -696,30 +696,44 @@ export function createLibraryApplicationClass({
       listenOnRoot("drop", async event => {
         const types = Array.from(event.dataTransfer?.types ?? []);
         if (types.includes("application/x-nexus-library-resource") || types.includes("application/x-nexus-sheet-resource")) return;
-        if (!types.some(type => type === "text/plain" || type === "application/json")) return;
-        let nativePayload = null;
-        for (const mime of ["text/plain", "application/json"]) {
+        if (!types.some(type => ["application/x-foundry-document", "text/plain", "application/json"].includes(type))) return;
+        let payload = null;
+        for (const mime of ["application/x-foundry-document", "application/json", "text/plain"]) {
           const raw = event.dataTransfer?.getData?.(mime);
           if (!raw || raw.length > 16384) continue;
           try {
             const parsed = JSON.parse(raw);
-            if (typeof parsed?.uuid === "string" && typeof parsed?.type === "string") { nativePayload = parsed; break; }
+            if (parsed && typeof parsed === "object" &&
+              (typeof parsed.uuid === "string" || typeof parsed.documentUuid === "string" || typeof parsed.id === "string") &&
+              (typeof parsed.type === "string" || typeof parsed.documentName === "string" || typeof parsed.documentType === "string")) {
+              payload = parsed;
+              break;
+            }
           } catch {}
+          const rawUuid = raw.trim();
+          const uuidParts = rawUuid.split(".");
+          if (uuidParts.length === 2 && ["Actor", "Item", "Scene", "JournalEntry", "Macro", "Playlist", "RollTable", "Cards"].includes(uuidParts[0]) && uuidParts[1]) {
+            payload = { type: uuidParts[0], uuid: rawUuid, id: uuidParts[1] };
+            break;
+          }
         }
-        if (!nativePayload) return;
-        const supportedDocumentNames = new Set(["Actor", "Item", "Scene", "JournalEntry", "Macro", "Playlist", "RollTable", "Cards"]);
-        if (!supportedDocumentNames.has(nativePayload.type)) {
+        if (!payload) return;
+        const nativeType = String(payload.documentName ?? payload.documentType ?? payload.type ?? "");
+        const nativeUuid = String(payload.uuid ?? payload.documentUuid ?? (payload.id && nativeType ? nativeType + "." + payload.id : ""));
+        const supportedDocuments = new Set(["Actor", "Item", "Scene", "JournalEntry", "Macro", "Playlist", "RollTable", "Cards"]);
+        if (!nativeUuid || !supportedDocuments.has(nativeType)) {
           event.preventDefault();
-          globalThis.ui?.notifications?.warn?.("Este tipo de documento não é compatível com a Biblioteca.");
+          event.stopPropagation();
+          notify("warn", "Este tipo de documento não é compatível com a Biblioteca.");
           return;
         }
         event.preventDefault();
         event.stopPropagation();
-        root.classList.remove("is-sheet-resource-drop-target");
         try {
-          const document = await globalThis.game?.nexus?.documents?.resolve?.({ uuid: nativePayload.uuid });
-          if (!document || document.documentName !== nativePayload.type) throw new Error("O documento Foundry não corresponde ao UUID recebido.");
-          const metadata = globalThis.game.nexus.documents.reference(document);
+          const bridge = globalThis.game?.nexus?.documents;
+          const document = await bridge?.resolve?.({ uuid: nativeUuid });
+          if (!document || document.documentName !== nativeType) throw new Error("O documento Foundry não corresponde ao UUID recebido.");
+          const metadata = bridge.reference(document);
           const reference = {
             providerId: "foundry-documents", id: metadata.uuid, uuid: metadata.uuid,
             documentName: metadata.documentName, documentType: metadata.documentType, pack: metadata.pack
@@ -730,19 +744,21 @@ export function createLibraryApplicationClass({
           const folderId = folderRow?.dataset.libraryFolderDrop ?? this._state.folder ?? "";
           const preferences = normalizeLibraryPreferences(this._getPreferences());
           if (preferences.shortcuts.some(shortcut => shortcut.resourceKey === resourceKey && shortcut.folderId === folderId)) {
-            globalThis.ui?.notifications?.info?.("Este documento já possui um atalho nesta pasta.");
+            notify("info", "Este documento já possui um atalho nesta pasta.");
             return;
           }
           await savePreferences(current => createLibraryShortcut(current, {
             name: metadata.name, resourceKey, reference, folderId
           }).preferences);
-          refreshFolders();
-          refreshShortcuts();
+          this._state.smartView = "all";
+          this._state.collectionId = "";
+          this._state.folder = folderId;
+          refreshFolders(); refreshShortcuts();
           await render();
           updateCommandbar();
-          globalThis.ui?.notifications?.info?.("Referência do documento adicionada à Biblioteca; o original foi preservado.");
+          notify("info", "Referência do documento adicionada à Biblioteca; o original foi preservado.");
         } catch (error) {
-          globalThis.ui?.notifications?.warn?.("Não foi possível adicionar o documento à Biblioteca: " + String(error?.message ?? error));
+          notify("warn", "Não foi possível adicionar o documento à Biblioteca: " + String(error?.message ?? error));
         }
       });
 
