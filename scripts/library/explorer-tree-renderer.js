@@ -72,7 +72,7 @@ export function renderExplorerTree({
     toggle.tabIndex = -1;
     toggle.setAttribute("aria-hidden", "true");
     toggle.setAttribute("aria-expanded", String(expanded));
-    const childrenId = "nexus-library-folder-children-" + folder.id.replace(/[^a-zA-Z0-9_-]/g, "-");
+    const childrenId = "nexus-library-folder-children-" + encodeURIComponent(String(folder.id));
     if (children.length) {
       toggle.setAttribute("aria-controls", childrenId);
       row.setAttribute("aria-owns", childrenId);
