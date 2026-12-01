@@ -238,7 +238,7 @@ test("pastas padrão podem ser excluídas com confirmação explícita sem apaga
   const seeded = ensureLibraryDefaultFolders(createEmptyLibraryPreferences());
   assert.throws(() => renameLibraryFolder(seeded, "nexus-base-campanha", "Minha campanha"), /não podem ser renomeadas/);
   assert.throws(() => moveLibraryFolder(seeded, "nexus-base-campanha", ""), /não podem ser movidas/);
-  assert.throws(() => removeLibraryFolder(seeded, "nexus-base-campanha"), /importante para o NEXUS/);
+  assert.doesNotThrow(() => removeLibraryFolder(seeded, "nexus-base-campanha"), "pastas padrão podem ser excluídas pela operação normal");
 
   const personal = createLibraryFolder(seeded, { id: "my-folder", name: "Minhas notas", parentId: "nexus-base-campanha" });
   const removed = removeLibraryFolder(personal.preferences, "nexus-base-campanha", { allowDefault: true });
@@ -246,6 +246,17 @@ test("pastas padrão podem ser excluídas com confirmação explícita sem apaga
   assert.equal(removed.folders.find(item => item.id === "my-folder")?.parentId, "");
   assert.equal(removed.folders.some(item => item.id === "nexus-base-campanha-atores"), false);
   assert.equal(removeLibraryFolder(personal.preferences, "my-folder").folders.some(item => item.id === "my-folder"), false);
+});
+
+test("restaurar pastas padrão recria apenas as ausentes e preserva pastas pessoais", () => {
+  const seeded = ensureLibraryDefaultFolders(createEmptyLibraryPreferences());
+  const personal = createLibraryFolder(seeded, { id: "restore-personal", name: "Pessoal", parentId: "nexus-base-campanha" }).preferences;
+  const withoutDefault = removeLibraryFolder(personal, "nexus-base-campanha", { allowDefault: true });
+  const restored = ensureLibraryDefaultFolders(withoutDefault, { restoreMissing: true });
+  assert.ok(restored.folders.some(folder => folder.id === "nexus-base-campanha"));
+  assert.ok(restored.folders.some(folder => folder.id === "restore-personal"));
+  assert.equal(restored.folders.find(folder => folder.id === "restore-personal")?.parentId, "nexus-base-campanha");
+  assert.equal(ensureLibraryDefaultFolders(restored, { restoreMissing: true }).folders.length, restored.folders.length);
 });
 
 test("excluir recurso pessoal limpa atribuição, favoritos, recentes, conjuntos e atalhos", () => {
