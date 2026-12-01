@@ -306,6 +306,8 @@ export function createLibraryApplicationClass({
       const container = root?.querySelector("[data-library-generic-items]");
       const detail = root?.querySelector("[data-library-generic-details]");
       if (!container || !detail) return;
+      const listenOnRoot = (type, handler, options = {}) =>
+        root.addEventListener(type, handler, { ...options, signal: this._libraryUiController.signal });
 
       const savePreferences = updater => {
         if (typeof updater !== "function") throw new TypeError("A Biblioteca exige atualizações funcionais de preferências.");
@@ -451,10 +453,10 @@ export function createLibraryApplicationClass({
           }
         });
       });
-      root.addEventListener("click", event => {
+      listenOnRoot("click", event => {
         if (!event.target.closest(".nexus-library-list-filter")) closeListFilterPopovers();
       }, { signal: this._libraryUiController.signal });
-      root.addEventListener("keydown", event => {
+      listenOnRoot("keydown", event => {
         if (event.key === "Escape") closeListFilterPopovers();
       }, { signal: this._libraryUiController.signal });
       const applyListColumnWidths = () => {
@@ -632,7 +634,7 @@ export function createLibraryApplicationClass({
 
       // Documentos nativos arrastados do Foundry entram como atalhos UUID;
       // o documento original nunca é copiado nem alterado.
-      root.addEventListener("dragover", event => {
+      listenOnRoot("dragover", event => {
         const types = Array.from(event.dataTransfer?.types ?? []);
         if (types.includes("application/x-nexus-library-resource") || types.includes("application/x-nexus-sheet-resource")) return;
         if (!types.some(type => type === "text/plain" || type === "application/json")) return;
@@ -640,7 +642,7 @@ export function createLibraryApplicationClass({
         if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
         root.classList.add("is-sheet-resource-drop-target");
       });
-      root.addEventListener("drop", async event => {
+      listenOnRoot("drop", async event => {
         const types = Array.from(event.dataTransfer?.types ?? []);
         if (types.includes("application/x-nexus-library-resource") || types.includes("application/x-nexus-sheet-resource")) return;
         if (!types.some(type => type === "text/plain" || type === "application/json")) return;
@@ -695,17 +697,17 @@ export function createLibraryApplicationClass({
 
       // Recebe snapshots de cards/grupos arrastados da ficha. O payload é
       // validado como pacote NEXUS antes de qualquer gravação.
-      root.addEventListener("dragover", event => {
+      listenOnRoot("dragover", event => {
         const types = Array.from(event.dataTransfer?.types ?? []);
         if (!types.includes("application/x-nexus-sheet-resource")) return;
         event.preventDefault();
         if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
         root.classList.add("is-sheet-resource-drop-target");
       });
-      root.addEventListener("dragleave", event => {
+      listenOnRoot("dragleave", event => {
         if (!root.contains(event.relatedTarget)) root.classList.remove("is-sheet-resource-drop-target");
       });
-      root.addEventListener("drop", async event => {
+      listenOnRoot("drop", async event => {
         const types = Array.from(event.dataTransfer?.types ?? []);
         if (!types.includes("application/x-nexus-sheet-resource")) return;
         const raw = event.dataTransfer.getData("application/x-nexus-sheet-resource");
@@ -1805,7 +1807,7 @@ export function createLibraryApplicationClass({
           notify("warn", "Não foi possível copiar para a Biblioteca: " + String(error?.message ?? error));
         }
       });
-      root.addEventListener("keydown", event => {
+      listenOnRoot("keydown", event => {
         if (!(event.key === "ContextMenu" || (event.shiftKey && event.key === "F10"))) return;
         const target = event.target instanceof Element ? event.target : event.target?.parentElement;
         if (!target || target.closest("input,textarea,select,[contenteditable=true]")) return;
@@ -2056,7 +2058,7 @@ export function createLibraryApplicationClass({
         updateCommandbar();
       };
       const pasteClipboard = async () => pasteClipboardInto(this._state.folder || "");
-      root.addEventListener("keydown", event => {
+      listenOnRoot("keydown", event => {
         const target = event.target;
         const editing = target instanceof HTMLElement && (
           target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)
@@ -2078,7 +2080,7 @@ export function createLibraryApplicationClass({
           root.querySelector("[data-library-create-folder]")?.click();
         }
       });
-      root.addEventListener("keydown", event => {
+      listenOnRoot("keydown", event => {
         if (event.target instanceof HTMLElement && (event.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName))) return;
         if (event.key === "Delete") {
           const button = root.querySelector('[data-library-command="delete"]');
