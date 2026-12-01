@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createNexusExpressionEngine } from "../scripts/core/nexus-expression-engine.js";
-import { createNexusChatService } from "../scripts/core/nexus-chat-service.js";
+import { createNexusChatService, normalizeNexusLibraryDropPayload } from "../scripts/core/nexus-chat-service.js";
 
 function makeHooks() {
   const listeners = new Map();
@@ -59,4 +59,21 @@ test("Resource message escapes text and embeds supported audio only for safe sou
   } finally {
     globalThis.ChatMessage = original;
   }
+});
+
+
+test("normalizes single and multi-resource Library drag payloads safely", () => {
+  const entry = {
+    providerId: "nexus-library", collection: "media", entryId: "track-1",
+    reference: { builtin: "asset" }, name: "Ambient", kind: "media", type: "audio"
+  };
+  const single = normalizeNexusLibraryDropPayload(JSON.stringify(entry));
+  assert.equal(single.length, 1);
+  assert.deepEqual(single[0].reference, {
+    builtin: "asset", providerId: "nexus-library", collection: "media", id: "track-1"
+  });
+  assert.equal(normalizeNexusLibraryDropPayload({ resources: [entry, { ...entry, entryId: "track-2" }] }).length, 2);
+  assert.throws(() => normalizeNexusLibraryDropPayload({ resources: [] }), /1 a 12/);
+  assert.throws(() => normalizeNexusLibraryDropPayload({ providerId: "x" }), /referência válida/);
+  assert.throws(() => normalizeNexusLibraryDropPayload("x".repeat(17000)), /grande demais/);
 });
