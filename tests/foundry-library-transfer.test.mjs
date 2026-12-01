@@ -146,9 +146,18 @@ test("modo copy grava cópia independente em compêndio gerenciado e cria atalho
   let preferences = {};
   let compendiumWrites = 0;
   const pack = gameRef.packs.get("world.nexus-library-actors");
+  let storedSourceFlag = null;
+  pack.getIndex = async () => storedSourceFlag
+    ? [{ _id: created.id, flags: { nexus: { librarySourceUuid: storedSourceFlag } } }]
+    : [];
   pack.importDocument = async source => {
     compendiumWrites++;
     assert.equal(source, actor);
+    return created;
+  };
+  created.update = async data => {
+    storedSourceFlag = data["flags.nexus.librarySourceUuid"];
+    created.flags = { nexus: { librarySourceUuid: storedSourceFlag } };
     return created;
   };
   registerFoundryLibraryTransferAdapters({
@@ -168,7 +177,15 @@ test("modo copy grava cópia independente em compêndio gerenciado e cria atalho
   assert.equal(preferences.shortcuts[0].reference.id, created.uuid);
   assert.equal(preferences.shortcuts[0].reference.pack, pack.collection);
   assert.equal(actor.uuid, "Actor.actor-1");
-  assert.equal(created.flags["flags.nexus.librarySourceUuid"], actor.uuid);
+  assert.equal(created.flags.nexus.librarySourceUuid, actor.uuid);
+
+  const repeat = await registry.adapters.source.read({
+    sourceType: "world-folder", sourceId: "folder-npc", mode: "copy"
+  });
+  const repeatPreview = await registry.adapters.destination.preview(repeat.items, { metadata: repeat.metadata });
+  const repeatResult = await registry.adapters.destination.commit(repeatPreview, repeat.items, { metadata: repeat.metadata });
+  assert.equal(repeatResult.imported, 1);
+  assert.equal(compendiumWrites, 1, "reimporting the same source must reuse the managed copy");
 });
 
 test("copy exige GM e não degrada silenciosamente para referência", async () => {
