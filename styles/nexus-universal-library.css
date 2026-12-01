@@ -4457,3 +4457,198 @@ html.nexus-design-system .nexus-library-application .nexus-explorer-tree-row.is-
   outline-offset: -1px;
   background: color-mix(in srgb, var(--nexus-accent, #79b8d8) 12%, transparent);
 }
+
+
+/* 1.0.0.177 — Explorer V2 layout, tree hierarchy and window actions. */
+html.nexus-design-system .nexus-library-application .nexus-library-body {
+  display: grid !important;
+  grid-template-columns: minmax(176px, var(--nexus-library-sidebar-width, 184px)) 5px minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0 8px;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-section-tabs {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+  min-height: 0;
+  border: 0 !important;
+  border-radius: 0;
+  background: transparent !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-sidebar-resizer {
+  grid-column: 2;
+  grid-row: 1;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-section-panel {
+  grid-column: 3;
+  grid-row: 1;
+  display: block !important;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-section-panel > .nexus-library-workspace {
+  height: 100%;
+  min-height: 0;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-footer {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-width: 0;
+  padding: 10px 14px;
+  border-top: 1px solid var(--nexus-panel-border, #40546b);
+  background: var(--nexus-panel-surface, #202d3d);
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-footer[hidden] {
+  display: none !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-footer [data-op-name-wrap] {
+  flex: 1 1 240px;
+  max-width: 440px;
+  min-width: 160px;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-left: auto;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-actions button {
+  min-width: 88px;
+  min-height: 34px;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-actions [data-op-cancel] {
+  order: 0;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-actions [data-op-confirm] {
+  order: 1;
+}
+
+/* The tab-strip menu owns Pop-Out; dragging a tab outside remains Detach. */
+html.nexus-design-system .nexus-library-application .nexus-library-window-menu {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 32px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  color: var(--nexus-panel-muted, #a5b6c9);
+  background: transparent;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-window-menu:hover,
+html.nexus-design-system .nexus-library-application .nexus-library-window-menu:focus-visible {
+  color: var(--nexus-panel-text, #edf0f6);
+  background: var(--nexus-panel-hover, #30465d);
+}
+
+/* Tree indentation advances by the toggle's centerline, not by nested padding sums. */
+html.nexus-design-system .nexus-library-application .nexus-explorer-tree-row {
+  padding-left: 0 !important;
+  gap: 0;
+  min-width: 0;
+}
+html.nexus-design-system .nexus-library-application .nexus-explorer-tree-children {
+  margin-left: 8px !important;
+  padding-left: 0 !important;
+  border-left: 0 !important;
+  min-width: 0;
+}
+html.nexus-design-system .nexus-library-application .nexus-explorer-tree-folder {
+  justify-content: flex-start !important;
+  text-align: left !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+  padding-inline: 4px !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-explorer-tree-folder:hover,
+html.nexus-design-system .nexus-library-application .nexus-explorer-tree-folder.active {
+  border-color: transparent !important;
+  background: color-mix(in srgb, var(--nexus-accent, #79b8d8) 12%, transparent) !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-explorer-tree-toggle {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 24px;
+  min-height: 24px;
+  border: 0 !important;
+  outline: 0;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-explorer-tree-toggle:focus-visible {
+  outline: 2px solid var(--nexus-focus-ring, var(--nexus-accent, #6cb8e8));
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+/* Grid rows grow with their cards; the scroll container, not the cards, absorbs height pressure. */
+html.nexus-design-system .nexus-library-application .nexus-library-generic-items[data-view-mode="grid"] {
+  grid-auto-rows: max-content !important;
+  align-items: start !important;
+  align-content: start !important;
+  overflow: auto;
+  min-height: 0;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-generic-items[data-view-mode="grid"] > .nexus-library-generic-card,
+html.nexus-design-system .nexus-library-application .nexus-library-generic-items[data-view-mode="grid"] .nexus-library-generic-card > .nexus-library-generic-item {
+  min-width: 0;
+  min-height: 0 !important;
+  height: auto !important;
+  align-self: start;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-generic-items[data-view-mode="grid"] .nexus-library-generic-preview {
+  flex-shrink: 0 !important;
+  position: relative;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-font-grid-specimen {
+  position: static;
+  max-width: 100%;
+  transform: none;
+  line-height: 1.1;
+  overflow: hidden;
+}
+
+@media (max-width: 720px) {
+  html.nexus-design-system .nexus-library-application .nexus-library-body {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 6px 0;
+  }
+  html.nexus-design-system .nexus-library-application .nexus-library-section-tabs {
+    grid-column: 1;
+    grid-row: 1;
+    flex-direction: row;
+    max-height: 72px;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  html.nexus-design-system .nexus-library-application .nexus-library-sidebar-resizer {
+    display: none !important;
+  }
+  html.nexus-design-system .nexus-library-application .nexus-library-section-panel {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  html.nexus-design-system .nexus-library-application .nexus-library-operation-footer {
+    grid-column: 1;
+    grid-row: 3;
+    flex-wrap: wrap;
+  }
+}
