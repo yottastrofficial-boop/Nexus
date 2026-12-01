@@ -74,3 +74,22 @@ test("deleting a folder prunes stale history without moving the active entry", (
   assert.equal(manager.canForward(), true);
   assert.deepEqual(manager.forward(), { smartView: "all", folder: "items", collectionId: "" });
 });
+
+
+test("tabs can be grouped, ungrouped and reordered without losing their state", () => {
+  let id = 0;
+  const manager = createLibraryTabManager({ folder: "root" }, { createId: () => "tab-" + (++id) });
+  const first = manager.getActive();
+  const second = manager.create({ folder: "actors" }, "Atores");
+  const third = manager.create({ folder: "items" }, "Itens");
+  const group = manager.groupTabs(first.id, second.id);
+  assert.ok(group);
+  assert.equal(manager.getTabs().find(tab => tab.id === first.id).groupId, group);
+  assert.equal(manager.getTabs().find(tab => tab.id === second.id).groupId, group);
+  assert.equal(manager.getTabs().find(tab => tab.id === third.id).groupId, null);
+  manager.ungroupTab(second.id);
+  assert.equal(manager.getTabs().find(tab => tab.id === second.id).groupId, null);
+  manager.move(third.id, 0);
+  assert.equal(manager.getTabs()[0].id, third.id);
+  assert.equal(manager.getTabState(first.id).folder, "root");
+});
