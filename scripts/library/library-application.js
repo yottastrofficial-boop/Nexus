@@ -665,6 +665,54 @@ export function createLibraryApplicationClass({
       };
       refreshShortcuts();
 
+      // Recebe recursos arrastados entre janelas da Biblioteca. Como o catálogo
+      // é compartilhado, a transferência altera a pasta/atalho de destino, não duplica
+      // o documento original.
+      root.addEventListener("dragover", event => {
+        if (!Array.from(event.dataTransfer?.types ?? []).includes("application/x-nexus-library-resource")) return;
+        const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+        if (!target || !(resourceContainer?.contains(target) || folderNav?.contains(target))) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+      });
+      root.addEventListener("drop", async event => {
+        if (!Array.from(event.dataTransfer?.types ?? []).includes("application/x-nexus-library-resource")) return;
+        const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+        if (!target || !(resourceContainer?.contains(target) || folderNav?.contains(target))) return;
+        const raw = event.dataTransfer?.getData("application/x-nexus-library-resource");
+        if (!raw || raw.length > 1048576) return;
+        event.preventDefault();
+        event.stopPropagation();
+        try {
+          const payload = JSON.parse(raw);
+          const entries = Array.isArray(payload?.resources) && payload.resources.length ? payload.resources : [payload];
+          if (!entries.length || entries.length > 20) throw new Error("A transferência deve conter de 1 a 20 recursos.");
+          const folderRow = target.closest("[data-library-folder-drop]");
+          const targetFolderId = folderRow?.dataset.libraryFolderDrop ?? this._state.folder ?? "";
+          await savePreferences(current => {
+            let next = normalizeLibraryPreferences(current);
+            for (const entry of entries) {
+              if (entry?.shortcutId) {
+                next = moveLibraryShortcut(next, String(entry.shortcutId), targetFolderId);
+                continue;
+              }
+              const collection = String(entry?.collection ?? "");
+              const entryId = String(entry?.entryId ?? "");
+              if (!collection || !entryId) throw new Error("O recurso arrastado não contém uma referência de Biblioteca válida.");
+              next = assignLibraryEntryFolder(next, collection, entryId, targetFolderId);
+            }
+            return next;
+          });
+          refreshFolders(); refreshCollections(); refreshShortcuts();
+          await render();
+          updateCommandbar();
+          notify("info", entries.length + " recurso(s) transferido(s) para a pasta selecionada.");
+        } catch (error) {
+          notify("warn", "Não foi possível transferir os recursos entre janelas: " + String(error?.message ?? error));
+        }
+      });
+
       // Documentos nativos arrastados do Foundry entram como atalhos UUID;
       // o documento original nunca é copiado nem alterado.
       root.addEventListener("dragover", event => {
