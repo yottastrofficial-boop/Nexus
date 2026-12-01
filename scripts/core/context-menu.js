@@ -1,5 +1,14 @@
 const activeMenus = new WeakMap();
 
+export function getUniversalContextMenuPlacement(x, y, width, height, viewportWidth, viewportHeight, padding = 8) {
+  const maxLeft = Math.max(padding, Number(viewportWidth) - Number(width) - padding);
+  const maxTop = Math.max(padding, Number(viewportHeight) - Number(height) - padding);
+  return {
+    left: Math.round(Math.max(padding, Math.min(Number(x) || padding, maxLeft))),
+    top: Math.round(Math.max(padding, Math.min(Number(y) || padding, maxTop)))
+  };
+}
+
 export function getUniversalMenuFocusIndex(key, currentIndex, count) {
   if (!Number.isInteger(count) || count <= 0) return -1;
   if (key === "ArrowDown") return currentIndex < 0 ? 0 : (currentIndex + 1) % count;
@@ -45,8 +54,19 @@ export function showUniversalContextMenu(event, items = [], {
     closeSubmenus(parentMenu);
     submenu.hidden = false;
     button.setAttribute("aria-expanded", "true");
+    submenu.style.position = "fixed";
+    submenu.style.maxHeight = `min(70vh, ${Math.max(120, (windowRef?.innerHeight ?? 720) - 16)}px)`;
+    submenu.style.overflowY = "auto";
+    const buttonRect = button.getBoundingClientRect();
     const rect = submenu.getBoundingClientRect();
-    submenu.classList.toggle("opens-left", rect.right > (windowRef?.innerWidth ?? 0) - 8);
+    const viewportWidth = windowRef?.innerWidth ?? 1280;
+    const viewportHeight = windowRef?.innerHeight ?? 720;
+    const opensLeft = buttonRect.right + rect.width > viewportWidth - 8;
+    submenu.classList.toggle("opens-left", opensLeft);
+    const left = opensLeft ? buttonRect.left - rect.width - 2 : buttonRect.right + 2;
+    const placement = getUniversalContextMenuPlacement(left, buttonRect.top, rect.width, rect.height, viewportWidth, viewportHeight);
+    submenu.style.left = `${placement.left}px`;
+    submenu.style.top = `${placement.top}px`;
     return true;
   };
 
@@ -109,15 +129,25 @@ export function showUniversalContextMenu(event, items = [], {
 
   renderItems(menu, items);
   const padding = 8;
-  const width = 236;
-  const height = Math.min(520, Math.max(80, (windowRef?.innerHeight ?? 720) - padding * 2));
+  const viewportWidth = windowRef?.innerWidth ?? 1280;
+  const viewportHeight = windowRef?.innerHeight ?? 720;
   menu.style.position = "fixed";
   menu.style.zIndex = "100000";
-  menu.style.maxHeight = height + "px";
-  menu.style.overflow = "visible";
-  menu.style.left = Math.max(padding, Math.min(Number(event.clientX) || padding, (windowRef?.innerWidth ?? 1280) - width - padding)) + "px";
-  menu.style.top = Math.max(padding, Math.min(Number(event.clientY) || padding, (windowRef?.innerHeight ?? 720) - height - padding)) + "px";
+  menu.style.width = "236px";
+  menu.style.maxWidth = `calc(100vw - ${padding * 2}px)`;
+  menu.style.maxHeight = `min(520px, calc(100vh - ${padding * 2}px))`;
+  menu.style.overflowY = "auto";
+  menu.style.overflowX = "hidden";
+  menu.style.overscrollBehavior = "contain";
+  menu.style.left = `${Math.max(padding, Number(event.clientX) || padding)}px`;
+  menu.style.top = `${Math.max(padding, Number(event.clientY) || padding)}px`;
   documentRef.body.append(menu);
+  const menuRect = menu.getBoundingClientRect();
+  const placement = getUniversalContextMenuPlacement(
+    event.clientX, event.clientY, menuRect.width, menuRect.height, viewportWidth, viewportHeight, padding
+  );
+  menu.style.left = `${placement.left}px`;
+  menu.style.top = `${placement.top}px`;
 
   let cleaned = false;
   const cleanup = () => {
