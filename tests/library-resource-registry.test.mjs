@@ -406,3 +406,40 @@ assert.deepEqual(defaults.getProviders().map(provider => provider.id).sort(),
   ["foundry-documents", "nexus-library"]);
 
 console.log("Universal Library Resource Registry: OK");
+
+
+// A dependent may be saved while a delete action is waiting in the per-user write queue.
+// The delete must inspect the latest snapshot inside its own serialized transaction.
+{
+  const raceStore = createEmptyNexusLibraryStore();
+  raceStore.collections.components.push({ id: "component-race", name: "Componente em uso" });
+  const raceUser = {
+    libraryStore: raceStore,
+    getFlag(scope, key) {
+      if (scope !== "nexus") return undefined;
+      if (key === "libraryThemeFontReset155") return true;
+      if (key === "libraryStore") return this.libraryStore;
+      return undefined;
+    },
+    async setFlag(scope, key, value) {
+      if (scope === "nexus" && key === "libraryStore") this.libraryStore = value;
+      return value;
+    }
+  };
+  const raceProvider = createNexusLibraryProvider({ getUser: () => raceUser, catalog: { assets: [], themes: [] } });
+  let releaseWrite;
+  const writeGate = new Promise(resolve => { releaseWrite = resolve; });
+  const dependentWrite = updateNexusLibraryStore(raceUser, async latest => {
+    await writeGate;
+    latest.collections.components.push({ id: "dependent-race", dependencies: ["component-race"] });
+    return latest;
+  });
+  const deletion = raceProvider.executeAction("delete", {
+    providerId: "nexus-library", collection: "components", id: "component-race"
+  });
+  releaseWrite();
+  await dependentWrite;
+  await assert.rejects(deletion, /dependências/);
+  assert.ok(raceUser.libraryStore.collections.components.some(entry => entry.id === "component-race"),
+    "A resource with a newly saved dependent must survive the stale delete request.");
+}
