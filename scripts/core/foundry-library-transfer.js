@@ -144,13 +144,17 @@ async function readFoundrySource(input, { gameRef, documentBridge }) {
     if (!canViewPack(pack, gameRef.user)) throw new Error("Compêndio indisponível ou sem permissão.");
     const index = await getPackDocumentsMetadata(pack);
     const packFolders = valuesOf(pack.folders);
-    records = index.map(entry => ({
-      ...entry,
-      id: String(entry._id ?? entry.id ?? ""),
-      uuid: String(entry.uuid ?? pack.getUuid?.(String(entry._id ?? entry.id ?? "")) ?? ""),
-      documentName: pack.documentName,
-      pack: sourceId
-    }));
+    records = index.map(entry => {
+      const id = String(entry._id ?? entry.id ?? "");
+      const uuid = String(entry.uuid ?? pack.getUuid?.(id) ?? (id ? "Compendium." + sourceId + "." + id : ""));
+      return {
+        ...entry,
+        id,
+        uuid,
+        documentName: pack.documentName,
+        pack: sourceId
+      };
+    });
     folders = packFolders;
   } else {
     throw new Error("Tipo de origem desconhecido.");
