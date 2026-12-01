@@ -109,3 +109,18 @@ export async function importManagedLibraryCopy(source, {
     if (wasLocked) await pack.configure({ locked: true });
   }
 }
+
+/** Best-effort rollback for a copy created by a transfer whose Library save failed. */
+export async function rollbackManagedLibraryCopy(document, pack, { gameRef = globalThis.game } = {}) {
+  if (gameRef?.user?.isGM !== true) throw new Error("Somente o Mestre pode remover uma cópia gerenciada.");
+  if (!document || !pack || typeof document.delete !== "function") {
+    throw new TypeError("Documento e compêndio gerenciado são necessários para rollback.");
+  }
+  const wasLocked = pack.locked === true;
+  try {
+    if (wasLocked) await pack.configure({ locked: false });
+    await document.delete();
+  } finally {
+    if (wasLocked) await pack.configure({ locked: true });
+  }
+}
