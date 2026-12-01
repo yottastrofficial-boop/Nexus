@@ -1,15 +1,15 @@
-## Estado de distribuição — 1.0.0.176 (em validação)
+## Estado de distribuição — 1.0.0.176 (publicada)
 
-A versão 1.0.0.176 prepara a integração da Biblioteca Explorer V2 e do Workspace multi-janela. O código inclui estado independente por guia, seleção/expansão/histórico, coordenação de janelas ApplicationV2 e persistência de sessão com validação de propriedade.
+A versão 1.0.0.176 integra a Biblioteca Explorer V2 e o Workspace multi-janela. A release foi publicada pelo workflow oficial após validação automatizada, construção do pacote e confirmação do asset `nexus.zip`; o manifesto estável foi sincronizado.
 
-- `system.json` declara 1.0.0.176 e aponta para o ZIP candidato dessa versão.
-- `manifest.json` permanece na última versão estável publicada, 1.0.0.175, até a conclusão dos gates e a publicação oficial.
-- O workflow oficial exige o marcador exato [release] no commit da `main`, executa a suíte, constrói o ZIP, publica a tag/release, confirma o asset e só então sincroniza `manifest.json` e `system.json`.
-- CI e empacotamento não substituem a validação visual/funcional no Foundry VTT 14 build 360. Drag-out, detach/attach, fechamento/recuperação de janelas e restauração após reload permanecem pendentes de teste manual.
-- A consolidação ampla da cascata CSS e a extração de Inspector, renderers e comandos permanecem fora do escopo desta entrega incremental.
+- `system.json` e `manifest.json` declaram 1.0.0.176 e apontam para `https://github.com/yottastrofficial-boop/Nexus/releases/download/v1.0.0.176/nexus.zip`.
+- Release: `https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.176`.
+- CI do HEAD integrado: 297 testes aprovados, 0 falhas, 77/77 arquivos de teste e 90/90 arquivos JavaScript verificados; pacote construído e validado.
+- A validação funcional no Foundry VTT 14 build 360 permanece manual. Drag-out, detach/attach, fechamento/recuperação de janelas e restauração após reload ainda precisam de teste no cliente real.
+- A consolidação ampla da cascata CSS e a extração de Inspector, renderers e comandos permanecem planejadas; esta release não declara a Explorer V2 integralmente concluída.
 ## Estado histórico — 1.0.0.171 (base restaurada)
 
-A 1.0.0.171 possui release/tag histórica, mas foi restaurada como base da `main` depois das regressões observadas nas linhas 1.0.0.172 e 1.0.0.173. A versão publicada mais recente é 1.0.0.174; a nova versão em preparação para publicação é 1.0.0.175. A restauração da base não apaga nem reutiliza tags ou releases anteriores.
+A 1.0.0.171 possui release/tag histórica, mas foi restaurada como base da `main` depois das regressões observadas nas linhas 1.0.0.172 e 1.0.0.173. A versão publicada mais recente é 1.0.0.176; as versões anteriores permanecem preservadas no histórico. A restauração da base não apaga nem reutiliza tags ou releases anteriores.
 
 ## Estado de distribuição — 1.0.0.170 (publicada)
 
