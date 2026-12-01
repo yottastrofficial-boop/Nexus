@@ -77,6 +77,10 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
       } else if (wasActive) {
         activeTabId = tabs[Math.max(0, index - 1)].id;
       }
+      const remainingGroupId = tabs[index]?.groupId ?? null;
+      if (remainingGroupId && tabs.filter(tab => tab.groupId === remainingGroupId).length < 2) {
+        for (const tab of tabs) if (tab.groupId === remainingGroupId) tab.groupId = null;
+      }
       return active();
     },
     groupTabs(tabId, targetTabId) {
@@ -91,7 +95,11 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
     ungroupTab(tabId) {
       const tab = tabs.find(item => item.id === tabId);
       if (!tab) return false;
+      const groupId = tab.groupId;
       tab.groupId = null;
+      if (groupId && tabs.filter(item => item.groupId === groupId).length < 2) {
+        for (const item of tabs) if (item.groupId === groupId) item.groupId = null;
+      }
       return true;
     },
     move(tabId, targetIndex) {
