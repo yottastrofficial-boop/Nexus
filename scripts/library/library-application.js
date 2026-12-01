@@ -2136,6 +2136,35 @@ export function createLibraryApplicationClass({
             notify("warn", committed.failures.slice(0, 5).map(item => item.name + ": " + item.message).join(" · "));
           }
         } catch (error) {
+          if (sourceType === "document" && sourceId) {
+            try {
+              const bridge = globalThis.game?.nexus?.documents;
+              const document = await bridge?.resolve?.({ uuid: sourceId });
+              if (!document || !supportedDocuments.has(String(document.documentName ?? ""))) throw error;
+              const metadata = bridge.reference(document);
+              const reference = {
+                providerId: "foundry-documents", id: metadata.uuid, uuid: metadata.uuid,
+                documentName: metadata.documentName, documentType: metadata.documentType, pack: metadata.pack
+              };
+              const resourceKey = "foundry-documents:" + metadata.uuid;
+              const folderId = event.target?.closest?.("[data-library-folder-drop]")?.dataset.libraryFolderDrop ?? this._state.folder ?? "";
+              const preferences = normalizeLibraryPreferences(this._getPreferences());
+              if (!preferences.shortcuts.some(item => item.resourceKey === resourceKey && item.folderId === folderId)) {
+                await savePreferences(current => createLibraryShortcut(current, {
+                  name: metadata.name, resourceKey, reference, folderId
+                }).preferences);
+              }
+              this._state.smartView = "all";
+              this._state.collectionId = "";
+              this._state.folder = folderId;
+              refreshFolders(); refreshShortcuts();
+              await render();
+              notify("info", "Documento adicionado à Biblioteca como referência; o original foi preservado.");
+              return;
+            } catch (fallbackError) {
+              console.warn("NEXUS | Fallback de referência de documento falhou.", fallbackError);
+            }
+          }
           notify("warn", "Não foi possível copiar para a Biblioteca: " + String(error?.message ?? error));
         }
       });
