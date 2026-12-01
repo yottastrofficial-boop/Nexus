@@ -464,3 +464,10 @@ assert.match(designSystem, /\.window-header :is\(\.header-control, \.window-cont
 assert.match(styles, /\.nexus-library-tab-label \{[\s\S]*?border-radius: 0;/,
   "Library tab labels must keep their own flat geometry inside the native window header.");
 console.log("NEXUS Library tab header geometry contract: OK");
+
+
+assert.match(libraryApplication, /tabStrip\?\.addEventListener\("keydown", async event => \{[\s\S]*?\}, \{ signal: this\._libraryUiController\.signal \}\);/,
+  "The persistent native-header tab strip must remove its keyboard listener when the Library re-renders.");
+assert.ok(libraryApplication.includes('["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)'),
+  "Library tabs must support the standard horizontal tab-list keyboard navigation.");
+console.log("NEXUS Library tab keyboard and lifecycle contract: OK");
