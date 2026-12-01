@@ -2558,14 +2558,25 @@ export function createLibraryApplicationClass({
                 window: { title: "Importar conteúdo para a Biblioteca" },
                 content:
                   '<label class="nexus-library-dialog-field">Origem' +
-                  '<select name="source">' + sourceOptions + '</select></label>',
+                  '<select name="source">' + sourceOptions + '</select></label>' +
+                  '<label class="nexus-library-dialog-field">Modo de importação' +
+                  '<select name="mode">' +
+                  (globalThis.game?.user?.isGM === true
+                    ? '<option value="copy">Cópia independente (compêndio gerenciado)</option>'
+                    : '') +
+                  '<option value="reference" selected>Referência ao documento original</option>' +
+                  '</select></label>' +
+                  (globalThis.game?.user?.isGM === true
+                    ? '<p>A cópia é independente do documento original, mas arquivos de mídia externos e referências UUID internas podem continuar apontando para os recursos de origem.</p>'
+                    : '<p>Somente referências estão disponíveis para jogadores. Cópias gerenciadas exigem permissão de Mestre.</p>'),
                 ok: { label: "Analisar importação" },
                 rejectClose: false
               });
               if (!selection?.source) return;
               const [sourceType, ...sourceParts] = String(selection.source).split("::");
               const sourceId = sourceParts.join("::");
-              const mode = "reference";
+              const mode = String(selection.mode ?? "reference") === "copy" && globalThis.game.user?.isGM === true
+                ? "copy" : "reference";
               const prepared = await globalThis.game.nexus.library.prepareTransfer({
                 sourceId: "foundry-library-source",
                 destinationId: "nexus-library-content",
@@ -2580,8 +2591,10 @@ export function createLibraryApplicationClass({
               const remaining = Math.max(0, previewItems.length - 80);
               const previewContent =
                 '<p><strong>' + Number(prepared.compatible ?? 0) + '</strong> documento(s) compatível(is) encontrados.</p>' +
-                '<p>Serão criados vínculos com os documentos originais. Nenhum documento será duplicado, movido ou alterado.</p>' +
-                '<p><strong>Organização híbrida:</strong> os documentos serão classificados por tipo e suas subpastas de origem serão preservadas quando aplicável.</p>' +
+                (mode === "copy"
+                  ? '<p>Serão criadas cópias independentes nos compêndios gerenciados do mundo. O documento de origem não será alterado. Mídias externas e UUIDs de dependências podem continuar vinculados à origem.</p>'
+                  : '<p>Serão criados vínculos com os documentos originais. Nenhum documento será duplicado, movido ou alterado.</p>') +
+                '<p><strong>Organização híbrida:</strong> os documentos serão classificados por tipo e suas subpastas de origem serão preservadas quando aplicável.</p> +
                 '<ul class="nexus-library-import-preview-list">' + visibleItems + '</ul>' +
                 (remaining ? '<p>Mais ' + remaining + ' documento(s) serão incluídos na operação.</p>' : '') +
                 (prepared.unsupported?.length ? '<p>' + prepared.unsupported.length + ' item(ns) incompatíveis serão ignorados.</p>' : '');
