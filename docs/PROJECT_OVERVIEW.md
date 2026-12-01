@@ -1,3 +1,7 @@
+## Estado da versão — 1.0.0.177 (candidata em validação)
+
+A main contém os ajustes do Explorer da Biblioteca: Pop-Out pelo menu de janela, Detach por drag-out, rodapé de operação inferior, árvore com indentação/alinhamento revisados e Grid com dimensionamento ajustado. A publicação está aguardando a suíte automatizada e a criação do pacote. A validação visual/funcional no Foundry VTT 14.360 permanece manual.
+
 ## Estado da versão — 1.0.0.176 (publicada)
 
 A release 1.0.0.176 integra a Biblioteca ao Workspace Core: guias com estado independente, seleção/expansão/histórico por guia, múltiplas janelas ApplicationV2, transferência, destaque/reanexação e persistência de sessão por usuário. A restauração valida a propriedade das guias antes de aplicar o snapshot. A compatibilidade do Store e das flags legadas foi preservada. CI: 297 testes aprovados, 0 falhas, 77/77 arquivos de teste e 90/90 arquivos JavaScript verificados; pacote e asset `nexus.zip` confirmados e manifesto sincronizado.
