@@ -1,5 +1,6 @@
 import { createLibraryShortcut, normalizeLibraryPreferences } from "./library-preferences.js";
 import { buildFoundryLibraryImportPreview, ensureLibraryFolderPath, getFoundryFolderPath } from "./library-import-planning.js";
+import { importManagedLibraryCopy } from "./library-managed-compendia.js";
 
 const SOURCE_ID = "foundry-library-source";
 const DESTINATION_ID = "nexus-library-content";
@@ -177,53 +178,6 @@ async function readFoundrySource(input, { gameRef, documentBridge }) {
   };
 }
 
-const MANAGED_PACK_PREFIX = "nexus-library-";
-const managedPackName = documentName => MANAGED_PACK_PREFIX + String(documentName).toLowerCase().replace(/[^a-z0-9-]/g, "-");
-
-async function getManagedPack(documentName, gameRef) {
-  if (gameRef.user?.isGM !== true) throw new Error("A criação e gravação de cópias gerenciadas exige permissão de Mestre.");
-  const packName = managedPackName(documentName);
-  const collectionId = "world." + packName;
-  let pack = gameRef.packs?.get?.(collectionId);
-  if (pack) {
-    if (String(pack.documentName) !== String(documentName)) throw new Error("O compêndio gerenciado existente tem tipo incompatível.");
-    return pack;
-  }
-  const CompendiumCollection = globalThis.foundry?.documents?.collections?.CompendiumCollection ??
-    globalThis.CompendiumCollection;
-  if (typeof CompendiumCollection?.createCompendium !== "function") {
-    throw new Error("Esta instalação do Foundry não oferece a API pública para criar compêndios do mundo.");
-  }
-  pack = await CompendiumCollection.createCompendium({
-    name: packName,
-    label: "NEXUS · Biblioteca · " + documentName,
-    type: documentName,
-    package: "world",
-    system: gameRef.system?.id ?? "nexus",
-    ownership: { PLAYER: "NONE", TRUSTED: "NONE", ASSISTANT: "NONE", GAMEMASTER: "OWNER" }
-  });
-  if (!pack || String(pack.documentName) !== String(documentName)) {
-    throw new Error("O Foundry não confirmou a criação do compêndio gerenciado.");
-  }
-  return pack;
-}
-
-function getSourceUuid(item) {
-  return String(item?.data?.uuid ?? item?.sourceId ?? item?.id ?? "");
-}
-
-async function getManagedCopyBySource(pack, sourceUuid) {
-  if (!pack || typeof pack.getIndex !== "function") return null;
-  const index = await pack.getIndex({ fields: ["flags.nexus.librarySourceUuid"] });
-  const entry = valuesOf(index).find(document =>
-    String(document?.flags?.nexus?.librarySourceUuid ?? "") === String(sourceUuid)
-  );
-  if (!entry) return null;
-  const id = String(entry._id ?? entry.id ?? "");
-  if (!id) return null;
-  return await pack.getDocument?.(id) ?? null;
-}
-
 function buildDestinationPreview(items, metadata) {
   const documents = items.map(item => ({
     uuid: item.data.uuid,
@@ -285,9 +239,7 @@ async function commitFoundryLibraryImport(preview, items, metadata, {
   const copiedBySource = new Map();
 
   for (const item of items) {
-    let importedDocument = null;
     let pack = null;
-    let restoreLock = false;
     try {
       const destination = previewById.get(String(item.sourceId ?? item.id));
       if (!destination) throw new Error("O destino deste documento não consta na prévia.");
@@ -298,29 +250,19 @@ async function commitFoundryLibraryImport(preview, items, metadata, {
       let targetPack = String(source.pack ?? "");
 
       if (mode === "copy") {
-        pack = await getManagedPack(source.documentName, gameRef);
-        const existing = copiedBySource.get(String(source.uuid)) ?? await getManagedCopyBySource(pack, source.uuid);
-        if (existing) {
-          target = existing;
-          targetUuid = String(existing.uuid ?? pack.getUuid?.(existing.id) ?? "");
+        const cached = copiedBySource.get(String(source.uuid));
+        if (cached) {
+          target = cached.document;
+          pack = cached.pack;
+          targetUuid = String(target.uuid ?? pack.getUuid?.(target.id) ?? "");
           targetPack = String(pack.collection);
         } else {
-          restoreLock = pack.locked === true;
-          if (restoreLock) await pack.configure({ locked: false });
-          importedDocument = await pack.importDocument(source, {
-            keepId: false,
-            clearSource: true,
-            clearFolder: true,
-            clearOwnership: true,
-            clearState: true
-          });
-          if (!importedDocument) throw new Error("O Foundry não confirmou a gravação da cópia.");
-          if (typeof importedDocument.update !== "function") throw new Error("A cópia não permite registrar a origem para deduplicação.");
-          await importedDocument.update({ "flags.nexus.librarySourceUuid": String(source.uuid) });
-          target = importedDocument;
-          targetUuid = String(importedDocument.uuid ?? pack.getUuid?.(importedDocument.id) ?? "");
+          const copied = await importManagedLibraryCopy(source, { gameRef });
+          target = copied.document;
+          pack = copied.pack;
+          targetUuid = String(target.uuid ?? pack.getUuid?.(target.id) ?? "");
           targetPack = String(pack.collection);
-          copiedBySource.set(String(source.uuid), importedDocument);
+          copiedBySource.set(String(source.uuid), { document: target, pack });
         }
       } else {
         const reference = documentBridge.reference(source);
@@ -335,15 +277,7 @@ async function commitFoundryLibraryImport(preview, items, metadata, {
         destinationPath: destination.destinationPath
       });
     } catch (error) {
-      if (importedDocument) {
-        try { await importedDocument.delete(); } catch { /* Best-effort rollback; item failure is still reported. */ }
-      }
       failures.push({ name: item.name, message: String(error?.message ?? error) });
-    } finally {
-      if (pack && restoreLock) {
-        try { await pack.configure({ locked: true }); }
-        catch (error) { failures.push({ name: item.name, message: "Não foi possível relocar o compêndio: " + String(error?.message ?? error) }); }
-      }
     }
   }
 
