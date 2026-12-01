@@ -4652,3 +4652,26 @@ html.nexus-design-system .nexus-library-application .nexus-library-font-grid-spe
     flex-wrap: wrap;
   }
 }
+
+
+/* Tab actions: explicit native Foundry Pop-Out, separate from drag-to-window. */
+html.nexus-design-system .nexus-library-application .nexus-library-tab-menu {
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  flex: 0 0 19px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-tab-menu:hover {
+  background: var(--nexus-panel-hover, #35485f);
+}
+html.nexus-design-system .nexus-library-application .nexus-library-tab-menu:focus-visible,
+html.nexus-design-system .nexus-library-application .nexus-library-tab-close:focus-visible {
+  outline: 2px solid var(--nexus-accent, #6aa6d8);
+  outline-offset: 1px;
+}
