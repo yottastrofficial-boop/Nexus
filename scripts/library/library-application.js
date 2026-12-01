@@ -715,16 +715,35 @@ export function createLibraryApplicationClass({
       };
       refreshShortcuts();
 
+      let librarySyncChannel = null;
+      try {
+        if (typeof globalThis.BroadcastChannel === "function") {
+          librarySyncChannel = new globalThis.BroadcastChannel("nexus-library-sync-v1");
+        }
+      } catch { /* Cross-window refresh gracefully falls back to same-window events. */ }
       const refreshAfterLibraryTransfer = event => {
-        if (event.detail?.sourceId === this._libraryInstanceId) return;
+        const detail = event?.data ?? event?.detail ?? {};
+        if (detail.sourceId === this._libraryInstanceId || detail.type !== "resource-transfer") return;
         refreshFolders(); refreshCollections(); refreshShortcuts();
         void render().then(updateCommandbar).catch(error =>
           globalThis.ui?.notifications?.warn?.("Não foi possível atualizar a Biblioteca após uma transferência: " + String(error?.message ?? error))
         );
       };
-      globalThis.window?.addEventListener("nexus-library-resource-transfer", refreshAfterLibraryTransfer);
-      this._libraryUiController.signal.addEventListener("abort", () =>
-        globalThis.window?.removeEventListener("nexus-library-resource-transfer", refreshAfterLibraryTransfer), { once: true });
+      if (librarySyncChannel) {
+        librarySyncChannel.addEventListener("message", refreshAfterLibraryTransfer);
+      } else {
+        globalThis.window?.addEventListener("nexus-library-resource-transfer", refreshAfterLibraryTransfer);
+      }
+      this._libraryUiController.signal.addEventListener("abort", () => {
+        librarySyncChannel?.removeEventListener("message", refreshAfterLibraryTransfer);
+        librarySyncChannel?.close();
+        globalThis.window?.removeEventListener("nexus-library-resource-transfer", refreshAfterLibraryTransfer);
+      }, { once: true });
+      const publishLibraryTransfer = detail => {
+        const message = { ...detail, type: "resource-transfer", sourceId: this._libraryInstanceId };
+        if (librarySyncChannel) librarySyncChannel.postMessage(message);
+        else globalThis.window?.dispatchEvent(new CustomEvent("nexus-library-resource-transfer", { detail: message }));
+      };
 
       // Recebe recursos arrastados entre janelas da Biblioteca. Como o catálogo
       // é compartilhado, a transferência altera a pasta/atalho de destino, não duplica
@@ -760,9 +779,7 @@ export function createLibraryApplicationClass({
             }
             return next;
           });
-          globalThis.window?.dispatchEvent(new CustomEvent("nexus-library-resource-transfer", {
-            detail: { sourceId: this._libraryInstanceId, targetFolderId, count: entries.length }
-          }));
+          publishLibraryTransfer({ targetFolderId, count: entries.length });
           refreshFolders(); refreshCollections(); refreshShortcuts();
           await render();
           updateCommandbar();
