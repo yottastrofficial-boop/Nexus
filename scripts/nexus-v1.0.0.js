@@ -16,6 +16,8 @@ import { createResourceLifecycleManager } from "./core/resource-lifecycle.js";
 import { createFoundryDocumentBridge } from "./core/foundry-document-bridge.js";
 import { installFoundrySidebarTransfer } from "./core/foundry-sidebar-transfer.js";
 import { createDefaultLibraryResourceRegistry } from "./core/library-resource-registry.js";
+import { createNexusExpressionEngine } from "./core/nexus-expression-engine.js";
+import { createNexusChatService } from "./core/nexus-chat-service.js";
 import { createLibraryApplicationClass } from "./library/library-application.js";
 import { createWorkspaceManager } from "./core/workspace-manager.js";
 import { createFoundryWorkspaceSessionManager } from "./core/workspace-session-manager.js";
@@ -108,6 +110,47 @@ Hooks.once("init", () => {
   registerLazyService("resources", () => createResourceLifecycleManager(), game.nexus, "resources");
   // Referências leves a documentos Foundry; nenhuma listagem é carregada no init.
   game.nexus.documents = registerService("documents", () => createFoundryDocumentBridge({ gameRef: game, fromUuidRef: globalThis.fromUuid }));
+  // Chat bridge: templates and references use a safe parser and native ChatMessage.
+  game.nexus.expressions ??= createNexusExpressionEngine({
+    resolveReference: (path, context) => {
+      const segments = String(path ?? "").split(".");
+      let value = context;
+      for (const key of segments) {
+        if (!key || ["__proto__", "prototype", "constructor"].includes(key) || key.startsWith("_")) return undefined;
+        if (value == null) return undefined;
+        value = value[key];
+        if (typeof value === "function") return undefined;
+      }
+      return value;
+    },
+    resolveUuid: async (uuid, path = "") => {
+      const document = await globalThis.fromUuid?.(uuid);
+      if (!document) return undefined;
+      if (typeof document.testUserPermission === "function" &&
+          !document.testUserPermission(game.user, "OBSERVER")) throw new Error("Sem permissão para consultar este documento.");
+      if (!path) return document;
+      let value = document;
+      for (const key of String(path).split(".")) {
+        if (!key || ["__proto__", "prototype", "constructor"].includes(key) || key.startsWith("_")) throw new Error("Caminho não permitido.");
+        if (value == null) return undefined;
+        value = value[key];
+        if (typeof value === "function") return undefined;
+      }
+      return value;
+    },
+    roll: async formula => {
+      const roll = new Roll(String(formula));
+      await roll.evaluate();
+      return roll.total;
+    }
+  });
+  game.nexus.chat ??= createNexusChatService({
+    gameRef: game,
+    hooks: Hooks,
+    expressionEngine: game.nexus.expressions,
+    documentBridge: game.nexus.documents,
+    resolveUuid: globalThis.fromUuid
+  });
   // A primeira transferência nativa da Biblioteca para a sidebar importa cenas por meio da API V14.
   installFoundrySidebarTransfer({ documentRef: document, gameRef: game, documentBridge: game.nexus.documents });
   // Um catálogo único agrega recursos NEXUS, lógica e documentos Foundry por provedores.
