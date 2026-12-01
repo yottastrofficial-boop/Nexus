@@ -1,3 +1,14 @@
+## 1.0.0.173 — Reestruturação da Biblioteca (em revisão)
+
+- Corrige a grade raiz da Biblioteca: abas, navegação, commandbar, filtros e corpo ocupam linhas explícitas, sem posicionamento implícito.
+- Reestrutura o corpo em três áreas estáveis: árvore de pastas, divisor e painel central; o rodapé de salvar/mover/cancelar atravessa a largura completa abaixo das três áreas.
+- Corrige o painel de conteúdo/Inspector para três colunas explícitas: Grid/Lista, divisor e Inspector. Evita a criação de coluna implícita que deslocava o preview.
+- Mantém as abas dentro da área da Biblioteca, fora da alça de arraste nativa do Foundry; reforça o destaque de aba para uma janela separada e protege contra operações duplicadas.
+- Sincroniza movimentos entre janelas da Biblioteca via BroadcastChannel, com fallback local, para atualizar a janela de origem e de destino.
+- Restaura indentação limitada e não cumulativa da árvore de pastas.
+- Acrescenta contratos de regressão para a estrutura do layout, footer, abas e transferência entre contextos.
+- CI e validação do pacote aprovadas (70/70 arquivos de teste). Teste funcional/visual no Foundry VTT 14.360 permanece obrigatório antes da publicação.
+
 ## 1.0.0.172 — Biblioteca, abas e barras de recurso
 
 - Corrige o posicionamento dos menus contextuais e submenus: ações permanecem acessíveis com rolagem, sem serem cortadas pelo limite inferior da tela.
