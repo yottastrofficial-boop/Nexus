@@ -1,6 +1,6 @@
-## Estado de distribuição — 1.0.0.171 (em preparação)
+## Estado de distribuição — 1.0.0.171 (publicada)
 
-A versão em preparação consolida a Biblioteca, o Estúdio de Aparência e a geometria do Canvas. Não será considerada publicada até CI, ZIP e asset da release serem confirmados pelo workflow oficial. A validação funcional no Foundry VTT 14.360 continua manual; o checkpoint funcional permanece em 1.0.0.70.
+A versão 1.0.0.171 foi publicada após CI, validação do pacote, construção do ZIP e confirmação do asset pelo workflow oficial. Release: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.171. Asset `nexus.zip`: 572.001 bytes; SHA-256 `222e8ae405c4d7272e711609c2a7aa721452b467472ae43579288558cc9db064`. A validação funcional no Foundry VTT 14.360 continua manual; o checkpoint funcional permanece em 1.0.0.70.
 
 ## Estado de distribuição — 1.0.0.170 (publicada)
 
