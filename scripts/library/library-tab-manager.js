@@ -69,6 +69,7 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
       const index = tabs.findIndex(tab => tab.id === id);
       if (index < 0) return active();
       const wasActive = tabs[index].id === activeTabId;
+      const removedGroupId = tabs[index].groupId;
       tabs.splice(index, 1);
       if (!tabs.length) {
         const tab = makeTab(initialState, "Biblioteca");
@@ -77,9 +78,8 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
       } else if (wasActive) {
         activeTabId = tabs[Math.max(0, index - 1)].id;
       }
-      const remainingGroupId = tabs[index]?.groupId ?? null;
-      if (remainingGroupId && tabs.filter(tab => tab.groupId === remainingGroupId).length < 2) {
-        for (const tab of tabs) if (tab.groupId === remainingGroupId) tab.groupId = null;
+      if (removedGroupId && tabs.filter(tab => tab.groupId === removedGroupId).length < 2) {
+        for (const tab of tabs) if (tab.groupId === removedGroupId) tab.groupId = null;
       }
       return active();
     },
