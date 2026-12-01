@@ -629,20 +629,30 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
 
     if (actionId === "duplicate") {
       const suffix = globalThis.foundry?.utils?.randomID?.(8)?.toLowerCase() ?? Math.random().toString(36).slice(2, 10);
-      const copy = structuredClone(original);
-      copy.id = logicCollections.has(collection) ? `nexus.personal.${LOGIC_TYPE_BY_COLLECTION[collection]}.copy-${suffix}` : suffix;
-      if (copy.sourceId) copy.sourceId = String(copy.sourceId) + "-copy-" + suffix;
-      if (collection === "assets" && copy.key) copy.key = String(copy.key) + "-copy-" + suffix;
-      if ("name" in copy || !("label" in copy)) copy.name = String(original.name ?? original.label ?? "Item") + " (cópia)";
-      else copy.label = String(original.label) + " (cópia)";
-      if (collection === "themes" && copy.kind === "design-profile" && copy.profile &&
-          Number(copy.profile.schemaVersion ?? 1) <= DESIGN_PROFILE_SCHEMA_VERSION) {
-        copy.profile.id = copy.id;
-        copy.profile.name = String(copy.name ?? copy.label ?? "Aparência").slice(0, 64);
-        copy.palette = structuredClone(copy.profile.palette ?? copy.palette);
-        copy.updatedAt = new Date().toISOString();
-      }
-      const saved = await updateNexusLibraryStore(user, store => { store.collections[collection].push(copy); return store; });
+      let copy = null;
+      const saved = await updateNexusLibraryStore(user, store => {
+        const latest = store.collections[collection].find(entry => String(entry.id) === id);
+        if (!latest) throw new Error("O recurso não existe mais na Biblioteca.");
+        if (collection === "themes" && latest.kind === "design-profile" &&
+            Number(latest.profile?.schemaVersion ?? 1) > DESIGN_PROFILE_SCHEMA_VERSION) {
+          throw new Error("Este perfil foi criado por uma versão mais recente do NEXUS e não pode ser alterado nesta versão.");
+        }
+        copy = structuredClone(latest);
+        copy.id = logicCollections.has(collection) ? `nexus.personal.${LOGIC_TYPE_BY_COLLECTION[collection]}.copy-${suffix}` : suffix;
+        if (copy.sourceId) copy.sourceId = String(copy.sourceId) + "-copy-" + suffix;
+        if (collection === "assets" && copy.key) copy.key = String(copy.key) + "-copy-" + suffix;
+        if ("name" in copy || !("label" in copy)) copy.name = String(latest.name ?? latest.label ?? "Item") + " (cópia)";
+        else copy.label = String(latest.label) + " (cópia)";
+        if (collection === "themes" && copy.kind === "design-profile" && copy.profile &&
+            Number(copy.profile.schemaVersion ?? 1) <= DESIGN_PROFILE_SCHEMA_VERSION) {
+          copy.profile.id = copy.id;
+          copy.profile.name = String(copy.name ?? copy.label ?? "Aparência").slice(0, 64);
+          copy.palette = structuredClone(copy.profile.palette ?? copy.palette);
+          copy.updatedAt = new Date().toISOString();
+        }
+        store.collections[collection].push(copy);
+        return store;
+      });
       await mirrorLegacy(saved);
       updateLogicRegistry(copy);
       return { duplicated: true, entry: copy };
