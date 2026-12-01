@@ -471,3 +471,13 @@ assert.match(libraryApplication, /tabStrip\?\.addEventListener\("keydown", async
 assert.ok(libraryApplication.includes('["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)'),
   "Library tabs must support the standard horizontal tab-list keyboard navigation.");
 console.log("NEXUS Library tab keyboard and lifecycle contract: OK");
+
+
+assert.match(libraryApplication, /this\._tabManager\.move\(sourceId, destination\)/,
+  "Dragging a tab to either edge of another tab must invoke the existing reorder operation.");
+assert.match(libraryApplication, /this\._tabManager\.groupTabs\(sourceId, tab\.id\)/,
+  "Dropping in the center of another tab must retain the existing grouping interaction.");
+assert.ok(styles.includes(".nexus-library-tab.is-drop-before::before") &&
+  styles.includes(".nexus-library-tab.is-drop-after::after"),
+  "Tab reordering must expose clear before/after drop indicators.");
+console.log("NEXUS Library tab reorder interaction contract: OK");
