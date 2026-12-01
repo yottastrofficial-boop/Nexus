@@ -129,7 +129,7 @@ test("Library reference messages include a safe explicit refresh control", async
     assert.equal(resolveCalls, 1);
     assert.match(created[0].content, /data-nexus-resource-reference=/);
     assert.match(created[0].content, /data-nexus-resource-refresh/);
-    assert.match(created[0].content, /Initial title/);
+    assert.match(created[0].content, /Updated title/);
     assert.equal(created[0].flags.nexus.chatMode, "reference");
     service.destroy();
   } finally {
