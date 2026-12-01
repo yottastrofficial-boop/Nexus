@@ -2,7 +2,7 @@ import { NEXUS_LIBRARY_CATALOG } from "../../assets/library/catalog.js";
 import { NEXUS_COMPONENTS as COMPONENTS, normalizeNexusComponentDimension } from "../core/component-types.js";
 import { normalizeUniversalCard } from "../core/universal-card-model.js";
 import { createLibraryDefinition, createLibraryComponentInstance, applyLibraryLayoutOverrides } from "../core/library-models.js";
-import { writeNexusLibraryCollection } from "../core/library-store.js";
+import { readNexusLibraryCollection, writeNexusLibraryCollection } from "../core/library-store.js";
 import { DEFAULT_LAYOUT, THEME_TOKENS, THEME_PALETTES, applyScopedTheme } from "../core/theme.js";
 import { NexusPanelWindow } from "./panel-window.js";
 import { normalizeSheetSelection, resolveSheetFocusTarget } from "./sheet-focus-controller.js";
@@ -2098,7 +2098,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const settings = clone(template);
     for (const key of ["id", "definition", "x", "y", "z", "stackOrder"]) delete settings[key];
     const cleanLabel = String(label || settings.customLabel || settings.sheetContent1 || settings.text || COMPONENTS[type].label || "Componente").trim().slice(0, 48);
-    const saved = clone(game.user?.getFlag?.("nexus", "libraryComponents") ?? []);
+    const saved = clone(readNexusLibraryCollection(game.user, "components").entries);
     const definition = createLibraryDefinition({
       id: foundry.utils.randomID(10), version: 1, label: cleanLabel, type, settings,
       metadata: { createdAt: new Date().toISOString(), source: "library-configurator" }
@@ -2126,7 +2126,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     // Preserve every serializable setting, including fields added by future component types.
     const settings = clone(component);
     for (const key of ["id", "definition", "x", "y", "z", "stackOrder"]) delete settings[key];
-    const saved = game.user?.getFlag?.("nexus", "libraryComponents") ?? [];
+    const saved = readNexusLibraryCollection(game.user, "components").entries;
     const definition = createLibraryDefinition({
       id: foundry.utils.randomID(10), version: 1, label, type: component.type, settings,
       metadata: { createdAt: new Date().toISOString(), source: "actor-component" }
@@ -2142,7 +2142,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   async _addSavedLibraryComponent(id, overrides = {}, position = null) {
-    const saved = game.user?.getFlag?.("nexus", "libraryComponents") ?? [];
+    const saved = readNexusLibraryCollection(game.user, "components").entries;
     const item = saved.find(entry => entry.id === id);
     if (!item || !COMPONENTS[item.type]) return false;
     const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
@@ -2172,7 +2172,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
   async _deleteSavedLibraryComponent(id) {
     if (!id) return;
-    const saved = game.user?.getFlag?.("nexus", "libraryComponents") ?? [];
+    const saved = readNexusLibraryCollection(game.user, "components").entries;
     const next = saved.filter(item => item.id !== id);
     if (next.length === saved.length) return;
     await writeNexusLibraryCollection(game.user, "components", next);
@@ -2585,7 +2585,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     });
     const rootSettings = clone(group);
     for (const key of ["id","name","parentGroupId","componentIds","x","y","w","h","z","stackOrder"]) delete rootSettings[key];
-    const saved = clone(game.user?.getFlag?.("nexus", "libraryGroups") ?? []);
+    const saved = clone(readNexusLibraryCollection(game.user, "groups").entries);
     saved.push({ id:`libgrp-${foundry.utils.randomID(8)}`, name, groupSettings:rootSettings, components:savedComponents, groups:savedGroups });
     await writeNexusLibraryCollection(game.user, "groups", saved.slice(-100));
     this._libraryAssetScope = "personal";
@@ -2607,7 +2607,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     });
     const name = String(result?.name ?? "").trim().slice(0, 48);
     if (!name) return false;
-    const saved = clone(game.user?.getFlag?.("nexus", "libraryLayouts") ?? []);
+    const saved = clone(readNexusLibraryCollection(game.user, "layouts").entries);
     const snapshot = clone(layout); delete snapshot.id;
     saved.push({ id: `liblayout-${foundry.utils.randomID(8)}`, name, layout: snapshot });
     await writeNexusLibraryCollection(game.user, "layouts", saved.slice(-100));
@@ -2617,7 +2617,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   async _copySavedLayoutCode(layoutId) {
-    const entry = (game.user?.getFlag?.("nexus", "libraryLayouts") ?? []).find(item => item.id === layoutId);
+    const entry = (readNexusLibraryCollection(game.user, "layouts").entries).find(item => item.id === layoutId);
     if (!entry?.layout) return false;
     const code = createNexusLayoutShareCode({ ...clone(entry.layout), name: entry.name });
     let copied = false;
@@ -2646,7 +2646,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     try { const start = source.indexOf("{"), end = source.lastIndexOf("}"); if (start >= 0 && end > start) format = JSON.parse(source.slice(start, end + 1))?.format ?? ""; } catch (_) {}
     if (source.startsWith("NEXUS-PACK/1") || format === "nexus-package") return this._importLibraryPackageCode(source);
     const imported = parseNexusLayoutShareCode(source, Object.keys(COMPONENTS));
-    const saved = clone(game.user?.getFlag?.("nexus", "libraryLayouts") ?? []);
+    const saved = clone(readNexusLibraryCollection(game.user, "layouts").entries);
     const entry = { id: `liblayout-${foundry.utils.randomID(8)}`, name: imported.name, layout: imported.layout };
     await writeNexusLibraryCollection(game.user, "layouts", [...saved, entry].slice(-100));
     this._libraryRenderSavedLayouts?.();
@@ -2654,13 +2654,13 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   async _deleteSavedLibraryLayout(layoutId) {
-    const saved = game.user?.getFlag?.("nexus", "libraryLayouts") ?? [];
+    const saved = readNexusLibraryCollection(game.user, "layouts").entries;
     const next = saved.filter(item => item.id !== layoutId);
     if (next.length === saved.length) return false;
   }
 
   async _addSavedLayoutToActor(layoutId, overrides = {}) {
-    const entry = (game.user?.getFlag?.("nexus", "libraryLayouts") ?? []).find(item => item.id === layoutId);
+    const entry = (readNexusLibraryCollection(game.user, "layouts").entries).find(item => item.id === layoutId);
     if (!entry?.layout) return false;
     const layouts = await this._readLayouts(), base = applyLibraryLayoutOverrides(entry.layout, overrides);
     const layoutIdNew = `layout-${foundry.utils.randomID(6)}`;
@@ -2806,7 +2806,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   async _applyLibraryCustomTheme(themeId) {
-    const theme = (game.user?.getFlag?.("nexus", "libraryThemes") ?? []).find(item => item.id === themeId);
+    const theme = readNexusLibraryCollection(game.user, "themes").entries.find(item => item.id === themeId);
     if (!theme?.palette) return false;
     const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
     if (!layout) return false;
@@ -2824,9 +2824,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   _getLibraryPackageEntry(kind, id) {
-    if (kind === "component") return (game.user?.getFlag?.("nexus", "libraryComponents") ?? []).find(item => item.id === id);
-    if (kind === "group") return (game.user?.getFlag?.("nexus", "libraryGroups") ?? []).find(item => item.id === id);
-    if (kind === "layout") return (game.user?.getFlag?.("nexus", "libraryLayouts") ?? []).find(item => item.id === id);
+    if (kind === "component") return (readNexusLibraryCollection(game.user, "components").entries).find(item => item.id === id);
+    if (kind === "group") return (readNexusLibraryCollection(game.user, "groups").entries).find(item => item.id === id);
+    if (kind === "layout") return (readNexusLibraryCollection(game.user, "layouts").entries).find(item => item.id === id);
     return null;
   }
 
@@ -2890,17 +2890,17 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const imported = parseNexusSharePackage(rawSource, Object.keys(COMPONENTS));
     const id = foundry.utils.randomID(10);
     if (imported.kind === "component") {
-      const saved = clone(game.user?.getFlag?.("nexus", "libraryComponents") ?? []);
+      const saved = clone(readNexusLibraryCollection(game.user, "components").entries);
       saved.push({ id, label: imported.payload.label ?? imported.name, type: imported.payload.type, settings: imported.payload.settings });
       await writeNexusLibraryCollection(game.user, "components", saved.slice(-200));
       this._libraryAssetScope = "personal"; this._libraryRenderPersonalItems?.();
     } else if (imported.kind === "group") {
-      const saved = clone(game.user?.getFlag?.("nexus", "libraryGroups") ?? []);
+      const saved = clone(readNexusLibraryCollection(game.user, "groups").entries);
       saved.push({ id: `libgrp-${id}`, name: imported.name, groupSettings: imported.payload.groupSettings, components: imported.payload.components, groups: imported.payload.groups });
       await writeNexusLibraryCollection(game.user, "groups", saved.slice(-100));
       this._libraryAssetScope = "personal"; this._libraryRenderPersonalItems?.();
     } else if (imported.kind === "layout") {
-      const saved = clone(game.user?.getFlag?.("nexus", "libraryLayouts") ?? []);
+      const saved = clone(readNexusLibraryCollection(game.user, "layouts").entries);
       saved.push({ id: `liblayout-${id}`, name: imported.name, layout: imported.payload });
       await writeNexusLibraryCollection(game.user, "layouts", saved.slice(-100));
       this._libraryRenderSavedLayouts?.();
@@ -2924,7 +2924,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     try { const start = source.indexOf("{"), end = source.lastIndexOf("}"); if (start >= 0 && end > start) format = JSON.parse(source.slice(start, end + 1))?.format ?? ""; } catch (_) {}
     if (source.startsWith("NEXUS-PACK/1") || format === "nexus-package") return this._importLibraryPackageCode(source);
     const imported = parseNexusGroupShareCode(source, Object.keys(COMPONENTS));
-    const saved = clone(game.user?.getFlag?.("nexus", "libraryGroups") ?? []);
+    const saved = clone(readNexusLibraryCollection(game.user, "groups").entries);
     const entry = {
       id: `libgrp-${foundry.utils.randomID(8)}`,
       name: imported.name,
@@ -2946,7 +2946,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
   async _deleteSavedLibraryGroup(groupId) {
     if (!groupId) return false;
-    const saved = game.user?.getFlag?.("nexus", "libraryGroups") ?? [];
+    const saved = readNexusLibraryCollection(game.user, "groups").entries;
     const next = saved.filter(item => item.id !== groupId);
     if (next.length === saved.length) return false;
     await writeNexusLibraryCollection(game.user, "groups", next);
@@ -2957,7 +2957,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   async _addSavedGroupToCanvas(groupId, overrides = {}, position = null) {
-    const saved = game.user?.getFlag?.("nexus", "libraryGroups") ?? [];
+    const saved = readNexusLibraryCollection(game.user, "groups").entries;
     const composition = saved.find(item => item.id === groupId);
     if (!composition?.components?.length) return false;
     const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
