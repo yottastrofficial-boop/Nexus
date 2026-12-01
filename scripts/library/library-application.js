@@ -975,7 +975,7 @@ export function createLibraryApplicationClass({
           }
           item.addEventListener("dragstart", event => {
             event.stopPropagation();
-            if (event.target?.closest?.(".nexus-library-tab-close")) { event.preventDefault(); return; }
+            if (event.target?.closest?.(".nexus-library-tab-close, .nexus-library-tab-detach")) { event.preventDefault(); return; }
             event.dataTransfer?.setData("application/x-nexus-library-tab", tab.id);
             if (event.dataTransfer) {
               event.dataTransfer.effectAllowed = "move";
@@ -1035,6 +1035,17 @@ export function createLibraryApplicationClass({
             refreshFolders(); refreshCollections(); refreshShortcuts();
             await render();
           });
+          const detach = document.createElement("button");
+          detach.type = "button";
+          detach.className = "nexus-library-tab-detach";
+          detach.setAttribute("aria-label", "Desvincular aba " + tab.title + " em nova janela");
+          detach.title = "Desvincular em nova janela";
+          detach.innerHTML = '<i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i>';
+          detach.addEventListener("click", async event => {
+            event.preventDefault();
+            event.stopPropagation();
+            await this._detachLibraryTabToWindow(tab.id);
+          });
           const close = document.createElement("button");
           close.type = "button";
           close.className = "nexus-library-tab-close";
@@ -1050,7 +1061,7 @@ export function createLibraryApplicationClass({
             refreshFolders(); refreshCollections(); refreshShortcuts();
             await render();
           });
-          item.append(label, close);
+          item.append(label, detach, close);
           tabStrip.append(item);
         }
         const add = document.createElement("button");
