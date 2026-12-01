@@ -2,6 +2,15 @@
  * Geometry helpers shared by Canvas alignment and regression tests.
  * These functions operate on plain rectangles and have no Foundry dependencies.
  */
+export function roundCanvasRect(rect = {}) {
+  return {
+    x: Math.round(Number(rect.x) || 0),
+    y: Math.round(Number(rect.y) || 0),
+    w: Math.max(1, Math.round(Number(rect.w) || 1)),
+    h: Math.max(1, Math.round(Number(rect.h) || 1))
+  };
+}
+
 export const getAxisAnchors = (rect, axis) => axis === "x"
   ? [rect.x, rect.x + rect.w / 2, rect.x + rect.w]
   : [rect.y, rect.y + rect.h / 2, rect.y + rect.h];
