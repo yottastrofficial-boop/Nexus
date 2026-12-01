@@ -118,9 +118,7 @@ async function readFoundrySource(input, { gameRef, documentBridge }) {
   const sourceId = clean(input?.sourceId, 192);
   const requestedMode = String(input?.mode ?? "reference");
   if (!["copy", "reference"].includes(requestedMode)) throw new Error("Modo de importação inválido.");
-  // Compatibility: legacy "copy" requests now create UUID references. The
-  // Library does not duplicate native Foundry documents into system compendia.
-  const mode = "reference";
+  const mode = requestedMode;
   if (!sourceId) throw new Error("Selecione uma origem para importar.");
   let records = [];
   let folders = [];
@@ -200,14 +198,16 @@ function buildDestinationPreview(items, metadata) {
   };
 }
 
-function makeShortcut(current, item, uuid, folderId, document) {
+function makeShortcut(current, item, uuid, folderId, document, { originUuid = "" } = {}) {
   const reference = {
     providerId: "foundry-documents",
     id: uuid,
     uuid,
     documentName: document.documentName,
     documentType: String(document.type ?? ""),
-    pack: String(document.pack ?? "")
+    pack: String(document.pack ?? ""),
+    ...(originUuid ? { originUuid: String(originUuid) } : {}),
+    resourceMode: originUuid ? "copy" : "reference"
   };
   const resourceKey = "foundry-documents:" + uuid;
   const exists = normalizeLibraryPreferences(current).shortcuts.some(shortcut =>
@@ -220,6 +220,27 @@ function makeShortcut(current, item, uuid, folderId, document) {
     reference,
     folderId
   }).preferences;
+}
+
+const MANAGED_PACK_PREFIX = "nexus-library-";
+
+async function getManagedPack(documentName, gameRef) {
+  if (gameRef?.user?.isGM !== true) throw new Error("Criar cópias originais exige permissão de Mestre.");
+  const packName = MANAGED_PACK_PREFIX + documentName.toLowerCase().replace(/[^a-z0-9-]/g, "-");
+  const collection = "world." + packName;
+  let pack = gameRef.packs?.get?.(collection);
+  if (!pack) {
+    const create = globalThis.CompendiumCollection?.createCompendium;
+    if (typeof create !== "function") throw new Error("A API pública de criação de compêndios do Foundry não está disponível.");
+    pack = await create({
+      label: "NEXUS · Biblioteca · " + documentName,
+      name: packName,
+      type: documentName,
+      package: "world"
+    });
+  }
+  if (!pack || typeof pack.importDocument !== "function") throw new Error("O compêndio gerenciado não oferece importação de documentos.");
+  return pack;
 }
 
 async function commitFoundryLibraryImport(preview, items, metadata, {
@@ -239,14 +260,23 @@ async function commitFoundryLibraryImport(preview, items, metadata, {
       const destination = previewById.get(String(item.sourceId ?? item.id));
       if (!destination) throw new Error("O destino deste documento não consta na prévia.");
       const source = await documentBridge.resolve({ uuid: item.data.uuid });
-      if (source.documentName !== item.data.documentName) throw new Error("O documento de origem mudou de tipo.");
-      const reference = documentBridge.reference(source);
-      const uuid = String(reference?.uuid ?? source.uuid ?? "");
+      if (!source || source.documentName !== item.data.documentName) throw new Error("O documento de origem mudou de tipo ou não está acessível.");
+      let target = source;
+      let originUuid = "";
+      if (metadata?.mode === "copy") {
+        const pack = await getManagedPack(source.documentName, gameRef);
+        target = await pack.importDocument(source);
+        if (!target?.uuid) throw new Error("O Foundry não retornou a cópia criada no compêndio da Biblioteca.");
+        originUuid = String(source.uuid);
+      }
+      const reference = documentBridge.reference(target);
+      const uuid = String(reference?.uuid ?? target.uuid ?? "");
       if (!uuid) throw new Error("O documento não possui uma referência UUID estável.");
       completed.push({
         item,
-        document: source,
+        document: target,
         uuid,
+        originUuid,
         destinationPath: destination.destinationPath
       });
     } catch (error) {
@@ -266,7 +296,7 @@ async function commitFoundryLibraryImport(preview, items, metadata, {
         createId: () => globalThis.foundry?.utils?.randomID?.(10) ?? "library-folder-" + Date.now()
       });
       next = ensured.preferences;
-      next = makeShortcut(next, result.item, result.uuid, ensured.folderId, result.document);
+      next = makeShortcut(next, result.item, result.uuid, ensured.folderId, result.document, { originUuid: result.originUuid });
     }
     return next;
   });
@@ -275,11 +305,11 @@ async function commitFoundryLibraryImport(preview, items, metadata, {
     imported: completed.length,
     skipped: 0,
     failed: failures.length,
-    mode: "reference",
+    mode: metadata?.mode === "copy" ? "copy" : "reference",
     failures: Object.freeze(failures),
     message: failures.length
-      ? completed.length + " referência(s) adicionada(s); " + failures.length + " falha(s) precisam de revisão."
-      : completed.length + " referência(s) adicionada(s) à Biblioteca."
+      ? completed.length + (metadata?.mode === "copy" ? " cópia(s) original(is) criada(s)" : " referência(s) adicionada(s)") + "; " + failures.length + " falha(s) precisam de revisão."
+      : metadata?.mode === "copy" ? completed.length + " cópia(s) original(is) criada(s) na Biblioteca." : completed.length + " referência(s) adicionada(s) à Biblioteca."
   });
 }
 
