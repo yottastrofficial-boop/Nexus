@@ -1,4 +1,4 @@
-**Versão 1.0.0.173 em revisão — correção da Biblioteca** reorganiza o layout para manter a árvore, o Grid/Lista e o Inspector em posições explícitas; o rodapé ocupa toda a largura inferior. Também corrige abas e sincronização de transferências entre janelas. CI e pacote aprovados (70/70 arquivos); teste visual/funcional no Foundry VTT 14.360 ainda precisa ser realizado antes da publicação.
+**Versão 1.0.0.173 em revisão — correção da Biblioteca** reorganiza o layout para manter a árvore, o Grid/Lista e o Inspector em posições explícitas; o rodapé ocupa toda a largura inferior. Também corrige abas e sincronização de transferências entre janelas. O resultado 70/70 pertence a um commit anterior e não valida o HEAD atual; CI e pacote precisam ser reexecutados. O teste visual/funcional no Foundry VTT 14.360 também permanece obrigatório antes da publicação.
 
 **Versão 1.0.0.172 estável publicada.** [Release oficial](https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.172). A 1.0.0.173 está em revisão; o manifesto estável permanece em 1.0.0.172 até validação funcional.
 
