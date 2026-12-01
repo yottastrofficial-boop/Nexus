@@ -39,7 +39,7 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
     state: clone(initialState)
   });
   const histories = new Map([[initial.id, {
-    entries: [normalizeLocation(initialState)],
+    entries: [{ location: normalizeLocation(initialState), state: clone(initialState) }],
     index: 0
   }]]);
 
@@ -68,6 +68,12 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
     getTabs: list,
     getActiveState: () => workspace.getActiveState("library-window") ?? {},
     getTabState: id => workspace.getTabStateReference(id),
+    getHistoryState: () => {
+      const tab = active();
+      if (!tab) return null;
+      const entry = historyFor(tab.id).entries[historyFor(tab.id).index];
+      return entry?.state ? clone(entry.state) : null;
+    },
     setActiveState: state => workspace.setActiveState(state, "library-window"),
     activate(id) {
       const tab = workspace.activateTab(id);
@@ -80,7 +86,7 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
         state: clone(state),
         title
       });
-      histories.set(tab.id, { entries: [normalizeLocation(state)], index: 0 });
+      histories.set(tab.id, { entries: [{ location: normalizeLocation(state), state: clone(state) }], index: 0 });
       return tab;
     },
     close(id = active()?.id) {
@@ -94,7 +100,7 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
           title: "Biblioteca",
           state: clone(initialState)
         });
-        histories.set(replacement.id, { entries: [normalizeLocation(initialState)], index: 0 });
+        histories.set(replacement.id, { entries: [{ location: normalizeLocation(initialState), state: clone(initialState) }], index: 0 });
       }
       return active();
     },
@@ -136,15 +142,15 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
       if (!tab) return false;
       const history = historyFor(tab.id);
       if (!history.entries.length) {
-        history.entries = [normalizeLocation(location)];
+        history.entries = [{ location: normalizeLocation(location), state: clone(arguments[1] ?? {}) }];
         history.index = 0;
         histories.set(tab.id, history);
         return true;
       }
       const next = normalizeLocation(location);
-      if (locationKey(history.entries[history.index]) === locationKey(next)) return false;
+      if (locationKey(history.entries[history.index]?.location ?? history.entries[history.index]) === locationKey(next)) return false;
       history.entries = history.entries.slice(0, history.index + 1);
-      history.entries.push(next);
+      history.entries.push({ location: next, state: clone(arguments[1] ?? {}) });
       if (history.entries.length > 100) history.entries.shift();
       history.index = history.entries.length - 1;
       histories.set(tab.id, history);
@@ -162,7 +168,7 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
       if (history.index <= 0) return null;
       history.index -= 1;
       histories.set(tab.id, history);
-      return clone(history.entries[history.index]);
+      return clone(history.entries[history.index]?.location ?? history.entries[history.index]);
     },
     forward() {
       const tab = active();
@@ -186,14 +192,31 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
         const nextEntries = [];
         let nextIndex = 0;
         for (let index = 0; index < history.entries.length; index += 1) {
-          const entry = history.entries[index];
-          const next = removed.has(String(entry.folder ?? ""))
+          const rawEntry = history.entries[index];
+          const location = rawEntry?.location ?? rawEntry;
+          const state = rawEntry?.state && typeof rawEntry.state === "object" ? rawEntry.state : {};
+          const folderRemoved = removed.has(String(location?.folder ?? ""));
+          const nextLocation = folderRemoved
             ? { smartView: "all", folder: "", collectionId: "" }
-            : normalizeLocation(entry);
-          if (!nextEntries.length || locationKey(nextEntries[nextEntries.length - 1]) !== locationKey(next)) nextEntries.push(next);
+            : normalizeLocation(location);
+          const nextState = {
+            ...state,
+            ...(removed.has(String(state.folder ?? "")) ? { folder: "", smartView: "all", collectionId: "" } : {}),
+            ...(Array.isArray(state.collapsedFolderIds)
+              ? { collapsedFolderIds: state.collapsedFolderIds.filter(id => !removed.has(String(id))) }
+              : {})
+          };
+          if (!nextEntries.length || locationKey(nextEntries[nextEntries.length - 1].location) !== locationKey(nextLocation)) {
+            nextEntries.push({ location: nextLocation, state: clone(nextState) });
+          } else {
+            nextEntries[nextEntries.length - 1] = { location: nextLocation, state: clone(nextState) };
+          }
           if (index === history.index) nextIndex = nextEntries.length - 1;
         }
-        history.entries = nextEntries.length ? nextEntries : [normalizeLocation(workspace.getTabState(tab.id))];
+        history.entries = nextEntries.length ? nextEntries : [{
+          location: normalizeLocation(workspace.getTabState(tab.id)),
+          state: clone(workspace.getTabState(tab.id))
+        }];
         history.index = Math.min(nextIndex, history.entries.length - 1);
         histories.set(tab.id, history);
       }
@@ -201,7 +224,7 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
     resetHistory(location) {
       const tab = active();
       if (!tab) return;
-      histories.set(tab.id, { entries: [normalizeLocation(location)], index: 0 });
+      histories.set(tab.id, { entries: [{ location: normalizeLocation(location), state: clone(arguments[1] ?? {}) }], index: 0 });
     }
   };
 }
