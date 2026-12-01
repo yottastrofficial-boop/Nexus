@@ -1,4 +1,4 @@
-## 1.0.0.176 — Biblioteca Explorer V2 e Workspace multi-janela (candidata)
+## 1.0.0.176 — Biblioteca Explorer V2 e Workspace multi-janela (publicada)
 
 - Introduz Tree Model e renderer acessível com navegação por teclado.
 - Extrai seleção múltipla e mantém estado de navegação, expansão, seleção e histórico independente por guia.
@@ -6,7 +6,8 @@
 - Adiciona transferência entre janelas, destaque/reanexação, agrupamento, fixação e recuperação de guias ao fechar janelas.
 - Restauração de sessão valida a propriedade e a ordem das guias antes de alterar o estado em memória.
 - Mantém compatibilidade do Store e das flags legadas; a consolidação ampla de CSS e a extração de Inspector/renderers/comandos continuam planejadas.
-- CI e pacote são gates obrigatórios. Validação funcional no Foundry VTT 14 build 360 permanece manual; o checkpoint funcional não é promovido por CI.
+- CI: 297 testes aprovados, 0 falhas, 77/77 arquivos de teste e 90/90 arquivos JavaScript verificados. Pacote, release e manifesto sincronizados.
+- Release: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.176. Validação funcional no Foundry VTT 14 build 360 permanece manual; o checkpoint funcional não é promovido por CI.
 ## 1.0.0.175 — Correções de prévia e geometria do Canvas (candidata)
 
 - Usa as dimensões canônicas dos componentes para a prévia e a inserção definitiva no Canvas.
