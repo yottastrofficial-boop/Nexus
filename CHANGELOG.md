@@ -1,4 +1,4 @@
-## 1.0.0.173 — Reestruturação da Biblioteca (em revisão)
+## 1.0.0.173 — Biblioteca refatorada e importação real (em revisão)
 
 - Corrige a grade raiz da Biblioteca: abas, navegação, commandbar, filtros e corpo ocupam linhas explícitas, sem posicionamento implícito.
 - Reestrutura o corpo em três áreas estáveis: árvore de pastas, divisor e painel central; o rodapé de salvar/mover/cancelar atravessa a largura completa abaixo das três áreas.
@@ -7,6 +7,9 @@
 - Sincroniza movimentos entre janelas da Biblioteca via BroadcastChannel, com fallback local, para atualizar a janela de origem e de destino.
 - Restaura indentação limitada e não cumulativa da árvore de pastas.
 - Acrescenta contratos de regressão para a estrutura do layout, footer, abas e transferência entre contextos.
+- Implementa Copy real por API nativa do Foundry para compêndios gerenciados por tipo; Reference continua criando vínculos UUID distintos.
+- Separa persistência de compêndios gerenciados em `library-managed-compendia.js`, com permissão GM, deduplicação por UUID de origem, preservação do original e rollback de melhor esforço.
+- Expõe Copy/Reference na prévia de importação; jogadores recebem somente Reference. Importação por arraste permanece Reference.
 - O commit anterior da candidata registrou 70/70 arquivos de teste; esse resultado não cobre os commits posteriores. Os testes e a validação do pacote devem ser executados novamente no HEAD atual. Teste funcional/visual no Foundry VTT 14.360 permanece obrigatório antes da publicação.
 
 ## 1.0.0.172 — Biblioteca, abas e barras de recurso
