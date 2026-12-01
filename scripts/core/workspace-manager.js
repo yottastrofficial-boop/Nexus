@@ -205,10 +205,14 @@ export function createWorkspaceManager({
       if (currentIndex < 0) return false;
       window.tabIds.splice(currentIndex, 1);
       tab.pinned = pinned === true;
-      if (tab.pinned) tab.groupId = null;
+      if (tab.pinned && tab.groupId) {
+        const groupId = tab.groupId;
+        tab.groupId = null;
+        const remaining = window.tabIds.map(getTab).filter(item => item?.groupId === groupId);
+        if (remaining.length < 2) remaining.forEach(item => { item.groupId = null; });
+      }
       const pinnedCount = window.tabIds.filter(tabId => getTab(tabId)?.pinned).length;
-      const insertionIndex = tab.pinned ? pinnedCount : pinnedCount;
-      window.tabIds.splice(insertionIndex, 0, tab.id);
+      window.tabIds.splice(pinnedCount, 0, tab.id);
       return true;
     },
     reorderTab(id, targetIndex) {
