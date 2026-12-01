@@ -277,7 +277,7 @@ assert.doesNotThrow(() => activateCanvasInteractions({}, [{ querySelector: () =>
     const [firstId, firstCallback] = frames.entries().next().value;
     frames.delete(firstId);
     firstCallback();
-    assert.equal(canvas.style.zoom, "0.72", "Canvas zoom must use the available stage dimensions");
+    assert.equal(canvas.style.zoom, "1", "A small viewport must scroll instead of scaling the Canvas below 800px.");\n    assert.equal(canvas.style.width, "800px");\n    assert.equal(canvas.style.height, "800px");
     assert.equal(zoomWrites, 1, "Initial fitting must write zoom once");
 
     resizeCallback?.();
