@@ -1,6 +1,6 @@
-**Versão 1.0.0.175 (candidata)** corrige a geometria e a prévia de arraste do Canvas, restaura a representação visual de Custom Cards e remove o efeito glass do painel flutuante esquerdo. A importação de Actors permanece em diagnóstico até confirmar qual direção do fluxo falha. A validação automatizada e o pacote são gates obrigatórios; a validação funcional/visual no Foundry VTT 14.360 permanece manual.
+**Versão 1.0.0.176 (candidata)** integra a Biblioteca ao Workspace multi-janela, com estado independente por guia, seleção/histórico, transferência, destaque/reanexação e persistência de sessões. A validação automatizada e o pacote são gates obrigatórios; a validação funcional/visual no Foundry VTT 14.360 permanece manual.
 
-**Última release publicada existente: 1.0.0.174.** O manifesto estável permanece na versão efetivamente publicada até que o workflow oficial confirme o pacote 1.0.0.175.
+**Última release publicada existente: 1.0.0.175.** O manifesto estável permanece na versão efetivamente publicada até que o workflow oficial confirme o pacote 1.0.0.175.
 
 A atualização integra documentos suportados e recursos da ficha entre Biblioteca, ficha e sidebar por adaptadores tipados, com Cartões Universais para referências e recursos sem inserção nativa. A validação funcional no Foundry VTT 14.360 continua sendo um gate manual e não é inferida a partir do CI.
 
@@ -26,11 +26,11 @@ A revisão isola o palco escalonado das regras CSS legadas, protege as famílias
 
 <p align="center">
   <strong>Uma base modular para fichas de RPG no Foundry Virtual Tabletop.</strong><br>
-  Projeto em desenvolvimento · Candidata 1.0.0.175 · Foundry VTT 14
+  Projeto em desenvolvimento · Candidata 1.0.0.176 · Foundry VTT 14
 </p>
 
 <p align="center">
-  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.0.0.175-6750A4">
+  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.0.0.176-6750A4">
   <img alt="Foundry VTT" src="https://img.shields.io/badge/Foundry%20VTT-v14-orange">
   <img alt="Idioma" src="https://img.shields.io/badge/idioma-pt--BR-009739">
   <img alt="Status" src="https://img.shields.io/badge/status-em%20desenvolvimento-blue">
