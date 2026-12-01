@@ -1,3 +1,4 @@
+import { normalizeExplorerTree, moveExplorerTreeNode } from "./explorer-tree-model.js";
 /**
  * User-local organization metadata for the NEXUS Library.
  * Kept separate from reusable definitions so folders/favorites never mutate assets.
@@ -77,7 +78,7 @@ export function normalizeLibraryPreferences(raw = {}) {
   const shortcuts = Array.isArray(source.shortcuts) ? source.shortcuts : [];
   const hiddenResourceKeys = Array.isArray(source.hiddenResourceKeys) ? source.hiddenResourceKeys : [];
   const rootEntries = Array.isArray(source.rootEntries) ? source.rootEntries : [];
-  const folders = [...new Map(rawFolders.map(folder => {
+  const folders = normalizeExplorerTree([...new Map(rawFolders.map(folder => {
     const id = cleanText(folder?.id, 64);
     return [id, id ? {
       id,
@@ -87,25 +88,7 @@ export function normalizeLibraryPreferences(raw = {}) {
       isDefault: folder?.isDefault === true,
       ...(normalizeLibraryFolderAppearance(folder?.appearance) ? { appearance: normalizeLibraryFolderAppearance(folder?.appearance) } : {})
     } : null];
-  }).filter(([id, value]) => id && value)).values()].slice(0, MAX_FOLDERS);
-  const folderById = new Map(folders.map(folder => [folder.id, folder]));
-  for (const folder of folders) {
-    const parent = folderById.get(folder.parentId);
-    if (!parent || parent.id === folder.id || parent.collection !== folder.collection) folder.parentId = "";
-  }
-  // Repair corrupt legacy/imported cycles deterministically instead of hiding the tree.
-  for (const folder of folders) {
-    const visited = new Set([folder.id]);
-    let parentId = folder.parentId;
-    while (parentId) {
-      if (visited.has(parentId)) {
-        folder.parentId = "";
-        break;
-      }
-      visited.add(parentId);
-      parentId = folderById.get(parentId)?.parentId ?? "";
-    }
-  }
+  }).filter(([id, value]) => id && value)).values()], { maxNodes: MAX_FOLDERS });
   const validFolderIds = new Set(folders.map(folder => folder.id));
   return {
     schemaVersion: 5,
@@ -649,21 +632,18 @@ export function moveLibraryFolder(raw, folderId, parentId = "") {
   if (!folder) throw new Error("A pasta selecionada não existe.");
   if (folder.isDefault) throw new Error("Pastas padrão do NEXUS não podem ser movidas.");
   const nextParentId = cleanText(parentId, 64);
-  const parent = nextParentId ? preferences.folders.find(item => item.id === nextParentId) : null;
-  if (nextParentId && (!parent || parent.collection !== folder.collection)) {
-    throw new Error("A pasta de destino não pertence à mesma coleção.");
+  const result = moveExplorerTreeNode(preferences.folders, folderId, nextParentId);
+  if (!result.moved) {
+    const messages = {
+      "missing-parent": "A pasta de destino não existe.",
+      "scope-mismatch": "A pasta de destino não pertence à mesma coleção.",
+      "self-parent": "Uma pasta não pode conter a si mesma.",
+      "descendant-parent": "Não é possível mover uma pasta para dentro de sua própria hierarquia.",
+      "duplicate-name": "Já existe uma pasta com esse nome no destino."
+    };
+    throw new Error(messages[result.reason] ?? "Não foi possível mover a pasta.");
   }
-  if (nextParentId === folderId) throw new Error("Uma pasta não pode conter a si mesma.");
-  let ancestor = parent;
-  while (ancestor) {
-    if (ancestor.id === folderId) throw new Error("Não é possível mover uma pasta para dentro de sua própria hierarquia.");
-    ancestor = preferences.folders.find(item => item.id === ancestor.parentId);
-  }
-  if (preferences.folders.some(item =>
-    item.id !== folderId && item.collection === folder.collection && item.parentId === nextParentId &&
-    item.name.toLocaleLowerCase("pt-BR") === folder.name.toLocaleLowerCase("pt-BR")
-  )) throw new Error("Já existe uma pasta com esse nome no destino.");
-  folder.parentId = nextParentId;
+  preferences.folders = result.nodes;
   return preferences;
 }
 

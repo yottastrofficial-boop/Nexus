@@ -4,6 +4,7 @@ import { createLibraryThemeApplicationAdapter } from "./theme-inspector.js";
 import { createLibraryFolder, normalizeLibraryPreferences, ensureLibraryDefaultFolders, getLibraryFolderIdByPath, renameLibraryFolder, removeLibraryFolder, moveLibraryFolder, duplicateLibraryFolderTree, assignLibraryEntryFolder, createLibraryCollection, renameLibraryCollection, removeLibraryCollection, createLibraryShortcut, removeLibraryShortcut, moveLibraryShortcut, renameLibraryShortcut, moveLibraryEntryToRoot, removeLibraryResourceReferences, updateLibraryFolderAppearance, resetLibraryFolderAppearance, setLibraryFolderCollapsed } from "../core/library-preferences.js";
 import { updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryTabManager } from "./library-tab-manager.js";
+import { renderExplorerTree, handleExplorerTreeKeydown } from "./explorer-tree-renderer.js";
 import { NEXUS_COMPONENTS } from "../core/component-types.js";
 import { createLibraryDefinition } from "../core/library-models.js";
 import { createNexusSharePackage, parseNexusSharePackage } from "../core/library-sharing.js";
@@ -170,10 +171,97 @@ export function createLibraryApplicationClass({
         cardSize: "medium",
         sortMode: "name-asc"
       };
-      this._tabManager = createLibraryTabManager(this._state, {
-        createId: () => globalThis.foundry?.utils?.randomID?.(8) ?? "library-tab-" + Date.now()
-      });
+      this._workspaceWindowId = String(options.workspaceWindowId ?? "library-window");
+      const nexus = globalThis.game?.nexus;
+      const workspaceApi = nexus?.workspace;
+      const libraryNamespace = nexus?.library;
+      let runtime = libraryNamespace?.workspaceRuntime ?? null;
+      if (!runtime && typeof workspaceApi?.createManager === "function") {
+        runtime = {
+          defaultState: JSON.parse(JSON.stringify(this._state)),
+          workspace: workspaceApi.createManager({
+            initialWindowId: "library-window",
+            initialWindowTitle: "Biblioteca",
+            createId: () => globalThis.foundry?.utils?.randomID?.(10) ?? "workspace-" + Date.now()
+          }),
+          histories: new Map(),
+          adapters: new Map(),
+          applications: new Map(),
+          handledTabDrags: new Set(),
+          sessionManager: null,
+          restorePromise: null,
+          coordinator: null
+        };
+        if (libraryNamespace) libraryNamespace.workspaceRuntime = runtime;
+      }
+      if (runtime?.workspace) {
+        runtime.defaultState ??= JSON.parse(JSON.stringify(this._state));
+        runtime.handledTabDrags ??= new Set();
+        if (!runtime.workspace.getWindows().some(window => window.id === this._workspaceWindowId)) {
+          runtime.workspace.createWindow({ id: this._workspaceWindowId, title: "Biblioteca" });
+        }
+        this._tabManager = createLibraryTabManager(this._state, {
+          workspaceManager: runtime.workspace,
+          windowId: this._workspaceWindowId,
+          sharedHistories: runtime.histories,
+          createId: () => globalThis.foundry?.utils?.randomID?.(8) ?? "library-tab-" + Date.now()
+        });
+        runtime.adapters.set(this._workspaceWindowId, this._tabManager);
+        if (!runtime.sessionManager && typeof workspaceApi?.createSessionManager === "function") {
+          try {
+            runtime.sessionManager = workspaceApi.createSessionManager(this._tabManager, { workspaceId: "library" });
+          } catch (error) {
+            globalThis.ui?.notifications?.warn?.("A persistência da sessão da Biblioteca não está disponível: " + String(error?.message ?? error));
+          }
+        }
+        if (!runtime.restorePromise) {
+          runtime.restorePromise = Promise.resolve(runtime.sessionManager?.restore?.())
+            .then(restored => Boolean(restored))
+            .catch(error => {
+              globalThis.ui?.notifications?.warn?.("Não foi possível restaurar a sessão da Biblioteca: " + String(error?.message ?? error));
+              return false;
+            });
+        }
+        if (!runtime.coordinator && typeof workspaceApi?.createWindowCoordinator === "function") {
+          runtime.coordinator = workspaceApi.createWindowCoordinator({
+            workspace: runtime.workspace,
+            mainWindowId: "library-window",
+            createApplication: async windowId => new NexusLibraryApplication({
+              workspaceWindowId: windowId,
+              id: "nexus-library-" + windowId
+            }),
+            ensureWindowTab: windowId => {
+              let adapter = runtime.adapters.get(windowId);
+              if (!adapter) {
+                adapter = createLibraryTabManager(runtime.defaultState ?? {}, {
+                  workspaceManager: runtime.workspace,
+                  windowId,
+                  sharedHistories: runtime.histories,
+                  createId: () => globalThis.foundry?.utils?.randomID?.(8) ?? "library-tab-" + Date.now()
+                });
+                runtime.adapters.set(windowId, adapter);
+              }
+              if (!adapter.getTabs().length) adapter.create(runtime.defaultState ?? {}, "Biblioteca");
+            },
+            onWorkspaceChange: async () => runtime.sessionManager?.save?.()
+          });
+        }
+        runtime.applications.set(this._workspaceWindowId, this);
+        runtime.coordinator?.registerWindow(this._workspaceWindowId, this);
+        this._workspaceRuntime = runtime;
+        this._workspaceSessionManager = runtime.sessionManager;
+        this._workspaceSessionRestorePromise = runtime.restorePromise;
+      } else {
+        this._tabManager = createLibraryTabManager(this._state, {
+          createId: () => globalThis.foundry?.utils?.randomID?.(8) ?? "library-tab-" + Date.now()
+        });
+        this._workspaceRuntime = null;
+        this._workspaceSessionManager = null;
+        this._workspaceSessionRestorePromise = Promise.resolve(false);
+      }
       this._state = this._tabManager.getActiveState();
+      this._workspaceSaveTimer = 0;
+      this._activeExplorerTabId = "";
       this._explorer = null;
       this._context = {};
       this._searchTimer = 0;
@@ -182,6 +270,18 @@ export function createLibraryApplicationClass({
       this._libraryOperation = null;
       this._operationFooterController = null;
       this._librarySelectedFolderId = "";
+    }
+
+    _scheduleWorkspaceSessionSave() {
+      if (!this._workspaceSessionManager) return;
+      if (this._workspaceSaveTimer) clearTimeout(this._workspaceSaveTimer);
+      this._workspaceSaveTimer = setTimeout(async () => {
+        this._workspaceSaveTimer = 0;
+        try { await this._workspaceSessionManager.save(); }
+        catch (error) {
+          globalThis.ui?.notifications?.warn?.("Não foi possível salvar a sessão da Biblioteca: " + String(error?.message ?? error));
+        }
+      }, 500);
     }
 
     setContext(context = {}) {
@@ -195,6 +295,11 @@ export function createLibraryApplicationClass({
     }
 
     async _onRender(context, options) {
+      await this._workspaceSessionRestorePromise;
+      if (this._workspaceRuntime) {
+        this._state = this._tabManager.getActiveState();
+        await this._workspaceRuntime.coordinator?.ensureWindowApplications?.();
+      }
       await super._onRender(context, options);
       await this._mountExplorer();
       if (this._libraryOperation) this._renderLibraryOperation();
@@ -298,8 +403,10 @@ export function createLibraryApplicationClass({
 
     async _mountExplorer() {
 
+      this._state = this._tabManager.getActiveState();
       this._explorer?.dispose?.();
       this._explorer = null;
+      this._activeExplorerTabId = "";
       this._libraryUiController?.abort?.();
       const uiController = new AbortController();
       this._libraryUiController = uiController;
@@ -335,6 +442,11 @@ export function createLibraryApplicationClass({
         canUpdateDefinition: this._context.canUpdateDefinition,
         onUpdateDefinition: this._context.updateDefinition,
         applyLabel: this._context.applyLabel ?? "Aplicar ao contexto",
+        onSelectionChange: keys => {
+          this._state.selectedResourceKeys = Array.isArray(keys) ? [...keys] : [];
+          this._tabManager.setActiveState(this._state);
+          this._scheduleWorkspaceSessionSave();
+        },
         renderSpecializedEditor: (resource, resolved) => {
           if (resource?.providerId !== "nexus-library" || resource?.kind !== "logic") return null;
           const logic = globalThis.game?.nexus?.logic;
@@ -528,76 +640,26 @@ export function createLibraryApplicationClass({
         button.setAttribute("aria-pressed", String(active));
       });
 
-      this._collapsedLibraryFolders ??= new Set(normalizeLibraryPreferences(this._getPreferences()).collapsedFolders);
+      const initialLibraryPreferences = normalizeLibraryPreferences(this._getPreferences());
+      if (!Array.isArray(this._state.collapsedFolderIds)) this._state.collapsedFolderIds = [...initialLibraryPreferences.collapsedFolders];
+      this._collapsedLibraryFolders = new Set(this._state.collapsedFolderIds);
+      this._tabManager.setActiveState(this._state);
+      const syncCollapsedFolderState = () => {
+        this._state.collapsedFolderIds = [...this._collapsedLibraryFolders];
+        this._tabManager.setActiveState(this._state);
+      };
       const refreshFolders = () => {
         const nav = root.querySelector("[data-library-app-folders]");
         if (!nav) return;
-        const previousScrollTop = nav.scrollTop;
-        const focusedControl = nav.contains(document.activeElement) ? document.activeElement : null;
-        const focusTarget = focusedControl?.dataset?.libraryFolderToggle
-          ? { type: "toggle", id: focusedControl.dataset.libraryFolderToggle }
-          : focusedControl?.dataset?.libraryFolder
-            ? { type: "folder", id: focusedControl.dataset.libraryFolder }
-            : null;
         const preferences = normalizeLibraryPreferences(this._getPreferences());
-        nav.replaceChildren();
-        const childrenByParent = new Map();
-        for (const folder of preferences.folders) {
-          const parentId = folder.parentId || "";
-          if (!childrenByParent.has(parentId)) childrenByParent.set(parentId, []);
-          childrenByParent.get(parentId).push(folder);
-        }
-        for (const children of childrenByParent.values()) {
-          children.sort((left, right) => left.name.localeCompare(right.name, "pt-BR", { sensitivity: "base" }));
-        }
-        // Render recursively into explicit containers, preserving folder order.
-        const appendTree = (folder, parent, depth = 0) => {
-          const children = childrenByParent.get(folder.id) ?? [];
-          const expanded = !this._collapsedLibraryFolders.has(folder.id);
-          const row = document.createElement("div");
-          row.className = "nexus-library-folder-row";
-          row.dataset.libraryFolderDrop = folder.id;
-          row.dataset.depth = String(Math.min(depth, 8));
-          row.draggable = true;
-          const toggle = document.createElement("button");
-          toggle.type = "button";
-          toggle.className = "nexus-library-folder-toggle";
-          toggle.dataset.libraryFolderToggle = folder.id;
-          toggle.hidden = children.length === 0;
-          toggle.setAttribute("aria-label", expanded ? "Recolher subpastas" : "Expandir subpastas");
-          toggle.setAttribute("aria-expanded", String(expanded));
-          const childrenId = "nexus-library-folder-children-" + String(folder.id).replace(/[^a-zA-Z0-9_-]/g, "-");
-          if (children.length) toggle.setAttribute("aria-controls", childrenId);
-          toggle.innerHTML = '<i class="fa-solid ' + (expanded ? "fa-chevron-down" : "fa-chevron-right") + '" aria-hidden="true"></i>';
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "nexus-library-custom-folder";
-          button.dataset.libraryFolder = folder.id;
-          const iconClass = LIBRARY_FOLDER_ICON_CLASSES[folder.appearance?.icon] ?? LIBRARY_FOLDER_ICON_CLASSES.folder;
-          button.innerHTML = '<i class="' + iconClass + '" aria-hidden="true"></i><span></span>';
-          button.querySelector("span").textContent = folder.name;
-          if (folder.appearance?.color) button.style.setProperty("--nexus-library-folder-color", folder.appearance.color);
-          button.classList.toggle("active", this._state.folder === folder.id);
-          row.append(toggle, button);
-          parent.append(row);
-          if (children.length && expanded) {
-            const nested = document.createElement("div");
-            nested.className = "nexus-library-folder-children";
-            nested.id = childrenId;
-            nested.dataset.parentFolder = folder.id;
-            for (const child of children) appendTree(child, nested, depth + 1);
-            parent.append(nested);
-          }
-        };
-        for (const folder of childrenByParent.get("") ?? []) appendTree(folder, nav);
-        nav.scrollTop = previousScrollTop;
-        if (focusTarget) {
-          const selector = focusTarget.type === "toggle" ? "[data-library-folder-toggle]" : "[data-library-folder]";
-          const restoredFocus = [...nav.querySelectorAll(selector)]
-            .find(element => element.dataset[focusTarget.type === "toggle" ? "libraryFolderToggle" : "libraryFolder"] === focusTarget.id);
-          restoredFocus?.focus({ preventScroll: true });
-          nav.scrollTop = previousScrollTop;
-        }
+        renderExplorerTree({
+          container: nav,
+          nodes: preferences.folders,
+          collapsedIds: this._collapsedLibraryFolders,
+          selectedId: this._state.folder,
+          iconClasses: LIBRARY_FOLDER_ICON_CLASSES,
+          documentRef: root.ownerDocument ?? document
+        });
       };
       refreshFolders();
       const refreshCollections = () => {
@@ -867,6 +929,28 @@ export function createLibraryApplicationClass({
           chain.forEach((item, index) => addCrumb(item.name, { smartView: "all", folder: item.id, collectionId: "" }, index === chain.length - 1, fullPath));
         }
       };
+      tabStrip?.addEventListener("dragover", event => {
+        const types = Array.from(event.dataTransfer?.types ?? []);
+        if (!types.includes("application/x-nexus-library-tab")) return;
+        event.preventDefault();
+      });
+      tabStrip?.addEventListener("drop", async event => {
+        if (event.target?.closest?.(".nexus-library-tab")) return;
+        const sourceId = event.dataTransfer?.getData("application/x-nexus-library-tab");
+        if (!sourceId) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const runtime = this._workspaceRuntime;
+        runtime?.handledTabDrags?.add(sourceId);
+        const sourceTab = runtime?.workspace?.getTab(sourceId);
+        if (sourceTab && sourceTab.windowId !== this._workspaceWindowId) {
+          await runtime.coordinator?.moveTab(sourceId, this._workspaceWindowId);
+        } else {
+          const tabs = this._tabManager.getTabs();
+          this._tabManager.move(sourceId, Math.max(0, tabs.length - 1));
+          renderTabs();
+        }
+      });
       const renderTabs = () => {
         if (!tabStrip) return;
         tabStrip.replaceChildren();
@@ -883,7 +967,19 @@ export function createLibraryApplicationClass({
             if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
             item.classList.add("is-dragging");
           });
-          item.addEventListener("dragend", () => item.classList.remove("is-dragging"));
+          item.addEventListener("dragend", event => {
+            item.classList.remove("is-dragging");
+            const runtime = this._workspaceRuntime;
+            if (runtime?.handledTabDrags?.delete(tab.id)) return;
+            const bounds = this.element?.getBoundingClientRect?.();
+            const outside = bounds && (event.clientX < bounds.left || event.clientX > bounds.right ||
+              event.clientY < bounds.top || event.clientY > bounds.bottom);
+            if (outside && runtime?.coordinator) {
+              void runtime.coordinator.detachTab(tab.id, { title: tab.title, detach: true }).catch(error =>
+                globalThis.ui?.notifications?.warn?.("Não foi possível destacar a guia: " + String(error?.message ?? error))
+              );
+            }
+          });
           item.addEventListener("dragover", event => {
             const types = Array.from(event.dataTransfer?.types ?? []);
             if (!types.includes("application/x-nexus-library-tab")) return;
@@ -900,17 +996,26 @@ export function createLibraryApplicationClass({
             if (item.contains(event.relatedTarget)) return;
             item.classList.remove("is-drop-before", "is-drop-after", "is-drop-target");
           });
-          item.addEventListener("drop", event => {
+          item.addEventListener("drop", async event => {
             const sourceId = event.dataTransfer?.getData("application/x-nexus-library-tab");
             if (!sourceId || sourceId === tab.id) return;
             event.preventDefault();
+            event.stopPropagation();
+            const runtime = this._workspaceRuntime;
+            runtime?.handledTabDrags?.add(sourceId);
+            const sourceTab = runtime?.workspace?.getTab(sourceId);
             const tabs = this._tabManager.getTabs();
-            const sourceIndex = tabs.findIndex(entry => entry.id === sourceId);
             const targetIndex = tabs.findIndex(entry => entry.id === tab.id);
             const bounds = item.getBoundingClientRect();
             const edgeSize = Math.min(18, bounds.width * 0.25);
             const before = event.clientX <= bounds.left + edgeSize;
             const after = event.clientX >= bounds.right - edgeSize;
+            if (sourceTab && sourceTab.windowId !== this._workspaceWindowId) {
+              const insertionIndex = Math.max(0, targetIndex + (before ? 0 : 1));
+              await runtime.coordinator?.moveTab(sourceId, this._workspaceWindowId, insertionIndex);
+              return;
+            }
+            const sourceIndex = tabs.findIndex(entry => entry.id === sourceId);
             if ((before || after) && sourceIndex >= 0 && targetIndex >= 0) {
               const insertionIndex = targetIndex + (after ? 1 : 0);
               const destination = insertionIndex > sourceIndex ? insertionIndex - 1 : insertionIndex;
@@ -954,6 +1059,76 @@ export function createLibraryApplicationClass({
             tabStrip.querySelector('[aria-selected="true"]')?.focus();
           });
           item.append(label, close);
+          item.addEventListener("contextmenu", event => {
+            event.preventDefault();
+            const runtime = this._workspaceRuntime;
+            const actions = [{
+              label: "Duplicar guia",
+              action: async () => {
+                this._tabManager.setActiveState(this._state);
+                const duplicate = this._tabManager.duplicate(tab.id);
+                if (duplicate) {
+                  this._state = duplicate.state;
+                  await render();
+                }
+              }
+            }, {
+              label: tab.pinned ? "Desafixar guia" : "Fixar guia",
+              action: async () => {
+                this._tabManager.setPinned(tab.id, !tab.pinned);
+                renderTabs();
+              }
+            }];
+            if (runtime?.coordinator) {
+              actions.push({
+                label: "Abrir em janela separada",
+                action: async () => {
+                  this._tabManager.setActiveState(this._state);
+                  await runtime.coordinator.detachTab(tab.id, { title: tab.title, detach: true });
+                }
+              });
+              const otherWindows = runtime.workspace.getWindows().filter(window => window.id !== this._workspaceWindowId);
+              for (const window of otherWindows) {
+                actions.push({
+                  label: "Mover para " + window.title,
+                  action: async () => {
+                    this._tabManager.setActiveState(this._state);
+                    await runtime.coordinator.moveTab(tab.id, window.id);
+                  }
+                });
+              }
+              if (otherWindows.length) {
+                actions.push({
+                  label: "Reunir todas as janelas aqui",
+                  action: async () => {
+                    this._tabManager.setActiveState(this._state);
+                    for (const window of otherWindows) {
+                      await runtime.coordinator.mergeWindows(window.id, this._workspaceWindowId);
+                    }
+                  }
+                });
+              }
+              if (this._workspaceWindowId !== "library-window") {
+                actions.push({
+                  label: "Mover para janela principal",
+                  action: async () => {
+                    this._tabManager.setActiveState(this._state);
+                    await runtime.coordinator.moveTab(tab.id, "library-window");
+                  }
+                });
+              }
+              if (this.element?.ownerDocument && this.element.ownerDocument !== globalThis.document) {
+                actions.push({
+                  label: "Reanexar esta janela",
+                  action: async () => runtime.coordinator.attachWindow(this._workspaceWindowId)
+                });
+              }
+            }
+            if (actions.length) {
+              this._closeLibraryContextMenu?.();
+              this._closeLibraryContextMenu = showLibraryContextMenu(event, actions);
+            }
+          });
           tabStrip.append(item);
         }
         const add = document.createElement("button");
@@ -974,6 +1149,9 @@ export function createLibraryApplicationClass({
         tabStrip.append(add);
       };
       const syncControlsFromState = () => {
+        this._collapsedLibraryFolders = new Set(Array.isArray(this._state.collapsedFolderIds)
+          ? this._state.collapsedFolderIds
+          : normalizeLibraryPreferences(this._getPreferences()).collapsedFolders);
         const values = [
           ["[data-library-search]", this._state.query],
           ["[data-library-tag]", this._state.tag],
@@ -1068,28 +1246,44 @@ export function createLibraryApplicationClass({
       // move any supported resource into any personal or canonical folder.
       const render = async () => {
         this._tabManager.setActiveState(this._state);
-        this._tabManager.recordNavigation(currentLocation());
+        this._tabManager.recordNavigation(currentLocation(), this._state);
         renderChrome();
+        const activeTabId = this._tabManager.getActive()?.id ?? "";
+        const tabChanged = activeTabId !== this._activeExplorerTabId;
+        const restoreSelection = Array.isArray(this._state.selectedResourceKeys)
+          ? [...this._state.selectedResourceKeys] : [];
+        if (tabChanged) this._explorer?.selectResourceKeys?.([]);
         const explorerState = {
           ...this._state,
           folder: this._state.folder,
           folderFilter: null
         };
         const result = await this._explorer?.render(explorerState);
+        if (tabChanged) {
+          this._explorer?.selectResourceKeys?.(restoreSelection);
+          this._activeExplorerTabId = activeTabId;
+        }
+        this._scheduleWorkspaceSessionSave();
         updateCommandbar();
         return result;
       };
-      const applyHistoryLocation = async location => {
+      const applyHistoryLocation = async (location, state = null) => {
         if (!location) return;
-        this._state.smartView = location.smartView;
-        this._state.folder = location.folder;
-        this._state.collectionId = location.collectionId;
+        if (state && typeof state === "object") this._state = { ...state };
+        else {
+          this._state.smartView = location.smartView;
+          this._state.folder = location.folder;
+          this._state.collectionId = location.collectionId;
+        }
+        this._tabManager.setActiveState(this._state);
         syncControlsFromState();
         refreshFolders(); refreshCollections(); refreshShortcuts();
         await render();
       };
-      root.querySelector("[data-library-history-back]")?.addEventListener("click", () => applyHistoryLocation(this._tabManager.back()));
-      root.querySelector("[data-library-history-forward]")?.addEventListener("click", () => applyHistoryLocation(this._tabManager.forward()));
+      root.querySelector("[data-library-history-back]")?.addEventListener("click", () =>
+        applyHistoryLocation(this._tabManager.back(), this._tabManager.getHistoryState()));
+      root.querySelector("[data-library-history-forward]")?.addEventListener("click", () =>
+        applyHistoryLocation(this._tabManager.forward(), this._tabManager.getHistoryState()));
       root.querySelector("[data-library-history-up]")?.addEventListener("click", async () => {
         const prefs = normalizeLibraryPreferences(this._getPreferences());
         const folder = prefs.folders.find(item => item.id === this._state.folder);
@@ -1459,6 +1653,15 @@ export function createLibraryApplicationClass({
         void render();
       }));
       const folderNav = root.querySelector("[data-library-app-folders]");
+      folderNav?.addEventListener("keydown", event => {
+        handleExplorerTreeKeydown(event, folderNav, {
+          onSelect: id => [...folderNav.querySelectorAll("[data-library-folder]")].find(item => item.dataset.libraryFolder === id)?.click(),
+          onToggle: (id, expanded) => {
+            const toggle = [...folderNav.querySelectorAll("[data-library-folder-toggle]")].find(item => item.dataset.libraryFolderToggle === id);
+            if (toggle && (toggle.getAttribute("aria-expanded") === "true") !== expanded) toggle.click();
+          }
+        });
+      });
       folderNav?.addEventListener("click", async event => {
         const target = event.target instanceof Element ? event.target : event.target?.parentElement;
         const toggle = target?.closest("[data-library-folder-toggle]");
@@ -1469,6 +1672,7 @@ export function createLibraryApplicationClass({
           catch (error) { notify("warn", "Não foi possível salvar a navegação: " + error.message); return; }
           if (collapsed) this._collapsedLibraryFolders.add(id);
           else this._collapsedLibraryFolders.delete(id);
+          syncCollapsedFolderState();
           refreshFolders();
           return;
         }
@@ -1667,6 +1871,7 @@ export function createLibraryApplicationClass({
                 id: globalThis.foundry?.utils?.randomID?.(10), name, collection: folder.collection, parentId: folderId
               }).preferences);
               this._collapsedLibraryFolders.delete(folderId);
+              syncCollapsedFolderState();
               await savePreferences(current => setLibraryFolderCollapsed(current, folderId, false));
               refreshFolders(); await render();
             }},
@@ -2555,6 +2760,7 @@ export function createLibraryApplicationClass({
             return created.preferences;
           });
           if (parentId) this._collapsedLibraryFolders.delete(parentId);
+          syncCollapsedFolderState();
           this._state.folder = createdFolder.id;
           this._state.collectionId = "";
           this._state.smartView = "all";
@@ -2569,6 +2775,13 @@ export function createLibraryApplicationClass({
     }
 
     async close(options = {}) {
+      if (this._workspaceSaveTimer) clearTimeout(this._workspaceSaveTimer);
+      this._workspaceSaveTimer = 0;
+      this._tabManager.setActiveState(this._state);
+      try { await this._workspaceSessionManager?.save?.(); }
+      catch (error) {
+        globalThis.ui?.notifications?.warn?.("Não foi possível salvar a sessão da Biblioteca: " + String(error?.message ?? error));
+      }
       this._finishLibraryOperation(null);
       this._closeLibraryContextMenu?.();
       this._closeLibraryContextMenu = null;
@@ -2578,7 +2791,9 @@ export function createLibraryApplicationClass({
       this._libraryUiController = null;
       if (this._searchTimer) clearTimeout(this._searchTimer);
       this._searchTimer = 0;
-      return super.close(options);
+      const closed = await super.close(options);
+      this._workspaceRuntime?.applications.delete(this._workspaceWindowId);
+      return closed;
     }
   };
 }

@@ -7,6 +7,7 @@ const designSystem = readFileSync(new URL("../styles/nexus-design-system.css", i
 const libraryUiContract = designSystem;
 const libraryTemplate = readFileSync(new URL("../templates/library/library.hbs", import.meta.url), "utf8");
 const libraryApplication = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
+const explorerTreeRenderer = readFileSync(new URL("../scripts/library/explorer-tree-renderer.js", import.meta.url), "utf8");
 const tabManager = readFileSync(new URL("../scripts/library/library-tab-manager.js", import.meta.url), "utf8");
 const libraryPreferences = readFileSync(new URL("../scripts/core/library-preferences.js", import.meta.url), "utf8");
 const resourceRegistry = readFileSync(new URL("../scripts/core/library-resource-registry.js", import.meta.url), "utf8");
@@ -215,7 +216,7 @@ assert.ok(libraryApplication.includes("if (!targetFolderId) return moveLibraryEn
   "Dropping a resource on the Library root must preserve a visible root shortcut.");
 
 assert.match(libraryApplication, /Compactar seleção[\s\S]*?selectedKeys\.slice\(0, 500\)/, "Right-clicking a multi-selection creates a Conjunto of the selected resource references.");
-assert.match(catalogExplorer, /selectedResourceKeys[\s\S]*?event\.shiftKey[\s\S]*?nexus-library-multi-selection-context/, "The catalog supports Ctrl/Shift multi-selection and context actions.");
+assert.match(catalogExplorer, /selection\.selectRange[\s\S]*?selection\.toggle\(key\)[\s\S]*?nexus-library-multi-selection-context/, "The selection model supports Ctrl/Shift multi-selection and context actions.");
 assert.match(catalogExplorer, /currentSortMode === "size-desc"[\s\S]*?currentSortMode === "modified-desc"[\s\S]*?currentSortMode === "tag-asc"/, "Explorer sorting supports size, modification date and tags.");
 assert.match(styles, /nexus-library-generic-items\[data-view-mode="list"\][\s\S]*?grid-template-columns[\s\S]*?nexus-library-list-type/, "List view uses compact Category and Type metadata columns with adaptive icons.");
 assert.match(styles, /nexus-library-panel-resizer:hover::after[\s\S]*?nexus-accent/, "Resize separators remain visually quiet until hover/focus.");
@@ -283,7 +284,7 @@ console.log("NEXUS browser-style Library shell contract: OK");
 
 assert.doesNotMatch(libraryApplication, /bindPanelResizer|_panelSizes/,
   "The redesigned Library must not retain unused resize-handle logic.");
-assert.match(libraryApplication, /setAttribute\("aria-controls", childrenId\)/,
+assert.match(explorerTreeRenderer, /setAttribute\("aria-controls", childrenId\)/,
   "Folder disclosure buttons must identify the nested tree region they control.");
 assert.match(styles, /folder-row > \.nexus-library-custom-folder::before[\s\S]*?content: none !important/,
   "Folder labels must not show a second decorative arrow beside the functional disclosure control.");
@@ -445,9 +446,9 @@ assert.match(designSystem, /\.nexus-library-folder-row[\s\S]*?flex: 0 0 auto !im
 console.log("NEXUS Library vertical navigation overflow contract: OK");
 
 
-assert.ok(libraryApplication.includes("const previousScrollTop = nav.scrollTop") &&
-  libraryApplication.includes("restoredFocus?.focus({ preventScroll: true })") &&
-  libraryApplication.includes("nav.scrollTop = previousScrollTop"),
+assert.match(explorerTreeRenderer, /const scrollTop = container\.scrollTop/);
+assert.match(explorerTreeRenderer, /target\.focus\(\{ preventScroll: true \}\)/);
+assert.match(explorerTreeRenderer, /container\.scrollTop = scrollTop/,
   "Refreshing the folder tree must preserve its scroll position and restore focus to the same folder control.");
 console.log("NEXUS Library tree navigation continuity contract: OK");
 

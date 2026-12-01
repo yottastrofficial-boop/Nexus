@@ -110,3 +110,43 @@ test("tab groups are cleared when ungrouping or closing leaves a singleton", () 
   manager.close(third.id);
   assert.equal(manager.getTabs().find(tab => tab.id === first.id).groupId, null);
 });
+
+test("history restores complete per-tab state while retaining the legacy location API", () => {
+  const manager = createLibraryTabManager({ folder: "", query: "" });
+  manager.recordNavigation({ folder: "actors" }, { folder: "actors", query: "orc", filters: { kind: "npc" } });
+  manager.recordNavigation({ folder: "items" }, { folder: "items", query: "sword", filters: { rarity: "rare" } });
+  assert.deepEqual(manager.back(), { smartView: "all", folder: "actors", collectionId: "" });
+  assert.deepEqual(manager.getHistoryState(), { folder: "actors", query: "orc", filters: { kind: "npc" } });
+  manager.recordNavigation({ folder: "actors" }, { folder: "actors", query: "goblin", filters: { kind: "monster" } });
+  assert.equal(manager.canForward(), true);
+  assert.deepEqual(manager.getHistoryState(), { folder: "actors", query: "goblin", filters: { kind: "monster" } });
+  assert.deepEqual(manager.forward(), { smartView: "all", folder: "items", collectionId: "" });
+  assert.equal(manager.getHistoryState().query, "sword");
+});
+
+test("collapsed folder state remains independent between Library tabs", () => {
+  const manager = createLibraryTabManager({ folder: "", collapsedFolderIds: ["system"] });
+  const first = manager.getActive();
+  const second = manager.create({ folder: "", collapsedFolderIds: ["campaign"] }, "Outra");
+  manager.setActiveState(second.state);
+  manager.activate(first.id);
+  assert.deepEqual(manager.getActiveState().collapsedFolderIds, ["system"]);
+  manager.activate(second.id);
+  assert.deepEqual(manager.getActiveState().collapsedFolderIds, ["campaign"]);
+});
+
+test("duplicar uma guia preserva histórico sem compartilhar o estado mutável", () => {
+  const manager = createLibraryTabManager({ folder: "actors", query: "orc" });
+  manager.setActiveState({ folder: "items", query: "sword" });
+  assert.equal(manager.getActiveState().query, "sword");
+  manager.recordNavigation({ folder: "items" }, { folder: "items", query: "sword" });
+  const source = manager.getActive();
+  const duplicate = manager.duplicate(source.id);
+  assert.notEqual(duplicate.id, source.id);
+  assert.deepEqual(duplicate.state, source.state);
+  assert.deepEqual(manager.getTabs().map(tab => tab.id), [source.id, duplicate.id]);
+  assert.deepEqual(manager.getHistoryState(), { folder: "items", query: "sword" });
+  manager.setActiveState({ ...duplicate.state, query: "changed" });
+  manager.activate(source.id);
+  assert.equal(manager.getActiveState().query, "sword");
+});
