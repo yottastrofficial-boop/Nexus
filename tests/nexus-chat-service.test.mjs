@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createNexusExpressionEngine } from "../scripts/core/nexus-expression-engine.js";
-import { createNexusChatService } from "../scripts/core/nexus-chat-service.js";
+import { createNexusChatService, normalizeChatLibraryReference } from "../scripts/core/nexus-chat-service.js";
 
 function makeHooks() {
   const listeners = new Map();
@@ -85,4 +85,15 @@ test("Plain-text chat messages escape interpolated document values", async () =>
   } finally {
     globalThis.ChatMessage = original;
   }
+});
+
+
+test("Library live references require stable provider and resource IDs and bounded JSON", () => {
+  assert.deepEqual(normalizeChatLibraryReference({ providerId: "module.test", id: "asset-42", extra: { uuid: "Actor.abc" } }), {
+    providerId: "module.test", id: "asset-42", extra: { uuid: "Actor.abc" }
+  });
+  assert.throws(() => normalizeChatLibraryReference({ providerId: "", id: "x" }), /providerId e id/);
+  assert.throws(() => normalizeChatLibraryReference({ providerId: "module.test", id: "" }), /providerId e id/);
+  assert.throws(() => normalizeChatLibraryReference({ providerId: "module.test", id: "x", payload: "x".repeat(9000) }), /limite/);
+  assert.throws(() => normalizeChatLibraryReference({ providerId: "module.test", id: "x", nested: { constructor: "blocked" } }), /Chave não permitida/);
 });
