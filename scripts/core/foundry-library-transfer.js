@@ -1,6 +1,6 @@
 import { createLibraryShortcut, normalizeLibraryPreferences } from "./library-preferences.js";
 import { buildFoundryLibraryImportPreview, ensureLibraryFolderPath, getFoundryFolderPath } from "./library-import-planning.js";
-import { importManagedLibraryCopy } from "./library-managed-compendia.js";
+import { importManagedLibraryCopy, rollbackManagedLibraryCopy } from "./library-managed-compendia.js";
 
 const SOURCE_ID = "foundry-library-source";
 const DESTINATION_ID = "nexus-library-content";
@@ -237,6 +237,7 @@ async function commitFoundryLibraryImport(preview, items, metadata, {
   const completed = [];
   const failures = [];
   const copiedBySource = new Map();
+  const createdCopies = [];
 
   for (const item of items) {
     let pack = null;
@@ -263,6 +264,7 @@ async function commitFoundryLibraryImport(preview, items, metadata, {
           targetUuid = String(target.uuid ?? pack.getUuid?.(target.id) ?? "");
           targetPack = String(pack.collection);
           copiedBySource.set(String(source.uuid), { document: target, pack });
+          if (!copied.reused) createdCopies.push({ document: target, pack });
         }
       } else {
         const reference = documentBridge.reference(source);
@@ -286,21 +288,37 @@ async function commitFoundryLibraryImport(preview, items, metadata, {
   }
   if (typeof savePreferences !== "function") throw new Error("O salvamento das preferências da Biblioteca não está disponível.");
 
-  await savePreferences(current => {
-    let next = normalizeLibraryPreferences(current);
-    for (const result of completed) {
-      const ensured = ensureLibraryFolderPath(next, result.destinationPath, {
-        createId: () => globalThis.foundry?.utils?.randomID?.(10) ?? "library-folder-" + Date.now()
-      });
-      next = ensured.preferences;
-      next = makeShortcut(next, result.item, result.uuid, ensured.folderId, {
-        documentName: result.document.documentName,
-        type: result.document.type,
-        pack: result.pack
-      });
+  try {
+    await savePreferences(current => {
+      let next = normalizeLibraryPreferences(current);
+      for (const result of completed) {
+        const ensured = ensureLibraryFolderPath(next, result.destinationPath, {
+          createId: () => globalThis.foundry?.utils?.randomID?.(10) ?? "library-folder-" + Date.now()
+        });
+        next = ensured.preferences;
+        next = makeShortcut(next, result.item, result.uuid, ensured.folderId, {
+          documentName: result.document.documentName,
+          type: result.document.type,
+          pack: result.pack
+        });
+      }
+      return next;
+    });
+  } catch (error) {
+    const rollbackFailures = [];
+    for (const copy of createdCopies.reverse()) {
+      try { await rollbackManagedLibraryCopy(copy.document, copy.pack, { gameRef }); }
+      catch (rollbackError) {
+        rollbackFailures.push(String(rollbackError?.message ?? rollbackError));
+      }
     }
-    return next;
-  });
+    const base = "Não foi possível salvar a organização da Biblioteca; as cópias recém-criadas foram removidas quando possível. " +
+      String(error?.message ?? error);
+    if (rollbackFailures.length) {
+      throw new Error(base + " Falha ao remover " + rollbackFailures.length + " cópia(s): " + rollbackFailures.join(" · "));
+    }
+    throw new Error(base);
+  }
 
   return Object.freeze({
     imported: completed.length,
