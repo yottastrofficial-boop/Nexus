@@ -4,7 +4,8 @@
 - Reorganiza a área de operação da Biblioteca: rodapé inferior comum, sem resumo nem botão Nova pasta, com Cancelar antes da ação principal.
 - Ajusta a árvore para alinhamento consistente dos toggles, indentação mais econômica e nomes de pastas alinhados à esquerda.
 - Ajusta a geometria do Grid para evitar sobreposição de cartões ao reduzir a altura da janela e manter espécimes de fonte dentro do cartão.
-- A integração foi feita sobre a main; validação automatizada e pacote são gates do workflow de release.
+- CI: suíte automatizada aprovada; pacote nexus.zip construído e asset verificado pelo workflow oficial.
+- Release oficial: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.177; manifest.json e system.json sincronizados para 1.0.0.177.
 - A validação visual/funcional no Foundry VTT 14.360 permanece manual e não é declarada concluída nesta publicação.
 
 ## 1.0.0.176 — Biblioteca Explorer V2 e Workspace multi-janela
