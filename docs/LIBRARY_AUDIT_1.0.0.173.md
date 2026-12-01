@@ -1,6 +1,6 @@
 # Auditoria crítica da Biblioteca — candidata 1.0.0.173
 
-**Status:** revisão em andamento; não aprovada para merge/publicação.  
+**Status:** refatoração aplicada na candidata; aguardando CI final e teste manual no Foundry VTT 14.360.  
 **Referência:** PR #151, branch `fix/library-full-rework-20261201`.  
 **Base estável:** 1.0.0.172.  
 **Foundry alvo:** V14.360.
@@ -17,17 +17,11 @@ Este documento separa correções já aplicadas, bloqueios comprovados e itens q
 
 ## Bloqueios funcionais comprovados
 
-### P0 — Importação "Copy" não copia
+### P0 — Importação Copy: implementação concluída, validação Foundry pendente
 
-Em `scripts/core/foundry-library-transfer.js`:
+O modo Copy agora importa o documento por `CompendiumCollection#importDocument` para um compêndio gerenciado por tipo, com novo UUID e flag de origem. Reference permanece um atalho UUID ao documento original. Copy exige GM, reusa cópias registradas, mantém o original intacto e tenta remover cópias recém-criadas se o salvamento das preferências falhar. O diálogo oferece os dois modos; arraste rápido continua sendo Reference.
 
-- `readFoundrySource()` valida `copy` e `reference`, mas sobrescreve o modo solicitado com `reference`.
-- `commitFoundryLibraryImport()` resolve o documento de origem e sempre cria um atalho UUID.
-- O resultado reporta `mode: "reference"`.
-
-Portanto, a interface atual diz corretamente que cria vínculos, mas a funcionalidade **Copy** prevista no plano não existe. Isso diverge da solicitação do usuário de importar conteúdo real, não somente atalhos, e do contrato em `docs/LIBRARY_IMPORT_AND_COMPOSITIONS_PLAN.md` (cópia independente em compêndio gerenciado, referência UUID separada).
-
-**Não resolver com uma mudança superficial de string.** É necessário implementar destino persistente gerenciado, permissões GM, preservação dos dados/embedded documents, política de duplicados, rollback/relatório de falhas e testes no Foundry. Até isso existir, Copy deve continuar explicitamente bloqueado em vez de simular sucesso.
+Limitações explícitas: mídia externa permanece no caminho de origem; referências UUID internas podem continuar apontando para documentos originais; rollback é best-effort e não é uma transação multi-documento comprovada. A implementação precisa ser validada no Foundry VTT 14.360 antes de declarar compatibilidade funcional.
 
 ### P0 — Verificação automatizada insuficiente
 
@@ -61,7 +55,7 @@ O documento `Ideias Para Biblioteca.txt` também contém propostas (por exemplo,
 ## Gate de release
 
 A candidata só pode ser considerada pronta após:
-1. Implementação do Copy real e distinção explícita Copy/Reference.
+1. Revisão do Copy/Reference no Foundry real, incluindo compêndio gerenciado, deduplicação, permissões e rollback.
 2. Refatoração das responsabilidades de alto risco e consolidação do layout CSS.
 3. CI e pacote executados no HEAD final.
 4. Teste manual em Foundry V14.360: árvore, Grid/Lista, Inspector, footer, tabs/detach, drag/drop entre janelas, mover recursos, importação Copy/Reference, duplicados, permissões e persistência.
