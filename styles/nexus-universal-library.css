@@ -4312,11 +4312,7 @@ html.nexus-design-system .nexus-library-application .nexus-library-folder-row > 
 html.nexus-design-system .nexus-library-application .nexus-library-folder-row > .nexus-library-custom-folder > span { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html.nexus-design-system .nexus-library-application .nexus-library-breadcrumb { max-width: none !important; flex: 0 0 auto; overflow: visible !important; text-overflow: clip !important; }
 html.nexus-design-system .nexus-library-application .nexus-library-breadcrumb > span { overflow: visible !important; text-overflow: clip !important; white-space: nowrap; }
-html.nexus-design-system .nexus-library-application .nexus-library-search-wrap { box-sizing: border-box !important; border: 1px solid var(--nexus-panel-border, #40546b) !important; box-shadow: none !important; outline: none !important; }
-html.nexus-design-system .nexus-library-application .nexus-library-search-wrap:focus-within { border-color: var(--nexus-highlight-color, #78b7e8) !important; box-shadow: 0 0 0 1px color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 22%, transparent) !important; }
-html.nexus-design-system .nexus-library-application .nexus-library-search-wrap > input.nexus-library-search { min-width: 0 !important; width: 100% !important; box-sizing: border-box !important; border: 0 !important; outline: 0 !important; box-shadow: none !important; background: transparent !important; appearance: none !important; -webkit-appearance: none !important; }
-html.nexus-design-system .nexus-library-application .nexus-library-search-wrap > input.nexus-library-search::-webkit-search-decoration,
-html.nexus-design-system .nexus-library-application .nexus-library-search-wrap > input.nexus-library-search::-webkit-search-cancel-button { display: none; }
+
 html.nexus-design-system .nexus-library-application .nexus-library-tab[data-library-tab-group] .nexus-library-tab-label { border-bottom-color: var(--nexus-highlight-color, #78b7e8) !important; box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 55%, transparent); }
 html.nexus-design-system .nexus-library-application .nexus-library-tab.is-dragging { opacity: .45; }
 @media(max-width:900px) {
