@@ -11,9 +11,9 @@ export function getCanvasPointerPosition(event, canvas, layoutWidth = 800, layou
   const displayScaleY = rect.height / offsetHeight;
   const contentWidth = Math.max(1, Number(canvas.clientWidth) || offsetWidth);
   const contentHeight = Math.max(1, Number(canvas.clientHeight) || offsetHeight);
-  const x = (Number(event?.clientX ?? rect.left) - rect.left - (Number(canvas.clientLeft) || 0) * displayScaleX) *
+  const x = ((Number(event?.clientX ?? rect.left) - rect.left) / displayScaleX - (Number(canvas.clientLeft) || 0)) *
     (Math.max(1, Number(layoutWidth) || 800) / contentWidth);
-  const y = (Number(event?.clientY ?? rect.top) - rect.top - (Number(canvas.clientTop) || 0) * displayScaleY) *
+  const y = ((Number(event?.clientY ?? rect.top) - rect.top) / displayScaleY - (Number(canvas.clientTop) || 0)) *
     (Math.max(1, Number(layoutHeight) || 800) / contentHeight);
   return {
     x: Math.max(0, Math.min(Math.max(1, Number(layoutWidth) || 800), x)),
