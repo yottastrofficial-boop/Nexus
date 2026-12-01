@@ -93,3 +93,20 @@ test("tabs can be grouped, ungrouped and reordered without losing their state", 
   assert.equal(manager.getTabs()[0].id, third.id);
   assert.equal(manager.getTabState(first.id).folder, "root");
 });
+
+
+test("tabs podem ser agrupadas e desagrupadas sem perder o estado individual", () => {
+  let id = 0;
+  const manager = createLibraryTabManager({ folder: "actors" }, { createId: () => "tab-" + (++id) });
+  const first = manager.getActive();
+  const second = manager.create({ folder: "items" }, "Itens");
+  const third = manager.create({ folder: "media" }, "Mídia");
+  const group = manager.groupTabs(first.id, second.id);
+  assert.ok(group);
+  manager.groupTabs(third.id, first.id);
+  assert.ok(manager.getTabs().every(tab => tab.groupId === group));
+  assert.equal(manager.ungroupTab(second.id), true);
+  assert.equal(manager.getTabs().find(tab => tab.id === second.id).groupId, null);
+  assert.equal(manager.getTabState(first.id).folder, "actors");
+  assert.equal(manager.getTabState(third.id).folder, "media");
+});

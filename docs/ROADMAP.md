@@ -1,3 +1,14 @@
+## 1.0.0.172 — Correções de interação da Biblioteca e ficha (em preparação)
+
+- Menus contextuais completos e posicionados dentro do viewport, com rolagem para listas longas.
+- Rodapé de operação integrado a toda a largura da Biblioteca, sem resumo nem botão de nova pasta; Salvar/Mover acima e Cancelar abaixo.
+- Abas destacáveis em janelas separadas, com eventos de drag isolados do movimento da janela; transferência de recursos entre janelas por arraste.
+- Árvore de pastas com espaçamento equilibrado e indentação limitada.
+- Remoção de confirmações redundantes de exclusão da Biblioteca.
+- Preview de arraste da Biblioteca para a ficha alinhado à posição lógica de inserção.
+- Barras de recurso reduzidas para 100 × 20 px, sem fração numérica, com migração dos tamanhos padrão antigos.
+- Publicação condicionada à CI, validação do pacote, ZIP e asset oficial; teste funcional no Foundry VTT 14.360 permanece manual.
+
 ## 1.0.0.171 — Biblioteca integrada, Estúdio e Canvas (publicada)
 
 - Operações de salvar/mover integradas ao rodapé da Biblioteca original; seleção de pasta atualiza o destino real.

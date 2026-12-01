@@ -1,3 +1,16 @@
+## 1.0.0.172 — Biblioteca, abas e barras de recurso
+
+- Corrige o posicionamento dos menus contextuais e submenus: ações permanecem acessíveis com rolagem, sem serem cortadas pelo limite inferior da tela.
+- Completa os menus contextuais de pastas no Grid e de áreas vazias, incluindo ações de organização e criação.
+- Faz o rodapé de salvar/mover ocupar toda a largura inferior da Biblioteca, sem resumo nem botão de criar pasta; ação principal fica acima e Cancelar abaixo.
+- Isola os gestos das abas da alça de arraste da janela, adiciona ação visível para destacar uma aba em uma nova janela e mantém o estado da aba independente.
+- Permite arrastar recursos entre janelas da Biblioteca para movê-los à pasta de destino, incluindo atalhos.
+- Remove o highlight arredondado das abas e melhora espaçamento/indentação da árvore de pastas, com indentação limitada para níveis profundos.
+- Remove confirmações redundantes ao excluir pastas, atalhos e recursos da organização da Biblioteca; documentos externos continuam sendo ocultados/removidos da organização, não apagados.
+- Usa a mesma coordenada lógica para preview de arraste e inserção na ficha, compensando bordas e escala CSS.
+- Simplifica barras de recurso para o indicador visual, sem fração numérica; define rótulo “Barra”, tamanho padrão 100 × 20 px e migra dimensões padrão antigas preservando tamanhos personalizados.
+- Adiciona contratos de regressão para menus, abas, transferências, geometria do preview e barras compactas. Teste visual/funcional no Foundry VTT 14.360 continua manual.
+
 ## 1.0.0.171 — Biblioteca integrada, aparência e precisão do Canvas
 
 - Unifica o navegador de destino e o salvamento na Biblioteca original: a operação passa a aparecer em um rodapé integrado, mantendo a mesma árvore, grid/lista, pesquisa, Inspector e navegação.

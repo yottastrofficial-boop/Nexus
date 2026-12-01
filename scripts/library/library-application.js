@@ -36,6 +36,18 @@ export function getLibraryMenuFocusIndex(key, currentIndex, count) {
   return getUniversalMenuFocusIndex(key, currentIndex, count);
 }
 
+export function normalizeLibraryResourceDropPayload(payload) {
+  const entries = Array.isArray(payload?.resources) && payload.resources.length ? payload.resources : [payload];
+  if (!entries.length || entries.length > 20) throw new Error("A transferência deve conter de 1 a 20 recursos.");
+  return entries.map(entry => {
+    if (entry?.shortcutId) return { shortcutId: String(entry.shortcutId) };
+    const collection = String(entry?.collection ?? "");
+    const entryId = String(entry?.entryId ?? "");
+    if (!collection || !entryId) throw new Error("O recurso arrastado não contém uma referência de Biblioteca válida.");
+    return { collection, entryId };
+  });
+}
+
 let activeLibraryContextMenuCleanup = null;
 
 const showLibraryContextMenu = (event, items) => {
@@ -152,7 +164,8 @@ export function createLibraryApplicationClass({
     };
 
     constructor(options = {}) {
-      super({ id: "nexus-library", ...options });
+      const { libraryInitialState, libraryInitialTitle, ...applicationOptions } = options;
+      super({ id: "nexus-library", ...applicationOptions });
       this._registry = registry;
       this._getPreferences = getPreferences;
       this._savePreferences = savePreferences;
@@ -168,11 +181,13 @@ export function createLibraryApplicationClass({
         compendiumIds: [],
         viewMode: "grid",
         cardSize: "medium",
-        sortMode: "name-asc"
+        sortMode: "name-asc",
+        ...(libraryInitialState && typeof libraryInitialState === "object" ? libraryInitialState : {})
       };
       this._tabManager = createLibraryTabManager(this._state, {
         createId: () => globalThis.foundry?.utils?.randomID?.(8) ?? "library-tab-" + Date.now()
       });
+      if (libraryInitialTitle) this._tabManager.renameActive(libraryInitialTitle);
       this._state = this._tabManager.getActiveState();
       this._explorer = null;
       this._context = {};
@@ -182,6 +197,7 @@ export function createLibraryApplicationClass({
       this._libraryOperation = null;
       this._operationFooterController = null;
       this._librarySelectedFolderId = "";
+      this._libraryInstanceId = globalThis.foundry?.utils?.randomID?.(8) ?? "library-" + Date.now();
     }
 
     setContext(context = {}) {
@@ -237,6 +253,37 @@ export function createLibraryApplicationClass({
       this.element?.classList.remove("has-library-operation");
       op.resolve(value ?? null);
     }
+    async _detachLibraryTabToWindow(tabId) {
+      const tab = this._tabManager.getTabs().find(item => item.id === tabId);
+      if (this._tabManager.getActive()?.id === tabId) this._tabManager.setActiveState(this._state);
+      const state = this._tabManager.getTabState(tabId);
+      if (!tab || !state) return false;
+      const position = this.position ?? this.options?.position ?? {};
+      const newWindow = new this.constructor({
+        id: "nexus-library-" + (globalThis.foundry?.utils?.randomID?.(8) ?? Date.now()),
+        libraryInitialState: state,
+        libraryInitialTitle: tab.title,
+        position: {
+          left: Math.max(12, Number(position.left ?? 80) + 28),
+          top: Math.max(12, Number(position.top ?? 80) + 28),
+          width: 900,
+          height: 600
+        }
+      });
+      try {
+        await newWindow.render({ force: true });
+        newWindow.bringToFront?.();
+      } catch (error) {
+        globalThis.ui?.notifications?.warn?.("Não foi possível abrir a aba em outra janela: " + String(error?.message ?? error));
+        return false;
+      }
+      this._tabManager.setActiveState(this._state);
+      const next = this._tabManager.close(tabId);
+      this._state = next.state;
+      await this.render({ force: true });
+      return true;
+    }
+
     _renderLibraryOperation() {
       const op = this._libraryOperation;
       const footer = this.element?.querySelector("[data-library-operation-footer]");
@@ -251,35 +298,16 @@ export function createLibraryApplicationClass({
       const folders = preferences.folders.filter(folder => !folder.collection);
       const validIds = new Set(folders.map(folder => folder.id));
       if (!validIds.has(op.selected)) op.selected = this._state.folder || "";
-      const path = op.selected ? "Biblioteca / " + getLibraryFolderPath(preferences, op.selected) : "Biblioteca";
       const save = op.type === "save";
       const items = Array.isArray(op.payload?.items) ? op.payload.items : [];
-      const kinds = [...new Set(items.map(item => item?.kind === "group" ? "Grupo" : "Componente"))];
       const nameWrap = footer.querySelector("[data-op-name-wrap]");
       if (nameWrap) nameWrap.hidden = !save;
       const nameInput = footer.querySelector("[data-operation-name]");
       if (nameInput) nameInput.value = op.name || (items.length === 1 ? String(items[0]?.entry?.label ?? items[0]?.entry?.name ?? "") : "Seleção da ficha");
-      const pathNode = footer.querySelector("[data-op-selected-path]");
-      if (pathNode) { pathNode.textContent = path; pathNode.title = path; }
-      const typeNode = footer.querySelector("[data-op-type]");
-      if (typeNode) typeNode.textContent = save ? (kinds.join(" + ") || "Recurso") + " · " + items.length + " recurso(s)" : "Destino da operação";
       const confirm = footer.querySelector("[data-op-confirm]");
       if (confirm) confirm.textContent = save ? "Salvar" : "Mover";
       nameInput?.addEventListener("input", () => { op.name = nameInput.value; }, { signal });
       footer.querySelector("[data-op-cancel]")?.addEventListener("click", () => this._finishLibraryOperation(null), { signal });
-      footer.querySelector("[data-op-new-folder]")?.addEventListener("click", async () => {
-        try {
-          const result = await promptLibraryValue("Nova pasta de destino", [{ name: "name", label: "Nome da pasta", maxLength: 80 }]);
-          const name = String(result?.name ?? "").trim();
-          if (!name) return;
-          const id = globalThis.foundry?.utils?.randomID?.(10) ?? "folder-" + Date.now();
-          await this._savePreferences(current => createLibraryFolder(current, { id, name, parentId: op.selected || "" }).preferences);
-          this._state.folder = id;
-          op.selected = id;
-          await this.render({ force: true });
-          this._renderLibraryOperation();
-        } catch (error) { globalThis.ui?.notifications?.warn?.("Não foi possível criar a pasta: " + String(error?.message ?? error)); }
-      }, { signal });
       confirm?.addEventListener("click", async () => {
         if (!save) { this._finishLibraryOperation(op.selected || ""); return; }
         const name = String(nameInput?.value ?? "").trim();
@@ -371,6 +399,24 @@ export function createLibraryApplicationClass({
         this._librarySelectedFolderId = folderId;
         updateCommandbar();
         this._closeLibraryContextMenu?.();
+        const deleteFolder = async () => {
+          let descendants = new Set([folderId]);
+          await savePreferences(current => {
+            const latest = normalizeLibraryPreferences(current);
+            descendants = new Set([folderId]);
+            let changed = true;
+            while (changed) {
+              changed = false;
+              for (const item of latest.folders) if (item.parentId && descendants.has(item.parentId) && !descendants.has(item.id)) { descendants.add(item.id); changed = true; }
+            }
+            return removeLibraryFolder(latest, folderId, { allowDefault: true });
+          });
+          if (descendants.has(this._state.folder)) this._state.folder = "";
+          this._tabManager.clearFolderReferences(descendants);
+          this._librarySelectedFolderId = "";
+          refreshFolders(); refreshCollections(); refreshShortcuts();
+          await render(); updateCommandbar();
+        };
         this._closeLibraryContextMenu = showLibraryContextMenu(contextEvent, [
           { label: "Abrir pasta", action: async () => {
             this._state.smartView = "all"; this._state.collectionId = ""; this._state.folder = folderId;
@@ -380,27 +426,72 @@ export function createLibraryApplicationClass({
             await render(); this._renderLibraryOperation();
           }},
           { label: "Copiar caminho", action: () => copyLibraryText(getLibraryFolderPath(this._getPreferences(), folderId)) },
-          { separator: true },
-          { label: "Excluir pasta", danger: true, action: async () => {
-            const accepted = await confirmLibraryAction("Excluir pasta", "<p>Excluir a pasta e suas subpastas padrão? Recursos pessoais serão preservados e movidos para o nível superior disponível.</p>");
-            if (!accepted) return;
-            let descendants = new Set([folderId]);
-            await savePreferences(current => {
-              const latest = normalizeLibraryPreferences(current);
-              descendants = new Set([folderId]);
-              let changed = true;
-              while (changed) {
-                changed = false;
-                for (const item of latest.folders) if (item.parentId && descendants.has(item.parentId) && !descendants.has(item.id)) { descendants.add(item.id); changed = true; }
-              }
-              return removeLibraryFolder(latest, folderId, { allowDefault: true });
-            });
-            if (descendants.has(this._state.folder)) this._state.folder = "";
-            this._tabManager.clearFolderReferences(descendants);
-            this._librarySelectedFolderId = "";
-            refreshFolders(); refreshCollections(); refreshShortcuts();
-            await render(); updateCommandbar();
+          { label: "Enviar para…", disabled: folder.isDefault, action: async () => {
+            const destinationId = await this.openOperation({ type: "move", initialFolderId: folder.parentId || "" });
+            if (destinationId === null) return;
+            await savePreferences(current => moveLibraryFolder(current, folderId, destinationId));
+            refreshFolders(); await render();
           }},
+          { label: "Novo", children: [
+            { label: "Subpasta", action: async () => {
+              const result = await promptLibraryValue("Nova subpasta", [{ name: "name", label: "Nome da pasta", maxLength: 80 }]);
+              const name = String(result?.name ?? "").trim();
+              if (!name) return;
+              await savePreferences(current => createLibraryFolder(current, { id: globalThis.foundry?.utils?.randomID?.(10), name, collection: folder.collection, parentId: folderId }).preferences);
+              this._collapsedLibraryFolders.delete(folderId);
+              await savePreferences(current => setLibraryFolderCollapsed(current, folderId, false));
+              refreshFolders(); await render();
+            }},
+            { label: "Componente", action: async () => {
+              this._state.smartView = "all"; this._state.collectionId = ""; this._state.folder = folderId;
+              refreshFolders(); await render();
+              root.querySelector("[data-library-new-action='component']")?.click();
+            }}
+          ]},
+          { label: "Recortar", disabled: folder.isDefault, action: () => { this._libraryClipboard = { type: "folder", folderId, mode: "move" }; updateCommandbar(); } },
+          { label: "Copiar", disabled: folder.isDefault, action: () => { this._libraryClipboard = { type: "folder", folderId, mode: "copy" }; updateCommandbar(); } },
+          { label: "Colar dentro", disabled: !this._libraryClipboard, action: () => pasteClipboardInto(folderId) },
+          { label: "Renomear", disabled: folder.isDefault, action: async () => {
+            const result = await promptLibraryValue("Renomear pasta", [{ name: "name", label: "Novo nome", value: folder.name, maxLength: 80 }]);
+            const name = String(result?.name ?? "").trim();
+            if (!name) return;
+            await savePreferences(current => renameLibraryFolder(current, folderId, name));
+            refreshFolders(); await render();
+          }},
+          { label: "Duplicar pasta", disabled: folder.isDefault, action: async () => {
+            await savePreferences(current => duplicateLibraryFolderTree(current, folderId, {
+              parentId: folder.parentId || "",
+              idPrefix: "copy-" + (globalThis.foundry?.utils?.randomID?.(4) ?? "folder")
+            }).preferences);
+            refreshFolders(); await render();
+          }},
+          { label: "Personalizar aparência", action: async () => {
+            const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
+            if (typeof DialogV2?.input !== "function") return;
+            const options = Object.entries(LIBRARY_FOLDER_ICON_LABELS).map(([value, label]) =>
+              '<option value="' + value + '"' + (value === (folder.appearance?.icon ?? "folder") ? " selected" : "") + '>' + label + '</option>'
+            ).join("");
+            const result = await DialogV2.input({
+              window: { title: "Personalizar pasta" },
+              content: '<label class="nexus-library-dialog-field">Cor <input type="color" name="color" value="' + (folder.appearance?.color ?? "#64748b") + '"></label>' +
+                '<label class="nexus-library-dialog-field">Ícone <select name="icon">' + options + '</select></label>',
+              ok: { label: "Salvar" },
+              rejectClose: false
+            });
+            if (!result) return;
+            await savePreferences(current => updateLibraryFolderAppearance(current, folderId, result));
+            refreshFolders();
+          }},
+          { label: "Restaurar aparência padrão", disabled: !folder.appearance, action: async () => {
+            await savePreferences(current => resetLibraryFolderAppearance(current, folderId));
+            refreshFolders();
+          }},
+          { label: "Mover para raiz", disabled: folder.isDefault, action: async () => {
+            await savePreferences(current => moveLibraryFolder(current, folderId, ""));
+            refreshFolders(); await render();
+          }},
+          { label: "Excluir", danger: true, action: deleteFolder },
+          { separator: true },
           { label: "Propriedades", action: () => showLibraryProperties("Propriedades da pasta", [
             ["Nome", folder.name], ["Caminho", getLibraryFolderPath(this._getPreferences(), folderId)],
             ["Pasta padrão", folder.isDefault ? "Sim" : "Não"],
@@ -547,6 +638,7 @@ export function createLibraryApplicationClass({
           row.className = "nexus-library-folder-row";
           row.dataset.libraryFolderDrop = folder.id;
           row.dataset.depth = String(Math.min(depth, 8));
+          row.style.setProperty("--nexus-library-folder-indent", Math.min(depth, 5) * 9 + "px");
           row.draggable = true;
           const toggle = document.createElement("button");
           toggle.type = "button";
@@ -614,6 +706,63 @@ export function createLibraryApplicationClass({
         }
       };
       refreshShortcuts();
+
+      const refreshAfterLibraryTransfer = event => {
+        if (event.detail?.sourceId === this._libraryInstanceId) return;
+        refreshFolders(); refreshCollections(); refreshShortcuts();
+        void render().then(updateCommandbar).catch(error =>
+          globalThis.ui?.notifications?.warn?.("Não foi possível atualizar a Biblioteca após uma transferência: " + String(error?.message ?? error))
+        );
+      };
+      globalThis.window?.addEventListener("nexus-library-resource-transfer", refreshAfterLibraryTransfer);
+      this._libraryUiController.signal.addEventListener("abort", () =>
+        globalThis.window?.removeEventListener("nexus-library-resource-transfer", refreshAfterLibraryTransfer), { once: true });
+
+      // Recebe recursos arrastados entre janelas da Biblioteca. Como o catálogo
+      // é compartilhado, a transferência altera a pasta/atalho de destino, não duplica
+      // o documento original.
+      root.addEventListener("dragover", event => {
+        if (!Array.from(event.dataTransfer?.types ?? []).includes("application/x-nexus-library-resource")) return;
+        const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+        if (!target || !(resourceContainer?.contains(target) || folderNav?.contains(target))) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+      });
+      root.addEventListener("drop", async event => {
+        if (!Array.from(event.dataTransfer?.types ?? []).includes("application/x-nexus-library-resource")) return;
+        const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+        if (!target || !(resourceContainer?.contains(target) || folderNav?.contains(target))) return;
+        const raw = event.dataTransfer?.getData("application/x-nexus-library-resource");
+        if (!raw || raw.length > 1048576) return;
+        event.preventDefault();
+        event.stopPropagation();
+        try {
+          const entries = normalizeLibraryResourceDropPayload(JSON.parse(raw));
+          const folderRow = target.closest("[data-library-folder-drop], [data-library-folder-entry]");
+          const targetFolderId = folderRow?.dataset.libraryFolderDrop ?? folderRow?.dataset.libraryFolderEntry ?? this._state.folder ?? "";
+          await savePreferences(current => {
+            let next = normalizeLibraryPreferences(current);
+            for (const entry of entries) {
+              if (entry.shortcutId) {
+                next = moveLibraryShortcut(next, entry.shortcutId, targetFolderId);
+                continue;
+              }
+              next = assignLibraryEntryFolder(next, entry.collection, entry.entryId, targetFolderId);
+            }
+            return next;
+          });
+          globalThis.window?.dispatchEvent(new CustomEvent("nexus-library-resource-transfer", {
+            detail: { sourceId: this._libraryInstanceId, targetFolderId, count: entries.length }
+          }));
+          refreshFolders(); refreshCollections(); refreshShortcuts();
+          await render();
+          updateCommandbar();
+          notify("info", entries.length + " recurso(s) transferido(s) para a pasta selecionada.");
+        } catch (error) {
+          notify("warn", "Não foi possível transferir os recursos entre janelas: " + String(error?.message ?? error));
+        }
+      });
 
       // Documentos nativos arrastados do Foundry entram como atalhos UUID;
       // o documento original nunca é copiado nem alterado.
@@ -724,6 +873,11 @@ export function createLibraryApplicationClass({
       const appRoot = root.closest(".nexus-library-application") ?? root;
       const nativeHeader = this.window?.header ?? appRoot.querySelector(".window-header");
       const tabStrip = root.querySelector("[data-library-tabs]");
+      if (tabStrip) {
+        for (const eventName of ["pointerdown", "mousedown", "touchstart"]) {
+          tabStrip.addEventListener(eventName, event => event.stopPropagation());
+        }
+      }
       if (nativeHeader && tabStrip && !nativeHeader.contains(tabStrip)) {
         nativeHeader.classList.add("nexus-library-native-header");
         tabStrip.classList.add("nexus-library-native-tabs");
@@ -858,24 +1012,55 @@ export function createLibraryApplicationClass({
           if (tab.groupId) item.dataset.libraryTabGroup = tab.groupId;
           item.draggable = true;
           item.setAttribute("role", "presentation");
+          // The tab strip is mounted inside Foundry's native title bar. Stop
+          // pointer events here so they never initiate window dragging.
+          for (const eventName of ["pointerdown", "mousedown", "touchstart"]) {
+            item.addEventListener(eventName, event => event.stopPropagation());
+          }
           item.addEventListener("dragstart", event => {
-            if (event.target?.closest?.(".nexus-library-tab-close")) { event.preventDefault(); return; }
+            event.stopPropagation();
+            if (event.target?.closest?.(".nexus-library-tab-close, .nexus-library-tab-detach")) { event.preventDefault(); return; }
             event.dataTransfer?.setData("application/x-nexus-library-tab", tab.id);
-            if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
+            if (event.dataTransfer) {
+              event.dataTransfer.effectAllowed = "move";
+              try { event.dataTransfer.setDragImage(item, 18, 16); } catch {}
+            }
             item.classList.add("is-dragging");
           });
-          item.addEventListener("dragend", () => item.classList.remove("is-dragging"));
+          item.addEventListener("dragend", event => {
+            event.stopPropagation();
+            item.classList.remove("is-dragging");
+            tabStrip.classList.remove("is-tab-dragging");
+            const bounds = appRoot.getBoundingClientRect();
+            const outside = (event.clientX || event.clientY) &&
+              (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom);
+            if (outside) void this._detachLibraryTabToWindow(tab.id);
+          });
           item.addEventListener("dragover", event => {
             const types = Array.from(event.dataTransfer?.types ?? []);
-            if (types.includes("application/x-nexus-library-tab")) event.preventDefault();
+            if (types.includes("application/x-nexus-library-tab")) {
+              event.preventDefault();
+              event.stopPropagation();
+            }
           });
           item.addEventListener("drop", event => {
+            event.stopPropagation();
             const sourceId = event.dataTransfer?.getData("application/x-nexus-library-tab");
             if (!sourceId || sourceId === tab.id) return;
             event.preventDefault();
             if (event.shiftKey) this._tabManager.ungroupTab(sourceId);
             else this._tabManager.groupTabs(sourceId, tab.id);
             renderTabs();
+          });
+          item.addEventListener("contextmenu", event => {
+            event.preventDefault();
+            event.stopPropagation();
+            this._closeLibraryContextMenu?.();
+            const menuItems = [
+              { label: "Desvincular em nova janela", action: () => this._detachLibraryTabToWindow(tab.id) },
+              { label: "Desagrupar", disabled: !tab.groupId, action: () => { this._tabManager.ungroupTab(tab.id); renderTabs(); } }
+            ];
+            this._closeLibraryContextMenu = showLibraryContextMenu(event, menuItems);
           });
           const label = document.createElement("button");
           label.type = "button";
@@ -894,6 +1079,17 @@ export function createLibraryApplicationClass({
             refreshFolders(); refreshCollections(); refreshShortcuts();
             await render();
           });
+          const detach = document.createElement("button");
+          detach.type = "button";
+          detach.className = "nexus-library-tab-detach";
+          detach.setAttribute("aria-label", "Desvincular aba " + tab.title + " em nova janela");
+          detach.title = "Desvincular em nova janela";
+          detach.innerHTML = '<i class="fa-solid fa-up-right-from-square" aria-hidden="true"></i>';
+          detach.addEventListener("click", async event => {
+            event.preventDefault();
+            event.stopPropagation();
+            await this._detachLibraryTabToWindow(tab.id);
+          });
           const close = document.createElement("button");
           close.type = "button";
           close.className = "nexus-library-tab-close";
@@ -909,7 +1105,7 @@ export function createLibraryApplicationClass({
             refreshFolders(); refreshCollections(); refreshShortcuts();
             await render();
           });
-          item.append(label, close);
+          item.append(label, detach, close);
           tabStrip.append(item);
         }
         const add = document.createElement("button");
@@ -1095,11 +1291,7 @@ export function createLibraryApplicationClass({
         const shortcutId = String(event.detail?.shortcutId ?? "");
         if (!shortcutId) return;
         try {
-          const accepted = await confirmLibraryAction(
-            "Excluir atalho",
-            "<p>Remover este atalho da Biblioteca? O recurso original será mantido.</p>"
-          );
-          if (!accepted) return;
+          // Remove apenas o atalho; o recurso original permanece intacto.
           await savePreferences(current => removeLibraryShortcut(current, shortcutId));
           refreshShortcuts();
           await render();
@@ -1666,8 +1858,7 @@ export function createLibraryApplicationClass({
             refreshFolders(); await render();
           }},
           { label: "Excluir", danger: true, action: async () => {
-            const accepted = await confirmLibraryAction("Excluir pasta", "<p>A pasta e suas subpastas serão removidas da organização. Os recursos continuarão na Biblioteca, sem serem apagados.</p>" + (folder.isDefault ? "<p><strong>Atenção:</strong> esta é uma pasta padrão importante do NEXUS. Ela poderá ser restaurada em Verificar integridade; confirme apenas se deseja removê-la agora.</p>" : ""));
-            if (!accepted) return;
+            // Excluir a pasta é imediato; recursos e documentos continuam preservados.
             let descendants = new Set([folderId]);
             await savePreferences(current => {
               const latest = normalizeLibraryPreferences(current);
@@ -1812,12 +2003,20 @@ export function createLibraryApplicationClass({
           const currentFolder = normalizeLibraryPreferences(this._getPreferences()).folders.find(item => item.id === this._state.folder);
           this._closeLibraryContextMenu = showLibraryContextMenu(event, [
             { label: "Novo", children: [
-              { label: "Pasta", action: async () => root.querySelector("[data-library-create-folder]")?.click() },
-              { label: "Card", action: async () => root.querySelector("[data-library-new-action='component']")?.click() }
+              { label: "Pasta", action: () => root.querySelector("[data-library-create-folder]")?.click() },
+              { label: "Componente", action: () => root.querySelector("[data-library-new-action='component']")?.click() },
+              { label: "Layout", action: () => root.querySelector("[data-library-new-action='layout']")?.click() },
+              { label: "Composição", action: () => root.querySelector("[data-library-new-action='composition']")?.click() }
+            ]},
+            { label: "Importar", children: [
+              { label: "Asset", action: () => root.querySelector("[data-library-new-action='asset']")?.click() },
+              { label: "Pasta ou compêndio", action: () => root.querySelector("[data-library-new-action='foundry-import']")?.click() },
+              { label: "Atalho", action: () => root.querySelector("[data-library-new-action='shortcut']")?.click() }
             ]},
             { label: "Colar", disabled: !this._libraryClipboard, action: () => pasteClipboardInto(this._state.folder || "") },
             { separator: true },
-            { label: "Verificar integridade", action: checkLibraryIntegrity },
+            { label: "Atualizar", action: async () => { refreshFolders(); refreshCollections(); refreshShortcuts(); await render(); } },
+            { label: "Verificar integridade / restaurar pastas padrão", action: checkLibraryIntegrity },
             { label: "Propriedades", action: () => showLibraryProperties("Propriedades da pasta", [
               ["Nome", currentFolder?.name ?? "Biblioteca"],
               ["Caminho", currentFolder ? getLibraryFolderPath(this._getPreferences(), currentFolder.id) : "Biblioteca (raiz)"],
@@ -2126,12 +2325,7 @@ export function createLibraryApplicationClass({
               notify("warn", "Não foi possível identificar itens selecionados para remover.");
               return;
             }
-            const accepted = await confirmLibraryAction(
-              "Excluir ou remover itens selecionados",
-              "<p>Excluir definitivamente " + deletable.length + " recurso(s) pessoal(is) e remover " + (shortcutEntries.length + removableFromLibrary.length) + " item(ns) da organização da Biblioteca?</p>" +
-                "<p>Itens padrão, de módulos e do Foundry serão apenas ocultados da Biblioteca. Os arquivos e documentos originais não serão apagados e poderão ser restaurados em Verificar integridade.</p>"
-            );
-            if (!accepted) return;
+            // Excluir/remover é imediato. Documentos externos são ocultados, não apagados.
             const deletedKeys = [];
             const hiddenKeys = removableFromLibrary.map(entry => getLibraryCatalogResourceKey(entry.resource));
             const failed = [];
@@ -2155,8 +2349,7 @@ export function createLibraryApplicationClass({
           } else if ((this._librarySelectedFolderId || this._state.folder) && !selectedResourceCard()) {
             const folderId = this._librarySelectedFolderId || this._state.folder;
             const currentFolder = normalizeLibraryPreferences(this._getPreferences()).folders.find(item => item.id === folderId);
-            const accepted = await confirmLibraryAction("Excluir pasta", "<p>A pasta e suas subpastas serão removidas da organização. Os recursos continuarão na Biblioteca.</p>" + (currentFolder?.isDefault ? "<p><strong>Atenção:</strong> esta é uma pasta padrão importante do NEXUS. Ela poderá ser restaurada em Verificar integridade.</p>" : ""));
-            if (!accepted) return;
+            // Excluir a pasta é imediato; recursos e documentos continuam preservados.
             let descendants = new Set([folderId]);
             await savePreferences(current => {
               const latest = normalizeLibraryPreferences(current);

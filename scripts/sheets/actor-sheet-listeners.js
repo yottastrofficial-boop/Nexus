@@ -1,4 +1,5 @@
 import { validateGroupParent } from "../core/group-hierarchy.js";
+import { getCanvasPointerPosition } from "../core/canvas-geometry.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { writeNexusLibraryCollection, updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryDefinition, createLibraryComponentInstance, planLibraryDefinitionUpdate } from "../core/library-models.js";
@@ -287,9 +288,10 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
           preview.setAttribute("aria-hidden", "true");
           canvas.append(preview);
         }
-        const rect = canvas.getBoundingClientRect();
-        preview.style.left = Math.max(0, event.clientX - rect.left) + "px";
-        preview.style.top = Math.max(0, event.clientY - rect.top) + "px";
+        const layout = sheet._currentLayout ?? {};
+        const position = getCanvasPointerPosition(event, canvas, Number(layout.width) || 800, Number(layout.height) || 800);
+        preview.style.left = position.x + "px";
+        preview.style.top = position.y + "px";
         preview.textContent = types.includes("application/x-nexus-library-resource")
           ? "Soltar para inserir na ficha"
           : "Soltar documento aqui";
@@ -330,14 +332,8 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         canvas.classList.remove("nexus-library-drop-target");
         removeDropPreview(canvas);
         try {
-          const rect = canvas.getBoundingClientRect();
           const layout = sheet._currentLayout ?? {};
-          const scaleX = rect.width > 0 ? Number(layout.width || 800) / rect.width : 1;
-          const scaleY = rect.height > 0 ? Number(layout.height || 800) / rect.height : 1;
-          const basePosition = {
-            x: Math.max(0, (event.clientX - rect.left) * scaleX),
-            y: Math.max(0, (event.clientY - rect.top) * scaleY)
-          };
+          const basePosition = getCanvasPointerPosition(event, canvas, Number(layout.width) || 800, Number(layout.height) || 800);
           let entries = [];
           if (hasLibraryPayload) {
             const raw = event.dataTransfer.getData("application/x-nexus-library-resource");
