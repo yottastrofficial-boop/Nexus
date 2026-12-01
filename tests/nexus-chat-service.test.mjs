@@ -1,0 +1,62 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createNexusExpressionEngine } from "../scripts/core/nexus-expression-engine.js";
+import { createNexusChatService } from "../scripts/core/nexus-chat-service.js";
+
+function makeHooks() {
+  const listeners = new Map();
+  return {
+    on(name, fn) { const id = Symbol(name); (listeners.get(name) ?? listeners.set(name, []).get(name)).set(id, fn); return id; },
+    off(name, id) { listeners.get(name)?.delete(id); },
+    emit(name, ...args) { for (const fn of listeners.get(name)?.values() ?? []) fn(...args); }
+  };
+}
+
+test("Chat bridge sends template content through native ChatMessage and stores mode", async () => {
+  const original = globalThis.ChatMessage;
+  const originalConst = globalThis.CONST;
+  const created = [];
+  globalThis.ChatMessage = {
+    getSpeaker: () => ({ alias: "NEXUS" }),
+    create: async data => { created.push(data); return data; }
+  };
+  globalThis.CONST = { CHAT_MESSAGE_TYPES: { OTHER: 0 } };
+  try {
+    const service = createNexusChatService({
+      gameRef: { messages: {}, user: {} },
+      hooks: makeHooks(),
+      expressionEngine: createNexusExpressionEngine()
+    });
+    await service.send({ content: "PV {{actor.system.pv.value}}", context: { actor: { system: { pv: { value: 9 } } } } });
+    assert.equal(created[0].content, "PV 9");
+    assert.equal(created[0].flags.nexus.chatMode, "snapshot");
+    service.destroy();
+  } finally {
+    globalThis.ChatMessage = original;
+    globalThis.CONST = originalConst;
+  }
+});
+
+test("Resource message escapes text and embeds supported audio only for safe source", async () => {
+  const original = globalThis.ChatMessage;
+  const created = [];
+  globalThis.ChatMessage = {
+    getSpeaker: () => ({}),
+    create: async data => { created.push(data); return data; }
+  };
+  try {
+    const service = createNexusChatService({
+      gameRef: { messages: {}, user: {} },
+      hooks: makeHooks(),
+      expressionEngine: createNexusExpressionEngine()
+    });
+    await service.sendResource({ resource: { name: "<track>", type: "audio", mediaUrl: "https://media.example/song.mp3" } });
+    assert.match(created[0].content, /&lt;track&gt;/);
+    assert.match(created[0].content, /<audio controls/);
+    await service.sendResource({ resource: { name: "Bad source", type: "audio", mediaUrl: "javascript:alert(1)" } });
+    assert.doesNotMatch(created[1].content, /javascript:/);
+    service.destroy();
+  } finally {
+    globalThis.ChatMessage = original;
+  }
+});
