@@ -105,7 +105,7 @@ function parse(source) {
 }
 
 function safeGetPath(root, path) {
-  if (!path || path.split(".").some(part => BLOCKED_KEYS.has(part))) throw new Error("Caminho de propriedade inválido.");
+  if (!path || path.split(".").some(part => BLOCKED_KEYS.has(part) || part.startsWith("_"))) throw new Error("Caminho de propriedade inválido.");
   let value = root;
   for (const key of path.split(".")) {
     if (value == null) return undefined;
@@ -193,7 +193,7 @@ export function createNexusExpressionEngine(services = {}) {
     }
     return cache.get(text);
   };
-  const evaluate = (source, context = {}) => evaluateAst(compile(source), context, services);
+  const evaluate = async (source, context = {}) => {\n    const value = await evaluateAst(compile(source), context, services);\n    if (typeof value === "number" && !Number.isFinite(value)) throw new RangeError("O resultado numérico não é finito.");\n    return value;\n  };
   const renderTemplate = async (template, context = {}) => {
     const source = String(template ?? "");
     if (source.length > MAX_TEMPLATE_LENGTH) throw new RangeError("Modelo de mensagem longo demais.");
