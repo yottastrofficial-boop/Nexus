@@ -45,7 +45,10 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
 
   const active = () => workspace.getActiveTab("library-window");
   const historyFor = id => histories.get(id) ?? { entries: [], index: 0 };
-  const list = () => workspace.getTabs("library-window").map(tab => {
+  const list = () => {
+    const summaries = new Map(workspace.getTabs("library-window").map(tab => [tab.id, tab]));
+    const orderedIds = workspace.getWindows().find(window => window.id === "library-window")?.tabIds ?? [];
+    return orderedIds.map(id => summaries.get(id)).filter(Boolean).map(tab => {
     const history = historyFor(tab.id);
     return {
       id: tab.id,
@@ -55,7 +58,8 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
       historyIndex: history.index,
       historyLength: history.entries.length
     };
-  });
+    });
+  };
   const getTab = id => workspace.getTab(id);
 
   return {
@@ -63,7 +67,7 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
     getActive: active,
     getTabs: list,
     getActiveState: () => workspace.getActiveState("library-window") ?? {},
-    getTabState: id => workspace.getTabState(id),
+    getTabState: id => workspace.getTabStateReference(id),
     setActiveState: state => workspace.setActiveState(state, "library-window"),
     activate(id) {
       const tab = workspace.activateTab(id);
