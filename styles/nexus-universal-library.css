@@ -4765,3 +4765,7 @@ html.nexus-design-system .nexus-library-application .nexus-explorer-tree-folder 
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+html.nexus-design-system .nexus-library-application [data-op-name-wrap][hidden] { display: none !important; }
+html.nexus-design-system .nexus-library-application .nexus-library-generic-card .nexus-library-generic-item > strong { font-size: 10px !important; }
+html.nexus-design-system .nexus-library-application .nexus-library-generic-card .nexus-library-generic-item > small { font-size: 9px !important; }
