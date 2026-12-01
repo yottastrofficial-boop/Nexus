@@ -10107,7 +10107,7 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   width:100%; min-height:58px; resize:vertical; padding:8px;
   border:1px solid var(--nexus-panel-border,#43566d); border-radius:5px;
   color:var(--nexus-panel-text,#e7edf5); background:var(--nexus-panel-input,#111923);
-  font:12px/1.45 inherit;
+  font-family:inherit; font-size:12px; line-height:1.45;
 }
 .nexus-chat-composer-drop {
   display:flex; align-items:center; justify-content:center; gap:8px; min-height:42px;
