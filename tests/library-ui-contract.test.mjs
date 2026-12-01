@@ -507,6 +507,8 @@ assert.ok(styles.includes(".nexus-explorer-tree-folder.active") && styles.includ
   "Active tree folders should use a restrained highlight.");
 assert.ok(actorListeners.includes("getLibraryDropDimensions"));
 assert.ok(actorListeners.includes("basePosition.x - dropSize.width / 2"));
+assert.ok(actorListeners.includes("getLibraryDropDimensions"));
+assert.ok(catalogExplorer.includes("setDragImage(card"));
 assert.ok(actorListeners.includes("nexus-library-drop-preview"));
 assert.ok(!actorListeners.includes("Soltar para inserir na ficha"),
   "Sheet drop preview should represent the resource instead of showing a generic instruction.");
