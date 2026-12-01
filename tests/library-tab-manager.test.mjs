@@ -138,6 +138,7 @@ test("collapsed folder state remains independent between Library tabs", () => {
 test("duplicar uma guia preserva histórico sem compartilhar o estado mutável", () => {
   const manager = createLibraryTabManager({ folder: "actors", query: "orc" });
   manager.setActiveState({ folder: "items", query: "sword" });
+  assert.equal(manager.getActiveState().query, "sword");
   manager.recordNavigation({ folder: "items" }, { folder: "items", query: "sword" });
   const source = manager.getActive();
   const duplicate = manager.duplicate(source.id);
