@@ -2055,6 +2055,11 @@ export function createLibraryApplicationClass({
             if (parsed && typeof parsed === "object") return parsed;
           } catch {}
         }
+          const rawUuid = raw.trim();
+          const uuidParts = rawUuid.split(".");
+          if (uuidParts.length === 2 && ["Actor", "Item", "Scene", "JournalEntry", "Macro", "Playlist", "RollTable", "Cards", "Folder"].includes(uuidParts[0]) && uuidParts[1]) {
+            return { type: uuidParts[0], uuid: rawUuid, id: uuidParts[1] };
+          }
         return null;
       };
       libraryDropTarget?.addEventListener("dragover", event => {
