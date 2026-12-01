@@ -44,7 +44,7 @@ test("consulta filhos, caminho e descendentes em ordem hierárquica", () => {
 });
 
 test("valida movimentos e impede ciclos, mudança de escopo e nomes duplicados", () => {
-  const nodes = [...sample(), { id: "same", name: "A", collection: "", parentId: "root" }];
+  const nodes = [...sample(), { id: "same", name: "Outra raiz", collection: "", parentId: "root" }];
   assert.equal(validateExplorerTreeMove(nodes, "a", "b").reason, "descendant-parent");
   assert.equal(validateExplorerTreeMove(nodes, "a", "scoped").reason, "scope-mismatch");
   assert.equal(validateExplorerTreeMove(nodes, "other", "root").reason, "duplicate-name");
