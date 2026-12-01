@@ -84,8 +84,8 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
       const target = tabs.find(tab => tab.id === targetTabId);
       if (!source || !target || source.id === target.id) return null;
       const groupId = target.groupId || source.groupId || "tab-group-" + nextId();
-      source.groupId = groupId;
-      target.groupId = groupId;
+      const previousGroupIds = new Set([source.groupId, target.groupId].filter(Boolean));
+      for (const tab of tabs) if (previousGroupIds.has(tab.groupId) || tab.id === source.id || tab.id === target.id) tab.groupId = groupId;
       return groupId;
     },
     ungroupTab(tabId) {
