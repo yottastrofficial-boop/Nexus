@@ -86,12 +86,13 @@ test("reattaches a detached window and safely rolls back failed detachment", asy
   assert.equal(await coordinator.attachWindow(detached.windowId), true);
   assert.equal(applications.get(detached.windowId).detached, false);
 
+  const sourceWindowId = workspace.getTab(tab.id).windowId;
   const failing = createWorkspaceWindowCoordinator({
     workspace,
     createApplication: async () => { throw new Error("render indisponível"); }
   });
   await assert.rejects(failing.detachTab(tab.id), /render indisponível/);
-  assert.equal(workspace.getTab(tab.id).windowId, "window-1");
+  assert.equal(workspace.getTab(tab.id).windowId, sourceWindowId);
   assert.equal(workspace.getWindows().length, 2);
   assert.equal(workspace.getTabs().length, 1);
 });
