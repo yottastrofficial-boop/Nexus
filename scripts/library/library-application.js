@@ -1062,7 +1062,23 @@ export function createLibraryApplicationClass({
           item.addEventListener("contextmenu", event => {
             event.preventDefault();
             const runtime = this._workspaceRuntime;
-            const actions = [];
+            const actions = [{
+              label: "Duplicar guia",
+              action: async () => {
+                this._tabManager.setActiveState(this._state);
+                const duplicate = this._tabManager.duplicate(tab.id);
+                if (duplicate) {
+                  this._state = duplicate.state;
+                  await render();
+                }
+              }
+            }, {
+              label: tab.pinned ? "Desafixar guia" : "Fixar guia",
+              action: async () => {
+                this._tabManager.setPinned(tab.id, !tab.pinned);
+                renderTabs();
+              }
+            }];
             if (runtime?.coordinator) {
               actions.push({
                 label: "Abrir em janela separada",
