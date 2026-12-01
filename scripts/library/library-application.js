@@ -13,7 +13,7 @@ import { saveSheetResourceToLibrary } from "../core/library-sheet-save.js";
 import { showUniversalContextMenu, getUniversalMenuFocusIndex } from "../core/context-menu.js";
 
 const LIBRARY_FOLDER_ICON_CLASSES = Object.freeze({
-  folder: "fa-regular fa-folder", actors: "fa-solid fa-user-group", dragon: "fa-solid fa-dragon",
+  folder: "fa-solid fa-folder-open", actors: "fa-solid fa-users", dragon: "fa-solid fa-dragon",
   swords: "fa-solid fa-khanda", map: "fa-solid fa-map", book: "fa-solid fa-book",
   dice: "fa-solid fa-dice-d20", cards: "fa-solid fa-clone", music: "fa-solid fa-music",
   image: "fa-solid fa-image", landscape: "fa-solid fa-mountain-sun", palette: "fa-solid fa-palette",
@@ -865,14 +865,12 @@ export function createLibraryApplicationClass({
       const renderBreadcrumbs = () => {
         if (!breadcrumbs) return;
         breadcrumbs.replaceChildren();
+        const crumbNodes = [];
         const addCrumb = (label, location, isLast = false, title = label) => {
-          if (breadcrumbs.childElementCount) {
-            const separator = document.createElement("span");
-            separator.className = "nexus-library-breadcrumb-separator";
-            separator.textContent = "/";
-            separator.setAttribute("aria-hidden", "true");
-            breadcrumbs.append(separator);
-          }
+          const separator = document.createElement("span");
+          separator.className = "nexus-library-breadcrumb-separator";
+          separator.textContent = "/";
+          separator.setAttribute("aria-hidden", "true");
           const button = document.createElement("button");
           button.type = "button";
           button.className = "nexus-library-breadcrumb";
@@ -891,7 +889,68 @@ export function createLibraryApplicationClass({
             await render();
             this._renderLibraryOperation();
           });
-          breadcrumbs.append(button);
+          breadcrumbs.append(separator, button);
+          crumbNodes.push({ separator, button, location, label });
+          return button;
+        };
+        const fitBreadcrumbs = () => {
+          if (!breadcrumbs.isConnected || !crumbNodes.length) return;
+          crumbNodes.forEach((item, index) => {
+            item.button.hidden = false;
+            item.separator.hidden = index === 0;
+          });
+          const width = breadcrumbs.clientWidth;
+          const gap = 4;
+          const separatorWidth = 6;
+          const widths = crumbNodes.map(item => Math.max(24, item.button.scrollWidth));
+          const total = widths.reduce((sum, value) => sum + value, 0) +
+            Math.max(0, crumbNodes.length - 1) * (separatorWidth + gap);
+          if (total <= width || crumbNodes.length < 3) return;
+
+          const lastIndex = crumbNodes.length - 1;
+          for (let index = 1; index < lastIndex; index++) {
+            crumbNodes[index].button.hidden = true;
+            crumbNodes[index].separator.hidden = true;
+          }
+          const ellipsisSeparator = document.createElement("span");
+          ellipsisSeparator.className = "nexus-library-breadcrumb-separator";
+          ellipsisSeparator.textContent = "/";
+          ellipsisSeparator.setAttribute("aria-hidden", "true");
+          const ellipsis = document.createElement("button");
+          ellipsis.type = "button";
+          ellipsis.className = "nexus-library-breadcrumb nexus-library-breadcrumb-ellipsis";
+          ellipsis.textContent = "…";
+          ellipsis.title = crumbNodes.map(item => item.label).join(" / ");
+          ellipsis.setAttribute("aria-label", "Mostrar caminho intermediário");
+          const firstHidden = crumbNodes[1];
+          const ellipsisLocation = firstHidden.location;
+          ellipsis.addEventListener("click", async () => {
+            this._state.smartView = ellipsisLocation.smartView;
+            this._state.folder = ellipsisLocation.folder;
+            this._state.collectionId = ellipsisLocation.collectionId;
+            refreshFolders(); refreshCollections(); refreshShortcuts();
+            await render();
+          });
+          breadcrumbs.insertBefore(ellipsisSeparator, firstHidden.separator);
+          breadcrumbs.insertBefore(ellipsis, firstHidden.separator);
+
+          const measure = () => {
+            const visible = crumbNodes.filter(item => !item.button.hidden);
+            return visible.reduce((sum, item) => sum + Math.max(24, item.button.scrollWidth), 0) +
+              (visible.length - 1 + 1) * (separatorWidth + gap) + Math.max(20, ellipsis.scrollWidth);
+          };
+          for (let index = lastIndex - 1; index >= 1; index--) {
+            crumbNodes[index].button.hidden = false;
+            crumbNodes[index].separator.hidden = false;
+            if (measure() > width) {
+              crumbNodes[index].button.hidden = true;
+              crumbNodes[index].separator.hidden = true;
+            }
+          }
+          if (crumbNodes.slice(1, lastIndex).every(item => !item.button.hidden)) {
+            ellipsis.remove();
+            ellipsisSeparator.remove();
+          }
         };
         const rootLocation = { smartView: "all", folder: "", collectionId: "" };
         const prefs = normalizeLibraryPreferences(this._getPreferences());
@@ -904,16 +963,23 @@ export function createLibraryApplicationClass({
           folder = folder.parentId ? prefs.folders.find(item => item.id === folder.parentId) : null;
         }
         const fullPath = ["Biblioteca", ...chain.map(item => item.name)].join(" / ");
-        if (chain.length >= 3) {
-          const omittedEnd = chain.length - 3;
-          addCrumb("…", { smartView: "all", folder: chain[omittedEnd].id, collectionId: "" }, false, fullPath);
-          chain.slice(-2).forEach((item, index) => addCrumb(item.name, { smartView: "all", folder: item.id, collectionId: "" }, index === 1, fullPath));
-        } else {
-          addCrumb("Biblioteca", rootLocation, !this._state.folder && this._state.smartView === "all", fullPath);
-          if (this._state.smartView !== "all") {
-            addCrumb(getTabTitle({ ...this._state, folder: "" }), { smartView: this._state.smartView, folder: "", collectionId: this._state.collectionId }, !this._state.folder, fullPath);
+        addCrumb("Biblioteca", rootLocation, !this._state.folder && this._state.smartView === "all", fullPath);
+        if (this._state.smartView !== "all") {
+          addCrumb(getTabTitle({ ...this._state, folder: "" }), {
+            smartView: this._state.smartView, folder: "", collectionId: this._state.collectionId
+          }, !this._state.folder, fullPath);
+        }
+        chain.forEach((item, index) => addCrumb(item.name, {
+          smartView: "all", folder: item.id, collectionId: ""
+        }, index === chain.length - 1, fullPath));
+        fitBreadcrumbs();
+        if (typeof globalThis.ResizeObserver === "function") {
+          this._breadcrumbResizeObserver ??= new globalThis.ResizeObserver(() => this._breadcrumbFit?.());
+          this._breadcrumbFit = fitBreadcrumbs;
+          if (!this._breadcrumbObserved) {
+            this._breadcrumbResizeObserver.observe(breadcrumbs);
+            this._breadcrumbObserved = true;
           }
-          chain.forEach((item, index) => addCrumb(item.name, { smartView: "all", folder: item.id, collectionId: "" }, index === chain.length - 1, fullPath));
         }
       };
       tabStrip?.addEventListener("dragover", event => {
