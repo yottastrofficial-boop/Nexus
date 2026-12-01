@@ -277,6 +277,13 @@ export function createLibraryApplicationClass({
         });
         try {
           await newWindow.render({ force: true });
+          // ApplicationV2#render only creates the application in the current
+          // Foundry document. Explicitly detach it to open a separate browser
+          // window before removing the source tab.
+          if (typeof newWindow.detachWindow !== "function") {
+            throw new Error("ApplicationV2.detachWindow não está disponível nesta versão do Foundry.");
+          }
+          await newWindow.detachWindow();
           newWindow.bringToFront?.();
         } catch (error) {
           globalThis.ui?.notifications?.warn?.("Não foi possível abrir a aba em outra janela: " + String(error?.message ?? error));
@@ -1046,8 +1053,8 @@ export function createLibraryApplicationClass({
           if (tab.groupId) item.dataset.libraryTabGroup = tab.groupId;
           item.draggable = true;
           item.setAttribute("role", "presentation");
-          // The tab strip is mounted inside Foundry's native title bar. Stop
-          // pointer events here so they never initiate window dragging.
+          // Tabs live inside the Library content. Stop pointer events from
+          // reaching Foundry's window-drag handlers.
           for (const eventName of ["pointerdown", "mousedown", "touchstart"]) {
             item.addEventListener(eventName, event => event.stopPropagation());
           }
