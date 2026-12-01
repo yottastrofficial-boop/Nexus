@@ -37,10 +37,9 @@ export function activateCanvasViewport(sheet, html) {
     canvas.style.minWidth = width + "px";
     canvas.style.minHeight = height + "px";
     canvas.style.boxSizing = "content-box";
-    const scaleX = stageWidth / width;
-    const scaleY = stageHeight / height;
-    // Nunca reduzir o Canvas para caber no viewport: áreas menores rolam.
-    const scale = Number(Math.max(1, Math.min(1.5, Math.min(scaleX, scaleY))).toFixed(4));
+    // O Canvas é uma superfície de edição em pixels CSS, não um preview responsivo.
+    // Viewports menores rolam; viewports maiores não ampliam a geometria.
+    const scale = 1;
 
     // Evita escrita de estilo e invalidação de layout quando o zoom não mudou.
     if (scale === lastScale) return;
