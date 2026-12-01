@@ -1,4 +1,12 @@
-## Estado de distribuição — 1.0.0.171 (em preparação)
+## Estado de distribuição — 1.0.0.174 (em preparação)
+
+A 1.0.0.174 é preparada sobre o código restaurado da 1.0.0.171. As tags/releases históricas 1.0.0.172 e 1.0.0.173 permanecem imutáveis; não são reutilizadas. A `main` só será atualizada após a revisão final e a aprovação da validação automatizada.
+
+- `system.json` declara 1.0.0.174 e aponta para o ZIP dessa versão.
+- `manifest.json` continua sendo o manifesto estável já publicado até que o workflow confirme a release e sincronize o novo pacote.
+- O workflow oficial exige o marcador exato [release] no commit da `main`, executa a suíte, constrói o ZIP, publica a tag/release, confirma o asset e só então sincroniza `manifest.json` e `system.json`.
+- CI e empacotamento não substituem a validação visual/funcional no Foundry VTT 14 build 360. O checkpoint funcional só deve ser promovido após confirmação manual.
+
 
 A versão em preparação consolida a Biblioteca, o Estúdio de Aparência e a geometria do Canvas. Não será considerada publicada até CI, ZIP e asset da release serem confirmados pelo workflow oficial. A validação funcional no Foundry VTT 14.360 continua manual; o checkpoint funcional permanece em 1.0.0.70.
 
