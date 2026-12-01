@@ -2,7 +2,7 @@
 
 **Branch de trabalho:** `feat/library-explorer-v2-workspace`  
 **Base auditada:** `main` em `dd6e871bc490801990fb782523021bc63e115d85` (NEXUS 1.0.0.175)  
-**Estado:** auditoria inicial e fundações puras em desenvolvimento. Não é uma declaração de estabilidade nem uma autorização de release.
+**Estado:** implementação integrada em candidata 1.0.0.176. CI automatizada aprovada no estado anterior à última validação de sessão; teste funcional no Foundry VTT 14 build 360 permanece manual.
 
 ## 1. Objetivo
 
@@ -95,7 +95,7 @@ Uma guia tem um único proprietário. Transferir significa mudar sua propriedade
 - A API pública `game.nexus.workspace.createManager()` expõe a fábrica genérica para módulos futuros.
 - Testes unitários novos cobrem invariantes da árvore, gerenciador genérico e adapter da Biblioteca.
 
-**Limitação desta entrega:** múltiplas janelas ainda não foram conectadas à interface ApplicationV2; Pop-Out, sincronização cross-window e restauração após reinício exigem implementação e validação próprias. A interface atual continua sendo uma única janela da Biblioteca.
+**Registro histórico:** no momento da auditoria inicial, a interface ainda usava uma única janela. As seções 8 e 10 registram a integração multi-janela implementada posteriormente; o funcionamento real do host continua dependente de validação manual.
 
 
 ## 8. Avanços posteriores na mesma branch
@@ -118,17 +118,19 @@ Uma análise estática simples de `nexus-universal-library.css` identificou múl
 
 **Decisão:** não remover blocos CSS em massa. A próxima limpeza deve comparar propriedades e condições (media queries, estados, escopo) e migrar por componente, com screenshots/testes de regressão no Foundry. A nova regra de foco da árvore foi adicionada de forma escopada.
 
-## 10. Estado atualizado
+## 10. Estado atualizado para a candidata 1.0.0.176
 
-- **Etapa 0 — Auditoria:** parcialmente concluída. O inventário de flags legadas e a cascata CSS ainda precisam de rastreamento por consumidor/propriedade.
-- **Etapa 1 — Especificação:** primeira versão registrada em `docs/EXPLORER_V2_SPEC.md`.
-- **Etapa 2 — Tree System:** modelo, integração com preferências e renderer acessível implementados; validação manual no Foundry pendente.
-- **Etapa 3 — Explorer Core:** seleção extraída e integrada; Inspector, renderers Grid/List/Details, comandos e clipboard ainda precisam de separação adicional.
-- **Etapa 4 — Workspace Core:** manager, session store, coordinator, adapter multi-window e integração ApplicationV2 implementados em código; testes automatizados cobrem o modelo e coordinator, não substituem validação real do host.
-- **Etapas 5 e 6:** integração e validação final permanecem abertas. Não houve publicação de release.
+- **Etapa 0 — Auditoria:** parcialmente concluída. A leitura das flags legadas da ficha foi migrada para o Store canônico; os espelhos continuam por compatibilidade. A auditoria da cascata CSS foi feita em nível estático, mas o rastreamento por componente/propriedade e a consolidação visual permanecem pendentes.
+- **Etapa 1 — Especificação:** contratos iniciais registrados em `docs/EXPLORER_V2_SPEC.md`; requisitos ainda não validados no cliente não são tratados como concluídos.
+- **Etapa 2 — Tree System:** modelo, integração com preferências e renderer acessível implementados. A validação de foco, rolagem, drag-and-drop e acessibilidade no Foundry permanece manual.
+- **Etapa 3 — Explorer Core:** seleção extraída e integrada ao catálogo; Inspector, renderers Grid/List/Details, comandos e clipboard ainda precisam de extração adicional. A extração ampla foi mantida fora desta entrega para evitar reescrita arriscada de uma superfície já existente.
+- **Etapa 4 — Workspace Core:** manager, session store, coordinator, adapter multi-window e integração ApplicationV2 implementados em código. A restauração agora valida o grafo de propriedade das guias antes de substituir o estado em memória.
+- **Etapa 5 — Integração:** Biblioteca usa runtime compartilhado, adapters por janela, transferência, destaque/reanexação, junção e persistência automática. A execução real entre janelas de navegador/Foundry ainda precisa de teste manual.
+- **Etapa 6 — Validação:** suíte automatizada e empacotamento são gates de release; detach/attach, drag-out, fechamento/recuperação, reload e comportamento visual permanecem pendentes no Foundry VTT 14 build 360.
 
+A candidata 1.0.0.176 não declara a Biblioteca Explorer V2 integralmente concluída. Ela entrega a fundação Tree/Selection/Workspace e a integração multi-janela em código, mantendo explicitamente as tarefas de modularização visual e validação do host.
 
-**Verificação automatizada registrada:** no commit `5e293a3d269fef63106d9e10599a7862c04c5961`, a CI executou 47 arquivos de teste, totalizando 291 testes aprovados e 0 falhas, além da validação do pacote. Esse resultado não substitui os testes manuais no Foundry VTT 14 build 360.
+**Verificação automatizada anterior:** no commit `5e293a3d269fef63106d9e10599a7862c04c5961`, a CI executou 47 arquivos de teste, totalizando 291 testes aprovados e 0 falhas, além da validação do pacote. O resultado mais recente deve ser consultado no workflow do HEAD da candidata e não substitui testes manuais no Foundry VTT 14 build 360.
 
 
 ## 11. Compatibilidade legada — consumidor da ficha
