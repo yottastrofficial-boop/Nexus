@@ -176,12 +176,12 @@ export function createNexusChatService({
   on("renderChatMessageHTML", (_message, html) => { void hydrate(html); bindAudioControls(html); });
   on("renderChatMessage", (_message, html) => { void hydrate(html); bindAudioControls(html); });
   on("updateActor", () => {
-    for (const node of globalThis.document?.querySelectorAll?.("[data-nexus-live-uuid]") ?? [] {
+    for (const node of (globalThis.document?.querySelectorAll?.("[data-nexus-live-uuid]") ?? [])) {
       if (node.dataset.nexusLiveUuid.startsWith("Actor.")) void hydrate(node.closest(".chat-message") ?? node);
     }
   });
   on("updateItem", () => {
-    for (const node of document.querySelectorAll("[data-nexus-live-uuid]")) {
+    for (const node of (globalThis.document?.querySelectorAll?.("[data-nexus-live-uuid]") ?? [])) {
       if (node.dataset.nexusLiveUuid.startsWith("Item.")) void hydrate(node.closest(".chat-message") ?? node);
     }
   });
