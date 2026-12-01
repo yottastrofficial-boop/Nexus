@@ -150,7 +150,7 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
       const next = normalizeLocation(location);
       if (locationKey(history.entries[history.index]?.location ?? history.entries[history.index]) === locationKey(next)) return false;
       history.entries = history.entries.slice(0, history.index + 1);
-      history.entries.push({ location: next, state: clone(arguments[1] ?? {}) });
+      history.entries.push({ location: next, state: clone(state) });
       if (history.entries.length > 100) history.entries.shift();
       history.index = history.entries.length - 1;
       histories.set(tab.id, history);
@@ -229,7 +229,7 @@ export function createLibraryTabManager(initialState = {}, { createId } = {}) {
     resetHistory(location, state = {}) {
       const tab = active();
       if (!tab) return;
-      histories.set(tab.id, { entries: [{ location: normalizeLocation(location), state: clone(arguments[1] ?? {}) }], index: 0 });
+      histories.set(tab.id, { entries: [{ location: normalizeLocation(location), state: clone(state) }], index: 0 });
     }
   };
 }
