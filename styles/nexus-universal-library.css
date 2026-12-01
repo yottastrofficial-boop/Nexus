@@ -4451,3 +4451,9 @@ html.nexus-design-system .nexus-library-application .nexus-explorer-tree-childre
 html.nexus-design-system .nexus-library-application .nexus-explorer-tree-children[hidden] {
   display: none !important;
 }
+
+html.nexus-design-system .nexus-library-application .nexus-explorer-tree-row.is-drop-target .nexus-explorer-tree-folder {
+  outline: 1px dashed var(--nexus-accent, #79b8d8);
+  outline-offset: -1px;
+  background: color-mix(in srgb, var(--nexus-accent, #79b8d8) 12%, transparent);
+}
