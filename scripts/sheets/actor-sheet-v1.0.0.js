@@ -3881,6 +3881,7 @@ if (!hasPath) propertyValueInput.value = "";
       if (panelElement) {
         const panelKey = [...this._nexusPanelWindows].find(([, instance]) => instance.element === panelElement)?.[0] ?? null;
         setActivePanel(panelKey);
+        syncRailFocus(false);
       } else if (app.contains(event.target)) {
         setActivePanel(null);
         syncRailFocus(true);
