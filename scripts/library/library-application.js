@@ -675,8 +675,12 @@ export function createLibraryApplicationClass({
           button.type = "button";
           button.className = "nexus-library-custom-folder nexus-library-shortcut";
           button.dataset.libraryShortcut = shortcut.id;
-          button.innerHTML = '<i class="fa-solid fa-link" aria-hidden="true"></i><span></span>';
+          button.innerHTML = '<i class="fa-solid fa-link" aria-hidden="true"></i><span></span><small></small>';
           button.querySelector("span").textContent = shortcut.name;
+          const modeLabels = { base: "BASE", shared: "COMPARTILHADO", reference: "REFERÊNCIA", copy: "BASE" };
+          const mode = shortcut.reference?.resourceMode ?? "reference";
+          button.querySelector("small").textContent = modeLabels[mode] ?? "REFERÊNCIA";
+          button.title = shortcut.name + " · " + (modeLabels[mode] ?? "REFERÊNCIA");
           button.classList.toggle("active", this._state.smartView === "shortcut" && this._state.collectionId === shortcut.id);
           nav.append(button);
         }
