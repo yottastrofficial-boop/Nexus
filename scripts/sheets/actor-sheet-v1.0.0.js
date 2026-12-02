@@ -15,6 +15,7 @@ import { activateActorSheetListeners } from "./actor-sheet-listeners.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isImageSource, isVideoSource, isAudioSource, isUsableTokenSource, isSafeLink, setPreviewContent, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } from "./actor-sheet-media.js";
 import { activateCanvasViewport } from "./canvas-viewport.js";
+import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
@@ -3826,18 +3827,21 @@ if (!hasPath) propertyValueInput.value = "";
 
     const syncRailFocus = (focused = false) => {
       if (!portal.isConnected) return;
-      const z = Number.parseInt(app.style.zIndex || getComputedStyle(app).zIndex, 10);
-      const baseZ = Number.isFinite(z) ? z : 100;
-      const desiredZ = Math.max(1, baseZ + (focused ? 2 : -1));
-      // Rails nunca ultrapassam janelas abertas do Inspector ou Comportamento.
-      const openPanelZ = [...this._nexusPanelWindows.values()]
-        .filter(instance => instance?.rendered && instance.element?.isConnected)
-        .map(instance => Number.parseInt(instance.element.style.zIndex || getComputedStyle(instance.element).zIndex, 10))
-        .filter(Number.isFinite);
-      const highestPanelZ = openPanelZ.length ? Math.max(...openPanelZ) : null;
-      const railZ = highestPanelZ === null ? desiredZ : Math.min(desiredZ, highestPanelZ - 1);
-      portal.style.setProperty("z-index", String(Math.max(1, railZ)), "important");
-      portal.classList.toggle("is-sheet-focused", focused && highestPanelZ === null);
+      const parsedSheetZ = Number.parseInt(app.style.zIndex || getComputedStyle(app).zIndex, 10);
+      const activePanel = this._activePanelWindowKey
+        ? this._nexusPanelWindows.get(this._activePanelWindowKey)
+        : null;
+      const parsedPanelZ = activePanel?.element?.isConnected
+        ? Number.parseInt(activePanel.element.style.zIndex || getComputedStyle(activePanel.element).zIndex, 10)
+        : null;
+      // Somente a janela realmente ativa influencia a camada dos controles flutuantes.
+      const { railZ, activePanelZIndex } = resolveNexusFloatingLayer({
+        sheetZIndex: Number.isFinite(parsedSheetZ) ? parsedSheetZ : 100,
+        sheetFocused: focused && !activePanel,
+        activePanelZIndex: Number.isFinite(parsedPanelZ) ? parsedPanelZ : null
+      });
+      portal.style.setProperty("z-index", String(railZ), "important");
+      portal.classList.toggle("is-sheet-focused", focused && activePanelZIndex === null);
     };
     const positionRails = () => {
       if (!app.isConnected || !portal.isConnected) return;
@@ -3877,6 +3881,7 @@ if (!hasPath) propertyValueInput.value = "";
       if (panelElement) {
         const panelKey = [...this._nexusPanelWindows].find(([, instance]) => instance.element === panelElement)?.[0] ?? null;
         setActivePanel(panelKey);
+        syncRailFocus(false);
       } else if (app.contains(event.target)) {
         setActivePanel(null);
         syncRailFocus(true);

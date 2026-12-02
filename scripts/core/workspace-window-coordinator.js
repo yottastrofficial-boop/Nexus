@@ -111,11 +111,9 @@ export function createWorkspaceWindowCoordinator({
       if (!workspace.moveTab(tabId, targetWindowId, targetIndex)) return false;
       const source = getWindow(sourceWindowId);
       if (source && !source.tabIds.length && sourceWindowId !== targetWindowId) {
-        if (sourceWindowId === mainWindowId && typeof ensureWindowTab === "function") {
-          await ensureWindowTab(sourceWindowId);
-        } else if (sourceWindowId !== mainWindowId) {
-          await api.closeWindow(sourceWindowId, { discardTabs: true });
-        }
+        // Mover a última guia encerra a janela de origem; não ressuscita uma
+        // Biblioteca vazia que pareça uma segunda instância.
+        await api.closeWindow(sourceWindowId, { discardTabs: true });
       }
       await api.ensureWindowApplications();
       workspace.activateWindow(targetWindowId);
@@ -132,11 +130,9 @@ export function createWorkspaceWindowCoordinator({
         const application = await api.openWindow({ windowId: result.windowId, title: title || tab.title, detach });
         const source = getWindow(sourceWindowId);
         if (source && !source.tabIds.length) {
-          if (sourceWindowId === mainWindowId && typeof ensureWindowTab === "function") {
-            await ensureWindowTab(sourceWindowId);
-          } else if (sourceWindowId !== mainWindowId) {
-            await api.closeWindow(sourceWindowId, { discardTabs: true });
-          }
+          // Destacar a última guia transfere a Biblioteca para a nova janela;
+          // a janela de origem é encerrada em vez de receber uma guia duplicada.
+          await api.closeWindow(sourceWindowId, { discardTabs: true });
         }
         workspace.activateWindow(result.windowId);
         await renderWindow(sourceWindowId);

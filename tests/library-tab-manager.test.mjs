@@ -27,11 +27,11 @@ test("history truncates forward entries after a new navigation", () => {
   assert.deepEqual(manager.back(), { smartView: "all", folder: "actors", collectionId: "" });
 });
 
-test("closing the last tab creates a fresh usable tab", () => {
+test("closing the last tab leaves the Library window without tabs", () => {
   const manager = createLibraryTabManager({ folder: "old" });
   manager.close();
-  assert.equal(manager.getTabs().length, 1);
-  assert.equal(manager.getActiveState().folder, "old");
+  assert.equal(manager.getTabs().length, 0);
+  assert.equal(manager.getActive(), null);
 });
 
 test("tabs preserve independent filter state and nested arrays", () => {

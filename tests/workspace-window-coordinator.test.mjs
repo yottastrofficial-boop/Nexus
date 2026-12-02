@@ -62,8 +62,9 @@ test("moves tabs between windows and re-renders both owners", async () => {
   const targetApp = applications.get(target.id);
   assert.equal(await coordinator.moveTab(tab.id, target.id), true);
   assert.equal(workspace.getTab(tab.id).windowId, target.id);
-  assert.ok(sourceApp.renderCount > 1);
+  assert.equal(sourceApp.closed, true, "Moving the last tab closes the now-empty source Library window.");
   assert.ok(targetApp.renderCount > 1);
+  assert.equal(workspace.getWindows().some(window => window.id === "window-1"), false);
 });
 
 test("merges windows and closes only the source application", async () => {
@@ -93,7 +94,7 @@ test("reattaches a detached window and safely rolls back failed detachment", asy
   });
   await assert.rejects(failing.detachTab(tab.id), /render indisponível/);
   assert.equal(workspace.getTab(tab.id).windowId, sourceWindowId);
-  assert.equal(workspace.getWindows().length, 2);
+  assert.equal(workspace.getWindows().length, 1);
   assert.equal(workspace.getTabs().length, 1);
 });
 

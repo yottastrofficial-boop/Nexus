@@ -1420,11 +1420,17 @@ html.nexus-design-system .nexus-library-application .nexus-library-breadcrumbs {
   display:flex!important; flex:1 1 auto!important; align-items:center!important; gap:5px!important;
   min-width:55px!important; overflow:hidden!important; white-space:nowrap!important;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-navigation-search {
-  display:flex!important; flex:0 1 310px!important; width:clamp(220px,30%,340px)!important;
-  min-width:220px!important; max-width:340px!important; margin-left:auto!important;
+html.nexus-design-system .nexus-library-application .nexus-library-commandbar > .nexus-library-search-wrap {
+  box-sizing:border-box!important; flex:0 1 310px!important; width:clamp(220px,30%,340px)!important;
+  min-width:180px!important; max-width:340px!important; margin-left:auto!important;
+  display:grid!important; grid-template-columns:18px minmax(0,1fr) 22px!important;
+  align-items:center!important; gap:8px!important; height:36px!important; min-height:36px!important;
+  padding:0 9px!important; border:1px solid var(--nexus-panel-border,#40546b)!important;
+  border-radius:8px!important; color:var(--nexus-panel-muted,#9aadc2)!important;
+  background:var(--nexus-panel-input,#111b27)!important; box-shadow:none!important;
+  transition:border-color 120ms ease,box-shadow 120ms ease!important;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-navigation-search .nexus-library-search-wrap {
+html.nexus-design-system .nexus-library-application .nexus-library-commandbar > .nexus-library-search-wrap:focus-within {
   box-sizing:border-box!important; display:grid!important;
   grid-template-columns:18px minmax(0,1fr) 22px!important; align-items:center!important;
   gap:8px!important; width:100%!important; min-width:0!important; height:36px!important;
@@ -1433,18 +1439,18 @@ html.nexus-design-system .nexus-library-application .nexus-library-navigation-se
   color:var(--nexus-panel-muted,#9aadc2)!important; background:var(--nexus-panel-input,#111b27)!important;
   box-shadow:none!important; transition:border-color 120ms ease,box-shadow 120ms ease!important;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-navigation-search .nexus-library-search-wrap:focus-within {
+html.nexus-design-system .nexus-library-application .nexus-library-commandbar .nexus-library-search-wrap:focus-within {
   border-color:var(--nexus-panel-highlight,var(--nexus-highlight-color,#78b7e8))!important;
   box-shadow:0 0 0 2px color-mix(in srgb,var(--nexus-panel-highlight,var(--nexus-highlight-color,#78b7e8)) 22%,transparent)!important;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-navigation-search .nexus-library-search-wrap > i {
+html.nexus-design-system .nexus-library-application .nexus-library-commandbar > .nexus-library-search-wrap > i {
   display:grid!important; place-items:center!important; width:18px!important; height:18px!important;
   flex:none!important; border:0!important; background:transparent!important; color:var(--nexus-panel-muted,#9aadc2)!important;
   font-size:14px!important; box-shadow:none!important;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-navigation-search input.nexus-library-search,
-html.nexus-design-system .nexus-library-application .nexus-library-navigation-search input.nexus-library-search:focus,
-html.nexus-design-system .nexus-library-application .nexus-library-navigation-search input.nexus-library-search:focus-visible {
+html.nexus-design-system .nexus-library-application .nexus-library-commandbar input.nexus-library-search,
+html.nexus-design-system .nexus-library-application .nexus-library-commandbar input.nexus-library-search:focus,
+html.nexus-design-system .nexus-library-application .nexus-library-commandbar input.nexus-library-search:focus-visible {
   box-sizing:border-box!important; display:block!important; flex:none!important;
   width:100%!important; min-width:0!important; max-width:none!important; height:32px!important; min-height:0!important;
   align-self:stretch!important;
@@ -1453,22 +1459,22 @@ html.nexus-design-system .nexus-library-application .nexus-library-navigation-se
   font:inherit!important; font-size:12px!important; line-height:1.2!important;
   -webkit-appearance:none!important;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-navigation-search input.nexus-library-search::placeholder {
+html.nexus-design-system .nexus-library-application .nexus-library-commandbar input.nexus-library-search::placeholder {
   color:var(--nexus-panel-muted,#9aadc2)!important; opacity:.85!important;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-navigation-search input.nexus-library-search::-webkit-search-decoration,
-html.nexus-design-system .nexus-library-application .nexus-library-navigation-search input.nexus-library-search::-webkit-search-cancel-button {
+html.nexus-design-system .nexus-library-application .nexus-library-commandbar input.nexus-library-search::-webkit-search-decoration,
+html.nexus-design-system .nexus-library-application .nexus-library-commandbar input.nexus-library-search::-webkit-search-cancel-button {
   display:none!important;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-navigation-search .nexus-library-search-clear {
+html.nexus-design-system .nexus-library-application .nexus-library-commandbar .nexus-library-search-clear {
   display:grid!important; place-items:center!important; width:22px!important; height:22px!important;
   min-width:22px!important; margin:0!important; padding:0!important; border:0!important; border-radius:5px!important;
   color:var(--nexus-panel-muted,#9aadc2)!important; background:transparent!important; box-shadow:none!important;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-navigation-search .nexus-library-search-clear:hover {
+html.nexus-design-system .nexus-library-application .nexus-library-commandbar .nexus-library-search-clear:hover {
   color:var(--nexus-panel-text,#e7edf5)!important; background:var(--nexus-panel-hover,#2a3d52)!important;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-navigation-search .nexus-library-search-clear[hidden] {
+html.nexus-design-system .nexus-library-application .nexus-library-commandbar .nexus-library-search-clear[hidden] {
   display:none!important;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-generic-card.is-library-shortcut {
@@ -1656,7 +1662,7 @@ html.nexus-design-system .nexus-library-application .nexus-library-resource-fact
 html.nexus-design-system .nexus-library-application .nexus-library-resource-facts dd { margin:0 0 5px!important; color:var(--nexus-panel-text,#e7edf5)!important; font-size:10px!important; overflow-wrap:anywhere!important; }
 @media(max-width:720px) {
   html.nexus-design-system .nexus-library-application .nexus-library-navigation-bar { flex-wrap:wrap!important; }
-  html.nexus-design-system .nexus-library-application .nexus-library-navigation-search {
+  html.nexus-design-system .nexus-library-application .nexus-library-commandbar {
     order:3!important; flex:1 1 100%!important; width:100%!important; min-width:0!important; max-width:none!important;
   }
   html.nexus-design-system .nexus-library-application .nexus-library-breadcrumbs { order:2!important; flex:1 1 auto!important; }
@@ -1803,9 +1809,9 @@ html.nexus-design-system[data-nexus-theme="style-cyberpunk"] .nexus-design-surfa
 }
 
 /* Search field is transparent: only its wrapper owns the panel border. */
-html .nexus-library-application .nexus-library-navigation-search input.nexus-library-search,
-html .nexus-library-application .nexus-library-navigation-search input.nexus-library-search:focus,
-html .nexus-library-application .nexus-library-navigation-search input.nexus-library-search:focus-visible {
+html .nexus-library-application .nexus-library-commandbar input.nexus-library-search,
+html .nexus-library-application .nexus-library-commandbar input.nexus-library-search:focus,
+html .nexus-library-application .nexus-library-commandbar input.nexus-library-search:focus-visible {
   border:0!important; border-radius:0!important; outline:0!important;
   background:transparent!important; box-shadow:none!important;
   -webkit-appearance:none!important; appearance:none!important;
@@ -1847,17 +1853,17 @@ html.nexus-design-system .nexus-design-studio .nexus-design-preferences-note {
 
 
 /* 1.0.0.171 — Search has one border-owning wrapper and a transparent native input. */
-html.nexus-design-system .nexus-library-application .nexus-library-navigation-search .nexus-library-search-wrap {
+html.nexus-design-system .nexus-library-application .nexus-library-commandbar .nexus-library-search-wrap {
   box-sizing: border-box !important;
   border: 1px solid var(--nexus-panel-border, #40546b) !important;
   box-shadow: none !important;
   outline: none !important;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-navigation-search .nexus-library-search-wrap:focus-within {
+html.nexus-design-system .nexus-library-application .nexus-library-commandbar .nexus-library-search-wrap:focus-within {
   border-color: var(--nexus-highlight-color, #78b7e8) !important;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 22%, transparent) !important;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-navigation-search .nexus-library-search-wrap > input.nexus-library-search {
+html.nexus-design-system .nexus-library-application .nexus-library-commandbar .nexus-library-search-wrap > input.nexus-library-search {
   min-width: 0 !important;
   width: 100% !important;
   box-sizing: border-box !important;
@@ -1868,8 +1874,8 @@ html.nexus-design-system .nexus-library-application .nexus-library-navigation-se
   appearance: none !important;
   -webkit-appearance: none !important;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-navigation-search .nexus-library-search-wrap > input.nexus-library-search::-webkit-search-decoration,
-html.nexus-design-system .nexus-library-application .nexus-library-navigation-search .nexus-library-search-wrap > input.nexus-library-search::-webkit-search-cancel-button {
+html.nexus-design-system .nexus-library-application .nexus-library-commandbar .nexus-library-search-wrap > input.nexus-library-search::-webkit-search-decoration,
+html.nexus-design-system .nexus-library-application .nexus-library-commandbar .nexus-library-search-wrap > input.nexus-library-search::-webkit-search-cancel-button {
   display: none;
 }
 
@@ -1918,4 +1924,29 @@ html.nexus-design-system .nexus-library-custom-card-preview-value {
 }
 html.nexus-design-system .nexus-library-custom-card-preview-value.is-placeholder {
   border-style:dashed; color:var(--nexus-ui-muted); font-style:italic;
+}
+
+
+/* Portaled NEXUS editors use the same active theme tokens as the sheet. */
+html.nexus-design-system :is(.nexus-panel-window, .nexus-component-inspector, .nexus-behavior-editor) {
+  color: var(--nexus-panel-text, var(--nexus-ui-text, #edf2f8));
+  background: var(--nexus-panel-surface, var(--nexus-ui-surface, #202d3d));
+  border-color: var(--nexus-panel-border, var(--nexus-ui-border, #40546b));
+}
+html.nexus-design-system :is(.nexus-panel-window) .nexus-settings-section {
+  color: var(--nexus-panel-text, #edf2f8);
+  background: transparent;
+}
+html.nexus-design-system :is(.nexus-panel-window) .nexus-settings-section.active {
+  color: var(--nexus-panel-text, #edf2f8);
+  background: var(--nexus-panel-card, #26384b);
+  border-color: var(--nexus-panel-highlight, var(--nexus-highlight-color, #78b7e8));
+}
+html.nexus-design-system :is(.nexus-panel-window) .nexus-settings-section :is(h3,h4,label) {
+  color: inherit;
+}
+html.nexus-design-system :is(.nexus-panel-window) .nexus-settings-section :is(input:not([type="checkbox"]),select,textarea) {
+  color: var(--nexus-panel-text, #edf2f8);
+  background: var(--nexus-panel-input, #111b27);
+  border-color: var(--nexus-panel-border, #40546b);
 }

@@ -124,15 +124,8 @@ export function createLibraryTabManager(initialState = {}, {
       if (!tab || tab.windowId !== windowId) return active();
       histories.delete(id);
       workspace.closeTab(id);
-      if (!workspace.getTabs(windowId).length) {
-        const replacement = workspace.createTab({
-          windowId,
-          type: "library",
-          title: "Biblioteca",
-          state: clone(initialState)
-        });
-        histories.set(replacement.id, { entries: [{ location: normalizeLocation(initialState), state: clone(initialState) }], index: 0 });
-      }
+      // A janela sem abas é encerrada pela ApplicationV2 que consome o adapter.
+      // Não criar uma guia substituta: isso mantém a intenção de fechar a Biblioteca.
       return active();
     },
     groupTabs(tabId, targetTabId) {

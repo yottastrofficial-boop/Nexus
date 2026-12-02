@@ -116,10 +116,12 @@ assert.ok(!libraryApplication.includes("const input = globalThis.foundry?.applic
   "DialogV2 static helpers must not be detached from their class.");
 assert.ok(catalogExplorer.includes("thumbnailInput"),
   "Saved Library resources must expose a custom thumbnail metadata field.");
-assert.ok(libraryUiContract.includes(".nexus-library-navigation-search input.nexus-library-search") && libraryUiContract.includes("grid-template-columns:18px minmax(0,1fr) 22px"),
-  "The rebuilt search must use one icon/input/clear control grid.");
-assert.doesNotMatch(styles, /nexus-library-search-wrap/, "The legacy universal stylesheet must not retain competing search rules.");
-assert.match(designSystem, /nexus-library-navigation-search \.nexus-library-search-wrap/, "The Design System must contain the rewritten navigation search control.");
+assert.ok(styles.includes(".nexus-library-commandbar > .nexus-library-search-wrap") &&
+  designSystem.includes("grid-template-columns:18px minmax(0,1fr) 22px"),
+  "The commandbar search must use one icon/input/clear control grid.");
+assert.doesNotMatch(styles, /nexus-library-navigation-search/, "The legacy navigation search container must not remain after moving search to the commandbar.");
+assert.match(styles, /nexus-library-commandbar > \.nexus-library-search-wrap/, "The universal stylesheet must style the search in its new commandbar location.");
+assert.match(designSystem, /nexus-library-commandbar \.nexus-library-search-wrap/, "The Design System must contain the commandbar search control.");
 assert.match(designSystem, /input\.nexus-library-search[\s\S]*?border:0!important[\s\S]*?background:transparent!important/, "The input must remain borderless and transparent; only the wrapper owns the panel.");
 
 
@@ -478,6 +480,10 @@ assert.match(libraryApplication, /this\._tabManager\.move\(sourceId, destination
   "Dragging a tab to either edge of another tab must invoke the existing reorder operation.");
 assert.match(libraryApplication, /this\._tabManager\.groupTabs\(sourceId, tab\.id\)/,
   "Dropping in the center of another tab must retain the existing grouping interaction.");
+assert.match(libraryApplication, /item\.addEventListener\("pointerdown", event => \{[\s\S]*?event\.stopPropagation\(\)/,
+  "Pointer input on a tab must not initiate native ApplicationV2 header dragging.");
+assert.match(libraryApplication, /item\.addEventListener\("dragend", event => \{[\s\S]*?item\.classList\.remove\("is-dragging"\)/,
+  "The tab drag visual state must always be cleared when the native drag ends.");
 assert.ok(styles.includes(".nexus-library-tab.is-drop-before::before") &&
   styles.includes(".nexus-library-tab.is-drop-after::after"),
   "Tab reordering must expose clear before/after drop indicators.");

@@ -1,6 +1,6 @@
-## Preparação de distribuição — 1.0.0.179
+## Preparação de distribuição — 1.0.0.180
 
-A revisão 1.0.0.179 reúne correções dos inspetores da ficha, sincronização de temas com o Design System e integração com a Biblioteca Universal. A validação automatizada e a publicação do pacote são gates obrigatórios; a validação funcional no Foundry VTT 14.360 permanece manual. A versão estável continua 1.0.0.178 até a confirmação do pacote e sincronização do manifesto.
+A revisão 1.0.0.180 corrige persistência do Inspector, foco/camadas, ciclo de vida da última guia, interação das abas e posição da pesquisa. CI, pacote e sincronização do manifesto são gates obrigatórios; a validação funcional no Foundry VTT 14.360 permanece manual. A versão estável continua 1.0.0.179 até a confirmação do pacote e da release pelo workflow oficial.
 
 ## Estado de distribuição — 1.0.0.178 (publicada)
 
