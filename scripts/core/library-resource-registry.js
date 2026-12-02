@@ -382,18 +382,17 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
   if (typeof getUser !== "function") throw new TypeError("getUser() é obrigatório.");
   const metadataCache = new WeakMap();
 
-  const getCollections = async user => {
-    if (!user) return {};
+  const getStore = async user => {
+    if (!user) return { collections: {}, resourceDefinitions: [], resourceReferences: [], resourceInstances: [] };
     await resetNexusThemeAndFontResources(user);
-    const canonical = user.getFlag?.("nexus", "libraryStore");
-    if (canonical?.collections && typeof canonical.collections === "object" &&
-        Number(canonical.schemaVersion ?? 1) <= 2) return canonical.collections;
     const { getLegacyNexusLibraryFlags, readNexusLibraryStore } = await import("./library-store.js");
-    return readNexusLibraryStore(user, getLegacyNexusLibraryFlags(user)).store.collections;
+    return readNexusLibraryStore(user, getLegacyNexusLibraryFlags(user)).store;
   };
+  const getCollections = async user => (await getStore(user)).collections;
 
   const buildMetadata = async user => {
-    const collections = await getCollections(user);
+    const store = await getStore(user);
+    const collections = store.collections;
     const resources = [];
     for (const [collection, entries] of Object.entries(collections)) {
       if (!Array.isArray(entries) || !COLLECTION_KINDS[collection]) continue;
@@ -418,6 +417,36 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
         }, "nexus-library"));
       }
     }
+    for (const definition of store.resourceDefinitions ?? []) {
+      resources.push(normalizeResource({
+        id: "resource-definitions:" + String(definition.id),
+        kind: definition.kind,
+        type: definition.type,
+        name: definition.name,
+        description: "Modelo " + (definition.mode === "shared" ? "Compartilhado" : "Base"),
+        tags: [definition.mode === "shared" ? "compartilhado" : "base", "modelo"],
+        version: definition.version,
+        origin: "personal",
+        reference: { providerId: "nexus-library", collection: "resource-definitions", id: String(definition.id), resourceMode: definition.mode },
+        capabilities: ["resolve"]
+      }, "nexus-library"));
+    }
+    for (const reference of store.resourceReferences ?? []) {
+      const target = (store.resourceDefinitions ?? []).find(item => item.id === reference.targetId);
+      resources.push(normalizeResource({
+        id: "resource-references:" + String(reference.id),
+        kind: target?.kind ?? "resource",
+        type: target?.type ?? "reference",
+        name: target?.name ?? "Referência indisponível",
+        description: "Referência · " + (target?.mode === "shared" ? "Modelo Compartilhado" : "Modelo Base"),
+        tags: ["referência", target?.mode === "shared" ? "compartilhado" : "base"],
+        version: target?.version ?? 1,
+        origin: "personal",
+        reference: { providerId: "nexus-library", collection: "resource-references", id: String(reference.id), targetId: reference.targetId },
+        capabilities: ["resolve"]
+      }, "nexus-library"));
+    }
+
     let worldFlows = [];
     try { worldFlows = getWorldFlows() ?? []; } catch { worldFlows = []; }
     for (const entry of Array.isArray(worldFlows) ? worldFlows : []) {
@@ -548,6 +577,15 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
   const getActions = reference => {
     const collection = String(reference?.collection ?? "");
     const id = String(reference?.id ?? "");
+    if (collection === "resource-definitions" && id) return [
+      { id: "create-shared", label: "Criar Modelo Compartilhado" },
+      { id: "derive-independent", label: "Criar derivação independente" },
+      { id: "create-reference", label: "Adicionar Referência" },
+      { id: "delete-definition", label: "Excluir definição", requiresConfirmation: true, destructive: true }
+    ];
+    if (collection === "resource-references" && id) return [
+      { id: "remove-reference", label: "Remover referência", requiresConfirmation: true, destructive: true }
+    ];
     if (!NEXUS_LIBRARY_COLLECTIONS.includes(collection) || collection === "world-flows" || !id) return [];
     if (collection === "themes") {
       const canonical = getUser()?.getFlag?.("nexus", "libraryStore");
@@ -567,6 +605,19 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
     if (!user) throw new Error("Não foi possível identificar o usuário da Biblioteca.");
     const collection = String(reference?.collection ?? "");
     const id = String(reference?.id ?? "");
+    const resourceRepository = globalThis.game?.nexus?.library?.resources;
+    if (collection === "resource-definitions") {
+      if (!resourceRepository) throw new Error("O repositório de recursos da Biblioteca não está disponível.");
+      if (actionId === "create-shared") return { created: true, definition: await resourceRepository.createShared(id) };
+      if (actionId === "derive-independent") return { created: true, definition: await resourceRepository.derive(id) };
+      if (actionId === "create-reference") return { created: true, reference: await resourceRepository.addReference({ targetId: id }) };
+      if (actionId === "delete-definition") return { deleted: await resourceRepository.removeDefinition(id), id };
+      throw new Error("Operação de definição da Biblioteca não reconhecida.");
+    }
+    if (collection === "resource-references") {
+      if (actionId !== "remove-reference" || !resourceRepository) throw new Error("Operação de referência da Biblioteca não reconhecida.");
+      return { removed: await resourceRepository.removeReference(id), id };
+    }
     if (!NEXUS_LIBRARY_COLLECTIONS.includes(collection) || collection === "world-flows" || !id) {
       throw new Error("Este recurso não pertence a uma coleção pessoal editável.");
     }
@@ -692,6 +743,16 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
   };
 
   const resolve = async reference => {
+    if (reference?.collection === "resource-definitions") {
+      const definition = globalThis.game?.nexus?.library?.resources?.getDefinition?.(reference.id);
+      if (!definition) throw new Error("A definição da Biblioteca não está mais disponível.");
+      return definition;
+    }
+    if (reference?.collection === "resource-references") {
+      const resolved = globalThis.game?.nexus?.library?.resources?.resolveReference?.(reference.id);
+      if (!resolved || resolved.status !== "resolved") throw new Error("A referência da Biblioteca está indisponível.");
+      return resolved.target;
+    }
     if (reference?.collection === "world-flows") {
       let entries = [];
       try { entries = getWorldFlows() ?? []; } catch { entries = []; }
