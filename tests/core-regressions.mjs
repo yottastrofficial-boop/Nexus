@@ -23,7 +23,7 @@ const normalized = normalizeNexusLibraryStore({
   collections: { components: [{ id: "component-1", label: "PV" }] }
 });
 assert.deepEqual(normalized.metadata, { origin: "future-compatible", revision: 2 });
-assert.equal(normalized.schemaVersion, 3);
+assert.equal(normalized.schemaVersion, 4);
 assert.deepEqual(normalized.collections.properties, []);
 assert.deepEqual(normalized.collections.functions, []);
 const merged = mergeNexusLibraryStores(normalized, { schemaVersion: 1, collections: { rules: [{ id: "imported-rule" }] } });
