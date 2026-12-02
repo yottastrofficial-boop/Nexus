@@ -43,53 +43,66 @@ export function createLibraryResourceRepository({ getUser } = {}) {
   const listInstances = () => read().resourceInstances;
   const getDefinition = id => read().resourceDefinitions.find(item => item.id === String(id)) ?? null;
 
-  const saveDefinition = async definition => {
+  const createBase = async input => {
     const user = requireUser(getUser);
+    const id = String(input?.id ?? makeId("base"));
+    let created = null;
     await updateNexusLibraryStore(user, store => {
-      const index = store.resourceDefinitions.findIndex(item => item.id === definition.id);
-      if (index < 0) store.resourceDefinitions.push(definition);
-      else store.resourceDefinitions[index] = definition;
+      assertUnique(store.resourceDefinitions, id, "uma definição");
+      created = createLibraryResourceDefinition({ ...input, id, mode: "base" });
+      store.resourceDefinitions.push(created);
       return store;
     });
-    return definition;
-  };
-
-  const createBase = async input => {
-    const store = read();
-    const id = String(input?.id ?? makeId("base"));
-    assertUnique(store.resourceDefinitions, id, "uma definição");
-    return saveDefinition(createLibraryResourceDefinition({ ...input, id, mode: "base" }));
+    return created;
   };
 
   const createShared = async (sourceId, { id = makeId("shared"), name } = {}) => {
-    const store = read();
-    const source = store.resourceDefinitions.find(item => item.id === String(sourceId));
-    if (!source) throw new Error("O Modelo Base ou Compartilhado de origem não existe.");
-    assertUnique(store.resourceDefinitions, id, "uma definição");
-    return saveDefinition(createLibraryResourceDefinition({
-      id,
-      mode: "shared",
-      kind: source.kind,
-      type: source.type,
-      name: String(name ?? source.name + " (compartilhado)"),
-      content: source.content,
-      provenance: { sourceId: source.id, sourceVersion: source.version }
-    }));
+    const user = requireUser(getUser);
+    let created = null;
+    await updateNexusLibraryStore(user, store => {
+      const source = store.resourceDefinitions.find(item => item.id === String(sourceId));
+      if (!source) throw new Error("O Modelo Base ou Compartilhado de origem não existe.");
+      assertUnique(store.resourceDefinitions, id, "uma definição");
+      created = createLibraryResourceDefinition({
+        id,
+        mode: "shared",
+        kind: source.kind,
+        type: source.type,
+        name: String(name ?? source.name + " (compartilhado)"),
+        content: source.content,
+        provenance: { sourceId: source.id, sourceVersion: source.version }
+      });
+      store.resourceDefinitions.push(created);
+      return store;
+    });
+    return created;
   };
 
   const derive = async (sourceId, { id = makeId("base"), name } = {}) => {
-    const store = read();
-    const source = store.resourceDefinitions.find(item => item.id === String(sourceId));
-    if (!source) throw new Error("A definição de origem não existe.");
-    assertUnique(store.resourceDefinitions, id, "uma definição");
-    return saveDefinition(deriveIndependentLibraryResource(source, { id, name }));
+    const user = requireUser(getUser);
+    let created = null;
+    await updateNexusLibraryStore(user, store => {
+      const source = store.resourceDefinitions.find(item => item.id === String(sourceId));
+      if (!source) throw new Error("A definição de origem não existe.");
+      assertUnique(store.resourceDefinitions, id, "uma definição");
+      created = deriveIndependentLibraryResource(source, { id, name });
+      store.resourceDefinitions.push(created);
+      return store;
+    });
+    return created;
   };
 
   const update = async (id, content) => {
-    const store = read();
-    const current = store.resourceDefinitions.find(item => item.id === String(id));
-    if (!current) throw new Error("A definição não existe mais na Biblioteca.");
-    return saveDefinition(updateLibraryResourceDefinition(current, content));
+    const user = requireUser(getUser);
+    let updated = null;
+    await updateNexusLibraryStore(user, store => {
+      const index = store.resourceDefinitions.findIndex(item => item.id === String(id));
+      if (index < 0) throw new Error("A definição não existe mais na Biblioteca.");
+      updated = updateLibraryResourceDefinition(store.resourceDefinitions[index], content);
+      store.resourceDefinitions[index] = updated;
+      return store;
+    });
+    return updated;
   };
 
   const addReference = async ({ id = makeId("ref"), targetId, display = {} } = {}) => {
