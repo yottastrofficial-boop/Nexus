@@ -2272,7 +2272,7 @@ assert.equal(futureActor.writes, 0, "Um esquema futuro não deve receber gravaç
     libraryRules: [{ id:"rule-1", sourceId:"rule:damage", name:"Dano", expression:"1d6" }],
     interactionLibrary: [{ id:"flow-1", name:"Ao clicar", flow:{ id:"flow-1", triggers:[], conditions:[], actions:[] } }]
   });
-  assert.equal(legacy.schemaVersion, 3);
+  assert.equal(legacy.schemaVersion, 4);
   assert.equal(legacy.collections.components.length, 1);
   assert.equal(legacy.collections.groups.length, 1);
   assert.equal(legacy.collections.layouts.length, 1);
