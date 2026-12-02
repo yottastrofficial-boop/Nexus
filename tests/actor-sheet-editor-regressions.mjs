@@ -42,6 +42,10 @@ assert.match(sheet, /if\s*\(key\s*===\s*"library"\)[\s\S]*?_openUniversalLibrary
   "the floating Library rail action must open the Universal Library");
 assert.match(listeners, /sheet\._openUniversalLibrary\s*=\s*\(\)\s*=>[\s\S]*?createActorSheetLibraryContext\(sheet\)/,
   "the sheet must provide the current Universal Library context");
+assert.match(listeners, /const targetId = selectedIds\.length === 1 \? selectedIds\[0\] : selectedIds\.length === 0 \? sheet\._componentEditorTargetId : null/,
+  "Library definition updates should use the persistent inspector target when canvas selection is empty");
+assert.match(listeners, /const id = sheet\._componentEditorTargetId \?\? \[\.\.\.\(sheet\._selectedIds \?\? \[\]\)\]\[0\]/,
+  "resource-value edits should resolve the persistent inspector target");
 assert.match(template, /#each nexus\.themeChoices/,
   "the theme selector must be generated from the current Design System and Library choices");
 for (const legacy of ['value="linux"', 'value="light"', 'value="steam"', 'value="pixel-art"']) {
