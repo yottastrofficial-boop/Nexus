@@ -191,6 +191,7 @@ html.nexus-design-system .nexus-library-resource-preview-title {
 }
 html.nexus-design-system .nexus-library-resource-preview-summary {
   margin: 0;
+  flex: 0 0 auto;
   color: var(--nexus-panel-muted, #a5b6c9);
   font-size: 10px;
 }
@@ -750,12 +751,17 @@ html.nexus-design-system .nexus-library-application .nexus-library-breadcrumbs {
   gap: 4px;
   flex: 1 1 auto;
   min-width: 80px;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
   white-space: nowrap;
+  scrollbar-width: thin;
+  overscroll-behavior-inline: contain;
+  scroll-behavior: smooth;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-breadcrumb {
-  min-width: 0;
-  max-width: 180px;
+  flex: 0 0 auto;
+  min-width: max-content;
+  max-width: min(240px, 32vw);
   padding: 4px 6px;
   overflow: hidden;
   text-overflow: ellipsis;
