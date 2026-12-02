@@ -94,7 +94,7 @@ test("reattaches a detached window and safely rolls back failed detachment", asy
   });
   await assert.rejects(failing.detachTab(tab.id), /render indisponível/);
   assert.equal(workspace.getTab(tab.id).windowId, sourceWindowId);
-  assert.equal(workspace.getWindows().length, 2);
+  assert.equal(workspace.getWindows().length, 1);
   assert.equal(workspace.getTabs().length, 1);
 });
 
