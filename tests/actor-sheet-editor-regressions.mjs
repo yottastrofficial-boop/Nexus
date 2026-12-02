@@ -38,6 +38,8 @@ const template = readFileSync(new URL("../templates/actors/actor-sheet.hbs", imp
 
 assert.match(sheet, /targetId:\s*normalizedSelection\.length\s*===\s*0\s*\?\s*this\._componentEditorTargetId\s*:\s*undefined/,
   "sheet selection bridge must preserve the inspector target when visual selection is cleared");
+assert.match(sheet, /_syncScopedThemeSurfaces\(layout = this\._currentLayout \?\? DEFAULT_LAYOUT\)/,
+  "the sheet must implement the scoped-theme synchronization method invoked by layout updates and Design System hooks");
 assert.match(sheet, /if\s*\(key\s*===\s*"library"\)[\s\S]*?_openUniversalLibrary/,
   "the floating Library rail action must open the Universal Library");
 assert.match(listeners, /sheet\._openUniversalLibrary\s*=\s*\(\)\s*=>[\s\S]*?createActorSheetLibraryContext\(sheet\)/,
