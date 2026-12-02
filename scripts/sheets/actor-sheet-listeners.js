@@ -179,6 +179,11 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
   const { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, NEXUS_SKILLS, collectPropertyPaths, getNexusRollAliasEntries, buildPropertyPickerCatalog, renderPropertyPicker, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, clone, getPath, getResourceValuePaths, getNativePropertyDefinitions, getAliasDefinitions, safeAliasKey, clamp, isMediaSource, isVideoSource, isImageSource, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } = dependencies;
 
     const currentRoot = html?.[0];
+    sheet._openUniversalLibrary = () => {
+      const open = globalThis.game?.nexus?.library?.open;
+      if (typeof open !== "function") return Promise.reject(new Error("A Biblioteca Universal ainda não está disponível."));
+      return open(createActorSheetLibraryContext(sheet));
+    };
     const openSheetLibraryContextMenu = (event, card, groupId = "") => {
       currentRoot._nexusSheetLibraryContextCleanup?.();
       currentRoot._nexusSheetLibraryContextCleanup = showUniversalContextMenu(event, [
