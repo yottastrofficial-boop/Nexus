@@ -948,20 +948,32 @@ export function createLibraryApplicationClass({
           if (tab.groupId) item.dataset.libraryTabGroup = tab.groupId;
           item.draggable = true;
           item.setAttribute("role", "presentation");
+          item.addEventListener("pointerdown", event => {
+            // Não deixar o header nativo do ApplicationV2 iniciar o arraste da janela
+            // quando o gesto começa sobre uma guia.
+            event.stopPropagation();
+          });
           item.addEventListener("dragstart", event => {
+            event.stopPropagation();
             if (event.target?.closest?.(".nexus-library-tab-close")) { event.preventDefault(); return; }
             event.dataTransfer?.setData("application/x-nexus-library-tab", tab.id);
             if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
             item.classList.add("is-dragging");
           });
           item.addEventListener("dragend", event => {
+            event.stopPropagation();
             item.classList.remove("is-dragging");
             const runtime = this._workspaceRuntime;
             if (runtime?.handledTabDrags?.delete(tab.id)) return;
+            // O navegador reporta dropEffect=none também em cancelamentos; só um
+            // gesto concluído com coordenadas válidas pode destacar a guia.
+            const completedDrop = event.dataTransfer?.dropEffect === "move";
+            const hasCoordinates = Number.isFinite(event.clientX) && Number.isFinite(event.clientY) &&
+              (event.clientX !== 0 || event.clientY !== 0);
             const bounds = this.element?.getBoundingClientRect?.();
-            const outside = bounds && (event.clientX < bounds.left || event.clientX > bounds.right ||
+            const outside = hasCoordinates && bounds && (event.clientX < bounds.left || event.clientX > bounds.right ||
               event.clientY < bounds.top || event.clientY > bounds.bottom);
-            if (outside && runtime?.coordinator) {
+            if (completedDrop && outside && runtime?.coordinator) {
               // Dragging a tab out of the Library creates an internal Foundry
               // application window. Browser/native Pop-Out is an explicit action.
               void runtime.coordinator.detachTab(tab.id, { title: tab.title, detach: false }).catch(error =>
