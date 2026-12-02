@@ -93,6 +93,35 @@ export function createLibraryBackupService({
         sourceId: String(entry.sourceId ?? entry.id ?? "")
       }));
 
+    // Remap imported definition identities so a backup never overwrites
+    // resources already present in the destination Library.
+    const definitionIdMap = new Map();
+    const incomingDefinitions = Array.isArray(data.resourceDefinitions) ? data.resourceDefinitions : [];
+    store.resourceDefinitions = incomingDefinitions.map((entry, index) => {
+      const oldId = String(entry.id ?? "");
+      const id = makeEntryId("resourceDefinitions", index);
+      if (oldId) definitionIdMap.set(oldId, id);
+      return {
+        ...structuredClone(entry),
+        id,
+        ...(entry.provenance?.sourceId
+          ? { provenance: { ...entry.provenance, sourceId: definitionIdMap.get(entry.provenance.sourceId) ?? entry.provenance.sourceId } }
+          : {})
+      };
+    });
+    store.resourceReferences = (Array.isArray(data.resourceReferences) ? data.resourceReferences : [])
+      .map((entry, index) => ({
+        ...structuredClone(entry),
+        id: makeEntryId("resourceReferences", index),
+        targetId: definitionIdMap.get(String(entry.targetId ?? "")) ?? String(entry.targetId ?? "")
+      }));
+    store.resourceInstances = (Array.isArray(data.resourceInstances) ? data.resourceInstances : [])
+      .map((entry, index) => ({
+        ...structuredClone(entry),
+        id: makeEntryId("resourceInstances", index),
+        definitionId: definitionIdMap.get(String(entry.definitionId ?? "")) ?? String(entry.definitionId ?? "")
+      }));
+
     return store;
   };
 
@@ -164,7 +193,10 @@ export function createLibraryBackupService({
       properties: store.collections.properties,
       rules: store.collections.rules,
       behaviors: store.collections.behaviors,
-      functions: store.collections.functions
+      functions: store.collections.functions,
+      resourceDefinitions: store.resourceDefinitions,
+      resourceReferences: store.resourceReferences,
+      resourceInstances: store.resourceInstances
     }, getComponentTypes());
   };
 
