@@ -1420,11 +1420,17 @@ html.nexus-design-system .nexus-library-application .nexus-library-breadcrumbs {
   display:flex!important; flex:1 1 auto!important; align-items:center!important; gap:5px!important;
   min-width:55px!important; overflow:hidden!important; white-space:nowrap!important;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-commandbar {
-  display:flex!important; flex:0 1 310px!important; width:clamp(220px,30%,340px)!important;
-  min-width:220px!important; max-width:340px!important; margin-left:auto!important;
+html.nexus-design-system .nexus-library-application .nexus-library-commandbar > .nexus-library-search-wrap {
+  box-sizing:border-box!important; flex:0 1 310px!important; width:clamp(220px,30%,340px)!important;
+  min-width:180px!important; max-width:340px!important; margin-left:auto!important;
+  display:grid!important; grid-template-columns:18px minmax(0,1fr) 22px!important;
+  align-items:center!important; gap:8px!important; height:36px!important; min-height:36px!important;
+  padding:0 9px!important; border:1px solid var(--nexus-panel-border,#40546b)!important;
+  border-radius:8px!important; color:var(--nexus-panel-muted,#9aadc2)!important;
+  background:var(--nexus-panel-input,#111b27)!important; box-shadow:none!important;
+  transition:border-color 120ms ease,box-shadow 120ms ease!important;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-commandbar .nexus-library-search-wrap {
+html.nexus-design-system .nexus-library-application .nexus-library-commandbar > .nexus-library-search-wrap:focus-within {
   box-sizing:border-box!important; display:grid!important;
   grid-template-columns:18px minmax(0,1fr) 22px!important; align-items:center!important;
   gap:8px!important; width:100%!important; min-width:0!important; height:36px!important;
@@ -1437,7 +1443,7 @@ html.nexus-design-system .nexus-library-application .nexus-library-commandbar .n
   border-color:var(--nexus-panel-highlight,var(--nexus-highlight-color,#78b7e8))!important;
   box-shadow:0 0 0 2px color-mix(in srgb,var(--nexus-panel-highlight,var(--nexus-highlight-color,#78b7e8)) 22%,transparent)!important;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-commandbar .nexus-library-search-wrap > i {
+html.nexus-design-system .nexus-library-application .nexus-library-commandbar > .nexus-library-search-wrap > i {
   display:grid!important; place-items:center!important; width:18px!important; height:18px!important;
   flex:none!important; border:0!important; background:transparent!important; color:var(--nexus-panel-muted,#9aadc2)!important;
   font-size:14px!important; box-shadow:none!important;
