@@ -1171,6 +1171,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     const form = this.element?.querySelector?.(".nexus-sheet") ?? this.element;
     if (!form) return;
+    this._syncScopedThemeSurfaces(this._currentLayout ?? DEFAULT_LAYOUT);
     const appWindow = form.closest(".application, .window-app");
     appWindow?.classList.add("nexus-window");
     this.activateListeners($(form));
@@ -2500,9 +2501,13 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
   }
   _syncScopedThemeSurfaces(layout = this._currentLayout ?? DEFAULT_LAYOUT) {
-    const appWindow = this.element?.closest?.(".application, .window-app, .app") ?? this.element;
+    const sheetRoot = this.element?.querySelector?.(".nexus-sheet");
+    const appWindow = sheetRoot?.closest?.(".application, .window-app, .app")
+      ?? this.element?.closest?.(".application, .window-app, .app")
+      ?? this.element;
     if (appWindow) applyScopedTheme(appWindow, layout, { base: false, windowTokens: true });
     if (this.element) applyScopedTheme(this.element, layout);
+    if (sheetRoot) applyScopedTheme(sheetRoot, layout);
     for (const instance of this._nexusPanelWindows?.values?.() ?? []) {
       if (instance?.element?.isConnected) applyScopedTheme(instance.element, layout, { colors: true, windowTokens: true });
     }
