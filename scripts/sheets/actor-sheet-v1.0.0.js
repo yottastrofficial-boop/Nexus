@@ -2499,6 +2499,17 @@ export class NexusActorSheet extends NexusActorSheetBase {
       this._fitNexusCanvas?.();
     }
   }
+  _syncScopedThemeSurfaces(layout = this._currentLayout ?? DEFAULT_LAYOUT) {
+    const appWindow = this.element?.closest?.(".application, .window-app, .app") ?? this.element;
+    if (appWindow) applyScopedTheme(appWindow, layout, { base: false, windowTokens: true });
+    if (this.element) applyScopedTheme(this.element, layout);
+    for (const instance of this._nexusPanelWindows?.values?.() ?? []) {
+      if (instance?.element?.isConnected) applyScopedTheme(instance.element, layout, { colors: true, windowTokens: true });
+    }
+    const portal = document.querySelector(`[data-nexus-floating-for="${CSS.escape(String(this.id))}"]`);
+    if (portal) applyScopedTheme(portal, layout);
+  }
+
   async _createComponentLink(componentIds = []) {
     const ids = [...new Set(componentIds)].filter(Boolean);
     if (ids.length < 2) return false;
