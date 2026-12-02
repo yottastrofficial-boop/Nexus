@@ -42,6 +42,12 @@ function cloneData(value, depth = 0, seen = new WeakSet()) {
   return result;
 }
 
+function deepFreeze(value) {
+  if (!value || typeof value !== "object" || Object.isFrozen(value)) return value;
+  for (const child of Object.values(value)) deepFreeze(child);
+  return Object.freeze(value);
+}
+
 function requireIdentity(id, label = "identificador") {
   const value = clean(id, MAX_ID_LENGTH);
   if (!value) throw new Error("O recurso precisa de um " + label + ".");
@@ -64,14 +70,7 @@ function normalizeProvenance(provenance) {
  * Shared instances synchronize because they resolve this same definition ID.
  */
 export function createLibraryResourceDefinition({
-  id,
-  mode = "base",
-  kind,
-  type,
-  name,
-  content = {},
-  version = 1,
-  provenance = null
+  id, mode = "base", kind, type, name, content = {}, version = 1, provenance = null
 } = {}) {
   if (!LIBRARY_RESOURCE_MODES.includes(mode)) throw new Error("Tipo de definição da Biblioteca inválido.");
   const safeKind = clean(kind, 64);
@@ -82,6 +81,7 @@ export function createLibraryResourceDefinition({
   }
   const safeVersion = Number(version);
   if (!Number.isInteger(safeVersion) || safeVersion < 1) throw new Error("A versão do recurso precisa ser um inteiro positivo.");
+  const safeProvenance = normalizeProvenance(provenance);
   return Object.freeze({
     schemaVersion: LIBRARY_RESOURCE_SCHEMA_VERSION,
     id: requireIdentity(id),
@@ -90,8 +90,8 @@ export function createLibraryResourceDefinition({
     type: safeType,
     name: safeName,
     version: safeVersion,
-    content: Object.freeze(cloneData(content)),
-    ...(normalizeProvenance(provenance) ? { provenance: Object.freeze(normalizeProvenance(provenance)) } : {})
+    content: deepFreeze(cloneData(content)),
+    ...(safeProvenance ? { provenance: deepFreeze(safeProvenance) } : {})
   });
 }
 
@@ -117,7 +117,7 @@ export function createLibraryResourceReference({ id, targetId, display = {} } = 
     schemaVersion: LIBRARY_RESOURCE_SCHEMA_VERSION,
     id: requireIdentity(id),
     targetId: requireIdentity(targetId, "destino"),
-    display: Object.freeze(cloneData(display))
+    display: deepFreeze(cloneData(display))
   });
 }
 
@@ -127,7 +127,7 @@ export function createLibraryResourceInstance({ id, definitionId, display = {} }
     schemaVersion: LIBRARY_RESOURCE_SCHEMA_VERSION,
     id: requireIdentity(id),
     definitionId: requireIdentity(definitionId, "definição"),
-    display: Object.freeze(cloneData(display))
+    display: deepFreeze(cloneData(display))
   });
 }
 
@@ -142,8 +142,8 @@ export function resolveLibraryResourceReference(reference, getDefinition) {
 }
 
 /**
- * Replaces only the selected definition. Callers must persist this result under
- * the same ID; every instance/reference to that ID will then resolve new content.
+ * Replaces only the selected definition. Persist under the same ID so all
+ * instances/references resolve the updated definition on their next read.
  */
 export function updateLibraryResourceDefinition(definition, content) {
   if (!definition || !LIBRARY_RESOURCE_MODES.includes(definition.mode)) {
