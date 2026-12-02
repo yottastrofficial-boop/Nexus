@@ -2411,9 +2411,11 @@ assert.equal(futureActor.writes, 0, "Um esquema futuro não deve receber gravaç
   assert.equal(restored.collections.rules.length,1);
   assert.equal(restored.collections.behaviors.length,1);
   assert.equal(restored.collections.functions.length,1);
-  const version2Code = backupCode.replace("NEXUS-LIBRARY/3","NEXUS-LIBRARY/2").replace('"version": 3','"version": 2');
+  const version2Code = backupCode.replace("NEXUS-LIBRARY/4","NEXUS-LIBRARY/2").replace('"version": 4','"version": 2');
   assert.equal(parseNexusLibraryBackup(version2Code,["pv"]).collections.rules.length,1);
-  const legacyCode = backupCode.replace("NEXUS-LIBRARY/3","NEXUS-LIBRARY/1").replace('"version": 3','"version": 1');
+  const version3Code = backupCode.replace("NEXUS-LIBRARY/4","NEXUS-LIBRARY/3").replace('"version": 4','"version": 3');
+  assert.equal(parseNexusLibraryBackup(version3Code,["pv"]).collections.rules.length,1);
+  const legacyCode = backupCode.replace("NEXUS-LIBRARY/4","NEXUS-LIBRARY/1").replace('"version": 4','"version": 1');
   assert.equal(parseNexusLibraryBackup(legacyCode,["pv"]).collections.rules.length,1);
 }
 
