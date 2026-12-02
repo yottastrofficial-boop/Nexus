@@ -234,7 +234,7 @@ function makeShortcut(current, item, uuid, folderId, document, { originUuid = ""
 const MANAGED_PACK_PREFIX = "nexus-library-";
 
 async function getManagedPack(documentName, gameRef) {
-  if (gameRef?.user?.isGM !== true) throw new Error("Criar cópias originais exige permissão de Mestre.");
+  if (gameRef?.user?.isGM !== true) throw new Error("Criar Modelos Base ou Compartilhados exige permissão de Mestre.");
   const packName = MANAGED_PACK_PREFIX + documentName.toLowerCase().replace(/[^a-z0-9-]/g, "-");
   const collection = "world." + packName;
   let pack = gameRef.packs?.get?.(collection);
@@ -257,6 +257,9 @@ async function commitFoundryLibraryImport(preview, items, metadata, {
   documentBridge,
   savePreferences
 }) {
+  const effectiveMode = ["base", "shared", "reference"].includes(preview?.mode)
+    ? preview.mode
+    : metadata?.mode === "copy" ? "base" : metadata?.mode;
   const previewById = new Map((preview?.items ?? []).map(item => [String(item.id), item]));
   const completed = [];
   const failures = [];
@@ -272,8 +275,7 @@ async function commitFoundryLibraryImport(preview, items, metadata, {
       if (!source || source.documentName !== item.data.documentName) throw new Error("O documento de origem mudou de tipo ou não está acessível.");
       let target = source;
       let originUuid = "";
-      const requestedMode = metadata?.mode === "copy" ? "base" : metadata?.mode;
-      const resourceMode = ["base", "shared"].includes(requestedMode) ? requestedMode : "reference";
+      const resourceMode = ["base", "shared"].includes(effectiveMode) ? effectiveMode : "reference";
       if (resourceMode === "base" || resourceMode === "shared") {
         const pack = await getManagedPack(source.documentName, gameRef);
         target = await pack.importDocument(source);
@@ -288,7 +290,7 @@ async function commitFoundryLibraryImport(preview, items, metadata, {
         document: target,
         uuid,
         originUuid,
-        resourceMode: ["base", "shared"].includes(metadata?.mode) ? metadata.mode : metadata?.mode === "copy" ? "base" : "reference",
+        resourceMode,
         destinationPath: destination.destinationPath
       });
     } catch (error) {
@@ -320,12 +322,12 @@ async function commitFoundryLibraryImport(preview, items, metadata, {
     imported: completed.length,
     skipped: 0,
     failed: failures.length,
-    mode: ["base", "shared"].includes(metadata?.mode) ? metadata.mode : metadata?.mode === "copy" ? "base" : "reference",
+    mode: ["base", "shared"].includes(effectiveMode) ? effectiveMode : "reference",
     failures: Object.freeze(failures),
     message: failures.length
-      ? completed.length + (metadata?.mode === "shared" ? " modelo(s) compartilhado(s) criado(s)" : metadata?.mode === "reference" ? " referência(s) adicionada(s)" : " modelo(s) base criado(s)") + "; " + failures.length + " falha(s) precisam de revisão."
-      : metadata?.mode === "shared" ? completed.length + " modelo(s) compartilhado(s) criado(s) na Biblioteca."
-        : metadata?.mode === "reference" ? completed.length + " referência(s) adicionada(s) à Biblioteca."
+      ? completed.length + (effectiveMode === "shared" ? " modelo(s) compartilhado(s) criado(s)" : effectiveMode === "reference" ? " referência(s) adicionada(s)" : " modelo(s) base criado(s)") + "; " + failures.length + " falha(s) precisam de revisão."
+      : effectiveMode === "shared" ? completed.length + " modelo(s) compartilhado(s) criado(s) na Biblioteca."
+        : effectiveMode === "reference" ? completed.length + " referência(s) adicionada(s) à Biblioteca."
           : completed.length + " Modelo(s) Base criado(s) na Biblioteca."
   });
 }
