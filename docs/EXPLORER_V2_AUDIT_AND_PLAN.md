@@ -170,3 +170,14 @@ Isso estabelece o Store unificado como caminho de leitura da ficha, sem remover 
 - Não publicar release antes de CI, testes e validação de pacote aprovados. A validação no Foundry real permanece pendente até execução documentada.
 
 **Estado:** plano revisado e autorizado para implementação em branch própria. Nenhuma conclusão de validação manual deve ser inferida desta auditoria estática.
+
+
+### Andamento da implementação (PR #163)
+- **A — Inspector:** aplicado ajuste para preservar `inspectorTargetId` ao limpar seleção visual por clique externo; seleção de outro componente continua definindo o alvo. A remoção/invalidação do componente continua sob responsabilidade da reconciliação do estado.
+- **B — Camadas e tema:** rails agora usam `resolveNexusFloatingLayer()` e somente o painel ativo participa do cálculo; foco recebido por painel atualiza a camada. Tokens de tema foram explicitados para os painéis ApplicationV2 portaled.
+- **C — Última aba/janela:** o adapter não cria aba substituta; o handler fecha a ApplicationV2 ao ficar sem abas. Transferir/destacar a última aba também encerra a janela de origem, evitando manter uma Biblioteca vazia duplicada.
+- **D — Abas e busca:** removido o menu de reticências por aba; menu contextual por clique direito preserva ações. O conteúdo da aba ocupa o espaço flexível e o X continua separado. Busca foi movida para a commandbar e os seletores do Design System foram adaptados ao novo local.
+- **E — Drag-and-drop:** pointerdown/dragstart/dragend das abas não propagam para o header nativo; dragend limpa a classe visual e o destacamento externo mantém o fluxo existente. A validação de cancelamento e liberação de ponteiro ainda precisa de cobertura mais forte; não considerar esta etapa totalmente concluída.
+- **F — Validação:** CI está em execução após correções dos contratos automatizados. Testes reais de foco, drag-out/cancelamento, fechamento e aparência no Foundry VTT 14 build 360 ainda não foram executados nesta sessão.
+
+**Importante:** esta PR não deve ser mesclada nem publicada enquanto houver falha nos checks automatizados. A atualização de versão/manifesto para 1.0.0.180 será feita somente após os checks ficarem verdes.
