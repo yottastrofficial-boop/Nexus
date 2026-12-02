@@ -201,7 +201,39 @@ export function mergeNexusLibraryStores(currentRaw, incomingRaw, options = {}) {
     report.skipped[collection] = skipped;
     report.replaced[collection] = replaced;
   }
-  return { store: result, report };
+
+  // Identity records are merged separately from typed content collections.
+  // Their IDs remain stable; dependent references continue to resolve by ID.
+  for (const key of ["resourceDefinitions", "resourceReferences", "resourceInstances"]) {
+    const target = (current[key] ?? []).map(cloneJson);
+    let added = 0, skipped = 0, replaced = 0;
+    for (const candidateRaw of incoming[key] ?? []) {
+      const candidate = cloneJson(candidateRaw);
+      const id = String(candidate.id ?? "");
+      const existingIndex = target.findIndex(item => String(item.id ?? "") === id);
+      if (existingIndex < 0) {
+        target.push(candidate);
+        added++;
+      } else {
+        report.conflicts.push({ collection: key, identity: id, existingId: id, incomingId: id });
+        if (mode === "replace") {
+          target[existingIndex] = candidate;
+          replaced++;
+        } else if (mode === "duplicate") {
+          candidate.id = String(createId(key, target.length));
+          target.push(candidate);
+          added++;
+        } else {
+          skipped++;
+        }
+      }
+    }
+    result[key] = target;
+    report.added[key] = added;
+    report.skipped[key] = skipped;
+    report.replaced[key] = replaced;
+  }
+  return { store: normalizeNexusLibraryStore(result), report };
 }
 
 /** Reads the canonical user flag or returns an explicit legacy migration preview. */
