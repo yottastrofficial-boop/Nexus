@@ -1,10 +1,10 @@
-## 1.0.0.179 — Ficha, Design System e Biblioteca (candidata)
+## 1.0.0.179 — Ficha, Design System e Biblioteca (publicação em andamento)
 
 - Preserva o alvo dos inspetores quando a seleção visual do Canvas é limpa.
 - Atualiza editores e redefinição de propriedades usando o alvo persistente.
 - Sincroniza temas da ficha com o Design System e perfis salvos da Biblioteca.
 - Direciona o botão da ficha para a Biblioteca Universal com contexto de inserção.
-- Testes automatizados precisam passar; validação visual/funcional no Foundry VTT 14.360 permanece manual.
+- Testes automatizados e geração do pacote aprovados; publicação estável depende da integração na `main`. Validação visual/funcional no Foundry VTT 14.360 permanece manual.
 
 ## Atualização publicada — 1.0.0.178
 
