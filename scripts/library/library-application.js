@@ -1047,45 +1047,7 @@ export function createLibraryApplicationClass({
             await render();
             tabStrip.querySelector('[aria-selected="true"]')?.focus();
           });
-          const tabMenu = document.createElement("button");
-          tabMenu.type = "button";
-          tabMenu.className = "nexus-library-tab-menu";
-          tabMenu.setAttribute("aria-label", "Opções da aba " + tab.title);
-          tabMenu.setAttribute("aria-haspopup", "menu");
-          tabMenu.title = "Opções da aba";
-          tabMenu.innerHTML = '<i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>';
-          tabMenu.addEventListener("click", event => {
-            event.preventDefault();
-            event.stopPropagation();
-            const actions = [{
-              label: "Duplicar guia",
-              action: async () => {
-                this._tabManager.setActiveState(this._state);
-                const duplicate = this._tabManager.duplicate(tab.id);
-                if (duplicate) {
-                  this._state = duplicate.state;
-                  await render();
-                }
-              }
-            }];
-            const runtime = this._workspaceRuntime;
-            if (runtime?.coordinator) {
-              actions.unshift({
-                label: "Pop-Out (janela separada)",
-                action: async () => {
-                  await runtime.coordinator.detachTab(tab.id, { title: tab.title, detach: true });
-                }
-              }, {
-                label: "Abrir em nova janela do Foundry",
-                action: async () => {
-                  await runtime.coordinator.detachTab(tab.id, { title: tab.title, detach: false });
-                }
-              });
-            }
-            this._closeLibraryContextMenu?.();
-            this._closeLibraryContextMenu = showLibraryContextMenu(event, actions);
-          });
-          item.append(label, tabMenu, close);
+          item.append(label, close);
           item.addEventListener("contextmenu", event => {
             event.preventDefault();
             const runtime = this._workspaceRuntime;
