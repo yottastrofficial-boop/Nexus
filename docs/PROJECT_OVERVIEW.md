@@ -1,6 +1,8 @@
-## Versão em preparação — 1.0.0.178
+## Versão publicada — 1.0.0.178
 
-A atualização em desenvolvimento estabelece a identidade dos recursos da Biblioteca (Base, Compartilhado e Referência), com persistência retrocompatível, backups v4 e criação independente de Actors a partir de modelos. Ainda não considerar publicada até o pacote e o manifest estável serem sincronizados pelo workflow oficial.
+A versão 1.0.0.178 está publicada no canal estável. Estabelece a identidade dos recursos da Biblioteca (Base, Compartilhado e Referência), com persistência retrocompatível, backups v4 e criação independente de Actors a partir de modelos. O pacote e o manifest estável foram publicados pelo workflow oficial. A validação manual no Foundry VTT 14 permanece pendente.
+
+Release: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.178
 
 ## Estado da versão — 1.0.0.177 (publicada)
 
