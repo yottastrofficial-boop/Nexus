@@ -1,3 +1,7 @@
+## Candidata de distribuição — 1.0.0.179
+
+A 1.0.0.179 prepara a correção dos inspetores da ficha, a sincronização de temas com o Design System e a integração com a Biblioteca Universal. A CI inicial encontrou inconsistências de documentação e metadados de download; estas estão sendo corrigidas antes da integração. A versão estável continua 1.0.0.178, com manifesto e pacote preservados. A validação funcional no Foundry VTT 14.360 permanece manual.
+
 ## Estado de distribuição — 1.0.0.178 (publicada)
 
 A versão 1.0.0.178 foi integrada à main, validada pelo workflow oficial, empacotada em `nexus.zip`, confirmada como asset enviado e sincronizada no manifesto estável.
