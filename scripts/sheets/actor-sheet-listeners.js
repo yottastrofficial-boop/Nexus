@@ -60,18 +60,20 @@ function createActorSheetLibraryContext(sheet) {
     canUpdateDefinition: (resource, definition) => {
       if (sheet.rendered !== true || resource?.reference?.collection !== "components") return false;
       const selectedIds = [...(sheet._selectedIds ?? [])];
-      if (selectedIds.length !== 1) return false;
-      const component = sheet._currentLayout?.components?.find(item => item.id === selectedIds[0]);
+      const targetId = selectedIds.length === 1 ? selectedIds[0] : selectedIds.length === 0 ? sheet._componentEditorTargetId : null;
+      if (!targetId) return false;
+      const component = sheet._currentLayout?.components?.find(item => item.id === targetId);
       return component?.libraryDefinitionId === resource.reference.id && component.type === definition?.type;
     },
     updateDefinition: async (resource, definition) => {
       if (sheet.rendered !== true || resource?.reference?.collection !== "components") return false;
       const selectedIds = [...(sheet._selectedIds ?? [])];
-      if (selectedIds.length !== 1 || String(definition?.id) !== String(resource.reference.id)) return false;
+      const targetId = selectedIds.length === 1 ? selectedIds[0] : selectedIds.length === 0 ? sheet._componentEditorTargetId : null;
+      if (!targetId || String(definition?.id) !== String(resource.reference.id)) return false;
       const layouts = await sheet._readLayouts();
       const active = sheet._activeLayoutId();
       const layout = layouts[active];
-      const componentIndex = layout?.components?.findIndex(item => item.id === selectedIds[0]) ?? -1;
+      const componentIndex = layout?.components?.findIndex(item => item.id === targetId) ?? -1;
       if (componentIndex < 0) return false;
       const component = layout.components[componentIndex];
       if (component.libraryDefinitionId !== resource.reference.id || component.type !== definition.type) return false;
@@ -109,7 +111,7 @@ function createActorSheetLibraryContext(sheet) {
         return true;
       }
       const latestLayout = latestLayouts[active];
-      const latestIndex = latestLayout?.components?.findIndex(item => item.id === selectedIds[0]) ?? -1;
+      const latestIndex = latestLayout?.components?.findIndex(item => item.id === targetId) ?? -1;
       const latestComponent = latestIndex >= 0 ? latestLayout.components[latestIndex] : null;
       if (!latestComponent || JSON.stringify(latestComponent) !== JSON.stringify(selectedComponentSnapshot)) {
         ui.notifications?.warn?.("A definição foi salva, mas a instância selecionada mudou durante a operação e foi preservada.");
@@ -544,7 +546,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       await serializeActorPropertyWrite(sheet.actor, async () => {
       const pendingTimer = pendingResourceValueSaves.get(input);
       if (pendingTimer) { clearTimeout(pendingTimer); pendingResourceValueSaves.delete(input); }
-      const id = [...(sheet._selectedIds ?? [])][0];
+      const id = sheet._componentEditorTargetId ?? [...(sheet._selectedIds ?? [])][0];
       if (!id) return;
       const layouts = await sheet._readLayouts(), active = sheet._activeLayoutId();
       const component = layouts[active]?.components?.find(item => item.id === id);
@@ -1218,7 +1220,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       await sheet._writeLayouts(layouts,active);sheet.render({force:true});
     });
     html.find("[data-component-setting-reset]").on("click", async event => {
-      const id = [...(sheet._selectedIds ?? [])][0]; if (!id) return;
+      const id = sheet._componentEditorTargetId ?? [...(sheet._selectedIds ?? [])][0]; if (!id) return;
       const key = event.currentTarget.dataset.componentSettingReset;
       const layouts = await sheet._readLayouts(), active = sheet._activeLayoutId(), component = layouts[active]?.components?.find(item => item.id === id); if (!component) return;
       sheet._captureHistory(); delete component[key]; await sheet._writeLayouts(layouts, active); sheet.render({ force: true });
