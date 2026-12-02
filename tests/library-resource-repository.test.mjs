@@ -44,6 +44,11 @@ test("Modelo Base, Compartilhado, Referência e Instâncias persistem com identi
   assert.equal(first.definitionId, second.definitionId);
   assert.equal(first.id === second.id, false);
   assert.equal(repository.resolveReference(reference.id).target.content.text, "v1");
+  assert.equal(repository.resolveInstance(first.id).definition.content.text, "v1");
+  assert.equal(repository.resolveInstance(second.id).definition.content.text, "v1");
+  await repository.update(shared.id, { text: "v2" });
+  assert.equal(repository.resolveInstance(first.id).definition.content.text, "v2");
+  assert.equal(repository.resolveInstance(second.id).definition.content.text, "v2");
 });
 
 test("editar Modelo Compartilhado atualiza a resolução das referências sem alterar o Modelo Base", async () => {
