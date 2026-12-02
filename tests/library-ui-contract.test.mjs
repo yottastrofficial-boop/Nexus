@@ -480,6 +480,10 @@ assert.match(libraryApplication, /this\._tabManager\.move\(sourceId, destination
   "Dragging a tab to either edge of another tab must invoke the existing reorder operation.");
 assert.match(libraryApplication, /this\._tabManager\.groupTabs\(sourceId, tab\.id\)/,
   "Dropping in the center of another tab must retain the existing grouping interaction.");
+assert.match(libraryApplication, /item\.addEventListener\("pointerdown", event => \{[\s\S]*?event\.stopPropagation\(\)/,
+  "Pointer input on a tab must not initiate native ApplicationV2 header dragging.");
+assert.match(libraryApplication, /item\.addEventListener\("dragend", event => \{[\s\S]*?item\.classList\.remove\("is-dragging"\)/,
+  "The tab drag visual state must always be cleared when the native drag ends.");
 assert.ok(styles.includes(".nexus-library-tab.is-drop-before::before") &&
   styles.includes(".nexus-library-tab.is-drop-after::after"),
   "Tab reordering must expose clear before/after drop indicators.");
