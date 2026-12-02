@@ -6,7 +6,8 @@
 - Oferece importação Foundry como Modelo Base, Modelo Compartilhado ou Referência; atalhos preservam a identidade e o modo do recurso.
 - Adiciona criação de Actor jogável independente a partir de um modelo, com proveniência e API de atualização seletiva de campos descritivos.
 - Mantém a navegação da Biblioteca identificando Base/Compartilhado/Referência, com breadcrumbs completos e Pop-Out explícito.
-- CI automatizada: validação do pacote e suíte de regressões aprovadas.
+- CI automatizada: 84/84 arquivos de teste aprovados; pacote nexus.zip construído, verificado e enviado.
+- Release oficial: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.178; system.json e manifest.json sincronizados para 1.0.0.178.
 - A validação manual de importação, permissões, compêndios, criação/atualização de Actors e comportamento de janelas no Foundry VTT 14 continua pendente.
 
 ## 1.0.0.177 — Biblioteca Explorer: layout, árvore e janelas
