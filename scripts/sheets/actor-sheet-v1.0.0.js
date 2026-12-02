@@ -3397,6 +3397,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const components = this._currentLayout?.components ?? [];
     const normalizedSelection = normalizeSheetSelection(ids, components);
     const previousInspectorTarget = this._componentEditorTargetId ?? this._interactionState?.inspectorTargetId ?? null;
+    // The selectedIds setter intentionally clears an inspector target for an empty
+    // selection. Write the visual selection first, then restore the independent target.
+    this._selectedIds = new Set(normalizedSelection);
     if (normalizedSelection.length === 1) this._componentEditorTargetId = normalizedSelection[0];
     else if (normalizedSelection.length > 1) this._componentEditorTargetId = null;
     else this._componentEditorTargetId = previousInspectorTarget;
@@ -3404,7 +3407,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
       groupId: this._selectedGroupId,
       targetId: normalizedSelection.length === 0 ? this._componentEditorTargetId : undefined
     });
-    this._selectedIds = new Set(normalizedSelection);
     const sheetRoot = this.element?.querySelector?.(".nexus-sheet") ?? html?.[0] ?? this.element;
     const componentNodes = sheetRoot?.querySelectorAll?.(".nexus-component") ?? [];
     const groups = this._currentLayout?.groups ?? [];
