@@ -2,6 +2,16 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createSheetInteractionState } from "../scripts/sheets/sheet-interaction-state.js";
 import { resolveSheetFocusTarget } from "../scripts/sheets/sheet-focus-controller.js";
+import { shouldUseLocalTheme } from "../scripts/core/theme.js";
+
+const globalThemeEnvironment = {
+  root: { classList: { contains: name => name === "nexus-design-system" } },
+  design: { getEffectiveTheme: () => ({ allowPlayerOverrides: true }) }
+};
+assert.equal(shouldUseLocalTheme({ theme: "linux", canvasColor: "#8fc7ef" }, globalThemeEnvironment), false,
+  "retired preset IDs must not force stale local colors over the active Design System");
+assert.equal(shouldUseLocalTheme({ theme: "style-medieval" }, globalThemeEnvironment), true,
+  "a supported local preset should remain a valid sheet-level override");
 
 const components = [{ id: "component-a" }, { id: "component-b" }];
 const state = createSheetInteractionState({ getComponents: () => components, getGroups: () => [] });
