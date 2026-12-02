@@ -1041,6 +1041,10 @@ export function createLibraryApplicationClass({
             event.stopPropagation();
             this._tabManager.setActiveState(this._state);
             const next = this._tabManager.close(tab.id);
+            if (!next) {
+              await this.close();
+              return;
+            }
             this._state = next.state;
             syncControlsFromState();
             refreshFolders(); refreshCollections(); refreshShortcuts();
