@@ -1,3 +1,13 @@
+## 1.0.0.179 — Ficha: inspetores, Design System e Biblioteca Universal
+
+- Preserva o alvo dos inspetores de Propriedades e Comportamento quando a seleção visual do Canvas é limpa, sem manter uma seleção visual falsa.
+- Faz os editores de valores, redefinição de propriedades e atualização de definições usarem o alvo persistente do inspetor.
+- Substitui o catálogo fixo de temas antigos pelas opções atuais do Design System e pelos perfis salvos da Biblioteca.
+- Mantém dados de temas legados, mas evita que identificadores aposentados imponham paletas obsoletas sobre o tema global.
+- Sincroniza o tema efetivo no wrapper, na ficha, nos painéis e na barra flutuante.
+- Direciona o botão Biblioteca da ficha para a Biblioteca Universal, preservando o contexto de inserção.
+- Testes automatizados e validação do pacote aprovados; validação visual/interativa no Foundry VTT 14.360 permanece pendente.
+
 ## 1.0.0.178 — Ciclo de vida unificado da Biblioteca
 
 - Define Modelo Base, Modelo Compartilhado, Referência, Instância e Derivação Independente com IDs estáveis e proveniência.
