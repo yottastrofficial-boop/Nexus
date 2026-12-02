@@ -1,6 +1,12 @@
-## Preparação da próxima versão — 1.0.0.178
+## Estado de distribuição — 1.0.0.178 (publicada)
 
-A versão 1.0.0.178 está em preparação na branch de integração. A publicação depende da aprovação dos workflows, merge na main, construção e verificação do pacote nexus.zip e sincronização do manifest.json pelo workflow oficial. A validação manual no Foundry VTT 14 continua pendente e não será inferida a partir do CI.
+A versão 1.0.0.178 foi integrada à main, validada pelo workflow oficial, empacotada em `nexus.zip`, confirmada como asset enviado e sincronizada no manifesto estável.
+
+- `system.json` e `manifest.json` declaram 1.0.0.178 e apontam para https://github.com/yottastrofficial-boop/Nexus/releases/download/v1.0.0.178/nexus.zip.
+- Release: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.178.
+- CI: 84/84 arquivos de teste aprovados; workflow de validação e publicação concluído com sucesso.
+- A validação visual/funcional no Foundry VTT 14 build 360 permanece manual. Importação de Actors, permissões dos compêndios gerenciados, atualização seletiva e janelas precisam ser conferidas no cliente real.
+- O último checkpoint funcional confirmado permanece em 1.0.0.70; esta publicação não promove esse checkpoint.
 
 ## Estado de distribuição — 1.0.0.177 (publicada)
 
