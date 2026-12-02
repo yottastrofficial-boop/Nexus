@@ -442,7 +442,12 @@ export function createLibraryShortcut(raw, { id, name, resourceKey, reference, f
       ...(cleanText(reference?.documentName, 64) ? { documentName: cleanText(reference.documentName, 64) } : {}),
       ...(cleanText(reference?.documentType, 64) ? { documentType: cleanText(reference.documentType, 64) } : {}),
       ...(cleanText(reference?.pack, 160) ? { pack: cleanText(reference.pack, 160) } : {}),
-      resourceMode: reference?.resourceMode === "copy" ? "copy" : "reference"
+      ...(cleanText(reference?.definitionId, 256) ? { definitionId: cleanText(reference.definitionId, 256) } : {}),
+      ...(Number.isInteger(Number(reference?.definitionVersion)) && Number(reference.definitionVersion) > 0
+        ? { definitionVersion: Number(reference.definitionVersion) } : {}),
+      resourceMode: ["base", "shared", "copy", "reference"].includes(reference?.resourceMode)
+        ? reference.resourceMode === "copy" ? "base" : reference.resourceMode
+        : "reference"
     },
     folderId
   });
