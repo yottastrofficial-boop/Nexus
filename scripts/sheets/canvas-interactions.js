@@ -718,8 +718,9 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if (root.contains(event.target) || insidePanel || insidePropertyPicker || insidePickerInput) sheet._nexusInteractionActive = true;
       else {
         sheet._nexusInteractionActive = false;
-        // Cliques fora de toda a interface encerram a seleção e o alvo de edição.
-        sheet._componentEditorTargetId = null;
+        // Cliques externos podem limpar a seleção visual, mas não o alvo do
+        // Inspector. O alvo permanece estável até outro componente ser escolhido
+        // ou os painéis de edição serem explicitamente encerrados.
         sheet._setSelection?.($(sheet.element ?? root), []);
       }
     };
