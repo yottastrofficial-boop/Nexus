@@ -1,3 +1,7 @@
+## Preparação da próxima versão — 1.0.0.178
+
+A versão 1.0.0.178 está em preparação na branch de integração. A publicação depende da aprovação dos workflows, merge na main, construção e verificação do pacote nexus.zip e sincronização do manifest.json pelo workflow oficial. A validação manual no Foundry VTT 14 continua pendente e não será inferida a partir do CI.
+
 ## Estado de distribuição — 1.0.0.177 (publicada)
 
 A versão 1.0.0.177 foi validada pelo workflow oficial, o pacote nexus.zip foi construído e confirmado como asset enviado, e o manifesto estável foi sincronizado.

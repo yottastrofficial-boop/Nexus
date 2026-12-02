@@ -1,3 +1,7 @@
+## Atualização em preparação — 1.0.0.178
+
+A próxima entrega consolida o ciclo de vida da Biblioteca em Modelos Base, Compartilhados, Referências, Instâncias e Derivações Independentes. Inclui migração do Library Store para schema 4, backup NEXUS-LIBRARY/4, importação Foundry por modo e criação de Actors jogáveis independentes a partir de modelos. A validação automatizada está em andamento; validação manual no Foundry VTT 14 permanece pendente.
+
 ## 1.0.0.177 — Biblioteca Explorer (publicada)
 
 - Separa Pop-Out pelo menu de janela de Detach por arraste da guia para fora.

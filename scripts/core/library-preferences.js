@@ -133,7 +133,12 @@ export function normalizeLibraryPreferences(raw = {}) {
           ...(cleanText(shortcut?.reference?.documentName, 64) ? { documentName: cleanText(shortcut.reference.documentName, 64) } : {}),
           ...(cleanText(shortcut?.reference?.documentType, 64) ? { documentType: cleanText(shortcut.reference.documentType, 64) } : {}),
           ...(cleanText(shortcut?.reference?.pack, 160) ? { pack: cleanText(shortcut.reference.pack, 160) } : {}),
-          ...(shortcut?.reference?.resourceMode === "copy" ? { resourceMode: "copy" } : { resourceMode: "reference" })
+          ...(cleanText(shortcut?.reference?.definitionId, 256) ? { definitionId: cleanText(shortcut.reference.definitionId, 256) } : {}),
+          ...(Number.isInteger(Number(shortcut?.reference?.definitionVersion)) && Number(shortcut.reference.definitionVersion) > 0
+            ? { definitionVersion: Number(shortcut.reference.definitionVersion) } : {}),
+          ...( ["base", "shared", "copy", "reference"].includes(shortcut?.reference?.resourceMode)
+            ? { resourceMode: shortcut.reference.resourceMode === "copy" ? "base" : shortcut.reference.resourceMode }
+            : { resourceMode: "reference" })
         },
         folderId: validFolderIds.has(cleanText(shortcut?.folderId, 64)) ? cleanText(shortcut?.folderId, 64) : ""
       }];
@@ -437,7 +442,12 @@ export function createLibraryShortcut(raw, { id, name, resourceKey, reference, f
       ...(cleanText(reference?.documentName, 64) ? { documentName: cleanText(reference.documentName, 64) } : {}),
       ...(cleanText(reference?.documentType, 64) ? { documentType: cleanText(reference.documentType, 64) } : {}),
       ...(cleanText(reference?.pack, 160) ? { pack: cleanText(reference.pack, 160) } : {}),
-      resourceMode: reference?.resourceMode === "copy" ? "copy" : "reference"
+      ...(cleanText(reference?.definitionId, 256) ? { definitionId: cleanText(reference.definitionId, 256) } : {}),
+      ...(Number.isInteger(Number(reference?.definitionVersion)) && Number(reference.definitionVersion) > 0
+        ? { definitionVersion: Number(reference.definitionVersion) } : {}),
+      resourceMode: ["base", "shared", "copy", "reference"].includes(reference?.resourceMode)
+        ? reference.resourceMode === "copy" ? "base" : reference.resourceMode
+        : "reference"
     },
     folderId
   });

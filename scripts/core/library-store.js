@@ -1,4 +1,9 @@
 import { createLibraryComposition, validateLibraryCompositionGraph } from "./library-compositions.js";
+import {
+  createLibraryResourceDefinition,
+  createLibraryResourceReference,
+  createLibraryResourceInstance
+} from "./library-resource-model.js";
 /**
  * NEXUS Library Store — contrato unificado de coleções reutilizáveis.
  *
@@ -6,7 +11,7 @@ import { createLibraryComposition, validateLibraryCompositionGraph } from "./lib
  * Conteúdo HTML/CSS/JS avançado, quando suportado futuramente, permanece texto
  * inerte durante importação; este serviço nunca executa conteúdo importado.
  */
-export const NEXUS_LIBRARY_SCHEMA_VERSION = 3;
+export const NEXUS_LIBRARY_SCHEMA_VERSION = 4;
 export const NEXUS_LIBRARY_COLLECTIONS = Object.freeze([
   "components", "groups", "compositions", "layouts", "templates", "assets", "media",
   "themes", "styles", "properties", "rules", "behaviors", "flows", "functions"
@@ -67,7 +72,10 @@ const stableFingerprint = entry => JSON.stringify(stableValue(entry));
 export function createEmptyNexusLibraryStore() {
   return {
     schemaVersion: NEXUS_LIBRARY_SCHEMA_VERSION,
-    collections: Object.fromEntries(NEXUS_LIBRARY_COLLECTIONS.map(name => [name, []]))
+    collections: Object.fromEntries(NEXUS_LIBRARY_COLLECTIONS.map(name => [name, []])),
+    resourceDefinitions: [],
+    resourceReferences: [],
+    resourceInstances: []
   };
 }
 
@@ -91,6 +99,16 @@ export function normalizeNexusLibraryStore(raw = {}) {
       store[key] = cloneJson(value);
     }
   }
+
+  const resourceDefinitions = hasCollections && Array.isArray(raw.resourceDefinitions) ? raw.resourceDefinitions : [];
+  const resourceReferences = hasCollections && Array.isArray(raw.resourceReferences) ? raw.resourceReferences : [];
+  const resourceInstances = hasCollections && Array.isArray(raw.resourceInstances) ? raw.resourceInstances : [];
+  if (resourceDefinitions.length > 2000 || resourceReferences.length > 5000 || resourceInstances.length > 5000) {
+    throw new Error("A Biblioteca excede o limite de definições, referências ou instâncias.");
+  }
+  store.resourceDefinitions = resourceDefinitions.map(definition => createLibraryResourceDefinition(definition));
+  store.resourceReferences = resourceReferences.map(reference => createLibraryResourceReference(reference));
+  store.resourceInstances = resourceInstances.map(instance => createLibraryResourceInstance(instance));
 
   for (const name of NEXUS_LIBRARY_COLLECTIONS) {
     const entries = source[name] ?? [];
@@ -183,7 +201,39 @@ export function mergeNexusLibraryStores(currentRaw, incomingRaw, options = {}) {
     report.skipped[collection] = skipped;
     report.replaced[collection] = replaced;
   }
-  return { store: result, report };
+
+  // Identity records are merged separately from typed content collections.
+  // Their IDs remain stable; dependent references continue to resolve by ID.
+  for (const key of ["resourceDefinitions", "resourceReferences", "resourceInstances"]) {
+    const target = (current[key] ?? []).map(cloneJson);
+    let added = 0, skipped = 0, replaced = 0;
+    for (const candidateRaw of incoming[key] ?? []) {
+      const candidate = cloneJson(candidateRaw);
+      const id = String(candidate.id ?? "");
+      const existingIndex = target.findIndex(item => String(item.id ?? "") === id);
+      if (existingIndex < 0) {
+        target.push(candidate);
+        added++;
+      } else {
+        report.conflicts.push({ collection: key, identity: id, existingId: id, incomingId: id });
+        if (mode === "replace") {
+          target[existingIndex] = candidate;
+          replaced++;
+        } else if (mode === "duplicate") {
+          candidate.id = String(createId(key, target.length));
+          target.push(candidate);
+          added++;
+        } else {
+          skipped++;
+        }
+      }
+    }
+    result[key] = target;
+    report.added[key] = added;
+    report.skipped[key] = skipped;
+    report.replaced[key] = replaced;
+  }
+  return { store: normalizeNexusLibraryStore(result), report };
 }
 
 /** Reads the canonical user flag or returns an explicit legacy migration preview. */
