@@ -2,7 +2,6 @@
 
 A atualização introduz Modelos Base, Compartilhados e Referências, persistência com migração para Library Store schema 4, backups NEXUS-LIBRARY/4 e criação de Actors independentes a partir de modelos. O workflow oficial validou os testes, construiu o pacote nexus.zip e sincronizou o manifesto estável. A validação visual/funcional no Foundry VTT 14.360 permanece manual.
 
-A atualização introduz Modelos Base, Compartilhados e Referências, persistência com migração para Library Store schema 4, backups NEXUS-LIBRARY/4 e criação de Actors independentes a partir de modelos. A validação visual/funcional no Foundry VTT 14.360 permanece manual.
 
 
 A atualização integra documentos suportados e recursos da ficha entre Biblioteca, ficha e sidebar por adaptadores tipados, com Cartões Universais para referências e recursos sem inserção nativa. A validação funcional no Foundry VTT 14.360 continua sendo um gate manual e não é inferida a partir do CI.
