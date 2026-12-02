@@ -1,10 +1,10 @@
-## 1.0.0.179 — Ficha, Design System e Biblioteca (publicação em andamento)
+## 1.0.0.180 — Inspector, foco e ciclo de vida da Biblioteca (candidata)
 
-- Preserva o alvo dos inspetores quando a seleção visual do Canvas é limpa.
-- Atualiza editores e redefinição de propriedades usando o alvo persistente.
-- Sincroniza temas da ficha com o Design System e perfis salvos da Biblioteca.
-- Direciona o botão da ficha para a Biblioteca Universal com contexto de inserção.
-- Testes automatizados e geração do pacote aprovados; publicação estável depende da integração na `main`. Validação visual/funcional no Foundry VTT 14.360 permanece manual.
+- Preserva o alvo do Inspector, separando seleção visual e componente inspecionado.
+- Centraliza a camada dos controles flutuantes no painel focado e aplica tokens aos painéis portaled.
+- Fecha a Biblioteca ao encerrar sua última guia e ao transferir/destacar a última guia, sem janela vazia duplicada.
+- Remove reticências individuais das guias, mantém ações por clique direito, amplia a área clicável e move a pesquisa para a commandbar.
+- Atualiza contratos automatizados, changelog, README, system.json e manifest.json. CI e pacote precisam passar antes da integração; validação no Foundry VTT 14.360 permanece manual.
 
 ## Atualização publicada — 1.0.0.178
 
