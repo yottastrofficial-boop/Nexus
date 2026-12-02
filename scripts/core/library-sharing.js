@@ -438,13 +438,18 @@ export function createNexusLibraryBackup(snapshot = {}, componentTypes = []) {
     properties: sanitizeJsonValue(Array.isArray(snapshot.properties) ? snapshot.properties : []),
     rules: sanitizeJsonValue(Array.isArray(snapshot.rules) ? snapshot.rules : []),
     behaviors: sanitizeJsonValue(Array.isArray(snapshot.behaviors) ? snapshot.behaviors : []),
-    functions: sanitizeJsonValue(Array.isArray(snapshot.functions) ? snapshot.functions : [])
+    functions: sanitizeJsonValue(Array.isArray(snapshot.functions) ? snapshot.functions : []),
+    resourceDefinitions: sanitizeJsonValue(Array.isArray(snapshot.resourceDefinitions) ? snapshot.resourceDefinitions : []),
+    resourceReferences: sanitizeJsonValue(Array.isArray(snapshot.resourceReferences) ? snapshot.resourceReferences : []),
+    resourceInstances: sanitizeJsonValue(Array.isArray(snapshot.resourceInstances) ? snapshot.resourceInstances : [])
   };
   if (collections.components.length > 200 || collections.groups.length > 100 || collections.compositions.length > 250 || collections.layouts.length > 100 ||
       collections.assets.length > 200 || Object.keys(collections.themes).length > 100 || collections.flows.length > 200 ||
       collections.templates.length > 100 || collections.media.length > 200 || collections.styles.length > 200 ||
       collections.properties.length > 200 || collections.rules.length > 200 ||
-      collections.behaviors.length > 200 || collections.functions.length > 200) {
+      collections.behaviors.length > 200 || collections.functions.length > 200 ||
+      collections.resourceDefinitions.length > 2000 || collections.resourceReferences.length > 5000 ||
+      collections.resourceInstances.length > 5000) {
     throw new Error("A Biblioteca excede o limite de itens permitido para backup.");
   }
   for (const asset of collections.assets) {
@@ -472,9 +477,9 @@ export function createNexusLibraryBackup(snapshot = {}, componentTypes = []) {
       }
     }
   }
-  const code = "NEXUS-LIBRARY/3\n" + JSON.stringify({
+  const code = "NEXUS-LIBRARY/4\n" + JSON.stringify({
     format: "nexus-library",
-    version: 3,
+    version: 4,
     name: String(snapshot.name ?? "Biblioteca NEXUS").trim().slice(0, 64) || "Biblioteca NEXUS",
     collections
   }, null, 2);
@@ -487,7 +492,8 @@ export function parseNexusLibraryBackup(code, componentTypes = []) {
   let source = String(code ?? "").trim();
   if (!source || source.length > MAX_LIBRARY_BACKUP_LENGTH) throw new Error("O arquivo está vazio ou excede o limite de 1 MB.");
   source = source.replace(/^\\x60{3}(?:json)?\\s*/i, "").replace(/\\s*\\x60{3}$/, "");
-  if (source.startsWith("NEXUS-LIBRARY/3")) source = source.slice("NEXUS-LIBRARY/3".length).trim();
+  if (source.startsWith("NEXUS-LIBRARY/4")) source = source.slice("NEXUS-LIBRARY/4".length).trim();
+  else if (source.startsWith("NEXUS-LIBRARY/3")) source = source.slice("NEXUS-LIBRARY/3".length).trim();
   else if (source.startsWith("NEXUS-LIBRARY/2")) source = source.slice("NEXUS-LIBRARY/2".length).trim();
   else if (source.startsWith("NEXUS-LIBRARY/1")) source = source.slice("NEXUS-LIBRARY/1".length).trim();
   const start = source.indexOf("{"), end = source.lastIndexOf("}");
@@ -495,7 +501,7 @@ export function parseNexusLibraryBackup(code, componentTypes = []) {
   let raw;
   try { raw = JSON.parse(source.slice(start, end + 1)); }
   catch (_) { throw new Error("O backup da Biblioteca não contém JSON válido."); }
-  if (raw?.format !== "nexus-library" || ![1, 2, 3].includes(raw.version)) throw new Error("Formato ou versão de backup da Biblioteca não reconhecido.");
+  if (raw?.format !== "nexus-library" || ![1, 2, 3, 4].includes(raw.version)) throw new Error("Formato ou versão de backup da Biblioteca não reconhecido.");
   const data = raw.collections;
   if (!data || typeof data !== "object" || Array.isArray(data)) throw new Error("As coleções do backup estão ausentes ou inválidas.");
   const allowed = new Set(componentTypes.map(String));
@@ -514,7 +520,10 @@ export function parseNexusLibraryBackup(code, componentTypes = []) {
     properties: Array.isArray(data.properties) ? data.properties : [],
     rules: Array.isArray(data.rules) ? data.rules : [],
     behaviors: Array.isArray(data.behaviors) ? data.behaviors : [],
-    functions: Array.isArray(data.functions) ? data.functions : []
+    functions: Array.isArray(data.functions) ? data.functions : [],
+    resourceDefinitions: Array.isArray(data.resourceDefinitions) ? data.resourceDefinitions : [],
+    resourceReferences: Array.isArray(data.resourceReferences) ? data.resourceReferences : [],
+    resourceInstances: Array.isArray(data.resourceInstances) ? data.resourceInstances : []
   }, [...allowed]);
   const parsed = JSON.parse(normalized.slice(normalized.indexOf("{")));
   return { name: String(parsed.name ?? "Biblioteca NEXUS"), collections: parsed.collections };
