@@ -117,8 +117,8 @@ async function readFoundrySource(input, { gameRef, documentBridge }) {
   const sourceType = String(input?.sourceType ?? "");
   const sourceId = clean(input?.sourceId, 192);
   const requestedMode = String(input?.mode ?? "reference");
-  if (!["copy", "reference"].includes(requestedMode)) throw new Error("Modo de importação inválido.");
-  const mode = requestedMode;
+  if (!["base", "shared", "copy", "reference"].includes(requestedMode)) throw new Error("Modo de importação inválido.");
+  const mode = requestedMode === "copy" ? "base" : requestedMode;
   if (!sourceId) throw new Error("Selecione uma origem para importar.");
   let records = [];
   let folders = [];
@@ -187,9 +187,10 @@ function buildDestinationPreview(items, metadata) {
     name: item.name,
     folderPath: item.data.folderPath
   }));
-  const preview = buildFoundryLibraryImportPreview({ documents, mode: metadata?.mode ?? "copy" });
+  const requestedMode = metadata?.mode === "copy" ? "base" : metadata?.mode;
+  const preview = buildFoundryLibraryImportPreview({ documents, mode: requestedMode === "reference" ? "reference" : "copy" });
   return {
-    mode: preview.mode,
+    mode: ["base", "shared", "reference"].includes(requestedMode) ? requestedMode : "base",
     total: preview.total,
     items: preview.items.map(item => ({
       id: item.sourceUuid,
@@ -202,7 +203,8 @@ function buildDestinationPreview(items, metadata) {
   };
 }
 
-function makeShortcut(current, item, uuid, folderId, document, { originUuid = "" } = {}) {
+function makeShortcut(current, item, uuid, folderId, document, { originUuid = "", resourceMode = "reference" } = {}) {
+  const normalizedMode = resourceMode === "copy" ? "base" : resourceMode;
   const reference = {
     providerId: "foundry-documents",
     id: uuid,
@@ -211,7 +213,10 @@ function makeShortcut(current, item, uuid, folderId, document, { originUuid = ""
     documentType: String(document.type ?? ""),
     pack: String(document.pack ?? ""),
     ...(originUuid ? { originUuid: String(originUuid) } : {}),
-    resourceMode: originUuid ? "copy" : "reference"
+    resourceMode: ["base", "shared", "reference"].includes(normalizedMode) ? normalizedMode : "reference",
+    ...(normalizedMode === "base" || normalizedMode === "shared"
+      ? { definitionId: uuid, definitionVersion: 1 }
+      : {})
   };
   const resourceKey = "foundry-documents:" + uuid;
   const exists = normalizeLibraryPreferences(current).shortcuts.some(shortcut =>
@@ -267,10 +272,12 @@ async function commitFoundryLibraryImport(preview, items, metadata, {
       if (!source || source.documentName !== item.data.documentName) throw new Error("O documento de origem mudou de tipo ou não está acessível.");
       let target = source;
       let originUuid = "";
-      if (metadata?.mode === "copy") {
+      const requestedMode = metadata?.mode === "copy" ? "base" : metadata?.mode;
+      const resourceMode = ["base", "shared"].includes(requestedMode) ? requestedMode : "reference";
+      if (resourceMode === "base" || resourceMode === "shared") {
         const pack = await getManagedPack(source.documentName, gameRef);
         target = await pack.importDocument(source);
-        if (!target?.uuid) throw new Error("O Foundry não retornou a cópia criada no compêndio da Biblioteca.");
+        if (!target?.uuid) throw new Error("O Foundry não retornou o documento criado no compêndio da Biblioteca.");
         originUuid = String(source.uuid);
       }
       const reference = documentBridge.reference(target);
@@ -281,6 +288,7 @@ async function commitFoundryLibraryImport(preview, items, metadata, {
         document: target,
         uuid,
         originUuid,
+        resourceMode: ["base", "shared"].includes(metadata?.mode) ? metadata.mode : metadata?.mode === "copy" ? "base" : "reference",
         destinationPath: destination.destinationPath
       });
     } catch (error) {
@@ -300,7 +308,10 @@ async function commitFoundryLibraryImport(preview, items, metadata, {
         createId: () => globalThis.foundry?.utils?.randomID?.(10) ?? "library-folder-" + Date.now()
       });
       next = ensured.preferences;
-      next = makeShortcut(next, result.item, result.uuid, ensured.folderId, result.document, { originUuid: result.originUuid });
+      next = makeShortcut(next, result.item, result.uuid, ensured.folderId, result.document, {
+        originUuid: result.originUuid,
+        resourceMode: result.resourceMode
+      });
     }
     return next;
   });
@@ -309,11 +320,13 @@ async function commitFoundryLibraryImport(preview, items, metadata, {
     imported: completed.length,
     skipped: 0,
     failed: failures.length,
-    mode: metadata?.mode === "copy" ? "copy" : "reference",
+    mode: ["base", "shared"].includes(metadata?.mode) ? metadata.mode : metadata?.mode === "copy" ? "base" : "reference",
     failures: Object.freeze(failures),
     message: failures.length
-      ? completed.length + (metadata?.mode === "copy" ? " cópia(s) original(is) criada(s)" : " referência(s) adicionada(s)") + "; " + failures.length + " falha(s) precisam de revisão."
-      : metadata?.mode === "copy" ? completed.length + " cópia(s) original(is) criada(s) na Biblioteca." : completed.length + " referência(s) adicionada(s) à Biblioteca."
+      ? completed.length + (metadata?.mode === "shared" ? " modelo(s) compartilhado(s) criado(s)" : metadata?.mode === "reference" ? " referência(s) adicionada(s)" : " modelo(s) base criado(s)") + "; " + failures.length + " falha(s) precisam de revisão."
+      : metadata?.mode === "shared" ? completed.length + " modelo(s) compartilhado(s) criado(s) na Biblioteca."
+        : metadata?.mode === "reference" ? completed.length + " referência(s) adicionada(s) à Biblioteca."
+          : completed.length + " Modelo(s) Base criado(s) na Biblioteca."
   });
 }
 
