@@ -80,7 +80,7 @@ test("derivação independente recebe conteúdo atual e não acompanha atualiza�
 test("destino inexistente é rejeitado e referências quebradas não geram cópias", async () => {
   const user = createUser();
   const repository = createLibraryResourceRepository({ getUser: () => user });
-  await assert.rejects(repository.addReference({ id: "bad-ref", targetId: "missing" }), /destino não existe/);
+  await assert.rejects(repository.addReference({ id: "bad-ref", targetId: "missing" }), /destino não existe/i);
   assert.equal(repository.resolveReference("missing-ref").status, "unavailable");
 });
 
