@@ -1,6 +1,8 @@
-## Atualização em preparação — 1.0.0.178
+## Atualização publicada — 1.0.0.178
 
-A próxima entrega consolida o ciclo de vida da Biblioteca em Modelos Base, Compartilhados, Referências, Instâncias e Derivações Independentes. Inclui migração do Library Store para schema 4, backup NEXUS-LIBRARY/4, importação Foundry por modo e criação de Actors jogáveis independentes a partir de modelos. A validação automatizada está em andamento; validação manual no Foundry VTT 14 permanece pendente.
+A versão 1.0.0.178 está publicada. Consolida o ciclo de vida da Biblioteca em Modelos Base, Compartilhados, Referências, Instâncias e Derivações Independentes; inclui migração do Library Store para schema 4, backup NEXUS-LIBRARY/4, importação Foundry por modo e criação de Actors jogáveis independentes a partir de modelos. A validação manual no Foundry VTT 14 permanece pendente.
+
+Release: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.178
 
 ## 1.0.0.177 — Biblioteca Explorer (publicada)
 
