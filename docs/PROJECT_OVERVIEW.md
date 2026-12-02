@@ -1,6 +1,6 @@
-## Candidata da main — 1.0.0.179
+## Preparação de publicação — 1.0.0.179
 
-A candidata reúne correções dos inspetores da ficha, sincronização de temas com o Design System e integração do botão Biblioteca com a Biblioteca Universal. A validação automatizada e a publicação do pacote ainda são gates; a validação manual no Foundry VTT 14.360 permanece pendente. A versão estável distribuída continua sendo 1.0.0.178 até a confirmação do pacote e sincronização do manifesto.
+A revisão reúne correções dos inspetores da ficha, sincronização de temas com o Design System e integração do botão Biblioteca com a Biblioteca Universal. Os dois workflows automatizados passaram e o pacote foi gerado e validado. A publicação estável e a sincronização do manifesto serão executadas pelo workflow oficial após a integração na `main`. A validação visual/interativa no Foundry VTT 14.360 permanece pendente.
 
 ## Versão publicada — 1.0.0.178
 
