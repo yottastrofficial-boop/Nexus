@@ -117,7 +117,7 @@ assert.ok(!libraryApplication.includes("const input = globalThis.foundry?.applic
 assert.ok(catalogExplorer.includes("thumbnailInput"),
   "Saved Library resources must expose a custom thumbnail metadata field.");
 assert.ok(styles.includes(".nexus-library-commandbar > .nexus-library-search-wrap") &&
-  styles.includes("grid-template-columns:18px minmax(0,1fr) 22px"),
+  designSystem.includes("grid-template-columns:18px minmax(0,1fr) 22px"),
   "The commandbar search must use one icon/input/clear control grid.");
 assert.doesNotMatch(styles, /nexus-library-navigation-search/, "The legacy navigation search container must not remain after moving search to the commandbar.");
 assert.match(styles, /nexus-library-commandbar > \.nexus-library-search-wrap/, "The universal stylesheet must style the search in its new commandbar location.");
