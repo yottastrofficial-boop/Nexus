@@ -1,3 +1,13 @@
+## 1.0.0.180 — Correções do Inspector e Biblioteca
+
+- Mantém o alvo do Inspector ao interagir com áreas externas à seleção visual, sem apagar o componente atualmente inspecionado.
+- Calcula a camada dos controles flutuantes usando apenas o painel focado e aplica tokens de tema aos painéis portaled.
+- Fecha a Biblioteca ao encerrar sua última guia e encerra a janela de origem ao transferir/destacar a última guia.
+- Remove os botões de reticências individuais das guias; ações de guia permanecem no menu contextual por clique direito.
+- Expande a área clicável da guia, mantém o X separado e move a pesquisa para a commandbar.
+- Isola os eventos de arraste das guias do arraste nativo do cabeçalho Foundry e atualiza contratos de regressão.
+- CI automatizada e pacote precisam concluir com sucesso antes da publicação. Testes visuais/interativos no Foundry VTT 14.360 permanecem pendentes.
+
 ## 1.0.0.179 — Ficha: inspetores, Design System e Biblioteca Universal
 
 - Preserva o alvo dos inspetores de Propriedades e Comportamento quando a seleção visual do Canvas é limpa, sem manter uma seleção visual falsa.
