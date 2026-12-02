@@ -1,6 +1,6 @@
 # Plano de refatoração da ficha — estado do editor, temas e Biblioteca
 
-**Status:** diagnóstico concluído parcialmente; plano aberto; nenhuma implementação funcional iniciada.  
+**Status:** implementação inicial em branch isolada; não integrada à `main` e não publicada no manifest.  
 **Base:** `main` após NEXUS 1.0.0.178.  
 **Referência histórica:** checkpoint 1.0.0.70 (`0282e4701d14f8eb2fb34145422e45f7a89c0565`), comparado também com 1.0.0.89 (`daf2927fc90dd0a8de8ad3bf22fbe5f80a9d7973`).  
 **Escopo:** ficha de personagem, Canvas, inspetores, temas/Design System e integração com Biblioteca Universal.
@@ -114,7 +114,21 @@
 - Não considerar testes estáticos como prova de funcionamento visual no Foundry.
 - Toda mudança deve ser pequena, reversível, coberta por testes e revisada antes de merge/release.
 
-## 6. Estado atual
+## 6. Implementação inicial em branch isolada
+
+Implementado em `refactor/actor-sheet-editor-state-and-design-system`:
+
+- `_setSelection()` agora restaura o alvo do inspetor depois que o setter de seleção visual limpa o alvo como efeito colateral.
+- Campos de valor de recurso, reset de propriedades e atualização da definição da Biblioteca consultam o alvo persistente quando não há seleção visual.
+- O seletor de temas é alimentado por `DESIGN_THEME_CHOICES` e pelos perfis válidos de `game.nexus.design.library.list()`.
+- Perfis salvos são aplicados pelo serviço oficial `design.library.apply(id, "user")`, respeitando a política de permissões do Design System.
+- IDs de temas aposentados, como `linux`, `light`, `steam` e `pixel-art`, deixam de forçar paletas locais obsoletas e passam a herdar o tema global; os dados antigos permanecem armazenados.
+- O botão Biblioteca da barra flutuante abre `game.nexus.library.open()` com o contexto de inserção da ficha. O painel legado inexistente não é mais o destino dessa ação.
+- Teste dedicado cobre o estado do inspetor, herança de tema, opções atuais e integração do botão.
+
+**Validação automatizada observada:** workflows de validação e pacote concluíram com sucesso após os ajustes de compatibilidade dos testes existentes. A validação visual no Foundry ainda não foi executada.
+
+## 7. Estado atual
 
 - [x] Inspecionar imagem e registrar sintomas.
 - [x] Comparar template de temas antigo e atual.
@@ -124,9 +138,13 @@
 - [x] Confirmar que a API `game.nexus.library.open()` atual instancia/reutiliza `LibraryApplication`.
 - [ ] Mapear o botão visual flutuante até seu evento de abertura.
 - [ ] Mapear a origem exata das cores destoantes em CSS e escopo de tema.
-- [ ] Implementar e testar a Fase 1.
-- [ ] Implementar e testar a Fase 2.
-- [ ] Implementar e testar a Fase 3.
+- [x] Implementação inicial da preservação do alvo do inspetor ao limpar seleção visual.
+- [x] Ajustar os editores de valor/redefinição e atualização de definição para usar o alvo persistente.
+- [x] Substituir o catálogo fixo de temas do editor por opções do Design System e perfis salvos da Biblioteca.
+- [x] Fazer IDs de temas aposentados herdarem o Design System ativo, sem aplicar paletas antigas como overrides locais.
+- [x] Redirecionar o botão da barra flutuante para a Biblioteca Universal atual, com contexto da ficha.
+- [x] Adicionar testes de regressão para seleção, temas e botão da Biblioteca.
+- [ ] Investigar e corrigir demais divergências encontradas na auditoria estrutural.
 - [ ] Refatorar/limpar legado com cobertura.
 - [ ] Validar manualmente no Foundry VTT 14.360.
 
