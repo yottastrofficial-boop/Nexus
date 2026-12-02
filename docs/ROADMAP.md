@@ -1,3 +1,11 @@
+## 1.0.0.179 — Ficha, Design System e Biblioteca (publicação em andamento)
+
+- Preserva o alvo dos inspetores quando a seleção visual do Canvas é limpa.
+- Atualiza editores e redefinição de propriedades usando o alvo persistente.
+- Sincroniza temas da ficha com o Design System e perfis salvos da Biblioteca.
+- Direciona o botão da ficha para a Biblioteca Universal com contexto de inserção.
+- Testes automatizados e geração do pacote aprovados; publicação estável depende da integração na `main`. Validação visual/funcional no Foundry VTT 14.360 permanece manual.
+
 ## Atualização publicada — 1.0.0.178
 
 A versão 1.0.0.178 está publicada. Consolida o ciclo de vida da Biblioteca em Modelos Base, Compartilhados, Referências, Instâncias e Derivações Independentes; inclui migração do Library Store para schema 4, backup NEXUS-LIBRARY/4, importação Foundry por modo e criação de Actors jogáveis independentes a partir de modelos. A validação manual no Foundry VTT 14 permanece pendente.

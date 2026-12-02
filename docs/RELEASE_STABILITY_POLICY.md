@@ -1,3 +1,7 @@
+## Preparação de distribuição — 1.0.0.179
+
+A revisão 1.0.0.179 reúne correções dos inspetores da ficha, sincronização de temas com o Design System e integração com a Biblioteca Universal. A validação automatizada e a publicação do pacote são gates obrigatórios; a validação funcional no Foundry VTT 14.360 permanece manual. A versão estável continua 1.0.0.178 até a confirmação do pacote e sincronização do manifesto.
+
 ## Estado de distribuição — 1.0.0.178 (publicada)
 
 A versão 1.0.0.178 foi integrada à main, validada pelo workflow oficial, empacotada em `nexus.zip`, confirmada como asset enviado e sincronizada no manifesto estável.
