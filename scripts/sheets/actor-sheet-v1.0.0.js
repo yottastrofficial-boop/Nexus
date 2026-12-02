@@ -779,7 +779,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
       aliasEditorMode: this._aliasEditorMode ?? "custom",
       isNPC: this.actor.type === "npc",
       themeChoices: (() => {
-        const effectiveProfileId = game.nexus?.design?.getEffectiveTheme?.()?.profile?.id ?? "";
+        const effectiveTheme = game.nexus?.design?.getEffectiveTheme?.() ?? null;
+        const effectiveProfileId = effectiveTheme?.profile?.id ?? "";
+        const inheritsGlobalTheme = !Object.hasOwn(THEME_TOKENS, layout.theme);
         let savedProfiles = [];
         try {
           savedProfiles = game.nexus?.design?.library?.list?.() ?? [];
@@ -787,7 +789,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
           console.warn("NEXUS | Não foi possível carregar os perfis salvos para o seletor da ficha.", error);
         }
         return [
-          ...Object.entries(DESIGN_THEME_CHOICES).map(([id, label]) => ({ id, label, selected: layout.theme === id })),
+          ...Object.entries(DESIGN_THEME_CHOICES).map(([id, label]) => ({
+            id, label,
+            selected: layout.theme === id || (inheritsGlobalTheme && effectiveTheme?.theme === id)
+          })),
           ...savedProfiles.map(profile => ({
             id: `library:${profile.id}`,
             label: profile.name || "Aparência salva",
