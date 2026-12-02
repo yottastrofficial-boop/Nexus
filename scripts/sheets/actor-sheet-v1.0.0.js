@@ -2436,8 +2436,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   async _updateLayoutSetting(input) {
-    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active]; if (!layout) return;
-    this._captureHistory();
     const key = input.dataset.layoutSetting;
     if (key === "theme" && String(input.value ?? "").startsWith("library:")) {
       const profileId = String(input.value).slice("library:".length);
@@ -2455,6 +2453,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
         return false;
       }
     }
+    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active]; if (!layout) return;
+    this._captureHistory();
     if (key === "width" || key === "height") {
       layout.width = 800;
       layout.height = 800;
