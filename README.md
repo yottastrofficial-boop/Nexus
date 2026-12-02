@@ -1,6 +1,6 @@
-**Versão 1.0.0.178 (publicada).** [Release estável e pacote nexus.zip](https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.178).
+**Versão 1.0.0.179 (publicada).** [Release estável e pacote nexus.zip](https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.179).
 
-**Versão 1.0.0.179 (publicação em andamento).** Inclui correções dos inspetores da ficha, sincronização de temas com o Design System e abertura da Biblioteca Universal. Os testes automatizados e a geração do pacote foram aprovados; a publicação estável e a sincronização do manifesto ocorrerão após a integração na `main`. A validação visual/interativa no Foundry VTT 14.360 continua manual.
+**Versão 1.0.0.180 (candidata à publicação).** Corrige persistência do Inspector, foco/camadas dos painéis, ciclo de vida da última guia da Biblioteca, área clicável das abas e posição da busca. A versão e o manifesto estão preparados na PR #163; a publicação depende dos checks automatizados e da integração na `main`. A validação visual/interativa no Foundry VTT 14.360 continua manual.
 
 A atualização introduz Modelos Base, Compartilhados e Referências, persistência com migração para Library Store schema 4, backups NEXUS-LIBRARY/4 e criação de Actors independentes a partir de modelos. O workflow oficial validou os testes, construiu o pacote nexus.zip e sincronizou o manifesto estável. A validação visual/funcional no Foundry VTT 14.360 permanece manual.
 
@@ -30,11 +30,11 @@ A revisão isola o palco escalonado das regras CSS legadas, protege as famílias
 
 <p align="center">
   <strong>Uma base modular para fichas de RPG no Foundry Virtual Tabletop.</strong><br>
-  Projeto em desenvolvimento · Versão publicada 1.0.0.177 · Foundry VTT 14
+  Projeto em desenvolvimento · Versão publicada 1.0.0.179 · Candidata 1.0.0.180 · Foundry VTT 14
 </p>
 
 <p align="center">
-  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.0.0.177-6750A4">
+  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.0.0.179-6750A4">
   <img alt="Foundry VTT" src="https://img.shields.io/badge/Foundry%20VTT-v14-orange">
   <img alt="Idioma" src="https://img.shields.io/badge/idioma-pt--BR-009739">
   <img alt="Status" src="https://img.shields.io/badge/status-em%20desenvolvimento-blue">
