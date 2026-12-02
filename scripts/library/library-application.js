@@ -2061,7 +2061,7 @@ export function createLibraryApplicationClass({
         event.stopPropagation();
         libraryDropTarget.classList.remove("nexus-library-foundry-drop-target");
         try {
-          const mode = globalThis.game?.user?.isGM ? "copy" : "reference";
+          const mode = globalThis.game?.user?.isGM ? "base" : "reference";
           const prepared = await globalThis.game?.nexus?.library?.prepareTransfer?.({
             sourceId: "foundry-library-source",
             destinationId: "nexus-library-content",
@@ -2629,15 +2629,16 @@ export function createLibraryApplicationClass({
                   '<label class="nexus-library-dialog-field">Origem' +
                   '<select name="source">' + sourceOptions + '</select></label>' +
                   '<label class="nexus-library-dialog-field">Como adicionar' +
-                  '<select name="mode"><option value="copy">Criar cópia original na Biblioteca</option>' +
-                  '<option value="reference">Criar referência ao documento original</option></select></label>',
+                  '<select name="mode"><option value="base">Criar Modelo Base</option>' +
+                  '<option value="shared">Criar Modelo Compartilhado</option>' +
+                  '<option value="reference">Adicionar Referência</option></select></label>',
                 ok: { label: "Analisar importação" },
                 rejectClose: false
               });
               if (!selection?.source) return;
               const [sourceType, ...sourceParts] = String(selection.source).split("::");
               const sourceId = sourceParts.join("::");
-              const mode = selection.mode === "reference" ? "reference" : "copy";
+              const mode = ["base", "shared", "reference"].includes(selection.mode) ? selection.mode : "base";
               const prepared = await globalThis.game.nexus.library.prepareTransfer({
                 sourceId: "foundry-library-source",
                 destinationId: "nexus-library-content",
