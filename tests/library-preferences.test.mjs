@@ -437,3 +437,38 @@ test("preferências de versão futura são recusadas sem serem convertidas em pr
     /versão mais nova do NEXUS/
   );
 });
+
+test("atalhos preservam identidade e modo de Modelos Base e Compartilhados", () => {
+  const initial = createEmptyLibraryPreferences();
+  const base = createLibraryShortcut(initial, {
+    id: "base-shortcut",
+    name: "Modelo Base",
+    resourceKey: "foundry-documents:Compendium.world.nexus-library-actors.Actor.base",
+    reference: {
+      providerId: "foundry-documents",
+      id: "Compendium.world.nexus-library-actors.Actor.base",
+      originUuid: "Actor.original",
+      definitionId: "Compendium.world.nexus-library-actors.Actor.base",
+      definitionVersion: 1,
+      resourceMode: "base"
+    }
+  });
+  const shared = createLibraryShortcut(base.preferences, {
+    id: "shared-shortcut",
+    name: "Modelo Compartilhado",
+    resourceKey: "foundry-documents:Compendium.world.nexus-library-actors.Actor.shared",
+    reference: {
+      providerId: "foundry-documents",
+      id: "Compendium.world.nexus-library-actors.Actor.shared",
+      definitionId: "Compendium.world.nexus-library-actors.Actor.shared",
+      definitionVersion: 3,
+      resourceMode: "shared"
+    }
+  });
+  const normalized = normalizeLibraryPreferences(shared.preferences);
+  assert.equal(normalized.shortcuts.find(item => item.id === "base-shortcut").reference.resourceMode, "base");
+  assert.equal(normalized.shortcuts.find(item => item.id === "base-shortcut").reference.definitionId,
+    "Compendium.world.nexus-library-actors.Actor.base");
+  assert.equal(normalized.shortcuts.find(item => item.id === "shared-shortcut").reference.resourceMode, "shared");
+  assert.equal(normalized.shortcuts.find(item => item.id === "shared-shortcut").reference.definitionVersion, 3);
+});
