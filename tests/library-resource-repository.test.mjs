@@ -92,7 +92,7 @@ test("definição com dependências não pode ser removida silenciosamente", asy
   });
   await repository.addReference({ id: "ref-four", targetId: base.id });
   await assert.rejects(repository.removeDefinition(base.id), /possui referências/);
-  assert.equal(repository.removeDefinition("unknown"), false);
+  assert.equal(await repository.removeDefinition("unknown"), false);
 });
 
 test("store vazio inclui os novos registros sem alterar coleções legadas", () => {
