@@ -2272,7 +2272,7 @@ assert.equal(futureActor.writes, 0, "Um esquema futuro não deve receber gravaç
     libraryRules: [{ id:"rule-1", sourceId:"rule:damage", name:"Dano", expression:"1d6" }],
     interactionLibrary: [{ id:"flow-1", name:"Ao clicar", flow:{ id:"flow-1", triggers:[], conditions:[], actions:[] } }]
   });
-  assert.equal(legacy.schemaVersion, 3);
+  assert.equal(legacy.schemaVersion, 4);
   assert.equal(legacy.collections.components.length, 1);
   assert.equal(legacy.collections.groups.length, 1);
   assert.equal(legacy.collections.layouts.length, 1);
@@ -2402,7 +2402,7 @@ assert.equal(futureActor.writes, 0, "Um esquema futuro não deve receber gravaç
     behaviors:[{ id:"behavior-1", sourceId:"behavior:inspect", name:"Inspecionar", flow:{ triggers:[], conditions:[], actions:[] } }],
     functions:[{ id:"function-1", name:"Dobro", operation:"multiply" }]
   }, ["pv"]);
-  assert.match(backupCode,/NEXUS-LIBRARY\/3/);
+  assert.match(backupCode,/NEXUS-LIBRARY\/4/);
   const restored = parseNexusLibraryBackup(backupCode,["pv"]);
   assert.equal(restored.collections.templates.length,1);
   assert.equal(restored.collections.media.length,1);
@@ -2411,9 +2411,11 @@ assert.equal(futureActor.writes, 0, "Um esquema futuro não deve receber gravaç
   assert.equal(restored.collections.rules.length,1);
   assert.equal(restored.collections.behaviors.length,1);
   assert.equal(restored.collections.functions.length,1);
-  const version2Code = backupCode.replace("NEXUS-LIBRARY/3","NEXUS-LIBRARY/2").replace('"version": 3','"version": 2');
+  const version2Code = backupCode.replace("NEXUS-LIBRARY/4","NEXUS-LIBRARY/2").replace('"version": 4','"version": 2');
   assert.equal(parseNexusLibraryBackup(version2Code,["pv"]).collections.rules.length,1);
-  const legacyCode = backupCode.replace("NEXUS-LIBRARY/3","NEXUS-LIBRARY/1").replace('"version": 3','"version": 1');
+  const version3Code = backupCode.replace("NEXUS-LIBRARY/4","NEXUS-LIBRARY/3").replace('"version": 4','"version": 3');
+  assert.equal(parseNexusLibraryBackup(version3Code,["pv"]).collections.rules.length,1);
+  const legacyCode = backupCode.replace("NEXUS-LIBRARY/4","NEXUS-LIBRARY/1").replace('"version": 4','"version": 1');
   assert.equal(parseNexusLibraryBackup(legacyCode,["pv"]).collections.rules.length,1);
 }
 

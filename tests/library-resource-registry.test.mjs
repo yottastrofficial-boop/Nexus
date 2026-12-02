@@ -6,6 +6,7 @@ import {
   createDefaultLibraryResourceRegistry
 } from "../scripts/core/library-resource-registry.js";
 import { createEmptyNexusLibraryStore, updateNexusLibraryStore, resetNexusThemeAndFontResources } from "../scripts/core/library-store.js";
+import { createLibraryResourceRepository } from "../scripts/core/library-resource-repository.js";
 
 const hookListeners = new Map();
 globalThis.Hooks = {
@@ -477,4 +478,45 @@ console.log("Universal Library Resource Registry: OK");
   await renameWrite;
   const duplicated = await duplication;
   assert.equal(duplicated.entry.name, "Nome atualizado (cópia)");
+}
+
+
+// Base/Shared definitions and References are visible and actionable in the Explorer.
+{
+  const flags = new Map([["libraryThemeFontReset155", true]]);
+  const resourceUser = {
+    getFlag(scope, key) { return scope === "nexus" ? flags.get(key) : undefined; },
+    async setFlag(scope, key, value) { if (scope === "nexus") flags.set(key, value); return value; }
+  };
+  const resourceRepository = createLibraryResourceRepository({ getUser: () => resourceUser });
+  const base = await resourceRepository.createBase({
+    id: "registry-base", kind: "document", type: "text", name: "Modelo de registro",
+    content: { text: "Original" }
+  });
+  const shared = await resourceRepository.createShared(base.id, { id: "registry-shared" });
+  const previousGame = globalThis.game;
+  globalThis.game = { nexus: { library: { resources: resourceRepository } }, user: { isGM: true } };
+  try {
+    const provider = createNexusLibraryProvider({ getUser: () => resourceUser });
+    const page = await provider.list({ type: "text", limit: 20 });
+    const baseResource = page.items.find(item => item.reference?.collection === "resource-definitions" && item.reference.id === base.id);
+    const sharedResource = page.items.find(item => item.reference?.collection === "resource-definitions" && item.reference.id === shared.id);
+    assert.ok(baseResource);
+    assert.ok(sharedResource);
+    assert.deepEqual(provider.getActions(baseResource.reference).map(action => action.id),
+      ["create-shared", "derive-independent", "create-reference", "delete-definition"]);
+    const createdReference = await provider.executeAction("create-reference", baseResource.reference);
+    assert.ok(createdReference.reference.id);
+    const referenceResource = (await provider.list({ type: "text", limit: 20 })).items.find(
+      item => item.reference?.collection === "resource-references" && item.reference.id === createdReference.reference.id
+    );
+    assert.ok(referenceResource);
+    assert.equal((await provider.resolve(referenceResource.reference)).content.text, "Original");
+    const derived = await provider.executeAction("derive-independent", sharedResource.reference);
+    assert.equal(derived.definition.mode, "base");
+    assert.notEqual(derived.definition.id, shared.id);
+  } finally {
+    if (previousGame === undefined) delete globalThis.game;
+    else globalThis.game = previousGame;
+  }
 }

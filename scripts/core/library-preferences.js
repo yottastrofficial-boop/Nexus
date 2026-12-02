@@ -126,7 +126,20 @@ export function normalizeLibraryPreferences(raw = {}) {
         id,
         name: cleanText(shortcut?.name) || "Atalho sem nome",
         resourceKey,
-        reference: { providerId, id: referenceId },
+        reference: {
+          providerId,
+          id: referenceId,
+          ...(cleanText(shortcut?.reference?.originUuid, 256) ? { originUuid: cleanText(shortcut.reference.originUuid, 256) } : {}),
+          ...(cleanText(shortcut?.reference?.documentName, 64) ? { documentName: cleanText(shortcut.reference.documentName, 64) } : {}),
+          ...(cleanText(shortcut?.reference?.documentType, 64) ? { documentType: cleanText(shortcut.reference.documentType, 64) } : {}),
+          ...(cleanText(shortcut?.reference?.pack, 160) ? { pack: cleanText(shortcut.reference.pack, 160) } : {}),
+          ...(cleanText(shortcut?.reference?.definitionId, 256) ? { definitionId: cleanText(shortcut.reference.definitionId, 256) } : {}),
+          ...(Number.isInteger(Number(shortcut?.reference?.definitionVersion)) && Number(shortcut.reference.definitionVersion) > 0
+            ? { definitionVersion: Number(shortcut.reference.definitionVersion) } : {}),
+          ...( ["base", "shared", "copy", "reference"].includes(shortcut?.reference?.resourceMode)
+            ? { resourceMode: shortcut.reference.resourceMode === "copy" ? "base" : shortcut.reference.resourceMode }
+            : { resourceMode: "reference" })
+        },
         folderId: validFolderIds.has(cleanText(shortcut?.folderId, 64)) ? cleanText(shortcut?.folderId, 64) : ""
       }];
     }).filter(([id, value]) => id && value)).values()].slice(0, 100)
@@ -418,7 +431,26 @@ export function createLibraryShortcut(raw, { id, name, resourceKey, reference, f
   if (folderId && !preferences.folders.some(folder => folder.id === folderId)) throw new Error("A pasta do atalho não existe.");
   const shortcutId = cleanText(id, 64) || "shortcut-" + (globalThis.foundry?.utils?.randomID?.(8) ?? Math.random().toString(36).slice(2, 10));
   if (preferences.shortcuts.some(item => item.id === shortcutId)) throw new Error("Já existe um atalho com este identificador.");
-  preferences.shortcuts.push({ id: shortcutId, name: cleanNameValue, resourceKey: key, reference: { providerId, id: referenceId }, folderId });
+  preferences.shortcuts.push({
+    id: shortcutId,
+    name: cleanNameValue,
+    resourceKey: key,
+    reference: {
+      providerId,
+      id: referenceId,
+      ...(cleanText(reference?.originUuid, 256) ? { originUuid: cleanText(reference.originUuid, 256) } : {}),
+      ...(cleanText(reference?.documentName, 64) ? { documentName: cleanText(reference.documentName, 64) } : {}),
+      ...(cleanText(reference?.documentType, 64) ? { documentType: cleanText(reference.documentType, 64) } : {}),
+      ...(cleanText(reference?.pack, 160) ? { pack: cleanText(reference.pack, 160) } : {}),
+      ...(cleanText(reference?.definitionId, 256) ? { definitionId: cleanText(reference.definitionId, 256) } : {}),
+      ...(Number.isInteger(Number(reference?.definitionVersion)) && Number(reference.definitionVersion) > 0
+        ? { definitionVersion: Number(reference.definitionVersion) } : {}),
+      resourceMode: ["base", "shared", "copy", "reference"].includes(reference?.resourceMode)
+        ? reference.resourceMode === "copy" ? "base" : reference.resourceMode
+        : "reference"
+    },
+    folderId
+  });
   preferences.shortcuts = preferences.shortcuts.slice(-100);
   return { preferences, shortcut: preferences.shortcuts.at(-1) };
 }

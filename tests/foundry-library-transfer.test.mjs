@@ -91,7 +91,7 @@ test("documento individual arrastado é lido como referência", async () => {
     savePreferences: async updater => updater({})
   });
   const transfer = await registry.adapters.source.read({
-    sourceType: "document", sourceId: actor.uuid, mode: "copy"
+    sourceType: "document", sourceId: actor.uuid, mode: "reference"
   });
   assert.equal(transfer.items.length, 1);
   assert.equal(transfer.items[0].data.uuid, actor.uuid);
@@ -139,7 +139,7 @@ test("referência adiciona atalho UUID sem criar cópia no mundo", async () => {
   assert.equal(actor.uuid, "Actor.actor-1");
 });
 
-test("modo legado de cópia cria referência UUID sem gravar em compêndio", async () => {
+test("modo referência nunca duplica o documento de origem", async () => {
   const { gameRef, documentBridge, actor } = createWorld();
   const registry = createRegistry();
   let preferences = {};
@@ -151,7 +151,7 @@ test("modo legado de cópia cria referência UUID sem gravar em compêndio", asy
     savePreferences: async updater => { preferences = updater(preferences); return preferences; }
   });
   const transfer = await registry.adapters.source.read({
-    sourceType: "world-folder", sourceId: "folder-npc", mode: "copy"
+    sourceType: "world-folder", sourceId: "folder-npc", mode: "reference"
   });
   const preview = await registry.adapters.destination.preview(transfer.items, {
     metadata: transfer.metadata
@@ -194,4 +194,111 @@ test("Items compatíveis são reconhecidos e organizados por referência", async
   });
   assert.equal(result.imported, 1);
   assert.equal(preferences.shortcuts[0].reference.id, item.uuid);
+});
+
+
+test("Modelo Base cria documento independente em compêndio gerenciado e mantém UUID de origem", async () => {
+  const { gameRef, documentBridge, actor, created } = createWorld();
+  gameRef.user.isGM = true;
+  const registry = createRegistry();
+  let preferences = {};
+  let imported = 0;
+  const originalCollection = globalThis.CompendiumCollection;
+  const managedPack = {
+    importDocument: async source => {
+      imported++;
+      assert.equal(source.uuid, actor.uuid);
+      return created;
+    }
+  };
+  globalThis.CompendiumCollection = {
+    createCompendium: async options => {
+      assert.equal(options.type, "Actor");
+      assert.equal(options.package, "world");
+      return managedPack;
+    }
+  };
+  try {
+    registerFoundryLibraryTransferAdapters({
+      transferRegistry: registry, gameRef, documentBridge,
+      savePreferences: async updater => { preferences = updater(preferences); return preferences; }
+    });
+    const transfer = await registry.adapters.source.read({
+      sourceType: "document", sourceId: actor.uuid, mode: "base"
+    });
+    assert.equal(transfer.metadata.mode, "base");
+    const preview = await registry.adapters.destination.preview(transfer.items, { metadata: transfer.metadata });
+    const result = await registry.adapters.destination.commit(preview, transfer.items, { metadata: transfer.metadata });
+    assert.equal(result.mode, "base");
+    assert.equal(imported, 1);
+    assert.equal(preferences.shortcuts[0].reference.id, created.uuid);
+    assert.equal(preferences.shortcuts[0].reference.originUuid, actor.uuid);
+    assert.equal(preferences.shortcuts[0].reference.resourceMode, "base");
+    assert.equal(preferences.shortcuts[0].reference.definitionId, created.uuid);
+    assert.equal(preferences.shortcuts[0].reference.definitionVersion, 1);
+  } finally {
+    globalThis.CompendiumCollection = originalCollection;
+  }
+});
+
+
+
+test("Modelo Compartilhado cria uma definição própria reutilizável por UUID", async () => {
+  const { gameRef, documentBridge, actor, created } = createWorld();
+  gameRef.user.isGM = true;
+  const registry = createRegistry();
+  let preferences = {};
+  let imported = 0;
+  const originalCollection = globalThis.CompendiumCollection;
+  globalThis.CompendiumCollection = {
+    createCompendium: async () => ({
+      importDocument: async source => {
+        imported++;
+        assert.equal(source.uuid, actor.uuid);
+        return created;
+      }
+    })
+  };
+  try {
+    registerFoundryLibraryTransferAdapters({
+      transferRegistry: registry, gameRef, documentBridge,
+      savePreferences: async updater => { preferences = updater(preferences); return preferences; }
+    });
+    const transfer = await registry.adapters.source.read({
+      sourceType: "document", sourceId: actor.uuid, mode: "shared"
+    });
+    assert.equal(transfer.metadata.mode, "shared");
+    const preview = await registry.adapters.destination.preview(transfer.items, { metadata: transfer.metadata });
+    const result = await registry.adapters.destination.commit(preview, transfer.items, { metadata: transfer.metadata });
+    assert.equal(result.mode, "shared");
+    assert.equal(imported, 1);
+    assert.equal(preferences.shortcuts[0].reference.resourceMode, "shared");
+    assert.equal(preferences.shortcuts[0].reference.definitionId, created.uuid);
+    assert.equal(preferences.shortcuts[0].reference.originUuid, actor.uuid);
+  } finally {
+    globalThis.CompendiumCollection = originalCollection;
+  }
+});
+
+test("índice de compêndio sem UUID explícito gera UUID Compendium válido", async () => {
+  const { gameRef, documentBridge } = createWorld();
+  const actorPack = {
+    collection: "module.sample.actors",
+    documentName: "Actor",
+    title: "Atores de teste",
+    visible: true,
+    testUserPermission: () => true,
+    getIndex: async () => [{ _id: "npc-77", name: "Sentinela", type: "npc", folder: null }],
+    getDocument: async () => null
+  };
+  gameRef.packs.set(actorPack.collection, actorPack);
+  const registry = createRegistry();
+  registerFoundryLibraryTransferAdapters({
+    transferRegistry: registry, gameRef, documentBridge,
+    savePreferences: async updater => updater({})
+  });
+  const transfer = await registry.adapters.source.read({
+    sourceType: "compendium", sourceId: actorPack.collection, mode: "reference"
+  });
+  assert.equal(transfer.items[0].data.uuid, "Compendium.module.sample.actors.npc-77");
 });

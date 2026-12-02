@@ -675,8 +675,12 @@ export function createLibraryApplicationClass({
           button.type = "button";
           button.className = "nexus-library-custom-folder nexus-library-shortcut";
           button.dataset.libraryShortcut = shortcut.id;
-          button.innerHTML = '<i class="fa-solid fa-link" aria-hidden="true"></i><span></span>';
+          button.innerHTML = '<i class="fa-solid fa-link" aria-hidden="true"></i><span></span><small></small>';
           button.querySelector("span").textContent = shortcut.name;
+          const modeLabels = { base: "BASE", shared: "COMPARTILHADO", reference: "REFERÊNCIA", copy: "BASE" };
+          const mode = shortcut.reference?.resourceMode ?? "reference";
+          button.querySelector("small").textContent = modeLabels[mode] ?? "REFERÊNCIA";
+          button.title = shortcut.name + " · " + (modeLabels[mode] ?? "REFERÊNCIA");
           button.classList.toggle("active", this._state.smartView === "shortcut" && this._state.collectionId === shortcut.id);
           nav.append(button);
         }
@@ -904,17 +908,13 @@ export function createLibraryApplicationClass({
           folder = folder.parentId ? prefs.folders.find(item => item.id === folder.parentId) : null;
         }
         const fullPath = ["Biblioteca", ...chain.map(item => item.name)].join(" / ");
-        if (chain.length >= 3) {
-          const omittedEnd = chain.length - 3;
-          addCrumb("…", { smartView: "all", folder: chain[omittedEnd].id, collectionId: "" }, false, fullPath);
-          chain.slice(-2).forEach((item, index) => addCrumb(item.name, { smartView: "all", folder: item.id, collectionId: "" }, index === 1, fullPath));
-        } else {
-          addCrumb("Biblioteca", rootLocation, !this._state.folder && this._state.smartView === "all", fullPath);
-          if (this._state.smartView !== "all") {
-            addCrumb(getTabTitle({ ...this._state, folder: "" }), { smartView: this._state.smartView, folder: "", collectionId: this._state.collectionId }, !this._state.folder, fullPath);
-          }
-          chain.forEach((item, index) => addCrumb(item.name, { smartView: "all", folder: item.id, collectionId: "" }, index === chain.length - 1, fullPath));
+        addCrumb("Biblioteca", rootLocation, !this._state.folder && this._state.smartView === "all", fullPath);
+        if (this._state.smartView !== "all") {
+          addCrumb(getTabTitle({ ...this._state, folder: "" }), { smartView: this._state.smartView, folder: "", collectionId: this._state.collectionId }, !this._state.folder, fullPath);
         }
+        chain.forEach((item, index) =>
+          addCrumb(item.name, { smartView: "all", folder: item.id, collectionId: "" }, index === chain.length - 1, fullPath)
+        );
       };
       tabStrip?.addEventListener("dragover", event => {
         const types = Array.from(event.dataTransfer?.types ?? []);
@@ -1071,9 +1071,14 @@ export function createLibraryApplicationClass({
             const runtime = this._workspaceRuntime;
             if (runtime?.coordinator) {
               actions.unshift({
-                label: "Pop-Out",
+                label: "Pop-Out (janela separada)",
                 action: async () => {
                   await runtime.coordinator.detachTab(tab.id, { title: tab.title, detach: true });
+                }
+              }, {
+                label: "Abrir em nova janela do Foundry",
+                action: async () => {
+                  await runtime.coordinator.detachTab(tab.id, { title: tab.title, detach: false });
                 }
               });
             }
@@ -2060,21 +2065,24 @@ export function createLibraryApplicationClass({
         event.stopPropagation();
         libraryDropTarget.classList.remove("nexus-library-foundry-drop-target");
         try {
+          const mode = globalThis.game?.user?.isGM ? "base" : "reference";
           const prepared = await globalThis.game?.nexus?.library?.prepareTransfer?.({
             sourceId: "foundry-library-source",
             destinationId: "nexus-library-content",
-            input: { sourceType, sourceId, mode: "reference" }
+            input: { sourceType, sourceId, mode }
           });
-          if (!prepared?.planId) throw new Error("O Foundry não conseguiu preparar a cópia.");
+          if (!prepared?.planId) throw new Error("O Foundry não conseguiu preparar a transferência.");
           const previewItems = Array.isArray(prepared.destinationPreview?.items) ? prepared.destinationPreview.items : [];
           const visibleItems = previewItems.slice(0, 40).map(item =>
             '<li><strong>' + escapeLibraryHtml(item.name) + '</strong> — ' + escapeLibraryHtml(item.destinationLabel) + '</li>'
           ).join("");
           const accepted = await confirmLibraryAction("Adicionar à Biblioteca", 
-            '<p>O conteúdo arrastado será adicionado como referência aos documentos originais do Foundry. Nenhum documento será duplicado, movido ou alterado.</p>' +
+            (mode === "copy"
+              ? '<p>Será criada uma cópia original no compêndio gerenciado da Biblioteca. O documento de origem permanecerá intacto.</p>'
+              : '<p>Será criada uma referência ao documento original. Nenhum documento será duplicado, movido ou alterado.</p>') +
             '<p><strong>' + Number(prepared.compatible ?? 0) + '</strong> documento(s) compatível(is).</p>' +
             '<ul class="nexus-library-import-preview-list">' + visibleItems + '</ul>' +
-            (previewItems.length > 40 ? '<p>Mais ' + (previewItems.length - 40) + ' documento(s) serão copiados.</p>' : '') +
+            (previewItems.length > 40 ? '<p>Mais ' + (previewItems.length - 40) + ' documento(s) serão adicionados.</p>' : '') +
             (prepared.unsupported?.length ? '<p>' + prepared.unsupported.length + ' item(ns) incompatíveis serão ignorados.</p>' : ''));
           if (!accepted) {
             globalThis.game.nexus.library.discardTransfer?.(prepared.planId);
@@ -2093,12 +2101,12 @@ export function createLibraryApplicationClass({
           refreshFolders();
           refreshShortcuts();
           await render();
-          notify(committed.failed ? "warn" : "info", committed.message ?? "Cópia adicionada à Biblioteca.");
+          notify(committed.failed ? "warn" : "info", committed.message ?? "Transferência adicionada à Biblioteca.");
           if (Array.isArray(committed.failures) && committed.failures.length) {
             notify("warn", committed.failures.slice(0, 5).map(item => item.name + ": " + item.message).join(" · "));
           }
         } catch (error) {
-          notify("warn", "Não foi possível copiar para a Biblioteca: " + String(error?.message ?? error));
+          notify("warn", "Não foi possível adicionar à Biblioteca: " + String(error?.message ?? error));
         }
       });
       listenOnRoot("keydown", event => {
@@ -2623,14 +2631,18 @@ export function createLibraryApplicationClass({
                 window: { title: "Importar conteúdo para a Biblioteca" },
                 content:
                   '<label class="nexus-library-dialog-field">Origem' +
-                  '<select name="source">' + sourceOptions + '</select></label>',
+                  '<select name="source">' + sourceOptions + '</select></label>' +
+                  '<label class="nexus-library-dialog-field">Como adicionar' +
+                  '<select name="mode"><option value="base">Criar Modelo Base</option>' +
+                  '<option value="shared">Criar Modelo Compartilhado</option>' +
+                  '<option value="reference">Adicionar Referência</option></select></label>',
                 ok: { label: "Analisar importação" },
                 rejectClose: false
               });
               if (!selection?.source) return;
               const [sourceType, ...sourceParts] = String(selection.source).split("::");
               const sourceId = sourceParts.join("::");
-              const mode = "reference";
+              const mode = ["base", "shared", "reference"].includes(selection.mode) ? selection.mode : "base";
               const prepared = await globalThis.game.nexus.library.prepareTransfer({
                 sourceId: "foundry-library-source",
                 destinationId: "nexus-library-content",
@@ -2645,7 +2657,9 @@ export function createLibraryApplicationClass({
               const remaining = Math.max(0, previewItems.length - 80);
               const previewContent =
                 '<p><strong>' + Number(prepared.compatible ?? 0) + '</strong> documento(s) compatível(is) encontrados.</p>' +
-                '<p>Serão criados vínculos com os documentos originais. Nenhum documento será duplicado, movido ou alterado.</p>' +
+                (mode === "copy"
+                  ? '<p>Serão criadas cópias originais nos compêndios gerenciados da Biblioteca. Os documentos de origem permanecerão intactos.</p>'
+                  : '<p>Serão criados vínculos com os documentos originais. Nenhum documento será duplicado, movido ou alterado.</p>') +
                 '<p><strong>Organização híbrida:</strong> os documentos serão classificados por tipo e suas subpastas de origem serão preservadas quando aplicável.</p>' +
                 '<ul class="nexus-library-import-preview-list">' + visibleItems + '</ul>' +
                 (remaining ? '<p>Mais ' + remaining + ' documento(s) serão incluídos na operação.</p>' : '') +

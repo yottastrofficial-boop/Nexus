@@ -20,6 +20,12 @@ test("backup export is owned by the Library and includes every collection plus w
   store.collections.properties.push({ id: "property-a", name: "Propriedade" });
   store.collections.functions.push({ id: "function-a", name: "Função", expression: "1 + 1" });
   store.collections.flows.push({ id: "personal-flow", name: "Fluxo pessoal", flow: { name: "Fluxo pessoal", triggers: [], conditions: [], actions: [] } });
+  store.resourceDefinitions.push(
+    { schemaVersion: 1, id: "base-backup", mode: "base", kind: "document", type: "text", name: "Base exportada", version: 1, content: { text: "base" } },
+    { schemaVersion: 1, id: "shared-backup", mode: "shared", kind: "document", type: "text", name: "Compartilhado exportado", version: 2, content: { text: "shared" }, provenance: { sourceId: "base-backup", sourceVersion: 1 } }
+  );
+  store.resourceReferences.push({ schemaVersion: 1, id: "ref-backup", targetId: "shared-backup", display: {} });
+  store.resourceInstances.push({ schemaVersion: 1, id: "instance-backup", definitionId: "shared-backup", display: {} });
   const user = makeUser(store);
   const service = createLibraryBackupService({
     getUser: () => user,
@@ -36,6 +42,9 @@ test("backup export is owned by the Library and includes every collection plus w
   assert.equal(parsed.collections.assets.length, 2);
   assert.ok(parsed.collections.flows.some(entry => entry.origin === "personal"));
   assert.ok(parsed.collections.flows.some(entry => entry.origin === "world"));
+  assert.equal(parsed.collections.resourceDefinitions.length, 2);
+  assert.equal(parsed.collections.resourceReferences[0].targetId, "shared-backup");
+  assert.equal(parsed.collections.resourceInstances[0].definitionId, "shared-backup");
 });
 
 test("backup import merges into the canonical store, preserves world-flow scope and mirrors legacy flags", async () => {
@@ -44,6 +53,12 @@ test("backup import merges into the canonical store, preserves world-flow scope 
   sourceStore.collections.properties.push({ id: "property-a", name: "Propriedade" });
   sourceStore.collections.functions.push({ id: "function-a", name: "Função", expression: "1 + 1" });
   sourceStore.collections.flows.push({ id: "personal-flow", name: "Fluxo pessoal", flow: { name: "Fluxo pessoal", triggers: [], conditions: [], actions: [] } });
+  sourceStore.resourceDefinitions.push(
+    { schemaVersion: 1, id: "source-base", mode: "base", kind: "document", type: "text", name: "Base", version: 1, content: { text: "base" } },
+    { schemaVersion: 1, id: "source-shared", mode: "shared", kind: "document", type: "text", name: "Compartilhado", version: 2, content: { text: "shared" }, provenance: { sourceId: "source-base", sourceVersion: 1 } }
+  );
+  sourceStore.resourceReferences.push({ schemaVersion: 1, id: "source-ref", targetId: "source-shared", display: {} });
+  sourceStore.resourceInstances.push({ schemaVersion: 1, id: "source-instance", definitionId: "source-shared", display: {} });
   const sourceUser = makeUser(sourceStore);
   const sourceService = createLibraryBackupService({
     getUser: () => sourceUser,
@@ -72,6 +87,16 @@ test("backup import merges into the canonical store, preserves world-flow scope 
   assert.equal(result.report.added.functions, 1);
   assert.equal(result.report.added.flows, 1);
   assert.equal(result.report.added.worldFlows, 1);
+  assert.equal(result.report.added.resourceDefinitions, 2);
+  assert.equal(result.report.added.resourceReferences, 1);
+  assert.equal(result.report.added.resourceInstances, 1);
+  const importedStore = targetUser.flags.get("libraryStore");
+  assert.equal(importedStore.resourceDefinitions.length, 2);
+  const importedShared = importedStore.resourceDefinitions.find(entry => entry.mode === "shared");
+  assert.notEqual(importedShared.id, "source-shared");
+  assert.notEqual(importedShared.provenance.sourceId, "source-base");
+  assert.equal(importedStore.resourceReferences[0].targetId, importedShared.id);
+  assert.equal(importedStore.resourceInstances[0].definitionId, importedShared.id);
   assert.equal(targetUser.flags.get("libraryStore").collections.components.length, 1);
   assert.equal(targetUser.flags.get("libraryProperties").length, 1);
   assert.equal(targetUser.flags.get("libraryFunctions").length, 1);
@@ -142,7 +167,7 @@ test("backup round-trips complete custom design profiles without flattening them
     getComponentTypes: () => ["token"]
   });
   const code = service.exportCode();
-  assert.ok(code.startsWith("NEXUS-LIBRARY/3"));
+  assert.ok(code.startsWith("NEXUS-LIBRARY/4"));
   const target = makeUser();
   const targetService = createLibraryBackupService({
     getUser: () => target,

@@ -1,3 +1,14 @@
+## 1.0.0.178 — Ciclo de vida unificado da Biblioteca
+
+- Define Modelo Base, Modelo Compartilhado, Referência, Instância e Derivação Independente com IDs estáveis e proveniência.
+- Atualiza o Library Store para schema 4 com migração compatível e preservação das coleções anteriores.
+- Atualiza backups para NEXUS-LIBRARY/4, mantendo importação de versões 1, 2 e 3 e remapeando identidades na importação.
+- Oferece importação Foundry como Modelo Base, Modelo Compartilhado ou Referência; atalhos preservam a identidade e o modo do recurso.
+- Adiciona criação de Actor jogável independente a partir de um modelo, com proveniência e API de atualização seletiva de campos descritivos.
+- Mantém a navegação da Biblioteca identificando Base/Compartilhado/Referência, com breadcrumbs completos e Pop-Out explícito.
+- CI automatizada: validação do pacote e suíte de regressões aprovadas.
+- A validação manual de importação, permissões, compêndios, criação/atualização de Actors e comportamento de janelas no Foundry VTT 14 continua pendente.
+
 ## 1.0.0.177 — Biblioteca Explorer: layout, árvore e janelas
 
 - Separa Pop-Out da janela (menu de três pontos) de Detach por arraste de guia para fora.
