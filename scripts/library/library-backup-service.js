@@ -97,18 +97,17 @@ export function createLibraryBackupService({
     // resources already present in the destination Library.
     const definitionIdMap = new Map();
     const incomingDefinitions = Array.isArray(data.resourceDefinitions) ? data.resourceDefinitions : [];
-    store.resourceDefinitions = incomingDefinitions.map((entry, index) => {
+    incomingDefinitions.forEach((entry, index) => {
       const oldId = String(entry.id ?? "");
-      const id = makeEntryId("resourceDefinitions", index);
-      if (oldId) definitionIdMap.set(oldId, id);
-      return {
-        ...structuredClone(entry),
-        id,
-        ...(entry.provenance?.sourceId
-          ? { provenance: { ...entry.provenance, sourceId: definitionIdMap.get(entry.provenance.sourceId) ?? entry.provenance.sourceId } }
-          : {})
-      };
+      if (oldId) definitionIdMap.set(oldId, makeEntryId("resourceDefinitions", index));
     });
+    store.resourceDefinitions = incomingDefinitions.map((entry, index) => ({
+      ...structuredClone(entry),
+      id: definitionIdMap.get(String(entry.id ?? "")) ?? makeEntryId("resourceDefinitions", index),
+      ...(entry.provenance?.sourceId
+        ? { provenance: { ...entry.provenance, sourceId: definitionIdMap.get(String(entry.provenance.sourceId)) ?? entry.provenance.sourceId } }
+        : {})
+    }));
     store.resourceReferences = (Array.isArray(data.resourceReferences) ? data.resourceReferences : [])
       .map((entry, index) => ({
         ...structuredClone(entry),
