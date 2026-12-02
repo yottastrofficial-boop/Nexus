@@ -119,6 +119,17 @@ O vínculo do Actor jogável é uma relação de proveniência e atualização s
 7. **Interface** — rótulos, ações, dependências, comparação de versões e opções de atualização.
 8. **Validação Foundry V14** — testar permissões, compêndios gerenciados, importação de Actors, sincronização multiusuário, janelas e breadcrumbs.
 
-## Estado honesto
+## Implementação atual
 
-A etapa 1 está iniciada no código e coberta por testes unitários adicionados. A Biblioteca existente ainda não usa integralmente esse contrato: a importação Foundry da PR anterior continua com semântica de cópia independente e referência UUID. Persistência/migração, sincronização real, proteção de origem, integração com os provedores, fluxo de Actor jogável e validação manual no Foundry V14 permanecem pendentes. Não considerar o recurso completo até essas etapas serem implementadas e testadas.
+- O módulo `library-resource-model.js` implementa as operações puras de definição, instância, referência, derivação e atualização.
+- O `library-store.js` avançou para schema 4 e preserva as coleções anteriores, adicionando listas de definições, referências e instâncias.
+- O `library-resource-repository.js` persiste Modelos Base/Compartilhados e referências no store pessoal do usuário, serializando gravações pelo mecanismo já existente.
+- O bootstrap expõe o serviço em `game.nexus.library.resources`.
+- A importação Foundry oferece Modelo Base, Modelo Compartilhado e Referência. Base/Compartilhado são documentos gerenciados distintos; várias referências ao mesmo UUID exibem o mesmo documento vivo.
+- Atalhos guardam modo, ID da definição e versão, sem perder metadados durante normalização das preferências.
+- `actor-library-template.js` cria Actor jogável com identidade própria e proveniência; atualizações iniciais são seletivas e limitadas a campos descritivos seguros, preservando atributos, recursos, itens e alterações locais.
+- O bootstrap expõe `createActorFromTemplate`, `planActorTemplateUpdate` e `applyActorTemplateUpdate`.
+
+## Limites e validação pendente
+
+A persistência do repositório de definições é pessoal por usuário; compartilhamento entre usuários continua sendo feito por documentos Foundry/compêndios com permissões do mundo. A sincronização entre referências é por resolução do mesmo UUID/ID, não por cópias sincronizadas em lote. A atualização seletiva de Actor ainda não possui interface de comparação/seleção; por enquanto é uma API explícita e limitada a campos descritivos. A proteção de imutabilidade contra edição casual no compêndio e o fluxo de atualização versionada do Modelo Base ainda precisam de UI e validação no Foundry V14. CI automatizado não substitui os testes manuais de importação, permissões, edição de compêndios, janelas e breadcrumbs.
