@@ -1,6 +1,6 @@
-## Candidata de distribuição — 1.0.0.179
+## Preparação de distribuição — 1.0.0.179
 
-A 1.0.0.179 prepara a correção dos inspetores da ficha, a sincronização de temas com o Design System e a integração com a Biblioteca Universal. A CI inicial encontrou inconsistências de documentação e metadados de download; estas estão sendo corrigidas antes da integração. A versão estável continua 1.0.0.178, com manifesto e pacote preservados. A validação funcional no Foundry VTT 14.360 permanece manual.
+A revisão 1.0.0.179 reúne correções dos inspetores da ficha, sincronização de temas com o Design System e integração com a Biblioteca Universal. A validação automatizada e a publicação do pacote são gates obrigatórios; a validação funcional no Foundry VTT 14.360 permanece manual. A versão estável continua 1.0.0.178 até a confirmação do pacote e sincronização do manifesto.
 
 ## Estado de distribuição — 1.0.0.178 (publicada)
 
