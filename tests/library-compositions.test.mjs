@@ -77,5 +77,5 @@ test("Library Store v2 migra sem perda para a coleção Composições v3", () =>
   assert.equal(store.collections.groups[0].id, "legacy-group");
   assert.equal(store.collections.components[0].id, "component-1");
   assert.deepEqual(store.collections.compositions, []);
-  assert.equal(store.schemaVersion, 3);
+  assert.equal(store.schemaVersion, 4);
 });
