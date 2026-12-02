@@ -38,7 +38,7 @@
 
 ### 2.3 Biblioteca
 
-- A ficha possui um botão registrado por `[data-open-nexus-library]` em `actor-sheet-listeners.js`, que chama `game.nexus.library.open(createActorSheetLibraryContext(sheet))`.
+- O listener antigo para `[data-open-nexus-library]` existia, mas o template atual não continha esse atributo. O botão visível da barra flutuante usava `data-floating-panel="library"`, e o fluxo genérico tentava abrir um painel interno que não existia no template.
 - O serviço atual é registrado em `scripts/nexus-v1.0.0.js`; `game.nexus.library.open()` instancia/atualiza `LibraryApplication`, reutiliza a instância ativa e chama `setContext()`.
 - A classe da ficha chamava `_syncScopedThemeSurfaces()` em atualizações de layout e no hook `nexusDesignApplied`, mas não havia implementação desse método na classe. Isso provocava uma chamada a método inexistente ao alterar configurações visuais e ao atualizar o perfil global. A implementação foi adicionada para reaplicar/limpar tokens na janela da ficha, painéis e barra flutuante.
 - Auditoria estática de chamadas `sheet._*` nos listeners não encontrou outras chamadas sem método correspondente na classe após a inclusão de `_openUniversalLibrary`.
@@ -46,12 +46,12 @@
 - O salvamento de componentes usa `game.nexus.library.saveSheetResource()`, implementado por `promptSaveSheetResource()` e `LibraryApplication.openOperation()`.
 - A importação por drag-and-drop usa o registry e os adaptadores atuais.
 
-**Leitura inicial:** o handler de abertura já aponta para a API Universal atual. Portanto, não se deve substituir cegamente o método `open()`. É necessário rastrear o botão visual da barra flutuante, o contexto passado, a instância reaproveitada e o ciclo de renderização. O defeito pode estar na montagem/identificação do botão ou na forma como a aplicação recebe/atualiza o contexto, não necessariamente na chamada pública.
+**Conclusão:** a API pública `game.nexus.library.open()` estava correta, mas o botão visual não a alcançava. A barra flutuante agora usa a API Universal com o contexto de inserção da ficha. O listener de compatibilidade continua disponível para futuros botões com `data-open-nexus-library`.
 
 ## 3. Comparação histórica
 
-- A lista fixa de temas antigos já existia no checkpoint 1.0.0.70 e permanece no template atual: a migração visual do seletor não foi concluída.
-- O código atual acrescentou um controlador explícito de estado de interação, mas a classe da ficha não preserva o alvo do inspetor quando a seleção fica vazia. A nova abstração existe, porém não está sendo usada plenamente.
+- A lista fixa de temas antigos já existia no checkpoint 1.0.0.70 e permaneceu até esta branch. O seletor foi migrado para o catálogo atual e perfis salvos da Biblioteca.
+- O código atual acrescentou um controlador explícito de estado de interação, mas a classe da ficha descartava o alvo ao limpar a seleção visual e alguns handlers ainda dependiam apenas da seleção. A branch corrige a ordem dos setters e usa o alvo persistente nos handlers relevantes.
 - A API de abertura da Biblioteca foi evoluída para uma aplicação Universal em `scripts/nexus-v1.0.0.js`. O handler da ficha já a invoca; o ponto visual da barra flutuante precisa ser rastreado antes de qualquer alteração.
 - A classe principal continua concentrando responsabilidades de seleção, renderização, aparência, layout e janelas. A refatoração deve ser incremental, com contratos testáveis, sem reescrever a ficha inteira de uma vez.
 
@@ -128,6 +128,8 @@ Implementado em `refactor/actor-sheet-editor-state-and-design-system`:
 - IDs de temas aposentados, como `linux`, `light`, `steam` e `pixel-art`, deixam de forçar paletas locais obsoletas e passam a herdar o tema global; os dados antigos permanecem armazenados.
 - O botão Biblioteca da barra flutuante abre `game.nexus.library.open()` com o contexto de inserção da ficha. O painel legado inexistente não é mais o destino dessa ação.
 - Teste dedicado cobre o estado do inspetor, herança de tema, opções atuais e integração do botão.
+- `_syncScopedThemeSurfaces()` foi implementado e agora aplica os tokens também ao elemento `.nexus-sheet`, além do wrapper da janela, painéis e portal flutuante. A sincronização é executada na renderização inicial e nas atualizações do Design System.
+- A aplicação de perfis da Biblioteca não grava histórico do layout do Actor, pois altera a preferência visual pessoal e não os dados do personagem.
 
 **Validação automatizada observada:** workflows de validação e pacote concluíram com sucesso após os ajustes de compatibilidade dos testes existentes. A validação visual no Foundry ainda não foi executada.
 
@@ -139,8 +141,9 @@ Implementado em `refactor/actor-sheet-editor-state-and-design-system`:
 - [x] Identificar que a camada de estado já separa seleção e alvo do inspetor.
 - [x] Identificar que `_setSelection()` descarta o alvo quando a seleção fica vazia.
 - [x] Confirmar que a API `game.nexus.library.open()` atual instancia/reutiliza `LibraryApplication`.
-- [ ] Mapear o botão visual flutuante até seu evento de abertura.
-- [ ] Mapear a origem exata das cores destoantes em CSS e escopo de tema.
+- [x] Mapear o botão visual flutuante até seu evento de abertura.
+- [x] Identificar a interação entre IDs de tema aposentados, herança do Design System e atributo `data-theme` do elemento `.nexus-sheet`.
+- [ ] Comparar visualmente as regras CSS restantes no Foundry para localizar cores destoantes ainda presentes.
 - [x] Implementação inicial da preservação do alvo do inspetor ao limpar seleção visual.
 - [x] Ajustar os editores de valor/redefinição e atualização de definição para usar o alvo persistente.
 - [x] Substituir o catálogo fixo de temas do editor por opções do Design System e perfis salvos da Biblioteca.
@@ -151,4 +154,4 @@ Implementado em `refactor/actor-sheet-editor-state-and-design-system`:
 - [ ] Refatorar/limpar legado com cobertura.
 - [ ] Validar manualmente no Foundry VTT 14.360.
 
-**Nenhuma implementação funcional foi realizada neste plano.**
+**A implementação está isolada nesta branch. Não houve merge para `main`, alteração de versão, atualização de `manifest.json` ou publicação.**
