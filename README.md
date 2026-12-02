@@ -1,4 +1,6 @@
-**Versão 1.0.0.178 (em preparação).** A atualização do ciclo de vida da Biblioteca está em validação automatizada; a release e o manifesto estável serão publicados somente após integração na main e confirmação do pacote.
+**Versão 1.0.0.178 (publicada).** [Release oficial e pacote nexus.zip](https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.178).
+
+A atualização introduz Modelos Base, Compartilhados e Referências, persistência com migração para Library Store schema 4, backups NEXUS-LIBRARY/4 e criação de Actors independentes a partir de modelos. O workflow oficial validou os testes, construiu o pacote nexus.zip e sincronizou o manifesto estável. A validação visual/funcional no Foundry VTT 14.360 permanece manual.
 
 A atualização introduz Modelos Base, Compartilhados e Referências, persistência com migração para Library Store schema 4, backups NEXUS-LIBRARY/4 e criação de Actors independentes a partir de modelos. A validação visual/funcional no Foundry VTT 14.360 permanece manual.
 
