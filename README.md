@@ -1,4 +1,6 @@
-**Versão 1.0.0.178 (publicada).** [Release oficial e pacote nexus.zip](https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.178).
+**Versão 1.0.0.178 (publicada).** [Release estável e pacote nexus.zip](https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.178).
+
+**Candidata da main: 1.0.0.179.** Inclui correções dos inspetores da ficha, sincronização de temas com o Design System e abertura da Biblioteca Universal. A candidata ainda depende de CI, publicação do pacote e sincronização do manifesto para ficar disponível no Foundry.
 
 A atualização introduz Modelos Base, Compartilhados e Referências, persistência com migração para Library Store schema 4, backups NEXUS-LIBRARY/4 e criação de Actors independentes a partir de modelos. O workflow oficial validou os testes, construiu o pacote nexus.zip e sincronizou o manifesto estável. A validação visual/funcional no Foundry VTT 14.360 permanece manual.
 
