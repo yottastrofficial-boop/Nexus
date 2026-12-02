@@ -41,6 +41,8 @@
 - A ficha possui um botão registrado por `[data-open-nexus-library]` em `actor-sheet-listeners.js`, que chama `game.nexus.library.open(createActorSheetLibraryContext(sheet))`.
 - O serviço atual é registrado em `scripts/nexus-v1.0.0.js`; `game.nexus.library.open()` instancia/atualiza `LibraryApplication`, reutiliza a instância ativa e chama `setContext()`.
 - A classe da ficha chamava `_syncScopedThemeSurfaces()` em atualizações de layout e no hook `nexusDesignApplied`, mas não havia implementação desse método na classe. Isso provocava uma chamada a método inexistente ao alterar configurações visuais e ao atualizar o perfil global. A implementação foi adicionada para reaplicar/limpar tokens na janela da ficha, painéis e barra flutuante.
+- Auditoria estática de chamadas `sheet._*` nos listeners não encontrou outras chamadas sem método correspondente na classe após a inclusão de `_openUniversalLibrary`.
+- Auditoria de CSS encontrou repetição elevada de seletores (509 seletores repetidos na folha principal, 31 no Design System e 95 na folha da Biblioteca). Isso é um indicador de cascata histórica, não prova isolada de defeito; regras repetidas precisam ser comparadas por escopo e ordem antes de qualquer remoção.
 - O salvamento de componentes usa `game.nexus.library.saveSheetResource()`, implementado por `promptSaveSheetResource()` e `LibraryApplication.openOperation()`.
 - A importação por drag-and-drop usa o registry e os adaptadores atuais.
 
