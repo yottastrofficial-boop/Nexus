@@ -32,8 +32,8 @@ assert.equal(isLayoutThemeCustomized({ ...defaultLayout(), cardColor: THEME_PALE
 assert.equal(shouldUseLocalTheme(defaultLayout(), env(null)), true, "No Design System: legacy local behavior.");
 assert.equal(shouldUseLocalTheme(defaultLayout(), env(GLOBAL_LIGHT, false)), true, "Design System not applied to <html>: keep local tokens.");
 assert.equal(shouldUseLocalTheme(defaultLayout(), env(GLOBAL_LIGHT)), false, "Default layout must follow the global profile.");
-assert.equal(shouldUseLocalTheme({ ...defaultLayout(), theme: "midnight" }, env(GLOBAL_LIGHT)), true, "A deliberate sheet theme is kept.");
-assert.equal(shouldUseLocalTheme({ ...defaultLayout(), theme: "midnight" }, env({ ...GLOBAL_LIGHT, allowPlayerOverrides: false })), false,
+assert.equal(shouldUseLocalTheme({ ...defaultLayout(), theme: "style-medieval" }, env(GLOBAL_LIGHT)), true, "A supported deliberate sheet theme is kept.");
+assert.equal(shouldUseLocalTheme({ ...defaultLayout(), theme: "style-medieval" }, env({ ...GLOBAL_LIGHT, allowPlayerOverrides: false })), false,
   "A campaign that forbids local themes wins over a customized sheet.");
 
 // --- default sheet inherits: stale inline tokens are removed ----------------

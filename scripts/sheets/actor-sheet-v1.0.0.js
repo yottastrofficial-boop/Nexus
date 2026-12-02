@@ -4,6 +4,7 @@ import { normalizeUniversalCard } from "../core/universal-card-model.js";
 import { createLibraryDefinition, createLibraryComponentInstance, applyLibraryLayoutOverrides } from "../core/library-models.js";
 import { readNexusLibraryCollection, writeNexusLibraryCollection } from "../core/library-store.js";
 import { DEFAULT_LAYOUT, THEME_TOKENS, THEME_PALETTES, applyScopedTheme } from "../core/theme.js";
+import { DESIGN_THEME_CHOICES } from "../core/design-constants.js";
 import { NexusPanelWindow } from "./panel-window.js";
 import { normalizeSheetSelection, resolveSheetFocusTarget } from "./sheet-focus-controller.js";
 import { createSheetInteractionState } from "./sheet-interaction-state.js";
@@ -776,7 +777,30 @@ export class NexusActorSheet extends NexusActorSheetBase {
         ? (nativeProperties.find(item => item.id === this._selectedNativePropertyId) ?? null)
         : null,
       aliasEditorMode: this._aliasEditorMode ?? "custom",
-      isNPC: this.actor.type === "npc"
+      isNPC: this.actor.type === "npc",
+      themeChoices: (() => {
+        const effectiveTheme = game.nexus?.design?.getEffectiveTheme?.() ?? null;
+        const effectiveProfileId = effectiveTheme?.profile?.id ?? "";
+        const inheritsGlobalTheme = !Object.hasOwn(THEME_TOKENS, layout.theme);
+        let savedProfiles = [];
+        try {
+          savedProfiles = game.nexus?.design?.library?.list?.() ?? [];
+        } catch (error) {
+          console.warn("NEXUS | Não foi possível carregar os perfis salvos para o seletor da ficha.", error);
+        }
+        return [
+          ...Object.entries(DESIGN_THEME_CHOICES).map(([id, label]) => ({
+            id, label,
+            selected: layout.theme === id || (inheritsGlobalTheme && effectiveTheme?.theme === id)
+          })),
+          ...savedProfiles.map(profile => ({
+            id: `library:${profile.id}`,
+            label: profile.name || "Aparência salva",
+            selected: String(profile.id) === String(effectiveProfileId),
+            library: true
+          }))
+        ];
+      })()
     };
     return context;
   }
@@ -1147,6 +1171,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     const form = this.element?.querySelector?.(".nexus-sheet") ?? this.element;
     if (!form) return;
+    this._syncScopedThemeSurfaces(this._currentLayout ?? DEFAULT_LAYOUT);
     const appWindow = form.closest(".application, .window-app");
     appWindow?.classList.add("nexus-window");
     this.activateListeners($(form));
@@ -2403,7 +2428,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   async _applyThemePreset(themeId) {
-    if (!THEME_PALETTES[themeId]) return false;
+    if (!Object.hasOwn(DESIGN_THEME_CHOICES, themeId) || !THEME_PALETTES[themeId]) return false;
     return this._updateLayoutSetting({
       dataset: { layoutSetting: "theme" },
       value: themeId,
@@ -2412,9 +2437,25 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   async _updateLayoutSetting(input) {
+    const key = input.dataset.layoutSetting;
+    if (key === "theme" && String(input.value ?? "").startsWith("library:")) {
+      const profileId = String(input.value).slice("library:".length);
+      const library = game.nexus?.design?.library;
+      if (!profileId || typeof library?.apply !== "function") {
+        ui.notifications?.warn?.("Os perfis de aparência da Biblioteca não estão disponíveis.");
+        return false;
+      }
+      try {
+        await library.apply(profileId, "user");
+        return true;
+      } catch (error) {
+        console.error("NEXUS | Falha ao aplicar perfil da Biblioteca.", error);
+        ui.notifications?.error?.("Não foi possível aplicar esta aparência.");
+        return false;
+      }
+    }
     const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active]; if (!layout) return;
     this._captureHistory();
-    const key = input.dataset.layoutSetting;
     if (key === "width" || key === "height") {
       layout.width = 800;
       layout.height = 800;
@@ -2459,6 +2500,21 @@ export class NexusActorSheet extends NexusActorSheetBase {
       this._fitNexusCanvas?.();
     }
   }
+  _syncScopedThemeSurfaces(layout = this._currentLayout ?? DEFAULT_LAYOUT) {
+    const sheetRoot = this.element?.querySelector?.(".nexus-sheet");
+    const appWindow = sheetRoot?.closest?.(".application, .window-app, .app")
+      ?? this.element?.closest?.(".application, .window-app, .app")
+      ?? this.element;
+    if (appWindow) applyScopedTheme(appWindow, layout, { base: false, windowTokens: true });
+    if (this.element) applyScopedTheme(this.element, layout);
+    if (sheetRoot) applyScopedTheme(sheetRoot, layout);
+    for (const instance of this._nexusPanelWindows?.values?.() ?? []) {
+      if (instance?.element?.isConnected) applyScopedTheme(instance.element, layout, { colors: true, windowTokens: true });
+    }
+    const portal = document.querySelector(`[data-nexus-floating-for="${CSS.escape(String(this.id))}"]`);
+    if (portal) applyScopedTheme(portal, layout);
+  }
+
   async _createComponentLink(componentIds = []) {
     const ids = [...new Set(componentIds)].filter(Boolean);
     if (ids.length < 2) return false;
@@ -3356,10 +3412,17 @@ export class NexusActorSheet extends NexusActorSheetBase {
   _setSelection(html, ids) {
     const components = this._currentLayout?.components ?? [];
     const normalizedSelection = normalizeSheetSelection(ids, components);
-    this._interactionState?.setSelection(normalizedSelection, { groupId: this._selectedGroupId });
+    const previousInspectorTarget = this._componentEditorTargetId ?? this._interactionState?.inspectorTargetId ?? null;
+    // The selectedIds setter intentionally clears an inspector target for an empty
+    // selection. Write the visual selection first, then restore the independent target.
     this._selectedIds = new Set(normalizedSelection);
     if (normalizedSelection.length === 1) this._componentEditorTargetId = normalizedSelection[0];
-    else this._componentEditorTargetId = null;
+    else if (normalizedSelection.length > 1) this._componentEditorTargetId = null;
+    else this._componentEditorTargetId = previousInspectorTarget;
+    this._interactionState?.setSelection(normalizedSelection, {
+      groupId: this._selectedGroupId,
+      targetId: normalizedSelection.length === 0 ? this._componentEditorTargetId : undefined
+    });
     const sheetRoot = this.element?.querySelector?.(".nexus-sheet") ?? html?.[0] ?? this.element;
     const componentNodes = sheetRoot?.querySelectorAll?.(".nexus-component") ?? [];
     const groups = this._currentLayout?.groups ?? [];
@@ -3897,7 +3960,20 @@ if (!hasPath) propertyValueInput.value = "";
     };
     portal.querySelectorAll("[data-floating-panel]").forEach(button => button.addEventListener("click", () => {
       if (root.dataset.mode !== "appearance") return;
-      requestPanel(button.dataset.floatingPanel);
+      const key = button.dataset.floatingPanel;
+      if (key === "library") {
+        const openLibrary = this._openUniversalLibrary;
+        if (typeof openLibrary !== "function") {
+          ui.notifications?.warn?.("A Biblioteca Universal ainda não está disponível.");
+          return;
+        }
+        void openLibrary().catch(error => {
+          console.error("NEXUS | Falha ao abrir a Biblioteca Universal.", error);
+          ui.notifications?.error?.("Não foi possível abrir a Biblioteca Universal.");
+        });
+        return;
+      }
+      requestPanel(key);
     }));
     root.querySelectorAll("[data-editor-open-panel]").forEach(button => button.addEventListener("click", () => {
       requestPanel(button.dataset.editorOpenPanel);

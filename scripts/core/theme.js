@@ -403,6 +403,10 @@ const sameColor = (left, right) => String(left ?? "").toLowerCase() === String(r
 export const isLayoutThemeCustomized = (layout = {}) => {
   if (layout.customThemeId) return true;
   const themeId = layout.theme ?? "nexus-dark";
+  // Unknown IDs belong to the retired preset catalog (for example "linux" and
+  // "pixel-art"). Keep their stored values for migration, but do not let stale
+  // palette overrides mask the active Design System profile.
+  if (!Object.hasOwn(THEME_TOKENS, themeId)) return false;
   if (themeId !== "nexus-dark") return true;
   const palette = THEME_PALETTES[themeId] ?? {};
   if (Object.entries(palette).some(([key, value]) => layout[key] != null && !sameColor(layout[key], value))) return true;

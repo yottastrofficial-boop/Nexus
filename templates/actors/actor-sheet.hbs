@@ -28,7 +28,7 @@
           </section>
           <section class="nexus-tool-panel" data-tool-panel="style" hidden>
             <h3>Aparência global</h3>
-            <label>Tema base<select data-layout-setting="theme"><option value="nexus-dark" {{#if (eq nexus.layout.theme "nexus-dark")}}selected{{/if}}>NEXUS escuro</option><option value="midnight" {{#if (eq nexus.layout.theme "midnight")}}selected{{/if}}>Meia-noite</option><option value="light" {{#if (eq nexus.layout.theme "light")}}selected{{/if}}>Claro</option><option value="steam" {{#if (eq nexus.layout.theme "steam")}}selected{{/if}}>Steam</option><option value="linux" {{#if (eq nexus.layout.theme "linux")}}selected{{/if}}>Linux Rice</option><option value="medieval" {{#if (eq nexus.layout.theme "medieval")}}selected{{/if}}>Medieval</option><option value="pixel-art" {{#if (eq nexus.layout.theme "pixel-art")}}selected{{/if}}>Pixel Art</option></select></label>
+            <label>Tema base<select data-layout-setting="theme">{{#each nexus.themeChoices}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
             <div class="nexus-global-color-grid">
               <label>Fundo da ficha<nexus-color-picker value="{{nexus.layout.canvasColor}}" data-layout-setting="canvasColor"></nexus-color-picker></label>
               <label>Cartões<nexus-color-picker value="{{nexus.layout.cardColor}}" data-layout-setting="cardColor"></nexus-color-picker></label>

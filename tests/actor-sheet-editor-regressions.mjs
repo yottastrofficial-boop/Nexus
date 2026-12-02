@@ -1,0 +1,57 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createSheetInteractionState } from "../scripts/sheets/sheet-interaction-state.js";
+import { resolveSheetFocusTarget } from "../scripts/sheets/sheet-focus-controller.js";
+import { shouldUseLocalTheme } from "../scripts/core/theme.js";
+
+const globalThemeEnvironment = {
+  root: { classList: { contains: name => name === "nexus-design-system" } },
+  design: { getEffectiveTheme: () => ({ allowPlayerOverrides: true }) }
+};
+assert.equal(shouldUseLocalTheme({ theme: "linux", canvasColor: "#8fc7ef" }, globalThemeEnvironment), false,
+  "retired preset IDs must not force stale local colors over the active Design System");
+assert.equal(shouldUseLocalTheme({ theme: "style-medieval" }, globalThemeEnvironment), true,
+  "a supported local preset should remain a valid sheet-level override");
+
+const components = [{ id: "component-a" }, { id: "component-b" }];
+const state = createSheetInteractionState({ getComponents: () => components, getGroups: () => [] });
+
+state.setSelection(["component-a"]);
+assert.equal(state.inspectorTargetId, "component-a", "single selection should become the inspector target");
+state.setSelection([], { targetId: state.inspectorTargetId });
+assert.deepEqual([...state.selectedIds], [], "clearing visual selection should clear selected IDs");
+assert.equal(state.inspectorTargetId, "component-a", "clearing visual selection should preserve the inspector target");
+assert.equal(resolveSheetFocusTarget({
+  selectedIds: state.selectedIds,
+  focusTargetId: state.inspectorTargetId,
+  components
+})?.id, "component-a", "the inspector should continue resolving its previous component after canvas blur");
+
+state.setSelection(["component-b"]);
+assert.equal(state.inspectorTargetId, "component-b", "selecting another component should replace the inspector target");
+state.setSelection(["component-a", "component-b"]);
+assert.equal(state.inspectorTargetId, null, "multi-selection must not silently target one component");
+
+const sheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
+const listeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
+const template = readFileSync(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
+
+assert.match(sheet, /targetId:\s*normalizedSelection\.length\s*===\s*0\s*\?\s*this\._componentEditorTargetId\s*:\s*undefined/,
+  "sheet selection bridge must preserve the inspector target when visual selection is cleared");
+assert.match(sheet, /_syncScopedThemeSurfaces\(layout = this\._currentLayout \?\? DEFAULT_LAYOUT\)/,
+  "the sheet must implement the scoped-theme synchronization method invoked by layout updates and Design System hooks");
+assert.match(sheet, /if\s*\(key\s*===\s*"library"\)[\s\S]*?_openUniversalLibrary/,
+  "the floating Library rail action must open the Universal Library");
+assert.match(listeners, /sheet\._openUniversalLibrary\s*=\s*\(\)\s*=>[\s\S]*?createActorSheetLibraryContext\(sheet\)/,
+  "the sheet must provide the current Universal Library context");
+assert.match(listeners, /const targetId = selectedIds\.length === 1 \? selectedIds\[0\] : selectedIds\.length === 0 \? sheet\._componentEditorTargetId : null/,
+  "Library definition updates should use the persistent inspector target when canvas selection is empty");
+assert.match(listeners, /const id = sheet\._componentEditorTargetId \?\? \[\.\.\.\(sheet\._selectedIds \?\? \[\]\)\]\[0\]/,
+  "resource-value edits should resolve the persistent inspector target");
+assert.match(template, /#each nexus\.themeChoices/,
+  "the theme selector must be generated from the current Design System and Library choices");
+for (const legacy of ['value="linux"', 'value="light"', 'value="steam"', 'value="pixel-art"']) {
+  assert.equal(template.includes(legacy), false, `legacy theme option ${legacy} must not remain in the active editor`);
+}
+
+console.log("Actor sheet editor regression checks passed.");
