@@ -124,6 +124,7 @@ O vínculo do Actor jogável é uma relação de proveniência e atualização s
 - O módulo `library-resource-model.js` implementa as operações puras de definição, instância, referência, derivação e atualização.
 - O `library-store.js` avançou para schema 4 e preserva as coleções anteriores, adicionando listas de definições, referências e instâncias.
 - O `library-resource-repository.js` persiste Modelos Base/Compartilhados e referências no store pessoal do usuário, serializando gravações pelo mecanismo já existente.
+- O Explorer lista essas definições e referências, oferecendo ações para criar Modelo Compartilhado, derivação independente, referência e remoção protegida por dependências.
 - O bootstrap expõe o serviço em `game.nexus.library.resources`.
 - A importação Foundry oferece Modelo Base, Modelo Compartilhado e Referência. Base/Compartilhado são documentos gerenciados distintos; várias referências ao mesmo UUID exibem o mesmo documento vivo.
 - Atalhos guardam modo, ID da definição e versão, sem perder metadados durante normalização das preferências.
