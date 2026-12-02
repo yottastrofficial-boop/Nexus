@@ -1,3 +1,7 @@
+## Candidata da main — 1.0.0.179
+
+A candidata reúne correções dos inspetores da ficha, sincronização de temas com o Design System e integração do botão Biblioteca com a Biblioteca Universal. A validação automatizada e a publicação do pacote ainda são gates; a validação manual no Foundry VTT 14.360 permanece pendente. A versão estável distribuída continua sendo 1.0.0.178 até a confirmação do pacote e sincronização do manifesto.
+
 ## Versão publicada — 1.0.0.178
 
 A versão 1.0.0.178 está publicada no canal estável. Estabelece a identidade dos recursos da Biblioteca (Base, Compartilhado e Referência), com persistência retrocompatível, backups v4 e criação independente de Actors a partir de modelos. O pacote e o manifest estável foram publicados pelo workflow oficial. A validação manual no Foundry VTT 14 permanece pendente.
