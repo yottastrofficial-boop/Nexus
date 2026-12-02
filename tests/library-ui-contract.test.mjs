@@ -120,7 +120,7 @@ assert.ok(styles.includes(".nexus-library-commandbar > .nexus-library-search-wra
   styles.includes("grid-template-columns:18px minmax(0,1fr) 22px"),
   "The commandbar search must use one icon/input/clear control grid.");
 assert.doesNotMatch(styles, /nexus-library-search-wrap/, "The legacy universal stylesheet must not retain competing search rules.");
-assert.match(designSystem, /nexus-library-navigation-search \.nexus-library-search-wrap/, "The Design System must contain the rewritten navigation search control.");
+assert.match(designSystem, /nexus-library-commandbar \.nexus-library-search-wrap/, "The Design System must contain the commandbar search control.");
 assert.match(designSystem, /input\.nexus-library-search[\s\S]*?border:0!important[\s\S]*?background:transparent!important/, "The input must remain borderless and transparent; only the wrapper owns the panel.");
 
 
