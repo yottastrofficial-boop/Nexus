@@ -27,6 +27,7 @@ import { createWorkspaceWindowCoordinator } from "./core/workspace-window-coordi
 import { normalizeLibraryPreferences, getLibraryFolderIdByPath, updateLibraryPreferences } from "./core/library-preferences.js";
 import { createLibraryBackupService } from "./library/library-backup-service.js";
 import { createLibraryTransferRegistry } from "./core/library-transfer-registry.js";
+import { createLibraryResourceRepository } from "./core/library-resource-repository.js";
 import { registerFoundryLibraryTransferAdapters, getFoundryLibraryImportSources } from "./core/foundry-library-transfer.js";
 import { promptSaveSheetResource } from "./core/library-sheet-save.js";
 import { createLibraryModuleRegistry } from "./core/library-module-registry.js";
@@ -169,6 +170,11 @@ Hooks.once("init", () => {
   // Os provedores retornam metadados leves; o conteúdo completo é resolvido sob demanda.
   game.nexus.library ??= {};
   game.nexus.library.designProfiles ??= game.nexus.design.library;
+  // Identidade Base/Compartilhada/Referência: definições persistidas no store
+  // canônico, separadas das instâncias e das preferências visuais locais.
+  registerLazyService("library.resources", () => createLibraryResourceRepository({
+    getUser: () => game.user
+  }), game.nexus.library, "resources");
   game.nexus.library.registry = registerService("library.registry", ({ documents }) => createDefaultLibraryResourceRegistry({
     getUser: () => game.user,
     getWorldFlows: () => {
