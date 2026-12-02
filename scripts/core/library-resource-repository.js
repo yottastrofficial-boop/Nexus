@@ -141,6 +141,16 @@ export function createLibraryResourceRepository({ getUser } = {}) {
       targetId => store.resourceDefinitions.find(item => item.id === targetId) ?? null);
   };
 
+  const resolveInstance = id => {
+    const store = read();
+    const instance = store.resourceInstances.find(item => item.id === String(id));
+    if (!instance) return Object.freeze({ status: "unavailable", instanceId: String(id) });
+    const definition = store.resourceDefinitions.find(item => item.id === instance.definitionId);
+    return definition
+      ? Object.freeze({ status: "resolved", instance, definition })
+      : Object.freeze({ status: "unavailable", instance, definitionId: instance.definitionId });
+  };
+
   const removeReference = async id => {
     const user = requireUser(getUser);
     let removed = false;
@@ -176,6 +186,6 @@ export function createLibraryResourceRepository({ getUser } = {}) {
   return Object.freeze({
     listDefinitions, listReferences, listInstances, getDefinition,
     createBase, createShared, derive, update, addReference, addInstance,
-    resolveReference, removeReference, removeDefinition
+    resolveReference, resolveInstance, removeReference, removeDefinition
   });
 }
