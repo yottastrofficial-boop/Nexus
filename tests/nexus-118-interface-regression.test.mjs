@@ -10,7 +10,7 @@ assert.match(sheet,/position: \{ width: 816, height: 874 \}/);
 assert.match(sheet,/normalizeSheetSelection\(ids, components\)/);
 assert.match(sheet,/resolveSheetFocusTarget\(/);
 assert.match(sheet,/componentPanel\?\.isConnected \? componentPanel/);
-assert.match(sheet,/else this\._componentEditorTargetId = null/);
+assert.match(sheet,/else if \(normalizedSelection\.length > 1\) this\._componentEditorTargetId = null/);
 assert.match(studio,/design\.application = this/);
 assert.match(studio,/if \(design\.application === this\) design\.application = null/);
 assert.match(init,/registerStudio\(DesignStudioMenuApplication\)/);
