@@ -1922,24 +1922,24 @@ html.nexus-design-system .nexus-library-custom-card-preview-value.is-placeholder
 
 
 /* Portaled NEXUS editors use the same active theme tokens as the sheet. */
-html.nexus-design-system :is(.nexus-panel-window, .nexus-tool-panel, .nexus-appearance-drawer, .nexus-settings-drawer, .nexus-component-inspector, .nexus-behavior-editor) {
+html.nexus-design-system :is(.nexus-panel-window, .nexus-component-inspector, .nexus-behavior-editor) {
   color: var(--nexus-panel-text, var(--nexus-ui-text, #edf2f8));
   background: var(--nexus-panel-surface, var(--nexus-ui-surface, #202d3d));
   border-color: var(--nexus-panel-border, var(--nexus-ui-border, #40546b));
 }
-html.nexus-design-system :is(.nexus-panel-window, .nexus-tool-panel, .nexus-appearance-drawer, .nexus-settings-drawer) .nexus-settings-section {
+html.nexus-design-system :is(.nexus-panel-window) .nexus-settings-section {
   color: var(--nexus-panel-text, #edf2f8);
   background: transparent;
 }
-html.nexus-design-system :is(.nexus-panel-window, .nexus-tool-panel, .nexus-appearance-drawer, .nexus-settings-drawer) .nexus-settings-section.active {
+html.nexus-design-system :is(.nexus-panel-window) .nexus-settings-section.active {
   color: var(--nexus-panel-text, #edf2f8);
   background: var(--nexus-panel-card, #26384b);
   border-color: var(--nexus-panel-highlight, var(--nexus-highlight-color, #78b7e8));
 }
-html.nexus-design-system :is(.nexus-panel-window, .nexus-tool-panel, .nexus-appearance-drawer, .nexus-settings-drawer) .nexus-settings-section :is(h3,h4,label) {
+html.nexus-design-system :is(.nexus-panel-window) .nexus-settings-section :is(h3,h4,label) {
   color: inherit;
 }
-html.nexus-design-system :is(.nexus-panel-window, .nexus-tool-panel, .nexus-appearance-drawer, .nexus-settings-drawer) .nexus-settings-section :is(input:not([type="checkbox"]),select,textarea) {
+html.nexus-design-system :is(.nexus-panel-window) .nexus-settings-section :is(input:not([type="checkbox"]),select,textarea) {
   color: var(--nexus-panel-text, #edf2f8);
   background: var(--nexus-panel-input, #111b27);
   border-color: var(--nexus-panel-border, #40546b);
