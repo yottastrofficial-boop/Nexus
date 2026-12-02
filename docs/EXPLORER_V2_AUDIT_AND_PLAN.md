@@ -138,3 +138,35 @@ A candidata 1.0.0.176 não declara a Biblioteca Explorer V2 integralmente conclu
 A auditoria localizou leituras diretas das antigas flags pessoais de coleções em `scripts/sheets/actor-sheet-v1.0.0.js`. Essas leituras foram migradas para `readNexusLibraryCollection()`, enquanto as gravações continuam usando `writeNexusLibraryCollection()`.
 
 Isso estabelece o Store unificado como caminho de leitura da ficha, sem remover os espelhos antigos. A remoção desses espelhos continua bloqueada até confirmar que versões anteriores e integrações externas não dependem deles.
+
+
+## 12. Correções priorizadas após a auditoria da release 1.0.0.179
+
+**Base desta revisão:** `main` em `1a302e86b067727918116c7e064ae219d1e08cbf` (NEXUS 1.0.0.179). Esta seção substitui qualquer orientação anterior conflitante sobre os controles das abas.
+
+### Requisitos confirmados
+1. **Inspector da ficha:** manter o alvo do componente enquanto o usuário interage com qualquer painel inspector/behavior, com a ficha ou com áreas vazias. Só trocar o alvo ao selecionar outro componente; limpar ao fechar todos os painéis relevantes ou quando o alvo deixa de existir.
+2. **Cores dos painéis:** definir estados base/ativo/hover/foco/desabilitado com tokens do tema NEXUS, incluindo janelas ApplicationV2 portaled.
+3. **Camada e foco:** unificar o cálculo da camada dos controles flutuantes e considerar apenas o painel realmente focado, não qualquer painel aberto.
+4. **Última aba:** fechar a janela Biblioteca quando sua última aba for fechada; não criar uma aba substituta automaticamente.
+5. **Ações da Biblioteca:** não adicionar botão de reticências em cada aba. Manter o menu/ações gerais no cabeçalho da Biblioteca; qualquer uso de `.header-control` e `fa-solid fa-ellipsis-vertical` pertence exclusivamente ao cabeçalho global, nunca à barra de abas.
+6. **Área clicável da aba:** a área de conteúdo/nome deve ocupar todo o espaço disponível da aba; o X permanece como ação separada. O realce visual ativo pertence ao contêiner da aba, não a um destaque independente do texto.
+7. **Pesquisa:** mover `.nexus-library-search-wrap` para `.nexus-library-commandbar`, junto ao primeiro `.nexus-library-command-icon` adequado, mantendo filtros, limpar, acessibilidade e atalhos.
+8. **Arrastar abas:** impedir conflito com o arraste nativo do cabeçalho ApplicationV2; tratar cancelamento/liberação/perda de foco; transferência deve preservar identidade e não duplicar janela/aba. Arrastar para fora continua sendo destacamento intencional, distinto de um drag cancelado.
+
+### Sequência de implementação
+- **A — Estado do Inspector e foco:** corrigir a detecção de interação interna/portaled e formalizar a persistência do alvo; adicionar testes de regressão.
+- **B — Camadas e tema:** centralizar resolução de z-index/foco e consolidar tokens dos painéis sem apagar blocos CSS legados em massa.
+- **C — Ciclo de vida da Biblioteca:** fechar janela ao remover última aba e alinhar manager, ApplicationV2 e coordinator.
+- **D — Interface das abas e commandbar:** retirar controles individuais de menu; preservar apenas ações globais; ampliar área clicável, ajustar realce e reposicionar busca.
+- **E — Drag-and-drop:** consolidar estado e limpeza de eventos, limiar de movimento, cancelamento e destacamento sem duplicação.
+- **F — Validação:** atualizar testes e documentação; executar suíte completa, validação do pacote e CI. Teste visual/funcional no Foundry VTT 14 build 360 deve ser registrado separadamente e não presumido.
+
+### Restrições de compatibilidade
+- Preservar IDs, estado e histórico das abas durante transferência.
+- Não alterar a semântica de destacar/reatar/juntar janelas já existente, exceto para corrigir duplicação e cancelamento indevido.
+- Não remover compatibilidade de flags, APIs ou seletores sem inventário de consumidores e testes.
+- Não reescrever a Biblioteca nem consolidar CSS indiscriminadamente; alterações devem ser escopadas e cobertas por contratos/regressões.
+- Não publicar release antes de CI, testes e validação de pacote aprovados. A validação no Foundry real permanece pendente até execução documentada.
+
+**Estado:** plano revisado e autorizado para implementação em branch própria. Nenhuma conclusão de validação manual deve ser inferida desta auditoria estática.
