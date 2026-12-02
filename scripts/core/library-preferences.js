@@ -133,6 +133,9 @@ export function normalizeLibraryPreferences(raw = {}) {
           ...(cleanText(shortcut?.reference?.documentName, 64) ? { documentName: cleanText(shortcut.reference.documentName, 64) } : {}),
           ...(cleanText(shortcut?.reference?.documentType, 64) ? { documentType: cleanText(shortcut.reference.documentType, 64) } : {}),
           ...(cleanText(shortcut?.reference?.pack, 160) ? { pack: cleanText(shortcut.reference.pack, 160) } : {}),
+          ...(cleanText(shortcut?.reference?.definitionId, 256) ? { definitionId: cleanText(shortcut.reference.definitionId, 256) } : {}),
+          ...(Number.isInteger(Number(shortcut?.reference?.definitionVersion)) && Number(shortcut.reference.definitionVersion) > 0
+            ? { definitionVersion: Number(shortcut.reference.definitionVersion) } : {}),
           ...( ["base", "shared", "copy", "reference"].includes(shortcut?.reference?.resourceMode)
             ? { resourceMode: shortcut.reference.resourceMode === "copy" ? "base" : shortcut.reference.resourceMode }
             : { resourceMode: "reference" })
