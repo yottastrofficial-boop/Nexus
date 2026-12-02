@@ -3,6 +3,7 @@ import { DESIGN_THEME_CHOICES } from "./design-constants.js";
 import { matchesLibrarySearchQuery } from "./library-search-query.js";
 import { buildFoundryDocumentSearchRecord } from "./foundry-document-bridge.js";
 import { DESIGN_PROFILE_SCHEMA_VERSION } from "./design-profile.js";
+import { createActorFromLibraryTemplate } from "./actor-library-template.js";
 import {
   NEXUS_LIBRARY_COLLECTIONS,
   getLegacyNexusLibraryFlags,
@@ -829,15 +830,31 @@ export function createFoundryLibraryProvider({ documentBridge } = {}) {
     kinds: Object.freeze(["document"]),
     list,
     resolve: reference => documentBridge.resolve(reference),
-    getActions: () => [{ id: "open", label: "Abrir documento" }],
+    getActions: reference => [
+      { id: "open", label: "Abrir documento" },
+      ...(reference?.documentName === "Actor" && globalThis.game?.user?.isGM === true
+        ? [{ id: "create-character-from-template", label: "Criar personagem a partir deste modelo" }]
+        : [])
+    ],
     executeAction: async (actionId, reference) => {
-      if (actionId !== "open") throw new Error("Operação de documento Foundry não reconhecida.");
       const document = await documentBridge.resolve(reference);
-      if (typeof document?.sheet?.render !== "function") {
-        throw new Error("Este documento não possui uma ficha que possa ser aberta.");
+      if (actionId === "open") {
+        if (typeof document?.sheet?.render !== "function") {
+          throw new Error("Este documento não possui uma ficha que possa ser aberta.");
+        }
+        document.sheet.render(true);
+        return { opened: true, uuid: reference.uuid };
       }
-      document.sheet.render(true);
-      return { opened: true, uuid: reference.uuid };
+      if (actionId === "create-character-from-template") {
+        if (document?.documentName !== "Actor") throw new Error("A origem não é um Actor modelo.");
+        const actor = await createActorFromLibraryTemplate(document, {
+          ActorClass: globalThis.Actor,
+          user: globalThis.game?.user,
+          name: String(document.name ?? "Personagem").slice(0, 160)
+        });
+        return { created: true, actorId: actor.id, actor };
+      }
+      throw new Error("Operação de documento Foundry não reconhecida.");
     }
   });
 }
