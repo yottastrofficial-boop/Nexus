@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { resolveNexusFloatingLayer } from "../scripts/core/window-layering.js";
 
 const sheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
 const listeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
@@ -23,5 +24,13 @@ assert.match(styles, /\.nexus-sheet \.nexus-workspace[\s\S]*?display:\s*grid/);
 assert.match(legacyStyles, /\.nexus-floating-left/);
 assert.match(legacyStyles, /\.nexus-workspace\.nexus-workspace-clean[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)/);
 assert.doesNotMatch(styles, /\.nexus-appearance-rail|\.nexus-appearance-drawer/);
+
+
+const sheetFocused = resolveNexusFloatingLayer({ sheetZIndex: 100, sheetFocused: true });
+assert.equal(sheetFocused.railZ, 102, "When the sheet is focused, the floating rail sits just above it.");
+const focusedPanel = resolveNexusFloatingLayer({ sheetZIndex: 100, sheetFocused: false, activePanelZIndex: 150 });
+assert.equal(focusedPanel.railZ, 149, "Only the focused panel constrains the floating rail.");
+const inactivePanelsIgnored = resolveNexusFloatingLayer({ sheetZIndex: 100, sheetFocused: true, activePanelZIndex: null });
+assert.equal(inactivePanelsIgnored.railZ, 102, "Inactive open panels must not affect the rail layer.");
 
 console.log("NEXUS floating sheet-window contract: OK");
