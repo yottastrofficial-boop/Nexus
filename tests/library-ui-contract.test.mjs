@@ -119,7 +119,8 @@ assert.ok(catalogExplorer.includes("thumbnailInput"),
 assert.ok(styles.includes(".nexus-library-commandbar > .nexus-library-search-wrap") &&
   styles.includes("grid-template-columns:18px minmax(0,1fr) 22px"),
   "The commandbar search must use one icon/input/clear control grid.");
-assert.doesNotMatch(styles, /nexus-library-search-wrap/, "The legacy universal stylesheet must not retain competing search rules.");
+assert.doesNotMatch(styles, /nexus-library-navigation-search/, "The legacy navigation search container must not remain after moving search to the commandbar.");
+assert.match(styles, /nexus-library-commandbar > \.nexus-library-search-wrap/, "The universal stylesheet must style the search in its new commandbar location.");
 assert.match(designSystem, /nexus-library-commandbar \.nexus-library-search-wrap/, "The Design System must contain the commandbar search control.");
 assert.match(designSystem, /input\.nexus-library-search[\s\S]*?border:0!important[\s\S]*?background:transparent!important/, "The input must remain borderless and transparent; only the wrapper owns the panel.");
 
