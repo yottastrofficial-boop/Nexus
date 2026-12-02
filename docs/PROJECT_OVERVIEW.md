@@ -1,3 +1,7 @@
+## Versão em preparação — 1.0.0.178
+
+A atualização em desenvolvimento estabelece a identidade dos recursos da Biblioteca (Base, Compartilhado e Referência), com persistência retrocompatível, backups v4 e criação independente de Actors a partir de modelos. Ainda não considerar publicada até o pacote e o manifest estável serem sincronizados pelo workflow oficial.
+
 ## Estado da versão — 1.0.0.177 (publicada)
 
 A release https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.177 contém os ajustes do Explorer da Biblioteca: Pop-Out pelo menu de janela, Detach por drag-out, rodapé de operação inferior, árvore com indentação/alinhamento revisados e Grid com dimensionamento ajustado. CI e pacote nexus.zip foram aprovados e o manifesto foi sincronizado. A validação visual/funcional no Foundry VTT 14.360 permanece manual.
