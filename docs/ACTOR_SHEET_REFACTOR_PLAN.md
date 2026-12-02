@@ -1,0 +1,133 @@
+# Plano de refatoração da ficha — estado do editor, temas e Biblioteca
+
+**Status:** diagnóstico concluído parcialmente; plano aberto; nenhuma implementação funcional iniciada.  
+**Base:** `main` após NEXUS 1.0.0.178.  
+**Referência histórica:** checkpoint 1.0.0.70 (`0282e4701d14f8eb2fb34145422e45f7a89c0565`), comparado também com 1.0.0.89 (`daf2927fc90dd0a8de8ad3bf22fbe5f80a9d7973`).  
+**Escopo:** ficha de personagem, Canvas, inspetores, temas/Design System e integração com Biblioteca Universal.
+
+## 1. Objetivos
+
+1. Corrigir a divergência entre o editor de aparência da ficha e o Design System atual.
+2. Manter a seleção/identidade do componente em edição independente do foco de janela, foco de campo e seleção visual momentânea.
+3. Fazer todas as entradas da ficha para a Biblioteca usarem a aplicação Universal e os serviços atuais.
+4. Reduzir a mistura entre fluxos legados e atuais sem remover compatibilidade de dados que ainda seja necessária.
+5. Preservar os comportamentos funcionais já existentes e os layouts/temas salvos.
+
+## 2. Diagnóstico confirmado no código
+
+### 2.1 Temas
+
+- `templates/actors/actor-sheet.hbs` ainda contém opções fixas antigas: `nexus-dark`, `midnight`, `light`, `steam`, `linux`, `medieval`, `pixel-art`.
+- A lista atual do Design System está em `scripts/core/design-constants.js` (`DESIGN_THEME_CHOICES`): `nexus-dark`, `color-red`, `color-orange`, `color-yellow`, `color-green`, `color-blue`, `color-indigo`, `color-violet`, `style-medieval`, `style-cosmic-horror`, `style-hero`, `style-cyberpunk`.
+- `scripts/core/theme.js` ainda contém tokens e paletas de compatibilidade da aparência antiga (`THEME_TOKENS`, `THEME_PALETTES`).
+- `scripts/core/design-profile.js` e `scripts/library/theme-inspector.js` já possuem modelo de perfil, normalização, diagnóstico e preview para o Design System atual.
+- A ficha ainda constrói seus controles de aparência com propriedades antigas de layout e aplica `THEME_PALETTES` em `_updateLayoutSetting()`. O template não consome o catálogo atual de perfis/temas.
+- A captura mostra superfícies e campos com contraste/cor destoantes. A origem exata de cada cor ainda precisa ser rastreada entre CSS legado, variáveis do Design System, tema efetivo e escopo das janelas flutuantes.
+
+**Decisão proposta:** o editor da ficha deve consumir uma única API de aparência/Design System e os temas disponíveis no serviço de Biblioteca/Design atual. `THEME_TOKENS` deve permanecer apenas como camada de migração/fallback enquanto houver layouts antigos, não como catálogo principal da interface.
+
+### 2.2 Seleção, Propriedades e Comportamento
+
+- A ficha atual já importa `sheet-focus-controller.js` e `sheet-interaction-state.js`.
+- `sheet-interaction-state.js` já separa `selectedIds` de `inspectorTargetId` e seu método `setSelection()` aceita `targetId` quando a seleção fica vazia.
+- Entretanto, `NexusActorSheet._setSelection()` limpa `_componentEditorTargetId` sempre que a seleção não contém exatamente um componente e chama `setSelection()` sem preservar o alvo anterior.
+- O fluxo de fechamento dos painéis também limpa seleção quando ambos os inspetores fecham; esse comportamento pode continuar, desde que seja explícito e não seja acionado por blur ou perda de foco.
+- `_setSelection()` renderiza novamente o editor de interações quando recebe um alvo. O alvo é usado pelos dois inspetores.
+
+**Decisão proposta:** estabelecer operações distintas e nomeadas para (a) selecionar/deselecionar no Canvas, (b) definir o alvo do inspetor, (c) limpar o alvo explicitamente. Clique no vazio e blur não devem apagar o alvo de edição. Selecionar outro componente troca o alvo. Excluir o componente, trocar layout quando inválido, fechar ambos os inspetores ou sair do modo de edição pode limpá-lo conforme regra explícita.
+
+### 2.3 Biblioteca
+
+- A ficha possui um botão registrado por `[data-open-nexus-library]` em `actor-sheet-listeners.js`, que chama `game.nexus.library.open(createActorSheetLibraryContext(sheet))`.
+- O serviço atual é registrado em `scripts/nexus-v1.0.0.js`; `game.nexus.library.open()` instancia/atualiza `LibraryApplication`, reutiliza a instância ativa e chama `setContext()`.
+- O salvamento de componentes usa `game.nexus.library.saveSheetResource()`, implementado por `promptSaveSheetResource()` e `LibraryApplication.openOperation()`.
+- A importação por drag-and-drop usa o registry e os adaptadores atuais.
+
+**Leitura inicial:** o handler de abertura já aponta para a API Universal atual. Portanto, não se deve substituir cegamente o método `open()`. É necessário rastrear o botão visual da barra flutuante, o contexto passado, a instância reaproveitada e o ciclo de renderização. O defeito pode estar na montagem/identificação do botão ou na forma como a aplicação recebe/atualiza o contexto, não necessariamente na chamada pública.
+
+## 3. Comparação histórica
+
+- A lista fixa de temas antigos já existia no checkpoint 1.0.0.70 e permanece no template atual: a migração visual do seletor não foi concluída.
+- O código atual acrescentou um controlador explícito de estado de interação, mas a classe da ficha não preserva o alvo do inspetor quando a seleção fica vazia. A nova abstração existe, porém não está sendo usada plenamente.
+- A API de abertura da Biblioteca foi evoluída para uma aplicação Universal em `scripts/nexus-v1.0.0.js`. O handler da ficha já a invoca; o ponto visual da barra flutuante precisa ser rastreado antes de qualquer alteração.
+- A classe principal continua concentrando responsabilidades de seleção, renderização, aparência, layout e janelas. A refatoração deve ser incremental, com contratos testáveis, sem reescrever a ficha inteira de uma vez.
+
+## 4. Plano de implementação por fases
+
+### Fase 0 — Baseline e mapa de dependências
+- Congelar a referência atual e identificar testes existentes relacionados a ficha, tema, foco, seleção, janela flutuante e Biblioteca.
+- Mapear o caminho de eventos desde clique no Canvas/árvore até os dois inspetores.
+- Mapear todas as entradas da Biblioteca (barra flutuante, menu contextual, salvar, drag-and-drop).
+- Registrar screenshots e passos manuais para reproduzir os três problemas.
+
+**Saída:** mapa de fluxo + testes de regressão reproduzíveis.
+
+### Fase 1 — Estado de seleção e inspetores
+- Formalizar estado: seleção visual, grupo selecionado, alvo do inspetor, painel ativo e foco de janela.
+- Corrigir a preservação de `inspectorTargetId` ao limpar somente a seleção visual.
+- Garantir que clique em campos dos inspetores não altere seleção.
+- Garantir que clique no espaço vazio preserve o componente atualmente inspecionado, sem manter seleção visual falsa.
+- Definir limpeza explícita ao excluir o alvo, trocar layout ou fechar ambos os inspetores.
+- Verificar renderização e persistência de propriedades e fluxos de comportamento sem perder o alvo durante atualizações.
+
+**Critérios:** selecionar A → abrir Propriedades/Comportamento → clicar no vazio → ambos continuam editando A; selecionar B → ambos passam a editar B; editar campo não muda alvo; excluir A limpa o alvo sem erro; seleção múltipla mostra estado de grupo/indisponível conforme regras.
+
+### Fase 2 — Fonte única de temas
+- Substituir opções hardcoded do template por opções derivadas de `DESIGN_THEME_CHOICES` e perfis retornados pelo serviço de Design/Biblioteca.
+- Definir distinção entre presets internos, perfis personalizados do usuário e perfis compartilhados da campanha.
+- Migrar temas legados (`midnight`, `light`, `steam`, `linux`, `medieval`, `pixel-art`) por mapeamento explícito ou fallback documentado, sem descartar paletas personalizadas salvas.
+- Migrar controles de cor antigos para edição do perfil de Design atual, evitando duas fontes concorrentes.
+- Auditar `applyScopedTheme()`, `nexusDesignApplied`, `THEME_TOKENS` e variáveis CSS nas janelas da ficha e portais flutuantes.
+- Revisar estilos de inputs, selects, color picker, checkboxes e superfícies que aparecem com cores destoantes.
+
+**Critérios:** nenhuma opção fantasma; tema escolhido persiste e reaparece; perfil personalizado da Biblioteca é listado/aplicado; tema global/campanha respeita escopo/permissões; janelas e campos usam a mesma paleta efetiva; dados antigos continuam legíveis.
+
+### Fase 3 — Botão e integração com Biblioteca Universal
+- Identificar o elemento visual do botão (portal/rail) e o listener exato.
+- Verificar se todos os pontos de abertura chamam o mesmo serviço `game.nexus.library.open()`.
+- Verificar contexto, reutilização da instância ativa, renderização, foco e z-index.
+- Garantir que o botão abra a janela Universal correta sem ressuscitar painel legado.
+- Garantir que ações de salvar, inserir e arrastar usem apenas os serviços atuais.
+
+**Critérios:** abrir com Biblioteca fechada; abrir com Biblioteca já aberta; abrir após fechar/reabrir ficha; alternar entre janelas; usar a Biblioteca com múltiplas fichas; salvar e inserir um componente.
+
+### Fase 4 — Refatoração estrutural e limpeza segura
+- Extrair estado do inspetor e coordenação de painéis para módulos focados.
+- Remover métodos e seletores legados apenas após provar que não têm chamadas ativas nem dependência de migração.
+- Manter adaptadores de leitura para dados antigos onde necessário.
+- Reduzir CSS duplicado por escopo/componente, sem remoção global baseada apenas em nome de classe.
+- Documentar APIs internas e contratos entre ficha, Canvas, Design System e Biblioteca.
+
+### Fase 5 — Validação e release
+- Adicionar testes unitários/integração de estado e contrato de temas.
+- Rodar toda a suíte automatizada e validação de pacote.
+- Testar manualmente no Foundry VTT 14.360: seleção, foco, inspetores, aparência, perfis, barra da Biblioteca, drag-and-drop, múltiplas janelas e persistência.
+- Comparar screenshots antes/depois em tema escuro e ao menos dois perfis alternativos.
+- Publicar somente após critérios aprovados e registrar explicitamente o que foi testado.
+
+## 5. Restrições de segurança da refatoração
+
+- Não reescrever nem substituir a ficha inteira.
+- Não apagar dados de layout, paletas ou temas personalizados.
+- Não remover compatibilidade antiga antes de mapear migrações e dados existentes.
+- Não misturar refatoração visual com mudanças de regras do RPG ou do modelo de Actor.
+- Não considerar testes estáticos como prova de funcionamento visual no Foundry.
+- Toda mudança deve ser pequena, reversível, coberta por testes e revisada antes de merge/release.
+
+## 6. Estado atual
+
+- [x] Inspecionar imagem e registrar sintomas.
+- [x] Comparar template de temas antigo e atual.
+- [x] Identificar a divergência entre temas legados e `DESIGN_THEME_CHOICES`.
+- [x] Identificar que a camada de estado já separa seleção e alvo do inspetor.
+- [x] Identificar que `_setSelection()` descarta o alvo quando a seleção fica vazia.
+- [x] Confirmar que a API `game.nexus.library.open()` atual instancia/reutiliza `LibraryApplication`.
+- [ ] Mapear o botão visual flutuante até seu evento de abertura.
+- [ ] Mapear a origem exata das cores destoantes em CSS e escopo de tema.
+- [ ] Implementar e testar a Fase 1.
+- [ ] Implementar e testar a Fase 2.
+- [ ] Implementar e testar a Fase 3.
+- [ ] Refatorar/limpar legado com cobertura.
+- [ ] Validar manualmente no Foundry VTT 14.360.
+
+**Nenhuma implementação funcional foi realizada neste plano.**
