@@ -123,3 +123,15 @@ test("preserves the final window and its tabs when its host is closed", async ()
   const reopened = await coordinator.openWindow({ windowId: "window-1" });
   assert.ok(reopened);
 });
+
+
+test("drag-created internal window keeps the tab inside Foundry", async () => {
+  const { workspace, applications, coordinator } = setup();
+  const tab = workspace.createTab({ title: "Biblioteca · Criaturas", state: { folder: "creatures" } });
+  await coordinator.openWindow({ windowId: "window-1" });
+  const opened = await coordinator.detachTab(tab.id, { title: tab.title, detach: false });
+  assert.equal(workspace.getTab(tab.id).windowId, opened.windowId);
+  assert.equal(applications.get(opened.windowId).detached, false);
+  assert.equal(workspace.getTabState(tab.id).folder, "creatures");
+  assert.equal(workspace.getTabs().filter(item => item.id === tab.id).length, 1);
+});
