@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createSheetInteractionState } from "../scripts/sheets/sheet-interaction-state.js";
+import { resolveSheetFocusTarget } from "../scripts/sheets/sheet-focus-controller.js";
+
+const components = [{ id: "component-a" }, { id: "component-b" }];
+const state = createSheetInteractionState({ getComponents: () => components, getGroups: () => [] });
+
+state.setSelection(["component-a"]);
+assert.equal(state.inspectorTargetId, "component-a", "single selection should become the inspector target");
+state.setSelection([], { targetId: state.inspectorTargetId });
+assert.deepEqual([...state.selectedIds], [], "clearing visual selection should clear selected IDs");
+assert.equal(state.inspectorTargetId, "component-a", "clearing visual selection should preserve the inspector target");
+assert.equal(resolveSheetFocusTarget({
+  selectedIds: state.selectedIds,
+  focusTargetId: state.inspectorTargetId,
+  components
+})?.id, "component-a", "the inspector should continue resolving its previous component after canvas blur");
+
+state.setSelection(["component-b"]);
+assert.equal(state.inspectorTargetId, "component-b", "selecting another component should replace the inspector target");
+state.setSelection(["component-a", "component-b"]);
+assert.equal(state.inspectorTargetId, null, "multi-selection must not silently target one component");
+
+const sheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
+const listeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
+const template = readFileSync(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
+
+assert.match(sheet, /targetId:\s*normalizedSelection\.length\s*===\s*0\s*\?\s*this\._componentEditorTargetId\s*:\s*undefined/,
+  "sheet selection bridge must preserve the inspector target when visual selection is cleared");
+assert.match(sheet, /if\s*\(key\s*===\s*"library"\)[\s\S]*?_openUniversalLibrary/,
+  "the floating Library rail action must open the Universal Library");
+assert.match(listeners, /sheet\._openUniversalLibrary\s*=\s*\(\)\s*=>[\s\S]*?createActorSheetLibraryContext\(sheet\)/,
+  "the sheet must provide the current Universal Library context");
+assert.match(template, /#each nexus\.themeChoices/,
+  "the theme selector must be generated from the current Design System and Library choices");
+for (const legacy of ['value="linux"', 'value="light"', 'value="steam"', 'value="pixel-art"']) {
+  assert.equal(template.includes(legacy), false, `legacy theme option ${legacy} must not remain in the active editor`);
+}
+
+console.log("Actor sheet editor regression checks passed.");
