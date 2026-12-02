@@ -133,7 +133,9 @@ export function normalizeLibraryPreferences(raw = {}) {
           ...(cleanText(shortcut?.reference?.documentName, 64) ? { documentName: cleanText(shortcut.reference.documentName, 64) } : {}),
           ...(cleanText(shortcut?.reference?.documentType, 64) ? { documentType: cleanText(shortcut.reference.documentType, 64) } : {}),
           ...(cleanText(shortcut?.reference?.pack, 160) ? { pack: cleanText(shortcut.reference.pack, 160) } : {}),
-          ...(shortcut?.reference?.resourceMode === "copy" ? { resourceMode: "copy" } : { resourceMode: "reference" })
+          ...( ["base", "shared", "copy", "reference"].includes(shortcut?.reference?.resourceMode)
+            ? { resourceMode: shortcut.reference.resourceMode === "copy" ? "base" : shortcut.reference.resourceMode }
+            : { resourceMode: "reference" })
         },
         folderId: validFolderIds.has(cleanText(shortcut?.folderId, 64)) ? cleanText(shortcut?.folderId, 64) : ""
       }];
