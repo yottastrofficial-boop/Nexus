@@ -7,7 +7,7 @@ A versão 1.0.0.181 consolida correções de concorrência e ciclo de vida das j
 
 **Validação:** os testes automatizados e a construção do pacote foram aprovados na branch de trabalho. A validação visual e funcional no cliente Foundry VTT 14.360 ainda precisa ser executada; portanto, esta atualização não declara esse checkpoint manual como concluído.
 
-**Instalação:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. O manifesto será sincronizado pelo workflow após a publicação e verificação de `nexus.zip`.
+**Instalação:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. O manifesto já está sincronizado com a versão publicada 1.0.0.181.
 
 
 
@@ -61,7 +61,7 @@ A existência de infraestrutura não significa que todos os editores, executores
 | Requisito | Versão |
 |---|---|
 | Foundry Virtual Tabletop | V14 |
-| Base publicada | 1.0.0.128; atualização .128 em preparação |
+| Base publicada | 1.0.0.181 |
 | Idioma incluído | Português (Brasil) |
 
 A compatibilidade declarada em `system.json` é Foundry VTT 14, build 360. A base publicada 1.0.0.123 inclui a estrutura hierárquica da Biblioteca, menus contextuais, criação universal de recursos e previews padronizados. A candidata 1.0.0.125 acrescenta contratos de serviços e módulos. A validação visual e funcional no cliente Foundry VTT 14 build 360 continua pendente. Não presuma compatibilidade com versões anteriores ou posteriores sem validação específica.
@@ -158,7 +158,7 @@ Os pacotes são JSON versionado e preservam configurações e referências inter
 
 ## Estado e validação
 
-A versão publicada é **1.0.0.141**; o manifesto estável foi sincronizado após a confirmação do ZIP. A validação visual e funcional no Foundry VTT 14 build 360 continua pendente. A última versão funcionalmente confirmada continua sendo a 1.0.0.70.
+A versão publicada é **1.0.0.181**; o pacote `nexus.zip` e o manifesto estável foram confirmados pelo workflow oficial. A validação visual e funcional no Foundry VTT 14 build 360 continua pendente. A última versão funcionalmente confirmada continua sendo a 1.0.0.70.
 
 O último checkpoint funcional confirmado no Foundry permanece **1.0.0.70**, conforme a [política de estabilidade](docs/RELEASE_STABILITY_POLICY.md). Isso não significa que as versões posteriores estejam necessariamente defeituosas; significa que ainda falta evidência documentada para promovê-las a checkpoint funcional.
 
