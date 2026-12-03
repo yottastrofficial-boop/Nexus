@@ -4,11 +4,13 @@
 **Base preservada:** NEXUS `1.0.0.180`  
 **Commit-base:** `3c818e24e65a5106028c27ae672cab2315582bf1`  
 **Foundry alvo:** V14 build 360  
-**Estado:** correções estruturais iniciais aplicadas; auditoria e validação continuam em andamento.
+**Estado:** correções integradas e publicadas na 1.0.0.181; validação manual no Foundry VTT 14.360 ainda pendente.
 
-> Esta branch não altera a `main`, os manifestos de distribuição ou a release publicada. A existência de commits nesta branch não significa que a atualização esteja pronta para uso no Foundry.
+> A implementação foi desenvolvida em branch isolada, integrada à `main` pela PR #164 e publicada como 1.0.0.181. O workflow confirmou o pacote e sincronizou o manifesto. A publicação não substitui a validação visual e interativa no Foundry VTT 14.360, que continua pendente.
 
 ## 1. Objetivo e ordem de trabalho
+
+**Release integrada:** [NEXUS 1.0.0.181](https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.181). Os workflows `Validate NEXUS` e `Validate and Release` passaram após a integração; a validação manual continua sendo um gate de confirmação funcional.
 
 Estabilizar primeiro a ficha e os contratos com a Biblioteca; em seguida corrigir o ciclo de vida do Workspace; depois aprimorar a experiência Explorer e o Design System. Não substituir o núcleo de domínio da Biblioteca por um gerenciador de arquivos genérico.
 
