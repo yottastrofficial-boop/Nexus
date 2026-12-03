@@ -227,3 +227,41 @@ test("closing a window waits for its in-flight application creation", async () =
   assert.equal(coordinator.getApplication("window-1"), null);
   assert.equal(workspace.getWindows().length, 0);
 });
+
+
+test("tab transfer waits for a pending target render before refreshing that window", async () => {
+  const workspace = createWorkspaceManager();
+  const movingTab = workspace.createTab({ title: "A" });
+  const target = workspace.createWindow({ title: "Destino" });
+  workspace.createTab({ windowId: target.id, title: "B" });
+  let releaseRender;
+  const renderGate = new Promise(resolve => { releaseRender = resolve; });
+  let targetRenderCount = 0;
+  let overlappingRender = false;
+  const coordinator = createWorkspaceWindowCoordinator({
+    workspace,
+    createApplication: async id => {
+      const app = new FakeApplication(id);
+      if (id === target.id) {
+        app.render = async () => {
+          targetRenderCount += 1;
+          if (targetRenderCount === 1) return renderGate;
+          if (targetRenderCount > 1 && targetRenderCount === 2 && !released) overlappingRender = true;
+          return app;
+        };
+      }
+      return app;
+    }
+  });
+  let released = false;
+  await coordinator.openWindow({ windowId: "window-1" });
+  const targetOpening = coordinator.openWindow({ windowId: target.id });
+  await Promise.resolve();
+  const moving = coordinator.moveTab(movingTab.id, target.id);
+  released = true;
+  releaseRender();
+  await targetOpening;
+  assert.equal(await moving, true);
+  assert.equal(targetRenderCount, 2);
+  assert.equal(overlappingRender, false);
+});
