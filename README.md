@@ -1,6 +1,6 @@
 # NEXUS RPG
 
-**Versão publicada:** 1.0.0.180.  
+**Versão 1.0.0.180 (publicada):** canal estável atual.  
 **Próxima versão:** 1.0.0.181 — estabilização da ficha, Biblioteca e Workspace.  
 **Compatibilidade-alvo:** Foundry VTT 14, build 360.
 
