@@ -18,6 +18,7 @@ export function createWorkspaceWindowCoordinator({
   }
 
   const applications = new Map();
+  const opening = new Map();
   const closing = new Set();
   const notify = async () => { await onWorkspaceChange?.(workspace.serializeSession?.()); };
   const getWindow = id => workspace.getWindows().find(window => window.id === String(id)) ?? null;
@@ -27,7 +28,10 @@ export function createWorkspaceWindowCoordinator({
     return app ?? null;
   };
 
-  const handleExternalClose = async windowId => {
+  const handleExternalClose = async (windowId, closedApplication) => {
+    // A delayed close event from an obsolete ApplicationV2 must never remove
+    // or relocate the tabs owned by a newer application for the same window.
+    if (closedApplication && applications.get(windowId) !== closedApplication) return;
     if (closing.has(windowId)) return;
     const window = getWindow(windowId);
     if (!window) return;
@@ -54,46 +58,65 @@ export function createWorkspaceWindowCoordinator({
     registerWindow(windowId, application) {
       const id = String(windowId ?? "").trim();
       if (!id || !getWindow(id) || !application) throw new Error("A janela ou a aplicação não é válida.");
-      if (applications.get(id) === application) return application;
+      const current = applications.get(id);
+      if (current === application) return application;
+      if (current && current !== application) {
+        throw new Error("Já existe uma aplicação ativa para esta janela do Workspace.");
+      }
       applications.set(id, application);
-      application.addEventListener?.("close", () => { void handleExternalClose(id); }, { once: true });
+      application.addEventListener?.("close", () => { void handleExternalClose(id, application); }, { once: true });
       return application;
     },
     async openWindow({ windowId = "", title = "NEXUS", detach = false } = {}) {
       let id = String(windowId ?? "").trim();
       if (!id) id = workspace.createWindow({ title }).id;
       else if (!getWindow(id)) workspace.createWindow({ id, title });
-      if (applications.has(id)) {
-        const existing = applications.get(id);
+
+      const existing = applications.get(id);
+      if (existing) {
         if (detach && typeof existing.detachWindow === "function") await existing.detachWindow();
         return existing;
       }
-      let application;
-      try { application = await createApplication(id); }
-      catch (error) {
-        const current = getWindow(id);
-        if (current && !current.tabIds.length) workspace.closeWindow(id, { discardTabs: true });
-        throw error;
+      // ApplicationV2 creation is asynchronous. Share one in-flight promise per
+      // logical window so concurrent render hooks cannot create duplicate apps.
+      const pending = opening.get(id);
+      if (pending) {
+        const application = await pending;
+        if (detach && typeof application?.detachWindow === "function") await application.detachWindow();
+        return application;
       }
-      if (!application) throw new Error("A fábrica não criou a aplicação da janela.");
-      api.registerWindow(id, application);
-      try {
-        await application.render?.({ force: true });
-        if (detach) {
-          if (typeof application.detachWindow !== "function") throw new Error("A aplicação não oferece detachWindow().");
-          await application.detachWindow();
+
+      const creation = (async () => {
+        let application;
+        try { application = await createApplication(id); }
+        catch (error) {
+          const current = getWindow(id);
+          if (current && !current.tabIds.length) workspace.closeWindow(id, { discardTabs: true });
+          throw error;
         }
-      } catch (error) {
-        closing.add(id);
-        try { await application.close?.(); } catch {}
-        closing.delete(id);
-        applications.delete(id);
-        const current = getWindow(id);
-        if (current && !current.tabIds.length) workspace.closeWindow(id, { discardTabs: true });
-        throw error;
-      }
-      await notify();
-      return application;
+        if (!application) throw new Error("A fábrica não criou a aplicação da janela.");
+        try {
+          api.registerWindow(id, application);
+          await application.render?.({ force: true });
+          if (detach) {
+            if (typeof application.detachWindow !== "function") throw new Error("A aplicação não oferece detachWindow().");
+            await application.detachWindow();
+          }
+          await notify();
+          return application;
+        } catch (error) {
+          closing.add(id);
+          try { await application.close?.(); } catch {}
+          closing.delete(id);
+          if (applications.get(id) === application) applications.delete(id);
+          const current = getWindow(id);
+          if (current && !current.tabIds.length) workspace.closeWindow(id, { discardTabs: true });
+          throw error;
+        }
+      })();
+      opening.set(id, creation);
+      try { return await creation; }
+      finally { if (opening.get(id) === creation) opening.delete(id); }
     },
     async ensureWindowApplications() {
       const opened = [];
