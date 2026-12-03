@@ -136,3 +136,69 @@ test("drag-created internal window keeps the tab inside Foundry", async () => {
   assert.equal(workspace.getTabState(tab.id).folder, "creatures");
   assert.equal(workspace.getTabs().filter(item => item.id === tab.id).length, 1);
 });
+
+
+test("serializes concurrent opens and shares one Application instance", async () => {
+  const workspace = createWorkspaceManager();
+  workspace.createTab({ title: "Biblioteca" });
+  let creates = 0;
+  let releaseRender;
+  const renderGate = new Promise(resolve => { releaseRender = resolve; });
+  const coordinator = createWorkspaceWindowCoordinator({
+    workspace,
+    createApplication: async id => {
+      creates += 1;
+      const app = new FakeApplication(id);
+      app.render = () => renderGate;
+      return app;
+    }
+  });
+
+  const first = coordinator.openWindow({ windowId: "window-1" });
+  const second = coordinator.openWindow({ windowId: "window-1" });
+  await Promise.resolve();
+  assert.equal(creates, 1);
+  releaseRender();
+  const [a, b] = await Promise.all([first, second]);
+  assert.equal(a, b);
+  assert.equal(coordinator.getApplications().length, 1);
+});
+
+test("rejects a second live application for the same logical window", () => {
+  const { coordinator } = setup();
+  const first = new FakeApplication("window-1");
+  const second = new FakeApplication("window-1");
+  coordinator.registerWindow("window-1", first);
+  assert.throws(() => coordinator.registerWindow("window-1", second), /aplicação ativa/);
+  assert.equal(coordinator.getApplication("window-1"), first);
+});
+
+test("a delayed close event from an old application cannot unregister its replacement", async () => {
+  const { workspace, coordinator } = setup();
+  workspace.createTab({ title: "A" });
+  const oldApplication = await coordinator.openWindow({ windowId: "window-1" });
+  await coordinator.closeWindow("window-1", { discardTabs: true });
+
+  workspace.createWindow({ id: "window-1", title: "Biblioteca" });
+  const replacement = new FakeApplication("window-1");
+  coordinator.registerWindow("window-1", replacement);
+  oldApplication.listeners.get("close")?.forEach(listener => listener());
+
+  assert.equal(coordinator.getApplication("window-1"), replacement);
+  assert.equal(workspace.getWindows().some(window => window.id === "window-1"), true);
+});
+
+test("failed application rendering rolls back the partial registration", async () => {
+  const workspace = createWorkspaceManager();
+  const coordinator = createWorkspaceWindowCoordinator({
+    workspace,
+    createApplication: async id => {
+      const app = new FakeApplication(id);
+      app.render = async () => { throw new Error("render failed"); };
+      return app;
+    }
+  });
+  await assert.rejects(coordinator.openWindow({ windowId: "window-1" }), /render failed/);
+  assert.equal(coordinator.getApplication("window-1"), null);
+  assert.equal(workspace.getWindows().some(window => window.id === "window-1"), false);
+});
