@@ -7,7 +7,8 @@
 - Amplia o menu contextual da ficha para oferecer acesso ao layout e à aparência no Canvas.
 - Adiciona tratamento visível de falhas na edição de fluxos e testes de regressão para criação de fluxos novos e existentes.
 - Registra a direção e os critérios para a futura consolidação dos sete menus flutuantes em Workspace e Inspector contextual, sem remover os painéis atuais.
-- CI e pacote validados. A verificação visual e funcional no Foundry VTT 14.360 permanece manual e ainda precisa ser realizada.
+- CI, pacote, release oficial e manifesto estável 1.0.0.183 confirmados pelo workflow. A verificação visual e funcional no Foundry VTT 14.360 permanece manual e ainda precisa ser realizada.
+- Release: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.183.
 
 ## 1.0.0.182 — Refatoração visual dos painéis flutuantes da ficha
 
