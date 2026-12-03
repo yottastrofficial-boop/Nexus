@@ -1,6 +1,6 @@
-## Preparação de distribuição — 1.0.0.181
+## Estado de distribuição — 1.0.0.181 (publicada)
 
-A versão em preparação 1.0.0.181 reúne correções estruturais da ficha, Biblioteca e Workspace. A publicação estável exige checks automatizados, construção e confirmação do pacote, além da sincronização do manifesto pelo workflow oficial. A validação funcional no Foundry VTT 14.360 permanece manual e não é inferida pelo CI. O último checkpoint funcional confirmado permanece em 1.0.0.70.
+A versão 1.0.0.181 foi integrada à main, validada pelo CI, empacotada em `nexus.zip`, confirmada como asset da release e sincronizada no manifesto estável. Ela reúne correções estruturais da ficha, Biblioteca e Workspace. A publicação foi concluída pelo workflow oficial após todos esses gates. A validação funcional no Foundry VTT 14.360 permanece manual e não é inferida pelo CI. Release: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.181. O último checkpoint funcional confirmado permanece em 1.0.0.70.
 
 ## Preparação de distribuição — 1.0.0.180
 
