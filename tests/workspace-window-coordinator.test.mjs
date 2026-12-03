@@ -267,7 +267,7 @@ test("tab transfer waits for a pending target render before refreshing that wind
 });
 
 
-test("blocks reopening a window while an external close is still relocating its tabs", async () => {
+test("waits for external window cleanup before reopening the same logical window", async () => {
   const workspace = createWorkspaceManager();
   workspace.createTab({ title: "Main" });
   const secondary = workspace.createWindow({ title: "Destacada" });
@@ -276,6 +276,9 @@ test("blocks reopening a window while an external close is still relocating its 
   const renderGate = new Promise(resolve => { releaseRender = resolve; });
   const coordinator = createWorkspaceWindowCoordinator({
     workspace,
+    ensureWindowTab: windowId => {
+      if (!workspace.getTabs(windowId).length) workspace.createTab({ windowId, title: "Biblioteca" });
+    },
     createApplication: async id => {
       const app = new FakeApplication(id);
       if (id === "window-1") {
@@ -289,13 +292,15 @@ test("blocks reopening a window while an external close is still relocating its 
   const secondaryApp = await coordinator.openWindow({ windowId: secondary.id });
   const closeEvent = secondaryApp.close();
   await Promise.resolve();
-  await assert.rejects(coordinator.openWindow({ windowId: secondary.id }), /janela está sendo encerrada/);
+  const reopening = coordinator.openWindow({ windowId: secondary.id });
   releaseRender();
   await closeEvent;
-  await new Promise(resolve => setImmediate(resolve));
+  const replacement = await reopening;
+  assert.notEqual(replacement, secondaryApp);
   assert.equal(workspace.getTab(tab.id).windowId, "window-1");
-  assert.equal(workspace.getWindows().some(window => window.id === secondary.id), false);
+  assert.equal(workspace.getTabs(secondary.id).length, 1);
   assert.equal(coordinator.getApplication("window-1"), mainApp);
+  assert.equal(coordinator.getApplication(secondary.id), replacement);
 });
 
 
