@@ -1,3 +1,11 @@
+## 1.0.0.182 — Refatoração visual dos painéis flutuantes da ficha
+
+- Habilita redimensionamento nativo dos painéis ApplicationV2, preservando os módulos de conteúdo e seus listeners.
+- Adiciona uma camada visual compartilhada para superfícies, cabeçalhos, conteúdo, tipografia, foco visível e adaptação a janelas menores.
+- Mantém o Design System como última folha de estilos, preservando o contrato de precedência visual.
+- Aplica limites mínimos de dimensão via CSS, sem depender de opções de posição não confirmadas do ApplicationV2.
+- Testes automatizados e pacote são gates de integração/publicação. A validação visual e funcional no Foundry VTT 14.360 permanece manual.
+
 ## 1.0.0.181 — Estabilização da ficha, Biblioteca e Workspace
 
 - Serializa a criação, renderização e fechamento de janelas do Workspace para impedir instâncias concorrentes e eventos tardios sobre aplicações substitutas.
