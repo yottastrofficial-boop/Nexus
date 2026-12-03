@@ -1,3 +1,7 @@
+## Preparação de distribuição — 1.0.0.183
+
+A versão 1.0.0.183 integra as correções da Biblioteca, fluxos e Canvas. A publicação estável depende de CI aprovado, construção do pacote, confirmação do asset `nexus.zip` e publicação pelo workflow oficial. O manifesto permanece em 1.0.0.182 até esses gates. A validação visual/funcional no Foundry VTT 14.360 permanece manual; o último checkpoint funcional confirmado continua em 1.0.0.70.
+
 ## Revisão de interface — 1.0.0.182
 
 A revisão de interface dos painéis flutuantes está em validação. O manifesto estável só será atualizado após CI, construção do pacote, confirmação do asset nexus.zip e publicação pelo workflow oficial. A validação visual/funcional no Foundry VTT 14.360 permanece manual; o último checkpoint funcional confirmado permanece em 1.0.0.70.
