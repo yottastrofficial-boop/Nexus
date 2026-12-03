@@ -1,3 +1,11 @@
+## 1.0.0.182 — Refatoração visual dos painéis flutuantes (candidata)
+
+- Habilita redimensionamento dos painéis ApplicationV2, com limites mínimos aplicados por CSS.
+- Adiciona uma camada visual compartilhada para cabeçalhos, superfícies, conteúdo, tipografia, foco e responsividade.
+- Preserva os módulos de conteúdo, os listeners e o ciclo de vida dos painéis existentes.
+- A consolidação dos sete destinos em Workspace/Inspector contextual permanece como etapa posterior, após validação desta base.
+- CI e pacote são gates obrigatórios; a validação visual/funcional no Foundry VTT 14.360 permanece manual.
+
 ## 1.0.0.181 — Estabilização da ficha, Biblioteca e Workspace (publicada)
 
 - Serializa operações concorrentes de abertura, renderização, fechamento e transferência de janelas.
