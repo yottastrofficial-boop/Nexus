@@ -294,10 +294,12 @@ Hooks.once("init", () => {
   const LibraryMenuApplication = class extends LibraryApplication {
     constructor(options = {}) {
       const current = game.nexus.library.application;
-      if (current) {
+      const closedState = foundry.applications.api.ApplicationV2.RENDER_STATES?.CLOSED;
+      if (current && (current.rendered || current._nexusOpenPromise || current.state !== closedState)) {
         current.setContext({});
         return current;
       }
+      if (game.nexus.library.application === current) game.nexus.library.application = null;
       super(options);
       this.setContext({});
       game.nexus.library.application = this;
@@ -306,18 +308,28 @@ Hooks.once("init", () => {
   game.nexus.library.MenuApplication = LibraryMenuApplication;
   game.nexus.library.open = (context = {}) => {
     const current = game.nexus.library.application;
-    if (current?.rendered) {
+    if (current?._nexusOpenPromise) {
       current.setContext(context);
-      const rendered = current.render({ force: true });
-      current.bringToFront?.();
-      return Promise.resolve(rendered).then(() => current);
+      return current._nexusOpenPromise;
     }
-    const application = new LibraryApplication().setContext(context);
+    const application = current?.rendered ? current : new LibraryApplication();
+    application.setContext(context);
     game.nexus.library.application = application;
-    return Promise.resolve(application.render({ force: true })).then(() => {
-      application.bringToFront?.();
-      return application;
+    const pending = Promise.resolve()
+      .then(() => application.render({ force: true }))
+      .then(() => {
+        application.bringToFront?.();
+        return application;
+      });
+    let tracked;
+    tracked = pending.finally(() => {
+      if (application._nexusOpenPromise === tracked) delete application._nexusOpenPromise;
+      if (!application.rendered && game.nexus.library.application === application) {
+        game.nexus.library.application = null;
+      }
     });
+    application._nexusOpenPromise = tracked;
+    return tracked;
   };
   if (typeof game.settings?.registerMenu === "function" && !game.settings.menus?.has?.("nexus.universalLibrary")) {
     game.settings.registerMenu("nexus", "universalLibrary", {
