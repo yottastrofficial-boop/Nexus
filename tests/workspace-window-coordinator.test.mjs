@@ -265,3 +265,32 @@ test("tab transfer waits for a pending target render before refreshing that wind
   assert.equal(targetRenderCount, 2);
   assert.equal(overlappingRender, false);
 });
+
+
+test("blocks reopening a window while an external close is still relocating its tabs", async () => {
+  const workspace = createWorkspaceManager();
+  workspace.createTab({ title: "Main" });
+  const secondary = workspace.createWindow({ title: "Destacada" });
+  const tab = workspace.createTab({ windowId: secondary.id, title: "A" });
+  let releaseRender;
+  const renderGate = new Promise(resolve => { releaseRender = resolve; });
+  const coordinator = createWorkspaceWindowCoordinator({
+    workspace,
+    createApplication: async id => {
+      const app = new FakeApplication(id);
+      if (id === "window-1") app.render = () => renderGate;
+      return app;
+    }
+  });
+  const mainApp = await coordinator.openWindow({ windowId: "window-1" });
+  const secondaryApp = await coordinator.openWindow({ windowId: secondary.id });
+  const closeEvent = secondaryApp.close();
+  await Promise.resolve();
+  await assert.rejects(coordinator.openWindow({ windowId: secondary.id }), /janela está sendo encerrada/);
+  releaseRender();
+  await closeEvent;
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(workspace.getTab(tab.id).windowId, "window-1");
+  assert.equal(workspace.getWindows().some(window => window.id === secondary.id), false);
+  assert.equal(coordinator.getApplication("window-1"), mainApp);
+});
