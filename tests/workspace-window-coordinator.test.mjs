@@ -202,3 +202,28 @@ test("failed application rendering rolls back the partial registration", async (
   assert.equal(coordinator.getApplication("window-1"), null);
   assert.equal(workspace.getWindows().some(window => window.id === "window-1"), false);
 });
+
+
+test("closing a window waits for its in-flight application creation", async () => {
+  const workspace = createWorkspaceManager();
+  workspace.createTab({ title: "Biblioteca" });
+  let releaseRender;
+  const renderGate = new Promise(resolve => { releaseRender = resolve; });
+  const coordinator = createWorkspaceWindowCoordinator({
+    workspace,
+    createApplication: async id => {
+      const app = new FakeApplication(id);
+      app.render = () => renderGate;
+      return app;
+    }
+  });
+
+  const opening = coordinator.openWindow({ windowId: "window-1" });
+  await Promise.resolve();
+  const closing = coordinator.closeWindow("window-1", { discardTabs: true });
+  releaseRender();
+  await opening;
+  assert.equal(await closing, true);
+  assert.equal(coordinator.getApplication("window-1"), null);
+  assert.equal(workspace.getWindows().length, 0);
+});
