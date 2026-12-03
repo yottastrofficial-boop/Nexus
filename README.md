@@ -1,10 +1,9 @@
 # NEXUS RPG
 
-**Versão 1.0.0.180 (publicada):** canal estável atual. A versão 1.0.0.179 foi a release estável anterior.  
-**Versão 1.0.0.181 (em preparação):** estabilização da ficha, Biblioteca e Workspace.  
+**Versão 1.0.0.181 (publicada):** estabilização da ficha, Biblioteca e Workspace. [Release e pacote nexus.zip](https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.181).  
 **Compatibilidade-alvo:** Foundry VTT 14, build 360.
 
-A versão 1.0.0.181 consolida correções de concorrência e ciclo de vida das janelas da Biblioteca, persistência do Inspector, operações em seleção múltipla e feedback dos editores de interação. A publicação é feita pelo workflow oficial somente após validar os testes, construir o pacote e confirmar o asset da release.
+A versão 1.0.0.181 consolida correções de concorrência e ciclo de vida das janelas da Biblioteca, persistência do Inspector, operações em seleção múltipla e feedback dos editores de interação. Os testes automatizados passaram, o pacote foi construído e confirmado como asset da release, e o manifesto estável foi sincronizado pelo workflow oficial.
 
 **Validação:** os testes automatizados e a construção do pacote foram aprovados na branch de trabalho. A validação visual e funcional no cliente Foundry VTT 14.360 ainda precisa ser executada; portanto, esta atualização não declara esse checkpoint manual como concluído.
 
@@ -14,17 +13,17 @@ A versão 1.0.0.181 consolida correções de concorrência e ciclo de vida das j
 
 <p align="center">
   <strong>Uma base modular para fichas de RPG no Foundry Virtual Tabletop.</strong><br>
-  Projeto em desenvolvimento · Versão publicada 1.0.0.180 · Candidata 1.0.0.181 · Foundry VTT 14
+  Projeto em desenvolvimento · Versão publicada 1.0.0.181 · Foundry VTT 14
 </p>
 
 <p align="center">
-  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.0.0.180-6750A4">
+  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.0.0.181-6750A4">
   <img alt="Foundry VTT" src="https://img.shields.io/badge/Foundry%20VTT-v14-orange">
   <img alt="Idioma" src="https://img.shields.io/badge/idioma-pt--BR-009739">
   <img alt="Status" src="https://img.shields.io/badge/status-em%20desenvolvimento-blue">
 </p>
 
-**Versão 1.0.0.155** é a release publicada e sincronizada com `manifest.json`. O pacote `nexus.zip` foi validado e publicado pelo workflow oficial. A inspeção visual/funcional da Biblioteca no Foundry VTT 14 permanece pendente; por isso, esta publicação não promove o checkpoint funcional, que continua em 1.0.0.70. O manifesto mantém `verified: 14.360`; a build 14.371 já está disponível, mas ainda não foi validada neste projeto.
+A release estável atual é a **1.0.0.181**, publicada e sincronizada com `manifest.json`. A validação visual/funcional no Foundry VTT 14.360 permanece manual; o último checkpoint funcional confirmado continua em 1.0.0.70. O manifesto mantém `verified: 14.360`; a build 14.371 já está disponível, mas ainda não foi validada neste projeto.
 
 O **NEXUS** é um projeto de RPG que também busca oferecer uma experiência flexível de criação e utilização de fichas. Este repositório contém a implementação do sistema para **Foundry VTT**, com foco atual em uma ficha Canvas modular, componentes configuráveis e uma biblioteca de elementos.
 
