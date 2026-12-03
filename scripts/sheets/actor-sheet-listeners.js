@@ -210,8 +210,10 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
           }
         },
         { separator: true },
+        { label: "Editar layout", action: () => sheet._setMode("config") },
+        { label: "Personalizar aparência", action: () => sheet._setMode("appearance") },
         { label: "Cancelar", action: () => {} }
-      ], { ariaLabel: "Ações do componente da ficha" });
+      ], { ariaLabel: "Ações contextuais da ficha" });
     };
     if (currentRoot && !currentRoot.dataset.nexusSheetLibraryContextMenuBound) {
       currentRoot.dataset.nexusSheetLibraryContextMenuBound = "true";
@@ -226,6 +228,11 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         if (group && currentRoot.contains(group)) {
           const groupId = String(group.dataset.groupId ?? group.dataset.group ?? group.dataset.id ?? "");
           if (groupId) openSheetLibraryContextMenu(event, null, groupId);
+          return;
+        }
+        const canvas = target?.closest(".nexus-canvas");
+        if (canvas && currentRoot.contains(canvas)) {
+          openSheetLibraryContextMenu(event, null);
         }
       });
     }
