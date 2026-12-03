@@ -1,6 +1,6 @@
-## Preparação de publicação — 1.0.0.181
+## Versão publicada — 1.0.0.181
 
-A candidata consolida correções de concorrência e identidade no Workspace, ciclo de vida da Biblioteca, persistência do Inspector e operações em seleção múltipla. O workflow oficial valida testes e pacote e sincroniza o manifesto somente depois de confirmar o asset da release. A validação visual/interativa no Foundry VTT 14.360 permanece pendente.
+A release consolida correções de concorrência e identidade no Workspace, ciclo de vida da Biblioteca, persistência do Inspector e operações em seleção múltipla. Os workflows oficiais validaram testes e pacote, confirmaram o asset da release e sincronizaram o manifesto estável. A validação visual/interativa no Foundry VTT 14.360 permanece pendente.
 
 ## Preparação de publicação — 1.0.0.180
 
