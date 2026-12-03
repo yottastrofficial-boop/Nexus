@@ -2,6 +2,8 @@
 
 **Versão 1.0.0.181 (estável):** última release publicada e disponível no manifesto estável.
 
+**Versão 1.0.0.182:** candidata em revisão; ainda não publicada no canal estável.
+
 **Versão candidata 1.0.0.182:** refatoração visual inicial dos painéis flutuantes da ficha. A publicação estável depende da aprovação do CI e do workflow oficial.  
 **Compatibilidade-alvo:** Foundry VTT 14, build 360.
 
