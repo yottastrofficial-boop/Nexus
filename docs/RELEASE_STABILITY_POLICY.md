@@ -1,3 +1,7 @@
+## Candidata de distribuição — 1.0.0.182
+
+A candidata inicia a refatoração visual dos painéis flutuantes da ficha, com redimensionamento nativo e camada visual compartilhada. A publicação estável só ocorre após CI, construção do pacote, confirmação do asset nexus.zip e sincronização do manifesto pelo workflow oficial. Até esse momento, manifest.json permanece apontando para a última release estável. A validação visual/funcional no Foundry VTT 14.360 permanece manual; o último checkpoint funcional confirmado permanece em 1.0.0.70.
+
 ## Estado de distribuição — 1.0.0.181 (publicada)
 
 A versão 1.0.0.181 foi integrada à main, validada pelo CI, empacotada em `nexus.zip`, confirmada como asset da release e sincronizada no manifesto estável. Ela reúne correções estruturais da ficha, Biblioteca e Workspace. A publicação foi concluída pelo workflow oficial após todos esses gates. A validação funcional no Foundry VTT 14.360 permanece manual e não é inferida pelo CI. Release: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.181. O último checkpoint funcional confirmado permanece em 1.0.0.70.
