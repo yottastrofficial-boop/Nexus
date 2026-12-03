@@ -160,10 +160,11 @@ Roteiro mínimo:
 
 ## 7. Validação automatizada da rodada atual
 
-Workflow `Validate and Release` no commit `a0803072`:
+Workflow `Validate and Release` no commit `bfd1942c`:
 - Sintaxe: 97/97 arquivos JavaScript aprovados.
 - Testes: 85/85 arquivos de teste aprovados.
 - Pacote `nexus.zip`: construído e validado.
+- Teste adicional confirma que transferências aguardam a renderização inicial da janela de destino, evitando renderizações simultâneas.
 - Etapa de publicação: ignorada, pois a branch não é a `main`.
 
 Esta aprovação cobre a versão do código no commit indicado. A validação manual no Foundry V14.360 permanece pendente.
