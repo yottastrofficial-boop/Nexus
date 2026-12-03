@@ -1,6 +1,6 @@
 # NEXUS RPG
 
-**Versão 1.0.0.182 (estável):** última release publicada e disponível no manifesto estável. Esta é a última release publicada e disponível no manifesto estável.
+Versão 1.0.0.182 é a versão estável publicada e disponível no manifesto estável.
 
 **Versão candidata: 1.0.0.183.** Reúne a estabilização da Biblioteca, dos fluxos de interação, do contraste e dos menus contextuais do Canvas, além da documentação preparatória para a futura consolidação dos menus laterais.
 
