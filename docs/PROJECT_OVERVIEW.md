@@ -1,3 +1,7 @@
+## Em preparação — 1.0.0.184
+
+A revisão concentra a estabilização do ciclo de vida da Biblioteca e das janelas ApplicationV2, recuperação de abas após fechamento, abas destacáveis, área de seleção e fechamento independente, botão de criação de fluxos e reorganização visual dos painéis Geral e Propriedades. A validação automatizada está em andamento; a verificação visual/funcional no Foundry VTT 14.360 permanece pendente. O manifesto estável continua na versão 1.0.0.183 até a publicação oficial.
+
 ## Versão publicada — 1.0.0.183
 
 A revisão estabiliza o estado e a abertura da Biblioteca, a interação das abas, a criação de fluxos, o contraste dos componentes selecionados e os menus contextuais do Canvas. Também documenta a migração futura dos sete menus laterais para Workspace e Inspector contextual, sem substituir os painéis atuais nesta etapa. CI, pacote, release e manifesto estável foram confirmados pelo workflow oficial. Release: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.183. A validação visual/interativa no Foundry VTT 14.360 permanece pendente.

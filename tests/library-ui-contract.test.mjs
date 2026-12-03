@@ -462,9 +462,9 @@ assert.equal((libraryApplication.match(/root\.addEventListener\(/g) ?? []).lengt
 console.log("NEXUS Library root listener lifecycle contract: OK");
 
 
-assert.match(designSystem, /\.window-header :is\(\.header-control, \.window-control, button\):not\(\.nexus-library-tab-label\):not\(\.nexus-library-tab-close\):not\(\.nexus-library-tab-add\)/,
+assert.match(designSystem, /\.window-header :is\(\.header-control, \.window-control, button\):not\(\.nexus-library-tab-select\):not\(\.nexus-library-tab-close\):not\(\.nexus-library-tab-add\)/,
   "The global circular window-control style must not turn Library tab controls into ellipses.");
-assert.match(styles, /\.nexus-library-tab-label \{[\s\S]*?border-radius: 0;/,
+assert.match(styles, /\.nexus-library-tab-select \{[\s\S]*?border-radius: 0;/,
   "Library tab labels must keep their own flat geometry inside the native window header.");
 console.log("NEXUS Library tab header geometry contract: OK");
 
