@@ -891,7 +891,12 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         const select=button.parentElement?.querySelector("[data-interaction-library-select]");
         button.dataset.templateId=select?.value??"";
       }
-      await persistInteractionEditor(button, button.dataset.interactionAction);
+      try {
+        await persistInteractionEditor(button, button.dataset.interactionAction);
+      } catch (error) {
+        console.error("NEXUS | Falha ao atualizar o fluxo de interação.", error);
+        ui.notifications?.warn?.("Não foi possível atualizar o fluxo. Consulte o console para detalhes.");
+      }
     });
     $(document).on(`input${inspectorNamespace}`, "[data-property-presentation-editor] [data-interaction-scope^='propertyPresentation']", event => {
       const control = event.currentTarget;
