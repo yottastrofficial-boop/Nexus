@@ -546,7 +546,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       await serializeActorPropertyWrite(sheet.actor, async () => {
       const pendingTimer = pendingResourceValueSaves.get(input);
       if (pendingTimer) { clearTimeout(pendingTimer); pendingResourceValueSaves.delete(input); }
-      const id = sheet._componentEditorTargetId ?? [...(sheet._selectedIds ?? [])][0];
+      const id = getInspectorComponentId();
       if (!id) return;
       const layouts = await sheet._readLayouts(), active = sheet._activeLayoutId();
       const component = layouts[active]?.components?.find(item => item.id === id);
@@ -721,13 +721,20 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
     // A árvore usa seleção e comandos explícitos; não habilitar HTML drag-and-drop.
     html.find("[data-layer-select], [data-layer-group]").removeAttr("draggable");
     const persistInteractionEditor = async (control, command = null, options = {}) => {
-      const componentId = control.dataset.componentId || control.closest("[data-interaction-editor], [data-property-presentation-editor]")?.dataset.componentId;
+      const editor = control.closest("[data-interaction-editor], [data-property-presentation-editor]");
+      const componentId = String(control.dataset.componentId || editor?.dataset.componentId || sheet._componentEditorTargetId || "").trim();
       const interactionId = control.dataset.interactionId || "";
-      if (!componentId) return;
-      const editor = control.closest("[data-interaction-editor]") || sheet.element?.querySelector('[data-tool-panel="behavior"] [data-interaction-editor]');
+      if (!componentId) {
+        ui.notifications?.warn?.("Não foi possível identificar o componente deste editor. Selecione novamente o componente e tente outra vez.");
+        return false;
+      }
       let activeInteractionId = editor?.dataset.activeInteractionId || interactionId;
-      const layouts = await sheet._readLayouts(), active = sheet._activeLayoutId(), component = layouts[active]?.components?.find(item => item.id === componentId);
-      if (!component) return;
+      const layouts = await sheet._readLayouts(), active = sheet._activeLayoutId();
+      const component = layouts[active]?.components?.find(item => String(item.id) === componentId);
+      if (!component) {
+        ui.notifications?.warn?.("O componente associado a este editor não está mais disponível. Atualize a seleção antes de continuar.");
+        return false;
+      }
       if (options.captureHistory !== false) sheet._captureHistory();
       const data = { interactionId, componentId, triggerIndex: control.dataset.triggerIndex, conditionIndex: control.dataset.conditionIndex, actionIndex: control.dataset.actionIndex, ruleIndex: control.dataset.ruleIndex, direction: control.dataset.direction, sourcePath: control.dataset.sourcePath };
       if (command === "save-flow") {
@@ -742,8 +749,13 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       } else if (command === "clear-key") {
         applyInteractionEditorChange(component, { ...data, scope: "trigger", field: "key" }, "");
         applyInteractionEditorChange(component, { ...data, scope: "trigger", field: "modifiers" }, []);
-      } else if (command) applyInteractionEditorCommand(component, command, data);
-      else applyInteractionEditorChange(component, { ...data, scope: control.dataset.interactionScope, field: control.dataset.interactionField }, control.type === "checkbox" ? control.checked : control.value);
+      } else if (command) {
+        const applied = applyInteractionEditorCommand(component, command, data);
+        if (applied === false) {
+          ui.notifications?.warn?.("A operação não pôde ser aplicada. Verifique se o fluxo ou elemento ainda existe.");
+          return false;
+        }
+      } else applyInteractionEditorChange(component, { ...data, scope: control.dataset.interactionScope, field: control.dataset.interactionField }, control.type === "checkbox" ? control.checked : control.value);
       if (control.dataset.capturedModifiers !== undefined) applyInteractionEditorChange(component, { ...data, scope: "trigger", field: "modifiers" }, control.dataset.capturedModifiers ? control.dataset.capturedModifiers.split("+") : []);
       if (command === "add-flow" || command === "add-library-flow" || command === "duplicate-flow") activeInteractionId = component.interactions?.at(-1)?.id ?? activeInteractionId;
       if (command === "remove-flow" && activeInteractionId === interactionId) activeInteractionId = component.interactions?.[0]?.id ?? "";
@@ -1226,7 +1238,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       sheet._captureHistory(); delete component[key]; await sheet._writeLayouts(layouts, active); sheet.render({ force: true });
     });
     html.find("[data-component-reset]").on("click", async event => {
-      const id=[...(sheet._selectedIds??[])][0]; if(!id)return;
+      const id = getInspectorComponentId(); if (!id) return;
       const kind=event.currentTarget.dataset.componentReset;
       const layouts=await sheet._readLayouts(), active=sheet._activeLayoutId(), layout=layouts[active];
       const component=layout?.components?.find(item=>item.id===id); if(!component)return;

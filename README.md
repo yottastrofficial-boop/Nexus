@@ -1,40 +1,24 @@
-**Versão 1.0.0.179 (publicada).** [Release estável e pacote nexus.zip](https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.179).
-
-**Versão 1.0.0.180 (candidata à publicação).** Corrige persistência do Inspector, foco/camadas dos painéis, ciclo de vida da última guia da Biblioteca, área clicável das abas e posição da busca. A versão e o manifesto estão preparados na PR #163; a publicação depende dos checks automatizados e da integração na `main`. A validação visual/interativa no Foundry VTT 14.360 continua manual.
-
-A atualização introduz Modelos Base, Compartilhados e Referências, persistência com migração para Library Store schema 4, backups NEXUS-LIBRARY/4 e criação de Actors independentes a partir de modelos. O workflow oficial validou os testes, construiu o pacote nexus.zip e sincronizou o manifesto estável. A validação visual/funcional no Foundry VTT 14.360 permanece manual.
-
-
-
-A atualização integra documentos suportados e recursos da ficha entre Biblioteca, ficha e sidebar por adaptadores tipados, com Cartões Universais para referências e recursos sem inserção nativa. A validação funcional no Foundry VTT 14.360 continua sendo um gate manual e não é inferida a partir do CI.
-
-## Histórico de versões anteriores
-
-A release 1.0.0.164 foi substituída pela versão 1.0.0.165. Consulte o changelog para o histórico.
-
-A compatibilidade declarada é Foundry VTT 14, build 360. A validação funcional no cliente real e o checkpoint registrado devem ser tratados conforme a política de estabilidade do projeto.
-
-## Atualização publicada — 1.0.0.162
-
-**Versão 1.0.0.162** é a release estável publicada e permanece no canal de instalação. A versão 1.0.0.163 está em preparação para publicação. Compatibilidade declarada: Foundry VTT 14, build 360; a validação funcional no cliente real continua manual e o último checkpoint funcional confirmado permanece em 1.0.0.70.
-
-## Atualização publicada — 1.0.0.159
-
-**Versão 1.0.0.159** é a release estável anterior e permanece disponível pelo manifesto enquanto a candidata 1.0.0.160 passa pelos gates automatizados e pela publicação oficial.
-
-## Atualização publicada — 1.0.0.155
-
-A revisão isola o palco escalonado das regras CSS legadas, protege as famílias tipográficas dos espécimes, unifica a resolução entre Grid e Inspector e distingue carregamento confirmado de fallback possível. Conteúdo importado continua inerte; não são adicionadas dependências externas.
-
 # NEXUS RPG
+
+**Versão 1.0.0.180 (publicada):** canal estável atual. A versão 1.0.0.179 foi a release estável anterior.  
+**Versão 1.0.0.181 (em preparação):** estabilização da ficha, Biblioteca e Workspace.  
+**Compatibilidade-alvo:** Foundry VTT 14, build 360.
+
+A versão 1.0.0.181 consolida correções de concorrência e ciclo de vida das janelas da Biblioteca, persistência do Inspector, operações em seleção múltipla e feedback dos editores de interação. A publicação é feita pelo workflow oficial somente após validar os testes, construir o pacote e confirmar o asset da release.
+
+**Validação:** os testes automatizados e a construção do pacote foram aprovados na branch de trabalho. A validação visual e funcional no cliente Foundry VTT 14.360 ainda precisa ser executada; portanto, esta atualização não declara esse checkpoint manual como concluído.
+
+**Instalação:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. O manifesto será sincronizado pelo workflow após a publicação e verificação de `nexus.zip`.
+
+
 
 <p align="center">
   <strong>Uma base modular para fichas de RPG no Foundry Virtual Tabletop.</strong><br>
-  Projeto em desenvolvimento · Versão publicada 1.0.0.179 · Candidata 1.0.0.180 · Foundry VTT 14
+  Projeto em desenvolvimento · Versão publicada 1.0.0.180 · Candidata 1.0.0.181 · Foundry VTT 14
 </p>
 
 <p align="center">
-  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.0.0.179-6750A4">
+  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.0.0.180-6750A4">
   <img alt="Foundry VTT" src="https://img.shields.io/badge/Foundry%20VTT-v14-orange">
   <img alt="Idioma" src="https://img.shields.io/badge/idioma-pt--BR-009739">
   <img alt="Status" src="https://img.shields.io/badge/status-em%20desenvolvimento-blue">

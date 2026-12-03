@@ -18,34 +18,46 @@ export function createWorkspaceWindowCoordinator({
   }
 
   const applications = new Map();
+  const opening = new Map();
   const closing = new Set();
   const notify = async () => { await onWorkspaceChange?.(workspace.serializeSession?.()); };
   const getWindow = id => workspace.getWindows().find(window => window.id === String(id)) ?? null;
   const renderWindow = async id => {
-    const app = applications.get(String(id));
+    const key = String(id);
+    const pending = opening.get(key);
+    if (pending) await pending;
+    const app = applications.get(key);
     if (app && typeof app.render === "function") await app.render({ force: true });
     return app ?? null;
   };
 
-  const handleExternalClose = async windowId => {
+  const handleExternalClose = async (windowId, closedApplication) => {
+    // A delayed close event from an obsolete ApplicationV2 must never remove
+    // or relocate the tabs owned by a newer application for the same window.
+    if (closedApplication && applications.get(windowId) !== closedApplication) return;
     if (closing.has(windowId)) return;
-    const window = getWindow(windowId);
-    if (!window) return;
-    const fallback = workspace.getWindows().find(item => item.id !== windowId)?.id ?? "";
-    if (fallback) {
-      for (const tabId of [...window.tabIds]) workspace.moveTab(tabId, fallback);
-      await api.ensureWindowApplications();
-      await renderWindow(fallback);
-    } else {
-      // Keep the last logical window and its tabs alive so reopening the host
-      // application can reconnect to the same in-memory workspace.
-      applications.delete(windowId);
+    closing.add(windowId);
+    try {
+      const window = getWindow(windowId);
+      if (!window) return;
+      const fallback = workspace.getWindows().find(item => item.id !== windowId)?.id ?? "";
+      if (fallback) {
+        for (const tabId of [...window.tabIds]) workspace.moveTab(tabId, fallback);
+        await api.ensureWindowApplications();
+        await renderWindow(fallback);
+      } else {
+        // Keep the last logical window and its tabs alive so reopening the host
+        // application can reconnect to the same in-memory workspace.
+        if (!closedApplication || applications.get(windowId) === closedApplication) applications.delete(windowId);
+        await notify();
+        return;
+      }
+      workspace.closeWindow(windowId, { discardTabs: true });
+      if (!closedApplication || applications.get(windowId) === closedApplication) applications.delete(windowId);
       await notify();
-      return;
+    } finally {
+      closing.delete(windowId);
     }
-    workspace.closeWindow(windowId, { discardTabs: true });
-    applications.delete(windowId);
-    await notify();
   };
 
   const api = {
@@ -54,46 +66,68 @@ export function createWorkspaceWindowCoordinator({
     registerWindow(windowId, application) {
       const id = String(windowId ?? "").trim();
       if (!id || !getWindow(id) || !application) throw new Error("A janela ou a aplicação não é válida.");
-      if (applications.get(id) === application) return application;
+      const current = applications.get(id);
+      if (current === application) return application;
+      if (current && current !== application) {
+        throw new Error("Já existe uma aplicação ativa para esta janela do Workspace.");
+      }
       applications.set(id, application);
-      application.addEventListener?.("close", () => { void handleExternalClose(id); }, { once: true });
+      application.addEventListener?.("close", () => { void handleExternalClose(id, application); }, { once: true });
       return application;
     },
     async openWindow({ windowId = "", title = "NEXUS", detach = false } = {}) {
       let id = String(windowId ?? "").trim();
       if (!id) id = workspace.createWindow({ title }).id;
       else if (!getWindow(id)) workspace.createWindow({ id, title });
-      if (applications.has(id)) {
-        const existing = applications.get(id);
+      if (closing.has(id)) throw new Error("A janela está sendo encerrada; tente novamente.");
+
+      // Check the in-flight operation before the registry: the factory may
+      // register its ApplicationV2 in the constructor before its first render ends.
+      const pending = opening.get(id);
+      if (pending) {
+        const application = await pending;
+        if (detach && typeof application?.detachWindow === "function") await application.detachWindow();
+        return application;
+      }
+      const existing = applications.get(id);
+      if (existing) {
         if (detach && typeof existing.detachWindow === "function") await existing.detachWindow();
         return existing;
       }
-      let application;
-      try { application = await createApplication(id); }
-      catch (error) {
-        const current = getWindow(id);
-        if (current && !current.tabIds.length) workspace.closeWindow(id, { discardTabs: true });
-        throw error;
-      }
-      if (!application) throw new Error("A fábrica não criou a aplicação da janela.");
-      api.registerWindow(id, application);
-      try {
-        await application.render?.({ force: true });
-        if (detach) {
-          if (typeof application.detachWindow !== "function") throw new Error("A aplicação não oferece detachWindow().");
-          await application.detachWindow();
+      // ApplicationV2 creation is asynchronous. Share one in-flight promise per
+      // logical window so concurrent render hooks cannot create duplicate apps.
+
+      const creation = (async () => {
+        let application;
+        try { application = await createApplication(id); }
+        catch (error) {
+          const current = getWindow(id);
+          if (current && !current.tabIds.length) workspace.closeWindow(id, { discardTabs: true });
+          throw error;
         }
-      } catch (error) {
-        closing.add(id);
-        try { await application.close?.(); } catch {}
-        closing.delete(id);
-        applications.delete(id);
-        const current = getWindow(id);
-        if (current && !current.tabIds.length) workspace.closeWindow(id, { discardTabs: true });
-        throw error;
-      }
-      await notify();
-      return application;
+        if (!application) throw new Error("A fábrica não criou a aplicação da janela.");
+        try {
+          api.registerWindow(id, application);
+          await application.render?.({ force: true });
+          if (detach) {
+            if (typeof application.detachWindow !== "function") throw new Error("A aplicação não oferece detachWindow().");
+            await application.detachWindow();
+          }
+          await notify();
+          return application;
+        } catch (error) {
+          closing.add(id);
+          try { await application.close?.(); } catch {}
+          closing.delete(id);
+          if (applications.get(id) === application) applications.delete(id);
+          const current = getWindow(id);
+          if (current && !current.tabIds.length) workspace.closeWindow(id, { discardTabs: true });
+          throw error;
+        }
+      })();
+      opening.set(id, creation);
+      try { return await creation; }
+      finally { if (opening.get(id) === creation) opening.delete(id); }
     },
     async ensureWindowApplications() {
       const opened = [];
@@ -148,7 +182,10 @@ export function createWorkspaceWindowCoordinator({
       }
     },
     async attachWindow(windowId) {
-      const application = applications.get(String(windowId));
+      const id = String(windowId);
+      const pending = opening.get(id);
+      if (pending) await pending;
+      const application = applications.get(id);
       if (!application || typeof application.attachWindow !== "function") return false;
       await application.attachWindow();
       await notify();
@@ -157,6 +194,12 @@ export function createWorkspaceWindowCoordinator({
     async mergeWindows(sourceWindowId, targetWindowId, { activateMoved = false } = {}) {
       const sourceId = String(sourceWindowId);
       const targetId = String(targetWindowId);
+      for (const id of [sourceId, targetId]) {
+        const pending = opening.get(id);
+        if (pending) {
+          try { await pending; } catch {}
+        }
+      }
       if (!workspace.mergeWindows(sourceId, targetId, { activateMoved })) return false;
       const sourceApp = applications.get(sourceId);
       applications.delete(sourceId);
@@ -171,6 +214,10 @@ export function createWorkspaceWindowCoordinator({
     },
     async closeWindow(windowId, { moveTabsTo = mainWindowId, discardTabs = false } = {}) {
       const id = String(windowId);
+      const pending = opening.get(id);
+      if (pending) {
+        try { await pending; } catch {}
+      }
       const window = getWindow(id);
       if (!window) return false;
       if (window.tabIds.length && moveTabsTo && moveTabsTo !== id && getWindow(moveTabsTo)) {

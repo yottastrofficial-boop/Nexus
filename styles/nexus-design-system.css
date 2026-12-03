@@ -1927,20 +1927,27 @@ html.nexus-design-system .nexus-library-custom-card-preview-value.is-placeholder
 }
 
 
-/* Portaled NEXUS editors use the same active theme tokens as the sheet. */
-html.nexus-design-system :is(.nexus-panel-window, .nexus-component-inspector, .nexus-behavior-editor) {
+/* Portaled windows own the surface; their editor contents stay transparent. */
+html.nexus-design-system .nexus-panel-window {
   color: var(--nexus-panel-text, var(--nexus-ui-text, #edf2f8));
   background: var(--nexus-panel-surface, var(--nexus-ui-surface, #202d3d));
   border-color: var(--nexus-panel-border, var(--nexus-ui-border, #40546b));
 }
-html.nexus-design-system :is(.nexus-panel-window) .nexus-settings-section {
+html.nexus-design-system :is(.nexus-component-inspector, .nexus-behavior-editor) {
+  color: var(--nexus-panel-text, var(--nexus-ui-text, #edf2f8));
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+html.nexus-design-system .nexus-panel-window .nexus-settings-section {
   color: var(--nexus-panel-text, #edf2f8);
   background: transparent;
 }
-html.nexus-design-system :is(.nexus-panel-window) .nexus-settings-section.active {
+html.nexus-design-system .nexus-panel-window .nexus-settings-section.active {
   color: var(--nexus-panel-text, #edf2f8);
-  background: var(--nexus-panel-card, #26384b);
-  border-color: var(--nexus-panel-highlight, var(--nexus-highlight-color, #78b7e8));
+  background: color-mix(in srgb, var(--nexus-panel-highlight, var(--nexus-highlight-color, #78b7e8)) 8%, transparent);
+  border-color: transparent;
+  box-shadow: inset 2px 0 var(--nexus-panel-highlight, var(--nexus-highlight-color, #78b7e8));
 }
 html.nexus-design-system :is(.nexus-panel-window) .nexus-settings-section :is(h3,h4,label) {
   color: inherit;
