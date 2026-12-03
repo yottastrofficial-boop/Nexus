@@ -58,7 +58,7 @@ assert.match(interactions, /addFlowButton=btn\("\+","add-flow","",\{componentId:
   "the add-flow control must carry its component identity explicitly");
 assert.match(nexus, /_nexusOpenPromise/,
   "concurrent public Library opens must share a single in-flight application render");
-assert.match(library, /runtime\.applications\.get\(this\._workspaceWindowId\) === this/,
+assert.match(library, /this\\._workspaceRuntime\\?\\.applications\\.get\\(this\\._workspaceWindowId\\) === this/,
   "closing an obsolete Library instance must not unregister its replacement");
 assert.match(library, /Detaching is triggered only by the explicit document-level drop handler/,
   "dragend alone must never detach a tab after cancellation");
