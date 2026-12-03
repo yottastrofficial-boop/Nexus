@@ -1,3 +1,7 @@
+## Preparação de distribuição — 1.0.0.181
+
+A candidata 1.0.0.181 reúne correções estruturais da ficha, Biblioteca e Workspace. A publicação estável exige checks automatizados, construção e confirmação do pacote, além da sincronização do manifesto pelo workflow oficial. A validação funcional no Foundry VTT 14.360 permanece manual e não é inferida pelo CI. O último checkpoint funcional confirmado permanece em 1.0.0.70.
+
 ## Preparação de distribuição — 1.0.0.180
 
 A revisão 1.0.0.180 corrige persistência do Inspector, foco/camadas, ciclo de vida da última guia, interação das abas e posição da pesquisa. CI, pacote e sincronização do manifesto são gates obrigatórios; a validação funcional no Foundry VTT 14.360 permanece manual. A versão estável continua 1.0.0.179 até a confirmação do pacote e da release pelo workflow oficial.
