@@ -1,3 +1,7 @@
+## Candidata — 1.0.0.182
+
+A revisão inicia a refatoração visual dos painéis flutuantes da ficha: redimensionamento nativo, limites mínimos via CSS e superfícies compartilhadas para cabeçalho, conteúdo, foco e responsividade. O conteúdo dos painéis e seus listeners são preservados. A publicação estável depende da aprovação dos testes, do pacote e do workflow oficial. A validação visual/interativa no Foundry VTT 14.360 permanece pendente.
+
 ## Versão publicada — 1.0.0.181
 
 A release consolida correções de concorrência e identidade no Workspace, ciclo de vida da Biblioteca, persistência do Inspector e operações em seleção múltipla. Os workflows oficiais validaram testes e pacote, confirmaram o asset da release e sincronizaram o manifesto estável. A validação visual/interativa no Foundry VTT 14.360 permanece pendente.
