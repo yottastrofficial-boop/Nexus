@@ -72,6 +72,14 @@ export function createWorkspaceWindowCoordinator({
       if (!id) id = workspace.createWindow({ title }).id;
       else if (!getWindow(id)) workspace.createWindow({ id, title });
 
+      // Check the in-flight operation before the registry: the factory may
+      // register its ApplicationV2 in the constructor before its first render ends.
+      const pending = opening.get(id);
+      if (pending) {
+        const application = await pending;
+        if (detach && typeof application?.detachWindow === "function") await application.detachWindow();
+        return application;
+      }
       const existing = applications.get(id);
       if (existing) {
         if (detach && typeof existing.detachWindow === "function") await existing.detachWindow();
@@ -79,12 +87,6 @@ export function createWorkspaceWindowCoordinator({
       }
       // ApplicationV2 creation is asynchronous. Share one in-flight promise per
       // logical window so concurrent render hooks cannot create duplicate apps.
-      const pending = opening.get(id);
-      if (pending) {
-        const application = await pending;
-        if (detach && typeof application?.detachWindow === "function") await application.detachWindow();
-        return application;
-      }
 
       const creation = (async () => {
         let application;
