@@ -496,3 +496,14 @@ assert.match(libraryApplication, /signal: uiController\.signal/);
 assert.match(libraryApplication, /if \(uiController\.signal\.aborted \|\| this\._libraryUiController !== uiController\) return;/,
   "A superseded asynchronous Library mount must stop before attaching handlers to a newer render.");
 console.log("NEXUS Library stale render cancellation contract: OK");
+
+assert.match(libraryApplication, /nexus-library-tab-select/, "The full tab selection surface must be a dedicated button.");
+assert.doesNotMatch(libraryApplication, /nexus-library-tab-label/, "The old text-only tab click target must be removed.");
+assert.match(libraryApplication, /item\\.append\\(selectTab, close\\)/, "The tab selector and close control must be independent siblings.");
+assert.match(libraryApplication, /selectTab\\.addEventListener\\("click"/, "The full tab selector must activate its tab.");
+assert.match(styles, /nexus-library-tab-select:focus-visible/, "Keyboard focus must be indicated on the actual tab selector.");
+assert.doesNotMatch(styles, /nexus-library-tab:focus-within/, "The wrapper must not draw a second, misaligned focus outline.");
+assert.match(styles, /nexus-library-tab-close[\\s\\S]*?border-radius:\\s*50%/, "The close target must be circular.");
+assert.match(designSystem, /nexus-settings-rail button:focus-visible/, "The General settings rail must have a bounded focus treatment.");
+assert.match(designSystem, /nexus-inspector-tabs button.active/, "The Properties tabs must use the shared segmented-control state.");
+assert.match(designSystem, /nexus-interaction-add-flow/, "The behavior add-flow action must have a stable visual hit area.");

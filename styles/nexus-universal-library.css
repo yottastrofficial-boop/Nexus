@@ -673,12 +673,12 @@ html.nexus-design-system .nexus-library-application .nexus-library-tab {
   background: transparent;
   white-space: nowrap;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-tab:has(.nexus-library-tab-label[aria-selected="true"]) {
+html.nexus-design-system .nexus-library-application .nexus-library-tab:has(.nexus-library-tab-select[aria-selected="true"]) {
   color: var(--nexus-panel-text, #edf0f6);
   background: var(--nexus-panel-surface, #202d3d);
   border-color: var(--nexus-panel-border, #40546b);
 }
-html.nexus-design-system .nexus-library-application .nexus-library-tab-label {
+html.nexus-design-system .nexus-library-application .nexus-library-tab-select {
   overflow: hidden;
   text-overflow: ellipsis;
   flex: 1;
@@ -948,7 +948,7 @@ html.nexus-design-system .nexus-library-application .nexus-library-panel-resizer
   }
 }
 
-html.nexus-design-system .nexus-library-application .nexus-library-tab-label {
+html.nexus-design-system .nexus-library-application .nexus-library-tab-select {
   flex: 1 1 auto;
   min-width: 0;
   padding: 0;
@@ -961,12 +961,12 @@ html.nexus-design-system .nexus-library-application .nexus-library-tab-label {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-tab-label:hover {
+html.nexus-design-system .nexus-library-application .nexus-library-tab-select:hover {
   background: transparent;
   color: var(--nexus-panel-text, #edf0f6);
 }
-html.nexus-design-system .nexus-library-application .nexus-library-tab:focus-within {
-  outline: 1px solid var(--nexus-accent, #79b8d8);
+html.nexus-design-system .nexus-library-application .nexus-library-tab-select:focus-visible {
+  outline: 2px solid var(--nexus-accent, #79b8d8);
   outline-offset: -2px;
 }
 
@@ -1127,12 +1127,12 @@ html.nexus-design-system .nexus-library-application .nexus-library-tabs .nexus-l
   background: transparent;
   color: var(--nexus-panel-muted, #a5b6c9);
 }
-html.nexus-design-system .nexus-library-application .nexus-library-tabs .nexus-library-tab:has(.nexus-library-tab-label[aria-selected="true"]) {
+html.nexus-design-system .nexus-library-application .nexus-library-tabs .nexus-library-tab:has(.nexus-library-tab-select[aria-selected="true"]) {
   background: var(--nexus-window-content, #182431);
   color: var(--nexus-panel-text, #edf0f6);
   box-shadow: inset 0 1px 0 var(--nexus-panel-border, #40546b);
 }
-html.nexus-design-system .nexus-library-application .nexus-library-tab-label {
+html.nexus-design-system .nexus-library-application .nexus-library-tab-select {
   display: block;
   border-radius: 0;
   min-width: 0;
@@ -4320,7 +4320,7 @@ html.nexus-design-system .nexus-library-application .nexus-library-folder-row > 
 html.nexus-design-system .nexus-library-application .nexus-library-breadcrumb { max-width: none !important; flex: 0 0 auto; overflow: visible !important; text-overflow: clip !important; }
 html.nexus-design-system .nexus-library-application .nexus-library-breadcrumb > span { overflow: visible !important; text-overflow: clip !important; white-space: nowrap; }
 
-html.nexus-design-system .nexus-library-application .nexus-library-tab[data-library-tab-group] .nexus-library-tab-label { border-bottom-color: var(--nexus-highlight-color, #78b7e8) !important; box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 55%, transparent); }
+html.nexus-design-system .nexus-library-application .nexus-library-tab[data-library-tab-group] .nexus-library-tab-select { border-bottom-color: var(--nexus-highlight-color, #78b7e8) !important; box-shadow: inset 0 -2px 0 color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 55%, transparent); }
 html.nexus-design-system .nexus-library-application .nexus-library-tab.is-dragging { opacity: .45; }
 @media(max-width:900px) {
   html.nexus-design-system .nexus-library-application .nexus-library-operation-footer { grid-template-columns: minmax(0, 1fr); align-items: stretch; }
@@ -4688,7 +4688,7 @@ html.nexus-design-system .nexus-library-application .nexus-library-tab {
   gap: 0;
   padding: 0;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-tab-label {
+html.nexus-design-system .nexus-library-application .nexus-library-tab-select {
   align-self: stretch;
   min-width: 0;
   min-height: 100%;
@@ -4699,8 +4699,8 @@ html.nexus-design-system .nexus-library-application .nexus-library-tab-label {
   color: inherit;
   box-shadow: none;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-tab-label:hover,
-html.nexus-design-system .nexus-library-application .nexus-library-tab-label[aria-selected="true"] {
+html.nexus-design-system .nexus-library-application .nexus-library-tab-select:hover,
+html.nexus-design-system .nexus-library-application .nexus-library-tab-select[aria-selected="true"] {
   background: transparent;
   color: inherit;
   box-shadow: none;
