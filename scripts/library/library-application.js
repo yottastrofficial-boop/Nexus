@@ -2860,33 +2860,40 @@ export function createLibraryApplicationClass({
       void render();
     }
 
-    async close(options = {}) {
-      if (this._workspaceSaveTimer) clearTimeout(this._workspaceSaveTimer);
-      this._workspaceSaveTimer = 0;
-      this._tabManager.setActiveState(this._state);
-      try { await this._workspaceSessionManager?.save?.(); }
-      catch (error) {
-        globalThis.ui?.notifications?.warn?.("Não foi possível salvar a sessão da Biblioteca: " + String(error?.message ?? error));
-      }
-      this._finishLibraryOperation(null);
-      this._closeLibraryContextMenu?.();
-      this._closeLibraryContextMenu = null;
-      this._explorer?.dispose?.();
-      this._explorer = null;
-      this._libraryUiController?.abort?.();
-      this._libraryUiController = null;
-      if (this._searchTimer) clearTimeout(this._searchTimer);
-      this._searchTimer = 0;
-      const closed = await super.close(options);
-      // An obsolete instance must not unregister a replacement that now owns
-      // the same logical window id.
-      if (this._workspaceRuntime?.applications.get(this._workspaceWindowId) === this) {
-        this._workspaceRuntime.applications.delete(this._workspaceWindowId);
-      }
-      if (globalThis.game?.nexus?.library?.application === this) {
-        globalThis.game.nexus.library.application = null;
-      }
-      return closed;
+    close(options = {}) {
+      if (this._nexusClosePromise) return this._nexusClosePromise;
+      const pending = Promise.resolve().then(async () => {
+        if (this._workspaceSaveTimer) clearTimeout(this._workspaceSaveTimer);
+        this._workspaceSaveTimer = 0;
+        this._tabManager.setActiveState(this._state);
+        try { await this._workspaceSessionManager?.save?.(); }
+        catch (error) {
+          globalThis.ui?.notifications?.warn?.("Não foi possível salvar a sessão da Biblioteca: " + String(error?.message ?? error));
+        }
+        this._finishLibraryOperation(null);
+        this._closeLibraryContextMenu?.();
+        this._closeLibraryContextMenu = null;
+        this._explorer?.dispose?.();
+        this._explorer = null;
+        this._libraryUiController?.abort?.();
+        this._libraryUiController = null;
+        if (this._searchTimer) clearTimeout(this._searchTimer);
+        this._searchTimer = 0;
+        const closed = await super.close(options);
+        // An obsolete instance must not unregister a replacement that now owns
+        // the same logical window id.
+        if (this._workspaceRuntime?.applications.get(this._workspaceWindowId) === this) {
+          this._workspaceRuntime.applications.delete(this._workspaceWindowId);
+        }
+        if (globalThis.game?.nexus?.library?.application === this) {
+          globalThis.game.nexus.library.application = null;
+        }
+        return closed;
+      });
+      this._nexusClosePromise = pending;
+      const cleanup = () => { if (this._nexusClosePromise === pending) delete this._nexusClosePromise; };
+      void pending.then(cleanup, cleanup);
+      return pending;
     }
   };
 }

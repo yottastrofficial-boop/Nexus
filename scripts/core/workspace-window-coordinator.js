@@ -75,7 +75,9 @@ export function createWorkspaceWindowCoordinator({
       applications.set(id, application);
       application.addEventListener?.("close", () => {
         if (closePromises.has(id)) return;
-        const pending = handleExternalClose(id, application);
+        const externalCleanup = handleExternalClose(id, application);
+        const applicationClose = application?._nexusClosePromise;
+        const pending = Promise.all([externalCleanup, applicationClose].filter(Boolean)).then(() => undefined);
         closePromises.set(id, pending);
         const cleanup = () => { if (closePromises.get(id) === pending) closePromises.delete(id); };
         void pending.then(cleanup, cleanup);

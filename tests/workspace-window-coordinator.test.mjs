@@ -328,3 +328,22 @@ test("waits for an external close to finish before recreating the same logical w
   assert.ok(target.renderCount > 0);
   assert.equal(creates, 3);
 });
+
+test("waits for the ApplicationV2 close promise as well as workspace cleanup", async () => {
+  const { workspace, coordinator } = setup();
+  workspace.createTab({ title: "A" });
+  const application = await coordinator.openWindow({ windowId: "window-1" });
+  let releaseClose;
+  const closeGate = new Promise(resolve => { releaseClose = resolve; });
+  application._nexusClosePromise = closeGate;
+  await application.close();
+  let settled = false;
+  const waiting = coordinator.waitForWindowClose("window-1").then(() => { settled = true; });
+  await Promise.resolve();
+  assert.equal(settled, false, "The replacement must not race the host ApplicationV2 teardown.");
+  releaseClose();
+  await waiting;
+  assert.equal(settled, true);
+  const replacement = await coordinator.openWindow({ windowId: "window-1" });
+  assert.notEqual(replacement, application);
+});
