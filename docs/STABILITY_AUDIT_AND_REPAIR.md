@@ -158,7 +158,17 @@ Roteiro mínimo:
 9. Repetir com diferentes temas e tamanhos de janela.
 10. Verificar console, dados persistidos e ausência de duplicação.
 
-## 7. Política de conclusão
+## 7. Validação automatizada da rodada atual
+
+Workflow `Validate and Release` no commit `a0803072`:
+- Sintaxe: 97/97 arquivos JavaScript aprovados.
+- Testes: 85/85 arquivos de teste aprovados.
+- Pacote `nexus.zip`: construído e validado.
+- Etapa de publicação: ignorada, pois a branch não é a `main`.
+
+Esta aprovação cobre a versão do código no commit indicado. A validação manual no Foundry V14.360 permanece pendente.
+
+## 8. Política de conclusão
 
 A atualização só pode ser considerada pronta quando:
 - não houver pendências críticas/altas conhecidas;
