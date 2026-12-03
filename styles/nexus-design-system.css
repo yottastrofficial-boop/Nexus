@@ -1957,3 +1957,23 @@ html.nexus-design-system :is(.nexus-panel-window) .nexus-settings-section :is(in
   background: var(--nexus-panel-input, #111b27);
   border-color: var(--nexus-panel-border, #40546b);
 }
+
+
+/* Selected Canvas components must keep a text color paired with the highlight
+   surface. Some legacy component rules set a darker child color with greater
+   specificity than the shared selection state above. */
+html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.is-selected,
+html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.is-selection-highlight,
+html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-group-surface.is-selected {
+  color: var(--nexus-component-highlights-text, var(--nexus-panel-text, #edf2f8)) !important;
+  background-color: var(--nexus-component-highlights-background, var(--nexus-panel-hover, #30465d)) !important;
+  border-color: var(--nexus-component-highlights-border, var(--nexus-highlight-color, #78b7e8)) !important;
+}
+html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.is-selected
+  :is(.nexus-component-content, .nexus-component-content *, .nexus-component-value, .nexus-component-label),
+html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.is-selection-highlight
+  :is(.nexus-component-content, .nexus-component-content *, .nexus-component-value, .nexus-component-label),
+html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-group-surface.is-selected
+  :is(p, span, strong, small, label, em, b) {
+  color: inherit !important;
+}
