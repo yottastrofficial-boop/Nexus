@@ -2859,6 +2859,9 @@ export function createLibraryApplicationClass({
       if (this._workspaceRuntime?.applications.get(this._workspaceWindowId) === this) {
         this._workspaceRuntime.applications.delete(this._workspaceWindowId);
       }
+      if (globalThis.game?.nexus?.library?.application === this) {
+        globalThis.game.nexus.library.application = null;
+      }
       return closed;
     }
   };
