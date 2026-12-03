@@ -23,7 +23,10 @@ export function createWorkspaceWindowCoordinator({
   const notify = async () => { await onWorkspaceChange?.(workspace.serializeSession?.()); };
   const getWindow = id => workspace.getWindows().find(window => window.id === String(id)) ?? null;
   const renderWindow = async id => {
-    const app = applications.get(String(id));
+    const key = String(id);
+    const pending = opening.get(key);
+    if (pending) await pending;
+    const app = applications.get(key);
     if (app && typeof app.render === "function") await app.render({ force: true });
     return app ?? null;
   };
@@ -179,7 +182,10 @@ export function createWorkspaceWindowCoordinator({
       }
     },
     async attachWindow(windowId) {
-      const application = applications.get(String(windowId));
+      const id = String(windowId);
+      const pending = opening.get(id);
+      if (pending) await pending;
+      const application = applications.get(id);
       if (!application || typeof application.attachWindow !== "function") return false;
       await application.attachWindow();
       await notify();
@@ -188,6 +194,12 @@ export function createWorkspaceWindowCoordinator({
     async mergeWindows(sourceWindowId, targetWindowId, { activateMoved = false } = {}) {
       const sourceId = String(sourceWindowId);
       const targetId = String(targetWindowId);
+      for (const id of [sourceId, targetId]) {
+        const pending = opening.get(id);
+        if (pending) {
+          try { await pending; } catch {}
+        }
+      }
       if (!workspace.mergeWindows(sourceId, targetId, { activateMoved })) return false;
       const sourceApp = applications.get(sourceId);
       applications.delete(sourceId);
