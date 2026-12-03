@@ -1,3 +1,7 @@
+## Preparação de publicação — 1.0.0.181
+
+A candidata consolida correções de concorrência e identidade no Workspace, ciclo de vida da Biblioteca, persistência do Inspector e operações em seleção múltipla. O workflow oficial valida testes e pacote e sincroniza o manifesto somente depois de confirmar o asset da release. A validação visual/interativa no Foundry VTT 14.360 permanece pendente.
+
 ## Preparação de publicação — 1.0.0.180
 
 A revisão corrige persistência do Inspector, foco/camadas dos painéis, ciclo de vida das guias da Biblioteca, área clicável das abas e posição da busca. Os manifests foram preparados para 1.0.0.180. A publicação estável depende da aprovação final do CI, integração na `main` e confirmação do asset pelo workflow oficial. A validação visual/interativa no Foundry VTT 14.360 permanece pendente.
