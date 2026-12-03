@@ -42,6 +42,8 @@ const nexus = readFileSync(new URL("../scripts/nexus-v1.0.0.js", import.meta.url
 
 assert.match(sheet, /targetId:\s*normalizedSelection\.length\s*===\s*0\s*\?\s*this\._componentEditorTargetId\s*:\s*undefined/,
   "sheet selection bridge must preserve the inspector target when visual selection is cleared");
+assert.match(sheet, /previousTargetIsValid = components\.some\(component => String\(component\?\.id \?\? ""\) === String\(previousInspectorTarget \?\? ""\)\)/,
+  "clearing visual selection must preserve only a component that still exists in the active layout");
 assert.match(sheet, /_syncScopedThemeSurfaces\(layout = this\._currentLayout \?\? DEFAULT_LAYOUT\)/,
   "the sheet must implement the scoped-theme synchronization method invoked by layout updates and Design System hooks");
 assert.match(sheet, /if\s*\(key\s*===\s*"library"\)[\s\S]*?_openUniversalLibrary/,
