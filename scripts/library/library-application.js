@@ -195,6 +195,9 @@ export function createLibraryApplicationClass({
         if (libraryNamespace) libraryNamespace.workspaceRuntime = runtime;
       }
       if (runtime?.workspace) {
+        runtime.adapters ??= new Map();
+        runtime.applications ??= new Map();
+        runtime.histories ??= new Map();
         runtime.defaultState ??= JSON.parse(JSON.stringify(this._state));
         runtime.handledTabDrags ??= new Set();
         if (!runtime.workspace.getWindows().some(window => window.id === this._workspaceWindowId)) {
