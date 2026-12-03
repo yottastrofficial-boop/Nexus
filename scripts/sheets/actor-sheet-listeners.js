@@ -188,8 +188,9 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
     };
     const openSheetLibraryContextMenu = (event, card, groupId = "") => {
       currentRoot._nexusSheetLibraryContextCleanup?.();
-      currentRoot._nexusSheetLibraryContextCleanup = showUniversalContextMenu(event, [
-        {
+      const actions = [];
+      if (card || groupId) {
+        actions.push({
           label: "Salvar na Biblioteca…",
           action: async () => {
             try {
@@ -208,12 +209,18 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
               globalThis.ui?.notifications?.warn?.("Não foi possível salvar na Biblioteca: " + String(error?.message ?? error));
             }
           }
-        },
-        { separator: true },
+        });
+        actions.push({ separator: true });
+      }
+      actions.push(
         { label: "Editar layout", action: () => sheet._setMode("config") },
         { label: "Personalizar aparência", action: () => sheet._setMode("appearance") },
+        { separator: true },
         { label: "Cancelar", action: () => {} }
-      ], { ariaLabel: "Ações contextuais da ficha" });
+      );
+      currentRoot._nexusSheetLibraryContextCleanup = showUniversalContextMenu(event, actions, {
+        ariaLabel: "Ações contextuais da ficha"
+      });
     };
     if (currentRoot && !currentRoot.dataset.nexusSheetLibraryContextMenuBound) {
       currentRoot.dataset.nexusSheetLibraryContextMenuBound = "true";
