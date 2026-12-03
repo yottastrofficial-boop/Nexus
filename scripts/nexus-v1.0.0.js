@@ -295,7 +295,8 @@ Hooks.once("init", () => {
     constructor(options = {}) {
       const current = game.nexus.library.application;
       const closedState = foundry.applications.api.ApplicationV2.RENDER_STATES?.CLOSED;
-      if (current && (current.rendered || current._nexusOpenPromise || current.state !== closedState)) {
+      const isClosed = closedState !== undefined && current?.state === closedState;
+      if (current && !isClosed) {
         current.setContext({});
         return current;
       }
