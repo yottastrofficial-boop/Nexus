@@ -1,3 +1,14 @@
+## 1.0.0.183 — Estabilização da Biblioteca, fluxos e Canvas
+
+- Normaliza o estado das visualizações da Biblioteca e protege filtros de compêndios contra estado ausente ou inválido.
+- Unifica a abertura da Biblioteca para reutilizar a mesma instância ApplicationV2 durante a renderização inicial.
+- Evita que controles internos das abas iniciem arraste acidental e preserva os comandos de criação/fechamento.
+- Reforça o contraste de componentes e grupos selecionados no Canvas usando os tokens do tema.
+- Amplia o menu contextual da ficha para oferecer acesso ao layout e à aparência no Canvas.
+- Adiciona tratamento visível de falhas na edição de fluxos e testes de regressão para criação de fluxos novos e existentes.
+- Registra a direção e os critérios para a futura consolidação dos sete menus flutuantes em Workspace e Inspector contextual, sem remover os painéis atuais.
+- CI e pacote validados. A verificação visual e funcional no Foundry VTT 14.360 permanece manual e ainda precisa ser realizada.
+
 ## 1.0.0.182 — Refatoração visual dos painéis flutuantes da ficha
 
 - Habilita redimensionamento nativo dos painéis ApplicationV2, preservando os módulos de conteúdo e seus listeners.
