@@ -7,7 +7,7 @@ export class NexusPanelWindow extends NexusPanelWindowBase {
   static DEFAULT_OPTIONS = foundry.utils.mergeObject(ApplicationV2.DEFAULT_OPTIONS, {
     classes: ["nexus", "nexus-panel-window"],
     position: { width: 400, height: 500 },
-    window: { frame: true, positioned: true, resizable: false, minimizable: true }
+    window: { frame: true, positioned: true, resizable: true, minimizable: true }
   }, { inplace: false });
 
   static PARTS = { main: { template: "systems/nexus/templates/actors/panel-window.hbs" } };
