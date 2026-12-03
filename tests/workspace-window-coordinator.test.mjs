@@ -278,7 +278,10 @@ test("blocks reopening a window while an external close is still relocating its 
     workspace,
     createApplication: async id => {
       const app = new FakeApplication(id);
-      if (id === "window-1") app.render = () => renderGate;
+      if (id === "window-1") {
+        let renderCount = 0;
+        app.render = () => ++renderCount === 1 ? app : renderGate;
+      }
       return app;
     }
   });
