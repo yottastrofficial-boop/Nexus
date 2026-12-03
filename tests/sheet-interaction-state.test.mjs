@@ -7,5 +7,15 @@ state.setSelection(["a","b"]);assert.equal(state.snapshot().inspectorTargetId,nu
 state.setSelection(["a"],{groupId:"g"});assert.equal(state.snapshot().selectedGroupId,"g");
 state.setActivePanel("component");assert.equal(state.snapshot().activePanelKey,"component");
 components.splice(0,1);state.reconcile();assert.deepEqual(state.snapshot().selectedIds,[]);assert.equal(state.snapshot().inspectorTargetId,null);
+
+state.setSelection(["b"]);
+state.setSelection([], { targetId: "b" });
+assert.deepEqual(state.snapshot().selectedIds, []);
+assert.equal(state.snapshot().inspectorTargetId, "b");
+state.reconcile();
+assert.equal(state.snapshot().inspectorTargetId, "b");
+components.splice(0, 1);
+state.reconcile();
+assert.equal(state.snapshot().inspectorTargetId, null);
 state.clear();assert.equal(state.snapshot().activePanelKey,null);
 console.log("Sheet interaction state contracts passed");
