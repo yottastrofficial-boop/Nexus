@@ -65,6 +65,26 @@ const escapeLibraryHtml = value => String(value ?? "").replace(/[&<>"']/g, chara
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
 })[character]);
 
+const normalizeLibraryViewState = (raw = {}, fallback = {}) => {
+  const source = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+  return {
+    query: String(source.query ?? fallback.query ?? ""),
+    smartView: String(source.smartView ?? fallback.smartView ?? "all"),
+    folder: String(source.folder ?? fallback.folder ?? ""),
+    collectionId: String(source.collectionId ?? fallback.collectionId ?? ""),
+    tag: String(source.tag ?? fallback.tag ?? "all"),
+    origin: String(source.origin ?? fallback.origin ?? "all"),
+    kind: String(source.kind ?? fallback.kind ?? "all"),
+    type: String(source.type ?? fallback.type ?? "all"),
+    compendiumIds: Array.isArray(source.compendiumIds) ? source.compendiumIds.filter(value => typeof value === "string") : [],
+    viewMode: source.viewMode === "list" || (!Object.hasOwn(source, "viewMode") && fallback.viewMode === "list") ? "list" : "grid",
+    cardSize: ["small", "medium", "large"].includes(source.cardSize) ? source.cardSize : "medium",
+    sortMode: String(source.sortMode ?? fallback.sortMode ?? "name-asc"),
+    collapsedFolderIds: Array.isArray(source.collapsedFolderIds) ? source.collapsedFolderIds.filter(value => typeof value === "string") : undefined,
+    selectedResourceKeys: Array.isArray(source.selectedResourceKeys) ? source.selectedResourceKeys.filter(value => typeof value === "string") : []
+  };
+};
+
 
 const getLibraryFolderPath = (preferences, folderId) => {
   const folders = normalizeLibraryPreferences(preferences).folders;
@@ -268,7 +288,7 @@ export function createLibraryApplicationClass({
         this._workspaceSessionManager = null;
         this._workspaceSessionRestorePromise = Promise.resolve(false);
       }
-      this._state = this._tabManager.getActiveState();
+      this._state = normalizeLibraryViewState(this._tabManager.getActiveState(), this._state);
       this._workspaceSaveTimer = 0;
       this._activeExplorerTabId = "";
       this._explorer = null;
@@ -306,7 +326,7 @@ export function createLibraryApplicationClass({
     async _onRender(context, options) {
       await this._workspaceSessionRestorePromise;
       if (this._workspaceRuntime) {
-        this._state = this._tabManager.getActiveState();
+        this._state = normalizeLibraryViewState(this._tabManager.getActiveState(), this._state);
         await this._workspaceRuntime.coordinator?.ensureWindowApplications?.();
       }
       await super._onRender(context, options);
@@ -399,7 +419,7 @@ export function createLibraryApplicationClass({
 
     async _mountExplorer() {
 
-      this._state = this._tabManager.getActiveState();
+      this._state = normalizeLibraryViewState(this._tabManager.getActiveState(), this._state);
       this._explorer?.dispose?.();
       this._explorer = null;
       this._activeExplorerTabId = "";
@@ -991,7 +1011,7 @@ export function createLibraryApplicationClass({
           });
           item.addEventListener("dragstart", event => {
             event.stopPropagation();
-            if (event.target?.closest?.(".nexus-library-tab-close")) { event.preventDefault(); return; }
+            if (event.target?.closest?.("button, input, select, textarea, a")) { event.preventDefault(); return; }
             event.dataTransfer?.setData("application/x-nexus-library-tab", tab.id);
             if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
             item.classList.add("is-dragging");
@@ -1059,7 +1079,7 @@ export function createLibraryApplicationClass({
             this._tabManager.setActiveState(this._state);
             const next = this._tabManager.activate(tab.id);
             if (!next) return;
-            this._state = next.state;
+            this._state = normalizeLibraryViewState(next.state, this._state);
             syncControlsFromState();
             refreshFolders(); refreshCollections(); refreshShortcuts();
             await render();
@@ -1067,6 +1087,7 @@ export function createLibraryApplicationClass({
           });
           const close = document.createElement("button");
           close.type = "button";
+          close.draggable = false;
           close.className = "nexus-library-tab-close";
           close.setAttribute("aria-label", "Fechar aba " + tab.title);
           close.title = "Fechar aba";
@@ -1079,7 +1100,7 @@ export function createLibraryApplicationClass({
               await this.close();
               return;
             }
-            this._state = next.state;
+            this._state = normalizeLibraryViewState(next.state, this._state);
             syncControlsFromState();
             refreshFolders(); refreshCollections(); refreshShortcuts();
             await render();
@@ -1168,7 +1189,7 @@ export function createLibraryApplicationClass({
         add.addEventListener("click", async () => {
           this._tabManager.setActiveState(this._state);
           const next = this._tabManager.create(this._state, getTabTitle(this._state));
-          this._state = next.state;
+          this._state = normalizeLibraryViewState(next.state, this._state);
           syncControlsFromState();
           refreshFolders(); refreshCollections(); refreshShortcuts();
           await render();
@@ -1202,6 +1223,7 @@ export function createLibraryApplicationClass({
         }
       };
       const syncControlsFromState = () => {
+        this._state = normalizeLibraryViewState(this._state, this._state);
         this._collapsedLibraryFolders = new Set(Array.isArray(this._state.collapsedFolderIds)
           ? this._state.collapsedFolderIds
           : normalizeLibraryPreferences(this._getPreferences()).collapsedFolders);
@@ -1221,7 +1243,7 @@ export function createLibraryApplicationClass({
         const searchClear = root.querySelector("[data-library-clear-search]");
         if (searchClear) searchClear.hidden = !String(this._state.query ?? "").trim();
         const compendiums = root.querySelector("[data-library-compendiums]");
-        if (compendiums) [...compendiums.options].forEach(option => { option.selected = this._state.compendiumIds.includes(option.value); });
+        if (compendiums) [...compendiums.options].forEach(option => { option.selected = (Array.isArray(this._state.compendiumIds) ? this._state.compendiumIds : []).includes(option.value); });
         root.querySelectorAll("[data-library-collection-view-mode]").forEach(button => {
           const active = button.dataset.libraryCollectionViewMode === this._state.viewMode;
           button.classList.toggle("active", active);
@@ -1322,7 +1344,7 @@ export function createLibraryApplicationClass({
       };
       const applyHistoryLocation = async (location, state = null) => {
         if (!location) return;
-        if (state && typeof state === "object") this._state = { ...state };
+        if (state && typeof state === "object") this._state = normalizeLibraryViewState(state, this._state);
         else {
           this._state.smartView = location.smartView;
           this._state.folder = location.folder;
@@ -1379,7 +1401,7 @@ export function createLibraryApplicationClass({
         } else if (event.key.toLowerCase() === "t") {
           this._tabManager.setActiveState(this._state);
           const next = this._tabManager.create(this._state, getTabTitle(this._state));
-          this._state = next.state;
+          this._state = normalizeLibraryViewState(next.state, this._state);
           syncControlsFromState();
           refreshFolders(); refreshCollections(); refreshShortcuts();
           await render();
@@ -2611,7 +2633,7 @@ export function createLibraryApplicationClass({
               this._tabManager.setActiveState(this._state);
               const tabState = { ...this._state, query: "" };
               const next = this._tabManager.create(tabState, action === "foundry-import" ? "Importação" : "Novo asset");
-              this._state = next.state;
+              this._state = normalizeLibraryViewState(next.state, this._state);
               syncControlsFromState();
               refreshFolders(); refreshCollections(); refreshShortcuts();
               await render();

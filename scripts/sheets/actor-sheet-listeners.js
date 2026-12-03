@@ -188,8 +188,9 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
     };
     const openSheetLibraryContextMenu = (event, card, groupId = "") => {
       currentRoot._nexusSheetLibraryContextCleanup?.();
-      currentRoot._nexusSheetLibraryContextCleanup = showUniversalContextMenu(event, [
-        {
+      const actions = [];
+      if (card || groupId) {
+        actions.push({
           label: "Salvar na Biblioteca…",
           action: async () => {
             try {
@@ -208,10 +209,18 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
               globalThis.ui?.notifications?.warn?.("Não foi possível salvar na Biblioteca: " + String(error?.message ?? error));
             }
           }
-        },
+        });
+        actions.push({ separator: true });
+      }
+      actions.push(
+        { label: "Editar layout", action: () => sheet._setMode("config") },
+        { label: "Personalizar aparência", action: () => sheet._setMode("appearance") },
         { separator: true },
         { label: "Cancelar", action: () => {} }
-      ], { ariaLabel: "Ações do componente da ficha" });
+      );
+      currentRoot._nexusSheetLibraryContextCleanup = showUniversalContextMenu(event, actions, {
+        ariaLabel: "Ações contextuais da ficha"
+      });
     };
     if (currentRoot && !currentRoot.dataset.nexusSheetLibraryContextMenuBound) {
       currentRoot.dataset.nexusSheetLibraryContextMenuBound = "true";
@@ -226,6 +235,11 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         if (group && currentRoot.contains(group)) {
           const groupId = String(group.dataset.groupId ?? group.dataset.group ?? group.dataset.id ?? "");
           if (groupId) openSheetLibraryContextMenu(event, null, groupId);
+          return;
+        }
+        const canvas = target?.closest(".nexus-canvas");
+        if (canvas && currentRoot.contains(canvas)) {
+          openSheetLibraryContextMenu(event, null);
         }
       });
     }
@@ -877,7 +891,12 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         const select=button.parentElement?.querySelector("[data-interaction-library-select]");
         button.dataset.templateId=select?.value??"";
       }
-      await persistInteractionEditor(button, button.dataset.interactionAction);
+      try {
+        await persistInteractionEditor(button, button.dataset.interactionAction);
+      } catch (error) {
+        console.error("NEXUS | Falha ao atualizar o fluxo de interação.", error);
+        ui.notifications?.warn?.("Não foi possível atualizar o fluxo. Consulte o console para detalhes.");
+      }
     });
     $(document).on(`input${inspectorNamespace}`, "[data-property-presentation-editor] [data-interaction-scope^='propertyPresentation']", event => {
       const control = event.currentTarget;

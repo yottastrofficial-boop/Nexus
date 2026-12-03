@@ -313,9 +313,14 @@ Hooks.once("init", () => {
       current.setContext(context);
       return current._nexusOpenPromise;
     }
-    const application = current?.rendered ? current : new LibraryApplication();
+    const closedState = foundry.applications.api.ApplicationV2.RENDER_STATES?.CLOSED;
+    const currentIsOpenOrOpening = Boolean(current && (closedState === undefined || current.state !== closedState));
+    const application = currentIsOpenOrOpening ? current : new LibraryApplication();
     application.setContext(context);
     game.nexus.library.application = application;
+
+    // Publish the in-flight promise synchronously so menu, sheet and settings
+    // launch paths converge on the same ApplicationV2 instance.
     const pending = Promise.resolve()
       .then(() => application.render({ force: true }))
       .then(() => {
