@@ -1,33 +1,14 @@
 # NEXUS RPG
 
-**Versão 1.0.0.181 (estável):** última release publicada e disponível no manifesto estável.
+**Versão estável: 1.0.0.182.** Esta é a última release publicada e disponível no manifesto estável.
 
-**Versão 1.0.0.182:** candidata em revisão; ainda não publicada no canal estável.
+**Versão candidata: 1.0.0.183.** Reúne a estabilização da Biblioteca, dos fluxos de interação, do contraste e dos menus contextuais do Canvas, além da documentação preparatória para a futura consolidação dos menus laterais.
 
-**Versão candidata 1.0.0.182:** refatoração visual inicial dos painéis flutuantes da ficha. A publicação estável depende da aprovação do CI e do workflow oficial.  
 **Compatibilidade-alvo:** Foundry VTT 14, build 360.
 
-A versão candidata 1.0.0.182 habilita redimensionamento dos painéis flutuantes e introduz uma camada visual compartilhada, preservando o conteúdo e os listeners existentes. Os testes automatizados passaram, o pacote foi construído e confirmado como asset da release, e o manifesto estável foi sincronizado pelo workflow oficial.
+**Validação:** a integração está na `main`. A validação automatizada da candidata 1.0.0.183 está sendo executada; a verificação visual e funcional no cliente Foundry VTT 14.360 permanece manual e ainda não foi concluída.
 
-**Validação:** testes automatizados e pacote estão em validação nesta candidata. A validação visual e funcional no cliente Foundry VTT 14.360 ainda precisa ser executada; portanto, esta atualização não declara esse checkpoint manual como concluído.
-
-**Instalação:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. O manifesto estável permanece na última versão publicada até que o workflow confirme o pacote 1.0.0.182.
-
-
-
-<p align="center">
-  <strong>Uma base modular para fichas de RPG no Foundry Virtual Tabletop.</strong><br>
-  Projeto em desenvolvimento · Versão candidata 1.0.0.182 · Foundry VTT 14
-</p>
-
-<p align="center">
-  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.0.0.181-6750A4">
-  <img alt="Foundry VTT" src="https://img.shields.io/badge/Foundry%20VTT-v14-orange">
-  <img alt="Idioma" src="https://img.shields.io/badge/idioma-pt--BR-009739">
-  <img alt="Status" src="https://img.shields.io/badge/status-em%20desenvolvimento-blue">
-</p>
-
-A versão candidata em revisão é a **1.0.0.182**; a versão estável continua sendo a última publicada e sincronizada com `manifest.json`. A validação visual/funcional no Foundry VTT 14.360 permanece manual; o último checkpoint funcional confirmado continua em 1.0.0.70. O manifesto mantém `verified: 14.360`; a build 14.371 já está disponível, mas ainda não foi validada neste projeto.
+**Instalação:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. Ele permanece na versão 1.0.0.182 até que o workflow confirme o pacote 1.0.0.183 e publique o asset `nexus.zip`.
 
 O **NEXUS** é um projeto de RPG que também busca oferecer uma experiência flexível de criação e utilização de fichas. Este repositório contém a implementação do sistema para **Foundry VTT**, com foco atual em uma ficha Canvas modular, componentes configuráveis e uma biblioteca de elementos.
 
