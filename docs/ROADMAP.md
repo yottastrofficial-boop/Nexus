@@ -1,11 +1,11 @@
-## 1.0.0.181 — Estabilização da ficha, Biblioteca e Workspace (candidata)
+## 1.0.0.181 — Estabilização da ficha, Biblioteca e Workspace (publicada)
 
 - Serializa operações concorrentes de abertura, renderização, fechamento e transferência de janelas.
 - Protege a identidade das aplicações e dos adaptadores por janela lógica.
 - Corrige operações do Inspector em seleção múltipla e preserva o alvo persistente válido.
 - Reforça feedback e validação dos editores de interação.
 - Adiciona testes de regressão para concorrência, fechamento, transferência e estado do Inspector.
-- CI e pacote precisam passar no HEAD integrado; validação visual/funcional no Foundry VTT 14.360 permanece manual.
+- CI e pacote foram aprovados no HEAD integrado, e a release/manifesto foram publicados pelo workflow oficial. A validação visual/funcional no Foundry VTT 14.360 permanece manual.
 
 ## 1.0.0.180 — Inspector, foco e ciclo de vida da Biblioteca (candidata)
 
