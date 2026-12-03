@@ -297,3 +297,34 @@ test("blocks reopening a window while an external close is still relocating its 
   assert.equal(workspace.getWindows().some(window => window.id === secondary.id), false);
   assert.equal(coordinator.getApplication("window-1"), mainApp);
 });
+
+
+test("waits for an external close to finish before recreating the same logical window", async () => {
+  const workspace = createWorkspaceManager();
+  const sourceTab = workspace.createTab({ title: "Origem" });
+  const fallback = workspace.createWindow({ title: "Destino" });
+  workspace.createTab({ windowId: fallback.id, title: "Destino" });
+  let creates = 0;
+  let releaseRender;
+  const renderGate = new Promise(resolve => { releaseRender = resolve; });
+  const coordinator = createWorkspaceWindowCoordinator({
+    workspace,
+    createApplication: async id => {
+      creates += 1;
+      return new FakeApplication(id);
+    }
+  });
+  const source = await coordinator.openWindow({ windowId: "window-1" });
+  const target = await coordinator.openWindow({ windowId: fallback.id });
+  target.render = () => renderGate;
+  await source.close();
+  const reopening = coordinator.openWindow({ windowId: "window-1" });
+  releaseRender();
+  const replacement = await reopening;
+  assert.notEqual(replacement, source);
+  assert.equal(coordinator.getApplication("window-1"), replacement);
+  assert.equal(workspace.getWindows().some(window => window.id === "window-1"), true);
+  assert.equal(workspace.getTab(sourceTab.id).windowId, fallback.id);
+  assert.ok(target.renderCount > 0);
+  assert.equal(creates, 3);
+});

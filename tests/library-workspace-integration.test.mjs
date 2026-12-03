@@ -40,3 +40,12 @@ test("Explorer exposes keyboard shortcuts for selecting and clearing visible res
   assert.match(catalog, /event\.key === "Escape"/);
   assert.match(catalog, /selection\.selectAll\(currentResources\.map\(resourceKey\)\)/);
 });
+
+
+test("Library repairs empty windows and serializes reopen after ApplicationV2 close", () => {
+  assert.match(application, /ensureInitialTab/);
+  assert.match(application, /ensureWindowApplications/);
+  assert.match(coordinator, /waitForWindowClose/);
+  assert.match(coordinator, /closePromises/);
+  assert.match(bootstrap, /waitForWindowClose/);
+});

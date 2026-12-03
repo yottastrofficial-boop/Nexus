@@ -308,33 +308,37 @@ Hooks.once("init", () => {
   };
   game.nexus.library.MenuApplication = LibraryMenuApplication;
   game.nexus.library.open = (context = {}) => {
-    const current = game.nexus.library.application;
-    if (current?._nexusOpenPromise) {
-      current.setContext(context);
-      return current._nexusOpenPromise;
-    }
-    const closedState = foundry.applications.api.ApplicationV2.RENDER_STATES?.CLOSED;
-    const currentIsOpenOrOpening = Boolean(current && (closedState === undefined || current.state !== closedState));
-    const application = currentIsOpenOrOpening ? current : new LibraryApplication();
-    application.setContext(context);
-    game.nexus.library.application = application;
-
-    // Publish the in-flight promise synchronously so menu, sheet and settings
-    // launch paths converge on the same ApplicationV2 instance.
-    const pending = Promise.resolve()
-      .then(() => application.render({ force: true }))
-      .then(() => {
-        application.bringToFront?.();
+    const namespace = game.nexus.library;
+    namespace._nexusPendingLibraryContext = context;
+    if (namespace._nexusLibraryOpenPromise) {
+      return namespace._nexusLibraryOpenPromise.then(application => {
+        application.setContext(namespace._nexusPendingLibraryContext ?? context);
         return application;
       });
+    }
+    let application = null;
     let tracked;
-    tracked = pending.finally(() => {
-      if (application._nexusOpenPromise === tracked) delete application._nexusOpenPromise;
-      if (!application.rendered && game.nexus.library.application === application) {
-        game.nexus.library.application = null;
-      }
-    });
-    application._nexusOpenPromise = tracked;
+    tracked = Promise.resolve()
+      .then(async () => {
+        await namespace.workspaceRuntime?.coordinator?.waitForWindowClose?.("library-window");
+        const current = namespace.application;
+        const states = foundry.applications.api.ApplicationV2.RENDER_STATES ?? {};
+        const currentIsReusable = Boolean(current && current.state !== states.CLOSED && current.state !== states.CLOSING);
+        application = currentIsReusable ? current : new LibraryApplication();
+        application.setContext(namespace._nexusPendingLibraryContext ?? context);
+        namespace.application = application;
+        application._nexusOpenPromise = tracked;
+        await application.render({ force: true });
+        application.bringToFront?.();
+        return application;
+      })
+      .finally(() => {
+        if (application?._nexusOpenPromise === tracked) delete application._nexusOpenPromise;
+        if (application && !application.rendered && namespace.application === application) namespace.application = null;
+        if (namespace._nexusLibraryOpenPromise === tracked) delete namespace._nexusLibraryOpenPromise;
+        delete namespace._nexusPendingLibraryContext;
+      });
+    namespace._nexusLibraryOpenPromise = tracked;
     return tracked;
   };
   if (typeof game.settings?.registerMenu === "function" && !game.settings.menus?.has?.("nexus.universalLibrary")) {
