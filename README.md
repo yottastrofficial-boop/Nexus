@@ -5,7 +5,7 @@
 
 A versão 1.0.0.181 consolida correções de concorrência e ciclo de vida das janelas da Biblioteca, persistência do Inspector, operações em seleção múltipla e feedback dos editores de interação. Os testes automatizados passaram, o pacote foi construído e confirmado como asset da release, e o manifesto estável foi sincronizado pelo workflow oficial.
 
-**Validação:** os testes automatizados e a construção do pacote foram aprovados na branch de trabalho. A validação visual e funcional no cliente Foundry VTT 14.360 ainda precisa ser executada; portanto, esta atualização não declara esse checkpoint manual como concluído.
+**Validação:** os testes automatizados foram aprovados na PR e novamente na main; o pacote e o asset da release foram verificados pelo workflow oficial. A validação visual e funcional no cliente Foundry VTT 14.360 ainda precisa ser executada; portanto, esta atualização não declara esse checkpoint manual como concluído.
 
 **Instalação:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. O manifesto já está sincronizado com a versão publicada 1.0.0.181.
 
