@@ -1,6 +1,6 @@
 # NEXUS RPG
 
-Versão 1.0.0.183 é a versão estável publicada e disponível no manifesto estável.
+Versão 1.0.0.184 está em preparação na branch `feature/ui-library-sheet-stability-184`. A versão estável publicada e disponível no manifesto continua sendo 1.0.0.183.
 
 A versão 1.0.0.183 reúne a estabilização da Biblioteca, dos fluxos de interação, do contraste e dos menus contextuais do Canvas, além da documentação preparatória para a futura consolidação dos menus laterais.
 

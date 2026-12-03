@@ -288,6 +288,7 @@ export function createLibraryApplicationClass({
         this._workspaceSessionManager = null;
         this._workspaceSessionRestorePromise = Promise.resolve(false);
       }
+      this._tabManager.ensureInitialTab?.(this._state);
       this._state = normalizeLibraryViewState(this._tabManager.getActiveState(), this._state);
       this._workspaceSaveTimer = 0;
       this._activeExplorerTabId = "";
@@ -325,6 +326,7 @@ export function createLibraryApplicationClass({
 
     async _onRender(context, options) {
       await this._workspaceSessionRestorePromise;
+      this._tabManager.ensureInitialTab?.(this._state);
       if (this._workspaceRuntime) {
         this._state = normalizeLibraryViewState(this._tabManager.getActiveState(), this._state);
         await this._workspaceRuntime.coordinator?.ensureWindowApplications?.();
@@ -1011,7 +1013,7 @@ export function createLibraryApplicationClass({
           });
           item.addEventListener("dragstart", event => {
             event.stopPropagation();
-            if (event.target?.closest?.("button, input, select, textarea, a")) { event.preventDefault(); return; }
+            if (event.target?.closest?.(".nexus-library-tab-close, input, select, textarea, a")) { event.preventDefault(); return; }
             event.dataTransfer?.setData("application/x-nexus-library-tab", tab.id);
             if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
             item.classList.add("is-dragging");
@@ -1067,15 +1069,15 @@ export function createLibraryApplicationClass({
             else this._tabManager.groupTabs(sourceId, tab.id);
             renderTabs();
           });
-          const label = document.createElement("button");
-          label.type = "button";
-          label.className = "nexus-library-tab-label";
-          label.setAttribute("role", "tab");
-          label.setAttribute("aria-selected", String(tab.active));
-          label.tabIndex = tab.active ? 0 : -1;
-          label.title = tab.title;
-          label.textContent = tab.title;
-          label.addEventListener("click", async () => {
+          const selectTab = document.createElement("button");
+          selectTab.type = "button";
+          selectTab.className = "nexus-library-tab-select";
+          selectTab.setAttribute("role", "tab");
+          selectTab.setAttribute("aria-selected", String(tab.active));
+          selectTab.tabIndex = tab.active ? 0 : -1;
+          selectTab.title = tab.title;
+          selectTab.textContent = tab.title;
+          selectTab.addEventListener("click", async () => {
             this._tabManager.setActiveState(this._state);
             const next = this._tabManager.activate(tab.id);
             if (!next) return;
@@ -1106,7 +1108,7 @@ export function createLibraryApplicationClass({
             await render();
             tabStrip.querySelector('[aria-selected="true"]')?.focus();
           });
-          item.append(label, close);
+          item.append(selectTab, close);
           item.addEventListener("contextmenu", event => {
             event.preventDefault();
             const runtime = this._workspaceRuntime;
@@ -2858,33 +2860,40 @@ export function createLibraryApplicationClass({
       void render();
     }
 
-    async close(options = {}) {
-      if (this._workspaceSaveTimer) clearTimeout(this._workspaceSaveTimer);
-      this._workspaceSaveTimer = 0;
-      this._tabManager.setActiveState(this._state);
-      try { await this._workspaceSessionManager?.save?.(); }
-      catch (error) {
-        globalThis.ui?.notifications?.warn?.("Não foi possível salvar a sessão da Biblioteca: " + String(error?.message ?? error));
-      }
-      this._finishLibraryOperation(null);
-      this._closeLibraryContextMenu?.();
-      this._closeLibraryContextMenu = null;
-      this._explorer?.dispose?.();
-      this._explorer = null;
-      this._libraryUiController?.abort?.();
-      this._libraryUiController = null;
-      if (this._searchTimer) clearTimeout(this._searchTimer);
-      this._searchTimer = 0;
-      const closed = await super.close(options);
-      // An obsolete instance must not unregister a replacement that now owns
-      // the same logical window id.
-      if (this._workspaceRuntime?.applications.get(this._workspaceWindowId) === this) {
-        this._workspaceRuntime.applications.delete(this._workspaceWindowId);
-      }
-      if (globalThis.game?.nexus?.library?.application === this) {
-        globalThis.game.nexus.library.application = null;
-      }
-      return closed;
+    close(options = {}) {
+      if (this._nexusClosePromise) return this._nexusClosePromise;
+      const pending = Promise.resolve().then(async () => {
+        if (this._workspaceSaveTimer) clearTimeout(this._workspaceSaveTimer);
+        this._workspaceSaveTimer = 0;
+        this._tabManager.setActiveState(this._state);
+        try { await this._workspaceSessionManager?.save?.(); }
+        catch (error) {
+          globalThis.ui?.notifications?.warn?.("Não foi possível salvar a sessão da Biblioteca: " + String(error?.message ?? error));
+        }
+        this._finishLibraryOperation(null);
+        this._closeLibraryContextMenu?.();
+        this._closeLibraryContextMenu = null;
+        this._explorer?.dispose?.();
+        this._explorer = null;
+        this._libraryUiController?.abort?.();
+        this._libraryUiController = null;
+        if (this._searchTimer) clearTimeout(this._searchTimer);
+        this._searchTimer = 0;
+        const closed = await super.close(options);
+        // An obsolete instance must not unregister a replacement that now owns
+        // the same logical window id.
+        if (this._workspaceRuntime?.applications.get(this._workspaceWindowId) === this) {
+          this._workspaceRuntime.applications.delete(this._workspaceWindowId);
+        }
+        if (globalThis.game?.nexus?.library?.application === this) {
+          globalThis.game.nexus.library.application = null;
+        }
+        return closed;
+      });
+      this._nexusClosePromise = pending;
+      const cleanup = () => { if (this._nexusClosePromise === pending) delete this._nexusClosePromise; };
+      void pending.then(cleanup, cleanup);
+      return pending;
     }
   };
 }

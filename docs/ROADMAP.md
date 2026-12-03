@@ -1,3 +1,19 @@
+## 1.0.0.184 — Estabilização estrutural da Biblioteca e do Editor (em preparação)
+
+- Recupera uma aba válida ao reabrir a Biblioteca após fechar sua última aba.
+- Elimina janelas destacadas vazias restauradas de sessões antigas e serializa o fechamento completo da ApplicationV2.
+- Expande a área clicável das abas, separa o X circular e revisa o foco/seleção.
+- Reorganiza Geral, Propriedades e o botão de criação de fluxo.
+- Testes automatizados e validação visual no Foundry VTT 14.360 ainda pendentes.
+
+## 1.0.0.184 — Estabilização estrutural da Biblioteca e do Editor (em preparação)
+
+- Recupera uma aba válida ao reabrir a Biblioteca após fechar sua última aba.
+- Elimina janelas destacadas vazias restauradas de sessões antigas e serializa o fechamento completo da ApplicationV2.
+- Expande a área clicável das abas, separa o X circular e revisa o foco/seleção.
+- Reorganiza Geral, Propriedades e o botão de criação de fluxo.
+- Testes automatizados e validação visual no Foundry VTT 14.360 ainda pendentes.
+
 ## 1.0.0.183 — Estabilização da Biblioteca, fluxos e Canvas (publicada)
 
 - Normaliza estados da Biblioteca, protege filtros de compêndios e unifica a abertura da janela ApplicationV2.

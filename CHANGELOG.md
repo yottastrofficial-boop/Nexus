@@ -1,3 +1,14 @@
+## 1.0.0.184 — Estabilização estrutural da Biblioteca e do Editor de Fichas
+
+- Corrige a recuperação da Biblioteca após o fechamento da última aba, recriando uma aba válida antes da próxima renderização.
+- Remove registros de janelas destacadas vazias durante a restauração de sessões.
+- Serializa a reabertura da mesma janela enquanto a limpeza do Workspace e o fechamento real da ApplicationV2 ainda estão em andamento.
+- Expande a superfície de seleção das abas para ocupar toda a área disponível, mantendo o botão circular de fechamento independente.
+- Reorganiza visualmente os menus Geral e Propriedades com estados de foco delimitados e controles consistentes.
+- Padroniza o botão de criação de fluxo de comportamento e sua área de interação.
+- Adiciona testes de regressão para recuperação de abas, janelas vazias, fechamento concorrente e contratos visuais.
+- Em validação na branch de atualização. O manifesto estável permanece na 1.0.0.183 até a integração na main, CI, empacotamento e publicação oficial.
+
 ## 1.0.0.183 — Estabilização da Biblioteca, fluxos e Canvas
 
 - Normaliza o estado das visualizações da Biblioteca e protege filtros de compêndios contra estado ausente ou inválido.

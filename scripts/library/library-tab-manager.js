@@ -41,18 +41,25 @@ export function createLibraryTabManager(initialState = {}, {
     workspace.createWindow({ id: windowId, title: "Biblioteca" });
   }
   const histories = sharedHistories ?? new Map();
-  if (!workspace.getTabs(windowId).length) {
+  const ensureInitialTab = (state = initialState, title = "Biblioteca") => {
+    const existing = workspace.getTabs(windowId);
+    if (existing.length) {
+      const current = workspace.getActiveTab(windowId);
+      return current ?? workspace.activateTab(existing[0].id);
+    }
     const initial = workspace.createTab({
       windowId,
       type: "library",
-      title: "Biblioteca",
-      state: clone(initialState)
+      title: String(title || "Biblioteca"),
+      state: clone(state)
     });
     histories.set(initial.id, {
-      entries: [{ location: normalizeLocation(initialState), state: clone(initialState) }],
+      entries: [{ location: normalizeLocation(state), state: clone(state) }],
       index: 0
     });
-  }
+    return initial;
+  };
+  ensureInitialTab();
   for (const tab of workspace.getTabs()) {
     if (!histories.has(tab.id)) {
       const state = workspace.getTabState(tab.id) ?? {};
@@ -84,6 +91,7 @@ export function createLibraryTabManager(initialState = {}, {
 
   return {
     getWorkspaceManager: () => workspace,
+    ensureInitialTab,
     getActive: active,
     getTabs: list,
     getActiveState: () => workspace.getActiveState(windowId) ?? {},
@@ -275,17 +283,16 @@ export function createLibraryTabManager(initialState = {}, {
         throw new Error("A sessão da Biblioteca possui formato inválido ou incompatível.");
       }
       workspace.restoreSession(snapshot.workspace);
+      // Empty detached windows are stale session records, not valid Library workspaces.
+      for (const window of workspace.getWindows()) {
+        if (window.id !== windowId && !window.tabIds.length) {
+          workspace.closeWindow(window.id, { discardTabs: true });
+        }
+      }
       if (!workspace.getWindows().some(window => window.id === windowId)) {
         workspace.createWindow({ id: windowId, title: "Biblioteca" });
       }
-      if (!workspace.getTabs(windowId).length) {
-        workspace.createTab({
-          windowId,
-          type: "library",
-          title: "Biblioteca",
-          state: clone(initialState)
-        });
-      }
+      ensureInitialTab(initialState);
       workspace.activateWindow(windowId);
       histories.clear();
       const savedHistories = snapshot.histories && typeof snapshot.histories === "object" ? snapshot.histories : {};

@@ -20,6 +20,7 @@ export function createWorkspaceWindowCoordinator({
   const applications = new Map();
   const opening = new Map();
   const closing = new Set();
+  const closePromises = new Map();
   const notify = async () => { await onWorkspaceChange?.(workspace.serializeSession?.()); };
   const getWindow = id => workspace.getWindows().find(window => window.id === String(id)) ?? null;
   const renderWindow = async id => {
@@ -72,14 +73,25 @@ export function createWorkspaceWindowCoordinator({
         throw new Error("Já existe uma aplicação ativa para esta janela do Workspace.");
       }
       applications.set(id, application);
-      application.addEventListener?.("close", () => { void handleExternalClose(id, application); }, { once: true });
+      application.addEventListener?.("close", () => {
+        if (closePromises.has(id)) return;
+        const externalCleanup = handleExternalClose(id, application);
+        const applicationClose = application?._nexusClosePromise;
+        const pending = Promise.all([externalCleanup, applicationClose].filter(Boolean)).then(() => undefined);
+        closePromises.set(id, pending);
+        const cleanup = () => { if (closePromises.get(id) === pending) closePromises.delete(id); };
+        void pending.then(cleanup, cleanup);
+      }, { once: true });
       return application;
     },
     async openWindow({ windowId = "", title = "NEXUS", detach = false } = {}) {
       let id = String(windowId ?? "").trim();
       if (!id) id = workspace.createWindow({ title }).id;
-      else if (!getWindow(id)) workspace.createWindow({ id, title });
+      const pendingClose = closePromises.get(id);
+      if (pendingClose) await pendingClose;
       if (closing.has(id)) throw new Error("A janela está sendo encerrada; tente novamente.");
+      if (!getWindow(id)) workspace.createWindow({ id, title });
+      if (!getWindow(id)?.tabIds.length) ensureWindowTab?.(id);
 
       // Check the in-flight operation before the registry: the factory may
       // register its ApplicationV2 in the constructor before its first render ends.
@@ -132,11 +144,23 @@ export function createWorkspaceWindowCoordinator({
     async ensureWindowApplications() {
       const opened = [];
       for (const window of workspace.getWindows()) {
-        if (!applications.has(window.id) && window.tabIds.length) {
-          opened.push(await api.openWindow({ windowId: window.id, title: window.title }));
+        if (!window.tabIds.length && !closing.has(window.id)) ensureWindowTab?.(window.id);
+        const current = getWindow(window.id);
+        if (!current) continue;
+        const registered = applications.get(current.id);
+        const closedState = registered?.constructor?.RENDER_STATES?.CLOSED;
+        if (registered && closedState !== undefined && registered.state === closedState) applications.delete(current.id);
+        if (!applications.has(current.id) && current.tabIds.length) {
+          opened.push(await api.openWindow({ windowId: current.id, title: current.title }));
         }
       }
       return opened;
+    },
+    async waitForWindowClose(windowId) {
+      const id = String(windowId);
+      const pending = closePromises.get(id);
+      if (pending) await pending;
+      return !closing.has(id);
     },
     async moveTab(tabId, targetWindowId, targetIndex) {
       const tab = workspace.getTab(tabId);
@@ -214,28 +238,40 @@ export function createWorkspaceWindowCoordinator({
     },
     async closeWindow(windowId, { moveTabsTo = mainWindowId, discardTabs = false } = {}) {
       const id = String(windowId);
-      const pending = opening.get(id);
-      if (pending) {
-        try { await pending; } catch {}
+      const pendingOpen = opening.get(id);
+      if (pendingOpen) {
+        try { await pendingOpen; } catch {}
       }
-      const window = getWindow(id);
-      if (!window) return false;
-      if (window.tabIds.length && moveTabsTo && moveTabsTo !== id && getWindow(moveTabsTo)) {
-        for (const tabId of [...window.tabIds]) workspace.moveTab(tabId, moveTabsTo);
-        await api.ensureWindowApplications();
-        await renderWindow(moveTabsTo);
-      } else if (window.tabIds.length && discardTabs !== true) {
-        return false;
+      const pendingClose = closePromises.get(id);
+      if (pendingClose) {
+        await pendingClose;
+        return !getWindow(id);
       }
-      const application = applications.get(id);
-      applications.delete(id);
-      if (application) {
+      const operation = (async () => {
         closing.add(id);
-        try { await application.close?.(); } finally { closing.delete(id); }
-      }
-      const closed = workspace.closeWindow(id, { discardTabs: true });
-      await notify();
-      return closed;
+        try {
+          const window = getWindow(id);
+          if (!window) return false;
+          if (window.tabIds.length && moveTabsTo && moveTabsTo !== id && getWindow(moveTabsTo)) {
+            for (const tabId of [...window.tabIds]) workspace.moveTab(tabId, moveTabsTo);
+            await api.ensureWindowApplications();
+            await renderWindow(moveTabsTo);
+          } else if (window.tabIds.length && discardTabs !== true) {
+            return false;
+          }
+          const application = applications.get(id);
+          applications.delete(id);
+          if (application) await application.close?.();
+          const closed = workspace.closeWindow(id, { discardTabs: true });
+          await notify();
+          return closed;
+        } finally {
+          closing.delete(id);
+        }
+      })();
+      closePromises.set(id, operation);
+      try { return await operation; }
+      finally { if (closePromises.get(id) === operation) closePromises.delete(id); }
     }
   };
   return api;

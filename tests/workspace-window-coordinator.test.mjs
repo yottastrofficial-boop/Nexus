@@ -267,7 +267,7 @@ test("tab transfer waits for a pending target render before refreshing that wind
 });
 
 
-test("blocks reopening a window while an external close is still relocating its tabs", async () => {
+test("waits for external window cleanup before reopening the same logical window", async () => {
   const workspace = createWorkspaceManager();
   workspace.createTab({ title: "Main" });
   const secondary = workspace.createWindow({ title: "Destacada" });
@@ -276,6 +276,9 @@ test("blocks reopening a window while an external close is still relocating its 
   const renderGate = new Promise(resolve => { releaseRender = resolve; });
   const coordinator = createWorkspaceWindowCoordinator({
     workspace,
+    ensureWindowTab: windowId => {
+      if (!workspace.getTabs(windowId).length) workspace.createTab({ windowId, title: "Biblioteca" });
+    },
     createApplication: async id => {
       const app = new FakeApplication(id);
       if (id === "window-1") {
@@ -289,11 +292,63 @@ test("blocks reopening a window while an external close is still relocating its 
   const secondaryApp = await coordinator.openWindow({ windowId: secondary.id });
   const closeEvent = secondaryApp.close();
   await Promise.resolve();
-  await assert.rejects(coordinator.openWindow({ windowId: secondary.id }), /janela está sendo encerrada/);
+  const reopening = coordinator.openWindow({ windowId: secondary.id });
   releaseRender();
   await closeEvent;
-  await new Promise(resolve => setImmediate(resolve));
+  const replacement = await reopening;
+  assert.notEqual(replacement, secondaryApp);
   assert.equal(workspace.getTab(tab.id).windowId, "window-1");
-  assert.equal(workspace.getWindows().some(window => window.id === secondary.id), false);
+  assert.equal(workspace.getTabs(secondary.id).length, 1);
   assert.equal(coordinator.getApplication("window-1"), mainApp);
+  assert.equal(coordinator.getApplication(secondary.id), replacement);
+});
+
+
+test("waits for an external close to finish before recreating the same logical window", async () => {
+  const workspace = createWorkspaceManager();
+  const sourceTab = workspace.createTab({ title: "Origem" });
+  const fallback = workspace.createWindow({ title: "Destino" });
+  workspace.createTab({ windowId: fallback.id, title: "Destino" });
+  let creates = 0;
+  let releaseRender;
+  const renderGate = new Promise(resolve => { releaseRender = resolve; });
+  const coordinator = createWorkspaceWindowCoordinator({
+    workspace,
+    createApplication: async id => {
+      creates += 1;
+      return new FakeApplication(id);
+    }
+  });
+  const source = await coordinator.openWindow({ windowId: "window-1" });
+  const target = await coordinator.openWindow({ windowId: fallback.id });
+  target.render = () => renderGate;
+  await source.close();
+  const reopening = coordinator.openWindow({ windowId: "window-1" });
+  releaseRender();
+  const replacement = await reopening;
+  assert.notEqual(replacement, source);
+  assert.equal(coordinator.getApplication("window-1"), replacement);
+  assert.equal(workspace.getWindows().some(window => window.id === "window-1"), true);
+  assert.equal(workspace.getTab(sourceTab.id).windowId, fallback.id);
+  assert.ok(target.renderCount > 0);
+  assert.equal(creates, 3);
+});
+
+test("waits for the ApplicationV2 close promise as well as workspace cleanup", async () => {
+  const { workspace, coordinator } = setup();
+  workspace.createTab({ title: "A" });
+  const application = await coordinator.openWindow({ windowId: "window-1" });
+  let releaseClose;
+  const closeGate = new Promise(resolve => { releaseClose = resolve; });
+  application._nexusClosePromise = closeGate;
+  await application.close();
+  let settled = false;
+  const waiting = coordinator.waitForWindowClose("window-1").then(() => { settled = true; });
+  await Promise.resolve();
+  assert.equal(settled, false, "The replacement must not race the host ApplicationV2 teardown.");
+  releaseClose();
+  await waiting;
+  assert.equal(settled, true);
+  const replacement = await coordinator.openWindow({ windowId: "window-1" });
+  assert.notEqual(replacement, application);
 });

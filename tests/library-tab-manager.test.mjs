@@ -150,3 +150,28 @@ test("duplicar uma guia preserva histórico sem compartilhar o estado mutável",
   manager.activate(source.id);
   assert.equal(manager.getActiveState().query, "sword");
 });
+
+
+test("reopening after closing the last tab recreates one usable initial tab", () => {
+  const manager = createLibraryTabManager({ folder: "initial" });
+  const original = manager.getActive();
+  manager.close(original.id);
+  assert.equal(manager.getTabs().length, 0);
+  const reopened = manager.ensureInitialTab({ folder: "reopened" });
+  assert.ok(reopened?.id);
+  assert.equal(manager.getTabs().length, 1);
+  assert.equal(manager.getActiveState().folder, "reopened");
+  assert.equal(manager.ensureInitialTab({ folder: "ignored" }).id, reopened.id);
+  assert.equal(manager.getTabs().length, 1);
+});
+
+test("restoring a session discards empty detached windows and repairs the main tab", () => {
+  const manager = createLibraryTabManager({ folder: "main" });
+  const workspace = manager.getWorkspaceManager();
+  workspace.createWindow({ id: "empty-detached", title: "Janela vazia" });
+  const snapshot = manager.serializeSession();
+  manager.restoreSession(snapshot);
+  assert.equal(workspace.getWindows().some(window => window.id === "empty-detached"), false);
+  assert.ok(manager.getTabs().length >= 1);
+  assert.ok(workspace.getWindows().every(window => window.tabIds.length > 0));
+});

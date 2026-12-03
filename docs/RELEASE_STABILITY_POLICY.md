@@ -1,3 +1,7 @@
+## Preparação de atualização — 1.0.0.184
+
+A revisão estrutural está em desenvolvimento na branch `feature/ui-library-sheet-stability-184`. O `system.json` identifica o build em preparação; o `manifest.json` permanece intencionalmente na versão estável 1.0.0.183. O manifesto só será atualizado pelo workflow oficial depois da integração na `main`, validação automatizada, construção do pacote, confirmação do asset `nexus.zip` e publicação da release. A validação visual/funcional no Foundry VTT 14.360 continua sendo manual e não será declarada concluída apenas com CI.
+
 ## Estado de distribuição — 1.0.0.183 (publicada)
 
 A versão 1.0.0.183 integra as correções da Biblioteca, fluxos e Canvas. Release: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.183. CI, pacote `nexus.zip`, release oficial e manifesto estável foram confirmados pelo workflow. A validação visual/funcional no Foundry VTT 14.360 permanece manual; o último checkpoint funcional confirmado continua em 1.0.0.70.
