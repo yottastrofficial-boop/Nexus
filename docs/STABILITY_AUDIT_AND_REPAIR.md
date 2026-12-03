@@ -52,6 +52,8 @@ A comparação deve distinguir regressão introduzida recentemente de comportame
 **Correção aplicada nesta branch:**
 - Reutilização do adaptador existente por janela.
 - Inicialização defensiva dos mapas de runtime.
+- Abertura pública da Biblioteca serializada por promessa única; chamadas concorrentes compartilham a mesma abertura.
+- Referência singleton removida somente quando a própria instância proprietária fecha; menu não reutiliza instância já fechada.
 - Registro da aplicação condicionado à ausência de outra instância proprietária.
 - Limpeza do mapa de aplicações condicionada à identidade (`registered === this`).
 
