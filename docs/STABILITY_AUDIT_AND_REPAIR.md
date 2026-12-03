@@ -43,6 +43,8 @@ A comparação do método `_setSelection()` em `actor-sheet-v1.0.0.js` revelou u
 
 **Conclusão:** não é necessário reverter o estado de interação atual. É necessário preservar o contrato da versão corrigida e impedir que listeners, atualizações ou integração da Biblioteca o contornem.
 
+**Achado adicional nos listeners atuais:** três operações do inspetor (salvar valores de recursos, redefinir configuração de componente e redefinir estilo/conteúdo) escolhiam o primeiro ID da seleção quando não havia um alvo único. Em seleção múltipla isso podia aplicar uma alteração a um componente arbitrário. As três operações agora usam `getInspectorComponentId()`, que aceita somente seleção única ou alvo persistente válido; seleção múltipla não escolhe um componente implicitamente. A regressão está protegida por teste estático.
+
 ### 3.1 Workspace — criação concorrente e identidade das janelas
 
 **Achado:** `createWorkspaceWindowCoordinator()` não mantinha uma promessa única por janela durante a criação assíncrona da ApplicationV2. Chamadas concorrentes podiam passar pela verificação de ausência antes que a primeira aplicação terminasse de ser criada. O registro também permitia substituir uma aplicação ativa sem validar a identidade.
@@ -160,9 +162,9 @@ Roteiro mínimo:
 
 ## 7. Validação automatizada da rodada atual
 
-Workflow `Validate and Release` no commit `7bb9164c`:
+Workflow `Validate and Release` no commit `55c596a4`:
 - Sintaxe: 97/97 arquivos JavaScript aprovados.
-- Testes: 85/85 arquivos de teste aprovados.
+- Testes: 85/85 arquivos de teste aprovados, incluindo os contratos de seleção única/múltipla do inspetor.
 - Pacote `nexus.zip`: construído e validado.
 - Testes adicionais confirmam que transferências aguardam a renderização inicial da janela de destino e que a mesma janela não pode ser reaberta enquanto o fechamento externo ainda está movendo suas guias.
 - Etapa de publicação: ignorada, pois a branch não é a `main`.
