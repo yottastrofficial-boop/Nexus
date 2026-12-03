@@ -1,3 +1,16 @@
+## 1.0.0.181 — Estabilização da ficha, Biblioteca e Workspace
+
+- Serializa a criação, renderização e fechamento de janelas do Workspace para impedir instâncias concorrentes e eventos tardios sobre aplicações substitutas.
+- Reutiliza adaptadores por janela lógica e protege a limpeza do runtime pela identidade da aplicação proprietária.
+- Serializa a abertura pública da Biblioteca e evita reutilizar instâncias fechadas.
+- Evita destacamento acidental de abas quando o arraste é cancelado; somente um drop intencional fora da aplicação solicita destacamento.
+- Corrige a resolução do alvo do Inspector: operações de edição não escolhem arbitrariamente o primeiro componente de uma seleção múltipla.
+- Valida o alvo de persistência dos fluxos de interação e informa quando o componente ou comando não pode ser aplicado.
+- Preserva o alvo persistente do Inspector somente enquanto o componente ainda existe no layout ativo.
+- Ajusta as superfícies dos inspetores para integrar Propriedades e Comportamento ao Design System.
+- Adiciona regressões automatizadas para concorrência, identidade de janelas, fechamento, transferência de abas e estado do Inspector.
+- CI e pacote validados. A inspeção visual e os testes interativos no Foundry VTT 14.360 continuam pendentes e não são inferidos a partir dos testes automatizados.
+
 ## 1.0.0.180 — Correções do Inspector e Biblioteca
 
 - Mantém o alvo do Inspector ao interagir com áreas externas à seleção visual, sem apagar o componente atualmente inspecionado.
