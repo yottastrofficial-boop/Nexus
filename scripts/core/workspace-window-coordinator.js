@@ -33,23 +33,28 @@ export function createWorkspaceWindowCoordinator({
     // or relocate the tabs owned by a newer application for the same window.
     if (closedApplication && applications.get(windowId) !== closedApplication) return;
     if (closing.has(windowId)) return;
-    const window = getWindow(windowId);
-    if (!window) return;
-    const fallback = workspace.getWindows().find(item => item.id !== windowId)?.id ?? "";
-    if (fallback) {
-      for (const tabId of [...window.tabIds]) workspace.moveTab(tabId, fallback);
-      await api.ensureWindowApplications();
-      await renderWindow(fallback);
-    } else {
-      // Keep the last logical window and its tabs alive so reopening the host
-      // application can reconnect to the same in-memory workspace.
-      applications.delete(windowId);
+    closing.add(windowId);
+    try {
+      const window = getWindow(windowId);
+      if (!window) return;
+      const fallback = workspace.getWindows().find(item => item.id !== windowId)?.id ?? "";
+      if (fallback) {
+        for (const tabId of [...window.tabIds]) workspace.moveTab(tabId, fallback);
+        await api.ensureWindowApplications();
+        await renderWindow(fallback);
+      } else {
+        // Keep the last logical window and its tabs alive so reopening the host
+        // application can reconnect to the same in-memory workspace.
+        if (!closedApplication || applications.get(windowId) === closedApplication) applications.delete(windowId);
+        await notify();
+        return;
+      }
+      workspace.closeWindow(windowId, { discardTabs: true });
+      if (!closedApplication || applications.get(windowId) === closedApplication) applications.delete(windowId);
       await notify();
-      return;
+    } finally {
+      closing.delete(windowId);
     }
-    workspace.closeWindow(windowId, { discardTabs: true });
-    applications.delete(windowId);
-    await notify();
   };
 
   const api = {
@@ -71,6 +76,7 @@ export function createWorkspaceWindowCoordinator({
       let id = String(windowId ?? "").trim();
       if (!id) id = workspace.createWindow({ title }).id;
       else if (!getWindow(id)) workspace.createWindow({ id, title });
+      if (closing.has(id)) throw new Error("A janela está sendo encerrada; tente novamente.");
 
       // Check the in-flight operation before the registry: the factory may
       // register its ApplicationV2 in the constructor before its first render ends.
