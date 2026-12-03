@@ -33,6 +33,16 @@ A comparação deve distinguir regressão introduzida recentemente de comportame
 
 ## 3. Achados e correções iniciais
 
+### 3.0 Comparação histórica da ficha — seleção e alvo do inspetor
+
+A comparação do método `_setSelection()` em `actor-sheet-v1.0.0.js` revelou uma regressão concreta:
+- Nas referências 1.0.0.70 e 1.0.0.89, limpar a seleção visual não limpava o último `_componentEditorTargetId`.
+- Na 1.0.0.171, com a introdução de `createSheetInteractionState()`, o método passou a chamar `setSelection()` sem `targetId` quando a seleção ficava vazia e depois atribuía `null` ao alvo do inspetor.
+- Isso fazia a ficha perder o componente em edição ao limpar a seleção visual, apesar de a intenção de separar seleção e alvo de inspetor exigir que o alvo persistisse.
+- A base 1.0.0.180 já contém uma correção explícita que restaura o alvo anterior quando a seleção fica vazia. Os testes `actor-sheet-editor-regressions.mjs` e `sheet-interaction-state.test.mjs` cobrem esse contrato.
+
+**Conclusão:** não é necessário reverter o estado de interação atual. É necessário preservar o contrato da versão corrigida e impedir que listeners, atualizações ou integração da Biblioteca o contornem.
+
 ### 3.1 Workspace — criação concorrente e identidade das janelas
 
 **Achado:** `createWorkspaceWindowCoordinator()` não mantinha uma promessa única por janela durante a criação assíncrona da ApplicationV2. Chamadas concorrentes podiam passar pela verificação de ausência antes que a primeira aplicação terminasse de ser criada. O registro também permitia substituir uma aplicação ativa sem validar a identidade.
@@ -42,6 +52,7 @@ A comparação deve distinguir regressão introduzida recentemente de comportame
 - Chamadas concorrentes aguardam a mesma criação.
 - O registro rejeita uma segunda aplicação diferente para uma janela que já possui proprietária.
 - Eventos de fechamento carregam a identidade da aplicação; fechamento tardio de uma instância antiga não pode remover a aplicação nova.
+- Fechamento de janela aguarda uma criação pendente; durante fechamento externo, nova abertura da mesma janela é bloqueada para evitar concorrência com o ciclo de encerramento.
 
 **Ainda precisa validar:** abertura simultânea por diferentes pontos de entrada, recuperação após falha de renderização, fechamento externo e recriação da janela.
 
