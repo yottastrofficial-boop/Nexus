@@ -2,7 +2,7 @@
 
 Versão 1.0.0.182 é a versão estável publicada e disponível no manifesto estável.
 
-**Versão candidata: 1.0.0.183.** Reúne a estabilização da Biblioteca, dos fluxos de interação, do contraste e dos menus contextuais do Canvas, além da documentação preparatória para a futura consolidação dos menus laterais.
+Versão 1.0.0.183 é a candidata atual. Ela reúne a estabilização da Biblioteca, dos fluxos de interação, do contraste e dos menus contextuais do Canvas, além da documentação preparatória para a futura consolidação dos menus laterais.
 
 **Compatibilidade-alvo:** Foundry VTT 14, build 360.
 
