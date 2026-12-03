@@ -474,14 +474,14 @@ export function renderInteractionEditor(container,component,components=[],librar
  const flowbar=el("div","nexus-interaction-flowbar"),tabs=el("nav","nexus-interaction-flow-tabs");tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label","Fluxos");
  for(const flow of flows){const tab=el("button","nexus-interaction-flow-tab",flow.name||"Novo fluxo");tab.type="button";tab.dataset.interactionFlowTab=flow.id;tab.setAttribute("role","tab");tab.setAttribute("aria-selected",String(flow.id===activeId));tab.classList.toggle("active",flow.id===activeId);tabs.append(tab);}
  const flowTools=el("div","nexus-interaction-flow-tools");
- const addFlowButton=btn("+","add-flow","");addFlowButton.title="Adicionar fluxo";addFlowButton.setAttribute("aria-label","Adicionar fluxo");flowTools.append(addFlowButton);
+ const addFlowButton=btn("+","add-flow","",{componentId:String(component.id??"")});addFlowButton.title="Adicionar fluxo";addFlowButton.setAttribute("aria-label","Adicionar fluxo");flowTools.append(addFlowButton);
  if(activeId){
   const activeFlow=flows.find(item=>item.id===activeId);
   const enabled=control("checkbox",activeFlow?.enabled!==false,[],"Ativar fluxo");enabled.dataset.interactionScope="flow";enabled.dataset.interactionField="enabled";enabled.dataset.interactionId=activeId;enabled.dataset.componentId=String(component.id??"");
   const enabledLabel=el("label","nexus-interaction-flow-enabled");enabledLabel.append(enabled,el("span","","Ativo"));flowTools.append(enabledLabel);
   flowTools.append(iconBtn("Editar nome do fluxo","fa-pen","edit-flow-name",activeId),iconBtn("Salvar na biblioteca","fa-bookmark","save-flow",activeId),iconBtn("Duplicar fluxo","fa-copy","duplicate-flow",activeId),iconBtn("Excluir fluxo","fa-trash","remove-flow",activeId));
  }
- if(library.length){const select=control("select","",[["","Fluxo salvo…"],...library.map(x=>[x.id,x.name])],"Selecionar fluxo salvo");select.dataset.interactionLibrarySelect="";flowTools.append(select,btn("Inserir","add-library-flow",""));}
+ if(library.length){const select=control("select","",[["","Fluxo salvo…"],...library.map(x=>[x.id,x.name])],"Selecionar fluxo salvo");select.dataset.interactionLibrarySelect="";flowTools.append(select,btn("Inserir","add-library-flow","",{componentId:String(component.id??"")}));}
  flowbar.append(tabs,flowTools);container.append(flowbar);
  if(!flows.length){const empty=el("div","nexus-interaction-empty-state");empty.append(el("strong","","Nenhum fluxo configurado"));container.append(empty);return;}
  const panels=el("div","nexus-interaction-flows");
