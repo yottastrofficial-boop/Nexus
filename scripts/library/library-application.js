@@ -805,6 +805,33 @@ export function createLibraryApplicationClass({
       const appRoot = root.closest(".nexus-library-application") ?? root;
       const nativeHeader = this.window?.header ?? appRoot.querySelector(".window-header");
       const tabStrip = root.querySelector("[data-library-tabs]");
+      const ownerDocument = root.ownerDocument ?? globalThis.document;
+      const isOutsideLibraryWindow = event => {
+        const bounds = appRoot.getBoundingClientRect?.();
+        return Boolean(bounds && (event.clientX < bounds.left || event.clientX > bounds.right ||
+          event.clientY < bounds.top || event.clientY > bounds.bottom));
+      };
+      // Accept a deliberate tear-off drop on the document background. A cancelled
+      // drag (Escape/pointer cancellation) does not produce this drop event.
+      ownerDocument?.addEventListener("dragover", event => {
+        if (!Array.from(event.dataTransfer?.types ?? []).includes("application/x-nexus-library-tab")) return;
+        if (!isOutsideLibraryWindow(event) || event.target?.closest?.(".nexus-library-application")) return;
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+      }, { signal: uiController.signal });
+      ownerDocument?.addEventListener("drop", event => {
+        const sourceId = event.dataTransfer?.getData("application/x-nexus-library-tab");
+        const runtime = this._workspaceRuntime;
+        const sourceTab = sourceId ? runtime?.workspace?.getTab(sourceId) : null;
+        if (!sourceTab || sourceTab.windowId !== this._workspaceWindowId ||
+            !isOutsideLibraryWindow(event) || event.target?.closest?.(".nexus-library-application")) return;
+        event.preventDefault();
+        event.stopPropagation();
+        runtime.handledTabDrags?.add(sourceId);
+        void runtime.coordinator?.detachTab(sourceId, { title: sourceTab.title, detach: false }).catch(error =>
+          globalThis.ui?.notifications?.warn?.("Não foi possível abrir a guia em uma nova janela do Foundry: " + String(error?.message ?? error))
+        );
+      }, { signal: uiController.signal });
       if (nativeHeader && tabStrip && !nativeHeader.contains(tabStrip)) {
         nativeHeader.classList.add("nexus-library-native-header");
         tabStrip.classList.add("nexus-library-native-tabs");
@@ -972,22 +999,9 @@ export function createLibraryApplicationClass({
           item.addEventListener("dragend", event => {
             event.stopPropagation();
             item.classList.remove("is-dragging");
-            const runtime = this._workspaceRuntime;
-            if (runtime?.handledTabDrags?.delete(tab.id)) return;
-            // O navegador reporta dropEffect=none também em cancelamentos; só um
-            // gesto concluído com coordenadas válidas pode destacar a guia.
-            const hasCoordinates = Number.isFinite(event.clientX) && Number.isFinite(event.clientY) &&
-              (event.clientX !== 0 || event.clientY !== 0);
-            const bounds = this.element?.getBoundingClientRect?.();
-            const outside = hasCoordinates && bounds && (event.clientX < bounds.left || event.clientX > bounds.right ||
-              event.clientY < bounds.top || event.clientY > bounds.bottom);
-            if (outside && runtime?.coordinator) {
-              // Dragging a tab out of the Library creates an internal Foundry
-              // application window. Browser/native Pop-Out is an explicit action.
-              void runtime.coordinator.detachTab(tab.id, { title: tab.title, detach: false }).catch(error =>
-                globalThis.ui?.notifications?.warn?.("Não foi possível abrir a guia em uma nova janela do Foundry: " + String(error?.message ?? error))
-              );
-            }
+            // Detach is triggered only by the explicit document-level drop handler.
+            // dragend alone also fires for Escape/cancel and must never create a window.
+            this._workspaceRuntime?.handledTabDrags?.delete(tab.id);
           });
           item.addEventListener("dragover", event => {
             const types = Array.from(event.dataTransfer?.types ?? []);
