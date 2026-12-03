@@ -60,7 +60,7 @@ assert.match(nexus, /_nexusOpenPromise/,
   "concurrent public Library opens must share a single in-flight application render");
 assert.match(library, /this\._workspaceRuntime\?\.applications\.get\(this\._workspaceWindowId\) === this/,
   "closing an obsolete Library instance must not unregister its replacement");
-assert.match(library, /Detaching is triggered only by the explicit document-level drop handler/,
+assert.match(library, /dragend alone also fires for Escape\/cancel and must never create a window/,
   "dragend alone must never detach a tab after cancellation");
 assert.match(workspaceCoordinator, /const pending = opening\.get\(id\)/,
   "closing a workspace window must await any in-flight application creation");
