@@ -77,7 +77,7 @@ const normalizeLibraryViewState = (raw = {}, fallback = {}) => {
     kind: String(source.kind ?? fallback.kind ?? "all"),
     type: String(source.type ?? fallback.type ?? "all"),
     compendiumIds: Array.isArray(source.compendiumIds) ? source.compendiumIds.filter(value => typeof value === "string") : [],
-    viewMode: source.viewMode === "list" ? "list" : "grid",
+    viewMode: source.viewMode === "list" || (!Object.hasOwn(source, "viewMode") && fallback.viewMode === "list") ? "list" : "grid",
     cardSize: ["small", "medium", "large"].includes(source.cardSize) ? source.cardSize : "medium",
     sortMode: String(source.sortMode ?? fallback.sortMode ?? "name-asc"),
     collapsedFolderIds: Array.isArray(source.collapsedFolderIds) ? source.collapsedFolderIds.filter(value => typeof value === "string") : undefined,
