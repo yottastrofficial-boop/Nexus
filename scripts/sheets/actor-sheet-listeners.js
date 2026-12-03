@@ -546,7 +546,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       await serializeActorPropertyWrite(sheet.actor, async () => {
       const pendingTimer = pendingResourceValueSaves.get(input);
       if (pendingTimer) { clearTimeout(pendingTimer); pendingResourceValueSaves.delete(input); }
-      const id = sheet._componentEditorTargetId ?? [...(sheet._selectedIds ?? [])][0];
+      const id = getInspectorComponentId();
       if (!id) return;
       const layouts = await sheet._readLayouts(), active = sheet._activeLayoutId();
       const component = layouts[active]?.components?.find(item => item.id === id);
@@ -1238,7 +1238,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       sheet._captureHistory(); delete component[key]; await sheet._writeLayouts(layouts, active); sheet.render({ force: true });
     });
     html.find("[data-component-reset]").on("click", async event => {
-      const id=[...(sheet._selectedIds??[])][0]; if(!id)return;
+      const id = getInspectorComponentId(); if (!id) return;
       const kind=event.currentTarget.dataset.componentReset;
       const layouts=await sheet._readLayouts(), active=sheet._activeLayoutId(), layout=layouts[active];
       const component=layout?.components?.find(item=>item.id===id); if(!component)return;
