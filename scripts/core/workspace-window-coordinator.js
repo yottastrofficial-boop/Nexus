@@ -196,6 +196,10 @@ export function createWorkspaceWindowCoordinator({
     },
     async closeWindow(windowId, { moveTabsTo = mainWindowId, discardTabs = false } = {}) {
       const id = String(windowId);
+      const pending = opening.get(id);
+      if (pending) {
+        try { await pending; } catch {}
+      }
       const window = getWindow(id);
       if (!window) return false;
       if (window.tabIds.length && moveTabsTo && moveTabsTo !== id && getWindow(moveTabsTo)) {
