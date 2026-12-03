@@ -1,6 +1,6 @@
-## Preparação de distribuição — 1.0.0.183
+## Estado de distribuição — 1.0.0.183 (publicada)
 
-A versão 1.0.0.183 integra as correções da Biblioteca, fluxos e Canvas. A publicação estável depende de CI aprovado, construção do pacote, confirmação do asset `nexus.zip` e publicação pelo workflow oficial. O manifesto permanece em 1.0.0.182 até esses gates. A validação visual/funcional no Foundry VTT 14.360 permanece manual; o último checkpoint funcional confirmado continua em 1.0.0.70.
+A versão 1.0.0.183 integra as correções da Biblioteca, fluxos e Canvas. Release: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.183. CI, pacote `nexus.zip`, release oficial e manifesto estável foram confirmados pelo workflow. A validação visual/funcional no Foundry VTT 14.360 permanece manual; o último checkpoint funcional confirmado continua em 1.0.0.70.
 
 ## Revisão de interface — 1.0.0.182
 
