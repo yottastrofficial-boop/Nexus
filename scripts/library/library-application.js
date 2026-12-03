@@ -200,13 +200,15 @@ export function createLibraryApplicationClass({
         if (!runtime.workspace.getWindows().some(window => window.id === this._workspaceWindowId)) {
           runtime.workspace.createWindow({ id: this._workspaceWindowId, title: "Biblioteca" });
         }
-        this._tabManager = createLibraryTabManager(this._state, {
+        this._tabManager = runtime.adapters.get(this._workspaceWindowId) ?? createLibraryTabManager(this._state, {
           workspaceManager: runtime.workspace,
           windowId: this._workspaceWindowId,
           sharedHistories: runtime.histories,
           createId: () => globalThis.foundry?.utils?.randomID?.(8) ?? "library-tab-" + Date.now()
         });
-        runtime.adapters.set(this._workspaceWindowId, this._tabManager);
+        if (!runtime.adapters.has(this._workspaceWindowId)) {
+          runtime.adapters.set(this._workspaceWindowId, this._tabManager);
+        }
         if (!runtime.sessionManager && typeof workspaceApi?.createSessionManager === "function") {
           try {
             runtime.sessionManager = workspaceApi.createSessionManager(this._tabManager, { workspaceId: "library" });
@@ -246,8 +248,12 @@ export function createLibraryApplicationClass({
             onWorkspaceChange: async () => runtime.sessionManager?.save?.()
           });
         }
-        runtime.applications.set(this._workspaceWindowId, this);
+        const registeredApplication = runtime.applications.get(this._workspaceWindowId);
+        if (registeredApplication && registeredApplication !== this) {
+          throw new Error("Já existe uma aplicação ativa da Biblioteca para esta janela.");
+        }
         runtime.coordinator?.registerWindow(this._workspaceWindowId, this);
+        runtime.applications.set(this._workspaceWindowId, this);
         this._workspaceRuntime = runtime;
         this._workspaceSessionManager = runtime.sessionManager;
         this._workspaceSessionRestorePromise = runtime.restorePromise;
@@ -2831,7 +2837,11 @@ export function createLibraryApplicationClass({
       if (this._searchTimer) clearTimeout(this._searchTimer);
       this._searchTimer = 0;
       const closed = await super.close(options);
-      this._workspaceRuntime?.applications.delete(this._workspaceWindowId);
+      // An obsolete instance must not unregister a replacement that now owns
+      // the same logical window id.
+      if (this._workspaceRuntime?.applications.get(this._workspaceWindowId) === this) {
+        this._workspaceRuntime.applications.delete(this._workspaceWindowId);
+      }
       return closed;
     }
   };
