@@ -1,3 +1,11 @@
+## 1.0.0.183 — Estabilização da Biblioteca, fluxos e Canvas (candidata)
+
+- Normaliza estados da Biblioteca, protege filtros de compêndios e unifica a abertura da janela ApplicationV2.
+- Corrige a interação dos controles de abas, reforça o contraste do Canvas e amplia o menu contextual.
+- Adiciona testes de regressão para a criação de fluxos de interação.
+- Prepara a futura consolidação dos sete menus laterais em Workspace e Inspector contextual, sem remover os painéis existentes.
+- A validação automatizada e o pacote são gates obrigatórios; a validação visual/funcional no Foundry VTT 14.360 permanece manual.
+
 ## 1.0.0.182 — Refatoração visual dos painéis flutuantes (candidata)
 
 - Habilita redimensionamento dos painéis ApplicationV2, com limites mínimos aplicados por CSS.
