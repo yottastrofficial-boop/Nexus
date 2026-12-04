@@ -1,9 +1,10 @@
-## 1.0.0.185 — Correções de interação e estados visuais (candidata)
+## 1.0.0.185 — Correções de interação e estados visuais (publicada)
 
 - Torna clicável a superfície livre das abas da Biblioteca sem misturar as ações de seleção e fechamento.
 - Limita o estilo genérico de seleção a controles interativos explícitos.
 - Acrescenta testes de regressão e auditoria corretiva.
-- CI e empacotamento em validação; a publicação depende da inspeção visual e funcional no Foundry VTT 14.360.
+- Integração na `main`, CI, empacotamento, release e sincronização do manifesto concluídos.
+- A validação visual e funcional no Foundry VTT 14.360 permanece pendente; a publicação não representa aprovação desse gate manual.
 
 ## 1.0.0.184 — Estabilização estrutural da Biblioteca e do Editor (em preparação)
 
