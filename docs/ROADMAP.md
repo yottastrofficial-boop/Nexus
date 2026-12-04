@@ -11,6 +11,7 @@
 - Fase 0: auditoria arquitetural estática e sincronização do estado documental concluídas na branch de modernização. A auditoria funcional em Foundry permanece pendente.
 - Fase 1: contratos e inicialização em andamento; grafo de serviços documentado e dependência implícita entre `library.modules` e `library.transfers` corrigida.
 - O registro de módulos da Biblioteca agora encerra provedores e adaptadores no ciclo de vida do serviço.
+- O Property Registry mantém os índices por caminho e por ID consistentes quando definições de origens diferentes se sobrepõem; regressões cobertas em teste dedicado.
 - CI automatizada da branch é obrigatória; testes reais em Foundry V14.360 continuam sendo um gate separado.
 - Relatórios: [Auditoria arquitetural](ARCHITECTURE_AUDIT_2026-12-04.md) · [Contratos de integração](INTEGRATION_CONTRACTS_2026-12-04.md).
 
