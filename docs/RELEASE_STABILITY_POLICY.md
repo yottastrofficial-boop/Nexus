@@ -1,3 +1,7 @@
+## Controle da publicação 1.0.0.185
+
+A versão 1.0.0.185 só pode ser publicada depois que os testes automatizados, o pacote e a validação manual no Foundry VTT 14.360 estiverem aprovados. O manifesto estável não deve ser atualizado durante a revisão. A publicação exige integração na `main` com a marca `[release]` e confirmação do asset `nexus.zip` pelo workflow oficial.
+
 ## Preparação de atualização — 1.0.0.184
 
 A revisão estrutural está em desenvolvimento na branch `feature/ui-library-sheet-stability-184`. O `system.json` identifica o build em preparação; o `manifest.json` permanece intencionalmente na versão estável 1.0.0.183. O manifesto só será atualizado pelo workflow oficial depois da integração na `main`, validação automatizada, construção do pacote, confirmação do asset `nexus.zip` e publicação da release. A validação visual/funcional no Foundry VTT 14.360 continua sendo manual e não será declarada concluída apenas com CI.
