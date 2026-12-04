@@ -169,11 +169,19 @@ Hooks.once("init", () => {
     documentRef: document,
     chatService: game.nexus.chat
   });
-  // A primeira transferência nativa da Biblioteca para a sidebar importa cenas por meio da API V14.
-  installFoundrySidebarTransfer({ documentRef: document, gameRef: game, documentBridge: game.nexus.documents });
   // Um catálogo único agrega recursos NEXUS, lógica e documentos Foundry por provedores.
   // Os provedores retornam metadados leves; o conteúdo completo é resolvido sob demanda.
   game.nexus.library ??= {};
+  // O destino da sidebar instala listeners globais, mas seu cleanup pertence
+  // ao ciclo de vida do serviço e deve ocorrer antes do bridge de documentos.
+  game.nexus.library.sidebarTransfer = registerService("library.sidebarTransfer", ({ documents }) => {
+    const dispose = installFoundrySidebarTransfer({
+      documentRef: document,
+      gameRef: game,
+      documentBridge: documents
+    });
+    return Object.freeze({ dispose });
+  }, { dependencies: ["documents"] });
   game.nexus.library.designProfiles ??= game.nexus.design.library;
   // Identidade Base/Compartilhada/Referência: definições persistidas no store
   // canônico, separadas das instâncias e das preferências visuais locais.
