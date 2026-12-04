@@ -1,6 +1,6 @@
-## Candidata — 1.0.0.185
+## Versão publicada — 1.0.0.185
 
-A candidata corrige a área clicável das abas da Biblioteca e restringe os estados visuais genéricos de seleção aos controles interativos. Os testes automatizados e o empacotamento são gates de CI; a validação visual/funcional no Foundry VTT 14.360 continua obrigatória antes da publicação. A versão estável permanece 1.0.0.184 até a integração e a publicação oficial.
+A versão 1.0.0.185 corrige a área clicável das abas da Biblioteca e restringe os estados visuais genéricos de seleção aos controles interativos. A integração na `main`, a validação automatizada, o empacotamento e a publicação do manifesto foram concluídos. A validação visual/funcional no Foundry VTT 14.360 continua pendente e deve ser registrada separadamente; a publicação não deve ser confundida com aprovação desse gate manual.
 
 ## Em preparação — 1.0.0.184
 
