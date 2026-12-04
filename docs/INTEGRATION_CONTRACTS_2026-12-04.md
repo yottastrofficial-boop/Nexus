@@ -443,3 +443,14 @@ A extração também preserva:
 `tests/property-resolver.test.mjs` cobre leitura comum, valor zero do schema, expressão persistida com dependência contextual, alias booleano `false`, caminhos virtuais e validação das dependências do factory.
 
 O contrato está em fase de integração: os testes unitários isolados não substituem a comparação funcional de uma matriz ampla de propriedades/aliases com a ficha no Foundry. A próxima etapa deve ampliar testes de paridade e, então, publicar a fachada `game.nexus.properties` como composição dos módulos existentes, sem duplicar suas responsabilidades.
+
+
+### Validação automatizada da extração
+
+- HEAD validado: `77d212db75e38b06136e2605f166a3e09a3c5555`.
+- Sintaxe: 98/98 arquivos JavaScript aprovados.
+- Suíte: 90/90 arquivos de teste aprovados.
+- CI: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47446801631
+- Validação e build do pacote Foundry: sucesso; release ignorada por se tratar de PR: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47446801636
+
+Os testes automatizados aprovam a extração e a validação estática do pacote. Ainda falta executar os casos de paridade no Foundry V14.360, sobretudo combinações de aliases, caminhos legados, fórmulas, propriedades virtuais e gravação/reabertura de expressões.
