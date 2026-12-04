@@ -217,3 +217,28 @@ No commit e7429f656c64b77c168783d297dda06d071b6793, a CI concluiu com sucesso:
 - Validação/build do pacote: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47440737672
 
 A falha observada no commit imediatamente anterior foi o resultado esperado do teste de regressão antes da correção; o commit seguinte passou com a implementação aplicada.
+
+
+## 6.4. Contratos de leitura e gravação — linha de base
+
+Antes de introduzir uma fachada pública de propriedades, foram adicionados testes de contrato para os comportamentos já existentes:
+
+- A leitura do schema distingue valor zero, booleano false, string vazia e propriedade ausente.
+- A fila de gravação serializa operações do mesmo Actor na ordem solicitada.
+- Actors diferentes mantêm filas independentes.
+- Uma gravação rejeitada não impede a próxima operação daquele Actor.
+- A gravação de expressões clona os dados atuais, preserva caminhos irmãos e remove somente a expressão solicitada quando recebe null.
+
+Esses testes não declaram que existe uma API única de propriedades. Eles fixam semânticas que a futura fachada deverá preservar. A leitura canônica do schema, a resolução completa da ficha (incluindo expressões e aliases), o read model de definições e a persistência continuam sendo responsabilidades distintas.
+
+A atualização otimista da interface também não foi introduzida nesta etapa: o listener atual confirma no evento change e atualiza os componentes após a persistência. Mudar para apresentação imediata exige política explícita de rollback/reconciliação e teste de interação no Foundry, não apenas alterar o momento de Actor.update.
+
+No commit 4eb7de817bbd0f79d91e589fe051aa9a3b0c6abf:
+- Suíte: 89/89 arquivos de teste aprovados.
+- Validação do pacote Foundry e build: sucesso.
+- CI: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47441215786
+- Validação/build: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47441225622
+
+### Limite do teste funcional local
+
+O Foundry Testing Bridge existente é um harness Playwright local: exige Foundry V14 acessível no mesmo computador, sistema NEXUS instalado, mundo descartável, acesso GM e sessão preparada manualmente. Não é um executor remoto e não foi executado nesta sessão. Portanto, abertura real da ficha, interação do Canvas, Biblioteca e ciclo de vida das janelas continuam como validação manual pendente.
