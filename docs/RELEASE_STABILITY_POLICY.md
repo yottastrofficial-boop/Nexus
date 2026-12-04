@@ -1,6 +1,6 @@
-## Candidata 1.0.0.185
+## Controle da publicação 1.0.0.185
 
-A candidata permanece não publicada até que os testes automatizados, o pacote e a validação manual no Foundry VTT 14.360 estejam aprovados. O manifesto estável não deve ser atualizado durante a fase de revisão. A publicação exige integração na `main` com a marca `[release]` e confirmação do asset `nexus.zip` pelo workflow oficial.
+A versão 1.0.0.185 só pode ser publicada depois que os testes automatizados, o pacote e a validação manual no Foundry VTT 14.360 estiverem aprovados. O manifesto estável não deve ser atualizado durante a revisão. A publicação exige integração na `main` com a marca `[release]` e confirmação do asset `nexus.zip` pelo workflow oficial.
 
 ## Preparação de atualização — 1.0.0.184
 
