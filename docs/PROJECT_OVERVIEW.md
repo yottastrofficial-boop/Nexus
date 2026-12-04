@@ -1,3 +1,7 @@
+## Candidata — 1.0.0.185
+
+A candidata corrige a área clicável das abas da Biblioteca e restringe os estados visuais genéricos de seleção aos controles interativos. Os testes automatizados e o empacotamento são gates de CI; a validação visual/funcional no Foundry VTT 14.360 continua obrigatória antes da publicação. A versão estável permanece 1.0.0.184 até a integração e a publicação oficial.
+
 ## Em preparação — 1.0.0.184
 
 A revisão concentra a estabilização do ciclo de vida da Biblioteca e das janelas ApplicationV2, recuperação de abas após fechamento, abas destacáveis, área de seleção e fechamento independente, botão de criação de fluxos e reorganização visual dos painéis Geral e Propriedades. A validação automatizada está em andamento; a verificação visual/funcional no Foundry VTT 14.360 permanece pendente. O manifesto estável continua na versão 1.0.0.183 até a publicação oficial.
