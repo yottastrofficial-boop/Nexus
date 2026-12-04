@@ -242,3 +242,28 @@ No commit 4eb7de817bbd0f79d91e589fe051aa9a3b0c6abf:
 ### Limite do teste funcional local
 
 O Foundry Testing Bridge existente é um harness Playwright local: exige Foundry V14 acessível no mesmo computador, sistema NEXUS instalado, mundo descartável, acesso GM e sessão preparada manualmente. Não é um executor remoto e não foi executado nesta sessão. Portanto, abertura real da ficha, interação do Canvas, Biblioteca e ciclo de vida das janelas continuam como validação manual pendente.
+
+
+## 6.5. Transferência da Biblioteca para a sidebar — ciclo de vida explícito
+
+O instalador de destinos nativos do Foundry (`installFoundrySidebarTransfer`) adiciona três listeners delegados ao documento: `dragover`, `dragleave` e `drop`. Antes desta etapa, o bootstrap chamava o instalador diretamente e descartava a função de cleanup retornada.
+
+A instalação agora pertence ao serviço `library.sidebarTransfer`:
+- depende explicitamente de `documents` e recebe o bridge pela factory;
+- permanece eager durante `init`, pois os destinos precisam estar ativos antes de qualquer arrasto do usuário;
+- publica a mesma funcionalidade na fachada aditiva `game.nexus.library.sidebarTransfer`;
+- envolve o cleanup retornado pelo instalador em `dispose`, para que o Service Registry remova os listeners ao encerrar o serviço/registro.
+
+A dependência declarada faz o encerramento reverso do registro remover o destino de sidebar antes do bridge de documentos. O comportamento de importação, os seletores nativos, os tipos aceitos e as notificações não foram alterados.
+
+### Revisão e validação
+
+- O teste existente `tests/foundry-sidebar-transfer.test.mjs` verifica que os três listeners são removidos pelo cleanup do adaptador.
+- `tests/bootstrap-lazy-services-contract.test.mjs` agora verifica o registro do serviço, a injeção de `documents`, a declaração da dependência e a exposição do cleanup.
+- Commit de implementação: `ed523c88e1139f3841532470e3d194ee05fbfa90`.
+- HEAD validado: `dbb1a9f2f0a10375fa464566568967e57f8ff517`.
+- Suíte: 89/89 arquivos de teste aprovados; validação e build do pacote Foundry aprovados.
+- CI: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47441994273
+- Pacote: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47441994301
+
+A validação confirma a integração e o cleanup automatizado. Não comprova, por si só, a interação visual de arrastar/soltar em uma sessão real do Foundry V14.360.
