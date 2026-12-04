@@ -1,5 +1,5 @@
 const actorPropertyWriteQueues = new WeakMap();
-const SAFE_PROPERTY_EXPRESSION_PATH = /^[a-zA-Z][a-zA-Z0-9_-]*(?:\\.[a-zA-Z][a-zA-Z0-9_-]*)*$/;
+const SAFE_PROPERTY_EXPRESSION_PATH = /^[a-zA-Z][a-zA-Z0-9_-]*(?:\.[a-zA-Z][a-zA-Z0-9_-]*)*$/;
 const BLOCKED_PROPERTY_EXPRESSION_SEGMENTS = new Set(["__proto__", "prototype", "constructor"]);
 
 function normalizePropertyExpressionPath(value) {
