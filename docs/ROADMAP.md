@@ -1,3 +1,10 @@
+## 1.0.0.185 — Correções de interação e estados visuais (candidata)
+
+- Torna clicável a superfície livre das abas da Biblioteca sem misturar as ações de seleção e fechamento.
+- Limita o estilo genérico de seleção a controles interativos explícitos.
+- Acrescenta testes de regressão e auditoria corretiva.
+- CI e empacotamento em validação; a publicação depende da inspeção visual e funcional no Foundry VTT 14.360.
+
 ## 1.0.0.184 — Estabilização estrutural da Biblioteca e do Editor (em preparação)
 
 - Recupera uma aba válida ao reabrir a Biblioteca após fechar sua última aba.
