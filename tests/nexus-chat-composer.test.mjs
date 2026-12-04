@@ -89,6 +89,7 @@ test("composer disposal removes its mounted panel and Foundry hook", () => {
     }
   };
   const root = {
+    nodeType: 1,
     querySelector(selector) {
       if (selector === "[data-nexus-chat-composer]") return null;
       if (selector === ".chat-form, #chat-form, form.chat-form") return nativeForm;
