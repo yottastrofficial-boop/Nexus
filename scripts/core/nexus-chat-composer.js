@@ -242,7 +242,8 @@ export function createNexusChatComposer({
     });
 
     nativeForm.parentElement.insertBefore(panel, nativeForm);
-    mountedPanels.add(panel);
+    for (const reference of mountedPanels) if (!reference.deref()) mountedPanels.delete(reference);
+    mountedPanels.add(new WeakRef(panel));
   };
 
   on("renderChatLog", (_application, html) => mount(html));
@@ -250,7 +251,7 @@ export function createNexusChatComposer({
     mount,
     destroy() {
       for (const [name, id] of hookIds.splice(0)) hooks?.off?.(name, id);
-      for (const panel of mountedPanels) panel.remove?.();
+      for (const reference of mountedPanels) reference.deref()?.remove?.();
       mountedPanels.clear();
     }
   });
