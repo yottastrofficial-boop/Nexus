@@ -6,7 +6,6 @@
  */
 export function createNexusPropertyResolver({
   evaluateExpression,
-  evaluateFormula,
   resolveFormulaIdentifier,
   normalizePropertyPath,
   getDefaultTokenImage,
@@ -18,7 +17,6 @@ export function createNexusPropertyResolver({
 } = {}) {
   const dependencies = {
     evaluateExpression,
-    evaluateFormula,
     resolveFormulaIdentifier,
     normalizePropertyPath,
     getDefaultTokenImage,
