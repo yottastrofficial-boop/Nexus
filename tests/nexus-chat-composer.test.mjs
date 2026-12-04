@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeChatLibraryDrop } from "../scripts/core/nexus-chat-composer.js";
+import { createNexusChatComposer, normalizeChatLibraryDrop } from "../scripts/core/nexus-chat-composer.js";
 
 test("normalizes one Library drag payload into a provider reference", () => {
   const [item] = normalizeChatLibraryDrop({
