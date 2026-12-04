@@ -387,3 +387,30 @@ Também foi explicitado `documentRef` como dependência opcional do serviço de 
 - Pacote: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47443371783
 
 A cobertura confirma o teardown em testes isolados. A montagem/desmontagem visual e o ciclo de vida real do ChatLog ainda precisam ser observados em Foundry VTT 14.360.
+
+
+## 6.10. Hardening da persistência de expressões de propriedades
+
+A revisão de `actor-property-writes.js` identificou que `writePropertyExpression` clonava os dados antes de persistir, mas aceitava qualquer caminho recebido. Isso deixava a função menos restritiva que os normalizadores de caminhos usados pelo restante do domínio e permitia tentar gravar segmentos reservados como `__proto__`, `prototype` e `constructor`.
+
+A função agora:
+- valida o Actor e a disponibilidade de `setFlag`;
+- aceita somente caminhos hierárquicos com segmentos iniciados por letra e compostos por letras, números, `_` ou `-`;
+- rejeita caminhos vazios, maiores que 300 caracteres e segmentos reservados;
+- preserva o clone do armazenamento atual antes da alteração;
+- não substitui silenciosamente um valor escalar/array intermediário por um objeto ao gravar um caminho descendente;
+- mantém o limite de 500 caracteres para a expressão e a semântica de `null` para remover somente a expressão solicitada.
+
+A validação foi mantida na fronteira de persistência, além da validação existente no listener. Isso protege também chamadas futuras que não passem pela interface da ficha. A gravação continua sendo serializada pelo chamador no fluxo atual; esta mudança não cria uma segunda fila nem altera o ownership da concorrência.
+
+### Testes e validação
+
+- `tests/actor-property-writes.test.mjs` cobre caminhos vazios, inválidos, excessivamente longos e segmentos reservados.
+- O teste também confirma que um caminho conflitante não sobrescreve um valor intermediário nem persiste dados parciais.
+- HEAD: `aba223d726442c877cc7d20b65a3d022efc995f3`.
+- Sintaxe: 97/97 arquivos JavaScript aprovados.
+- Suíte: 89/89 arquivos de teste aprovados.
+- Workflow de regressão: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47446048148
+- Validação e build do pacote: sucesso; release ignorada por se tratar de PR: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47446054569
+
+A validação automatizada não substitui o teste de gravação/remoção de fórmulas em um Actor real no Foundry VTT 14.360.
