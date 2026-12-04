@@ -327,7 +327,6 @@ const getFoundryDefaultTokenImage = actor => {
 
 resolveNexusBinding = createNexusPropertyResolver({
   evaluateExpression: evaluateNexusExpression,
-  evaluateFormula: evaluateNexusFormula,
   resolveFormulaIdentifier,
   normalizePropertyPath: normalizeNexusPropertyPath,
   getDefaultTokenImage: getFoundryDefaultTokenImage,
