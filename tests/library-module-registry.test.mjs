@@ -109,7 +109,9 @@ test("o bootstrap declara a Biblioteca e as transferências como dependências e
   assert.match(bootstrap, /"library\.registry": libraryRegistry/);
   assert.match(bootstrap, /"library\.transfers": transferRegistry/);
   assert.match(bootstrap, /dependencies: \["library\.registry", "library\.transfers"\]/);
-  assert.doesNotMatch(bootstrap, /transferRegistry: game\.nexus\.library\.transfers/);
+  const moduleFactory = bootstrap.match(/registerLazyService\("library\.modules",[\s\S]*?dependencies: \["library\.registry", "library\.transfers"\]\s*\}\s*\)/)?.[0] ?? "";
+  assert.ok(moduleFactory, "factory de library.modules deve ser localizada");
+  assert.doesNotMatch(moduleFactory, /game\.nexus\.library\.transfers/);
 });
 
 test("encerrar o registro de módulos remove provedores e adaptadores em ordem reversa", () => {
