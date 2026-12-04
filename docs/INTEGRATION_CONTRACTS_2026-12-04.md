@@ -414,3 +414,32 @@ A validação foi mantida na fronteira de persistência, além da validação ex
 - Validação e build do pacote: sucesso; release ignorada por se tratar de PR: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47446054569
 
 A validação automatizada não substitui o teste de gravação/remoção de fórmulas em um Actor real no Foundry VTT 14.360.
+
+
+## 6.11. Extração do resolver contextual de propriedades
+
+A resolução contextual completa de valores estava concentrada em `actor-sheet-v1.0.0.js`. Ela combina responsabilidades que precisam permanecer distintas, mas que podem ser compostas fora da classe da ficha:
+
+- normalização de caminhos e identificadores;
+- avaliação segura de expressões;
+- leitura do schema canônico;
+- aliases nativos e personalizados;
+- dados virtuais do Actor/Token;
+- expressões persistidas em flags do Actor.
+
+A função foi extraída para `scripts/core/property-resolver.js` como `createNexusPropertyResolver`. O módulo recebe essas capacidades por injeção explícita e retorna `resolve(actor, expression, depth)`. Ele não cria schema, registry, catálogo, cache, armazenamento ou fila de gravação.
+
+A ficha mantém sua função local `resolveNexusBinding` como referência de compatibilidade interna, agora delegada ao resolver extraído. Assim, os consumidores atuais não precisam ser migrados todos de uma vez e o formato dos resultados continua preservado: valor, caminho, origem física, alias, estado virtual, somente leitura e expressão aplicada.
+
+A extração também preserva:
+- o limite de profundidade de resolução;
+- o tratamento de valores válidos como `0`, `false` e string vazia;
+- os caminhos virtuais de retrato, token e moldura;
+- a precedência do schema canônico antes dos aliases;
+- a leitura de expressões persistidas e a avaliação contextual de aliases.
+
+### Testes e limites
+
+`tests/property-resolver.test.mjs` cobre leitura comum, valor zero do schema, expressão persistida com dependência contextual, alias booleano `false`, caminhos virtuais e validação das dependências do factory.
+
+O contrato está em fase de integração: os testes unitários isolados não substituem a comparação funcional de uma matriz ampla de propriedades/aliases com a ficha no Foundry. A próxima etapa deve ampliar testes de paridade e, então, publicar a fachada `game.nexus.properties` como composição dos módulos existentes, sem duplicar suas responsabilidades.
