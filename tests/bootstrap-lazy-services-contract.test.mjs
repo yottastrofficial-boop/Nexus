@@ -28,3 +28,13 @@ test("bootstrap defers pure services while keeping init-critical services eager"
   assert.doesNotMatch(bootstrap, /game\.nexus\.media\.cache = createIndexedDbMediaCache\(\)/,
     "Bootstrap must not eagerly instantiate the media cache");
 });
+
+test("Foundry sidebar transfer is owned by the Library service lifecycle", () => {
+  assert.match(bootstrap, /game\.nexus\.library\.sidebarTransfer = registerService\("library\.sidebarTransfer"/);
+  assert.match(bootstrap, /registerService\("library\.sidebarTransfer", \(\{ documents \}\) => \{/,
+    "Sidebar transfer must receive the document bridge through explicit dependency injection");
+  assert.match(bootstrap, /return Object\.freeze\(\{ dispose \}\);/,
+    "The service must expose the adapter cleanup to Service Registry disposal");
+  assert.match(bootstrap, /\{ dependencies: \["documents"\] \}\);/,
+    "The service graph must declare the Foundry document bridge dependency");
+});
