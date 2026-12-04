@@ -8,7 +8,8 @@ function makeHooks() {
   return {
     on(name, fn) { const id = Symbol(name); if (!listeners.has(name)) listeners.set(name, new Map()); listeners.get(name).set(id, fn); return id; },
     off(name, id) { listeners.get(name)?.delete(id); },
-    emit(name, ...args) { for (const fn of listeners.get(name)?.values() ?? []) fn(...args); }
+    emit(name, ...args) { for (const fn of listeners.get(name)?.values() ?? []) fn(...args); },
+    count(name) { return listeners.get(name)?.size ?? 0; }
   };
 }
 
@@ -135,4 +136,42 @@ test("Library reference messages include a safe explicit refresh control", async
   } finally {
     globalThis.ChatMessage = original;
   }
+});
+
+
+test("destroy removes delegated DOM listeners and releases their binding markers", () => {
+  const hooks = makeHooks();
+  const rootListeners = new Map();
+  const root = {
+    nodeType: 1,
+    dataset: {},
+    matches: () => false,
+    querySelectorAll: () => [],
+    addEventListener(name, callback) {
+      if (!rootListeners.has(name)) rootListeners.set(name, new Set());
+      rootListeners.get(name).add(callback);
+    },
+    removeEventListener(name, callback) {
+      rootListeners.get(name)?.delete(callback);
+    },
+    contains: () => true
+  };
+  const service = createNexusChatService({
+    gameRef: { user: {}, messages: {} },
+    hooks,
+    expressionEngine: createNexusExpressionEngine()
+  });
+
+  hooks.emit("renderChatMessageHTML", {}, root);
+  hooks.emit("renderChatMessageHTML", {}, root);
+  assert.equal(rootListeners.get("click")?.size, 2);
+  assert.equal(hooks.count("renderChatMessageHTML"), 1);
+  assert.equal(root.dataset.nexusAudioBound, "true");
+  assert.equal(root.dataset.nexusLibraryReferenceBound, "true");
+
+  service.destroy();
+  assert.equal(rootListeners.get("click")?.size, 0);
+  assert.equal(root.dataset.nexusAudioBound, undefined);
+  assert.equal(root.dataset.nexusLibraryReferenceBound, undefined);
+  assert.equal(hooks.count("renderChatMessageHTML"), 0);
 });
