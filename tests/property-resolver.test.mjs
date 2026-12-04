@@ -11,12 +11,6 @@ const createResolver = overrides => createNexusPropertyResolver({
     const value = resolve(match[1]);
     return value === undefined ? null : Number(value) + Number(match[2]);
   },
-  evaluateFormula: (source, resolve) => {
-    const match = String(source).match(/^([a-zA-Z0-9_.-]+)\s*\+\s*(\d+(?:\.\d+)?)$/);
-    if (!match) return null;
-    const value = resolve(match[1]);
-    return value === undefined ? null : Number(value) + Number(match[2]);
-  },
   resolveFormulaIdentifier: value => String(value ?? ""),
   normalizePropertyPath,
   getDefaultTokenImage: () => "token.webp",
