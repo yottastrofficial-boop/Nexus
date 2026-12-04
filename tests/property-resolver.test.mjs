@@ -81,3 +81,64 @@ test("resolve caminhos virtuais do retrato e token por dependência injetada", (
 test("rejeita dependências incompletas ao construir o resolver", () => {
   assert.throws(() => createNexusPropertyResolver(), /Dependência obrigatória/);
 });
+
+
+test("calcula interpolação explícita e expressões do nome do Actor", () => {
+  const resolver = createResolver();
+  const actor = {
+    name: "Nome base",
+    system: { attributes: { for: { value: 4 } } },
+    flags: { nexus: { propertyExpressions: { name: "{{ attributes.for.value + 1 }}" } } }
+  };
+  const inline = resolver.resolve(actor, "{{ attributes.for.value + 2 }}");
+  const name = resolver.resolve(actor, "name");
+  assert.equal(inline.value, 6);
+  assert.equal(inline.expression, true);
+  assert.equal(name.value, 5);
+  assert.equal(name.sourcePath, "name");
+  assert.equal(name.expression, true);
+});
+
+test("preserva precedência do schema canônico antes da resolução de aliases", () => {
+  let aliasLookups = 0;
+  const resolver = createResolver({
+    getRulebookPropertyValue: () => ({ matched: true, value: false, readOnly: true }),
+    resolveAliasPath: () => { aliasLookups++; return { path: "", alias: null, suffix: "" }; }
+  });
+  const result = resolver.resolve({ system: {} }, "resources.enabled.value");
+  assert.equal(result.value, false);
+  assert.equal(result.readOnly, true);
+  assert.equal(aliasLookups, 0);
+});
+
+test("resolve alias com destino físico pelo valor contextual do destino", () => {
+  const resolver = createResolver({
+    resolveAliasPath: () => ({
+      path: "attributes.for.value",
+      alias: { key: "attributes.power", label: "Poder", targetPath: "attributes.for" },
+      suffix: "value"
+    })
+  });
+  const result = resolver.resolve({ system: { attributes: { for: { value: 8 } } } }, "attributes.power.value");
+  assert.equal(result.value, 8);
+  assert.equal(result.alias.label, "Poder");
+});
+
+test("usa o campo de exibição legado quando o caminho curto não existe", () => {
+  const resolver = createResolver();
+  const actor = { system: { resources: { pv: { exibicao: "Vitalidade" } } } };
+  const result = resolver.resolve(actor, "resources.pv.exib");
+  assert.equal(result.value, "Vitalidade");
+  assert.equal(result.sourcePath, "resources.pv.exibicao");
+});
+
+test("IDs do Actor são somente leitura e caminhos inválidos falham sem acessar dados", () => {
+  const resolver = createResolver();
+  const actor = { id: "actor-1", system: {} };
+  const id = resolver.resolve(actor, "id");
+  const unsafe = resolver.resolve(actor, "__proto__.polluted");
+  assert.equal(id.value, "actor-1");
+  assert.equal(id.readOnly, true);
+  assert.deepEqual(unsafe, { value: "", path: "" });
+  assert.deepEqual(resolver.resolve(actor, "attributes.for.value", 9), { value: "", path: "" });
+});
