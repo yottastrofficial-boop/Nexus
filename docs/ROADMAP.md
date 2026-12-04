@@ -9,12 +9,15 @@
 ## Modernização arquitetural da ficha — em andamento
 
 - Fase 0: auditoria arquitetural estática e sincronização do estado documental concluídas na branch de modernização. A auditoria funcional em Foundry permanece pendente.
-- Fase 1: contratos e inicialização concluídos no código/CI; inventário dos consumidores e ownership de propriedades documentados, eventos estabilizados e adapters integrados ao Service Registry. Validação manual no Foundry V14.360 ainda pendente.
-- O registro de módulos da Biblioteca agora encerra provedores e adaptadores no ciclo de vida do serviço.
+- Fase 1: contratos, inventário dos 96 módulos JavaScript, ownership das propriedades, contratos de eventos e integração dos adapters ao Service Registry implementados e cobertos pela CI. A validação funcional em Foundry V14.360 permanece pendente.
+- O registro de módulos da Biblioteca encerra provedores e adaptadores no ciclo de vida do serviço.
 - O Property Registry mantém os índices por caminho e por ID consistentes quando definições de origens diferentes se sobrepõem; regressões cobertas em teste dedicado.
-- Os contratos existentes de leitura e gravação de propriedades agora têm cobertura para 0, false, string vazia, ausência, serialização por Actor, isolamento entre Actors, falhas e expressões.
-- A transferência da Biblioteca para as sidebars nativas agora é um serviço com dependência explícita do bridge de documentos e cleanup registrado no ciclo de vida.
-- Permanecem pendentes o inventário exaustivo de consumidores, a definição da fachada pública completa de propriedades e a validação real de lifecycle em Foundry V14.360.
+- Os contratos de leitura e gravação cobrem 0, false, string vazia, ausência, serialização por Actor, isolamento entre Actors, falhas e expressões.
+- A transferência da Biblioteca para as sidebars nativas é um serviço com dependência explícita do bridge de documentos e cleanup registrado no ciclo de vida.
+- Chat e compositor removem Hooks, listeners DOM delegados e painéis montados no teardown automatizado.
+- A persistência de expressões valida caminhos e impede sobrescrever objetos intermediários quando há conflito de estrutura.
+- Próxima etapa: extrair e testar o resolver contextual completo da ficha antes de publicar a fachada `game.nexus.properties`. Não criar um getter parcial nem duplicar schema, registry, catálogo, aliases ou fila de gravação.
+- Pendências de validação: sessão real do Foundry V14.360, instalação/atualização, lifecycle dos serviços e testes de interação completos.
 - CI automatizada da branch é obrigatória; testes reais em Foundry V14.360 continuam sendo um gate separado.
 - Relatórios: [Auditoria arquitetural](ARCHITECTURE_AUDIT_2026-12-04.md) · [Contratos de integração](INTEGRATION_CONTRACTS_2026-12-04.md).
 
