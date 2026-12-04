@@ -1,14 +1,14 @@
 # NEXUS RPG
 
-Versão 1.0.0.184 está em preparação na branch `feature/ui-library-sheet-stability-184`. A versão estável publicada e disponível no manifesto continua sendo 1.0.0.183.
+**Candidata em revisão:** 1.0.0.185, na branch `fix/ui-stability-1.0.0.185`. Esta candidata ainda não está publicada e não deve ser instalada pelo canal estável.
 
-A versão 1.0.0.183 reúne a estabilização da Biblioteca, dos fluxos de interação, do contraste e dos menus contextuais do Canvas, além da documentação preparatória para a futura consolidação dos menus laterais.
+**Versão estável:** 1.0.0.184. Release: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.184.
+
+A 1.0.0.185 corrige a área de clique das abas da Biblioteca e restringe o estilo genérico de seleção a controles interativos. A integração depende da aprovação da CI e da validação visual/funcional no Foundry VTT 14.360.
 
 **Compatibilidade-alvo:** Foundry VTT 14, build 360.
 
-**Validação:** a integração está na `main`. Os testes automatizados, a construção do pacote e a publicação da release 1.0.0.183 foram concluídos com sucesso; a verificação visual e funcional no cliente Foundry VTT 14.360 permanece manual e ainda não foi concluída.
-
-**Instalação:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. O manifesto estável já aponta para a versão 1.0.0.183. Release: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.183.
+**Instalação estável:** use o manifesto em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. Ele permanece no canal estável até que a candidata passe por todos os gates de validação e seja publicada pelo workflow oficial.
 
 O **NEXUS** é um projeto de RPG que também busca oferecer uma experiência flexível de criação e utilização de fichas. Este repositório contém a implementação do sistema para **Foundry VTT**, com foco atual em uma ficha Canvas modular, componentes configuráveis e uma biblioteca de elementos.
 
