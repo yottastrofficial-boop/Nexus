@@ -5,11 +5,13 @@ import { serializeActorPropertyWrite, writePropertyExpression } from "../scripts
 test("gravações concorrentes do mesmo Actor são serializadas na ordem solicitada", async () => {
   const actor = {};
   const order = [];
-  let releaseFirst;
+  let releaseFirst, signalFirstStarted;
   const gate = new Promise(resolve => { releaseFirst = resolve; });
+  const firstStarted = new Promise(resolve => { signalFirstStarted = resolve; });
 
   const first = serializeActorPropertyWrite(actor, async () => {
     order.push("first:start");
+    signalFirstStarted();
     await gate;
     order.push("first:end");
     return 1;
@@ -20,7 +22,7 @@ test("gravações concorrentes do mesmo Actor são serializadas na ordem solicit
     return 2;
   });
 
-  await Promise.resolve();
+  await firstStarted;
   assert.deepEqual(order, ["first:start"]);
   releaseFirst();
   assert.deepEqual(await Promise.all([first, second]), [1, 2]);
@@ -30,13 +32,15 @@ test("gravações concorrentes do mesmo Actor são serializadas na ordem solicit
 test("gravações de Actors diferentes não compartilham a mesma fila", async () => {
   const actorA = {}, actorB = {};
   const started = [];
-  let releaseA, releaseB;
+  let releaseA, releaseB, signalAStarted, signalBStarted;
   const gateA = new Promise(resolve => { releaseA = resolve; });
   const gateB = new Promise(resolve => { releaseB = resolve; });
+  const aStarted = new Promise(resolve => { signalAStarted = resolve; });
+  const bStarted = new Promise(resolve => { signalBStarted = resolve; });
 
-  const writeA = serializeActorPropertyWrite(actorA, async () => { started.push("A"); await gateA; });
-  const writeB = serializeActorPropertyWrite(actorB, async () => { started.push("B"); await gateB; });
-  await Promise.resolve();
+  const writeA = serializeActorPropertyWrite(actorA, async () => { started.push("A"); signalAStarted(); await gateA; });
+  const writeB = serializeActorPropertyWrite(actorB, async () => { started.push("B"); signalBStarted(); await gateB; });
+  await Promise.all([aStarted, bStarted]);
 
   assert.deepEqual(started.sort(), ["A", "B"]);
   releaseA();
