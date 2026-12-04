@@ -253,13 +253,16 @@ Hooks.once("init", () => {
   }
   // Módulos futuros contribuem com cards, pastas, provedores e adaptadores
   // para a Biblioteca universal; não criam catálogo ou janela paralelos.
-  registerLazyService("library.modules", () => createLibraryModuleRegistry({
-    libraryRegistry: game.nexus.library.registry,
-    transferRegistry: game.nexus.library.transfers,
+  registerLazyService("library.modules", ({
+    "library.registry": libraryRegistry,
+    "library.transfers": transferRegistry
+  }) => createLibraryModuleRegistry({
+    libraryRegistry,
+    transferRegistry,
     getUser: () => game.user,
     getPreferences: () => game.user?.getFlag?.("nexus", "libraryPreferences"),
     savePreferences: updater => updateLibraryPreferences(game.user, updater)
-  }), game.nexus.library, "modules", { dependencies: ["library.registry"] });
+  }), game.nexus.library, "modules", { dependencies: ["library.registry", "library.transfers"] });
   game.nexus.library.registerModule = descriptor => game.nexus.library.modules.registerModule(descriptor);
   game.nexus.library.getModules = () => game.nexus.library.modules.getModules();
   game.nexus.library.getModuleCardTypes = () => game.nexus.library.modules.getCardTypes();
