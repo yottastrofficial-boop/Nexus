@@ -9,7 +9,7 @@
 ## Modernização arquitetural da ficha — em andamento
 
 - Fase 0: auditoria arquitetural estática e sincronização do estado documental concluídas na branch de modernização. A auditoria funcional em Foundry permanece pendente.
-- Fase 1: contratos e inicialização em andamento; grafo de serviços documentado, dependências da Biblioteca explícitas e adapters de áudio/expressões/chat/compositor migrados para o Service Registry.
+- Fase 1: contratos e inicialização concluídos no código/CI; inventário dos consumidores e ownership de propriedades documentados, eventos estabilizados e adapters integrados ao Service Registry. Validação manual no Foundry V14.360 ainda pendente.
 - O registro de módulos da Biblioteca agora encerra provedores e adaptadores no ciclo de vida do serviço.
 - O Property Registry mantém os índices por caminho e por ID consistentes quando definições de origens diferentes se sobrepõem; regressões cobertas em teste dedicado.
 - Os contratos existentes de leitura e gravação de propriedades agora têm cobertura para 0, false, string vazia, ausência, serialização por Actor, isolamento entre Actors, falhas e expressões.
@@ -569,6 +569,8 @@ A versão `1.0.0.107` está publicada na release `v1.0.0.107`, com ZIP confirmad
 - Contratos de regressão ampliados para verificar os breakpoints de contêiner e o limite de mídia.
 - Esta mudança é uma proposta em branch/PR. A validação visual no Foundry VTT 14 build 360 permanece necessária; não declarar concluída nem publicar release antes do teste manual.
 
+
+- A UI da Lógica consome agora os IDs de eventos diretamente do módulo neutro `logic-events.js`, sem importar o adapter Foundry nem o motor de interações.
 
 ## Atualização 1.0.0.112 — chat com densidade adaptativa
 

@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { buildLogicEditorPayload } from "../scripts/library/logic-editors.js";
 import { layoutFlowGraph, getFlowGraphCanvasSize, connectFlowNodes } from "../scripts/library/flow-graph-layout.js";
 import { createLogicRegistry } from "../scripts/core/logic-registry.js";
@@ -165,4 +166,12 @@ test("conexão guiada bloqueia saídas incompatíveis, destino inicial e ciclos"
   const withTrue = connectFlowNodes(graph, "condition", "action", "true");
   const withNext = { ...withTrue, edges: [...withTrue.edges, { from: "action", to: "end", when: "next" }] };
   assert.throws(() => connectFlowNodes(withNext, "action", "condition", "next"), /ciclo/);
+});
+
+
+test("editor de Lógica consome contratos neutros de eventos, sem depender dos adapters", () => {
+  const source = readFileSync(new URL("../scripts/library/logic-editors.js", import.meta.url), "utf8");
+  assert.match(source, /import \{ INTERACTION_EVENTS, FOUNDRY_LOGIC_EVENTS \} from "\.\.\/core\/logic-events\.js";/);
+  assert.doesNotMatch(source, /from "\.\.\/core\/foundry-logic-integration\.js"/);
+  assert.doesNotMatch(source, /from "\.\.\/core\/interactions\.js"/);
 });

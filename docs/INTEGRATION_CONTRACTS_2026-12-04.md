@@ -190,14 +190,14 @@ A aprovação cobre os gates automatizados do repositório. Não substitui a val
 
 ## 7. Pendências antes de encerrar a Fase 1
 
-1. Fazer inventário exaustivo de consumidores/imports por domínio, com foco em propriedades, lógica e listeners.
-2. Formalizar as fachadas públicas de leitura e gravação de propriedades sem criar um segundo registry.
-3. Adaptadores `audio`, `expressions`, `chat` e `chatComposer` migrados para o container; validar o lifecycle real em Foundry V14.360.
-4. Mapear emissores/consumidores dos eventos de interação e Foundry, preservando IDs.
-5. Executar CI da branch e registrar o resultado por commit.
-6. Validar inicialização, abertura da Biblioteca, integração de transferências e encerramento em Foundry V14.360.
+1. Inventário estático dos consumidores/imports por domínio concluído; manter atualizado durante as próximas fases.
+2. Contratos de propriedades delimitados; implementar a fachada pública após extrair a resolução completa de valores da ficha, sem criar um segundo registry.
+3. Adapters `audio`, `expressions`, `chat` e `chatComposer` migrados; falta validar o lifecycle real em Foundry V14.360.
+4. Contratos de eventos mapeados e dependência da UI em relação aos adapters removida.
+5. CI automatizada executada e aprovada nos commits registrados.
+6. Validar inicialização, abertura da Biblioteca, integração de transferências, chat, foco e encerramento em Foundry V14.360.
 
-A Fase 1 não deve ser declarada concluída enquanto os itens de inventário e a validação real de lifecycle permanecerem pendentes.
+A Fase 1 está concluída no trabalho estático e automatizado. A validação funcional em Foundry V14.360 continua como gate manual antes de declarar a modernização funcionalmente validada.
 
 
 ## 6.3. Consistência do índice do Property Registry
@@ -286,4 +286,78 @@ Nenhuma lógica de renderização, envio de mensagem, avaliação de expressão,
 
 O teste `tests/bootstrap-lazy-services-contract.test.mjs` verifica a declaração das dependências, a resolução lazy, a preservação das fachadas e a publicação de overrides preexistentes. A cobertura de teardown continua apoiada nos testes unitários do Service Registry e nos testes próprios dos adapters.
 
-A validação automatizada desta alteração será registrada após a CI do commit. A criação lazy reduz trabalho no `init`, mas a abertura do chat e o teardown de Hooks ainda precisam ser observados em Foundry V14.360.
+No commit `573889faced90f5ea684bdcd3956c4b21480d885`, a CI `Validate NEXUS` concluiu com sucesso (90/90 arquivos de teste, sintaxe e pacote aprovados): https://api.github.com/repos/yottastrofficial-boop/Nexus/actions/runs/47442354464
+
+A criação lazy reduz trabalho no `init`, mas a abertura do chat e o teardown de Hooks ainda precisam ser observados em Foundry V14.360.
+
+
+## 6.7. Contratos de eventos — emissores, consumidores e IDs
+
+Os identificadores de eventos são mantidos em `scripts/core/logic-events.js`, sem depender de Foundry nem da interface. Existem dois conjuntos distintos:
+
+**Eventos de interação** — 15 IDs destinados a gatilhos de interface: `click`, `doubleClick`, `rightClick`, `middleClick`, `pointerDown`, `pointerUp`, `hold`, `hover`, `change`, `submit`, `focus`, `blur`, `keyDown`, `keyUp` e `interact`.
+
+- Definição: `logic-events.js`.
+- Consumo/normalização: `interactions.js`.
+- Validação dos schemas: `logic-schemas.js`.
+- Seleção no editor: `library/logic-editors.js`.
+- Testes: `logic-schemas.test.mjs`, `logic-editors.test.mjs`.
+
+**Eventos de ciclo de vida do Foundry** — 15 IDs:
+- `actor.created` ← `createActor`
+- `actor.updated` ← `updateActor`
+- `actor.deleted` ← `deleteActor`
+- `item.created` ← `createItem`
+- `item.updated` ← `updateItem`
+- `item.deleted` ← `deleteItem`
+- `token.created` ← `createToken`
+- `token.updated` ← `updateToken`
+- `token.deleted` ← `deleteToken`
+- `combat.created` ← `createCombat`
+- `combat.updated` ← `updateCombat`
+- `combat.deleted` ← `deleteCombat`
+- `combat.started` ← `combatStart`
+- `combat.round` ← `combatRound`
+- `combat.turn` ← `combatTurn`
+
+O adapter `foundry-logic-integration.js` é o emissor desses eventos: escuta os 15 Hooks, constrói o contexto com documento, Actor, snapshot de alterações/opções e usuário, e despacha para o runtime. A execução de eventos de documento é restrita ao GM ativo; há proteção contra reentrada por documento/evento e limite de profundidade encadeada. O cleanup remove cada Hook inscrito.
+
+O schema consome os mesmos IDs para validar comportamentos; o editor apenas os apresenta. A UI não deve importar o adapter Foundry para obter nomes de eventos. Essa dependência foi removida: `logic-editors.js` agora importa ambos os conjuntos diretamente de `logic-events.js`. Os IDs não foram renomeados nem alterados.
+
+A cobertura existente verifica os 15 eventos reconhecidos, os 15 Hooks registrados, o dispatch, a restrição ao GM e o cleanup. A mudança de import do editor possui teste de contrato para impedir regressão de dependência.
+
+## 6.8. Inventário de propriedades e contratos de ownership
+
+O inventário dos 96 módulos JavaScript de `scripts/` identificou as seguintes fronteiras:
+
+| Módulo | Responsabilidade que mantém | Consumidores diretos relevantes |
+|---|---|---|
+| `property-schema.js` | Definições canônicas do livro de regras e leitura canônica de propriedades do Actor | `property-catalog.js`, `migration-manager.js`, `actor-sheet-v1.0.0.js` |
+| `property-registry.js` | Read model indexado por caminho e ID; não persiste dados do Actor | `property-catalog.js` |
+| `property-catalog.js` | Projeção de definições para busca/autocomplete e picker | `actor-sheet-v1.0.0.js`; listeners recebem a função por injeção |
+| `property-paths.js` | Normalização de caminhos e identificadores de fórmulas | `interactions.js`, `actor-sheet-v1.0.0.js`; listeners recebem funções por injeção |
+| `actor-aliases.js` | Normalização, cópia, leitura e migração de aliases personalizados | `migration-manager.js`, `actor-sheet-v1.0.0.js`, `actor-alias-listeners.js` |
+| `actor-property-writes.js` | Serialização local de gravações por Actor e persistência de expressões | `actor-sheet-v1.0.0.js`, `actor-sheet-listeners.js`, `actor-property-value-listeners.js`, `actor-alias-listeners.js` |
+| `skills.js` | Definições e cálculos de atributos/perícias | `property-schema.js`, `property-paths.js`, `property-catalog.js`, `migration-manager.js`, `interactions.js`, ficha e listeners por injeção |
+| `formula-engine.js` | Parser e avaliador seguro de fórmulas/expressões | `skills.js`, `interactions.js`, `logic-schemas.js`, `foundry-logic-integration.js`, ficha |
+| `actor-sheet-v1.0.0.js` | Composição da ficha; hoje concentra a resolução completa de valores, fórmulas, aliases e apresentação | Consumidor principal dos módulos de propriedades |
+| Listeners da ficha | Eventos de UI e coordenação de persistência | Recebem parte dos resolvers/catálogos por injeção; os listeners de gravação ainda importam o serializador diretamente |
+
+**Ownership decidido:**
+
+- O schema é a fonte canônica das definições do livro de regras; não deve ser reconstruído no registry ou no catálogo.
+- O registry é um índice/read model de definições, não um segundo armazenamento de propriedades.
+- O catálogo é uma projeção de UI, não autoridade de dados.
+- Aliases personalizados são dados do Actor e não devem ser promovidos ao schema canônico.
+- O serializador de gravação é a fronteira de concorrência local por Actor; não é lock entre clientes.
+- A leitura completa da ficha inclui contexto do Actor, valores derivados, expressões e aliases. Parte dessa resolução ainda está encapsulada em `actor-sheet-v1.0.0.js`; portanto, uma fachada pública não deve fingir que `getNexusRulebookPropertyValue` substitui essa resolução.
+
+**Contrato da fachada futura `game.nexus.properties`:**
+
+1. Expor separadamente schema/definições, consulta do registry, catálogo, resolução de valor e gravação.
+2. Manter a distinção entre leitura canônica de schema e leitura contextual da ficha.
+3. Delegar ao registry, catálogo, aliases e serializador existentes; não duplicar estruturas nem criar um segundo índice.
+4. Preservar semânticas de `0`, `false`, string vazia, ausência, precedência de aliases e fila de gravação por Actor.
+5. Só publicar `read` contextual depois de extrair e testar a resolução completa atualmente pertencente à ficha; não criar um getter parcial com o mesmo nome.
+
+A fachada ainda não foi publicada. A extração do resolver e a migração gradual dos consumidores pertencem à Fase 2; não serão antecipadas com uma API de fachada que apenas renomeie imports.
