@@ -80,6 +80,21 @@ O contrato compartilhado existente é `scripts/core/logic-events.js`:
 
 Os módulos legados reexportam os identificadores existentes. Não foram criados nomes substitutos nem renomeados eventos persistidos. A próxima etapa é inventariar emissores e consumidores por evento antes de acrescentar novos contratos.
 
+### Mapeamento Foundry → Lógica confirmado
+
+O adaptador `foundry-logic-integration.js` registra 15 Hooks e os converte para os IDs estáveis abaixo:
+
+| Hook Foundry | Evento NEXUS |
+|---|---|
+| `createActor` / `updateActor` / `deleteActor` | `actor.created` / `actor.updated` / `actor.deleted` |
+| `createItem` / `updateItem` / `deleteItem` | `item.created` / `item.updated` / `item.deleted` |
+| `createToken` / `updateToken` / `deleteToken` | `token.created` / `token.updated` / `token.deleted` |
+| `createCombat` / `updateCombat` / `deleteCombat` | `combat.created` / `combat.updated` / `combat.deleted` |
+| `combatStart` / `combatRound` / `combatTurn` | `combat.started` / `combat.round` / `combat.turn` |
+
+O arquivo `tests/foundry-logic-integration.test.mjs` já valida o reconhecimento dos eventos nos schemas e o despacho de atualização de Actor. Esta etapa acrescenta um teste comportamental que emite os 15 Hooks e verifica a correspondência completa, inclusive ordem e IDs. O bridge mantém a instalação idempotente, a remoção dos Hooks e as proteções de reentrada/encadeamento já existentes.
+
+
 ## 5. Consumidores e acoplamentos observados
 
 ### Ficha principal
