@@ -6,6 +6,14 @@
 - Integração na `main`, CI, empacotamento, release e sincronização do manifesto concluídos.
 - A validação visual e funcional no Foundry VTT 14.360 permanece pendente; a publicação não representa aprovação desse gate manual.
 
+## Modernização arquitetural da ficha — em andamento
+
+- Fase 0: auditoria arquitetural estática e sincronização do estado documental concluídas na branch de modernização. A auditoria funcional em Foundry permanece pendente.
+- Fase 1: contratos e inicialização em andamento; grafo de serviços documentado e dependência implícita entre `library.modules` e `library.transfers` corrigida.
+- O registro de módulos da Biblioteca agora encerra provedores e adaptadores no ciclo de vida do serviço.
+- CI automatizada da branch é obrigatória; testes reais em Foundry V14.360 continuam sendo um gate separado.
+- Relatórios: [Auditoria arquitetural](ARCHITECTURE_AUDIT_2026-12-04.md) · [Contratos de integração](INTEGRATION_CONTRACTS_2026-12-04.md).
+
 ## 1.0.0.184 — Estabilização estrutural da Biblioteca e do Editor (em preparação)
 
 - Recupera uma aba válida ao reabrir a Biblioteca após fechar sua última aba.
