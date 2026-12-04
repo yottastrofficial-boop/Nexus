@@ -1,3 +1,11 @@
+## 1.0.0.185 — Correções de interação e estados visuais
+
+- A área livre do cabeçalho de cada aba da Biblioteca agora encaminha o clique para a seleção da aba, mantendo os botões de selecionar e fechar independentes.
+- O estilo genérico de estado selecionado do Design System passa a atingir controles interativos explícitos, evitando aplicar automaticamente destaque de botão a qualquer contêiner com classes genéricas como `.active` ou `.is-selected`.
+- Adicionados contratos de regressão para a área clicável das abas e o escopo dos estados selecionados.
+
+> A validação automatizada do pacote foi aprovada no CI. A validação visual e funcional dentro do Foundry VTT 14.360 continua sendo um gate obrigatório antes da publicação estável.
+
 ## 1.0.0.184 — Estabilização estrutural da Biblioteca e do Editor de Fichas
 
 - Corrige a recuperação da Biblioteca após o fechamento da última aba, recriando uma aba válida antes da próxima renderização.
