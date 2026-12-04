@@ -135,6 +135,42 @@ Esta etapa acrescenta cobertura explícita para `initializeSync` e ciclos na res
 
 O runner `tests/run-all.mjs` descobre automaticamente os arquivos `.mjs`; não é necessário manter uma lista manual de testes.
 
+## 6.1. Fluxo de propriedades confirmado para a próxima fase
+
+A leitura do código mostra que o domínio de propriedades ainda não está concentrado em uma única API pública. Os papéis atuais são diferentes e precisam continuar distintos:
+
+| Camada | Responsabilidade confirmada | Consumidores observados |
+|---|---|---|
+| `property-schema.js` | Schema canônico NEXUS, metadados e resolução de valores de regra-base por Actor/caminho | `actor-sheet-v1.0.0.js` importa `getNexusRulebookPropertyValue` e o usa em `resolveNexusBinding` |
+| `property-registry.js` | Read model imutável: normaliza e combina definições Core, nativas, personalizadas e externas | `property-catalog.js` |
+| `property-catalog.js` | Constrói árvore/lista para o seletor; cria um registry para organizar as opções, sem persistir Actor | Ficha e listeners do seletor |
+| `actor-aliases.js` | Normalização de aliases, chaves seguras, valores personalizados, migração de chaves e referências de layout | Ficha e `actor-alias-listeners.js` |
+| `actor-property-writes.js` | Serialização das gravações por Actor e persistência de expressões de propriedade | Ficha, listener de valores e listener de aliases |
+| `actor-property-value-listeners.js` | Coordena edição de valores/fórmulas; utiliza a fila serializada e operações `Actor.update` | Chamado pelo controlador geral de listeners |
+| `actor-property-picker-listeners.js` | UI do autocomplete/seletor; recebe catálogo e definições por dependências injetadas | Chamado pelo controlador geral de listeners |
+| `actor-sheet-resource-listeners.js` | Interação de sliders/barras no modo de jogo; delega persistência ao fluxo da ficha | Chamado pelo controlador geral de listeners |
+
+### Leitura e escrita não são a mesma operação
+
+- A leitura da ficha passa por `resolveNexusBinding`, que combina caminhos normalizados, propriedades do schema, expressões, aliases e alguns valores virtuais do Actor/Token.
+- O `property-registry.js` não é o leitor final do valor mecânico; é um catálogo imutável de definições/metadados.
+- O seletor monta seu catálogo com `buildPropertyPickerCatalog`, que combina definições Core, nativas, aliases e caminhos externos.
+- A escrita de valores utiliza `serializeActorPropertyWrite` para serializar operações por Actor; os listeners ainda executam operações `Actor.update` para caminhos específicos.
+- `writePropertyExpression` grava expressões na flag `nexus.propertyExpressions`; isso não substitui a gravação dos valores mecânicos.
+- A fila em memória é por Actor e por cliente; não é um lock distribuído entre usuários.
+
+**Consequência para a Fase 2:** não criar uma API genérica de leitura/gravação que apenas encapsule chamadas atuais sem resolver ownership. Primeiro definir contratos separados para descrição/resolução, leitura de valor, validação de gravação e persistência serializada. A fachada futura deve compor as implementações existentes, não copiar schemas, aliases ou dados.
+
+## 6.2. Validação automatizada desta etapa
+
+No commit `1d15c65501c37c7f99cdfea64b41a598bdc90495`, o workflow `Validate NEXUS` concluiu com sucesso:
+
+- Sintaxe: 97/97 arquivos JavaScript.
+- Suíte: 86/86 arquivos de teste.
+- Execução: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47437532076
+
+A aprovação cobre os gates automatizados do repositório. Não substitui a validação de inicialização, janela, foco, transferências e múltiplas fichas em uma instância real do Foundry VTT 14.360.
+
 ## 7. Pendências antes de encerrar a Fase 1
 
 1. Fazer inventário exaustivo de consumidores/imports por domínio, com foco em propriedades, lógica e listeners.
