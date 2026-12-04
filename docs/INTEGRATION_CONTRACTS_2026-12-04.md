@@ -284,7 +284,7 @@ A migração dos quatro adapters conclui a decisão arquitetural do item 3 da Fa
 
 Nenhuma lógica de renderização, envio de mensagem, avaliação de expressão, permissões UUID ou controle de Playlist foi alterada. O trabalho é restrito à composição e ao lifecycle dos serviços.
 
-O teste `tests/bootstrap-lazy-services-contract.test.mjs` verifica a declaração das dependências, a resolução lazy, a preservação das fachadas e a publicação de overrides preexistentes. A cobertura de teardown continua apoiada nos testes unitários do Service Registry e nos testes próprios dos adapters.
+O teste `tests/bootstrap-lazy-services-contract.test.mjs` verifica a declaração das dependências, a resolução lazy, a preservação das fachadas e a publicação de overrides preexistentes. Os testes `nexus-chat-service.test.mjs` e `nexus-chat-composer.test.mjs` também verificam a remoção dos listeners DOM, a liberação dos marcadores de vínculo, a remoção do painel e o cleanup dos Hooks.
 
 No commit `573889faced90f5ea684bdcd3956c4b21480d885`, a CI `Validate NEXUS` concluiu com sucesso (90/90 arquivos de teste, sintaxe e pacote aprovados): https://api.github.com/repos/yottastrofficial-boop/Nexus/actions/runs/47442354464
 
@@ -361,3 +361,29 @@ O inventário dos 96 módulos JavaScript de `scripts/` identificou as seguintes 
 5. Só publicar `read` contextual depois de extrair e testar a resolução completa atualmente pertencente à ficha; não criar um getter parcial com o mesmo nome.
 
 A fachada ainda não foi publicada. A extração do resolver e a migração gradual dos consumidores pertencem à Fase 2; não serão antecipadas com uma API de fachada que apenas renomeie imports.
+
+
+## 6.9. Teardown de chat e compositor — listeners e interface
+
+A revisão do ciclo de vida encontrou dois recursos que não eram cobertos pelo cleanup anterior:
+
+- O serviço de chat removia os Hooks do Foundry, mas os listeners `click` delegados diretamente aos elementos das mensagens continuavam vinculados.
+- O compositor removia o Hook `renderChatLog`, mas deixava o painel inserido no formulário nativo, mantendo a interface e as closures do serviço acessíveis.
+
+As correções agora fazem o serviço de chat registrar os listeners DOM junto ao mesmo conjunto de disposers dos Hooks. O encerramento remove os listeners e libera os marcadores `data` usados para evitar vínculos duplicados. Isso permite que uma nova instância do serviço vincule novamente o mesmo elemento, se necessário.
+
+O compositor mantém referência aos painéis que montou. Seu `destroy()` remove o Hook, remove todos os painéis ainda montados e limpa o conjunto de referências. Os listeners internos dos controles deixam de permanecer acessíveis junto com o painel removido.
+
+Também foi explicitado `documentRef` como dependência opcional do serviço de chat, com fallback para `globalThis.document`, pois a atualização de referências pode precisar criar uma miniatura quando a mensagem ainda não contém uma imagem.
+
+### Testes e validação
+
+- `tests/nexus-chat-service.test.mjs`: confirma que a vinculação é idempotente e que o encerramento remove os dois listeners delegados e libera seus marcadores.
+- `tests/nexus-chat-composer.test.mjs`: confirma que o encerramento remove o painel montado e o Hook `renderChatLog`.
+- HEAD validado: `a4bde092234da9665b41d2c9c1ef5b3e0d7314f7`.
+- Suíte: 89/89 arquivos de teste aprovados.
+- Validação e build do pacote Foundry: sucesso; etapa de release ignorada por se tratar de PR.
+- CI: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47443371580
+- Pacote: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47443371783
+
+A cobertura confirma o teardown em testes isolados. A montagem/desmontagem visual e o ciclo de vida real do ChatLog ainda precisam ser observados em Foundry VTT 14.360.
