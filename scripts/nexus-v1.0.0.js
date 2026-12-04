@@ -69,7 +69,11 @@ Hooks.once("init", () => {
   // Public facade properties can remain object-shaped while their factories
   // resolve only when a subsystem actually accesses them.
   const registerLazyService = (name, factory, target, property, options = {}) => {
-    if (!game.nexus.services.has(name)) game.nexus.services.register(name, factory, options);
+    if (!game.nexus.services.has(name)) {
+      const existing = target[property];
+      if (existing !== undefined && existing !== null) game.nexus.services.publish(name, existing);
+      else game.nexus.services.register(name, factory, options);
+    }
     game.nexus.services.defineAccessor(target, property, name);
   };
   // Diagnóstico público somente leitura; não resolve serviços lazy ao inspecionar.
@@ -118,10 +122,12 @@ Hooks.once("init", () => {
   registerLazyService("resources", () => createResourceLifecycleManager(), game.nexus, "resources");
   // Referências leves a documentos Foundry; nenhuma listagem é carregada no init.
   game.nexus.documents = registerService("documents", () => createFoundryDocumentBridge({ gameRef: game, fromUuidRef: globalThis.fromUuid }));
-  // Native Playlist/PlaylistSound controls: the Foundry document API owns playback state.
-  game.nexus.audio ??= createFoundryAudioAdapter({ gameRef: game, resolveUuid: globalThis.fromUuid });
-  // Chat bridge: templates and references use a safe parser and native ChatMessage.
-  game.nexus.expressions ??= createNexusExpressionEngine({
+  // Audio and expression services are lazy; chat declares every shared dependency.
+  registerLazyService("audio", () => createFoundryAudioAdapter({
+    gameRef: game,
+    resolveUuid: globalThis.fromUuid
+  }), game.nexus, "audio");
+  registerLazyService("expressions", () => createNexusExpressionEngine({
     resolveReference: (path, context) => {
       const segments = String(path ?? "").split(".");
       let value = context;
@@ -154,21 +160,21 @@ Hooks.once("init", () => {
       await roll.evaluate();
       return roll.total;
     }
-  });
-  game.nexus.chat ??= createNexusChatService({
+  }), game.nexus, "expressions", { dispose: engine => engine.clearCache() });
+  registerLazyService("chat", ({ expressions, documents, audio }) => createNexusChatService({
     gameRef: game,
     hooks: Hooks,
-    expressionEngine: game.nexus.expressions,
-    documentBridge: game.nexus.documents,
-    audioAdapter: game.nexus.audio,
+    expressionEngine: expressions,
+    documentBridge: documents,
+    audioAdapter: audio,
     resolveUuid: globalThis.fromUuid
-  });
-  game.nexus.chatComposer ??= createNexusChatComposer({
+  }), game.nexus, "chat", { dependencies: ["expressions", "documents", "audio"] });
+  registerLazyService("chatComposer", ({ chat }) => createNexusChatComposer({
     hooks: Hooks,
     gameRef: game,
     documentRef: document,
-    chatService: game.nexus.chat
-  });
+    chatService: chat
+  }), game.nexus, "chatComposer", { dependencies: ["chat"] });
   // Um catálogo único agrega recursos NEXUS, lógica e documentos Foundry por provedores.
   // Os provedores retornam metadados leves; o conteúdo completo é resolvido sob demanda.
   game.nexus.library ??= {};

@@ -26,6 +26,10 @@ A inspeção é estática. Os testes automatizados serão executados pela CI; n�
 | `design.studioClass` | `game.nexus.design.Studio` | `design`, `design.library` | resolvido em `init` |
 | `resources` | `game.nexus.resources` | nenhuma | lazy |
 | `documents` | `game.nexus.documents` | nenhuma | resolvido em `init` |
+| `audio` | `game.nexus.audio` | nenhuma | lazy |
+| `expressions` | `game.nexus.expressions` | nenhuma | lazy; limpa cache no dispose |
+| `chat` | `game.nexus.chat` | `expressions`, `documents`, `audio` | lazy; remove Hooks no dispose |
+| `chatComposer` | `game.nexus.chatComposer` | `chat` | lazy; remove Hooks no dispose |
 | `library.resources` | `game.nexus.library.resources` | nenhuma | lazy |
 | `library.registry` | `game.nexus.library.registry` | `documents` | resolvido em `init` |
 | `library.transfers` | `game.nexus.library.transfers` | nenhuma | lazy |
@@ -43,15 +47,13 @@ A inspeção é estática. Os testes automatizados serão executados pela CI; n�
 
 A integração Foundry da Lógica é uma exceção intencional ao helper `registerService`: seus Hooks são instalados no `ready`, não durante a resolução síncrona geral do `init`.
 
-### Serviços/adaptadores ainda construídos diretamente
+### Adapters e serviços com lifecycle
 
-O bootstrap também constrói diretamente `audio`, `expressions`, `chat` e `chatComposer`, além de instalar o adaptador de transferência da Sidebar. Esses objetos já possuem fachadas públicas, mas não fazem parte do grafo do Service Registry. Suas dependências observadas incluem:
+Os serviços `audio`, `expressions`, `chat` e `chatComposer` agora integram o grafo do Service Registry e preservam as fachadas públicas existentes. A criação é lazy; `chat` recebe explicitamente `expressions`, `documents` e `audio`, enquanto `chatComposer` recebe `chat`.
 
-- `chat` consome `expressions`, `documents` e `audio`;
-- `chatComposer` consome `chat`;
-- o adaptador de transferência da Sidebar consome `documents`.
+O encerramento segue a ordem inversa de dependência: compositor → chat → adapters compartilhados. O serviço de expressões limpa seu cache; chat e compositor removem os Hooks que instalaram. Se outra integração já tiver publicado uma implementação em uma dessas propriedades antes do bootstrap, ela é preservada e publicada no registro, em vez de ser substituída.
 
-Não migrar esses objetos em bloco. Primeiro mapear todos os consumidores e confirmar o lifecycle dos Hooks e das Applications que os utilizam.
+O adaptador de transferência da Sidebar já é gerenciado por `library.sidebarTransfer`, descrito na seção 6.5.
 
 ## 3. Correção aplicada: dependência explícita da Biblioteca
 
@@ -190,7 +192,7 @@ A aprovação cobre os gates automatizados do repositório. Não substitui a val
 
 1. Fazer inventário exaustivo de consumidores/imports por domínio, com foco em propriedades, lógica e listeners.
 2. Formalizar as fachadas públicas de leitura e gravação de propriedades sem criar um segundo registry.
-3. Decidir, após mapear consumidores, quais adaptadores diretos (`audio`, `expressions`, `chat`, `chatComposer`) devem entrar no container.
+3. Adaptadores `audio`, `expressions`, `chat` e `chatComposer` migrados para o container; validar o lifecycle real em Foundry V14.360.
 4. Mapear emissores/consumidores dos eventos de interação e Foundry, preservando IDs.
 5. Executar CI da branch e registrar o resultado por commit.
 6. Validar inicialização, abertura da Biblioteca, integração de transferências e encerramento em Foundry V14.360.
@@ -267,3 +269,21 @@ A dependência declarada faz o encerramento reverso do registro remover o destin
 - Pacote: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47441994301
 
 A validação confirma a integração e o cleanup automatizado. Não comprova, por si só, a interação visual de arrastar/soltar em uma sessão real do Foundry V14.360.
+
+
+## 6.6. Chat, expressões e áudio — integração ao Service Registry
+
+A migração dos quatro adapters conclui a decisão arquitetural do item 3 da Fase 1:
+
+- `audio` e `expressions` são resolvidos sob demanda;
+- `chat` declara dependências explícitas em `expressions`, `documents` e `audio`;
+- `chatComposer` declara dependência em `chat`;
+- as propriedades públicas `game.nexus.audio`, `game.nexus.expressions`, `game.nexus.chat` e `game.nexus.chatComposer` permanecem com o mesmo formato e nomes;
+- o helper de registro publica uma implementação preexistente antes de definir o accessor, preservando overrides de módulos/integradores;
+- o cache de expressões é limpo no encerramento; os serviços de chat e compositor usam seus métodos `destroy()` para remover Hooks.
+
+Nenhuma lógica de renderização, envio de mensagem, avaliação de expressão, permissões UUID ou controle de Playlist foi alterada. O trabalho é restrito à composição e ao lifecycle dos serviços.
+
+O teste `tests/bootstrap-lazy-services-contract.test.mjs` verifica a declaração das dependências, a resolução lazy, a preservação das fachadas e a publicação de overrides preexistentes. A cobertura de teardown continua apoiada nos testes unitários do Service Registry e nos testes próprios dos adapters.
+
+A validação automatizada desta alteração será registrada após a CI do commit. A criação lazy reduz trabalho no `init`, mas a abertura do chat e o teardown de Hooks ainda precisam ser observados em Foundry V14.360.

@@ -9,11 +9,12 @@
 ## Modernização arquitetural da ficha — em andamento
 
 - Fase 0: auditoria arquitetural estática e sincronização do estado documental concluídas na branch de modernização. A auditoria funcional em Foundry permanece pendente.
-- Fase 1: contratos e inicialização em andamento; grafo de serviços documentado e dependência implícita entre `library.modules` e `library.transfers` corrigida.
+- Fase 1: contratos e inicialização em andamento; grafo de serviços documentado, dependências da Biblioteca explícitas e adapters de áudio/expressões/chat/compositor migrados para o Service Registry.
 - O registro de módulos da Biblioteca agora encerra provedores e adaptadores no ciclo de vida do serviço.
 - O Property Registry mantém os índices por caminho e por ID consistentes quando definições de origens diferentes se sobrepõem; regressões cobertas em teste dedicado.
 - Os contratos existentes de leitura e gravação de propriedades agora têm cobertura para 0, false, string vazia, ausência, serialização por Actor, isolamento entre Actors, falhas e expressões.
 - A transferência da Biblioteca para as sidebars nativas agora é um serviço com dependência explícita do bridge de documentos e cleanup registrado no ciclo de vida.
+- Permanecem pendentes o inventário exaustivo de consumidores, a definição da fachada pública completa de propriedades e a validação real de lifecycle em Foundry V14.360.
 - CI automatizada da branch é obrigatória; testes reais em Foundry V14.360 continuam sendo um gate separado.
 - Relatórios: [Auditoria arquitetural](ARCHITECTURE_AUDIT_2026-12-04.md) · [Contratos de integração](INTEGRATION_CONTRACTS_2026-12-04.md).
 

@@ -38,3 +38,19 @@ test("Foundry sidebar transfer is owned by the Library service lifecycle", () =>
   assert.match(bootstrap, /\{ dependencies: \["documents"\] \}\);/,
     "The service graph must declare the Foundry document bridge dependency");
 });
+
+
+test("audio, expressões, chat e compositor integram o Service Registry com dependências explícitas", () => {
+  assert.match(bootstrap, /registerLazyService\("audio",[\s\S]*?game\.nexus, "audio"\)/);
+  assert.match(bootstrap, /registerLazyService\("expressions",[\s\S]*?game\.nexus, "expressions", \{ dispose: engine => engine\.clearCache\(\) \}\)/);
+  assert.match(bootstrap, /registerLazyService\("chat", \(\{ expressions, documents, audio \}\) => createNexusChatService/);
+  assert.match(bootstrap, /dependencies: \["expressions", "documents", "audio"\]/);
+  assert.match(bootstrap, /registerLazyService\("chatComposer", \(\{ chat \}\) => createNexusChatComposer/);
+  assert.match(bootstrap, /dependencies: \["chat"\]/);
+  for (const property of ["audio", "expressions", "chat", "chatComposer"]) {
+    assert.doesNotMatch(bootstrap, new RegExp("game\\.nexus\\." + property + "\\s*\\?\\?="),
+      property + " must be created and owned by the service registry");
+  }
+  assert.match(bootstrap, /services\.publish\(name, existing\)/,
+    "Pre-existing public overrides must be published instead of overwritten");
+});
