@@ -102,6 +102,7 @@ export function createNexusChatComposer({
   chatService = gameRef?.nexus?.chat
 } = {}) {
   const hookIds = [];
+  const mountedPanels = new Set();
   const on = (name, callback) => {
     if (typeof hooks?.on !== "function") return;
     hookIds.push([name, hooks.on(name, callback)]);
@@ -241,6 +242,7 @@ export function createNexusChatComposer({
     });
 
     nativeForm.parentElement.insertBefore(panel, nativeForm);
+    mountedPanels.add(panel);
   };
 
   on("renderChatLog", (_application, html) => mount(html));
@@ -248,6 +250,8 @@ export function createNexusChatComposer({
     mount,
     destroy() {
       for (const [name, id] of hookIds.splice(0)) hooks?.off?.(name, id);
+      for (const panel of mountedPanels) panel.remove?.();
+      mountedPanels.clear();
     }
   });
 }
