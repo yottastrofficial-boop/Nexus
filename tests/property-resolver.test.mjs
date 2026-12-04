@@ -61,7 +61,7 @@ test("resolve aliases personalizados sem confundir false com ausência", () => {
     resolveAliasPath: () => ({
       path: "",
       alias: { key: "custom.enabled", type: "boolean", label: "Habilitado" },
-      suffix: "value"
+      suffix: ""
     })
   });
   const actor = { flags: { nexus: { customData: { custom: { enabled: false } } } } };
