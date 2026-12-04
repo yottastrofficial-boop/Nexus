@@ -92,3 +92,42 @@ test("expressões são gravadas em clone e a remoção preserva os demais caminh
     else globalThis.foundry = originalFoundry;
   }
 });
+
+
+test("expressões rejeitam caminhos inseguros, vazios e excessivamente longos", async () => {
+  const writes = [];
+  const originalFoundry = globalThis.foundry;
+  globalThis.foundry = { utils: { deepClone: value => structuredClone(value) } };
+  const actor = {
+    getFlag: () => ({}),
+    async setFlag(...args) { writes.push(args); }
+  };
+  try {
+    for (const path of ["", "   ", "__proto__.polluted", "nested.constructor.prototype", "nested.bad path", "a".repeat(301)]) {
+      await assert.rejects(writePropertyExpression(actor, path, "x"), /Caminho de expressão/);
+    }
+    assert.equal(writes.length, 0);
+  } finally {
+    if (originalFoundry === undefined) delete globalThis.foundry;
+    else globalThis.foundry = originalFoundry;
+  }
+});
+
+test("expressões não substituem objetos intermediários por valores incompatíveis", async () => {
+  const originalFoundry = globalThis.foundry;
+  globalThis.foundry = { utils: { deepClone: value => structuredClone(value) } };
+  const original = { nested: "preservar" };
+  const writes = [];
+  const actor = {
+    getFlag: () => original,
+    async setFlag(...args) { writes.push(args); }
+  };
+  try {
+    await assert.rejects(writePropertyExpression(actor, "nested.value", "x"), /conflita/);
+    assert.deepEqual(original, { nested: "preservar" });
+    assert.equal(writes.length, 0);
+  } finally {
+    if (originalFoundry === undefined) delete globalThis.foundry;
+    else globalThis.foundry = originalFoundry;
+  }
+});
