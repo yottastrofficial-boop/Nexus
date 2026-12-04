@@ -30,6 +30,7 @@ export function createPropertyRegistry({ core = [], native = [], custom = [], ex
       targetPath: existing.origin === "core" ? (existing.targetPath || existing.path) : (definition.targetPath || existing.targetPath),
       legacyKeys: Object.freeze([...new Set([...existing.legacyKeys, ...definition.legacyKeys])])
     }) : definition;
+    if (existing && existing.id !== merged.id && byId.get(existing.id) === existing) byId.delete(existing.id);
     byPath.set(merged.path, merged); byId.set(merged.id, merged);
   };
   core.forEach(item => add(item, "core"));
