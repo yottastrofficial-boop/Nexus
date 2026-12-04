@@ -2,7 +2,7 @@
 
 **Candidata em revisão:** 1.0.0.185, na branch `fix/ui-stability-1.0.0.185`. Esta candidata ainda não está publicada e não deve ser instalada pelo canal estável.
 
-**Versão estável:** 1.0.0.184. Release: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.184.
+**Versão estável:** 1.0.0.184. Versão 1.0.0.184 é a versão estável publicada e disponível no manifesto. Release: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.184.
 
 A 1.0.0.185 corrige a área de clique das abas da Biblioteca e restringe o estilo genérico de seleção a controles interativos. A integração depende da aprovação da CI e da validação visual/funcional no Foundry VTT 14.360.
 
