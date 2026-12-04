@@ -1,6 +1,6 @@
 # NEXUS RPG
 
-**Candidata em revisão:** 1.0.0.185, na branch `fix/ui-stability-1.0.0.185`. Esta candidata ainda não está publicada e não deve ser instalada pelo canal estável.
+Versão 1.0.0.185 está em revisão na branch `fix/ui-stability-1.0.0.185`. **Candidata em revisão:** 1.0.0.185, na branch `fix/ui-stability-1.0.0.185`. Esta candidata ainda não está publicada e não deve ser instalada pelo canal estável.
 
 **Versão estável:** 1.0.0.184. Versão 1.0.0.184 é a versão estável publicada e disponível no manifesto. Release: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.184.
 
