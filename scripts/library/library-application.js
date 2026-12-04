@@ -1109,6 +1109,14 @@ export function createLibraryApplicationClass({
             tabStrip.querySelector('[aria-selected="true"]')?.focus();
           });
           item.append(selectTab, close);
+          // The complete tab surface remains clickable, including the small
+          // spacing around the label and close control. The two buttons keep
+          // their own actions and must never trigger this fallback.
+          item.addEventListener("click", event => {
+            const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+            if (target?.closest?.(".nexus-library-tab-select, .nexus-library-tab-close")) return;
+            selectTab.click();
+          });
           item.addEventListener("contextmenu", event => {
             event.preventDefault();
             const runtime = this._workspaceRuntime;
