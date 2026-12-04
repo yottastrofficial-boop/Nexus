@@ -196,3 +196,24 @@ A aprovação cobre os gates automatizados do repositório. Não substitui a val
 6. Validar inicialização, abertura da Biblioteca, integração de transferências e encerramento em Foundry V14.360.
 
 A Fase 1 não deve ser declarada concluída enquanto os itens de inventário e a validação real de lifecycle permanecerem pendentes.
+
+
+## 6.3. Consistência do índice do Property Registry
+
+A revisão do read model identificou um caso em que uma definição de origem posterior substituía outra no mesmo caminho, mas o índice por ID ainda mantinha a referência à definição anterior. Assim, getById() podia divergir de getByPath() e resolve().
+
+A correção remove do índice o ID anterior somente quando ele ainda aponta para a definição substituída. A identidade Core continua prevalecendo sobre definições nativas e personalizadas; a precedência e a normalização de caminhos não foram alteradas.
+
+O novo arquivo tests/property-registry.test.mjs cobre:
+- substituição de definição nativa por personalizada e remoção do ID obsoleto;
+- preservação de identidade e metadados Core;
+- normalização de caminhos e aliases legados;
+- rejeição de segmentos inseguros.
+
+No commit e7429f656c64b77c168783d297dda06d071b6793, a CI concluiu com sucesso:
+- Suíte: 87/87 arquivos de teste.
+- Pacote Foundry: validação e build aprovados.
+- Execução de regressões: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47440737650
+- Validação/build do pacote: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47440737672
+
+A falha observada no commit imediatamente anterior foi o resultado esperado do teste de regressão antes da correção; o commit seguinte passou com a implementação aplicada.
