@@ -440,17 +440,17 @@ A extração também preserva:
 
 ### Testes e limites
 
-`tests/property-resolver.test.mjs` cobre leitura comum, valor zero do schema, expressão persistida com dependência contextual, alias booleano `false`, caminhos virtuais e validação das dependências do factory.
+`tests/property-resolver.test.mjs` cobre leitura comum, valor zero do schema, alias booleano `false`, expressão persistida e interpolação explícita, expressão do nome do Actor, precedência do schema, alias com destino físico, fallback de `exib` para `exibicao`, caminhos virtuais, IDs somente leitura, caminhos inválidos e limite de profundidade.
 
-O contrato está em fase de integração: os testes unitários isolados não substituem a comparação funcional de uma matriz ampla de propriedades/aliases com a ficha no Foundry. A próxima etapa deve ampliar testes de paridade e, então, publicar a fachada `game.nexus.properties` como composição dos módulos existentes, sem duplicar suas responsabilidades.
+Os testes unitários isolados cobrem os principais ramos do resolver extraído, mas ainda não substituem a comparação funcional de uma matriz ampla de propriedades/aliases com a ficha no Foundry. Próxima etapa: testar mais combinações reais de aliases nativos/personalizados e caminhos legados, então publicar `game.nexus.properties` como composição dos módulos existentes, sem duplicar suas responsabilidades.
 
 
 ### Validação automatizada da extração
 
-- HEAD validado: `77d212db75e38b06136e2605f166a3e09a3c5555`.
+- HEAD de código validado: `6260e06ade9539d46a715b329bc77d44713bf2e7`.
 - Sintaxe: 98/98 arquivos JavaScript aprovados.
 - Suíte: 90/90 arquivos de teste aprovados.
-- CI: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47446801631
-- Validação e build do pacote Foundry: sucesso; release ignorada por se tratar de PR: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47446801636
+- CI: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47446957294
+- Validação e build do pacote Foundry: sucesso; release ignorada por se tratar de PR: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47446957363
 
 Os testes automatizados aprovam a extração e a validação estática do pacote. Ainda falta executar os casos de paridade no Foundry V14.360, sobretudo combinações de aliases, caminhos legados, fórmulas, propriedades virtuais e gravação/reabertura de expressões.
