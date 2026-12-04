@@ -1,0 +1,147 @@
+# Contratos de integração e inicialização — 2026-12-04
+
+## Estado
+
+**Fase 1 — Contratos e inicialização: em andamento.**
+
+Base de código: branch `refactor/phase-0-architecture-audit-2026-12-04`, derivada da auditoria da versão 1.0.0.185. Este documento registra o grafo de serviços observado no bootstrap, os contratos públicos preservados e as primeiras correções de dependências e ciclo de vida.
+
+A inspeção é estática. Os testes automatizados serão executados pela CI; não há, nesta etapa, sessão real do Foundry VTT 14.360 para validar a inicialização visual e funcional.
+
+## 1. Fronteira pública
+
+- O container existente é `game.nexus.services`, implementado por `scripts/core/service-registry.js`.
+- A fachada pública `game.nexus.*` permanece como contrato de compatibilidade.
+- Os serviços são identificados por nomes estáveis no container; as fachadas continuam expondo os objetos e métodos esperados pelos consumidores.
+- A ficha não deve receber o container como repositório de estado visual. O container coordena serviços compartilhados, não seleção, viewport ou estado transitório de UI.
+- O bootstrap usa dois padrões: `registerService` para resolver serviços síncronos durante `init`, e `registerLazyService` para definir accessors de resolução sob demanda.
+
+## 2. Grafo observado no bootstrap
+
+| Serviço | Fachada/uso público | Dependências declaradas | Inicialização |
+|---|---|---|---|
+| `system.diagnostics` | `game.nexus.diagnostics` | nenhuma | lazy |
+| `design` | `game.nexus.design` | nenhuma | resolvido em `init` |
+| `design.library` | `game.nexus.design.library` | `design` | resolvido em `init` |
+| `design.studioClass` | `game.nexus.design.Studio` | `design`, `design.library` | resolvido em `init` |
+| `resources` | `game.nexus.resources` | nenhuma | lazy |
+| `documents` | `game.nexus.documents` | nenhuma | resolvido em `init` |
+| `library.resources` | `game.nexus.library.resources` | nenhuma | lazy |
+| `library.registry` | `game.nexus.library.registry` | `documents` | resolvido em `init` |
+| `library.transfers` | `game.nexus.library.transfers` | nenhuma | lazy |
+| `library.modules` | `game.nexus.library.modules` | `library.registry`, `library.transfers` | lazy |
+| `library.backup` | `game.nexus.library.backup` | nenhuma dependência de serviço; usa catálogos/configurações do Core | lazy |
+| `library.applicationClass` | `game.nexus.library.Application` | `library.registry` | resolvido em `init` |
+| `media.formats` | `game.nexus.media.formats` | nenhuma | lazy |
+| `media.capabilities` | `game.nexus.media.capabilities` | `media.formats` | lazy |
+| `media.pipeline` | `game.nexus.media.pipeline` | `media.capabilities`, `resources` | lazy |
+| `media.storage` | `game.nexus.media.storage` | nenhuma | lazy |
+| `media.cache` | `game.nexus.media.cache` | nenhuma | lazy, somente quando IndexedDB existe |
+| `logic.registry` | `game.nexus.logic.registry` | nenhuma | lazy |
+| `logic.runtime` | `game.nexus.logic.runtime` | `logic.registry` | lazy |
+| `logic.foundryIntegration` | `game.nexus.logic.foundryIntegration` | `logic.runtime` | registrada no `init`, resolvida no `ready` |
+
+A integração Foundry da Lógica é uma exceção intencional ao helper `registerService`: seus Hooks são instalados no `ready`, não durante a resolução síncrona geral do `init`.
+
+### Serviços/adaptadores ainda construídos diretamente
+
+O bootstrap também constrói diretamente `audio`, `expressions`, `chat` e `chatComposer`, além de instalar o adaptador de transferência da Sidebar. Esses objetos já possuem fachadas públicas, mas não fazem parte do grafo do Service Registry. Suas dependências observadas incluem:
+
+- `chat` consome `expressions`, `documents` e `audio`;
+- `chatComposer` consome `chat`;
+- o adaptador de transferência da Sidebar consome `documents`.
+
+Não migrar esses objetos em bloco. Primeiro mapear todos os consumidores e confirmar o lifecycle dos Hooks e das Applications que os utilizam.
+
+## 3. Correção aplicada: dependência explícita da Biblioteca
+
+Antes desta alteração, a factory de `library.modules` lia `game.nexus.library.transfers` diretamente, mas declarava somente `library.registry` como dependência. A resolução funcionava por efeito colateral do accessor da fachada, porém o grafo não representava toda a relação entre os serviços.
+
+A factory agora recebe ambos os serviços por injeção:
+
+- `library.registry` → `library.modules`;
+- `library.transfers` → `library.modules`.
+
+Isso torna o grafo verificável, permite detectar ciclos reais e garante que o Service Registry conheça a ordem de inicialização/encerramento.
+
+Também foi adicionado `dispose()` ao registro de módulos da Biblioteca. O encerramento remove os módulos em ordem reversa e executa os disposers de provedores e adaptadores de transferência, evitando deixar registros ativos depois do encerramento do serviço.
+
+A fachada pública `game.nexus.library.modules` e os métodos de registro continuam iguais. Nenhum ID persistido, formato de card, provider ou adapter foi renomeado.
+
+## 4. Contratos de eventos
+
+O contrato compartilhado existente é `scripts/core/logic-events.js`:
+
+- `INTERACTION_EVENTS`: eventos de interação de componentes;
+- `INTERACTION_MODIFIERS`: modificadores de entrada;
+- `INTERACTION_ACTIONS`: operações suportadas;
+- `INTERACTION_OPERATORS`: operadores de condição;
+- `FOUNDRY_LOGIC_EVENTS`: eventos de documentos e combate do Foundry.
+
+Os módulos legados reexportam os identificadores existentes. Não foram criados nomes substitutos nem renomeados eventos persistidos. A próxima etapa é inventariar emissores e consumidores por evento antes de acrescentar novos contratos.
+
+## 5. Consumidores e acoplamentos observados
+
+### Ficha principal
+
+`scripts/sheets/actor-sheet-v1.0.0.js` já delega partes importantes para módulos separados, incluindo:
+
+- tipos e modelos de componentes;
+- Store e modelos da Biblioteca;
+- tema e constantes do Design System;
+- janela de painel e foco;
+- catálogo e renderização do seletor de propriedades;
+- listeners e gravações de propriedades;
+- mídia e viewport;
+- renderização e interações do Canvas;
+- hierarquia e composição de grupos;
+- migrações, aliases e merge de layouts;
+- perícias, schema de propriedades, caminhos e motor de fórmulas;
+- interações e compartilhamento.
+
+A fachada ainda importa diretamente várias implementações internas. Isso é um hotspot confirmado, mas não é motivo para extração automática: cada import precisa ser classificado como contrato estável, helper puro ou responsabilidade que deve migrar para serviço.
+
+### Listeners da ficha
+
+`actor-sheet-listeners.js` já delega subdomínios de valores, seletor, aliases, perícias e recursos para listeners especializados. Ainda coordena operações da Biblioteca e integrações com Canvas/Actor. A ordem dos eventos e o ownership do cleanup precisam ser preservados.
+
+### Canvas
+
+`canvas-interactions.js` consome geometria pura, hierarquia de grupos, escopo de listeners, menu contextual e payload de transferência. A ficha continua sendo responsável por invocar o controlador e fornecer dependências explícitas.
+
+### Biblioteca
+
+`scripts/library/library-application.js` é uma ApplicationV2 independente. Consome serviços/registries e módulos especializados; a ficha atua como adaptador de destino, não como dona do catálogo.
+
+**Limite do inventário:** este mapa registra o bootstrap e os consumidores diretos confirmados nas fachadas principais. Não declara uma busca exaustiva de cada referência em todos os arquivos. A migração de qualquer contrato deve incluir a verificação de referências, leitores, escritores e testes do domínio correspondente.
+
+## 6. Cobertura automatizada do Service Registry
+
+O arquivo `tests/service-registry.test.mjs` já cobre:
+
+- resolução lazy e instância compartilhada;
+- deduplicação de resolução concorrente;
+- dependências e ordem de criação;
+- ciclos na resolução assíncrona;
+- falha de factory e nova tentativa;
+- publicação idempotente e colisões;
+- encerramento reverso e idempotente;
+- resolução síncrona e rejeição de factory assíncrona;
+- encerramento enquanto uma factory está pendente;
+- cleanup assíncrono;
+- accessors de fachada e override anterior à resolução.
+
+Esta etapa acrescenta cobertura explícita para `initializeSync` e ciclos na resolução síncrona. Os testes de integração da Biblioteca verificam que o bootstrap declara as duas dependências e que o encerramento do registro remove provedores e adaptadores em ordem reversa.
+
+O runner `tests/run-all.mjs` descobre automaticamente os arquivos `.mjs`; não é necessário manter uma lista manual de testes.
+
+## 7. Pendências antes de encerrar a Fase 1
+
+1. Fazer inventário exaustivo de consumidores/imports por domínio, com foco em propriedades, lógica e listeners.
+2. Formalizar as fachadas públicas de leitura e gravação de propriedades sem criar um segundo registry.
+3. Decidir, após mapear consumidores, quais adaptadores diretos (`audio`, `expressions`, `chat`, `chatComposer`) devem entrar no container.
+4. Mapear emissores/consumidores dos eventos de interação e Foundry, preservando IDs.
+5. Executar CI da branch e registrar o resultado por commit.
+6. Validar inicialização, abertura da Biblioteca, integração de transferências e encerramento em Foundry V14.360.
+
+A Fase 1 não deve ser declarada concluída enquanto os itens de inventário e a validação real de lifecycle permanecerem pendentes.
