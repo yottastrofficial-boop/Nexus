@@ -16,7 +16,7 @@
 - A transferência da Biblioteca para as sidebars nativas é um serviço com dependência explícita do bridge de documentos e cleanup registrado no ciclo de vida.
 - Chat e compositor removem Hooks, listeners DOM delegados e painéis montados no teardown automatizado.
 - A persistência de expressões valida caminhos e impede sobrescrever objetos intermediários quando há conflito de estrutura.
-- Próxima etapa: extrair e testar o resolver contextual completo da ficha antes de publicar a fachada `game.nexus.properties`. Não criar um getter parcial nem duplicar schema, registry, catálogo, aliases ou fila de gravação.
+- Fase 2 iniciada: o resolver contextual completo foi extraído para `core/property-resolver.js`, injetando schema, normalização, fórmulas e aliases existentes; a ficha mantém a função interna como delegadora de compatibilidade. Próxima etapa: ampliar testes de paridade antes de publicar `game.nexus.properties` como composição dos serviços existentes.
 - Pendências de validação: sessão real do Foundry V14.360, instalação/atualização, lifecycle dos serviços e testes de interação completos.
 - CI automatizada da branch é obrigatória; testes reais em Foundry V14.360 continuam sendo um gate separado.
 - Relatórios: [Auditoria arquitetural](ARCHITECTURE_AUDIT_2026-12-04.md) · [Contratos de integração](INTEGRATION_CONTRACTS_2026-12-04.md).
