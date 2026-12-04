@@ -593,3 +593,49 @@ test("executores Core publicam schemas visuais sem mudar os contratos de execuç
   assert.ok(runtime.actionTypes.includes("nexus.actor.adjust"));
   integration.uninstall();
 });
+
+
+test("bridge preserva o mapeamento entre Hooks do Foundry e IDs públicos da Lógica", async () => {
+  const hooks = createHooks();
+  const calls = [];
+  const runtime = { dispatch: async (event, context) => { calls.push({ event, context }); return []; } };
+  const bridge = createFoundryLogicEventBridge({
+    hooks,
+    runtime,
+    gameRef: { user: { id: "gm-1", isGM: true } },
+    logger: { warn() {}, error() {} }
+  });
+  bridge.install();
+
+  const actor = { documentName: "Actor", uuid: "Actor.events" };
+  const item = { documentName: "Item", uuid: "Item.events", parent: actor };
+  const token = { documentName: "Token", uuid: "Scene.scene.Token.token", actor };
+  const combat = { documentName: "Combat", uuid: "Combat.events" };
+  const cases = [
+    ["createActor", "actor.created", actor],
+    ["updateActor", "actor.updated", actor, true],
+    ["deleteActor", "actor.deleted", actor],
+    ["createItem", "item.created", item],
+    ["updateItem", "item.updated", item, true],
+    ["deleteItem", "item.deleted", item],
+    ["createToken", "token.created", token],
+    ["updateToken", "token.updated", token, true],
+    ["deleteToken", "token.deleted", token],
+    ["createCombat", "combat.created", combat],
+    ["updateCombat", "combat.updated", combat, true],
+    ["deleteCombat", "combat.deleted", combat],
+    ["combatStart", "combat.started", combat, true],
+    ["combatRound", "combat.round", combat, true],
+    ["combatTurn", "combat.turn", combat, true]
+  ];
+
+  for (const [hookName, eventName, document, isUpdate] of cases) {
+    if (isUpdate) hooks.emit(hookName, document, {}, {}, "gm-1");
+    else hooks.emit(hookName, document, {}, "gm-1");
+    await flush();
+    assert.equal(calls.at(-1)?.event, eventName, hookName);
+  }
+
+  assert.deepEqual(calls.map(call => call.event), [...FOUNDRY_LOGIC_EVENTS]);
+  bridge.uninstall();
+});
