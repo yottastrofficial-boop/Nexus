@@ -7,6 +7,7 @@
 - Amplia os testes de regressão e a validação do pacote para cobrir a ligação local dos comandos e das abas.
 - CI, validação do pacote e construção do ZIP aprovados após a integração na `main`.
 - A validação funcional no Foundry VTT 14.360 será realizada após a instalação desta versão; a aprovação automatizada não confirma, por si só, o funcionamento dentro do cliente.
+- A publicação estável foi solicitada após a sincronização da documentação da versão; o workflow oficial executará novamente os testes, construirá o pacote e atualizará o manifesto somente após confirmar o ZIP.
 
 ## 1.0.0.187 — Remaster estrutural da ficha: lifecycle e renderização
 
