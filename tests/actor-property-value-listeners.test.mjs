@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { reportActorPropertyWriteError } from "../scripts/sheets/actor-property-value-listeners.js";
+import { serializeActorPropertyWrite } from "../scripts/core/actor-property-writes.js";
 
-test("falhas ao salvar propriedades são registradas e comunicadas ao usuário", () => {
+test("a fila serializada registra e notifica falhas exatamente uma vez", async () => {
   const previousUi = globalThis.ui;
   const previousError = console.error;
   const notifications = [];
@@ -13,10 +13,15 @@ test("falhas ao salvar propriedades são registradas e comunicadas ao usuário",
   console.error = (...args) => logs.push(args);
 
   try {
-    reportActorPropertyWriteError(error);
-    assert.deepEqual(notifications, ["Não foi possível salvar a alteração: falha simulada de persistência"]);
+    await assert.rejects(
+      serializeActorPropertyWrite({}, async () => { throw error; }),
+      error
+    );
+    assert.deepEqual(notifications, [
+      "Não foi possível concluir o salvamento da propriedade. Confira o valor antes de continuar."
+    ]);
     assert.equal(logs.length, 1);
-    assert.equal(logs[0][0], "NEXUS | Falha ao salvar propriedade do Actor:");
+    assert.equal(logs[0][0], "NEXUS | Falha ao salvar uma propriedade do Actor.");
     assert.equal(logs[0][1], error);
   } finally {
     console.error = previousError;
@@ -25,13 +30,16 @@ test("falhas ao salvar propriedades são registradas e comunicadas ao usuário",
   }
 });
 
-test("o tratamento de falha permanece seguro quando a interface de notificações não está disponível", () => {
+test("a fila serializada permanece segura quando a interface de notificações não está disponível", async () => {
   const previousUi = globalThis.ui;
   const previousError = console.error;
   globalThis.ui = undefined;
   console.error = () => {};
   try {
-    assert.doesNotThrow(() => reportActorPropertyWriteError(new Error("sem interface")));
+    await assert.rejects(
+      serializeActorPropertyWrite({}, async () => { throw new Error("sem interface"); }),
+      /sem interface/
+    );
   } finally {
     console.error = previousError;
     if (previousUi === undefined) delete globalThis.ui;
@@ -39,8 +47,9 @@ test("o tratamento de falha permanece seguro quando a interface de notificaçõe
   }
 });
 
-test("o listener encaminha falhas da fila de gravação ao tratador visível", () => {
+test("o listener consome a rejeição depois do tratamento central da fila", () => {
   const source = readFileSync(new URL("../scripts/sheets/actor-property-value-listeners.js", import.meta.url), "utf8");
-  assert.match(source, /\}\)\.catch\(reportActorPropertyWriteError\);/);
-  assert.doesNotMatch(source, /\}\.catch\(\(\)\s*=>\s*\{\}\);/);
+  assert.match(source, /serialized writer already logs\/notifies before rethrowing/);
+  assert.match(source, /\}\.catch\(\(\) => \{\}\);/);
+  assert.doesNotMatch(source, /reportActorPropertyWriteError/);
 });
