@@ -319,12 +319,12 @@ const skills = await read("scripts/core/skills.js");
 const css = await read("styles/nexus-v1.0.0.css");
 const readme = await read("README.md");
 const changelog = (await read("CHANGELOG.md")) + "\n" + (await read("docs/archive/CHANGELOG_PRE_1.0.0.70.md"));
-assert.match(bootstrap, /registerLazyService\("actor\\.properties"[\\s\\S]*?createNexusActorPropertyService/, "game.nexus.properties deve ser registrado como serviço público lazy");
-assert.match(sheet, /export const createNexusActorPropertyService/, "A ficha deve expor a composição canônica do serviço de propriedades");
-assert.match(sheet, /service\\?\\.read \\? service\\.read\\(actor, options\\)/, "O seletor deve consumir o Read Model pela fachada pública");
-assert.match(actorPropertyService, /serializeActorPropertyWrite/, "A fachada deve serializar gravações por Actor");
-assert.match(actorPropertyService, /nexusPropertyUpdated/, "A fachada deve publicar eventos de alteração de propriedades");
-assert.match(actorPropertyService, /binding\\.readOnly \\|\\| binding\\.virtual/, "A fachada deve bloquear gravações em propriedades virtuais/somente leitura");
+assert.ok(bootstrap.includes('registerLazyService("actor.properties"') && bootstrap.includes("createNexusActorPropertyService"), "game.nexus.properties deve ser registrado como serviço público lazy");
+assert.ok(sheet.includes("export const createNexusActorPropertyService"), "A ficha deve expor a composição canônica do serviço de propriedades");
+assert.ok(sheet.includes("service?.read ? service.read(actor, options)"), "O seletor deve consumir o Read Model pela fachada pública");
+assert.ok(actorPropertyService.includes("serializeActorPropertyWrite"), "A fachada deve serializar gravações por Actor");
+assert.ok(actorPropertyService.includes("nexusPropertyUpdated"), "A fachada deve publicar eventos de alteração de propriedades");
+assert.ok(actorPropertyService.includes("binding.readOnly || (binding.virtual"), "A fachada deve bloquear gravações em propriedades virtuais/somente leitura");
 
 const interactions = await read("scripts/core/interactions.js");
 const propertyCatalog = await read("scripts/core/property-catalog.js");
