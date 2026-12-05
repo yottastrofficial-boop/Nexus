@@ -23,7 +23,7 @@ import { buildGroupHierarchy, getGroupDescendantComponentIds, validateGroupParen
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { createNexusPropertyResolver } from "../core/property-resolver.js";
-import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
+import { normalizeActorAliasDefinition, getActorAliasCustomValue, resolveActorAliasPath } from "../core/actor-aliases.js";
 import { mergeLayoutSnapshots } from "../core/layout-merge.js";
 import { NEXUS_SKILLS, NEXUS_ATTRIBUTES, normalizeNexusProficientLevel, getNexusBaseModifier, getNexusSkillRows, getNexusSkillModifier, evaluateNexusSkillFormula } from "../core/skills.js";
 import { NEXUS_RULEBOOK_PROPERTY_DEFINITIONS, NEXUS_RULEBOOK_PROPERTY_PATHS, getNexusRulebookPropertyValue } from "../core/property-schema.js";
@@ -280,40 +280,11 @@ const getNexusRollData = actor => {
   return data;
 };
 
-const resolveAliasPath = (actor, path) => {
-  const aliases = [...getNativePropertyDefinitions(actor), ...getAliasDefinitions(actor)];
-  // Mantém uma única normalização para atalhos, caminhos legados e aliases.
-  const lookupPath = normalizeNexusPropertyPath(path);
-  let matchedKey = "";
-  const alias = aliases.find(item => {
-    const keys = [item.key, ...(item.legacyKeys ?? [])];
-    matchedKey = keys.find(key => lookupPath === key || lookupPath.startsWith(`${key}.`)) ?? "";
-    return !!matchedKey;
-  });
-  if (!alias) return { path, alias: null, suffix: "" };
-  const suffix = lookupPath.slice(matchedKey.length).replace(/^\./, "");
-  let targetPath = alias.targetPath ? [alias.targetPath, suffix].filter(Boolean).join(".") : "";
-  // Se o destino for um objeto de atributo/recurso, edite o campo interno
-  // sem substituir a estrutura inteira do Actor.
-  if (alias.targetPath && alias.type === "attribute") {
-    if (suffix === "value") {
-      const target = getPath(actor?.system ?? {}, alias.targetPath);
-      targetPath = target && typeof target === "object" && Object.hasOwn(target, "value")
-        ? `${alias.targetPath}.value`
-        : alias.targetPath;
-    } else if (["name", "exib", "exibicao", "checkbonus", "roll"].includes(suffix)) targetPath = "";
-  }
-  if (alias.targetPath && alias.type === "resource") {
-    if (["value", "max"].includes(suffix)) {
-      const target = getPath(actor?.system ?? {}, alias.targetPath);
-      targetPath = target && typeof target === "object" && Object.hasOwn(target, suffix)
-        ? `${alias.targetPath}.${suffix}`
-        : (suffix === "value" ? alias.targetPath : "");
-    } else if (suffix === "percentage") targetPath = alias.targetPath;
-    else if (["name", "exib", "exibicao"].includes(suffix)) targetPath = "";
-  }
-  return { path: targetPath, alias, suffix };
-};
+const resolveAliasPath = (actor, path) => resolveActorAliasPath(actor, path, {
+  aliases: [...getNativePropertyDefinitions(actor), ...getAliasDefinitions(actor)],
+  normalizePropertyPath: normalizeNexusPropertyPath,
+  getPath
+});
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const getFoundryDefaultTokenImage = actor => {
