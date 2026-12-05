@@ -135,7 +135,7 @@ export function createNexusPropertyResolver({
       const calculated = evaluateAliasExpression(actor, alias.alias.formula, depth + 1);
       if (calculated !== null) value = calculated;
     }
-    const isAttributeAlias = alias.alias?.category === "attributes" || /^attributes\\./.test(String(alias.alias?.key ?? ""));
+    const isAttributeAlias = alias.alias?.category === "attributes" || /^attributes\./.test(String(alias.alias?.key ?? ""));
     if (isAttributeAlias && alias.suffix === "checkbonus" && typeof value === "string" && depth < 8) {
       const calculated = evaluateAliasExpression(actor, value, depth + 1);
       if (calculated !== null) value = calculated;
