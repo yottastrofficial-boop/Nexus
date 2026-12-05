@@ -549,3 +549,35 @@ A ficha instancia o provedor com as dependências atuais e mantém os mesmos nom
 - CI: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47478842241
 
 A extração confirma os contratos unitários e a compatibilidade estática. A cobertura também fixa explicitamente a compatibilidade existente: propriedades descobertas em `actor.system` conservam `origin: "native"` para o registry, enquanto `category: "external"` identifica sua natureza. O build do pacote Foundry passou em https://github.com/yottastrofficial-boop/Nexus/actions/runs/47478842221. Ainda é necessário testar Actors reais com flags antigas, overrides nativos e propriedades externas no Foundry VTT 14.360.
+
+
+## 6.15. Composição integrada do Actor Property Read Model
+
+Foi adicionado um teste de integração que compõe os módulos reais já extraídos, sem criar um serviço ou armazenamento paralelo:
+
+- `actor-property-definitions.js`: definições Core, aliases e descoberta de propriedades externas;
+- `actor-aliases.js`: normalização, resolução de caminhos e fallback de payload legado;
+- `property-resolver.js`: resolução contextual dos valores;
+- `property-schema.js`: precedência e leitura das propriedades canônicas;
+- `property-read-model.js` e `property-registry.js`: composição e indexação por identidade/caminho.
+
+O teste cobre:
+- alias nativo de atributo apontando para um objeto físico com `value`;
+- alias nativo de recurso apontando para `value/max`;
+- alias personalizado cujo payload continua em uma chave legada de `nexus.customData`;
+- propriedades externas com `false`, `0`, string vazia e `null`;
+- identidade do Actor e ausência de mutação dos dados durante a composição.
+
+O catálogo e o avaliador de expressões permanecem substituídos por doubles simples neste teste. Portanto, ele valida a integração dos contratos de propriedade, não a execução do editor visual nem a avaliação completa de fórmulas.
+
+### Testes e validação
+
+- Novo arquivo: `tests/property-read-model-integration.test.mjs`.
+- Workflow `Validate NEXUS`: sucesso no commit `15bb441ced5746b67db57c6203328e0d5af709aa`: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47487657323
+- Workflow `Validate and Release`: validação do pacote e build concluídos com sucesso; etapa de release ignorada por se tratar de PR: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47487660835
+
+A matriz integrada reduz o risco de divergência entre os módulos extraídos, mas ainda não valida o comportamento com Actors reais no Foundry VTT 14.360.
+
+### Próxima etapa
+
+Antes de publicar `game.nexus.properties`, revisar os destinos de gravação dos sufixos de alias que não possuem caminho físico (`name`, `exib`, `checkbonus`, `roll` e `percentage`). A API pública deve expor operações de leitura/descrição e delegar gravações ao fluxo serializado existente, sem transferir ownership de persistência para o Read Model.
