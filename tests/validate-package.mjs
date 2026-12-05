@@ -1817,6 +1817,7 @@ assert.match(css, /nexus-data-binding-inline/, "O vínculo deve usar o layout co
 assert.match(propertyValueListeners, /String\(value\)\.trim\(\) === ""\) value = 0/, "Campos numéricos vazios devem ser persistidos como zero");
 assert.ok(propertyValueListeners.includes("$(document).on(`input${inspectorNamespace}`, \"[data-property-value]\""), "O editor deve receber eventos depois de ser movido para a janela flutuante");
 assert.ok(propertyValueListeners.includes("$(document).on(`change${inspectorNamespace}`, \"[data-property-value]\""), "O salvamento de propriedades deve ser delegado ao documento");
+assert.match(propertyValueListeners, /serializeActorPropertyWrite\\(sheet\\.actor, async[\\s\\S]*?\\}\\)\\.catch\\(\\(\\) => \\{\\}\\)/, "A rejeição deve ser consumida no mesmo fluxo serializado de gravação");
 assert.ok(propertyValueListeners.includes("}).catch(() => {});"), "A rejeição do listener deve ser consumida depois do tratamento centralizado da fila");
 assert.ok(propertyValueListeners.includes("serialized writer already logs/notifies before rethrowing"), "O listener deve documentar que a fila central já registra e notifica falhas");
 assert.match(sheet, /_refreshBoundComponentsSafely\(changes = null\)[\s\S]*?catch \(error\)[\s\S]*?A gravação foi concluída/, "Falhas de atualização visual não devem ser reportadas como falhas de persistência");
