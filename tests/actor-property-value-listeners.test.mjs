@@ -49,20 +49,20 @@ test("a fila serializada permanece segura quando a interface de notificações n
 
 test("o listener consome a rejeição depois do tratamento central da fila", () => {
   const source = readFileSync(new URL("../scripts/sheets/actor-property-value-listeners.js", import.meta.url), "utf8");
-  assert.match(source, /serialized writer already logs\/notifies before rethrowing/);
-  assert.match(source, /\}\.catch\(\(\) => \{\}\);/);
+  assert.ok(source.includes("serialized writer already logs/notifies before rethrowing"));
+  assert.ok(source.includes("}).catch(() => {});"));
   assert.doesNotMatch(source, /reportActorPropertyWriteError/);
 });
 
 test("a ativação do Canvas ocorre uma única vez e somente após a preparação da renderização", () => {
   const listenerSource = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
   const sheetSource = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
-  assert.doesNotMatch(listenerSource, /sheet\\._activateCanvas\\(html\\)/);
-  assert.match(listenerSource, /Canvas activation is owned by NexusActorSheet\\._onRender/);
+  assert.equal(listenerSource.includes("sheet._activateCanvas(html)"), false);
+  assert.ok(listenerSource.includes("Canvas activation is owned by NexusActorSheet._onRender"));
   const mediaIndex = sheetSource.indexOf("this._renderRichMedia(form)");
   const refreshIndex = sheetSource.indexOf("this._refreshBoundComponents();", mediaIndex);
   const activationIndex = sheetSource.indexOf("this._activateCanvas($(form))", refreshIndex);
   assert.ok(mediaIndex >= 0 && refreshIndex > mediaIndex && activationIndex > refreshIndex,
     "Canvas deve ser ativado depois da mídia e dos componentes vinculados");
-  assert.equal((sheetSource.match(/this\\._activateCanvas\\(\\$\\(form\\)\\)/g) ?? []).length, 1);
+  assert.equal(sheetSource.split("this._activateCanvas($(form))").length - 1, 1);
 });
