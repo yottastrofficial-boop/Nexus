@@ -1,3 +1,17 @@
+## 1.0.0.190 — Painéis independentes e editor de Comportamento
+
+- Restaura Propriedades, Camadas e Comportamento como janelas ApplicationV2 independentes, permitindo manter os três painéis abertos simultaneamente.
+- Padroniza as janelas laterais em 400×600 px, preservando a Biblioteca Universal em sua geometria própria.
+- Posiciona os editores lado a lado quando há espaço e utiliza disposição em cascata em telas menores.
+- Mantém seleção e alvo de edição coerentes ao fechar painéis independentes.
+- Corrige a resolução da raiz do editor de Comportamento após o reparenting, permitindo que o renderer atualize corretamente o fluxo.
+- Reforça a legibilidade dos controles e rótulos e mantém a apresentação vinculada aos tokens dos temas.
+- Amplia os testes automatizados para o ciclo de criação, edição, duplicação, exclusão e persistência de fluxos; acrescenta contratos de contraste WCAG AA para os 12 temas.
+- Não altera schemas, flags, IDs persistidos, layouts de dados, permissões, dados de Actor ou API pública.
+- CI, testes automatizados e empacotamento foram aprovados na PR #176; a construção e integridade do ZIP foram verificadas.
+- Os cenários Playwright de interação real e propagação de temas ainda não foram executados em uma instância autenticada do Foundry VTT 14.360.
+- Publicação autorizada pelo responsável do projeto com essa validação manual pendente. A release não equivale à aprovação funcional no cliente; o último checkpoint funcional confirmado permanece em 1.0.0.70.
+
 ## 1.0.0.189 — Modernização do Inspector, Canvas e Workspace
 
 - Reúne Propriedades, Organização e Comportamento em uma única janela contextual do Inspector, com abas acessíveis por mouse e teclado.

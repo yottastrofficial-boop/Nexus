@@ -1,3 +1,7 @@
+## Painéis independentes e editor de Comportamento — 1.0.0.190
+
+A PR #176 foi integrada à `main` pelo commit `e1cf8d29f503c9be385780c4edfcbd04e1d6df49`. Propriedades, Camadas e Comportamento voltam a operar em janelas ApplicationV2 independentes, com geometria padrão de 400×600 px, posicionamento lado a lado quando há espaço e cascata em telas menores. O editor de Comportamento resolve a raiz correta após o reparenting, e os testes automatizados cobrem o ciclo de fluxos, persistência e contraste dos 12 temas. A publicação 1.0.0.190 foi autorizada com a validação Playwright no Foundry VTT 14.360 ainda pendente; isso não promove o checkpoint funcional, que permanece em 1.0.0.70.
+
 ## Modernização do Inspector, Canvas e Workspace — 1.0.0.189
 
 As PRs #172, #173 e #174 integram à `main` a janela contextual do Inspector com três abas, as correções de interação do Canvas, o registro central das ferramentas do Workspace e a serialização das aberturas concorrentes de painéis. O modelo persistido, os schemas, as flags, os IDs e a API pública foram preservados. A CI e o pacote automatizado foram aprovados nas PRs; os cenários Playwright locais foram adicionados, mas ainda dependem de execução em Foundry VTT 14.360 autenticado. A validação visual/funcional permanece pendente e o último checkpoint funcional confirmado continua em 1.0.0.70.
