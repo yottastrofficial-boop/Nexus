@@ -1,3 +1,13 @@
+## 1.0.0.188 — Correção do Editor de Comportamentos
+
+- Corrige a ligação dos comandos de interação nas janelas flutuantes de Comportamento e Propriedades, com foco na criação de fluxos.
+- Vincula localmente as ações do editor e a navegação entre abas às raízes dos respectivos painéis.
+- Adiciona limpeza dos listeners por ciclo de vida da ficha, evitando duplicações entre renderizações e mantendo o encerramento organizado.
+- Preserva o modelo de dados, os identificadores e o formato de persistência dos fluxos.
+- Amplia os testes de regressão e a validação do pacote para cobrir a ligação local dos comandos e das abas.
+- CI, validação do pacote e construção do ZIP aprovados após a integração na `main`.
+- A validação funcional no Foundry VTT 14.360 será realizada após a instalação desta versão; a aprovação automatizada não confirma, por si só, o funcionamento dentro do cliente.
+
 ## 1.0.0.187 — Remaster estrutural da ficha: lifecycle e renderização
 
 - Remove a ativação duplicada do Canvas durante a renderização; `NexusActorSheet._onRender` passa a ser o único responsável por ativá-lo após a atualização de mídia e componentes vinculados.
