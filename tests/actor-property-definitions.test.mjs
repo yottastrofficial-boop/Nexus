@@ -54,6 +54,8 @@ test("provider compõe schema Core e propriedades escalares externas do Actor", 
   const definitions = provider.getNativePropertyDefinitions(actor);
   assert.equal(definitions.find(item => item.id === "core.rulebook.attributes-for-value").label, "Força");
   assert.equal(definitions.some(item => item.id === "system.custom.rating" && item.type === "number"), true);
+  assert.equal(definitions.find(item => item.id === "system.custom.rating").origin, "native");
+  assert.equal(definitions.find(item => item.id === "system.custom.rating").category, "external");
   assert.equal(definitions.some(item => item.id === "system.custom.enabled" && item.type === "boolean"), true);
   assert.equal(definitions.some(item => item.id === "system.custom.title" && item.type === "text"), true);
   assert.equal(definitions.some(item => item.id === "system.custom.nested.value"), true);
