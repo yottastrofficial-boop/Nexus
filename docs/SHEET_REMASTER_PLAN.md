@@ -1,0 +1,115 @@
+# Remaster estrutural da ficha — NEXUS
+
+**Início:** 2026-12-05  
+**Base:** `main` após a publicação 1.0.0.186  
+**Branch de trabalho:** `refactor/sheet-remaster-phase-1-2026-12-05`  
+**Escopo:** modernização interna da ficha existente, sem redesenho ou mudança deliberada de comportamento.
+
+## Objetivo
+
+Preservar a ficha NEXUS como produto — identidade, organização, Canvas, painéis, ferramentas, componentes e fluxos — enquanto seu código é progressivamente limpo, reorganizado e atualizado. Corrigir defeitos comprovados e melhorar funções antigas sem introduzir uma segunda implementação ou alterar dados persistidos sem migração explícita.
+
+O remaster não é uma reconstrução visual. Mudanças de interface só serão feitas quando necessárias para corrigir um problema funcional, de acessibilidade ou de compatibilidade já identificado.
+
+## Princípios obrigatórios
+
+- A `main` é a fonte de verdade; cada etapa começa confirmando seu HEAD.
+- Trabalhar em branch isolada e integrar por PR após validação.
+- Preservar IDs, schemas, flags, caminhos de propriedades, formatos de layout e APIs públicas.
+- Reutilizar Service Registry, API pública de propriedades, Biblioteca, Canvas, hierarquia de grupos, Runtime de Lógica e Design System existentes.
+- Não criar serviços ou motores paralelos para capacidades já existentes.
+- Separar responsabilidades por domínio e manter fachadas de compatibilidade durante migrações.
+- Preferir extrações pequenas e funções puras antes de alterar controladores ou a UI.
+- Não executar gravações durante preparação/renderização.
+- Cada listener, observer, subscription e controlador deve possuir cleanup idempotente.
+- Corrigir falhas silenciosas: erros de persistência devem ser registrados e comunicados sem mascarar a falha.
+- Não atualizar o manifesto estável manualmente. A sincronização é responsabilidade do workflow oficial após integração, empacotamento e publicação confirmados.
+
+## Linha de base conhecida
+
+A auditoria arquitetural identificou concentração na classe principal da ficha (`scripts/sheets/actor-sheet-v1.0.0.js`, cerca de 4.041 linhas e 260 KB), no arquivo geral de listeners (`scripts/sheets/actor-sheet-listeners.js`, cerca de 1.294 linhas e 95 KB) e em controladores de interação do Canvas. Há módulos especializados para propriedades, renderização, mídia, foco, viewport, interações, grupos e janelas que devem ser tratados como fronteiras existentes, não substituídos automaticamente.
+
+A modernização de propriedades da 1.0.0.186 fornece a fachada `game.nexus.properties`, o Read Model e gravações serializadas. O remaster deve migrar consumidores remanescentes para esses contratos quando a inspeção confirmar que isso é seguro.
+
+## Fases propostas
+
+| Fase | Domínio | Resultado esperado |
+|---|---|---|
+| 0 | Baseline e contratos | Mapa atualizado de ciclo de vida, dependências, leitores/escritores e testes |
+| 1 | Persistência e listeners de propriedades | Erros visíveis, fluxo único de gravação e regressões cobertas |
+| 2 | Bootstrap e ciclo de vida da ficha | Inicialização, renderização, atualização e fechamento previsíveis |
+| 3 | Renderização e preparação de dados | Renderers especializados, sem efeitos persistentes durante render |
+| 4 | Canvas e grupos | Controladores menores, preservando seleção, geometria, hierarquia e layouts |
+| 5 | Painéis, ferramentas e janelas | Lifecycle/cleanup consistente e compatibilidade com Workspace |
+| 6 | Inspector e ferramentas de edição | Ownership e comandos claros, sem duplicar estado ou persistência |
+| 7 | NPC e tipos de Actor | Comportamento compatível entre fichas e dados existentes |
+| 8 | CSS e templates | Consolidação localizada, sem redesign global |
+| 9 | Compatibilidade e release | Migração/atualização, CI, pacote e validação manual no Foundry V14 |
+
+A ordem pode ser ajustada quando a auditoria encontrar uma dependência real ou um defeito prioritário. Não se deve avançar por mera contagem de arquivos extraídos.
+
+## Primeira correção — fase 1
+
+A inspeção do fluxo revelou que `serializeActorPropertyWrite`, em `scripts/core/actor-property-writes.js`, já registra a falha, apresenta uma notificação e então rejeita a Promise. O `.catch(() => {})` no listener apenas consome essa rejeição para evitar um evento assíncrono não tratado; não era uma falha silenciosa. A primeira versão da PR adicionava um segundo registro e uma segunda notificação. Essa duplicidade foi removida.
+
+Os testes agora verificam o contrato real da fila: erro registrado e notificado exatamente uma vez, rejeição preservada para os chamadores e segurança quando a UI não está disponível. O listener mantém o consumo local da rejeição com comentário explicativo.
+
+Não há mudança deliberada no comportamento de persistência, nos valores, fórmulas, destinos de gravação ou regras de serialização.
+
+## Gates de conclusão de cada etapa
+
+1. Contrato e comportamento anterior documentados.
+2. Testes de regressão para o caso alterado.
+3. Suíte completa e verificação de sintaxe aprovadas na CI.
+4. Build/ZIP validado quando a etapa afetar o pacote.
+5. Teste no Foundry VTT 14.360 quando envolver UI, persistência, permissões, janelas ou lifecycle.
+6. Documentação atualizada sem declarar validação que não ocorreu.
+
+## Estado atual
+
+- [x] Branch isolada criada a partir da publicação 1.0.0.186.
+- [x] Fluxo de falhas da persistência auditado; duplicidade de tratamento removida e contrato coberto por testes.
+- [x] Testes de regressão adicionados.
+- [x] CI do HEAD `f6759a2`: 96/96 arquivos de teste aprovados e sintaxe JavaScript 101/101 aprovada (workflow 47492512118).
+- [x] Build do pacote Foundry e upload do artifact aprovados no workflow 47492585772; não houve publicação de release nem atualização do manifesto.
+- [ ] Validação funcional no Foundry VTT 14.360.
+- [ ] Integração na `main`.
+- [ ] Publicação e sincronização oficial do manifesto.
+
+A versão 1.0.0.186 e o manifesto estável permanecem inalterados até os gates de publicação serem cumpridos.
+
+
+## Correção inicial do ciclo de vida — ativação do Canvas
+
+A auditoria do fluxo de renderização encontrou duas chamadas para `_activateCanvas` no mesmo ciclo: uma ao final de `activateActorSheetListeners` e outra em `NexusActorSheet._onRender`, depois da atualização de mídia e dos componentes vinculados. A segunda chamada incrementava a geração, cancelava a ativação anterior e reinstalava viewport/interações; a primeira ativação podia ser descartada antes de concluir.
+
+A ativação agora tem um único proprietário: `_onRender`. O módulo de listeners continua responsável pelos listeners da interface e pela montagem dos painéis flutuantes, mas não inicializa o Canvas. Um teste de regressão verifica essa fronteira.
+
+A mudança reduz trabalho duplicado e elimina uma corrida desnecessária de inicialização sem alterar a interface, o layout ou os dados persistidos.
+
+## Auditoria inicial do ciclo de vida — 2026-12-05
+
+A leitura estática da `main` confirmou os seguintes pontos:
+
+- `NexusActorSheet` concentra a coordenação de preparação de contexto, renderização, listeners, Canvas, inscrições de propriedades e janelas.
+- `activateActorSheetListeners()` e `_onRender()` chamavam `_activateCanvas()` no mesmo ciclo; a duplicidade foi removida, deixando `_onRender()` como proprietário único da ativação.
+- `_onRender()` aguarda `super._onRender()`, migração de dados legados e garantia dos dados de regras antes de instalar listeners e inscrições da interface.
+- `_onClose()` invalida gerações de refresh/Canvas e encerra escopos de viewport, interações, mídia, propriedades, Hooks, listeners namespaced, UI flutuante e janelas de painel.
+- O renderizador de mídia mantém um `IntersectionObserver` por ficha e o desconecta no fechamento.
+- Existe um ciclo de vida separado para documentos Actor em `scripts/core/actor-document-lifecycle.js`; ele administra Hooks de criação/atualização de Actor e Token, não substitui o lifecycle da ApplicationV2 da ficha.
+
+### Risco a investigar antes de alterar
+
+`_onRender()` contém operações assíncronas antes da instalação dos listeners e, no trecho auditado, não verifica uma geração de renderização nem se a aplicação continua conectada após cada `await`. Como `_onClose()` pode ocorrer enquanto essas operações estão pendentes, devemos investigar se uma continuação antiga pode reinstalar inscrições ou controles após o fechamento. Esta é uma hipótese de corrida identificada por inspeção estática, não um bug reproduzido.
+
+Também deve ser verificado se o cleanup de `_nexusInspectorKeyCleanup` é idempotente e se deve ser zerado após execução, seguindo o padrão já usado pelos demais cleanups.
+
+### Próximo passo proposto
+
+Criar testes reproduzíveis para:
+1. Fechar a ficha enquanto migração/garantia de dados está pendente.
+2. Sobrepor duas renderizações assíncronas e garantir que somente a mais recente instale listeners.
+3. Fechar e reabrir a mesma ficha sem duplicar Hooks, inscrições ou listeners.
+4. Garantir cleanup idempotente de mídia, Canvas, Inspector e janelas.
+
+Nenhuma alteração de lifecycle foi feita nesta auditoria. A correção deve ser implementada somente depois que os cenários forem reproduzidos em teste, preservando o contrato ApplicationV2 e o comportamento atual.
