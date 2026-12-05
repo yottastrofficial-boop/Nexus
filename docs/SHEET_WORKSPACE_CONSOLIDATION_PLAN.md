@@ -59,7 +59,7 @@ O CSS é carregado depois do Design System para que o novo padrão tenha preced�
 - [ ] Fechar uma janela não afeta as demais nem limpa prematuramente o alvo selecionado.
 - [ ] Todos os sete destinos permanecem acessíveis pela navegação.
 - [ ] Tema claro, escuro e perfis personalizados preservam contraste e legibilidade.
-- [ ] CI e testes automatizados aprovados.
+- [x] CI e testes automatizados aprovados.
 - [ ] Validação visual/funcional executada em Foundry VTT 14.360, em mundo descartável.
 
 ## Limite de validação
