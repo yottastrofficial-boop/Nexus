@@ -87,9 +87,18 @@ test("Propriedades, Camadas e Comportamento abrem em janelas independentes de 40
     await expect(propertiesWindow).toBeVisible();
     await expect(layersWindow).toBeVisible();
 
-    await behaviorButton.click();
-    await expect(behaviorWindow).toHaveCount(1);
-    await expect(behaviorWindow.locator("[data-interaction-flow-tab]")).toHaveCount(1);
+    // Reopen the Actor sheet itself: the flow must survive a full sheet lifecycle.
+    await page.evaluate(async id => {
+      const actor = game.actors.get(id);
+      if (!actor) throw new Error("Actor temporário não encontrado após criar o fluxo.");
+      if (actor.sheet?.rendered) await actor.sheet.close();
+      await actor.sheet.render({ force: true });
+    }, actorId);
+    const reopenedBehaviorButton = page.locator('.nexus-floating-left [data-floating-panel="behavior"]');
+    await reopenedBehaviorButton.click();
+    const reopenedBehaviorWindow = page.locator('.nexus-panel-window[data-nexus-panel-key="behavior"]');
+    await expect(reopenedBehaviorWindow).toHaveCount(1);
+    await expect(reopenedBehaviorWindow.locator("[data-interaction-flow-tab]")).toHaveCount(1);
   } finally {
     if (actorId) await page.evaluate(async id => {
       const actor = game.actors.get(id);
