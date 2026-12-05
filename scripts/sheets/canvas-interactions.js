@@ -4,6 +4,7 @@ import { buildGroupHierarchy } from "../core/group-hierarchy.js";
 import { createListenerScope } from "../core/listener-scope.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
 import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
+import { hasOpenSheetEditorPanel, isTargetInsideSheetPanel } from "./sheet-panel-context.js";
 
 /**
  * Canvas gestures, selection visuals, pointer interactions and keyboard controls.
@@ -640,13 +641,13 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         const keyHandler=async event=>{
       const isTypingTarget = event.target?.matches?.("input,textarea,select,[contenteditable=true]") || event.target?.isContentEditable;
       const inlinePanel = sheet.element?.querySelector(".nexus-appearance-drawer");
-      const focusedInPanel = !!inlinePanel?.contains(event.target);
+      const focusedInPanel = !!inlinePanel?.contains(event.target) || isTargetInsideSheetPanel(sheet, event.target);
       const liveCanvas = sheet.element?.querySelector?.(".nexus-canvas") ?? canvas;
       const activeElement = document.activeElement;
       const focusedInCanvas = !!liveCanvas && (activeElement === liveCanvas || liveCanvas.contains(activeElement)
         || (sheet._nexusCanvasKeyboardFocus && (activeElement === document.body || activeElement === document.documentElement)));
       if (sheet._mode !== "appearance") return;
-      const editorPanelsOpen = !!sheet.element?.querySelector('[data-tool-panel="component"].active, [data-tool-panel="behavior"].active');
+      const editorPanelsOpen = hasOpenSheetEditorPanel(sheet);
       const controlledTokens = globalThis.canvas?.tokens?.controlled ?? [];
       const hasDirectlyActiveToken = controlledTokens.length > 0;
       // Em campos de texto, a tecla continua editando o texto, mas nunca
@@ -728,7 +729,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     listen(document,"pointerdown",deactivateInteraction,true);
     const tokenDeletionGuardId = Hooks.on("preDeleteToken", tokenDocument => {
       if (sheet._mode !== "appearance") return;
-      const panelsOpen = !!sheet.element?.querySelector('[data-tool-panel="component"].active, [data-tool-panel="behavior"].active');
+      const panelsOpen = hasOpenSheetEditorPanel(sheet);
       if (!panelsOpen) return;
       const controlled = globalThis.canvas?.tokens?.controlled ?? [];
       const directlyActive = controlled.some(token => token?.document?.id === tokenDocument?.id || token?.id === tokenDocument?.id);
