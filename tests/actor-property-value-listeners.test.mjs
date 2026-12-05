@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { reportActorPropertyWriteError } from "../scripts/sheets/actor-property-value-listeners.js";
 
 test("falhas ao salvar propriedades são registradas e comunicadas ao usuário", () => {
@@ -36,4 +37,10 @@ test("o tratamento de falha permanece seguro quando a interface de notificaçõe
     if (previousUi === undefined) delete globalThis.ui;
     else globalThis.ui = previousUi;
   }
+});
+
+test("o listener encaminha falhas da fila de gravação ao tratador visível", () => {
+  const source = readFileSync(new URL("../scripts/sheets/actor-property-value-listeners.js", import.meta.url), "utf8");
+  assert.match(source, /\}\.catch\(reportActorPropertyWriteError\);/);
+  assert.doesNotMatch(source, /\}\.catch\(\(\)\s*=>\s*\{\}\);/);
 });
