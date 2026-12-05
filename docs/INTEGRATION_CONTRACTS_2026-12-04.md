@@ -597,3 +597,30 @@ A fila `serializeActorPropertyWrite` continua sendo a fronteira de serializaçã
 
 Com a semântica dos sufixos revisada, a próxima etapa é formalizar a API pública como composição das operações existentes de descrição, leitura e gravação serializada. A fachada não deve aceitar gravação em destinos virtuais ou somente leitura e deve preservar as rotas específicas de `Actor.update` e `nexus.customData`.
 
+
+## 6.16. Fachada pública de propriedades do Actor
+
+A API pública é registrada sob demanda em \`game.nexus.properties\`, usando o Service Registry. Ela compõe o mesmo Read Model e o mesmo resolver contextual usados pela ficha; não mantém um segundo schema, índice ou cache de valores.
+
+Operações expostas:
+
+- \`read(actor, options?)\`: compõe o Read Model atual do Actor.
+- \`list(actor, options?)\`: retorna as entradas atuais do Read Model.
+- \`catalog(actor, options?)\`: retorna o catálogo de seleção derivado do mesmo conjunto de definições.
+- \`describe(actor, path)\`: retorna a definição/destino quando registrado; para caminhos resolvíveis fora do catálogo, retorna uma descrição contextual mínima.
+- \`get(actor, path)\`: resolve o valor efetivo sem coerção de tipo.
+- \`write(actor, path, value, options?)\`: serializa gravações por Actor. Destinos físicos passam por \`Actor.update\`; aliases sem destino físico preservam o payload em \`nexus.customData\`; fórmulas usam \`writePropertyExpression\`. Propriedades virtuais e somente leitura não aceitam gravação direta.
+- \`subscribe(actor, callback)\`: observa atualizações externas do Foundry e gravações feitas pela API, sem notificar duas vezes a mesma gravação da API. Retorna uma função de cleanup.
+- \`invalidate(actor)\`: invalida os caches de definições nativas e aliases; o Read Model é recomposto sob demanda.
+
+A gravação de expressões é explícita: \`write(actor, path, expression, { expression: true })\`. A validação de caminhos bloqueia segmentos de protótipo, e a persistência permanece na fila serializada já existente. A fachada emite \`nexusPropertyUpdated\` após a conclusão bem-sucedida.
+
+O seletor de propriedades da ficha agora consulta o Read Model por meio de \`game.nexus.properties.read\`, mantendo fallback para a composição local caso a fachada ainda não esteja disponível durante a inicialização.
+
+### Testes e validação
+
+- Novo módulo: \`scripts/core/actor-property-service.js\`.
+- Novo teste: \`tests/actor-property-service.test.mjs\`, cobrindo leitura/descrição, gravação física, aliases personalizados, bloqueio de percentuais, expressões, caminhos inseguros e inscrições/cleanup.
+- O validador de pacote verifica o registro lazy, a composição canônica, o uso pelo seletor e a fronteira de gravação serializada.
+
+A API fornece uma fronteira estável para consumidores, mas não substitui o teste de integração no Foundry VTT 14.360 nem comprova reatividade de todos os componentes visuais do Canvas.
