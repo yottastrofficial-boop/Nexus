@@ -2,9 +2,11 @@
 
 - Branch: `refactor/actor-sheet-inspector-renderer-2026-12-05`, baseada na `main` 1.0.0.188.
 - Extrai a renderização DOM contextual do Inspector (aproximadamente 25,8 KB) de `NexusActorSheet._setSelection()` para `scripts/sheets/sheet-inspector-renderer.js`.
+- Reúne Propriedades e Organização em uma única janela ApplicationV2 com abas internas, preservando os dois painéis e seus listeners originais.
+- Mantém os botões das barras laterais como atalhos para a aba correspondente e preserva a aba ativa durante re-renderizações.
 - Mantém seleção visual, destaque do Canvas e estado canônico na ficha; o novo módulo recebe dependências explicitamente.
 - Preserva contratos de propriedades, grupos, fórmulas, mídia, apresentação e comportamento.
-- Adiciona teste de contrato para a fronteira do renderizador.
+- Adiciona testes de contrato para o renderizador e para alternância/acessibilidade das abas do Inspector.
 - Atualiza `ACTOR_SHEET_REFACTOR_PLAN.md` para refletir o que já está integrado e as próximas fases.
 - Esta é uma refatoração estrutural em branch; ainda não está integrada, publicada nem validada funcionalmente no Foundry VTT 14.360.
 
