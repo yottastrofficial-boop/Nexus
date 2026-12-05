@@ -4,8 +4,8 @@ import { createActorPropertyDefinitionProvider } from "../scripts/core/actor-pro
 import { normalizeActorAliasDefinition } from "../scripts/core/actor-aliases.js";
 
 const safeAliasKey = value => {
-  const key = String(value ?? "").trim().replace(/^(?:actor\\.|system\\.)+/, "");
-  return /^[a-zA-Z][a-zA-Z0-9_-]*(?:\\.[a-zA-Z][a-zA-Z0-9_-]*)*$/.test(key)
+  const key = String(value ?? "").trim().replace(/^(?:actor\.|system\.)+/, "");
+  return /^[a-zA-Z][a-zA-Z0-9_-]*(?:\.[a-zA-Z][a-zA-Z0-9_-]*)*$/.test(key)
     && !key.split(".").some(part => ["__proto__", "prototype", "constructor"].includes(part))
     ? key : "";
 };
