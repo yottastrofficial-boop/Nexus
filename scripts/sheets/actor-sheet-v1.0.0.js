@@ -3415,6 +3415,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       getInteractionLibrary,
       renderPropertyPresentationEditor,
       COMPONENTS,
+      NEXUS_ATTRIBUTES,
       getNexusRollAliasCandidates,
       NEXUS_RULEBOOK_PROPERTY_DEFINITIONS,
       resolveNexusBinding,
