@@ -13,6 +13,7 @@ import { buildPropertyPickerCatalog } from "../core/property-catalog.js";
 import { renderPropertyPicker } from "./property-picker-view.js";
 import { activateActorSheetListeners } from "./actor-sheet-listeners.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
+import { createActorPropertyService } from "../core/actor-property-service.js";
 import { DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isImageSource, isVideoSource, isAudioSource, isUsableTokenSource, isSafeLink, setPreviewContent, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } from "./actor-sheet-media.js";
 import { activateCanvasViewport } from "./canvas-viewport.js";
 import { resolveNexusFloatingLayer } from "../core/window-layering.js";
@@ -269,7 +270,7 @@ resolveNexusBinding = createNexusPropertyResolver({
   getCustomAliasValue: (actor, alias) => getActorAliasCustomValue(getCustomAliasData(actor), alias),
   evaluateAliasExpression
 }).resolve;
-const getActorPropertyReadModel = (actor, {
+const buildActorPropertyReadModel = (actor, {
   paths = [...collectPropertyPaths(actor)],
   nativeProperties = getNativePropertyDefinitions(actor),
   aliases = getAliasDefinitions(actor),
@@ -286,6 +287,25 @@ const getActorPropertyReadModel = (actor, {
   resolveAliasPath: path => resolveAliasPath(actor, path),
   getAliasRawValue: (owner, alias) => getActorAliasRawValue(owner, alias)
 });
+
+export const createNexusActorPropertyService = ({ hooks = globalThis.Hooks } = {}) =>
+  createActorPropertyService({
+    readModel: buildActorPropertyReadModel,
+    resolve: resolveNexusBinding,
+    resolveAlias: resolveAliasPath,
+    getCustomData: getCustomAliasData,
+    invalidate: actor => {
+      invalidateNativePropertyCache(actor);
+      invalidateAliasDefinitionCache(actor);
+    },
+    hooks,
+    clone
+  });
+
+const getActorPropertyReadModel = (actor, options = {}) => {
+  const service = globalThis.game?.nexus?.properties;
+  return service?.read ? service.read(actor, options) : buildActorPropertyReadModel(actor, options);
+};
 const getTokenImageSource = (actor, component, boundValue = "") => {
   const customRaw = String(component?.tokenImage ?? "").trim();
   const customBinding = customRaw.match(/^\{\{\s*([^{}]+?)\s*\}\}$/);
