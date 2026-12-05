@@ -1,14 +1,12 @@
 # NEXUS RPG
 
-**Versão da main:** 1.0.0.186. A versão foi integrada à `main` e passou pela validação automatizada; a distribuição pelo manifesto depende da confirmação do pacote no workflow oficial.
-
-A versão estável anterior foi a **Versão 1.0.0.185**. A **Versão 1.0.0.186** é a nova versão integrada e destinada ao canal estável após a confirmação do pacote.
+**Versão do pacote:** 1.0.0.187. Esta versão integra a primeira etapa do remaster estrutural da ficha e preserva os contratos de dados e a apresentação existente.
 
 **Compatibilidade declarada:** Foundry VTT 14, build 360.
 
 **Instalação e atualização:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. O workflow sincroniza o manifesto somente depois de validar o pacote e confirmar o asset `nexus.zip` na release correspondente.
 
-A versão 1.0.0.186 integra a modernização arquitetural da ficha: fachada pública `game.nexus.properties`, leitura centralizada, gravações serializadas, integração do seletor e Inspector e reatividade dos componentes. A CI e o empacotamento foram aprovados. **A validação visual e funcional em uma sessão real do Foundry VTT 14.360 ainda não foi executada nesta atualização**; a publicação não representa aprovação desse teste.
+A versão 1.0.0.187 remove a ativação duplicada do Canvas e protege o lifecycle de renderizações assíncronas contra continuações obsoletas após novas renderizações ou fechamento. A CI e o empacotamento automatizados foram aprovados. **A validação visual e funcional em uma sessão real do Foundry VTT 14.360 ainda está pendente**; a publicação não representa aprovação desse teste.
 
 O último checkpoint funcional confirmado no cliente Foundry permanece em 1.0.0.70. Consulte [Política de versões e estabilidade](docs/RELEASE_STABILITY_POLICY.md), [Visão do projeto](docs/PROJECT_OVERVIEW.md) e [Roadmap](docs/ROADMAP.md) para distinguir publicação do pacote e validação funcional.
 
@@ -42,7 +40,7 @@ A existência de infraestrutura não significa que todos os editores, executores
 | Requisito | Versão |
 |---|---|
 | Foundry Virtual Tabletop | V14 |
-| Base publicada | 1.0.0.186 |
+| Base publicada | 1.0.0.187 |
 | Idioma incluído | Português (Brasil) |
 
 A compatibilidade declarada em `system.json` é Foundry VTT 14, build 360. A base publicada 1.0.0.123 inclui a estrutura hierárquica da Biblioteca, menus contextuais, criação universal de recursos e previews padronizados. A candidata 1.0.0.125 acrescenta contratos de serviços e módulos. A validação visual e funcional no cliente Foundry VTT 14 build 360 continua pendente. Não presuma compatibilidade com versões anteriores ou posteriores sem validação específica.
@@ -139,7 +137,7 @@ Os pacotes são JSON versionado e preservam configurações e referências inter
 
 ## Estado e validação
 
-A versão publicada é **1.0.0.181**; o pacote `nexus.zip` e o manifesto estável foram confirmados pelo workflow oficial. A validação visual e funcional no Foundry VTT 14 build 360 continua pendente. A última versão funcionalmente confirmada continua sendo a 1.0.0.70.
+A versão do pacote é **1.0.0.187**; a disponibilidade no canal estável depende da confirmação do pacote e da sincronização do manifesto pelo workflow oficial. A validação visual e funcional no Foundry VTT 14 build 360 continua pendente. A última versão funcionalmente confirmada continua sendo a 1.0.0.70.
 
 O último checkpoint funcional confirmado no Foundry permanece **1.0.0.70**, conforme a [política de estabilidade](docs/RELEASE_STABILITY_POLICY.md). Isso não significa que as versões posteriores estejam necessariamente defeituosas; significa que ainda falta evidência documentada para promovê-las a checkpoint funcional.
 
