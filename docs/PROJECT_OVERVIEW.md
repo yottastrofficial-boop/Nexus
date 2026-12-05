@@ -1,10 +1,10 @@
-## Versão publicada — 1.0.0.185
+## Versão publicada — 1.0.0.186
 
-A versão 1.0.0.185 corrige a área clicável das abas da Biblioteca e restringe os estados visuais genéricos de seleção aos controles interativos. A integração na `main`, a validação automatizada, o empacotamento e a publicação do manifesto foram concluídos. A validação visual/funcional no Foundry VTT 14.360 continua pendente e deve ser registrada separadamente; a publicação não deve ser confundida com aprovação desse gate manual.
+A versão 1.0.0.186 integra a modernização arquitetural da ficha NEXUS. A fachada pública `game.nexus.properties` centraliza leitura, catálogo, descrição, resolução, gravação serializada, invalidação e assinatura de atualizações. O seletor e o Inspector utilizam a API pública; a ficha observa alterações e encerra as inscrições no teardown. CI, testes automatizados e empacotamento foram aprovados após o merge na `main`, e a release/manifesto foram sincronizados pelo workflow oficial. A validação visual/funcional no Foundry VTT 14.360 ainda não foi executada nesta atualização; o último checkpoint funcional confirmado permanece em 1.0.0.70.
 
-## Modernização arquitetural da ficha — PR #169 em preparação
+## Modernização arquitetural da ficha — integrada na main
 
-A branch `refactor/phase-0-architecture-audit-2026-12-04` formaliza `game.nexus.properties` como fachada pública para o Read Model, resolver e gravações serializadas do Actor. O seletor e o Inspector já consomem essa API, e a ficha assina atualizações com cleanup no fechamento. A validação automatizada atual da branch passou em 95/95 arquivos de teste, 101/101 verificações de sintaxe e build do pacote. A PR permanece em Draft até a validação funcional/visual no Foundry VTT 14.360; a versão estável e o manifesto continuam em 1.0.0.185.
+A PR #169 foi integrada na `main` pelo commit `db4bea36a7fb96c76c3f56e843abaccd462723ea`. A API pública de propriedades compõe o Read Model e o resolver canônicos, preserva destinos físicos e formatos legados e delega gravações ao fluxo serializado existente. O seletor, o Inspector e a ficha consomem a fachada; as inscrições reativas são encerradas no teardown. Os testes automatizados cobrem aliases, gravações, expressões, propriedades virtuais, notificações e lifecycle. A validação visual/funcional no Foundry VTT 14.360 permanece um gate separado.
 
 ## Em preparação — 1.0.0.184
 
