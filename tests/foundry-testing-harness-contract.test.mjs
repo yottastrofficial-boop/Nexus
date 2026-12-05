@@ -49,13 +49,13 @@ test("local guide warns that session state must not be shared", () => {
 
 test("workspace browser coverage checks all six 400x600 tools and the independent 900x600 Library", () => {
   for (const key of ["style", "component", "layers", "aliases", "settings", "behavior"]) {
-    assert.match(workspace, new RegExp(`data-floating-panel="\\\\${key}"`),
+    assert.ok(workspace.includes(`data-floating-panel="${key}"`),
       `Workspace browser coverage must open the ${key} tool.`);
   }
-  assert.match(workspace, /expect\\(windows\\)\\.toHaveCount\\(6\\)/);
-  assert.match(workspace, /expect\\(Math\\.round\\(rect\\.width\\)[\\s\\S]{0,100}\\)\\.toBe\\(400\\)/);
-  assert.match(workspace, /expect\\(Math\\.round\\(rect\\.height\\)[\\s\\S]{0,100}\\)\\.toBe\\(600\\)/);
-  assert.match(workspace, /nexus-library-application/);
-  assert.match(workspace, /Math\\.round\\(libraryGeometry\\.width\\)\\)\\.toBe\\(900\\)/);
-  assert.match(workspace, /Math\\.round\\(libraryGeometry\\.height\\)\\)\\.toBe\\(600\\)/);
+  assert.ok(workspace.includes("await expect(windows).toHaveCount(6)"));
+  assert.ok(workspace.includes("expect(Math.round(rect.width), `${rect.key} window width`).toBe(400)"));
+  assert.ok(workspace.includes("expect(Math.round(rect.height), `${rect.key} window height`).toBe(600)"));
+  assert.ok(workspace.includes('.locator(".nexus-library-application")'));
+  assert.ok(workspace.includes("expect(Math.round(libraryGeometry.width)).toBe(900)"));
+  assert.ok(workspace.includes("expect(Math.round(libraryGeometry.height)).toBe(600)"));
 });
