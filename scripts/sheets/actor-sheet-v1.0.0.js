@@ -24,6 +24,7 @@ import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { createNexusPropertyResolver } from "../core/property-resolver.js";
 import { createActorPropertyDefinitionProvider } from "../core/actor-property-definitions.js";
+import { createActorPropertyReadModel } from "../core/property-read-model.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue, resolveActorAliasPath } from "../core/actor-aliases.js";
 import { mergeLayoutSnapshots } from "../core/layout-merge.js";
 import { NEXUS_SKILLS, NEXUS_ATTRIBUTES, normalizeNexusProficientLevel, getNexusBaseModifier, getNexusSkillRows, getNexusSkillModifier, evaluateNexusSkillFormula } from "../core/skills.js";
@@ -268,6 +269,22 @@ resolveNexusBinding = createNexusPropertyResolver({
   getCustomAliasValue: (actor, alias) => getActorAliasCustomValue(getCustomAliasData(actor), alias),
   evaluateAliasExpression
 }).resolve;
+const getActorPropertyReadModel = (actor, {
+  paths = [...collectPropertyPaths(actor)],
+  nativeProperties = getNativePropertyDefinitions(actor),
+  aliases = getAliasDefinitions(actor),
+  rollAliases = getNexusRollAliasEntries(actor)
+} = {}) => createActorPropertyReadModel({
+  actor,
+  coreDefinitions: NEXUS_RULEBOOK_PROPERTY_DEFINITIONS,
+  nativeDefinitions: nativeProperties,
+  customDefinitions: aliases,
+  externalPaths: paths,
+  rollAliases,
+  buildCatalog: buildPropertyPickerCatalog,
+  resolveValue: path => resolveNexusBinding(actor, path),
+  resolveAliasPath: path => resolveAliasPath(actor, path)
+});
 const getTokenImageSource = (actor, component, boundValue = "") => {
   const customRaw = String(component?.tokenImage ?? "").trim();
   const customBinding = customRaw.match(/^\{\{\s*([^{}]+?)\s*\}\}$/);
@@ -1096,7 +1113,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   activateListeners(html) {
-    return activateActorSheetListeners(this, html, { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, buildPropertyPickerCatalog, renderPropertyPicker, NEXUS_SKILLS, getNexusSkillModifier, evaluateNexusSkillFormula, evaluateNexusExpression, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, resolveFormulaIdentifier, getResourceValuePaths, clone, getPath, collectPropertyPaths, invalidateNativePropertyCache, getNativePropertyDefinitions, replaceLayoutBindingPaths, invalidateAliasDefinitionCache, getAliasDefinitions, getCustomAliasData, getActorAliasRawValue, normalizeAliasDefinition, safeAliasKey, evaluateAliasExpression, getNexusRollAliasEntries, resolveAliasPath, clamp, DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isVideoSource, isImageSource, getFoundryDefaultTokenImage, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview });
+    return activateActorSheetListeners(this, html, { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, buildPropertyPickerCatalog, renderPropertyPicker, NEXUS_SKILLS, getNexusSkillModifier, evaluateNexusSkillFormula, evaluateNexusExpression, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, resolveFormulaIdentifier, getResourceValuePaths, clone, getPath, collectPropertyPaths, invalidateNativePropertyCache, getNativePropertyDefinitions, replaceLayoutBindingPaths, invalidateAliasDefinitionCache, getAliasDefinitions, getCustomAliasData, getActorAliasRawValue, getActorPropertyReadModel, normalizeAliasDefinition, safeAliasKey, evaluateAliasExpression, getNexusRollAliasEntries, resolveAliasPath, clamp, DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isVideoSource, isImageSource, getFoundryDefaultTokenImage, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview });
   }
 
   async _setMode(mode) { this._mode = mode; this.render({ force: true }); }
