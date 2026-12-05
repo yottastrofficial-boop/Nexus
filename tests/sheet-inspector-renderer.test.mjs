@@ -1,0 +1,34 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const sheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
+const renderer = readFileSync(new URL("../scripts/sheets/sheet-inspector-renderer.js", import.meta.url), "utf8");
+
+assert.ok(sheet.includes('import { renderSheetInspector } from "./sheet-inspector-renderer.js";'),
+  "the actor sheet must import the dedicated Inspector renderer");
+assert.ok(sheet.includes('import { normalizeSheetSelection, resolveSheetFocusTarget } from "./sheet-focus-controller.js";'),
+  "selection normalization and target resolution must remain explicit sheet dependencies");
+assert.ok(sheet.includes("renderSheetInspector(this, {"),
+  "the actor sheet must delegate the Inspector DOM projection");
+assert.ok(renderer.includes("export function renderSheetInspector(sheet, dependencies)"),
+  "the extracted module must expose the Inspector renderer");
+assert.equal(renderer.includes("this."), false,
+  "the extracted renderer must use its explicit sheet dependency rather than hidden class context");
+
+for (const dependency of [
+  "resolveSheetFocusTarget", "renderInteractionEditor", "getInteractionLibrary",
+  "renderPropertyPresentationEditor", "COMPONENTS", "NEXUS_ATTRIBUTES", "getNexusRollAliasCandidates",
+  "NEXUS_RULEBOOK_PROPERTY_DEFINITIONS", "resolveNexusBinding", "resolveAliasPath",
+  "getCustomAliasData", "getPath", "getResourceValuePaths", "clamp",
+  "isVideoSource", "isAudioSource", "isImageSource", "getTokenImageSource",
+  "validateGroupParent"
+]) {
+  assert.ok(renderer.includes(dependency), `the Inspector renderer must retain ${dependency}`);
+}
+
+assert.ok(renderer.includes("sheet._syncTextToolbar(inspector, one)"),
+  "text toolbar synchronization must remain connected to the owning sheet");
+assert.ok(renderer.includes("sheet._interactionState?.reconcile()"),
+  "Inspector target reconciliation must continue using the canonical interaction state");
+
+console.log("Sheet Inspector renderer extraction checks passed.");

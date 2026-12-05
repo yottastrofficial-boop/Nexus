@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const sheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
+const inspectorRenderer = read("../scripts/sheets/sheet-inspector-renderer.js");
 const listeners = read("../scripts/sheets/actor-sheet-listeners.js");
 const canvas = read("../scripts/sheets/canvas-interactions.js");
 const template = read("../templates/actors/actor-sheet.hbs");
@@ -63,9 +64,9 @@ test("floating right rail is a body portal with independent controls and no lega
 
 test("component inspector follows current selection and uses the floating ApplicationV2 panel", () => {
   assert.match(sheet, /normalizeSheetSelection\(ids, components\)/);
-  assert.match(sheet, /resolveSheetFocusTarget\(/);
-  assert.match(sheet, /this\._componentEditorTargetId = one\?\.id \?\? null/);
-  assert.match(sheet, /else delete field\.dataset\.componentTargetId/);
+  assert.match(inspectorRenderer, /resolveSheetFocusTarget\(/);
+  assert.match(inspectorRenderer, /sheet\._componentEditorTargetId = one\?\.id \?\? null/);
+  assert.match(inspectorRenderer, /else delete field\.dataset\.componentTargetId/);
   assert.match(listeners, /const getInspectorComponentId = \(\) =>/);
   assert.match(sheet, /normalizeSheetSelection\(ids, components\)/);
   assert.doesNotMatch(listeners, /dataset\.componentTargetId \|\| sheet\._componentEditorTargetId \|\|/);

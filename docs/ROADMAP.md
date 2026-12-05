@@ -1,3 +1,23 @@
+## Modernização ampla da ficha — etapa em desenvolvimento (5 de dezembro de 2026)
+
+- Branch: `refactor/actor-sheet-inspector-renderer-2026-12-05`, baseada na `main` 1.0.0.188.
+- Extrai a renderização DOM contextual do Inspector (aproximadamente 25,8 KB) de `NexusActorSheet._setSelection()` para `scripts/sheets/sheet-inspector-renderer.js`.
+- Reúne Propriedades, Organização e Comportamento em uma única janela ApplicationV2 com três abas internas, preservando os três painéis e seus listeners originais.
+- Mantém os botões das barras laterais como atalhos para a aba correspondente, sincroniza o destaque da barra e preserva a aba ativa durante re-renderizações.
+- Adiciona navegação por teclado (setas, Home e End) e relações ARIA entre abas e painéis.
+- Mantém seleção visual, destaque do Canvas e estado canônico na ficha; o novo módulo recebe dependências explicitamente.
+- Preserva contratos de propriedades, grupos, fórmulas, mídia, apresentação e comportamento.
+- Adiciona testes de contrato para o renderizador e para alternância/acessibilidade das abas do Inspector.
+- Corrige os atalhos do Canvas e a proteção de exclusão de tokens para consultar o registro real de janelas flutuantes, já que o conteúdo é reparentado para ApplicationV2.
+- Adiciona testes para estado de painel aberto, foco dentro de janelas flutuantes e preservação do contexto ao interagir com os trilhos.
+- Restaura o arraste de grupos pelas superfícies; aplica a última posição do ponteiro antes de salvar; protege gestos com `pointerId` e `lostpointercapture`.
+- Mantém cores configuradas e estilo de grupos aninhados consistentes entre renderização inicial e re-renderização após gestos.
+- Auditoria estática confirma aplicação de tema ao Canvas, ficha e janelas ApplicationV2; limpeza do CSS legado fica condicionada à comparação visual no Foundry.
+- Testes atuais da branch: 101/101 arquivos aprovados e 105/105 scripts com sintaxe válida.
+- Mantém Aparência, Configurações do Canvas, Estrutura de dados e Biblioteca como ferramentas distintas após auditoria de responsabilidades; Comportamento entra no Inspector por compartilhar o alvo de edição do componente.
+- Atualiza `ACTOR_SHEET_REFACTOR_PLAN.md` para refletir o que já está integrado e as próximas fases.
+- Esta é uma refatoração estrutural em branch; ainda não está integrada, publicada nem validada funcionalmente no Foundry VTT 14.360.
+
 ## 1.0.0.188 — Correção do Editor de Comportamentos (integrada; publicação em validação)
 
 - PR #171 integrada à `main` pelo commit `8463450aa13c9f3b88ba00b7405dc6dd2dd24799`.
