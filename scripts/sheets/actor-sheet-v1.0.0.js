@@ -1090,11 +1090,19 @@ export class NexusActorSheet extends NexusActorSheetBase {
         if (this.element?.isConnected) this._syncScopedThemeSurfaces();
       });
     }
-    if (!this._nexusActorUpdateHookId) {
-      this._nexusActorUpdateHookId = Hooks.on("updateActor", (updatedActor, changes) => {
-        if (updatedActor?.id !== this.actor?.id || !this.element?.isConnected) return;
-        this._refreshBoundComponents(changes);
-      });
+    if (!this._nexusPropertyUnsubscribe) {
+      const propertyService = globalThis.game?.nexus?.properties;
+      if (propertyService?.subscribe) {
+        this._nexusPropertyUnsubscribe = propertyService.subscribe(this.actor, event => {
+          if (!this.element?.isConnected) return;
+          this._refreshBoundComponents(event?.changes);
+        });
+      } else if (!this._nexusActorUpdateHookId) {
+        this._nexusActorUpdateHookId = Hooks.on("updateActor", (updatedActor, changes) => {
+          if (updatedActor?.id !== this.actor?.id || !this.element?.isConnected) return;
+          this._refreshBoundComponents(changes);
+        });
+      }
     }
     renderCanvasGroups(this, form);
     this._bindComponentQuickEdit(form);
@@ -3990,6 +3998,8 @@ if (!hasPath) propertyValueInput.value = "";
     this._nexusInspectorKeyCleanup?.();
     this._nexusMediaObserver?.disconnect(); this._nexusMediaObserver = null; this._queueNexusMediaSource = null;
     this._refreshRichExpressions = null;
+    this._nexusPropertyUnsubscribe?.();
+    this._nexusPropertyUnsubscribe = null;
     if (this._nexusActorUpdateHookId) Hooks.off("updateActor", this._nexusActorUpdateHookId);
     if (this._nexusDesignHookId) Hooks.off("nexusDesignApplied", this._nexusDesignHookId);
     this._nexusDesignHookId = null;
