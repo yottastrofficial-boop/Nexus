@@ -247,6 +247,7 @@ export function resolveActorAliasPath(actor, path, {
     const hasValue = isRecord && Object.hasOwn(target, "value");
     const hasResourceBounds = hasValue && (Object.hasOwn(target, "max") || Object.hasOwn(target, "temporary"));
     if (suffix === "value" && hasValue) targetPath = `${alias.targetPath}.value`;
+    else if (suffix === "value" && !hasValue && (alias.category === "attributes" || alias.category === "resources" || /^(?:attributes|resources)\\./.test(String(alias.key ?? "")))) targetPath = alias.targetPath;
     else if (suffix === "max") targetPath = hasResourceBounds && Object.hasOwn(target, "max") ? `${alias.targetPath}.max` : "";
     else if (suffix === "percentage") targetPath = hasResourceBounds ? alias.targetPath : "";
     else if (["name", "exib", "exibicao", "checkbonus", "roll"].includes(suffix) && hasValue) targetPath = "";
