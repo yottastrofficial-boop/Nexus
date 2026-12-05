@@ -450,8 +450,10 @@ assert.match(sheet, /this\._nexusFloatingPanels = panels/, "A ficha deve manter 
 assert.match(sheet, /const panelKey = key;/, "Cada botão lateral deve preservar a identidade do seu painel");
 assert.match(sheet, /editorPanelKeys = \["component", "layers", "behavior"\]/, "Propriedades, Camadas e Comportamento devem ter janelas independentes");
 assert.match(toolRegistry, /key: "behavior", title: "Comportamento", width: 400, height: 600/, "Comportamento deve usar o tamanho padronizado 400x600");
-assert.match(floatingPanelsCss, /min-width: 400px/);
-assert.match(floatingPanelsCss, /min-height: 600px/);
+assert.match(floatingPanelsCss, /min-width: 0 !important/,
+  "A moldura do painel não deve impor uma largura mínima além da geometria do ApplicationV2");
+assert.match(floatingPanelsCss, /min-height: 0 !important/,
+  "A moldura não deve somar 600px de altura ao cabeçalho da janela");
 assert.ok(manifest.styles.indexOf("styles/nexus-floating-panels.css") > manifest.styles.indexOf("styles/nexus-design-system.css"),
   "O design unificado dos painéis deve ser carregado depois dos tokens do Design System");
 assert.match(sheet, /data-nexus-floating-for/, "O portal flutuante deve pertencer à ficha que o criou");

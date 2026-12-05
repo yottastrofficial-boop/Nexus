@@ -45,18 +45,45 @@ test("Propriedades, Camadas e Comportamento abrem em janelas independentes de 40
     await expect(layersWindow).toBeVisible();
     await expect(behaviorWindow).toBeVisible();
 
+    // The remaining sheet tools must also open as independent 400x600 windows.
+    for (const key of ["style", "settings", "aliases"]) {
+      await page.locator(`.nexus-floating-left [data-floating-panel="${key}"]`).click();
+      await expect(page.locator(`.nexus-panel-window[data-nexus-panel-key="${key}"]`)).toBeVisible();
+    }
+    await expect(windows).toHaveCount(6);
+
     const geometry = await windows.evaluateAll(elements => elements.map(element => {
       const rect = element.getBoundingClientRect();
       return { key: element.dataset.nexusPanelKey, left: rect.left, right: rect.right, width: rect.width, height: rect.height };
     }));
-    expect(geometry).toHaveLength(3);
+    expect(geometry).toHaveLength(6);
     for (const rect of geometry) {
-      expect(Math.round(rect.width)).toBe(400);
-      expect(Math.round(rect.height)).toBe(600);
+      expect(Math.round(rect.width), `${rect.key} window width`).toBe(400);
+      expect(Math.round(rect.height), `${rect.key} window height`).toBe(600);
     }
-    const ordered = [...geometry].sort((a, b) => a.left - b.left);
+    const editorGeometry = geometry.filter(item => ["component", "layers", "behavior"].includes(item.key));
+    expect(editorGeometry).toHaveLength(3);
+    const ordered = [...editorGeometry].sort((a, b) => a.left - b.left);
     expect(ordered[0].right).toBeLessThanOrEqual(ordered[1].left);
     expect(ordered[1].right).toBeLessThanOrEqual(ordered[2].left);
+
+    // The Universal Library is a separate ApplicationV2, not a seventh 400x600 panel.
+    await page.locator('.nexus-floating-left [data-floating-panel="library"]').click();
+    const libraryWindow = page.locator(".nexus-library-application");
+    await expect(libraryWindow).toBeVisible();
+    const libraryGeometry = await libraryWindow.evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      return { width: rect.width, height: rect.height };
+    });
+    expect(Math.round(libraryGeometry.width)).toBe(900);
+    expect(Math.round(libraryGeometry.height)).toBe(600);
+    await page.evaluate(async () => {
+      const app = Object.values(ui.windows ?? {}).find(instance =>
+        instance?.element?.classList?.contains("nexus-library-application")
+      );
+      if (app?.rendered) await app.close();
+    });
+    await expect(libraryWindow).toHaveCount(0);
 
     // Apply every built-in theme to a detached sample window and verify that
     // panel and field tokens reach the rendered controls.

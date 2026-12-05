@@ -64,7 +64,10 @@ Os relatórios ficam em `playwright-report/`; traces, screenshots e vídeos de f
 2. Cria um Actor temporário do tipo `player-character`, abre sua ficha e verifica a estrutura principal.
 3. Remove o Actor temporário em um bloco `finally`, inclusive quando uma asserção falha.
 4. Captura erros de página; falhas atribuídas ao NEXUS reprovam o smoke test. Erros de outros módulos são anexados ao relatório para diagnóstico, sem reprovar automaticamente o NEXUS.
-5. Exercita o Inspector: solicitações repetidas de abertura, troca entre Propriedades/Organização/Comportamento, fechamento por Escape, reabertura e isolamento de janelas entre duas fichas.
+5. Exercita os seis painéis de ferramentas (Aparência, Propriedades, Camadas, Estrutura de dados, Configurações e Comportamento), verifica a geometria externa de 400 × 600 px e mantém os três editores contextuais abertos simultaneamente.
+6. Abre a Biblioteca Universal como aplicação independente e verifica sua geometria externa de 900 × 600 px.
+7. Exercita o editor de Comportamento: criação, edição, duplicação e exclusão de fluxos; inclusão e remoção de gatilhos, condições e ações; persistência após reabrir a ficha.
+8. Verifica a independência das janelas entre duas fichas e o fechamento individual.
 
 ## Diagnóstico do sidebar V14
 
@@ -85,6 +88,6 @@ Execute junto com a suíte usando `npm test`. O relatório HTML inclui os anexos
 - A sessão fica em `.auth/`, ignorada pelo Git. Não compartilhe esse diretório.
 - O teste cria e exclui somente o Actor temporário que ele próprio criou.
 - O harness não altera o código do sistema nem corrige dados existentes.
-- O harness cobre agora o ciclo básico do Inspector e a concorrência entre fichas. Canvas (arraste, snap, guias e grupos), Biblioteca, mídia, layouts, persistência de dados existentes e temas ainda exigem cenários adicionais e/ou inspeção visual manual.
+- O harness cobre os seis painéis, as dimensões da Biblioteca e os fluxos básicos do editor de Comportamento. Canvas (arraste, snap, guias e grupos), operações internas da Biblioteca, mídia, layouts, persistência de dados existentes, inspeção visual de temas e avaliação de acessibilidade ainda exigem cenários adicionais e/ou inspeção manual.
 
 Consulte também [a estratégia de testes](../../docs/TESTING.md).
