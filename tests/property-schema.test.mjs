@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getNexusRulebookPropertyValue } from "../scripts/core/property-schema.js";
+import { getNexusRulebookPropertyValue, NEXUS_RULEBOOK_PROPERTY_DEFINITIONS } from "../scripts/core/property-schema.js";
 
 test("leitura preserva zero como valor numérico válido", () => {
   const result = getNexusRulebookPropertyValue({
@@ -31,4 +31,8 @@ test("leitura preserva string vazia e distingue propriedade ausente", () => {
   assert.equal(empty.matched, true);
   assert.equal(empty.value, "");
   assert.equal(missing.matched, false);
+});
+
+test("definições Core não impõem tipos primitivos às propriedades", () => {
+  assert.equal(NEXUS_RULEBOOK_PROPERTY_DEFINITIONS.every(definition => !("type" in definition)), true);
 });
