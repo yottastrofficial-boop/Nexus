@@ -10,7 +10,7 @@ const makeModel = ({ actor = { system: {} }, definitions = [], aliases = [], val
     customDefinitions: aliases,
     externalPaths: [],
     buildCatalog,
-    resolveAliasPath: path => ({ path, alias: aliases.find(item => item.key === path) ?? null, suffix: "" }),
+    resolveAliasPath: path => { const alias = aliases.find(item => item.key === path) ?? null; return { path: alias ? (alias.targetPath ?? "") : path, alias, suffix: "" }; },
     resolveValue: path => values[path] ?? { path, value: actor.system?.[path] }
   });
 
