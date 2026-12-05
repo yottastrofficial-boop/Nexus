@@ -1,3 +1,13 @@
+## Modernização ampla da ficha — etapa em desenvolvimento (5 de dezembro de 2026)
+
+- Branch: `refactor/actor-sheet-inspector-renderer-2026-12-05`, baseada na `main` 1.0.0.188.
+- Extrai a renderização DOM contextual do Inspector (aproximadamente 25,8 KB) de `NexusActorSheet._setSelection()` para `scripts/sheets/sheet-inspector-renderer.js`.
+- Mantém seleção visual, destaque do Canvas e estado canônico na ficha; o novo módulo recebe dependências explicitamente.
+- Preserva contratos de propriedades, grupos, fórmulas, mídia, apresentação e comportamento.
+- Adiciona teste de contrato para a fronteira do renderizador.
+- Atualiza `ACTOR_SHEET_REFACTOR_PLAN.md` para refletir o que já está integrado e as próximas fases.
+- Esta é uma refatoração estrutural em branch; ainda não está integrada, publicada nem validada funcionalmente no Foundry VTT 14.360.
+
 ## 1.0.0.188 — Correção do Editor de Comportamentos (integrada; publicação em validação)
 
 - PR #171 integrada à `main` pelo commit `8463450aa13c9f3b88ba00b7405dc6dd2dd24799`.
