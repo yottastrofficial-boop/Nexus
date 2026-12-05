@@ -212,3 +212,42 @@ test("preserva null resolvido por alias em vez de recorrer ao valor físico hom�
   assert.equal(result.value, null);
   assert.equal(result.alias, outerAlias);
 });
+
+
+test("resolve percentual derivado de alias personalizado sem criar destino gravável", () => {
+  const alias = { key: "resources.energy", category: "resources", label: "Energia" };
+  const resolver = createResolver({
+    resolveAliasPath: (_actor, path) => ({
+      path: "",
+      alias,
+      suffix: path.endsWith(".percentage") ? "percentage" : ""
+    }),
+    getCustomAliasValue: () => ({ value: 12, max: 20 })
+  });
+  const result = resolver.resolve({ system: {} }, "resources.energy.percentage");
+
+  assert.equal(result.value, 60);
+  assert.equal(result.virtual, true);
+  assert.equal(result.readOnly, true);
+  assert.equal(result.alias, alias);
+});
+
+test("resolve percentual de alias nativo por value/max e protege máximo inválido", () => {
+  const alias = {
+    key: "resources.energy",
+    category: "resources",
+    targetPath: "resources.pe"
+  };
+  const resolver = createResolver({
+    resolveAliasPath: () => ({ path: "resources.pe", alias, suffix: "percentage" })
+  });
+  const actor = { system: { resources: { pe: { value: 8, max: 16 } } } };
+  const valid = resolver.resolve(actor, "resources.energy.percentage");
+  assert.equal(valid.value, 50);
+  assert.equal(valid.readOnly, true);
+
+  actor.system.resources.pe.max = 0;
+  const invalid = resolver.resolve(actor, "resources.energy.percentage");
+  assert.equal(invalid.value, null);
+  assert.equal(invalid.readOnly, true);
+});
