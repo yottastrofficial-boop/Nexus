@@ -30,17 +30,20 @@ const documentRef = { createElement: () => new FakeElement() };
 const propertiesPanel = new FakeElement();
 const organizationPanel = new FakeElement();
 const behaviorPanel = new FakeElement();
+let reportedTab = null;
 const workspace = createSheetInspectorWorkspace({
   documentRef,
   propertiesPanel,
   organizationPanel,
   behaviorPanel,
   activeTab: "component",
-  idPrefix: "actor-42-inspector"
+  idPrefix: "actor-42-inspector",
+  onChange: tab => { reportedTab = tab; }
 });
 
 assert.equal(workspace.element.className, "nexus-inspector-workspace");
 assert.equal(workspace.getActiveTab(), "component");
+assert.equal(reportedTab, "component");
 assert.equal(workspace.element.children.length, 4);
 assert.equal(propertiesPanel.hidden, false);
 assert.equal(organizationPanel.hidden, true);
@@ -58,6 +61,7 @@ assert.equal(behaviorTab.tabIndex, -1);
 
 organizationTab.listeners.get("click")();
 assert.equal(workspace.getActiveTab(), "layers");
+assert.equal(reportedTab, "layers");
 assert.equal(propertiesPanel.hidden, true);
 assert.equal(organizationPanel.hidden, false);
 assert.equal(behaviorPanel.hidden, true);
@@ -66,6 +70,7 @@ assert.equal(organizationTab.attributes.get("aria-selected"), "true");
 
 behaviorTab.listeners.get("click")();
 assert.equal(workspace.getActiveTab(), "behavior");
+assert.equal(reportedTab, "behavior");
 assert.equal(organizationPanel.hidden, true);
 assert.equal(behaviorPanel.hidden, false);
 assert.equal(behaviorTab.attributes.get("aria-selected"), "true");
