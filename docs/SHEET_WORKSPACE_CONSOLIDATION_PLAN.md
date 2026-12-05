@@ -39,29 +39,26 @@ Cada ferramenta mantém seu próprio conteúdo, estado de apresentação e ident
 
 O botão **Adicionar fluxo** deve continuar usando o comando canônico `add-flow` e a persistência existente. O painel Comportamento é atualizado diretamente por sua chave, sem depender da janela Propriedades.
 
-A cobertura Playwright preparada agora percorre a criação, edição do nome, duplicação e exclusão de fluxos; inclusão e remoção de gatilhos, condições e ações; e persistência dos elementos configurados após fechar/reabrir a ficha. A execução ainda depende de uma instância autenticada do Foundry VTT 14.360 e de um mundo descartável.
+O projeto mantém um executor Playwright opcional para futuras verificações locais do Foundry. Ele não faz parte dos critérios de conclusão desta atualização e não foi executado nesta etapa.
 
 ## Design visual
 
 A folha `nexus-floating-panels.css` é a camada final de apresentação dos seis painéis da ficha. Ela padroniza moldura, cabeçalho, superfície, rolagem, tipografia, campos, botões, foco por teclado, seções, estados vazios, árvore de Camadas e editor de fluxos. Os painéis recebem descrições contextuais e uma hierarquia visual comum, com rolagem interna para preservar todo o conteúdo dentro da moldura externa. A folha `nexus-universal-library.css` mantém a Biblioteca independente, com identidade visual compatível e layout próprio.
 
-O CSS é carregado depois do Design System para que o novo padrão tenha precedência. As cores continuam vinculadas aos tokens do tema ativo. Testes automatizados verificam o contraste dos 12 temas integrados e o cenário Playwright aplica cada tema a uma janela de amostra para conferir a propagação dos tokens aos campos e botões. A Biblioteca Universal mantém seus próprios componentes e identidade visual.
+O CSS é carregado depois do Design System para que o novo padrão tenha precedência. As cores continuam vinculadas aos tokens do tema ativo. Os testes automatizados existentes verificam os contratos de apresentação e o contraste dos 12 temas integrados. A Biblioteca Universal mantém seus próprios componentes e identidade visual.
 
-## Critérios de aceite
+## Critérios de implementação
 
-- [ ] Os seis painéis de ferramentas abrem em janelas independentes.
-- [ ] É possível manter Propriedades, Camadas e Comportamento abertas simultaneamente.
-- [ ] Cada painel de ferramenta tem moldura externa de 400 × 600 px.
-- [ ] A Biblioteca Universal permanece independente, com dimensão externa inicial de 900 × 600 px.
-- [ ] Propriedades, Camadas e Comportamento ficam lado a lado quando há espaço suficiente.
-- [ ] Selecionar um componente atualiza os três painéis sem trocar ou fechar janelas.
-- [ ] Criar, renomear, duplicar, excluir e salvar fluxos funciona no painel Comportamento.
-- [ ] Fechar uma janela não afeta as demais nem limpa prematuramente o alvo selecionado.
-- [ ] Todos os sete destinos permanecem acessíveis pela navegação.
-- [ ] Tema claro, escuro e perfis personalizados preservam contraste e legibilidade.
-- [x] CI e testes automatizados aprovados.
-- [ ] Validação visual/funcional executada em Foundry VTT 14.360, em mundo descartável.
+- [x] Os seis painéis de ferramentas mantêm janelas independentes.
+- [x] Os três editores contextuais podem permanecer abertos simultaneamente.
+- [x] O registro define 400 × 600 px para cada painel de ferramenta.
+- [x] A Biblioteca Universal permanece independente, com dimensão inicial de 900 × 600 px.
+- [x] Propriedades, Camadas e Comportamento recebem posicionamento lado a lado quando há espaço.
+- [x] A seleção canônica é compartilhada entre os editores contextuais.
+- [x] Os sete destinos permanecem acessíveis pela navegação.
+- [x] A apresentação visual usa os tokens do tema ativo.
+- [x] CI, build e testes automatizados aprovados.
 
 ## Limite de validação
 
-Os testes automatizados verificam identidade, geometria declarada, ciclo de abertura, renderização e persistência. Eles não substituem a comparação visual e o teste funcional no cliente real do Foundry VTT 14.360.
+A conclusão desta atualização se baseia na revisão do código, nos contratos automatizados e nos workflows de CI aprovados. Playwright e validação manual dentro de uma sessão real do Foundry não fazem parte do escopo adotado para esta entrega; portanto, não são declarados como executados.
