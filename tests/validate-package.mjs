@@ -2218,19 +2218,19 @@ assert.match(actorAliasListeners, /data-alias-reset/, "O controlador de aliases 
   assert.deepEqual(moveActorAliasCustomData(nestedDestination, "custom.branch.value", "custom.branch"), { status: "conflict", changed: false });
   assert.deepEqual(nestedDestination, { custom: { branch: { value: 3 } } }, "An overlapping destination must preserve the original tree");
   const defaults = [
-    createActorAliasDefaultValue({ type: "attribute", label: "Força" }),
-    createActorAliasDefaultValue({ type: "resource", label: "PV" }),
-    createActorAliasDefaultValue({ type: "number" }),
-    createActorAliasDefaultValue({ type: "boolean" }),
-    createActorAliasDefaultValue({ type: "text" })
+    createActorAliasDefaultValue({ category: "attributes", key: "attributes.for", label: "Força" }),
+    createActorAliasDefaultValue({ category: "resources", key: "resources.pv", label: "PV" }),
+    createActorAliasDefaultValue({ category: "custom", key: "custom.number" }),
+    createActorAliasDefaultValue({ category: "custom", key: "custom.boolean" }),
+    createActorAliasDefaultValue({ category: "custom", key: "custom.text" })
   ];
   assert.deepEqual(defaults, [
     { name: "Força", exib: "Força", exibicao: "Força", value: 0, checkbonus: 0, roll: "" },
     { name: "PV", exib: "PV", exibicao: "PV", value: 0, max: 0 },
-    0, false, ""
+    null, null, null
   ]);
   const copy = createActorAliasCopyDefinition({ id: "source", key: "custom.old", label: "Antigo", type: "number", source: "actor", targetPath: "attributes.for" }, "custom.antigo_copy", "copy-id");
-  assert.deepEqual(copy, { id: "copy-id", key: "custom.antigo_copy", label: "Antigo (cópia)", type: "number", source: "custom", targetPath: "" });
+  assert.deepEqual(copy, { id: "copy-id", key: "custom.antigo_copy", label: "Antigo (cópia)", source: "custom", targetPath: "" });
   assert.equal(createActorAliasCopyDefinition(null, "custom.x", "id"), null);
   const layouts = { main: { components: [
     { dataPath: "custom.old.value" },
