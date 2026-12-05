@@ -7,6 +7,7 @@ export function activateActorPropertyPickerListeners(sheet, inspectorNamespace, 
     collectPropertyPaths,
     getNativePropertyDefinitions,
     getAliasDefinitions,
+    getActorAliasRawValue,
     safeAliasKey,
     getNexusRollAliasEntries,
     buildPropertyPickerCatalog,
@@ -42,7 +43,17 @@ const filterPropertyOptions=input=>{
   const paths=new Set(["name",...collectPropertyPaths(sheet.actor)]);
   for(const alias of [...getNativePropertyDefinitions(sheet.actor),...getAliasDefinitions(sheet.actor)]){
     const root=safeAliasKey(alias.key);if(!root)continue;
-    const suffixes=alias.type==="attribute"?["checkbonus","roll"]:alias.type==="resource"?["value","max","percentage"]:[ "" ];
+    const raw = getActorAliasRawValue(sheet.actor, alias);
+    const isRecord = !!raw && typeof raw === "object" && !Array.isArray(raw);
+    const isAttribute = alias.category === "attributes" || root.startsWith("attributes.");
+    const isResource = alias.category === "resources" || root.startsWith("resources.");
+    const suffixes = isAttribute
+      ? ["checkbonus", "roll"]
+      : isResource
+        ? ["value", "max", "percentage"]
+        : isRecord
+          ? ["value", ...(Object.hasOwn(raw, "max") ? ["max", "percentage"] : []), ...(Object.hasOwn(raw, "checkbonus") ? ["checkbonus"] : []), ...(Object.hasOwn(raw, "roll") ? ["roll"] : [])]
+          : [""];
     for(const suffix of suffixes)paths.add(suffix?`${root}.${suffix}`:root);
   }
   const nativeProperties=getNativePropertyDefinitions(sheet.actor),aliases=getAliasDefinitions(sheet.actor),rollAliases=getNexusRollAliasEntries(sheet.actor);
