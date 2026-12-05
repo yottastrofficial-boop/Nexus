@@ -50,9 +50,11 @@ A ordem pode ser ajustada quando a auditoria encontrar uma dependência real ou 
 
 ## Primeira correção — fase 1
 
-O listener de edição de propriedades executava a fila serializada e terminava com `.catch(() => {})`, descartando completamente falhas de persistência. A primeira alteração substitui esse descarte por um tratador que registra o erro no console e apresenta uma notificação ao usuário. Testes cobrem o tratador, sua segurança quando a UI não está disponível e o vínculo do tratador ao fluxo do listener.
+A inspeção do fluxo revelou que `serializeActorPropertyWrite`, em `scripts/core/actor-property-writes.js`, já registra a falha, apresenta uma notificação e então rejeita a Promise. O `.catch(() => {})` no listener apenas consome essa rejeição para evitar um evento assíncrono não tratado; não era uma falha silenciosa. A primeira versão da PR adicionava um segundo registro e uma segunda notificação. Essa duplicidade foi removida.
 
-Essa correção não altera os valores, fórmulas, destinos de gravação ou regras de serialização.
+Os testes agora verificam o contrato real da fila: erro registrado e notificado exatamente uma vez, rejeição preservada para os chamadores e segurança quando a UI não está disponível. O listener mantém o consumo local da rejeição com comentário explicativo.
+
+Não há mudança deliberada no comportamento de persistência, nos valores, fórmulas, destinos de gravação ou regras de serialização.
 
 ## Gates de conclusão de cada etapa
 
@@ -66,7 +68,7 @@ Essa correção não altera os valores, fórmulas, destinos de gravação ou reg
 ## Estado atual
 
 - [x] Branch isolada criada a partir da publicação 1.0.0.186.
-- [x] Primeira falha silenciosa de persistência identificada e corrigida na branch.
+- [x] Fluxo de falhas da persistência auditado; duplicidade de tratamento removida e contrato coberto por testes.
 - [x] Testes de regressão adicionados.
 - [x] CI da branch aprovada após alinhar os contratos de teste ao novo tratamento de erro.
 - [ ] Validação funcional no Foundry VTT 14.360.
