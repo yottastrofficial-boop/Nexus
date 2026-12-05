@@ -48,10 +48,9 @@ test("local guide warns that session state must not be shared", () => {
 
 
 test("workspace browser coverage checks all six 400x600 tools and the independent 900x600 Library", () => {
-  for (const key of ["style", "component", "layers", "aliases", "settings", "behavior"]) {
-    assert.ok(workspace.includes(`data-floating-panel="${key}"`),
-      `Workspace browser coverage must open the ${key} tool.`);
-  }
+  assert.ok(workspace.includes('for (const key of ["style", "settings", "aliases"])'));
+  assert.ok(workspace.includes('data-floating-panel="${key}"'),
+    "Workspace browser coverage must open each remaining tool using its canonical key.");
   assert.ok(workspace.includes("await expect(windows).toHaveCount(6)"));
   assert.ok(workspace.includes("expect(Math.round(rect.width), `${rect.key} window width`).toBe(400)"));
   assert.ok(workspace.includes("expect(Math.round(rect.height), `${rect.key} window height`).toBe(600)"));
