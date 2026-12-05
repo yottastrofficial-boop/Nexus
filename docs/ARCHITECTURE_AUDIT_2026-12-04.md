@@ -199,3 +199,24 @@ A documentação de estado deve ser sincronizada com a publicação real, manten
 ## 9. Critério de encerramento da Fase 0
 
 A linha de base arquitetural foi estabelecida por inspeção estática do estado atual de `main`. O próximo passo seguro é concluir o mapa de dependências e contratos da Fase 1 antes de qualquer extração de código da ficha.
+
+
+## 10. Aditivo de implementação — 5 de dezembro de 2026
+
+Este aditivo atualiza o estado observado na auditoria original, sem reescrever o retrato histórico da branch principal usado como linha de base.
+
+### Propriedades e Actor
+
+A antiga constatação de que não havia uma fachada pública central continua correta para o commit auditado da branch principal, mas deixou de representar a branch de modernização. A branch agora registra `game.nexus.properties` como serviço lazy no Service Registry, composto pelo Actor Property Read Model, resolver contextual e fila serializada existentes.
+
+A fachada oferece leitura, listagem, catálogo, descrição, resolução, gravação, invalidação e assinatura de alterações. O seletor e o Inspector consomem a fachada; a ficha utiliza a assinatura para atualizar componentes e remove o listener no teardown. Os destinos físicos continuam em `Actor.update`, aliases personalizados em `nexus.customData`, fórmulas em `propertyExpressions`; propriedades virtuais sem destino físico e percentuais derivados não aceitam gravação direta.
+
+### Validação automatizada da branch
+
+No HEAD `26f5ec365220af9621ebf83f01b327e1d72a517c`:
+- Sintaxe: 101/101 arquivos JavaScript aprovados.
+- Suíte: 95/95 arquivos de teste aprovados.
+- Contrato de versão e manifesto: aprovado.
+- Build do pacote Foundry e verificação do ZIP: aprovados.
+
+Esses resultados cobrem o código e os contratos automatizados. Não substituem a validação visual/funcional em uma sessão real do Foundry VTT 14.360, que permanece pendente antes da promoção para a branch principal e publicação estável.
