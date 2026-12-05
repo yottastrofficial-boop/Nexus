@@ -11,7 +11,8 @@ Uma propriedade é a unidade de dado reconhecida pelo NEXUS. Atributos, perícia
 - `id`: identificador interno estável, com namespace, independente do nome exibido.
 - `key`: chave técnica curta, em inglês, utilizada nos caminhos de dados.
 - `label` ou `name`: nome apresentado ao usuário, em português.
-- `type`: classificação da propriedade.
+- `category`: classificação organizacional ou funcional da propriedade, quando aplicável.
+- A propriedade não declara um tipo primitivo fixo. Seu valor é resolvido em tempo de execução e pode mudar de natureza conforme os dados recebidos.
 - `value`: valor armazenado, quando aplicável.
 
 Exemplo conceitual:
@@ -21,12 +22,12 @@ Exemplo conceitual:
   id: "nexus.core.skill.stealth",
   key: "stealth",
   name: "Furtividade",
-  type: "skill",
+  category: "skills",
   value: -5
 }
 ```
 
-O exemplo representa o contrato desejado; não significa que o `PropertyRegistry` completo já esteja implementado.
+O exemplo representa o contrato desejado. `category` organiza a propriedade, mas não restringe o tipo do valor: `value` é preservado como recebido, sem coerção ou classificação primitiva fixa.
 
 ### Valores numéricos
 
