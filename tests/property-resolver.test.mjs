@@ -163,3 +163,30 @@ test("resolver lê campos de aliases personalizados por seu payload canônico", 
   const actor = { flags: { nexus: { customData: { custom: { energy: { value: 12, max: 20 } } } } } };
   assert.equal(resolver.resolve(actor, "custom.energy.value").value, 12);
 });
+
+
+test("preserva objetos comuns como valores completos de propriedades", () => {
+  const resolver = createResolver();
+  const profile = { value: 12, label: "Veterano", metadata: { source: "module" } };
+  const actor = { system: { custom: { profile } } };
+  const resolved = resolver.resolve(actor, "custom.profile");
+
+  assert.equal(resolved.value, profile);
+  assert.deepEqual(resolved.value, {
+    value: 12,
+    label: "Veterano",
+    metadata: { source: "module" }
+  });
+});
+
+test("desembrulha somente o contêiner legado de armazenamento de alias", () => {
+  const alias = { key: "custom.profile", label: "Perfil" };
+  const resolver = createResolver({
+    resolveAliasPath: () => ({ path: "", alias, suffix: "" }),
+    getCustomAliasValue: () => ({ value: { rank: 3 }, label: "Perfil" })
+  });
+  const resolved = resolver.resolve({ system: {} }, "custom.profile");
+
+  assert.deepEqual(resolved.value, { rank: 3 });
+  assert.equal(resolved.alias, alias);
+});
