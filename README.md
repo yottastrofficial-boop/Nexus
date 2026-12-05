@@ -1,12 +1,12 @@
 # NEXUS RPG
 
-**Versão 1.0.0.186 → 1.0.0.187:** o canal estável avança pelo workflow oficial após a validação do pacote e a confirmação do asset `nexus.zip`. Versão 1.0.0.187: pacote do remaster estrutural da ficha, preservando os contratos de dados e a apresentação existente.
+**Versão 1.0.0.188 (main; publicação em validação) | Versão 1.0.0.187 (estável):** o canal estável avança pelo workflow oficial após a validação do pacote e a confirmação do asset `nexus.zip`. A versão estável 1.0.0.187 contém o remaster estrutural da ficha. A versão 1.0.0.188 na main corrige a ligação dos comandos do Editor de Comportamentos nas janelas flutuantes; sua publicação depende da validação automatizada e da confirmação do pacote.
 
 **Compatibilidade declarada:** Foundry VTT 14, build 360.
 
 **Instalação e atualização:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. O workflow sincroniza o manifesto somente depois de validar o pacote e confirmar o asset `nexus.zip` na release correspondente.
 
-A versão 1.0.0.187 remove a ativação duplicada do Canvas e protege o lifecycle de renderizações assíncronas contra continuações obsoletas após novas renderizações ou fechamento. A CI e o empacotamento automatizados foram aprovados. **A validação visual e funcional em uma sessão real do Foundry VTT 14.360 ainda está pendente**; a publicação não representa aprovação desse teste.
+A versão 1.0.0.188 também inclui a correção dos listeners locais do Editor de Comportamentos. A versão estável 1.0.0.187 remove a ativação duplicada do Canvas e protege o lifecycle de renderizações assíncronas contra continuações obsoletas após novas renderizações ou fechamento. A CI e o empacotamento automatizados foram aprovados. **A validação visual e funcional em uma sessão real do Foundry VTT 14.360 ainda está pendente**; a publicação não representa aprovação desse teste.
 
 O último checkpoint funcional confirmado no cliente Foundry permanece em 1.0.0.70. Consulte [Política de versões e estabilidade](docs/RELEASE_STABILITY_POLICY.md), [Visão do projeto](docs/PROJECT_OVERVIEW.md) e [Roadmap](docs/ROADMAP.md) para distinguir publicação do pacote e validação funcional.
 
