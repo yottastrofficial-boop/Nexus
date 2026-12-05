@@ -11,6 +11,7 @@ const makeModel = ({ actor = { system: {} }, definitions = [], aliases = [], val
     externalPaths: [],
     buildCatalog,
     resolveAliasPath: path => { const alias = aliases.find(item => item.key === path) ?? null; return { path: alias ? (alias.targetPath ?? "") : path, alias, suffix: "" }; },
+    getAliasRawValue: (_actor, alias) => values[`$alias:${alias.key}`] ?? null,
     resolveValue: path => values[path] ?? { path, value: actor.system?.[path] }
   });
 
@@ -92,13 +93,14 @@ test("identifica o destino de aliases personalizados sem destino físico", () =>
         alias,
         suffix: "",
         value: 12
-      }
+      },
+      "$alias:custom.energy": { value: 12 }
     }
   });
 
   assert.deepEqual(model.getByPath("custom.energy").destination, {
     kind: "customData",
-    path: "custom.energy"
+    path: "custom.energy.value"
   });
 });
 
@@ -141,7 +143,7 @@ test("exige Actor, catálogo e resolver explicitamente", () => {
   assert.throws(() => createActorPropertyReadModel(), /Actor válido/);
   assert.throws(() => createActorPropertyReadModel({ actor: {} }), /buildCatalog/);
   assert.throws(() => createActorPropertyReadModel({
-    actor: {}, buildCatalog, resolveAliasPath: () => ({ path: "" })
+    actor: {}, buildCatalog, resolveAliasPath: () => ({ path: "" }), getAliasRawValue: () => null
   }), /resolveValue/);
 });
 
