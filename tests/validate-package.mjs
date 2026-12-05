@@ -310,6 +310,7 @@ const stableManifest = JSON.parse(await read("manifest.json"));
 const releaseWorkflow = await read(".github/workflows/release.yml");
 const sheet = await read("scripts/sheets/actor-sheet-v1.0.0.js");
 const inspectorRenderer = await read("scripts/sheets/sheet-inspector-renderer.js");
+const inspectorWorkspace = await read("scripts/sheets/sheet-inspector-workspace.js");
 const propertyResolver = await read("scripts/core/property-resolver.js");
 const actorAliases = await read("scripts/core/actor-aliases.js");
 const actorPropertyDefinitions = await read("scripts/core/actor-property-definitions.js");
@@ -391,7 +392,7 @@ const libraryPreferences = await read("scripts/core/library-preferences.js");
 const libraryStore = await read("scripts/core/library-store.js");
 const universalLibraryTemplate = await read("templates/library/library.hbs");
 const actorSheetRendering = await read("scripts/sheets/actor-sheet-rendering.js");
-const sheetCode = [sheet, inspectorRenderer, propertyResolver, actorAliases, actorPropertyDefinitions, sheetListeners, canvasInteractions, canvasPlayInteractions, libraryApplication, libraryCatalogExplorer, actorSheetRendering, propertyPickerView, panelWindow, themeModule].join("\n");
+const sheetCode = [sheet, inspectorRenderer, inspectorWorkspace, propertyResolver, actorAliases, actorPropertyDefinitions, sheetListeners, canvasInteractions, canvasPlayInteractions, libraryApplication, libraryCatalogExplorer, actorSheetRendering, propertyPickerView, panelWindow, themeModule].join("\n");
 
 assert.match(sheetListeners, /game\.nexus\?\.library\?\.open/, "A ficha deve abrir a Biblioteca Universal compartilhada");
 assert.doesNotMatch(template, /data-open-nexus-library|nexus-open-library/, "A ficha não deve exibir o antigo botão de abertura da Biblioteca");
@@ -442,7 +443,9 @@ assert.match(propertyPickerView, /nexus-property-option-heading/, "O seletor dev
 assert.match(inspectorRenderer, /textRow\)textRow\.hidden=!one/, "Conteúdo deve estar disponível para qualquer card selecionado");
 assert.match(inspectorRenderer, /dataRow\)dataRow\.hidden=!one/, "Propriedade relacionada deve estar disponível para qualquer card selecionado");
 assert.match(sheet, /_mountFloatingUI/, "A ficha deve montar os trilhos flutuantes externos do editor");
-assert.match(sheet, /NexusPanelWindow/, "Cada ferramenta deve abrir em uma janela ApplicationV2 independente");
+assert.match(sheet, /NexusPanelWindow/, "As ferramentas devem continuar usando janelas ApplicationV2");
+assert.match(sheet, /createSheetInspectorWorkspace/, "Propriedades e Organização devem compartilhar um Inspector contextual");
+assert.match(inspectorWorkspace, /role/, "O Inspector compartilhado deve preservar navegação acessível por abas");
 assert.match(sheet, /data-nexus-floating-for/, "O portal flutuante deve pertencer à ficha que o criou");
 assert.match(template, /data-appearance-panel="settings"/, "O painel de configurações deve estar acessível pela barra lateral interna");
 assert.match(template, /data-appearance-panel="behavior"/, "O editor de comportamento deve estar acessível pela barra lateral interna");
