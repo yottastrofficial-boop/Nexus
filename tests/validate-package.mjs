@@ -311,6 +311,7 @@ const releaseWorkflow = await read(".github/workflows/release.yml");
 const sheet = await read("scripts/sheets/actor-sheet-v1.0.0.js");
 const propertyResolver = await read("scripts/core/property-resolver.js");
 const actorAliases = await read("scripts/core/actor-aliases.js");
+const actorPropertyDefinitions = await read("scripts/core/actor-property-definitions.js");
 const template = await read("templates/actors/actor-sheet.hbs");
 const skills = await read("scripts/core/skills.js");
 const css = await read("styles/nexus-v1.0.0.css");
@@ -378,7 +379,7 @@ const libraryPreferences = await read("scripts/core/library-preferences.js");
 const libraryStore = await read("scripts/core/library-store.js");
 const universalLibraryTemplate = await read("templates/library/library.hbs");
 const actorSheetRendering = await read("scripts/sheets/actor-sheet-rendering.js");
-const sheetCode = [sheet, propertyResolver, actorAliases, sheetListeners, canvasInteractions, canvasPlayInteractions, libraryApplication, libraryCatalogExplorer, actorSheetRendering, propertyPickerView, panelWindow, themeModule].join("\n");
+const sheetCode = [sheet, propertyResolver, actorAliases, actorPropertyDefinitions, sheetListeners, canvasInteractions, canvasPlayInteractions, libraryApplication, libraryCatalogExplorer, actorSheetRendering, propertyPickerView, panelWindow, themeModule].join("\n");
 
 assert.match(sheetListeners, /game\.nexus\?\.library\?\.open/, "A ficha deve abrir a Biblioteca Universal compartilhada");
 assert.doesNotMatch(template, /data-open-nexus-library|nexus-open-library/, "A ficha não deve exibir o antigo botão de abertura da Biblioteca");
