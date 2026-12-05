@@ -506,3 +506,46 @@ A alteração mantém a distinção entre:
 - Validação e build do pacote Foundry: sucesso; release ignorada por se tratar de PR: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47453798595
 
 A leitura de payloads legados está coberta por testes unitários com a função canônica de acesso. Ainda falta validar o caso de conflito de migração em Actors reais no Foundry VTT 14.360.
+
+
+## 6.14. Provedor de definições de propriedades por Actor
+
+A ficha concentrava a montagem das definições nativas, a descoberta de propriedades escalares adicionais em `actor.system`, a normalização dos aliases do Actor e a leitura do payload personalizado. Essa lógica foi extraída para `scripts/core/actor-property-definitions.js`, por meio de `createActorPropertyDefinitionProvider()`.
+
+O provedor recebe suas dependências de domínio por injeção:
+- definições do schema oficial;
+- catálogo de perícias e atributos;
+- scanner de caminhos do Actor e leitor de caminhos;
+- normalizador de aliases e validador de chaves.
+
+O provedor entrega quatro operações de leitura/controle:
+- `getNativePropertyDefinitions(actor)`: monta definições do schema Core com os overrides nativos já salvos e descobre propriedades escalares adicionais do Actor;
+- `getAliasDefinitions(actor)`: normaliza aliases salvos, elimina chaves duplicadas e ordena os caminhos mais específicos primeiro;
+- `getCustomAliasData(actor)`: lê o flag existente `nexus.customData`;
+- `invalidateNativePropertyCache(actor)` e `invalidateAliasDefinitionCache(actor)`: invalidam apenas o cache da fonte correspondente.
+
+### Fronteiras preservadas
+
+- O provedor não grava flags, não migra dados e não cria armazenamento alternativo.
+- `property-schema.js` continua sendo a origem das definições Core.
+- `actor-aliases.js` continua sendo a origem da normalização e da leitura de payloads personalizados com fallback legado.
+- `property-registry.js` continua responsável pela precedência e pelos índices por ID/caminho.
+- `property-catalog.js` continua responsável pela árvore de seleção.
+- `property-resolver.js` continua responsável por resolver o valor contextual.
+- `actor-property-writes.js` continua responsável pela serialização das gravações.
+
+As propriedades descobertas em `actor.system` permanecem identificadas com `category: "external"` e com a origem compatível já usada pela ficha. O filtro continua excluindo caminhos cobertos pelo Core, estruturas legadas, campos derivados e duplicações conhecidas. A extração não altera IDs, chaves, destinos físicos ou formato dos flags.
+
+A ficha instancia o provedor com as dependências atuais e mantém os mesmos nomes locais consumidos por `_prepareContext`, pelo seletor e pelos listeners. Isso permite extrair o ownership da leitura sem migrar todos os consumidores de uma só vez.
+
+### Testes e validação
+
+- Novo módulo: `scripts/core/actor-property-definitions.js`.
+- Novo arquivo: `tests/actor-property-definitions.test.mjs`, com oito cenários para schema Core, propriedades externas escalares, overrides, filtros de caminhos, normalização/deduplicação, cache, invalidação, flags e dependências.
+- O validador estático agora verifica o filtro de caminhos legados no módulo extraído, não mais dentro da ficha.
+- HEAD de código validado: `9775ac1c42523dd6962677626d45956716e6db46`.
+- Sintaxe: 99/99 arquivos JavaScript aprovados.
+- Suíte: 92/92 arquivos de teste aprovados.
+- CI: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47478617345
+
+A extração confirma os contratos unitários e a compatibilidade estática. Ainda é necessário testar Actors reais com flags antigas, overrides nativos e propriedades externas no Foundry VTT 14.360.
