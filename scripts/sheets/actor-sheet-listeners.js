@@ -847,19 +847,26 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       setShortcutLabel(capture, [...modifiers.map(value => ({ctrl:"Ctrl",shift:"Shift",alt:"Alt",meta:"Meta"}[value]??value)), event.key === " " ? "Espaço" : event.key].join(" + "));
       persistInteractionEditor(capture, null);
     });
-    $(document).on(`click${inspectorNamespace}`, ".nexus-behavior-editor [data-interaction-flow-tab]", event => {
+    const handleInteractionFlowTab = event => {
+      const tab = event.target?.closest?.("[data-interaction-flow-tab]");
+      if (!tab || !event.currentTarget?.contains?.(tab)) return;
       event.preventDefault(); event.stopPropagation();
-      const tab=event.currentTarget,editor=tab.closest("[data-interaction-editor]"),flowId=tab.dataset.interactionFlowTab;
-      if(!editor||!flowId)return;
-      editor.dataset.activeInteractionId=flowId;
-      editor.querySelectorAll("[data-interaction-flow-tab]").forEach(item=>{
-        const active=item===tab;item.classList.toggle("active",active);item.setAttribute("aria-selected",String(active));
+      const editor = tab.closest("[data-interaction-editor]"), flowId = tab.dataset.interactionFlowTab;
+      if (!editor || !flowId) return;
+      editor.dataset.activeInteractionId = flowId;
+      editor.querySelectorAll("[data-interaction-flow-tab]").forEach(item => {
+        const active = item === tab;
+        item.classList.toggle("active", active);
+        item.setAttribute("aria-selected", String(active));
       });
-      editor.querySelectorAll("[data-interaction-flow-panel]").forEach(panel=>{panel.hidden=panel.dataset.interactionFlowPanel!==flowId;});
-    });
-    $(document).on(`click${inspectorNamespace}`, ".nexus-behavior-editor [data-interaction-action], .nexus-component-inspector [data-interaction-action]", async event => {
+      editor.querySelectorAll("[data-interaction-flow-panel]").forEach(panel => {
+        panel.hidden = panel.dataset.interactionFlowPanel !== flowId;
+      });
+    };
+    const handleInteractionAction = async event => {
+      const button = event.target?.closest?.("[data-interaction-action]");
+      if (!button || !event.currentTarget?.contains?.(button)) return;
       event.preventDefault(); event.stopPropagation();
-      const button=event.currentTarget;
       if(button.dataset.interactionAction==="edit-flow-name"){
         const editor=button.closest("[data-interaction-editor]");
         const flowId=button.dataset.interactionId;
@@ -897,7 +904,20 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         console.error("NEXUS | Falha ao atualizar o fluxo de interação.", error);
         ui.notifications?.warn?.("Não foi possível atualizar o fluxo. Consulte o console para detalhes.");
       }
-    });
+    };
+    // Os painéis são movidos para janelas ApplicationV2 independentes. Manter o
+    // listener no próprio painel garante que os comandos continuem recebendo
+    // cliques mesmo quando o conteúdo deixa a árvore original da ficha.
+    sheet._nexusInteractionActionController?.abort();
+    const interactionActionController = new AbortController();
+    sheet._nexusInteractionActionController = interactionActionController;
+    for (const root of currentRoot?.querySelectorAll?.(".nexus-behavior-editor, .nexus-component-inspector") ?? []) {
+      root.addEventListener("click", handleInteractionAction, { signal: interactionActionController.signal });
+      if (root.matches(".nexus-behavior-editor")) {
+        root.addEventListener("click", handleInteractionFlowTab, { signal: interactionActionController.signal });
+      }
+    }
+
     $(document).on(`input${inspectorNamespace}`, "[data-property-presentation-editor] [data-interaction-scope^='propertyPresentation']", event => {
       const control = event.currentTarget;
       const componentId = control.dataset.componentId || control.closest("[data-property-presentation-editor]")?.dataset.componentId;
