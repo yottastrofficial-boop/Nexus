@@ -8,7 +8,8 @@ export function createSheetInspectorWorkspace({
   organizationPanel,
   behaviorPanel,
   activeTab = "component",
-  idPrefix = "nexus-inspector"
+  idPrefix = "nexus-inspector",
+  onChange = null
 } = {}) {
   if (!documentRef?.createElement) throw new TypeError("A document implementation is required.");
   if (!propertiesPanel || !organizationPanel || !behaviorPanel) {
@@ -65,6 +66,7 @@ export function createSheetInspectorWorkspace({
       item.panel.hidden = !active;
       item.panel.setAttribute("aria-hidden", String(!active));
     }
+    onChange?.(currentTab);
     return currentTab;
   };
 
