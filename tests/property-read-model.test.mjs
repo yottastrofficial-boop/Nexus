@@ -144,3 +144,21 @@ test("exige Actor, catálogo e resolver explicitamente", () => {
     actor: {}, buildCatalog, resolveAliasPath: () => ({ path: "" })
   }), /resolveValue/);
 });
+
+test("preserva valores nulos e coleções sem convertê-los", () => {
+  const list = ["a", 2, false];
+  const model = makeModel({
+    definitions: [
+      { id: "null-value", path: "custom.null", label: "Nulo" },
+      { id: "list-value", path: "custom.list", label: "Lista" }
+    ],
+    values: {
+      "custom.null": { path: "custom.null", value: null },
+      "custom.list": { path: "custom.list", value: list }
+    }
+  });
+
+  assert.equal(model.getByPath("custom.null").hasValue, true);
+  assert.equal(model.getByPath("custom.null").value, null);
+  assert.equal(model.getByPath("custom.list").value, list);
+});
