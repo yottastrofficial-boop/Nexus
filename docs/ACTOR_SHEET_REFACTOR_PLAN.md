@@ -168,25 +168,27 @@ A descrição de status anterior foi preservada como histórico, mas não repres
 - A barra flutuante encaminha a abertura da Biblioteca para `game.nexus.library.open()`.
 - Os controles de edição do Inspector resolvem o componente por um alvo estável e não devem inferir o primeiro item de uma seleção múltipla.
 
-### Etapa atual — extração do renderizador do Inspector
+### Etapa atual — Inspector contextual e renderizador modular
 
 Branch: `refactor/actor-sheet-inspector-renderer-2026-12-05`.
 
 - Extrair a projeção DOM do Inspector de `NexusActorSheet._setSelection()` para `scripts/sheets/sheet-inspector-renderer.js`.
-- Manter seleção, destaque do Canvas e estado canônico na classe/controlador atual.
-- Injetar explicitamente as dependências usadas pelo renderizador.
-- Preservar os contratos de propriedades, grupos, fórmulas, mídia, apresentação e editor de comportamento.
-- Adicionar teste de contrato para garantir que a extração não dependa de contexto implícito da classe.
+- Manter seleção, destaque do Canvas e estado canônico na classe/controlador atual, com dependências explícitas no renderizador.
+- Reunir Propriedades e Organização em uma única janela ApplicationV2 contextual, com abas internas acessíveis.
+- Preservar os dois painéis originais como conteúdo; a mudança altera o contêiner e a navegação, não os modelos de dados ou seus listeners.
+- Fazer os botões das barras laterais abrirem a mesma janela e selecionarem a aba correspondente.
+- Preservar a aba ativa durante a re-renderização da ficha.
+- Adicionar testes do renderizador, da navegação por abas e dos contratos do pacote.
 
-A extração é estrutural: não pretende alterar o modelo de dados, IDs, flags, layouts, temas, permissões ou o formato persistido. O objetivo é reduzir o acoplamento e permitir que o Inspector evolua sem ampliar a rotina central da ficha.
+A extração e a consolidação não alteram IDs, flags, layouts persistidos, permissões, API pública ou o formato dos Actors. Os demais painéis continuam independentes nesta etapa; a Biblioteca Universal permanece uma aplicação ampla própria.
 
 ### Próximas etapas de grande porte
 
-1. **Inspector e Organização:** formalizar o contexto de seleção única, múltipla seleção, grupo e ausência de seleção; consolidar Propriedades e Organização sem duplicar estado.
-2. **Workspace e painéis:** agrupar destinos por intenção, mantendo a Biblioteca como espaço amplo independente e preservando as barras laterais esquerda/direita.
+1. **Validação manual do Inspector:** testar Propriedades e Organização na mesma janela, alternar abas, selecionar componentes e grupos, fechar/reabrir e confirmar persistência.
+2. **Workspace e painéis restantes:** avaliar a consolidação de Aparência, Configurações, Estrutura de dados e Comportamento por intenção, sem remover ferramentas antes da paridade.
 3. **Canvas:** revisar estados de seleção, contraste, menus contextuais, geometria, snap, guias e operações de grupos.
 4. **Design System:** conferir propagação de temas entre ficha, Canvas, Inspector e janelas flutuantes; remover regras antigas somente após comparação visual.
 5. **Ciclo de vida:** validar abertura, fechamento, reabertura, múltiplas fichas e concorrência de janelas.
 6. **Validação final:** testes automatizados, pacote, instalação limpa, atualização sobre dados existentes e sessão real do Foundry VTT 14.360.
 
-Nenhuma etapa deve remover os sete destinos atuais antes de comprovar paridade funcional. A validação automatizada e a validação manual no Foundry continuam sendo gates separados.
+A validação automatizada e a validação manual no Foundry continuam sendo gates separados.
