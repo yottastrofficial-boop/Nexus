@@ -239,7 +239,7 @@ export function resolveActorAliasPath(actor, path, {
     return !!matchedKey;
   });
   if (!alias) return { path, alias: null, suffix: "" };
-  const suffix = lookupPath.slice(matchedKey.length).replace(/^\\./, "");
+  const suffix = lookupPath.slice(matchedKey.length).replace(/^\./, "");
   let targetPath = alias.targetPath ? [alias.targetPath, suffix].filter(Boolean).join(".") : "";
   // Attribute/resource aliases may point to a nested value object. Metadata
   // remains virtual so callers never overwrite the Actor's whole structure.
