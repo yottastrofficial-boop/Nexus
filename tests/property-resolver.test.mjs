@@ -190,3 +190,25 @@ test("desembrulha somente o contêiner legado de armazenamento de alias", () => 
   assert.deepEqual(resolved.value, { rank: 3 });
   assert.equal(resolved.alias, alias);
 });
+
+
+test("preserva null resolvido por alias em vez de recorrer ao valor físico homônimo", () => {
+  const innerAlias = { key: "custom.inner", label: "Interno" };
+  const outerAlias = { key: "custom.outer", label: "Externo" };
+  const resolver = createResolver({
+    resolveAliasPath: (_actor, path) => {
+      if (path === "custom.outer") return { path: "custom.inner", alias: outerAlias, suffix: "" };
+      if (path === "custom.inner") return { path: "", alias: innerAlias, suffix: "" };
+      return { path, alias: null, suffix: "" };
+    },
+    getCustomAliasValue: (_actor, alias) => alias?.key === "custom.inner" ? null : undefined
+  });
+  const actor = {
+    system: { custom: { inner: 99 } },
+    flags: { nexus: { customData: { custom: { inner: null } } } }
+  };
+
+  const result = resolver.resolve(actor, "custom.outer");
+  assert.equal(result.value, null);
+  assert.equal(result.alias, outerAlias);
+});
