@@ -92,7 +92,7 @@ export function createActorPropertyDefinitionProvider({
         || path === "identity.name" || path.startsWith("identity.portrait.") || path.startsWith("identity.token.")) continue;
 
       const raw = getPath(actor.system ?? {}, path);
-      if (raw === undefined || raw === null || typeof raw === "object") continue;
+      if (raw === undefined || (raw !== null && typeof raw === "object" && !Array.isArray(raw))) continue;
       const id = `system.${path}`;
       const override = byId.get(id) ?? {};
       const label = path.split(".").map(part => part.replace(/[-_]/g, " ")).join(" · ");
