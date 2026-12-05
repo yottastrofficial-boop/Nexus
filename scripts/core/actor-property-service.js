@@ -84,7 +84,7 @@ export function createActorPropertyService({
         if (binding.readOnly && !binding.formulaEditable) {
           throw new Error("Esta propriedade não permite fórmulas personalizadas.");
         }
-        await writePropertyExpression(actor, normalized, value == null ? null : String(value));
+        await writePropertyExpression(actor, normalized, value == null ? null : String(value), { render: false, nexusPropertyService: true });
       } else {
         if (binding.readOnly || (binding.virtual && !binding.sourcePath) || aliasInfo.suffix === "percentage") {
           throw new Error("Esta propriedade é calculada ou somente de leitura.");
@@ -96,7 +96,7 @@ export function createActorPropertyService({
           const suffix = aliasInfo.suffix === "exib" ? "exibicao" : (aliasInfo.suffix || defaultSuffix);
           const target = [aliasInfo.alias.key, suffix].filter(Boolean).join(".");
           setPath(customData, target, value);
-          await actor.setFlag("nexus", "customData", customData);
+          await actor.setFlag("nexus", "customData", customData, { render: false, nexusPropertyService: true });
         } else {
           const resolvedTarget = aliasInfo.alias
             ? aliasInfo.path
