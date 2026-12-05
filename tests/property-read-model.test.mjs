@@ -262,6 +262,7 @@ test("marca percentual derivado de alias como virtual e somente leitura", () => 
   const model = createActorPropertyReadModel({
     actor: { system: {} },
     customDefinitions: [alias],
+    externalPaths: ["resources.energy.percentage"],
     buildCatalog,
     resolveAliasPath: () => ({ path: "", alias, suffix: "percentage" }),
     getAliasRawValue: () => ({ value: 12, max: 20 }),
