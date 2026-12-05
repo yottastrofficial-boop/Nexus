@@ -181,7 +181,8 @@ Branch: `refactor/actor-sheet-inspector-renderer-2026-12-05`.
 - Permitir navegação por teclado (setas, Home e End) e relacionar abas/painéis por ARIA.
 - Adicionar testes do renderizador, da navegação por abas e dos contratos do pacote.
 - Corrigir a leitura do estado dos painéis no Canvas: os editores movidos para janelas ApplicationV2 não podem ser detectados consultando apenas o DOM original da ficha.
-- Centralizar a verificação de painéis abertos e de foco dentro das janelas flutuantes em `sheet-panel-context.js`, usada pelos atalhos e pela proteção de exclusão de tokens.
+- Centralizar a verificação de painéis abertos e de foco dentro das janelas flutuantes e dos trilhos em `sheet-panel-context.js`, usada pelos atalhos e pela proteção de exclusão de tokens.
+- Tratar cliques nos trilhos e nas janelas como interação interna da ficha, preservando a seleção visual ao alternar entre Canvas e ferramentas.
 
 A extração e a consolidação não alteram IDs, flags, layouts persistidos, permissões, API pública ou o formato dos Actors. Os demais painéis continuam independentes nesta etapa; a Biblioteca Universal permanece uma aplicação ampla própria.
 
