@@ -144,4 +144,11 @@ O arquivo `tests/actor-sheet-render-lifecycle.test.mjs` cobre invalidação dura
 - [x] Workflow `Validate and Release` (47532229114): validação, build do ZIP e upload do artifact aprovados; a publicação foi ignorada por se tratar de PR Draft.
 - [ ] Teste funcional no Foundry VTT 14.360.
 
-A validação real de fechamento, reabertura e renderização concorrente no cliente Foundry continua sendo um gate obrigatório antes de integrar a PR.
+A PR #170 foi integrada à main por autorização explícita, apesar da validação funcional ainda pendente. O teste real de fechamento, reabertura e renderização concorrente no Foundry VTT 14.360 continua obrigatório antes de declarar esta etapa funcionalmente validada ou promover o checkpoint.
+
+
+## Integração autorizada — PR #170
+
+- PR #170 integrada à `main` pelo commit `0ad8b20ae22a2b4601f484e35d4c6d8d9113bdc1`.
+- A integração foi autorizada com os testes automatizados aprovados, embora a validação funcional no Foundry VTT 14.360 ainda esteja pendente.
+- O merge não representa aprovação funcional. O roteiro manual de abertura, alternância de modos, fechamento e reabertura continua obrigatório antes de promover o checkpoint.
