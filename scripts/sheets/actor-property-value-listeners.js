@@ -4,6 +4,12 @@
  */
 import { serializeActorPropertyWrite, writePropertyExpression } from "../core/actor-property-writes.js";
 
+export function reportActorPropertyWriteError(error) {
+  const message = String(error?.message ?? error ?? "Erro desconhecido");
+  console.error("NEXUS | Falha ao salvar propriedade do Actor:", error);
+  globalThis.ui?.notifications?.error?.("Não foi possível salvar a alteração: " + message);
+}
+
 export function activateActorPropertyValueListeners(sheet, inspectorNamespace, isSheetOwnedControl, dependencies) {
   const {
     normalizeNexusPropertyPath,
@@ -182,6 +188,6 @@ export function activateActorPropertyValueListeners(sheet, inspectorNamespace, i
           await writePropertyExpression(sheet.actor, path, null);
         }
         sheet._refreshBoundComponentsSafely();
-        }).catch(() => {});
+        }).catch(reportActorPropertyWriteError);
       });
 }
