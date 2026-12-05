@@ -22,9 +22,9 @@ const collectPropertyPaths = actor => new Set([
 ].filter(path => getPath(actor.system, path) !== undefined));
 const createProvider = () => createActorPropertyDefinitionProvider({
   rulebookDefinitions: [
-    { path: "attributes.for.value", label: "Força", type: "number", category: "attributes" },
-    { path: "resources.pe.value", label: "Pontos de Esforço", type: "number", category: "resources" },
-    { path: "metadata.list", label: "Lista", type: "array", category: "metadata" }
+    { path: "attributes.for.value", label: "Força", category: "attributes" },
+    { path: "resources.pe.value", label: "Pontos de Esforço", category: "resources" },
+    { path: "metadata.list", label: "Lista", category: "metadata" }
   ],
   rulebookPaths: ["attributes.for.value", "resources.pe.value"],
   skills: [{ key: "athletics", legacyKey: "athletic" }],
@@ -96,7 +96,7 @@ test("provider filtra caminhos legados e estruturais já cobertos pelo Core", ()
     "identity.token.img", "custom.rating"
   ]);
   const customProvider = createActorPropertyDefinitionProvider({
-    rulebookDefinitions: [{ path: "attributes.for.value", label: "Força", type: "number" }],
+    rulebookDefinitions: [{ path: "attributes.for.value", label: "Força" }],
     skills: [{ key: "athletics", legacyKey: "athletic" }],
     attributes: [{ key: "for" }],
     collectPropertyPaths: () => paths,
@@ -112,10 +112,10 @@ test("provider filtra caminhos legados e estruturais já cobertos pelo Core", ()
 test("provider normaliza aliases, remove chaves duplicadas e prioriza caminhos mais específicos", () => {
   const provider = createProvider();
   const aliases = [
-    { id: "parent", category: "custom", key: "custom.energy", type: "number", label: "Energia" },
-    { id: "child", category: "custom", key: "custom.energy.bonus", type: "number", label: "Bônus" },
-    { id: "duplicate", category: "custom", key: "custom.energy", type: "number", label: "Duplicado" },
-    { id: "unsafe", category: "custom", key: "custom.__proto__.value", type: "number" }
+    { id: "parent", category: "custom", key: "custom.energy", label: "Energia" },
+    { id: "child", category: "custom", key: "custom.energy.bonus", label: "Bônus" },
+    { id: "duplicate", category: "custom", key: "custom.energy", label: "Duplicado" },
+    { id: "unsafe", category: "custom", key: "custom.__proto__.value" }
   ];
   const actor = actorWithFlags({ aliases });
   const result = provider.getAliasDefinitions(actor);
@@ -125,7 +125,7 @@ test("provider normaliza aliases, remove chaves duplicadas e prioriza caminhos m
 
 test("provider mantém cache por Actor e invalida apenas a fonte solicitada", () => {
   const provider = createProvider();
-  const aliases = [{ id: "a", category: "custom", key: "custom.energy", type: "number" }];
+  const aliases = [{ id: "a", category: "custom", key: "custom.energy" }];
   const actor = actorWithFlags({ aliases, nativeProperties: [] });
   actor.system = { custom: { rating: 1 } };
   const firstAliases = provider.getAliasDefinitions(actor);
