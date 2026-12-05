@@ -99,6 +99,7 @@ function libraryResourceDescriptor(resolved, fallback = {}) {
 export function createNexusChatService({
   gameRef = globalThis.game,
   hooks = globalThis.Hooks,
+  documentRef = globalThis.document,
   expressionEngine,
   documentBridge = gameRef?.nexus?.documents,
   audioAdapter = gameRef?.nexus?.audio,
@@ -110,6 +111,24 @@ export function createNexusChatService({
     if (typeof hooks?.on !== "function") return;
     const id = hooks.on(name, callback);
     cleanup.push(() => hooks.off?.(name, id));
+  };
+  const pruneDomListeners = () => {
+    for (let index = cleanup.length - 1; index >= 0; index--) {
+      const disposer = cleanup[index];
+      if (disposer.targetRef && !disposer.targetRef.deref()) cleanup.splice(index, 1);
+    }
+  };
+  const listen = (target, name, callback, marker) => {
+    const targetRef = new WeakRef(target);
+    target.addEventListener(name, callback);
+    const disposer = () => {
+      const element = targetRef.deref();
+      if (!element) return;
+      element.removeEventListener(name, callback);
+      if (marker && element.dataset?.[marker] === "true") delete element.dataset[marker];
+    };
+    disposer.targetRef = targetRef;
+    cleanup.push(disposer);
   };
 
   const createContext = ({ actor = null, token = null, scene = null, user = gameRef?.user, ...extra } = {}) => ({
@@ -312,11 +331,11 @@ export function createNexusChatService({
     const root = toRoot(html);
     if (!root || root.dataset.nexusAudioBound === "true") return;
     root.dataset.nexusAudioBound = "true";
-    root.addEventListener("click", async event => {
+    listen(root, "click", async event => {
       const playButton = event.target?.closest?.("[data-nexus-audio-uuid]");
       const stopButton = event.target?.closest?.("[data-nexus-audio-stop-uuid]");
       const button = playButton ?? stopButton;
-      if (!button || !root.contains(button)) return;
+      if (!button || !event.currentTarget?.contains?.(button)) return;
       event.preventDefault(); event.stopPropagation();
       const uuid = button.dataset.nexusAudioUuid ?? button.dataset.nexusAudioStopUuid;
       try {
@@ -327,25 +346,31 @@ export function createNexusChatService({
       } catch (error) {
         globalThis.ui?.notifications?.warn?.(String(error?.message ?? error));
       }
-    });
+    }, "nexusAudioBound");
   };
   const bindLibraryReferenceControls = html => {
     const root = toRoot(html);
     if (!root || root.dataset.nexusLibraryReferenceBound === "true") return;
     root.dataset.nexusLibraryReferenceBound = "true";
-    root.addEventListener("click", event => {
+    listen(root, "click", event => {
       const button = event.target?.closest?.("[data-nexus-resource-refresh]");
-      if (!button || !root.contains(button)) return;
+      if (!button || !event.currentTarget?.contains?.(button)) return;
       event.preventDefault();
       event.stopPropagation();
       void refreshLibraryReference(button.closest(".nexus-chat-resource-card"));
-    });
+    }, "nexusLibraryReferenceBound");
     const cards = root.matches?.("[data-nexus-resource-reference]") ? [root] : [];
     cards.push(...(root.querySelectorAll?.("[data-nexus-resource-reference]") ?? []));
     for (const card of cards) void refreshLibraryReference(card);
   };
-  on("renderChatMessageHTML", (_message, html) => { void hydrate(html); bindAudioControls(html); bindLibraryReferenceControls(html); });
-  on("renderChatMessage", (_message, html) => { void hydrate(html); bindAudioControls(html); bindLibraryReferenceControls(html); });
+  const handleMessageRender = (_message, html) => {
+    pruneDomListeners();
+    void hydrate(html);
+    bindAudioControls(html);
+    bindLibraryReferenceControls(html);
+  };
+  on("renderChatMessageHTML", handleMessageRender);
+  on("renderChatMessage", handleMessageRender);
   on("updateActor", actor => {
     for (const node of (globalThis.document?.querySelectorAll?.("[data-nexus-live-uuid]") ?? [])) {
       if (node.dataset.nexusLiveUuid === actor?.uuid) void hydrate(node.closest(".chat-message") ?? node);
@@ -366,6 +391,6 @@ export function createNexusChatService({
     sendLibraryReference,
     sendLiveValue,
     hydrate,
-    destroy: () => cleanup.splice(0).forEach(dispose => dispose())
+    destroy: () => cleanup.splice(0).reverse().forEach(dispose => dispose())
   });
 }

@@ -1,9 +1,25 @@
-## 1.0.0.185 — Correções de interação e estados visuais (candidata)
+## 1.0.0.185 — Correções de interação e estados visuais (publicada)
 
 - Torna clicável a superfície livre das abas da Biblioteca sem misturar as ações de seleção e fechamento.
 - Limita o estilo genérico de seleção a controles interativos explícitos.
 - Acrescenta testes de regressão e auditoria corretiva.
-- CI e empacotamento em validação; a publicação depende da inspeção visual e funcional no Foundry VTT 14.360.
+- Integração na `main`, CI, empacotamento, release e sincronização do manifesto concluídos.
+- A validação visual e funcional no Foundry VTT 14.360 permanece pendente; a publicação não representa aprovação desse gate manual.
+
+## Modernização arquitetural da ficha — em andamento
+
+- Fase 0: auditoria arquitetural estática e sincronização do estado documental concluídas na branch de modernização. A auditoria funcional em Foundry permanece pendente.
+- Fase 1: contratos, inventário dos 96 módulos JavaScript, ownership das propriedades, contratos de eventos e integração dos adapters ao Service Registry implementados e cobertos pela CI. A validação funcional em Foundry V14.360 permanece pendente.
+- O registro de módulos da Biblioteca encerra provedores e adaptadores no ciclo de vida do serviço.
+- O Property Registry mantém os índices por caminho e por ID consistentes quando definições de origens diferentes se sobrepõem; regressões cobertas em teste dedicado.
+- Os contratos de leitura e gravação cobrem 0, false, string vazia, ausência, serialização por Actor, isolamento entre Actors, falhas e expressões.
+- A transferência da Biblioteca para as sidebars nativas é um serviço com dependência explícita do bridge de documentos e cleanup registrado no ciclo de vida.
+- Chat e compositor removem Hooks, listeners DOM delegados e painéis montados no teardown automatizado.
+- A persistência de expressões valida caminhos e impede sobrescrever objetos intermediários quando há conflito de estrutura.
+- Fase 2 — API pública de propriedades implementada na branch: `game.nexus.properties` é registrada sob demanda no Service Registry e compõe o Read Model/resolver canônicos. Expõe leitura, listagem, catálogo, descrição, resolução, gravação serializada, invalidação e assinatura de atualizações. Gravações físicas usam `Actor.update`; aliases personalizados preservam `nexus.customData`; fórmulas usam `writePropertyExpression`; destinos virtuais/somente leitura são bloqueados, exceto propriedades virtuais editáveis com destino físico explícito. O seletor e o Inspector consomem a fachada, mantendo validações de tipo, fórmula, mídia e cor. Testes cobrem gravação física, alias, preservação de metadata, caminhos inseguros, fórmulas, fontes virtuais, bloqueio de percentuais e cleanup de inscrições. A ficha agora assina as atualizações pela API pública e remove a inscrição no teardown; as gravações centralizadas emitem um evento único, enquanto atualizações externas continuam entrando pelo ciclo `updateActor`. A integração automatizada está coberta; falta validar comportamento visual, concorrência de janelas e lifecycle em sessão real do Foundry VTT 14.360.
+- Pendências de validação: sessão real do Foundry V14.360, instalação/atualização, lifecycle dos serviços e testes de interação completos.
+- CI automatizada da branch é obrigatória; testes reais em Foundry V14.360 continuam sendo um gate separado.
+- Relatórios: [Auditoria arquitetural](ARCHITECTURE_AUDIT_2026-12-04.md) · [Contratos de integração](INTEGRATION_CONTRACTS_2026-12-04.md).
 
 ## 1.0.0.184 — Estabilização estrutural da Biblioteca e do Editor (em preparação)
 
@@ -556,6 +572,8 @@ A versão `1.0.0.107` está publicada na release `v1.0.0.107`, com ZIP confirmad
 - Contratos de regressão ampliados para verificar os breakpoints de contêiner e o limite de mídia.
 - Esta mudança é uma proposta em branch/PR. A validação visual no Foundry VTT 14 build 360 permanece necessária; não declarar concluída nem publicar release antes do teste manual.
 
+
+- A UI da Lógica consome agora os IDs de eventos diretamente do módulo neutro `logic-events.js`, sem importar o adapter Foundry nem o motor de interações.
 
 ## Atualização 1.0.0.112 — chat com densidade adaptativa
 

@@ -224,6 +224,13 @@ export function createLibraryModuleRegistry({
 
   return Object.freeze({
     registerModule,
+    dispose: () => {
+      const disposedModules = [];
+      for (const module of [...modules.values()].reverse()) {
+        if (module.dispose()) disposedModules.push(module.id);
+      }
+      return Object.freeze(disposedModules);
+    },
     getModule: id => {
       const module = modules.get(String(id));
       return module ? Object.freeze({ id: module.id, label: module.label, version: module.version, providerId: module.providerId, cardTypes: module.cardTypes }) : null;

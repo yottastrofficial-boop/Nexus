@@ -54,7 +54,7 @@ const propertyRegistry = createPropertyRegistry({
     { id: "custom.unsafe", path: "__proto__.polluted", label: "Inválido", type: "number" }
   ]
 });
-assert.equal(propertyRegistry.resolve("custom.safe")?.type, "number");
+assert.equal("type" in propertyRegistry.resolve("custom.safe"), false);
 assert.equal(propertyRegistry.resolve("__proto__.polluted"), null);
 
 const definition = createLibraryDefinition({

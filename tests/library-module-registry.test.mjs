@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createLibraryModuleRegistry } from "../scripts/core/library-module-registry.js";
 import { createEmptyLibraryPreferences } from "../scripts/core/library-preferences.js";
 
@@ -100,4 +101,53 @@ test("disposing a module unregisters its provider and card types", () => {
   assert.equal(harness.registry.getModule("spellcraft"), null);
   assert.equal(harness.registry.getCardType("spellcraft.spell"), null);
   assert.equal(harness.providers.size, 0);
+});
+
+
+test("o bootstrap declara a Biblioteca e as transferências como dependências explícitas dos módulos", () => {
+  const bootstrap = readFileSync(new URL("../scripts/nexus-v1.0.0.js", import.meta.url), "utf8");
+  assert.match(bootstrap, /"library\.registry": libraryRegistry/);
+  assert.match(bootstrap, /"library\.transfers": transferRegistry/);
+  assert.match(bootstrap, /dependencies: \["library\.registry", "library\.transfers"\]/);
+  const moduleFactory = bootstrap.match(/registerLazyService\("library\.modules",[\s\S]*?dependencies: \["library\.registry", "library\.transfers"\]\s*\}\s*\)/)?.[0] ?? "";
+  assert.ok(moduleFactory, "factory de library.modules deve ser localizada");
+  assert.doesNotMatch(moduleFactory, /game\.nexus\.library\.transfers/);
+});
+
+test("encerrar o registro de módulos remove provedores e adaptadores em ordem reversa", () => {
+  const cleanup = [];
+  const libraryRegistry = {
+    register: provider => () => cleanup.push("provider:" + provider.id)
+  };
+  const transferRegistry = {
+    registerSource: adapter => () => cleanup.push("source:" + adapter.id),
+    registerDestination: adapter => () => cleanup.push("destination:" + adapter.id)
+  };
+  const registry = createLibraryModuleRegistry({
+    libraryRegistry,
+    transferRegistry,
+    savePreferences: async updater => updater({ folders: [] })
+  });
+
+  for (const id of ["alpha", "beta"]) {
+    registry.registerModule({
+      id,
+      label: id,
+      provider: { list: () => ({ items: [], total: 0 }) },
+      sourceAdapters: [{ id: "source" }],
+      destinationAdapters: [{ id: "destination" }]
+    });
+  }
+
+  assert.deepEqual(registry.dispose(), ["beta", "alpha"]);
+  assert.deepEqual(cleanup, [
+    "destination:beta.destination",
+    "source:beta.source",
+    "provider:beta.library",
+    "destination:alpha.destination",
+    "source:alpha.source",
+    "provider:alpha.library"
+  ]);
+  assert.deepEqual(registry.getModules(), []);
+  assert.deepEqual(registry.dispose(), []);
 });
