@@ -1,9 +1,20 @@
 # Plano de refatoração da ficha — estado do editor, temas e Biblioteca
 
-**Status:** correções iniciais de seleção, temas e Biblioteca integradas à `main`; extração do renderizador do Inspector em desenvolvimento na branch `refactor/actor-sheet-inspector-renderer-2026-12-05`.  
-**Base histórica:** `main` após NEXUS 1.0.0.178. A etapa atual parte da `main` 1.0.0.188 (5 de dezembro de 2026).  
+**Status:** modernização do Inspector, interações do Canvas, registro central do Workspace e serialização de abertura de painéis integrados à `main` pelas PRs #172, #173 e #174. A validação visual/funcional no Foundry VTT 14.360 permanece pendente.
+**Versão preparada:** 1.0.0.189.  
+**Base histórica:** `main` após NEXUS 1.0.0.188.  
 **Referência histórica:** checkpoint 1.0.0.70 (`0282e4701d14f8eb2fb34145422e45f7a89c0565`), comparado também com 1.0.0.89 (`daf2927fc90dd0a8de8ad3bf22fbe5f80a9d7973`).  
 **Escopo:** ficha de personagem, Canvas, inspetores, temas/Design System e integração com Biblioteca Universal.
+
+## Estado integrado em 5 de dezembro de 2026
+
+- PR #172: renderizador dedicado do Inspector; Propriedades, Organização e Comportamento em uma janela com abas; correções do Canvas, grupos e ciclo de vida do ponteiro.
+- PR #173: registro central dos sete destinos do Workspace, com identidade e ordem visual independentes.
+- PR #174: serialização das aberturas concorrentes, restauração sem roubo de foco e limpeza do registro pendente no fechamento.
+- Testes automatizados e construção do pacote aprovados nas PRs. O harness Playwright local ganhou cenários para Inspector, múltiplas fichas e reabertura, mas ainda precisa ser executado em Foundry VTT 14.360 autenticado.
+- Nenhuma alteração em schemas, flags, IDs persistidos, layouts, permissões, dados de Actor ou API pública.
+- Permanecem pendentes a validação visual/funcional no cliente real e as etapas posteriores de consolidação visual do Workspace e limpeza incremental do CSS legado.
+
 
 ## 1. Objetivos
 
