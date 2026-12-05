@@ -70,7 +70,7 @@ Não há mudança deliberada no comportamento de persistência, nos valores, fó
 - [x] Branch isolada criada a partir da publicação 1.0.0.186.
 - [x] Fluxo de falhas da persistência auditado; duplicidade de tratamento removida e contrato coberto por testes.
 - [x] Testes de regressão adicionados.
-- [x] CI da branch aprovada após alinhar os contratos de teste ao novo tratamento de erro.
+- [ ] CI do HEAD atual; a execução anterior passou, mas as alterações subsequentes dispararam nova validação.
 - [ ] Validação funcional no Foundry VTT 14.360.
 - [ ] Integração na `main`.
 - [ ] Publicação e sincronização oficial do manifesto.
@@ -78,11 +78,20 @@ Não há mudança deliberada no comportamento de persistência, nos valores, fó
 A versão 1.0.0.186 e o manifesto estável permanecem inalterados até os gates de publicação serem cumpridos.
 
 
+## Correção inicial do ciclo de vida — ativação do Canvas
+
+A auditoria do fluxo de renderização encontrou duas chamadas para `_activateCanvas` no mesmo ciclo: uma ao final de `activateActorSheetListeners` e outra em `NexusActorSheet._onRender`, depois da atualização de mídia e dos componentes vinculados. A segunda chamada incrementava a geração, cancelava a ativação anterior e reinstalava viewport/interações; a primeira ativação podia ser descartada antes de concluir.
+
+A ativação agora tem um único proprietário: `_onRender`. O módulo de listeners continua responsável pelos listeners da interface e pela montagem dos painéis flutuantes, mas não inicializa o Canvas. Um teste de regressão verifica essa fronteira.
+
+A mudança reduz trabalho duplicado e elimina uma corrida desnecessária de inicialização sem alterar a interface, o layout ou os dados persistidos.
+
 ## Auditoria inicial do ciclo de vida — 2026-12-05
 
 A leitura estática da `main` confirmou os seguintes pontos:
 
 - `NexusActorSheet` concentra a coordenação de preparação de contexto, renderização, listeners, Canvas, inscrições de propriedades e janelas.
+- `activateActorSheetListeners()` e `_onRender()` chamavam `_activateCanvas()` no mesmo ciclo; a duplicidade foi removida, deixando `_onRender()` como proprietário único da ativação.
 - `_onRender()` aguarda `super._onRender()`, migração de dados legados e garantia dos dados de regras antes de instalar listeners e inscrições da interface.
 - `_onClose()` invalida gerações de refresh/Canvas e encerra escopos de viewport, interações, mídia, propriedades, Hooks, listeners namespaced, UI flutuante e janelas de painel.
 - O renderizador de mídia mantém um `IntersectionObserver` por ficha e o desconecta no fechamento.
