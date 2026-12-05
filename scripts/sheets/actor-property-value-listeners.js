@@ -70,7 +70,9 @@ export function activateActorPropertyValueListeners(sheet, inspectorNamespace, i
           if (skillFormulaMatch) {
             await sheet.actor.update({ [`system.skills.${skillFormulaMatch[1]}.formula`]: String(value).trim().slice(0, 500) }, { render: false });
           } else {
-            await writePropertyExpression(sheet.actor, path, String(value));
+            const propertyService = globalThis.game?.nexus?.properties;
+            if (propertyService?.write) await propertyService.write(sheet.actor, path, String(value), { expression: true });
+            else await writePropertyExpression(sheet.actor, path, String(value));
           }
           sheet._refreshBoundComponentsSafely();
           return;
@@ -111,46 +113,67 @@ export function activateActorPropertyValueListeners(sheet, inspectorNamespace, i
             return;
           } else value = String(value).trim().toLowerCase() === "true";
         }
-        if (path === "name") await sheet.actor.update({ name: String(value).slice(0, 100) }, { render: false });
-        else if (["img", "prototypeToken.texture.src"].includes(targetPath)) {
-          const imagePath = String(value).trim().slice(0, 2048);
-          if (targetPath === "prototypeToken.texture.src" && !imagePath) {
-            await sheet.actor.update({ "prototypeToken.texture.src": DEFAULT_FOUNDRY_TOKEN_IMAGE }, { render: false });
-          } else if (targetPath === "img" && !imagePath) {
-            // A portrait may intentionally be empty; only the token needs a Foundry fallback.
-            await sheet.actor.update({ img: "" }, { render: false });
-          } else if (!isMediaSource(imagePath)) {
-            globalThis.ui?.notifications?.warn?.("Imagem inválida. Informe uma imagem válida ou uma propriedade que contenha uma imagem.");
-            input.value = path === "img" || path === "identity.portrait.img" ? (sheet.actor.img ?? "") : getFoundryDefaultTokenImage(sheet.actor);
-            return;
-          } else {
-            await sheet.actor.update(targetPath === "img" ? { img: imagePath } : { [targetPath]: imagePath }, { render: false });
+        const propertyService = globalThis.game?.nexus?.properties;
+        if (propertyService?.write) {
+          if (path === "name") value = String(value).slice(0, 100);
+          if (["img", "prototypeToken.texture.src"].includes(targetPath)) {
+            const imagePath = String(value).trim().slice(0, 2048);
+            if (targetPath === "prototypeToken.texture.src" && !imagePath) value = DEFAULT_FOUNDRY_TOKEN_IMAGE;
+            else if (targetPath === "img" && !imagePath) value = "";
+            else if (!isMediaSource(imagePath)) {
+              globalThis.ui?.notifications?.warn?.("Imagem inválida. Informe uma imagem válida ou uma propriedade que contenha uma imagem.");
+              input.value = path === "img" || path === "identity.portrait.img" ? (sheet.actor.img ?? "") : getFoundryDefaultTokenImage(sheet.actor);
+              return;
+            } else value = imagePath;
           }
-        }
-        else if (targetPath === "prototypeToken.ring.colors.ring") {
-          const color = String(value).trim();
-          if (!/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(color)) return;
-          await sheet.actor.update({ "prototypeToken.ring.colors.ring": color }, { render: false });
-        }
-        else if (resolvedPath.alias && !targetPath) {
-          // Aliases personalizados e metadados permanecem em flags.nexus.customData.
-          const aliasInfo = resolveAliasPath(sheet.actor, path);
-          const suffix = aliasInfo.suffix === "exib" ? "exibicao" : aliasInfo.suffix;
-          const customData = clone(getCustomAliasData(sheet.actor));
-          const storedRoot = getActorAliasCustomValue(customData, resolvedPath.alias);
-          const defaultSuffix = storedRoot && typeof storedRoot === "object" && Object.hasOwn(storedRoot, "value")
-            ? "value"
-            : "";
-          const customPath = [resolvedPath.alias.key, suffix || defaultSuffix].filter(Boolean).join(".");
-          foundry.utils.setProperty(customData, customPath, value);
-          await sheet.actor.setFlag("nexus", "customData", customData);
-        }
-        else {
-          const updateTargetPath = String(targetPath || path);
-          const actorRootPath = ["name", "img"].includes(updateTargetPath) || updateTargetPath.startsWith("prototypeToken.");
-          const updatePath = resolvedPath.virtual && actorRootPath ? updateTargetPath : `system.${updateTargetPath}`;
-          await sheet.actor.update({ [updatePath]: value }, { render: false });
-        }
+          if (targetPath === "prototypeToken.ring.colors.ring") {
+            const color = String(value).trim();
+            if (!/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(color)) return;
+            value = color;
+          }
+          await propertyService.write(sheet.actor, path, value);
+        } else {
+          if (path === "name") await sheet.actor.update({ name: String(value).slice(0, 100) }, { render: false });
+          else if (["img", "prototypeToken.texture.src"].includes(targetPath)) {
+            const imagePath = String(value).trim().slice(0, 2048);
+            if (targetPath === "prototypeToken.texture.src" && !imagePath) {
+              await sheet.actor.update({ "prototypeToken.texture.src": DEFAULT_FOUNDRY_TOKEN_IMAGE }, { render: false });
+            } else if (targetPath === "img" && !imagePath) {
+              // A portrait may intentionally be empty; only the token needs a Foundry fallback.
+              await sheet.actor.update({ img: "" }, { render: false });
+            } else if (!isMediaSource(imagePath)) {
+              globalThis.ui?.notifications?.warn?.("Imagem inválida. Informe uma imagem válida ou uma propriedade que contenha uma imagem.");
+              input.value = path === "img" || path === "identity.portrait.img" ? (sheet.actor.img ?? "") : getFoundryDefaultTokenImage(sheet.actor);
+              return;
+            } else {
+              await sheet.actor.update(targetPath === "img" ? { img: imagePath } : { [targetPath]: imagePath }, { render: false });
+            }
+          }
+          else if (targetPath === "prototypeToken.ring.colors.ring") {
+            const color = String(value).trim();
+            if (!/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(color)) return;
+            await sheet.actor.update({ "prototypeToken.ring.colors.ring": color }, { render: false });
+          }
+          else if (resolvedPath.alias && !targetPath) {
+            // Aliases personalizados e metadados permanecem em flags.nexus.customData.
+            const aliasInfo = resolveAliasPath(sheet.actor, path);
+            const suffix = aliasInfo.suffix === "exib" ? "exibicao" : aliasInfo.suffix;
+            const customData = clone(getCustomAliasData(sheet.actor));
+            const storedRoot = getActorAliasCustomValue(customData, resolvedPath.alias);
+            const defaultSuffix = storedRoot && typeof storedRoot === "object" && Object.hasOwn(storedRoot, "value")
+              ? "value"
+              : "";
+            const customPath = [resolvedPath.alias.key, suffix || defaultSuffix].filter(Boolean).join(".");
+            foundry.utils.setProperty(customData, customPath, value);
+            await sheet.actor.setFlag("nexus", "customData", customData);
+          }
+          else {
+            const updateTargetPath = String(targetPath || path);
+            const actorRootPath = ["name", "img"].includes(updateTargetPath) || updateTargetPath.startsWith("prototypeToken.");
+            const updatePath = resolvedPath.virtual && actorRootPath ? updateTargetPath : `system.${updateTargetPath}`;
+            await sheet.actor.update({ [updatePath]: value }, { render: false });
+          }
+          }
         // Persist the replacement value first. If the document update fails,
         // the previous formula remains intact instead of being silently lost.
         if (typeof existingExpression === "string") {
