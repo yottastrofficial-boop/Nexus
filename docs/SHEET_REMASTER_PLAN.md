@@ -70,7 +70,7 @@ Não há mudança deliberada no comportamento de persistência, nos valores, fó
 - [x] Branch isolada criada a partir da publicação 1.0.0.186.
 - [x] Fluxo de falhas da persistência auditado; duplicidade de tratamento removida e contrato coberto por testes.
 - [x] Testes de regressão adicionados.
-- [ ] CI do HEAD atual; a execução anterior passou, mas as alterações subsequentes dispararam nova validação.
+- [x] CI do HEAD `f6759a2`: 96/96 arquivos de teste aprovados e sintaxe JavaScript 101/101 aprovada (workflow 47492512118).
 - [ ] Validação funcional no Foundry VTT 14.360.
 - [ ] Integração na `main`.
 - [ ] Publicação e sincronização oficial do manifesto.
