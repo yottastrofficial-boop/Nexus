@@ -9,9 +9,8 @@ function normalizeDefinition(raw, origin) {
   if (!raw || typeof raw !== "object") return null;
   const path = normalizePath(raw.path ?? raw.key ?? raw.targetPath);
   if (!path) return null;
-  const type = String(raw.type ?? "unknown").toLowerCase();
   const id = String(raw.id ?? `nexus.${origin}.${path.replaceAll(".", "-")}`).slice(0, 160);
-  return Object.freeze({ id, path, key: path, label: String(raw.label ?? raw.name ?? path.split(".").at(-1)).trim().slice(0, 80) || path, type, category: String(raw.category ?? origin).slice(0, 64), origin, targetPath: normalizePath(raw.targetPath ?? (origin === "external" ? path : "")) || "", active: raw.active !== false, readOnly: raw.derived === true || raw.readOnly === true, formula: String(raw.formula ?? "").slice(0, 500), calculationMode: raw.calculationMode === "formula" ? "formula" : "manual", legacyKeys: Object.freeze(Array.isArray(raw.legacyKeys) ? raw.legacyKeys.map(normalizePath).filter(Boolean) : []) });
+  return Object.freeze({ id, path, key: path, label: String(raw.label ?? raw.name ?? path.split(".").at(-1)).trim().slice(0, 80) || path, category: String(raw.category ?? origin).slice(0, 64), origin, targetPath: normalizePath(raw.targetPath ?? (origin === "external" ? path : "")) || "", active: raw.active !== false, readOnly: raw.derived === true || raw.readOnly === true, formula: String(raw.formula ?? "").slice(0, 500), calculationMode: raw.calculationMode === "formula" ? "formula" : "manual", legacyKeys: Object.freeze(Array.isArray(raw.legacyKeys) ? raw.legacyKeys.map(normalizePath).filter(Boolean) : []) });
 }
 /** Immutable read model for Actor properties. It never mutates or persists Actor data. */
 export function createPropertyRegistry({ core = [], native = [], custom = [], external = [] } = {}) {
@@ -25,7 +24,6 @@ export function createPropertyRegistry({ core = [], native = [], custom = [], ex
       ...definition,
       id: existing.origin === "core" ? existing.id : definition.id,
       origin: existing.origin === "core" ? "core" : definition.origin,
-      type: existing.origin === "core" ? existing.type : definition.type,
       readOnly: existing.origin === "core" ? existing.readOnly : definition.readOnly,
       targetPath: existing.origin === "core" ? (existing.targetPath || existing.path) : (definition.targetPath || existing.targetPath),
       legacyKeys: Object.freeze([...new Set([...existing.legacyKeys, ...definition.legacyKeys])])
