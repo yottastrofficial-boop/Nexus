@@ -63,7 +63,7 @@ export function createActorPropertyReadModel({
     if (resolved.virtual === true && !sourcePath) {
       destination = { kind: "virtual", path: resolvedPath || definition.path };
     } else if (alias && !aliasTarget) {
-      const suffix = String(resolved.suffix ?? "");
+      const suffix = String(resolved.suffix ?? aliasResolution.suffix ?? "");
       destination = {
         kind: "customData",
         path: [alias.key, suffix].filter(Boolean).join(".")
