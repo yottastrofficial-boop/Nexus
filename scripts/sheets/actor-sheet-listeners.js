@@ -857,9 +857,10 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       });
       editor.querySelectorAll("[data-interaction-flow-panel]").forEach(panel=>{panel.hidden=panel.dataset.interactionFlowPanel!==flowId;});
     });
-    $(document).on(`click${inspectorNamespace}`, ".nexus-behavior-editor [data-interaction-action], .nexus-component-inspector [data-interaction-action]", async event => {
+    const handleInteractionAction = async event => {
+      const button = event.target?.closest?.("[data-interaction-action]");
+      if (!button || !event.currentTarget?.contains?.(button)) return;
       event.preventDefault(); event.stopPropagation();
-      const button=event.currentTarget;
       if(button.dataset.interactionAction==="edit-flow-name"){
         const editor=button.closest("[data-interaction-editor]");
         const flowId=button.dataset.interactionId;
@@ -897,7 +898,17 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         console.error("NEXUS | Falha ao atualizar o fluxo de interação.", error);
         ui.notifications?.warn?.("Não foi possível atualizar o fluxo. Consulte o console para detalhes.");
       }
-    });
+    };
+    // Os painéis são movidos para janelas ApplicationV2 independentes. Manter o
+    // listener no próprio painel garante que os comandos continuem recebendo
+    // cliques mesmo quando o conteúdo deixa a árvore original da ficha.
+    sheet._nexusInteractionActionController?.abort();
+    const interactionActionController = new AbortController();
+    sheet._nexusInteractionActionController = interactionActionController;
+    for (const root of currentRoot?.querySelectorAll?.(".nexus-behavior-editor, .nexus-component-inspector") ?? []) {
+      root.addEventListener("click", handleInteractionAction, { signal: interactionActionController.signal });
+    }
+
     $(document).on(`input${inspectorNamespace}`, "[data-property-presentation-editor] [data-interaction-scope^='propertyPresentation']", event => {
       const control = event.currentTarget;
       const componentId = control.dataset.componentId || control.closest("[data-property-presentation-editor]")?.dataset.componentId;
