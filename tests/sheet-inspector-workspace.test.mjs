@@ -23,39 +23,71 @@ class FakeElement {
   append(...children) { this.children.push(...children); }
   setAttribute(key, value) { this.attributes.set(key, String(value)); }
   addEventListener(type, callback) { this.listeners.set(type, callback); }
+  focus() { this.focused = true; }
 }
 
 const documentRef = { createElement: () => new FakeElement() };
 const propertiesPanel = new FakeElement();
 const organizationPanel = new FakeElement();
+const behaviorPanel = new FakeElement();
 const workspace = createSheetInspectorWorkspace({
   documentRef,
   propertiesPanel,
   organizationPanel,
-  activeTab: "component"
+  behaviorPanel,
+  activeTab: "component",
+  idPrefix: "actor-42-inspector"
 });
 
 assert.equal(workspace.element.className, "nexus-inspector-workspace");
 assert.equal(workspace.getActiveTab(), "component");
+assert.equal(workspace.element.children.length, 4);
 assert.equal(propertiesPanel.hidden, false);
 assert.equal(organizationPanel.hidden, true);
-assert.equal(workspace.element.children.length, 3);
+assert.equal(behaviorPanel.hidden, true);
+
 const tabList = workspace.element.children[0];
-const [propertiesTab, organizationTab] = tabList.children;
+const [propertiesTab, organizationTab, behaviorTab] = tabList.children;
 assert.equal(propertiesTab.attributes.get("aria-selected"), "true");
 assert.equal(organizationTab.attributes.get("aria-selected"), "false");
+assert.equal(behaviorTab.attributes.get("aria-selected"), "false");
+assert.equal(propertiesTab.attributes.get("aria-controls"), propertiesPanel.id);
+assert.equal(behaviorPanel.attributes.get("aria-labelledby"), behaviorTab.id);
+assert.equal(propertiesTab.tabIndex, 0);
+assert.equal(behaviorTab.tabIndex, -1);
 
 organizationTab.listeners.get("click")();
 assert.equal(workspace.getActiveTab(), "layers");
 assert.equal(propertiesPanel.hidden, true);
 assert.equal(organizationPanel.hidden, false);
+assert.equal(behaviorPanel.hidden, true);
 assert.equal(propertiesTab.attributes.get("aria-selected"), "false");
 assert.equal(organizationTab.attributes.get("aria-selected"), "true");
+
+behaviorTab.listeners.get("click")();
+assert.equal(workspace.getActiveTab(), "behavior");
+assert.equal(organizationPanel.hidden, true);
+assert.equal(behaviorPanel.hidden, false);
+assert.equal(behaviorTab.attributes.get("aria-selected"), "true");
+
+let prevented = false;
+tabList.listeners.get("keydown")({ key: "ArrowLeft", preventDefault: () => { prevented = true; } });
+assert.equal(prevented, true);
+assert.equal(workspace.getActiveTab(), "layers");
+assert.equal(organizationTab.focused, true);
+
+tabList.listeners.get("keydown")({ key: "End", preventDefault() {} });
+assert.equal(workspace.getActiveTab(), "behavior");
+assert.equal(behaviorTab.focused, true);
 
 workspace.setActiveTab("component");
 assert.equal(propertiesPanel.hidden, false);
 assert.equal(organizationPanel.hidden, true);
+assert.equal(behaviorPanel.hidden, true);
 assert.equal(workspace.getActiveTab(), "component");
 
-assert.throws(() => createSheetInspectorWorkspace({ documentRef }), /Both Inspector panels are required/);
+assert.throws(
+  () => createSheetInspectorWorkspace({ documentRef, propertiesPanel, organizationPanel }),
+  /Properties, organization and behavior panels are required/
+);
 console.log("Shared Inspector workspace tests passed.");
