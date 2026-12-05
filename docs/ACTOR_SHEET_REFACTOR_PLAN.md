@@ -185,6 +185,18 @@ Branch: `refactor/actor-sheet-inspector-renderer-2026-12-05`.
 
 A extração e a consolidação não alteram IDs, flags, layouts persistidos, permissões, API pública ou o formato dos Actors. Os demais painéis continuam independentes nesta etapa; a Biblioteca Universal permanece uma aplicação ampla própria.
 
+### Auditoria dos painéis restantes
+
+A leitura dos templates e dos handlers indica que nem todos os painéis devem ser agrupados apenas para reduzir o número de janelas:
+
+- **Aparência:** mantém responsabilidade própria sobre tema, paleta, tipografia e tokens do Design System. Deve continuar separada do Inspector de componentes.
+- **Configurações do editor:** hoje contém principalmente grade, encaixe e guias inteligentes. É uma área de configuração do Canvas, não uma propriedade do componente. O nome e a apresentação podem ser refinados numa etapa específica, sem misturar estado global com o Inspector.
+- **Estrutura de dados:** gerencia campos próprios e propriedades nativas do Actor. Tem modelo, permissões e persistência diferentes dos editores de componentes; deve continuar como ferramenta própria.
+- **Biblioteca Universal:** é uma aplicação independente, com navegação, busca, armazenamento e operações próprias. Não deve ser absorvida pela janela da ficha.
+- **Comportamento:** foi incluído no Inspector porque opera sobre o mesmo alvo estável do componente e compartilha o ciclo de edição de Propriedades.
+
+A decisão nesta fase é consolidar apenas as ferramentas que compartilham contexto e ciclo de vida. Não agrupar Aparência, Configurações ou Estrutura de dados sem uma proposta de navegação que preserve a distinção entre preferências do Canvas, Design System e dados do Actor.
+
 ### Próximas etapas de grande porte
 
 1. **Validação manual do Inspector:** testar Propriedades, Organização e Comportamento na mesma janela, alternar abas por mouse/teclado, selecionar componentes e grupos, fechar/reabrir e confirmar persistência.
