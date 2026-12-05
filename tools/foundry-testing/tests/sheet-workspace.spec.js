@@ -58,6 +58,46 @@ test("Propriedades, Camadas e Comportamento abrem em janelas independentes de 40
     expect(ordered[0].right).toBeLessThanOrEqual(ordered[1].left);
     expect(ordered[1].right).toBeLessThanOrEqual(ordered[2].left);
 
+    // Apply every built-in theme to a detached sample window and verify that
+    // panel and field tokens reach the rendered controls.
+    const themeResults = await page.evaluate(async () => {
+      const { applyScopedTheme, THEME_TOKENS } = await import("/systems/nexus/scripts/core/theme.js");
+      const sample = document.createElement("section");
+      sample.className = "nexus-panel-window";
+      sample.innerHTML = '<div class="nexus-tool-panel"><label>Campo de teste<input type="text" value="NEXUS"></label><button type="button">Ação</button></div>';
+      const hadDesignClass = document.documentElement.classList.contains("nexus-design-system");
+      document.documentElement.classList.add("nexus-design-system");
+      document.body.append(sample);
+      try {
+        return Object.entries(THEME_TOKENS).map(([themeId, tokens]) => {
+          applyScopedTheme(sample, { theme: themeId }, {}, {
+            root: { classList: { contains: () => false } }
+          });
+          const input = sample.querySelector("input");
+          const button = sample.querySelector("button");
+          return {
+            themeId,
+            panelText: sample.style.getPropertyValue("--nexus-panel-text"),
+            panelBackground: sample.style.getPropertyValue("--nexus-panel-bg"),
+            inputText: getComputedStyle(input).color,
+            inputBackground: getComputedStyle(input).backgroundColor,
+            buttonText: getComputedStyle(button).color
+          };
+        });
+      } finally {
+        sample.remove();
+        if (!hadDesignClass) document.documentElement.classList.remove("nexus-design-system");
+      }
+    });
+    expect(themeResults).toHaveLength(12);
+    for (const theme of themeResults) {
+      expect(theme.panelText).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(theme.panelBackground).toMatch(/^#[0-9a-f]{6}$/i);
+      expect(theme.inputText).not.toBe("rgba(0, 0, 0, 0)");
+      expect(theme.inputBackground).not.toBe("rgba(0, 0, 0, 0)");
+      expect(theme.buttonText).not.toBe("rgba(0, 0, 0, 0)");
+    }
+
     // Create/select a real temporary component, then exercise the flow editor in its own window.
     await page.evaluate(async id => {
       const sheet = game.actors.get(id)?.sheet;
