@@ -1,3 +1,12 @@
+## 1.0.0.188 — Correção do Editor de Comportamentos (integrada; publicação em validação)
+
+- PR #171 integrada à `main` pelo commit `8463450aa13c9f3b88ba00b7405dc6dd2dd24799`.
+- Move os handlers de ações e navegação entre abas para as raízes locais dos painéis flutuantes de Comportamento e Propriedades.
+- Adiciona limpeza dos listeners no ciclo de vida da ficha e testes de regressão para ações e abas.
+- Preserva o modelo de dados, os IDs e o formato persistido dos fluxos.
+- A validação automatizada da PR e o pacote pós-merge foram aprovados. A validação funcional no Foundry VTT 14.360 ainda será realizada; o checkpoint funcional permanece em 1.0.0.70.
+- `system.json` preparado para 1.0.0.188; a publicação estável e sincronização do manifesto dependem do workflow oficial.
+
 ## 1.0.0.187 — Remaster estrutural da ficha (integrada; validação funcional pendente)
 
 - PR #170 integrada à `main` pelo commit `0ad8b20ae22a2b4601f484e35d4c6d8d9113bdc1`.
