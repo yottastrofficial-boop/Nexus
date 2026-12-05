@@ -1,3 +1,9 @@
+## Preparação de publicação 1.0.0.190 — painéis independentes
+
+A PR #176 foi integrada à `main` pelo commit `e1cf8d29f503c9be385780c4edfcbd04e1d6df49`. A integração reúne os painéis independentes de Propriedades, Camadas e Comportamento, padroniza a geometria lateral em 400×600 px e amplia a cobertura de testes de fluxos e temas. A versão em preparação é 1.0.0.190; a publicação estável e a sincronização de `manifest.json` devem ocorrer exclusivamente pelo workflow oficial, após validação automatizada, construção do ZIP, publicação da release e confirmação do asset `nexus.zip`.
+
+**Limite da validação e autorização:** os workflows automatizados e a construção do pacote da PR foram aprovados. Os cenários Playwright ampliados ainda não foram executados no Foundry VTT 14.360 autenticado. A publicação foi autorizada explicitamente pelo responsável do projeto apesar dessa pendência. Isso não representa validação funcional no cliente, não promove o checkpoint funcional e não altera o último checkpoint confirmado, que permanece em 1.0.0.70.
+
 ## Publicação 1.0.0.189 — Inspector, Canvas e Workspace
 
 As PRs #172, #173 e #174 foram integradas à `main` em sequência, preservando a dependência entre as etapas. A versão 1.0.0.189 foi publicada na release `v1.0.0.189`; o asset `nexus.zip` foi confirmado e o workflow sincronizou `system.json` e `manifest.json` para a mesma versão. O pacote está disponível pelo manifesto estável canônico.
