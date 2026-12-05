@@ -529,7 +529,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         scalarValue: alias.calculationMode === "formula" ? (resolveNexusBinding(this.actor, alias.key).value ?? "") : (sourceValue && typeof sourceValue === "object" ? "" : sourceValue ?? ""),
         isAttribute: alias.category === "attributes" || alias.key.startsWith("attributes."),
         isResource: alias.category === "resources" || alias.key.startsWith("resources."),
-        valueKind: typeof (current && typeof current === "object" && Object.hasOwn(current, "value") ? current.value : sourceValue),
+        editorMode: (() => { const currentValue = current && typeof current === "object" && Object.hasOwn(current, "value") ? current.value : sourceValue; return typeof currentValue === "number" ? "numeric" : typeof currentValue === "boolean" ? "toggle" : "text"; })(),
         isNumeric: typeof (current && typeof current === "object" && Object.hasOwn(current, "value") ? current.value : sourceValue) === "number"
           && Number.isFinite(current && typeof current === "object" && Object.hasOwn(current, "value") ? current.value : sourceValue),
         percentage: Number.isFinite(max) && max > 0 && Number.isFinite(amount) ? Math.round(amount / max * 100) : 0
@@ -553,7 +553,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         maxValue,
         hasMaxValue: maxValue !== "",
         isResource: item.category === "resources" && item.targetPath.endsWith(".value") && maxValue !== "",
-        valueKind: typeof currentValue,
+        editorMode: typeof currentValue === "number" ? "numeric" : typeof currentValue === "boolean" ? "toggle" : "text",
         isAttribute: item.category === "attributes",
         checkbonus: getPath(customAliasData, `${item.key}.checkbonus`) ?? "",
         roll: getPath(customAliasData, `${item.key}.roll`) ?? ""
