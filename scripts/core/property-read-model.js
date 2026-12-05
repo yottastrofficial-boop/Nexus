@@ -35,7 +35,7 @@ export function createActorPropertyReadModel({
     core: coreDefinitions,
     native: nativeDefinitions,
     custom: customDefinitions,
-    external: externalPaths
+    external: []
   });
 
   const catalog = buildCatalog({
