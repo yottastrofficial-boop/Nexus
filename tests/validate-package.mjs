@@ -310,7 +310,6 @@ const stableManifest = JSON.parse(await read("manifest.json"));
 const releaseWorkflow = await read(".github/workflows/release.yml");
 const sheet = await read("scripts/sheets/actor-sheet-v1.0.0.js");
 const inspectorRenderer = await read("scripts/sheets/sheet-inspector-renderer.js");
-const inspectorWorkspace = await read("scripts/sheets/sheet-inspector-workspace.js");
 const propertyResolver = await read("scripts/core/property-resolver.js");
 const actorAliases = await read("scripts/core/actor-aliases.js");
 const actorPropertyDefinitions = await read("scripts/core/actor-property-definitions.js");
@@ -392,7 +391,9 @@ const libraryPreferences = await read("scripts/core/library-preferences.js");
 const libraryStore = await read("scripts/core/library-store.js");
 const universalLibraryTemplate = await read("templates/library/library.hbs");
 const actorSheetRendering = await read("scripts/sheets/actor-sheet-rendering.js");
-const sheetCode = [sheet, inspectorRenderer, inspectorWorkspace, propertyResolver, actorAliases, actorPropertyDefinitions, sheetListeners, canvasInteractions, canvasPlayInteractions, libraryApplication, libraryCatalogExplorer, actorSheetRendering, propertyPickerView, panelWindow, themeModule].join("\n");
+const sheetCode = [sheet, inspectorRenderer, propertyResolver, actorAliases, actorPropertyDefinitions, sheetListeners, canvasInteractions, canvasPlayInteractions, libraryApplication, libraryCatalogExplorer, actorSheetRendering, propertyPickerView, panelWindow, themeModule].join("\n");
+const toolRegistry = await read("scripts/sheets/sheet-tool-registry.js");
+const floatingPanelsCss = await read("styles/nexus-floating-panels.css");
 
 assert.match(sheetListeners, /game\.nexus\?\.library\?\.open/, "A ficha deve abrir a Biblioteca Universal compartilhada");
 assert.doesNotMatch(template, /data-open-nexus-library|nexus-open-library/, "A ficha não deve exibir o antigo botão de abertura da Biblioteca");
@@ -444,12 +445,15 @@ assert.match(inspectorRenderer, /textRow\)textRow\.hidden=!one/, "Conteúdo deve
 assert.match(inspectorRenderer, /dataRow\)dataRow\.hidden=!one/, "Propriedade relacionada deve estar disponível para qualquer card selecionado");
 assert.match(sheet, /_mountFloatingUI/, "A ficha deve montar os trilhos flutuantes externos do editor");
 assert.match(sheet, /NexusPanelWindow/, "As ferramentas devem continuar usando janelas ApplicationV2");
-assert.match(sheet, /createSheetInspectorWorkspace/, "Os editores contextuais devem compartilhar o Inspector");
-assert.match(sheet, /panels\.set\("behavior", inspectorWorkspace\.element\)/, "Comportamento deve usar a mesma janela contextual");
-assert.match(sheet, /\["layers", "behavior"\]\.includes\(key\)/, "Os atalhos de Organização e Comportamento devem apontar para a janela do Inspector");
-assert.match(inspectorWorkspace, /label: "Comportamento"/, "O Inspector deve preservar o editor de comportamento como aba própria");
-assert.match(inspectorWorkspace, /ArrowRight/, "As abas do Inspector devem permitir navegação por teclado");
-assert.match(inspectorWorkspace, /aria-controls/, "As abas devem apontar para seus painéis acessíveis");
+assert.doesNotMatch(sheet, /createSheetInspectorWorkspace/, "Os editores contextuais não devem voltar a ser reunidos em uma janela com abas");
+assert.match(sheet, /this\._nexusFloatingPanels = panels/, "A ficha deve manter os painéis originais acessíveis mesmo quando fechados");
+assert.match(sheet, /const panelKey = key;/, "Cada botão lateral deve preservar a identidade do seu painel");
+assert.match(sheet, /editorPanelKeys = \["component", "layers", "behavior"\]/, "Propriedades, Camadas e Comportamento devem ter janelas independentes");
+assert.match(toolRegistry, /key: "behavior", title: "Comportamento", width: 400, height: 600/, "Comportamento deve usar o tamanho padronizado 400x600");
+assert.match(floatingPanelsCss, /min-width: 400px/);
+assert.match(floatingPanelsCss, /min-height: 600px/);
+assert.ok(manifest.styles.indexOf("styles/nexus-floating-panels.css") > manifest.styles.indexOf("styles/nexus-design-system.css"),
+  "O design unificado dos painéis deve ser carregado depois dos tokens do Design System");
 assert.match(sheet, /data-nexus-floating-for/, "O portal flutuante deve pertencer à ficha que o criou");
 assert.match(template, /data-appearance-panel="settings"/, "O painel de configurações deve estar acessível pela barra lateral interna");
 assert.match(template, /data-appearance-panel="behavior"/, "O editor de comportamento deve estar acessível pela barra lateral interna");
@@ -1323,7 +1327,8 @@ assert.ok(template.includes('data-appearance-panel="component" title="Propriedad
 assert.ok(template.includes('data-appearance-panel="aliases" title="Estrutura de dados" aria-label="Estrutura de dados"><i class="fa-solid fa-diagram-project"'), "Estrutura de dados deve ter ícone semântico");
 assert.ok(template.includes('data-appearance-panel="behavior" title="Comportamento" aria-label="Comportamento"><i class="fa-solid fa-bolt"'), "Comportamento deve ter ícone semântico");
 assert.ok(sheetCode.includes("if(!component){gesture={type:\"marquee\""), "Clique no espaço vazio não deve limpar a seleção");
-assert.ok(sheetCode.includes('if (panelKey === "component" && this.element?.isConnected)'), "Fechar o Inspector unificado deve limpar o alvo de edição");
+assert.ok(sheetCode.includes('if (ownsPanel && ["component", "layers", "behavior"].includes(panelKey) && !editorPanelsStillOpen && this.element?.isConnected)'),
+  "Fechar um editor não deve limpar o alvo enquanto outra janela contextual continuar aberta");
 assert.ok(sheetCode.includes("nextControl?.focus({ preventScroll: true })"), "O editor deve preservar o foco após atualizar um campo");
 assert.ok(css.includes("min-height:38px"), "Os controles do editor devem ter dimensões legíveis");
 assert.ok(css.includes("grid-template-columns:minmax(150px,1.4fr) minmax(120px,1fr) minmax(110px,1fr) auto"), "As condições devem reservar espaço para cada campo e para Remover");
