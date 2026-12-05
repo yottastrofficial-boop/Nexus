@@ -1,6 +1,6 @@
 # NEXUS RPG
 
-**Versão 1.0.0.189 (candidata de publicação) | Versão 1.0.0.188 (estável até a confirmação do novo pacote):** esta atualização reúne a modernização do Inspector e do Canvas, o registro central das ferramentas do Workspace e a proteção do ciclo de abertura das janelas flutuantes. O manifesto é sincronizado pelo workflow oficial somente depois da validação automatizada, da construção do pacote e da confirmação do asset `nexus.zip`.
+**Versão 1.0.0.189 (estável):** esta atualização reúne a modernização do Inspector e do Canvas, o registro central das ferramentas do Workspace e a proteção do ciclo de abertura das janelas flutuantes. O manifesto é sincronizado pelo workflow oficial somente depois da validação automatizada, da construção do pacote e da confirmação do asset `nexus.zip`.
 
 **Compatibilidade declarada:** Foundry VTT 14, build 360.
 
@@ -40,7 +40,7 @@ A existência de infraestrutura não significa que todos os editores, executores
 | Requisito | Versão |
 |---|---|
 | Foundry Virtual Tabletop | V14 |
-| Base publicada | 1.0.0.187 |
+| Base publicada | 1.0.0.189 |
 | Idioma incluído | Português (Brasil) |
 
 A compatibilidade declarada em `system.json` é Foundry VTT 14, build 360. A base publicada 1.0.0.123 inclui a estrutura hierárquica da Biblioteca, menus contextuais, criação universal de recursos e previews padronizados. A candidata 1.0.0.125 acrescenta contratos de serviços e módulos. A validação visual e funcional no cliente Foundry VTT 14 build 360 continua pendente. Não presuma compatibilidade com versões anteriores ou posteriores sem validação específica.
