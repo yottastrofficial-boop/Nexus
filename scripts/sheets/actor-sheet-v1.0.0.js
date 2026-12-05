@@ -283,7 +283,8 @@ const getActorPropertyReadModel = (actor, {
   rollAliases,
   buildCatalog: buildPropertyPickerCatalog,
   resolveValue: path => resolveNexusBinding(actor, path),
-  resolveAliasPath: path => resolveAliasPath(actor, path)
+  resolveAliasPath: path => resolveAliasPath(actor, path),
+  getAliasRawValue: (owner, alias) => getActorAliasRawValue(owner, alias)
 });
 const getTokenImageSource = (actor, component, boundValue = "") => {
   const customRaw = String(component?.tokenImage ?? "").trim();
