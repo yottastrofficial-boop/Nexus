@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { THEME_TOKENS } from "../scripts/core/theme.js";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const sheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
@@ -9,6 +10,22 @@ const registry = read("../scripts/sheets/sheet-tool-registry.js");
 const context = read("../scripts/sheets/sheet-panel-context.js");
 const css = read("../styles/nexus-floating-panels.css");
 const listeners = read("../scripts/sheets/actor-sheet-listeners.js");
+
+const relativeLuminance = hex => {
+  const channels = hex.match(/[0-9a-f]{2}/gi).map(value => parseInt(value, 16) / 255);
+  const linear = channels.map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+};
+const contrastRatio = (foreground, background) => {
+  const a = relativeLuminance(foreground), b = relativeLuminance(background);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+};
+for (const [themeId, theme] of Object.entries(THEME_TOKENS)) {
+  for (const surface of ["panel", "surface", "input"]) {
+    assert.ok(contrastRatio(theme.text, theme[surface]) >= 4.5,
+      `Theme ${themeId} must keep normal text readable on ${surface}.`);
+  }
+}
 
 assert.doesNotMatch(sheet, /createSheetInspectorWorkspace/,
   "Propriedades, Camadas e Comportamento must not be wrapped in a shared tab container.");
