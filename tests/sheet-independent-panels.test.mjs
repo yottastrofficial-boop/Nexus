@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
+const sheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
+const renderer = read("../scripts/sheets/sheet-inspector-renderer.js");
+const panelWindow = read("../scripts/sheets/panel-window.js");
+const registry = read("../scripts/sheets/sheet-tool-registry.js");
+const context = read("../scripts/sheets/sheet-panel-context.js");
+const css = read("../styles/nexus-floating-panels.css");
+
+assert.doesNotMatch(sheet, /createSheetInspectorWorkspace/,
+  "Propriedades, Camadas e Comportamento must not be wrapped in a shared tab container.");
+assert.match(sheet, /this\._nexusFloatingPanels = panels/,
+  "The sheet must retain the original panel roots after removing the source drawer.");
+assert.match(sheet, /const panelKey = key;/,
+  "Every lateral tool button must preserve its own panel identity.");
+assert.match(sheet, /editorPanelKeys = \["component", "layers", "behavior"\]/,
+  "Contextual editors must be positioned as three independent windows.");
+assert.match(sheet, /this\._nexusPanelWindows\.set\(panelKey, instance\)/);
+assert.match(sheet, /ownsPanel && \["component", "layers", "behavior"\]/,
+  "Closing one editor must not clear the target while another remains open.");
+
+for (const key of ["component", "layers", "behavior"]) {
+  assert.match(registry, new RegExp(`key: "${key}".*width: 400, height: 600`),
+    `${key} must use the 400x600 window geometry`);
+}
+assert.match(renderer, /sheet\._nexusFloatingPanels\?\.get\("behavior"\)/,
+  "Behavior rendering must resolve its own root after DOM reparenting.");
+assert.match(renderer, /sheet\._nexusFloatingPanels\?\.get\("component"\)/,
+  "Properties rendering must remain available while its window is closed.");
+assert.match(panelWindow, /\["component", "layers", "behavior"\]\.includes\(this\.panelKey\)/,
+  "All contextual panels must refresh from the canonical sheet selection.");
+assert.match(panelWindow, /this\.element\.dataset\.nexusPanelKey = this\.panelKey/);
+assert.match(context, /\["component", "layers", "behavior"\]/,
+  "Canvas keyboard guards must recognize all independent editor windows.");
+assert.match(css, /min-width: 400px/);
+assert.match(css, /min-height: 600px/);
+assert.match(css, /data-nexus-panel-key="layers"/);
+assert.match(css, /data-nexus-panel-key="behavior"/);
+console.log("Independent sheet panels and 400x600 geometry contracts passed.");
