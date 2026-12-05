@@ -8,6 +8,7 @@ export function activateActorPropertyPickerListeners(sheet, inspectorNamespace, 
     getNativePropertyDefinitions,
     getAliasDefinitions,
     getActorAliasRawValue,
+    getActorPropertyReadModel,
     safeAliasKey,
     getNexusRollAliasEntries,
     buildPropertyPickerCatalog,
@@ -57,9 +58,10 @@ const filterPropertyOptions=input=>{
     for(const suffix of suffixes)paths.add(suffix?`${root}.${suffix}`:root);
   }
   const nativeProperties=getNativePropertyDefinitions(sheet.actor),aliases=getAliasDefinitions(sheet.actor),rollAliases=getNexusRollAliasEntries(sheet.actor);
-  const signature=JSON.stringify({paths:[...paths].sort(),native:nativeProperties.map(item=>[item.id,item.key,item.label]),aliases:aliases.map(item=>[item.key,item.label,item.targetPath]),rollAliases:rollAliases.map(entry=>[entry.target,entry.display,entry.label])});
+  const signature=JSON.stringify({revision:sheet.actor?._stats?.modifiedTime ?? null,paths:[...paths].sort(),native:nativeProperties.map(item=>[item.id,item.key,item.label]),aliases:aliases.map(item=>[item.key,item.label,item.targetPath]),rollAliases:rollAliases.map(entry=>[entry.target,entry.display,entry.label])});
   if(list.dataset.optionsSignature!==signature){
-    list._nexusCatalog=buildPropertyPickerCatalog({paths:[...paths],nativeProperties,aliases,rollAliases});
+    list._nexusReadModel=getActorPropertyReadModel(sheet.actor,{paths:[...paths],nativeProperties,aliases,rollAliases});
+    list._nexusCatalog=list._nexusReadModel.catalog;
     list.dataset.optionsSignature=signature;
   }
   const formulaMode=input.hasAttribute("data-roll-formula-input");
