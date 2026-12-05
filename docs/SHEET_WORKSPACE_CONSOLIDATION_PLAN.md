@@ -36,13 +36,15 @@ Cada ferramenta mantém seu próprio conteúdo, estado de apresentação e ident
 
 ## Criação de fluxos
 
-O botão **Adicionar fluxo** deve continuar usando o comando canônico `add-flow` e a persistência existente. O painel Comportamento é atualizado diretamente por sua chave, sem depender da janela Propriedades. O teste funcional deve confirmar que o novo fluxo aparece na lista, permanece selecionado e continua salvo após fechar/reabrir a ficha.
+O botão **Adicionar fluxo** deve continuar usando o comando canônico `add-flow` e a persistência existente. O painel Comportamento é atualizado diretamente por sua chave, sem depender da janela Propriedades.
+
+A cobertura Playwright preparada agora percorre a criação, edição do nome, duplicação e exclusão de fluxos; inclusão e remoção de gatilhos, condições e ações; e persistência dos elementos configurados após fechar/reabrir a ficha. A execução ainda depende de uma instância autenticada do Foundry VTT 14.360 e de um mundo descartável.
 
 ## Design visual
 
-A folha `nexus-floating-panels.css` é a camada final de apresentação das janelas. Ela padroniza moldura, cabeçalho, superfície, rolagem, tipografia, campos, botões, foco por teclado, seções, estados vazios, árvore de Camadas, editor de fluxos e botões do trilho lateral.
+A folha `nexus-floating-panels.css` é a camada final de apresentação das janelas. Ela padroniza moldura, cabeçalho, superfície, rolagem, tipografia, campos, botões, foco por teclado, seções, estados vazios, árvore de Camadas, editor de fluxos e botões do trilho lateral. A escala tipográfica foi reforçada para manter rótulos e controles legíveis dentro da largura de 400 px.
 
-O CSS é carregado depois do Design System para que o novo padrão tenha precedência. A Biblioteca Universal mantém seus próprios componentes e identidade visual.
+O CSS é carregado depois do Design System para que o novo padrão tenha precedência. As cores continuam vinculadas aos tokens do tema ativo. Testes automatizados verificam o contraste dos 12 temas integrados e o cenário Playwright aplica cada tema a uma janela de amostra para conferir a propagação dos tokens aos campos e botões. A Biblioteca Universal mantém seus próprios componentes e identidade visual.
 
 ## Critérios de aceite
 
