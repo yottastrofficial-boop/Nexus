@@ -1,8 +1,8 @@
 # NEXUS RPG
 
-**Versão distribuída:** 1.0.0.186. A versão foi integrada à `main`, passou pela validação automatizada e teve seu pacote publicado pelo workflow oficial.
+**Versão da main:** 1.0.0.186. A versão foi integrada à `main` e passou pela validação automatizada; a distribuição pelo manifesto depende da confirmação do pacote no workflow oficial.
 
-A versão estável anterior foi a **Versão 1.0.0.185**; ela foi substituída pela 1.0.0.186 após a confirmação do novo pacote e a sincronização do manifesto.
+A versão estável anterior foi a **Versão 1.0.0.185**. A **Versão 1.0.0.186** é a nova versão integrada e destinada ao canal estável após a confirmação do pacote.
 
 **Compatibilidade declarada:** Foundry VTT 14, build 360.
 
