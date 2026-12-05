@@ -68,9 +68,36 @@ Essa correção não altera os valores, fórmulas, destinos de gravação ou reg
 - [x] Branch isolada criada a partir da publicação 1.0.0.186.
 - [x] Primeira falha silenciosa de persistência identificada e corrigida na branch.
 - [x] Testes de regressão adicionados.
-- [ ] CI da branch/PR.
+- [x] CI da branch aprovada após alinhar os contratos de teste ao novo tratamento de erro.
 - [ ] Validação funcional no Foundry VTT 14.360.
 - [ ] Integração na `main`.
 - [ ] Publicação e sincronização oficial do manifesto.
 
 A versão 1.0.0.186 e o manifesto estável permanecem inalterados até os gates de publicação serem cumpridos.
+
+
+## Auditoria inicial do ciclo de vida — 2026-12-05
+
+A leitura estática da `main` confirmou os seguintes pontos:
+
+- `NexusActorSheet` concentra a coordenação de preparação de contexto, renderização, listeners, Canvas, inscrições de propriedades e janelas.
+- `_onRender()` aguarda `super._onRender()`, migração de dados legados e garantia dos dados de regras antes de instalar listeners e inscrições da interface.
+- `_onClose()` invalida gerações de refresh/Canvas e encerra escopos de viewport, interações, mídia, propriedades, Hooks, listeners namespaced, UI flutuante e janelas de painel.
+- O renderizador de mídia mantém um `IntersectionObserver` por ficha e o desconecta no fechamento.
+- Existe um ciclo de vida separado para documentos Actor em `scripts/core/actor-document-lifecycle.js`; ele administra Hooks de criação/atualização de Actor e Token, não substitui o lifecycle da ApplicationV2 da ficha.
+
+### Risco a investigar antes de alterar
+
+`_onRender()` contém operações assíncronas antes da instalação dos listeners e, no trecho auditado, não verifica uma geração de renderização nem se a aplicação continua conectada após cada `await`. Como `_onClose()` pode ocorrer enquanto essas operações estão pendentes, devemos investigar se uma continuação antiga pode reinstalar inscrições ou controles após o fechamento. Esta é uma hipótese de corrida identificada por inspeção estática, não um bug reproduzido.
+
+Também deve ser verificado se o cleanup de `_nexusInspectorKeyCleanup` é idempotente e se deve ser zerado após execução, seguindo o padrão já usado pelos demais cleanups.
+
+### Próximo passo proposto
+
+Criar testes reproduzíveis para:
+1. Fechar a ficha enquanto migração/garantia de dados está pendente.
+2. Sobrepor duas renderizações assíncronas e garantir que somente a mais recente instale listeners.
+3. Fechar e reabrir a mesma ficha sem duplicar Hooks, inscrições ou listeners.
+4. Garantir cleanup idempotente de mídia, Canvas, Inspector e janelas.
+
+Nenhuma alteração de lifecycle foi feita nesta auditoria. A correção deve ser implementada somente depois que os cenários forem reproduzidos em teste, preservando o contrato ApplicationV2 e o comportamento atual.
