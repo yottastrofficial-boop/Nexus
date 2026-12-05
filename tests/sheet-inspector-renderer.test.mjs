@@ -17,7 +17,7 @@ assert.equal(renderer.includes("this."), false,
 
 for (const dependency of [
   "resolveSheetFocusTarget", "renderInteractionEditor", "getInteractionLibrary",
-  "renderPropertyPresentationEditor", "COMPONENTS", "getNexusRollAliasCandidates",
+  "renderPropertyPresentationEditor", "COMPONENTS", "NEXUS_ATTRIBUTES", "getNexusRollAliasCandidates",
   "NEXUS_RULEBOOK_PROPERTY_DEFINITIONS", "resolveNexusBinding", "resolveAliasPath",
   "getCustomAliasData", "getPath", "getResourceValuePaths", "clamp",
   "isVideoSource", "isAudioSource", "isImageSource", "getTokenImageSource",
