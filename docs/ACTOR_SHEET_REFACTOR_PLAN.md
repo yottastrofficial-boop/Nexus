@@ -199,6 +199,18 @@ A revisão do controlador de interação identificou problemas concretos que nã
 
 Os testes de regressão verificam a ligação do gesto de arraste de grupo, o ciclo de vida do ponteiro, a aplicação da posição final e a consistência visual entre renderização inicial e re-renderização.
 
+### Auditoria estática do Design System
+
+A leitura do fluxo de aplicação de tema confirmou três pontos de propagação:
+
+- `canvas-viewport.js` aplica o tema ao escopo da ficha, ao Canvas e à janela principal da ficha.
+- `panel-window.js` aplica `applyScopedTheme()` ao elemento de cada janela flutuante no momento da montagem do painel.
+- `design-system.js` aplica os tokens globais ao documento e registra o perfil/tema efetivo no elemento raiz.
+
+Os testes existentes cobrem precedência entre tema da campanha, preferência individual e tema local, além de contratos para impedir escrita direta de tokens em módulos da ficha.
+
+**Decisão:** não remover regras legadas nem reescrever o CSS global nesta etapa. A folha legada ainda é extensa e a comparação de aparência precisa ocorrer no Foundry real, com tema base, tema claro, tema personalizado e janelas flutuantes abertas. A limpeza será incremental, depois de registrar diferenças visuais concretas.
+
 ### Auditoria dos painéis restantes
 
 A leitura dos templates e dos handlers indica que nem todos os painéis devem ser agrupados apenas para reduzir o número de janelas:
@@ -217,7 +229,7 @@ A decisão nesta fase é consolidar apenas as ferramentas que compartilham conte
 2. **Validação manual de atalhos:** com Inspector aberto e focado, testar Delete/Backspace em campos, botões e Canvas; confirmar que tokens da cena não são excluídos indevidamente e que componentes selecionados só são removidos quando o Canvas está em foco.
 3. **Workspace e painéis restantes:** avaliar a consolidação de Aparência, Configurações e Estrutura de dados por intenção, mantendo a Biblioteca Universal independente e sem remover ferramentas antes da paridade.
 4. **Canvas:** validar manualmente seleção, arraste de grupos, perda de pointer capture, contraste, menus contextuais, geometria, snap, guias e operações de grupos. A correção de ciclo de vida e a consistência de grupos já têm cobertura automatizada.
-5. **Design System:** conferir propagação de temas entre ficha, Canvas, Inspector e janelas flutuantes; remover regras antigas somente após comparação visual.
+5. **Design System:** a auditoria estática confirmou os pontos de aplicação de tema na ficha, Canvas e janelas ApplicationV2. Falta comparar visualmente tema base, claro e personalizado no Foundry; só então remover regras legadas.
 6. **Ciclo de vida:** validar abertura, fechamento, reabertura, múltiplas fichas e concorrência de janelas.
 7. **Validação final:** testes automatizados, pacote, instalação limpa, atualização sobre dados existentes e sessão real do Foundry VTT 14.360.
 
