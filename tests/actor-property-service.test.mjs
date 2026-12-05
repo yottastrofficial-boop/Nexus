@@ -15,7 +15,7 @@ function fixture() {
   const listeners = new Map();
   let hookId = 0;
   const hooks = {
-    callAll: (...args) => calls.push(args),
+    callAll: (...args) => { calls.push(args); for (const entry of listeners.values()) if (entry.name === args[0]) entry.callback(...args.slice(1)); },
     on: (name, callback) => { const id = ++hookId; listeners.set(id, { name, callback }); return id; },
     off: (_name, id) => listeners.delete(id)
   };
@@ -25,12 +25,12 @@ function fixture() {
     flags: { nexus: { customData: { attributes: { focus: { value: 4, name: "Foco" } } } } },
     getFlag(scope, key) { return this.flags?.[scope]?.[key]; },
     async setFlag(scope, key, value) { this.flags[scope] ??= {}; this.flags[scope][key] = structuredClone(value); },
-    async update(changes) {
+    async update(changes, options = {}) {
       for (const [path, value] of Object.entries(changes)) {
         const normalized = path.replace(/^system\./, "");
         setPath(path.startsWith("system.") ? this.system : this, normalized, value);
       }
-      for (const entry of listeners.values()) if (entry.name === "updateActor") entry.callback(this, changes, {});
+      for (const entry of listeners.values()) if (entry.name === "updateActor") entry.callback(this, changes, options);
     }
   };
   const aliases = [
@@ -117,6 +117,16 @@ test("expression writes use the existing property-expression flag and reject uns
     if (oldFoundry === undefined) delete globalThis.foundry;
     else globalThis.foundry = oldFoundry;
   }
+});
+
+test("subscriptions recebem gravações do serviço sem duplicar o evento do Actor.update", async () => {
+  const { actor, service } = fixture();
+  const received = [];
+  const dispose = service.subscribe(actor, event => received.push(event));
+  await service.write(actor, "attributes.strength", 6);
+  assert.equal(received.length, 1);
+  assert.equal(received[0].source, "nexus");
+  dispose();
 });
 
 test("subscriptions observe external Foundry updates and can be disposed", async () => {
