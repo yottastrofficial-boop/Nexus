@@ -1,3 +1,14 @@
+## 1.0.0.191 — Redesign dos sete painéis da ficha
+
+- Reconstrói a apresentação dos seis painéis de ferramentas: Aparência, Propriedades, Camadas, Estrutura de dados, Configurações e Comportamento.
+- Padroniza hierarquia visual, descrições contextuais, campos, seções, botões, foco e estados, mantendo o conteúdo organizado dentro das janelas de 400 × 600 px.
+- Corrige a geometria interna dos contêineres ApplicationV2 para que mínimos locais não sejam somados ao cabeçalho e ultrapassem as dimensões externas definidas no registro.
+- Mantém a Biblioteca Universal como aplicação independente de 900 × 600 px e harmoniza sua apresentação sem comprimi-la ao tamanho dos painéis laterais.
+- Preserva IDs, atributos data-*, chaves de painel, eventos, seleção canônica, serviços, dados e persistência existentes.
+- A PR #178 foi integrada à main. Os workflows automatizados, contratos de teste, validação do pacote e construção do ZIP foram aprovados.
+- Por decisão de escopo, Playwright não foi utilizado nesta atualização. A aprovação automatizada não representa teste visual ou funcional dentro de uma sessão real do Foundry VTT 14.360.
+- A publicação autorizada não promove o checkpoint funcional, que permanece em 1.0.0.70.
+
 ## 1.0.0.190 — Painéis independentes e editor de Comportamento
 
 - Restaura Propriedades, Camadas e Comportamento como janelas ApplicationV2 independentes, permitindo manter os três painéis abertos simultaneamente.
