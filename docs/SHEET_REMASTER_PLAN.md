@@ -139,7 +139,9 @@ O arquivo `tests/actor-sheet-render-lifecycle.test.mjs` cobre invalidação dura
 - [x] Proteção integrada em `_onRender()`, `_preClose()` e `_onClose()`.
 - [x] Testes de regressão adicionados.
 - [x] Verificação do contrato do listener reforçada.
-- [ ] CI completa e build do pacote no HEAD atualizado.
+- [x] CI do HEAD `34bf097` aprovada: workflows `Validate NEXUS` push (47532224720) e PR (47532229230), com 97/97 arquivos de teste aprovados.
+- [x] Verificação de sintaxe JavaScript: 102/102 arquivos aprovados.
+- [x] Workflow `Validate and Release` (47532229114): validação, build do ZIP e upload do artifact aprovados; a publicação foi ignorada por se tratar de PR Draft.
 - [ ] Teste funcional no Foundry VTT 14.360.
 
 A validação real de fechamento, reabertura e renderização concorrente no cliente Foundry continua sendo um gate obrigatório antes de integrar a PR.
