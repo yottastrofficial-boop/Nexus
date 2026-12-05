@@ -1,0 +1,145 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createActorPropertyReadModel } from "../scripts/core/property-read-model.js";
+
+const buildCatalog = options => ({ entries: options.paths, options });
+const makeModel = ({ actor = { system: {} }, definitions = [], aliases = [], values = {} } = {}) =>
+  createActorPropertyReadModel({
+    actor,
+    coreDefinitions: definitions,
+    customDefinitions: aliases,
+    externalPaths: [],
+    buildCatalog,
+    resolveValue: path => values[path] ?? { path, value: actor.system?.[path] }
+  });
+
+test("compõe identidade, origem e destino sem declarar tipo para a propriedade", () => {
+  const model = makeModel({
+    definitions: [{
+      id: "nexus.core.strength",
+      path: "attributes.for.value",
+      label: "Força",
+      category: "attributes",
+      type: "number"
+    }],
+    values: {
+      "attributes.for.value": {
+        path: "attributes.for.value",
+        sourcePath: "attributes.for.value",
+        value: 7
+      }
+    }
+  });
+
+  const strength = model.getByPath("attributes.for.value");
+  assert.equal(strength.label, "Força");
+  assert.equal(strength.value, 7);
+  assert.equal(strength.hasValue, true);
+  assert.equal("type" in strength, false);
+  assert.deepEqual(strength.destination, {
+    kind: "actorSystem",
+    path: "attributes.for.value"
+  });
+});
+
+test("preserva valores dinâmicos sem coerção, incluindo zero, false e texto", () => {
+  const model = makeModel({
+    definitions: [
+      { id: "a", path: "custom.zero", label: "Zero" },
+      { id: "b", path: "custom.enabled", label: "Ativo" },
+      { id: "c", path: "custom.title", label: "Título" }
+    ],
+    values: {
+      "custom.zero": { path: "custom.zero", value: 0 },
+      "custom.enabled": { path: "custom.enabled", value: false },
+      "custom.title": { path: "custom.title", value: "Veterano" }
+    }
+  });
+
+  assert.equal(model.getByPath("custom.zero").value, 0);
+  assert.equal(model.getByPath("custom.zero").hasValue, true);
+  assert.equal(model.getByPath("custom.enabled").value, false);
+  assert.equal(model.getByPath("custom.enabled").hasValue, true);
+  assert.equal(model.getByPath("custom.title").value, "Veterano");
+  assert.equal(model.list.every(entry => !("type" in entry)), true);
+});
+
+test("distingue propriedade sem valor de valores vazios válidos", () => {
+  const model = makeModel({
+    definitions: [
+      { id: "empty", path: "custom.empty", label: "Vazio" },
+      { id: "missing", path: "custom.missing", label: "Ausente" }
+    ],
+    values: {
+      "custom.empty": { path: "custom.empty", value: "" },
+      "custom.missing": { path: "custom.missing", value: undefined }
+    }
+  });
+
+  assert.equal(model.getByPath("custom.empty").hasValue, true);
+  assert.equal(model.getByPath("custom.empty").value, "");
+  assert.equal(model.getByPath("custom.missing").hasValue, false);
+});
+
+test("identifica o destino de aliases personalizados sem destino físico", () => {
+  const alias = { id: "custom.energy", key: "custom.energy", label: "Energia", category: "custom" };
+  const model = makeModel({
+    aliases: [alias],
+    values: {
+      "custom.energy": {
+        path: "custom.energy",
+        alias,
+        suffix: "",
+        value: 12
+      }
+    }
+  });
+
+  assert.deepEqual(model.getByPath("custom.energy").destination, {
+    kind: "customData",
+    path: "custom.energy"
+  });
+});
+
+test("identifica valores virtuais sem inventar um destino físico", () => {
+  const model = makeModel({
+    definitions: [{ id: "token", path: "identity.token.img", label: "Imagem do token" }],
+    values: {
+      "identity.token.img": {
+        path: "identity.token.img",
+        value: "token.webp",
+        virtual: true
+      }
+    }
+  });
+
+  assert.deepEqual(model.getByPath("identity.token.img").destination, {
+    kind: "virtual",
+    path: "identity.token.img"
+  });
+});
+
+test("permite consulta por ID e caminho legado registrado", () => {
+  const model = makeModel({
+    definitions: [{
+      id: "nexus.core.energy",
+      path: "resources.energy.value",
+      label: "Energia",
+      legacyKeys: ["resources.energy"]
+    }],
+    values: {
+      "resources.energy.value": { path: "resources.energy.value", value: 5 }
+    }
+  });
+
+  assert.equal(model.getById("nexus.core.energy").value, 5);
+  assert.equal(model.getByPath("resources.energy").value, 5);
+});
+
+test("exige Actor, catálogo e resolver explicitamente", () => {
+  assert.throws(() => createActorPropertyReadModel(), /Actor válido/);
+  assert.throws(() => createActorPropertyReadModel({ actor: {} }), /buildCatalog/);
+  assert.throws(() => createActorPropertyReadModel({
+    actor: {}, buildCatalog
+  }), /resolveValue/);
+});
