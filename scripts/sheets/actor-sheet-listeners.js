@@ -847,16 +847,22 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       setShortcutLabel(capture, [...modifiers.map(value => ({ctrl:"Ctrl",shift:"Shift",alt:"Alt",meta:"Meta"}[value]??value)), event.key === " " ? "Espaço" : event.key].join(" + "));
       persistInteractionEditor(capture, null);
     });
-    $(document).on(`click${inspectorNamespace}`, ".nexus-behavior-editor [data-interaction-flow-tab]", event => {
+    const handleInteractionFlowTab = event => {
+      const tab = event.target?.closest?.("[data-interaction-flow-tab]");
+      if (!tab || !event.currentTarget?.contains?.(tab)) return;
       event.preventDefault(); event.stopPropagation();
-      const tab=event.currentTarget,editor=tab.closest("[data-interaction-editor]"),flowId=tab.dataset.interactionFlowTab;
-      if(!editor||!flowId)return;
-      editor.dataset.activeInteractionId=flowId;
-      editor.querySelectorAll("[data-interaction-flow-tab]").forEach(item=>{
-        const active=item===tab;item.classList.toggle("active",active);item.setAttribute("aria-selected",String(active));
+      const editor = tab.closest("[data-interaction-editor]"), flowId = tab.dataset.interactionFlowTab;
+      if (!editor || !flowId) return;
+      editor.dataset.activeInteractionId = flowId;
+      editor.querySelectorAll("[data-interaction-flow-tab]").forEach(item => {
+        const active = item === tab;
+        item.classList.toggle("active", active);
+        item.setAttribute("aria-selected", String(active));
       });
-      editor.querySelectorAll("[data-interaction-flow-panel]").forEach(panel=>{panel.hidden=panel.dataset.interactionFlowPanel!==flowId;});
-    });
+      editor.querySelectorAll("[data-interaction-flow-panel]").forEach(panel => {
+        panel.hidden = panel.dataset.interactionFlowPanel !== flowId;
+      });
+    };
     const handleInteractionAction = async event => {
       const button = event.target?.closest?.("[data-interaction-action]");
       if (!button || !event.currentTarget?.contains?.(button)) return;
@@ -907,6 +913,9 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
     sheet._nexusInteractionActionController = interactionActionController;
     for (const root of currentRoot?.querySelectorAll?.(".nexus-behavior-editor, .nexus-component-inspector") ?? []) {
       root.addEventListener("click", handleInteractionAction, { signal: interactionActionController.signal });
+      if (root.matches(".nexus-behavior-editor")) {
+        root.addEventListener("click", handleInteractionFlowTab, { signal: interactionActionController.signal });
+      }
     }
 
     $(document).on(`input${inspectorNamespace}`, "[data-property-presentation-editor] [data-interaction-scope^='propertyPresentation']", event => {
