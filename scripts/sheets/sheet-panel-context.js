@@ -11,8 +11,9 @@ export function hasOpenSheetEditorPanel(sheet) {
   return EDITOR_PANEL_KEYS.some(key => openPanels?.has?.(key) || windows?.has?.(key));
 }
 
-export function isTargetInsideSheetPanel(sheet, target) {
+export function isTargetInsideSheetFloatingUI(sheet, target) {
   if (!target) return false;
+  if (sheet?._nexusFloatingPortal?.contains?.(target)) return true;
   for (const instance of sheet?._nexusPanelWindows?.values?.() ?? []) {
     if (instance?.element?.contains?.(target)) return true;
   }
