@@ -37,11 +37,22 @@ export function createActorPropertyReadModel({
     throw new TypeError("A função getAliasRawValue é obrigatória para identificar o destino físico.");
   }
 
+  const knownPaths = new Set(
+    [...coreDefinitions, ...nativeDefinitions, ...customDefinitions]
+      .map(definition => String(definition?.path ?? definition?.key ?? definition?.targetPath ?? "")
+        .trim().replace(/^(?:actor\.|system\.)+/, ""))
+      .filter(Boolean)
+  );
+  const externalDefinitions = [...new Set((Array.isArray(externalPaths) ? externalPaths : [])
+    .map(path => String(path ?? "").trim().replace(/^(?:actor\.|system\.)+/, ""))
+    .filter(path => path && !knownPaths.has(path)))]
+    .map(path => ({ path, category: "external" }));
+
   const registry = createPropertyRegistry({
     core: coreDefinitions,
     native: nativeDefinitions,
     custom: customDefinitions,
-    external: []
+    external: externalDefinitions
   });
 
   const catalog = buildCatalog({
