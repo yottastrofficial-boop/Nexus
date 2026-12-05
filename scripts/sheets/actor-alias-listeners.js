@@ -30,6 +30,25 @@ export function activateActorAliasListeners(sheet, html, dependencies) {
     });
   };
 
+  const parseRuntimeValue = (input, currentValue) => {
+    const raw = String(input.value ?? "");
+    if (input.type === "checkbox") return input.checked;
+    if (input.type === "number" || typeof currentValue === "number") {
+      const number = Number(raw);
+      return Number.isFinite(number) ? number : NaN;
+    }
+    if (typeof currentValue === "boolean") return raw === "true";
+    if (typeof currentValue === "string") return raw.slice(0, 2048);
+    const trimmed = raw.trim();
+    if (trimmed === "true") return true;
+    if (trimmed === "false") return false;
+    if (trimmed !== "" && Number.isFinite(Number(trimmed))) return Number(trimmed);
+    if (/^[\\[{"]/.test(trimmed)) {
+      try { return JSON.parse(trimmed); } catch (_) { /* keep free text when it is not valid JSON */ }
+    }
+    return raw.slice(0, 2048);
+  };
+
   const renderDataEditorPreservingState = async (preferredElement = null) => {
     const root = html?.[0];
     const panelEntries = [...(sheet._nexusPanelWindows?.entries?.() ?? [])]
@@ -328,14 +347,12 @@ export function activateActorAliasListeners(sheet, html, dependencies) {
           ? storedRoot.max
           : storedRoot;
       const isMetadataText = ["exibicao", "roll", "checkbonus"].includes(field);
-      let value;
-      if (isMetadataText || (input.type !== "number" && typeof currentFieldValue !== "boolean")) {
-        value = String(input.value).slice(0, field === "roll" ? 120 : 2048);
-      } else if (typeof currentFieldValue === "boolean") {
-        value = input.type === "checkbox" ? input.checked : input.value === "true";
-      } else {
-        value = Number(input.value);
-        if (!Number.isFinite(value)) { ui.notifications?.warn?.("Informe um valor válido."); return; }
+      let value = isMetadataText
+        ? String(input.value).slice(0, field === "roll" ? 120 : 2048)
+        : parseRuntimeValue(input, currentFieldValue);
+      if (typeof value === "number" && !Number.isFinite(value)) {
+        ui.notifications?.warn?.("Informe um valor válido.");
+        return;
       }
       const targetRoot = alias.targetPath ? getPath(sheet.actor.system ?? {}, alias.targetPath) : null;
       const targetHasValue = !!targetRoot && typeof targetRoot === "object" && Object.hasOwn(targetRoot, "value");
