@@ -234,7 +234,9 @@ export function resolveActorAliasPath(actor, path, {
   const lookupPath = normalizePropertyPath(path);
   let matchedKey = "";
   const alias = aliases.find(item => {
-    const keys = [item?.key, ...(item?.legacyKeys ?? [])];
+    const keys = [item?.key, ...(item?.legacyKeys ?? [])]
+      .map(key => normalizePropertyPath(key))
+      .filter(Boolean);
     matchedKey = keys.find(key => lookupPath === key || lookupPath.startsWith(`${key}.`)) ?? "";
     return !!matchedKey;
   });
