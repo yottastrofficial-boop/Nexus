@@ -114,8 +114,8 @@ export function createNexusPropertyResolver({
 
     const alias = resolveAliasPath(actor, path);
     const resolvedAliasTarget = alias.path && alias.path !== path && depth < 8
-      ? resolve(actor, alias.path, depth + 1).value
-      : undefined;
+      ? resolve(actor, alias.path, depth + 1)
+      : null;
     const readCustomAliasValue = () => {
       const customValue = getCustomAliasValue(actor, alias.alias);
       const customPath = alias.suffix === "exib" ? "exibicao" : alias.suffix;
@@ -123,7 +123,9 @@ export function createNexusPropertyResolver({
     };
     let value = alias.alias
       ? (alias.path
-        ? (resolvedAliasTarget ?? virtualPaths[alias.path]?.value ?? (alias.path === "name" ? actor?.name : alias.path === "img" ? actor?.img : getPath(actor?.system ?? {}, alias.path)))
+        ? (resolvedAliasTarget && resolvedAliasTarget.value !== undefined
+          ? resolvedAliasTarget.value
+          : (virtualPaths[alias.path]?.value ?? (alias.path === "name" ? actor?.name : alias.path === "img" ? actor?.img : getPath(actor?.system ?? {}, alias.path))))
         : (alias.alias?.[alias.suffix] !== undefined ? alias.alias[alias.suffix] : readCustomAliasValue()))
       : getPath(actor?.system ?? {}, path);
     // Only alias storage uses the legacy { value, ...metadata } wrapper.
