@@ -1,3 +1,16 @@
+## Workspace da ficha — registro central de ferramentas (etapa em desenvolvimento)
+
+- Branch: `refactor/sheet-tool-registry-2026-12-05`, baseada na PR #172 para manter a sequência da modernização.
+- Centraliza os sete destinos do trilho esquerdo em `scripts/sheets/sheet-tool-registry.js`, com títulos, dimensões, ícones e ordem de navegação.
+- Mantém separadas a ordem canônica dos painéis e a ordem visual do trilho.
+- A ficha passa a consumir o registro para construir os botões e resolver metadados das janelas.
+- Preserva o trilho direito de páginas/layouts e a Biblioteca Universal como aplicação independente.
+- Preserva a janela única do Inspector para Propriedades, Organização e Comportamento.
+- Adiciona testes de identidade, ordem, dimensões, acessibilidade e integração do registro.
+- Nenhum schema, flag, layout, dado de Actor, versão ou manifesto é alterado.
+- Próxima etapa: auditar adapters e ciclo de vida de abertura, foco, re-renderização e fechamento das ferramentas antes de qualquer consolidação visual.
+- Esta branch é dependente da PR #172; CI e validação manual no Foundry VTT 14.360 ainda precisam ser executados. Não integrada nem publicada.
+
 ## Modernização ampla da ficha — etapa em desenvolvimento (5 de dezembro de 2026)
 
 - Branch: `refactor/actor-sheet-inspector-renderer-2026-12-05`, baseada na `main` 1.0.0.188.

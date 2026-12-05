@@ -234,3 +234,13 @@ A decisão nesta fase é consolidar apenas as ferramentas que compartilham conte
 7. **Validação final:** testes automatizados, pacote, instalação limpa, atualização sobre dados existentes e sessão real do Foundry VTT 14.360.
 
 A validação automatizada e a validação manual no Foundry continuam sendo gates separados.
+
+## 8. Próxima etapa — registro de ferramentas do Workspace
+
+A PR #172 consolida as três áreas que compartilham o alvo de edição do componente: Propriedades, Organização e Comportamento. A próxima etapa não deve transformar as demais ferramentas em abas do Inspector.
+
+Foi criado o registro central `scripts/sheets/sheet-tool-registry.js`, consumido por `_mountFloatingUI()`. Ele mantém a ordem dos painéis separada da ordem visual do trilho e centraliza títulos, dimensões e ícones. O trilho direito continua reservado à navegação entre páginas/layouts, e a Biblioteca continua usando a aplicação Universal.
+
+O escopo desta extração é intencionalmente estrutural: não altera a posição dos trilhos, a aparência dos botões, o ciclo de vida das janelas ou a persistência. O plano detalhado está em `docs/SHEET_WORKSPACE_CONSOLIDATION_PLAN.md`.
+
+**Próximo trabalho:** mapear o ciclo de vida e os adapters de cada ferramenta, identificando quais são painéis ApplicationV2 e quais são aplicações independentes. Só depois dessa auditoria será definida a consolidação visual do Workspace. A validação manual da PR #172 no Foundry VTT 14.360 continua sendo um gate separado.
