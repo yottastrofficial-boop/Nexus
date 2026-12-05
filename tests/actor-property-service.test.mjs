@@ -51,6 +51,7 @@ function fixture() {
   };
   const resolve = (_actor, path) => {
     const alias = resolveAlias(_actor, path);
+    if (path === "identity.portrait.img") return { path, sourcePath: "img", value: actor.img ?? "", virtual: true };
     if (alias.alias?.key === "resources.energy" && alias.suffix === "percentage") {
       return { path, value: 80, virtual: true, readOnly: true, alias: alias.alias };
     }
@@ -98,6 +99,18 @@ test("custom aliases are written only to nexus.customData", async () => {
   await service.write(actor, "attributes.focus.value", 7);
   assert.equal(actor.flags.nexus.customData.attributes.focus.value, 7);
   assert.equal(actor.system.attributes?.focus, undefined);
+});
+
+test("virtual properties with a physical source path remain editable", async () => {
+  const { actor, service } = fixture();
+  await service.write(actor, "identity.portrait.img", "portraits/hero.webp");
+  assert.equal(actor.img, "portraits/hero.webp");
+});
+
+test("alias root with a value container updates value without replacing metadata", async () => {
+  const { actor, service } = fixture();
+  await service.write(actor, "attributes.focus", 9);
+  assert.deepEqual(actor.flags.nexus.customData.attributes.focus, { value: 9, name: "Foco" });
 });
 
 test("derived percentage and virtual properties reject direct writes", async () => {
