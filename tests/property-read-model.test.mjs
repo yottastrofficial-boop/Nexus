@@ -250,3 +250,34 @@ test("preserva objeto dinâmico completo como valor de uma propriedade registrad
   assert.deepEqual(model.getByPath("custom.profile").value, profile);
   assert.equal(model.getByPath("custom.profile").hasValue, true);
 });
+
+
+test("marca percentual derivado de alias como virtual e somente leitura", () => {
+  const alias = {
+    id: "custom.energy",
+    key: "resources.energy",
+    label: "Energia",
+    category: "resources"
+  };
+  const model = createActorPropertyReadModel({
+    actor: { system: {} },
+    customDefinitions: [alias],
+    buildCatalog,
+    resolveAliasPath: () => ({ path: "", alias, suffix: "percentage" }),
+    getAliasRawValue: () => ({ value: 12, max: 20 }),
+    resolveValue: () => ({
+      path: "resources.energy.percentage",
+      alias,
+      value: 60,
+      virtual: true,
+      readOnly: true
+    })
+  });
+  const percentage = model.getByPath("resources.energy.percentage");
+  assert.equal(percentage.value, 60);
+  assert.equal(percentage.readOnly, true);
+  assert.deepEqual(percentage.destination, {
+    kind: "virtual",
+    path: "resources.energy.percentage"
+  });
+});
