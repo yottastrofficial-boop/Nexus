@@ -3449,6 +3449,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const panelSizes = SHEET_TOOL_PANEL_SIZES;
     this._openAppearancePanels ??= new Set();
     this._nexusPanelWindows ??= new Map();
+    this._nexusPanelOpenPromises ??= new Map();
 
     const portal = document.createElement("div");
     portal.className = "nexus-floating-ui";
@@ -3666,13 +3667,22 @@ export class NexusActorSheet extends NexusActorSheetBase {
       if (!panel) return;
       if (panelKey === "component") setInspectorTab(key === "component" ? (this._activeInspectorTab ?? "component") : key);
       const current = this._nexusPanelWindows.get(panelKey);
+      const pendingOpen = this._nexusPanelOpenPromises.get(panelKey);
       if (current) {
         current.setPanel(panel);
+        if (pendingOpen) await pendingOpen;
+        if (this._nexusPanelWindows.get(panelKey) !== current) return null;
         if (current.rendered && focus) {
           focusPanelWindow(current);
           syncRailFocus(false);
         }
-        return;
+        return current;
+      }
+      // A previous instance may still be completing its close/render cycle.
+      // Wait for that generation before creating another window with the same key.
+      if (pendingOpen) {
+        await pendingOpen;
+        return openPanel(key, { focus });
       }
       const [baseWidth, baseHeight] = panelSizes[panelKey] ?? [420, 560];
       const width = Math.min(baseWidth, window.innerWidth - 32);
@@ -3686,25 +3696,36 @@ export class NexusActorSheet extends NexusActorSheetBase {
       this._nexusPanelWindows.set(panelKey, instance);
       this._openAppearancePanels.delete("layers");
       this._openAppearancePanels.add(panelKey);
-      instance.render({ force: true }).then(() => {
+      let opening;
+      opening = instance.render({ force: true }).then(() => {
         if (this._nexusPanelWindows.get(panelKey) !== instance) {
           instance.close();
-          return;
+          return null;
         }
         if (floatingGeneration !== this._nexusFloatingGeneration || !portal.isConnected) {
           // A newer sheet render now owns this still-open panel; preserve it.
           applyScopedTheme(instance.element, this._currentLayout ?? DEFAULT_LAYOUT, { colors: true, windowTokens: true });
-          return;
+          return instance;
         }
         applyScopedTheme(instance.element, this._currentLayout ?? DEFAULT_LAYOUT, { colors: true, windowTokens: true });
         // A janela só passa a existir agora: reaplica a seleção atual para que o painel nunca abra vazio.
         if (["component", "behavior"].includes(panelKey)) this._setSelection($(this.element), [...(this._selectedIds ?? [])]);
-        focusPanelWindow(instance);
-        syncRailFocus(false);
+        if (focus) {
+          focusPanelWindow(instance);
+          syncRailFocus(false);
+        }
+        return instance;
       }).catch(error => {
         console.error(`NEXUS | Falha ao abrir janela ${panelKey}`, error);
         this._onPanelWindowClosed(panelKey, instance);
+        return null;
+      }).finally(() => {
+        if (this._nexusPanelOpenPromises.get(panelKey) === opening) {
+          this._nexusPanelOpenPromises.delete(panelKey);
+        }
       });
+      this._nexusPanelOpenPromises.set(panelKey, opening);
+      return opening;
     };
 
     const requestPanel = async key => {
@@ -3856,6 +3877,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._openFloatingPanel = null;
     for (const instance of this._nexusPanelWindows?.values?.() ?? []) instance.close();
     this._nexusPanelWindows?.clear?.();
+    this._nexusPanelOpenPromises?.clear?.();
     return super._onClose(options);
   }
 

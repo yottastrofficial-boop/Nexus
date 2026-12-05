@@ -48,13 +48,26 @@ Esta extração centraliza metadados; não altera a experiência visual ou a for
 
 ## Próximas etapas
 
-### Fase seguinte — adapters e ciclo de vida
+### Fase de ciclo de vida — proteção de abertura concorrente
 
-- Mapear o ciclo de abertura, foco, re-renderização, fechamento e restauração de cada ferramenta.
-- Distinguir ferramentas embutidas em `NexusPanelWindow` de aplicações independentes (Biblioteca).
-- Formalizar contratos de abertura e ativação sem introduzir um segundo estado de seleção ou foco.
-- Preservar janelas abertas durante re-renderizações da ficha e limpar listeners/observers no teardown.
-- Testar múltiplas fichas e concorrência entre painéis.
+Implementado nesta etapa:
+
+- Cada ficha mantém um registro próprio das promessas de abertura de painéis.
+- Solicitações repetidas para a mesma ferramenta aguardam a mesma renderização ApplicationV2, sem iniciar uma segunda janela.
+- Uma nova abertura aguarda a conclusão de uma geração anterior que esteja sendo encerrada ou substituída.
+- A restauração de janelas durante re-renderização não rouba foco quando a chamada usa `focus: false`.
+- O registro de aberturas pendentes é limpo no fechamento da ficha; continuações obsoletas não reassumem o controle do painel.
+- Testes Node verificam os contratos de concorrência, foco e teardown.
+- O harness Playwright local agora cobre abertura repetida, troca das três abas, fechamento por Escape, reabertura e isolamento entre duas fichas.
+
+**Validação restante:** executar `npm test` em `tools/foundry-testing` com Foundry VTT 14.360, mundo descartável e sessão GM. O harness não é executado pela CI do GitHub porque depende de um Foundry local autenticado.
+
+### Auditoria dos adapters
+
+- Ferramentas de ficha continuam usando `NexusPanelWindow` e o registro central.
+- A Biblioteca Universal continua sendo uma aplicação independente, acessada por sua API própria.
+- O Core Workspace da Biblioteca não foi conectado artificialmente à ficha; não há evidência de que precise substituir o ciclo de vida atual.
+- Não foi introduzido um segundo gerenciador global de janelas ou estado de foco.
 
 ### Fase posterior — Workspace visual
 
