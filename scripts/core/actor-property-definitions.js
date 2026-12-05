@@ -7,7 +7,6 @@
  */
 export function createActorPropertyDefinitionProvider({
   rulebookDefinitions = [],
-  rulebookPaths = [],
   skills = [],
   attributes = [],
   collectPropertyPaths,
