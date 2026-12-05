@@ -578,6 +578,22 @@ O catálogo e o avaliador de expressões permanecem substituídos por doubles si
 
 A matriz integrada reduz o risco de divergência entre os módulos extraídos, mas ainda não valida o comportamento com Actors reais no Foundry VTT 14.360.
 
+### Revisão dos sufixos de alias e destinos de gravação
+
+A revisão separou os sufixos em três grupos:
+
+- `name`, `exib`/`exibicao`, `checkbonus` e `roll`: metadados armazenados no payload existente de `nexus.customData` quando o alias não possui destino físico para esses campos. O sufixo curto `exib` continua sendo persistido como `exibicao` por compatibilidade.
+- `value` e `max`: valores mecânicos. Para aliases com destino físico, a gravação aponta ao membro correspondente do objeto; para aliases personalizados, aponta ao campo correspondente no payload do alias.
+- `percentage`: valor derivado de `value/max`. Não é um destino de gravação. O resolver agora o calcula para aliases personalizados e nativos e o identifica como virtual e somente leitura. Máximo ausente, não numérico ou menor/igual a zero produz `null`, sem tentar substituir o objeto do recurso.
+
+A fila `serializeActorPropertyWrite` continua sendo a fronteira de serialização. O Read Model apenas descreve o destino; ele não persiste nem altera o Actor.
+
+### Testes e validação
+
+- `tests/property-resolver.test.mjs` cobre percentuais de aliases personalizados e nativos, incluindo máximo inválido.
+- `tests/property-read-model.test.mjs` confirma que o percentual derivado recebe destino virtual e somente leitura.
+
 ### Próxima etapa
 
-Antes de publicar `game.nexus.properties`, revisar os destinos de gravação dos sufixos de alias que não possuem caminho físico (`name`, `exib`, `checkbonus`, `roll` e `percentage`). A API pública deve expor operações de leitura/descrição e delegar gravações ao fluxo serializado existente, sem transferir ownership de persistência para o Read Model.
+Com a semântica dos sufixos revisada, a próxima etapa é formalizar a API pública como composição das operações existentes de descrição, leitura e gravação serializada. A fachada não deve aceitar gravação em destinos virtuais ou somente leitura e deve preservar as rotas específicas de `Actor.update` e `nexus.customData`.
+
