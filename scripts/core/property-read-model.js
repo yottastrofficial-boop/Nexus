@@ -13,6 +13,7 @@ export function createActorPropertyReadModel({
   nativeDefinitions = [],
   customDefinitions = [],
   externalPaths = [],
+  rollAliases = [],
   buildCatalog,
   resolveValue,
   resolveAliasPath
@@ -42,7 +43,7 @@ export function createActorPropertyReadModel({
     paths: externalPaths,
     nativeProperties: nativeDefinitions,
     aliases: customDefinitions,
-    rollAliases: []
+    rollAliases
   });
 
   const entries = registry.list.map(definition => {
