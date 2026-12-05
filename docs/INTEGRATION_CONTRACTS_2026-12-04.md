@@ -481,3 +481,28 @@ A extração revelou e corrigiu um detalhe importante: o sufixo do caminho preci
 - Validação e build do pacote Foundry: sucesso; release ignorada por se tratar de PR: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47453498938
 
 A validação automatizada confirma a extração e os contratos unitários. A comparação final de aliases com Actors reais, dados legados de campanhas e edição/reabertura de propriedades continua pendente no Foundry VTT 14.360.
+
+
+## 6.13. Leitura de dados personalizados com fallback de chave legada
+
+A revisão de integração entre o resolver contextual e `actor-aliases.js` encontrou uma divergência: o resolver consultava diretamente `customData` pelo caminho canônico, enquanto o domínio de aliases já oferecia `getActorAliasCustomValue()` para localizar o payload pela chave atual ou por uma chave legada preservada após conflito de migração.
+
+Isso significava que um alias cuja definição já havia sido renomeada, mas cujo payload antigo precisou permanecer no caminho legado para evitar sobrescrita, podia ser encontrado como definição e ainda assim retornar valor ausente.
+
+O resolver agora recebe `getCustomAliasValue` como dependência explícita. A ficha compõe essa dependência com `getActorAliasCustomValue(getCustomAliasData(actor), alias)`; o resolver aplica o sufixo solicitado ao payload retornado. Dessa forma, a regra de fallback permanece centralizada no módulo de aliases, sem duplicação de leitura de chaves legadas.
+
+A alteração mantém a distinção entre:
+- localizar o payload da definição pelo caminho canônico ou legado;
+- selecionar o campo solicitado (`value`, `max`, `exibicao` etc.);
+- avaliar fórmulas de aliases quando a definição declara modo de cálculo por fórmula.
+
+### Testes e validação
+
+- `tests/property-resolver.test.mjs` cobre payload legado com valor zero e leitura de campo de um alias do tipo recurso.
+- HEAD de código validado: `35fdb882b778f3b3f546c68b45f1f9d29d26a630`.
+- Sintaxe: 98/98 arquivos JavaScript aprovados.
+- Suíte: 91/91 arquivos de teste aprovados.
+- CI: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47453792184
+- Validação e build do pacote Foundry: sucesso; release ignorada por se tratar de PR: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47453798595
+
+A leitura de payloads legados está coberta por testes unitários com a função canônica de acesso. Ainda falta validar o caso de conflito de migração em Actors reais no Foundry VTT 14.360.
