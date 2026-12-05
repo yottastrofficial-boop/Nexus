@@ -165,7 +165,6 @@ const NON_ROLL_PROPERTY_SUFFIXES = new Set([
 ]);
 const getNexusRollAliasCandidates = actor => {
   return [...getNativePropertyDefinitions(actor), ...getAliasDefinitions(actor)]
-    .filter(alias => ["attribute", "resource", "number"].includes(alias.type))
     // Metadata fields describe a property; they are not independent roll values.
     .filter(alias => {
       const pathSuffix = String(alias.key ?? "").split(".").at(-1).toLowerCase();
@@ -188,7 +187,12 @@ const getNexusRollAliasCandidates = actor => {
         ? getPath(actor?.system ?? {}, alias.targetPath)
         : getActorAliasCustomValue(getCustomAliasData(actor), alias);
       const hasValueMember = !!raw && typeof raw === "object" && Object.hasOwn(raw, "value");
-      const target = safeAliasKey(["attribute", "resource"].includes(alias.type) && hasValueMember && !root.endsWith(".value") ? root + ".value" : root);
+      const resolvedValue = alias.calculationMode === "formula"
+        ? resolveNexusBinding(actor, alias.key).value
+        : (hasValueMember ? raw.value : raw);
+      // Roll aliases are selected from the effective value, not a stored type.
+      if (typeof resolvedValue !== "number" || !Number.isFinite(resolvedValue)) return null;
+      const target = safeAliasKey(hasValueMember && !root.endsWith(".value") ? root + ".value" : root);
       return target ? { display, target, label: String(alias.label ?? display), alias } : null;
     }).filter(Boolean);
 };
@@ -493,7 +497,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const current = sourceValue && typeof sourceValue === "object"
         ? { ...(stored && typeof stored === "object" ? stored : {}), ...sourceValue }
         : { ...(stored && typeof stored === "object" ? stored : {}), value: sourceValue };
-      if (["attribute", "resource"].includes(alias.type)) {
+      if (current && typeof current === "object" && Object.hasOwn(current, "value")) {
         current.name ??= alias.label;
         current.exibicao ??= alias.label;
       }
@@ -503,23 +507,22 @@ export class NexusActorSheet extends NexusActorSheetBase {
         shortKey: alias.key.split(".").at(-1),
         value: current,
         scalarValue: alias.calculationMode === "formula" ? (resolveNexusBinding(this.actor, alias.key).value ?? "") : (sourceValue && typeof sourceValue === "object" ? "" : sourceValue ?? ""),
-        isNumeric: ["attribute", "resource", "number"].includes(alias.type),
+        isNumeric: typeof (current && typeof current === "object" && Object.hasOwn(current, "value") ? current.value : sourceValue) === "number"
+          && Number.isFinite(current && typeof current === "object" && Object.hasOwn(current, "value") ? current.value : sourceValue),
         percentage: Number.isFinite(max) && max > 0 && Number.isFinite(amount) ? Math.round(amount / max * 100) : 0
       };
     });
 
     const nativeProperties = getNativePropertyDefinitions(this.actor).map(item => {
       const raw = item.targetPath === "name" ? this.actor.name : getPath(this.actor.system ?? {}, item.targetPath);
-      const currentValue = item.type === "resource"
-        ? (raw?.value ?? "")
-        : item.type === "attribute" && raw && typeof raw === "object"
-          ? (raw.value ?? "")
-          : raw ?? "";
+      const currentValue = raw && typeof raw === "object" && Object.hasOwn(raw, "value")
+        ? raw.value
+        : raw ?? "";
       return {
         ...item,
         shortKey: item.key.split(".").at(-1),
         currentValue,
-        maxValue: item.type === "resource" ? (raw?.max ?? "") : "",
+        maxValue: raw && typeof raw === "object" && Object.hasOwn(raw, "max") ? raw.max : "",
         checkbonus: getPath(customAliasData, `${item.key}.checkbonus`) ?? "",
         roll: getPath(customAliasData, `${item.key}.roll`) ?? ""
       };
@@ -3428,8 +3431,14 @@ export class NexusActorSheet extends NexusActorSheetBase {
         if (propertyValueRow && propertyValueInput) {
           const aliasInfo = resolveAliasPath(this.actor, String(one.dataPath ?? COMPONENTS[one.type]?.path ?? ""));
           const storedAliasSuffix = aliasInfo.suffix === "exib" ? "exibicao" : aliasInfo.suffix;
+          const storedAliasRoot = effectivePath.alias
+            ? getPath(getCustomAliasData(this.actor), effectivePath.alias.key)
+            : undefined;
+          const defaultAliasSuffix = storedAliasRoot && typeof storedAliasRoot === "object" && Object.hasOwn(storedAliasRoot, "value")
+            ? "value"
+            : "";
           const storedAliasPath = effectivePath.alias && !aliasInfo.path
-            ? [effectivePath.alias.key, storedAliasSuffix || (["attribute", "resource"].includes(effectivePath.alias.type) ? "value" : "")].filter(Boolean).join(".")
+            ? [effectivePath.alias.key, storedAliasSuffix || defaultAliasSuffix].filter(Boolean).join(".")
             : "";
           const sourcePropertyPath = effectivePath.virtual ? effectivePath.sourcePath : (storedAliasPath || effectivePath.path);
           const rawBoundValue = storedAliasPath
