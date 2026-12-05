@@ -1,3 +1,16 @@
+## 1.0.0.189 — Modernização do Inspector, Canvas e Workspace
+
+- Reúne Propriedades, Organização e Comportamento em uma única janela contextual do Inspector, com abas acessíveis por mouse e teclado.
+- Extrai a renderização do Inspector para um módulo dedicado, preservando o estado canônico de seleção e o alvo de edição.
+- Corrige interações do Canvas: arraste de grupos, aplicação da última coordenada do ponteiro, identificação de pointerId e finalização após perda de captura.
+- Mantém estilos de grupos e grupos aninhados consistentes entre renderização inicial e atualização.
+- Centraliza os sete destinos do trilho esquerdo em um registro único, preservando o trilho direito e a Biblioteca Universal independente.
+- Serializa solicitações concorrentes de abertura de painéis por ficha, compartilha a renderização pendente e evita roubo de foco durante restauração.
+- Adiciona testes automatizados para Inspector, registro do Workspace, ciclo de abertura e contratos de regressão; acrescenta cenários Playwright locais para uso em Foundry autenticado.
+- Não altera schemas, flags, IDs persistidos, layouts, permissões, dados de Actor ou API pública.
+- CI e construção automatizada do pacote serão reexecutadas pelo workflow de publicação.
+- A validação visual e funcional no Foundry VTT 14.360 permanece pendente; a publicação do pacote não representa aprovação manual. O último checkpoint funcional confirmado permanece em 1.0.0.70.
+
 ## 1.0.0.188 — Correção do Editor de Comportamentos
 
 - Corrige a ligação dos comandos de interação nas janelas flutuantes de Comportamento e Propriedades, com foco na criação de fluxos.

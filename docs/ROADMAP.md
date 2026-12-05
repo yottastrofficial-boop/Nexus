@@ -1,7 +1,16 @@
-## Workspace da ficha — registro central e ciclo de abertura (em revisão)
+## NEXUS 1.0.0.189 — código integrado; publicação em preparação
 
-- PR #173: `refactor/sheet-tool-registry-2026-12-05`, baseada na PR #172.
-- PR #174: `fix/sheet-panel-open-lifecycle-2026-12-05`, baseada na PR #173.
+- As PRs #172, #173 e #174 estão integradas à `main`.
+- `system.json` declara 1.0.0.189 e aponta para o pacote correspondente.
+- `manifest.json` permanece na versão estável até o workflow confirmar a release e o asset `nexus.zip`.
+- CI e pacote automatizado devem passar novamente no commit de publicação.
+- A validação Playwright e visual no Foundry VTT 14.360 permanece manual; o checkpoint funcional segue em 1.0.0.70.
+
+## Workspace da ficha — registro central e ciclo de abertura (integrado na main)
+
+- PR #172 integrada: `1cc20e5d6d6afd2b6e817e6cba904ddeec3f5e19`.
+- PR #173 integrada: `6bf774bb2100d7f510ddacc44ddc7adf1f44681b`.
+- PR #174 integrada: `ab37baf9780d381751032d24f8a100b1b7199498`.
 - Centraliza os sete destinos do trilho esquerdo em `scripts/sheets/sheet-tool-registry.js`, com títulos, dimensões, ícones e ordem de navegação.
 - Mantém separadas a ordem canônica dos painéis e a ordem visual do trilho.
 - A ficha passa a consumir o registro para construir os botões e resolver metadados das janelas.
@@ -11,13 +20,13 @@
 - Nenhum schema, flag, layout, dado de Actor, versão ou manifesto é alterado.
 - A PR #174 serializa a abertura concorrente por ficha, faz solicitações repetidas aguardarem a mesma renderização, evita roubo de foco ao restaurar janelas e limpa promessas pendentes no teardown.
 - O harness Playwright local ganhou cenários de Inspector: abertura repetida, três abas, fechamento/reabertura e isolamento entre fichas.
-- Testes Node e CI precisam ser confirmados no HEAD final da cadeia. Playwright exige Foundry VTT 14.360 local, mundo descartável e autenticação GM.
+- Testes Node, CI e validação automatizada do pacote aprovados nos HEADs finais das PRs. Playwright exige Foundry VTT 14.360 local, mundo descartável e autenticação GM; ainda não executado.
 - A consolidação visual do Workspace e a limpeza de CSS continuam etapas posteriores; nenhuma ferramenta foi removida ou fundida além do Inspector.
-- PRs ainda não integradas nem publicadas.
+- Código integrado na `main`; publicação 1.0.0.189 preparada pelo workflow oficial. Validação funcional manual no Foundry ainda pendente.
 
-## Modernização ampla da ficha — etapa em desenvolvimento (5 de dezembro de 2026)
+## Modernização ampla da ficha — código integrado; validação manual pendente (5 de dezembro de 2026)
 
-- Branch: `refactor/actor-sheet-inspector-renderer-2026-12-05`, baseada na `main` 1.0.0.188.
+- Integração: PR #172; base de desenvolvimento `main` 1.0.0.188.
 - Extrai a renderização DOM contextual do Inspector (aproximadamente 25,8 KB) de `NexusActorSheet._setSelection()` para `scripts/sheets/sheet-inspector-renderer.js`.
 - Reúne Propriedades, Organização e Comportamento em uma única janela ApplicationV2 com três abas internas, preservando os três painéis e seus listeners originais.
 - Mantém os botões das barras laterais como atalhos para a aba correspondente, sincroniza o destaque da barra e preserva a aba ativa durante re-renderizações.

@@ -1,3 +1,9 @@
+## Preparação de publicação 1.0.0.189 — Inspector, Canvas e Workspace
+
+As PRs #172, #173 e #174 foram integradas à `main` em sequência, preservando a dependência entre as etapas. A versão 1.0.0.189 prepara o pacote Foundry com a consolidação contextual do Inspector, as correções de interação do Canvas, o registro central das ferramentas e a serialização das aberturas concorrentes de janelas. O `system.json` declara 1.0.0.189 e aponta para o ZIP dessa versão; o `manifest.json` permanece na versão estável anterior até o workflow oficial confirmar CI, pacote, release e asset `nexus.zip`.
+
+**Limite da validação:** os workflows automatizados das PRs foram aprovados. Os novos cenários Playwright foram adicionados ao harness local, mas não foram executados nesta atualização porque exigem uma instância local autenticada do Foundry VTT 14.360 e um mundo descartável. A validação manual de Canvas, Inspector, temas, persistência e múltiplas fichas permanece pendente. A publicação não promove o checkpoint funcional, que continua em 1.0.0.70.
+
 ## Preparação de publicação 1.0.0.188 — correção do Editor de Comportamentos
 
 A PR #171 foi integrada à `main` pelo commit `8463450aa13c9f3b88ba00b7405dc6dd2dd24799`. O `system.json` foi preparado para 1.0.0.188 e o CHANGELOG/README registram a alteração. O workflow oficial deve validar e empacotar a versão, publicar a release e sincronizar `manifest.json` somente depois de confirmar o asset `nexus.zip`.

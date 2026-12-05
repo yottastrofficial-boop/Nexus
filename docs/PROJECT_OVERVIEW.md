@@ -1,3 +1,7 @@
+## Modernização do Inspector, Canvas e Workspace — 1.0.0.189
+
+As PRs #172, #173 e #174 integram à `main` a janela contextual do Inspector com três abas, as correções de interação do Canvas, o registro central das ferramentas do Workspace e a serialização das aberturas concorrentes de painéis. O modelo persistido, os schemas, as flags, os IDs e a API pública foram preservados. A CI e o pacote automatizado foram aprovados nas PRs; os cenários Playwright locais foram adicionados, mas ainda dependem de execução em Foundry VTT 14.360 autenticado. A validação visual/funcional permanece pendente e o último checkpoint funcional confirmado continua em 1.0.0.70.
+
 ## Correção do Editor de Comportamentos — 1.0.0.188
 
 A PR #171 foi integrada à `main` pelo commit `8463450aa13c9f3b88ba00b7405dc6dd2dd24799`. A alteração vincula localmente os handlers de ações e navegação entre abas às raízes dos painéis flutuantes de Comportamento e Propriedades, com limpeza por ciclo de vida e testes de regressão. O modelo de dados, os identificadores e o formato de persistência dos fluxos foram preservados. CI e empacotamento pós-merge foram aprovados; a validação funcional no Foundry VTT 14.360 permanece pendente e o último checkpoint funcional confirmado continua em 1.0.0.70.
