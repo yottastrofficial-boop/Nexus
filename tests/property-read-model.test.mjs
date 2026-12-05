@@ -221,3 +221,32 @@ test("mantém o destino do alias escalar sem acrescentar um sufixo artificial", 
     path: "custom.rating"
   });
 });
+
+
+test("inclui caminhos externos descobertos que ainda não possuem definição registrada", () => {
+  const actor = { system: { moduleData: { rating: 4 } } };
+  const model = createActorPropertyReadModel({
+    actor,
+    externalPaths: ["moduleData.rating", "system.moduleData.rating"],
+    buildCatalog,
+    resolveAliasPath: path => ({ path, alias: null, suffix: "" }),
+    getAliasRawValue: () => undefined,
+    resolveValue: path => ({ path, value: actor.system.moduleData.rating, sourcePath: path })
+  });
+
+  assert.equal(model.getByPath("moduleData.rating").value, 4);
+  assert.equal(model.getByPath("moduleData.rating").origin, "external");
+  assert.equal(model.list.filter(entry => entry.path === "moduleData.rating").length, 1);
+});
+
+test("preserva objeto dinâmico completo como valor de uma propriedade registrada", () => {
+  const profile = { value: 12, label: "Veterano", flags: ["elite"] };
+  const model = makeModel({
+    definitions: [{ id: "profile", path: "custom.profile", label: "Perfil" }],
+    values: { "custom.profile": { path: "custom.profile", value: profile } }
+  });
+
+  assert.equal(model.getByPath("custom.profile").value, profile);
+  assert.deepEqual(model.getByPath("custom.profile").value, profile);
+  assert.equal(model.getByPath("custom.profile").hasValue, true);
+});
