@@ -58,9 +58,9 @@ assert.match(css, /min-width: 0 !important/,
   "The panel root must not force a minimum width beyond the ApplicationV2 geometry.");
 assert.match(css, /min-height: 0 !important/,
   "The panel root must not add its own 600px minimum below the window header.");
-assert.match(css, /max-height: calc\\(100vh - 16px\\)/,
+assert.match(css, /max-height: calc\(100vh - 16px\)/,
   "Panel windows must remain bounded by the available viewport height.");
-assert.doesNotMatch(css, /min-height:\\s*600px/,
+assert.doesNotMatch(css, /min-height:\s*600px/,
   "A 600px minimum on the panel root would make the outer window taller than requested.");
 assert.match(css, /font-size: 12px/, "Panel inputs must remain readable at the standardized window size.");
 assert.match(css, /font-size: 11px/, "Panel labels and buttons must use the improved minimum type scale.");
@@ -90,7 +90,7 @@ for (const [key, phrase] of [
   assert.ok(template.slice(panelAt, panelAt + 500).includes(phrase),
     `The ${key} panel must provide a clear contextual description.`);
 }
-assert.match(template, /Configurações do editor[\\s\\S]{0,180}Ajuste a grade/,
+assert.match(template, /Configurações do editor[\s\S]{0,180}Ajuste a grade/,
   "Settings must explain the scope of its controls.");
-assert.match(libraryCss, /nexus-library-application[\\s\\S]{0,220}max-height: calc\\(100vh - 24px\\)/,
+assert.match(libraryCss, /nexus-library-application[\s\S]{0,220}max-height: calc\(100vh - 24px\)/,
   "The Universal Library must remain an independent, viewport-bounded application.");
