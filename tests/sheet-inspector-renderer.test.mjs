@@ -30,5 +30,9 @@ assert.ok(renderer.includes("sheet._syncTextToolbar(inspector, one)"),
   "text toolbar synchronization must remain connected to the owning sheet");
 assert.ok(renderer.includes("sheet._interactionState?.reconcile()"),
   "Inspector target reconciliation must continue using the canonical interaction state");
+assert.match(renderer, /sheet\._nexusFloatingPanels\?\.get\("behavior"\)/,
+  "The behavior editor must remain addressable after its DOM is detached from the sheet.");
+assert.match(renderer, /sheet\._nexusFloatingPanels\?\.get\("component"\)/,
+  "The properties editor must remain addressable while its window is closed.");
 
 console.log("Sheet Inspector renderer extraction checks passed.");
