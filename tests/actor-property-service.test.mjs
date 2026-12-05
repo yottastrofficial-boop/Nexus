@@ -24,7 +24,11 @@ function fixture() {
     system: { attributes: { strength: 3 }, resources: { energy: { value: 8, max: 10 } } },
     flags: { nexus: { customData: { attributes: { focus: { value: 4, name: "Foco" } } } } },
     getFlag(scope, key) { return this.flags?.[scope]?.[key]; },
-    async setFlag(scope, key, value) { this.flags[scope] ??= {}; this.flags[scope][key] = structuredClone(value); },
+    async setFlag(scope, key, value, options = {}) {
+      this.flags[scope] ??= {};
+      this.flags[scope][key] = structuredClone(value);
+      for (const entry of listeners.values()) if (entry.name === "updateActor") entry.callback(this, { flags: { [scope]: { [key]: value } } }, options);
+    },
     async update(changes, options = {}) {
       for (const [path, value] of Object.entries(changes)) {
         const normalized = path.replace(/^system\./, "");
@@ -137,6 +141,16 @@ test("subscriptions recebem gravações do serviço sem duplicar o evento do Act
   const received = [];
   const dispose = service.subscribe(actor, event => received.push(event));
   await service.write(actor, "attributes.strength", 6);
+  assert.equal(received.length, 1);
+  assert.equal(received[0].source, "nexus");
+  dispose();
+});
+
+test("customData writes emit one service event without duplicate document notifications", async () => {
+  const { actor, service } = fixture();
+  const received = [];
+  const dispose = service.subscribe(actor, event => received.push(event));
+  await service.write(actor, "attributes.focus.value", 11);
   assert.equal(received.length, 1);
   assert.equal(received[0].source, "nexus");
   dispose();
