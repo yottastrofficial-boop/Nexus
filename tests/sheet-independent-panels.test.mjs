@@ -37,6 +37,11 @@ assert.match(context, /\["component", "layers", "behavior"\]/,
   "Canvas keyboard guards must recognize all independent editor windows.");
 assert.match(css, /min-width: 400px/);
 assert.match(css, /min-height: 600px/);
+assert.match(css, /font-size: 12px/, "Panel inputs must remain readable at the standardized window size.");
+assert.match(css, /font-size: 11px/, "Panel labels and buttons must use the improved minimum type scale.");
+assert.match(css, /var\(--nexus-panel-text/, "Panel text must inherit the active theme tokens.");
+assert.match(css, /var\(--nexus-panel-surface/, "Panel surfaces must inherit the active theme tokens.");
+assert.match(css, /var\(--nexus-panel-input/, "Panel fields must inherit the active theme tokens.");
 assert.match(css, /data-nexus-panel-key="layers"/);
 assert.match(css, /data-nexus-panel-key="behavior"/);
 const bindHandlersAt = listeners.indexOf('for (const root of currentRoot?.querySelectorAll?.(".nexus-behavior-editor, .nexus-component-inspector")');
