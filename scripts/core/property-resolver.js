@@ -116,16 +116,15 @@ export function createNexusPropertyResolver({
     const resolvedAliasTarget = alias.path && alias.path !== path && depth < 8
       ? resolve(actor, alias.path, depth + 1).value
       : undefined;
+    const readCustomAliasValue = () => {
+      const customValue = getCustomAliasValue(actor, alias.alias);
+      const customPath = alias.suffix === "exib" ? "exibicao" : alias.suffix;
+      return customPath ? getPath(customValue, customPath) : customValue;
+    };
     let value = alias.alias
       ? (alias.path
         ? (resolvedAliasTarget ?? virtualPaths[alias.path]?.value ?? (alias.path === "name" ? actor?.name : alias.path === "img" ? actor?.img : getPath(actor?.system ?? {}, alias.path)))
-        : (alias.alias?.[alias.suffix] !== undefined
-          ? alias.alias[alias.suffix]
-          : (() => {
-            const customValue = getCustomAliasValue(actor, alias.alias);
-            const customPath = alias.suffix === "exib" ? "exibicao" : alias.suffix;
-            return customPath ? getPath(customValue, customPath) : customValue;
-          })())
+        : (alias.alias?.[alias.suffix] !== undefined ? alias.alias[alias.suffix] : readCustomAliasValue()))
       : getPath(actor?.system ?? {}, path);
     value = value && typeof value === "object" && Object.hasOwn(value, "value") ? value.value : value;
     if (alias.alias && alias.suffix === "name" && (value === undefined || value === null || value === "")) value = alias.alias.label;
