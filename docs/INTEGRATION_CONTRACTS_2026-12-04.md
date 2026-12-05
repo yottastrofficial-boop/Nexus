@@ -454,3 +454,30 @@ Os testes unitários isolados cobrem os principais ramos do resolver extraído, 
 - Validação e build do pacote Foundry: sucesso; release ignorada por se tratar de PR: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47446957363
 
 Os testes automatizados aprovam a extração e a validação estática do pacote. Ainda falta executar os casos de paridade no Foundry V14.360, sobretudo combinações de aliases, caminhos legados, fórmulas, propriedades virtuais e gravação/reabertura de expressões.
+
+
+## 6.12. Extração e cobertura da resolução de caminhos de aliases
+
+A resolução de caminhos de aliases também estava embutida na ficha. A regra foi movida para `resolveActorAliasPath()`, em `scripts/core/actor-aliases.js`, mantendo a ficha como compositora: ela continua obtendo as definições nativas e personalizadas existentes e injeta o normalizador canônico de caminhos e o leitor de propriedades.
+
+O helper não mantém definições, cache ou dados. Ele apenas converte um caminho consultado no destino físico ou no sufixo virtual correspondente. Foram preservadas as regras de:
+- atributos cujo destino é um objeto com `value`, sem substituir o objeto inteiro;
+- atributos armazenados como escalares;
+- campos de metadados de atributos e recursos, que permanecem virtuais;
+- recursos com campos físicos `value` e `max`, além do caminho de percentual;
+- aliases personalizados sem destino físico;
+- chaves legadas, normalizadas com a mesma função canônica antes da comparação.
+
+A extração revelou e corrigiu um detalhe importante: o sufixo do caminho precisava remover corretamente o separador inicial. A cobertura também confirmou que chaves legadas singulares, como `attribute.*`, devem ser normalizadas antes da comparação com caminhos canônicos plurais, como `attributes.*`. Sem isso, um alias podia deixar de corresponder embora a entrada já fosse normalizada.
+
+### Testes e validação
+
+- Novo arquivo `tests/actor-alias-path.test.mjs`: nove cenários para destinos de atributos/recursos, metadados virtuais, aliases personalizados, chaves legadas e dependências obrigatórias.
+- `tests/validate-package.mjs` passou a verificar a implementação extraída em `actor-aliases.js`, em vez de exigir que a lógica permaneça dentro da ficha.
+- HEAD validado: `de2c4fcb08b4cbc64fea9e02509cd1773f0216f4`.
+- Sintaxe: 98/98 arquivos JavaScript aprovados.
+- Suíte: 91/91 arquivos de teste aprovados.
+- CI: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47453498968
+- Validação e build do pacote Foundry: sucesso; release ignorada por se tratar de PR: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47453498938
+
+A validação automatizada confirma a extração e os contratos unitários. A comparação final de aliases com Actors reais, dados legados de campanhas e edição/reabertura de propriedades continua pendente no Foundry VTT 14.360.
