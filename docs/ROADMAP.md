@@ -1,6 +1,7 @@
-## Workspace da ficha — registro central de ferramentas (etapa em desenvolvimento)
+## Workspace da ficha — registro central e ciclo de abertura (em revisão)
 
-- Branch: `refactor/sheet-tool-registry-2026-12-05`, baseada na PR #172 para manter a sequência da modernização.
+- PR #173: `refactor/sheet-tool-registry-2026-12-05`, baseada na PR #172.
+- PR #174: `fix/sheet-panel-open-lifecycle-2026-12-05`, baseada na PR #173.
 - Centraliza os sete destinos do trilho esquerdo em `scripts/sheets/sheet-tool-registry.js`, com títulos, dimensões, ícones e ordem de navegação.
 - Mantém separadas a ordem canônica dos painéis e a ordem visual do trilho.
 - A ficha passa a consumir o registro para construir os botões e resolver metadados das janelas.
@@ -8,8 +9,11 @@
 - Preserva a janela única do Inspector para Propriedades, Organização e Comportamento.
 - Adiciona testes de identidade, ordem, dimensões, acessibilidade e integração do registro.
 - Nenhum schema, flag, layout, dado de Actor, versão ou manifesto é alterado.
-- Próxima etapa: auditar adapters e ciclo de vida de abertura, foco, re-renderização e fechamento das ferramentas antes de qualquer consolidação visual.
-- Esta branch é dependente da PR #172; CI e validação manual no Foundry VTT 14.360 ainda precisam ser executados. Não integrada nem publicada.
+- A PR #174 serializa a abertura concorrente por ficha, faz solicitações repetidas aguardarem a mesma renderização, evita roubo de foco ao restaurar janelas e limpa promessas pendentes no teardown.
+- O harness Playwright local ganhou cenários de Inspector: abertura repetida, três abas, fechamento/reabertura e isolamento entre fichas.
+- Testes Node e CI precisam ser confirmados no HEAD final da cadeia. Playwright exige Foundry VTT 14.360 local, mundo descartável e autenticação GM.
+- A consolidação visual do Workspace e a limpeza de CSS continuam etapas posteriores; nenhuma ferramenta foi removida ou fundida além do Inspector.
+- PRs ainda não integradas nem publicadas.
 
 ## Modernização ampla da ficha — etapa em desenvolvimento (5 de dezembro de 2026)
 
