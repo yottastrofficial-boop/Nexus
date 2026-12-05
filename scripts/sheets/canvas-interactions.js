@@ -713,7 +713,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         propertyPicker._nexusOwnerInput = null;
         propertyPicker._nexusOwnerInspector = null;
       }
-      const insidePanel = sheet.element?.querySelector(".nexus-appearance-drawer")?.contains(event.target) === true;
+      const insidePanel = sheet.element?.querySelector(".nexus-appearance-drawer")?.contains(event.target) === true || isTargetInsideSheetPanel(sheet, event.target);
       const insideCanvas = canvas.contains(event.target);
       sheet._nexusCanvasKeyboardFocus = insideCanvas;
       if (root.contains(event.target) || insidePanel || insidePropertyPicker || insidePickerInput) sheet._nexusInteractionActive = true;
