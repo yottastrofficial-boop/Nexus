@@ -1,4 +1,4 @@
-## NEXUS 1.0.0.191 — preparada para publicação; validação funcional pendente
+## NEXUS 1.0.0.191 — publicada; validação funcional pendente
 
 - Redesenha a apresentação dos seis painéis de ferramentas: Aparência, Propriedades, Camadas, Estrutura de dados, Configurações e Comportamento.
 - Padroniza a hierarquia visual e as descrições contextuais, preservando as janelas externas de 400 × 600 px.
@@ -6,7 +6,7 @@
 - Preserva IDs, atributos data-*, eventos, seleção, serviços, dados e persistência existentes.
 - PR #178 integrada à main; CI, contratos automatizados e empacotamento aprovados.
 - Playwright não foi utilizado por decisão de escopo. A validação visual/funcional no Foundry VTT 14.360 não foi realizada.
-- Publicação autorizada; o manifesto estável será atualizado somente após o workflow oficial confirmar a validação, o pacote e a release.
+- Release `v1.0.0.191` e asset `nexus.zip` publicados; `system.json` e `manifest.json` sincronizados pelo workflow oficial.
 - O último checkpoint funcional confirmado permanece em 1.0.0.70.
 
 ## NEXUS 1.0.0.190 — publicada; validação funcional pendente
