@@ -16,7 +16,9 @@ const collectPropertyPaths = actor => new Set([
   "custom.enabled",
   "custom.title",
   "custom.nested.value",
-  "custom.object"
+  "custom.object",
+  "custom.list",
+  "custom.null"
 ].filter(path => getPath(actor.system, path) !== undefined));
 const createProvider = () => createActorPropertyDefinitionProvider({
   rulebookDefinitions: [
@@ -48,7 +50,9 @@ test("provider compõe schema Core e propriedades escalares externas do Actor", 
       enabled: false,
       title: "Veterano",
       nested: { value: 8 },
-      object: { internal: "omitido" }
+      object: { internal: "omitido" },
+      list: ["a", 2, false],
+      null: null
     }
   };
   const definitions = provider.getNativePropertyDefinitions(actor);
@@ -60,6 +64,8 @@ test("provider compõe schema Core e propriedades escalares externas do Actor", 
   assert.equal(definitions.some(item => item.id === "system.custom.title" && !("type" in item)), true);
   assert.equal(definitions.some(item => item.id === "system.custom.nested.value"), true);
   assert.equal(definitions.some(item => item.id === "system.custom.object"), false);
+  assert.equal(definitions.some(item => item.id === "system.custom.list"), true);
+  assert.equal(definitions.some(item => item.id === "system.custom.null"), true);
   assert.equal(definitions.some(item => item.id === "system.attributes.for.value"), false);
   assert.equal(definitions.some(item => item.id === "system.metadata.list"), false);
 });
