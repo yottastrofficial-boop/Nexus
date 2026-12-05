@@ -53,3 +53,14 @@ test("o listener consome a rejeição depois do tratamento central da fila", () 
   assert.match(source, /\}\.catch\(\(\) => \{\}\);/);
   assert.doesNotMatch(source, /reportActorPropertyWriteError/);
 });
+
+test("a ativação do Canvas ocorre uma única vez e somente após a preparação da renderização", async () => {
+  const listenerSource = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
+  const sheetSource = await (await import("node:fs/promises")).readFile(
+    new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url),
+    "utf8"
+  );
+  assert.doesNotMatch(listenerSource, /sheet\\._activateCanvas\\(html\\)/);
+  assert.match(listenerSource, /Canvas activation is owned by NexusActorSheet\\._onRender/);
+  assert.equal((sheetSource.match(/this\\._activateCanvas\\(\\$\\(form\\)\\)/g) ?? []).length, 1);
+});
