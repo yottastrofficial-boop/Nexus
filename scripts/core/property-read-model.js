@@ -14,7 +14,8 @@ export function createActorPropertyReadModel({
   customDefinitions = [],
   externalPaths = [],
   buildCatalog,
-  resolveValue
+  resolveValue,
+  resolveAliasPath
 } = {}) {
   if (!actor || typeof actor !== "object") {
     throw new TypeError("Actor válido é obrigatório para compor o read model.");
@@ -24,6 +25,10 @@ export function createActorPropertyReadModel({
   }
   if (typeof resolveValue !== "function") {
     throw new TypeError("A função resolveValue é obrigatória para compor o read model.");
+  }
+
+  if (typeof resolveAliasPath !== "function") {
+    throw new TypeError("A função resolveAliasPath é obrigatória para compor o read model.");
   }
 
   const registry = createPropertyRegistry({
@@ -42,14 +47,15 @@ export function createActorPropertyReadModel({
 
   const entries = registry.list.map(definition => {
     const resolved = resolveValue(definition.path) ?? {};
-    const alias = resolved.alias ?? customDefinitions.find(item =>
+    const aliasResolution = resolveAliasPath(definition.path) ?? {};
+    const alias = resolved.alias ?? aliasResolution.alias ?? customDefinitions.find(item =>
       item?.key === definition.key || item?.legacyKeys?.includes(definition.path)
     ) ?? null;
     const value = resolved.value;
     const hasValue = value !== undefined;
     const resolvedPath = String(resolved.path ?? "");
     const sourcePath = String(resolved.sourcePath ?? "");
-    const aliasTarget = String(alias?.targetPath ?? "");
+    const aliasTarget = String(aliasResolution.path ?? alias?.targetPath ?? "");
     const destinationPath = sourcePath || aliasTarget || definition.targetPath || resolvedPath || definition.path;
 
     let destination;
