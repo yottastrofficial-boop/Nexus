@@ -10,6 +10,7 @@ const makeModel = ({ actor = { system: {} }, definitions = [], aliases = [], val
     customDefinitions: aliases,
     externalPaths: [],
     buildCatalog,
+    resolveAliasPath: path => ({ path, alias: aliases.find(item => item.key === path) ?? null, suffix: "" }),
     resolveValue: path => values[path] ?? { path, value: actor.system?.[path] }
   });
 
@@ -140,6 +141,6 @@ test("exige Actor, catálogo e resolver explicitamente", () => {
   assert.throws(() => createActorPropertyReadModel(), /Actor válido/);
   assert.throws(() => createActorPropertyReadModel({ actor: {} }), /buildCatalog/);
   assert.throws(() => createActorPropertyReadModel({
-    actor: {}, buildCatalog
+    actor: {}, buildCatalog, resolveAliasPath: () => ({ path: "" })
   }), /resolveValue/);
 });
