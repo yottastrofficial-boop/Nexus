@@ -102,7 +102,7 @@ export function createActorPropertyService({
             throw new TypeError("Destino físico de propriedade inválido.");
           }
           const documentPath = ["name", "img"].includes(target) || target.startsWith("prototypeToken.");
-          await actor.update({ [documentPath ? target : "system." + target]: value }, { render: false });
+          await actor.update({ [documentPath ? target : "system." + target]: value }, { render: false, nexusPropertyService: true });
         }
       }
       invalidate(actor);
@@ -115,12 +115,21 @@ export function createActorPropertyService({
     assertActor(actor);
     if (typeof callback !== "function") throw new TypeError("Callback de atualização deve ser uma função.");
     if (!hooks?.on || !hooks?.off) throw new Error("Hooks do Foundry não estão disponíveis para inscrição.");
-    const hookId = hooks.on("updateActor", (updatedActor, changes, options) => {
+    const updateHookId = hooks.on("updateActor", (updatedActor, changes, options) => {
+      if (options?.nexusPropertyService) return;
       if (updatedActor === actor || (actor.id && updatedActor?.id === actor.id)) {
         callback({ actor: updatedActor, changes, options, source: "foundry" });
       }
     });
-    return () => hooks.off("updateActor", hookId);
+    const propertyHookId = hooks.on("nexusPropertyUpdated", (updatedActor, path, detail) => {
+      if (updatedActor === actor || (actor.id && updatedActor?.id === actor.id)) {
+        callback({ actor: updatedActor, path, detail, source: "nexus" });
+      }
+    });
+    return () => {
+      hooks.off("updateActor", updateHookId);
+      hooks.off("nexusPropertyUpdated", propertyHookId);
+    };
   };
 
   return Object.freeze({
