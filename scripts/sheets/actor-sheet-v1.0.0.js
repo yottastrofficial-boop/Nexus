@@ -304,7 +304,7 @@ resolveNexusBinding = createNexusPropertyResolver({
   getPath,
   getRulebookPropertyValue: getNexusRulebookPropertyValue,
   resolveAliasPath,
-  getCustomAliasData,
+  getCustomAliasValue: (actor, alias) => getActorAliasCustomValue(getCustomAliasData(actor), alias),
   evaluateAliasExpression
 }).resolve;
 const getTokenImageSource = (actor, component, boundValue = "") => {
