@@ -217,3 +217,48 @@ export function replaceActorAliasLayoutReferences(layouts, previousKey, nextKey)
   }
   return changed;
 }
+
+/**
+ * Resolve a property alias to its physical Actor path or metadata suffix.
+ * Definitions and path semantics remain owned by their existing providers;
+ * this helper only applies the alias-to-target mapping.
+ */
+export function resolveActorAliasPath(actor, path, {
+  aliases = [],
+  normalizePropertyPath,
+  getPath
+} = {}) {
+  if (typeof normalizePropertyPath !== "function" || typeof getPath !== "function") {
+    throw new TypeError("Dependências obrigatórias da resolução de aliases: normalizePropertyPath e getPath");
+  }
+  const lookupPath = normalizePropertyPath(path);
+  let matchedKey = "";
+  const alias = aliases.find(item => {
+    const keys = [item?.key, ...(item?.legacyKeys ?? [])];
+    matchedKey = keys.find(key => lookupPath === key || lookupPath.startsWith(`${key}.`)) ?? "";
+    return !!matchedKey;
+  });
+  if (!alias) return { path, alias: null, suffix: "" };
+  const suffix = lookupPath.slice(matchedKey.length).replace(/^\\./, "");
+  let targetPath = alias.targetPath ? [alias.targetPath, suffix].filter(Boolean).join(".") : "";
+  // Attribute/resource aliases may point to a nested value object. Metadata
+  // remains virtual so callers never overwrite the Actor's whole structure.
+  if (alias.targetPath && alias.type === "attribute") {
+    if (suffix === "value") {
+      const target = getPath(actor?.system ?? {}, alias.targetPath);
+      targetPath = target && typeof target === "object" && Object.hasOwn(target, "value")
+        ? `${alias.targetPath}.value`
+        : alias.targetPath;
+    } else if (["name", "exib", "exibicao", "checkbonus", "roll"].includes(suffix)) targetPath = "";
+  }
+  if (alias.targetPath && alias.type === "resource") {
+    if (["value", "max"].includes(suffix)) {
+      const target = getPath(actor?.system ?? {}, alias.targetPath);
+      targetPath = target && typeof target === "object" && Object.hasOwn(target, suffix)
+        ? `${alias.targetPath}.${suffix}`
+        : (suffix === "value" ? alias.targetPath : "");
+    } else if (suffix === "percentage") targetPath = alias.targetPath;
+    else if (["name", "exib", "exibicao"].includes(suffix)) targetPath = "";
+  }
+  return { path: targetPath, alias, suffix };
+}
