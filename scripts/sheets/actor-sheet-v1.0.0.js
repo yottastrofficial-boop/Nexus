@@ -9,7 +9,6 @@ import { NexusPanelWindow } from "./panel-window.js";
 import { createSheetInteractionState } from "./sheet-interaction-state.js";
 import { normalizeSheetSelection, resolveSheetFocusTarget } from "./sheet-focus-controller.js";
 import { renderSheetInspector } from "./sheet-inspector-renderer.js";
-import { createSheetInspectorWorkspace } from "./sheet-inspector-workspace.js";
 import { SHEET_TOOL_PANEL_KEYS, SHEET_TOOL_PANEL_TITLES, SHEET_TOOL_PANEL_SIZES, SHEET_TOOL_RAIL_MARKUP } from "./sheet-tool-registry.js";
 import { createSheetRenderLifecycle } from "./sheet-render-lifecycle.js";
 import { installCanvasFit } from "./canvas-fit.js";
@@ -3396,7 +3395,12 @@ export class NexusActorSheet extends NexusActorSheetBase {
     sheetRoot?.querySelectorAll?.(".nexus-group-surface").forEach(surface => {
       surface.classList.toggle("is-selected", selectedGroupIds.has(surface.dataset.groupId));
     });
-    const layerRoots = [this._nexusPanelWindows?.get("component")?.panel, html?.[0], this.element].filter(Boolean);
+    const layerRoots = [
+      this._nexusPanelWindows?.get("layers")?.panel,
+      this._nexusFloatingPanels?.get("layers"),
+      html?.[0],
+      this.element
+    ].filter(Boolean);
     for (const layerRoot of new Set(layerRoots)) {
       layerRoot.querySelectorAll?.("[data-layer-select]").forEach(el => el.classList.toggle("active", this._selectedIds.has(el.dataset.layerSelect)));
       layerRoot.querySelectorAll?.("[data-layer-group]").forEach(el => {
@@ -3404,7 +3408,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
         el.classList.toggle("active", !!group && (this._groupHierarchy?.descendants.get(String(group.id)) ?? group.componentIds).every(id => this._selectedIds.has(id)));
       });
     }
-    for (const root of [this._nexusPanelWindows?.get("component")?.panel, this.element]) root?.querySelector?.(".nexus-layer-commands")?._refreshDestinations?.();
+    for (const root of [
+      this._nexusPanelWindows?.get("layers")?.panel,
+      this._nexusFloatingPanels?.get("layers"),
+      this.element
+    ]) root?.querySelector?.(".nexus-layer-commands")?._refreshDestinations?.();
     renderSheetInspector(this, {
       html,
       sheetRoot,
@@ -3477,31 +3485,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
       panel.classList.add("nexus-native-panel-content");
       panels.set(key, panel);
     }
-    const propertiesPanel = panels.get("component");
-    const organizationPanel = panels.get("layers");
-    const behaviorPanel = panels.get("behavior");
-    let inspectorWorkspace = null;
-    if (propertiesPanel && organizationPanel && behaviorPanel) {
-      inspectorWorkspace = createSheetInspectorWorkspace({
-        documentRef: document,
-        propertiesPanel,
-        organizationPanel,
-        behaviorPanel,
-        activeTab: this._activeInspectorTab ?? "component",
-        idPrefix: `nexus-inspector-${this.id}`,
-        onChange: activeTab => {
-          this._activeInspectorTab = activeTab;
-          if (this._activePanelWindowKey === "component") {
-            portal.querySelectorAll("[data-floating-panel]").forEach(button => {
-              button.classList.toggle("active", button.dataset.floatingPanel === activeTab);
-            });
-          }
-        }
-      });
-      panels.set("component", inspectorWorkspace.element);
-      panels.set("layers", inspectorWorkspace.element);
-      panels.set("behavior", inspectorWorkspace.element);
-    }
+    // Each tool keeps its own DOM root and ApplicationV2 window.
+    // Retain the roots while closed so selection updates never depend on the sheet DOM.
+    this._nexusFloatingPanels = panels;
     const settingsPanel = panels.get("settings");
     settingsPanel?.querySelectorAll("[data-settings-section]").forEach(button => button.addEventListener("click", () => {
       const key = button.dataset.settingsSection;
@@ -3542,24 +3528,13 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
     const left = portal.querySelector(".nexus-floating-left");
     const right = portal.querySelector(".nexus-floating-right");
-    const setInspectorTab = key => {
-      const activeTab = ["layers", "behavior"].includes(key) ? key : "component";
-      this._activeInspectorTab = activeTab;
-      inspectorWorkspace?.setActiveTab(activeTab);
-      if (this._activePanelWindowKey === "component") {
-        portal.querySelectorAll("[data-floating-panel]").forEach(button => {
-          button.classList.toggle("active", button.dataset.floatingPanel === activeTab);
-        });
-      }
-    };
     const setActivePanel = key => {
       const activeKey = key && this._nexusPanelWindows.has(key) ? key : null;
       this._activePanelWindowKey = activeKey;
       this._interactionState?.setActivePanel(activeKey);
       this._openFloatingPanel = requestPanel;
-      const activeButtonKey = activeKey === "component" ? (this._activeInspectorTab ?? "component") : activeKey;
       portal.querySelectorAll("[data-floating-panel]").forEach(button => {
-        button.classList.toggle("active", button.dataset.floatingPanel === activeButtonKey);
+        button.classList.toggle("active", button.dataset.floatingPanel === activeKey);
       });
       for (const [panelKey, instance] of this._nexusPanelWindows) {
         instance.element?.classList.toggle("nexus-window-active", panelKey === activeKey);
@@ -3662,10 +3637,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
     };
 
     const openPanel = async (key, { focus = true } = {}) => {
-      const panelKey = ["layers", "behavior"].includes(key) ? "component" : key;
+      const panelKey = key;
       const panel = panels.get(panelKey);
       if (!panel) return;
-      if (panelKey === "component") setInspectorTab(key === "component" ? (this._activeInspectorTab ?? "component") : key);
       const current = this._nexusPanelWindows.get(panelKey);
       const pendingOpen = this._nexusPanelOpenPromises.get(panelKey);
       if (current) {
@@ -3684,17 +3658,34 @@ export class NexusActorSheet extends NexusActorSheetBase {
         await pendingOpen;
         return openPanel(key, { focus });
       }
-      const [baseWidth, baseHeight] = panelSizes[panelKey] ?? [420, 560];
-      const width = Math.min(baseWidth, window.innerWidth - 32);
-      const height = Math.min(baseHeight, window.innerHeight - 48);
-      const offset = panelKeys.indexOf(panelKey) * 28;
-      const left = Math.min(Math.max(8, Math.round((window.innerWidth - width) / 2 + offset)), Math.max(8, window.innerWidth - width - 8));
-      const top = Math.min(Math.max(8, Math.round((window.innerHeight - height) / 2 + offset)), Math.max(8, window.innerHeight - height - 8));
+      const [width, height] = panelSizes[panelKey] ?? [400, 600];
+      const editorPanelKeys = ["component", "layers", "behavior"];
+      let left;
+      let top;
+      let editorSlot = null;
+      if (editorPanelKeys.includes(panelKey)) {
+        const occupiedSlots = new Set([...this._nexusPanelWindows.values()]
+          .map(item => item._nexusPanelSlot)
+          .filter(Number.isInteger));
+        editorSlot = [0, 1, 2].find(slot => !occupiedSlots.has(slot)) ?? 0;
+        const gap = 16;
+        const groupWidth = width * editorPanelKeys.length + gap * (editorPanelKeys.length - 1);
+        const fitsRow = groupWidth + 16 <= window.innerWidth;
+        const startLeft = fitsRow ? Math.round((window.innerWidth - groupWidth) / 2) : 8;
+        left = fitsRow
+          ? startLeft + editorSlot * (width + gap)
+          : Math.min(startLeft + editorSlot * 28, Math.max(8, window.innerWidth - width - 8));
+        top = Math.max(8, Math.round((window.innerHeight - height) / 2));
+      } else {
+        const offset = this._nexusPanelWindows.size * 28;
+        left = Math.min(Math.max(8, Math.round((window.innerWidth - width) / 2 + offset)), Math.max(8, window.innerWidth - width - 8));
+        top = Math.min(Math.max(8, Math.round((window.innerHeight - height) / 2 + offset)), Math.max(8, window.innerHeight - height - 8));
+      }
       const instance = new NexusPanelWindow({
-        sheet: this, key: panelKey, panel, title: panelKey === "component" ? "Inspector" : panelTitles[panelKey], width, height, left, top
+        sheet: this, key: panelKey, panel, title: panelTitles[panelKey], width, height, left, top
       });
+      if (editorSlot !== null) instance._nexusPanelSlot = editorSlot;
       this._nexusPanelWindows.set(panelKey, instance);
-      this._openAppearancePanels.delete("layers");
       this._openAppearancePanels.add(panelKey);
       let opening;
       opening = instance.render({ force: true }).then(() => {
@@ -3709,7 +3700,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         }
         applyScopedTheme(instance.element, this._currentLayout ?? DEFAULT_LAYOUT, { colors: true, windowTokens: true });
         // A janela só passa a existir agora: reaplica a seleção atual para que o painel nunca abra vazio.
-        if (["component", "behavior"].includes(panelKey)) this._setSelection($(this.element), [...(this._selectedIds ?? [])]);
+        if (["component", "layers", "behavior"].includes(panelKey)) this._setSelection($(this.element), [...(this._selectedIds ?? [])]);
         if (focus) {
           focusPanelWindow(instance);
           syncRailFocus(false);
@@ -3729,8 +3720,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     };
 
     const requestPanel = async key => {
-      const panelKey = ["layers", "behavior"].includes(key) ? "component" : key;
-      if (["component", "layers", "behavior"].includes(key)) setInspectorTab(key);
+      const panelKey = key;
       if (root.dataset.mode !== "appearance") {
         this._openAppearancePanels.add(panelKey);
         await this._setMode("appearance");
@@ -3802,6 +3792,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         for (const instance of this._nexusPanelWindows.values()) instance.close();
         this._nexusPanelWindows.clear();
       }
+      if (this._nexusFloatingPanels === panels) this._nexusFloatingPanels = null;
       if (this._nexusFloatingPortal === portal) this._nexusFloatingPortal = null;
       portal.remove();
     };
@@ -3824,19 +3815,21 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   _onPanelWindowClosed(key, instance) {
-    const panelKey = ["layers", "behavior"].includes(key) ? "component" : key;
-    if (this._nexusPanelWindows?.get(panelKey) === instance) this._nexusPanelWindows.delete(panelKey);
-    this._openAppearancePanels?.delete(panelKey);
-    if (panelKey === "component") {
-      this._openAppearancePanels?.delete("layers");
-      this._openAppearancePanels?.delete("behavior");
+    const panelKey = key;
+    const ownsPanel = this._nexusPanelWindows?.get(panelKey) === instance;
+    if (ownsPanel) {
+      this._nexusPanelWindows.delete(panelKey);
+      this._openAppearancePanels?.delete(panelKey);
     }
-    if (this._activePanelWindowKey === panelKey) { this._activePanelWindowKey = null; this._interactionState?.setActivePanel(null); }
+    if (ownsPanel && this._activePanelWindowKey === panelKey) {
+      this._activePanelWindowKey = null;
+      this._interactionState?.setActivePanel(null);
+    }
     const floatingRoot = document.querySelector(`[data-nexus-floating-for="${this.id}"]`);
-    for (const buttonKey of panelKey === "component" ? ["component", "layers", "behavior"] : [panelKey]) {
-      floatingRoot?.querySelector(`[data-floating-panel="${buttonKey}"]`)?.classList.remove("active");
-    }
-    if (panelKey === "component" && this.element?.isConnected) {
+    if (ownsPanel) floatingRoot?.querySelector(`[data-floating-panel="${panelKey}"]`)?.classList.remove("active");
+    const editorPanelsStillOpen = ["component", "layers", "behavior"]
+      .some(editorKey => this._nexusPanelWindows?.has(editorKey));
+    if (ownsPanel && ["component", "layers", "behavior"].includes(panelKey) && !editorPanelsStillOpen && this.element?.isConnected) {
       this._componentEditorTargetId = null;
       this._setSelection?.($(this.element), []);
     }
@@ -3874,6 +3867,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._nexusInlineUiController?.abort();
     this._nexusInlineUiController = null;
     this._nexusFloatingCleanup?.({ preserveWindows: false });
+    this._nexusFloatingPanels = null;
     this._openFloatingPanel = null;
     for (const instance of this._nexusPanelWindows?.values?.() ?? []) instance.close();
     this._nexusPanelWindows?.clear?.();
