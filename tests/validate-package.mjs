@@ -444,8 +444,12 @@ assert.match(inspectorRenderer, /textRow\)textRow\.hidden=!one/, "Conteúdo deve
 assert.match(inspectorRenderer, /dataRow\)dataRow\.hidden=!one/, "Propriedade relacionada deve estar disponível para qualquer card selecionado");
 assert.match(sheet, /_mountFloatingUI/, "A ficha deve montar os trilhos flutuantes externos do editor");
 assert.match(sheet, /NexusPanelWindow/, "As ferramentas devem continuar usando janelas ApplicationV2");
-assert.match(sheet, /createSheetInspectorWorkspace/, "Propriedades e Organização devem compartilhar um Inspector contextual");
-assert.match(inspectorWorkspace, /role/, "O Inspector compartilhado deve preservar navegação acessível por abas");
+assert.match(sheet, /createSheetInspectorWorkspace/, "Os editores contextuais devem compartilhar o Inspector");
+assert.match(sheet, /panels\.set\("behavior", inspectorWorkspace\.element\)/, "Comportamento deve usar a mesma janela contextual");
+assert.match(sheet, /\["layers", "behavior"\]\.includes\(key\)/, "Os atalhos de Organização e Comportamento devem apontar para a janela do Inspector");
+assert.match(inspectorWorkspace, /label: "Comportamento"/, "O Inspector deve preservar o editor de comportamento como aba própria");
+assert.match(inspectorWorkspace, /ArrowRight/, "As abas do Inspector devem permitir navegação por teclado");
+assert.match(inspectorWorkspace, /aria-controls/, "As abas devem apontar para seus painéis acessíveis");
 assert.match(sheet, /data-nexus-floating-for/, "O portal flutuante deve pertencer à ficha que o criou");
 assert.match(template, /data-appearance-panel="settings"/, "O painel de configurações deve estar acessível pela barra lateral interna");
 assert.match(template, /data-appearance-panel="behavior"/, "O editor de comportamento deve estar acessível pela barra lateral interna");
