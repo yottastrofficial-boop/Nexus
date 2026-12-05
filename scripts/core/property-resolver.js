@@ -113,6 +113,24 @@ export function createNexusPropertyResolver({
     }
 
     const alias = resolveAliasPath(actor, path);
+    // Percentual é um valor derivado de recursos com value/max. Nunca deve
+    // ser tratado como um destino de gravação do objeto inteiro.
+    if (alias.alias && alias.suffix === "percentage") {
+      const sourceValue = alias.alias.targetPath
+        ? getPath(actor?.system ?? {}, alias.alias.targetPath)
+        : getCustomAliasValue(actor, alias.alias);
+      const current = sourceValue && typeof sourceValue === "object" && !Array.isArray(sourceValue)
+        ? sourceValue.value
+        : undefined;
+      const maximum = sourceValue && typeof sourceValue === "object" && !Array.isArray(sourceValue)
+        ? sourceValue.max
+        : undefined;
+      const value = typeof current === "number" && Number.isFinite(current)
+        && typeof maximum === "number" && Number.isFinite(maximum) && maximum > 0
+        ? Math.round(current / maximum * 100)
+        : null;
+      return { value, path, alias: alias.alias, virtual: true, readOnly: true };
+    }
     const resolvedAliasTarget = alias.path && alias.path !== path && depth < 8
       ? resolve(actor, alias.path, depth + 1)
       : null;
