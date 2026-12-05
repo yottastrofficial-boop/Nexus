@@ -108,10 +108,11 @@ export function activateActorAliasListeners(sheet, html, dependencies) {
     invalidateAliasDefinitionCache(sheet.actor);
     await renderDataEditorPreservingState(focusTarget);
   };
-  const createAlias = async (label, type, valueType, source, targetPath, focusTarget = null) => {
+  const createAlias = async (label, category, source, targetPath, focusTarget = null) => {
     const aliases = getAliasDefinitions(sheet.actor).map(normalizeAliasDefinition).filter(Boolean);
-    const category = type === "attribute" ? "attributes" : type === "resource" ? "resources" : type === "combat" ? "combat" : type === "identity" ? "identity" : "custom";
-    const key = createUniqueActorAliasKey(category, label, aliases, getNativePropertyDefinitions(sheet.actor));
+    const allowedCategories = ["attributes", "resources", "combat", "identity", "custom"];
+    const safeCategory = allowedCategories.includes(category) ? category : "custom";
+    const key = createUniqueActorAliasKey(safeCategory, label, aliases, getNativePropertyDefinitions(sheet.actor));
     if (!key) return false;
     const id = foundry.utils.randomID();
     const resolvedSource = source === "actor" ? "actor" : "custom";
@@ -120,11 +121,10 @@ export function activateActorAliasListeners(sheet, html, dependencies) {
       ui.notifications?.warn?.("Informe um caminho que já exista em Actor.system.");
       return false;
     }
-    const finalType = type === "custom" || type === "identity" ? (type === "identity" ? "text" : valueType || "text") : type === "combat" ? "number" : type;
-    aliases.push({ id, key, label: String(label || "Nova propriedade").slice(0,48), category, type: finalType, source: resolvedSource, targetPath: safeTarget });
+    aliases.push({ id, key, label: String(label || "Nova propriedade").slice(0,48), category: safeCategory, source: resolvedSource, targetPath: safeTarget });
     if (resolvedSource === "custom") {
       const customData = clone(getCustomAliasData(sheet.actor));
-      foundry.utils.setProperty(customData, key, createActorAliasDefaultValue({ type: finalType, label: String(label) }));
+      foundry.utils.setProperty(customData, key, createActorAliasDefaultValue({ category: safeCategory, key, label: String(label) }));
       await sheet.actor.setFlag("nexus", "customData", customData);
     }
     await sheet.actor.setFlag("nexus", "aliases", aliases);
@@ -136,13 +136,12 @@ export function activateActorAliasListeners(sheet, html, dependencies) {
   bindSerialized("[data-alias-create]", "click", async event => {
     const panel = event.currentTarget.closest(".nexus-alias-manager");
     const label = panel?.querySelector("[data-alias-new-name]")?.value.trim();
-    const type = panel?.querySelector("[data-alias-new-type]")?.value || "for";
-    const valueType = panel?.querySelector("[data-alias-value-type]")?.value || "text";
+    const category = panel?.querySelector("[data-alias-new-category]")?.value || "custom";
     const source = panel?.querySelector("[data-alias-source]")?.value || "custom";
     const targetPath = panel?.querySelector("[data-alias-target]")?.value.trim() || "";
     if (!label) { panel?.querySelector("[data-alias-new-name]")?.focus(); return; }
-    if (type === "custom" && source === "actor" && !targetPath) { panel?.querySelector("[data-alias-target]")?.focus(); return; }
-    const created = await createAlias(label, type, valueType, source, targetPath, event.currentTarget);
+    if (source === "actor" && !targetPath) { panel?.querySelector("[data-alias-target]")?.focus(); return; }
+    const created = await createAlias(label, category, source, targetPath, event.currentTarget);
     if (created) { const name = panel?.querySelector("[data-alias-new-name]"); if (name) name.value = ""; }
   });
   html.find("[data-alias-select]").on("change", event => { sheet._selectedAliasId = event.currentTarget.value || null; renderDataEditorPreservingState(event.currentTarget); });
@@ -249,12 +248,10 @@ export function activateActorAliasListeners(sheet, html, dependencies) {
     invalidateNativePropertyCache(sheet.actor);
     renderDataEditorPreservingState(event.currentTarget);
   });
-  html.find("[data-alias-new-type], [data-alias-source]").on("change", event => {
+  html.find("[data-alias-new-category], [data-alias-source]").on("change", event => {
     const panel = event.currentTarget.closest(".nexus-alias-manager"); if (!panel) return;
-    const custom = panel.querySelector("[data-alias-new-type]")?.value === "custom";
-    const valueRow = panel.querySelector("[data-alias-value-type-row]"); if (valueRow) valueRow.hidden = !custom;
-    const sourceRow = panel.querySelector("[data-alias-source-row]"); if (sourceRow) sourceRow.hidden = !custom;
-    const targetRow = panel.querySelector("[data-alias-target-row]"); if (targetRow) targetRow.hidden = !custom || panel.querySelector("[data-alias-source]")?.value !== "actor";
+    const targetRow = panel.querySelector("[data-alias-target-row]");
+    if (targetRow) targetRow.hidden = panel.querySelector("[data-alias-source]")?.value !== "actor";
   });
   bindSerialized("[data-alias-field]", "change", async event => {
     const input = event.currentTarget, row = input.closest("[data-alias-row]"), id = row?.dataset.aliasRow;
@@ -263,7 +260,10 @@ export function activateActorAliasListeners(sheet, html, dependencies) {
     const field = input.dataset.aliasField;
     if (field === "name") {
       alias.label = String(input.value).slice(0,48);
-      if (["attribute", "resource"].includes(alias.type) && alias.source !== "actor") {
+      const aliasValue = alias.targetPath
+        ? resolveNexusBinding(sheet.actor, alias.targetPath).value
+        : getActorAliasCustomValue(getCustomAliasData(sheet.actor), alias);
+      if (alias.source !== "actor" && aliasValue && typeof aliasValue === "object" && Object.hasOwn(aliasValue, "value")) {
         const customData = clone(getCustomAliasData(sheet.actor));
         foundry.utils.setProperty(customData, `${alias.key}.name`, alias.label);
         await sheet.actor.setFlag("nexus", "customData", customData);
@@ -282,21 +282,15 @@ export function activateActorAliasListeners(sheet, html, dependencies) {
       alias.source = input.value === "actor" ? "actor" : "custom";
       if (alias.source === "custom") alias.targetPath = "";
     }
-    else if (field === "valueType") {
-      if (["number", "text", "url", "image", "boolean"].includes(input.value)) {
-        alias.type = input.value;
-        if (alias.type !== "number") { alias.calculationMode = "manual"; alias.formula = ""; }
-      }
-    }
     else if (field === "calculationMode") {
-      if (input.value === "formula" && !["attribute", "resource", "number"].includes(alias.type)) { ui.notifications?.warn?.("Fórmulas estão disponíveis para propriedades numéricas."); input.value = "manual"; return; }
+      const result = input.value === "formula" ? evaluateAliasExpression(sheet.actor, alias.formula) : null;
       if (input.value === "formula" && !String(alias.formula ?? "").trim()) { ui.notifications?.warn?.("Informe uma fórmula antes de ativar o cálculo automático."); input.value = "manual"; return; }
-      if (input.value === "formula" && evaluateAliasExpression(sheet.actor, alias.formula) === null) { ui.notifications?.warn?.("A fórmula contém uma referência inválida ou não numérica."); input.value = "manual"; return; }
+      if (input.value === "formula" && (typeof result !== "number" || !Number.isFinite(result))) { ui.notifications?.warn?.("A fórmula precisa produzir um número válido."); input.value = "manual"; return; }
       alias.calculationMode = input.value === "formula" ? "formula" : "manual";
     }
     else if (field === "formula") {
       const formula = String(input.value ?? "").trim().slice(0, 240);
-      if (formula && evaluateAliasExpression(sheet.actor, formula) === null) { ui.notifications?.warn?.("Fórmula inválida. Confira as propriedades e os operadores."); input.value = alias.formula ?? ""; return; }
+      if (formula) { const result = evaluateAliasExpression(sheet.actor, formula); if (typeof result !== "number" || !Number.isFinite(result)) { ui.notifications?.warn?.("A fórmula precisa produzir um número válido."); input.value = alias.formula ?? ""; return; } }
       alias.formula = formula; alias.calculationMode = formula ? "formula" : "manual";
     }
     else if (field === "keySuffix") {
@@ -324,17 +318,48 @@ export function activateActorAliasListeners(sheet, html, dependencies) {
       alias.key = next;
     }
     else if (["exibicao", "value", "max", "checkbonus", "roll"].includes(field)) {
-      const isText = ["exibicao", "roll", "checkbonus"].includes(field) || (field === "value" && ["text", "url", "image"].includes(alias.type));
-      const value = field === "value" && alias.type === "boolean" ? input.checked : isText ? String(input.value).slice(0, field === "roll" ? 120 : 2048) : Number(input.value);
-      const path = `${alias.key}.${field}`;
-      const writeToTarget = alias.source === "actor" && alias.targetPath && (field === "value" || (alias.type === "resource" && field === "max"));
+      const storedRoot = alias.targetPath
+        ? resolveNexusBinding(sheet.actor, alias.targetPath).value
+        : getActorAliasCustomValue(getCustomAliasData(sheet.actor), alias);
+      const valueContainer = storedRoot && typeof storedRoot === "object" && Object.hasOwn(storedRoot, "value");
+      const currentFieldValue = field === "value" && valueContainer
+        ? storedRoot.value
+        : field === "max" && storedRoot && typeof storedRoot === "object"
+          ? storedRoot.max
+          : storedRoot;
+      const isMetadataText = ["exibicao", "roll", "checkbonus"].includes(field);
+      let value;
+      if (isMetadataText || (input.type !== "number" && typeof currentFieldValue !== "boolean")) {
+        value = String(input.value).slice(0, field === "roll" ? 120 : 2048);
+      } else if (typeof currentFieldValue === "boolean") {
+        value = input.type === "checkbox" ? input.checked : input.value === "true";
+      } else {
+        value = Number(input.value);
+        if (!Number.isFinite(value)) { ui.notifications?.warn?.("Informe um valor válido."); return; }
+      }
+      const targetRoot = alias.targetPath ? getPath(sheet.actor.system ?? {}, alias.targetPath) : null;
+      const targetHasValue = !!targetRoot && typeof targetRoot === "object" && Object.hasOwn(targetRoot, "value");
+      const targetHasMax = !!targetRoot && typeof targetRoot === "object" && Object.hasOwn(targetRoot, "max");
+      const writeToTarget = alias.source === "actor" && alias.targetPath
+        && (field === "value" || (field === "max" && targetHasMax));
       if (writeToTarget) {
-        const target = alias.type === "resource" ? `${alias.targetPath}.${field}` : alias.targetPath;
+        const target = field === "value" && targetHasValue
+          ? `${alias.targetPath}.value`
+          : field === "max" && targetHasMax
+            ? `${alias.targetPath}.max`
+            : alias.targetPath;
         const resolvedTarget = resolveNexusBinding(sheet.actor, target);
         const updatePath = resolvedTarget.virtual ? resolvedTarget.sourcePath : `system.${target}`;
         await sheet.actor.update({ [updatePath]: value });
+      } else {
+        const customData = clone(getCustomAliasData(sheet.actor));
+        const currentCustom = getActorAliasCustomValue(customData, alias);
+        const customHasValue = !!currentCustom && typeof currentCustom === "object" && Object.hasOwn(currentCustom, "value");
+        const directValue = field === "value" && !customHasValue;
+        const targetPath = directValue ? alias.key : `${alias.key}.${field}`;
+        foundry.utils.setProperty(customData, targetPath, value);
+        await sheet.actor.setFlag("nexus", "customData", customData);
       }
-      else { const customData = clone(getCustomAliasData(sheet.actor)); if (["number", "text", "url", "image", "boolean"].includes(alias.type) && field === "value") foundry.utils.setProperty(customData, alias.key, value); else foundry.utils.setProperty(customData, path, value); await sheet.actor.setFlag("nexus", "customData", customData); }
     }
     await sheet.actor.setFlag("nexus", "aliases", aliases);
     invalidateAliasDefinitionCache(sheet.actor);
