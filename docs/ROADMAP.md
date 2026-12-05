@@ -1,3 +1,13 @@
+## 1.0.0.187 — Remaster estrutural da ficha (integrada; validação funcional pendente)
+
+- PR #170 integrada à `main` pelo commit `0ad8b20ae22a2b4601f484e35d4c6d8d9113bdc1`.
+- Remove a ativação duplicada do Canvas e centraliza sua ativação em `NexusActorSheet._onRender`.
+- Adiciona `sheet-render-lifecycle.js` para controlar gerações de renderização por instância e descartar continuações obsoletas após renderizações sobrepostas ou fechamento.
+- Invalida o ciclo em `_preClose()` e `_onClose()`; não interrompe migrações ou gravações que já começaram.
+- Mantém dados persistidos, schemas, IDs, flags, API pública, layouts e comportamento visual sem alterações deliberadas.
+- CI do HEAD integrado e build do pacote aprovados; a publicação depende do workflow oficial.
+- Teste funcional no Foundry VTT 14.360 permanece pendente, incluindo abertura/fechamento/reabertura, alternância dos modos da ficha e inspeção de listeners/Canvas. A publicação não promove o checkpoint funcional, que permanece em 1.0.0.70.
+
 ## 1.0.0.186 — Modernização arquitetural da ficha (integrada e publicada)
 
 - Integra a fachada pública `game.nexus.properties` e o Actor Property Read Model.
