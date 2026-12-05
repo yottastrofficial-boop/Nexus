@@ -45,6 +45,7 @@ test("behavior actions are bound to the movable panel roots", async () => {
   const source = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
 
   assert.match(source, /const handleInteractionAction = async event =>/);
+  assert.match(source, /const handleInteractionFlowTab = event =>/);
   assert.match(source, /querySelectorAll\?\.\("\.nexus-behavior-editor, \.nexus-component-inspector"\)/);
   assert.match(source, /root\.addEventListener\("click", handleInteractionAction, \{ signal: interactionActionController\.signal \}\)/);
   assert.match(source, /sheet\._nexusInteractionActionController\?\.abort\(\)/);
