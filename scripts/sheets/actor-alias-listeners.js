@@ -164,14 +164,31 @@ export function activateActorAliasListeners(sheet, html, dependencies) {
     if (["currentValue", "maxValue"].includes(field)) {
       if (property.targetPath === "name") await sheet.actor.update({ name: String(input.value).slice(0,100) });
       else {
-        const suffix = property.type === "resource" ? (field === "currentValue" ? "value" : "max") : "value";
-        const target = property.type === "resource" ? `${property.targetPath}.${suffix}` : property.targetPath;
+        const parentPath = property.targetPath.split(".").slice(0, -1).join(".");
+        const parent = getPath(sheet.actor.system ?? {}, parentPath);
+        let target = property.targetPath;
+        let currentValue = getPath(sheet.actor.system ?? {}, property.targetPath);
+        if (field === "maxValue") {
+          if (parent && typeof parent === "object" && Object.hasOwn(parent, "max")) {
+            target = `${parentPath}.max`;
+            currentValue = parent.max;
+          } else if (currentValue && typeof currentValue === "object" && Object.hasOwn(currentValue, "max")) {
+            target = `${property.targetPath}.max`;
+            currentValue = currentValue.max;
+          } else {
+            ui.notifications?.warn?.("Esta propriedade não possui um valor máximo associado.");
+            return;
+          }
+        } else if (currentValue && typeof currentValue === "object" && Object.hasOwn(currentValue, "value")) {
+          target = `${property.targetPath}.value`;
+          currentValue = currentValue.value;
+        }
         let nextValue;
-        if (property.type === "boolean") nextValue = input.value === "true";
-        else if (["resource", "attribute", "number"].includes(property.type)) {
+        if (typeof currentValue === "number" || input.type === "number") {
           nextValue = Number(input.value);
           if (!Number.isFinite(nextValue)) { ui.notifications?.warn?.("Informe um valor numérico válido."); return; }
-        } else nextValue = String(input.value).slice(0, 500);
+        } else if (typeof currentValue === "boolean") nextValue = input.value === "true";
+        else nextValue = String(input.value).slice(0, 500);
         await sheet.actor.update({ [`system.${target}`]: nextValue });
       }
     }
