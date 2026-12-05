@@ -30,6 +30,8 @@ Exemplo conceitual:
 
 O exemplo representa o contrato desejado. `category` organiza a propriedade, mas não restringe o tipo do valor: `value` é preservado como recebido, sem coerção ou classificação primitiva fixa.
 
+Valores que sejam objetos também devem ser preservados integralmente quando forem propriedades comuns do Actor. O campo interno `value` só é desembrulhado quando a leitura identifica explicitamente o contêiner legado de armazenamento de um alias. A presença de uma chave chamada `value`, isoladamente, não transforma um objeto em contêiner de propriedade nem autoriza descartar seus demais campos.
+
 ### Valores numéricos
 
 - Qualquer número finito pode ser armazenado, inclusive valores negativos.
