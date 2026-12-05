@@ -1,14 +1,14 @@
 # NEXUS RPG
 
-**Versão 1.0.0.188 (main; publicação em validação) | Versão 1.0.0.187 (estável):** o canal estável avança pelo workflow oficial após a validação do pacote e a confirmação do asset `nexus.zip`. A versão estável 1.0.0.187 contém o remaster estrutural da ficha. A versão 1.0.0.188 na main corrige a ligação dos comandos do Editor de Comportamentos nas janelas flutuantes; sua publicação depende da validação automatizada e da confirmação do pacote.
+**Versão de desenvolvimento: 1.0.0.189.** Esta atualização reúne a modernização do Inspector e do Canvas, o registro central das ferramentas do Workspace e a proteção do ciclo de abertura das janelas flutuantes. O manifesto de instalação é sincronizado pelo workflow oficial somente depois da validação automatizada, da construção do pacote e da confirmação do asset `nexus.zip`.
 
 **Compatibilidade declarada:** Foundry VTT 14, build 360.
 
-**Instalação e atualização:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. O workflow sincroniza o manifesto somente depois de validar o pacote e confirmar o asset `nexus.zip` na release correspondente.
+**Instalação e atualização:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. O endereço aponta para a última versão publicada e é atualizado automaticamente após a confirmação do pacote correspondente.
 
-A versão 1.0.0.188 também inclui a correção dos listeners locais do Editor de Comportamentos. A versão estável 1.0.0.187 remove a ativação duplicada do Canvas e protege o lifecycle de renderizações assíncronas contra continuações obsoletas após novas renderizações ou fechamento. A CI e o empacotamento automatizados foram aprovados. **A validação visual e funcional em uma sessão real do Foundry VTT 14.360 ainda está pendente**; a publicação não representa aprovação desse teste.
+A CI cobre sintaxe, regressões e integridade do pacote. O harness Playwright local também contém cenários de abertura repetida do Inspector, alternância das três abas, fechamento/reabertura e isolamento entre fichas; sua execução exige Foundry VTT 14.360 em um mundo descartável com sessão GM. **A validação visual e funcional no cliente real ainda está pendente** e não é inferida a partir da CI ou da publicação. O último checkpoint funcional confirmado permanece em 1.0.0.70.
 
-O último checkpoint funcional confirmado no cliente Foundry permanece em 1.0.0.70. Consulte [Política de versões e estabilidade](docs/RELEASE_STABILITY_POLICY.md), [Visão do projeto](docs/PROJECT_OVERVIEW.md) e [Roadmap](docs/ROADMAP.md) para distinguir publicação do pacote e validação funcional.
+Consulte [Política de versões e estabilidade](docs/RELEASE_STABILITY_POLICY.md), [Visão do projeto](docs/PROJECT_OVERVIEW.md) e [Roadmap](docs/ROADMAP.md) para distinguir publicação do pacote e validação funcional.
 
 ## Visão geral
 
