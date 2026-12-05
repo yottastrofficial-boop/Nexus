@@ -7,7 +7,7 @@ const getPath = (root, path) => String(path ?? "").split(".").reduce((value, key
 const normalize = value => String(value ?? "").trim().replace(/^(?:actor\\.)?system\\./, "").replace(/^actor\\./, "");
 
 test("resolve atributo nativo para o campo value sem substituir o objeto", () => {
-  const alias = { key: "attributes.power", type: "attribute", targetPath: "attributes.for" };
+  const alias = { key: "attributes.power", targetPath: "attributes.for" };
   const actor = { system: { attributes: { for: { value: 7, name: "Força" } } } };
   assert.deepEqual(resolveActorAliasPath(actor, "attributes.power.value", {
     aliases: [alias], normalizePropertyPath: normalize, getPath
@@ -15,7 +15,7 @@ test("resolve atributo nativo para o campo value sem substituir o objeto", () =>
 });
 
 test("resolve atributo legado escalar para o próprio destino", () => {
-  const alias = { key: "attributes.power", type: "attribute", targetPath: "attributes.for" };
+  const alias = { key: "attributes.power", targetPath: "attributes.for" };
   const actor = { system: { attributes: { for: 7 } } };
   assert.equal(resolveActorAliasPath(actor, "attributes.power.value", {
     aliases: [alias], normalizePropertyPath: normalize, getPath
@@ -23,7 +23,7 @@ test("resolve atributo legado escalar para o próprio destino", () => {
 });
 
 test("mantém metadados de atributo como campos virtuais", () => {
-  const alias = { key: "attributes.power", type: "attribute", targetPath: "attributes.for" };
+  const alias = { key: "attributes.power", targetPath: "attributes.for" };
   const actor = { system: { attributes: { for: { value: 7 } } } };
   for (const suffix of ["name", "exib", "exibicao", "checkbonus", "roll"]) {
     const result = resolveActorAliasPath(actor, `attributes.power.${suffix}`, {
@@ -35,7 +35,7 @@ test("mantém metadados de atributo como campos virtuais", () => {
 });
 
 test("resolve campos de recurso conforme a estrutura física disponível", () => {
-  const alias = { key: "resources.energy", type: "resource", targetPath: "resources.pe" };
+  const alias = { key: "resources.energy", targetPath: "resources.pe" };
   const actor = { system: { resources: { pe: { value: 9, max: 12 } } } };
   const options = { aliases: [alias], normalizePropertyPath: normalize, getPath };
   assert.equal(resolveActorAliasPath(actor, "resources.energy.value", options).path, "resources.pe.value");
@@ -47,7 +47,7 @@ test("resolve campos de recurso conforme a estrutura física disponível", () =>
 });
 
 test("resolve chaves legadas preservadas e retorna o sufixo correto", () => {
-  const alias = { key: "attributes.power", legacyKeys: ["attribute.might"], type: "attribute", targetPath: "attributes.for" };
+  const alias = { key: "attributes.power", legacyKeys: ["attribute.might"], targetPath: "attributes.for" };
   const result = resolveActorAliasPath({ system: { attributes: { for: { value: 5 } } } }, "attribute.might.value", {
     aliases: [alias], normalizePropertyPath: normalize, getPath
   });
@@ -57,7 +57,7 @@ test("resolve chaves legadas preservadas e retorna o sufixo correto", () => {
 });
 
 test("aliases personalizados sem destino físico mantêm a resolução virtual", () => {
-  const alias = { key: "custom.enabled", type: "boolean", targetPath: "" };
+  const alias = { key: "custom.enabled", targetPath: "" };
   const result = resolveActorAliasPath({}, "custom.enabled", {
     aliases: [alias], normalizePropertyPath: normalize, getPath
   });
@@ -68,7 +68,7 @@ test("aliases personalizados sem destino físico mantêm a resolução virtual",
 
 test("não encontra aliases quando o caminho não corresponde", () => {
   const result = resolveActorAliasPath({}, "resources.pm.value", {
-    aliases: [{ key: "resources.pe", type: "resource" }],
+    aliases: [{ key: "resources.pe" }],
     normalizePropertyPath: normalize, getPath
   });
   assert.deepEqual(result, { path: "resources.pm.value", alias: null, suffix: "" });
@@ -83,7 +83,6 @@ test("normaliza também chaves legadas singulares antes de comparar aliases", ()
   const alias = {
     key: "attributes.power",
     legacyKeys: ["attribute.might"],
-    type: "attribute",
     targetPath: "attributes.for"
   };
   const result = resolveActorAliasPath(
