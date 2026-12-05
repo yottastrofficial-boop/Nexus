@@ -1287,6 +1287,14 @@ for (const panel of ["settings", "style", "component", "layers", "aliases", "beh
   assert.ok(template.includes(`data-tool-panel="${panel}"`), `The inline drawer must contain the ${panel} panel`);
 }
 assert.ok(sheetCode.includes("_mountFloatingUI") && sheetCode.includes("NexusPanelWindow"), "Painéis devem abrir em janelas flutuantes independentes");
+// As barras são portais irmãos da janela, não colunas/painéis internos do editor.
+// A barra direita recebe somente a navegação de layouts; a esquerda abre ferramentas.
+assert.match(sheet, /portal\.className = "nexus-floating-ui"[\s\S]*?document\.body\.appendChild\(portal\)/, "As barras flutuantes devem ser montadas fora da janela principal");
+assert.match(sheet, /const left = portal\.querySelector\("\.nexus-floating-left"\)/, "A barra de ferramentas deve pertencer ao portal externo");
+assert.match(sheet, /const right = portal\.querySelector\("\.nexus-floating-right"\)/, "A navegação de layouts deve pertencer ao portal externo");
+assert.match(sheet, /floatingTabs\?\.append\(tabs\)/, "As abas de layout devem ser movidas para a barra direita independente");
+assert.match(css, /\.nexus-floating-ui\s*\{[^}]*position:\s*fixed/s, "O portal das barras deve permanecer independente do fluxo da janela");
+assert.match(css, /\.nexus-floating-left,\s*\.nexus-floating-right\s*\{[^}]*position:\s*fixed/s, "Cada barra deve ter posicionamento flutuante próprio");
 assert.match(libraryApplication, /position: \{ width: 900, height: 600 \}/, "A Biblioteca Universal deve manter uma janela independente dimensionada para o Explorer");
 assert.ok(template.includes('data-appearance-panel="settings" title="Configurações do editor" aria-label="Configurações do editor"><i class="fa-solid fa-gear"'), "Configurações deve ter ícone próprio");
 assert.ok(template.includes('data-appearance-panel="component" title="Propriedades" aria-label="Propriedades"><i class="fa-solid fa-sliders"'), "Propriedades deve usar o ícone de controles");
