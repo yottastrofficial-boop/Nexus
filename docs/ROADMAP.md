@@ -1,3 +1,11 @@
+## NEXUS 1.0.0.189 — código integrado; publicação em preparação
+
+- As PRs #172, #173 e #174 estão integradas à `main`.
+- `system.json` declara 1.0.0.189 e aponta para o pacote correspondente.
+- `manifest.json` permanece na versão estável até o workflow confirmar a release e o asset `nexus.zip`.
+- CI e pacote automatizado devem passar novamente no commit de publicação.
+- A validação Playwright e visual no Foundry VTT 14.360 permanece manual; o checkpoint funcional segue em 1.0.0.70.
+
 ## Workspace da ficha — registro central e ciclo de abertura (integrado na main)
 
 - PR #172 integrada: `1cc20e5d6d6afd2b6e817e6cba904ddeec3f5e19`.
