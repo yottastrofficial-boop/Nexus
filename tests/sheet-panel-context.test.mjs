@@ -39,5 +39,7 @@ assert.match(canvasInteractions, /hasOpenSheetEditorPanel\(sheet\)/,
   "Canvas keyboard and token-deletion guards must use the live floating-panel registry");
 assert.match(canvasInteractions, /isTargetInsideSheetPanel\(sheet, event\.target\)/,
   "Keyboard handling must recognize focus inside reparented ApplicationV2 panels");
+assert.match(canvasInteractions, /const insidePanel = [^;]*isTargetInsideSheetPanel\(sheet, event\.target\)/,
+  "Pointer interactions inside floating panels must not be treated as clicks outside the sheet");
 assert.doesNotMatch(canvasInteractions, /data-tool-panel="component"\.active, \[data-tool-panel="behavior"\]\.active/,
   "Panel state must not be inferred from the sheet DOM after content is reparented");
