@@ -8,6 +8,7 @@ const panelWindow = read("../scripts/sheets/panel-window.js");
 const registry = read("../scripts/sheets/sheet-tool-registry.js");
 const context = read("../scripts/sheets/sheet-panel-context.js");
 const css = read("../styles/nexus-floating-panels.css");
+const listeners = read("../scripts/sheets/actor-sheet-listeners.js");
 
 assert.doesNotMatch(sheet, /createSheetInspectorWorkspace/,
   "Propriedades, Camadas e Comportamento must not be wrapped in a shared tab container.");
@@ -38,4 +39,10 @@ assert.match(css, /min-width: 400px/);
 assert.match(css, /min-height: 600px/);
 assert.match(css, /data-nexus-panel-key="layers"/);
 assert.match(css, /data-nexus-panel-key="behavior"/);
+const bindHandlersAt = listeners.indexOf('for (const root of currentRoot?.querySelectorAll?.(".nexus-behavior-editor, .nexus-component-inspector")');
+const mountFloatingUiAt = listeners.indexOf("sheet._mountFloatingUI(html)");
+assert.ok(bindHandlersAt >= 0 && mountFloatingUiAt > bindHandlersAt,
+  "Behavior action handlers must be attached before the original panel roots are reparented.");
+assert.match(listeners, /button\.dataset\.interactionAction\);/,
+  "The behavior action listener must dispatch the selected flow command.");
 console.log("Independent sheet panels and 400x600 geometry contracts passed.");
