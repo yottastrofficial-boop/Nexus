@@ -86,18 +86,22 @@ export function createActorPropertyService({
         }
         await writePropertyExpression(actor, normalized, value == null ? null : String(value));
       } else {
-        if (binding.readOnly || binding.virtual || aliasInfo.suffix === "percentage") {
+        if (binding.readOnly || (binding.virtual && !binding.sourcePath) || aliasInfo.suffix === "percentage") {
           throw new Error("Esta propriedade é calculada ou somente de leitura.");
         }
         if (aliasInfo.alias && !aliasInfo.path) {
           const customData = clone(getCustomData(actor) ?? {});
-          const suffix = aliasInfo.suffix === "exib" ? "exibicao" : aliasInfo.suffix;
+          const storedRoot = String(aliasInfo.alias.key).split(".").reduce((current, part) => current?.[part], customData);
+          const defaultSuffix = storedRoot && typeof storedRoot === "object" && Object.hasOwn(storedRoot, "value") ? "value" : "";
+          const suffix = aliasInfo.suffix === "exib" ? "exibicao" : (aliasInfo.suffix || defaultSuffix);
           const target = [aliasInfo.alias.key, suffix].filter(Boolean).join(".");
           setPath(customData, target, value);
           await actor.setFlag("nexus", "customData", customData);
         } else {
-          const target = String(aliasInfo.path || binding.sourcePath || binding.path || normalized)
-            .replace(/^system\./, "");
+          const resolvedTarget = aliasInfo.alias
+            ? aliasInfo.path
+            : (binding.sourcePath || binding.path || normalized);
+          const target = String(resolvedTarget).replace(/^system\./, "");
           if (!SAFE_PATH.test(target) || target.split(".").some(part => BLOCKED.has(part))) {
             throw new TypeError("Destino físico de propriedade inválido.");
           }
