@@ -552,7 +552,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         currentValue,
         maxValue,
         hasMaxValue: maxValue !== "",
-        isResource: item.category === "resources" && maxValue !== "",
+        isResource: item.category === "resources" && item.targetPath.endsWith(".value") && maxValue !== "",
         valueKind: typeof currentValue,
         isAttribute: item.category === "attributes",
         checkbonus: getPath(customAliasData, `${item.key}.checkbonus`) ?? "",
