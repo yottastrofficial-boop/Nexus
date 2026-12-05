@@ -1,3 +1,9 @@
+## Preparação de publicação 1.0.0.188 — correção do Editor de Comportamentos
+
+A PR #171 foi integrada à `main` pelo commit `8463450aa13c9f3b88ba00b7405dc6dd2dd24799`. O `system.json` foi preparado para 1.0.0.188 e o CHANGELOG/README registram a alteração. O workflow oficial deve validar e empacotar a versão, publicar a release e sincronizar `manifest.json` somente depois de confirmar o asset `nexus.zip`.
+
+**Limite da validação:** a CI da PR e a validação/compilação do pacote pós-merge foram aprovadas, mas o teste funcional no Foundry VTT 14.360 ainda será feito pelo responsável do projeto. A publicação não representa aprovação manual nem promove o checkpoint funcional, que permanece em 1.0.0.70.
+
 ## Publicação 1.0.0.187 — remaster estrutural da ficha autorizado
 
 A PR #170 foi integrada à `main` pelo commit `0ad8b20ae22a2b4601f484e35d4c6d8d9113bdc1`, após autorização explícita do responsável pelo projeto. A versão 1.0.0.187 contém a remoção da ativação duplicada do Canvas e a proteção do lifecycle de renderizações assíncronas.
