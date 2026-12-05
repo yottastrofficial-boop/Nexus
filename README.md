@@ -1,6 +1,6 @@
 # NEXUS RPG
 
-**Versão de desenvolvimento: 1.0.0.189.** Esta atualização reúne a modernização do Inspector e do Canvas, o registro central das ferramentas do Workspace e a proteção do ciclo de abertura das janelas flutuantes. O manifesto de instalação é sincronizado pelo workflow oficial somente depois da validação automatizada, da construção do pacote e da confirmação do asset `nexus.zip`.
+**Versão 1.0.0.189 (candidata de publicação) | Versão 1.0.0.188 (estável até a confirmação do novo pacote):** esta atualização reúne a modernização do Inspector e do Canvas, o registro central das ferramentas do Workspace e a proteção do ciclo de abertura das janelas flutuantes. O manifesto é sincronizado pelo workflow oficial somente depois da validação automatizada, da construção do pacote e da confirmação do asset `nexus.zip`.
 
 **Compatibilidade declarada:** Foundry VTT 14, build 360.
 
