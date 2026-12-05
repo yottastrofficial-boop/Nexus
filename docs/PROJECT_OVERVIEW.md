@@ -1,3 +1,7 @@
+## Redesign dos sete painéis — 1.0.0.191
+
+A PR #178 foi integrada à `main` pelo commit `cc83cf0d8c08ac3213b05b1af0a88aca58a76ee8`. Os seis painéis de ferramentas receberam uma apresentação visual reconstruída e uma geometria interna que respeita as janelas externas de 400×600 px. A Biblioteca Universal continua como aplicação independente de 900×600 px, com identidade visual harmonizada. IDs, atributos `data-*`, eventos, seleção, serviços, dados e persistência foram preservados. CI, contratos automatizados e empacotamento foram aprovados. Por decisão de escopo, Playwright não foi utilizado; a validação visual/funcional dentro do Foundry VTT 14.360 não foi realizada. O checkpoint funcional confirmado permanece em 1.0.0.70.
+
 ## Painéis independentes e editor de Comportamento — 1.0.0.190
 
 A PR #176 foi integrada à `main` pelo commit `e1cf8d29f503c9be385780c4edfcbd04e1d6df49`. Propriedades, Camadas e Comportamento voltam a operar em janelas ApplicationV2 independentes, com geometria padrão de 400×600 px, posicionamento lado a lado quando há espaço e cascata em telas menores. O editor de Comportamento resolve a raiz correta após o reparenting, e os testes automatizados cobrem o ciclo de fluxos, persistência e contraste dos 12 temas. A publicação 1.0.0.190 foi autorizada com a validação Playwright no Foundry VTT 14.360 ainda pendente; isso não promove o checkpoint funcional, que permanece em 1.0.0.70.
