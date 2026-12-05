@@ -8,8 +8,10 @@ const sheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", im
 const libraryTemplate = readFileSync(new URL("../templates/library/library.hbs", import.meta.url), "utf8");
 const libraryApplication = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
 
-assert.equal(manifest.styles.at(-1), "styles/nexus-design-system.css",
-  "The global design system must load after legacy and library styles.");
+assert.equal(manifest.styles.at(-1), "styles/nexus-floating-panels.css",
+  "The unified floating-panel layer must load last, after the Design System.");
+assert.ok(manifest.styles.indexOf("styles/nexus-design-system.css") < manifest.styles.indexOf("styles/nexus-floating-panels.css"),
+  "The Design System tokens must load before the final floating-panel presentation layer.");
 assert.doesNotMatch(designSystem, /backdrop-filter:\s*blur/i,
   "The minimalist Design System must not apply a glass effect to interface surfaces.");
 assert.match(designSystem, /text-shadow:\s*none\s*!important/,
