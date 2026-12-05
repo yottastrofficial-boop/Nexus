@@ -12,29 +12,34 @@ const designSystem = read("../styles/nexus-design-system.css");
 const legacyStyles = read("../styles/nexus-v1.0.0.css");
 const universalStyles = read("../styles/nexus-universal-library.css");
 
-test("character-sheet tools open detached ApplicationV2 panels from floating rails", () => {
+test("editor panels remain independent while the old left navigation is removed", () => {
   assert.match(sheet, /_mountFloatingUI/);
   assert.match(sheet, /new NexusPanelWindow/);
   assert.match(sheet, /_nexusFloatingCleanup\?\.\(\{ preserveWindows: false \}\)/);
   assert.match(sheet, /this\._setSelection\?\.\(\$\(this\.element\), \[\]\)/);
   assert.match(sheet, /data-nexus-floating-for/);
-  assert.match(sheet, /data-floating-panel/);
+  assert.match(sheet, /const requestPanel = async key =>/);
+  assert.match(sheet, /this\._openFloatingPanel = requestPanel/);
+  assert.doesNotMatch(sheet, /data-floating-panel|SHEET_TOOL_RAIL_MARKUP|nexus-floating-left/);
   assert.match(listeners, /sheet\._mountFloatingUI\(html\)/);
-    assert.doesNotMatch(listeners, /_openInlineEditorPanel/);
+  assert.doesNotMatch(listeners, /_openInlineEditorPanel/);
   assert.doesNotMatch(canvas, /data-nexus-floating-for|data-floating-panel|nexus-floating/);
   for (const panel of ["settings", "style", "component", "layers", "aliases", "behavior"]) {
-    assert.match(template, new RegExp(`data-appearance-panel="${panel}"`));
     assert.match(template, new RegExp(`data-tool-panel="${panel}"`));
   }
   assert.match(template, /class="nexus-sidebar nexus-sidebar-left"/);
+  assert.match(template, /class="nexus-appearance-drawer"/);
+  assert.doesNotMatch(template, /nexus-appearance-rail|data-appearance-panel/);
   assert.doesNotMatch(template, /class="nexus-sidebar nexus-sidebar-right"/,
-    "Layout buttons must no longer live inside a sheet sidebar panel.");
+    "Layout buttons must remain outside the old sheet sidebar.");
   assert.match(template, /class="nexus-layout-tabs-source" hidden/);
-  assert.doesNotMatch(template, /data-open-nexus-library|nexus-open-library/);
+  assert.match(sheet, /class="nexus-floating-right"/);
+  assert.match(sheet, /class="nexus-floating-library"/);
+  assert.match(sheet, /class="nexus-floating-tabs"/);
+  assert.match(sheet, /data-floating-new-layout/);
   assert.match(sheet, /floatingTabs\?\.append\(tabs\)/);
   assert.match(legacyStyles, /\.nexus-floating-right\s*\{[\s\S]*?background:transparent !important; box-shadow:none !important;/);
   assert.doesNotMatch(designSystem, /nexus-floating/);
-  assert.match(legacyStyles, /\.nexus-floating-left/);
   assert.match(legacyStyles, /\.nexus-panel-window/);
   assert.doesNotMatch(legacyStyles, /v0\.5 — barras flutuantes externas/);
   assert.match(legacyStyles, /\.nexus-group-surface \{ min-width:0; min-height:0;/,
@@ -54,9 +59,10 @@ test("native Foundry chrome receives global typography without replacing icon fo
   assert.doesNotMatch(universalStyles, /#sidebar \.tab\.sidebar-tab\.nexus-themed-application\.active/);
 });
 
-test("floating right rail is a body portal with independent controls and no legacy panel chrome", () => {
+test("right rail remains a separate body portal with unchanged page controls", () => {
   assert.match(sheet, /document\.body\.appendChild\(portal\)/);
   assert.match(sheet, /floatingTabs\?\.append\(tabs\)/);
+  assert.match(sheet, /data-floating-new-layout/);
   const canonicalRail = legacyStyles.slice(legacyStyles.indexOf("NEXUS 1.0.0.117 — rails independentes"));
   assert.match(canonicalRail, /\.nexus-floating-ui \.nexus-floating-right[\s\S]*?background:transparent !important; box-shadow:none !important; backdrop-filter:none !important;/);
   assert.match(canonicalRail, /\.nexus-floating-ui \.nexus-floating-tabs \.nexus-layout-tab[\s\S]*?height:34px !important/);
