@@ -3491,7 +3491,15 @@ export class NexusActorSheet extends NexusActorSheetBase {
         organizationPanel,
         behaviorPanel,
         activeTab: this._activeInspectorTab ?? "component",
-        idPrefix: `nexus-inspector-${this.id}`
+        idPrefix: `nexus-inspector-${this.id}`,
+        onChange: activeTab => {
+          this._activeInspectorTab = activeTab;
+          if (this._activePanelWindowKey === "component") {
+            portal.querySelectorAll("[data-floating-panel]").forEach(button => {
+              button.classList.toggle("active", button.dataset.floatingPanel === activeTab);
+            });
+          }
+        }
       });
       panels.set("component", inspectorWorkspace.element);
       panels.set("layers", inspectorWorkspace.element);
