@@ -174,8 +174,9 @@ export function createActorAliasDefaultValue(alias, label = alias?.label ?? "") 
 /** Prepare a copied alias definition with a fresh identity and custom storage. */
 export function createActorAliasCopyDefinition(source, key, id) {
   if (!source || typeof source !== "object" || !isSafeActorAliasKey(key) || !id) return null;
+  const { type: _legacyType, ...safeSource } = source;
   return {
-    ...source,
+    ...safeSource,
     id,
     key,
     label: `${String(source.label ?? "")} (cópia)`.slice(0, 48),
