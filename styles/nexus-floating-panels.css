@@ -58,6 +58,15 @@ html.nexus-design-system .nexus-panel-window .nexus-tool-panel label {
   display: flex; flex-direction: column; gap: 5px; min-width: 0; margin: 0;
   color: var(--nexus-panel-muted, #aab8ca); font-size: 10px; font-weight: 650;
 }
+html.nexus-design-system .nexus-panel-window .nexus-tool-panel label:has(> input[type="checkbox"]),
+html.nexus-design-system .nexus-panel-window .nexus-tool-panel label:has(> input[type="radio"]),
+html.nexus-design-system .nexus-panel-window .nexus-tool-panel label.nexus-check {
+  flex-direction: row; align-items: center; gap: 8px;
+}
+html.nexus-design-system .nexus-panel-window .nexus-tool-panel input[type="checkbox"],
+html.nexus-design-system .nexus-panel-window .nexus-tool-panel input[type="radio"] {
+  flex: 0 0 auto; accent-color: var(--nexus-highlight-color, #78b7e8);
+}
 html.nexus-design-system .nexus-panel-window .nexus-tool-panel :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) {
   width: 100%; min-width: 0; min-height: 34px; padding: 7px 9px;
   border: 1px solid var(--nexus-panel-border, #40546b); border-radius: 6px;
