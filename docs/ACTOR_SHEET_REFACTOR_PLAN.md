@@ -180,16 +180,19 @@ Branch: `refactor/actor-sheet-inspector-renderer-2026-12-05`.
 - Sincronizar a aba ativa com o estado da ficha e com o destaque do botão lateral, inclusive após re-renderização.
 - Permitir navegação por teclado (setas, Home e End) e relacionar abas/painéis por ARIA.
 - Adicionar testes do renderizador, da navegação por abas e dos contratos do pacote.
+- Corrigir a leitura do estado dos painéis no Canvas: os editores movidos para janelas ApplicationV2 não podem ser detectados consultando apenas o DOM original da ficha.
+- Centralizar a verificação de painéis abertos e de foco dentro das janelas flutuantes em `sheet-panel-context.js`, usada pelos atalhos e pela proteção de exclusão de tokens.
 
 A extração e a consolidação não alteram IDs, flags, layouts persistidos, permissões, API pública ou o formato dos Actors. Os demais painéis continuam independentes nesta etapa; a Biblioteca Universal permanece uma aplicação ampla própria.
 
 ### Próximas etapas de grande porte
 
 1. **Validação manual do Inspector:** testar Propriedades, Organização e Comportamento na mesma janela, alternar abas por mouse/teclado, selecionar componentes e grupos, fechar/reabrir e confirmar persistência.
-2. **Workspace e painéis restantes:** avaliar a consolidação de Aparência, Configurações e Estrutura de dados por intenção, mantendo a Biblioteca Universal independente e sem remover ferramentas antes da paridade.
-3. **Canvas:** revisar estados de seleção, contraste, menus contextuais, geometria, snap, guias e operações de grupos.
-4. **Design System:** conferir propagação de temas entre ficha, Canvas, Inspector e janelas flutuantes; remover regras antigas somente após comparação visual.
-5. **Ciclo de vida:** validar abertura, fechamento, reabertura, múltiplas fichas e concorrência de janelas.
-6. **Validação final:** testes automatizados, pacote, instalação limpa, atualização sobre dados existentes e sessão real do Foundry VTT 14.360.
+2. **Validação manual de atalhos:** com Inspector aberto e focado, testar Delete/Backspace em campos, botões e Canvas; confirmar que tokens da cena não são excluídos indevidamente e que componentes selecionados só são removidos quando o Canvas está em foco.
+3. **Workspace e painéis restantes:** avaliar a consolidação de Aparência, Configurações e Estrutura de dados por intenção, mantendo a Biblioteca Universal independente e sem remover ferramentas antes da paridade.
+4. **Canvas:** revisar estados de seleção, contraste, menus contextuais, geometria, snap, guias e operações de grupos.
+5. **Design System:** conferir propagação de temas entre ficha, Canvas, Inspector e janelas flutuantes; remover regras antigas somente após comparação visual.
+6. **Ciclo de vida:** validar abertura, fechamento, reabertura, múltiplas fichas e concorrência de janelas.
+7. **Validação final:** testes automatizados, pacote, instalação limpa, atualização sobre dados existentes e sessão real do Foundry VTT 14.360.
 
 A validação automatizada e a validação manual no Foundry continuam sendo gates separados.
