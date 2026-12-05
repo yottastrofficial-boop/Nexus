@@ -92,7 +92,9 @@ export function activateActorPropertyValueListeners(sheet, inspectorNamespace, i
         const valueKind = kind;
         if (resolvedPath.readOnly) {
           if (String(value ?? "").trim() === "" && typeof existingExpression === "string") {
-            await writePropertyExpression(sheet.actor, path, null);
+            const propertyService = globalThis.game?.nexus?.properties;
+            if (propertyService?.write) await propertyService.write(sheet.actor, path, null, { expression: true });
+            else await writePropertyExpression(sheet.actor, path, null);
             sheet._refreshBoundComponentsSafely();
             return;
           }
