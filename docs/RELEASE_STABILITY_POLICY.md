@@ -1,8 +1,15 @@
-## Preparação de publicação 1.0.0.191 — redesign dos sete painéis
+## Publicação 1.0.0.191 — redesign dos sete painéis
 
-A PR #178 foi integrada à `main` pelo commit `cc83cf0d8c08ac3213b05b1af0a88aca58a76ee8`. A atualização reconstrói a apresentação dos seis painéis de ferramentas, corrige a geometria interna para respeitar 400×600 px e harmoniza a Biblioteca Universal independente, que permanece em 900×600 px. A versão em preparação é 1.0.0.191; a publicação estável e a sincronização de `manifest.json` devem ocorrer exclusivamente pelo workflow oficial, após validação automatizada, construção do ZIP, publicação da release e confirmação do asset `nexus.zip`.
+A PR #178 foi integrada à `main` pelo commit `cc83cf0d8c08ac3213b05b1af0a88aca58a76ee8`. A preparação da versão 1.0.0.191 foi integrada pelas PRs #179 e #180. A release `v1.0.0.191` foi publicada pelo workflow oficial, o asset `nexus.zip` foi confirmado e `system.json` e `manifest.json` foram sincronizados para 1.0.0.191.
 
-**Limite da validação e autorização:** os workflows automatizados pós-merge, os contratos de teste, a validação do pacote e a construção do ZIP foram aprovados. Por decisão expressa do responsável pelo projeto, Playwright não foi utilizado e não integra os critérios de conclusão desta entrega. Não houve validação visual ou funcional em uma sessão real do Foundry VTT 14.360. A autorização para publicar não representa validação no cliente, não promove o checkpoint funcional e não altera o último checkpoint confirmado, que permanece em 1.0.0.70.
+- Release: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.191
+- Pacote: https://github.com/yottastrofficial-boop/Nexus/releases/download/v1.0.0.191/nexus.zip
+- SHA-256: `7320eedb247d8518dc3971f4f9bd2d50d3e448c0bbbe5fe1bee15f4ace4d3187`
+- Workflows: Validate NEXUS [3969](https://github.com/yottastrofficial-boop/Nexus/actions/runs/47582576856) e Validate and Release [5780](https://github.com/yottastrofficial-boop/Nexus/actions/runs/47582576820), ambos concluídos com sucesso.
+
+A atualização reconstrói a apresentação dos seis painéis de ferramentas, respeita as dimensões externas de 400×600 px e harmoniza a Biblioteca Universal independente, mantida em 900×600 px. IDs, atributos `data-*`, chaves, eventos, seleção, serviços, dados e persistência foram preservados.
+
+**Limite da validação:** Playwright não foi utilizado por decisão de escopo. Não houve validação visual ou funcional em uma sessão real do Foundry VTT 14.360. A publicação e a aprovação automatizada não promovem o checkpoint funcional, que permanece em 1.0.0.70.
 
 ## Preparação de publicação 1.0.0.190 — painéis independentes
 
