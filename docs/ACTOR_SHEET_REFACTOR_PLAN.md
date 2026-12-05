@@ -1,7 +1,7 @@
 # Plano de refatoração da ficha — estado do editor, temas e Biblioteca
 
-**Status:** implementação inicial em branch isolada; não integrada à `main` e não publicada no manifest.  
-**Base:** `main` após NEXUS 1.0.0.178.  
+**Status:** correções iniciais de seleção, temas e Biblioteca integradas à `main`; extração do renderizador do Inspector em desenvolvimento na branch `refactor/actor-sheet-inspector-renderer-2026-12-05`.  
+**Base histórica:** `main` após NEXUS 1.0.0.178. A etapa atual parte da `main` 1.0.0.188 (5 de dezembro de 2026).  
 **Referência histórica:** checkpoint 1.0.0.70 (`0282e4701d14f8eb2fb34145422e45f7a89c0565`), comparado também com 1.0.0.89 (`daf2927fc90dd0a8de8ad3bf22fbe5f80a9d7973`).  
 **Escopo:** ficha de personagem, Canvas, inspetores, temas/Design System e integração com Biblioteca Universal.
 
@@ -155,3 +155,38 @@ Implementado em `refactor/actor-sheet-editor-state-and-design-system`:
 - [ ] Validar manualmente no Foundry VTT 14.360.
 
 **A implementação está isolada nesta branch. Não houve merge para `main`, alteração de versão, atualização de `manifest.json` ou publicação.**
+
+
+## 8. Aditivo — estado atualizado em 5 de dezembro de 2026
+
+A descrição de status anterior foi preservada como histórico, mas não representa mais o estado atual da branch principal. A inspeção da `main` 1.0.0.188 confirmou que as seguintes correções já estão integradas:
+
+- O estado de seleção visual e o alvo do Inspector são mantidos separadamente por `sheet-interaction-state.js`.
+- `_setSelection()` preserva o alvo do Inspector somente enquanto o componente continuar existindo no layout ativo.
+- Os controles de tema são gerados por `nexus.themeChoices`, em vez de manter a antiga lista fixa no template.
+- A ficha sincroniza tokens visuais por `_syncScopedThemeSurfaces()`.
+- A barra flutuante encaminha a abertura da Biblioteca para `game.nexus.library.open()`.
+- Os controles de edição do Inspector resolvem o componente por um alvo estável e não devem inferir o primeiro item de uma seleção múltipla.
+
+### Etapa atual — extração do renderizador do Inspector
+
+Branch: `refactor/actor-sheet-inspector-renderer-2026-12-05`.
+
+- Extrair a projeção DOM do Inspector de `NexusActorSheet._setSelection()` para `scripts/sheets/sheet-inspector-renderer.js`.
+- Manter seleção, destaque do Canvas e estado canônico na classe/controlador atual.
+- Injetar explicitamente as dependências usadas pelo renderizador.
+- Preservar os contratos de propriedades, grupos, fórmulas, mídia, apresentação e editor de comportamento.
+- Adicionar teste de contrato para garantir que a extração não dependa de contexto implícito da classe.
+
+A extração é estrutural: não pretende alterar o modelo de dados, IDs, flags, layouts, temas, permissões ou o formato persistido. O objetivo é reduzir o acoplamento e permitir que o Inspector evolua sem ampliar a rotina central da ficha.
+
+### Próximas etapas de grande porte
+
+1. **Inspector e Organização:** formalizar o contexto de seleção única, múltipla seleção, grupo e ausência de seleção; consolidar Propriedades e Organização sem duplicar estado.
+2. **Workspace e painéis:** agrupar destinos por intenção, mantendo a Biblioteca como espaço amplo independente e preservando as barras laterais esquerda/direita.
+3. **Canvas:** revisar estados de seleção, contraste, menus contextuais, geometria, snap, guias e operações de grupos.
+4. **Design System:** conferir propagação de temas entre ficha, Canvas, Inspector e janelas flutuantes; remover regras antigas somente após comparação visual.
+5. **Ciclo de vida:** validar abertura, fechamento, reabertura, múltiplas fichas e concorrência de janelas.
+6. **Validação final:** testes automatizados, pacote, instalação limpa, atualização sobre dados existentes e sessão real do Foundry VTT 14.360.
+
+Nenhuma etapa deve remover os sete destinos atuais antes de comprovar paridade funcional. A validação automatizada e a validação manual no Foundry continuam sendo gates separados.
