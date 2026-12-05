@@ -129,7 +129,6 @@ const safeAliasKey = value => {
 };
 const actorPropertyDefinitions = createActorPropertyDefinitionProvider({
   rulebookDefinitions: NEXUS_RULEBOOK_PROPERTY_DEFINITIONS,
-  rulebookPaths: NEXUS_RULEBOOK_PROPERTY_PATHS,
   skills: NEXUS_SKILLS,
   attributes: NEXUS_ATTRIBUTES,
   collectPropertyPaths,
