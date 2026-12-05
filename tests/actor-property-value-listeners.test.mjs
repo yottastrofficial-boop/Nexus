@@ -41,6 +41,6 @@ test("o tratamento de falha permanece seguro quando a interface de notificaçõe
 
 test("o listener encaminha falhas da fila de gravação ao tratador visível", () => {
   const source = readFileSync(new URL("../scripts/sheets/actor-property-value-listeners.js", import.meta.url), "utf8");
-  assert.match(source, /\}\.catch\(reportActorPropertyWriteError\);/);
+  assert.match(source, /\}\)\.catch\(reportActorPropertyWriteError\);/);
   assert.doesNotMatch(source, /\}\.catch\(\(\)\s*=>\s*\{\}\);/);
 });
