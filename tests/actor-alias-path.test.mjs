@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolveActorAliasPath } from "../scripts/core/actor-aliases.js";
+import { resolveActorAliasPath, normalizeActorAliasDefinition, createActorAliasDefaultValue } from "../scripts/core/actor-aliases.js";
 import { normalizeNexusPropertyPath } from "../scripts/core/property-paths.js";
 
 const getPath = (root, path) => String(path ?? "").split(".").reduce((value, key) => value?.[key], root);
@@ -94,4 +94,18 @@ test("normaliza também chaves legadas singulares antes de comparar aliases", ()
   assert.equal(result.alias, alias);
   assert.equal(result.suffix, "value");
   assert.equal(result.path, "attributes.for.value");
+});
+
+test("alias não fixa tipo primitivo e aceita valores determinados em tempo de execução", () => {
+  const alias = normalizeActorAliasDefinition({
+    id: "dynamic",
+    category: "custom",
+    key: "custom.dynamic",
+    label: "Dinâmica",
+    type: "number"
+  }, () => "generated");
+
+  assert.equal("type" in alias, false);
+  assert.equal(createActorAliasDefaultValue(alias), null);
+  assert.equal(alias.category, "custom");
 });
