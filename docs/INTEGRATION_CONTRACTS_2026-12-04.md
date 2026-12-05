@@ -615,7 +615,7 @@ Operações expostas:
 
 A gravação de expressões é explícita: \`write(actor, path, expression, { expression: true })\`. A validação de caminhos bloqueia segmentos de protótipo, e a persistência permanece na fila serializada já existente. A fachada emite \`nexusPropertyUpdated\` após a conclusão bem-sucedida.
 
-O seletor de propriedades da ficha agora consulta o Read Model por meio de \`game.nexus.properties.read\`, mantendo fallback para a composição local caso a fachada ainda não esteja disponível durante a inicialização.
+O seletor de propriedades e o Inspector agora consultam/persistem pelo serviço público, mantendo fallback para a composição e os caminhos de gravação anteriores caso a fachada ainda não esteja disponível durante a inicialização. O Inspector mantém suas validações específicas de tipo, fórmulas, imagens e cores antes de delegar a persistência à API.
 
 ### Testes e validação
 
