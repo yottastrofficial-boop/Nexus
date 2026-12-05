@@ -1,20 +1,14 @@
 # NEXUS RPG
 
-Versão 1.0.0.185 está em revisão na branch `fix/ui-stability-1.0.0.185`. **Candidata em revisão:** 1.0.0.185, na branch `fix/ui-stability-1.0.0.185`. Esta candidata ainda não está publicada e não deve ser instalada pelo canal estável.
+**Versão distribuída:** 1.0.0.186. A versão foi integrada à `main`, passou pela validação automatizada e teve seu pacote publicado pelo workflow oficial.
 
-**Versão estável:** 1.0.0.184. Versão 1.0.0.184 é a versão estável publicada e disponível no manifesto. Release: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.184.
+**Compatibilidade declarada:** Foundry VTT 14, build 360.
 
-A 1.0.0.185 corrige a área de clique das abas da Biblioteca e restringe o estilo genérico de seleção a controles interativos. A integração depende da aprovação da CI e da validação visual/funcional no Foundry VTT 14.360.
+**Instalação e atualização:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. O workflow sincroniza o manifesto somente depois de validar o pacote e confirmar o asset `nexus.zip` na release correspondente.
 
-**Compatibilidade-alvo:** Foundry VTT 14, build 360.
+A versão 1.0.0.186 integra a modernização arquitetural da ficha: fachada pública `game.nexus.properties`, leitura centralizada, gravações serializadas, integração do seletor e Inspector e reatividade dos componentes. A CI e o empacotamento foram aprovados. **A validação visual e funcional em uma sessão real do Foundry VTT 14.360 ainda não foi executada nesta atualização**; a publicação não representa aprovação desse teste.
 
-**Instalação estável:** use o manifesto em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. Ele permanece no canal estável até que a candidata passe por todos os gates de validação e seja publicada pelo workflow oficial.
-
-O **NEXUS** é um projeto de RPG que também busca oferecer uma experiência flexível de criação e utilização de fichas. Este repositório contém a implementação do sistema para **Foundry VTT**, com foco atual em uma ficha Canvas modular, componentes configuráveis e uma biblioteca de elementos.
-
-**Distribuição:** o manifesto original `manifest.json` é a única fonte de instalação e atualização. O workflow só o atualiza depois de validar o pacote e confirmar o `nexus.zip` na release correspondente. A validação funcional e visual no Foundry VTT 14 build 360 continua pendente; o último checkpoint funcional confirmado permanece na 1.0.0.70.
-
-**Revisão estrutural:** a 1.0.0.125 introduz um registro de serviços compartilhados, contratos de eventos desacoplados e guardrails de integridade do grafo de módulos. A migração do restante do sistema continuará por etapas para preservar dados e compatibilidade.
+O último checkpoint funcional confirmado no cliente Foundry permanece em 1.0.0.70. Consulte [Política de versões e estabilidade](docs/RELEASE_STABILITY_POLICY.md), [Visão do projeto](docs/PROJECT_OVERVIEW.md) e [Roadmap](docs/ROADMAP.md) para distinguir publicação do pacote e validação funcional.
 
 ## Visão geral
 
