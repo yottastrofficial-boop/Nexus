@@ -2,6 +2,8 @@
 
 **Versão distribuída:** 1.0.0.186. A versão foi integrada à `main`, passou pela validação automatizada e teve seu pacote publicado pelo workflow oficial.
 
+A versão estável anterior foi a **Versão 1.0.0.185**; ela foi substituída pela 1.0.0.186 após a confirmação do novo pacote e a sincronização do manifesto.
+
 **Compatibilidade declarada:** Foundry VTT 14, build 360.
 
 **Instalação e atualização:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. O workflow sincroniza o manifesto somente depois de validar o pacote e confirmar o asset `nexus.zip` na release correspondente.
@@ -40,7 +42,7 @@ A existência de infraestrutura não significa que todos os editores, executores
 | Requisito | Versão |
 |---|---|
 | Foundry Virtual Tabletop | V14 |
-| Base publicada | 1.0.0.181 |
+| Base publicada | 1.0.0.186 |
 | Idioma incluído | Português (Brasil) |
 
 A compatibilidade declarada em `system.json` é Foundry VTT 14, build 360. A base publicada 1.0.0.123 inclui a estrutura hierárquica da Biblioteca, menus contextuais, criação universal de recursos e previews padronizados. A candidata 1.0.0.125 acrescenta contratos de serviços e módulos. A validação visual e funcional no cliente Foundry VTT 14 build 360 continua pendente. Não presuma compatibilidade com versões anteriores ou posteriores sem validação específica.
