@@ -174,18 +174,19 @@ Branch: `refactor/actor-sheet-inspector-renderer-2026-12-05`.
 
 - Extrair a projeção DOM do Inspector de `NexusActorSheet._setSelection()` para `scripts/sheets/sheet-inspector-renderer.js`.
 - Manter seleção, destaque do Canvas e estado canônico na classe/controlador atual, com dependências explícitas no renderizador.
-- Reunir Propriedades e Organização em uma única janela ApplicationV2 contextual, com abas internas acessíveis.
-- Preservar os dois painéis originais como conteúdo; a mudança altera o contêiner e a navegação, não os modelos de dados ou seus listeners.
+- Reunir Propriedades, Organização e Comportamento em uma única janela ApplicationV2 contextual, com três abas internas acessíveis.
+- Preservar os três painéis originais como conteúdo; a mudança altera o contêiner e a navegação, não os modelos de dados ou seus listeners.
 - Fazer os botões das barras laterais abrirem a mesma janela e selecionarem a aba correspondente.
-- Preservar a aba ativa durante a re-renderização da ficha.
+- Sincronizar a aba ativa com o estado da ficha e com o destaque do botão lateral, inclusive após re-renderização.
+- Permitir navegação por teclado (setas, Home e End) e relacionar abas/painéis por ARIA.
 - Adicionar testes do renderizador, da navegação por abas e dos contratos do pacote.
 
 A extração e a consolidação não alteram IDs, flags, layouts persistidos, permissões, API pública ou o formato dos Actors. Os demais painéis continuam independentes nesta etapa; a Biblioteca Universal permanece uma aplicação ampla própria.
 
 ### Próximas etapas de grande porte
 
-1. **Validação manual do Inspector:** testar Propriedades e Organização na mesma janela, alternar abas, selecionar componentes e grupos, fechar/reabrir e confirmar persistência.
-2. **Workspace e painéis restantes:** avaliar a consolidação de Aparência, Configurações, Estrutura de dados e Comportamento por intenção, sem remover ferramentas antes da paridade.
+1. **Validação manual do Inspector:** testar Propriedades, Organização e Comportamento na mesma janela, alternar abas por mouse/teclado, selecionar componentes e grupos, fechar/reabrir e confirmar persistência.
+2. **Workspace e painéis restantes:** avaliar a consolidação de Aparência, Configurações e Estrutura de dados por intenção, mantendo a Biblioteca Universal independente e sem remover ferramentas antes da paridade.
 3. **Canvas:** revisar estados de seleção, contraste, menus contextuais, geometria, snap, guias e operações de grupos.
 4. **Design System:** conferir propagação de temas entre ficha, Canvas, Inspector e janelas flutuantes; remover regras antigas somente após comparação visual.
 5. **Ciclo de vida:** validar abertura, fechamento, reabertura, múltiplas fichas e concorrência de janelas.
