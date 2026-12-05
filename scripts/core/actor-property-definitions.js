@@ -29,7 +29,6 @@ export function createActorPropertyDefinitionProvider({
       label: definition.label,
       exib: definition.exib ?? "",
       category: definition.category ?? "general",
-      type: definition.type === "number" ? "number" : definition.type === "boolean" ? "boolean" : "text",
       key: definition.path,
       targetPath: definition.path
     }));
@@ -96,7 +95,6 @@ export function createActorPropertyDefinitionProvider({
       if (raw === undefined || raw === null || typeof raw === "object") continue;
       const id = `system.${path}`;
       const override = byId.get(id) ?? {};
-      const type = typeof raw === "number" ? "number" : typeof raw === "boolean" ? "boolean" : "text";
       const label = path.split(".").map(part => part.replace(/[-_]/g, " ")).join(" · ");
       // Keep origin:"native" for compatibility with the existing registry
       // contract; category:"external" identifies paths discovered in Actor.system.
@@ -104,7 +102,6 @@ export function createActorPropertyDefinitionProvider({
         id,
         label: String(override.label ?? label).slice(0, 48),
         category: "external",
-        type,
         key: safeAliasKey(override.key ?? path) || path,
         targetPath: path,
         defaultKey: path,
