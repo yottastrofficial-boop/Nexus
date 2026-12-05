@@ -17,7 +17,8 @@ export function activateActorPropertyValueListeners(sheet, inspectorNamespace, i
     getFoundryDefaultTokenImage,
     resolveAliasPath,
     clone,
-    getCustomAliasData
+    getCustomAliasData,
+    getActorAliasCustomValue
   } = dependencies;
 
       $(document).on(`input${inspectorNamespace}`, "[data-property-value]", event => {
@@ -135,8 +136,12 @@ export function activateActorPropertyValueListeners(sheet, inspectorNamespace, i
           // Aliases personalizados e metadados permanecem em flags.nexus.customData.
           const aliasInfo = resolveAliasPath(sheet.actor, path);
           const suffix = aliasInfo.suffix === "exib" ? "exibicao" : aliasInfo.suffix;
-          const customPath = [resolvedPath.alias.key, suffix || (["attribute", "resource"].includes(resolvedPath.alias.type) ? "value" : "")].filter(Boolean).join(".");
           const customData = clone(getCustomAliasData(sheet.actor));
+          const storedRoot = getActorAliasCustomValue(customData, resolvedPath.alias);
+          const defaultSuffix = storedRoot && typeof storedRoot === "object" && Object.hasOwn(storedRoot, "value")
+            ? "value"
+            : "";
+          const customPath = [resolvedPath.alias.key, suffix || defaultSuffix].filter(Boolean).join(".");
           foundry.utils.setProperty(customData, customPath, value);
           await sheet.actor.setFlag("nexus", "customData", customData);
         }
