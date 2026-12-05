@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { hasOpenSheetEditorPanel, isTargetInsideSheetPanel } from "../scripts/sheets/sheet-panel-context.js";
 
 const target = {};
@@ -32,3 +33,11 @@ assert.equal(hasOpenSheetEditorPanel(sheet), false, "Closing the last editor win
 const legacySheet = { _openAppearancePanels: new Set(["behavior"]) };
 assert.equal(hasOpenSheetEditorPanel(legacySheet), true, "The helper must tolerate sheets without a window Map");
 console.log("Sheet floating-panel context tests passed.");
+
+const canvasInteractions = readFileSync(new URL("../scripts/sheets/canvas-interactions.js", import.meta.url), "utf8");
+assert.match(canvasInteractions, /hasOpenSheetEditorPanel\(sheet\)/,
+  "Canvas keyboard and token-deletion guards must use the live floating-panel registry");
+assert.match(canvasInteractions, /isTargetInsideSheetPanel\(sheet, event\.target\)/,
+  "Keyboard handling must recognize focus inside reparented ApplicationV2 panels");
+assert.doesNotMatch(canvasInteractions, /data-tool-panel="component"\.active, \[data-tool-panel="behavior"\]\.active/,
+  "Panel state must not be inferred from the sheet DOM after content is reparented");
