@@ -30,7 +30,7 @@ export function serializeActorPropertyWrite(actor, operation) {
   });
 }
 
-export async function writePropertyExpression(actor, path, expression) {
+export async function writePropertyExpression(actor, path, expression, options = {}) {
   if (!actor || typeof actor.setFlag !== "function") {
     throw new TypeError("Actor válido com suporte a setFlag é obrigatório.");
   }
@@ -56,5 +56,6 @@ export async function writePropertyExpression(actor, path, expression) {
 
   if (expression === null) delete parent[parts.at(-1)];
   else parent[parts.at(-1)] = String(expression).slice(0, 500);
-  await actor.setFlag("nexus", "propertyExpressions", current);
+  if (options && Object.keys(options).length) await actor.setFlag("nexus", "propertyExpressions", current, options);
+  else await actor.setFlag("nexus", "propertyExpressions", current);
 }
