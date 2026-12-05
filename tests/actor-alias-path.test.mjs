@@ -108,3 +108,11 @@ test("alias não fixa tipo primitivo e aceita valores determinados em tempo de e
   assert.equal(createActorAliasDefaultValue(alias), null);
   assert.equal(alias.category, "custom");
 });
+
+test("alias raiz aponta para value quando o destino recebe um objeto com value", () => {
+  const alias = { key: "custom.power", targetPath: "attributes.for" };
+  const actor = { system: { attributes: { for: { value: 8, name: "Força" } } } };
+  assert.equal(resolveActorAliasPath(actor, "custom.power", {
+    aliases: [alias], normalizePropertyPath: normalize, getPath
+  }).path, "attributes.for.value");
+});
