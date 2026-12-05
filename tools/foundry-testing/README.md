@@ -64,6 +64,7 @@ Os relatórios ficam em `playwright-report/`; traces, screenshots e vídeos de f
 2. Cria um Actor temporário do tipo `player-character`, abre sua ficha e verifica a estrutura principal.
 3. Remove o Actor temporário em um bloco `finally`, inclusive quando uma asserção falha.
 4. Captura erros de página; falhas atribuídas ao NEXUS reprovam o smoke test. Erros de outros módulos são anexados ao relatório para diagnóstico, sem reprovar automaticamente o NEXUS.
+5. Exercita o Inspector: solicitações repetidas de abertura, troca entre Propriedades/Organização/Comportamento, fechamento por Escape, reabertura e isolamento de janelas entre duas fichas.
 
 ## Diagnóstico do sidebar V14
 
@@ -84,6 +85,6 @@ Execute junto com a suíte usando `npm test`. O relatório HTML inclui os anexos
 - A sessão fica em `.auth/`, ignorada pelo Git. Não compartilhe esse diretório.
 - O teste cria e exclui somente o Actor temporário que ele próprio criou.
 - O harness não altera o código do sistema nem corrige dados existentes.
-- O smoke test não cobre ainda Canvas, Biblioteca, mídia, layouts, persistência ou concorrência. Esses cenários continuam pendentes e devem ser adicionados gradualmente.
+- O harness cobre agora o ciclo básico do Inspector e a concorrência entre fichas. Canvas (arraste, snap, guias e grupos), Biblioteca, mídia, layouts, persistência de dados existentes e temas ainda exigem cenários adicionais e/ou inspeção visual manual.
 
 Consulte também [a estratégia de testes](../../docs/TESTING.md).
