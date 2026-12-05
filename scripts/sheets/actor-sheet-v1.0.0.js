@@ -524,11 +524,18 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const currentValue = raw && typeof raw === "object" && Object.hasOwn(raw, "value")
         ? raw.value
         : raw ?? "";
+      const parentPath = item.targetPath.split(".").slice(0, -1).join(".");
+      const parent = getPath(this.actor.system ?? {}, parentPath);
+      const maxValue = parent && typeof parent === "object" && Object.hasOwn(parent, "max")
+        ? parent.max
+        : raw && typeof raw === "object" && Object.hasOwn(raw, "max") ? raw.max : "";
       return {
         ...item,
         shortKey: item.key.split(".").at(-1),
         currentValue,
-        maxValue: (() => { const parentPath = item.targetPath.split(".").slice(0, -1).join("."); const parent = getPath(this.actor.system ?? {}, parentPath); return parent && typeof parent === "object" && Object.hasOwn(parent, "max") ? parent.max : (raw && typeof raw === "object" && Object.hasOwn(raw, "max") ? raw.max : ""); })(),
+        maxValue,
+        hasMaxValue: maxValue !== "",
+        isResource: item.category === "resources" && maxValue !== "",
         valueKind: typeof currentValue,
         isAttribute: item.category === "attributes",
         checkbonus: getPath(customAliasData, `${item.key}.checkbonus`) ?? "",
