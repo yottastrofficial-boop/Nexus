@@ -9,6 +9,8 @@ const panelWindow = read("../scripts/sheets/panel-window.js");
 const registry = read("../scripts/sheets/sheet-tool-registry.js");
 const context = read("../scripts/sheets/sheet-panel-context.js");
 const css = read("../styles/nexus-floating-panels.css");
+const template = read("../templates/actors/actor-sheet.hbs");
+const libraryCss = read("../styles/nexus-universal-library.css");
 const listeners = read("../scripts/sheets/actor-sheet-listeners.js");
 
 const relativeLuminance = hex => {
@@ -52,8 +54,14 @@ assert.match(panelWindow, /\["component", "layers", "behavior"\]\.includes\(this
 assert.match(panelWindow, /this\.element\.dataset\.nexusPanelKey = this\.panelKey/);
 assert.match(context, /\["component", "layers", "behavior"\]/,
   "Canvas keyboard guards must recognize all independent editor windows.");
-assert.match(css, /min-width: 400px/);
-assert.match(css, /min-height: 600px/);
+assert.match(css, /min-width: 0 !important/,
+  "The panel root must not force a minimum width beyond the ApplicationV2 geometry.");
+assert.match(css, /min-height: 0 !important/,
+  "The panel root must not add its own 600px minimum below the window header.");
+assert.match(css, /max-height: calc\\(100vh - 16px\\)/,
+  "Panel windows must remain bounded by the available viewport height.");
+assert.doesNotMatch(css, /min-height:\\s*600px/,
+  "A 600px minimum on the panel root would make the outer window taller than requested.");
 assert.match(css, /font-size: 12px/, "Panel inputs must remain readable at the standardized window size.");
 assert.match(css, /font-size: 11px/, "Panel labels and buttons must use the improved minimum type scale.");
 assert.match(css, /var\(--nexus-panel-text/, "Panel text must inherit the active theme tokens.");
@@ -68,3 +76,21 @@ assert.ok(bindHandlersAt >= 0 && mountFloatingUiAt > bindHandlersAt,
 assert.match(listeners, /button\.dataset\.interactionAction\);/,
   "The behavior action listener must dispatch the selected flow command.");
 console.log("Independent sheet panels and 400x600 geometry contracts passed.");
+
+
+for (const [key, phrase] of [
+  ["style", "Personalize o tema, as cores e a tipografia da ficha."],
+  ["component", "Edite os dados, a apresentação e os detalhes do elemento selecionado."],
+  ["behavior", "Configure os fluxos, gatilhos, condições e ações deste componente."],
+  ["aliases", "Crie campos próprios ou personalize como os dados do sistema são apresentados."],
+  ["layers", "Organize a hierarquia, a ordem, a visibilidade e o bloqueio dos elementos."]
+]) {
+  const panelAt = template.indexOf(`data-tool-panel="${key}"`);
+  assert.ok(panelAt >= 0, `The ${key} panel must remain in the template.`);
+  assert.ok(template.slice(panelAt, panelAt + 500).includes(phrase),
+    `The ${key} panel must provide a clear contextual description.`);
+}
+assert.match(template, /Configurações do editor[\\s\\S]{0,180}Ajuste a grade/,
+  "Settings must explain the scope of its controls.");
+assert.match(libraryCss, /nexus-library-application[\\s\\S]{0,220}max-height: calc\\(100vh - 24px\\)/,
+  "The Universal Library must remain an independent, viewport-bounded application.");
