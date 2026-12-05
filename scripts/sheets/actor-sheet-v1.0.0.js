@@ -243,6 +243,9 @@ const resolveAliasPath = (actor, path) => resolveActorAliasPath(actor, path, {
   normalizePropertyPath: normalizeNexusPropertyPath,
   getPath
 });
+const getActorAliasRawValue = (actor, alias) => alias?.targetPath
+  ? getPath(actor?.system ?? {}, alias.targetPath)
+  : getActorAliasCustomValue(getCustomAliasData(actor), alias);
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const getFoundryDefaultTokenImage = actor => {
@@ -507,6 +510,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
         shortKey: alias.key.split(".").at(-1),
         value: current,
         scalarValue: alias.calculationMode === "formula" ? (resolveNexusBinding(this.actor, alias.key).value ?? "") : (sourceValue && typeof sourceValue === "object" ? "" : sourceValue ?? ""),
+        isAttribute: alias.category === "attributes" || alias.key.startsWith("attributes."),
+        isResource: alias.category === "resources" || alias.key.startsWith("resources."),
+        valueKind: typeof (current && typeof current === "object" && Object.hasOwn(current, "value") ? current.value : sourceValue),
         isNumeric: typeof (current && typeof current === "object" && Object.hasOwn(current, "value") ? current.value : sourceValue) === "number"
           && Number.isFinite(current && typeof current === "object" && Object.hasOwn(current, "value") ? current.value : sourceValue),
         percentage: Number.isFinite(max) && max > 0 && Number.isFinite(amount) ? Math.round(amount / max * 100) : 0
@@ -522,7 +528,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
         ...item,
         shortKey: item.key.split(".").at(-1),
         currentValue,
-        maxValue: raw && typeof raw === "object" && Object.hasOwn(raw, "max") ? raw.max : "",
+        maxValue: (() => { const parentPath = item.targetPath.split(".").slice(0, -1).join("."); const parent = getPath(this.actor.system ?? {}, parentPath); return parent && typeof parent === "object" && Object.hasOwn(parent, "max") ? parent.max : (raw && typeof raw === "object" && Object.hasOwn(raw, "max") ? raw.max : ""); })(),
+        valueKind: typeof currentValue,
+        isAttribute: item.category === "attributes",
         checkbonus: getPath(customAliasData, `${item.key}.checkbonus`) ?? "",
         roll: getPath(customAliasData, `${item.key}.roll`) ?? ""
       };
