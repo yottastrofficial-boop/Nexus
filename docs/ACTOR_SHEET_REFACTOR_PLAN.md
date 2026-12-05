@@ -1,7 +1,7 @@
 # Plano de refatoração da ficha — estado do editor, temas e Biblioteca
 
-**Status:** modernização do Inspector, interações do Canvas, registro central do Workspace e serialização de abertura de painéis integrados à `main` pelas PRs #172, #173 e #174. A validação visual/funcional no Foundry VTT 14.360 permanece pendente.
-**Versão preparada:** 1.0.0.189.  
+**Status:** modernização do Inspector, interações do Canvas, registro central do Workspace e serialização de abertura de painéis integrados à `main` pelas PRs #172, #173 e #174 e publicados na 1.0.0.189. A validação visual/funcional no Foundry VTT 14.360 permanece pendente.
+**Versão publicada:** 1.0.0.189.  
 **Base histórica:** `main` após NEXUS 1.0.0.188.  
 **Referência histórica:** checkpoint 1.0.0.70 (`0282e4701d14f8eb2fb34145422e45f7a89c0565`), comparado também com 1.0.0.89 (`daf2927fc90dd0a8de8ad3bf22fbe5f80a9d7973`).  
 **Escopo:** ficha de personagem, Canvas, inspetores, temas/Design System e integração com Biblioteca Universal.
