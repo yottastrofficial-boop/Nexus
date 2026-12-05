@@ -13,6 +13,8 @@
         </nav>
         <div class="nexus-appearance-drawer">
           <section class="nexus-tool-panel nexus-settings-panel" data-tool-panel="settings" hidden>
+            <h3>Configurações do editor</h3>
+            <p>Ajuste a grade e os recursos de alinhamento usados na área de trabalho.</p>
             <nav class="nexus-settings-rail" aria-label="Categorias de configurações">
               <button type="button" class="active" data-settings-section="organization" aria-label="Organização"><i class="fa-solid fa-grip" aria-hidden="true"></i></button>
             </nav>
@@ -28,6 +30,7 @@
           </section>
           <section class="nexus-tool-panel" data-tool-panel="style" hidden>
             <h3>Aparência global</h3>
+            <p>Personalize o tema, as cores e a tipografia da ficha.</p>
             <label>Tema base<select data-layout-setting="theme">{{#each nexus.themeChoices}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
             <div class="nexus-global-color-grid">
               <label>Fundo da ficha<nexus-color-picker value="{{nexus.layout.canvasColor}}" data-layout-setting="canvasColor"></nexus-color-picker></label>
@@ -54,6 +57,7 @@
           </section>
           <section class="nexus-tool-panel nexus-component-editor" data-tool-panel="component" hidden>
             <h3>Propriedades</h3>
+            <p>Edite os dados, a apresentação e os detalhes do elemento selecionado.</p>
             <section class="nexus-component-inspector" hidden>
               <nav class="nexus-inspector-tabs" data-inspector-tabs aria-label="Propriedades do componente">
                 <button type="button" class="active" data-inspector-tab="card">Dados</button>
@@ -201,10 +205,14 @@ remove legacy typography selects                  <label class="nexus-inspector-
             <p class="nexus-inspector-empty">Selecione um único cartão no canvas ou na lista de camadas.</p>
           </section>
           <section class="nexus-tool-panel nexus-behavior-editor" data-tool-panel="behavior" hidden>
+            <h3>Comportamento</h3>
+            <p class="nexus-panel-description">Configure os fluxos, gatilhos, condições e ações deste componente.</p>
             <p class="nexus-behavior-empty" data-behavior-empty>Selecione um componente no Canvas ou em Organização para editar seus comportamentos.</p>
             <div data-interaction-editor data-component-id=""></div>
           </section>
           <section class="nexus-tool-panel nexus-alias-manager" data-tool-panel="aliases" hidden>
+            <h3>Estrutura de dados</h3>
+            <p>Crie campos próprios ou personalize como os dados do sistema são apresentados.</p>
             <nav class="nexus-data-mode" aria-label="Tipo de dado">
               <button type="button" data-alias-mode="custom" class="{{#if (eq nexus.aliasEditorMode "custom")}}active{{/if}}">Campos próprios</button>
               <button type="button" data-alias-mode="native" class="{{#if (eq nexus.aliasEditorMode "native")}}active{{/if}}">Dados do sistema</button>
@@ -313,7 +321,8 @@ remove legacy typography selects                  <label class="nexus-inspector-
             {{/if}}
           </section>
           <section class="nexus-tool-panel" data-tool-panel="layers" hidden>
-            <h3>Organização</h3>
+            <h3>Camadas</h3>
+            <p>Organize a hierarquia, a ordem, a visibilidade e o bloqueio dos elementos.</p>
             <div class="nexus-layer-controls">
               <button type="button" data-action="layer-front">Trazer para frente</button>
               <button type="button" data-action="layer-forward">Avançar</button>
