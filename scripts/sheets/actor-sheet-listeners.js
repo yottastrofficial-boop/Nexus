@@ -1288,6 +1288,6 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
     });
     const appWindow = html[0].closest(".application, .window-app");
     if (appWindow) { appWindow.classList.add("nexus-window"); applyScopedTheme(appWindow, sheet._currentLayout ?? {}, { base: false, windowTokens: true }); }
-    sheet._activateCanvas(html);
+    // Canvas activation is owned by NexusActorSheet._onRender after media and bindings are refreshed.
     sheet._mountFloatingUI(html);
 }

@@ -182,6 +182,7 @@ export function activateActorPropertyValueListeners(sheet, inspectorNamespace, i
           await writePropertyExpression(sheet.actor, path, null);
         }
         sheet._refreshBoundComponentsSafely();
+        // The serialized writer already logs/notifies before rethrowing; consume here to avoid an unhandled UI event rejection.
         }).catch(() => {});
       });
 }
