@@ -2,25 +2,19 @@ import { test, expect } from "@playwright/test";
 
 const expectedWorldId = String(process.env.FOUNDRY_TEST_WORLD_ID ?? "").trim();
 
-test("Inspector mantém uma única janela durante abertura repetida, troca de abas e reabertura", async ({ page }) => {
-  if (!expectedWorldId) {
-    throw new Error("Defina FOUNDRY_TEST_WORLD_ID com o ID exato do mundo descartável.");
-  }
-
+test("Propriedades, Camadas e Comportamento abrem em janelas independentes de 400x600", async ({ page }) => {
+  if (!expectedWorldId) throw new Error("Defina FOUNDRY_TEST_WORLD_ID com o ID exato do mundo descartável.");
   await page.goto("/");
   await page.waitForFunction(() => Boolean(window.game?.ready && window.game?.system), undefined, { timeout: 45_000 });
   const runtime = await page.evaluate(() => ({
-    systemId: game.system?.id ?? null,
-    worldId: game.world?.id ?? null,
-    isGM: Boolean(game.user?.isGM)
+    systemId: game.system?.id ?? null, worldId: game.world?.id ?? null, isGM: Boolean(game.user?.isGM)
   }));
   expect(runtime.systemId).toBe("nexus");
   expect(runtime.worldId).toBe(expectedWorldId);
   expect(runtime.isGM).toBe(true);
 
-  const actorName = `NEXUS WORKSPACE ${new Date().toISOString()}`;
+  const actorName = `NEXUS PANELS ${new Date().toISOString()}`;
   let actorId;
-  let sheetWindow;
   try {
     actorId = await page.evaluate(async name => {
       const actor = await Actor.create({ name, type: "player-character" });
@@ -31,67 +25,86 @@ test("Inspector mantém uma única janela durante abertura repetida, troca de ab
 
     const sheet = page.locator("form.nexus-sheet");
     await expect(sheet).toBeVisible();
-    const railButton = page.locator('.nexus-floating-left [data-floating-panel="component"]');
-    await expect(railButton).toBeVisible();
+    const propertiesButton = page.locator('.nexus-floating-left [data-floating-panel="component"]');
+    const layersButton = page.locator('.nexus-floating-left [data-floating-panel="layers"]');
+    const behaviorButton = page.locator('.nexus-floating-left [data-floating-panel="behavior"]');
+    await expect(propertiesButton).toBeVisible();
 
-    // Dispatch synchronously to exercise duplicate requests while ApplicationV2 is opening.
-    await railButton.evaluate(button => {
-      button.click();
-      button.click();
-      button.click();
-    });
+    // Repeated requests for one key must still create only one ApplicationV2 window.
+    await propertiesButton.evaluate(button => { button.click(); button.click(); button.click(); });
+    const propertiesWindow = page.locator('.nexus-panel-window[data-nexus-panel-key="component"]');
+    await expect(propertiesWindow).toHaveCount(1);
+    await layersButton.click();
+    await behaviorButton.click();
 
-    sheetWindow = page.locator(".nexus-panel-window");
-    await expect(sheetWindow).toHaveCount(1);
-    await expect(sheetWindow).toBeVisible();
+    const windows = page.locator(".nexus-panel-window");
+    await expect(windows).toHaveCount(3);
+    const layersWindow = page.locator('.nexus-panel-window[data-nexus-panel-key="layers"]');
+    const behaviorWindow = page.locator('.nexus-panel-window[data-nexus-panel-key="behavior"]');
+    await expect(propertiesWindow).toBeVisible();
+    await expect(layersWindow).toBeVisible();
+    await expect(behaviorWindow).toBeVisible();
 
-    const properties = sheetWindow.locator('[data-inspector-workspace-panel="component"]');
-    const organization = sheetWindow.locator('[data-inspector-workspace-panel="layers"]');
-    const behavior = sheetWindow.locator('[data-inspector-workspace-panel="behavior"]');
-    await expect(properties).toBeVisible();
-
-    await sheetWindow.locator('[data-inspector-workspace-tab="layers"]').click();
-    await expect(organization).toBeVisible();
-    await expect(properties).toBeHidden();
-    await expect(sheetWindow).toHaveCount(1);
-
-    await sheetWindow.locator('[data-inspector-workspace-tab="behavior"]').click();
-    await expect(behavior).toBeVisible();
-    await expect(organization).toBeHidden();
-    await expect(sheetWindow).toHaveCount(1);
-
-    await sheetWindow.evaluate(element => {
-      element.dispatchEvent(new KeyboardEvent("keydown", {
-        key: "Escape", bubbles: true, cancelable: true, composed: true
-      }));
-    });
-    await expect(page.locator(".nexus-panel-window")).toHaveCount(0);
-
-    await railButton.click();
-    await expect(page.locator(".nexus-panel-window")).toHaveCount(1);
-    await expect(page.locator('.nexus-panel-window [data-inspector-workspace-tab="behavior"][aria-selected="true"]')).toBeVisible();
-  } finally {
-    if (actorId) {
-      await page.evaluate(async id => {
-        const actor = game.actors.get(id);
-        if (actor?.sheet?.rendered) await actor.sheet.close();
-        if (actor) await actor.delete();
-      }, actorId);
+    const geometry = await windows.evaluateAll(elements => elements.map(element => {
+      const rect = element.getBoundingClientRect();
+      return { key: element.dataset.nexusPanelKey, left: rect.left, right: rect.right, width: rect.width, height: rect.height };
+    }));
+    expect(geometry).toHaveLength(3);
+    for (const rect of geometry) {
+      expect(Math.round(rect.width)).toBe(400);
+      expect(Math.round(rect.height)).toBe(600);
     }
+    const ordered = [...geometry].sort((a, b) => a.left - b.left);
+    expect(ordered[0].right).toBeLessThanOrEqual(ordered[1].left);
+    expect(ordered[1].right).toBeLessThanOrEqual(ordered[2].left);
+
+    // Create/select a real temporary component, then exercise the flow editor in its own window.
+    await page.evaluate(async id => {
+      const sheet = game.actors.get(id)?.sheet;
+      if (!sheet) throw new Error("Ficha temporária não encontrada.");
+      let component = sheet._currentLayout?.components?.[0];
+      if (!component) {
+        const insert = sheet.element?.querySelector("[data-editor-insert]");
+        if (!insert?.dataset.editorInsert) throw new Error("Nenhum tipo de componente disponível para o teste.");
+        const componentId = await sheet._addComponent(insert.dataset.editorInsert);
+        component = sheet._currentLayout?.components?.find(item => item.id === componentId);
+      }
+      if (!component) throw new Error("Não foi possível preparar o componente de teste.");
+      sheet._setSelection($(sheet.element), [component.id]);
+    }, actorId);
+
+    await behaviorButton.click();
+    const addFlow = behaviorWindow.locator(".nexus-interaction-add-flow");
+    await expect(addFlow).toBeVisible();
+    await addFlow.click();
+    await expect(behaviorWindow.locator("[data-interaction-flow-tab]")).toHaveCount(1);
+
+    // Closing Behavior must not close or replace Properties and Layers.
+    await behaviorWindow.evaluate(element => {
+      element.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true, composed: true }));
+    });
+    await expect(behaviorWindow).toHaveCount(0);
+    await expect(propertiesWindow).toBeVisible();
+    await expect(layersWindow).toBeVisible();
+
+    await behaviorButton.click();
+    await expect(behaviorWindow).toHaveCount(1);
+    await expect(behaviorWindow.locator("[data-interaction-flow-tab]")).toHaveCount(1);
+  } finally {
+    if (actorId) await page.evaluate(async id => {
+      const actor = game.actors.get(id);
+      if (actor?.sheet?.rendered) await actor.sheet.close();
+      if (actor) await actor.delete();
+    }, actorId);
   }
 });
 
-test("janelas do Inspector pertencem a fichas diferentes e fecham isoladamente", async ({ page }) => {
-  if (!expectedWorldId) {
-    throw new Error("Defina FOUNDRY_TEST_WORLD_ID com o ID exato do mundo descartável.");
-  }
-
+test("janelas de fichas diferentes permanecem isoladas e fecham independentemente", async ({ page }) => {
+  if (!expectedWorldId) throw new Error("Defina FOUNDRY_TEST_WORLD_ID com o ID exato do mundo descartável.");
   await page.goto("/");
   await page.waitForFunction(() => Boolean(window.game?.ready && window.game?.system), undefined, { timeout: 45_000 });
   const runtime = await page.evaluate(() => ({
-    systemId: game.system?.id ?? null,
-    worldId: game.world?.id ?? null,
-    isGM: Boolean(game.user?.isGM)
+    systemId: game.system?.id ?? null, worldId: game.world?.id ?? null, isGM: Boolean(game.user?.isGM)
   }));
   expect(runtime.systemId).toBe("nexus");
   expect(runtime.worldId).toBe(expectedWorldId);
@@ -105,35 +118,24 @@ test("janelas do Inspector pertencem a fichas diferentes e fecham isoladamente",
         if (!actor) throw new Error("Foundry não criou o Actor temporário.");
         await actor.sheet.render({ force: true });
         return actor.id;
-      }, `NEXUS WORKSPACE ${suffix} ${new Date().toISOString()}`);
+      }, `NEXUS PANELS ${suffix} ${new Date().toISOString()}`);
       ids.push(id);
     }
-
-    const sheets = page.locator("form.nexus-sheet");
-    await expect(sheets).toHaveCount(2);
     const portals = page.locator(".nexus-floating-ui");
     await expect(portals).toHaveCount(2);
-
-    for (let index = 0; index < 2; index++) {
-      await portals.nth(index).locator('[data-floating-panel="component"]').click();
-    }
-    const windows = page.locator(".nexus-panel-window");
+    for (let index = 0; index < 2; index++) await portals.nth(index).locator('[data-floating-panel="component"]').click();
+    const windows = page.locator('.nexus-panel-window[data-nexus-panel-key="component"]');
     await expect(windows).toHaveCount(2);
-
     await windows.first().evaluate(element => {
-      element.dispatchEvent(new KeyboardEvent("keydown", {
-        key: "Escape", bubbles: true, cancelable: true, composed: true
-      }));
+      element.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true, composed: true }));
     });
     await expect(windows).toHaveCount(1);
     await expect(windows.first()).toBeVisible();
   } finally {
-    for (const id of ids) {
-      await page.evaluate(async actorId => {
-        const actor = game.actors.get(actorId);
-        if (actor?.sheet?.rendered) await actor.sheet.close();
-        if (actor) await actor.delete();
-      }, id);
-    }
+    for (const id of ids) await page.evaluate(async actorId => {
+      const actor = game.actors.get(actorId);
+      if (actor?.sheet?.rendered) await actor.sheet.close();
+      if (actor) await actor.delete();
+    }, id);
   }
 });
