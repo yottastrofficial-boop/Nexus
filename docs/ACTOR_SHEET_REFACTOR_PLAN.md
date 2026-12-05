@@ -186,6 +186,19 @@ Branch: `refactor/actor-sheet-inspector-renderer-2026-12-05`.
 
 A extração e a consolidação não alteram IDs, flags, layouts persistidos, permissões, API pública ou o formato dos Actors. Os demais painéis continuam independentes nesta etapa; a Biblioteca Universal permanece uma aplicação ampla própria.
 
+### Etapa Canvas — correções de interação e consistência visual
+
+A revisão do controlador de interação identificou problemas concretos que não eram cobertos pelos testes anteriores:
+
+- A função de movimentação de grupos existia, mas não era chamada pelo clique/arraste da superfície do grupo. Agora, superfícies de grupos desbloqueados iniciam o gesto de movimentação, respeitando o bloqueio do próprio grupo e dos ancestrais.
+- O processamento de movimento é limitado a um frame por ciclo. Antes, um `pointerup` podia ocorrer antes do último `requestAnimationFrame`, descartando a posição final do arraste. A finalização agora aplica a última coordenada pendente (ou a coordenada do próprio `pointerup`) antes de salvar.
+- Gestos ficam vinculados ao `pointerId` que os iniciou, evitando que outro ponteiro finalize ou altere o mesmo gesto.
+- A perda inesperada de `pointer capture` também finaliza o gesto, evitando estado de interação preso.
+- A renderização inicial de grupos agora respeita `backgroundColor` e `borderColor` configurados no grupo.
+- A re-renderização após mover componentes/grupos preserva a classe visual `is-nested`, usada pelo Design System para distinguir superfícies aninhadas.
+
+Os testes de regressão verificam a ligação do gesto de arraste de grupo, o ciclo de vida do ponteiro, a aplicação da posição final e a consistência visual entre renderização inicial e re-renderização.
+
 ### Auditoria dos painéis restantes
 
 A leitura dos templates e dos handlers indica que nem todos os painéis devem ser agrupados apenas para reduzir o número de janelas:
@@ -203,7 +216,7 @@ A decisão nesta fase é consolidar apenas as ferramentas que compartilham conte
 1. **Validação manual do Inspector:** testar Propriedades, Organização e Comportamento na mesma janela, alternar abas por mouse/teclado, selecionar componentes e grupos, fechar/reabrir e confirmar persistência.
 2. **Validação manual de atalhos:** com Inspector aberto e focado, testar Delete/Backspace em campos, botões e Canvas; confirmar que tokens da cena não são excluídos indevidamente e que componentes selecionados só são removidos quando o Canvas está em foco.
 3. **Workspace e painéis restantes:** avaliar a consolidação de Aparência, Configurações e Estrutura de dados por intenção, mantendo a Biblioteca Universal independente e sem remover ferramentas antes da paridade.
-4. **Canvas:** revisar estados de seleção, contraste, menus contextuais, geometria, snap, guias e operações de grupos.
+4. **Canvas:** validar manualmente seleção, arraste de grupos, perda de pointer capture, contraste, menus contextuais, geometria, snap, guias e operações de grupos. A correção de ciclo de vida e a consistência de grupos já têm cobertura automatizada.
 5. **Design System:** conferir propagação de temas entre ficha, Canvas, Inspector e janelas flutuantes; remover regras antigas somente após comparação visual.
 6. **Ciclo de vida:** validar abertura, fechamento, reabertura, múltiplas fichas e concorrência de janelas.
 7. **Validação final:** testes automatizados, pacote, instalação limpa, atualização sobre dados existentes e sessão real do Foundry VTT 14.360.
