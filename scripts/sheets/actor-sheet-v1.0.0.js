@@ -8,6 +8,7 @@ import { DESIGN_THEME_CHOICES } from "../core/design-constants.js";
 import { NexusPanelWindow } from "./panel-window.js";
 import { normalizeSheetSelection, resolveSheetFocusTarget } from "./sheet-focus-controller.js";
 import { createSheetInteractionState } from "./sheet-interaction-state.js";
+import { createSheetRenderLifecycle } from "./sheet-render-lifecycle.js";
 import { installCanvasFit } from "./canvas-fit.js";
 import { buildPropertyPickerCatalog } from "../core/property-catalog.js";
 import { renderPropertyPicker } from "./property-picker-view.js";
@@ -419,6 +420,7 @@ if (!customElements.get("nexus-color-picker")) {
 export class NexusActorSheet extends NexusActorSheetBase {
   constructor(...args) {
     super(...args);
+    this._renderLifecycle = createSheetRenderLifecycle();
     this._interactionState = createSheetInteractionState({
       getComponents: () => this._currentLayout?.components ?? [],
       getGroups: () => this._currentLayout?.groups ?? []
@@ -1063,8 +1065,15 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   async _onRender(context, options) {
+    // A newer render or the beginning of close invalidates this continuation.
+    const renderGeneration = this._renderLifecycle.beginRender();
+    const isCurrentRender = () => this._renderLifecycle.isCurrent(renderGeneration);
+
     await super._onRender(context, options);
+    if (!isCurrentRender()) return;
+
     const migrated = await this._migrateLegacyActorData();
+    if (!isCurrentRender()) return;
     if (migrated) {
       // The first render was prepared from the legacy snapshot. Refresh once
       // after migration so moved alias values appear without requiring a reopen.
@@ -1072,6 +1081,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       return;
     }
     const rulesDataMigrated = await this._ensureNexusRulesData();
+    if (!isCurrentRender()) return;
     if (rulesDataMigrated) {
       this._scheduleNexusRefresh();
       return;
@@ -3988,7 +3998,14 @@ if (!hasPath) propertyValueInput.value = "";
     }
   }
 
+  async _preClose(options) {
+    // Invalidate pending render continuations before ApplicationV2 tears down the DOM.
+    this._renderLifecycle.invalidate();
+    await super._preClose(options);
+  }
+
   _onClose(options) {
+    this._renderLifecycle.invalidate();
     this._nexusRefreshGeneration = (this._nexusRefreshGeneration ?? 0) + 1;
     this._nexusRefreshScheduled = false;
     this._nexusCanvasEditorGeneration = (this._nexusCanvasEditorGeneration ?? 0) + 1;
