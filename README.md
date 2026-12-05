@@ -1,12 +1,12 @@
 # NEXUS RPG
 
-**Versão 1.0.0.190 (em preparação; versão estável publicada: 1.0.0.189):** a próxima atualização restaura Propriedades, Camadas e Comportamento como janelas independentes, padroniza as ferramentas laterais em 400×600 px e corrige a atualização do editor de fluxos. O manifesto permanece na última versão publicada e só avança pelo workflow oficial após a validação automatizada, a construção do pacote, a publicação da release e a confirmação do asset `nexus.zip`.
+**Versão 1.0.0.191 (em preparação; versão estável publicada: 1.0.0.190):** a próxima atualização redesenha os seis painéis de ferramentas, padroniza sua apresentação dentro das janelas de 400×600 px e harmoniza a Biblioteca Universal independente de 900×600 px. O manifesto permanece na última versão publicada e só avança pelo workflow oficial após a validação automatizada, a construção do pacote, a publicação da release e a confirmação do asset `nexus.zip`.
 
 **Compatibilidade declarada:** Foundry VTT 14, build 360.
 
 **Instalação e atualização:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. O endereço aponta para a última versão publicada e é atualizado automaticamente após a confirmação do pacote correspondente.
 
-A CI cobre sintaxe, regressões e integridade do pacote. O harness Playwright local também contém cenários de abertura repetida do Inspector, alternância das três abas, fechamento/reabertura e isolamento entre fichas; sua execução exige Foundry VTT 14.360 em um mundo descartável com sessão GM. **A validação visual e funcional no cliente real ainda está pendente** e não é inferida a partir da CI ou da publicação. O último checkpoint funcional confirmado permanece em 1.0.0.70.
+A CI cobre sintaxe, regressões, contratos automatizados e integridade do pacote. Por decisão de escopo, Playwright não foi utilizado nesta atualização. **Não houve validação visual ou funcional dentro de uma sessão real do Foundry VTT 14.360**; a aprovação automatizada e a publicação não substituem esse tipo de verificação. O último checkpoint funcional confirmado permanece em 1.0.0.70.
 
 Consulte [Política de versões e estabilidade](docs/RELEASE_STABILITY_POLICY.md), [Visão do projeto](docs/PROJECT_OVERVIEW.md) e [Roadmap](docs/ROADMAP.md) para distinguir publicação do pacote e validação funcional.
 
