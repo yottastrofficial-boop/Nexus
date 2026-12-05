@@ -1363,7 +1363,7 @@ assert.equal(getInteractionLibrary(fakeLibraryActor).length,0,"Fluxos salvos dev
 assert.equal(fakeLibraryActor.flags.nexus.interactionLibrary,undefined,"A biblioteca pessoal não deve ficar presa ao Actor");
 delete globalThis.game;
 assert.match(sheetCode,/config\.mode === "skill"/);
-assert.match(sheetCode,/getInteractionLibrary\(this\.actor\)/);
+assert.match(sheetCode,/getInteractionLibrary\(sheet\.actor\)/);
 assert.match(interactions,/nexus-interaction-guided/);
 assert.match(interactions,/Salvar na biblioteca/);
 assert.match(css,/nexus-interaction-summary/);
