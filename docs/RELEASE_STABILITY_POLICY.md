@@ -1,3 +1,9 @@
+## Preparação de publicação 1.0.0.191 — redesign dos sete painéis
+
+A PR #178 foi integrada à `main` pelo commit `cc83cf0d8c08ac3213b05b1af0a88aca58a76ee8`. A atualização reconstrói a apresentação dos seis painéis de ferramentas, corrige a geometria interna para respeitar 400×600 px e harmoniza a Biblioteca Universal independente, que permanece em 900×600 px. A versão em preparação é 1.0.0.191; a publicação estável e a sincronização de `manifest.json` devem ocorrer exclusivamente pelo workflow oficial, após validação automatizada, construção do ZIP, publicação da release e confirmação do asset `nexus.zip`.
+
+**Limite da validação e autorização:** os workflows automatizados pós-merge, os contratos de teste, a validação do pacote e a construção do ZIP foram aprovados. Por decisão expressa do responsável pelo projeto, Playwright não foi utilizado e não integra os critérios de conclusão desta entrega. Não houve validação visual ou funcional em uma sessão real do Foundry VTT 14.360. A autorização para publicar não representa validação no cliente, não promove o checkpoint funcional e não altera o último checkpoint confirmado, que permanece em 1.0.0.70.
+
 ## Preparação de publicação 1.0.0.190 — painéis independentes
 
 A PR #176 foi integrada à `main` pelo commit `e1cf8d29f503c9be385780c4edfcbd04e1d6df49`. A integração reúne os painéis independentes de Propriedades, Camadas e Comportamento, padroniza a geometria lateral em 400×600 px e amplia a cobertura de testes de fluxos e temas. A versão em preparação é 1.0.0.190; a publicação estável e a sincronização de `manifest.json` devem ocorrer exclusivamente pelo workflow oficial, após validação automatizada, construção do ZIP, publicação da release e confirmação do asset `nexus.zip`.
