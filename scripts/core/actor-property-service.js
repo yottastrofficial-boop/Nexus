@@ -1,10 +1,10 @@
 import { serializeActorPropertyWrite, writePropertyExpression } from "./actor-property-writes.js";
 
-const SAFE_PATH = /^[a-zA-Z][a-zA-Z0-9_-]*(?:\\.[a-zA-Z][a-zA-Z0-9_-]*)*$/;
+const SAFE_PATH = /^[a-zA-Z][a-zA-Z0-9_-]*(?:\.[a-zA-Z][a-zA-Z0-9_-]*)*$/;
 const BLOCKED = new Set(["__proto__", "prototype", "constructor"]);
 
 function normalizePath(value) {
-  const path = String(value ?? "").trim().replace(/^(?:actor\\.|system\\.)+/, "");
+  const path = String(value ?? "").trim().replace(/^(?:actor\.|system\.)+/, "");
   if (!path || path.length > 300 || !SAFE_PATH.test(path) || path.split(".").some(part => BLOCKED.has(part))) {
     throw new TypeError("Caminho de propriedade inválido.");
   }
@@ -26,9 +26,9 @@ function setSafePath(target, path, value) {
 }
 
 /**
- * Public Actor property boundary. Read operations are live compositions of the
- * canonical Actor read model; writes are serialized per Actor and delegated to
- * Foundry document updates or the existing nexus.customData flag.
+ * Public Actor property boundary. Reads are live compositions of the canonical
+ * Actor read model; writes are serialized per Actor and delegated to Foundry
+ * document updates or the existing nexus.customData flag.
  */
 export function createActorPropertyService({
   readModel,
@@ -66,7 +66,7 @@ export function createActorPropertyService({
       sourcePath: resolved.sourcePath ?? "",
       destination: Object.freeze(resolved.virtual
         ? { kind: "virtual", path: normalized }
-        : { kind: "actorSystem", path: String(resolved.path || normalized).replace(/^system\\./, "") })
+        : { kind: "actorSystem", path: String(resolved.path || normalized).replace(/^system\./, "") })
     });
   };
   const get = (actor, path) => resolve(assertActor(actor), normalizePath(path));
@@ -97,7 +97,7 @@ export function createActorPropertyService({
           await actor.setFlag("nexus", "customData", customData);
         } else {
           const target = String(aliasInfo.path || binding.sourcePath || binding.path || normalized)
-            .replace(/^system\\./, "");
+            .replace(/^system\./, "");
           if (!SAFE_PATH.test(target) || target.split(".").some(part => BLOCKED.has(part))) {
             throw new TypeError("Destino físico de propriedade inválido.");
           }
