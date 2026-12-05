@@ -9,7 +9,7 @@ import { NexusPanelWindow } from "./panel-window.js";
 import { createSheetInteractionState } from "./sheet-interaction-state.js";
 import { normalizeSheetSelection, resolveSheetFocusTarget } from "./sheet-focus-controller.js";
 import { renderSheetInspector } from "./sheet-inspector-renderer.js";
-import { SHEET_TOOL_PANEL_KEYS, SHEET_TOOL_PANEL_TITLES, SHEET_TOOL_PANEL_SIZES, SHEET_TOOL_RAIL_MARKUP } from "./sheet-tool-registry.js";
+import { SHEET_TOOL_PANEL_KEYS, SHEET_TOOL_PANEL_TITLES, SHEET_TOOL_PANEL_SIZES } from "./sheet-tool-registry.js";
 import { createSheetRenderLifecycle } from "./sheet-render-lifecycle.js";
 import { installCanvasFit } from "./canvas-fit.js";
 import { buildPropertyPickerCatalog } from "../core/property-catalog.js";
@@ -484,7 +484,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const element = instance?.element;
       if (!element?.isConnected) return null;
       const active = element.contains(document.activeElement) ? document.activeElement : null;
-      const attrs = active ? ["data-component-setting","data-layout-setting","data-global-typography","data-alias-field","data-native-property-field","data-property-value","data-component-path-input","data-config-current-value","data-config-max-value","data-alias-select","data-alias-new-name","data-inspector-tab","data-floating-panel","data-text-style-control"] : [];
+      const attrs = active ? ["data-component-setting","data-layout-setting","data-global-typography","data-alias-field","data-native-property-field","data-property-value","data-component-path-input","data-config-current-value","data-config-max-value","data-alias-select","data-alias-new-name","data-inspector-tab","data-text-style-control"] : [];
       const descriptor = active ? attrs.map(attr => active.hasAttribute(attr) ? { attr, value: active.getAttribute(attr), targetId: active.dataset.componentTargetId ?? "", aliasId: active.dataset.aliasId ?? "" } : null).find(Boolean) : null;
       const scroll = captureScrollState(element);
       let start = null, end = null;
@@ -3449,7 +3449,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._nexusFloatingGeneration = floatingGeneration;
     const app = root.closest(".application, .window-app, .app") || root;
     document.querySelector(`[data-nexus-floating-for="${this.id}"]`)?.remove();
-    const leftRail = root.querySelector(".nexus-appearance-rail");
     const sourceDrawer = root.querySelector(".nexus-appearance-drawer");
     const tabs = root.querySelector(".nexus-layout-tabs");
     const panelKeys = SHEET_TOOL_PANEL_KEYS;
@@ -3464,11 +3463,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     portal.dataset.nexusFloatingFor = this.id;
     applyScopedTheme(portal, this._currentLayout ?? DEFAULT_LAYOUT);
     portal.innerHTML = `
-      <div class="nexus-floating-left" aria-label="Ferramentas da ficha">
-        <div class="nexus-floating-left-rail">
-          ${SHEET_TOOL_RAIL_MARKUP}
-        </div>
-      </div>
       <div class="nexus-floating-right" aria-label="Navegação de páginas">
         <div class="nexus-floating-library"></div>
         <div class="nexus-floating-tabs"></div>
@@ -3499,7 +3493,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
       });
     }));
     sourceDrawer?.remove();
-    leftRail?.remove();
     const floatingTabs = portal.querySelector(".nexus-floating-tabs");
     if (tabs) floatingTabs?.append(tabs);
     root.querySelector(".nexus-layout-tabs-source")?.remove();
@@ -3526,16 +3519,12 @@ export class NexusActorSheet extends NexusActorSheetBase {
     root.querySelector(".nexus-sidebar-right")?.remove();
     root.querySelector(".nexus-workspace")?.classList.add("nexus-workspace-clean");
 
-    const left = portal.querySelector(".nexus-floating-left");
     const right = portal.querySelector(".nexus-floating-right");
     const setActivePanel = key => {
       const activeKey = key && this._nexusPanelWindows.has(key) ? key : null;
       this._activePanelWindowKey = activeKey;
       this._interactionState?.setActivePanel(activeKey);
       this._openFloatingPanel = requestPanel;
-      portal.querySelectorAll("[data-floating-panel]").forEach(button => {
-        button.classList.toggle("active", button.dataset.floatingPanel === activeKey);
-      });
       for (const [panelKey, instance] of this._nexusPanelWindows) {
         instance.element?.classList.toggle("nexus-window-active", panelKey === activeKey);
       }
@@ -3543,7 +3532,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const setMode = () => {
       if (this._mode) root.dataset.mode = this._mode;
       const appearance = root.dataset.mode === "appearance";
-      left.hidden = !appearance;
       portal.querySelector(".nexus-floating-add").hidden = !appearance;
       if (!appearance) {
         setActivePanel(null);
@@ -3576,14 +3564,12 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const positionRails = () => {
       if (!app.isConnected || !portal.isConnected) return;
       const r = app.getBoundingClientRect();
-      const leftW = 42, rightW = 34;
-      this._appearanceRailOffsets ??= { left: { x: -51, y: 72 }, right: { x: 9, y: 72 } };
-      const lo = this._appearanceRailOffsets.left, ro = this._appearanceRailOffsets.right;
-      const lx = clamp(r.left + lo.x, 4, Math.max(4, window.innerWidth - leftW - 4));
-      const ly = clamp(r.top + lo.y, 8, Math.max(8, window.innerHeight - 100));
+      const rightW = 34;
+      this._appearanceRailOffsets ??= {};
+      this._appearanceRailOffsets.right ??= { x: 9, y: 72 };
+      const ro = this._appearanceRailOffsets.right;
       const rx = clamp(r.right + ro.x, 4, Math.max(4, window.innerWidth - rightW - 4));
       const ry = clamp(r.top + ro.y, 8, Math.max(8, window.innerHeight - 100));
-      Object.assign(left.style, { position: "fixed", left: `${lx}px`, top: `${ly}px`, maxHeight: `${Math.max(160, window.innerHeight - ly - 12)}px` });
       Object.assign(right.style, { position: "fixed", left: `${rx}px`, top: `${ry}px`, maxHeight: `${Math.max(160, window.innerHeight - ry - 12)}px` });
     };
     const onDocumentPointerDown = event => {
@@ -3595,7 +3581,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         syncRailFocus(false);
         return;
       }
-      const sheetWasFocused = app.contains(target) || left?.contains(target) || right?.contains(target);
+      const sheetWasFocused = app.contains(target) || right?.contains(target);
       setActivePanel(null);
       if (sheetWasFocused) {
         syncRailFocus(true);
@@ -3733,23 +3719,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
         syncRailFocus(false);
       } else await openPanel(panelKey);
     };
-    portal.querySelectorAll("[data-floating-panel]").forEach(button => button.addEventListener("click", () => {
-      if (root.dataset.mode !== "appearance") return;
-      const key = button.dataset.floatingPanel;
-      if (key === "library") {
-        const openLibrary = this._openUniversalLibrary;
-        if (typeof openLibrary !== "function") {
-          ui.notifications?.warn?.("A Biblioteca Universal ainda não está disponível.");
-          return;
-        }
-        void openLibrary().catch(error => {
-          console.error("NEXUS | Falha ao abrir a Biblioteca Universal.", error);
-          ui.notifications?.error?.("Não foi possível abrir a Biblioteca Universal.");
-        });
-        return;
-      }
-      requestPanel(key);
-    }));
     root.querySelectorAll("[data-editor-open-panel]").forEach(button => button.addEventListener("click", () => {
       requestPanel(button.dataset.editorOpenPanel);
     }));
@@ -3825,8 +3794,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
       this._activePanelWindowKey = null;
       this._interactionState?.setActivePanel(null);
     }
-    const floatingRoot = document.querySelector(`[data-nexus-floating-for="${this.id}"]`);
-    if (ownsPanel) floatingRoot?.querySelector(`[data-floating-panel="${panelKey}"]`)?.classList.remove("active");
     const editorPanelsStillOpen = ["component", "layers", "behavior"]
       .some(editorKey => this._nexusPanelWindows?.has(editorKey));
     if (ownsPanel && ["component", "layers", "behavior"].includes(panelKey) && !editorPanelsStillOpen && this.element?.isConnected) {
