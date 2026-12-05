@@ -23,7 +23,6 @@ export function createActorPropertyDefinitionProvider({
   }
 
   const nativeBase = rulebookDefinitions
-    .filter(definition => definition.type !== "array")
     .map(definition => ({
       id: "core.rulebook." + definition.path.replaceAll(".", "-"),
       label: definition.label,
