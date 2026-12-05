@@ -3482,16 +3482,20 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     const propertiesPanel = panels.get("component");
     const organizationPanel = panels.get("layers");
+    const behaviorPanel = panels.get("behavior");
     let inspectorWorkspace = null;
-    if (propertiesPanel && organizationPanel) {
+    if (propertiesPanel && organizationPanel && behaviorPanel) {
       inspectorWorkspace = createSheetInspectorWorkspace({
         documentRef: document,
         propertiesPanel,
         organizationPanel,
-        activeTab: this._activeInspectorTab ?? "component"
+        behaviorPanel,
+        activeTab: this._activeInspectorTab ?? "component",
+        idPrefix: `nexus-inspector-${this.id}`
       });
       panels.set("component", inspectorWorkspace.element);
       panels.set("layers", inspectorWorkspace.element);
+      panels.set("behavior", inspectorWorkspace.element);
     }
     const settingsPanel = panels.get("settings");
     settingsPanel?.querySelectorAll("[data-settings-section]").forEach(button => button.addEventListener("click", () => {
@@ -3534,7 +3538,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const left = portal.querySelector(".nexus-floating-left");
     const right = portal.querySelector(".nexus-floating-right");
     const setInspectorTab = key => {
-      const activeTab = key === "layers" ? "layers" : "component";
+      const activeTab = ["layers", "behavior"].includes(key) ? key : "component";
       this._activeInspectorTab = activeTab;
       inspectorWorkspace?.setActiveTab(activeTab);
       if (this._activePanelWindowKey === "component") {
@@ -3653,10 +3657,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     };
 
     const openPanel = async (key, { focus = true } = {}) => {
-      const panelKey = key === "layers" ? "component" : key;
+      const panelKey = ["layers", "behavior"].includes(key) ? "component" : key;
       const panel = panels.get(panelKey);
       if (!panel) return;
-      if (panelKey === "component") setInspectorTab(this._activeInspectorTab ?? "component");
+      if (panelKey === "component") setInspectorTab(key === "component" ? (this._activeInspectorTab ?? "component") : key);
       const current = this._nexusPanelWindows.get(panelKey);
       if (current) {
         current.setPanel(panel);
@@ -3701,7 +3705,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
     const requestPanel = async key => {
       const panelKey = key === "layers" ? "component" : key;
-      if (key === "component" || key === "layers") setInspectorTab(key);
+      if (["component", "layers", "behavior"].includes(key)) setInspectorTab(key);
       if (root.dataset.mode !== "appearance") {
         this._openAppearancePanels.add(panelKey);
         await this._setMode("appearance");
@@ -3794,21 +3798,21 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   _onPanelWindowClosed(key, instance) {
-    const panelKey = key === "layers" ? "component" : key;
+    const panelKey = ["layers", "behavior"].includes(key) ? "component" : key;
     if (this._nexusPanelWindows?.get(panelKey) === instance) this._nexusPanelWindows.delete(panelKey);
     this._openAppearancePanels?.delete(panelKey);
-    if (panelKey === "component") this._openAppearancePanels?.delete("layers");
+    if (panelKey === "component") {
+      this._openAppearancePanels?.delete("layers");
+      this._openAppearancePanels?.delete("behavior");
+    }
     if (this._activePanelWindowKey === panelKey) { this._activePanelWindowKey = null; this._interactionState?.setActivePanel(null); }
     const floatingRoot = document.querySelector(`[data-nexus-floating-for="${this.id}"]`);
-    for (const buttonKey of panelKey === "component" ? ["component", "layers"] : [panelKey]) {
+    for (const buttonKey of panelKey === "component" ? ["component", "layers", "behavior"] : [panelKey]) {
       floatingRoot?.querySelector(`[data-floating-panel="${buttonKey}"]`)?.classList.remove("active");
     }
-    if (["component", "behavior"].includes(panelKey)) {
-      const editorPanelsOpen = ["component", "behavior"].some(openKey => this._nexusPanelWindows?.has(openKey));
-      if (!editorPanelsOpen && this.element?.isConnected) {
-        this._componentEditorTargetId = null;
-        this._setSelection?.($(this.element), []);
-      }
+    if (panelKey === "component" && this.element?.isConnected) {
+      this._componentEditorTargetId = null;
+      this._setSelection?.($(this.element), []);
     }
   }
 
