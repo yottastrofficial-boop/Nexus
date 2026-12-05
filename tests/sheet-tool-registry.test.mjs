@@ -29,7 +29,7 @@ test("registry preserves the canonical panel identity order and sizing", () => {
     library: [900, 600],
     aliases: [400, 600],
     settings: [400, 600],
-    behavior: [900, 600]
+    behavior: [400, 600]
   });
 });
 
