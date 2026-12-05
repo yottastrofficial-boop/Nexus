@@ -1417,17 +1417,28 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
   async _updateSystemValue(input) {
     return serializeActorPropertyWrite(this.actor, async () => {
-    const path = input.dataset.systemPath, value = ["number", "range"].includes(input.type) ? Number(input.value) : input.value;
+    const path = input.dataset.systemPath;
     if (!path) return;
+    const alias = resolveAliasPath(this.actor, path);
+    const currentValue = resolveNexusBinding(this.actor, path).value;
+    const value = typeof input.value === "number"
+      ? input.value
+      : typeof currentValue === "number" || ["number", "range"].includes(input.type)
+        ? Number(input.value)
+        : typeof currentValue === "boolean"
+          ? input.value === "true"
+          : input.value;
     if (path === "name") { await this.actor.update({ name: value }); this._refreshBoundComponents(); return; }
     if (path === "img") { await this.actor.update({ img: value });
       const roots = [this.element, this._nexusPanelWindows?.get("component")?.panel].filter(Boolean);
       for (const root of roots) root.querySelectorAll?.("[data-actor-portrait-preview]").forEach(image => { image.src = String(value ?? ""); });
       this._refreshBoundComponents(); return; }
-    const alias = resolveAliasPath(this.actor, path);
     if (alias.alias && !alias.path) {
       const customData = clone(getCustomAliasData(this.actor));
-      foundry.utils.setProperty(customData, [alias.alias.key, alias.suffix === "exib" ? "exibicao" : alias.suffix].filter(Boolean).join("."), value);
+      const storedRoot = getActorAliasCustomValue(customData, alias.alias);
+      const defaultSuffix = storedRoot && typeof storedRoot === "object" && Object.hasOwn(storedRoot, "value") ? "value" : "";
+      const suffix = alias.suffix === "exib" ? "exibicao" : alias.suffix || defaultSuffix;
+      foundry.utils.setProperty(customData, [alias.alias.key, suffix].filter(Boolean).join("."), value);
       await this.actor.setFlag("nexus", "customData", customData);
       this._refreshBoundComponents();
       return;
@@ -1528,7 +1539,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._captureHistory();
     component.proficiencyLevel = nextLevel;
     await this._writeLayouts(layouts, active);
-    if (component.actionPath) await this._updateSystemValue({ dataset: { systemPath: component.actionPath }, type: "number", value: String(nextLevel) });
+    if (component.actionPath) await this._updateSystemValue({ dataset: { systemPath: component.actionPath }, value: nextLevel });
     else {
       const card = this.element?.querySelector?.(".nexus-component[data-id=\"" + CSS.escape(componentId) + "\"]");
       card?.querySelectorAll("[data-proficiency-level]").forEach(button => { const active = Number(button.dataset.proficiencyLevel) === nextLevel; button.classList.toggle("is-active", active); button.setAttribute("aria-pressed", String(active)); });
