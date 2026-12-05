@@ -8,6 +8,8 @@
 - Mantém seleção visual, destaque do Canvas e estado canônico na ficha; o novo módulo recebe dependências explicitamente.
 - Preserva contratos de propriedades, grupos, fórmulas, mídia, apresentação e comportamento.
 - Adiciona testes de contrato para o renderizador e para alternância/acessibilidade das abas do Inspector.
+- Corrige os atalhos do Canvas e a proteção de exclusão de tokens para consultar o registro real de janelas flutuantes, já que o conteúdo é reparentado para ApplicationV2.
+- Adiciona testes para estado de painel aberto e foco dentro de janelas flutuantes.
 - Atualiza `ACTOR_SHEET_REFACTOR_PLAN.md` para refletir o que já está integrado e as próximas fases.
 - Esta é uma refatoração estrutural em branch; ainda não está integrada, publicada nem validada funcionalmente no Foundry VTT 14.360.
 
