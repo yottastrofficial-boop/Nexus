@@ -164,3 +164,60 @@ test("preserva valores nulos e coleções sem convertê-los", () => {
   assert.equal(model.getByPath("custom.null").value, null);
   assert.equal(model.getByPath("custom.list").value, list);
 });
+
+
+test("resolve o destino físico do alias raiz quando o Actor armazena um objeto com value", () => {
+  const alias = {
+    id: "native.attribute.power",
+    key: "attributes.power",
+    label: "Poder",
+    category: "attributes",
+    origin: "native",
+    targetPath: "attributes.for"
+  };
+  const actor = { system: { attributes: { for: { value: 8, bonus: 2 } } } };
+  const model = createActorPropertyReadModel({
+    actor,
+    nativeDefinitions: [alias],
+    buildCatalog,
+    resolveAliasPath: () => ({ path: "attributes.for", alias, suffix: "" }),
+    getAliasRawValue: () => actor.system.attributes.for,
+    resolveValue: () => ({
+      path: "attributes.power",
+      sourcePath: "",
+      alias,
+      value: 8
+    })
+  });
+
+  assert.equal(model.getByPath("attributes.power").value, 8);
+  assert.deepEqual(model.getByPath("attributes.power").destination, {
+    kind: "actorSystem",
+    path: "attributes.for.value"
+  });
+});
+
+test("mantém o destino do alias escalar sem acrescentar um sufixo artificial", () => {
+  const alias = {
+    id: "native.external",
+    key: "custom.rating",
+    label: "Classificação",
+    category: "custom",
+    origin: "native",
+    targetPath: "custom.rating"
+  };
+  const actor = { system: { custom: { rating: 4 } } };
+  const model = createActorPropertyReadModel({
+    actor,
+    nativeDefinitions: [alias],
+    buildCatalog,
+    resolveAliasPath: () => ({ path: "custom.rating", alias, suffix: "" }),
+    getAliasRawValue: () => 4,
+    resolveValue: () => ({ path: "custom.rating", alias, value: 4 })
+  });
+
+  assert.deepEqual(model.getByPath("custom.rating").destination, {
+    kind: "actorSystem",
+    path: "custom.rating"
+  });
+});
