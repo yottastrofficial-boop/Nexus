@@ -46,8 +46,8 @@ const filterPropertyOptions=input=>{
     const root=safeAliasKey(alias.key);if(!root)continue;
     const raw = getActorAliasRawValue(sheet.actor, alias);
     const isRecord = !!raw && typeof raw === "object" && !Array.isArray(raw);
-    const isAttribute = alias.category === "attributes" || root.startsWith("attributes.");
-    const isResource = alias.category === "resources" || root.startsWith("resources.");
+    const isAttribute = alias.origin !== "native" && (alias.category === "attributes" || root.startsWith("attributes."));
+    const isResource = alias.origin !== "native" && (alias.category === "resources" || root.startsWith("resources."));
     const suffixes = isAttribute
       ? ["checkbonus", "roll"]
       : isResource
