@@ -1,6 +1,6 @@
 # NEXUS RPG
 
-**Versão do pacote:** 1.0.0.187. Esta versão integra a primeira etapa do remaster estrutural da ficha e preserva os contratos de dados e a apresentação existente.
+**Versão 1.0.0.186 → 1.0.0.187:** o canal estável avança pelo workflow oficial após a validação do pacote e a confirmação do asset `nexus.zip`. A versão do pacote em preparação é **1.0.0.187**, que integra a primeira etapa do remaster estrutural da ficha e preserva os contratos de dados e a apresentação existente.
 
 **Compatibilidade declarada:** Foundry VTT 14, build 360.
 
