@@ -8,7 +8,7 @@
 - Serializa solicitações concorrentes de abertura de painéis por ficha, compartilha a renderização pendente e evita roubo de foco durante restauração.
 - Adiciona testes automatizados para Inspector, registro do Workspace, ciclo de abertura e contratos de regressão; acrescenta cenários Playwright locais para uso em Foundry autenticado.
 - Não altera schemas, flags, IDs persistidos, layouts, permissões, dados de Actor ou API pública.
-- CI e construção automatizada do pacote serão reexecutadas pelo workflow de publicação.
+- CI, validação do pacote, construção do ZIP, publicação da release `v1.0.0.189` e sincronização do manifesto estável foram concluídas pelo workflow oficial.
 - A validação visual e funcional no Foundry VTT 14.360 permanece pendente; a publicação do pacote não representa aprovação manual. O último checkpoint funcional confirmado permanece em 1.0.0.70.
 
 ## 1.0.0.188 — Correção do Editor de Comportamentos
