@@ -1,3 +1,7 @@
+## Correção do Editor de Comportamentos — 1.0.0.188
+
+A PR #171 foi integrada à `main` pelo commit `8463450aa13c9f3b88ba00b7405dc6dd2dd24799`. A alteração vincula localmente os handlers de ações e navegação entre abas às raízes dos painéis flutuantes de Comportamento e Propriedades, com limpeza por ciclo de vida e testes de regressão. O modelo de dados, os identificadores e o formato de persistência dos fluxos foram preservados. CI e empacotamento pós-merge foram aprovados; a validação funcional no Foundry VTT 14.360 permanece pendente e o último checkpoint funcional confirmado continua em 1.0.0.70.
+
 ## Remaster estrutural da ficha — 1.0.0.187
 
 A PR #170 foi integrada à `main` pelo commit `0ad8b20ae22a2b4601f484e35d4c6d8d9113bdc1`. A etapa remove a ativação duplicada do Canvas e introduz controle de lifecycle para renderizações assíncronas, invalidando continuações obsoletas após nova renderização ou fechamento. A proteção não interrompe migrações ou gravações já iniciadas e preserva schemas, IDs, flags, persistência, API pública e layout. Os testes automatizados e o empacotamento foram aprovados. A validação funcional no Foundry VTT 14.360 permanece pendente; o último checkpoint funcional confirmado continua em 1.0.0.70.
