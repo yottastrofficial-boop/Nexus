@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { resolveActorAliasPath } from "../scripts/core/actor-aliases.js";
+import { normalizeNexusPropertyPath } from "../scripts/core/property-paths.js";
 
 const getPath = (root, path) => String(path ?? "").split(".").reduce((value, key) => value?.[key], root);
 const normalize = value => String(value ?? "").trim().replace(/^(?:actor\\.)?system\\./, "").replace(/^actor\\./, "");
@@ -75,4 +76,22 @@ test("não encontra aliases quando o caminho não corresponde", () => {
 
 test("exige as dependências de resolução explicitamente", () => {
   assert.throws(() => resolveActorAliasPath({}, "x"), /Dependências obrigatórias/);
+});
+
+
+test("normaliza também chaves legadas singulares antes de comparar aliases", () => {
+  const alias = {
+    key: "attributes.power",
+    legacyKeys: ["attribute.might"],
+    type: "attribute",
+    targetPath: "attributes.for"
+  };
+  const result = resolveActorAliasPath(
+    { system: { attributes: { for: { value: 6 } } } },
+    "attribute.might.value",
+    { aliases: [alias], normalizePropertyPath: normalizeNexusPropertyPath, getPath }
+  );
+  assert.equal(result.alias, alias);
+  assert.equal(result.suffix, "value");
+  assert.equal(result.path, "attributes.for.value");
 });
