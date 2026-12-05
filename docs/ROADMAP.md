@@ -1,8 +1,8 @@
-## NEXUS 1.0.0.189 — código integrado; publicação em preparação
+## NEXUS 1.0.0.189 — publicada; validação funcional pendente
 
 - As PRs #172, #173 e #174 estão integradas à `main`.
 - `system.json` declara 1.0.0.189 e aponta para o pacote correspondente.
-- `manifest.json` permanece na versão estável até o workflow confirmar a release e o asset `nexus.zip`.
+- Release `v1.0.0.189` e asset `nexus.zip` publicados; `system.json` e `manifest.json` sincronizados pelo workflow oficial.
 - CI e pacote automatizado devem passar novamente no commit de publicação.
 - A validação Playwright e visual no Foundry VTT 14.360 permanece manual; o checkpoint funcional segue em 1.0.0.70.
 
