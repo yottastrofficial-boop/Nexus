@@ -1,3 +1,11 @@
+## 1.0.0.186 — Modernização arquitetural da ficha (integrada e publicada)
+
+- Integra a fachada pública `game.nexus.properties` e o Actor Property Read Model.
+- Integra leitura, descrição, gravação serializada, aliases, fórmulas e assinatura de atualizações.
+- O seletor, o Inspector e a ficha consomem a API pública, com cleanup das inscrições no teardown.
+- CI, testes automatizados e empacotamento passaram após o merge na `main`; release e manifesto sincronizados pelo workflow oficial.
+- A validação visual/funcional no Foundry VTT 14.360 permanece pendente; o último checkpoint funcional confirmado continua em 1.0.0.70.
+
 ## 1.0.0.185 — Correções de interação e estados visuais (publicada)
 
 - Torna clicável a superfície livre das abas da Biblioteca sem misturar as ações de seleção e fechamento.
@@ -6,7 +14,7 @@
 - Integração na `main`, CI, empacotamento, release e sincronização do manifesto concluídos.
 - A validação visual e funcional no Foundry VTT 14.360 permanece pendente; a publicação não representa aprovação desse gate manual.
 
-## Modernização arquitetural da ficha — em andamento
+## Modernização arquitetural da ficha — integrada na main
 
 - Fase 0: auditoria arquitetural estática e sincronização do estado documental concluídas na branch de modernização. A auditoria funcional em Foundry permanece pendente.
 - Fase 1: contratos, inventário dos 96 módulos JavaScript, ownership das propriedades, contratos de eventos e integração dos adapters ao Service Registry implementados e cobertos pela CI. A validação funcional em Foundry V14.360 permanece pendente.
