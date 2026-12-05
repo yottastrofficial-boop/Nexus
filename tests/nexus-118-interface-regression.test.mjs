@@ -10,7 +10,8 @@ const sheetCss = read("../styles/nexus-v1.0.0.css");
 assert.match(sheet,/position: \{ width: 816, height: 874 \}/);
 assert.match(sheet,/normalizeSheetSelection\(ids, components\)/);
 assert.match(inspectorRenderer,/resolveSheetFocusTarget\(/);
-assert.match(inspectorRenderer,/componentPanel\?\.isConnected \? componentPanel/);
+assert.match(inspectorRenderer,/sheet\._nexusFloatingPanels\?\.get\("component"\)/,
+  "The properties editor must remain addressable after its DOM is detached from the sheet.");
 assert.match(sheet,/else if \(normalizedSelection\.length > 1\) this\._componentEditorTargetId = null/);
 assert.match(studio,/design\.application = this/);
 assert.match(studio,/if \(design\.application === this\) design\.application = null/);
