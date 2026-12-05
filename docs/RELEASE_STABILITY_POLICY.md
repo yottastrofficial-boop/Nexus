@@ -1,3 +1,9 @@
+## Publicação 1.0.0.187 — remaster estrutural da ficha autorizado
+
+A PR #170 foi integrada à `main` pelo commit `0ad8b20ae22a2b4601f484e35d4c6d8d9113bdc1`, após autorização explícita do responsável pelo projeto. A versão 1.0.0.187 contém a remoção da ativação duplicada do Canvas e a proteção do lifecycle de renderizações assíncronas.
+
+**Limite da autorização:** os workflows automatizados e o empacotamento foram aprovados, mas o teste funcional no Foundry VTT 14.360 não foi executado. A publicação do pacote não declara a ficha funcionalmente validada e não promove o checkpoint, que permanece em 1.0.0.70. O roteiro manual de abertura, alternância de modos, fechamento e reabertura continua pendente.
+
 ## Publicação 1.0.0.186 — exceção autorizada
 
 A integração da modernização arquitetural da ficha foi autorizada explicitamente pelo responsável do projeto após a aprovação dos workflows automatizados da PR #169. A versão 1.0.0.186 foi integrada na `main`, validada por CI, empacotada e publicada pelo workflow oficial, que sincroniza o manifesto após confirmar o asset `nexus.zip`.
