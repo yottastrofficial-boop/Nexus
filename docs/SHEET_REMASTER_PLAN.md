@@ -112,4 +112,34 @@ Criar testes reproduzíveis para:
 3. Fechar e reabrir a mesma ficha sem duplicar Hooks, inscrições ou listeners.
 4. Garantir cleanup idempotente de mídia, Canvas, Inspector e janelas.
 
-Nenhuma alteração de lifecycle foi feita nesta auditoria. A correção deve ser implementada somente depois que os cenários forem reproduzidos em teste, preservando o contrato ApplicationV2 e o comportamento atual.
+A hipótese foi convertida em uma proteção pequena e testável na etapa seguinte. A proteção não cancela nem altera as operações de migração já iniciadas; ela impede apenas que uma continuação obsoleta prossiga para instalar listeners, Hooks, inscrições ou controles.
+
+
+## Proteção de renderizações assíncronas — fase 2
+
+A API ApplicationV2 do Foundry V14 define `_preClose()` como uma etapa aguardada pelo fechamento e `_onClose()` como uma etapa posterior não aguardada. Por isso, invalidar o ciclo somente em `_onClose()` não oferece a barreira mais antecipada possível.
+
+Foi adicionado `scripts/sheets/sheet-render-lifecycle.js`, um controle pequeno por instância que emite uma geração para cada renderização, invalida gerações anteriores quando uma nova renderização começa e invalida todas as gerações quando o fechamento começa.
+
+A integração em `NexusActorSheet` segue estas regras:
+
+- A geração é criada antes do primeiro `await` de `_onRender()`.
+- A continuação verifica se ainda é a renderização atual após `super._onRender()`, `_migrateLegacyActorData()` e `_ensureNexusRulesData()`.
+- `_preClose()` invalida a geração antes de aguardar o hook-base do Foundry.
+- `_onClose()` invalida novamente como proteção final, mantendo o cleanup existente.
+- Uma renderização antiga não pode prosseguir para instalar listeners, Hooks, inscrições de propriedades ou ativar o Canvas depois de perder a propriedade.
+
+A proteção não interrompe uma migração ou atualização de Actor que já tenha começado. Essas operações mantêm o fluxo atual; apenas o restante da continuação obsoleta da interface é descartado.
+
+O arquivo `tests/actor-sheet-render-lifecycle.test.mjs` cobre invalidação durante fechamento, renderizações sobrepostas, reabertura e a integração dos guards nos pontos assíncronos da ficha. A validação de pacote também voltou a verificar que o `.catch()` está ligado ao fluxo de gravação serializada, e não apenas presente em algum ponto do listener.
+
+### Estado desta etapa
+
+- [x] Controle de geração isolado e testável.
+- [x] Proteção integrada em `_onRender()`, `_preClose()` e `_onClose()`.
+- [x] Testes de regressão adicionados.
+- [x] Verificação do contrato do listener reforçada.
+- [ ] CI completa e build do pacote no HEAD atualizado.
+- [ ] Teste funcional no Foundry VTT 14.360.
+
+A validação real de fechamento, reabertura e renderização concorrente no cliente Foundry continua sendo um gate obrigatório antes de integrar a PR.
