@@ -493,7 +493,7 @@ const canonicalRegistry = createPropertyRegistry({
   native: [{ key: "combat.defense.value", type: "string", derived: false, label: "Defesa editável" }]
 });
 assert.equal(canonicalRegistry.resolve("combat.defense.value")?.readOnly, false, "Propriedades mecânicas do Core devem permanecer valores editáveis, sem cálculo obrigatório");
-assert.equal(canonicalRegistry.resolve("combat.defense.value")?.type, "number", "Módulos não podem alterar o tipo de uma propriedade do Core");
+assert.equal("type" in canonicalRegistry.resolve("combat.defense.value"), false, "Módulos não podem introduzir um tipo primitivo na propriedade do Core");
 assert.equal(canonicalRegistry.resolve("attributes.for.value")?.readOnly, false, "Atributos são valores armazenados e editáveis");
 assert.ok(NEXUS_RULEBOOK_PROPERTY_PATHS.includes("skills.stealth.name"));
 // Canonical property values and derived data.
