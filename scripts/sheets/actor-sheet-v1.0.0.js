@@ -9,6 +9,7 @@ import { NexusPanelWindow } from "./panel-window.js";
 import { createSheetInteractionState } from "./sheet-interaction-state.js";
 import { normalizeSheetSelection, resolveSheetFocusTarget } from "./sheet-focus-controller.js";
 import { renderSheetInspector } from "./sheet-inspector-renderer.js";
+import { createSheetInspectorWorkspace } from "./sheet-inspector-workspace.js";
 import { createSheetRenderLifecycle } from "./sheet-render-lifecycle.js";
 import { installCanvasFit } from "./canvas-fit.js";
 import { buildPropertyPickerCatalog } from "../core/property-catalog.js";
@@ -3394,7 +3395,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     sheetRoot?.querySelectorAll?.(".nexus-group-surface").forEach(surface => {
       surface.classList.toggle("is-selected", selectedGroupIds.has(surface.dataset.groupId));
     });
-    const layerRoots = [this._nexusPanelWindows?.get("layers")?.panel, html?.[0], this.element].filter(Boolean);
+    const layerRoots = [this._nexusPanelWindows?.get("component")?.panel, html?.[0], this.element].filter(Boolean);
     for (const layerRoot of new Set(layerRoots)) {
       layerRoot.querySelectorAll?.("[data-layer-select]").forEach(el => el.classList.toggle("active", this._selectedIds.has(el.dataset.layerSelect)));
       layerRoot.querySelectorAll?.("[data-layer-group]").forEach(el => {
@@ -3402,7 +3403,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         el.classList.toggle("active", !!group && (this._groupHierarchy?.descendants.get(String(group.id)) ?? group.componentIds).every(id => this._selectedIds.has(id)));
       });
     }
-    for (const root of [this._nexusPanelWindows?.get("layers")?.panel, this.element]) root?.querySelector?.(".nexus-layer-commands")?._refreshDestinations?.();
+    for (const root of [this._nexusPanelWindows?.get("component")?.panel, this.element]) root?.querySelector?.(".nexus-layer-commands")?._refreshDestinations?.();
     renderSheetInspector(this, {
       html,
       sheetRoot,
@@ -3479,6 +3480,19 @@ export class NexusActorSheet extends NexusActorSheetBase {
       panel.classList.add("nexus-native-panel-content");
       panels.set(key, panel);
     }
+    const propertiesPanel = panels.get("component");
+    const organizationPanel = panels.get("layers");
+    let inspectorWorkspace = null;
+    if (propertiesPanel && organizationPanel) {
+      inspectorWorkspace = createSheetInspectorWorkspace({
+        documentRef: document,
+        propertiesPanel,
+        organizationPanel,
+        activeTab: this._activeInspectorTab ?? "component"
+      });
+      panels.set("component", inspectorWorkspace.element);
+      panels.set("layers", inspectorWorkspace.element);
+    }
     const settingsPanel = panels.get("settings");
     settingsPanel?.querySelectorAll("[data-settings-section]").forEach(button => button.addEventListener("click", () => {
       const key = button.dataset.settingsSection;
@@ -3519,13 +3533,24 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
     const left = portal.querySelector(".nexus-floating-left");
     const right = portal.querySelector(".nexus-floating-right");
+    const setInspectorTab = key => {
+      const activeTab = key === "layers" ? "layers" : "component";
+      this._activeInspectorTab = activeTab;
+      inspectorWorkspace?.setActiveTab(activeTab);
+      if (this._activePanelWindowKey === "component") {
+        portal.querySelectorAll("[data-floating-panel]").forEach(button => {
+          button.classList.toggle("active", button.dataset.floatingPanel === activeTab);
+        });
+      }
+    };
     const setActivePanel = key => {
       const activeKey = key && this._nexusPanelWindows.has(key) ? key : null;
       this._activePanelWindowKey = activeKey;
       this._interactionState?.setActivePanel(activeKey);
       this._openFloatingPanel = requestPanel;
-    portal.querySelectorAll("[data-floating-panel]").forEach(button => {
-        button.classList.toggle("active", button.dataset.floatingPanel === activeKey);
+      const activeButtonKey = activeKey === "component" ? (this._activeInspectorTab ?? "component") : activeKey;
+      portal.querySelectorAll("[data-floating-panel]").forEach(button => {
+        button.classList.toggle("active", button.dataset.floatingPanel === activeButtonKey);
       });
       for (const [panelKey, instance] of this._nexusPanelWindows) {
         instance.element?.classList.toggle("nexus-window-active", panelKey === activeKey);
@@ -3628,9 +3653,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
     };
 
     const openPanel = async (key, { focus = true } = {}) => {
-      const panel = panels.get(key);
+      const panelKey = key === "layers" ? "component" : key;
+      const panel = panels.get(panelKey);
       if (!panel) return;
-      const current = this._nexusPanelWindows.get(key);
+      if (panelKey === "component") setInspectorTab(this._activeInspectorTab ?? "component");
+      const current = this._nexusPanelWindows.get(panelKey);
       if (current) {
         current.setPanel(panel);
         if (current.rendered && focus) {
@@ -3639,19 +3666,20 @@ export class NexusActorSheet extends NexusActorSheetBase {
         }
         return;
       }
-      const [baseWidth, baseHeight] = panelSizes[key] ?? [420, 560];
+      const [baseWidth, baseHeight] = panelSizes[panelKey] ?? [420, 560];
       const width = Math.min(baseWidth, window.innerWidth - 32);
       const height = Math.min(baseHeight, window.innerHeight - 48);
-      const offset = panelKeys.indexOf(key) * 28;
+      const offset = panelKeys.indexOf(panelKey) * 28;
       const left = Math.min(Math.max(8, Math.round((window.innerWidth - width) / 2 + offset)), Math.max(8, window.innerWidth - width - 8));
       const top = Math.min(Math.max(8, Math.round((window.innerHeight - height) / 2 + offset)), Math.max(8, window.innerHeight - height - 8));
       const instance = new NexusPanelWindow({
-        sheet: this, key, panel, title: panelTitles[key], width, height, left, top
+        sheet: this, key: panelKey, panel, title: panelKey === "component" ? "Inspector" : panelTitles[panelKey], width, height, left, top
       });
-      this._nexusPanelWindows.set(key, instance);
-      this._openAppearancePanels.add(key);
+      this._nexusPanelWindows.set(panelKey, instance);
+      this._openAppearancePanels.delete("layers");
+      this._openAppearancePanels.add(panelKey);
       instance.render({ force: true }).then(() => {
-        if (this._nexusPanelWindows.get(key) !== instance) {
+        if (this._nexusPanelWindows.get(panelKey) !== instance) {
           instance.close();
           return;
         }
@@ -3662,27 +3690,29 @@ export class NexusActorSheet extends NexusActorSheetBase {
         }
         applyScopedTheme(instance.element, this._currentLayout ?? DEFAULT_LAYOUT, { colors: true, windowTokens: true });
         // A janela só passa a existir agora: reaplica a seleção atual para que o painel nunca abra vazio.
-        if (["component", "behavior", "layers"].includes(key)) this._setSelection($(this.element), [...(this._selectedIds ?? [])]);
+        if (["component", "behavior"].includes(panelKey)) this._setSelection($(this.element), [...(this._selectedIds ?? [])]);
         focusPanelWindow(instance);
         syncRailFocus(false);
       }).catch(error => {
-        console.error(`NEXUS | Falha ao abrir janela ${key}`, error);
-        this._onPanelWindowClosed(key, instance);
+        console.error(`NEXUS | Falha ao abrir janela ${panelKey}`, error);
+        this._onPanelWindowClosed(panelKey, instance);
       });
     };
 
     const requestPanel = async key => {
+      const panelKey = key === "layers" ? "component" : key;
+      if (key === "component" || key === "layers") setInspectorTab(key);
       if (root.dataset.mode !== "appearance") {
-        this._openAppearancePanels.add(key);
+        this._openAppearancePanels.add(panelKey);
         await this._setMode("appearance");
         return;
       }
       syncRailFocus(true);
-      const instance = this._nexusPanelWindows.get(key);
+      const instance = this._nexusPanelWindows.get(panelKey);
       if (instance?.rendered) {
         focusPanelWindow(instance);
         syncRailFocus(false);
-      } else await openPanel(key);
+      } else await openPanel(panelKey);
     };
     portal.querySelectorAll("[data-floating-panel]").forEach(button => button.addEventListener("click", () => {
       if (root.dataset.mode !== "appearance") return;
@@ -3764,12 +3794,17 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   _onPanelWindowClosed(key, instance) {
-    if (this._nexusPanelWindows?.get(key) === instance) this._nexusPanelWindows.delete(key);
-    this._openAppearancePanels?.delete(key);
-    if (this._activePanelWindowKey === key) { this._activePanelWindowKey = null; this._interactionState?.setActivePanel(null); }
-    document.querySelector(`[data-nexus-floating-for="${this.id}"] [data-floating-panel="${key}"]`)?.classList.remove("active");
-    if (["component", "behavior"].includes(key)) {
-      const editorPanelsOpen = ["component", "behavior"].some(panelKey => this._nexusPanelWindows?.has(panelKey));
+    const panelKey = key === "layers" ? "component" : key;
+    if (this._nexusPanelWindows?.get(panelKey) === instance) this._nexusPanelWindows.delete(panelKey);
+    this._openAppearancePanels?.delete(panelKey);
+    if (panelKey === "component") this._openAppearancePanels?.delete("layers");
+    if (this._activePanelWindowKey === panelKey) { this._activePanelWindowKey = null; this._interactionState?.setActivePanel(null); }
+    const floatingRoot = document.querySelector(`[data-nexus-floating-for="${this.id}"]`);
+    for (const buttonKey of panelKey === "component" ? ["component", "layers"] : [panelKey]) {
+      floatingRoot?.querySelector(`[data-floating-panel="${buttonKey}"]`)?.classList.remove("active");
+    }
+    if (["component", "behavior"].includes(panelKey)) {
+      const editorPanelsOpen = ["component", "behavior"].some(openKey => this._nexusPanelWindows?.has(openKey));
       if (!editorPanelsOpen && this.element?.isConnected) {
         this._componentEditorTargetId = null;
         this._setSelection?.($(this.element), []);
