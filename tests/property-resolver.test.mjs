@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createNexusPropertyResolver } from "../scripts/core/property-resolver.js";
+import { getActorAliasCustomValue } from "../scripts/core/actor-aliases.js";
 
 const getPath = (root, path) => String(path).split(".").reduce((value, key) => value?.[key], root);
 const normalizePropertyPath = path => String(path ?? "").trim().replace(/^\{\{\s*|\s*\}\}$/g, "").replace(/^@/, "").replace(/^(?:actor\.)?system\./, "");
@@ -17,7 +18,7 @@ const createResolver = overrides => createNexusPropertyResolver({
   getPath,
   getRulebookPropertyValue: () => ({ matched: false }),
   resolveAliasPath: (_actor, path) => ({ path, alias: null, suffix: "" }),
-  getCustomAliasData: actor => actor.flags?.nexus?.customData ?? {},
+  getCustomAliasValue: (actor, alias) => getActorAliasCustomValue(actor.flags?.nexus?.customData ?? {}, alias),
   evaluateAliasExpression: (_actor, expression, depth) => depth > 8 ? null : null,
   ...overrides
 });
@@ -141,4 +142,24 @@ test("IDs do Actor são somente leitura e caminhos inválidos falham sem acessar
   assert.equal(id.readOnly, true);
   assert.deepEqual(unsafe, { value: "", path: "" });
   assert.deepEqual(resolver.resolve(actor, "attributes.for.value", 9), { value: "", path: "" });
+});
+
+test("resolver usa payload legado quando a chave canônica do alias está em conflito", () => {
+  const alias = { key: "custom.energy", legacyKeys: ["custom.old_energy"], type: "number" };
+  const resolver = createResolver({
+    resolveAliasPath: () => ({ path: "", alias, suffix: "" })
+  });
+  const actor = { flags: { nexus: { customData: { custom: { old_energy: 0 } } } } };
+  const result = resolver.resolve(actor, "custom.energy");
+  assert.equal(result.value, 0);
+  assert.equal(result.alias, alias);
+});
+
+test("resolver lê campos de aliases personalizados por seu payload canônico", () => {
+  const alias = { key: "custom.energy", legacyKeys: [], type: "resource" };
+  const resolver = createResolver({
+    resolveAliasPath: (_actor, path) => ({ path: "", alias, suffix: path.endsWith(".value") ? "value" : "" })
+  });
+  const actor = { flags: { nexus: { customData: { custom: { energy: { value: 12, max: 20 } } } } } };
+  assert.equal(resolver.resolve(actor, "custom.energy.value").value, 12);
 });
