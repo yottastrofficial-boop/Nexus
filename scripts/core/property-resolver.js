@@ -12,7 +12,7 @@ export function createNexusPropertyResolver({
   getPath,
   getRulebookPropertyValue,
   resolveAliasPath,
-  getCustomAliasData,
+  getCustomAliasValue,
   evaluateAliasExpression
 } = {}) {
   const dependencies = {
@@ -23,7 +23,7 @@ export function createNexusPropertyResolver({
     getPath,
     getRulebookPropertyValue,
     resolveAliasPath,
-    getCustomAliasData,
+    getCustomAliasValue,
     evaluateAliasExpression
   };
   for (const [name, value] of Object.entries(dependencies)) {
@@ -121,7 +121,11 @@ export function createNexusPropertyResolver({
         ? (resolvedAliasTarget ?? virtualPaths[alias.path]?.value ?? (alias.path === "name" ? actor?.name : alias.path === "img" ? actor?.img : getPath(actor?.system ?? {}, alias.path)))
         : (alias.alias?.[alias.suffix] !== undefined
           ? alias.alias[alias.suffix]
-          : getPath(getCustomAliasData(actor), [alias.alias.key, alias.suffix === "exib" ? "exibicao" : alias.suffix].filter(Boolean).join("."))))
+          : (() => {
+            const customValue = getCustomAliasValue(actor, alias.alias);
+            const customPath = alias.suffix === "exib" ? "exibicao" : alias.suffix;
+            return customPath ? getPath(customValue, customPath) : customValue;
+          })())
       : getPath(actor?.system ?? {}, path);
     value = value && typeof value === "object" && Object.hasOwn(value, "value") ? value.value : value;
     if (alias.alias && alias.suffix === "name" && (value === undefined || value === null || value === "")) value = alias.alias.label;
