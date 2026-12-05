@@ -543,9 +543,9 @@ A ficha instancia o provedor com as dependências atuais e mantém os mesmos nom
 - Novo módulo: `scripts/core/actor-property-definitions.js`.
 - Novo arquivo: `tests/actor-property-definitions.test.mjs`, com oito cenários para schema Core, propriedades externas escalares, overrides, filtros de caminhos, normalização/deduplicação, cache, invalidação, flags e dependências.
 - O validador estático agora verifica o filtro de caminhos legados no módulo extraído, não mais dentro da ficha.
-- HEAD de código validado: `9775ac1c42523dd6962677626d45956716e6db46`.
+- HEAD de código validado: `6e82d0225cef521c01650c0abff7e6fad6a3fea7`.
 - Sintaxe: 99/99 arquivos JavaScript aprovados.
 - Suíte: 92/92 arquivos de teste aprovados.
-- CI: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47478617345
+- CI: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47478842241
 
-A extração confirma os contratos unitários e a compatibilidade estática. Ainda é necessário testar Actors reais com flags antigas, overrides nativos e propriedades externas no Foundry VTT 14.360.
+A extração confirma os contratos unitários e a compatibilidade estática. A cobertura também fixa explicitamente a compatibilidade existente: propriedades descobertas em `actor.system` conservam `origin: "native"` para o registry, enquanto `category: "external"` identifica sua natureza. O build do pacote Foundry passou em https://github.com/yottastrofficial-boop/Nexus/actions/runs/47478842221. Ainda é necessário testar Actors reais com flags antigas, overrides nativos e propriedades externas no Foundry VTT 14.360.
