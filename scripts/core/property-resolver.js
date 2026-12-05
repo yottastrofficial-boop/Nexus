@@ -126,7 +126,11 @@ export function createNexusPropertyResolver({
         ? (resolvedAliasTarget ?? virtualPaths[alias.path]?.value ?? (alias.path === "name" ? actor?.name : alias.path === "img" ? actor?.img : getPath(actor?.system ?? {}, alias.path)))
         : (alias.alias?.[alias.suffix] !== undefined ? alias.alias[alias.suffix] : readCustomAliasValue()))
       : getPath(actor?.system ?? {}, path);
-    value = value && typeof value === "object" && Object.hasOwn(value, "value") ? value.value : value;
+    // Only alias storage uses the legacy { value, ...metadata } wrapper.
+    // Ordinary Actor properties may legitimately be objects with their own
+    // `value` member and must retain the complete runtime value.
+    value = alias.alias && value && typeof value === "object" && !Array.isArray(value)
+      && Object.hasOwn(value, "value") ? value.value : value;
     if (alias.alias && alias.suffix === "name" && (value === undefined || value === null || value === "")) value = alias.alias.label;
     if (alias.alias && ["exib", "exibicao"].includes(alias.suffix) && (value === undefined || value === null || value === "")) {
       value = alias.alias.exib ?? alias.alias.label;
