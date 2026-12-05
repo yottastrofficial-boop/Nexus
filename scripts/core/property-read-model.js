@@ -16,7 +16,8 @@ export function createActorPropertyReadModel({
   rollAliases = [],
   buildCatalog,
   resolveValue,
-  resolveAliasPath
+  resolveAliasPath,
+  getAliasRawValue
 } = {}) {
   if (!actor || typeof actor !== "object") {
     throw new TypeError("Actor válido é obrigatório para compor o read model.");
@@ -30,6 +31,10 @@ export function createActorPropertyReadModel({
 
   if (typeof resolveAliasPath !== "function") {
     throw new TypeError("A função resolveAliasPath é obrigatória para compor o read model.");
+  }
+
+  if (typeof getAliasRawValue !== "function") {
+    throw new TypeError("A função getAliasRawValue é obrigatória para identificar o destino físico.");
   }
 
   const registry = createPropertyRegistry({
@@ -52,18 +57,24 @@ export function createActorPropertyReadModel({
     const alias = resolved.alias ?? aliasResolution.alias ?? customDefinitions.find(item =>
       item?.key === definition.key || item?.legacyKeys?.includes(definition.path)
     ) ?? null;
+    const aliasRawValue = alias ? getAliasRawValue(actor, alias) : undefined;
+    const hasValueContainer = !!aliasRawValue && typeof aliasRawValue === "object" && !Array.isArray(aliasRawValue)
+      && Object.hasOwn(aliasRawValue, "value");
     const value = resolved.value;
     const hasValue = value !== undefined;
     const resolvedPath = String(resolved.path ?? "");
     const sourcePath = String(resolved.sourcePath ?? "");
-    const aliasTarget = String(aliasResolution.path ?? alias?.targetPath ?? "");
+    const aliasTargetBase = String(aliasResolution.path ?? alias?.targetPath ?? "");
+    const aliasTarget = aliasTargetBase && hasValueContainer && !aliasResolution.suffix && !aliasTargetBase.endsWith(".value")
+      ? `${aliasTargetBase}.value`
+      : aliasTargetBase;
     const destinationPath = sourcePath || aliasTarget || definition.targetPath || resolvedPath || definition.path;
 
     let destination;
     if (resolved.virtual === true && !sourcePath) {
       destination = { kind: "virtual", path: resolvedPath || definition.path };
     } else if (alias && !aliasTarget) {
-      const suffix = String(resolved.suffix ?? aliasResolution.suffix ?? "");
+      const suffix = String(resolved.suffix ?? aliasResolution.suffix ?? (hasValueContainer ? "value" : ""));
       destination = {
         kind: "customData",
         path: [alias.key, suffix].filter(Boolean).join(".")
