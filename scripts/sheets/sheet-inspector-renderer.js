@@ -16,6 +16,7 @@ export function renderSheetInspector(sheet, dependencies) {
     getInteractionLibrary,
     renderPropertyPresentationEditor,
     COMPONENTS,
+    NEXUS_ATTRIBUTES,
     getNexusRollAliasCandidates,
     NEXUS_RULEBOOK_PROPERTY_DEFINITIONS,
     resolveNexusBinding,
