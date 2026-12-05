@@ -3712,7 +3712,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     };
 
     const requestPanel = async key => {
-      const panelKey = key === "layers" ? "component" : key;
+      const panelKey = ["layers", "behavior"].includes(key) ? "component" : key;
       if (["component", "layers", "behavior"].includes(key)) setInspectorTab(key);
       if (root.dataset.mode !== "appearance") {
         this._openAppearancePanels.add(panelKey);
