@@ -27,7 +27,7 @@ test("definições Core preservam identidade e metadados diante de origens poste
   const definition = registry.getByPath("resources.energy.value");
   assert.equal(definition.id, "nexus.core.energy");
   assert.equal(definition.origin, "core");
-  assert.equal(definition.type, "number");
+  assert.equal("type" in definition, false);
   assert.equal(definition.readOnly, true);
   assert.equal(registry.getById("nexus.core.energy"), definition);
   assert.equal(registry.getById("native.energy"), null);
