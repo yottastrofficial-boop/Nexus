@@ -226,9 +226,9 @@ remove legacy typography selects                  <label class="nexus-inspector-
                       {{#if nexus.selectedNativeProperty.isResource}}
                         <label>Valor atual<input type="number" value="{{nexus.selectedNativeProperty.currentValue}}" data-native-property-field="currentValue"></label>
                         <label>Valor máximo<input type="number" value="{{nexus.selectedNativeProperty.maxValue}}" data-native-property-field="maxValue"></label>
-                      {{else if (eq nexus.selectedNativeProperty.valueKind "number")}}
+                      {{else if (eq nexus.selectedNativeProperty.editorMode "numeric")}}
                         <label>Valor<input type="number" value="{{nexus.selectedNativeProperty.currentValue}}" data-native-property-field="currentValue"></label>
-                      {{else if (eq nexus.selectedNativeProperty.valueKind "boolean")}}
+                      {{else if (eq nexus.selectedNativeProperty.editorMode "toggle")}}
                         <label>Valor<select data-native-property-field="currentValue"><option value="true" {{#if nexus.selectedNativeProperty.currentValue}}selected{{/if}}>Sim</option><option value="false" {{#unless nexus.selectedNativeProperty.currentValue}}selected{{/unless}}>Não</option></select></label>
                       {{else}}
                         <label>Valor<input type="text" value="{{nexus.selectedNativeProperty.currentValue}}" data-native-property-field="currentValue"></label>
@@ -286,10 +286,10 @@ remove legacy typography selects                  <label class="nexus-inspector-
                       </div>
                     {{else}}
                       <div class="nexus-alias-field-grid">
-                        {{#if (eq nexus.selectedAlias.valueKind "boolean")}}
+                        {{#if (eq nexus.selectedAlias.editorMode "toggle")}}
                           <label class="nexus-alias-boolean">Valor<input type="checkbox" {{#if nexus.selectedAlias.scalarValue}}checked{{/if}} data-alias-field="value"></label>
                         {{else}}
-                          <label>Valor<input type="{{#if (eq nexus.selectedAlias.valueKind "number")}}number{{else}}text{{/if}}" value="{{nexus.selectedAlias.scalarValue}}" data-alias-field="value"></label>
+                          <label>Valor<input type="{{#if (eq nexus.selectedAlias.editorMode "numeric")}}number{{else}}text{{/if}}" value="{{nexus.selectedAlias.scalarValue}}" data-alias-field="value"></label>
                         {{/if}}
                       </div>
                     {{/if}}
