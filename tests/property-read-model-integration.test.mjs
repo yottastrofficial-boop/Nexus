@@ -207,7 +207,7 @@ test("mantém a identidade do Actor e os dados de leitura sem persistir alteraç
   const { model } = createIntegratedReadModel(actor);
 
   assert.equal(model.actor, actor);
-  assert.equal(model.registry.getByPath("attributes.power"), null);
+  assert.equal(model.registry.getByPath("attributes.power")?.id, "native-power");
   assert.deepEqual(actor.system, before);
   assert.equal(Object.isFrozen(model), true);
   assert.equal(Object.isFrozen(model.list), true);
