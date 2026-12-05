@@ -63,9 +63,10 @@ export function createActorPropertyDefinitionProvider({
     const byId = new Map((Array.isArray(saved) ? saved : []).map(item => [item.id, item]));
     const value = nativeBase.map(base => {
       const override = byId.get(base.id) ?? {};
+      const { type: _legacyType, ...safeOverride } = override;
       return {
         ...base,
-        ...override,
+        ...safeOverride,
         id: base.id,
         defaultKey: base.key,
         defaultLabel: base.label,
