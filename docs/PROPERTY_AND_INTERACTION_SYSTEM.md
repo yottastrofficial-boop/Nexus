@@ -13,6 +13,7 @@ Uma propriedade é a unidade de dado reconhecida pelo NEXUS. Atributos, perícia
 - `label` ou `name`: nome apresentado ao usuário, em português.
 - `category`: classificação organizacional ou funcional da propriedade, quando aplicável.
 - A propriedade não declara um tipo primitivo fixo. Seu valor é resolvido em tempo de execução e pode mudar de natureza conforme os dados recebidos.
+- Campos `type` encontrados em dados legados são ignorados na normalização e não fazem parte do contrato atual; não é necessária uma migração imediata dos flags existentes.
 - `value`: valor armazenado, quando aplicável.
 
 Exemplo conceitual:
