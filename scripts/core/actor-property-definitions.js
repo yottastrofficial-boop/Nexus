@@ -98,6 +98,8 @@ export function createActorPropertyDefinitionProvider({
       const override = byId.get(id) ?? {};
       const type = typeof raw === "number" ? "number" : typeof raw === "boolean" ? "boolean" : "text";
       const label = path.split(".").map(part => part.replace(/[-_]/g, " ")).join(" · ");
+      // Keep origin:"native" for compatibility with the existing registry
+      // contract; category:"external" identifies paths discovered in Actor.system.
       value.push({
         id,
         label: String(override.label ?? label).slice(0, 48),
