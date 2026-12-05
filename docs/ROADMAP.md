@@ -12,6 +12,7 @@
 - Adiciona testes para estado de painel aberto, foco dentro de janelas flutuantes e preservação do contexto ao interagir com os trilhos.
 - Restaura o arraste de grupos pelas superfícies; aplica a última posição do ponteiro antes de salvar; protege gestos com `pointerId` e `lostpointercapture`.
 - Mantém cores configuradas e estilo de grupos aninhados consistentes entre renderização inicial e re-renderização após gestos.
+- Auditoria estática confirma aplicação de tema ao Canvas, ficha e janelas ApplicationV2; limpeza do CSS legado fica condicionada à comparação visual no Foundry.
 - Testes atuais da branch: 101/101 arquivos aprovados e 105/105 scripts com sintaxe válida.
 - Mantém Aparência, Configurações do Canvas, Estrutura de dados e Biblioteca como ferramentas distintas após auditoria de responsabilidades; Comportamento entra no Inspector por compartilhar o alvo de edição do componente.
 - Atualiza `ACTOR_SHEET_REFACTOR_PLAN.md` para refletir o que já está integrado e as próximas fases.
