@@ -1,3 +1,9 @@
+## Publicação 1.0.0.186 — exceção autorizada
+
+A integração da modernização arquitetural da ficha foi autorizada explicitamente pelo responsável do projeto após a aprovação dos workflows automatizados da PR #169. A versão 1.0.0.186 foi integrada na `main`, validada por CI, empacotada e publicada pelo workflow oficial, que sincroniza o manifesto após confirmar o asset `nexus.zip`.
+
+**Limite da autorização:** a sessão funcional/visual no Foundry VTT 14.360 não foi executada nesta atualização. Esta publicação não registra nem presume aprovação manual, não promove o checkpoint funcional e não altera o último checkpoint confirmado, que permanece em 1.0.0.70. Qualquer comunicação sobre a versão deve preservar essa distinção.
+
 ## Controle da publicação 1.0.0.185
 
 A versão 1.0.0.185 só pode ser publicada depois que os testes automatizados, o pacote e a validação manual no Foundry VTT 14.360 estiverem aprovados. O manifesto estável não deve ser atualizado durante a revisão. A publicação exige integração na `main` com a marca `[release]` e confirmação do asset `nexus.zip` pelo workflow oficial.
