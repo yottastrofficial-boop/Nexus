@@ -524,7 +524,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       component.localValue = String(input.value ?? "").slice(0, 5000);
       await sheet._writeLayouts(layouts, active);
     });
-    activateActorPropertyValueListeners(sheet, inspectorNamespace, isSheetOwnedControl, dependencies, getActorAliasCustomValue);
+    activateActorPropertyValueListeners(sheet, inspectorNamespace, isSheetOwnedControl, { ...dependencies, getActorAliasCustomValue });
     html.find("[data-config-system-path]").on("change", event => { const input = event.currentTarget; input.dataset.systemPath = input.dataset.configSystemPath; sheet._updateSystemValue(input); });
     html.find("[data-config-component-code]").on("change", async event => {
       const input = event.currentTarget, id = input.dataset.componentId;
