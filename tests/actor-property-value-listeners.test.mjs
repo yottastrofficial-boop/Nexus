@@ -59,5 +59,10 @@ test("a ativação do Canvas ocorre uma única vez e somente após a preparaçã
   const sheetSource = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
   assert.doesNotMatch(listenerSource, /sheet\\._activateCanvas\\(html\\)/);
   assert.match(listenerSource, /Canvas activation is owned by NexusActorSheet\\._onRender/);
+  const mediaIndex = sheetSource.indexOf("this._renderRichMedia(form)");
+  const refreshIndex = sheetSource.indexOf("this._refreshBoundComponents();", mediaIndex);
+  const activationIndex = sheetSource.indexOf("this._activateCanvas($(form))", refreshIndex);
+  assert.ok(mediaIndex >= 0 && refreshIndex > mediaIndex && activationIndex > refreshIndex,
+    "Canvas deve ser ativado depois da mídia e dos componentes vinculados");
   assert.equal((sheetSource.match(/this\\._activateCanvas\\(\\$\\(form\\)\\)/g) ?? []).length, 1);
 });
