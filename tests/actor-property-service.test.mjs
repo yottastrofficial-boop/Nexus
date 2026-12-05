@@ -112,7 +112,7 @@ test("expression writes use the existing property-expression flag and reject uns
   try {
     await service.write(actor, "attributes.strength", "{{ @resources.energy.value }}", { expression: true });
     assert.equal(actor.flags.nexus.propertyExpressions.attributes.strength, "{{ @resources.energy.value }}");
-    await assert.rejects(service.write(actor, "attributes.__proto__.polluted", 1), /Caminho de propriedade inválido/);
+    assert.throws(() => service.write(actor, "attributes.__proto__.polluted", 1), /Caminho de propriedade inválido/);
   } finally {
     if (oldFoundry === undefined) delete globalThis.foundry;
     else globalThis.foundry = oldFoundry;
