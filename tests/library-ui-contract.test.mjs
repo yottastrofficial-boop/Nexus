@@ -23,8 +23,10 @@ const canvasInteractions = readFileSync(new URL("../scripts/sheets/canvas-intera
 const universalContextMenu = readFileSync(new URL("../scripts/core/context-menu.js", import.meta.url), "utf8");
 
 
-assert.equal(manifest.styles.at(-1), "styles/nexus-design-system.css",
-  "The Design System must remain the final stylesheet and contain the shared Library contract.");
+assert.equal(manifest.styles.at(-1), "styles/nexus-floating-panels.css",
+  "The unified floating-panel layer must load last, after the Design System.");
+assert.ok(manifest.styles.indexOf("styles/nexus-design-system.css") < manifest.styles.indexOf("styles/nexus-floating-panels.css"),
+  "The Design System tokens must load before the final floating-panel presentation layer.");
 assert.ok(manifest.styles.includes("styles/nexus-universal-library.css"),
   "A camada complementar deve ser carregada depois do stylesheet legado.");
 assert.match(styles, /\.nexus-library-application \.nexus-library-workspace[\s\S]*?grid-template-columns: minmax\(0, 1fr\) var\(--nexus-library-inspector-width\)/,

@@ -1,91 +1,64 @@
-# NEXUS — Consolidação do Workspace da ficha
+# NEXUS — Painéis independentes do Workspace
 
-## Objetivo
+## Decisão atual
 
-Evoluir a navegação das ferramentas da ficha para um Workspace coerente, sem transformar ferramentas diferentes em um único editor e sem deslocar as barras laterais independentes.
+Propriedades, Camadas (Organização) e Comportamento são ferramentas independentes e devem abrir em janelas ApplicationV2 separadas. A consolidação anterior em uma única janela com abas foi revertida: manter mais de um painel aberto simultaneamente é importante para comparar a interface e permitir avaliação visual.
 
-O Workspace deve organizar a descoberta, a abertura, o foco e o ciclo de vida das ferramentas. Cada ferramenta continua responsável pelo próprio domínio, estado e persistência.
+Cada ferramenta mantém seu próprio conteúdo, estado de apresentação e identidade de janela:
 
-## Estado de origem
-
-A implementação atual em `_mountFloatingUI()` mantém sete destinos no trilho esquerdo:
-
-| Chave | Ferramenta | Responsabilidade |
+| Chave | Janela | Responsabilidade |
 |---|---|---|
-| `settings` | Configurações do editor | Preferências e comportamento do Canvas/editor |
-| `style` | Aparência global | Design System e perfil visual |
-| `component` | Propriedades | Edição contextual do componente |
-| `library` | Biblioteca de elementos | Abertura da Biblioteca Universal |
-| `layers` | Organização | Hierarquia, grupos e ordem dos elementos |
-| `aliases` | Estrutura de dados | Propriedades, aliases e caminhos de dados |
-| `behavior` | Comportamento | Eventos e interações do componente |
+| `component` | Propriedades | Edição contextual do componente selecionado |
+| `layers` | Camadas | Hierarquia, grupos, visibilidade, bloqueio e ordem |
+| `behavior` | Comportamento | Fluxos, gatilhos, condições e ações |
+| `style` | Aparência global | Design System, tema, paleta e tipografia |
+| `settings` | Configurações do editor | Grade, encaixe e guias do Canvas |
+| `aliases` | Estrutura de dados | Campos próprios e propriedades nativas |
+| `library` | Biblioteca Universal | Aplicação independente; não é uma janela interna duplicada |
 
-A ordem de identidade dos painéis não é a mesma ordem visual do trilho. O Inspector já combina Propriedades, Organização e Comportamento em uma janela com abas; os três botões permanecem como atalhos para a aba correspondente. A Biblioteca abre a aplicação Universal e não deve ser recriada como um painel interno.
+## Geometria e posicionamento
 
-O Core de Workspace existente (`workspace-manager.js`, `workspace-session-manager.js` e `workspace-window-coordinator.js`) é genérico e já atende a Biblioteca multi-janela. Não se deve presumir que ele já coordene todas as ferramentas da ficha.
+- As janelas de ferramentas da ficha usam tamanho inicial de **400 × 600 px**, incluindo bordas.
+- Propriedades, Camadas e Comportamento recebem posições lado a lado quando a largura da tela permite, em vez de se sobreporem no centro.
+- A identidade de cada janela é sua própria chave; abrir ou fechar uma não substitui as outras.
+- A Biblioteca Universal permanece independente e mantém seu próprio dimensionamento.
+- A área interna de conteúdo pode ser alguns pixels menor que a moldura por causa das bordas e do cabeçalho; isso não altera a dimensão externa de 400 × 600 px.
 
-## Decisões arquiteturais
+## Arquitetura e ciclo de vida
 
-1. **Registro único de ferramentas:** identidade, título, dimensões padrão, ícone e ordem de navegação ficam centralizados em `sheet-tool-registry.js`.
-2. **Duas ordens explícitas:** a ordem de identidade/painéis é independente da ordem visual do trilho. Não derivar uma da outra.
-3. **Barras independentes:** o trilho esquerdo continua dedicado a ferramentas; o trilho direito continua dedicado à navegação entre páginas/layouts.
-4. **Inspector contextual:** Propriedades, Organização e Comportamento compartilham a mesma janela e mantêm suas abas internas e estados especializados.
-5. **Biblioteca independente:** a entrada da Biblioteca continua chamando `game.nexus.library.open()`; não passa a ser uma aba de conteúdo duplicada na ficha.
-6. **Domínios separados:** Aparência, Configurações do editor e Estrutura de dados não serão fundidos em um único formulário. Uma navegação comum não significa compartilhar modelos ou persistência.
-7. **Compatibilidade:** esta fase não altera flags, schemas, layouts, IDs, permissões, dados de Actor nem a API pública.
+- `sheet-tool-registry.js` é a fonte única de títulos, ícones, ordem e dimensões.
+- `_nexusFloatingPanels` mantém as raízes DOM originais acessíveis mesmo quando uma janela está fechada.
+- `_nexusPanelWindows` mantém as instâncias ApplicationV2 abertas por chave independente.
+- `_nexusPanelOpenPromises` serializa somente aberturas concorrentes da mesma ferramenta; janelas diferentes podem abrir simultaneamente.
+- A seleção canônica continua pertencendo à ficha. Propriedades, Camadas e Comportamento recebem atualizações a partir desse mesmo estado, sem duplicá-lo.
+- Fechar um dos três editores não limpa o alvo enquanto outro editor contextual permanecer aberto.
+- A renderização do editor de Comportamento consulta sua própria raiz DOM, inclusive após o reparenting para ApplicationV2.
 
-## Etapa atual — registro central
+## Criação de fluxos
 
-Implementado nesta branch:
+O botão **Adicionar fluxo** deve continuar usando o comando canônico `add-flow` e a persistência existente. O painel Comportamento é atualizado diretamente por sua chave, sem depender da janela Propriedades.
 
-- `sheet-tool-registry.js` declara os sete destinos e suas dimensões/títulos.
-- O registro preserva separadamente a ordem canônica dos painéis e a ordem do trilho.
-- O markup dos botões é gerado a partir do registro, mantendo `data-floating-panel`, títulos, rótulos acessíveis e ícones.
-- `NexusActorSheet._mountFloatingUI()` consome as chaves, títulos, dimensões e markup do registro.
-- Testes cobrem identidade, ordenação, dimensões, unicidade, acessibilidade e integração da ficha.
+A cobertura Playwright preparada agora percorre a criação, edição do nome, duplicação e exclusão de fluxos; inclusão e remoção de gatilhos, condições e ações; e persistência dos elementos configurados após fechar/reabrir a ficha. A execução ainda depende de uma instância autenticada do Foundry VTT 14.360 e de um mundo descartável.
 
-Esta extração centraliza metadados; não altera a experiência visual ou a forma como os painéis são abertos.
+## Design visual
 
-## Próximas etapas
+A folha `nexus-floating-panels.css` é a camada final de apresentação das janelas. Ela padroniza moldura, cabeçalho, superfície, rolagem, tipografia, campos, botões, foco por teclado, seções, estados vazios, árvore de Camadas, editor de fluxos e botões do trilho lateral. A escala tipográfica foi reforçada para manter rótulos e controles legíveis dentro da largura de 400 px.
 
-### Fase de ciclo de vida — proteção de abertura concorrente
-
-Implementado nesta etapa:
-
-- Cada ficha mantém um registro próprio das promessas de abertura de painéis.
-- Solicitações repetidas para a mesma ferramenta aguardam a mesma renderização ApplicationV2, sem iniciar uma segunda janela.
-- Uma nova abertura aguarda a conclusão de uma geração anterior que esteja sendo encerrada ou substituída.
-- A restauração de janelas durante re-renderização não rouba foco quando a chamada usa `focus: false`.
-- O registro de aberturas pendentes é limpo no fechamento da ficha; continuações obsoletas não reassumem o controle do painel.
-- Testes Node verificam os contratos de concorrência, foco e teardown.
-- O harness Playwright local agora cobre abertura repetida, troca das três abas, fechamento por Escape, reabertura e isolamento entre duas fichas.
-
-**Validação restante:** executar `npm test` em `tools/foundry-testing` com Foundry VTT 14.360, mundo descartável e sessão GM. O harness não é executado pela CI do GitHub porque depende de um Foundry local autenticado.
-
-### Auditoria dos adapters
-
-- Ferramentas de ficha continuam usando `NexusPanelWindow` e o registro central.
-- A Biblioteca Universal continua sendo uma aplicação independente, acessada por sua API própria.
-- O Core Workspace da Biblioteca não foi conectado artificialmente à ficha; não há evidência de que precise substituir o ciclo de vida atual.
-- Não foi introduzido um segundo gerenciador global de janelas ou estado de foco.
-
-### Fase posterior — Workspace visual
-
-- Definir se a navegação compartilhada deve ser apresentada como abas, categorias ou command surface, usando o registro como fonte.
-- Manter os dois trilhos independentes e o Canvas central sem elementos de navegação sobrepostos.
-- Não remover ferramentas ou painéis existentes até demonstrar paridade funcional.
-- Comparar visualmente em diferentes tamanhos de janela e perfis de tema.
+O CSS é carregado depois do Design System para que o novo padrão tenha precedência. As cores continuam vinculadas aos tokens do tema ativo. Testes automatizados verificam o contraste dos 12 temas integrados e o cenário Playwright aplica cada tema a uma janela de amostra para conferir a propagação dos tokens aos campos e botões. A Biblioteca Universal mantém seus próprios componentes e identidade visual.
 
 ## Critérios de aceite
 
-- Uma única fonte de metadados para as ferramentas e sua navegação.
-- Nenhuma duplicação da Biblioteca Universal.
-- Nenhuma alteração na identidade ou persistência dos dados.
-- O trilho esquerdo mantém a ordem visual definida e o direito permanece independente.
-- O Inspector continua compartilhando uma janela sem perder as três abas.
-- Abertura, foco, re-renderização e fechamento não criam janelas ou listeners duplicados.
-- Testes automatizados aprovados e validação manual no Foundry VTT 14.360 registrada separadamente.
+- [ ] Propriedades, Camadas e Comportamento abrem três janelas diferentes.
+- [ ] É possível manter as três janelas abertas simultaneamente.
+- [ ] Cada janela tem moldura externa de 400 × 600 px.
+- [ ] As três janelas ficam lado a lado quando há espaço suficiente.
+- [ ] Selecionar um componente atualiza os três painéis sem trocar ou fechar janelas.
+- [ ] Criar, renomear, duplicar, excluir e salvar fluxos funciona no painel Comportamento.
+- [ ] Fechar uma janela não afeta as demais nem limpa prematuramente o alvo selecionado.
+- [ ] Tema claro, escuro e perfis personalizados preservam contraste e legibilidade.
+- [ ] CI e testes automatizados aprovados.
+- [ ] Validação visual/funcional executada em Foundry VTT 14.360, em mundo descartável.
 
-## Limites de validação
+## Limite de validação
 
-Os testes automatizados podem confirmar contratos e integridade do registro, mas não comprovam posição, sobreposição, foco real ou legibilidade no Foundry. A validação visual/funcional no Foundry VTT 14.360 continua obrigatória antes de integrar e publicar a etapa.
+Os testes automatizados verificam identidade, geometria declarada, ciclo de abertura, renderização e persistência. Eles não substituem a comparação visual e o teste funcional no cliente real do Foundry VTT 14.360.

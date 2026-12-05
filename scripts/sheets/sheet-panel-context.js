@@ -3,7 +3,7 @@
  * Panel content is reparented into ApplicationV2 windows, so querying the
  * sheet's original DOM cannot reliably determine whether an editor is open.
  */
-const EDITOR_PANEL_KEYS = Object.freeze(["component", "behavior"]);
+const EDITOR_PANEL_KEYS = Object.freeze(["component", "layers", "behavior"]);
 
 export function hasOpenSheetEditorPanel(sheet) {
   const openPanels = sheet?._openAppearancePanels;

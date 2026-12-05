@@ -10,7 +10,8 @@ const sheetCss = read("../styles/nexus-v1.0.0.css");
 assert.match(sheet,/position: \{ width: 816, height: 874 \}/);
 assert.match(sheet,/normalizeSheetSelection\(ids, components\)/);
 assert.match(inspectorRenderer,/resolveSheetFocusTarget\(/);
-assert.match(inspectorRenderer,/componentPanel\?\.isConnected \? componentPanel/);
+assert.match(inspectorRenderer,/sheet\._nexusFloatingPanels\?\.get\("component"\)/,
+  "The properties editor must remain addressable after its DOM is detached from the sheet.");
 assert.match(sheet,/else if \(normalizedSelection\.length > 1\) this\._componentEditorTargetId = null/);
 assert.match(studio,/design\.application = this/);
 assert.match(studio,/if \(design\.application === this\) design\.application = null/);
@@ -25,7 +26,7 @@ assert.match(sheetCss,/min-height:0 !important/);
 console.log("NEXUS 1.0.0.119 interface regression contracts passed");
 
 // Painel Propriedades/Comportamento/Camadas ressincroniza a seleção ao terminar de abrir.
-assert.match(sheet,/\["component", "behavior"\]\.includes\(panelKey\)\) this\._setSelection\(\$\(this\.element\), \[\.\.\.\(this\._selectedIds \?\? \[\]\)\]\);[\s\S]*?if \(focus\) \{\s*focusPanelWindow\(instance\);\s*syncRailFocus\(false\);\s*\}/);
+assert.match(sheet,/\["component", "layers", "behavior"\]\.includes\(panelKey\)\) this\._setSelection\(\$\(this\.element\), \[\.\.\.\(this\._selectedIds \?\? \[\]\)\]\);[\s\S]*?if \(focus\) \{\s*focusPanelWindow\(instance\);\s*syncRailFocus\(false\);\s*\}/);
 
 assert.match(sheet,/createSheetInteractionState/);
 assert.match(sheet,/get _selectedIds\(\)/);

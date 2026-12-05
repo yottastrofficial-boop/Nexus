@@ -6,7 +6,7 @@ const NexusPanelWindowBase = foundry.applications.api.HandlebarsApplicationMixin
 export class NexusPanelWindow extends NexusPanelWindowBase {
   static DEFAULT_OPTIONS = foundry.utils.mergeObject(ApplicationV2.DEFAULT_OPTIONS, {
     classes: ["nexus", "nexus-panel-window"],
-    position: { width: 400, height: 500 },
+    position: { width: 400, height: 600 },
     window: { frame: true, positioned: true, resizable: true, minimizable: true }
   }, { inplace: false });
 
@@ -36,10 +36,11 @@ export class NexusPanelWindow extends NexusPanelWindowBase {
     const content = this.window?.content ?? this.element?.querySelector(".window-content, .application-content");
     if (!content || !this.panel) return;
     applyScopedTheme(this.element, this.sheet?._currentLayout ?? DEFAULT_LAYOUT, { colors: true, windowTokens: true });
+    this.element.dataset.nexusPanelKey = this.panelKey;
     if (this.panel.parentElement !== content) content.replaceChildren(this.panel);
     this.panel.hidden = false;
     this.panel.classList.add("nexus-native-panel-content");
-    if (["component", "behavior"].includes(this.panelKey)) {
+    if (["component", "layers", "behavior"].includes(this.panelKey)) {
       const root = this.sheet?.element;
       if (root && this.sheet?._setSelection) this.sheet._setSelection($(root), [...(this.sheet._selectedIds ?? [])]);
     }

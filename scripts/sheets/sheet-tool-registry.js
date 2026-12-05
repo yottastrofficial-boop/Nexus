@@ -1,8 +1,8 @@
 /**
  * Canonical metadata for the tools exposed by the Actor Sheet workspace rail.
  *
- * Keep panel identity/order separate from rail order: the Inspector's three
- * entry points share one ApplicationV2 window, while retaining their own tabs.
+ * Each editor has its own ApplicationV2 window. Keep panel identity/order
+ * separate from the visual order of the workspace rail.
  */
 const tools = [
   { key: "style", title: "Aparência global", width: 400, height: 600, railOrder: 1, iconClass: "fa-solid fa-palette" },
@@ -11,7 +11,7 @@ const tools = [
   { key: "library", title: "Biblioteca de elementos", width: 900, height: 600, railOrder: 3, iconClass: "fa-solid fa-book-open" },
   { key: "aliases", title: "Estrutura de dados", width: 400, height: 600, railOrder: 5, iconClass: "fa-solid fa-diagram-project" },
   { key: "settings", title: "Configurações do editor", width: 400, height: 600, railOrder: 0, iconClass: "fa-solid fa-gear" },
-  { key: "behavior", title: "Comportamento", width: 900, height: 600, railOrder: 6, iconClass: "fa-solid fa-bolt" }
+  { key: "behavior", title: "Comportamento", width: 400, height: 600, railOrder: 6, iconClass: "fa-solid fa-bolt" }
 ];
 
 export const SHEET_TOOL_REGISTRY = Object.freeze(tools.map(tool => Object.freeze({ ...tool })));

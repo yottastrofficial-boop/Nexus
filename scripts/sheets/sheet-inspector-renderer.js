@@ -35,8 +35,9 @@ export function renderSheetInspector(sheet, dependencies) {
     sheet._componentEditorTargetId = one?.id ?? null;
     sheet._interactionState?.reconcile();
     const selectedGroup = groupsById.get(sheet._selectedGroupId);
-    const componentPanel = sheet._nexusPanelWindows?.get("component")?.panel;
-    const componentRoot = componentPanel?.isConnected ? componentPanel : (html?.[0] ?? sheet.element);
+    const componentPanel = sheet._nexusPanelWindows?.get("component")?.panel
+      ?? sheet._nexusFloatingPanels?.get("component");
+    const componentRoot = componentPanel ?? (html?.[0] ?? sheet.element);
     const inspector = componentRoot?.querySelector?.(".nexus-component-inspector") ?? sheet.element?.querySelector?.(".nexus-component-inspector");
     const empty = componentRoot?.querySelector?.(".nexus-inspector-empty") ?? sheet.element?.querySelector?.(".nexus-inspector-empty");
     if (inspector) inspector.querySelectorAll("[data-component-setting],[data-sync-token-portrait]").forEach(field => {
@@ -84,7 +85,9 @@ export function renderSheetInspector(sheet, dependencies) {
       if (imageSettings) imageSettings.hidden = one?.type !== "asset-image";
       sheet._syncTextToolbar(inspector, one);
     }
-      const behaviorPanel = sheet._nexusPanelWindows?.get("behavior")?.panel ?? sheet.element?.querySelector?.('[data-tool-panel="behavior"]');
+      const behaviorPanel = sheet._nexusPanelWindows?.get("behavior")?.panel
+        ?? sheet._nexusFloatingPanels?.get("behavior")
+        ?? sheet.element?.querySelector?.('[data-tool-panel="behavior"]');
       const behaviorEditor = behaviorPanel?.querySelector?.("[data-interaction-editor]");
       const behaviorEmpty = behaviorPanel?.querySelector?.("[data-behavior-empty]");
       const behaviorTarget = behaviorPanel?.querySelector?.("[data-behavior-target]");

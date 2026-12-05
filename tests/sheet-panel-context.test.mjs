@@ -20,8 +20,12 @@ sheet._openAppearancePanels.add("component");
 assert.equal(hasOpenSheetEditorPanel(sheet), true, "The canonical Inspector key must count as open");
 sheet._openAppearancePanels.clear();
 
+sheet._openAppearancePanels.add("layers");
+assert.equal(hasOpenSheetEditorPanel(sheet), true, "The independent layers panel must count as an open editor");
+sheet._openAppearancePanels.clear();
+
 sheet._openAppearancePanels.add("behavior");
-assert.equal(hasOpenSheetEditorPanel(sheet), true, "Legacy behavior-panel state must remain recognized");
+assert.equal(hasOpenSheetEditorPanel(sheet), true, "The independent behavior panel must count as an open editor");
 sheet._openAppearancePanels.clear();
 
 sheet._nexusPanelWindows.set("component", { element: panel });

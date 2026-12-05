@@ -1,3 +1,13 @@
+## Painéis independentes do Workspace — etapa em desenvolvimento
+
+- Reverte a consolidação de Propriedades, Camadas e Comportamento em uma única janela; cada ferramenta volta a ter sua própria janela ApplicationV2.
+- Padroniza as janelas de ferramentas em 400 × 600 px e posiciona os três editores lado a lado quando a tela permite.
+- Mantém raízes DOM por chave para atualizar os editores mesmo quando suas janelas estão fechadas.
+- Corrige o caminho de atualização do editor de Comportamento após o reparenting e reforça a criação de fluxos.
+- Substitui a camada visual específica dos painéis por um padrão único carregado depois do Design System.
+- Não altera schemas, flags, IDs persistidos, layouts, permissões, dados de Actor ou API pública.
+- Aguardando CI e validação funcional/visual no Foundry VTT 14.360.
+
 ## NEXUS 1.0.0.189 — publicada; validação funcional pendente
 
 - As PRs #172, #173 e #174 estão integradas à `main`.
