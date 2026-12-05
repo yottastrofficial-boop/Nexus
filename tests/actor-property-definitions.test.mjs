@@ -131,6 +131,31 @@ test("provider mantém cache por Actor e invalida apenas a fonte solicitada", ()
   assert.notEqual(provider.getNativePropertyDefinitions(actor), firstNative);
 });
 
+test("provider atualiza a definição nativa quando a revisão ou o flag muda", () => {
+  const provider = createProvider();
+  const coreId = provider.getNativePropertyDefinitions(null)[0].id;
+  const flags = { nativeProperties: [] };
+  const actor = {
+    system: { custom: { rating: 1 } },
+    _stats: { modifiedTime: 1 },
+    getFlag: (_scope, key) => flags[key]
+  };
+  const first = provider.getNativePropertyDefinitions(actor);
+  assert.equal(first.some(item => item.id === "system.custom.rating"), true);
+
+  actor.system.custom.title = "Explorador";
+  actor._stats.modifiedTime = 2;
+  const second = provider.getNativePropertyDefinitions(actor);
+  assert.notEqual(second, first);
+  assert.equal(second.some(item => item.id === "system.custom.title"), true);
+
+  flags.nativeProperties = [{ id: coreId, key: "custom.might" }];
+  actor._stats.modifiedTime = 3;
+  const third = provider.getNativePropertyDefinitions(actor);
+  assert.equal(third[0].key, "custom.might");
+  assert.notEqual(third, second);
+});
+
 test("provider lê os flags existentes sem inventar armazenamento alternativo", () => {
   const provider = createProvider();
   const customData = { custom: { energy: 0 } };
