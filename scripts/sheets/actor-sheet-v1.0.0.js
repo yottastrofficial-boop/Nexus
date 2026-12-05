@@ -4013,6 +4013,8 @@ if (!hasPath) propertyValueInput.value = "";
     this._nexusPlayCleanup?.(); this._nexusPlayCleanup = null;
     this._nexusViewportCleanup?.(); this._nexusViewportCleanup = null;
     this._nexusInspectorKeyCleanup?.();
+    this._nexusInteractionActionController?.abort();
+    this._nexusInteractionActionController = null;
     this._nexusMediaObserver?.disconnect(); this._nexusMediaObserver = null; this._queueNexusMediaSource = null;
     this._refreshRichExpressions = null;
     this._nexusPropertyUnsubscribe?.();
