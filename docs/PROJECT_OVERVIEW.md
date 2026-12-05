@@ -1,3 +1,7 @@
+## Remaster estrutural da ficha — 1.0.0.187
+
+A PR #170 foi integrada à `main` pelo commit `0ad8b20ae22a2b4601f484e35d4c6d8d9113bdc1`. A etapa remove a ativação duplicada do Canvas e introduz controle de lifecycle para renderizações assíncronas, invalidando continuações obsoletas após nova renderização ou fechamento. A proteção não interrompe migrações ou gravações já iniciadas e preserva schemas, IDs, flags, persistência, API pública e layout. Os testes automatizados e o empacotamento foram aprovados. A validação funcional no Foundry VTT 14.360 permanece pendente; o último checkpoint funcional confirmado continua em 1.0.0.70.
+
 ## Versão publicada — 1.0.0.186
 
 A versão 1.0.0.186 integra a modernização arquitetural da ficha NEXUS. A fachada pública `game.nexus.properties` centraliza leitura, catálogo, descrição, resolução, gravação serializada, invalidação e assinatura de atualizações. O seletor e o Inspector utilizam a API pública; a ficha observa alterações e encerra as inscrições no teardown. CI, testes automatizados e empacotamento foram aprovados após o merge na `main`, e a release/manifesto foram sincronizados pelo workflow oficial. A validação visual/funcional no Foundry VTT 14.360 ainda não foi executada nesta atualização; o último checkpoint funcional confirmado permanece em 1.0.0.70.
