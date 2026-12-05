@@ -22,6 +22,10 @@ assert.match(renderer, /groups\.reduce\(\(max, group\) => Math\.max\(max, depthO
 assert.doesNotMatch(renderer, /let depth = 0, cursor = hierarchy\.parentById/,
   "Canvas group rendering must not walk each group's ancestor chain repeatedly");
 
+assert.match(renderer, /group\.backgroundColor \?\? sheet\._currentLayout\?\.cardColor/, "Initial group rendering must honor configured background colors");
+assert.match(renderer, /group\.borderColor \?\? "#52647b"/, "Initial group rendering must honor configured border colors");
+const interactions = await readFile(new URL("../scripts/sheets/canvas-interactions.js", import.meta.url), "utf8");
+assert.match(interactions, /if \(depthOf\(group\.id\) > 0\) surface\.classList\.add\("is-nested"\)/, "Gesture re-renders must preserve nested-group styling");
 console.log("Canvas group performance regressions passed.");
 
 const actorSheet = await readFile(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
