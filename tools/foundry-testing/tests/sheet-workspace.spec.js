@@ -79,6 +79,50 @@ test("Propriedades, Camadas e Comportamento abrem em janelas independentes de 40
     await addFlow.click();
     await expect(behaviorWindow.locator("[data-interaction-flow-tab]")).toHaveCount(1);
 
+    // Exercise the complete editor lifecycle, not only the initial flow creation.
+    const triggerGroup = behaviorWindow.locator(".nexus-interaction-trigger-group");
+    const conditionGroup = behaviorWindow.locator(".nexus-interaction-condition-group");
+    const actionGroup = behaviorWindow.locator(".nexus-interaction-actions");
+    await triggerGroup.locator('[data-interaction-action="add-trigger"]').click();
+    await expect(triggerGroup.locator(".nexus-interaction-trigger-row")).toHaveCount(1);
+    await conditionGroup.locator('[data-interaction-action="add-condition"]').click();
+    await expect(conditionGroup.locator(".nexus-interaction-condition-row")).toHaveCount(1);
+    await actionGroup.locator('[data-interaction-action="add-action"]').click();
+    await expect(actionGroup.locator(".nexus-interaction-action")).toHaveCount(1);
+
+    const actionName = actionGroup.locator(".nexus-interaction-action-title");
+    await actionName.fill("Ação de teste persistente");
+    await actionName.dispatchEvent("change");
+    await expect(actionName).toHaveValue("Ação de teste persistente");
+
+    // Rename, duplicate and remove a flow; the original must remain intact.
+    await behaviorWindow.locator('[data-interaction-action="edit-flow-name"]').click();
+    const flowName = behaviorWindow.locator('[aria-label="Nome do fluxo"]');
+    await flowName.fill("Fluxo de validação");
+    await flowName.press("Enter");
+    await expect(behaviorWindow.locator("[data-interaction-flow-tab]")).toHaveText("Fluxo de validação");
+
+    await behaviorWindow.locator('[data-interaction-action="duplicate-flow"]').click();
+    await expect(behaviorWindow.locator("[data-interaction-flow-tab]")).toHaveCount(2);
+    await behaviorWindow.locator('[data-interaction-action="remove-flow"]').click();
+    await expect(behaviorWindow.locator("[data-interaction-flow-tab]")).toHaveCount(1);
+    await expect(behaviorWindow.locator("[data-interaction-flow-tab]")).toHaveText("Fluxo de validação");
+
+    // Removing nested elements must also update the model and rendered editor.
+    await actionGroup.locator('[data-interaction-action="remove-action"]').click();
+    await expect(actionGroup.locator(".nexus-interaction-action")).toHaveCount(0);
+    await conditionGroup.locator('[data-interaction-action="remove-condition"]').click();
+    await expect(conditionGroup.locator(".nexus-interaction-condition-row")).toHaveCount(0);
+    await triggerGroup.locator('[data-interaction-action="remove-trigger"]').click();
+    await expect(triggerGroup.locator(".nexus-interaction-trigger-row")).toHaveCount(0);
+
+    // Add one of each again so persistence is checked with actual configured data.
+    await triggerGroup.locator('[data-interaction-action="add-trigger"]').click();
+    await conditionGroup.locator('[data-interaction-action="add-condition"]').click();
+    await actionGroup.locator('[data-interaction-action="add-action"]').click();
+    await actionGroup.locator(".nexus-interaction-action-title").fill("Ação preservada");
+    await actionGroup.locator(".nexus-interaction-action-title").dispatchEvent("change");
+
     // Closing Behavior must not close or replace Properties and Layers.
     await behaviorWindow.evaluate(element => {
       element.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true, composed: true }));
@@ -99,6 +143,11 @@ test("Propriedades, Camadas e Comportamento abrem em janelas independentes de 40
     const reopenedBehaviorWindow = page.locator('.nexus-panel-window[data-nexus-panel-key="behavior"]');
     await expect(reopenedBehaviorWindow).toHaveCount(1);
     await expect(reopenedBehaviorWindow.locator("[data-interaction-flow-tab]")).toHaveCount(1);
+    await expect(reopenedBehaviorWindow.locator("[data-interaction-flow-tab]")).toHaveText("Fluxo de validação");
+    await expect(reopenedBehaviorWindow.locator(".nexus-interaction-trigger-row")).toHaveCount(1);
+    await expect(reopenedBehaviorWindow.locator(".nexus-interaction-condition-row")).toHaveCount(1);
+    await expect(reopenedBehaviorWindow.locator(".nexus-interaction-action")).toHaveCount(1);
+    await expect(reopenedBehaviorWindow.locator(".nexus-interaction-action-title")).toHaveValue("Ação preservada");
   } finally {
     if (actorId) await page.evaluate(async id => {
       const actor = game.actors.get(id);
