@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget } from "../scripts/sheets/sheet-focus-controller.js";
+import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget, isSheetLayerGroupSelected } from "../scripts/sheets/sheet-focus-controller.js";
 const components = [{ id: "a", type: "text" }, { id: "b", type: "resource" }];
 assert.deepEqual(normalizeSheetSelection(["a","a","missing","","b"],components),["a","b"]);
 assert.deepEqual(normalizeSheetSelection(new Set(["b","a"]),components),["b","a"]);
@@ -29,3 +29,16 @@ assert.equal(resolveSheetGroupTarget({ selectedIds: ["a", "b"], groups, descenda
   "a multi-selection matching a group's descendants may resolve to that group");
 assert.equal(resolveSheetGroupTarget({ selectedIds: [], explicitGroupId: "empty", groups, descendants }), emptyGroup,
   "an explicitly selected empty group must remain addressable");
+
+assert.equal(isSheetLayerGroupSelected({ groupId: "solo", descendantIds: ["a"], selectedIds: ["a"] }), false,
+  "selecting a one-member group's only component must not implicitly select the group row");
+assert.equal(isSheetLayerGroupSelected({ groupId: "solo", selectedGroupId: "solo", descendantIds: ["a"], selectedIds: ["a"] }), true,
+  "an explicitly selected one-member group must remain highlighted");
+assert.equal(isSheetLayerGroupSelected({ groupId: "empty", descendantIds: [], selectedIds: [] }), false,
+  "empty groups must not appear selected merely because every descendant is selected");
+assert.equal(isSheetLayerGroupSelected({ groupId: "empty", selectedGroupId: "empty", descendantIds: [], selectedIds: [] }), true,
+  "an explicitly selected empty group must be highlighted");
+assert.equal(isSheetLayerGroupSelected({ groupId: "multi", descendantIds: ["a", "b"], selectedIds: ["a", "b"] }), true,
+  "a multi-selection that exactly matches a group's descendants must highlight that group");
+assert.equal(isSheetLayerGroupSelected({ groupId: "multi", descendantIds: ["a", "b"], selectedIds: ["a", "b", "c"] }), false,
+  "a group must not be highlighted when the selection also contains unrelated components");
