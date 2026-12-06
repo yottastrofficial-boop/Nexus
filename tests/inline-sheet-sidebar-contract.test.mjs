@@ -100,3 +100,5 @@ test("default actor sheet gives the configured Canvas a larger resizable viewpor
   assert.match(sheet, /position: \{ width: 816, height: 874 \}/);
   assert.match(sheet, /window: \{ resizable: false \}/);
 });
+\n\nassert.match(sheet, /_nexusFloatingPortal\?\.querySelectorAll\("\\[data-sheet-tool-panel\\]"\)[\\s\\S]*?button\\.classList\\.remove\("active"\)/,
+  "Closing the active ApplicationV2 panel must clear the matching floating tool state");\n
