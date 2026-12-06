@@ -1,4 +1,12 @@
-## NEXUS 1.0.0.198 — Molduras independentes de grupos no Canvas
+## NEXUS 1.0.0.199 — Workspace modular e navegação de layouts
+
+- Reorganiza a ficha em torno de um Canvas central com trilhos laterais de ferramentas e layouts.
+- Biblioteca, Camadas e Configurações passam a ser acessadas pelo trilho esquerdo; layouts independentes ficam no trilho direito.
+- Criação, renomeação, alteração de ícone, propriedades básicas, duplicação e exclusão protegida do layout Principal estão disponíveis.
+- A validação automatizada precisa ser confirmada após a atualização dos manifestos e documentos.
+- Validação visual/funcional manual no Foundry VTT 14.360: pendente.
+
+## Histórico — 1.0.0.198 — Molduras independentes de grupos no Canvas
 
 - A moldura do grupo passa a aceitar dimensões próprias, sem escalar nem reposicionar os componentes internos.
 - Grupos antigos continuam com limites automáticos até o primeiro redimensionamento explícito.

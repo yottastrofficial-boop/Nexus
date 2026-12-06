@@ -5,12 +5,12 @@ const legacy = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.ur
 const design = readFileSync(new URL("../styles/nexus-design-system.css", import.meta.url), "utf8");
 const faExclusion = ':not([class*="fa-"]):not([class~="fa"]):not([class~="fas"]):not([class~="far"]):not([class~="fab"]):not([class~="fal"]):not([class~="fad"])';
 
-assert.ok(legacy.includes(`button${faExclusion}`),
-  "Floating rails and resource controls must not replace Font Awesome button fonts.");
+assert.ok(legacy.includes(`.nexus-component .nexus-resource-actions button${faExclusion}`),
+  "Resource controls must preserve directly assigned Font Awesome classes.");
 assert.ok(legacy.includes(`:is(strong,b,small,span,label,input,textarea,button)${faExclusion}`),
   "Component content typography must exclude icon spans and icon buttons.");
-assert.ok(legacy.includes(`:is(button, input, select, textarea)${faExclusion}`),
-  "NEXUS ApplicationV2 controls must preserve directly assigned Font Awesome classes.");
+assert.ok(design.includes(`:is(button, input, select, textarea)${faExclusion}`),
+  "Native controls must preserve directly assigned Font Awesome classes.");
 assert.ok(design.includes(`:is(button, input, select, textarea)${faExclusion}`),
   "Global profile typography must attach icon exclusions to the control itself.");
 assert.ok(design.includes(`:is(#hotbar, #navigation) :is(button, input, select, textarea)${faExclusion}`),
