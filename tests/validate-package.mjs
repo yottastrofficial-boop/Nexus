@@ -1946,7 +1946,9 @@ assert.match(template, /<small data-component-property-name/, "O nome da proprie
 assert.doesNotMatch(canvasGroupRendering, /nexus-group-handle|data-group-handle/, "Grupos não devem renderizar alças ou cabeçalhos que consumam espaço");
 assert.doesNotMatch(canvasInteractions, /data-group-handle/, "A seleção de grupos não deve depender de alças visuais");
 assert.match(canvasGroupRendering, /buildGroupHierarchy/, "As superfícies devem respeitar a hierarquia de grupos");
-assert.match(canvasInteractions, /hierarchy\.descendants/, "Movimentar um grupo deve incluir todos os descendentes");
+assert.match(canvasGroupRendering, /hierarchy\.descendants/, "O renderer deve montar os membros de cada grupo a partir dos descendentes");
+assert.match(canvasInteractions, /membersByGroupId\.get\(String\(group\.id\)\)/, "Movimentar um grupo deve incluir todos os descendentes fornecidos pelo renderer compartilhado");
+assert.match(canvasInteractions, /result\.membersByGroupId/, "O controlador deve reutilizar o índice de membros devolvido pelo renderer");
 
 assert.match(canvasPlayInteractions, /focusin/);
 assert.match(canvasPlayInteractions, /getTriggeredActions\(component,name,context\)/, "A execução deve consultar os gatilhos atuais e aplicar filtros de deduplicação");
@@ -1985,8 +1987,8 @@ assert.match(sheet, /this\._libraryAssetScope = "personal"/, "Salvar grupos deve
 assert.match(template, /data-group-setting-block="layout"/, "O Inspector de grupo deve separar configurações de organização");
 assert.match(template, /data-group-setting-block="section"/, "O Inspector deve apresentar opções específicas para Seções");
 assert.match(inspectorRenderer, /data-group-member-count/, "O Inspector deve resumir a quantidade de membros e subgrupos");
-assert.match(canvasInteractions, /is-group-related/, "O renderizador do Canvas deve limpar estados visuais temporários de grupo");
-assert.match(canvasInteractions, /nexus-group-heading/, "Seções devem renderizar cabeçalho no Canvas");
+assert.match(canvasGroupRendering, /is-group-related/, "O renderer compartilhado deve limpar estados visuais temporários de grupo");
+assert.match(canvasGroupRendering, /nexus-group-heading/, "Seções devem renderizar cabeçalho no Canvas");
 assert.match(css, /\.nexus-component\.is-group-related/, "Membros relacionados devem usar destaque sutil");
 assert.match(css, /\.nexus-group-inspector-block/, "O Inspector de grupos deve usar blocos visuais organizados");
 
