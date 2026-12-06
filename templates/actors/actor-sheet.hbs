@@ -73,8 +73,6 @@
                 {{#if component.showProficiencyStages}}<div class="nexus-proficiency-control" role="group" aria-label="Nível de domínio">{{#each component.proficiencyStages}}<button type="button" data-proficiency-level="{{this.level}}" class="{{#if this.active}}is-active{{/if}}" aria-pressed="{{this.active}}">{{this.label}}</button>{{/each}}</div>{{/if}}
               {{/if}}
 
-              {{#if (eq ../nexus.mode "appearance")}}
-              {{/if}}
             </article>
           {{/each}}
         </div>
