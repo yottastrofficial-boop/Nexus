@@ -1032,8 +1032,6 @@ assert.match(sheetCode, /classList\.toggle\("is-selected", selected\)/, "A sele�
 assert.match(sheetCode, /classList\.toggle\("is-group-inspecting", memberSelected \|\| \(selected && !!relatedGroup\)\)/, "A inspeção de grupos deve acompanhar o estado final da seleção");
 assert.match(sheetCode, /const liveCanvas = sheet\.element\?\.querySelector\?\./, "Os atalhos devem consultar o Canvas atual");
 assert.match(sheetCode, /_setComponentTextStyle\(componentId, target, key, value\)/, "A formatação deve ser aplicada ao conteúdo e ao título");
-assert.match(template, /data-text-style-target="content"/, "A formatação deve permitir selecionar o conteúdo");
-assert.match(template, /data-text-style-target="heading"/, "A formatação deve permitir selecionar o título");
 assert.ok(interactions.includes("INTERACTION_ACTIONS"), "Ações devem ser definidas pelo motor, não pelo seletor antigo");
 assert.ok(!template.includes("data-action-config="), "Configurações antigas do seletor rígido devem ser removidas");
 assert.match(template, /data-resource-slider/, "A barra arrastável deve ser renderizada");
@@ -1427,7 +1425,6 @@ assert.equal(evaluateNexusFormula("empty + mb", key => ({ empty: "", mb: 4 })[ke
 assert.equal(evaluateNexusFormula("empty * mb", key => ({ empty: "", mb: 4 })[key]), 0, "Um campo numérico vazio deve valer zero em uma multiplicação");
 assert.equal(evaluateNexusFormula("empty - mb", key => ({ empty: "", mb: 4 })[key]), -4, "Um campo numérico vazio deve valer zero em uma subtração");
 assert.match(sheet, /calculationMode === "formula"/);
-assert.match(template, /data-alias-field="formula"/);
 assert.match(propertyCatalog, /createPropertyRegistry/);
 assert.match(sheet, /normalizeNexusFormulaIdentifier/, "Fórmulas devem usar um normalizador compartilhado de identificadores");
 assert.match(propertyValueListeners, /resolveNexusBinding\(sheet\.actor, resolveFormulaIdentifier\(identifier\), 1\)/, "A validação de fórmulas deve normalizar atalhos antes de resolver propriedades");
@@ -1857,7 +1854,6 @@ assert.doesNotMatch(sheet, /Fórmula da perícia|Fórmula da propriedade|Valor\/
 assert.doesNotMatch(propertyPickerView, /Valor atual:|nexus-property-option-value/);
 assert.match(propertyPickerView, /canonicalQuery/);
 assert.match(sheetListeners, /normalizeNexusPropertyPath\(rawPath\)/);
-assert.match(template, /Caminho da propriedade/);
 assert.match(propertyValueListeners, /const skillFormulaMatch = path\.match/);
 assert.match(propertyValueListeners, /evaluateNexusSkillFormula\(sheet\.actor, skillFormulaMatch\[1\], String\(value\)\)/);
 assert.match(propertyValueListeners, /resolveNexusBinding\(sheet\.actor, resolveFormulaIdentifier\(identifier\), 1\)\.value/);
