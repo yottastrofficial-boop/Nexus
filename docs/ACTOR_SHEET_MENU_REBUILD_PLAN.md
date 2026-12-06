@@ -12,7 +12,7 @@ A reconstrução substitui a camada de interface e seus handlers quando necessá
 
 ## Escopo funcional
 
-1. **Configurações:** grade, encaixe, tamanho da grade, guias inteligentes e dimensões configuráveis do Canvas.
+1. **Configurações:** grade, encaixe, tamanho da grade e guias inteligentes; o Canvas segue dimensões padronizadas de 800 × 800.
 2. **Aparência:** temas atuais do Design System, perfis pessoais/da campanha, cores, tipografia e sincronização visual nas janelas.
 3. **Propriedades:** inspeção contextual, edição de dados, apresentação, dimensões, mídia, recursos, grupos e propriedades específicas por tipo.
 4. **Organização:** árvore de camadas, grupos aninhados, recolhimento, visibilidade, bloqueio, renomeação, reordenação e movimentação.
@@ -30,16 +30,18 @@ A reconstrução substitui a camada de interface e seus handlers quando necessá
 
 ## Auditoria inicial confirmada
 
-- Os controles de largura e altura do Canvas existiam na 1.0.0.70 e foram removidos do template atual.
-- O handler antigo persistia largura (800–1000) e altura (300–3000), redimensionava a janela ApplicationV2 e atualizava o Canvas.
-- O handler atual interceptava width/height, redefinia ambas as dimensões para 800 e retornava antes de persistir. É uma regressão funcional confirmada.
+- A referência histórica 1.0.0.70 oferecia largura (800–1000) e altura (300–3000) configuráveis.
+- A arquitetura atual, o CSS e o template da ficha já adotam Canvas lógico fixo de 800 × 800; a normalização também força esse padrão em todos os layouts.
+- A decisão de produto confirmada em 06/12/2026 é manter 800 × 800 para todas as fichas. Os controles históricos de largura/altura não devem ser restaurados, pois sugerem uma personalização que não faz parte do padrão.
+- Layouts antigos com dimensões diferentes são normalizados para 800 × 800 sem alterar o restante de seus dados.
 - O painel antigo da Biblioteca foi removido; suas ações devem ser verificadas na aplicação Universal, não copiadas de volta para o template da ficha.
 
 ## Etapas
 
 - [x] Comparar template e handlers da referência 1.0.0.70 com a versão atual.
-- [x] Identificar regressão de dimensões do Canvas.
-- [x] Restaurar controles e fluxo de dimensões com limites históricos e janela responsiva.
+- [x] Identificar o comportamento histórico de dimensões configuráveis.
+- [x] Confirmar o padrão arquitetural atual de Canvas fixo em 800 × 800.
+- [x] Remover os controles de dimensão e os handlers de redimensionamento, mantendo a normalização de todos os layouts para 800 × 800.
 - [ ] Auditar cada controle dos seis painéis contra handlers, APIs e persistência atuais.
 - [ ] Mapear operações do painel antigo da Biblioteca para a Biblioteca Universal.
 - [ ] Reconstruir e modularizar as interfaces/handlers com contratos explícitos.
@@ -58,7 +60,7 @@ A reconstrução substitui a camada de interface e seus handlers quando necessá
 
 | Área | Referência antiga | Estado atual observado | Direção |
 |---|---|---|---|
-| Configurações | Grade, encaixe, guias e dimensões do Canvas | Dimensões tinham sido removidas e o handler resetava para 800; controles e persistência restaurados nesta branch | Manter os controles e validar ajuste real da janela/Canvas |
+| Configurações | Grade, encaixe, guias e Canvas padronizado | Canvas fixo em 800 × 800; a referência histórica oferecia dimensões configuráveis, mas essa opção foi descartada por decisão de produto | Manter 800 × 800 em todos os layouts, remover controles de dimensão e validar o Canvas fixo no Foundry |
 | Aparência | Temas, cores e tipografia locais | Temas migraram para escolhas do Design System e perfis da Biblioteca; cores e tipografia continuam no fluxo de layout | Manter uma fonte de temas e validar escopo/precedência |
 | Propriedades | Dados, apresentação, posição, mídia, recursos e configurações por componente | Inspector e handlers especializados continuam presentes; alvo contextual foi modernizado | Preservar a API de propriedades e revisar cada tipo de componente |
 | Organização | Árvore, grupos, visibilidade, bloqueio e ordem | Árvore atual preserva grupos e possui comandos dedicados de movimentação/ordenação | Revisar operações com grupos aninhados e persistência |
@@ -80,6 +82,18 @@ A presença de um handler ou a aprovação de um teste de contrato não prova, i
 
 
 ## Diretriz atual — 06/12/2026
+
+### Decisão de padronização do Canvas
+
+- [x] Manter o Canvas lógico em **800 × 800 px** para todas as fichas e todos os layouts.
+- [x] Remover controles de largura e altura: dimensões não são uma preferência individual de layout.
+- [x] Preservar a normalização de layouts antigos para 800 × 800, sem descartar componentes, posições ou demais configurações.
+- [x] Manter a adaptação da janela externa e a rolagem do Canvas em telas menores; a área lógica não deve ser escalada nem redimensionada.
+- [x] Cobrir o contrato fixo com testes automatizados.
+
+A referência histórica 1.0.0.70 permitia dimensões variáveis, mas a decisão atual prioriza consistência entre fichas. A janela da aplicação pode se adaptar ao viewport; isso não altera a área de trabalho lógica de 800 × 800.
+
+
 
 A orientação mais recente do responsável pelo projeto substitui a navegação lateral anterior: **todos os menus/ferramentas posicionados à esquerda devem ser removidos dessa lateral e reconstruídos em uma navegação mais clara**. A camada visual pode ser substituída sem descartar os serviços, contratos, dados ou persistência que sustentam as operações.
 
