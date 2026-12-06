@@ -42,3 +42,29 @@ assert.match(renderer, /sheet\._nexusFloatingPanels\?\.get\("component"\)/,
   "The properties editor must remain addressable while its window is closed.");
 
 console.log("Sheet Inspector renderer extraction checks passed.");
+
+const designSystemCss = readFileSync(new URL("../styles/nexus-design-system.css", import.meta.url), "utf8");
+const floatingPanelsCss = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
+const systemManifest = JSON.parse(readFileSync(new URL("../system.json", import.meta.url), "utf8"));
+const inspectorStylesIndex = floatingPanelsCss.indexOf("/* NEXUS 1.0.0.193 — Inspector: fonte visual única e hierarquia consistente. */");
+assert.ok(inspectorStylesIndex >= 0, "the floating panel stylesheet must own the canonical Inspector styles");
+assert.ok(systemManifest.styles.indexOf("styles/nexus-floating-panels.css") > systemManifest.styles.indexOf("styles/nexus-design-system.css"),
+  "the canonical Inspector stylesheet must load after the general Design System");
+assert.equal(designSystemCss.includes("/* Properties Inspector: consistent sections and restrained segmented tabs. */"), false,
+  "Inspector styles must not be duplicated in the general Design System");
+for (const selector of [
+  ".nexus-component-editor", ".nexus-component-inspector", ".nexus-inspector-tabs",
+  ".nexus-inspector-tab-panel:not([hidden])", ".nexus-inspector-section",
+  ".nexus-inspector-grid", ".nexus-inspector-field", "nexus-color-picker"
+]) {
+  assert.ok(floatingPanelsCss.indexOf(selector, inspectorStylesIndex) > inspectorStylesIndex,
+    `the canonical Inspector stylesheet must define ${selector}`);
+}
+assert.match(floatingPanelsCss.slice(inspectorStylesIndex), /\.nexus-inspector-tabs button\.active[\s\S]*?background:[^;]+!important/,
+  "active Inspector tabs must override legacy important rules");
+assert.match(floatingPanelsCss.slice(inspectorStylesIndex), /\.nexus-inspector-tab-panel\[hidden\][\s\S]*?display:none !important/,
+  "inactive Inspector tabs must remain hidden despite layout declarations");
+assert.match(floatingPanelsCss.slice(inspectorStylesIndex), /\.nexus-inspector-section[\s\S]*?border:1px solid[^;]+!important/,
+  "Inspector sections must use the canonical card hierarchy");
+assert.match(floatingPanelsCss.slice(inspectorStylesIndex), /\.nexus-inspector-grid[\s\S]*?grid-template-columns:repeat\(auto-fit/,
+  "Inspector fields must adapt to the available panel width");
