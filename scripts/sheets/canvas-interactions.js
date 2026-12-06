@@ -798,6 +798,13 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.();
         const group = groupsById.get(String(groupResizeHandle.dataset.groupId));
         if (!group || group.locked) return;
+        let ancestorId = sheet._groupHierarchy?.parentById?.get(String(group.id)) ?? "";
+        const visitedAncestors = new Set();
+        while (ancestorId && !visitedAncestors.has(ancestorId)) {
+          visitedAncestors.add(ancestorId);
+          if (groupsById.get(ancestorId)?.locked) return;
+          ancestorId = sheet._groupHierarchy?.parentById?.get(ancestorId) ?? "";
+        }
         const members = membersByGroupId.get(String(group.id)) ?? [];
         if (members.some(element => element.classList.contains("is-locked"))) return;
         const start = resolveGroupFrameRect(group, members.map(rectOf));
