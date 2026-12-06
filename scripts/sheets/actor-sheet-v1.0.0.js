@@ -4,17 +4,10 @@ import { normalizeUniversalCard } from "../core/universal-card-model.js";
 import { createLibraryDefinition, createLibraryComponentInstance, applyLibraryLayoutOverrides } from "../core/library-models.js";
 import { readNexusLibraryCollection, writeNexusLibraryCollection } from "../core/library-store.js";
 import { DEFAULT_LAYOUT, THEME_TOKENS, THEME_PALETTES, applyScopedTheme } from "../core/theme.js";
-import { DESIGN_THEME_CHOICES } from "../core/design-constants.js";
-import { NexusPanelWindow } from "./panel-window.js";
 import { createSheetInteractionState } from "./sheet-interaction-state.js";
 import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget, expandSheetLayerSelectionToOwningGroups, resolveSheetLayerMoveSelection, reorderSheetLayerComponents } from "./sheet-focus-controller.js";
-import { renderSheetInspector } from "./sheet-inspector-renderer.js";
-import { buildActorSheetAliasViewModels, buildActorSheetNativePropertyViewModels, buildActorSheetCanvasViewModels, buildActorSheetComponentBasePresentation, buildActorSheetComponentVisualPresentation } from "./actor-sheet-context.js";
-import { SHEET_TOOL_PANEL_KEYS, SHEET_TOOL_PANEL_TITLES, SHEET_TOOL_PANEL_SIZES } from "./sheet-tool-registry.js";
-import { SHEET_TOOL_NAVIGATION } from "./sheet-tool-navigation.js";
+import { buildActorSheetCanvasViewModels, buildActorSheetComponentBasePresentation, buildActorSheetComponentVisualPresentation } from "./actor-sheet-context.js";
 
-// Temporary presentation mode: keep the active Canvas visible without exposing editor navigation.
-const SHEET_CANVAS_ONLY_MODE = true;
 import { createSheetRenderLifecycle } from "./sheet-render-lifecycle.js";
 import { installCanvasFit } from "./canvas-fit.js";
 import { buildPropertyPickerCatalog } from "../core/property-catalog.js";
@@ -24,7 +17,6 @@ import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { createActorPropertyService } from "../core/actor-property-service.js";
 import { DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isImageSource, isVideoSource, isAudioSource, isUsableTokenSource, isSafeLink, updateSheetResourcePreview } from "./actor-sheet-media.js";
 import { activateCanvasViewport } from "./canvas-viewport.js";
-import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
@@ -433,6 +425,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       getComponents: () => this._currentLayout?.components ?? [],
       getGroups: () => this._currentLayout?.groups ?? []
     });
+    this._mode = "appearance";
   }
   get _selectedIds() { return this._interactionState?.selectedIds ?? new Set(); }
   set _selectedIds(value) { if (this._interactionState) this._interactionState.selectedIds = value; }
@@ -440,8 +433,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
   set _selectedGroupId(value) { if (this._interactionState) this._interactionState.selectedGroupId = value; }
   get _componentEditorTargetId() { return this._interactionState?.inspectorTargetId ?? null; }
   set _componentEditorTargetId(value) { if (this._interactionState) this._interactionState.inspectorTargetId = value; }
-  get _activePanelWindowKey() { return this._interactionState?.activePanelKey ?? null; }
-  set _activePanelWindowKey(value) { if (this._interactionState) this._interactionState.activePanelKey = value; }
 
   static DEFAULT_OPTIONS = foundry.utils.mergeObject(ActorSheetV2.DEFAULT_OPTIONS, {
     classes: ["nexus", "sheet", "actor"],
@@ -454,83 +445,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
     main: { template: "systems/nexus/templates/actors/actor-sheet.hbs" }
   };
 
-  render(options = {}) {
-    const panel = document.querySelector(`[data-tool-panel="aliases"]`) ?? this.element?.querySelector?.('[data-tool-panel="aliases"]');
-    if (panel && !panel.hidden) this._pendingAliasScrollTop = panel.scrollTop;
-    const scrollSelectors = [
-      ".window-content", ".application-content", ".nexus-native-panel-content",
-      ".nexus-tool-panel", ".nexus-appearance-drawer", ".nexus-settings-drawer",
-      ".nexus-behavior-editor", ".nexus-interaction-editor",
-      ".nexus-property-presentation-editor", ".nexus-canvas-scroll",
-      ".nexus-library-grid",
-      ".nexus-layer-list", ".nexus-component-inspector", ".nexus-inspector-tab-panel",
-      ".nexus-library-panel", ".nexus-library-section-panel:not([hidden])",
-      ".nexus-library-details", ".nexus-library-assets", ".nexus-library-flow-grid"
-    ];
-    const captureScrollState = owner => {
-      const saved = [], seen = new Set();
-      for (const selector of scrollSelectors) {
-        const nodes = owner?.querySelectorAll?.(selector) ?? [];
-        nodes.forEach((node, index) => {
-          if (seen.has(node)) return;
-          seen.add(node);
-          if (node.scrollTop || node.scrollLeft) saved.push({ selector, index, top: node.scrollTop, left: node.scrollLeft });
-        });
-      }
-      return saved;
-    };
-    const restoreScrollState = (owner, saved) => {
-      for (const state of saved ?? []) {
-        const node = owner?.querySelectorAll?.(state.selector)?.[state.index];
-        if (node) { node.scrollTop = state.top; node.scrollLeft = state.left; }
-      }
-    };
-    const sheetScrollState = captureScrollState(this.element);
-    const states = [...(this._nexusPanelWindows?.entries?.() ?? [])].map(([key, instance]) => {
-      const element = instance?.element;
-      if (!element?.isConnected) return null;
-      const active = element.contains(document.activeElement) ? document.activeElement : null;
-      const attrs = active ? ["data-component-setting","data-layout-setting","data-global-typography","data-alias-field","data-native-property-field","data-property-value","data-component-path-input","data-config-current-value","data-config-max-value","data-alias-select","data-alias-new-name","data-inspector-tab","data-text-style-control"] : [];
-      const descriptor = active ? attrs.map(attr => active.hasAttribute(attr) ? { attr, value: active.getAttribute(attr), targetId: active.dataset.componentTargetId ?? "", aliasId: active.dataset.aliasId ?? "" } : null).find(Boolean) : null;
-      const scroll = captureScrollState(element);
-      let start = null, end = null;
-      try { start = active?.selectionStart ?? null; end = active?.selectionEnd ?? null; } catch (_) {}
-      return { key, descriptor, tag: active?.tagName, value: active && "value" in active ? active.value : null, checked: active?.type === "checkbox" ? active.checked : null, start, end, left: element.style.left, top: element.style.top, scroll };
-    }).filter(Boolean);
-    const activeCanvasBeforeRender = this.element?.querySelector?.(".nexus-canvas");
-    const canvasHadFocus = !!activeCanvasBeforeRender && (document.activeElement === activeCanvasBeforeRender || activeCanvasBeforeRender.contains(document.activeElement));
-    const result = super.render(options);
-    const restore = () => {
-      restoreScrollState(this.element, sheetScrollState);
-      for (const state of states) {
-        const instance = this._nexusPanelWindows?.get(state.key), element = instance?.element;
-        if (!element?.isConnected) continue;
-        if (state.left) element.style.left = state.left;
-        if (state.top) element.style.top = state.top;
-        restoreScrollState(element, state.scroll);
-        if (state.descriptor) {
-          const activeNow = document.activeElement;
-          const { attr, value, targetId, aliasId } = state.descriptor;
-          const target = [...element.querySelectorAll(`[${attr}]`)].find(node => node.getAttribute(attr) === value && (!state.tag || node.tagName === state.tag) && (!targetId || node.dataset.componentTargetId === targetId) && (!aliasId || node.dataset.aliasId === aliasId));
-          const canRestoreFocus = !activeNow || activeNow === document.body || activeNow === document.documentElement || activeNow === target;
-          if (target && canRestoreFocus) { if (state.value !== null && "value" in target) target.value = state.value; if (state.checked !== null && target.type === "checkbox") target.checked = state.checked; target.focus({ preventScroll:true }); if (state.start !== null && target.setSelectionRange) { try { target.setSelectionRange(state.start,state.end); } catch (_) {} } }
-        }
-      }
-      if (canvasHadFocus) this.element?.querySelector?.(".nexus-canvas")?.focus?.({ preventScroll: true });
-    };
-    const scheduleRestore = () => requestAnimationFrame(() => requestAnimationFrame(restore));
-    if (result && typeof result.then === "function") {
-      result.then(scheduleRestore, error => {
-        console.error("NEXUS | Falha ao renderizar a ficha", error);
-        ui.notifications?.error?.("O NEXUS não conseguiu atualizar a ficha. Consulte o console para detalhes.");
-      });
-    } else scheduleRestore();
-    return result;
-  }
-
   async _prepareContext(options = {}) {
     // O modo padrão é estado real da ficha, não apenas fallback de apresentação.
-    this._mode ??= "play";
+    this._mode ??= "appearance";
     const context = await super._prepareContext(options);
     context.actor = this.actor;
     context.system = this.actor.system ?? {};
@@ -725,16 +642,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
       this._nexusRefreshScheduled = false;
       if (this.rendered) void this.render({ force: true });
     });
-  }
-
-  _getHeaderControls() {
-    const controls = super._getHeaderControls() ?? [];
-    controls.push(
-      { action: "nexus-default-mode", label: "Padrão", icon: "fa-solid fa-eye", onClick: () => this._setMode("play") },
-      { action: "nexus-config-mode", label: "Configuração", icon: "fa-solid fa-wrench", onClick: () => this._setMode("config") },
-      { action: "nexus-appearance-mode", label: "Aparência", icon: "fa-solid fa-palette", onClick: () => this._setMode("appearance") }
-    );
-    return controls;
   }
 
   _normalizeLayout(layout) {
@@ -1056,7 +963,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
         return;
       }
       this._setSelection($(root), [id]);
-      this._openFloatingPanel?.("component");
     });
   }
 
@@ -1377,7 +1283,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
           : input.value;
     if (path === "name") { await this.actor.update({ name: value }); this._refreshBoundComponents(); return; }
     if (path === "img") { await this.actor.update({ img: value });
-      const roots = [this.element, this._nexusPanelWindows?.get("component")?.panel].filter(Boolean);
+      const roots = [this.element].filter(Boolean);
       for (const root of roots) root.querySelectorAll?.("[data-actor-portrait-preview]").forEach(image => { image.src = String(value ?? ""); });
       this._refreshBoundComponents(); return; }
     if (alias.alias && !alias.path) {
@@ -1471,8 +1377,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     await this._writeLayouts(layouts, active);
     const node = this.element?.querySelector?.(".nexus-component[data-id=\"" + CSS.escape(componentId) + "\"]");
     this._applyComponentTextStyles(node, component);
-    const inspector = this._nexusPanelWindows?.get("component")?.panel?.querySelector?.(".nexus-component-inspector") ?? this.element?.querySelector?.(".nexus-component-inspector");
-    this._syncTextToolbar(inspector, component);
   }
 
   async _setProficiencyLevel(componentId, level) {
@@ -1585,7 +1489,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
       if (config.uuid) { const document = await fromUuid(String(config.uuid)); if (document?.sheet) return document.sheet.render(true); }
       if (config.targetId) {
         this._setSelection($(this.element), [String(config.targetId)]);
-        this._openFloatingPanel?.("component");
       }
       return;
     }
@@ -1651,7 +1554,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       return;
     }
     await this.actor.update({ img: image });
-    const roots = [this.element, ...[...(this._nexusPanelWindows?.values?.() ?? [])].map(instance => instance?.element)].filter(Boolean);
+    const roots = [this.element].filter(Boolean);
     for (const root of roots) {
       root.querySelectorAll?.("[data-actor-portrait-preview]").forEach(node => { node.src = image; });
       root.querySelectorAll?.("[data-actor-portrait]").forEach(input => { input.value = image; });
@@ -1830,187 +1733,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     // Se não houver espaço livre, centraliza mesmo assim e deixa o usuário reorganizar.
     return center;
   }
-  _captureLibraryViewport() {
-    const instance = this._nexusPanelWindows?.get("library");
-    const root = instance?.element;
-    if (!root) return null;
-    const selectors = [".window-content", ".application-content", ".nexus-library-main", ".nexus-library-assets", ".nexus-library-details"];
-    const state = {};
-    for (const selector of selectors) {
-      const node = root.matches?.(selector) ? root : root.querySelector(selector);
-      if (node) state[selector] = { top: node.scrollTop, left: node.scrollLeft };
-    }
-    return Object.keys(state).length ? state : null;
-  }
-
-  _restoreLibraryViewport(state = this._pendingLibraryViewport) {
-    if (!state) return;
-    const root = this._nexusPanelWindows?.get("library")?.element;
-    if (!root) return;
-    for (const [selector, position] of Object.entries(state)) {
-      const node = root.matches?.(selector) ? root : root.querySelector(selector);
-      if (!node) continue;
-      node.scrollTop = position.top;
-      node.scrollLeft = position.left;
-    }
-    this._pendingLibraryViewport = null;
-  }
-
-  async _addComponent(type, options = {}) {
-    if (!COMPONENTS[type]) throw new Error(`Tipo de componente não registrado: ${String(type)}`);
-    const batchContext = options.batchContext ?? null;
-    if (!batchContext) this._pendingLibraryViewport = this._captureLibraryViewport();
-    const layouts = batchContext?.layouts ?? await this._readLayouts();
-    const requestedActive = batchContext?.active ?? this._activeLayoutId();
-    const active = layouts[requestedActive] ? requestedActive : "principal";
-    const layout = batchContext?.layout ?? this._normalizeLayout(clone(layouts[active] ?? DEFAULT_LAYOUT));
-    const d = COMPONENTS[type];
-    layout.components = Array.isArray(layout.components) ? layout.components : [];
-    if (!batchContext) this._captureHistory();
-    const verticalResource = type === "sheet-resource" && options.template?.sheetOrientation === "vertical";
-    const baseW = clamp(Number(options.template?.w) || (verticalResource ? 100 : Number(d.w)) || 160, 80, Math.min(600, layout.width));
-    const baseH = clamp(Number(options.template?.h) || (verticalResource ? 190 : Number(d.h)) || 90, 48, Math.min(500, layout.height));
-    const requestedPosition = options.position && typeof options.position === "object" ? options.position : null;
-    const snapStep = layout.snapEnabled ? Math.max(1, Number(layout.gridSize) || 10) : 1;
-    const snapCoordinate = value => Math.round((Number.isFinite(Number(value)) ? Number(value) : 0) / snapStep) * snapStep;
-    const pos = requestedPosition
-      ? {
-          x: clamp(snapCoordinate(requestedPosition.x), 0, Math.max(0, layout.width - baseW)),
-          y: clamp(snapCoordinate(requestedPosition.y), 0, Math.max(0, layout.height - baseH))
-        }
-      : this._findFreePosition(layout, baseW, baseH);
-    const id = `cmp-${foundry.utils.randomID(8)}`;
-    const component = { id, type, ...pos, w: baseW, h: baseH, z: 0, stackOrder: Math.max(-1, ...layout.components.map(c => Number(c.stackOrder) || 0)) + 1 };
-    if (type === "token") Object.assign(component, { dataPath: options.template?.dataPath ?? "identity.token.img", tokenFrameMode: "solid", tokenFrameSource: "", tokenFrameColor: "#78b7e8", tokenFrameWidth: 3, tokenShape: "circle", tokenOverlay: "", tokenBackgroundColor: "#202e3e" });
-    if (type === "resource-meter") { component.binding = ""; component.format = ["bar", "ring", "classic"].includes(options.format) ? options.format : "bar"; component.resourceLabel = "Medidor"; }
-    if (type === "sheet-resource") {
-      const resourceCode = String(options.template?.sheetCode ?? "PV").toUpperCase();
-      component.sheetColor = options.template?.sheetColor ?? (resourceCode === "PM" ? "#3979d8" : resourceCode === "PE" ? "#39a86b" : "#d94b4b");
-      component.currentPath = options.template?.currentPath ?? (resourceCode === "REC" ? "" : "resources.pv.value");
-      component.maxPath = options.template?.maxPath ?? (resourceCode === "REC" ? "" : "resources.pv.max");
-      component.dataPath = options.template?.dataPath ?? component.currentPath.replace(/\.value$/, "");
-      component.sheetVariant = "resource";
-      component.sheetCode = options.template?.sheetCode ?? "PV";
-      component.sheetContent1 = options.template?.sheetContent1 ?? component.sheetCode;
-      component.sheetContent2 = options.template?.sheetContent2 ?? ({PV:"❤️",PM:"💧",PE:"⚡"})[String(component.sheetCode).toUpperCase()] ?? "❤️";
-      component.text = options.template?.text ?? "Pontos de Vida";
-      component.sheetHint = "Valor atual / valor máximo";
-    } else if (type.startsWith("sheet-")) {
-      component.dataPath = options.template?.dataPath ?? (type === "sheet-name" ? "name" : (d.path ?? ""));
-      component.sheetVariant = d.variant;
-      component.sheetCode = ({ "sheet-derived": "DEF", "sheet-attribute": "FOR", "sheet-skill": "FOR", "sheet-action-attack": "ATAQUES", "sheet-action-general": "AÇÕES", "sheet-action-reaction": "REAÇÕES" })[type] ?? "";
-      component.text = ({ "sheet-name": "Nome do personagem", "sheet-lineage": "Linhagem", "sheet-physiognomy": "Fisionomia", "sheet-legacy": "Legado", "sheet-section": "Nova seção", "sheet-skill": "Nova perícia", "sheet-skill-group": "Perícias" })[type] ?? (type === "sheet-level" ? "" : d.label);
-      component.sheetHint = "";
-    }
-    if (type === "sheet-attribute") {
-      const selectedAttribute = NEXUS_ATTRIBUTES.find(attribute => attribute.key === options.template?.attributePreset) ?? NEXUS_ATTRIBUTES[0];
-      component.attributePreset = options.template?.attributePreset ?? selectedAttribute.key;
-      component.dataPath = options.template?.dataPath ?? ("attributes." + selectedAttribute.key);
-      component.text = options.template?.text ?? selectedAttribute.name;
-      component.sheetCode = selectedAttribute.code;
-    }
-    if (type === "text-field") component.localValue = "";
-    if (type.startsWith("asset-")) {
-      component.dataPath = "";
-      if (["asset-field", "asset-notes", "text-field"].includes(type)) component.localValue = "";
-      if (type === "asset-text") component.text = "Novo texto";
-      if (type === "asset-field") component.placeholder = "Digite aqui…";
-      if (type === "asset-meter") component.format = "bar";
-      if (type === "asset-table") { component.rows = 3; component.columns = 3; }
-      if (type === "asset-notes") component.placeholder = "Escreva suas anotações…";
-    }
-    const templateKeys = ["customLabel","binding","customBinding","dataPath","text","localValue","placeholder","rows","columns","cells","resourceLabel","backgroundColor","borderColor","borderRadius","opacity","sheetVariant","sheetCode","sheetHint","currentPath","maxPath","sheetLabel","sheetIcon","sheetContent1","sheetContent2","sheetColor","sheetTrackColor","sheetOrientation","previewCurrent","previewMax","attributePreset","tokenImage","headingFontSize","headingFontFamily","fontSize","fontFamily","textAlign","fontWeight","fontStyle","textTransform","letterSpacing","lineHeight","labelPosition","showLabel","contentStyle","headingStyle","actionType","rollFormula","actionPath","proficiencyLevel","proficiencyLabels","imageFit","imagePosition","imageOpacity","tokenFrameMode","tokenFrameSource","tokenFrameColor","tokenFrameWidth","tokenShape","tokenOverlay","tokenBackgroundColor","layerIcon","layerImage","universalCard"];
-    for (const key of templateKeys) if (Object.hasOwn(options.template ?? {}, key)) component[key] = clone(options.template[key]);
-    layout.components.push(component);
-    layouts[active] = layout;
-    if (batchContext) {
-      batchContext.ids.push(id);
-      return id;
-    }
-    this._selectedIds = new Set([id]); this._selectedGroupId = null;
-    await this._writeLayouts(layouts, active, { render: false });
-    this._currentLayout = layout;
-    await this.render({ force: true });
-    return id;
-  }
-
-  async _addComponentsBatch(entries = []) {
-    if (!Array.isArray(entries) || !entries.length) return { ids: [], failures: [] };
-    if (entries.length > 20) throw new Error("O limite é de 20 componentes por inserção em lote.");
-    this._pendingLibraryViewport = this._captureLibraryViewport();
-    const layouts = await this._readLayouts();
-    const requestedActive = this._activeLayoutId();
-    const active = layouts[requestedActive] ? requestedActive : "principal";
-    const layout = this._normalizeLayout(clone(layouts[active] ?? DEFAULT_LAYOUT));
-    layout.components = Array.isArray(layout.components) ? layout.components : [];
-    this._captureHistory();
-    const batchContext = { layouts, active, layout, ids: [] };
-    const failures = [];
-    for (const entry of entries) {
-      try {
-        await this._addComponent(entry.type, { ...(entry.options ?? {}), batchContext });
-      } catch (error) {
-        failures.push({ type: entry.type, message: String(error?.message ?? error) });
-      }
-    }
-    if (!batchContext.ids.length) return { ids: [], failures };
-    layouts[active] = layout;
-    this._selectedIds = new Set(batchContext.ids);
-    this._selectedGroupId = null;
-    await this._writeLayouts(layouts, active, { render: false });
-    this._currentLayout = layout;
-    await this.render({ force: true });
-    return { ids: batchContext.ids, failures };
-  }
-
-  async _saveLibraryDefinitionFromTemplate(type, template = {}, label = "") {
-    if (!COMPONENTS[type]) throw new Error(`Tipo de componente não registrado: ${String(type)}`);
-    const settings = clone(template);
-    for (const key of ["id", "definition", "x", "y", "z", "stackOrder"]) delete settings[key];
-    const cleanLabel = String(label || settings.customLabel || settings.sheetContent1 || settings.text || COMPONENTS[type].label || "Componente").trim().slice(0, 48);
-    const saved = clone(readNexusLibraryCollection(game.user, "components").entries);
-    const definition = createLibraryDefinition({
-      id: foundry.utils.randomID(10), version: 1, label: cleanLabel, type, settings,
-      metadata: { createdAt: new Date().toISOString(), source: "library-configurator" }
-    });
-    saved.push(definition);
-    const next = saved.slice(-200);
-    await writeNexusLibraryCollection(game.user, "components", next);
-    this._libraryAssetScope = "personal";
-    this._libraryRenderPersonalItems?.();
-    this._libraryApplyFilter?.();
-    ui.notifications?.info?.(`"${cleanLabel}" foi salvo como modelo reutilizável.`);
-    return definition;
-  }
-
-  async _saveSelectedLibraryComponent() {
-    const ids = [...(this._selectedIds ?? [])];
-    if (ids.length !== 1) {
-      ui.notifications?.info?.("Selecione exatamente um componente no Canvas para salvá-lo.");
-      return false;
-    }
-    const layouts = await this._readLayouts(), layout = layouts[this._activeLayoutId()];
-    const component = layout?.components?.find(item => item.id === ids[0]);
-    if (!component || !COMPONENTS[component.type]) return false;
-    const label = String(component.customLabel || COMPONENTS[component.type].label || "Componente").trim().slice(0, 48);
-    // Preserve every serializable setting, including fields added by future component types.
-    const settings = clone(component);
-    for (const key of ["id", "definition", "x", "y", "z", "stackOrder"]) delete settings[key];
-    const saved = readNexusLibraryCollection(game.user, "components").entries;
-    const definition = createLibraryDefinition({
-      id: foundry.utils.randomID(10), version: 1, label, type: component.type, settings,
-      metadata: { createdAt: new Date().toISOString(), source: "actor-component" }
-    });
-    const next = [...saved, definition];
-    await writeNexusLibraryCollection(game.user, "components", next.slice(-200));
-    ui.notifications?.info?.(`“${label}” foi salvo em Meus Componentes.`);
-    this._libraryAssetScope = "personal";
-    this._libraryRenderPersonalItems?.();
-    this._libraryApplyFilter?.();
-    this.render({ force: true });
-    return true;
-  }
-
   async _addSavedLibraryComponent(id, overrides = {}, position = null) {
     const saved = readNexusLibraryCollection(game.user, "components").entries;
     const item = saved.find(entry => entry.id === id);
@@ -2342,8 +2064,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     } else layout[key] = input.checked;
     await this._writeLayouts(layouts, active);
     this._currentLayout = layout;
-    const panelRoots = [...(this._nexusPanelWindows?.values?.() ?? [])].map(instance => instance?.element).filter(Boolean);
-    const themeRoots = [this.element, ...panelRoots].filter(Boolean);
+    const themeRoots = [this.element].filter(Boolean);
     if (key === "theme") {
       const synchronizedSettings = ["theme","canvasColor","cardColor","accentColor","highlightColor","buttonColor","scrollColor","windowHeaderColor","windowContentColor","menuColor","placeholderColor","fontFamily"];
       for (const root of themeRoots) {
@@ -2379,11 +2100,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (appWindow) applyScopedTheme(appWindow, layout, { base: false, windowTokens: true });
     if (this.element) applyScopedTheme(this.element, layout);
     if (sheetRoot) applyScopedTheme(sheetRoot, layout);
-    for (const instance of this._nexusPanelWindows?.values?.() ?? []) {
-      if (instance?.element?.isConnected) applyScopedTheme(instance.element, layout, { colors: true, windowTokens: true });
-    }
-    const portal = document.querySelector(`[data-nexus-floating-for="${CSS.escape(String(this.id))}"]`);
-    if (portal) applyScopedTheme(portal, layout);
   }
 
   async _createComponentLink(componentIds = []) {
@@ -2712,7 +2428,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     await this._writeLayouts(layouts, active);
     this._currentLayout = layout;
     applyScopedTheme(this.element, layout);
-    for (const instance of this._nexusPanelWindows?.values?.() ?? []) applyScopedTheme(instance.element, layout);
     await this.render({ force: true });
     ui.notifications?.info?.(`Tema "${theme.name ?? "Personalizado"}" aplicado.`);
     return true;
@@ -3322,57 +3037,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     sheetRoot?.querySelectorAll?.(".nexus-group-surface").forEach(surface => {
       surface.classList.toggle("is-selected", selectedGroupIds.has(surface.dataset.groupId));
     });
-    const layerRoots = [
-      this._nexusPanelWindows?.get("layers")?.panel,
-      this._nexusFloatingPanels?.get("layers"),
-      html?.[0],
-      this.element
-    ].filter(Boolean);
-    for (const layerRoot of new Set(layerRoots)) {
-      layerRoot.querySelectorAll?.("[data-layer-select]").forEach(el => el.classList.toggle("active", this._selectedIds.has(el.dataset.layerSelect)));
-      layerRoot.querySelectorAll?.("[data-layer-group]").forEach(el => {
-        const group = groupsById.get(el.dataset.layerGroup);
-        const descendantIds = this._groupHierarchy?.descendants.get(String(group?.id)) ?? group?.componentIds ?? [];
-        el.classList.toggle("active", isSheetLayerGroupSelected({
-          groupId: group?.id,
-          selectedGroupId: this._selectedGroupId,
-          descendantIds,
-          selectedIds: this._selectedIds
-        }));
-      });
-    }
-    for (const root of [
-      this._nexusPanelWindows?.get("layers")?.panel,
-      this._nexusFloatingPanels?.get("layers"),
-      this.element
-    ]) root?.querySelector?.(".nexus-layer-commands")?._refreshDestinations?.();
-    renderSheetInspector(this, {
-      html,
-      sheetRoot,
-      components,
-      groups,
-      groupsById,
-      hierarchy,
-      resolveSheetFocusTarget,
-      renderInteractionEditor,
-      getInteractionLibrary,
-      renderPropertyPresentationEditor,
-      COMPONENTS,
-      NEXUS_ATTRIBUTES,
-      getNexusRollAliasCandidates,
-      NEXUS_RULEBOOK_PROPERTY_DEFINITIONS,
-      resolveNexusBinding,
-      resolveAliasPath,
-      getCustomAliasData,
-      getPath,
-      getResourceValuePaths,
-      clamp,
-      isVideoSource,
-      isAudioSource,
-      isImageSource,
-      getTokenImageSource,
-      validateGroupParent
-    });
   }
   _selectAll(html) { this._setSelection(html, [...html[0].querySelectorAll(".nexus-component:not([hidden])")].map(el => el.dataset.id)); }
   _mountFloatingUI(html) {
@@ -3810,9 +3474,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._nexusPlayCleanup?.(); this._nexusPlayCleanup = null;
     this._nexusViewportCleanup?.(); this._nexusViewportCleanup = null;
     this._nexusGroupObserverCleanup?.(); this._nexusGroupObserverCleanup = null;
-    this._nexusInspectorKeyCleanup?.();
-    this._nexusInteractionActionController?.abort();
-    this._nexusInteractionActionController = null;
     this._nexusMediaObserver?.disconnect(); this._nexusMediaObserver = null; this._queueNexusMediaSource = null;
     this._refreshRichExpressions = null;
     this._nexusPropertyUnsubscribe?.();
@@ -3827,12 +3488,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     });
     this._nexusInlineUiController?.abort();
     this._nexusInlineUiController = null;
-    this._nexusFloatingCleanup?.({ preserveWindows: false });
-    this._nexusFloatingPanels = null;
-    this._openFloatingPanel = null;
-    for (const instance of this._nexusPanelWindows?.values?.() ?? []) instance.close();
-    this._nexusPanelWindows?.clear?.();
-    this._nexusPanelOpenPromises?.clear?.();
     return super._onClose(options);
   }
 
