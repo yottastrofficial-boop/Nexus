@@ -8,10 +8,8 @@ const sheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", im
 const libraryTemplate = readFileSync(new URL("../templates/library/library.hbs", import.meta.url), "utf8");
 const libraryApplication = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
 
-assert.equal(manifest.styles.at(-1), "styles/nexus-floating-panels.css",
-  "The unified floating-panel layer must load last, after the Design System.");
-assert.ok(manifest.styles.indexOf("styles/nexus-design-system.css") < manifest.styles.indexOf("styles/nexus-floating-panels.css"),
-  "The Design System tokens must load before the final floating-panel presentation layer.");
+assert.equal(manifest.styles.at(-1), "styles/nexus-design-system.css");
+assert.equal(manifest.styles.includes("styles/nexus-floating-panels.css"), false);
 assert.doesNotMatch(designSystem, /backdrop-filter:\s*blur/i,
   "The minimalist Design System must not apply a glass effect to interface surfaces.");
 assert.match(designSystem, /text-shadow:\s*none\s*!important/,
@@ -34,12 +32,7 @@ assert.doesNotMatch(designSystem, /html\.nexus-design-system\s+:is\(\.applicatio
   "Unrelated third-party application windows must not be globally restyled.");
 assert.doesNotMatch(designSystem, /nexus-floating/,
   "The active Design System must not contain external floating editor rails.");
-assert.match(sheet, /NexusPanelWindow/,
-  "Editor tools must open in independent native ApplicationV2 windows.");
-assert.match(sheet, /_mountFloatingUI/,
-  "The sheet must mount floating editor rails outside its content layout.");
-assert.match(sheet, /data-nexus-floating-for/,
-  "Floating editor portals must be scoped to their owning sheet.");
+assert.doesNotMatch(sheet, /NexusPanelWindow|_mountFloatingUI|_openFloatingPanel|data-nexus-floating-for/);
 assert.match(legacyStyles, /\.nexus-sheet-resource-values,[\s\S]*?font-family:var\(--nexus-font-data/,
   "Sheet resource values must use the monospaced data font.");
 assert.match(sheet, /normalizeNexusComponentDimension/,
@@ -75,10 +68,7 @@ assert.match(designSystem, /#navigation \.scene:is\(\.active, \.view\)/,
   "Scene navigation must distinguish the viewed and active scene states.");
 assert.match(designSystem, /#navigation #scene-list[\s\S]*?overflow-x:\s*auto/,
   "Long scene lists must remain horizontally navigable instead of forcing clipped controls.");
-assert.match(legacyStyles, /\.nexus-floating-tabs\s*\{[\s\S]*?overflow-y:auto !important; overflow-x:hidden !important;/,
-  "Floating layout buttons must remain vertically scrollable without an attached sidebar panel.");
-assert.match(legacyStyles, /\.nexus-panel-window/,
-  "Appearance tools must retain independent native panel windows.");
+assert.doesNotMatch(legacyStyles, /\.nexus-floating|\.nexus-panel-window|\.nexus-tool-panel/);
 assert.match(legacyStyles, /\.nexus-design-studio-toolbar[\s\S]*?min-height:\s*58px/,
   "The Design Studio toolbar must remain compact.");
 assert.doesNotMatch(designSystem, /fa-style-family|Font Awesome 6 Free|\.fa-solid[^{}]*font-family/i,

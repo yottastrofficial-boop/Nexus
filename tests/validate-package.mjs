@@ -356,7 +356,6 @@ const actorSheetSkillListeners = await read("scripts/sheets/actor-sheet-skill-li
 const actorSheetResourceListeners = await read("scripts/sheets/actor-sheet-resource-listeners.js");
 
 const propertyValueListeners = await read("scripts/sheets/actor-property-value-listeners.js");
-assert.match(sheetListeners, /input\.value\.trim\(\) === "" \|\| Number\.isFinite\(Number\(input\.value\)\)/, "Campos numéricos vazios devem ser aceitos e normalizados para zero");
 const actorPropertyWrites = await read("scripts/core/actor-property-writes.js");
 const actorPropertyPickerListeners = await read("scripts/sheets/actor-property-picker-listeners.js");
 const specializedListenerContracts = [

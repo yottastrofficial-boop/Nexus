@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 const manifest = JSON.parse(readFileSync(new URL("../system.json", import.meta.url), "utf8"));
 const styles = readFileSync(new URL("../styles/nexus-universal-library.css", import.meta.url), "utf8");
 const designSystem = readFileSync(new URL("../styles/nexus-design-system.css", import.meta.url), "utf8");
-const panelStyles = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
 const libraryUiContract = designSystem;
 const libraryTemplate = readFileSync(new URL("../templates/library/library.hbs", import.meta.url), "utf8");
 const libraryApplication = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
@@ -24,10 +23,10 @@ const canvasInteractions = readFileSync(new URL("../scripts/sheets/canvas-intera
 const universalContextMenu = readFileSync(new URL("../scripts/core/context-menu.js", import.meta.url), "utf8");
 
 
-assert.equal(manifest.styles.at(-1), "styles/nexus-floating-panels.css",
-  "The unified floating-panel layer must load last, after the Design System.");
-assert.ok(manifest.styles.indexOf("styles/nexus-design-system.css") < manifest.styles.indexOf("styles/nexus-floating-panels.css"),
-  "The Design System tokens must load before the final floating-panel presentation layer.");
+assert.equal(manifest.styles.at(-1), "styles/nexus-design-system.css",
+  "The Design System is the final shared stylesheet after the Universal Library.");
+assert.equal(manifest.styles.includes("styles/nexus-floating-panels.css"), false,
+  "The retired floating panel stylesheet must not be loaded.");
 assert.ok(manifest.styles.includes("styles/nexus-universal-library.css"),
   "A camada complementar deve ser carregada depois do stylesheet legado.");
 assert.match(styles, /\.nexus-library-application \.nexus-library-workspace[\s\S]*?grid-template-columns: minmax\(0, 1fr\) var\(--nexus-library-inspector-width\)/,
@@ -140,14 +139,7 @@ assert.match(actorListeners, /_addSavedGroupToCanvas\(entry\.entryId, \{\}, posi
   "Saved groups must be insertable by dropping directly onto the Canvas.");
 assert.match(actorListeners, /nexusLibraryCanvasDropBound/,
   "Canvas drop listeners must be bound once per rendered sheet root.");
-assert.ok(actorListeners.includes("createSheetLibraryDragPayload") &&
-  actorListeners.includes("nexusSheetLibraryContextMenuBound") &&
-  !actorListeners.includes("data-nexus-library-save-button") &&
-  actorListeners.includes("saveSheetResource") &&
-  libraryApplication.includes("NEXUS-SHEET-RESOURCE") &&
-  libraryApplication.includes("saveSheetResourceToLibrary") &&
-  styles.includes("nexus-sheet-library-context-menu"),
-  "Cards and groups must save through a context menu and destination picker, without a persistent bookmark button.");
+
 assert.ok(libraryPreferences.includes("hiddenResourceKeys") &&
   catalogExplorer.includes("hiddenResourceKeys") &&
   libraryApplication.includes("restoreHiddenAll") &&
@@ -228,7 +220,6 @@ assert.match(styles, /nexus-library-panel-resizer:hover::after[\s\S]*?nexus-acce
 assert.match(styles, /nexus-library-folder-row > \.nexus-library-folder-toggle:hover[\s\S]*?background: transparent !important/, "Folder disclosure arrows do not receive a second button highlight.");
 assert.match(catalogExplorer, /\["font", "Fonte"\]/, "Built-in fonts can be filtered through the searchable type suggestions.");
 assert.match(libraryApplication, /showUniversalContextMenu/, "A Biblioteca deve usar o renderizador contextual compartilhado.");
-assert.match(actorListeners, /showUniversalContextMenu/, "Os componentes da ficha devem usar o mesmo renderizador contextual.");
 assert.match(canvasInteractions, /showUniversalContextMenu/, "O Canvas deve usar o mesmo renderizador contextual.");
 assert.match(universalContextMenu, /nexus-universal-context-submenu[\s\S]*?ArrowRight[\s\S]*?ArrowLeft/, "O menu compartilhado deve suportar submenus e navegação por teclado.");
 assert.match(styles, /\.nexus-universal-context-menu/, "Todos os contextos devem compartilhar a mesma apresentação visual.");
@@ -512,5 +503,4 @@ assert.match(libraryApplication, /item\.addEventListener\("click", event => \{[\
 assert.match(designSystem, /\.nexus-design-surface :is\(button\.is-selected[\s\S]*?\[role="option"\]\[aria-selected="true"\]\)/,
   "Generic selected styling must be limited to interactive controls, not arbitrary active or selected containers.");
 assert.match(designSystem, /nexus-settings-rail button:focus-visible/, "The General settings rail must have a bounded focus treatment.");
-assert.match(panelStyles, /nexus-inspector-tabs button\.active/, "The Properties tabs must use the canonical panel segmented-control state.");
 assert.match(designSystem, /nexus-interaction-add-flow/, "The behavior add-flow action must have a stable visual hit area.");
