@@ -387,32 +387,6 @@ html.nexus-design-system .nexus-panel-window :is(.nexus-interaction-trigger-row,
   border: 1px solid color-mix(in srgb, var(--nexus-panel-border, #40546b) 76%, transparent);
   border-radius: 6px; background: var(--nexus-panel-surface, #202d3d);
 }
-
-/* Tool rail: compact, consistent hit areas and a clear active state. */
-html.nexus-design-system .nexus-floating-ui .nexus-floating-left {
-  padding: 0; border: 0; background: transparent; box-shadow: none; backdrop-filter: none;
-}
-html.nexus-design-system .nexus-floating-ui .nexus-floating-left-rail {
-  display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 8px 6px;
-  border: 1px solid var(--nexus-panel-border, #40546b); border-radius: 10px;
-  background: var(--nexus-panel-bg, #172332); box-shadow: 0 8px 24px #0005;
-}
-html.nexus-design-system .nexus-floating-ui .nexus-floating-left-rail button {
-  display: grid; place-items: center; width: 36px; min-width: 36px; height: 36px;
-  min-height: 36px; padding: 0; border: 1px solid transparent; border-radius: 7px;
-  color: var(--nexus-panel-muted, #a5b6c9); background: transparent; font-size: 15px; cursor: pointer;
-  transition: color .12s ease, border-color .12s ease, background-color .12s ease;
-}
-html.nexus-design-system .nexus-floating-ui .nexus-floating-left-rail button:hover {
-  border-color: var(--nexus-panel-border, #40546b); color: var(--nexus-panel-text, #edf2f8);
-  background: var(--nexus-panel-surface, #202d3d);
-}
-html.nexus-design-system .nexus-floating-ui .nexus-floating-left-rail button.active {
-  border-color: color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 55%, transparent);
-  color: var(--nexus-highlight-color, #78b7e8);
-  background: color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 14%, var(--nexus-panel-surface, #202d3d));
-  box-shadow: inset 3px 0 var(--nexus-highlight-color, #78b7e8);
-}
 html.nexus-design-system .nexus-panel-window [hidden] { display: none !important; }
 html.nexus-design-system .nexus-panel-window :is(button,input,select,textarea):disabled { opacity: .5; }
 @media (max-width: 640px) {
