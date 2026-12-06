@@ -113,7 +113,8 @@ for (const rule of groupSelectionRules) {
 }
 
 const groupInspectionRules = [...legacyStyles.matchAll(/[^{}]*\.nexus-component\.is-group-inspecting[^{}]*\{[^{}]*\}/g)].map(match => match[0]);
-assert.ok(groupInspectionRules.length >= 2, "Group inspection must retain its visual state in the sheet.");
+assert.ok(groupInspectionRules.length >= 1, "Group selection must retain its visual state in the sheet.");
+assert.match(designSystem, /nexus-group-surface\.is-selected[\s\S]*?--nexus-highlight-color/);
 for (const rule of groupInspectionRules) {
   assert.match(rule, /var\(--nexus-highlight-color/i,
     "Group inspection must use the active semantic highlight token.");
