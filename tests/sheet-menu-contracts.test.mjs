@@ -25,9 +25,10 @@ test("all six sheet panels are registered once and exposed by the seven-tool nav
 });
 
 test("settings and appearance controls use the current sheet update pipeline", () => {
-  for (const key of ["gridEnabled", "snapEnabled", "gridSize", "guidesEnabled", "width", "height"]) {
+  for (const key of ["gridEnabled", "snapEnabled", "gridSize", "guidesEnabled"]) {
     assert.match(template, new RegExp("data-layout-setting=\"" + key + "\""));
   }
+  assert.doesNotMatch(template, /data-layout-setting="(?:width|height)"/);
   assert.match(template, /data-global-typography=/);
   assert.match(listeners, /\[data-layout-setting\]/);
   assert.match(listeners, /\[data-global-typography\]/);
