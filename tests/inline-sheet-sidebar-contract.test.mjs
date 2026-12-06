@@ -72,6 +72,10 @@ test("editor panels remain independent behind the rebuilt horizontal Workspace t
     "Layer depth must be represented once, not duplicated by nested row padding.");
   assert.match(panelStyles, /nexus-layer-row \{[\s\S]*?display: grid !important/,
     "Layer rows must use the canonical aligned grid despite legacy flex declarations.");
+  assert.match(panelStyles, /nexus-layer-folder\.is-inherited-hidden/,
+    "Inherited visibility must be visually distinct from a local hidden state.");
+  assert.match(panelStyles, /nexus-layer-folder\.is-inherited-locked/,
+    "Inherited locking must be visually distinct from a local lock state.");
   assert.doesNotMatch(designSystem, /nexus-floating/);
   assert.match(legacyStyles, /\.nexus-panel-window/);
   assert.doesNotMatch(legacyStyles, /v0\.5 — barras flutuantes externas/);
