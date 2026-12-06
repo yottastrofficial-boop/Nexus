@@ -12,7 +12,7 @@ const designSystem = read("../styles/nexus-design-system.css");
 const legacyStyles = read("../styles/nexus-v1.0.0.css");
 const universalStyles = read("../styles/nexus-universal-library.css");
 
-test("editor panels remain independent behind the rebuilt left tool navigation", () => {
+test("editor panels remain independent behind the rebuilt horizontal Workspace toolbar", () => {
   assert.match(sheet, /_mountFloatingUI/);
   assert.match(sheet, /new NexusPanelWindow/);
   assert.match(sheet, /_nexusFloatingCleanup\?\.\(\{ preserveWindows: false \}\)/);
@@ -33,20 +33,25 @@ test("editor panels remain independent behind the rebuilt left tool navigation",
   for (const panel of ["settings", "style", "component", "layers", "aliases", "behavior"]) {
     assert.match(template, new RegExp(`data-tool-panel="${panel}"`));
   }
-  assert.match(template, /class="nexus-sidebar nexus-sidebar-left"/);
+  assert.match(template, /class="nexus-panel-source" hidden aria-hidden="true"/);
+  assert.doesNotMatch(template, /nexus-sidebar-left|nexus-sidebar-right/);
   assert.match(template, /class="nexus-appearance-drawer"/);
   assert.doesNotMatch(template, /nexus-appearance-rail|data-appearance-panel/);
   assert.doesNotMatch(template, /class="nexus-sidebar nexus-sidebar-right"/,
     "Layout buttons must remain outside the old sheet sidebar.");
   assert.match(template, /class="nexus-layout-tabs-source" hidden/);
   assert.match(sheet, /class="nexus-floating-right"/);
-  assert.match(sheet, /_appearanceRailOffsets\.left \?\?= \{ x: -43, y: 72 \}/);
+  assert.doesNotMatch(sheet, /_appearanceRailOffsets\.left/);
+  assert.match(sheet, /root\.querySelector\("\.nexus-panel-source"\)\?\.remove\(\)/);
+  assert.match(sheet, /const toolbarTop = clamp\(r\.top \+ 42/);
   assert.match(sheet, /class="nexus-floating-library"/);
   assert.match(sheet, /class="nexus-floating-tabs"/);
   assert.match(sheet, /data-floating-new-layout/);
   assert.match(sheet, /floatingTabs\?\.append\(tabs\)/);
   assert.match(legacyStyles, /\.nexus-floating-right\s*\{[\s\S]*?background:transparent !important; box-shadow:none !important;/);
-  assert.match(legacyStyles, /\.nexus-floating-tools\s*\{[\s\S]*?background:transparent !important; box-shadow:none !important;/);
+  assert.match(legacyStyles, /\.nexus-floating-tools\s*\{[\s\S]*?flex-direction:row !important/);
+  assert.match(legacyStyles, /nexus-floating-tool-label/);
+  assert.match(legacyStyles, /nexus-has-workspace-toolbar \.nexus-canvas-scroll/);
   assert.match(legacyStyles, /\.nexus-floating-tool\.active/);
   assert.doesNotMatch(designSystem, /nexus-floating/);
   assert.match(legacyStyles, /\.nexus-panel-window/);

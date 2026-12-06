@@ -1,7 +1,7 @@
 <form class="nexus-sheet" data-mode="{{nexus.mode}}" autocomplete="off">
 
   <section class="nexus-workspace">
-    <aside class="nexus-sidebar nexus-sidebar-left">
+    <div class="nexus-panel-source" hidden aria-hidden="true">
       {{#if (eq nexus.mode "appearance")}}
         <div class="nexus-appearance-drawer">
           <section class="nexus-tool-panel nexus-settings-panel" data-tool-panel="settings" hidden>
@@ -334,7 +334,7 @@ remove legacy typography selects                  <label class="nexus-inspector-
       {{else}}
         <div class="nexus-appearance-drawer"></div>
       {{/if}}
-    </aside>
+    </div>
     <main class="nexus-canvas-stage">
       <div class="nexus-canvas-scroll">
         <div class="nexus-canvas" data-grid-size="{{nexus.layout.gridSize}}" data-layout-width="800" data-layout-height="800" data-grid="{{nexus.layout.gridEnabled}}" data-snap="{{nexus.layout.snapEnabled}}" data-guides="{{nexus.layout.guidesEnabled}}" style="width:800px;height:800px;--nexus-grid-size:{{nexus.layout.gridSize}}px;--nexus-canvas-color:{{nexus.layout.canvasColor}};--nexus-card-color:{{nexus.layout.cardColor}};--nexus-accent-color:{{nexus.layout.accentColor}}">

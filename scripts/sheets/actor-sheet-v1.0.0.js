@@ -3426,8 +3426,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
       this._editLayoutTab(tab.dataset.layoutId);
     }, true);
-    root.querySelector(".nexus-sidebar-left")?.remove();
-    root.querySelector(".nexus-sidebar-right")?.remove();
+    root.querySelector(".nexus-panel-source")?.remove();
     root.querySelector(".nexus-workspace")?.classList.add("nexus-workspace-clean");
 
     const tools = portal.querySelector(".nexus-floating-tools");
