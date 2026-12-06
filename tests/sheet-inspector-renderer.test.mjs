@@ -3,10 +3,13 @@ import { readFileSync } from "node:fs";
 
 const sheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
 const renderer = readFileSync(new URL("../scripts/sheets/sheet-inspector-renderer.js", import.meta.url), "utf8");
+const context = readFileSync(new URL("../scripts/sheets/actor-sheet-context.js", import.meta.url), "utf8");
 
 assert.ok(sheet.includes('import { renderSheetInspector } from "./sheet-inspector-renderer.js";'),
   "the actor sheet must import the dedicated Inspector renderer");
-assert.ok(sheet.includes('import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget, isSheetLayerGroupSelected, expandSheetLayerSelectionToOwningGroups, resolveSheetLayerMoveSelection, reorderSheetLayerComponents } from "./sheet-focus-controller.js";'));
+assert.ok(sheet.includes('import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget, expandSheetLayerSelectionToOwningGroups, resolveSheetLayerMoveSelection, reorderSheetLayerComponents } from "./sheet-focus-controller.js";'));
+assert.ok(context.includes('import { isSheetLayerGroupSelected } from "./sheet-focus-controller.js";'),
+  "the extracted context module must own layer-selection projection");
 assert.match(sheet, /_setSelection\(html, ids, \{ groupId = null \} = \{\}\)/,
   "group selection must be explicit so a one-member group does not steal a component selection");
 assert.ok(sheet.includes("renderSheetInspector(this, {"),

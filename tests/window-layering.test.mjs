@@ -23,7 +23,10 @@ assert.match(template, /class="nexus-layout-tabs-source" hidden/,
 assert.match(template, /class="nexus-layout-tabs"/,
   "The layout navigation content must remain available to the floating portal.");
 assert.match(styles, /\.nexus-sheet \.nexus-workspace[\s\S]*?display:\s*grid/);
-assert.match(legacyStyles, /\.nexus-floating-left/);
+assert.match(legacyStyles, /\.nexus-floating-ui \.nexus-floating-tools\s*\{/);
+assert.match(legacyStyles, /\.nexus-floating-right/);
+assert.doesNotMatch(legacyStyles, /\.nexus-floating-left(?:-rail)?\b|\.nexus-appearance-rail\b|\.nexus-sidebar-(?:left|right)\b|\.nexus-nav-tools\b/);
+assert.doesNotMatch(styles, /\.nexus-sidebar-(?:left|right)\b/);
 assert.match(legacyStyles, /\.nexus-workspace\.nexus-workspace-clean[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)/);
 assert.doesNotMatch(styles, /\.nexus-appearance-rail|\.nexus-appearance-drawer/);
 

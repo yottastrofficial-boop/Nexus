@@ -1,3 +1,12 @@
+## NEXUS 1.0.0.195 — publicação preparada; validação manual pendente
+
+- Limpeza dos estilos residuais da antiga navegação lateral, da rail de aparência e das sidebars removidas.
+- Atualização dos helpers internos de foco e posicionamento e remoção de imports/dependências sem uso, preservando as dependências ainda utilizadas pelos listeners filhos.
+- Preserva a toolbar horizontal, os painéis ApplicationV2, a Biblioteca Universal, os contratos públicos, os dados persistidos e as rotinas de migração.
+- PR #188 preparada para integração; versão do pacote e manifestos atualizados para 1.0.0.195.
+- CI automatizada: 107/107 arquivos de teste aprovados; validação do pacote e integridade do ZIP aprovadas.
+- A validação visual/funcional manual no Foundry VTT 14.360 ainda está pendente; o último checkpoint funcional confirmado permanece em 1.0.0.192.
+
 ## NEXUS 1.0.0.194 — publicada; validação manual pendente
 
 - Integração da reconstrução da navegação e dos menus da ficha, com seis painéis ApplicationV2 independentes e Biblioteca Universal separada.

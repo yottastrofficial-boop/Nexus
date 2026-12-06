@@ -1,3 +1,14 @@
+## 1.0.0.195 — Limpeza de código legado da ficha
+
+- Remove seletores CSS sem markup correspondente da antiga navegação lateral e da antiga rail de aparência.
+- Remove estilos residuais das sidebars antigas, da navegação embutida e de painéis que já não existem.
+- Atualiza nomes internos de helpers de foco e posicionamento para refletir a toolbar horizontal e os controles flutuantes atuais.
+- Remove imports e dependências comprovadamente não utilizados, preservando dependências ainda consumidas por listeners filhos.
+- Preserva a toolbar horizontal, a navegação de páginas à direita, os painéis ApplicationV2, a Biblioteca Universal, IDs, schemas, flags, APIs, layouts e dados persistidos.
+- Mantém rotinas de migração necessárias à compatibilidade com fichas existentes.
+- Validação automatizada aprovada: 107/107 arquivos de teste; validação do pacote e integridade do ZIP aprovadas.
+- Validação visual/funcional manual no Foundry VTT 14.360 ainda pendente.
+
 ## 1.0.0.194 — Reconstrução da navegação e menus da ficha
 
 - Substitui a navegação lateral por uma barra horizontal no topo do Workspace, preservando os seis painéis ApplicationV2 independentes e a Biblioteca Universal separada.

@@ -7,7 +7,7 @@ import { DEFAULT_LAYOUT, THEME_TOKENS, THEME_PALETTES, applyScopedTheme } from "
 import { DESIGN_THEME_CHOICES } from "../core/design-constants.js";
 import { NexusPanelWindow } from "./panel-window.js";
 import { createSheetInteractionState } from "./sheet-interaction-state.js";
-import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget, isSheetLayerGroupSelected, expandSheetLayerSelectionToOwningGroups, resolveSheetLayerMoveSelection, reorderSheetLayerComponents } from "./sheet-focus-controller.js";
+import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget, expandSheetLayerSelectionToOwningGroups, resolveSheetLayerMoveSelection, reorderSheetLayerComponents } from "./sheet-focus-controller.js";
 import { renderSheetInspector } from "./sheet-inspector-renderer.js";
 import { buildActorSheetAliasViewModels, buildActorSheetNativePropertyViewModels, buildActorSheetCanvasViewModels, buildActorSheetComponentBasePresentation, buildActorSheetComponentVisualPresentation } from "./actor-sheet-context.js";
 import { SHEET_TOOL_PANEL_KEYS, SHEET_TOOL_PANEL_TITLES, SHEET_TOOL_PANEL_SIZES } from "./sheet-tool-registry.js";
@@ -19,13 +19,13 @@ import { renderPropertyPicker } from "./property-picker-view.js";
 import { activateActorSheetListeners } from "./actor-sheet-listeners.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { createActorPropertyService } from "../core/actor-property-service.js";
-import { DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isImageSource, isVideoSource, isAudioSource, isUsableTokenSource, isSafeLink, setPreviewContent, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } from "./actor-sheet-media.js";
+import { DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isImageSource, isVideoSource, isAudioSource, isUsableTokenSource, isSafeLink, updateSheetResourcePreview } from "./actor-sheet-media.js";
 import { activateCanvasViewport } from "./canvas-viewport.js";
 import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
-import { buildGroupHierarchy, getGroupDescendantComponentIds, validateGroupParent } from "../core/group-hierarchy.js";
+import { buildGroupHierarchy, validateGroupParent } from "../core/group-hierarchy.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { createNexusPropertyResolver } from "../core/property-resolver.js";
@@ -37,8 +37,8 @@ import { NEXUS_SKILLS, NEXUS_ATTRIBUTES, normalizeNexusProficientLevel, getNexus
 import { NEXUS_RULEBOOK_PROPERTY_DEFINITIONS, NEXUS_RULEBOOK_PROPERTY_PATHS, getNexusRulebookPropertyValue } from "../core/property-schema.js";
 import { normalizeNexusPropertyPath, normalizeNexusFormulaIdentifier } from "../core/property-paths.js";
 import { evaluateNexusFormula, evaluateNexusExpression } from "../core/formula-engine.js";
-import { executeTriggeredActions, getTriggeredActions, getComponentInteractions, hasKeyboardInteraction, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, evaluateComponentRepresentation, renderPropertyPresentationEditor, renderInteractionMediaPreview, normalizeInteractionPropertyPath } from "../core/interactions.js";
-import { createNexusGroupShareCode, parseNexusGroupShareCode, createNexusLayoutShareCode, parseNexusLayoutShareCode, createNexusSharePackage, parseNexusSharePackage } from "../core/library-sharing.js";
+import { executeTriggeredActions, getTriggeredActions, getComponentInteractions, hasKeyboardInteraction, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, evaluateComponentRepresentation, renderPropertyPresentationEditor, renderInteractionMediaPreview, normalizeInteractionPropertyPath } from "../core/interactions.js";
+import { parseNexusGroupShareCode, createNexusLayoutShareCode, parseNexusLayoutShareCode, createNexusSharePackage, parseNexusSharePackage } from "../core/library-sharing.js";
 
 const resolveFormulaIdentifier = normalizeNexusFormulaIdentifier;
 
@@ -458,7 +458,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       ".nexus-tool-panel", ".nexus-appearance-drawer", ".nexus-settings-drawer",
       ".nexus-behavior-editor", ".nexus-interaction-editor",
       ".nexus-property-presentation-editor", ".nexus-canvas-scroll",
-      ".nexus-sidebar-left", ".nexus-sidebar-right", ".nexus-library-grid",
+      ".nexus-library-grid",
       ".nexus-layer-list", ".nexus-component-inspector", ".nexus-inspector-tab-panel",
       ".nexus-library-panel", ".nexus-library-section-panel:not([hidden])",
       ".nexus-library-details", ".nexus-library-assets", ".nexus-library-flow-grid"
@@ -1057,7 +1057,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   activateListeners(html) {
-    return activateActorSheetListeners(this, html, { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, buildPropertyPickerCatalog, renderPropertyPicker, NEXUS_SKILLS, getNexusSkillModifier, evaluateNexusSkillFormula, evaluateNexusExpression, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, resolveFormulaIdentifier, getResourceValuePaths, clone, getPath, collectPropertyPaths, invalidateNativePropertyCache, getNativePropertyDefinitions, replaceLayoutBindingPaths, invalidateAliasDefinitionCache, getAliasDefinitions, getCustomAliasData, getActorAliasRawValue, getActorPropertyReadModel, getActorAliasCustomValue, normalizeAliasDefinition, safeAliasKey, evaluateAliasExpression, getNexusRollAliasEntries, resolveAliasPath, clamp, DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isVideoSource, isImageSource, getFoundryDefaultTokenImage, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview });
+    return activateActorSheetListeners(this, html, { buildPropertyPickerCatalog, renderPropertyPicker, NEXUS_SKILLS, getNexusSkillModifier, evaluateNexusSkillFormula, evaluateNexusExpression, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, resolveFormulaIdentifier, getResourceValuePaths, clone, getPath, collectPropertyPaths, invalidateNativePropertyCache, getNativePropertyDefinitions, replaceLayoutBindingPaths, invalidateAliasDefinitionCache, getAliasDefinitions, getCustomAliasData, getActorAliasRawValue, getActorPropertyReadModel, getActorAliasCustomValue, normalizeAliasDefinition, safeAliasKey, evaluateAliasExpression, getNexusRollAliasEntries, resolveAliasPath, clamp, DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isVideoSource, isImageSource, getFoundryDefaultTokenImage, getTokenImageSource, updateSheetResourcePreview });
   }
 
   async _setMode(mode) { this._mode = mode; this.render({ force: true }); }
@@ -3463,7 +3463,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       }
     };
 
-    const syncRailFocus = (focused = false) => {
+    const syncFloatingUiFocus = (focused = false) => {
       if (!portal.isConnected) return;
       const parsedSheetZ = Number.parseInt(app.style.zIndex || getComputedStyle(app).zIndex, 10);
       const activePanel = this._activePanelWindowKey
@@ -3481,15 +3481,15 @@ export class NexusActorSheet extends NexusActorSheetBase {
       portal.style.setProperty("z-index", String(railZ), "important");
       portal.classList.toggle("is-sheet-focused", focused && activePanelZIndex === null);
     };
-    const positionRails = () => {
+    const positionFloatingControls = () => {
       if (!app.isConnected || !portal.isConnected) return;
       const r = app.getBoundingClientRect();
       const toolbarWidth = Math.min(tools.scrollWidth || 320, Math.max(120, window.innerWidth - 16));
       const toolbarLeft = clamp(r.left + ((r.width - toolbarWidth) / 2), 8, Math.max(8, window.innerWidth - toolbarWidth - 8));
       const toolbarTop = clamp(r.top + 42, 8, Math.max(8, window.innerHeight - 56));
-      this._appearanceRailOffsets ??= {};
-      this._appearanceRailOffsets.right ??= { x: 9, y: 72 };
-      const ro = this._appearanceRailOffsets.right;
+      this._floatingControlOffsets ??= {};
+      this._floatingControlOffsets.right ??= { x: 9, y: 72 };
+      const ro = this._floatingControlOffsets.right;
       const railWidth = 34;
       const rx = clamp(r.right + ro.x, 4, Math.max(4, window.innerWidth - railWidth - 4));
       const ry = clamp(r.top + ro.y, 8, Math.max(8, window.innerHeight - 100));
@@ -3507,17 +3507,17 @@ export class NexusActorSheet extends NexusActorSheetBase {
       if (panelElement) {
         const panelKey = [...this._nexusPanelWindows].find(([, instance]) => instance.element === panelElement)?.[0] ?? null;
         setActivePanel(panelKey);
-        syncRailFocus(false);
+        syncFloatingUiFocus(false);
         return;
       }
       const sheetWasFocused = app.contains(target) || tools?.contains(target) || right?.contains(target);
       setActivePanel(null);
       if (sheetWasFocused) {
-        syncRailFocus(true);
-        positionRails();
+        syncFloatingUiFocus(true);
+        positionFloatingControls();
       } else {
         // A janela clicada fora do NEXUS deve continuar sob controle do Foundry.
-        syncRailFocus(false);
+        syncFloatingUiFocus(false);
       }
     };
     document.addEventListener("pointerdown", onDocumentPointerDown, true);
@@ -3526,10 +3526,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
       if (panelElement) {
         const panelKey = [...this._nexusPanelWindows].find(([, instance]) => instance.element === panelElement)?.[0] ?? null;
         setActivePanel(panelKey);
-        syncRailFocus(false);
+        syncFloatingUiFocus(false);
       } else if (app.contains(event.target) || tools?.contains(event.target) || right?.contains(event.target)) {
         setActivePanel(null);
-        syncRailFocus(true);
+        syncFloatingUiFocus(true);
       }
     };
     document.addEventListener("focusin", onDocumentFocusIn, true);
@@ -3563,7 +3563,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         if (this._nexusPanelWindows.get(panelKey) !== current) return null;
         if (current.rendered && focus) {
           focusPanelWindow(current);
-          syncRailFocus(false);
+          syncFloatingUiFocus(false);
         }
         return current;
       }
@@ -3618,7 +3618,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         if (["component", "layers", "behavior"].includes(panelKey)) this._setSelection($(this.element), [...(this._selectedIds ?? [])], { groupId: this._selectedGroupId });
         if (focus) {
           focusPanelWindow(instance);
-          syncRailFocus(false);
+          syncFloatingUiFocus(false);
         }
         return instance;
       }).catch(error => {
@@ -3641,11 +3641,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
         await this._setMode("appearance");
         return;
       }
-      syncRailFocus(true);
+      syncFloatingUiFocus(true);
       const instance = this._nexusPanelWindows.get(panelKey);
       if (instance?.rendered) {
         focusPanelWindow(instance);
-        syncRailFocus(false);
+        syncFloatingUiFocus(false);
       } else await openPanel(panelKey);
     };
     tools.querySelectorAll("[data-floating-tool]").forEach(button => button.addEventListener("click", async () => {
@@ -3684,23 +3684,23 @@ export class NexusActorSheet extends NexusActorSheetBase {
     });
     portal.querySelector("[data-floating-new-layout]")?.addEventListener("click", () => this._newLayout());
     setMode();
-    positionRails();
-    if (root.dataset.mode === "appearance") syncRailFocus(true);
-    requestAnimationFrame(() => { setMode(); positionRails(); });
-    const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(positionRails) : null;
+    positionFloatingControls();
+    if (root.dataset.mode === "appearance") syncFloatingUiFocus(true);
+    requestAnimationFrame(() => { setMode(); positionFloatingControls(); });
+    const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(positionFloatingControls) : null;
     resizeObserver?.observe(app);
-    const moveObserver = typeof MutationObserver !== "undefined" ? new MutationObserver(positionRails) : null;
+    const moveObserver = typeof MutationObserver !== "undefined" ? new MutationObserver(positionFloatingControls) : null;
     moveObserver?.observe(app, { attributes: true, attributeFilter: ["style", "class"] });
-    window.addEventListener("resize", positionRails);
-    window.addEventListener("scroll", positionRails, true);
+    window.addEventListener("resize", positionFloatingControls);
+    window.addEventListener("scroll", positionFloatingControls, true);
 
     this._nexusFloatingCleanup = ({ preserveWindows = true } = {}) => {
       if (this._nexusFloatingGeneration === floatingGeneration) this._nexusFloatingGeneration += 1;
       if (pendingLayoutClick) clearTimeout(pendingLayoutClick);
       pendingLayoutClick = null;
       resizeObserver?.disconnect(); moveObserver?.disconnect();
-      window.removeEventListener("resize", positionRails);
-      window.removeEventListener("scroll", positionRails, true);
+      window.removeEventListener("resize", positionFloatingControls);
+      window.removeEventListener("scroll", positionFloatingControls, true);
       document.removeEventListener("pointerdown", onDocumentPointerDown, true);
       document.removeEventListener("focusin", onDocumentFocusIn, true);
       if (!preserveWindows) {

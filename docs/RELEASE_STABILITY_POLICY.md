@@ -1,3 +1,13 @@
+## Preparação de publicação — 1.0.0.195
+
+A PR #188 prepara a limpeza de código legado da ficha e a atualização do pacote para 1.0.0.195. A integração deve ocorrer pela PR; a publicação estável e a sincronização final do manifesto devem ocorrer exclusivamente pelo workflow oficial, após validação automatizada, construção do ZIP, publicação da Release e confirmação do asset `nexus.zip`.
+
+- Código legado removido: seletores das sidebars antigas, navegação embutida e painéis obsoletos.
+- Compatibilidade preservada: toolbar atual, painéis ApplicationV2, Biblioteca Universal, IDs, schemas, flags, APIs, dados persistidos e rotinas de migração.
+- `system.json` e `manifest.json` preparados para 1.0.0.195; o endereço de download aponta para a Release planejada e só será válido após a publicação do asset.
+- Validação visual/funcional manual no Foundry VTT 14.360: pendente.
+- Último checkpoint funcional confirmado: `1.0.0.192`.
+
 ## Publicação concluída para validação — 1.0.0.194
 
 A PR #186 foi autorizada para integração na main e publicação estável, com o objetivo de permitir a instalação e a validação prática no Foundry VTT 14.360. A versão 1.0.0.194 contém a reconstrução da navegação e dos menus, Canvas lógico fixo em 800 × 800 px, refinamentos do Inspector e da árvore de Camadas, além de correções de hierarquia e ordenação.
