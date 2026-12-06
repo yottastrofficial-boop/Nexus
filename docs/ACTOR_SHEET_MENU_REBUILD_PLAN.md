@@ -53,3 +53,27 @@ A reconstrução substitui a camada de interface e seus handlers quando necessá
 - Não mover regras mecânicas para a camada visual.
 - Não declarar validação funcional no Foundry com base apenas em testes estáticos.
 - Trabalhar por fatias pequenas, revisáveis e reversíveis; manter main e o manifesto estável inalterados até aprovação.
+
+## Matriz inicial de preservação
+
+| Área | Referência antiga | Estado atual observado | Direção |
+|---|---|---|---|
+| Configurações | Grade, encaixe, guias e dimensões do Canvas | Dimensões tinham sido removidas e o handler resetava para 800; controles e persistência restaurados nesta branch | Manter os controles e validar ajuste real da janela/Canvas |
+| Aparência | Temas, cores e tipografia locais | Temas migraram para escolhas do Design System e perfis da Biblioteca; cores e tipografia continuam no fluxo de layout | Manter uma fonte de temas e validar escopo/precedência |
+| Propriedades | Dados, apresentação, posição, mídia, recursos e configurações por componente | Inspector e handlers especializados continuam presentes; alvo contextual foi modernizado | Preservar a API de propriedades e revisar cada tipo de componente |
+| Organização | Árvore, grupos, visibilidade, bloqueio e ordem | Árvore atual preserva grupos e possui comandos dedicados de movimentação/ordenação | Revisar operações com grupos aninhados e persistência |
+| Estrutura de dados | Propriedades nativas e aliases com tipos primitivos | Editor foi migrado para categorias; o tipo primitivo deixou de ser parte do contrato e os valores são inferidos a partir do conteúdo armazenado | Não reintroduzir campo de tipo legado sem necessidade comprovada; preservar leitura de dados antigos |
+| Comportamento | Editor de interações e fluxos | Continua ligado ao runtime de interações e a listeners focados | Verificar criação, edição, duplicação, exclusão e persistência |
+| Biblioteca | Assets, componentes pessoais, grupos, layouts, fluxos, temas, importação e exportação | Responsabilidades migradas para a Biblioteca Universal, Library Store, composições e serviço de backup | Recuperar operações na aplicação Universal; não duplicar painel ou armazenamento |
+
+### Fronteiras atuais verificadas
+
+- Navegação: sheet-tool-navigation.js.
+- Dimensões e ciclo de vida dos painéis: sheet-tool-registry.js, panel-window.js e NexusActorSheet._mountFloatingUI().
+- Aliases: actor-alias-listeners.js e actor-aliases.js.
+- Perícias e proficiências: actor-sheet-skill-listeners.js.
+- Recursos: actor-sheet-resource-listeners.js.
+- Valores e seleção de propriedades: actor-property-value-listeners.js e actor-property-picker-listeners.js.
+- Biblioteca: LibraryApplication, library-sheet-save.js, library-backup-service.js e library-compositions.js.
+
+A presença de um handler ou a aprovação de um teste de contrato não prova, isoladamente, que o controle funciona no Foundry. A validação visual e interativa permanece necessária.
