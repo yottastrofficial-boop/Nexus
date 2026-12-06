@@ -45,6 +45,9 @@ test("outer sheet window fits the viewport without changing Canvas dimensions", 
   assert.deepEqual(getSheetWindowDimensions({
     width: 1000, height: 3000, viewportWidth: 900, viewportHeight: 650
   }), { width: 876, height: 626 });
+  assert.deepEqual(getSheetWindowDimensions({
+    width: Number.NaN, height: Number.NaN, viewportWidth: 1280, viewportHeight: 800
+  }), { width: 840, height: 776 });
 });
 
 test("Actor Sheet settings expose and persist the historical Canvas dimensions", () => {
