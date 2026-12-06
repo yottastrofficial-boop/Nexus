@@ -7413,7 +7413,7 @@ html.nexus-design-system #sidebar .sidebar-tab.nexus-themed-directory .directory
 
 /* NEXUS 1.0.0.117 — rails independentes, sem chrome herdado de painel.
    Este bloco tem especificidade suficiente para neutralizar as regras legadas
-   .nexus-floating-ui .nexus-floating-right sem alterar o rail esquerdo validado. */
+   A navegação antiga foi removida; apenas a superfície Canvas permanece na ficha. */
 
 
 

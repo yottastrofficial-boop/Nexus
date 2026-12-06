@@ -409,24 +409,8 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
     component.localValue = String(input.value ?? "").slice(0, 5000);
     await sheet._writeLayouts(layouts, active);
   });
-  html.find("[data-config-component-code]").on("change", async event => {
-    const input = event.currentTarget, id = input.dataset.componentId;
-    const layouts = await sheet._readLayouts(), active = sheet._activeLayoutId();
-    const component = layouts[active]?.components?.find(item => item.id === id);
-    if (!component) return;
-    sheet._captureHistory();
-    component.sheetCode = String(input.value ?? "").slice(0, 24);
-    await sheet._writeLayouts(layouts, active);
-  });
-  html.find("[data-config-component-text]").on("change", async event => {
-    const input = event.currentTarget, id = input.dataset.componentId;
-    const layouts = await sheet._readLayouts(), active = sheet._activeLayoutId();
-    const component = layouts[active]?.components?.find(item => item.id === id);
-    if (!component) return;
-    sheet._captureHistory();
-    component.text = String(input.value ?? "").slice(0, 500);
-    await sheet._writeLayouts(layouts, active);
-  });
+
+
   html.find("[data-table-cell]").on("change", async event => {
     const input = event.currentTarget;
     const componentId = input.closest(".nexus-component")?.dataset.id;
