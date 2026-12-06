@@ -136,10 +136,11 @@ assert.match(actorListeners, /_addSavedGroupToCanvas\(entry\.entryId, \{\}, posi
   "Saved groups must be insertable by dropping directly onto the Canvas.");
 assert.match(actorListeners, /nexusLibraryCanvasDropBound/,
   "Canvas drop listeners must be bound once per rendered sheet root.");
-assert.ok(actorListeners.includes("createSheetLibraryDragPayload") &&
-  actorListeners.includes("nexusSheetLibraryContextMenuBound") &&
+assert.ok(canvasInteractions.includes("createSheetLibraryDragPayload") &&
+  canvasInteractions.includes("saveSelectionToLibrary") &&
+  canvasInteractions.includes('listen(canvas,"contextmenu"') &&
   !actorListeners.includes("data-nexus-library-save-button") &&
-  actorListeners.includes("saveSheetResource") &&
+  canvasInteractions.includes("saveSheetResource") &&
   libraryApplication.includes("NEXUS-SHEET-RESOURCE") &&
   libraryApplication.includes("saveSheetResourceToLibrary") &&
   styles.includes("nexus-sheet-library-context-menu"),
