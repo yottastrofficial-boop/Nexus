@@ -50,11 +50,12 @@ test("mixing a nested group and a root component creates a root wrapper", () => 
     { id: "child", parentGroupId: "parent", componentIds: ["c"] }
   ];
   const result = createGroupFromSelection({
-    groups, components, selectedIds: ["a", "b", "d"], groupId: "wrapper"
+    groups, components, selectedIds: ["c", "d"], groupId: "wrapper"
   });
   assert.equal(result.ok, true);
   assert.equal(result.group.parentGroupId, "");
-  assert.equal(result.groups.find(group => group.id === "parent").parentGroupId, "wrapper");
+  assert.equal(result.groups.find(group => group.id === "parent").parentGroupId, "");
+  assert.equal(result.groups.find(group => group.id === "child").parentGroupId, "wrapper");
   assert.deepEqual(result.group.componentIds, ["d"]);
 });
 
