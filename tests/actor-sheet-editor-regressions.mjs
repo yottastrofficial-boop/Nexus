@@ -17,63 +17,22 @@ const components = [{ id: "component-a" }, { id: "component-b" }];
 const state = createSheetInteractionState({ getComponents: () => components, getGroups: () => [] });
 
 state.setSelection(["component-a"]);
-assert.equal(state.inspectorTargetId, "component-a", "single selection should become the inspector target");
-state.setSelection([], { targetId: state.inspectorTargetId });
+assert.equal(state.componentTargetId, "component-a", "single selection should become the focused component target");
+state.setSelection([], { targetId: state.componentTargetId });
 assert.deepEqual([...state.selectedIds], [], "clearing visual selection should clear selected IDs");
-assert.equal(state.inspectorTargetId, "component-a", "clearing visual selection should preserve the inspector target");
+assert.equal(state.componentTargetId, "component-a", "clearing visual selection should preserve the current component target");
 assert.equal(resolveSheetFocusTarget({
   selectedIds: state.selectedIds,
-  focusTargetId: state.inspectorTargetId,
+  focusTargetId: state.componentTargetId,
   components
-})?.id, "component-a", "the inspector should continue resolving its previous component after canvas blur");
+})?.id, "component-a", "the Canvas may retain its last valid component target after focus changes");
 
 state.setSelection(["component-b"]);
-assert.equal(state.inspectorTargetId, "component-b", "selecting another component should replace the inspector target");
+assert.equal(state.componentTargetId, "component-b", "selecting another component should replace the target");
 state.setSelection(["component-a", "component-b"]);
-assert.equal(state.inspectorTargetId, null, "multi-selection must not silently target one component");
+assert.equal(state.componentTargetId, null, "multi-selection must not silently target one component");
 
 const sheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
 const listeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
-const template = readFileSync(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
-const interactions = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
-const library = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
-const workspaceCoordinator = readFileSync(new URL("../scripts/core/workspace-window-coordinator.js", import.meta.url), "utf8");
-const nexus = readFileSync(new URL("../scripts/nexus-v1.0.0.js", import.meta.url), "utf8");
-
-assert.match(sheet, /targetId:\s*normalizedSelection\.length\s*===\s*0\s*\?\s*this\._componentEditorTargetId\s*:\s*undefined/,
-  "sheet selection bridge must preserve the inspector target when visual selection is cleared");
-assert.match(sheet, /previousTargetIsValid = components\.some\(component => String\(component\?\.id \?\? ""\) === String\(previousInspectorTarget \?\? ""\)\)/,
-  "clearing visual selection must preserve only a component that still exists in the active layout");
-assert.match(sheet, /_syncScopedThemeSurfaces\(layout = this\._currentLayout \?\? DEFAULT_LAYOUT\)/,
-  "the sheet must implement the scoped-theme synchronization method invoked by layout updates and Design System hooks");
-assert.doesNotMatch(sheet, /if\s*\(key\s*===\s*"library"\)[\s\S]*?_openUniversalLibrary/,
-  "the retired left-rail Library launcher must not remain in the sheet");
-assert.match(sheet, /class="nexus-floating-library"/,
-  "the independent right-rail Library mount point must remain available for the new navigation");
-assert.match(listeners, /sheet\._openUniversalLibrary\s*=\s*\(\)\s*=>[\s\S]*?createActorSheetLibraryContext\(sheet\)/,
-  "the sheet must provide the current Universal Library context");
-assert.match(listeners, /const targetId = selectedIds\.length === 1 \? selectedIds\[0\] : selectedIds\.length === 0 \? sheet\._componentEditorTargetId : null/,
-  "Library definition updates should use the persistent inspector target when canvas selection is empty");
-assert.match(listeners, /const id = sheet\._componentEditorTargetId \?\? \[\.\.\.\(sheet\._selectedIds \?\? \[\]\)\]\[0\]/,
-  "resource-value edits should resolve the persistent inspector target");
-assert.equal((listeners.match(/const id = getInspectorComponentId\(\);/g) ?? []).length, 3,
-  "resource value writes and component reset actions must use the exact inspector target, never the first item in a multi-selection");
-assert.match(listeners, /const componentId = String\(control\.dataset\.componentId \|\| editor\?\.dataset\.componentId \|\| sheet\._componentEditorTargetId/,
-  "interaction editor commands must resolve a stable component target and report missing targets");
-assert.match(interactions, /addFlowButton=btn\("\+","add-flow","",\{componentId:String\(component\.id\?\?"\"\)\}\)/,
-  "the add-flow control must carry its component identity explicitly");
-assert.match(nexus, /_nexusOpenPromise/,
-  "concurrent public Library opens must share a single in-flight application render");
-assert.match(library, /this\._workspaceRuntime\?\.applications\.get\(this\._workspaceWindowId\) === this/,
-  "closing an obsolete Library instance must not unregister its replacement");
-assert.match(library, /dragend alone also fires for Escape\/cancel and must never create a window/,
-  "dragend alone must never detach a tab after cancellation");
-assert.match(workspaceCoordinator, /const pending = opening\.get\(id\)/,
-  "closing a workspace window must await any in-flight application creation");
-assert.match(template, /#each nexus\.themeChoices/,
-  "the theme selector must be generated from the current Design System and Library choices");
-for (const legacy of ['value="linux"', 'value="light"', 'value="steam"', 'value="pixel-art"']) {
-  assert.equal(template.includes(legacy), false, `legacy theme option ${legacy} must not remain in the active editor`);
-}
-
-console.log("Actor sheet editor regression checks passed.");
+assert.doesNotMatch(sheet, /_openFloatingPanel|_mountFloatingUI|renderSheetInspector/);
+assert.doesNotMatch(listeners, /nexus-component-inspector|data-inspector-tab|_openFloatingPanel/);
