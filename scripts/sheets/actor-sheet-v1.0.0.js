@@ -507,6 +507,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
       actor: this.actor,
       system: this.actor.system ?? {},
       mode: this._mode ?? "play",
+      isPlayMode: (this._mode ?? "play") === "play",
+      isConfigMode: this._mode === "config",
       modeMenuOpen: this._modeMenuOpen === true,
       layout,
       layouts: Object.values(layouts).map(item => ({ ...item, ...this._layoutTabPresentation(item) })),
