@@ -2070,7 +2070,7 @@ html.nexus-design-system .nexus-panel-window .nexus-settings-section select {
   background:var(--nexus-field-bg,var(--nexus-panel-input,#111b27)); box-shadow:none;
 }
 
-/* Inspector styles are centralized in nexus-floating-panels.css. */
+/* Component Inspector presentation is owned by the panel presentation layer. */
 
 /* The add-flow control keeps its action and receives a stable circular hit area. */
 html.nexus-design-system .nexus-panel-window .nexus-interaction-flowbar {
