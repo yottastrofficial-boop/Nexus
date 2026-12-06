@@ -283,6 +283,7 @@ html.nexus-design-system .nexus-panel-window .nexus-layer-list {
   scrollbar-width: thin;
 }
 html.nexus-design-system .nexus-panel-window .nexus-layer-folder { min-width: 0; margin-left: calc(var(--nexus-layer-depth, 0) * 12px); }
+html.nexus-design-system .nexus-panel-window .nexus-layer-folder > .nexus-layer-entry { padding-left: 3px !important; }
 html.nexus-design-system .nexus-panel-window .nexus-layer-entry {
   display: grid; grid-template-columns: minmax(0,1fr) 28px 28px; align-items: center;
   gap: 4px; min-width: 0; padding: 3px; border: 1px solid transparent; border-radius: 7px;
@@ -291,13 +292,16 @@ html.nexus-design-system .nexus-panel-window .nexus-layer-entry:hover {
   border-color: var(--nexus-panel-border, #40546b); background: var(--nexus-panel-surface, #202d3d);
 }
 html.nexus-design-system .nexus-panel-window .nexus-layer-row {
-  display: grid; grid-template-columns: 14px 25px minmax(0,1fr) 24px;
-  align-items: center; gap: 6px; width: 100%; min-width: 0; min-height: 34px;
-  padding: 4px 6px; border: 0; background: transparent; text-align: left;
+  display: grid !important; grid-template-columns: 14px 25px minmax(0,1fr) auto !important;
+  align-items: center !important; gap: 6px !important; width: 100% !important; min-width: 0 !important;
+  min-height: 34px !important; padding: 4px 6px !important; border: 0 !important;
+  border-radius: 5px !important; color: var(--nexus-panel-text,#edf2f8) !important;
+  background: transparent !important; box-shadow: none !important; text-align: left !important;
 }
 html.nexus-design-system .nexus-panel-window .nexus-layer-row.active {
-  border: 1px solid color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 48%, transparent);
-  background: color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 13%, var(--nexus-panel-surface, #202d3d));
+  border: 1px solid color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 48%,transparent) !important;
+  background: color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 14%,var(--nexus-panel-surface,#202d3d)) !important;
+  box-shadow: inset 2px 0 var(--nexus-highlight-color,#78b7e8) !important;
 }
 html.nexus-design-system .nexus-panel-window .nexus-layer-thumbnail {
   display: grid; place-items: center; width: 25px; height: 25px; overflow: hidden;
