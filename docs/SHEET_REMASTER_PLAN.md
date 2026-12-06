@@ -214,3 +214,30 @@ A revisão de código e a CI estão aprovadas, mas a entrega ainda não é consi
 - [ ] Publicação oficial da 1.0.0.192 e sincronização do manifesto pelo workflow.
 
 A próxima etapa estrutural está na PR #183, focada em consolidar a renderização de grupos do Canvas. Essa etapa não faz parte do checkpoint aprovado e permanece em revisão isolada.
+
+## Fase 4 — consolidação da renderização de grupos do Canvas
+
+**Atualização:** 2026-12-06  
+**Branch:** `refactor/canvas-group-controller-boundaries-2026-12-06`
+
+A revisão da fronteira entre o renderer e o controlador de gestos encontrou duas implementações da renderização de grupos: o módulo `canvas-group-rendering.js` e uma segunda implementação local dentro de `canvas-interactions.js`. A duplicidade permitia divergência entre a renderização inicial e as atualizações após gestos, além de manter o cálculo de profundidade repetido no controlador.
+
+A primeira fatia da Fase 4 passa a usar `renderCanvasGroups()` como implementação única para montar superfícies e hierarquia. O controlador de gestos continua responsável pela interação, seleção e atualização incremental dos limites, recebendo do renderer os mapas de grupos, membros e superfícies.
+
+- A renderização preserva superfícies independentes; componentes continuam como filhos diretos do Canvas.
+- A normalização de wrappers legados `.nexus-group-container` permanece preservada.
+- A hierarquia canônica e o índice `depthById` são reutilizados, evitando uma segunda caminhada pelos ancestrais.
+- A projeção de membros é indexada por ID, evitando buscas lineares repetidas por componente.
+- Cores de fundo, bordas, raio, cabeçalhos, estados oculto/bloqueado e estilo de grupos aninhados permanecem aplicados.
+- O controlador continua mantendo seleção, movimento de grupos e sincronização de limites; nenhuma regra de persistência ou formato de layout foi alterado.
+- O renderer devolve a hierarquia e os índices DOM necessários ao controlador, sem criar um segundo estado persistido.
+
+### Estado desta fatia
+
+- [x] Renderer compartilhado conectado ao controlador de gestos.
+- [x] Implementação duplicada removida de `canvas-interactions.js`.
+- [x] Contratos de desempenho e integração atualizados.
+- [x] CI completa no HEAD `c0508cc`: sintaxe 107/107, suíte 105/105 e build/ZIP validados (workflows 47593346247 e 47593346227).
+- [ ] Teste funcional no Foundry VTT 14.360, incluindo grupos aninhados, seleção, movimento, redimensionamento, ocultação/bloqueio e gravação do layout.
+
+Esta etapa não conclui a Fase 4. A próxima revisão deve tratar o ciclo de vida de gestos e a sincronização incremental dos limites, sem misturar essa responsabilidade com a montagem visual das superfícies.
