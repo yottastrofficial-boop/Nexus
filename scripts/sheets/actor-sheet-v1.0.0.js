@@ -626,7 +626,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     controls.push(
       { action: "nexus-default-mode", label: "Padrão", icon: "fa-solid fa-eye", onClick: () => this._setMode("play") },
       { action: "nexus-config-mode", label: "Configuração", icon: "fa-solid fa-wrench", onClick: () => this._setMode("config") },
-      { action: "nexus-appearance-mode", label: "Aparência", icon: "fa-solid fa-palette", onClick: () => this._setMode("appearance") }
+      { action: "nexus-edit-mode", label: "Edição", icon: "fa-solid fa-pen-to-square", onClick: () => this._setMode("appearance") }
     );
     return controls;
   }
@@ -3016,9 +3016,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const positionNavigation = () => {
       if (!app.isConnected || !portal.isConnected) return;
       const bounds = app.getBoundingClientRect();
-      this._appearanceRailOffsets ??= {};
-      this._appearanceRailOffsets.right ??= { x: 9, y: 72 };
-      const offset = this._appearanceRailOffsets.right;
+      this._layoutNavigationOffsets ??= {};
+      this._layoutNavigationOffsets.right ??= { x: 9, y: 72 };
+      const offset = this._layoutNavigationOffsets.right;
       const left = clamp(bounds.right + offset.x, 4, Math.max(4, window.innerWidth - 38));
       const top = clamp(bounds.top + offset.y, 8, Math.max(8, window.innerHeight - 100));
       Object.assign(right.style, { position: "fixed", left: `${left}px`, top: `${top}px`, maxHeight: `${Math.max(160, window.innerHeight - top - 12)}px` });
