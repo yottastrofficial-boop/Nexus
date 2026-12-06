@@ -473,12 +473,12 @@ export class NexusActorSheet extends NexusActorSheetBase {
       }
     };
     const sheetScrollState = captureScrollState(this.element);
-    const activeCanvasBeforeRender    const activeCanvasBeforeRender = this.element?.querySelector?.(".nexus-canvas");
+    const activeCanvasBeforeRender = this.element?.querySelector?.(".nexus-canvas");
     const canvasHadFocus = !!activeCanvasBeforeRender && (document.activeElement === activeCanvasBeforeRender || activeCanvasBeforeRender.contains(document.activeElement));
     const result = super.render(options);
     const restore = () => {
       restoreScrollState(this.element, sheetScrollState);
-      if (canvasHadFocus)      if (canvasHadFocus) this.element?.querySelector?.(".nexus-canvas")?.focus?.({ preventScroll: true });
+      if (canvasHadFocus) this.element?.querySelector?.(".nexus-canvas")?.focus?.({ preventScroll: true });
     };
     const scheduleRestore = () => requestAnimationFrame(() => requestAnimationFrame(restore));
     if (result && typeof result.then === "function") {
