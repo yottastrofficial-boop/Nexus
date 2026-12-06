@@ -13,6 +13,7 @@ import { buildActorSheetAliasViewModels, buildActorSheetNativePropertyViewModels
 import { SHEET_TOOL_PANEL_KEYS, SHEET_TOOL_PANEL_TITLES, SHEET_TOOL_PANEL_SIZES } from "./sheet-tool-registry.js";
 import { SHEET_TOOL_NAVIGATION } from "./sheet-tool-navigation.js";
 import { createSheetRenderLifecycle } from "./sheet-render-lifecycle.js";
+import { normalizeSheetCanvasDimensions, getSheetWindowDimensions } from "./sheet-layout-settings.js";
 import { installCanvasFit } from "./canvas-fit.js";
 import { buildPropertyPickerCatalog } from "../core/property-catalog.js";
 import { renderPropertyPicker } from "./property-picker-view.js";
@@ -2296,9 +2297,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active]; if (!layout) return;
     this._captureHistory();
     if (key === "width" || key === "height") {
-      layout.width = 800;
-      layout.height = 800;
-      return;
+      Object.assign(layout, normalizeSheetCanvasDimensions(layout, key, input.value));
     } else if (key === "gridSize") layout.gridSize = clamp(Number(input.value) || 20, 5, 100);
     else if (["canvasColor", "cardColor", "accentColor", "highlightColor", "buttonColor", "scrollColor", "windowHeaderColor", "windowContentColor", "menuColor", "placeholderColor", "fontFamily"].includes(key)) layout[key] = input.value;
     else if (key === "theme") {
@@ -2325,8 +2324,17 @@ export class NexusActorSheet extends NexusActorSheetBase {
       }
     }
     this._syncScopedThemeSurfaces(layout);
-    // The sheet window is intentionally wider than the 800px default Canvas.
-    // Canvas dimensions remain independent and are handled by its own viewport.
+    if (key === "width" || key === "height") {
+      const windowDimensions = getSheetWindowDimensions({
+        width: layout.width,
+        height: layout.height,
+        viewportWidth: window.innerWidth,
+        viewportHeight: window.innerHeight
+      });
+      input.value = String(layout[key]);
+      this.setPosition(windowDimensions);
+    }
+    // Canvas dimensions remain independent from the outer ApplicationV2 window.
     const canvas = this.element?.querySelector(".nexus-canvas");
     if (canvas) {
       canvas.dataset.layoutWidth = String(layout.width); canvas.dataset.layoutHeight = String(layout.height);
