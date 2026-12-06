@@ -445,6 +445,26 @@ export class NexusActorSheet extends NexusActorSheetBase {
     main: { template: "systems/nexus/templates/actors/actor-sheet.hbs" }
   };
 
+  render(options = {}) {
+    const viewport = this.element?.querySelector?.(".nexus-canvas-scroll");
+    const scroll = viewport ? { top: viewport.scrollTop, left: viewport.scrollLeft } : null;
+    const canvas = this.element?.querySelector?.(".nexus-canvas");
+    const hadCanvasFocus = !!canvas && (document.activeElement === canvas || canvas.contains(document.activeElement));
+    const result = super.render(options);
+    const restore = () => requestAnimationFrame(() => {
+      const nextViewport = this.element?.querySelector?.(".nexus-canvas-scroll");
+      if (nextViewport && scroll) {
+        nextViewport.scrollTop = scroll.top;
+        nextViewport.scrollLeft = scroll.left;
+      }
+      if (hadCanvasFocus) this.element?.querySelector?.(".nexus-canvas")?.focus?.({ preventScroll: true });
+    });
+    if (result && typeof result.then === "function") {
+      result.then(restore, error => console.error("NEXUS | Falha ao renderizar a ficha", error));
+    } else restore();
+    return result;
+  }
+
   async _prepareContext(options = {}) {
     // O modo padrão é estado real da ficha, não apenas fallback de apresentação.
     this._mode ??= "appearance";
@@ -455,21 +475,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const layouts = await this._readLayouts();
     const storedActiveId = String(this.actor.getFlag("nexus", "activeLayout") ?? "principal");
     const activeId = layouts[storedActiveId] ? storedActiveId : "principal";
-    const customAliasData = getCustomAliasData(this.actor);
-    const aliases = buildActorSheetAliasViewModels({
-      actor: this.actor,
-      definitions: getAliasDefinitions(this.actor),
-      customAliasData,
-      getCustomAliasValue: getActorAliasCustomValue,
-      resolveBinding: resolveNexusBinding
-    });
-    const nativeProperties = buildActorSheetNativePropertyViewModels({
-      actor: this.actor,
-      definitions: getNativePropertyDefinitions(this.actor),
-      customAliasData,
-      getPath
-    });
-
     // Normaliza uma cópia do layout ativo para não mutar o snapshot lido do Actor.
     const layout = this._normalizeLayout(clone(layouts[activeId] ?? layouts.principal ?? DEFAULT_LAYOUT));
     this._currentLayout = layout;
@@ -481,7 +486,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       components
     );
     this._groupHierarchy = hierarchy;
-    const { layers, rendered } = buildActorSheetCanvasViewModels({
+    const { rendered } = buildActorSheetCanvasViewModels({
       actor: this.actor,
       components,
       hierarchy,
@@ -499,41 +504,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
       system: this.actor.system ?? {},
       mode: this._mode ?? "play",
       layout,
-      layouts: Object.values(layouts).map(item => ({ ...item, ...this._layoutTabPresentation(item) })),
       components: COMPONENTS,
-      layers,
       rendered,
-      aliases,
-      selectedAlias: aliases.find(alias => alias.id === this._selectedAliasId) ?? aliases[0] ?? null,
-      nativeProperties,
-      selectedNativeProperty: this._selectedNativePropertyId
-        ? (nativeProperties.find(item => item.id === this._selectedNativePropertyId) ?? null)
-        : null,
-      aliasEditorMode: this._aliasEditorMode ?? "custom",
-      isNPC: this.actor.type === "npc",
-      themeChoices: (() => {
-        const effectiveTheme = game.nexus?.design?.getEffectiveTheme?.() ?? null;
-        const effectiveProfileId = effectiveTheme?.profile?.id ?? "";
-        const inheritsGlobalTheme = !Object.hasOwn(THEME_TOKENS, layout.theme);
-        let savedProfiles = [];
-        try {
-          savedProfiles = game.nexus?.design?.library?.list?.() ?? [];
-        } catch (error) {
-          console.warn("NEXUS | Não foi possível carregar os perfis salvos para o seletor da ficha.", error);
-        }
-        return [
-          ...Object.entries(DESIGN_THEME_CHOICES).map(([id, label]) => ({
-            id, label,
-            selected: layout.theme === id || (inheritsGlobalTheme && effectiveTheme?.theme === id)
-          })),
-          ...savedProfiles.map(profile => ({
-            id: `library:${profile.id}`,
-            label: profile.name || "Aparência salva",
-            selected: String(profile.id) === String(effectiveProfileId),
-            library: true
-          }))
-        ];
-      })()
     };
     return context;
   }
