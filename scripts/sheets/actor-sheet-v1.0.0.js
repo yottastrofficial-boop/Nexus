@@ -11,6 +11,7 @@ import { buildActorSheetCanvasViewModels, buildActorSheetComponentBasePresentati
 
 import { createSheetRenderLifecycle } from "./sheet-render-lifecycle.js";
 import { installCanvasFit } from "./canvas-fit.js";
+import { buildPropertyPickerCatalog } from "../core/property-catalog.js";
 import { activateActorSheetListeners } from "./actor-sheet-listeners.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { createActorPropertyService } from "../core/actor-property-service.js";
