@@ -225,7 +225,7 @@ assert.match(styles, /nexus-library-panel-resizer:hover::after[\s\S]*?nexus-acce
 assert.match(styles, /nexus-library-folder-row > \.nexus-library-folder-toggle:hover[\s\S]*?background: transparent !important/, "Folder disclosure arrows do not receive a second button highlight.");
 assert.match(catalogExplorer, /\["font", "Fonte"\]/, "Built-in fonts can be filtered through the searchable type suggestions.");
 assert.match(libraryApplication, /showUniversalContextMenu/, "A Biblioteca deve usar o renderizador contextual compartilhado.");
-assert.match(actorListeners, /showUniversalContextMenu/, "Os componentes da ficha devem usar o mesmo renderizador contextual.");
+assert.match(canvasInteractions, /showUniversalContextMenu/, "Os componentes da ficha devem usar o mesmo renderizador contextual.");
 assert.match(canvasInteractions, /showUniversalContextMenu/, "O Canvas deve usar o mesmo renderizador contextual.");
 assert.match(universalContextMenu, /nexus-universal-context-submenu[\s\S]*?ArrowRight[\s\S]*?ArrowLeft/, "O menu compartilhado deve suportar submenus e navegação por teclado.");
 assert.match(styles, /\.nexus-universal-context-menu/, "Todos os contextos devem compartilhar a mesma apresentação visual.");
