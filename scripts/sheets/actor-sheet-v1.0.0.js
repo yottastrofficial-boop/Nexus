@@ -1868,7 +1868,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (!batchContext) this._captureHistory();
     const verticalResource = type === "sheet-resource" && options.template?.sheetOrientation === "vertical";
     const baseW = clamp(Number(options.template?.w) || (verticalResource ? 100 : Number(d.w)) || 160, 80, Math.min(600, layout.width));
-    const baseH = clamp(Number(options.template?.h) || (verticalResource ? 190 : Number(d.h)) || 90, 48, Math.min(500, layout.height));
+    const baseH = clamp(Number(options.template?.h) || (verticalResource ? 190 : Number(d.h)) || 90, 60, Math.min(500, layout.height));
     const requestedPosition = options.position && typeof options.position === "object" ? options.position : null;
     const snapStep = layout.snapEnabled ? Math.max(1, Number(layout.gridSize) || 10) : 1;
     const snapCoordinate = value => Math.round((Number.isFinite(Number(value)) ? Number(value) : 0) / snapStep) * snapStep;
@@ -2925,14 +2925,27 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
     const width = Math.max(...sourceComponents.map(item => (Number(item.x) || 0) + Math.max(70, Number(item.w) || item.definition.w)));
     const height = Math.max(...sourceComponents.map(item => (Number(item.y) || 0) + Math.max(60, Number(item.h) || item.definition.h)));
-    const safeWidth = Math.min(width, layout.width);
-    const safeHeight = Math.min(height, layout.height);
+    const validFrames = sourceGroups.map(group => group.frame).filter(frame =>
+      frame && [frame.x, frame.y, frame.w, frame.h].every(value => Number.isFinite(Number(value))) &&
+      Number(frame.w) > 0 && Number(frame.h) > 0
+    );
+    const boundsLeft = Math.min(0, ...validFrames.map(frame => Number(frame.x)));
+    const boundsTop = Math.min(0, ...validFrames.map(frame => Number(frame.y)));
+    const boundsRight = Math.max(width, ...validFrames.map(frame => Number(frame.x) + Number(frame.w)));
+    const boundsBottom = Math.max(height, ...validFrames.map(frame => Number(frame.y) + Number(frame.h)));
+    const safeWidth = Math.min(boundsRight - boundsLeft, layout.width);
+    const safeHeight = Math.min(boundsBottom - boundsTop, layout.height);
+    const minOriginX = Math.max(0, -boundsLeft), minOriginY = Math.max(0, -boundsTop);
+    const freePosition = this._findFreePosition(layout, safeWidth, safeHeight);
     const origin = position && Number.isFinite(Number(position.x)) && Number.isFinite(Number(position.y))
       ? {
-          x: clamp(Number(position.x), 0, Math.max(0, layout.width - safeWidth)),
-          y: clamp(Number(position.y), 0, Math.max(0, layout.height - safeHeight))
+          x: clamp(Number(position.x), minOriginX, Math.max(minOriginX, layout.width - boundsRight)),
+          y: clamp(Number(position.y), minOriginY, Math.max(minOriginY, layout.height - boundsBottom))
         }
-      : this._findFreePosition(layout, safeWidth, safeHeight);
+      : {
+          x: Math.max(minOriginX, freePosition.x - boundsLeft),
+          y: Math.max(minOriginY, freePosition.y - boundsTop)
+        };
     this._captureHistory();
 
     let stackOrder = Math.max(-1, ...(layout.components ?? []).map(existing => Number(existing.stackOrder) || 0));
