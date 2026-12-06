@@ -334,6 +334,7 @@ const bootstrap = await read("scripts/nexus-v1.0.0.js");
 const template = await read("templates/actors/actor-sheet.hbs");
 const skills = await read("scripts/core/skills.js");
 const css = await read("styles/nexus-v1.0.0.css");
+const designSystem = await read("styles/nexus-design-system.css");
 const readme = await read("README.md");
 const changelog = (await read("CHANGELOG.md")) + "\n" + (await read("docs/archive/CHANGELOG_PRE_1.0.0.70.md"));
 assert.ok(bootstrap.includes('registerLazyService("actor.properties"') && bootstrap.includes("createNexusActorPropertyService"), "game.nexus.properties deve ser registrado como serviço público lazy");
@@ -1012,7 +1013,8 @@ assert.doesNotMatch(template, /nexus-field-hint/, "Hints redundantes devem ser r
 
 assert.match(css, /\.nexus-sheet\[data-mode="appearance"\] \.nexus-workspace\.nexus-workspace-clean[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)/, "A ficha deve recuperar toda a largura após remover as barras laterais internas");
 
-assert.match(css, /nexus-settings-rail/, "Configurações deve reutilizar a navegação lateral");
+assert.match(designSystem, /html\.nexus-design-system \.nexus-sheet-rail \{[\s\S]*?position: absolute/);
+assert.match(designSystem, /\.nexus-sheet-rail \.nexus-layout-tab/);
 
 assert.match(changelog, /Grupos e camadas/, "O changelog deve documentar as melhorias da hierarquia de grupos");
 assert.match(changelog, /Biblioteca de layouts completos/, "O changelog deve documentar o compartilhamento de layouts completos");
