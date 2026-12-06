@@ -507,6 +507,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       actor: this.actor,
       system: this.actor.system ?? {},
       mode: this._mode ?? "play",
+      modeMenuOpen: this._modeMenuOpen === true,
       layout,
       layouts: Object.values(layouts).map(item => ({ ...item, ...this._layoutTabPresentation(item) })),
       components: COMPONENTS,
@@ -623,11 +624,12 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
   _getHeaderControls() {
     const controls = super._getHeaderControls() ?? [];
-    controls.push(
-      { action: "nexus-default-mode", label: "Padrão", icon: "fa-solid fa-eye", onClick: () => this._setMode("play") },
-      { action: "nexus-config-mode", label: "Configuração", icon: "fa-solid fa-wrench", onClick: () => this._setMode("config") },
-      { action: "nexus-edit-mode", label: "Edição", icon: "fa-solid fa-pen-to-square", onClick: () => this._setMode("appearance") }
-    );
+    controls.push({
+      action: "nexus-sheet-options",
+      label: "Opções da ficha",
+      icon: "fa-solid fa-ellipsis-vertical",
+      onClick: () => this._toggleModeMenu()
+    });
     return controls;
   }
 
@@ -895,6 +897,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const appWindow = form.closest(".application, .window-app");
     appWindow?.classList.add("nexus-window");
     this.activateListeners($(form));
+    this._bindSheetModeMenu(form);
+    this._mountLayoutNavigation($(form));
     this._nexusViewportCleanup?.();
     this._nexusViewportCleanup = installCanvasFit(form);
     if (!this._nexusDesignHookId) {
@@ -953,7 +957,35 @@ export class NexusActorSheet extends NexusActorSheetBase {
     return activateActorSheetListeners(this, html, { COMPONENTS, isVideoSource, isImageSource, NEXUS_SKILLS, getNexusSkillModifier, clamp, updateSheetResourcePreview });
   }
 
-  async _setMode(mode) { this._mode = mode; return this.render({ force: true }); }
+  async _toggleModeMenu() {
+    this._modeMenuOpen = !this._modeMenuOpen;
+    return this.render({ force: true });
+  }
+
+  async _setMode(mode) {
+    const next = mode === "config" ? "config" : "play";
+    this._modeMenuOpen = false;
+    this._mode = next;
+    return this.render({ force: true });
+  }
+
+  _bindSheetModeMenu(root) {
+    if (!root || root.dataset.nexusModeMenuBound) return;
+    root.dataset.nexusModeMenuBound = "true";
+    root.addEventListener("click", event => {
+      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+      const button = target?.closest?.("[data-sheet-mode]");
+      if (!button || !root.contains(button)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      void this._setMode(button.dataset.sheetMode);
+    });
+    root.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || !this._modeMenuOpen) return;
+      this._modeMenuOpen = false;
+      void this.render({ force: true });
+    });
+  }
 
   _collectActorUpdatePaths(changes) {
     const paths = new Set();
@@ -3080,11 +3112,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (!root) return;
     activateCanvasViewport(this, html);
     activateCanvasPlayInteractions(this, html);
-    if (this._mode !== "appearance") return;
+    if (!["config", "appearance"].includes(this._mode)) return;
 
     return import("./canvas-interactions.js").then(({ activateCanvasInteractions }) => {
       const liveRoot = this.element;
-      if (generation !== this._nexusCanvasEditorGeneration || this._mode !== "appearance" || !root.isConnected) return;
+      if (generation !== this._nexusCanvasEditorGeneration || !["config", "appearance"].includes(this._mode) || !root.isConnected) return;
       if (liveRoot && liveRoot !== root && !liveRoot.contains?.(root)) return;
       return activateCanvasInteractions(this, html, { COMPONENTS, clone, clamp });
     }).catch(error => console.error("NEXUS | Falha ao carregar o editor Canvas:", error));
