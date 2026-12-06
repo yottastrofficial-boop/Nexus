@@ -34,7 +34,7 @@ test("the Canvas remains the active editable surface and retains its saved state
 
 test("configured component actions remain available alongside Canvas editing", () => {
   assert.doesNotMatch(play, /_mode\s*!==\s*"play"/);
-  assert.match(play, /dispatch\(event,"click"/);
-  assert.match(play, /dispatch\(event,"doubleClick"/);
+  assert.match(play, /stop\(event,"click"/);
+  assert.match(play, /stop\(event,"doubleClick"/);
   assert.match(sheet, /activateCanvasPlayInteractions\(this, html\)/);
 });
