@@ -164,7 +164,7 @@ assert.ok(libraryApplication.includes("Copiar como caminho") &&
   libraryApplication.includes("Verificar integridade") &&
   libraryApplication.includes("openOperation"),
   "The Library context menu must expose standard file actions and integrity recovery.");
-assert.match(actorSheet, /position: \{ width: 816, height: 874 \}/,
+assert.match(actorSheet, /position: \{ width: 1320, height: 874 \}/,
   "The sheet window accounts for the fixed Canvas, gutter and header.");
 assert.match(actorSheet, /window: \{ resizable: false \}/,
   "The character sheet window must remain fixed-size.");
@@ -369,7 +369,7 @@ assert.ok(styles.includes("nexus-library-folder-card") &&
   styles.includes("-webkit-line-clamp: 3") &&
   styles.includes("nexus-library-inspector-tabs"),
   "Grid uses a true 64px preview, up to three title lines, and a separate Inspector Details tab.");
-assert.ok(actorSheet.includes("position: { width: 816, height: 874 }") &&
+assert.ok(actorSheet.includes("position: { width: 1320, height: 874 }") &&
   actorSheet.includes("window: { resizable: false }"),
   "The character sheet must preserve the fixed 800px Canvas and separately accounted header.");
 console.log("NEXUS 1.0.0.130 folder, preview and canvas contracts: OK");
