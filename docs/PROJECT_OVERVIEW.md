@@ -1,3 +1,14 @@
+## Estado atual — remoção integral dos menus antigos da ficha (06/12/2026)
+
+A versão publicada mais recente continua sendo a **1.0.0.198**. A branch `refactor/remove-legacy-sheet-menus-2026-12-06` prepara uma limpeza estrutural posterior; **não existe release desta alteração ainda**.
+
+- Foram removidos em trabalho os seis painéis antigos da ficha, a barra `nexus-floating-tools`, o sistema de janelas internas e as rotas de abertura do Inspetor.
+- O menu contextual do componente não deve oferecer **Propriedades**, e duplo clique não deve abrir o antigo Inspetor.
+- Permanecem o Canvas, seleção e grupos, molduras redimensionáveis, navegação entre layouts, Biblioteca Universal independente e serviços de domínio para propriedades, aliases, persistência e interações.
+- A edição de layouts por aba continua disponível como ação de gerenciamento de páginas; não é o antigo Inspetor de componentes.
+- CI, testes automatizados, validação de pacote e revisão final ainda precisam ser concluídos. A validação manual no Foundry VTT 14.360 continua sendo um gate separado.
+- A fonte de verdade para a decisão, inventário e critérios é [LEGACY_SHEET_MENUS_REMOVAL.md](./LEGACY_SHEET_MENUS_REMOVAL.md). As seções abaixo registram versões anteriores e não descrevem a interface atual da branch.
+
 ## Versão em revisão — 1.0.0.198
 
 A versão 1.0.0.198 adiciona molduras independentes para grupos do Canvas. A moldura pode ser redimensionada sem alterar a posição ou as dimensões dos componentes internos.
