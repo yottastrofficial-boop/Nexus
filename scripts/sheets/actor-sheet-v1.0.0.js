@@ -10,6 +10,7 @@ import { createSheetInteractionState } from "./sheet-interaction-state.js";
 import { normalizeSheetSelection, resolveSheetFocusTarget } from "./sheet-focus-controller.js";
 import { renderSheetInspector } from "./sheet-inspector-renderer.js";
 import { SHEET_TOOL_PANEL_KEYS, SHEET_TOOL_PANEL_TITLES, SHEET_TOOL_PANEL_SIZES } from "./sheet-tool-registry.js";
+import { SHEET_TOOL_NAVIGATION } from "./sheet-tool-navigation.js";
 import { createSheetRenderLifecycle } from "./sheet-render-lifecycle.js";
 import { installCanvasFit } from "./canvas-fit.js";
 import { buildPropertyPickerCatalog } from "../core/property-catalog.js";
@@ -3454,6 +3455,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const panelKeys = SHEET_TOOL_PANEL_KEYS;
     const panelTitles = SHEET_TOOL_PANEL_TITLES;
     const panelSizes = SHEET_TOOL_PANEL_SIZES;
+    const toolMarkup = SHEET_TOOL_NAVIGATION.map(item => `<button type="button" class="nexus-floating-tool" data-floating-tool="${item.key}" ${item.panelKey ? `data-sheet-tool-panel="${item.panelKey}"` : "data-sheet-tool-library"} title="${item.title}" aria-label="${item.title}"><i class="${item.icon}" aria-hidden="true"></i></button>`).join("");
     this._openAppearancePanels ??= new Set();
     this._nexusPanelWindows ??= new Map();
     this._nexusPanelOpenPromises ??= new Map();
@@ -3463,6 +3465,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     portal.dataset.nexusFloatingFor = this.id;
     applyScopedTheme(portal, this._currentLayout ?? DEFAULT_LAYOUT);
     portal.innerHTML = `
+      <div class="nexus-floating-tools" aria-label="Ferramentas de edição" hidden>${toolMarkup}</div>
       <div class="nexus-floating-right" aria-label="Navegação de páginas">
         <div class="nexus-floating-library"></div>
         <div class="nexus-floating-tabs"></div>
@@ -3519,6 +3522,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     root.querySelector(".nexus-sidebar-right")?.remove();
     root.querySelector(".nexus-workspace")?.classList.add("nexus-workspace-clean");
 
+    const tools = portal.querySelector(".nexus-floating-tools");
     const right = portal.querySelector(".nexus-floating-right");
     const setActivePanel = key => {
       const activeKey = key && this._nexusPanelWindows.has(key) ? key : null;
@@ -3528,10 +3532,14 @@ export class NexusActorSheet extends NexusActorSheetBase {
       for (const [panelKey, instance] of this._nexusPanelWindows) {
         instance.element?.classList.toggle("nexus-window-active", panelKey === activeKey);
       }
+      tools.querySelectorAll("[data-sheet-tool-panel]").forEach(button => {
+        button.classList.toggle("active", button.dataset.sheetToolPanel === activeKey);
+      });
     };
     const setMode = () => {
       if (this._mode) root.dataset.mode = this._mode;
       const appearance = root.dataset.mode === "appearance";
+      tools.hidden = !appearance;
       portal.querySelector(".nexus-floating-add").hidden = !appearance;
       if (!appearance) {
         setActivePanel(null);
@@ -3564,12 +3572,17 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const positionRails = () => {
       if (!app.isConnected || !portal.isConnected) return;
       const r = app.getBoundingClientRect();
-      const rightW = 34;
+      const railWidth = 34;
       this._appearanceRailOffsets ??= {};
+      this._appearanceRailOffsets.left ??= { x: -43, y: 72 };
       this._appearanceRailOffsets.right ??= { x: 9, y: 72 };
+      const lo = this._appearanceRailOffsets.left;
       const ro = this._appearanceRailOffsets.right;
-      const rx = clamp(r.right + ro.x, 4, Math.max(4, window.innerWidth - rightW - 4));
+      const lx = clamp(r.left + lo.x, 4, Math.max(4, window.innerWidth - railWidth - 4));
+      const ly = clamp(r.top + lo.y, 8, Math.max(8, window.innerHeight - 100));
+      const rx = clamp(r.right + ro.x, 4, Math.max(4, window.innerWidth - railWidth - 4));
       const ry = clamp(r.top + ro.y, 8, Math.max(8, window.innerHeight - 100));
+      Object.assign(tools.style, { position: "fixed", left: `${lx}px`, top: `${ly}px`, maxHeight: `${Math.max(160, window.innerHeight - ly - 12)}px` });
       Object.assign(right.style, { position: "fixed", left: `${rx}px`, top: `${ry}px`, maxHeight: `${Math.max(160, window.innerHeight - ry - 12)}px` });
     };
     const onDocumentPointerDown = event => {
@@ -3581,7 +3594,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         syncRailFocus(false);
         return;
       }
-      const sheetWasFocused = app.contains(target) || right?.contains(target);
+      const sheetWasFocused = app.contains(target) || tools?.contains(target) || right?.contains(target);
       setActivePanel(null);
       if (sheetWasFocused) {
         syncRailFocus(true);
@@ -3598,7 +3611,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         const panelKey = [...this._nexusPanelWindows].find(([, instance]) => instance.element === panelElement)?.[0] ?? null;
         setActivePanel(panelKey);
         syncRailFocus(false);
-      } else if (app.contains(event.target)) {
+      } else if (app.contains(event.target) || tools?.contains(event.target) || right?.contains(event.target)) {
         setActivePanel(null);
         syncRailFocus(true);
       }
@@ -3719,6 +3732,23 @@ export class NexusActorSheet extends NexusActorSheetBase {
         syncRailFocus(false);
       } else await openPanel(panelKey);
     };
+    tools.querySelectorAll("[data-floating-tool]").forEach(button => button.addEventListener("click", async () => {
+      if (button.hasAttribute("data-sheet-tool-library")) {
+        const openLibrary = this._openUniversalLibrary;
+        if (typeof openLibrary !== "function") {
+          ui.notifications?.warn?.("A Biblioteca Universal ainda não está disponível.");
+          return;
+        }
+        try {
+          await openLibrary.call(this);
+        } catch (error) {
+          console.error("NEXUS | Falha ao abrir a Biblioteca Universal.", error);
+          ui.notifications?.error?.("Não foi possível abrir a Biblioteca Universal.");
+        }
+        return;
+      }
+      requestPanel(button.dataset.sheetToolPanel);
+    }));
     root.querySelectorAll("[data-editor-open-panel]").forEach(button => button.addEventListener("click", () => {
       requestPanel(button.dataset.editorOpenPanel);
     }));
