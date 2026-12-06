@@ -1,12 +1,12 @@
 # NEXUS RPG
 
-**Versão 1.0.0.191 (publicada):** redesenha os seis painéis de ferramentas, padroniza sua apresentação dentro das janelas de 400×600 px e harmoniza a Biblioteca Universal independente de 900×600 px. A release e o pacote `nexus.zip` foram publicados, e `system.json` e `manifest.json` estão sincronizados pelo workflow oficial.
+**Versão 1.0.0.192 (aprovada):** reorganiza a navegação da ficha em botões flutuantes individuais, mantém os painéis independentes e extrai projeções de contexto para módulos especializados. A ficha e os menus foram testados e aprovados no Foundry VTT 14.360; a publicação do pacote e a sincronização do manifesto são concluídas pelo workflow oficial.
 
 **Compatibilidade declarada:** Foundry VTT 14, build 360.
 
 **Instalação e atualização:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. O endereço aponta para a última versão publicada e é atualizado automaticamente após a confirmação do pacote correspondente.
 
-A CI cobre sintaxe, regressões, contratos automatizados e integridade do pacote. Por decisão de escopo, Playwright não foi utilizado nesta atualização. **Não houve validação visual ou funcional dentro de uma sessão real do Foundry VTT 14.360**; a aprovação automatizada e a publicação não substituem esse tipo de verificação. O último checkpoint funcional confirmado permanece em 1.0.0.70.
+A CI cobre sintaxe, regressões, contratos automatizados e integridade do pacote. A validação manual desta versão foi realizada e aprovada no Foundry VTT 14.360 pelo responsável do projeto. O último checkpoint funcional confirmado é 1.0.0.192.
 
 Consulte [Política de versões e estabilidade](docs/RELEASE_STABILITY_POLICY.md), [Visão do projeto](docs/PROJECT_OVERVIEW.md) e [Roadmap](docs/ROADMAP.md) para distinguir publicação do pacote e validação funcional.
 
@@ -40,7 +40,7 @@ A existência de infraestrutura não significa que todos os editores, executores
 | Requisito | Versão |
 |---|---|
 | Foundry Virtual Tabletop | V14 |
-| Base publicada | 1.0.0.191 |
+| Base publicada | 1.0.0.192 |
 | Idioma incluído | Português (Brasil) |
 
 A compatibilidade declarada em `system.json` é Foundry VTT 14, build 360. A base publicada 1.0.0.123 inclui a estrutura hierárquica da Biblioteca, menus contextuais, criação universal de recursos e previews padronizados. A candidata 1.0.0.125 acrescenta contratos de serviços e módulos. A validação visual e funcional no cliente Foundry VTT 14 build 360 continua pendente. Não presuma compatibilidade com versões anteriores ou posteriores sem validação específica.
@@ -137,9 +137,9 @@ Os pacotes são JSON versionado e preservam configurações e referências inter
 
 ## Estado e validação
 
-A versão publicada do pacote é **1.0.0.191**. `system.json` e `manifest.json` apontam para a mesma versão e para o asset confirmado `nexus.zip`. A validação visual e funcional no Foundry VTT 14 build 360 continua pendente. A última versão funcionalmente confirmada continua sendo a 1.0.0.70.
+A versão publicada do pacote é **1.0.0.192**. `system.json` e `manifest.json` apontam para a mesma versão e para o asset confirmado `nexus.zip`. A ficha e os menus desta versão foram validados no Foundry VTT 14.360 e aprovados pelo responsável do projeto.
 
-O último checkpoint funcional confirmado no Foundry permanece **1.0.0.70**, conforme a [política de estabilidade](docs/RELEASE_STABILITY_POLICY.md). Isso não significa que as versões posteriores estejam necessariamente defeituosas; significa que ainda falta evidência documentada para promovê-las a checkpoint funcional.
+O último checkpoint funcional confirmado no Foundry é **1.0.0.192**, conforme a [política de estabilidade](docs/RELEASE_STABILITY_POLICY.md).
 
 Antes de uma release ser considerada estável, validar instalação limpa e atualização, criação/abertura/edição de Actors, persistência, múltiplas janelas, tokens, Biblioteca, grupos, Lógica, Mídia e migrações aplicáveis. Registrar ambiente, resultados e erros encontrados.
 
