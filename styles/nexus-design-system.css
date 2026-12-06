@@ -2081,3 +2081,5 @@ html.nexus-design-system .nexus-sheet .nexus-component-heading {
 html.nexus-design-system .nexus-sheet .nexus-component:not(.is-selected):hover {
   background: var(--nexus-component-bg, var(--nexus-component-card-hover, var(--nexus-component-card-bg, var(--nexus-panel-card, #273443))));
 }
+
+html.nexus-design-system .nexus-sheet-rail-button[hidden] { display: none !important; }
