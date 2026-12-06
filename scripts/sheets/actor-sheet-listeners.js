@@ -2,7 +2,7 @@ import { validateGroupParent } from "../core/group-hierarchy.js";
 import { getSheetLayerGroupParentId } from "./sheet-focus-controller.js";
 import { getSheetLayerCollapseState } from "./actor-sheet-context.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
-import { writeNexusLibraryCollection, updateNexusLibraryCollection } from "../core/library-store.js";
+import { updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryDefinition, createLibraryComponentInstance, planLibraryDefinitionUpdate } from "../core/library-models.js";
 import { getLibraryMediaInsertionSource } from "../library/catalog-explorer.js";
 import { applyScopedTheme } from "../core/theme.js";
@@ -180,7 +180,7 @@ function createActorSheetLibraryContext(sheet) {
  */
 export function activateActorSheetListeners(sheet, html, dependencies) {
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
-  const { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, NEXUS_SKILLS, collectPropertyPaths, getNexusRollAliasEntries, buildPropertyPickerCatalog, renderPropertyPicker, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, clone, getPath, getResourceValuePaths, getNativePropertyDefinitions, getAliasDefinitions, getActorAliasRawValue, getActorPropertyReadModel, getActorAliasCustomValue, safeAliasKey, clamp, isMediaSource, isVideoSource, isImageSource, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } = dependencies;
+  const { collectPropertyPaths, getNexusRollAliasEntries, buildPropertyPickerCatalog, renderPropertyPicker, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, getPath, getResourceValuePaths, getNativePropertyDefinitions, getAliasDefinitions, getActorAliasRawValue, getActorPropertyReadModel, getActorAliasCustomValue, safeAliasKey, clamp, isMediaSource, isVideoSource, isImageSource, getTokenImageSource, updateSheetResourcePreview } = dependencies;
 
     const currentRoot = html?.[0];
     sheet._openUniversalLibrary = () => {
