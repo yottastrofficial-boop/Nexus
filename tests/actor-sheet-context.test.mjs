@@ -80,7 +80,7 @@ assert.equal(nativeProperties[1].checkbonus, "+2");
 assert.equal(nativeProperties[1].roll, "1d20");
 assert.equal(nativeProperties[2].currentValue, 3);
 assert.equal(nativeProperties[2].isAttribute, true);
-assert.equal(nativeProperties[2].checkbonus, "");
+assert.equal(nativeProperties[2].checkbonus, "+1");
 assert.equal(nativeProperties[3].currentValue, true);
 assert.equal(nativeProperties[3].editorMode, "toggle");
 assert.equal(nativeProperties[3].hasMaxValue, false);
