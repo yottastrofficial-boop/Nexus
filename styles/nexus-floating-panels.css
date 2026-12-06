@@ -284,6 +284,9 @@ html.nexus-design-system .nexus-panel-window .nexus-layer-list {
 }
 html.nexus-design-system .nexus-panel-window .nexus-layer-folder { min-width: 0; margin-left: calc(var(--nexus-layer-depth, 0) * 12px); }
 html.nexus-design-system .nexus-panel-window .nexus-layer-folder > .nexus-layer-entry { padding-left: 3px !important; }
+html.nexus-design-system .nexus-panel-window .nexus-layer-folder.is-inherited-hidden > .nexus-layer-entry .nexus-layer-row { opacity: .68; }
+html.nexus-design-system .nexus-panel-window .nexus-layer-folder.is-inherited-locked > .nexus-layer-entry .nexus-layer-row { color: var(--nexus-panel-muted,#a5b6c9) !important; }
+html.nexus-design-system .nexus-panel-window .nexus-layer-folder.is-inherited-locked [data-layer-lock] { border-color: color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 30%,transparent); }
 html.nexus-design-system .nexus-panel-window .nexus-layer-entry {
   display: grid; grid-template-columns: minmax(0,1fr) 28px 28px; align-items: center;
   gap: 4px; min-width: 0; padding: 3px; border: 1px solid transparent; border-radius: 7px;
