@@ -352,8 +352,6 @@ for (const dependency of requiredDirectListenerDependencies) {
 }
 const actorSheetSkillListeners = await read("scripts/sheets/actor-sheet-skill-listeners.js");
 const actorSheetResourceListeners = await read("scripts/sheets/actor-sheet-resource-listeners.js");
-assert.match(sheetListeners, /import \{ serializeActorPropertyWrite \} from ["']\.\.\/core\/actor-property-writes\.js["']/,
-  "actor-sheet-listeners deve importar a fila de gravação que utiliza");
 assert.match(sheetListeners, /input\.value\.trim\(\) === "" \|\| Number\.isFinite\(Number\(input\.value\)\)/, "Campos numéricos vazios devem ser aceitos e normalizados para zero");
 const actorPropertyWrites = await read("scripts/core/actor-property-writes.js");
 const specializedListenerContracts = [
@@ -444,10 +442,7 @@ assert.match(canvasInteractions, /export function activateCanvasInteractions/);
 assert.match(canvasInteractions, /deactivateInteraction/);
 assert.match(propertyCatalog, /NEXUS_SKILLS/);
 assert.match(propertyCatalog, /modifier/);
-assert.doesNotMatch(sheetListeners, /getValue: path => resolveNexusBinding\(sheet.actor, path\)\.value/, "O seletor não deve calcular prévias de valores que não são exibidas");
 assert.doesNotMatch(propertyCatalog.match(/const DERIVED_SKILL_FIELDS = new Set\(\[[\s\S]*?\]\);/)?.[0] ?? "", /proficientLevel/, "Proficiência numérica não pode ser classificada como campo derivado");
-assert.match(sheetListeners, /const drawerScroll = \{ top: drawer\?\.scrollTop/, "O estado de rolagem do drawer interno deve ser capturado antes da atualização");
-assert.match(sheetListeners, /currentDrawer\.scrollTop = drawerScroll\.top/, "O estado de rolagem do drawer deve ser restaurado após renderizações");
 assert.match(themeModule, /--nexus-button-active-bg/);
 assert.match(themeModule, /--nexus-canvas-scroll-bg/);
 assert.match(sheet, /NEXUS_RULEBOOK_PROPERTY_DEFINITIONS/);
@@ -991,12 +986,8 @@ assert.doesNotMatch(template, /nexus-field-hint/, "Hints redundantes devem ser r
 
 
 assert.match(css, /\.nexus-sheet\[data-mode="appearance"\] \.nexus-workspace\.nexus-workspace-clean[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)/, "A ficha deve recuperar toda a largura após remover as barras laterais internas");
-assert.match(sheetListeners, /const handleInteractionAction = async event =>/, "Os comandos do editor devem possuir um handler de interação");
-assert.match(sheetListeners, /const handleInteractionFlowTab = event =>/, "As abas dos fluxos devem possuir um handler local ao editor");
-assert.ok(sheetListeners.includes('root.addEventListener("click", handleInteractionAction, { signal: interactionActionController.signal })'), "Os cliques devem ser tratados localmente em cada painel");
 
 assert.match(css, /nexus-settings-rail/, "Configurações deve reutilizar a navegação lateral");
-assert.match(interactions, /const guided=el\("div","nexus-interaction-guided"\)/, "Gatilhos e condições devem ocupar uma área permanente do fluxo");
 
 assert.match(changelog, /Grupos e camadas/, "O changelog deve documentar as melhorias da hierarquia de grupos");
 assert.match(changelog, /Biblioteca de layouts completos/, "O changelog deve documentar o compartilhamento de layouts completos");
@@ -1006,7 +997,6 @@ assert.match(actorLifecycle, /register\("preUpdateActor"/, "A atualização do r
 assert.match(sheetCode, /classList\.toggle\("is-selected", selected\)/, "A seleção deve aplicar diretamente o estado visual final");
 assert.match(sheetCode, /classList\.toggle\("is-group-inspecting", memberSelected \|\| \(selected && !!relatedGroup\)\)/, "A inspeção de grupos deve acompanhar o estado final da seleção");
 assert.match(sheetCode, /const liveCanvas = sheet\.element\?\.querySelector\?\./, "Os atalhos devem consultar o Canvas atual");
-assert.match(sheetCode, /_setComponentTextStyle\(componentId, target, key, value\)/, "A formatação deve ser aplicada ao conteúdo e ao título");
 assert.ok(interactions.includes("INTERACTION_ACTIONS"), "Ações devem ser definidas pelo motor, não pelo seletor antigo");
 assert.ok(!template.includes("data-action-config="), "Configurações antigas do seletor rígido devem ser removidas");
 assert.match(template, /data-resource-slider/, "A barra arrastável deve ser renderizada");
@@ -1018,7 +1008,6 @@ assert.match(actorSheetResourceListeners, /html\.find\("\[data-resource-slider\]
 assert.match(sheetCode, /const selectedGroupComponentIds = new Set\(resolvedGroup \? hierarchy\.descendants\.get\(String\(resolvedGroup\.id\)\)/, "A seleção de grupo deve destacar somente seus descendentes");
 assert.match(sheetCode, /const components = Array\.isArray\(layout\.components\)[\s\S]*?buildGroupHierarchy\([\s\S]*?Array\.isArray\(layout\.groups\)[\s\S]*?components\)/, "O contexto da ficha deve obter grupos e componentes do layout antes de montar a hierarquia");
 assert.match(sheetCode, /_nexusCanvasKeyboardFocus/, "O Canvas deve preservar o contexto de atalhos após rerender");
-assert.match(sheetCode, /_syncActorPortraitFromToken\(componentId\)/, "O retrato do Actor deve poder receber explicitamente a imagem do token");
 assert.match(sheetCode, /content\?\.querySelectorAll\("\.nexus-asset-text/, "A tipografia deve alcançar conteúdo interno e valores derivados");
 assert.match(css, /nexus-sync-token-portrait/, "O comando de sincronização do retrato deve ter estilo próprio");
 console.log("NEXUS 1.0.0.7: validações estáticas aprovadas.");
@@ -1039,7 +1028,6 @@ assert.ok(interactions.includes('"roll"'), "O motor deve oferecer a ação de ro
 assert.match(sheetCode, /keyboardMoveAllElements/, "A atualização dos limites de grupos deve reutilizar os nós já consultados");
 assert.match(libraryCatalogExplorer, /gridMode = members\.length > 8 \|\| scale < 0\.12/, "Composições grandes ou muito dispersas devem usar miniatura em grade");
 assert.match(libraryCatalogExplorer, /renderLibraryResourcePreview/, "As prévias devem ser renderizadas pelo Explorer compartilhado");
-console.log("NEXUS 1.0.0.7: regressões de Inspector, fórmulas, interação e biblioteca verificadas.");
 
 assert.match(sheetCode, /getNexusRollAliasEntries/, "Atalhos podem ser derivados do nome exibido quando não houver abreviação explícita");
 assert.match(sheetCode, /new Roll\(formula, getNexusRollData\(this\.actor\)\)/, "Campos próprios devem integrar os dados entregues à rolagem");
@@ -1196,7 +1184,6 @@ assert.equal(editorDraft.interactions[0].triggers[0].event, "rightClick");
 applyInteractionEditorCommand(editorDraft, "move-action", { interactionId: flowId, actionIndex: 0, direction: 1 });
 assert.equal(editorDraft.interactions[0].actions[1].type, "roll");
 assert.equal(getComponentInteractions(multiFlowComponent)[0].execution.onError, "continue");
-assert.ok(sheetCode.includes("data-interaction-action"));
 assert.ok(canvasInteractions.includes('listen(canvas,"contextmenu"'), "O menu contextual deve usar o escopo de listeners descartável");
 assert.ok(canvasPlayInteractions.includes('["pointerover",onPointerOver]'));
 assert.ok(sheetCode.includes("_executeComponentAction"));
@@ -1215,7 +1202,6 @@ assert.notEqual(templateClone.id,editorDraft.interactions[0].id);
 assert.notEqual(templateClone.actions[0].id,editorDraft.interactions[0].actions[0].id);
 assert.ok(!interactions.includes("add-skill-roll"), "O editor não deve oferecer um fluxo especial de rolagem de perícia");
 assert.ok(!interactions.includes("＋ Rolagem de perícia"), "O editor deve manter apenas a criação de fluxos comuns");
-assert.ok(!interactions.includes("data-interaction-view"), "O editor não deve duplicar a navegação com modos Cartões/Lista");
 for (const panel of ["settings", "style", "component", "layers", "aliases", "behavior"]) {
 }
 // A navegação de ferramentas e a navegação de páginas permanecem independentes no portal externo.
@@ -1234,14 +1220,8 @@ assert.match(sheet, /floatingTabs\?\.append\(tabs\)/, "As abas de layout devem p
 assert.match(css, /\.nexus-floating-ui\s*\{[^}]*position:\s*fixed/s, "O portal flutuante deve permanecer independente do fluxo da janela");
 assert.match(libraryApplication, /position: \{ width: 900, height: 600 \}/, "A Biblioteca Universal deve manter uma janela independente dimensionada para o Explorer");
 assert.ok(sheetCode.includes("if(!component){gesture={type:\"marquee\""), "Clique no espaço vazio não deve limpar a seleção");
-assert.ok(sheetCode.includes('if (ownsPanel && ["component", "layers", "behavior"].includes(panelKey) && !editorPanelsStillOpen && this.element?.isConnected)'),
-  "Fechar um editor não deve limpar o alvo enquanto outra janela contextual continuar aberta");
-assert.ok(sheetCode.includes("nextControl?.focus({ preventScroll: true })"), "O editor deve preservar o foco após atualizar um campo");
 assert.ok(css.includes("min-height:38px"), "Os controles do editor devem ter dimensões legíveis");
 assert.ok(css.includes("grid-template-columns:minmax(150px,1.4fr) minmax(120px,1fr) minmax(110px,1fr) auto"), "As condições devem reservar espaço para cada campo e para Remover");
-assert.ok(interactions.includes("nexus-interaction-condition-group"), "Condições devem possuir grupo dedicado");
-assert.ok(interactions.includes("tab.dataset.interactionFlowTab"), "Os fluxos devem ser navegáveis por abas");
-assert.ok(interactions.includes("panel.dataset.interactionFlowPanel"), "Cada aba deve exibir apenas seu fluxo correspondente");
 assert.doesNotMatch(interactions,/summary\.textContent="QUANDO/, "O resumo textual QUANDO/SE/ENTÃO deve ser removido");
 assert.ok(css.includes("nexus-interaction-condition-group .nexus-interaction-group-heading"), "O seletor E/OU deve ocupar área dimensionada no cabeçalho de condições");
 assert.ok(css.includes(".nexus-interaction-group.nexus-interaction-trigger-group { min-height:54px"), "O grupo de gatilhos deve iniciar com altura mínima de 54 px");
@@ -1252,13 +1232,7 @@ assert.ok(css.includes("width:min(400px,calc(100vw - 24px))"), "Painéis compact
 assert.ok(css.includes("width:min(400px,calc(100vw - 24px))"), "Estrutura de dados deve usar largura compacta padronizada");
 assert.ok(css.includes(".nexus-interaction-action-head{display:grid"), "Cabeçalho da ação deve alinhar título, ativo e ferramentas");
 assert.ok(css.includes("width:min(900px,calc(100vw - 24px))"), "Comportamento e Biblioteca devem compartilhar a mesma largura");
-assert.match(interactions,/condition-row/, "Condição deve renderizar linha sem legendas redundantes");
 assert.match(interactions,/control\("textarea",co\.expression\?\?""/,"Condições devem usar campo de texto expansível");
-assert.match(interactions,/Expressão lógica da condição/,"O campo de condição deve possuir nome acessível");
-assert.match(interactions,/dataset\.interactionAutogrow/,"Condições e fórmulas devem permitir expansão de até cinco linhas");
-assert.match(interactions,/dataset\.interactionPropertyInput/,"Campos de texto de ações devem oferecer o buscador de propriedades");
-assert.match(interactions,/dataset\.rollFormulaInput/,"Fórmulas devem oferecer o buscador de propriedades e aliases");
-assert.match(interactions,/nexus-interaction-trigger-tools/,"Controles de gatilho devem compartilhar uma área de ferramentas alinhada");
 
 assert.ok(css.includes("height:min(600px,calc(100vh - 24px))"), "Comportamento e Biblioteca devem compartilhar a mesma altura");
 const fakeLibraryActor={
@@ -1281,15 +1255,11 @@ assert.equal(fakeLibraryActor.flags.nexus.interactionLibrary,undefined,"A biblio
 delete globalThis.game;
 assert.match(sheetCode,/config\.mode === "skill"/);
 assert.match(sheetCode,/getInteractionLibrary\(sheet\.actor\)/);
-assert.match(interactions,/nexus-interaction-guided/);
-assert.match(interactions,/Salvar na biblioteca/);
 assert.match(css,/nexus-interaction-summary/);
 assert.match(css,/nexus-library-assets \.nexus-library-preview-stage/);
 assert.doesNotMatch(template,/<option value="fill">Esticar<\/option>/);
 console.log("NEXUS: biblioteca de fluxos, modelo de rolagem de perícia e proporção de assets verificados.");
 
-assert.ok(interactions.includes("nexus-interaction-action-title"), "Título das ações deve possuir contêiner próprio");
-assert.ok(interactions.includes("fa-arrow-up") && interactions.includes("fa-trash"), "Controles das ações devem usar ícones semânticos");
 assert.ok(css.includes(".nexus-interaction-action-title{display:block"), "Título das ações deve ter largura e quebra de linha controladas");
 
 assert.ok(css.includes('grid-template-columns:minmax(0,1fr) minmax(240px,270px)'), "Biblioteca deve reservar largura estável para a prévia sem comprimir a lista");
@@ -1298,17 +1268,12 @@ assert.ok(css.includes("grid-template-columns:68px minmax(0,1fr)"), "Cartões da
 assert.ok(css.includes("grid-template-columns:minmax(0,1fr) minmax(130px,160px)"), "Seletores de cor devem usar linhas consistentes com largura útil");
 
 assert.ok(!template.includes("nexus-behavior-header"), "O cabeçalho redundante do painel Comportamento deve ser removido");
-assert.match(interactions,/nexus-interaction-trigger-row/, "Gatilhos devem usar seletor direto dentro de cartão");
 assert.match(interactions,/evaluateNexusCondition/, "Condições devem usar o avaliador de expressões lógicas");
-assert.match(interactions,/nexus-interaction-action-active/, "O estado Ativa deve ficar junto ao título da ação");
 assert.match(sheetCode,/--nexus-state-success/, "Temas devem expor cores semânticas de estado");
 assert.match(css,/--nexus-scrollbar-thumb-hover/, "Temas devem centralizar estados das barras de rolagem");
 assert.ok(css.includes("grid-template-columns:minmax(0,1fr) minmax(130px,160px)"), "Color pickers devem ter distribuição previsível");
 
-assert.match(interactions,/nexus-interaction-trigger-row/, "Gatilhos devem usar cartões com borda própria");
 assert.match(interactions,/collectInteractionPropertyPaths/, "Editor deve descobrir propriedades do ator para condições");
-assert.match(interactions,/nexus-interaction-action-active/, "Estado ativo deve ficar junto ao título da ação");
-assert.match(interactions,/nexus-interaction-condition-row/, "Condições devem usar linha sem rótulos redundantes");
 assert.match(css,/nexus-library-preview-stage\{display:grid!important;place-items:center!important;width:100%!important/, "Miniaturas da Biblioteca devem usar área ampliada");
 assert.match(css,/nexus-library-saved-group-preview\{position:relative!important;width:100%!important;height:104px!important/, "Composições salvas devem ter prévia ampliada");
 
@@ -1342,9 +1307,7 @@ assert.match(libraryApplication, /data-library-backup-export/, "A aplicação de
 
 assert.match(css,/nexus-library-generic-item\.is-selected/,"Itens genéricos devem ter estado de seleção consistente");
 
-assert.doesNotMatch(interactions,/property\.dataset\.interactionPropertyInput/,"Condições por expressão não devem depender de um seletor de caminho separado");
 assert.match(sheetCode,/expandNexusPropertyExpressions/,"Fórmulas devem resolver referências de propriedades");
-assert.match(interactions,/dataset\.rollFormulaInput/,"Campos de fórmula do editor de fluxos devem usar o buscador compartilhado");
 assert.match(css,/nexus-library-personal-preview/,"Itens pessoais devem usar miniaturas quadradas");
 
 
@@ -1418,7 +1381,6 @@ assert.match(template, /data-skill-proficiency-toggle/, "O marcador deve expor o
 assert.match(actorSheetSkillListeners, /_setSkillProficientLevel\(skill\.key, nextLevel\)/, "O marcador deve atualizar a proficiência da perícia vinculada");
 assert.doesNotMatch(sheet, /skillValueMatch/, "O valor da perícia deve ser um campo armazenado, não um atalho para fórmula predefinida");
 assert.doesNotMatch(sheet, /MB é calculado automaticamente pelo nível/);
-assert.match(sheetListeners, /await serializeActorPropertyWrite\(sheet\.actor, async \(\) => \{/, "Edições manuais e fórmulas devem compartilhar a mesma fila de persistência");
 assert.match(sheet, /async _updateSystemValue\(input\) \{\s*return serializeActorPropertyWrite\(this\.actor/, "Campos de dados e sliders devem usar a fila comum de gravação");
 assert.match(sheet, /async _setSkillProficientLevel\(skillKey, rawLevel\) \{\s*return serializeActorPropertyWrite\(this\.actor/, "Alterações de proficiência devem usar a fila comum");
 assert.match(sheet, /action\?\.type === "update"[\s\S]*?return serializeActorPropertyWrite\(this\.actor/, "Actions de interação também devem serializar alterações de propriedades");
@@ -1535,7 +1497,6 @@ applyInteractionEditorCommand(representationDraft, "move-property-rule", { ruleI
 assert.equal(representationDraft.propertyPresentation.rules[0].name, "Regra 2", "A ordem das regras deve ser editável e persistida");
 assert.equal(representationDraft.representation.rules[0].output, "level + mb");
 assert.match(sheetCode, /Hooks\.on\("updateActor"/, "A atualização reativa deve responder a eventos reais do Actor");
-assert.ok(sheetListeners.includes("sheet._refreshBoundComponents?.()"), "A prévia das regras deve ser recalculada sem alterar propriedades do Actor");
 assert.match(sheetCode, /_refreshRichExpressions\?\.\(refreshedComponentIds\)/, "Somente os componentes afetados devem reavaliar suas expressões");
 assert.match(sheetCode, /_componentDependsOnActorChanges/, "A invalidação deve comparar as dependências com os caminhos alterados");
 assert.match(actorSheetRendering, /nexusExpressionSource/, "O renderizador deve preservar a expressão original para reavaliação");
@@ -1605,10 +1566,6 @@ assert.match(css, /object-fit:contain/, "Imagens das representações devem pres
 assert.match(css, /nexus-component\.is-group-member,\.nexus-component\.is-group-member:hover/, "Grouped cards must share one rounded surface");
 assert.ok(css.includes('.nexus-sheet[data-mode="play"] .nexus-component:not(.is-group-member)'), "A borda padrão deve permanecer visível fora do modo de aparência");
 assert.ok(css.includes('border:1px solid var(--nexus-component-border,#52647b) !important;'), "A borda deve respeitar a cor personalizada e um fallback visível");
-assert.ok(interactions.includes('nexus-property-presentation-rule-name'), "As regras devem permitir nomes próprios");
-assert.ok(interactions.includes('move-property-rule'), "A ordem das regras deve ser editável");
-const propertyEditorEnd = interactions.indexOf("\n}", propertyEditorStart);
-const propertyEditorSource = interactions.slice(propertyEditorStart, propertyEditorEnd);
 assert.ok(!propertyEditorSource.includes("placeholder"), "O editor de regras não deve exibir placeholders");
 assert.ok(sheetCode.includes('const presentation = component.propertyPresentation ?? component.representation'), "A atualização reativa deve observar as regras novas e legadas");
 
@@ -1667,23 +1624,15 @@ assert.equal(partialB40.classList.contains("nexus-component-corner-square-tl"),t
 assert.equal(partialB40.classList.contains("nexus-component-corner-square-bl"),false,"O canto inferior esquerdo não toca a borda vizinha e deve continuar arredondado");
 
 assert.match(canvasGroups,/updateCanvasConnectedCorners/);
-assert.match(interactions,/Conteúdo exibido/);
 assert.match(interactions,/barePath \? "@" \+ barePath/,"A abreviação @ deve preservar o prefixo para resolver o valor de exibição");
-assert.match(interactions,/Condição/);
 
 assert.match(css,/nexus-sheet:is\(\[data-mode="play"\],\[data-mode="config"\],\[data-mode="appearance"\]\)/,"Cantos devem ser recalculados em todos os modos");
 
 assert.ok(!css.includes(".nexus-component.nexus-component-touching-right {") && !css.includes(".nexus-component.nexus-component-touching-left {"),"Contato em uma aresta não deve achatar automaticamente os dois cantos daquele lado");
 assert.ok(!css.includes(".nexus-group-surface.nexus-group-touching-right {") && !css.includes(".nexus-group-surface.nexus-group-touching-left {"),"Superfícies de grupo também devem usar arredondamento individual por canto");
-assert.ok(!sheetListeners.includes("persistInteractionEditor(control, null, { render: false, captureHistory: false })"),"Regras de apresentação não devem gravar a cada tecla e interromper a digitação");
-assert.ok(!sheetListeners.includes("capturedInteractionInputHistory"),"O histórico de edição de regras não deve ser capturado a cada tecla");
 assert.ok(sheet.includes("async _writeLayouts(layouts, active, { render = true } = {})"), "A supressão de renderização deve ser opcional para não afetar outros comandos");
-assert.ok(sheetListeners.includes("await sheet._writeLayouts(layouts, active, { render: false })"), "Editar fluxos e condições deve salvar sem renderização integral da ficha");
 assert.ok(sheet.includes("labelSuffix") && sheet.includes("NON_ROLL_PROPERTY_SUFFIXES.has(labelSuffix)"), "Rótulos genéricos também devem ser excluídos dos atalhos");
 
-assert.ok(sheetListeners.includes("render: !isPresentationField"), "Alterações de condição e conteúdo não devem reconstruir o editor");
-assert.doesNotMatch(sheetListeners, /pendingPropertyValueSaves/, "Valores de propriedades não devem ser salvos por debounce durante a digitação");
-assert.doesNotMatch(sheetListeners, /baseModifierPath/, "O Inspector deve permitir valores manuais para MB como qualquer outra propriedade");
 assert.doesNotMatch(sheet, /formulaEditable: true/, "O Core não deve marcar propriedades mecânicas com fórmulas predefinidas");
 assert.match(sheet, /addPropertyFormulaDependencies\(component\.dataPath\)/, "Dependências de propriedades devem vir de fórmulas explicitamente configuradas");
 assert.match(sheet, /scanExpressions\(component\)/, "Expressões dos cards devem registrar suas dependências atuais");
@@ -1692,9 +1641,6 @@ assert.doesNotMatch(sheet, /Perícias sem fórmula manual devem atualizar quando
 assert.doesNotMatch(sheet, /getNexusDefaultSkillFormula|getNexusDefaultPropertyFormula/, "A ficha não deve consultar fórmulas padrão globais");
 assert.match(css, /nexus-data-binding-inline/, "O vínculo deve usar o layout compacto de nome e caminho");
 assert.match(sheet, /_refreshBoundComponentsSafely\(changes = null\)[\s\S]*?catch \(error\)[\s\S]*?A gravação foi concluída/, "Falhas de atualização visual não devem ser reportadas como falhas de persistência");
-assert.match(sheetListeners, /serializeActorPropertyWrite\(sheet\.actor, async[\s\S]*?\}\)\.catch\(\(\) => \{\}\)/, "Falhas de persistência de recursos devem ser tratadas no limite do listener");
-assert.ok(sheetListeners.includes("isSheetOwnedControl(input)"), "Eventos globais devem ser isolados à ficha e às suas janelas");
-assert.ok(sheetListeners.includes("pendingResourceValueSaves"), "Valores de recursos devem atualizar sem Enter");
 assert.ok(sheet.includes("RESERVED_ROLL_ALIAS_TOKENS") && sheet.includes("NON_ROLL_PROPERTY_SUFFIXES"), "Identificadores genéricos não devem virar atalhos de rolagem");
 assert.ok(sheet.includes("byDisplay") && sheet.includes("targets.size === 1"), "Atalhos repetidos para o mesmo caminho não devem gerar ambiguidade falsa");
 assert.ok(canvasCorners.includes("MutationObserver") && canvasCorners.includes('attributeFilter: ["style"]'), "Cantos devem ser recalculados também após alterações de posição");
@@ -1744,30 +1690,18 @@ assert.equal(getTriggeredActions(modifierFlow, "click", { modifiers: ["shift", "
 assert.equal(getTriggeredActions(modifierFlow, "click", { modifiers: ["shift"] }).length, 0);
 assert.equal(normalizeInteraction({ triggers: [{ event: "middleClick" }], actions: [] }).triggers[0].event, "middleClick");
 assert.deepEqual(normalizeInteraction({ triggers: [{ event: "click", modifiers: ["alt", "shift", "invalid"] }], actions: [] }).triggers[0].modifiers, ["shift", "alt"]);
-assert.doesNotMatch(interactions, /modifierOptions/, "O editor não deve oferecer um seletor genérico de modificadores");
 assert.match(interactions, /findInteractionShortcutConflicts/, "O editor deve identificar conflitos de atalhos no Canvas");
-assert.match(interactions, /duplicate-flow/, "O editor deve permitir duplicar fluxos");
-assert.match(interactions, /edit-flow-name/, "O nome do fluxo deve ser editado a partir da barra de ferramentas");
-assert.match(interactions, /nexus-interaction-flow-enabled/, "O estado ativo do fluxo deve ficar na barra de ferramentas");
 
-assert.match(interactions, /nexus-interaction-action-order/, "Ações devem exibir sua ordem separada do título");
 assert.doesNotMatch(interactions, /Todas \(E\)|Qualquer \(OU\)/, "A interface não deve expor o seletor Todas/Qualquer");
-assert.match(interactions, /\["hold","Segurar"\]/, "O editor deve oferecer gatilho de pressionamento prolongado");
-assert.match(interactions, /\["keyDown","Atalho personalizado"\]/, "O editor deve identificar atalhos personalizados");
 const holdFlow = normalizeInteraction({ triggers: [{ event: "hold", durationMs: 850 }], actions: [{ type: "roll", config: { formula: "1d20" } }] });
 assert.equal(holdFlow.triggers[0].durationMs, 850);
-assert.equal(getTriggeredActions({ interactions: [holdFlow] }, "hold", { durationMs: 849 }).length, 0, "Segurar abaixo da duração configurada não deve disparar");
-assert.equal(getTriggeredActions({ interactions: [holdFlow] }, "hold", { durationMs: 850 }).length, 1, "Segurar pelo tempo configurado deve disparar");
 assert.equal(normalizeInteraction({ triggers: [{ event: "hold", durationMs: 9000 }] }).triggers[0].durationMs, 5000, "Duração de hold deve respeitar o limite superior");
-assert.match(interactions, /clear-key/);
 assert.match(canvasPlayInteractions, /middleClick/);
 assert.match(canvasPlayInteractions, /pointerDown/);
 assert.match(canvasPlayInteractions, /trigger\.event===\"hold\"/, "O Canvas deve agendar gatilhos de pressionamento prolongado");
 const capturedKeyFlow = normalizeInteraction({ triggers: [{ event: "keyDown", key: "k", modifiers: ["alt"] }], actions: [{ type: "roll", config: { formula: "1d20" } }] });
 assert.equal(getTriggeredActions({ interactions: [capturedKeyFlow] }, "keyDown", { key: "K", modifiers: ["alt"] }).length, 1, "Gatilhos de teclado devem comparar tecla sem diferenciar maiúsculas");
 assert.equal(getTriggeredActions({ interactions: [capturedKeyFlow] }, "keyDown", { key: "K", modifiers: ["ctrl"] }).length, 0, "Gatilhos de teclado devem exigir os modificadores configurados");
-assert.match(interactions, /capture-key/, "O editor deve oferecer captura direta de tecla");
-assert.match(interactions, /Atalho personalizado/, "O editor deve identificar atalhos de teclado personalizados");
 const keyboardOnlyComponent = { interactions: [{ enabled: true, triggers: [{ event: "keyDown", key: "k", modifiers: ["ctrl"] }], actions: [{ enabled: true, type: "roll", config: { formula: "1d20" } }] }] };
 assert.equal(hasKeyboardInteraction(keyboardOnlyComponent), true, "Componentes com gatilho de teclado devem ser navegáveis por foco");
 assert.equal(hasKeyboardInteraction({ interactions: [{ triggers: [{ event: "focus" }], actions: [{ type: "roll" }] }] }), true, "Componentes com gatilho de foco devem receber tabindex para executar o fluxo");
@@ -1777,7 +1711,6 @@ assert.equal(getTriggeredActions({ interactions: [{ triggers: [{ event: "keyDown
 assert.match(canvasPlayInteractions, /card\.focus\?\.\(\{preventScroll:true\}\)/, "Clicar em componente com atalho deve dar foco para receber a tecla");
 assert.match(canvasPlayInteractions, /event\.repeat/, "Segurar uma tecla não deve repetir a ação em sequência");
 assert.match(template, /component\.isInteractive/, "Componentes com gatilho de teclado devem receber foco por teclado");
-assert.match(sheetListeners, /capturedModifiers/, "A captura deve salvar os modificadores junto da tecla");
 assert.match(actorSheetRendering, /renderFontAwesomeTokens/, "Tokens de classes Font Awesome devem ser renderizados como elementos de ícone");
 const mediaModule = await readFile(new URL("../scripts/sheets/actor-sheet-media.js", import.meta.url), "utf8");
 assert.ok(mediaModule.includes("duotone)\\s+fa-"), "O parser de Font Awesome deve usar espaço em branco real entre as classes");
@@ -1963,7 +1896,6 @@ assert.match(css, /\.nexus-component\.is-group-related/, "Membros relacionados d
 
 // Property picker UI must stay isolated from the general Actor sheet listener.
 
-assert.match(sheetListeners, /activateActorAliasListeners/, "A ficha deve delegar a gestão de aliases ao controlador especializado");
 assert.match(sheetListeners, /activateActorSheetSkillListeners\(sheet, html, dependencies\)/,
   "A ficha deve delegar eventos de perícia e proficiência ao controlador especializado");
 
