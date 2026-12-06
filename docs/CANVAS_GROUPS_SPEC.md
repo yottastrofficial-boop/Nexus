@@ -339,3 +339,14 @@ Esses recursos podem ser avaliados depois que o modelo básico estiver estável.
 ## 14. Critério de sucesso
 
 O editor deve permitir ao usuário começar com uma composição livre e evoluir para pilhas, grades e seções sem perder componentes, dados, identidade ou controle. Personalização não pode significar imprevisibilidade: cada opção deve ter efeito claro, reversível, persistente e coerente com o modo escolhido.
+
+
+## 14. Estabilidade do Canvas e correções de agrupamento — 06/12/2026
+
+A auditoria da versão 1.0.0.196 identificou divergência entre o renderizador inicial e o renderizador usado durante gestos, ausência de alças de redimensionamento de grupo, um ramo de redimensionamento desativado e caminhos de seleção/bloqueio que podiam deixar o estado temporário de interação ativo sem captura do ponteiro.
+
+A implementação 1.0.0.197 consolida a renderização de grupos, adiciona um quadro geométrico independente e persistente, permite mover o grupo pela sua borda externa e redimensionar o quadro sem escalar os componentes. O quadro sempre engloba os membros e respeita os limites do Canvas; snap à grade e guias inteligentes continuam aplicáveis.
+
+Também foram corrigidas operações hierárquicas: excluir ou duplicar não depende mais da quantidade de membros diretos, e copiar/colar remapeia as relações de grupos e subgrupos. Componentes e grupos bloqueados liberam corretamente o estado de interação quando não iniciam um gesto.
+
+A validação automatizada cobre geometria, ancoragem de bordas, alças, estado do ponteiro e preservação da hierarquia. O teste visual e interativo em Foundry VTT 14.360 permanece obrigatório para confirmar a experiência real.
