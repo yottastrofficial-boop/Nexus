@@ -309,6 +309,7 @@ const manifest = JSON.parse(await read("system.json"));
 const stableManifest = JSON.parse(await read("manifest.json"));
 const releaseWorkflow = await read(".github/workflows/release.yml");
 const sheet = await read("scripts/sheets/actor-sheet-v1.0.0.js");
+const actorSheetContext = await read("scripts/sheets/actor-sheet-context.js");
 const inspectorRenderer = await read("scripts/sheets/sheet-inspector-renderer.js");
 const propertyResolver = await read("scripts/core/property-resolver.js");
 const actorAliases = await read("scripts/core/actor-aliases.js");
@@ -391,7 +392,7 @@ const libraryPreferences = await read("scripts/core/library-preferences.js");
 const libraryStore = await read("scripts/core/library-store.js");
 const universalLibraryTemplate = await read("templates/library/library.hbs");
 const actorSheetRendering = await read("scripts/sheets/actor-sheet-rendering.js");
-const sheetCode = [sheet, inspectorRenderer, propertyResolver, actorAliases, actorPropertyDefinitions, sheetListeners, canvasInteractions, canvasPlayInteractions, libraryApplication, libraryCatalogExplorer, actorSheetRendering, propertyPickerView, panelWindow, themeModule].join("\n");
+const sheetCode = [sheet, actorSheetContext, inspectorRenderer, propertyResolver, actorAliases, actorPropertyDefinitions, sheetListeners, canvasInteractions, canvasPlayInteractions, libraryApplication, libraryCatalogExplorer, actorSheetRendering, propertyPickerView, panelWindow, themeModule].join("\n");
 const toolRegistry = await read("scripts/sheets/sheet-tool-registry.js");
 const floatingPanelsCss = await read("styles/nexus-floating-panels.css");
 
@@ -1007,6 +1008,8 @@ assert.match(sheetCode, /layoutReadSnapshots\.set\(layouts/);
 assert.match(sheetCode, /mergeLayoutSnapshots\(snapshot\.layouts, layouts, latest\)/);
 assert.match(sheetCode, /layoutWriteQueues\.get\(queueKey\)/);
 
+assert.match(sheet, /buildActorSheetComponentVisualPresentation/);
+assert.match(actorSheetContext, /export function buildActorSheetComponentVisualPresentation/);
 assert.match(sheetCode, /hasBorderRadius: component\.borderRadius !== undefined && component\.borderRadius !== null/);
 assert.match(sheetCode, /hasOpacity: component\.opacity !== undefined && component\.opacity !== null/);
 assert.match(template, /#if component\.hasBorderRadius/);
