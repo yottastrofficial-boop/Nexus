@@ -1299,31 +1299,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._refreshBoundComponents();
     });
   }
-  _syncTextToolbar(inspector, component) {
-    if (!inspector) return;
-    const target = this._textStyleTarget === "heading" ? "heading" : "content";
-    const style = component?.[target + "Style"] ?? {};
-    inspector.querySelectorAll("[data-text-style-target]").forEach(button => button.classList.toggle("active", button.dataset.textStyleTarget === target));
-    const commands = inspector.querySelectorAll("[data-text-style-command]");
-    for (const button of commands) {
-      const command = button.dataset.textStyleCommand;
-      let active = false;
-      if (command === "bold") active = Number(style.fontWeight ?? (target === "heading" ? component?.headingFontWeight : component?.fontWeight) ?? 400) >= 600;
-      else if (command === "italic") active = (style.fontStyle ?? component?.fontStyle) === "italic";
-      else if (command === "underline") active = (style.textDecoration ?? "none") === "underline";
-      else if (command.startsWith("align-")) active = (style.textAlign ?? "left") === command.slice(6);
-      else if (command === "transform") active = (style.textTransform ?? "none") !== "none";
-      button.setAttribute("aria-pressed", String(active));
-      button.classList.toggle("is-active", active);
-    }
-    const size = inspector.querySelector("[data-text-style-size]");
-    if (size) size.value = style.fontSize ?? (target === "heading" ? component?.headingFontSize : component?.fontSize) ?? this._currentLayout?.fontSize ?? 13;
-    const color = inspector.querySelector("[data-text-style-color]");
-    if (color) color.value = style.color ?? "#e7edf5";
-    for (const field of inspector.querySelectorAll("[data-text-style-field]")) field.value = style[field.dataset.textStyleField] ?? (field.dataset.textStyleField === "lineHeight" ? 1.35 : 0);
-    inspector.querySelector("[data-text-style-font-menu]")?.setAttribute("hidden", "");
-  }
-
   _applyComponentTextStyles(node, component) {
     if (!node || !component) return;
     const apply = (element, style, fallback = {}) => {
@@ -1347,33 +1322,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     apply(content, contentStyle, { fontSize: component.fontSize, fontFamily: component.fontFamily });
     content?.querySelectorAll(".nexus-asset-text,.nexus-asset-value,.nexus-resource-values,.nexus-resource-bar-values,.nexus-resource-ring-values,.nexus-sheet-element,.nexus-custom-card-value,.nexus-skill-table-heading").forEach(element => apply(element, contentStyle));
     apply(node.querySelector(".nexus-component-heading"), this._normalizeTextStyle(component.headingStyle), { fontSize: component.headingFontSize, fontFamily: component.headingFontFamily });
-  }
-
-  async _setComponentTextStyle(componentId, target, key, value) {
-    if (!["content", "heading"].includes(target)) return;
-    const allowed = ["fontSize","fontFamily","color","textAlign","fontWeight","fontStyle","textDecoration","textTransform","letterSpacing","lineHeight"];
-    if (!allowed.includes(key)) return;
-    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
-    const component = layout?.components?.find(item => item.id === componentId);
-    if (!component) return;
-    let normalized = value;
-    if (key === "fontSize") normalized = clamp(Number(value) || 13, 7, 48);
-    if (key === "fontFamily" && !["Inter","Arial","Georgia","Verdana","monospace"].includes(value)) return;
-    if (key === "color" && !/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(String(value))) return;
-    if (key === "textAlign" && !["left","center","right","justify"].includes(value)) return;
-    if (key === "fontWeight" && !["400","500","600","700","800"].includes(String(value))) return;
-    if (key === "fontStyle" && !["normal","italic"].includes(value)) return;
-    if (key === "textDecoration" && !["none","underline"].includes(value)) return;
-    if (key === "textTransform" && !["none","uppercase","lowercase","capitalize"].includes(value)) return;
-    if (key === "letterSpacing") normalized = clamp(Number(value) || 0, -2, 12);
-    if (key === "lineHeight") normalized = clamp(Number(value) || 1.35, 0.8, 2.4);
-    this._captureHistory();
-    component[target + "Style"] ??= {};
-    component[target + "Style"][key] = normalized;
-    this._currentLayout = layout;
-    await this._writeLayouts(layouts, active);
-    const node = this.element?.querySelector?.(".nexus-component[data-id=\"" + CSS.escape(componentId) + "\"]");
-    this._applyComponentTextStyles(node, component);
   }
 
   async _setProficiencyLevel(componentId, level) {
@@ -1533,33 +1481,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
       globalThis.ui?.notifications?.error?.("Não foi possível executar a rolagem. Verifique a fórmula configurada.");
     }
   }
-  async _syncActorPortraitFromToken(componentId) {
-    const component = (this._currentLayout?.components ?? []).find(item => item.id === componentId);
-    if (!component || component.type !== "token") return;
-    const raw = String(component.tokenImage ?? "").trim();
-    const binding = raw.match(/^\{\{\s*([^{}]+?)\s*\}\}$/);
-    const customImage = binding ? String(resolveNexusBinding(this.actor, binding[1]).value ?? "").trim() : raw;
-    const candidates = [
-      customImage,
-      String(getPath(this.actor?.system ?? {}, "identity.token.img") ?? "").trim(),
-      String(this.actor?.prototypeToken?.texture?.src ?? "").trim(),
-      String(this.actor?.prototypeToken?.img ?? "").trim()
-    ];
-    const image = candidates.find(isUsableTokenSource);
-    if (!image) {
-      globalThis.ui?.notifications?.warn?.("Não foi encontrada uma imagem de token utilizável para copiar ao retrato do Actor.");
-      return;
-    }
-    await this.actor.update({ img: image });
-    const roots = [this.element].filter(Boolean);
-    for (const root of roots) {
-      root.querySelectorAll?.("[data-actor-portrait-preview]").forEach(node => { node.src = image; });
-      root.querySelectorAll?.("[data-actor-portrait]").forEach(input => { input.value = image; });
-    }
-    this._refreshBoundComponents();
-    globalThis.ui?.notifications?.info?.("Retrato do Actor atualizado com a imagem do token.");
-  }
-
   async _adjustResource(path, delta) {
     const alias = resolveAliasPath(this.actor, path);
     const resource = alias.alias ? resolveNexusBinding(this.actor, path).value : getPath(this.actor.system, path);
@@ -2038,20 +1959,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     await this._writeLayouts(layouts, id, { render: false }); await this.render({ force: true });
   }
   async _switchLayout(id) { if (!id) return; const layouts = await this._readLayouts(); if (layouts[id]) { await this.actor.setFlag("nexus", "activeLayout", id); this._selectedIds = new Set(); this.render({ force: true }); } }
-  async _updateLayoutName(name) {
-    const clean = String(name ?? "").trim().slice(0, 32); if (!clean) return;
-    const layouts = await this._readLayouts(), active = this._activeLayoutId();
-    if (!layouts[active]) return;
-    layouts[active].name = clean;
-    if ((layouts[active].tabMode ?? "text") === "text") layouts[active].tabValue = clean;
-    await this._writeLayouts(layouts, active); this._currentLayout = layouts[active];
-    const tab = document.querySelector(`[data-nexus-floating-for="${this.id}"] .nexus-floating-tabs .nexus-layout-tab[data-layout-id="${CSS.escape(active)}"]`) ?? this.element?.querySelector(`.nexus-layout-tabs .nexus-layout-tab[data-layout-id="${CSS.escape(active)}"]`);
-    if (tab) {
-      const label = tab.querySelector(".nexus-layout-tab-label");
-      if (label) label.textContent = clean;
-      tab.title = clean; tab.setAttribute("aria-label", clean);
-    }
-  }
   async _editLayoutTab(id) {
     this._layoutEditDialogOpenId ??= null;
     if (this._layoutEditDialogOpenId === id) {
@@ -2185,64 +2092,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     });
   }
 
-  async _updateLayoutSetting(input) {
-    const key = input.dataset.layoutSetting;
-    if (key === "theme" && String(input.value ?? "").startsWith("library:")) {
-      const profileId = String(input.value).slice("library:".length);
-      const library = game.nexus?.design?.library;
-      if (!profileId || typeof library?.apply !== "function") {
-        ui.notifications?.warn?.("Os perfis de aparência da Biblioteca não estão disponíveis.");
-        return false;
-      }
-      try {
-        await library.apply(profileId, "user");
-        return true;
-      } catch (error) {
-        console.error("NEXUS | Falha ao aplicar perfil da Biblioteca.", error);
-        ui.notifications?.error?.("Não foi possível aplicar esta aparência.");
-        return false;
-      }
-    }
-    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active]; if (!layout) return;
-    this._captureHistory();
-    if (key === "gridSize") layout.gridSize = clamp(Number(input.value) || 20, 5, 100);
-    else if (["canvasColor", "cardColor", "accentColor", "highlightColor", "buttonColor", "scrollColor", "windowHeaderColor", "windowContentColor", "menuColor", "placeholderColor", "fontFamily"].includes(key)) layout[key] = input.value;
-    else if (key === "theme") {
-      delete layout.customThemeId;
-      layout.theme = input.value;
-      Object.assign(layout, clone(THEME_PALETTES[layout.theme] ?? THEME_PALETTES["nexus-dark"]));
-      layout.fontFamily = THEME_TOKENS[layout.theme]?.fontFamily ?? "Inter";
-    } else layout[key] = input.checked;
-    await this._writeLayouts(layouts, active);
-    this._currentLayout = layout;
-    const themeRoots = [this.element].filter(Boolean);
-    if (key === "theme") {
-      const synchronizedSettings = ["theme","canvasColor","cardColor","accentColor","highlightColor","buttonColor","scrollColor","windowHeaderColor","windowContentColor","menuColor","placeholderColor","fontFamily"];
-      for (const root of themeRoots) {
-        for (const settingKey of synchronizedSettings) {
-          root.querySelectorAll?.(`[data-layout-setting="${settingKey}"]`).forEach(field => { field.value = settingKey === "theme" ? layout.theme : layout[settingKey]; });
-        }
-        root.querySelectorAll?.("[data-library-theme]").forEach(card => {
-          const selected = card.dataset.libraryTheme === layout.theme;
-          card.classList.toggle("is-selected", selected);
-          card.setAttribute("aria-pressed", String(selected));
-        });
-      }
-    }
-    this._syncScopedThemeSurfaces(layout);
-    // Canvas dimensions remain independent from the outer ApplicationV2 window.
-    const canvas = this.element?.querySelector(".nexus-canvas");
-    if (canvas) {
-      canvas.dataset.layoutWidth = String(layout.width); canvas.dataset.layoutHeight = String(layout.height);
-      canvas.dataset.gridSize = String(layout.gridSize);
-      canvas.dataset.grid = String(layout.gridEnabled);
-      canvas.dataset.snap = String(layout.snapEnabled);
-      canvas.dataset.guides = String(layout.guidesEnabled);
-      canvas.style.width = `${layout.width}px`; canvas.style.height = `${layout.height}px`;
-      canvas.style.setProperty("--nexus-grid-size", `${layout.gridSize}px`);
-      this._fitNexusCanvas?.();
-    }
-  }
   _syncScopedThemeSurfaces(layout = this._currentLayout ?? DEFAULT_LAYOUT) {
     const sheetRoot = this.element?.querySelector?.(".nexus-sheet");
     const appWindow = sheetRoot?.closest?.(".application, .window-app, .app")
@@ -2882,40 +2731,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     else Object.assign(layout,{fontFamily:THEME_TOKENS[layout.theme]?.fontFamily ?? "Inter",fontSize:13,secondaryFontSize:11,valueFontSize:20});
     await this._writeLayouts(layouts,active,{render:false});this._currentLayout=layout;await this.render({force:true});
   }
-  async _toggleLayerState(kind,id,property) {
-    const layouts=await this._readLayouts(),active=this._activeLayoutId(),layout=layouts[active];if(!layout)return;
-    const target=kind==="group"?(layout.groups??[]).find(item=>item.id===id):layout.components.find(item=>item.id===id);if(!target)return;
-    this._captureHistory();target[property]=!target[property];
-    if(property==="hidden" && target.hidden){ if(kind==="group") this._selectedIds=new Set(); else this._selectedIds = new Set([...this._selectedIds].filter(selectedId => selectedId !== id)); this._selectedGroupId=null; this._focusedComponentId=null; }
-    await this._writeLayouts(layouts,active,{render:false});this._currentLayout=layout;await this.render({force:true});
-  }
-  async _updateGlobalTypography(input) {
-    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active]; if (!layout) return;
-    const key = input.dataset.globalTypography;
-    const limits = { fontSize:[9,20,13], secondaryFontSize:[8,16,11], valueFontSize:[14,32,20] };
-    if (!Object.hasOwn(limits, key)) return;
-    const [min,max,fallback] = limits[key];
-    const parsed = Number(input.value);
-    layout[key] = clamp(Number.isFinite(parsed) && parsed !== 0 ? parsed : fallback, min, max);
-    this._captureHistory();
-    await this._writeLayouts(layouts,active); this._currentLayout = layout;
-    const cssKey = {fontSize:"--nexus-font-size",secondaryFontSize:"--nexus-secondary-font-size",valueFontSize:"--nexus-value-font-size"}[key];
-    const nodes = [this.element?.querySelector(".nexus-canvas")].filter(Boolean);
-    for (const node of nodes) if (cssKey) node.style.setProperty(cssKey, `${layout[key]}px`);
-  }
-  async _updateComponentSetting(input) {
-    const ids = [...(this._selectedIds ?? [])]; if (ids.length !== 1) return;
-    this._captureHistory();
-    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active]; if (!layout) return;
-    const component = layout.components.find(c => c.id === ids[0]); if (!component) return;
-    const key = input.dataset.componentSetting;
-    if (key === "format") { const family=component.type.startsWith("pv")?"pv":component.type.startsWith("pm")?"pm":component.type.startsWith("pe")?"pe":null; if(family){const format=input.value;component.type=format==="bar"?`${family}-bar`:format==="ring"&&family==="pv"?"pv-ring":family;} }
-    else if (["width","height"].includes(key)) component[key === "width" ? "w" : "h"] = clamp(Number(input.value) || (key === "width" ? 20 : 20), 20, key === "width" ? layout.width : layout.height);
-    await this._writeLayouts(layouts,active); this._currentLayout = layout;
-    const el = this.element?.querySelector(`.nexus-component[data-id="${component.id}"]`);
-    if (key === "format") { this.render({force:true}); return; }
-    if (el) { el.style.width = `${component.w}px`; el.style.height = `${component.h}px`; }
-  }
   _captureHistory() {
     const layouts = this.actor.getFlag("nexus", "layouts") ?? {};
     const active = this._activeLayoutId();
@@ -2932,31 +2747,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     await this._writeLayouts(state.layouts, state.active);
     this._selectedIds = new Set(); this.render({ force: true });
   }
-  _beginLayerRename(nameNode, kind, id) {
-    if (!nameNode || nameNode.querySelector("input")) return;
-    const current = nameNode.textContent.trim();
-    const input = document.createElement("input");
-    input.type = "text"; input.maxLength = 48; input.value = current;
-    input.className = "nexus-layer-rename-input"; input.setAttribute("aria-label", "Novo nome da camada");
-    nameNode.replaceChildren(input); nameNode.classList.add("is-renaming");
-    input.focus(); input.select();
-    let finished = false;
-    const finish = async save => {
-      if (finished) return; finished = true;
-      const value = input.value.trim().slice(0, 48) || current;
-      nameNode.classList.remove("is-renaming");
-      nameNode.textContent = save ? value : current;
-      if (save && value !== current) await this._renameLayer(kind, id, value);
-    };
-    input.addEventListener("keydown", event => {
-      if (event.key === "Enter") { event.preventDefault(); input.blur(); }
-      if (event.key === "Escape") { event.preventDefault(); finish(false); }
-      event.stopPropagation();
-    });
-    input.addEventListener("blur", () => finish(true), { once: true });
-    input.addEventListener("click", event => event.stopPropagation());
-  }
-
   async _renameLayer(kind, id, name) {
     const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
     if (!layout) return;
@@ -3273,9 +3063,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (this._nexusDesignHookId) Hooks.off("nexusDesignApplied", this._nexusDesignHookId);
     this._nexusDesignHookId = null;
     this._nexusActorUpdateHookId = null;
-    document.querySelectorAll("[data-nexus-property-owner]").forEach(list => {
-      if (list.dataset.nexusPropertyOwner === String(this.id)) list.remove();
-    });
     this._nexusInlineUiController?.abort();
     this._nexusInlineUiController = null;
     this._nexusLayoutNavigationCleanup?.();
