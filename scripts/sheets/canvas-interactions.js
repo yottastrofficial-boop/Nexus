@@ -2,16 +2,13 @@ import { findBestAlignmentMatch, getCanvasDropRect } from "../core/canvas-geomet
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { buildGroupHierarchy } from "../core/group-hierarchy.js";
 import { createListenerScope } from "../core/listener-scope.js";
-import { showUniversalContextMenu } from "../core/context-menu.js";
-import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
-import { hasOpenSheetEditorPanel, isTargetInsideSheetFloatingUI } from "./sheet-panel-context.js";
 
 /**
  * Canvas gestures, selection visuals, pointer interactions and keyboard controls.
  * The Actor Sheet remains responsible for invoking this controller.
  */
 export function activateCanvasInteractions(sheet, html, dependencies) {
-  const { COMPONENTS, clone, clamp } = dependencies;
+  const { clone, clamp } = dependencies;
 
     sheet._nexusKeyCleanup?.();
     sheet._nexusKeyCleanup = null;
@@ -252,77 +249,6 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if (!ids.length || !copySelectedComponents()) return;
       await sheet._deleteComponents(ids);
     };
-    const saveSelectionToLibrary = async (componentId, groupId) => {
-      const payload = createSheetLibraryDragPayload({
-        layout: sheet._currentLayout,
-        componentId: componentId || [...(sheet._selectedIds ?? [])][0] || "",
-        selectedGroupId: groupId || sheet._selectedGroupId || "",
-        hierarchy: sheet._groupHierarchy,
-        componentTypes: COMPONENTS
-      });
-      if (!payload) throw new Error("Não foi possível preparar este recurso para a Biblioteca.");
-      const save = globalThis.game?.nexus?.library?.saveSheetResource;
-      if (typeof save !== "function") throw new Error("O salvamento na Biblioteca não está disponível.");
-      await save(payload);
-    };
-    sheet._closeContextMenu?.();
-    sheet._closeContextMenu = null;
-    listen(canvas,"contextmenu", event => {
-      if (sheet._mode !== "appearance") return;
-      event.preventDefault();
-      event.stopPropagation();
-      const component = event.target.closest(".nexus-component");
-      const groupSurface = event.target.closest(".nexus-group-surface");
-      const groupId = String(groupSurface?.dataset.groupId ?? "");
-      if (component) {
-        if (!sheet._selectedIds.has(component.dataset.id)) setSelection([component.dataset.id]);
-        sheet._selectedGroupId = null;
-      } else if (groupSurface) {
-        const group = groupsById.get(groupId);
-        if (group) {
-          sheet._selectedGroupId = group.id;
-          setSelection(membersByGroupId.get(String(group.id))?.map(element => element.dataset.id) ?? []);
-        }
-      }
-      const ids = [...(sheet._selectedIds ?? [])];
-      const count = ids.length;
-      const selectedGroupId = groupId || sheet._selectedGroupId || "";
-      const canUngroup = Boolean(selectedGroupId || (sheet._activeGroups ?? []).some(group =>
-        (group.componentIds ?? []).every(id => sheet._selectedIds.has(id))
-      ));
-      const openProperties = () => {
-        sheet._mode = "appearance";
-        sheet._selectedGroupId = selectedGroupId || null;
-        sheet._componentEditorTargetId = selectedGroupId ? null : (count === 1 ? ids[0] : null);
-        sheet._openAppearancePanels ??= new Set();
-        sheet._openAppearancePanels.add("component");
-        sheet.render({ force: true });
-      };
-      sheet._closeContextMenu?.();
-      sheet._closeContextMenu = showUniversalContextMenu(event, [
-        { label: "Recortar", disabled: count === 0, action: cutSelectedComponents },
-        { label: "Copiar", disabled: count === 0, action: copySelectedComponents },
-        { label: "Colar", disabled: !(sheet._clipboard?.components?.length || Array.isArray(sheet._clipboard)), action: pasteClipboardComponents },
-        { separator: true },
-        { label: "Novo", children: [
-          { label: "Card", action: async () => sheet._addComponent("custom-card", { template: { customLabel: "Card", text: "" } }) }
-        ]},
-        { label: "Salvar na Biblioteca…", disabled: count === 0, action: () => saveSelectionToLibrary(component?.dataset?.id ?? "", selectedGroupId) },
-        { label: "Propriedades", disabled: count !== 1 && !selectedGroupId, action: openProperties },
-        { separator: true },
-        { label: "Agrupar seleção", disabled: count < 2, action: () => sheet._groupSelection($(root)) },
-        { label: "Criar vínculo", disabled: count < 2, action: () => sheet._createComponentLink(ids) },
-        { label: "Desagrupar", disabled: !canUngroup, action: () => sheet._ungroupSelection($(root)) },
-        { separator: true },
-        { label: "Duplicar", disabled: count === 0, action: () => sheet._duplicateComponents(ids) },
-        { label: "Trazer para frente", disabled: count === 0, action: () => sheet._changeLayer("front") },
-        { label: "Enviar para trás", disabled: count === 0, action: () => sheet._changeLayer("back") },
-        { label: "Excluir", danger: true, disabled: count === 0, action: () => sheet._deleteComponents(ids) }
-      ], {
-        ariaLabel: "Ações do Canvas",
-        onError: error => globalThis.ui?.notifications?.warn?.(String(error?.message ?? error))
-      });
-    });
     let gesture=null;
     // Centraliza a seleção no método da ficha. A implementação compartilhada
     // protege o inspetor quando o painel ainda não está montado em uma janela.
@@ -337,38 +263,6 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }
     };
     setSelection([...sheet._selectedIds]);
-    let lastComponentPointerDown = { id: null, at: 0 };
-    let suppressNativeDoubleClickUntil = 0;
-    const openComponentInspector = () => {
-      const selected = [...(sheet._selectedIds ?? [])];
-      const componentId = selected.length === 1 ? selected[0] : sheet._componentEditorTargetId;
-      if (componentId) {
-        sheet._componentEditorTargetId = componentId;
-        sheet._setSelection?.($(sheet.element), [componentId]);
-      } else if (!sheet._selectedGroupId) return;
-      // ApplicationV2 inspector is opened through the same rail action
-      // used by the floating toolbar; group selection remains supported.
-      void sheet._openFloatingPanel?.("component");
-    };
-    listen(root,"dblclick", event => {
-      if (performance.now() < suppressNativeDoubleClickUntil) return;
-      if (sheet._mode !== "appearance") return;
-      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
-      const component = target?.closest(".nexus-component");
-      const surface = target?.closest(".nexus-group-surface");
-      if (!canvas.contains(component ?? surface)) return;
-      if (component) {
-        sheet._componentEditorTargetId = component.dataset.id;
-        setSelection([component.dataset.id]);
-      } else {
-        const group = (sheet._activeGroups ?? []).find(item => item.id === surface.dataset.groupId);
-        if (!group) return;
-        sheet._selectedGroupId = group.id;
-        setSelection(membersByGroupId.get(String(group.id))?.map(element => element.dataset.id) ?? []);
-      }
-      event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.();
-      openComponentInspector();
-    }, true);
     const saveAfterGesture = async touched => { await sheet._saveCanvas(html, touched); };
     const beginGroupMove = (group, p, event) => {
       if (!group) return false;
@@ -428,27 +322,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if(component?.classList.contains("is-locked")) return;
       if(!component){gesture={type:"marquee",start:p,additive:mod,original:new Set(sheet._selectedIds),pointerId:event.pointerId};selectionBox.hidden=true;Object.assign(selectionBox.style,{left:`${p.x}px`,top:`${p.y}px`,width:"0px",height:"0px"});canvas.setPointerCapture(event.pointerId);event.preventDefault();return;}
       const id=component.dataset.id; let edge=edgeAt(component,event);
-      if (sheet._openAppearancePanels?.has("component")) {
-        requestAnimationFrame(() => {
-          const inspector = sheet._nexusPanelWindows?.get("component");
-          if (!inspector?.rendered || !inspector.element?.isConnected) return;
-          inspector.bringToFront?.();
-          inspector.element.classList.add("nexus-window-active");
-          for (const other of sheet._nexusPanelWindows?.values?.() ?? []) if (other !== inspector) other.element?.classList.remove("nexus-window-active");
-        });
-      }
       if (sheet._selectedIds.size > 1 && sheet._selectedIds.has(id)) edge = null;
-      const now = performance.now();
-      if (lastComponentPointerDown.id === id && now - lastComponentPointerDown.at <= 380 && !mod) {
-        lastComponentPointerDown = { id: null, at: 0 };
-        suppressNativeDoubleClickUntil = now + 500;
-        sheet._componentEditorTargetId = id;
-        setSelection([id]);
-        event.preventDefault(); event.stopPropagation();
-        openComponentInspector();
-        return;
-      }
-      lastComponentPointerDown = mod ? { id: null, at: 0 } : { id, at: now };
       if(mod){const next=new Set(sheet._selectedIds);next.has(id)?next.delete(id):next.add(id);setSelection([...next]);return;}
       else {
         const groupId = component.dataset.groupId;
@@ -642,103 +516,12 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) void flushKeyboardMove();
     };
     const keyboardMoveBlur = () => { void flushKeyboardMove(); };
-        const keyHandler=async event=>{
-      const isTypingTarget = event.target?.matches?.("input,textarea,select,[contenteditable=true]") || event.target?.isContentEditable;
-      const inlinePanel = sheet.element?.querySelector(".nexus-appearance-drawer");
-      const focusedInPanel = !!inlinePanel?.contains(event.target) || isTargetInsideSheetFloatingUI(sheet, event.target);
-      const liveCanvas = sheet.element?.querySelector?.(".nexus-canvas") ?? canvas;
-      const activeElement = document.activeElement;
-      const focusedInCanvas = !!liveCanvas && (activeElement === liveCanvas || liveCanvas.contains(activeElement)
-        || (sheet._nexusCanvasKeyboardFocus && (activeElement === document.body || activeElement === document.documentElement)));
-      if (sheet._mode !== "appearance") return;
-      const editorPanelsOpen = hasOpenSheetEditorPanel(sheet);
-      const controlledTokens = globalThis.canvas?.tokens?.controlled ?? [];
-      const hasDirectlyActiveToken = controlledTokens.length > 0;
-      // Em campos de texto, a tecla continua editando o texto, mas nunca
-      // propaga para os atalhos globais do canvas da cena.
-      if ((event.key === "Delete" || event.key === "Backspace") && editorPanelsOpen && isTypingTarget) {
-        event.stopPropagation(); event.stopImmediatePropagation?.(); return;
-      }
-      // Com painéis de edição abertos, Delete/Backspace só alcança tokens
-      // realmente controlados no canvas da cena.
-      if ((event.key === "Delete" || event.key === "Backspace") && editorPanelsOpen && !isTypingTarget) {
-        if (hasDirectlyActiveToken) return;
-        event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.();
-        if (focusedInCanvas && sheet._selectedIds?.size) {
-          await sheet._deleteComponents([...sheet._selectedIds]);
-          restoreCanvasKeyboardFocus();
-        }
-        return;
-      }
-      if ((event.key === "Delete" || event.key === "Backspace") && focusedInPanel && !isTypingTarget) {
-        event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.(); return;
-      }
-      if (!focusedInCanvas || focusedInPanel || isTypingTarget) return;
-      const mod=event.ctrlKey||event.metaKey;
-      if(mod&&event.key.toLowerCase()==="z"){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();if(event.shiftKey)await sheet._restoreHistory(sheet._redoStack,sheet._undoStack);else await sheet._restoreHistory(sheet._undoStack,sheet._redoStack);restoreCanvasKeyboardFocus();return;}
-      if(mod&&event.key.toLowerCase()==="y"){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();await sheet._restoreHistory(sheet._redoStack,sheet._undoStack);restoreCanvasKeyboardFocus();return;}
-      if(mod&&event.key.toLowerCase()==="c"){
-        if(!copySelectedComponents())return;
-        event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();return;
-      }
-      if(mod&&event.key.toLowerCase()==="v"){
-        if(!sheet._clipboard?.components?.length && !Array.isArray(sheet._clipboard))return;
-        event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();
-        await pasteClipboardComponents();restoreCanvasKeyboardFocus();return;
-      }
-      if(mod&&event.key.toLowerCase()==="a"){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();setSelection(elements().map(el=>el.dataset.id));}
-      else if(mod&&event.key.toLowerCase()==="d"){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();await sheet._duplicateComponents([...sheet._selectedIds]);restoreCanvasKeyboardFocus();}
-      else if(event.key==="Escape"){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();setSelection([]);sheet._selectedGroupId=null;}
-      else if((event.key==="Delete"||event.key==="Backspace")&&sheet._selectedIds.size){
-        event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();await sheet._deleteComponents([...sheet._selectedIds]);restoreCanvasKeyboardFocus();
-      }
-      else if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(event.key)&&sheet._selectedIds.size){
-        event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.();
-        const l = layoutData();
-        const step = event.shiftKey ? Math.max(1, l.grid) * 5 : (l.snap ? Math.max(1, l.grid) : 10);
-        const dx = event.key === "ArrowLeft" ? -step : event.key === "ArrowRight" ? step : 0;
-        const dy = event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0;
-        queueKeyboardMove(dx, dy);
-      }
-    };
     root.tabIndex=0;
     listen(window,"keyup", keyboardMoveKeyUp, true);
     listen(window,"blur", keyboardMoveBlur);
     const activateInteraction = () => { sheet._nexusInteractionActive = true; };
-    const deactivateInteraction = event => {
-      const pickerId = "nexus-property-picker-" + String(sheet.id).replace(/[^a-zA-Z0-9_-]/g, "");
-      const propertyPicker = document.getElementById(pickerId);
-      const pickerInput = propertyPicker?._nexusOwnerInput;
-      const insidePropertyPicker = !!propertyPicker?.contains(event.target);
-      const insidePickerInput = pickerInput === event.target;
-      if (propertyPicker && !insidePropertyPicker && !insidePickerInput) {
-        propertyPicker.hidden = true;
-        propertyPicker.dataset.categoryPath = "";
-        propertyPicker._nexusOwnerInput = null;
-        propertyPicker._nexusOwnerInspector = null;
-      }
-      const insidePanel = sheet.element?.querySelector(".nexus-appearance-drawer")?.contains(event.target) === true || isTargetInsideSheetFloatingUI(sheet, event.target);
-      const insideCanvas = canvas.contains(event.target);
-      sheet._nexusCanvasKeyboardFocus = insideCanvas;
-      if (root.contains(event.target) || insidePanel || insidePropertyPicker || insidePickerInput) sheet._nexusInteractionActive = true;
-      else {
-        sheet._nexusInteractionActive = false;
-        // Cliques externos podem limpar a seleção visual, mas não o alvo do
-        // Inspector. O alvo permanece estável até outro componente ser escolhido
-        // ou os painéis de edição serem explicitamente encerrados.
-        sheet._setSelection?.($(sheet.element ?? root), []);
-      }
-    };
     listen(root,"pointerdown",activateInteraction,true);
     listen(document,"pointerdown",deactivateInteraction,true);
-    const tokenDeletionGuardId = Hooks.on("preDeleteToken", tokenDocument => {
-      if (sheet._mode !== "appearance") return;
-      const panelsOpen = hasOpenSheetEditorPanel(sheet);
-      if (!panelsOpen) return;
-      const controlled = globalThis.canvas?.tokens?.controlled ?? [];
-      const directlyActive = controlled.some(token => token?.document?.id === tokenDocument?.id || token?.id === tokenDocument?.id);
-      if (!directlyActive) return false;
-    });
     listen(window,"keydown",keyHandler,true);
     const clearComponentDragPreview = () => {
       sheet._nexusCanvasDragPreview?.remove?.();
