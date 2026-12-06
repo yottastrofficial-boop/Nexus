@@ -38,7 +38,7 @@ assert.match(interactions, /group\.frame=\{x:gesture\.groupFrameStart\.x\+mx/,
   "Moving a group must move its independent frame");
 assert.match(interactions, /clearGestureIntent\(\); return;/,
   "Pointer paths that do not capture a gesture must clear temporary interaction state");
-assert.match(renderer, /getCanvasGroupFrame\(group, members\.map\(getElementRect\), 8\)/,
+assert.match(renderer, /getCanvasGroupFrame\(group, members\.map\(getElementRect\), getCanvasGroupPadding\(group\)\)/,
   "Group rendering must preserve frame geometry while containing its members");
 assert.match(renderer, /handle\.dataset\.groupResize = direction/,
   "Group resize handles must be rendered");
