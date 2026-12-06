@@ -339,3 +339,25 @@ Esses recursos podem ser avaliados depois que o modelo básico estiver estável.
 ## 14. Critério de sucesso
 
 O editor deve permitir ao usuário começar com uma composição livre e evoluir para pilhas, grades e seções sem perder componentes, dados, identidade ou controle. Personalização não pode significar imprevisibilidade: cada opção deve ter efeito claro, reversível, persistente e coerente com o modo escolhido.
+
+
+## 15. Auditoria e correções de interação — 1.0.0.197
+
+A revisão do Canvas identificou que a hierarquia de grupos precisava ser tratada como uma unidade nas operações de edição, não apenas na renderização. A atualização introduz:
+
+- Operação pura para criar grupos a partir de componentes e subgrupos selecionados.
+- Preservação do grupo explicitamente selecionado em movimentos e menus contextuais.
+- Desagrupamento de um nível por vez quando há seleção explícita; sem seleção explícita, usa apenas os grupos superiores totalmente selecionados.
+- Snapshot de composição para copiar/duplicar, com remapeamento de IDs de componentes, grupos e pais.
+- Preservação de grupos ancestrais enquanto houver descendentes após exclusões.
+- Limites geométricos de redimensionamento com preservação da borda oposta.
+- Guias inteligentes que não usam o próprio grupo do componente como alvo.
+- Limpeza de observers ao fechar a ficha e redução de cálculos redundantes em árvores grandes.
+
+### Limitação conhecida
+
+As superfícies de grupo são calculadas a partir dos limites de seus membros. Embora o redimensionamento individual de componentes esteja disponível, a moldura do grupo ainda não possui geometria independente persistida nem alças próprias de redimensionamento. Essa capacidade continua prevista na especificação e não deve ser considerada implementada nesta versão.
+
+### Validação
+
+Os testes automatizados cobrem as operações puras de agrupamento, hierarquia, snapshot/remapeamento e limites de redimensionamento. A validação de eventos reais de ponteiro, drag-and-drop, seleção, menus e persistência ainda exige execução no Foundry VTT 14.360.

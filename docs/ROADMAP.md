@@ -1,3 +1,17 @@
+## NEXUS 1.0.0.197 — revisão estrutural do Canvas
+
+- Criação e desagrupamento reestruturados para preservar a hierarquia e evitar ciclos ou remoções indevidas.
+- Cópia, colagem e duplicação preservam subgrupos e remapeiam todos os IDs internos.
+- Exclusão de componentes mantém grupos ancestrais enquanto houver descendentes.
+- Redimensionamento de componentes respeita os limites do Canvas e a unidade de dimensão de 10 px.
+- Guias inteligentes deixam de alinhar um elemento contra o próprio grupo.
+- Prévia de arraste da Biblioteca/Foundry não disputa o arraste da paleta de componentes.
+- Observers de geometria são limpos no fechamento da ficha; operações de grupos grandes usam cálculos reduzidos.
+- Testes de regressão dedicados adicionados. CI: aguardando execução da PR.
+- Validação visual/funcional real no Foundry VTT 14.360: pendente.
+
+**Limitação identificada:** as superfícies de grupo continuam com limites automáticos derivados dos membros; redimensionamento independente da superfície do grupo não está exposto nesta versão. O redimensionamento individual dos componentes é suportado.
+
 ## NEXUS 1.0.0.196 — Canvas-only preparado; validação manual pendente
 
 - Simplifica temporariamente a ficha para exibir o Canvas e o layout ativo, ocultando navegação de ferramentas e páginas.
@@ -733,3 +747,5 @@ A versão `1.0.0.107` está publicada na release `v1.0.0.107`, com ZIP confirmad
 - CI, pacote, release, asset ZIP e manifesto estável foram confirmados. Teste visual no Foundry VTT 14 build 360 permanece manual.
 
 
+
+- As inserções de componentes, grupos salvos e itens da Biblioteca usam uma única gravação e aguardam um único ciclo de renderização, evitando atualizações concorrentes da ficha.

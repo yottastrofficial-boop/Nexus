@@ -321,7 +321,11 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       currentRoot.addEventListener("dragover", event => {
         const canvas = getCanvasTarget(event);
         const types = Array.from(event.dataTransfer?.types ?? []);
-        if (!canvas || !types.some(type => ["application/x-nexus-library-resource", "text/plain", "application/json"].includes(type))) return;
+        const hasLibraryPayload = types.includes("application/x-nexus-library-resource");
+        const hasNativeDocumentPayload = !hasLibraryPayload && !!parseNativeDocumentPayload(event.dataTransfer);
+        // Palette components also use text/plain, but their drop is owned by
+        // canvas-interactions.js. Do not show a misleading document-drop overlay.
+        if (!canvas || (!hasLibraryPayload && !hasNativeDocumentPayload)) return;
         event.preventDefault();
         if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
         canvas.classList.add("nexus-library-drop-target");

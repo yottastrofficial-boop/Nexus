@@ -106,3 +106,24 @@ export function getCanvasDropRect(point = {}, layout = {}, definition = {}) {
   return { x: Math.min(Math.max(0, x), Math.max(0, width - w)),
     y: Math.min(Math.max(0, y), Math.max(0, height - h)), w, h };
 }
+
+
+/**
+ * Clamp a resize rectangle to the logical Canvas while preserving the
+ * opposite edge when a west/north handle crosses the boundary.
+ */
+export function clampCanvasResizeRect(rect = {}, bounds = {}, minWidth = 20, minHeight = 20) {
+  const width = Math.max(1, Math.round(Number(bounds.width) || 800));
+  const height = Math.max(1, Math.round(Number(bounds.height) || 800));
+  const minW = Math.min(width, Math.max(1, Math.round(Number(minWidth) || 20)));
+  const minH = Math.min(height, Math.max(1, Math.round(Number(minHeight) || 20)));
+  const rawX = Number.isFinite(Number(rect.x)) ? Math.round(Number(rect.x)) : 0;
+  const rawY = Number.isFinite(Number(rect.y)) ? Math.round(Number(rect.y)) : 0;
+  const rawRight = rawX + Math.max(minW, Number(rect.w) || minW);
+  const rawBottom = rawY + Math.max(minH, Number(rect.h) || minH);
+  const x = Math.min(Math.max(0, rawX), width - minW);
+  const y = Math.min(Math.max(0, rawY), height - minH);
+  const right = Math.min(width, Math.max(x + minW, rawRight));
+  const bottom = Math.min(height, Math.max(y + minH, rawBottom));
+  return { x, y, w: right - x, h: bottom - y };
+}

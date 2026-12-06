@@ -58,36 +58,20 @@ npm run report
 
 Os relatórios ficam em `playwright-report/`; traces, screenshots e vídeos de falhas ficam em `test-results/`.
 
+## Segurança da sessão
+
+O harness usa credenciais locais para abrir o Foundry. **Não compartilhe** o diretório `.auth`, cookies, tokens, arquivos de estado do navegador, screenshots ou traces que possam conter dados da sessão. Use apenas um mundo descartável e uma conta GM dedicada aos testes.
+
 ## Cobertura atual
 
 1. Confirma que o Foundry está pronto, que o sistema carregado é `nexus`, que a sessão é GM e que o mundo corresponde ao ID configurado.
-2. Cria um Actor temporário do tipo `player-character`, abre sua ficha e verifica a estrutura principal.
-3. Remove o Actor temporário em um bloco `finally`, inclusive quando uma asserção falha.
-4. Captura erros de página; falhas atribuídas ao NEXUS reprovam o smoke test. Erros de outros módulos são anexados ao relatório para diagnóstico, sem reprovar automaticamente o NEXUS.
-5. Exercita os seis painéis de ferramentas (Aparência, Propriedades, Camadas, Estrutura de dados, Configurações e Comportamento), verifica a geometria externa de 400 × 600 px e mantém os três editores contextuais abertos simultaneamente.
-6. Abre a Biblioteca Universal como aplicação independente e verifica sua geometria externa de 900 × 600 px.
-7. Exercita o editor de Comportamento: criação, edição, duplicação e exclusão de fluxos; inclusão e remoção de gatilhos, condições e ações; persistência após reabrir a ficha.
-8. Verifica a independência das janelas entre duas fichas e o fechamento individual.
+2. Cria um Actor temporário e ativa o modo de aparência pelo método público da ficha.
+3. Simula o arraste de um componente da paleta e verifica a inserção no grid sem sobrepor a prévia da Biblioteca.
+4. Cria dois componentes reais, agrupa-os e verifica que a ficha continua responsiva.
+5. Move a seleção agrupada e verifica deslocamento conjunto e alinhamento ao grid.
+6. Duplica o grupo, confirma a criação de novos IDs e desagrupa apenas o grupo original.
+7. Redimensiona um componente pelos controles de borda e verifica que a geometria persiste após fechar e reabrir a ficha.
+8. Abre duas fichas ao mesmo tempo, verifica que cada Canvas é independente e fecha uma sem afetar a outra.
+9. Remove os Actors temporários em blocos `finally`, inclusive quando uma asserção falha.
 
-## Diagnóstico do sidebar V14
-
-O teste `sidebar-diagnostic.spec.js` registra, sem modificar a interface:
-- DOM real de `#sidebar`, navegação, conteúdo e controles de abas;
-- dimensões e estilos calculados dos elementos relevantes;
-- classes, atributos, posição e hierarquia dos controles;
-- classes e fontes calculadas dos ícones, incluindo pseudo-elementos;
-- disponibilidade das famílias Font Awesome e screenshot do sidebar.
-
-Execute junto com a suíte usando `npm test`. O relatório HTML inclui os anexos `foundry-v14-sidebar-dom-diagnostic.json` e `foundry-v14-sidebar-screenshot.png`. Não compartilhe `.auth/storage-state.json`, pois contém dados de sessão.
-
-## Segurança e limites
-
-- Execute exclusivamente em um mundo descartável, nunca na campanha principal.
-- O teste exige `FOUNDRY_TEST_WORLD_ID`; não há fallback para qualquer mundo disponível.
-- O harness não abre portas de rede adicionais; acessa somente o endereço configurado.
-- A sessão fica em `.auth/`, ignorada pelo Git. Não compartilhe esse diretório.
-- O teste cria e exclui somente o Actor temporário que ele próprio criou.
-- O harness não altera o código do sistema nem corrige dados existentes.
-- O harness cobre os seis painéis, as dimensões da Biblioteca e os fluxos básicos do editor de Comportamento. Canvas (arraste, snap, guias e grupos), operações internas da Biblioteca, mídia, layouts, persistência de dados existentes, inspeção visual de temas e avaliação de acessibilidade ainda exigem cenários adicionais e/ou inspeção manual.
-
-Consulte também [a estratégia de testes](../../docs/TESTING.md).
+Esses testes exigem uma sessão real do Foundry VTT 14.360 e um mundo descartável. Eles não são executados pela CI de pacote. A cobertura do harness deve ser executada localmente antes de declarar a interação visual validada.

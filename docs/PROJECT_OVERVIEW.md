@@ -1,3 +1,16 @@
+## Versão em revisão — 1.0.0.197
+
+A revisão do Canvas corrige os fluxos de agrupamento, hierarquia, desagrupamento, exclusão, cópia, colagem e duplicação. Também corrige limites de redimensionamento, alinhamento inteligente, prévias de arraste e limpeza de observers.
+
+- A composição de grupos agora possui operação pura e testes dedicados.
+- Grupos aninhados mantêm seus vínculos ao copiar, duplicar e colar.
+- Exclusões preservam grupos com descendentes válidos.
+- Redimensionamento individual é limitado à área do Canvas e mantém a unidade dimensional de 10 px.
+- Guias inteligentes ignoram o próprio grupo dos elementos em movimento.
+- CI e validação do pacote: aguardando a execução da PR.
+- Validação visual/funcional manual no Foundry VTT 14.360: pendente.
+- Limitação conhecida: a superfície do grupo é autoajustada aos membros; não há redimensionamento independente da moldura nesta versão.
+
 ## Versão preparada para publicação — 1.0.0.196
 
 - A ficha utiliza apresentação temporária Canvas-only: layout ativo e Canvas permanecem visíveis; navegação e botões administrativos ficam ocultos.
@@ -362,3 +375,5 @@ A ficha delega seleção, grupo, alvo do Inspector e painel ativo a `sheet-inter
 - Componentes pessoais salvos são inseridos no Canvas com posição convertida para coordenadas internas e snap opcional.
 - A janela da ficha permanece fixa em 800 × 836 px; o Canvas mantém dimensões próprias.
 - Ainda não existe adaptador de importação de fontes externas web nem mapeamento automático de conteúdos para propriedades mecânicas do NEXUS. Esse mapeamento depende dos schemas/regras oficiais e de confirmação do usuário.
+
+- As inserções de componentes, grupos salvos e itens da Biblioteca usam uma única gravação e aguardam um único ciclo de renderização, evitando atualizações concorrentes da ficha.

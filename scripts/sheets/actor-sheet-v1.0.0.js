@@ -29,6 +29,7 @@ import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, validateGroupParent } from "../core/group-hierarchy.js";
+import { createGroupFromSelection, createGroupSelectionSnapshot, remapGroupSelectionSnapshot, getTopLevelSelectedGroups } from "../core/group-operations.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { createNexusPropertyResolver } from "../core/property-resolver.js";
@@ -1063,7 +1064,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     return activateActorSheetListeners(this, html, { buildPropertyPickerCatalog, renderPropertyPicker, NEXUS_SKILLS, getNexusSkillModifier, evaluateNexusSkillFormula, evaluateNexusExpression, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, resolveFormulaIdentifier, getResourceValuePaths, clone, getPath, collectPropertyPaths, invalidateNativePropertyCache, getNativePropertyDefinitions, replaceLayoutBindingPaths, invalidateAliasDefinitionCache, getAliasDefinitions, getCustomAliasData, getActorAliasRawValue, getActorPropertyReadModel, getActorAliasCustomValue, normalizeAliasDefinition, safeAliasKey, evaluateAliasExpression, getNexusRollAliasEntries, resolveAliasPath, clamp, DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isVideoSource, isImageSource, getFoundryDefaultTokenImage, getTokenImageSource, updateSheetResourcePreview });
   }
 
-  async _setMode(mode) { this._mode = mode; this.render({ force: true }); }
+  async _setMode(mode) { this._mode = mode; return this.render({ force: true }); }
 
   _collectActorUpdatePaths(changes) {
     const paths = new Set();
@@ -1927,7 +1928,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       return id;
     }
     this._selectedIds = new Set([id]); this._selectedGroupId = null;
-    await this._writeLayouts(layouts, active);
+    await this._writeLayouts(layouts, active, { render: false });
     this._currentLayout = layout;
     await this.render({ force: true });
     return id;
@@ -1956,7 +1957,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     layouts[active] = layout;
     this._selectedIds = new Set(batchContext.ids);
     this._selectedGroupId = null;
-    await this._writeLayouts(layouts, active);
+    await this._writeLayouts(layouts, active, { render: false });
     this._currentLayout = layout;
     await this.render({ force: true });
     return { ids: batchContext.ids, failures };
@@ -2016,10 +2017,13 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (!item || !COMPONENTS[item.type]) return false;
     const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
     if (!layout) return false;
-    const componentId = await this._addComponent(item.type, { format: item.settings?.format, template: item.settings, position });
+    this._captureHistory();
+    const batchContext = { layouts, active, layout, ids: [] };
+    const componentId = await this._addComponent(item.type, {
+      format: item.settings?.format, template: item.settings, position, batchContext
+    });
     if (!componentId) return false;
-    const currentLayouts = await this._readLayouts(), currentLayout = currentLayouts[active];
-    const component = currentLayout?.components?.find(entry => entry.id === componentId);
+    const component = layout.components.find(entry => entry.id === componentId);
     if (!component) return false;
     const definition = item.kind === "component" ? item : createLibraryDefinition({
       id: item.id, type: item.type, label: item.label, version: item.version ?? 1, settings: item.settings ?? {}
@@ -2033,8 +2037,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
       if (["id", "x", "y", "type"].includes(key)) continue;
       component[key] = clone(value);
     }
-    await this._writeLayouts(currentLayouts, active);
-    this._currentLayout = currentLayout;
+    await this._writeLayouts(layouts, active, { render: false });
+    this._currentLayout = layout;
+    this._selectedIds = new Set([componentId]);
+    this._selectedGroupId = null;
     await this.render({ force: true });
     return componentId;
   }
@@ -2088,7 +2094,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     layouts[active] = layout;
     this._selectedIds = new Set(ids); this._selectedGroupId = null;
-    await this._writeLayouts(layouts, active); this.render({ force: true });
+    await this._writeLayouts(layouts, active, { render: false }); await this.render({ force: true });
   }
 
 
@@ -2107,30 +2113,56 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     this._captureHistory();
     layout.components = layout.components.filter(component => !valid.has(component.id));
-    layout.groups = (layout.groups ?? []).map(group => ({ ...group, componentIds: (group.componentIds ?? []).filter(id => !valid.has(id)) })).filter(group => group.componentIds.length >= 2);
+    layout.groups = (layout.groups ?? []).map(group => ({ ...group, componentIds: (group.componentIds ?? []).filter(id => !valid.has(id)) }));
+    const remainingHierarchy = buildGroupHierarchy(layout.groups, layout.components);
+    layout.groups = layout.groups.filter(group => (remainingHierarchy.descendants.get(String(group.id)) ?? []).length > 0);
     layout.links = (layout.links ?? []).map(link => ({ ...link, members: (link.members ?? []).filter(id => !valid.has(id)) })).filter(link => link.members.length >= 2);
-    await this._writeLayouts(layouts, active);
+    await this._writeLayouts(layouts, active, { render: false });
+    this._currentLayout = layouts[active];
     this._selectedIds = new Set(); this._selectedGroupId = null; this._componentEditorTargetId = null;
-    this.render({ force: true });
+    await this.render({ force: true });
   }
   async _duplicateComponents(ids) {
-    const valid = new Set((ids ?? []).filter(Boolean)); if (!valid.size) return;
-    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active]; if (!layout) return;
+    const layouts = await this._readLayouts();
+    const active = this._activeLayoutId();
+    const layout = layouts[active];
+    if (!layout) return false;
+    const snapshot = createGroupSelectionSnapshot({
+      groups: layout.groups ?? [],
+      components: layout.components ?? [],
+      selectedIds: ids ?? [],
+      cloneValue: clone
+    });
+    if (!snapshot.components.length) return false;
+    const firstStackOrder = layout.components.reduce((max, component) =>
+      Math.max(max, Number(component.stackOrder) || 0), -1) + 1;
+    const copies = remapGroupSelectionSnapshot(snapshot, {
+      createId: () => foundry.utils.randomID(8),
+      cloneValue: clone,
+      offset: Number(layout.gridSize) || 20,
+      width: layout.width,
+      height: layout.height,
+      firstStackOrder,
+      clampValue: clamp,
+      nameSuffix: " (cópia)"
+    });
     this._captureHistory();
-    const sources = layout.components.filter(c => valid.has(c.id));
+    layout.components.push(...copies.components);
     layout.groups ??= [];
-    const idMap = new Map(sources.map(source => [source.id, `cmp-${foundry.utils.randomID(8)}`]));
-    const copies = sources.map(source => ({ ...clone(source), id: idMap.get(source.id), x: clamp(source.x + layout.gridSize, 0, layout.width - source.w), y: clamp(source.y + layout.gridSize, 0, layout.height - source.h), z: Number(source.z) || 0, stackOrder: Math.max(-1, ...layout.components.map(c => Number(c.stackOrder) || 0)) + 1 + sources.indexOf(source) }));
-    const duplicatedGroups = (layout.groups ?? []).filter(g => (g.componentIds ?? []).length >= 2 && (g.componentIds ?? []).every(id => idMap.has(id))).map(g => ({ ...clone(g), id: `grp-${foundry.utils.randomID(8)}`, name: `${g.name ?? "Grupo"} (cópia)`, componentIds: g.componentIds.map(id => idMap.get(id)) }));
-    layout.components.push(...copies); layout.groups.push(...duplicatedGroups);
-    await this._writeLayouts(layouts, active); this._selectedIds = new Set(copies.map(c => c.id)); this._selectedGroupId = duplicatedGroups[0]?.id ?? null; this.render({ force: true });
+    layout.groups.push(...copies.groups);
+    await this._writeLayouts(layouts, active, { render: false });
+    this._currentLayout = layouts[active];
+    this._selectedIds = new Set(copies.components.map(component => component.id));
+    this._selectedGroupId = copies.rootGroupIds[0] ?? null;
+    await this.render({ force: true });
+    return true;
   }
   async _newLayout() {
     const layouts = await this._readLayouts();
     this._captureHistory();
     const id = `layout-${foundry.utils.randomID(5)}`;
     layouts[id] = { ...clone(DEFAULT_LAYOUT), id, name: `Layout ${Object.keys(layouts).length + 1}`, tabMode: "icon", tabValue: "fa-solid fa-star", tabIcon: "fa-solid fa-star", components: [] };
-    await this._writeLayouts(layouts, id); this.render({ force: true });
+    await this._writeLayouts(layouts, id, { render: false }); await this.render({ force: true });
   }
   async _switchLayout(id) { if (!id) return; const layouts = await this._readLayouts(); if (layouts[id]) { await this.actor.setFlag("nexus", "activeLayout", id); this._selectedIds = new Set(); this.render({ force: true }); } }
   async _updateLayoutName(name) {
@@ -2376,70 +2408,38 @@ export class NexusActorSheet extends NexusActorSheetBase {
     };
     this._captureHistory();
     layout.links.push(link);
-    await this._writeLayouts(layouts, active);
+    await this._writeLayouts(layouts, active, { render: false });
     this._currentLayout = layouts[active];
     ui.notifications?.info?.("Vínculo criado. Os componentes continuam independentes; a relação está registrada para configuração funcional.");
-    this.render({ force: true });
+    await this.render({ force: true });
     return true;
   }
 
   async _groupSelection(html) {
-    const selectedIds = new Set(this._selectedIds ?? []);
-    if (selectedIds.size < 2) return;
-    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
-    if (!layout) return;
-    layout.groups ??= [];
-    const hierarchy = buildGroupHierarchy(layout.groups, layout.components ?? []);
-    const selectedGroups = layout.groups.filter(group => {
-      const descendants = hierarchy.descendants.get(String(group.id)) ?? [];
-      return descendants.length > 0 && descendants.every(id => selectedIds.has(id));
-    }).filter(group => {
-      let parentId = hierarchy.parentById.get(String(group.id)) ?? "";
-      while (parentId) {
-        const parent = hierarchy.groupById.get(parentId);
-        const parentIds = hierarchy.descendants.get(parentId) ?? [];
-        if (parent && parentIds.length && parentIds.every(id => selectedIds.has(id))) return false;
-        parentId = hierarchy.parentById.get(parentId) ?? "";
-      }
-      return true;
+    const layouts = await this._readLayouts();
+    const active = this._activeLayoutId();
+    const layout = layouts[active];
+    if (!layout) return false;
+    const result = createGroupFromSelection({
+      groups: layout.groups ?? [],
+      components: layout.components ?? [],
+      selectedIds: this._selectedIds ?? [],
+      groupId: `grp-${foundry.utils.randomID(8)}`,
+      name: `Grupo ${(layout.groups ?? []).length + 1}`
     });
-    const selectedGroupIds = new Set(selectedGroups.map(group => String(group.id)));
-    const coveredComponents = new Set(selectedGroups.flatMap(group => hierarchy.descendants.get(String(group.id)) ?? []));
-    const directIds = [...selectedIds].filter(id => !coveredComponents.has(String(id)) && layout.components.some(component => component.id === id));
-    const childCount = selectedGroups.length + directIds.length;
-    if (childCount < 2) {
-      ui.notifications?.warn?.("Selecione pelo menos dois elementos ou grupos completos para criar um grupo.");
-      return;
+    if (!result.ok) {
+      if (result.reason === "already-grouped") ui.notifications?.warn?.("Os elementos selecionados já pertencem a um grupo completo.");
+      else if (result.reason === "too-few") ui.notifications?.warn?.("Selecione pelo menos dois componentes para criar um grupo.");
+      return false;
     }
-    const parentCandidates = [
-      ...selectedGroups.map(group => hierarchy.parentById.get(String(group.id)) ?? ""),
-      ...directIds.map(id => hierarchy.componentOwner.get(String(id)) ?? "")
-    ].filter(Boolean);
-    const commonParent = parentCandidates.length && parentCandidates.every(id => id === parentCandidates[0]) ? parentCandidates[0] : "";
     this._captureHistory();
-    const id = `grp-${foundry.utils.randomID(8)}`;
-    for (const childGroup of selectedGroups) childGroup.parentGroupId = id;
-    for (const componentId of directIds) {
-      for (const group of layout.groups) group.componentIds = (group.componentIds ?? []).filter(id => id !== componentId);
-    }
-    const group = {
-      id, name: `Grupo ${layout.groups.length + 1}`, parentGroupId: commonParent,
-      componentIds: directIds,
-      z: Math.min(...layout.components.filter(component => selectedIds.has(component.id)).map(component => Number(component.z) || 0))
-    };
-    layout.groups.push(group);
-    const nextHierarchy = buildGroupHierarchy(layout.groups, layout.components);
-    const members = (nextHierarchy.descendants.get(id) ?? []).map(memberId => layout.components.find(component => component.id === memberId)).filter(Boolean);
-    if (members.length) {
-      const left = Math.min(...members.map(item => item.x)), top = Math.min(...members.map(item => item.y));
-      const right = Math.max(...members.map(item => item.x + item.w)), bottom = Math.max(...members.map(item => item.y + item.h));
-      Object.assign(group, { x:left, y:top, w:right-left, h:bottom-top });
-    }
-    layout.groups = layout.groups.filter(item => (nextHierarchy.descendants.get(String(item.id)) ?? []).length > 0);
-    await this._writeLayouts(layouts, active);
-    this._selectedGroupId = id;
-    this._selectedIds = new Set(nextHierarchy.descendants.get(id) ?? []);
-    this.render({ force: true });
+    layout.groups = result.groups;
+    await this._writeLayouts(layouts, active, { render: false });
+    this._currentLayout = layouts[active];
+    this._selectedGroupId = result.selectedGroupId;
+    this._selectedIds = new Set(result.selectedIds);
+    await this.render({ force: true });
+    return true;
   }
 
   async _saveSelectedGroupToLibrary() {
@@ -2960,18 +2960,25 @@ export class NexusActorSheet extends NexusActorSheetBase {
       layout.groups = layout.groups.filter(group => !groupIds.has(String(group.id)));
       return false;
     }
-    await this._writeLayouts(layouts, active);
+    await this._writeLayouts(layouts, active, { render: false });
     this._selectedIds = new Set(selectedComponentIds);
     this._selectedGroupId = rootGroupId;
-    this.render({ force: true });
+    await this.render({ force: true });
     return true;
   }
   async _ungroupSelection(html) {
-    const ids = new Set(this._selectedIds ?? []), layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
-    if (!layout) return;
-    const hierarchy = buildGroupHierarchy(layout.groups ?? [], layout.components ?? []);
-    const selectedGroups = (layout.groups ?? []).filter(group => group.id === this._selectedGroupId || ids.has(group.id) || (hierarchy.descendants.get(String(group.id)) ?? []).length > 0 && (hierarchy.descendants.get(String(group.id)) ?? []).every(id => ids.has(id)));
-    if (!selectedGroups.length) return;
+    const layouts = await this._readLayouts();
+    const active = this._activeLayoutId();
+    const layout = layouts[active];
+    if (!layout) return false;
+    const groups = layout.groups ?? [];
+    const hierarchy = buildGroupHierarchy(groups, layout.components ?? []);
+    const explicit = groups.find(group => String(group.id) === String(this._selectedGroupId ?? ""));
+    const selectedGroups = explicit
+      ? [explicit]
+      : getTopLevelSelectedGroups(groups, hierarchy, new Set(this._selectedIds ?? []));
+    if (!selectedGroups.length) return false;
+
     this._captureHistory();
     const removed = new Set(selectedGroups.map(group => String(group.id)));
     for (const group of selectedGroups) {
@@ -2991,25 +2998,28 @@ export class NexusActorSheet extends NexusActorSheetBase {
         if (child) child.parentGroupId = destinationId;
       }
     }
-    layout.groups = (layout.groups ?? []).filter(group => !removed.has(String(group.id)));
+    layout.groups = groups.filter(group => !removed.has(String(group.id)));
     this._selectedGroupId = null;
-    await this._writeLayouts(layouts, active);
-    this._selectedIds = new Set(ids);
-    this.render({ force: true });
+    const validIds = new Set((layout.components ?? []).map(component => String(component.id)));
+    this._selectedIds = new Set([...(this._selectedIds ?? [])].map(String).filter(id => validIds.has(id)));
+    await this._writeLayouts(layouts, active, { render: false });
+    this._currentLayout = layouts[active];
+    await this.render({ force: true });
+    return true;
   }
   async _resetGlobalAppearance(kind) {
     const layouts=await this._readLayouts(),active=this._activeLayoutId(),layout=layouts[active];if(!layout)return;
     this._captureHistory();
     if(kind==="colors") Object.assign(layout,{canvasColor:"#171f2a",cardColor:"#273443",accentColor:"#52647b",highlightColor:"#78b7e8",buttonColor:"#315b7d",theme:"nexus-dark"});
     else Object.assign(layout,{fontFamily:THEME_TOKENS[layout.theme]?.fontFamily ?? "Inter",fontSize:13,secondaryFontSize:11,valueFontSize:20});
-    await this._writeLayouts(layouts,active);this._currentLayout=layout;this.render({force:true});
+    await this._writeLayouts(layouts,active,{render:false});this._currentLayout=layout;await this.render({force:true});
   }
   async _toggleLayerState(kind,id,property) {
     const layouts=await this._readLayouts(),active=this._activeLayoutId(),layout=layouts[active];if(!layout)return;
     const target=kind==="group"?(layout.groups??[]).find(item=>item.id===id):layout.components.find(item=>item.id===id);if(!target)return;
     this._captureHistory();target[property]=!target[property];
     if(property==="hidden" && target.hidden){ if(kind==="group") this._selectedIds=new Set(); else this._selectedIds = new Set([...this._selectedIds].filter(selectedId => selectedId !== id)); this._selectedGroupId=null; this._componentEditorTargetId=null; }
-    await this._writeLayouts(layouts,active);this._currentLayout=layout;this.render({force:true});
+    await this._writeLayouts(layouts,active,{render:false});this._currentLayout=layout;await this.render({force:true});
   }
   async _updateGlobalTypography(input) {
     const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active]; if (!layout) return;
@@ -3087,9 +3097,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._captureHistory();
     if (kind === "group") target.name = name;
     else target.customLabel = name;
-    await this._writeLayouts(layouts, active);
+    await this._writeLayouts(layouts, active, { render: false });
     this._currentLayout = layout;
-    this.render({ force: true });
+    await this.render({ force: true });
   }
 
   async _changeLayer(direction) {
@@ -3112,7 +3122,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         .map(id => orderedById.get(String(id))).filter(Boolean);
       if (members.length) group.z = Math.min(...members.map(component => component.z));
     }
-    await this._writeLayouts(layouts,active); this.render({ force: true });
+    await this._writeLayouts(layouts,active,{render:false}); await this.render({ force: true });
   }
   async _reorderLayer(sourceId, targetId, placement = "before") {
     const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
@@ -3160,8 +3170,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const members = (nextHierarchy.descendants.get(String(group.id)) ?? []).map(id=>layout.components.find(component=>component.id===id)).filter(Boolean);
       if (members.length) group.z = Math.min(...members.map(component=>Number(component.z)||0));
     }
-    await this._writeLayouts(layouts, active);
-    this.render({ force: true });
+    await this._writeLayouts(layouts, active, { render: false });
+    await this.render({ force: true });
   }
 
   async _setLayerParent(sourceIds, parentId = "") {
@@ -3195,11 +3205,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
       movingComponentIds: movingComponents,
       hierarchy: next
     });
-    await this._writeLayouts(layouts, active);
+    await this._writeLayouts(layouts, active, { render: false });
     this._currentLayout = layout;
     this._selectedGroupId = movedSelection.selectedGroupId;
     this._selectedIds = new Set(movedSelection.selectedIds);
-    this.render({ force: true });
+    await this.render({ force: true });
     return true;
   }
 
@@ -3792,6 +3802,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._nexusKeyCleanup?.(); this._nexusKeyCleanup = null;
     this._nexusPlayCleanup?.(); this._nexusPlayCleanup = null;
     this._nexusViewportCleanup?.(); this._nexusViewportCleanup = null;
+    this._nexusGroupObserverCleanup?.(); this._nexusGroupObserverCleanup = null;
     this._nexusInspectorKeyCleanup?.();
     this._nexusInteractionActionController?.abort();
     this._nexusInteractionActionController = null;
