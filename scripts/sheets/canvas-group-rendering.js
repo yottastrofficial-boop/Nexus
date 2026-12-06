@@ -1,5 +1,6 @@
 import { updateCanvasConnectedCorners, observeCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { buildGroupHierarchy } from "../core/group-hierarchy.js";
+import { resolveGroupFrameRect } from "../core/group-frame-geometry.js";
 
 const readDimension = (value, fallback = 0) => {
   const parsed = Number.parseFloat(value);
@@ -55,12 +56,10 @@ export function renderCanvasGroups(sheet, root) {
     const members = ids.map(id => elementById.get(String(id))).filter(element => element && !element.hidden);
     if (!members.length) continue;
     const rects = members.map(getElementRect);
-    const bounds = rects.reduce((result, rect) => ({
-      left: Math.min(result.left, rect.x), top: Math.min(result.top, rect.y),
-      right: Math.max(result.right, rect.x + rect.w), bottom: Math.max(result.bottom, rect.y + rect.h)
-    }), { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity });
-    const { left: x, top: y, right, bottom } = bounds;
-    Object.assign(group, { x, y, w: right - x, h: bottom - y });
+    const frame = resolveGroupFrameRect(group, rects);
+    if (!frame) continue;
+    const { x, y, w, h } = frame;
+    if (group.boundsMode !== "manual") Object.assign(group, { x, y, w, h });
     const surface = document.createElement("div");
     surface.className = "nexus-group-surface";
     surface.classList.add("is-" + (["folder","container","section"].includes(group.kind) ? group.kind : "container"));
@@ -75,7 +74,7 @@ export function renderCanvasGroups(sheet, root) {
     surface.hidden = !!group.hidden;
     const baseZ = members.reduce((min, element) => Math.min(min, readDimension(element.style.zIndex, 1)), Infinity);
     Object.assign(surface.style, {
-      left: `${x}px`, top: `${y}px`, width: `${right - x}px`, height: `${bottom - y}px`,
+      left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px`,
       zIndex: String(Math.max(0, baseZ - 1))
     });
     const radius = Number(group.borderRadius ?? 8);
