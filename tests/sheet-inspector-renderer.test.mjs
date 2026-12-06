@@ -76,9 +76,9 @@ assert.match(floatingPanelsCss.slice(inspectorStylesIndex), /\.nexus-inspector-g
 const actorListeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
 const actorSheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
 const template = readFileSync(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
-assert.match(template, /data-component-setting="width" type="number" min="70"/, "Inspector width must match the Canvas minimum");
-assert.match(template, /data-component-setting="height" type="number" min="60"/, "Inspector height must match the Canvas minimum");
-assert.match(actorListeners, /component\.w = clamp\(Number\(input\.value\) \|\| component\.w, 70, layout\.width\)/);
-assert.match(actorListeners, /component\.h = clamp\(Number\(input\.value\) \|\| component\.h, 60, layout\.height\)/);
+assert.match(template, /type="number" min="70" max="1000" data-component-setting="width"/, "Inspector width must match the Canvas minimum");
+assert.match(template, /type="number" min="60" max="1000" data-component-setting="height"/, "Inspector height must match the Canvas minimum");
+assert.match(actorListeners, /component\.w=clamp\(Number\(input\.value\)\|\|component\.w,70,layout\.width\)/);
+assert.match(actorListeners, /component\.h=clamp\(Number\(input\.value\)\|\|component\.h,60,layout\.height\)/);
 assert.match(actorSheet, /component\.x = clamp\(Number\(input\.value\) \|\| 0, 0, layout\.width - component\.w\)/,
   "Numeric position updates must keep components inside the Canvas");
