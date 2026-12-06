@@ -4,14 +4,13 @@ import { normalizeUniversalCard } from "../core/universal-card-model.js";
 import { createLibraryDefinition, createLibraryComponentInstance, applyLibraryLayoutOverrides } from "../core/library-models.js";
 import { readNexusLibraryCollection, writeNexusLibraryCollection } from "../core/library-store.js";
 import { DEFAULT_LAYOUT, THEME_TOKENS, THEME_PALETTES, applyScopedTheme } from "../core/theme.js";
+import { DESIGN_THEME_CHOICES } from "../core/design-constants.js";
 import { createSheetInteractionState } from "./sheet-interaction-state.js";
-import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget, expandSheetLayerSelectionToOwningGroups, resolveSheetLayerMoveSelection, reorderSheetLayerComponents } from "./sheet-focus-controller.js";
+import { normalizeSheetSelection, resolveSheetGroupTarget, expandSheetLayerSelectionToOwningGroups, resolveSheetLayerMoveSelection, reorderSheetLayerComponents } from "./sheet-focus-controller.js";
 import { buildActorSheetCanvasViewModels, buildActorSheetComponentBasePresentation, buildActorSheetComponentVisualPresentation } from "./actor-sheet-context.js";
 
 import { createSheetRenderLifecycle } from "./sheet-render-lifecycle.js";
 import { installCanvasFit } from "./canvas-fit.js";
-import { buildPropertyPickerCatalog } from "../core/property-catalog.js";
-import { renderPropertyPicker } from "./property-picker-view.js";
 import { activateActorSheetListeners } from "./actor-sheet-listeners.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { createActorPropertyService } from "../core/actor-property-service.js";
@@ -33,7 +32,7 @@ import { NEXUS_SKILLS, NEXUS_ATTRIBUTES, normalizeNexusProficientLevel, getNexus
 import { NEXUS_RULEBOOK_PROPERTY_DEFINITIONS, NEXUS_RULEBOOK_PROPERTY_PATHS, getNexusRulebookPropertyValue } from "../core/property-schema.js";
 import { normalizeNexusPropertyPath, normalizeNexusFormulaIdentifier } from "../core/property-paths.js";
 import { evaluateNexusFormula, evaluateNexusExpression } from "../core/formula-engine.js";
-import { executeTriggeredActions, getTriggeredActions, getComponentInteractions, hasKeyboardInteraction, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, evaluateComponentRepresentation, renderPropertyPresentationEditor, renderInteractionMediaPreview, normalizeInteractionPropertyPath } from "../core/interactions.js";
+import { executeTriggeredActions, getTriggeredActions, hasKeyboardInteraction, evaluateComponentRepresentation, normalizeInteractionPropertyPath } from "../core/interactions.js";
 import { parseNexusGroupShareCode, createNexusLayoutShareCode, parseNexusLayoutShareCode, createNexusSharePackage, parseNexusSharePackage } from "../core/library-sharing.js";
 
 const resolveFormulaIdentifier = normalizeNexusFormulaIdentifier;
@@ -431,8 +430,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
   set _selectedIds(value) { if (this._interactionState) this._interactionState.selectedIds = value; }
   get _selectedGroupId() { return this._interactionState?.selectedGroupId ?? null; }
   set _selectedGroupId(value) { if (this._interactionState) this._interactionState.selectedGroupId = value; }
-  get _componentEditorTargetId() { return this._interactionState?.inspectorTargetId ?? null; }
-  set _componentEditorTargetId(value) { if (this._interactionState) this._interactionState.inspectorTargetId = value; }
+  get _focusedComponentId() { return this._interactionState?.componentTargetId ?? null; }
+  set _focusedComponentId(value) { if (this._interactionState) this._interactionState.componentTargetId = value; }
 
   static DEFAULT_OPTIONS = foundry.utils.mergeObject(ActorSheetV2.DEFAULT_OPTIONS, {
     classes: ["nexus", "sheet", "actor"],
@@ -939,7 +938,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   activateListeners(html) {
-    return activateActorSheetListeners(this, html, { buildPropertyPickerCatalog, renderPropertyPicker, NEXUS_SKILLS, getNexusSkillModifier, evaluateNexusSkillFormula, evaluateNexusExpression, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, resolveFormulaIdentifier, getResourceValuePaths, clone, getPath, collectPropertyPaths, invalidateNativePropertyCache, getNativePropertyDefinitions, replaceLayoutBindingPaths, invalidateAliasDefinitionCache, getAliasDefinitions, getCustomAliasData, getActorAliasRawValue, getActorPropertyReadModel, getActorAliasCustomValue, normalizeAliasDefinition, safeAliasKey, evaluateAliasExpression, getNexusRollAliasEntries, resolveAliasPath, clamp, DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isVideoSource, isImageSource, getFoundryDefaultTokenImage, getTokenImageSource, updateSheetResourcePreview });
+    return activateActorSheetListeners(this, html, { NEXUS_SKILLS, getNexusSkillModifier, evaluateNexusSkillFormula, evaluateNexusExpression, getTriggeredActions, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, resolveFormulaIdentifier, getResourceValuePaths, clone, getPath, collectPropertyPaths, invalidateNativePropertyCache, getNativePropertyDefinitions, replaceLayoutBindingPaths, invalidateAliasDefinitionCache, getAliasDefinitions, getCustomAliasData, getActorAliasRawValue, getActorPropertyReadModel, getActorAliasCustomValue, normalizeAliasDefinition, safeAliasKey, evaluateAliasExpression, getNexusRollAliasEntries, resolveAliasPath, clamp, DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isVideoSource, isImageSource, getFoundryDefaultTokenImage, getTokenImageSource, updateSheetResourcePreview });
   }
 
   async _setMode(mode) { this._mode = mode; return this.render({ force: true }); }
@@ -1274,31 +1273,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._refreshBoundComponents();
     });
   }
-  _syncTextToolbar(inspector, component) {
-    if (!inspector) return;
-    const target = this._textStyleTarget === "heading" ? "heading" : "content";
-    const style = component?.[target + "Style"] ?? {};
-    inspector.querySelectorAll("[data-text-style-target]").forEach(button => button.classList.toggle("active", button.dataset.textStyleTarget === target));
-    const commands = inspector.querySelectorAll("[data-text-style-command]");
-    for (const button of commands) {
-      const command = button.dataset.textStyleCommand;
-      let active = false;
-      if (command === "bold") active = Number(style.fontWeight ?? (target === "heading" ? component?.headingFontWeight : component?.fontWeight) ?? 400) >= 600;
-      else if (command === "italic") active = (style.fontStyle ?? component?.fontStyle) === "italic";
-      else if (command === "underline") active = (style.textDecoration ?? "none") === "underline";
-      else if (command.startsWith("align-")) active = (style.textAlign ?? "left") === command.slice(6);
-      else if (command === "transform") active = (style.textTransform ?? "none") !== "none";
-      button.setAttribute("aria-pressed", String(active));
-      button.classList.toggle("is-active", active);
-    }
-    const size = inspector.querySelector("[data-text-style-size]");
-    if (size) size.value = style.fontSize ?? (target === "heading" ? component?.headingFontSize : component?.fontSize) ?? this._currentLayout?.fontSize ?? 13;
-    const color = inspector.querySelector("[data-text-style-color]");
-    if (color) color.value = style.color ?? "#e7edf5";
-    for (const field of inspector.querySelectorAll("[data-text-style-field]")) field.value = style[field.dataset.textStyleField] ?? (field.dataset.textStyleField === "lineHeight" ? 1.35 : 0);
-    inspector.querySelector("[data-text-style-font-menu]")?.setAttribute("hidden", "");
-  }
-
   _applyComponentTextStyles(node, component) {
     if (!node || !component) return;
     const apply = (element, style, fallback = {}) => {
@@ -1813,7 +1787,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     layout.links = (layout.links ?? []).map(link => ({ ...link, members: (link.members ?? []).filter(id => !valid.has(id)) })).filter(link => link.members.length >= 2);
     await this._writeLayouts(layouts, active, { render: false });
     this._currentLayout = layouts[active];
-    this._selectedIds = new Set(); this._selectedGroupId = null; this._componentEditorTargetId = null;
+    this._selectedIds = new Set(); this._selectedGroupId = null; this._focusedComponentId = null;
     await this.render({ force: true });
   }
   async _duplicateComponents(ids) {
@@ -1984,7 +1958,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
       this._selectedIds = new Set();
       this._selectedGroupId = null;
-      this._componentEditorTargetId = null;
+      this._focusedComponentId = null;
       this._currentLayout = clone(layouts[nextActive]);
       await this.render({ force: true });
       return true;
@@ -2705,7 +2679,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const layouts=await this._readLayouts(),active=this._activeLayoutId(),layout=layouts[active];if(!layout)return;
     const target=kind==="group"?(layout.groups??[]).find(item=>item.id===id):layout.components.find(item=>item.id===id);if(!target)return;
     this._captureHistory();target[property]=!target[property];
-    if(property==="hidden" && target.hidden){ if(kind==="group") this._selectedIds=new Set(); else this._selectedIds = new Set([...this._selectedIds].filter(selectedId => selectedId !== id)); this._selectedGroupId=null; this._componentEditorTargetId=null; }
+    if(property==="hidden" && target.hidden){ if(kind==="group") this._selectedIds=new Set(); else this._selectedIds = new Set([...this._selectedIds].filter(selectedId => selectedId !== id)); this._selectedGroupId=null; this._focusedComponentId=null; }
     await this._writeLayouts(layouts,active,{render:false});this._currentLayout=layout;await this.render({force:true});
   }
   async _updateGlobalTypography(input) {
@@ -2962,14 +2936,14 @@ export class NexusActorSheet extends NexusActorSheetBase {
   _setSelection(html, ids, { groupId = null } = {}) {
     const components = this._currentLayout?.components ?? [];
     const normalizedSelection = normalizeSheetSelection(ids, components);
-    const previousInspectorTarget = this._componentEditorTargetId ?? this._interactionState?.inspectorTargetId ?? null;
-    const previousTargetIsValid = components.some(component => String(component?.id ?? "") === String(previousInspectorTarget ?? ""));
+    const previousFocusedComponentId = this._focusedComponentId ?? this._interactionState?.componentTargetId ?? null;
+    const previousTargetIsValid = components.some(component => String(component?.id ?? "") === String(previousFocusedComponentId ?? ""));
     // The selectedIds setter intentionally clears an inspector target for an empty
     // selection. Write the visual selection first, then restore only a still-valid target.
     this._selectedIds = new Set(normalizedSelection);
-    if (normalizedSelection.length === 1) this._componentEditorTargetId = normalizedSelection[0];
-    else if (normalizedSelection.length > 1) this._componentEditorTargetId = null;
-    else this._componentEditorTargetId = previousTargetIsValid ? previousInspectorTarget : null;
+    if (normalizedSelection.length === 1) this._focusedComponentId = normalizedSelection[0];
+    else if (normalizedSelection.length > 1) this._focusedComponentId = null;
+    else this._focusedComponentId = previousTargetIsValid ? previousFocusedComponentId : null;
     const sheetRoot = this.element?.querySelector?.(".nexus-sheet") ?? html?.[0] ?? this.element;
     const componentNodes = sheetRoot?.querySelectorAll?.(".nexus-component") ?? [];
     const groups = this._currentLayout?.groups ?? [];
@@ -2985,7 +2959,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._selectedGroupId = resolvedGroup?.id ?? null;
     this._interactionState?.setSelection(normalizedSelection, {
       groupId: this._selectedGroupId,
-      targetId: normalizedSelection.length === 0 ? this._componentEditorTargetId : undefined
+      targetId: normalizedSelection.length === 0 ? this._focusedComponentId : undefined
     });
     const selectedComponentId = this._selectedIds.size === 1 ? String([...this._selectedIds][0]) : null;
     // Ao selecionar um membro, revela discretamente os limites dos irmãos do mesmo grupo.
@@ -3034,12 +3008,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (this._nexusDesignHookId) Hooks.off("nexusDesignApplied", this._nexusDesignHookId);
     this._nexusDesignHookId = null;
     this._nexusActorUpdateHookId = null;
-    if (this._nexusInspectorNamespace) $(document).off(this._nexusInspectorNamespace);
-    document.querySelectorAll("[data-nexus-property-owner]").forEach(list => {
-      if (list.dataset.nexusPropertyOwner === String(this.id)) list.remove();
-    });
-    this._nexusInlineUiController?.abort();
-    this._nexusInlineUiController = null;
     return super._onClose(options);
   }
 
