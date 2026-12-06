@@ -28,8 +28,7 @@ test("the Canvas remains the active editable surface and retains its saved state
   assert.match(sheet, /async _switchLayout\(id\)/);
   assert.match(canvas, /beginGroupResize/);
   assert.match(canvas, /type:"marquee"/);
-  assert.match(canvas, /type:"move"/);
-  assert.match(canvas, /type:"resize"/);
+  assert.match(canvas, /gesture=\{type:edge\?"resize":"move"/, "Componentes continuam usando gestos de movimento e redimensionamento.");
   assert.match(canvas, /_deleteComponents/);
   assert.match(canvas, /_duplicateComponents/);
   assert.match(canvas, /ArrowLeft/);
