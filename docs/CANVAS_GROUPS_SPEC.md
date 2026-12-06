@@ -354,13 +354,9 @@ A revisão do Canvas identificou que a hierarquia de grupos precisava ser tratad
 - Guias inteligentes que não usam o próprio grupo do componente como alvo.
 - Limpeza de observers ao fechar a ficha e redução de cálculos redundantes em árvores grandes.
 
-### Limitação conhecida
+### Estado da implementação
 
-As superfícies de grupo são calculadas a partir dos limites de seus membros. Embora o redimensionamento individual de componentes esteja disponível, a moldura do grupo ainda não possui geometria independente persistida nem alças próprias de redimensionamento. Essa capacidade continua prevista na especificação e não deve ser considerada implementada nesta versão.
-
-### Validação
-
-Os testes automatizados cobrem as operações puras de agrupamento, hierarquia, snapshot/remapeamento e limites de redimensionamento. A validação de eventos reais de ponteiro, drag-and-drop, seleção, menus e persistência ainda exige execução no Foundry VTT 14.360.
+A implementação da moldura independente está sendo introduzida nesta revisão. O comportamento só deve ser considerado validado após o teste manual no Foundry VTT 14.360.
 
 
 ## 16. Moldura independente — implementação em andamento
@@ -378,4 +374,4 @@ A moldura do grupo pode ter dimensões próprias, sem alterar a geometria dos co
 
 ### Validação
 
-Há testes unitários para a resolução dos limites automáticos/manuais e para a preservação dos membros, além de contratos automatizados e um cenário Playwright de interação e persistência. A execução do harness em uma sessão real do Foundry VTT 14.360 ainda é obrigatória antes de declarar a funcionalidade validada.
+Há testes unitários para a resolução dos limites automáticos/manuais, preservação dos membros e duplicação, além de contratos automatizados. A validação da interação, do salvamento e da reabertura será feita manualmente no Foundry VTT 14.360; até lá, a funcionalidade permanece pendente de confirmação.
