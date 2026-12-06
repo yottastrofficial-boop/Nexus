@@ -361,3 +361,21 @@ As superfícies de grupo são calculadas a partir dos limites de seus membros. E
 ### Validação
 
 Os testes automatizados cobrem as operações puras de agrupamento, hierarquia, snapshot/remapeamento e limites de redimensionamento. A validação de eventos reais de ponteiro, drag-and-drop, seleção, menus e persistência ainda exige execução no Foundry VTT 14.360.
+
+
+## 16. Moldura independente — implementação em andamento
+
+A moldura do grupo pode ter dimensões próprias, sem alterar a geometria dos componentes que contém.
+
+- O modo padrão continua sendo automático: os limites são calculados a partir dos membros visíveis.
+- O redimensionamento explícito ativa boundsMode = "manual" e persiste a moldura nos campos x, y, w e h.
+- Em modo manual, mover um membro individual não redimensiona a moldura automaticamente.
+- Mover o grupo desloca a moldura e todos os descendentes pelo mesmo deslocamento.
+- Redimensionar a moldura não escala, reposiciona ou modifica os componentes internos.
+- A moldura respeita os limites do Canvas e um tamanho mínimo de 40 × 40 px.
+- As alças são exibidas somente no modo de aparência, com o grupo explicitamente selecionado. Grupos bloqueados, ancestrais bloqueados ou membros bloqueados impedem o gesto.
+- Layouts antigos sem boundsMode permanecem automáticos; não há migração persistente.
+
+### Validação
+
+Há testes unitários para a resolução dos limites automáticos/manuais e para a preservação dos membros, além de contratos automatizados e um cenário Playwright de interação e persistência. A execução do harness em uma sessão real do Foundry VTT 14.360 ainda é obrigatória antes de declarar a funcionalidade validada.
