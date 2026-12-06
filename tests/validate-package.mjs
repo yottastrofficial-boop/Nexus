@@ -351,7 +351,7 @@ for (const dependency of extractedSheetDependencies) {
 const requiredDirectListenerDependencies = [
   "isMediaSource",
   "collectPropertyPaths", "getNexusRollAliasEntries", "buildPropertyPickerCatalog", "renderPropertyPicker",
-  "getTriggeredActions", "renderInteractionEditor", "saveInteractionToLibrary", "deleteInteractionFromLibrary",
+  "getTriggeredActions", "renderInteractionEditor", "saveInteractionToLibrary",
   "renderPropertyPresentationEditor", "getResourceValuePaths", "getTokenImageSource"
 ];
 for (const dependency of requiredDirectListenerDependencies) {
