@@ -1,6 +1,10 @@
-## Publicação autorizada para validação — 1.0.0.194
+## Versão publicada para validação — 1.0.0.194
 
-A reconstrução da navegação e dos menus da ficha, o Canvas fixo em 800 × 800 px, o Inspector e a árvore de Camadas foram preparados para uso no Foundry VTT 14.360. O responsável autorizou a integração na main e a publicação do pacote para instalação e validação prática. CI e empacotamento automatizados foram aprovados; a validação manual desta versão ainda está pendente. O último checkpoint funcional confirmado permanece em 1.0.0.192.
+A reconstrução da navegação e dos menus da ficha, o Canvas fixo em 800 × 800 px, o Inspector e a árvore de Camadas foram preparados para uso no Foundry VTT 14.360. O responsável autorizou a integração na main e a publicação do pacote para instalação e validação prática. A release oficial e o asset nexus.zip foram publicados e confirmados pelo workflow, que também sincronizou os manifestos. A validação manual desta versão ainda está pendente. O último checkpoint funcional confirmado permanece em 1.0.0.192.
+
+- Release oficial publicada: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.194; pacote: https://github.com/yottastrofficial-boop/Nexus/releases/download/v1.0.0.194/nexus.zip.
+- SHA-256 do asset `nexus.zip`: `84e77c09b526ca5c1a1487f4bcdfd265c47bc8d5460c43e5ecc8c3a75a0f85ca`.
+- Workflow oficial Validate and Release: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47621277606; Validate NEXUS: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47621277614. Ambos concluídos com sucesso; manifesto e metadados do pacote sincronizados após a confirmação do asset.
 
 ## Ficha e menus aprovados — 1.0.0.192
 
