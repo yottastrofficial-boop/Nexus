@@ -165,6 +165,9 @@ A preparação do contexto em `NexusActorSheet._prepareContext()` continha a mon
 - `buildActorSheetNativePropertyViewModels()` deriva valor atual, limite, tipo de editor, classificação e metadados de rolagem das propriedades nativas.
 - `buildActorSheetCanvasViewModels()` deriva a árvore visível de camadas, metadados de grupos e estado efetivo de visibilidade/bloqueio dos componentes a partir da hierarquia canônica já construída.
 - A projeção de Canvas preserva grupos recolhidos, imagens de camada, rótulos, ordenação e herança de estado dos grupos ancestrais.
+- `buildActorSheetComponentBasePresentation()` normaliza tipografia, estilos, empilhamento e posição dos rótulos.
+- `buildActorSheetComponentVisualPresentation()` normaliza propriedades visuais de imagens, tabelas, bordas, opacidade, molduras e prévias.
+- A resolução de bindings, fórmulas, ações, proficiências, recursos e permissões continua em `NexusActorSheet._componentContext()`; essas regras não foram deslocadas para a camada de apresentação.
 - Os helpers não conhecem Foundry UI, não executam gravações e não mantêm estado. Recebem Actor, definições, hierarquia e funções de leitura/contextualização como dependências.
 - A ficha continua responsável por obter definições e dados do Actor, manter `_groupHierarchy` e inserir as projeções em `context.nexus`.
 - Não foram alterados IDs, caminhos, flags, schemas, valores persistidos, permissões ou APIs públicas.
@@ -178,8 +181,8 @@ O teste `tests/actor-sheet-context.test.mjs` cobre valores escalares e compostos
 - [x] Dependências explícitas, sem novo serviço ou registry.
 - [x] Testes unitários dos resultados, hierarquia e ausência de mutação.
 - [x] CI completa: 107/107 arquivos JavaScript com sintaxe válida e 105/105 arquivos de teste aprovados.
-- [x] Build do ZIP Foundry concluído e arquivo validado com `unzip -t`; artifact `nexus-1.0.0.191` anexado à execução 47590932782.
-- [ ] Revisar se a montagem do contexto dos componentes pode ser reduzida sem mover regras de domínio para a camada de apresentação.
+- [x] Build do ZIP Foundry concluído e arquivo validado com `unzip -t`; artifact `nexus-1.0.0.191` anexado à execução 47591265513.
+- [x] Revisar a montagem do contexto dos componentes e extrair somente normalizações visuais puras; bindings, fórmulas, ações e regras de recursos permanecem na ficha.
 - [ ] Validação manual da ficha no Foundry VTT 14.360.
 
 Esta é uma fatia ampliada da Fase 3, não a conclusão integral da preparação de dados e renderização. O manifesto estável e a versão publicada permanecem inalterados até o pacote candidato passar pelos gates do projeto.
