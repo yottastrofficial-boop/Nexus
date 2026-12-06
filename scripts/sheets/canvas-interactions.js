@@ -4,7 +4,7 @@ import { buildGroupHierarchy } from "../core/group-hierarchy.js";
 import { createListenerScope } from "../core/listener-scope.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
 import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
-import { hasOpenSheetEditorPanel, isTargetInsideSheetFloatingUI } from "./sheet-panel-context.js";
+import { isTargetInsideSheetFloatingUI } from "./sheet-panel-context.js";
 
 /**
  * Canvas gestures, selection visuals, pointer interactions and keyboard controls.
@@ -348,7 +348,6 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       } else if (!sheet._selectedGroupId) return;
       // ApplicationV2 inspector is opened through the same rail action
       // used by the floating toolbar; group selection remains supported.
-      void sheet._openFloatingPanel?.("component");
     };
     listen(root,"dblclick", event => {
       if (performance.now() < suppressNativeDoubleClickUntil) return;
@@ -428,15 +427,6 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if(component?.classList.contains("is-locked")) return;
       if(!component){gesture={type:"marquee",start:p,additive:mod,original:new Set(sheet._selectedIds),pointerId:event.pointerId};selectionBox.hidden=true;Object.assign(selectionBox.style,{left:`${p.x}px`,top:`${p.y}px`,width:"0px",height:"0px"});canvas.setPointerCapture(event.pointerId);event.preventDefault();return;}
       const id=component.dataset.id; let edge=edgeAt(component,event);
-      if (sheet._openAppearancePanels?.has("component")) {
-        requestAnimationFrame(() => {
-          const inspector = sheet._nexusPanelWindows?.get("component");
-          if (!inspector?.rendered || !inspector.element?.isConnected) return;
-          inspector.bringToFront?.();
-          inspector.element.classList.add("nexus-window-active");
-          for (const other of sheet._nexusPanelWindows?.values?.() ?? []) if (other !== inspector) other.element?.classList.remove("nexus-window-active");
-        });
-      }
       if (sheet._selectedIds.size > 1 && sheet._selectedIds.has(id)) edge = null;
       const now = performance.now();
       if (lastComponentPointerDown.id === id && now - lastComponentPointerDown.at <= 380 && !mod) {
@@ -644,36 +634,15 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     const keyboardMoveBlur = () => { void flushKeyboardMove(); };
         const keyHandler=async event=>{
       const isTypingTarget = event.target?.matches?.("input,textarea,select,[contenteditable=true]") || event.target?.isContentEditable;
-      const inlinePanel = sheet.element?.querySelector(".nexus-appearance-drawer");
-      const focusedInPanel = !!inlinePanel?.contains(event.target) || isTargetInsideSheetFloatingUI(sheet, event.target);
+      const focusedInNavigation = isTargetInsideSheetFloatingUI(sheet, event.target);
       const liveCanvas = sheet.element?.querySelector?.(".nexus-canvas") ?? canvas;
       const activeElement = document.activeElement;
       const focusedInCanvas = !!liveCanvas && (activeElement === liveCanvas || liveCanvas.contains(activeElement)
         || (sheet._nexusCanvasKeyboardFocus && (activeElement === document.body || activeElement === document.documentElement)));
       if (sheet._mode !== "appearance") return;
-      const editorPanelsOpen = hasOpenSheetEditorPanel(sheet);
       const controlledTokens = globalThis.canvas?.tokens?.controlled ?? [];
       const hasDirectlyActiveToken = controlledTokens.length > 0;
-      // Em campos de texto, a tecla continua editando o texto, mas nunca
-      // propaga para os atalhos globais do canvas da cena.
-      if ((event.key === "Delete" || event.key === "Backspace") && editorPanelsOpen && isTypingTarget) {
-        event.stopPropagation(); event.stopImmediatePropagation?.(); return;
-      }
-      // Com painéis de edição abertos, Delete/Backspace só alcança tokens
-      // realmente controlados no canvas da cena.
-      if ((event.key === "Delete" || event.key === "Backspace") && editorPanelsOpen && !isTypingTarget) {
-        if (hasDirectlyActiveToken) return;
-        event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.();
-        if (focusedInCanvas && sheet._selectedIds?.size) {
-          await sheet._deleteComponents([...sheet._selectedIds]);
-          restoreCanvasKeyboardFocus();
-        }
-        return;
-      }
-      if ((event.key === "Delete" || event.key === "Backspace") && focusedInPanel && !isTypingTarget) {
-        event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.(); return;
-      }
-      if (!focusedInCanvas || focusedInPanel || isTypingTarget) return;
+      if (!focusedInCanvas || focusedInNavigation || isTypingTarget) return;
       const mod=event.ctrlKey||event.metaKey;
       if(mod&&event.key.toLowerCase()==="z"){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();if(event.shiftKey)await sheet._restoreHistory(sheet._redoStack,sheet._undoStack);else await sheet._restoreHistory(sheet._undoStack,sheet._redoStack);restoreCanvasKeyboardFocus();return;}
       if(mod&&event.key.toLowerCase()==="y"){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();await sheet._restoreHistory(sheet._redoStack,sheet._undoStack);restoreCanvasKeyboardFocus();return;}
@@ -717,10 +686,10 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         propertyPicker._nexusOwnerInput = null;
         propertyPicker._nexusOwnerInspector = null;
       }
-      const insidePanel = sheet.element?.querySelector(".nexus-appearance-drawer")?.contains(event.target) === true || isTargetInsideSheetFloatingUI(sheet, event.target);
+      const insideNavigation = isTargetInsideSheetFloatingUI(sheet, event.target);
       const insideCanvas = canvas.contains(event.target);
       sheet._nexusCanvasKeyboardFocus = insideCanvas;
-      if (root.contains(event.target) || insidePanel || insidePropertyPicker || insidePickerInput) sheet._nexusInteractionActive = true;
+      if (root.contains(event.target) || insideNavigation || insidePropertyPicker || insidePickerInput) sheet._nexusInteractionActive = true;
       else {
         sheet._nexusInteractionActive = false;
         // Cliques externos podem limpar a seleção visual, mas não o alvo do
@@ -731,14 +700,6 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     };
     listen(root,"pointerdown",activateInteraction,true);
     listen(document,"pointerdown",deactivateInteraction,true);
-    const tokenDeletionGuardId = Hooks.on("preDeleteToken", tokenDocument => {
-      if (sheet._mode !== "appearance") return;
-      const panelsOpen = hasOpenSheetEditorPanel(sheet);
-      if (!panelsOpen) return;
-      const controlled = globalThis.canvas?.tokens?.controlled ?? [];
-      const directlyActive = controlled.some(token => token?.document?.id === tokenDocument?.id || token?.id === tokenDocument?.id);
-      if (!directlyActive) return false;
-    });
     listen(window,"keydown",keyHandler,true);
     const clearComponentDragPreview = () => {
       sheet._nexusCanvasDragPreview?.remove?.();
