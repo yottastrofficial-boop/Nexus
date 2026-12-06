@@ -436,7 +436,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         if (group) {
           if (!beginGroupMove(group, p, event)) {
             sheet._selectedGroupId = group.id;
-            setSelection(membersByGroupId.get(String(group.id))?.map(element => element.dataset.id) ?? []);
+            setSelection(membersByGroupId.get(String(group.id))?.map(element => element.dataset.id) ?? [], group.id);
             event.preventDefault();
           }
           return;
