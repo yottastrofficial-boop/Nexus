@@ -519,8 +519,6 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       sheet._captureHistory(); component.cells ??= []; component.cells[index] = String(input.value).slice(0, 120);
       await sheet._writeLayouts(layouts, active);
     });
-    html.find("[data-layout-select]").on("change", event => sheet._switchLayout(event.currentTarget.value));
-    html.find("[data-layout-name]").on("change", event => sheet._updateLayoutName(event.currentTarget.value));
     const appWindow = html[0].closest(".application, .window-app");
     if (appWindow) { appWindow.classList.add("nexus-window"); applyScopedTheme(appWindow, sheet._currentLayout ?? {}, { base: false, windowTokens: true }); }
     // Canvas activation is owned by NexusActorSheet._onRender after media and bindings are refreshed.
