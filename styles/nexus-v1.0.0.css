@@ -4684,7 +4684,7 @@ dialog:has(.nexus-layout-edit-form) input { color:var(--nexus-panel-text,#e7edf5
 /* 1.0.0.63 — respeita a preferência de movimento reduzido sem alterar o layout. */
 @media (prefers-reduced-motion: reduce) {
   .nexus-sheet *,
-  .nexus-panel-window *,
+  .nexus-library-application *,
   .nexus-floating-ui * {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
