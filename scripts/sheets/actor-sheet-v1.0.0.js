@@ -620,10 +620,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     layout.gridEnabled ??= true; layout.snapEnabled ??= true; layout.guidesEnabled ??= true;
     layout.fontSize ??= 13; layout.secondaryFontSize ??= 11; layout.valueFontSize ??= 20;
     layout.theme ??= "nexus-dark"; layout.fontFamily ??= THEME_TOKENS[layout.theme]?.fontFamily ?? "Inter";
-    layout.tabValue = String(layout.tabValue ?? "").slice(0, 2048);
-    layout.tabIcon = String(layout.tabIcon ?? "fa-solid fa-star").slice(0, 80);
-    layout.tabImage = isImageSource(layout.tabImage) ? String(layout.tabImage).slice(0, 2048) : "";
-    Object.assign(layout, this._layoutTabPresentation(layout));
     const palette = THEME_PALETTES[layout.theme] ?? THEME_PALETTES["nexus-dark"];
     for (const [key, value] of Object.entries(palette)) layout[key] ??= value;
     if (!Array.isArray(layout.components)) layout.components = [];
@@ -682,20 +678,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     hierarchy=buildGroupHierarchy(layout.groups,layout.components);
     for(const group of layout.groups){const members=(hierarchy.descendants.get(String(group.id))??[]).map(id=>layout.components.find(c=>c.id===id)).filter(Boolean);group.z=members.length?Math.min(...members.map(c=>Number(c.z)||0)):0;}
     return layout;
-  }
-
-  _layoutTabPresentation(layout) {
-    const raw = String(layout.tabValue ?? "").trim();
-    const legacyMode = layout.tabMode ?? "";
-    const candidate = raw || (legacyMode === "icon" ? String(layout.tabIcon ?? "") : legacyMode === "image" ? String(layout.tabImage ?? "") : "");
-    const isIcon = /^(fa-[a-z0-9-]+\s*){1,3}$/i.test(candidate) && candidate.includes("fa-");
-    const isImage = isImageSource(candidate);
-    return {
-      tabMode: isIcon ? "icon" : isImage ? "image" : candidate ? "text" : "icon",
-      tabIcon: isIcon ? candidate : "fa-solid fa-star",
-      tabImage: isImage ? candidate : "",
-      tabValue: isIcon || isImage ? "" : (candidate || "")
-    };
   }
 
   _normalizeTextStyle(style = {}) {
@@ -900,10 +882,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     renderCanvasGroups(this, form);
     this._bindComponentQuickEdit(form);
-    if (this._pendingAliasScrollTop !== undefined) {
-      const top = this._pendingAliasScrollTop; this._pendingAliasScrollTop = undefined;
-      requestAnimationFrame(() => { const panel = document.querySelector(`[data-tool-panel="aliases"]`) ?? this.element?.querySelector?.('[data-tool-panel="aliases"]'); if (panel && !panel.hidden) panel.scrollTop = top; });
-    }
     this._renderRichMedia(form);
     this._refreshBoundComponents();
     this._activateCanvas($(form));
@@ -1826,89 +1804,19 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const layouts = await this._readLayouts();
     this._captureHistory();
     const id = `layout-${foundry.utils.randomID(5)}`;
-    layouts[id] = { ...clone(DEFAULT_LAYOUT), id, name: `Layout ${Object.keys(layouts).length + 1}`, tabMode: "icon", tabValue: "fa-solid fa-star", tabIcon: "fa-solid fa-star", components: [] };
+    layouts[id] = { ...clone(DEFAULT_LAYOUT), id, name: `Layout ${Object.keys(layouts).length + 1}`, components: [] };
     await this._writeLayouts(layouts, id, { render: false }); await this.render({ force: true });
   }
   async _switchLayout(id) { if (!id) return; const layouts = await this._readLayouts(); if (layouts[id]) { await this.actor.setFlag("nexus", "activeLayout", id); this._selectedIds = new Set(); this.render({ force: true }); } }
   async _updateLayoutName(name) {
-    const clean = String(name ?? "").trim().slice(0, 32); if (!clean) return;
+    const clean = String(name ?? "").trim().slice(0, 32);
+    if (!clean) return;
     const layouts = await this._readLayouts(), active = this._activeLayoutId();
     if (!layouts[active]) return;
     layouts[active].name = clean;
-    if ((layouts[active].tabMode ?? "text") === "text") layouts[active].tabValue = clean;
-    await this._writeLayouts(layouts, active); this._currentLayout = layouts[active];
-    const tab = document.querySelector(`[data-nexus-floating-for="${this.id}"] .nexus-floating-tabs .nexus-layout-tab[data-layout-id="${CSS.escape(active)}"]`) ?? this.element?.querySelector(`.nexus-layout-tabs .nexus-layout-tab[data-layout-id="${CSS.escape(active)}"]`);
-    if (tab) {
-      const label = tab.querySelector(".nexus-layout-tab-label");
-      if (label) label.textContent = clean;
-      tab.title = clean; tab.setAttribute("aria-label", clean);
-    }
+    await this._writeLayouts(layouts, active);
+    this._currentLayout = layouts[active];
   }
-  async _editLayoutTab(id) {
-    this._layoutEditDialogOpenId ??= null;
-    if (this._layoutEditDialogOpenId === id) {
-      const windows = ui.windows instanceof Map ? [...ui.windows.values()] : Object.values(ui.windows ?? {});
-      const dialog = windows.find(app => app?.options?.classes?.includes("nexus-layout-dialog") || app?.element?.classList?.contains("nexus-layout-dialog"));
-      dialog?.close?.();
-      this._layoutEditDialogOpenId = null;
-      return;
-    }
-    if (this._layoutEditDialogOpenId) {
-      const windows = ui.windows instanceof Map ? [...ui.windows.values()] : Object.values(ui.windows ?? {});
-      windows.find(app => app?.options?.classes?.includes("nexus-layout-dialog") || app?.element?.classList?.contains("nexus-layout-dialog"))?.close?.();
-      this._layoutEditDialogOpenId = null;
-    }
-    const layouts = await this._readLayouts(), layout = layouts[id];
-    if (!layout) return;
-    this._layoutEditDialogOpenId = id;
-    const presentation = this._layoutTabPresentation(layout);
-    const current = presentation.tabMode === "icon" ? presentation.tabIcon : presentation.tabMode === "image" ? presentation.tabImage : presentation.tabValue;
-    const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
-    const content = `<div class="nexus-layout-edit-form">
-      <label>Nome do layout<input name="name" type="text" maxlength="32" value="${escape(layout.name)}"></label>
-      <label>Ícone, texto ou imagem da aba<input name="tabValue" type="text" maxlength="2048" value="${escape(current)}" placeholder="Vazio = estrela padrão"></label>
-      <p>O conteúdo é reconhecido automaticamente: texto, classe Font Awesome ou caminho/URL de imagem. Ao deixar vazio, será usada uma estrela.</p>
-    </div>`;
-    let result;
-    try {
-      result = await foundry.applications.api.DialogV2.input({
-        window: { title: "Propriedades do layout" },
-        classes: ["nexus", "nexus-panel-window", "nexus-layout-dialog"],
-        position: { width: 340, height: 420 },
-        content,
-        ok: { label: "Salvar" },
-        buttons: id !== "principal" ? [{
-          action: "delete-layout",
-          label: "Excluir layout",
-          class: "nexus-layout-delete-button",
-          callback: () => ({ action: "delete-layout" })
-        }] : [],
-        rejectClose: false,
-        render: (_event, dialog) => {
-          dialog.bringToFront?.();
-          dialog.element?.querySelector?.('input[name="name"]')?.focus?.();
-        }
-      });
-    } finally {
-      this._layoutEditDialogOpenId = null;
-    }
-    if (result?.action === "delete-layout") {
-      await this._removeLayout(id);
-      return;
-    }
-    if (!result) return;
-    const name = String(result.name ?? layout.name).trim().slice(0,32) || layout.name;
-    const tabValue = String(result.tabValue ?? "").trim().slice(0,2048);
-    const next = { ...layout, name, tabValue, tabMode: "auto", tabIcon: "fa-solid fa-star", tabImage: "" };
-    const auto = this._layoutTabPresentation(next);
-    Object.assign(layout, next, auto);
-    this._captureHistory();
-    await this._writeLayouts(layouts, this._activeLayoutId());
-    this._currentLayout = layouts[this._activeLayoutId()];
-    this.render({ force: true });
-  }
-
-
   async _removeLayout(layoutId = this._activeLayoutId()) {
     const targetId = String(layoutId ?? "");
     if (!targetId || targetId === "principal") return false;
