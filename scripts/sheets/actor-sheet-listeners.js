@@ -682,17 +682,9 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         const id=event.currentTarget.dataset.layerGroup, folder=event.currentTarget.closest(".nexus-layer-folder");
         sheet._collapsedLayerGroups??=new Set();
         if(sheet._collapsedLayerGroups.has(id))sheet._collapsedLayerGroups.delete(id);else sheet._collapsedLayerGroups.add(id);
-        const collapsed=sheet._collapsedLayerGroups.has(id), depth=Number(folder?.dataset.layerDepth)||0;
-        const icon=event.currentTarget.querySelector("[data-layer-disclosure]");
-        if(icon)icon.textContent=collapsed?"▸":"▾";
-        event.currentTarget.setAttribute("aria-expanded", String(!collapsed));
-        let next=folder?.nextElementSibling;
-        while(next){
-          const nextDepth=Number(next.dataset.layerDepth)||0;
-          if(nextDepth<=depth)break;
-          next.hidden=collapsed;
-          next=next.nextElementSibling;
-        }
+        // Rebuild the flattened tree from the complete collapse-state set.
+        // Directly unhiding every descendant would also reopen nested collapsed groups.
+        sheet.render({ force: true });
         return;
       }
       sheet._nexusInteractionActive = false;
