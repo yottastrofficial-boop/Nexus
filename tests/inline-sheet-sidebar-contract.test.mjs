@@ -38,6 +38,8 @@ test("editor panels remain independent behind the rebuilt horizontal Workspace t
     "Layer selection and group disclosure state must survive template re-renders.");
   assert.match(listeners, /_collapsedLayerGroups[\s\S]*?sheet\.render\(\{ force: true \}\)/,
     "Group collapse must rebuild the tree from all nested collapse states.");
+  assert.match(listeners, /getSheetLayerGroupParentId\(group, hierarchy\)/,
+    "The destination tree must follow the normalized hierarchy, including repaired orphan groups.");
   assert.match(sheet, /resolveSheetLayerMoveSelection\(\{[\s\S]*?movingGroupIds: movingGroups\.map\(group => group\.id\)[\s\S]*?movingComponentIds: movingComponents[\s\S]*?hierarchy: next/,
     "Moving a group must keep its descendants selected after the parent change.");
   assert.match(sheet, /expandSheetLayerSelectionToOwningGroups\(requestedIds, hierarchy\)/,
