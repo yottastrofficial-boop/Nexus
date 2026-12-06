@@ -136,3 +136,28 @@ A auditoria encontrou uma ambiguidade real: um grupo com apenas um componente pr
 Prosseguir para a organização visual interna do Inspector, começando por uma auditoria dos estados vazio, componente, grupo e multisseleção. A prioridade será reduzir a densidade e melhorar a hierarquia visual sem alterar os contratos de persistência, os controles condicionais por tipo ou a API de propriedades.
 
 A validação visual/interativa no Foundry VTT 14.360 permanece pendente.
+
+
+## Reconstrução visual do Inspector — 06/12/2026
+
+### Auditoria da cascata de estilos
+
+A revisão confirmou que a apresentação do Inspector estava dividida entre `nexus-v1.0.0.css`, `nexus-design-system.css` e `nexus-floating-panels.css`. Regras legadas com `!important` prevaleciam sobre definições mais novas e criavam divergências de espaçamento, abas, seções e controles.
+
+- [x] Remover o bloco duplicado de apresentação do Inspector do Design System geral.
+- [x] Centralizar a apresentação do Inspector no stylesheet de painéis, carregado depois do Design System.
+- [x] Atualizar o cabeçalho do Design System para documentar corretamente a ordem de carregamento.
+- [x] Usar abas segmentadas com estado ativo, foco visível, largura responsiva e posição sticky.
+- [x] Organizar seções em cartões discretos, com subseções internas separadas por divisores.
+- [x] Adaptar grades de campos à largura disponível e padronizar controles, seletores de cor e botões de restauração.
+- [x] Preservar estados vazios de Propriedades e Comportamento, que ficam fora do elemento principal do Inspector.
+- [x] Manter atributos `hidden` respeitados mesmo diante das regras legadas de exibição.
+- [x] Criar contratos de teste para ordem de carregamento, propriedade única dos estilos, estados ocultos, hierarquia, grade responsiva e estados vazios.
+
+**Resultado:** Validate NEXUS aprovado, `107/107` arquivos de teste; Validate and Release aprovado, pacote construído e artefato enviado. Commit validado: `f7b2281d11001c7f479b6b3c14e4033373607464`. Artefato `nexus-1.0.0.192`, ID `15967405570`, SHA-256 `e1d1a5de8703f03b26fb289071078af83af83d9fa9badf5dc32abd0348716477`.
+
+**Limite:** a validação automatizada confirma contratos de CSS e estrutura, não a aparência renderizada dentro do Foundry VTT 14.360. A avaliação visual real continua pendente.
+
+### Próxima etapa
+
+Auditar e reconstruir a árvore de Camadas, com foco em hierarquia de grupos aninhados, seleção, expansão/recolhimento, visibilidade, bloqueio, ordenação e movimentação entre grupos. Preservar a semântica das operações e a sincronização com a seleção do Canvas.
