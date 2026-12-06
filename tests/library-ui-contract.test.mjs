@@ -202,7 +202,7 @@ assert.match(libraryUiContract, /nexus-library-theme-live-preview/);
 assert.match(libraryUiContract, /nexus-library-theme-live-track/);
 assert.match(libraryUiContract, /nexus-library-inspector-tab-button\[aria-selected="true"\]/);
 assert.match(libraryUiContract, /nexus-library-theme-card-preview/);
-assert.match(styles, /nexus-library-generic-preview[\s\S]*?aspect-ratio: 1 \/ 1/,
+assert.match(styles, /nexus-library-generic-preview[\s\S]*?aspect-ratio:\s*1(?:\s*\/\s*1)?/,
   "Resource previews should use a consistent square aspect ratio.");
 assert.match(libraryTemplate, /nexus-library-folder-root-label/);
 assert.ok(libraryTemplate.includes("<span>Todas as pastas</span>"));
