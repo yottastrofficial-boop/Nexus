@@ -1,3 +1,16 @@
+## 1.0.0.198 — Molduras independentes de grupos no Canvas
+
+- Adiciona geometria manual persistente para a moldura dos grupos, com oito alças de redimensionamento.
+- Redimensionar a moldura não altera a posição nem as dimensões dos componentes internos.
+- Grupos existentes continuam com limites automáticos até que sua moldura seja redimensionada explicitamente.
+- Movimento, limites do Canvas e alinhamento inteligente consideram a moldura independente.
+- Ao mover um grupo principal, as molduras manuais de subgrupos aninhados acompanham os componentes.
+- A cópia e a duplicação preservam a geometria manual e deslocam a moldura junto com a composição.
+- As alças respeitam seleção explícita, bloqueios do grupo, dos ancestrais e dos componentes; também oferecem controle pelo teclado.
+- Não exige migração de layouts nem altera schemas de Actor, IDs, flags ou dados mecânicos.
+- Adiciona testes unitários e contratos automatizados para limites, persistência, preservação dos componentes e duplicação.
+- CI, validação do pacote e integridade do ZIP aprovados. A validação manual da interação, do salvamento e da reabertura no Foundry VTT 14.360 permanece pendente.
+
 ## 1.0.0.197 — Estabilização das interações do Canvas
 
 - Reestrutura a criação de grupos em uma operação testável e sem mutação parcial do layout; trata corretamente grupos completos, grupos parciais e seleção mista.
