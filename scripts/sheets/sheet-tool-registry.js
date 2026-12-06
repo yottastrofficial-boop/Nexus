@@ -1,17 +1,14 @@
 /**
- * Canonical metadata for the tools exposed by the Actor Sheet workspace rail.
- *
- * Each editor has its own ApplicationV2 window. Keep panel identity/order
- * separate from the visual order of the workspace rail.
+ * Canonical metadata for the six editor panels hosted in independent
+ * ApplicationV2 windows. The Universal Library is a separate application.
  */
 const tools = [
-  { key: "style", title: "Aparência global", width: 400, height: 600, railOrder: 1, iconClass: "fa-solid fa-palette" },
-  { key: "component", title: "Propriedades", width: 400, height: 600, railOrder: 2, iconClass: "fa-solid fa-sliders" },
-  { key: "layers", title: "Organização", width: 400, height: 600, railOrder: 4, iconClass: "fa-solid fa-layer-group" },
-  { key: "library", title: "Biblioteca de elementos", width: 900, height: 600, railOrder: 3, iconClass: "fa-solid fa-book-open" },
-  { key: "aliases", title: "Estrutura de dados", width: 400, height: 600, railOrder: 5, iconClass: "fa-solid fa-diagram-project" },
-  { key: "settings", title: "Configurações do editor", width: 400, height: 600, railOrder: 0, iconClass: "fa-solid fa-gear" },
-  { key: "behavior", title: "Comportamento", width: 400, height: 600, railOrder: 6, iconClass: "fa-solid fa-bolt" }
+  { key: "style", title: "Aparência global", width: 400, height: 600 },
+  { key: "component", title: "Propriedades", width: 400, height: 600 },
+  { key: "layers", title: "Organização", width: 400, height: 600 },
+  { key: "aliases", title: "Estrutura de dados", width: 400, height: 600 },
+  { key: "settings", title: "Configurações do editor", width: 400, height: 600 },
+  { key: "behavior", title: "Comportamento", width: 400, height: 600 }
 ];
 
 export const SHEET_TOOL_REGISTRY = Object.freeze(tools.map(tool => Object.freeze({ ...tool })));
@@ -25,8 +22,3 @@ export const SHEET_TOOL_PANEL_TITLES = Object.freeze(Object.fromEntries(
 export const SHEET_TOOL_PANEL_SIZES = Object.freeze(Object.fromEntries(
   SHEET_TOOL_REGISTRY.map(tool => [tool.key, Object.freeze([tool.width, tool.height])])
 ));
-
-export const SHEET_TOOL_RAIL_MARKUP = [...SHEET_TOOL_REGISTRY]
-  .sort((left, right) => left.railOrder - right.railOrder)
-  .map(tool => `<button type="button" data-floating-panel="${tool.key}" title="${tool.title}" aria-label="${tool.title}"><i class="${tool.iconClass}" aria-hidden="true"></i></button>`)
-  .join("\n          ");

@@ -1,0 +1,15 @@
+/**
+ * Presentation metadata for the sheet's rebuilt floating tool navigation.
+ * Panel lifecycle and dimensions remain owned by sheet-tool-registry.js.
+ */
+const items = [
+  { key: "settings", title: "Configurações do editor", icon: "fa-solid fa-gear", panelKey: "settings" },
+  { key: "style", title: "Aparência global", icon: "fa-solid fa-palette", panelKey: "style" },
+  { key: "component", title: "Propriedades", icon: "fa-solid fa-sliders", panelKey: "component" },
+  { key: "library", title: "Biblioteca Universal", icon: "fa-solid fa-book-open", action: "library" },
+  { key: "layers", title: "Organização", icon: "fa-solid fa-layer-group", panelKey: "layers" },
+  { key: "aliases", title: "Estrutura de dados", icon: "fa-solid fa-diagram-project", panelKey: "aliases" },
+  { key: "behavior", title: "Comportamento", icon: "fa-solid fa-bolt", panelKey: "behavior" }
+];
+
+export const SHEET_TOOL_NAVIGATION = Object.freeze(items.map(item => Object.freeze({ ...item })));

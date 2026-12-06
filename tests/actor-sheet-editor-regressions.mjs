@@ -46,8 +46,10 @@ assert.match(sheet, /previousTargetIsValid = components\.some\(component => Stri
   "clearing visual selection must preserve only a component that still exists in the active layout");
 assert.match(sheet, /_syncScopedThemeSurfaces\(layout = this\._currentLayout \?\? DEFAULT_LAYOUT\)/,
   "the sheet must implement the scoped-theme synchronization method invoked by layout updates and Design System hooks");
-assert.match(sheet, /if\s*\(key\s*===\s*"library"\)[\s\S]*?_openUniversalLibrary/,
-  "the floating Library rail action must open the Universal Library");
+assert.doesNotMatch(sheet, /if\s*\(key\s*===\s*"library"\)[\s\S]*?_openUniversalLibrary/,
+  "the retired left-rail Library launcher must not remain in the sheet");
+assert.match(sheet, /class="nexus-floating-library"/,
+  "the independent right-rail Library mount point must remain available for the new navigation");
 assert.match(listeners, /sheet\._openUniversalLibrary\s*=\s*\(\)\s*=>[\s\S]*?createActorSheetLibraryContext\(sheet\)/,
   "the sheet must provide the current Universal Library context");
 assert.match(listeners, /const targetId = selectedIds\.length === 1 \? selectedIds\[0\] : selectedIds\.length === 0 \? sheet\._componentEditorTargetId : null/,

@@ -309,6 +309,7 @@ const manifest = JSON.parse(await read("system.json"));
 const stableManifest = JSON.parse(await read("manifest.json"));
 const releaseWorkflow = await read(".github/workflows/release.yml");
 const sheet = await read("scripts/sheets/actor-sheet-v1.0.0.js");
+const actorSheetContext = await read("scripts/sheets/actor-sheet-context.js");
 const inspectorRenderer = await read("scripts/sheets/sheet-inspector-renderer.js");
 const propertyResolver = await read("scripts/core/property-resolver.js");
 const actorAliases = await read("scripts/core/actor-aliases.js");
@@ -391,7 +392,7 @@ const libraryPreferences = await read("scripts/core/library-preferences.js");
 const libraryStore = await read("scripts/core/library-store.js");
 const universalLibraryTemplate = await read("templates/library/library.hbs");
 const actorSheetRendering = await read("scripts/sheets/actor-sheet-rendering.js");
-const sheetCode = [sheet, inspectorRenderer, propertyResolver, actorAliases, actorPropertyDefinitions, sheetListeners, canvasInteractions, canvasPlayInteractions, libraryApplication, libraryCatalogExplorer, actorSheetRendering, propertyPickerView, panelWindow, themeModule].join("\n");
+const sheetCode = [sheet, actorSheetContext, inspectorRenderer, propertyResolver, actorAliases, actorPropertyDefinitions, sheetListeners, canvasInteractions, canvasPlayInteractions, libraryApplication, libraryCatalogExplorer, actorSheetRendering, propertyPickerView, panelWindow, themeModule].join("\n");
 const toolRegistry = await read("scripts/sheets/sheet-tool-registry.js");
 const floatingPanelsCss = await read("styles/nexus-floating-panels.css");
 
@@ -457,8 +458,9 @@ assert.match(floatingPanelsCss, /min-height: 0 !important/,
 assert.ok(manifest.styles.indexOf("styles/nexus-floating-panels.css") > manifest.styles.indexOf("styles/nexus-design-system.css"),
   "O design unificado dos painéis deve ser carregado depois dos tokens do Design System");
 assert.match(sheet, /data-nexus-floating-for/, "O portal flutuante deve pertencer à ficha que o criou");
-assert.match(template, /data-appearance-panel="settings"/, "O painel de configurações deve estar acessível pela barra lateral interna");
-assert.match(template, /data-appearance-panel="behavior"/, "O editor de comportamento deve estar acessível pela barra lateral interna");
+assert.doesNotMatch(template, /data-appearance-panel=/, "Os botões da navegação lateral antiga devem ser removidos");
+assert.match(template, /data-tool-panel="settings"/, "O conteúdo reutilizável de configurações deve ser preservado");
+assert.match(template, /data-tool-panel="behavior"/, "O conteúdo reutilizável de comportamento deve ser preservado");
 assert.match(css, /nexus-behavior-editor button:not\(:disabled\)[\s\S]*cursor:pointer!important/, "Botões de comportamento devem restaurar o cursor de interação");
 assert.match(canvasPlayInteractions, /onPointerMove[\s\S]*card\.style\.setProperty\("cursor", "pointer", "important"\)/, "Cards com gatilhos devem exibir a mãozinha no Modo Padrão");
 assert.equal(normalizeNexusPropertyPath("for.value"), "attributes.for.value");
@@ -1006,6 +1008,8 @@ assert.match(sheetCode, /layoutReadSnapshots\.set\(layouts/);
 assert.match(sheetCode, /mergeLayoutSnapshots\(snapshot\.layouts, layouts, latest\)/);
 assert.match(sheetCode, /layoutWriteQueues\.get\(queueKey\)/);
 
+assert.match(sheet, /buildActorSheetComponentVisualPresentation/);
+assert.match(actorSheetContext, /export function buildActorSheetComponentVisualPresentation/);
 assert.match(sheetCode, /hasBorderRadius: component\.borderRadius !== undefined && component\.borderRadius !== null/);
 assert.match(sheetCode, /hasOpacity: component\.opacity !== undefined && component\.opacity !== null/);
 assert.match(template, /#if component\.hasBorderRadius/);
@@ -1058,8 +1062,7 @@ assert.match(template, /data-tool-panel="behavior"/, "Comportamento deve possuir
 assert.match(template, /data-tool-panel="settings"/, "Configurações deve possuir um painel independente");
 assert.doesNotMatch(template, /data-inspector-tab-panel="behavior"/, "Comportamento não deve permanecer dentro do Inspector");
 assert.match(template, /data-settings-section="organization"/, "Configurações deve possuir navegação lateral por seção");
-assert.match(template, /data-appearance-panel="behavior"/, "A navegação interna deve abrir o painel Comportamento");
-assert.match(template, /data-appearance-panel="settings"/, "A navegação interna deve abrir o painel Configurações");
+assert.doesNotMatch(template, /data-appearance-panel=/, "Os seletores da navegação antiga não devem permanecer no template");
 assert.match(sheetCode, /this\._openFloatingPanel/, "A seleção deve ativar o painel flutuante de propriedades");
 assert.match(css, /\.nexus-sheet\[data-mode="appearance"\] \.nexus-workspace\.nexus-workspace-clean[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)/, "A ficha deve recuperar toda a largura após remover as barras laterais internas");
 assert.match(sheetListeners, /const handleInteractionAction = async event =>/, "Os comandos do editor devem possuir um handler de interação");
@@ -1311,23 +1314,24 @@ assert.ok(!interactions.includes("add-skill-roll"), "O editor não deve oferecer
 assert.ok(!interactions.includes("＋ Rolagem de perícia"), "O editor deve manter apenas a criação de fluxos comuns");
 assert.ok(!interactions.includes("data-interaction-view"), "O editor não deve duplicar a navegação com modos Cartões/Lista");
 for (const panel of ["settings", "style", "component", "layers", "aliases", "behavior"]) {
-  assert.ok(template.includes(`data-appearance-panel="${panel}"`), `The inline rail must expose the ${panel} panel`);
-  assert.ok(template.includes(`data-tool-panel="${panel}"`), `The inline drawer must contain the ${panel} panel`);
+  assert.ok(!template.includes(`data-appearance-panel="${panel}"`), `The legacy left rail must not expose the ${panel} button`);
+  assert.ok(template.includes(`data-tool-panel="${panel}"`), `The reusable ${panel} panel content must remain available`);
 }
-assert.ok(sheetCode.includes("_mountFloatingUI") && sheetCode.includes("NexusPanelWindow"), "Painéis devem abrir em janelas flutuantes independentes");
-// As barras são portais irmãos da janela, não colunas/painéis internos do editor.
-// A barra direita recebe somente a navegação de layouts; a esquerda abre ferramentas.
-assert.match(sheet, /portal\.className = "nexus-floating-ui"[\s\S]*?document\.body\.appendChild\(portal\)/, "As barras flutuantes devem ser montadas fora da janela principal");
-assert.match(sheet, /const left = portal\.querySelector\("\.nexus-floating-left"\)/, "A barra de ferramentas deve pertencer ao portal externo");
-assert.match(sheet, /const right = portal\.querySelector\("\.nexus-floating-right"\)/, "A navegação de layouts deve pertencer ao portal externo");
-assert.match(sheet, /floatingTabs\?\.append\(tabs\)/, "As abas de layout devem ser movidas para a barra direita independente");
-assert.match(css, /\.nexus-floating-ui\s*\{[^}]*position:\s*fixed/s, "O portal das barras deve permanecer independente do fluxo da janela");
-assert.match(css, /\.nexus-floating-left,\s*\.nexus-floating-right\s*\{[^}]*position:\s*fixed/s, "Cada barra deve ter posicionamento flutuante próprio");
+assert.ok(sheetCode.includes("_mountFloatingUI") && sheetCode.includes("NexusPanelWindow"), "Painéis devem manter a infraestrutura de janelas flutuantes independentes");
+// A navegação de ferramentas e a navegação de páginas permanecem independentes no portal externo.
+assert.match(sheet, /portal\.className = "nexus-floating-ui"[\s\S]*?document\.body\.appendChild\(portal\)/, "O portal flutuante deve permanecer fora da janela principal");
+assert.doesNotMatch(sheet, /class="nexus-floating-left"|const left = portal\.querySelector/, "O portal não deve recriar a implementação antiga da barra esquerda");
+assert.match(sheet, /class="nexus-floating-tools"/, "A nova navegação de ferramentas deve existir em uma estrutura independente");
+assert.match(sheet, /SHEET_TOOL_NAVIGATION/, "A navegação deve usar metadados separados dos painéis");
+assert.match(sheet, /data-sheet-tool-library/, "A Biblioteca Universal deve ter um acesso próprio");
+assert.match(css, /\.nexus-floating-tools\s*\{[\s\S]*?background:transparent !important; box-shadow:none !important;/, "A nova navegação não deve criar uma barra visual contínua");
+assert.match(css, /\.nexus-floating-tool\.active/, "O painel aberto deve ter um indicador de estado ativo");
+assert.match(sheet, /class="nexus-floating-right"/, "A navegação de layouts deve permanecer na barra direita");
+assert.match(sheet, /const right = portal\.querySelector\("\.nexus-floating-right"\)/, "A barra direita deve manter seu controlador independente");
+assert.match(sheet, /Object\.assign\(right\.style, \{ position: "fixed"/, "A barra direita deve manter o posicionamento flutuante");
+assert.match(sheet, /floatingTabs\?\.append\(tabs\)/, "As abas de layout devem permanecer na barra direita independente");
+assert.match(css, /\.nexus-floating-ui\s*\{[^}]*position:\s*fixed/s, "O portal flutuante deve permanecer independente do fluxo da janela");
 assert.match(libraryApplication, /position: \{ width: 900, height: 600 \}/, "A Biblioteca Universal deve manter uma janela independente dimensionada para o Explorer");
-assert.ok(template.includes('data-appearance-panel="settings" title="Configurações do editor" aria-label="Configurações do editor"><i class="fa-solid fa-gear"'), "Configurações deve ter ícone próprio");
-assert.ok(template.includes('data-appearance-panel="component" title="Propriedades" aria-label="Propriedades"><i class="fa-solid fa-sliders"'), "Propriedades deve usar o ícone de controles");
-assert.ok(template.includes('data-appearance-panel="aliases" title="Estrutura de dados" aria-label="Estrutura de dados"><i class="fa-solid fa-diagram-project"'), "Estrutura de dados deve ter ícone semântico");
-assert.ok(template.includes('data-appearance-panel="behavior" title="Comportamento" aria-label="Comportamento"><i class="fa-solid fa-bolt"'), "Comportamento deve ter ícone semântico");
 assert.ok(sheetCode.includes("if(!component){gesture={type:\"marquee\""), "Clique no espaço vazio não deve limpar a seleção");
 assert.ok(sheetCode.includes('if (ownsPanel && ["component", "layers", "behavior"].includes(panelKey) && !editorPanelsStillOpen && this.element?.isConnected)'),
   "Fechar um editor não deve limpar o alvo enquanto outra janela contextual continuar aberta");

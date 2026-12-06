@@ -152,3 +152,54 @@ A PR #170 foi integrada à main por autorização explícita, apesar da validaç
 - PR #170 integrada à `main` pelo commit `0ad8b20ae22a2b4601f484e35d4c6d8d9113bdc1`.
 - A integração foi autorizada com os testes automatizados aprovados, embora a validação funcional no Foundry VTT 14.360 ainda esteja pendente.
 - O merge não representa aprovação funcional. O roteiro manual de abertura, alternância de modos, fechamento e reabertura continua obrigatório antes de promover o checkpoint.
+
+
+## Fase 3 — projeções de contexto da ficha
+
+**Atualização:** 2026-12-06  
+**Branch:** `refactor/remove-legacy-left-sheet-rail-2026-12-05`
+
+A preparação do contexto em `NexusActorSheet._prepareContext()` continha a montagem das view models de aliases, propriedades nativas, camadas e componentes. As projeções foram extraídas para `scripts/sheets/actor-sheet-context.js`, mantendo a ficha como coordenadora e injetando os resolvedores e definições existentes.
+
+- `buildActorSheetAliasViewModels()` deriva os valores, modo de edição, classificação, valor escalar e percentual dos aliases.
+- `buildActorSheetNativePropertyViewModels()` deriva valor atual, limite, tipo de editor, classificação e metadados de rolagem das propriedades nativas.
+- `buildActorSheetCanvasViewModels()` deriva a árvore visível de camadas, metadados de grupos e estado efetivo de visibilidade/bloqueio dos componentes a partir da hierarquia canônica já construída.
+- A projeção de Canvas preserva grupos recolhidos, imagens de camada, rótulos, ordenação e herança de estado dos grupos ancestrais.
+- `buildActorSheetComponentBasePresentation()` normaliza tipografia, estilos, empilhamento e posição dos rótulos.
+- `buildActorSheetComponentVisualPresentation()` normaliza propriedades visuais de imagens, tabelas, bordas, opacidade, molduras e prévias.
+- A resolução de bindings, fórmulas, ações, proficiências, recursos e permissões continua em `NexusActorSheet._componentContext()`; essas regras não foram deslocadas para a camada de apresentação.
+- Os helpers não conhecem Foundry UI, não executam gravações e não mantêm estado. Recebem Actor, definições, hierarquia e funções de leitura/contextualização como dependências.
+- A ficha continua responsável por obter definições e dados do Actor, manter `_groupHierarchy` e inserir as projeções em `context.nexus`.
+- Não foram alterados IDs, caminhos, flags, schemas, valores persistidos, permissões ou APIs públicas.
+
+O teste `tests/actor-sheet-context.test.mjs` cobre valores escalares e compostos, aliases vinculados, fórmulas, recursos, atributos, modos de edição, árvore de camadas, grupos recolhidos, herança de visibilidade/bloqueio, imagens, ausência de mutação e a cadeia de imports usada pelo Foundry.
+
+### Estado desta entrega
+
+- [x] Extração das projeções de aliases e propriedades nativas.
+- [x] Extração das projeções de camadas e contextos de componentes.
+- [x] Dependências explícitas, sem novo serviço ou registry.
+- [x] Testes unitários dos resultados, hierarquia e ausência de mutação.
+- [x] CI completa: 107/107 arquivos JavaScript com sintaxe válida e 105/105 arquivos de teste aprovados.
+- [x] Build do ZIP Foundry concluído e arquivo validado com `unzip -t`; artifact `nexus-1.0.0.191` anexado à execução 47591265513.
+- [x] Revisar a montagem do contexto dos componentes e extrair somente normalizações visuais puras; bindings, fórmulas, ações e regras de recursos permanecem na ficha.
+- [ ] Validação manual da ficha no Foundry VTT 14.360.
+
+Esta é uma fatia ampliada da Fase 3, não a conclusão integral da preparação de dados e renderização. O manifesto estável e a versão publicada permanecem inalterados até o pacote candidato passar pelos gates do projeto.
+
+
+## Revisão de estabilidade da ficha e dos menus
+
+**Atualização:** 2026-12-06  
+**HEAD revisado:** `855e81e28cb37fe123e6cd5dc01a7e6b2eacaee3`
+
+A revisão estática da navegação, do ciclo de vida dos painéis ApplicationV2, da abertura contextual da Biblioteca Universal e das projeções da ficha encontrou um problema de estado visual: ao fechar a janela ativa pelo controle nativo, o botão correspondente podia continuar marcado como ativo. O fechamento agora limpa o estado ativo dos botões da navegação, e o contrato de regressão foi acrescentado.
+
+- [x] Corrigida a sincronização visual ao fechar o painel ativo.
+- [x] Verificada a cadeia de imports locais do pacote; nenhum import relativo ausente.
+- [x] Sintaxe: 107/107 arquivos JavaScript aprovados.
+- [x] Suíte: 105/105 arquivos de teste aprovados.
+- [x] Build e integridade do ZIP Foundry aprovados.
+- [ ] Teste visual/funcional autenticado no Foundry VTT 14.360.
+
+A revisão de código e a CI estão aprovadas, mas a entrega ainda não é considerada 100% validada enquanto não houver teste real no Foundry, especialmente de abertura/fechamento dos seis painéis, alternância entre modos, seleção do Canvas, foco/teclado, re-renderização com janelas abertas e contexto da Biblioteca Universal. A versão estável e os manifestos continuam inalterados nesta etapa.

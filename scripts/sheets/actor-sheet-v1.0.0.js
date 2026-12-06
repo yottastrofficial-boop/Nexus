@@ -9,7 +9,9 @@ import { NexusPanelWindow } from "./panel-window.js";
 import { createSheetInteractionState } from "./sheet-interaction-state.js";
 import { normalizeSheetSelection, resolveSheetFocusTarget } from "./sheet-focus-controller.js";
 import { renderSheetInspector } from "./sheet-inspector-renderer.js";
-import { SHEET_TOOL_PANEL_KEYS, SHEET_TOOL_PANEL_TITLES, SHEET_TOOL_PANEL_SIZES, SHEET_TOOL_RAIL_MARKUP } from "./sheet-tool-registry.js";
+import { buildActorSheetAliasViewModels, buildActorSheetNativePropertyViewModels, buildActorSheetCanvasViewModels, buildActorSheetComponentBasePresentation, buildActorSheetComponentVisualPresentation } from "./actor-sheet-context.js";
+import { SHEET_TOOL_PANEL_KEYS, SHEET_TOOL_PANEL_TITLES, SHEET_TOOL_PANEL_SIZES } from "./sheet-tool-registry.js";
+import { SHEET_TOOL_NAVIGATION } from "./sheet-tool-navigation.js";
 import { createSheetRenderLifecycle } from "./sheet-render-lifecycle.js";
 import { installCanvasFit } from "./canvas-fit.js";
 import { buildPropertyPickerCatalog } from "../core/property-catalog.js";
@@ -484,7 +486,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const element = instance?.element;
       if (!element?.isConnected) return null;
       const active = element.contains(document.activeElement) ? document.activeElement : null;
-      const attrs = active ? ["data-component-setting","data-layout-setting","data-global-typography","data-alias-field","data-native-property-field","data-property-value","data-component-path-input","data-config-current-value","data-config-max-value","data-alias-select","data-alias-new-name","data-inspector-tab","data-floating-panel","data-text-style-control"] : [];
+      const attrs = active ? ["data-component-setting","data-layout-setting","data-global-typography","data-alias-field","data-native-property-field","data-property-value","data-component-path-input","data-config-current-value","data-config-max-value","data-alias-select","data-alias-new-name","data-inspector-tab","data-text-style-control"] : [];
       const descriptor = active ? attrs.map(attr => active.hasAttribute(attr) ? { attr, value: active.getAttribute(attr), targetId: active.dataset.componentTargetId ?? "", aliasId: active.dataset.aliasId ?? "" } : null).find(Boolean) : null;
       const scroll = captureScrollState(element);
       let start = null, end = null;
@@ -533,56 +535,18 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const storedActiveId = String(this.actor.getFlag("nexus", "activeLayout") ?? "principal");
     const activeId = layouts[storedActiveId] ? storedActiveId : "principal";
     const customAliasData = getCustomAliasData(this.actor);
-
-    const normalizedAliases = getAliasDefinitions(this.actor);
-    const aliases = normalizedAliases.map(alias => {
-      const stored = getActorAliasCustomValue(customAliasData, alias);
-      const external = alias.targetPath ? resolveNexusBinding(this.actor, alias.targetPath).value : undefined;
-      const sourceValue = alias.targetPath ? external : stored;
-      const current = sourceValue && typeof sourceValue === "object"
-        ? { ...(stored && typeof stored === "object" ? stored : {}), ...sourceValue }
-        : { ...(stored && typeof stored === "object" ? stored : {}), value: sourceValue };
-      if (current && typeof current === "object" && Object.hasOwn(current, "value")) {
-        current.name ??= alias.label;
-        current.exibicao ??= alias.label;
-      }
-      const max = Number(current.max), amount = Number(current.value);
-      return {
-        ...alias,
-        shortKey: alias.key.split(".").at(-1),
-        value: current,
-        scalarValue: alias.calculationMode === "formula" ? (resolveNexusBinding(this.actor, alias.key).value ?? "") : (sourceValue && typeof sourceValue === "object" ? "" : sourceValue ?? ""),
-        isAttribute: alias.category === "attributes" || alias.key.startsWith("attributes."),
-        isResource: alias.category === "resources" || alias.key.startsWith("resources."),
-        editorMode: (() => { const currentValue = current && typeof current === "object" && Object.hasOwn(current, "value") ? current.value : sourceValue; return typeof currentValue === "number" ? "numeric" : typeof currentValue === "boolean" ? "toggle" : "text"; })(),
-        isNumeric: typeof (current && typeof current === "object" && Object.hasOwn(current, "value") ? current.value : sourceValue) === "number"
-          && Number.isFinite(current && typeof current === "object" && Object.hasOwn(current, "value") ? current.value : sourceValue),
-        percentage: Number.isFinite(max) && max > 0 && Number.isFinite(amount) ? Math.round(amount / max * 100) : 0
-      };
+    const aliases = buildActorSheetAliasViewModels({
+      actor: this.actor,
+      definitions: getAliasDefinitions(this.actor),
+      customAliasData,
+      getCustomAliasValue: getActorAliasCustomValue,
+      resolveBinding: resolveNexusBinding
     });
-
-    const nativeProperties = getNativePropertyDefinitions(this.actor).map(item => {
-      const raw = item.targetPath === "name" ? this.actor.name : getPath(this.actor.system ?? {}, item.targetPath);
-      const currentValue = raw && typeof raw === "object" && Object.hasOwn(raw, "value")
-        ? raw.value
-        : raw ?? "";
-      const parentPath = item.targetPath.split(".").slice(0, -1).join(".");
-      const parent = getPath(this.actor.system ?? {}, parentPath);
-      const maxValue = parent && typeof parent === "object" && Object.hasOwn(parent, "max")
-        ? parent.max
-        : raw && typeof raw === "object" && Object.hasOwn(raw, "max") ? raw.max : "";
-      return {
-        ...item,
-        shortKey: item.key.split(".").at(-1),
-        currentValue,
-        maxValue,
-        hasMaxValue: maxValue !== "",
-        isResource: item.category === "resources" && item.targetPath.endsWith(".value") && maxValue !== "",
-        editorMode: typeof currentValue === "number" ? "numeric" : typeof currentValue === "boolean" ? "toggle" : "text",
-        isAttribute: item.category === "attributes",
-        checkbonus: getPath(customAliasData, `${item.key}.checkbonus`) ?? "",
-        roll: getPath(customAliasData, `${item.key}.roll`) ?? ""
-      };
+    const nativeProperties = buildActorSheetNativePropertyViewModels({
+      actor: this.actor,
+      definitions: getNativePropertyDefinitions(this.actor),
+      customAliasData,
+      getPath
     });
 
     // Normaliza uma cópia do layout ativo para não mutar o snapshot lido do Actor.
@@ -596,81 +560,16 @@ export class NexusActorSheet extends NexusActorSheetBase {
       components
     );
     this._groupHierarchy = hierarchy;
-    const componentById = new Map(components.map(component => [component.id, component]));
-    const componentLayerById = new Map(components.map(component => [component.id, {
-      id: component.id,
-      label: component.customLabel || COMPONENTS[component.type]?.label || component.type,
-      icon: String(component.layerIcon ?? ""),
-      image: isImageSource(component.layerImage) ? component.layerImage : "",
-      z: Number(component.z) || 0,
-      stackOrder: Number(component.stackOrder) || 0,
-      kind: "component",
-      hidden: !!component.hidden,
-      locked: !!component.locked
-    }]));
-    const visibleLayerRows = [];
-    const collapsedDepths = [];
-    for (const row of hierarchy.rows) {
-      while (collapsedDepths.length && collapsedDepths.at(-1) >= row.depth) collapsedDepths.pop();
-      const hiddenByAncestor = collapsedDepths.length > 0;
-      if (!hiddenByAncestor) visibleLayerRows.push(row);
-      if (!hiddenByAncestor && row.kind === "group" && this._collapsedLayerGroups?.has(row.id)) collapsedDepths.push(row.depth);
-    }
-    const layers = visibleLayerRows.map(row => {
-      if (row.kind === "component") {
-        const component = componentLayerById.get(row.id);
-        return component ? { ...component, depth: row.depth, hidden: component.hidden, locked: component.locked } : null;
-      }
-      const group = row.group;
-      const children = hierarchy.children.get(row.id) ?? [];
-      const members = row.componentIds.map(id => componentById.get(id)).filter(Boolean);
-      return {
-        id: row.id,
-        icon: String(group.layerIcon ?? ""),
-        image: isImageSource(group.layerImage) ? group.layerImage : "",
-        collapsed: !!this._collapsedLayerGroups?.has(row.id),
-        label: group.name ?? "Grupo",
-        z: members.length ? Math.min(...members.map(item => Number(item.z) || 0)) : 0,
-        stackOrder: members.length ? Math.min(...members.map(item => Number(item.stackOrder) || 0)) : 0,
-        kind: "group",
-        hidden: !!group.hidden,
-        locked: !!group.locked,
-        componentIds: row.componentIds,
-        directComponentIds: row.directComponentIds,
-        childGroupIds: children,
-        depth: row.depth
-      };
-    }).filter(Boolean);
-    const groupStateCache = new Map();
-    const effectiveGroupState = component => {
-      const ownerId = hierarchy.componentOwner.get(String(component.id)) ?? "";
-      if (groupStateCache.has(ownerId)) return groupStateCache.get(ownerId);
-      let cursor = ownerId, hidden = false, locked = false;
-      const visited = new Set();
-      while (cursor && !visited.has(cursor)) {
-        visited.add(cursor);
-        const group = hierarchy.groupById.get(cursor);
-        if (!group) break;
-        hidden ||= !!group.hidden;
-        locked ||= !!group.locked;
-        cursor = hierarchy.parentById.get(cursor) ?? "";
-      }
-      const state = { hidden, locked, groupId: ownerId };
-      groupStateCache.set(ownerId, state);
-      return state;
-    };
-    const skillGroupRows = components.some(component => COMPONENTS[component.type]?.variant === "skill-group")
-      ? getNexusSkillRows(this.actor)
-      : [];
-    const rendered = components.map(component => {
-      const state = effectiveGroupState(component);
-      return this._componentContext({
-        ...component,
-        hidden: !!component.hidden || state.hidden,
-        locked: !!component.locked || state.locked,
-        groupId: state.groupId
-      }, skillGroupRows);
-    }).filter(Boolean);
+    const { layers, rendered } = buildActorSheetCanvasViewModels({
+      actor: this.actor,
+      components,
+      hierarchy,
+      collapsedGroupIds: this._collapsedLayerGroups,
+      componentDefinitions: COMPONENTS,
+      isImageSource,
+      getSkillRows: getNexusSkillRows,
+      createComponentContext: (component, skillRows) => this._componentContext(component, skillRows)
+    });
 
     context.nexus = {
       actor: this.actor,
@@ -968,6 +867,12 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const def = COMPONENTS[component.type]; if (!def) return null;
     const hasClickInteraction = getTriggeredActions(component, "click", { actor: this.actor }).length > 0;
     const hasKeyboard = hasKeyboardInteraction(component);
+    const basePresentation = buildActorSheetComponentBasePresentation(component, {
+      layout: this._currentLayout,
+      normalizeTextStyle: value => this._normalizeTextStyle(value),
+      clampValue: clamp
+    });
+    const visualPresentation = buildActorSheetComponentVisualPresentation(component, { clampValue: clamp });
     if (def.kind === "custom") {
       const binding = component.dataPath ? resolveNexusBinding(this.actor, component.dataPath) : null;
       const hasBoundValue = binding?.value !== undefined && binding?.value !== null && typeof binding.value !== "object";
@@ -981,15 +886,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
         actionType: ["roll", "proficiency"].includes(component.actionType) ? component.actionType : "",
         proficiencyLevel: clamp(Number(component.actionPath ? resolveNexusBinding(this.actor, component.actionPath).value : component.proficiencyLevel) || 0, 0, 3),
         proficiencyStages: (component.proficiencyLabels ?? ["Nível 0", "Nível 1", "Nível 2", "Nível 3"]).slice(0, 4).map((label, level) => ({ level, label: String(label || ("Nível " + level)), active: level === clamp(Number(component.actionPath ? resolveNexusBinding(this.actor, component.actionPath).value : component.proficiencyLevel) || 0, 0, 3) })),
-        contentStyle: this._normalizeTextStyle(component.contentStyle), headingStyle: this._normalizeTextStyle(component.headingStyle),
-        z: Number(component.z) || 0,
-        renderZ: (Number(component.z) || 0) * 100000 + (Number(component.stackOrder) || 0) + 1,
+        ...basePresentation,
         label: headingLabel,
         headingLabel,
         showCardHeading: !!headingLabel && component.showLabel !== false,
-        fontSize: clamp(Number(component.fontSize ?? this._currentLayout?.fontSize ?? 13) || 13, 7, 48),
-        fontFamily: component.fontFamily || this._currentLayout?.fontFamily || "Inter",
-        labelPosition: component.labelPosition || "top-left",
+
         kind: "custom",
         path: binding?.path ?? "",
         value: hasBoundValue ? binding.value : (component.text ?? ""),
@@ -1063,7 +964,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const sliderPath = sheetResource ? currentResourcePath : (bindingPath ? (bindingPath.endsWith(".value") ? bindingPath : bindingPath + ".value") : "");
     const safeSliderPath = safeResourcePath(sliderPath);
     const showResourceSlider = actionType === "resource-slider" && isResourceComponent && !!safeSliderPath && numericMax > 0;
-    return { ...component, ...this._representationContext(component), universalCard, sheetResourceLabel, sheetResourceIcon, hasClickInteraction, hasKeyboardInteraction: hasKeyboard, isInteractive: hasClickInteraction || hasKeyboard, actionType, showProficiencyStages, skillKey: proficiencySkill?.key ?? "", skillName: proficiencySkill?.name ?? "Perícia", isSkillProficient: !!skillProficiency?.proficient, isSkillDeficient: (skillProficiency?.proficientLevel ?? 0) < 0, hasProficiencyTarget: !!proficiencySkill, proficiencyLevel, skillProficiencyLevel: skillProficiency?.proficientLevel ?? 0, skillProficiencyLabel: "Proficiência " + ((skillProficiency?.proficientLevel ?? 0) > 0 ? "+" : "") + (skillProficiency?.proficientLevel ?? 0), proficiencyIcon, proficiencyStages: proficiencyLabels.map((label, level) => ({ level, label: String(label || ("Nível " + level)), active: level === proficiencyLevel })), actionPath: component.actionPath ?? "", contentStyle: this._normalizeTextStyle(component.contentStyle), headingStyle: this._normalizeTextStyle(component.headingStyle), sliderPath: safeSliderPath, showResourceSlider, imageFit: ["contain","cover"].includes(component.imageFit) ? component.imageFit : "contain", imagePosition: ["center","top","bottom","left","right"].includes(component.imagePosition) ? component.imagePosition : "center", imageOpacity: Number.isFinite(Number(component.imageOpacity ?? 100)) ? clamp(Number(component.imageOpacity ?? 100), 0, 100) : 100, hasBorderRadius: component.borderRadius !== undefined && component.borderRadius !== null, hasOpacity: component.opacity !== undefined && component.opacity !== null, safeLink: isSafeLink(value) ? String(value).trim() : "", headingLabel, showCardHeading: !!headingLabel && component.showLabel !== false && !["token", "sheet-resource", "asset-text", "asset-notes", "asset-image", "asset-link", "universal-card"].includes(component.type), fontSize: clamp(Number(component.fontSize ?? this._currentLayout?.fontSize ?? 13) || 13, 7, 48), fontFamily: component.fontFamily || this._currentLayout?.fontFamily || "Inter", labelPosition: component.labelPosition || "top-left", resourcePercent: percent, resourceColor, path: sheetResource ? currentResourcePath : bindingPath, z: Number(component.z) || 0, renderZ: (Number(component.z) || 0) * 100000 + (Number(component.stackOrder) || 0) + 1, label: component.customLabel ?? (component.type === "resource-meter" ? (component.resourceLabel || "Medidor") : def.label), kind: def.kind, format: component.format ?? "bar", value: value ?? (def.variant === "attribute" ? 0 : ""), max: max ?? "", percent, rows: clamp(Number(component.rows) || 3, 1, 20), columns: clamp(Number(component.columns) || 3, 1, 12), tableCells: component.type === "asset-table" ? Array.from({ length: clamp(Number(component.rows) || 3, 1, 20) * clamp(Number(component.columns) || 3, 1, 12) }, (_, index) => ({ index, value: component.cells?.[index] ?? "" })) : [], text: component.customLabel ?? component.text ?? def.label, path: sheetResource ? currentResourcePath : bindingPath, group: def.group, namespace: def.namespace, sheetVariant: def.variant ?? component.sheetVariant ?? "", skillRows: def.variant === "skill-group" ? (skillGroupRows ?? getNexusSkillRows(this.actor)) : [], sheetHint: component.sheetHint ?? "Configure o conteúdo no editor", sheetCode: component.sheetCode ?? "", sheetLabel: component.sheetLabel ?? component.sheetCode ?? "", sheetIcon: component.sheetIcon ?? "", sheetContent1: component.sheetContent1 ?? component.sheetLabel ?? component.sheetCode ?? "PV", sheetContent2: component.sheetContent2 ?? component.sheetIcon ?? ({ PV: "❤️", PM: "💧", PE: "⚡" })[String(component.sheetCode ?? component.sheetContent1 ?? "PV").toUpperCase()] ?? "✦", updateSource: component.updateSource !== false, showLabel: component.showLabel !== false, sheetContent1IsImage: isImageSource(component.sheetContent1), sheetContent2IsImage: isImageSource(component.sheetContent2), sheetColor: component.sheetColor ?? ({ PV: "#d94b4b", PM: "#3979d8", PE: "#39a86b" })[String(component.sheetCode ?? component.sheetContent1 ?? "PV").toUpperCase()] ?? "#d94b4b", sheetTrackColor: component.sheetTrackColor ?? "#080d14", sheetOrientation: component.sheetOrientation === "vertical" ? "vertical" : "horizontal", tokenImage: String(component.tokenImage ?? ""), tokenImageVideo: isVideoSource(getTokenImageSource(this.actor, component, bindingPath ? resolveNexusBinding(this.actor, bindingPath).value : "")), tokenFrameSource: component.tokenFrameSource ?? "", tokenFrameVideo: isVideoSource(component.tokenFrameSource), tokenFrameMode: component.tokenFrameMode === "media" ? "media" : "solid", tokenFrameColor: component.tokenFrameColor ?? "#78b7e8", tokenFrameWidth: clamp(Number(component.tokenFrameWidth ?? 3), 0, 16), tokenShape: component.tokenShape ?? "circle", tokenOverlay: component.tokenOverlay ?? "", tokenBackgroundColor: component.tokenBackgroundColor ?? "#202e3e", previewCurrent: Number(component.previewCurrent ?? 32), previewMax: Number(component.previewMax ?? 40), previewPercent: clamp(Number(component.previewCurrent ?? 32) / Math.max(1, Number(component.previewMax ?? 40)) * 100, 0, 100) };
+    return { ...component, ...this._representationContext(component), universalCard, sheetResourceLabel, sheetResourceIcon, hasClickInteraction, hasKeyboardInteraction: hasKeyboard, isInteractive: hasClickInteraction || hasKeyboard, actionType, showProficiencyStages, skillKey: proficiencySkill?.key ?? "", skillName: proficiencySkill?.name ?? "Perícia", isSkillProficient: !!skillProficiency?.proficient, isSkillDeficient: (skillProficiency?.proficientLevel ?? 0) < 0, hasProficiencyTarget: !!proficiencySkill, proficiencyLevel, skillProficiencyLevel: skillProficiency?.proficientLevel ?? 0, skillProficiencyLabel: "Proficiência " + ((skillProficiency?.proficientLevel ?? 0) > 0 ? "+" : "") + (skillProficiency?.proficientLevel ?? 0), proficiencyIcon, proficiencyStages: proficiencyLabels.map((label, level) => ({ level, label: String(label || ("Nível " + level)), active: level === proficiencyLevel })), actionPath: component.actionPath ?? "", ...basePresentation, sliderPath: safeSliderPath, showResourceSlider, ...visualPresentation, safeLink: isSafeLink(value) ? String(value).trim() : "", headingLabel, showCardHeading: !!headingLabel && component.showLabel !== false && !["token", "sheet-resource", "asset-text", "asset-notes", "asset-image", "asset-link", "universal-card"].includes(component.type),  resourcePercent: percent, resourceColor, path: sheetResource ? currentResourcePath : bindingPath,  label: component.customLabel ?? (component.type === "resource-meter" ? (component.resourceLabel || "Medidor") : def.label), kind: def.kind, format: component.format ?? "bar", value: value ?? (def.variant === "attribute" ? 0 : ""), max: max ?? "", percent,  text: component.customLabel ?? component.text ?? def.label, path: sheetResource ? currentResourcePath : bindingPath, group: def.group, namespace: def.namespace, sheetVariant: def.variant ?? component.sheetVariant ?? "", skillRows: def.variant === "skill-group" ? (skillGroupRows ?? getNexusSkillRows(this.actor)) : [], sheetHint: component.sheetHint ?? "Configure o conteúdo no editor", sheetCode: component.sheetCode ?? "", sheetLabel: component.sheetLabel ?? component.sheetCode ?? "", sheetIcon: component.sheetIcon ?? "", sheetContent1: component.sheetContent1 ?? component.sheetLabel ?? component.sheetCode ?? "PV", sheetContent2: component.sheetContent2 ?? component.sheetIcon ?? ({ PV: "❤️", PM: "💧", PE: "⚡" })[String(component.sheetCode ?? component.sheetContent1 ?? "PV").toUpperCase()] ?? "✦", updateSource: component.updateSource !== false, showLabel: component.showLabel !== false, sheetContent1IsImage: isImageSource(component.sheetContent1), sheetContent2IsImage: isImageSource(component.sheetContent2), sheetColor: component.sheetColor ?? ({ PV: "#d94b4b", PM: "#3979d8", PE: "#39a86b" })[String(component.sheetCode ?? component.sheetContent1 ?? "PV").toUpperCase()] ?? "#d94b4b", sheetTrackColor: component.sheetTrackColor ?? "#080d14", sheetOrientation: component.sheetOrientation === "vertical" ? "vertical" : "horizontal", tokenImage: String(component.tokenImage ?? ""), tokenImageVideo: isVideoSource(getTokenImageSource(this.actor, component, bindingPath ? resolveNexusBinding(this.actor, bindingPath).value : "")), tokenFrameSource: component.tokenFrameSource ?? "", tokenFrameVideo: isVideoSource(component.tokenFrameSource), tokenFrameMode: component.tokenFrameMode === "media" ? "media" : "solid", tokenFrameColor: component.tokenFrameColor ?? "#78b7e8",  tokenShape: component.tokenShape ?? "circle", tokenOverlay: component.tokenOverlay ?? "", tokenBackgroundColor: component.tokenBackgroundColor ?? "#202e3e",  };
   }
 
   async _onRender(context, options) {
@@ -3449,12 +3350,12 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._nexusFloatingGeneration = floatingGeneration;
     const app = root.closest(".application, .window-app, .app") || root;
     document.querySelector(`[data-nexus-floating-for="${this.id}"]`)?.remove();
-    const leftRail = root.querySelector(".nexus-appearance-rail");
     const sourceDrawer = root.querySelector(".nexus-appearance-drawer");
     const tabs = root.querySelector(".nexus-layout-tabs");
     const panelKeys = SHEET_TOOL_PANEL_KEYS;
     const panelTitles = SHEET_TOOL_PANEL_TITLES;
     const panelSizes = SHEET_TOOL_PANEL_SIZES;
+    const toolMarkup = SHEET_TOOL_NAVIGATION.map(item => `<button type="button" class="nexus-floating-tool" data-floating-tool="${item.key}" ${item.panelKey ? `data-sheet-tool-panel="${item.panelKey}"` : "data-sheet-tool-library"} title="${item.title}" aria-label="${item.title}"><i class="${item.icon}" aria-hidden="true"></i></button>`).join("");
     this._openAppearancePanels ??= new Set();
     this._nexusPanelWindows ??= new Map();
     this._nexusPanelOpenPromises ??= new Map();
@@ -3464,11 +3365,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     portal.dataset.nexusFloatingFor = this.id;
     applyScopedTheme(portal, this._currentLayout ?? DEFAULT_LAYOUT);
     portal.innerHTML = `
-      <div class="nexus-floating-left" aria-label="Ferramentas da ficha">
-        <div class="nexus-floating-left-rail">
-          ${SHEET_TOOL_RAIL_MARKUP}
-        </div>
-      </div>
+      <div class="nexus-floating-tools" aria-label="Ferramentas de edição" hidden>${toolMarkup}</div>
       <div class="nexus-floating-right" aria-label="Navegação de páginas">
         <div class="nexus-floating-library"></div>
         <div class="nexus-floating-tabs"></div>
@@ -3499,7 +3396,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
       });
     }));
     sourceDrawer?.remove();
-    leftRail?.remove();
     const floatingTabs = portal.querySelector(".nexus-floating-tabs");
     if (tabs) floatingTabs?.append(tabs);
     root.querySelector(".nexus-layout-tabs-source")?.remove();
@@ -3526,24 +3422,24 @@ export class NexusActorSheet extends NexusActorSheetBase {
     root.querySelector(".nexus-sidebar-right")?.remove();
     root.querySelector(".nexus-workspace")?.classList.add("nexus-workspace-clean");
 
-    const left = portal.querySelector(".nexus-floating-left");
+    const tools = portal.querySelector(".nexus-floating-tools");
     const right = portal.querySelector(".nexus-floating-right");
     const setActivePanel = key => {
       const activeKey = key && this._nexusPanelWindows.has(key) ? key : null;
       this._activePanelWindowKey = activeKey;
       this._interactionState?.setActivePanel(activeKey);
       this._openFloatingPanel = requestPanel;
-      portal.querySelectorAll("[data-floating-panel]").forEach(button => {
-        button.classList.toggle("active", button.dataset.floatingPanel === activeKey);
-      });
       for (const [panelKey, instance] of this._nexusPanelWindows) {
         instance.element?.classList.toggle("nexus-window-active", panelKey === activeKey);
       }
+      tools.querySelectorAll("[data-sheet-tool-panel]").forEach(button => {
+        button.classList.toggle("active", button.dataset.sheetToolPanel === activeKey);
+      });
     };
     const setMode = () => {
       if (this._mode) root.dataset.mode = this._mode;
       const appearance = root.dataset.mode === "appearance";
-      left.hidden = !appearance;
+      tools.hidden = !appearance;
       portal.querySelector(".nexus-floating-add").hidden = !appearance;
       if (!appearance) {
         setActivePanel(null);
@@ -3576,14 +3472,17 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const positionRails = () => {
       if (!app.isConnected || !portal.isConnected) return;
       const r = app.getBoundingClientRect();
-      const leftW = 42, rightW = 34;
-      this._appearanceRailOffsets ??= { left: { x: -51, y: 72 }, right: { x: 9, y: 72 } };
-      const lo = this._appearanceRailOffsets.left, ro = this._appearanceRailOffsets.right;
-      const lx = clamp(r.left + lo.x, 4, Math.max(4, window.innerWidth - leftW - 4));
+      const railWidth = 34;
+      this._appearanceRailOffsets ??= {};
+      this._appearanceRailOffsets.left ??= { x: -43, y: 72 };
+      this._appearanceRailOffsets.right ??= { x: 9, y: 72 };
+      const lo = this._appearanceRailOffsets.left;
+      const ro = this._appearanceRailOffsets.right;
+      const lx = clamp(r.left + lo.x, 4, Math.max(4, window.innerWidth - railWidth - 4));
       const ly = clamp(r.top + lo.y, 8, Math.max(8, window.innerHeight - 100));
-      const rx = clamp(r.right + ro.x, 4, Math.max(4, window.innerWidth - rightW - 4));
+      const rx = clamp(r.right + ro.x, 4, Math.max(4, window.innerWidth - railWidth - 4));
       const ry = clamp(r.top + ro.y, 8, Math.max(8, window.innerHeight - 100));
-      Object.assign(left.style, { position: "fixed", left: `${lx}px`, top: `${ly}px`, maxHeight: `${Math.max(160, window.innerHeight - ly - 12)}px` });
+      Object.assign(tools.style, { position: "fixed", left: `${lx}px`, top: `${ly}px`, maxHeight: `${Math.max(160, window.innerHeight - ly - 12)}px` });
       Object.assign(right.style, { position: "fixed", left: `${rx}px`, top: `${ry}px`, maxHeight: `${Math.max(160, window.innerHeight - ry - 12)}px` });
     };
     const onDocumentPointerDown = event => {
@@ -3595,7 +3494,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         syncRailFocus(false);
         return;
       }
-      const sheetWasFocused = app.contains(target) || left?.contains(target) || right?.contains(target);
+      const sheetWasFocused = app.contains(target) || tools?.contains(target) || right?.contains(target);
       setActivePanel(null);
       if (sheetWasFocused) {
         syncRailFocus(true);
@@ -3612,7 +3511,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         const panelKey = [...this._nexusPanelWindows].find(([, instance]) => instance.element === panelElement)?.[0] ?? null;
         setActivePanel(panelKey);
         syncRailFocus(false);
-      } else if (app.contains(event.target)) {
+      } else if (app.contains(event.target) || tools?.contains(event.target) || right?.contains(event.target)) {
         setActivePanel(null);
         syncRailFocus(true);
       }
@@ -3733,22 +3632,22 @@ export class NexusActorSheet extends NexusActorSheetBase {
         syncRailFocus(false);
       } else await openPanel(panelKey);
     };
-    portal.querySelectorAll("[data-floating-panel]").forEach(button => button.addEventListener("click", () => {
-      if (root.dataset.mode !== "appearance") return;
-      const key = button.dataset.floatingPanel;
-      if (key === "library") {
+    tools.querySelectorAll("[data-floating-tool]").forEach(button => button.addEventListener("click", async () => {
+      if (button.hasAttribute("data-sheet-tool-library")) {
         const openLibrary = this._openUniversalLibrary;
         if (typeof openLibrary !== "function") {
           ui.notifications?.warn?.("A Biblioteca Universal ainda não está disponível.");
           return;
         }
-        void openLibrary().catch(error => {
+        try {
+          await openLibrary.call(this);
+        } catch (error) {
           console.error("NEXUS | Falha ao abrir a Biblioteca Universal.", error);
           ui.notifications?.error?.("Não foi possível abrir a Biblioteca Universal.");
-        });
+        }
         return;
       }
-      requestPanel(key);
+      requestPanel(button.dataset.sheetToolPanel);
     }));
     root.querySelectorAll("[data-editor-open-panel]").forEach(button => button.addEventListener("click", () => {
       requestPanel(button.dataset.editorOpenPanel);
@@ -3824,9 +3723,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (ownsPanel && this._activePanelWindowKey === panelKey) {
       this._activePanelWindowKey = null;
       this._interactionState?.setActivePanel(null);
+      this._nexusFloatingPortal?.querySelectorAll("[data-sheet-tool-panel]")?.forEach(button => {
+        button.classList.remove("active");
+      });
     }
-    const floatingRoot = document.querySelector(`[data-nexus-floating-for="${this.id}"]`);
-    if (ownsPanel) floatingRoot?.querySelector(`[data-floating-panel="${panelKey}"]`)?.classList.remove("active");
     const editorPanelsStillOpen = ["component", "layers", "behavior"]
       .some(editorKey => this._nexusPanelWindows?.has(editorKey));
     if (ownsPanel && ["component", "layers", "behavior"].includes(panelKey) && !editorPanelsStillOpen && this.element?.isConnected) {
