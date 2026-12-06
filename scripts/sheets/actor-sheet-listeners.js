@@ -171,7 +171,7 @@ function createActorSheetLibraryContext(sheet) {
  */
 export function activateActorSheetListeners(sheet, html, dependencies) {
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
-  const { collectPropertyPaths, getNexusRollAliasEntries, buildPropertyPickerCatalog, renderPropertyPicker, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, getPath, getResourceValuePaths, getNativePropertyDefinitions, getAliasDefinitions, getActorAliasRawValue, getActorPropertyReadModel, getActorAliasCustomValue, safeAliasKey, clamp, isMediaSource, isVideoSource, isImageSource, getTokenImageSource, updateSheetResourcePreview } = dependencies;
+  const { COMPONENTS, isMediaSource, isVideoSource, isImageSource } = dependencies;
 
     const currentRoot = html?.[0];
     sheet._openUniversalLibrary = () => {
