@@ -1,0 +1,55 @@
+# Reconstrução funcional dos menus da ficha — NEXUS
+
+**Base:** main em 0528ba19ffe7e6b6e8d33e7c648f34ec0256cf1f
+**Branch:** refactor/sheet-menu-functional-rebuild-2026-12-06
+**Referência funcional histórica:** NEXUS 1.0.0.70 (0282e4701d14f8eb2fb34145422e45f7a89c0565)
+
+## Objetivo
+
+Reconstruir os menus e ferramentas da ficha com uma interface mais consistente e uma ligação funcional explícita entre controles, eventos, serviços e persistência. Recuperar capacidades antigas que foram removidas ou regrediram, aproveitando os serviços atuais da Biblioteca, Design System, propriedades, Canvas e Workspace.
+
+A reconstrução substitui a camada de interface e seus handlers quando necessário; não apaga indiscriminadamente os modelos, APIs, IDs, flags, layouts ou dados existentes.
+
+## Escopo funcional
+
+1. **Configurações:** grade, encaixe, tamanho da grade, guias inteligentes e dimensões configuráveis do Canvas.
+2. **Aparência:** temas atuais do Design System, perfis pessoais/da campanha, cores, tipografia e sincronização visual nas janelas.
+3. **Propriedades:** inspeção contextual, edição de dados, apresentação, dimensões, mídia, recursos, grupos e propriedades específicas por tipo.
+4. **Organização:** árvore de camadas, grupos aninhados, recolhimento, visibilidade, bloqueio, renomeação, reordenação e movimentação.
+5. **Estrutura de dados:** propriedades nativas e aliases próprios, com criação, seleção, edição, redefinição, exclusão, tipos e destinos válidos.
+6. **Comportamento:** gatilhos, condições, ações, fluxos e persistência do editor de interações.
+7. **Biblioteca Universal:** permanece uma aplicação independente. Recuperar nela as capacidades que antes estavam no painel embutido — salvar componentes/grupos/layouts, organizar, pesquisar, importar/exportar e inserir recursos — usando os serviços e modelos canônicos atuais. Não recriar um segundo catálogo legado dentro da ficha.
+
+## Referências e decisões
+
+- A versão 1.0.0.70 mantinha seis painéis embutidos e um painel próprio de Biblioteca. A partir das atualizações de Biblioteca, as operações de recursos passaram para a Biblioteca Universal.
+- A PR #153 migrou leituras antigas da ficha para o Library Store canônico, mantendo espelhos legados por compatibilidade.
+- As PRs #159/#160 introduziram o ciclo de vida Base, Compartilhado, Referência, Instância e Derivação Independente.
+- A PR #182 reconstruiu a navegação com sete acessos e seis janelas ApplicationV2 independentes; a Biblioteca continua sendo uma aplicação separada.
+- A reconstrução deve preservar a distinção entre seleção visual do Canvas, alvo do Inspector e foco da janela.
+
+## Auditoria inicial confirmada
+
+- Os controles de largura e altura do Canvas existiam na 1.0.0.70 e foram removidos do template atual.
+- O handler antigo persistia largura (800–1000) e altura (300–3000), redimensionava a janela ApplicationV2 e atualizava o Canvas.
+- O handler atual interceptava width/height, redefinia ambas as dimensões para 800 e retornava antes de persistir. É uma regressão funcional confirmada.
+- O painel antigo da Biblioteca foi removido; suas ações devem ser verificadas na aplicação Universal, não copiadas de volta para o template da ficha.
+
+## Etapas
+
+- [x] Comparar template e handlers da referência 1.0.0.70 com a versão atual.
+- [x] Identificar regressão de dimensões do Canvas.
+- [x] Restaurar controles e fluxo de dimensões com limites históricos e janela responsiva.
+- [ ] Auditar cada controle dos seis painéis contra handlers, APIs e persistência atuais.
+- [ ] Mapear operações do painel antigo da Biblioteca para a Biblioteca Universal.
+- [ ] Reconstruir e modularizar as interfaces/handlers com contratos explícitos.
+- [ ] Cobrir cada operação com testes de regressão.
+- [ ] Validar CI, pacote e cenários manuais no Foundry VTT 14.360.
+
+## Restrições
+
+- Não alterar IDs, schemas, flags, caminhos de propriedades, formatos de layout ou API pública sem migração explícita.
+- Não reintroduzir o painel legado da Biblioteca nem duplicar o Library Store.
+- Não mover regras mecânicas para a camada visual.
+- Não declarar validação funcional no Foundry com base apenas em testes estáticos.
+- Trabalhar por fatias pequenas, revisáveis e reversíveis; manter main e o manifesto estável inalterados até aprovação.
