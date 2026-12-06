@@ -1,15 +1,13 @@
-## Versão em revisão — 1.0.0.197
+## Versão em revisão — 1.0.0.198
 
-A revisão do Canvas corrige os fluxos de agrupamento, hierarquia, desagrupamento, exclusão, cópia, colagem e duplicação. Também corrige limites de redimensionamento, alinhamento inteligente, prévias de arraste e limpeza de observers.
+A versão 1.0.0.198 adiciona molduras independentes para grupos do Canvas. A moldura pode ser redimensionada sem alterar a posição ou as dimensões dos componentes internos.
 
-- A composição de grupos agora possui operação pura e testes dedicados.
-- Grupos aninhados mantêm seus vínculos ao copiar, duplicar e colar.
-- Exclusões preservam grupos com descendentes válidos.
-- Redimensionamento individual é limitado à área do Canvas e mantém a unidade dimensional de 10 px.
-- Guias inteligentes ignoram o próprio grupo dos elementos em movimento.
-- CI e validação do pacote: aguardando a execução da PR.
+- Grupos antigos mantêm limites automáticos; o modo manual é ativado somente por redimensionamento explícito.
+- Movimento de grupos principais preserva o deslocamento de molduras manuais aninhadas.
+- Alinhamento inteligente, limites do Canvas e duplicação consideram a geometria independente.
+- Não há migração de layouts nem alteração de schemas de Actor, IDs, flags ou dados mecânicos.
+- Testes unitários, contratos automatizados, CI e validação do pacote: aprovados.
 - Validação visual/funcional manual no Foundry VTT 14.360: pendente.
-- Limitação conhecida: a superfície do grupo é autoajustada aos membros; não há redimensionamento independente da moldura nesta versão.
 
 ## Versão preparada para publicação — 1.0.0.196
 

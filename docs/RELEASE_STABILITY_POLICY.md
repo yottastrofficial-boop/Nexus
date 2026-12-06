@@ -1,15 +1,12 @@
-## Revisão do Canvas — pacote planejado 1.0.0.197
+## Publicação estável — 1.0.0.198
 
-A revisão concentra-se em corrigir operações de grupo e interações geométricas sem alterar schemas, IDs existentes, flags de Actor ou formatos de layout.
+A versão 1.0.0.198 inclui molduras independentes para grupos do Canvas. O pacote preserva a geometria dos componentes internos, a compatibilidade dos layouts antigos e as relações de grupos aninhados.
 
-- system.json e manifest.json preparados para 1.0.0.197; o workflow oficial deve confirmar e publicar o asset antes da sincronização do manifesto estável.
-- Alterações de grupo são feitas por operações que preservam relações hierárquicas e evitam mutações parciais.
-- Cópia/colagem/duplicação remapeiam componentes e grupos; exclusão preserva grupos com descendentes.
-- Redimensionamento de componentes é limitado ao Canvas e mantém dimensões na unidade de 10 px.
-- Alinhamento inteligente ignora grupos que contêm elementos em movimento.
-- Limitação conhecida: a superfície do grupo é autoajustada aos membros; redimensionamento independente da superfície não está exposto.
-- CI automatizada e empacotamento: aguardando confirmação na PR.
-- Validação visual/funcional manual no Foundry VTT 14.360: pendente.
+- system.json identifica a versão 1.0.0.198 e aponta para o ZIP correspondente.
+- O manifesto estável só é atualizado pelo workflow depois que o ZIP da versão é construído e confirmado como disponível.
+- Testes unitários, contratos automatizados, CI e validação do pacote: aprovados.
+- A validação visual/funcional manual no Foundry VTT 14.360 permanece pendente.
+- Último checkpoint funcional confirmado: 1.0.0.192.
 
 ## Preparação de publicação — 1.0.0.196
 

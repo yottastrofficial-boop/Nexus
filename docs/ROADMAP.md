@@ -1,10 +1,12 @@
-## Próxima etapa — moldura independente dos grupos (em desenvolvimento)
+## NEXUS 1.0.0.198 — Molduras independentes de grupos no Canvas
 
-- Adiciona geometria manual persistente à superfície do grupo, sem escalar nem reposicionar os componentes internos ao redimensionar.
-- Grupos legados continuam com limites automáticos derivados dos membros; a geometria manual só é ativada por redimensionamento explícito.
-- O movimento do grupo desloca seus membros e a moldura manual em conjunto.
-- Alças aparecem apenas quando o grupo está explicitamente selecionado; grupos ou membros bloqueados não permitem redimensionamento.
-- Testes unitários e contratos automatizados foram adicionados. A validação de interação e persistência será manual no Foundry VTT 14.360.
+- A moldura do grupo passa a aceitar dimensões próprias, sem escalar nem reposicionar os componentes internos.
+- Grupos antigos continuam com limites automáticos até o primeiro redimensionamento explícito.
+- O movimento de um grupo desloca seus componentes, sua moldura e as molduras manuais dos subgrupos aninhados.
+- Alinhamento inteligente e limites do Canvas consideram as molduras independentes.
+- Duplicação preserva a geometria manual e desloca a moldura junto com a composição.
+- Testes unitários, contratos automatizados, CI e validação do pacote aprovados.
+- Validação visual/funcional manual no Foundry VTT 14.360: pendente.
 
 ## NEXUS 1.0.0.197 — revisão estrutural do Canvas
 

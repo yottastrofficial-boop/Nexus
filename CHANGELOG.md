@@ -9,7 +9,7 @@
 - As alças respeitam seleção explícita, bloqueios do grupo, dos ancestrais e dos componentes; também oferecem controle pelo teclado.
 - Não exige migração de layouts nem altera schemas de Actor, IDs, flags ou dados mecânicos.
 - Adiciona testes unitários e contratos automatizados para limites, persistência, preservação dos componentes e duplicação.
-- CI, validação do pacote e integridade do ZIP aprovados. A validação manual da interação, do salvamento e da reabertura no Foundry VTT 14.360 permanece pendente.
+- CI, validação do pacote e integridade do ZIP aprovados. A validação visual/funcional manual desta versão ainda está pendente no Foundry VTT 14.360.
 
 ## 1.0.0.197 — Estabilização das interações do Canvas
 
