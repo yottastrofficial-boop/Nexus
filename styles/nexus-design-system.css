@@ -1880,3 +1880,185 @@ html.nexus-design-system .nexus-library-application .nexus-library-tab-close:foc
 html.nexus-design-system .nexus-library-application .nexus-library-tab[data-library-tab-group] .nexus-library-tab-select {
   box-shadow:inset 0 -2px color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 55%,transparent);
 }
+
+
+/* Sheet workspace navigation: independent controls outside the 800px Canvas. */
+html.nexus-design-system .nexus-sheet {
+  position: relative;
+}
+html.nexus-design-system .nexus-sheet-mode-menu {
+  position: absolute;
+  z-index: 30;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  gap: 3px;
+  min-width: 176px;
+  padding: 5px;
+  border: 1px solid var(--nexus-panel-border, #40546b);
+  border-radius: 8px;
+  color: var(--nexus-panel-text, #e7edf5);
+  background: var(--nexus-menu-bg, var(--nexus-panel-bg, #182330));
+  box-shadow: 0 8px 24px rgba(0,0,0,.32);
+}
+html.nexus-design-system .nexus-sheet-mode-menu[hidden] { display: none !important; }
+html.nexus-design-system .nexus-sheet-mode-menu button {
+  justify-content: flex-start;
+  min-height: 34px;
+  border-color: transparent;
+  background: transparent;
+  text-align: left;
+}
+html.nexus-design-system .nexus-sheet-mode-menu button[aria-current="true"] {
+  border-color: var(--nexus-highlight-color, #78b7e8);
+  background: color-mix(in srgb, var(--nexus-panel-accent, #52647b) 20%, var(--nexus-panel-surface, #202e3e));
+}
+html.nexus-design-system .nexus-sheet-navigation-portal {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+html.nexus-design-system .nexus-sheet-rail {
+  position: absolute;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 44px;
+  max-height: calc(100vh - 20px);
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid color-mix(in srgb, var(--nexus-panel-border, #40546b) 82%, transparent);
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--nexus-panel-bg, #182330) 92%, transparent);
+  box-shadow: 0 5px 18px rgba(0,0,0,.24);
+  pointer-events: auto;
+  scrollbar-width: thin;
+}
+html.nexus-design-system .nexus-sheet-rail-button,
+html.nexus-design-system .nexus-sheet-rail .nexus-layout-tab {
+  display: grid;
+  place-items: center;
+  flex: 0 0 38px;
+  width: 38px;
+  min-width: 38px;
+  height: 38px;
+  min-height: 38px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--nexus-panel-border, #40546b);
+  border-radius: 7px;
+  color: var(--nexus-panel-muted, #a5b6c9);
+  background: var(--nexus-panel-surface, #202e3e);
+  font-size: 16px;
+  line-height: 1;
+}
+html.nexus-design-system .nexus-sheet-rail-button:hover,
+html.nexus-design-system .nexus-sheet-rail .nexus-layout-tab:hover {
+  border-color: var(--nexus-highlight-color, #78b7e8);
+  color: var(--nexus-panel-text, #e7edf5);
+  background: var(--nexus-panel-hover, #2a3d52);
+}
+html.nexus-design-system .nexus-sheet-rail .nexus-layout-tabs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+html.nexus-design-system .nexus-sheet-rail .nexus-layout-tab-item { width: 100%; }
+html.nexus-design-system .nexus-sheet-rail .nexus-layout-tab {
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html.nexus-design-system .nexus-sheet-rail .nexus-layout-tab.active {
+  border-color: var(--nexus-highlight-color, #78b7e8);
+  color: var(--nexus-panel-text, #e7edf5);
+  background: color-mix(in srgb, var(--nexus-panel-accent, #52647b) 22%, var(--nexus-panel-surface, #202e3e));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 24%, transparent);
+}
+html.nexus-design-system .nexus-sheet-rail .nexus-layout-tab img {
+  display: block;
+  width: 25px;
+  height: 25px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+html.nexus-design-system .nexus-sheet-rail .nexus-floating-add {
+  font-size: 22px;
+  font-weight: 400;
+}
+html.nexus-design-system .nexus-sheet-rail .nexus-floating-add[hidden] { display: none !important; }
+html.nexus-design-system .nexus-layout-context-menu {
+  position: absolute;
+  z-index: 5;
+  display: grid;
+  gap: 2px;
+  width: 228px;
+  padding: 5px;
+  border: 1px solid var(--nexus-panel-border, #40546b);
+  border-radius: 8px;
+  color: var(--nexus-panel-text, #e7edf5);
+  background: var(--nexus-menu-bg, var(--nexus-panel-bg, #182330));
+  box-shadow: 0 8px 24px rgba(0,0,0,.34);
+  pointer-events: auto;
+}
+html.nexus-design-system .nexus-layout-context-menu[hidden] { display: none !important; }
+html.nexus-design-system .nexus-layout-context-menu button {
+  justify-content: flex-start;
+  min-height: 30px;
+  border-color: transparent;
+  background: transparent;
+  text-align: left;
+  font-size: 12px;
+}
+html.nexus-design-system .nexus-layout-context-menu button:hover {
+  background: var(--nexus-panel-hover, #2a3d52);
+}
+html.nexus-design-system .nexus-layout-context-menu button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+}
+html.nexus-design-system .nexus-layout-context-menu button.is-danger {
+  color: #e6a0a0;
+}
+html.nexus-design-system .nexus-layout-context-divider {
+  height: 1px;
+  margin: 3px 2px;
+  background: var(--nexus-panel-border, #40546b);
+}
+
+/* Unified, low-saturation card treatment across sheet themes. */
+html.nexus-design-system .nexus-sheet .nexus-component {
+  border-style: var(--nexus-component-card-border-style, solid);
+  border-width: var(--nexus-component-card-border-width, 1px);
+  border-color: var(--nexus-component-border, var(--nexus-component-card-border, var(--nexus-panel-border, #40546b)));
+  border-radius: var(--nexus-component-radius, var(--nexus-component-card-radius, 7px));
+  background: var(--nexus-component-bg, var(--nexus-component-card-bg, var(--nexus-panel-card, #273443)));
+  color: var(--nexus-component-card-text, var(--nexus-panel-text, #e7edf5));
+  box-shadow: var(--nexus-component-card-shadow, 0 2px 7px rgba(0,0,0,.22));
+}
+html.nexus-design-system .nexus-sheet .nexus-component-heading {
+  border-bottom: 1px solid var(--nexus-component-heading-border, transparent);
+  background: var(--nexus-component-heading-bg, transparent);
+}
+html.nexus-design-system .nexus-sheet .nexus-group-surface {
+  border-color: var(--nexus-component-card-border, var(--nexus-panel-border, #40546b));
+  border-radius: var(--nexus-component-card-radius, 8px);
+  background: var(--nexus-component-card-bg, var(--nexus-panel-card, #273443));
+  box-shadow: var(--nexus-component-card-shadow, 0 2px 7px rgba(0,0,0,.22));
+}
+@media (max-width: 620px) {
+  html.nexus-design-system .nexus-sheet-mode-menu { right: 4px; top: 4px; }
+  html.nexus-design-system .nexus-sheet-rail { width: 40px; padding: 3px; }
+  html.nexus-design-system .nexus-sheet-rail-button,
+  html.nexus-design-system .nexus-sheet-rail .nexus-layout-tab {
+    flex-basis: 34px;
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+    min-height: 34px;
+  }
+}
