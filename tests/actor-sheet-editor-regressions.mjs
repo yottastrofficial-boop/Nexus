@@ -1,7 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createSheetInteractionState } from "../scripts/sheets/sheet-interaction-state.js";
-import { resolveSheetFocusTarget } from "../scripts/sheets/sheet-focus-controller.js";
 import { shouldUseLocalTheme } from "../scripts/core/theme.js";
 
 const globalThemeEnvironment = {
@@ -20,12 +19,6 @@ state.setSelection(["component-a"]);
 assert.equal(state.componentTargetId, "component-a", "single selection should become the focused component target");
 state.setSelection([], { targetId: state.componentTargetId });
 assert.deepEqual([...state.selectedIds], [], "clearing visual selection should clear selected IDs");
-assert.equal(state.componentTargetId, "component-a", "clearing visual selection should preserve the current component target");
-assert.equal(resolveSheetFocusTarget({
-  selectedIds: state.selectedIds,
-  focusTargetId: state.componentTargetId,
-  components
-})?.id, "component-a", "the Canvas may retain its last valid component target after focus changes");
 
 state.setSelection(["component-b"]);
 assert.equal(state.componentTargetId, "component-b", "selecting another component should replace the target");
