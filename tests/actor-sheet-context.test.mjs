@@ -167,6 +167,22 @@ const collapsedView = buildActorSheetCanvasViewModels({
 });
 assert.deepEqual(collapsedView.layers.map(layer => layer.id), ["root", "c"]);
 assert.equal(collapsedView.layers[0].collapsed, true);
+const nestedCollapsedView = buildActorSheetCanvasViewModels({
+  actor,
+  components: canvasComponents,
+  hierarchy,
+  collapsedGroupIds: new Set(["child"]),
+  componentDefinitions: {
+    text: { label: "Texto" },
+    skillGroup: { label: "Perícias", variant: "skill-group" },
+    "asset-image": { label: "Imagem" }
+  },
+  isImageSource: value => /^https:/\//.test(String(value ?? "")),
+  getSkillRows: () => ["perícia"],
+  createComponentContext
+});
+assert.deepEqual(nestedCollapsedView.layers.map(layer => layer.id), ["root", "a", "child", "c"],
+  "expanding a parent must preserve the collapsed state of its nested groups");
 assert.deepEqual(canvasGroups.map(group => group.componentIds), [["a"], ["b"]]);
 assert.deepEqual(canvasComponents.map(component => component.id), ["a", "b", "c"]);
 
