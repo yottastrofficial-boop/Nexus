@@ -1,3 +1,15 @@
+## 1.0.0.199 — Workspace modular e navegação de layouts da ficha
+
+- Reorganiza a ficha em torno de um Canvas central sem controles de navegação sobre os componentes.
+- Adiciona trilho esquerdo para Biblioteca Universal, Camadas e Configurações, com painel lateral próprio.
+- Adiciona trilho direito para alternar entre layouts independentes.
+- Permite criar layouts e usar o menu contextual para renomear, alterar ícone, editar propriedades, duplicar e excluir layouts; o layout Principal é protegido.
+- A duplicação regenera IDs de layout, componentes e grupos e remapeia relações internas conhecidas.
+- Remove a antiga área independente de Aparência; tema, cores e tipografia passam a integrar Configurações/Design System.
+- Preserva o formato persistido de layouts, componentes e grupos e as interações centrais do Canvas.
+- Testes automatizados e validação do pacote desta versão: aguardando nova execução de CI após atualização documental.
+- Validação visual/funcional manual no Foundry VTT 14.360: pendente.
+
 ## 1.0.0.198 — Molduras independentes de grupos no Canvas
 
 - Adiciona geometria manual persistente para a moldura dos grupos, com oito alças de redimensionamento.
