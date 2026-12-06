@@ -1,6 +1,6 @@
 /*
  * NEXUS Design System — global structural layer.
- * Loaded last so generic Foundry/NEXUS controls inherit the active NEXUS tokens.
+ * Loaded after legacy and Library styles; the panel presentation layer follows it.
  * This styles presentation only; native Foundry placement, handlers and document behavior remain intact.
  */
 
