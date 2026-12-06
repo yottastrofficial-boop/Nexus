@@ -685,6 +685,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         const collapsed=sheet._collapsedLayerGroups.has(id), depth=Number(folder?.dataset.layerDepth)||0;
         const icon=event.currentTarget.querySelector("[data-layer-disclosure]");
         if(icon)icon.textContent=collapsed?"▸":"▾";
+        event.currentTarget.setAttribute("aria-expanded", String(!collapsed));
         let next=folder?.nextElementSibling;
         while(next){
           const nextDepth=Number(next.dataset.layerDepth)||0;
