@@ -1,6 +1,6 @@
 import { updateCanvasConnectedCorners, observeCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { buildGroupHierarchy } from "../core/group-hierarchy.js";
-import { getCanvasGroupFrame } from "../core/canvas-geometry.js";
+import { getCanvasGroupFrame, getCanvasGroupPadding } from "../core/canvas-geometry.js";
 
 const readDimension = (value, fallback = 0) => { const parsed = Number.parseFloat(value); return Number.isFinite(parsed) ? parsed : fallback; };
 const getElementRect = element => ({ x: readDimension(element.style.left), y: readDimension(element.style.top), w: readDimension(element.style.width, element.offsetWidth), h: readDimension(element.style.height, element.offsetHeight) });
@@ -38,7 +38,7 @@ export function renderCanvasGroups(sheet, root) {
     const ids = hierarchy.descendants.get(String(group.id)) ?? [];
     const members = ids.map(id => elementById.get(String(id))).filter(element => element && !element.hidden);
     if (!members.length) continue;
-    const frame = getCanvasGroupFrame(group, members.map(getElementRect), 8);
+    const frame = getCanvasGroupFrame(group, members.map(getElementRect), getCanvasGroupPadding(group));
     if (!frame) continue;
     Object.assign(group, frame);
     const surface = document.createElement("div");

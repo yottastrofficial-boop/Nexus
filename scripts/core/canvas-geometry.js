@@ -82,7 +82,7 @@ export function getCanvasComponentDimensions(type, componentTypes = {}) {
     const numeric = Number(value);
     return Number.isFinite(numeric) && numeric > 0 ? numeric : 100;
   };
-  return { w: dimension(definition.w), h: dimension(definition.h) };
+  return { w: Math.max(70, dimension(definition.w)), h: Math.max(60, dimension(definition.h)) };
 }
 
 /** Center a component on the pointer, then apply the same snap/clamp rules for preview and drop. */
@@ -91,7 +91,7 @@ export function getCanvasDropRect(point = {}, layout = {}, definition = {}) {
     const numeric = Number(value);
     return Number.isFinite(numeric) && numeric > 0 ? numeric : 100;
   };
-  const w = dimension(definition.w), h = dimension(definition.h);
+  const w = Math.max(70, dimension(definition.w)), h = Math.max(60, dimension(definition.h));
   const positive = (value, fallback) => {
     const numeric = Number(value);
     return Number.isFinite(numeric) && numeric > 0 ? numeric : fallback;
@@ -153,4 +153,52 @@ export function resizeCanvasGroupFrame(start, direction, dx, dy, content, layout
   if (direction.includes("n")) top += dy; if (direction.includes("s")) bottom += dy;
   if (snap) { if (direction.includes("w")) left = Math.round(left / grid) * grid; if (direction.includes("e")) right = Math.round(right / grid) * grid; if (direction.includes("n")) top = Math.round(top / grid) * grid; if (direction.includes("s")) bottom = Math.round(bottom / grid) * grid; }
   return constrainCanvasGroupFrame({ x: left, y: top, w: right - left, h: bottom - top }, start, direction, content, layout, padding);
+}
+
+/** Component resize geometry mirrors the Canvas CSS minimum dimensions. */
+export function constrainCanvasComponentRect(box = {}, start = {}, direction = "se", layout = {}, minWidth = 70, minHeight = 60) {
+  const width = Math.max(1, Number(layout.width) || 800), height = Math.max(1, Number(layout.height) || 800);
+  const startLeft = Number(start.x) || 0, startTop = Number(start.y) || 0;
+  const startRight = startLeft + Math.max(1, Number(start.w) || minWidth);
+  const startBottom = startTop + Math.max(1, Number(start.h) || minHeight);
+  let left = Number(box.x) || 0, top = Number(box.y) || 0;
+  let right = left + Math.max(1, Number(box.w) || minWidth), bottom = top + Math.max(1, Number(box.h) || minHeight);
+  const minW = Math.min(width, Math.max(1, minWidth)), minH = Math.min(height, Math.max(1, minHeight));
+  if (direction.includes("w")) right = startRight;
+  else if (direction.includes("e")) left = startLeft;
+  else { left = startLeft; right = startRight; }
+  if (direction.includes("n")) bottom = startBottom;
+  else if (direction.includes("s")) top = startTop;
+  else { top = startTop; bottom = startBottom; }
+  if (right - left < minW) { if (direction.includes("w")) left = right - minW; else right = left + minW; }
+  if (bottom - top < minH) { if (direction.includes("n")) top = bottom - minH; else bottom = top + minH; }
+  if (left < 0) left = 0;
+  if (top < 0) top = 0;
+  if (right > width) right = width;
+  if (bottom > height) bottom = height;
+  if (right - left < minW) { if (direction.includes("w")) left = Math.max(0, right - minW); else right = Math.min(width, left + minW); }
+  if (bottom - top < minH) { if (direction.includes("n")) top = Math.max(0, bottom - minH); else bottom = Math.min(height, top + minH); }
+  return { x: Math.round(left), y: Math.round(top), w: Math.max(1, Math.round(right - left)), h: Math.max(1, Math.round(bottom - top)) };
+}
+
+/** Applies grid snapping to only the moving edges, preserving the opposite anchor. */
+export function resizeCanvasComponentRect(start, direction, dx, dy, layout = {}, snap = false, minWidth = 70, minHeight = 60) {
+  const grid = Math.max(1, Number(layout.grid) || 20);
+  let left = Number(start.x) || 0, top = Number(start.y) || 0;
+  let right = left + Math.max(1, Number(start.w) || minWidth), bottom = top + Math.max(1, Number(start.h) || minHeight);
+  if (direction.includes("w")) left += dx;
+  if (direction.includes("e")) right += dx;
+  if (direction.includes("n")) top += dy;
+  if (direction.includes("s")) bottom += dy;
+  if (snap) {
+    if (direction.includes("w")) left = Math.round(left / grid) * grid;
+    if (direction.includes("e")) right = Math.round(right / grid) * grid;
+    if (direction.includes("n")) top = Math.round(top / grid) * grid;
+    if (direction.includes("s")) bottom = Math.round(bottom / grid) * grid;
+  }
+  return constrainCanvasComponentRect({ x: left, y: top, w: right - left, h: bottom - top }, start, direction, layout, minWidth, minHeight);
+}
+
+export function getCanvasGroupPadding(group = {}) {
+  return group.kind === "section" || group.showHeader === true ? 28 : 8;
 }

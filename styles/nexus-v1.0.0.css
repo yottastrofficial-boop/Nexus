@@ -29,7 +29,7 @@
 .nexus-canvas-scroll { width:100%; height:100%; overflow:auto; padding:18px; scrollbar-color:var(--nexus-scroll-thumb,var(--nexus-accent-color,#52647b)) var(--nexus-scroll-bg,#19212b); scrollbar-width:thin; }
 .nexus-canvas { position:relative; flex:none; margin:0 auto; border:1px solid #39485b; border-radius:8px; background-color:#171f2a; background-image:radial-gradient(#39485b .8px,transparent .8px); background-size:var(--nexus-grid-size,20px) var(--nexus-grid-size,20px); overflow:visible; touch-action:none; }
 .nexus-canvas[data-grid="false"] { background-image:none; }
-.nexus-component { position:absolute; display:flex; min-width:70px; min-height:52px; border:1px solid #52647b; border-radius:7px; background:#273443; color:#e5edf6; box-shadow:0 2px 8px #0003; user-select:none; }
+.nexus-component { position:absolute; display:flex; min-width:70px; min-height:60px; border:1px solid #52647b; border-radius:7px; background:#273443; color:#e5edf6; box-shadow:0 2px 8px #0003; user-select:none; }
 .nexus-component-content { display:flex; flex-direction:column; justify-content:center; width:100%; min-width:0; min-height:0; padding:8px 10px; overflow:auto; }
 .nexus-component-label { flex:0 0 auto; margin-bottom:6px; color:#9fb1c7; font-size:10px; font-weight:750; letter-spacing:.08em; text-transform:uppercase; }
 .nexus-component input { min-width:0; width:100%; padding:4px 6px; border:1px solid #4c6079; border-radius:4px; color:#f0f4f8; background:#17222f; }

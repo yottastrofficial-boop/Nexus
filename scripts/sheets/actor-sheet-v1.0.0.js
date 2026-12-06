@@ -775,8 +775,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const d = COMPONENTS[c.type] ?? { w: 100, h: 100 };
       // Tamanhos são normalizados em unidades de 10 px; posições continuam
       // respeitando o snap configurável do Canvas.
-      c.w = clamp(normalizeNexusComponentDimension(Number(c.w) || d.w, d.w), 20, layout.width);
-      c.h = clamp(normalizeNexusComponentDimension(Number(c.h) || d.h, d.h), 20, layout.height);
+      c.w = clamp(normalizeNexusComponentDimension(Number(c.w) || d.w, d.w), 70, layout.width);
+      c.h = clamp(normalizeNexusComponentDimension(Number(c.h) || d.h, d.h), 60, layout.height);
       if (!COMPONENTS[c.type]) continue;
       // Tokens antigos que apontavam para Actor.img passam a consumir a propriedade
       // própria do prototype token; a imagem personalizada continua sendo um override.

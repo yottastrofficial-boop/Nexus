@@ -1,5 +1,5 @@
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
-import { findBestAlignmentMatch, getCanvasDropRect, getCanvasGroupFrame, resizeCanvasGroupFrame, constrainCanvasGroupFrame } from "../core/canvas-geometry.js";
+import { findBestAlignmentMatch, getCanvasDropRect, getCanvasGroupFrame, resizeCanvasGroupFrame, constrainCanvasGroupFrame, resizeCanvasComponentRect, constrainCanvasComponentRect, getCanvasGroupPadding } from "../core/canvas-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { buildGroupHierarchy } from "../core/group-hierarchy.js";
 import { createListenerScope } from "../core/listener-scope.js";
@@ -37,7 +37,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     const componentElements = [...canvas.querySelectorAll(".nexus-component")];
     const elements = () => componentElements;
     const rectOf = el => ({ x: parseFloat(el.style.left)||0, y: parseFloat(el.style.top)||0, w: parseFloat(el.style.width)||el.offsetWidth, h: parseFloat(el.style.height)||el.offsetHeight });
-    const clampBox = (b,l) => { b.x=Math.round(b.x); b.y=Math.round(b.y); b.w=Math.round(Math.max(20,Math.min(b.w,l.width-b.x))); b.h=Math.round(Math.max(20,Math.min(b.h,l.height-b.y))); b.x=Math.round(clamp(b.x,0,l.width-b.w)); b.y=Math.round(clamp(b.y,0,l.height-b.h)); return b; };
+    const clampBox = (b,l) => { b.x=Math.round(b.x); b.y=Math.round(b.y); b.w=Math.round(Math.max(70,Math.min(b.w,l.width-b.x))); b.h=Math.round(Math.max(60,Math.min(b.h,l.height-b.y))); b.x=Math.round(clamp(b.x,0,l.width-b.w)); b.y=Math.round(clamp(b.y,0,l.height-b.h)); return b; };
     const clearGuides = () => { if (guides) guides.replaceChildren(); };
     const drawGuides = lines => {
       if (!guides) return;
@@ -163,7 +163,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       for (const group of (sheet._activeGroups ?? [])) {
         const members = (membersByGroupId.get(String(group.id)) ?? []).filter(element => !element.hidden);
         if (!members.length) continue;
-        const frame = getCanvasGroupFrame(group, members.map(rectOf), 8);
+        const frame = getCanvasGroupFrame(group, members.map(rectOf), getCanvasGroupPadding(group));
         if (!frame) continue;
         Object.assign(group, frame);
         const surface = groupSurfacesById.get(String(group.id));
@@ -370,7 +370,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       setSelection(groupMembers.map(element => element.dataset.id));
       const starts = groupMembers.map(el => ({ el, ...rectOf(el) }));
       if (!starts.length) return false;
-      const bounds = getCanvasGroupFrame(group, starts.map(item => ({ x: item.x, y: item.y, w: item.w, h: item.h })), 8);
+      const bounds = getCanvasGroupFrame(group, starts.map(item => ({ x: item.x, y: item.y, w: item.w, h: item.h })), getCanvasGroupPadding(group));
       if (!bounds) return false;
       group.frame ??= { ...bounds };
       gesture = { type: "group-move", start: p, starts, group, groupStart: bounds, groupFrameStart: { ...bounds }, pointerId: event.pointerId, historyCaptured: false, moved: false };
@@ -389,7 +389,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }
       const groupMembers = membersByGroupId.get(String(group.id)) ?? [];
       if (group.locked || hasLockedDescendantGroup(group.id) || !groupMembers.length || groupMembers.some(element => element.classList.contains("is-locked"))) return false;
-      const frame = getCanvasGroupFrame(group, groupMembers.map(rectOf), 8);
+      const frame = getCanvasGroupFrame(group, groupMembers.map(rectOf), getCanvasGroupPadding(group));
       if (!frame) return false;
       group.frame ??= { ...frame };
       sheet._selectedGroupId = group.id;
@@ -535,10 +535,10 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         }), { x: Infinity, y: Infinity, right: -Infinity, bottom: -Infinity });
         contentBounds.w = contentBounds.right - contentBounds.x;
         contentBounds.h = contentBounds.bottom - contentBounds.y;
-        let box = resizeCanvasGroupFrame(gesture.groupStart, direction, dx, dy, contentBounds, l, l.snap, 8);
+        let box = resizeCanvasGroupFrame(gesture.groupStart, direction, dx, dy, contentBounds, l, l.snap, getCanvasGroupPadding(group));
         if (l.smart) {
           box = alignResize(box, targets, direction);
-          box = constrainCanvasGroupFrame(box, gesture.groupStart, direction, contentBounds, l, 8);
+          box = constrainCanvasGroupFrame(box, gesture.groupStart, direction, contentBounds, l, getCanvasGroupPadding(group));
         }
         group.frame = { x: box.x, y: box.y, w: box.w, h: box.h };
         Object.assign(group, group.frame);
@@ -549,16 +549,9 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         sizeReadout.style.left = `${clamp(box.x + box.w - 180, 4, l.width - 184)}px`;
         sizeReadout.style.top = `${Math.max(4, box.y - 34)}px`;
       }else{
-        const s=gesture.starts[0],d=gesture.direction;let box={x:s.x,y:s.y,w:s.w,h:s.h};
-        if(d.includes("e"))box.w=s.w+dx;if(d.includes("s"))box.h=s.h+dy;
-        if(d.includes("w")){box.x=s.x+dx;box.w=s.w-dx;}if(d.includes("n")){box.y=s.y+dy;box.h=s.h-dy;}
-        box.w=Math.max(20,box.w);box.h=Math.max(20,box.h);
-        if(l.snap){if(d.includes("w"))box.x=Math.round(box.x/l.grid)*l.grid;if(d.includes("n"))box.y=Math.round(box.y/l.grid)*l.grid;if(d.includes("e"))box.w=Math.round((box.x+box.w)/l.grid)*l.grid-box.x;if(d.includes("s"))box.h=Math.round((box.y+box.h)/l.grid)*l.grid-box.y;}
-        if(l.smart){
-          box=alignResize(box,targets,d);
-        }
-        box=clampBox(box,l);
-        box = { x: Math.round(box.x), y: Math.round(box.y), w: Math.round(box.w), h: Math.round(box.h) };
+        const s=gesture.starts[0],d=gesture.direction;
+        let box=resizeCanvasComponentRect({x:s.x,y:s.y,w:s.w,h:s.h},d,dx,dy,l,l.snap,70,60);
+        if(l.smart){box=alignResize(box,targets,d);box=constrainCanvasComponentRect(box,s,d,l,70,60);}
         box=clampBox(box,l);
         Object.assign(s.el.style,{left:`${box.x}px`,top:`${box.y}px`,width:`${box.w}px`,height:`${box.h}px`});
         sizeReadout.textContent = `Tamanho: ${box.w} × ${box.h} px`; sizeReadout.hidden = false;
@@ -587,7 +580,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       canvas.style.removeProperty("cursor");
     };
     listen(canvas,"pointerleave", clearInteractionCursor);
-    const finish=async(event)=>{if (gesture?.pointerId != null && event?.pointerId != null && event.pointerId !== gesture.pointerId) return; if (gesture && pointerMoveFrame) { cancelAnimationFrame(pointerMoveFrame); pointerMoveFrame = 0; const latest = latestPointerMove; latestPointerMove = null; const finalMove = latest?.pointerId === gesture.pointerId ? latest : (["pointerup", "pointercancel"].includes(event?.type) && event.pointerId === gesture.pointerId ? event : null); if (finalMove) processPointerMove(finalMove); } if(event?.pointerId != null && canvas.hasPointerCapture?.(event.pointerId)) { try { canvas.releasePointerCapture(event.pointerId); } catch(_error) {} } clearInteractionCursor(); if(!gesture){sheet._nexusInteractionActive=false;delete canvas.dataset.nexusGestureActive;return;}if(gesture.type==="marquee")selectionBox.hidden=true; sheet._suppressComponentClickUntil = gesture.moved ? performance.now() + 260 : 0;if(gesture.group && (gesture.type==="group-move" || gesture.type==="group-resize")){const frame=getCanvasGroupFrame(gesture.group,gesture.starts.map(item=>rectOf(item.el)),8);if(frame){gesture.group.frame={...frame};Object.assign(gesture.group,frame);}}const shouldSave = gesture.moved && gesture.type !== "marquee"; const touchedIds = shouldSave && gesture.type !== "group-resize" ? gesture.starts.map(item => item.el.dataset.id) : []; gesture=null;sheet._nexusInteractionActive=false;delete canvas.dataset.nexusGestureActive;sizeReadout.hidden=true;clearGuides();renderGroups();scheduleConnectedCorners();if(shouldSave){await saveAfterGesture(touchedIds);sheet._refreshBoundComponents?.();}};
+    const finish=async(event)=>{if (gesture?.pointerId != null && event?.pointerId != null && event.pointerId !== gesture.pointerId) return; if (gesture && pointerMoveFrame) { cancelAnimationFrame(pointerMoveFrame); pointerMoveFrame = 0; const latest = latestPointerMove; latestPointerMove = null; const finalMove = latest?.pointerId === gesture.pointerId ? latest : (["pointerup", "pointercancel"].includes(event?.type) && event.pointerId === gesture.pointerId ? event : null); if (finalMove) processPointerMove(finalMove); } if(event?.pointerId != null && canvas.hasPointerCapture?.(event.pointerId)) { try { canvas.releasePointerCapture(event.pointerId); } catch(_error) {} } clearInteractionCursor(); if(!gesture){sheet._nexusInteractionActive=false;delete canvas.dataset.nexusGestureActive;return;}if(gesture.type==="marquee")selectionBox.hidden=true; sheet._suppressComponentClickUntil = gesture.moved ? performance.now() + 260 : 0;if(gesture.group && (gesture.type==="group-move" || gesture.type==="group-resize")){const frame=getCanvasGroupFrame(gesture.group,gesture.starts.map(item=>rectOf(item.el)),getCanvasGroupPadding(gesture.group));if(frame){gesture.group.frame={...frame};Object.assign(gesture.group,frame);}}const shouldSave = gesture.moved && gesture.type !== "marquee"; const touchedIds = shouldSave && gesture.type !== "group-resize" ? gesture.starts.map(item => item.el.dataset.id) : []; gesture=null;sheet._nexusInteractionActive=false;delete canvas.dataset.nexusGestureActive;sizeReadout.hidden=true;clearGuides();renderGroups();scheduleConnectedCorners();if(shouldSave){await saveAfterGesture(touchedIds);sheet._refreshBoundComponents?.();}};
     listen(canvas,"pointerup",finish);listen(canvas,"pointercancel",finish);listen(canvas,"lostpointercapture",event => { if (gesture && event.pointerId === gesture.pointerId) void finish(event); });
     const restoreCanvasKeyboardFocus = () => {
       if (!sheet._nexusCanvasKeyboardFocus) return;
