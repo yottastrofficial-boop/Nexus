@@ -16,11 +16,6 @@ export function normalizeSheetCanvasDimensions(layout = {}, key, rawValue) {
   return Object.freeze({ width, height });
 }
 
-/** Normalize dimensions already stored on a layout without resetting valid values. */
-export function normalizeSheetCanvasLayoutDimensions(layout = {}) {
-  return normalizeSheetCanvasDimensions(layout, "width", layout.width);
-}
-
 /**
  * Fit the outer sheet window around the configured Canvas while respecting
  * the current viewport. The Canvas keeps its own persisted dimensions.
