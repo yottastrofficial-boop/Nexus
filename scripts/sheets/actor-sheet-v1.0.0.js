@@ -13,7 +13,7 @@ import { buildActorSheetAliasViewModels, buildActorSheetNativePropertyViewModels
 import { SHEET_TOOL_PANEL_KEYS, SHEET_TOOL_PANEL_TITLES, SHEET_TOOL_PANEL_SIZES } from "./sheet-tool-registry.js";
 import { SHEET_TOOL_NAVIGATION } from "./sheet-tool-navigation.js";
 import { createSheetRenderLifecycle } from "./sheet-render-lifecycle.js";
-import { normalizeSheetCanvasDimensions, getSheetWindowDimensions } from "./sheet-layout-settings.js";
+import { normalizeSheetCanvasDimensions, normalizeSheetCanvasLayoutDimensions, getSheetWindowDimensions } from "./sheet-layout-settings.js";
 import { installCanvasFit } from "./canvas-fit.js";
 import { buildPropertyPickerCatalog } from "../core/property-catalog.js";
 import { renderPropertyPicker } from "./property-picker-view.js";
@@ -735,9 +735,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   _normalizeLayout(layout) {
-    // Canvas geometry is fixed across every saved layout.
-    layout.width = 800;
-    layout.height = 800;
+    // Preserve configured Canvas dimensions while enforcing their supported ranges.
+    Object.assign(layout, normalizeSheetCanvasLayoutDimensions(layout));
     layout.gridSize = clamp(normalizeNexusComponentDimension(Number(layout.gridSize) || 20, 20), 10, 100);
     layout.gridEnabled ??= true; layout.snapEnabled ??= true; layout.guidesEnabled ??= true;
     layout.fontSize ??= 13; layout.secondaryFontSize ??= 11; layout.valueFontSize ??= 20;
