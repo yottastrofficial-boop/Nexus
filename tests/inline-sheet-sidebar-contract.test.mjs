@@ -36,8 +36,8 @@ test("editor panels remain independent behind the rebuilt horizontal Workspace t
   assert.match(template, /class="nexus-panel-source" hidden aria-hidden="true"/);
   assert.match(template, /class="nexus-layer-row[\s\S]*?layer\.selected[\s\S]*?aria-expanded=/,
     "Layer selection and group disclosure state must survive template re-renders.");
-  assert.match(listeners, /_collapsedLayerGroups[\s\S]*?sheet\.render\(\{ force: true \}\)/,
-    "Group collapse must rebuild the tree from all nested collapse states.");
+  assert.match(listeners, /getSheetLayerCollapseState\(sheet\._groupHierarchy\?\.rows \?\? \[\], sheet\._collapsedLayerGroups\)[\s\S]*?folder\.hidden = state\.hiddenByAncestor/,
+    "Group collapse must update the flattened tree in place from all nested collapse states.");
   assert.match(listeners, /getSheetLayerGroupParentId\(group, hierarchy\)/,
     "The destination tree must follow the normalized hierarchy, including repaired orphan groups.");
   assert.match(sheet, /resolveSheetLayerMoveSelection\(\{[\s\S]*?movingGroupIds: movingGroups\.map\(group => group\.id\)[\s\S]*?movingComponentIds: movingComponents[\s\S]*?hierarchy: next/,
