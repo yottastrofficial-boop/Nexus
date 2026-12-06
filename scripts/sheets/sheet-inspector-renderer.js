@@ -122,6 +122,8 @@ export function renderSheetInspector(sheet, dependencies) {
         const memberCount=groupInspector.querySelector("[data-group-member-count]");
         if(memberCount){const count=hierarchy.descendants.get(String(selectedGroup.id))?.length??0;const childCount=hierarchy.children.get(String(selectedGroup.id))?.length??0;memberCount.textContent=`${count} componentes · ${childCount} subgrupos`;}
       }
+      const dataSection = inspector.querySelector("[data-inspector-data]");
+      if (dataSection) dataSection.hidden = !!selectedGroup;
       const tabNav=inspector.querySelector("[data-inspector-tabs]"); if(tabNav)tabNav.hidden=!!selectedGroup;
       const layoutSection=inspector.querySelector("[data-inspector-layout]"); if(layoutSection)layoutSection.hidden=!!selectedGroup;
       const cardStyleSection=inspector.querySelector("[data-inspector-card-style]"); if(cardStyleSection)cardStyleSection.hidden=!!selectedGroup;
