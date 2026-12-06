@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 const manifest = JSON.parse(readFileSync(new URL("../system.json", import.meta.url), "utf8"));
 const styles = readFileSync(new URL("../styles/nexus-universal-library.css", import.meta.url), "utf8");
 const designSystem = readFileSync(new URL("../styles/nexus-design-system.css", import.meta.url), "utf8");
+const panelStyles = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
 const libraryUiContract = designSystem;
 const libraryTemplate = readFileSync(new URL("../templates/library/library.hbs", import.meta.url), "utf8");
 const libraryApplication = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
@@ -511,5 +512,5 @@ assert.match(libraryApplication, /item\.addEventListener\("click", event => \{[\
 assert.match(designSystem, /\.nexus-design-surface :is\(button\.is-selected[\s\S]*?\[role="option"\]\[aria-selected="true"\]\)/,
   "Generic selected styling must be limited to interactive controls, not arbitrary active or selected containers.");
 assert.match(designSystem, /nexus-settings-rail button:focus-visible/, "The General settings rail must have a bounded focus treatment.");
-assert.match(designSystem, /nexus-inspector-tabs button.active/, "The Properties tabs must use the shared segmented-control state.");
+assert.match(panelStyles, /nexus-inspector-tabs button\.active/, "The Properties tabs must use the canonical panel segmented-control state.");
 assert.match(designSystem, /nexus-interaction-add-flow/, "The behavior add-flow action must have a stable visual hit area.");

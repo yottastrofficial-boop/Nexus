@@ -489,7 +489,7 @@ assert.ok(sheet.length < 300000, "A ficha principal deve permanecer como fachada
 assert.doesNotMatch(sheetCode, /data-property-list-expand|propertyListExpand/, "O controle antigo de expandir/reduzir deve ser removido");
 assert.match(canvasInteractions, /export function activateCanvasInteractions/);
 assert.match(canvasInteractions, /deactivateInteraction/);
-assert.match(sheetCode, /resolveSheetFocusTarget\(\{ selectedIds: sheet\._selectedIds, focusTargetId: sheet\._componentEditorTargetId, components \}\)/, "O foco deve ser resolvido pelo controlador compartilhado e validar o alvo atual");
+assert.match(sheetCode, /resolveSheetFocusTarget\(\{[\s\S]*?selectedGroup/ , "O foco deve considerar a seleção explícita de grupo antes do alvo de componente");
 assert.match(canvasInteractions, /insidePropertyPicker/, "Cliques no portal do seletor não podem limpar o alvo de edição");
 assert.match(actorPropertyPickerListeners, /data-property-category/);
 assert.match(propertyCatalog, /NEXUS_SKILLS/);
@@ -1721,7 +1721,7 @@ assert.match(sheet, /groups: imported\.groups/, "A importação deve persistir a
 assert.match(sheet, /_exportSavedGroupFile\(groupId\)/, "A Biblioteca deve exportar grupos como arquivo JSON");
 assert.match(sheetListeners, /event\.ctrlKey \|\| event\.metaKey \|\| event\.shiftKey/, "A árvore de camadas deve permitir selecionar vários grupos completos");
 assert.match(canvasInteractions, /if \(group && mod\)/, "O Canvas deve permitir selecionar grupos completos por modificador");
-assert.match(sheetListeners, /sheet\._selectedGroupId=groupId;sheet\._setSelection\(html,sheet\._groupHierarchy/, "O duplo clique deve selecionar todos os descendentes do grupo correto");
+assert.match(sheetListeners, /sheet\._setSelection\(html,sheet\._groupHierarchy[\s\S]*?\{groupId\}\)/, "O duplo clique deve passar o grupo explicitamente ao controlador de seleção");
 
 // Property presentation v1.0.0.37.
 assert.equal(evaluateNexusCondition("@level=5", resolveExpressionValue), true, "Single = must act as equality");

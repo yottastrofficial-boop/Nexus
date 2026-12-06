@@ -15,6 +15,7 @@ test("rebuilt sheet navigation exposes the six editor panels and Universal Libra
   assert.equal(new Set(SHEET_TOOL_NAVIGATION.map(item => item.key)).size, 7);
   for (const item of SHEET_TOOL_NAVIGATION) {
     assert.ok(item.title.trim());
+    assert.ok(item.label.trim());
     assert.ok(item.icon.startsWith("fa-"));
     assert.ok(Object.isFrozen(item));
   }
@@ -37,4 +38,18 @@ test("Universal Library tool reuses the Actor Sheet context and public open API"
   assert.match(listeners, /actorUuid: sheet\.actor\?\.uuid/);
   assert.match(bootstrap, /game\.nexus\.library\.open = \(context = \{\}\) =>/);
   assert.match(bootstrap, /application\.setContext\(namespace\._nexusPendingLibraryContext \?\? context\)/);
+});
+
+
+test("tool navigation is a labeled horizontal Workspace toolbar, not a left rail", () => {
+  const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
+  const sheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
+  const styles = read("../styles/nexus-v1.0.0.css");
+  assert.match(sheet, /nexus-floating-tool-label/);
+  assert.match(sheet, /const toolbarWidth = Math\.min\(tools\.scrollWidth/);
+  assert.match(sheet, /const toolbarTop = clamp\(r\.top \+ 42/);
+  assert.doesNotMatch(sheet, /_appearanceRailOffsets\.left/);
+  assert.match(styles, /flex-direction:row !important/);
+  assert.match(styles, /nexus-has-workspace-toolbar \.nexus-canvas-scroll/);
+  assert.match(styles, /@media \(max-width:720px\)/);
 });

@@ -12,7 +12,7 @@ const designSystem = read("../styles/nexus-design-system.css");
 const legacyStyles = read("../styles/nexus-v1.0.0.css");
 const universalStyles = read("../styles/nexus-universal-library.css");
 
-test("editor panels remain independent behind the rebuilt left tool navigation", () => {
+test("editor panels remain independent behind the rebuilt horizontal Workspace toolbar", () => {
   assert.match(sheet, /_mountFloatingUI/);
   assert.match(sheet, /new NexusPanelWindow/);
   assert.match(sheet, /_nexusFloatingCleanup\?\.\(\{ preserveWindows: false \}\)/);
@@ -33,21 +33,51 @@ test("editor panels remain independent behind the rebuilt left tool navigation",
   for (const panel of ["settings", "style", "component", "layers", "aliases", "behavior"]) {
     assert.match(template, new RegExp(`data-tool-panel="${panel}"`));
   }
-  assert.match(template, /class="nexus-sidebar nexus-sidebar-left"/);
+  assert.match(template, /class="nexus-panel-source" hidden aria-hidden="true"/);
+  assert.match(template, /is-inherited-hidden[\s\S]*?is-inherited-locked[\s\S]*?ocultação herdada[\s\S]*?bloqueio herdado/,
+    "Layer rows must distinguish inherited visibility and lock states from local toggles.");
+  assert.match(template, /class="nexus-layer-row[\s\S]*?layer\.selected[\s\S]*?aria-expanded=/,
+    "Layer selection and group disclosure state must survive template re-renders.");
+  assert.match(listeners, /getSheetLayerCollapseState\(sheet\._groupHierarchy\?\.rows \?\? \[\], sheet\._collapsedLayerGroups\)[\s\S]*?folder\.hidden = state\.hiddenByAncestor/,
+    "Group collapse must update the flattened tree in place from all nested collapse states.");
+  assert.match(listeners, /getSheetLayerGroupParentId\(group, hierarchy\)/,
+    "The destination tree must follow the normalized hierarchy, including repaired orphan groups.");
+  assert.match(sheet, /resolveSheetLayerMoveSelection\(\{[\s\S]*?movingGroupIds: movingGroups\.map\(group => group\.id\)[\s\S]*?movingComponentIds: movingComponents[\s\S]*?hierarchy: next/,
+    "Moving a group must keep its descendants selected after the parent change.");
+  assert.match(sheet, /reorderSheetLayerComponents\(layout\.components, ids, direction\)/,
+    "Stacking commands must use the tested stable ordering operation.");
+  assert.match(sheet, /expandSheetLayerSelectionToOwningGroups\(requestedIds, hierarchy\)/,
+    "Layer ordering must expand the selected members through their immediate owning groups.");
+  assert.match(sheet, /selectedIds: this\._selectedIds,[\s\S]*?selectedGroupId: this\._selectedGroupId,[\s\S]*?componentDefinitions: COMPONENTS/,
+    "The layer view model must receive the canonical selection state on every render.");
+  assert.doesNotMatch(template, /nexus-sidebar-left|nexus-sidebar-right/);
   assert.match(template, /class="nexus-appearance-drawer"/);
   assert.doesNotMatch(template, /nexus-appearance-rail|data-appearance-panel/);
   assert.doesNotMatch(template, /class="nexus-sidebar nexus-sidebar-right"/,
     "Layout buttons must remain outside the old sheet sidebar.");
   assert.match(template, /class="nexus-layout-tabs-source" hidden/);
   assert.match(sheet, /class="nexus-floating-right"/);
-  assert.match(sheet, /_appearanceRailOffsets\.left \?\?= \{ x: -43, y: 72 \}/);
+  assert.doesNotMatch(sheet, /_appearanceRailOffsets\.left/);
+  assert.match(sheet, /root\.querySelector\("\.nexus-panel-source"\)\?\.remove\(\)/);
+  assert.match(sheet, /const toolbarTop = clamp\(r\.top \+ 42/);
   assert.match(sheet, /class="nexus-floating-library"/);
   assert.match(sheet, /class="nexus-floating-tabs"/);
   assert.match(sheet, /data-floating-new-layout/);
   assert.match(sheet, /floatingTabs\?\.append\(tabs\)/);
   assert.match(legacyStyles, /\.nexus-floating-right\s*\{[\s\S]*?background:transparent !important; box-shadow:none !important;/);
-  assert.match(legacyStyles, /\.nexus-floating-tools\s*\{[\s\S]*?background:transparent !important; box-shadow:none !important;/);
+  assert.match(legacyStyles, /\.nexus-floating-tools\s*\{[\s\S]*?flex-direction:row !important/);
+  assert.match(legacyStyles, /nexus-floating-tool-label/);
+  assert.match(legacyStyles, /nexus-has-workspace-toolbar \.nexus-canvas-scroll/);
   assert.match(legacyStyles, /\.nexus-floating-tool\.active/);
+  const panelStyles = read("../styles/nexus-floating-panels.css");
+  assert.match(panelStyles, /nexus-layer-folder > \.nexus-layer-entry \{ padding-left: 3px !important; \}/,
+    "Layer depth must be represented once, not duplicated by nested row padding.");
+  assert.match(panelStyles, /nexus-layer-row \{[\s\S]*?display: grid !important/,
+    "Layer rows must use the canonical aligned grid despite legacy flex declarations.");
+  assert.match(panelStyles, /nexus-layer-folder\.is-inherited-hidden/,
+    "Inherited visibility must be visually distinct from a local hidden state.");
+  assert.match(panelStyles, /nexus-layer-folder\.is-inherited-locked/,
+    "Inherited locking must be visually distinct from a local lock state.");
   assert.doesNotMatch(designSystem, /nexus-floating/);
   assert.match(legacyStyles, /\.nexus-panel-window/);
   assert.doesNotMatch(legacyStyles, /v0\.5 — barras flutuantes externas/);
@@ -104,3 +134,18 @@ test("default actor sheet gives the configured Canvas a larger resizable viewpor
 
 assert.match(sheet, /_nexusFloatingPortal\?\.querySelectorAll\("\[data-sheet-tool-panel\]"\)[\s\S]*?button\.classList\.remove\("active"\)/,
   "Closing the active ApplicationV2 panel must clear the matching floating tool state");
+
+
+test("layer panel exposes each stacking operation only once", () => {
+  const dynamicToolbar = listeners.match(/toolbar\.innerHTML = `([\s\S]*?)`;/)?.[1] ?? "";
+  assert.match(dynamicToolbar, /data-layer-command="move"/,
+    "Moving the selection to a group remains available in the contextual toolbar.");
+  assert.doesNotMatch(dynamicToolbar, /data-layer-command="(?:raise|lower)"/,
+    "Stacking controls must not be duplicated beside the four dedicated layer-order actions.");
+  for (const action of ["layer-front", "layer-forward", "layer-backward", "layer-back"]) {
+    assert.match(template, new RegExp(`data-action="${action}"`),
+      `The dedicated layer-order action ${action} must remain available.`);
+  }
+  assert.match(template, /data-layer-visibility="\{\{layer\.kind\}\}:\{\{layer\.id\}\}"[^>]*aria-label="Alternar visibilidade de \{\{layer\.label\}\}[\s\S]*?"[^>]*aria-pressed="\{\{layer\.hidden\}\}"/);
+  assert.match(template, /data-layer-lock="\{\{layer\.kind\}\}:\{\{layer\.id\}\}"[^>]*aria-label="Alternar bloqueio de \{\{layer\.label\}\}[\s\S]*?"[^>]*aria-pressed="\{\{layer\.locked\}\}"/);
+});

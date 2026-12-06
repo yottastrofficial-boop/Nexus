@@ -1,4 +1,6 @@
 import { validateGroupParent } from "../core/group-hierarchy.js";
+import { getSheetLayerGroupParentId } from "./sheet-focus-controller.js";
+import { getSheetLayerCollapseState } from "./actor-sheet-context.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { writeNexusLibraryCollection, updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryDefinition, createLibraryComponentInstance, planLibraryDefinitionUpdate } from "../core/library-models.js";
@@ -623,8 +625,6 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         </label>
         <div class="nexus-layer-command-buttons">
           <button type="button" data-layer-command="move" title="Mover para o grupo escolhido">Mover</button>
-          <button type="button" data-layer-command="raise" title="Trazer para frente">↑</button>
-          <button type="button" data-layer-command="lower" title="Enviar para trás">↓</button>
         </div>`;
       layerList.before(toolbar);
       const destination = toolbar.querySelector("[data-layer-parent-select]");
@@ -645,12 +645,12 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
             if (nested) excluded.add(nested);
           }
           let changed = true;
-          while (changed) { changed = false; for (const group of groups) if (excluded.has(String(group.parentGroupId)) && !excluded.has(String(group.id))) { excluded.add(String(group.id)); changed = true; } }
+          while (changed) { changed = false; for (const group of groups) if (excluded.has(getSheetLayerGroupParentId(group, hierarchy)) && !excluded.has(String(group.id))) { excluded.add(String(group.id)); changed = true; } }
         }
         destination.replaceChildren(new Option("Canvas (raiz)", ""));
         const byParent = new Map();
         for (const group of groups) {
-          const parent = String(group.parentGroupId ?? "");
+          const parent = getSheetLayerGroupParentId(group, hierarchy);
           if (!byParent.has(parent)) byParent.set(parent, []);
           byParent.get(parent).push(group);
         }
@@ -675,29 +675,28 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         if (!selected.length) { ui.notifications?.info?.("Selecione um grupo ou componente na árvore."); return; }
         if (button.dataset.layerCommand === "move") {
           await sheet._setLayerParent(selected, destination.value);
-        } else if (button.dataset.layerCommand === "raise") {
-          await sheet._changeLayer("front");
-        } else if (button.dataset.layerCommand === "lower") {
-          await sheet._changeLayer("back");
         }
       });
     }
     html.find("[data-layer-group]").on("click", event => {
       if(event.target.closest("[data-layer-disclosure]")){
         event.preventDefault();event.stopPropagation();
-        const id=event.currentTarget.dataset.layerGroup, folder=event.currentTarget.closest(".nexus-layer-folder");
+        const id=event.currentTarget.dataset.layerGroup;
         sheet._collapsedLayerGroups??=new Set();
         if(sheet._collapsedLayerGroups.has(id))sheet._collapsedLayerGroups.delete(id);else sheet._collapsedLayerGroups.add(id);
-        const collapsed=sheet._collapsedLayerGroups.has(id), depth=Number(folder?.dataset.layerDepth)||0;
-        const icon=event.currentTarget.querySelector("[data-layer-disclosure]");
-        if(icon)icon.textContent=collapsed?"▸":"▾";
-        let next=folder?.nextElementSibling;
-        while(next){
-          const nextDepth=Number(next.dataset.layerDepth)||0;
-          if(nextDepth<=depth)break;
-          next.hidden=collapsed;
-          next=next.nextElementSibling;
-        }
+        const layerList = event.currentTarget.closest(".nexus-layer-list");
+        const states = getSheetLayerCollapseState(sheet._groupHierarchy?.rows ?? [], sheet._collapsedLayerGroups);
+        const folders = [...(layerList?.querySelectorAll(".nexus-layer-folder") ?? [])];
+        folders.forEach((folder, index) => {
+          const state = states[index];
+          if (!state) return;
+          folder.hidden = state.hiddenByAncestor;
+          const groupRow = folder.querySelector("[data-layer-group]");
+          if (!groupRow) return;
+          groupRow.setAttribute("aria-expanded", String(!state.collapsed));
+          const icon = groupRow.querySelector("[data-layer-disclosure]");
+          if (icon) icon.textContent = state.collapsed ? "▸" : "▾";
+        });
         return;
       }
       sheet._nexusInteractionActive = false;
@@ -712,8 +711,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         sheet._setSelection(html, [...next]);
         return;
       }
-      sheet._selectedGroupId=group.id;
-      sheet._setSelection(html, groupIds);
+      sheet._setSelection(html, groupIds, { groupId: group.id });
     });
     // Renomear pelo duplo clique no nome, sem abrir o editor de componentes.
     html.find(".nexus-layer-list").on("dblclick", ".nexus-layer-name", event => {
@@ -728,7 +726,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       if (event.target.closest(".nexus-layer-name")) return;
       event.preventDefault();
       const row=event.currentTarget, groupId=row.dataset.layerGroup;
-      if(groupId){const group=(sheet._currentLayout?.groups??[]).find(item=>item.id===groupId);sheet._selectedGroupId=groupId;sheet._setSelection(html,sheet._groupHierarchy?.descendants.get(String(groupId))??group?.componentIds??[]);}
+      if(groupId){const group=(sheet._currentLayout?.groups??[]).find(item=>item.id===groupId);sheet._setSelection(html,sheet._groupHierarchy?.descendants.get(String(groupId))??group?.componentIds??[],{groupId});}
       else sheet._setSelection(html,[row.dataset.layerSelect]);
       sheet._openFloatingPanel?.("component");
     });

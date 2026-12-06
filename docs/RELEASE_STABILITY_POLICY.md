@@ -1,3 +1,14 @@
+## Publicação autorizada para validação — 1.0.0.194
+
+A PR #186 foi autorizada para integração na main e publicação estável, com o objetivo de permitir a instalação e a validação prática no Foundry VTT 14.360. A versão 1.0.0.194 contém a reconstrução da navegação e dos menus, Canvas lógico fixo em 800 × 800 px, refinamentos do Inspector e da árvore de Camadas, além de correções de hierarquia e ordenação.
+
+- CI automatizada e validação/empacotamento do pacote: aprovados no candidato anterior à atualização de versão; a execução pós-atualização deve ser aprovada antes da publicação.
+- Autorização de publicação: explícita pelo responsável do projeto.
+- Validação visual/funcional manual no Foundry VTT 14.360: pendente.
+- Último checkpoint funcional confirmado: 1.0.0.192.
+
+**Último checkpoint funcional confirmado: `1.0.0.192`.** A publicação da 1.0.0.194 não altera esse registro até que o teste manual seja concluído e aprovado.
+
 ## Checkpoint funcional aprovado — 1.0.0.192
 
 A PR #182 foi integrada à `main` pelo commit `ec275897da8358fd31513dfa0eba3205d5d44af9`. O responsável do projeto testou e aprovou o pacote candidato da ficha e dos menus no Foundry VTT 14.360 em 2026-12-06. A versão 1.0.0.192 prepara a publicação do código aprovado; a release e a sincronização do manifesto devem ocorrer exclusivamente pelo workflow oficial, após validação automatizada, construção do ZIP, publicação e confirmação do asset `nexus.zip`.

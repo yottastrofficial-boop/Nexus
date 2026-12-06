@@ -1,3 +1,12 @@
+## NEXUS 1.0.0.194 — publicação autorizada; validação manual pendente
+
+- Integração da reconstrução da navegação e dos menus da ficha, com seis painéis ApplicationV2 independentes e Biblioteca Universal separada.
+- Canvas lógico padronizado em 800 × 800 px, com rolagem em telas menores.
+- Inspector, árvore de Camadas, hierarquia de grupos, visibilidade, bloqueio e ordenação refinados.
+- CI e empacotamento automatizados aprovados antes da atualização de versão; a nova versão será validada novamente pelo workflow oficial.
+- Publicação autorizada pelo responsável para instalação e validação prática no Foundry VTT 14.360.
+- A validação visual/funcional manual da 1.0.0.194 permanece pendente; último checkpoint funcional confirmado: 1.0.0.192.
+
 ## NEXUS 1.0.0.192 — ficha e menus aprovados; publicação em preparação
 
 - PR #182 integrada à main pelo commit `ec275897da8358fd31513dfa0eba3205d5d44af9`.

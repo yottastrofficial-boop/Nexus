@@ -5,6 +5,7 @@ import {
   buildActorSheetAliasViewModels,
   buildActorSheetNativePropertyViewModels,
   buildActorSheetCanvasViewModels,
+  getSheetLayerCollapseState,
   buildActorSheetComponentBasePresentation,
   buildActorSheetComponentVisualPresentation
 } from "../scripts/sheets/actor-sheet-context.js";
@@ -145,6 +146,15 @@ assert.equal(canvasView.rendered[0].locked, false);
 assert.equal(canvasView.rendered[0].groupId, "root");
 assert.equal(canvasView.rendered[1].hidden, true);
 assert.equal(canvasView.rendered[1].locked, true);
+assert.equal(canvasView.layers.find(layer => layer.id === "a").inheritedHidden, true,
+  "component layer rows must expose visibility inherited from their owning group");
+assert.equal(canvasView.layers.find(layer => layer.id === "b").inheritedHidden, true,
+  "nested component rows must inherit hidden state from all ancestors");
+assert.equal(canvasView.layers.find(layer => layer.id === "b").inheritedLocked, true,
+  "nested component rows must expose lock state inherited from their group");
+assert.equal(canvasView.layers.find(layer => layer.id === "child").inheritedHidden, true,
+  "nested group rows must expose hidden state inherited from their parent");
+
 assert.equal(canvasView.rendered[1].groupId, "child");
 assert.equal(canvasView.rendered[1].skillRows[0], "perícia");
 assert.equal(canvasView.rendered[2].hidden, false);
@@ -165,8 +175,26 @@ const collapsedView = buildActorSheetCanvasViewModels({
   getSkillRows: () => ["perícia"],
   createComponentContext
 });
-assert.deepEqual(collapsedView.layers.map(layer => layer.id), ["root", "c"]);
+assert.deepEqual(collapsedView.layers.map(layer => layer.id), ["root", "a", "child", "b", "c"]);
+assert.deepEqual(collapsedView.layers.map(layer => layer.hiddenByAncestor), [false, true, true, true, false]);
 assert.equal(collapsedView.layers[0].collapsed, true);
+const nestedCollapsedView = buildActorSheetCanvasViewModels({
+  actor,
+  components: canvasComponents,
+  hierarchy,
+  collapsedGroupIds: new Set(["child"]),
+  componentDefinitions: {
+    text: { label: "Texto" },
+    skillGroup: { label: "Perícias", variant: "skill-group" },
+    "asset-image": { label: "Imagem" }
+  },
+  isImageSource: value => /^https:\/\//.test(String(value ?? "")),
+  getSkillRows: () => ["perícia"],
+  createComponentContext
+});
+assert.deepEqual(nestedCollapsedView.layers.map(layer => layer.id), ["root", "a", "child", "b", "c"],
+  "collapsing a nested group must preserve its own state without hiding its parent or siblings");
+assert.deepEqual(nestedCollapsedView.layers.map(layer => layer.hiddenByAncestor), [false, false, false, true, false]);
 assert.deepEqual(canvasGroups.map(group => group.componentIds), [["a"], ["b"]]);
 assert.deepEqual(canvasComponents.map(component => component.id), ["a", "b", "c"]);
 
@@ -220,3 +248,42 @@ assert.equal(visualPresentation.previewPercent, 100);
 console.log("Actor Sheet context projections: aliases, properties, Canvas, and component presentation passed.");
 
 
+
+const selectionComponents = [{ id: "solo" }, { id: "a" }, { id: "b" }];
+const selectionGroups = [
+  { id: "single-group", componentIds: ["solo"] },
+  { id: "multi-group", componentIds: ["a", "b"] },
+  { id: "empty-group", componentIds: [] }
+];
+const selectionHierarchy = buildGroupHierarchy(selectionGroups, selectionComponents);
+const selectedLayers = buildActorSheetCanvasViewModels({
+  actor, components: selectionComponents, hierarchy: selectionHierarchy,
+  selectedIds: ["a", "b"], selectedGroupId: null
+}).layers;
+assert.equal(selectedLayers.find(layer => layer.id === "a").selected, true);
+assert.equal(selectedLayers.find(layer => layer.id === "single-group").selected, false,
+  "a one-member group must not inherit selection from its component row");
+assert.equal(selectedLayers.find(layer => layer.id === "multi-group").selected, true,
+  "a group matching the full multi-selection must be highlighted after a render");
+assert.equal(selectedLayers.find(layer => layer.id === "empty-group").selected, false,
+  "empty groups must not all become active after a render");
+const selectedEmptyGroupLayers = buildActorSheetCanvasViewModels({
+  actor, components: selectionComponents, hierarchy: selectionHierarchy,
+  selectedIds: [], selectedGroupId: "empty-group"
+}).layers;
+assert.equal(selectedEmptyGroupLayers.find(layer => layer.id === "empty-group").selected, true,
+  "an explicitly selected empty group must remain highlighted after a render");
+
+assert.deepEqual(getSheetLayerCollapseState([
+  { id: "root", kind: "group", depth: 0 },
+  { id: "a", kind: "component", depth: 1 },
+  { id: "child", kind: "group", depth: 1 },
+  { id: "b", kind: "component", depth: 2 },
+  { id: "sibling", kind: "component", depth: 0 }
+], new Set(["root", "child"])), [
+  { id: "root", hiddenByAncestor: false, collapsed: true },
+  { id: "a", hiddenByAncestor: true, collapsed: false },
+  { id: "child", hiddenByAncestor: true, collapsed: true },
+  { id: "b", hiddenByAncestor: true, collapsed: false },
+  { id: "sibling", hiddenByAncestor: false, collapsed: false }
+], "nested collapse state must remain correct even while an ancestor is collapsed");
