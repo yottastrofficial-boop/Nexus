@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget, isSheetLayerGroupSelected, expandSheetLayerSelectionToOwningGroups, resolveSheetLayerMoveSelection, getSheetLayerGroupParentId } from "../scripts/sheets/sheet-focus-controller.js";
+import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget, isSheetLayerGroupSelected, expandSheetLayerSelectionToOwningGroups, resolveSheetLayerMoveSelection, getSheetLayerGroupParentId, reorderSheetLayerComponents } from "../scripts/sheets/sheet-focus-controller.js";
 const components = [{ id: "a", type: "text" }, { id: "b", type: "resource" }];
 assert.deepEqual(normalizeSheetSelection(["a","a","missing","","b"],components),["a","b"]);
 assert.deepEqual(normalizeSheetSelection(new Set(["b","a"]),components),["b","a"]);
@@ -86,3 +86,17 @@ assert.equal(getSheetLayerGroupParentId({ id: "child", parentGroupId: "root" }, 
   "destination trees must follow the canonical parent for nested groups");
 assert.equal(getSheetLayerGroupParentId({ id: "legacy", parentGroupId: "old-parent" }, {}), "old-parent",
   "legacy groups must retain their stored parent when no hierarchy projection is available");
+
+const zOrderSample = [
+  { id: "a", z: 1 }, { id: "b", z: 2 }, { id: "c", z: 3 }, { id: "d", z: 4 }
+];
+assert.deepEqual(reorderSheetLayerComponents(zOrderSample, ["a", "c"], "front").map(item => item.id),
+  ["b", "d", "a", "c"], "front must move the selected composition to the top without reordering its members");
+assert.deepEqual(reorderSheetLayerComponents(zOrderSample, ["a", "c"], "back").map(item => item.id),
+  ["a", "c", "b", "d"], "back must move the selected composition to the bottom without reordering its members");
+assert.deepEqual(reorderSheetLayerComponents(zOrderSample, ["a", "c"], "forward").map(item => item.id),
+  ["b", "a", "d", "c"], "forward must move each selected layer one position while preserving relative order");
+assert.deepEqual(reorderSheetLayerComponents(zOrderSample, ["a", "c"], "backward").map(item => item.id),
+  ["a", "c", "b", "d"], "backward must move each selected layer one position while preserving relative order");
+assert.deepEqual(reorderSheetLayerComponents(zOrderSample, ["a", "c"], "front").map(item => item.z),
+  [1, 2, 3, 4], "reordered layers must receive a normalized, unique z sequence");
