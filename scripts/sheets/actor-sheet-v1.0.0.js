@@ -490,11 +490,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       actor: this.actor,
       components,
       hierarchy,
-      collapsedGroupIds: this._collapsedLayerGroups,
-      selectedIds: this._selectedIds,
-      selectedGroupId: this._selectedGroupId,
       componentDefinitions: COMPONENTS,
-      isImageSource,
       getSkillRows: getNexusSkillRows,
       createComponentContext: (component, skillRows) => this._componentContext(component, skillRows)
     });
@@ -502,7 +498,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     context.nexus = {
       actor: this.actor,
       system: this.actor.system ?? {},
-      mode: this._mode ?? "play",
+      mode: this._mode ?? "appearance",
       layout,
       components: COMPONENTS,
       rendered,
@@ -2939,8 +2935,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const normalizedSelection = normalizeSheetSelection(ids, components);
     const previousFocusedComponentId = this._focusedComponentId ?? this._interactionState?.componentTargetId ?? null;
     const previousTargetIsValid = components.some(component => String(component?.id ?? "") === String(previousFocusedComponentId ?? ""));
-    // The selectedIds setter intentionally clears an inspector target for an empty
-    // selection. Write the visual selection first, then restore only a still-valid target.
+    // Preserve the last valid component target when visual selection is cleared.
     this._selectedIds = new Set(normalizedSelection);
     if (normalizedSelection.length === 1) this._focusedComponentId = normalizedSelection[0];
     else if (normalizedSelection.length > 1) this._focusedComponentId = null;
@@ -2949,7 +2944,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const componentNodes = sheetRoot?.querySelectorAll?.(".nexus-component") ?? [];
     const groups = this._currentLayout?.groups ?? [];
     const groupsById = new Map(groups.map(group => [String(group.id), group]));
-    const componentsById = new Map(components.map(component => [String(component.id), component]));
     const hierarchy = this._groupHierarchy ?? buildGroupHierarchy(groups, components);
     const resolvedGroup = resolveSheetGroupTarget({
       selectedIds: normalizedSelection,
