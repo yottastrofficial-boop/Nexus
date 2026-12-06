@@ -146,6 +146,15 @@ assert.equal(canvasView.rendered[0].locked, false);
 assert.equal(canvasView.rendered[0].groupId, "root");
 assert.equal(canvasView.rendered[1].hidden, true);
 assert.equal(canvasView.rendered[1].locked, true);
+assert.equal(canvasView.layers.find(layer => layer.id === "a").inheritedHidden, true,
+  "component layer rows must expose visibility inherited from their owning group");
+assert.equal(canvasView.layers.find(layer => layer.id === "b").inheritedHidden, true,
+  "nested component rows must inherit hidden state from all ancestors");
+assert.equal(canvasView.layers.find(layer => layer.id === "b").inheritedLocked, true,
+  "nested component rows must expose lock state inherited from their group");
+assert.equal(canvasView.layers.find(layer => layer.id === "child").inheritedHidden, true,
+  "nested group rows must expose hidden state inherited from their parent");
+
 assert.equal(canvasView.rendered[1].groupId, "child");
 assert.equal(canvasView.rendered[1].skillRows[0], "perícia");
 assert.equal(canvasView.rendered[2].hidden, false);
