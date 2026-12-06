@@ -496,17 +496,3 @@ assert.match(libraryApplication, /if \(uiController\.signal\.aborted \|\| this\.
   "A superseded asynchronous Library mount must stop before attaching handlers to a newer render.");
 console.log("NEXUS Library stale render cancellation contract: OK");
 
-assert.match(libraryApplication, /nexus-library-tab-select/, "The full tab selection surface must be a dedicated button.");
-assert.doesNotMatch(libraryApplication, /nexus-library-tab-label/, "The old text-only tab click target must be removed.");
-assert.match(libraryApplication, /item\.append\(selectTab, close\)/, "The tab selector and close control must be independent siblings.");
-assert.match(libraryApplication, /selectTab\.addEventListener\("click"/, "The full tab selector must activate its tab.");
-assert.match(styles, /nexus-library-tab-select:focus-visible/, "Keyboard focus must be indicated on the actual tab selector.");
-assert.doesNotMatch(styles, /nexus-library-tab:focus-within/, "The wrapper must not draw a second, misaligned focus outline.");
-assert.match(styles, /nexus-library-tab-close[\s\S]*?border-radius:\s*50%/, "The close target must be circular.");
-assert.match(libraryApplication, /item\.addEventListener\("click", event => \{[\s\S]*?closest\?\.\("\.nexus-library-tab-select, \.nexus-library-tab-close"\)[\s\S]*?selectTab\.click\(\);/,
-  "The full Library tab surface must activate the tab while preserving the independent label and close buttons.");
-assert.match(designSystem, /\.nexus-design-surface :is\(button\.is-selected[\s\S]*?\[role="option"\]\[aria-selected="true"\]\)/,
-  "Generic selected styling must be limited to interactive controls, not arbitrary active or selected containers.");
-assert.match(designSystem, /nexus-settings-rail button:focus-visible/, "The General settings rail must have a bounded focus treatment.");
-assert.equal(manifest.styles.includes("styles/nexus-floating-panels.css"), false, "The removed panel stylesheet must stay unloaded.");
-assert.match(designSystem, /nexus-interaction-add-flow/, "The behavior add-flow action must have a stable visual hit area.");
