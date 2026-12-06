@@ -86,3 +86,10 @@ export function resolveSheetLayerMoveSelection({
     selectedIds: [...new Set(Array.from(selectedIds ?? [], toId).filter(Boolean))]
   };
 }
+
+export function getSheetLayerGroupParentId(group, hierarchy = {}) {
+  const id = toId(group?.id);
+  if (!id) return "";
+  if (hierarchy?.parentById?.has(id)) return toId(hierarchy.parentById.get(id));
+  return toId(group?.parentGroupId);
+}
