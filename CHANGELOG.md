@@ -5,6 +5,17 @@
 - Adiciona quadro geométrico independente aos grupos, com movimento e redimensionamento sem alterar as dimensões dos componentes.
 - Disponibiliza oito alças de redimensionamento para grupos e componentes durante o modo de aparência.
 - Garante que o quadro de grupo contenha seus membros, respeite limites do Canvas e use snap à grade e guias inteligentes.
+- Preserva grupos hierárquicos ao excluir, duplicar, copiar, colar e desagrupar componentes, remapeando IDs e relações de subgrupos.
+- Propaga visualmente bloqueios de ancestrais e descendentes.
+- A validação visual/funcional manual desta versão ainda está pendente no Foundry VTT 14.360.
+
+## 1.0.0.197 — Estabilidade e edição de grupos no Canvas
+
+- Consolida a renderização de grupos em um único renderer para evitar divergência entre a montagem inicial e a atualização durante gestos.
+- Corrige o estado de interação que podia permanecer ativo quando um componente ou grupo bloqueado não iniciava captura do ponteiro.
+- Adiciona quadro geométrico independente aos grupos, com movimento e redimensionamento sem alterar as dimensões dos componentes.
+- Disponibiliza oito alças de redimensionamento para grupos e componentes durante o modo de aparência.
+- Garante que o quadro de grupo contenha seus membros, respeite limites do Canvas e use snap à grade e guias inteligentes.
 - Preserva grupos hierárquicos ao excluir, duplicar, copiar e colar componentes, remapeando IDs e relações de subgrupos.
 - Propaga visualmente bloqueios de ancestrais e descendentes.
 - Validação automatizada do pacote e regressões no CI; validação prática em Foundry VTT 14.360 permanece necessária.
