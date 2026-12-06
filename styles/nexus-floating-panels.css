@@ -92,46 +92,172 @@ html.nexus-design-system .nexus-panel-window .nexus-tool-panel hr {
 html.nexus-design-system .nexus-panel-window :is(.nexus-component-inspector,.nexus-behavior-editor) {
   min-width: 0; max-width: 100%; color: var(--nexus-panel-text, #edf2f8); background: transparent;
 }
+/* NEXUS 1.0.0.193 — Inspector: fonte visual única e hierarquia consistente. */
+html.nexus-design-system .nexus-panel-window .nexus-component-editor {
+  display:flex !important; flex:1 1 auto !important; flex-direction:column !important;
+  gap:12px !important; width:100% !important; min-width:0 !important; min-height:0 !important;
+  max-height:100% !important; overflow:auto !important; padding:12px 12px 16px !important;
+  scrollbar-gutter:stable; overscroll-behavior:contain;
+}
 html.nexus-design-system .nexus-panel-window .nexus-component-inspector {
-  display: grid; align-content: start; gap: 12px; padding: 0; border: 0; box-shadow: none;
+  display:flex !important; flex-direction:column !important; align-content:stretch !important;
+  gap:10px !important; width:100% !important; max-width:100% !important; min-width:0 !important;
+  margin:0 !important; padding:0 4px 12px !important; overflow:visible !important;
+  border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important;
 }
 html.nexus-design-system .nexus-panel-window .nexus-inspector-tabs {
-  display: flex; align-items: stretch; gap: 5px; margin: 0; padding: 0 0 8px;
-  border-bottom: 1px solid var(--nexus-panel-border, #40546b);
+  position:sticky !important; top:0 !important; z-index:8 !important;
+  display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)) !important;
+  align-items:stretch !important; gap:5px !important; width:100% !important; min-width:0 !important;
+  margin:0 !important; padding:5px !important; border:1px solid var(--nexus-panel-border,#40546b) !important;
+  border-radius:9px !important; background:var(--nexus-panel-surface,#202d3d) !important;
+  box-shadow:0 2px 8px #0002 !important;
 }
 html.nexus-design-system .nexus-panel-window .nexus-inspector-tabs button {
-  flex: 1 1 0; min-width: 0; min-height: 32px; padding: 6px 5px;
-  border-color: transparent; color: var(--nexus-panel-muted, #a5b6c9);
-  background: transparent; font-size: 11px;
+  display:flex !important; align-items:center !important; justify-content:center !important;
+  flex:1 1 0 !important; min-width:0 !important; min-height:34px !important; margin:0 !important;
+  padding:7px 6px !important; border:1px solid transparent !important; border-radius:6px !important;
+  color:var(--nexus-panel-muted,#a5b6c9) !important; background:transparent !important;
+  box-shadow:none !important; font:600 11px/1.2 var(--nexus-font-ui,system-ui,sans-serif) !important;
+  text-align:center !important; white-space:normal !important;
+  transition:color .14s ease,border-color .14s ease,background-color .14s ease !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-inspector-tabs button:hover {
+  border-color:var(--nexus-panel-border,#40546b) !important;
+  color:var(--nexus-panel-text,#edf0f6) !important; background:var(--nexus-panel-hover,#2b3b4e) !important;
 }
 html.nexus-design-system .nexus-panel-window .nexus-inspector-tabs button.active {
-  border-color: color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 45%, transparent);
-  color: var(--nexus-panel-text, #edf2f8);
-  background: color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 13%, var(--nexus-panel-surface, #202d3d));
-  box-shadow: inset 0 -2px var(--nexus-highlight-color, #78b7e8);
+  border-color:color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 42%,transparent) !important;
+  color:var(--nexus-panel-text,#edf0f6) !important;
+  background:color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 16%,var(--nexus-panel-surface,#202e3e)) !important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 18%,transparent) !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-inspector-tabs button:focus-visible,
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector :is(input,select,textarea,button,[tabindex]):focus-visible {
+  outline:2px solid var(--nexus-focus-ring,var(--nexus-highlight-color,#78b7e8)) !important;
+  outline-offset:2px !important;
 }
 html.nexus-design-system .nexus-panel-window .nexus-inspector-tab-panel:not([hidden]) {
-  display: grid; align-content: start; gap: 12px; min-width: 0;
+  display:flex !important; flex:1 1 auto !important; flex-direction:column !important;
+  align-content:start !important; gap:10px !important; min-width:0 !important; padding:0 !important;
+  overflow:visible !important;
 }
-html.nexus-design-system .nexus-panel-window .nexus-inspector-section {
-  display: grid; gap: 10px; margin: 0; padding: 11px;
-  border: 1px solid var(--nexus-panel-border, #40546b); border-radius: 8px;
-  background: color-mix(in srgb, var(--nexus-panel-surface, #202d3d) 62%, transparent);
-  box-shadow: none;
+html.nexus-design-system .nexus-panel-window .nexus-inspector-tab-panel[hidden],
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector [hidden] { display:none !important; }
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-inspector-section {
+  display:grid !important; align-content:start !important; gap:10px !important;
+  min-width:0 !important; margin:0 !important; padding:12px !important;
+  border:1px solid var(--nexus-panel-border,#40546b) !important; border-radius:8px !important;
+  background:color-mix(in srgb,var(--nexus-panel-surface,#202d3d) 58%,transparent) !important;
+  box-shadow:none !important; overflow:visible !important;
 }
-html.nexus-design-system .nexus-panel-window .nexus-inspector-section > h4 {
-  padding-bottom: 7px; border-bottom: 1px solid color-mix(in srgb, var(--nexus-panel-border, #40546b) 75%, transparent);
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-inspector-section .nexus-inspector-section {
+  margin:5px 0 0 !important; padding:12px 0 0 !important;
+  border:0 !important; border-top:1px solid color-mix(in srgb,var(--nexus-panel-border,#40546b) 72%,transparent) !important;
+  border-radius:0 !important; background:transparent !important;
 }
-html.nexus-design-system .nexus-panel-window .nexus-inspector-field {
-  display: flex; flex-direction: column; gap: 5px; min-width: 0;
-  color: var(--nexus-panel-muted, #a5b6c9); font-size: 11px;
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-inspector-section > h4,
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-inspector-section-heading > h4 {
+  display:block !important; min-height:0 !important; margin:0 !important; padding:0 !important;
+  border:0 !important; color:var(--nexus-panel-text,#edf0f6) !important;
+  font-size:11px !important; font-weight:750 !important; line-height:1.3 !important;
+  letter-spacing:.035em !important; text-transform:none !important;
 }
-html.nexus-design-system .nexus-panel-window :is(.nexus-inspector-empty,.nexus-behavior-empty,.nexus-interaction-empty-state) {
-  display: grid; align-content: center; justify-items: center; gap: 8px; min-height: 120px;
-  margin: 0; padding: 18px; border: 1px dashed var(--nexus-panel-border, #40546b);
-  border-radius: 8px; color: var(--nexus-panel-muted, #a5b6c9);
-  background: color-mix(in srgb, var(--nexus-panel-surface, #202d3d) 42%, transparent);
-  text-align: center; font-size: 11px; line-height: 1.5;
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-inspector-section > h4::before,
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-inspector-section-heading > h4::before { display:none !important; }
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-inspector-section-heading {
+  display:flex !important; align-items:center !important; justify-content:space-between !important;
+  gap:8px !important; min-width:0 !important; margin:0 !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-inspector-subsection {
+  display:grid !important; align-content:start !important; gap:8px !important; min-width:0 !important;
+  margin:4px 0 0 !important; padding:10px 0 0 !important; border:0 !important;
+  border-top:1px solid color-mix(in srgb,var(--nexus-panel-border,#40546b) 62%,transparent) !important;
+  border-radius:0 !important; background:transparent !important; box-shadow:none !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-inspector-subsection > h5 {
+  margin:0 !important; color:var(--nexus-panel-muted,#a5b6c9) !important;
+  font-size:10px !important; font-weight:700 !important; line-height:1.35 !important;
+  letter-spacing:.025em !important; text-transform:none !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-inspector-grid {
+  display:grid !important; grid-template-columns:repeat(auto-fit,minmax(min(100%,132px),1fr)) !important;
+  align-items:start !important; gap:9px !important; min-width:0 !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-inspector-field,
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-inspector-check {
+  display:grid !important; align-content:start !important; grid-auto-flow:row !important;
+  gap:6px !important; min-width:0 !important; margin:0 !important;
+  color:var(--nexus-panel-muted,#a5b6c9) !important; font-size:11px !important;
+  font-weight:600 !important; line-height:1.35 !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-inspector-check,
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector [data-component-update-source] {
+  display:flex !important; flex-direction:row !important; align-items:center !important; gap:8px !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-inspector-field :is(input:not([type="checkbox"]),select,textarea) {
+  display:block !important; width:100% !important; min-width:0 !important; min-height:34px !important;
+  margin:0 !important; padding:7px 9px !important; border:1px solid var(--nexus-field-border,var(--nexus-panel-border,#40546b)) !important;
+  border-radius:6px !important; color:var(--nexus-field-text,var(--nexus-panel-text,#edf0f6)) !important;
+  background:var(--nexus-field-bg,var(--nexus-panel-input,#111b27)) !important;
+  box-shadow:none !important; font:inherit !important; font-size:12px !important; line-height:1.35 !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-inspector-field input[type="checkbox"],
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-inspector-check input {
+  flex:0 0 auto !important; width:15px !important; min-width:15px !important;
+  height:15px !important; min-height:15px !important; margin:0 !important;
+  accent-color:var(--nexus-highlight-color,#78b7e8) !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-data-binding {
+  display:grid !important; grid-template-columns:minmax(0,1fr) !important;
+  gap:8px !important; min-width:0 !important; margin:0 !important; padding:0 !important;
+  border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-data-binding-inline {
+  display:grid !important; grid-template-columns:minmax(0,1fr) auto !important;
+  align-items:center !important; gap:8px !important; min-width:0 !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-data-binding-inline > small {
+  min-width:0 !important; max-width:110px !important; overflow:hidden !important;
+  color:var(--nexus-panel-muted,#a5b6c9) !important; font-size:10px !important;
+  text-overflow:ellipsis !important; white-space:nowrap !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-inspector-section-heading > button,
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-field-reset {
+  display:inline-flex !important; align-items:center !important; justify-content:center !important;
+  min-width:0 !important; min-height:29px !important; margin:0 !important; padding:5px 8px !important;
+  border:1px solid var(--nexus-panel-border,#40546b) !important; border-radius:6px !important;
+  color:var(--nexus-panel-muted,#a5b6c9) !important; background:transparent !important;
+  box-shadow:none !important; font-size:10px !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-field-reset {
+  flex:0 0 28px !important; width:28px !important; padding:0 !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-field-control-row {
+  display:grid !important; grid-template-columns:minmax(0,1fr) 28px !important;
+  align-items:center !important; gap:6px !important; width:100% !important; min-width:0 !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector nexus-color-picker {
+  display:block !important; width:100% !important; min-width:0 !important;
+  height:34px !important; min-height:34px !important; padding:3px !important;
+  border:1px solid var(--nexus-panel-border,#40546b) !important; border-radius:6px !important;
+  background:var(--nexus-panel-input,#111b27) !important; box-sizing:border-box !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-inspector-empty {
+  display:grid !important; align-content:center !important; gap:6px !important;
+  min-height:100px !important; margin:0 !important; padding:14px !important;
+  border:1px dashed var(--nexus-panel-border,#40546b) !important; border-radius:8px !important;
+  color:var(--nexus-panel-muted,#a5b6c9) !important;
+  background:color-mix(in srgb,var(--nexus-panel-surface,#202d3d) 42%,transparent) !important;
+  font-size:11px !important; line-height:1.5 !important; text-align:left !important;
+}
+@media (max-width:420px) {
+  html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-inspector-grid {
+    grid-template-columns:minmax(0,1fr) !important;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  html.nexus-design-system .nexus-panel-window .nexus-inspector-tabs button { transition:none !important; }
 }
 
 /* Camadas: comandos fixos e rolagem concentrada na hierarquia. */
