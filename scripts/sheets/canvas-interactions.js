@@ -120,6 +120,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     let membersByGroupId = new Map();
     let groupsById = new Map();
     let groupSurfacesById = new Map();
+    let groupResizeHandlesById = new Map();
     const renderGroups = () => {
       canvas.querySelectorAll(".nexus-group-container").forEach(container => {
         container.querySelectorAll(".nexus-component").forEach(component => canvas.append(component));
@@ -148,6 +149,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       sheet._groupHierarchy = hierarchy;
       groupsById = hierarchy.groupById;
       groupSurfacesById = new Map();
+      groupResizeHandlesById = new Map();
       const componentById = new Map(componentElements.map(element => [String(element.dataset.id), element]));
       membersByGroupId = new Map(layouts.map(group => [String(group.id), (hierarchy.descendants.get(String(group.id)) ?? []).map(id => componentById.get(String(id))).filter(Boolean)]));
       const depthOf = id => hierarchy.depthById.get(String(id)) ?? 0;
@@ -171,7 +173,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         surface.setAttribute("aria-label", `Grupo: ${String(group.name ?? "sem nome").slice(0, 48)}`);
         surface.style.setProperty("--nexus-group-outline-offset", `${(maxDepth-depthOf(group.id))*2}px`);
         const baseZ = members.reduce((min, element) => Math.min(min, Number(element.style.zIndex) || 1), Infinity);
-        Object.assign(surface.style, { left: `${x}px`, top: `${y}px`, width: `${right-x}px`, height: `${bottom-y}px`, zIndex: String(Math.max(0,baseZ-1)) });
+        Object.assign(surface.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px`, zIndex: String(Math.max(0,baseZ-1)) });
         surface.style.setProperty("--nexus-group-bg", group.backgroundColor ?? sheet._currentLayout?.cardColor ?? "#273443");
         surface.style.setProperty("--nexus-group-border", group.borderColor ?? "#52647b");
         surface.style.setProperty("--nexus-group-radius", `${clamp(Number(group.borderRadius ?? 8),0,32)}px`);
@@ -184,17 +186,30 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
          }
          const resizeDirections = ["n", "ne", "e", "se", "s", "sw", "w", "nw"];
          const resizeLabels = { n: "superior", ne: "superior direita", e: "direita", se: "inferior direita", s: "inferior", sw: "inferior esquerda", w: "esquerda", nw: "superior esquerda" };
+         canvas.append(surface);
+         groupSurfacesById.set(String(group.id), surface);
+         const handles = [];
+         const positions = {
+           n: [x + w / 2, y], ne: [x + w, y], e: [x + w, y + h / 2],
+           se: [x + w, y + h], s: [x + w / 2, y + h], sw: [x, y + h],
+           w: [x, y + h / 2], nw: [x, y]
+         };
          for (const direction of resizeDirections) {
            const handle = document.createElement("button");
            handle.type = "button";
-           handle.className = "nexus-group-resize-handle";
+           handle.className = `nexus-group-resize-handle is-${direction}`;
            handle.dataset.groupId = String(group.id);
            handle.dataset.groupResize = direction;
+           handle.hidden = true;
+           handle.tabIndex = -1;
            handle.setAttribute("aria-label", `Redimensionar moldura do grupo ${String(group.name ?? "sem nome").slice(0, 48)} pela alça ${resizeLabels[direction]}`);
            handle.title = `Redimensionar pela borda ${resizeLabels[direction]}`;
-           surface.append(handle);
+           handle.style.left = `${positions[direction][0]}px`;
+           handle.style.top = `${positions[direction][1]}px`;
+           canvas.append(handle);
+           handles.push(handle);
          }
-         canvas.append(surface); groupSurfacesById.set(String(group.id), surface);
+         groupResizeHandlesById.set(String(group.id), handles);
       }
     };
     const updateConnectedCorners = () => updateCanvasConnectedCorners(canvas);
@@ -368,7 +383,12 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       for (const surface of groupSurfacesById.values()) {
         const group = (sheet._activeGroups ?? []).find(item => item.id === surface.dataset.groupId);
         const hasSelectedMember = !!group && (membersByGroupId.get(String(group.id)) ?? []).some(element => sheet._selectedIds?.has(element.dataset.id));
-        surface.classList.toggle("is-selected", surface.dataset.groupId === sheet._selectedGroupId || hasSelectedMember);
+        const explicitlySelected = surface.dataset.groupId === String(sheet._selectedGroupId ?? "");
+        surface.classList.toggle("is-selected", explicitlySelected || hasSelectedMember);
+        for (const handle of groupResizeHandlesById.get(String(group.id)) ?? []) {
+          handle.hidden = !explicitlySelected;
+          handle.tabIndex = explicitlySelected ? 0 : -1;
+        }
       }
     };
     setSelection([...sheet._selectedIds], sheet._selectedGroupId ?? null);
@@ -599,6 +619,15 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         if (surface) Object.assign(surface.style, {
           left: `${box.x}px`, top: `${box.y}px`, width: `${box.w}px`, height: `${box.h}px`
         });
+        const positions = {
+          n: [box.x + box.w / 2, box.y], ne: [box.x + box.w, box.y], e: [box.x + box.w, box.y + box.h / 2],
+          se: [box.x + box.w, box.y + box.h], s: [box.x + box.w / 2, box.y + box.h], sw: [box.x, box.y + box.h],
+          w: [box.x, box.y + box.h / 2], nw: [box.x, box.y]
+        };
+        for (const handle of groupResizeHandlesById.get(String(gesture.group.id)) ?? []) {
+          const position = positions[handle.dataset.groupResize];
+          if (position) { handle.style.left = `${position[0]}px`; handle.style.top = `${position[1]}px`; }
+        }
         sizeReadout.textContent = `Moldura: ${box.w} × ${box.h} px`;
         sizeReadout.hidden = false;
         sizeReadout.style.left = `${clamp(box.x + box.w - 180, 4, l.width - 184)}px`;
