@@ -208,6 +208,25 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
          groupResizeHandlesById.set(String(group.id), handles);
       }
     };
+    const collectNestedManualGroupFrames = groupId => {
+      const frames = [];
+      const hierarchy = sheet._groupHierarchy;
+      const stack = [...(hierarchy?.children?.get(String(groupId)) ?? [])];
+      const visited = new Set();
+      while (stack.length) {
+        const id = String(stack.pop());
+        if (visited.has(id)) continue;
+        visited.add(id);
+        const group = groupsById.get(id);
+        if (group?.boundsMode === "manual") {
+          const members = membersByGroupId.get(id) ?? [];
+          const rect = resolveGroupFrameRect(group, members.map(rectOf));
+          if (rect) frames.push({ group, start: rect });
+        }
+        for (const childId of hierarchy?.children?.get(id) ?? []) stack.push(childId);
+      }
+      return frames;
+    };
     const syncGroupFrameVisual = group => {
       if (!group) return;
       const rect = { x: Number(group.x) || 0, y: Number(group.y) || 0, w: Math.max(1, Number(group.w) || 1), h: Math.max(1, Number(group.h) || 1) };
@@ -454,7 +473,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         const groupBounds = boundsOf(starts);
         return { x: groupBounds.left, y: groupBounds.top, w: groupBounds.right - groupBounds.left, h: groupBounds.bottom - groupBounds.top };
       })();
-      gesture = { type: "group-move", start: p, starts, group, groupStart: bounds, pointerId: event.pointerId, historyCaptured: false, moved: false };
+      const nestedManualGroupStarts = collectNestedManualGroupFrames(group.id);
+      gesture = { type: "group-move", start: p, starts, group, groupStart: bounds, nestedManualGroupStarts, pointerId: event.pointerId, historyCaptured: false, moved: false };
       canvas.setPointerCapture(event.pointerId);
       event.preventDefault();
       return true;
@@ -592,10 +612,19 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         : new Set(gesture.starts.map(s => s.el.dataset.id));
       const targets=otherRects(excluded); clearGuides();
       if(gesture.type==="move"||gesture.type==="group-move"){
-        const moveBounds = boundsOf(gesture.type === "group-move" && gesture.groupStart ? [...gesture.starts, gesture.groupStart] : gesture.starts);
+        const moveRects = gesture.type === "group-move"
+          ? [...gesture.starts, ...(gesture.groupStart ? [gesture.groupStart] : []), ...(gesture.nestedManualGroupStarts ?? []).map(item => item.start)]
+          : gesture.starts;
+        const moveBounds = boundsOf(moveRects);
         const minX = moveBounds.left, minY = moveBounds.top, maxR = moveBounds.right, maxB = moveBounds.bottom;
         let mx=l.snap?Math.round((minX+dx)/l.grid)*l.grid-minX:dx,my=l.snap?Math.round((minY+dy)/l.grid)*l.grid-minY:dy;
-        if(l.smart){const sourceRects=gesture.starts.map(s=>({x:s.x,y:s.y,w:s.w,h:s.h}));if(gesture.type==="group-move"&&gesture.groupStart)sourceRects.push({...gesture.groupStart});const aligned=alignMove(sourceRects.map(r=>({x:r.x,y:r.y,w:r.w,h:r.h})),mx,my,targets);mx=aligned.dx;my=aligned.dy;}
+        if(l.smart){
+          const sourceRects=gesture.starts.map(s=>({x:s.x,y:s.y,w:s.w,h:s.h}));
+          if(gesture.type==="group-move"&&gesture.groupStart)sourceRects.push({...gesture.groupStart});
+          for (const item of gesture.nestedManualGroupStarts ?? []) sourceRects.push({ ...item.start });
+          const aligned=alignMove(sourceRects.map(r=>({x:r.x,y:r.y,w:r.w,h:r.h})),mx,my,targets);
+          mx=aligned.dx;my=aligned.dy;
+        }
         mx=clamp(mx,-minX,l.width-maxR);my=clamp(my,-minY,l.height-maxB);
         for(const s of gesture.starts){s.el.style.left=`${s.x+mx}px`;s.el.style.top=`${s.y+my}px`;}
         if(gesture.type==="group-move"&&gesture.group){
@@ -605,6 +634,10 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           } else {
             gesture.group.x=gesture.groupStart.x+mx;
             gesture.group.y=gesture.groupStart.y+my;
+          }
+          for (const item of gesture.nestedManualGroupStarts ?? []) {
+            setManualGroupFrame(item.group, { ...item.start, x: item.start.x + mx, y: item.start.y + my });
+            syncGroupFrameVisual(item.group);
           }
         }
         const distance = Math.round(Math.hypot(mx, my));
@@ -706,6 +739,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     let keyboardMoveLayout = null;
     let keyboardMoveGroup = null;
     let keyboardMoveGroupStart = null;
+    let keyboardMoveNestedGroupStarts = [];
     let keyboardMovePending = false;
     const beginKeyboardMove = () => {
       if (keyboardMoveHistoryCaptured) return;
@@ -717,9 +751,10 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       keyboardMoveElements = keyboardMoveAllElements.filter(el => sheet._selectedIds?.has(el.dataset.id));
       keyboardMoveStarts = keyboardMoveElements.map(el => ({ el, ...rectOf(el) }));
       keyboardMoveGroup = (sheet._activeGroups ?? []).find(group => String(group.id) === String(sheet._selectedGroupId ?? "")) ?? null;
-      keyboardMoveGroupStart = keyboardMoveGroup?.boundsMode === "manual"
+      keyboardMoveGroupStart = keyboardMoveGroup
         ? resolveGroupFrameRect(keyboardMoveGroup, keyboardMoveStarts.map(({ el, ...rect }) => rect))
         : null;
+      keyboardMoveNestedGroupStarts = keyboardMoveGroup ? collectNestedManualGroupFrames(keyboardMoveGroup.id) : [];
       keyboardMoveLayout = layoutData();
       keyboardMoveDeltaX = 0;
       keyboardMoveDeltaY = 0;
@@ -728,7 +763,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       keyboardMoveFrame = 0;
       if (!keyboardMoveElements.length || !keyboardMovePending) return;
       keyboardMovePending = false;
-      const moveBounds = boundsOf(keyboardMoveGroupStart ? [...keyboardMoveStarts, keyboardMoveGroupStart] : keyboardMoveStarts);
+      const moveRects = [...keyboardMoveStarts, ...(keyboardMoveGroupStart ? [keyboardMoveGroupStart] : []), ...keyboardMoveNestedGroupStarts.map(item => item.start)];
+      const moveBounds = boundsOf(moveRects);
       const minX = moveBounds.left, minY = moveBounds.top, maxX = moveBounds.right, maxY = moveBounds.bottom;
       const dx = clamp(keyboardMoveDeltaX, -minX, keyboardMoveLayout.width - maxX);
       const dy = clamp(keyboardMoveDeltaY, -minY, keyboardMoveLayout.height - maxY);
@@ -737,13 +773,17 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         item.el.style.top = `${item.y + dy}px`;
         keyboardMoveTouched.add(item.el.dataset.id);
       }
-      if (keyboardMoveGroup && keyboardMoveGroupStart) {
+      if (keyboardMoveGroup && keyboardMoveGroupStart && keyboardMoveGroup.boundsMode === "manual") {
         setManualGroupFrame(keyboardMoveGroup, {
           ...keyboardMoveGroupStart,
           x: keyboardMoveGroupStart.x + dx,
           y: keyboardMoveGroupStart.y + dy
         });
         syncGroupFrameVisual(keyboardMoveGroup);
+      }
+      for (const item of keyboardMoveNestedGroupStarts) {
+        setManualGroupFrame(item.group, { ...item.start, x: item.start.x + dx, y: item.start.y + dy });
+        syncGroupFrameVisual(item.group);
       }
       syncGroupBounds(false);
     };
@@ -767,6 +807,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       keyboardMoveLayout = null;
       keyboardMoveGroup = null;
       keyboardMoveGroupStart = null;
+      keyboardMoveNestedGroupStarts = [];
       keyboardMovePending = false;
       keyboardMoveDeltaX = 0;
       keyboardMoveDeltaY = 0;
