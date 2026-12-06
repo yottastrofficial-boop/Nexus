@@ -732,7 +732,6 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const row=event.currentTarget, groupId=row.dataset.layerGroup;
       if(groupId){const group=(sheet._currentLayout?.groups??[]).find(item=>item.id===groupId);sheet._setSelection(html,sheet._groupHierarchy?.descendants.get(String(groupId))??group?.componentIds??[],{groupId});}
       else sheet._setSelection(html,[row.dataset.layerSelect]);
-      sheet._openFloatingPanel?.("component");
     });
     // A árvore usa seleção e comandos explícitos; não habilitar HTML drag-and-drop.
     html.find("[data-layer-select], [data-layer-group]").removeAttr("draggable");
@@ -1163,7 +1162,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
           if (node) { const small=node.querySelector("small"), strong=node.querySelector("strong"); if(small)small.textContent=String(component.text??"Atributo"); if(strong)strong.textContent=String(value); }
         }
         if (component.type === "token") {
-          const editorPanel = sheet.element?.querySelector('[data-tool-panel="component"]') ?? html[0];
+          const editorPanel = html[0];
           const tokenRoots = [node?.querySelector(".nexus-token-subcanvas"), editorPanel?.querySelector("[data-token-preview]")].filter(Boolean);
           for (const tokenRoot of tokenRoots) {
             let image = tokenRoot.querySelector(".nexus-token-portrait");
@@ -1299,7 +1298,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         componentNode.dataset.labelPosition = "top-left";
         sheet._applyComponentTextStyles(componentNode, component);
       } else if (componentNode) sheet.render({ force: true });
-      const inspector = sheet.element?.querySelector('[data-tool-panel="component"] .nexus-component-inspector');
+      const inspector = null;
       if (inspector && kind === "typography") sheet._syncTextToolbar(inspector, component);
     });
     html.find("[data-group-reset]").on("click", async () => {
@@ -1311,5 +1310,5 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
     const appWindow = html[0].closest(".application, .window-app");
     if (appWindow) { appWindow.classList.add("nexus-window"); applyScopedTheme(appWindow, sheet._currentLayout ?? {}, { base: false, windowTokens: true }); }
     // Canvas activation is owned by NexusActorSheet._onRender after media and bindings are refreshed.
-    sheet._mountFloatingUI(html);
+    sheet._mountLayoutNavigation(html)
 }
