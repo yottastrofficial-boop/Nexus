@@ -22,10 +22,23 @@ assert.match(renderer, /groups\.reduce\(\(max, group\) => Math\.max\(max, depthO
 assert.doesNotMatch(renderer, /let depth = 0, cursor = hierarchy\.parentById/,
   "Canvas group rendering must not walk each group's ancestor chain repeatedly");
 
-assert.match(renderer, /group\.backgroundColor \?\? sheet\._currentLayout\?\.cardColor/, "Initial group rendering must honor configured background colors");
-assert.match(renderer, /group\.borderColor \?\? "#52647b"/, "Initial group rendering must honor configured border colors");
+assert.match(renderer, /group\.backgroundColor \?\? sheet\._currentLayout\?\.cardColor/, "Group surfaces must honor configured background colors");
+assert.match(renderer, /owner\.backgroundColor \?\? sheet\._currentLayout\?\.cardColor/, "Group members must honor their owning group's background color");
+assert.match(renderer, /group\.borderColor \?\? "#52647b"/, "Group rendering must honor configured border colors");
+assert.match(renderer, /membersByGroupId/ && /return \{ rendered: surfaces\.size, groups, hierarchy, membersByGroupId, surfaces \}/,
+  "The shared renderer must return hierarchy and DOM indexes required by editor interactions");
+assert.match(renderer, /is-nested/, "Nested groups must retain their nested surface styling");
+assert.match(renderer, /\.nexus-group-container/, "Legacy group wrappers must be normalized before rendering independent surfaces");
+assert.match(renderer, /is-group-related/, "Group rendering must clear stale group relation classes");
 const interactions = await readFile(new URL("../scripts/sheets/canvas-interactions.js", import.meta.url), "utf8");
-assert.match(interactions, /if \(depthOf\(group\.id\) > 0\) surface\.classList\.add\("is-nested"\)/, "Gesture re-renders must preserve nested-group styling");
+assert.match(interactions, /import \{ renderCanvasGroups \} from "\.\/canvas-group-rendering\.js"/,
+  "The editor must use the shared group renderer");
+assert.match(interactions, /renderCanvasGroups\(sheet, root, \{ clampValue: clamp \}\)/,
+  "Gesture re-renders must reuse the shared renderer and existing numeric clamp");
+assert.match(interactions, /membersByGroupId = result\.membersByGroupId[\s\S]*?groupSurfacesById = result\.surfaces/,
+  "The editor must reuse the renderer's group indexes for selection and bounds updates");
+assert.doesNotMatch(interactions, /buildGroupHierarchy|const depthOf = id =>/,
+  "Group hierarchy construction and depth traversal must not be duplicated in the gesture controller");
 console.log("Canvas group performance regressions passed.");
 
 const actorSheet = await readFile(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
