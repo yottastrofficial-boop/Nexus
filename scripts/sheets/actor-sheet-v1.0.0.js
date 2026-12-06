@@ -893,7 +893,13 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     const form = this.element?.querySelector?.(".nexus-sheet") ?? this.element;
     if (!form) return;
-    this._syncScopedThemeSurfaces(this._currentLayout ?? DEFAULT_LAYOUT);
+    const canvas = form.querySelector?.(".nexus-canvas");
+    const layout = this._currentLayout ?? DEFAULT_LAYOUT;
+    if (canvas) {
+      canvas.dataset.layoutWidth = String(layout.width);
+      canvas.dataset.layoutHeight = String(layout.height);
+    }
+    this._syncScopedThemeSurfaces(layout);
     const appWindow = form.closest(".application, .window-app");
     appWindow?.classList.add("nexus-window");
     this.activateListeners($(form));
