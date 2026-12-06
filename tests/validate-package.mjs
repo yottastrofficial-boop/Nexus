@@ -1059,8 +1059,7 @@ assert.match(template, /data-tool-panel="behavior"/, "Comportamento deve possuir
 assert.match(template, /data-tool-panel="settings"/, "Configurações deve possuir um painel independente");
 assert.doesNotMatch(template, /data-inspector-tab-panel="behavior"/, "Comportamento não deve permanecer dentro do Inspector");
 assert.match(template, /data-settings-section="organization"/, "Configurações deve possuir navegação lateral por seção");
-assert.match(template, /data-appearance-panel="behavior"/, "A navegação interna deve abrir o painel Comportamento");
-assert.match(template, /data-appearance-panel="settings"/, "A navegação interna deve abrir o painel Configurações");
+assert.doesNotMatch(template, /data-appearance-panel=/, "Os seletores da navegação antiga não devem permanecer no template");
 assert.match(sheetCode, /this\._openFloatingPanel/, "A seleção deve ativar o painel flutuante de propriedades");
 assert.match(css, /\.nexus-sheet\[data-mode="appearance"\] \.nexus-workspace\.nexus-workspace-clean[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)/, "A ficha deve recuperar toda a largura após remover as barras laterais internas");
 assert.match(sheetListeners, /const handleInteractionAction = async event =>/, "Os comandos do editor devem possuir um handler de interação");
