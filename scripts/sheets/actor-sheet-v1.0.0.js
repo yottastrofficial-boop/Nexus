@@ -13,6 +13,7 @@ import { createSheetRenderLifecycle } from "./sheet-render-lifecycle.js";
 import { installCanvasFit } from "./canvas-fit.js";
 import { buildPropertyPickerCatalog } from "../core/property-catalog.js";
 import { activateActorSheetListeners } from "./actor-sheet-listeners.js";
+import { activateActorSheetWorkspaceNavigation } from "./actor-sheet-workspace-navigation.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { createActorPropertyService } from "../core/actor-property-service.js";
 import { DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isImageSource, isVideoSource, isAudioSource, isUsableTokenSource, isSafeLink, updateSheetResourcePreview } from "./actor-sheet-media.js";
@@ -426,6 +427,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
       getGroups: () => this._currentLayout?.groups ?? []
     });
     this._mode = "appearance";
+    this._workspacePanel = null;
+    this._layoutPropertiesTarget = null;
   }
   get _selectedIds() { return this._interactionState?.selectedIds ?? new Set(); }
   set _selectedIds(value) { if (this._interactionState) this._interactionState.selectedIds = value; }
@@ -437,7 +440,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
   static DEFAULT_OPTIONS = foundry.utils.mergeObject(ActorSheetV2.DEFAULT_OPTIONS, {
     classes: ["nexus", "sheet", "actor"],
     // 800px Canvas + 8px padding on each side; the 58px Foundry header is accounted separately.
-    position: { width: 816, height: 874 },
+    position: { width: 1320, height: 874 },
     window: { resizable: false }
   }, { inplace: false });
 
@@ -495,11 +498,26 @@ export class NexusActorSheet extends NexusActorSheetBase {
       createComponentContext: (component, skillRows) => this._componentContext(component, skillRows)
     });
 
+    const layoutNavigation = Object.entries(layouts).map(([id, item]) => ({
+      id,
+      name: String(item?.name ?? (id === "principal" ? "Principal" : "Layout")),
+      icon: String(item?.icon ?? (id === "principal" ? "fa-solid fa-house" : "fa-solid fa-layer-group")),
+      active: id === activeId
+    }));
+    const propertiesTarget = this._layoutPropertiesTarget ? layouts[this._layoutPropertiesTarget] : null;
+
     context.nexus = {
       actor: this.actor,
       system: this.actor.system ?? {},
       mode: this._mode ?? "appearance",
+      panel: this._workspacePanel ?? null,
       layout,
+      layouts: layoutNavigation,
+      layoutProperties: propertiesTarget ? {
+        id: this._layoutPropertiesTarget,
+        name: String(propertiesTarget.name ?? ""),
+        icon: String(propertiesTarget.icon ?? "fa-solid fa-layer-group")
+      } : null,
       components: COMPONENTS,
       rendered,
     };
@@ -858,6 +876,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const appWindow = form.closest(".application, .window-app");
     appWindow?.classList.add("nexus-window");
     this.activateListeners($(form));
+    activateActorSheetWorkspaceNavigation(this, form);
     this._nexusViewportCleanup?.();
     this._nexusViewportCleanup = installCanvasFit(form);
     if (!this._nexusDesignHookId) {
@@ -1804,7 +1823,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const layouts = await this._readLayouts();
     this._captureHistory();
     const id = `layout-${foundry.utils.randomID(5)}`;
-    layouts[id] = { ...clone(DEFAULT_LAYOUT), id, name: `Layout ${Object.keys(layouts).length + 1}`, components: [] };
+    layouts[id] = { ...clone(DEFAULT_LAYOUT), id, name: `Layout ${Object.keys(layouts).length + 1}`, icon: "fa-solid fa-layer-group", components: [] };
     await this._writeLayouts(layouts, id, { render: false }); await this.render({ force: true });
   }
   async _switchLayout(id) { if (!id) return; const layouts = await this._readLayouts(); if (layouts[id]) { await this.actor.setFlag("nexus", "activeLayout", id); this._selectedIds = new Set(); this.render({ force: true }); } }
