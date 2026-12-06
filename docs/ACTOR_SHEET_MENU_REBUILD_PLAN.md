@@ -91,7 +91,7 @@ A presença de um handler ou a aprovação de um teste de contrato não prova, i
 - [x] Manter a adaptação da janela externa e a rolagem do Canvas em telas menores; a área lógica não deve ser escalada nem redimensionada.
 - [x] Cobrir o contrato fixo com testes automatizados.
 
-A referência histórica 1.0.0.70 permitia dimensões variáveis, mas a decisão atual prioriza consistência entre fichas. A janela da aplicação pode se adaptar ao viewport; isso não altera a área de trabalho lógica de 800 × 800.
+A referência histórica 1.0.0.70 permitia dimensões variáveis, mas a decisão atual prioriza consistência entre fichas. Quando o viewport não comporta os 800 × 800 px, o Canvas permanece em seu tamanho lógico e utiliza rolagem, em vez de ser redimensionado.
 
 
 
