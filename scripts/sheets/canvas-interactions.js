@@ -642,10 +642,6 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if (sheet._mode !== "appearance") return;
       const controlledTokens = globalThis.canvas?.tokens?.controlled ?? [];
       const hasDirectlyActiveToken = controlledTokens.length > 0;
-      // Em campos de texto, a tecla continua editando o texto, mas nunca
-      // propaga para os atalhos globais do canvas da cena.
-        return;
-      }
       if (!focusedInCanvas || focusedInNavigation || isTypingTarget) return;
       const mod=event.ctrlKey||event.metaKey;
       if(mod&&event.key.toLowerCase()==="z"){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();if(event.shiftKey)await sheet._restoreHistory(sheet._redoStack,sheet._undoStack);else await sheet._restoreHistory(sheet._undoStack,sheet._redoStack);restoreCanvasKeyboardFocus();return;}
