@@ -1,9 +1,12 @@
-## NEXUS 1.0.0.194 — publicação autorizada; validação manual pendente
+## NEXUS 1.0.0.194 — publicada; validação manual pendente
 
 - Integração da reconstrução da navegação e dos menus da ficha, com seis painéis ApplicationV2 independentes e Biblioteca Universal separada.
 - Canvas lógico padronizado em 800 × 800 px, com rolagem em telas menores.
 - Inspector, árvore de Camadas, hierarquia de grupos, visibilidade, bloqueio e ordenação refinados.
-- CI e empacotamento automatizados aprovados antes da atualização de versão; a nova versão será validada novamente pelo workflow oficial.
+- CI, validação do pacote e empacotamento aprovados no commit integrado à main; o workflow oficial publicou a release e sincronizou o manifesto.
+- Release oficial publicada: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.194; pacote: https://github.com/yottastrofficial-boop/Nexus/releases/download/v1.0.0.194/nexus.zip.
+- SHA-256 do asset `nexus.zip`: `84e77c09b526ca5c1a1487f4bcdfd265c47bc8d5460c43e5ecc8c3a75a0f85ca`.
+- Workflow oficial Validate and Release: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47621277606; Validate NEXUS: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47621277614. Ambos concluídos com sucesso; manifesto e metadados do pacote sincronizados após a confirmação do asset.
 - Publicação autorizada pelo responsável para instalação e validação prática no Foundry VTT 14.360.
 - A validação visual/funcional manual da 1.0.0.194 permanece pendente; último checkpoint funcional confirmado: 1.0.0.192.
 
