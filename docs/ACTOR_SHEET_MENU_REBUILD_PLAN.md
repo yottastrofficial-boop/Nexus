@@ -161,3 +161,28 @@ A revisão confirmou que a apresentação do Inspector estava dividida entre `ne
 ### Próxima etapa
 
 Auditar e reconstruir a árvore de Camadas, com foco em hierarquia de grupos aninhados, seleção, expansão/recolhimento, visibilidade, bloqueio, ordenação e movimentação entre grupos. Preservar a semântica das operações e a sincronização com a seleção do Canvas.
+
+
+## Auditoria e reconstrução da árvore de Camadas — 06/12/2026
+
+### Estado de seleção e hierarquia
+
+A revisão encontrou dois problemas de estado: grupos vazios podiam aparecer selecionados por uma condição de conjunto vazio, e a seleção visual da árvore dependia de classes aplicadas diretamente ao DOM, podendo desaparecer em uma nova renderização.
+
+- [x] Projetar o estado selecionado de componentes e grupos no view-model, para que a seleção sobreviva a re-renderizações.
+- [x] Distinguir grupo explicitamente selecionado de componente individual dentro de um grupo de um membro.
+- [x] Marcar grupos por multisseleção apenas quando a seleção corresponder exatamente a todos os descendentes.
+- [x] Evitar que grupos vazios sejam marcados automaticamente; manter o destaque quando selecionados explicitamente.
+- [x] Expor `aria-pressed` nas linhas e `aria-expanded` nos grupos.
+- [x] Atualizar o estado de expansão por meio de uma renderização derivada do conjunto completo de grupos recolhidos, preservando grupos aninhados.
+- [x] Corrigir a indentação duplicada: a profundidade agora é representada uma única vez.
+- [x] Fazer a linha da camada usar a grade de alinhamento pretendida, prevalecendo sobre a declaração flex legada.
+- [x] Acrescentar testes para seleção individual, grupo unitário, grupo vazio, multisseleção exata, estado após renderização e recolhimento aninhado.
+
+**Resultado:** Validate NEXUS aprovado, `107/107` arquivos de teste; Validate and Release aprovado, pacote construído e artefato enviado. Commit validado: `f124529f7cdacecb8cc29dc2e6ee5701e8486a04`. Artefato `nexus-1.0.0.192`, ID `15966903058`, SHA-256 `e57f2d8d2cfbc941634049dd5771ec1dbdb86061684b1ad3dd8c167daaef15e1`.
+
+**Limite:** a validação automatizada cobre projeções, contratos e estrutura da árvore; a navegação visual real continua pendente no Foundry VTT 14.360.
+
+### Próxima etapa
+
+Auditar as operações de ordenação e movimentação entre grupos aninhados, incluindo a filtragem de destinos inválidos, a preservação da seleção após mover grupos e a representação de visibilidade/bloqueio herdados. Não alterar a semântica de composição dos grupos sem testes específicos.
