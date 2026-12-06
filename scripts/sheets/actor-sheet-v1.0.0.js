@@ -6,6 +6,7 @@ import { readNexusLibraryCollection, writeNexusLibraryCollection } from "../core
 import { DEFAULT_LAYOUT, THEME_TOKENS, THEME_PALETTES, applyScopedTheme } from "../core/theme.js";
 import { DESIGN_THEME_CHOICES } from "../core/design-constants.js";
 import { createSheetInteractionState } from "./sheet-interaction-state.js";
+import { buildActorSheetCanvasViewModels, buildActorSheetComponentBasePresentation, buildActorSheetComponentVisualPresentation } from "./actor-sheet-context.js";
 
 
 import { createSheetRenderLifecycle } from "./sheet-render-lifecycle.js";

@@ -164,7 +164,7 @@ function createActorSheetLibraryContext(sheet) {
   };
 }
 
-// Canvas activation remains owned by NexusActorSheet._onRender; this module binds Canvas content interactions only.
+// Canvas activation is owned by NexusActorSheet._onRender; this module binds Canvas content interactions only.
 export function activateActorSheetListeners(sheet, html, dependencies) {
   const { COMPONENTS, isMediaSource, isVideoSource, isImageSource } = dependencies;
   const currentRoot = html?.[0];
