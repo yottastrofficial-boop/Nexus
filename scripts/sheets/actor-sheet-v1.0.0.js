@@ -2999,10 +2999,29 @@ export class NexusActorSheet extends NexusActorSheetBase {
     return true;
   }
   async _ungroupSelection(html) {
-    const ids = new Set(this._selectedIds ?? []), layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
+    const ids = new Set(this._selectedIds ?? []);
+    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
     if (!layout) return;
-    const hierarchy = buildGroupHierarchy(layout.groups ?? [], layout.components ?? []);
-    const selectedGroups = (layout.groups ?? []).filter(group => group.id === this._selectedGroupId || ids.has(group.id) || (hierarchy.descendants.get(String(group.id)) ?? []).length > 0 && (hierarchy.descendants.get(String(group.id)) ?? []).every(id => ids.has(id)));
+    const groups = layout.groups ?? [];
+    const hierarchy = buildGroupHierarchy(groups, layout.components ?? []);
+    const explicitGroupId = String(this._selectedGroupId ?? "");
+    let selectedGroups = explicitGroupId && hierarchy.groupById.has(explicitGroupId)
+      ? [hierarchy.groupById.get(explicitGroupId)]
+      : groups.filter(group => {
+          const descendants = hierarchy.descendants.get(String(group.id)) ?? [];
+          return descendants.length > 0 && descendants.every(id => ids.has(id));
+        });
+    if (!explicitGroupId && selectedGroups.length > 1) {
+      const fullySelectedIds = new Set(selectedGroups.map(group => String(group.id)));
+      selectedGroups = selectedGroups.filter(group => {
+        let parentId = hierarchy.parentById.get(String(group.id)) ?? "";
+        while (parentId) {
+          if (fullySelectedIds.has(parentId)) return false;
+          parentId = hierarchy.parentById.get(parentId) ?? "";
+        }
+        return true;
+      });
+    }
     if (!selectedGroups.length) return;
     this._captureHistory();
     const removed = new Set(selectedGroups.map(group => String(group.id)));
@@ -3023,10 +3042,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
         if (child) child.parentGroupId = destinationId;
       }
     }
-    layout.groups = (layout.groups ?? []).filter(group => !removed.has(String(group.id)));
+    layout.groups = groups.filter(group => !removed.has(String(group.id)));
     this._selectedGroupId = null;
     await this._writeLayouts(layouts, active);
     this._selectedIds = new Set(ids);
+    this._currentLayout = layout;
     this.render({ force: true });
   }
   async _resetGlobalAppearance(kind) {

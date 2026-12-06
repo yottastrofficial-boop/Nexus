@@ -48,3 +48,13 @@ assert.match(css, /\.nexus-group-resize\.se[\s\S]*?cursor:nwse-resize/,
   "Group resize handles must have directional cursors");
 
 console.log("NEXUS Canvas group structure regressions passed.");
+
+const ungroupStart = actorSheet.indexOf("async _ungroupSelection(html)");
+const ungroupEnd = actorSheet.indexOf("async _resetGlobalAppearance(kind)", ungroupStart);
+const ungroupMethod = actorSheet.slice(ungroupStart, ungroupEnd);
+assert.match(ungroupMethod, /explicitGroupId[\s\S]*?\? \[hierarchy\.groupById\.get\(explicitGroupId\)\]/,
+  "Explicitly ungrouping a parent must preserve its nested subgroups");
+assert.match(ungroupMethod, /fullySelectedIds\.has\(parentId\)/,
+  "Implicit multi-selection ungrouping must choose outermost groups only");
+assert.match(renderer, /sheet\._selectedGroupId[\s\S]*?surface\.classList\.add\("is-selected"\)/,
+  "Selected group outlines must survive a surface re-render");

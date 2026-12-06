@@ -48,6 +48,7 @@ export function renderCanvasGroups(sheet, root) {
     if (group.locked || hasLockedAncestor(group.id) || hasLockedDescendant(group.id) || members.some(element => element.classList.contains("is-locked"))) surface.classList.add("is-locked");
     if (sheet._mode !== "appearance") surface.classList.add("is-static");
     surface.dataset.groupId = String(group.id); surface.dataset.groupDepth = String(depthOf(group.id));
+    if (sheet._mode === "appearance" && String(sheet._selectedGroupId ?? "") === String(group.id)) surface.classList.add("is-selected");
     if (depthOf(group.id) > 0) surface.classList.add("is-nested");
     surface.style.setProperty("--nexus-group-outline-offset", `${(maxDepth - depthOf(group.id)) * 2}px`);
     surface.setAttribute("aria-hidden", "true"); surface.hidden = !!group.hidden;
