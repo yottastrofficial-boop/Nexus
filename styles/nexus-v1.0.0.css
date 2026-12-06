@@ -7598,3 +7598,8 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   
   .nexus-sheet.nexus-has-workspace-toolbar .nexus-canvas-scroll { padding-top:52px !important; }
 }
+
+/* Canvas content controls preserve Foundry/Font Awesome glyph fonts. */
+.nexus-component .nexus-resource-actions button:not([class*="fa-"]):not([class~="fa"]):not([class~="fas"]):not([class~="far"]):not([class~="fab"]):not([class~="fal"]):not([class~="fad"]) { font-family:inherit; }
+.nexus-component-content :is(strong,b,small,span,label,input,textarea,button):not([class*="fa-"]):not([class~="fa"]):not([class~="fas"]):not([class~="far"]):not([class~="fab"]):not([class~="fal"]):not([class~="fad"]) { min-width:0; max-width:100%; font-family:inherit; }
+.nexus-component-content :is(button, input, select, textarea):not([class*="fa-"]):not([class~="fa"]):not([class~="fas"]):not([class~="far"]):not([class~="fab"]):not([class~="fal"]):not([class~="fad"]) { font-family:inherit; }
