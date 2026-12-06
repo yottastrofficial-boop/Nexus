@@ -619,7 +619,7 @@ assert.ok(NEXUS_RULEBOOK_PROPERTY_PATHS.includes("skills.stealth.value"));
 assert.ok(NEXUS_RULEBOOK_PROPERTY_DEFINITIONS.some(definition => definition.path === "combat.defense.value" && !definition.derived));
 assert.match(sheet, /normalizeNexusProficientLevel/);
 // ApplicationV2 V14 does not expose the legacy synchronizedSettings option.
-assert.match(sheet, /this\._updateLayoutSetting\(\{/);
+assert.match(sheet, /async _switchLayout\(id\)[\s\S]*?setFlag\("nexus", "activeLayout", id\)/, "A troca de layout deve persistir o layout ativo no Actor");
 assert.match(libraryApplication, /createLibraryThemeApplicationAdapter/);
 assert.match(template, /type="number"[^>]*data-skill-proficient-level/);
 assert.doesNotMatch(template, /type="checkbox"[^>]*data-skill-proficient-level/);
