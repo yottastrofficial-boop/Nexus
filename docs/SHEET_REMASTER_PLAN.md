@@ -186,3 +186,20 @@ O teste `tests/actor-sheet-context.test.mjs` cobre valores escalares e compostos
 - [ ] Validação manual da ficha no Foundry VTT 14.360.
 
 Esta é uma fatia ampliada da Fase 3, não a conclusão integral da preparação de dados e renderização. O manifesto estável e a versão publicada permanecem inalterados até o pacote candidato passar pelos gates do projeto.
+
+
+## Revisão de estabilidade da ficha e dos menus
+
+**Atualização:** 2026-12-06  
+**HEAD revisado:** `855e81e28cb37fe123e6cd5dc01a7e6b2eacaee3`
+
+A revisão estática da navegação, do ciclo de vida dos painéis ApplicationV2, da abertura contextual da Biblioteca Universal e das projeções da ficha encontrou um problema de estado visual: ao fechar a janela ativa pelo controle nativo, o botão correspondente podia continuar marcado como ativo. O fechamento agora limpa o estado ativo dos botões da navegação, e o contrato de regressão foi acrescentado.
+
+- [x] Corrigida a sincronização visual ao fechar o painel ativo.
+- [x] Verificada a cadeia de imports locais do pacote; nenhum import relativo ausente.
+- [x] Sintaxe: 107/107 arquivos JavaScript aprovados.
+- [x] Suíte: 105/105 arquivos de teste aprovados.
+- [x] Build e integridade do ZIP Foundry aprovados.
+- [ ] Teste visual/funcional autenticado no Foundry VTT 14.360.
+
+A revisão de código e a CI estão aprovadas, mas a entrega ainda não é considerada 100% validada enquanto não houver teste real no Foundry, especialmente de abertura/fechamento dos seis painéis, alternância entre modos, seleção do Canvas, foco/teclado, re-renderização com janelas abertas e contexto da Biblioteca Universal. A versão estável e os manifestos continuam inalterados nesta etapa.
