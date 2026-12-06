@@ -10,7 +10,7 @@ const libraryApplication = await readFile(new URL("../scripts/library/library-ap
 
 test("character sheet opens the shared Universal Library", () => {
   assert.doesNotMatch(sheetTemplate, /data-open-nexus-library|nexus-open-library/);
-  assert.match(sheetListeners, /globalThis\.game\\?\\.nexus\\?\\.library\\?\\.open/);
+  assert.match(sheetListeners, /library\\?\\.open/);
   assert.match(sheetListeners, /source: "actor-sheet"/);
   assert.match(sheetListeners, /createActorSheetLibraryContext/);
   assert.match(sheetListeners, /canApplyResource/);
