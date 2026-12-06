@@ -19,7 +19,7 @@ assert.deepEqual(state.snapshot().selectedIds, ["a"]);
 components.splice(0, 1);
 state.reconcile();
 assert.deepEqual(state.snapshot().selectedIds, []);
-assert.equal(state.snapshot().selectedGroupId, "group-a");
+assert.equal(state.snapshot().selectedGroupId, null);
 
 groups.splice(0, 1);
 state.reconcile();

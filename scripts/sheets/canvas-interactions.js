@@ -516,6 +516,66 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) void flushKeyboardMove();
     };
     const keyboardMoveBlur = () => { void flushKeyboardMove(); };
+    const keyHandler = async event => {
+      const isTypingTarget = event.target?.matches?.("input,textarea,select,[contenteditable=true]") || event.target?.isContentEditable;
+      const liveCanvas = sheet.element?.querySelector?.(".nexus-canvas") ?? canvas;
+      const activeElement = document.activeElement;
+      const focusedInCanvas = !!liveCanvas && (
+        activeElement === liveCanvas ||
+        liveCanvas.contains(activeElement) ||
+        (sheet._nexusCanvasKeyboardFocus && (activeElement === document.body || activeElement === document.documentElement))
+      );
+      if (sheet._mode !== "appearance" || !focusedInCanvas || isTypingTarget) return;
+      const mod = event.ctrlKey || event.metaKey;
+      if (mod && event.key.toLowerCase() === "z") {
+        event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.();
+        if (event.shiftKey) await sheet._restoreHistory(sheet._redoStack, sheet._undoStack);
+        else await sheet._restoreHistory(sheet._undoStack, sheet._redoStack);
+        restoreCanvasKeyboardFocus();
+        return;
+      }
+      if (mod && event.key.toLowerCase() === "y") {
+        event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.();
+        await sheet._restoreHistory(sheet._redoStack, sheet._undoStack);
+        restoreCanvasKeyboardFocus();
+        return;
+      }
+      if (mod && event.key.toLowerCase() === "c") {
+        if (!copySelectedComponents()) return;
+        event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.();
+        return;
+      }
+      if (mod && event.key.toLowerCase() === "v") {
+        if (!sheet._clipboard?.components?.length && !Array.isArray(sheet._clipboard)) return;
+        event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.();
+        await pasteClipboardComponents();
+        restoreCanvasKeyboardFocus();
+        return;
+      }
+      if (mod && event.key.toLowerCase() === "a") {
+        event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.();
+        setSelection(elements().map(element => element.dataset.id));
+      } else if (mod && event.key.toLowerCase() === "d") {
+        event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.();
+        await sheet._duplicateComponents([...sheet._selectedIds]);
+        restoreCanvasKeyboardFocus();
+      } else if (event.key === "Escape") {
+        event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.();
+        setSelection([]);
+        sheet._selectedGroupId = null;
+      } else if ((event.key === "Delete" || event.key === "Backspace") && sheet._selectedIds.size) {
+        event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.();
+        await sheet._deleteComponents([...sheet._selectedIds]);
+        restoreCanvasKeyboardFocus();
+      } else if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key) && sheet._selectedIds.size) {
+        event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.();
+        const layout = layoutData();
+        const step = event.shiftKey ? Math.max(1, layout.grid) * 5 : (layout.snap ? Math.max(1, layout.grid) : 10);
+        const dx = event.key === "ArrowLeft" ? -step : event.key === "ArrowRight" ? step : 0;
+        const dy = event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0;
+        queueKeyboardMove(dx, dy);
+      }
+    };
     root.tabIndex=0;
     listen(window,"keyup", keyboardMoveKeyUp, true);
     listen(window,"blur", keyboardMoveBlur);
