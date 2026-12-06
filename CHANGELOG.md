@@ -1,3 +1,14 @@
+## 1.0.0.192 — Navegação da ficha e projeções de contexto
+
+- Reconstrói os sete acessos de ferramentas da ficha como botões flutuantes individuais, sem trilho visual contínuo.
+- Preserva o trilho direito, as abas de layout, a criação de páginas, os seis painéis ApplicationV2 independentes e a Biblioteca Universal como aplicação separada.
+- Mantém a abertura contextual da Biblioteca Universal vinculada ao Actor da ficha atual.
+- Extrai projeções de aliases, propriedades nativas, camadas, grupos e apresentação visual de componentes para um módulo dedicado, mantendo regras de domínio e persistência na ficha.
+- Corrige a permanência indevida do estado visual ativo no botão de ferramenta após o fechamento do painel.
+- Preserva IDs, schemas, flags, caminhos, layouts, dados persistidos, permissões e APIs existentes.
+- PR #182 integrada à main; sintaxe 107/107, suíte 105/105, build e integridade do pacote aprovados.
+- A ficha e os menus foram testados e aprovados pelo responsável do projeto no Foundry VTT 14.360 em 2026-12-06. Este checkpoint promove a versão funcionalmente confirmada para 1.0.0.192.
+
 ## 1.0.0.191 — Redesign dos sete painéis da ficha
 
 - Reconstrói a apresentação dos seis painéis de ferramentas: Aparência, Propriedades, Camadas, Estrutura de dados, Configurações e Comportamento.
