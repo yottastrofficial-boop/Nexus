@@ -3005,13 +3005,14 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const groups = layout.groups ?? [];
     const hierarchy = buildGroupHierarchy(groups, layout.components ?? []);
     const explicitGroupId = String(this._selectedGroupId ?? "");
-    let selectedGroups = explicitGroupId && hierarchy.groupById.has(explicitGroupId)
+    const hasExplicitGroup = !!explicitGroupId && hierarchy.groupById.has(explicitGroupId);
+    let selectedGroups = hasExplicitGroup
       ? [hierarchy.groupById.get(explicitGroupId)]
       : groups.filter(group => {
           const descendants = hierarchy.descendants.get(String(group.id)) ?? [];
           return descendants.length > 0 && descendants.every(id => ids.has(id));
         });
-    if (!explicitGroupId && selectedGroups.length > 1) {
+    if (!hasExplicitGroup && selectedGroups.length > 1) {
       const fullySelectedIds = new Set(selectedGroups.map(group => String(group.id)));
       selectedGroups = selectedGroups.filter(group => {
         let parentId = hierarchy.parentById.get(String(group.id)) ?? "";
