@@ -24,7 +24,8 @@ test("all embedded editor panels and the legacy tools rail are structurally abse
 test("the component context menu no longer exposes Properties or any Inspector-opening gesture", () => {
   assert.match(canvas, /listen\(canvas,"contextmenu"/, "Canvas context actions remain available.");
   assert.doesNotMatch(canvas, /Propriedades|openProperties|openComponentInspector|_openFloatingPanel|dblclick|suppressNativeDoubleClickUntil/);
-  assert.doesNotMatch(listeners, /_openFloatingPanel|nexus-component-inspector|nexus-behavior-editor|data-inspector-tab/);
+  assert.doesNotMatch(listeners, /_openFloatingPanel|nexus-component-inspector|nexus-behavior-editor|data-inspector-tab|global-colors-default|global-fonts-default|layer-front|save-layout|new-layout|switch-layout|select-all|clear-selection|group-selection|ungroup-selection|duplicate-selection|save-group-library|save-library-component/);
+  assert.match(listeners, /data-action="resource-adjust"/);
 });
 
 test("page navigation and layout editing remain independent of the removed tool menus", () => {
@@ -41,6 +42,8 @@ test("the Universal Library remains a standalone application with its own workfl
   const library = read("../scripts/library/library-application.js");
   const libraryTemplate = read("../templates/library/library.hbs");
   assert.match(listeners, /_openUniversalLibrary/);
+  assert.match(listeners, /sheet\._applyThemePreset\(reference\.themeId\)/);
+  assert.match(sheet, /async _applyThemePreset\(themeId\)/);
   assert.match(library, /saveSheetResourceToLibrary/);
   assert.match(library, /createLibraryComposition/);
   assert.match(libraryTemplate, /data-library-search/);
