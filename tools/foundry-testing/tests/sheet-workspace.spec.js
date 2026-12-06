@@ -243,3 +243,81 @@ test("Canvas: fichas diferentes mantêm canvases independentes", async ({ page }
     }, id);
   }
 });
+
+
+test("Canvas: redimensionar moldura do grupo sem alterar os componentes internos", async ({ page }) => {
+  await assertRuntime(page);
+  let actorId = null;
+  try {
+    const setup = await page.evaluate(async () => {
+      const actor = await Actor.create({ name: `NEXUS GROUP FRAME ${new Date().toISOString()}`, type: "player-character" });
+      if (!actor) throw new Error("Foundry não criou o Actor temporário.");
+      await actor.sheet.render({ force: true });
+      await actor.sheet._setMode("appearance");
+      const firstId = await actor.sheet._addComponent("asset-text", { position: { x: 100, y: 120 } });
+      const secondId = await actor.sheet._addComponent("asset-text", { position: { x: 360, y: 120 } });
+      await actor.sheet._setSelection($(actor.sheet.element), [firstId, secondId]);
+      await actor.sheet._groupSelection($(actor.sheet.element));
+      const groupId = actor.sheet._selectedGroupId;
+      const layout = actor.sheet._currentLayout;
+      const group = layout.groups.find(item => item.id === groupId);
+      const components = layout.components.filter(item => [firstId, secondId].includes(item.id));
+      return {
+        actorId: actor.id, firstId, secondId, groupId,
+        beforeGroup: { x: group.x, y: group.y, w: group.w, h: group.h },
+        beforeComponents: components.map(({ id, x, y, w, h }) => ({ id, x, y, w, h }))
+      };
+    });
+    actorId = setup.actorId;
+    expect(setup.groupId).toBeTruthy();
+
+    const sheet = page.locator("form.nexus-sheet").first();
+    const canvas = sheet.locator(".nexus-canvas");
+    const handle = canvas.locator(`.nexus-group-resize-handle[data-group-id="${setup.groupId}"][data-group-resize="se"]`);
+    await expect(handle).toBeVisible();
+    const handleBox = await handle.boundingBox();
+    await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(handleBox.x + handleBox.width / 2 + 45, handleBox.y + handleBox.height / 2 + 35, { steps: 6 });
+    await page.mouse.up();
+
+    const resized = await page.waitForFunction(({ actorId, groupId, firstId, secondId, beforeGroup, beforeComponents }) => {
+      const layout = game.actors.get(actorId)?.sheet?._currentLayout;
+      const group = layout?.groups?.find(item => item.id === groupId);
+      if (!group || group.boundsMode !== "manual" || group.w <= beforeGroup.w || group.h <= beforeGroup.h) return false;
+      const current = layout.components.filter(item => [firstId, secondId].includes(item.id));
+      return current.length === 2 && current.every(item => {
+        const before = beforeComponents.find(entry => entry.id === item.id);
+        return before && item.x === before.x && item.y === before.y && item.w === before.w && item.h === before.h;
+      });
+    }, setup, { timeout: 10_000 });
+    expect(await resized.jsonValue()).toBe(true);
+
+    const persisted = await page.evaluate(async ({ actorId, groupId, beforeComponents }) => {
+      const actor = game.actors.get(actorId);
+      const sheet = actor.sheet;
+      const before = sheet._currentLayout.groups.find(item => item.id === groupId);
+      const frame = { x: before.x, y: before.y, w: before.w, h: before.h, boundsMode: before.boundsMode };
+      if (sheet.rendered) await sheet.close();
+      await sheet.render({ force: true });
+      await sheet._setMode("appearance");
+      const after = actor.sheet._currentLayout.groups.find(item => item.id === groupId);
+      const components = actor.sheet._currentLayout.components.filter(item => beforeComponents.some(entry => entry.id === item.id));
+      return {
+        framePreserved: after.boundsMode === frame.boundsMode && after.x === frame.x && after.y === frame.y && after.w === frame.w && after.h === frame.h,
+        membersPreserved: components.length === beforeComponents.length && components.every(item => {
+          const old = beforeComponents.find(entry => entry.id === item.id);
+          return item.x === old.x && item.y === old.y && item.w === old.w && item.h === old.h;
+        })
+      };
+    }, setup);
+    expect(persisted.framePreserved).toBe(true);
+    expect(persisted.membersPreserved).toBe(true);
+  } finally {
+    if (actorId) await page.evaluate(async id => {
+      const actor = game.actors.get(id);
+      if (actor?.sheet?.rendered) await actor.sheet.close();
+      if (actor) await actor.delete();
+    }, actorId);
+  }
+});
