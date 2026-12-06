@@ -779,6 +779,16 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     listen(window,"keyup", keyboardMoveKeyUp, true);
     listen(window,"blur", keyboardMoveBlur);
     const activateInteraction = () => { sheet._nexusInteractionActive = true; };
+    const deactivateInteraction = event => {
+      const insideCanvas = canvas.contains(event.target);
+      sheet._nexusCanvasKeyboardFocus = insideCanvas;
+      if (root.contains(event.target)) {
+        sheet._nexusInteractionActive = true;
+        return;
+      }
+      sheet._nexusInteractionActive = false;
+      sheet._setSelection?.($(sheet.element ?? root), []);
+    };
     listen(root,"pointerdown",activateInteraction,true);
     listen(document,"pointerdown",deactivateInteraction,true);
     listen(window,"keydown",keyHandler,true);
