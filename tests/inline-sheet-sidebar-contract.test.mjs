@@ -30,6 +30,7 @@ test("layout navigation remains visible in both modes and editing actions stay c
   assert.match(sheet, /floatingTabs\?\.append\(tabs\)/);
   assert.match(sheet, /data-floating-new-layout/);
   assert.match(sheet, /root\.dataset\.mode === "config"/);
+  assert.match(sheet, /libraryButton\.hidden = root\.dataset\.mode !== "config"/);
   assert.match(sheet, /contextmenu/);
   assert.match(sheet, /data-layout-menu-action="duplicate"/);
   assert.match(sheet, /async _switchLayout\(id\)/);
