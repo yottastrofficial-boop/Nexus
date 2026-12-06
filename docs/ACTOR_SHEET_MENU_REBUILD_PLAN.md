@@ -238,3 +238,10 @@ Apresentar somente o layout ativo e o Canvas durante a etapa de simplificação 
 Este modo é uma alteração temporária de apresentação, controlada por `SHEET_CANVAS_ONLY_MODE` em `scripts/sheets/actor-sheet-v1.0.0.js`. Não representa a remoção dos subsistemas de edição nem uma migração do formato de layouts.
 
 A validação automatizada deve confirmar que os controles não são expostos, que o layout ativo continua sendo resolvido pelo fluxo existente e que os dados de layouts não são apagados. A validação visual/interativa em uma sessão real do Foundry VTT 14.360 continua obrigatória antes de considerar a etapa concluída.
+
+
+### Correção do modo Canvas-only — 06/12/2026
+
+O modo Canvas-only mantém o painel **component** (Inspetor de Propriedades) como exceção funcional. Os caminhos de menu contextual e duplo clique podem solicitar esse painel; os painéis administrativos permanecem bloqueados. Ao sair do modo de aparência, o Inspetor é fechado. O estado de seleção/alvo permanece sob responsabilidade do fluxo de interação existente.
+
+A infraestrutura do portal flutuante ainda é mantida como suporte ao ciclo de vida dos painéis ApplicationV2; sua remoção não faz parte desta alteração para evitar acoplamento indevido com o Inspetor. A confirmação visual e interativa continua dependente de teste em Foundry VTT 14.360.

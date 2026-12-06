@@ -3458,13 +3458,21 @@ export class NexusActorSheet extends NexusActorSheetBase {
         tools.hidden = true;
         right.hidden = true;
         root.classList.remove("nexus-has-workspace-toolbar");
-        setActivePanel(null);
+
+        // O Inspetor de Propriedades é o único painel essencial nesta etapa.
+        // Ele permanece aberto no modo de aparência; os painéis administrativos
+        // continuam indisponíveis e são fechados sem descartar o estado do Inspetor.
         for (const [key, instance] of [...this._nexusPanelWindows]) {
+          if (appearance && key === "component") continue;
           this._openAppearancePanels.delete(key);
+          this._nexusPanelWindows.delete(key);
           instance.close();
         }
-        this._nexusPanelWindows.clear();
-        this._openAppearancePanels.clear();
+        for (const key of [...this._openAppearancePanels]) {
+          if (!appearance || key !== "component") this._openAppearancePanels.delete(key);
+        }
+        const inspectorWindow = appearance ? this._nexusPanelWindows.get("component") : null;
+        setActivePanel(inspectorWindow ? "component" : null);
         return;
       }
       tools.hidden = !appearance;
@@ -3570,7 +3578,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     };
 
     const openPanel = async (key, { focus = true } = {}) => {
-      if (SHEET_CANVAS_ONLY_MODE) return null;
+      if (SHEET_CANVAS_ONLY_MODE && key !== "component") return null;
       const panelKey = key;
       const panel = panels.get(panelKey);
       if (!panel) return;
@@ -3654,7 +3662,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     };
 
     const requestPanel = async key => {
-      if (SHEET_CANVAS_ONLY_MODE) return null;
+      if (SHEET_CANVAS_ONLY_MODE && key !== "component") return null;
       const panelKey = key;
       if (root.dataset.mode !== "appearance") {
         this._openAppearancePanels.add(panelKey);
