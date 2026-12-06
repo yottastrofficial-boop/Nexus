@@ -54,7 +54,9 @@ const ungroupEnd = actorSheet.indexOf("async _resetGlobalAppearance(kind)", ungr
 const ungroupMethod = actorSheet.slice(ungroupStart, ungroupEnd);
 assert.match(ungroupMethod, /explicitGroupId[\s\S]*?\? \[hierarchy\.groupById\.get\(explicitGroupId\)\]/,
   "Explicitly ungrouping a parent must preserve its nested subgroups");
-assert.match(ungroupMethod, /fullySelectedIds\.has\(parentId\)/,
-  "Implicit multi-selection ungrouping must choose outermost groups only");
+assert.match(ungroupMethod, /resolveSelectedGroupOperations\(ids, groups, layout\.components \?\? \[\]\)/,
+  "Implicit multi-selection ungrouping must use the shared outermost-group resolver");
+assert.match(ungroupMethod, /operations\.selectedGroups/,
+  "Ungrouping must preserve nested subgroups when only the parent is selected");
 assert.match(renderer, /sheet\._selectedGroupId[\s\S]*?surface\.classList\.add\("is-selected"\)/,
   "Selected group outlines must survive a surface re-render");
