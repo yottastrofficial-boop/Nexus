@@ -9,6 +9,7 @@ import { NexusPanelWindow } from "./panel-window.js";
 import { createSheetInteractionState } from "./sheet-interaction-state.js";
 import { normalizeSheetSelection, resolveSheetFocusTarget } from "./sheet-focus-controller.js";
 import { renderSheetInspector } from "./sheet-inspector-renderer.js";
+import { buildActorSheetAliasViewModels, buildActorSheetNativePropertyViewModels } from "./actor-sheet-context.js";
 import { SHEET_TOOL_PANEL_KEYS, SHEET_TOOL_PANEL_TITLES, SHEET_TOOL_PANEL_SIZES } from "./sheet-tool-registry.js";
 import { SHEET_TOOL_NAVIGATION } from "./sheet-tool-navigation.js";
 import { createSheetRenderLifecycle } from "./sheet-render-lifecycle.js";
@@ -534,56 +535,18 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const storedActiveId = String(this.actor.getFlag("nexus", "activeLayout") ?? "principal");
     const activeId = layouts[storedActiveId] ? storedActiveId : "principal";
     const customAliasData = getCustomAliasData(this.actor);
-
-    const normalizedAliases = getAliasDefinitions(this.actor);
-    const aliases = normalizedAliases.map(alias => {
-      const stored = getActorAliasCustomValue(customAliasData, alias);
-      const external = alias.targetPath ? resolveNexusBinding(this.actor, alias.targetPath).value : undefined;
-      const sourceValue = alias.targetPath ? external : stored;
-      const current = sourceValue && typeof sourceValue === "object"
-        ? { ...(stored && typeof stored === "object" ? stored : {}), ...sourceValue }
-        : { ...(stored && typeof stored === "object" ? stored : {}), value: sourceValue };
-      if (current && typeof current === "object" && Object.hasOwn(current, "value")) {
-        current.name ??= alias.label;
-        current.exibicao ??= alias.label;
-      }
-      const max = Number(current.max), amount = Number(current.value);
-      return {
-        ...alias,
-        shortKey: alias.key.split(".").at(-1),
-        value: current,
-        scalarValue: alias.calculationMode === "formula" ? (resolveNexusBinding(this.actor, alias.key).value ?? "") : (sourceValue && typeof sourceValue === "object" ? "" : sourceValue ?? ""),
-        isAttribute: alias.category === "attributes" || alias.key.startsWith("attributes."),
-        isResource: alias.category === "resources" || alias.key.startsWith("resources."),
-        editorMode: (() => { const currentValue = current && typeof current === "object" && Object.hasOwn(current, "value") ? current.value : sourceValue; return typeof currentValue === "number" ? "numeric" : typeof currentValue === "boolean" ? "toggle" : "text"; })(),
-        isNumeric: typeof (current && typeof current === "object" && Object.hasOwn(current, "value") ? current.value : sourceValue) === "number"
-          && Number.isFinite(current && typeof current === "object" && Object.hasOwn(current, "value") ? current.value : sourceValue),
-        percentage: Number.isFinite(max) && max > 0 && Number.isFinite(amount) ? Math.round(amount / max * 100) : 0
-      };
+    const aliases = buildActorSheetAliasViewModels({
+      actor: this.actor,
+      definitions: getAliasDefinitions(this.actor),
+      customAliasData,
+      getCustomAliasValue: getActorAliasCustomValue,
+      resolveBinding: resolveNexusBinding
     });
-
-    const nativeProperties = getNativePropertyDefinitions(this.actor).map(item => {
-      const raw = item.targetPath === "name" ? this.actor.name : getPath(this.actor.system ?? {}, item.targetPath);
-      const currentValue = raw && typeof raw === "object" && Object.hasOwn(raw, "value")
-        ? raw.value
-        : raw ?? "";
-      const parentPath = item.targetPath.split(".").slice(0, -1).join(".");
-      const parent = getPath(this.actor.system ?? {}, parentPath);
-      const maxValue = parent && typeof parent === "object" && Object.hasOwn(parent, "max")
-        ? parent.max
-        : raw && typeof raw === "object" && Object.hasOwn(raw, "max") ? raw.max : "";
-      return {
-        ...item,
-        shortKey: item.key.split(".").at(-1),
-        currentValue,
-        maxValue,
-        hasMaxValue: maxValue !== "",
-        isResource: item.category === "resources" && item.targetPath.endsWith(".value") && maxValue !== "",
-        editorMode: typeof currentValue === "number" ? "numeric" : typeof currentValue === "boolean" ? "toggle" : "text",
-        isAttribute: item.category === "attributes",
-        checkbonus: getPath(customAliasData, `${item.key}.checkbonus`) ?? "",
-        roll: getPath(customAliasData, `${item.key}.roll`) ?? ""
-      };
+    const nativeProperties = buildActorSheetNativePropertyViewModels({
+      actor: this.actor,
+      definitions: getNativePropertyDefinitions(this.actor),
+      customAliasData,
+      getPath
     });
 
     // Normaliza uma cópia do layout ativo para não mutar o snapshot lido do Actor.
