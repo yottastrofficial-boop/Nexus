@@ -1326,6 +1326,10 @@ assert.match(sheet, /SHEET_TOOL_NAVIGATION/, "A navegação deve usar metadados 
 assert.match(sheet, /data-sheet-tool-library/, "A Biblioteca Universal deve ter um acesso próprio");
 assert.match(css, /\.nexus-floating-tools\s*\{[\s\S]*?background:transparent !important; box-shadow:none !important;/, "A nova navegação não deve criar uma barra visual contínua");
 assert.match(css, /\.nexus-floating-tool\.active/, "O painel aberto deve ter um indicador de estado ativo");
+assert.doesNotMatch(css, /\.nexus-floating-left(?:-rail)?\b|\.nexus-appearance-rail\b|\[\s*data-(?:appearance|floating)-panel\b/,
+  "Obsolete left-rail selectors must not remain in the active stylesheet.");
+assert.doesNotMatch(floatingPanelsCss, /\.nexus-floating-left(?:-rail)?\b/,
+  "The floating-panel stylesheet must not retain the removed left tool rail.");
 assert.match(sheet, /class="nexus-floating-right"/, "A navegação de layouts deve permanecer na barra direita");
 assert.match(sheet, /const right = portal\.querySelector\("\.nexus-floating-right"\)/, "A barra direita deve manter seu controlador independente");
 assert.match(sheet, /Object\.assign\(right\.style, \{ position: "fixed"/, "A barra direita deve manter o posicionamento flutuante");

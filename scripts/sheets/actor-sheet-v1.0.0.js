@@ -3463,7 +3463,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       }
     };
 
-    const syncRailFocus = (focused = false) => {
+    const syncFloatingUiFocus = (focused = false) => {
       if (!portal.isConnected) return;
       const parsedSheetZ = Number.parseInt(app.style.zIndex || getComputedStyle(app).zIndex, 10);
       const activePanel = this._activePanelWindowKey
@@ -3481,15 +3481,15 @@ export class NexusActorSheet extends NexusActorSheetBase {
       portal.style.setProperty("z-index", String(railZ), "important");
       portal.classList.toggle("is-sheet-focused", focused && activePanelZIndex === null);
     };
-    const positionRails = () => {
+    const positionFloatingControls = () => {
       if (!app.isConnected || !portal.isConnected) return;
       const r = app.getBoundingClientRect();
       const toolbarWidth = Math.min(tools.scrollWidth || 320, Math.max(120, window.innerWidth - 16));
       const toolbarLeft = clamp(r.left + ((r.width - toolbarWidth) / 2), 8, Math.max(8, window.innerWidth - toolbarWidth - 8));
       const toolbarTop = clamp(r.top + 42, 8, Math.max(8, window.innerHeight - 56));
-      this._appearanceRailOffsets ??= {};
-      this._appearanceRailOffsets.right ??= { x: 9, y: 72 };
-      const ro = this._appearanceRailOffsets.right;
+      this._floatingControlOffsets ??= {};
+      this._floatingControlOffsets.right ??= { x: 9, y: 72 };
+      const ro = this._floatingControlOffsets.right;
       const railWidth = 34;
       const rx = clamp(r.right + ro.x, 4, Math.max(4, window.innerWidth - railWidth - 4));
       const ry = clamp(r.top + ro.y, 8, Math.max(8, window.innerHeight - 100));
@@ -3507,17 +3507,17 @@ export class NexusActorSheet extends NexusActorSheetBase {
       if (panelElement) {
         const panelKey = [...this._nexusPanelWindows].find(([, instance]) => instance.element === panelElement)?.[0] ?? null;
         setActivePanel(panelKey);
-        syncRailFocus(false);
+        syncFloatingUiFocus(false);
         return;
       }
       const sheetWasFocused = app.contains(target) || tools?.contains(target) || right?.contains(target);
       setActivePanel(null);
       if (sheetWasFocused) {
-        syncRailFocus(true);
-        positionRails();
+        syncFloatingUiFocus(true);
+        positionFloatingControls();
       } else {
         // A janela clicada fora do NEXUS deve continuar sob controle do Foundry.
-        syncRailFocus(false);
+        syncFloatingUiFocus(false);
       }
     };
     document.addEventListener("pointerdown", onDocumentPointerDown, true);
@@ -3526,10 +3526,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
       if (panelElement) {
         const panelKey = [...this._nexusPanelWindows].find(([, instance]) => instance.element === panelElement)?.[0] ?? null;
         setActivePanel(panelKey);
-        syncRailFocus(false);
+        syncFloatingUiFocus(false);
       } else if (app.contains(event.target) || tools?.contains(event.target) || right?.contains(event.target)) {
         setActivePanel(null);
-        syncRailFocus(true);
+        syncFloatingUiFocus(true);
       }
     };
     document.addEventListener("focusin", onDocumentFocusIn, true);
@@ -3563,7 +3563,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         if (this._nexusPanelWindows.get(panelKey) !== current) return null;
         if (current.rendered && focus) {
           focusPanelWindow(current);
-          syncRailFocus(false);
+          syncFloatingUiFocus(false);
         }
         return current;
       }
@@ -3618,7 +3618,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         if (["component", "layers", "behavior"].includes(panelKey)) this._setSelection($(this.element), [...(this._selectedIds ?? [])], { groupId: this._selectedGroupId });
         if (focus) {
           focusPanelWindow(instance);
-          syncRailFocus(false);
+          syncFloatingUiFocus(false);
         }
         return instance;
       }).catch(error => {
@@ -3641,11 +3641,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
         await this._setMode("appearance");
         return;
       }
-      syncRailFocus(true);
+      syncFloatingUiFocus(true);
       const instance = this._nexusPanelWindows.get(panelKey);
       if (instance?.rendered) {
         focusPanelWindow(instance);
-        syncRailFocus(false);
+        syncFloatingUiFocus(false);
       } else await openPanel(panelKey);
     };
     tools.querySelectorAll("[data-floating-tool]").forEach(button => button.addEventListener("click", async () => {
@@ -3684,23 +3684,23 @@ export class NexusActorSheet extends NexusActorSheetBase {
     });
     portal.querySelector("[data-floating-new-layout]")?.addEventListener("click", () => this._newLayout());
     setMode();
-    positionRails();
-    if (root.dataset.mode === "appearance") syncRailFocus(true);
-    requestAnimationFrame(() => { setMode(); positionRails(); });
-    const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(positionRails) : null;
+    positionFloatingControls();
+    if (root.dataset.mode === "appearance") syncFloatingUiFocus(true);
+    requestAnimationFrame(() => { setMode(); positionFloatingControls(); });
+    const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(positionFloatingControls) : null;
     resizeObserver?.observe(app);
-    const moveObserver = typeof MutationObserver !== "undefined" ? new MutationObserver(positionRails) : null;
+    const moveObserver = typeof MutationObserver !== "undefined" ? new MutationObserver(positionFloatingControls) : null;
     moveObserver?.observe(app, { attributes: true, attributeFilter: ["style", "class"] });
-    window.addEventListener("resize", positionRails);
-    window.addEventListener("scroll", positionRails, true);
+    window.addEventListener("resize", positionFloatingControls);
+    window.addEventListener("scroll", positionFloatingControls, true);
 
     this._nexusFloatingCleanup = ({ preserveWindows = true } = {}) => {
       if (this._nexusFloatingGeneration === floatingGeneration) this._nexusFloatingGeneration += 1;
       if (pendingLayoutClick) clearTimeout(pendingLayoutClick);
       pendingLayoutClick = null;
       resizeObserver?.disconnect(); moveObserver?.disconnect();
-      window.removeEventListener("resize", positionRails);
-      window.removeEventListener("scroll", positionRails, true);
+      window.removeEventListener("resize", positionFloatingControls);
+      window.removeEventListener("scroll", positionFloatingControls, true);
       document.removeEventListener("pointerdown", onDocumentPointerDown, true);
       document.removeEventListener("focusin", onDocumentFocusIn, true);
       if (!preserveWindows) {

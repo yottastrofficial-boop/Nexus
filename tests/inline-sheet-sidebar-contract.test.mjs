@@ -11,6 +11,7 @@ const template = read("../templates/actors/actor-sheet.hbs");
 const designSystem = read("../styles/nexus-design-system.css");
 const legacyStyles = read("../styles/nexus-v1.0.0.css");
 const universalStyles = read("../styles/nexus-universal-library.css");
+const floatingPanelStyles = read("../styles/nexus-floating-panels.css");
 
 test("editor panels remain independent behind the rebuilt horizontal Workspace toolbar", () => {
   assert.match(sheet, /_mountFloatingUI/);
@@ -57,7 +58,7 @@ test("editor panels remain independent behind the rebuilt horizontal Workspace t
     "Layout buttons must remain outside the old sheet sidebar.");
   assert.match(template, /class="nexus-layout-tabs-source" hidden/);
   assert.match(sheet, /class="nexus-floating-right"/);
-  assert.doesNotMatch(sheet, /_appearanceRailOffsets\.left/);
+  assert.doesNotMatch(sheet, /_appearanceRailOffsets|syncRailFocus|positionRails/);
   assert.match(sheet, /root\.querySelector\("\.nexus-panel-source"\)\?\.remove\(\)/);
   assert.match(sheet, /const toolbarTop = clamp\(r\.top \+ 42/);
   assert.match(sheet, /class="nexus-floating-library"/);
@@ -79,6 +80,10 @@ test("editor panels remain independent behind the rebuilt horizontal Workspace t
   assert.match(panelStyles, /nexus-layer-folder\.is-inherited-locked/,
     "Inherited locking must be visually distinct from a local lock state.");
   assert.doesNotMatch(designSystem, /nexus-floating/);
+  assert.doesNotMatch(legacyStyles, /\.nexus-floating-left(?:-rail)?\b|\.nexus-appearance-rail\b|\[\s*data-(?:appearance|floating)-panel\b/,
+    "The removed left navigation must not leave active stylesheet selectors behind.");
+  assert.doesNotMatch(floatingPanelStyles, /\.nexus-floating-left(?:-rail)?\b/,
+    "The panel stylesheet must not retain the removed tool rail.");
   assert.match(legacyStyles, /\.nexus-panel-window/);
   assert.doesNotMatch(legacyStyles, /v0\.5 — barras flutuantes externas/);
   assert.match(legacyStyles, /\.nexus-group-surface \{ min-width:0; min-height:0;/,
