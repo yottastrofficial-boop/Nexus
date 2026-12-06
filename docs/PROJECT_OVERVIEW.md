@@ -1,3 +1,10 @@
+## Versão preparada para publicação — 1.0.0.195
+
+- A limpeza da navegação lateral e dos estilos de painéis obsoletos está preparada para integração na `main`.
+- A versão de pacote, `system.json` e `manifest.json` foi atualizada para 1.0.0.195; o endereço de download aponta para a Release que será criada pelo workflow oficial após o merge.
+- A validação automatizada da revisão anterior passou em 107/107 arquivos de teste; a nova execução de CI está em andamento após a atualização da documentação de versão.
+- A validação visual/funcional manual no Foundry VTT 14.360 permanece pendente; último checkpoint funcional confirmado: 1.0.0.192.
+
 ## Versão publicada para validação — 1.0.0.194
 
 A reconstrução da navegação e dos menus da ficha, o Canvas fixo em 800 × 800 px, o Inspector e a árvore de Camadas foram preparados para uso no Foundry VTT 14.360. O responsável autorizou a integração na main e a publicação do pacote para instalação e validação prática. A release oficial e o asset nexus.zip foram publicados e confirmados pelo workflow, que também sincronizou os manifestos. A validação manual desta versão ainda está pendente. O último checkpoint funcional confirmado permanece em 1.0.0.192.
