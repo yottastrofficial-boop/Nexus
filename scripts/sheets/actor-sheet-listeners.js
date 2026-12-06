@@ -451,35 +451,9 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         }
       });
     }
-    html.find("[data-action]").on("click", async event => {
-      const button = event.currentTarget, action = button.dataset.action;
-      if (action === "mode") return sheet._setMode(button.dataset.mode);
-      if (action === "add-component") {
-        try { return await sheet._addComponent(button.dataset.type); }
-        catch (error) {
-          console.error("NEXUS | Falha ao adicionar componente", error);
-          ui.notifications?.error?.("Não foi possível adicionar o componente. Consulte o console para detalhes.");
-          return;
-        }
-      }
-      if (action === "save-layout") return sheet._saveCanvas(html);
-      if (action === "new-layout") return sheet._newLayout();
-      if (action === "switch-layout") return sheet._switchLayout(button.dataset.layoutId);
-      if (action === "select-all") return sheet._selectAll(html);
-      if (action === "clear-selection") return sheet._setSelection(html, []);
-      if (action === "group-selection") return sheet._groupSelection(html);
-      if (action === "ungroup-selection") return sheet._ungroupSelection(html);
-      if (action === "duplicate-selection") return sheet._duplicateComponents([...sheet._selectedIds ?? []]);
-      if (action === "layer-front") return sheet._changeLayer("front");
-      if (action === "layer-forward") return sheet._changeLayer("forward");
-      if (action === "layer-backward") return sheet._changeLayer("backward");
-      if (action === "layer-back") return sheet._changeLayer("back");
-      if (action === "global-colors-default") return sheet._resetGlobalAppearance("colors");
-      if (action === "global-fonts-default") return sheet._resetGlobalAppearance("fonts");
-      if (action === "resource-adjust") return sheet._adjustResource(button.dataset.path, Number(button.dataset.delta));
-      if (action === "component-roll") return sheet._rollComponent(button.dataset.componentId);
-      if (action === "save-group-library") return sheet._saveSelectedGroupToLibrary();
-      if (action === "save-library-component") return sheet._saveSelectedLibraryComponent();
+    html.find('[data-action="resource-adjust"]').on("click", event => {
+      const button = event.currentTarget;
+      return sheet._adjustResource(button.dataset.path, Number(button.dataset.delta));
     });
     activateActorSheetSkillListeners(sheet, html, dependencies);
     activateActorSheetResourceListeners(sheet, html, dependencies);
