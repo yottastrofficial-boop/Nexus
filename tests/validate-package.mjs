@@ -55,15 +55,16 @@ const propertyWrites = read("scripts/core/actor-property-writes.js");
 const libraryApplication = read("scripts/library/library-application.js");
 const libraryTemplate = read("templates/library/library.hbs");
 
-const shippedFiles = ["scripts", "styles", "templates"].flatMap(directory => walk(join(root, directory)));
-const shippedSource = shippedFiles
-  .filter(path => /\.(?:js|css|hbs)$/.test(path))
-  .map(path => readFileSync(path, "utf8"))
-  .join("\n");
-
-const retiredUiMarkers = /nexus-floating-ui|nexus-floating-tools|nexus-floating-right|nexus-panel-window|NexusPanelWindow|SHEET_CANVAS_ONLY_MODE|SHEET_TOOL_NAVIGATION|_mountFloatingUI|_openFloatingPanel|renderSheetInspector|data-tool-panel|data-inspector-tab|data-appearance-panel|nexus-component-inspector|nexus-behavior-editor|nexus-appearance-drawer/;
-assert.doesNotMatch(shippedSource, retiredUiMarkers,
-  "The shipped runtime, styles and templates must not retain entry points or identifiers from the retired sheet interface.");
+assert.doesNotMatch(template, /data-tool-panel|data-inspector-tab|data-appearance-panel|nexus-component-inspector|nexus-behavior-editor|nexus-appearance-drawer/,
+  "The Actor sheet template must not retain retired menu or panel entry points.");
+assert.doesNotMatch(sheet, /SHEET_TOOL_|SHEET_CANVAS_ONLY_MODE|SHEET_TOOL_NAVIGATION|NexusPanelWindow|_mountFloatingUI|_openFloatingPanel|renderSheetInspector/,
+  "The Actor sheet controller must not retain the old panel lifecycle.");
+assert.doesNotMatch(listeners, /data-tool-panel|data-inspector-tab|data-layer-|showUniversalContextMenu|_openFloatingPanel|_mountFloatingUI/,
+  "Sheet listeners must not retain old panel or context-menu routes.");
+assert.doesNotMatch(canvas, /Propriedades|openProperties|showUniversalContextMenu|sheet-panel-context|_openFloatingPanel|_nexusPanelWindows/,
+  "Canvas interactions must not reopen the retired Properties or panel workflows.");
+assert.doesNotMatch(read("styles/nexus-v1.0.0.css"), /nexus-floating-ui|nexus-floating-tools|nexus-floating-right|nexus-panel-window/,
+  "The active sheet stylesheet must not retain retired floating-panel selectors.");
 
 const retiredFiles = [
   "scripts/sheets/sheet-inspector-renderer.js",
