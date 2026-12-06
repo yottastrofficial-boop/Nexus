@@ -1315,9 +1315,14 @@ for (const panel of ["settings", "style", "component", "layers", "aliases", "beh
   assert.ok(template.includes(`data-tool-panel="${panel}"`), `The reusable ${panel} panel content must remain available`);
 }
 assert.ok(sheetCode.includes("_mountFloatingUI") && sheetCode.includes("NexusPanelWindow"), "Painéis devem manter a infraestrutura de janelas flutuantes independentes");
-// A navegação de páginas permanece em um portal externo; a antiga barra de ferramentas não é recriada.
+// A navegação de ferramentas e a navegação de páginas permanecem independentes no portal externo.
 assert.match(sheet, /portal\.className = "nexus-floating-ui"[\s\S]*?document\.body\.appendChild\(portal\)/, "O portal flutuante deve permanecer fora da janela principal");
-assert.doesNotMatch(sheet, /class="nexus-floating-left"|const left = portal\.querySelector/, "O portal não deve recriar a barra antiga da esquerda");
+assert.doesNotMatch(sheet, /class="nexus-floating-left"|const left = portal\.querySelector/, "O portal não deve recriar a implementação antiga da barra esquerda");
+assert.match(sheet, /class="nexus-floating-tools"/, "A nova navegação de ferramentas deve existir em uma estrutura independente");
+assert.match(sheet, /SHEET_TOOL_NAVIGATION/, "A navegação deve usar metadados separados dos painéis");
+assert.match(sheet, /data-sheet-tool-library/, "A Biblioteca Universal deve ter um acesso próprio");
+assert.match(css, /\.nexus-floating-tools\s*\{[\s\S]*?background:transparent !important; box-shadow:none !important;/, "A nova navegação não deve criar uma barra visual contínua");
+assert.match(css, /\.nexus-floating-tool\.active/, "O painel aberto deve ter um indicador de estado ativo");
 assert.match(sheet, /class="nexus-floating-right"/, "A navegação de layouts deve permanecer na barra direita");
 assert.match(sheet, /const right = portal\.querySelector\("\.nexus-floating-right"\)/, "A barra direita deve manter seu controlador independente");
 assert.match(sheet, /Object\.assign\(right\.style, \{ position: "fixed"/, "A barra direita deve manter o posicionamento flutuante");
