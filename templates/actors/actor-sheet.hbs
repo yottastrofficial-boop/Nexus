@@ -1,4 +1,11 @@
 <form class="nexus-sheet" data-mode="{{nexus.mode}}" autocomplete="off">
+  {{#if nexus.modeMenuOpen}}
+    <div class="nexus-sheet-mode-menu" role="menu" aria-label="Modo da ficha">
+      <button type="button" role="menuitem" data-sheet-mode="play" {{#if (eq nexus.mode "play")}}aria-current="true"{{/if}}><i class="fa-solid fa-eye" aria-hidden="true"></i><span>Padrão</span></button>
+      <button type="button" role="menuitem" data-sheet-mode="config" {{#if (eq nexus.mode "config")}}aria-current="true"{{/if}}><i class="fa-solid fa-sliders" aria-hidden="true"></i><span>Configuração</span></button>
+    </div>
+  {{/if}}
+
 
   <section class="nexus-workspace">
     <main class="nexus-canvas-stage">
