@@ -215,7 +215,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       layout.groups.push(...groupCopies);
       await sheet._writeLayouts(layouts, active);
       sheet._selectedIds = new Set(copies.map(component => component.id));
-      sheet._selectedGroupId = groupCopies[0]?.id ?? null;
+      sheet._selectedGroupId = groupCopies.find(group => !group.parentGroupId)?.id ?? groupCopies[0]?.id ?? null;
       sheet.render({ force: true });
       return true;
     };
