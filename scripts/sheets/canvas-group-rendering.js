@@ -17,6 +17,8 @@ const getElementRect = element => ({
  * nested groups therefore never reparent, resize, or consume layout spacing.
  */
 export function renderCanvasGroups(sheet, root) {
+  sheet?._nexusGroupObserverCleanup?.();
+  sheet._nexusGroupObserverCleanup = null;
   const canvas = root?.querySelector?.(".nexus-canvas");
   if (!canvas) return { rendered: 0, groups: [] };
   canvas.querySelectorAll(".nexus-group-surface").forEach(surface => surface.remove());
@@ -53,10 +55,11 @@ export function renderCanvasGroups(sheet, root) {
     const members = ids.map(id => elementById.get(String(id))).filter(element => element && !element.hidden);
     if (!members.length) continue;
     const rects = members.map(getElementRect);
-    const x = Math.min(...rects.map(rect => rect.x));
-    const y = Math.min(...rects.map(rect => rect.y));
-    const right = Math.max(...rects.map(rect => rect.x + rect.w));
-    const bottom = Math.max(...rects.map(rect => rect.y + rect.h));
+    const bounds = rects.reduce((result, rect) => ({
+      left: Math.min(result.left, rect.x), top: Math.min(result.top, rect.y),
+      right: Math.max(result.right, rect.x + rect.w), bottom: Math.max(result.bottom, rect.y + rect.h)
+    }), { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity });
+    const { left: x, top: y, right, bottom } = bounds;
     Object.assign(group, { x, y, w: right - x, h: bottom - y });
     const surface = document.createElement("div");
     surface.className = "nexus-group-surface";
@@ -70,7 +73,7 @@ export function renderCanvasGroups(sheet, root) {
     surface.style.setProperty("--nexus-group-outline-offset", `${(maxDepth-depthOf(group.id))*2}px`);
     surface.setAttribute("aria-hidden", "true");
     surface.hidden = !!group.hidden;
-    const baseZ = Math.min(...members.map(element => readDimension(element.style.zIndex, 1)));
+    const baseZ = members.reduce((min, element) => Math.min(min, readDimension(element.style.zIndex, 1)), Infinity);
     Object.assign(surface.style, {
       left: `${x}px`, top: `${y}px`, width: `${right - x}px`, height: `${bottom - y}px`,
       zIndex: String(Math.max(0, baseZ - 1))
@@ -86,6 +89,6 @@ export function renderCanvasGroups(sheet, root) {
   }
   sheet._groupSurfaces = surfaces;
   updateCanvasConnectedCorners(canvas);
-  observeCanvasConnectedCorners(canvas);
+  sheet._nexusGroupObserverCleanup = observeCanvasConnectedCorners(canvas);
   return { rendered: surfaces.size, groups };
 }

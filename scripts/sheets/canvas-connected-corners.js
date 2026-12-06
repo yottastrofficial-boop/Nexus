@@ -81,25 +81,33 @@ export function updateCanvasConnectedCorners(canvas, tolerance = 2.5) {
 }
 
 export function observeCanvasConnectedCorners(canvas) {
-  if (!canvas?.querySelectorAll || (typeof ResizeObserver !== "function" && typeof MutationObserver !== "function")) return;
+  if (!canvas?.querySelectorAll || (typeof ResizeObserver !== "function" && typeof MutationObserver !== "function")) return () => {};
   let record = observerByCanvas.get(canvas);
   if (!record) {
     let frame = 0;
     const schedule = () => {
-      // Pointer and keyboard gestures already perform one final scan on release.
       if (canvas.dataset?.nexusGestureActive === "true" || frame) return;
       frame = requestAnimationFrame(() => { frame = 0; updateCanvasConnectedCorners(canvas); });
     };
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null;
     const mutationObserver = typeof MutationObserver === "function" ? new MutationObserver(schedule) : null;
-    // Position changes do not trigger ResizeObserver. Watch inline geometry and
-    // inserted/removed surfaces so corner classes stay correct after Inspector edits.
     mutationObserver?.observe(canvas, { subtree: true, childList: true, attributes: true, attributeFilter: ["style"] });
-    record = { observer, mutationObserver, observed: new Set(), schedule };
+    const cleanup = () => {
+      if (observerByCanvas.get(canvas) !== record) return;
+      observer?.disconnect();
+      mutationObserver?.disconnect();
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      record.observed.clear();
+      observerByCanvas.delete(canvas);
+    };
+    record = { observer, mutationObserver, observed: new Set(), schedule, cleanup };
     observerByCanvas.set(canvas, record);
   }
-  const current = new Set([...canvas.querySelectorAll(".nexus-component"), ...canvas.querySelectorAll(".nexus-group-surface")]);
+  // Only component rectangles participate in contact-corner calculations.
+  const current = new Set([...canvas.querySelectorAll(".nexus-component")]);
   for (const node of record.observed) if (!current.has(node)) { record.observer?.unobserve(node); record.observed.delete(node); }
   for (const node of current) if (!record.observed.has(node)) { record.observer?.observe(node); record.observed.add(node); }
   record.schedule();
+  return record.cleanup;
 }

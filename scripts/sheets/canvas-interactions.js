@@ -1,4 +1,4 @@
-import { findBestAlignmentMatch, getCanvasDropRect } from "../core/canvas-geometry.js";
+import { findBestAlignmentMatch, getCanvasDropRect, clampCanvasResizeRect } from "../core/canvas-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { buildGroupHierarchy } from "../core/group-hierarchy.js";
 import { createListenerScope } from "../core/listener-scope.js";
@@ -37,18 +37,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     const componentElements = [...canvas.querySelectorAll(".nexus-component")];
     const elements = () => componentElements;
     const rectOf = el => ({ x: parseFloat(el.style.left)||0, y: parseFloat(el.style.top)||0, w: Math.max(parseFloat(el.style.width)||0, el.offsetWidth||0), h: Math.max(parseFloat(el.style.height)||0, el.offsetHeight||0) });
-    const clampBox = (box, layout) => {
-      const minWidth = Math.min(20, layout.width), minHeight = Math.min(20, layout.height);
-      const rawX = Number.isFinite(Number(box.x)) ? Math.round(Number(box.x)) : 0;
-      const rawY = Number.isFinite(Number(box.y)) ? Math.round(Number(box.y)) : 0;
-      const rawRight = rawX + Math.max(minWidth, Number(box.w) || minWidth);
-      const rawBottom = rawY + Math.max(minHeight, Number(box.h) || minHeight);
-      const x = Math.round(clamp(rawX, 0, Math.max(0, layout.width - minWidth)));
-      const y = Math.round(clamp(rawY, 0, Math.max(0, layout.height - minHeight)));
-      const right = Math.round(clamp(rawRight, x + minWidth, layout.width));
-      const bottom = Math.round(clamp(rawBottom, y + minHeight, layout.height));
-      return { x, y, w: right - x, h: bottom - y };
-    };
+    const clampBox = (box, layout) => clampCanvasResizeRect(box, layout, 20, 20);
     const clearGuides = () => { if (guides) guides.replaceChildren(); };
     const drawGuides = lines => {
       if (!guides) return;
@@ -302,7 +291,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const groupId = String(groupSurface?.dataset.groupId ?? "");
       if (component) {
         if (!sheet._selectedIds.has(component.dataset.id)) setSelection([component.dataset.id]);
-        sheet._selectedGroupId = null;
+        else setSelection([...sheet._selectedIds], sheet._selectedGroupId ?? null);
       } else if (groupSurface) {
         const group = groupsById.get(groupId);
         if (group) {
@@ -313,9 +302,10 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const ids = [...(sheet._selectedIds ?? [])];
       const count = ids.length;
       const selectedGroupId = groupId || sheet._selectedGroupId || "";
-      const canUngroup = Boolean(selectedGroupId || (sheet._activeGroups ?? []).some(group =>
-        (group.componentIds ?? []).every(id => sheet._selectedIds.has(id))
-      ));
+      const canUngroup = Boolean(selectedGroupId || (sheet._activeGroups ?? []).some(group => {
+        const descendants = sheet._groupHierarchy?.descendants.get(String(group.id)) ?? [];
+        return descendants.length > 0 && descendants.every(id => sheet._selectedIds.has(id));
+      }));
       const openProperties = () => {
         sheet._mode = "appearance";
         sheet._selectedGroupId = selectedGroupId || null;
@@ -362,7 +352,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         surface.classList.toggle("is-selected", surface.dataset.groupId === sheet._selectedGroupId || hasSelectedMember);
       }
     };
-    setSelection([...sheet._selectedIds]);
+    setSelection([...sheet._selectedIds], sheet._selectedGroupId ?? null);
     let lastComponentPointerDown = { id: null, at: 0 };
     let suppressNativeDoubleClickUntil = 0;
     const openComponentInspector = () => {

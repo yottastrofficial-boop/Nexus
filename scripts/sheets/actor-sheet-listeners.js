@@ -325,13 +325,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         const hasNativeDocumentPayload = !hasLibraryPayload && !!parseNativeDocumentPayload(event.dataTransfer);
         // Palette components also use text/plain, but their drop is owned by
         // canvas-interactions.js. Do not show a misleading document-drop overlay.
-        if (!canvas || (!hasLibraryPayload && !hasNativeDocumentPayload)) {
-          if (canvas && sheet._nexusDraggedComponentType) {
-            canvas.classList.remove("nexus-library-drop-target");
-            removeDropPreview(canvas);
-          }
-          return;
-        }
+        if (!canvas || (!hasLibraryPayload && !hasNativeDocumentPayload)) return;
         event.preventDefault();
         if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
         canvas.classList.add("nexus-library-drop-target");

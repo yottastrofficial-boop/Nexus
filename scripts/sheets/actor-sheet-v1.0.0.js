@@ -3797,6 +3797,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._nexusKeyCleanup?.(); this._nexusKeyCleanup = null;
     this._nexusPlayCleanup?.(); this._nexusPlayCleanup = null;
     this._nexusViewportCleanup?.(); this._nexusViewportCleanup = null;
+    this._nexusGroupObserverCleanup?.(); this._nexusGroupObserverCleanup = null;
     this._nexusInspectorKeyCleanup?.();
     this._nexusInteractionActionController?.abort();
     this._nexusInteractionActionController = null;
