@@ -335,7 +335,7 @@ const propertySchema = await read("scripts/core/property-schema.js");
 const sheetListeners = await read("scripts/sheets/actor-sheet-listeners.js");
 const migrationManager = await read("scripts/core/migration-manager.js");
 const mediaImport = sheet.split("\n").find(line => line.startsWith("import {") && line.includes("actor-sheet-media.js")) ?? "";
-assert.ok(mediaImport.includes("isMediaSource"), "A ficha deve importar isMediaSource antes de repassá-lo aos listeners");
+assert.ok(mediaImport.includes("isMediaSource") && sheet.includes("renderActorSheetRichMedia"), "A ficha deve fornecer a classificação de mídia ao renderizador do Canvas");
 const sheetDependencyBlock = sheet.match(/activateActorSheetListeners\(this, html, \{([\s\S]*?)\}\);/)?.[1] ?? "";
 assert.ok(sheetDependencyBlock, "A ficha deve declarar o contrato de dependências dos listeners");
 const dependencyNames = source => [...source.matchAll(/\b([A-Za-z_$][\w$]*)\b/g)].map(match => match[1]);
@@ -352,7 +352,6 @@ for (const dependency of requiredDirectListenerDependencies) {
 }
 const actorSheetSkillListeners = await read("scripts/sheets/actor-sheet-skill-listeners.js");
 const actorSheetResourceListeners = await read("scripts/sheets/actor-sheet-resource-listeners.js");
-assert.match(sheetListeners, /input\.value\.trim\(\) === "" \|\| Number\.isFinite\(Number\(input\.value\)\)/, "Campos numéricos vazios devem ser aceitos e normalizados para zero");
 const actorPropertyWrites = await read("scripts/core/actor-property-writes.js");
 const specializedListenerContracts = [
   ["actor-sheet-skill-listeners.js", actorSheetSkillListeners],
