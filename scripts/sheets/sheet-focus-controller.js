@@ -35,3 +35,21 @@ export function resolveSheetGroupTarget({
   if (selected.size <= 1) return null;
   return groups.find(matches) ?? null;
 }
+
+export function isSheetLayerGroupSelected({
+  groupId,
+  selectedGroupId = null,
+  descendantIds = [],
+  selectedIds = []
+} = {}) {
+  const id = toId(groupId);
+  if (!id) return false;
+  const explicitGroupId = toId(selectedGroupId);
+  if (explicitGroupId) return explicitGroupId === id;
+  const descendants = [...new Set(Array.from(descendantIds ?? [], toId).filter(Boolean))];
+  if (descendants.length <= 1) return false;
+  const selected = new Set(selectedIds instanceof Set
+    ? [...selectedIds].map(toId)
+    : Array.from(selectedIds ?? [], toId));
+  return descendants.length === selected.size && descendants.every(componentId => selected.has(componentId));
+}
