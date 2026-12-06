@@ -2068,3 +2068,9 @@ html.nexus-design-system .nexus-sheet .nexus-group-surface.is-selected {
   outline: 1px solid var(--nexus-highlight-color, #78b7e8);
   outline-offset: 2px;
 }
+
+html.nexus-design-system .nexus-sheet .nexus-component.is-group-inspecting {
+  outline: 1px solid var(--nexus-highlight-color, #78b7e8);
+  outline-offset: 1px;
+  border-color: var(--nexus-highlight-color, #78b7e8);
+}
