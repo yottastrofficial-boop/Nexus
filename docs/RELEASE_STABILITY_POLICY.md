@@ -1,3 +1,13 @@
+## Preparação de publicação — 1.0.0.196
+
+A PR #189 corrige a apresentação temporária Canvas-only e mantém o Inspetor de Propriedades como painel essencial. A integração e publicação estável devem ocorrer somente após a validação automatizada e a construção do pacote pelo workflow oficial.
+
+- O Canvas ativo e os dados persistidos são preservados; a navegação de páginas e a barra de ferramentas ficam ocultas.
+- O painel component (Inspetor de Propriedades) continua acessível; painéis administrativos não são expostos nesta etapa.
+- `system.json` e `manifest.json` estão preparados para 1.0.0.196 e apontam para o pacote planejado.
+- Validação visual/funcional manual no Foundry VTT 14.360: pendente.
+- Último checkpoint funcional confirmado: `1.0.0.192`.
+
 ## Preparação de publicação — 1.0.0.195
 
 A PR #188 prepara a limpeza de código legado da ficha e a atualização do pacote para 1.0.0.195. A integração deve ocorrer pela PR; a publicação estável e a sincronização final do manifesto devem ocorrer exclusivamente pelo workflow oficial, após validação automatizada, construção do ZIP, publicação da Release e confirmação do asset `nexus.zip`.

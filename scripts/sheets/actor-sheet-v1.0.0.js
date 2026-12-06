@@ -3465,7 +3465,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
         for (const [key, instance] of [...this._nexusPanelWindows]) {
           if (appearance && key === "component") continue;
           this._openAppearancePanels.delete(key);
-          this._nexusPanelWindows.delete(key);
           instance.close();
         }
         for (const key of [...this._openAppearancePanels]) {

@@ -4,7 +4,7 @@
 - Mantém o Inspetor de Propriedades como painel essencial: pode ser aberto pelo menu contextual e por duplo clique, permanece disponível durante a edição e fecha ao sair do modo de aparência.
 - Bloqueia os painéis administrativos não expostos nesta etapa, sem eliminar seus módulos ou serviços.
 - Preserva seleção, movimentação, redimensionamento, agrupamento, atalhos e persistência do Canvas.
-- Validação automatizada do pacote e regressões executada no CI; validação visual/interativa em Foundry VTT 14.360 deve ser confirmada em sessão real.
+- Validação automatizada do pacote e regressões executada no CI. A validação visual/funcional manual desta versão ainda está pendente no Foundry VTT 14.360.
 
 ## 1.0.0.195 — Limpeza de código legado da ficha
 

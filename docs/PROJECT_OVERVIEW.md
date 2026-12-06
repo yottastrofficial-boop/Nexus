@@ -1,3 +1,11 @@
+## Versão preparada para publicação — 1.0.0.196
+
+- A ficha utiliza apresentação temporária Canvas-only: layout ativo e Canvas permanecem visíveis; navegação e botões administrativos ficam ocultos.
+- O Inspetor de Propriedades permanece disponível pelos caminhos contextuais e por duplo clique.
+- A versão do pacote e os manifestos foram preparados para 1.0.0.196; a publicação oficial depende do workflow de release.
+- A validação automatizada está em execução após a correção; a validação visual/funcional manual no Foundry VTT 14.360 permanece pendente.
+- Último checkpoint funcional confirmado: 1.0.0.192.
+
 ## Versão preparada para publicação — 1.0.0.195
 
 - A limpeza da navegação lateral e dos estilos de painéis obsoletos está preparada para integração na `main`.
