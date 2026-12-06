@@ -134,6 +134,20 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       groupSurfacesById = sheet._groupSurfaces ?? new Map();
       membersByGroupId = new Map(layouts.map(group => [String(group.id),
         (hierarchy.descendants.get(String(group.id)) ?? []).map(id => elementById.get(String(id))).filter(Boolean)]));
+      const selectedIds = new Set([...(sheet._selectedIds ?? [])].map(String));
+      const selectedGroupId = String(sheet._selectedGroupId ?? "");
+      for (const component of elements()) {
+        const id = String(component.dataset.id), ownerId = hierarchy.componentOwner.get(id);
+        const ownerMembers = ownerId ? hierarchy.descendants.get(String(ownerId)) ?? [] : [];
+        const related = selectedGroupId
+          ? (hierarchy.descendants.get(selectedGroupId) ?? []).includes(id) && !selectedIds.has(id)
+          : ownerMembers.some(memberId => selectedIds.has(String(memberId))) && !selectedIds.has(id);
+        component.classList.toggle("is-group-related", related);
+      }
+      for (const surface of groupSurfacesById.values()) {
+        const heading = surface.querySelector(".nexus-group-heading");
+        if (heading) heading.dataset.groupDragHandle = "true";
+      }
     };
     const updateConnectedCorners = () => updateCanvasConnectedCorners(canvas);
     let cornerFrame = 0;

@@ -17,7 +17,7 @@ export function renderCanvasGroups(sheet, root) {
   const hierarchy = buildGroupHierarchy(groups, components.map(element => ({ id: element.dataset.id })));
   const elementById = new Map(components.map(element => [String(element.dataset.id), element]));
   for (const component of components) {
-    component.classList.remove("is-group-member", "is-group-inspecting");
+    component.classList.remove("is-group-member", "is-group-inspecting", "is-group-related");
     delete component.dataset.groupId;
     component.style.removeProperty("--nexus-group-bg"); component.style.removeProperty("--nexus-group-border"); component.style.removeProperty("--nexus-group-radius");
     const ownerId = hierarchy.componentOwner.get(String(component.dataset.id));
