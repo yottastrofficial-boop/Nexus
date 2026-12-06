@@ -1,6 +1,6 @@
 import { getTriggeredActions, getComponentInteractions } from "../core/interactions.js";
 
-/** Play-mode events always resolve against the latest in-memory component data. */
+/** Component interactions resolve against the latest in-memory data alongside Canvas editing. */
 export function activateCanvasPlayInteractions(sheet, html) {
   sheet._nexusPlayCleanup?.(); sheet._nexusPlayCleanup = null;
   const root = html?.[0], canvas = root?.querySelector?.(".nexus-canvas");
