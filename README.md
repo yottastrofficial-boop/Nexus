@@ -1,12 +1,12 @@
 # NEXUS RPG
 
-**Versão 1.0.0.192 (aprovada):** reorganiza a navegação da ficha em botões flutuantes individuais, mantém os painéis independentes e extrai projeções de contexto para módulos especializados. A ficha e os menus foram testados e aprovados no Foundry VTT 14.360; a publicação do pacote e a sincronização do manifesto são concluídas pelo workflow oficial.
+**Versão 1.0.0.193 (em preparação):** consolida a renderização de grupos do Canvas em um único módulo, preservando gestos, seleção e persistência. A versão estável atual é 1.0.0.192; esta candidata depende de validação no Foundry VTT 14.360 antes de ser publicada.
 
 **Compatibilidade declarada:** Foundry VTT 14, build 360.
 
 **Instalação e atualização:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. O endereço aponta para a última versão publicada e é atualizado automaticamente após a confirmação do pacote correspondente.
 
-A CI cobre sintaxe, regressões, contratos automatizados e integridade do pacote. A validação manual desta versão foi realizada e aprovada no Foundry VTT 14.360 pelo responsável do projeto. O último checkpoint funcional confirmado é 1.0.0.192.
+A CI cobre sintaxe, regressões, contratos automatizados e integridade do pacote. A validação manual da versão 1.0.0.193 ainda está pendente; o último checkpoint funcional confirmado permanece em 1.0.0.192.
 
 Consulte [Política de versões e estabilidade](docs/RELEASE_STABILITY_POLICY.md), [Visão do projeto](docs/PROJECT_OVERVIEW.md) e [Roadmap](docs/ROADMAP.md) para distinguir publicação do pacote e validação funcional.
 

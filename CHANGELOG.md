@@ -1,3 +1,14 @@
+## 1.0.0.193 — Consolidação da renderização de grupos do Canvas
+
+- Conecta o controlador de gestos ao renderer compartilhado de grupos, removendo a implementação duplicada que existia dentro de `canvas-interactions.js`.
+- Centraliza a montagem de superfícies, a aplicação de estilos e a construção dos índices de hierarquia, membros e superfícies.
+- Mantém seleção, movimento de grupos, redimensionamento e sincronização incremental dos limites no controlador de interações.
+- Reutiliza a profundidade pré-calculada da hierarquia e indexa membros por ID, evitando caminhadas repetidas pela árvore e buscas lineares por componente.
+- Preserva grupos aninhados, superfícies independentes, wrappers legados, estados visuais e formatos de layout.
+- Não altera schemas, flags, IDs, dados persistidos ou APIs públicas.
+- CI: sintaxe 107/107, suíte 105/105 e build/ZIP aprovados na PR #185.
+- Validação visual/funcional desta alteração no Foundry VTT 14.360 ainda pendente.
+
 ## 1.0.0.192 — Navegação da ficha e projeções de contexto
 
 - Reconstrói os sete acessos de ferramentas da ficha como botões flutuantes individuais, sem trilho visual contínuo.
