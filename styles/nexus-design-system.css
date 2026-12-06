@@ -715,26 +715,6 @@ html.nexus-design-system .nexus-sheet {
 }
 
 html.nexus-design-system .nexus-sheet :is(
-  .nexus-header,
-  .nexus-sidebar,
-  .nexus-sidebar-right,
-  .nexus-side-section,
-  .nexus-tool-panel,
-  .nexus-modes
-) {
-  color: var(--nexus-panel-text, #e7edf5);
-  border-color: var(--nexus-panel-border, #3c5067);
-  background-color: var(--nexus-panel-surface, #202e3e);
-}
-
-html.nexus-design-system .nexus-sheet :is(
-  .nexus-header,
-  .nexus-sidebar-right
-) {
-  background: var(--nexus-window-header-bg, var(--nexus-panel-surface, #202e3e));
-}
-
-html.nexus-design-system .nexus-sheet :is(
   .nexus-side-section h3,
   .nexus-tool-panel h3,
   .nexus-sheet-element,
@@ -759,26 +739,6 @@ html.nexus-design-system .nexus-sheet :is(
   .nexus-side-section
 ) {
   background-color: var(--nexus-panel-bg, #182330);
-}
-
-html.nexus-design-system .nexus-sheet :is(
-  .nexus-modes button,
-  .nexus-side-section button,
-  .nexus-sidebar-right button,
-  .nexus-save-layout
-) {
-  color: var(--nexus-button-text, var(--nexus-panel-text, #e7edf5));
-  border-color: var(--nexus-button-border, var(--nexus-panel-border, #3c5067));
-  background: var(--nexus-button-bg, var(--nexus-panel-surface, #202e3e));
-}
-
-html.nexus-design-system .nexus-sheet :is(
-  .nexus-modes button:hover,
-  .nexus-side-section button:hover,
-  .nexus-sidebar-right button:hover,
-  .nexus-save-layout:hover
-) {
-  background: var(--nexus-button-hover-bg, var(--nexus-panel-hover, #2a3d52));
 }
 
 html.nexus-design-system .nexus-sheet :is(
@@ -1103,15 +1063,6 @@ html.nexus-design-system .nexus-sheet .nexus-workspace {
 html.nexus-design-system .nexus-sheet[data-mode="appearance"] .nexus-workspace.nexus-workspace-clean {
   grid-template-columns: minmax(0, 1fr) !important;
 }
-html.nexus-design-system .nexus-sheet[data-mode="appearance"] .nexus-sidebar-left,
-html.nexus-design-system .nexus-sheet[data-mode="appearance"] .nexus-sidebar-right {
-  display: none !important;
-}
-html.nexus-design-system .nexus-sheet .nexus-sidebar-right {
-  display: flex; flex-direction: column; align-items: stretch; gap: 7px;
-  min-width: 0; padding: 9px 6px; overflow: auto;
-  border-left: 1px solid var(--nexus-ui-border); background: var(--nexus-panel-bg, #182330);
-}
 html.nexus-design-system .nexus-sheet .nexus-layout-tabs {
   display: flex; flex-direction: column; align-items: stretch; gap: 5px; width: 100%;
 }
@@ -1122,8 +1073,6 @@ html.nexus-design-system .nexus-sheet .nexus-layout-tab {
 html.nexus-design-system .nexus-sheet .nexus-layout-tab:is(:hover, :focus-visible, .active) {
   border-color: var(--nexus-ui-border); color: var(--nexus-ui-text); background: var(--nexus-ui-surface-hover);
 }
-html.nexus-design-system .nexus-sheet[data-mode="play"] .nexus-sidebar-left,
-html.nexus-design-system .nexus-sheet[data-mode="config"] .nexus-sidebar-left { display: none !important; }
 
 /* Chat scroll, composer and controls share the active panel surface. */
 html.nexus-design-system :is(#chat, .chat-sidebar, #chat-log, .chat-log, .chat-scroll, #chat-form, .chat-form, #chat-controls, .chat-controls) {
@@ -1182,14 +1131,6 @@ html.nexus-design-system .nexus-design-surface :is(button,.button,.ui-control,.c
   border-radius:var(--nexus-component-buttons-radius,var(--nexus-ui-radius));
 }
 html.nexus-design-system .nexus-design-surface :is(button,.button,.ui-control,.control-tool):hover { filter:brightness(1.08); }
-html.nexus-design-system .nexus-design-surface :is(.nexus-panel-window,.nexus-tool-panel,.nexus-sidebar,.nexus-sidebar-right,.nexus-side-section,.nexus-library-panel,.nexus-design-sample-panel) {
-  color:var(--nexus-component-panels-text,var(--nexus-ui-text));
-  background-color:var(--nexus-component-panels-background,var(--nexus-ui-surface));
-  border-color:var(--nexus-component-panels-border,var(--nexus-ui-border));
-  border-style:var(--nexus-component-panels-border-style,solid);
-  border-width:var(--nexus-component-panels-border-width,1px);
-  border-radius:var(--nexus-component-panels-radius,var(--nexus-ui-radius));
-}
 html.nexus-design-system .nexus-design-surface :is(.nexus-component:not(.is-group-member),.nexus-sheet-element,.nexus-library-card,.nexus-design-sample-container) {
   color:var(--nexus-component-containers-text,var(--nexus-ui-text));
   background-color:var(--nexus-component-containers-background,var(--nexus-ui-surface-raised));

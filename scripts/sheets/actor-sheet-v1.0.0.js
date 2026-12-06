@@ -458,7 +458,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       ".nexus-tool-panel", ".nexus-appearance-drawer", ".nexus-settings-drawer",
       ".nexus-behavior-editor", ".nexus-interaction-editor",
       ".nexus-property-presentation-editor", ".nexus-canvas-scroll",
-      ".nexus-sidebar-left", ".nexus-sidebar-right", ".nexus-library-grid",
+      ".nexus-library-grid",
       ".nexus-layer-list", ".nexus-component-inspector", ".nexus-inspector-tab-panel",
       ".nexus-library-panel", ".nexus-library-section-panel:not([hidden])",
       ".nexus-library-details", ".nexus-library-assets", ".nexus-library-flow-grid"

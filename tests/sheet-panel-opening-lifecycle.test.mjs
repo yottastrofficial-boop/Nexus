@@ -28,7 +28,7 @@ assert.match(mount, /editorPanelKeys = \["component", "layers", "behavior"\]/,
   "The three contextual editors must have independent, coordinated placement.");
 assert.match(mount, /this\._nexusFloatingPanels = panels/,
   "Closed editor panels must remain reachable for selection and rendering updates.");
-assert.match(mount, /if \(focus\) \{\s*focusPanelWindow\(instance\);\s*syncFloatingUiFocus\(false\);\s*\}/s,
+assert.match(mount, /if \(focus\) \{\s*focusPanelWindow\(instance\);\s*syncRailFocus\(false\);\s*\}/s,
   "Restoring an open panel without focus must not steal keyboard focus.");
 assert.match(mount, /if \(this\._nexusPanelWindows\.get\(panelKey\) !== instance\) \{\s*instance\.close\(\);\s*return null;/s,
   "A stale window that finishes after replacement must close itself.");

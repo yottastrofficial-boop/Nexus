@@ -1328,6 +1328,8 @@ assert.match(css, /\.nexus-floating-tools\s*\{[\s\S]*?background:transparent !im
 assert.match(css, /\.nexus-floating-tool\.active/, "O painel aberto deve ter um indicador de estado ativo");
 assert.doesNotMatch(css, /\.nexus-floating-left(?:-rail)?\b|\.nexus-appearance-rail\b|\[\s*data-(?:appearance|floating)-panel\b/,
   "Obsolete left-rail selectors must not remain in the active stylesheet.");
+assert.doesNotMatch(css, /\.nexus-sidebar-(?:left|right)\b|\.nexus-nav-tools\b/,
+  "Removed sheet sidebars and their embedded navigation must not remain in the active stylesheet.");
 assert.doesNotMatch(floatingPanelsCss, /\.nexus-floating-left(?:-rail)?\b/,
   "The floating-panel stylesheet must not retain the removed left tool rail.");
 assert.match(sheet, /class="nexus-floating-right"/, "A navegação de layouts deve permanecer na barra direita");

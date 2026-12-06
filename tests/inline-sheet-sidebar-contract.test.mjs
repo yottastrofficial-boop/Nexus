@@ -58,7 +58,7 @@ test("editor panels remain independent behind the rebuilt horizontal Workspace t
     "Layout buttons must remain outside the old sheet sidebar.");
   assert.match(template, /class="nexus-layout-tabs-source" hidden/);
   assert.match(sheet, /class="nexus-floating-right"/);
-  assert.doesNotMatch(sheet, /_appearanceRailOffsets|syncRailFocus|positionRails/);
+  assert.doesNotMatch(sheet, /_appearanceRailOffsets|syncRailFocus|positionRails|\.nexus-sidebar-(?:left|right)/);
   assert.match(sheet, /root\.querySelector\("\.nexus-panel-source"\)\?\.remove\(\)/);
   assert.match(sheet, /const toolbarTop = clamp\(r\.top \+ 42/);
   assert.match(sheet, /class="nexus-floating-library"/);
@@ -84,6 +84,8 @@ test("editor panels remain independent behind the rebuilt horizontal Workspace t
     "The removed left navigation must not leave active stylesheet selectors behind.");
   assert.doesNotMatch(floatingPanelStyles, /\.nexus-floating-left(?:-rail)?\b/,
     "The panel stylesheet must not retain the removed tool rail.");
+  assert.doesNotMatch(legacyStyles, /\.nexus-sidebar-(?:left|right)\b|\.nexus-nav-tools\b/);
+  assert.doesNotMatch(designSystem, /\.nexus-sidebar-(?:left|right)\b/);
   assert.match(legacyStyles, /\.nexus-panel-window/);
   assert.doesNotMatch(legacyStyles, /v0\.5 — barras flutuantes externas/);
   assert.match(legacyStyles, /\.nexus-group-surface \{ min-width:0; min-height:0;/,
