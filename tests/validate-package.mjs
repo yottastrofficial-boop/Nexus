@@ -457,8 +457,9 @@ assert.match(floatingPanelsCss, /min-height: 0 !important/,
 assert.ok(manifest.styles.indexOf("styles/nexus-floating-panels.css") > manifest.styles.indexOf("styles/nexus-design-system.css"),
   "O design unificado dos painéis deve ser carregado depois dos tokens do Design System");
 assert.match(sheet, /data-nexus-floating-for/, "O portal flutuante deve pertencer à ficha que o criou");
-assert.match(template, /data-appearance-panel="settings"/, "O painel de configurações deve estar acessível pela barra lateral interna");
-assert.match(template, /data-appearance-panel="behavior"/, "O editor de comportamento deve estar acessível pela barra lateral interna");
+assert.doesNotMatch(template, /data-appearance-panel=/, "Os botões da navegação lateral antiga devem ser removidos");
+assert.match(template, /data-tool-panel="settings"/, "O conteúdo reutilizável de configurações deve ser preservado");
+assert.match(template, /data-tool-panel="behavior"/, "O conteúdo reutilizável de comportamento deve ser preservado");
 assert.match(css, /nexus-behavior-editor button:not\(:disabled\)[\s\S]*cursor:pointer!important/, "Botões de comportamento devem restaurar o cursor de interação");
 assert.match(canvasPlayInteractions, /onPointerMove[\s\S]*card\.style\.setProperty\("cursor", "pointer", "important"\)/, "Cards com gatilhos devem exibir a mãozinha no Modo Padrão");
 assert.equal(normalizeNexusPropertyPath("for.value"), "attributes.for.value");
