@@ -260,6 +260,16 @@ html.nexus-design-system .nexus-panel-window .nexus-component-inspector .nexus-i
   html.nexus-design-system .nexus-panel-window .nexus-inspector-tabs button { transition:none !important; }
 }
 
+/* Empty states shared by the Properties and Behavior panels remain outside their editors. */
+html.nexus-design-system .nexus-panel-window :is(.nexus-inspector-empty,.nexus-behavior-empty,.nexus-interaction-empty-state) {
+  display:grid !important; align-content:center !important; justify-items:center !important;
+  gap:8px !important; min-height:120px !important; margin:0 !important; padding:18px !important;
+  border:1px dashed var(--nexus-panel-border,#40546b) !important; border-radius:8px !important;
+  color:var(--nexus-panel-muted,#a5b6c9) !important;
+  background:color-mix(in srgb,var(--nexus-panel-surface,#202d3d) 42%,transparent) !important;
+  text-align:center !important; font-size:11px !important; line-height:1.5 !important;
+}
+
 /* Camadas: comandos fixos e rolagem concentrada na hierarquia. */
 html.nexus-design-system .nexus-panel-window[data-nexus-panel-key="layers"] .nexus-native-panel-content { overflow: hidden; }
 html.nexus-design-system .nexus-panel-window .nexus-layer-controls {
