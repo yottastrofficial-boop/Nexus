@@ -53,3 +53,18 @@ export function isSheetLayerGroupSelected({
     : Array.from(selectedIds ?? [], toId));
   return descendants.length === selected.size && descendants.every(componentId => selected.has(componentId));
 }
+
+export function expandSheetLayerSelectionToOwningGroups(selectedIds = [], hierarchy = {}) {
+  const selected = new Set(selectedIds instanceof Set
+    ? [...selectedIds].map(toId)
+    : Array.from(selectedIds ?? [], toId).filter(Boolean));
+  for (const componentId of [...selected]) {
+    const ownerId = toId(hierarchy?.componentOwner?.get(componentId));
+    if (!ownerId) continue;
+    for (const descendantId of hierarchy?.descendants?.get(ownerId) ?? []) {
+      const id = toId(descendantId);
+      if (id) selected.add(id);
+    }
+  }
+  return [...selected];
+}
