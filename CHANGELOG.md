@@ -8,6 +8,9 @@
 - Mantém handlers, serviços, contratos, IDs, flags, APIs, schemas e persistência existentes.
 - Validação automatizada aprovada: 107/107 arquivos de teste; validação do pacote e construção do ZIP aprovadas.
 - Publicação autorizada explicitamente pelo responsável do projeto para instalação e validação prática no Foundry VTT 14.360. A validação visual/funcional manual desta versão ainda está pendente; a publicação não deve ser interpretada como aprovação manual.
+- Release oficial publicada: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.194; pacote: https://github.com/yottastrofficial-boop/Nexus/releases/download/v1.0.0.194/nexus.zip.
+- SHA-256 do asset `nexus.zip`: `84e77c09b526ca5c1a1487f4bcdfd265c47bc8d5460c43e5ecc8c3a75a0f85ca`.
+- Workflow oficial Validate and Release: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47621277606; Validate NEXUS: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47621277614. Ambos concluídos com sucesso; manifesto e metadados do pacote sincronizados após a confirmação do asset.
 
 ## 1.0.0.192 — Navegação da ficha e projeções de contexto
 
