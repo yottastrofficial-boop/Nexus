@@ -1,16 +1,10 @@
 import assert from "node:assert/strict";
-import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget, isSheetLayerGroupSelected, expandSheetLayerSelectionToOwningGroups, resolveSheetLayerMoveSelection, getSheetLayerGroupParentId, reorderSheetLayerComponents } from "../scripts/sheets/sheet-focus-controller.js";
+import { normalizeSheetSelection, resolveSheetGroupTarget, expandSheetLayerSelectionToOwningGroups, resolveSheetLayerMoveSelection, getSheetLayerGroupParentId, reorderSheetLayerComponents } from "../scripts/sheets/sheet-focus-controller.js";
 const components = [{ id: "a", type: "text" }, { id: "b", type: "resource" }];
 assert.deepEqual(normalizeSheetSelection(["a","a","missing","","b"],components),["a","b"]);
 assert.deepEqual(normalizeSheetSelection(new Set(["b","a"]),components),["b","a"]);
 assert.deepEqual(normalizeSheetSelection(["old"],components),[]);
-assert.equal(resolveSheetFocusTarget({selectedIds:["b"],focusTargetId:"a",components}),components[1]);
-assert.equal(resolveSheetFocusTarget({selectedIds:["a"],focusTargetId:"a",components,selectedGroup:{id:"group-a"}}),null,
-  "an explicit group selection must take precedence over its single selected component");
-assert.equal(resolveSheetFocusTarget({selectedIds:["a","b"],focusTargetId:"a",components}),null);
-assert.equal(resolveSheetFocusTarget({selectedIds:[],focusTargetId:"a",components}),components[0]);
-assert.equal(resolveSheetFocusTarget({selectedIds:[],focusTargetId:"deleted",components}),null);
-console.log("sheet-focus-controller: selection and target resolution passed");
+console.log("sheet-focus-controller: Canvas selection normalization passed");
 
 const singleGroup = { id: "single" };
 const multiGroup = { id: "multi" };
@@ -30,18 +24,6 @@ assert.equal(resolveSheetGroupTarget({ selectedIds: ["a", "b"], groups, descenda
 assert.equal(resolveSheetGroupTarget({ selectedIds: [], explicitGroupId: "empty", groups, descendants }), emptyGroup,
   "an explicitly selected empty group must remain addressable");
 
-assert.equal(isSheetLayerGroupSelected({ groupId: "solo", descendantIds: ["a"], selectedIds: ["a"] }), false,
-  "selecting a one-member group's only component must not implicitly select the group row");
-assert.equal(isSheetLayerGroupSelected({ groupId: "solo", selectedGroupId: "solo", descendantIds: ["a"], selectedIds: ["a"] }), true,
-  "an explicitly selected one-member group must remain highlighted");
-assert.equal(isSheetLayerGroupSelected({ groupId: "empty", descendantIds: [], selectedIds: [] }), false,
-  "empty groups must not appear selected merely because every descendant is selected");
-assert.equal(isSheetLayerGroupSelected({ groupId: "empty", selectedGroupId: "empty", descendantIds: [], selectedIds: [] }), true,
-  "an explicitly selected empty group must be highlighted");
-assert.equal(isSheetLayerGroupSelected({ groupId: "multi", descendantIds: ["a", "b"], selectedIds: ["a", "b"] }), true,
-  "a multi-selection that exactly matches a group's descendants must highlight that group");
-assert.equal(isSheetLayerGroupSelected({ groupId: "multi", descendantIds: ["a", "b"], selectedIds: ["a", "b", "c"] }), false,
-  "a group must not be highlighted when the selection also contains unrelated components");
 
 const nestedLayerHierarchy = {
   componentOwner: new Map([["root-member", "root"], ["nested-member", "nested"], ["loose", ""]]),

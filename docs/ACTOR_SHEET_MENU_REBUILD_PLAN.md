@@ -1,4 +1,6 @@
-# Reconstrução visual e funcional dos menus da ficha — NEXUS
+# Histórico de reconstrução e remoção da interface da ficha — NEXUS
+
+> **Nota de vigência:** este documento preserva o histórico das decisões anteriores. A decisão final de remoção definitiva, registrada ao final, substitui as instruções anteriores que mantinham painéis ou exceções de Inspetor.
 
 **Base:** main em 0528ba19ffe7e6b6e8d33e7c648f34ec0256cf1f
 **Branch:** refactor/sheet-menu-functional-rebuild-2026-12-06
@@ -217,7 +219,7 @@ A revisão encontrou dois problemas de estado: grupos vazios podiam aparecer sel
 Preparar a validação manual da navegação, Inspector e árvore no Foundry VTT 14.360. A validação automatizada não substitui a checagem visual/interativa real; registrar eventuais divergências antes de considerar a etapa pronta para merge.
 
 
-## Modo temporário Canvas-only — 06/12/2026
+## Modo temporário Canvas-only — 06/12/2026 (histórico superado)
 
 ### Objetivo
 
@@ -240,8 +242,47 @@ Este modo é uma alteração temporária de apresentação, controlada por `SHEE
 A validação automatizada deve confirmar que os controles não são expostos, que o layout ativo continua sendo resolvido pelo fluxo existente e que os dados de layouts não são apagados. A validação visual/interativa em uma sessão real do Foundry VTT 14.360 continua obrigatória antes de considerar a etapa concluída.
 
 
-### Correção do modo Canvas-only — 06/12/2026
+### Correção histórica do modo Canvas-only — 06/12/2026 (exceção superada)
 
 O modo Canvas-only mantém o painel **component** (Inspetor de Propriedades) como exceção funcional. Os caminhos de menu contextual e duplo clique podem solicitar esse painel; os painéis administrativos permanecem bloqueados. Ao sair do modo de aparência, o Inspetor é fechado. O estado de seleção/alvo permanece sob responsabilidade do fluxo de interação existente.
 
 A infraestrutura do portal flutuante ainda é mantida como suporte ao ciclo de vida dos painéis ApplicationV2; sua remoção não faz parte desta alteração para evitar acoplamento indevido com o Inspetor. A confirmação visual e interativa continua dependente de teste em Foundry VTT 14.360.
+
+
+## Remoção definitiva da interface antiga — 06/12/2026
+
+**Esta decisão substitui explicitamente as seções anteriores que preservavam os seis painéis ApplicationV2, o Inspetor de Propriedades, a navegação de layouts e a infraestrutura flutuante. Não existe mais exceção para o painel `component`.**
+
+### Objetivo vigente
+
+Manter a ficha concentrada no Canvas, sem menus, painéis, barras de ferramentas ou navegação legados. Os novos menus e botões serão projetados em uma etapa posterior, com contratos próprios, sem reaproveitar a antiga camada visual.
+
+### Remoção da camada de interface
+
+- Remover as raízes de conteúdo dos painéis, o portal flutuante, as janelas ApplicationV2 e a navegação antiga.
+- Remover os pontos de entrada por menu contextual, duplo clique, abas de Inspetor e árvore de Camadas.
+- Remover os listeners exclusivos de Propriedades, aliases, seleção de propriedades, Comportamento e edição visual antiga.
+- Remover os módulos de janela, registro/navegação de ferramentas, contexto de painéis e renderização do Inspetor.
+- Remover os estilos legados do stylesheet principal, do Design System e da Biblioteca Universal, além da referência do stylesheet de painéis no manifesto.
+- Remover testes que exigiam a permanência da interface antiga e substituí-los por contratos que proíbem sua reintrodução.
+
+### Funcionalidades e dados preservados
+
+- Canvas ativo, seleção, movimentação, redimensionamento, molduras de grupo, alinhamento, atalhos, histórico, duplicação e exclusão.
+- Persistência de layouts, componentes, grupos, propriedades, configurações e demais dados já armazenados.
+- Controles de recursos, perícias, tabelas, campos e interações configuradas nos componentes.
+- Serviços de propriedades, resolução de vínculos, operações de grupos e integração interna com a Biblioteca Universal.
+- Estrutura de layouts e IDs armazenados, sem migração destrutiva ou exclusão de dados.
+
+### Critério de conclusão
+
+- [x] Remover a marcação dos painéis e a navegação antiga do template.
+- [x] Remover os pontos de entrada dos menus antigos e a abertura contextual de Propriedades.
+- [x] Retirar a montagem e o ciclo de vida das janelas flutuantes da ficha.
+- [x] Retirar os listeners e view-models exclusivos dos painéis antigos.
+- [x] Retirar os estilos e a referência do stylesheet de painéis do manifesto.
+- [x] Atualizar os testes para exigir a ausência da interface antiga e preservar os contratos do Canvas.
+- [ ] Executar a suíte completa e a validação de pacote no CI.
+- [ ] Validar manualmente a ficha no Foundry VTT 14.360; esta checagem não é substituída pelos testes automatizados.
+
+**Limite:** esta etapa remove a interface antiga, não os serviços de domínio nem os dados dos personagens. A reconstrução de menus e botões fica deliberadamente fora deste escopo.

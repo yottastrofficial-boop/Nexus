@@ -1,7 +1,7 @@
 {
   "id": "nexus",
   "title": "NEXUS RPG",
-  "description": "Sistema NEXUS RPG para Foundry Virtual Tabletop, com ficha Canvas modular, API pública de propriedades, Biblioteca integrada e menus contextuais unificados.",
+  "description": "Sistema NEXUS RPG para Foundry Virtual Tabletop, com ficha Canvas modular, API pública de propriedades, Biblioteca integrada.",
   "version": "1.0.0.198",
   "compatibility": {
     "minimum": "14",
@@ -18,8 +18,7 @@
   "styles": [
     "styles/nexus-v1.0.0.css",
     "styles/nexus-universal-library.css",
-    "styles/nexus-design-system.css",
-    "styles/nexus-floating-panels.css"
+    "styles/nexus-design-system.css"
   ],
   "languages": [
     {

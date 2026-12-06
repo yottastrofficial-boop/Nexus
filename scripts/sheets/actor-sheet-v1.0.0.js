@@ -5,26 +5,18 @@ import { createLibraryDefinition, createLibraryComponentInstance, applyLibraryLa
 import { readNexusLibraryCollection, writeNexusLibraryCollection } from "../core/library-store.js";
 import { DEFAULT_LAYOUT, THEME_TOKENS, THEME_PALETTES, applyScopedTheme } from "../core/theme.js";
 import { DESIGN_THEME_CHOICES } from "../core/design-constants.js";
-import { NexusPanelWindow } from "./panel-window.js";
 import { createSheetInteractionState } from "./sheet-interaction-state.js";
-import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget, expandSheetLayerSelectionToOwningGroups, resolveSheetLayerMoveSelection, reorderSheetLayerComponents } from "./sheet-focus-controller.js";
-import { renderSheetInspector } from "./sheet-inspector-renderer.js";
-import { buildActorSheetAliasViewModels, buildActorSheetNativePropertyViewModels, buildActorSheetCanvasViewModels, buildActorSheetComponentBasePresentation, buildActorSheetComponentVisualPresentation } from "./actor-sheet-context.js";
-import { SHEET_TOOL_PANEL_KEYS, SHEET_TOOL_PANEL_TITLES, SHEET_TOOL_PANEL_SIZES } from "./sheet-tool-registry.js";
-import { SHEET_TOOL_NAVIGATION } from "./sheet-tool-navigation.js";
+import { normalizeSheetSelection, resolveSheetGroupTarget, expandSheetLayerSelectionToOwningGroups, resolveSheetLayerMoveSelection, reorderSheetLayerComponents } from "./sheet-focus-controller.js";
+import { buildActorSheetCanvasViewModels, buildActorSheetComponentBasePresentation, buildActorSheetComponentVisualPresentation } from "./actor-sheet-context.js";
 
-// Temporary presentation mode: keep the active Canvas visible without exposing editor navigation.
-const SHEET_CANVAS_ONLY_MODE = true;
 import { createSheetRenderLifecycle } from "./sheet-render-lifecycle.js";
 import { installCanvasFit } from "./canvas-fit.js";
 import { buildPropertyPickerCatalog } from "../core/property-catalog.js";
-import { renderPropertyPicker } from "./property-picker-view.js";
 import { activateActorSheetListeners } from "./actor-sheet-listeners.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { createActorPropertyService } from "../core/actor-property-service.js";
 import { DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isImageSource, isVideoSource, isAudioSource, isUsableTokenSource, isSafeLink, updateSheetResourcePreview } from "./actor-sheet-media.js";
 import { activateCanvasViewport } from "./canvas-viewport.js";
-import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
@@ -41,7 +33,7 @@ import { NEXUS_SKILLS, NEXUS_ATTRIBUTES, normalizeNexusProficientLevel, getNexus
 import { NEXUS_RULEBOOK_PROPERTY_DEFINITIONS, NEXUS_RULEBOOK_PROPERTY_PATHS, getNexusRulebookPropertyValue } from "../core/property-schema.js";
 import { normalizeNexusPropertyPath, normalizeNexusFormulaIdentifier } from "../core/property-paths.js";
 import { evaluateNexusFormula, evaluateNexusExpression } from "../core/formula-engine.js";
-import { executeTriggeredActions, getTriggeredActions, getComponentInteractions, hasKeyboardInteraction, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, evaluateComponentRepresentation, renderPropertyPresentationEditor, renderInteractionMediaPreview, normalizeInteractionPropertyPath } from "../core/interactions.js";
+import { executeTriggeredActions, getTriggeredActions, hasKeyboardInteraction, evaluateComponentRepresentation, normalizeInteractionPropertyPath } from "../core/interactions.js";
 import { parseNexusGroupShareCode, createNexusLayoutShareCode, parseNexusLayoutShareCode, createNexusSharePackage, parseNexusSharePackage } from "../core/library-sharing.js";
 
 const resolveFormulaIdentifier = normalizeNexusFormulaIdentifier;
@@ -433,15 +425,14 @@ export class NexusActorSheet extends NexusActorSheetBase {
       getComponents: () => this._currentLayout?.components ?? [],
       getGroups: () => this._currentLayout?.groups ?? []
     });
+    this._mode = "appearance";
   }
   get _selectedIds() { return this._interactionState?.selectedIds ?? new Set(); }
   set _selectedIds(value) { if (this._interactionState) this._interactionState.selectedIds = value; }
   get _selectedGroupId() { return this._interactionState?.selectedGroupId ?? null; }
   set _selectedGroupId(value) { if (this._interactionState) this._interactionState.selectedGroupId = value; }
-  get _componentEditorTargetId() { return this._interactionState?.inspectorTargetId ?? null; }
-  set _componentEditorTargetId(value) { if (this._interactionState) this._interactionState.inspectorTargetId = value; }
-  get _activePanelWindowKey() { return this._interactionState?.activePanelKey ?? null; }
-  set _activePanelWindowKey(value) { if (this._interactionState) this._interactionState.activePanelKey = value; }
+  get _focusedComponentId() { return this._interactionState?.componentTargetId ?? null; }
+  set _focusedComponentId(value) { if (this._interactionState) this._interactionState.componentTargetId = value; }
 
   static DEFAULT_OPTIONS = foundry.utils.mergeObject(ActorSheetV2.DEFAULT_OPTIONS, {
     classes: ["nexus", "sheet", "actor"],
@@ -455,82 +446,28 @@ export class NexusActorSheet extends NexusActorSheetBase {
   };
 
   render(options = {}) {
-    const panel = document.querySelector(`[data-tool-panel="aliases"]`) ?? this.element?.querySelector?.('[data-tool-panel="aliases"]');
-    if (panel && !panel.hidden) this._pendingAliasScrollTop = panel.scrollTop;
-    const scrollSelectors = [
-      ".window-content", ".application-content", ".nexus-native-panel-content",
-      ".nexus-tool-panel", ".nexus-appearance-drawer", ".nexus-settings-drawer",
-      ".nexus-behavior-editor", ".nexus-interaction-editor",
-      ".nexus-property-presentation-editor", ".nexus-canvas-scroll",
-      ".nexus-library-grid",
-      ".nexus-layer-list", ".nexus-component-inspector", ".nexus-inspector-tab-panel",
-      ".nexus-library-panel", ".nexus-library-section-panel:not([hidden])",
-      ".nexus-library-details", ".nexus-library-assets", ".nexus-library-flow-grid"
-    ];
-    const captureScrollState = owner => {
-      const saved = [], seen = new Set();
-      for (const selector of scrollSelectors) {
-        const nodes = owner?.querySelectorAll?.(selector) ?? [];
-        nodes.forEach((node, index) => {
-          if (seen.has(node)) return;
-          seen.add(node);
-          if (node.scrollTop || node.scrollLeft) saved.push({ selector, index, top: node.scrollTop, left: node.scrollLeft });
-        });
-      }
-      return saved;
-    };
-    const restoreScrollState = (owner, saved) => {
-      for (const state of saved ?? []) {
-        const node = owner?.querySelectorAll?.(state.selector)?.[state.index];
-        if (node) { node.scrollTop = state.top; node.scrollLeft = state.left; }
-      }
-    };
-    const sheetScrollState = captureScrollState(this.element);
-    const states = [...(this._nexusPanelWindows?.entries?.() ?? [])].map(([key, instance]) => {
-      const element = instance?.element;
-      if (!element?.isConnected) return null;
-      const active = element.contains(document.activeElement) ? document.activeElement : null;
-      const attrs = active ? ["data-component-setting","data-layout-setting","data-global-typography","data-alias-field","data-native-property-field","data-property-value","data-component-path-input","data-config-current-value","data-config-max-value","data-alias-select","data-alias-new-name","data-inspector-tab","data-text-style-control"] : [];
-      const descriptor = active ? attrs.map(attr => active.hasAttribute(attr) ? { attr, value: active.getAttribute(attr), targetId: active.dataset.componentTargetId ?? "", aliasId: active.dataset.aliasId ?? "" } : null).find(Boolean) : null;
-      const scroll = captureScrollState(element);
-      let start = null, end = null;
-      try { start = active?.selectionStart ?? null; end = active?.selectionEnd ?? null; } catch (_) {}
-      return { key, descriptor, tag: active?.tagName, value: active && "value" in active ? active.value : null, checked: active?.type === "checkbox" ? active.checked : null, start, end, left: element.style.left, top: element.style.top, scroll };
-    }).filter(Boolean);
-    const activeCanvasBeforeRender = this.element?.querySelector?.(".nexus-canvas");
-    const canvasHadFocus = !!activeCanvasBeforeRender && (document.activeElement === activeCanvasBeforeRender || activeCanvasBeforeRender.contains(document.activeElement));
+    const viewport = this.element?.querySelector?.(".nexus-canvas-scroll");
+    const scroll = viewport ? { top: viewport.scrollTop, left: viewport.scrollLeft } : null;
+    const canvas = this.element?.querySelector?.(".nexus-canvas");
+    const hadCanvasFocus = !!canvas && (document.activeElement === canvas || canvas.contains(document.activeElement));
     const result = super.render(options);
-    const restore = () => {
-      restoreScrollState(this.element, sheetScrollState);
-      for (const state of states) {
-        const instance = this._nexusPanelWindows?.get(state.key), element = instance?.element;
-        if (!element?.isConnected) continue;
-        if (state.left) element.style.left = state.left;
-        if (state.top) element.style.top = state.top;
-        restoreScrollState(element, state.scroll);
-        if (state.descriptor) {
-          const activeNow = document.activeElement;
-          const { attr, value, targetId, aliasId } = state.descriptor;
-          const target = [...element.querySelectorAll(`[${attr}]`)].find(node => node.getAttribute(attr) === value && (!state.tag || node.tagName === state.tag) && (!targetId || node.dataset.componentTargetId === targetId) && (!aliasId || node.dataset.aliasId === aliasId));
-          const canRestoreFocus = !activeNow || activeNow === document.body || activeNow === document.documentElement || activeNow === target;
-          if (target && canRestoreFocus) { if (state.value !== null && "value" in target) target.value = state.value; if (state.checked !== null && target.type === "checkbox") target.checked = state.checked; target.focus({ preventScroll:true }); if (state.start !== null && target.setSelectionRange) { try { target.setSelectionRange(state.start,state.end); } catch (_) {} } }
-        }
+    const restore = () => requestAnimationFrame(() => {
+      const nextViewport = this.element?.querySelector?.(".nexus-canvas-scroll");
+      if (nextViewport && scroll) {
+        nextViewport.scrollTop = scroll.top;
+        nextViewport.scrollLeft = scroll.left;
       }
-      if (canvasHadFocus) this.element?.querySelector?.(".nexus-canvas")?.focus?.({ preventScroll: true });
-    };
-    const scheduleRestore = () => requestAnimationFrame(() => requestAnimationFrame(restore));
+      if (hadCanvasFocus) this.element?.querySelector?.(".nexus-canvas")?.focus?.({ preventScroll: true });
+    });
     if (result && typeof result.then === "function") {
-      result.then(scheduleRestore, error => {
-        console.error("NEXUS | Falha ao renderizar a ficha", error);
-        ui.notifications?.error?.("O NEXUS não conseguiu atualizar a ficha. Consulte o console para detalhes.");
-      });
-    } else scheduleRestore();
+      result.then(restore, error => console.error("NEXUS | Falha ao renderizar a ficha", error));
+    } else restore();
     return result;
   }
 
   async _prepareContext(options = {}) {
     // O modo padrão é estado real da ficha, não apenas fallback de apresentação.
-    this._mode ??= "play";
+    this._mode ??= "appearance";
     const context = await super._prepareContext(options);
     context.actor = this.actor;
     context.system = this.actor.system ?? {};
@@ -538,21 +475,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const layouts = await this._readLayouts();
     const storedActiveId = String(this.actor.getFlag("nexus", "activeLayout") ?? "principal");
     const activeId = layouts[storedActiveId] ? storedActiveId : "principal";
-    const customAliasData = getCustomAliasData(this.actor);
-    const aliases = buildActorSheetAliasViewModels({
-      actor: this.actor,
-      definitions: getAliasDefinitions(this.actor),
-      customAliasData,
-      getCustomAliasValue: getActorAliasCustomValue,
-      resolveBinding: resolveNexusBinding
-    });
-    const nativeProperties = buildActorSheetNativePropertyViewModels({
-      actor: this.actor,
-      definitions: getNativePropertyDefinitions(this.actor),
-      customAliasData,
-      getPath
-    });
-
     // Normaliza uma cópia do layout ativo para não mutar o snapshot lido do Actor.
     const layout = this._normalizeLayout(clone(layouts[activeId] ?? layouts.principal ?? DEFAULT_LAYOUT));
     this._currentLayout = layout;
@@ -564,15 +486,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
       components
     );
     this._groupHierarchy = hierarchy;
-    const { layers, rendered } = buildActorSheetCanvasViewModels({
+    const { rendered } = buildActorSheetCanvasViewModels({
       actor: this.actor,
       components,
       hierarchy,
-      collapsedGroupIds: this._collapsedLayerGroups,
-      selectedIds: this._selectedIds,
-      selectedGroupId: this._selectedGroupId,
       componentDefinitions: COMPONENTS,
-      isImageSource,
       getSkillRows: getNexusSkillRows,
       createComponentContext: (component, skillRows) => this._componentContext(component, skillRows)
     });
@@ -580,43 +498,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     context.nexus = {
       actor: this.actor,
       system: this.actor.system ?? {},
-      mode: this._mode ?? "play",
+      mode: this._mode ?? "appearance",
       layout,
-      layouts: Object.values(layouts).map(item => ({ ...item, ...this._layoutTabPresentation(item) })),
       components: COMPONENTS,
-      layers,
       rendered,
-      aliases,
-      selectedAlias: aliases.find(alias => alias.id === this._selectedAliasId) ?? aliases[0] ?? null,
-      nativeProperties,
-      selectedNativeProperty: this._selectedNativePropertyId
-        ? (nativeProperties.find(item => item.id === this._selectedNativePropertyId) ?? null)
-        : null,
-      aliasEditorMode: this._aliasEditorMode ?? "custom",
-      isNPC: this.actor.type === "npc",
-      themeChoices: (() => {
-        const effectiveTheme = game.nexus?.design?.getEffectiveTheme?.() ?? null;
-        const effectiveProfileId = effectiveTheme?.profile?.id ?? "";
-        const inheritsGlobalTheme = !Object.hasOwn(THEME_TOKENS, layout.theme);
-        let savedProfiles = [];
-        try {
-          savedProfiles = game.nexus?.design?.library?.list?.() ?? [];
-        } catch (error) {
-          console.warn("NEXUS | Não foi possível carregar os perfis salvos para o seletor da ficha.", error);
-        }
-        return [
-          ...Object.entries(DESIGN_THEME_CHOICES).map(([id, label]) => ({
-            id, label,
-            selected: layout.theme === id || (inheritsGlobalTheme && effectiveTheme?.theme === id)
-          })),
-          ...savedProfiles.map(profile => ({
-            id: `library:${profile.id}`,
-            label: profile.name || "Aparência salva",
-            selected: String(profile.id) === String(effectiveProfileId),
-            library: true
-          }))
-        ];
-      })()
     };
     return context;
   }
@@ -725,16 +610,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
       this._nexusRefreshScheduled = false;
       if (this.rendered) void this.render({ force: true });
     });
-  }
-
-  _getHeaderControls() {
-    const controls = super._getHeaderControls() ?? [];
-    controls.push(
-      { action: "nexus-default-mode", label: "Padrão", icon: "fa-solid fa-eye", onClick: () => this._setMode("play") },
-      { action: "nexus-config-mode", label: "Configuração", icon: "fa-solid fa-wrench", onClick: () => this._setMode("config") },
-      { action: "nexus-appearance-mode", label: "Aparência", icon: "fa-solid fa-palette", onClick: () => this._setMode("appearance") }
-    );
-    return controls;
   }
 
   _normalizeLayout(layout) {
@@ -1056,12 +931,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
         return;
       }
       this._setSelection($(root), [id]);
-      this._openFloatingPanel?.("component");
     });
   }
 
   activateListeners(html) {
-    return activateActorSheetListeners(this, html, { buildPropertyPickerCatalog, renderPropertyPicker, NEXUS_SKILLS, getNexusSkillModifier, evaluateNexusSkillFormula, evaluateNexusExpression, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, resolveFormulaIdentifier, getResourceValuePaths, clone, getPath, collectPropertyPaths, invalidateNativePropertyCache, getNativePropertyDefinitions, replaceLayoutBindingPaths, invalidateAliasDefinitionCache, getAliasDefinitions, getCustomAliasData, getActorAliasRawValue, getActorPropertyReadModel, getActorAliasCustomValue, normalizeAliasDefinition, safeAliasKey, evaluateAliasExpression, getNexusRollAliasEntries, resolveAliasPath, clamp, DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isVideoSource, isImageSource, getFoundryDefaultTokenImage, getTokenImageSource, updateSheetResourcePreview });
+    return activateActorSheetListeners(this, html, { NEXUS_SKILLS, getNexusSkillModifier, evaluateNexusSkillFormula, evaluateNexusExpression, getTriggeredActions, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, resolveFormulaIdentifier, getResourceValuePaths, clone, getPath, collectPropertyPaths, invalidateNativePropertyCache, getNativePropertyDefinitions, replaceLayoutBindingPaths, invalidateAliasDefinitionCache, getAliasDefinitions, getCustomAliasData, getActorAliasRawValue, getActorPropertyReadModel, getActorAliasCustomValue, normalizeAliasDefinition, safeAliasKey, evaluateAliasExpression, getNexusRollAliasEntries, resolveAliasPath, clamp, DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isVideoSource, isImageSource, getFoundryDefaultTokenImage, getTokenImageSource, updateSheetResourcePreview });
   }
 
   async _setMode(mode) { this._mode = mode; return this.render({ force: true }); }
@@ -1377,7 +1251,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
           : input.value;
     if (path === "name") { await this.actor.update({ name: value }); this._refreshBoundComponents(); return; }
     if (path === "img") { await this.actor.update({ img: value });
-      const roots = [this.element, this._nexusPanelWindows?.get("component")?.panel].filter(Boolean);
+      const roots = [this.element].filter(Boolean);
       for (const root of roots) root.querySelectorAll?.("[data-actor-portrait-preview]").forEach(image => { image.src = String(value ?? ""); });
       this._refreshBoundComponents(); return; }
     if (alias.alias && !alias.path) {
@@ -1396,31 +1270,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._refreshBoundComponents();
     });
   }
-  _syncTextToolbar(inspector, component) {
-    if (!inspector) return;
-    const target = this._textStyleTarget === "heading" ? "heading" : "content";
-    const style = component?.[target + "Style"] ?? {};
-    inspector.querySelectorAll("[data-text-style-target]").forEach(button => button.classList.toggle("active", button.dataset.textStyleTarget === target));
-    const commands = inspector.querySelectorAll("[data-text-style-command]");
-    for (const button of commands) {
-      const command = button.dataset.textStyleCommand;
-      let active = false;
-      if (command === "bold") active = Number(style.fontWeight ?? (target === "heading" ? component?.headingFontWeight : component?.fontWeight) ?? 400) >= 600;
-      else if (command === "italic") active = (style.fontStyle ?? component?.fontStyle) === "italic";
-      else if (command === "underline") active = (style.textDecoration ?? "none") === "underline";
-      else if (command.startsWith("align-")) active = (style.textAlign ?? "left") === command.slice(6);
-      else if (command === "transform") active = (style.textTransform ?? "none") !== "none";
-      button.setAttribute("aria-pressed", String(active));
-      button.classList.toggle("is-active", active);
-    }
-    const size = inspector.querySelector("[data-text-style-size]");
-    if (size) size.value = style.fontSize ?? (target === "heading" ? component?.headingFontSize : component?.fontSize) ?? this._currentLayout?.fontSize ?? 13;
-    const color = inspector.querySelector("[data-text-style-color]");
-    if (color) color.value = style.color ?? "#e7edf5";
-    for (const field of inspector.querySelectorAll("[data-text-style-field]")) field.value = style[field.dataset.textStyleField] ?? (field.dataset.textStyleField === "lineHeight" ? 1.35 : 0);
-    inspector.querySelector("[data-text-style-font-menu]")?.setAttribute("hidden", "");
-  }
-
   _applyComponentTextStyles(node, component) {
     if (!node || !component) return;
     const apply = (element, style, fallback = {}) => {
@@ -1471,8 +1320,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     await this._writeLayouts(layouts, active);
     const node = this.element?.querySelector?.(".nexus-component[data-id=\"" + CSS.escape(componentId) + "\"]");
     this._applyComponentTextStyles(node, component);
-    const inspector = this._nexusPanelWindows?.get("component")?.panel?.querySelector?.(".nexus-component-inspector") ?? this.element?.querySelector?.(".nexus-component-inspector");
-    this._syncTextToolbar(inspector, component);
   }
 
   async _setProficiencyLevel(componentId, level) {
@@ -1585,7 +1432,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
       if (config.uuid) { const document = await fromUuid(String(config.uuid)); if (document?.sheet) return document.sheet.render(true); }
       if (config.targetId) {
         this._setSelection($(this.element), [String(config.targetId)]);
-        this._openFloatingPanel?.("component");
       }
       return;
     }
@@ -1651,7 +1497,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       return;
     }
     await this.actor.update({ img: image });
-    const roots = [this.element, ...[...(this._nexusPanelWindows?.values?.() ?? [])].map(instance => instance?.element)].filter(Boolean);
+    const roots = [this.element].filter(Boolean);
     for (const root of roots) {
       root.querySelectorAll?.("[data-actor-portrait-preview]").forEach(node => { node.src = image; });
       root.querySelectorAll?.("[data-actor-portrait]").forEach(input => { input.value = image; });
@@ -1830,187 +1676,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     // Se não houver espaço livre, centraliza mesmo assim e deixa o usuário reorganizar.
     return center;
   }
-  _captureLibraryViewport() {
-    const instance = this._nexusPanelWindows?.get("library");
-    const root = instance?.element;
-    if (!root) return null;
-    const selectors = [".window-content", ".application-content", ".nexus-library-main", ".nexus-library-assets", ".nexus-library-details"];
-    const state = {};
-    for (const selector of selectors) {
-      const node = root.matches?.(selector) ? root : root.querySelector(selector);
-      if (node) state[selector] = { top: node.scrollTop, left: node.scrollLeft };
-    }
-    return Object.keys(state).length ? state : null;
-  }
-
-  _restoreLibraryViewport(state = this._pendingLibraryViewport) {
-    if (!state) return;
-    const root = this._nexusPanelWindows?.get("library")?.element;
-    if (!root) return;
-    for (const [selector, position] of Object.entries(state)) {
-      const node = root.matches?.(selector) ? root : root.querySelector(selector);
-      if (!node) continue;
-      node.scrollTop = position.top;
-      node.scrollLeft = position.left;
-    }
-    this._pendingLibraryViewport = null;
-  }
-
-  async _addComponent(type, options = {}) {
-    if (!COMPONENTS[type]) throw new Error(`Tipo de componente não registrado: ${String(type)}`);
-    const batchContext = options.batchContext ?? null;
-    if (!batchContext) this._pendingLibraryViewport = this._captureLibraryViewport();
-    const layouts = batchContext?.layouts ?? await this._readLayouts();
-    const requestedActive = batchContext?.active ?? this._activeLayoutId();
-    const active = layouts[requestedActive] ? requestedActive : "principal";
-    const layout = batchContext?.layout ?? this._normalizeLayout(clone(layouts[active] ?? DEFAULT_LAYOUT));
-    const d = COMPONENTS[type];
-    layout.components = Array.isArray(layout.components) ? layout.components : [];
-    if (!batchContext) this._captureHistory();
-    const verticalResource = type === "sheet-resource" && options.template?.sheetOrientation === "vertical";
-    const baseW = clamp(Number(options.template?.w) || (verticalResource ? 100 : Number(d.w)) || 160, 80, Math.min(600, layout.width));
-    const baseH = clamp(Number(options.template?.h) || (verticalResource ? 190 : Number(d.h)) || 90, 48, Math.min(500, layout.height));
-    const requestedPosition = options.position && typeof options.position === "object" ? options.position : null;
-    const snapStep = layout.snapEnabled ? Math.max(1, Number(layout.gridSize) || 10) : 1;
-    const snapCoordinate = value => Math.round((Number.isFinite(Number(value)) ? Number(value) : 0) / snapStep) * snapStep;
-    const pos = requestedPosition
-      ? {
-          x: clamp(snapCoordinate(requestedPosition.x), 0, Math.max(0, layout.width - baseW)),
-          y: clamp(snapCoordinate(requestedPosition.y), 0, Math.max(0, layout.height - baseH))
-        }
-      : this._findFreePosition(layout, baseW, baseH);
-    const id = `cmp-${foundry.utils.randomID(8)}`;
-    const component = { id, type, ...pos, w: baseW, h: baseH, z: 0, stackOrder: Math.max(-1, ...layout.components.map(c => Number(c.stackOrder) || 0)) + 1 };
-    if (type === "token") Object.assign(component, { dataPath: options.template?.dataPath ?? "identity.token.img", tokenFrameMode: "solid", tokenFrameSource: "", tokenFrameColor: "#78b7e8", tokenFrameWidth: 3, tokenShape: "circle", tokenOverlay: "", tokenBackgroundColor: "#202e3e" });
-    if (type === "resource-meter") { component.binding = ""; component.format = ["bar", "ring", "classic"].includes(options.format) ? options.format : "bar"; component.resourceLabel = "Medidor"; }
-    if (type === "sheet-resource") {
-      const resourceCode = String(options.template?.sheetCode ?? "PV").toUpperCase();
-      component.sheetColor = options.template?.sheetColor ?? (resourceCode === "PM" ? "#3979d8" : resourceCode === "PE" ? "#39a86b" : "#d94b4b");
-      component.currentPath = options.template?.currentPath ?? (resourceCode === "REC" ? "" : "resources.pv.value");
-      component.maxPath = options.template?.maxPath ?? (resourceCode === "REC" ? "" : "resources.pv.max");
-      component.dataPath = options.template?.dataPath ?? component.currentPath.replace(/\.value$/, "");
-      component.sheetVariant = "resource";
-      component.sheetCode = options.template?.sheetCode ?? "PV";
-      component.sheetContent1 = options.template?.sheetContent1 ?? component.sheetCode;
-      component.sheetContent2 = options.template?.sheetContent2 ?? ({PV:"❤️",PM:"💧",PE:"⚡"})[String(component.sheetCode).toUpperCase()] ?? "❤️";
-      component.text = options.template?.text ?? "Pontos de Vida";
-      component.sheetHint = "Valor atual / valor máximo";
-    } else if (type.startsWith("sheet-")) {
-      component.dataPath = options.template?.dataPath ?? (type === "sheet-name" ? "name" : (d.path ?? ""));
-      component.sheetVariant = d.variant;
-      component.sheetCode = ({ "sheet-derived": "DEF", "sheet-attribute": "FOR", "sheet-skill": "FOR", "sheet-action-attack": "ATAQUES", "sheet-action-general": "AÇÕES", "sheet-action-reaction": "REAÇÕES" })[type] ?? "";
-      component.text = ({ "sheet-name": "Nome do personagem", "sheet-lineage": "Linhagem", "sheet-physiognomy": "Fisionomia", "sheet-legacy": "Legado", "sheet-section": "Nova seção", "sheet-skill": "Nova perícia", "sheet-skill-group": "Perícias" })[type] ?? (type === "sheet-level" ? "" : d.label);
-      component.sheetHint = "";
-    }
-    if (type === "sheet-attribute") {
-      const selectedAttribute = NEXUS_ATTRIBUTES.find(attribute => attribute.key === options.template?.attributePreset) ?? NEXUS_ATTRIBUTES[0];
-      component.attributePreset = options.template?.attributePreset ?? selectedAttribute.key;
-      component.dataPath = options.template?.dataPath ?? ("attributes." + selectedAttribute.key);
-      component.text = options.template?.text ?? selectedAttribute.name;
-      component.sheetCode = selectedAttribute.code;
-    }
-    if (type === "text-field") component.localValue = "";
-    if (type.startsWith("asset-")) {
-      component.dataPath = "";
-      if (["asset-field", "asset-notes", "text-field"].includes(type)) component.localValue = "";
-      if (type === "asset-text") component.text = "Novo texto";
-      if (type === "asset-field") component.placeholder = "Digite aqui…";
-      if (type === "asset-meter") component.format = "bar";
-      if (type === "asset-table") { component.rows = 3; component.columns = 3; }
-      if (type === "asset-notes") component.placeholder = "Escreva suas anotações…";
-    }
-    const templateKeys = ["customLabel","binding","customBinding","dataPath","text","localValue","placeholder","rows","columns","cells","resourceLabel","backgroundColor","borderColor","borderRadius","opacity","sheetVariant","sheetCode","sheetHint","currentPath","maxPath","sheetLabel","sheetIcon","sheetContent1","sheetContent2","sheetColor","sheetTrackColor","sheetOrientation","previewCurrent","previewMax","attributePreset","tokenImage","headingFontSize","headingFontFamily","fontSize","fontFamily","textAlign","fontWeight","fontStyle","textTransform","letterSpacing","lineHeight","labelPosition","showLabel","contentStyle","headingStyle","actionType","rollFormula","actionPath","proficiencyLevel","proficiencyLabels","imageFit","imagePosition","imageOpacity","tokenFrameMode","tokenFrameSource","tokenFrameColor","tokenFrameWidth","tokenShape","tokenOverlay","tokenBackgroundColor","layerIcon","layerImage","universalCard"];
-    for (const key of templateKeys) if (Object.hasOwn(options.template ?? {}, key)) component[key] = clone(options.template[key]);
-    layout.components.push(component);
-    layouts[active] = layout;
-    if (batchContext) {
-      batchContext.ids.push(id);
-      return id;
-    }
-    this._selectedIds = new Set([id]); this._selectedGroupId = null;
-    await this._writeLayouts(layouts, active, { render: false });
-    this._currentLayout = layout;
-    await this.render({ force: true });
-    return id;
-  }
-
-  async _addComponentsBatch(entries = []) {
-    if (!Array.isArray(entries) || !entries.length) return { ids: [], failures: [] };
-    if (entries.length > 20) throw new Error("O limite é de 20 componentes por inserção em lote.");
-    this._pendingLibraryViewport = this._captureLibraryViewport();
-    const layouts = await this._readLayouts();
-    const requestedActive = this._activeLayoutId();
-    const active = layouts[requestedActive] ? requestedActive : "principal";
-    const layout = this._normalizeLayout(clone(layouts[active] ?? DEFAULT_LAYOUT));
-    layout.components = Array.isArray(layout.components) ? layout.components : [];
-    this._captureHistory();
-    const batchContext = { layouts, active, layout, ids: [] };
-    const failures = [];
-    for (const entry of entries) {
-      try {
-        await this._addComponent(entry.type, { ...(entry.options ?? {}), batchContext });
-      } catch (error) {
-        failures.push({ type: entry.type, message: String(error?.message ?? error) });
-      }
-    }
-    if (!batchContext.ids.length) return { ids: [], failures };
-    layouts[active] = layout;
-    this._selectedIds = new Set(batchContext.ids);
-    this._selectedGroupId = null;
-    await this._writeLayouts(layouts, active, { render: false });
-    this._currentLayout = layout;
-    await this.render({ force: true });
-    return { ids: batchContext.ids, failures };
-  }
-
-  async _saveLibraryDefinitionFromTemplate(type, template = {}, label = "") {
-    if (!COMPONENTS[type]) throw new Error(`Tipo de componente não registrado: ${String(type)}`);
-    const settings = clone(template);
-    for (const key of ["id", "definition", "x", "y", "z", "stackOrder"]) delete settings[key];
-    const cleanLabel = String(label || settings.customLabel || settings.sheetContent1 || settings.text || COMPONENTS[type].label || "Componente").trim().slice(0, 48);
-    const saved = clone(readNexusLibraryCollection(game.user, "components").entries);
-    const definition = createLibraryDefinition({
-      id: foundry.utils.randomID(10), version: 1, label: cleanLabel, type, settings,
-      metadata: { createdAt: new Date().toISOString(), source: "library-configurator" }
-    });
-    saved.push(definition);
-    const next = saved.slice(-200);
-    await writeNexusLibraryCollection(game.user, "components", next);
-    this._libraryAssetScope = "personal";
-    this._libraryRenderPersonalItems?.();
-    this._libraryApplyFilter?.();
-    ui.notifications?.info?.(`"${cleanLabel}" foi salvo como modelo reutilizável.`);
-    return definition;
-  }
-
-  async _saveSelectedLibraryComponent() {
-    const ids = [...(this._selectedIds ?? [])];
-    if (ids.length !== 1) {
-      ui.notifications?.info?.("Selecione exatamente um componente no Canvas para salvá-lo.");
-      return false;
-    }
-    const layouts = await this._readLayouts(), layout = layouts[this._activeLayoutId()];
-    const component = layout?.components?.find(item => item.id === ids[0]);
-    if (!component || !COMPONENTS[component.type]) return false;
-    const label = String(component.customLabel || COMPONENTS[component.type].label || "Componente").trim().slice(0, 48);
-    // Preserve every serializable setting, including fields added by future component types.
-    const settings = clone(component);
-    for (const key of ["id", "definition", "x", "y", "z", "stackOrder"]) delete settings[key];
-    const saved = readNexusLibraryCollection(game.user, "components").entries;
-    const definition = createLibraryDefinition({
-      id: foundry.utils.randomID(10), version: 1, label, type: component.type, settings,
-      metadata: { createdAt: new Date().toISOString(), source: "actor-component" }
-    });
-    const next = [...saved, definition];
-    await writeNexusLibraryCollection(game.user, "components", next.slice(-200));
-    ui.notifications?.info?.(`“${label}” foi salvo em Meus Componentes.`);
-    this._libraryAssetScope = "personal";
-    this._libraryRenderPersonalItems?.();
-    this._libraryApplyFilter?.();
-    this.render({ force: true });
-    return true;
-  }
-
   async _addSavedLibraryComponent(id, overrides = {}, position = null) {
     const saved = readNexusLibraryCollection(game.user, "components").entries;
     const item = saved.find(entry => entry.id === id);
@@ -2119,7 +1784,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     layout.links = (layout.links ?? []).map(link => ({ ...link, members: (link.members ?? []).filter(id => !valid.has(id)) })).filter(link => link.members.length >= 2);
     await this._writeLayouts(layouts, active, { render: false });
     this._currentLayout = layouts[active];
-    this._selectedIds = new Set(); this._selectedGroupId = null; this._componentEditorTargetId = null;
+    this._selectedIds = new Set(); this._selectedGroupId = null; this._focusedComponentId = null;
     await this.render({ force: true });
   }
   async _duplicateComponents(ids) {
@@ -2290,7 +1955,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
       this._selectedIds = new Set();
       this._selectedGroupId = null;
-      this._componentEditorTargetId = null;
+      this._focusedComponentId = null;
       this._currentLayout = clone(layouts[nextActive]);
       await this.render({ force: true });
       return true;
@@ -2342,8 +2007,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     } else layout[key] = input.checked;
     await this._writeLayouts(layouts, active);
     this._currentLayout = layout;
-    const panelRoots = [...(this._nexusPanelWindows?.values?.() ?? [])].map(instance => instance?.element).filter(Boolean);
-    const themeRoots = [this.element, ...panelRoots].filter(Boolean);
+    const themeRoots = [this.element].filter(Boolean);
     if (key === "theme") {
       const synchronizedSettings = ["theme","canvasColor","cardColor","accentColor","highlightColor","buttonColor","scrollColor","windowHeaderColor","windowContentColor","menuColor","placeholderColor","fontFamily"];
       for (const root of themeRoots) {
@@ -2379,11 +2043,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (appWindow) applyScopedTheme(appWindow, layout, { base: false, windowTokens: true });
     if (this.element) applyScopedTheme(this.element, layout);
     if (sheetRoot) applyScopedTheme(sheetRoot, layout);
-    for (const instance of this._nexusPanelWindows?.values?.() ?? []) {
-      if (instance?.element?.isConnected) applyScopedTheme(instance.element, layout, { colors: true, windowTokens: true });
-    }
-    const portal = document.querySelector(`[data-nexus-floating-for="${CSS.escape(String(this.id))}"]`);
-    if (portal) applyScopedTheme(portal, layout);
   }
 
   async _createComponentLink(componentIds = []) {
@@ -2712,7 +2371,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     await this._writeLayouts(layouts, active);
     this._currentLayout = layout;
     applyScopedTheme(this.element, layout);
-    for (const instance of this._nexusPanelWindows?.values?.() ?? []) applyScopedTheme(instance.element, layout);
     await this.render({ force: true });
     ui.notifications?.info?.(`Tema "${theme.name ?? "Personalizado"}" aplicado.`);
     return true;
@@ -3018,7 +2676,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const layouts=await this._readLayouts(),active=this._activeLayoutId(),layout=layouts[active];if(!layout)return;
     const target=kind==="group"?(layout.groups??[]).find(item=>item.id===id):layout.components.find(item=>item.id===id);if(!target)return;
     this._captureHistory();target[property]=!target[property];
-    if(property==="hidden" && target.hidden){ if(kind==="group") this._selectedIds=new Set(); else this._selectedIds = new Set([...this._selectedIds].filter(selectedId => selectedId !== id)); this._selectedGroupId=null; this._componentEditorTargetId=null; }
+    if(property==="hidden" && target.hidden){ if(kind==="group") this._selectedIds=new Set(); else this._selectedIds = new Set([...this._selectedIds].filter(selectedId => selectedId !== id)); this._selectedGroupId=null; this._focusedComponentId=null; }
     await this._writeLayouts(layouts,active,{render:false});this._currentLayout=layout;await this.render({force:true});
   }
   async _updateGlobalTypography(input) {
@@ -3275,19 +2933,17 @@ export class NexusActorSheet extends NexusActorSheetBase {
   _setSelection(html, ids, { groupId = null } = {}) {
     const components = this._currentLayout?.components ?? [];
     const normalizedSelection = normalizeSheetSelection(ids, components);
-    const previousInspectorTarget = this._componentEditorTargetId ?? this._interactionState?.inspectorTargetId ?? null;
-    const previousTargetIsValid = components.some(component => String(component?.id ?? "") === String(previousInspectorTarget ?? ""));
-    // The selectedIds setter intentionally clears an inspector target for an empty
-    // selection. Write the visual selection first, then restore only a still-valid target.
+    const previousFocusedComponentId = this._focusedComponentId ?? this._interactionState?.componentTargetId ?? null;
+    const previousTargetIsValid = components.some(component => String(component?.id ?? "") === String(previousFocusedComponentId ?? ""));
+    // Preserve the last valid component target when visual selection is cleared.
     this._selectedIds = new Set(normalizedSelection);
-    if (normalizedSelection.length === 1) this._componentEditorTargetId = normalizedSelection[0];
-    else if (normalizedSelection.length > 1) this._componentEditorTargetId = null;
-    else this._componentEditorTargetId = previousTargetIsValid ? previousInspectorTarget : null;
+    if (normalizedSelection.length === 1) this._focusedComponentId = normalizedSelection[0];
+    else if (normalizedSelection.length > 1) this._focusedComponentId = null;
+    else this._focusedComponentId = previousTargetIsValid ? previousFocusedComponentId : null;
     const sheetRoot = this.element?.querySelector?.(".nexus-sheet") ?? html?.[0] ?? this.element;
     const componentNodes = sheetRoot?.querySelectorAll?.(".nexus-component") ?? [];
     const groups = this._currentLayout?.groups ?? [];
     const groupsById = new Map(groups.map(group => [String(group.id), group]));
-    const componentsById = new Map(components.map(component => [String(component.id), component]));
     const hierarchy = this._groupHierarchy ?? buildGroupHierarchy(groups, components);
     const resolvedGroup = resolveSheetGroupTarget({
       selectedIds: normalizedSelection,
@@ -3298,7 +2954,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._selectedGroupId = resolvedGroup?.id ?? null;
     this._interactionState?.setSelection(normalizedSelection, {
       groupId: this._selectedGroupId,
-      targetId: normalizedSelection.length === 0 ? this._componentEditorTargetId : undefined
+      targetId: normalizedSelection.length === 0 ? this._focusedComponentId : undefined
     });
     const selectedComponentId = this._selectedIds.size === 1 ? String([...this._selectedIds][0]) : null;
     // Ao selecionar um membro, revela discretamente os limites dos irmãos do mesmo grupo.
@@ -3322,479 +2978,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
     sheetRoot?.querySelectorAll?.(".nexus-group-surface").forEach(surface => {
       surface.classList.toggle("is-selected", selectedGroupIds.has(surface.dataset.groupId));
     });
-    const layerRoots = [
-      this._nexusPanelWindows?.get("layers")?.panel,
-      this._nexusFloatingPanels?.get("layers"),
-      html?.[0],
-      this.element
-    ].filter(Boolean);
-    for (const layerRoot of new Set(layerRoots)) {
-      layerRoot.querySelectorAll?.("[data-layer-select]").forEach(el => el.classList.toggle("active", this._selectedIds.has(el.dataset.layerSelect)));
-      layerRoot.querySelectorAll?.("[data-layer-group]").forEach(el => {
-        const group = groupsById.get(el.dataset.layerGroup);
-        const descendantIds = this._groupHierarchy?.descendants.get(String(group?.id)) ?? group?.componentIds ?? [];
-        el.classList.toggle("active", isSheetLayerGroupSelected({
-          groupId: group?.id,
-          selectedGroupId: this._selectedGroupId,
-          descendantIds,
-          selectedIds: this._selectedIds
-        }));
-      });
-    }
-    for (const root of [
-      this._nexusPanelWindows?.get("layers")?.panel,
-      this._nexusFloatingPanels?.get("layers"),
-      this.element
-    ]) root?.querySelector?.(".nexus-layer-commands")?._refreshDestinations?.();
-    renderSheetInspector(this, {
-      html,
-      sheetRoot,
-      components,
-      groups,
-      groupsById,
-      hierarchy,
-      resolveSheetFocusTarget,
-      renderInteractionEditor,
-      getInteractionLibrary,
-      renderPropertyPresentationEditor,
-      COMPONENTS,
-      NEXUS_ATTRIBUTES,
-      getNexusRollAliasCandidates,
-      NEXUS_RULEBOOK_PROPERTY_DEFINITIONS,
-      resolveNexusBinding,
-      resolveAliasPath,
-      getCustomAliasData,
-      getPath,
-      getResourceValuePaths,
-      clamp,
-      isVideoSource,
-      isAudioSource,
-      isImageSource,
-      getTokenImageSource,
-      validateGroupParent
-    });
   }
   _selectAll(html) { this._setSelection(html, [...html[0].querySelectorAll(".nexus-component:not([hidden])")].map(el => el.dataset.id)); }
-  _mountFloatingUI(html) {
-    const root = html[0];
-    this._nexusFloatingCleanup?.({ preserveWindows: true });
-    const floatingGeneration = (this._nexusFloatingGeneration ?? 0) + 1;
-    this._nexusFloatingGeneration = floatingGeneration;
-    const app = root.closest(".application, .window-app, .app") || root;
-    document.querySelector(`[data-nexus-floating-for="${this.id}"]`)?.remove();
-    const sourceDrawer = root.querySelector(".nexus-appearance-drawer");
-    const tabs = root.querySelector(".nexus-layout-tabs");
-    const panelKeys = SHEET_TOOL_PANEL_KEYS;
-    const panelTitles = SHEET_TOOL_PANEL_TITLES;
-    const panelSizes = SHEET_TOOL_PANEL_SIZES;
-    const toolMarkup = SHEET_CANVAS_ONLY_MODE ? "" : SHEET_TOOL_NAVIGATION.map(item => `<button type="button" class="nexus-floating-tool" data-floating-tool="${item.key}" ${item.panelKey ? `data-sheet-tool-panel="${item.panelKey}"` : "data-sheet-tool-library"} title="${item.title}" aria-label="${item.title}"><i class="${item.icon}" aria-hidden="true"></i><span class="nexus-floating-tool-label">${item.label}</span></button>`).join("");
-    this._openAppearancePanels ??= new Set();
-    this._nexusPanelWindows ??= new Map();
-    this._nexusPanelOpenPromises ??= new Map();
-
-    const portal = document.createElement("div");
-    portal.className = SHEET_CANVAS_ONLY_MODE ? "nexus-floating-ui is-canvas-only" : "nexus-floating-ui";
-    if (SHEET_CANVAS_ONLY_MODE) portal.setAttribute("aria-hidden", "true");
-    portal.dataset.nexusFloatingFor = this.id;
-    applyScopedTheme(portal, this._currentLayout ?? DEFAULT_LAYOUT);
-    portal.innerHTML = `
-      <div class="nexus-floating-tools" aria-label="Ferramentas de edição" hidden>${toolMarkup}</div>
-      <div class="nexus-floating-right" aria-label="Navegação de páginas">
-        <div class="nexus-floating-library"></div>
-        <div class="nexus-floating-tabs"></div>
-        ${SHEET_CANVAS_ONLY_MODE ? "" : `<button type="button" class="nexus-floating-add" data-floating-new-layout title="Adicionar página" aria-label="Adicionar página">＋</button>`}
-      </div>`;
-    document.body.appendChild(portal);
-    this._nexusFloatingPortal = portal;
-
-    const panels = new Map();
-    for (const key of panelKeys) {
-      const panel = sourceDrawer?.querySelector(`[data-tool-panel="${key}"]`);
-      if (!panel) continue;
-      panel.hidden = false;
-      panel.classList.add("nexus-native-panel-content");
-      panels.set(key, panel);
-    }
-    // Each tool keeps its own DOM root and ApplicationV2 window.
-    // Retain the roots while closed so selection updates never depend on the sheet DOM.
-    this._nexusFloatingPanels = panels;
-    const settingsPanel = panels.get("settings");
-    settingsPanel?.querySelectorAll("[data-settings-section]").forEach(button => button.addEventListener("click", () => {
-      const key = button.dataset.settingsSection;
-      settingsPanel.querySelectorAll("[data-settings-section]").forEach(item => item.classList.toggle("active", item === button));
-      settingsPanel.querySelectorAll("[data-settings-panel]").forEach(section => {
-        const active = section.dataset.settingsPanel === key;
-        section.hidden = !active;
-        section.classList.toggle("active", active);
-      });
-    }));
-    sourceDrawer?.remove();
-    const floatingTabs = portal.querySelector(".nexus-floating-tabs");
-    if (tabs) floatingTabs?.append(tabs);
-    root.querySelector(".nexus-layout-tabs-source")?.remove();
-    let pendingLayoutClick = null;
-    floatingTabs?.addEventListener("click", async event => {
-      const tab = event.target.closest(".nexus-layout-tab");
-      if (!tab || !floatingTabs.contains(tab)) return;
-      if (pendingLayoutClick) clearTimeout(pendingLayoutClick);
-      if (event.detail > 1) return;
-      pendingLayoutClick = setTimeout(() => {
-        pendingLayoutClick = null;
-        this._switchLayout(tab.dataset.layoutId);
-      }, 180);
-    });
-    floatingTabs?.addEventListener("dblclick", event => {
-      const tab = event.target.closest(".nexus-layout-tab");
-      if (!tab || !floatingTabs.contains(tab)) return;
-      if (pendingLayoutClick) clearTimeout(pendingLayoutClick);
-      pendingLayoutClick = null;
-      event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
-      this._editLayoutTab(tab.dataset.layoutId);
-    }, true);
-    root.querySelector(".nexus-panel-source")?.remove();
-    root.querySelector(".nexus-workspace")?.classList.add("nexus-workspace-clean");
-
-    const tools = portal.querySelector(".nexus-floating-tools");
-    const right = portal.querySelector(".nexus-floating-right");
-    const setActivePanel = key => {
-      const activeKey = key && this._nexusPanelWindows.has(key) ? key : null;
-      this._activePanelWindowKey = activeKey;
-      this._interactionState?.setActivePanel(activeKey);
-      this._openFloatingPanel = requestPanel;
-      for (const [panelKey, instance] of this._nexusPanelWindows) {
-        instance.element?.classList.toggle("nexus-window-active", panelKey === activeKey);
-      }
-      tools.querySelectorAll("[data-sheet-tool-panel]").forEach(button => {
-        button.classList.toggle("active", button.dataset.sheetToolPanel === activeKey);
-      });
-    };
-    const setMode = () => {
-      if (this._mode) root.dataset.mode = this._mode;
-      const appearance = root.dataset.mode === "appearance";
-      if (SHEET_CANVAS_ONLY_MODE) {
-        tools.hidden = true;
-        right.hidden = true;
-        root.classList.remove("nexus-has-workspace-toolbar");
-
-        // O Inspetor de Propriedades é o único painel essencial nesta etapa.
-        // Ele permanece aberto no modo de aparência; os painéis administrativos
-        // continuam indisponíveis e são fechados sem descartar o estado do Inspetor.
-        for (const [key, instance] of [...this._nexusPanelWindows]) {
-          if (appearance && key === "component") continue;
-          this._openAppearancePanels.delete(key);
-          instance.close();
-        }
-        for (const key of [...this._openAppearancePanels]) {
-          if (!appearance || key !== "component") this._openAppearancePanels.delete(key);
-        }
-        const inspectorWindow = appearance ? this._nexusPanelWindows.get("component") : null;
-        setActivePanel(inspectorWindow ? "component" : null);
-        return;
-      }
-      tools.hidden = !appearance;
-      root.classList.toggle("nexus-has-workspace-toolbar", appearance);
-      const addLayoutButton = portal.querySelector(".nexus-floating-add");
-      if (addLayoutButton) addLayoutButton.hidden = !appearance;
-      if (!appearance) {
-        setActivePanel(null);
-        for (const [key, instance] of [...this._nexusPanelWindows]) {
-          this._openAppearancePanels.delete(key);
-          instance.close();
-        }
-        this._nexusPanelWindows.clear();
-      }
-    };
-
-    const syncFloatingUiFocus = (focused = false) => {
-      if (!portal.isConnected) return;
-      const parsedSheetZ = Number.parseInt(app.style.zIndex || getComputedStyle(app).zIndex, 10);
-      const activePanel = this._activePanelWindowKey
-        ? this._nexusPanelWindows.get(this._activePanelWindowKey)
-        : null;
-      const parsedPanelZ = activePanel?.element?.isConnected
-        ? Number.parseInt(activePanel.element.style.zIndex || getComputedStyle(activePanel.element).zIndex, 10)
-        : null;
-      // Somente a janela realmente ativa influencia a camada dos controles flutuantes.
-      const { railZ, activePanelZIndex } = resolveNexusFloatingLayer({
-        sheetZIndex: Number.isFinite(parsedSheetZ) ? parsedSheetZ : 100,
-        sheetFocused: focused && !activePanel,
-        activePanelZIndex: Number.isFinite(parsedPanelZ) ? parsedPanelZ : null
-      });
-      portal.style.setProperty("z-index", String(railZ), "important");
-      portal.classList.toggle("is-sheet-focused", focused && activePanelZIndex === null);
-    };
-    const positionFloatingControls = () => {
-      if (SHEET_CANVAS_ONLY_MODE || !app.isConnected || !portal.isConnected) return;
-      const r = app.getBoundingClientRect();
-      const toolbarWidth = Math.min(tools.scrollWidth || 320, Math.max(120, window.innerWidth - 16));
-      const toolbarLeft = clamp(r.left + ((r.width - toolbarWidth) / 2), 8, Math.max(8, window.innerWidth - toolbarWidth - 8));
-      const toolbarTop = clamp(r.top + 42, 8, Math.max(8, window.innerHeight - 56));
-      this._floatingControlOffsets ??= {};
-      this._floatingControlOffsets.right ??= { x: 9, y: 72 };
-      const ro = this._floatingControlOffsets.right;
-      const railWidth = 34;
-      const rx = clamp(r.right + ro.x, 4, Math.max(4, window.innerWidth - railWidth - 4));
-      const ry = clamp(r.top + ro.y, 8, Math.max(8, window.innerHeight - 100));
-      Object.assign(tools.style, {
-        position: "fixed",
-        left: `${toolbarLeft}px`,
-        top: `${toolbarTop}px`,
-        maxWidth: `calc(100vw - 16px)`
-      });
-      Object.assign(right.style, { position: "fixed", left: `${rx}px`, top: `${ry}px`, maxHeight: `${Math.max(160, window.innerHeight - ry - 12)}px` });
-    };
-    const onDocumentPointerDown = event => {
-      const target = event.target;
-      const panelElement = target?.closest?.(".nexus-panel-window");
-      if (panelElement) {
-        const panelKey = [...this._nexusPanelWindows].find(([, instance]) => instance.element === panelElement)?.[0] ?? null;
-        setActivePanel(panelKey);
-        syncFloatingUiFocus(false);
-        return;
-      }
-      const sheetWasFocused = app.contains(target) || tools?.contains(target) || right?.contains(target);
-      setActivePanel(null);
-      if (sheetWasFocused) {
-        syncFloatingUiFocus(true);
-        positionFloatingControls();
-      } else {
-        // A janela clicada fora do NEXUS deve continuar sob controle do Foundry.
-        syncFloatingUiFocus(false);
-      }
-    };
-    document.addEventListener("pointerdown", onDocumentPointerDown, true);
-    const onDocumentFocusIn = event => {
-      const panelElement = event.target?.closest?.(".nexus-panel-window");
-      if (panelElement) {
-        const panelKey = [...this._nexusPanelWindows].find(([, instance]) => instance.element === panelElement)?.[0] ?? null;
-        setActivePanel(panelKey);
-        syncFloatingUiFocus(false);
-      } else if (app.contains(event.target) || tools?.contains(event.target) || right?.contains(event.target)) {
-        setActivePanel(null);
-        syncFloatingUiFocus(true);
-      }
-    };
-    document.addEventListener("focusin", onDocumentFocusIn, true);
-
-    const focusPanelWindow = instance => {
-      if (!instance?.rendered || !instance.element) return;
-      instance.bringToFront?.();
-      setActivePanel(instance.panelKey);
-      const element = instance.element;
-      element.setAttribute("tabindex", "-1");
-      // ApplicationV2 gerencia a pilha de janelas. Não calculamos um z-index
-      // global próprio, pois isso fazia painéis do NEXUS sobreporem aplicações
-      // alheias à interação atual.
-      requestAnimationFrame(() => {
-        if (!element.isConnected) return;
-        element.focus({ preventScroll: true });
-        element.dispatchEvent(new Event("nexus:activate", { bubbles: true }));
-        setActivePanel(instance.panelKey);
-      });
-    };
-
-    const openPanel = async (key, { focus = true } = {}) => {
-      if (SHEET_CANVAS_ONLY_MODE && key !== "component") return null;
-      const panelKey = key;
-      const panel = panels.get(panelKey);
-      if (!panel) return;
-      const current = this._nexusPanelWindows.get(panelKey);
-      const pendingOpen = this._nexusPanelOpenPromises.get(panelKey);
-      if (current) {
-        current.setPanel(panel);
-        if (pendingOpen) await pendingOpen;
-        if (this._nexusPanelWindows.get(panelKey) !== current) return null;
-        if (current.rendered && focus) {
-          focusPanelWindow(current);
-          syncFloatingUiFocus(false);
-        }
-        return current;
-      }
-      // A previous instance may still be completing its close/render cycle.
-      // Wait for that generation before creating another window with the same key.
-      if (pendingOpen) {
-        await pendingOpen;
-        return openPanel(key, { focus });
-      }
-      const [width, height] = panelSizes[panelKey] ?? [400, 600];
-      const editorPanelKeys = ["component", "layers", "behavior"];
-      let left;
-      let top;
-      let editorSlot = null;
-      if (editorPanelKeys.includes(panelKey)) {
-        const occupiedSlots = new Set([...this._nexusPanelWindows.values()]
-          .map(item => item._nexusPanelSlot)
-          .filter(Number.isInteger));
-        editorSlot = [0, 1, 2].find(slot => !occupiedSlots.has(slot)) ?? 0;
-        const gap = 16;
-        const groupWidth = width * editorPanelKeys.length + gap * (editorPanelKeys.length - 1);
-        const fitsRow = groupWidth + 16 <= window.innerWidth;
-        const startLeft = fitsRow ? Math.round((window.innerWidth - groupWidth) / 2) : 8;
-        left = fitsRow
-          ? startLeft + editorSlot * (width + gap)
-          : Math.min(startLeft + editorSlot * 28, Math.max(8, window.innerWidth - width - 8));
-        top = Math.max(8, Math.round((window.innerHeight - height) / 2));
-      } else {
-        const offset = this._nexusPanelWindows.size * 28;
-        left = Math.min(Math.max(8, Math.round((window.innerWidth - width) / 2 + offset)), Math.max(8, window.innerWidth - width - 8));
-        top = Math.min(Math.max(8, Math.round((window.innerHeight - height) / 2 + offset)), Math.max(8, window.innerHeight - height - 8));
-      }
-      const instance = new NexusPanelWindow({
-        sheet: this, key: panelKey, panel, title: panelTitles[panelKey], width, height, left, top
-      });
-      if (editorSlot !== null) instance._nexusPanelSlot = editorSlot;
-      this._nexusPanelWindows.set(panelKey, instance);
-      this._openAppearancePanels.add(panelKey);
-      let opening;
-      opening = instance.render({ force: true }).then(() => {
-        if (this._nexusPanelWindows.get(panelKey) !== instance) {
-          instance.close();
-          return null;
-        }
-        if (floatingGeneration !== this._nexusFloatingGeneration || !portal.isConnected) {
-          // A newer sheet render now owns this still-open panel; preserve it.
-          applyScopedTheme(instance.element, this._currentLayout ?? DEFAULT_LAYOUT, { colors: true, windowTokens: true });
-          return instance;
-        }
-        applyScopedTheme(instance.element, this._currentLayout ?? DEFAULT_LAYOUT, { colors: true, windowTokens: true });
-        // A janela só passa a existir agora: reaplica a seleção atual para que o painel nunca abra vazio.
-        if (["component", "layers", "behavior"].includes(panelKey)) this._setSelection($(this.element), [...(this._selectedIds ?? [])], { groupId: this._selectedGroupId });
-        if (focus) {
-          focusPanelWindow(instance);
-          syncFloatingUiFocus(false);
-        }
-        return instance;
-      }).catch(error => {
-        console.error(`NEXUS | Falha ao abrir janela ${panelKey}`, error);
-        this._onPanelWindowClosed(panelKey, instance);
-        return null;
-      }).finally(() => {
-        if (this._nexusPanelOpenPromises.get(panelKey) === opening) {
-          this._nexusPanelOpenPromises.delete(panelKey);
-        }
-      });
-      this._nexusPanelOpenPromises.set(panelKey, opening);
-      return opening;
-    };
-
-    const requestPanel = async key => {
-      if (SHEET_CANVAS_ONLY_MODE && key !== "component") return null;
-      const panelKey = key;
-      if (root.dataset.mode !== "appearance") {
-        this._openAppearancePanels.add(panelKey);
-        await this._setMode("appearance");
-        return;
-      }
-      syncFloatingUiFocus(true);
-      const instance = this._nexusPanelWindows.get(panelKey);
-      if (instance?.rendered) {
-        focusPanelWindow(instance);
-        syncFloatingUiFocus(false);
-      } else await openPanel(panelKey);
-    };
-    tools.querySelectorAll("[data-floating-tool]").forEach(button => button.addEventListener("click", async () => {
-      if (button.hasAttribute("data-sheet-tool-library")) {
-        const openLibrary = this._openUniversalLibrary;
-        if (typeof openLibrary !== "function") {
-          ui.notifications?.warn?.("A Biblioteca Universal ainda não está disponível.");
-          return;
-        }
-        try {
-          await openLibrary.call(this);
-        } catch (error) {
-          console.error("NEXUS | Falha ao abrir a Biblioteca Universal.", error);
-          ui.notifications?.error?.("Não foi possível abrir a Biblioteca Universal.");
-        }
-        return;
-      }
-      requestPanel(button.dataset.sheetToolPanel);
-    }));
-    root.querySelectorAll("[data-editor-open-panel]").forEach(button => button.addEventListener("click", () => {
-      requestPanel(button.dataset.editorOpenPanel);
-    }));
-    root.querySelectorAll("[data-editor-mode]").forEach(button => button.addEventListener("click", () => {
-      this._setMode(button.dataset.editorMode);
-    }));
-    root.querySelectorAll("[data-editor-insert]").forEach(button => button.addEventListener("click", async () => {
-      const type = button.dataset.editorInsert;
-      if (root.dataset.mode !== "appearance") await this._setMode("appearance");
-      await this._addComponent(type);
-      root.querySelectorAll("[data-editor-insert]").forEach(item => item.classList.toggle("is-active", item === button));
-    }));
-    root.querySelector("[data-editor-fit]")?.addEventListener("click", () => {
-      const scroller = root.querySelector(".nexus-canvas-scroll");
-      if (!scroller) return;
-      scroller.scrollTo({ left: Math.max(0, (scroller.scrollWidth - scroller.clientWidth) / 2), top: Math.max(0, (scroller.scrollHeight - scroller.clientHeight) / 2), behavior: "smooth" });
-    });
-    portal.querySelector("[data-floating-new-layout]")?.addEventListener("click", () => this._newLayout());
-    setMode();
-    positionFloatingControls();
-    if (root.dataset.mode === "appearance") syncFloatingUiFocus(true);
-    requestAnimationFrame(() => { setMode(); positionFloatingControls(); });
-    const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(positionFloatingControls) : null;
-    resizeObserver?.observe(app);
-    const moveObserver = typeof MutationObserver !== "undefined" ? new MutationObserver(positionFloatingControls) : null;
-    moveObserver?.observe(app, { attributes: true, attributeFilter: ["style", "class"] });
-    window.addEventListener("resize", positionFloatingControls);
-    window.addEventListener("scroll", positionFloatingControls, true);
-
-    this._nexusFloatingCleanup = ({ preserveWindows = true } = {}) => {
-      if (this._nexusFloatingGeneration === floatingGeneration) this._nexusFloatingGeneration += 1;
-      if (pendingLayoutClick) clearTimeout(pendingLayoutClick);
-      pendingLayoutClick = null;
-      resizeObserver?.disconnect(); moveObserver?.disconnect();
-      window.removeEventListener("resize", positionFloatingControls);
-      window.removeEventListener("scroll", positionFloatingControls, true);
-      document.removeEventListener("pointerdown", onDocumentPointerDown, true);
-      document.removeEventListener("focusin", onDocumentFocusIn, true);
-      if (!preserveWindows) {
-        for (const instance of this._nexusPanelWindows.values()) instance.close();
-        this._nexusPanelWindows.clear();
-      }
-      if (this._nexusFloatingPanels === panels) this._nexusFloatingPanels = null;
-      if (this._nexusFloatingPortal === portal) this._nexusFloatingPortal = null;
-      portal.remove();
-    };
-
-    // Reassocia os novos painéis renderizados às janelas existentes sem focá-las.
-    for (const key of [...this._openAppearancePanels]) openPanel(key, { focus: false });
-    // Actor updates can rerender the sheet while a floating panel is being
-    // edited. Restore the panel's stacking order without stealing input focus.
-    const activePanelKey = this._activePanelWindowKey;
-    if (activePanelKey) requestAnimationFrame(() => {
-      const activePanel = this._nexusPanelWindows.get(activePanelKey);
-      if (!portal.isConnected || !activePanel?.rendered) return;
-      activePanel.bringToFront?.();
-      setActivePanel(activePanelKey);
-    });
-    if (this._pendingLibraryViewport) {
-      const viewport = this._pendingLibraryViewport;
-      requestAnimationFrame(() => requestAnimationFrame(() => this._restoreLibraryViewport(viewport)));
-    }
-  }
-
-  _onPanelWindowClosed(key, instance) {
-    const panelKey = key;
-    const ownsPanel = this._nexusPanelWindows?.get(panelKey) === instance;
-    if (ownsPanel) {
-      this._nexusPanelWindows.delete(panelKey);
-      this._openAppearancePanels?.delete(panelKey);
-    }
-    if (ownsPanel && this._activePanelWindowKey === panelKey) {
-      this._activePanelWindowKey = null;
-      this._interactionState?.setActivePanel(null);
-      this._nexusFloatingPortal?.querySelectorAll("[data-sheet-tool-panel]")?.forEach(button => {
-        button.classList.remove("active");
-      });
-    }
-    const editorPanelsStillOpen = ["component", "layers", "behavior"]
-      .some(editorKey => this._nexusPanelWindows?.has(editorKey));
-    if (ownsPanel && ["component", "layers", "behavior"].includes(panelKey) && !editorPanelsStillOpen && this.element?.isConnected) {
-      this._componentEditorTargetId = null;
-      this._setSelection?.($(this.element), []);
-    }
-  }
-
   async _preClose(options) {
     // Invalidate pending render continuations before ApplicationV2 tears down the DOM.
     this._renderLifecycle.invalidate();
@@ -3810,9 +2995,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._nexusPlayCleanup?.(); this._nexusPlayCleanup = null;
     this._nexusViewportCleanup?.(); this._nexusViewportCleanup = null;
     this._nexusGroupObserverCleanup?.(); this._nexusGroupObserverCleanup = null;
-    this._nexusInspectorKeyCleanup?.();
-    this._nexusInteractionActionController?.abort();
-    this._nexusInteractionActionController = null;
     this._nexusMediaObserver?.disconnect(); this._nexusMediaObserver = null; this._queueNexusMediaSource = null;
     this._refreshRichExpressions = null;
     this._nexusPropertyUnsubscribe?.();
@@ -3821,18 +3003,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (this._nexusDesignHookId) Hooks.off("nexusDesignApplied", this._nexusDesignHookId);
     this._nexusDesignHookId = null;
     this._nexusActorUpdateHookId = null;
-    if (this._nexusInspectorNamespace) $(document).off(this._nexusInspectorNamespace);
-    document.querySelectorAll("[data-nexus-property-owner]").forEach(list => {
-      if (list.dataset.nexusPropertyOwner === String(this.id)) list.remove();
-    });
-    this._nexusInlineUiController?.abort();
-    this._nexusInlineUiController = null;
-    this._nexusFloatingCleanup?.({ preserveWindows: false });
-    this._nexusFloatingPanels = null;
-    this._openFloatingPanel = null;
-    for (const instance of this._nexusPanelWindows?.values?.() ?? []) instance.close();
-    this._nexusPanelWindows?.clear?.();
-    this._nexusPanelOpenPromises?.clear?.();
     return super._onClose(options);
   }
 
