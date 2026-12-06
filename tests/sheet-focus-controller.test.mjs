@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget, isSheetLayerGroupSelected } from "../scripts/sheets/sheet-focus-controller.js";
+import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget, isSheetLayerGroupSelected, expandSheetLayerSelectionToOwningGroups } from "../scripts/sheets/sheet-focus-controller.js";
 const components = [{ id: "a", type: "text" }, { id: "b", type: "resource" }];
 assert.deepEqual(normalizeSheetSelection(["a","a","missing","","b"],components),["a","b"]);
 assert.deepEqual(normalizeSheetSelection(new Set(["b","a"]),components),["b","a"]);
@@ -42,3 +42,19 @@ assert.equal(isSheetLayerGroupSelected({ groupId: "multi", descendantIds: ["a", 
   "a multi-selection that exactly matches a group's descendants must highlight that group");
 assert.equal(isSheetLayerGroupSelected({ groupId: "multi", descendantIds: ["a", "b"], selectedIds: ["a", "b", "c"] }), false,
   "a group must not be highlighted when the selection also contains unrelated components");
+
+const nestedLayerHierarchy = {
+  componentOwner: new Map([["root-member", "root"], ["nested-member", "nested"], ["loose", ""]]),
+  descendants: new Map([["root", ["root-member", "nested-member"]], ["nested", ["nested-member"]]])
+};
+assert.deepEqual(expandSheetLayerSelectionToOwningGroups(["root-member"], nestedLayerHierarchy),
+  ["root-member", "nested-member"],
+  "ordering a direct member moves its owning group's full nested composition");
+assert.deepEqual(expandSheetLayerSelectionToOwningGroups(["nested-member"], nestedLayerHierarchy),
+  ["nested-member"],
+  "ordering a nested member moves its immediate owning subgroup without pulling its parent");
+assert.deepEqual(expandSheetLayerSelectionToOwningGroups(["loose"], nestedLayerHierarchy), ["loose"],
+  "ungrouped components remain independent during layer ordering");
+assert.deepEqual(expandSheetLayerSelectionToOwningGroups(["loose", "nested-member"], nestedLayerHierarchy),
+  ["loose", "nested-member"],
+  "multi-selection expands each selected member only to its immediate owning group");
