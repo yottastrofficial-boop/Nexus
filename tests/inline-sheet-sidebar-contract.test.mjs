@@ -121,4 +121,6 @@ test("layer panel exposes each stacking operation only once", () => {
     assert.match(template, new RegExp(`data-action="${action}"`),
       `The dedicated layer-order action ${action} must remain available.`);
   }
+  assert.match(template, /data-layer-visibility="\{\{layer\.kind\}\}:\{\{layer\.id\}\}"[^>]*aria-label="Alternar visibilidade de \{\{layer\.label\}\}"[^>]*aria-pressed="\{\{layer\.hidden\}\}"/);
+  assert.match(template, /data-layer-lock="\{\{layer\.kind\}\}:\{\{layer\.id\}\}"[^>]*aria-label="Alternar bloqueio de \{\{layer\.label\}\}"[^>]*aria-pressed="\{\{layer\.locked\}\}"/);
 });
