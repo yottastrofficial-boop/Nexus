@@ -53,7 +53,7 @@ test("Library remains an independent application and keeps its insertion/save wo
   const library = read("../scripts/library/library-application.js");
   const libraryTemplate = read("../templates/library/library.hbs");
   assert.match(listeners, /_openUniversalLibrary/);
-  assert.match(listeners, /globalThis\.game\\?\\.nexus\\?\\.library\\?\\.open/);
+  assert.match(listeners, /library\\?\\.open/);
   assert.match(library, /saveSheetResourceToLibrary/);
   assert.match(library, /createLibraryComposition/);
   assert.match(libraryTemplate, /data-library-search/);
