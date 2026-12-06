@@ -1,5 +1,6 @@
 import { validateGroupParent } from "../core/group-hierarchy.js";
 import { getSheetLayerGroupParentId } from "./sheet-focus-controller.js";
+import { getSheetLayerCollapseState } from "./actor-sheet-context.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { writeNexusLibraryCollection, updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryDefinition, createLibraryComponentInstance, planLibraryDefinitionUpdate } from "../core/library-models.js";
@@ -683,9 +684,19 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         const id=event.currentTarget.dataset.layerGroup;
         sheet._collapsedLayerGroups??=new Set();
         if(sheet._collapsedLayerGroups.has(id))sheet._collapsedLayerGroups.delete(id);else sheet._collapsedLayerGroups.add(id);
-        // Rebuild the flattened tree from the complete collapse-state set.
-        // Directly unhiding every descendant would also reopen nested collapsed groups.
-        sheet.render({ force: true });
+        const layerList = event.currentTarget.closest(".nexus-layer-list");
+        const states = getSheetLayerCollapseState(sheet._groupHierarchy?.rows ?? [], sheet._collapsedLayerGroups);
+        const folders = [...(layerList?.querySelectorAll(".nexus-layer-folder") ?? [])];
+        folders.forEach((folder, index) => {
+          const state = states[index];
+          if (!state) return;
+          folder.hidden = state.hiddenByAncestor;
+          const groupRow = folder.querySelector("[data-layer-group]");
+          if (!groupRow) return;
+          groupRow.setAttribute("aria-expanded", String(!state.collapsed));
+          const icon = groupRow.querySelector("[data-layer-disclosure]");
+          if (icon) icon.textContent = state.collapsed ? "▸" : "▾";
+        });
         return;
       }
       sheet._nexusInteractionActive = false;
