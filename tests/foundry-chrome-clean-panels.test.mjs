@@ -17,6 +17,10 @@ assert.doesNotMatch(sheet, /floatingTabs|_mountFloatingUI|data-nexus-floating-fo
   "The legacy floating workspace must not be mounted or retained.");
 assert.doesNotMatch(legacy, /\.nexus-floating-ui|\.nexus-floating-tools|\.nexus-floating-tabs|\.nexus-panel-window/,
   "Legacy floating workspace styles must be removed.");
+assert.doesNotMatch(designSystem, /\.nexus-panel-window|\.nexus-tool-panel|\.nexus-layout-tabs|\.nexus-layout-tab/,
+  "The Design System must not retain selectors for removed sheet panels or page tabs.");
+assert.doesNotMatch(universalStyles, /\.nexus-panel-window/,
+  "The Universal Library must no longer depend on the retired sheet panel window.");
 assert.match(legacy, /html\.nexus-design-system #hotbar #action-bar,[\s\S]*?background:transparent !important/,
   "Only the action-bar backdrop behind the macro slots is made transparent.");
 assert.match(legacy, /html\.nexus-design-system #hotbar \.macro:hover/,
