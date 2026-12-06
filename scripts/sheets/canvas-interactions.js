@@ -7,7 +7,7 @@ import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js"
 import { createGroupSelectionSnapshot, remapGroupSelectionSnapshot } from "../core/group-operations.js";
 import { normalizeNexusComponentDimension } from "../core/component-types.js";
 import { resolveGroupFrameRect, setManualGroupFrame } from "../core/group-frame-geometry.js";
-import { hasOpenSheetEditorPanel, isTargetInsideSheetFloatingUI } from "./sheet-panel-context.js";
+import { isTargetInsideSheetFloatingUI } from "./sheet-panel-context.js";
 
 /**
  * Canvas gestures, selection visuals, pointer interactions and keyboard controls.
@@ -373,14 +373,6 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         const descendants = sheet._groupHierarchy?.descendants.get(String(group.id)) ?? [];
         return descendants.length > 0 && descendants.every(id => sheet._selectedIds.has(id));
       }));
-      const openProperties = () => {
-        sheet._mode = "appearance";
-        sheet._selectedGroupId = selectedGroupId || null;
-        sheet._componentEditorTargetId = selectedGroupId ? null : (count === 1 ? ids[0] : null);
-        sheet._openAppearancePanels ??= new Set();
-        sheet._openAppearancePanels.add("component");
-        sheet.render({ force: true });
-      };
       sheet._closeContextMenu?.();
       sheet._closeContextMenu = showUniversalContextMenu(event, [
         { label: "Recortar", disabled: count === 0, action: cutSelectedComponents },
@@ -391,7 +383,6 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           { label: "Card", action: async () => sheet._addComponent("custom-card", { template: { customLabel: "Card", text: "" } }) }
         ]},
         { label: "Salvar na Biblioteca…", disabled: count === 0, action: () => saveSelectionToLibrary(component?.dataset?.id ?? "", selectedGroupId) },
-        { label: "Propriedades", disabled: count !== 1 && !selectedGroupId, action: openProperties },
         { separator: true },
         { label: "Agrupar seleção", disabled: count < 2, action: () => sheet._groupSelection($(root)) },
         { label: "Criar vínculo", disabled: count < 2, action: () => sheet._createComponentLink(ids) },
@@ -407,8 +398,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       });
     });
     let gesture=null;
-    // Centraliza a seleção no método da ficha. A implementação compartilhada
-    // protege o inspetor quando o painel ainda não está montado em uma janela.
+    // Centraliza a seleção no método da ficha para manter Canvas e grupos sincronizados.
     const setSelection = (ids, groupId = null) => {
       const selectedIds = Array.from(ids ?? []).filter(Boolean);
       sheet._setSelection($(root), selectedIds, { groupId });
@@ -425,37 +415,6 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }
     };
     setSelection([...sheet._selectedIds], sheet._selectedGroupId ?? null);
-    let lastComponentPointerDown = { id: null, at: 0 };
-    let suppressNativeDoubleClickUntil = 0;
-    const openComponentInspector = () => {
-      const selected = [...(sheet._selectedIds ?? [])];
-      const componentId = selected.length === 1 ? selected[0] : sheet._componentEditorTargetId;
-      if (componentId) {
-        sheet._componentEditorTargetId = componentId;
-        sheet._setSelection?.($(sheet.element), [componentId]);
-      } else if (!sheet._selectedGroupId) return;
-      // ApplicationV2 inspector is opened through the same rail action
-      // used by the floating toolbar; group selection remains supported.
-    };
-    listen(root,"dblclick", event => {
-      if (performance.now() < suppressNativeDoubleClickUntil) return;
-      if (sheet._mode !== "appearance") return;
-      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
-      const component = target?.closest(".nexus-component");
-      const surface = target?.closest(".nexus-group-surface");
-      if (!canvas.contains(component ?? surface)) return;
-      if (component) {
-        sheet._componentEditorTargetId = component.dataset.id;
-        setSelection([component.dataset.id]);
-      } else {
-        const group = (sheet._activeGroups ?? []).find(item => item.id === surface.dataset.groupId);
-        if (!group) return;
-        sheet._selectedGroupId = group.id;
-        setSelection(membersByGroupId.get(String(group.id))?.map(element => element.dataset.id) ?? [], group.id);
-      }
-      event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.();
-      openComponentInspector();
-    }, true);
     const saveAfterGesture = async touched => { await sheet._saveCanvas(html, touched); };
     const beginGroupMove = (group, p, event) => {
       if (!group) return false;
@@ -544,17 +503,6 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if(!component){gesture={type:"marquee",start:p,additive:mod,original:new Set(sheet._selectedIds),pointerId:event.pointerId};selectionBox.hidden=true;Object.assign(selectionBox.style,{left:`${p.x}px`,top:`${p.y}px`,width:"0px",height:"0px"});canvas.setPointerCapture(event.pointerId);event.preventDefault();return;}
       const id=component.dataset.id; let edge=edgeAt(component,event);
       if (sheet._selectedIds.size > 1 && sheet._selectedIds.has(id)) edge = null;
-      const now = performance.now();
-      if (lastComponentPointerDown.id === id && now - lastComponentPointerDown.at <= 380 && !mod) {
-        lastComponentPointerDown = { id: null, at: 0 };
-        suppressNativeDoubleClickUntil = now + 500;
-        sheet._componentEditorTargetId = id;
-        setSelection([id]);
-        event.preventDefault(); event.stopPropagation();
-        openComponentInspector();
-        return;
-      }
-      lastComponentPointerDown = mod ? { id: null, at: 0 } : { id, at: now };
       if(mod){const next=new Set(sheet._selectedIds);next.has(id)?next.delete(id):next.add(id);setSelection([...next]);return;}
       else {
         const groupId = component.dataset.groupId;
@@ -816,8 +764,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     const keyboardMoveBlur = () => { void flushKeyboardMove(); };
         const keyHandler=async event=>{
       const isTypingTarget = event.target?.matches?.("input,textarea,select,[contenteditable=true]") || event.target?.isContentEditable;
-      const inlinePanel = sheet.element?.querySelector(".nexus-appearance-drawer");
-      const focusedInPanel = !!inlinePanel?.contains(event.target) || isTargetInsideSheetFloatingUI(sheet, event.target);
+      const focusedInNavigation = isTargetInsideSheetFloatingUI(sheet, event.target);
       const liveCanvas = sheet.element?.querySelector?.(".nexus-canvas") ?? canvas;
       const activeElement = document.activeElement;
       const focusedInCanvas = !!liveCanvas && (activeElement === liveCanvas || liveCanvas.contains(activeElement)
@@ -862,29 +809,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         scheduleConnectedCorners();
         return;
       }
-      const editorPanelsOpen = hasOpenSheetEditorPanel(sheet);
-      const controlledTokens = globalThis.canvas?.tokens?.controlled ?? [];
-      const hasDirectlyActiveToken = controlledTokens.length > 0;
-      // Em campos de texto, a tecla continua editando o texto, mas nunca
-      // propaga para os atalhos globais do canvas da cena.
-      if ((event.key === "Delete" || event.key === "Backspace") && editorPanelsOpen && isTypingTarget) {
-        event.stopPropagation(); event.stopImmediatePropagation?.(); return;
-      }
-      // Com painéis de edição abertos, Delete/Backspace só alcança tokens
-      // realmente controlados no canvas da cena.
-      if ((event.key === "Delete" || event.key === "Backspace") && editorPanelsOpen && !isTypingTarget) {
-        if (hasDirectlyActiveToken) return;
-        event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.();
-        if (focusedInCanvas && sheet._selectedIds?.size) {
-          await sheet._deleteComponents([...sheet._selectedIds]);
-          restoreCanvasKeyboardFocus();
-        }
-        return;
-      }
-      if ((event.key === "Delete" || event.key === "Backspace") && focusedInPanel && !isTypingTarget) {
-        event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.(); return;
-      }
-      if (!focusedInCanvas || focusedInPanel || isTypingTarget) return;
+      if (!focusedInCanvas || focusedInNavigation || isTypingTarget) return;
       const mod=event.ctrlKey||event.metaKey;
       if(mod&&event.key.toLowerCase()==="z"){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();if(event.shiftKey)await sheet._restoreHistory(sheet._redoStack,sheet._undoStack);else await sheet._restoreHistory(sheet._undoStack,sheet._redoStack);restoreCanvasKeyboardFocus();return;}
       if(mod&&event.key.toLowerCase()==="y"){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();await sheet._restoreHistory(sheet._redoStack,sheet._undoStack);restoreCanvasKeyboardFocus();return;}
@@ -917,26 +842,13 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     listen(window,"blur", keyboardMoveBlur);
     const activateInteraction = () => { sheet._nexusInteractionActive = true; };
     const deactivateInteraction = event => {
-      const pickerId = "nexus-property-picker-" + String(sheet.id).replace(/[^a-zA-Z0-9_-]/g, "");
-      const propertyPicker = document.getElementById(pickerId);
-      const pickerInput = propertyPicker?._nexusOwnerInput;
-      const insidePropertyPicker = !!propertyPicker?.contains(event.target);
-      const insidePickerInput = pickerInput === event.target;
-      if (propertyPicker && !insidePropertyPicker && !insidePickerInput) {
-        propertyPicker.hidden = true;
-        propertyPicker.dataset.categoryPath = "";
-        propertyPicker._nexusOwnerInput = null;
-        propertyPicker._nexusOwnerInspector = null;
-      }
       const insideNavigation = isTargetInsideSheetFloatingUI(sheet, event.target);
       const insideCanvas = canvas.contains(event.target);
       sheet._nexusCanvasKeyboardFocus = insideCanvas;
-      if (root.contains(event.target) || insideNavigation || insidePropertyPicker || insidePickerInput) sheet._nexusInteractionActive = true;
+      if (root.contains(event.target) || insideNavigation) sheet._nexusInteractionActive = true;
       else {
         sheet._nexusInteractionActive = false;
-        // Cliques externos podem limpar a seleção visual, mas não o alvo do
-        // Inspector. O alvo permanece estável até outro componente ser escolhido
-        // ou os painéis de edição serem explicitamente encerrados.
+        // Cliques externos podem limpar a seleção visual sem alterar os dados do Canvas.
         sheet._setSelection?.($(sheet.element ?? root), []);
       }
     };
