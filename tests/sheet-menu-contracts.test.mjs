@@ -27,6 +27,8 @@ test("the component context menu no longer exposes Properties or any Inspector-o
   assert.match(sheet, /label: "Edição"/);
   assert.doesNotMatch(sheet, /label: "Aparência"|nexus-appearance-mode|_appearanceRailOffsets/);
   assert.doesNotMatch(canvas, /Propriedades|openProperties|openComponentInspector|_openFloatingPanel|dblclick|suppressNativeDoubleClickUntil/);
+  const interactions = read("../scripts/core/interactions.js");
+  assert.doesNotMatch(interactions, /renderInteractionEditor|renderPropertyPresentationEditor|renderInteractionMediaPreview|nexus-interaction-/);
   assert.doesNotMatch(listeners, /_openFloatingPanel|nexus-component-inspector|nexus-behavior-editor|data-inspector-tab|global-colors-default|global-fonts-default|layer-front|save-layout|new-layout|switch-layout|select-all|clear-selection|group-selection|ungroup-selection|duplicate-selection|save-group-library|save-library-component|openSheetLibraryContextMenu|Personalizar aparência|nexusSheetLibraryContextMenuBound|showUniversalContextMenu|addEventListener\("contextmenu"/);
   assert.match(listeners, /data-action="resource-adjust"/);
 });
