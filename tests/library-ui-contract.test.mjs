@@ -18,6 +18,7 @@ const legacyStyles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.m
 
 const actorSheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
 const actorListeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
+const librarySheetSave = readFileSync(new URL("../scripts/core/library-sheet-save.js", import.meta.url), "utf8");
 const documentBridge = readFileSync(new URL("../scripts/core/foundry-document-bridge.js", import.meta.url), "utf8");
 const canvasInteractions = readFileSync(new URL("../scripts/sheets/canvas-interactions.js", import.meta.url), "utf8");
 const universalContextMenu = readFileSync(new URL("../scripts/core/context-menu.js", import.meta.url), "utf8");
@@ -139,14 +140,15 @@ assert.match(actorListeners, /_addSavedGroupToCanvas\(entry\.entryId, \{\}, posi
   "Saved groups must be insertable by dropping directly onto the Canvas.");
 assert.match(actorListeners, /nexusLibraryCanvasDropBound/,
   "Canvas drop listeners must be bound once per rendered sheet root.");
-assert.ok(actorListeners.includes("createSheetLibraryDragPayload") &&
-  actorListeners.includes("nexusSheetLibraryContextMenuBound") &&
-  !actorListeners.includes("data-nexus-library-save-button") &&
-  actorListeners.includes("saveSheetResource") &&
-  libraryApplication.includes("NEXUS-SHEET-RESOURCE") &&
-  libraryApplication.includes("saveSheetResourceToLibrary") &&
-  styles.includes("nexus-sheet-library-context-menu"),
-  "Cards and groups must save through a context menu and destination picker, without a persistent bookmark button.");
+assert.ok(actorSheet.includes("_saveSelectedGroupToLibrary()") &&
+  actorSheet.includes("_saveCurrentLayoutToLibrary()") &&
+  actorSheet.includes("_addSavedLibraryComponent(") &&
+  actorSheet.includes("_addSavedGroupToCanvas(") &&
+  librarySheetSave.includes("saveSheetResourceToLibrary"),
+  "The internal save and insertion services must remain available for the future Library interface.");
+assert.doesNotMatch(actorListeners, /createSheetLibraryDragPayload|nexusSheetLibraryContextMenuBound|data-nexus-library-save-button/);
+assert.doesNotMatch(libraryApplication, /NEXUS-SHEET-RESOURCE|application\\/x-nexus-sheet-resource|saveSheetResourceToLibrary/);
+assert.doesNotMatch(styles, /nexus-sheet-library-context-menu|is-sheet-resource-drop-target/);
 assert.ok(libraryPreferences.includes("hiddenResourceKeys") &&
   catalogExplorer.includes("hiddenResourceKeys") &&
   libraryApplication.includes("restoreHiddenAll") &&
