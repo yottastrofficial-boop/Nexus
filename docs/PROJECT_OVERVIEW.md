@@ -1,3 +1,7 @@
+## Publicação autorizada para validação — 1.0.0.194
+
+A reconstrução da navegação e dos menus da ficha, o Canvas fixo em 800 × 800 px, o Inspector e a árvore de Camadas foram preparados para uso no Foundry VTT 14.360. O responsável autorizou a integração na main e a publicação do pacote para instalação e validação prática. CI e empacotamento automatizados foram aprovados; a validação manual desta versão ainda está pendente. O último checkpoint funcional confirmado permanece em 1.0.0.192.
+
 ## Ficha e menus aprovados — 1.0.0.192
 
 A PR #182 foi integrada à `main` pelo commit `ec275897da8358fd31513dfa0eba3205d5d44af9`. A navegação da ficha usa sete botões flutuantes individuais; os seis painéis ApplicationV2 permanecem independentes e a Biblioteca Universal continua como aplicação separada, contextualizada pelo Actor atual. Projeções de aliases, propriedades nativas, camadas, grupos e apresentação visual foram extraídas para módulo especializado, mantendo regras de domínio e persistência na ficha. O responsável do projeto testou e aprovou esta versão no Foundry VTT 14.360 em 2026-12-06. CI: sintaxe 107/107, suíte 105/105, build e ZIP aprovados. A release 1.0.0.192 e a sincronização do manifesto estão em preparação pelo workflow oficial. O checkpoint funcional confirmado é 1.0.0.192.
