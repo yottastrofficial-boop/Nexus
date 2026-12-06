@@ -7,7 +7,7 @@ import { DEFAULT_LAYOUT, THEME_TOKENS, THEME_PALETTES, applyScopedTheme } from "
 import { DESIGN_THEME_CHOICES } from "../core/design-constants.js";
 import { NexusPanelWindow } from "./panel-window.js";
 import { createSheetInteractionState } from "./sheet-interaction-state.js";
-import { normalizeSheetSelection, resolveSheetFocusTarget } from "./sheet-focus-controller.js";
+import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget } from "./sheet-focus-controller.js";
 import { renderSheetInspector } from "./sheet-inspector-renderer.js";
 import { buildActorSheetAliasViewModels, buildActorSheetNativePropertyViewModels, buildActorSheetCanvasViewModels, buildActorSheetComponentBasePresentation, buildActorSheetComponentVisualPresentation } from "./actor-sheet-context.js";
 import { SHEET_TOOL_PANEL_KEYS, SHEET_TOOL_PANEL_TITLES, SHEET_TOOL_PANEL_SIZES } from "./sheet-tool-registry.js";
@@ -3256,7 +3256,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     await this._writeLayouts(layouts, active);
   }
 
-  _setSelection(html, ids) {
+  _setSelection(html, ids, { groupId = null } = {}) {
     const components = this._currentLayout?.components ?? [];
     const normalizedSelection = normalizeSheetSelection(ids, components);
     const previousInspectorTarget = this._componentEditorTargetId ?? this._interactionState?.inspectorTargetId ?? null;
@@ -3267,21 +3267,23 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (normalizedSelection.length === 1) this._componentEditorTargetId = normalizedSelection[0];
     else if (normalizedSelection.length > 1) this._componentEditorTargetId = null;
     else this._componentEditorTargetId = previousTargetIsValid ? previousInspectorTarget : null;
-    this._interactionState?.setSelection(normalizedSelection, {
-      groupId: this._selectedGroupId,
-      targetId: normalizedSelection.length === 0 ? this._componentEditorTargetId : undefined
-    });
     const sheetRoot = this.element?.querySelector?.(".nexus-sheet") ?? html?.[0] ?? this.element;
     const componentNodes = sheetRoot?.querySelectorAll?.(".nexus-component") ?? [];
     const groups = this._currentLayout?.groups ?? [];
     const groupsById = new Map(groups.map(group => [String(group.id), group]));
     const componentsById = new Map(components.map(component => [String(component.id), component]));
     const hierarchy = this._groupHierarchy ?? buildGroupHierarchy(groups, components);
-    const requestedGroup = groupsById.get(String(this._selectedGroupId));
-    const requestedIds = requestedGroup ? (hierarchy.descendants.get(String(requestedGroup.id)) ?? []) : [];
-    const resolvedGroup = requestedGroup && requestedIds.length === this._selectedIds.size && requestedIds.every(id => this._selectedIds.has(id))
-      ? requestedGroup
-      : groups.find(group => { const ids = hierarchy.descendants.get(String(group.id)) ?? []; return ids.length === this._selectedIds.size && ids.every(id => this._selectedIds.has(id)); }) ?? null;
+    const resolvedGroup = resolveSheetGroupTarget({
+      selectedIds: normalizedSelection,
+      explicitGroupId: groupId,
+      groups,
+      descendants: hierarchy.descendants
+    });
+    this._selectedGroupId = resolvedGroup?.id ?? null;
+    this._interactionState?.setSelection(normalizedSelection, {
+      groupId: this._selectedGroupId,
+      targetId: normalizedSelection.length === 0 ? this._componentEditorTargetId : undefined
+    });
     const selectedComponentId = this._selectedIds.size === 1 ? String([...this._selectedIds][0]) : null;
     // Ao selecionar um membro, revela discretamente os limites dos irmãos do mesmo grupo.
     const ownerGroupId = selectedComponentId ? hierarchy.componentOwner.get(String(selectedComponentId)) : null;
@@ -3611,7 +3613,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         }
         applyScopedTheme(instance.element, this._currentLayout ?? DEFAULT_LAYOUT, { colors: true, windowTokens: true });
         // A janela só passa a existir agora: reaplica a seleção atual para que o painel nunca abra vazio.
-        if (["component", "layers", "behavior"].includes(panelKey)) this._setSelection($(this.element), [...(this._selectedIds ?? [])]);
+        if (["component", "layers", "behavior"].includes(panelKey)) this._setSelection($(this.element), [...(this._selectedIds ?? [])], { groupId: this._selectedGroupId });
         if (focus) {
           focusPanelWindow(instance);
           syncRailFocus(false);
