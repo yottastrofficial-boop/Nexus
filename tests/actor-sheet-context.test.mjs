@@ -5,6 +5,7 @@ import {
   buildActorSheetAliasViewModels,
   buildActorSheetNativePropertyViewModels,
   buildActorSheetCanvasViewModels,
+  getSheetLayerCollapseState,
   buildActorSheetComponentBasePresentation,
   buildActorSheetComponentVisualPresentation
 } from "../scripts/sheets/actor-sheet-context.js";
@@ -165,7 +166,8 @@ const collapsedView = buildActorSheetCanvasViewModels({
   getSkillRows: () => ["perícia"],
   createComponentContext
 });
-assert.deepEqual(collapsedView.layers.map(layer => layer.id), ["root", "c"]);
+assert.deepEqual(collapsedView.layers.map(layer => layer.id), ["root", "a", "child", "b", "c"]);
+assert.deepEqual(collapsedView.layers.map(layer => layer.hiddenByAncestor), [false, true, true, true, false]);
 assert.equal(collapsedView.layers[0].collapsed, true);
 const nestedCollapsedView = buildActorSheetCanvasViewModels({
   actor,
@@ -181,8 +183,9 @@ const nestedCollapsedView = buildActorSheetCanvasViewModels({
   getSkillRows: () => ["perícia"],
   createComponentContext
 });
-assert.deepEqual(nestedCollapsedView.layers.map(layer => layer.id), ["root", "a", "child", "c"],
+assert.deepEqual(nestedCollapsedView.layers.map(layer => layer.id), ["root", "a", "child", "b", "c"],
   "collapsing a nested group must preserve its own state without hiding its parent or siblings");
+assert.deepEqual(nestedCollapsedView.layers.map(layer => layer.hiddenByAncestor), [false, false, false, true, false]);
 assert.deepEqual(canvasGroups.map(group => group.componentIds), [["a"], ["b"]]);
 assert.deepEqual(canvasComponents.map(component => component.id), ["a", "b", "c"]);
 
@@ -261,3 +264,17 @@ const selectedEmptyGroupLayers = buildActorSheetCanvasViewModels({
 }).layers;
 assert.equal(selectedEmptyGroupLayers.find(layer => layer.id === "empty-group").selected, true,
   "an explicitly selected empty group must remain highlighted after a render");
+
+assert.deepEqual(getSheetLayerCollapseState([
+  { id: "root", kind: "group", depth: 0 },
+  { id: "a", kind: "component", depth: 1 },
+  { id: "child", kind: "group", depth: 1 },
+  { id: "b", kind: "component", depth: 2 },
+  { id: "sibling", kind: "component", depth: 0 }
+], new Set(["root", "child"])), [
+  { id: "root", hiddenByAncestor: false, collapsed: true },
+  { id: "a", hiddenByAncestor: true, collapsed: false },
+  { id: "child", hiddenByAncestor: true, collapsed: true },
+  { id: "b", hiddenByAncestor: true, collapsed: false },
+  { id: "sibling", hiddenByAncestor: false, collapsed: false }
+], "nested collapse state must remain correct even while an ancestor is collapsed");
