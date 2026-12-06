@@ -4,7 +4,7 @@
 - Grupos legados continuam com limites automáticos derivados dos membros; a geometria manual só é ativada por redimensionamento explícito.
 - O movimento do grupo desloca seus membros e a moldura manual em conjunto.
 - Alças aparecem apenas quando o grupo está explicitamente selecionado; grupos ou membros bloqueados não permitem redimensionamento.
-- Testes automatizados e cenário Playwright foram adicionados. Execução real no Foundry VTT 14.360 continua necessária antes da publicação.
+- Testes unitários e contratos automatizados foram adicionados. A validação de interação e persistência será manual no Foundry VTT 14.360.
 
 ## NEXUS 1.0.0.197 — revisão estrutural do Canvas
 
