@@ -1,3 +1,4 @@
+import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { findBestAlignmentMatch, getCanvasDropRect, getCanvasGroupFrame, resizeCanvasGroupFrame, constrainCanvasGroupFrame } from "../core/canvas-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { buildGroupHierarchy } from "../core/group-hierarchy.js";

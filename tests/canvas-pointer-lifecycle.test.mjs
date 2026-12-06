@@ -37,3 +37,14 @@ assert.match(source, /pointerId:event\.pointerId\}/,
   "Marquee gestures must retain their initiating pointer");
 
 console.log("Canvas pointer lifecycle regressions passed.");
+
+const groupResizeStart = source.indexOf("const beginGroupResize =");
+const groupResizeEnd = source.indexOf("canvas.tabIndex = 0;", groupResizeStart);
+assert.ok(groupResizeStart >= 0 && groupResizeEnd > groupResizeStart, "Group resize handler must exist");
+const groupResize = source.slice(groupResizeStart, groupResizeEnd);
+assert.match(groupResize, /type: "group-resize"/, "Group resize must be a distinct pointer gesture");
+assert.match(groupResize, /group\.frame \?\?= \{ \.\.\.frame \}/, "Group frame is initialized independently from child geometry");
+assert.match(source, /data-group-resize/, "Group renderer exposes resize handles");
+assert.match(source, /resizeCanvasGroupFrame\(gesture\.groupStart/, "Group resize uses bounded geometry");
+assert.doesNotMatch(source, /group-resize-disabled/, "Disabled group-resize code is removed");
+assert.match(source, /clearGestureIntent\(\); return;/, "Selection-only and blocked pointer paths clear temporary gesture state");

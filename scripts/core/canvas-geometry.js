@@ -137,10 +137,10 @@ export function constrainCanvasGroupFrame(box = {}, start = {}, direction = "se"
   right = Math.max(right, contentRight + inset); bottom = Math.max(bottom, contentBottom + inset);
   if (right - left < minWidth) { if (direction.includes("w")) left = right - minWidth; else right = left + minWidth; }
   if (bottom - top < minHeight) { if (direction.includes("n")) top = bottom - minHeight; else bottom = top + minHeight; }
-  if (left < 0) { right = Math.min(width, right - left); left = 0; }
-  if (top < 0) { bottom = Math.min(height, bottom - top); top = 0; }
-  if (right > width) { left = Math.max(0, left - (right - width)); right = width; }
-  if (bottom > height) { top = Math.max(0, top - (bottom - height)); bottom = height; }
+  if (left < 0) { if (direction.includes("w")) left = 0; else { right -= left; left = 0; } }
+  if (top < 0) { if (direction.includes("n")) top = 0; else { bottom -= top; top = 0; } }
+  if (right > width) { if (direction.includes("e")) right = width; else { left -= right - width; right = width; } }
+  if (bottom > height) { if (direction.includes("s")) bottom = height; else { top -= bottom - height; bottom = height; } }
   return { x: Math.round(left), y: Math.round(top), w: Math.max(1, Math.round(right - left)), h: Math.max(1, Math.round(bottom - top)) };
 }
 

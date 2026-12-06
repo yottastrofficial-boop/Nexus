@@ -37,7 +37,7 @@ assert.deepEqual(roundCanvasRect({ x: 12.49, y: -2.6, w: 799.7, h: 800.4 }), { x
 assert.deepEqual(roundCanvasRect({ x: 0, y: 0, w: 0, h: 0 }), { x: 0, y: 0, w: 1, h: 1 });
 
 
-import { getCanvasComponentDimensions, getCanvasDropRect } from "../scripts/core/canvas-geometry.js";
+import { getCanvasComponentDimensions, getCanvasDropRect, getCanvasGroupFrame, resizeCanvasGroupFrame, constrainCanvasGroupFrame } from "../scripts/core/canvas-geometry.js";
 
 assert.deepEqual(getCanvasComponentDimensions("pv-bar", { "pv-bar": { w: 250, h: 80 } }), { w: 250, h: 80 });
 assert.deepEqual(getCanvasComponentDimensions("unknown", {}), { w: 100, h: 100 });
@@ -53,3 +53,15 @@ assert.deepEqual(
   getCanvasDropRect({ x: 799, y: 599 }, { width: 800, height: 600 }, { w: 250, h: 80 }),
   { x: 550, y: 520, w: 250, h: 80 }
 );
+
+const members = [{ x: 20, y: 30, w: 100, h: 50 }, { x: 140, y: 40, w: 80, h: 60 }];
+assert.deepEqual(getCanvasGroupFrame({}, members, 8), { x: 12, y: 22, w: 216, h: 86 });
+assert.deepEqual(getCanvasGroupFrame({ frame: { x: 0, y: 0, w: 300, h: 160 } }, members, 8), { x: 0, y: 0, w: 300, h: 160 });
+assert.deepEqual(getCanvasGroupFrame({ frame: { x: 40, y: 40, w: 40, h: 40 } }, members, 8), { x: 12, y: 22, w: 216, h: 86 });
+const startFrame = { x: 12, y: 22, w: 216, h: 86 };
+const resizedEast = resizeCanvasGroupFrame(startFrame, "e", 44, 0, { x: 20, y: 30, w: 200, h: 60 }, { width: 800, height: 800, grid: 20 }, true, 8);
+assert.deepEqual(resizedEast, { x: 12, y: 22, w: 268, h: 86 }, "group resize changes the frame without scaling members");
+const resizedWest = resizeCanvasGroupFrame(startFrame, "w", -32, 0, { x: 20, y: 30, w: 200, h: 60 }, { width: 800, height: 800, grid: 20 }, true, 8);
+assert.equal(resizedWest.x + resizedWest.w, startFrame.x + startFrame.w, "west resize keeps the opposite edge anchored");
+const constrained = constrainCanvasGroupFrame({ x: 50, y: 50, w: 10, h: 10 }, startFrame, "se", { x: 20, y: 30, w: 200, h: 60 }, { width: 800, height: 800 }, 8);
+assert.ok(constrained.w >= 216 && constrained.h >= 76, "group frame cannot shrink below its content plus padding");
