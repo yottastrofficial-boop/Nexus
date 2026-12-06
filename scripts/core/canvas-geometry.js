@@ -106,3 +106,51 @@ export function getCanvasDropRect(point = {}, layout = {}, definition = {}) {
   return { x: Math.min(Math.max(0, x), Math.max(0, width - w)),
     y: Math.min(Math.max(0, y), Math.max(0, height - h)), w, h };
 }
+
+
+/** Returns a group's visible frame, preserving a saved frame while always containing its members. */
+export function getCanvasGroupFrame(group = {}, memberRects = [], padding = 8) {
+  const valid = (Array.isArray(memberRects) ? memberRects : []).filter(rect => rect && [rect.x, rect.y, rect.w, rect.h].every(value => Number.isFinite(Number(value))) && Number(rect.w) > 0 && Number(rect.h) > 0);
+  if (!valid.length) return null;
+  const content = valid.reduce((bounds, rect) => ({ left: Math.min(bounds.left, Number(rect.x)), top: Math.min(bounds.top, Number(rect.y)), right: Math.max(bounds.right, Number(rect.x) + Number(rect.w)), bottom: Math.max(bounds.bottom, Number(rect.y) + Number(rect.h)) }), { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity });
+  const inset = Math.max(0, Number(padding) || 0), saved = group?.frame;
+  const hasSavedFrame = saved && [saved.x, saved.y, saved.w, saved.h].every(value => Number.isFinite(Number(value))) && Number(saved.w) > 0 && Number(saved.h) > 0;
+  const left = Math.min(hasSavedFrame ? Number(saved.x) : content.left - inset, content.left - inset);
+  const top = Math.min(hasSavedFrame ? Number(saved.y) : content.top - inset, content.top - inset);
+  const right = Math.max(hasSavedFrame ? Number(saved.x) + Number(saved.w) : content.right + inset, content.right + inset);
+  const bottom = Math.max(hasSavedFrame ? Number(saved.y) + Number(saved.h) : content.bottom + inset, content.bottom + inset);
+  return { x: left, y: top, w: right - left, h: bottom - top };
+}
+
+/** Keeps a resized group frame around its content and inside the logical Canvas. */
+export function constrainCanvasGroupFrame(box = {}, start = {}, direction = "se", content = {}, layout = {}, padding = 8) {
+  const width = Math.max(1, Number(layout.width) || 800), height = Math.max(1, Number(layout.height) || 800), inset = Math.max(0, Number(padding) || 0);
+  const contentLeft = Number(content.x) || 0, contentTop = Number(content.y) || 0;
+  const contentRight = contentLeft + Math.max(1, Number(content.w) || 1), contentBottom = contentTop + Math.max(1, Number(content.h) || 1);
+  let left = Number(box.x) || 0, top = Number(box.y) || 0;
+  let right = left + Math.max(1, Number(box.w) || 1), bottom = top + Math.max(1, Number(box.h) || 1);
+  const startRight = (Number(start.x) || 0) + Math.max(1, Number(start.w) || 1), startBottom = (Number(start.y) || 0) + Math.max(1, Number(start.h) || 1);
+  const minWidth = Math.min(width, Math.max(40, contentRight - contentLeft + inset * 2)), minHeight = Math.min(height, Math.max(40, contentBottom - contentTop + inset * 2));
+  if (direction.includes("w")) right = startRight; else if (direction.includes("e")) left = Number(start.x) || 0;
+  if (direction.includes("n")) bottom = startBottom; else if (direction.includes("s")) top = Number(start.y) || 0;
+  left = Math.min(left, contentLeft - inset); top = Math.min(top, contentTop - inset);
+  right = Math.max(right, contentRight + inset); bottom = Math.max(bottom, contentBottom + inset);
+  if (right - left < minWidth) { if (direction.includes("w")) left = right - minWidth; else right = left + minWidth; }
+  if (bottom - top < minHeight) { if (direction.includes("n")) top = bottom - minHeight; else bottom = top + minHeight; }
+  if (left < 0) { right = Math.min(width, right - left); left = 0; }
+  if (top < 0) { bottom = Math.min(height, bottom - top); top = 0; }
+  if (right > width) { left = Math.max(0, left - (right - width)); right = width; }
+  if (bottom > height) { top = Math.max(0, top - (bottom - height)); bottom = height; }
+  return { x: Math.round(left), y: Math.round(top), w: Math.max(1, Math.round(right - left)), h: Math.max(1, Math.round(bottom - top)) };
+}
+
+/** Applies pointer delta and optional grid snapping to the edges being resized. */
+export function resizeCanvasGroupFrame(start, direction, dx, dy, content, layout = {}, snap = false, padding = 8) {
+  const grid = Math.max(1, Number(layout.grid) || 20);
+  let left = Number(start.x) || 0, top = Number(start.y) || 0;
+  let right = left + Math.max(1, Number(start.w) || 1), bottom = top + Math.max(1, Number(start.h) || 1);
+  if (direction.includes("w")) left += dx; if (direction.includes("e")) right += dx;
+  if (direction.includes("n")) top += dy; if (direction.includes("s")) bottom += dy;
+  if (snap) { if (direction.includes("w")) left = Math.round(left / grid) * grid; if (direction.includes("e")) right = Math.round(right / grid) * grid; if (direction.includes("n")) top = Math.round(top / grid) * grid; if (direction.includes("s")) bottom = Math.round(bottom / grid) * grid; }
+  return constrainCanvasGroupFrame({ x: left, y: top, w: right - left, h: bottom - top }, start, direction, content, layout, padding);
+}
