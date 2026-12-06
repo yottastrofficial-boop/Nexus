@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   buildActorSheetAliasViewModels,
   buildActorSheetNativePropertyViewModels
@@ -6,6 +7,14 @@ import {
 
 const getPath = (object, path) => String(path ?? "").split(".").filter(Boolean)
   .reduce((value, key) => value == null ? undefined : value[key], object);
+
+const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
+const manifest = JSON.parse(read("../manifest.json"));
+const bootstrap = read("../scripts/nexus-v1.0.0.js");
+const sheetModule = read("../scripts/sheets/actor-sheet-v1.0.0.js");
+assert.ok(manifest.esmodules.includes("scripts/nexus-v1.0.0.js"));
+assert.match(bootstrap, /from "\.\/sheets\/actor-sheet-v1\.0\.0\.js"/);
+assert.match(sheetModule, /from "\.\/actor-sheet-context\.js"/);
 
 const storedResource = { value: 20, max: 40, custom: "preservado" };
 const externalResource = { value: 30, max: 60 };
