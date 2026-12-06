@@ -78,3 +78,104 @@ export function buildActorSheetNativePropertyViewModels({
     };
   });
 }
+
+
+/**
+ * Derive the Canvas layer tree and component render contexts from an already
+ * validated group hierarchy. Ownership of hierarchy state remains with sheet.
+ */
+export function buildActorSheetCanvasViewModels({
+  actor,
+  components = [],
+  hierarchy,
+  collapsedGroupIds = new Set(),
+  componentDefinitions = {},
+  isImageSource = () => false,
+  getSkillRows = () => [],
+  createComponentContext
+} = {}) {
+  const componentById = new Map(components.map(component => [component.id, component]));
+  const componentLayerById = new Map(components.map(component => [component.id, {
+    id: component.id,
+    label: component.customLabel || componentDefinitions[component.type]?.label || component.type,
+    icon: String(component.layerIcon ?? ""),
+    image: isImageSource(component.layerImage) ? component.layerImage : "",
+    z: Number(component.z) || 0,
+    stackOrder: Number(component.stackOrder) || 0,
+    kind: "component",
+    hidden: !!component.hidden,
+    locked: !!component.locked
+  }]));
+
+  const visibleLayerRows = [];
+  const collapsedDepths = [];
+  for (const row of hierarchy.rows) {
+    while (collapsedDepths.length && collapsedDepths.at(-1) >= row.depth) collapsedDepths.pop();
+    const hiddenByAncestor = collapsedDepths.length > 0;
+    if (!hiddenByAncestor) visibleLayerRows.push(row);
+    if (!hiddenByAncestor && row.kind === "group" && collapsedGroupIds?.has(row.id)) {
+      collapsedDepths.push(row.depth);
+    }
+  }
+
+  const layers = visibleLayerRows.map(row => {
+    if (row.kind === "component") {
+      const component = componentLayerById.get(row.id);
+      return component ? { ...component, depth: row.depth, hidden: component.hidden, locked: component.locked } : null;
+    }
+    const group = row.group;
+    const children = hierarchy.children.get(row.id) ?? [];
+    const members = row.componentIds.map(id => componentById.get(id)).filter(Boolean);
+    return {
+      id: row.id,
+      icon: String(group.layerIcon ?? ""),
+      image: isImageSource(group.layerImage) ? group.layerImage : "",
+      collapsed: !!collapsedGroupIds?.has(row.id),
+      label: group.name ?? "Grupo",
+      z: members.length ? Math.min(...members.map(item => Number(item.z) || 0)) : 0,
+      stackOrder: members.length ? Math.min(...members.map(item => Number(item.stackOrder) || 0)) : 0,
+      kind: "group",
+      hidden: !!group.hidden,
+      locked: !!group.locked,
+      componentIds: row.componentIds,
+      directComponentIds: row.directComponentIds,
+      childGroupIds: children,
+      depth: row.depth
+    };
+  }).filter(Boolean);
+
+  const groupStateCache = new Map();
+  const effectiveGroupState = component => {
+    const ownerId = hierarchy.componentOwner.get(String(component.id)) ?? "";
+    if (groupStateCache.has(ownerId)) return groupStateCache.get(ownerId);
+    let cursor = ownerId, hidden = false, locked = false;
+    const visited = new Set();
+    while (cursor && !visited.has(cursor)) {
+      visited.add(cursor);
+      const group = hierarchy.groupById.get(cursor);
+      if (!group) break;
+      hidden ||= !!group.hidden;
+      locked ||= !!group.locked;
+      cursor = hierarchy.parentById.get(cursor) ?? "";
+    }
+    const state = { hidden, locked, groupId: ownerId };
+    groupStateCache.set(ownerId, state);
+    return state;
+  };
+
+  const skillGroupRows = components.some(component =>
+    componentDefinitions[component.type]?.variant === "skill-group"
+  ) ? getSkillRows(actor) : [];
+
+  const rendered = components.map(component => {
+    const state = effectiveGroupState(component);
+    return createComponentContext?.({
+      ...component,
+      hidden: !!component.hidden || state.hidden,
+      locked: !!component.locked || state.locked,
+      groupId: state.groupId
+    }, skillGroupRows);
+  }).filter(Boolean);
+
+  return { layers, rendered };
+}
