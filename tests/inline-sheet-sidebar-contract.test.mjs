@@ -12,7 +12,7 @@ const designSystem = read("../styles/nexus-design-system.css");
 const legacyStyles = read("../styles/nexus-v1.0.0.css");
 const universalStyles = read("../styles/nexus-universal-library.css");
 
-test("editor panels remain independent while the old left navigation is removed", () => {
+test("editor panels remain independent behind the rebuilt left tool navigation", () => {
   assert.match(sheet, /_mountFloatingUI/);
   assert.match(sheet, /new NexusPanelWindow/);
   assert.match(sheet, /_nexusFloatingCleanup\?\.\(\{ preserveWindows: false \}\)/);
@@ -21,6 +21,12 @@ test("editor panels remain independent while the old left navigation is removed"
   assert.match(sheet, /const requestPanel = async key =>/);
   assert.match(sheet, /this\._openFloatingPanel = requestPanel/);
   assert.doesNotMatch(sheet, /data-floating-panel|SHEET_TOOL_RAIL_MARKUP|nexus-floating-left/);
+  assert.match(sheet, /SHEET_TOOL_NAVIGATION/);
+  assert.match(sheet, /class="nexus-floating-tools"/);
+  assert.match(sheet, /data-sheet-tool-panel/);
+  assert.match(sheet, /data-sheet-tool-library/);
+  assert.match(sheet, /tools\.hidden = !appearance/);
+  assert.match(sheet, /tools\.querySelectorAll\("\[data-floating-tool\]"\)/);
   assert.match(listeners, /sheet\._mountFloatingUI\(html\)/);
   assert.doesNotMatch(listeners, /_openInlineEditorPanel/);
   assert.doesNotMatch(canvas, /data-nexus-floating-for|data-floating-panel|nexus-floating/);
@@ -34,11 +40,14 @@ test("editor panels remain independent while the old left navigation is removed"
     "Layout buttons must remain outside the old sheet sidebar.");
   assert.match(template, /class="nexus-layout-tabs-source" hidden/);
   assert.match(sheet, /class="nexus-floating-right"/);
+  assert.match(sheet, /_appearanceRailOffsets\.left \?\?= \{ x: -43, y: 72 \}/);
   assert.match(sheet, /class="nexus-floating-library"/);
   assert.match(sheet, /class="nexus-floating-tabs"/);
   assert.match(sheet, /data-floating-new-layout/);
   assert.match(sheet, /floatingTabs\?\.append\(tabs\)/);
   assert.match(legacyStyles, /\.nexus-floating-right\s*\{[\s\S]*?background:transparent !important; box-shadow:none !important;/);
+  assert.match(legacyStyles, /\.nexus-floating-tools\s*\{[\s\S]*?background:transparent !important; box-shadow:none !important;/);
+  assert.match(legacyStyles, /\.nexus-floating-tool\.active/);
   assert.doesNotMatch(designSystem, /nexus-floating/);
   assert.match(legacyStyles, /\.nexus-panel-window/);
   assert.doesNotMatch(legacyStyles, /v0\.5 — barras flutuantes externas/);
