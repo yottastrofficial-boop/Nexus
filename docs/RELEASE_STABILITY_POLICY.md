@@ -1,11 +1,16 @@
-## Publicação autorizada para validação — 1.0.0.194
+## Publicação concluída para validação — 1.0.0.194
 
 A PR #186 foi autorizada para integração na main e publicação estável, com o objetivo de permitir a instalação e a validação prática no Foundry VTT 14.360. A versão 1.0.0.194 contém a reconstrução da navegação e dos menus, Canvas lógico fixo em 800 × 800 px, refinamentos do Inspector e da árvore de Camadas, além de correções de hierarquia e ordenação.
 
-- CI automatizada e validação/empacotamento do pacote: aprovados no candidato anterior à atualização de versão; a execução pós-atualização deve ser aprovada antes da publicação.
+- CI automatizada, validação do pacote e empacotamento no commit integrado à main: aprovados.
+- Release oficial e asset nexus.zip: publicados e confirmados pelo workflow.
+- Manifesto estável e system.json: sincronizados para 1.0.0.194 após a confirmação do asset.
 - Autorização de publicação: explícita pelo responsável do projeto.
 - Validação visual/funcional manual no Foundry VTT 14.360: pendente.
 - Último checkpoint funcional confirmado: 1.0.0.192.
+- Release oficial publicada: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.194; pacote: https://github.com/yottastrofficial-boop/Nexus/releases/download/v1.0.0.194/nexus.zip.
+- SHA-256 do asset `nexus.zip`: `84e77c09b526ca5c1a1487f4bcdfd265c47bc8d5460c43e5ecc8c3a75a0f85ca`.
+- Workflow oficial Validate and Release: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47621277606; Validate NEXUS: https://github.com/yottastrofficial-boop/Nexus/actions/runs/47621277614. Ambos concluídos com sucesso; manifesto e metadados do pacote sincronizados após a confirmação do asset.
 
 **Último checkpoint funcional confirmado: `1.0.0.192`.** A publicação da 1.0.0.194 não altera esse registro até que o teste manual seja concluído e aprovado.
 
