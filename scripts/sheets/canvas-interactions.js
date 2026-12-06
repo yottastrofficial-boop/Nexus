@@ -4,7 +4,7 @@ import { buildGroupHierarchy } from "../core/group-hierarchy.js";
 import { createListenerScope } from "../core/listener-scope.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
 import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
-import { hasOpenSheetEditorPanel, isTargetInsideSheetFloatingUI } from "./sheet-panel-context.js";
+import { isTargetInsideSheetFloatingUI } from "./sheet-panel-context.js";
 
 /**
  * Canvas gestures, selection visuals, pointer interactions and keyboard controls.
@@ -348,7 +348,6 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       } else if (!sheet._selectedGroupId) return;
       // ApplicationV2 inspector is opened through the same rail action
       // used by the floating toolbar; group selection remains supported.
-      void sheet._openFloatingPanel?.("component");
     };
     listen(root,"dblclick", event => {
       if (performance.now() < suppressNativeDoubleClickUntil) return;
@@ -428,15 +427,6 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if(component?.classList.contains("is-locked")) return;
       if(!component){gesture={type:"marquee",start:p,additive:mod,original:new Set(sheet._selectedIds),pointerId:event.pointerId};selectionBox.hidden=true;Object.assign(selectionBox.style,{left:`${p.x}px`,top:`${p.y}px`,width:"0px",height:"0px"});canvas.setPointerCapture(event.pointerId);event.preventDefault();return;}
       const id=component.dataset.id; let edge=edgeAt(component,event);
-      if (sheet._openAppearancePanels?.has("component")) {
-        requestAnimationFrame(() => {
-          const inspector = sheet._nexusPanelWindows?.get("component");
-          if (!inspector?.rendered || !inspector.element?.isConnected) return;
-          inspector.bringToFront?.();
-          inspector.element.classList.add("nexus-window-active");
-          for (const other of sheet._nexusPanelWindows?.values?.() ?? []) if (other !== inspector) other.element?.classList.remove("nexus-window-active");
-        });
-      }
       if (sheet._selectedIds.size > 1 && sheet._selectedIds.has(id)) edge = null;
       const now = performance.now();
       if (lastComponentPointerDown.id === id && now - lastComponentPointerDown.at <= 380 && !mod) {
@@ -651,7 +641,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const focusedInCanvas = !!liveCanvas && (activeElement === liveCanvas || liveCanvas.contains(activeElement)
         || (sheet._nexusCanvasKeyboardFocus && (activeElement === document.body || activeElement === document.documentElement)));
       if (sheet._mode !== "appearance") return;
-      const editorPanelsOpen = hasOpenSheetEditorPanel(sheet);
+      const editorPanelsOpen = false
       const controlledTokens = globalThis.canvas?.tokens?.controlled ?? [];
       const hasDirectlyActiveToken = controlledTokens.length > 0;
       // Em campos de texto, a tecla continua editando o texto, mas nunca
@@ -733,8 +723,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     listen(document,"pointerdown",deactivateInteraction,true);
     const tokenDeletionGuardId = Hooks.on("preDeleteToken", tokenDocument => {
       if (sheet._mode !== "appearance") return;
-      const panelsOpen = hasOpenSheetEditorPanel(sheet);
-      if (!panelsOpen) return;
+      return;
       const controlled = globalThis.canvas?.tokens?.controlled ?? [];
       const directlyActive = controlled.some(token => token?.document?.id === tokenDocument?.id || token?.id === tokenDocument?.id);
       if (!directlyActive) return false;
