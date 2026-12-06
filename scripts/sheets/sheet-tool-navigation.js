@@ -20,7 +20,7 @@ const items = [
   { key: "library", label: "Biblioteca", title: "Biblioteca Universal", icon: "fa-solid fa-book-open", action: "library" },
   { key: "layers", label: "Camadas", title: "Organização", icon: "fa-solid fa-layer-group", panelKey: "layers" },
   { key: "aliases", label: "Dados", title: "Estrutura de dados", icon: "fa-solid fa-diagram-project", panelKey: "aliases" },
-  { key: "behavior", title: "Comportamento", icon: "fa-solid fa-bolt", panelKey: "behavior" }
+  { key: "behavior", label: "Comportamento", title: "Comportamento", icon: "fa-solid fa-bolt", panelKey: "behavior" }
 ];
 
 export const SHEET_TOOL_NAVIGATION = Object.freeze(items.map(item => Object.freeze({ ...item })));
