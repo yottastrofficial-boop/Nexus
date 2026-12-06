@@ -93,3 +93,36 @@ export function getSheetLayerGroupParentId(group, hierarchy = {}) {
   if (hierarchy?.parentById?.has(id)) return toId(hierarchy.parentById.get(id));
   return toId(group?.parentGroupId);
 }
+
+export function reorderSheetLayerComponents(components = [], selectedIds = [], direction = "") {
+  const selected = new Set(selectedIds instanceof Set
+    ? [...selectedIds].map(toId).filter(Boolean)
+    : Array.from(selectedIds ?? [], toId).filter(Boolean));
+  const ordered = (components ?? [])
+    .map((component, index) => ({ component, index }))
+    .sort((a, b) =>
+      (Number(a.component?.z) || 0) - (Number(b.component?.z) || 0) ||
+      (Number(a.component?.stackOrder) || 0) - (Number(b.component?.stackOrder) || 0) ||
+      a.index - b.index
+    )
+    .map(entry => entry.component);
+  if (!selected.size || !ordered.some(component => selected.has(toId(component?.id)))) return ordered;
+  const moving = ordered.filter(component => selected.has(toId(component?.id)));
+  const rest = ordered.filter(component => !selected.has(toId(component?.id)));
+  if (direction === "front") ordered.splice(0, ordered.length, ...rest, ...moving);
+  else if (direction === "back") ordered.splice(0, ordered.length, ...moving, ...rest);
+  else if (direction === "forward") {
+    for (let index = ordered.length - 2; index >= 0; index--) {
+      if (selected.has(toId(ordered[index]?.id)) && !selected.has(toId(ordered[index + 1]?.id))) {
+        [ordered[index], ordered[index + 1]] = [ordered[index + 1], ordered[index]];
+      }
+    }
+  } else if (direction === "backward") {
+    for (let index = 1; index < ordered.length; index++) {
+      if (selected.has(toId(ordered[index]?.id)) && !selected.has(toId(ordered[index - 1]?.id))) {
+        [ordered[index], ordered[index - 1]] = [ordered[index - 1], ordered[index]];
+      }
+    }
+  }
+  return ordered.map((component, index) => ({ ...component, z: index + 1 }));
+}
