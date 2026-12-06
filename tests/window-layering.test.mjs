@@ -12,8 +12,10 @@ assert.match(sheet, /_mountFloatingUI/);
 assert.match(sheet, /NexusPanelWindow/);
 assert.match(sheet, /_nexusFloatingCleanup/);
 assert.match(listeners, /sheet\._mountFloatingUI\(html\)/);
-assert.match(template, /class="nexus-sidebar nexus-sidebar-left"/,
-  "The source panel container must remain available to be portaled into floating windows.");
+assert.match(template, /class="nexus-panel-source" hidden aria-hidden="true"/,
+  "The hidden source panel container must remain available to be portaled into floating windows.");
+assert.doesNotMatch(template, /nexus-sidebar-left|nexus-sidebar-right/,
+  "The rebuilt sheet must not render either legacy sidebar.");
 assert.doesNotMatch(template, /class="nexus-sidebar nexus-sidebar-right"/,
   "Layout navigation must not remain inside a sidebar panel.");
 assert.match(template, /class="nexus-layout-tabs-source" hidden/,
