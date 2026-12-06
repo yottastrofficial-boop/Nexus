@@ -109,3 +109,16 @@ test("default actor sheet gives the configured Canvas a larger resizable viewpor
 
 assert.match(sheet, /_nexusFloatingPortal\?\.querySelectorAll\("\[data-sheet-tool-panel\]"\)[\s\S]*?button\.classList\.remove\("active"\)/,
   "Closing the active ApplicationV2 panel must clear the matching floating tool state");
+
+
+test("layer panel exposes each stacking operation only once", () => {
+  const dynamicToolbar = listeners.match(/toolbar\\.innerHTML = `([\\s\\S]*?)`;/)?.[1] ?? "";
+  assert.match(dynamicToolbar, /data-layer-command="move"/,
+    "Moving the selection to a group remains available in the contextual toolbar.");
+  assert.doesNotMatch(dynamicToolbar, /data-layer-command="(?:raise|lower)"/,
+    "Stacking controls must not be duplicated beside the four dedicated layer-order actions.");
+  for (const action of ["layer-front", "layer-forward", "layer-backward", "layer-back"]) {
+    assert.match(template, new RegExp(`data-action="${action}"`),
+      `The dedicated layer-order action ${action} must remain available.`);
+  }
+});
