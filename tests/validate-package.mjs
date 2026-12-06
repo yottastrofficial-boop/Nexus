@@ -970,7 +970,7 @@ assert.match(sheetCode, /hasBorderRadius: component\.borderRadius !== undefined 
 assert.match(sheetCode, /hasOpacity: component\.opacity !== undefined && component\.opacity !== null/);
 assert.match(template, /#if component\.hasBorderRadius/);
 assert.match(template, /#if component\.hasOpacity/);
-assert.match(sheetCode, /component\.opacity=clamp\(Number\.isFinite\(opacity\)\?opacity:100,0,100\)/);
+assert.match(sheet, /c\.opacity = clamp\(Number\.isFinite\(opacity\) \? opacity : 100, 0, 100\)/, "A opacidade dos componentes deve ser normalizada entre 0 e 100");
 
 assert.match(sheetCode, /\[data-component-local-value\]/);
 assert.match(sheetCode, /component\.localValue = String\(input\.value/);
