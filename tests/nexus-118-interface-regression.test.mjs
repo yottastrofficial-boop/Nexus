@@ -10,7 +10,7 @@ const init = read("../scripts/nexus-v1.0.0.js");
 const dsCss = read("../styles/nexus-design-system.css");
 const sheetCss = read("../styles/nexus-v1.0.0.css");
 
-assert.match(sheet, /position: \{ width: 816, height: 874 \}/);
+assert.match(sheet, /position: \{ width: 1320, height: 874 \}/);
 assert.match(sheet, /normalizeSheetSelection\(ids, components\)/);
 assert.match(sheet, /createSheetInteractionState/);
 assert.match(sheet, /get _selectedIds\(\)/);
