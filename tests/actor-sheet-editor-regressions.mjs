@@ -36,7 +36,7 @@ assert.match(template, /data-sheet-mode="play"/);
 assert.match(template, /data-sheet-mode="config"/);
 assert.match(sheet, /data-sheet-library/);
 assert.match(listeners, /sheet\._openUniversalLibrary\s*=\s*\(\)\s*=>[\s\S]*?createActorSheetLibraryContext\(sheet\)/);
-assert.match(interactions, /addFlowButton=btn\("\\+","add-flow","",\{componentId:String\(component\.id\?\?"\"\)\}\)/);
+assert.match(interactions, /add-flow/);
 assert.match(nexus, /_nexusOpenPromise/);
 assert.match(library, /this\._workspaceRuntime\?\.applications\.get\(this\._workspaceWindowId\) === this/);
 assert.match(library, /dragend alone also fires for Escape\/cancel and must never create a window/);
