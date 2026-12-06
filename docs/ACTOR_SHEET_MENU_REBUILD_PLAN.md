@@ -93,6 +93,14 @@ A presença de um handler ou a aprovação de um teste de contrato não prova, i
 
 A referência histórica 1.0.0.70 permitia dimensões variáveis, mas a decisão atual prioriza consistência entre fichas. Quando o viewport não comporta os 800 × 800 px, o Canvas permanece em seu tamanho lógico e utiliza rolagem, em vez de ser redimensionado.
 
+### Validação da padronização — 06/12/2026
+
+- [x] Validate NEXUS aprovado: 107/107 arquivos de teste no commit `3cf5f05b849ac4ffe34a6ab8dbbedc5c0378871c` (run [47604681291](https://github.com/yottastrofficial-boop/Nexus/actions/runs/47604681291)).
+- [x] Validate and Release aprovado: pacote `nexus-1.0.0.192` construído; publicação ignorada (run [47604649720](https://github.com/yottastrofficial-boop/Nexus/actions/runs/47604649720)).
+- Artefato de teste ID `15968438715`, SHA-256 `98681052be158a41246e0c538d3c11a1a2fc91c31ca8cbcc4516ceb36a48444b`.
+- [ ] Validar o comportamento visual/interativo no Foundry VTT 14.360.
+
+
 
 
 A orientação mais recente do responsável pelo projeto substitui a navegação lateral anterior: **todos os menus/ferramentas posicionados à esquerda devem ser removidos dessa lateral e reconstruídos em uma navegação mais clara**. A camada visual pode ser substituída sem descartar os serviços, contratos, dados ou persistência que sustentam as operações.
