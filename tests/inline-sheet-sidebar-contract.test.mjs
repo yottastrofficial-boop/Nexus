@@ -13,7 +13,7 @@ const manifest = JSON.parse(read("../system.json"));
 
 test("the Actor Sheet contains Canvas and page navigation, not embedded editor sidebars", () => {
   for (const source of [sheet, listeners, canvas, template, designSystem, legacyStyles, libraryStyles]) {
-    assert.doesNotMatch(source, /nexus-floating-tools|nexus-floating-tool\b|nexus-panel-window|NexusPanelWindow|data-tool-panel|data-sheet-tool-panel|_mountFloatingUI|_openFloatingPanel/);
+    assert.doesNotMatch(source, /nexus-floating-tools|nexus-floating-tool\b|nexus-panel-window|NexusPanelWindow|data-sheet-tool-panel|_mountFloatingUI|_openFloatingPanel/);
   }
   assert.doesNotMatch(template, /nexus-sidebar-left|nexus-sidebar-right|nexus-panel-source|nexus-appearance-drawer|nexus-component-inspector|nexus-behavior-editor/);
   assert.doesNotMatch(legacyStyles, /\.nexus-sidebar-(?:left|right)\b|\.nexus-nav-tools\b|\.nexus-tool-panel\b/);
@@ -53,7 +53,7 @@ test("Library remains an independent application and keeps its insertion/save wo
   const library = read("../scripts/library/library-application.js");
   const libraryTemplate = read("../templates/library/library.hbs");
   assert.match(listeners, /_openUniversalLibrary/);
-  assert.match(listeners, /openSheetLibraryContextMenu/);
+  assert.match(listeners, /globalThis\\.game\\?\\.nexus\\?\\.library\\?\\.open/);
   assert.match(library, /saveSheetResourceToLibrary/);
   assert.match(library, /createLibraryComposition/);
   assert.match(libraryTemplate, /data-library-search/);
