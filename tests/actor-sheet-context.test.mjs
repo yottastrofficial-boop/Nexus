@@ -4,7 +4,9 @@ import { buildGroupHierarchy } from "../scripts/core/group-hierarchy.js";
 import {
   buildActorSheetAliasViewModels,
   buildActorSheetNativePropertyViewModels,
-  buildActorSheetCanvasViewModels
+  buildActorSheetCanvasViewModels,
+  buildActorSheetComponentBasePresentation,
+  buildActorSheetComponentVisualPresentation
 } from "../scripts/sheets/actor-sheet-context.js";
 
 const getPath = (object, path) => String(path ?? "").split(".").filter(Boolean)
@@ -168,5 +170,53 @@ assert.equal(collapsedView.layers[0].collapsed, true);
 assert.deepEqual(canvasGroups.map(group => group.componentIds), [["a"], ["b"]]);
 assert.deepEqual(canvasComponents.map(component => component.id), ["a", "b", "c"]);
 
-console.log("Actor Sheet context projections: aliases, native properties, Canvas layers and group state passed.");
+
+const basePresentation = buildActorSheetComponentBasePresentation({
+  z: -2, stackOrder: 4, fontSize: 90, contentStyle: { bold: true }, headingStyle: { italic: true }
+}, {
+  layout: { fontSize: 12, fontFamily: "Inter" },
+  normalizeTextStyle: value => ({ ...value, normalized: true }),
+  clampValue: (value, min, max) => Math.min(max, Math.max(min, value))
+});
+assert.equal(basePresentation.z, -2);
+assert.equal(basePresentation.renderZ, -199995);
+assert.equal(basePresentation.fontSize, 48);
+assert.equal(basePresentation.fontFamily, "Inter");
+assert.equal(basePresentation.labelPosition, "top-left");
+assert.equal(basePresentation.contentStyle.normalized, true);
+assert.equal(basePresentation.headingStyle.normalized, true);
+
+const visualPresentation = buildActorSheetComponentVisualPresentation({
+  type: "asset-table",
+  rows: 30,
+  columns: 15,
+  cells: ["A", "B"],
+  imageFit: "stretch",
+  imagePosition: "left",
+  imageOpacity: 150,
+  borderRadius: 0,
+  opacity: 0,
+  tokenFrameWidth: -4,
+  previewCurrent: 60,
+  previewMax: 30
+}, {
+  clampValue: (value, min, max) => Math.min(max, Math.max(min, value))
+});
+assert.equal(visualPresentation.rows, 20);
+assert.equal(visualPresentation.columns, 12);
+assert.equal(visualPresentation.tableCells.length, 240);
+assert.equal(visualPresentation.tableCells[0].value, "A");
+assert.equal(visualPresentation.tableCells[2].value, "");
+assert.equal(visualPresentation.imageFit, "contain");
+assert.equal(visualPresentation.imagePosition, "left");
+assert.equal(visualPresentation.imageOpacity, 100);
+assert.equal(visualPresentation.hasBorderRadius, true);
+assert.equal(visualPresentation.hasOpacity, true);
+assert.equal(visualPresentation.tokenFrameWidth, 0);
+assert.equal(visualPresentation.previewCurrent, 60);
+assert.equal(visualPresentation.previewMax, 30);
+assert.equal(visualPresentation.previewPercent, 100);
+
+console.log("Actor Sheet context projections: aliases, properties, Canvas, and component presentation passed.");
+
 
