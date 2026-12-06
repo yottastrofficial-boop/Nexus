@@ -407,6 +407,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     listen(canvas,"focus", () => { sheet._nexusCanvasKeyboardFocus = true; });
     listen(canvas,"pointerdown",event=>{
       if(sheet._mode!=="appearance")return;
+      // Right/middle clicks belong to context menus; never start a drag gesture.
+      if(event.button !== 0)return;
       if(event.target.closest("button,input,textarea,select,[contenteditable='true']"))return;
       // O foco só vai para o Canvas quando o próprio Canvas recebe interação.
       // Cliques em inspetores e menus não passam por este listener.

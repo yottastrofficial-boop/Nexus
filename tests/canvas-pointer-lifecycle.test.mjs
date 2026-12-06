@@ -55,3 +55,7 @@ assert.match(template, /class="nexus-resize se" data-resize-handle="se"/, "Corne
 const renderer = await readFile(new URL("../scripts/sheets/canvas-group-rendering.js", import.meta.url), "utf8");
 assert.match(renderer, /handle\.dataset\.groupResize = direction/, "Group frame must expose resize handles");
 assert.match(renderer, /hasLockedAncestor\(group\.id\) \|\| hasLockedDescendant\(group\.id\)/, "Group surfaces must reflect inherited lock state");
+
+const pointerDownStart = source.indexOf('listen(canvas,"pointerdown"');
+const pointerDownBody = source.slice(pointerDownStart, pointerDownStart + 900);
+assert.match(pointerDownBody, /if\(event\.button !== 0\)return;/, "Right and middle clicks must reach context menus without starting drag gestures");
