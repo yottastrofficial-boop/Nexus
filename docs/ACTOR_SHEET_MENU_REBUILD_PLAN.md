@@ -182,12 +182,14 @@ A revisão encontrou dois problemas de estado: grupos vazios podiam aparecer sel
 - [x] Cobrir com testes a diferença entre membro direto, membro de subgrupo e componente sem grupo.
 - [x] Preservar a seleção do grupo e de todos os descendentes após movê-lo para outro pai.
 - [x] Distinguir visualmente e por rótulos acessíveis estados herdados de visibilidade/bloqueio dos estados locais, sem alterar o valor de `aria-pressed` da propriedade própria.
+- [x] Extrair a ordenação Z para uma operação pura e testável, mantendo a ordem relativa dos membros selecionados nas ações de frente/trás/avançar/recuar.
+- [x] Recalcular o Z de grupos a partir de todos os descendentes, inclusive quando o grupo contém apenas subgrupos.
 - [x] Montar os destinos de movimentação usando os pais normalizados da hierarquia, incluindo grupos órfãos/ciclos reparados na projeção.
 
-**Resultado:** Validate NEXUS aprovado, `107/107` arquivos de teste; Validate and Release aprovado, pacote construído e artefato enviado. Commit validado: `0d6849b9f73c941e34e1af285fc69b33ada49a8f`. Artefato `nexus-1.0.0.192`, ID `15967392574`, SHA-256 `aa7710067403b1d665c4a7ebf97efd5bcf0b1cc87a9f3ca8eb5c602fa7c5879e`.
+**Resultado:** Validate NEXUS aprovado, `107/107` arquivos de teste; Validate and Release aprovado, pacote construído e artefato enviado. Commit validado: `b515e3651e04228a5c5bca1bcb2a3c461f178686`. Artefato `nexus-1.0.0.192`, ID `15966524675`, SHA-256 `b83193ef1e8312ad9ad7d36c6ebf5b83ad01d336dcac91dbbdbbe2374000c0f9`.
 
 **Limite:** a validação automatizada cobre projeções, contratos e estrutura da árvore; a navegação visual real continua pendente no Foundry VTT 14.360.
 
 ### Próxima etapa
 
-Auditar a aplicação herdada de visibilidade/bloqueio e a semântica de ordenação Z entre grupos aninhados, verificando também persistência e histórico. Não alterar a composição dos grupos sem testes específicos.
+Preparar a validação manual da navegação, Inspector e árvore no Foundry VTT 14.360. A validação automatizada não substitui a checagem visual/interativa real; registrar eventuais divergências antes de considerar a etapa pronta para merge.
