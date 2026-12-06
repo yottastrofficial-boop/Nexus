@@ -1972,8 +1972,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
     let result;
     try {
       result = await foundry.applications.api.DialogV2.input({
-        window: { title: "Propriedades do layout" },
-        classes: ["nexus", "nexus-panel-window", "nexus-layout-dialog"],
+        window: { title: "Editar layout" },
+        classes: ["nexus", "nexus-layout-dialog"],
         position: { width: 340, height: 420 },
         content,
         ok: { label: "Salvar" },
