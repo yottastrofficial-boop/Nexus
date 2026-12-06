@@ -54,7 +54,7 @@ test("the Universal Library remains a standalone application with its own workfl
   const library = read("../scripts/library/library-application.js");
   const libraryTemplate = read("../templates/library/library.hbs");
   assert.match(listeners, /_openUniversalLibrary/);
-  assert.match(listeners, /sheet\._applyThemePreset\?\(resolved\?\.id\)/);
+  assert.match(listeners, /sheet\._applyThemePreset\?\.\(resolved\?\.id\)/);
   assert.match(sheet, /async _applyThemePreset\(themeId\)/);
   assert.match(library, /saveSheetResourceToLibrary/);
   assert.match(library, /createLibraryComposition/);
