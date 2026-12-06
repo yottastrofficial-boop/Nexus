@@ -1,5 +1,8 @@
 # Reconstrução visual e funcional dos menus da ficha — NEXUS
 
+> **Status atualizado em 06/12/2026 — SUPERSEDIDO COMO PLANO DE IMPLEMENTAÇÃO.** Este documento registra uma etapa anterior que propunha reconstruir e manter os seis painéis embutidos. A decisão posterior do projeto é removê-los integralmente, junto da barra de ferramentas flutuante antiga e dos caminhos de abertura do Inspetor. A direção vigente, o inventário de preservação e a validação estão em [LEGACY_SHEET_MENUS_REMOVAL.md](./LEGACY_SHEET_MENUS_REMOVAL.md). Use o documento novo como fonte de verdade para qualquer alteração nessa área.
+
+
 **Base:** main em 0528ba19ffe7e6b6e8d33e7c648f34ec0256cf1f
 **Branch:** refactor/sheet-menu-functional-rebuild-2026-12-06
 **Referência funcional histórica:** NEXUS 1.0.0.70 (0282e4701d14f8eb2fb34145422e45f7a89c0565)
