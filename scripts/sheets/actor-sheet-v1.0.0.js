@@ -3262,7 +3262,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const portal = document.createElement("div");
     portal.className = "nexus-floating-ui"; portal.dataset.nexusFloatingFor = this.id;
     applyScopedTheme(portal, this._currentLayout ?? DEFAULT_LAYOUT);
-    portal.innerHTML = `<div class="nexus-floating-right" aria-label="Navegação de páginas"><div class="nexus-floating-tabs"></div><button type="button" class="nexus-floating-add" data-floating-new-layout title="Adicionar página" aria-label="Adicionar página">＋</button></div>`;
+    portal.innerHTML = `<div class="nexus-floating-right" aria-label="Navegação de páginas"><div class="nexus-floating-library"></div><div class="nexus-floating-tabs"></div><button type="button" class="nexus-floating-add" data-floating-new-layout title="Adicionar página" aria-label="Adicionar página">＋</button></div>`;
     document.body.appendChild(portal);
     const floatingTabs = portal.querySelector(".nexus-floating-tabs");
     if (tabs) floatingTabs?.append(tabs);
