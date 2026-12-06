@@ -28,6 +28,8 @@ for (const dependency of [
 
 assert.ok(renderer.includes("sheet._syncTextToolbar(inspector, one)"),
   "text toolbar synchronization must remain connected to the owning sheet");
+assert.match(renderer, /const selectedGroup = groupsById\\.get\\(sheet\\._selectedGroupId\\);[\\s\\S]*?selectedGroup/,
+  "the Inspector must resolve explicit group selection before choosing a component focus target");
 assert.ok(renderer.includes("sheet._interactionState?.reconcile()"),
   "Inspector target reconciliation must continue using the canonical interaction state");
 assert.match(renderer, /sheet\._nexusFloatingPanels\?\.get\("behavior"\)/,
