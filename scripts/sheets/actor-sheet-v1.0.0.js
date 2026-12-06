@@ -3256,7 +3256,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     html.find(".nexus-component").each((_, el) => {
       const c = componentsById.get(el.dataset.id); if (!c) return;
       c.x = Math.round(parseFloat(el.style.left) || 0); c.y = Math.round(parseFloat(el.style.top) || 0);
-      c.w = Math.max(20, Math.round(parseFloat(el.style.width) || c.w)); c.h = Math.max(20, Math.round(parseFloat(el.style.height) || c.h));
+      c.w = Math.max(70, Math.round(parseFloat(el.style.width) || c.w)); c.h = Math.max(60, Math.round(parseFloat(el.style.height) || c.h));
     });
 
     const sourceGroups = clone(this._currentLayout?.groups ?? layout.groups ?? []);

@@ -82,3 +82,10 @@ assert.match(interactions, /groupOperations\.canUngroup/,
   "The context menu must enable ungrouping for complete nested group selections");
 assert.match(actorSheet, /this\._selectedGroupId = duplicatedRoots\.length === 1 \? duplicatedRoots\[0\]\.id : null/,
   "Duplicating multiple group roots must not select one root as if it were the only group");
+
+const saveCanvasStart = actorSheet.indexOf("async _saveCanvas(html, touchedIds = [])");
+const saveCanvasEnd = actorSheet.indexOf("async _newLayout()", saveCanvasStart);
+const saveCanvasMethod = actorSheet.slice(saveCanvasStart, saveCanvasEnd);
+assert.match(saveCanvasMethod, /c\.w = Math\.max\(70,/);
+assert.match(saveCanvasMethod, /c\.h = Math\.max\(60,/,
+  "Persisted component geometry must use the same minimum as the DOM and resize engine");
