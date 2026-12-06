@@ -512,11 +512,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       actor: this.actor,
       components,
       hierarchy,
-      collapsedGroupIds: this._collapsedLayerGroups,
-      selectedIds: this._selectedIds,
-      selectedGroupId: this._selectedGroupId,
       componentDefinitions: COMPONENTS,
-      isImageSource,
       getSkillRows: getNexusSkillRows,
       createComponentContext: (component, skillRows) => this._componentContext(component, skillRows)
     });
