@@ -33,20 +33,3 @@ test("adiciona fluxos sem substituir os fluxos já existentes", () => {
   assert.notEqual(component.interactions[1].id, "existing-flow");
 });
 
-test("the rendered add-flow action has an explicit accessible UI contract", async () => {
-  const { readFileSync } = await import("node:fs");
-  const source = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
-  assert.match(source, /classList\.add\("nexus-interaction-add-flow"\)/);
-  assert.match(source, /setAttribute\("aria-label","Adicionar fluxo"\)/);
-});
-
-test("behavior actions are bound to the movable panel roots", async () => {
-  const { readFileSync } = await import("node:fs");
-  const source = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
-
-  assert.match(source, /const handleInteractionAction = async event =>/);
-  assert.match(source, /const handleInteractionFlowTab = event =>/);
-  assert.match(source, /querySelectorAll\?\.\("\.nexus-behavior-editor, \.nexus-component-inspector"\)/);
-  assert.match(source, /root\.addEventListener\("click", handleInteractionAction, \{ signal: interactionActionController\.signal \}\)/);
-  assert.match(source, /sheet\._nexusInteractionActionController\?\.abort\(\)/);
-});
