@@ -36,8 +36,8 @@ test("editor panels remain independent behind the rebuilt horizontal Workspace t
   assert.match(template, /class="nexus-panel-source" hidden aria-hidden="true"/);
   assert.match(template, /class="nexus-layer-row[\s\S]*?layer\.selected[\s\S]*?aria-expanded=/,
     "Layer selection and group disclosure state must survive template re-renders.");
-  assert.match(listeners, /setAttribute\("aria-expanded", String\(!collapsed\)\)/,
-    "Collapsing or expanding a group must keep its accessible expanded state synchronized.");
+  assert.match(listeners, /_collapsedLayerGroups[\s\S]*?sheet\.render\(\{ force: true \}\)/,
+    "Group collapse must rebuild the tree from all nested collapse states.");
   assert.match(sheet, /selectedIds: this\._selectedIds,[\s\S]*?selectedGroupId: this\._selectedGroupId,[\s\S]*?componentDefinitions: COMPONENTS/,
     "The layer view model must receive the canonical selection state on every render.");
   assert.doesNotMatch(template, /nexus-sidebar-left|nexus-sidebar-right/);
