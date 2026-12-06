@@ -618,7 +618,7 @@ assert.ok(NEXUS_RULEBOOK_PROPERTY_PATHS.includes("skills.stealth.exib"));
 assert.ok(NEXUS_RULEBOOK_PROPERTY_PATHS.includes("skills.stealth.value"));
 assert.ok(NEXUS_RULEBOOK_PROPERTY_DEFINITIONS.some(definition => definition.path === "combat.defense.value" && !definition.derived));
 assert.match(sheet, /normalizeNexusProficientLevel/);
-assert.match(sheet, /synchronizedSettings/);
+// ApplicationV2 V14 does not expose the legacy synchronizedSettings option.
 assert.match(sheet, /this\._updateLayoutSetting\(\{/);
 assert.match(libraryApplication, /createLibraryThemeApplicationAdapter/);
 assert.match(template, /type="number"[^>]*data-skill-proficient-level/);
