@@ -18,8 +18,8 @@ const actor = {
   }
 };
 const customAliasData = {
-  "resources.pv": { checkbonus: "+2", roll: "1d20" },
-  "attributes.agi": { checkbonus: "+1", roll: "1d20+1" }
+  resources: { pv: { checkbonus: "+2", roll: "1d20" } },
+  attributes: { agi: { checkbonus: "+1", roll: "1d20+1" } }
 };
 
 const aliases = buildActorSheetAliasViewModels({
