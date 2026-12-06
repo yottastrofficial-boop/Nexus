@@ -5,11 +5,9 @@ import { createLibraryFolder, normalizeLibraryPreferences, ensureLibraryDefaultF
 import { updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryTabManager } from "./library-tab-manager.js";
 import { renderExplorerTree, handleExplorerTreeKeydown } from "./explorer-tree-renderer.js";
-import { NEXUS_COMPONENTS } from "../core/component-types.js";
 import { createLibraryDefinition } from "../core/library-models.js";
 import { createNexusSharePackage, parseNexusSharePackage } from "../core/library-sharing.js";
 import { createLibraryComposition } from "../core/library-compositions.js";
-import { saveSheetResourceToLibrary } from "../core/library-sheet-save.js";
 import { showUniversalContextMenu, getUniversalMenuFocusIndex } from "../core/context-menu.js";
 
 const LIBRARY_FOLDER_ICON_CLASSES = Object.freeze({
@@ -348,21 +346,14 @@ export function createLibraryApplicationClass({
       this._librarySelectedFolderId = "";
       this.bringToFront?.();
       return new Promise((resolve, reject) => {
-        this._libraryOperation = {
-          type: options.type === "save" ? "save" : "move",
-          payload: options.payload,
-          componentTypes: options.componentTypes ?? NEXUS_COMPONENTS,
-          name: String(options.initialName ?? ""),
-          selected: initial,
-          resolve,
-          reject
-        };
+        this._libraryOperation = { selected: initial, resolve, reject };
         Promise.resolve(this.render({ force: true })).then(() => this._renderLibraryOperation()).catch(error => {
           this._libraryOperation = null;
           reject(error);
         });
       });
     }
+
     _finishLibraryOperation(value) {
       const op = this._libraryOperation;
       if (!op) return;
@@ -387,36 +378,11 @@ export function createLibraryApplicationClass({
       const folders = preferences.folders.filter(folder => !folder.collection);
       const validIds = new Set(folders.map(folder => folder.id));
       if (!validIds.has(op.selected)) op.selected = this._state.folder || "";
-      const path = op.selected ? "Biblioteca / " + getLibraryFolderPath(preferences, op.selected) : "Biblioteca";
-      const save = op.type === "save";
-      const items = Array.isArray(op.payload?.items) ? op.payload.items : [];
-      const kinds = [...new Set(items.map(item => item?.kind === "group" ? "Grupo" : "Componente"))];
-      const nameWrap = footer.querySelector("[data-op-name-wrap]");
-      if (nameWrap) nameWrap.hidden = !save;
-      const nameInput = footer.querySelector("[data-operation-name]");
-      if (nameInput) nameInput.value = op.name || (items.length === 1 ? String(items[0]?.entry?.label ?? items[0]?.entry?.name ?? "") : "Seleção da ficha");
-      const pathNode = footer.querySelector("[data-op-selected-path]");
-      if (pathNode) { pathNode.textContent = path; pathNode.title = path; }
-      const typeNode = footer.querySelector("[data-op-type]");
-      if (typeNode) typeNode.textContent = save ? (kinds.join(" + ") || "Recurso") + " · " + items.length + " recurso(s)" : "Destino da operação";
       const confirm = footer.querySelector("[data-op-confirm]");
-      if (confirm) confirm.textContent = save ? "Salvar" : "Mover";
-      nameInput?.addEventListener("input", () => { op.name = nameInput.value; }, { signal });
+      if (confirm) confirm.textContent = "Mover";
       footer.querySelector("[data-op-cancel]")?.addEventListener("click", () => this._finishLibraryOperation(null), { signal });
-      confirm?.addEventListener("click", async () => {
-        if (!save) { this._finishLibraryOperation(op.selected || ""); return; }
-        const name = String(nameInput?.value ?? "").trim();
-        if (!name) { nameInput?.focus(); return; }
-        try {
-          const result = await saveSheetResourceToLibrary(op.payload, {
-            user: globalThis.game?.user, componentTypes: op.componentTypes, folderId: op.selected || "", name,
-            savePreferences: updater => this._savePreferences(updater)
-          });
-          globalThis.ui?.notifications?.info?.(result.saved + " recurso(s) salvo(s) na Biblioteca.");
-          this._finishLibraryOperation(result);
-        } catch (error) { globalThis.ui?.notifications?.warn?.("Não foi possível salvar: " + String(error?.message ?? error)); }
-      }, { signal });
-      (save ? nameInput : confirm)?.focus?.();
+      confirm?.addEventListener("click", () => this._finishLibraryOperation(op.selected || ""), { signal });
+      confirm?.focus?.();
     }
 
     async _mountExplorer() {
@@ -722,15 +688,15 @@ export function createLibraryApplicationClass({
       // o documento original nunca é copiado nem alterado.
       listenOnRoot("dragover", event => {
         const types = Array.from(event.dataTransfer?.types ?? []);
-        if (types.includes("application/x-nexus-library-resource") || types.includes("application/x-nexus-sheet-resource")) return;
+        if (types.includes("application/x-nexus-library-resource")) return;
         if (!types.some(type => type === "text/plain" || type === "application/json")) return;
         event.preventDefault();
         if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
-        root.classList.add("is-sheet-resource-drop-target");
+        root.classList.add("is-document-drop-target");
       });
       listenOnRoot("drop", async event => {
         const types = Array.from(event.dataTransfer?.types ?? []);
-        if (types.includes("application/x-nexus-library-resource") || types.includes("application/x-nexus-sheet-resource")) return;
+        if (types.includes("application/x-nexus-library-resource")) return;
         if (!types.some(type => type === "text/plain" || type === "application/json")) return;
         let nativePayload = null;
         for (const mime of ["text/plain", "application/json"]) {
@@ -750,7 +716,7 @@ export function createLibraryApplicationClass({
         }
         event.preventDefault();
         event.stopPropagation();
-        root.classList.remove("is-sheet-resource-drop-target");
+        root.classList.remove("is-document-drop-target");
         try {
           const document = await globalThis.game?.nexus?.documents?.resolve?.({ uuid: nativePayload.uuid });
           if (!document || document.documentName !== nativePayload.type) throw new Error("O documento Foundry não corresponde ao UUID recebido.");
@@ -781,48 +747,7 @@ export function createLibraryApplicationClass({
         }
       });
 
-      // Recebe snapshots de cards/grupos arrastados da ficha. O payload é
-      // validado como pacote NEXUS antes de qualquer gravação.
-      listenOnRoot("dragover", event => {
-        const types = Array.from(event.dataTransfer?.types ?? []);
-        if (!types.includes("application/x-nexus-sheet-resource")) return;
-        event.preventDefault();
-        if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
-        root.classList.add("is-sheet-resource-drop-target");
-      });
-      listenOnRoot("dragleave", event => {
-        if (!root.contains(event.relatedTarget)) root.classList.remove("is-sheet-resource-drop-target");
-      });
-      listenOnRoot("drop", async event => {
-        const types = Array.from(event.dataTransfer?.types ?? []);
-        if (!types.includes("application/x-nexus-sheet-resource")) return;
-        const raw = event.dataTransfer.getData("application/x-nexus-sheet-resource");
-        if (!raw) return;
-        event.preventDefault();
-        event.stopPropagation();
-        root.classList.remove("is-sheet-resource-drop-target");
-        try {
-          if (raw.length > 1048576) throw new Error("O arrasto excede o limite de 1 MB.");
-          const payload = JSON.parse(raw);
-          if (payload?.format !== "NEXUS-SHEET-RESOURCE" || payload.version !== 1 ||
-              !Array.isArray(payload.items) || payload.items.length < 1 || payload.items.length > 50) {
-            throw new Error("O formato de transferência da ficha não é compatível.");
-          }
-          const target = event.target instanceof Element ? event.target : event.target?.parentElement;
-          const folderRow = target?.closest?.("[data-library-folder-drop]");
-          const targetFolderId = folderRow?.dataset.libraryFolderDrop ?? this._state.folder ?? "";
-          const saved = await this.openOperation({type:"save",payload,componentTypes:NEXUS_COMPONENTS,initialFolderId:targetFolderId,initialName:payload.items.length===1?String(payload.items[0]?.name??"Recurso"):"Seleção da ficha"});
-          if (!saved) return;
-          const savedCount = saved.saved;
-          refreshFolders();
-          refreshCollections();
-          await render();
-          updateCommandbar();
-          globalThis.ui?.notifications?.info?.(savedCount + " card(s)/grupo(s) salvo(s) na Biblioteca.");
-        } catch (error) {
-          globalThis.ui?.notifications?.warn?.("Não foi possível salvar o arrasto na Biblioteca: " + error.message);
-        }
-      });
+
 
       const appRoot = root.closest(".nexus-library-application") ?? root;
       const nativeHeader = this.window?.header ?? appRoot.querySelector(".window-header");
@@ -1940,7 +1865,7 @@ export function createLibraryApplicationClass({
           { label: "Abrir", action: () => button.click() },
           { label: "Copiar como caminho", action: () => copyLibraryText(getLibraryFolderPath(this._getPreferences(), folderId)) },
           { label: "Enviar para…", disabled: folder.isDefault, action: async () => {
-            const destinationId = await this.openOperation({type:"move",initialFolderId:folder.parentId||""});
+            const destinationId = await this.openOperation({initialFolderId:folder.parentId||""});
             if (destinationId === null) return;
             await savePreferences(current => moveLibraryFolder(current, folderId, destinationId));
             refreshFolders(); await render();
@@ -2209,7 +2134,7 @@ export function createLibraryApplicationClass({
           }},
           { label: "Copiar como caminho", disabled: true },
           { label: "Enviar para…", action: async () => {
-            const destinationId = await this.openOperation({type:"move",initialFolderId:this._state.folder||""});
+            const destinationId = await this.openOperation({initialFolderId:this._state.folder||""});
             if (destinationId === null) return;
             setClipboard("move");
             await pasteClipboardInto(destinationId);
@@ -2308,7 +2233,7 @@ export function createLibraryApplicationClass({
           await render();
         };
         const sendSelectedTo = async () => {
-          const destinationId = await this.openOperation({type:"move",initialFolderId:this._state.folder||""});
+          const destinationId = await this.openOperation({initialFolderId:this._state.folder||""});
           if (destinationId === null) return;
           setClipboard("move");
           await pasteClipboardInto(destinationId);
