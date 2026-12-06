@@ -401,7 +401,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if(sheet._mode!=="appearance")return;
       if(event.target.closest("button,input,textarea,select,[contenteditable='true']") && !event.target.closest("[data-group-resize]"))return;
       // O foco só vai para o Canvas quando o próprio Canvas recebe interação.
-      // Cliques em inspetores e menus não passam por este listener.
+      // The Canvas is the only editing surface; focus is acquired only here.
       canvas.focus({ preventScroll: true });
       sheet._nexusCanvasKeyboardFocus = true;
       sheet._nexusInteractionActive=true;
