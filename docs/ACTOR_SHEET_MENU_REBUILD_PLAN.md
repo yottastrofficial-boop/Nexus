@@ -95,3 +95,21 @@ A orientação mais recente do responsável pelo projeto substitui a navegação
 - [ ] Validar a navegação e cada painel no Foundry VTT 14.360.
 
 A decisão atual remove a navegação vertical à esquerda; ela não autoriza apagar os serviços internos, nem altera por si só a decisão vigente de manter painéis independentes. Uma consolidação posterior em Inspector único exige uma etapa própria de arquitetura e paridade funcional.
+
+
+## Correções incrementais — 06/12/2026
+
+### Auditoria de Camadas
+
+- [x] Remover comandos duplicados de ordenação: a barra contextual mantém apenas a movimentação para grupos; os quatro comandos de ordem permanecem no bloco próprio.
+- [x] Adicionar nomes acessíveis e estado `aria-pressed` aos controles de visibilidade e bloqueio.
+- [x] Adicionar contrato automatizado para impedir a duplicação dos comandos e verificar a acessibilidade dos controles.
+- [x] Validar os workflows de regressão, manifesto, templates, estilos e empacotamento.
+
+**Resultado:** CI aprovado no commit `dddcb5a83f803e519b7e0bd959056f293b8643de`. Artefato de teste `nexus-1.0.0.192`, SHA-256 `e08b0e36616fc8a18f5539d8d2d749692a6beb595030582c8f5ccda8305ed5d5`. A publicação foi ignorada.
+
+### Próxima fatia — Inspector de Propriedades
+
+A próxima auditoria deve se concentrar na hierarquia da edição contextual: estado vazio, componente único, grupo selecionado e alternância entre abas. A seleção canônica continua pertencendo à ficha; o painel deve apenas projetar esse estado. Antes de mudar a estrutura visual, verificar os campos que dependem de tipo de componente, os controles de grupo e os fluxos de persistência já existentes.
+
+A validação visual/interativa no Foundry VTT 14.360 permanece pendente; CI não substitui esse teste.
