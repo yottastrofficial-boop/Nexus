@@ -152,3 +152,30 @@ A PR #170 foi integrada à main por autorização explícita, apesar da validaç
 - PR #170 integrada à `main` pelo commit `0ad8b20ae22a2b4601f484e35d4c6d8d9113bdc1`.
 - A integração foi autorizada com os testes automatizados aprovados, embora a validação funcional no Foundry VTT 14.360 ainda esteja pendente.
 - O merge não representa aprovação funcional. O roteiro manual de abertura, alternância de modos, fechamento e reabertura continua obrigatório antes de promover o checkpoint.
+
+
+## Fase 3 — projeções de contexto da ficha
+
+**Atualização:** 2026-12-06  
+**Branch:** `refactor/remove-legacy-left-sheet-rail-2026-12-05`
+
+A preparação do contexto em `NexusActorSheet._prepareContext()` ainda continha a montagem das view models de aliases e propriedades nativas. Essa lógica foi extraída para `scripts/sheets/actor-sheet-context.js`, mantendo a ficha como coordenadora e injetando explicitamente os resolvedores já existentes.
+
+- `buildActorSheetAliasViewModels()` deriva os valores, modo de edição, classificação, valor escalar e percentual dos aliases.
+- `buildActorSheetNativePropertyViewModels()` deriva valor atual, limite, tipo de editor, classificação e metadados de rolagem das propriedades nativas.
+- Os helpers não conhecem Foundry UI, não executam gravações e não mantêm estado. Recebem Actor, definições e funções de leitura como dependências.
+- A ficha continua sendo responsável por obter definições e dados do Actor e inserir as projeções em `context.nexus`.
+- Não foram alterados IDs, caminhos, flags, schemas, valores persistidos, permissões ou APIs públicas.
+
+O teste `tests/actor-sheet-context.test.mjs` cobre valores escalares e compostos, aliases vinculados, fórmulas, recursos, atributos, modos de edição e ausência de mutação dos objetos de origem.
+
+### Estado desta entrega
+
+- [x] Extração das projeções de aliases e propriedades nativas.
+- [x] Dependências explícitas, sem novo serviço ou registry.
+- [x] Testes unitários dos resultados e da ausência de mutação.
+- [ ] Revisar as projeções de grupos/camadas e componentes antes de novas extrações.
+- [ ] CI completa e build do pacote Foundry.
+- [ ] Validação manual da ficha no Foundry VTT 14.360.
+
+Esta é a primeira fatia da Fase 3, não a conclusão integral da preparação de dados e renderização. O manifesto estável e a versão publicada permanecem inalterados até o pacote candidato passar pelos gates do projeto.
