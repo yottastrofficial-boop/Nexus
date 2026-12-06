@@ -19,41 +19,20 @@ html.nexus-design-system {
   --nexus-ui-control-height: 34px;
 }
 
-html.nexus-design-system :is(
-  .application.nexus-themed-application,
-  .window-app.nexus-themed-application,
-  .nexus-sheet,
-  .nexus-panel-window,
-  .nexus-library-application,
-  .nexus-design-surface
-) {
+html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application, .nexus-sheet, .nexus-library-application, .nexus-design-surface) {
   color: var(--nexus-ui-text);
   font-family: var(--nexus-font-family, system-ui, sans-serif);
   text-shadow: none !important;
 }
 
-html.nexus-design-system :is(
-  .application.nexus-themed-application,
-  .window-app.nexus-themed-application,
-  .nexus-sheet,
-  .nexus-panel-window,
-  .nexus-library-application,
-  .nexus-design-surface
-) * {
+html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application, .nexus-sheet, .nexus-library-application, .nexus-design-surface) * {
   text-shadow: none !important;
   scrollbar-color: var(--nexus-scroll-thumb, var(--nexus-ui-accent)) var(--nexus-scroll-bg, var(--nexus-ui-field));
   scrollbar-width: thin;
 }
 
 /* Shared button styling without taking ownership of icon fonts. */
-html.nexus-design-system :is(
-  .application.nexus-themed-application,
-  .window-app.nexus-themed-application,
-  .nexus-sheet,
-  .nexus-panel-window,
-  .nexus-library-application,
-  .nexus-design-surface
-) :is(button, .button, .ui-control, .control-tool) {
+html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application, .nexus-sheet, .nexus-library-application, .nexus-design-surface) :is(button, .button, .ui-control, .control-tool) {
   appearance: none;
   display: inline-flex;
   align-items: center;
@@ -73,71 +52,29 @@ html.nexus-design-system :is(
 }
 
 /* NEXUS button typography excludes direct Font Awesome controls. Their native font and weight must survive. */
-html.nexus-design-system :is(
-  .application.nexus-themed-application,
-  .window-app.nexus-themed-application,
-  .nexus-sheet,
-  .nexus-panel-window,
-  .nexus-library-application,
-  .nexus-design-surface
-) :is(button, .button, .ui-control, .control-tool):not([class*="fa-"]):not([class~="fa"]):not([class~="fas"]):not([class~="far"]):not([class~="fab"]):not([class~="fal"]):not([class~="fad"]) {
+html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application, .nexus-sheet, .nexus-library-application, .nexus-design-surface) :is(button, .button, .ui-control, .control-tool):not([class*="fa-"]):not([class~="fa"]):not([class~="fas"]):not([class~="far"]):not([class~="fab"]):not([class~="fal"]):not([class~="fad"]) {
   font: inherit;
 }
 
-html.nexus-design-system :is(
-  .application.nexus-themed-application,
-  .window-app.nexus-themed-application,
-  .nexus-sheet,
-  .nexus-panel-window,
-  .nexus-library-application,
-  .nexus-design-surface
-) :is(button, .button, .ui-control, .control-tool):hover {
+html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application, .nexus-sheet, .nexus-library-application, .nexus-design-surface) :is(button, .button, .ui-control, .control-tool):hover {
   color: var(--nexus-ui-text);
   border-color: var(--nexus-ui-accent);
   background: var(--nexus-ui-surface-hover);
 }
 
-html.nexus-design-system :is(
-  .application.nexus-themed-application,
-  .window-app.nexus-themed-application,
-  .nexus-sheet,
-  .nexus-panel-window,
-  .nexus-library-application,
-  .nexus-design-surface
-) :is(button, .button, .ui-control, .control-tool):focus-visible {
+html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application, .nexus-sheet, .nexus-library-application, .nexus-design-surface) :is(button, .button, .ui-control, .control-tool):focus-visible {
   outline: 2px solid var(--nexus-ui-accent);
   outline-offset: 2px;
 }
 
-html.nexus-design-system :is(
-  .application.nexus-themed-application,
-  .window-app.nexus-themed-application,
-  .nexus-sheet,
-  .nexus-panel-window,
-  .nexus-library-application,
-  .nexus-design-surface
-) :is(button, .button, .ui-control, .control-tool).active,
-html.nexus-design-system :is(
-  .application.nexus-themed-application,
-  .window-app.nexus-themed-application,
-  .nexus-sheet,
-  .nexus-panel-window,
-  .nexus-library-application,
-  .nexus-design-surface
-) :is(button, .button, .ui-control, .control-tool)[aria-pressed="true"] {
+html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application, .nexus-sheet, .nexus-library-application, .nexus-design-surface) :is(button, .button, .ui-control, .control-tool).active,
+html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application, .nexus-sheet, .nexus-library-application, .nexus-design-surface) :is(button, .button, .ui-control, .control-tool)[aria-pressed="true"] {
   border-color: var(--nexus-ui-accent);
   color: var(--nexus-ui-text);
   background: var(--nexus-ui-surface-hover);
 }
 
-html.nexus-design-system :is(
-  .application.nexus-themed-application,
-  .window-app.nexus-themed-application,
-  .nexus-sheet,
-  .nexus-panel-window,
-  .nexus-library-application,
-  .nexus-design-surface
-) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
+html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application, .nexus-sheet, .nexus-library-application, .nexus-design-surface) :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
   min-width: 0;
   border: 1px solid var(--nexus-ui-border);
   border-radius: var(--nexus-ui-radius);
@@ -148,82 +85,47 @@ html.nexus-design-system :is(
   text-shadow: none !important;
 }
 
-html.nexus-design-system :is(
-  .application.nexus-themed-application,
-  .window-app.nexus-themed-application,
-  .nexus-sheet,
-  .nexus-panel-window,
-  .nexus-library-application,
-  .nexus-design-surface
-) :is(input, select, textarea):focus {
+html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application, .nexus-sheet, .nexus-library-application, .nexus-design-surface) :is(input, select, textarea):focus {
   border-color: var(--nexus-ui-accent);
   outline: 1px solid color-mix(in srgb, var(--nexus-ui-accent) 35%, transparent);
   outline-offset: 0;
 }
 
-html.nexus-design-system :is(
-  .application.nexus-themed-application,
-  .window-app.nexus-themed-application,
-  .nexus-sheet,
-  .nexus-panel-window,
-  .nexus-library-application,
-  .nexus-design-surface
-) :is(button, input, select, textarea):disabled {
+html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application, .nexus-sheet, .nexus-library-application, .nexus-design-surface) :is(button, input, select, textarea):disabled {
   opacity: .5;
   cursor: not-allowed;
 }
 
-html.nexus-design-system :is(
-  .application.nexus-themed-application,
-  .window-app.nexus-themed-application,
-  .nexus-sheet,
-  .nexus-panel-window,
-  .nexus-library-application,
-  .nexus-design-surface
-) *::-webkit-scrollbar {
+html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application, .nexus-sheet, .nexus-library-application, .nexus-design-surface) *::-webkit-scrollbar {
   width: 9px;
   height: 9px;
 }
 
-html.nexus-design-system :is(
-  .application.nexus-themed-application,
-  .window-app.nexus-themed-application,
-  .nexus-sheet,
-  .nexus-panel-window,
-  .nexus-library-application,
-  .nexus-design-surface
-) *::-webkit-scrollbar-track {
+html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application, .nexus-sheet, .nexus-library-application, .nexus-design-surface) *::-webkit-scrollbar-track {
   border-radius: 8px;
   background: var(--nexus-scroll-bg, var(--nexus-ui-field));
 }
 
-html.nexus-design-system :is(
-  .application.nexus-themed-application,
-  .window-app.nexus-themed-application,
-  .nexus-sheet,
-  .nexus-panel-window,
-  .nexus-library-application,
-  .nexus-design-surface
-) *::-webkit-scrollbar-thumb {
+html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application, .nexus-sheet, .nexus-library-application, .nexus-design-surface) *::-webkit-scrollbar-thumb {
   border: 2px solid var(--nexus-scroll-bg, var(--nexus-ui-field));
   border-radius: 8px;
   background: var(--nexus-scroll-thumb, var(--nexus-ui-accent));
 }
 
 /* Application chrome: title bars and native window controls keep their icons. */
-html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application, .nexus-panel-window) .window-header {
+html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application) .window-header {
   border-bottom: 1px solid var(--nexus-ui-border);
   color: var(--nexus-ui-text);
   background: var(--nexus-ui-surface);
   text-shadow: none !important;
 }
 
-html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application, .nexus-panel-window) .window-header :is(.window-title, .window-title *) {
+html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application) .window-header :is(.window-title, .window-title *) {
   color: var(--nexus-ui-text);
   text-shadow: none !important;
 }
 
-html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application, .nexus-panel-window) .window-header :is(.header-control, .window-control, button) {
+html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application) .window-header :is(.header-control, .window-control, button) {
   display: inline-grid;
   place-items: center;
   width: 30px;
@@ -238,13 +140,13 @@ html.nexus-design-system :is(.application.nexus-themed-application, .window-app.
   box-shadow: none;
 }
 
-html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application, .nexus-panel-window) .window-header :is(.header-control, .window-control, button):hover {
+html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application) .window-header :is(.header-control, .window-control, button):hover {
   border-color: var(--nexus-ui-border);
   color: var(--nexus-ui-text);
   background: var(--nexus-ui-surface-hover);
 }
 
-html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application, .nexus-panel-window) .window-header :is(i, svg) {
+html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application) .window-header :is(i, svg) {
   display: inline-block;
   width: 1em;
   height: 1em;
@@ -316,7 +218,7 @@ html.nexus-design-system .window-app.nexus-window {
 }
 
 /* Universal Library toolbar: one search surface, compact actions, optional filters. */
-html.nexus-design-system :is(.nexus-library-application, .nexus-panel-window:has(.nexus-library-panel)) .nexus-library-toolbar-unified {
+html.nexus-design-system :is(.nexus-library-application) .nexus-library-toolbar-unified {
   display: flex !important;
   flex-direction: column !important;
   align-items: stretch !important;
@@ -714,47 +616,25 @@ html.nexus-design-system .nexus-sheet {
   font-family: var(--nexus-font-family, system-ui, sans-serif);
 }
 
-html.nexus-design-system .nexus-sheet :is(
-  .nexus-side-section h3,
-  .nexus-tool-panel h3,
-  .nexus-sheet-element,
-  .nexus-sheet-element > strong
-) {
+html.nexus-design-system .nexus-sheet :is(.nexus-sheet-element, .nexus-sheet-element > strong) {
   color: var(--nexus-panel-text, #e7edf5);
 }
 
-html.nexus-design-system .nexus-sheet :is(
-  .nexus-side-section p,
-  .nexus-side-section label,
-  .nexus-tool-panel p,
-  .nexus-tool-panel label,
-  .nexus-sheet-element > small
-) {
+html.nexus-design-system .nexus-sheet :is(.nexus-sheet-element > small) {
   color: var(--nexus-panel-muted, #9aadc2);
 }
 
-html.nexus-design-system .nexus-sheet :is(
-  .nexus-modes,
-  .nexus-tool-panel,
-  .nexus-side-section
-) {
+html.nexus-design-system .nexus-sheet {
   background-color: var(--nexus-panel-bg, #182330);
 }
 
-html.nexus-design-system .nexus-sheet :is(
-  .nexus-modes button.active,
-  .nexus-layout-tab.active
-) {
+html.nexus-design-system .nexus-sheet {
   color: var(--nexus-button-active-text, var(--nexus-panel-text, #e7edf5));
   border-color: var(--nexus-button-active-border, var(--nexus-highlight-color, #78b7e8));
   background: var(--nexus-button-active-bg, var(--nexus-button-bg, #315b7d));
 }
 
-html.nexus-design-system .nexus-sheet :is(
-  .nexus-tool-panel input:not([type="checkbox"]),
-  .nexus-side-section input:not([type="checkbox"]),
-  .nexus-side-section select
-) {
+html.nexus-design-system .nexus-sheet {
   color: var(--nexus-field-text, var(--nexus-panel-text, #e7edf5));
   border-color: var(--nexus-field-border, var(--nexus-panel-border, #3c5067));
   background: var(--nexus-field-bg, var(--nexus-panel-input, #111b27));
@@ -974,15 +854,13 @@ html.nexus-design-system:not([data-nexus-theme="foundry"]) ::selection {
   color: var(--nexus-ui-text); background: color-mix(in srgb, var(--nexus-ui-accent) 38%, transparent);
 }
 /* Window actions remain icon controls rather than square tiles. */
-html.nexus-design-system:not([data-nexus-theme="foundry"]) :is(.application, .window-app) .window-header :is(.header-control, .window-control, button):not(.nexus-library-tab-select):not(.nexus-library-tab-close):not(.nexus-library-tab-add),
-html.nexus-design-system .nexus-panel-window .window-header :is(.header-control, .window-control, button):not(.nexus-library-tab-select):not(.nexus-library-tab-close):not(.nexus-library-tab-add) {
+html.nexus-design-system:not([data-nexus-theme="foundry"]) :is(.application, .window-app) .window-header :is(.header-control, .window-control, button):not(.nexus-library-tab-select):not(.nexus-library-tab-close):not(.nexus-library-tab-add) {
   appearance: none; inline-size: 28px !important; min-inline-size: 28px !important;
   block-size: 28px !important; min-block-size: 28px !important;
   padding: 0 !important; border: 0 !important; border-radius: 50% !important; background: transparent !important;
   box-shadow: none !important; aspect-ratio: auto;
 }
-html.nexus-design-system:not([data-nexus-theme="foundry"]) :is(.application, .window-app) .window-header :is(.header-control, .window-control, button):hover,
-html.nexus-design-system .nexus-panel-window .window-header :is(.header-control, .window-control, button):hover {
+html.nexus-design-system:not([data-nexus-theme="foundry"]) :is(.application, .window-app) .window-header :is(.header-control, .window-control, button):hover {
   color: var(--nexus-ui-text); background: var(--nexus-ui-surface-hover) !important;
 }
 /* Theme studio component gallery. */
@@ -1063,16 +941,9 @@ html.nexus-design-system .nexus-sheet .nexus-workspace {
 html.nexus-design-system .nexus-sheet[data-mode="appearance"] .nexus-workspace.nexus-workspace-clean {
   grid-template-columns: minmax(0, 1fr) !important;
 }
-html.nexus-design-system .nexus-sheet .nexus-layout-tabs {
-  display: flex; flex-direction: column; align-items: stretch; gap: 5px; width: 100%;
-}
-html.nexus-design-system .nexus-sheet .nexus-layout-tab {
-  inline-size: 100%; min-block-size: 34px; padding: 5px; border: 1px solid transparent;
-  border-radius: 6px; color: var(--nexus-ui-muted); background: transparent; box-shadow: none;
-}
-html.nexus-design-system .nexus-sheet .nexus-layout-tab:is(:hover, :focus-visible, .active) {
-  border-color: var(--nexus-ui-border); color: var(--nexus-ui-text); background: var(--nexus-ui-surface-hover);
-}
+
+
+
 
 /* Chat scroll, composer and controls share the active panel surface. */
 html.nexus-design-system :is(#chat, .chat-sidebar, #chat-log, .chat-log, .chat-scroll, #chat-form, .chat-form, #chat-controls, .chat-controls) {
@@ -1112,8 +983,8 @@ html.nexus-design-system .nexus-design-sample-type textarea { resize: none; }
 
 
 /* Native icon glyphs remain owned by Foundry/Font Awesome; normalize only their layout box. */
-html.nexus-design-system:not([data-nexus-theme="foundry"]) :is(i[class*="fa-"],span[class*="fa-"],[class^="fa-"],[class*=" fa-"]),
-html.nexus-design-system .nexus-design-surface :is(i[class*="fa-"],span[class*="fa-"],[class^="fa-"],[class*=" fa-"]) {
+html.nexus-design-system:not([data-nexus-theme="foundry"]) :is(i[class*="fa-"], span[class*="fa-"], [class^="fa-"], [class*=" fa-"]),
+html.nexus-design-system .nexus-design-surface :is(i[class*="fa-"], span[class*="fa-"], [class^="fa-"], [class*=" fa-"]) {
   display:inline-block;
   line-height:1;
   vertical-align:middle;
@@ -1122,7 +993,7 @@ html.nexus-design-system .nexus-design-surface :is(i[class*="fa-"],span[class*="
 }
 
 /* Component-category tokens are scoped to NEXUS-owned surfaces. */
-html.nexus-design-system .nexus-design-surface :is(button,.button,.ui-control,.control-tool) {
+html.nexus-design-system .nexus-design-surface :is(button, .button, .ui-control, .control-tool) {
   color:var(--nexus-component-buttons-text,var(--nexus-ui-text));
   background:var(--nexus-component-buttons-background,var(--nexus-ui-surface));
   border-color:var(--nexus-component-buttons-border,var(--nexus-ui-border));
@@ -1130,8 +1001,8 @@ html.nexus-design-system .nexus-design-surface :is(button,.button,.ui-control,.c
   border-width:var(--nexus-component-buttons-border-width,1px);
   border-radius:var(--nexus-component-buttons-radius,var(--nexus-ui-radius));
 }
-html.nexus-design-system .nexus-design-surface :is(button,.button,.ui-control,.control-tool):hover { filter:brightness(1.08); }
-html.nexus-design-system .nexus-design-surface :is(.nexus-component:not(.is-group-member),.nexus-sheet-element,.nexus-library-card,.nexus-design-sample-container) {
+html.nexus-design-system .nexus-design-surface :is(button, .button, .ui-control, .control-tool):hover { filter:brightness(1.08); }
+html.nexus-design-system .nexus-design-surface :is(.nexus-component:not(.is-group-member), .nexus-sheet-element, .nexus-library-card, .nexus-design-sample-container) {
   color:var(--nexus-component-containers-text,var(--nexus-ui-text));
   background-color:var(--nexus-component-containers-background,var(--nexus-ui-surface-raised));
   border-color:var(--nexus-component-containers-border,var(--nexus-ui-border));
@@ -1139,7 +1010,7 @@ html.nexus-design-system .nexus-design-surface :is(.nexus-component:not(.is-grou
   border-width:var(--nexus-component-containers-border-width,1px);
   border-radius:var(--nexus-component-containers-radius,var(--nexus-ui-radius));
 }
-html.nexus-design-system .nexus-design-surface :is(button.is-selected,button.is-active,button.active,button[aria-selected="true"],button[aria-pressed="true"],[role="button"].is-selected,[role="button"].is-active,[role="button"].active,[role="button"][aria-pressed="true"],[role="tab"].is-selected,[role="tab"].is-active,[role="tab"].active,[role="tab"][aria-selected="true"],[role="option"][aria-selected="true"]) {
+html.nexus-design-system .nexus-design-surface :is(button.is-selected, button.is-active, button.active, button[aria-selected="true"], button[aria-pressed="true"], [role="button"].is-selected, [role="button"].is-active, [role="button"].active, [role="button"][aria-pressed="true"], [role="tab"].is-selected, [role="tab"].is-active, [role="tab"].active, [role="tab"][aria-selected="true"], [role="option"][aria-selected="true"]) {
   color:var(--nexus-component-highlights-text,var(--nexus-ui-text));
   background-color:var(--nexus-component-highlights-background,var(--nexus-ui-surface-hover));
   border-color:var(--nexus-component-highlights-border,var(--nexus-ui-accent));
@@ -1147,7 +1018,7 @@ html.nexus-design-system .nexus-design-surface :is(button.is-selected,button.is-
   border-width:var(--nexus-component-highlights-border-width,1px);
   border-radius:var(--nexus-component-highlights-radius,var(--nexus-ui-radius));
 }
-html.nexus-design-system .nexus-design-surface :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea) {
+html.nexus-design-system .nexus-design-surface :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) {
   color:var(--nexus-component-fields-text,var(--nexus-ui-text));
   background-color:var(--nexus-component-fields-background,var(--nexus-ui-field));
   border-color:var(--nexus-component-fields-border,var(--nexus-ui-border));
@@ -1287,7 +1158,8 @@ html.nexus-design-system .nexus-design-css-editor > summary { display:flex; just
 html.nexus-design-system .nexus-design-css-editor > summary::-webkit-details-marker { display:none; }
 html.nexus-design-system .nexus-design-css-editor > summary span { color:var(--nexus-ui-muted); font-size:.85em; }
 html.nexus-design-system .nexus-design-css-editor > label { display:grid; gap:6px; padding:0 12px 8px; }
-html.nexus-design-system .nexus-design-css-editor textarea, html.nexus-design-system .nexus-design-css-example { width:100%; min-height:150px; resize:vertical; box-sizing:border-box; padding:12px; border:1px solid var(--nexus-ui-border); border-radius:6px; color:var(--nexus-ui-text); background:#101722; font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; tab-size:2; white-space:pre; }
+html.nexus-design-system .nexus-design-css-editor textarea,
+html.nexus-design-system .nexus-design-css-example { width:100%; min-height:150px; resize:vertical; box-sizing:border-box; padding:12px; border:1px solid var(--nexus-ui-border); border-radius:6px; color:var(--nexus-ui-text); background:#101722; font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; tab-size:2; white-space:pre; }
 html.nexus-design-system .nexus-design-css-error { margin:0; padding:0 12px 10px; color:var(--nexus-ui-muted); font-size:11px; }
 html.nexus-design-system .nexus-design-css-error.is-error { color:var(--nexus-state-danger); }
 html.nexus-design-system .nexus-design-css-example { min-height:0; margin-top:12px; overflow:auto; }
@@ -1343,9 +1215,9 @@ html.nexus-design-system .nexus-sheet:is([data-mode="play"], [data-mode="config"
 
 /* Core configuration windows receive palette tokens without inheriting NEXUS app resets. */
 html.nexus-design-system:not([data-nexus-theme="foundry"]) .nexus-themed-configuration { color:var(--nexus-ui-text); font-family:var(--nexus-font-family,system-ui,sans-serif); }
-html.nexus-design-system:not([data-nexus-theme="foundry"]) .nexus-themed-configuration :is(.window-header,.window-content,.application-content) { color:var(--nexus-ui-text); }
-html.nexus-design-system:not([data-nexus-theme="foundry"]) .nexus-themed-configuration :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea) { color:var(--nexus-ui-text); background:var(--nexus-ui-field); border-color:var(--nexus-ui-border); }
-html.nexus-design-system:not([data-nexus-theme="foundry"]) .nexus-themed-configuration :is(button,.button) { color:var(--nexus-ui-text); background:var(--nexus-ui-surface); border-color:var(--nexus-ui-border); }
+html.nexus-design-system:not([data-nexus-theme="foundry"]) .nexus-themed-configuration :is(.window-header, .window-content, .application-content) { color:var(--nexus-ui-text); }
+html.nexus-design-system:not([data-nexus-theme="foundry"]) .nexus-themed-configuration :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea) { color:var(--nexus-ui-text); background:var(--nexus-ui-field); border-color:var(--nexus-ui-border); }
+html.nexus-design-system:not([data-nexus-theme="foundry"]) .nexus-themed-configuration :is(button, .button) { color:var(--nexus-ui-text); background:var(--nexus-ui-surface); border-color:var(--nexus-ui-border); }
 
 
 /* Consolidated NEXUS Library UI contract (1.0.0.138). */
@@ -1730,22 +1602,22 @@ html.nexus-design-system .nexus-library-application .nexus-library-font-preview 
 
 
 /* NEXUS theme families — restrained stylistic signatures layered over shared structure. */
-html.nexus-design-system[data-nexus-theme="style-medieval"] .nexus-design-surface :is(.nexus-panel-window,.nexus-tool-panel,.nexus-library-card,.nexus-design-studio-section) {
+html.nexus-design-system[data-nexus-theme="style-medieval"] .nexus-design-surface :is(.nexus-library-card, .nexus-design-studio-section) {
   border-color: color-mix(in srgb, var(--nexus-panel-accent) 62%, var(--nexus-panel-border));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nexus-highlight-color) 10%, transparent);
 }
-html.nexus-design-system[data-nexus-theme="style-cosmic-horror"] .nexus-design-surface :is(.nexus-panel-window,.nexus-tool-panel,.nexus-library-card) {
+html.nexus-design-system[data-nexus-theme="style-cosmic-horror"] .nexus-design-surface :is(.nexus-library-card) {
   border-color: color-mix(in srgb, var(--nexus-panel-accent) 48%, var(--nexus-panel-border));
   box-shadow: 0 3px 14px color-mix(in srgb, var(--nexus-panel-bg) 72%, #000);
 }
-html.nexus-design-system[data-nexus-theme="style-hero"] .nexus-design-surface :is(.nexus-panel-window,.nexus-tool-panel,.nexus-library-card) {
+html.nexus-design-system[data-nexus-theme="style-hero"] .nexus-design-surface :is(.nexus-library-card) {
   border-color: color-mix(in srgb, var(--nexus-panel-accent) 44%, var(--nexus-panel-border));
 }
-html.nexus-design-system[data-nexus-theme="style-cyberpunk"] .nexus-design-surface :is(.nexus-panel-window,.nexus-tool-panel,.nexus-library-card,.nexus-design-studio-section) {
+html.nexus-design-system[data-nexus-theme="style-cyberpunk"] .nexus-design-surface :is(.nexus-library-card, .nexus-design-studio-section) {
   border-color: color-mix(in srgb, var(--nexus-highlight-color) 42%, var(--nexus-panel-border));
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--nexus-panel-accent) 14%, transparent), 0 0 16px color-mix(in srgb, var(--nexus-panel-accent) 12%, transparent);
 }
-html.nexus-design-system[data-nexus-theme="style-cyberpunk"] .nexus-design-surface :is(button,.button):focus-visible {
+html.nexus-design-system[data-nexus-theme="style-cyberpunk"] .nexus-design-surface :is(button, .button):focus-visible {
   box-shadow: 0 0 0 2px var(--nexus-panel-bg), 0 0 0 4px var(--nexus-highlight-color), 0 0 12px color-mix(in srgb, var(--nexus-highlight-color) 35%, transparent);
 }
 
@@ -1759,12 +1631,13 @@ html .nexus-library-application .nexus-library-commandbar input.nexus-library-se
 }
 
 /* Fixed Canvas contract: 800×800 with an 8px gutter in every mode. */
-html.nexus-design-system .nexus-sheet{width:100%!important;height:100%!important;min-height:0!important}
-html.nexus-design-system .nexus-sheet .nexus-workspace{height:100%!important;min-height:0!important}
-html.nexus-design-system .nexus-sheet .nexus-canvas-stage{width:100%!important;height:100%!important;min-width:0!important;min-height:0!important}
-html.nexus-design-system .nexus-sheet .nexus-canvas-scroll{display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;box-sizing:border-box!important;padding:8px!important;overflow:auto!important}
-html.nexus-design-system .nexus-sheet .nexus-canvas{flex:0 0 800px!important;width:800px!important;min-width:800px!important;max-width:800px!important;height:800px!important;min-height:800px!important;max-height:800px!important;margin:auto!important;transform:none!important}
-html.nexus-design-system .application.nexus.sheet.actor,html.nexus-design-system .window-app.nexus.sheet.actor{width:816px!important;height:874px!important;min-width:816px!important;min-height:874px!important;max-width:816px!important;max-height:874px!important}
+html.nexus-design-system .nexus-sheet {width:100%!important;height:100%!important;min-height:0!important}
+html.nexus-design-system .nexus-sheet .nexus-workspace {height:100%!important;min-height:0!important}
+html.nexus-design-system .nexus-sheet .nexus-canvas-stage {width:100%!important;height:100%!important;min-width:0!important;min-height:0!important}
+html.nexus-design-system .nexus-sheet .nexus-canvas-scroll {display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;box-sizing:border-box!important;padding:8px!important;overflow:auto!important}
+html.nexus-design-system .nexus-sheet .nexus-canvas {flex:0 0 800px!important;width:800px!important;min-width:800px!important;max-width:800px!important;height:800px!important;min-height:800px!important;max-height:800px!important;margin:auto!important;transform:none!important}
+html.nexus-design-system .application.nexus.sheet.actor,
+html.nexus-design-system .window-app.nexus.sheet.actor {width:816px!important;height:874px!important;min-width:816px!important;min-height:874px!important;max-width:816px!important;max-height:874px!important}
 
 
 /* 1.0.0.171 — Canvas dimensions refer to the actual drawable area. */
@@ -1869,35 +1742,17 @@ html.nexus-design-system .nexus-library-custom-card-preview-value.is-placeholder
 
 
 /* Portaled windows own the surface; their editor contents stay transparent. */
-html.nexus-design-system .nexus-panel-window {
-  color: var(--nexus-panel-text, var(--nexus-ui-text, #edf2f8));
-  background: var(--nexus-panel-surface, var(--nexus-ui-surface, #202d3d));
-  border-color: var(--nexus-panel-border, var(--nexus-ui-border, #40546b));
-}
-html.nexus-design-system :is(.nexus-component-inspector, .nexus-behavior-editor) {
+
+html.nexus-design-system {
   color: var(--nexus-panel-text, var(--nexus-ui-text, #edf2f8));
   background: transparent;
   border-color: transparent;
   box-shadow: none;
 }
-html.nexus-design-system .nexus-panel-window .nexus-settings-section {
-  color: var(--nexus-panel-text, #edf2f8);
-  background: transparent;
-}
-html.nexus-design-system .nexus-panel-window .nexus-settings-section.active {
-  color: var(--nexus-panel-text, #edf2f8);
-  background: color-mix(in srgb, var(--nexus-panel-highlight, var(--nexus-highlight-color, #78b7e8)) 8%, transparent);
-  border-color: transparent;
-  box-shadow: inset 2px 0 var(--nexus-panel-highlight, var(--nexus-highlight-color, #78b7e8));
-}
-html.nexus-design-system :is(.nexus-panel-window) .nexus-settings-section :is(h3,h4,label) {
-  color: inherit;
-}
-html.nexus-design-system :is(.nexus-panel-window) .nexus-settings-section :is(input:not([type="checkbox"]),select,textarea) {
-  color: var(--nexus-panel-text, #edf2f8);
-  background: var(--nexus-panel-input, #111b27);
-  border-color: var(--nexus-panel-border, #40546b);
-}
+
+
+
+
 
 
 /* Selected Canvas components must keep a text color paired with the highlight
@@ -1962,79 +1817,25 @@ html.nexus-design-system .nexus-library-application .nexus-library-tab[data-libr
 }
 
 /* General settings rail: compact controls with bounded focus and active states. */
-html.nexus-design-system .nexus-panel-window .nexus-settings-panel {
-  grid-template-columns:42px minmax(0,1fr); min-width:0; min-height:0;
-  background:var(--nexus-window-content,var(--nexus-panel-bg,#182330));
-}
-html.nexus-design-system .nexus-panel-window .nexus-settings-rail {
-  align-items:center; gap:6px; padding:10px 5px;
-  border-right:1px solid var(--nexus-panel-border,#40546b); background:var(--nexus-panel-bg,#182330);
-}
-html.nexus-design-system .nexus-panel-window .nexus-settings-rail button {
-  display:grid; place-items:center; flex:0 0 30px; width:30px; min-width:30px; height:30px;
-  min-height:30px; padding:0; border:1px solid transparent; border-radius:7px;
-  color:var(--nexus-panel-muted,#a5b6c9); background:transparent; box-shadow:none; font-size:15px; cursor:pointer;
-}
-html.nexus-design-system .nexus-panel-window .nexus-settings-rail button:hover {
-  color:var(--nexus-panel-text,#edf0f6); border-color:var(--nexus-panel-border,#40546b);
-  background:var(--nexus-panel-hover,#2b3b4e); filter:none;
-}
-html.nexus-design-system .nexus-panel-window .nexus-settings-rail button.active {
-  color:var(--nexus-panel-text,#edf0f6);
-  border-color:color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 35%,transparent);
-  background:color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 13%,var(--nexus-panel-surface,#202e3e));
-  box-shadow:inset 2px 0 var(--nexus-highlight-color,#78b7e8);
-}
-html.nexus-design-system .nexus-panel-window .nexus-settings-rail button:focus-visible {
-  outline:2px solid var(--nexus-focus-ring,var(--nexus-highlight-color,#78b7e8)); outline-offset:-2px;
-}
-html.nexus-design-system .nexus-panel-window .nexus-settings-drawer {
-  min-width:0; min-height:0; padding:14px 16px; background:transparent;
-}
-html.nexus-design-system .nexus-panel-window .nexus-settings-section {
-  gap:12px; padding:2px 0 10px; color:var(--nexus-panel-text,#edf0f6); background:transparent;
-}
-html.nexus-design-system .nexus-panel-window .nexus-settings-section h3 {
-  margin:0 0 3px; color:var(--nexus-panel-text,#edf0f6); font-size:13px; font-weight:700; letter-spacing:.01em;
-}
-html.nexus-design-system .nexus-panel-window .nexus-settings-section h4 {
-  margin:5px 0 0; padding:10px 0 0; border-top:1px solid var(--nexus-panel-border,#40546b);
-  color:var(--nexus-panel-text,#edf0f6); font-size:10px; font-weight:700; letter-spacing:.055em; text-transform:uppercase;
-}
-html.nexus-design-system .nexus-panel-window .nexus-settings-section > label:not(.nexus-check) {
-  gap:6px; color:var(--nexus-panel-muted,#a5b6c9); font-size:11px; font-weight:600;
-}
-html.nexus-design-system .nexus-panel-window .nexus-settings-section input:not([type="checkbox"]),
-html.nexus-design-system .nexus-panel-window .nexus-settings-section select {
-  min-height:34px; padding:7px 9px; border:1px solid var(--nexus-field-border,var(--nexus-panel-border,#40546b));
-  border-radius:6px; color:var(--nexus-field-text,var(--nexus-panel-text,#edf0f6));
-  background:var(--nexus-field-bg,var(--nexus-panel-input,#111b27)); box-shadow:none;
-}
+
+
+
+
+
+
+
+
+
+
+
+
 
 /* Component Inspector presentation is owned by the panel presentation layer. */
 
 /* The add-flow control keeps its action and receives a stable circular hit area. */
-html.nexus-design-system .nexus-panel-window .nexus-interaction-flowbar {
-  display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0;
-  padding:0 0 8px; border-bottom:1px solid var(--nexus-panel-border,#40546b);
-}
-html.nexus-design-system .nexus-panel-window .nexus-interaction-flow-tools {
-  display:flex; align-items:center; justify-content:flex-end; flex:0 0 auto; flex-wrap:wrap;
-  gap:6px; min-width:0; margin-left:auto;
-}
-html.nexus-design-system .nexus-panel-window .nexus-interaction-add-flow {
-  display:grid; place-items:center; flex:0 0 28px; width:28px; min-width:28px;
-  height:28px; min-height:28px; padding:0; border:1px solid var(--nexus-panel-border,#40546b);
-  border-radius:50%; color:var(--nexus-panel-text,#edf0f6); background:var(--nexus-panel-surface,#202e3e);
-  box-shadow:none; font-size:18px; font-weight:600; line-height:1; cursor:pointer;
-}
-html.nexus-design-system .nexus-panel-window .nexus-interaction-add-flow:hover {
-  border-color:var(--nexus-highlight-color,#78b7e8); background:var(--nexus-panel-hover,#30465d); filter:none;
-}
-html.nexus-design-system .nexus-panel-window .nexus-interaction-add-flow:focus-visible {
-  outline:2px solid var(--nexus-focus-ring,var(--nexus-highlight-color,#78b7e8)); outline-offset:2px;
-}
-html.nexus-design-system .nexus-panel-window .nexus-interaction-empty-state {
-  min-height:150px; margin-top:8px; border-radius:8px;
-  background:color-mix(in srgb,var(--nexus-panel-surface,#202e3e) 42%,transparent);
-}
+
+
+
+
+
+
