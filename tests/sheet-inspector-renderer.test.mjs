@@ -73,8 +73,9 @@ assert.match(floatingPanelsCss.slice(inspectorStylesIndex), /\.nexus-inspector-s
 assert.match(floatingPanelsCss.slice(inspectorStylesIndex), /\.nexus-inspector-grid[\s\S]*?grid-template-columns:repeat\(auto-fit/,
   "Inspector fields must adapt to the available panel width");
 
-const actorListeners = await readFile(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
-const actorSheet = await readFile(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
+const actorListeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
+const actorSheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
+const template = readFileSync(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
 assert.match(template, /data-component-setting="width" type="number" min="70"/, "Inspector width must match the Canvas minimum");
 assert.match(template, /data-component-setting="height" type="number" min="60"/, "Inspector height must match the Canvas minimum");
 assert.match(actorListeners, /component\.w = clamp\(Number\(input\.value\) \|\| component\.w, 70, layout\.width\)/);

@@ -1039,8 +1039,8 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       }
       if (key === "updateSource") { component.updateSource = !!input.checked; await sheet._writeLayouts(layouts,active); sheet.render({force:true}); return; }
       sheet._captureHistory();
-      if(key==="width") component.w=clamp(Number(input.value)||component.w,20,layout.width);
-      else if(key==="height") component.h=clamp(Number(input.value)||component.h,20,layout.height);
+      if(key==="width") { component.w=clamp(Number(input.value)||component.w,70,layout.width); component.x=clamp(component.x,0,layout.width-component.w); }
+      else if(key==="height") { component.h=clamp(Number(input.value)||component.h,60,layout.height); component.y=clamp(component.y,0,layout.height-component.h); }
       else if(key==="x") component.x=clamp(Number(input.value)||0,0,layout.width-component.w);
       else if(key==="y") component.y=clamp(Number(input.value)||0,0,layout.height-component.h);
       else if(key==="currentPath" || key==="maxPath") { const path=String(input.value).replace(/^system\./,"").trim(); if(!/^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*$/.test(path) || path.split(".").some(part=>["__proto__","prototype","constructor"].includes(part))) return; component[key]=path; }
@@ -1119,6 +1119,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       else if(key==="columns") component.columns=clamp(Number(input.value)||3,1,12);
       else if(key==="placeholder") component.placeholder=String(input.value).slice(0,100);
       await sheet._writeLayouts(layouts,active);
+      sheet._currentLayout = layout;
       sheet._componentEditorTargetId = id;
       sheet._selectedIds = new Set([id]);
       restoreEditorViewport();
@@ -1225,6 +1226,20 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         }
         sheet._componentEditorTargetId = id;
         sheet._selectedIds = new Set([id]);
+      }
+      if (["x", "y", "width", "height"].includes(key)) {
+        const node = sheet.element?.querySelector(`.nexus-component[data-id="${CSS.escape(id)}"]`);
+        if (node) Object.assign(node.style, { left: `${component.x}px`, top: `${component.y}px`, width: `${component.w}px`, height: `${component.h}px` });
+        const inspector = input.closest(".nexus-component-inspector");
+        const xInput = inspector?.querySelector('[data-component-setting="x"]');
+        const yInput = inspector?.querySelector('[data-component-setting="y"]');
+        const widthInput = inspector?.querySelector('[data-component-setting="width"]');
+        const heightInput = inspector?.querySelector('[data-component-setting="height"]');
+        if (xInput) xInput.value = String(component.x);
+        if (yInput) yInput.value = String(component.y);
+        if (widthInput) widthInput.value = String(component.w);
+        if (heightInput) heightInput.value = String(component.h);
+        sheet._refreshCanvasGroups?.();
       }
       if (key === "width" || key === "height") sheet._refreshBoundComponents?.();
     });

@@ -3073,11 +3073,15 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const component = layout.components.find(c => c.id === ids[0]); if (!component) return;
     const key = input.dataset.componentSetting;
     if (key === "format") { const family=component.type.startsWith("pv")?"pv":component.type.startsWith("pm")?"pm":component.type.startsWith("pe")?"pe":null; if(family){const format=input.value;component.type=format==="bar"?`${family}-bar`:format==="ring"&&family==="pv"?"pv-ring":family;} }
-    else if (["width","height"].includes(key)) component[key === "width" ? "w" : "h"] = clamp(Number(input.value) || (key === "width" ? 20 : 20), 20, key === "width" ? layout.width : layout.height);
+    else if (key === "width") { component.w = clamp(Number(input.value) || component.w, 70, layout.width); component.x = clamp(component.x, 0, layout.width - component.w); }
+    else if (key === "height") { component.h = clamp(Number(input.value) || component.h, 60, layout.height); component.y = clamp(component.y, 0, layout.height - component.h); }
+    else if (key === "x") component.x = clamp(Number(input.value) || 0, 0, layout.width - component.w);
+    else if (key === "y") component.y = clamp(Number(input.value) || 0, 0, layout.height - component.h);
     await this._writeLayouts(layouts,active); this._currentLayout = layout;
     const el = this.element?.querySelector(`.nexus-component[data-id="${component.id}"]`);
     if (key === "format") { this.render({force:true}); return; }
-    if (el) { el.style.width = `${component.w}px`; el.style.height = `${component.h}px`; }
+    if (el) { el.style.left = `${component.x}px`; el.style.top = `${component.y}px`; el.style.width = `${component.w}px`; el.style.height = `${component.h}px`; }
+    this._refreshCanvasGroups?.();
   }
   _captureHistory() {
     const layouts = this.actor.getFlag("nexus", "layouts") ?? {};
