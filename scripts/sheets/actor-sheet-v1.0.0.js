@@ -7,7 +7,7 @@ import { DEFAULT_LAYOUT, THEME_TOKENS, THEME_PALETTES, applyScopedTheme } from "
 import { DESIGN_THEME_CHOICES } from "../core/design-constants.js";
 import { createSheetInteractionState } from "./sheet-interaction-state.js";
 import { normalizeSheetSelection, resolveSheetGroupTarget, expandSheetLayerSelectionToOwningGroups, resolveSheetLayerMoveSelection, reorderSheetLayerComponents } from "./sheet-focus-controller.js";
-import { buildActorSheetAliasViewModels, buildActorSheetNativePropertyViewModels, buildActorSheetCanvasViewModels, buildActorSheetComponentBasePresentation, buildActorSheetComponentVisualPresentation } from "./actor-sheet-context.js";
+import { buildActorSheetCanvasViewModels, buildActorSheetComponentBasePresentation, buildActorSheetComponentVisualPresentation } from "./actor-sheet-context.js";
 
 import { createSheetRenderLifecycle } from "./sheet-render-lifecycle.js";
 import { installCanvasFit } from "./canvas-fit.js";
@@ -33,7 +33,7 @@ import { NEXUS_SKILLS, NEXUS_ATTRIBUTES, normalizeNexusProficientLevel, getNexus
 import { NEXUS_RULEBOOK_PROPERTY_DEFINITIONS, NEXUS_RULEBOOK_PROPERTY_PATHS, getNexusRulebookPropertyValue } from "../core/property-schema.js";
 import { normalizeNexusPropertyPath, normalizeNexusFormulaIdentifier } from "../core/property-paths.js";
 import { evaluateNexusFormula, evaluateNexusExpression } from "../core/formula-engine.js";
-import { executeTriggeredActions, getTriggeredActions, getComponentInteractions, hasKeyboardInteraction, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, evaluateComponentRepresentation, renderPropertyPresentationEditor, renderInteractionMediaPreview, normalizeInteractionPropertyPath } from "../core/interactions.js";
+import { executeTriggeredActions, getTriggeredActions, hasKeyboardInteraction, evaluateComponentRepresentation, normalizeInteractionPropertyPath } from "../core/interactions.js";
 import { parseNexusGroupShareCode, createNexusLayoutShareCode, parseNexusLayoutShareCode, createNexusSharePackage, parseNexusSharePackage } from "../core/library-sharing.js";
 
 const resolveFormulaIdentifier = normalizeNexusFormulaIdentifier;
@@ -497,21 +497,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const layouts = await this._readLayouts();
     const storedActiveId = String(this.actor.getFlag("nexus", "activeLayout") ?? "principal");
     const activeId = layouts[storedActiveId] ? storedActiveId : "principal";
-    const customAliasData = getCustomAliasData(this.actor);
-    const aliases = buildActorSheetAliasViewModels({
-      actor: this.actor,
-      definitions: getAliasDefinitions(this.actor),
-      customAliasData,
-      getCustomAliasValue: getActorAliasCustomValue,
-      resolveBinding: resolveNexusBinding
-    });
-    const nativeProperties = buildActorSheetNativePropertyViewModels({
-      actor: this.actor,
-      definitions: getNativePropertyDefinitions(this.actor),
-      customAliasData,
-      getPath
-    });
-
     // Normaliza uma cópia do layout ativo para não mutar o snapshot lido do Actor.
     const layout = this._normalizeLayout(clone(layouts[activeId] ?? layouts.principal ?? DEFAULT_LAYOUT));
     this._currentLayout = layout;
@@ -523,7 +508,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       components
     );
     this._groupHierarchy = hierarchy;
-    const { layers, rendered } = buildActorSheetCanvasViewModels({
+    const { rendered } = buildActorSheetCanvasViewModels({
       actor: this.actor,
       components,
       hierarchy,
@@ -543,39 +528,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       layout,
       layouts: Object.values(layouts).map(item => ({ ...item, ...this._layoutTabPresentation(item) })),
       components: COMPONENTS,
-      layers,
-      rendered,
-      aliases,
-      selectedAlias: aliases.find(alias => alias.id === this._selectedAliasId) ?? aliases[0] ?? null,
-      nativeProperties,
-      selectedNativeProperty: this._selectedNativePropertyId
-        ? (nativeProperties.find(item => item.id === this._selectedNativePropertyId) ?? null)
-        : null,
-      aliasEditorMode: this._aliasEditorMode ?? "custom",
-      isNPC: this.actor.type === "npc",
-      themeChoices: (() => {
-        const effectiveTheme = game.nexus?.design?.getEffectiveTheme?.() ?? null;
-        const effectiveProfileId = effectiveTheme?.profile?.id ?? "";
-        const inheritsGlobalTheme = !Object.hasOwn(THEME_TOKENS, layout.theme);
-        let savedProfiles = [];
-        try {
-          savedProfiles = game.nexus?.design?.library?.list?.() ?? [];
-        } catch (error) {
-          console.warn("NEXUS | Não foi possível carregar os perfis salvos para o seletor da ficha.", error);
-        }
-        return [
-          ...Object.entries(DESIGN_THEME_CHOICES).map(([id, label]) => ({
-            id, label,
-            selected: layout.theme === id || (inheritsGlobalTheme && effectiveTheme?.theme === id)
-          })),
-          ...savedProfiles.map(profile => ({
-            id: `library:${profile.id}`,
-            label: profile.name || "Aparência salva",
-            selected: String(profile.id) === String(effectiveProfileId),
-            library: true
-          }))
-        ];
-      })()
+      rendered
     };
     return context;
   }
@@ -2951,7 +2904,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._captureHistory();
     await this._writeLayouts(layouts,active); this._currentLayout = layout;
     const cssKey = {fontSize:"--nexus-font-size",secondaryFontSize:"--nexus-secondary-font-size",valueFontSize:"--nexus-value-font-size"}[key];
-    const nodes = [this.element?.querySelector(".nexus-canvas"), this.element?.querySelector(".nexus-appearance-drawer")].filter(Boolean);
+    const nodes = [this.element?.querySelector(".nexus-canvas")].filter(Boolean);
     for (const node of nodes) if (cssKey) node.style.setProperty(cssKey, `${layout[key]}px`);
   }
   async _updateComponentSetting(input) {
