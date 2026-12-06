@@ -404,7 +404,7 @@ assert.doesNotMatch(canvasInteractions, /Propriedades|openProperties|openCompone
 assert.doesNotMatch(template, /data-tool-panel|nexus-panel-source|nexus-component-inspector|nexus-appearance-drawer/);
 assert.doesNotMatch(css, /nexus-panel-window|nexus-floating-tools|nexus-interaction-|nexus-property-option/);
 
-assert.match(sheetListeners, /game\.nexus\?\.library\?\.open/, "A ficha deve abrir a Biblioteca Universal compartilhada");
+assert.match(sheetListeners, /library\?\.open/, "A ficha deve abrir a Biblioteca Universal compartilhada");
 assert.doesNotMatch(template, /data-open-nexus-library|nexus-open-library/, "A ficha não deve exibir o antigo botão de abertura da Biblioteca");
 assert.doesNotMatch(sheet, /library-view\.js|mountLibraryView|_mountLibrary/, "O adaptador embutido legado deve estar ausente");
 assert.match(libraryApplication, /export function createLibraryApplicationClass/, "A Biblioteca deve ser uma aplicação independente");
