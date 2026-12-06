@@ -1,4 +1,4 @@
-# Reconstrução funcional dos menus da ficha — NEXUS
+# Reconstrução visual e funcional dos menus da ficha — NEXUS
 
 **Base:** main em 0528ba19ffe7e6b6e8d33e7c648f34ec0256cf1f
 **Branch:** refactor/sheet-menu-functional-rebuild-2026-12-06
@@ -77,3 +77,21 @@ A reconstrução substitui a camada de interface e seus handlers quando necessá
 - Biblioteca: LibraryApplication, library-sheet-save.js, library-backup-service.js e library-compositions.js.
 
 A presença de um handler ou a aprovação de um teste de contrato não prova, isoladamente, que o controle funciona no Foundry. A validação visual e interativa permanece necessária.
+
+
+## Diretriz atual — 06/12/2026
+
+A orientação mais recente do responsável pelo projeto substitui a navegação lateral anterior: **todos os menus/ferramentas posicionados à esquerda devem ser removidos dessa lateral e reconstruídos em uma navegação mais clara**. A camada visual pode ser substituída sem descartar os serviços, contratos, dados ou persistência que sustentam as operações.
+
+### Primeira etapa de interface
+
+- [x] Remover a disposição vertical dos sete acessos na lateral esquerda.
+- [x] Reapresentar os sete destinos em uma barra horizontal no topo da área de trabalho, com rótulos em português e estados acessíveis.
+- [x] Preservar as seis janelas ApplicationV2 independentes e a Biblioteca Universal separada, conforme a decisão de Workspace vigente.
+- [x] Reservar espaço no Canvas para a barra, evitando sobreposição dos componentes.
+- [x] Adaptar a navegação para telas estreitas, ocultando apenas os rótulos e mantendo títulos/nomes acessíveis.
+- [ ] Revisar e redesenhar a apresentação interna de cada painel, em etapas, mantendo suas operações atuais.
+- [ ] Reavaliar a experiência do Inspector contextual sem duplicar o estado canônico de seleção.
+- [ ] Validar a navegação e cada painel no Foundry VTT 14.360.
+
+A decisão atual remove a navegação vertical à esquerda; ela não autoriza apagar os serviços internos, nem altera por si só a decisão vigente de manter painéis independentes. Uma consolidação posterior em Inspector único exige uma etapa própria de arquitetura e paridade funcional.

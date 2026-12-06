@@ -3363,7 +3363,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const panelKeys = SHEET_TOOL_PANEL_KEYS;
     const panelTitles = SHEET_TOOL_PANEL_TITLES;
     const panelSizes = SHEET_TOOL_PANEL_SIZES;
-    const toolMarkup = SHEET_TOOL_NAVIGATION.map(item => `<button type="button" class="nexus-floating-tool" data-floating-tool="${item.key}" ${item.panelKey ? `data-sheet-tool-panel="${item.panelKey}"` : "data-sheet-tool-library"} title="${item.title}" aria-label="${item.title}"><i class="${item.icon}" aria-hidden="true"></i></button>`).join("");
+    const toolMarkup = SHEET_TOOL_NAVIGATION.map(item => `<button type="button" class="nexus-floating-tool" data-floating-tool="${item.key}" ${item.panelKey ? `data-sheet-tool-panel="${item.panelKey}"` : "data-sheet-tool-library"} title="${item.title}" aria-label="${item.title}"><i class="${item.icon}" aria-hidden="true"></i><span class="nexus-floating-tool-label">${item.label}</span></button>`).join("");
     this._openAppearancePanels ??= new Set();
     this._nexusPanelWindows ??= new Map();
     this._nexusPanelOpenPromises ??= new Map();
@@ -3448,6 +3448,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       if (this._mode) root.dataset.mode = this._mode;
       const appearance = root.dataset.mode === "appearance";
       tools.hidden = !appearance;
+      root.classList.toggle("nexus-has-workspace-toolbar", appearance);
       portal.querySelector(".nexus-floating-add").hidden = !appearance;
       if (!appearance) {
         setActivePanel(null);
@@ -3480,17 +3481,21 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const positionRails = () => {
       if (!app.isConnected || !portal.isConnected) return;
       const r = app.getBoundingClientRect();
-      const railWidth = 34;
+      const toolbarWidth = Math.min(tools.scrollWidth || 320, Math.max(120, window.innerWidth - 16));
+      const toolbarLeft = clamp(r.left + ((r.width - toolbarWidth) / 2), 8, Math.max(8, window.innerWidth - toolbarWidth - 8));
+      const toolbarTop = clamp(r.top + 42, 8, Math.max(8, window.innerHeight - 56));
       this._appearanceRailOffsets ??= {};
-      this._appearanceRailOffsets.left ??= { x: -43, y: 72 };
       this._appearanceRailOffsets.right ??= { x: 9, y: 72 };
-      const lo = this._appearanceRailOffsets.left;
       const ro = this._appearanceRailOffsets.right;
-      const lx = clamp(r.left + lo.x, 4, Math.max(4, window.innerWidth - railWidth - 4));
-      const ly = clamp(r.top + lo.y, 8, Math.max(8, window.innerHeight - 100));
+      const railWidth = 34;
       const rx = clamp(r.right + ro.x, 4, Math.max(4, window.innerWidth - railWidth - 4));
       const ry = clamp(r.top + ro.y, 8, Math.max(8, window.innerHeight - 100));
-      Object.assign(tools.style, { position: "fixed", left: `${lx}px`, top: `${ly}px`, maxHeight: `${Math.max(160, window.innerHeight - ly - 12)}px` });
+      Object.assign(tools.style, {
+        position: "fixed",
+        left: `${toolbarLeft}px`,
+        top: `${toolbarTop}px`,
+        maxWidth: `calc(100vw - 16px)`
+      });
       Object.assign(right.style, { position: "fixed", left: `${rx}px`, top: `${ry}px`, maxHeight: `${Math.max(160, window.innerHeight - ry - 12)}px` });
     };
     const onDocumentPointerDown = event => {
