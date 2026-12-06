@@ -706,8 +706,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         sheet._setSelection(html, [...next]);
         return;
       }
-      sheet._selectedGroupId=group.id;
-      sheet._setSelection(html, groupIds);
+      sheet._setSelection(html, groupIds, { groupId: group.id });
     });
     // Renomear pelo duplo clique no nome, sem abrir o editor de componentes.
     html.find(".nexus-layer-list").on("dblclick", ".nexus-layer-name", event => {
@@ -722,7 +721,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       if (event.target.closest(".nexus-layer-name")) return;
       event.preventDefault();
       const row=event.currentTarget, groupId=row.dataset.layerGroup;
-      if(groupId){const group=(sheet._currentLayout?.groups??[]).find(item=>item.id===groupId);sheet._selectedGroupId=groupId;sheet._setSelection(html,sheet._groupHierarchy?.descendants.get(String(groupId))??group?.componentIds??[]);}
+      if(groupId){const group=(sheet._currentLayout?.groups??[]).find(item=>item.id===groupId);sheet._setSelection(html,sheet._groupHierarchy?.descendants.get(String(groupId))??group?.componentIds??[],{groupId});}
       else sheet._setSelection(html,[row.dataset.layerSelect]);
       sheet._openFloatingPanel?.("component");
     });
