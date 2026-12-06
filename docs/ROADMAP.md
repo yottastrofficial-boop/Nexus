@@ -1,3 +1,14 @@
+## NEXUS 1.0.0.193 — em revisão; consolidação do renderer de grupos
+
+- PR #185 sobre a base estável 1.0.0.192.
+- Conecta o controlador de gestos ao módulo compartilhado `canvas-group-rendering.js` e remove a implementação duplicada da montagem de superfícies.
+- O renderer devolve a hierarquia canônica e os índices de membros/superfícies usados pelo controlador.
+- Preserva superfícies independentes, grupos aninhados, estados visuais, seleção, movimento, redimensionamento e persistência.
+- Reutiliza `depthById` e mapas por ID para evitar trabalho redundante em layouts profundos.
+- CI aprovada: sintaxe 107/107, suíte 105/105 e build/ZIP validados.
+- Teste visual/funcional no Foundry VTT 14.360 ainda pendente.
+- Versão estável e último checkpoint funcional confirmado: 1.0.0.192.
+
 ## NEXUS 1.0.0.192 — ficha e menus aprovados; publicação em preparação
 
 - PR #182 integrada à main pelo commit `ec275897da8358fd31513dfa0eba3205d5d44af9`.
