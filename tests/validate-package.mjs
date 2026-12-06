@@ -758,7 +758,7 @@ assert.match(sheet, /if \(this\.rendered\) void this\.render\(\{ force: true \}\
 assert.match(sheet, /_nexusRefreshGeneration = \(this\._nexusRefreshGeneration \?\? 0\) \+ 1/, "O fechamento deve invalidar refreshes pendentes");
 assert.match(sheet, /this\._nexusLayoutNavigationCleanup\?\.\(\)/, "O fechamento deve desmontar a navegação independente de páginas");
 assert.match(sheet, /resizeObserver\?\.disconnect\(\)/, "O observador de tamanho deve ser desconectado no cleanup");
-assert.match(sheet, /floatingTabs\?\.addEventListener\("click"/, "A navegação flutuante de layouts deve pertencer ao portal da ficha");
+assert.match(sheet, /portal\.addEventListener\("click"[\s\S]*?tab && floatingTabs\?\.contains\(tab\)/, "O portal externo deve delegar a troca de layout aos botões flutuantes");
 assert.match(migrationManager, /actor\.update\(updates, \{ render: false \}\)/, "A migração deve evitar renderização automática durante a gravação");
 assert.match(migrationManager, /pendingActorMigrations = new WeakMap\(\)/, "Migrações concorrentes do mesmo Actor devem compartilhar uma única operação");
 
