@@ -1986,11 +1986,11 @@ html.nexus-design-system .nexus-sheet-rail .nexus-layout-tab img {
   object-fit: cover;
   border-radius: 4px;
 }
-html.nexus-design-system .nexus-sheet-rail .nexus-floating-add {
+html.nexus-design-system .nexus-sheet-rail .nexus-sheet-add-layout {
   font-size: 22px;
   font-weight: 400;
 }
-html.nexus-design-system .nexus-sheet-rail .nexus-floating-add[hidden] { display: none !important; }
+html.nexus-design-system .nexus-sheet-rail .nexus-sheet-add-layout[hidden] { display: none !important; }
 html.nexus-design-system .nexus-layout-context-menu {
   position: absolute;
   z-index: 5;
