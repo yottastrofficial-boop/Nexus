@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget, isSheetLayerGroupSelected, expandSheetLayerSelectionToOwningGroups } from "../scripts/sheets/sheet-focus-controller.js";
+import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget, isSheetLayerGroupSelected, expandSheetLayerSelectionToOwningGroups, resolveSheetLayerMoveSelection } from "../scripts/sheets/sheet-focus-controller.js";
 const components = [{ id: "a", type: "text" }, { id: "b", type: "resource" }];
 assert.deepEqual(normalizeSheetSelection(["a","a","missing","","b"],components),["a","b"]);
 assert.deepEqual(normalizeSheetSelection(new Set(["b","a"]),components),["b","a"]);
@@ -58,3 +58,21 @@ assert.deepEqual(expandSheetLayerSelectionToOwningGroups(["loose"], nestedLayerH
 assert.deepEqual(expandSheetLayerSelectionToOwningGroups(["loose", "nested-member"], nestedLayerHierarchy),
   ["loose", "nested-member"],
   "multi-selection expands each selected member only to its immediate owning group");
+
+const movedGroupSelection = resolveSheetLayerMoveSelection({
+  movingGroupIds: ["moving-group"],
+  movingComponentIds: [],
+  hierarchy: {
+    groupById: new Map([["moving-group", { id: "moving-group" }]]),
+    descendants: new Map([["moving-group", ["a", "b"]]])
+  }
+});
+assert.deepEqual(movedGroupSelection, { selectedGroupId: "moving-group", selectedIds: ["a", "b"] },
+  "moving a group must retain the group selection and all of its descendant components");
+const movedComponentSelection = resolveSheetLayerMoveSelection({
+  movingGroupIds: [],
+  movingComponentIds: ["loose"],
+  hierarchy: { groupById: new Map(), descendants: new Map() }
+});
+assert.deepEqual(movedComponentSelection, { selectedGroupId: null, selectedIds: ["loose"] },
+  "moving components must preserve their component selection without inventing a group");
