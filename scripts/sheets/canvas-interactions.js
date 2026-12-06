@@ -77,13 +77,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         const members = allMembers.filter(element => !element.hidden)
           .map(element => rectsById.get(element.dataset.id)).filter(Boolean);
         if (!members.length) continue;
-        const bounds = members.reduce((result, rect) => ({
-          left: Math.min(result.left, rect.x),
-          top: Math.min(result.top, rect.y),
-          right: Math.max(result.right, rect.x + rect.w),
-          bottom: Math.max(result.bottom, rect.y + rect.h)
-        }), { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity });
-        out.push({ x: bounds.left, y: bounds.top, w: bounds.right - bounds.left, h: bounds.bottom - bounds.top });
+        const frame = resolveGroupFrameRect(group, members);
+        if (frame) out.push(frame);
       }
       return out;
     };
@@ -249,13 +244,14 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         }), { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity });
         const { left: x, top: y, right, bottom } = bounds;
         Object.assign(g,{x,y,w:right-x,h:bottom-y});
-        const surface = groupSurfacesById.get(g.id);
+        const surface = groupSurfacesById.get(String(g.id));
         if (surface) {
           Object.assign(surface.style,{left:`${x}px`,top:`${y}px`,width:`${right-x}px`,height:`${bottom-y}px`});
           surface.style.setProperty("--nexus-group-bg",g.backgroundColor??sheet._currentLayout?.cardColor??"#273443");
           surface.style.setProperty("--nexus-group-border",g.borderColor??"#52647b");
           surface.style.setProperty("--nexus-group-radius",`${clamp(Number(g.borderRadius??8),0,32)}px`);
         }
+        syncGroupFrameVisual(g);
       }
       if (updateCorners) scheduleConnectedCorners();
     };
