@@ -623,8 +623,6 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         </label>
         <div class="nexus-layer-command-buttons">
           <button type="button" data-layer-command="move" title="Mover para o grupo escolhido">Mover</button>
-          <button type="button" data-layer-command="raise" title="Trazer para frente">↑</button>
-          <button type="button" data-layer-command="lower" title="Enviar para trás">↓</button>
         </div>`;
       layerList.before(toolbar);
       const destination = toolbar.querySelector("[data-layer-parent-select]");
@@ -675,10 +673,6 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         if (!selected.length) { ui.notifications?.info?.("Selecione um grupo ou componente na árvore."); return; }
         if (button.dataset.layerCommand === "move") {
           await sheet._setLayerParent(selected, destination.value);
-        } else if (button.dataset.layerCommand === "raise") {
-          await sheet._changeLayer("front");
-        } else if (button.dataset.layerCommand === "lower") {
-          await sheet._changeLayer("back");
         }
       });
     }
