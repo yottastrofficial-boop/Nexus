@@ -1,3 +1,5 @@
+> **Status: superseded em 06/12/2026.** A direção atual é remover integralmente a camada antiga de menus, botões flutuantes e janelas ApplicationV2 da ficha. O novo ponto de partida é documentado em [SHEET_CANVAS_BASELINE_RESET.md](./SHEET_CANVAS_BASELINE_RESET.md). Os itens abaixo registram decisões históricas e não devem ser usados como requisitos ativos sem nova confirmação.
+
 # Reconstrução visual e funcional dos menus da ficha — NEXUS
 
 **Base:** main em 0528ba19ffe7e6b6e8d33e7c648f34ec0256cf1f
