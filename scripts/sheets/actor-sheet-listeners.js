@@ -55,7 +55,7 @@ function createActorSheetLibraryContext(sheet) {
     canUpdateDefinition: (resource, definition) => {
       if (sheet.rendered !== true || resource?.reference?.collection !== "components") return false;
       const selectedIds = [...(sheet._selectedIds ?? [])];
-      const targetId = selectedIds.length === 1 ? selectedIds[0] : selectedIds.length === 0 ? sheet._componentEditorTargetId : null;
+      const targetId = selectedIds.length === 1 ? selectedIds[0] : selectedIds.length === 0 ? sheet._focusedComponentId : null;
       if (!targetId) return false;
       const component = sheet._currentLayout?.components?.find(item => item.id === targetId);
       return component?.libraryDefinitionId === resource.reference.id && component.type === definition?.type;
@@ -63,7 +63,7 @@ function createActorSheetLibraryContext(sheet) {
     updateDefinition: async (resource, definition) => {
       if (sheet.rendered !== true || resource?.reference?.collection !== "components") return false;
       const selectedIds = [...(sheet._selectedIds ?? [])];
-      const targetId = selectedIds.length === 1 ? selectedIds[0] : selectedIds.length === 0 ? sheet._componentEditorTargetId : null;
+      const targetId = selectedIds.length === 1 ? selectedIds[0] : selectedIds.length === 0 ? sheet._focusedComponentId : null;
       if (!targetId || String(definition?.id) !== String(resource.reference.id)) return false;
       const layouts = await sheet._readLayouts();
       const active = sheet._activeLayoutId();
