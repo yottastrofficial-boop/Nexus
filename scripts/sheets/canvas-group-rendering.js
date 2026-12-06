@@ -30,6 +30,8 @@ export function renderCanvasGroups(sheet, root) {
   }
   sheet._groupHierarchy = hierarchy;
   const depthOf = id => hierarchy.depthById.get(String(id)) ?? 0;
+  const hasLockedAncestor = id => { let parent = hierarchy.parentById.get(String(id)) ?? ""; const seen = new Set(); while (parent && !seen.has(parent)) { seen.add(parent); if (hierarchy.groupById.get(parent)?.locked) return true; parent = hierarchy.parentById.get(parent) ?? ""; } return false; };
+  const hasLockedDescendant = id => { const pending = [...(hierarchy.children.get(String(id)) ?? [])], seen = new Set(); while (pending.length) { const childId = String(pending.pop()); if (seen.has(childId)) continue; seen.add(childId); const child = hierarchy.groupById.get(childId); if (child?.locked) return true; pending.push(...(hierarchy.children.get(childId) ?? [])); } return false; };
   let maxDepth = 0; for (const group of groups) maxDepth = Math.max(maxDepth, depthOf(group.id));
   const ordered = [...groups].sort((a, b) => depthOf(a.id) - depthOf(b.id)), surfaces = new Map();
   for (const group of ordered) {
@@ -43,7 +45,7 @@ export function renderCanvasGroups(sheet, root) {
     surface.className = "nexus-group-surface";
     surface.classList.add("is-" + (["folder", "container", "section"].includes(group.kind) ? group.kind : "container"));
     if (group.hidden) surface.classList.add("is-layer-hidden");
-    if (group.locked || members.some(element => element.classList.contains("is-locked"))) surface.classList.add("is-locked");
+    if (group.locked || hasLockedAncestor(group.id) || hasLockedDescendant(group.id) || members.some(element => element.classList.contains("is-locked"))) surface.classList.add("is-locked");
     if (sheet._mode !== "appearance") surface.classList.add("is-static");
     surface.dataset.groupId = String(group.id); surface.dataset.groupDepth = String(depthOf(group.id));
     if (depthOf(group.id) > 0) surface.classList.add("is-nested");

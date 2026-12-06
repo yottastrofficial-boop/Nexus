@@ -48,3 +48,10 @@ assert.match(source, /data-group-resize/, "Group renderer exposes resize handles
 assert.match(source, /resizeCanvasGroupFrame\(gesture\.groupStart/, "Group resize uses bounded geometry");
 assert.doesNotMatch(source, /group-resize-disabled/, "Disabled group-resize code is removed");
 assert.match(source, /clearGestureIntent\(\); return;/, "Selection-only and blocked pointer paths clear temporary gesture state");
+
+const template = await readFile(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
+assert.match(template, /class="nexus-resize nw" data-resize-handle="nw"/, "Component resize affordances must be present in appearance mode");
+assert.match(template, /class="nexus-resize se" data-resize-handle="se"/, "Corner resize affordances must be present");
+const renderer = await readFile(new URL("../scripts/sheets/canvas-group-rendering.js", import.meta.url), "utf8");
+assert.match(renderer, /handle\.dataset\.groupResize = direction/, "Group frame must expose resize handles");
+assert.match(renderer, /hasLockedAncestor\(group\.id\) \|\| hasLockedDescendant\(group\.id\)/, "Group surfaces must reflect inherited lock state");

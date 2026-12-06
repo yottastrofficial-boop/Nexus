@@ -109,6 +109,17 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     let membersByGroupId = new Map();
     let groupsById = new Map();
     let groupSurfacesById = new Map();
+    const hasLockedDescendantGroup = groupId => {
+      const pending = [...(sheet._groupHierarchy?.children?.get(String(groupId)) ?? [])], visited = new Set();
+      while (pending.length) {
+        const id = String(pending.pop());
+        if (visited.has(id)) continue;
+        visited.add(id);
+        if (groupsById.get(id)?.locked) return true;
+        pending.push(...(sheet._groupHierarchy?.children?.get(id) ?? []));
+      }
+      return false;
+    };
     const renderGroups = () => {
       canvas.querySelectorAll(".nexus-group-container").forEach(container => {
         container.querySelectorAll(".nexus-component").forEach(component => canvas.append(component));
@@ -337,7 +348,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const visited = new Set();
       while (ancestorId && !visited.has(ancestorId)) { visited.add(ancestorId); if (groupsById.get(ancestorId)?.locked) return false; ancestorId = sheet._groupHierarchy?.parentById?.get(ancestorId) ?? ""; }
       const groupMembers = membersByGroupId.get(String(group.id)) ?? [];
-      if (group.locked || groupMembers.some(element => element.classList.contains("is-locked"))) return false;
+      if (group.locked || hasLockedDescendantGroup(group.id) || groupMembers.some(element => element.classList.contains("is-locked"))) return false;
       sheet._selectedGroupId = group.id;
       setSelection(groupMembers.map(element => element.dataset.id));
       const starts = groupMembers.map(el => ({ el, ...rectOf(el) }));
@@ -360,7 +371,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         ancestorId = sheet._groupHierarchy?.parentById?.get(ancestorId) ?? "";
       }
       const groupMembers = membersByGroupId.get(String(group.id)) ?? [];
-      if (group.locked || !groupMembers.length || groupMembers.some(element => element.classList.contains("is-locked"))) return false;
+      if (group.locked || hasLockedDescendantGroup(group.id) || !groupMembers.length || groupMembers.some(element => element.classList.contains("is-locked"))) return false;
       const frame = getCanvasGroupFrame(group, groupMembers.map(rectOf), 8);
       if (!frame) return false;
       group.frame ??= { ...frame };

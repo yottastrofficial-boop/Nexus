@@ -2435,7 +2435,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
       }
       return true;
     });
-    const selectedGroupIds = new Set(selectedGroups.map(group => String(group.id)));
     const coveredComponents = new Set(selectedGroups.flatMap(group => hierarchy.descendants.get(String(group.id)) ?? []));
     const directIds = [...selectedIds].filter(id => !coveredComponents.has(String(id)) && layout.components.some(component => component.id === id));
     const childCount = selectedGroups.length + directIds.length;
