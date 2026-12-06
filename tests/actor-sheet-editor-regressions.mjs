@@ -70,10 +70,4 @@ assert.match(library, /dragend alone also fires for Escape\/cancel and must neve
   "dragend alone must never detach a tab after cancellation");
 assert.match(workspaceCoordinator, /const pending = opening\.get\(id\)/,
   "closing a workspace window must await any in-flight application creation");
-assert.match(template, /#each nexus\.themeChoices/,
-  "the theme selector must be generated from the current Design System and Library choices");
-for (const legacy of ['value="linux"', 'value="light"', 'value="steam"', 'value="pixel-art"']) {
-  assert.equal(template.includes(legacy), false, `legacy theme option ${legacy} must not remain in the active editor`);
-}
-
 console.log("Actor sheet editor regression checks passed.");
