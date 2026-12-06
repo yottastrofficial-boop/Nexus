@@ -512,6 +512,6 @@ assert.match(libraryApplication, /item\.addEventListener\("click", event => \{[\
   "The full Library tab surface must activate the tab while preserving the independent label and close buttons.");
 assert.match(designSystem, /\.nexus-design-surface :is\(button\.is-selected[\s\S]*?\[role="option"\]\[aria-selected="true"\]\)/,
   "Generic selected styling must be limited to interactive controls, not arbitrary active or selected containers.");
-assert.match(designSystem, /nexus-settings-rail button:focus-visible/, "The General settings rail must have a bounded focus treatment.");
+assert.doesNotMatch(designSystem, /nexus-settings-rail/, "Legacy sheet settings-rail styles must remain removed with the retired panels.");
 assert.doesNotMatch(styles, /\.nexus-panel-window|\.nexus-tool-panel|\.nexus-layout-tabs/, "The Universal Library must not depend on retired sheet panel selectors.");
 assert.match(designSystem, /nexus-interaction-add-flow/, "The behavior add-flow action must have a stable visual hit area.");
