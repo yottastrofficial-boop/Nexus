@@ -2490,6 +2490,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const isRoot = String(item.id) === groupId;
       copy.parentGroupId = isRoot ? "" : String(item.parentGroupId ?? "");
       if (isRoot) copy.name = name;
+      if (copy.frame) copy.frame = { ...copy.frame, x: Number(copy.frame.x) - left, y: Number(copy.frame.y) - top };
       for (const key of ["x","y","w","h","z","stackOrder"]) delete copy[key];
       return copy;
     });
@@ -2498,6 +2499,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       return { ...data, sourceId:id, x:item.x-left, y:item.y-top };
     });
     const rootSettings = clone(group);
+    if (rootSettings.frame) rootSettings.frame = { ...rootSettings.frame, x: Number(rootSettings.frame.x) - left, y: Number(rootSettings.frame.y) - top };
     for (const key of ["id","name","parentGroupId","componentIds","x","y","w","h","z","stackOrder"]) delete rootSettings[key];
     const saved = clone(readNexusLibraryCollection(game.user, "groups").entries);
     saved.push({ id:`libgrp-${foundry.utils.randomID(8)}`, name, groupSettings:rootSettings, components:savedComponents, groups:savedGroups });
@@ -2921,8 +2923,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
       return result;
     };
 
-    const width = Math.max(...sourceComponents.map(item => (Number(item.x) || 0) + (Number(item.w) || item.definition.w)));
-    const height = Math.max(...sourceComponents.map(item => (Number(item.y) || 0) + (Number(item.h) || item.definition.h)));
+    const width = Math.max(...sourceComponents.map(item => (Number(item.x) || 0) + Math.max(70, Number(item.w) || item.definition.w)));
+    const height = Math.max(...sourceComponents.map(item => (Number(item.y) || 0) + Math.max(60, Number(item.h) || item.definition.h)));
     const safeWidth = Math.min(width, layout.width);
     const safeHeight = Math.min(height, layout.height);
     const origin = position && Number.isFinite(Number(position.x)) && Number.isFinite(Number(position.y))
@@ -2936,8 +2938,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
     let stackOrder = Math.max(-1, ...(layout.components ?? []).map(existing => Number(existing.stackOrder) || 0));
     for (const item of sourceComponents) {
       const id = componentIds.get(item.sourceId);
-      const w = clamp(Number(item.w) || item.definition.w, 20, Math.min(1000, layout.width));
-      const h = clamp(Number(item.h) || item.definition.h, 20, Math.min(1000, layout.height));
+      const w = clamp(Math.max(70, Number(item.w) || item.definition.w), 70, Math.min(1000, layout.width));
+      const h = clamp(Math.max(60, Number(item.h) || item.definition.h), 60, Math.min(1000, layout.height));
       const copy = remapReferences(clone(item));
       delete copy.definition;
       delete copy.sourceId;
@@ -2958,6 +2960,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       copy.id = groupIds.get(oldId);
       copy.parentGroupId = source.parentGroupId ? groupIds.get(String(source.parentGroupId)) ?? "" : "";
       copy.componentIds = (source.componentIds ?? []).map(id => componentIds.get(String(id))).filter(Boolean);
+      if (copy.frame) copy.frame = { ...copy.frame, x: origin.x + Number(copy.frame.x), y: origin.y + Number(copy.frame.y) };
       const isRoot = oldId === String(sourceGroups.find(group => !group.parentGroupId)?.id);
       if (isRoot) {
         copy.name = String(overrides.name ?? composition.name ?? copy.name ?? "Grupo").trim().slice(0, 48) || "Grupo";

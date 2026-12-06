@@ -65,3 +65,13 @@ assert.match(duplicateMethod, /duplicatedRoots\.length === 1 \? duplicatedRoots\
   "Duplicating multiple independent group roots must not pretend that one is the sole selected group");
 assert.match(interactions, /pastedRoots\.length === 1 \? pastedRoots\[0\]\.id : null/,
   "Pasting multiple independent group roots must keep the combined selection neutral");
+
+const addGroupStart = actorSheet.indexOf("async _addSavedGroupToCanvas");
+const addGroupEnd = actorSheet.indexOf("async _ungroupSelection", addGroupStart);
+const addGroupMethod = actorSheet.slice(addGroupStart, addGroupEnd);
+assert.match(addGroupMethod, /copy\.frame = \{ \.\.\.copy\.frame, x: origin\.x \+ Number\(copy\.frame\.x\), y: origin\.y \+ Number\(copy\.frame\.y\) \}/,
+  "Inserting a saved group must translate relative frames to the new Canvas position");
+assert.match(addGroupMethod, /Math\.max\(70, Number\(item\.w\)/,
+  "Saved group insertion must respect the component minimum width");
+assert.match(actorSheet, /copy\.frame = \{ \.\.\.copy\.frame, x: Number\(copy\.frame\.x\) - left, y: Number\(copy\.frame\.y\) - top \}/,
+  "Saving a group to the Library must store frame coordinates relative to its members");
