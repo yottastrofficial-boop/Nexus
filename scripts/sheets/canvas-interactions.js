@@ -127,6 +127,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         container.remove();
       });
       canvas.querySelectorAll(".nexus-group-surface").forEach(element => element.remove());
+      canvas.querySelectorAll(".nexus-group-resize-handle").forEach(element => element.remove());
       const layouts = sheet._currentLayout?.groups ?? [];
       sheet._activeGroups = layouts;
       const componentElements = elements();
@@ -455,6 +456,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         ancestorId = sheet._groupHierarchy?.parentById?.get(ancestorId) ?? "";
       }
       const members = membersByGroupId.get(String(group.id)) ?? [];
+      if (members.some(element => element.classList.contains("is-locked"))) return false;
       const frame = resolveGroupFrameRect(group, members.map(rectOf));
       if (!frame) return false;
       sheet._selectedGroupId = group.id;
