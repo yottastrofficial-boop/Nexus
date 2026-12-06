@@ -119,3 +119,29 @@ test("copying a complete nested child group detaches it from its unselected pare
   assert.equal(snapshot.groups.length, 1);
   assert.equal(snapshot.groups[0].parentGroupId, "");
 });
+
+
+test("duplicating a manual group offsets its independent frame with the copied members", () => {
+  const groups = [{
+    id: "manual",
+    name: "Grupo manual",
+    parentGroupId: "",
+    componentIds: ["a", "b"],
+    boundsMode: "manual",
+    x: 5, y: 10, w: 360, h: 180
+  }];
+  const snapshot = createGroupSelectionSnapshot({ groups, components, selectedIds: ["a", "b"] });
+  let id = 0;
+  const copies = remapGroupSelectionSnapshot(snapshot, {
+    createId: () => String(++id),
+    offset: 20, width: 800, height: 800, firstStackOrder: 4
+  });
+  const copied = copies.groups[0];
+  assert.equal(copied.boundsMode, "manual");
+  assert.deepEqual(
+    { x: copied.x, y: copied.y, w: copied.w, h: copied.h },
+    { x: 25, y: 30, w: 360, h: 180 }
+  );
+  assert.equal(copies.components[0].x, 30);
+  assert.equal(copies.components[0].y, 40);
+});

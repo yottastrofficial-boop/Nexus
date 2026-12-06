@@ -3244,7 +3244,14 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const minY = Math.min(...members.map(component => component.y));
       const maxX = Math.max(...members.map(component => component.x + component.w));
       const maxY = Math.max(...members.map(component => component.y + component.h));
-      Object.assign(group, { z:minZ, x:minX, y:minY, w:maxX-minX, h:maxY-minY });
+      const hasManualFrame = group.boundsMode === "manual"
+        && [group.x, group.y, group.w, group.h].every(value => Number.isFinite(Number(value)))
+        && Number(group.w) > 0 && Number(group.h) > 0;
+      group.z = minZ;
+      if (!hasManualFrame) {
+        if (group.boundsMode === "manual") delete group.boundsMode;
+        Object.assign(group, { x:minX, y:minY, w:maxX-minX, h:maxY-minY });
+      }
       if (group.layoutMode && group.layoutMode !== "free") {
         group.layoutOrigin = {
           x: minX - (Number(group.padding) || 0),

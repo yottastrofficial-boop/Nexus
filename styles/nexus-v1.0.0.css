@@ -10151,3 +10151,36 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 .nexus-floating-ui.is-canvas-only {
   display: none !important;
 }
+
+
+/* Moldura de grupo: alças de redimensionamento independentes dos componentes. */
+.nexus-canvas .nexus-group-resize-handle {
+  position:absolute !important;
+  z-index:2147483000 !important;
+  width:10px !important;
+  height:10px !important;
+  min-width:10px !important;
+  min-height:10px !important;
+  margin:0 !important;
+  padding:0 !important;
+  transform:translate(-50%,-50%) !important;
+  border:1px solid var(--nexus-panel-bg,#182330) !important;
+  border-radius:50% !important;
+  background:var(--nexus-highlight-color,#8fc8ff) !important;
+  box-shadow:0 0 0 1px color-mix(in srgb,var(--nexus-highlight-color,#8fc8ff) 70%,transparent),0 1px 4px #0008 !important;
+  cursor:move !important;
+  pointer-events:auto !important;
+}
+.nexus-canvas .nexus-group-resize-handle[hidden] { display:none !important; }
+.nexus-canvas .nexus-group-resize-handle.is-n,
+.nexus-canvas .nexus-group-resize-handle.is-s { cursor:ns-resize !important; }
+.nexus-canvas .nexus-group-resize-handle.is-e,
+.nexus-canvas .nexus-group-resize-handle.is-w { cursor:ew-resize !important; }
+.nexus-canvas .nexus-group-resize-handle.is-ne,
+.nexus-canvas .nexus-group-resize-handle.is-sw { cursor:nesw-resize !important; }
+.nexus-canvas .nexus-group-resize-handle.is-nw,
+.nexus-canvas .nexus-group-resize-handle.is-se { cursor:nwse-resize !important; }
+.nexus-canvas .nexus-group-resize-handle:focus-visible {
+  outline:2px solid var(--nexus-highlight-color,#8fc8ff) !important;
+  outline-offset:3px !important;
+}

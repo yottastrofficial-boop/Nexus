@@ -65,3 +65,18 @@ test("Canvas component and Library insertions serialize persistence and renderin
   assert.match(interactions, /await sheet\._writeLayouts\(layouts, active, \{ render: false \}\)/);
   assert.match(interactions, /await sheet\.render\(\{ force: true \}\)/);
 });
+
+
+test("independent group frames render, resize and persist without changing member geometry", () => {
+  const renderer = read("../scripts/sheets/canvas-group-rendering.js");
+  const interactions = read("../scripts/sheets/canvas-interactions.js");
+  const sheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
+  const geometry = read("../scripts/core/group-frame-geometry.js");
+  assert.match(renderer, /resolveGroupFrameRect\(group, rects\)/);
+  assert.match(interactions, /data-group-resize/);
+  assert.match(interactions, /setManualGroupFrame\(gesture\.group, box\)/);
+  assert.match(interactions, /gesture\.type === "group-resize"/);
+  assert.match(sheet, /const hasManualFrame = group\.boundsMode === "manual"/);
+  assert.match(geometry, /group\.boundsMode === "manual"/);
+  assert.match(geometry, /group\.boundsMode = "manual"/);
+});

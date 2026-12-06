@@ -354,10 +354,24 @@ A revisão do Canvas identificou que a hierarquia de grupos precisava ser tratad
 - Guias inteligentes que não usam o próprio grupo do componente como alvo.
 - Limpeza de observers ao fechar a ficha e redução de cálculos redundantes em árvores grandes.
 
-### Limitação conhecida
+### Estado da implementação
 
-As superfícies de grupo são calculadas a partir dos limites de seus membros. Embora o redimensionamento individual de componentes esteja disponível, a moldura do grupo ainda não possui geometria independente persistida nem alças próprias de redimensionamento. Essa capacidade continua prevista na especificação e não deve ser considerada implementada nesta versão.
+A implementação da moldura independente está sendo introduzida nesta revisão. O comportamento só deve ser considerado validado após o teste manual no Foundry VTT 14.360.
+
+
+## 16. Moldura independente — implementação em andamento
+
+A moldura do grupo pode ter dimensões próprias, sem alterar a geometria dos componentes que contém.
+
+- O modo padrão continua sendo automático: os limites são calculados a partir dos membros visíveis.
+- O redimensionamento explícito ativa boundsMode = "manual" e persiste a moldura nos campos x, y, w e h.
+- Em modo manual, mover um membro individual não redimensiona a moldura automaticamente.
+- Mover o grupo desloca os componentes descendentes, sua própria moldura e também as molduras manuais de subgrupos aninhados pelo mesmo deslocamento.
+- Redimensionar a moldura não escala, reposiciona ou modifica os componentes internos.
+- A moldura respeita os limites do Canvas e um tamanho mínimo de 40 × 40 px.
+- As alças são exibidas somente no modo de aparência, com o grupo explicitamente selecionado. Grupos bloqueados, ancestrais bloqueados ou membros bloqueados impedem o gesto.
+- Layouts antigos sem boundsMode permanecem automáticos; não há migração persistente.
 
 ### Validação
 
-Os testes automatizados cobrem as operações puras de agrupamento, hierarquia, snapshot/remapeamento e limites de redimensionamento. A validação de eventos reais de ponteiro, drag-and-drop, seleção, menus e persistência ainda exige execução no Foundry VTT 14.360.
+Há testes unitários para a resolução dos limites automáticos/manuais, preservação dos membros e duplicação, além de contratos automatizados. A validação da interação, do salvamento e da reabertura será feita manualmente no Foundry VTT 14.360; até lá, a funcionalidade permanece pendente de confirmação.
