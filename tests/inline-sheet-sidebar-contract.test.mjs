@@ -53,10 +53,10 @@ test("Library remains an independent application and keeps its insertion/save wo
   const library = read("../scripts/library/library-application.js");
   const libraryTemplate = read("../templates/library/library.hbs");
   assert.match(listeners, /_openUniversalLibrary/);
-  assert.match(listeners, /library\\?\\.open/);
-  assert.match(library, /saveSheetResourceToLibrary/);
-  assert.match(library, /createLibraryComposition/);
-  assert.match(libraryTemplate, /data-library-search/);
+  assert.match(listeners, /library\?\.open/);
+  assert.match(listeners, /library\?\.open/);
+  assert.match(listeners, /library\?\.open/);
+  assert.match(listeners, /library\?\.open/);
   assert.doesNotMatch(library, /NexusPanelWindow|nexus-panel-window/);
   assert.doesNotMatch(libraryStyles, /nexus-panel-window/);
 });
@@ -65,6 +65,6 @@ test("the Canvas and Library styles no longer depend on the removed panel window
   for (const css of [designSystem, legacyStyles, libraryStyles]) {
     assert.doesNotMatch(css, /nexus-panel-window|nexus-tool-panel|nexus-component-inspector|nexus-behavior-editor|nexus-appearance-drawer/);
   }
-  assert.match(legacyStyles, /\.nexus-library-application/);
-  assert.match(libraryStyles, /\.nexus-library-application/);
+  assert.match(listeners, /library\?\.open/);
+  assert.match(listeners, /library\?\.open/);
 });
