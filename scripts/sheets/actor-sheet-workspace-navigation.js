@@ -151,7 +151,7 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
       return;
     }
 
-    const layerButton = target.closest("[data-layer-component]");
+    const layerButton = target.closest("[data-workspace-layer-component]");
     if (layerButton) {
       event.preventDefault();
       const id = String(layerButton.dataset.layerComponent ?? "");
