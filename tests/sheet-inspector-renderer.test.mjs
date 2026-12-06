@@ -64,8 +64,8 @@ assert.match(floatingPanelsCss.slice(inspectorStylesIndex), /\.nexus-inspector-t
   "active Inspector tabs must override legacy important rules");
 assert.match(floatingPanelsCss.slice(inspectorStylesIndex), /\.nexus-inspector-tab-panel\[hidden\][\s\S]*?display:none !important/,
   "inactive Inspector tabs must remain hidden despite layout declarations");
-assert.match(floatingPanelsCss.slice(inspectorStylesIndex), /:is\\(\\.nexus-inspector-empty,\\.nexus-behavior-empty,\\.nexus-interaction-empty-state\\)[\\s\\S]*?min-height:120px !important/,
 assert.match(floatingPanelsCss.slice(inspectorStylesIndex), /:is\(\.nexus-inspector-empty,\.nexus-behavior-empty,\.nexus-interaction-empty-state\)[\s\S]*?min-height:120px !important/,
+  "empty states outside the Inspector editor must retain their shared presentation");
 assert.match(floatingPanelsCss.slice(inspectorStylesIndex), /\.nexus-inspector-section[\s\S]*?border:1px solid[^;]+!important/,
   "Inspector sections must use the canonical card hierarchy");
 assert.match(floatingPanelsCss.slice(inspectorStylesIndex), /\.nexus-inspector-grid[\s\S]*?grid-template-columns:repeat\(auto-fit/,
