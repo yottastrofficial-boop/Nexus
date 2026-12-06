@@ -1,3 +1,13 @@
+## Preparação de integração — 1.0.0.199
+
+A PR #194 foi autorizada para integração na `main` e atualização dos manifestos antes da validação manual no Foundry VTT 14.360. A autorização não representa aprovação funcional: a checagem visual/interativa continua pendente.
+
+- `system.json` e `manifest.json` estão preparados com a versão 1.0.0.199 e URL do pacote planejado.
+- A publicação de uma Release não está autorizada nesta etapa; o workflow só publica com o marcador `[release]` no commit de `main`.
+- A validação automatizada da primeira atualização documental encontrou referências de versão desatualizadas; os documentos foram sincronizados e a CI precisa ser executada novamente.
+- Validação visual/funcional manual no Foundry VTT 14.360: pendente.
+- Último checkpoint funcional confirmado: `1.0.0.192`.
+
 ## Publicação estável — 1.0.0.198
 
 A versão 1.0.0.198 inclui molduras independentes para grupos do Canvas. O pacote preserva a geometria dos componentes internos, a compatibilidade dos layouts antigos e as relações de grupos aninhados.
