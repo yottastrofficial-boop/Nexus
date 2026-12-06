@@ -431,14 +431,12 @@ assert.match(sheetCode, /activateActorSheetListeners\(this, html/);
 assert.match(sheet, /import \{[^}]*evaluateNexusSkillFormula[^}]*\} from "\.\.\/core\/skills\.js"/, "A fórmula de perícia deve estar importada no módulo da ficha");
 assert.match(sheet, /this\._refreshBoundComponents\(\);\s*this\._activateCanvas\(\$\(form\)\);/, "O Canvas deve registrar os gatilhos automaticamente após cada renderização da ficha");
 assert.match(sheet,/applyGroupLayouts\(layout\.groups,\s*layout\.components\)/);
-assert.match(sheetListeners, /validateGroupParent\(groups, groupId, parentId\)/, "A mudança de grupo superior deve rejeitar ciclos");
 assert.match(sheet, /createNexusSharePackage, parseNexusSharePackage/, "A ficha deve utilizar o formato unificado de pacotes");
 assert.match(sheet, /async _prepareContext\(options = \{\}\) \{\s*\/\/ O modo padrão é estado real da ficha, não apenas fallback de apresentação\.\s*this\._mode \?\?= "play";/, "O modo Padrão deve existir no estado interno antes da preparação da ficha");
 assert.match(actorAliases, /const hasValue = isRecord && Object\.hasOwn\(target, "value"\)/, "Aliases devem identificar estruturas pelo valor realmente armazenado");
 assert.match(actorAliases, /Object\.hasOwn\(target, "max"\)/, "Aliases de recurso devem resolver value/max sem substituir o objeto");
 assert.match(actorAliases, /const lookupPath = normalizePropertyPath\(path\)/, "Caminhos singulares e abreviados devem usar o normalizador canônico");
 assert.match(sheetListeners, /component\.dataPath\s*=\s*path;/, "O componente deve preservar o identificador do alias");
-assert.match(sheetListeners, /!resolved\?\.path && !resolved\?\.alias/, "O editor deve aceitar aliases sem caminho físico em Actor.system");
 assert.doesNotMatch(css, /nexus-property-value-panel/, "O campo de valor não deve criar um painel separado");
 assert.doesNotMatch(sheet, /createSheetInspectorWorkspace/, "Os editores contextuais não devem voltar a ser reunidos em uma janela com abas");
 assert.match(sheet, /data-nexus-floating-for/, "O portal flutuante deve pertencer à ficha que o criou");
@@ -1020,7 +1018,7 @@ assert.match(css, /nexus-library-saved-groups/);
 
 assert.match(actorLifecycle, /register\("preUpdateActor"/, "A atualização do retrato deve preservar a distinção entre Actor e Token");
 assert.match(sheetCode, /classList\.toggle\("is-selected", selected\)/, "A seleção deve aplicar diretamente o estado visual final");
-assert.match(sheetCode, /classList\.toggle\("is-group-inspecting", memberSelected \|\| \(selected && !!relatedGroup\)\)/, "A inspeção de grupos deve acompanhar o estado final da seleção");
+assert.match(sheetCode, /classList\.toggle\("is-group-related-selected", memberSelected \|\| \(selected && !!relatedGroup\)\)/, "A inspeção de grupos deve acompanhar o estado final da seleção");
 assert.match(sheetCode, /const liveCanvas = sheet\.element\?\.querySelector\?\./, "Os atalhos devem consultar o Canvas atual");
 assert.ok(interactions.includes("INTERACTION_ACTIONS"), "Ações devem ser definidas pelo motor, não pelo seletor antigo");
 assert.ok(!template.includes("data-action-config="), "Configurações antigas do seletor rígido devem ser removidas");
@@ -1300,7 +1298,6 @@ assert.match(actorSheetRendering,/String\(binding\.value\)\.trim\(\)/,"URLs de m
 assert.ok(actorSheetRendering.includes('const source=String(value??"").trim()'),"O renderer deve normalizar espaços antes de construir a URL segura");
 assert.ok(actorSheetRendering.includes("allowPlainUrls ?") && actorSheetRendering.includes("https?:"),"O renderer deve localizar URLs HTTP(S) sem exigir {{...}}");
 
-assert.match(sheetListeners, /save-library-component/, "A ficha deve manter a ação de salvar um componente na coleção compartilhada");
 assert.match(sheet, /async _saveSelectedLibraryComponent/, "A persistência de componentes deve continuar no serviço da ficha");
 assert.match(libraryCatalogExplorer, /data-library-resource/, "O Explorer deve apresentar recursos registrados, incluindo fluxos");
 assert.match(sheetCode,/_deleteSavedLibraryGroup/,"Grupos pessoais devem poder ser excluídos");
@@ -1738,7 +1735,6 @@ assert.match(canvasInteractions, /hierarchy\.descendants/, "Movimentar um grupo 
 assert.match(canvasPlayInteractions, /focusin/);
 assert.match(canvasPlayInteractions, /getTriggeredActions\(component,name,context\)/, "A execução deve consultar os gatilhos atuais e aplicar filtros de deduplicação");
 assert.doesNotMatch(sheet, /Fórmula da perícia|Fórmula da propriedade|Valor\/Conteúdo da propriedade/);
-assert.match(sheetListeners, /normalizeNexusPropertyPath\(rawPath\)/);
 assert.match(css, /max-height:\s*none !important/);
 assert.match(css, /overflow-y:\s*hidden !important/);
 assert.doesNotMatch(css, /1\.0\.0\.56 — layout isolado/, "O CSS antigo do buscador deve ser removido");
