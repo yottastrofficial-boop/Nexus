@@ -14,7 +14,6 @@ export function activateCanvasPlayInteractions(sheet, html) {
   const holdTimers = new Map();
   const clearHoldTimers = id => { for (const timer of holdTimers.get(id) ?? []) clearTimeout(timer); holdTimers.delete(id); };
   const dispatch = (event,name,extra={}) => {
-    if(sheet._mode!=="play")return false;
     const card=cardOf(event);if(!card)return false;
     const component=sheet._currentLayout?.components?.find(item=>item.id===card.dataset.id),modifiers=modifiersOf(event);
     const context={actor:sheet.actor,modifiers,key:extra.key,skipInteractionIds:extra.skipInteractionIds};
@@ -27,7 +26,7 @@ export function activateCanvasPlayInteractions(sheet, html) {
     flow.actions.some(action => action.enabled)
   );
   const onKeydown=event=>{
-    if(sheet._mode!=="play"||event.repeat||isControlTarget(event))return;
+    if(event.repeat||isControlTarget(event))return;
     if(dispatch(event,"keyDown",{key:event.key})){event.preventDefault();event.stopPropagation();return;}
     if(["Enter"," "].includes(event.key))stop(event,"click",{key:event.key,keyboard:true});
   };
@@ -50,7 +49,6 @@ export function activateCanvasPlayInteractions(sheet, html) {
   const clearBehaviorCursor = () => { cursorCard?.style.removeProperty("cursor"); cursorCard = null; };
   const onPointerMove = event => {
     const movingCard=cardOf(event);for(const id of holdTimers.keys())if(id!==movingCard?.dataset.id)clearHoldTimers(id);if(movingCard){const pending=pointerDownFlows.get(movingCard.dataset.id);if(pending&&Math.hypot(event.clientX-pending.x,event.clientY-pending.y)>8)clearHoldTimers(movingCard.dataset.id);}
-    if (sheet._mode !== "play") { clearBehaviorCursor(); return; }
     const card = cardOf(event);
     if (cursorCard && cursorCard !== card) clearBehaviorCursor();
     if (!card) return;
