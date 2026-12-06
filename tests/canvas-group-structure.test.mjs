@@ -60,3 +60,8 @@ assert.match(ungroupMethod, /operations\.selectedGroups/,
   "Ungrouping must preserve nested subgroups when only the parent is selected");
 assert.match(renderer, /sheet\._selectedGroupId[\s\S]*?surface\.classList\.add\("is-selected"\)/,
   "Selected group outlines must survive a surface re-render");
+
+assert.match(duplicateMethod, /duplicatedRoots\.length === 1 \? duplicatedRoots\[0\]\.id : null/,
+  "Duplicating multiple independent group roots must not pretend that one is the sole selected group");
+assert.match(interactions, /pastedRoots\.length === 1 \? pastedRoots\[0\]\.id : null/,
+  "Pasting multiple independent group roots must keep the combined selection neutral");
