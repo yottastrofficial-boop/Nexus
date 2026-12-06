@@ -89,7 +89,7 @@ assert.match(listeners, /application\/x-nexus-library-resource/);
 assert.match(listeners, /activateActorSheetSkillListeners/);
 assert.match(listeners, /activateActorSheetResourceListeners/);
 assert.match(libraryApplication, /createLibraryCatalogExplorer/);
-assert.doesNotMatch(libraryApplication, /NEXUS-SHEET-RESOURCE|application\\/x-nexus-sheet-resource|saveSheetResourceToLibrary/);
+assert.doesNotMatch(libraryApplication, /NEXUS-SHEET-RESOURCE|application\/x-nexus-sheet-resource|saveSheetResourceToLibrary/);
 assert.doesNotMatch(libraryStyles, /nexus-sheet-library-context-menu|is-sheet-resource-drop-target/);
 assert.match(bootstrap, /registerLazyService\("actor\.properties"/);
 assert.match(bootstrap, /registerMenu\("nexus", "universalLibrary"/);
