@@ -390,6 +390,7 @@ const libraryPreferences = await read("scripts/core/library-preferences.js");
 const libraryStore = await read("scripts/core/library-store.js");
 const universalLibraryTemplate = await read("templates/library/library.hbs");
 const actorSheetRendering = await read("scripts/sheets/actor-sheet-rendering.js");
+const sheetCode = [sheet, actorSheetContext, propertyResolver, actorAliases, actorPropertyDefinitions, sheetListeners, canvasInteractions, canvasPlayInteractions, libraryApplication, libraryCatalogExplorer, actorSheetRendering, propertyPickerView, themeModule].join("\n");
 
 assert.match(sheetListeners, /game\.nexus\?\.library\?\.open/, "A ficha deve abrir a Biblioteca Universal compartilhada");
 assert.doesNotMatch(template, /data-open-nexus-library|nexus-open-library/, "A ficha não deve exibir o antigo botão de abertura da Biblioteca");
