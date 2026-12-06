@@ -1,3 +1,5 @@
+import { isSheetLayerGroupSelected } from "./sheet-focus-controller.js";
+
 /**
  * Pure view-model projections used while preparing the Actor Sheet context.
  * These helpers only derive presentation data; they never persist Actor state.
@@ -89,12 +91,17 @@ export function buildActorSheetCanvasViewModels({
   components = [],
   hierarchy,
   collapsedGroupIds = new Set(),
+  selectedIds = [],
+  selectedGroupId = null,
   componentDefinitions = {},
   isImageSource = () => false,
   getSkillRows = () => [],
   createComponentContext
 } = {}) {
   const componentById = new Map(components.map(component => [component.id, component]));
+  const selectedComponentIds = new Set(selectedIds instanceof Set
+    ? [...selectedIds].map(id => String(id))
+    : Array.from(selectedIds ?? [], id => String(id)));
   const componentLayerById = new Map(components.map(component => [component.id, {
     id: component.id,
     label: component.customLabel || componentDefinitions[component.type]?.label || component.type,
@@ -103,6 +110,7 @@ export function buildActorSheetCanvasViewModels({
     z: Number(component.z) || 0,
     stackOrder: Number(component.stackOrder) || 0,
     kind: "component",
+    selected: selectedComponentIds.has(String(component.id)),
     hidden: !!component.hidden,
     locked: !!component.locked
   }]));
@@ -135,6 +143,12 @@ export function buildActorSheetCanvasViewModels({
       z: members.length ? Math.min(...members.map(item => Number(item.z) || 0)) : 0,
       stackOrder: members.length ? Math.min(...members.map(item => Number(item.stackOrder) || 0)) : 0,
       kind: "group",
+      selected: isSheetLayerGroupSelected({
+        groupId: row.id,
+        selectedGroupId,
+        descendantIds: hierarchy.descendants.get(String(row.id)) ?? row.componentIds,
+        selectedIds: selectedComponentIds
+      }),
       hidden: !!group.hidden,
       locked: !!group.locked,
       componentIds: row.componentIds,
