@@ -4,7 +4,6 @@ import { normalizeUniversalCard } from "../core/universal-card-model.js";
 import { createLibraryDefinition, createLibraryComponentInstance, applyLibraryLayoutOverrides } from "../core/library-models.js";
 import { readNexusLibraryCollection, writeNexusLibraryCollection } from "../core/library-store.js";
 import { DEFAULT_LAYOUT, THEME_TOKENS, THEME_PALETTES, applyScopedTheme } from "../core/theme.js";
-import { DESIGN_THEME_CHOICES } from "../core/design-constants.js";
 import { createSheetInteractionState } from "./sheet-interaction-state.js";
 import { normalizeSheetSelection, resolveSheetGroupTarget, expandSheetLayerSelectionToOwningGroups, resolveSheetLayerMoveSelection, reorderSheetLayerComponents } from "./sheet-focus-controller.js";
 import { buildActorSheetCanvasViewModels, buildActorSheetComponentBasePresentation, buildActorSheetComponentVisualPresentation } from "./actor-sheet-context.js";
@@ -67,20 +66,6 @@ const expandNexusPropertyExpressions = (formula, actor) => String(formula ?? "")
   return String(value);
 });
 
-const getResourceValuePaths = component => {
-  const resourceMap = { pv: "resources.pv", pm: "resources.pm", pe: "resources.pe" };
-  let base = component?.currentPath || "";
-  if (!base) {
-    if (component?.type === "resource-meter") base = component.binding === "custom" ? (component.customBinding || "") : (resourceMap[component.binding] || "");
-    else base = COMPONENTS[component?.type]?.path || component?.dataPath || "";
-  }
-  base = String(base).replace(/^system\./, "");
-  if (base.endsWith(".value")) base = base.slice(0, -6);
-  return {
-    current: component?.currentPath || (base ? `${base}.value` : ""),
-    max: component?.maxPath || (base ? `${base}.max` : "")
-  };
-};
 
 const clone = value => foundry.utils.deepClone(value);
 const getPath = (object, path) => {
@@ -2083,15 +2068,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
   }
 
-  async _applyThemePreset(themeId) {
-    if (!Object.hasOwn(DESIGN_THEME_CHOICES, themeId) || !THEME_PALETTES[themeId]) return false;
-    return this._updateLayoutSetting({
-      dataset: { layoutSetting: "theme" },
-      value: themeId,
-      closest: () => null
-    });
-  }
-
   _syncScopedThemeSurfaces(layout = this._currentLayout ?? DEFAULT_LAYOUT) {
     const sheetRoot = this.element?.querySelector?.(".nexus-sheet");
     const appWindow = sheetRoot?.closest?.(".application, .window-app, .app")
@@ -2723,13 +2699,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._currentLayout = layouts[active];
     await this.render({ force: true });
     return true;
-  }
-  async _resetGlobalAppearance(kind) {
-    const layouts=await this._readLayouts(),active=this._activeLayoutId(),layout=layouts[active];if(!layout)return;
-    this._captureHistory();
-    if(kind==="colors") Object.assign(layout,{canvasColor:"#171f2a",cardColor:"#273443",accentColor:"#52647b",highlightColor:"#78b7e8",buttonColor:"#315b7d",theme:"nexus-dark"});
-    else Object.assign(layout,{fontFamily:THEME_TOKENS[layout.theme]?.fontFamily ?? "Inter",fontSize:13,secondaryFontSize:11,valueFontSize:20});
-    await this._writeLayouts(layouts,active,{render:false});this._currentLayout=layout;await this.render({force:true});
   }
   _captureHistory() {
     const layouts = this.actor.getFlag("nexus", "layouts") ?? {};
