@@ -83,6 +83,26 @@ export function buildActorSheetNativePropertyViewModels({
 
 
 /**
+ * Derive the visibility of flattened layer rows from every collapsed group.
+ * Hidden descendants remain in the DOM so expansion preserves nested state and focus.
+ */
+export function getSheetLayerCollapseState(rows = [], collapsedGroupIds = new Set()) {
+  const collapsedIds = collapsedGroupIds instanceof Set
+    ? collapsedGroupIds
+    : new Set(collapsedGroupIds ?? []);
+  const collapsedDepths = [];
+  return (rows ?? []).map(row => {
+    const depth = Math.max(0, Number(row?.depth) || 0);
+    while (collapsedDepths.length && collapsedDepths.at(-1) >= depth) collapsedDepths.pop();
+    const hiddenByAncestor = collapsedDepths.length > 0;
+    const id = String(row?.id ?? "");
+    const collapsed = row?.kind === "group" && collapsedIds.has(id);
+    if (!hiddenByAncestor && collapsed) collapsedDepths.push(depth);
+    return { id, hiddenByAncestor, collapsed };
+  });
+}
+
+/**
  * Derive the Canvas layer tree and component render contexts from an already
  * validated group hierarchy. Ownership of hierarchy state remains with sheet.
  */
@@ -115,21 +135,16 @@ export function buildActorSheetCanvasViewModels({
     locked: !!component.locked
   }]));
 
-  const visibleLayerRows = [];
-  const collapsedDepths = [];
-  for (const row of hierarchy.rows) {
-    while (collapsedDepths.length && collapsedDepths.at(-1) >= row.depth) collapsedDepths.pop();
-    const hiddenByAncestor = collapsedDepths.length > 0;
-    if (!hiddenByAncestor) visibleLayerRows.push(row);
-    if (!hiddenByAncestor && row.kind === "group" && collapsedGroupIds?.has(row.id)) {
-      collapsedDepths.push(row.depth);
-    }
-  }
-
-  const layers = visibleLayerRows.map(row => {
+  const collapseState = new Map(getSheetLayerCollapseState(hierarchy.rows, collapsedGroupIds)
+    .map(state => [state.id, state]));
+  const layers = hierarchy.rows.map(row => {
+    const visibility = collapseState.get(String(row.id)) ?? { hiddenByAncestor: false, collapsed: false };
     if (row.kind === "component") {
       const component = componentLayerById.get(row.id);
-      return component ? { ...component, depth: row.depth, hidden: component.hidden, locked: component.locked } : null;
+      return component ? {
+        ...component, depth: row.depth, hiddenByAncestor: visibility.hiddenByAncestor,
+        hidden: component.hidden, locked: component.locked
+      } : null;
     }
     const group = row.group;
     const children = hierarchy.children.get(row.id) ?? [];
@@ -138,7 +153,8 @@ export function buildActorSheetCanvasViewModels({
       id: row.id,
       icon: String(group.layerIcon ?? ""),
       image: isImageSource(group.layerImage) ? group.layerImage : "",
-      collapsed: !!collapsedGroupIds?.has(row.id),
+      collapsed: visibility.collapsed,
+      hiddenByAncestor: visibility.hiddenByAncestor,
       label: group.name ?? "Grupo",
       z: members.length ? Math.min(...members.map(item => Number(item.z) || 0)) : 0,
       stackOrder: members.length ? Math.min(...members.map(item => Number(item.stackOrder) || 0)) : 0,
