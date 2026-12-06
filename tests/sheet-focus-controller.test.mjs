@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget, isSheetLayerGroupSelected, expandSheetLayerSelectionToOwningGroups, resolveSheetLayerMoveSelection } from "../scripts/sheets/sheet-focus-controller.js";
+import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget, isSheetLayerGroupSelected, expandSheetLayerSelectionToOwningGroups, resolveSheetLayerMoveSelection, getSheetLayerGroupParentId } from "../scripts/sheets/sheet-focus-controller.js";
 const components = [{ id: "a", type: "text" }, { id: "b", type: "resource" }];
 assert.deepEqual(normalizeSheetSelection(["a","a","missing","","b"],components),["a","b"]);
 assert.deepEqual(normalizeSheetSelection(new Set(["b","a"]),components),["b","a"]);
@@ -76,3 +76,13 @@ const movedComponentSelection = resolveSheetLayerMoveSelection({
 });
 assert.deepEqual(movedComponentSelection, { selectedGroupId: null, selectedIds: ["loose"] },
   "moving components must preserve their component selection without inventing a group");
+
+const repairedParentHierarchy = {
+  parentById: new Map([["root", ""], ["orphan", ""], ["child", "root"]])
+};
+assert.equal(getSheetLayerGroupParentId({ id: "orphan", parentGroupId: "missing-parent" }, repairedParentHierarchy), "",
+  "destination trees must follow the repaired root position of orphaned groups");
+assert.equal(getSheetLayerGroupParentId({ id: "child", parentGroupId: "root" }, repairedParentHierarchy), "root",
+  "destination trees must follow the canonical parent for nested groups");
+assert.equal(getSheetLayerGroupParentId({ id: "legacy", parentGroupId: "old-parent" }, {}), "old-parent",
+  "legacy groups must retain their stored parent when no hierarchy projection is available");
