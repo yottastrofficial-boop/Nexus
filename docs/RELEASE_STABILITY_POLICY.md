@@ -1,3 +1,13 @@
+## Checkpoint funcional aprovado — 1.0.0.192
+
+A PR #182 foi integrada à `main` pelo commit `ec275897da8358fd31513dfa0eba3205d5d44af9`. O responsável do projeto testou e aprovou o pacote candidato da ficha e dos menus no Foundry VTT 14.360 em 2026-12-06. A versão 1.0.0.192 prepara a publicação do código aprovado; a release e a sincronização do manifesto devem ocorrer exclusivamente pelo workflow oficial, após validação automatizada, construção do ZIP, publicação e confirmação do asset `nexus.zip`.
+
+- PR integrada: https://github.com/yottastrofficial-boop/Nexus/pull/182
+- Commit de integração: `ec275897da8358fd31513dfa0eba3205d5d44af9`
+- Validação CI da PR aprovada: sintaxe 107/107 e suíte 105/105.
+- Validação manual no Foundry VTT 14.360: aprovada pelo responsável do projeto.
+- Versão em publicação: 1.0.0.192; o manifesto estável só avança depois da confirmação do pacote oficial.
+
 ## Publicação 1.0.0.191 — redesign dos sete painéis
 
 A PR #178 foi integrada à `main` pelo commit `cc83cf0d8c08ac3213b05b1af0a88aca58a76ee8`. A preparação da versão 1.0.0.191 foi integrada pelas PRs #179 e #180. A release `v1.0.0.191` foi publicada pelo workflow oficial, o asset `nexus.zip` foi confirmado e `system.json` e `manifest.json` foram sincronizados para 1.0.0.191.
