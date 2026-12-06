@@ -145,19 +145,19 @@ export function buildActorSheetCanvasViewModels({
   const componentLayerById = new Map(components.map(component => {
     const inherited = effectiveGroupState(component);
     return [component.id, {
-    id: component.id,
-    label: component.customLabel || componentDefinitions[component.type]?.label || component.type,
-    icon: String(component.layerIcon ?? ""),
-    image: isImageSource(component.layerImage) ? component.layerImage : "",
-    z: Number(component.z) || 0,
-    stackOrder: Number(component.stackOrder) || 0,
-    kind: "component",
-    selected: selectedComponentIds.has(String(component.id)),
-    hidden: !!component.hidden,
-    locked: !!component.locked,
-    inheritedHidden: !component.hidden && inherited.hidden,
-    inheritedLocked: !component.locked && inherited.locked
-  }];
+      id: component.id,
+      label: component.customLabel || componentDefinitions[component.type]?.label || component.type,
+      icon: String(component.layerIcon ?? ""),
+      image: isImageSource(component.layerImage) ? component.layerImage : "",
+      z: Number(component.z) || 0,
+      stackOrder: Number(component.stackOrder) || 0,
+      kind: "component",
+      selected: selectedComponentIds.has(String(component.id)),
+      hidden: !!component.hidden,
+      locked: !!component.locked,
+      inheritedHidden: !component.hidden && inherited.hidden,
+      inheritedLocked: !component.locked && inherited.locked
+    }];
   }));
 
   const collapseState = new Map(getSheetLayerCollapseState(hierarchy.rows, collapsedGroupIds)
