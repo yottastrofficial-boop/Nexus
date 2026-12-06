@@ -8,6 +8,7 @@ const template = read("../templates/actors/actor-sheet.hbs");
 const listeners = read("../scripts/sheets/actor-sheet-listeners.js");
 const canvas = read("../scripts/sheets/canvas-interactions.js");
 const play = read("../scripts/sheets/canvas-play-interactions.js");
+const styles = read("../styles/nexus-v1.0.0.css");
 
 test("the legacy sheet menus, panels and hidden navigation are structurally absent", () => {
   assert.doesNotMatch(template, /data-tool-panel|nexus-panel-source|nexus-appearance-drawer|nexus-component-inspector|nexus-layout-tabs-source|data-layout-tab/);
@@ -18,6 +19,8 @@ test("the legacy sheet menus, panels and hidden navigation are structurally abse
 
 test("the Canvas remains the active editable surface and retains its saved state", () => {
   assert.match(template, /class="nexus-canvas"/);
+  assert.match(styles, /\.nexus-workspace \{ display:block !important; width:100%; height:100%;/,
+    "The Canvas must occupy the full sheet after the legacy header and sidebars are removed.");
   assert.match(sheet, /this\._mode = "appearance"/);
   assert.match(sheet, /async _readLayouts\(\)/);
   assert.match(sheet, /async _writeLayouts\(/);
