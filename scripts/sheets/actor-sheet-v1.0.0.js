@@ -12,6 +12,9 @@ import { renderSheetInspector } from "./sheet-inspector-renderer.js";
 import { buildActorSheetAliasViewModels, buildActorSheetNativePropertyViewModels, buildActorSheetCanvasViewModels, buildActorSheetComponentBasePresentation, buildActorSheetComponentVisualPresentation } from "./actor-sheet-context.js";
 import { SHEET_TOOL_PANEL_KEYS, SHEET_TOOL_PANEL_TITLES, SHEET_TOOL_PANEL_SIZES } from "./sheet-tool-registry.js";
 import { SHEET_TOOL_NAVIGATION } from "./sheet-tool-navigation.js";
+
+// Temporary presentation mode: keep the active Canvas visible without exposing editor navigation.
+const SHEET_CANVAS_ONLY_MODE = true;
 import { createSheetRenderLifecycle } from "./sheet-render-lifecycle.js";
 import { installCanvasFit } from "./canvas-fit.js";
 import { buildPropertyPickerCatalog } from "../core/property-catalog.js";
@@ -3367,13 +3370,14 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const panelKeys = SHEET_TOOL_PANEL_KEYS;
     const panelTitles = SHEET_TOOL_PANEL_TITLES;
     const panelSizes = SHEET_TOOL_PANEL_SIZES;
-    const toolMarkup = SHEET_TOOL_NAVIGATION.map(item => `<button type="button" class="nexus-floating-tool" data-floating-tool="${item.key}" ${item.panelKey ? `data-sheet-tool-panel="${item.panelKey}"` : "data-sheet-tool-library"} title="${item.title}" aria-label="${item.title}"><i class="${item.icon}" aria-hidden="true"></i><span class="nexus-floating-tool-label">${item.label}</span></button>`).join("");
+    const toolMarkup = SHEET_CANVAS_ONLY_MODE ? "" : SHEET_TOOL_NAVIGATION.map(item => `<button type="button" class="nexus-floating-tool" data-floating-tool="${item.key}" ${item.panelKey ? `data-sheet-tool-panel="${item.panelKey}"` : "data-sheet-tool-library"} title="${item.title}" aria-label="${item.title}"><i class="${item.icon}" aria-hidden="true"></i><span class="nexus-floating-tool-label">${item.label}</span></button>`).join("");
     this._openAppearancePanels ??= new Set();
     this._nexusPanelWindows ??= new Map();
     this._nexusPanelOpenPromises ??= new Map();
 
     const portal = document.createElement("div");
-    portal.className = "nexus-floating-ui";
+    portal.className = SHEET_CANVAS_ONLY_MODE ? "nexus-floating-ui is-canvas-only" : "nexus-floating-ui";
+    if (SHEET_CANVAS_ONLY_MODE) portal.setAttribute("aria-hidden", "true");
     portal.dataset.nexusFloatingFor = this.id;
     applyScopedTheme(portal, this._currentLayout ?? DEFAULT_LAYOUT);
     portal.innerHTML = `
@@ -3381,7 +3385,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       <div class="nexus-floating-right" aria-label="Navegação de páginas">
         <div class="nexus-floating-library"></div>
         <div class="nexus-floating-tabs"></div>
-        <button type="button" class="nexus-floating-add" data-floating-new-layout title="Adicionar página" aria-label="Adicionar página">＋</button>
+        ${SHEET_CANVAS_ONLY_MODE ? "" : `<button type="button" class="nexus-floating-add" data-floating-new-layout title="Adicionar página" aria-label="Adicionar página">＋</button>`}
       </div>`;
     document.body.appendChild(portal);
     this._nexusFloatingPortal = portal;
@@ -3450,9 +3454,23 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const setMode = () => {
       if (this._mode) root.dataset.mode = this._mode;
       const appearance = root.dataset.mode === "appearance";
+      if (SHEET_CANVAS_ONLY_MODE) {
+        tools.hidden = true;
+        right.hidden = true;
+        root.classList.remove("nexus-has-workspace-toolbar");
+        setActivePanel(null);
+        for (const [key, instance] of [...this._nexusPanelWindows]) {
+          this._openAppearancePanels.delete(key);
+          instance.close();
+        }
+        this._nexusPanelWindows.clear();
+        this._openAppearancePanels.clear();
+        return;
+      }
       tools.hidden = !appearance;
       root.classList.toggle("nexus-has-workspace-toolbar", appearance);
-      portal.querySelector(".nexus-floating-add").hidden = !appearance;
+      const addLayoutButton = portal.querySelector(".nexus-floating-add");
+      if (addLayoutButton) addLayoutButton.hidden = !appearance;
       if (!appearance) {
         setActivePanel(null);
         for (const [key, instance] of [...this._nexusPanelWindows]) {
@@ -3482,7 +3500,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       portal.classList.toggle("is-sheet-focused", focused && activePanelZIndex === null);
     };
     const positionFloatingControls = () => {
-      if (!app.isConnected || !portal.isConnected) return;
+      if (SHEET_CANVAS_ONLY_MODE || !app.isConnected || !portal.isConnected) return;
       const r = app.getBoundingClientRect();
       const toolbarWidth = Math.min(tools.scrollWidth || 320, Math.max(120, window.innerWidth - 16));
       const toolbarLeft = clamp(r.left + ((r.width - toolbarWidth) / 2), 8, Math.max(8, window.innerWidth - toolbarWidth - 8));
@@ -3552,6 +3570,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     };
 
     const openPanel = async (key, { focus = true } = {}) => {
+      if (SHEET_CANVAS_ONLY_MODE) return null;
       const panelKey = key;
       const panel = panels.get(panelKey);
       if (!panel) return;
@@ -3635,6 +3654,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     };
 
     const requestPanel = async key => {
+      if (SHEET_CANVAS_ONLY_MODE) return null;
       const panelKey = key;
       if (root.dataset.mode !== "appearance") {
         this._openAppearancePanels.add(panelKey);

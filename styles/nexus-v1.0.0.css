@@ -10145,3 +10145,9 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   .nexus-floating-ui .nexus-floating-tool-label { display:none !important; }
   .nexus-sheet.nexus-has-workspace-toolbar .nexus-canvas-scroll { padding-top:52px !important; }
 }
+
+
+/* Temporary Canvas-only presentation: the editor and page controls remain available in code/data, but are not exposed in this phase. */
+.nexus-floating-ui.is-canvas-only {
+  display: none !important;
+}
