@@ -3165,6 +3165,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const rightX = clamp(bounds.right + 8, 8, Math.max(8, window.innerWidth - rightWidth - 8));
       Object.assign(left.style, { left: `${leftX}px`, top: `${top}px`, maxHeight: `${Math.max(100, window.innerHeight - top - 12)}px` });
       Object.assign(right.style, { left: `${rightX}px`, top: `${top}px`, maxHeight: `${Math.max(100, window.innerHeight - top - 12)}px` });
+      const libraryButton = portal.querySelector("[data-sheet-library]");
+      if (libraryButton) libraryButton.hidden = root.dataset.mode !== "config";
       const add = portal.querySelector("[data-floating-new-layout]");
       if (add) add.hidden = root.dataset.mode !== "config";
       const appZ = Number.parseInt(getComputedStyle(app).zIndex, 10);
