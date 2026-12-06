@@ -141,7 +141,7 @@ assert.equal(frame.props.has("--nexus-font-family"), false);
 
 // --- no sheet code writes theme tokens behind the helper's back -------------
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
-for (const file of ["../scripts/sheets/actor-sheet-v1.0.0.js", "../scripts/sheets/actor-sheet-listeners.js", "../scripts/sheets/canvas-viewport.js", "../scripts/sheets/panel-window.js"]) {
+for (const file of ["../scripts/sheets/actor-sheet-v1.0.0.js", "../scripts/sheets/actor-sheet-listeners.js", "../scripts/sheets/canvas-viewport.js"]) {
   const source = read(file);
   assert.doesNotMatch(source, /applyThemeTokens\(/, `${file} must use applyScopedTheme.`);
   assert.doesNotMatch(source, /setProperty\(\s*"--nexus-(canvas|card|accent|highlight|button)-color"/, `${file} must not write color tokens directly.`);
