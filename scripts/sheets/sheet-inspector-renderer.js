@@ -31,10 +31,15 @@ export function renderSheetInspector(sheet, dependencies) {
     getTokenImageSource,
     validateGroupParent
   } = dependencies;
-    const one = resolveSheetFocusTarget({ selectedIds: sheet._selectedIds, focusTargetId: sheet._componentEditorTargetId, components });
+    const selectedGroup = groupsById.get(sheet._selectedGroupId);
+    const one = resolveSheetFocusTarget({
+      selectedIds: sheet._selectedIds,
+      focusTargetId: sheet._componentEditorTargetId,
+      components,
+      selectedGroup
+    });
     sheet._componentEditorTargetId = one?.id ?? null;
     sheet._interactionState?.reconcile();
-    const selectedGroup = groupsById.get(sheet._selectedGroupId);
     const componentPanel = sheet._nexusPanelWindows?.get("component")?.panel
       ?? sheet._nexusFloatingPanels?.get("component");
     const componentRoot = componentPanel ?? (html?.[0] ?? sheet.element);
