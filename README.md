@@ -1,6 +1,6 @@
 # NEXUS RPG
 
-**Versão 1.0.0.196 (publicação preparada):** simplifica a ficha para exibir o Canvas ativo, mantém o Inspetor de Propriedades funcional e oculta a navegação de ferramentas e páginas sem remover os dados dos layouts. A validação automatizada está em execução; a validação visual/funcional manual no Foundry VTT 14.360 ainda está pendente.
+**Versão 1.0.0.197 (revisão do Canvas):** corrige o agrupamento e a hierarquia de grupos, preserva grupos aninhados em cópia/duplicação/exclusão, corrige limites do redimensionamento, alinhamento inteligente e o ciclo de vida dos observers. A validação automatizada está em execução; a validação visual/funcional manual no Foundry VTT 14.360 ainda está pendente.
 
 **Compatibilidade declarada:** Foundry VTT 14, build 360.
 

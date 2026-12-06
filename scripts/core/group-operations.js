@@ -3,7 +3,7 @@ import { buildGroupHierarchy } from "./group-hierarchy.js";
 const asId = value => String(value ?? "").trim();
 const cloneDefault = value => structuredClone(value);
 
-function getTopLevelSelectedGroups(groups, hierarchy, selectedIds) {
+export function getTopLevelSelectedGroups(groups, hierarchy, selectedIds) {
   const candidates = (groups ?? []).filter(group => {
     const descendants = hierarchy.descendants.get(asId(group.id)) ?? [];
     return descendants.length > 0 && descendants.every(id => selectedIds.has(asId(id)));

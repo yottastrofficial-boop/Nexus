@@ -15,11 +15,12 @@ test("Canvas grouping uses the tested composition operation and writes only one 
 test("nested group copy, paste and duplication remap both component and group IDs", () => {
   const sheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
   const interactions = read("../scripts/sheets/canvas-interactions.js");
+  const operations = read("../scripts/core/group-operations.js");
   assert.match(sheet, /createGroupSelectionSnapshot\(/);
   assert.match(sheet, /remapGroupSelectionSnapshot\(/);
   assert.match(interactions, /createGroupSelectionSnapshot\(/);
   assert.match(interactions, /remapGroupSelectionSnapshot\(/);
-  assert.match(interactions, /parentGroupId: groupIdMap\.get\(parentId\) \?\? ""/);
+  assert.match(operations, /parentGroupId: groupIdMap\.get\(parentId\) \?\? ""/);
 });
 
 test("Canvas group selection remains explicit when opening contextual actions", () => {
