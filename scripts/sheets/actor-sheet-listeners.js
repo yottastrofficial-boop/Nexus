@@ -6,10 +6,8 @@ import { updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryDefinition, createLibraryComponentInstance, planLibraryDefinitionUpdate } from "../core/library-models.js";
 import { getLibraryMediaInsertionSource } from "../library/catalog-explorer.js";
 import { applyScopedTheme } from "../core/theme.js";
-import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
 import { createUniversalCardModel, normalizeUniversalCard } from "../core/universal-card-model.js";
 import { isAudioSource } from "./actor-sheet-media.js";
-import { showUniversalContextMenu } from "../core/context-menu.js";
 
 import { activateActorPropertyValueListeners } from "./actor-property-value-listeners.js";
 import { activateActorPropertyPickerListeners } from "./actor-property-picker-listeners.js";
@@ -188,63 +186,6 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       if (typeof open !== "function") return Promise.reject(new Error("A Biblioteca Universal ainda não está disponível."));
       return open(createActorSheetLibraryContext(sheet));
     };
-    const openSheetLibraryContextMenu = (event, card, groupId = "") => {
-      currentRoot._nexusSheetLibraryContextCleanup?.();
-      const actions = [];
-      if (card || groupId) {
-        actions.push({
-          label: "Salvar na Biblioteca…",
-          action: async () => {
-            try {
-              const payload = createSheetLibraryDragPayload({
-                layout: sheet._currentLayout,
-                componentId: card?.dataset?.id ?? "",
-                selectedGroupId: groupId || sheet._selectedGroupId || "",
-                hierarchy: sheet._groupHierarchy,
-                componentTypes: COMPONENTS
-              });
-              if (!payload) throw new Error("Não foi possível preparar este recurso para a Biblioteca.");
-              const save = globalThis.game?.nexus?.library?.saveSheetResource;
-              if (typeof save !== "function") throw new Error("O salvamento na Biblioteca não está disponível.");
-              await save(payload);
-            } catch (error) {
-              globalThis.ui?.notifications?.warn?.("Não foi possível salvar na Biblioteca: " + String(error?.message ?? error));
-            }
-          }
-        });
-        actions.push({ separator: true });
-      }
-      actions.push(
-        { label: "Editar layout", action: () => sheet._setMode("config") },
-        { label: "Personalizar aparência", action: () => sheet._setMode("appearance") },
-        { separator: true },
-        { label: "Cancelar", action: () => {} }
-      );
-      currentRoot._nexusSheetLibraryContextCleanup = showUniversalContextMenu(event, actions, {
-        ariaLabel: "Ações contextuais da ficha"
-      });
-    };
-    if (currentRoot && !currentRoot.dataset.nexusSheetLibraryContextMenuBound) {
-      currentRoot.dataset.nexusSheetLibraryContextMenuBound = "true";
-      currentRoot.addEventListener("contextmenu", event => {
-        const target = event.target instanceof Element ? event.target : event.target?.parentElement;
-        const componentCard = target?.closest(".nexus-component[data-id]");
-        if (componentCard && currentRoot.contains(componentCard)) {
-          openSheetLibraryContextMenu(event, componentCard);
-          return;
-        }
-        const group = target?.closest("[data-group-id], [data-group], .nexus-canvas-group, .nexus-group");
-        if (group && currentRoot.contains(group)) {
-          const groupId = String(group.dataset.groupId ?? group.dataset.group ?? group.dataset.id ?? "");
-          if (groupId) openSheetLibraryContextMenu(event, null, groupId);
-          return;
-        }
-        const canvas = target?.closest(".nexus-canvas");
-        if (canvas && currentRoot.contains(canvas)) {
-          openSheetLibraryContextMenu(event, null);
-        }
-      });
-    }
     if (currentRoot && !currentRoot.dataset.nexusUniversalCardInteractionsBound) {
       currentRoot.dataset.nexusUniversalCardInteractionsBound = "true";
       currentRoot.addEventListener("click", async event => {
@@ -1311,5 +1252,4 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
     const appWindow = html[0].closest(".application, .window-app");
     if (appWindow) { appWindow.classList.add("nexus-window"); applyScopedTheme(appWindow, sheet._currentLayout ?? {}, { base: false, windowTokens: true }); }
     // Canvas activation is owned by NexusActorSheet._onRender after media and bindings are refreshed.
-    sheet._mountFloatingUI(html);
 }
