@@ -1850,7 +1850,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
       const confirmed = await foundry.applications.api.DialogV2.confirm({
         window: { title: "Excluir layout" },
-        content: `<p>Excluir <strong>${Handlebars.escapeExpression(String(target.name ?? targetId))}</strong> e todos os componentes desta aba?</p><p>Esta ação não pode ser desfeita.</p>`,
+        content: `<p>Excluir <strong>${Handlebars.escapeExpression(String(target.name ?? targetId))}</strong> e todos os componentes desta aba?</p>`,
         yes: { label: "Excluir layout", default: true },
         no: { label: "Cancelar" },
         rejectClose: false
