@@ -514,4 +514,4 @@ assert.match(designSystem, /\.nexus-design-surface :is\(button\.is-selected[\s\S
   "Generic selected styling must be limited to interactive controls, not arbitrary active or selected containers.");
 assert.doesNotMatch(designSystem, /nexus-settings-rail/, "Legacy sheet settings-rail styles must remain removed with the retired panels.");
 assert.doesNotMatch(styles, /\.nexus-panel-window|\.nexus-tool-panel|\.nexus-layout-tabs/, "The Universal Library must not depend on retired sheet panel selectors.");
-assert.match(designSystem, /nexus-interaction-add-flow/, "The behavior add-flow action must have a stable visual hit area.");
+assert.doesNotMatch(designSystem, /nexus-interaction-add-flow/, "Legacy behavior-editor styling must remain removed with the retired sheet panels.");
