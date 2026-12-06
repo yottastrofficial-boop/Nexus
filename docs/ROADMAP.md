@@ -1,3 +1,15 @@
+## NEXUS 1.0.0.192 — ficha e menus aprovados; publicação em preparação
+
+- PR #182 integrada à main pelo commit `ec275897da8358fd31513dfa0eba3205d5d44af9`.
+- Reconstrói a navegação da ficha com sete botões flutuantes individuais e preserva o trilho direito, as abas de layout e a criação de páginas.
+- Mantém os seis painéis ApplicationV2 independentes e a Biblioteca Universal como aplicação separada, com abertura contextual para o Actor atual.
+- Extrai projeções de aliases, propriedades nativas, camadas, grupos e apresentação visual para módulo dedicado.
+- Corrige a sincronização do estado ativo dos botões ao fechar painéis.
+- CI aprovada: sintaxe 107/107, suíte 105/105, build e integridade do ZIP.
+- O responsável do projeto testou e aprovou a ficha e os menus no Foundry VTT 14.360 em 2026-12-06.
+- Publicação da release 1.0.0.192 e sincronização de manifest.json/system.json em preparação pelo workflow oficial.
+- Último checkpoint funcional confirmado: 1.0.0.192.
+
 ## NEXUS 1.0.0.191 — publicada; validação funcional pendente
 
 - Redesenha a apresentação dos seis painéis de ferramentas: Aparência, Propriedades, Camadas, Estrutura de dados, Configurações e Comportamento.
