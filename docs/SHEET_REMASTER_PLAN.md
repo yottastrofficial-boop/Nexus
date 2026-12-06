@@ -159,24 +159,27 @@ A PR #170 foi integrada à main por autorização explícita, apesar da validaç
 **Atualização:** 2026-12-06  
 **Branch:** `refactor/remove-legacy-left-sheet-rail-2026-12-05`
 
-A preparação do contexto em `NexusActorSheet._prepareContext()` ainda continha a montagem das view models de aliases e propriedades nativas. Essa lógica foi extraída para `scripts/sheets/actor-sheet-context.js`, mantendo a ficha como coordenadora e injetando explicitamente os resolvedores já existentes.
+A preparação do contexto em `NexusActorSheet._prepareContext()` continha a montagem das view models de aliases, propriedades nativas, camadas e componentes. As projeções foram extraídas para `scripts/sheets/actor-sheet-context.js`, mantendo a ficha como coordenadora e injetando os resolvedores e definições existentes.
 
 - `buildActorSheetAliasViewModels()` deriva os valores, modo de edição, classificação, valor escalar e percentual dos aliases.
 - `buildActorSheetNativePropertyViewModels()` deriva valor atual, limite, tipo de editor, classificação e metadados de rolagem das propriedades nativas.
-- Os helpers não conhecem Foundry UI, não executam gravações e não mantêm estado. Recebem Actor, definições e funções de leitura como dependências.
-- A ficha continua sendo responsável por obter definições e dados do Actor e inserir as projeções em `context.nexus`.
+- `buildActorSheetCanvasViewModels()` deriva a árvore visível de camadas, metadados de grupos e estado efetivo de visibilidade/bloqueio dos componentes a partir da hierarquia canônica já construída.
+- A projeção de Canvas preserva grupos recolhidos, imagens de camada, rótulos, ordenação e herança de estado dos grupos ancestrais.
+- Os helpers não conhecem Foundry UI, não executam gravações e não mantêm estado. Recebem Actor, definições, hierarquia e funções de leitura/contextualização como dependências.
+- A ficha continua responsável por obter definições e dados do Actor, manter `_groupHierarchy` e inserir as projeções em `context.nexus`.
 - Não foram alterados IDs, caminhos, flags, schemas, valores persistidos, permissões ou APIs públicas.
 
-O teste `tests/actor-sheet-context.test.mjs` cobre valores escalares e compostos, aliases vinculados, fórmulas, recursos, atributos, modos de edição e ausência de mutação dos objetos de origem.
+O teste `tests/actor-sheet-context.test.mjs` cobre valores escalares e compostos, aliases vinculados, fórmulas, recursos, atributos, modos de edição, árvore de camadas, grupos recolhidos, herança de visibilidade/bloqueio, imagens, ausência de mutação e a cadeia de imports usada pelo Foundry.
 
 ### Estado desta entrega
 
 - [x] Extração das projeções de aliases e propriedades nativas.
+- [x] Extração das projeções de camadas e contextos de componentes.
 - [x] Dependências explícitas, sem novo serviço ou registry.
-- [x] Testes unitários dos resultados e da ausência de mutação.
-- [ ] Revisar as projeções de grupos/camadas e componentes antes de novas extrações.
+- [x] Testes unitários dos resultados, hierarquia e ausência de mutação.
 - [x] CI completa: 107/107 arquivos JavaScript com sintaxe válida e 105/105 arquivos de teste aprovados.
-- [x] Build do ZIP Foundry concluído e arquivo validado com `unzip -t`; artifact `nexus-1.0.0.191` anexado à execução 47590649849.
+- [x] Build do ZIP Foundry concluído e arquivo validado com `unzip -t`; artifact `nexus-1.0.0.191` anexado à execução 47590932782.
+- [ ] Revisar se a montagem do contexto dos componentes pode ser reduzida sem mover regras de domínio para a camada de apresentação.
 - [ ] Validação manual da ficha no Foundry VTT 14.360.
 
-Esta é a primeira fatia da Fase 3, não a conclusão integral da preparação de dados e renderização. O manifesto estável e a versão publicada permanecem inalterados até o pacote candidato passar pelos gates do projeto.
+Esta é uma fatia ampliada da Fase 3, não a conclusão integral da preparação de dados e renderização. O manifesto estável e a versão publicada permanecem inalterados até o pacote candidato passar pelos gates do projeto.
