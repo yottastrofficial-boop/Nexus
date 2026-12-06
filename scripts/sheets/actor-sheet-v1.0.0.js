@@ -430,8 +430,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
   set _selectedIds(value) { if (this._interactionState) this._interactionState.selectedIds = value; }
   get _selectedGroupId() { return this._interactionState?.selectedGroupId ?? null; }
   set _selectedGroupId(value) { if (this._interactionState) this._interactionState.selectedGroupId = value; }
-  get _componentEditorTargetId() { return this._interactionState?.inspectorTargetId ?? null; }
-  set _componentEditorTargetId(value) { if (this._interactionState) this._interactionState.inspectorTargetId = value; }
+  get _focusedComponentId() { return this._interactionState?.focusedComponentId ?? null; }
+  set _focusedComponentId(value) { if (this._interactionState) this._interactionState.focusedComponentId = value; }
 
   static DEFAULT_OPTIONS = foundry.utils.mergeObject(ActorSheetV2.DEFAULT_OPTIONS, {
     classes: ["nexus", "sheet", "actor"],
@@ -1996,7 +1996,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     layout.links = (layout.links ?? []).map(link => ({ ...link, members: (link.members ?? []).filter(id => !valid.has(id)) })).filter(link => link.members.length >= 2);
     await this._writeLayouts(layouts, active, { render: false });
     this._currentLayout = layouts[active];
-    this._selectedIds = new Set(); this._selectedGroupId = null; this._componentEditorTargetId = null;
+    this._selectedIds = new Set(); this._selectedGroupId = null; this._focusedComponentId = null;
     await this.render({ force: true });
   }
   async _duplicateComponents(ids) {
@@ -2167,7 +2167,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
       this._selectedIds = new Set();
       this._selectedGroupId = null;
-      this._componentEditorTargetId = null;
+      this._focusedComponentId = null;
       this._currentLayout = clone(layouts[nextActive]);
       await this.render({ force: true });
       return true;
@@ -2890,7 +2890,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const layouts=await this._readLayouts(),active=this._activeLayoutId(),layout=layouts[active];if(!layout)return;
     const target=kind==="group"?(layout.groups??[]).find(item=>item.id===id):layout.components.find(item=>item.id===id);if(!target)return;
     this._captureHistory();target[property]=!target[property];
-    if(property==="hidden" && target.hidden){ if(kind==="group") this._selectedIds=new Set(); else this._selectedIds = new Set([...this._selectedIds].filter(selectedId => selectedId !== id)); this._selectedGroupId=null; this._componentEditorTargetId=null; }
+    if(property==="hidden" && target.hidden){ if(kind==="group") this._selectedIds=new Set(); else this._selectedIds = new Set([...this._selectedIds].filter(selectedId => selectedId !== id)); this._selectedGroupId=null; this._focusedComponentId=null; }
     await this._writeLayouts(layouts,active,{render:false});this._currentLayout=layout;await this.render({force:true});
   }
   async _updateGlobalTypography(input) {
@@ -3147,14 +3147,14 @@ export class NexusActorSheet extends NexusActorSheetBase {
   _setSelection(html, ids, { groupId = null } = {}) {
     const components = this._currentLayout?.components ?? [];
     const normalizedSelection = normalizeSheetSelection(ids, components);
-    const previousInspectorTarget = this._componentEditorTargetId ?? this._interactionState?.inspectorTargetId ?? null;
-    const previousTargetIsValid = components.some(component => String(component?.id ?? "") === String(previousInspectorTarget ?? ""));
-    // The selectedIds setter intentionally clears an inspector target for an empty
+    const previousFocusedComponent = this._focusedComponentId ?? this._interactionState?.focusedComponentId ?? null;
+    const previousTargetIsValid = components.some(component => String(component?.id ?? "") === String(previousFocusedComponent ?? ""));
+    // The selectedIds setter intentionally clears an focused component for an empty
     // selection. Write the visual selection first, then restore only a still-valid target.
     this._selectedIds = new Set(normalizedSelection);
-    if (normalizedSelection.length === 1) this._componentEditorTargetId = normalizedSelection[0];
-    else if (normalizedSelection.length > 1) this._componentEditorTargetId = null;
-    else this._componentEditorTargetId = previousTargetIsValid ? previousInspectorTarget : null;
+    if (normalizedSelection.length === 1) this._focusedComponentId = normalizedSelection[0];
+    else if (normalizedSelection.length > 1) this._focusedComponentId = null;
+    else this._focusedComponentId = previousTargetIsValid ? previousFocusedComponent : null;
     const sheetRoot = this.element?.querySelector?.(".nexus-sheet") ?? html?.[0] ?? this.element;
     const componentNodes = sheetRoot?.querySelectorAll?.(".nexus-component") ?? [];
     const groups = this._currentLayout?.groups ?? [];
@@ -3170,7 +3170,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._selectedGroupId = resolvedGroup?.id ?? null;
     this._interactionState?.setSelection(normalizedSelection, {
       groupId: this._selectedGroupId,
-      targetId: normalizedSelection.length === 0 ? this._componentEditorTargetId : undefined
+      targetId: normalizedSelection.length === 0 ? this._focusedComponentId : undefined
     });
     const selectedComponentId = this._selectedIds.size === 1 ? String([...this._selectedIds][0]) : null;
     // Ao selecionar um membro, revela discretamente os limites dos irmãos do mesmo grupo.
