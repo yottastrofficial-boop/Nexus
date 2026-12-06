@@ -28,7 +28,7 @@ import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
-import { buildGroupHierarchy, validateGroupParent } from "../core/group-hierarchy.js";
+import { buildGroupHierarchy, validateGroupParent, resolveSelectedGroupOperations } from "../core/group-hierarchy.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { createNexusPropertyResolver } from "../core/property-resolver.js";
@@ -2421,24 +2421,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
     if (!layout) return;
     layout.groups ??= [];
-    const hierarchy = buildGroupHierarchy(layout.groups, layout.components ?? []);
-    const selectedGroups = layout.groups.filter(group => {
-      const descendants = hierarchy.descendants.get(String(group.id)) ?? [];
-      return descendants.length > 0 && descendants.every(id => selectedIds.has(id));
-    }).filter(group => {
-      let parentId = hierarchy.parentById.get(String(group.id)) ?? "";
-      while (parentId) {
-        const parent = hierarchy.groupById.get(parentId);
-        const parentIds = hierarchy.descendants.get(parentId) ?? [];
-        if (parent && parentIds.length && parentIds.every(id => selectedIds.has(id))) return false;
-        parentId = hierarchy.parentById.get(parentId) ?? "";
-      }
-      return true;
-    });
-    const coveredComponents = new Set(selectedGroups.flatMap(group => hierarchy.descendants.get(String(group.id)) ?? []));
-    const directIds = [...selectedIds].filter(id => !coveredComponents.has(String(id)) && layout.components.some(component => component.id === id));
-    const childCount = selectedGroups.length + directIds.length;
-    if (childCount < 2) {
+    const operations = resolveSelectedGroupOperations(selectedIds, layout.groups, layout.components ?? []);
+    const { selectedGroups, directComponentIds: directIds, canGroup } = operations;
+    const hierarchy = operations.hierarchy;
+    if (!canGroup) {
       ui.notifications?.warn?.("Selecione pelo menos dois elementos ou grupos completos para criar um grupo.");
       return;
     }
@@ -3006,23 +2992,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const hierarchy = buildGroupHierarchy(groups, layout.components ?? []);
     const explicitGroupId = String(this._selectedGroupId ?? "");
     const hasExplicitGroup = !!explicitGroupId && hierarchy.groupById.has(explicitGroupId);
-    let selectedGroups = hasExplicitGroup
-      ? [hierarchy.groupById.get(explicitGroupId)]
-      : groups.filter(group => {
-          const descendants = hierarchy.descendants.get(String(group.id)) ?? [];
-          return descendants.length > 0 && descendants.every(id => ids.has(id));
-        });
-    if (!hasExplicitGroup && selectedGroups.length > 1) {
-      const fullySelectedIds = new Set(selectedGroups.map(group => String(group.id)));
-      selectedGroups = selectedGroups.filter(group => {
-        let parentId = hierarchy.parentById.get(String(group.id)) ?? "";
-        while (parentId) {
-          if (fullySelectedIds.has(parentId)) return false;
-          parentId = hierarchy.parentById.get(parentId) ?? "";
-        }
-        return true;
-      });
-    }
+    const operations = resolveSelectedGroupOperations(ids, groups, layout.components ?? []);
+    const selectedGroups = hasExplicitGroup ? [hierarchy.groupById.get(explicitGroupId)] : operations.selectedGroups;
     if (!selectedGroups.length) return;
     this._captureHistory();
     const removed = new Set(selectedGroups.map(group => String(group.id)));

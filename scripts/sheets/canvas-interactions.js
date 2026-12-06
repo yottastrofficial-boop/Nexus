@@ -1,7 +1,7 @@
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { findBestAlignmentMatch, getCanvasDropRect, getCanvasGroupFrame, resizeCanvasGroupFrame, constrainCanvasGroupFrame, resizeCanvasComponentRect, constrainCanvasComponentRect, getCanvasGroupPadding } from "../core/canvas-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
-import { buildGroupHierarchy } from "../core/group-hierarchy.js";
+import { buildGroupHierarchy, resolveSelectedGroupOperations } from "../core/group-hierarchy.js";
 import { createListenerScope } from "../core/listener-scope.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
 import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
@@ -276,9 +276,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const ids = [...(sheet._selectedIds ?? [])];
       const count = ids.length;
       const selectedGroupId = groupId || sheet._selectedGroupId || "";
-      const canUngroup = Boolean(selectedGroupId || (sheet._activeGroups ?? []).some(group =>
-        (group.componentIds ?? []).every(id => sheet._selectedIds.has(id))
-      ));
+      const groupOperations = resolveSelectedGroupOperations(sheet._selectedIds ?? [], sheet._activeGroups ?? [], sheet._currentLayout?.components ?? []);
+      const canUngroup = Boolean(selectedGroupId && groupsById.has(String(selectedGroupId))) || groupOperations.canUngroup;
       const openProperties = () => {
         sheet._mode = "appearance";
         sheet._selectedGroupId = selectedGroupId || null;
@@ -299,7 +298,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         { label: "Salvar na Biblioteca…", disabled: count === 0, action: () => saveSelectionToLibrary(component?.dataset?.id ?? "", selectedGroupId) },
         { label: "Propriedades", disabled: count !== 1 && !selectedGroupId, action: openProperties },
         { separator: true },
-        { label: "Agrupar seleção", disabled: count < 2, action: () => sheet._groupSelection($(root)) },
+        { label: "Agrupar seleção", disabled: !groupOperations.canGroup, action: () => sheet._groupSelection($(root)) },
         { label: "Criar vínculo", disabled: count < 2, action: () => sheet._createComponentLink(ids) },
         { label: "Desagrupar", disabled: !canUngroup, action: () => sheet._ungroupSelection($(root)) },
         { separator: true },
