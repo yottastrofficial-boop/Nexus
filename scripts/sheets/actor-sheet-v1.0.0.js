@@ -949,7 +949,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   activateListeners(html) {
-    return activateActorSheetListeners(this, html, { COMPONENTS, isVideoSource, isImageSource });
+    return activateActorSheetListeners(this, html, { COMPONENTS, isVideoSource, isImageSource, NEXUS_SKILLS, getNexusSkillModifier, clamp, updateSheetResourcePreview });
   }
 
   async _setMode(mode) { this._mode = mode; return this.render({ force: true }); }
