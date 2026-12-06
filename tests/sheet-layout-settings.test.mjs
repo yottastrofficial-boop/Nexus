@@ -1,61 +1,27 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import {
-  normalizeSheetCanvasDimensions,
-  getSheetWindowDimensions
-} from "../scripts/sheets/sheet-layout-settings.js";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("Canvas width preserves the historical 800–1000 range", () => {
-  assert.deepEqual(normalizeSheetCanvasDimensions({ width: 900, height: 700 }, "width", 950), {
-    width: 950, height: 700
-  });
-  assert.deepEqual(normalizeSheetCanvasDimensions({ width: 900, height: 700 }, "width", 200), {
-    width: 800, height: 700
-  });
-  assert.deepEqual(normalizeSheetCanvasDimensions({ width: 900, height: 700 }, "width", 5000), {
-    width: 1000, height: 700
-  });
+test("every saved Actor Sheet layout is normalized to the standard 800 × 800 Canvas", () => {
+  const sheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
+  assert.match(sheet, /_normalizeLayout\(layout\)\s*\{[\s\S]*?layout\.width = 800;\s*layout\.height = 800;/);
+  assert.match(sheet, /canvas\.dataset\.layoutWidth = String\(layout\.width\); canvas\.dataset\.layoutHeight = String\(layout\.height\);/);
+  assert.match(sheet, /canvas\.style\.width = `\$\{layout\.width\}px`; canvas\.style\.height = `\$\{layout\.height\}px`;/);
 });
 
-test("Canvas height preserves the historical 300–3000 range", () => {
-  assert.deepEqual(normalizeSheetCanvasDimensions({ width: 900, height: 700 }, "height", 1200), {
-    width: 900, height: 1200
-  });
-  assert.deepEqual(normalizeSheetCanvasDimensions({ width: 900, height: 700 }, "height", 100), {
-    width: 900, height: 300
-  });
-  assert.deepEqual(normalizeSheetCanvasDimensions({ width: 900, height: 700 }, "height", 5000), {
-    width: 900, height: 3000
-  });
-});
-
-test("invalid dimension input falls back safely without mutating the layout", () => {
-  const layout = { width: 920, height: 1100, custom: true };
-  assert.deepEqual(normalizeSheetCanvasDimensions(layout, "width", ""), { width: 800, height: 1100 });
-  assert.deepEqual(layout, { width: 920, height: 1100, custom: true });
-});
-
-test("outer sheet window fits the viewport without changing Canvas dimensions", () => {
-  assert.deepEqual(getSheetWindowDimensions({
-    width: 1000, height: 1200, viewportWidth: 1600, viewportHeight: 1000
-  }), { width: 1040, height: 976 });
-  assert.deepEqual(getSheetWindowDimensions({
-    width: 1000, height: 3000, viewportWidth: 900, viewportHeight: 650
-  }), { width: 876, height: 626 });
-  assert.deepEqual(getSheetWindowDimensions({
-    width: Number.NaN, height: Number.NaN, viewportWidth: 1280, viewportHeight: 800
-  }), { width: 840, height: 776 });
-});
-
-test("Actor Sheet settings expose and persist the historical Canvas dimensions", () => {
+test("Canvas dimensions are not exposed as per-layout settings", () => {
   const template = read("../templates/actors/actor-sheet.hbs");
   const sheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
-  assert.match(template, /data-layout-setting="width"/);
-  assert.match(template, /data-layout-setting="height"/);
-  assert.match(sheet, /normalizeSheetCanvasDimensions\(layout, key, input\.value\)/);
-  assert.match(sheet, /getSheetWindowDimensions\(/);
-  assert.match(sheet, /this\.setPosition\(windowDimensions\)/);
+  assert.doesNotMatch(template, /data-layout-setting="(?:width|height)"/);
+  assert.doesNotMatch(template, /Dimensões do Canvas/);
+  assert.doesNotMatch(sheet, /normalizeSheetCanvasDimensions|getSheetWindowDimensions|sheet-layout-settings\.js/);
+  assert.doesNotMatch(sheet, /key === "width" \|\| key === "height"/);
+});
+
+test("Canvas template declares the same fixed logical dimensions", () => {
+  const template = read("../templates/actors/actor-sheet.hbs");
+  assert.match(template, /data-layout-width="800" data-layout-height="800"/);
+  assert.match(template, /style="width:800px;height:800px;/);
 });
