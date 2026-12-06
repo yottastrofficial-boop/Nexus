@@ -1,4 +1,68 @@
 <form class="nexus-sheet" data-mode="{{nexus.mode}}" autocomplete="off">
+  <div class="nexus-editor-shell">
+    <nav class="nexus-left-rail" aria-label="Ferramentas da ficha">
+      <button type="button" class="nexus-rail-button" data-workspace-action="library" title="Biblioteca"><i class="fa-solid fa-book-open"></i><span>Biblioteca</span></button>
+      <button type="button" class="nexus-rail-button" data-workspace-action="layers" title="Camadas"><i class="fa-solid fa-layer-group"></i><span>Camadas</span></button>
+      <button type="button" class="nexus-rail-button" data-workspace-action="settings" title="Configurações"><i class="fa-solid fa-sliders"></i><span>Configurações</span></button>
+    </nav>
+
+    {{#if (eq nexus.panel "settings")}}
+      <aside class="nexus-workspace-panel" aria-label="Configurações">
+        <header class="nexus-workspace-panel-header"><strong>Configurações</strong><button type="button" data-workspace-action="close-panel" aria-label="Fechar">×</button></header>
+        <p class="nexus-panel-description">Organize a ficha, seus componentes e a apresentação do layout atual.</p>
+        <section class="nexus-settings-group">
+          <h3>Layouts</h3>
+          <p>Crie áreas independentes para inventário, magias, anotações e outras partes da ficha.</p>
+          <button type="button" class="nexus-panel-primary" data-layout-add><i class="fa-solid fa-plus"></i> Adicionar layout</button>
+        </section>
+        <section class="nexus-settings-group">
+          <h3>Componentes</h3>
+          <p>Adicione componentes e recursos modulares à ficha.</p>
+          <button type="button" data-workspace-action="library"><i class="fa-solid fa-book-open"></i> Abrir Biblioteca</button>
+        </section>
+        <section class="nexus-settings-group">
+          <h3>Organização</h3>
+          <p>Consulte os componentes e grupos do layout atual.</p>
+          <button type="button" data-workspace-action="layers"><i class="fa-solid fa-layer-group"></i> Abrir Camadas</button>
+        </section>
+        <section class="nexus-settings-group">
+          <h3>Design e Canvas</h3>
+          <p>As opções de tema, cores, tipografia, grade e dimensões serão centralizadas nesta área.</p>
+        </section>
+      </aside>
+    {{else if (eq nexus.panel "layers")}}
+      <aside class="nexus-workspace-panel" aria-label="Camadas">
+        <header class="nexus-workspace-panel-header"><strong>Camadas</strong><button type="button" data-workspace-action="close-panel" aria-label="Fechar">×</button></header>
+        <p class="nexus-panel-description">Componentes e elementos do layout atual.</p>
+        {{#each nexus.rendered as |component|}}
+          <button type="button" class="nexus-layer-entry" data-layer-component="{{component.id}}"><i class="fa-regular fa-square"></i><span>{{component.label}}</span></button>
+        {{else}}
+          <p class="nexus-panel-empty">Este layout ainda não possui componentes.</p>
+        {{/each}}
+      </aside>
+    {{else if (eq nexus.panel "layout-properties")}}
+      <aside class="nexus-workspace-panel" aria-label="Propriedades do layout">
+        <header class="nexus-workspace-panel-header"><strong>Propriedades do layout</strong><button type="button" data-workspace-action="close-panel" aria-label="Fechar">×</button></header>
+        {{#if nexus.layoutProperties}}
+          <label class="nexus-panel-field">Nome
+            <input type="text" maxlength="32" data-layout-property="name" value="{{nexus.layoutProperties.name}}">
+          </label>
+          <label class="nexus-panel-field">Ícone
+            <select data-layout-property="icon">
+              <option value="fa-solid fa-house" {{#if (eq nexus.layoutProperties.icon "fa-solid fa-house")}}selected{{/if}}>Principal / Casa</option>
+              <option value="fa-solid fa-backpack" {{#if (eq nexus.layoutProperties.icon "fa-solid fa-backpack")}}selected{{/if}}>Inventário</option>
+              <option value="fa-solid fa-wand-sparkles" {{#if (eq nexus.layoutProperties.icon "fa-solid fa-wand-sparkles")}}selected{{/if}}>Magias</option>
+              <option value="fa-solid fa-book-open" {{#if (eq nexus.layoutProperties.icon "fa-solid fa-book-open")}}selected{{/if}}>Livro</option>
+              <option value="fa-solid fa-shield-halved" {{#if (eq nexus.layoutProperties.icon "fa-solid fa-shield-halved")}}selected{{/if}}>Defesa</option>
+              <option value="fa-solid fa-dragon" {{#if (eq nexus.layoutProperties.icon "fa-solid fa-dragon")}}selected{{/if}}>Criatura</option>
+              <option value="fa-solid fa-star" {{#if (eq nexus.layoutProperties.icon "fa-solid fa-star")}}selected{{/if}}>Especial</option>
+              <option value="fa-solid fa-layer-group" {{#if (eq nexus.layoutProperties.icon "fa-solid fa-layer-group")}}selected{{/if}}>Genérico</option>
+            </select>
+          </label>
+          <button type="button" class="nexus-panel-primary" data-layout-properties-save>Salvar propriedades</button>
+        {{/if}}
+      </aside>
+    {{/if}}
 
   <section class="nexus-workspace">
     <main class="nexus-canvas-stage">
@@ -75,6 +139,25 @@
         </div>
       </div>
     </main>
-
   </section>
+
+    <nav class="nexus-layout-rail" aria-label="Layouts da ficha">
+      {{#each nexus.layouts as |layout|}}
+        <button type="button" class="nexus-layout-button {{#if layout.active}}is-active{{/if}}" data-layout-id="{{layout.id}}" title="{{layout.name}}" aria-label="{{layout.name}}" aria-current="{{#if layout.active}}page{{else}}false{{/if}}">
+          <i class="{{layout.icon}}" aria-hidden="true"></i><span>{{layout.name}}</span>
+        </button>
+      {{/each}}
+      {{#if (eq nexus.mode "config")}}
+        <button type="button" class="nexus-layout-add" data-layout-add title="Adicionar layout" aria-label="Adicionar layout"><i class="fa-solid fa-plus"></i></button>
+      {{/if}}
+    </nav>
+
+    <div class="nexus-layout-context-menu" data-layout-context-menu hidden role="menu" aria-label="Ações do layout">
+      <button type="button" data-layout-menu-action="rename" role="menuitem"><i class="fa-solid fa-pen"></i> Renomear</button>
+      <button type="button" data-layout-menu-action="icon" role="menuitem"><i class="fa-regular fa-image"></i> Alterar ícone</button>
+      <button type="button" data-layout-menu-action="properties" role="menuitem"><i class="fa-solid fa-sliders"></i> Propriedades</button>
+      <button type="button" data-layout-menu-action="duplicate" role="menuitem"><i class="fa-regular fa-copy"></i> Duplicar layout</button>
+      <button type="button" class="is-danger" data-layout-menu-action="delete" role="menuitem"><i class="fa-regular fa-trash-can"></i> Excluir layout</button>
+    </div>
+  </div>
 </form>
