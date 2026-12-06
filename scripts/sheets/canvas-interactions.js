@@ -1,4 +1,4 @@
-import { findBestAlignmentMatch, getCanvasDropRect } from "../core/canvas-geometry.js";
+import { findBestAlignmentMatch } from "../core/canvas-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { buildGroupHierarchy } from "../core/group-hierarchy.js";
 import { createListenerScope } from "../core/listener-scope.js";
@@ -523,108 +523,10 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     listen(root,"pointerdown",activateInteraction,true);
     listen(document,"pointerdown",deactivateInteraction,true);
     listen(window,"keydown",keyHandler,true);
-    const clearComponentDragPreview = () => {
-      sheet._nexusCanvasDragPreview?.remove?.();
-      sheet._nexusCanvasDragPreview = null;
-      sheet._nexusDraggedComponentType = "";
+    sheet._nexusKeyCleanup = () => {
+      listenerScope.abort();
+      void flushKeyboardMove();
+      if (pointerMoveFrame) cancelAnimationFrame(pointerMoveFrame);
+      clearInteractionCursor();
     };
-    const createComponentDragPreview = type => {
-      const definition = COMPONENTS[type];
-      if (!definition) return null;
-      const make = (tag, className = "", value = "") => {
-        const node = document.createElement(tag);
-        if (className) node.className = className;
-        if (value !== undefined && value !== null) node.textContent = String(value);
-        return node;
-      };
-      const preview = make("div", "nexus-component nexus-canvas-drag-preview");
-      preview.dataset.type = type;
-      preview.setAttribute("aria-hidden", "true");
-      const content = make("div", "nexus-component-content");
-      const heading = make("div", "nexus-component-heading", definition.label ?? "Componente");
-      const appendBar = () => {
-        const bar = make("div", "nexus-resource-bar"), fill = make("div", "nexus-resource-bar-fill");
-        fill.style.width = "80%"; bar.append(fill);
-        const values = make("div", "nexus-resource-bar-values");
-        values.append(make("strong", "", "32"), make("span", "", "/ 40"));
-        content.append(bar, values);
-      };
-      if (definition.kind === "resource-bar" || (definition.kind === "sheet-element" && definition.variant === "resource") || definition.kind === "asset-meter") {
-        content.append(heading); appendBar();
-      } else if (definition.kind === "resource-ring") {
-        const ring = make("div", "nexus-resource-ring");
-        ring.style.setProperty("--nexus-resource-percent", "80%");
-        const values = make("div", "nexus-resource-ring-values");
-        values.append(make("strong", "", "32"), make("span", "", "/"), make("strong", "", "40"));
-        ring.append(values); content.append(ring);
-      } else if (definition.kind === "resource") {
-        content.append(heading);
-        const values = make("div", "nexus-resource-values");
-        values.append(make("strong", "", "32"), make("span", "", "/"), make("strong", "", "40"));
-        content.append(values);
-      } else if (definition.kind === "custom") {
-        content.append(heading, make("div", "nexus-custom-card-value is-placeholder", "Conteúdo do card"));
-      } else if (definition.kind === "token") {
-        const token = make("div", "nexus-token-subcanvas");
-        token.append(make("i", "fa-solid fa-user")); content.append(token, heading);
-      } else if (definition.kind === "sheet-element" && definition.variant === "proficiency") {
-        content.append(make("i", "fa-solid fa-star"), heading);
-      } else {
-        content.append(heading, make("strong", "nexus-component-preview-placeholder", "Prévia do componente"));
-      }
-      preview.append(content); canvas.append(preview); return preview;
-    };
-    const updateComponentDragPreview = (type, event) => {
-      if (!COMPONENTS[type]) return;
-      let preview = sheet._nexusCanvasDragPreview;
-      if (!preview || preview.dataset.type !== type || !preview.isConnected) {
-        preview?.remove?.(); preview = createComponentDragPreview(type);
-        sheet._nexusCanvasDragPreview = preview;
-      }
-      if (!preview) return;
-      const rect = getCanvasDropRect(point(event), layoutData(), COMPONENTS[type]);
-      Object.assign(preview.style, { left: rect.x + "px", top: rect.y + "px", width: rect.w + "px", height: rect.h + "px" });
-    };
-    sheet._nexusKeyCleanup = () => { sheet._closeContextMenu?.(); sheet._closeContextMenu = null; listenerScope.abort(); void flushKeyboardMove(); Hooks.off("preDeleteToken", tokenDeletionGuardId); if(pointerMoveFrame)cancelAnimationFrame(pointerMoveFrame); clearInteractionCursor(); clearComponentDragPreview(); };
-    root.querySelectorAll('[data-action="add-component"]').forEach(button=>{
-      button.draggable = true;
-      listen(button,"dragstart",event=>{
-        const type = button.dataset.type;
-        if (!COMPONENTS[type]) return;
-        sheet._nexusDraggedComponentType = type;
-        event.dataTransfer.effectAllowed = "copy";
-        event.dataTransfer.setData("text/plain", type);
-      });
-      listen(button,"dragend",clearComponentDragPreview);
-    });
-    listen(canvas,"dragover",event=>{
-      event.preventDefault();
-      const type = sheet._nexusDraggedComponentType;
-      if (!COMPONENTS[type]) return;
-      if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
-      updateComponentDragPreview(type,event);
-    });
-    listen(canvas,"dragleave",event=>{
-      if (event.relatedTarget && canvas.contains(event.relatedTarget)) return;
-      sheet._nexusCanvasDragPreview?.remove?.(); sheet._nexusCanvasDragPreview = null;
-    });
-    listen(canvas,"drop",async event=>{
-      event.preventDefault();
-      const type = sheet._nexusDraggedComponentType || event.dataTransfer?.getData?.("text/plain");
-      const dropPoint = point(event);
-      clearComponentDragPreview();
-      if (!COMPONENTS[type]) return;
-      const layouts = await sheet._readLayouts(), active = sheet._activeLayoutId(), layout = layouts[active];
-      if (!layout) return;
-      const rect = getCanvasDropRect(dropPoint, {
-        width: layout.width, height: layout.height, snapEnabled: layout.snapEnabled, gridSize: layout.gridSize
-      }, COMPONENTS[type]);
-      sheet._captureHistory();
-      const id = `cmp-${foundry.utils.randomID(8)}`;
-      layout.components.push({ id, type, ...rect, z: 0,
-        stackOrder: Math.max(-1, ...layout.components.map(component => Number(component.stackOrder) || 0)) + 1 });
-      sheet._selectedIds = new Set([id]);
-      await sheet._writeLayouts(layouts,active);
-      sheet.render({ force: true });
-    });
 }
