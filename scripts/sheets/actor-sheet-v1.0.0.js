@@ -4,6 +4,7 @@ import { normalizeUniversalCard } from "../core/universal-card-model.js";
 import { createLibraryDefinition, createLibraryComponentInstance, applyLibraryLayoutOverrides } from "../core/library-models.js";
 import { readNexusLibraryCollection, writeNexusLibraryCollection } from "../core/library-store.js";
 import { DEFAULT_LAYOUT, THEME_TOKENS, THEME_PALETTES, applyScopedTheme } from "../core/theme.js";
+import { DESIGN_THEME_CHOICES } from "../core/design-constants.js";
 import { createSheetInteractionState } from "./sheet-interaction-state.js";
 import { normalizeSheetSelection, resolveSheetGroupTarget, expandSheetLayerSelectionToOwningGroups, resolveSheetLayerMoveSelection, reorderSheetLayerComponents } from "./sheet-focus-controller.js";
 import { buildActorSheetCanvasViewModels, buildActorSheetComponentBasePresentation, buildActorSheetComponentVisualPresentation } from "./actor-sheet-context.js";
@@ -2392,6 +2393,23 @@ export class NexusActorSheet extends NexusActorSheetBase {
       : "Backup validado. Nenhum item novo foi necessário.");
     for (const warning of result.warnings ?? []) ui.notifications?.warn?.(warning);
     return result;
+  }
+
+  async _applyThemePreset(themeId) {
+    if (!Object.hasOwn(DESIGN_THEME_CHOICES, themeId) || !THEME_PALETTES[themeId]) return false;
+    const layouts = await this._readLayouts();
+    const active = this._activeLayoutId();
+    const layout = layouts[active];
+    if (!layout) return false;
+    this._captureHistory();
+    delete layout.customThemeId;
+    layout.theme = themeId;
+    Object.assign(layout, clone(THEME_PALETTES[themeId] ?? THEME_PALETTES["nexus-dark"]));
+    layout.fontFamily = THEME_TOKENS[themeId]?.fontFamily ?? "Inter";
+    await this._writeLayouts(layouts, active);
+    this._currentLayout = layout;
+    this._syncScopedThemeSurfaces(layout);
+    return true;
   }
 
   async _applyLibraryCustomTheme(themeId) {
