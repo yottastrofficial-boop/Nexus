@@ -15,8 +15,8 @@ assert.doesNotMatch(sheetListeners, /picker\.addEventListener\("cancel"/,
   "The character sheet must not retain file pickers from the removed embedded library.");
 assert.match(libraryApplication, /data-library-backup-import-file/,
   "File import belongs to the shared Universal Library application.");
-assert.match(sheet, /list\.dataset\.nexusPropertyOwner === String\(this\.id\)\) list\.remove\(\)/,
-  "The property picker portal must be removed when its owning sheet closes.");
+assert.doesNotMatch(sheet, /nexusPropertyPickerPortal|data-nexus-property-owner/,
+  "The retired property-picker portal must not be mounted by the sheet.");
 assert.match(sheet, /finally\s*\{\s*field\.remove\(\)/,
   "Temporary clipboard fields must be removed even if copying fails.");
 assert.match(designStudio, /input\.addEventListener\("cancel", cleanupInput/,
