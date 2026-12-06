@@ -25,8 +25,8 @@ test("dragging a member of a selected group exports the full nested composition"
       { id: "c-2", type: "text", x: 140, y: 80, w: 100, h: 40, text: "B" }
     ],
     groups: [
-      { id: "g-1", name: "Grupo", parentGroupId: "", componentIds: ["c-1"], x: 30, y: 40, w: 210, h: 80 },
-      { id: "g-2", name: "Subgrupo", parentGroupId: "g-1", componentIds: ["c-2"], x: 140, y: 80, w: 100, h: 40 }
+      { id: "g-1", name: "Grupo", parentGroupId: "", componentIds: ["c-1"], x: 30, y: 40, w: 210, h: 80, frame: { x: 22, y: 32, w: 226, h: 96 } },
+      { id: "g-2", name: "Subgrupo", parentGroupId: "g-1", componentIds: ["c-2"], x: 140, y: 80, w: 100, h: 40, frame: { x: 132, y: 72, w: 116, h: 56 } }
     ]
   };
   const hierarchy = {
@@ -43,6 +43,8 @@ test("dragging a member of a selected group exports the full nested composition"
   assert.equal(group.components[0].y, 0);
   assert.equal(group.groups[0].parentGroupId, "");
   assert.equal(group.groups[1].parentGroupId, "g-1");
+  assert.deepEqual(group.groups[0].frame, { x: -8, y: -8, w: 226, h: 96 }, "root frame must be relative to the exported composition");
+  assert.deepEqual(group.groups[1].frame, { x: 102, y: 32, w: 116, h: 56 }, "nested frame must use the same composition origin");
   assert.equal(group.components[0].id, undefined);
 });
 

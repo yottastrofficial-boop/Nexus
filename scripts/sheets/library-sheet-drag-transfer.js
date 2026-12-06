@@ -54,6 +54,7 @@ function buildGroupTransfer(layout, groupId, hierarchy, componentTypes) {
     const copy = cloneTransferData(item);
     const isRoot = String(item.id) === String(groupId);
     copy.parentGroupId = isRoot ? "" : String(item.parentGroupId ?? "");
+    if (copy.frame) copy.frame = { ...copy.frame, x: Number(copy.frame.x) - left, y: Number(copy.frame.y) - top };
     if (isRoot) copy.name = cleanTransferLabel(group.name, "Grupo");
     for (const key of ["x", "y", "w", "h", "z", "stackOrder"]) delete copy[key];
     return copy;
@@ -68,6 +69,7 @@ function buildGroupTransfer(layout, groupId, hierarchy, componentTypes) {
     return copy;
   });
   const groupSettings = cloneTransferData(group);
+  if (groupSettings.frame) groupSettings.frame = { ...groupSettings.frame, x: Number(groupSettings.frame.x) - left, y: Number(groupSettings.frame.y) - top };
   for (const key of ["id", "name", "parentGroupId", "componentIds", "x", "y", "w", "h", "z", "stackOrder"]) delete groupSettings[key];
   return {
     kind: "group",

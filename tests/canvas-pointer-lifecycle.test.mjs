@@ -37,3 +37,25 @@ assert.match(source, /pointerId:event\.pointerId\}/,
   "Marquee gestures must retain their initiating pointer");
 
 console.log("Canvas pointer lifecycle regressions passed.");
+
+const groupResizeStart = source.indexOf("const beginGroupResize =");
+const groupResizeEnd = source.indexOf("canvas.tabIndex = 0;", groupResizeStart);
+assert.ok(groupResizeStart >= 0 && groupResizeEnd > groupResizeStart, "Group resize handler must exist");
+const groupResize = source.slice(groupResizeStart, groupResizeEnd);
+assert.match(groupResize, /type: "group-resize"/, "Group resize must be a distinct pointer gesture");
+assert.match(groupResize, /group\.frame \?\?= \{ \.\.\.frame \}/, "Group frame is initialized independently from child geometry");
+assert.match(source, /data-group-resize/, "Group renderer exposes resize handles");
+assert.match(source, /resizeCanvasGroupFrame\(gesture\.groupStart/, "Group resize uses bounded geometry");
+assert.doesNotMatch(source, /group-resize-disabled/, "Disabled group-resize code is removed");
+assert.match(source, /clearGestureIntent\(\); return;/, "Selection-only and blocked pointer paths clear temporary gesture state");
+
+const template = await readFile(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
+assert.match(template, /class="nexus-resize nw" data-resize-handle="nw"/, "Component resize affordances must be present in appearance mode");
+assert.match(template, /class="nexus-resize se" data-resize-handle="se"/, "Corner resize affordances must be present");
+const renderer = await readFile(new URL("../scripts/sheets/canvas-group-rendering.js", import.meta.url), "utf8");
+assert.match(renderer, /handle\.dataset\.groupResize = direction/, "Group frame must expose resize handles");
+assert.match(renderer, /hasLockedAncestor\(group\.id\) \|\| hasLockedDescendant\(group\.id\)/, "Group surfaces must reflect inherited lock state");
+
+const pointerDownStart = source.indexOf('listen(canvas,"pointerdown"');
+const pointerDownBody = source.slice(pointerDownStart, pointerDownStart + 900);
+assert.match(pointerDownBody, /if\(event\.button !== 0\)return;/, "Right and middle clicks must reach context menus without starting drag gestures");

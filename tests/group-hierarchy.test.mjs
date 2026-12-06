@@ -3,7 +3,8 @@ import {
   buildGroupHierarchy,
   getGroupDescendantComponentIds,
   getGroupTreeSnapshot,
-  validateGroupParent
+  validateGroupParent,
+  resolveSelectedGroupOperations
 } from "../scripts/core/group-hierarchy.js";
 
 const groups = [
@@ -82,3 +83,24 @@ assert.equal(getGroupTreeSnapshot("missing", snapshotGroups, snapshotComponents)
 assert.equal(snapshotComponents[0].id, "snapshot-component", "snapshot creation must not mutate source components");
 
 console.log("NEXUS group-hierarchy: testes aprovados.");
+
+const operationGroups = [
+  { id: "operation-root", componentIds: ["a"], parentGroupId: "" },
+  { id: "operation-child", componentIds: ["b", "c"], parentGroupId: "operation-root" }
+];
+const allThree = resolveSelectedGroupOperations(["a", "b", "c"], operationGroups, components);
+assert.deepEqual(allThree.selectedGroups.map(group => group.id), ["operation-root"],
+  "selecting a complete nested group tree resolves only its outermost group");
+assert.deepEqual(allThree.directComponentIds, []);
+assert.equal(allThree.canGroup, false, "a selected group alone must not offer a redundant group operation");
+assert.equal(allThree.canUngroup, true);
+const childOnly = resolveSelectedGroupOperations(["b", "c"], operationGroups, components);
+assert.deepEqual(childOnly.selectedGroups.map(group => group.id), ["operation-child"]);
+assert.equal(childOnly.canGroup, false);
+const groupPlusComponent = resolveSelectedGroupOperations(["b", "c", "outside"], operationGroups, [...components, { id: "outside" }]);
+assert.deepEqual(groupPlusComponent.selectedGroups.map(group => group.id), ["operation-child"]);
+assert.deepEqual(groupPlusComponent.directComponentIds, ["outside"]);
+assert.equal(groupPlusComponent.canGroup, true);
+const twoStandalone = resolveSelectedGroupOperations(["a", "outside"], [], [...components, { id: "outside" }]);
+assert.equal(twoStandalone.canGroup, true);
+assert.equal(twoStandalone.canUngroup, false);

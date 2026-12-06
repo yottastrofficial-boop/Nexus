@@ -1,12 +1,12 @@
 # NEXUS RPG
 
-**Versão 1.0.0.196 (publicação preparada):** simplifica a ficha para exibir o Canvas ativo, mantém o Inspetor de Propriedades funcional e oculta a navegação de ferramentas e páginas sem remover os dados dos layouts. A validação automatizada está em execução; a validação visual/funcional manual no Foundry VTT 14.360 ainda está pendente.
+**Versão 1.0.0.197 (correção do Canvas preparada):** corrige agrupamento hierárquico, movimento e redimensionamento de grupos, estado de ponteiro e operações de duplicação/cópia. A validação automatizada está em execução; a validação visual/funcional manual no Foundry VTT 14.360 ainda está pendente.
 
 **Compatibilidade declarada:** Foundry VTT 14, build 360.
 
 **Instalação e atualização:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. O endereço aponta para a última versão publicada e é atualizado automaticamente após a confirmação do pacote correspondente.
 
-A CI cobre sintaxe, regressões, contratos automatizados e integridade do pacote. A validação manual da versão 1.0.0.196 no Foundry VTT 14.360 ainda está pendente. O último checkpoint funcional confirmado permanece em 1.0.0.192.
+A CI cobre sintaxe, regressões, contratos automatizados e integridade do pacote. A validação manual da versão 1.0.0.197 no Foundry VTT 14.360 ainda está pendente. O último checkpoint funcional confirmado permanece em 1.0.0.192.
 
 Consulte [Política de versões e estabilidade](docs/RELEASE_STABILITY_POLICY.md), [Visão do projeto](docs/PROJECT_OVERVIEW.md) e [Roadmap](docs/ROADMAP.md) para distinguir publicação do pacote e validação funcional.
 
@@ -40,7 +40,7 @@ A existência de infraestrutura não significa que todos os editores, executores
 | Requisito | Versão |
 |---|---|
 | Foundry Virtual Tabletop | V14 |
-| Base preparada | 1.0.0.196 |
+| Base preparada | 1.0.0.197 |
 | Idioma incluído | Português (Brasil) |
 
 A compatibilidade declarada em `system.json` é Foundry VTT 14, build 360. A base publicada 1.0.0.123 inclui a estrutura hierárquica da Biblioteca, menus contextuais, criação universal de recursos e previews padronizados. A candidata 1.0.0.125 acrescenta contratos de serviços e módulos. A validação visual e funcional no cliente Foundry VTT 14 build 360 continua pendente. Não presuma compatibilidade com versões anteriores ou posteriores sem validação específica.

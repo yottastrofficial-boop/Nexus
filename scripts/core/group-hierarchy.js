@@ -180,3 +180,33 @@ export function getGroupTreeSnapshot(groupId, groups = [], components = []) {
 
   return snapshots.get(rootId) ?? null;
 }
+
+
+/** Resolves top-level fully selected groups and standalone components consistently for Canvas actions. */
+export function resolveSelectedGroupOperations(selectedIds = [], groups = [], components = []) {
+  const selected = new Set([...(selectedIds ?? [])].map(String));
+  const componentIds = new Set((components ?? []).map(component => String(component.id)));
+  const hierarchy = buildGroupHierarchy(groups, components);
+  const fullySelected = (groups ?? []).filter(group => {
+    const descendants = hierarchy.descendants.get(String(group.id)) ?? [];
+    return descendants.length > 0 && descendants.every(id => selected.has(String(id)));
+  });
+  const fullySelectedGroupIds = new Set(fullySelected.map(group => String(group.id)));
+  const selectedGroups = fullySelected.filter(group => {
+    let parentId = hierarchy.parentById.get(String(group.id)) ?? "";
+    while (parentId) {
+      if (fullySelectedGroupIds.has(parentId)) return false;
+      parentId = hierarchy.parentById.get(parentId) ?? "";
+    }
+    return true;
+  });
+  const covered = new Set(selectedGroups.flatMap(group => hierarchy.descendants.get(String(group.id)) ?? []));
+  const directComponentIds = [...selected].filter(id => componentIds.has(id) && !covered.has(id));
+  return {
+    hierarchy,
+    selectedGroups,
+    directComponentIds,
+    canGroup: selectedGroups.length + directComponentIds.length >= 2,
+    canUngroup: selectedGroups.length > 0
+  };
+}
