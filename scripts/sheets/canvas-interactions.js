@@ -436,7 +436,6 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       } else if (!sheet._selectedGroupId) return;
       // ApplicationV2 inspector is opened through the same rail action
       // used by the floating toolbar; group selection remains supported.
-      void sheet._openFloatingPanel?.("component");
     };
     listen(root,"dblclick", event => {
       if (performance.now() < suppressNativeDoubleClickUntil) return;
@@ -544,15 +543,6 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if(component?.classList.contains("is-locked")) return;
       if(!component){gesture={type:"marquee",start:p,additive:mod,original:new Set(sheet._selectedIds),pointerId:event.pointerId};selectionBox.hidden=true;Object.assign(selectionBox.style,{left:`${p.x}px`,top:`${p.y}px`,width:"0px",height:"0px"});canvas.setPointerCapture(event.pointerId);event.preventDefault();return;}
       const id=component.dataset.id; let edge=edgeAt(component,event);
-      if (sheet._openAppearancePanels?.has("component")) {
-        requestAnimationFrame(() => {
-          const inspector = sheet._nexusPanelWindows?.get("component");
-          if (!inspector?.rendered || !inspector.element?.isConnected) return;
-          inspector.bringToFront?.();
-          inspector.element.classList.add("nexus-window-active");
-          for (const other of sheet._nexusPanelWindows?.values?.() ?? []) if (other !== inspector) other.element?.classList.remove("nexus-window-active");
-        });
-      }
       if (sheet._selectedIds.size > 1 && sheet._selectedIds.has(id)) edge = null;
       const now = performance.now();
       if (lastComponentPointerDown.id === id && now - lastComponentPointerDown.at <= 380 && !mod) {
@@ -938,10 +928,10 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         propertyPicker._nexusOwnerInput = null;
         propertyPicker._nexusOwnerInspector = null;
       }
-      const insidePanel = sheet.element?.querySelector(".nexus-appearance-drawer")?.contains(event.target) === true || isTargetInsideSheetFloatingUI(sheet, event.target);
+      const insideNavigation = isTargetInsideSheetFloatingUI(sheet, event.target);
       const insideCanvas = canvas.contains(event.target);
       sheet._nexusCanvasKeyboardFocus = insideCanvas;
-      if (root.contains(event.target) || insidePanel || insidePropertyPicker || insidePickerInput) sheet._nexusInteractionActive = true;
+      if (root.contains(event.target) || insideNavigation || insidePropertyPicker || insidePickerInput) sheet._nexusInteractionActive = true;
       else {
         sheet._nexusInteractionActive = false;
         // Cliques externos podem limpar a seleção visual, mas não o alvo do
@@ -952,14 +942,6 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     };
     listen(root,"pointerdown",activateInteraction,true);
     listen(document,"pointerdown",deactivateInteraction,true);
-    const tokenDeletionGuardId = Hooks.on("preDeleteToken", tokenDocument => {
-      if (sheet._mode !== "appearance") return;
-      const panelsOpen = hasOpenSheetEditorPanel(sheet);
-      if (!panelsOpen) return;
-      const controlled = globalThis.canvas?.tokens?.controlled ?? [];
-      const directlyActive = controlled.some(token => token?.document?.id === tokenDocument?.id || token?.id === tokenDocument?.id);
-      if (!directlyActive) return false;
-    });
     listen(window,"keydown",keyHandler,true);
     const clearComponentDragPreview = () => {
       sheet._nexusCanvasDragPreview?.remove?.();
