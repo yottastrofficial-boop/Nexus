@@ -34,6 +34,8 @@ test("editor panels remain independent behind the rebuilt horizontal Workspace t
     assert.match(template, new RegExp(`data-tool-panel="${panel}"`));
   }
   assert.match(template, /class="nexus-panel-source" hidden aria-hidden="true"/);
+  assert.match(template, /is-inherited-hidden[\s\S]*?is-inherited-locked[\s\S]*?ocultação herdada[\s\S]*?bloqueio herdado/,
+    "Layer rows must distinguish inherited visibility and lock states from local toggles.");
   assert.match(template, /class="nexus-layer-row[\s\S]*?layer\.selected[\s\S]*?aria-expanded=/,
     "Layer selection and group disclosure state must survive template re-renders.");
   assert.match(listeners, /getSheetLayerCollapseState\(sheet\._groupHierarchy\?\.rows \?\? \[\], sheet\._collapsedLayerGroups\)[\s\S]*?folder\.hidden = state\.hiddenByAncestor/,
