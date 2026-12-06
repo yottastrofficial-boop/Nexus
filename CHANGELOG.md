@@ -7,8 +7,8 @@
 - A duplicação regenera IDs de layout, componentes e grupos e remapeia relações internas conhecidas.
 - Remove a antiga área independente de Aparência; tema, cores e tipografia passam a integrar Configurações/Design System.
 - Preserva o formato persistido de layouts, componentes e grupos e as interações centrais do Canvas.
-- Testes automatizados e validação do pacote desta versão: aguardando nova execução de CI após atualização documental.
-- Validação visual/funcional manual no Foundry VTT 14.360: pendente.
+- Testes automatizados, validação do pacote e construção do ZIP aprovados pelo workflow de CI.
+- Publicação autorizada para instalação e validação prática no Foundry VTT 14.360; a validação visual/funcional manual permanece pendente e não deve ser presumida pela publicação.
 
 ## 1.0.0.198 — Molduras independentes de grupos no Canvas
 
