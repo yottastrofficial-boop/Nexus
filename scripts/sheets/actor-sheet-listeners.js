@@ -1,19 +1,9 @@
-import { validateGroupParent } from "../core/group-hierarchy.js";
-import { getSheetLayerGroupParentId } from "./sheet-focus-controller.js";
-import { getSheetLayerCollapseState } from "./actor-sheet-context.js";
-import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryDefinition, createLibraryComponentInstance, planLibraryDefinitionUpdate } from "../core/library-models.js";
 import { getLibraryMediaInsertionSource } from "../library/catalog-explorer.js";
 import { applyScopedTheme } from "../core/theme.js";
-import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
 import { createUniversalCardModel, normalizeUniversalCard } from "../core/universal-card-model.js";
 import { isAudioSource } from "./actor-sheet-media.js";
-import { showUniversalContextMenu } from "../core/context-menu.js";
-
-import { activateActorPropertyValueListeners } from "./actor-property-value-listeners.js";
-import { activateActorPropertyPickerListeners } from "./actor-property-picker-listeners.js";
-import { activateActorAliasListeners } from "./actor-alias-listeners.js";
 import { activateActorSheetSkillListeners } from "./actor-sheet-skill-listeners.js";
 import { activateActorSheetResourceListeners } from "./actor-sheet-resource-listeners.js";
 

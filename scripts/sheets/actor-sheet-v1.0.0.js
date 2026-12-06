@@ -1409,7 +1409,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
       if (config.uuid) { const document = await fromUuid(String(config.uuid)); if (document?.sheet) return document.sheet.render(true); }
       if (config.targetId) {
         this._setSelection($(this.element), [String(config.targetId)]);
-        this._openFloatingPanel?.("component");
       }
       return;
     }
@@ -1907,7 +1906,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     layout.groups = (layout.groups ?? []).map(group => ({ ...group, componentIds: (group.componentIds ?? []).filter(id => !valid.has(id)) })).filter(group => group.componentIds.length >= 2);
     layout.links = (layout.links ?? []).map(link => ({ ...link, members: (link.members ?? []).filter(id => !valid.has(id)) })).filter(link => link.members.length >= 2);
     await this._writeLayouts(layouts, active);
-    this._selectedIds = new Set(); this._selectedGroupId = null; this._componentEditorTargetId = null;
+    this._selectedIds = new Set(); this._selectedGroupId = null;
     this.render({ force: true });
   }
   async _duplicateComponents(ids) {
