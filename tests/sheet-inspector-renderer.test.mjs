@@ -6,8 +6,10 @@ const renderer = readFileSync(new URL("../scripts/sheets/sheet-inspector-rendere
 
 assert.ok(sheet.includes('import { renderSheetInspector } from "./sheet-inspector-renderer.js";'),
   "the actor sheet must import the dedicated Inspector renderer");
-assert.ok(sheet.includes('import { normalizeSheetSelection, resolveSheetFocusTarget } from "./sheet-focus-controller.js";'),
+assert.ok(sheet.includes('import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget } from "./sheet-focus-controller.js";'),
   "selection normalization and target resolution must remain explicit sheet dependencies");
+assert.match(sheet, /_setSelection\\(html, ids, \\{ groupId = null \\} = \\)/,
+  "group selection must be explicit so a one-member group does not steal a component selection");
 assert.ok(sheet.includes("renderSheetInspector(this, {"),
   "the actor sheet must delegate the Inspector DOM projection");
 assert.ok(renderer.includes("export function renderSheetInspector(sheet, dependencies)"),
