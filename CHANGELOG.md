@@ -1,3 +1,18 @@
+## 1.0.0.197 — Estabilização das interações do Canvas
+
+- Reestrutura a criação de grupos em uma operação testável e sem mutação parcial do layout; trata corretamente grupos completos, grupos parciais e seleção mista.
+- Preserva a seleção explícita de grupos, inclusive em menus contextuais e grupos aninhados.
+- Corrige o desagrupamento para remover apenas o grupo selecionado, sem apagar acidentalmente seus ancestrais.
+- Corrige cópia, colagem e duplicação para remapear IDs de componentes, grupos e relações hierárquicas.
+- Preserva grupos ancestrais que ainda possuem subgrupos após exclusões de componentes.
+- Corrige o cálculo dos limites de redimensionamento, mantendo a borda oposta e impedindo que componentes ultrapassem a área lógica do Canvas.
+- Mantém dimensões de componentes na unidade de 10 px mesmo com o snap de posição desativado.
+- Evita que guias inteligentes usem o próprio grupo do componente como alvo de alinhamento.
+- Evita prévias conflitantes durante arraste da paleta e de documentos/Biblioteca.
+- Limpa ResizeObserver e MutationObserver ao fechar a ficha e reduz cálculos redundantes em grupos grandes.
+- Adiciona testes específicos de composição, hierarquia, remapeamento e limites geométricos.
+- A validação automatizada e a validação visual/funcional manual no Foundry VTT 14.360 devem ser confirmadas antes de considerar a área integralmente validada.
+
 ## 1.0.0.196 — Canvas simplificado com Inspetor funcional
 
 - Introduz apresentação temporária Canvas-only, ocultando a navegação de ferramentas e páginas sem remover layouts ou dados persistidos.
