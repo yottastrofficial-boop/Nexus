@@ -10084,69 +10084,6 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 }
 
 
-/* NEXUS — navegação horizontal do Workspace; nenhuma ferramenta permanece na lateral esquerda. */
-.nexus-floating-ui .nexus-floating-tools {
-  display:flex !important; flex-direction:row !important; flex-wrap:nowrap !important;
-  align-items:center !important; gap:6px !important; width:max-content !important;
-  min-width:0 !important; max-width:calc(100vw - 16px) !important;
-  padding:6px !important; border:1px solid var(--nexus-panel-border,#43546a) !important;
-  border-radius:10px !important; background:var(--nexus-panel-bg,#172332) !important;
-  box-shadow:0 8px 24px #0006 !important; backdrop-filter:blur(12px) !important;
-  overflow-x:auto !important; overflow-y:hidden !important; scrollbar-width:none !important;
-  pointer-events:auto !important;
-}
-.nexus-floating-ui .nexus-floating-tools::-webkit-scrollbar { display:none !important; }
-.nexus-floating-ui .nexus-floating-tools[hidden] { display:none !important; }
-.nexus-floating-ui .nexus-floating-tool {
-  display:flex !important; flex:0 0 auto !important; align-items:center !important;
-  justify-content:center !important; gap:7px !important; width:auto !important;
-  min-width:0 !important; height:34px !important; min-height:34px !important;
-  margin:0 !important; padding:0 10px !important;
-  border:1px solid transparent !important; border-radius:7px !important;
-  color:var(--nexus-panel-muted,#aebdd0) !important;
-  background:transparent !important; box-shadow:none !important;
-  cursor:pointer !important; line-height:1 !important; white-space:nowrap !important;
-  transition:border-color .12s ease, background-color .12s ease, color .12s ease !important;
-}
-.nexus-floating-ui .nexus-floating-tool > i {
-  display:grid !important; place-items:center !important; flex:0 0 16px !important;
-  width:16px !important; height:16px !important; margin:0 !important;
-  font-size:14px !important; line-height:1 !important;
-}
-.nexus-floating-ui .nexus-floating-tool-label {
-  display:block !important; color:inherit !important; font-size:11px !important;
-  font-weight:650 !important; line-height:1 !important;
-}
-.nexus-floating-ui .nexus-floating-tool:hover,
-.nexus-floating-ui .nexus-floating-tool:focus-visible {
-  border-color:var(--nexus-panel-border,#43546a) !important;
-  color:var(--nexus-panel-text,#e7edf5) !important;
-  background:var(--nexus-panel-surface,#263344) !important;
-}
-.nexus-floating-ui .nexus-floating-tool:focus-visible {
-  outline:2px solid var(--nexus-focus-color,var(--nexus-highlight-color,#78b7e8)) !important;
-  outline-offset:2px !important;
-}
-.nexus-floating-ui .nexus-floating-tool.active {
-  border-color:color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 58%,transparent) !important;
-  color:var(--nexus-panel-text,#e7edf5) !important;
-  background:color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 15%,var(--nexus-panel-surface,#263344)) !important;
-  box-shadow:inset 0 -2px var(--nexus-highlight-color,#78b7e8) !important;
-}
-.nexus-floating-ui .nexus-floating-tools,
-.nexus-floating-ui .nexus-floating-right { will-change:left,top; }
-.nexus-floating-ui.is-sheet-focused .nexus-floating-tools { pointer-events:auto !important; }
-.nexus-floating-ui:not(.is-sheet-focused) .nexus-floating-tools { pointer-events:none !important; }
-.nexus-sheet.nexus-has-workspace-toolbar .nexus-canvas-scroll {
-  padding-top:58px !important;
-}
-@media (max-width:720px) {
-  .nexus-floating-ui .nexus-floating-tool { width:34px !important; min-width:34px !important; padding:0 !important; }
-  .nexus-floating-ui .nexus-floating-tool-label { display:none !important; }
-  .nexus-sheet.nexus-has-workspace-toolbar .nexus-canvas-scroll { padding-top:52px !important; }
-}
-
-
 /* Temporary Canvas-only presentation: the editor and page controls remain available in code/data, but are not exposed in this phase. */
 .nexus-floating-ui.is-canvas-only {
   display: none !important;
