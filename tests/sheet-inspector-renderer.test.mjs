@@ -8,7 +8,7 @@ assert.ok(sheet.includes('import { renderSheetInspector } from "./sheet-inspecto
   "the actor sheet must import the dedicated Inspector renderer");
 assert.ok(sheet.includes('import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget } from "./sheet-focus-controller.js";'),
   "selection normalization and target resolution must remain explicit sheet dependencies");
-assert.match(sheet, /_setSelection\(html, ids, \{ groupId = null \} = \)/,
+assert.match(sheet, /_setSelection\(html, ids, \{ groupId = null \} = \{\}\)/,
   "group selection must be explicit so a one-member group does not steal a component selection");
 assert.ok(sheet.includes("renderSheetInspector(this, {"),
   "the actor sheet must delegate the Inspector DOM projection");
