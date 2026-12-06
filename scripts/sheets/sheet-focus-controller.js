@@ -68,3 +68,21 @@ export function expandSheetLayerSelectionToOwningGroups(selectedIds = [], hierar
   }
   return [...selected];
 }
+
+export function resolveSheetLayerMoveSelection({
+  movingGroupIds = [],
+  movingComponentIds = [],
+  hierarchy = {}
+} = {}) {
+  const groupIds = [...new Set(Array.from(movingGroupIds ?? [], toId).filter(Boolean))];
+  const selectedGroupId = groupIds.length === 1 && hierarchy?.groupById?.has(groupIds[0])
+    ? groupIds[0]
+    : null;
+  const selectedIds = selectedGroupId
+    ? hierarchy?.descendants?.get(selectedGroupId) ?? []
+    : movingComponentIds;
+  return {
+    selectedGroupId,
+    selectedIds: [...new Set(Array.from(selectedIds ?? [], toId).filter(Boolean))]
+  };
+}
