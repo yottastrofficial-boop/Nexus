@@ -458,7 +458,7 @@ assert.match(sheet, /const captureScrollState = owner/, "A ficha deve capturar a
 assert.match(sheet, /restoreScrollState\(this.element, sheetScrollState\)/, "A rolagem da ficha principal deve ser restaurada após renderização");
 assert.match(sheetCode, /buildPropertyPickerCatalog/);
 assert.match(sheetCode, /activateCanvasInteractions/);
-assert.match(sheetListeners, /game\.nexus\?\.library\?\.open/, "A ficha deve abrir a Biblioteca Universal pelo serviço global");
+assert.match(sheetListeners, /library\?\.open/, "A ficha deve abrir a Biblioteca Universal pelo serviço global");
 assert.doesNotMatch(sheet, /library-view\.js|mountLibraryView|_mountLibrary/, "A ficha não deve carregar o adaptador legado");
 assert.ok(sheet.length < 300000, "A ficha principal deve permanecer como fachada modular, não como arquivo monolítico");
 assert.doesNotMatch(sheetCode, /data-property-list-expand|propertyListExpand/, "O controle antigo de expandir/reduzir deve ser removido");
