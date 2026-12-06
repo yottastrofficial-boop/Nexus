@@ -7,7 +7,7 @@ import { DEFAULT_LAYOUT, THEME_TOKENS, THEME_PALETTES, applyScopedTheme } from "
 import { DESIGN_THEME_CHOICES } from "../core/design-constants.js";
 import { NexusPanelWindow } from "./panel-window.js";
 import { createSheetInteractionState } from "./sheet-interaction-state.js";
-import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget, isSheetLayerGroupSelected, expandSheetLayerSelectionToOwningGroups } from "./sheet-focus-controller.js";
+import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget, isSheetLayerGroupSelected, expandSheetLayerSelectionToOwningGroups, resolveSheetLayerMoveSelection } from "./sheet-focus-controller.js";
 import { renderSheetInspector } from "./sheet-inspector-renderer.js";
 import { buildActorSheetAliasViewModels, buildActorSheetNativePropertyViewModels, buildActorSheetCanvasViewModels, buildActorSheetComponentBasePresentation, buildActorSheetComponentVisualPresentation } from "./actor-sheet-context.js";
 import { SHEET_TOOL_PANEL_KEYS, SHEET_TOOL_PANEL_TITLES, SHEET_TOOL_PANEL_SIZES } from "./sheet-tool-registry.js";
@@ -3200,10 +3200,15 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     const next = buildGroupHierarchy(layout.groups, layout.components);
     layout.groups = layout.groups.filter(group => (next.descendants.get(String(group.id)) ?? []).length > 0);
+    const movedSelection = resolveSheetLayerMoveSelection({
+      movingGroupIds: movingGroups.map(group => group.id),
+      movingComponentIds: movingComponents,
+      hierarchy: next
+    });
     await this._writeLayouts(layouts, active);
     this._currentLayout = layout;
-    this._selectedGroupId = movingGroups.length === 1 ? movingGroups[0].id : null;
-    this._selectedIds = new Set(movingComponents);
+    this._selectedGroupId = movedSelection.selectedGroupId;
+    this._selectedIds = new Set(movedSelection.selectedIds);
     this.render({ force: true });
     return true;
   }
