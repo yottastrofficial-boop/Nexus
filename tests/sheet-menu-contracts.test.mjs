@@ -45,7 +45,7 @@ test("page navigation and layout editing remain independent of the removed tool 
   assert.match(sheet, /async _switchLayout\(id\)/);
   assert.match(sheet, /async _newLayout\(\)/);
   assert.match(sheet, /async _editLayoutTab\(id\)/);
-  assert.match(sheet, /class: \["nexus", "nexus-layout-dialog"\]/);
+  assert.match(sheet, /classes: \["nexus", "nexus-layout-dialog"\]/);
   assert.doesNotMatch(sheet, /nexus-panel-window|Propriedades do layout/);
   assert.match(template, /class="nexus-layout-tabs-source" hidden/);
 });
