@@ -178,8 +178,10 @@ A revisão encontrou dois problemas de estado: grupos vazios podiam aparecer sel
 - [x] Corrigir a indentação duplicada: a profundidade agora é representada uma única vez.
 - [x] Fazer a linha da camada usar a grade de alinhamento pretendida, prevalecendo sobre a declaração flex legada.
 - [x] Acrescentar testes para seleção individual, grupo unitário, grupo vazio, multisseleção exata, estado após renderização e recolhimento aninhado.
+- [x] Ordenar um componente como unidade do seu grupo proprietário imediato, incluindo todos os subgrupos descendentes, usando a hierarquia do layout recém-lido.
+- [x] Cobrir com testes a diferença entre membro direto, membro de subgrupo e componente sem grupo.
 
-**Resultado:** Validate NEXUS aprovado, `107/107` arquivos de teste; Validate and Release aprovado, pacote construído e artefato enviado. Commit validado: `f124529f7cdacecb8cc29dc2e6ee5701e8486a04`. Artefato `nexus-1.0.0.192`, ID `15966903058`, SHA-256 `e57f2d8d2cfbc941634049dd5771ec1dbdb86061684b1ad3dd8c167daaef15e1`.
+**Resultado:** Validate NEXUS aprovado, `107/107` arquivos de teste; Validate and Release aprovado, pacote construído e artefato enviado. Commit validado: `abe807df1229e3f6d49f12be05edda5cf2197c3e`. Artefato `nexus-1.0.0.192`, ID `15967407267`, SHA-256 `36c45f623ea8236e1d02e46e3694c7f26b5ecbe9840869fba1adb736a0df3bd5`.
 
 **Limite:** a validação automatizada cobre projeções, contratos e estrutura da árvore; a navegação visual real continua pendente no Foundry VTT 14.360.
 
