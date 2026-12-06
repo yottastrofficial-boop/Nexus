@@ -20,11 +20,13 @@ export function resolveGroupFrameRect(group = {}, memberRects = []) {
   );
   if (!rects.length) return null;
 
-  const left = Math.min(...rects.map(rect => Number(rect.x)));
-  const top = Math.min(...rects.map(rect => Number(rect.y)));
-  const right = Math.max(...rects.map(rect => Number(rect.x) + Number(rect.w)));
-  const bottom = Math.max(...rects.map(rect => Number(rect.y) + Number(rect.h)));
-  return { x: left, y: top, w: right - left, h: bottom - top };
+  const bounds = rects.reduce((result, rect) => ({
+    left: Math.min(result.left, Number(rect.x)),
+    top: Math.min(result.top, Number(rect.y)),
+    right: Math.max(result.right, Number(rect.x) + Number(rect.w)),
+    bottom: Math.max(result.bottom, Number(rect.y) + Number(rect.h))
+  }), { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity });
+  return { x: bounds.left, y: bounds.top, w: bounds.right - bounds.left, h: bounds.bottom - bounds.top };
 }
 
 /** Mark and store an independently resized group frame. */
