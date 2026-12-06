@@ -174,17 +174,19 @@ A revisão encontrou dois problemas de estado: grupos vazios podiam aparecer sel
 - [x] Marcar grupos por multisseleção apenas quando a seleção corresponder exatamente a todos os descendentes.
 - [x] Evitar que grupos vazios sejam marcados automaticamente; manter o destaque quando selecionados explicitamente.
 - [x] Expor `aria-pressed` nas linhas e `aria-expanded` nos grupos.
-- [x] Atualizar o estado de expansão por meio de uma renderização derivada do conjunto completo de grupos recolhidos, preservando grupos aninhados.
+- [x] Manter todas as linhas no DOM e atualizar a visibilidade no próprio painel, derivando o estado do conjunto completo de grupos recolhidos; isso preserva foco e estados aninhados.
 - [x] Corrigir a indentação duplicada: a profundidade agora é representada uma única vez.
 - [x] Fazer a linha da camada usar a grade de alinhamento pretendida, prevalecendo sobre a declaração flex legada.
 - [x] Acrescentar testes para seleção individual, grupo unitário, grupo vazio, multisseleção exata, estado após renderização e recolhimento aninhado.
 - [x] Ordenar um componente como unidade do seu grupo proprietário imediato, incluindo todos os subgrupos descendentes, usando a hierarquia do layout recém-lido.
 - [x] Cobrir com testes a diferença entre membro direto, membro de subgrupo e componente sem grupo.
+- [x] Preservar a seleção do grupo e de todos os descendentes após movê-lo para outro pai.
+- [x] Montar os destinos de movimentação usando os pais normalizados da hierarquia, incluindo grupos órfãos/ciclos reparados na projeção.
 
-**Resultado:** Validate NEXUS aprovado, `107/107` arquivos de teste; Validate and Release aprovado, pacote construído e artefato enviado. Commit validado: `abe807df1229e3f6d49f12be05edda5cf2197c3e`. Artefato `nexus-1.0.0.192`, ID `15967407267`, SHA-256 `36c45f623ea8236e1d02e46e3694c7f26b5ecbe9840869fba1adb736a0df3bd5`.
+**Resultado:** Validate NEXUS aprovado, `107/107` arquivos de teste; Validate and Release aprovado, pacote construído e artefato enviado. Commit validado: `78d9648b27fa08bf70c83531ef3efb7bb86f9cd6`. Artefato `nexus-1.0.0.192`, ID `15967123993`, SHA-256 `f40e1eefae8760c67336c1e88ed36a5139b9964154635bedab6ce1b6f70737e8`.
 
 **Limite:** a validação automatizada cobre projeções, contratos e estrutura da árvore; a navegação visual real continua pendente no Foundry VTT 14.360.
 
 ### Próxima etapa
 
-Auditar as operações de ordenação e movimentação entre grupos aninhados, incluindo a filtragem de destinos inválidos, a preservação da seleção após mover grupos e a representação de visibilidade/bloqueio herdados. Não alterar a semântica de composição dos grupos sem testes específicos.
+Auditar a aplicação herdada de visibilidade/bloqueio e a semântica de ordenação Z entre grupos aninhados, verificando também persistência e histórico. Não alterar a composição dos grupos sem testes específicos.
