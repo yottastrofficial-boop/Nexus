@@ -127,6 +127,7 @@ A auditoria encontrou uma ambiguidade real: um grupo com apenas um componente pr
 - [x] Preservar o grupo selecionado ao reabrir um painel ApplicationV2.
 - [x] Sincronizar o estado canônico de seleção depois de resolver o grupo, evitando que o Inspector receba um estado anterior.
 - [x] Cobrir seleção individual, grupo de um membro, multisseleção equivalente a grupo e grupo vazio com testes.
+- [x] Ocultar a seção de dados do componente enquanto o Inspector de grupo estiver ativo, evitando um bloco vazio/confuso.
 
 **Resultado:** Validate NEXUS aprovado, suíte `107/107` arquivos de teste; Validate and Release aprovado, pacote construído e artefato enviado. Commit de validação: `7379e97f186f8c1cd2dbb632cba9a6c4a53222a8`. Artefato `nexus-1.0.0.192`, ID `15966490765`, SHA-256 `46268af711f065f7f6d643089d49206d9af426bfea5c5ffeec945cbd10f492e1`.
 
