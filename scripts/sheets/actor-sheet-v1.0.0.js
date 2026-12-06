@@ -1976,6 +1976,36 @@ export class NexusActorSheet extends NexusActorSheetBase {
     layouts[id] = { ...clone(DEFAULT_LAYOUT), id, name: `Layout ${Object.keys(layouts).length + 1}`, tabMode: "icon", tabValue: "fa-solid fa-star", tabIcon: "fa-solid fa-star", components: [] };
     await this._writeLayouts(layouts, id, { render: false }); await this.render({ force: true });
   }
+  async _duplicateLayout(layoutId) {
+    const layouts = await this._readLayouts();
+    const source = layouts[String(layoutId ?? "")];
+    if (!source) return false;
+    const id = `layout-${foundry.utils.randomID(5)}`;
+    const copy = clone(source);
+    copy.id = id;
+    copy.name = `${String(source.name ?? "Layout").slice(0, 23)} (cópia)`;
+    const groupIds = new Map((copy.groups ?? []).map(group => [String(group.id), `group-${foundry.utils.randomID(5)}`]));
+    const componentIds = new Map((copy.components ?? []).map(component => [String(component.id), `component-${foundry.utils.randomID(5)}`]));
+    for (const group of copy.groups ?? []) {
+      const oldId = String(group.id);
+      group.id = groupIds.get(oldId);
+      for (const key of ["parentId", "parentGroupId"]) if (group[key] && groupIds.has(String(group[key]))) group[key] = groupIds.get(String(group[key]));
+      if (Array.isArray(group.children)) group.children = group.children.map(child => groupIds.get(String(child)) ?? componentIds.get(String(child)) ?? child);
+      if (Array.isArray(group.componentIds)) group.componentIds = group.componentIds.map(child => componentIds.get(String(child)) ?? child);
+    }
+    for (const component of copy.components ?? []) {
+      const oldId = String(component.id);
+      component.id = componentIds.get(oldId);
+      for (const key of ["groupId", "parentGroupId"]) if (component[key] && groupIds.has(String(component[key]))) component[key] = groupIds.get(String(component[key]));
+      if (Array.isArray(component.groupIds)) component.groupIds = component.groupIds.map(groupId => groupIds.get(String(groupId)) ?? groupId);
+    }
+    this._captureHistory();
+    layouts[id] = copy;
+    await this._writeLayouts(layouts, id, { render: false });
+    await this.render({ force: true });
+    return true;
+  }
+
   async _switchLayout(id) { if (!id) return; const layouts = await this._readLayouts(); if (layouts[id]) { await this.actor.setFlag("nexus", "activeLayout", id); this._selectedIds = new Set(); this.render({ force: true }); } }
   async _editLayoutTab(id) {
     this._layoutEditDialogOpenId ??= null;
@@ -3015,60 +3045,141 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
   _selectAll(html) { this._setSelection(html, [...html[0].querySelectorAll(".nexus-component:not([hidden])")].map(el => el.dataset.id)); }
   _mountLayoutNavigation(html) {
-    const root = html?.[0]; if (!root) return;
+    const root = html?.[0] ?? html;
+    if (!root) return;
     this._nexusLayoutNavigationCleanup?.();
     const app = root.closest(".application, .window-app, .app") || root;
     const tabs = root.querySelector(".nexus-layout-tabs");
-    document.querySelector(`[data-nexus-floating-for="${this.id}"]`)?.remove();
+    document.querySelector(`[data-nexus-sheet-navigation="${this.id}"]`)?.remove();
+
     const portal = document.createElement("div");
-    portal.className = "nexus-floating-ui"; portal.dataset.nexusFloatingFor = this.id;
+    portal.className = "nexus-sheet-navigation-portal";
+    portal.dataset.nexusSheetNavigation = this.id;
     applyScopedTheme(portal, this._currentLayout ?? DEFAULT_LAYOUT);
-    portal.innerHTML = `<div class="nexus-floating-right" aria-label="Navegação de páginas"><div class="nexus-floating-library"></div><div class="nexus-floating-tabs"></div><button type="button" class="nexus-floating-add" data-floating-new-layout title="Adicionar página" aria-label="Adicionar página">＋</button></div>`;
+    portal.innerHTML = `
+      <nav class="nexus-sheet-rail nexus-sheet-rail-left" aria-label="Ferramentas da ficha">
+        <button type="button" class="nexus-sheet-rail-button" data-sheet-library title="Biblioteca" aria-label="Abrir Biblioteca">
+          <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+        </button>
+      </nav>
+      <nav class="nexus-sheet-rail nexus-sheet-rail-right" aria-label="Layouts da ficha">
+        <div class="nexus-floating-tabs"></div>
+        <button type="button" class="nexus-sheet-rail-button nexus-floating-add" data-floating-new-layout title="Adicionar layout" aria-label="Adicionar layout">＋</button>
+      </nav>
+      <div class="nexus-layout-context-menu" data-layout-context-menu hidden role="menu" aria-label="Opções do layout">
+        <button type="button" data-layout-menu-action="edit" role="menuitem"><i class="fa-solid fa-pen" aria-hidden="true"></i> Renomear / alterar ícone</button>
+        <button type="button" data-layout-menu-action="duplicate" role="menuitem"><i class="fa-regular fa-copy" aria-hidden="true"></i> Duplicar</button>
+        <div class="nexus-layout-context-divider" role="separator"></div>
+        <button type="button" data-layout-menu-action="delete" role="menuitem" class="is-danger"><i class="fa-regular fa-trash-can" aria-hidden="true"></i> Excluir</button>
+      </div>`;
     document.body.appendChild(portal);
+
     const floatingTabs = portal.querySelector(".nexus-floating-tabs");
     if (tabs) floatingTabs?.append(tabs);
     root.querySelector(".nexus-layout-tabs-source")?.remove();
-    root.querySelector(".nexus-workspace")?.classList.add("nexus-workspace-clean");
-    let pendingLayoutClick = null;
-    floatingTabs?.addEventListener("click", event => {
-      const tab = event.target.closest(".nexus-layout-tab");
-      if (!tab || !floatingTabs.contains(tab)) return;
-      if (pendingLayoutClick) clearTimeout(pendingLayoutClick);
-      if (event.detail > 1) return;
-      pendingLayoutClick = setTimeout(() => { pendingLayoutClick = null; this._switchLayout(tab.dataset.layoutId); }, 180);
+    const contextMenu = portal.querySelector("[data-layout-context-menu]");
+    const hideLayoutMenu = () => { if (contextMenu) contextMenu.hidden = true; };
+    let menuTargetId = "";
+
+    portal.addEventListener("click", async event => {
+      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+      if (!target) return;
+      const menuAction = target.closest("[data-layout-menu-action]");
+      if (menuAction) {
+        event.preventDefault();
+        event.stopPropagation();
+        const action = menuAction.dataset.layoutMenuAction;
+        const targetId = menuTargetId;
+        hideLayoutMenu();
+        if (!targetId) return;
+        if (action === "edit") await this._editLayoutTab(targetId);
+        else if (action === "duplicate") await this._duplicateLayout(targetId);
+        else if (action === "delete") await this._removeLayout(targetId);
+        return;
+      }
+      if (!target.closest("[data-layout-context-menu]")) hideLayoutMenu();
+
+      if (target.closest("[data-sheet-library]")) {
+        event.preventDefault();
+        try { await this._openUniversalLibrary?.(); }
+        catch (error) { globalThis.ui?.notifications?.warn?.(String(error?.message ?? error)); }
+        return;
+      }
+      if (target.closest("[data-floating-new-layout]")) {
+        event.preventDefault();
+        if (root.dataset.mode === "config") await this._newLayout();
+        return;
+      }
+      const tab = target.closest(".nexus-layout-tab");
+      if (tab && floatingTabs?.contains(tab)) {
+        event.preventDefault();
+        hideLayoutMenu();
+        await this._switchLayout(tab.dataset.layoutId);
+      }
     });
-    floatingTabs?.addEventListener("dblclick", event => {
-      const tab = event.target.closest(".nexus-layout-tab");
-      if (!tab || !floatingTabs.contains(tab)) return;
-      if (pendingLayoutClick) clearTimeout(pendingLayoutClick);
-      pendingLayoutClick = null; event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
-      this._editLayoutTab(tab.dataset.layoutId);
-    }, true);
-    const right = portal.querySelector(".nexus-floating-right");
+
+    portal.addEventListener("contextmenu", event => {
+      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+      const tab = target?.closest?.(".nexus-layout-tab");
+      if (!tab || !floatingTabs?.contains(tab)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      menuTargetId = String(tab.dataset.layoutId ?? "");
+      const deleteButton = contextMenu?.querySelector('[data-layout-menu-action="delete"]');
+      if (deleteButton) {
+        const protectedLayout = menuTargetId === "principal";
+        deleteButton.disabled = protectedLayout;
+        deleteButton.title = protectedLayout ? "O layout Principal não pode ser excluído" : "Excluir layout";
+      }
+      const width = 228;
+      const height = 142;
+      contextMenu.hidden = false;
+      contextMenu.style.left = `${Math.max(8, Math.min(event.clientX, window.innerWidth - width - 8))}px`;
+      contextMenu.style.top = `${Math.max(8, Math.min(event.clientY, window.innerHeight - height - 8))}px`;
+    });
+
+    portal.addEventListener("keydown", event => {
+      if (event.key === "Escape") hideLayoutMenu();
+    });
+    portal.addEventListener("pointerdown", event => {
+      if (!event.target.closest("[data-layout-context-menu]") && !event.target.closest(".nexus-layout-tab")) hideLayoutMenu();
+    });
+
+    const left = portal.querySelector(".nexus-sheet-rail-left");
+    const right = portal.querySelector(".nexus-sheet-rail-right");
     const positionNavigation = () => {
       if (!app.isConnected || !portal.isConnected) return;
       const bounds = app.getBoundingClientRect();
-      this._layoutNavigationOffsets ??= {};
-      this._layoutNavigationOffsets.right ??= { x: 9, y: 72 };
-      const offset = this._layoutNavigationOffsets.right;
-      const left = clamp(bounds.right + offset.x, 4, Math.max(4, window.innerWidth - 38));
-      const top = clamp(bounds.top + offset.y, 8, Math.max(8, window.innerHeight - 100));
-      Object.assign(right.style, { position: "fixed", left: `${left}px`, top: `${top}px`, maxHeight: `${Math.max(160, window.innerHeight - top - 12)}px` });
+      const leftWidth = Math.max(40, left?.getBoundingClientRect().width || 44);
+      const rightWidth = Math.max(40, right?.getBoundingClientRect().width || 44);
+      const top = clamp(bounds.top + 62, 8, Math.max(8, window.innerHeight - 90));
+      const leftX = clamp(bounds.left - leftWidth - 8, 8, Math.max(8, window.innerWidth - leftWidth - 8));
+      const rightX = clamp(bounds.right + 8, 8, Math.max(8, window.innerWidth - rightWidth - 8));
+      Object.assign(left.style, { left: `${leftX}px`, top: `${top}px`, maxHeight: `${Math.max(100, window.innerHeight - top - 12)}px` });
+      Object.assign(right.style, { left: `${rightX}px`, top: `${top}px`, maxHeight: `${Math.max(100, window.innerHeight - top - 12)}px` });
       const add = portal.querySelector("[data-floating-new-layout]");
-      if (add) add.hidden = root.dataset.mode !== "appearance";
+      if (add) add.hidden = root.dataset.mode !== "config";
+      const appZ = Number.parseInt(getComputedStyle(app).zIndex, 10);
+      portal.style.zIndex = String(Number.isFinite(appZ) ? appZ + 1 : 100);
     };
-    portal.querySelector("[data-floating-new-layout]")?.addEventListener("click", () => this._newLayout());
-    positionNavigation(); requestAnimationFrame(positionNavigation);
+
+    positionNavigation();
+    requestAnimationFrame(positionNavigation);
     const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(positionNavigation) : null;
     resizeObserver?.observe(app);
     const moveObserver = typeof MutationObserver !== "undefined" ? new MutationObserver(positionNavigation) : null;
     moveObserver?.observe(app, { attributes: true, attributeFilter: ["style", "class"] });
-    window.addEventListener("resize", positionNavigation); window.addEventListener("scroll", positionNavigation, true);
+    app.addEventListener("pointerdown", positionNavigation, true);
+    window.addEventListener("resize", positionNavigation);
+    window.addEventListener("scroll", positionNavigation, true);
     this._nexusLayoutNavigationCleanup = () => {
-      if (pendingLayoutClick) clearTimeout(pendingLayoutClick); pendingLayoutClick = null;
-      resizeObserver?.disconnect(); moveObserver?.disconnect();
-      window.removeEventListener("resize", positionNavigation); window.removeEventListener("scroll", positionNavigation, true);
-      portal.remove(); this._nexusLayoutNavigationCleanup = null;
+      resizeObserver?.disconnect();
+      moveObserver?.disconnect();
+      app.removeEventListener("pointerdown", positionNavigation, true);
+      window.removeEventListener("resize", positionNavigation);
+      window.removeEventListener("scroll", positionNavigation, true);
+      portal.remove();
+      this._nexusLayoutNavigationCleanup = null;
     };
   }
 
