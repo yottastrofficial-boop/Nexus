@@ -7,7 +7,7 @@ import { DEFAULT_LAYOUT, THEME_TOKENS, THEME_PALETTES, applyScopedTheme } from "
 import { DESIGN_THEME_CHOICES } from "../core/design-constants.js";
 import { NexusPanelWindow } from "./panel-window.js";
 import { createSheetInteractionState } from "./sheet-interaction-state.js";
-import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget } from "./sheet-focus-controller.js";
+import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget, isSheetLayerGroupSelected } from "./sheet-focus-controller.js";
 import { renderSheetInspector } from "./sheet-inspector-renderer.js";
 import { buildActorSheetAliasViewModels, buildActorSheetNativePropertyViewModels, buildActorSheetCanvasViewModels, buildActorSheetComponentBasePresentation, buildActorSheetComponentVisualPresentation } from "./actor-sheet-context.js";
 import { SHEET_TOOL_PANEL_KEYS, SHEET_TOOL_PANEL_TITLES, SHEET_TOOL_PANEL_SIZES } from "./sheet-tool-registry.js";
@@ -566,6 +566,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
       components,
       hierarchy,
       collapsedGroupIds: this._collapsedLayerGroups,
+      selectedIds: this._selectedIds,
+      selectedGroupId: this._selectedGroupId,
       componentDefinitions: COMPONENTS,
       isImageSource,
       getSkillRows: getNexusSkillRows,
@@ -3316,7 +3318,13 @@ export class NexusActorSheet extends NexusActorSheetBase {
       layerRoot.querySelectorAll?.("[data-layer-select]").forEach(el => el.classList.toggle("active", this._selectedIds.has(el.dataset.layerSelect)));
       layerRoot.querySelectorAll?.("[data-layer-group]").forEach(el => {
         const group = groupsById.get(el.dataset.layerGroup);
-        el.classList.toggle("active", !!group && (this._groupHierarchy?.descendants.get(String(group.id)) ?? group.componentIds).every(id => this._selectedIds.has(id)));
+        const descendantIds = this._groupHierarchy?.descendants.get(String(group?.id)) ?? group?.componentIds ?? [];
+        el.classList.toggle("active", isSheetLayerGroupSelected({
+          groupId: group?.id,
+          selectedGroupId: this._selectedGroupId,
+          descendantIds,
+          selectedIds: this._selectedIds
+        }));
       });
     }
     for (const root of [
