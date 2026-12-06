@@ -264,7 +264,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       sheet._currentLayout = layouts[active];
       sheet._selectedIds = new Set(copies.components.map(component => component.id));
       sheet._selectedGroupId = copies.rootGroupIds[0] ?? null;
-      sheet.render({ force: true });
+      await sheet.render({ force: true });
       return true;
     };
     const cutSelectedComponents = async () => {

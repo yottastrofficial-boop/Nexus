@@ -1064,7 +1064,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     return activateActorSheetListeners(this, html, { buildPropertyPickerCatalog, renderPropertyPicker, NEXUS_SKILLS, getNexusSkillModifier, evaluateNexusSkillFormula, evaluateNexusExpression, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, resolveFormulaIdentifier, getResourceValuePaths, clone, getPath, collectPropertyPaths, invalidateNativePropertyCache, getNativePropertyDefinitions, replaceLayoutBindingPaths, invalidateAliasDefinitionCache, getAliasDefinitions, getCustomAliasData, getActorAliasRawValue, getActorPropertyReadModel, getActorAliasCustomValue, normalizeAliasDefinition, safeAliasKey, evaluateAliasExpression, getNexusRollAliasEntries, resolveAliasPath, clamp, DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isVideoSource, isImageSource, getFoundryDefaultTokenImage, getTokenImageSource, updateSheetResourcePreview });
   }
 
-  async _setMode(mode) { this._mode = mode; this.render({ force: true }); }
+  async _setMode(mode) { this._mode = mode; return this.render({ force: true }); }
 
   _collectActorUpdatePaths(changes) {
     const paths = new Set();
@@ -2115,7 +2115,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     await this._writeLayouts(layouts, active, { render: false });
     this._currentLayout = layouts[active];
     this._selectedIds = new Set(); this._selectedGroupId = null; this._componentEditorTargetId = null;
-    this.render({ force: true });
+    await this.render({ force: true });
   }
   async _duplicateComponents(ids) {
     const layouts = await this._readLayouts();
@@ -2149,7 +2149,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._currentLayout = layouts[active];
     this._selectedIds = new Set(copies.components.map(component => component.id));
     this._selectedGroupId = copies.rootGroupIds[0] ?? null;
-    this.render({ force: true });
+    await this.render({ force: true });
     return true;
   }
   async _newLayout() {
@@ -2433,7 +2433,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._currentLayout = layouts[active];
     this._selectedGroupId = result.selectedGroupId;
     this._selectedIds = new Set(result.selectedIds);
-    this.render({ force: true });
+    await this.render({ force: true });
     return true;
   }
 
@@ -2999,7 +2999,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._selectedIds = new Set([...(this._selectedIds ?? [])].map(String).filter(id => validIds.has(id)));
     await this._writeLayouts(layouts, active, { render: false });
     this._currentLayout = layouts[active];
-    this.render({ force: true });
+    await this.render({ force: true });
     return true;
   }
   async _resetGlobalAppearance(kind) {
