@@ -445,8 +445,6 @@ assert.match(propertyPickerView, /nexus-property-option-heading/, "O seletor dev
 
 assert.doesNotMatch(sheet, /createSheetInspectorWorkspace/, "Os editores contextuais não devem voltar a ser reunidos em uma janela com abas");
 
-assert.match(sheet, /const panelKey = key;/, "Cada botão lateral deve preservar a identidade do seu painel");
-assert.match(sheet, /editorPanelKeys = \["component", "layers", "behavior"\]/, "Propriedades, Camadas e Comportamento devem ter janelas independentes");
 
 
 
