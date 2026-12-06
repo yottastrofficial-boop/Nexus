@@ -851,7 +851,10 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       layout.components.push({ id, type, ...rect, z: 0,
         stackOrder: Math.max(-1, ...layout.components.map(component => Number(component.stackOrder) || 0)) + 1 });
       sheet._selectedIds = new Set([id]);
-      await sheet._writeLayouts(layouts,active);
-      sheet.render({ force: true });
+      await sheet._writeLayouts(layouts, active, { render: false });
+      sheet._currentLayout = layouts[active];
+      sheet._selectedGroupId = null;
+      sheet._nexusDraggedComponentType = null;
+      await sheet.render({ force: true });
     });
 }

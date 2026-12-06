@@ -160,6 +160,54 @@ test("Canvas: agrupar, mover com grid, duplicar, desagrupar, redimensionar e per
   }
 });
 
+test("Canvas: arraste da paleta insere componente sem sobrepor a prévia da Biblioteca", async ({ page }) => {
+  await assertRuntime(page);
+  let actorId = null;
+  try {
+    actorId = await page.evaluate(async () => {
+      const actor = await Actor.create({ name: `NEXUS DROP ${new Date().toISOString()}`, type: "player-character" });
+      if (!actor) throw new Error("Foundry não criou o Actor temporário.");
+      await actor.sheet.render({ force: true });
+      await actor.sheet._setMode("appearance");
+      return actor.id;
+    });
+    const sheet = page.locator("form.nexus-sheet").first();
+    const canvas = sheet.locator(".nexus-canvas");
+    await expect(canvas).toBeVisible();
+    await page.evaluate(({ actorId }) => {
+      const sheet = game.actors.get(actorId).sheet;
+      const canvas = sheet.element.querySelector(".nexus-canvas");
+      const transfer = new DataTransfer();
+      transfer.setData("text/plain", "asset-text");
+      sheet._nexusDraggedComponentType = "asset-text";
+      const rect = canvas.getBoundingClientRect();
+      canvas.dispatchEvent(new DragEvent("dragover", {
+        bubbles: true, cancelable: true, dataTransfer: transfer,
+        clientX: rect.left + 160, clientY: rect.top + 140
+      }));
+      canvas.dispatchEvent(new DragEvent("drop", {
+        bubbles: true, cancelable: true, dataTransfer: transfer,
+        clientX: rect.left + 160, clientY: rect.top + 140
+      }));
+    }, { actorId });
+    await expect(canvas.locator(".nexus-component")).toHaveCount(1);
+    await expect(canvas.locator(".nexus-library-drop-preview")).toHaveCount(0);
+    const inserted = await page.evaluate(actorId => {
+      const sheet = game.actors.get(actorId).sheet;
+      return sheet._currentLayout.components[0];
+    }, actorId);
+    expect(inserted.type).toBe("asset-text");
+    expect(inserted.x % 20).toBe(0);
+    expect(inserted.y % 20).toBe(0);
+  } finally {
+    if (actorId) await page.evaluate(async id => {
+      const actor = game.actors.get(id);
+      if (actor?.sheet?.rendered) await actor.sheet.close();
+      if (actor) await actor.delete();
+    }, actorId);
+  }
+});
+
 test("Canvas: fichas diferentes mantêm canvases independentes", async ({ page }) => {
   await assertRuntime(page);
   const ids = [];
