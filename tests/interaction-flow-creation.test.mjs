@@ -33,20 +33,18 @@ test("adiciona fluxos sem substituir os fluxos já existentes", () => {
   assert.notEqual(component.interactions[1].id, "existing-flow");
 });
 
-test("the rendered add-flow action has an explicit accessible UI contract", async () => {
+test("the domain command remains available without the removed editor renderer", async () => {
   const { readFileSync } = await import("node:fs");
   const source = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
-  assert.match(source, /classList\.add\("nexus-interaction-add-flow"\)/);
-  assert.match(source, /setAttribute\("aria-label","Adicionar fluxo"\)/);
+  assert.match(source, /if\(command==="add-flow"\)/);
+  assert.doesNotMatch(source, /renderInteractionEditor|nexus-interaction-add-flow|setAttribute\("aria-label","Adicionar fluxo"\)/);
 });
 
-test("behavior actions are bound to the movable panel roots", async () => {
+test("the sheet no longer binds interaction editors to legacy panel roots", async () => {
   const { readFileSync } = await import("node:fs");
-  const source = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
-
-  assert.match(source, /const handleInteractionAction = async event =>/);
-  assert.match(source, /const handleInteractionFlowTab = event =>/);
-  assert.match(source, /querySelectorAll\?\.\("\.nexus-behavior-editor, \.nexus-component-inspector"\)/);
-  assert.match(source, /root\.addEventListener\("click", handleInteractionAction, \{ signal: interactionActionController\.signal \}\)/);
-  assert.match(source, /sheet\._nexusInteractionActionController\?\.abort\(\)/);
+  const listeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
+  const interactions = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
+  assert.doesNotMatch(listeners, /handleInteractionAction|handleInteractionFlowTab|nexus-behavior-editor|nexus-component-inspector|_nexusInteractionActionController/);
+  assert.match(interactions, /export function applyInteractionEditorCommand/);
+  assert.match(interactions, /export function getComponentInteractions/);
 });
