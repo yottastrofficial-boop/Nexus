@@ -11,7 +11,7 @@ const system = JSON.parse(read("../system.json"));
 
 test("all embedded editor panels and the legacy tools rail are structurally absent", () => {
   for (const source of [template, sheet, listeners, canvas, styles]) {
-    assert.doesNotMatch(source, /nexus-floating-tools|nexus-floating-tool\\b|NexusPanelWindow|nexus-panel-window|_nexusPanelWindows|_mountFloatingUI|_openFloatingPanel|SHEET_CANVAS_ONLY_MODE/);
+    assert.doesNotMatch(source, /nexus-floating-tools|nexus-floating-tool|NexusPanelWindow|nexus-panel-window|_nexusPanelWindows|_mountFloatingUI|_openFloatingPanel|SHEET_CANVAS_ONLY_MODE/);
   }
   assert.doesNotMatch(template, /nexus-panel-source|nexus-appearance-drawer|nexus-component-inspector|nexus-behavior-editor/);
   assert.doesNotMatch(styles, /nexus-component-inspector|nexus-behavior-editor|nexus-appearance-drawer|nexus-tool-panel|nexus-settings-section|nexus-layer-row/);
