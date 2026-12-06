@@ -147,7 +147,7 @@ assert.ok(actorSheet.includes("_saveSelectedGroupToLibrary()") &&
   librarySheetSave.includes("saveSheetResourceToLibrary"),
   "The internal save and insertion services must remain available for the future Library interface.");
 assert.doesNotMatch(actorListeners, /createSheetLibraryDragPayload|nexusSheetLibraryContextMenuBound|data-nexus-library-save-button/);
-assert.doesNotMatch(libraryApplication, /NEXUS-SHEET-RESOURCE|application\\/x-nexus-sheet-resource|saveSheetResourceToLibrary/);
+assert.doesNotMatch(libraryApplication, /NEXUS-SHEET-RESOURCE|application\/x-nexus-sheet-resource|saveSheetResourceToLibrary/);
 assert.doesNotMatch(styles, /nexus-sheet-library-context-menu|is-sheet-resource-drop-target/);
 assert.ok(libraryPreferences.includes("hiddenResourceKeys") &&
   catalogExplorer.includes("hiddenResourceKeys") &&
