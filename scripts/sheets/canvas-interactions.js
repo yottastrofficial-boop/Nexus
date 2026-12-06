@@ -704,6 +704,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     let keyboardMoveAllElements = [];
     let keyboardMoveStarts = [];
     let keyboardMoveLayout = null;
+    let keyboardMoveGroup = null;
+    let keyboardMoveGroupStart = null;
     let keyboardMovePending = false;
     const beginKeyboardMove = () => {
       if (keyboardMoveHistoryCaptured) return;
@@ -714,6 +716,10 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       keyboardMoveAllElements = elements();
       keyboardMoveElements = keyboardMoveAllElements.filter(el => sheet._selectedIds?.has(el.dataset.id));
       keyboardMoveStarts = keyboardMoveElements.map(el => ({ el, ...rectOf(el) }));
+      keyboardMoveGroup = (sheet._activeGroups ?? []).find(group => String(group.id) === String(sheet._selectedGroupId ?? "")) ?? null;
+      keyboardMoveGroupStart = keyboardMoveGroup?.boundsMode === "manual"
+        ? resolveGroupFrameRect(keyboardMoveGroup, keyboardMoveStarts.map(({ el, ...rect }) => rect))
+        : null;
       keyboardMoveLayout = layoutData();
       keyboardMoveDeltaX = 0;
       keyboardMoveDeltaY = 0;
@@ -722,7 +728,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       keyboardMoveFrame = 0;
       if (!keyboardMoveElements.length || !keyboardMovePending) return;
       keyboardMovePending = false;
-      const moveBounds = boundsOf(keyboardMoveStarts);
+      const moveBounds = boundsOf(keyboardMoveGroupStart ? [...keyboardMoveStarts, keyboardMoveGroupStart] : keyboardMoveStarts);
       const minX = moveBounds.left, minY = moveBounds.top, maxX = moveBounds.right, maxY = moveBounds.bottom;
       const dx = clamp(keyboardMoveDeltaX, -minX, keyboardMoveLayout.width - maxX);
       const dy = clamp(keyboardMoveDeltaY, -minY, keyboardMoveLayout.height - maxY);
@@ -730,6 +736,14 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         item.el.style.left = `${item.x + dx}px`;
         item.el.style.top = `${item.y + dy}px`;
         keyboardMoveTouched.add(item.el.dataset.id);
+      }
+      if (keyboardMoveGroup && keyboardMoveGroupStart) {
+        setManualGroupFrame(keyboardMoveGroup, {
+          ...keyboardMoveGroupStart,
+          x: keyboardMoveGroupStart.x + dx,
+          y: keyboardMoveGroupStart.y + dy
+        });
+        syncGroupFrameVisual(keyboardMoveGroup);
       }
       syncGroupBounds(false);
     };
@@ -751,6 +765,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       keyboardMoveAllElements = [];
       keyboardMoveStarts = [];
       keyboardMoveLayout = null;
+      keyboardMoveGroup = null;
+      keyboardMoveGroupStart = null;
       keyboardMovePending = false;
       keyboardMoveDeltaX = 0;
       keyboardMoveDeltaY = 0;
@@ -776,6 +792,38 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const focusedInCanvas = !!liveCanvas && (activeElement === liveCanvas || liveCanvas.contains(activeElement)
         || (sheet._nexusCanvasKeyboardFocus && (activeElement === document.body || activeElement === document.documentElement)));
       if (sheet._mode !== "appearance") return;
+      const groupResizeHandle = event.target?.closest?.("[data-group-resize]");
+      if (groupResizeHandle) {
+        if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+        event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.();
+        const group = groupsById.get(String(groupResizeHandle.dataset.groupId));
+        if (!group || group.locked) return;
+        const members = membersByGroupId.get(String(group.id)) ?? [];
+        if (members.some(element => element.classList.contains("is-locked"))) return;
+        const start = resolveGroupFrameRect(group, members.map(rectOf));
+        if (!start) return;
+        const direction = groupResizeHandle.dataset.groupResize;
+        const step = event.shiftKey ? 10 : 2;
+        const box = { ...start };
+        if (event.key === "ArrowRight" && direction.includes("e")) box.w += step;
+        if (event.key === "ArrowLeft" && direction.includes("e")) box.w -= step;
+        if (event.key === "ArrowLeft" && direction.includes("w")) { box.x -= step; box.w += step; }
+        if (event.key === "ArrowRight" && direction.includes("w")) { box.x += step; box.w -= step; }
+        if (event.key === "ArrowDown" && direction.includes("s")) box.h += step;
+        if (event.key === "ArrowUp" && direction.includes("s")) box.h -= step;
+        if (event.key === "ArrowUp" && direction.includes("n")) { box.y -= step; box.h += step; }
+        if (event.key === "ArrowDown" && direction.includes("n")) { box.y += step; box.h -= step; }
+        const next = clampCanvasResizeRect(box, layoutData(), 40, 40);
+        if (next.x === start.x && next.y === start.y && next.w === start.w && next.h === start.h) return;
+        sheet._captureHistory();
+        setManualGroupFrame(group, next);
+        syncGroupFrameVisual(group);
+        await saveAfterGesture([]);
+        renderGroups();
+        setSelection([...sheet._selectedIds], sheet._selectedGroupId ?? null);
+        scheduleConnectedCorners();
+        return;
+      }
       const editorPanelsOpen = hasOpenSheetEditorPanel(sheet);
       const controlledTokens = globalThis.canvas?.tokens?.controlled ?? [];
       const hasDirectlyActiveToken = controlledTokens.length > 0;
