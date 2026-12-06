@@ -20,6 +20,30 @@ const env = (effective, active = true) => ({
 const GLOBAL_LIGHT = { theme: "color-yellow", allowPlayerOverrides: true };
 const defaultLayout = () => ({ ...structuredClone(DEFAULT_LAYOUT), ...structuredClone(THEME_PALETTES["nexus-dark"]) });
 
+
+// --- sheet cards use a shared semantic theme structure -----------------------
+{
+  const card = element();
+  applyThemeTokens(card, { theme: "color-violet" });
+  assert.ok(card.props.has("--nexus-component-card-bg"));
+  assert.ok(card.props.has("--nexus-component-card-border"));
+  assert.ok(card.props.has("--nexus-component-heading-bg"));
+  assert.equal(card.props.get("--nexus-component-card-radius"), "7px");
+  assert.equal(card.props.get("--nexus-component-card-border-style"), "solid");
+
+  const customized = element();
+  applyThemeTokens(customized, {
+    theme: "color-blue",
+    components: { containers: { background: "#223344", text: "#fefefe", border: "#667788", borderStyle: "dashed", borderWidth: 2, radius: 12 } }
+  });
+  assert.equal(customized.props.get("--nexus-component-card-bg"), "#223344");
+  assert.equal(customized.props.get("--nexus-component-card-text"), "#fefefe");
+  assert.equal(customized.props.get("--nexus-component-card-border"), "#667788");
+  assert.equal(customized.props.get("--nexus-component-card-border-style"), "dashed");
+  assert.equal(customized.props.get("--nexus-component-card-border-width"), "2px");
+  assert.equal(customized.props.get("--nexus-component-card-radius"), "12px");
+}
+
 // --- customization detection -------------------------------------------------
 assert.equal(isLayoutThemeCustomized(defaultLayout()), false, "Saved defaults are not a customization.");
 assert.equal(isLayoutThemeCustomized({ ...defaultLayout(), theme: "color-yellow" }), true);
