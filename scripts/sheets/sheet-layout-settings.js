@@ -28,8 +28,10 @@ export function getSheetWindowDimensions({
 } = {}) {
   const safeWidth = Number.isFinite(Number(viewportWidth)) ? Number(viewportWidth) : 1280;
   const safeHeight = Number.isFinite(Number(viewportHeight)) ? Number(viewportHeight) : 800;
-  const appWidth = clamp(Number(width) + 40, 800, Math.max(800, safeWidth - 24));
+  const canvasWidth = Number.isFinite(Number(width)) ? Number(width) : 800;
+  const canvasHeight = Number.isFinite(Number(height)) ? Number(height) : 800;
+  const appWidth = clamp(canvasWidth + 40, 800, Math.max(800, safeWidth - 24));
   const maxAppHeight = Math.max(500, safeHeight - 24);
-  const appHeight = clamp(Math.min(Number(height) + 100, safeHeight - 24), 500, maxAppHeight);
+  const appHeight = clamp(Math.min(canvasHeight + 100, safeHeight - 24), 500, maxAppHeight);
   return Object.freeze({ width: appWidth, height: appHeight });
 }
