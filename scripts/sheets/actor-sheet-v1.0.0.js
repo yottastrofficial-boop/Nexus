@@ -898,8 +898,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const canvas = form.querySelector?.(".nexus-canvas");
     const layout = this._currentLayout ?? DEFAULT_LAYOUT;
     if (canvas) {
-      canvas.dataset.layoutWidth = String(layout.width);
-      canvas.dataset.layoutHeight = String(layout.height);
+      canvas.dataset.layoutWidth = String(layout.width); canvas.dataset.layoutHeight = String(layout.height);
+      canvas.style.width = `${layout.width}px`; canvas.style.height = `${layout.height}px`;
     }
     this._syncScopedThemeSurfaces(layout);
     const appWindow = form.closest(".application, .window-app");
