@@ -113,3 +113,25 @@ A decisão atual remove a navegação vertical à esquerda; ela não autoriza ap
 A próxima auditoria deve se concentrar na hierarquia da edição contextual: estado vazio, componente único, grupo selecionado e alternância entre abas. A seleção canônica continua pertencendo à ficha; o painel deve apenas projetar esse estado. Antes de mudar a estrutura visual, verificar os campos que dependem de tipo de componente, os controles de grupo e os fluxos de persistência já existentes.
 
 A validação visual/interativa no Foundry VTT 14.360 permanece pendente; CI não substitui esse teste.
+
+
+## Auditoria do Inspector — 06/12/2026
+
+### Seleção de grupo e foco de componente
+
+A auditoria encontrou uma ambiguidade real: um grupo com apenas um componente produzia o mesmo conjunto de IDs de uma seleção individual. A implementação anterior podia inferir o grupo apenas pela coincidência dos descendentes, misturando o Inspector de grupo com a edição do componente.
+
+- [x] Separar a resolução do grupo selecionado da resolução do componente em foco.
+- [x] Passar o identificador do grupo explicitamente nas ações da árvore que selecionam um grupo.
+- [x] Não inferir um grupo de um único componente; grupos com vários descendentes ainda podem ser reconhecidos quando toda a composição é selecionada.
+- [x] Preservar o grupo selecionado ao reabrir um painel ApplicationV2.
+- [x] Sincronizar o estado canônico de seleção depois de resolver o grupo, evitando que o Inspector receba um estado anterior.
+- [x] Cobrir seleção individual, grupo de um membro, multisseleção equivalente a grupo e grupo vazio com testes.
+
+**Resultado:** Validate NEXUS aprovado, suíte `107/107` arquivos de teste; Validate and Release aprovado, pacote construído e artefato enviado. Commit de validação: `7379e97f186f8c1cd2dbb632cba9a6c4a53222a8`. Artefato `nexus-1.0.0.192`, ID `15966490765`, SHA-256 `46268af711f065f7f6d643089d49206d9af426bfea5c5ffeec945cbd10f492e1`.
+
+### Próxima etapa
+
+Prosseguir para a organização visual interna do Inspector, começando por uma auditoria dos estados vazio, componente, grupo e multisseleção. A prioridade será reduzir a densidade e melhorar a hierarquia visual sem alterar os contratos de persistência, os controles condicionais por tipo ou a API de propriedades.
+
+A validação visual/interativa no Foundry VTT 14.360 permanece pendente.
