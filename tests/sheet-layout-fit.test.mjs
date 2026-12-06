@@ -19,7 +19,7 @@ const cleanup = installCanvasFit({ querySelector: selector => selector === ".nex
 assert.equal(values["--nexus-fit-scale"], "1");
 cleanup();
 assert.equal(typeof installCanvasFit({ querySelector: () => null }), "function");
-assert.match(sheetSource, /position: \{ width: 816, height: 874 \}/);
+assert.match(sheetSource, /position: \{ width: 1320, height: 874 \}/);
 assert.match(sheetSource, /window: \{ resizable: false \}/);
 assert.match(sheetSource, /layout\.width = 800;\s*layout\.height = 800;/);
 assert.match(template, /data-layout-width="800" data-layout-height="800"[\s\S]*?style="width:800px;height:800px;/);
