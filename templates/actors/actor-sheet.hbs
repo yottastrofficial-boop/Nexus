@@ -68,13 +68,8 @@
                 {{else if (eq component.kind "number")}}{{#if (eq nexus.mode "config")}}<input type="number" data-system-path="{{component.path}}" value="{{component.value}}">{{else}}<strong>{{component.value}}</strong>{{/if}}
                 {{else}}<input type="text" data-system-path="{{component.path}}" value="{{component.value}}">{{/if}}
               </div>
-              {{#if (eq ../nexus.mode "play")}}
-                {{#if component.showResourceSlider}}<div class="nexus-resource-slider-control"><input type="range" min="0" max="{{component.max}}" step="1" value="{{component.value}}" data-resource-slider data-system-path="{{component.sliderPath}}" aria-label="Ajustar {{component.label}}"></div>{{/if}}
-                {{#if component.showProficiencyStages}}<div class="nexus-proficiency-control" role="group" aria-label="Nível de domínio">{{#each component.proficiencyStages}}<button type="button" data-proficiency-level="{{this.level}}" class="{{#if this.active}}is-active{{/if}}" aria-pressed="{{this.active}}">{{this.label}}</button>{{/each}}</div>{{/if}}
-              {{/if}}
-
-              {{#if (eq ../nexus.mode "appearance")}}
-              {{/if}}
+              {{#if component.showResourceSlider}}<div class="nexus-resource-slider-control"><input type="range" min="0" max="{{component.max}}" step="1" value="{{component.value}}" data-resource-slider data-system-path="{{component.sliderPath}}" aria-label="Ajustar {{component.label}}"></div>{{/if}}
+              {{#if component.showProficiencyStages}}<div class="nexus-proficiency-control" role="group" aria-label="Nível de domínio">{{#each component.proficiencyStages}}<button type="button" data-proficiency-level="{{this.level}}" class="{{#if this.active}}is-active{{/if}}" aria-pressed="{{this.active}}">{{this.label}}</button>{{/each}}</div>{{/if}}
             </article>
           {{/each}}
         </div>
