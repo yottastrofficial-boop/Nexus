@@ -7,7 +7,7 @@ import { DEFAULT_LAYOUT, THEME_TOKENS, THEME_PALETTES, applyScopedTheme } from "
 import { DESIGN_THEME_CHOICES } from "../core/design-constants.js";
 import { NexusPanelWindow } from "./panel-window.js";
 import { createSheetInteractionState } from "./sheet-interaction-state.js";
-import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget, isSheetLayerGroupSelected } from "./sheet-focus-controller.js";
+import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget, isSheetLayerGroupSelected, expandSheetLayerSelectionToOwningGroups } from "./sheet-focus-controller.js";
 import { renderSheetInspector } from "./sheet-inspector-renderer.js";
 import { buildActorSheetAliasViewModels, buildActorSheetNativePropertyViewModels, buildActorSheetCanvasViewModels, buildActorSheetComponentBasePresentation, buildActorSheetComponentVisualPresentation } from "./actor-sheet-context.js";
 import { SHEET_TOOL_PANEL_KEYS, SHEET_TOOL_PANEL_TITLES, SHEET_TOOL_PANEL_SIZES } from "./sheet-tool-registry.js";
@@ -3103,14 +3103,16 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   async _changeLayer(direction) {
-    const ids = new Set(this._selectedIds ?? []); if (!ids.size) return;
-    // Um grupo é uma unidade de ordenação: mover um membro pela pilha move o grupo inteiro.
-    let expanded = true;
-    while (expanded) { expanded = false; for (const group of (this._currentLayout?.groups ?? [])) {
-      if ((group.componentIds ?? []).some(id => ids.has(id))) for (const id of (group.componentIds ?? [])) if (!ids.has(id)) { ids.add(id); expanded = true; }
-    }}
+    const requestedIds = [...(this._selectedIds ?? [])];
+    if (!requestedIds.length) return;
+    const layouts = await this._readLayouts();
+    const active = this._activeLayoutId();
+    const layout = layouts[active];
+    if (!layout) return;
+    // Ordenar um membro move seu grupo proprietário imediato, incluindo subgrupos.
+    const hierarchy = buildGroupHierarchy(layout.groups ?? [], layout.components ?? []);
+    const ids = new Set(expandSheetLayerSelectionToOwningGroups(requestedIds, hierarchy));
     this._selectedIds = ids;
-    const layouts=await this._readLayouts(), active=this._activeLayoutId(), layout=layouts[active]; if(!layout)return;
     this._captureHistory();
     const ordered=[...layout.components].sort((a,b)=>(a.z??0)-(b.z??0) || (a.stackOrder??0)-(b.stackOrder??0));
     const selected=ordered.filter(c=>ids.has(c.id)), rest=ordered.filter(c=>!ids.has(c.id));
