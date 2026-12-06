@@ -38,6 +38,8 @@ test("editor panels remain independent behind the rebuilt horizontal Workspace t
     "Layer selection and group disclosure state must survive template re-renders.");
   assert.match(listeners, /_collapsedLayerGroups[\s\S]*?sheet\.render\(\{ force: true \}\)/,
     "Group collapse must rebuild the tree from all nested collapse states.");
+  assert.match(sheet, /expandSheetLayerSelectionToOwningGroups\(requestedIds, hierarchy\)/,
+    "Layer ordering must expand the selected members through their immediate owning groups.");
   assert.match(sheet, /selectedIds: this\._selectedIds,[\s\S]*?selectedGroupId: this\._selectedGroupId,[\s\S]*?componentDefinitions: COMPONENTS/,
     "The layer view model must receive the canonical selection state on every render.");
   assert.doesNotMatch(template, /nexus-sidebar-left|nexus-sidebar-right/);
