@@ -1,3 +1,11 @@
+## NEXUS 1.0.0.196 — Canvas-only preparado; validação manual pendente
+
+- Simplifica temporariamente a ficha para exibir o Canvas e o layout ativo, ocultando navegação de ferramentas e páginas.
+- Mantém o Inspetor de Propriedades funcional por menu contextual e duplo clique; painéis administrativos continuam bloqueados nesta etapa.
+- Preserva os dados, IDs, schemas, flags, formatos de layout, seleção e interações centrais do Canvas.
+- Versão do pacote e manifestos preparados para 1.0.0.196; publicação estável depende da conclusão do workflow oficial.
+- A validação automatizada deve ser aprovada no CI; a validação visual/funcional manual no Foundry VTT 14.360 ainda está pendente.
+
 ## NEXUS 1.0.0.195 — publicação preparada; validação manual pendente
 
 - Limpeza dos estilos residuais da antiga navegação lateral, da rail de aparência e das sidebars removidas.

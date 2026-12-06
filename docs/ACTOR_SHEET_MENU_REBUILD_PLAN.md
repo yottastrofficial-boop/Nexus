@@ -215,3 +215,33 @@ A revisão encontrou dois problemas de estado: grupos vazios podiam aparecer sel
 ### Próxima etapa
 
 Preparar a validação manual da navegação, Inspector e árvore no Foundry VTT 14.360. A validação automatizada não substitui a checagem visual/interativa real; registrar eventuais divergências antes de considerar a etapa pronta para merge.
+
+
+## Modo temporário Canvas-only — 06/12/2026
+
+### Objetivo
+
+Apresentar somente o layout ativo e o Canvas durante a etapa de simplificação da ficha, sem apagar a arquitetura de edição já existente.
+
+### Alterações desta etapa
+
+- Ocultar a barra de ferramentas da ficha.
+- Ocultar a navegação de layouts e o botão **Adicionar página**.
+- Manter o layout ativo carregado normalmente no Canvas.
+- Manter os dados, IDs, configurações e demais layouts armazenados sem migração ou regravação.
+- Preservar os seis painéis ApplicationV2, a Biblioteca Universal, seus serviços e suas raízes de conteúdo no código.
+- Impedir que painéis antigos sejam reabertos automaticamente enquanto o modo Canvas-only estiver ativo.
+- Preservar os métodos internos de troca e criação de layouts para uma futura reativação controlada.
+
+### Limites
+
+Este modo é uma alteração temporária de apresentação, controlada por `SHEET_CANVAS_ONLY_MODE` em `scripts/sheets/actor-sheet-v1.0.0.js`. Não representa a remoção dos subsistemas de edição nem uma migração do formato de layouts.
+
+A validação automatizada deve confirmar que os controles não são expostos, que o layout ativo continua sendo resolvido pelo fluxo existente e que os dados de layouts não são apagados. A validação visual/interativa em uma sessão real do Foundry VTT 14.360 continua obrigatória antes de considerar a etapa concluída.
+
+
+### Correção do modo Canvas-only — 06/12/2026
+
+O modo Canvas-only mantém o painel **component** (Inspetor de Propriedades) como exceção funcional. Os caminhos de menu contextual e duplo clique podem solicitar esse painel; os painéis administrativos permanecem bloqueados. Ao sair do modo de aparência, o Inspetor é fechado. O estado de seleção/alvo permanece sob responsabilidade do fluxo de interação existente.
+
+A infraestrutura do portal flutuante ainda é mantida como suporte ao ciclo de vida dos painéis ApplicationV2; sua remoção não faz parte desta alteração para evitar acoplamento indevido com o Inspetor. A confirmação visual e interativa continua dependente de teste em Foundry VTT 14.360.
