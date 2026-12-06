@@ -16,6 +16,8 @@ test("all embedded editor panels and the legacy tools rail are structurally abse
   assert.doesNotMatch(template, /nexus-panel-source|nexus-appearance-drawer|nexus-component-inspector|nexus-behavior-editor/);
   assert.doesNotMatch(styles, /nexus-component-inspector|nexus-behavior-editor|nexus-appearance-drawer|nexus-tool-panel|nexus-settings-section|nexus-layer-row/);
   assert.match(sheet, /_mountLayoutNavigation/);
+  assert.match(sheet, /data-layout-menu-action/);
+  assert.match(sheet, /async _duplicateLayout\(layoutId\)/);
   assert.match(template, /class="nexus-layout-tabs-source" hidden/);
   assert.match(template, /class="nexus-canvas"/);
   assert.equal(system.styles.includes("styles/nexus-floating-panels.css"), false);
@@ -24,8 +26,13 @@ test("all embedded editor panels and the legacy tools rail are structurally abse
 test("the component context menu no longer exposes Properties or any Inspector-opening gesture", () => {
   assert.match(canvas, /listen\(canvas,"contextmenu"/, "Canvas context actions remain available.");
   assert.match(canvas, /Salvar na Biblioteca/);
-  assert.match(sheet, /label: "Edição"/);
-  assert.doesNotMatch(sheet, /label: "Aparência"|nexus-appearance-mode|_appearanceRailOffsets/);
+  assert.match(sheet, /action: "nexus-sheet-options"/);
+  assert.match(sheet, /icon: "fa-solid fa-ellipsis-vertical"/);
+  assert.doesNotMatch(sheet, /label: "Padrão"|label: "Configuração"|label: "Edição"/);
+  assert.match(template, /data-sheet-mode="play"/);
+  assert.match(template, /data-sheet-mode="config"/);
+  assert.match(sheet, /_bindSheetModeMenu\(form\)/);
+  assert.match(sheet, /_mountLayoutNavigation\(\$\(form\)\)/);
   assert.doesNotMatch(canvas, /Propriedades|openProperties|openComponentInspector|_openFloatingPanel|dblclick|suppressNativeDoubleClickUntil/);
   const interactions = read("../scripts/core/interactions.js");
   assert.doesNotMatch(interactions, /renderInteractionEditor|renderPropertyPresentationEditor|renderInteractionMediaPreview|nexus-interaction-/);
