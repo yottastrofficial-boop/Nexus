@@ -1,0 +1,43 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { resolveGroupFrameRect, setManualGroupFrame } from "../scripts/core/group-frame-geometry.js";
+
+const members = [
+  { x: 20, y: 30, w: 100, h: 50 },
+  { x: 180, y: 90, w: 60, h: 40 }
+];
+
+test("legacy groups continue deriving their frame from visible member geometry", () => {
+  assert.deepEqual(resolveGroupFrameRect({ id: "legacy", x: 0, y: 0, w: 10, h: 10 }, members), {
+    x: 20, y: 30, w: 220, h: 100
+  });
+});
+
+test("manual group frames remain independent from member geometry", () => {
+  assert.deepEqual(resolveGroupFrameRect({
+    id: "manual", boundsMode: "manual", x: 5, y: 8, w: 400, h: 260
+  }, members), { x: 5, y: 8, w: 400, h: 260 });
+});
+
+test("invalid manual frame data safely falls back to content bounds", () => {
+  assert.deepEqual(resolveGroupFrameRect({
+    boundsMode: "manual", x: 5, y: 8, w: 0, h: 260
+  }, members), { x: 20, y: 30, w: 220, h: 100 });
+});
+
+test("manual resizing changes only the group frame and preserves member records", () => {
+  const group = { id: "g", name: "Grupo" };
+  const before = structuredClone(members);
+  assert.equal(setManualGroupFrame(group, { x: 10, y: 15, w: 360, h: 220 }), true);
+  assert.deepEqual(group, {
+    id: "g", name: "Grupo", boundsMode: "manual", x: 10, y: 15, w: 360, h: 220
+  });
+  assert.deepEqual(members, before);
+});
+
+test("manual frame setter rejects invalid rectangles without partial mutation", () => {
+  const group = { id: "g", boundsMode: "manual", x: 1, y: 2, w: 30, h: 40 };
+  const before = structuredClone(group);
+  assert.equal(setManualGroupFrame(group, { x: 4, y: 5, w: -1, h: 60 }), false);
+  assert.deepEqual(group, before);
+});
