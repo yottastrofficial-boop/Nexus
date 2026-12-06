@@ -263,7 +263,7 @@ Manter a ficha concentrada no Canvas, sem menus, painéis, barras de ferramentas
 - Remover os pontos de entrada por menu contextual, duplo clique, abas de Inspetor e árvore de Camadas.
 - Remover os listeners exclusivos de Propriedades, aliases, seleção de propriedades, Comportamento e edição visual antiga.
 - Remover os módulos de janela, registro/navegação de ferramentas, contexto de painéis e renderização do Inspetor.
-- Remover os estilos e referências de manifesto correspondentes.
+- Remover os estilos legados do stylesheet principal, do Design System e da Biblioteca Universal, além da referência do stylesheet de painéis no manifesto.
 - Remover testes que exigiam a permanência da interface antiga e substituí-los por contratos que proíbem sua reintrodução.
 
 ### Funcionalidades e dados preservados
