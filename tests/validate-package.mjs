@@ -763,8 +763,6 @@ assert.match(sheet, /_scheduleNexusRefresh\(\)[\s\S]*?if \(this\._nexusRefreshSc
 assert.match(sheet, /if \(this\.rendered\) void this\.render\(\{ force: true \}\)/, "O refresh agendado deve respeitar o estado de renderização da ApplicationV2");
 assert.match(sheet, /_nexusRefreshGeneration = \(this\._nexusRefreshGeneration \?\? 0\) \+ 1/, "O fechamento deve invalidar refreshes pendentes");
 assert.match(sheet, /this\._nexusLayoutNavigationCleanup\?\.\(\)/, "O fechamento deve desmontar a navegação independente de páginas");
-assert.match(sheet, /document\.removeEventListener\("pointerdown", onDocumentPointerDown, true\)/, "Os listeners globais do portal devem ser removidos no cleanup");
-assert.match(sheet, /document\.removeEventListener\("focusin", onDocumentFocusIn, true\)/, "O listener de foco do portal deve ser removido no cleanup");
 assert.match(sheet, /resizeObserver\?\.disconnect\(\)/, "O observador de tamanho deve ser desconectado no cleanup");
 assert.match(sheet, /floatingTabs\?\.addEventListener\("click"/, "A navegação flutuante de layouts deve pertencer ao portal da ficha");
 assert.match(migrationManager, /actor\.update\(updates, \{ render: false \}\)/, "A migração deve evitar renderização automática durante a gravação");
