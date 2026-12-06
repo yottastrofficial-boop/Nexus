@@ -1,5 +1,8 @@
 # Propriedades e interações — contrato inicial
 
+> **Atualização de 06/12/2026 — estado histórico:** as referências deste documento a menus/painéis embutidos da ficha, Inspetor contextual, janelas internas, barra flutuante de ferramentas e listeners de edição descrevem uma arquitetura anterior. A decisão vigente é remover integralmente essa interface e suas rotas; consulte [LEGACY_SHEET_MENUS_REMOVAL.md](./LEGACY_SHEET_MENUS_REMOVAL.md). Os contratos de dados, persistência, schemas e runtime continuam válidos, salvo quando explicitamente indicado como UI removida.
+
+
 Este documento registra o primeiro contrato técnico para evoluir as propriedades e os comportamentos dos componentes. Ele descreve o que já foi implementado nesta etapa e o que continua planejado.
 
 ## 1. Propriedades
