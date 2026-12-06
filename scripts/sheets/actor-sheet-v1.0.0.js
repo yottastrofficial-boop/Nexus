@@ -2409,6 +2409,19 @@ export class NexusActorSheet extends NexusActorSheetBase {
     await this._writeLayouts(layouts, active);
     this._currentLayout = layout;
     this._syncScopedThemeSurfaces(layout);
+    const canvas = this.element?.querySelector(".nexus-canvas");
+    if (canvas) {
+      canvas.dataset.layoutWidth = String(layout.width);
+      canvas.dataset.layoutHeight = String(layout.height);
+      canvas.dataset.gridSize = String(layout.gridSize);
+      canvas.dataset.grid = String(layout.gridEnabled);
+      canvas.dataset.snap = String(layout.snapEnabled);
+      canvas.dataset.guides = String(layout.guidesEnabled);
+      canvas.style.width = `${layout.width}px`;
+      canvas.style.height = `${layout.height}px`;
+      canvas.style.setProperty("--nexus-grid-size", `${layout.gridSize}px`);
+      this._fitNexusCanvas?.();
+    }
     return true;
   }
 
