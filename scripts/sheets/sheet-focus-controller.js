@@ -14,3 +14,24 @@ export function resolveSheetFocusTarget({ selectedIds = [], focusTargetId = null
   if (selected.length > 1) return null;
   return byId.get(toId(focusTargetId)) ?? null;
 }
+
+export function resolveSheetGroupTarget({
+  selectedIds = [],
+  explicitGroupId = null,
+  groups = [],
+  descendants = new Map()
+} = {}) {
+  const selected = new Set(selectedIds instanceof Set ? [...selectedIds].map(toId) : Array.from(selectedIds ?? [], toId));
+  const matches = group => {
+    const ids = descendants.get(toId(group?.id)) ?? group?.componentIds ?? [];
+    return ids.length === selected.size && ids.every(id => selected.has(toId(id)));
+  };
+  const explicit = explicitGroupId == null
+    ? null
+    : groups.find(group => toId(group?.id) === toId(explicitGroupId));
+  if (explicit && matches(explicit)) return explicit;
+  // A single selected component is not enough to infer that its containing
+  // one-member group was selected; that requires an explicit group action.
+  if (selected.size <= 1) return null;
+  return groups.find(matches) ?? null;
+}
