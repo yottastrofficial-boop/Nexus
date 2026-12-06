@@ -2074,3 +2074,10 @@ html.nexus-design-system .nexus-sheet .nexus-component.is-group-inspecting {
   outline-offset: 1px;
   border-color: var(--nexus-highlight-color, #78b7e8);
 }
+
+html.nexus-design-system .nexus-sheet .nexus-component-heading {
+  color: var(--nexus-component-heading-text, var(--nexus-panel-muted, #a5b6c9));
+}
+html.nexus-design-system .nexus-sheet .nexus-component:not(.is-selected):hover {
+  background: var(--nexus-component-bg, var(--nexus-component-card-hover, var(--nexus-component-card-bg, var(--nexus-panel-card, #273443))));
+}
