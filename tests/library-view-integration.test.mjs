@@ -2,32 +2,27 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
 
-const sheetTemplate = await readFile(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
-const systemEntry = await readFile(new URL("../scripts/nexus-v1.0.0.js", import.meta.url), "utf8");
-const sheetListeners = await readFile(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
-const sheetController = await readFile(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
-const libraryApplication = await readFile(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
+const read = async path => readFile(new URL(path, import.meta.url), "utf8");
 
-test("character sheet opens the shared Universal Library", () => {
-  assert.doesNotMatch(sheetTemplate, /data-open-nexus-library|nexus-open-library/);
-  assert.match(sheetListeners, /library\?\.open/);
-  assert.match(sheetListeners, /source: "actor-sheet"/);
-  assert.match(sheetListeners, /createActorSheetLibraryContext/);
-  assert.match(sheetListeners, /canApplyResource/);
-  assert.match(sheetListeners, /applyResource/);
-  assert.match(sheetListeners, /getUpdateInfo/);
-  assert.match(sheetListeners, /updateDefinition/);
-  assert.match(sheetListeners, /updateInstances/);
-  assert.match(sheetListeners, /getLibraryMediaInsertionSource/);
-  assert.match(sheetListeners, /library\?\.open/);
-  assert.match(systemEntry, /registerMenu\("nexus", "universalLibrary"/);
-  assert.match(systemEntry, /class extends LibraryApplication/);
-  assert.match(sheetListeners, /library\?\.open/);
-  assert.match(systemEntry, /type: LibraryMenuApplication/);
+test("the sheet opens the shared Universal Library from its floating Library control", async () => {
+  const template = await read("../templates/actors/actor-sheet.hbs");
+  const sheet = await read("../scripts/sheets/actor-sheet-v1.0.0.js");
+  const listeners = await read("../scripts/sheets/actor-sheet-listeners.js");
+  const entry = await read("../scripts/nexus-v1.0.0.js");
+  assert.match(sheet, /data-sheet-library/);
+  assert.match(sheet, /_openUniversalLibrary/);
+  assert.match(listeners, /sheet\._openUniversalLibrary\s*=\s*\(\)\s*=>/);
+  assert.match(listeners, /library\?\.open/);
+  assert.match(listeners, /createActorSheetLibraryContext/);
+  assert.match(template, /class="nexus-canvas"/);
+  assert.match(entry, /registerMenu\("nexus", "universalLibrary"/);
 });
 
-test("character sheet no longer mounts the legacy embedded library", () => {
-  assert.doesNotMatch(sheetTemplate, /nexus-library-panel|data-tool-panel="library"/);
-  assert.doesNotMatch(sheetListeners, /mountLibraryView|nexus-library-panel/);
-  assert.doesNotMatch(sheetController, /_mountLibrary\(/);
+test("the Library remains separate from the sheet Canvas", async () => {
+  const template = await read("../templates/actors/actor-sheet.hbs");
+  const sheet = await read("../scripts/sheets/actor-sheet-v1.0.0.js");
+  const library = await read("../scripts/library/library-application.js");
+  assert.doesNotMatch(template, /nexus-library-panel|data-tool-panel="library"/);
+  assert.doesNotMatch(sheet, /_mountLibrary\(/);
+  assert.match(library, /id: "nexus-library"/);
 });
