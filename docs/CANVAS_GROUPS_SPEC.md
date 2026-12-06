@@ -366,7 +366,7 @@ A moldura do grupo pode ter dimensões próprias, sem alterar a geometria dos co
 - O modo padrão continua sendo automático: os limites são calculados a partir dos membros visíveis.
 - O redimensionamento explícito ativa boundsMode = "manual" e persiste a moldura nos campos x, y, w e h.
 - Em modo manual, mover um membro individual não redimensiona a moldura automaticamente.
-- Mover o grupo desloca a moldura e todos os descendentes pelo mesmo deslocamento.
+- Mover o grupo desloca os componentes descendentes, sua própria moldura e também as molduras manuais de subgrupos aninhados pelo mesmo deslocamento.
 - Redimensionar a moldura não escala, reposiciona ou modifica os componentes internos.
 - A moldura respeita os limites do Canvas e um tamanho mínimo de 40 × 40 px.
 - As alças são exibidas somente no modo de aparência, com o grupo explicitamente selecionado. Grupos bloqueados, ancestrais bloqueados ou membros bloqueados impedem o gesto.
