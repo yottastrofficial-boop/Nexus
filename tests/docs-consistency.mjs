@@ -47,7 +47,7 @@ assert.ok(readme.includes("Foundry VTT 14"), "O README deve declarar a linha de 
 assert.ok(roadmap.includes(system.version), "O roadmap deve mencionar a versão atual da main.");
 assert.ok(overview.includes(system.version), "A visão do projeto deve mencionar a versão atual da main.");
 assert.ok(stability.includes(system.version), "A política de estabilidade deve mencionar a versão atual da main.");
-const functionalCheckpoint = stability.match(/\\*\\*Último checkpoint funcional confirmado: `([^\`]+)`\\./)?.[1];
+const functionalCheckpoint = stability.match(/\*\*Último checkpoint funcional confirmado: `([^`]+)`\./)?.[1];
 assert.ok(functionalCheckpoint, "A política deve identificar explicitamente o último checkpoint funcional confirmado.");
 assert.ok(compareVersions(functionalCheckpoint, system.version) <= 0,
   "O checkpoint funcional confirmado não pode ser mais novo que a versão publicada.");
