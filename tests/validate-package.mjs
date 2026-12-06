@@ -306,6 +306,22 @@ const root = process.cwd();
 const read = file => readFile(path.join(root, file), "utf8");
 const exists = async file => access(path.join(root, file));
 const manifest = JSON.parse(await read("system.json"));
+const removedLegacySheetFiles = [
+  "scripts/core/window-layering.js",
+  "scripts/sheets/panel-window.js",
+  "scripts/sheets/sheet-inspector-renderer.js",
+  "scripts/sheets/sheet-tool-navigation.js",
+  "scripts/sheets/sheet-tool-registry.js",
+  "scripts/sheets/actor-property-picker-listeners.js",
+  "scripts/sheets/actor-property-value-listeners.js",
+  "scripts/sheets/actor-alias-listeners.js",
+  "scripts/sheets/property-picker-view.js",
+  "templates/actors/panel-window.hbs",
+  "styles/nexus-floating-panels.css"
+];
+for (const file of removedLegacySheetFiles) {
+  await assert.rejects(exists(file), `${file} deve permanecer removido da ficha`);
+}
 const stableManifest = JSON.parse(await read("manifest.json"));
 const releaseWorkflow = await read(".github/workflows/release.yml");
 const sheet = await read("scripts/sheets/actor-sheet-v1.0.0.js");
@@ -325,6 +341,15 @@ assert.ok(sheet.includes("export const createNexusActorPropertyService"), "A fic
 assert.ok(sheet.includes("service?.read ? service.read(actor, options)"), "O seletor deve consumir o Read Model pela fachada pública");
 assert.ok(sheet.includes("propertyService.subscribe(this.actor"), "A ficha deve observar alterações pela API pública");
 assert.ok(sheet.includes("this._nexusPropertyUnsubscribe?.()"), "A inscrição de reatividade deve ser encerrada no teardown da ficha");
+assert.doesNotMatch(sheet, /SHEET_CANVAS_ONLY_MODE|NexusPanelWindow|_openFloatingPanel|_mountFloatingUI/);
+assert.match(sheet, /label: "Edição"/);
+assert.doesNotMatch(sheet, /label: "Aparência"|nexus-appearance-mode|_appearanceRailOffsets/);
+assert.match(sheet, /async _applyThemePreset\(themeId\)/, "A aplicação de temas da Biblioteca deve continuar disponível.");
+assert.doesNotMatch(sheetListeners, /addEventListener\("contextmenu"/, "A ficha não deve registrar um segundo menu contextual na raiz.");
+assert.match(canvasInteractions, /Salvar na Biblioteca/);
+assert.doesNotMatch(canvasInteractions, /Propriedades|openProperties|openComponentInspector/);
+assert.doesNotMatch(template, /data-tool-panel|nexus-panel-source|nexus-component-inspector|nexus-appearance-drawer/);
+assert.doesNotMatch(css, /nexus-panel-window|nexus-floating-tools|nexus-interaction-|nexus-property-option/);
 assert.ok(actorPropertyService.includes("serializeActorPropertyWrite"), "A fachada deve serializar gravações por Actor");
 assert.ok(actorPropertyService.includes("nexusPropertyUpdated"), "A fachada deve publicar eventos de alteração de propriedades");
 assert.ok(actorPropertyService.includes("binding.readOnly || (binding.virtual"), "A fachada deve bloquear gravações em propriedades virtuais/somente leitura");
