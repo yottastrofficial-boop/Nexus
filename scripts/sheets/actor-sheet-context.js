@@ -122,7 +122,29 @@ export function buildActorSheetCanvasViewModels({
   const selectedComponentIds = new Set(selectedIds instanceof Set
     ? [...selectedIds].map(id => String(id))
     : Array.from(selectedIds ?? [], id => String(id)));
-  const componentLayerById = new Map(components.map(component => [component.id, {
+  const groupStateCache = new Map();
+  const getGroupState = startId => {
+    const rootId = String(startId ?? "");
+    if (groupStateCache.has(rootId)) return groupStateCache.get(rootId);
+    let cursor = rootId, hidden = false, locked = false;
+    const visited = new Set();
+    while (cursor && !visited.has(cursor)) {
+      visited.add(cursor);
+      const group = hierarchy.groupById.get(cursor);
+      if (!group) break;
+      hidden ||= !!group.hidden;
+      locked ||= !!group.locked;
+      cursor = hierarchy.parentById.get(cursor) ?? "";
+    }
+    const state = { hidden, locked, groupId: rootId };
+    groupStateCache.set(rootId, state);
+    return state;
+  };
+  const effectiveGroupState = component => getGroupState(hierarchy.componentOwner.get(String(component.id)) ?? "");
+  const inheritedGroupState = group => getGroupState(hierarchy.parentById.get(String(group.id)) ?? "");
+  const componentLayerById = new Map(components.map(component => {
+    const inherited = effectiveGroupState(component);
+    return [component.id, {
     id: component.id,
     label: component.customLabel || componentDefinitions[component.type]?.label || component.type,
     icon: String(component.layerIcon ?? ""),
@@ -132,8 +154,11 @@ export function buildActorSheetCanvasViewModels({
     kind: "component",
     selected: selectedComponentIds.has(String(component.id)),
     hidden: !!component.hidden,
-    locked: !!component.locked
-  }]));
+    locked: !!component.locked,
+    inheritedHidden: !component.hidden && inherited.hidden,
+    inheritedLocked: !component.locked && inherited.locked
+  }];
+  }));
 
   const collapseState = new Map(getSheetLayerCollapseState(hierarchy.rows, collapsedGroupIds)
     .map(state => [state.id, state]));
@@ -149,6 +174,7 @@ export function buildActorSheetCanvasViewModels({
     const group = row.group;
     const children = hierarchy.children.get(row.id) ?? [];
     const members = row.componentIds.map(id => componentById.get(id)).filter(Boolean);
+    const inherited = inheritedGroupState(group);
     return {
       id: row.id,
       icon: String(group.layerIcon ?? ""),
@@ -167,31 +193,14 @@ export function buildActorSheetCanvasViewModels({
       }),
       hidden: !!group.hidden,
       locked: !!group.locked,
+      inheritedHidden: !group.hidden && inherited.hidden,
+      inheritedLocked: !group.locked && inherited.locked,
       componentIds: row.componentIds,
       directComponentIds: row.directComponentIds,
       childGroupIds: children,
       depth: row.depth
     };
   }).filter(Boolean);
-
-  const groupStateCache = new Map();
-  const effectiveGroupState = component => {
-    const ownerId = hierarchy.componentOwner.get(String(component.id)) ?? "";
-    if (groupStateCache.has(ownerId)) return groupStateCache.get(ownerId);
-    let cursor = ownerId, hidden = false, locked = false;
-    const visited = new Set();
-    while (cursor && !visited.has(cursor)) {
-      visited.add(cursor);
-      const group = hierarchy.groupById.get(cursor);
-      if (!group) break;
-      hidden ||= !!group.hidden;
-      locked ||= !!group.locked;
-      cursor = hierarchy.parentById.get(cursor) ?? "";
-    }
-    const state = { hidden, locked, groupId: ownerId };
-    groupStateCache.set(ownerId, state);
-    return state;
-  };
 
   const skillGroupRows = components.some(component =>
     componentDefinitions[component.type]?.variant === "skill-group"
