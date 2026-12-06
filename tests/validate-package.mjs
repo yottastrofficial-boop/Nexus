@@ -394,7 +394,8 @@ const actorSheetRendering = await read("scripts/sheets/actor-sheet-rendering.js"
 const sheetCode = [sheet, actorSheetContext, propertyResolver, actorAliases, actorPropertyDefinitions, sheetListeners, canvasInteractions, canvasPlayInteractions, libraryApplication, libraryCatalogExplorer, actorSheetRendering, themeModule].join("\n");
 
 assert.doesNotMatch(sheet, /SHEET_CANVAS_ONLY_MODE|NexusPanelWindow|_openFloatingPanel|_mountFloatingUI/);
-assert.match(sheet, /action: "nexus-sheet-options"/);\nassert.match(template, /data-sheet-mode="config"/);
+assert.match(sheet, /action: "nexus-sheet-options"/);
+assert.match(template, /data-sheet-mode="config"/);
 assert.doesNotMatch(sheet, /label: "Aparência"|nexus-appearance-mode|_appearanceRailOffsets/);
 assert.match(sheet, /async _applyThemePreset\(themeId\)/, "A aplicação de temas da Biblioteca deve continuar disponível.");
 assert.doesNotMatch(sheetListeners, /addEventListener\("contextmenu"/, "A ficha não deve registrar um segundo menu contextual na raiz.");
