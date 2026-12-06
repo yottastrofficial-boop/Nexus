@@ -47,14 +47,14 @@ test("local guide warns that session state must not be shared", () => {
 });
 
 
-test("workspace browser coverage checks all six 400x600 tools and the independent 900x600 Library", () => {
-  assert.ok(workspace.includes('for (const key of ["style", "settings", "aliases"])'));
-  assert.ok(workspace.includes('data-floating-panel="${key}"'),
-    "Workspace browser coverage must open each remaining tool using its canonical key.");
-  assert.ok(workspace.includes("await expect(windows).toHaveCount(6)"));
-  assert.ok(workspace.includes("expect(Math.round(rect.width), `${rect.key} window width`).toBe(400)"));
-  assert.ok(workspace.includes("expect(Math.round(rect.height), `${rect.key} window height`).toBe(600)"));
-  assert.ok(workspace.includes('.locator(".nexus-library-application")'));
-  assert.ok(workspace.includes("expect(Math.round(libraryGeometry.width)).toBe(900)"));
-  assert.ok(workspace.includes("expect(Math.round(libraryGeometry.height)).toBe(600)"));
+test("Canvas browser coverage exercises group, grid, resize, persistence and sheet isolation", () => {
+  assert.ok(workspace.includes("Canvas: agrupar, mover com grid, duplicar, desagrupar, redimensionar e persistir"));
+  assert.ok(workspace.includes('locator(".nexus-canvas")'));
+  assert.ok(workspace.includes('_groupSelection($(actor.sheet.element))'));
+  assert.ok(workspace.includes("_duplicateComponents([firstId, secondId])"));
+  assert.ok(workspace.includes("_ungroupSelection($(sheet.element))"));
+  assert.ok(workspace.includes("page.mouse.move"));
+  assert.ok(workspace.includes("Canvas: fichas diferentes mantêm canvases independentes"));
+  assert.ok(workspace.includes("await expect(canvases).toHaveCount(2)"));
+  assert.ok(workspace.includes("finally"));
 });

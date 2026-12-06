@@ -58,6 +58,10 @@ npm run report
 
 Os relatórios ficam em `playwright-report/`; traces, screenshots e vídeos de falhas ficam em `test-results/`.
 
+## Segurança da sessão
+
+O harness usa credenciais locais para abrir o Foundry. **Não compartilhe** o diretório `.auth`, cookies, tokens, arquivos de estado do navegador, screenshots ou traces que possam conter dados da sessão. Use apenas um mundo descartável e uma conta GM dedicada aos testes.
+
 ## Cobertura atual
 
 1. Confirma que o Foundry está pronto, que o sistema carregado é `nexus`, que a sessão é GM e que o mundo corresponde ao ID configurado.
