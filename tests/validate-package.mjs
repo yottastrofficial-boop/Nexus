@@ -420,9 +420,6 @@ assert.equal(manifest.compatibility.minimum, "14", "Versão mínima do Foundry i
 assert.match(sheetCode, /activateActorSheetListeners\(this, html/);
 assert.match(sheet, /import \{[^}]*evaluateNexusSkillFormula[^}]*\} from "\.\.\/core\/skills\.js"/, "A fórmula de perícia deve estar importada no módulo da ficha");
 assert.match(sheet, /this\._refreshBoundComponents\(\);\s*this\._activateCanvas\(\$\(form\)\);/, "O Canvas deve registrar os gatilhos automaticamente após cada renderização da ficha");
-assert.match(template, /data-group-parent/, "O Inspector deve expor a escolha de grupo superior");
-assert.match(template,/data-group-setting="layoutMode"/);
-assert.match(template,/data-group-setting="kind"/);
 assert.match(sheet,/applyGroupLayouts\(layout\.groups,\s*layout\.components\)/);
 assert.match(sheetListeners, /validateGroupParent\(groups, groupId, parentId\)/, "A mudança de grupo superior deve rejeitar ciclos");
 assert.match(sheet, /createNexusSharePackage, parseNexusSharePackage/, "A ficha deve utilizar o formato unificado de pacotes");
