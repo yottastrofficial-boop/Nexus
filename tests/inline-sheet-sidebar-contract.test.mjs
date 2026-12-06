@@ -34,6 +34,12 @@ test("editor panels remain independent behind the rebuilt horizontal Workspace t
     assert.match(template, new RegExp(`data-tool-panel="${panel}"`));
   }
   assert.match(template, /class="nexus-panel-source" hidden aria-hidden="true"/);
+  assert.match(template, /class="nexus-layer-row[\s\S]*?layer\.selected[\s\S]*?aria-expanded=/,
+    "Layer selection and group disclosure state must survive template re-renders.");
+  assert.match(listeners, /setAttribute\("aria-expanded", String\(!collapsed\)\)/,
+    "Collapsing or expanding a group must keep its accessible expanded state synchronized.");
+  assert.match(sheet, /selectedIds: this\._selectedIds,[\s\S]*?selectedGroupId: this\._selectedGroupId,[\s\S]*?componentDefinitions: COMPONENTS/,
+    "The layer view model must receive the canonical selection state on every render.");
   assert.doesNotMatch(template, /nexus-sidebar-left|nexus-sidebar-right/);
   assert.match(template, /class="nexus-appearance-drawer"/);
   assert.doesNotMatch(template, /nexus-appearance-rail|data-appearance-panel/);
@@ -53,6 +59,11 @@ test("editor panels remain independent behind the rebuilt horizontal Workspace t
   assert.match(legacyStyles, /nexus-floating-tool-label/);
   assert.match(legacyStyles, /nexus-has-workspace-toolbar \.nexus-canvas-scroll/);
   assert.match(legacyStyles, /\.nexus-floating-tool\.active/);
+  const panelStyles = read("../styles/nexus-floating-panels.css");
+  assert.match(panelStyles, /nexus-layer-folder > \.nexus-layer-entry \{ padding-left: 3px !important; \}/,
+    "Layer depth must be represented once, not duplicated by nested row padding.");
+  assert.match(panelStyles, /nexus-layer-row \{[\s\S]*?display: grid !important/,
+    "Layer rows must use the canonical aligned grid despite legacy flex declarations.");
   assert.doesNotMatch(designSystem, /nexus-floating/);
   assert.match(legacyStyles, /\.nexus-panel-window/);
   assert.doesNotMatch(legacyStyles, /v0\.5 — barras flutuantes externas/);
