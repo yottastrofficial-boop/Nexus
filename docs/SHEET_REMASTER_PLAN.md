@@ -227,7 +227,7 @@ A primeira fatia da Fase 4 passa a usar `renderCanvasGroups()` como implementaç
 - [x] Renderer compartilhado conectado ao controlador de gestos.
 - [x] Implementação duplicada removida de `canvas-interactions.js`.
 - [x] Contratos de desempenho e integração atualizados.
-- [ ] Suíte completa e build/ZIP na CI.
+- [x] CI completa no HEAD `c0508cc`: sintaxe 107/107, suíte 105/105 e build/ZIP validados (workflows 47593346247 e 47593346227).
 - [ ] Teste funcional no Foundry VTT 14.360, incluindo grupos aninhados, seleção, movimento, redimensionamento, ocultação/bloqueio e gravação do layout.
 
 Esta etapa não conclui a Fase 4. A próxima revisão deve tratar o ciclo de vida de gestos e a sincronização incremental dos limites, sem misturar essa responsabilidade com a montagem visual das superfícies.
