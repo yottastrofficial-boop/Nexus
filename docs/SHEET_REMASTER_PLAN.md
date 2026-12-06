@@ -205,6 +205,16 @@ A revisão estática da navegação, do ciclo de vida dos painéis ApplicationV2
 A revisão de código e a CI estão aprovadas, mas a entrega ainda não é considerada 100% validada enquanto não houver teste real no Foundry, especialmente de abertura/fechamento dos seis painéis, alternância entre modos, seleção do Canvas, foco/teclado, re-renderização com janelas abertas e contexto da Biblioteca Universal. A versão estável e os manifestos continuam inalterados nesta etapa.
 
 
+## Checkpoint funcional aprovado — 1.0.0.192
+
+- [x] PR #182 integrada à `main` pelo commit `ec275897da8358fd31513dfa0eba3205d5d44af9`.
+- [x] Navegação da ficha e menus aprovados pelo responsável do projeto após teste no Foundry VTT 14.360 em 2026-12-06.
+- [x] CI da PR aprovada: sintaxe 107/107, suíte 105/105, build e ZIP íntegro.
+- [x] O checkpoint funcional do projeto foi promovido para 1.0.0.192.
+- [ ] Publicação oficial da 1.0.0.192 e sincronização do manifesto pelo workflow.
+
+A próxima etapa estrutural está na PR #183, focada em consolidar a renderização de grupos do Canvas. Essa etapa não faz parte do checkpoint aprovado e permanece em revisão isolada.
+
 ## Fase 4 — consolidação da renderização de grupos do Canvas
 
 **Atualização:** 2026-12-06  
