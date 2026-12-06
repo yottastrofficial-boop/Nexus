@@ -29,6 +29,7 @@ import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, validateGroupParent } from "../core/group-hierarchy.js";
+import { createGroupFromSelection, createGroupSelectionSnapshot, remapGroupSelectionSnapshot, getTopLevelSelectedGroups } from "../core/group-operations.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { createNexusPropertyResolver } from "../core/property-resolver.js";
@@ -2107,23 +2108,49 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     this._captureHistory();
     layout.components = layout.components.filter(component => !valid.has(component.id));
-    layout.groups = (layout.groups ?? []).map(group => ({ ...group, componentIds: (group.componentIds ?? []).filter(id => !valid.has(id)) })).filter(group => group.componentIds.length >= 2);
+    layout.groups = (layout.groups ?? []).map(group => ({ ...group, componentIds: (group.componentIds ?? []).filter(id => !valid.has(id)) }));
+    const remainingHierarchy = buildGroupHierarchy(layout.groups, layout.components);
+    layout.groups = layout.groups.filter(group => (remainingHierarchy.descendants.get(String(group.id)) ?? []).length > 0);
     layout.links = (layout.links ?? []).map(link => ({ ...link, members: (link.members ?? []).filter(id => !valid.has(id)) })).filter(link => link.members.length >= 2);
-    await this._writeLayouts(layouts, active);
+    await this._writeLayouts(layouts, active, { render: false });
+    this._currentLayout = layouts[active];
     this._selectedIds = new Set(); this._selectedGroupId = null; this._componentEditorTargetId = null;
     this.render({ force: true });
   }
   async _duplicateComponents(ids) {
-    const valid = new Set((ids ?? []).filter(Boolean)); if (!valid.size) return;
-    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active]; if (!layout) return;
+    const layouts = await this._readLayouts();
+    const active = this._activeLayoutId();
+    const layout = layouts[active];
+    if (!layout) return false;
+    const snapshot = createGroupSelectionSnapshot({
+      groups: layout.groups ?? [],
+      components: layout.components ?? [],
+      selectedIds: ids ?? [],
+      cloneValue: clone
+    });
+    if (!snapshot.components.length) return false;
+    const firstStackOrder = layout.components.reduce((max, component) =>
+      Math.max(max, Number(component.stackOrder) || 0), -1) + 1;
+    const copies = remapGroupSelectionSnapshot(snapshot, {
+      createId: () => foundry.utils.randomID(8),
+      cloneValue: clone,
+      offset: Number(layout.gridSize) || 20,
+      width: layout.width,
+      height: layout.height,
+      firstStackOrder,
+      clampValue: clamp,
+      nameSuffix: " (cópia)"
+    });
     this._captureHistory();
-    const sources = layout.components.filter(c => valid.has(c.id));
+    layout.components.push(...copies.components);
     layout.groups ??= [];
-    const idMap = new Map(sources.map(source => [source.id, `cmp-${foundry.utils.randomID(8)}`]));
-    const copies = sources.map(source => ({ ...clone(source), id: idMap.get(source.id), x: clamp(source.x + layout.gridSize, 0, layout.width - source.w), y: clamp(source.y + layout.gridSize, 0, layout.height - source.h), z: Number(source.z) || 0, stackOrder: Math.max(-1, ...layout.components.map(c => Number(c.stackOrder) || 0)) + 1 + sources.indexOf(source) }));
-    const duplicatedGroups = (layout.groups ?? []).filter(g => (g.componentIds ?? []).length >= 2 && (g.componentIds ?? []).every(id => idMap.has(id))).map(g => ({ ...clone(g), id: `grp-${foundry.utils.randomID(8)}`, name: `${g.name ?? "Grupo"} (cópia)`, componentIds: g.componentIds.map(id => idMap.get(id)) }));
-    layout.components.push(...copies); layout.groups.push(...duplicatedGroups);
-    await this._writeLayouts(layouts, active); this._selectedIds = new Set(copies.map(c => c.id)); this._selectedGroupId = duplicatedGroups[0]?.id ?? null; this.render({ force: true });
+    layout.groups.push(...copies.groups);
+    await this._writeLayouts(layouts, active, { render: false });
+    this._currentLayout = layouts[active];
+    this._selectedIds = new Set(copies.components.map(component => component.id));
+    this._selectedGroupId = copies.rootGroupIds[0] ?? null;
+    this.render({ force: true });
+    return true;
   }
   async _newLayout() {
     const layouts = await this._readLayouts();
@@ -2384,62 +2411,30 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   async _groupSelection(html) {
-    const selectedIds = new Set(this._selectedIds ?? []);
-    if (selectedIds.size < 2) return;
-    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
-    if (!layout) return;
-    layout.groups ??= [];
-    const hierarchy = buildGroupHierarchy(layout.groups, layout.components ?? []);
-    const selectedGroups = layout.groups.filter(group => {
-      const descendants = hierarchy.descendants.get(String(group.id)) ?? [];
-      return descendants.length > 0 && descendants.every(id => selectedIds.has(id));
-    }).filter(group => {
-      let parentId = hierarchy.parentById.get(String(group.id)) ?? "";
-      while (parentId) {
-        const parent = hierarchy.groupById.get(parentId);
-        const parentIds = hierarchy.descendants.get(parentId) ?? [];
-        if (parent && parentIds.length && parentIds.every(id => selectedIds.has(id))) return false;
-        parentId = hierarchy.parentById.get(parentId) ?? "";
-      }
-      return true;
+    const layouts = await this._readLayouts();
+    const active = this._activeLayoutId();
+    const layout = layouts[active];
+    if (!layout) return false;
+    const result = createGroupFromSelection({
+      groups: layout.groups ?? [],
+      components: layout.components ?? [],
+      selectedIds: this._selectedIds ?? [],
+      groupId: `grp-${foundry.utils.randomID(8)}`,
+      name: `Grupo ${(layout.groups ?? []).length + 1}`
     });
-    const selectedGroupIds = new Set(selectedGroups.map(group => String(group.id)));
-    const coveredComponents = new Set(selectedGroups.flatMap(group => hierarchy.descendants.get(String(group.id)) ?? []));
-    const directIds = [...selectedIds].filter(id => !coveredComponents.has(String(id)) && layout.components.some(component => component.id === id));
-    const childCount = selectedGroups.length + directIds.length;
-    if (childCount < 2) {
-      ui.notifications?.warn?.("Selecione pelo menos dois elementos ou grupos completos para criar um grupo.");
-      return;
+    if (!result.ok) {
+      if (result.reason === "already-grouped") ui.notifications?.warn?.("Os elementos selecionados já pertencem a um grupo completo.");
+      else if (result.reason === "too-few") ui.notifications?.warn?.("Selecione pelo menos dois componentes para criar um grupo.");
+      return false;
     }
-    const parentCandidates = [
-      ...selectedGroups.map(group => hierarchy.parentById.get(String(group.id)) ?? ""),
-      ...directIds.map(id => hierarchy.componentOwner.get(String(id)) ?? "")
-    ].filter(Boolean);
-    const commonParent = parentCandidates.length && parentCandidates.every(id => id === parentCandidates[0]) ? parentCandidates[0] : "";
     this._captureHistory();
-    const id = `grp-${foundry.utils.randomID(8)}`;
-    for (const childGroup of selectedGroups) childGroup.parentGroupId = id;
-    for (const componentId of directIds) {
-      for (const group of layout.groups) group.componentIds = (group.componentIds ?? []).filter(id => id !== componentId);
-    }
-    const group = {
-      id, name: `Grupo ${layout.groups.length + 1}`, parentGroupId: commonParent,
-      componentIds: directIds,
-      z: Math.min(...layout.components.filter(component => selectedIds.has(component.id)).map(component => Number(component.z) || 0))
-    };
-    layout.groups.push(group);
-    const nextHierarchy = buildGroupHierarchy(layout.groups, layout.components);
-    const members = (nextHierarchy.descendants.get(id) ?? []).map(memberId => layout.components.find(component => component.id === memberId)).filter(Boolean);
-    if (members.length) {
-      const left = Math.min(...members.map(item => item.x)), top = Math.min(...members.map(item => item.y));
-      const right = Math.max(...members.map(item => item.x + item.w)), bottom = Math.max(...members.map(item => item.y + item.h));
-      Object.assign(group, { x:left, y:top, w:right-left, h:bottom-top });
-    }
-    layout.groups = layout.groups.filter(item => (nextHierarchy.descendants.get(String(item.id)) ?? []).length > 0);
-    await this._writeLayouts(layouts, active);
-    this._selectedGroupId = id;
-    this._selectedIds = new Set(nextHierarchy.descendants.get(id) ?? []);
+    layout.groups = result.groups;
+    await this._writeLayouts(layouts, active, { render: false });
+    this._currentLayout = layouts[active];
+    this._selectedGroupId = result.selectedGroupId;
+    this._selectedIds = new Set(result.selectedIds);
     this.render({ force: true });
+    return true;
   }
 
   async _saveSelectedGroupToLibrary() {
@@ -2967,11 +2962,18 @@ export class NexusActorSheet extends NexusActorSheetBase {
     return true;
   }
   async _ungroupSelection(html) {
-    const ids = new Set(this._selectedIds ?? []), layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
-    if (!layout) return;
-    const hierarchy = buildGroupHierarchy(layout.groups ?? [], layout.components ?? []);
-    const selectedGroups = (layout.groups ?? []).filter(group => group.id === this._selectedGroupId || ids.has(group.id) || (hierarchy.descendants.get(String(group.id)) ?? []).length > 0 && (hierarchy.descendants.get(String(group.id)) ?? []).every(id => ids.has(id)));
-    if (!selectedGroups.length) return;
+    const layouts = await this._readLayouts();
+    const active = this._activeLayoutId();
+    const layout = layouts[active];
+    if (!layout) return false;
+    const groups = layout.groups ?? [];
+    const hierarchy = buildGroupHierarchy(groups, layout.components ?? []);
+    const explicit = groups.find(group => String(group.id) === String(this._selectedGroupId ?? ""));
+    const selectedGroups = explicit
+      ? [explicit]
+      : getTopLevelSelectedGroups(groups, hierarchy, new Set(this._selectedIds ?? []));
+    if (!selectedGroups.length) return false;
+
     this._captureHistory();
     const removed = new Set(selectedGroups.map(group => String(group.id)));
     for (const group of selectedGroups) {
@@ -2991,11 +2993,14 @@ export class NexusActorSheet extends NexusActorSheetBase {
         if (child) child.parentGroupId = destinationId;
       }
     }
-    layout.groups = (layout.groups ?? []).filter(group => !removed.has(String(group.id)));
+    layout.groups = groups.filter(group => !removed.has(String(group.id)));
     this._selectedGroupId = null;
-    await this._writeLayouts(layouts, active);
-    this._selectedIds = new Set(ids);
+    const validIds = new Set((layout.components ?? []).map(component => String(component.id)));
+    this._selectedIds = new Set([...(this._selectedIds ?? [])].map(String).filter(id => validIds.has(id)));
+    await this._writeLayouts(layouts, active, { render: false });
+    this._currentLayout = layouts[active];
     this.render({ force: true });
+    return true;
   }
   async _resetGlobalAppearance(kind) {
     const layouts=await this._readLayouts(),active=this._activeLayoutId(),layout=layouts[active];if(!layout)return;
