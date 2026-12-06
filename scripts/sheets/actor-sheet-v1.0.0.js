@@ -3063,8 +3063,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
         </button>
       </nav>
       <nav class="nexus-sheet-rail nexus-sheet-rail-right" aria-label="Layouts da ficha">
-        <div class="nexus-floating-tabs"></div>
-        <button type="button" class="nexus-sheet-rail-button nexus-floating-add" data-floating-new-layout title="Adicionar layout" aria-label="Adicionar layout">＋</button>
+        <div class="nexus-sheet-layout-tabs"></div>
+        <button type="button" class="nexus-sheet-rail-button nexus-sheet-add-layout" data-floating-new-layout title="Adicionar layout" aria-label="Adicionar layout">＋</button>
       </nav>
       <div class="nexus-layout-context-menu" data-layout-context-menu hidden role="menu" aria-label="Opções do layout">
         <button type="button" data-layout-menu-action="edit" role="menuitem"><i class="fa-solid fa-pen" aria-hidden="true"></i> Renomear / alterar ícone</button>
@@ -3074,7 +3074,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       </div>`;
     document.body.appendChild(portal);
 
-    const floatingTabs = portal.querySelector(".nexus-floating-tabs");
+    const floatingTabs = portal.querySelector(".nexus-sheet-layout-tabs");
     if (tabs) floatingTabs?.append(tabs);
     root.querySelector(".nexus-layout-tabs-source")?.remove();
     const contextMenu = portal.querySelector("[data-layout-context-menu]");
