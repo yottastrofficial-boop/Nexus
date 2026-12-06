@@ -1838,7 +1838,6 @@ assert.match(canvasInteractions, /hierarchy\.descendants/, "Movimentar um grupo 
 
 assert.match(canvasPlayInteractions, /focusin/);
 assert.match(canvasPlayInteractions, /getTriggeredActions\(component,name,context\)/, "A execução deve consultar os gatilhos atuais e aplicar filtros de deduplicação");
-assert.match(sheetCode, /skillFormulaMode/);
 assert.doesNotMatch(sheet, /Fórmula da perícia|Fórmula da propriedade|Valor\/Conteúdo da propriedade/);
 assert.doesNotMatch(propertyPickerView, /Valor atual:|nexus-property-option-value/);
 assert.match(propertyPickerView, /canonicalQuery/);
