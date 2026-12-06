@@ -63,7 +63,8 @@ A remoção dos editores visuais não deve apagar os dados dos atores, os format
 ### Reestruturados nesta branch
 
 - `actor-sheet-v1.0.0.js`: remove ciclo de vida dos painéis, renderização do Inspetor, projeções de aliases/propriedades/camadas e handlers exclusivos dos editores; mantém Canvas e navegação de layouts.
-- `actor-sheet-listeners.js`: mantém eventos do Canvas, controles inline, perícias, recursos, layouts e Biblioteca; remove handlers dos painéis antigos.
+- `actor-sheet-listeners.js`: mantém controles inline, perícias, recursos e integração com a Biblioteca; remove o menu contextual duplicado da raiz da ficha e os handlers dos painéis antigos.
+- `canvas-interactions.js`: concentra o único menu contextual do Canvas, incluindo salvar componentes/grupos na Biblioteca; remove a ação Propriedades.
 - `canvas-interactions.js`: remove ação contextual Propriedades, abertura por duplo clique e verificações de painéis antigos.
 - `actor-sheet-context.js`: mantém apenas a projeção visual necessária ao Canvas e apresentações de componentes; elimina viewmodels de painéis.
 - `sheet-focus-controller.js`: mantém seleção e operações de grupo; elimina helpers exclusivos do Inspetor/árvore visual.
@@ -77,7 +78,7 @@ Os testes devem comprovar que:
 
 1. O template não contém `data-tool-panel`, `nexus-panel-source` ou drawers dos editores.
 2. O código ativo não registra nem abre `NexusPanelWindow`.
-3. O menu contextual de componente não oferece Propriedades.
+3. Existe apenas um menu contextual do Canvas; ele não oferece Propriedades e mantém a ação de salvar na Biblioteca.
 4. Duplo clique não tenta abrir o Inspetor.
 5. A barra `nexus-floating-tools` não existe; a navegação de páginas continua funcional.
 6. A Biblioteca Universal continua independente e com seus fluxos.
