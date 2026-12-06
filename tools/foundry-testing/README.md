@@ -71,7 +71,8 @@ O harness usa credenciais locais para abrir o Foundry. **Não compartilhe** o di
 5. Move a seleção agrupada e verifica deslocamento conjunto e alinhamento ao grid.
 6. Duplica o grupo, confirma a criação de novos IDs e desagrupa apenas o grupo original.
 7. Redimensiona um componente pelos controles de borda e verifica que a geometria persiste após fechar e reabrir a ficha.
-8. Abre duas fichas ao mesmo tempo, verifica que cada Canvas é independente e fecha uma sem afetar a outra.
-9. Remove os Actors temporários em blocos `finally`, inclusive quando uma asserção falha.
+8. Redimensiona a moldura de um grupo e confirma que os componentes internos mantêm posição e dimensões, inclusive após reabrir a ficha.
+9. Abre duas fichas ao mesmo tempo, verifica que cada Canvas é independente e fecha uma sem afetar a outra.
+10. Remove os Actors temporários em blocos `finally`, inclusive quando uma asserção falha.
 
 Esses testes exigem uma sessão real do Foundry VTT 14.360 e um mundo descartável. Eles não são executados pela CI de pacote. A cobertura do harness deve ser executada localmente antes de declarar a interação visual validada.
