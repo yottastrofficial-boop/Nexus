@@ -190,12 +190,23 @@ export function remapGroupSelectionSnapshot(snapshot = {}, {
   const groups = sourceGroups.map(source => {
     const group = cloneValue(source);
     const parentId = asId(source.parentGroupId);
+    const frameWidth = Math.min(Math.max(1, Number(source.w) || 1), Math.max(1, Number(width) || 800));
+    const frameHeight = Math.min(Math.max(1, Number(source.h) || 1), Math.max(1, Number(height) || 800));
+    const hasManualFrame = source.boundsMode === "manual"
+      && [source.x, source.y, source.w, source.h].every(value => Number.isFinite(Number(value)))
+      && Number(source.w) > 0 && Number(source.h) > 0;
     return {
       ...group,
       id: groupIdMap.get(asId(source.id)),
       name: nameSuffix && !parentId ? `${String(group.name ?? "Grupo")}${nameSuffix}` : group.name,
       parentGroupId: groupIdMap.get(parentId) ?? "",
-      componentIds: (source.componentIds ?? []).map(id => componentIdMap.get(asId(id))).filter(Boolean)
+      componentIds: (source.componentIds ?? []).map(id => componentIdMap.get(asId(id))).filter(Boolean),
+      ...(hasManualFrame ? {
+        x: clampValue((Number(source.x) || 0) + offset, 0, Math.max(0, width - frameWidth)),
+        y: clampValue((Number(source.y) || 0) + offset, 0, Math.max(0, height - frameHeight)),
+        w: frameWidth,
+        h: frameHeight
+      } : {})
     };
   });
   const rootGroupIds = sourceGroups
