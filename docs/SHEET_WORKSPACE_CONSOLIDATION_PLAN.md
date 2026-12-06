@@ -1,5 +1,8 @@
 # NEXUS — Painéis independentes do Workspace
 
+> **Atualização de 06/12/2026 — estado histórico:** as referências deste documento a menus/painéis embutidos da ficha, Inspetor contextual, janelas internas, barra flutuante de ferramentas e listeners de edição descrevem uma arquitetura anterior. A decisão vigente é remover integralmente essa interface e suas rotas; consulte [LEGACY_SHEET_MENUS_REMOVAL.md](./LEGACY_SHEET_MENUS_REMOVAL.md). Os contratos de dados, persistência, schemas e runtime continuam válidos, salvo quando explicitamente indicado como UI removida.
+
+
 ## Decisão atual
 
 Os seis editores da ficha — Propriedades, Camadas, Comportamento, Aparência, Configurações e Estrutura de dados — são ferramentas independentes e devem abrir em janelas ApplicationV2 separadas. A Biblioteca Universal permanece como aplicação independente. A consolidação anterior em uma única janela com abas foi revertida: manter mais de um painel aberto simultaneamente é importante para comparar a interface e permitir avaliação visual.

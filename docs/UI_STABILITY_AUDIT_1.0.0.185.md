@@ -1,5 +1,8 @@
 # Auditoria corretiva de interface — NEXUS 1.0.0.185
 
+> **Atualização de 06/12/2026 — estado histórico:** as referências deste documento a menus/painéis embutidos da ficha, Inspetor contextual, janelas internas, barra flutuante de ferramentas e listeners de edição descrevem uma arquitetura anterior. A decisão vigente é remover integralmente essa interface e suas rotas; consulte [LEGACY_SHEET_MENUS_REMOVAL.md](./LEGACY_SHEET_MENUS_REMOVAL.md). Os contratos de dados, persistência, schemas e runtime continuam válidos, salvo quando explicitamente indicado como UI removida.
+
+
 ## Objetivo
 
 Corrigir falhas concretas identificadas após a publicação da 1.0.0.184 e impedir que a próxima versão seja publicada apenas com base em alterações de CSS e testes estáticos.

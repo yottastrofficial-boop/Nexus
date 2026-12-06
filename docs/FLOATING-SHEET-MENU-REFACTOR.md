@@ -1,5 +1,8 @@
 # Reestruturação dos menus flutuantes da ficha
 
+> **Status atualizado em 06/12/2026 — SUPERSEDIDO COMO PLANO DE IMPLEMENTAÇÃO.** Este documento registra uma etapa anterior que propunha reconstruir e manter os seis painéis embutidos. A decisão posterior do projeto é removê-los integralmente, junto da barra de ferramentas flutuante antiga e dos caminhos de abertura do Inspetor. A direção vigente, o inventário de preservação e a validação estão em [LEGACY_SHEET_MENUS_REMOVAL.md](./LEGACY_SHEET_MENUS_REMOVAL.md). Use o documento novo como fonte de verdade para qualquer alteração nessa área.
+
+
 ## Objetivo
 
 Preparar a consolidação dos sete destinos atuais da barra lateral em uma experiência de Workspace com painel contextual, preservando as capacidades existentes e evitando uma migração visual que quebre os fluxos de edição.

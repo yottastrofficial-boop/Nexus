@@ -128,13 +128,11 @@ Esta seção registra mudanças reais feitas na branch de auditoria, sem declara
 - O encerramento remove listeners locais e globais registrados pelo controlador e impede que uma ativação anterior continue reagindo após a substituição da interface.
 - O escopo é testado com `EventTarget`: o listener responde antes do cancelamento e deixa de responder depois dele.
 
-### Autocomplete e seletor de propriedades
+### UI de seleção de propriedades — removida da ficha
 
-- `scripts/sheets/actor-property-picker-listeners.js` controla o portal de autocomplete, posicionamento, filtragem por contexto e inserção de caminhos/fórmulas.
-- O catálogo de propriedades e o renderer são dependências injetadas; o controlador não define o schema nem a semântica de avaliação.
-- O módulo mantém os eventos namespaced pelo identificador da ficha, permitindo que o ciclo de vida existente encerre seus listeners sem introduzir um segundo mecanismo de registro.
-- A ficha principal de listeners apenas instancia o controlador e fornece suas dependências.
-
+- `scripts/sheets/actor-property-picker-listeners.js` e `scripts/sheets/property-picker-view.js` foram removidos junto dos painéis antigos.
+- `scripts/core/property-catalog.js`, `property-read-model.js`, `property-resolver.js` e `actor-property-service.js` continuam sendo serviços de domínio; não são uma interface visual e não devem ser removidos por causa da remoção do Inspetor.
+- Uma futura interface contextual deverá consumir a API pública `game.nexus.properties` e os contratos canônicos, sem ressuscitar o portal antigo.
 ### Renderização de mídia e previews
 
 - `scripts/sheets/actor-sheet-media.js` concentra a classificação de fontes de mídia e os helpers reutilizáveis de preview de recursos.
@@ -149,10 +147,10 @@ Esta seção registra mudanças reais feitas na branch de auditoria, sem declara
 
 ### Contratos de dependência
 
-- `activateCanvasInteractions` recebe somente `COMPONENTS`, `clone` e `clamp`, as dependências utilizadas pelo controlador.
-- `activateActorSheetListeners` deixou de receber dependências não utilizadas.
-- Essas reduções diminuem acoplamento e tornam explícito o contrato de cada módulo.
-
+- `activateCanvasInteractions` recebe somente as dependências de geometria e composição utilizadas pelo controlador.
+- `activateActorSheetListeners` recebe `COMPONENTS`, classificadores de mídia, definições de perícias, modificadores e os helpers de recursos necessários aos listeners especializados.
+- O listener geral desestrutura apenas `COMPONENTS`, `isVideoSource` e `isImageSource`; o objeto completo é encaminhado aos listeners de perícias e recursos.
+- A remoção dos painéis não autoriza retirar serviços de domínio ainda utilizados pelo Canvas, pela Biblioteca ou pelos fluxos de dados.
 ### Limitações ainda abertas
 
 - A suíte automatizada não substitui o teste no Foundry VTT 14.
@@ -160,15 +158,12 @@ Esta seção registra mudanças reais feitas na branch de auditoria, sem declara
 - O CSS requer consolidação por domínio, mas alterações de cascata e tema devem ser acompanhadas de comparação visual.
 - A extração de partes do listener da ficha e da classe principal deve ocorrer por domínio, após mapear as variáveis compartilhadas e os pontos de persistência.
 
-### Editor de valores de propriedades
+### UI de edição de valores dos painéis antigos — removida
 
-- `scripts/sheets/actor-property-value-listeners.js` contém o ciclo de entrada e salvamento dos campos `data-property-value`.
-- `activateActorSheetListeners` delega esse domínio ao módulo especializado, mantendo os demais eventos do Inspector no controlador geral.
-- O módulo recebe a ficha, o namespace do Inspector, a verificação de propriedade do controle e as dependências de domínio; não mantém estado global próprio.
-- A serialização de gravações e a persistência de expressões continuam centralizadas em `scripts/core/actor-property-writes.js`.
-- A extração preserva o comportamento de fórmulas, literais entre aspas, valores numéricos vazios, aliases, caminhos virtuais, imagens e propriedades somente de leitura.
-- As verificações de regressão foram redirecionadas para o módulo especializado e a validação automatizada do pacote passou.
-
+- `scripts/sheets/actor-property-value-listeners.js` foi removido porque só atendia aos controles do Inspetor antigo.
+- `scripts/core/actor-property-writes.js` e `scripts/core/actor-property-service.js` permanecem responsáveis pela serialização, validação e persistência de propriedades.
+- Os controles inline ainda existentes no Canvas continuam ligados pelos listeners gerais da ficha; perícias e recursos mantêm seus módulos especializados.
+- O modelo de aliases permanece em `scripts/core/actor-aliases.js`; o listener visual antigo de aliases foi removido.
 
 
 ### Regras reutilizáveis de identificadores de aliases

@@ -1,3 +1,13 @@
+## Em andamento — remoção integral dos menus antigos da ficha (06/12/2026)
+
+- Remover os seis painéis embutidos, a barra de ferramentas flutuante antiga e toda a infraestrutura exclusiva de janelas/painéis.
+- Retirar a ação contextual Propriedades e qualquer gesto que abra o antigo Inspetor.
+- Preservar Canvas, grupos, seleção, molduras manuais, navegação de layouts, Biblioteca Universal e serviços de domínio.
+- Atualizar testes, CSS, manifestos, documentação e contratos de pacote para que a arquitetura antiga não volte a ser exigida.
+- Branch: `refactor/remove-legacy-sheet-menus-2026-12-06`.
+- **Sem release até agora.** CI e validação de pacote ainda pendentes; teste manual no Foundry VTT 14.360 permanece separado.
+- O plano e os limites de preservação estão em [LEGACY_SHEET_MENUS_REMOVAL.md](./LEGACY_SHEET_MENUS_REMOVAL.md). As entradas históricas abaixo não representam a interface atual desta branch.
+
 ## NEXUS 1.0.0.198 — Molduras independentes de grupos no Canvas
 
 - A moldura do grupo passa a aceitar dimensões próprias, sem escalar nem reposicionar os componentes internos.

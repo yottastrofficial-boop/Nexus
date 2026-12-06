@@ -1,3 +1,19 @@
+## Validação atual da ficha — remoção dos menus antigos (06/12/2026)
+
+A ficha em revisão não possui os seis painéis antigos nem a barra de ferramentas flutuante. Não use os antigos roteiros de teste de Propriedades/Camadas/Comportamento/Aparência/Configurações/Estrutura de dados como critérios para esta branch. Os roteiros de Inspector da **Biblioteca Universal** e do **Design Studio** continuam válidos para essas aplicações independentes.
+
+Antes de qualquer release, validar no Foundry VTT 14.360:
+
+- Canvas: criar, selecionar, editar inline, duplicar e excluir componentes; testar seleção múltipla e confirmar que há apenas um menu contextual, sem ação Propriedades e com opção de salvar na Biblioteca.
+- Modos: confirmar que **Padrão**, **Configuração** e **Edição** continuam distintos; Edição habilita as ferramentas do Canvas, sem abrir um painel.
+- Grupos: criar/desagrupar, aninhar, mover, bloquear/ocultar, redimensionar molduras manuais, alinhar e duplicar sem alterar dimensões internas.
+- Layouts: criar, renomear/editar, alternar e excluir páginas; confirmar que a navegação externa não recria a antiga barra de ferramentas.
+- Biblioteca: abrir como aplicação independente, pesquisar, salvar, inserir, arrastar/soltar e preservar o contexto do Actor.
+- Dados e runtime: verificar campos inline, perícias, recursos, propriedades/aliases persistidos e fluxos já configurados em componentes, sem depender de editor visual removido.
+- Regressão negativa: nenhum menu contextual, duplo clique ou atalho deve abrir o antigo Inspetor; nenhuma janela interna antiga deve surgir.
+
+**Playwright não deve ser utilizado.** A validação manual é responsabilidade do responsável pelo projeto e não pode ser inferida a partir da CI.
+
 # Estratégia de testes do NEXUS
 
 ## Objetivo

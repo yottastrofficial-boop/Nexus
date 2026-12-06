@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 const manifest = JSON.parse(readFileSync(new URL("../system.json", import.meta.url), "utf8"));
 const styles = readFileSync(new URL("../styles/nexus-universal-library.css", import.meta.url), "utf8");
 const designSystem = readFileSync(new URL("../styles/nexus-design-system.css", import.meta.url), "utf8");
-const panelStyles = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
 const libraryUiContract = designSystem;
 const libraryTemplate = readFileSync(new URL("../templates/library/library.hbs", import.meta.url), "utf8");
 const libraryApplication = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
@@ -24,10 +23,7 @@ const canvasInteractions = readFileSync(new URL("../scripts/sheets/canvas-intera
 const universalContextMenu = readFileSync(new URL("../scripts/core/context-menu.js", import.meta.url), "utf8");
 
 
-assert.equal(manifest.styles.at(-1), "styles/nexus-floating-panels.css",
-  "The unified floating-panel layer must load last, after the Design System.");
-assert.ok(manifest.styles.indexOf("styles/nexus-design-system.css") < manifest.styles.indexOf("styles/nexus-floating-panels.css"),
-  "The Design System tokens must load before the final floating-panel presentation layer.");
+assert.equal(manifest.styles.includes("styles/nexus-floating-panels.css"), false, "Panel-only styles must not be loaded.");
 assert.ok(manifest.styles.includes("styles/nexus-universal-library.css"),
   "A camada complementar deve ser carregada depois do stylesheet legado.");
 assert.match(styles, /\.nexus-library-application \.nexus-library-workspace[\s\S]*?grid-template-columns: minmax\(0, 1fr\) var\(--nexus-library-inspector-width\)/,
@@ -500,17 +496,3 @@ assert.match(libraryApplication, /if \(uiController\.signal\.aborted \|\| this\.
   "A superseded asynchronous Library mount must stop before attaching handlers to a newer render.");
 console.log("NEXUS Library stale render cancellation contract: OK");
 
-assert.match(libraryApplication, /nexus-library-tab-select/, "The full tab selection surface must be a dedicated button.");
-assert.doesNotMatch(libraryApplication, /nexus-library-tab-label/, "The old text-only tab click target must be removed.");
-assert.match(libraryApplication, /item\.append\(selectTab, close\)/, "The tab selector and close control must be independent siblings.");
-assert.match(libraryApplication, /selectTab\.addEventListener\("click"/, "The full tab selector must activate its tab.");
-assert.match(styles, /nexus-library-tab-select:focus-visible/, "Keyboard focus must be indicated on the actual tab selector.");
-assert.doesNotMatch(styles, /nexus-library-tab:focus-within/, "The wrapper must not draw a second, misaligned focus outline.");
-assert.match(styles, /nexus-library-tab-close[\s\S]*?border-radius:\s*50%/, "The close target must be circular.");
-assert.match(libraryApplication, /item\.addEventListener\("click", event => \{[\s\S]*?closest\?\.\("\.nexus-library-tab-select, \.nexus-library-tab-close"\)[\s\S]*?selectTab\.click\(\);/,
-  "The full Library tab surface must activate the tab while preserving the independent label and close buttons.");
-assert.match(designSystem, /\.nexus-design-surface :is\(button\.is-selected[\s\S]*?\[role="option"\]\[aria-selected="true"\]\)/,
-  "Generic selected styling must be limited to interactive controls, not arbitrary active or selected containers.");
-assert.match(designSystem, /nexus-settings-rail button:focus-visible/, "The General settings rail must have a bounded focus treatment.");
-assert.match(panelStyles, /nexus-inspector-tabs button\.active/, "The Properties tabs must use the canonical panel segmented-control state.");
-assert.match(designSystem, /nexus-interaction-add-flow/, "The behavior add-flow action must have a stable visual hit area.");

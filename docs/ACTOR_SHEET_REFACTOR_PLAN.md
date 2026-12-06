@@ -1,5 +1,8 @@
 # Plano de refatoração da ficha — estado do editor, temas e Biblioteca
 
+> **Atualização de 06/12/2026 — estado histórico:** as referências deste documento a menus/painéis embutidos da ficha, Inspetor contextual, janelas internas, barra flutuante de ferramentas e listeners de edição descrevem uma arquitetura anterior. A decisão vigente é remover integralmente essa interface e suas rotas; consulte [LEGACY_SHEET_MENUS_REMOVAL.md](./LEGACY_SHEET_MENUS_REMOVAL.md). Os contratos de dados, persistência, schemas e runtime continuam válidos, salvo quando explicitamente indicado como UI removida.
+
+
 > **Atualização posterior — painéis independentes (candidata 1.0.0.190):** a janela única do Inspector descrita no histórico foi substituída por três janelas ApplicationV2 independentes: Propriedades, Camadas e Comportamento. Todas as janelas de ferramentas da ficha usam 400 × 600 px como dimensão inicial; os três editores contextuais são posicionados lado a lado quando há espaço. A alteração também corrige o acesso ao DOM do editor de Comportamento após o reparenting, com foco na criação de fluxos. A validação no Foundry VTT 14.360 continua sendo um gate separado da CI.
 
 **Status:** modernização do Inspector, interações do Canvas, registro central do Workspace e serialização de abertura de painéis integrados à `main` pelas PRs #172, #173 e #174 e publicados na 1.0.0.189. A validação visual/funcional no Foundry VTT 14.360 permanece pendente.
