@@ -3723,6 +3723,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (ownsPanel && this._activePanelWindowKey === panelKey) {
       this._activePanelWindowKey = null;
       this._interactionState?.setActivePanel(null);
+      this._nexusFloatingPortal?.querySelectorAll("[data-sheet-tool-panel]")?.forEach(button => {
+        button.classList.remove("active");
+      });
     }
     const editorPanelsStillOpen = ["component", "layers", "behavior"]
       .some(editorKey => this._nexusPanelWindows?.has(editorKey));
