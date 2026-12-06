@@ -220,3 +220,28 @@ assert.equal(visualPresentation.previewPercent, 100);
 console.log("Actor Sheet context projections: aliases, properties, Canvas, and component presentation passed.");
 
 
+
+const selectionComponents = [{ id: "solo" }, { id: "a" }, { id: "b" }];
+const selectionGroups = [
+  { id: "single-group", componentIds: ["solo"] },
+  { id: "multi-group", componentIds: ["a", "b"] },
+  { id: "empty-group", componentIds: [] }
+];
+const selectionHierarchy = buildGroupHierarchy(selectionGroups, selectionComponents);
+const selectedLayers = buildActorSheetCanvasViewModels({
+  actor, components: selectionComponents, hierarchy: selectionHierarchy,
+  selectedIds: ["a", "b"], selectedGroupId: null
+}).layers;
+assert.equal(selectedLayers.find(layer => layer.id === "a").selected, true);
+assert.equal(selectedLayers.find(layer => layer.id === "single-group").selected, false,
+  "a one-member group must not inherit selection from its component row");
+assert.equal(selectedLayers.find(layer => layer.id === "multi-group").selected, true,
+  "a group matching the full multi-selection must be highlighted after a render");
+assert.equal(selectedLayers.find(layer => layer.id === "empty-group").selected, false,
+  "empty groups must not all become active after a render");
+const selectedEmptyGroupLayers = buildActorSheetCanvasViewModels({
+  actor, components: selectionComponents, hierarchy: selectionHierarchy,
+  selectedIds: [], selectedGroupId: "empty-group"
+}).layers;
+assert.equal(selectedEmptyGroupLayers.find(layer => layer.id === "empty-group").selected, true,
+  "an explicitly selected empty group must remain highlighted after a render");
