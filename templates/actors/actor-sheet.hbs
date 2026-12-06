@@ -35,7 +35,7 @@
         <header class="nexus-workspace-panel-header"><strong>Camadas</strong><button type="button" data-workspace-action="close-panel" aria-label="Fechar">×</button></header>
         <p class="nexus-panel-description">Componentes e elementos do layout atual.</p>
         {{#each nexus.rendered as |component|}}
-          <button type="button" class="nexus-layer-entry" data-layer-component="{{component.id}}"><i class="fa-regular fa-square"></i><span>{{component.label}}</span></button>
+          <button type="button" class="nexus-layer-entry" data-workspace-layer-component="{{component.id}}"><i class="fa-regular fa-square"></i><span>{{component.label}}</span></button>
         {{else}}
           <p class="nexus-panel-empty">Este layout ainda não possui componentes.</p>
         {{/each}}
