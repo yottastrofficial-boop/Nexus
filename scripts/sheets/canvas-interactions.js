@@ -1,6 +1,6 @@
 import { findBestAlignmentMatch, getCanvasDropRect } from "../core/canvas-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
-import { buildGroupHierarchy } from "../core/group-hierarchy.js";
+import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { createListenerScope } from "../core/listener-scope.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
 import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
@@ -109,65 +109,11 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     let groupsById = new Map();
     let groupSurfacesById = new Map();
     const renderGroups = () => {
-      canvas.querySelectorAll(".nexus-group-container").forEach(container => {
-        container.querySelectorAll(".nexus-component").forEach(component => canvas.append(component));
-        container.remove();
-      });
-      canvas.querySelectorAll(".nexus-group-surface").forEach(element => element.remove());
-      const layouts = sheet._currentLayout?.groups ?? [];
-      sheet._activeGroups = layouts;
-      const componentElements = elements();
-      const hierarchy = buildGroupHierarchy(layouts, componentElements.map(element => ({ id: element.dataset.id })));
-      for (const element of componentElements) {
-        element.classList.remove("is-group-member", "is-group-inspecting", "is-group-related");
-        delete element.dataset.groupId;
-        element.style.removeProperty("--nexus-group-bg");
-        element.style.removeProperty("--nexus-group-border");
-        element.style.removeProperty("--nexus-group-radius");
-        const ownerId = hierarchy.componentOwner.get(String(element.dataset.id));
-        const owner = ownerId ? hierarchy.groupById.get(ownerId) : null;
-        if (!owner) continue;
-        element.dataset.groupId = ownerId;
-        element.classList.add("is-group-member");
-        element.style.setProperty("--nexus-group-bg", owner.backgroundColor ?? sheet._currentLayout?.cardColor ?? "#273443");
-        element.style.setProperty("--nexus-group-border", owner.borderColor ?? "#52647b");
-        element.style.setProperty("--nexus-group-radius", `${clamp(Number(owner.borderRadius ?? 8),0,32)}px`);
-      }
-      sheet._groupHierarchy = hierarchy;
-      groupsById = hierarchy.groupById;
-      groupSurfacesById = new Map();
-      membersByGroupId = new Map(layouts.map(group => [String(group.id), (hierarchy.descendants.get(String(group.id)) ?? []).map(id => componentElements.find(element => element.dataset.id === id)).filter(Boolean)]));
-      const depthOf = id => { let depth = 0, cursor = hierarchy.parentById.get(String(id)) ?? "", seen = new Set([String(id)]); while (cursor && !seen.has(cursor)) { seen.add(cursor); depth++; cursor = hierarchy.parentById.get(cursor) ?? ""; } return depth; };
-      const maxDepth = Math.max(0, ...layouts.map(group => depthOf(group.id)));
-      for (const group of [...layouts].sort((a,b)=>depthOf(a.id)-depthOf(b.id))) {
-        const members = (membersByGroupId.get(String(group.id)) ?? []).filter(element => !element.hidden);
-        if (!members.length) continue;
-        const rects = members.map(rectOf);
-        const x = Math.min(...rects.map(rect => rect.x)), y = Math.min(...rects.map(rect => rect.y));
-        const right = Math.max(...rects.map(rect => rect.x + rect.w)), bottom = Math.max(...rects.map(rect => rect.y + rect.h));
-        Object.assign(group, { x, y, w: right-x, h: bottom-y });
-        const surface = document.createElement("div");
-        surface.className = "nexus-group-surface";
-         surface.classList.add("is-" + (["folder","container","section"].includes(group.kind) ? group.kind : "container"));
-        if (group.hidden) surface.classList.add("is-layer-hidden");
-        if (group.locked) surface.classList.add("is-locked");
-        if (sheet._mode !== "appearance") surface.classList.add("is-static");
-        surface.dataset.groupId = String(group.id); surface.dataset.groupDepth = String(depthOf(group.id)); if (depthOf(group.id) > 0) surface.classList.add("is-nested"); surface.hidden = !!group.hidden;
-        surface.style.setProperty("--nexus-group-outline-offset", `${(maxDepth-depthOf(group.id))*2}px`);
-        const baseZ = Math.min(...members.map(element => Number(element.style.zIndex) || 1));
-        Object.assign(surface.style, { left: `${x}px`, top: `${y}px`, width: `${right-x}px`, height: `${bottom-y}px`, zIndex: String(Math.max(0,baseZ-1)) });
-        surface.style.setProperty("--nexus-group-bg", group.backgroundColor ?? sheet._currentLayout?.cardColor ?? "#273443");
-        surface.style.setProperty("--nexus-group-border", group.borderColor ?? "#52647b");
-        surface.style.setProperty("--nexus-group-radius", `${clamp(Number(group.borderRadius ?? 8),0,32)}px`);
-        if(group.kind==="section"||group.showHeader===true){
-           const heading=document.createElement("div");
-           heading.className="nexus-group-heading";
-           const title=document.createElement("span");
-           title.textContent=String(group.title??group.name??"Grupo").slice(0,48);
-           heading.append(title);surface.append(heading);
-         }
-         canvas.append(surface); groupSurfacesById.set(String(group.id), surface);
-      }
+      const result = renderCanvasGroups(sheet, root, { clampValue: clamp });
+      if (!result.hierarchy) return;
+      groupsById = result.hierarchy.groupById;
+      membersByGroupId = result.membersByGroupId;
+      groupSurfacesById = result.surfaces;
     };
     const updateConnectedCorners = () => updateCanvasConnectedCorners(canvas);
     let cornerFrame = 0;
@@ -202,7 +148,6 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       console.warn("NEXUS | Não foi possível recuperar o layout ativo durante a montagem dos grupos", error);
     }
     renderGroups();
-    updateConnectedCorners();
     const sizeReadout = document.createElement("div"); sizeReadout.className = "nexus-resize-readout"; sizeReadout.hidden = true; canvas.append(sizeReadout);
     const copySelectedComponents = () => {
       const ids = [...(sheet._selectedIds ?? [])];
