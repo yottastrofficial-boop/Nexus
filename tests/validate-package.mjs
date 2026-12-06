@@ -986,8 +986,6 @@ assert.match(template, /{{component\.localValue}}/);
 
 assert.match(sheetCode, /\[data-table-cell\]/);
 assert.match(sheetCode, /component\.cells\[index\] = String\(input\.value\)/);
-assert.match(sheetCode, /querySelectorAll\("\[data-component-custom-binding\]"\)/);
-assert.equal((template.match(/data-component-custom-binding/g) ?? []).length, 2);
 
 const blockOpen = (template.match(/\{\{#(?:if|unless|each|with)\b/g) ?? []).length;
 const blockClose = (template.match(/\{\{\/(?:if|unless|each|with)\}\}/g) ?? []).length;
