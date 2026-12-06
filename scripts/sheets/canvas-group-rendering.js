@@ -8,8 +8,8 @@ const readDimension = (value, fallback = 0) => {
 const getElementRect = element => ({
   x: readDimension(element.style.left),
   y: readDimension(element.style.top),
-  w: readDimension(element.style.width, element.offsetWidth),
-  h: readDimension(element.style.height, element.offsetHeight)
+  w: Math.max(readDimension(element.style.width), element.offsetWidth || 0),
+  h: Math.max(readDimension(element.style.height), element.offsetHeight || 0)
 });
 
 /**

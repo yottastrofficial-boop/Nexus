@@ -84,7 +84,7 @@ export function createGroupFromSelection({
     componentIds: directIds,
     kind: "container",
     layoutMode: "free",
-    z: Math.min(...[...selection].map(componentId => Number(componentById.get(componentId)?.z) || 0))
+    z: [...selection].reduce((min, componentId) => Math.min(min, Number(componentById.get(componentId)?.z) || 0), Infinity)
   };
   nextGroups.push(group);
 

@@ -5,6 +5,7 @@ import { createListenerScope } from "../core/listener-scope.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
 import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
 import { createGroupSelectionSnapshot, remapGroupSelectionSnapshot } from "../core/group-operations.js";
+import { normalizeNexusComponentDimension } from "../core/component-types.js";
 import { hasOpenSheetEditorPanel, isTargetInsideSheetFloatingUI } from "./sheet-panel-context.js";
 
 /**
@@ -37,6 +38,10 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     const componentElements = [...canvas.querySelectorAll(".nexus-component")];
     const elements = () => componentElements;
     const rectOf = el => ({ x: parseFloat(el.style.left)||0, y: parseFloat(el.style.top)||0, w: Math.max(parseFloat(el.style.width)||0, el.offsetWidth||0), h: Math.max(parseFloat(el.style.height)||0, el.offsetHeight||0) });
+    const boundsOf = rects => rects.reduce((result, rect) => ({
+      left: Math.min(result.left, rect.x), top: Math.min(result.top, rect.y),
+      right: Math.max(result.right, rect.x + rect.w), bottom: Math.max(result.bottom, rect.y + rect.h)
+    }), { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity });
     const clampBox = (box, layout) => clampCanvasResizeRect(box, layout, 20, 20);
     const clearGuides = () => { if (guides) guides.replaceChildren(); };
     const drawGuides = lines => {
@@ -397,12 +402,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       setSelection(groupMembers.map(element => element.dataset.id), group.id);
       const starts = groupMembers.map(el => ({ el, ...rectOf(el) }));
       if (!starts.length) return false;
-      const bounds = {
-        x: Math.min(...starts.map(item => item.x)),
-        y: Math.min(...starts.map(item => item.y)),
-        w: Math.max(...starts.map(item => item.x + item.w)) - Math.min(...starts.map(item => item.x)),
-        h: Math.max(...starts.map(item => item.y + item.h)) - Math.min(...starts.map(item => item.y))
-      };
+      const groupBounds = boundsOf(starts);
+      const bounds = { x: groupBounds.left, y: groupBounds.top, w: groupBounds.right - groupBounds.left, h: groupBounds.bottom - groupBounds.top };
       gesture = { type: "group-move", start: p, starts, group, groupStart: bounds, pointerId: event.pointerId, historyCaptured: false, moved: false };
       canvas.setPointerCapture(event.pointerId);
       event.preventDefault();
@@ -509,7 +510,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if (!gesture.historyCaptured) { sheet._captureHistory(); gesture.historyCaptured = true; }
       const excluded=new Set(gesture.starts.map(s=>s.el.dataset.id)), targets=otherRects(excluded); clearGuides();
       if(gesture.type==="move"||gesture.type==="group-move"){
-        const minX=Math.min(...gesture.starts.map(s=>s.x)),minY=Math.min(...gesture.starts.map(s=>s.y)),maxR=Math.max(...gesture.starts.map(s=>s.x+s.w)),maxB=Math.max(...gesture.starts.map(s=>s.y+s.h));
+        const moveBounds = boundsOf(gesture.starts);
+        const minX = moveBounds.left, minY = moveBounds.top, maxR = moveBounds.right, maxB = moveBounds.bottom;
         let mx=l.snap?Math.round((minX+dx)/l.grid)*l.grid-minX:dx,my=l.snap?Math.round((minY+dy)/l.grid)*l.grid-minY:dy;
         if(l.smart){const sourceRects=gesture.starts.map(s=>({x:s.x,y:s.y,w:s.w,h:s.h}));if(gesture.type==="group-move"&&gesture.groupStart)sourceRects.push({...gesture.groupStart});const aligned=alignMove(sourceRects.map(r=>({x:r.x,y:r.y,w:r.w,h:r.h})),mx,my,targets);mx=aligned.dx;my=aligned.dy;}
         mx=clamp(mx,-minX,l.width-maxR);my=clamp(my,-minY,l.height-maxB);
@@ -520,20 +522,6 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         sizeReadout.hidden = false;
         sizeReadout.style.left = `${clamp(minX + mx + 8, 4, l.width - 100)}px`;
         sizeReadout.style.top = `${clamp(minY + my - 30, 4, l.height - 32)}px`;
-      }else if(gesture.type==="group-resize-disabled"){
-        const g=gesture.group,q=gesture.groupStart,d=gesture.direction;let box={...q};
-        if(d.includes("e"))box.w=q.w+dx;if(d.includes("s"))box.h=q.h+dy;
-        if(d.includes("w")){box.x=q.x+dx;box.w=q.w-dx;}if(d.includes("n")){box.y=q.y+dy;box.h=q.h-dy;}
-        box.w=Math.max(100,box.w);box.h=Math.max(70,box.h);
-        if(l.snap){if(d.includes("w"))box.x=Math.round(box.x/l.grid)*l.grid;if(d.includes("n"))box.y=Math.round(box.y/l.grid)*l.grid;if(d.includes("e"))box.w=Math.round((box.x+box.w)/l.grid)*l.grid-box.x;if(d.includes("s"))box.h=Math.round((box.y+box.h)/l.grid)*l.grid-box.y;}
-        if(l.smart)box=alignResize(box,targets,d);
-        const memberLeft=Math.min(...gesture.starts.map(s=>s.x))-10,memberTop=Math.min(...gesture.starts.map(s=>s.y))-10,memberRight=Math.max(...gesture.starts.map(s=>s.x+s.w))+10,memberBottom=Math.max(...gesture.starts.map(s=>s.y+s.h))+10;
-        box.x=Math.min(box.x,memberLeft);box.y=Math.min(box.y,memberTop);box.w=Math.max(box.w,memberRight-box.x);box.h=Math.max(box.h,memberBottom-box.y);
-        box.x=clamp(box.x,0,l.width-100);box.y=clamp(box.y,0,l.height-70);box.w=Math.min(box.w,l.width-box.x);box.h=Math.min(box.h,l.height-box.y);
-        Object.assign(g,{x:box.x,y:box.y,w:box.w,h:box.h});
-        const surface=canvas.querySelector(`.nexus-group-surface[data-group-id="${g.id}"]`);if(surface)Object.assign(surface.style,{left:`${box.x}px`,top:`${box.y}px`,width:`${box.w}px`,height:`${box.h}px`});
-        sizeReadout.textContent = `Tamanho: ${Math.round(box.w)} × ${Math.round(box.h)} px`; sizeReadout.hidden = false;
-        sizeReadout.style.left = `${clamp(box.x + box.w - 180, 4, l.width - 184)}px`; sizeReadout.style.top = `${Math.max(4, box.y - 34)}px`;
       }else{
         const s=gesture.starts[0],d=gesture.direction;let box={x:s.x,y:s.y,w:s.w,h:s.h};
         if(d.includes("e"))box.w=s.w+dx;if(d.includes("s"))box.h=s.h+dy;
@@ -542,6 +530,14 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         if(l.snap){if(d.includes("w"))box.x=Math.round(box.x/l.grid)*l.grid;if(d.includes("n"))box.y=Math.round(box.y/l.grid)*l.grid;if(d.includes("e"))box.w=Math.round((box.x+box.w)/l.grid)*l.grid-box.x;if(d.includes("s"))box.h=Math.round((box.y+box.h)/l.grid)*l.grid-box.y;}
         if(l.smart){
           box=alignResize(box,targets,d);
+        }
+        // Stored component dimensions use a 10 px unit even when position snapping is off.
+        if (!l.snap) {
+          const fixedRight = box.x + box.w, fixedBottom = box.y + box.h;
+          box.w = Math.max(20, normalizeNexusComponentDimension(box.w, 20));
+          box.h = Math.max(20, normalizeNexusComponentDimension(box.h, 20));
+          if (d.includes("w")) box.x = fixedRight - box.w;
+          if (d.includes("n")) box.y = fixedBottom - box.h;
         }
         box=clampBox(box,l);
         box = { x: Math.round(box.x), y: Math.round(box.y), w: Math.round(box.w), h: Math.round(box.h) };
@@ -573,7 +569,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       canvas.style.removeProperty("cursor");
     };
     listen(canvas,"pointerleave", clearInteractionCursor);
-    const finish=async(event)=>{if (gesture?.pointerId != null && event?.pointerId != null && event.pointerId !== gesture.pointerId) return; if (gesture && pointerMoveFrame) { cancelAnimationFrame(pointerMoveFrame); pointerMoveFrame = 0; const latest = latestPointerMove; latestPointerMove = null; const finalMove = latest?.pointerId === gesture.pointerId ? latest : (["pointerup", "pointercancel"].includes(event?.type) && event.pointerId === gesture.pointerId ? event : null); if (finalMove) processPointerMove(finalMove); } if(event?.pointerId != null && canvas.hasPointerCapture?.(event.pointerId)) { try { canvas.releasePointerCapture(event.pointerId); } catch(_error) {} } clearInteractionCursor(); if(!gesture){sheet._nexusInteractionActive=false;delete canvas.dataset.nexusGestureActive;return;}if(gesture.type==="marquee")selectionBox.hidden=true; sheet._suppressComponentClickUntil = gesture.moved ? performance.now() + 260 : 0;if(gesture.group && gesture.type==="group-move"){const rs=gesture.starts.map(s=>rectOf(s.el));const minX=Math.min(...rs.map(r=>r.x)),minY=Math.min(...rs.map(r=>r.y)),maxX=Math.max(...rs.map(r=>r.x+r.w)),maxY=Math.max(...rs.map(r=>r.y+r.h));gesture.group.x=minX;gesture.group.y=minY;gesture.group.w=maxX-minX;gesture.group.h=maxY-minY;}const shouldSave = gesture.moved && gesture.type !== "marquee"; const touchedIds = shouldSave ? gesture.starts.map(item => item.el.dataset.id) : []; gesture=null;sheet._nexusInteractionActive=false;delete canvas.dataset.nexusGestureActive;sizeReadout.hidden=true;clearGuides();renderGroups();scheduleConnectedCorners();if(shouldSave){await saveAfterGesture(touchedIds);sheet._refreshBoundComponents?.();}};
+    const finish=async(event)=>{if (gesture?.pointerId != null && event?.pointerId != null && event.pointerId !== gesture.pointerId) return; if (gesture && pointerMoveFrame) { cancelAnimationFrame(pointerMoveFrame); pointerMoveFrame = 0; const latest = latestPointerMove; latestPointerMove = null; const finalMove = latest?.pointerId === gesture.pointerId ? latest : (["pointerup", "pointercancel"].includes(event?.type) && event.pointerId === gesture.pointerId ? event : null); if (finalMove) processPointerMove(finalMove); } if(event?.pointerId != null && canvas.hasPointerCapture?.(event.pointerId)) { try { canvas.releasePointerCapture(event.pointerId); } catch(_error) {} } clearInteractionCursor(); if(!gesture){sheet._nexusInteractionActive=false;delete canvas.dataset.nexusGestureActive;return;}if(gesture.type==="marquee")selectionBox.hidden=true; sheet._suppressComponentClickUntil = gesture.moved ? performance.now() + 260 : 0;if(gesture.group && gesture.type==="group-move"){const bounds=boundsOf(gesture.starts.map(s=>rectOf(s.el)));gesture.group.x=bounds.left;gesture.group.y=bounds.top;gesture.group.w=bounds.right-bounds.left;gesture.group.h=bounds.bottom-bounds.top;}const shouldSave = gesture.moved && gesture.type !== "marquee"; const touchedIds = shouldSave ? gesture.starts.map(item => item.el.dataset.id) : []; gesture=null;sheet._nexusInteractionActive=false;delete canvas.dataset.nexusGestureActive;sizeReadout.hidden=true;clearGuides();renderGroups();scheduleConnectedCorners();if(shouldSave){await saveAfterGesture(touchedIds);sheet._refreshBoundComponents?.();}};
     listen(canvas,"pointerup",finish);listen(canvas,"pointercancel",finish);listen(canvas,"lostpointercapture",event => { if (gesture && event.pointerId === gesture.pointerId) void finish(event); });
     const restoreCanvasKeyboardFocus = () => {
       if (!sheet._nexusCanvasKeyboardFocus) return;
@@ -612,10 +608,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       keyboardMoveFrame = 0;
       if (!keyboardMoveElements.length || !keyboardMovePending) return;
       keyboardMovePending = false;
-      const minX = Math.min(...keyboardMoveStarts.map(item => item.x));
-      const minY = Math.min(...keyboardMoveStarts.map(item => item.y));
-      const maxX = Math.max(...keyboardMoveStarts.map(item => item.x + item.w));
-      const maxY = Math.max(...keyboardMoveStarts.map(item => item.y + item.h));
+      const moveBounds = boundsOf(keyboardMoveStarts);
+      const minX = moveBounds.left, minY = moveBounds.top, maxX = moveBounds.right, maxY = moveBounds.bottom;
       const dx = clamp(keyboardMoveDeltaX, -minX, keyboardMoveLayout.width - maxX);
       const dy = clamp(keyboardMoveDeltaY, -minY, keyboardMoveLayout.height - maxY);
       for (const item of keyboardMoveStarts) {
