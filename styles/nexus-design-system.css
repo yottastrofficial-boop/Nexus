@@ -2070,57 +2070,7 @@ html.nexus-design-system .nexus-panel-window .nexus-settings-section select {
   background:var(--nexus-field-bg,var(--nexus-panel-input,#111b27)); box-shadow:none;
 }
 
-/* Properties Inspector: consistent sections and restrained segmented tabs. */
-html.nexus-design-system .nexus-panel-window .nexus-component-editor {
-  gap:10px; padding:0 6px 12px 2px; background:transparent;
-}
-html.nexus-design-system .nexus-panel-window .nexus-component-inspector {
-  gap:0; padding:4px 4px 10px; border:0; border-radius:0; background:transparent; box-shadow:none;
-}
-html.nexus-design-system .nexus-panel-window .nexus-inspector-tabs {
-  display:flex; align-items:stretch; gap:4px; margin:0 0 12px; padding:0 0 6px;
-  border-bottom:1px solid var(--nexus-panel-border,#40546b);
-}
-html.nexus-design-system .nexus-panel-window .nexus-inspector-tabs button {
-  flex:1 1 0; min-width:0; min-height:32px; padding:6px 8px; border:1px solid transparent;
-  border-radius:6px; color:var(--nexus-panel-muted,#a5b6c9); background:transparent; box-shadow:none;
-  font:600 11px/1.2 var(--nexus-font-ui,system-ui,sans-serif);
-}
-html.nexus-design-system .nexus-panel-window .nexus-inspector-tabs button:hover {
-  color:var(--nexus-panel-text,#edf0f6); border-color:var(--nexus-panel-border,#40546b);
-  background:var(--nexus-panel-hover,#2b3b4e); filter:none;
-}
-html.nexus-design-system .nexus-panel-window .nexus-inspector-tabs button.active {
-  color:var(--nexus-panel-text,#edf0f6);
-  border-color:color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 35%,transparent);
-  background:color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 11%,var(--nexus-panel-surface,#202e3e));
-  box-shadow:inset 0 -2px var(--nexus-highlight-color,#78b7e8);
-}
-html.nexus-design-system .nexus-panel-window .nexus-inspector-tabs button:focus-visible {
-  outline:2px solid var(--nexus-focus-ring,var(--nexus-highlight-color,#78b7e8)); outline-offset:-2px;
-}
-html.nexus-design-system .nexus-panel-window .nexus-inspector-section {
-  gap:9px; margin:0; padding:0 0 12px; border:0;
-  border-bottom:1px solid color-mix(in srgb,var(--nexus-panel-border,#40546b) 78%,transparent);
-  border-radius:0; background:transparent; box-shadow:none;
-}
-html.nexus-design-system .nexus-panel-window .nexus-inspector-section > h4,
-html.nexus-design-system .nexus-panel-window .nexus-inspector-section-heading h4 {
-  margin:0; color:var(--nexus-panel-text,#edf0f6); font-size:10px; font-weight:700;
-  letter-spacing:.055em; text-transform:uppercase;
-}
-html.nexus-design-system .nexus-panel-window .nexus-inspector-field {
-  display:flex; flex-direction:column; gap:5px; min-width:0;
-  color:var(--nexus-panel-muted,#a5b6c9); font-size:11px; font-weight:600;
-}
-html.nexus-design-system .nexus-panel-window .nexus-inspector-field :is(input:not([type="checkbox"]),select,textarea) {
-  min-width:0; min-height:34px; padding:7px 9px; border-radius:6px; box-shadow:none;
-}
-html.nexus-design-system .nexus-panel-window .nexus-inspector-empty {
-  margin:12px 4px; padding:14px; border:1px dashed var(--nexus-panel-border,#40546b);
-  border-radius:7px; color:var(--nexus-panel-muted,#a5b6c9);
-  background:color-mix(in srgb,var(--nexus-panel-surface,#202e3e) 45%,transparent); font-size:11px; line-height:1.45;
-}
+/* Inspector styles are centralized in nexus-floating-panels.css. */
 
 /* The add-flow control keeps its action and receives a stable circular hit area. */
 html.nexus-design-system .nexus-panel-window .nexus-interaction-flowbar {
