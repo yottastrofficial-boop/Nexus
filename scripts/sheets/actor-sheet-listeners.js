@@ -1,4 +1,5 @@
 import { validateGroupParent } from "../core/group-hierarchy.js";
+import { getSheetLayerGroupParentId } from "./sheet-focus-controller.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { writeNexusLibraryCollection, updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryDefinition, createLibraryComponentInstance, planLibraryDefinitionUpdate } from "../core/library-models.js";
@@ -643,12 +644,12 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
             if (nested) excluded.add(nested);
           }
           let changed = true;
-          while (changed) { changed = false; for (const group of groups) if (excluded.has(String(group.parentGroupId)) && !excluded.has(String(group.id))) { excluded.add(String(group.id)); changed = true; } }
+          while (changed) { changed = false; for (const group of groups) if (excluded.has(getSheetLayerGroupParentId(group, hierarchy)) && !excluded.has(String(group.id))) { excluded.add(String(group.id)); changed = true; } }
         }
         destination.replaceChildren(new Option("Canvas (raiz)", ""));
         const byParent = new Map();
         for (const group of groups) {
-          const parent = String(group.parentGroupId ?? "");
+          const parent = getSheetLayerGroupParentId(group, hierarchy);
           if (!byParent.has(parent)) byParent.set(parent, []);
           byParent.get(parent).push(group);
         }
