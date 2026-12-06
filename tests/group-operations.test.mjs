@@ -1,0 +1,120 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  createGroupFromSelection,
+  createGroupSelectionSnapshot,
+  remapGroupSelectionSnapshot,
+  getTopLevelSelectedGroups
+} from "../scripts/core/group-operations.js";
+import { buildGroupHierarchy } from "../scripts/core/group-hierarchy.js";
+
+const components = [
+  { id: "a", x: 10, y: 20, w: 100, h: 50, z: 2 },
+  { id: "b", x: 140, y: 20, w: 100, h: 50, z: 1 },
+  { id: "c", x: 270, y: 20, w: 100, h: 50, z: 0 },
+  { id: "d", x: 400, y: 20, w: 100, h: 50, z: 0 }
+];
+
+test("creates a root group from two independent components without mutating the source", () => {
+  const result = createGroupFromSelection({
+    groups: [], components, selectedIds: ["a", "b"], groupId: "g1"
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.group.parentGroupId, "");
+  assert.deepEqual(result.group.componentIds, ["a", "b"]);
+  assert.deepEqual(result.selectedIds, ["a", "b"]);
+  assert.deepEqual(result.group, {
+    id: "g1", name: "Grupo 1", parentGroupId: "", componentIds: ["a", "b"],
+    kind: "container", layoutMode: "free", z: 1, x: 10, y: 20, w: 230, h: 50
+  });
+  assert.deepEqual(result.groups[0].componentIds, ["a", "b"]);
+});
+
+test("groups a subset of a parent without losing the remaining direct members", () => {
+  const groups = [{ id: "parent", name: "Pai", parentGroupId: "", componentIds: ["a", "b", "c"] }];
+  const result = createGroupFromSelection({
+    groups, components, selectedIds: ["a", "b"], groupId: "child"
+  });
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.groups.find(group => group.id === "parent").componentIds, ["c"]);
+  const child = result.groups.find(group => group.id === "child");
+  assert.equal(child.parentGroupId, "parent");
+  assert.deepEqual(child.componentIds, ["a", "b"]);
+  const hierarchy = buildGroupHierarchy(result.groups, components);
+  assert.deepEqual(hierarchy.descendants.get("parent"), ["c", "a", "b"]);
+});
+
+test("mixing a nested group and a root component creates a root wrapper", () => {
+  const groups = [
+    { id: "parent", parentGroupId: "", componentIds: ["a", "b"] },
+    { id: "child", parentGroupId: "parent", componentIds: ["c"] }
+  ];
+  const result = createGroupFromSelection({
+    groups, components, selectedIds: ["a", "b", "d"], groupId: "wrapper"
+  });
+  assert.equal(result.ok, true);
+  assert.equal(result.group.parentGroupId, "");
+  assert.equal(result.groups.find(group => group.id === "parent").parentGroupId, "wrapper");
+  assert.deepEqual(result.group.componentIds, ["d"]);
+});
+
+test("does not create a redundant wrapper around an already complete group", () => {
+  const groups = [{ id: "existing", parentGroupId: "", componentIds: ["a", "b"] }];
+  const result = createGroupFromSelection({
+    groups, components, selectedIds: ["a", "b"], groupId: "duplicate"
+  });
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, "already-grouped");
+  assert.equal(groups.length, 1);
+});
+
+test("selects only the top-level selected group for one-level ungrouping", () => {
+  const groups = [
+    { id: "outer", parentGroupId: "", componentIds: ["c"] },
+    { id: "inner", parentGroupId: "outer", componentIds: ["a", "b"] }
+  ];
+  const hierarchy = buildGroupHierarchy(groups, components);
+  assert.deepEqual(getTopLevelSelectedGroups(groups, hierarchy, new Set(["a", "b", "c"])).map(group => group.id), ["outer"]);
+  assert.deepEqual(getTopLevelSelectedGroups(groups, hierarchy, new Set(["a", "b"])).map(group => group.id), ["inner"]);
+});
+
+test("clipboard snapshots preserve nested group ownership and remap every reference", () => {
+  const groups = [
+    { id: "outer", parentGroupId: "", componentIds: ["c"] },
+    { id: "inner", parentGroupId: "outer", componentIds: ["a", "b"] }
+  ];
+  const snapshot = createGroupSelectionSnapshot({ groups, components, selectedIds: ["a", "b", "c"] });
+  assert.deepEqual(snapshot.rootGroupIds, ["outer"]);
+  assert.equal(snapshot.groups.length, 2);
+  assert.equal(snapshot.groups.find(group => group.id === "inner").parentGroupId, "outer");
+  assert.deepEqual(snapshot.groups.find(group => group.id === "outer").componentIds, ["c"]);
+
+  let id = 0;
+  const copies = remapGroupSelectionSnapshot(snapshot, {
+    createId: () => String(++id),
+    offset: 20, width: 800, height: 800, firstStackOrder: 7,
+    nameSuffix: " (cópia)"
+  });
+  assert.equal(copies.components.length, 3);
+  assert.equal(copies.groups.length, 2);
+  const outerCopyId = copies.groupIdMap.get("outer");
+  const innerCopyId = copies.groupIdMap.get("inner");
+  assert.equal(copies.groups.find(group => group.id === innerCopyId).parentGroupId, outerCopyId);
+  assert.deepEqual(copies.groups.find(group => group.id === outerCopyId).componentIds, [copies.componentIdMap.get("c")]);
+  assert.deepEqual(copies.groups.find(group => group.id === innerCopyId).componentIds, [copies.componentIdMap.get("a"), copies.componentIdMap.get("b")]);
+  assert.deepEqual(copies.rootGroupIds, [outerCopyId]);
+  assert.equal(copies.groups.find(group => group.id === outerCopyId).name, "Grupo (cópia)");
+  assert.equal(copies.components[0].stackOrder, 7);
+  assert.equal(copies.components[0].x, 30);
+});
+
+test("copying a complete nested child group detaches it from its unselected parent", () => {
+  const groups = [
+    { id: "outer", parentGroupId: "", componentIds: ["c"] },
+    { id: "inner", parentGroupId: "outer", componentIds: ["a", "b"] }
+  ];
+  const snapshot = createGroupSelectionSnapshot({ groups, components, selectedIds: ["a", "b"] });
+  assert.deepEqual(snapshot.rootGroupIds, ["inner"]);
+  assert.equal(snapshot.groups.length, 1);
+  assert.equal(snapshot.groups[0].parentGroupId, "");
+});

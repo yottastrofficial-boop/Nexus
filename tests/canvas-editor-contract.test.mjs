@@ -1,0 +1,56 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
+
+test("Canvas grouping uses the tested composition operation and writes only one render cycle", () => {
+  const sheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
+  assert.match(sheet, /createGroupFromSelection\(/);
+  assert.match(sheet, /_writeLayouts\(layouts, active, \{ render: false \}\)/);
+  assert.match(sheet, /async _ungroupSelection[\s\S]*?getTopLevelSelectedGroups/);
+  assert.match(sheet, /const explicit = groups\.find\(group => String\(group\.id\) === String\(this\._selectedGroupId/);
+});
+
+test("nested group copy, paste and duplication remap both component and group IDs", () => {
+  const sheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
+  const interactions = read("../scripts/sheets/canvas-interactions.js");
+  assert.match(sheet, /createGroupSelectionSnapshot\(/);
+  assert.match(sheet, /remapGroupSelectionSnapshot\(/);
+  assert.match(interactions, /createGroupSelectionSnapshot\(/);
+  assert.match(interactions, /remapGroupSelectionSnapshot\(/);
+  assert.match(interactions, /parentGroupId: groupIdMap\.get\(parentId\) \?\? ""/);
+});
+
+test("Canvas group selection remains explicit when opening contextual actions", () => {
+  const interactions = read("../scripts/sheets/canvas-interactions.js");
+  assert.match(interactions, /const setSelection = \(ids, groupId = null\)/);
+  assert.match(interactions, /setSelection\(\[\.\.\.sheet\._selectedIds\], sheet\._selectedGroupId \?\? null\)/);
+  assert.doesNotMatch(interactions, /sheet\._selectedGroupId = null;\s*\}\s*else if \(groupSurface\)/);
+});
+
+test("group deletion preserves ancestors that still contain nested groups", () => {
+  const sheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
+  assert.match(sheet, /const remainingHierarchy = buildGroupHierarchy\(layout\.groups, layout\.components\)/);
+  assert.match(sheet, /remainingHierarchy\.descendants\.get\(String\(group\.id\)\)/);
+  assert.doesNotMatch(sheet, /filter\(group => group\.componentIds\.length >= 2\)/);
+});
+
+test("alignment ignores the moving component's own group as a snap target", () => {
+  const interactions = read("../scripts/sheets/canvas-interactions.js");
+  assert.match(interactions, /allMembers\.some\(element => excluded\.has\(element\.dataset\.id\)\)/);
+});
+
+test("universal drag preview only handles actual Library or Foundry document payloads", () => {
+  const listeners = read("../scripts/sheets/actor-sheet-listeners.js");
+  assert.match(listeners, /hasLibraryPayload = types\.includes\("application\/x-nexus-library-resource"\)/);
+  assert.match(listeners, /hasNativeDocumentPayload = !hasLibraryPayload && !!parseNativeDocumentPayload\(event\.dataTransfer\)/);
+});
+
+test("group observers are disconnected when the sheet closes", () => {
+  const sheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
+  const corners = read("../scripts/sheets/canvas-connected-corners.js");
+  assert.match(sheet, /_nexusGroupObserverCleanup\?\.\(\)/);
+  assert.match(corners, /observer\?\.disconnect\(\)/);
+  assert.match(corners, /mutationObserver\?\.disconnect\(\)/);
+});
