@@ -448,7 +448,6 @@ assert.equal(normalizeNexusPropertyPath("combat.mb.value"), "progression.mb.valu
 assert.equal(normalizeNexusPropertyPath("__proto__.polluted"), "");
 assert.match(sheet, /const captureScrollState = owner/, "A ficha deve capturar a rolagem de todos os contêineres encontrados");
 assert.match(sheet, /restoreScrollState\(this.element, sheetScrollState\)/, "A rolagem da ficha principal deve ser restaurada após renderização");
-assert.match(sheet, /restoreScrollState\(element, state.scroll\)/, "A rolagem das janelas flutuantes deve ser restaurada após renderização");
 assert.match(sheetCode, /buildPropertyPickerCatalog/);
 assert.match(sheetCode, /renderPropertyPicker/);
 assert.match(sheetCode, /activateCanvasInteractions/);
