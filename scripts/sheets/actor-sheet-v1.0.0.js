@@ -2107,23 +2107,55 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     this._captureHistory();
     layout.components = layout.components.filter(component => !valid.has(component.id));
-    layout.groups = (layout.groups ?? []).map(group => ({ ...group, componentIds: (group.componentIds ?? []).filter(id => !valid.has(id)) })).filter(group => group.componentIds.length >= 2);
+    layout.groups = (layout.groups ?? []).map(group => ({ ...group, componentIds: (group.componentIds ?? []).filter(id => !valid.has(id)) }));
+    const remainingHierarchy = buildGroupHierarchy(layout.groups, layout.components);
+    layout.groups = layout.groups.filter(group => (remainingHierarchy.descendants.get(String(group.id)) ?? []).length > 0);
     layout.links = (layout.links ?? []).map(link => ({ ...link, members: (link.members ?? []).filter(id => !valid.has(id)) })).filter(link => link.members.length >= 2);
     await this._writeLayouts(layouts, active);
     this._selectedIds = new Set(); this._selectedGroupId = null; this._componentEditorTargetId = null;
     this.render({ force: true });
   }
   async _duplicateComponents(ids) {
-    const valid = new Set((ids ?? []).filter(Boolean)); if (!valid.size) return;
-    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active]; if (!layout) return;
+    const valid = new Set((ids ?? []).filter(Boolean));
+    if (!valid.size) return;
+    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
+    if (!layout) return;
+    const sources = layout.components.filter(component => valid.has(component.id));
+    if (!sources.length) return;
     this._captureHistory();
-    const sources = layout.components.filter(c => valid.has(c.id));
     layout.groups ??= [];
+    const hierarchy = buildGroupHierarchy(layout.groups, layout.components);
+    const offset = Math.max(1, Number(layout.gridSize) || 20);
     const idMap = new Map(sources.map(source => [source.id, `cmp-${foundry.utils.randomID(8)}`]));
-    const copies = sources.map(source => ({ ...clone(source), id: idMap.get(source.id), x: clamp(source.x + layout.gridSize, 0, layout.width - source.w), y: clamp(source.y + layout.gridSize, 0, layout.height - source.h), z: Number(source.z) || 0, stackOrder: Math.max(-1, ...layout.components.map(c => Number(c.stackOrder) || 0)) + 1 + sources.indexOf(source) }));
-    const duplicatedGroups = (layout.groups ?? []).filter(g => (g.componentIds ?? []).length >= 2 && (g.componentIds ?? []).every(id => idMap.has(id))).map(g => ({ ...clone(g), id: `grp-${foundry.utils.randomID(8)}`, name: `${g.name ?? "Grupo"} (cópia)`, componentIds: g.componentIds.map(id => idMap.get(id)) }));
-    layout.components.push(...copies); layout.groups.push(...duplicatedGroups);
-    await this._writeLayouts(layouts, active); this._selectedIds = new Set(copies.map(c => c.id)); this._selectedGroupId = duplicatedGroups[0]?.id ?? null; this.render({ force: true });
+    let nextStackOrder = Math.max(-1, ...layout.components.map(component => Number(component.stackOrder) || 0)) + 1;
+    const copies = sources.map(source => ({
+      ...clone(source), id: idMap.get(source.id),
+      x: clamp(source.x + offset, 0, layout.width - source.w),
+      y: clamp(source.y + offset, 0, layout.height - source.h),
+      z: Number(source.z) || 0, stackOrder: nextStackOrder++
+    }));
+    const selectedGroups = layout.groups.filter(group => {
+      const descendants = hierarchy.descendants.get(String(group.id)) ?? [];
+      return descendants.length > 0 && descendants.every(id => idMap.has(id));
+    });
+    const groupIdMap = new Map(selectedGroups.map(group => [String(group.id), `grp-${foundry.utils.randomID(8)}`]));
+    const duplicatedGroups = selectedGroups.map(group => {
+      const copy = { ...clone(group), id: groupIdMap.get(String(group.id)), name: `${group.name ?? "Grupo"} (cópia)` };
+      copy.parentGroupId = groupIdMap.get(String(group.parentGroupId ?? "")) ?? "";
+      copy.componentIds = (group.componentIds ?? []).filter(id => idMap.has(id)).map(id => idMap.get(id));
+      if (copy.frame) copy.frame = { ...copy.frame, x: Number(copy.frame.x) + offset, y: Number(copy.frame.y) + offset };
+      if (Number.isFinite(Number(copy.x))) copy.x = Number(copy.x) + offset;
+      if (Number.isFinite(Number(copy.y))) copy.y = Number(copy.y) + offset;
+      return copy;
+    });
+    layout.components.push(...copies);
+    layout.groups.push(...duplicatedGroups);
+    await this._writeLayouts(layouts, active);
+    this._selectedIds = new Set(copies.map(component => component.id));
+    const selectedSourceGroup = String(this._selectedGroupId ?? "");
+    this._selectedGroupId = groupIdMap.get(selectedSourceGroup) ?? duplicatedGroups.find(group => !group.parentGroupId)?.id ?? null;
+    this._currentLayout = layout;
+    this.render({ force: true });
   }
   async _newLayout() {
     const layouts = await this._readLayouts();
@@ -2414,7 +2446,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const parentCandidates = [
       ...selectedGroups.map(group => hierarchy.parentById.get(String(group.id)) ?? ""),
       ...directIds.map(id => hierarchy.componentOwner.get(String(id)) ?? "")
-    ].filter(Boolean);
+    ];
     const commonParent = parentCandidates.length && parentCandidates.every(id => id === parentCandidates[0]) ? parentCandidates[0] : "";
     this._captureHistory();
     const id = `grp-${foundry.utils.randomID(8)}`;
@@ -2434,6 +2466,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const left = Math.min(...members.map(item => item.x)), top = Math.min(...members.map(item => item.y));
       const right = Math.max(...members.map(item => item.x + item.w)), bottom = Math.max(...members.map(item => item.y + item.h));
       Object.assign(group, { x:left, y:top, w:right-left, h:bottom-top });
+      group.frame = { x: left - 8, y: top - 8, w: right - left + 16, h: bottom - top + 16 };
     }
     layout.groups = layout.groups.filter(item => (nextHierarchy.descendants.get(String(item.id)) ?? []).length > 0);
     await this._writeLayouts(layouts, active);
