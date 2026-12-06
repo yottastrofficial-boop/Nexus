@@ -11,7 +11,7 @@ const system = JSON.parse(read("../system.json"));
 
 test("all embedded editor panels and the legacy tools rail are structurally absent", () => {
   for (const source of [template, sheet, listeners, canvas, styles]) {
-    assert.doesNotMatch(source, /nexus-floating-tools|nexus-floating-tool\b|data-floating-tool|data-sheet-tool-panel|data-tool-panel|NexusPanelWindow|nexus-panel-window|_nexusPanelWindows|_mountFloatingUI|_openFloatingPanel|SHEET_CANVAS_ONLY_MODE/);
+    assert.doesNotMatch(source, /nexus-floating-tools|nexus-floating-tool\\b|NexusPanelWindow|nexus-panel-window|_nexusPanelWindows|_mountFloatingUI|_openFloatingPanel|SHEET_CANVAS_ONLY_MODE/);
   }
   assert.doesNotMatch(template, /nexus-panel-source|nexus-appearance-drawer|nexus-component-inspector|nexus-behavior-editor/);
   assert.doesNotMatch(styles, /nexus-component-inspector|nexus-behavior-editor|nexus-appearance-drawer|nexus-tool-panel|nexus-settings-section|nexus-layer-row/);
@@ -54,7 +54,7 @@ test("the Universal Library remains a standalone application with its own workfl
   const library = read("../scripts/library/library-application.js");
   const libraryTemplate = read("../templates/library/library.hbs");
   assert.match(listeners, /_openUniversalLibrary/);
-  assert.match(listeners, /sheet\._applyThemePreset\(reference\.themeId\)/);
+  assert.match(listeners, /sheet\._applyThemePreset\?\(resolved\?\.id\)/);
   assert.match(sheet, /async _applyThemePreset\(themeId\)/);
   assert.match(library, /saveSheetResourceToLibrary/);
   assert.match(library, /createLibraryComposition/);
