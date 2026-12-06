@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const actorSheet = await readFile(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
+const interactions = await readFile(new URL("../scripts/sheets/canvas-interactions.js", import.meta.url), "utf8");
+const renderer = await readFile(new URL("../scripts/sheets/canvas-group-rendering.js", import.meta.url), "utf8");
+const template = await readFile(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
+const css = await readFile(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
+
+const deleteStart = actorSheet.indexOf("async _deleteComponents(ids)");
+const duplicateStart = actorSheet.indexOf("async _duplicateComponents(ids)");
+const newLayoutStart = actorSheet.indexOf("async _newLayout()", duplicateStart);
+assert.ok(deleteStart >= 0 && duplicateStart > deleteStart && newLayoutStart > duplicateStart);
+const deleteMethod = actorSheet.slice(deleteStart, duplicateStart);
+const duplicateMethod = actorSheet.slice(duplicateStart, newLayoutStart);
+assert.match(deleteMethod, /buildGroupHierarchy\(layout\.groups, layout\.components\)/,
+  "Deleting a member must validate groups against the complete remaining hierarchy");
+assert.match(deleteMethod, /remainingHierarchy\.descendants\.get\(String\(group\.id\)\)/,
+  "A parent group with no direct members must survive while it still has descendants");
+assert.doesNotMatch(deleteMethod, /group\.componentIds\.length >= 2/,
+  "Group retention must not depend on direct member count");
+assert.match(duplicateMethod, /hierarchy\.descendants\.get\(String\(group\.id\)\)/,
+  "Duplicating a selection must copy complete descendant trees");
+assert.match(duplicateMethod, /groupIdMap\.get\(String\(group\.parentGroupId/,
+  "Duplicated subgroups must remap their parent IDs");
+assert.match(duplicateMethod, /group\.componentIds \?\? \[\]/,
+  "Duplicated groups must remap their direct component IDs");
+assert.match(actorSheet, /group\.frame = \{ x: left - 8, y: top - 8, w: right - left \+ 16, h: bottom - top \+ 16 \}/,
+  "New groups must receive a usable independent frame");
+
+assert.match(interactions, /renderCanvasGroups\(sheet, root\)/,
+  "The interaction controller must use the same renderer as initial sheet rendering");
+assert.doesNotMatch(interactions, /group-resize-disabled/,
+  "The disabled group-resize path must not remain in the active Canvas");
+assert.match(interactions, /type: "group-resize"/,
+  "Group resize must be a first-class gesture");
+assert.match(interactions, /group\.frame=\{x:gesture\.groupFrameStart\.x\+mx/,
+  "Moving a group must move its independent frame");
+assert.match(interactions, /clearGestureIntent\(\); return;/,
+  "Pointer paths that do not capture a gesture must clear temporary interaction state");
+assert.match(renderer, /getCanvasGroupFrame\(group, members\.map\(getElementRect\), 8\)/,
+  "Group rendering must preserve frame geometry while containing its members");
+assert.match(renderer, /handle\.dataset\.groupResize = direction/,
+  "Group resize handles must be rendered");
+assert.match(template, /class="nexus-resize nw" data-resize-handle="nw"/,
+  "Components must expose resize affordances in appearance mode");
+assert.match(css, /\.nexus-group-resize\.se[\s\S]*?cursor:nwse-resize/,
+  "Group resize handles must have directional cursors");
+
+console.log("NEXUS Canvas group structure regressions passed.");
