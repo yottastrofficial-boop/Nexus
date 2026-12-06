@@ -18,7 +18,7 @@ const actor = {
   }
 };
 const customAliasData = {
-  resources: { pv: { checkbonus: "+2", roll: "1d20" } },
+  resources: { pv: { value: { checkbonus: "+2", roll: "1d20" } } },
   attributes: { agi: { checkbonus: "+1", roll: "1d20+1" } }
 };
 
