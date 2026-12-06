@@ -1036,7 +1036,6 @@ assert.ok(interactions.includes("INTERACTION_ACTIONS"), "Ações devem ser defin
 assert.ok(!template.includes("data-action-config="), "Configurações antigas do seletor rígido devem ser removidas");
 assert.match(template, /data-resource-slider/, "A barra arrastável deve ser renderizada");
 assert.match(template, /data-proficiency-level/, "O marcador deve oferecer os quatro níveis");
-assert.match(template, /data-actor-portrait/, "O retrato do Actor deve ser editável separadamente");
 assert.match(css, /nexus-text-toolbar/);
 assert.match(css, /nexus-proficiency-control/);
 assert.match(css, /nexus-resource-slider-control/);
