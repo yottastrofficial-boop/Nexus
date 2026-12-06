@@ -2062,3 +2062,9 @@ html.nexus-design-system .nexus-sheet .nexus-group-surface {
     min-height: 34px;
   }
 }
+
+html.nexus-design-system .nexus-sheet .nexus-group-surface.is-selected {
+  border-color: var(--nexus-highlight-color, #78b7e8);
+  outline: 1px solid var(--nexus-highlight-color, #78b7e8);
+  outline-offset: 2px;
+}
