@@ -28,6 +28,8 @@ for (const dependency of [
   assert.ok(renderer.includes(dependency), `the Inspector renderer must retain ${dependency}`);
 }
 
+assert.match(renderer, /dataSection = inspector\\.querySelector\\("\\[data-inspector-data\\]"\\);[\\s\\S]*?dataSection\\.hidden = !!selectedGroup/,
+  "component data controls must be hidden when the group Inspector is active");
 assert.ok(renderer.includes("sheet._syncTextToolbar(inspector, one)"),
   "text toolbar synchronization must remain connected to the owning sheet");
 assert.match(renderer, /const selectedGroup = groupsById\.get\(sheet\._selectedGroupId\);[\s\S]*?selectedGroup/,
