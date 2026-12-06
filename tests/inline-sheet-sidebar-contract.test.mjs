@@ -44,7 +44,7 @@ test("Canvas selection, group hierarchy and manual group frames remain independe
   assert.match(sheet, /resolveSheetLayerMoveSelection\(/);
   assert.match(canvas, /resolveGroupFrameRect\(/);
   assert.match(canvas, /setManualGroupFrame\(/);
-  assert.match(canvas, /data-group-resize/);
+  assert.match(legacyStyles, /\.nexus-group-resize-handle/);
   assert.doesNotMatch(listeners, /data-layer-select|data-layer-visibility|data-layer-lock|data-group-parent|data-group-setting/);
   assert.doesNotMatch(template, /nexus-layer-list|nexus-layer-row|data-layer-select|data-layer-visibility|data-layer-lock/);
 });
