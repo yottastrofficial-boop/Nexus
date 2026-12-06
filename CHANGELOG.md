@@ -1,3 +1,12 @@
+## Próxima versão — Molduras de grupo independentes (em desenvolvimento)
+
+- Adiciona alças de redimensionamento à moldura selecionada do grupo, sem alterar posição ou dimensões dos componentes internos.
+- Persiste a geometria manual da moldura com boundsMode = "manual" e os campos x, y, w e h já reconhecidos no modelo.
+- Mantém grupos antigos em modo automático, calculando seus limites pelos membros até que a moldura seja redimensionada explicitamente.
+- Mantém a moldura manual durante o movimento do grupo e considera seus limites no alinhamento e nos limites do Canvas.
+- Adiciona testes unitários, contratos automatizados e cenário Playwright para persistência após reabrir a ficha.
+- Validação real no Foundry VTT 14.360 ainda pendente; esta revisão não deve ser tratada como release validada.
+
 ## 1.0.0.197 — Estabilização das interações do Canvas
 
 - Reestrutura a criação de grupos em uma operação testável e sem mutação parcial do layout; trata corretamente grupos completos, grupos parciais e seleção mista.
