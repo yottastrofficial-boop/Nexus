@@ -58,3 +58,11 @@ test("Canvas browser coverage exercises group, grid, resize, persistence and she
   assert.ok(workspace.includes("await expect(canvases).toHaveCount(2)"));
   assert.ok(workspace.includes("finally"));
 });
+
+
+test("Foundry Canvas harness covers component drag-and-drop", () => {
+  assert.ok(workspace.includes("Canvas: arraste da paleta insere componente"));
+  assert.ok(workspace.includes("new DragEvent(\"dragover\""));
+  assert.ok(workspace.includes("new DragEvent(\"drop\""));
+  assert.ok(workspace.includes("nexus-library-drop-preview"));
+});

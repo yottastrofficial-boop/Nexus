@@ -375,3 +375,5 @@ A ficha delega seleção, grupo, alvo do Inspector e painel ativo a `sheet-inter
 - Componentes pessoais salvos são inseridos no Canvas com posição convertida para coordenadas internas e snap opcional.
 - A janela da ficha permanece fixa em 800 × 836 px; o Canvas mantém dimensões próprias.
 - Ainda não existe adaptador de importação de fontes externas web nem mapeamento automático de conteúdos para propriedades mecânicas do NEXUS. Esse mapeamento depende dos schemas/regras oficiais e de confirmação do usuário.
+
+- As inserções de componentes, grupos salvos e itens da Biblioteca usam uma única gravação e aguardam um único ciclo de renderização, evitando atualizações concorrentes da ficha.

@@ -747,3 +747,5 @@ A versão `1.0.0.107` está publicada na release `v1.0.0.107`, com ZIP confirmad
 - CI, pacote, release, asset ZIP e manifesto estável foram confirmados. Teste visual no Foundry VTT 14 build 360 permanece manual.
 
 
+
+- As inserções de componentes, grupos salvos e itens da Biblioteca usam uma única gravação e aguardam um único ciclo de renderização, evitando atualizações concorrentes da ficha.

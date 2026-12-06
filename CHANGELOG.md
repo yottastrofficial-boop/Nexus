@@ -131,3 +131,5 @@
 
 > Esta versão foi integrada e publicada por autorização explícita do responsável pelo projeto. A aprovação automatizada não deve ser interpretada como validação funcional no cliente Foundry.
 
+
+- As inserções de componentes, grupos salvos e itens da Biblioteca usam uma única gravação e aguardam um único ciclo de renderização, evitando atualizações concorrentes da ficha.
