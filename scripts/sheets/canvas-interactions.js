@@ -7,7 +7,7 @@ import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js"
 import { createGroupSelectionSnapshot, remapGroupSelectionSnapshot } from "../core/group-operations.js";
 import { normalizeNexusComponentDimension } from "../core/component-types.js";
 import { resolveGroupFrameRect, setManualGroupFrame } from "../core/group-frame-geometry.js";
-import { isTargetInsideSheetFloatingUI } from "./sheet-panel-context.js";
+import { isTargetInsideSheetFloatingUI } from "./sheet-layout-navigation-context.js";
 
 /**
  * Canvas gestures, selection visuals, pointer interactions and keyboard controls.
