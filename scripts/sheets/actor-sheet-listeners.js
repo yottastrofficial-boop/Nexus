@@ -679,7 +679,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
     html.find("[data-layer-group]").on("click", event => {
       if(event.target.closest("[data-layer-disclosure]")){
         event.preventDefault();event.stopPropagation();
-        const id=event.currentTarget.dataset.layerGroup, folder=event.currentTarget.closest(".nexus-layer-folder");
+        const id=event.currentTarget.dataset.layerGroup;
         sheet._collapsedLayerGroups??=new Set();
         if(sheet._collapsedLayerGroups.has(id))sheet._collapsedLayerGroups.delete(id);else sheet._collapsedLayerGroups.add(id);
         // Rebuild the flattened tree from the complete collapse-state set.
