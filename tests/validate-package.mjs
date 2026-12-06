@@ -1319,7 +1319,8 @@ for (const panel of ["settings", "style", "component", "layers", "aliases", "beh
 }
 assert.ok(sheetCode.includes("_mountFloatingUI") && sheetCode.includes("NexusPanelWindow"), "Painéis devem manter a infraestrutura de janelas flutuantes independentes");
 // A navegação de ferramentas e a navegação de páginas permanecem independentes no portal externo.
-assert.match(sheet, /portal\.className = "nexus-floating-ui"[\s\S]*?document\.body\.appendChild\(portal\)/, "O portal flutuante deve permanecer fora da janela principal");
+assert.match(sheet, /portal\.className = SHEET_CANVAS_ONLY_MODE \? "nexus-floating-ui is-canvas-only" : "nexus-floating-ui"[\s\S]*?document\.body\.appendChild\(portal\)/, "O portal flutuante deve permanecer fora da janela principal, inclusive no modo Canvas-only");
+assert.match(sheet, /const SHEET_CANVAS_ONLY_MODE = true/, "A apresentação Canvas-only deve permanecer explicitamente controlada por uma flag temporária");
 assert.doesNotMatch(sheet, /class="nexus-floating-left"|const left = portal\.querySelector/, "O portal não deve recriar a implementação antiga da barra esquerda");
 assert.match(sheet, /class="nexus-floating-tools"/, "A nova navegação de ferramentas deve existir em uma estrutura independente");
 assert.match(sheet, /SHEET_TOOL_NAVIGATION/, "A navegação deve usar metadados separados dos painéis");
