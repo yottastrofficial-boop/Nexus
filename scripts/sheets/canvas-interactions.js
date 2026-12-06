@@ -139,9 +139,12 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       for (const component of elements()) {
         const id = String(component.dataset.id), ownerId = hierarchy.componentOwner.get(id);
         const ownerMembers = ownerId ? hierarchy.descendants.get(String(ownerId)) ?? [] : [];
+        const selectedGroupMembers = selectedGroupId ? hierarchy.descendants.get(selectedGroupId) ?? [] : [];
+        const isInspectingGroup = !!selectedGroupId && selectedGroupMembers.includes(id);
         const related = selectedGroupId
-          ? (hierarchy.descendants.get(selectedGroupId) ?? []).includes(id) && !selectedIds.has(id)
+          ? selectedGroupMembers.includes(id) && !selectedIds.has(id)
           : ownerMembers.some(memberId => selectedIds.has(String(memberId))) && !selectedIds.has(id);
+        component.classList.toggle("is-group-inspecting", isInspectingGroup);
         component.classList.toggle("is-group-related", related);
       }
       for (const surface of groupSurfacesById.values()) {
