@@ -75,3 +75,10 @@ assert.match(addGroupMethod, /Math\.max\(70, Number\(item\.w\)/,
   "Saved group insertion must respect the component minimum width");
 assert.match(actorSheet, /copy\.frame = \{ \.\.\.copy\.frame, x: Number\(copy\.frame\.x\) - left, y: Number\(copy\.frame\.y\) - top \}/,
   "Saving a group to the Library must store frame coordinates relative to its members");
+
+assert.match(interactions, /disabled: !groupOperations\.canGroup/,
+  "The context menu must disable grouping when the selection is already one complete group");
+assert.match(interactions, /groupOperations\.canUngroup/,
+  "The context menu must enable ungrouping for complete nested group selections");
+assert.match(actorSheet, /this\._selectedGroupId = duplicatedRoots\.length === 1 \? duplicatedRoots\[0\]\.id : null/,
+  "Duplicating multiple group roots must not select one root as if it were the only group");

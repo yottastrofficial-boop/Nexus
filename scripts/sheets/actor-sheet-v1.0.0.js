@@ -2152,9 +2152,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
     layout.groups.push(...duplicatedGroups);
     await this._writeLayouts(layouts, active);
     this._selectedIds = new Set(copies.map(component => component.id));
-    const selectedSourceGroup = String(this._selectedGroupId ?? "");
     const duplicatedRoots = duplicatedGroups.filter(group => !group.parentGroupId);
-    this._selectedGroupId = groupIdMap.get(selectedSourceGroup) ?? (duplicatedRoots.length === 1 ? duplicatedRoots[0].id : null);
+    this._selectedGroupId = duplicatedRoots.length === 1 ? duplicatedRoots[0].id : null;
     this._currentLayout = layout;
     this.render({ force: true });
   }
