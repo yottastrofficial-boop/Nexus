@@ -175,7 +175,8 @@ O teste `tests/actor-sheet-context.test.mjs` cobre valores escalares e compostos
 - [x] Dependências explícitas, sem novo serviço ou registry.
 - [x] Testes unitários dos resultados e da ausência de mutação.
 - [ ] Revisar as projeções de grupos/camadas e componentes antes de novas extrações.
-- [ ] CI completa e build do pacote Foundry.
+- [x] CI completa: 107/107 arquivos JavaScript com sintaxe válida e 105/105 arquivos de teste aprovados.
+- [x] Build do ZIP Foundry concluído e arquivo validado com `unzip -t`; artifact `nexus-1.0.0.191` anexado à execução 47590649849.
 - [ ] Validação manual da ficha no Foundry VTT 14.360.
 
 Esta é a primeira fatia da Fase 3, não a conclusão integral da preparação de dados e renderização. O manifesto estável e a versão publicada permanecem inalterados até o pacote candidato passar pelos gates do projeto.
