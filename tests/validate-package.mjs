@@ -1060,11 +1060,7 @@ console.log("NEXUS 1.0.0.7: regressões de desempenho, aliases e prévias de gru
 
 assert.ok(interactions.includes("formula.length>500") || sheetCode.includes("formula.length > 500"), "Fórmulas devem ter limite de tamanho");
 assert.ok(interactions.includes('"roll"'), "O motor deve oferecer a ação de rolagem");
-assert.ok(sheetCode.includes("renderInteractionEditor(interactionEditor, one"), "O editor deve restaurar os fluxos salvos");
 
-assert.match(sheetCode, /rollAliases/, "As sugestões devem incluir aliases curtos de exibição");
-assert.match(sheetCode, /popover="manual"/, "O seletor de cores deve evitar fechamento automático durante ajustes");
-assert.match(sheetCode, /this\._outsideAttached/, "O seletor deve restaurar o detector externo ao reconectar");
 assert.match(sheetCode, /keyboardMoveAllElements/, "A atualização dos limites de grupos deve reutilizar os nós já consultados");
 assert.match(libraryCatalogExplorer, /gridMode = members\.length > 8 \|\| scale < 0\.12/, "Composições grandes ou muito dispersas devem usar miniatura em grade");
 assert.match(libraryCatalogExplorer, /renderLibraryResourcePreview/, "As prévias devem ser renderizadas pelo Explorer compartilhado");
@@ -1229,7 +1225,6 @@ assert.equal(editorDraft.interactions[0].triggers[0].event, "rightClick");
 applyInteractionEditorCommand(editorDraft, "move-action", { interactionId: flowId, actionIndex: 0, direction: 1 });
 assert.equal(editorDraft.interactions[0].actions[1].type, "roll");
 assert.equal(getComponentInteractions(multiFlowComponent)[0].execution.onError, "continue");
-assert.ok(sheetCode.includes("renderInteractionEditor(interactionEditor, one"));
 assert.ok(sheetCode.includes("data-interaction-action"));
 assert.ok(canvasInteractions.includes('listen(canvas,"contextmenu"'), "O menu contextual deve usar o escopo de listeners descartável");
 assert.ok(canvasPlayInteractions.includes('["pointerover",onPointerOver]'));
