@@ -5,26 +5,18 @@ import { createLibraryDefinition, createLibraryComponentInstance, applyLibraryLa
 import { readNexusLibraryCollection, writeNexusLibraryCollection } from "../core/library-store.js";
 import { DEFAULT_LAYOUT, THEME_TOKENS, THEME_PALETTES, applyScopedTheme } from "../core/theme.js";
 import { DESIGN_THEME_CHOICES } from "../core/design-constants.js";
-import { NexusPanelWindow } from "./panel-window.js";
 import { createSheetInteractionState } from "./sheet-interaction-state.js";
-import { normalizeSheetSelection, resolveSheetFocusTarget, resolveSheetGroupTarget, expandSheetLayerSelectionToOwningGroups, resolveSheetLayerMoveSelection, reorderSheetLayerComponents } from "./sheet-focus-controller.js";
-import { renderSheetInspector } from "./sheet-inspector-renderer.js";
+import { normalizeSheetSelection, resolveSheetGroupTarget, expandSheetLayerSelectionToOwningGroups, resolveSheetLayerMoveSelection, reorderSheetLayerComponents } from "./sheet-focus-controller.js";
 import { buildActorSheetAliasViewModels, buildActorSheetNativePropertyViewModels, buildActorSheetCanvasViewModels, buildActorSheetComponentBasePresentation, buildActorSheetComponentVisualPresentation } from "./actor-sheet-context.js";
-import { SHEET_TOOL_PANEL_KEYS, SHEET_TOOL_PANEL_TITLES, SHEET_TOOL_PANEL_SIZES } from "./sheet-tool-registry.js";
-import { SHEET_TOOL_NAVIGATION } from "./sheet-tool-navigation.js";
 
-// Temporary presentation mode: keep the active Canvas visible without exposing editor navigation.
-const SHEET_CANVAS_ONLY_MODE = true;
 import { createSheetRenderLifecycle } from "./sheet-render-lifecycle.js";
 import { installCanvasFit } from "./canvas-fit.js";
 import { buildPropertyPickerCatalog } from "../core/property-catalog.js";
-import { renderPropertyPicker } from "./property-picker-view.js";
 import { activateActorSheetListeners } from "./actor-sheet-listeners.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { createActorPropertyService } from "../core/actor-property-service.js";
 import { DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isImageSource, isVideoSource, isAudioSource, isUsableTokenSource, isSafeLink, updateSheetResourcePreview } from "./actor-sheet-media.js";
 import { activateCanvasViewport } from "./canvas-viewport.js";
-import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
@@ -454,14 +446,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
   render(options = {}) {
     const scrollSelectors = [
-      ".window-content", ".application-content", ".nexus-native-panel-content",
-      ".nexus-tool-panel", ".nexus-appearance-drawer", ".nexus-settings-drawer",
-      ".nexus-behavior-editor", ".nexus-interaction-editor",
-      ".nexus-property-presentation-editor", ".nexus-canvas-scroll",
-      ".nexus-library-grid",
-      ".nexus-layer-list", ".nexus-component-inspector", ".nexus-inspector-tab-panel",
-      ".nexus-library-panel", ".nexus-library-section-panel:not([hidden])",
-      ".nexus-library-details", ".nexus-library-assets", ".nexus-library-flow-grid"
+      ".window-content", ".application-content", ".nexus-canvas-scroll",
+      ".nexus-library-grid", ".nexus-library-panel",
+      ".nexus-library-section-panel:not([hidden])", ".nexus-library-details",
+      ".nexus-library-assets", ".nexus-library-flow-grid"
     ];
     const captureScrollState = owner => {
       const saved = [], seen = new Set();
@@ -996,9 +984,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     renderCanvasGroups(this, form);
     this._bindComponentQuickEdit(form);
-    if (this._pendingAliasScrollTop !== undefined) {
-      const top = this._pendingAliasScrollTop; this._pendingAliasScrollTop = undefined;
-    }
     this._renderRichMedia(form);
     this._refreshBoundComponents();
     this._activateCanvas($(form));
@@ -3256,475 +3241,64 @@ export class NexusActorSheet extends NexusActorSheetBase {
     sheetRoot?.querySelectorAll?.(".nexus-group-surface").forEach(surface => {
       surface.classList.toggle("is-selected", selectedGroupIds.has(surface.dataset.groupId));
     });
-    const layerRoots = [
-      html?.[0],
-      this.element
-    ].filter(Boolean);
-    for (const layerRoot of new Set(layerRoots)) {
-      layerRoot.querySelectorAll?.("[data-layer-select]").forEach(el => el.classList.toggle("active", this._selectedIds.has(el.dataset.layerSelect)));
-      layerRoot.querySelectorAll?.("[data-layer-group]").forEach(el => {
-        const group = groupsById.get(el.dataset.layerGroup);
-        const descendantIds = this._groupHierarchy?.descendants.get(String(group?.id)) ?? group?.componentIds ?? [];
-        el.classList.toggle("active", isSheetLayerGroupSelected({
-          groupId: group?.id,
-          selectedGroupId: this._selectedGroupId,
-          descendantIds,
-          selectedIds: this._selectedIds
-        }));
-      });
-    }
-    for (const root of [
-      this._nexusPanelWindows?.get("layers")?.panel,
-      this._nexusFloatingPanels?.get("layers"),
-      this.element
-    ]) root?.querySelector?.(".nexus-layer-commands")?._refreshDestinations?.();
-    renderSheetInspector(this, {
-      html,
-      sheetRoot,
-      components,
-      groups,
-      groupsById,
-      hierarchy,
-      resolveSheetFocusTarget,
-      renderInteractionEditor,
-      getInteractionLibrary,
-      renderPropertyPresentationEditor,
-      COMPONENTS,
-      NEXUS_ATTRIBUTES,
-      getNexusRollAliasCandidates,
-      NEXUS_RULEBOOK_PROPERTY_DEFINITIONS,
-      resolveNexusBinding,
-      resolveAliasPath,
-      getCustomAliasData,
-      getPath,
-      getResourceValuePaths,
-      clamp,
-      isVideoSource,
-      isAudioSource,
-      isImageSource,
-      getTokenImageSource,
-      validateGroupParent
-    });
   }
   _selectAll(html) { this._setSelection(html, [...html[0].querySelectorAll(".nexus-component:not([hidden])")].map(el => el.dataset.id)); }
-  _mountFloatingUI(html) {
-    const root = html[0];
-    this._nexusFloatingCleanup?.({ preserveWindows: true });
-    const floatingGeneration = (this._nexusFloatingGeneration ?? 0) + 1;
-    this._nexusFloatingGeneration = floatingGeneration;
+  _mountLayoutNavigation(html) {
+    const root = html?.[0]; if (!root) return;
+    this._nexusLayoutNavigationCleanup?.();
     const app = root.closest(".application, .window-app, .app") || root;
-    document.querySelector(`[data-nexus-floating-for="${this.id}"]`)?.remove();
-    const sourceDrawer = root.querySelector(".nexus-appearance-drawer");
     const tabs = root.querySelector(".nexus-layout-tabs");
-    const panelKeys = SHEET_TOOL_PANEL_KEYS;
-    const panelTitles = SHEET_TOOL_PANEL_TITLES;
-    const panelSizes = SHEET_TOOL_PANEL_SIZES;
-    const toolMarkup = SHEET_CANVAS_ONLY_MODE ? "" : SHEET_TOOL_NAVIGATION.map(item => `<button type="button" class="nexus-floating-tool" data-floating-tool="${item.key}" ${item.panelKey ? `data-sheet-tool-panel="${item.panelKey}"` : "data-sheet-tool-library"} title="${item.title}" aria-label="${item.title}"><i class="${item.icon}" aria-hidden="true"></i><span class="nexus-floating-tool-label">${item.label}</span></button>`).join("");
-    this._openAppearancePanels ??= new Set();
-    this._nexusPanelWindows ??= new Map();
-    this._nexusPanelOpenPromises ??= new Map();
-
+    document.querySelector(`[data-nexus-floating-for="${this.id}"]`)?.remove();
     const portal = document.createElement("div");
-    portal.className = SHEET_CANVAS_ONLY_MODE ? "nexus-floating-ui is-canvas-only" : "nexus-floating-ui";
-    if (SHEET_CANVAS_ONLY_MODE) portal.setAttribute("aria-hidden", "true");
-    portal.dataset.nexusFloatingFor = this.id;
+    portal.className = "nexus-floating-ui"; portal.dataset.nexusFloatingFor = this.id;
     applyScopedTheme(portal, this._currentLayout ?? DEFAULT_LAYOUT);
-    portal.innerHTML = `
-      <div class="nexus-floating-tools" aria-label="Ferramentas de edição" hidden>${toolMarkup}</div>
-      <div class="nexus-floating-right" aria-label="Navegação de páginas">
-        <div class="nexus-floating-library"></div>
-        <div class="nexus-floating-tabs"></div>
-        ${SHEET_CANVAS_ONLY_MODE ? "" : `<button type="button" class="nexus-floating-add" data-floating-new-layout title="Adicionar página" aria-label="Adicionar página">＋</button>`}
-      </div>`;
+    portal.innerHTML = `<div class="nexus-floating-right" aria-label="Navegação de páginas"><div class="nexus-floating-library"></div><div class="nexus-floating-tabs"></div><button type="button" class="nexus-floating-add" data-floating-new-layout title="Adicionar página" aria-label="Adicionar página">＋</button></div>`;
     document.body.appendChild(portal);
-    this._nexusFloatingPortal = portal;
-
-    const panels = new Map();
-    for (const key of panelKeys) {
-      const panel = sourceDrawer?.querySelector(`[data-tool-panel="${key}"]`);
-      if (!panel) continue;
-      panel.hidden = false;
-      panel.classList.add("nexus-native-panel-content");
-      panels.set(key, panel);
-    }
-    // Each tool keeps its own DOM root and ApplicationV2 window.
-    // Retain the roots while closed so selection updates never depend on the sheet DOM.
-    this._nexusFloatingPanels = panels;
-    const settingsPanel = panels.get("settings");
-    settingsPanel?.querySelectorAll("[data-settings-section]").forEach(button => button.addEventListener("click", () => {
-      const key = button.dataset.settingsSection;
-      settingsPanel.querySelectorAll("[data-settings-section]").forEach(item => item.classList.toggle("active", item === button));
-      settingsPanel.querySelectorAll("[data-settings-panel]").forEach(section => {
-        const active = section.dataset.settingsPanel === key;
-        section.hidden = !active;
-        section.classList.toggle("active", active);
-      });
-    }));
-    sourceDrawer?.remove();
     const floatingTabs = portal.querySelector(".nexus-floating-tabs");
     if (tabs) floatingTabs?.append(tabs);
     root.querySelector(".nexus-layout-tabs-source")?.remove();
+    root.querySelector(".nexus-workspace")?.classList.add("nexus-workspace-clean");
     let pendingLayoutClick = null;
-    floatingTabs?.addEventListener("click", async event => {
+    floatingTabs?.addEventListener("click", event => {
       const tab = event.target.closest(".nexus-layout-tab");
       if (!tab || !floatingTabs.contains(tab)) return;
       if (pendingLayoutClick) clearTimeout(pendingLayoutClick);
       if (event.detail > 1) return;
-      pendingLayoutClick = setTimeout(() => {
-        pendingLayoutClick = null;
-        this._switchLayout(tab.dataset.layoutId);
-      }, 180);
+      pendingLayoutClick = setTimeout(() => { pendingLayoutClick = null; this._switchLayout(tab.dataset.layoutId); }, 180);
     });
     floatingTabs?.addEventListener("dblclick", event => {
       const tab = event.target.closest(".nexus-layout-tab");
       if (!tab || !floatingTabs.contains(tab)) return;
       if (pendingLayoutClick) clearTimeout(pendingLayoutClick);
-      pendingLayoutClick = null;
-      event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
+      pendingLayoutClick = null; event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation();
       this._editLayoutTab(tab.dataset.layoutId);
     }, true);
-    root.querySelector(".nexus-panel-source")?.remove();
-    root.querySelector(".nexus-workspace")?.classList.add("nexus-workspace-clean");
-
-    const tools = portal.querySelector(".nexus-floating-tools");
     const right = portal.querySelector(".nexus-floating-right");
-    const setActivePanel = key => {
-      const activeKey = key && this._nexusPanelWindows.has(key) ? key : null;
-      this._activePanelWindowKey = activeKey;
-      this._interactionState?.setActivePanel(activeKey);
-      this._openFloatingPanel = requestPanel;
-      for (const [panelKey, instance] of this._nexusPanelWindows) {
-        instance.element?.classList.toggle("nexus-window-active", panelKey === activeKey);
-      }
-      tools.querySelectorAll("[data-sheet-tool-panel]").forEach(button => {
-        button.classList.toggle("active", button.dataset.sheetToolPanel === activeKey);
-      });
+    const positionNavigation = () => {
+      if (!app.isConnected || !portal.isConnected) return;
+      const bounds = app.getBoundingClientRect();
+      this._appearanceRailOffsets ??= {};
+      this._appearanceRailOffsets.right ??= { x: 9, y: 72 };
+      const offset = this._appearanceRailOffsets.right;
+      const left = clamp(bounds.right + offset.x, 4, Math.max(4, window.innerWidth - 38));
+      const top = clamp(bounds.top + offset.y, 8, Math.max(8, window.innerHeight - 100));
+      Object.assign(right.style, { position: "fixed", left: `${left}px`, top: `${top}px`, maxHeight: `${Math.max(160, window.innerHeight - top - 12)}px` });
+      const add = portal.querySelector("[data-floating-new-layout]");
+      if (add) add.hidden = root.dataset.mode !== "appearance";
     };
-    const setMode = () => {
-      if (this._mode) root.dataset.mode = this._mode;
-      const appearance = root.dataset.mode === "appearance";
-      if (SHEET_CANVAS_ONLY_MODE) {
-        tools.hidden = true;
-        right.hidden = true;
-        root.classList.remove("nexus-has-workspace-toolbar");
-
-        // O Inspetor de Propriedades é o único painel essencial nesta etapa.
-        // Ele permanece aberto no modo de aparência; os painéis administrativos
-        // continuam indisponíveis e são fechados sem descartar o estado do Inspetor.
-        for (const [key, instance] of [...this._nexusPanelWindows]) {
-          if (appearance && key === "component") continue;
-          this._openAppearancePanels.delete(key);
-          instance.close();
-        }
-        for (const key of [...this._openAppearancePanels]) {
-          if (!appearance || key !== "component") this._openAppearancePanels.delete(key);
-        }
-        const inspectorWindow = appearance ? this._nexusPanelWindows.get("component") : null;
-        setActivePanel(inspectorWindow ? "component" : null);
-        return;
-      }
-      tools.hidden = !appearance;
-      root.classList.toggle("nexus-has-workspace-toolbar", appearance);
-      const addLayoutButton = portal.querySelector(".nexus-floating-add");
-      if (addLayoutButton) addLayoutButton.hidden = !appearance;
-      if (!appearance) {
-        setActivePanel(null);
-        for (const [key, instance] of [...this._nexusPanelWindows]) {
-          this._openAppearancePanels.delete(key);
-          instance.close();
-        }
-        this._nexusPanelWindows.clear();
-      }
-    };
-
-    const syncFloatingUiFocus = (focused = false) => {
-      if (!portal.isConnected) return;
-      const parsedSheetZ = Number.parseInt(app.style.zIndex || getComputedStyle(app).zIndex, 10);
-      const activePanel = this._activePanelWindowKey
-        ? this._nexusPanelWindows.get(this._activePanelWindowKey)
-        : null;
-      const parsedPanelZ = activePanel?.element?.isConnected
-        ? Number.parseInt(activePanel.element.style.zIndex || getComputedStyle(activePanel.element).zIndex, 10)
-        : null;
-      // Somente a janela realmente ativa influencia a camada dos controles flutuantes.
-      const { railZ, activePanelZIndex } = resolveNexusFloatingLayer({
-        sheetZIndex: Number.isFinite(parsedSheetZ) ? parsedSheetZ : 100,
-        sheetFocused: focused && !activePanel,
-        activePanelZIndex: Number.isFinite(parsedPanelZ) ? parsedPanelZ : null
-      });
-      portal.style.setProperty("z-index", String(railZ), "important");
-      portal.classList.toggle("is-sheet-focused", focused && activePanelZIndex === null);
-    };
-    const positionFloatingControls = () => {
-      if (SHEET_CANVAS_ONLY_MODE || !app.isConnected || !portal.isConnected) return;
-      const r = app.getBoundingClientRect();
-      const toolbarWidth = Math.min(tools.scrollWidth || 320, Math.max(120, window.innerWidth - 16));
-      const toolbarLeft = clamp(r.left + ((r.width - toolbarWidth) / 2), 8, Math.max(8, window.innerWidth - toolbarWidth - 8));
-      const toolbarTop = clamp(r.top + 42, 8, Math.max(8, window.innerHeight - 56));
-      this._floatingControlOffsets ??= {};
-      this._floatingControlOffsets.right ??= { x: 9, y: 72 };
-      const ro = this._floatingControlOffsets.right;
-      const railWidth = 34;
-      const rx = clamp(r.right + ro.x, 4, Math.max(4, window.innerWidth - railWidth - 4));
-      const ry = clamp(r.top + ro.y, 8, Math.max(8, window.innerHeight - 100));
-      Object.assign(tools.style, {
-        position: "fixed",
-        left: `${toolbarLeft}px`,
-        top: `${toolbarTop}px`,
-        maxWidth: `calc(100vw - 16px)`
-      });
-      Object.assign(right.style, { position: "fixed", left: `${rx}px`, top: `${ry}px`, maxHeight: `${Math.max(160, window.innerHeight - ry - 12)}px` });
-    };
-    const onDocumentPointerDown = event => {
-      const target = event.target;
-      const panelElement = target?.closest?.(".nexus-panel-window");
-      if (panelElement) {
-        const panelKey = [...this._nexusPanelWindows].find(([, instance]) => instance.element === panelElement)?.[0] ?? null;
-        setActivePanel(panelKey);
-        syncFloatingUiFocus(false);
-        return;
-      }
-      const sheetWasFocused = app.contains(target) || tools?.contains(target) || right?.contains(target);
-      setActivePanel(null);
-      if (sheetWasFocused) {
-        syncFloatingUiFocus(true);
-        positionFloatingControls();
-      } else {
-        // A janela clicada fora do NEXUS deve continuar sob controle do Foundry.
-        syncFloatingUiFocus(false);
-      }
-    };
-    document.addEventListener("pointerdown", onDocumentPointerDown, true);
-    const onDocumentFocusIn = event => {
-      const panelElement = event.target?.closest?.(".nexus-panel-window");
-      if (panelElement) {
-        const panelKey = [...this._nexusPanelWindows].find(([, instance]) => instance.element === panelElement)?.[0] ?? null;
-        setActivePanel(panelKey);
-        syncFloatingUiFocus(false);
-      } else if (app.contains(event.target) || tools?.contains(event.target) || right?.contains(event.target)) {
-        setActivePanel(null);
-        syncFloatingUiFocus(true);
-      }
-    };
-    document.addEventListener("focusin", onDocumentFocusIn, true);
-
-    const focusPanelWindow = instance => {
-      if (!instance?.rendered || !instance.element) return;
-      instance.bringToFront?.();
-      setActivePanel(instance.panelKey);
-      const element = instance.element;
-      element.setAttribute("tabindex", "-1");
-      // ApplicationV2 gerencia a pilha de janelas. Não calculamos um z-index
-      // global próprio, pois isso fazia painéis do NEXUS sobreporem aplicações
-      // alheias à interação atual.
-      requestAnimationFrame(() => {
-        if (!element.isConnected) return;
-        element.focus({ preventScroll: true });
-        element.dispatchEvent(new Event("nexus:activate", { bubbles: true }));
-        setActivePanel(instance.panelKey);
-      });
-    };
-
-    const openPanel = async (key, { focus = true } = {}) => {
-      if (SHEET_CANVAS_ONLY_MODE && key !== "component") return null;
-      const panelKey = key;
-      const panel = panels.get(panelKey);
-      if (!panel) return;
-      const current = this._nexusPanelWindows.get(panelKey);
-      const pendingOpen = this._nexusPanelOpenPromises.get(panelKey);
-      if (current) {
-        current.setPanel(panel);
-        if (pendingOpen) await pendingOpen;
-        if (this._nexusPanelWindows.get(panelKey) !== current) return null;
-        if (current.rendered && focus) {
-          focusPanelWindow(current);
-          syncFloatingUiFocus(false);
-        }
-        return current;
-      }
-      // A previous instance may still be completing its close/render cycle.
-      // Wait for that generation before creating another window with the same key.
-      if (pendingOpen) {
-        await pendingOpen;
-        return openPanel(key, { focus });
-      }
-      const [width, height] = panelSizes[panelKey] ?? [400, 600];
-      const editorPanelKeys = ["component", "layers", "behavior"];
-      let left;
-      let top;
-      let editorSlot = null;
-      if (editorPanelKeys.includes(panelKey)) {
-        const occupiedSlots = new Set([...this._nexusPanelWindows.values()]
-          .map(item => item._nexusPanelSlot)
-          .filter(Number.isInteger));
-        editorSlot = [0, 1, 2].find(slot => !occupiedSlots.has(slot)) ?? 0;
-        const gap = 16;
-        const groupWidth = width * editorPanelKeys.length + gap * (editorPanelKeys.length - 1);
-        const fitsRow = groupWidth + 16 <= window.innerWidth;
-        const startLeft = fitsRow ? Math.round((window.innerWidth - groupWidth) / 2) : 8;
-        left = fitsRow
-          ? startLeft + editorSlot * (width + gap)
-          : Math.min(startLeft + editorSlot * 28, Math.max(8, window.innerWidth - width - 8));
-        top = Math.max(8, Math.round((window.innerHeight - height) / 2));
-      } else {
-        const offset = this._nexusPanelWindows.size * 28;
-        left = Math.min(Math.max(8, Math.round((window.innerWidth - width) / 2 + offset)), Math.max(8, window.innerWidth - width - 8));
-        top = Math.min(Math.max(8, Math.round((window.innerHeight - height) / 2 + offset)), Math.max(8, window.innerHeight - height - 8));
-      }
-      const instance = new NexusPanelWindow({
-        sheet: this, key: panelKey, panel, title: panelTitles[panelKey], width, height, left, top
-      });
-      if (editorSlot !== null) instance._nexusPanelSlot = editorSlot;
-      this._nexusPanelWindows.set(panelKey, instance);
-      this._openAppearancePanels.add(panelKey);
-      let opening;
-      opening = instance.render({ force: true }).then(() => {
-        if (this._nexusPanelWindows.get(panelKey) !== instance) {
-          instance.close();
-          return null;
-        }
-        if (floatingGeneration !== this._nexusFloatingGeneration || !portal.isConnected) {
-          // A newer sheet render now owns this still-open panel; preserve it.
-          applyScopedTheme(instance.element, this._currentLayout ?? DEFAULT_LAYOUT, { colors: true, windowTokens: true });
-          return instance;
-        }
-        applyScopedTheme(instance.element, this._currentLayout ?? DEFAULT_LAYOUT, { colors: true, windowTokens: true });
-        // A janela só passa a existir agora: reaplica a seleção atual para que o painel nunca abra vazio.
-        if (["component", "layers", "behavior"].includes(panelKey)) this._setSelection($(this.element), [...(this._selectedIds ?? [])], { groupId: this._selectedGroupId });
-        if (focus) {
-          focusPanelWindow(instance);
-          syncFloatingUiFocus(false);
-        }
-        return instance;
-      }).catch(error => {
-        console.error(`NEXUS | Falha ao abrir janela ${panelKey}`, error);
-        this._onPanelWindowClosed(panelKey, instance);
-        return null;
-      }).finally(() => {
-        if (this._nexusPanelOpenPromises.get(panelKey) === opening) {
-          this._nexusPanelOpenPromises.delete(panelKey);
-        }
-      });
-      this._nexusPanelOpenPromises.set(panelKey, opening);
-      return opening;
-    };
-
-    const requestPanel = async key => {
-      if (SHEET_CANVAS_ONLY_MODE && key !== "component") return null;
-      const panelKey = key;
-      if (root.dataset.mode !== "appearance") {
-        this._openAppearancePanels.add(panelKey);
-        await this._setMode("appearance");
-        return;
-      }
-      syncFloatingUiFocus(true);
-      const instance = this._nexusPanelWindows.get(panelKey);
-      if (instance?.rendered) {
-        focusPanelWindow(instance);
-        syncFloatingUiFocus(false);
-      } else await openPanel(panelKey);
-    };
-    tools.querySelectorAll("[data-floating-tool]").forEach(button => button.addEventListener("click", async () => {
-      if (button.hasAttribute("data-sheet-tool-library")) {
-        const openLibrary = this._openUniversalLibrary;
-        if (typeof openLibrary !== "function") {
-          ui.notifications?.warn?.("A Biblioteca Universal ainda não está disponível.");
-          return;
-        }
-        try {
-          await openLibrary.call(this);
-        } catch (error) {
-          console.error("NEXUS | Falha ao abrir a Biblioteca Universal.", error);
-          ui.notifications?.error?.("Não foi possível abrir a Biblioteca Universal.");
-        }
-        return;
-      }
-      requestPanel(button.dataset.sheetToolPanel);
-    }));
-    root.querySelectorAll("[data-editor-open-panel]").forEach(button => button.addEventListener("click", () => {
-      requestPanel(button.dataset.editorOpenPanel);
-    }));
-    root.querySelectorAll("[data-editor-mode]").forEach(button => button.addEventListener("click", () => {
-      this._setMode(button.dataset.editorMode);
-    }));
-    root.querySelectorAll("[data-editor-insert]").forEach(button => button.addEventListener("click", async () => {
-      const type = button.dataset.editorInsert;
-      if (root.dataset.mode !== "appearance") await this._setMode("appearance");
-      await this._addComponent(type);
-      root.querySelectorAll("[data-editor-insert]").forEach(item => item.classList.toggle("is-active", item === button));
-    }));
-    root.querySelector("[data-editor-fit]")?.addEventListener("click", () => {
-      const scroller = root.querySelector(".nexus-canvas-scroll");
-      if (!scroller) return;
-      scroller.scrollTo({ left: Math.max(0, (scroller.scrollWidth - scroller.clientWidth) / 2), top: Math.max(0, (scroller.scrollHeight - scroller.clientHeight) / 2), behavior: "smooth" });
-    });
     portal.querySelector("[data-floating-new-layout]")?.addEventListener("click", () => this._newLayout());
-    setMode();
-    positionFloatingControls();
-    if (root.dataset.mode === "appearance") syncFloatingUiFocus(true);
-    requestAnimationFrame(() => { setMode(); positionFloatingControls(); });
-    const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(positionFloatingControls) : null;
+    positionNavigation(); requestAnimationFrame(positionNavigation);
+    const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(positionNavigation) : null;
     resizeObserver?.observe(app);
-    const moveObserver = typeof MutationObserver !== "undefined" ? new MutationObserver(positionFloatingControls) : null;
+    const moveObserver = typeof MutationObserver !== "undefined" ? new MutationObserver(positionNavigation) : null;
     moveObserver?.observe(app, { attributes: true, attributeFilter: ["style", "class"] });
-    window.addEventListener("resize", positionFloatingControls);
-    window.addEventListener("scroll", positionFloatingControls, true);
-
-    this._nexusFloatingCleanup = ({ preserveWindows = true } = {}) => {
-      if (this._nexusFloatingGeneration === floatingGeneration) this._nexusFloatingGeneration += 1;
-      if (pendingLayoutClick) clearTimeout(pendingLayoutClick);
-      pendingLayoutClick = null;
+    window.addEventListener("resize", positionNavigation); window.addEventListener("scroll", positionNavigation, true);
+    this._nexusLayoutNavigationCleanup = () => {
+      if (pendingLayoutClick) clearTimeout(pendingLayoutClick); pendingLayoutClick = null;
       resizeObserver?.disconnect(); moveObserver?.disconnect();
-      window.removeEventListener("resize", positionFloatingControls);
-      window.removeEventListener("scroll", positionFloatingControls, true);
-      document.removeEventListener("pointerdown", onDocumentPointerDown, true);
-      document.removeEventListener("focusin", onDocumentFocusIn, true);
-      if (!preserveWindows) {
-        for (const instance of this._nexusPanelWindows.values()) instance.close();
-        this._nexusPanelWindows.clear();
-      }
-      if (this._nexusFloatingPanels === panels) this._nexusFloatingPanels = null;
-      if (this._nexusFloatingPortal === portal) this._nexusFloatingPortal = null;
-      portal.remove();
+      window.removeEventListener("resize", positionNavigation); window.removeEventListener("scroll", positionNavigation, true);
+      portal.remove(); this._nexusLayoutNavigationCleanup = null;
     };
-
-    // Reassocia os novos painéis renderizados às janelas existentes sem focá-las.
-    for (const key of [...this._openAppearancePanels]) openPanel(key, { focus: false });
-    // Actor updates can rerender the sheet while a floating panel is being
-    // edited. Restore the panel's stacking order without stealing input focus.
-    const activePanelKey = this._activePanelWindowKey;
-    if (activePanelKey) requestAnimationFrame(() => {
-      const activePanel = this._nexusPanelWindows.get(activePanelKey);
-      if (!portal.isConnected || !activePanel?.rendered) return;
-      activePanel.bringToFront?.();
-      setActivePanel(activePanelKey);
-    });
-    if (this._pendingLibraryViewport) {
-      const viewport = this._pendingLibraryViewport;
-      requestAnimationFrame(() => requestAnimationFrame(() => this._restoreLibraryViewport(viewport)));
-    }
-  }
-
-  _onPanelWindowClosed(key, instance) {
-    const panelKey = key;
-    const ownsPanel = this._nexusPanelWindows?.get(panelKey) === instance;
-    if (ownsPanel) {
-      this._nexusPanelWindows.delete(panelKey);
-      this._openAppearancePanels?.delete(panelKey);
-    }
-    if (ownsPanel && this._activePanelWindowKey === panelKey) {
-      this._activePanelWindowKey = null;
-      this._interactionState?.setActivePanel(null);
-      this._nexusFloatingPortal?.querySelectorAll("[data-sheet-tool-panel]")?.forEach(button => {
-        button.classList.remove("active");
-      });
-    }
-    const editorPanelsStillOpen = ["component", "layers", "behavior"]
-      .some(editorKey => this._nexusPanelWindows?.has(editorKey));
-    if (ownsPanel && ["component", "layers", "behavior"].includes(panelKey) && !editorPanelsStillOpen && this.element?.isConnected) {
-      this._componentEditorTargetId = null;
-      this._setSelection?.($(this.element), []);
-    }
   }
 
   async _preClose(options) {
@@ -3742,9 +3316,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._nexusPlayCleanup?.(); this._nexusPlayCleanup = null;
     this._nexusViewportCleanup?.(); this._nexusViewportCleanup = null;
     this._nexusGroupObserverCleanup?.(); this._nexusGroupObserverCleanup = null;
-    this._nexusInspectorKeyCleanup?.();
-    this._nexusInteractionActionController?.abort();
-    this._nexusInteractionActionController = null;
     this._nexusMediaObserver?.disconnect(); this._nexusMediaObserver = null; this._queueNexusMediaSource = null;
     this._refreshRichExpressions = null;
     this._nexusPropertyUnsubscribe?.();
