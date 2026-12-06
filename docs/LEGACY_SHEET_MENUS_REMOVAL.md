@@ -23,7 +23,8 @@ A remoção é estrutural: não basta esconder controles, bloquear listeners ou 
 
 - Canvas, renderização dos componentes, seleção, grupos, hierarquia, ordenação e interações diretas.
 - Navegação entre layouts/páginas, apresentada no portal independente de abas; ela não é a antiga barra de ferramentas.
-- Menus contextuais do Canvas para ações compatíveis com o alvo, exceto a ação antiga **Propriedades**.
+- Um único menu contextual do Canvas para ações compatíveis com o alvo, incluindo salvar na Biblioteca, exceto a ação antiga **Propriedades**.
+- Os controles de modo do cabeçalho continuam como **Padrão**, **Configuração** e **Edição**; **Edição** ativa as ferramentas do Canvas e não abre um painel de aparência.
 - Ações contextuais e integração da Biblioteca Universal.
 - Biblioteca Universal como aplicação independente, com seu próprio ciclo de vida, abas, armazenamento e recursos.
 - Modelos de dados, flags, schemas, serviços de propriedades, aliases, persistência, migrações e runtime de interações.
@@ -33,7 +34,8 @@ A remoção dos editores visuais não deve apagar os dados dos atores, os format
 
 ## Rotas antigas que não podem existir
 
-- Ação **Propriedades** no menu contextual de componente.
+- Ação **Propriedades** em qualquer menu contextual do Canvas.
+- Um segundo menu contextual no elemento raiz da ficha, concorrendo com o menu único do Canvas.
 - Duplo clique no componente ou em uma linha de camada abrindo o antigo Inspetor.
 - `_openFloatingPanel`, `_mountFloatingUI`, `NexusPanelWindow` ou `_nexusPanelWindows`.
 - Registro de ferramentas/painéis e renderizador de Inspetor.
