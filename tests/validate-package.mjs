@@ -341,15 +341,6 @@ assert.ok(sheet.includes("export const createNexusActorPropertyService"), "A fic
 assert.ok(sheet.includes("service?.read ? service.read(actor, options)"), "O seletor deve consumir o Read Model pela fachada pública");
 assert.ok(sheet.includes("propertyService.subscribe(this.actor"), "A ficha deve observar alterações pela API pública");
 assert.ok(sheet.includes("this._nexusPropertyUnsubscribe?.()"), "A inscrição de reatividade deve ser encerrada no teardown da ficha");
-assert.doesNotMatch(sheet, /SHEET_CANVAS_ONLY_MODE|NexusPanelWindow|_openFloatingPanel|_mountFloatingUI/);
-assert.match(sheet, /label: "Edição"/);
-assert.doesNotMatch(sheet, /label: "Aparência"|nexus-appearance-mode|_appearanceRailOffsets/);
-assert.match(sheet, /async _applyThemePreset\(themeId\)/, "A aplicação de temas da Biblioteca deve continuar disponível.");
-assert.doesNotMatch(sheetListeners, /addEventListener\("contextmenu"/, "A ficha não deve registrar um segundo menu contextual na raiz.");
-assert.match(canvasInteractions, /Salvar na Biblioteca/);
-assert.doesNotMatch(canvasInteractions, /Propriedades|openProperties|openComponentInspector/);
-assert.doesNotMatch(template, /data-tool-panel|nexus-panel-source|nexus-component-inspector|nexus-appearance-drawer/);
-assert.doesNotMatch(css, /nexus-panel-window|nexus-floating-tools|nexus-interaction-|nexus-property-option/);
 assert.ok(actorPropertyService.includes("serializeActorPropertyWrite"), "A fachada deve serializar gravações por Actor");
 assert.ok(actorPropertyService.includes("nexusPropertyUpdated"), "A fachada deve publicar eventos de alteração de propriedades");
 assert.ok(actorPropertyService.includes("binding.readOnly || (binding.virtual"), "A fachada deve bloquear gravações em propriedades virtuais/somente leitura");
@@ -401,6 +392,16 @@ const libraryStore = await read("scripts/core/library-store.js");
 const universalLibraryTemplate = await read("templates/library/library.hbs");
 const actorSheetRendering = await read("scripts/sheets/actor-sheet-rendering.js");
 const sheetCode = [sheet, actorSheetContext, propertyResolver, actorAliases, actorPropertyDefinitions, sheetListeners, canvasInteractions, canvasPlayInteractions, libraryApplication, libraryCatalogExplorer, actorSheetRendering, themeModule].join("\n");
+
+assert.doesNotMatch(sheet, /SHEET_CANVAS_ONLY_MODE|NexusPanelWindow|_openFloatingPanel|_mountFloatingUI/);
+assert.match(sheet, /label: "Edição"/);
+assert.doesNotMatch(sheet, /label: "Aparência"|nexus-appearance-mode|_appearanceRailOffsets/);
+assert.match(sheet, /async _applyThemePreset\(themeId\)/, "A aplicação de temas da Biblioteca deve continuar disponível.");
+assert.doesNotMatch(sheetListeners, /addEventListener\("contextmenu"/, "A ficha não deve registrar um segundo menu contextual na raiz.");
+assert.match(canvasInteractions, /Salvar na Biblioteca/);
+assert.doesNotMatch(canvasInteractions, /Propriedades|openProperties|openComponentInspector/);
+assert.doesNotMatch(template, /data-tool-panel|nexus-panel-source|nexus-component-inspector|nexus-appearance-drawer/);
+assert.doesNotMatch(css, /nexus-panel-window|nexus-floating-tools|nexus-interaction-|nexus-property-option/);
 
 assert.match(sheetListeners, /game\.nexus\?\.library\?\.open/, "A ficha deve abrir a Biblioteca Universal compartilhada");
 assert.doesNotMatch(template, /data-open-nexus-library|nexus-open-library/, "A ficha não deve exibir o antigo botão de abertura da Biblioteca");
