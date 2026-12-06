@@ -4,7 +4,8 @@ A ficha em revisão não possui os seis painéis antigos nem a barra de ferramen
 
 Antes de qualquer release, validar no Foundry VTT 14.360:
 
-- Canvas: criar, selecionar, editar inline, duplicar e excluir componentes; testar seleção múltipla e menu contextual sem ação Propriedades.
+- Canvas: criar, selecionar, editar inline, duplicar e excluir componentes; testar seleção múltipla e confirmar que há apenas um menu contextual, sem ação Propriedades e com opção de salvar na Biblioteca.
+- Modos: confirmar que **Padrão**, **Configuração** e **Edição** continuam distintos; Edição habilita as ferramentas do Canvas, sem abrir um painel.
 - Grupos: criar/desagrupar, aninhar, mover, bloquear/ocultar, redimensionar molduras manuais, alinhar e duplicar sem alterar dimensões internas.
 - Layouts: criar, renomear/editar, alternar e excluir páginas; confirmar que a navegação externa não recria a antiga barra de ferramentas.
 - Biblioteca: abrir como aplicação independente, pesquisar, salvar, inserir, arrastar/soltar e preservar o contexto do Actor.
