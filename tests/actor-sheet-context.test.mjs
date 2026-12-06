@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { buildGroupHierarchy } from "../scripts/core/group-hierarchy.js";
 import {
   buildActorSheetAliasViewModels,
-  buildActorSheetNativePropertyViewModels
+  buildActorSheetNativePropertyViewModels,
+  buildActorSheetCanvasViewModels
 } from "../scripts/sheets/actor-sheet-context.js";
 
 const getPath = (object, path) => String(path ?? "").split(".").filter(Boolean)
@@ -94,4 +96,77 @@ assert.equal(nativeProperties[3].currentValue, true);
 assert.equal(nativeProperties[3].editorMode, "toggle");
 assert.equal(nativeProperties[3].hasMaxValue, false);
 
-console.log("Actor Sheet context projections: pure aliases and native-property view models passed.");
+
+const canvasComponents = [
+  { id: "a", type: "text", customLabel: "Texto personalizado", z: 10, stackOrder: 3, layerImage: "https://cdn.example.test/a.png" },
+  { id: "b", type: "skillGroup", z: 5, stackOrder: 2, layerImage: "javascript:alert(1)" },
+  { id: "c", type: "asset-image", z: 1, stackOrder: 1, hidden: false, locked: false }
+];
+const canvasGroups = [
+  { id: "root", name: "Grupo principal", componentIds: ["a"], hidden: true, locked: false, layerImage: "https://cdn.example.test/group.png" },
+  { id: "child", name: "Subgrupo", parentGroupId: "root", componentIds: ["b"], hidden: false, locked: true }
+];
+const hierarchy = buildGroupHierarchy(canvasGroups, canvasComponents);
+let skillRowsCalls = 0;
+const createComponentContext = (component, rows) => ({ ...component, skillRows: rows });
+const canvasView = buildActorSheetCanvasViewModels({
+  actor,
+  components: canvasComponents,
+  hierarchy,
+  collapsedGroupIds: new Set(),
+  componentDefinitions: {
+    text: { label: "Texto" },
+    skillGroup: { label: "Perícias", variant: "skill-group" },
+    "asset-image": { label: "Imagem" }
+  },
+  isImageSource: value => /^https:\/\//.test(String(value ?? "")),
+  getSkillRows: currentActor => {
+    assert.equal(currentActor, actor);
+    skillRowsCalls += 1;
+    return ["perícia"];
+  },
+  createComponentContext
+});
+
+assert.equal(skillRowsCalls, 1);
+assert.deepEqual(canvasView.layers.map(layer => layer.id), ["root", "a", "child", "b", "c"]);
+assert.equal(canvasView.layers[0].kind, "group");
+assert.equal(canvasView.layers[0].z, 5);
+assert.equal(canvasView.layers[0].stackOrder, 2);
+assert.equal(canvasView.layers[0].image, "https://cdn.example.test/group.png");
+assert.equal(canvasView.layers[1].label, "Texto personalizado");
+assert.equal(canvasView.layers[1].image, "https://cdn.example.test/a.png");
+assert.equal(canvasView.layers[2].locked, true);
+assert.equal(canvasView.layers[3].image, "");
+assert.equal(canvasView.rendered[0].hidden, true);
+assert.equal(canvasView.rendered[0].locked, false);
+assert.equal(canvasView.rendered[0].groupId, "root");
+assert.equal(canvasView.rendered[1].hidden, true);
+assert.equal(canvasView.rendered[1].locked, true);
+assert.equal(canvasView.rendered[1].groupId, "child");
+assert.equal(canvasView.rendered[1].skillRows[0], "perícia");
+assert.equal(canvasView.rendered[2].hidden, false);
+assert.equal(canvasView.rendered[2].locked, false);
+assert.equal(canvasView.rendered[2].groupId, "");
+
+const collapsedView = buildActorSheetCanvasViewModels({
+  actor,
+  components: canvasComponents,
+  hierarchy,
+  collapsedGroupIds: new Set(["root"]),
+  componentDefinitions: {
+    text: { label: "Texto" },
+    skillGroup: { label: "Perícias", variant: "skill-group" },
+    "asset-image": { label: "Imagem" }
+  },
+  isImageSource: value => /^https:\/\//.test(String(value ?? "")),
+  getSkillRows: () => ["perícia"],
+  createComponentContext
+});
+assert.deepEqual(collapsedView.layers.map(layer => layer.id), ["root", "c"]);
+assert.equal(collapsedView.layers[0].collapsed, true);
+assert.deepEqual(canvasGroups.map(group => group.componentIds), [["a"], ["b"]]);
+assert.deepEqual(canvasComponents.map(component => component.id), ["a", "b", "c"]);
+
+console.log("Actor Sheet context projections: aliases, native properties, Canvas layers and group state passed.");
+
