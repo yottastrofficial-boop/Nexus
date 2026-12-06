@@ -1,6 +1,6 @@
 ## Preparação da versão 1.0.0.193 — renderer de grupos do Canvas
 
-A PR #185 consolida a renderização de grupos do Canvas sobre a base publicada 1.0.0.192. A candidata usa `renderCanvasGroups()` como implementação única para montar superfícies e hierarquia; o controlador mantém gestos, seleção e sincronização incremental. CI e build/ZIP foram aprovados: sintaxe 107/107 e suíte 105/105. O teste visual/funcional no Foundry VTT 14.360 ainda está pendente; a versão estável e o manifesto permanecem em 1.0.0.192 até aprovação e publicação pelo workflow oficial.
+A PR #185 consolida a renderização de grupos do Canvas sobre a base publicada 1.0.0.192. A versão em desenvolvimento usa `renderCanvasGroups()` como implementação única para montar superfícies e hierarquia; o controlador mantém gestos, seleção e sincronização incremental. CI e build/ZIP foram aprovados: sintaxe 107/107 e suíte 105/105. O teste visual/funcional no Foundry VTT 14.360 ainda está pendente; a versão estável e o manifesto permanecem em 1.0.0.192 até aprovação e publicação pelo workflow oficial.
 
 **Último checkpoint funcional confirmado: `1.0.0.192`.**
 
