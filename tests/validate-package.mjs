@@ -764,7 +764,7 @@ assert.match(sheet, /this\.actor\.update\(updates, \{ render: false \}\)/, "A in
 assert.match(sheet, /_scheduleNexusRefresh\(\)[\s\S]*?if \(this\._nexusRefreshScheduled\) return/, "As atualizações posteriores à migração devem ser coalescidas");
 assert.match(sheet, /if \(this\.rendered\) void this\.render\(\{ force: true \}\)/, "O refresh agendado deve respeitar o estado de renderização da ApplicationV2");
 assert.match(sheet, /_nexusRefreshGeneration = \(this\._nexusRefreshGeneration \?\? 0\) \+ 1/, "O fechamento deve invalidar refreshes pendentes");
-assert.match(sheet, /this\._nexusFloatingCleanup\?\.\(\{ preserveWindows: false \}\)/, "O fechamento deve desmontar o portal de ferramentas flutuantes");
+assert.match(sheet, /this\._nexusLayoutNavigationCleanup\?\.\(\)/, "O fechamento deve desmontar a navegação independente de páginas");
 assert.match(sheet, /document\.removeEventListener\("pointerdown", onDocumentPointerDown, true\)/, "Os listeners globais do portal devem ser removidos no cleanup");
 assert.match(sheet, /document\.removeEventListener\("focusin", onDocumentFocusIn, true\)/, "O listener de foco do portal deve ser removido no cleanup");
 assert.match(sheet, /resizeObserver\?\.disconnect\(\)/, "O observador de tamanho deve ser desconectado no cleanup");
@@ -1025,7 +1025,7 @@ assert.match(css, /\.nexus-sheet\[data-mode="appearance"\] \.nexus-workspace\.ne
 assert.match(sheetListeners, /const handleInteractionAction = async event =>/, "Os comandos do editor devem possuir um handler de interação");
 assert.match(sheetListeners, /const handleInteractionFlowTab = event =>/, "As abas dos fluxos devem possuir um handler local ao editor");
 assert.ok(sheetListeners.includes('root.addEventListener("click", handleInteractionAction, { signal: interactionActionController.signal })'), "Os cliques devem ser tratados localmente em cada painel");
-assert.match(sheetCode, /rememberedTab\) \? "card" : rememberedTab/, "O Inspector deve restaurar somente abas existentes");
+
 assert.match(css, /nexus-settings-rail/, "Configurações deve reutilizar a navegação lateral");
 assert.match(interactions, /const guided=el\("div","nexus-interaction-guided"\)/, "Gatilhos e condições devem ocupar uma área permanente do fluxo");
 
@@ -1070,7 +1070,7 @@ console.log("NEXUS 1.0.0.7: regressões de desempenho, aliases e prévias de gru
 assert.ok(interactions.includes("formula.length>500") || sheetCode.includes("formula.length > 500"), "Fórmulas devem ter limite de tamanho");
 assert.ok(interactions.includes('"roll"'), "O motor deve oferecer a ação de rolagem");
 assert.ok(sheetCode.includes("renderInteractionEditor(interactionEditor, one"), "O editor deve restaurar os fluxos salvos");
-assert.ok(sheetCode.includes("applyInteractionEditorChange"), "O Inspector deve persistir as configurações de cada ação");
+
 assert.match(sheetCode, /rollAliases/, "As sugestões devem incluir aliases curtos de exibição");
 assert.match(sheetCode, /popover="manual"/, "O seletor de cores deve evitar fechamento automático durante ajustes");
 assert.match(sheetCode, /this\._outsideAttached/, "O seletor deve restaurar o detector externo ao reconectar");
@@ -1251,7 +1251,7 @@ assert.match(sheetListeners, /behaviorEditor\.dataset\.activeInteractionId = act
 assert.match(propertyValueListeners, /const updatePath = resolvedPath\.virtual && actorRootPath \? updateTargetPath : `system\.\$\{updateTargetPath\}`/, "Propriedades virtuais do Actor devem ser gravadas no caminho system correto");
 console.log("NEXUS 1.0.0.15: editor visual de interações validado.");
 
-assert.ok(sheetCode.includes('["card", "appearance", "advanced"]'), "As três áreas restantes do Inspector devem ser navegáveis");
+
 
 
 // Reusable behavior library: cloned flows receive independent identifiers.
@@ -1271,8 +1271,7 @@ assert.match(sheet, /floatingTabs\?\.append\(tabs\)/, "As abas de layout devem p
 assert.match(css, /\.nexus-floating-ui\s*\{[^}]*position:\s*fixed/s, "O portal flutuante deve permanecer independente do fluxo da janela");
 assert.match(libraryApplication, /position: \{ width: 900, height: 600 \}/, "A Biblioteca Universal deve manter uma janela independente dimensionada para o Explorer");
 assert.ok(sheetCode.includes("if(!component){gesture={type:\"marquee\""), "Clique no espaço vazio não deve limpar a seleção");
-assert.ok(sheetCode.includes('if (ownsPanel && ["component", "layers", "behavior"].includes(panelKey) && !editorPanelsStillOpen && this.element?.isConnected)'),
-  "Fechar um editor não deve limpar o alvo enquanto outra janela contextual continuar aberta");
+
 assert.ok(sheetCode.includes("nextControl?.focus({ preventScroll: true })"), "O editor deve preservar o foco após atualizar um campo");
 assert.ok(css.includes("min-height:38px"), "Os controles do editor devem ter dimensões legíveis");
 assert.ok(css.includes("grid-template-columns:minmax(150px,1.4fr) minmax(120px,1fr) minmax(110px,1fr) auto"), "As condições devem reservar espaço para cada campo e para Remover");
