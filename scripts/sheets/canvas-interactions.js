@@ -596,7 +596,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         : new Set(gesture.starts.map(s => s.el.dataset.id));
       const targets=otherRects(excluded); clearGuides();
       if(gesture.type==="move"||gesture.type==="group-move"){
-        const moveBounds = boundsOf(gesture.starts);
+        const moveBounds = boundsOf(gesture.type === "group-move" && gesture.groupStart ? [...gesture.starts, gesture.groupStart] : gesture.starts);
         const minX = moveBounds.left, minY = moveBounds.top, maxR = moveBounds.right, maxB = moveBounds.bottom;
         let mx=l.snap?Math.round((minX+dx)/l.grid)*l.grid-minX:dx,my=l.snap?Math.round((minY+dy)/l.grid)*l.grid-minY:dy;
         if(l.smart){const sourceRects=gesture.starts.map(s=>({x:s.x,y:s.y,w:s.w,h:s.h}));if(gesture.type==="group-move"&&gesture.groupStart)sourceRects.push({...gesture.groupStart});const aligned=alignMove(sourceRects.map(r=>({x:r.x,y:r.y,w:r.w,h:r.h})),mx,my,targets);mx=aligned.dx;my=aligned.dy;}
