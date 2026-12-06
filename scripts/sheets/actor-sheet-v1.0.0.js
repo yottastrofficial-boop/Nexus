@@ -691,6 +691,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     layout.typographyInheritanceMigrated = true;
     for (const c of layout.components) {
+      if (c.opacity !== undefined && c.opacity !== null) {
+        const opacity = Number(c.opacity);
+        c.opacity = clamp(Number.isFinite(opacity) ? opacity : 100, 0, 100);
+      }
       const d = COMPONENTS[c.type]; if (!d) continue;
       c.x = clamp(Number(c.x) || 0, 0, layout.width - c.w);
       c.y = clamp(Number(c.y) || 0, 0, layout.height - c.h);
