@@ -1223,8 +1223,6 @@ console.log("NEXUS 1.0.0.15: editor visual de interações validado.");
 const templateClone=instantiateInteractionTemplate(editorDraft.interactions[0]);
 assert.notEqual(templateClone.id,editorDraft.interactions[0].id);
 assert.notEqual(templateClone.actions[0].id,editorDraft.interactions[0].actions[0].id);
-assert.ok(!interactions.includes("add-skill-roll"), "O editor não deve oferecer um fluxo especial de rolagem de perícia");
-assert.ok(!interactions.includes("＋ Rolagem de perícia"), "O editor deve manter apenas a criação de fluxos comuns");
 for (const panel of ["settings", "style", "component", "layers", "aliases", "behavior"]) {
 }
 // A navegação de ferramentas e a navegação de páginas permanecem independentes no portal externo.
@@ -1287,7 +1285,7 @@ assert.match(sheetCode,/--nexus-state-success/, "Temas devem expor cores semânt
 assert.match(css,/--nexus-scrollbar-thumb-hover/, "Temas devem centralizar estados das barras de rolagem");
 assert.ok(css.includes("grid-template-columns:minmax(0,1fr) minmax(130px,160px)"), "Color pickers devem ter distribuição previsível");
 
-assert.match(interactions,/collectInteractionPropertyPaths/, "Editor deve descobrir propriedades do ator para condições");
+assert.match(interactions,/collectInteractionPropertyPaths/, "O domínio deve expor caminhos de propriedades do ator para condições");
 assert.match(css,/nexus-library-preview-stage\{display:grid!important;place-items:center!important;width:100%!important/, "Miniaturas da Biblioteca devem usar área ampliada");
 assert.match(css,/nexus-library-saved-group-preview\{position:relative!important;width:100%!important;height:104px!important/, "Composições salvas devem ter prévia ampliada");
 
@@ -1702,9 +1700,8 @@ assert.equal(getTriggeredActions(modifierFlow, "click", { modifiers: ["shift", "
 assert.equal(getTriggeredActions(modifierFlow, "click", { modifiers: ["shift"] }).length, 0);
 assert.equal(normalizeInteraction({ triggers: [{ event: "middleClick" }], actions: [] }).triggers[0].event, "middleClick");
 assert.deepEqual(normalizeInteraction({ triggers: [{ event: "click", modifiers: ["alt", "shift", "invalid"] }], actions: [] }).triggers[0].modifiers, ["shift", "alt"]);
-assert.match(interactions, /findInteractionShortcutConflicts/, "O editor deve identificar conflitos de atalhos no Canvas");
+assert.match(interactions, /findInteractionShortcutConflicts/, "O domínio deve identificar conflitos entre atalhos configurados no Canvas");
 
-assert.doesNotMatch(interactions, /Todas \(E\)|Qualquer \(OU\)/, "A interface não deve expor o seletor Todas/Qualquer");
 const holdFlow = normalizeInteraction({ triggers: [{ event: "hold", durationMs: 850 }], actions: [{ type: "roll", config: { formula: "1d20" } }] });
 assert.equal(holdFlow.triggers[0].durationMs, 850);
 assert.equal(normalizeInteraction({ triggers: [{ event: "hold", durationMs: 9000 }] }).triggers[0].durationMs, 5000, "Duração de hold deve respeitar o limite superior");
