@@ -6,7 +6,7 @@ A revisão integra ajustes de navegação e apresentação do Canvas sem alterar
 - A seleção individual recebe destaque de contorno; a seleção de grupo é representada pela superfície compartilhada.
 - Os membros de grupos deixam de desenhar bordas e fundos próprios, evitando divisórias internas.
 - O cálculo de contatos considera componentes soltos e superfícies de grupos, mantendo escopos coerentes para grupos aninhados.
-- A revisão está integrada à `main`; o workflow automatizado e a publicação do pacote precisam ser confirmados.
+- A revisão está integrada à `main`; CI Validate NEXUS e Validate and Release aprovadas; pacote `nexus.zip` publicado na Release v1.0.0.205 e manifestos sincronizados após a confirmação do asset.
 - Validação visual/funcional manual no Foundry VTT 14.360: pendente; o checkpoint funcional confirmado permanece em 1.0.0.192.
 
 ## Revisão 1.0.0.204 — correção das interações do Canvas
