@@ -107,6 +107,8 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
     if (typeof sheet._editLayoutTab === "function") await sheet._editLayoutTab(id);
   };
 
+  const portalAbort = new AbortController();
+  const portalListenerOptions = { signal: portalAbort.signal };
   portal.addEventListener("click", async event => {
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
     if (!target) return;
@@ -173,7 +175,7 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
     }
 
     if (!target.closest("[data-layout-context-menu]")) hideMenu();
-  });
+  }, portalListenerOptions);
 
   portal.addEventListener("contextmenu", event => {
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
@@ -193,11 +195,11 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
     const height = 190;
     contextSource.style.left = `${Math.max(8, Math.min(event.clientX, window.innerWidth - width - 8))}px`;
     contextSource.style.top = `${Math.max(8, Math.min(event.clientY, window.innerHeight - height - 8))}px`;
-  });
+  }, portalListenerOptions);
 
   portal.addEventListener("keydown", event => {
     if (event.key === "Escape") hideMenu();
-  });
+  }, portalListenerOptions);
   const navigationAbort = new AbortController();
   document.addEventListener("pointerdown", event => {
     if (!portal.contains(event.target)) hideMenu();
@@ -231,7 +233,7 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
   portal.addEventListener("pointerdown", () => {
     sheet.bringToFront?.();
     refreshPosition();
-  }, true);
+  }, { capture: true, signal: portalAbort.signal });
   window.addEventListener("resize", position);
   window.addEventListener("scroll", position, true);
   sheet._nexusWorkspaceNavigationCleanup = () => {
@@ -241,6 +243,7 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
     window.removeEventListener("resize", position);
     window.removeEventListener("scroll", position, true);
     navigationAbort.abort();
+    portalAbort.abort();
     contextSource.hidden = true;
     restoreWorkspaceNavigationNodes(movedNodePositions);
     portal.remove();
