@@ -17,13 +17,13 @@ assert.equal(hierarchy.depthById.get(`depth-${count - 1}`), count - 1);
 const renderer = await readFile(new URL("../scripts/sheets/canvas-group-rendering.js", import.meta.url), "utf8");
 assert.match(renderer, /hierarchy\.depthById\.get\(String\(id\)\)/,
   "Canvas group rendering must use the precomputed depth index");
-assert.match(renderer, /groups\.reduce\(\(max, group\) => Math\.max\(max, depthOf\(group\.id\)\), 0\)/,
+assert.match(renderer, /groups\\.reduce\\(\\(max,group\\)=>Math\\.max\\(max,depthOf\\(group\\.id\\)\\),0\\)/,
   "Maximum depth must be computed without spreading a potentially large array");
 assert.doesNotMatch(renderer, /let depth = 0, cursor = hierarchy\.parentById/,
   "Canvas group rendering must not walk each group's ancestor chain repeatedly");
 
-assert.match(renderer,/owner\.backgroundColor \?\? sheet\._currentLayout\?\.cardColor/);
-assert.match(renderer,/group\.borderColor \?\? "#52647b"/);
+assert.match(renderer,/owner\\.backgroundColor\\?\\?sheet\\._currentLayout\\?\\.cardColor/);
+assert.match(renderer,/group\\.borderColor\\?\\?"#52647b"/);
 assert.match(renderer,/isGroupEffectivelyLocked/);
 assert.match(renderer,/nexus-group-resize-handle/);
 assert.match(renderer,/return \{rendered:surfaces\.size,groups,hierarchy,membersByGroupId,surfaces,resizeHandlesById\}/);
