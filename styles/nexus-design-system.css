@@ -1014,7 +1014,7 @@ html.nexus-design-system .nexus-sheet .nexus-workspace {
   grid-template-columns: minmax(0, 1fr) !important;
   min-width: 0;
 }
-html.nexus-design-system .nexus-sheet[data-mode="appearance"] .nexus-workspace.nexus-workspace-clean {
+html.nexus-design-system .nexus-sheet[data-mode="config"] .nexus-workspace.nexus-workspace-clean {
   grid-template-columns: minmax(0, 1fr) !important;
 }
 
