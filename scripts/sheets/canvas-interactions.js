@@ -360,6 +360,15 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         const group = groupId ? (sheet._activeGroups ?? []).find(g => g.id === groupId) : null;
         if (!sheet._selectedIds.has(id)) setSelection([id]);
       }
+      const selectedGroup = groupsById.get(String(sheet._selectedGroupId ?? ""));
+      const selectedGroupMembers = selectedGroup
+        ? membersByGroupId.get(String(selectedGroup.id)) ?? []
+        : [];
+      if (selectedGroupMembers.length > 1
+        && selectedGroupMembers.some(member => member.dataset.id === id)
+        && selectedGroupMembers.every(member => sheet._selectedIds.has(member.dataset.id))) {
+        if (beginGroupMove(selectedGroup, p, event)) return;
+      }
       const selected=elements().filter(el=>sheet._selectedIds.has(el.dataset.id));
       const starts=selected.map(el=>({el,...rectOf(el)}));
       gesture={type:edge?"resize":"move",direction:edge,start:p,starts,original:new Set(sheet._selectedIds),target:component,pointerId:event.pointerId,historyCaptured:false,moved:false};
