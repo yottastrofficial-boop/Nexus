@@ -852,10 +852,6 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         scheduleConnectedCorners();
         return;
       }
-      const controlledTokens = globalThis.canvas?.tokens?.controlled ?? [];
-      const hasDirectlyActiveToken = controlledTokens.length > 0;
-      if ((event.key === "Delete" || event.key === "Backspace") && isTypingTarget) return;
-      if ((event.key === "Delete" || event.key === "Backspace") && hasDirectlyActiveToken) return;
       if (!focusedInCanvas || isTypingTarget) return;
       const mod=event.ctrlKey||event.metaKey;
       if(mod&&event.key.toLowerCase()==="z"){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();if(event.shiftKey)await sheet._restoreHistory(sheet._redoStack,sheet._undoStack);else await sheet._restoreHistory(sheet._undoStack,sheet._redoStack);restoreCanvasKeyboardFocus();return;}
