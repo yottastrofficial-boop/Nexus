@@ -5,7 +5,7 @@ import { createListenerScope } from "../core/listener-scope.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
 import { createGroupSelectionSnapshot, remapGroupSelectionSnapshot } from "../core/group-operations.js";
 import { normalizeNexusComponentDimension } from "../core/component-types.js";
-import { resolveGroupFrameRect, setManualGroupFrame } from "../core/group-frame-geometry.js";
+import { resolveGroupFrameRect, resolveGroupFrameMap, setManualGroupFrame } from "../core/group-frame-geometry.js";
 import { getCanvasInteractionOwnerId, isCanvasInteractionOwnedTarget } from "../core/canvas-interaction-boundary.js";
 
 /**
@@ -77,7 +77,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         const members = allMembers.filter(element => !element.hidden)
           .map(element => rectsById.get(element.dataset.id)).filter(Boolean);
         if (!members.length) continue;
-        const frame = resolveGroupFrameRect(group, members);
+        const frame = groupFrameRects.get(String(group.id)) ?? resolveGroupFrameRect(group, members);
         if (frame) out.push(frame);
       }
       return out;
@@ -116,6 +116,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     let groupsById = new Map();
     let groupSurfacesById = new Map();
     let groupResizeHandlesById = new Map();
+    let groupFrameRects = new Map();
     const renderGroups = () => {
       const result = renderCanvasGroups(sheet, root, { clampValue: clamp });
       if (!result.hierarchy) return;
@@ -123,6 +124,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       membersByGroupId = result.membersByGroupId;
       groupSurfacesById = result.surfaces;
       groupResizeHandlesById = result.resizeHandlesById;
+      groupFrameRects = result.frameRects ?? new Map();
     };
     const collectNestedManualGroupFrames = groupId => {
       const frames=[],hierarchy=sheet._groupHierarchy;
@@ -130,7 +132,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       while(stack.length){
         const id=String(stack.pop());if(visited.has(id))continue;visited.add(id);
         const group=groupsById.get(id);let start=null;
-        if(group?.boundsMode==="manual"){const members=membersByGroupId.get(id)??[];start=resolveGroupFrameRect(group,members.map(rectOf));}
+        if(group?.boundsMode==="manual"){const members=membersByGroupId.get(id)??[];start=groupFrameRects.get(id)??resolveGroupFrameRect(group,members.map(rectOf));}
         const layoutOriginStart=group?.layoutOrigin&&Number.isFinite(Number(group.layoutOrigin.x))&&Number.isFinite(Number(group.layoutOrigin.y))
           ?{x:Number(group.layoutOrigin.x),y:Number(group.layoutOrigin.y)}:null;
         if(start||layoutOriginStart)frames.push({group,start,layoutOriginStart});
@@ -163,25 +165,32 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     };
     listen(root, "nexus:selection-change", scheduleConnectedCorners);
     const syncGroupBounds = (updateCorners = true) => {
-      for (const g of (sheet._activeGroups ?? [])) {
-        if (g.boundsMode === "manual") continue;
-        const members = (membersByGroupId.get(String(g.id)) ?? []).filter(element => !element.hidden);
-        if (!members.length) continue;
-        const rs = members.map(rectOf);
-        const bounds = rs.reduce((result, rect) => ({
-          left: Math.min(result.left, rect.x), top: Math.min(result.top, rect.y),
-          right: Math.max(result.right, rect.x + rect.w), bottom: Math.max(result.bottom, rect.y + rect.h)
-        }), { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity });
-        const { left: x, top: y, right, bottom } = bounds;
-        Object.assign(g,{x,y,w:right-x,h:bottom-y});
-        const surface = groupSurfacesById.get(String(g.id));
+      const visibleRects = elements()
+        .filter(element => !element.hidden)
+        .map(element => ({ id: element.dataset.id, ...rectOf(element) }));
+      groupFrameRects = resolveGroupFrameMap(
+        sheet._activeGroups ?? [],
+        visibleRects,
+        sheet._groupHierarchy
+      );
+
+      for (const group of sheet._activeGroups ?? []) {
+        const frame = groupFrameRects.get(String(group.id));
+        if (!frame || group.boundsMode === "manual") continue;
+        Object.assign(group, frame);
+        const surface = groupSurfacesById.get(String(group.id));
         if (surface) {
-          Object.assign(surface.style,{left:`${x}px`,top:`${y}px`,width:`${right-x}px`,height:`${bottom-y}px`});
-          surface.style.setProperty("--nexus-group-bg",g.backgroundColor??sheet._currentLayout?.cardColor??"#273443");
-          surface.style.setProperty("--nexus-group-border",g.borderColor??"#52647b");
-          surface.style.setProperty("--nexus-group-radius",`${clamp(Number(g.borderRadius??8),0,32)}px`);
+          Object.assign(surface.style, {
+            left: `${frame.x}px`,
+            top: `${frame.y}px`,
+            width: `${frame.w}px`,
+            height: `${frame.h}px`
+          });
+          surface.style.setProperty("--nexus-group-bg", group.backgroundColor ?? sheet._currentLayout?.cardColor ?? "#273443");
+          surface.style.setProperty("--nexus-group-border", group.borderColor ?? "#52647b");
+          surface.style.setProperty("--nexus-group-radius", `${clamp(Number(group.borderRadius ?? 8), 0, 32)}px`);
         }
-        syncGroupFrameVisual(g);
+        syncGroupFrameVisual(group);
       }
       if (updateCorners) scheduleConnectedCorners();
     };
@@ -276,7 +285,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       setSelection(groupMembers.map(element => element.dataset.id), group.id);
       const starts = groupMembers.map(el => ({ el, ...rectOf(el) }));
       if (!starts.length) return false;
-      const bounds = resolveGroupFrameRect(group, starts.map(rectOf)) ?? (() => {
+      const bounds = groupFrameRects.get(String(group.id)) ?? resolveGroupFrameRect(group, starts.map(rectOf)) ?? (() => {
         const groupBounds = boundsOf(starts);
         return { x: groupBounds.left, y: groupBounds.top, w: groupBounds.right - groupBounds.left, h: groupBounds.bottom - groupBounds.top };
       })();
@@ -299,7 +308,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }
       const members = membersByGroupId.get(String(group.id)) ?? [];
       if (members.some(element => element.classList.contains("is-locked"))) return false;
-      const frame = resolveGroupFrameRect(group, members.map(rectOf));
+      const frame = groupFrameRects.get(String(group.id)) ?? resolveGroupFrameRect(group, members.map(rectOf));
       if (!frame) return false;
       sheet._selectedGroupId = group.id;
       setSelection(members.map(element => element.dataset.id), group.id);
@@ -669,7 +678,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       keyboardMoveTouched = new Set();
       keyboardMoveStarts = keyboardMoveElements.map(el => ({ el, ...rectOf(el) }));
       keyboardMoveGroupStart = keyboardMoveGroup
-        ? resolveGroupFrameRect(keyboardMoveGroup, keyboardMoveStarts.map(({ el, ...rect }) => rect))
+        ? groupFrameRects.get(String(keyboardMoveGroup.id))
+          ?? resolveGroupFrameRect(keyboardMoveGroup, keyboardMoveStarts.map(({ el, ...rect }) => rect))
         : null;
       keyboardMoveGroupLayoutOriginStart = keyboardMoveGroup?.layoutOrigin
         && Number.isFinite(Number(keyboardMoveGroup.layoutOrigin.x))
@@ -773,7 +783,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         }
         const members = membersByGroupId.get(String(group.id)) ?? [];
         if (members.some(element => element.classList.contains("is-locked"))) return;
-        const start = resolveGroupFrameRect(group, members.map(rectOf));
+        const start = groupFrameRects.get(String(group.id)) ?? resolveGroupFrameRect(group, members.map(rectOf));
         if (!start) return;
         const direction = groupResizeHandle.dataset.groupResize;
         const step = event.shiftKey ? 10 : 2;
