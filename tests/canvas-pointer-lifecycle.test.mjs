@@ -18,6 +18,13 @@ const surfaceBranch = source.slice(surfaceStart, surfaceEnd);
 assert.match(surfaceBranch, /beginGroupMove\(group, p, event\)/,
   "Dragging an unlocked group surface must start the group-move gesture");
 
+const componentStart = source.indexOf('const id=component.dataset.id;');
+const componentEnd = source.indexOf('canvas.setPointerCapture(event.pointerId);event.preventDefault();', componentStart);
+assert.ok(componentStart >= 0 && componentEnd > componentStart, "Component pointer branch must exist");
+const componentBranch = source.slice(componentStart, componentEnd);
+assert.match(componentBranch, /selectedGroupMembers[\\s\\S]*?beginGroupMove\\(selectedGroup, p, event\\)/,
+  "Dragging a member of an explicitly selected group must move its frame and nested manual frames with its components");
+
 const finishStart = source.indexOf("const finish=async(event)=>");
 const finishEnd = source.indexOf("const restoreCanvasKeyboardFocus", finishStart);
 assert.ok(finishStart >= 0 && finishEnd > finishStart, "Pointer gesture finalizer must exist");
