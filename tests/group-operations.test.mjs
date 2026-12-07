@@ -128,7 +128,8 @@ test("duplicating a manual group offsets its independent frame with the copied m
     parentGroupId: "",
     componentIds: ["a", "b"],
     boundsMode: "manual",
-    x: 5, y: 10, w: 360, h: 180
+    x: 5, y: 10, w: 360, h: 180,
+    layoutOrigin: { x: 8, y: 14 }
   }];
   const snapshot = createGroupSelectionSnapshot({ groups, components, selectedIds: ["a", "b"] });
   let id = 0;
@@ -138,10 +139,8 @@ test("duplicating a manual group offsets its independent frame with the copied m
   });
   const copied = copies.groups[0];
   assert.equal(copied.boundsMode, "manual");
-  assert.deepEqual(
-    { x: copied.x, y: copied.y, w: copied.w, h: copied.h },
-    { x: 25, y: 30, w: 360, h: 180 }
-  );
+  assert.deepEqual({ x: copied.x, y: copied.y, w: copied.w, h: copied.h },{ x: 25, y: 30, w: 360, h: 180 });
+  assert.deepEqual(copied.layoutOrigin,{x:28,y:34});
   assert.equal(copies.components[0].x, 30);
   assert.equal(copies.components[0].y, 40);
 });

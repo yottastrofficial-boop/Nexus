@@ -60,7 +60,10 @@ test("group observers are disconnected when the sheet closes", () => {
 test("Canvas component and Library insertions serialize persistence and rendering", () => {
   const sheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
   const interactions = read("../scripts/sheets/canvas-interactions.js");
-  assert.match(sheet, /async _setMode\(mode\)[\s\S]*?this\._mode = mode === "config" \? "config" : "play"[\s\S]*?this\._modeMenuOpen = false[\s\S]*?this\.render\(\{ force: true \}\)/);
+  assert.match(sheet, /async _setMode\(mode\)[\s\S]*?const nextMode = mode === "config" \? "config" : "play"[\s\S]*?this\._mode = nextMode[\s\S]*?this\.render\(\{ force: true \}\)/);
+  assert.match(sheet, /"nexus-mode-play": function\(event\)/);
+  assert.match(sheet, /"nexus-mode-config": function\(event\)/);
+  assert.doesNotMatch(sheet, /_modeMenuOpen/);
   assert.match(sheet, /if \(this\._mode !== "config"\) return;/, "The Canvas editor must activate only in Configuration mode.");
   assert.match(sheet, /async _addSavedLibraryComponent[\s\S]*?batchContext[\s\S]*?_writeLayouts\(layouts, active, \{ render: false \}\)[\s\S]*?await this\.render/);
   assert.match(interactions, /await sheet\._writeLayouts\(layouts, active, \{ render: false \}\)/);

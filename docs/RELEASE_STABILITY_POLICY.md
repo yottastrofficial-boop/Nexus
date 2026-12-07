@@ -1,3 +1,14 @@
+## Preparação de integração — 1.0.0.201
+
+A PR #197 reúne a correção do menu nativo da ficha e a revisão dos cards, do Canvas e das operações de grupos aninhados. A integração e a publicação estável foram autorizadas pelo responsável do projeto, condicionadas à aprovação da CI e à confirmação do pacote.
+
+- `system.json` preparado para 1.0.0.201.
+- `manifest.json` e `system.json` ficam sincronizados em 1.0.0.201; a integração na `main` com o marcador `[release]` dispara a publicação do asset `nexus.zip`.
+- A publicação estável ocorrerá somente por push na `main` com o marcador exato `[release]`.
+- CI, testes automatizados e integridade do pacote: aguardando validação desta revisão.
+- Validação visual/funcional manual no Foundry VTT 14.360: pendente; não será declarada como executada.
+- Último checkpoint funcional confirmado: 1.0.0.192.
+
 ## Publicação autorizada — 1.0.0.200
 
 A publicação estável da versão 1.0.0.200 foi autorizada para disponibilização e instalação no Foundry VTT 14.360. O workflow oficial deve executar novamente a validação, construir o pacote `nexus.zip`, publicar a Release `v1.0.0.200`, confirmar o asset e somente então sincronizar `manifest.json` e `system.json` com o endereço de download publicado.

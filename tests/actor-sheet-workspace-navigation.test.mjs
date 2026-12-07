@@ -1,0 +1,39 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
+const sheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
+const template = read("../templates/actors/actor-sheet.hbs");
+const navigation = read("../scripts/sheets/actor-sheet-workspace-navigation.js");
+const styles = read("../styles/nexus-v1.0.0.css");
+
+assert.match(sheet, /"nexus-mode-play"\s*:\s*function\(event\)/,
+  "Padrão must be a native ApplicationV2 header action.");
+assert.match(sheet, /"nexus-mode-config"\s*:\s*function\(event\)/,
+  "Configuração must be a native ApplicationV2 header action.");
+assert.match(sheet, /action:\s*"nexus-mode-play"[\s\S]*?label:\s*"Padrão"/,
+  "Padrão must appear directly in the native header options menu.");
+assert.match(sheet, /action:\s*"nexus-mode-config"[\s\S]*?label:\s*"Configuração"/,
+  "Configuração must appear directly in the native header options menu.");
+assert.doesNotMatch(sheet, /nexus-sheet-options|_toggleModeMenu|modeMenuOpen/,
+  "A nested custom options popover must not be used.");
+assert.doesNotMatch(template, /nexus-sheet-mode-menu|data-sheet-mode/,
+  "The template must not render a second mode-selection menu.");
+assert.match(template, /class="nexus-layout-rail" hidden/,
+  "The template retains a source container for layout navigation.");
+assert.match(template, /data-layout-id=/,
+  "Layout choices remain available to the navigation portal.");
+assert.match(template, /data-layout-add/,
+  "The add-layout action remains available in configuration mode.");
+assert.match(navigation, /right\.className = "nexus-sheet-rail nexus-sheet-rail-right"/,
+  "The layout rail is rendered as an independent floating rail.");
+assert.match(navigation, /right\.append\(\.\.\.layoutSource\.querySelectorAll\("\[data-layout-id\], \[data-layout-add\]"\)\)/,
+  "Layout buttons are moved into the visible portal rail.");
+assert.match(styles, /\.nexus-sheet-rail-right\s*\{\s*width:64px;/,
+  "The floating layout rail has explicit visible geometry.");
+assert.match(styles, /\.nexus-sheet-navigation-portal\s*\{[\s\S]*?pointer-events:none;/,
+  "The portal does not block the rest of the Foundry interface.");
+assert.match(styles, /\.nexus-sheet-rail\s*\{[\s\S]*?display:flex;/,
+  "Floating rails explicitly use a visible flex layout.");
+
+console.log("NEXUS sheet native mode menu and floating layout rail contracts passed.");
