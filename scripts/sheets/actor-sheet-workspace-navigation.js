@@ -23,6 +23,7 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
 
   const key = getCanvasInteractionOwnerId(sheet, root, app);
   sheet._nexusWorkspaceNavigationCleanup?.();
+  sheet._nexusWorkspaceNavigationCleanup = null;
   document.querySelector(`[data-nexus-sheet-navigation="${key}"]`)?.remove();
 
   const librarySource = root.querySelector(".nexus-sheet-library-source");
@@ -208,7 +209,12 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
 
   const position = () => {
     if (!app.isConnected || !portal.isConnected) {
-      portal.remove();
+      if (sheet._nexusWorkspaceNavigationCleanup) sheet._nexusWorkspaceNavigationCleanup();
+      else {
+        contextSource.hidden = true;
+        restoreWorkspaceNavigationNodes(movedNodePositions);
+        portal.remove();
+      }
       return;
     }
     const bounds = app.getBoundingClientRect();
