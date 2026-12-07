@@ -3253,7 +3253,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
     await this._writeLayouts(layouts, active);
   }
 
-  _setSelection(html, ids) {
+  _setSelection(html, ids, { groupId = null } = {}) {
+    this._selectedGroupId = groupId;
     const components = this._currentLayout?.components ?? [];
     const normalizedSelection = normalizeSheetSelection(ids, components);
     const previousInspectorTarget = this._componentEditorTargetId ?? this._interactionState?.inspectorTargetId ?? null;
@@ -3752,6 +3753,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._nexusRefreshScheduled = false;
     this._nexusCanvasEditorGeneration = (this._nexusCanvasEditorGeneration ?? 0) + 1;
     this._nexusKeyCleanup?.(); this._nexusKeyCleanup = null;
+    this._nexusGroupObserverCleanup?.(); this._nexusGroupObserverCleanup = null;
     this._nexusPlayCleanup?.(); this._nexusPlayCleanup = null;
     this._nexusViewportCleanup?.(); this._nexusViewportCleanup = null;
     this._nexusInspectorKeyCleanup?.();
