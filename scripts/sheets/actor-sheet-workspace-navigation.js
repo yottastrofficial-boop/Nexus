@@ -29,11 +29,14 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
   right.setAttribute("aria-label", "Layouts da ficha");
 
   const libraryButton = librarySource.querySelector("[data-sheet-library]");
-  if (libraryButton) left.append(libraryButton);
+  if (libraryButton) {
+    libraryButton.classList.add("nexus-rail-button");
+    left.append(libraryButton);
+  }
   right.append(...layoutSource.querySelectorAll("[data-layout-id], [data-layout-add]"));
   const tabs = [...right.querySelectorAll("[data-layout-id]")];
   for (const tab of tabs) {
-    tab.classList.add("nexus-sheet-rail-button");
+    tab.classList.add("nexus-sheet-rail-button", "nexus-layout-button");
     tab.setAttribute("aria-label", tab.title || tab.textContent.trim());
   }
   const add = right.querySelector("[data-layout-add]");
@@ -126,10 +129,12 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
     }
     const bounds = app.getBoundingClientRect();
     const top = Math.max(8, Math.min(bounds.top + 66, window.innerHeight - 90));
-    const leftX = Math.max(6, bounds.left - 50);
-    const rightX = Math.min(window.innerWidth - 50, bounds.right + 8);
-    Object.assign(left.style, { position: "fixed", left: `${leftX}px`, top: `${top}px`, maxHeight: `${Math.max(120, window.innerHeight - top - 12)}px` });
-    Object.assign(right.style, { position: "fixed", left: `${rightX}px`, top: `${top}px`, maxHeight: `${Math.max(120, window.innerHeight - top - 12)}px` });
+    const leftWidth = 48;
+    const rightWidth = 64;
+    const leftX = Math.max(6, Math.min(bounds.left - leftWidth - 8, window.innerWidth - leftWidth - 6));
+    const rightX = Math.max(6, Math.min(bounds.right + 8, window.innerWidth - rightWidth - 6));
+    Object.assign(left.style, { position: "fixed", left: `${leftX}px`, top: `${top}px`, width: `${leftWidth}px`, maxHeight: `${Math.max(120, window.innerHeight - top - 12)}px` });
+    Object.assign(right.style, { position: "fixed", left: `${rightX}px`, top: `${top}px`, width: `${rightWidth}px`, maxHeight: `${Math.max(120, window.innerHeight - top - 12)}px` });
   };
   position();
   window.addEventListener("resize", position);
@@ -141,28 +146,4 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
     portal.remove();
   };
 
-  if (!root.dataset.nexusSheetModeMenuBound) {
-    root.dataset.nexusSheetModeMenuBound = "true";
-    root.addEventListener("click", event => {
-      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
-      const button = target?.closest?.("[data-sheet-mode]");
-      if (!button || !root.contains(button)) return;
-      event.preventDefault();
-      event.stopPropagation();
-      void sheet._setMode(button.dataset.sheetMode);
-    });
-    root.addEventListener("click", event => {
-      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
-      if (sheet._modeMenuOpen && target && !target.closest(".nexus-sheet-mode-menu") && !target.closest("[data-sheet-mode]")) {
-        sheet._modeMenuOpen = false;
-        void sheet.render({ force: true });
-      }
-    });
-    root.addEventListener("keydown", event => {
-      if (event.key === "Escape" && sheet._modeMenuOpen) {
-        sheet._modeMenuOpen = false;
-        void sheet.render({ force: true });
-      }
-    });
-  }
 }
