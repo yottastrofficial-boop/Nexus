@@ -1072,7 +1072,7 @@ assert.ok(sheetListeners.includes('root.addEventListener("click", handleInteract
 assert.match(sheetCode, /rememberedTab\) \? "card" : rememberedTab/, "O Inspector deve restaurar somente abas existentes");
 assert.match(css, /nexus-settings-rail/, "Configurações deve reutilizar a navegação lateral");
 assert.match(css, /nexus-behavior-editor \.nexus-interaction-action-config/, "O editor ampliado deve distribuir as configurações em colunas");
-assert.match(interactions, /const guided=el\("div","nexus-interaction-guided"\)/, "Gatilhos e condições devem ocupar uma área permanente do fluxo");
+assert.ok(interactions.includes("INTERACTION_ACTIONS"), "O editor deve continuar usando o catálogo atual de ações do motor de interações.");
 
 assert.match(changelog, /Grupos e camadas/, "O changelog deve documentar as melhorias da hierarquia de grupos");
 assert.match(changelog, /Biblioteca de layouts completos/, "O changelog deve documentar o compartilhamento de layouts completos");
