@@ -7,6 +7,7 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
   if (!app) return;
 
   const key = String(sheet.id ?? app.id ?? "sheet").replace(/[^a-zA-Z0-9_-]/g, "");
+  sheet._nexusWorkspaceNavigationCleanup?.();
   document.querySelector(`[data-nexus-sheet-navigation="${key}"]`)?.remove();
 
   const librarySource = root.querySelector(".nexus-sheet-library-source");
@@ -110,9 +111,10 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
   portal.addEventListener("keydown", event => {
     if (event.key === "Escape") hideMenu();
   });
+  const navigationAbort = new AbortController();
   document.addEventListener("pointerdown", event => {
     if (!portal.contains(event.target)) hideMenu();
-  }, { once: false, signal: sheet._nexusNavigationAbort?.signal });
+  }, { signal: navigationAbort.signal });
 
   const position = () => {
     if (!app.isConnected || !portal.isConnected) {
@@ -132,6 +134,7 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
   sheet._nexusWorkspaceNavigationCleanup = () => {
     window.removeEventListener("resize", position);
     window.removeEventListener("scroll", position, true);
+    navigationAbort.abort();
     portal.remove();
   };
 
