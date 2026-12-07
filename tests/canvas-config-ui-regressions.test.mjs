@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const canvas = read("../scripts/sheets/canvas-interactions.js");
 const navigation = read("../scripts/sheets/actor-sheet-workspace-navigation.js");
+const contextMenu = read("../scripts/core/context-menu.js");
 const styles = read("../styles/nexus-v1.0.0.css");
 assert.match(canvas, /import \{ showUniversalContextMenu \} from "\.\.\/core\/context-menu\.js"/);
 assert.match(canvas, /listen\(canvas, "contextmenu", event =>/);
@@ -29,6 +30,11 @@ assert.match(styles.slice(selectedRule, selectedRule + 650), /border-color: colo
 console.log("Canvas configuration, rails, context-menu and card-appearance regressions passed.");
 
 assert.match(navigation, /data-canvas-group-action/);
+assert.match(navigation, /getCanvasInteractionOwnerId\(sheet, root, app\)/);
+assert.match(canvas, /isCanvasInteractionOwnedTarget\(event\.target, \{ root, ownerId: interactionOwnerId \}\)/);
+assert.match(canvas, /ownerId: interactionOwnerId/);
+assert.match(contextMenu, /menu\.dataset\.nexusContextOwner = String\(ownerId\)\.trim\(\)/);
+assert.match(canvas, /listen\(root, "nexus:selection-change", scheduleConnectedCorners\)/);
 assert.match(navigation, /sheet\._groupSelection\(root\)/);
 assert.match(navigation, /sheet\._ungroupSelection\(root\)/);
 assert.match(navigation, /nexus:selection-change/);

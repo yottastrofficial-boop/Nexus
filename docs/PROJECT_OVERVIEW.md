@@ -1,4 +1,16 @@
-## Versão publicada — 1.0.0.203
+## Revisão 1.0.0.204 — correção das interações do Canvas
+
+A revisão corrige a fronteira entre a ficha e os controles que são renderizados fora de sua raiz DOM.
+
+- A seleção permanece disponível ao clicar nos controles flutuantes de Agrupar/Desagrupar da própria ficha.
+- O menu contextual do Canvas identifica a ficha proprietária; suas ações não perdem os componentes selecionados antes de executar.
+- Controles de outras fichas e cliques externos continuam sendo tratados como externos.
+- O listener de atualização dos contatos conectados observa o evento de seleção correto na raiz da ficha.
+- Testes dedicados cobrem identidade da ficha, controles flutuantes, menu contextual, isolamento entre fichas e preservação da seleção.
+- Não há alteração no modelo persistido de componentes, grupos, layouts ou dados mecânicos.
+- Validação visual/funcional manual no Foundry VTT 14.360: pendente; o checkpoint funcional confirmado permanece em 1.0.0.192.
+
+## Histórico de publicação — 1.0.0.203
 
 A versão 1.0.0.203 corrige controles e interações visuais do Canvas sem alterar o modelo persistido de componentes e grupos.
 

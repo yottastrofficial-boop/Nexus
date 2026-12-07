@@ -1,4 +1,18 @@
-## Publicação concluída — 1.0.0.203
+## Revisão corretiva — 1.0.0.204
+
+A revisão corrige a perda de seleção causada pela ordem de propagação de eventos quando controles da própria ficha são renderizados fora da raiz DOM.
+
+- Os controles flutuantes de Agrupar/Desagrupar preservam a seleção da ficha proprietária.
+- O menu contextual universal recebe a identidade da ficha que o abriu e preserva os IDs selecionados até a execução da ação.
+- A exceção é restrita aos controles de grupo e ao menu contextual daquela ficha; cliques externos e superfícies pertencentes a outras fichas continuam limpando a seleção.
+- O evento de seleção passa a ser observado na raiz correta e com o nome efetivamente emitido pela ficha.
+- Foram adicionados testes específicos para os limites de interação e isolamento entre fichas.
+- Nenhum dado persistido, ID, schema ou mecânica do Actor é alterado.
+- A validação visual/funcional manual no Foundry VTT 14.360 permanece pendente; a revisão automatizada não substitui o teste no cliente.
+- O manifesto estável deve ser sincronizado pelo workflow oficial somente após a confirmação do pacote nexus.zip.
+- Último checkpoint funcional confirmado: 1.0.0.192.
+
+## Publicação anterior — 1.0.0.203
 
 A PR #199 foi integrada à main pelo commit 11ea25b217438505a8b496c2b69c23156033312c. O workflow oficial publicou a Release v1.0.0.203, confirmou o asset nexus.zip e sincronizou system.json e manifest.json.
 

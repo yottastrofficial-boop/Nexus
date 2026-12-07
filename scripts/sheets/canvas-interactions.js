@@ -6,6 +6,7 @@ import { showUniversalContextMenu } from "../core/context-menu.js";
 import { createGroupSelectionSnapshot, remapGroupSelectionSnapshot } from "../core/group-operations.js";
 import { normalizeNexusComponentDimension } from "../core/component-types.js";
 import { resolveGroupFrameRect, setManualGroupFrame } from "../core/group-frame-geometry.js";
+import { getCanvasInteractionOwnerId, isCanvasInteractionOwnedTarget } from "../core/canvas-interaction-boundary.js";
 
 /**
  * Canvas gestures, selection visuals, pointer interactions and keyboard controls.
@@ -19,6 +20,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
 
     const root = html?.[0];
     if (!root) return;
+    const interactionOwnerId = getCanvasInteractionOwnerId(sheet, root);
 
     const canvas = root.querySelector(".nexus-canvas");
     if (!canvas) return;
@@ -159,7 +161,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if (cornerFrame) return;
       cornerFrame = requestAnimationFrame(() => { cornerFrame = 0; updateConnectedCorners(); });
     };
-    listen(canvas,"nexus:selectionchange", scheduleConnectedCorners);
+    listen(root, "nexus:selection-change", scheduleConnectedCorners);
     const syncGroupBounds = (updateCorners = true) => {
       for (const g of (sheet._activeGroups ?? [])) {
         if (g.boundsMode === "manual") continue;
@@ -452,6 +454,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
 
       showUniversalContextMenu(event, menuItems, {
         ariaLabel: "Ações do Canvas",
+        ownerId: interactionOwnerId,
         onError: error => globalThis.ui?.notifications?.warn?.(String(error?.message ?? error))
       });
     });
@@ -794,8 +797,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     const deactivateInteraction = event => {
       const insideCanvas = canvas.contains(event.target);
       sheet._nexusCanvasKeyboardFocus = insideCanvas;
-      if (root.contains(event.target)) {
-        sheet._nexusInteractionActive = true;
+      if (isCanvasInteractionOwnedTarget(event.target, { root, ownerId: interactionOwnerId })) {
+        sheet._nexusInteractionActive = root.contains(event.target);
         return;
       }
       sheet._nexusInteractionActive = false;
