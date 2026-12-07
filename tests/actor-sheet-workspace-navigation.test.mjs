@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { restoreWorkspaceNavigationNodes } from "../scripts/sheets/actor-sheet-workspace-navigation.js";
 import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -39,5 +40,38 @@ assert.match(styles, /\.nexus-sheet-navigation-portal\s*\{[\s\S]*?position:absol
   "The portal is positioned within its owning application and does not block the rest of the Foundry interface.");
 assert.match(styles, /\.nexus-sheet-rail\s*\{[\s\S]*?display:flex;/,
   "Floating rails explicitly use a visible flex layout.");
+
+test("restores navigation nodes to their original parents after portal teardown", () => {
+  const makeParent = () => ({
+    children: [],
+    append(node) {
+      if (node.parentNode) node.parentNode.children = node.parentNode.children.filter(child => child !== node);
+      this.children.push(node);
+      node.parentNode = this;
+    },
+    insertBefore(node, reference) {
+      if (node.parentNode) node.parentNode.children = node.parentNode.children.filter(child => child !== node);
+      const index = this.children.indexOf(reference);
+      this.children.splice(index < 0 ? this.children.length : index, 0, node);
+      node.parentNode = this;
+    }
+  });
+  const source = makeParent();
+  const portal = makeParent();
+  const spacer = { parentNode: source };
+  const libraryButton = { parentNode: source };
+  const layoutButton = { parentNode: source };
+  source.children = [libraryButton, spacer, layoutButton];
+  const snapshots = [
+    { node: libraryButton, parent: source, nextSibling: spacer },
+    { node: layoutButton, parent: source, nextSibling: null }
+  ];
+  portal.append(libraryButton);
+  portal.append(layoutButton);
+  restoreWorkspaceNavigationNodes(snapshots);
+  assert.deepEqual(source.children, [libraryButton, spacer, layoutButton]);
+  assert.equal(libraryButton.parentNode, source);
+  assert.equal(layoutButton.parentNode, source);
+});
 
 console.log("NEXUS sheet native mode menu and floating layout rail contracts passed.");
