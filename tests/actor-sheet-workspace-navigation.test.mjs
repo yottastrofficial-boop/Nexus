@@ -27,12 +27,16 @@ assert.match(template, /data-layout-add/,
   "The add-layout action remains available in configuration mode.");
 assert.match(navigation, /right\.className = "nexus-sheet-rail nexus-sheet-rail-right"/,
   "The layout rail is rendered as an independent floating rail.");
+assert.match(navigation, /app\.append\(portal\)/,
+  "The floating controls must be mounted inside their owning Foundry application.");
+assert.doesNotMatch(navigation, /document\.body\.append\(portal\)/,
+  "A body-level portal can be hidden below ApplicationV2 top-layer windows.");
 assert.match(navigation, /right\.append\(\.\.\.layoutSource\.querySelectorAll\("\[data-layout-id\], \[data-layout-add\]"\)\)/,
   "Layout buttons are moved into the visible portal rail.");
 assert.match(styles, /\.nexus-sheet-rail-right\s*\{\s*width:64px;/,
   "The floating layout rail has explicit visible geometry.");
-assert.match(styles, /\.nexus-sheet-navigation-portal\s*\{[\s\S]*?pointer-events:none;/,
-  "The portal does not block the rest of the Foundry interface.");
+assert.match(styles, /\.nexus-sheet-navigation-portal\s*\{[\s\S]*?position:absolute;[\s\S]*?pointer-events:none;/,
+  "The portal is positioned within its owning application and does not block the rest of the Foundry interface.");
 assert.match(styles, /\.nexus-sheet-rail\s*\{[\s\S]*?display:flex;/,
   "Floating rails explicitly use a visible flex layout.");
 
