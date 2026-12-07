@@ -5772,7 +5772,7 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 .nexus-sheet-navigation-portal .nexus-layout-context-menu { pointer-events:auto; }
 
 
-/* NEXUS — correções do Canvas de configuração e dos estados visuais. */
+/* Estados do Canvas de configuração. */
 .nexus-sheet[data-mode="config"] .nexus-canvas[data-grid="true"] {
   background-image: radial-gradient(
     color-mix(in srgb, var(--nexus-accent-color, #52647b) 72%, transparent) .75px,
@@ -5787,26 +5787,42 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 .nexus-canvas .nexus-component-heading {
   background: transparent !important;
   border: 0 !important;
-  border-bottom: 0 !important;
   box-shadow: none !important;
   margin: 0 !important;
 }
-.nexus-canvas .nexus-component.is-selected,
-.nexus-canvas .nexus-component.is-selection-highlight {
-  outline: none !important;
+
+/* A seleção muda apenas o contorno; os estilos próprios dos membros são preservados. */
+.nexus-canvas .nexus-component.is-selected:not(.is-group-selected-member),
+.nexus-canvas .nexus-component.is-selection-highlight:not(.is-group-selected-member) {
+  outline: 1px solid var(--nexus-highlight-color, #78b7e8) !important;
   outline-offset: 0 !important;
+  border-color: var(--nexus-highlight-color, #78b7e8) !important;
   box-shadow: none !important;
-  border: 1px solid var(--nexus-highlight-color, #78b7e8) !important;
+  filter: none !important;
 }
-.nexus-canvas .nexus-component.is-group-member.is-group-inspecting:not(.is-selected) {
-  outline: none !important;
-  box-shadow: none !important;
+.nexus-canvas .nexus-component.is-group-member,
+.nexus-canvas .nexus-component.is-group-member:hover {
   background: var(--nexus-component-bg, transparent) !important;
+  border-color: var(--nexus-component-border, transparent) !important;
+  border-radius: var(--nexus-component-radius, 0px) !important;
+  box-shadow: none !important;
 }
-.nexus-canvas .nexus-component.is-group-member.is-selected {
-  outline: none !important;
+.nexus-canvas .nexus-component.is-group-member .nexus-component-content {
+  background: transparent !important;
+}
+.nexus-canvas .nexus-component.is-group-member.is-selected:not(.is-group-selected-member) {
+  outline: 1px solid var(--nexus-highlight-color, #78b7e8) !important;
   outline-offset: 0 !important;
-  border: 1px solid var(--nexus-highlight-color, #78b7e8) !important;
+}
+.nexus-canvas .nexus-component.is-group-selected-member {
+  outline: none !important;
+  background: var(--nexus-component-bg, transparent) !important;
+  border-color: var(--nexus-component-border, transparent) !important;
+  box-shadow: none !important;
+}
+.nexus-canvas .nexus-component.is-group-inspecting {
+  outline: 1px dashed var(--nexus-highlight-color, #78b7e8) !important;
+  background: var(--nexus-component-bg, transparent) !important;
   box-shadow: none !important;
 }
 .nexus-canvas .nexus-group-surface.is-selected {
@@ -5826,35 +5842,16 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   pointer-events: auto;
 }
 .nexus-sheet-navigation-portal .nexus-layout-context-menu[hidden] { display: none !important; }
-
-
-/* Seleção do Canvas: destaque apenas estrutural, sem recolorir o conteúdo do card. */
-.nexus-canvas .nexus-component.is-selected,
-.nexus-canvas .nexus-component.is-selection-highlight {
-  outline: none !important;
-  outline-offset: 0 !important;
-  box-shadow: none !important;
-  border-color: color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 52%, var(--nexus-component-border, var(--nexus-panel-border, #52647b))) !important;
-  filter: none !important;
-}
-.nexus-canvas .nexus-component.is-group-inspecting {
-  outline: none !important;
-  box-shadow: none !important;
-  background: var(--nexus-component-bg, transparent) !important;
-  filter: none !important;
-}
-.nexus-canvas .nexus-component.is-group-member.is-selected {
-  background: var(--nexus-component-bg, transparent) !important;
-}
 .nexus-sheet-rail .nexus-canvas-group-action:disabled {
   opacity: .38 !important;
   cursor: not-allowed !important;
   pointer-events: none !important;
 }
-.nexus-sheet-rail .nexus-canvas-group-action i { color: var(--nexus-panel-text, #d9e3ef) !important; }
+.nexus-sheet-rail .nexus-canvas-group-action i {
+  color: var(--nexus-panel-text, #d9e3ef) !important;
+}
 
-
-/* O contato geométrico deve prevalecer também sobre os estados hover/seleção dos membros. */
+/* Contato geométrico: apenas o canto que realmente toca perde o arredondamento. */
 .nexus-canvas .nexus-component.nexus-component-corner-square-tl { border-top-left-radius: 0 !important; }
 .nexus-canvas .nexus-component.nexus-component-corner-square-tr { border-top-right-radius: 0 !important; }
 .nexus-canvas .nexus-component.nexus-component-corner-square-br { border-bottom-right-radius: 0 !important; }
@@ -5863,53 +5860,24 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 .nexus-canvas .nexus-group-surface.nexus-group-corner-square-tr { border-top-right-radius: 0 !important; }
 .nexus-canvas .nexus-group-surface.nexus-group-corner-square-br { border-bottom-right-radius: 0 !important; }
 .nexus-canvas .nexus-group-surface.nexus-group-corner-square-bl { border-bottom-left-radius: 0 !important; }
-
-
-/* NEXUS Canvas — restauração dos estados visuais sem alterar conteúdo ou cores-base. */
-.nexus-canvas .nexus-component.is-selected,
-.nexus-canvas .nexus-component.is-selection-highlight {
-  outline: none !important;
-  outline-offset: 0 !important;
-  box-shadow: none !important;
-  filter: none !important;
+.nexus-canvas .nexus-group-surface.nexus-group-touching-top {
+  border-top-left-radius: 0 !important;
+  border-top-right-radius: 0 !important;
 }
-.nexus-canvas .nexus-component.is-selected:not(.is-group-selected-member),
-.nexus-canvas .nexus-component.is-selection-highlight:not(.is-group-selected-member) {
-  outline: none !important;
-  outline-offset: 0 !important;
-  box-shadow: none !important;
-  filter: none !important;
-  border-color: var(--nexus-highlight-color, #78b7e8) !important;
+.nexus-canvas .nexus-group-surface.nexus-group-touching-right {
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
 }
-.nexus-canvas .nexus-component.is-group-member,
-.nexus-canvas .nexus-component.is-group-member:hover {
-  border: 0 !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
-  background: transparent !important;
+.nexus-canvas .nexus-group-surface.nexus-group-touching-bottom {
+  border-bottom-left-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
 }
-.nexus-canvas .nexus-component.is-group-member .nexus-component-content {
-  background: transparent !important;
-}
-.nexus-canvas .nexus-component.is-group-member.is-selected:not(.is-group-selected-member) {
-  border: 1px solid var(--nexus-highlight-color, #78b7e8) !important;
-  outline: none !important;
-  background: transparent !important;
-}
-.nexus-canvas .nexus-component.is-group-selected-member {
-  border: 0 !important;
-  outline: none !important;
-  box-shadow: none !important;
-  background: transparent !important;
-}
-.nexus-canvas .nexus-group-surface.is-selected {
-  outline: 1px solid var(--nexus-highlight-color, #78b7e8) !important;
-  outline-offset: 0 !important;
-  border-color: var(--nexus-highlight-color, #78b7e8) !important;
-  box-shadow: none !important;
+.nexus-canvas .nexus-group-surface.nexus-group-touching-left {
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
 }
 
-/* As alças de moldura continuam funcionais, mas deixam de dominar visualmente o grupo. */
+/* Alças discretas, mantendo a área de interação e os cursores direcionais. */
 .nexus-canvas .nexus-group-resize-handle {
   width: 6px !important;
   height: 6px !important;
@@ -5926,9 +5894,3 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   min-width: 8px !important;
   min-height: 8px !important;
 }
-
-/* Cantos retos aplicam-se também às molduras de grupo em contato real. */
-.nexus-canvas .nexus-group-surface.nexus-group-touching-top { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
-.nexus-canvas .nexus-group-surface.nexus-group-touching-right { border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; }
-.nexus-canvas .nexus-group-surface.nexus-group-touching-bottom { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }
-.nexus-canvas .nexus-group-surface.nexus-group-touching-left { border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important; }
