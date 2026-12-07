@@ -25,7 +25,7 @@ const componentBranch = source.slice(componentStart, componentEnd);
 assert.match(componentBranch, /selectedGroupMembers[\s\S]*?beginGroupMove\(selectedGroup, p, event\)/,
   "Dragging a member of an explicitly selected group must move its frame and nested manual frames with its components");
 
-assert.match(componentBranch, /const completeSelectedGroup[\s\S]*?if \(completeSelectedGroup\)[\s\S]*?beginGroupMove\(selectedGroup, p, event\)[\s\S]*?event\.preventDefault\(\);\s*return;/,
+assert.match(componentBranch, /const completeSelectedGroup[\s\S]*?if \(completeSelectedGroup\)[\s\S]*?beginGroupMove\(selectedGroup, p, event\)[\s\S]*?event\.preventDefault\(\);\s*clearGestureIntent\(\);\s*return;/,
   "A selected group that cannot move must not fall back to moving only the clicked member");
 assert.match(componentBranch, /!el\.classList\.contains\("is-locked"\)/,
   "Locked components must be excluded from ordinary multi-selection movement");
