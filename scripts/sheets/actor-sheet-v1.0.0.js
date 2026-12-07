@@ -1912,7 +1912,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     layout.name = name;
     layout.icon = icon;
     this._captureHistory();
-    await this._writeLayouts(layouts, this._activeLayoutId());
+    await this._writeLayouts(layouts, this._activeLayoutId(), { render: false });
     this._currentLayout = layouts[this._activeLayoutId()];
     await this.render({ force: true });
     return true;
