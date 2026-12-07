@@ -26,8 +26,8 @@ const universalContextMenu = readFileSync(new URL("../scripts/core/context-menu.
 
 assert.equal(manifest.styles.at(-1), "styles/nexus-design-system.css",
   "The Design System must remain the final shared stylesheet.");
-assert.ok(!manifest.styles.includes("styles/nexus-floating-panels.css"),
-  "The Universal Library must not load the retired sheet-panel stylesheet.");
+assert.ok(manifest.styles.includes("styles/nexus-floating-panels.css"),
+  "The legacy sheet panel stylesheet is required by the restored Actor Sheet workspace.");
 assert.ok(manifest.styles.includes("styles/nexus-universal-library.css"),
   "A camada complementar deve ser carregada depois do stylesheet legado.");
 assert.match(styles, /\.nexus-library-application \.nexus-library-workspace[\s\S]*?grid-template-columns: minmax\(0, 1fr\) var\(--nexus-library-inspector-width\)/,
