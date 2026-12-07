@@ -22,10 +22,19 @@ assert.match(renderer, /groups\.reduce\(\(max, group\) => Math\.max\(max, depthO
 assert.doesNotMatch(renderer, /let depth = 0, cursor = hierarchy\.parentById/,
   "Canvas group rendering must not walk each group's ancestor chain repeatedly");
 
-assert.match(renderer, /group\.backgroundColor \?\? sheet\._currentLayout\?\.cardColor/, "Initial group rendering must honor configured background colors");
-assert.match(renderer, /group\.borderColor \?\? "#52647b"/, "Initial group rendering must honor configured border colors");
-const interactions = await readFile(new URL("../scripts/sheets/canvas-interactions.js", import.meta.url), "utf8");
-assert.match(interactions, /if \(depthOf\(group\.id\) > 0\) surface\.classList\.add\("is-nested"\)/, "Gesture re-renders must preserve nested-group styling");
+assert.match(renderer,/owner\.backgroundColor \?\? sheet\._currentLayout\?\.cardColor/);
+assert.match(renderer,/group\.borderColor \?\? "#52647b"/);
+assert.match(renderer,/isGroupEffectivelyLocked/);
+assert.match(renderer,/nexus-group-resize-handle/);
+assert.match(renderer,/return \{rendered:surfaces\.size,groups,hierarchy,membersByGroupId,surfaces,resizeHandlesById\}/);
+assert.doesNotMatch(renderer,/aria-hidden/);
+const interactions=await readFile(new URL("../scripts/sheets/canvas-interactions.js",import.meta.url),"utf8");
+assert.match(interactions,/import \{ renderCanvasGroups \} from "\.\/canvas-group-rendering\.js"/);
+assert.match(interactions,/renderCanvasGroups\(sheet, root, \{ clampValue: clamp \}\)/);
+assert.doesNotMatch(interactions,/buildGroupHierarchy|const depthOf = id =>/);
+assert.match(interactions,/sheet\._mode!==?"config"/);
+assert.doesNotMatch(interactions,/appearance/);
+assert.match(interactions,/groupLayoutOriginStart/);
 console.log("Canvas group performance regressions passed.");
 
 const actorSheet = await readFile(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");

@@ -1,13 +1,16 @@
-## Versão em revisão — 1.0.0.200
+## Versão em revisão — 1.0.0.201
 
-A versão 1.0.0.200 reorganiza a ficha em um workspace modular com Canvas central, navegação lateral para Biblioteca, Camadas e Configurações e um trilho independente para layouts. O menu contextual permite administrar layouts sem sobrepor os componentes do Canvas.
+A versão 1.0.0.201 reúne a correção do menu nativo da ficha e uma revisão funcional do Canvas. A edição usa os modos Padrão e Configuração; grupos e subgrupos compartilham o mesmo mecanismo de renderização e preservam suas relações durante reorganização, cópia, duplicação e uso pela Biblioteca.
 
-- Grupos antigos mantêm limites automáticos; o modo manual é ativado somente por redimensionamento explícito.
-- Movimento de grupos principais preserva o deslocamento de molduras manuais aninhadas.
-- Alinhamento inteligente, limites do Canvas e duplicação consideram a geometria independente.
-- Não há migração de layouts nem alteração de schemas de Actor, IDs, flags ou dados mecânicos.
-- Testes unitários, contratos automatizados, CI e validação do pacote: aprovados.
+- A hierarquia é normalizada para impedir ciclos, referências inválidas e propriedade duplicada de componentes.
+- Movimentação de grupos preserva molduras manuais e origens de layout em todos os níveis aninhados.
+- Layouts horizontal, vertical e em grade consideram a moldura manual de subgrupos e permanecem estáveis após re-renderização.
+- Bloqueio e visibilidade continuam herdados dos grupos ancestrais.
+- A divisória entre o título e o conteúdo dos cards foi removida.
+- Não há alteração do formato persistido de layouts, IDs, flags, schemas de Actor ou dados mecânicos.
+- CI e pacote: aguardando validação desta revisão.
 - Validação visual/funcional manual no Foundry VTT 14.360: pendente.
+- Último checkpoint funcional confirmado: 1.0.0.192.
 
 ## Versão preparada para publicação — 1.0.0.196
 

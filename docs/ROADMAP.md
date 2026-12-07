@@ -1,9 +1,10 @@
-## NEXUS 1.0.0.200 — Workspace modular e navegação de layouts
+## NEXUS 1.0.0.201 — Hierarquia de grupos e refinamento do Canvas
 
-- Reorganiza a ficha em torno de um Canvas central com trilhos laterais de ferramentas e layouts.
-- Biblioteca, Camadas e Configurações passam a ser acessadas pelo trilho esquerdo; layouts independentes ficam no trilho direito.
-- Criação, renomeação, alteração de ícone, propriedades básicas, duplicação e exclusão protegida do layout Principal estão disponíveis.
-- A validação automatizada precisa ser confirmada após a atualização dos manifestos e documentos.
+- Corrige o uso do modo Configuração nas interações de Canvas e unifica a renderização inicial e a renderização após gestos.
+- Preserva a hierarquia ao mover vários grupos, impede ciclos em todos os tipos de reparenting e mantém a seleção após operações em lote.
+- Molduras manuais e origens de layout acompanham grupos e subgrupos em layouts automáticos, cópia, duplicação e Biblioteca.
+- A divisória abaixo dos títulos dos cards foi removida.
+- Testes automatizados e construção do pacote: aguardando a CI desta revisão.
 - Validação visual/funcional manual no Foundry VTT 14.360: pendente.
 
 ## Histórico — 1.0.0.198 — Molduras independentes de grupos no Canvas

@@ -50,12 +50,11 @@ export function resolveSheetLayerMoveSelection({
   const selectedGroupId = groupIds.length === 1 && hierarchy?.groupById?.has(groupIds[0])
     ? groupIds[0]
     : null;
-  const selectedIds = selectedGroupId
-    ? hierarchy?.descendants?.get(selectedGroupId) ?? []
-    : movingComponentIds;
+  const groupDescendants = groupIds.flatMap(id => hierarchy?.descendants?.get(id) ?? []);
+  const selectedIds = [...groupDescendants, ...Array.from(movingComponentIds ?? [], toId)];
   return {
     selectedGroupId,
-    selectedIds: [...new Set(Array.from(selectedIds ?? [], toId).filter(Boolean))]
+    selectedIds: [...new Set(selectedIds.map(toId).filter(Boolean))]
   };
 }
 

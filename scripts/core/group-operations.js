@@ -206,7 +206,17 @@ export function remapGroupSelectionSnapshot(snapshot = {}, {
         y: clampValue((Number(source.y) || 0) + offset, 0, Math.max(0, height - frameHeight)),
         w: frameWidth,
         h: frameHeight
-      } : {})
+      } : {}),
+      ...(source.layoutOrigin
+        && Number.isFinite(Number(source.layoutOrigin.x))
+        && Number.isFinite(Number(source.layoutOrigin.y))
+        ? {
+            layoutOrigin: {
+              x: clampValue(Number(source.layoutOrigin.x) + offset, 0, Math.max(0, width)),
+              y: clampValue(Number(source.layoutOrigin.y) + offset, 0, Math.max(0, height))
+            }
+          }
+        : {})
     };
   });
   const rootGroupIds = sourceGroups

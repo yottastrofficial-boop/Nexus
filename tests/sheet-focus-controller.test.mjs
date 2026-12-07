@@ -51,6 +51,13 @@ const movedGroupSelection = resolveSheetLayerMoveSelection({
 });
 assert.deepEqual(movedGroupSelection, { selectedGroupId: "moving-group", selectedIds: ["a", "b"] },
   "moving a group must retain the group selection and all of its descendant components");
+const movedMultipleGroupsSelection=resolveSheetLayerMoveSelection({
+  movingGroupIds:["group-a","group-b"],movingComponentIds:["loose"],
+  hierarchy:{groupById:new Map([["group-a",{id:"group-a"}],["group-b",{id:"group-b"}]]),descendants:new Map([["group-a",["a","b"]],["group-b",["c","d"]]])}
+});
+assert.deepEqual(movedMultipleGroupsSelection,{selectedGroupId:null,selectedIds:["a","b","c","d","loose"]},
+  "moving multiple groups must preserve every moved subtree and independent component selection");
+
 const movedComponentSelection = resolveSheetLayerMoveSelection({
   movingGroupIds: [],
   movingComponentIds: ["loose"],

@@ -1,3 +1,15 @@
+## 1.0.0.201 — Revisão da hierarquia de grupos e refinamento dos cards
+
+- Remove a divisória entre o título e o conteúdo dos cards.
+- Alinha a edição do Canvas ao modo Configuração, corrigindo gestos, seleção, movimentação e redimensionamento de grupos.
+- Unifica a renderização inicial e a renderização após gestos, preservando superfícies, alças, estados herdados e estilos de grupos aninhados.
+- Reforça a validação de reparenting para impedir ciclos e preserva subárvores quando vários grupos são movidos em conjunto.
+- Mantém a seleção dos componentes ao mover múltiplos grupos e normaliza vínculos de grupo inconsistentes sem alterar o formato persistido.
+- Preserva molduras manuais e origens de layout ao mover, copiar, duplicar e reutilizar composições hierárquicas pela Biblioteca.
+- Corrige a aplicação de layouts aninhados para que molduras manuais e origens dos subgrupos acompanhem o grupo que os contém.
+- Amplia os testes de hierarquia, composição, renderização compartilhada, modos do Canvas e operações com múltiplos grupos.
+- A validação visual/funcional manual desta versão ainda está pendente no Foundry VTT 14.360; a publicação não será tratada como validação manual.
+
 ## 1.0.0.200 — Workspace modular, navegação e refinamento visual da ficha
 
 - Reorganiza a ficha em torno de um Canvas central sem controles de navegação sobre os componentes.
