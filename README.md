@@ -1,12 +1,12 @@
 # NEXUS RPG
 
-**Versão 1.0.0.204 (correção das interações do Canvas):** preserva a seleção ao acionar os controles flutuantes de Agrupar/Desagrupar e as ações do menu contextual da própria ficha, sem interferir em outras fichas. A validação visual/funcional manual no Foundry VTT 14.360 ainda está pendente.
+**Versão 1.0.0.205 (trilhos laterais, seleção e grupos):** reposiciona os trilhos dentro da janela da ficha, simplifica o destaque de seleção para contorno e unifica visualmente as superfícies dos grupos. A validação visual/funcional manual no Foundry VTT 14.360 ainda está pendente.
 
 **Compatibilidade declarada:** Foundry VTT 14, build 360.
 
 **Instalação e atualização:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. O endereço aponta para a última versão publicada e é atualizado automaticamente após a confirmação do pacote correspondente.
 
-A CI cobre sintaxe, regressões, contratos automatizados e integridade do pacote. A validação manual da versão 1.0.0.204 no Foundry VTT 14.360 ainda está pendente. O último checkpoint funcional confirmado permanece em 1.0.0.192.
+A CI cobre sintaxe, regressões, contratos automatizados e integridade do pacote. A versão 1.0.0.205 está integrada à main; a publicação depende da aprovação do workflow e da confirmação do pacote. A validação manual no Foundry VTT 14.360 ainda está pendente. O último checkpoint funcional confirmado permanece em 1.0.0.192.
 
 Consulte [Política de versões e estabilidade](docs/RELEASE_STABILITY_POLICY.md), [Visão do projeto](docs/PROJECT_OVERVIEW.md) e [Roadmap](docs/ROADMAP.md) para distinguir publicação do pacote e validação funcional.
 
