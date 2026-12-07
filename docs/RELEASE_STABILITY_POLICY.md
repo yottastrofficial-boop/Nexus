@@ -1,12 +1,24 @@
-## Preparação de publicação — 1.0.0.203
+## Publicação concluída — 1.0.0.203
 
-A PR #199 reúne correções dos controles flutuantes do Canvas, preservação das cores originais dos cards durante a seleção e restauração do contato entre cantos/bordas em componentes e grupos. A CI da revisão foi aprovada; a integração na `main` e a publicação estável foram solicitadas pelo responsável do projeto.
+A PR #199 foi integrada à main pelo commit 11ea25b217438505a8b496c2b69c23156033312c. O workflow oficial publicou a Release v1.0.0.203, confirmou o asset nexus.zip e sincronizou system.json e manifest.json.
 
-- `system.json` preparado para 1.0.0.203 e download direcionado ao pacote dessa versão.
-- `manifest.json` permanece na última versão publicada até o workflow confirmar a Release `v1.0.0.203` e o asset `nexus.zip`; a sincronização será automática após essa confirmação.
-- Testes automatizados e construção do pacote: aprovados na PR #199.
-- Validação visual/funcional manual no Foundry VTT 14.360: pendente; não será presumida pela aprovação da CI ou pela publicação.
-- O checkpoint funcional confirmado permanece em 1.0.0.192 até validação manual.
+- Controles flutuantes de Agrupar/Desagrupar no modo Configuração, sincronizados com a seleção.
+- Seleção com destaque estrutural discreto, preservando cores de fundo, ícones e textos dos cards.
+- Cálculo de contato entre cantos e bordas para componentes soltos, membros do mesmo grupo e superfícies de grupos, com escopos independentes.
+- CI Validate NEXUS e Validate and Release: aprovadas; suíte completa: 108/108 arquivos de teste.
+- Construção do pacote e integridade do ZIP: aprovadas; Release e asset confirmados.
+- system.json e manifest.json: versão 1.0.0.203 e URL do pacote correspondente.
+- Validação visual/funcional manual no Foundry VTT 14.360: pendente. A publicação não equivale à aprovação manual.
+- Último checkpoint funcional confirmado: 1.0.0.192.
+
+## Resultado da revisão geral — 07/12/2026
+
+- PR #190 (interações e molduras de grupos): não integrar a branch antiga diretamente. A main já contém geometria independente de moldura, oito alças de redimensionamento, captura/ciclo de vida do ponteiro e testes de regressão correspondentes; a branch da PR está 46 commits atrás.
+- PR #193 e PR #187 (remoção dos menus antigos): não integrar as branches antigas. A main já não contém os módulos/arquivos dos painéis legados e o contrato de pacote verifica sua ausência. A PR #193 está 41 commits atrás e sua última CI falhou em imports e contratos de testes desatualizados.
+- PR #185 (consolidação do renderer de grupos): a main já utiliza o renderer compartilhado na renderização inicial e nas atualizações do Canvas; não reaplicar a branch antiga.
+- PR #199: integrada e publicada como 1.0.0.203.
+- PRs antigas de Biblioteca/Chat permanecem trabalho de funcionalidade separado, com dependências e bases divergentes; não fazem parte desta atualização corretiva e devem ser reavaliadas individualmente antes de qualquer integração.
+- Nenhuma pendência manual foi marcada como concluída por inferência da CI.
 
 ## Publicação autorizada — 1.0.0.202
 

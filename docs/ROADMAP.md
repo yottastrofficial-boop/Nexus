@@ -1,11 +1,27 @@
-## NEXUS 1.0.0.203 — Correções dos controles e contatos do Canvas
+## NEXUS 1.0.0.203 — Publicada: controles e contatos do Canvas
 
 - Adiciona controles flutuantes de Agrupar e Desagrupar no modo Configuração, sincronizados com a seleção.
 - Preserva as cores originais de cards, ícones e textos durante a seleção.
 - Restaura o contato entre cantos e bordas de componentes soltos, membros do mesmo grupo direto e superfícies de grupos.
 - Retifica somente os cantos que efetivamente encontram outra borda ou canto; contato lateral é tratado separadamente.
-- CI e testes automatizados da revisão: aguardando confirmação final após atualização documental.
-- Validação visual/funcional manual no Foundry VTT 14.360: pendente.
+- CI Validate NEXUS e Validate and Release: aprovadas; suíte completa com 108/108 arquivos de teste.
+- Pacote nexus.zip construído, ZIP verificado, Release v1.0.0.203 publicada e asset confirmado.
+- system.json e manifest.json sincronizados em 1.0.0.203.
+- Validação visual/funcional manual no Foundry VTT 14.360: pendente; último checkpoint funcional confirmado: 1.0.0.192.
+
+## Pendências de validação manual — Foundry VTT 14.360
+
+A automação e a publicação da 1.0.0.203 não substituem a conferência no cliente real. Executar em mundo descartável, com dados temporários:
+
+- [ ] Abrir a ficha e alternar entre Padrão, Configuração e Edição; conferir trilhos, navegação de layouts e foco.
+- [ ] Selecionar um e vários componentes; confirmar habilitação dos controles Agrupar/Desagrupar e executar as duas operações.
+- [ ] Testar grupos aninhados, cópia, recorte, colagem, duplicação, exclusão e preservação das relações.
+- [ ] Mover e redimensionar molduras de grupos pelas alças; confirmar que os componentes internos não são escalados e que a geometria persiste após salvar/reabrir.
+- [ ] Testar snap, guias, bloqueios e cancelamento/perda de captura do ponteiro; confirmar que a ficha não fica travada.
+- [ ] Conferir contato de cantos/bordas em componentes soltos, membros do mesmo grupo e superfícies de grupos; confirmar isolamento entre grupos e cores originais durante a seleção.
+- [ ] Abrir/fechar a Biblioteca, salvar e inserir recursos; testar os fluxos de arrastar/soltar que forem suportados pelo tipo de documento.
+- [ ] Criar, editar, salvar, reabrir e simular um Fluxo; só então testar execução real e permissões.
+- [ ] Registrar versão carregada, erros do console e resultados; remover os dados temporários ao terminar.
 
 ## NEXUS 1.0.0.202 — Correções do Canvas e dos grupos hierárquicos
 
@@ -48,7 +64,7 @@
 - Testes de regressão dedicados adicionados. CI: aguardando execução da PR.
 - Validação visual/funcional real no Foundry VTT 14.360: pendente.
 
-**Limitação identificada:** as superfícies de grupo continuam com limites automáticos derivados dos membros; redimensionamento independente da superfície do grupo não está exposto nesta versão. O redimensionamento individual dos componentes é suportado.
+**Limitação daquela versão:** as superfícies de grupo ainda não tinham redimensionamento independente. Essa limitação foi resolvida na 1.0.0.198, que introduziu molduras manuais independentes e alças de redimensionamento sem escalar os componentes internos.
 
 ## NEXUS 1.0.0.196 — Canvas-only preparado; validação manual pendente
 
