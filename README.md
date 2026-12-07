@@ -1,6 +1,6 @@
 # NEXUS RPG
 
-**Versão 1.0.0.206 (recuperação do Canvas):** restaura a base visual da 1.0.0.204, recupera os trilhos laterais no viewport e corrige a limpeza dos listeners de navegação e seleção. Preserva componentes, grupos, layouts e dados persistidos. A validação visual/funcional manual no Foundry VTT 14.360 ainda está pendente.
+**Versão 1.0.0.207 (grupos e subgrupos do Canvas):** unifica a geometria de molduras aninhadas, preserva molduras manuais dos subgrupos e corrige o tratamento de componentes bloqueados em movimentos por mouse, teclado e seleção múltipla. A validação visual/funcional manual no Foundry VTT 14.360 ainda está pendente.
 
 **Compatibilidade declarada:** Foundry VTT 14, build 360.
 
