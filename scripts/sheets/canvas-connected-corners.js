@@ -116,22 +116,27 @@ export function updateCanvasConnectedCorners(canvas, tolerance = 2.5) {
     else node.classList.remove("is-compact");
   }
 
-  // A seleção não muda a geometria nem o escopo de contato. Membros de grupos
-  // participam apenas com irmãos de propriedade direta; nunca cruzam grupos.
-  const componentEntries = allComponents.map(node => ({
+  const allGroupSurfaces = [...canvas.querySelectorAll(".nexus-group-surface")];
+  const groupEntries = allGroupSurfaces.map(node => ({
     node,
-    prefix: "nexus-component",
-    scope: node.classList.contains("is-group-member")
-      ? "component-group:" + String(node.dataset.groupId ?? "")
-      : "component-root",
+    prefix: "nexus-group",
+    scope: Number(node.dataset.groupDepth) > 0
+      ? "group-children:" + String(node.dataset.parentGroupId ?? "")
+      : "canvas-surfaces",
     rect: getRect(node)
   }));
-  const groupEntries = [...canvas.querySelectorAll(".nexus-group-surface")].map(node => ({
-    node, prefix: "nexus-group", scope: "group-surfaces", rect: getRect(node)
-  }));
+  // Membros não desenham bordas próprias: a moldura do grupo é a superfície
+  // visual única. Só componentes soltos e molduras de grupos entram no escopo
+  // externo de contato; grupos aninhados comparam apenas molduras irmãs.
+  const componentEntries = allComponents
+    .filter(node => !node.classList.contains("is-group-member"))
+    .map(node => ({ node, prefix: "nexus-component", scope: "canvas-surfaces", rect: getRect(node) }));
   const entries = [...componentEntries, ...groupEntries];
-
-  for (const entry of entries) {
+  const clearEntries = [
+    ...allComponents.map(node => ({ node, prefix: "nexus-component" })),
+    ...allGroupSurfaces.map(node => ({ node, prefix: "nexus-group" }))
+  ];
+  for (const entry of clearEntries) {
     entry.node.classList.remove(
       ...cornerNames.map(name => entry.prefix + "-corner-square-" + name),
       ...sideNames.map(side => entry.prefix + "-touching-" + side)
@@ -174,8 +179,8 @@ export function observeCanvasConnectedCorners(canvas) {
     record = { observer, mutationObserver, observed: new Set(), schedule, cleanup };
     observerByCanvas.set(canvas, record);
   }
-  // Only component rectangles participate in contact-corner calculations.
-  const current = new Set([...canvas.querySelectorAll(".nexus-component")]);
+  // Observe components and shared group surfaces: both can change the outer contact geometry.
+  const current = new Set([...canvas.querySelectorAll(".nexus-component"), ...canvas.querySelectorAll(".nexus-group-surface")]);
   for (const node of record.observed) if (!current.has(node)) { record.observer?.unobserve(node); record.observed.delete(node); }
   for (const node of current) if (!record.observed.has(node)) { record.observer?.observe(node); record.observed.add(node); }
   record.schedule();
