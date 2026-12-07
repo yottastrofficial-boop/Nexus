@@ -6,7 +6,7 @@
 
 **Instalação e atualização:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. O endereço aponta para a última versão publicada e é atualizado automaticamente após a confirmação do pacote correspondente.
 
-CI Validate NEXUS e Validate and Release aprovadas; pacote `nexus.zip` da 1.0.0.206 construído, verificado e publicado na Release oficial. O manifesto estável será sincronizado pelo workflow após a confirmação do asset. A validação visual/funcional manual no Foundry VTT 14.360 ainda está pendente. O último checkpoint funcional confirmado permanece em 1.0.0.192.
+A integração da PR #205 passou pela suíte automatizada da revisão (109/109 arquivos de teste). A publicação da 1.0.0.207 será concluída pelo workflow oficial após a sincronização desta documentação; a validação visual/funcional manual no Foundry VTT 14.360 permanece pendente.
 
 ## Visão geral
 
