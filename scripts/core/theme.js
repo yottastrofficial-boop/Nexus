@@ -139,9 +139,32 @@ export const applyThemeTokens = (element, layout = {}, beforeApply = null) => {
     menu: safeColor(layout.menuColor, color("menu", theme.menu)),
     placeholder: safeColor(layout.placeholderColor, color("placeholder", theme.placeholder))
   };
+  const containerStyle = layout.components?.containers && typeof layout.components.containers === "object"
+    ? layout.components.containers
+    : {};
+  const fallbackCard = `color-mix(in srgb, ${layoutColors.card} 68%, ${theme.panel} 32%)`;
+  const componentCardBackground = safeColor(containerStyle.background, theme.surface ?? fallbackCard);
+  const componentCardText = safeColor(containerStyle.text, theme.text);
+  const componentCardBorder = safeColor(containerStyle.border, `color-mix(in srgb, ${theme.border} 72%, ${theme.surface} 28%)`);
+  const componentCardRadius = safeNumber(containerStyle.radius, 0, 18, 7);
+  const componentCardBorderWidth = safeNumber(containerStyle.borderWidth, 0, 4, 1);
+  const componentCardBorderStyle = ["solid", "dashed", "dotted", "none"].includes(containerStyle.borderStyle)
+    ? containerStyle.borderStyle
+    : "solid";
   const values = {
     "--nexus-panel-bg": theme.panel,
     "--nexus-panel-card": layoutColors.card,
+    "--nexus-component-card-bg": componentCardBackground,
+    "--nexus-component-card-text": componentCardText,
+    "--nexus-component-card-border": componentCardBorder,
+    "--nexus-component-card-border-width": `${componentCardBorderWidth}px`,
+    "--nexus-component-card-border-style": componentCardBorderStyle,
+    "--nexus-component-card-radius": `${componentCardRadius}px`,
+    "--nexus-component-card-shadow": "0 2px 7px rgba(0, 0, 0, .22)",
+    "--nexus-component-heading-bg": `color-mix(in srgb, ${componentCardBackground} 90%, ${layoutColors.accent} 10%)`,
+    "--nexus-component-heading-text": componentCardText,
+    "--nexus-component-heading-border": `color-mix(in srgb, ${componentCardBorder} 72%, ${layoutColors.accent} 28%)`,
+    "--nexus-component-card-hover": `color-mix(in srgb, ${componentCardBackground} 92%, ${layoutColors.highlight} 8%)`,
     "--nexus-panel-accent": layoutColors.accent,
     "--nexus-canvas-scroll-bg": layoutColors.scroll,
     "--nexus-window-header-bg": layoutColors.windowHeader,
