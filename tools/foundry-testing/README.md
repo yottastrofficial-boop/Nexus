@@ -75,5 +75,8 @@ O harness usa credenciais locais para abrir o Foundry. **Não compartilhe** o di
 9. Verifica herança de ocultação e bloqueio, além de impedir movimentos indiretos de membros bloqueados por arraste, teclado ou seleção múltipla.
 10. Abre duas fichas ao mesmo tempo, verifica que cada Canvas é independente e fecha uma sem afetar a outra.
 11. Remove os Actors temporários em blocos `finally`, inclusive quando uma asserção falha.
+12. Abre os seis painéis independentes, confirma dimensões de 400 × 600, evita janelas duplicadas e verifica a Biblioteca como aplicação separada.
+13. Exercita o ciclo de vida do editor de Comportamento: cria fluxo, gatilhos, condições e ações; renomeia, duplica, remove, salva e confirma persistência após reabrir a ficha.
+14. Abre fichas de dois Actors simultaneamente e verifica que os painéis pertencem à ficha correta e fecham de forma independente.
 
 Esses testes exigem uma sessão real do Foundry VTT 14.360 e um mundo descartável. Eles não são executados pela CI de pacote. A cobertura do harness deve ser executada localmente antes de declarar a interação visual validada.
