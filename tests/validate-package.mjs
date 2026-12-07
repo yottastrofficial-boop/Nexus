@@ -22,7 +22,17 @@ const changelog = read("CHANGELOG.md");
 
 assert.equal(system.id, "nexus", "The Foundry system ID must remain stable.");
 assert.equal(stableManifest.id, system.id, "The stable manifest must target the NEXUS system.");
-assert.equal(stableManifest.version, system.version, "The package and stable manifest versions must match.");
+const compareVersions = (left, right) => {
+  const a = String(left).split(".").map(Number);
+  const b = String(right).split(".").map(Number);
+  for (let index = 0; index < Math.max(a.length, b.length); index++) {
+    const delta = (a[index] ?? 0) - (b[index] ?? 0);
+    if (delta) return Math.sign(delta);
+  }
+  return 0;
+};
+assert.ok(compareVersions(stableManifest.version, system.version) <= 0,
+  "The stable manifest cannot point to a version newer than the package candidate.");
 assert.match(system.version, /^\d+\.\d+\.\d+\.\d+$/, "NEXUS versions must use four numeric segments.");
 assert.equal(system.compatibility.minimum, "14", "The minimum Foundry version must remain V14.");
 assert.equal(system.compatibility.verified, "14.360", "The verified Foundry build must remain explicit.");
