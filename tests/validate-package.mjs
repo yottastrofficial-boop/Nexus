@@ -61,8 +61,11 @@ assert.doesNotMatch(sheet, /SHEET_TOOL_|SHEET_CANVAS_ONLY_MODE|SHEET_TOOL_NAVIGA
   "The Actor sheet controller must not retain the old panel lifecycle.");
 assert.doesNotMatch(listeners, /data-tool-panel|data-inspector-tab|data-layer-|showUniversalContextMenu|_openFloatingPanel|_mountFloatingUI/,
   "Sheet listeners must not retain old panel or context-menu routes.");
-assert.doesNotMatch(canvas, /Propriedades|openProperties|showUniversalContextMenu|sheet-panel-context|_openFloatingPanel|_nexusPanelWindows/,
+assert.doesNotMatch(canvas, /Propriedades|openProperties|sheet-panel-context|_openFloatingPanel|_nexusPanelWindows/,
   "Canvas interactions must not reopen the retired Properties or panel workflows.");
+assert.match(canvas, /showUniversalContextMenu/);
+assert.match(canvas, /listen\(canvas, "contextmenu"/,
+  "The Canvas must expose the new universal context menu without restoring legacy panels.");
 assert.doesNotMatch(read("styles/nexus-v1.0.0.css"), /nexus-floating-ui|nexus-floating-tools|nexus-floating-right|nexus-panel-window/,
   "The active sheet stylesheet must not retain retired floating-panel selectors.");
 
@@ -123,7 +126,9 @@ assert.match(propertyWrites, /serializeActorPropertyWrite/,
 
 assert.doesNotMatch(listeners, /addEventListener\("contextmenu"/,
   "The retired sheet context-menu entry point must not return.");
-assert.doesNotMatch(canvas, /Propriedades|openProperties|showUniversalContextMenu|sheet-panel-context|_openFloatingPanel/,
+assert.doesNotMatch(canvas, /Propriedades|openProperties|sheet-panel-context|_openFloatingPanel/,
   "Canvas interactions must not reopen the retired Properties or panel workflows.");
+assert.match(canvas, /showUniversalContextMenu/);
+assert.match(canvas, /listen\(canvas, "contextmenu"/);
 
 console.log("NEXUS package and Canvas-only architecture contracts: OK");
