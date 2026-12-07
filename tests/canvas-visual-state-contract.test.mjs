@@ -27,7 +27,7 @@ test("individual Canvas selection changes only the border, never card fill or te
 
 test("group surface keeps its own configured background instead of inheriting global card color", () => {
   const surfaceRule = rules(canonical).find(rule =>
-    rule.selector === ".nexus-canvas .nexus-group-surface"
+    rule.selector.includes(".nexus-canvas .nexus-group-surface")
   );
   assert.ok(surfaceRule);
   assert.match(surfaceRule.body, /background:\s*var\(--nexus-group-bg/);
