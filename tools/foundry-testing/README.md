@@ -65,7 +65,7 @@ O harness usa credenciais locais para abrir o Foundry. **Não compartilhe** o di
 ## Cobertura atual
 
 1. Confirma que o Foundry está pronto, que o sistema carregado é `nexus`, que a sessão é GM e que o mundo corresponde ao ID configurado.
-2. Cria um Actor temporário e ativa o modo de Configuração pela API da ficha.
+2. Cria um Actor temporário e ativa o modo de Aparência, que habilita a edição do Canvas na ficha recuperada pela API da ficha.
 3. Simula o arraste de um componente da paleta e verifica a inserção no grid sem sobrepor a prévia da Biblioteca.
 4. Cria dois componentes reais, agrupa-os e verifica que a ficha continua responsiva.
 5. Redimensiona a moldura do grupo sem alterar os componentes, move um membro da seleção agrupada e verifica que a moldura manual e os membros acompanham o mesmo deslocamento.
