@@ -15,7 +15,7 @@ test("the restored sheet exposes its complete legacy editing workspace", () => {
 });
 test("the Canvas remains editable in Appearance mode and preserves persisted layouts", () => {
   assert.match(template, /class="nexus-canvas"/);
-  assert.match(sheet, /this\._mode = "play"/);
+  assert.match(sheet, /this\._mode \?\?= "play"/);
   assert.match(sheet, /async _readLayouts\(\)/);
   assert.match(sheet, /async _writeLayouts\(/);
   assert.match(sheet, /async _saveCanvas\(/);

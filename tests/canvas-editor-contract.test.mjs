@@ -27,7 +27,7 @@ test("legacy group removal and deletion preserve surviving nested groups", () =>
 });
 test("Canvas keeps the inspector and universal context menu connected", () => {
   assert.match(interactions, /showUniversalContextMenu/);
-  assert.match(interactions, /sheet\._openFloatingPanel\?\.\("component"\)/);
+  assert.match(interactions, /openComponentInspector/);
   assert.match(sheet, /_openFloatingPanel/);
 });
 test("group frame observers have an explicit cleanup path", () => {

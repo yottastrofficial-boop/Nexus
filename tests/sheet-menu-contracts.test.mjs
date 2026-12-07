@@ -18,7 +18,7 @@ test("legacy tool panels and inspector entry points are available", () => {
 });
 test("Canvas context actions and component persistence listeners remain connected", () => {
   assert.match(canvas, /showUniversalContextMenu/);
-  assert.match(canvas, /openProperties/);
+  assert.match(canvas, /openComponentInspector/);
   assert.match(canvas, /_openFloatingPanel/);
   assert.match(listeners, /\[data-system-path\]/);
   assert.match(listeners, /\[data-component-local-value\]/);
