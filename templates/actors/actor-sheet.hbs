@@ -1,11 +1,4 @@
 <form class="nexus-sheet" data-mode="{{nexus.mode}}" autocomplete="off">
-  {{#if nexus.modeMenuOpen}}
-    <div class="nexus-sheet-mode-menu" role="menu" aria-label="Modo da ficha">
-      <button type="button" role="menuitem" data-sheet-mode="play" {{#if nexus.isPlayMode}}aria-current="true"{{/if}}><i class="fa-solid fa-eye" aria-hidden="true"></i><span>Padrão</span></button>
-      <button type="button" role="menuitem" data-sheet-mode="config" {{#if nexus.isConfigMode}}aria-current="true"{{/if}}><i class="fa-solid fa-sliders" aria-hidden="true"></i><span>Configuração</span></button>
-    </div>
-  {{/if}}
-
   <nav class="nexus-sheet-library-source" hidden aria-label="Ferramentas da ficha">
     <button type="button" class="nexus-sheet-rail-button" data-sheet-library title="Biblioteca" aria-label="Abrir Biblioteca">
       <i class="fa-solid fa-book-open" aria-hidden="true"></i>
