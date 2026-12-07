@@ -1,4 +1,4 @@
-## 1.0.0.199 — Workspace modular e navegação de layouts da ficha
+## 1.0.0.200 — Workspace modular, navegação e refinamento visual da ficha
 
 - Reorganiza a ficha em torno de um Canvas central sem controles de navegação sobre os componentes.
 - Adiciona trilho esquerdo para Biblioteca Universal, Camadas e Configurações, com painel lateral próprio.
