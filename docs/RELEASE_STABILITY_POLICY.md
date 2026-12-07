@@ -7,7 +7,7 @@ A revisão estabiliza a persistência e a interação de grupos do Canvas após 
 - Seleção de grupo completo mantém a superfície compartilhada sem divisórias de borda entre os membros.
 - Caminhos de pointerdown sem gesto encerram o estado temporário de interação e cliques secundários não iniciam movimento.
 - O schema persistido permanece inalterado.
-- A CI e o pacote devem ser aprovados antes da publicação; a inspeção funcional no Foundry VTT 14.360 continua obrigatória.
+- CI aprovada: 118/118 arquivos de teste e 110/110 scripts; Release v1.0.0.209 publicada, asset `nexus.zip` confirmado e `manifest.json`/`system.json` sincronizados. A inspeção funcional no Foundry VTT 14.360 continua obrigatória.
 - **Último checkpoint funcional confirmado: `1.0.0.192`.**
 
 ## Revisão integrada — 1.0.0.208
