@@ -4,8 +4,19 @@ import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 
+test("nested group frame geometry is shared by rendering, snapping and gestures", () => {
+  assert.match(groupFrames, /export function resolveGroupFrameMap/);
+  assert.match(groupRenderer, /resolveGroupFrameMap/);
+  assert.match(groupRenderer, /frameRects/);
+  assert.match(interactions, /resolveGroupFrameMap/);
+  assert.match(interactions, /groupFrameRects\.get\(String\(group\.id\)\)/);
+});
+
 test("Canvas grouping uses the tested composition operation and writes only one render cycle", () => {
   const sheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
+const groupRenderer = read("../scripts/sheets/canvas-group-rendering.js");
+const interactions = read("../scripts/sheets/canvas-interactions.js");
+const groupFrames = read("../scripts/core/group-frame-geometry.js");
   assert.match(sheet, /createGroupFromSelection\(/);
   assert.match(sheet, /_writeLayouts\(layouts, active, \{ render: false \}\)/);
   assert.match(sheet, /async _ungroupSelection[\s\S]*?getTopLevelSelectedGroups/);
