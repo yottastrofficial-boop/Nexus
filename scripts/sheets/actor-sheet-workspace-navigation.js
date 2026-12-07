@@ -151,6 +151,13 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
       event.stopPropagation();
       void sheet._setMode(button.dataset.sheetMode);
     });
+    root.addEventListener("click", event => {
+      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+      if (sheet._modeMenuOpen && target && !target.closest(".nexus-sheet-mode-menu") && !target.closest("[data-sheet-mode]")) {
+        sheet._modeMenuOpen = false;
+        void sheet.render({ force: true });
+      }
+    });
     root.addEventListener("keydown", event => {
       if (event.key === "Escape" && sheet._modeMenuOpen) {
         sheet._modeMenuOpen = false;
