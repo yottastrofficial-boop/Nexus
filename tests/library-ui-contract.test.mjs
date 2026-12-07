@@ -230,7 +230,8 @@ assert.match(styles, /nexus-library-folder-row > \.nexus-library-folder-toggle:h
 assert.match(catalogExplorer, /\["font", "Fonte"\]/, "Built-in fonts can be filtered through the searchable type suggestions.");
 assert.match(libraryApplication, /showUniversalContextMenu/, "A Biblioteca deve usar o renderizador contextual compartilhado.");
 assert.doesNotMatch(actorListeners, /showUniversalContextMenu|contextmenu/, "A ficha não deve expor o menu contextual legado.");
-assert.doesNotMatch(canvasInteractions, /showUniversalContextMenu|contextmenu/, "O Canvas não deve expor o menu contextual legado.");
+assert.match(canvasInteractions, /showUniversalContextMenu/, "O Canvas deve usar o menu contextual universal compartilhado.");
+assert.match(canvasInteractions, /listen\(canvas, "contextmenu"/, "O botão direito deve abrir o menu contextual do Canvas.");
 assert.match(universalContextMenu, /nexus-universal-context-submenu[\s\S]*?ArrowRight[\s\S]*?ArrowLeft/, "O menu compartilhado deve suportar submenus e navegação por teclado.");
 assert.match(styles, /\.nexus-universal-context-menu/, "Todos os contextos devem compartilhar a mesma apresentação visual.");
 assert.match(libraryApplication, /selectResourceKeys\?\.\(\[clickedKey\]\)/, "O clique direito deve selecionar o recurso antes de executar ações.");
