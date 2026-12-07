@@ -364,12 +364,18 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const selectedGroupMembers = selectedGroup
         ? membersByGroupId.get(String(selectedGroup.id)) ?? []
         : [];
-      if (selectedGroupMembers.length > 1
+      const completeSelectedGroup = selectedGroupMembers.length > 0
         && selectedGroupMembers.some(member => member.dataset.id === id)
-        && selectedGroupMembers.every(member => sheet._selectedIds.has(member.dataset.id))) {
+        && selectedGroupMembers.every(member => sheet._selectedIds.has(member.dataset.id));
+      if (completeSelectedGroup) {
         if (beginGroupMove(selectedGroup, p, event)) return;
+        event.preventDefault();
+        return;
       }
-      const selected=elements().filter(el=>sheet._selectedIds.has(el.dataset.id));
+      const selected = elements().filter(el =>
+        sheet._selectedIds.has(el.dataset.id) && !el.classList.contains("is-locked")
+      );
+      if (!selected.length) return;
       const starts=selected.map(el=>({el,...rectOf(el)}));
       gesture={type:edge?"resize":"move",direction:edge,start:p,starts,original:new Set(sheet._selectedIds),target:component,pointerId:event.pointerId,historyCaptured:false,moved:false};
       canvas.setPointerCapture(event.pointerId);event.preventDefault();
@@ -635,24 +641,48 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     let keyboardMoveNestedGroupStarts = [];
     let keyboardMovePending = false;
     const beginKeyboardMove = () => {
-      if (keyboardMoveHistoryCaptured) return;
+      if (keyboardMoveHistoryCaptured) return true;
+
+      keyboardMoveAllElements = elements();
+      const selectedGroup = groupsById.get(String(sheet._selectedGroupId ?? ""));
+      const selectedGroupMembers = selectedGroup
+        ? membersByGroupId.get(String(selectedGroup.id)) ?? []
+        : [];
+      const completeSelectedGroup = selectedGroupMembers.length > 0
+        && selectedGroupMembers.every(el => sheet._selectedIds?.has(el.dataset.id));
+
+      if (completeSelectedGroup) {
+        if (selectedGroup.locked || selectedGroupMembers.some(el => el.classList.contains("is-locked"))) return false;
+        keyboardMoveGroup = selectedGroup;
+        keyboardMoveElements = selectedGroupMembers;
+      } else {
+        keyboardMoveGroup = null;
+        keyboardMoveElements = keyboardMoveAllElements.filter(el =>
+          sheet._selectedIds?.has(el.dataset.id) && !el.classList.contains("is-locked")
+        );
+      }
+      if (!keyboardMoveElements.length) return false;
+
       sheet._captureHistory();
       canvas.dataset.nexusGestureActive = "true";
       keyboardMoveHistoryCaptured = true;
       keyboardMoveTouched = new Set();
-      keyboardMoveAllElements = elements();
-      keyboardMoveElements = keyboardMoveAllElements.filter(el => sheet._selectedIds?.has(el.dataset.id));
       keyboardMoveStarts = keyboardMoveElements.map(el => ({ el, ...rectOf(el) }));
-      keyboardMoveGroup = (sheet._activeGroups ?? []).find(group => String(group.id) === String(sheet._selectedGroupId ?? "")) ?? null;
       keyboardMoveGroupStart = keyboardMoveGroup
         ? resolveGroupFrameRect(keyboardMoveGroup, keyboardMoveStarts.map(({ el, ...rect }) => rect))
         : null;
-      keyboardMoveGroupLayoutOriginStart = keyboardMoveGroup?.layoutOrigin&&Number.isFinite(Number(keyboardMoveGroup.layoutOrigin.x))&&Number.isFinite(Number(keyboardMoveGroup.layoutOrigin.y))
-        ?{x:Number(keyboardMoveGroup.layoutOrigin.x),y:Number(keyboardMoveGroup.layoutOrigin.y)}:null;
-      keyboardMoveNestedGroupStarts = keyboardMoveGroup ? collectNestedManualGroupFrames(keyboardMoveGroup.id) : [];
+      keyboardMoveGroupLayoutOriginStart = keyboardMoveGroup?.layoutOrigin
+        && Number.isFinite(Number(keyboardMoveGroup.layoutOrigin.x))
+        && Number.isFinite(Number(keyboardMoveGroup.layoutOrigin.y))
+        ? { x: Number(keyboardMoveGroup.layoutOrigin.x), y: Number(keyboardMoveGroup.layoutOrigin.y) }
+        : null;
+      keyboardMoveNestedGroupStarts = keyboardMoveGroup
+        ? collectNestedManualGroupFrames(keyboardMoveGroup.id)
+        : [];
       keyboardMoveLayout = layoutData();
       keyboardMoveDeltaX = 0;
       keyboardMoveDeltaY = 0;
+      return true;
     };
     const applyKeyboardMoveFrame = () => {
       keyboardMoveFrame = 0;
@@ -684,7 +714,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       syncGroupBounds(false);
     };
     const queueKeyboardMove = (dx, dy) => {
-      beginKeyboardMove();
+      if (!beginKeyboardMove()) return;
       keyboardMoveDeltaX += dx;
       keyboardMoveDeltaY += dy;
       keyboardMovePending = true;
