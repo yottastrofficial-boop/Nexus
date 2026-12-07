@@ -1,31 +1,28 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createSheetInteractionState } from "../scripts/sheets/sheet-interaction-state.js";
+import { resolveSheetFocusTarget } from "../scripts/sheets/sheet-focus-controller.js";
 import { shouldUseLocalTheme } from "../scripts/core/theme.js";
-
-const globalThemeEnvironment = {
-  root: { classList: { contains: name => name === "nexus-design-system" } },
-  design: { getEffectiveTheme: () => ({ allowPlayerOverrides: true }) }
-};
-assert.equal(shouldUseLocalTheme({ theme: "linux", canvasColor: "#8fc7ef" }, globalThemeEnvironment), false,
-  "retired preset IDs must not force stale local colors over the active Design System");
-assert.equal(shouldUseLocalTheme({ theme: "style-medieval" }, globalThemeEnvironment), true,
-  "a supported local preset should remain a valid sheet-level override");
-
+const environment = { root: { classList: { contains: name => name === "nexus-design-system" } }, design: { getEffectiveTheme: () => ({ allowPlayerOverrides: true }) } };
+assert.equal(shouldUseLocalTheme({ theme: "linux", canvasColor: "#8fc7ef" }, environment), false);
+assert.equal(shouldUseLocalTheme({ theme: "style-medieval" }, environment), true);
 const components = [{ id: "component-a" }, { id: "component-b" }];
 const state = createSheetInteractionState({ getComponents: () => components, getGroups: () => [] });
-
 state.setSelection(["component-a"]);
-assert.equal(state.componentTargetId, "component-a", "single selection should become the focused component target");
-state.setSelection([], { targetId: state.componentTargetId });
-assert.deepEqual([...state.selectedIds], [], "clearing visual selection should clear selected IDs");
-
+assert.equal(state.inspectorTargetId, "component-a");
+state.setSelection([], { targetId: state.inspectorTargetId });
+assert.deepEqual([...state.selectedIds], []);
+assert.equal(state.inspectorTargetId, "component-a");
+assert.equal(resolveSheetFocusTarget({ selectedIds: state.selectedIds, focusTargetId: state.inspectorTargetId, components })?.id, "component-a");
 state.setSelection(["component-b"]);
-assert.equal(state.componentTargetId, "component-b", "selecting another component should replace the target");
+assert.equal(state.inspectorTargetId, "component-b");
 state.setSelection(["component-a", "component-b"]);
-assert.equal(state.componentTargetId, null, "multi-selection must not silently target one component");
-
+assert.equal(state.inspectorTargetId, null);
 const sheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
 const listeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
-assert.doesNotMatch(sheet, /_openFloatingPanel|_mountFloatingUI|renderSheetInspector/);
-assert.doesNotMatch(listeners, /nexus-component-inspector|data-inspector-tab|_openFloatingPanel/);
+assert.match(sheet, /NexusPanelWindow/);
+assert.match(sheet, /_mountFloatingUI/);
+assert.match(sheet, /_componentEditorTargetId/);
+assert.match(sheet, /createGroupFromSelection\(/);
+assert.match(listeners, /sheet\._mountFloatingUI\(html\)/);
+console.log("Legacy Actor Sheet selection and inspector regression checks passed.");
