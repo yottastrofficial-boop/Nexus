@@ -6,7 +6,7 @@ A revisão corrige problemas na persistência e interação de grupos e subgrupo
 - Grupos superiores não podem mover nem redimensionar descendentes bloqueados, inclusive por teclado.
 - A seleção de grupo completo preserva a superfície compartilhada e remove divisórias individuais entre seus componentes.
 - Cliques que não iniciam gestos limpam o estado temporário de interação; cliques secundários não iniciam arrastes.
-- CI e validação do pacote ainda precisam ser executadas; o teste funcional real permanece necessário no Foundry VTT 14.360.
+- CI aprovada (118/118 testes e 110/110 scripts), pacote `nexus.zip` publicado e manifestos sincronizados. A validação funcional real permanece necessária no Foundry VTT 14.360.
 
 ## Revisão 1.0.0.208 — recuperação do Canvas e dos painéis
 
