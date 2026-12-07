@@ -3,6 +3,16 @@ import { getCanvasInteractionOwnerId } from "../core/canvas-interaction-boundary
 
 const getRoot = html => html?.[0] ?? html;
 
+/** Restore nodes temporarily moved into the floating navigation portal. */
+export function restoreWorkspaceNavigationNodes(snapshots = []) {
+  for (const snapshot of snapshots) {
+    const { node, parent, nextSibling } = snapshot ?? {};
+    if (!node || !parent) continue;
+    if (nextSibling?.parentNode === parent) parent.insertBefore(node, nextSibling);
+    else parent.append(node);
+  }
+}
+
 export function activateActorSheetWorkspaceNavigation(sheet, html) {
   const root = getRoot(html);
   if (!root) return;
@@ -32,6 +42,11 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
   right.setAttribute("aria-label", "Layouts da ficha");
 
   const libraryButton = librarySource.querySelector("[data-sheet-library]");
+  const layoutNodes = [...layoutSource.querySelectorAll("[data-layout-id], [data-layout-add]")];
+  // Keep the original DOM positions so a later sheet render can rebuild the rails.
+  const movedNodePositions = [libraryButton, ...layoutNodes, contextSource]
+    .filter(Boolean)
+    .map(node => ({ node, parent: node.parentNode, nextSibling: node.nextSibling }));
   if (libraryButton) {
     libraryButton.classList.add("nexus-rail-button");
     left.append(libraryButton);
@@ -55,7 +70,7 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
     ungroupButton = createCanvasAction("ungroup", "Desagrupar", "fa-solid fa-object-ungroup");
     left.append(groupButton, ungroupButton);
   }
-  right.append(...layoutSource.querySelectorAll("[data-layout-id], [data-layout-add]"));
+  right.append(...layoutNodes);
   const tabs = [...right.querySelectorAll("[data-layout-id]")];
   for (const tab of tabs) {
     tab.classList.add("nexus-sheet-rail-button", "nexus-layout-button");
@@ -229,6 +244,8 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
     window.removeEventListener("resize", position);
     window.removeEventListener("scroll", position, true);
     navigationAbort.abort();
+    contextSource.hidden = true;
+    restoreWorkspaceNavigationNodes(movedNodePositions);
     portal.remove();
     if (adjustedAppPosition && app.style.position === "relative") app.style.position = originalAppPosition;
   };
