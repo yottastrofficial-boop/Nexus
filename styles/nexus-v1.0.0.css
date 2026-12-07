@@ -5535,8 +5535,8 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 
 /* NEXUS Canvas — estados visuais canônicos (1.0.0.206).
    Seleção altera somente o contorno; superfícies de grupo preservam sua cor própria. */
-.nexus-canvas .nexus-component.is-selected:not(.is-group-member),
-.nexus-canvas .nexus-component.is-selection-highlight:not(.is-group-member) {
+.nexus-canvas .nexus-component.is-selected:not(.is-group-selected-member),
+.nexus-canvas .nexus-component.is-selection-highlight:not(.is-group-selected-member) {
   border-color: var(--nexus-highlight-color, #78b7e8) !important;
   outline: none !important;
   box-shadow: none !important;
@@ -5564,6 +5564,7 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   outline: none !important;
   box-shadow: none !important;
   background: transparent !important;
+  z-index: calc(var(--nexus-layer, 0) + 1) !important;
 }
 .nexus-canvas .nexus-component.is-group-inspecting,
 .nexus-canvas .nexus-component.is-group-related {
