@@ -17,7 +17,7 @@ test("individual Canvas selection changes only the border, never card fill or te
   );
   assert.ok(selectionRules.length > 0);
   for (const rule of selectionRules) {
-    if (rule.selector.includes(":not(.is-group-member)")) {
+    if (rule.selector.includes(":not(.is-group-selected-member)")) {
       assert.match(rule.body, /border-color:/);
       assert.doesNotMatch(rule.body, /background(?:-color)?:|\bcolor:/);
     }
