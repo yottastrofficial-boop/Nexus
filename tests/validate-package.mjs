@@ -1794,7 +1794,7 @@ assert.equal(a40.classList.contains("nexus-component-corner-square-br"),true,"Co
 assert.equal(b40.classList.contains("nexus-component-touching-left"),true);
 assert.equal(b40.classList.contains("nexus-component-corner-square-tl"),true);
 assert.equal(b40.classList.contains("nexus-component-corner-square-bl"),true);
-assert.equal(b40.classList.contains("nexus-component-touching-right"),false);
+assert.equal(b40.classList.contains("nexus-component-touching-right"),true,"O componente também reconhece o contato com a moldura de grupo adjacente");
 assert.equal(g40.classList.contains("nexus-group-touching-left"),true,"Molduras de grupo também participam dos contatos externos");
 
 const partialA40=surface40(0,0,100,100),partialB40=surface40(100,50,100,100);
