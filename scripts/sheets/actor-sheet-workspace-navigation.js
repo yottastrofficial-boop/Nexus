@@ -5,8 +5,10 @@ const getRoot = html => html?.[0] ?? html;
 export function activateActorSheetWorkspaceNavigation(sheet, html) {
   const root = getRoot(html);
   if (!root) return;
-  const app = root.closest(".application, .window-app, .app");
-  if (!app) return;
+  const app = root.closest(".application, .window-app, .app")
+    ?? sheet.element?.closest?.(".application, .window-app, .app")
+    ?? root.parentElement
+    ?? root;
 
   const key = String(sheet.id ?? app.id ?? "sheet").replace(/[^a-zA-Z0-9_-]/g, "");
   sheet._nexusWorkspaceNavigationCleanup?.();
@@ -33,6 +35,25 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
     libraryButton.classList.add("nexus-rail-button");
     left.append(libraryButton);
   }
+
+  // As ações de composição ficam no mesmo trilho flutuante das ferramentas da ficha.
+  let groupButton = null;
+  let ungroupButton = null;
+  if (sheet._mode === "config") {
+    const createCanvasAction = (action, label, icon) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "nexus-sheet-rail-button nexus-canvas-group-action";
+      button.dataset.canvasGroupAction = action;
+      button.title = label;
+      button.setAttribute("aria-label", label);
+      button.innerHTML = '<i class="' + icon + '" aria-hidden="true"></i><span>' + label + '</span>';
+      return button;
+    };
+    groupButton = createCanvasAction("group", "Agrupar", "fa-solid fa-object-group");
+    ungroupButton = createCanvasAction("ungroup", "Desagrupar", "fa-solid fa-object-ungroup");
+    left.append(groupButton, ungroupButton);
+  }
   right.append(...layoutSource.querySelectorAll("[data-layout-id], [data-layout-add]"));
   const tabs = [...right.querySelectorAll("[data-layout-id]")];
   for (const tab of tabs) {
@@ -48,6 +69,21 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
   contextSource.hidden = true;
 
   const hideMenu = () => { contextSource.hidden = true; };
+  const canUngroupSelection = () => {
+    if (sheet._selectedGroupId) return true;
+    const selected = new Set([...(sheet._selectedIds ?? [])].map(String));
+    return (sheet._activeGroups ?? []).some(group => {
+      const descendants = sheet._groupHierarchy?.descendants?.get(String(group.id)) ?? [];
+      return descendants.length >= 2 && descendants.every(id => selected.has(String(id)));
+    });
+  };
+  const refreshCanvasActionState = () => {
+    if (!groupButton || !ungroupButton) return;
+    groupButton.disabled = (sheet._selectedIds?.size ?? 0) < 2;
+    ungroupButton.disabled = !canUngroupSelection();
+  };
+  root.addEventListener("nexus:selection-change", refreshCanvasActionState);
+  refreshCanvasActionState();
   const openLayoutEditor = async id => {
     if (typeof sheet._editLayoutTab === "function") await sheet._editLayoutTab(id);
   };
@@ -55,6 +91,32 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
   portal.addEventListener("click", async event => {
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
     if (!target) return;
+
+    const canvasAction = target.closest("[data-canvas-group-action]");
+    if (canvasAction && left.contains(canvasAction)) {
+      event.preventDefault();
+      event.stopPropagation();
+      if (sheet._mode !== "config") return;
+      try {
+        if (canvasAction.dataset.canvasGroupAction === "group") {
+          if ((sheet._selectedIds?.size ?? 0) < 2) {
+            globalThis.ui?.notifications?.warn?.("Selecione pelo menos dois componentes para criar um grupo.");
+            return;
+          }
+          await sheet._groupSelection(root);
+        } else if (canvasAction.dataset.canvasGroupAction === "ungroup") {
+          if (!canUngroupSelection()) {
+            globalThis.ui?.notifications?.warn?.("Selecione um grupo completo para desagrupá-lo.");
+            return;
+          }
+          await sheet._ungroupSelection(root);
+        }
+      } catch (error) {
+        globalThis.ui?.notifications?.warn?.(String(error?.message ?? error));
+      }
+      refreshCanvasActionState();
+      return;
+    }
 
     const menuAction = target.closest("[data-layout-menu-action]");
     if (menuAction) {
@@ -149,6 +211,7 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
   window.addEventListener("resize", position);
   window.addEventListener("scroll", position, true);
   sheet._nexusWorkspaceNavigationCleanup = () => {
+    root.removeEventListener("nexus:selection-change", refreshCanvasActionState);
     app.removeEventListener("pointerdown", refreshPosition, true);
     app.removeEventListener("focusin", refreshPosition, true);
     window.removeEventListener("resize", position);
