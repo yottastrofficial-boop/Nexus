@@ -5845,7 +5845,6 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 }
 .nexus-canvas .nexus-component.is-group-member.is-selected {
   background: var(--nexus-component-bg, transparent) !important;
-  color: inherit !important;
 }
 .nexus-sheet-rail .nexus-canvas-group-action:disabled {
   opacity: .38 !important;
