@@ -1,3 +1,13 @@
+## NEXUS 1.0.0.204 — Correção das interações do Canvas
+
+- Preserva a seleção ao clicar nos controles flutuantes de Agrupar/Desagrupar pertencentes à própria ficha.
+- Preserva a seleção durante a interação com o menu contextual universal do Canvas; cliques em outra ficha ou em controles externos continuam encerrando a seleção.
+- Associa o menu contextual à ficha que o abriu, evitando que uma ficha preserve a seleção de outra.
+- Corrige o listener do evento de seleção para observar o evento emitido pela raiz da ficha.
+- Adiciona testes para os limites de interação, isolamento entre fichas e preservação dos IDs selecionados antes da execução das ações.
+- Não altera o formato persistido de layouts, componentes, grupos ou dados do Actor.
+- Validação visual/funcional manual no Foundry VTT 14.360: pendente; último checkpoint funcional confirmado: 1.0.0.192.
+
 ## NEXUS 1.0.0.203 — Publicada: controles e contatos do Canvas
 
 - Adiciona controles flutuantes de Agrupar e Desagrupar no modo Configuração, sincronizados com a seleção.
@@ -11,7 +21,7 @@
 
 ## Pendências de validação manual — Foundry VTT 14.360
 
-A automação e a publicação da 1.0.0.203 não substituem a conferência no cliente real. Executar em mundo descartável, com dados temporários:
+A automação e a publicação da 1.0.0.204 não substituem a conferência no cliente real. Executar em mundo descartável, com dados temporários:
 
 - [ ] Abrir a ficha e alternar entre Padrão, Configuração e Edição; conferir trilhos, navegação de layouts e foco.
 - [ ] Selecionar um e vários componentes; confirmar habilitação dos controles Agrupar/Desagrupar e executar as duas operações.
