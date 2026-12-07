@@ -4,7 +4,7 @@
 - Respeita bloqueios de grupos descendentes em movimentos e redimensionamentos por mouse e teclado.
 - Evita estado de gesto preso após cliques que não iniciam movimento e impede que cliques secundários iniciem arraste.
 - Corrige a seleção de grupos completos para manter uma superfície visual contínua, sem bordas individuais entre componentes.
-- Não altera o schema persistido. CI, empacotamento e validação funcional no Foundry VTT 14.360 ainda precisam ser executados.
+- Não altera o schema persistido. CI aprovada (118/118 testes e 110/110 scripts); pacote e manifesto publicados em 1.0.0.209. A validação funcional no Foundry VTT 14.360 permanece pendente.
 
 ## NEXUS 1.0.0.208 — Recuperação do Canvas e dos painéis
 
