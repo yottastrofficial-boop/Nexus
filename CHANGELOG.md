@@ -1,3 +1,16 @@
+## 1.0.0.206 — Recuperação do Canvas e estabilização da navegação
+
+- Restaura a folha de estilos do Canvas a partir da base publicada 1.0.0.204, reaplicando apenas os ajustes visuais necessários para seleção, grupos e alças.
+- Recupera os trilhos laterais em um portal fixo no viewport, fora da área desenhável e dos limites de recorte da janela da ficha.
+- Preserva os elementos originais movidos para o portal e restaura suas posições ao encerrar ou reconstruir a navegação.
+- Corrige o ciclo de vida dos listeners de seleção e do portal, removendo eventos com a mesma referência e abortando listeners ao limpar a interface.
+- Mantém seleção por contorno, sem recolorir fundos, textos ou ícones; grupos continuam com superfície compartilhada e sem divisórias internas.
+- Mantém molduras independentes, hierarquia de grupos, subgrupos, movimentação e redimensionamento; as alças permanecem funcionais e discretas.
+- Não altera schemas, IDs persistidos, dados de Actor, layouts ou mecânicas.
+- CI Validate NEXUS e validação/empacotamento do pacote aprovados antes da integração.
+- Validação visual/funcional manual no Foundry VTT 14.360 permanece pendente; a publicação não representa aprovação manual.
+- Último checkpoint funcional confirmado: 1.0.0.192.
+
 ## 1.0.0.205 — Trilhos laterais, seleção e superfícies de grupos
 
 - Reposiciona o portal dos controles laterais dentro da janela da ficha Foundry, com posicionamento relativo à própria aplicação.

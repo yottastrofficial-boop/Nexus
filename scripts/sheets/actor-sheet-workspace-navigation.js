@@ -81,13 +81,8 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
   const add = right.querySelector("[data-layout-add]");
   if (add) add.classList.add("nexus-sheet-rail-button", "nexus-sheet-add-layout");
   portal.append(left, right, contextSource);
-  // Mount the controls inside this Foundry application. A body-level portal can
-  // be painted underneath ApplicationV2 top-layer windows despite a large z-index.
-  const originalAppPosition = app.style.position;
-  const appPosition = globalThis.getComputedStyle?.(app)?.position;
-  const adjustedAppPosition = appPosition === "static";
-  if (adjustedAppPosition) app.style.position = "relative";
-  app.append(portal);
+  // O portal permanece no viewport para que os trilhos fiquem fora da área do Canvas.
+  document.body.append(portal);
   left.hidden = false;
   right.hidden = false;
   contextSource.hidden = true;
@@ -112,6 +107,8 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
     if (typeof sheet._editLayoutTab === "function") await sheet._editLayoutTab(id);
   };
 
+  const portalAbort = new AbortController();
+  const portalListenerOptions = { signal: portalAbort.signal };
   portal.addEventListener("click", async event => {
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
     if (!target) return;
@@ -178,7 +175,7 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
     }
 
     if (!target.closest("[data-layout-context-menu]")) hideMenu();
-  });
+  }, portalListenerOptions);
 
   portal.addEventListener("contextmenu", event => {
     const target = event.target instanceof Element ? event.target : event.target?.parentElement;
@@ -198,11 +195,11 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
     const height = 190;
     contextSource.style.left = `${Math.max(8, Math.min(event.clientX, window.innerWidth - width - 8))}px`;
     contextSource.style.top = `${Math.max(8, Math.min(event.clientY, window.innerHeight - height - 8))}px`;
-  });
+  }, portalListenerOptions);
 
   portal.addEventListener("keydown", event => {
     if (event.key === "Escape") hideMenu();
-  });
+  }, portalListenerOptions);
   const navigationAbort = new AbortController();
   document.addEventListener("pointerdown", event => {
     if (!portal.contains(event.target)) hideMenu();
@@ -220,19 +217,14 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
     }
     const bounds = app.getBoundingClientRect();
     const computedZ = Number.parseInt(app.style.zIndex || globalThis.getComputedStyle?.(app)?.zIndex || "", 10);
-    const width = app.clientWidth || bounds.width;
-    const height = app.clientHeight || bounds.height;
-    portal.style.position = "absolute";
-    portal.style.inset = "0";
-    portal.style.width = "100%";
-    portal.style.height = "100%";
     portal.style.zIndex = String(Math.max(100000, Number.isFinite(computedZ) ? computedZ + 2 : 100000));
-    const top = Math.max(8, Math.min(66, height - 90));
+    const top = Math.max(8, Math.min(bounds.top + 66, window.innerHeight - 90));
     const leftWidth = 48;
     const rightWidth = 64;
-    const rightX = Math.max(8, width - rightWidth - 8);
-    Object.assign(left.style, { position: "absolute", left: "8px", top: `${top}px`, width: `${leftWidth}px`, maxHeight: `${Math.max(120, height - top - 12)}px` });
-    Object.assign(right.style, { position: "absolute", left: `${rightX}px`, top: `${top}px`, width: `${rightWidth}px`, maxHeight: `${Math.max(120, height - top - 12)}px` });
+    const leftX = Math.max(6, Math.min(bounds.left - leftWidth - 8, window.innerWidth - leftWidth - 6));
+    const rightX = Math.max(6, Math.min(bounds.right + 8, window.innerWidth - rightWidth - 6));
+    Object.assign(left.style, { position: "fixed", left: `${leftX}px`, top: `${top}px`, width: `${leftWidth}px`, maxHeight: `${Math.max(120, window.innerHeight - top - 12)}px` });
+    Object.assign(right.style, { position: "fixed", left: `${rightX}px`, top: `${top}px`, width: `${rightWidth}px`, maxHeight: `${Math.max(120, window.innerHeight - top - 12)}px` });
   };
   position();
   const refreshPosition = () => requestAnimationFrame(position);
@@ -241,7 +233,7 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
   portal.addEventListener("pointerdown", () => {
     sheet.bringToFront?.();
     refreshPosition();
-  }, true);
+  }, { capture: true, signal: portalAbort.signal });
   window.addEventListener("resize", position);
   window.addEventListener("scroll", position, true);
   sheet._nexusWorkspaceNavigationCleanup = () => {
@@ -251,10 +243,10 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
     window.removeEventListener("resize", position);
     window.removeEventListener("scroll", position, true);
     navigationAbort.abort();
+    portalAbort.abort();
     contextSource.hidden = true;
     restoreWorkspaceNavigationNodes(movedNodePositions);
     portal.remove();
-    if (adjustedAppPosition && app.style.position === "relative") app.style.position = originalAppPosition;
   };
 
 }

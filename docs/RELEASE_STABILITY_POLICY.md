@@ -1,3 +1,16 @@
+## Recuperação corretiva — 1.0.0.206
+
+A PR #204 recupera a base visual do Canvas da versão 1.0.0.204 e corrige a montagem dos trilhos e o ciclo de vida dos listeners, sem alterar o modelo persistido.
+
+- Trilhos laterais em portal fixo no viewport, fora da área desenhável e dos limites de recorte da ficha.
+- Restauração dos nós DOM movidos ao fechar ou reconstruir a navegação.
+- Limpeza consistente dos listeners de seleção e do portal.
+- Seleção por contorno sem recolorir fundos, textos ou ícones; grupos com superfície compartilhada e sem divisórias internas.
+- Componentes, grupos, layouts, hierarquia, molduras e dados persistidos preservados.
+- CI e validação do pacote: aprovadas. O workflow oficial deve publicar a release e sincronizar o manifesto somente após confirmar o asset `nexus.zip`.
+- Validação visual/funcional manual no Foundry VTT 14.360: pendente; não confundir publicação com aprovação manual.
+- Último checkpoint funcional confirmado: 1.0.0.192.
+
 ## Revisão integrada — 1.0.0.205
 
 A PR #202 foi integrada à `main` no commit `45f7488202b728a4d9084d893329524a89933a86`. A revisão reúne os ajustes dos trilhos laterais, seleção por contorno e superfícies unificadas de grupos.

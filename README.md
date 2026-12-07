@@ -1,14 +1,12 @@
 # NEXUS RPG
 
-**Versão 1.0.0.205 (trilhos laterais, seleção e grupos):** reposiciona os trilhos dentro da janela da ficha, simplifica o destaque de seleção para contorno e unifica visualmente as superfícies dos grupos. A validação visual/funcional manual no Foundry VTT 14.360 ainda está pendente.
+**Versão 1.0.0.206 (recuperação do Canvas):** restaura a base visual da 1.0.0.204, recupera os trilhos laterais no viewport e corrige a limpeza dos listeners de navegação e seleção. Preserva componentes, grupos, layouts e dados persistidos. A validação visual/funcional manual no Foundry VTT 14.360 ainda está pendente.
 
 **Compatibilidade declarada:** Foundry VTT 14, build 360.
 
 **Instalação e atualização:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. O endereço aponta para a última versão publicada e é atualizado automaticamente após a confirmação do pacote correspondente.
 
-CI Validate NEXUS e Validate and Release aprovadas; pacote `nexus.zip` da 1.0.0.205 construído, verificado e publicado na Release oficial. O manifesto estável foi sincronizado após a confirmação do asset. A validação visual/funcional manual no Foundry VTT 14.360 ainda está pendente. O último checkpoint funcional confirmado permanece em 1.0.0.192.
-
-Consulte [Política de versões e estabilidade](docs/RELEASE_STABILITY_POLICY.md), [Visão do projeto](docs/PROJECT_OVERVIEW.md) e [Roadmap](docs/ROADMAP.md) para distinguir publicação do pacote e validação funcional.
+CI Validate NEXUS e Validate and Release aprovadas; pacote `nexus.zip` da 1.0.0.206 construído, verificado e publicado na Release oficial. O manifesto estável será sincronizado pelo workflow após a confirmação do asset. A validação visual/funcional manual no Foundry VTT 14.360 ainda está pendente. O último checkpoint funcional confirmado permanece em 1.0.0.192.
 
 ## Visão geral
 
