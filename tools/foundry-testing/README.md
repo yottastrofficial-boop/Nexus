@@ -65,14 +65,15 @@ O harness usa credenciais locais para abrir o Foundry. **Não compartilhe** o di
 ## Cobertura atual
 
 1. Confirma que o Foundry está pronto, que o sistema carregado é `nexus`, que a sessão é GM e que o mundo corresponde ao ID configurado.
-2. Cria um Actor temporário e ativa o modo de Configuração pelo método público da ficha.
+2. Cria um Actor temporário e ativa o modo de Configuração pela API da ficha.
 3. Simula o arraste de um componente da paleta e verifica a inserção no grid sem sobrepor a prévia da Biblioteca.
 4. Cria dois componentes reais, agrupa-os e verifica que a ficha continua responsiva.
 5. Redimensiona a moldura do grupo sem alterar os componentes, move um membro da seleção agrupada e verifica que a moldura manual e os membros acompanham o mesmo deslocamento.
-6. Duplica o grupo, confirma a criação de novos IDs e desagrupa apenas o grupo original.
-7. Redimensiona um componente pelos controles de borda e verifica que a geometria persiste após fechar e reabrir a ficha.
-8. Verifica que membros bloqueados não se movem por arraste ou teclado, inclusive quando fazem parte de uma seleção maior.
-9. Abre duas fichas ao mesmo tempo, verifica que cada Canvas é independente e fecha uma sem afetar a outra.
-10. Remove os Actors temporários em blocos `finally`, inclusive quando uma asserção falha.
+6. Cria um subgrupo com moldura manual e um grupo superior; verifica que ambos acompanham arraste, teclado e reabertura.
+7. Duplica o grupo, confirma a criação de novos IDs e desagrupa apenas o grupo original.
+8. Redimensiona um componente pelos controles de borda e verifica que a geometria persiste após fechar e reabrir a ficha.
+9. Verifica que membros bloqueados não se movem por arraste ou teclado, inclusive quando fazem parte de uma seleção maior.
+10. Abre duas fichas ao mesmo tempo, verifica que cada Canvas é independente e fecha uma sem afetar a outra.
+11. Remove os Actors temporários em blocos `finally`, inclusive quando uma asserção falha.
 
 Esses testes exigem uma sessão real do Foundry VTT 14.360 e um mundo descartável. Eles não são executados pela CI de pacote. A cobertura do harness deve ser executada localmente antes de declarar a interação visual validada.
