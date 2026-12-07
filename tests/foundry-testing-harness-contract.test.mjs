@@ -79,6 +79,9 @@ test("Canvas browser coverage exercises group, grid, resize, persistence and she
 
 test("Foundry Canvas harness covers locked members in group and multi-selection movement", () => {
   assert.ok(workspace.includes("Canvas: bloqueios impedem o movimento indireto"));
+  assert.ok(workspace.includes("Canvas: subgrupos manuais acompanham o grupo superior"));
+  assert.ok(workspace.includes("innerParentId"));
+  assert.ok(workspace.includes("afterKeyboard.inner.x"));
   assert.ok(workspace.includes('_toggleLayerState("component", lockedId, "locked")'));
   assert.ok(workspace.includes("ArrowRight"));
 });
