@@ -1965,7 +1965,7 @@ html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component {
   box-shadow:var(--nexus-component-card-shadow,0 2px 7px #0004) !important;
 }
 html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component:hover {
-  background:var(--nexus-component-card-hover,var(--nexus-component-card-bg,#202e3e)) !important;
+  background:var(--nexus-component-bg,var(--nexus-component-card-hover,var(--nexus-component-card-bg,#202e3e))) !important;
 }
 html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component-heading {
   color:var(--nexus-component-heading-text,var(--nexus-component-card-text,#e7edf5)) !important;
