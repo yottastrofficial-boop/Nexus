@@ -48,6 +48,7 @@ export function renderCanvasGroups(sheet,root,{clampValue=(value,min,max)=>Math.
     if(effectivelyLocked)surface.classList.add("is-locked");
     if(sheet._mode!=="config")surface.classList.add("is-static");
     surface.dataset.groupId=String(group.id);surface.dataset.groupDepth=String(depthOf(group.id));
+    surface.dataset.parentGroupId=String(group.parentGroupId??"");
     if(depthOf(group.id)>0)surface.classList.add("is-nested");
     surface.hidden=effectivelyHidden;surface.setAttribute("role","group");
     surface.setAttribute("aria-label",`Grupo: ${String(group.name??"sem nome").slice(0,48)}`);
