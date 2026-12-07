@@ -58,15 +58,24 @@ test("allows members of the same group to share connected corners", () => {
   assert.deepEqual(names(result.assignments[1].corners), ["tl"]);
 });
 
-test("group surfaces have their own contact scope, separate from component scopes", () => {
+test("top-level group surfaces share the outer contact scope with loose components", () => {
   const result = getCanvasContactAssignments([
-    entry("component-root", 0, 0, 100, 100),
-    entry("group-surfaces", 100, 100, 200, 200),
-    entry("group-surfaces", 200, 200, 300, 300)
+    entry("canvas-surfaces", 0, 0, 100, 100),
+    entry("canvas-surfaces", 100, 100, 200, 200)
   ]);
-  assert.deepEqual(names(result.assignments[0].corners), []);
-  assert.deepEqual(names(result.assignments[1].corners), ["br"]);
-  assert.deepEqual(names(result.assignments[2].corners), ["tl"]);
+  assert.deepEqual(names(result.assignments[0].corners), ["br"]);
+  assert.deepEqual(names(result.assignments[1].corners), ["tl"]);
+});
+
+test("nested group surfaces compare only with sibling group surfaces", () => {
+  const result = getCanvasContactAssignments([
+    entry("group-children:parent-a", 0, 0, 100, 100),
+    entry("group-children:parent-a", 100, 100, 200, 200),
+    entry("group-children:parent-b", 200, 200, 300, 300)
+  ]);
+  assert.deepEqual(names(result.assignments[0].corners), ["br"]);
+  assert.deepEqual(names(result.assignments[1].corners), ["tl"]);
+  assert.deepEqual(names(result.assignments[2].corners), []);
 });
 
 test("the sweep only returns pairs whose bounding boxes can contact", () => {
