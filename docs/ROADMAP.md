@@ -1,3 +1,11 @@
+## NEXUS 1.0.0.209 — Estabilização de grupos do Canvas
+
+- Preserva molduras manuais durante a gravação e calcula limites automáticos de grupos superiores com base nas molduras dos subgrupos visíveis.
+- Respeita bloqueios de grupos descendentes em movimentos e redimensionamentos por mouse e teclado.
+- Evita estado de gesto preso após cliques que não iniciam movimento e impede que cliques secundários iniciem arraste.
+- Corrige a seleção de grupos completos para manter uma superfície visual contínua, sem bordas individuais entre componentes.
+- Não altera o schema persistido. CI, empacotamento e validação funcional no Foundry VTT 14.360 ainda precisam ser executados.
+
 ## NEXUS 1.0.0.208 — Recuperação do Canvas e dos painéis
 
 - Recupera a experiência da ficha a partir do checkpoint funcional 1.0.0.192, reintegrando os painéis independentes ApplicationV2, Inspector, navegação de ferramentas e editor de Comportamento.
