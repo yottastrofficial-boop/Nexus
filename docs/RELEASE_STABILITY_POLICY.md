@@ -1,3 +1,13 @@
+## Preparação de publicação — 1.0.0.203
+
+A PR #199 reúne correções dos controles flutuantes do Canvas, preservação das cores originais dos cards durante a seleção e restauração do contato entre cantos/bordas em componentes e grupos. A CI da revisão foi aprovada; a integração na `main` e a publicação estável foram solicitadas pelo responsável do projeto.
+
+- `system.json` preparado para 1.0.0.203 e download direcionado ao pacote dessa versão.
+- `manifest.json` permanece na última versão publicada até o workflow confirmar a Release `v1.0.0.203` e o asset `nexus.zip`; a sincronização será automática após essa confirmação.
+- Testes automatizados e construção do pacote: aprovados na PR #199.
+- Validação visual/funcional manual no Foundry VTT 14.360: pendente; não será presumida pela aprovação da CI ou pela publicação.
+- O checkpoint funcional confirmado permanece em 1.0.0.192 até validação manual.
+
 ## Publicação autorizada — 1.0.0.202
 
 A PR #198 foi integrada à `main` após a aprovação da CI. O responsável do projeto autorizou a atualização da `main`, do pacote e do manifesto estável após a conclusão das correções do Canvas e dos grupos hierárquicos.
