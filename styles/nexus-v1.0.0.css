@@ -5770,3 +5770,59 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   border-color:var(--nexus-panel-border,#52647b);
 }
 .nexus-sheet-navigation-portal .nexus-layout-context-menu { pointer-events:auto; }
+
+
+/* NEXUS — correções do Canvas de configuração e dos estados visuais. */
+.nexus-sheet[data-mode="config"] .nexus-canvas[data-grid="true"] {
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--nexus-accent-color, #52647b) 72%, transparent) .75px,
+    transparent .8px
+  ) !important;
+  background-size: var(--nexus-grid-size, 20px) var(--nexus-grid-size, 20px) !important;
+}
+.nexus-sheet[data-mode="config"] .nexus-canvas[data-grid="false"],
+.nexus-sheet[data-mode="play"] .nexus-canvas {
+  background-image: none !important;
+}
+.nexus-canvas .nexus-component-heading {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+}
+.nexus-canvas .nexus-component.is-selected,
+.nexus-canvas .nexus-component.is-selection-highlight {
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  border: 1px solid var(--nexus-highlight-color, #78b7e8) !important;
+}
+.nexus-canvas .nexus-component.is-group-member.is-group-inspecting:not(.is-selected) {
+  outline: none !important;
+  box-shadow: none !important;
+  background: var(--nexus-component-bg, transparent) !important;
+}
+.nexus-canvas .nexus-component.is-group-member.is-selected {
+  outline: none !important;
+  outline-offset: 0 !important;
+  border: 1px solid var(--nexus-highlight-color, #78b7e8) !important;
+  box-shadow: none !important;
+}
+.nexus-canvas .nexus-group-surface.is-selected {
+  outline: 1px solid var(--nexus-highlight-color, #78b7e8) !important;
+  outline-offset: 1px !important;
+  border-color: var(--nexus-highlight-color, #78b7e8) !important;
+  box-shadow: none !important;
+}
+.nexus-sheet-navigation-portal { isolation: isolate; z-index: 100000; }
+.nexus-sheet-rail { visibility: visible; opacity: 1; }
+.nexus-sheet-rail .nexus-sheet-rail-button,
+.nexus-sheet-rail .nexus-rail-button,
+.nexus-sheet-rail .nexus-layout-button,
+.nexus-sheet-rail .nexus-layout-add {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+.nexus-sheet-navigation-portal .nexus-layout-context-menu[hidden] { display: none !important; }

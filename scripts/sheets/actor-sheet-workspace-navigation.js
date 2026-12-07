@@ -128,6 +128,8 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
       return;
     }
     const bounds = app.getBoundingClientRect();
+    const computedZ = Number.parseInt(app.style.zIndex || globalThis.getComputedStyle?.(app)?.zIndex || "", 10);
+    portal.style.zIndex = String(Math.max(100000, Number.isFinite(computedZ) ? computedZ + 2 : 100000));
     const top = Math.max(8, Math.min(bounds.top + 66, window.innerHeight - 90));
     const leftWidth = 48;
     const rightWidth = 64;
@@ -137,9 +139,18 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
     Object.assign(right.style, { position: "fixed", left: `${rightX}px`, top: `${top}px`, width: `${rightWidth}px`, maxHeight: `${Math.max(120, window.innerHeight - top - 12)}px` });
   };
   position();
+  const refreshPosition = () => requestAnimationFrame(position);
+  app.addEventListener("pointerdown", refreshPosition, true);
+  app.addEventListener("focusin", refreshPosition, true);
+  portal.addEventListener("pointerdown", () => {
+    sheet.bringToFront?.();
+    refreshPosition();
+  }, true);
   window.addEventListener("resize", position);
   window.addEventListener("scroll", position, true);
   sheet._nexusWorkspaceNavigationCleanup = () => {
+    app.removeEventListener("pointerdown", refreshPosition, true);
+    app.removeEventListener("focusin", refreshPosition, true);
     window.removeEventListener("resize", position);
     window.removeEventListener("scroll", position, true);
     navigationAbort.abort();

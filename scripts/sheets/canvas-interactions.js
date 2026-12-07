@@ -2,6 +2,7 @@ import { findBestAlignmentMatch, getCanvasDropRect, clampCanvasResizeRect } from
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { createListenerScope } from "../core/listener-scope.js";
+import { showUniversalContextMenu } from "../core/context-menu.js";
 import { createGroupSelectionSnapshot, remapGroupSelectionSnapshot } from "../core/group-operations.js";
 import { normalizeNexusComponentDimension } from "../core/component-types.js";
 import { resolveGroupFrameRect, setManualGroupFrame } from "../core/group-frame-geometry.js";
@@ -361,6 +362,98 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const starts=selected.map(el=>({el,...rectOf(el)}));
       gesture={type:edge?"resize":"move",direction:edge,start:p,starts,original:new Set(sheet._selectedIds),target:component,pointerId:event.pointerId,historyCaptured:false,moved:false};
       canvas.setPointerCapture(event.pointerId);event.preventDefault();
+    });
+    listen(canvas, "contextmenu", event => {
+      if (sheet._mode !== "config") return;
+      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+      const component = target?.closest?.(".nexus-component");
+      const surface = target?.closest?.(".nexus-group-surface");
+      const groupId = String(component?.dataset.groupId ?? surface?.dataset.groupId ?? "");
+      const group = groupId ? groupsById.get(groupId) : null;
+
+      if (component) {
+        if (!sheet._selectedIds?.has(component.dataset.id)) setSelection([component.dataset.id]);
+      } else if (group) {
+        const memberIds = (membersByGroupId.get(groupId) ?? []).map(element => element.dataset.id);
+        setSelection(memberIds, groupId);
+      } else if (target !== canvas && !target?.closest?.(".nexus-canvas")) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      const selectedIds = [...(sheet._selectedIds ?? [])];
+      const selectedCount = selectedIds.length;
+      const selectedGroup = sheet._selectedGroupId
+        ? groupsById.get(String(sheet._selectedGroupId))
+        : (surface ? group : null);
+      const completeGroup = (sheet._activeGroups ?? []).find(candidate => {
+        const descendants = sheet._groupHierarchy?.descendants.get(String(candidate.id)) ?? [];
+        return descendants.length >= 2 && descendants.every(id => sheet._selectedIds?.has(id));
+      });
+      const canUngroup = Boolean(selectedGroup || completeGroup);
+      const menuItems = [];
+
+      if (selectedCount) {
+        menuItems.push({ label: "Recortar", action: async () => {
+          if (copySelectedComponents()) await sheet._deleteComponents(selectedIds);
+        }});
+        menuItems.push({ label: "Copiar", action: () => copySelectedComponents() });
+      }
+      menuItems.push({
+        label: "Colar",
+        disabled: !(sheet._clipboard?.components?.length || Array.isArray(sheet._clipboard)),
+        action: () => pasteClipboardComponents()
+      });
+      menuItems.push({ separator: true });
+      menuItems.push({ label: "Novo", children: [
+        { label: "Card", action: () => sheet._addComponent("custom-card", { template: { customLabel: "Card", text: "" } }) }
+      ]});
+      if (selectedCount) {
+        if (selectedGroup || completeGroup) {
+          menuItems.push({ label: "Salvar grupo na Biblioteca", action: () => sheet._saveSelectedGroupToLibrary() });
+        }
+        menuItems.push({ separator: true });
+        menuItems.push({ label: "Agrupar seleção", disabled: selectedCount < 2, action: () => sheet._groupSelection($(root)) });
+        menuItems.push({ label: "Criar vínculo", disabled: selectedCount < 2, action: () => sheet._createComponentLink(selectedIds) });
+        menuItems.push({ label: "Desagrupar", disabled: !canUngroup, action: () => sheet._ungroupSelection($(root)) });
+        menuItems.push({ separator: true });
+        if (component && selectedCount === 1) {
+          const componentId = String(component.dataset.id);
+          const sourceComponent = sheet._currentLayout?.components?.find(item => String(item.id) === componentId);
+          menuItems.push({
+            label: sourceComponent?.locked ? "Desbloquear componente" : "Bloquear componente",
+            action: () => sheet._toggleLayerState("component", componentId, "locked")
+          });
+          menuItems.push({
+            label: sourceComponent?.hidden ? "Mostrar componente" : "Ocultar componente",
+            action: () => sheet._toggleLayerState("component", componentId, "hidden")
+          });
+        } else if (selectedGroup) {
+          const id = String(selectedGroup.id);
+          menuItems.push({
+            label: selectedGroup.locked ? "Desbloquear grupo" : "Bloquear grupo",
+            action: () => sheet._toggleLayerState("group", id, "locked")
+          });
+          menuItems.push({
+            label: selectedGroup.hidden ? "Mostrar grupo" : "Ocultar grupo",
+            action: () => sheet._toggleLayerState("group", id, "hidden")
+          });
+        }
+        menuItems.push({ label: "Duplicar", action: () => sheet._duplicateComponents(selectedIds) });
+        menuItems.push({ label: "Trazer para frente", action: () => sheet._changeLayer("front") });
+        menuItems.push({ label: "Enviar para trás", action: () => sheet._changeLayer("back") });
+        menuItems.push({ separator: true });
+        menuItems.push({ label: "Excluir", danger: true, action: () => sheet._deleteComponents(selectedIds) });
+      } else {
+        menuItems.push({
+          label: "Selecionar tudo",
+          action: () => setSelection(elements().filter(element => !element.hidden).map(element => element.dataset.id))
+        });
+      }
+
+      showUniversalContextMenu(event, menuItems, {
+        ariaLabel: "Ações do Canvas",
+        onError: error => globalThis.ui?.notifications?.warn?.(String(error?.message ?? error))
+      });
     });
     let lastCursorTarget = null;
     const processPointerMove = event => {
