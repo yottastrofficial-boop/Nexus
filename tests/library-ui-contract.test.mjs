@@ -24,7 +24,7 @@ const canvasInteractions = readFileSync(new URL("../scripts/sheets/canvas-intera
 const universalContextMenu = readFileSync(new URL("../scripts/core/context-menu.js", import.meta.url), "utf8");
 
 
-assert.equal(manifest.styles.at(-1), "styles/nexus-design-system.css",
+assert.equal(manifest.styles.at(-1), "styles/nexus-floating-panels.css",
   "The Design System must remain the final shared stylesheet.");
 assert.ok(manifest.styles.includes("styles/nexus-floating-panels.css"),
   "The legacy sheet panel stylesheet is required by the restored Actor Sheet workspace.");

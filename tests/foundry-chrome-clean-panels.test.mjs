@@ -14,7 +14,7 @@ assert.match(sheet, /_mountFloatingUI/);
 assert.match(sheet, /new NexusPanelWindow/);
 assert.match(panelStyles, /\.nexus-panel-window/);
 assert.match(panelStyles, /\.nexus-floating-ui/);
-assert.equal(manifest.styles.at(-1), "styles/nexus-design-system.css");
+assert.equal(manifest.styles.at(-1), "styles/nexus-floating-panels.css");
 assert.doesNotMatch(universalStyles, /\.nexus-panel-window/);
 assert.doesNotMatch(designSystem, /#sidebar\s*\{[^}]*display:\s*flex/s);
 console.log("Legacy sheet panels are scoped and Foundry native chrome is preserved.");

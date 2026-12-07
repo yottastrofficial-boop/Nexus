@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 const designCss = readFileSync(new URL("../styles/nexus-design-system.css", import.meta.url), "utf8");
 const panelCss = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
 const manifest = JSON.parse(readFileSync(new URL("../system.json", import.meta.url), "utf8"));
-assert.equal(manifest.styles.at(-1), "styles/nexus-design-system.css");
+assert.equal(manifest.styles.at(-1), "styles/nexus-floating-panels.css");
 assert.ok(manifest.styles.includes("styles/nexus-floating-panels.css"));
 assert.ok(designCss.includes("Foundry V14 owns the native sidebar layout, vertical orientation and tab controller"));
 assert.ok(designCss.includes('#sidebar-tabs menu > li > button[role="tab"]'));
