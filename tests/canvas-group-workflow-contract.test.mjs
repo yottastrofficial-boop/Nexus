@@ -11,6 +11,13 @@ for (const label of ["Recortar", "Copiar", "Colar", "Agrupar seleção", "Criar 
 }
 assert.match(interactions, /listen\(canvas, "contextmenu"/);
 assert.match(interactions, /setSelection\(memberIds, groupId\)/, "Right-clicking a group surface selects its full descendant composition.");
+const selectionStart = interactions.indexOf("const setSelection =");
+const selectionEnd = interactions.indexOf("const openComponentInspector", selectionStart);
+assert.ok(selectionStart >= 0 && selectionEnd > selectionStart, "Canvas selection handler must exist.");
+const selectionHandler = interactions.slice(selectionStart, selectionEnd);
+assert.match(selectionHandler, /const groupId = String\(surface\.dataset\.groupId/, "Each group surface must resolve its own group ID.");
+assert.match(selectionHandler, /groupResizeHandlesById\.get\(groupId\)/, "Resize handles must be looked up by the current surface group ID.");
+assert.doesNotMatch(selectionHandler, /groupResizeHandlesById\.get\(String\(group\.id\)\)/, "Selection must not reference an undeclared group variable.");
 assert.match(interactions, /completeGroup[\s\S]*?descendants\.every/);
 assert.match(interactions, /sheet\._groupSelection\(\$\(root\)\)/);
 assert.match(interactions, /sheet\._ungroupSelection\(\$\(root\)\)/);
