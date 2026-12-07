@@ -26,7 +26,7 @@ assert.match(renderer,/owner\.backgroundColor\?\?sheet\._currentLayout\?\.cardCo
 assert.match(renderer,/group\.borderColor\?\?"#52647b"/);
 assert.match(renderer,/isGroupEffectivelyLocked/);
 assert.match(renderer,/nexus-group-resize-handle/);\nassert.match(renderer,/resolveGroupFrameMap/);
-assert.match(renderer,/return \{rendered:surfaces\.size,groups,hierarchy,membersByGroupId,surfaces,resizeHandlesById\}/);
+assert.match(renderer,/return \{rendered:surfaces\.size,groups,hierarchy,membersByGroupId,surfaces,resizeHandlesById,frameRects\}/);
 assert.doesNotMatch(renderer,/aria-hidden/);
 const interactions=await readFile(new URL("../scripts/sheets/canvas-interactions.js",import.meta.url),"utf8");
 assert.match(interactions,/import \{ renderCanvasGroups \} from "\.\/canvas-group-rendering\.js"/);
