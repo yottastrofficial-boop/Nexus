@@ -81,13 +81,9 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
   const add = right.querySelector("[data-layout-add]");
   if (add) add.classList.add("nexus-sheet-rail-button", "nexus-sheet-add-layout");
   portal.append(left, right, contextSource);
-  // Mount the controls inside this Foundry application. A body-level portal can
-  // be painted underneath ApplicationV2 top-layer windows despite a large z-index.
-  const originalAppPosition = app.style.position;
-  const appPosition = globalThis.getComputedStyle?.(app)?.position;
-  const adjustedAppPosition = appPosition === "static";
-  if (adjustedAppPosition) app.style.position = "relative";
-  app.append(portal);
+  // Keep the rails in a viewport-level portal, as in the earlier working workspace.
+  // This lets the controls sit outside the sheet bounds without being clipped by its content.
+  document.body.append(portal);
   left.hidden = false;
   right.hidden = false;
   contextSource.hidden = true;
@@ -220,19 +216,14 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
     }
     const bounds = app.getBoundingClientRect();
     const computedZ = Number.parseInt(app.style.zIndex || globalThis.getComputedStyle?.(app)?.zIndex || "", 10);
-    const width = app.clientWidth || bounds.width;
-    const height = app.clientHeight || bounds.height;
-    portal.style.position = "absolute";
-    portal.style.inset = "0";
-    portal.style.width = "100%";
-    portal.style.height = "100%";
     portal.style.zIndex = String(Math.max(100000, Number.isFinite(computedZ) ? computedZ + 2 : 100000));
-    const top = Math.max(8, Math.min(66, height - 90));
+    const top = Math.max(8, Math.min(bounds.top + 66, window.innerHeight - 90));
     const leftWidth = 48;
     const rightWidth = 64;
-    const rightX = Math.max(8, width - rightWidth - 8);
-    Object.assign(left.style, { position: "absolute", left: "8px", top: `${top}px`, width: `${leftWidth}px`, maxHeight: `${Math.max(120, height - top - 12)}px` });
-    Object.assign(right.style, { position: "absolute", left: `${rightX}px`, top: `${top}px`, width: `${rightWidth}px`, maxHeight: `${Math.max(120, height - top - 12)}px` });
+    const leftX = Math.max(6, Math.min(bounds.left - leftWidth - 8, window.innerWidth - leftWidth - 6));
+    const rightX = Math.max(6, Math.min(bounds.right + 8, window.innerWidth - rightWidth - 6));
+    Object.assign(left.style, { position: "fixed", left: `${leftX}px`, top: `${top}px`, width: `${leftWidth}px`, maxHeight: `${Math.max(120, window.innerHeight - top - 12)}px` });
+    Object.assign(right.style, { position: "fixed", left: `${rightX}px`, top: `${top}px`, width: `${rightWidth}px`, maxHeight: `${Math.max(120, window.innerHeight - top - 12)}px` });
   };
   position();
   const refreshPosition = () => requestAnimationFrame(position);
@@ -254,7 +245,6 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
     contextSource.hidden = true;
     restoreWorkspaceNavigationNodes(movedNodePositions);
     portal.remove();
-    if (adjustedAppPosition && app.style.position === "relative") app.style.position = originalAppPosition;
   };
 
 }
