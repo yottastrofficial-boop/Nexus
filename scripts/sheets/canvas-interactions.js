@@ -273,6 +273,35 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         }
       }
     };
+    const openComponentInspector = () => {
+      const selected = [...(sheet._selectedIds ?? [])];
+      const componentId = selected.length === 1 ? selected[0] : sheet._componentEditorTargetId;
+      if (componentId) {
+        sheet._componentEditorTargetId = componentId;
+        sheet._setSelection?.($(sheet.element ?? root), [componentId]);
+      } else if (!sheet._selectedGroupId) return;
+      void sheet._openFloatingPanel?.("component");
+    };
+    listen(root, "dblclick", event => {
+      if (sheet._mode !== "appearance") return;
+      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+      const component = target?.closest?.(".nexus-component");
+      const surface = target?.closest?.(".nexus-group-surface");
+      if (!canvas.contains(component ?? surface)) return;
+      if (component) {
+        sheet._componentEditorTargetId = component.dataset.id;
+        setSelection([component.dataset.id]);
+      } else {
+        const group = groupsById.get(String(surface.dataset.groupId));
+        if (!group) return;
+        sheet._selectedGroupId = group.id;
+        setSelection(membersByGroupId.get(String(group.id))?.map(element => element.dataset.id) ?? [], group.id);
+      }
+      event.preventDefault();
+      event.stopPropagation();
+      event.stopImmediatePropagation?.();
+      openComponentInspector();
+    }, true);
     setSelection([...sheet._selectedIds], sheet._selectedGroupId ?? null);
     const saveAfterGesture = async touched => { await sheet._saveCanvas(html, touched); };
     const beginGroupMove = (group, p, event) => {
@@ -465,6 +494,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
             action: () => sheet._toggleLayerState("group", id, "hidden")
           });
         }
+        if (selectedCount === 1 || selectedGroup) menuItems.push({ label: "Propriedades", action: openComponentInspector });
         menuItems.push({ label: "Duplicar", action: () => sheet._duplicateComponents(selectedIds) });
         menuItems.push({ label: "Trazer para frente", action: () => sheet._changeLayer("front") });
         menuItems.push({ label: "Enviar para trás", action: () => sheet._changeLayer("back") });
@@ -869,6 +899,12 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     };
     listen(root,"pointerdown",activateInteraction,true);
     listen(document,"pointerdown",deactivateInteraction,true);
+    const tokenDeletionGuardId = Hooks.on("preDeleteToken", tokenDocument => {
+      if (sheet._mode !== "appearance" || !hasOpenSheetEditorPanel(sheet)) return;
+      const controlled = globalThis.canvas?.tokens?.controlled ?? [];
+      const directlyActive = controlled.some(token => token?.document?.id === tokenDocument?.id || token?.id === tokenDocument?.id);
+      if (!directlyActive) return false;
+    });
     listen(window,"keydown",keyHandler,true);
     const clearComponentDragPreview = () => {
       sheet._nexusCanvasDragPreview?.remove?.();
@@ -932,7 +968,14 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const rect = getCanvasDropRect(point(event), layoutData(), COMPONENTS[type]);
       Object.assign(preview.style, { left: rect.x + "px", top: rect.y + "px", width: rect.w + "px", height: rect.h + "px" });
     };
-    sheet._nexusKeyCleanup = () => { listenerScope.abort(); void flushKeyboardMove(); if(pointerMoveFrame)cancelAnimationFrame(pointerMoveFrame); clearInteractionCursor(); clearComponentDragPreview(); };
+    sheet._nexusKeyCleanup = () => {
+      listenerScope.abort();
+      void flushKeyboardMove();
+      Hooks.off("preDeleteToken", tokenDeletionGuardId);
+      if(pointerMoveFrame)cancelAnimationFrame(pointerMoveFrame);
+      clearInteractionCursor();
+      clearComponentDragPreview();
+    };
     root.querySelectorAll('[data-action="add-component"]').forEach(button=>{
       button.draggable = true;
       listen(button,"dragstart",event=>{
