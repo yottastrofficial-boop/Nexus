@@ -26,7 +26,7 @@ assert.match(styles.slice(headingRule, headingRule + 350), /border-bottom: 0 !im
 const selectedRule = styles.lastIndexOf(".nexus-canvas .nexus-component.is-selected");
 assert.match(styles.slice(selectedRule, selectedRule + 650), /outline: none !important/);
 assert.match(styles.slice(selectedRule, selectedRule + 650), /box-shadow: none !important/);
-assert.match(styles.slice(selectedRule, selectedRule + 650), /border-color: color-mix/);
+assert.match(styles.slice(selectedRule, selectedRule + 650), /border-color: var\(--nexus-highlight-color/);
 console.log("Canvas configuration, rails, context-menu and card-appearance regressions passed.");
 
 assert.match(navigation, /data-canvas-group-action/);
@@ -38,7 +38,10 @@ assert.match(canvas, /listen\(root, "nexus:selection-change", scheduleConnectedC
 assert.match(navigation, /sheet\._groupSelection\(root\)/);
 assert.match(navigation, /sheet\._ungroupSelection\(root\)/);
 assert.match(navigation, /nexus:selection-change/);
-assert.match(styles, /Seleção do Canvas: destaque apenas estrutural/);
+assert.match(styles, /NEXUS 1\.0\.0\.205 — seleção mínima e superfícies de grupo realmente unificadas/);
+const actorSheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
+assert.match(actorSheet, /is-group-selected-member/);
+assert.match(actorSheet, /selectedAsGroupMember/);
 assert.match(styles, /\.nexus-canvas \.nexus-component\.is-group-inspecting[\s\S]*?border: 0 !important/);
 assert.match(styles, /\.nexus-canvas \.nexus-component\.is-group-member[\s\S]*?border: 0 !important/);
 assert.match(styles, /\.nexus-canvas \.nexus-group-surface\.is-selected[\s\S]*?box-shadow: none !important/);
