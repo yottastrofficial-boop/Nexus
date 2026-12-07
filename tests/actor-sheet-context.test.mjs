@@ -2,73 +2,174 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { buildGroupHierarchy } from "../scripts/core/group-hierarchy.js";
 import {
+  buildActorSheetAliasViewModels,
+  buildActorSheetNativePropertyViewModels,
   buildActorSheetCanvasViewModels,
   buildActorSheetComponentBasePresentation,
   buildActorSheetComponentVisualPresentation
 } from "../scripts/sheets/actor-sheet-context.js";
 
+const getPath = (object, path) => String(path ?? "").split(".").filter(Boolean)
+  .reduce((value, key) => value == null ? undefined : value[key], object);
+
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const manifest = JSON.parse(read("../manifest.json"));
 const bootstrap = read("../scripts/nexus-v1.0.0.js");
 const sheetModule = read("../scripts/sheets/actor-sheet-v1.0.0.js");
-const contextModule = read("../scripts/sheets/actor-sheet-context.js");
-const listenerModule = read("../scripts/sheets/actor-sheet-listeners.js");
-const listenerDependencies = sheetModule.match(/activateActorSheetListeners\(this, html, \{([\s\S]*?)\}\);/)?.[1] ?? "";
-
 assert.ok(manifest.esmodules.includes("scripts/nexus-v1.0.0.js"));
 assert.match(bootstrap, /from "\.\/sheets\/actor-sheet-v1\.0\.0\.js"/);
 assert.match(sheetModule, /from "\.\/actor-sheet-context\.js"/);
-assert.ok(listenerDependencies.length > 0, "The sheet must expose an explicit listener dependency boundary.");
-assert.match(listenerDependencies, /\bNEXUS_SKILLS\b/, "Canvas skill controls keep their rule catalog.");
-assert.match(listenerDependencies, /\bclone\b/, "Canvas persistence keeps its clone helper.");
-assert.doesNotMatch(listenerDependencies, /renderPropertyPicker|renderInteractionEditor|buildPropertyPickerCatalog/);
-assert.doesNotMatch(listenerModule, /actor-property-picker-listeners|actor-property-value-listeners|actor-alias-listeners/);
-assert.doesNotMatch(contextModule, /buildActorSheetAliasViewModels|buildActorSheetNativePropertyViewModels|getSheetLayerCollapseState|isSheetLayerGroupSelected/);
 
+const storedResource = { value: 20, max: 40, custom: "preservado" };
+const externalResource = { value: 30, max: 60 };
 const actor = {
   name: "Explorador",
-  system: { resources: { pv: { value: 30, max: 60 } }, attributes: { agi: 3 } }
+  system: {
+    resources: { pv: { value: 30, max: 60 }, pe: { value: 8, max: 12 } },
+    attributes: { agi: 3, for: 2 },
+    enabled: true
+  }
 };
-const components = [
-  { id: "a", type: "text", customLabel: "Texto personalizado" },
-  { id: "b", type: "skill-group" },
-  { id: "c", type: "asset-image" }
-];
-const groups = [
-  { id: "root", componentIds: ["a"], hidden: true, locked: false },
-  { id: "child", parentGroupId: "root", componentIds: ["b"], hidden: false, locked: true }
-];
-const hierarchy = buildGroupHierarchy(groups, components);
-let skillRowsCalls = 0;
-const view = buildActorSheetCanvasViewModels({
+const customAliasData = {
+  resources: { pv: { value: { checkbonus: "+2", roll: "1d20" } } },
+  attributes: { agi: { checkbonus: "+1", roll: "1d20+1" } }
+};
+
+const aliases = buildActorSheetAliasViewModels({
   actor,
-  components,
+  definitions: [
+    { id: "pv", key: "resources.pv", label: "Pontos de Vida", category: "resources", targetPath: "resources.pv", calculationMode: "direct" },
+    { id: "agi", key: "attributes.agi", label: "Agilidade", category: "attributes", calculationMode: "direct" },
+    { id: "formula", key: "combat.mb", label: "Modificador Base", category: "combat", calculationMode: "formula" },
+    { id: "toggle", key: "enabled", label: "Ativo", category: "other", calculationMode: "direct" }
+  ],
+  customAliasData,
+  getCustomAliasValue: (_data, alias) => alias.id === "pv" ? storedResource : alias.id === "agi" ? 3 : alias.id === "toggle" ? true : undefined,
+  resolveBinding: (_actor, path) => ({
+    value: path === "resources.pv" ? externalResource : path === "combat.mb" ? 4 : undefined
+  })
+});
+
+assert.equal(aliases[0].shortKey, "pv");
+assert.equal(aliases[0].isResource, true);
+assert.equal(aliases[0].isAttribute, false);
+assert.equal(aliases[0].editorMode, "numeric");
+assert.equal(aliases[0].isNumeric, true);
+assert.equal(aliases[0].percentage, 50);
+assert.deepEqual(aliases[0].value, {
+  value: 30, max: 60, custom: "preservado", name: "Pontos de Vida", exibicao: "Pontos de Vida"
+});
+assert.equal(aliases[0].scalarValue, "");
+assert.equal(aliases[1].isAttribute, true);
+assert.equal(aliases[1].value.value, 3);
+assert.equal(aliases[1].percentage, 0);
+assert.equal(aliases[2].scalarValue, 4);
+assert.equal(aliases[3].editorMode, "toggle");
+assert.equal(aliases[3].isNumeric, false);
+
+// Projections must not mutate the Actor values or custom alias payloads.
+assert.deepEqual(storedResource, { value: 20, max: 40, custom: "preservado" });
+assert.deepEqual(externalResource, { value: 30, max: 60 });
+
+const nativeProperties = buildActorSheetNativePropertyViewModels({
+  actor,
+  definitions: [
+    { id: "name", key: "name", targetPath: "name", category: "identity" },
+    { id: "pv", key: "resources.pv.value", targetPath: "resources.pv.value", category: "resources" },
+    { id: "agi", key: "attributes.agi", targetPath: "attributes.agi", category: "attributes" },
+    { id: "enabled", key: "enabled", targetPath: "enabled", category: "other" }
+  ],
+  customAliasData,
+  getPath
+});
+
+assert.equal(nativeProperties[0].currentValue, "Explorador");
+assert.equal(nativeProperties[0].editorMode, "text");
+assert.equal(nativeProperties[1].currentValue, 30);
+assert.equal(nativeProperties[1].maxValue, 60);
+assert.equal(nativeProperties[1].hasMaxValue, true);
+assert.equal(nativeProperties[1].isResource, true);
+assert.equal(nativeProperties[1].checkbonus, "+2");
+assert.equal(nativeProperties[1].roll, "1d20");
+assert.equal(nativeProperties[2].currentValue, 3);
+assert.equal(nativeProperties[2].isAttribute, true);
+assert.equal(nativeProperties[2].checkbonus, "+1");
+assert.equal(nativeProperties[3].currentValue, true);
+assert.equal(nativeProperties[3].editorMode, "toggle");
+assert.equal(nativeProperties[3].hasMaxValue, false);
+
+
+const canvasComponents = [
+  { id: "a", type: "text", customLabel: "Texto personalizado", z: 10, stackOrder: 3, layerImage: "https://cdn.example.test/a.png" },
+  { id: "b", type: "skillGroup", z: 5, stackOrder: 2, layerImage: "javascript:alert(1)" },
+  { id: "c", type: "asset-image", z: 1, stackOrder: 1, hidden: false, locked: false }
+];
+const canvasGroups = [
+  { id: "root", name: "Grupo principal", componentIds: ["a"], hidden: true, locked: false, layerImage: "https://cdn.example.test/group.png" },
+  { id: "child", name: "Subgrupo", parentGroupId: "root", componentIds: ["b"], hidden: false, locked: true }
+];
+const hierarchy = buildGroupHierarchy(canvasGroups, canvasComponents);
+let skillRowsCalls = 0;
+const createComponentContext = (component, rows) => ({ ...component, skillRows: rows });
+const canvasView = buildActorSheetCanvasViewModels({
+  actor,
+  components: canvasComponents,
   hierarchy,
+  collapsedGroupIds: new Set(),
   componentDefinitions: {
     text: { label: "Texto" },
-    "skill-group": { label: "Perícias", variant: "skill-group" },
+    skillGroup: { label: "Perícias", variant: "skill-group" },
     "asset-image": { label: "Imagem" }
   },
+  isImageSource: value => /^https:\/\//.test(String(value ?? "")),
   getSkillRows: currentActor => {
     assert.equal(currentActor, actor);
     skillRowsCalls += 1;
     return ["perícia"];
   },
-  createComponentContext: (component, rows) => ({ ...component, skillRows: rows })
+  createComponentContext
 });
 
 assert.equal(skillRowsCalls, 1);
-assert.deepEqual(view.rendered.map(item => item.id), ["a", "b", "c"]);
-assert.equal(view.rendered[0].hidden, true);
-assert.equal(view.rendered[0].locked, false);
-assert.equal(view.rendered[0].groupId, "root");
-assert.equal(view.rendered[1].hidden, true, "nested components inherit hidden state from ancestors");
-assert.equal(view.rendered[1].locked, true, "nested components inherit lock state from their owning group");
-assert.equal(view.rendered[1].groupId, "child");
-assert.deepEqual(view.rendered[1].skillRows, ["perícia"]);
-assert.equal(view.rendered[2].hidden, false);
-assert.equal(view.rendered[2].locked, false);
-assert.equal(view.rendered[2].groupId, "");
+assert.deepEqual(canvasView.layers.map(layer => layer.id), ["root", "a", "child", "b", "c"]);
+assert.equal(canvasView.layers[0].kind, "group");
+assert.equal(canvasView.layers[0].z, 5);
+assert.equal(canvasView.layers[0].stackOrder, 2);
+assert.equal(canvasView.layers[0].image, "https://cdn.example.test/group.png");
+assert.equal(canvasView.layers[1].label, "Texto personalizado");
+assert.equal(canvasView.layers[1].image, "https://cdn.example.test/a.png");
+assert.equal(canvasView.layers[2].locked, true);
+assert.equal(canvasView.layers[3].image, "");
+assert.equal(canvasView.rendered[0].hidden, true);
+assert.equal(canvasView.rendered[0].locked, false);
+assert.equal(canvasView.rendered[0].groupId, "root");
+assert.equal(canvasView.rendered[1].hidden, true);
+assert.equal(canvasView.rendered[1].locked, true);
+assert.equal(canvasView.rendered[1].groupId, "child");
+assert.equal(canvasView.rendered[1].skillRows[0], "perícia");
+assert.equal(canvasView.rendered[2].hidden, false);
+assert.equal(canvasView.rendered[2].locked, false);
+assert.equal(canvasView.rendered[2].groupId, "");
+
+const collapsedView = buildActorSheetCanvasViewModels({
+  actor,
+  components: canvasComponents,
+  hierarchy,
+  collapsedGroupIds: new Set(["root"]),
+  componentDefinitions: {
+    text: { label: "Texto" },
+    skillGroup: { label: "Perícias", variant: "skill-group" },
+    "asset-image": { label: "Imagem" }
+  },
+  isImageSource: value => /^https:\/\//.test(String(value ?? "")),
+  getSkillRows: () => ["perícia"],
+  createComponentContext
+});
+assert.deepEqual(collapsedView.layers.map(layer => layer.id), ["root", "c"]);
+assert.equal(collapsedView.layers[0].collapsed, true);
+assert.deepEqual(canvasGroups.map(group => group.componentIds), [["a"], ["b"]]);
+assert.deepEqual(canvasComponents.map(component => component.id), ["a", "b", "c"]);
+
 
 const basePresentation = buildActorSheetComponentBasePresentation({
   z: -2, stackOrder: 4, fontSize: 90, contentStyle: { bold: true }, headingStyle: { italic: true }
@@ -86,10 +187,21 @@ assert.equal(basePresentation.contentStyle.normalized, true);
 assert.equal(basePresentation.headingStyle.normalized, true);
 
 const visualPresentation = buildActorSheetComponentVisualPresentation({
-  type: "asset-table", rows: 30, columns: 15, cells: ["A", "B"],
-  imageFit: "stretch", imagePosition: "left", imageOpacity: 150,
-  borderRadius: 0, opacity: 0, tokenFrameWidth: -4, previewCurrent: 60, previewMax: 30
-}, { clampValue: (value, min, max) => Math.min(max, Math.max(min, value)) });
+  type: "asset-table",
+  rows: 30,
+  columns: 15,
+  cells: ["A", "B"],
+  imageFit: "stretch",
+  imagePosition: "left",
+  imageOpacity: 150,
+  borderRadius: 0,
+  opacity: 0,
+  tokenFrameWidth: -4,
+  previewCurrent: 60,
+  previewMax: 30
+}, {
+  clampValue: (value, min, max) => Math.min(max, Math.max(min, value))
+});
 assert.equal(visualPresentation.rows, 20);
 assert.equal(visualPresentation.columns, 12);
 assert.equal(visualPresentation.tableCells.length, 240);
@@ -105,4 +217,6 @@ assert.equal(visualPresentation.previewCurrent, 60);
 assert.equal(visualPresentation.previewMax, 30);
 assert.equal(visualPresentation.previewPercent, 100);
 
-console.log("Actor Sheet Canvas context and component presentation passed.");
+console.log("Actor Sheet context projections: aliases, properties, Canvas, and component presentation passed.");
+
+

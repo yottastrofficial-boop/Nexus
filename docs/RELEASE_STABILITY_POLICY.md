@@ -1,3 +1,12 @@
+## Revisão integrada — 1.0.0.208
+
+A PR #206 recupera a ficha Canvas e os painéis a partir do checkpoint funcional 1.0.0.192. A atualização da main e a publicação da versão 1.0.0.208 foram autorizadas pelo mantenedor, mantendo explícita a pendência de validação manual.
+
+- A CI deve aprovar os contratos automatizados e a construção do pacote antes da publicação.
+- O workflow oficial publica o pacote e sincroniza o manifesto estável somente depois de confirmar o asset `nexus.zip`.
+- A validação Playwright e a inspeção visual/funcional no Foundry VTT 14.360 permanecem pendentes; publicação não equivale à aprovação manual.
+- Último checkpoint funcional confirmado: 1.0.0.192.
+
 ## Revisão integrada — 1.0.0.207
 
 A PR #205 adapta o comportamento de grupos e subgrupos do Canvas à arquitetura atual da ficha, sem restaurar os menus antigos nem acrescentar painéis.

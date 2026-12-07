@@ -1,3 +1,12 @@
+## Revisão 1.0.0.208 — recuperação do Canvas e dos painéis
+
+A revisão recupera a ficha a partir do checkpoint funcional 1.0.0.192 e reconecta os painéis de edição à arquitetura atual.
+
+- Reintegra janelas ApplicationV2 independentes, Inspector, árvore de camadas, seletor de propriedades e painel Comportamento.
+- Reaproveita melhorias recentes de grupos e subgrupos quando compatíveis com a ficha recuperada: hierarquia, molduras aninhadas, redimensionamento, bloqueios, seleção e persistência.
+- Os testes automatizados de CI cobrem contratos e regressões; os sete cenários Playwright ainda dependem de execução em Foundry VTT 14.360 real.
+- A versão 1.0.0.208 não deve ser confundida com validação funcional manual; o último checkpoint funcional confirmado continua sendo 1.0.0.192.
+
 ## Revisão 1.0.0.207 — grupos e subgrupos do Canvas
 
 A revisão adapta a geometria e as interações dos grupos hierárquicos à arquitetura atual da ficha.

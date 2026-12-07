@@ -24,10 +24,10 @@ const canvasInteractions = readFileSync(new URL("../scripts/sheets/canvas-intera
 const universalContextMenu = readFileSync(new URL("../scripts/core/context-menu.js", import.meta.url), "utf8");
 
 
-assert.equal(manifest.styles.at(-1), "styles/nexus-design-system.css",
+assert.equal(manifest.styles.at(-1), "styles/nexus-floating-panels.css",
   "The Design System must remain the final shared stylesheet.");
-assert.ok(!manifest.styles.includes("styles/nexus-floating-panels.css"),
-  "The Universal Library must not load the retired sheet-panel stylesheet.");
+assert.ok(manifest.styles.includes("styles/nexus-floating-panels.css"),
+  "The legacy sheet panel stylesheet is required by the restored Actor Sheet workspace.");
 assert.ok(manifest.styles.includes("styles/nexus-universal-library.css"),
   "A camada complementar deve ser carregada depois do stylesheet legado.");
 assert.match(styles, /\.nexus-library-application \.nexus-library-workspace[\s\S]*?grid-template-columns: minmax\(0, 1fr\) var\(--nexus-library-inspector-width\)/,
@@ -146,7 +146,8 @@ assert.ok(actorSheet.includes("_saveSelectedGroupToLibrary()") &&
   actorSheet.includes("_addSavedGroupToCanvas(") &&
   librarySheetSave.includes("saveSheetResourceToLibrary"),
   "The internal save and insertion services must remain available for the future Library interface.");
-assert.doesNotMatch(actorListeners, /createSheetLibraryDragPayload|nexusSheetLibraryContextMenuBound|data-nexus-library-save-button/);
+assert.match(actorListeners, /createSheetLibraryDragPayload|saveSheetResource/,
+  "A ficha restaurada deve continuar oferecendo o salvamento de recursos do Canvas na Biblioteca.");
 assert.doesNotMatch(libraryApplication, /NEXUS-SHEET-RESOURCE|application\/x-nexus-sheet-resource|saveSheetResourceToLibrary/);
 assert.doesNotMatch(styles, /nexus-sheet-library-context-menu|is-sheet-resource-drop-target/);
 assert.ok(libraryPreferences.includes("hiddenResourceKeys") &&
@@ -229,7 +230,7 @@ assert.match(styles, /nexus-library-panel-resizer:hover::after[\s\S]*?nexus-acce
 assert.match(styles, /nexus-library-folder-row > \.nexus-library-folder-toggle:hover[\s\S]*?background: transparent !important/, "Folder disclosure arrows do not receive a second button highlight.");
 assert.match(catalogExplorer, /\["font", "Fonte"\]/, "Built-in fonts can be filtered through the searchable type suggestions.");
 assert.match(libraryApplication, /showUniversalContextMenu/, "A Biblioteca deve usar o renderizador contextual compartilhado.");
-assert.doesNotMatch(actorListeners, /showUniversalContextMenu|contextmenu/, "A ficha não deve expor o menu contextual legado.");
+assert.match(actorListeners, /showUniversalContextMenu|contextmenu/, "A integração legada da ficha deve continuar usando o menu contextual compartilhado.");
 assert.match(canvasInteractions, /showUniversalContextMenu/, "O Canvas deve usar o menu contextual universal compartilhado.");
 assert.match(canvasInteractions, /listen\(canvas, "contextmenu"/, "O botão direito deve abrir o menu contextual do Canvas.");
 assert.match(universalContextMenu, /nexus-universal-context-submenu[\s\S]*?ArrowRight[\s\S]*?ArrowLeft/, "O menu compartilhado deve suportar submenus e navegação por teclado.");

@@ -120,8 +120,8 @@ export function updateCanvasConnectedCorners(canvas, tolerance = 2.5) {
   const groupEntries = allGroupSurfaces.map(node => ({
     node,
     prefix: "nexus-group",
-    scope: Number(node.dataset.groupDepth) > 0
-      ? "group-children:" + String(node.dataset.parentGroupId ?? "")
+    scope: Number(node.dataset?.groupDepth) > 0
+      ? "group-children:" + String(node.dataset?.parentGroupId ?? "")
       : "canvas-surfaces",
     rect: getRect(node)
   }));

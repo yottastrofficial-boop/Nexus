@@ -65,7 +65,7 @@ O harness usa credenciais locais para abrir o Foundry. **Não compartilhe** o di
 ## Cobertura atual
 
 1. Confirma que o Foundry está pronto, que o sistema carregado é `nexus`, que a sessão é GM e que o mundo corresponde ao ID configurado.
-2. Cria um Actor temporário e ativa o modo de Configuração pela API da ficha.
+2. Cria um Actor temporário e ativa o modo de Aparência, que habilita a edição do Canvas na ficha recuperada pela API da ficha.
 3. Simula o arraste de um componente da paleta e verifica a inserção no grid sem sobrepor a prévia da Biblioteca.
 4. Cria dois componentes reais, agrupa-os e verifica que a ficha continua responsiva.
 5. Redimensiona a moldura do grupo sem alterar os componentes, move um membro da seleção agrupada e verifica que a moldura manual e os membros acompanham o mesmo deslocamento.
@@ -75,5 +75,8 @@ O harness usa credenciais locais para abrir o Foundry. **Não compartilhe** o di
 9. Verifica herança de ocultação e bloqueio, além de impedir movimentos indiretos de membros bloqueados por arraste, teclado ou seleção múltipla.
 10. Abre duas fichas ao mesmo tempo, verifica que cada Canvas é independente e fecha uma sem afetar a outra.
 11. Remove os Actors temporários em blocos `finally`, inclusive quando uma asserção falha.
+12. Abre os seis painéis independentes, confirma dimensões de 400 × 600, evita janelas duplicadas e verifica a Biblioteca como aplicação separada.
+13. Exercita o ciclo de vida do editor de Comportamento: cria fluxo, gatilhos, condições e ações; renomeia, duplica, remove, salva e confirma persistência após reabrir a ficha.
+14. Abre fichas de dois Actors simultaneamente e verifica que os painéis pertencem à ficha correta e fecham de forma independente.
 
 Esses testes exigem uma sessão real do Foundry VTT 14.360 e um mundo descartável. Eles não são executados pela CI de pacote. A cobertura do harness deve ser executada localmente antes de declarar a interação visual validada.

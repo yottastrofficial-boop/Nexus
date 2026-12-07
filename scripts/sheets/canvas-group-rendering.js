@@ -53,7 +53,7 @@ export function renderCanvasGroups(sheet,root,{clampValue=(value,min,max)=>Math.
     surface.classList.add("is-"+(["folder","container","section"].includes(group.kind)?group.kind:"container"));
     if(effectivelyHidden)surface.classList.add("is-layer-hidden");
     if(effectivelyLocked)surface.classList.add("is-locked");
-    if(sheet._mode!=="config")surface.classList.add("is-static");
+    if(sheet._mode!=="appearance")surface.classList.add("is-static");
     surface.dataset.groupId=String(group.id);surface.dataset.groupDepth=String(depthOf(group.id));
     surface.dataset.parentGroupId=String(group.parentGroupId??"");
     if(depthOf(group.id)>0)surface.classList.add("is-nested");
@@ -67,7 +67,7 @@ export function renderCanvasGroups(sheet,root,{clampValue=(value,min,max)=>Math.
     surface.style.setProperty("--nexus-group-radius",`${clampValue(Number(group.borderRadius??8),0,32)}px`);
     if(group.kind==="section"||group.showHeader===true){const heading=document.createElement("div");heading.className="nexus-group-heading";const title=document.createElement("span");title.textContent=String(group.title??group.name??"Grupo").slice(0,48);heading.append(title);surface.append(heading);}
     canvas.append(surface);surfaces.set(String(group.id),surface);
-    if(sheet._mode!=="config"||effectivelyLocked||effectivelyHidden)continue;
+    if(sheet._mode!=="appearance"||effectivelyLocked||effectivelyHidden)continue;
     const positions={n:[x+w/2,y],ne:[x+w,y],e:[x+w,y+h/2],se:[x+w,y+h],s:[x+w/2,y+h],sw:[x,y+h],w:[x,y+h/2],nw:[x,y]};
     const handles=[];
     for(const direction of RESIZE_DIRECTIONS){

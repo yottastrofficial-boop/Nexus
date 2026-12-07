@@ -34,8 +34,10 @@ test("adiciona fluxos sem substituir os fluxos já existentes", () => {
   assert.notEqual(component.interactions[1].id, "existing-flow");
 });
 
-test("o motor de interações não mantém renderizadores da interface removida", () => {
+test("o editor de fluxos legado continua disponível para o painel Comportamento", () => {
   const source = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
-  assert.doesNotMatch(source, /renderInteractionEditor|renderInteractionMediaPreview|renderPropertyPresentationEditor/);
-  assert.doesNotMatch(source, /nexus-interaction-flowbar|nexus-property-presentation-editor/);
+  assert.match(source, /export function renderInteractionEditor/);
+  assert.match(source, /export function renderInteractionMediaPreview/);
+  assert.match(source, /export function renderPropertyPresentationEditor/);
+  assert.match(source, /nexus-interaction-guided/);
 });
