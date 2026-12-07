@@ -1,13 +1,16 @@
-## Revisão 1.0.0.205 — trilhos laterais, seleção e grupos
+## Revisão 1.0.0.206 — recuperação do Canvas
 
-A revisão integra ajustes de navegação e apresentação do Canvas sem alterar o modelo persistido de componentes, grupos, layouts ou dados do Actor.
+A revisão recupera a base visual e o posicionamento de navegação anteriores sem reconstruir o editor nem alterar os dados persistidos.
 
-- O portal dos trilhos é montado dentro da janela proprietária da ficha e os elementos movidos são restaurados no encerramento/limpeza.
-- A seleção individual recebe destaque de contorno; a seleção de grupo é representada pela superfície compartilhada.
-- Os membros de grupos deixam de desenhar bordas e fundos próprios, evitando divisórias internas.
-- O cálculo de contatos considera componentes soltos e superfícies de grupos, mantendo escopos coerentes para grupos aninhados.
-- A revisão está integrada à `main`; CI Validate NEXUS e Validate and Release aprovadas; pacote `nexus.zip` publicado na Release v1.0.0.205 e manifestos sincronizados após a confirmação do asset.
-- Validação visual/funcional manual no Foundry VTT 14.360: pendente; o checkpoint funcional confirmado permanece em 1.0.0.192.
+- A folha de estilos do Canvas parte novamente da versão 1.0.0.204; somente os estados visuais necessários foram reaplicados.
+- Os trilhos laterais voltam a utilizar um portal fixo no viewport, fora da área desenhável e dos limites de recorte da ficha.
+- Os nós originais movidos para os trilhos são restaurados no encerramento e em novas renderizações.
+- Os listeners de seleção e do portal têm ciclo de vida explícito e limpeza consistente.
+- Seleção permanece limitada ao contorno; fundos, textos, ícones e cores originais são preservados.
+- Grupos mantêm superfícies compartilhadas, hierarquia e molduras independentes, sem divisórias internas.
+- CI e construção do pacote: aprovadas. Validação visual/funcional manual no Foundry VTT 14.360: pendente.
+- Último checkpoint funcional confirmado: 1.0.0.192.
+
 
 ## Revisão 1.0.0.204 — correção das interações do Canvas
 
