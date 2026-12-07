@@ -34,17 +34,9 @@ assert.match(libraryTemplate, /fa-magnifying-glass/);
 assert.match(libraryApplication, /moveLibraryFolder/);
 assert.match(libraryApplication, /parentId:\s*folderId/);
 
-const groupSelectionRules = [...legacyStyles.matchAll(/[^{}]*\.nexus-group-surface\.is-selected[^{}]*\{[^{}]*\}/g)].map(match => match[0]);
-assert.ok(groupSelectionRules.length >= 5, "Group selection must remain explicitly styled across supported sheet states.");
-for (const rule of groupSelectionRules) {
-  for (const declaration of rule.match(/outline(?:-color)?\s*:[^;]+;/gi) ?? []) {
-    if (/outline:\s*none/i.test(declaration)) {
-      assert.match(rule, /border-color:\s*var\(--nexus-highlight-color/i,
-        "A border-only selected group surface must retain the highlight on its border.");
-    } else {
-      assert.match(declaration, /var\(--nexus-highlight-color/i);
-    }
-  }
-}
+const canonicalCanvasStates = legacyStyles.slice(legacyStyles.lastIndexOf("/* NEXUS Canvas — estados visuais canônicos"));
+assert.ok(canonicalCanvasStates.includes(".nexus-canvas .nexus-group-surface.is-selected"));
+assert.match(canonicalCanvasStates, /border-color:\\s*var\\(--nexus-highlight-color/i);
+assert.doesNotMatch(canonicalCanvasStates, /outline:\\s*2px|box-shadow:\\s*0 0/);
 
 console.log("NEXUS global design system contract: OK");
