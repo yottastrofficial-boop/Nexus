@@ -37,7 +37,9 @@ export function renderCanvasGroups(sheet,root,{clampValue=(value,min,max)=>Math.
   for(const group of ordered){
     const members=(membersByGroupId.get(String(group.id))??[]).filter(element=>!element.hidden);
     if(!members.length)continue;
-    const frame=resolveGroupFrameRect(group,members.map(getElementRect));if(!frame)continue;
+    const rects = members.map(getElementRect);
+    const frame = resolveGroupFrameRect(group, rects);
+    if (!frame) continue;
     const {x,y,w,h}=frame;if(group.boundsMode!=="manual")Object.assign(group,{x,y,w,h});
     const effectivelyHidden=isGroupEffectivelyHidden(group.id,hierarchy),effectivelyLocked=isGroupEffectivelyLocked(group.id,hierarchy);
     const surface=document.createElement("div");surface.className="nexus-group-surface";
