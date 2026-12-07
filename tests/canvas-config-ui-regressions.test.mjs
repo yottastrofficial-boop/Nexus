@@ -44,7 +44,7 @@ assert.match(actorSheet, /is-group-selected-member/);
 assert.match(actorSheet, /selectedAsGroupMember/);
 const visualRecovery = styles.slice(styles.lastIndexOf("/* NEXUS Canvas — restauração dos estados visuais"));
 assert.match(visualRecovery, /\.nexus-component\.is-selected:not\(\.is-group-selected-member\)[\s\S]*?border-color: var\(--nexus-highlight-color/);
-assert.doesNotMatch(visualRecovery.match(/\.nexus-component\.is-selected:not\(\.is-group-selected-member\)[^{]*\{[^}]*\}/)?.[0] ?? "", /background|color:/);
+assert.doesNotMatch(visualRecovery.match(/\.nexus-component\.is-selected:not\(\.is-group-selected-member\)[^{]*\{[^}]*\}/)?.[0] ?? "", /(^|[;{])\\s*(?:background(?:-color)?|color)\\s*:/);
 assert.match(visualRecovery, /\.nexus-component\.is-group-member[\s\S]*?border: 0 !important/);
 assert.match(visualRecovery, /\.nexus-group-surface\.is-selected[\s\S]*?box-shadow: none !important/);
 assert.match(styles, /\.nexus-canvas \.nexus-component\.is-group-member[\s\S]*?border: 0 !important/);
