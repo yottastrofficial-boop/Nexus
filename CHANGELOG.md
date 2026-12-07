@@ -7,7 +7,7 @@
 - Ajusta a edição do Canvas ao modo Aparência, que é o modo que ativa os listeners de edição nesta ficha recuperada.
 - Restaura os cinco cenários Playwright de Canvas e mantém os dois cenários de painéis; a suíte automatizada de CI passou em 118/118 arquivos de teste.
 - Atualiza a checklist de validação para Foundry VTT 14.360, incluindo painéis, Inspector, Comportamento e isolamento entre fichas.
-- A validação Playwright contra um Foundry real e a inspeção visual/funcional manual ainda precisam ser executadas. CI e empacotamento não substituem essa etapa.
+- A validação visual/funcional manual desta versão ainda está pendente no Foundry VTT 14.360. A execução do Playwright em um mundo descartável e a inspeção visual continuam necessárias; CI e empacotamento não substituem essa etapa.
 - A publicação estável e a sincronização do manifesto dependem da confirmação do pacote pela Release correspondente.
 
 ## 1.0.0.207 — Grupos e subgrupos do Canvas
