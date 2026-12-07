@@ -1,4 +1,5 @@
 import { applyScopedTheme } from "../core/theme.js";
+import { getCanvasInteractionOwnerId } from "../core/canvas-interaction-boundary.js";
 
 const getRoot = html => html?.[0] ?? html;
 
@@ -10,7 +11,7 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
     ?? root.parentElement
     ?? root;
 
-  const key = String(sheet.id ?? app.id ?? "sheet").replace(/[^a-zA-Z0-9_-]/g, "");
+  const key = getCanvasInteractionOwnerId(sheet, root, app);
   sheet._nexusWorkspaceNavigationCleanup?.();
   document.querySelector(`[data-nexus-sheet-navigation="${key}"]`)?.remove();
 
