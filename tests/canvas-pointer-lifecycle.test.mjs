@@ -22,7 +22,7 @@ const componentStart = source.indexOf('const id=component.dataset.id;');
 const componentEnd = source.indexOf('canvas.setPointerCapture(event.pointerId);event.preventDefault();', componentStart);
 assert.ok(componentStart >= 0 && componentEnd > componentStart, "Component pointer branch must exist");
 const componentBranch = source.slice(componentStart, componentEnd);
-assert.match(componentBranch, /selectedGroupMembers[\\s\\S]*?beginGroupMove\\(selectedGroup, p, event\\)/,
+assert.match(componentBranch, /selectedGroupMembers[\s\S]*?beginGroupMove\(selectedGroup, p, event\)/,
   "Dragging a member of an explicitly selected group must move its frame and nested manual frames with its components");
 
 const finishStart = source.indexOf("const finish=async(event)=>");
