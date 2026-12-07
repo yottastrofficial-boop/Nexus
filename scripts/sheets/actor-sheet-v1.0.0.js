@@ -26,6 +26,7 @@ import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, getGroupDescendantComponentIds, validateGroupParent } from "../core/group-hierarchy.js";
+import { resolveGroupFrameMap } from "../core/group-frame-geometry.js";
 import { createGroupFromSelection, createGroupSelectionSnapshot, remapGroupSelectionSnapshot, getTopLevelSelectedGroups } from "../core/group-operations.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
@@ -3224,15 +3225,24 @@ export class NexusActorSheet extends NexusActorSheetBase {
     let hierarchy = buildGroupHierarchy(layout.groups, layout.components);
     layout.groups = layout.groups.filter(group => (hierarchy.descendants.get(String(group.id)) ?? []).length > 0);
     hierarchy = buildGroupHierarchy(layout.groups, layout.components);
+    const frameRects = resolveGroupFrameMap(
+      layout.groups,
+      layout.components.filter(component => !component.hidden).map(component => ({
+        id: String(component.id),
+        x: Number(component.x) || 0,
+        y: Number(component.y) || 0,
+        w: Math.max(1, Number(component.w) || 1),
+        h: Math.max(1, Number(component.h) || 1)
+      })),
+      hierarchy
+    );
     for (const group of layout.groups) {
       const members = (hierarchy.descendants.get(String(group.id)) ?? []).map(id => componentsById.get(id)).filter(Boolean);
       if (!members.length) continue;
       const minZ = Math.min(...members.map(component => Number(component.z) || 0));
-      const minX = Math.min(...members.map(component => component.x));
-      const minY = Math.min(...members.map(component => component.y));
-      const maxX = Math.max(...members.map(component => component.x + component.w));
-      const maxY = Math.max(...members.map(component => component.y + component.h));
-      Object.assign(group, { z:minZ, x:minX, y:minY, w:maxX-minX, h:maxY-minY });
+      const frame = frameRects.get(String(group.id));
+      group.z = minZ;
+      if (frame) Object.assign(group, frame);
       if (group.layoutMode && group.layoutMode !== "free") {
         group.layoutOrigin = {
           x: minX - (Number(group.padding) || 0),
@@ -3295,6 +3305,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const memberSelected = selected && selectedGroupComponentIds.has(el.dataset.id);
       const related = !selected && relatedComponentIds.has(el.dataset.id);
       el.classList.toggle("is-selected", selected);
+      el.classList.toggle("is-group-selected-member", memberSelected);
       el.classList.toggle("is-group-inspecting", memberSelected || (selected && !!relatedGroup));
       el.classList.toggle("is-group-related", related);
       el.classList.toggle("is-selection-highlight", selected);
