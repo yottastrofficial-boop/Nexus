@@ -5875,6 +5875,10 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 }
 .nexus-canvas .nexus-component.is-selected:not(.is-group-selected-member),
 .nexus-canvas .nexus-component.is-selection-highlight:not(.is-group-selected-member) {
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
   border-color: var(--nexus-highlight-color, #78b7e8) !important;
 }
 .nexus-canvas .nexus-component.is-group-member,
