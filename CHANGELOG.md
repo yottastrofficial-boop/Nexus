@@ -5,7 +5,7 @@
 - Limpa o estado temporário de gesto quando uma ação não inicia arraste; cliques secundários não iniciam gestos de movimento.
 - Distingue a seleção do grupo completo da seleção de um membro, preservando uma superfície visual contínua sem divisórias individuais entre os componentes do grupo.
 - Mantém o modelo persistido `parentGroupId` + `componentIds`, sem migração de dados ou alteração dos documentos dos personagens.
-- A validação automatizada desta revisão ainda está pendente. A validação visual/funcional manual desta versão ainda está pendente no Foundry VTT 14.360; o último checkpoint funcional confirmado permanece em 1.0.0.192.
+- CI aprovada: 118/118 arquivos de teste e 110/110 scripts sem erros de sintaxe; pacote `nexus.zip` publicado na Release v1.0.0.209, asset confirmado e `manifest.json`/`system.json` sincronizados. A validação visual/funcional manual desta versão ainda está pendente no Foundry VTT 14.360; o último checkpoint funcional confirmado permanece em 1.0.0.192.
 
 ## 1.0.0.208 — Recuperação do Canvas e dos painéis
 
