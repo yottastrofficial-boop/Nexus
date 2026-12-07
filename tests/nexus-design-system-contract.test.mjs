@@ -36,7 +36,7 @@ assert.match(libraryApplication, /parentId:\s*folderId/);
 
 const canonicalCanvasStates = legacyStyles.slice(legacyStyles.lastIndexOf("/* NEXUS Canvas — estados visuais canônicos"));
 assert.ok(canonicalCanvasStates.includes(".nexus-canvas .nexus-group-surface.is-selected"));
-assert.match(canonicalCanvasStates, /border-color:\\s*var\\(--nexus-highlight-color/i);
-assert.doesNotMatch(canonicalCanvasStates, /outline:\\s*2px|box-shadow:\\s*0 0/);
+assert.match(canonicalCanvasStates, /border-color:\s*var\(--nexus-highlight-color/i);
+assert.doesNotMatch(canonicalCanvasStates, /outline:\s*2px|box-shadow:\s*0 0/);
 
 console.log("NEXUS global design system contract: OK");
