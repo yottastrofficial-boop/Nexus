@@ -5,7 +5,8 @@ const getRoot = html => html?.[0] ?? html;
 
 /** Restore nodes temporarily moved into the floating navigation portal. */
 export function restoreWorkspaceNavigationNodes(snapshots = []) {
-  for (const snapshot of snapshots) {
+  // Reverse order preserves sibling order even when moved nodes were adjacent.
+  for (const snapshot of [...snapshots].reverse()) {
     const { node, parent, nextSibling } = snapshot ?? {};
     if (!node || !parent) continue;
     if (nextSibling?.parentNode === parent) parent.insertBefore(node, nextSibling);
