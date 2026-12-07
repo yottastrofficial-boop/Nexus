@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { resolveGroupFrameRect, resolveGroupFrameMap, setManualGroupFrame } from "../scripts/core/group-frame-geometry.js";
 
 const members = [
@@ -86,3 +87,30 @@ test("a manual parent frame remains independent from larger nested subgroup fram
   assert.deepEqual(frames.get("child"), { x: 0, y: 0, w: 300, h: 200 });
   assert.deepEqual(frames.get("root"), { x: 20, y: 30, w: 80, h: 60 });
 });
+
+
+// Persistence and visual selection contracts for the live Actor Sheet.
+const actorSheetSource = await readFile(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
+const saveStart = actorSheetSource.indexOf("async _saveCanvas(html, touchedIds = [])");
+const saveEnd = actorSheetSource.indexOf("_setSelection(html, ids", saveStart);
+assert.ok(saveStart >= 0 && saveEnd > saveStart, "Canvas persistence method must exist");
+const saveMethod = actorSheetSource.slice(saveStart, saveEnd);
+assert.match(saveMethod, /resolveGroupFrameMap\(/,
+  "Saving the Canvas must resolve frames from the canonical hierarchy and nested manual frames");
+assert.match(saveMethod, /const frame = frameRects\.get\(String\(group\.id\)\)/,
+  "Each saved group must use the canonical resolved frame");
+assert.match(saveMethod, /if \(frame\) Object\.assign\(group, frame\)/,
+  "Manual frames must be preserved while automatic parent frames include nested manual frames");
+assert.doesNotMatch(saveMethod, /Object\.assign\(group, \{ z:minZ, x:minX, y:minY, w:maxX-minX, h:maxY-minY \}\)/,
+  "Saving must not overwrite manually resized group frames with component-only bounds");
+
+const selectionStart = actorSheetSource.indexOf("_setSelection(html, ids");
+const selectionEnd = actorSheetSource.indexOf("_selectAll(html)", selectionStart);
+const selectionMethod = actorSheetSource.slice(selectionStart, selectionEnd);
+assert.match(selectionMethod, /classList\.toggle\("is-group-selected-member", memberSelected\)/,
+  "Selecting an entire group must mark its members so individual borders do not create internal dividers");
+
+const css = await readFile(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
+const finalGroupSelectionStyles = css.slice(css.lastIndexOf("/* Ajustes de geometria, seleção e molduras recuperados"));
+assert.match(finalGroupSelectionStyles, /\.nexus-canvas \.nexus-component\.is-group-selected-member[\s\S]*?border-color: var\(--nexus-component-border, transparent\)/,
+  "Whole-group selection must preserve the shared surface without individual member borders");
