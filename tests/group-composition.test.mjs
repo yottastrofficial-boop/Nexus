@@ -18,3 +18,59 @@ const second=applyGroupLayouts(first.groups,first.components);
 assert.deepEqual(second.components.map(({id,x,y})=>({id,x,y})),first.components.map(({id,x,y})=>({id,x,y})));
 assert.deepEqual(second.groups.map(({id,x,y,layoutOrigin})=>({id,x,y,layoutOrigin})),first.groups.map(({id,x,y,layoutOrigin})=>({id,x,y,layoutOrigin})));
 console.log("NEXUS group-composition tests passed.");
+
+const nestedManualGroups = [
+  {
+    id: "root",
+    parentGroupId: "",
+    componentIds: ["loose"],
+    layoutMode: "horizontal",
+    gap: 10,
+    padding: 0,
+    showHeader: false,
+    layoutOrigin: { x: 0, y: 0 }
+  },
+  {
+    id: "child",
+    parentGroupId: "root",
+    componentIds: ["middle"],
+    layoutMode: "free"
+  },
+  {
+    id: "grandchild",
+    parentGroupId: "child",
+    componentIds: ["deep"],
+    layoutMode: "free",
+    boundsMode: "manual",
+    x: 0,
+    y: 0,
+    w: 250,
+    h: 100
+  }
+];
+const nestedManualComponents = [
+  { id: "deep", x: 30, y: 30, w: 20, h: 20 },
+  { id: "middle", x: 350, y: 30, w: 20, h: 20 },
+  { id: "loose", x: 600, y: 30, w: 40, h: 30 }
+];
+const nestedResult = applyGroupLayouts(nestedManualGroups, nestedManualComponents);
+const nestedGroup = nestedResult.groups.find(group => group.id === "grandchild");
+const nestedMiddle = nestedResult.components.find(component => component.id === "middle");
+const nestedDeep = nestedResult.components.find(component => component.id === "deep");
+const nestedLoose = nestedResult.components.find(component => component.id === "loose");
+
+assert.deepEqual({ x: nestedGroup.x, y: nestedGroup.y, w: nestedGroup.w, h: nestedGroup.h }, {
+  x: 50, y: 0, w: 250, h: 100
+});
+assert.deepEqual({ x: nestedMiddle.x, y: nestedMiddle.y }, { x: 400, y: 30 });
+assert.deepEqual({ x: nestedDeep.x, y: nestedDeep.y }, { x: 80, y: 30 });
+assert.deepEqual({ x: nestedLoose.x, y: nestedLoose.y }, { x: 0, y: 0 });
+const nestedSecond = applyGroupLayouts(nestedResult.groups, nestedResult.components);
+assert.deepEqual(
+  nestedSecond.components.map(({ id, x, y }) => ({ id, x, y })),
+  nestedResult.components.map(({ id, x, y }) => ({ id, x, y }))
+);
+assert.deepEqual(
+  nestedSecond.groups.map(({ id, x, y, w, h }) => ({ id, x, y, w, h })),
+  nestedResult.groups.map(({ id, x, y, w, h }) => ({ id, x, y, w, h }))
+);

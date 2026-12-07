@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 
 const root = new URL("../", import.meta.url);
@@ -13,6 +15,17 @@ const [packageJson, ignore, auth, config, smoke, workspace, guide] = await Promi
   read("tools/foundry-testing/tests/sheet-workspace.spec.js"),
   read("tools/foundry-testing/README.md")
 ]);
+
+test("Foundry browser test files parse before the local harness is run", () => {
+  for (const path of [
+    "../tools/foundry-testing/playwright.config.js",
+    "../tools/foundry-testing/tests/sheet-workspace.spec.js"
+  ]) {
+    const file = fileURLToPath(new URL(path, import.meta.url));
+    const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+  }
+});
 
 test("Foundry Testing Bridge is isolated and ignores local session artifacts", () => {
   const pkg = JSON.parse(packageJson);
@@ -54,11 +67,26 @@ test("Canvas browser coverage exercises group, grid, resize, persistence and she
   assert.ok(workspace.includes("_duplicateComponents([firstId, secondId])"));
   assert.ok(workspace.includes("_ungroupSelection($(sheet.element))"));
   assert.ok(workspace.includes("page.mouse.move"));
+  assert.ok(workspace.includes('_setMode("config")'));
+  assert.ok(!workspace.includes('_setMode("appearance")'));
+  assert.ok(workspace.includes("boundsMode === \"manual\""));
+  assert.ok(workspace.includes("group.w > width && group.h > height"));
   assert.ok(workspace.includes("Canvas: fichas diferentes mantêm canvases independentes"));
   assert.ok(workspace.includes("await expect(canvases).toHaveCount(2)"));
   assert.ok(workspace.includes("finally"));
 });
 
+
+test("Foundry Canvas harness covers locked members in group and multi-selection movement", () => {
+  assert.ok(workspace.includes("Canvas: bloqueios impedem o movimento indireto"));
+  assert.ok(workspace.includes("Canvas: subgrupos manuais acompanham o grupo superior"));
+  assert.ok(workspace.includes("innerParentId"));
+  assert.ok(workspace.includes("afterKeyboard.inner.x"));
+  assert.ok(workspace.includes('_toggleLayerState("component", lockedId, "locked")'));
+  assert.ok(workspace.includes('_toggleLayerState("group", groupId, "locked")'));
+  assert.ok(workspace.includes('_toggleLayerState("group", groupId, "hidden")'));
+  assert.ok(workspace.includes("ArrowRight"));
+});
 
 test("Foundry Canvas harness covers component drag-and-drop", () => {
   assert.ok(workspace.includes("Canvas: arraste da paleta insere componente"));

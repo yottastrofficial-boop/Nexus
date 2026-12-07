@@ -3,6 +3,17 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
+const groupRenderer = read("../scripts/sheets/canvas-group-rendering.js");
+const interactions = read("../scripts/sheets/canvas-interactions.js");
+const groupFrames = read("../scripts/core/group-frame-geometry.js");
+
+test("nested group frame geometry is shared by rendering, snapping and gestures", () => {
+  assert.match(groupFrames, /export function resolveGroupFrameMap/);
+  assert.match(groupRenderer, /resolveGroupFrameMap/);
+  assert.match(groupRenderer, /frameRects/);
+  assert.match(interactions, /resolveGroupFrameMap/);
+  assert.match(interactions, /groupFrameRects\.get\(String\(group\.id\)\)/);
+});
 
 test("Canvas grouping uses the tested composition operation and writes only one render cycle", () => {
   const sheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
@@ -76,7 +87,8 @@ test("independent group frames render, resize and persist without changing membe
   const interactions = read("../scripts/sheets/canvas-interactions.js");
   const sheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
   const geometry = read("../scripts/core/group-frame-geometry.js");
-  assert.match(renderer, /resolveGroupFrameRect\(group, rects\)/);
+  assert.match(renderer, /resolveGroupFrameMap/);
+  assert.match(renderer, /frameRects/);
   assert.match(interactions, /data-group-resize/);
   assert.match(interactions, /setManualGroupFrame\(gesture\.group, box\)/);
   assert.match(interactions, /gesture\.type === "group-resize"/);
