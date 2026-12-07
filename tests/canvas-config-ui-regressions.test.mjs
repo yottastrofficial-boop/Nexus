@@ -47,6 +47,8 @@ assert.match(styles, /\.nexus-canvas \.nexus-component\.is-group-member[\s\S]*?b
 assert.match(styles, /\.nexus-canvas \.nexus-group-surface\.is-selected[\s\S]*?box-shadow: none !important/);
 assert.match(styles, /\.nexus-canvas \.nexus-component\.is-group-member\.is-selected:not\(\.is-group-selected-member\)[\s\S]*?background: transparent !important/);
 assert.match(styles, /\.nexus-canvas \.nexus-component\.is-group-member\.is-selected\.is-group-selected-member\s*\{[\s\S]*?border: 0 !important;[\s\S]*?background: transparent !important/);
+assert.match(styles, /\.nexus-canvas \.nexus-component\.is-selected:not\(\.is-group-selected-member\)[\s\S]*?z-index: calc\(var\(--nexus-layer, 0\) \+ 1\) !important/);
+assert.match(styles, /\.nexus-canvas \.nexus-component\.is-group-member\.is-selected\.is-group-selected-member[\s\S]*?z-index: calc\(var\(--nexus-layer, 0\) \+ 1\) !important/);
 
 assert.match(styles, /\.nexus-canvas \.nexus-component\.nexus-component-corner-square-tl/);
 assert.match(styles, /\.nexus-canvas \.nexus-group-surface\.nexus-group-corner-square-bl/);
