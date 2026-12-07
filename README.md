@@ -1,6 +1,6 @@
 # NEXUS RPG
 
-**Versão candidata 1.0.0.209 (estabilização dos grupos do Canvas):** corrige a persistência das molduras manuais, o respeito aos bloqueios herdados de subgrupos, a finalização de interações que não iniciam gestos e a seleção de grupos sem divisórias individuais entre componentes. A validação automatizada desta revisão está pendente; a confirmação visual/funcional deve ser feita no Foundry VTT 14.360.
+**Versão 1.0.0.209 (candidata; estabilização dos grupos do Canvas):** corrige a persistência das molduras manuais, o respeito aos bloqueios herdados de subgrupos, a finalização de interações que não iniciam gestos e a seleção de grupos sem divisórias individuais entre componentes. A validação automatizada desta revisão está pendente; a confirmação visual/funcional deve ser feita no Foundry VTT 14.360.
 
 **Compatibilidade declarada:** Foundry VTT 14, build 360.
 
