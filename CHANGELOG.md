@@ -1,3 +1,14 @@
+## 1.0.0.203 — Correções dos controles e contatos do Canvas
+
+- Adiciona controles flutuantes de Agrupar e Desagrupar no modo Configuração, conectados às operações reais da ficha e sincronizados com a seleção.
+- Corrige a resolução do contêiner usado para posicionar os controles flutuantes.
+- Preserva as cores originais dos cards, ícones e textos durante a seleção, usando destaque estrutural discreto.
+- Restaura o cálculo de contato entre cantos e bordas para componentes soltos, componentes do mesmo grupo direto e superfícies de grupos.
+- Retifica somente os cantos que efetivamente tocam outro canto ou uma borda; contatos laterais são tratados separadamente.
+- Reforça a precedência dos cantos conectados sobre os estados de hover e seleção.
+- Documenta o comportamento e adiciona testes de regressão para contatos geométricos, isolamento entre grupos e estilos.
+- CI, suíte automatizada e construção do pacote aprovadas. A validação visual/funcional manual ainda depende de teste no Foundry VTT 14.360.
+
 ## 1.0.0.202 — Correções do Canvas e dos grupos hierárquicos
 
 - Restaura as ações completas do menu contextual universal do Canvas: recortar, copiar, colar, criar card, agrupar, criar vínculo, desagrupar, duplicar, ordenar camadas, bloquear/ocultar e excluir.

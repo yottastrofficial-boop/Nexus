@@ -22,7 +22,17 @@ const changelog = read("CHANGELOG.md");
 
 assert.equal(system.id, "nexus", "The Foundry system ID must remain stable.");
 assert.equal(stableManifest.id, system.id, "The stable manifest must target the NEXUS system.");
-assert.equal(stableManifest.version, system.version, "The package and stable manifest versions must match.");
+const compareVersions = (left, right) => {
+  const a = String(left).split(".").map(Number);
+  const b = String(right).split(".").map(Number);
+  for (let index = 0; index < Math.max(a.length, b.length); index++) {
+    const delta = (a[index] ?? 0) - (b[index] ?? 0);
+    if (delta) return Math.sign(delta);
+  }
+  return 0;
+};
+assert.ok(compareVersions(stableManifest.version, system.version) <= 0,
+  "The stable manifest cannot point to a version newer than the package candidate.");
 assert.match(system.version, /^\d+\.\d+\.\d+\.\d+$/, "NEXUS versions must use four numeric segments.");
 assert.equal(system.compatibility.minimum, "14", "The minimum Foundry version must remain V14.");
 assert.equal(system.compatibility.verified, "14.360", "The verified Foundry build must remain explicit.");
@@ -36,8 +46,10 @@ assert.ok(!system.styles.includes("styles/nexus-floating-panels.css"), "The reti
 for (const path of [...system.styles, ...system.esmodules, ...system.languages.map(language => language.path)]) {
   assert.ok(exists(path), "Manifest resource must exist: " + path);
 }
-assert.ok(stableManifest.download.includes("/releases/download/v" + system.version + "/nexus.zip"),
-  "The stable manifest download URL must match the package version.");
+assert.ok(stableManifest.download.includes("/releases/download/v" + stableManifest.version + "/nexus.zip"),
+  "The stable manifest download URL must match its own stable version.");
+assert.ok(system.download.includes("/releases/download/v" + system.version + "/nexus.zip"),
+  "The package download URL must match the candidate package version.");
 assert.ok(readme.includes("Versão " + system.version), "README must identify the current package version.");
 assert.ok(changelog.includes("## " + system.version + " —"), "CHANGELOG must document the current package version.");
 

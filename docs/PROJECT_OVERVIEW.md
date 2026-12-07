@@ -1,3 +1,14 @@
+## Versão em revisão — 1.0.0.203
+
+A versão 1.0.0.203 corrige controles e interações visuais do Canvas sem alterar o modelo persistido de componentes e grupos.
+
+- Controles flutuantes de Agrupar e Desagrupar ficam disponíveis no modo Configuração e acompanham a seleção atual.
+- A seleção usa destaque estrutural discreto, preservando fundo, ícones e textos originais dos cards.
+- O cálculo de contato entre cantos e bordas considera componentes soltos, membros do mesmo grupo direto e superfícies de grupos em escopos separados.
+- Cantos são retificados apenas quando efetivamente tocam outro canto ou uma borda; contato lateral é tratado separadamente.
+- CI e testes automatizados: aguardando confirmação final após atualização documental.
+- Validação visual/funcional manual no Foundry VTT 14.360: pendente; o checkpoint funcional confirmado permanece em 1.0.0.192.
+
 ## Versão em revisão — 1.0.0.202
 
 A versão 1.0.0.202 restaura o fluxo contextual completo do Canvas e alinha a interação com o modelo hierárquico de grupos já existente no NEXUS.

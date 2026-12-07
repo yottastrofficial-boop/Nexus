@@ -1,3 +1,12 @@
+## NEXUS 1.0.0.203 — Correções dos controles e contatos do Canvas
+
+- Adiciona controles flutuantes de Agrupar e Desagrupar no modo Configuração, sincronizados com a seleção.
+- Preserva as cores originais de cards, ícones e textos durante a seleção.
+- Restaura o contato entre cantos e bordas de componentes soltos, membros do mesmo grupo direto e superfícies de grupos.
+- Retifica somente os cantos que efetivamente encontram outra borda ou canto; contato lateral é tratado separadamente.
+- CI e testes automatizados da revisão: aguardando confirmação final após atualização documental.
+- Validação visual/funcional manual no Foundry VTT 14.360: pendente.
+
 ## NEXUS 1.0.0.202 — Correções do Canvas e dos grupos hierárquicos
 
 - Restaura o menu contextual universal completo e as operações de agrupamento, criação de subgrupos, vínculo e desagrupamento.

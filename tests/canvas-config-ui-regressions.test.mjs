@@ -25,5 +25,15 @@ assert.match(styles.slice(headingRule, headingRule + 350), /border-bottom: 0 !im
 const selectedRule = styles.lastIndexOf(".nexus-canvas .nexus-component.is-selected");
 assert.match(styles.slice(selectedRule, selectedRule + 650), /outline: none !important/);
 assert.match(styles.slice(selectedRule, selectedRule + 650), /box-shadow: none !important/);
-assert.match(styles.slice(selectedRule, selectedRule + 650), /border: 1px solid var\(--nexus-highlight-color/);
+assert.match(styles.slice(selectedRule, selectedRule + 650), /border-color: color-mix/);
 console.log("Canvas configuration, rails, context-menu and card-appearance regressions passed.");
+
+assert.match(navigation, /data-canvas-group-action/);
+assert.match(navigation, /sheet\._groupSelection\(root\)/);
+assert.match(navigation, /sheet\._ungroupSelection\(root\)/);
+assert.match(navigation, /nexus:selection-change/);
+assert.match(styles, /Seleção do Canvas: destaque apenas estrutural/);
+assert.match(styles, /\.nexus-canvas \.nexus-component\.is-group-inspecting[\s\S]*?background: var\(--nexus-component-bg, transparent\) !important/);
+
+assert.match(styles, /\.nexus-canvas \.nexus-component\.nexus-component-corner-square-tl/);
+assert.match(styles, /\.nexus-canvas \.nexus-group-surface\.nexus-group-corner-square-bl/);

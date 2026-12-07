@@ -5826,3 +5826,40 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   pointer-events: auto;
 }
 .nexus-sheet-navigation-portal .nexus-layout-context-menu[hidden] { display: none !important; }
+
+
+/* Seleção do Canvas: destaque apenas estrutural, sem recolorir o conteúdo do card. */
+.nexus-canvas .nexus-component.is-selected,
+.nexus-canvas .nexus-component.is-selection-highlight {
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  border-color: color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 52%, var(--nexus-component-border, var(--nexus-panel-border, #52647b))) !important;
+  filter: none !important;
+}
+.nexus-canvas .nexus-component.is-group-inspecting {
+  outline: none !important;
+  box-shadow: none !important;
+  background: var(--nexus-component-bg, transparent) !important;
+  filter: none !important;
+}
+.nexus-canvas .nexus-component.is-group-member.is-selected {
+  background: var(--nexus-component-bg, transparent) !important;
+}
+.nexus-sheet-rail .nexus-canvas-group-action:disabled {
+  opacity: .38 !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+}
+.nexus-sheet-rail .nexus-canvas-group-action i { color: var(--nexus-panel-text, #d9e3ef) !important; }
+
+
+/* O contato geométrico deve prevalecer também sobre os estados hover/seleção dos membros. */
+.nexus-canvas .nexus-component.nexus-component-corner-square-tl { border-top-left-radius: 0 !important; }
+.nexus-canvas .nexus-component.nexus-component-corner-square-tr { border-top-right-radius: 0 !important; }
+.nexus-canvas .nexus-component.nexus-component-corner-square-br { border-bottom-right-radius: 0 !important; }
+.nexus-canvas .nexus-component.nexus-component-corner-square-bl { border-bottom-left-radius: 0 !important; }
+.nexus-canvas .nexus-group-surface.nexus-group-corner-square-tl { border-top-left-radius: 0 !important; }
+.nexus-canvas .nexus-group-surface.nexus-group-corner-square-tr { border-top-right-radius: 0 !important; }
+.nexus-canvas .nexus-group-surface.nexus-group-corner-square-br { border-bottom-right-radius: 0 !important; }
+.nexus-canvas .nexus-group-surface.nexus-group-corner-square-bl { border-bottom-left-radius: 0 !important; }
