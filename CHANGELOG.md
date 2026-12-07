@@ -6,7 +6,7 @@
 - Unifica visualmente os membros de grupos, removendo bordas e fundos individuais para evitar divisórias internas.
 - Amplia o cálculo de contatos geométricos para considerar componentes soltos e superfícies de grupos, inclusive grupos aninhados.
 - Adiciona regressões para restauração dos nós de navegação, seleção, grupos e contatos de borda/canto.
-- CI, validação do pacote e construção do ZIP aprovados.
+- A validação automatizada e a construção do pacote desta versão são verificadas pelo workflow antes da integração e publicação.
 - A validação visual/funcional manual ainda está pendente no Foundry VTT 14.360; a publicação não representa confirmação de estabilidade funcional.
 
 ## 1.0.0.204 — Correção da seleção nas ações do Canvas
