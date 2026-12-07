@@ -11,6 +11,21 @@ Complementar as validações estáticas e unitárias do CI com testes funcionais
 3. **Testes funcionais locais:** cenários executados em uma instalação real do Foundry, com roteiro manual reproduzível e evidências registradas. Não dependem de Playwright.
 4. **Validação manual:** inspeção visual, responsividade, usabilidade e cenários que exigem julgamento humano.
 
+## Checklist focado — versão 1.0.0.203
+
+Executar os cenários abaixo no Foundry VTT 14.360, em mundo descartável. O checklist não é substituído pela CI:
+
+- [ ] Confirmar que game.system.version identifica 1.0.0.203.
+- [ ] Alternar modos da ficha e verificar os trilhos flutuantes no modo Configuração.
+- [ ] Selecionar múltiplos componentes, agrupar, desagrupar e repetir com grupos aninhados.
+- [ ] Mover e redimensionar molduras; confirmar que os filhos não mudam de tamanho e que o resultado persiste após reabrir.
+- [ ] Testar copiar/colar, duplicar, excluir, snap, guias, bloqueios e cancelamento de gestos.
+- [ ] Conferir cantos conectados e cores originais dos cards nos estados normal, seleção e hover.
+- [ ] Abrir/fechar a Biblioteca e testar salvar, inserir e arrastar recursos compatíveis.
+- [ ] Criar, salvar, reabrir e simular um Fluxo; validar a execução real separadamente.
+- [ ] Conferir persistência de Actor/layout, duas fichas abertas e ausência de erros novos no console.
+- [ ] Registrar evidências e remover os dados temporários.
+
 ## Executar o Testing Bridge
 
 Consulte [tools/foundry-testing/README.md](../tools/foundry-testing/README.md).
