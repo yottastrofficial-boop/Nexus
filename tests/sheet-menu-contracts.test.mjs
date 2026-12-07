@@ -50,11 +50,13 @@ test("the sheet keeps mode selection in the header menu and exposes only floatin
   assert.match(template, /data-layout-menu-action="duplicate"/);
   assert.match(template, /data-layout-menu-action="delete"/);
   assert.match(template, /data-layout-add/);
-  assert.match(template, /data-sheet-mode="play"/);
-  assert.match(template, /data-sheet-mode="config"/);
-  assert.match(sheet, /action: "nexus-sheet-options"/);
-  assert.match(sheet, /async _toggleModeMenu\(\)/);
-  assert.match(sheet, /this\._mode = mode === "config" \? "config" : "play"/);
+  assert.doesNotMatch(template, /data-sheet-mode|nexus-sheet-mode-menu/);
+  assert.match(sheet, /action: "nexus-mode-play"/);
+  assert.match(sheet, /action: "nexus-mode-config"/);
+  assert.match(sheet, /label: "Padrão"/);
+  assert.match(sheet, /label: "Configuração"/);
+  assert.doesNotMatch(sheet, /nexus-sheet-options|_toggleModeMenu|_modeMenuOpen/);
+  assert.match(sheet, /this\._mode = nextMode/);
   assert.match(sheet, /activateActorSheetWorkspaceNavigation\(this, form\)/);
   assert.match(sheet, /layoutNavigation = Object\.entries\(layouts\)/);
   assert.match(sheet, /async _duplicateLayout\(layoutId\)/);
