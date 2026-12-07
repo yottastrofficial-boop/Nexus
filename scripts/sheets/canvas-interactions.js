@@ -408,10 +408,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         { label: "Card", action: () => sheet._addComponent("custom-card", { template: { customLabel: "Card", text: "" } }) }
       ]});
       if (selectedCount) {
-        if (selectedGroup) {
+        if (selectedGroup || completeGroup) {
           menuItems.push({ label: "Salvar grupo na Biblioteca…", action: () => sheet._saveSelectedGroupToLibrary() });
-        } else if (selectedCount === 1) {
-          menuItems.push({ label: "Salvar componente na Biblioteca…", action: () => sheet._saveSelectedLibraryComponent() });
         }
         menuItems.push({ separator: true });
         menuItems.push({ label: "Agrupar seleção", disabled: selectedCount < 2, action: () => sheet._groupSelection($(root)) });
