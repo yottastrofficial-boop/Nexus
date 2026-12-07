@@ -5617,3 +5617,16 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 .nexus-canvas .nexus-group-resize-handle[hidden] {
   display: none !important;
 }
+.nexus-canvas .nexus-group-resize-handle:not(:hover) { opacity: 0 !important; }
+.nexus-canvas:has(.nexus-group-surface.is-selected:hover) .nexus-group-resize-handle:not([hidden]),
+.nexus-canvas .nexus-group-resize-handle:hover { opacity: .9 !important; }
+
+/* Cantos compartilhados das superfícies de grupo. */
+.nexus-canvas .nexus-group-surface.nexus-group-corner-square-tl { border-top-left-radius: 0 !important; }
+.nexus-canvas .nexus-group-surface.nexus-group-corner-square-tr { border-top-right-radius: 0 !important; }
+.nexus-canvas .nexus-group-surface.nexus-group-corner-square-br { border-bottom-right-radius: 0 !important; }
+.nexus-canvas .nexus-group-surface.nexus-group-corner-square-bl { border-bottom-left-radius: 0 !important; }
+.nexus-canvas .nexus-group-surface.nexus-group-touching-top { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
+.nexus-canvas .nexus-group-surface.nexus-group-touching-right { border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+.nexus-canvas .nexus-group-surface.nexus-group-touching-bottom { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+.nexus-canvas .nexus-group-surface.nexus-group-touching-left { border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important; }
