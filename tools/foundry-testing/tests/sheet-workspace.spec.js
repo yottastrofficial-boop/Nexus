@@ -250,13 +250,12 @@ test("Canvas: subgrupos manuais acompanham o grupo superior", async ({ page }) =
 
       const firstId = await actor.sheet._addComponent("asset-text", { position: { x: 100, y: 120 } });
       const secondId = await actor.sheet._addComponent("asset-text", { position: { x: 260, y: 120 } });
+      const thirdId = await actor.sheet._addComponent("asset-text", { position: { x: 430, y: 120 } });
+      const fourthId = await actor.sheet._addComponent("asset-text", { position: { x: 590, y: 120 } });
       await actor.sheet._setSelection($(actor.sheet.element), [firstId, secondId]);
       await actor.sheet._groupSelection($(actor.sheet.element));
       const innerId = actor.sheet._selectedGroupId;
       const innerBefore = actor.sheet._currentLayout.groups.find(item => item.id === innerId);
-
-      const thirdId = await actor.sheet._addComponent("asset-text", { position: { x: 430, y: 120 } });
-      const fourthId = await actor.sheet._addComponent("asset-text", { position: { x: 590, y: 120 } });
       return { actorId: actor.id, ids: [firstId, secondId, thirdId, fourthId], firstId, innerId, innerBefore };
     });
     actorId = setup.actorId;
