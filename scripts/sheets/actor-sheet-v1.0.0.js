@@ -439,6 +439,16 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
   static DEFAULT_OPTIONS = foundry.utils.mergeObject(ActorSheetV2.DEFAULT_OPTIONS, {
     classes: ["nexus", "sheet", "actor"],
+    actions: {
+      "nexus-mode-play": function(event) {
+        event.preventDefault();
+        return this._setMode("play");
+      },
+      "nexus-mode-config": function(event) {
+        event.preventDefault();
+        return this._setMode("config");
+      }
+    },
     // 800px Canvas + 8px padding on each side; the 58px Foundry header is accounted separately.
     position: { width: 816, height: 874 },
     window: { resizable: false }
@@ -512,7 +522,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
       mode: this._mode ?? "play",
       isPlayMode: (this._mode ?? "play") === "play",
       isConfigMode: this._mode === "config",
-      modeMenuOpen: this._modeMenuOpen === true,
       layout,
       layouts: layoutNavigation,
       layoutProperties: propertiesTarget ? {
@@ -951,23 +960,25 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
   _getHeaderControls() {
     const controls = super._getHeaderControls?.() ?? [];
-    controls.push({
-      action: "nexus-sheet-options",
-      label: "Opções da ficha",
-      icon: "fa-solid fa-ellipsis-vertical",
-      onClick: () => this._toggleModeMenu()
-    });
+    controls.push(
+      {
+        action: "nexus-mode-play",
+        label: "Padrão",
+        icon: "fa-solid fa-eye"
+      },
+      {
+        action: "nexus-mode-config",
+        label: "Configuração",
+        icon: "fa-solid fa-sliders"
+      }
+    );
     return controls;
   }
 
-  async _toggleModeMenu() {
-    this._modeMenuOpen = !this._modeMenuOpen;
-    return this.render({ force: true });
-  }
-
   async _setMode(mode) {
-    this._mode = mode === "config" ? "config" : "play";
-    this._modeMenuOpen = false;
+    const nextMode = mode === "config" ? "config" : "play";
+    if (this._mode === nextMode) return;
+    this._mode = nextMode;
     return this.render({ force: true });
   }
 
