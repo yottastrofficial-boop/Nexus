@@ -1,3 +1,12 @@
+## NEXUS 1.0.0.205 — Trilhos laterais, seleção e superfícies de grupos
+
+- Reposiciona os trilhos laterais dentro da janela da ficha e preserva a restauração dos elementos originais no ciclo de renderização.
+- Limita o destaque de seleção ao contorno do componente ou da superfície do grupo selecionado.
+- Unifica visualmente os membros dos grupos, sem bordas ou fundos individuais que criem divisórias internas.
+- Inclui superfícies de grupos e componentes soltos no cálculo de contatos de bordas e cantos, respeitando a hierarquia de grupos aninhados.
+- A versão está integrada à `main`; a validação automatizada e a publicação do pacote dependem da conclusão do workflow oficial.
+- Validação visual/funcional manual no Foundry VTT 14.360: pendente; último checkpoint funcional confirmado: 1.0.0.192.
+
 ## NEXUS 1.0.0.204 — Correção das interações do Canvas
 
 - Preserva a seleção ao clicar nos controles flutuantes de Agrupar/Desagrupar pertencentes à própria ficha.
