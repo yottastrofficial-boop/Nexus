@@ -4,7 +4,7 @@ A PR #202 foi integrada à `main` no commit `45f7488202b728a4d9084d893329524a899
 
 - `system.json` declara 1.0.0.205 e aponta para o pacote correspondente.
 - O manifesto estável permanece na última versão publicada até que o workflow confirme a Release e o asset `nexus.zip` da 1.0.0.205.
-- A primeira execução pós-integração identificou referências de versão desatualizadas na documentação; a sincronização documental está em andamento antes de repetir a validação.
+- A primeira execução pós-integração identificou referências de versão desatualizadas na documentação; README, roadmap, visão do projeto e esta política foram sincronizados. Os workflows Validate NEXUS (run 4701) e Validate and Release (run 6437) concluíram a validação automatizada e a construção do ZIP com sucesso.
 - A validação visual/funcional manual no Foundry VTT 14.360 permanece pendente.
 - Último checkpoint funcional confirmado: 1.0.0.192.
 
