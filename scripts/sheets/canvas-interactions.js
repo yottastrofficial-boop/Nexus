@@ -409,7 +409,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       ]});
       if (selectedCount) {
         if (selectedGroup || completeGroup) {
-          menuItems.push({ label: "Salvar grupo na Biblioteca…", action: () => sheet._saveSelectedGroupToLibrary() });
+          menuItems.push({ label: "Salvar grupo na Biblioteca", action: () => sheet._saveSelectedGroupToLibrary() });
         }
         menuItems.push({ separator: true });
         menuItems.push({ label: "Agrupar seleção", disabled: selectedCount < 2, action: () => sheet._groupSelection($(root)) });

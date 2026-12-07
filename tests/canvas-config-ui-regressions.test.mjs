@@ -6,7 +6,7 @@ const navigation = read("../scripts/sheets/actor-sheet-workspace-navigation.js")
 const styles = read("../styles/nexus-v1.0.0.css");
 assert.match(canvas, /import \{ showUniversalContextMenu \} from "\.\.\/core\/context-menu\.js"/);
 assert.match(canvas, /listen\(canvas, "contextmenu", event =>/);
-for (const label of ["Duplicar", "Copiar", "Agrupar seleção", "Desagrupar grupo", "Salvar grupo na Biblioteca", "Excluir"]) {
+for (const label of ["Duplicar", "Copiar", "Agrupar seleção", "Desagrupar", "Salvar grupo na Biblioteca", "Excluir"]) {
   assert.ok(canvas.includes(`label: "${label}"`), `Missing context-menu action: ${label}`);
 }
 assert.match(canvas, /action: \(\) => pasteClipboardComponents\(\)/);
