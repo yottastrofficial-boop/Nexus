@@ -5810,8 +5810,8 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   box-shadow: none !important;
 }
 .nexus-canvas .nexus-group-surface.is-selected {
-  outline: none !important;
-  outline-offset: 0 !important;
+  outline: 1px solid var(--nexus-highlight-color, #78b7e8) !important;
+  outline-offset: 1px !important;
   border-color: var(--nexus-highlight-color, #78b7e8) !important;
   box-shadow: none !important;
 }

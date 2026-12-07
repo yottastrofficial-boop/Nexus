@@ -219,6 +219,16 @@ Cada cartão deve ter prévia, nome, quantidade de membros e ações: adicionar,
 
 A persistência deve continuar no escopo do usuário, não no Actor, salvo decisão futura explícita.
 
+## 9.1 Menu contextual do Canvas
+
+O menu contextual usa o renderizador universal do NEXUS e fica disponível no modo Configuração.
+
+- Sobre um componente: duplicar, copiar, agrupar a seleção, selecionar o grupo proprietário, bloquear/desbloquear, ocultar/mostrar e excluir.
+- Sobre a superfície de um grupo: desagrupar, salvar a composição na Biblioteca, bloquear/desbloquear e ocultar/mostrar.
+- Sobre uma área vazia do Canvas: selecionar todos os componentes ou colar uma composição copiada.
+- Ações indisponíveis não devem aparecer como operações enganosas; a seleção e a hierarquia determinam quais opções são oferecidas.
+- O menu contextual não deve reabrir painéis antigos nem introduzir uma segunda implementação visual de menu.
+
 ## 9. Desempenho e interação
 
 - Movimento contínuo atualizado por `requestAnimationFrame`.

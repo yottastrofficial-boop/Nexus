@@ -15,7 +15,8 @@ test("no legacy tool, properties, layer or behavior menu entry points remain", (
   assert.doesNotMatch(template, /data-tool-panel|data-inspector-tab|data-layer-|data-layout-setting|data-global-typography|nexus-component-inspector|nexus-behavior-editor/);
   assert.doesNotMatch(sheet, /SHEET_TOOL_|NexusPanelWindow|_openFloatingPanel|_mountFloatingUI|renderSheetInspector/);
   assert.doesNotMatch(listeners, /showUniversalContextMenu|openSheetLibraryContextMenu|data-inspector-tab|data-layer-|data-component-setting|data-interaction-editor/);
-  assert.doesNotMatch(canvas, /showUniversalContextMenu|openProperties|_openFloatingPanel/);
+  assert.doesNotMatch(canvas, /openProperties|_openFloatingPanel/);
+  assert.match(canvas, /showUniversalContextMenu/, "Canvas context actions use the shared universal menu.");
 });
 
 test("Canvas component controls and persistence listeners remain connected", () => {

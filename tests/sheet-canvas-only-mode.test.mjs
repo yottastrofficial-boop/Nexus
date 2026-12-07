@@ -14,7 +14,8 @@ test("the legacy sheet menus, panels and hidden navigation are structurally abse
   assert.doesNotMatch(template, /data-tool-panel|nexus-panel-source|nexus-appearance-drawer|nexus-component-inspector|nexus-layout-tabs-source|data-layout-tab/);
   assert.doesNotMatch(sheet, /SHEET_CANVAS_ONLY_MODE|_mountFloatingUI|_openFloatingPanel|NexusPanelWindow|renderSheetInspector|_nexusPanelWindows|_openAppearancePanels/);
   assert.doesNotMatch(listeners, /data-tool-panel|nexus-component-inspector|nexus-behavior-editor|data-inspector-tab|data-layer-|showUniversalContextMenu|_mountFloatingUI/);
-  assert.doesNotMatch(canvas, /Propriedades|openProperties|showUniversalContextMenu|sheet-panel-context|_openFloatingPanel|_nexusPanelWindows/);
+  assert.doesNotMatch(canvas, /Propriedades|openProperties|sheet-panel-context|_openFloatingPanel|_nexusPanelWindows/);
+  assert.match(canvas, /showUniversalContextMenu/, "The new Canvas context menu uses the shared universal menu, not a legacy panel.");
 });
 
 test("the Canvas remains the active editable surface and retains its saved state", () => {
