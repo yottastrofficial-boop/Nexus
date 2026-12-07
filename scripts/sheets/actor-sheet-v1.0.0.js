@@ -3240,6 +3240,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const members = (hierarchy.descendants.get(String(group.id)) ?? []).map(id => componentsById.get(id)).filter(Boolean);
       if (!members.length) continue;
       const minZ = Math.min(...members.map(component => Number(component.z) || 0));
+      const minX = Math.min(...members.map(component => component.x));
+      const minY = Math.min(...members.map(component => component.y));
       const frame = frameRects.get(String(group.id));
       group.z = minZ;
       if (frame) Object.assign(group, frame);
