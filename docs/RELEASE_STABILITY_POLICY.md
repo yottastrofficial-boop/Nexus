@@ -1,3 +1,11 @@
+## Publicação autorizada — 1.0.0.200
+
+A publicação estável da versão 1.0.0.200 foi autorizada para disponibilização e instalação no Foundry VTT 14.360. O workflow oficial deve executar novamente a validação, construir o pacote `nexus.zip`, publicar a Release `v1.0.0.200`, confirmar o asset e somente então sincronizar `manifest.json` e `system.json` com o endereço de download publicado.
+
+- A autorização de publicação não representa aprovação visual/funcional manual no Foundry.
+- A validação visual/interativa no Foundry VTT 14.360 permanece pendente.
+- O checkpoint funcional confirmado permanece em 1.0.0.192 até validação manual.
+
 ## Preparação de integração — 1.0.0.200
 
 A PR #196 foi autorizada para integração na `main`, com atualização coordenada de `system.json` e `manifest.json`. A versão fica preparada para validação no Foundry VTT 14.360; isso não representa aprovação funcional.
