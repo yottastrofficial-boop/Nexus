@@ -38,7 +38,12 @@ const groupSelectionRules = [...legacyStyles.matchAll(/[^{}]*\.nexus-group-surfa
 assert.ok(groupSelectionRules.length >= 5, "Group selection must remain explicitly styled across supported sheet states.");
 for (const rule of groupSelectionRules) {
   for (const declaration of rule.match(/outline(?:-color)?\s*:[^;]+;/gi) ?? []) {
-    assert.match(declaration, /var\(--nexus-highlight-color/i);
+    if (/outline:\s*none/i.test(declaration)) {
+      assert.match(rule, /border-color:\s*var\(--nexus-highlight-color/i,
+        "A border-only selected group surface must retain the highlight on its border.");
+    } else {
+      assert.match(declaration, /var\(--nexus-highlight-color/i);
+    }
   }
 }
 
