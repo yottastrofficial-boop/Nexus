@@ -200,6 +200,135 @@ test("Canvas: agrupar, mover com grid, duplicar, desagrupar, redimensionar e per
   }
 });
 
+test("Canvas: bloqueios impedem o movimento indireto", async ({ page }) => {
+  await assertRuntime(page);
+  let actorId = null;
+  try {
+    const setup = await page.evaluate(async () => {
+      const actor = await Actor.create({ name: `NEXUS LOCK ${new Date().toISOString()}`, type: "player-character" });
+      if (!actor) throw new Error("Foundry não criou o Actor temporário.");
+      await actor.sheet.render({ force: true });
+      await actor.sheet._setMode("config");
+      if (actor.sheet._mode !== "config") throw new Error("A ficha não entrou no modo de Configuração.");
+      const lockedId = await actor.sheet._addComponent("asset-text", { position: { x: 120, y: 140 } });
+      const movableId = await actor.sheet._addComponent("asset-text", { position: { x: 340, y: 140 } });
+      await actor.sheet._setSelection($(actor.sheet.element), [lockedId, movableId]);
+      await actor.sheet._groupSelection($(actor.sheet.element));
+      const groupId = actor.sheet._selectedGroupId;
+      await actor.sheet._toggleLayerState("component", lockedId, "locked");
+      actor.sheet._setSelection($(actor.sheet.element), [lockedId, movableId], { groupId });
+      const components = actor.sheet._currentLayout.components;
+      return {
+        actorId: actor.id, lockedId, movableId, groupId, mode: actor.sheet._mode,
+        locked: components.find(item => item.id === lockedId),
+        movable: components.find(item => item.id === movableId)
+      };
+    });
+    actorId = setup.actorId;
+    expect(setup.mode).toBe("config");
+    expect(setup.groupId).toBeTruthy();
+
+    const sheet = page.locator("form.nexus-sheet").first();
+    const canvas = sheet.locator(".nexus-canvas");
+    const locked = canvas.locator(`.nexus-component[data-id="${setup.lockedId}"]`);
+    const movable = canvas.locator(`.nexus-component[data-id="${setup.movableId}"]`);
+    await expect(locked).toBeVisible();
+    await expect(movable).toBeVisible();
+
+    const before = await page.evaluate(({ actorId, lockedId, movableId }) => {
+      const components = game.actors.get(actorId).sheet._currentLayout.components;
+      const rect = id => {
+        const item = components.find(component => component.id === id);
+        return { x: item.x, y: item.y };
+      };
+      return { locked: rect(lockedId), movable: rect(movableId) };
+    }, setup);
+
+    const groupMemberBox = await movable.boundingBox();
+    await page.mouse.move(groupMemberBox.x + groupMemberBox.width / 2, groupMemberBox.y + groupMemberBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(groupMemberBox.x + groupMemberBox.width / 2 + 45, groupMemberBox.y + groupMemberBox.height / 2 + 20, { steps: 5 });
+    await page.mouse.up();
+
+    const afterBlockedDrag = await page.evaluate(({ actorId, lockedId, movableId }) => {
+      const components = game.actors.get(actorId).sheet._currentLayout.components;
+      const rect = id => {
+        const item = components.find(component => component.id === id);
+        return { x: item.x, y: item.y };
+      };
+      return { locked: rect(lockedId), movable: rect(movableId) };
+    }, setup);
+    expect(afterBlockedDrag).toEqual(before);
+
+    await canvas.focus();
+    await page.keyboard.press("ArrowRight");
+    const afterBlockedKey = await page.evaluate(({ actorId, lockedId, movableId }) => {
+      const components = game.actors.get(actorId).sheet._currentLayout.components;
+      const rect = id => {
+        const item = components.find(component => component.id === id);
+        return { x: item.x, y: item.y };
+      };
+      return { locked: rect(lockedId), movable: rect(movableId) };
+    }, setup);
+    expect(afterBlockedKey).toEqual(before);
+
+    await page.evaluate(({ actorId, lockedId, movableId }) => {
+      const sheet = game.actors.get(actorId).sheet;
+      sheet._setSelection($(sheet.element), [lockedId, movableId]);
+    }, setup);
+    const multiBox = await movable.boundingBox();
+    await page.mouse.move(multiBox.x + multiBox.width / 2, multiBox.y + multiBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(multiBox.x + multiBox.width / 2 + 35, multiBox.y + multiBox.height / 2 + 15, { steps: 5 });
+    await page.mouse.up();
+
+    await page.waitForFunction(({ actorId, movableId, oldX }) => {
+      const item = game.actors.get(actorId).sheet._currentLayout.components.find(component => component.id === movableId);
+      return item && item.x > oldX;
+    }, { ...setup, oldX: before.movable.x }, { timeout: 10_000 });
+
+    const afterMultiDrag = await page.evaluate(({ actorId, lockedId, movableId }) => {
+      const components = game.actors.get(actorId).sheet._currentLayout.components;
+      const rect = id => {
+        const item = components.find(component => component.id === id);
+        return { x: item.x, y: item.y };
+      };
+      return { locked: rect(lockedId), movable: rect(movableId) };
+    }, setup);
+    expect(afterMultiDrag.locked).toEqual(before.locked);
+    expect(afterMultiDrag.movable.x).toBeGreaterThan(before.movable.x);
+
+    await page.evaluate(({ actorId, lockedId, movableId }) => {
+      const sheet = game.actors.get(actorId).sheet;
+      sheet._setSelection($(sheet.element), [lockedId, movableId]);
+    }, setup);
+    await canvas.focus();
+    const beforeKeyboardMove = afterMultiDrag.movable.x;
+    await page.keyboard.press("ArrowRight");
+    await page.waitForFunction(({ actorId, movableId, oldX }) => {
+      const item = game.actors.get(actorId).sheet._currentLayout.components.find(component => component.id === movableId);
+      return item && item.x > oldX;
+    }, { ...setup, oldX: beforeKeyboardMove }, { timeout: 10_000 });
+
+    const afterMultiKey = await page.evaluate(({ actorId, lockedId, movableId }) => {
+      const components = game.actors.get(actorId).sheet._currentLayout.components;
+      const rect = id => {
+        const item = components.find(component => component.id === id);
+        return { x: item.x, y: item.y };
+      };
+      return { locked: rect(lockedId), movable: rect(movableId) };
+    }, setup);
+    expect(afterMultiKey.locked).toEqual(before.locked);
+    expect(afterMultiKey.movable.x).toBeGreaterThan(beforeKeyboardMove);
+  } finally {
+    if (actorId) await page.evaluate(async id => {
+      const actor = game.actors.get(id);
+      if (actor?.sheet?.rendered) await actor.sheet.close();
+      if (actor) await actor.delete();
+    }, actorId);
+  }
+});
+
 test("Canvas: arraste da paleta insere componente sem sobrepor a prévia da Biblioteca", async ({ page }) => {
   await assertRuntime(page);
   let actorId = null;
