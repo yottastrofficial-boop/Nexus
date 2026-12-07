@@ -129,6 +129,43 @@ test("Canvas: agrupar, mover com grid, duplicar, desagrupar, redimensionar e per
     expect(afterMove.group.w).toBe(afterGroupResize.group.w);
     expect(afterMove.group.h).toBe(afterGroupResize.group.h);
 
+    const beforeKeyboardMove = await page.evaluate(({ actorId, firstId, secondId, groupId }) => {
+      const sheet = game.actors.get(actorId).sheet;
+      const components = sheet._currentLayout.components;
+      return {
+        first: components.find(item => item.id === firstId),
+        second: components.find(item => item.id === secondId),
+        group: sheet._currentLayout.groups.find(item => item.id === groupId)
+      };
+    }, setup);
+    await canvas.focus();
+    await page.keyboard.press("ArrowRight");
+    await page.waitForFunction(({ actorId, firstId, secondId, oldFirstX, oldSecondX }) => {
+      const components = game.actors.get(actorId).sheet._currentLayout.components;
+      const first = components.find(item => item.id === firstId);
+      const second = components.find(item => item.id === secondId);
+      return first?.x > oldFirstX && second?.x > oldSecondX;
+    }, {
+      ...setup,
+      oldFirstX: beforeKeyboardMove.first.x,
+      oldSecondX: beforeKeyboardMove.second.x
+    }, { timeout: 10_000 });
+
+    const afterKeyboardMove = await page.evaluate(({ actorId, firstId, secondId, groupId }) => {
+      const sheet = game.actors.get(actorId).sheet;
+      const components = sheet._currentLayout.components;
+      return {
+        first: components.find(item => item.id === firstId),
+        second: components.find(item => item.id === secondId),
+        group: sheet._currentLayout.groups.find(item => item.id === groupId)
+      };
+    }, setup);
+    const keyboardDeltaX = afterKeyboardMove.first.x - beforeKeyboardMove.first.x;
+    expect(keyboardDeltaX).toBe(afterKeyboardMove.second.x - beforeKeyboardMove.second.x);
+    expect(afterKeyboardMove.group.x - beforeKeyboardMove.group.x).toBe(keyboardDeltaX);
+    expect(afterKeyboardMove.group.w).toBe(beforeKeyboardMove.group.w);
+    expect(afterKeyboardMove.group.h).toBe(beforeKeyboardMove.group.h);
+
     const duplicate = await page.evaluate(async ({ actorId, firstId, secondId }) => {
       const sheet = game.actors.get(actorId).sheet;
       await sheet._duplicateComponents([firstId, secondId]);
