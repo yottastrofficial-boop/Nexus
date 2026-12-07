@@ -1,6 +1,6 @@
 ## Revisão integrada — 1.0.0.208
 
-A PR #206 recupera a ficha Canvas e os painéis a partir do checkpoint funcional 1.0.0.192. A atualização da main e a publicação da candidata 1.0.0.208 foram autorizadas pelo mantenedor, mantendo explícita a pendência de validação manual.
+A PR #206 recupera a ficha Canvas e os painéis a partir do checkpoint funcional 1.0.0.192. A atualização da main e a publicação da versão 1.0.0.208 foram autorizadas pelo mantenedor, mantendo explícita a pendência de validação manual.
 
 - A CI deve aprovar os contratos automatizados e a construção do pacote antes da publicação.
 - O workflow oficial publica o pacote e sincroniza o manifesto estável somente depois de confirmar o asset `nexus.zip`.
