@@ -4,7 +4,7 @@
 - Limita o destaque de seleção ao contorno do componente ou da superfície do grupo selecionado.
 - Unifica visualmente os membros dos grupos, sem bordas ou fundos individuais que criem divisórias internas.
 - Inclui superfícies de grupos e componentes soltos no cálculo de contatos de bordas e cantos, respeitando a hierarquia de grupos aninhados.
-- A versão está integrada à `main`; a validação automatizada e a publicação do pacote dependem da conclusão do workflow oficial.
+- CI Validate NEXUS e Validate and Release aprovadas; pacote `nexus.zip` construído, verificado e publicado na Release v1.0.0.205; `system.json` e `manifest.json` sincronizados.
 - Validação visual/funcional manual no Foundry VTT 14.360: pendente; último checkpoint funcional confirmado: 1.0.0.192.
 
 ## NEXUS 1.0.0.204 — Correção das interações do Canvas
