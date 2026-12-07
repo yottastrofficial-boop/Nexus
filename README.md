@@ -6,7 +6,7 @@
 
 **Instalação e atualização:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. O endereço aponta para a última versão publicada e é atualizado automaticamente após a confirmação do pacote correspondente.
 
-A recuperação da PR #206 passou pela suíte automatizada (118/118 arquivos de teste) e pela validação/empacotamento do pacote. O harness Playwright contém sete cenários para Canvas, painéis e isolamento entre fichas; a execução desses cenários contra um Foundry VTT 14.360 real ainda está pendente.
+A recuperação da PR #206 foi publicada como 1.0.0.208. A revisão 1.0.0.209 adiciona correções de persistência, bloqueios e seleção de grupos; sua CI e validação no Foundry VTT 14.360 ainda precisam ser concluídas.
 
 ## Visão geral
 
