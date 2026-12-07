@@ -61,22 +61,28 @@ test("restores navigation nodes to their original parents after portal teardown"
       node.parentNode = this;
     }
   });
-  const source = makeParent();
+  const librarySource = makeParent();
+  const layoutSource = makeParent();
   const portal = makeParent();
-  const spacer = { parentNode: source };
-  const libraryButton = { parentNode: source };
-  const layoutButton = { parentNode: source };
-  source.children = [libraryButton, spacer, layoutButton];
+  const libraryButton = { parentNode: librarySource };
+  const firstLayoutButton = { parentNode: layoutSource };
+  const secondLayoutButton = { parentNode: layoutSource };
+  librarySource.children = [libraryButton];
+  layoutSource.children = [firstLayoutButton, secondLayoutButton];
   const snapshots = [
-    { node: libraryButton, parent: source, nextSibling: spacer },
-    { node: layoutButton, parent: source, nextSibling: null }
+    { node: libraryButton, parent: librarySource, nextSibling: null },
+    { node: firstLayoutButton, parent: layoutSource, nextSibling: secondLayoutButton },
+    { node: secondLayoutButton, parent: layoutSource, nextSibling: null }
   ];
   portal.append(libraryButton);
-  portal.append(layoutButton);
+  portal.append(firstLayoutButton);
+  portal.append(secondLayoutButton);
   restoreWorkspaceNavigationNodes(snapshots);
-  assert.deepEqual(source.children, [libraryButton, spacer, layoutButton]);
-  assert.equal(libraryButton.parentNode, source);
-  assert.equal(layoutButton.parentNode, source);
+  assert.deepEqual(librarySource.children, [libraryButton]);
+  assert.deepEqual(layoutSource.children, [firstLayoutButton, secondLayoutButton]);
+  assert.equal(libraryButton.parentNode, librarySource);
+  assert.equal(firstLayoutButton.parentNode, layoutSource);
+  assert.equal(secondLayoutButton.parentNode, layoutSource);
 });
 
 console.log("NEXUS sheet native mode menu and floating layout rail contracts passed.");
