@@ -72,7 +72,7 @@ O harness usa credenciais locais para abrir o Foundry. **Não compartilhe** o di
 6. Cria um subgrupo com moldura manual e um grupo superior; verifica que ambos acompanham arraste, teclado e reabertura.
 7. Duplica o grupo, confirma a criação de novos IDs e desagrupa apenas o grupo original.
 8. Redimensiona um componente pelos controles de borda e verifica que a geometria persiste após fechar e reabrir a ficha.
-9. Verifica que membros bloqueados não se movem por arraste ou teclado, inclusive quando fazem parte de uma seleção maior.
+9. Verifica herança de ocultação e bloqueio, além de impedir movimentos indiretos de membros bloqueados por arraste, teclado ou seleção múltipla.
 10. Abre duas fichas ao mesmo tempo, verifica que cada Canvas é independente e fecha uma sem afetar a outra.
 11. Remove os Actors temporários em blocos `finally`, inclusive quando uma asserção falha.
 
