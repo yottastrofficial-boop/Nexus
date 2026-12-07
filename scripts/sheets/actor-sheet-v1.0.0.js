@@ -3305,10 +3305,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
     for (const el of componentNodes) {
       const selected = this._selectedIds.has(el.dataset.id);
       const memberSelected = selected && selectedGroupComponentIds.has(el.dataset.id);
+      const inspectingMember = selected && !!relatedGroup && !resolvedGroup;
       const related = !selected && relatedComponentIds.has(el.dataset.id);
       el.classList.toggle("is-selected", selected);
       el.classList.toggle("is-group-selected-member", memberSelected);
-      el.classList.toggle("is-group-inspecting", memberSelected || (selected && !!relatedGroup));
+      el.classList.toggle("is-group-inspecting", inspectingMember);
       el.classList.toggle("is-group-related", related);
       el.classList.toggle("is-selection-highlight", selected);
     }
