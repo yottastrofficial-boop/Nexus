@@ -32,8 +32,12 @@ assert.match(navigation, /app\.append\(portal\)/,
   "The floating controls must be mounted inside their owning Foundry application.");
 assert.doesNotMatch(navigation, /document\.body\.append\(portal\)/,
   "A body-level portal can be hidden below ApplicationV2 top-layer windows.");
-assert.match(navigation, /right\.append\(\.\.\.layoutSource\.querySelectorAll\("\[data-layout-id\], \[data-layout-add\]"\)\)/,
+assert.match(navigation, /right\.append\(\.\.\.layoutNodes\)/,
   "Layout buttons are moved into the visible portal rail.");
+assert.match(navigation, /movedNodePositions[\s\S]*?nextSibling: node\.nextSibling/,
+  "Moved navigation nodes retain their original DOM positions for re-rendering.");
+assert.match(navigation, /restoreWorkspaceNavigationNodes\(movedNodePositions\)/,
+  "Navigation cleanup restores source nodes before removing the portal.");
 assert.match(styles, /\.nexus-sheet-rail-right\s*\{\s*width:64px;/,
   "The floating layout rail has explicit visible geometry.");
 assert.match(styles, /\.nexus-sheet-navigation-portal\s*\{[\s\S]*?position:absolute;[\s\S]*?pointer-events:none;/,
