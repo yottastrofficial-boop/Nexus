@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolveGroupFrameRect, setManualGroupFrame } from "../scripts/core/group-frame-geometry.js";
+import { resolveGroupFrameRect, resolveGroupFrameMap, setManualGroupFrame } from "../scripts/core/group-frame-geometry.js";
 
 const members = [
   { x: 20, y: 30, w: 100, h: 50 },
@@ -40,4 +40,35 @@ test("manual frame setter rejects invalid rectangles without partial mutation", 
   const before = structuredClone(group);
   assert.equal(setManualGroupFrame(group, { x: 4, y: 5, w: -1, h: 60 }), false);
   assert.deepEqual(group, before);
+});
+
+test("automatic parent frames include visible nested manual subgroup frames", () => {
+  const groups = [
+    { id: "root", componentIds: ["loose"] },
+    { id: "child", parentGroupId: "root", componentIds: ["middle"] },
+    { id: "grandchild", parentGroupId: "child", componentIds: ["deep"], boundsMode: "manual", x: 0, y: 0, w: 300, h: 200 }
+  ];
+  const visibleRects = [
+    { id: "loose", x: 400, y: 50, w: 40, h: 30 },
+    { id: "middle", x: 350, y: 50, w: 40, h: 30 },
+    { id: "deep", x: 50, y: 60, w: 30, h: 30 }
+  ];
+
+  const frames = resolveGroupFrameMap(groups, visibleRects);
+  assert.deepEqual(frames.get("grandchild"), { x: 0, y: 0, w: 300, h: 200 });
+  assert.deepEqual(frames.get("child"), { x: 0, y: 0, w: 390, h: 200 });
+  assert.deepEqual(frames.get("root"), { x: 0, y: 0, w: 440, h: 200 });
+});
+
+test("hidden nested groups do not contribute a stale manual frame to visible parents", () => {
+  const groups = [
+    { id: "root", componentIds: ["loose"] },
+    { id: "child", parentGroupId: "root", componentIds: ["hidden"], boundsMode: "manual", x: 0, y: 0, w: 300, h: 200 }
+  ];
+  const frames = resolveGroupFrameMap(groups, [
+    { id: "loose", x: 400, y: 50, w: 40, h: 30 }
+  ]);
+
+  assert.equal(frames.has("child"), false);
+  assert.deepEqual(frames.get("root"), { x: 400, y: 50, w: 40, h: 30 });
 });
