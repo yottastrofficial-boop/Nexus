@@ -2,6 +2,7 @@ import { findBestAlignmentMatch, getCanvasDropRect, clampCanvasResizeRect } from
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { createListenerScope } from "../core/listener-scope.js";
+import { hasOpenSheetEditorPanel, isTargetInsideSheetFloatingUI } from "./sheet-panel-context.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
 import { createGroupSelectionSnapshot, remapGroupSelectionSnapshot } from "../core/group-operations.js";
 import { normalizeNexusComponentDimension } from "../core/component-types.js";
@@ -763,11 +764,25 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     const keyboardMoveBlur = () => { void flushKeyboardMove(); };
         const keyHandler=async event=>{
       const isTypingTarget = event.target?.matches?.("input,textarea,select,[contenteditable=true]") || event.target?.isContentEditable;
+      const inlinePanel = sheet.element?.querySelector(".nexus-appearance-drawer");
+      const focusedInPanel = !!inlinePanel?.contains(event.target) || isTargetInsideSheetFloatingUI(sheet, event.target);
       const liveCanvas = sheet.element?.querySelector?.(".nexus-canvas") ?? canvas;
       const activeElement = document.activeElement;
       const focusedInCanvas = !!liveCanvas && (activeElement === liveCanvas || liveCanvas.contains(activeElement)
         || (sheet._nexusCanvasKeyboardFocus && (activeElement === document.body || activeElement === document.documentElement)));
       if (sheet._mode !== "appearance") return;
+      const editorPanelsOpen = hasOpenSheetEditorPanel(sheet);
+      const controlledTokens = globalThis.canvas?.tokens?.controlled ?? [];
+      const hasDirectlyActiveToken = controlledTokens.length > 0;
+      if ((event.key === "Delete" || event.key === "Backspace") && editorPanelsOpen && isTypingTarget) { event.stopPropagation(); event.stopImmediatePropagation?.(); return; }
+      if ((event.key === "Delete" || event.key === "Backspace") && editorPanelsOpen && !isTypingTarget) {
+        if (hasDirectlyActiveToken) return;
+        event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.();
+        if (focusedInCanvas && sheet._selectedIds?.size) { await sheet._deleteComponents([...sheet._selectedIds]); restoreCanvasKeyboardFocus(); }
+        return;
+      }
+      if ((event.key === "Delete" || event.key === "Backspace") && focusedInPanel && !isTypingTarget) { event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.(); return; }
+      if (!focusedInCanvas || focusedInPanel || isTypingTarget) return;
       const groupResizeHandle = event.target?.closest?.("[data-group-resize]");
       if (groupResizeHandle) {
         if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
@@ -844,12 +859,11 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     listen(window,"blur", keyboardMoveBlur);
     const activateInteraction = () => { sheet._nexusInteractionActive = true; };
     const deactivateInteraction = event => {
+      const insidePanel = sheet.element?.querySelector(".nexus-appearance-drawer")?.contains(event.target) === true || isTargetInsideSheetFloatingUI(sheet, event.target);
       const insideCanvas = canvas.contains(event.target);
       sheet._nexusCanvasKeyboardFocus = insideCanvas;
-      if (isCanvasInteractionOwnedTarget(event.target, { root, ownerId: interactionOwnerId })) {
-        sheet._nexusInteractionActive = root.contains(event.target);
-        return;
-      }
+      if (root.contains(event.target) || insidePanel) { sheet._nexusInteractionActive = true; return; }
+      if (isCanvasInteractionOwnedTarget(event.target, { root, ownerId: interactionOwnerId })) { sheet._nexusInteractionActive = false; return; }
       sheet._nexusInteractionActive = false;
       sheet._setSelection?.($(sheet.element ?? root), []);
     };
