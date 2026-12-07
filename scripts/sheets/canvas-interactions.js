@@ -5,6 +5,7 @@ import { createListenerScope } from "../core/listener-scope.js";
 import { hasOpenSheetEditorPanel, isTargetInsideSheetFloatingUI } from "./sheet-panel-context.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
 import { createGroupSelectionSnapshot, remapGroupSelectionSnapshot } from "../core/group-operations.js";
+import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
 import { normalizeNexusComponentDimension } from "../core/component-types.js";
 import { resolveGroupFrameRect, resolveGroupFrameMap, setManualGroupFrame } from "../core/group-frame-geometry.js";
 import { getCanvasInteractionOwnerId, isCanvasInteractionOwnedTarget } from "../core/canvas-interaction-boundary.js";
@@ -303,6 +304,19 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       openComponentInspector();
     }, true);
     setSelection([...sheet._selectedIds], sheet._selectedGroupId ?? null);
+    const saveSelectionToLibrary = async (componentId = "", groupId = "") => {
+      const payload = createSheetLibraryDragPayload({
+        layout: sheet._currentLayout,
+        componentId: componentId || [...(sheet._selectedIds ?? [])][0] || "",
+        selectedGroupId: groupId || sheet._selectedGroupId || "",
+        hierarchy: sheet._groupHierarchy,
+        componentTypes: COMPONENTS
+      });
+      if (!payload) throw new Error("Não foi possível preparar este recurso para a Biblioteca.");
+      const save = globalThis.game?.nexus?.library?.saveSheetResource;
+      if (typeof save !== "function") throw new Error("O salvamento na Biblioteca não está disponível.");
+      await save(payload);
+    };
     const saveAfterGesture = async touched => { await sheet._saveCanvas(html, touched); };
     const beginGroupMove = (group, p, event) => {
       if (!group) return false;
@@ -465,7 +479,15 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       ]});
       if (selectedCount) {
         if (selectedGroup || completeGroup) {
-          menuItems.push({ label: "Salvar grupo na Biblioteca", action: () => sheet._saveSelectedGroupToLibrary() });
+          menuItems.push({
+            label: "Salvar na Biblioteca…",
+            action: () => saveSelectionToLibrary("", selectedGroup?.id ?? completeGroup?.id ?? "")
+          });
+        } else if (selectedCount === 1) {
+          menuItems.push({
+            label: "Salvar na Biblioteca…",
+            action: () => saveSelectionToLibrary(selectedIds[0], "")
+          });
         }
         menuItems.push({ separator: true });
         menuItems.push({ label: "Agrupar seleção", disabled: selectedCount < 2, action: () => sheet._groupSelection($(root)) });
