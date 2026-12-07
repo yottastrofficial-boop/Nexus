@@ -1,3 +1,15 @@
+## 1.0.0.208 — Recuperação do Canvas e dos painéis
+
+- Reconstrói a ficha a partir da base funcional 1.0.0.192, sem reverter indiscriminadamente os módulos atuais do sistema.
+- Reintegra os painéis ApplicationV2 independentes, Inspector, navegação de ferramentas, seletor de propriedades e listeners especializados.
+- Restaura o editor de Comportamento e seus renderizadores de fluxos, gatilhos, condições e ações.
+- Mantém as melhorias de grupos e subgrupos que foram reaproveitadas e cobertas: hierarquia, molduras aninhadas/manuais, redimensionamento, bloqueios, seleção e persistência.
+- Ajusta a edição do Canvas ao modo Aparência, que é o modo que ativa os listeners de edição nesta ficha recuperada.
+- Restaura os cinco cenários Playwright de Canvas e mantém os dois cenários de painéis; a suíte automatizada de CI passou em 118/118 arquivos de teste.
+- Atualiza a checklist de validação para Foundry VTT 14.360, incluindo painéis, Inspector, Comportamento e isolamento entre fichas.
+- A validação Playwright contra um Foundry real e a inspeção visual/funcional manual ainda precisam ser executadas. CI e empacotamento não substituem essa etapa.
+- A publicação estável e a sincronização do manifesto dependem da confirmação do pacote pela Release correspondente.
+
 ## 1.0.0.207 — Grupos e subgrupos do Canvas
 
 - Unifica a resolução das molduras de grupos e subgrupos entre composição de layouts, renderização, alinhamento, arraste, redimensionamento e teclado.
