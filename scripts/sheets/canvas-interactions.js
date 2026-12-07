@@ -378,32 +378,45 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         setSelection(memberIds, groupId);
       } else if (target !== canvas && !target?.closest?.(".nexus-canvas")) return;
 
+      event.preventDefault();
+      event.stopPropagation();
       const selectedIds = [...(sheet._selectedIds ?? [])];
       const selectedCount = selectedIds.length;
       const selectedGroup = sheet._selectedGroupId
         ? groupsById.get(String(sheet._selectedGroupId))
         : (surface ? group : null);
+      const completeGroup = (sheet._activeGroups ?? []).find(candidate => {
+        const descendants = sheet._groupHierarchy?.descendants.get(String(candidate.id)) ?? [];
+        return descendants.length >= 2 && descendants.every(id => sheet._selectedIds?.has(id));
+      });
+      const canUngroup = Boolean(selectedGroup || completeGroup);
       const menuItems = [];
 
       if (selectedCount) {
-        menuItems.push({ label: "Duplicar", action: () => sheet._duplicateComponents(selectedIds) });
+        menuItems.push({ label: "Recortar", action: async () => {
+          if (copySelectedComponents()) await sheet._deleteComponents(selectedIds);
+        }});
         menuItems.push({ label: "Copiar", action: () => copySelectedComponents() });
-        if (selectedCount >= 2) {
-          menuItems.push({ label: "Agrupar seleção", action: () => sheet._groupSelection($(root)) });
-        }
+      }
+      menuItems.push({
+        label: "Colar",
+        disabled: !(sheet._clipboard?.components?.length || Array.isArray(sheet._clipboard)),
+        action: () => pasteClipboardComponents()
+      });
+      menuItems.push({ separator: true });
+      menuItems.push({ label: "Novo", children: [
+        { label: "Card", action: () => sheet._addComponent("custom-card", { template: { customLabel: "Card", text: "" } }) }
+      ]});
+      if (selectedCount) {
         if (selectedGroup) {
-          menuItems.push({ label: "Desagrupar grupo", action: () => sheet._ungroupSelection($(root)) });
-          menuItems.push({ label: "Salvar grupo na Biblioteca", action: () => sheet._saveSelectedGroupToLibrary() });
-        } else if (component?.dataset.groupId) {
-          menuItems.push({
-            label: "Selecionar grupo",
-            action: () => {
-              const ownerId = String(component.dataset.groupId);
-              const ids = (membersByGroupId.get(ownerId) ?? []).map(element => element.dataset.id);
-              setSelection(ids, ownerId);
-            }
-          });
+          menuItems.push({ label: "Salvar grupo na Biblioteca…", action: () => sheet._saveSelectedGroupToLibrary() });
+        } else if (selectedCount === 1) {
+          menuItems.push({ label: "Salvar componente na Biblioteca…", action: () => sheet._saveSelectedLibraryComponent() });
         }
+        menuItems.push({ separator: true });
+        menuItems.push({ label: "Agrupar seleção", disabled: selectedCount < 2, action: () => sheet._groupSelection($(root)) });
+        menuItems.push({ label: "Criar vínculo", disabled: selectedCount < 2, action: () => sheet._createComponentLink(selectedIds) });
+        menuItems.push({ label: "Desagrupar", disabled: !canUngroup, action: () => sheet._ungroupSelection($(root)) });
         menuItems.push({ separator: true });
         if (component && selectedCount === 1) {
           const componentId = String(component.dataset.id);
@@ -427,17 +440,15 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
             action: () => sheet._toggleLayerState("group", id, "hidden")
           });
         }
+        menuItems.push({ label: "Duplicar", action: () => sheet._duplicateComponents(selectedIds) });
+        menuItems.push({ label: "Trazer para frente", action: () => sheet._changeLayer("front") });
+        menuItems.push({ label: "Enviar para trás", action: () => sheet._changeLayer("back") });
         menuItems.push({ separator: true });
         menuItems.push({ label: "Excluir", danger: true, action: () => sheet._deleteComponents(selectedIds) });
       } else {
         menuItems.push({
           label: "Selecionar tudo",
           action: () => setSelection(elements().filter(element => !element.hidden).map(element => element.dataset.id))
-        });
-        menuItems.push({
-          label: "Colar",
-          disabled: !(sheet._clipboard?.components?.length || Array.isArray(sheet._clipboard)),
-          action: () => pasteClipboardComponents()
         });
       }
 
