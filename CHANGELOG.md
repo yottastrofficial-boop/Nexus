@@ -1,3 +1,14 @@
+## 1.0.0.205 — Trilhos laterais, seleção e superfícies de grupos
+
+- Reposiciona o portal dos controles laterais dentro da janela da ficha Foundry, com posicionamento relativo à própria aplicação.
+- Preserva e restaura os nós originais dos controles movidos para os trilhos durante o ciclo de renderização e fechamento da ficha.
+- Simplifica o destaque de seleção para contorno, distinguindo a seleção de um componente da seleção da superfície de um grupo.
+- Unifica visualmente os membros de grupos, removendo bordas e fundos individuais para evitar divisórias internas.
+- Amplia o cálculo de contatos geométricos para considerar componentes soltos e superfícies de grupos, inclusive grupos aninhados.
+- Adiciona regressões para restauração dos nós de navegação, seleção, grupos e contatos de borda/canto.
+- CI, validação do pacote e construção do ZIP aprovados.
+- A validação visual/funcional manual ainda está pendente no Foundry VTT 14.360; a publicação não representa confirmação de estabilidade funcional.
+
 ## 1.0.0.204 — Correção da seleção nas ações do Canvas
 
 - Corrige a limpeza prematura da seleção ao clicar nos controles flutuantes de Agrupar/Desagrupar da própria ficha.
