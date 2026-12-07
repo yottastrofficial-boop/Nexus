@@ -1,3 +1,12 @@
+## NEXUS 1.0.0.208 — Recuperação do Canvas e dos painéis
+
+- Recupera a experiência da ficha a partir do checkpoint funcional 1.0.0.192, reintegrando os painéis independentes ApplicationV2, Inspector, navegação de ferramentas e editor de Comportamento.
+- Preserva melhorias posteriores de hierarquia, composição, geometria de grupos, molduras manuais, redimensionamento, bloqueios e seleção quando integradas e cobertas pelos contratos.
+- O Canvas é editado pelo modo Aparência nesta implementação recuperada; os cenários Playwright foram ajustados para esse comportamento.
+- CI e empacotamento da candidata: em validação para 118/118 arquivos de teste. Os sete cenários do harness Playwright ainda exigem execução em Foundry VTT 14.360 real.
+- O manifesto estável permanece em 1.0.0.192 até a publicação e confirmação do asset da Release 1.0.0.208.
+- Último checkpoint funcional confirmado: 1.0.0.192.
+
 ## NEXUS 1.0.0.207 — Grupos e subgrupos do Canvas
 
 - Unifica o cálculo das molduras na composição de layouts, renderização, alinhamento, arraste, redimensionamento e teclado.
