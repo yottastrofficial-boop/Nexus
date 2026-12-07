@@ -109,6 +109,19 @@ const selectionEnd = actorSheetSource.indexOf("_selectAll(html)", selectionStart
 const selectionMethod = actorSheetSource.slice(selectionStart, selectionEnd);
 assert.match(selectionMethod, /classList\.toggle\("is-group-selected-member", memberSelected\)/,
   "Selecting an entire group must mark its members so individual borders do not create internal dividers");
+assert.match(selectionMethod, /const inspectingMember = selected && !!relatedGroup && !resolvedGroup/,
+  "Full-group selection must not apply the individual-member inspection outline to every child");
+assert.match(selectionMethod, /classList\.toggle\("is-group-inspecting", inspectingMember\)/,
+  "Only a single selected member should receive the individual inspection outline");
+
+const interactionsSource = await readFile(new URL("../scripts/sheets/canvas-interactions.js", import.meta.url), "utf8");
+const setSelectionStart = interactionsSource.indexOf("const setSelection =");
+const setSelectionEnd = interactionsSource.indexOf("const openComponentInspector", setSelectionStart);
+const setSelectionMethod = interactionsSource.slice(setSelectionStart, setSelectionEnd);
+assert.match(setSelectionMethod, /surface\.classList\.toggle\("is-selected", explicitlySelected\)/,
+  "A group surface should receive the selected outline only when the group itself is selected");
+assert.doesNotMatch(setSelectionMethod, /hasSelectedMember/,
+  "Selecting one child must not turn every ancestor group surface into a competing selected outline");
 
 const css = await readFile(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
 const finalGroupSelectionStyles = css.slice(css.lastIndexOf("/* Ajustes de geometria, seleção e molduras recuperados"));
