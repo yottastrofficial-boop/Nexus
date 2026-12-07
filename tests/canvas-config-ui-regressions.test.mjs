@@ -38,7 +38,7 @@ assert.match(canvas, /listen\(root, "nexus:selection-change", scheduleConnectedC
 assert.match(navigation, /sheet\._groupSelection\(root\)/);
 assert.match(navigation, /sheet\._ungroupSelection\(root\)/);
 assert.match(navigation, /nexus:selection-change/);
-assert.match(styles, /NEXUS 1\.0\.0\.205 — seleção mínima e superfícies de grupo realmente unificadas/);
+assert.match(styles, /NEXUS Canvas — restauração dos estados visuais sem alterar conteúdo ou cores-base/);
 const actorSheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
 assert.match(actorSheet, /is-group-selected-member/);
 assert.match(actorSheet, /selectedAsGroupMember/);
