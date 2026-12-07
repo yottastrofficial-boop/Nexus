@@ -24,7 +24,8 @@ test("Canvas: agrupar, mover com grid, duplicar, desagrupar, redimensionar e per
       const actor = await Actor.create({ name: `NEXUS CANVAS ${new Date().toISOString()}`, type: "player-character" });
       if (!actor) throw new Error("Foundry não criou o Actor temporário.");
       await actor.sheet.render({ force: true });
-      await actor.sheet._setMode("appearance");
+      await actor.sheet._setMode("config");
+      if (actor.sheet._mode !== "config") throw new Error("A ficha não entrou no modo de Configuração.");
       const firstId = await actor.sheet._addComponent("asset-text", { position: { x: 100, y: 100 } });
       const secondId = await actor.sheet._addComponent("asset-text", { position: { x: 400, y: 100 } });
       await actor.sheet._setSelection($(actor.sheet.element), [firstId, secondId]);
@@ -57,11 +58,43 @@ test("Canvas: agrupar, mover com grid, duplicar, desagrupar, redimensionar e per
       return {
         first: components.find(component => component.id === firstId),
         second: components.find(component => component.id === secondId),
+        group: sheet._currentLayout.groups.find(group => group.id === sheet._selectedGroupId),
         grid: sheet._currentLayout.gridSize,
         snap: sheet._currentLayout.snapEnabled
       };
     }, setup);
     expect(beforeMove.snap).toBe(true);
+
+    const groupHandle = canvas.locator(`.nexus-group-resize-handle[data-group-id="${setup.groupId}"][data-group-resize="se"]`);
+    await expect(groupHandle).toBeVisible();
+    const handleBox = await groupHandle.boundingBox();
+    await page.mouse.move(handleBox.x + handleBox.width / 2, handleBox.y + handleBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(handleBox.x + handleBox.width / 2 + 36, handleBox.y + handleBox.height / 2 + 28, { steps: 5 });
+    await page.mouse.up();
+
+    await page.waitForFunction(({ actorId, groupId, width, height }) => {
+      const group = game.actors.get(actorId).sheet._currentLayout.groups.find(item => item.id === groupId);
+      return group?.boundsMode === "manual" && group.w > width && group.h > height;
+    }, { actorId: setup.actorId, groupId: setup.groupId, width: beforeMove.group.w, height: beforeMove.group.h }, { timeout: 10_000 });
+
+    const afterGroupResize = await page.evaluate(({ actorId, firstId, secondId, groupId }) => {
+      const layout = game.actors.get(actorId).sheet._currentLayout;
+      return {
+        first: layout.components.find(component => component.id === firstId),
+        second: layout.components.find(component => component.id === secondId),
+        group: layout.groups.find(item => item.id === groupId)
+      };
+    }, setup);
+    expect(afterGroupResize.first.x).toBe(beforeMove.first.x);
+    expect(afterGroupResize.first.y).toBe(beforeMove.first.y);
+    expect(afterGroupResize.first.w).toBe(beforeMove.first.w);
+    expect(afterGroupResize.first.h).toBe(beforeMove.first.h);
+    expect(afterGroupResize.second.x).toBe(beforeMove.second.x);
+    expect(afterGroupResize.second.y).toBe(beforeMove.second.y);
+    expect(afterGroupResize.second.w).toBe(beforeMove.second.w);
+    expect(afterGroupResize.second.h).toBe(beforeMove.second.h);
+
     const firstBox = await first.boundingBox();
     await page.mouse.move(firstBox.x + firstBox.width / 2, firstBox.y + firstBox.height / 2);
     await page.mouse.down();
@@ -79,7 +112,8 @@ test("Canvas: agrupar, mover com grid, duplicar, desagrupar, redimensionar e per
       const components = game.actors.get(actorId).sheet._currentLayout.components;
       return {
         first: components.find(component => component.id === firstId),
-        second: components.find(component => component.id === secondId)
+        second: components.find(component => component.id === secondId),
+        group: sheet._currentLayout.groups.find(group => group.id === sheet._selectedGroupId)
       };
     }, setup);
     const deltaX = afterMove.first.x - beforeMove.first.x;
@@ -88,6 +122,11 @@ test("Canvas: agrupar, mover com grid, duplicar, desagrupar, redimensionar e per
     expect(deltaY).toBe(afterMove.second.y - beforeMove.second.y);
     expect(deltaX % beforeMove.grid).toBe(0);
     expect(deltaY % beforeMove.grid).toBe(0);
+    expect(afterMove.group.boundsMode).toBe("manual");
+    expect(afterMove.group.x - afterGroupResize.group.x).toBe(deltaX);
+    expect(afterMove.group.y - afterGroupResize.group.y).toBe(deltaY);
+    expect(afterMove.group.w).toBe(afterGroupResize.group.w);
+    expect(afterMove.group.h).toBe(afterGroupResize.group.h);
 
     const duplicate = await page.evaluate(async ({ actorId, firstId, secondId }) => {
       const sheet = game.actors.get(actorId).sheet;
@@ -138,7 +177,7 @@ test("Canvas: agrupar, mover com grid, duplicar, desagrupar, redimensionar e per
       const snapshot = { x: component.x, y: component.y, w: component.w, h: component.h, groups: sheet._currentLayout.groups.length };
       if (sheet.rendered) await sheet.close();
       await sheet.render({ force: true });
-      await sheet._setMode("appearance");
+      await sheet._setMode("config");
       return new Promise(resolve => requestAnimationFrame(() => {
         const reopened = actor.sheet._currentLayout.components.find(item => item.id === component.id);
         resolve({
@@ -168,7 +207,8 @@ test("Canvas: arraste da paleta insere componente sem sobrepor a prévia da Bibl
       const actor = await Actor.create({ name: `NEXUS DROP ${new Date().toISOString()}`, type: "player-character" });
       if (!actor) throw new Error("Foundry não criou o Actor temporário.");
       await actor.sheet.render({ force: true });
-      await actor.sheet._setMode("appearance");
+      await actor.sheet._setMode("config");
+      if (actor.sheet._mode !== "config") throw new Error("A ficha não entrou no modo de Configuração.");
       return actor.id;
     });
     const sheet = page.locator("form.nexus-sheet").first();
@@ -217,7 +257,8 @@ test("Canvas: fichas diferentes mantêm canvases independentes", async ({ page }
         const actor = await Actor.create({ name, type: "player-character" });
         if (!actor) throw new Error("Foundry não criou o Actor temporário.");
         await actor.sheet.render({ force: true });
-        await actor.sheet._setMode("appearance");
+        await actor.sheet._setMode("config");
+      if (actor.sheet._mode !== "config") throw new Error("A ficha não entrou no modo de Configuração.");
         return actor.id;
       }, `NEXUS CANVAS ${suffix} ${new Date().toISOString()}`);
       ids.push(id);
