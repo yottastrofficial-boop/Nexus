@@ -1,3 +1,14 @@
+## 1.0.0.202 — Correções do Canvas e dos grupos hierárquicos
+
+- Restaura as ações completas do menu contextual universal do Canvas: recortar, copiar, colar, criar card, agrupar, criar vínculo, desagrupar, duplicar, ordenar camadas, bloquear/ocultar e excluir.
+- Reforça o fluxo de grupos aninhados com o modelo canônico `parentGroupId` e `componentIds`, sem estrutura paralela de filhos.
+- Agrupar uma seleção que contenha um subgrupo completo preserva esse subgrupo como filho do novo grupo.
+- Desagrupar remove somente o nível selecionado e preserva componentes, subgrupos e relações restantes.
+- Mantém movimento de grupo sobre todos os descendentes e redimensionamento independente da moldura.
+- Mantém os modos Padrão e Configuração no menu nativo da ficha, grade e trilhos flutuantes na configuração e cards sem divisória no cabeçalho.
+- Amplia os contratos automatizados para o menu contextual e o fluxo hierárquico.
+- CI, testes de regressão, validação do pacote e construção do ZIP aprovados. A validação visual/funcional manual no Foundry VTT 14.360 permanece pendente.
+
 ## 1.0.0.201 — Revisão da hierarquia de grupos e refinamento dos cards
 
 - Remove a divisória entre o título e o conteúdo dos cards.

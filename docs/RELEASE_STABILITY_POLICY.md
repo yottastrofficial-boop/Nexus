@@ -1,3 +1,16 @@
+## Publicação autorizada — 1.0.0.202
+
+A PR #198 foi integrada à `main` após a aprovação da CI. O responsável do projeto autorizou a atualização da `main`, do pacote e do manifesto estável após a conclusão das correções do Canvas e dos grupos hierárquicos.
+
+- Menu nativo da ficha: Padrão e Configuração como ações diretas no menu dos três pontos.
+- Canvas: grade e trilhos flutuantes disponíveis no modo Configuração; cards sem faixa/divisória no cabeçalho e seleção sem contornos sobrepostos.
+- Menu contextual: recortar, copiar, colar, criar card, agrupar, criar vínculo, desagrupar, duplicar, ordenar camadas, bloquear/ocultar e excluir.
+- Grupos: modelo canônico `parentGroupId` + `componentIds`; criação de grupos e subgrupos preserva subárvores; desagrupamento remove um nível; movimento mantém descendentes juntos; molduras independentes não escalam componentes.
+- CI, testes automatizados, validação do pacote e construção do ZIP: aprovados.
+- A publicação estável é disparada pelo marcador exato `[release]` no commit de `main`; o workflow deve confirmar o asset `nexus.zip` e sincronizar manifesto e metadados após a publicação.
+- Validação visual/funcional manual no Foundry VTT 14.360: pendente; a publicação não será tratada como confirmação de teste manual.
+- O checkpoint funcional confirmado permanece em 1.0.0.192 até validação manual.
+
 ## Preparação de integração — 1.0.0.201
 
 A PR #197 reúne a correção do menu nativo da ficha e a revisão dos cards, do Canvas e das operações de grupos aninhados. A integração e a publicação estável foram autorizadas pelo responsável do projeto, condicionadas à aprovação da CI e à confirmação do pacote.
