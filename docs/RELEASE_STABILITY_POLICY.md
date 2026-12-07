@@ -1,15 +1,16 @@
-## Recuperação corretiva — 1.0.0.206
+## Revisão integrada — 1.0.0.207
 
-A PR #204 recupera a base visual do Canvas da versão 1.0.0.204 e corrige a montagem dos trilhos e o ciclo de vida dos listeners, sem alterar o modelo persistido.
+A PR #205 adapta o comportamento de grupos e subgrupos do Canvas à arquitetura atual da ficha, sem restaurar os menus antigos nem acrescentar painéis.
 
-- Trilhos laterais em portal fixo no viewport, fora da área desenhável e dos limites de recorte da ficha.
-- Restauração dos nós DOM movidos ao fechar ou reconstruir a navegação.
-- Limpeza consistente dos listeners de seleção e do portal.
-- Seleção por contorno sem recolorir fundos, textos ou ícones; grupos com superfície compartilhada e sem divisórias internas.
-- Componentes, grupos, layouts, hierarquia, molduras e dados persistidos preservados.
-- CI e validação do pacote: aprovadas. O workflow oficial deve publicar a release e sincronizar o manifesto somente após confirmar o asset `nexus.zip`.
-- Validação visual/funcional manual no Foundry VTT 14.360: pendente; não confundir publicação com aprovação manual.
+- Geometria de molduras compartilhada entre composição, renderização, alinhamento, movimento e redimensionamento.
+- Grupos superiores automáticos incluem molduras manuais visíveis dos subgrupos; subgrupos ocultos não expandem os limites visíveis.
+- Movimento de grupos preserva a posição relativa dos descendentes e sincroniza molduras manuais aninhadas.
+- Componentes bloqueados não podem ser movidos indiretamente por seleção múltipla; mouse e teclado seguem a mesma regra.
+- Seleção altera o contorno sem substituir fundo, borda ou raio personalizados.
+- CI da PR #205: 109/109 arquivos de teste aprovados; pacote e contratos de arquitetura validados na revisão.
+- A validação Playwright em instância real do Foundry VTT 14.360 ainda não foi executada. A publicação não equivale à aprovação manual.
 - Último checkpoint funcional confirmado: 1.0.0.192.
+
 
 ## Revisão integrada — 1.0.0.205
 
