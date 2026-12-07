@@ -41,6 +41,10 @@ assert.match(navigation, /movedNodePositions[\s\S]*?nextSibling: node\.nextSibli
   "Moved navigation nodes retain their original DOM positions for re-rendering.");
 assert.match(navigation, /restoreWorkspaceNavigationNodes\(movedNodePositions\)/,
   "Navigation cleanup restores source nodes before removing the portal.");
+assert.match(navigation, /root\.addEventListener\("nexus:selection-change", refreshCanvasActionState\)[\s\S]*?root\.removeEventListener\("nexus:selection-change", refreshCanvasActionState\)/,
+  "The selection-state listener is removed using the same callback during cleanup.");
+assert.match(navigation, /const portalAbort = new AbortController\(\)[\s\S]*?portalAbort\.abort\(\)/,
+  "All portal listeners are released when navigation is rebuilt or the sheet closes.");
 assert.match(styles, /\.nexus-sheet-rail-right\s*\{\s*width:64px;/,
   "The floating layout rail has explicit visible geometry.");
 assert.match(styles, /\.nexus-sheet-navigation-portal\s*\{[\s\S]*?position:fixed;[\s\S]*?pointer-events:none;/,
