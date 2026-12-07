@@ -130,7 +130,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       groupFrameRects = result.frameRects ?? new Map();
     };
     const isComponentEffectivelyLocked = element => {
-      if (!element || element.classList.contains("is-locked")) return true;
+      if (!element) return false;
+      if (element.classList.contains("is-locked")) return true;
       const ownerId = sheet._groupHierarchy?.componentOwner?.get(String(element.dataset.id));
       return ownerId ? isGroupEffectivelyLocked(ownerId, sheet._groupHierarchy) : false;
     };
@@ -740,7 +741,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         && selectedGroupMembers.every(el => sheet._selectedIds?.has(el.dataset.id));
 
       if (completeSelectedGroup) {
-        if (selectedGroup.locked || hasLockedDescendantGroup(selectedGroup.id) || selectedGroupMembers.some(el => el.classList.contains("is-locked"))) return false;
+        if (selectedGroup.locked || hasLockedDescendantGroup(selectedGroup.id) || selectedGroupMembers.some(el => isComponentEffectivelyLocked(el))) return false;
         keyboardMoveGroup = selectedGroup;
         keyboardMoveElements = selectedGroupMembers;
       } else {
