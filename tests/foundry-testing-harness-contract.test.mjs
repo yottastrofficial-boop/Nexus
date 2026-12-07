@@ -54,11 +54,21 @@ test("Canvas browser coverage exercises group, grid, resize, persistence and she
   assert.ok(workspace.includes("_duplicateComponents([firstId, secondId])"));
   assert.ok(workspace.includes("_ungroupSelection($(sheet.element))"));
   assert.ok(workspace.includes("page.mouse.move"));
+  assert.ok(workspace.includes('_setMode("config")'));
+  assert.ok(!workspace.includes('_setMode("appearance")'));
+  assert.ok(workspace.includes("boundsMode === \"manual\""));
+  assert.ok(workspace.includes("group.w > width && group.h > height"));
   assert.ok(workspace.includes("Canvas: fichas diferentes mantêm canvases independentes"));
   assert.ok(workspace.includes("await expect(canvases).toHaveCount(2)"));
   assert.ok(workspace.includes("finally"));
 });
 
+
+test("Foundry Canvas harness covers locked members in group and multi-selection movement", () => {
+  assert.ok(workspace.includes("Canvas: bloqueios impedem o movimento indireto"));
+  assert.ok(workspace.includes('_toggleLayerState("component", lockedId, "locked")'));
+  assert.ok(workspace.includes("ArrowRight"));
+});
 
 test("Foundry Canvas harness covers component drag-and-drop", () => {
   assert.ok(workspace.includes("Canvas: arraste da paleta insere componente"));
