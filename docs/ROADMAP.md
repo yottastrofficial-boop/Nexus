@@ -1,3 +1,13 @@
+## NEXUS 1.0.0.206 — Recuperação do Canvas
+
+- Recupera a base visual da 1.0.0.204 sem reconstruir o editor.
+- Reposiciona os trilhos laterais em portal fixo no viewport, fora da área desenhável.
+- Corrige a limpeza dos listeners da navegação e do estado de seleção.
+- Preserva componentes, grupos hierárquicos, subgrupos, layouts, molduras independentes e dados persistidos.
+- Mantém seleção por contorno e superfícies de grupo sem divisórias internas.
+- CI e empacotamento aprovados; validação visual/funcional manual no Foundry VTT 14.360 permanece pendente.
+- Último checkpoint funcional confirmado: 1.0.0.192.
+
 ## NEXUS 1.0.0.205 — Trilhos laterais, seleção e superfícies de grupos
 
 - Reposiciona os trilhos laterais dentro da janela da ficha e preserva a restauração dos elementos originais no ciclo de renderização.
