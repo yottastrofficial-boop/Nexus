@@ -382,7 +382,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const selectedCount = selectedIds.length;
       const selectedGroup = sheet._selectedGroupId
         ? groupsById.get(String(sheet._selectedGroupId))
-        : group;
+        : (surface ? group : null);
       const menuItems = [];
 
       if (selectedCount) {
@@ -407,12 +407,13 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         menuItems.push({ separator: true });
         if (component && selectedCount === 1) {
           const componentId = String(component.dataset.id);
+          const sourceComponent = sheet._currentLayout?.components?.find(item => String(item.id) === componentId);
           menuItems.push({
-            label: component.classList.contains("is-locked") ? "Desbloquear componente" : "Bloquear componente",
+            label: sourceComponent?.locked ? "Desbloquear componente" : "Bloquear componente",
             action: () => sheet._toggleLayerState("component", componentId, "locked")
           });
           menuItems.push({
-            label: component.hidden ? "Mostrar componente" : "Ocultar componente",
+            label: sourceComponent?.hidden ? "Mostrar componente" : "Ocultar componente",
             action: () => sheet._toggleLayerState("component", componentId, "hidden")
           });
         } else if (selectedGroup) {

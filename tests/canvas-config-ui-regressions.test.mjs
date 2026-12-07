@@ -15,8 +15,8 @@ assert.match(navigation, /app\.addEventListener\("pointerdown", refreshPosition,
 assert.match(navigation, /sheet\.bringToFront\?\.\(\)/);
 assert.match(navigation, /removeEventListener\("focusin", refreshPosition, true\)/);
 const gridRule = styles.lastIndexOf('.nexus-sheet[data-mode="config"] .nexus-canvas[data-grid="true"]');
-const playRule = styles.lastIndexOf('.nexus-sheet[data-mode="play"] .nexus-canvas');
-assert.ok(gridRule > playRule);
+const legacyConfigOverride = styles.lastIndexOf('.nexus-sheet[data-mode="config"] .nexus-canvas { background-image:none !important; }');
+assert.ok(gridRule > legacyConfigOverride, "The final config grid rule must override the legacy blanket rule.");
 assert.match(styles.slice(gridRule, gridRule + 500), /radial-gradient/);
 assert.match(styles.slice(gridRule, gridRule + 500), /background-size: var\(--nexus-grid-size/);
 const headingRule = styles.lastIndexOf(".nexus-canvas .nexus-component-heading");
