@@ -5,6 +5,7 @@ import { createListenerScope } from "../core/listener-scope.js";
 import { hasOpenSheetEditorPanel, isTargetInsideSheetFloatingUI } from "./sheet-panel-context.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
 import { createGroupSelectionSnapshot, remapGroupSelectionSnapshot } from "../core/group-operations.js";
+import { isGroupEffectivelyLocked } from "../core/group-hierarchy.js";
 import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
 import { normalizeNexusComponentDimension } from "../core/component-types.js";
 import { resolveGroupFrameRect, resolveGroupFrameMap, setManualGroupFrame } from "../core/group-frame-geometry.js";
@@ -127,6 +128,11 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       groupSurfacesById = result.surfaces;
       groupResizeHandlesById = result.resizeHandlesById;
       groupFrameRects = result.frameRects ?? new Map();
+    };
+    const isComponentEffectivelyLocked = element => {
+      if (!element || element.classList.contains("is-locked")) return true;
+      const ownerId = sheet._groupHierarchy?.componentOwner?.get(String(element.dataset.id));
+      return ownerId ? isGroupEffectivelyLocked(ownerId, sheet._groupHierarchy) : false;
     };
     const hasLockedDescendantGroup = groupId => {
       const hierarchy = sheet._groupHierarchy;
@@ -339,7 +345,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const visited = new Set();
       while (ancestorId && !visited.has(ancestorId)) { visited.add(ancestorId); if (groupsById.get(ancestorId)?.locked) return false; ancestorId = sheet._groupHierarchy?.parentById?.get(ancestorId) ?? ""; }
       const groupMembers = membersByGroupId.get(String(group.id)) ?? [];
-      if (group.locked || hasLockedDescendantGroup(group.id) || groupMembers.some(element => element.classList.contains("is-locked"))) return false;
+      if (group.locked || hasLockedDescendantGroup(group.id) || groupMembers.some(element => isComponentEffectivelyLocked(element))) return false;
       sheet._selectedGroupId = group.id;
       setSelection(groupMembers.map(element => element.dataset.id), group.id);
       const starts = groupMembers.map(el => ({ el, ...rectOf(el) }));
@@ -366,7 +372,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         ancestorId = sheet._groupHierarchy?.parentById?.get(ancestorId) ?? "";
       }
       const members = membersByGroupId.get(String(group.id)) ?? [];
-      if (hasLockedDescendantGroup(group.id) || members.some(element => element.classList.contains("is-locked"))) return false;
+      if (hasLockedDescendantGroup(group.id) || members.some(element => isComponentEffectivelyLocked(element))) return false;
       const frame = groupFrameRects.get(String(group.id)) ?? resolveGroupFrameRect(group, members.map(rectOf));
       if (!frame) return false;
       sheet._selectedGroupId = group.id;
@@ -422,7 +428,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           return;
         }
       }
-      if(component?.classList.contains("is-locked")) { clearGestureIntent(); return; }
+      if(isComponentEffectivelyLocked(component)) { clearGestureIntent(); return; }
       if(!component){gesture={type:"marquee",start:p,additive:mod,original:new Set(sheet._selectedIds),pointerId:event.pointerId};selectionBox.hidden=true;Object.assign(selectionBox.style,{left:`${p.x}px`,top:`${p.y}px`,width:"0px",height:"0px"});canvas.setPointerCapture(event.pointerId);event.preventDefault();return;}
       const id=component.dataset.id; let edge=edgeAt(component,event);
       if (sheet._selectedIds.size > 1 && sheet._selectedIds.has(id)) edge = null;
@@ -446,7 +452,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         return;
       }
       const selected = elements().filter(el =>
-        sheet._selectedIds.has(el.dataset.id) && !el.classList.contains("is-locked")
+        sheet._selectedIds.has(el.dataset.id) && !isComponentEffectivelyLocked(el)
       );
       if (!selected.length) { clearGestureIntent(); return; }
       const starts=selected.map(el=>({el,...rectOf(el)}));
@@ -740,7 +746,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       } else {
         keyboardMoveGroup = null;
         keyboardMoveElements = keyboardMoveAllElements.filter(el =>
-          sheet._selectedIds?.has(el.dataset.id) && !el.classList.contains("is-locked")
+          sheet._selectedIds?.has(el.dataset.id) && !isComponentEffectivelyLocked(el)
         );
       }
       if (!keyboardMoveElements.length) return false;
@@ -869,7 +875,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           ancestorId = sheet._groupHierarchy?.parentById?.get(ancestorId) ?? "";
         }
         const members = membersByGroupId.get(String(group.id)) ?? [];
-        if (members.some(element => element.classList.contains("is-locked"))) return;
+        if (members.some(element => isComponentEffectivelyLocked(element))) return;
         const start = groupFrameRects.get(String(group.id)) ?? resolveGroupFrameRect(group, members.map(rectOf));
         if (!start) return;
         const direction = groupResizeHandle.dataset.groupResize;
