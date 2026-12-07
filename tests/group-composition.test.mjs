@@ -65,3 +65,12 @@ assert.deepEqual({ x: nestedGroup.x, y: nestedGroup.y, w: nestedGroup.w, h: nest
 assert.deepEqual({ x: nestedMiddle.x, y: nestedMiddle.y }, { x: 400, y: 30 });
 assert.deepEqual({ x: nestedDeep.x, y: nestedDeep.y }, { x: 80, y: 30 });
 assert.deepEqual({ x: nestedLoose.x, y: nestedLoose.y }, { x: 0, y: 0 });
+const nestedSecond = applyGroupLayouts(nestedResult.groups, nestedResult.components);
+assert.deepEqual(
+  nestedSecond.components.map(({ id, x, y }) => ({ id, x, y })),
+  nestedResult.components.map(({ id, x, y }) => ({ id, x, y }))
+);
+assert.deepEqual(
+  nestedSecond.groups.map(({ id, x, y, w, h }) => ({ id, x, y, w, h })),
+  nestedResult.groups.map(({ id, x, y, w, h }) => ({ id, x, y, w, h }))
+);
