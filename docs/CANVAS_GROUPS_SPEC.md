@@ -184,6 +184,17 @@ Padrão aprovado: **destaque sutil**.
 
 A camada de seleção deve ser visual e independente da renderização funcional dos componentes.
 
+### 7.1 Contato entre bordas e cantos
+
+- Componentes soltos são comparados entre si; componentes agrupados são comparados apenas com membros de sua mesma propriedade direta (`groupId`).
+- Superfícies de grupos são comparadas em uma camada própria, sem misturar a geometria das superfícies com a dos componentes.
+- Quando um canto encontra outro canto ou toca uma borda de outro elemento, somente o canto efetivamente envolvido perde o arredondamento.
+- O contato de uma aresta é registrado separadamente; não deve achatar automaticamente os dois cantos de toda a lateral.
+- A tolerância geométrica é pequena e serve apenas para absorver diferenças subpixel de renderização, não para considerar elementos visualmente separados como conectados.
+- O cálculo é puramente visual: não altera posições, dimensões, hierarquia, conteúdo ou dados persistidos.
+- A regra deve funcionar com componentes selecionados, em hover e em composições com grupos/subgrupos, sem atravessar limites de propriedade.
+
+
 ## 8. Biblioteca pessoal: componentes e grupos
 
 A decisão é manter ambos os fluxos.
