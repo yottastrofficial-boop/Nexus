@@ -288,9 +288,10 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       sheet._setSelection($(root), selectedIds, { groupId });
       scheduleConnectedCorners();
       for (const surface of groupSurfacesById.values()) {
-        const explicitlySelected = surface.dataset.groupId === String(sheet._selectedGroupId ?? "");
+        const groupId = String(surface.dataset.groupId ?? "");
+        const explicitlySelected = groupId === String(sheet._selectedGroupId ?? "");
         surface.classList.toggle("is-selected", explicitlySelected);
-        for (const handle of groupResizeHandlesById.get(String(group.id)) ?? []) {
+        for (const handle of groupResizeHandlesById.get(groupId) ?? []) {
           handle.hidden = !explicitlySelected;
           handle.tabIndex = explicitlySelected ? 0 : -1;
         }
