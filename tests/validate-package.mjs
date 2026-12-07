@@ -46,8 +46,10 @@ assert.ok(!system.styles.includes("styles/nexus-floating-panels.css"), "The reti
 for (const path of [...system.styles, ...system.esmodules, ...system.languages.map(language => language.path)]) {
   assert.ok(exists(path), "Manifest resource must exist: " + path);
 }
-assert.ok(stableManifest.download.includes("/releases/download/v" + system.version + "/nexus.zip"),
-  "The stable manifest download URL must match the package version.");
+assert.ok(stableManifest.download.includes("/releases/download/v" + stableManifest.version + "/nexus.zip"),
+  "The stable manifest download URL must match its own stable version.");
+assert.ok(system.download.includes("/releases/download/v" + system.version + "/nexus.zip"),
+  "The package download URL must match the candidate package version.");
 assert.ok(readme.includes("Versão " + system.version), "README must identify the current package version.");
 assert.ok(changelog.includes("## " + system.version + " —"), "CHANGELOG must document the current package version.");
 
