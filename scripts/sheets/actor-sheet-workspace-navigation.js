@@ -68,7 +68,8 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
   // be painted underneath ApplicationV2 top-layer windows despite a large z-index.
   const originalAppPosition = app.style.position;
   const appPosition = globalThis.getComputedStyle?.(app)?.position;
-  if (appPosition === "static") app.style.position = "relative";
+  const adjustedAppPosition = appPosition === "static";
+  if (adjustedAppPosition) app.style.position = "relative";
   app.append(portal);
   left.hidden = false;
   right.hidden = false;
@@ -229,7 +230,7 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
     window.removeEventListener("scroll", position, true);
     navigationAbort.abort();
     portal.remove();
-    if (app.style.position === "relative" && originalAppPosition === "") app.style.position = originalAppPosition;
+    if (adjustedAppPosition && app.style.position === "relative") app.style.position = originalAppPosition;
   };
 
 }
