@@ -1,14 +1,13 @@
-## Revisão 1.0.0.206 — recuperação do Canvas
+## Revisão 1.0.0.207 — grupos e subgrupos do Canvas
 
-A revisão recupera a base visual e o posicionamento de navegação anteriores sem reconstruir o editor nem alterar os dados persistidos.
+A revisão adapta a geometria e as interações dos grupos hierárquicos à arquitetura atual da ficha.
 
-- A folha de estilos do Canvas parte novamente da versão 1.0.0.204; somente os estados visuais necessários foram reaplicados.
-- Os trilhos laterais voltam a utilizar um portal fixo no viewport, fora da área desenhável e dos limites de recorte da ficha.
-- Os nós originais movidos para os trilhos são restaurados no encerramento e em novas renderizações.
-- Os listeners de seleção e do portal têm ciclo de vida explícito e limpeza consistente.
-- Seleção permanece limitada ao contorno; fundos, textos, ícones e cores originais são preservados.
-- Grupos mantêm superfícies compartilhadas, hierarquia e molduras independentes, sem divisórias internas.
-- CI e construção do pacote: aprovadas. Validação visual/funcional manual no Foundry VTT 14.360: pendente.
+- A moldura automática do grupo superior considera molduras manuais visíveis dos subgrupos.
+- Composição de layouts, renderização, alinhamento, movimento e redimensionamento usam a mesma resolução de molduras.
+- Mover um grupo superior mantém sincronizadas as molduras manuais dos subgrupos e os componentes descendentes.
+- Componentes bloqueados não são movidos indiretamente por seleção múltipla; a regra vale para mouse e teclado.
+- O destaque de seleção preserva as propriedades visuais individuais dos componentes.
+- CI da PR #205: 109/109 arquivos de teste aprovados. Validação visual/funcional manual no Foundry VTT 14.360: pendente.
 - Último checkpoint funcional confirmado: 1.0.0.192.
 
 
