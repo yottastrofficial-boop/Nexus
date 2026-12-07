@@ -24,8 +24,8 @@ test("Canvas: agrupar, mover com grid, duplicar, desagrupar, redimensionar e per
       const actor = await Actor.create({ name: `NEXUS CANVAS ${new Date().toISOString()}`, type: "player-character" });
       if (!actor) throw new Error("Foundry não criou o Actor temporário.");
       await actor.sheet.render({ force: true });
-      await actor.sheet._setMode("config");
-      if (actor.sheet._mode !== "config") throw new Error("A ficha não entrou no modo de Configuração.");
+      await actor.sheet._setMode("appearance");
+      if (actor.sheet._mode !== "appearance") throw new Error("A ficha não entrou no modo de Aparência.");
       const firstId = await actor.sheet._addComponent("asset-text", { position: { x: 100, y: 100 } });
       const secondId = await actor.sheet._addComponent("asset-text", { position: { x: 400, y: 100 } });
       await actor.sheet._setSelection($(actor.sheet.element), [firstId, secondId]);
@@ -215,7 +215,7 @@ test("Canvas: agrupar, mover com grid, duplicar, desagrupar, redimensionar e per
       const snapshot = { x: component.x, y: component.y, w: component.w, h: component.h, groups: sheet._currentLayout.groups.length };
       if (sheet.rendered) await sheet.close();
       await sheet.render({ force: true });
-      await sheet._setMode("config");
+      await sheet._setMode("appearance");
       return new Promise(resolve => requestAnimationFrame(() => {
         const reopened = actor.sheet._currentLayout.components.find(item => item.id === component.id);
         resolve({
@@ -245,8 +245,8 @@ test("Canvas: subgrupos manuais acompanham o grupo superior", async ({ page }) =
       const actor = await Actor.create({ name: `NEXUS NESTED ${new Date().toISOString()}`, type: "player-character" });
       if (!actor) throw new Error("Foundry não criou o Actor temporário.");
       await actor.sheet.render({ force: true });
-      await actor.sheet._setMode("config");
-      if (actor.sheet._mode !== "config") throw new Error("A ficha não entrou no modo de Configuração.");
+      await actor.sheet._setMode("appearance");
+      if (actor.sheet._mode !== "appearance") throw new Error("A ficha não entrou no modo de Aparência.");
 
       const firstId = await actor.sheet._addComponent("asset-text", { position: { x: 100, y: 120 } });
       const secondId = await actor.sheet._addComponent("asset-text", { position: { x: 260, y: 120 } });
@@ -379,7 +379,7 @@ test("Canvas: subgrupos manuais acompanham o grupo superior", async ({ page }) =
       const actor = game.actors.get(id);
       if (actor?.sheet?.rendered) await actor.sheet.close();
       await actor?.sheet?.render({ force: true });
-      await actor?.sheet?._setMode("config");
+      await actor?.sheet?._setMode("appearance");
     }, actorId);
     const persisted = await page.evaluate(({ actorId, ids, innerId, outerId }) => {
       const sheet = game.actors.get(actorId).sheet;
@@ -415,8 +415,8 @@ test("Canvas: bloqueios impedem o movimento indireto", async ({ page }) => {
       const actor = await Actor.create({ name: `NEXUS LOCK ${new Date().toISOString()}`, type: "player-character" });
       if (!actor) throw new Error("Foundry não criou o Actor temporário.");
       await actor.sheet.render({ force: true });
-      await actor.sheet._setMode("config");
-      if (actor.sheet._mode !== "config") throw new Error("A ficha não entrou no modo de Configuração.");
+      await actor.sheet._setMode("appearance");
+      if (actor.sheet._mode !== "appearance") throw new Error("A ficha não entrou no modo de Aparência.");
       const lockedId = await actor.sheet._addComponent("asset-text", { position: { x: 120, y: 140 } });
       const movableId = await actor.sheet._addComponent("asset-text", { position: { x: 340, y: 140 } });
       await actor.sheet._setSelection($(actor.sheet.element), [lockedId, movableId]);
@@ -432,7 +432,7 @@ test("Canvas: bloqueios impedem o movimento indireto", async ({ page }) => {
       };
     });
     actorId = setup.actorId;
-    expect(setup.mode).toBe("config");
+    expect(setup.mode).toBe("appearance");
     expect(setup.groupId).toBeTruthy();
 
     const sheet = page.locator("form.nexus-sheet").first();
@@ -595,8 +595,8 @@ test("Canvas: arraste da paleta insere componente sem sobrepor a prévia da Bibl
       const actor = await Actor.create({ name: `NEXUS DROP ${new Date().toISOString()}`, type: "player-character" });
       if (!actor) throw new Error("Foundry não criou o Actor temporário.");
       await actor.sheet.render({ force: true });
-      await actor.sheet._setMode("config");
-      if (actor.sheet._mode !== "config") throw new Error("A ficha não entrou no modo de Configuração.");
+      await actor.sheet._setMode("appearance");
+      if (actor.sheet._mode !== "appearance") throw new Error("A ficha não entrou no modo de Aparência.");
       return actor.id;
     });
     const sheet = page.locator("form.nexus-sheet").first();
@@ -645,8 +645,8 @@ test("Canvas: fichas diferentes mantêm canvases independentes", async ({ page }
         const actor = await Actor.create({ name, type: "player-character" });
         if (!actor) throw new Error("Foundry não criou o Actor temporário.");
         await actor.sheet.render({ force: true });
-        await actor.sheet._setMode("config");
-      if (actor.sheet._mode !== "config") throw new Error("A ficha não entrou no modo de Configuração.");
+        await actor.sheet._setMode("appearance");
+      if (actor.sheet._mode !== "appearance") throw new Error("A ficha não entrou no modo de Aparência.");
         return actor.id;
       }, `NEXUS CANVAS ${suffix} ${new Date().toISOString()}`);
       ids.push(id);
