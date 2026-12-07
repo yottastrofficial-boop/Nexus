@@ -1,12 +1,12 @@
 # NEXUS RPG
 
-**Versão 1.0.0.209 (candidata; estabilização dos grupos do Canvas):** corrige a persistência das molduras manuais, o respeito aos bloqueios herdados de subgrupos, a finalização de interações que não iniciam gestos e a seleção de grupos sem divisórias individuais entre componentes. A validação automatizada desta revisão está pendente; a confirmação visual/funcional deve ser feita no Foundry VTT 14.360.
+**Versão 1.0.0.209 (estabilização dos grupos do Canvas):** corrige a persistência das molduras manuais, o respeito aos bloqueios herdados de subgrupos, a finalização de interações que não iniciam gestos e a seleção de grupos sem divisórias individuais entre componentes. CI aprovada (118/118 testes e 110/110 scripts), pacote publicado e manifesto sincronizado. A validação visual/funcional manual ainda deve ser feita no Foundry VTT 14.360.
 
 **Compatibilidade declarada:** Foundry VTT 14, build 360.
 
 **Instalação e atualização:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. O endereço aponta para a última versão publicada e é atualizado automaticamente após a confirmação do pacote correspondente.
 
-A recuperação da PR #206 foi publicada como 1.0.0.208. A revisão 1.0.0.209 adiciona correções de persistência, bloqueios e seleção de grupos; sua CI e validação no Foundry VTT 14.360 ainda precisam ser concluídas.
+A PR #207 foi integrada à main e publicada como 1.0.0.209. A suíte automatizada passou em 118/118 arquivos de teste, 110/110 scripts passaram na verificação de sintaxe, o ZIP foi publicado e os manifestos foram sincronizados. A validação visual/funcional no Foundry VTT 14.360 permanece pendente.
 
 ## Visão geral
 
