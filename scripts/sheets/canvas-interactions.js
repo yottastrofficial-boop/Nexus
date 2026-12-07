@@ -280,7 +280,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const nestedManualGroupStarts = collectNestedManualGroupFrames(group.id);
       const groupLayoutOriginStart = group.layoutOrigin&&Number.isFinite(Number(group.layoutOrigin.x))&&Number.isFinite(Number(group.layoutOrigin.y))
         ?{x:Number(group.layoutOrigin.x),y:Number(group.layoutOrigin.y)}:null;
-      gesture = { type:"group-move",start:p,starts,group,groupStart:bounds,groupLayoutOriginStart,nestedManualGroupStarts,pointerId:event.pointerId,historyCaptured:false,moved:false };
+      gesture = { type: "group-move", start: p, starts, group, groupStart: bounds, groupLayoutOriginStart, nestedManualGroupStarts, pointerId: event.pointerId, historyCaptured: false, moved: false };
       canvas.setPointerCapture(event.pointerId);
       event.preventDefault();
       return true;

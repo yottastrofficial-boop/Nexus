@@ -1970,6 +1970,7 @@ html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component:hover {
 html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component-heading {
   color:var(--nexus-component-heading-text,var(--nexus-component-card-text,#e7edf5)) !important;
   background:var(--nexus-component-heading-bg,transparent);
+  --nexus-component-heading-border: transparent;
   border-bottom:0 !important;
 }
 html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component-content {
