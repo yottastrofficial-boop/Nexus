@@ -38,23 +38,31 @@ test("Library integration and native document drag-and-drop remain available wit
 });
 
 
-test("the new workspace keeps the Canvas clear and exposes lateral navigation", () => {
-  assert.match(template, /class="nexus-left-rail"/);
-  assert.match(template, /data-workspace-action="settings"/);
+test("the sheet keeps mode selection in the header menu and exposes only floating Library/layout controls", () => {
+  assert.match(template, /class="nexus-sheet-library-source"/);
+  assert.match(template, /data-sheet-library/);
+  assert.doesNotMatch(template, /data-workspace-action="layers"|data-workspace-action="settings"|class="nexus-workspace-panel"/);
   assert.match(template, /class="nexus-layout-rail"/);
   assert.match(template, /data-layout-id="{{layout.id}}"/);
   assert.match(template, /data-layout-context-menu/);
   assert.match(template, /data-layout-menu-action="rename"/);
   assert.match(template, /data-layout-menu-action="icon"/);
-  assert.match(template, /data-layout-menu-action="properties"/);
   assert.match(template, /data-layout-menu-action="duplicate"/);
   assert.match(template, /data-layout-menu-action="delete"/);
   assert.match(template, /data-layout-add/);
+  assert.match(template, /data-sheet-mode="play"/);
+  assert.match(template, /data-sheet-mode="config"/);
+  assert.match(sheet, /action: "nexus-sheet-options"/);
+  assert.match(sheet, /async _toggleModeMenu\(\)/);
+  assert.match(sheet, /this\._mode = mode === "config" \? "config" : "play"/);
   assert.match(sheet, /activateActorSheetWorkspaceNavigation\(this, form\)/);
   assert.match(sheet, /layoutNavigation = Object\.entries\(layouts\)/);
+  assert.match(sheet, /async _duplicateLayout\(layoutId\)/);
+  assert.match(sheet, /async _editLayoutTab\(id\)/);
+  assert.match(workspaceNavigation, /nexus-sheet-navigation-portal/);
+  assert.match(workspaceNavigation, /position: "fixed"/);
   assert.match(workspaceNavigation, /addEventListener\("contextmenu"/);
-  assert.match(workspaceNavigation, /async function saveLayoutProperties|const saveLayoutProperties = async/);
-  assert.match(workspaceNavigation, /const duplicateLayout = async/);
   assert.match(sheet, /if \(!targetId \|\| targetId === "principal"\) return false/);
+  assert.match(template, /data-layout-width="800" data-layout-height="800"/);
   assert.doesNotMatch(template, /data-appearance-panel|>Aparência</);
 });

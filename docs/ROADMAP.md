@@ -1,4 +1,4 @@
-## NEXUS 1.0.0.199 — Workspace modular e navegação de layouts
+## NEXUS 1.0.0.200 — Workspace modular e navegação de layouts
 
 - Reorganiza a ficha em torno de um Canvas central com trilhos laterais de ferramentas e layouts.
 - Biblioteca, Camadas e Configurações passam a ser acessadas pelo trilho esquerdo; layouts independentes ficam no trilho direito.

@@ -1,3 +1,13 @@
+## Preparação de integração — 1.0.0.200
+
+A PR #196 foi autorizada para integração na `main`, com atualização coordenada de `system.json` e `manifest.json`. A versão fica preparada para validação no Foundry VTT 14.360; isso não representa aprovação funcional.
+
+- Os metadados do pacote e do manifesto foram alinhados em **1.0.0.200**.
+- O endereço de download aponta para a futura Release `v1.0.0.200`; o pacote ainda não foi publicado.
+- A publicação estável permanece separada da integração e exige o marcador exato `[release]` em um push na `main`.
+- A validação automatizada desta atualização deve ser confirmada antes da integração.
+- A validação visual/interativa no Foundry VTT 14.360 continua pendente.
+
 ## Preparação de integração — 1.0.0.199
 
 A PR #194 foi autorizada para integração na `main` e atualização dos manifestos antes da validação manual no Foundry VTT 14.360. A autorização não representa aprovação funcional: a checagem visual/interativa continua pendente.

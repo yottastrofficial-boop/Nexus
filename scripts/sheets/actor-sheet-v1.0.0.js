@@ -426,7 +426,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       getComponents: () => this._currentLayout?.components ?? [],
       getGroups: () => this._currentLayout?.groups ?? []
     });
-    this._mode = "appearance";
+    this._mode = "play";
     this._workspacePanel = null;
     this._layoutPropertiesTarget = null;
   }
@@ -440,7 +440,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
   static DEFAULT_OPTIONS = foundry.utils.mergeObject(ActorSheetV2.DEFAULT_OPTIONS, {
     classes: ["nexus", "sheet", "actor"],
     // 800px Canvas + 8px padding on each side; the 58px Foundry header is accounted separately.
-    position: { width: 1320, height: 874 },
+    position: { width: 816, height: 874 },
     window: { resizable: false }
   }, { inplace: false });
 
@@ -470,7 +470,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
   async _prepareContext(options = {}) {
     // O modo padrão é estado real da ficha, não apenas fallback de apresentação.
-    this._mode ??= "appearance";
+    this._mode ??= "play";
     const context = await super._prepareContext(options);
     context.actor = this.actor;
     context.system = this.actor.system ?? {};
@@ -509,8 +509,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     context.nexus = {
       actor: this.actor,
       system: this.actor.system ?? {},
-      mode: this._mode ?? "appearance",
-      panel: this._workspacePanel ?? null,
+      mode: this._mode ?? "play",
+      isPlayMode: (this._mode ?? "play") === "play",
+      isConfigMode: this._mode === "config",
+      modeMenuOpen: this._modeMenuOpen === true,
       layout,
       layouts: layoutNavigation,
       layoutProperties: propertiesTarget ? {
@@ -682,6 +684,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     layout.typographyInheritanceMigrated = true;
     for (const c of layout.components) {
+      if (c.opacity !== undefined && c.opacity !== null) {
+        const opacity = Number(c.opacity);
+        c.opacity = clamp(Number.isFinite(opacity) ? opacity : 100, 0, 100);
+      }
       const d = COMPONENTS[c.type]; if (!d) continue;
       c.x = clamp(Number(c.x) || 0, 0, layout.width - c.w);
       c.y = clamp(Number(c.y) || 0, 0, layout.height - c.h);
@@ -872,7 +878,15 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     const form = this.element?.querySelector?.(".nexus-sheet") ?? this.element;
     if (!form) return;
-    this._syncScopedThemeSurfaces(this._currentLayout ?? DEFAULT_LAYOUT);
+    const canvas = form.querySelector?.(".nexus-canvas");
+    const layout = this._currentLayout ?? DEFAULT_LAYOUT;
+    if (canvas) {
+      canvas.dataset.layoutWidth = String(layout.width ?? 800);
+      canvas.dataset.layoutHeight = String(layout.height ?? 800);
+      canvas.style.width = `${layout.width ?? 800}px`;
+      canvas.style.height = `${layout.height ?? 800}px`;
+    }
+    this._syncScopedThemeSurfaces(layout);
     const appWindow = form.closest(".application, .window-app");
     appWindow?.classList.add("nexus-window");
     this.activateListeners($(form));
@@ -935,7 +949,27 @@ export class NexusActorSheet extends NexusActorSheetBase {
     return activateActorSheetListeners(this, html, { NEXUS_SKILLS, getNexusSkillModifier, evaluateNexusSkillFormula, evaluateNexusExpression, getTriggeredActions, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, resolveFormulaIdentifier, getResourceValuePaths, clone, getPath, collectPropertyPaths, invalidateNativePropertyCache, getNativePropertyDefinitions, replaceLayoutBindingPaths, invalidateAliasDefinitionCache, getAliasDefinitions, getCustomAliasData, getActorAliasRawValue, getActorPropertyReadModel, getActorAliasCustomValue, normalizeAliasDefinition, safeAliasKey, evaluateAliasExpression, getNexusRollAliasEntries, resolveAliasPath, clamp, DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isVideoSource, isImageSource, getFoundryDefaultTokenImage, getTokenImageSource, updateSheetResourcePreview });
   }
 
-  async _setMode(mode) { this._mode = mode; return this.render({ force: true }); }
+  _getHeaderControls() {
+    const controls = super._getHeaderControls?.() ?? [];
+    controls.push({
+      action: "nexus-sheet-options",
+      label: "Opções da ficha",
+      icon: "fa-solid fa-ellipsis-vertical",
+      onClick: () => this._toggleModeMenu()
+    });
+    return controls;
+  }
+
+  async _toggleModeMenu() {
+    this._modeMenuOpen = !this._modeMenuOpen;
+    return this.render({ force: true });
+  }
+
+  async _setMode(mode) {
+    this._mode = mode === "config" ? "config" : "play";
+    this._modeMenuOpen = false;
+    return this.render({ force: true });
+  }
 
   _collectActorUpdatePaths(changes) {
     const paths = new Set();
@@ -1827,6 +1861,63 @@ export class NexusActorSheet extends NexusActorSheetBase {
     await this._writeLayouts(layouts, id, { render: false }); await this.render({ force: true });
   }
   async _switchLayout(id) { if (!id) return; const layouts = await this._readLayouts(); if (layouts[id]) { await this.actor.setFlag("nexus", "activeLayout", id); this._selectedIds = new Set(); this.render({ force: true }); } }
+  async _duplicateLayout(layoutId) {
+    const layouts = await this._readLayouts();
+    const source = layouts[String(layoutId ?? "")];
+    if (!source) return false;
+    const id = `layout-${foundry.utils.randomID(5)}`;
+    const copy = clone(source);
+    copy.id = id;
+    copy.name = `${String(source.name ?? "Layout").slice(0, 23)} (cópia)`;
+    const groupIds = new Map((copy.groups ?? []).map(group => [String(group.id), `group-${foundry.utils.randomID(5)}`]));
+    const componentIds = new Map((copy.components ?? []).map(component => [String(component.id), `component-${foundry.utils.randomID(5)}`]));
+    for (const group of copy.groups ?? []) {
+      const oldId = String(group.id);
+      group.id = groupIds.get(oldId);
+      for (const key of ["parentId", "parentGroupId"]) if (group[key] && groupIds.has(String(group[key]))) group[key] = groupIds.get(String(group[key]));
+      if (Array.isArray(group.children)) group.children = group.children.map(child => groupIds.get(String(child)) ?? componentIds.get(String(child)) ?? child);
+      if (Array.isArray(group.componentIds)) group.componentIds = group.componentIds.map(child => componentIds.get(String(child)) ?? child);
+    }
+    for (const component of copy.components ?? []) {
+      const oldId = String(component.id);
+      component.id = componentIds.get(oldId);
+      for (const key of ["groupId", "parentGroupId"]) if (component[key] && groupIds.has(String(component[key]))) component[key] = groupIds.get(String(component[key]));
+      if (Array.isArray(component.groupIds)) component.groupIds = component.groupIds.map(groupId => groupIds.get(String(groupId)) ?? groupId);
+    }
+    this._captureHistory();
+    layouts[id] = copy;
+    await this._writeLayouts(layouts, id, { render: false });
+    await this.render({ force: true });
+    return true;
+  }
+
+  async _editLayoutTab(id) {
+    const layouts = await this._readLayouts();
+    const layout = layouts[String(id ?? "")];
+    if (!layout) return false;
+    const icons = ["fa-solid fa-house","fa-solid fa-backpack","fa-solid fa-wand-sparkles","fa-solid fa-book-open","fa-solid fa-shield-halved","fa-solid fa-dragon","fa-solid fa-star","fa-solid fa-layer-group"];
+    const escape = value => String(value ?? "").replace(/[&<>"']/g, char => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    const options = icons.map(icon => `<option value="${icon}" ${String(layout.icon ?? "") === icon ? "selected" : ""}>${icon.replace("fa-solid fa-","")}</option>`).join("");
+    const result = await foundry.applications.api.DialogV2.input({
+      window: { title: "Editar layout" },
+      classes: ["nexus", "nexus-layout-dialog"],
+      position: { width: 340, height: 260 },
+      content: `<div class="nexus-layout-edit-form"><label>Nome do layout<input name="name" type="text" maxlength="32" value="${escape(layout.name)}"></label><label>Ícone<select name="icon">${options}</select></label></div>`,
+      ok: { label: "Salvar" },
+      rejectClose: false
+    });
+    if (!result) return false;
+    const name = String(result.name ?? layout.name).trim().slice(0, 32) || String(layout.name ?? "Layout");
+    const icon = icons.includes(result.icon) ? result.icon : "fa-solid fa-layer-group";
+    layout.name = name;
+    layout.icon = icon;
+    this._captureHistory();
+    await this._writeLayouts(layouts, this._activeLayoutId(), { render: false });
+    this._currentLayout = layouts[this._activeLayoutId()];
+    await this.render({ force: true });
+    return true;
+  }
+
   async _updateLayoutName(name) {
     const clean = String(name ?? "").trim().slice(0, 32);
     if (!clean) return;
@@ -2921,6 +3012,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._nexusKeyCleanup?.(); this._nexusKeyCleanup = null;
     this._nexusPlayCleanup?.(); this._nexusPlayCleanup = null;
     this._nexusViewportCleanup?.(); this._nexusViewportCleanup = null;
+    this._nexusWorkspaceNavigationCleanup?.(); this._nexusWorkspaceNavigationCleanup = null;
     this._nexusGroupObserverCleanup?.(); this._nexusGroupObserverCleanup = null;
     this._nexusMediaObserver?.disconnect(); this._nexusMediaObserver = null; this._queueNexusMediaSource = null;
     this._refreshRichExpressions = null;
@@ -2944,11 +3036,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (!root) return;
     activateCanvasViewport(this, html);
     activateCanvasPlayInteractions(this, html);
-    if (this._mode !== "appearance") return;
+    if (this._mode !== "config") return;
 
     return import("./canvas-interactions.js").then(({ activateCanvasInteractions }) => {
       const liveRoot = this.element;
-      if (generation !== this._nexusCanvasEditorGeneration || this._mode !== "appearance" || !root.isConnected) return;
+      if (generation !== this._nexusCanvasEditorGeneration || this._mode !== "config" || !root.isConnected) return;
       if (liveRoot && liveRoot !== root && !liveRoot.contains?.(root)) return;
       return activateCanvasInteractions(this, html, { COMPONENTS, clone, clamp });
     }).catch(error => console.error("NEXUS | Falha ao carregar o editor Canvas:", error));

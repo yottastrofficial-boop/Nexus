@@ -21,10 +21,11 @@ test("the Canvas remains the active editable surface and retains its saved state
   assert.match(template, /class="nexus-canvas"/);
   assert.match(styles, /\.nexus-workspace \{ display:block !important; width:100%; height:100%;/,
     "The Canvas must occupy the full sheet after the legacy header and sidebars are removed.");
-  assert.match(sheet, /this\._mode = "appearance"/);
+  assert.match(sheet, /this\._mode = "play"/);
   assert.match(sheet, /async _readLayouts\(\)/);
   assert.match(sheet, /async _writeLayouts\(/);
   assert.match(sheet, /async _saveCanvas\(/);
+  assert.match(sheet, /if \(this\._mode !== "config"\) return;/, "The editor tools must be enabled only in Configuration mode.");
   assert.match(sheet, /async _switchLayout\(id\)/);
   assert.match(canvas, /beginGroupResize/);
   assert.match(canvas, /type:"marquee"/);
