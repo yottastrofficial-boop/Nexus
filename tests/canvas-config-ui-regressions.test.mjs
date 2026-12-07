@@ -25,7 +25,7 @@ assert.match(styles.slice(headingRule, headingRule + 350), /border-bottom: 0 !im
 const selectedRule = styles.lastIndexOf(".nexus-canvas .nexus-component.is-selected");
 assert.match(styles.slice(selectedRule, selectedRule + 650), /outline: none !important/);
 assert.match(styles.slice(selectedRule, selectedRule + 650), /box-shadow: none !important/);
-assert.match(styles.slice(selectedRule, selectedRule + 650), /border: 1px solid var\(--nexus-highlight-color/);
+assert.match(styles.slice(selectedRule, selectedRule + 650), /border-color: color-mix/);
 console.log("Canvas configuration, rails, context-menu and card-appearance regressions passed.");
 
 assert.match(navigation, /data-canvas-group-action/);
