@@ -1,6 +1,6 @@
 import { updateCanvasConnectedCorners, observeCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { buildGroupHierarchy, isGroupEffectivelyHidden, isGroupEffectivelyLocked } from "../core/group-hierarchy.js";
-import { resolveGroupFrameRect } from "../core/group-frame-geometry.js";
+import { resolveGroupFrameMap } from "../core/group-frame-geometry.js";
 const readDimension=(value,fallback=0)=>{const parsed=Number.parseFloat(value);return Number.isFinite(parsed)?parsed:fallback;};
 const getElementRect=element=>({x:readDimension(element.style.left),y:readDimension(element.style.top),w:Math.max(readDimension(element.style.width),element.offsetWidth||0),h:Math.max(readDimension(element.style.height),element.offsetHeight||0)});
 const RESIZE_DIRECTIONS=["n","ne","e","se","s","sw","w","nw"];
@@ -9,7 +9,7 @@ const RESIZE_LABELS={n:"superior",ne:"superior direita",e:"direita",se:"inferior
 export function renderCanvasGroups(sheet,root,{clampValue=(value,min,max)=>Math.min(max,Math.max(min,value))}={}){
   sheet?._nexusGroupObserverCleanup?.();sheet._nexusGroupObserverCleanup=null;
   const canvas=root?.querySelector?.(".nexus-canvas");
-  if(!canvas)return {rendered:0,groups:[],hierarchy:null,membersByGroupId:new Map(),surfaces:new Map(),resizeHandlesById:new Map()};
+  if(!canvas)return {rendered:0,groups:[],hierarchy:null,membersByGroupId:new Map(),surfaces:new Map(),resizeHandlesById:new Map(),frameRects:new Map()};
   canvas.querySelectorAll(".nexus-group-container").forEach(container=>{container.querySelectorAll(".nexus-component").forEach(component=>canvas.append(component));container.remove();});
   canvas.querySelectorAll(".nexus-group-surface,.nexus-group-resize-handle").forEach(element=>element.remove());
   const components=[...canvas.querySelectorAll(".nexus-component")];
@@ -18,6 +18,14 @@ export function renderCanvasGroups(sheet,root,{clampValue=(value,min,max)=>Math.
   const hierarchy=buildGroupHierarchy(groups,components.map(element=>({id:element.dataset.id})));
   const elementById=new Map(components.map(element=>[String(element.dataset.id),element]));
   const membersByGroupId=new Map(groups.map(group=>[String(group.id),(hierarchy.descendants.get(String(group.id))??[]).map(id=>elementById.get(String(id))).filter(Boolean)]));
+  const frameRects = resolveGroupFrameMap(
+    groups,
+    components.filter(element => !element.hidden).map(element => ({
+      id: String(element.dataset.id),
+      ...getElementRect(element)
+    })),
+    hierarchy
+  );
   for(const element of components){
     element.classList.remove("is-group-member","is-group-inspecting","is-group-related","is-group-selected-member");
     delete element.dataset.groupId;
@@ -37,8 +45,7 @@ export function renderCanvasGroups(sheet,root,{clampValue=(value,min,max)=>Math.
   for(const group of ordered){
     const members=(membersByGroupId.get(String(group.id))??[]).filter(element=>!element.hidden);
     if(!members.length)continue;
-    const rects = members.map(getElementRect);
-    const frame = resolveGroupFrameRect(group, rects);
+    const frame = frameRects.get(String(group.id));
     if (!frame) continue;
     const {x,y,w,h}=frame;if(group.boundsMode!=="manual")Object.assign(group,{x,y,w,h});
     const effectivelyHidden=isGroupEffectivelyHidden(group.id,hierarchy),effectivelyLocked=isGroupEffectivelyLocked(group.id,hierarchy);
@@ -75,5 +82,5 @@ export function renderCanvasGroups(sheet,root,{clampValue=(value,min,max)=>Math.
   }
   sheet._groupSurfaces=surfaces;sheet._groupResizeHandles=resizeHandlesById;
   updateCanvasConnectedCorners(canvas);sheet._nexusGroupObserverCleanup=observeCanvasConnectedCorners(canvas);
-  return {rendered:surfaces.size,groups,hierarchy,membersByGroupId,surfaces,resizeHandlesById};
+  return {rendered:surfaces.size,groups,hierarchy,membersByGroupId,surfaces,resizeHandlesById,frameRects};
 }
