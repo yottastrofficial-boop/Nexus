@@ -1,3 +1,15 @@
+## Revisão integrada — 1.0.0.209
+
+A revisão estabiliza a persistência e a interação de grupos do Canvas após a recuperação da ficha em 1.0.0.208.
+
+- Molduras manuais são preservadas durante a gravação; grupos superiores automáticos consideram molduras manuais dos subgrupos visíveis.
+- Bloqueios de grupos descendentes impedem movimento e redimensionamento indiretos, inclusive por teclado.
+- Seleção de grupo completo mantém a superfície compartilhada sem divisórias de borda entre os membros.
+- Caminhos de pointerdown sem gesto encerram o estado temporário de interação e cliques secundários não iniciam movimento.
+- O schema persistido permanece inalterado.
+- A CI e o pacote devem ser aprovados antes da publicação; a inspeção funcional no Foundry VTT 14.360 continua obrigatória.
+- **Último checkpoint funcional confirmado: `1.0.0.192`.**
+
 ## Revisão integrada — 1.0.0.208
 
 A PR #206 recupera a ficha Canvas e os painéis a partir do checkpoint funcional 1.0.0.192. A atualização da main e a publicação da versão 1.0.0.208 foram autorizadas pelo mantenedor, mantendo explícita a pendência de validação manual.

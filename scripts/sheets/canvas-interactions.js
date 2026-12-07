@@ -5,6 +5,7 @@ import { createListenerScope } from "../core/listener-scope.js";
 import { hasOpenSheetEditorPanel, isTargetInsideSheetFloatingUI } from "./sheet-panel-context.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
 import { createGroupSelectionSnapshot, remapGroupSelectionSnapshot } from "../core/group-operations.js";
+import { isGroupEffectivelyLocked } from "../core/group-hierarchy.js";
 import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
 import { normalizeNexusComponentDimension } from "../core/component-types.js";
 import { resolveGroupFrameRect, resolveGroupFrameMap, setManualGroupFrame } from "../core/group-frame-geometry.js";
@@ -127,6 +128,25 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       groupSurfacesById = result.surfaces;
       groupResizeHandlesById = result.resizeHandlesById;
       groupFrameRects = result.frameRects ?? new Map();
+    };
+    const isComponentEffectivelyLocked = element => {
+      if (!element) return false;
+      if (element.classList.contains("is-locked")) return true;
+      const ownerId = sheet._groupHierarchy?.componentOwner?.get(String(element.dataset.id));
+      return ownerId ? isGroupEffectivelyLocked(ownerId, sheet._groupHierarchy) : false;
+    };
+    const hasLockedDescendantGroup = groupId => {
+      const hierarchy = sheet._groupHierarchy;
+      const stack = [...(hierarchy?.children?.get(String(groupId)) ?? [])];
+      const visited = new Set();
+      while (stack.length) {
+        const id = String(stack.pop());
+        if (!id || visited.has(id)) continue;
+        visited.add(id);
+        if (groupsById.get(id)?.locked) return true;
+        for (const childId of hierarchy?.children?.get(id) ?? []) stack.push(childId);
+      }
+      return false;
     };
     const collectNestedManualGroupFrames = groupId => {
       const frames=[],hierarchy=sheet._groupHierarchy;
@@ -257,6 +277,10 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       await sheet._deleteComponents(ids);
     };
     let gesture=null;
+    const clearGestureIntent = () => {
+      sheet._nexusInteractionActive = false;
+      delete canvas.dataset.nexusGestureActive;
+    };
     // Centraliza a seleção no método da ficha. A implementação compartilhada
     // protege o inspetor quando o painel ainda não está montado em uma janela.
     const setSelection = (ids, groupId = null) => {
@@ -264,10 +288,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       sheet._setSelection($(root), selectedIds, { groupId });
       scheduleConnectedCorners();
       for (const surface of groupSurfacesById.values()) {
-        const group = (sheet._activeGroups ?? []).find(item => item.id === surface.dataset.groupId);
-        const hasSelectedMember = !!group && (membersByGroupId.get(String(group.id)) ?? []).some(element => sheet._selectedIds?.has(element.dataset.id));
         const explicitlySelected = surface.dataset.groupId === String(sheet._selectedGroupId ?? "");
-        surface.classList.toggle("is-selected", explicitlySelected || hasSelectedMember);
+        surface.classList.toggle("is-selected", explicitlySelected);
         for (const handle of groupResizeHandlesById.get(String(group.id)) ?? []) {
           handle.hidden = !explicitlySelected;
           handle.tabIndex = explicitlySelected ? 0 : -1;
@@ -324,7 +346,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const visited = new Set();
       while (ancestorId && !visited.has(ancestorId)) { visited.add(ancestorId); if (groupsById.get(ancestorId)?.locked) return false; ancestorId = sheet._groupHierarchy?.parentById?.get(ancestorId) ?? ""; }
       const groupMembers = membersByGroupId.get(String(group.id)) ?? [];
-      if (group.locked || groupMembers.some(element => element.classList.contains("is-locked"))) return false;
+      if (group.locked || hasLockedDescendantGroup(group.id) || groupMembers.some(element => isComponentEffectivelyLocked(element))) return false;
       sheet._selectedGroupId = group.id;
       setSelection(groupMembers.map(element => element.dataset.id), group.id);
       const starts = groupMembers.map(el => ({ el, ...rectOf(el) }));
@@ -351,7 +373,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         ancestorId = sheet._groupHierarchy?.parentById?.get(ancestorId) ?? "";
       }
       const members = membersByGroupId.get(String(group.id)) ?? [];
-      if (members.some(element => element.classList.contains("is-locked"))) return false;
+      if (hasLockedDescendantGroup(group.id) || members.some(element => isComponentEffectivelyLocked(element))) return false;
       const frame = groupFrameRects.get(String(group.id)) ?? resolveGroupFrameRect(group, members.map(rectOf));
       if (!frame) return false;
       sheet._selectedGroupId = group.id;
@@ -368,6 +390,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     listen(canvas,"focus", () => { sheet._nexusCanvasKeyboardFocus = true; });
     listen(canvas,"pointerdown",event=>{
       if(sheet._mode!=="appearance")return;
+      if (event.button !== 0) { clearGestureIntent(); return; }
       if(event.target.closest("button,input,textarea,select,[contenteditable='true']") && !event.target.closest("[data-group-resize]"))return;
       // O foco só vai para o Canvas quando o próprio Canvas recebe interação.
       // The Canvas is the only editing surface; focus is acquired only here.
@@ -380,6 +403,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         const group = groupsById.get(String(resizeHandle.dataset.groupId));
         if (beginGroupResize(group, resizeHandle.dataset.groupResize, p, event)) return;
         event.preventDefault();
+        clearGestureIntent();
         return;
       }
       if(surface && !component){
@@ -392,6 +416,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           sheet._selectedGroupId = null;
           setSelection([...next]);
           event.preventDefault();
+          clearGestureIntent();
           return;
         }
         if (group) {
@@ -399,15 +424,16 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
             sheet._selectedGroupId = group.id;
             setSelection(membersByGroupId.get(String(group.id))?.map(element => element.dataset.id) ?? [], group.id);
             event.preventDefault();
+            clearGestureIntent();
           }
           return;
         }
       }
-      if(component?.classList.contains("is-locked")) return;
+      if(isComponentEffectivelyLocked(component)) { clearGestureIntent(); return; }
       if(!component){gesture={type:"marquee",start:p,additive:mod,original:new Set(sheet._selectedIds),pointerId:event.pointerId};selectionBox.hidden=true;Object.assign(selectionBox.style,{left:`${p.x}px`,top:`${p.y}px`,width:"0px",height:"0px"});canvas.setPointerCapture(event.pointerId);event.preventDefault();return;}
       const id=component.dataset.id; let edge=edgeAt(component,event);
       if (sheet._selectedIds.size > 1 && sheet._selectedIds.has(id)) edge = null;
-      if(mod){const next=new Set(sheet._selectedIds);next.has(id)?next.delete(id):next.add(id);setSelection([...next]);return;}
+      if(mod){const next=new Set(sheet._selectedIds);next.has(id)?next.delete(id):next.add(id);setSelection([...next]);clearGestureIntent();return;}
       else {
         const groupId = component.dataset.groupId;
         const group = groupId ? (sheet._activeGroups ?? []).find(g => g.id === groupId) : null;
@@ -423,12 +449,13 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if (completeSelectedGroup) {
         if (beginGroupMove(selectedGroup, p, event)) return;
         event.preventDefault();
+        clearGestureIntent();
         return;
       }
       const selected = elements().filter(el =>
-        sheet._selectedIds.has(el.dataset.id) && !el.classList.contains("is-locked")
+        sheet._selectedIds.has(el.dataset.id) && !isComponentEffectivelyLocked(el)
       );
-      if (!selected.length) return;
+      if (!selected.length) { clearGestureIntent(); return; }
       const starts=selected.map(el=>({el,...rectOf(el)}));
       gesture={type:edge?"resize":"move",direction:edge,start:p,starts,original:new Set(sheet._selectedIds),target:component,pointerId:event.pointerId,historyCaptured:false,moved:false};
       canvas.setPointerCapture(event.pointerId);event.preventDefault();
@@ -714,13 +741,13 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         && selectedGroupMembers.every(el => sheet._selectedIds?.has(el.dataset.id));
 
       if (completeSelectedGroup) {
-        if (selectedGroup.locked || selectedGroupMembers.some(el => el.classList.contains("is-locked"))) return false;
+        if (selectedGroup.locked || hasLockedDescendantGroup(selectedGroup.id) || selectedGroupMembers.some(el => isComponentEffectivelyLocked(el))) return false;
         keyboardMoveGroup = selectedGroup;
         keyboardMoveElements = selectedGroupMembers;
       } else {
         keyboardMoveGroup = null;
         keyboardMoveElements = keyboardMoveAllElements.filter(el =>
-          sheet._selectedIds?.has(el.dataset.id) && !el.classList.contains("is-locked")
+          sheet._selectedIds?.has(el.dataset.id) && !isComponentEffectivelyLocked(el)
         );
       }
       if (!keyboardMoveElements.length) return false;
@@ -840,7 +867,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         if (!["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
         event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.();
         const group = groupsById.get(String(groupResizeHandle.dataset.groupId));
-        if (!group || group.locked) return;
+        if (!group || group.locked || hasLockedDescendantGroup(group.id)) return;
         let ancestorId = sheet._groupHierarchy?.parentById?.get(String(group.id)) ?? "";
         const visitedAncestors = new Set();
         while (ancestorId && !visitedAncestors.has(ancestorId)) {
@@ -849,7 +876,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           ancestorId = sheet._groupHierarchy?.parentById?.get(ancestorId) ?? "";
         }
         const members = membersByGroupId.get(String(group.id)) ?? [];
-        if (members.some(element => element.classList.contains("is-locked"))) return;
+        if (members.some(element => isComponentEffectivelyLocked(element))) return;
         const start = groupFrameRects.get(String(group.id)) ?? resolveGroupFrameRect(group, members.map(rectOf));
         if (!start) return;
         const direction = groupResizeHandle.dataset.groupResize;

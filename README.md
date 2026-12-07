@@ -1,12 +1,12 @@
 # NEXUS RPG
 
-**Versão 1.0.0.208 (candidata; recuperação do Canvas e painéis):** restaura a experiência de edição da ficha a partir da base funcional 1.0.0.192, reintegra os painéis independentes e o Inspector, e preserva as melhorias recentes de grupos, subgrupos, molduras e bloqueios. A CI passou em 118/118 arquivos de teste; a validação visual/funcional no Foundry VTT 14.360 ainda está pendente.
+**Versão 1.0.0.209 (candidata; estabilização dos grupos do Canvas):** corrige a persistência das molduras manuais, o respeito aos bloqueios herdados de subgrupos, a finalização de interações que não iniciam gestos e a seleção de grupos sem divisórias individuais entre componentes. A validação automatizada desta revisão está pendente; a confirmação visual/funcional deve ser feita no Foundry VTT 14.360.
 
 **Compatibilidade declarada:** Foundry VTT 14, build 360.
 
 **Instalação e atualização:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. O endereço aponta para a última versão publicada e é atualizado automaticamente após a confirmação do pacote correspondente.
 
-A recuperação da PR #206 passou pela suíte automatizada (118/118 arquivos de teste) e pela validação/empacotamento do pacote. O harness Playwright contém sete cenários para Canvas, painéis e isolamento entre fichas; a execução desses cenários contra um Foundry VTT 14.360 real ainda está pendente.
+A recuperação da PR #206 foi publicada como 1.0.0.208. A revisão 1.0.0.209 adiciona correções de persistência, bloqueios e seleção de grupos; sua CI e validação no Foundry VTT 14.360 ainda precisam ser concluídas.
 
 ## Visão geral
 

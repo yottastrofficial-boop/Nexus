@@ -1080,7 +1080,9 @@ assert.match(css, /nexus-library-saved-groups/);
 
 assert.match(actorLifecycle, /register\("preUpdateActor"/, "A atualização do retrato deve preservar a distinção entre Actor e Token");
 assert.match(sheetCode, /classList\.toggle\("is-selected", selected\)/, "A seleção deve aplicar diretamente o estado visual final");
-assert.match(sheetCode, /classList\.toggle\("is-group-inspecting", memberSelected \|\| \(selected && !!relatedGroup\)\)/, "A inspeção de grupos deve acompanhar o estado final da seleção");
+assert.match(sheetCode, /const inspectingMember = selected && !!relatedGroup && !resolvedGroup/, "A inspeção individual deve ser separada da seleção do grupo completo");
+assert.match(sheetCode, /classList\.toggle\("is-group-inspecting", inspectingMember\)/, "A inspeção de grupos deve acompanhar apenas o membro individual selecionado");
+assert.match(sheetCode, /classList\.toggle\("is-group-selected-member", memberSelected\)/, "A seleção completa deve preservar a superfície compartilhada sem bordas internas");
 assert.match(sheetCode, /const liveCanvas = sheet\.element\?\.querySelector\?\./, "Os atalhos devem consultar o Canvas atual");
 assert.match(sheetCode, /_setComponentTextStyle\(componentId, target, key, value\)/, "A formatação deve ser aplicada ao conteúdo e ao título");
 assert.match(template, /data-text-style-target="content"/, "A formatação deve permitir selecionar o conteúdo");

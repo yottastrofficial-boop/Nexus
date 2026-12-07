@@ -1,3 +1,13 @@
+## Revisão 1.0.0.209 — estabilização dos grupos do Canvas
+
+A revisão corrige problemas na persistência e interação de grupos e subgrupos sem alterar o modelo de dados salvo.
+
+- A gravação do Canvas passa a usar o mapa canônico de molduras: molduras manuais não são substituídas pelos limites dos componentes; grupos superiores automáticos continuam incluindo subgrupos manuais visíveis.
+- Grupos superiores não podem mover nem redimensionar descendentes bloqueados, inclusive por teclado.
+- A seleção de grupo completo preserva a superfície compartilhada e remove divisórias individuais entre seus componentes.
+- Cliques que não iniciam gestos limpam o estado temporário de interação; cliques secundários não iniciam arrastes.
+- CI e validação do pacote ainda precisam ser executadas; o teste funcional real permanece necessário no Foundry VTT 14.360.
+
 ## Revisão 1.0.0.208 — recuperação do Canvas e dos painéis
 
 A revisão recupera a ficha a partir do checkpoint funcional 1.0.0.192 e reconecta os painéis de edição à arquitetura atual.

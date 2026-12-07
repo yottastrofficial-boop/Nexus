@@ -1,3 +1,12 @@
+## 1.0.0.209 — Estabilização de grupos do Canvas
+
+- Corrige a persistência das molduras manuais: salvar o Canvas usa o mapa canônico de molduras, preservando dimensões manuais e incluindo molduras manuais de subgrupos nos limites de grupos superiores automáticos.
+- Impede mover ou redimensionar um grupo superior quando ele contém um subgrupo bloqueado, inclusive por teclado.
+- Limpa o estado temporário de gesto quando uma ação não inicia arraste; cliques secundários não iniciam gestos de movimento.
+- Distingue a seleção do grupo completo da seleção de um membro, preservando uma superfície visual contínua sem divisórias individuais entre os componentes do grupo.
+- Mantém o modelo persistido `parentGroupId` + `componentIds`, sem migração de dados ou alteração dos documentos dos personagens.
+- A validação automatizada desta revisão ainda está pendente. A validação visual/funcional manual desta versão ainda está pendente no Foundry VTT 14.360; o último checkpoint funcional confirmado permanece em 1.0.0.192.
+
 ## 1.0.0.208 — Recuperação do Canvas e dos painéis
 
 - Reconstrói a ficha a partir da base funcional 1.0.0.192, sem reverter indiscriminadamente os módulos atuais do sistema.
