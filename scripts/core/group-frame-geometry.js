@@ -1,3 +1,5 @@
+import { buildGroupHierarchy } from "./group-hierarchy.js";
+
 /**
  * Resolve a group's frame without changing the member geometry.
  *
@@ -37,4 +39,39 @@ export function setManualGroupFrame(group, rect) {
   group.boundsMode = "manual";
   [group.x, group.y, group.w, group.h] = values;
   return true;
+}
+/**
+ * Resolve every visible group frame from the bottom of the hierarchy upward.
+ * A parent includes a child's independent manual frame, not only its components.
+ */
+export function resolveGroupFrameMap(groups = [], componentRects = [], hierarchy = null) {
+  const tree = hierarchy ?? buildGroupHierarchy(
+    groups,
+    componentRects.map(rect => ({ id: rect.id }))
+  );
+  const rectsById = new Map(
+    componentRects
+      .filter(rect => rect?.id != null)
+      .map(rect => [String(rect.id), rect])
+  );
+  const frames = new Map();
+  const orderedGroups = [...groups].sort((a, b) =>
+    (tree.depthById.get(String(b.id)) ?? 0) - (tree.depthById.get(String(a.id)) ?? 0)
+  );
+
+  for (const group of orderedGroups) {
+    const id = String(group.id);
+    const members = (tree.descendants.get(id) ?? [])
+      .map(memberId => rectsById.get(String(memberId)))
+      .filter(Boolean);
+    if (!members.length) continue;
+
+    const childFrames = (tree.children.get(id) ?? [])
+      .map(childId => frames.get(String(childId)))
+      .filter(Boolean);
+    const frame = resolveGroupFrameRect(group, [...members, ...childFrames]);
+    if (frame) frames.set(id, frame);
+  }
+
+  return frames;
 }
