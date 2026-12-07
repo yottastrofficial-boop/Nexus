@@ -1,3 +1,15 @@
+## 1.0.0.207 — Grupos e subgrupos do Canvas
+
+- Unifica a resolução das molduras de grupos e subgrupos entre composição de layouts, renderização, alinhamento, arraste, redimensionamento e teclado.
+- Faz a moldura automática do grupo superior considerar as molduras manuais visíveis dos subgrupos; subgrupos ocultos não ampliam os limites visíveis.
+- Mantém as molduras manuais dos subgrupos sincronizadas ao mover o grupo superior, sem alterar a geometria interna dos componentes além do deslocamento correspondente.
+- Impede que componentes bloqueados sejam deslocados indiretamente por seleção múltipla; a regra é consistente entre mouse e teclado.
+- Preserva fundo, borda e raio personalizados dos componentes durante a seleção, que altera somente o contorno.
+- Atualiza a especificação do Canvas e os cenários do harness Playwright para grupos aninhados, molduras manuais, bloqueios, ocultação e persistência.
+- CI da PR #205: 109/109 arquivos de teste aprovados; validação automatizada do pacote e contratos de arquitetura aprovados na revisão.
+- A validação visual/funcional manual desta versão ainda está pendente no Foundry VTT 14.360; a validação Playwright real exige um mundo descartável.
+- Último checkpoint funcional confirmado: 1.0.0.192.
+
 ## 1.0.0.206 — Recuperação do Canvas e estabilização da navegação
 
 - Restaura a folha de estilos do Canvas a partir da base publicada 1.0.0.204, reaplicando apenas os ajustes visuais necessários para seleção, grupos e alças.
