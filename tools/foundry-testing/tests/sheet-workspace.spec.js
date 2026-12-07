@@ -237,6 +237,174 @@ test("Canvas: agrupar, mover com grid, duplicar, desagrupar, redimensionar e per
   }
 });
 
+test("Canvas: subgrupos manuais acompanham o grupo superior", async ({ page }) => {
+  await assertRuntime(page);
+  let actorId = null;
+  try {
+    const setup = await page.evaluate(async () => {
+      const actor = await Actor.create({ name: `NEXUS NESTED ${new Date().toISOString()}`, type: "player-character" });
+      if (!actor) throw new Error("Foundry não criou o Actor temporário.");
+      await actor.sheet.render({ force: true });
+      await actor.sheet._setMode("config");
+      if (actor.sheet._mode !== "config") throw new Error("A ficha não entrou no modo de Configuração.");
+
+      const firstId = await actor.sheet._addComponent("asset-text", { position: { x: 100, y: 120 } });
+      const secondId = await actor.sheet._addComponent("asset-text", { position: { x: 260, y: 120 } });
+      await actor.sheet._setSelection($(actor.sheet.element), [firstId, secondId]);
+      await actor.sheet._groupSelection($(actor.sheet.element));
+      const innerId = actor.sheet._selectedGroupId;
+
+      const thirdId = await actor.sheet._addComponent("asset-text", { position: { x: 430, y: 120 } });
+      const fourthId = await actor.sheet._addComponent("asset-text", { position: { x: 590, y: 120 } });
+      return { actorId: actor.id, ids: [firstId, secondId, thirdId, fourthId], firstId, innerId };
+    });
+    actorId = setup.actorId;
+
+    const sheet = page.locator("form.nexus-sheet").first();
+    const canvas = sheet.locator(".nexus-canvas");
+    const innerHandle = canvas.locator(`.nexus-group-resize-handle[data-group-id="${setup.innerId}"][data-group-resize="se"]`);
+    await expect(innerHandle).toBeVisible();
+    const innerHandleBox = await innerHandle.boundingBox();
+    await page.mouse.move(innerHandleBox.x + innerHandleBox.width / 2, innerHandleBox.y + innerHandleBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(innerHandleBox.x + innerHandleBox.width / 2 + 70, innerHandleBox.y + innerHandleBox.height / 2 + 45, { steps: 5 });
+    await page.mouse.up();
+
+    await page.waitForFunction(({ actorId, innerId }) => {
+      const group = game.actors.get(actorId).sheet._currentLayout.groups.find(item => item.id === innerId);
+      return group?.boundsMode === "manual" && group.w > 100 && group.h > 80;
+    }, setup, { timeout: 10_000 });
+
+    const outer = await page.evaluate(async ({ actorId, ids, innerId }) => {
+      const sheet = game.actors.get(actorId).sheet;
+      sheet._setSelection($(sheet.element), ids);
+      await sheet._groupSelection($(sheet.element));
+      const outerId = sheet._selectedGroupId;
+      const groups = sheet._currentLayout.groups;
+      return {
+        outerId,
+        innerParentId: groups.find(item => item.id === innerId)?.parentGroupId,
+        inner: groups.find(item => item.id === innerId),
+        outer: groups.find(item => item.id === outerId)
+      };
+    }, setup);
+    expect(outer.outerId).toBeTruthy();
+    expect(outer.innerParentId).toBe(outer.outerId);
+    expect(outer.outer.x).toBeLessThanOrEqual(outer.inner.x);
+    expect(outer.outer.y).toBeLessThanOrEqual(outer.inner.y);
+    expect(outer.outer.x + outer.outer.w).toBeGreaterThanOrEqual(outer.inner.x + outer.inner.w);
+    expect(outer.outer.y + outer.outer.h).toBeGreaterThanOrEqual(outer.inner.y + outer.inner.h);
+
+    const beforeMove = await page.evaluate(({ actorId, ids, innerId, outerId }) => {
+      const sheet = game.actors.get(actorId).sheet;
+      const components = sheet._currentLayout.components;
+      const groups = sheet._currentLayout.groups;
+      return {
+        components: ids.map(id => components.find(item => item.id === id)),
+        inner: groups.find(item => item.id === innerId),
+        outer: groups.find(item => item.id === outerId)
+      };
+    }, { ...setup, outerId: outer.outerId });
+
+    const first = canvas.locator(`.nexus-component[data-id="${setup.firstId}"]`);
+    const firstBox = await first.boundingBox();
+    await page.mouse.move(firstBox.x + firstBox.width / 2, firstBox.y + firstBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(firstBox.x + firstBox.width / 2 + 45, firstBox.y + firstBox.height / 2 + 25, { steps: 5 });
+    await page.mouse.up();
+
+    await page.waitForFunction(({ actorId, ids, oldX }) => {
+      const components = game.actors.get(actorId).sheet._currentLayout.components;
+      return ids.every(id => components.find(item => item.id === id)?.x > oldX);
+    }, { ...setup, oldX: beforeMove.components[0].x }, { timeout: 10_000 });
+
+    const afterMove = await page.evaluate(({ actorId, ids, innerId, outerId }) => {
+      const sheet = game.actors.get(actorId).sheet;
+      const components = sheet._currentLayout.components;
+      const groups = sheet._currentLayout.groups;
+      return {
+        components: ids.map(id => components.find(item => item.id === id)),
+        inner: groups.find(item => item.id === innerId),
+        outer: groups.find(item => item.id === outerId)
+      };
+    }, { ...setup, outerId: outer.outerId });
+
+    const deltaX = afterMove.components[0].x - beforeMove.components[0].x;
+    const deltaY = afterMove.components[0].y - beforeMove.components[0].y;
+    expect(deltaX).toBeGreaterThan(0);
+    expect(deltaY).toBeGreaterThan(0);
+    for (let index = 1; index < setup.ids.length; index++) {
+      expect(afterMove.components[index].x - beforeMove.components[index].x).toBe(deltaX);
+      expect(afterMove.components[index].y - beforeMove.components[index].y).toBe(deltaY);
+    }
+    expect(afterMove.inner.x - beforeMove.inner.x).toBe(deltaX);
+    expect(afterMove.inner.y - beforeMove.inner.y).toBe(deltaY);
+    expect(afterMove.inner.w).toBe(beforeMove.inner.w);
+    expect(afterMove.inner.h).toBe(beforeMove.inner.h);
+    expect(afterMove.outer.x - beforeMove.outer.x).toBe(deltaX);
+    expect(afterMove.outer.y - beforeMove.outer.y).toBe(deltaY);
+
+    await canvas.focus();
+    await page.keyboard.press("ArrowRight");
+    await page.waitForFunction(({ actorId, ids, oldX }) => {
+      const components = game.actors.get(actorId).sheet._currentLayout.components;
+      return ids.every(id => components.find(item => item.id === id)?.x > oldX);
+    }, { ...setup, oldX: afterMove.components[0].x }, { timeout: 10_000 });
+
+    const afterKeyboard = await page.evaluate(({ actorId, ids, innerId, outerId }) => {
+      const sheet = game.actors.get(actorId).sheet;
+      const components = sheet._currentLayout.components;
+      const groups = sheet._currentLayout.groups;
+      return {
+        components: ids.map(id => components.find(item => item.id === id)),
+        inner: groups.find(item => item.id === innerId),
+        outer: groups.find(item => item.id === outerId)
+      };
+    }, { ...setup, outerId: outer.outerId });
+    const keyboardDeltaX = afterKeyboard.components[0].x - afterMove.components[0].x;
+    const keyboardDeltaY = afterKeyboard.components[0].y - afterMove.components[0].y;
+    expect(keyboardDeltaX).toBeGreaterThan(0);
+    for (let index = 1; index < setup.ids.length; index++) {
+      expect(afterKeyboard.components[index].x - afterMove.components[index].x).toBe(keyboardDeltaX);
+      expect(afterKeyboard.components[index].y - afterMove.components[index].y).toBe(keyboardDeltaY);
+    }
+    expect(afterKeyboard.inner.x - afterMove.inner.x).toBe(keyboardDeltaX);
+    expect(afterKeyboard.inner.y - afterMove.inner.y).toBe(keyboardDeltaY);
+    expect(afterKeyboard.outer.x - afterMove.outer.x).toBe(keyboardDeltaX);
+    expect(afterKeyboard.outer.y - afterMove.outer.y).toBe(keyboardDeltaY);
+
+    await page.evaluate(async id => {
+      const actor = game.actors.get(id);
+      if (actor?.sheet?.rendered) await actor.sheet.close();
+      await actor?.sheet?.render({ force: true });
+      await actor?.sheet?._setMode("config");
+    }, actorId);
+    const persisted = await page.evaluate(({ actorId, ids, innerId, outerId }) => {
+      const sheet = game.actors.get(actorId).sheet;
+      const groups = sheet._currentLayout.groups;
+      return {
+        components: ids.map(id => sheet._currentLayout.components.find(item => item.id === id)),
+        inner: groups.find(item => item.id === innerId),
+        outer: groups.find(item => item.id === outerId)
+      };
+    }, { ...setup, outerId: outer.outerId });
+    expect(persisted.inner.parentGroupId).toBe(outer.outerId);
+    expect(persisted.inner.boundsMode).toBe("manual");
+    expect(persisted.inner.x).toBe(afterKeyboard.inner.x);
+    expect(persisted.inner.y).toBe(afterKeyboard.inner.y);
+    for (let index = 0; index < setup.ids.length; index++) {
+      expect(persisted.components[index].x).toBe(afterKeyboard.components[index].x);
+      expect(persisted.components[index].y).toBe(afterKeyboard.components[index].y);
+    }
+  } finally {
+    if (actorId) await page.evaluate(async id => {
+      const actor = game.actors.get(id);
+      if (actor?.sheet?.rendered) await actor.sheet.close();
+      if (actor) await actor.delete();
+    }, actorId);
+  }
+});
+
 test("Canvas: bloqueios impedem o movimento indireto", async ({ page }) => {
   await assertRuntime(page);
   let actorId = null;
