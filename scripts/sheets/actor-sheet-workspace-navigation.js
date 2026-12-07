@@ -1,3 +1,5 @@
+import { applyScopedTheme } from "../core/theme.js";
+
 const getRoot = html => html?.[0] ?? html;
 
 export function activateActorSheetWorkspaceNavigation(sheet, html) {
@@ -18,6 +20,7 @@ export function activateActorSheetWorkspaceNavigation(sheet, html) {
   const portal = document.createElement("div");
   portal.className = "nexus-sheet-navigation-portal";
   portal.dataset.nexusSheetNavigation = key;
+  applyScopedTheme(portal, sheet._currentLayout ?? {});
   const left = document.createElement("nav");
   left.className = "nexus-sheet-rail nexus-sheet-rail-left";
   left.setAttribute("aria-label", "Ferramentas da ficha");
