@@ -1,11 +1,11 @@
-## NEXUS 1.0.0.206 — Recuperação do Canvas
+## NEXUS 1.0.0.207 — Grupos e subgrupos do Canvas
 
-- Recupera a base visual da 1.0.0.204 sem reconstruir o editor.
-- Reposiciona os trilhos laterais em portal fixo no viewport, fora da área desenhável.
-- Corrige a limpeza dos listeners da navegação e do estado de seleção.
-- Preserva componentes, grupos hierárquicos, subgrupos, layouts, molduras independentes e dados persistidos.
-- Mantém seleção por contorno e superfícies de grupo sem divisórias internas.
-- CI e empacotamento aprovados; validação visual/funcional manual no Foundry VTT 14.360 permanece pendente.
+- Unifica o cálculo das molduras na composição de layouts, renderização, alinhamento, arraste, redimensionamento e teclado.
+- A moldura automática de um grupo superior considera as molduras manuais visíveis dos subgrupos; subgrupos ocultos não ampliam seus limites.
+- Mover um grupo superior desloca os descendentes e mantém sincronizadas as molduras manuais dos subgrupos.
+- Bloqueios são respeitados por mouse, teclado e seleção múltipla; membros bloqueados não são deslocados indiretamente.
+- A seleção preserva os estilos individuais dos componentes, alterando somente o contorno.
+- CI da PR #205: 109/109 arquivos de teste aprovados. A validação Playwright em uma instância real do Foundry VTT 14.360 permanece pendente.
 - Último checkpoint funcional confirmado: 1.0.0.192.
 
 ## NEXUS 1.0.0.205 — Trilhos laterais, seleção e superfícies de grupos
