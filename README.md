@@ -1,12 +1,12 @@
 # NEXUS RPG
 
-**Versão 1.0.0.207 (grupos e subgrupos do Canvas):** unifica a geometria de molduras aninhadas, preserva molduras manuais dos subgrupos e corrige o tratamento de componentes bloqueados em movimentos por mouse, teclado e seleção múltipla. A validação visual/funcional manual no Foundry VTT 14.360 ainda está pendente.
+**Versão candidata 1.0.0.208 (recuperação do Canvas e painéis):** restaura a experiência de edição da ficha a partir da base funcional 1.0.0.192, reintegra os painéis independentes e o Inspector, e preserva as melhorias recentes de grupos, subgrupos, molduras e bloqueios. A CI passou em 118/118 arquivos de teste; a validação visual/funcional no Foundry VTT 14.360 ainda está pendente.
 
 **Compatibilidade declarada:** Foundry VTT 14, build 360.
 
 **Instalação e atualização:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. O endereço aponta para a última versão publicada e é atualizado automaticamente após a confirmação do pacote correspondente.
 
-A integração da PR #205 passou pela suíte automatizada da revisão (109/109 arquivos de teste). A publicação da 1.0.0.207 será concluída pelo workflow oficial após a sincronização desta documentação; a validação visual/funcional manual no Foundry VTT 14.360 permanece pendente.
+A recuperação da PR #206 passou pela suíte automatizada (118/118 arquivos de teste) e pela validação/empacotamento do pacote. O harness Playwright contém sete cenários para Canvas, painéis e isolamento entre fichas; a execução desses cenários contra um Foundry VTT 14.360 real ainda está pendente.
 
 ## Visão geral
 
@@ -135,9 +135,9 @@ Os pacotes são JSON versionado e preservam configurações e referências inter
 
 ## Estado e validação
 
-A versão preparada do pacote é **1.0.0.195**. `system.json` e `manifest.json` apontam para a mesma versão e para o asset `nexus.zip`, que será confirmado pelo workflow de publicação.
+A candidata do pacote é **1.0.0.208**. O manifesto estável permanece em **1.0.0.192** até que a nova Release `nexus.zip` seja publicada e confirmada; o workflow oficial sincroniza `manifest.json` somente depois dessa confirmação.
 
-A versão 1.0.0.195 está preparada para publicação e validação prática no Foundry VTT 14.360. A validação visual/funcional manual desta versão ainda está pendente; o último checkpoint funcional confirmado permanece em **1.0.0.192**, conforme a [política de estabilidade](docs/RELEASE_STABILITY_POLICY.md).
+A versão 1.0.0.208 recupera a ficha e os painéis, mas ainda exige validação visual/funcional no Foundry VTT 14.360. O último checkpoint funcional confirmado permanece em **1.0.0.192**, conforme a [política de estabilidade](docs/RELEASE_STABILITY_POLICY.md).
 
 Antes de uma release ser considerada estável, validar instalação limpa e atualização, criação/abertura/edição de Actors, persistência, múltiplas janelas, tokens, Biblioteca, grupos, Lógica, Mídia e migrações aplicáveis. Registrar ambiente, resultados e erros encontrados.
 
