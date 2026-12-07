@@ -5630,3 +5630,22 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 .nexus-canvas .nexus-group-surface.nexus-group-touching-right { border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; }
 .nexus-canvas .nexus-group-surface.nexus-group-touching-bottom { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }
 .nexus-canvas .nexus-group-surface.nexus-group-touching-left { border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important; }
+
+
+/* Compatibilidade do tema claro: os valores permanecem ligados aos tokens ativos. */
+.nexus-canvas[data-theme="light"] .nexus-component {
+  color: var(--nexus-panel-text, #243247) !important;
+}
+.nexus-canvas[data-theme="light"] .nexus-component-label,
+.nexus-canvas[data-theme="light"] .nexus-sheet-element small {
+  color: var(--nexus-panel-muted, #52657a) !important;
+}
+.nexus-canvas[data-theme="light"] .nexus-group-surface {
+  color: var(--nexus-panel-text, #243247);
+}
+.nexus-canvas[data-theme="light"] .nexus-component input,
+.nexus-canvas[data-theme="light"] .nexus-sheet-element input {
+  color: var(--nexus-panel-text, #243247) !important;
+  background: var(--nexus-panel-input, #f5f7fa) !important;
+  border-color: var(--nexus-panel-border, #aab8c8) !important;
+}
