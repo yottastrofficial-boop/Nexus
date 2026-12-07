@@ -29,10 +29,12 @@ assert.match(template, /data-layout-add/,
   "The add-layout action remains available in configuration mode.");
 assert.match(navigation, /right\.className = "nexus-sheet-rail nexus-sheet-rail-right"/,
   "The layout rail is rendered as an independent floating rail.");
-assert.match(navigation, /app\.append\(portal\)/,
-  "The floating controls must be mounted inside their owning Foundry application.");
-assert.doesNotMatch(navigation, /document\.body\.append\(portal\)/,
-  "A body-level portal can be hidden below ApplicationV2 top-layer windows.");
+assert.match(navigation, /document\.body\.append\(portal\)/,
+  "The floating controls use the viewport-level portal from the earlier visible rail implementation.");
+assert.doesNotMatch(navigation, /app\.append\(portal\)/,
+  "The portal must not be clipped by the application content box.");
+assert.match(navigation, /position: "fixed"/,
+  "The rails must be positioned against the viewport beside the sheet.");
 assert.match(navigation, /right\.append\(\.\.\.layoutNodes\)/,
   "Layout buttons are moved into the visible portal rail.");
 assert.match(navigation, /movedNodePositions[\s\S]*?nextSibling: node\.nextSibling/,
@@ -41,8 +43,8 @@ assert.match(navigation, /restoreWorkspaceNavigationNodes\(movedNodePositions\)/
   "Navigation cleanup restores source nodes before removing the portal.");
 assert.match(styles, /\.nexus-sheet-rail-right\s*\{\s*width:64px;/,
   "The floating layout rail has explicit visible geometry.");
-assert.match(styles, /\.nexus-sheet-navigation-portal\s*\{[\s\S]*?position:absolute;[\s\S]*?pointer-events:none;/,
-  "The portal is positioned within its owning application and does not block the rest of the Foundry interface.");
+assert.match(styles, /\.nexus-sheet-navigation-portal\s*\{[\s\S]*?position:fixed;[\s\S]*?pointer-events:none;/,
+  "The portal uses fixed viewport positioning and does not block the rest of the Foundry interface.");
 assert.match(styles, /\.nexus-sheet-rail\s*\{[\s\S]*?display:flex;/,
   "Floating rails explicitly use a visible flex layout.");
 
