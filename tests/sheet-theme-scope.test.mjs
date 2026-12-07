@@ -195,3 +195,14 @@ console.log("NEXUS sheet theme scope: OK");
     "88%,var(--nexus-accent-color,#a9c9ef) 12%"
   ]) assert.ok(css.includes(needle), `Token de seleção ausente: ${needle}`);
 }
+
+
+/* --- rendered cards consume the shared semantic theme tokens ---------------- */
+{
+  const css = readFileSync(new URL("../styles/nexus-design-system.css", import.meta.url), "utf8");
+  assert.match(css, /nexus-component-card-bg/);
+  assert.match(css, /background:var\(--nexus-component-bg,var\(--nexus-component-card-bg/);
+  assert.match(css, /nexus-component-heading-bg/);
+  assert.match(css, /nexus-component-heading-border/);
+  assert.match(css, /var\(--nexus-component-bg,var\(--nexus-component-card-hover/);
+}
