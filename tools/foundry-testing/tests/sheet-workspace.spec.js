@@ -527,6 +527,57 @@ test("Canvas: bloqueios impedem o movimento indireto", async ({ page }) => {
     }, setup);
     expect(afterMultiKey.locked).toEqual(before.locked);
     expect(afterMultiKey.movable.x).toBeGreaterThan(beforeKeyboardMove);
+
+    await page.evaluate(async ({ actorId, lockedId, movableId, groupId }) => {
+      const sheet = game.actors.get(actorId).sheet;
+      await sheet._toggleLayerState("group", groupId, "locked");
+      sheet._setSelection($(sheet.element), [lockedId, movableId], { groupId });
+    }, setup);
+    await expect(locked).toHaveClass(/is-locked/);
+    await expect(movable).toHaveClass(/is-locked/);
+
+    await page.evaluate(async ({ actorId, groupId }) => {
+      await game.actors.get(actorId).sheet._toggleLayerState("group", groupId, "hidden");
+    }, setup);
+    await expect(locked).toBeHidden();
+    await expect(movable).toBeHidden();
+
+    await page.evaluate(async ({ actorId, lockedId, movableId, groupId }) => {
+      const sheet = game.actors.get(actorId).sheet;
+      await sheet._toggleLayerState("group", groupId, "hidden");
+      sheet._setSelection($(sheet.element), [lockedId, movableId], { groupId });
+    }, setup);
+    await expect(locked).toBeVisible();
+    await expect(movable).toBeVisible();
+    await expect(locked).toHaveClass(/is-locked/);
+    await expect(movable).toHaveClass(/is-locked/);
+
+    const beforeLockedGroup = await page.evaluate(({ actorId, lockedId, movableId }) => {
+      const components = game.actors.get(actorId).sheet._currentLayout.components;
+      return {
+        locked: components.find(item => item.id === lockedId),
+        movable: components.find(item => item.id === movableId)
+      };
+    }, setup);
+    const lockedGroupBox = await movable.boundingBox();
+    await page.mouse.move(lockedGroupBox.x + lockedGroupBox.width / 2, lockedGroupBox.y + lockedGroupBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(lockedGroupBox.x + lockedGroupBox.width / 2 + 40, lockedGroupBox.y + lockedGroupBox.height / 2 + 20, { steps: 5 });
+    await page.mouse.up();
+    await canvas.focus();
+    await page.keyboard.press("ArrowRight");
+
+    const afterLockedGroup = await page.evaluate(({ actorId, lockedId, movableId }) => {
+      const components = game.actors.get(actorId).sheet._currentLayout.components;
+      return {
+        locked: components.find(item => item.id === lockedId),
+        movable: components.find(item => item.id === movableId)
+      };
+    }, setup);
+    expect(afterLockedGroup.locked.x).toBe(beforeLockedGroup.locked.x);
+    expect(afterLockedGroup.locked.y).toBe(beforeLockedGroup.locked.y);
+    expect(afterLockedGroup.movable.x).toBe(beforeLockedGroup.movable.x);
+    expect(afterLockedGroup.movable.y).toBe(beforeLockedGroup.movable.y);
   } finally {
     if (actorId) await page.evaluate(async id => {
       const actor = game.actors.get(id);
