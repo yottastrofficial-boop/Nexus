@@ -108,14 +108,15 @@ test("Canvas: agrupar, mover com grid, duplicar, desagrupar, redimensionar e per
       return first && second && first.x !== before.first.x && second.x !== before.second.x;
     }, { ...setup, before: beforeMove }, { timeout: 10_000 });
 
-    const afterMove = await page.evaluate(({ actorId, firstId, secondId }) => {
-      const components = game.actors.get(actorId).sheet._currentLayout.components;
+    const afterMove = await page.evaluate(({ actorId, firstId, secondId, groupId }) => {
+      const sheet = game.actors.get(actorId).sheet;
+      const components = sheet._currentLayout.components;
       return {
         first: components.find(component => component.id === firstId),
         second: components.find(component => component.id === secondId),
-        group: sheet._currentLayout.groups.find(group => group.id === sheet._selectedGroupId)
+        group: sheet._currentLayout.groups.find(group => group.id === groupId)
       };
-    }, setup);
+    }, { ...setup, groupId: setup.groupId });
     const deltaX = afterMove.first.x - beforeMove.first.x;
     const deltaY = afterMove.first.y - beforeMove.first.y;
     expect(deltaX).toBe(afterMove.second.x - beforeMove.second.x);
