@@ -12,7 +12,7 @@ assert.match(groupMove, /pointerId: event\.pointerId/, "Group drag must bind the
 assert.match(groupMove, /canvas\.setPointerCapture\(event\.pointerId\)/, "Group drag must retain pointer capture");
 
 const surfaceStart = source.indexOf('if(surface && !component){');
-const surfaceEnd = source.indexOf('if(component?.classList.contains("is-locked"))', surfaceStart);
+const surfaceEnd = source.indexOf('if(isComponentEffectivelyLocked(component))', surfaceStart);
 assert.ok(surfaceStart >= 0 && surfaceEnd > surfaceStart, "Group surface pointer branch must exist");
 const surfaceBranch = source.slice(surfaceStart, surfaceEnd);
 assert.match(surfaceBranch, /beginGroupMove\(group, p, event\)/,
@@ -27,16 +27,16 @@ assert.match(componentBranch, /selectedGroupMembers[\s\S]*?beginGroupMove\(selec
 
 assert.match(componentBranch, /const completeSelectedGroup[\s\S]*?if \(completeSelectedGroup\)[\s\S]*?beginGroupMove\(selectedGroup, p, event\)[\s\S]*?event\.preventDefault\(\);\s*clearGestureIntent\(\);\s*return;/,
   "A selected group that cannot move must not fall back to moving only the clicked member");
-assert.match(componentBranch, /!el\.classList\.contains\("is-locked"\)/,
+assert.match(componentBranch, /!isComponentEffectivelyLocked\(el\)/,
   "Locked components must be excluded from ordinary multi-selection movement");
 
 const keyboardStart = source.indexOf("const beginKeyboardMove =");
 const keyboardEnd = source.indexOf("const applyKeyboardMoveFrame", keyboardStart);
 assert.ok(keyboardStart >= 0 && keyboardEnd > keyboardStart, "Keyboard movement handler must exist");
 const keyboardMove = source.slice(keyboardStart, keyboardEnd);
-assert.match(keyboardMove, /selectedGroupMembers\.some\(el => el\.classList\.contains\("is-locked"\)\)/,
+assert.match(keyboardMove, /selectedGroupMembers\.some\(el => isComponentEffectivelyLocked\(el\)\)/,
   "A selected group containing a locked member must not move by keyboard");
-assert.match(keyboardMove, /!el\.classList\.contains\("is-locked"\)/,
+assert.match(keyboardMove, /!isComponentEffectivelyLocked\(el\)/,
   "Locked components must be excluded from ordinary keyboard multi-selection movement");
 assert.match(source, /if \(!beginKeyboardMove\(\)\) return;/,
   "Rejected keyboard movement must not enqueue a pending gesture");
@@ -69,12 +69,21 @@ assert.ok(pointerDownStart >= 0 && pointerDownEnd > pointerDownStart, "Canvas po
 const pointerDown = source.slice(pointerDownStart, pointerDownEnd);
 assert.match(pointerDown, /if \(event\.button !== 0\) \{ clearGestureIntent\(\); return; \}/,
   "Right and middle clicks must not start drag gestures");
-assert.match(pointerDown, /if\(component\?\.classList\.contains\("is-locked"\)\) \{ clearGestureIntent\(\); return; \}/,
+assert.match(pointerDown, /if\(isComponentEffectivelyLocked\(component\)\) \{ clearGestureIntent\(\); return; \}/,
   "Clicking a locked component must not leave the Canvas in an active gesture state");
 assert.match(pointerDown, /setSelection\(\[\.\.\.next\]\);clearGestureIntent\(\);return;/,
   "Modifier-based selection must finish without leaving gesture intent active");
 assert.match(pointerDown, /if \(!selected\.length\) \{ clearGestureIntent\(\); return; \}/,
   "An empty move selection must not leave a stale gesture state");
+
+assert.match(source, /const isComponentEffectivelyLocked = element => \{[\s\S]*?isGroupEffectivelyLocked\(ownerId, sheet\._groupHierarchy\)/,
+  "Components must inherit the lock state of their owning and ancestor groups");
+assert.match(source, /if \(!element\) return false;/,
+  "Empty Canvas pointerdowns must remain eligible for marquee selection");
+assert.match(groupMove, /groupMembers\.some\(element => isComponentEffectivelyLocked\(element\)\)/,
+  "A group cannot move indirectly when any descendant component inherits a group lock");
+assert.match(groupResize, /members\.some\(element => isComponentEffectivelyLocked\(element\)\)/,
+  "A group cannot resize indirectly when any descendant component inherits a group lock");
 
 assert.match(source, /const hasLockedDescendantGroup = groupId =>/,
   "Group operations must inspect nested groups for inherited lock restrictions");
