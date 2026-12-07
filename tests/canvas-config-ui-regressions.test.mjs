@@ -27,3 +27,10 @@ assert.match(styles.slice(selectedRule, selectedRule + 650), /outline: none !imp
 assert.match(styles.slice(selectedRule, selectedRule + 650), /box-shadow: none !important/);
 assert.match(styles.slice(selectedRule, selectedRule + 650), /border: 1px solid var\(--nexus-highlight-color/);
 console.log("Canvas configuration, rails, context-menu and card-appearance regressions passed.");
+
+assert.match(navigation, /data-canvas-group-action/);
+assert.match(navigation, /sheet\._groupSelection\(root\)/);
+assert.match(navigation, /sheet\._ungroupSelection\(root\)/);
+assert.match(navigation, /nexus:selection-change/);
+assert.match(styles, /Seleção do Canvas: destaque apenas estrutural/);
+assert.match(styles, /\.nexus-canvas \.nexus-component\.is-group-inspecting[\s\S]*?background: var\(--nexus-component-bg, transparent\) !important/);
