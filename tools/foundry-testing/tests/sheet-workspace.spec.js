@@ -253,10 +253,11 @@ test("Canvas: subgrupos manuais acompanham o grupo superior", async ({ page }) =
       await actor.sheet._setSelection($(actor.sheet.element), [firstId, secondId]);
       await actor.sheet._groupSelection($(actor.sheet.element));
       const innerId = actor.sheet._selectedGroupId;
+      const innerBefore = actor.sheet._currentLayout.groups.find(item => item.id === innerId);
 
       const thirdId = await actor.sheet._addComponent("asset-text", { position: { x: 430, y: 120 } });
       const fourthId = await actor.sheet._addComponent("asset-text", { position: { x: 590, y: 120 } });
-      return { actorId: actor.id, ids: [firstId, secondId, thirdId, fourthId], firstId, innerId };
+      return { actorId: actor.id, ids: [firstId, secondId, thirdId, fourthId], firstId, innerId, innerBefore };
     });
     actorId = setup.actorId;
 
@@ -270,9 +271,11 @@ test("Canvas: subgrupos manuais acompanham o grupo superior", async ({ page }) =
     await page.mouse.move(innerHandleBox.x + innerHandleBox.width / 2 + 70, innerHandleBox.y + innerHandleBox.height / 2 + 45, { steps: 5 });
     await page.mouse.up();
 
-    await page.waitForFunction(({ actorId, innerId }) => {
+    await page.waitForFunction(({ actorId, innerId, innerBefore }) => {
       const group = game.actors.get(actorId).sheet._currentLayout.groups.find(item => item.id === innerId);
-      return group?.boundsMode === "manual" && group.w > 100 && group.h > 80;
+      return group?.boundsMode === "manual"
+        && group.w > innerBefore.w + 30
+        && group.h > innerBefore.h + 20;
     }, setup, { timeout: 10_000 });
 
     const outer = await page.evaluate(async ({ actorId, ids, innerId }) => {
