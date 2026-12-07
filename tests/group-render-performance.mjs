@@ -25,7 +25,8 @@ assert.doesNotMatch(renderer, /let depth = 0, cursor = hierarchy\.parentById/,
 assert.match(renderer,/owner\.backgroundColor\?\?sheet\._currentLayout\?\.cardColor/);
 assert.match(renderer,/group\.borderColor\?\?"#52647b"/);
 assert.match(renderer,/isGroupEffectivelyLocked/);
-assert.match(renderer,/nexus-group-resize-handle/);\nassert.match(renderer,/resolveGroupFrameMap/);
+assert.match(renderer,/nexus-group-resize-handle/);
+assert.match(renderer,/resolveGroupFrameMap/);
 assert.match(renderer,/return \{rendered:surfaces\.size,groups,hierarchy,membersByGroupId,surfaces,resizeHandlesById,frameRects\}/);
 assert.doesNotMatch(renderer,/aria-hidden/);
 const interactions=await readFile(new URL("../scripts/sheets/canvas-interactions.js",import.meta.url),"utf8");
