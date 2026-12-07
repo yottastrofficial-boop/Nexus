@@ -885,10 +885,21 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     listen(window,"blur", keyboardMoveBlur);
     const activateInteraction = () => { sheet._nexusInteractionActive = true; };
     const deactivateInteraction = event => {
+      const pickerId = "nexus-property-picker-" + String(sheet.id).replace(/[^a-zA-Z0-9_-]/g, "");
+      const propertyPicker = document.getElementById(pickerId);
+      const pickerInput = propertyPicker?._nexusOwnerInput;
+      const insidePropertyPicker = !!propertyPicker?.contains(event.target);
+      const insidePickerInput = pickerInput === event.target;
+      if (propertyPicker && !insidePropertyPicker && !insidePickerInput) {
+        propertyPicker.hidden = true;
+        propertyPicker.dataset.categoryPath = "";
+        propertyPicker._nexusOwnerInput = null;
+        propertyPicker._nexusOwnerInspector = null;
+      }
       const insidePanel = sheet.element?.querySelector(".nexus-appearance-drawer")?.contains(event.target) === true || isTargetInsideSheetFloatingUI(sheet, event.target);
       const insideCanvas = canvas.contains(event.target);
       sheet._nexusCanvasKeyboardFocus = insideCanvas;
-      if (root.contains(event.target) || insidePanel) { sheet._nexusInteractionActive = true; return; }
+      if (root.contains(event.target) || insidePanel || insidePropertyPicker || insidePickerInput) { sheet._nexusInteractionActive = true; return; }
       if (isCanvasInteractionOwnedTarget(event.target, { root, ownerId: interactionOwnerId })) { sheet._nexusInteractionActive = false; return; }
       sheet._nexusInteractionActive = false;
       sheet._setSelection?.($(sheet.element ?? root), []);
