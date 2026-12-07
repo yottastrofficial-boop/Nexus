@@ -204,3 +204,43 @@ Executar em Foundry VTT 14 build 360, com a janela em tamanho normal e reduzido.
 - Abrir um Custom Card vazio e outro preenchido: confirmar o placeholder somente em modo de edição, rótulo opcional e conteúdo.
 - Conferir que somente o painel flutuante esquerdo perdeu blur/fundo glass; o painel direito deve permanecer inalterado.
 - Repetir a validação com zoom/escala do Canvas e com diferentes tamanhos de layout.
+
+## Recuperação do Canvas e dos painéis — PR #206 — candidata 1.0.0.207
+
+Executar em Foundry VTT 14 build 360, em mundo descartável e com sessão GM. Esta etapa recupera a ficha a partir da referência funcional 1.0.0.192 e reintegra o editor do Canvas à arquitetura atual. A versão do pacote, por si só, não representa aprovação funcional.
+
+### Preparação
+
+- [ ] Confirmar `game.system.id === "nexus"`, versão carregada `1.0.0.207`, Foundry 14.360 e usuário GM.
+- [ ] Registrar os diagnósticos iniciais e erros existentes no console.
+- [ ] Criar apenas Actors temporários identificados com prefixo `TESTE CANVAS`.
+- [ ] Executar o Testing Bridge conforme `tools/foundry-testing/README.md`, com `FOUNDRY_TEST_WORLD_ID` apontando para o mundo descartável.
+
+### Canvas e grupos
+
+- [ ] Alternar Padrão, Configuração e Aparência; confirmar que o modo Aparência ativa os listeners de edição do Canvas nesta implementação.
+- [ ] Criar dois componentes, agrupá-los, mover a seleção com snapping e confirmar que a posição persistiu.
+- [ ] Redimensionar a moldura do grupo; confirmar que os componentes internos mantêm posição e dimensões.
+- [ ] Duplicar o grupo, verificar IDs novos e desagrupar somente o original.
+- [ ] Criar subgrupo com moldura manual e grupo superior; mover o grupo superior por mouse e teclado e confirmar que as molduras manuais e os descendentes acompanham o movimento.
+- [ ] Bloquear componentes e grupos; confirmar que bloqueios locais e herdados impedem movimentos diretos e indiretos, inclusive por seleção múltipla e teclado.
+- [ ] Arrastar componentes da paleta para o Canvas; confirmar posição, dimensões, snapping e ausência de sobreposição com a prévia da Biblioteca.
+- [ ] Fechar e reabrir a ficha; confirmar persistência do layout, da hierarquia e das molduras manuais.
+
+### Painéis, Inspector e Comportamento
+
+- [ ] Abrir Propriedades, Camadas, Comportamento, Aparência, Configurações e Propriedades personalizadas; confirmar seis janelas independentes, sem duplicação.
+- [ ] Conferir dimensões de 400 × 600 px e que a Biblioteca Universal continua sendo uma aplicação separada.
+- [ ] Selecionar componente individual, grupo unitário, grupo vazio e multisseleção; confirmar que o Inspector apresenta o contexto correto.
+- [ ] Recolher/expandir grupos aninhados na árvore de Camadas; confirmar seleção, foco, visibilidade, bloqueio e ordenação.
+- [ ] Criar um Fluxo com gatilho, condição e ação; renomear, duplicar e remover elementos; fechar e reabrir a ficha e confirmar persistência.
+- [ ] Abrir duas fichas simultaneamente; confirmar isolamento de seleção, painéis, foco e fechamento.
+
+### Encerramento e critérios
+
+- [ ] Confirmar ausência de erros novos no console e de gravações inesperadas em Actors ou layouts.
+- [ ] Remover todos os Actors temporários e fechar as janelas abertas.
+- [ ] Registrar versão, ambiente, resultado de cada caso e capturas das divergências.
+
+**Gate:** a CI aprovada (118/118 arquivos de teste) valida a suíte automatizada e o empacotamento. Ela não executa o Testing Bridge nem substitui a validação visual/funcional no Foundry real. Manter a PR #206 em rascunho até concluir este roteiro.
+
