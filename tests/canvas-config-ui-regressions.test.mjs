@@ -39,7 +39,10 @@ assert.match(navigation, /sheet\._groupSelection\(root\)/);
 assert.match(navigation, /sheet\._ungroupSelection\(root\)/);
 assert.match(navigation, /nexus:selection-change/);
 assert.match(styles, /Seleção do Canvas: destaque apenas estrutural/);
-assert.match(styles, /\.nexus-canvas \.nexus-component\.is-group-inspecting[\s\S]*?background: var\(--nexus-component-bg, transparent\) !important/);
+assert.match(styles, /\.nexus-canvas \.nexus-component\.is-group-inspecting[\s\S]*?border: 0 !important/);
+assert.match(styles, /\.nexus-canvas \.nexus-component\.is-group-member[\s\S]*?border: 0 !important/);
+assert.match(styles, /\.nexus-canvas \.nexus-group-surface\.is-selected[\s\S]*?box-shadow: none !important/);
 
 assert.match(styles, /\.nexus-canvas \.nexus-component\.nexus-component-corner-square-tl/);
 assert.match(styles, /\.nexus-canvas \.nexus-group-surface\.nexus-group-corner-square-bl/);
+assert.match(styles, /\.nexus-canvas \.nexus-group-surface\.nexus-group-touching-top/);
