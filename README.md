@@ -6,7 +6,7 @@
 
 **Instalação e atualização:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. O endereço aponta para a última versão publicada e é atualizado automaticamente após a confirmação do pacote correspondente.
 
-A CI cobre sintaxe, regressões, contratos automatizados e integridade do pacote. A versão 1.0.0.205 está integrada à main; a publicação depende da aprovação do workflow e da confirmação do pacote. A validação manual no Foundry VTT 14.360 ainda está pendente. O último checkpoint funcional confirmado permanece em 1.0.0.192.
+CI Validate NEXUS e Validate and Release aprovadas; pacote `nexus.zip` da 1.0.0.205 construído, verificado e publicado na Release oficial. O manifesto estável foi sincronizado após a confirmação do asset. A validação visual/funcional manual no Foundry VTT 14.360 ainda está pendente. O último checkpoint funcional confirmado permanece em 1.0.0.192.
 
 Consulte [Política de versões e estabilidade](docs/RELEASE_STABILITY_POLICY.md), [Visão do projeto](docs/PROJECT_OVERVIEW.md) e [Roadmap](docs/ROADMAP.md) para distinguir publicação do pacote e validação funcional.
 
