@@ -24,7 +24,7 @@ const headingRule = styles.lastIndexOf(".nexus-canvas .nexus-component-heading")
 assert.match(styles.slice(headingRule, headingRule + 350), /background: transparent !important/);
 assert.match(styles.slice(headingRule, headingRule + 350), /border-bottom: 0 !important/);
 const selectedRule = styles.lastIndexOf(".nexus-canvas .nexus-component.is-selected");
-assert.match(styles.slice(selectedRule, selectedRule + 650), /outline: none !important/);
+assert.match(styles.slice(selectedRule, selectedRule + 650), /outline: 1px solid var\\(--nexus-highlight-color/);
 assert.match(styles.slice(selectedRule, selectedRule + 650), /box-shadow: none !important/);
 assert.match(styles.slice(selectedRule, selectedRule + 650), /border-color: var\(--nexus-highlight-color/);
 console.log("Canvas configuration, rails, context-menu and card-appearance regressions passed.");
@@ -38,7 +38,7 @@ assert.match(canvas, /listen\(root, "nexus:selection-change", scheduleConnectedC
 assert.match(navigation, /sheet\._groupSelection\(root\)/);
 assert.match(navigation, /sheet\._ungroupSelection\(root\)/);
 assert.match(navigation, /nexus:selection-change/);
-assert.match(styles, /NEXUS Canvas — restauração dos estados visuais sem alterar conteúdo ou cores-base/);
+assert.match(styles, /A seleção muda apenas o contorno; os estilos próprios dos membros são preservados/);
 const actorSheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
 assert.match(actorSheet, /is-group-selected-member/);
 assert.match(actorSheet, /selectedAsGroupMember/);
