@@ -3026,24 +3026,19 @@ export class NexusActorSheet extends NexusActorSheetBase {
       groupId: this._selectedGroupId,
       targetId: normalizedSelection.length === 0 ? this._focusedComponentId : undefined
     });
-    const selectedComponentId = this._selectedIds.size === 1 ? String([...this._selectedIds][0]) : null;
-    // Ao selecionar um membro, revela discretamente os limites dos irmãos do mesmo grupo.
-    const ownerGroupId = selectedComponentId ? hierarchy.componentOwner.get(String(selectedComponentId)) : null;
-    const relatedGroup = ownerGroupId ? groupsById.get(ownerGroupId) : null;
-    const relatedComponentIds = new Set(relatedGroup ? hierarchy.descendants.get(String(relatedGroup.id)) ?? [] : []);
     this._selectedGroupId = resolvedGroup?.id ?? null;
     const selectedGroupIds = new Set(resolvedGroup ? [resolvedGroup.id] : []);
     const selectedGroupComponentIds = new Set(resolvedGroup ? hierarchy.descendants.get(String(resolvedGroup.id)) ?? [] : []);
 
-    // Aplica diretamente o estado final, evitando limpar e reescrever as mesmas classes.
+    // A seleção de um grupo pertence à superfície compartilhada. Os filhos
+    // continuam selecionados para operações, mas não recebem bordas individuais.
     for (const el of componentNodes) {
       const selected = this._selectedIds.has(el.dataset.id);
-      const memberSelected = selected && selectedGroupComponentIds.has(el.dataset.id);
-      const related = !selected && relatedComponentIds.has(el.dataset.id);
+      const selectedAsGroupMember = selected && selectedGroupComponentIds.has(el.dataset.id);
       el.classList.toggle("is-selected", selected);
-      el.classList.toggle("is-group-inspecting", memberSelected || (selected && !!relatedGroup));
-      el.classList.toggle("is-group-related", related);
-      el.classList.toggle("is-selection-highlight", selected);
+      el.classList.toggle("is-group-selected-member", selectedAsGroupMember);
+      el.classList.remove("is-group-inspecting", "is-group-related");
+      el.classList.toggle("is-selection-highlight", selected && !selectedAsGroupMember);
     }
     sheetRoot?.querySelectorAll?.(".nexus-group-surface").forEach(surface => {
       surface.classList.toggle("is-selected", selectedGroupIds.has(surface.dataset.groupId));
