@@ -45,17 +45,19 @@ export function setManualGroupFrame(group, rect) {
  * A parent includes a child's independent manual frame, not only its components.
  */
 export function resolveGroupFrameMap(groups = [], componentRects = [], hierarchy = null) {
+  const validGroups = Array.isArray(groups) ? groups : [];
+  const validRects = Array.isArray(componentRects) ? componentRects : [];
   const tree = hierarchy ?? buildGroupHierarchy(
-    groups,
-    componentRects.map(rect => ({ id: rect.id }))
+    validGroups,
+    validRects.map(rect => ({ id: rect.id }))
   );
   const rectsById = new Map(
-    componentRects
+    validRects
       .filter(rect => rect?.id != null)
       .map(rect => [String(rect.id), rect])
   );
   const frames = new Map();
-  const orderedGroups = [...groups].sort((a, b) =>
+  const orderedGroups = [...validGroups].sort((a, b) =>
     (tree.depthById.get(String(b.id)) ?? 0) - (tree.depthById.get(String(a.id)) ?? 0)
   );
 
