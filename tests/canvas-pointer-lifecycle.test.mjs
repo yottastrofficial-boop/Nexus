@@ -82,9 +82,6 @@ assert.match(source, /if \(!element\) return false;/,
   "Empty Canvas pointerdowns must remain eligible for marquee selection");
 assert.match(groupMove, /groupMembers\.some\(element => isComponentEffectivelyLocked\(element\)\)/,
   "A group cannot move indirectly when any descendant component inherits a group lock");
-assert.match(groupResize, /members\.some\(element => isComponentEffectivelyLocked\(element\)\)/,
-  "A group cannot resize indirectly when any descendant component inherits a group lock");
-
 assert.match(source, /const hasLockedDescendantGroup = groupId =>/,
   "Group operations must inspect nested groups for inherited lock restrictions");
 assert.match(groupMove, /hasLockedDescendantGroup\(group\.id\)/,
@@ -92,6 +89,8 @@ assert.match(groupMove, /hasLockedDescendantGroup\(group\.id\)/,
 const groupResizeStart = source.indexOf("const beginGroupResize =");
 const groupResizeEnd = source.indexOf("canvas.tabIndex = 0;", groupResizeStart);
 const groupResize = source.slice(groupResizeStart, groupResizeEnd);
+assert.match(groupResize, /members\.some\(element => isComponentEffectivelyLocked\(element\)\)/,
+  "A group cannot resize indirectly when any descendant component inherits a group lock");
 assert.match(groupResize, /hasLockedDescendantGroup\(group\.id\)/,
   "A parent group containing a locked descendant group must not resize by pointer");
 
