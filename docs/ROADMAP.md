@@ -1,4 +1,14 @@
-## NEXUS 1.0.0.201 — Hierarquia de grupos e refinamento do Canvas
+## NEXUS 1.0.0.202 — Correções do Canvas e dos grupos hierárquicos
+
+- Restaura o menu contextual universal completo e as operações de agrupamento, criação de subgrupos, vínculo e desagrupamento.
+- A criação de um grupo preserva subgrupos completos, relações de parentesco e componentes diretamente selecionados.
+- Desagrupar remove somente um nível da hierarquia, sem apagar nem achatar a composição restante.
+- Copiar, recortar, colar e duplicar preservam a estrutura e remapeiam IDs internos.
+- A movimentação desloca os descendentes juntos; a moldura manual continua independente das dimensões dos componentes.
+- Modos Padrão e Configuração permanecem no menu nativo; grade, trilhos e refinamentos dos cards mantidos.
+- CI, regressões, validação do pacote e construção do ZIP aprovados. A validação visual/funcional manual no Foundry VTT 14.360 permanece pendente.
+
+## Histórico — NEXUS 1.0.0.201 — Hierarquia de grupos e refinamento do Canvas
 
 - Corrige o uso do modo Configuração nas interações de Canvas e unifica a renderização inicial e a renderização após gestos.
 - Preserva a hierarquia ao mover vários grupos, impede ciclos em todos os tipos de reparenting e mantém a seleção após operações em lote.

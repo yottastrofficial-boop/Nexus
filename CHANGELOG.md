@@ -7,7 +7,7 @@
 - Mantém movimento de grupo sobre todos os descendentes e redimensionamento independente da moldura.
 - Mantém os modos Padrão e Configuração no menu nativo da ficha, grade e trilhos flutuantes na configuração e cards sem divisória no cabeçalho.
 - Amplia os contratos automatizados para o menu contextual e o fluxo hierárquico.
-- CI, testes de regressão, validação do pacote e construção do ZIP aprovados. A validação visual/funcional manual no Foundry VTT 14.360 permanece pendente.
+- CI, testes de regressão, validação do pacote e construção do ZIP aprovados. A validação visual/funcional manual desta versão ainda está pendente no Foundry VTT 14.360.
 
 ## 1.0.0.201 — Revisão da hierarquia de grupos e refinamento dos cards
 

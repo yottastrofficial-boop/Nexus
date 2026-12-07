@@ -1,6 +1,19 @@
-## Versão em revisão — 1.0.0.201
+## Versão em revisão — 1.0.0.202
 
-A versão 1.0.0.201 reúne a correção do menu nativo da ficha e uma revisão funcional do Canvas. A edição usa os modos Padrão e Configuração; grupos e subgrupos compartilham o mesmo mecanismo de renderização e preservam suas relações durante reorganização, cópia, duplicação e uso pela Biblioteca.
+A versão 1.0.0.202 restaura o fluxo contextual completo do Canvas e alinha a interação com o modelo hierárquico de grupos já existente no NEXUS.
+
+- O menu contextual oferece operações de recorte, cópia, colagem, criação, agrupamento, vínculo, desagrupamento, duplicação, ordenação, bloqueio, visibilidade e exclusão.
+- Agrupar uma seleção pode encapsular grupos completos como subgrupos, sem duplicar propriedade de componentes.
+- Desagrupar remove um nível por vez e preserva componentes, subgrupos e relações restantes.
+- Composições copiadas e duplicadas remapeiam IDs e referências internas.
+- Movimento de grupo desloca seus descendentes; redimensionar a moldura manual não escala componentes.
+- Os modos Padrão e Configuração continuam no menu nativo da ficha; os cards não têm divisória entre título e conteúdo.
+- CI, testes automatizados, validação do pacote e construção do ZIP: aprovados.
+- Validação visual/funcional manual no Foundry VTT 14.360: pendente; o checkpoint funcional confirmado permanece em 1.0.0.192.
+
+## Histórico de revisão — 1.0.0.201
+
+A versão 1.0.0.201 reuniu a correção do menu nativo da ficha e uma revisão funcional do Canvas. A edição usa os modos Padrão e Configuração; grupos e subgrupos compartilham o mesmo mecanismo de renderização e preservam suas relações durante reorganização, cópia, duplicação e uso pela Biblioteca.
 
 - A hierarquia é normalizada para impedir ciclos, referências inválidas e propriedade duplicada de componentes.
 - Movimentação de grupos preserva molduras manuais e origens de layout em todos os níveis aninhados.
