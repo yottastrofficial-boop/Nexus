@@ -72,3 +72,17 @@ test("hidden nested groups do not contribute a stale manual frame to visible par
   assert.equal(frames.has("child"), false);
   assert.deepEqual(frames.get("root"), { x: 400, y: 50, w: 40, h: 30 });
 });
+
+test("a manual parent frame remains independent from larger nested subgroup frames", () => {
+  const groups = [
+    { id: "root", componentIds: ["loose"], boundsMode: "manual", x: 20, y: 30, w: 80, h: 60 },
+    { id: "child", parentGroupId: "root", componentIds: ["nested"], boundsMode: "manual", x: 0, y: 0, w: 300, h: 200 }
+  ];
+  const frames = resolveGroupFrameMap(groups, [
+    { id: "loose", x: 40, y: 50, w: 20, h: 20 },
+    { id: "nested", x: 60, y: 70, w: 20, h: 20 }
+  ]);
+
+  assert.deepEqual(frames.get("child"), { x: 0, y: 0, w: 300, h: 200 });
+  assert.deepEqual(frames.get("root"), { x: 20, y: 30, w: 80, h: 60 });
+});
