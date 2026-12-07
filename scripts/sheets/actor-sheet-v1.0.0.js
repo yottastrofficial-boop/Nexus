@@ -3004,6 +3004,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._nexusKeyCleanup?.(); this._nexusKeyCleanup = null;
     this._nexusPlayCleanup?.(); this._nexusPlayCleanup = null;
     this._nexusViewportCleanup?.(); this._nexusViewportCleanup = null;
+    this._nexusWorkspaceNavigationCleanup?.(); this._nexusWorkspaceNavigationCleanup = null;
     this._nexusGroupObserverCleanup?.(); this._nexusGroupObserverCleanup = null;
     this._nexusMediaObserver?.disconnect(); this._nexusMediaObserver = null; this._queueNexusMediaSource = null;
     this._refreshRichExpressions = null;
@@ -3027,11 +3028,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (!root) return;
     activateCanvasViewport(this, html);
     activateCanvasPlayInteractions(this, html);
-    if (this._mode !== "appearance") return;
+    if (this._mode !== "config") return;
 
     return import("./canvas-interactions.js").then(({ activateCanvasInteractions }) => {
       const liveRoot = this.element;
-      if (generation !== this._nexusCanvasEditorGeneration || this._mode !== "appearance" || !root.isConnected) return;
+      if (generation !== this._nexusCanvasEditorGeneration || this._mode !== "config" || !root.isConnected) return;
       if (liveRoot && liveRoot !== root && !liveRoot.contains?.(root)) return;
       return activateCanvasInteractions(this, html, { COMPONENTS, clone, clamp });
     }).catch(error => console.error("NEXUS | Falha ao carregar o editor Canvas:", error));
