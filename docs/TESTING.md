@@ -205,6 +205,31 @@ Executar em Foundry VTT 14 build 360, com a janela em tamanho normal e reduzido.
 - Conferir que somente o painel flutuante esquerdo perdeu blur/fundo glass; o painel direito deve permanecer inalterado.
 - Repetir a validação com zoom/escala do Canvas e com diferentes tamanhos de layout.
 
+## Estabilização de grupos do Canvas — versão publicada 1.0.0.209
+
+Executar em Foundry VTT 14 build 360, em mundo descartável e com sessão GM. A Release 1.0.0.209 foi publicada após CI aprovada (118/118 testes e 110/110 scripts) e confirmação do asset; isso não substitui a homologação funcional abaixo. Usar Actors temporários, nunca fichas de campanha.
+
+### Grupos, molduras e persistência
+
+- [ ] Criar grupo com vários componentes e confirmar que a superfície é única, sem divisórias individuais entre membros, tanto sem seleção quanto com o grupo completo selecionado.
+- [ ] Selecionar um único membro do grupo; confirmar destaque no membro ativo e realce discreto dos irmãos, sem bordas concorrentes.
+- [ ] Redimensionar a moldura manual; salvar, fechar e reabrir a ficha; confirmar que posição e dimensões manuais persistem sem escalar os componentes.
+- [ ] Criar subgrupo com moldura manual dentro de grupo superior automático; confirmar que o grupo superior inclui a moldura manual do subgrupo.
+- [ ] Criar grupo superior manual com subgrupo maior; confirmar que a moldura manual superior continua independente, conforme a especificação.
+- [ ] Mover grupo e subgrupo; confirmar que todos os descendentes e molduras manuais acompanham o movimento e que o estado persiste após reabrir.
+- [ ] Bloquear subgrupo dentro de grupo superior; confirmar que o grupo superior não move nem redimensiona, por mouse ou teclado.
+- [ ] Bloquear um componente dentro do grupo; confirmar que movimento indireto por seleção múltipla também é impedido.
+- [ ] Clicar com botão direito sobre grupo e componente; confirmar que o menu contextual abre sem iniciar movimento ou deixar o Canvas em estado de gesto.
+- [ ] Clicar em componente bloqueado e, em seguida, mover outro componente; confirmar que a segunda interação funciona normalmente.
+- [ ] Agrupar, desagrupar, duplicar e salvar na Biblioteca; confirmar hierarquia, IDs e geometria após reabrir.
+
+### Encerramento
+
+- [ ] Confirmar ausência de erros novos no console e de alterações em Actors não relacionados.
+- [ ] Remover Actors temporários e registrar capturas dos resultados.
+
+**Gate:** CI e pacote foram aprovados, mas isso não homologa o comportamento visual/interativo. A versão 1.0.0.209 só deve ser considerada funcionalmente validada após executar este roteiro no Foundry VTT 14.360 e registrar os resultados.
+
 ## Recuperação do Canvas e dos painéis — PR #206 — versão 1.0.0.208
 
 Executar em Foundry VTT 14 build 360, em mundo descartável e com sessão GM. Esta etapa recupera a ficha a partir da referência funcional 1.0.0.192 e reintegra o editor do Canvas à arquitetura atual. A versão do pacote, por si só, não representa aprovação funcional.
