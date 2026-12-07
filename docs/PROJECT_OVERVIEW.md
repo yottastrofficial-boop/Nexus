@@ -1,6 +1,6 @@
-## Versão em revisão — 1.0.0.199
+## Versão em revisão — 1.0.0.200
 
-A versão 1.0.0.199 reorganiza a ficha em um workspace modular com Canvas central, navegação lateral para Biblioteca, Camadas e Configurações e um trilho independente para layouts. O menu contextual permite administrar layouts sem sobrepor os componentes do Canvas.
+A versão 1.0.0.200 reorganiza a ficha em um workspace modular com Canvas central, navegação lateral para Biblioteca, Camadas e Configurações e um trilho independente para layouts. O menu contextual permite administrar layouts sem sobrepor os componentes do Canvas.
 
 - Grupos antigos mantêm limites automáticos; o modo manual é ativado somente por redimensionamento explícito.
 - Movimento de grupos principais preserva o deslocamento de molduras manuais aninhadas.
