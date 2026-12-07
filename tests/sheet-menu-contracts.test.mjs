@@ -63,7 +63,9 @@ test("the sheet keeps mode selection in the header menu and exposes only floatin
   assert.match(sheet, /async _duplicateLayout\(layoutId\)/);
   assert.match(sheet, /async _editLayoutTab\(id\)/);
   assert.match(workspaceNavigation, /nexus-sheet-navigation-portal/);
-  assert.match(workspaceNavigation, /position: "fixed"/);
+  assert.match(workspaceNavigation, /position: "absolute"/);
+  assert.match(workspaceNavigation, /app\.append\(portal\)/);
+  assert.doesNotMatch(workspaceNavigation, /document\.body\.append\(portal\)/);
   assert.match(workspaceNavigation, /addEventListener\("contextmenu"/);
   assert.match(sheet, /if \(!targetId \|\| targetId === "principal"\) return false/);
   assert.match(template, /data-layout-width="800" data-layout-height="800"/);

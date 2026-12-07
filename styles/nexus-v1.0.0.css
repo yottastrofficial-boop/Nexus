@@ -5688,9 +5688,12 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 
 /* NEXUS — trilhos flutuantes do workspace da ficha */
 .nexus-sheet-navigation-portal {
-  position:fixed;
+  position:absolute;
   inset:0;
+  width:100%;
+  height:100%;
   z-index:100000;
+  overflow:visible;
   pointer-events:none;
 }
 .nexus-sheet-rail {
@@ -5863,3 +5866,71 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 .nexus-canvas .nexus-group-surface.nexus-group-corner-square-tr { border-top-right-radius: 0 !important; }
 .nexus-canvas .nexus-group-surface.nexus-group-corner-square-br { border-bottom-right-radius: 0 !important; }
 .nexus-canvas .nexus-group-surface.nexus-group-corner-square-bl { border-bottom-left-radius: 0 !important; }
+
+
+/* NEXUS 1.0.0.205 — seleção mínima e superfícies de grupo realmente unificadas. */
+.nexus-canvas .nexus-component.is-selected,
+.nexus-canvas .nexus-component.is-selection-highlight {
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+.nexus-canvas .nexus-component.is-selected:not(.is-group-selected-member),
+.nexus-canvas .nexus-component.is-selection-highlight:not(.is-group-selected-member) {
+  border-color: var(--nexus-highlight-color, #78b7e8) !important;
+  z-index: calc(var(--nexus-layer, 0) + 1) !important;
+}
+.nexus-canvas .nexus-component.is-group-selected-member {
+  outline: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.nexus-canvas .nexus-component.is-group-member {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.nexus-canvas .nexus-component.is-group-member .nexus-component-content {
+  background: transparent !important;
+}
+.nexus-canvas .nexus-component.is-group-member.is-selected:not(.is-group-selected-member) {
+  border: 1px solid var(--nexus-highlight-color, #78b7e8) !important;
+  background: transparent !important;
+  z-index: calc(var(--nexus-layer, 0) + 1) !important;
+}
+
+/* This selector intentionally outranks older, more specific group-member selection rules. */
+.nexus-canvas .nexus-component.is-group-member.is-selected.is-group-selected-member {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  z-index: calc(var(--nexus-layer, 0) + 1) !important;
+}
+.nexus-canvas .nexus-component.is-group-inspecting,
+.nexus-canvas .nexus-component.is-group-related {
+  outline: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  filter: none !important;
+}
+.nexus-canvas .nexus-group-surface.is-selected {
+  outline: none !important;
+  outline-offset: 0 !important;
+  border-color: var(--nexus-highlight-color, #78b7e8) !important;
+  box-shadow: none !important;
+}
+
+/* Contatos reais achatam as arestas correspondentes, inclusive entre uma moldura de grupo e outro card. */
+.nexus-canvas .nexus-component.nexus-component-touching-top { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
+.nexus-canvas .nexus-component.nexus-component-touching-right { border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+.nexus-canvas .nexus-component.nexus-component-touching-bottom { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+.nexus-canvas .nexus-component.nexus-component-touching-left { border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important; }
+.nexus-canvas .nexus-group-surface.nexus-group-touching-top { border-top-left-radius: 0 !important; border-top-right-radius: 0 !important; }
+.nexus-canvas .nexus-group-surface.nexus-group-touching-right { border-top-right-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+.nexus-canvas .nexus-group-surface.nexus-group-touching-bottom { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+.nexus-canvas .nexus-group-surface.nexus-group-touching-left { border-top-left-radius: 0 !important; border-bottom-left-radius: 0 !important; }

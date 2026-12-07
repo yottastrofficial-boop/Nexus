@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import test from "node:test";
+import { restoreWorkspaceNavigationNodes } from "../scripts/sheets/actor-sheet-workspace-navigation.js";
 import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -27,13 +29,60 @@ assert.match(template, /data-layout-add/,
   "The add-layout action remains available in configuration mode.");
 assert.match(navigation, /right\.className = "nexus-sheet-rail nexus-sheet-rail-right"/,
   "The layout rail is rendered as an independent floating rail.");
-assert.match(navigation, /right\.append\(\.\.\.layoutSource\.querySelectorAll\("\[data-layout-id\], \[data-layout-add\]"\)\)/,
+assert.match(navigation, /app\.append\(portal\)/,
+  "The floating controls must be mounted inside their owning Foundry application.");
+assert.doesNotMatch(navigation, /document\.body\.append\(portal\)/,
+  "A body-level portal can be hidden below ApplicationV2 top-layer windows.");
+assert.match(navigation, /right\.append\(\.\.\.layoutNodes\)/,
   "Layout buttons are moved into the visible portal rail.");
+assert.match(navigation, /movedNodePositions[\s\S]*?nextSibling: node\.nextSibling/,
+  "Moved navigation nodes retain their original DOM positions for re-rendering.");
+assert.match(navigation, /restoreWorkspaceNavigationNodes\(movedNodePositions\)/,
+  "Navigation cleanup restores source nodes before removing the portal.");
 assert.match(styles, /\.nexus-sheet-rail-right\s*\{\s*width:64px;/,
   "The floating layout rail has explicit visible geometry.");
-assert.match(styles, /\.nexus-sheet-navigation-portal\s*\{[\s\S]*?pointer-events:none;/,
-  "The portal does not block the rest of the Foundry interface.");
+assert.match(styles, /\.nexus-sheet-navigation-portal\s*\{[\s\S]*?position:absolute;[\s\S]*?pointer-events:none;/,
+  "The portal is positioned within its owning application and does not block the rest of the Foundry interface.");
 assert.match(styles, /\.nexus-sheet-rail\s*\{[\s\S]*?display:flex;/,
   "Floating rails explicitly use a visible flex layout.");
+
+test("restores navigation nodes to their original parents after portal teardown", () => {
+  const makeParent = () => ({
+    children: [],
+    append(node) {
+      if (node.parentNode) node.parentNode.children = node.parentNode.children.filter(child => child !== node);
+      this.children.push(node);
+      node.parentNode = this;
+    },
+    insertBefore(node, reference) {
+      if (node.parentNode) node.parentNode.children = node.parentNode.children.filter(child => child !== node);
+      const index = this.children.indexOf(reference);
+      this.children.splice(index < 0 ? this.children.length : index, 0, node);
+      node.parentNode = this;
+    }
+  });
+  const librarySource = makeParent();
+  const layoutSource = makeParent();
+  const portal = makeParent();
+  const libraryButton = { parentNode: librarySource };
+  const firstLayoutButton = { parentNode: layoutSource };
+  const secondLayoutButton = { parentNode: layoutSource };
+  librarySource.children = [libraryButton];
+  layoutSource.children = [firstLayoutButton, secondLayoutButton];
+  const snapshots = [
+    { node: libraryButton, parent: librarySource, nextSibling: null },
+    { node: firstLayoutButton, parent: layoutSource, nextSibling: secondLayoutButton },
+    { node: secondLayoutButton, parent: layoutSource, nextSibling: null }
+  ];
+  portal.append(libraryButton);
+  portal.append(firstLayoutButton);
+  portal.append(secondLayoutButton);
+  restoreWorkspaceNavigationNodes(snapshots);
+  assert.deepEqual(librarySource.children, [libraryButton]);
+  assert.deepEqual(layoutSource.children, [firstLayoutButton, secondLayoutButton]);
+  assert.equal(libraryButton.parentNode, librarySource);
+  assert.equal(firstLayoutButton.parentNode, layoutSource);
+  assert.equal(secondLayoutButton.parentNode, layoutSource);
+});
 
 console.log("NEXUS sheet native mode menu and floating layout rail contracts passed.");

@@ -19,7 +19,7 @@ export function renderCanvasGroups(sheet,root,{clampValue=(value,min,max)=>Math.
   const elementById=new Map(components.map(element=>[String(element.dataset.id),element]));
   const membersByGroupId=new Map(groups.map(group=>[String(group.id),(hierarchy.descendants.get(String(group.id))??[]).map(id=>elementById.get(String(id))).filter(Boolean)]));
   for(const element of components){
-    element.classList.remove("is-group-member","is-group-inspecting","is-group-related");
+    element.classList.remove("is-group-member","is-group-inspecting","is-group-related","is-group-selected-member");
     delete element.dataset.groupId;
     element.style.removeProperty("--nexus-group-bg");element.style.removeProperty("--nexus-group-border");element.style.removeProperty("--nexus-group-radius");
     const ownerId=hierarchy.componentOwner.get(String(element.dataset.id)),owner=ownerId?hierarchy.groupById.get(ownerId):null;
@@ -48,6 +48,7 @@ export function renderCanvasGroups(sheet,root,{clampValue=(value,min,max)=>Math.
     if(effectivelyLocked)surface.classList.add("is-locked");
     if(sheet._mode!=="config")surface.classList.add("is-static");
     surface.dataset.groupId=String(group.id);surface.dataset.groupDepth=String(depthOf(group.id));
+    surface.dataset.parentGroupId=String(group.parentGroupId??"");
     if(depthOf(group.id)>0)surface.classList.add("is-nested");
     surface.hidden=effectivelyHidden;surface.setAttribute("role","group");
     surface.setAttribute("aria-label",`Grupo: ${String(group.name??"sem nome").slice(0,48)}`);
