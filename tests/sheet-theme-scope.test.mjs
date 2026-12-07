@@ -192,7 +192,7 @@ console.log("NEXUS sheet theme scope: OK");
   for (const needle of [
     ".nexus-library-asset:focus-visible { outline:2px solid var(--nexus-accent-color,#a9c9ef)",
     ".nexus-canvas .nexus-component.is-selected:not(.is-group-selected-member),",
-    "88%,var(--nexus-accent-color,#a9c9ef) 12%"
+    ".nexus-canvas .nexus-component.is-group-inspecting"
   ]) assert.ok(css.includes(needle), `Token de seleção ausente: ${needle}`);
 }
 
