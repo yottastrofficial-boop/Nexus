@@ -83,6 +83,8 @@ test("Foundry Canvas harness covers locked members in group and multi-selection 
   assert.ok(workspace.includes("innerParentId"));
   assert.ok(workspace.includes("afterKeyboard.inner.x"));
   assert.ok(workspace.includes('_toggleLayerState("component", lockedId, "locked")'));
+  assert.ok(workspace.includes('_toggleLayerState("group", groupId, "locked")'));
+  assert.ok(workspace.includes('_toggleLayerState("group", groupId, "hidden")'));
   assert.ok(workspace.includes("ArrowRight"));
 });
 
