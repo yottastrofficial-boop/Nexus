@@ -65,7 +65,7 @@ assert.equal([...iterateCanvasContactPairs(scatteredRects)].length, 0,
   "A large scattered Canvas should avoid the quadratic all-pairs scan");
 
 const contactSource = await readFile(new URL("../scripts/sheets/canvas-connected-corners.js", import.meta.url), "utf8");
-assert.match(contactSource, /iterateCanvasContactPairs\(visible\.map\(item => item\.rect\), tolerance\)/,
+assert.match(contactSource, /iterateCanvasContactPairs\(rectangles, tolerance\)/,
   "Corner updates must use the spatial sweep rather than nested all-pairs loops");
 assert.doesNotMatch(contactSource, /for \(let i = 0; i < visible\.length; i\+\+\) for \(let j = i \+ 1/,
   "The quadratic pairwise scan must not return");
