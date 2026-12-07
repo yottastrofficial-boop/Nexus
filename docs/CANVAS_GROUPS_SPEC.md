@@ -101,7 +101,9 @@ O exemplo é um contrato-alvo, não uma ordem para substituir imediatamente os o
 
 - Componentes conservam coordenadas e dimensões próprias.
 - Grupo acompanha os limites reais dos descendentes visíveis.
-- Mover o grupo move todos os descendentes pelo mesmo deslocamento.
+- A moldura automática de um grupo superior inclui as molduras manuais visíveis de seus subgrupos; subgrupos ocultos não ampliam os limites visíveis.
+- Mover o grupo move todos os descendentes pelo mesmo deslocamento, incluindo as molduras manuais dos subgrupos.
+- O bloqueio vale para mouse, teclado e seleção múltipla: membros bloqueados não podem ser deslocados indiretamente, e um movimento coletivo é recusado quando algum descendente está bloqueado.
 - Mover um membro move apenas esse membro; o limite do grupo é recalculado.
 - Redimensionar a superfície do grupo não altera as dimensões dos membros.
 - Propriedades exibidas: nome, hierarquia, preenchimento visual, fundo, borda, raio e comportamento de seleção.
@@ -338,6 +340,10 @@ O menu contextual usa o renderizador universal do NEXUS e fica disponível no mo
 - Alterar layout e voltar para Livre sem perda de geometria.
 - Seleção individual, múltipla, grupo e subgrupo.
 - Componente com estilo individual dentro de grupo.
+- Grupo superior automático contendo subgrupo com moldura manual maior que seus componentes.
+- Subgrupo oculto fora do cálculo dos limites visíveis do grupo superior.
+- Membro bloqueado em seleção múltipla, grupo bloqueado e movimento por teclado.
+- Persistência das molduras manuais e da hierarquia após fechar e reabrir a ficha.
 - Salvar componente e grupo; reabrir ficha; adicionar em outro layout.
 - Duplicar, renomear, exportar, importar e excluir itens da biblioteca.
 - IDs remapeados sem referências quebradas.
