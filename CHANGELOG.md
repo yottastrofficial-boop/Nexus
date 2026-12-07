@@ -1,3 +1,13 @@
+## 1.0.0.204 — Correção da seleção nas ações do Canvas
+
+- Corrige a limpeza prematura da seleção ao clicar nos controles flutuantes de Agrupar/Desagrupar da própria ficha.
+- Associa o menu contextual à ficha que o abriu, preservando a seleção durante as ações de copiar, agrupar, desagrupar e demais comandos dependentes dos componentes selecionados.
+- Mantém o comportamento de limpeza para cliques externos e para controles pertencentes a outras fichas.
+- Corrige o alvo e o nome do evento usado para atualizar os contatos conectados após mudanças de seleção.
+- Adiciona testes de regressão para os limites de interação, isolamento entre fichas e preservação da seleção.
+- Não altera o modelo persistido de layouts, componentes, grupos ou dados do Actor.
+- A validação visual/funcional manual desta versão ainda está pendente no Foundry VTT 14.360.
+
 ## 1.0.0.203 — Correções dos controles e contatos do Canvas
 
 - Adiciona controles flutuantes de Agrupar e Desagrupar no modo Configuração, conectados às operações reais da ficha e sincronizados com a seleção.
