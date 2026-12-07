@@ -14,6 +14,17 @@ const [packageJson, ignore, auth, config, smoke, workspace, guide] = await Promi
   read("tools/foundry-testing/README.md")
 ]);
 
+test("Foundry browser test files parse before the local harness is run", () => {
+  for (const path of [
+    "../tools/foundry-testing/playwright.config.js",
+    "../tools/foundry-testing/tests/sheet-workspace.spec.js"
+  ]) {
+    const file = fileURLToPath(new URL(path, import.meta.url));
+    const result = spawnSync(process.execPath, ["--check", file], { encoding: "utf8" });
+    assert.equal(result.status, 0, result.stderr || result.stdout);
+  }
+});
+
 test("Foundry Testing Bridge is isolated and ignores local session artifacts", () => {
   const pkg = JSON.parse(packageJson);
   assert.equal(pkg.private, true);
