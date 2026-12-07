@@ -2,6 +2,7 @@ import { findBestAlignmentMatch, getCanvasDropRect, clampCanvasResizeRect } from
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { createListenerScope } from "../core/listener-scope.js";
+import { showUniversalContextMenu } from "../core/context-menu.js";
 import { createGroupSelectionSnapshot, remapGroupSelectionSnapshot } from "../core/group-operations.js";
 import { normalizeNexusComponentDimension } from "../core/component-types.js";
 import { resolveGroupFrameRect, setManualGroupFrame } from "../core/group-frame-geometry.js";
@@ -361,6 +362,88 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const starts=selected.map(el=>({el,...rectOf(el)}));
       gesture={type:edge?"resize":"move",direction:edge,start:p,starts,original:new Set(sheet._selectedIds),target:component,pointerId:event.pointerId,historyCaptured:false,moved:false};
       canvas.setPointerCapture(event.pointerId);event.preventDefault();
+    });
+    listen(canvas, "contextmenu", event => {
+      if (sheet._mode !== "config") return;
+      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+      const component = target?.closest?.(".nexus-component");
+      const surface = target?.closest?.(".nexus-group-surface");
+      const groupId = String(component?.dataset.groupId ?? surface?.dataset.groupId ?? "");
+      const group = groupId ? groupsById.get(groupId) : null;
+
+      if (component) {
+        if (!sheet._selectedIds?.has(component.dataset.id)) setSelection([component.dataset.id]);
+      } else if (group) {
+        const memberIds = (membersByGroupId.get(groupId) ?? []).map(element => element.dataset.id);
+        setSelection(memberIds, groupId);
+      } else if (target !== canvas && !target?.closest?.(".nexus-canvas")) return;
+
+      const selectedIds = [...(sheet._selectedIds ?? [])];
+      const selectedCount = selectedIds.length;
+      const selectedGroup = sheet._selectedGroupId
+        ? groupsById.get(String(sheet._selectedGroupId))
+        : group;
+      const menuItems = [];
+
+      if (selectedCount) {
+        menuItems.push({ label: "Duplicar", action: () => sheet._duplicateComponents(selectedIds) });
+        menuItems.push({ label: "Copiar", action: () => copySelectedComponents() });
+        if (selectedCount >= 2) {
+          menuItems.push({ label: "Agrupar seleção", action: () => sheet._groupSelection($(root)) });
+        }
+        if (selectedGroup) {
+          menuItems.push({ label: "Desagrupar grupo", action: () => sheet._ungroupSelection($(root)) });
+          menuItems.push({ label: "Salvar grupo na Biblioteca", action: () => sheet._saveSelectedGroupToLibrary() });
+        } else if (component?.dataset.groupId) {
+          menuItems.push({
+            label: "Selecionar grupo",
+            action: () => {
+              const ownerId = String(component.dataset.groupId);
+              const ids = (membersByGroupId.get(ownerId) ?? []).map(element => element.dataset.id);
+              setSelection(ids, ownerId);
+            }
+          });
+        }
+        menuItems.push({ separator: true });
+        if (component && selectedCount === 1) {
+          const componentId = String(component.dataset.id);
+          menuItems.push({
+            label: component.classList.contains("is-locked") ? "Desbloquear componente" : "Bloquear componente",
+            action: () => sheet._toggleLayerState("component", componentId, "locked")
+          });
+          menuItems.push({
+            label: component.hidden ? "Mostrar componente" : "Ocultar componente",
+            action: () => sheet._toggleLayerState("component", componentId, "hidden")
+          });
+        } else if (selectedGroup) {
+          const id = String(selectedGroup.id);
+          menuItems.push({
+            label: selectedGroup.locked ? "Desbloquear grupo" : "Bloquear grupo",
+            action: () => sheet._toggleLayerState("group", id, "locked")
+          });
+          menuItems.push({
+            label: selectedGroup.hidden ? "Mostrar grupo" : "Ocultar grupo",
+            action: () => sheet._toggleLayerState("group", id, "hidden")
+          });
+        }
+        menuItems.push({ separator: true });
+        menuItems.push({ label: "Excluir", danger: true, action: () => sheet._deleteComponents(selectedIds) });
+      } else {
+        menuItems.push({
+          label: "Selecionar tudo",
+          action: () => setSelection(elements().filter(element => !element.hidden).map(element => element.dataset.id))
+        });
+        menuItems.push({
+          label: "Colar",
+          disabled: !(sheet._clipboard?.components?.length || Array.isArray(sheet._clipboard)),
+          action: () => pasteClipboardComponents()
+        });
+      }
+
+      showUniversalContextMenu(event, menuItems, {
+        ariaLabel: "Ações do Canvas",
+        onError: error => globalThis.ui?.notifications?.warn?.(String(error?.message ?? error))
+      });
     });
     let lastCursorTarget = null;
     const processPointerMove = event => {
