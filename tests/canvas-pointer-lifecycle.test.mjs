@@ -60,4 +60,37 @@ assert.match(source, /pointerId:event\.pointerId,historyCaptured:false,moved:fal
 assert.match(source, /pointerId:event\.pointerId\}/,
   "Marquee gestures must retain their initiating pointer");
 
+
+assert.match(source, /const clearGestureIntent = \(\) => \{\s*sheet\._nexusInteractionActive = false;\s*delete canvas\.dataset\.nexusGestureActive;/,
+  "Rejected pointer paths must clear temporary gesture intent");
+const pointerDownStart = source.indexOf('listen(canvas,"pointerdown"');
+const pointerDownEnd = source.indexOf('listen(canvas, "contextmenu"', pointerDownStart);
+assert.ok(pointerDownStart >= 0 && pointerDownEnd > pointerDownStart, "Canvas pointerdown handler must exist");
+const pointerDown = source.slice(pointerDownStart, pointerDownEnd);
+assert.match(pointerDown, /if \(event\.button !== 0\) \{ clearGestureIntent\(\); return; \}/,
+  "Right and middle clicks must not start drag gestures");
+assert.match(pointerDown, /if\(component\?\.classList\.contains\("is-locked"\)\) \{ clearGestureIntent\(\); return; \}/,
+  "Clicking a locked component must not leave the Canvas in an active gesture state");
+assert.match(pointerDown, /setSelection\(\[\.\.\.next\]\);clearGestureIntent\(\);return;/,
+  "Modifier-based selection must finish without leaving gesture intent active");
+assert.match(pointerDown, /if \(!selected\.length\) \{ clearGestureIntent\(\); return; \}/,
+  "An empty move selection must not leave a stale gesture state");
+
+assert.match(source, /const hasLockedDescendantGroup = groupId =>/,
+  "Group operations must inspect nested groups for inherited lock restrictions");
+assert.match(groupMove, /hasLockedDescendantGroup\(group\.id\)/,
+  "A parent group containing a locked descendant group must not move by pointer");
+const groupResizeStart = source.indexOf("const beginGroupResize =");
+const groupResizeEnd = source.indexOf("canvas.tabIndex = 0;", groupResizeStart);
+const groupResize = source.slice(groupResizeStart, groupResizeEnd);
+assert.match(groupResize, /hasLockedDescendantGroup\(group\.id\)/,
+  "A parent group containing a locked descendant group must not resize by pointer");
+
+const keyboardGroupMoveStart = source.indexOf("const beginKeyboardMove =");
+const keyboardGroupMoveEnd = source.indexOf("const applyKeyboardMoveFrame", keyboardGroupMoveStart);
+assert.match(source.slice(keyboardGroupMoveStart, keyboardGroupMoveEnd), /hasLockedDescendantGroup\(selectedGroup\.id\)/,
+  "A parent group containing a locked descendant group must not move by keyboard");
+assert.match(source, /if \(!group \|\| group\.locked \|\| hasLockedDescendantGroup\(group\.id\)\) return;/,
+  "Keyboard resizing must respect locked descendant groups");
+
 console.log("Canvas pointer lifecycle regressions passed.");
