@@ -5787,6 +5787,7 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 .nexus-canvas .nexus-component-heading {
   background: transparent !important;
   border: 0 !important;
+  border-bottom: 0 !important;
   box-shadow: none !important;
   margin: 0 !important;
 }
