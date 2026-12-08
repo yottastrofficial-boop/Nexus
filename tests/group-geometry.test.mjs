@@ -24,6 +24,10 @@ assert.deepEqual(
   "automatic group origins must be calculated from defined content bounds"
 );
 assert.equal(getGroupLayoutOrigin([], { padding: 8 }), null);
+const largeBounds = getCanvasContentBounds(Array.from({ length: 140000 }, (_, index) => ({
+  x: index, y: index % 7, w: 1, h: 2
+})));
+assert.deepEqual(largeBounds, { x: 0, y: 0, w: 140000, h: 8 }, "large groups must not rely on argument-spread limits");
 assert.deepEqual(getGroupSurfaceBounds({}, [
   { x: 40, y: 30, w: 80, h: 50 },
   { x: 150, y: 70, w: 30, h: 20 }
