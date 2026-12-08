@@ -3668,6 +3668,7 @@ if (!hasPath) propertyValueInput.value = "";
     const panelSizes = { style: [400, 600], component: [400, 600], layers: [400, 600], library: [900, 600], aliases: [400, 600], settings: [400, 600], behavior: [900, 600] };
     this._openAppearancePanels ??= new Set();
     this._nexusPanelWindows ??= new Map();
+    this._nexusPanelOpenPromises ??= new Map();
 
     const portal = document.createElement("div");
     portal.className = "nexus-floating-ui";
@@ -3850,15 +3851,23 @@ if (!hasPath) propertyValueInput.value = "";
 
     const openPanel = async (key, { focus = true } = {}) => {
       const panel = panels.get(key);
-      if (!panel) return;
+      if (!panel) return null;
       const current = this._nexusPanelWindows.get(key);
+      const pendingOpen = this._nexusPanelOpenPromises.get(key);
       if (current) {
         current.setPanel(panel);
+        if (pendingOpen) await pendingOpen;
+        if (this._nexusPanelWindows.get(key) !== current) return null;
         if (current.rendered && focus) {
           focusPanelWindow(current);
           syncRailFocus(false);
         }
-        return;
+        return current;
+      }
+      // Aguarda uma geração anterior terminar antes de criar outra janela com a mesma chave.
+      if (pendingOpen) {
+        await pendingOpen;
+        return openPanel(key, { focus });
       }
       const [baseWidth, baseHeight] = panelSizes[key] ?? [420, 560];
       const width = Math.min(baseWidth, window.innerWidth - 32);
@@ -3871,25 +3880,36 @@ if (!hasPath) propertyValueInput.value = "";
       });
       this._nexusPanelWindows.set(key, instance);
       this._openAppearancePanels.add(key);
-      instance.render({ force: true }).then(() => {
+      let opening;
+      opening = instance.render({ force: true }).then(() => {
         if (this._nexusPanelWindows.get(key) !== instance) {
           instance.close();
-          return;
+          return null;
         }
         if (floatingGeneration !== this._nexusFloatingGeneration || !portal.isConnected) {
-          // A newer sheet render now owns this still-open panel; preserve it.
+          // Uma renderização mais recente da ficha assumiu o portal; a janela continua válida.
           applyScopedTheme(instance.element, this._currentLayout ?? DEFAULT_LAYOUT, { colors: true, windowTokens: true });
-          return;
+          return instance;
         }
         applyScopedTheme(instance.element, this._currentLayout ?? DEFAULT_LAYOUT, { colors: true, windowTokens: true });
         // A janela só passa a existir agora: reaplica a seleção atual para que o painel nunca abra vazio.
         if (["component", "behavior", "layers"].includes(key)) this._setSelection($(this.element), [...(this._selectedIds ?? [])]);
-        focusPanelWindow(instance);
-        syncRailFocus(false);
+        if (focus) {
+          focusPanelWindow(instance);
+          syncRailFocus(false);
+        }
+        return instance;
       }).catch(error => {
         console.error(`NEXUS | Falha ao abrir janela ${key}`, error);
         this._onPanelWindowClosed(key, instance);
+        return null;
+      }).finally(() => {
+        if (this._nexusPanelOpenPromises.get(key) === opening) {
+          this._nexusPanelOpenPromises.delete(key);
+        }
       });
+      this._nexusPanelOpenPromises.set(key, opening);
+      return opening;
     };
 
     const requestPanel = async key => {
@@ -4031,6 +4051,7 @@ if (!hasPath) propertyValueInput.value = "";
     this._openFloatingPanel = null;
     for (const instance of this._nexusPanelWindows?.values?.() ?? []) instance.close();
     this._nexusPanelWindows?.clear?.();
+    this._nexusPanelOpenPromises?.clear?.();
     return super._onClose(options);
   }
 

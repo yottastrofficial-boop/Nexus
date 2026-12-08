@@ -2484,3 +2484,8 @@ assert.ok(sheetListeners.includes("Canvas activation is owned by NexusActorSheet
 assert.ok(!sheetListeners.includes("sheet._activateCanvas(html)"), "Os listeners não devem reativar o Canvas durante o mesmo render");
 assert.ok(propertyValueListeners.includes("serialized writer already logs/notifies before rethrowing"), "A falha da gravação deve ser tratada pela fila central");
 assert.ok(propertyValueListeners.includes("}).catch(() => {});"), "O evento de interface deve consumir a rejeição já reportada");
+
+
+// O ciclo de abertura dos painéis é serializado por ficha e por chave.
+const panelLifecycleTests = await read("tests/sheet-panel-opening-lifecycle.test.mjs");
+assert.ok(panelLifecycleTests.includes("solicitações repetidas aguardam a mesma renderização"), "A abertura concorrente dos painéis deve ter contrato de regressão");
