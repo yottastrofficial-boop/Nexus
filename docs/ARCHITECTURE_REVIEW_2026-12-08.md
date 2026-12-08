@@ -128,11 +128,11 @@ Esses pontos não foram alterados por tentativa ou especulação nesta etapa.
 
 ## 6. Validação
 
-A validação automatizada do HEAD `515da4acb3a7cf8d7d9c4d58ce932929fec461d3` foi concluída com sucesso no GitHub Actions, execução [#48067174791](https://github.com/yottastrofficial-boop/Nexus/actions/runs/48067174791):
+A validação automatizada do HEAD `f90696180ed0bf046c51bb89f4787692ddda8fbe` foi concluída com sucesso no GitHub Actions, execução [#48071572305](https://github.com/yottastrofficial-boop/Nexus/actions/runs/48071572305):
 
 - Sintaxe: **98/98 arquivos aprovados**.
-- Suíte: **91/91 arquivos de teste aprovados**.
-- Inclui os novos testes de geometria/composição/estado de grupos, migração de perícias, identidade do registro de propriedades e contratos de atualização imediata.
+- Suíte: **93/93 arquivos de teste aprovados**.
+- Inclui os testes de geometria/composição/estado/reordenação de grupos, desempenho com coleções grandes, mesclagem concorrente de layouts, migração de perícias, identidade do registro de propriedades e atualização imediata de recursos.
 
 **Importante:** essa validação automatizada não substitui teste manual dentro de uma instância real do Foundry VTT. Nenhum teste de runtime no Foundry foi declarado nesta etapa.
 
