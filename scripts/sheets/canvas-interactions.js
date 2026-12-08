@@ -755,8 +755,32 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const minY = Math.min(...keyboardMoveStarts.map(item => item.y));
       const maxX = Math.max(...keyboardMoveStarts.map(item => item.x + item.w));
       const maxY = Math.max(...keyboardMoveStarts.map(item => item.y + item.h));
-      const dx = clamp(keyboardMoveDeltaX, -minX, keyboardMoveLayout.width - maxX);
-      const dy = clamp(keyboardMoveDeltaY, -minY, keyboardMoveLayout.height - maxY);
+      const movingGroups = (sheet._activeGroups ?? []).filter(group => {
+        const descendants = sheet._groupHierarchy?.descendants.get(String(group.id)) ?? [];
+        return descendants.length > 0 && descendants.every(id => keyboardMoveElements.some(element => String(element.dataset.id) === String(id)));
+      });
+      const geometryComponents = keyboardMoveAllElements.map(element => ({
+        id: element.dataset.id,
+        ...rectOf(element),
+        hidden: element.hidden
+      }));
+      const groupBounds = getGroupBoundsMap(
+        sheet._activeGroups ?? [],
+        geometryComponents,
+        sheet._groupHierarchy
+      );
+      const movingBounds = unionGroupBounds(
+        keyboardMoveStarts.map(item => ({ x:item.x, y:item.y, w:item.w, h:item.h })),
+        movingGroups.map(group => groupBounds.get(String(group.id))).filter(Boolean)
+      );
+      const bounded = clampGroupMoveDelta(
+        keyboardMoveDeltaX,
+        keyboardMoveDeltaY,
+        movingBounds,
+        { width:keyboardMoveLayout.width, height:keyboardMoveLayout.height }
+      );
+      const dx = bounded.x;
+      const dy = bounded.y;
       for (const item of keyboardMoveStarts) {
         item.el.style.left = `${item.x + dx}px`;
         item.el.style.top = `${item.y + dy}px`;
@@ -766,7 +790,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         const descendants = sheet._groupHierarchy?.descendants.get(String(group.id)) ?? [];
         if (!descendants.some(id => keyboardMoveTouched.has(String(id)))) continue;
         if (descendants.length && descendants.every(id => keyboardMoveTouched.has(String(id)))) {
-          if (group.manualBounds) group.manualBounds = translateGroupBounds(group.manualBounds, dx, dy);
+          Object.assign(group, translateGroupGeometry(group, dx, dy));
         } else delete group.manualBounds;
       }
       syncGroupBounds(false);
