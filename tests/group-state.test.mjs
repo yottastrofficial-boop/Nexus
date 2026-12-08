@@ -24,6 +24,16 @@ assert.deepEqual(getEffectiveGroupState(hierarchy, "independent"), {
   locked: false,
   groupId: "independent"
 });
+const legacyHierarchy = buildGroupHierarchy([
+  { id: "legacy-root", hidden: "true", locked: "false", componentIds: [] },
+  { id: "legacy-child", parentGroupId: "legacy-root", hidden: "false", locked: 1, componentIds: [] }
+], []);
+assert.deepEqual(getEffectiveGroupState(legacyHierarchy, "legacy-child"), {
+  hidden: true,
+  locked: true,
+  groupId: "legacy-child"
+}, "legacy string and numeric flags must normalize consistently");
+
 assert.deepEqual(getEffectiveGroupState(hierarchy, "missing"), {
   hidden: false,
   locked: false,
