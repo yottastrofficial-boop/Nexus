@@ -21,7 +21,7 @@ import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./ac
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, getGroupDescendantComponentIds, getGroupsFullyContainedInSelection, pruneEmptyGroups, validateGroupParent } from "../core/group-hierarchy.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
-import { clearGroupSurfaceInsetsForComponents, getGroupSurfaceBounds, normalizeGroupSurfaceInsets } from "../core/group-geometry.js";
+import { clearAncestorGroupSurfaceInsets, clearGroupAndAncestorSurfaceInsets, clearGroupSurfaceInsetsForComponents, getGroupSurfaceBounds, normalizeGroupSurfaceInsets } from "../core/group-geometry.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
 import { mergeLayoutSnapshots } from "../core/layout-merge.js";
@@ -3320,10 +3320,20 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (sourceGroup) {
       if (placement === "inside" && !validateGroupParent(layout.groups, sourceGroup.id, targetParentId)) return;
       if (sourceGroup.id === targetParentId) return;
+      const previousParentId = hierarchy.parentById.get(String(sourceGroup.id)) ?? "";
       this._captureHistory();
+      if (previousParentId !== targetParentId) {
+        clearAncestorGroupSurfaceInsets(layout.groups, sourceGroup.id);
+        if (targetParentId) clearGroupAndAncestorSurfaceInsets(layout.groups, targetParentId);
+      }
       sourceGroup.parentGroupId = targetParentId || "";
     } else {
+      const previousParentId = hierarchy.componentOwner.get(String(sourceComponent.id)) ?? "";
       this._captureHistory();
+      if (previousParentId !== targetParentId) {
+        clearGroupSurfaceInsetsForComponents(layout.groups, layout.components, [sourceComponent.id]);
+        if (targetParentId) clearGroupAndAncestorSurfaceInsets(layout.groups, targetParentId);
+      }
       for (const group of layout.groups) group.componentIds = (group.componentIds ?? []).filter(id => id !== sourceComponent.id);
       if (placement === "inside" && targetGroup) targetGroup.componentIds = [...new Set([...(targetGroup.componentIds ?? []), sourceComponent.id])];
       else if (targetParentId) {
