@@ -390,7 +390,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const bounds = getGroupSurfaceBounds(group, visibleStarts.length ? visibleStarts : starts, layoutData());
       if (!bounds) return false;
       const movementBounds = getCanvasContentBounds([...starts, bounds]) ?? bounds;
-      gesture = { type: "group-move", start: p, starts, group, groupStart: bounds, movementBounds };
+      gesture = { type: "group-move", start: p, starts, visibleStarts: visibleStarts.length ? visibleStarts : starts, group, groupStart: bounds, movementBounds };
       markGestureActive();
       canvas.setPointerCapture(event.pointerId);
       event.preventDefault();
@@ -522,7 +522,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }
       const excluded=new Set(gesture.starts.map(s=>s.el.dataset.id)), targets=otherRects(excluded); clearGuides();
       if(gesture.type==="move"||gesture.type==="group-move"){
-        const memberBounds=getCanvasContentBounds(gesture.starts);
+        const memberBounds=getCanvasContentBounds(gesture.type === "group-move" && gesture.groupStart ? [gesture.groupStart] : gesture.starts);
         if(!memberBounds)return;
         const minX=memberBounds.x,minY=memberBounds.y,maxR=memberBounds.x+memberBounds.w,maxB=memberBounds.y+memberBounds.h;
         const movementBounds = gesture.type === "group-move" && gesture.movementBounds
