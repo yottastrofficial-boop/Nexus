@@ -551,13 +551,12 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       if (rawValue !== "" && !Number.isFinite(Number(rawValue))) return;
       const value = rawValue === "" ? 0 : Number(rawValue);
       const valueKey = `${input.hasAttribute("data-config-current-value") ? "current" : "max"}:${value}`;
-      if (savedResourceValues.get(input) === valueKey) return;
+      const componentId = getInspectorComponentId();
+      if (!componentId || savedResourceValues.get(input) === valueKey) return;
       await serializeActorPropertyWrite(sheet.actor, async () => {
         if (savedResourceValues.get(input) === valueKey) return;
-        const id = getInspectorComponentId();
-        if (!id) return;
         const layouts = await sheet._readLayouts(), active = sheet._activeLayoutId();
-        const component = layouts[active]?.components?.find(item => item.id === id);
+        const component = layouts[active]?.components?.find(item => item.id === componentId);
         if (!component) return;
         const paths = getResourceValuePaths(component);
         const path = input.hasAttribute("data-config-current-value") ? paths.current : paths.max;
