@@ -43,6 +43,7 @@ Não houve alteração direta em `main`. Não foi utilizado Playwright. Nenhuma 
 - Grupos podem redimensionar a superfície pelas oito direções.
 - Os componentes internos não são escalados nem têm suas coordenadas alteradas pelo redimensionamento da superfície.
 - A expansão é armazenada em `surfaceInsets`, como margens inteiras em pixels relativas ao conteúdo.
+- Ocultação e bloqueio são resolvidos pela hierarquia completa; um grupo ancestral oculto ou bloqueado afeta todos os descendentes.
 - O movimento do grupo preserva suas margens.
 - Alterar a geometria dos membros, a composição ou a hierarquia invalida as margens afetadas e devolve a superfície ao ajuste automático.
 - Os limites são restringidos à área lógica do Canvas.
@@ -96,6 +97,7 @@ O grupo movido preserva sua própria expansão; os grupos ancestrais voltam a aj
 ## 4. Testes adicionados ou ampliados
 
 - `tests/group-geometry.test.mjs`: cálculo de limites, margens, restrição ao Canvas, invalidação de expansão e preservação no snapshot da Biblioteca.
+- `tests/group-state.test.mjs`: propagação de ocultação e bloqueio por ancestrais.
 - `tests/group-composition.test.mjs`: composição hierárquica, idempotência e preservação das dimensões dos componentes.
 - `tests/property-registry-identity.test.mjs`: IDs canônicos após mesclagem e resolução de caminhos legados.
 - `tests/migration-skill-merge.test.mjs`: preservação de dados antigos quando o registro canônico existe, mas está incompleto.
@@ -119,9 +121,13 @@ Esses pontos não foram alterados por tentativa ou especulação nesta etapa.
 
 ## 6. Validação
 
-A validação automatizada é executada por `node tests/run-all.mjs` no GitHub Actions, incluindo checagem de sintaxe, regressões e empacotamento do sistema.
+A validação automatizada do HEAD `515da4acb3a7cf8d7d9c4d58ce932929fec461d3` foi concluída com sucesso no GitHub Actions, execução [#48067174791](https://github.com/yottastrofficial-boop/Nexus/actions/runs/48067174791):
 
-**Importante:** o resultado final da execução referente ao HEAD desta branch deve ser consultado antes de considerar a atualização pronta para revisão. Uma suíte automatizada bem-sucedida não substitui teste manual dentro do Foundry VTT.
+- Sintaxe: **98/98 arquivos aprovados**.
+- Suíte: **91/91 arquivos de teste aprovados**.
+- Inclui os novos testes de geometria/composição/estado de grupos, migração de perícias, identidade do registro de propriedades e contratos de atualização imediata.
+
+**Importante:** essa validação automatizada não substitui teste manual dentro de uma instância real do Foundry VTT. Nenhum teste de runtime no Foundry foi declarado nesta etapa.
 
 ## 7. Próxima etapa recomendada
 
