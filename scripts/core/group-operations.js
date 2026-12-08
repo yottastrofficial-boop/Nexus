@@ -120,6 +120,7 @@ export function createGroupFromSelection({
 export function createGroupSelectionSnapshot({
   groups = [],
   components = [],
+  links = [],
   selectedIds = [],
   cloneValue = cloneDefault
 } = {}) {
@@ -152,9 +153,16 @@ export function createGroupSelectionSnapshot({
     return copy;
   });
   const copiedComponents = (components ?? []).filter(component => selection.has(asId(component.id))).map(cloneValue);
+  // A link is part of a copied composition only when every endpoint is included.
+  // Partial links would silently change the original relationship's meaning.
+  const copiedLinks = (links ?? []).filter(link => {
+    const memberIds = [...new Set((link?.members ?? []).map(asId).filter(Boolean))];
+    return memberIds.length >= 2 && memberIds.every(id => selection.has(id));
+  }).map(cloneValue);
   return {
     components: copiedComponents,
     groups: copiedGroups,
+    links: copiedLinks,
     rootGroupIds: roots.map(group => asId(group.id))
   };
 }
@@ -172,8 +180,10 @@ export function remapGroupSelectionSnapshot(snapshot = {}, {
 } = {}) {
   const sourceComponents = Array.isArray(snapshot.components) ? snapshot.components : [];
   const sourceGroups = Array.isArray(snapshot.groups) ? snapshot.groups : [];
+  const sourceLinks = Array.isArray(snapshot.links) ? snapshot.links : [];
   const componentIdMap = new Map(sourceComponents.map(component => [asId(component.id), `cmp-${createId()}`]));
   const groupIdMap = new Map(sourceGroups.map(group => [asId(group.id), `grp-${createId()}`]));
+  const linkIdMap = new Map(sourceLinks.map(link => [asId(link.id), `lnk-${createId()}`]));
   const components = sourceComponents.map((source, index) => {
     const component = cloneValue(source);
     const w = Math.max(1, Number(component.w) || 1);
@@ -219,8 +229,13 @@ export function remapGroupSelectionSnapshot(snapshot = {}, {
         : {})
     };
   });
+  const links = sourceLinks.map(source => ({
+    ...cloneValue(source),
+    id: linkIdMap.get(asId(source.id)),
+    members: (source.members ?? []).map(id => componentIdMap.get(asId(id))).filter(Boolean)
+  })).filter(link => link.members.length >= 2);
   const rootGroupIds = sourceGroups
     .filter(group => !groupIdMap.has(asId(group.parentGroupId)))
     .map(group => groupIdMap.get(asId(group.id)));
-  return { components, groups, rootGroupIds, componentIdMap, groupIdMap };
+  return { components, groups, links, rootGroupIds, componentIdMap, groupIdMap, linkIdMap };
 }
