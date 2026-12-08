@@ -34,6 +34,23 @@ export function getCompleteGroupsForSelection(groups = [], components = [], sele
   });
 }
 
+/** Translates persisted layout origins while preserving all other group settings. */
+export function shiftGroupLayoutOrigins(groups = [], dx = 0, dy = 0) {
+  const offsetX = Number(dx) || 0;
+  const offsetY = Number(dy) || 0;
+  return (Array.isArray(groups) ? groups : []).map(group => {
+    const copy = cloneData(group);
+    if (copy.layoutOrigin && typeof copy.layoutOrigin === "object") {
+      copy.layoutOrigin = {
+        ...copy.layoutOrigin,
+        x: (Number(copy.layoutOrigin.x) || 0) + offsetX,
+        y: (Number(copy.layoutOrigin.y) || 0) + offsetY
+      };
+    }
+    return copy;
+  });
+}
+
 /**
  * Removes components and prunes only groups that become truly empty.
  * Groups with one direct member or only nested members remain valid.

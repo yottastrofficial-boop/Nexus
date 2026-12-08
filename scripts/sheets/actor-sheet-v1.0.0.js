@@ -2585,7 +2585,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       while (cursor && !seen.has(cursor)) { if (cursor === groupId) return true; seen.add(cursor); cursor = hierarchy.parentById.get(cursor) ?? ""; }
       return false;
     });
-    const savedGroups = subtree.map(item => {
+    const savedGroups = shiftGroupLayoutOrigins(subtree, -left, -top).map(item => {
       const copy = clone(item);
       const isRoot = String(item.id) === groupId;
       copy.parentGroupId = isRoot ? "" : String(item.parentGroupId ?? "");
@@ -2597,8 +2597,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const { id, definition, ...data } = clone(item);
       return { ...data, sourceId:id, x:item.x-left, y:item.y-top };
     });
-    const rootSettings = clone(group);
+    const rootSettings = shiftGroupLayoutOrigins([group], -left, -top)[0];
     for (const key of ["id","name","parentGroupId","componentIds","x","y","w","h","z","stackOrder"]) delete rootSettings[key];
+    rootSettings._layoutOriginRelative = true;
     const saved = clone(readNexusLibraryCollection(game.user, "groups").entries);
     saved.push({ id:`libgrp-${foundry.utils.randomID(8)}`, name, groupSettings:rootSettings, components:savedComponents, groups:savedGroups });
     await writeNexusLibraryCollection(game.user, "groups", saved.slice(-100));
@@ -2991,6 +2992,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
       componentIds.set(item.sourceId, id);
       if (item.id) componentIds.set(String(item.id), id);
     }
+    const groupSettings = clone(composition.groupSettings ?? {});
+    const layoutOriginsAreRelative = groupSettings._layoutOriginRelative === true;
+    delete groupSettings._layoutOriginRelative;
     const sourceGroups = Array.isArray(composition.groups) && composition.groups.length
       ? clone(composition.groups)
       : [{
@@ -2998,7 +3002,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
           name: composition.name,
           parentGroupId: "",
           componentIds: sourceComponents.map(item => item.sourceId),
-          ...(clone(composition.groupSettings ?? {}))
+          ...groupSettings
         }];
     if (!sourceGroups.length) return false;
 
@@ -3058,6 +3062,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
       copy.id = groupIds.get(oldId);
       copy.parentGroupId = source.parentGroupId ? groupIds.get(String(source.parentGroupId)) ?? "" : "";
       copy.componentIds = (source.componentIds ?? []).map(id => componentIds.get(String(id))).filter(Boolean);
+      if (layoutOriginsAreRelative && copy.layoutOrigin && typeof copy.layoutOrigin === "object") {
+        copy.layoutOrigin = { ...copy.layoutOrigin, x: origin.x + (Number(copy.layoutOrigin.x) || 0), y: origin.y + (Number(copy.layoutOrigin.y) || 0) };
+      }
       const isRoot = oldId === String(sourceGroups.find(group => !group.parentGroupId)?.id);
       if (isRoot) {
         copy.name = String(overrides.name ?? composition.name ?? copy.name ?? "Grupo").trim().slice(0, 48) || "Grupo";
