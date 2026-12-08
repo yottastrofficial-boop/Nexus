@@ -1,6 +1,6 @@
 import { findBestAlignmentMatch, getCanvasDropRect } from "../core/canvas-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
-import { buildGroupHierarchy } from "../core/group-hierarchy.js";
+import { buildGroupHierarchy, getGroupsFullyContainedInSelection } from "../core/group-hierarchy.js";
 import { createListenerScope } from "../core/listener-scope.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
 import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
@@ -207,9 +207,11 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const ids = [...(sheet._selectedIds ?? [])];
       if (!ids.length) return false;
       const components = (sheet._currentLayout?.components ?? []).filter(component => ids.includes(component.id)).map(clone);
-      const groups = (sheet._currentLayout?.groups ?? [])
-        .filter(group => (group.componentIds ?? []).length >= 2 && (group.componentIds ?? []).every(id => ids.includes(id)))
-        .map(clone);
+      const groups = getGroupsFullyContainedInSelection(
+        sheet._currentLayout?.groups ?? [],
+        sheet._currentLayout?.components ?? [],
+        ids
+      ).map(clone);
       sheet._clipboard = { components, groups };
       return true;
     };
@@ -234,11 +236,18 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }));
       layout.components.push(...copies);
       layout.groups ??= [];
+      const groupIdMap = new Map((clipboard.groups ?? []).map(group => [
+        String(group.id),
+        `grp-${foundry.utils.randomID(8)}`
+      ]));
       const groupCopies = (clipboard.groups ?? []).map(group => ({
         ...clone(group),
-        id: `grp-${foundry.utils.randomID(8)}`,
-        componentIds: group.componentIds.filter(id => idMap.has(id)).map(id => idMap.get(id))
-      })).filter(group => group.componentIds.length >= 2);
+        id: groupIdMap.get(String(group.id)),
+        parentGroupId: groupIdMap.get(String(group.parentGroupId ?? "")) ?? "",
+        componentIds: (group.componentIds ?? [])
+          .filter(id => idMap.has(String(id)))
+          .map(id => idMap.get(String(id)))
+      }));
       layout.groups.push(...groupCopies);
       await sheet._writeLayouts(layouts, active);
       sheet._selectedIds = new Set(copies.map(component => component.id));
@@ -416,9 +425,13 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           return;
         }
         if (group) {
-          sheet._selectedGroupId = group.id;
-          setSelection(membersByGroupId.get(String(group.id))?.map(element => element.dataset.id) ?? []);
-          event.preventDefault();
+          // A group surface is also its drag handle. A click only selects it;
+          // a pointer movement translates every descendant as one unit.
+          if (!beginGroupMove(group, p, event)) {
+            sheet._selectedGroupId = group.id;
+            setSelection(membersByGroupId.get(String(group.id))?.map(element => element.dataset.id) ?? []);
+            event.preventDefault();
+          }
           return;
         }
       }
