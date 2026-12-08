@@ -1928,6 +1928,8 @@ assert.match(actorPropertyWrites, /setFlag\("nexus", "propertyExpressions"/, "Ex
 assert.ok(propertyValueListeners.includes("evaluateNexusExpression(expression[1].trim()"), "O salvamento deve validar expressões antes de persistir");
 assert.match(canvasInteractions, /preDeleteToken/, "A exclusão de tokens deve ser protegida enquanto os painéis estiverem abertos");
 assert.match(canvasInteractions, /hasDirectlyActiveToken/, "Tokens controlados devem continuar podendo ser excluídos diretamente");
+assert.match(sheetListeners, /persistResourceValue/, "Valores de recursos devem ser persistidos a cada alteração válida sem atraso artificial");
+assert.doesNotMatch(sheetListeners, /pendingResourceValueSaves|180\)/, "A atualização de recursos não deve depender de debounce temporal");
 assert.match(canvasInteractions, /editorPanelsOpen/, "A proteção de teclado deve considerar todos os painéis abertos");
 assert.match(canvasInteractions, /editorPanelsOpen && isTypingTarget/, "Delete/Backspace em campos de texto não deve alcançar atalhos do canvas da cena");
 
