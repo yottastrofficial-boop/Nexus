@@ -57,6 +57,10 @@ assert.match(sheet, /normalizeGroupBounds/,
   "legacy layout normalization must validate optional manual group frames");
 assert.match(sheet, /const minX = members\.reduce/,
   "saving non-free groups must recalculate the content origin without undefined geometry values");
+assert.match(canvasInteractions, /movingGroups[\s\S]*?getGroupBoundsMap[\s\S]*?clampGroupMoveDelta/,
+  "keyboard movement must clamp the full selected group frame to Canvas limits");
+assert.match(canvasInteractions, /Object\.assign\(group, translateGroupGeometry\(group, dx, dy\)\)/,
+  "keyboard movement must translate both manual group frames and automatic layout origins");
 assert.match(canvasInteractions, /type==="group-resize"/,
   "group resize must be a distinct gesture and must not reuse component scaling");
 assert.match(canvasInteractions, /groupEdge/,
