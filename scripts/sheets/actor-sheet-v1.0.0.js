@@ -2639,7 +2639,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (moved === false) return false;
     const refreshed = await this._readLayouts(), nextLayout = refreshed[active];
     const nextHierarchy = buildGroupHierarchy(nextLayout?.groups ?? [], nextLayout?.components ?? []);
-    this._selectedGroupId = parentId;
+    this._selectedGroupId = nextHierarchy.groupById.has(parentId) ? parentId : null;
     this._selectedIds = new Set(nextHierarchy.descendants.get(parentId) ?? []);
     this.render({ force: true });
     return true;
