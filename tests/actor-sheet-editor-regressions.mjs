@@ -70,6 +70,12 @@ assert.match(canvasInteractions, /type==="group-resize"/,
   "group resize must be a distinct gesture and must not reuse component scaling");
 assert.match(canvasInteractions, /edgeAt\(resizeSurface,event\)/,
   "group resizing must use the actual group border and corners as the hit target");
+assert.match(canvasInteractions, /import \{ renderCanvasGroups \} from "\.\/canvas-group-rendering\.js"/,
+  "the interaction controller must delegate group surfaces to the shared renderer");
+assert.doesNotMatch(canvasInteractions, /const renderGroups = \(\) => \{[\s\S]{0,900}createElement\("div"\)/,
+  "the gesture controller must not contain a second group surface renderer");
+assert.match(groupRendering, /nexus-group-container/,
+  "legacy group wrappers must be normalized by the shared renderer before current interactions run");
 assert.match(canvasInteractions, /findGroupSurfaceAtEdge[\s\S]*?parentById/,
   "nested groups must resolve resize edges through their ancestor surfaces when a child card receives the pointer event.");
 assert.doesNotMatch(canvasInteractions, /nexus-group-resize-handle/,
@@ -78,6 +84,8 @@ assert.doesNotMatch(groupRendering, /nexus-group-resize-handle/,
   "the shared renderer must not inject separate group resize buttons");
 assert.match(sheet, /getExplicitlySelectedGroups\(/,
   "group creation must distinguish explicitly selected groups from individually selected descendants");
+assert.match(sheet, /getGroupBoundsMap\(layout\.groups, layout\.components, nextHierarchy, \{ visibleOnly: true \}\)\.get\(id\)/,
+  "new group bounds must include expanded child-group frames, not only leaf card rectangles.");
 assert.match(groupHierarchy, /export function getExplicitlySelectedGroups\(/,
   "explicit group selection semantics must be covered by a reusable hierarchy helper");
 assert.match(sheetListeners, /clearFrameChain\(group\.parentGroupId\)/,
