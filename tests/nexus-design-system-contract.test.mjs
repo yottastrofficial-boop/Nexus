@@ -93,6 +93,21 @@ assert.ok(designSystem.slice(textButtonStart, textButtonEnd).includes(':not([cla
   "Only ordinary text buttons may inherit the profile font.");
 
 assert.match(designSystem, /nexus-component-buttons-background/);
+assert.match(designSystem, /\[role="button"\]\.is-selected[\s\S]*?:not\(\.nexus-component\)/,
+  "The generic selected-control fill must not recolor Canvas cards that use role=button.");
+assert.match(designSystem, /\.nexus-component:not\(\.is-group-member\):not\(:has\(\.nexus-token-subcanvas\)\)/,
+  "Theme category styling must preserve token subcanvas cards as a visual exception.");
+assert.match(legacyStyles, /\.nexus-component\.is-group-member\[style\*="--nexus-component-bg"\]/,
+  "Group members must retain explicitly configured individual backgrounds.");
+assert.match(legacyStyles, /\.nexus-component\.is-group-member\.is-selected[\s\S]*?border:1px solid color-mix/,
+  "A selected group member must highlight its real border instead of relying on an external outline.");
+
+
+assert.match(designSystem, /\.nexus-component:not\(\.is-group-member\)[\s\S]*?background:var\(--nexus-component-bg,var\(--nexus-component-containers-background/,
+  "regular Canvas cards must consume the active theme's container category while preserving explicit card overrides.");
+assert.match(designSystem, /border-color:var\(--nexus-component-border,var\(--nexus-component-containers-border/,
+  "Canvas card borders must follow the active theme unless the card has an explicit border override.");
+
 assert.match(designSystem, /nexus-component-highlights-border-style/);
 assert.match(designSystem, /data-nexus-theme="foundry"/);
 assert.ok(designSystem.includes("html.nexus-design-system .nexus-sheet .nexus-workspace"),
@@ -103,6 +118,14 @@ assert.ok(designSystem.includes('body :not(#sidebar):not(#sidebar *):not(i):not(
   "Profile typography must apply all icon exclusions to the same element, preserving native Foundry/Font Awesome families.");
 assert.match(designSystem, /@media \(prefers-reduced-motion: reduce\)/,
   "Native control transitions must respect the operating system reduced-motion preference.");
+const selectedCanvasRuleStart = designSystem.lastIndexOf("html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.is-selected");
+const selectedCanvasRule = designSystem.slice(selectedCanvasRuleStart, designSystem.indexOf("}", selectedCanvasRuleStart));
+assert.match(selectedCanvasRule, /border-color:/,
+  "Canvas selection must retain the real component border as its highlight.");
+assert.doesNotMatch(selectedCanvasRule, /background(?:-color)?\s*:/,
+  "Canvas selection must not recolor the component background.");
+assert.doesNotMatch(selectedCanvasRule, /outline\s*:/,
+  "Canvas selection must not add an external outline.");
 
 
 const groupSelectionRules = [...legacyStyles.matchAll(/[^{}]*\.nexus-group-surface\.is-selected[^{}]*\{[^{}]*\}/g)].map(match => match[0]);
@@ -110,14 +133,21 @@ assert.ok(groupSelectionRules.length >= 5, "Group selection must remain explicit
 for (const rule of groupSelectionRules) {
   const outlineDeclarations = rule.match(/outline(?:-color)?\s*:[^;]+;/gi) ?? [];
   for (const declaration of outlineDeclarations) {
+    if (/outline\s*:\s*none/i.test(declaration)) continue;
     assert.match(declaration, /var\(--nexus-highlight-color/i,
       "Selected groups must use the active semantic highlight token instead of a fixed or unrelated color.");
   }
 }
+assert.match(groupSelectionRules.at(-1), /outline:\s*none\s*!important/,
+  "The active selection style must remove the external outline and use the group's real border.");
+assert.match(groupSelectionRules.at(-1), /border-color:[\s\S]*?var\(--nexus-highlight-color/i,
+  "The real group border must remain the only selection highlight.");
 
 const groupInspectionRules = [...legacyStyles.matchAll(/[^{}]*\.nexus-component\.is-group-inspecting[^{}]*\{[^{}]*\}/g)].map(match => match[0]);
 assert.ok(groupInspectionRules.length >= 2, "Group inspection must retain its visual state in the sheet.");
 for (const rule of groupInspectionRules) {
+  // The final rule only restores the card's own fill; it is not a highlight rule.
+  if (/background:\s*var\(--nexus-component-bg,transparent\)/i.test(rule)) continue;
   assert.match(rule, /var\(--nexus-highlight-color/i,
     "Group inspection must use the active semantic highlight token.");
   assert.doesNotMatch(rule, /var\(--nexus-accent-color/i,

@@ -3,7 +3,7 @@ import { NEXUS_COMPONENTS as COMPONENTS, normalizeNexusComponentDimension, norma
 import { normalizeUniversalCard } from "../core/universal-card-model.js";
 import { createLibraryDefinition, createLibraryComponentInstance, applyLibraryLayoutOverrides } from "../core/library-models.js";
 import { readNexusLibraryCollection, writeNexusLibraryCollection } from "../core/library-store.js";
-import { DEFAULT_LAYOUT, THEME_TOKENS, THEME_PALETTES, applyScopedTheme } from "../core/theme.js";
+import { DEFAULT_LAYOUT, THEME_TOKENS, THEME_PALETTES, applyScopedTheme, shouldUseLocalTheme } from "../core/theme.js";
 import { DESIGN_THEME_CHOICES } from "../core/design-constants.js";
 import { NexusPanelWindow } from "./panel-window.js";
 import { normalizeSheetSelection, resolveSheetFocusTarget } from "./sheet-focus-controller.js";
@@ -19,7 +19,7 @@ import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
-import { buildGroupHierarchy, getGroupDescendantComponentIds, getGroupsFullyContainedInSelection, pruneEmptyGroups, validateGroupParent } from "../core/group-hierarchy.js";
+import { buildGroupHierarchy, getExplicitlySelectedGroups, getGroupDescendantComponentIds, getGroupsFullyContainedInSelection, pruneEmptyGroups, validateGroupParent } from "../core/group-hierarchy.js";
 import { getGroupBoundsMap, getGroupCompositionBounds, getGroupCopyOffset, normalizeGroupBounds, translateGroupBounds, translateGroupGeometry } from "../core/group-geometry.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
@@ -783,7 +783,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       themeChoices: (() => {
         const effectiveTheme = game.nexus?.design?.getEffectiveTheme?.() ?? null;
         const effectiveProfileId = effectiveTheme?.profile?.id ?? "";
-        const inheritsGlobalTheme = !Object.hasOwn(THEME_TOKENS, layout.theme);
+        const inheritsGlobalTheme = !shouldUseLocalTheme(layout);
         let savedProfiles = [];
         try {
           savedProfiles = game.nexus?.design?.library?.list?.() ?? [];
@@ -798,7 +798,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
           ...savedProfiles.map(profile => ({
             id: `library:${profile.id}`,
             label: profile.name || "Aparência salva",
-            selected: String(profile.id) === String(effectiveProfileId),
+            selected: inheritsGlobalTheme && String(profile.id) === String(effectiveProfileId),
             library: true
           }))
         ];
@@ -1198,7 +1198,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
         this._refreshBoundComponents(changes);
       });
     }
-    renderCanvasGroups(this, form);
     this._bindComponentQuickEdit(form);
     if (this._pendingAliasScrollTop !== undefined) {
       const top = this._pendingAliasScrollTop; this._pendingAliasScrollTop = undefined;
@@ -2597,15 +2596,21 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (!layout) return;
     layout.groups ??= [];
     const hierarchy = buildGroupHierarchy(layout.groups, layout.components ?? []);
-    const selectedGroups = layout.groups.filter(group => {
-      const descendants = hierarchy.descendants.get(String(group.id)) ?? [];
-      return descendants.length > 0 && descendants.every(id => selectedIds.has(id));
-    }).filter(group => {
+    const explicitlySelectedGroupIds = new Set([
+      ...(this._selectedGroupIds ?? []),
+      ...(this._selectedGroupId ? [this._selectedGroupId] : [])
+    ].map(String));
+    const selectedGroups = getExplicitlySelectedGroups(
+      layout.groups,
+      hierarchy,
+      selectedIds,
+      explicitlySelectedGroupIds
+    ).filter(group => {
       let parentId = hierarchy.parentById.get(String(group.id)) ?? "";
       while (parentId) {
         const parent = hierarchy.groupById.get(parentId);
         const parentIds = hierarchy.descendants.get(parentId) ?? [];
-        if (parent && parentIds.length && parentIds.every(id => selectedIds.has(id))) return false;
+        if (parent && explicitlySelectedGroupIds.has(parentId) && parentIds.length && parentIds.every(id => selectedIds.has(id))) return false;
         parentId = hierarchy.parentById.get(parentId) ?? "";
       }
       return true;
@@ -2621,7 +2626,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const parentCandidates = [
       ...selectedGroups.map(group => hierarchy.parentById.get(String(group.id)) ?? ""),
       ...directIds.map(id => hierarchy.componentOwner.get(String(id)) ?? "")
-    ].filter(Boolean);
+    ];
     const commonParent = parentCandidates.length && parentCandidates.every(id => id === parentCandidates[0]) ? parentCandidates[0] : "";
     this._captureHistory();
     const clearAncestorFrames = groupId => {
@@ -2647,15 +2652,14 @@ export class NexusActorSheet extends NexusActorSheetBase {
     };
     layout.groups.push(group);
     const nextHierarchy = buildGroupHierarchy(layout.groups, layout.components);
-    const members = (nextHierarchy.descendants.get(id) ?? []).map(memberId => layout.components.find(component => component.id === memberId)).filter(Boolean);
-    if (members.length) {
-      const left = Math.min(...members.map(item => item.x)), top = Math.min(...members.map(item => item.y));
-      const right = Math.max(...members.map(item => item.x + item.w)), bottom = Math.max(...members.map(item => item.y + item.h));
-      Object.assign(group, { x:left, y:top, w:right-left, h:bottom-top });
-    }
+    // Resolve through the canonical geometry engine so expanded child frames
+    // (manualBounds) remain inside the new parent instead of being clipped.
+    const nextBounds = getGroupBoundsMap(layout.groups, layout.components, nextHierarchy, { visibleOnly: true }).get(id);
+    if (nextBounds) Object.assign(group, nextBounds);
     layout.groups = layout.groups.filter(item => (nextHierarchy.descendants.get(String(item.id)) ?? []).length > 0);
     await this._writeLayouts(layouts, active);
     this._selectedGroupId = id;
+    this._selectedGroupIds = new Set([String(id)]);
     this._selectedIds = new Set(nextHierarchy.descendants.get(id) ?? []);
     this.render({ force: true });
   }
@@ -3292,7 +3296,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._undoStack ??= []; this._redoStack ??= [];
     this._undoStack.push({layouts:clone(layouts),active});
     if (this._undoStack.length > 80) this._undoStack.shift();
-    this._redoStack.length = 0;
+    this._redoStack = [];
   }
   async _restoreHistory(stack, other) {
     if (!stack?.length) return;
@@ -4209,7 +4213,13 @@ if (!hasPath) propertyValueInput.value = "";
     if (!root) return;
     activateCanvasViewport(this, html);
     activateCanvasPlayInteractions(this, html);
-    if (this._mode !== "appearance") return;
+    // In play mode there is no editor gesture controller, so render the
+    // canonical group surfaces here. Appearance mode delegates to the same
+    // renderer through canvas-interactions.js.
+    if (this._mode !== "appearance") {
+      renderCanvasGroups(this, root);
+      return;
+    }
 
     return import("./canvas-interactions.js").then(({ activateCanvasInteractions }) => {
       const liveRoot = this.element;

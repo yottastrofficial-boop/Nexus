@@ -20,13 +20,19 @@ const getElementRect = element => ({
 export function renderCanvasGroups(sheet, root) {
   const canvas = root?.querySelector?.(".nexus-canvas");
   if (!canvas) return { rendered: 0, groups: [] };
+  // Layouts antigos podem conter wrappers reais. Normalize-os para o modelo
+  // atual (componentes como filhos diretos do Canvas) antes de desenhar superfícies.
+  canvas.querySelectorAll(".nexus-group-container").forEach(container => {
+    container.querySelectorAll(".nexus-component").forEach(component => canvas.append(component));
+    container.remove();
+  });
   canvas.querySelectorAll(".nexus-group-surface").forEach(surface => surface.remove());
   const components = [...canvas.querySelectorAll(".nexus-component")];
   const groups = Array.isArray(sheet?._currentLayout?.groups) ? sheet._currentLayout.groups : [];
   sheet._activeGroups = groups;
   const hierarchy = buildGroupHierarchy(groups, components.map(element => ({ id: element.dataset.id })));
   for (const component of components) {
-    component.classList.remove("is-group-member", "is-group-inspecting");
+    component.classList.remove("is-group-member", "is-group-inspecting", "is-group-related");
     delete component.dataset.groupId;
     component.style.removeProperty("--nexus-group-bg");
     component.style.removeProperty("--nexus-group-border");
@@ -36,8 +42,8 @@ export function renderCanvasGroups(sheet, root) {
     if (!owner) continue;
     component.dataset.groupId = ownerId;
     component.classList.add("is-group-member");
-    component.style.setProperty("--nexus-group-bg",sheet._currentLayout?.cardColor??"#273443");
-    component.style.setProperty("--nexus-group-border", owner.borderColor ?? "#52647b");
+    component.style.setProperty("--nexus-group-bg",owner.backgroundColor ?? "var(--nexus-component-containers-background,var(--nexus-panel-card,#273443))");
+    component.style.setProperty("--nexus-group-border", owner.borderColor ?? "var(--nexus-component-containers-border,var(--nexus-panel-border,#52647b))");
     component.style.setProperty("--nexus-group-radius", `${Math.min(32,Math.max(0,Number(owner.borderRadius??8)||0))}px`);
   }
   sheet._groupHierarchy = hierarchy;
@@ -49,6 +55,10 @@ export function renderCanvasGroups(sheet, root) {
   const geometryComponents = components.map(element => ({ id:element.dataset.id, ...getElementRect(element), hidden:element.hidden }));
   const boundsById = getGroupBoundsMap(groups, geometryComponents, hierarchy, { visibleOnly:true });
   const surfaces = new Map();
+  const membersByGroupId = new Map(groups.map(group => [
+    String(group.id),
+    (hierarchy.descendants.get(String(group.id)) ?? []).map(id => elementById.get(String(id))).filter(Boolean)
+  ]));
   for (const group of ordered) {
     const ids = hierarchy.descendants.get(String(group.id)) ?? [];
     const members = ids.map(id => elementById.get(String(id))).filter(element => element && !element.hidden);
@@ -67,32 +77,27 @@ export function renderCanvasGroups(sheet, root) {
     surface.style.setProperty("--nexus-group-outline-offset", `${(maxDepth-depthOf(group.id))*2}px`);
     surface.setAttribute("role", "group");
     surface.setAttribute("aria-label", `Grupo ${String(group.name ?? "sem nome").slice(0,48)}`);
-    if (String(sheet._selectedGroupId ?? "") === String(group.id)) surface.classList.add("is-selected");
+    const selectedGroupIds = sheet._selectedGroupIds ?? new Set();
+    if (String(sheet._selectedGroupId ?? "") === String(group.id) || selectedGroupIds.has(String(group.id))) {
+      surface.classList.add("is-selected");
+    }
     surface.hidden = !!group.hidden;
     const baseZ = members.reduce((min, element) => Math.min(min, readDimension(element.style.zIndex, 1)), Infinity);
     Object.assign(surface.style, {
       left: `${bounds.x}px`, top: `${bounds.y}px`, width: `${bounds.w}px`, height: `${bounds.h}px`,
       zIndex: String(Math.max(0, baseZ - 1))
     });
-    const radius = Number(group.borderRadius ?? 8);
-    const safeRadius = Number.isFinite(radius) ? Math.min(32, Math.max(0, radius)) : 8;
-    surface.style.setProperty("--nexus-group-bg", group.backgroundColor ?? sheet._currentLayout?.cardColor ?? "#273443");
-    surface.style.setProperty("--nexus-group-border", group.borderColor ?? "#52647b");
-    surface.style.setProperty("--nexus-group-radius", `${safeRadius}px`);
+    const radius = Number(group.borderRadius);
+    const safeRadius = Number.isFinite(radius) ? `${Math.min(32, Math.max(0, radius))}px` : "var(--nexus-component-containers-radius,var(--nexus-radius-panel,8px))";
+    surface.style.setProperty("--nexus-group-bg", group.backgroundColor ?? "var(--nexus-component-containers-background,var(--nexus-panel-card,#273443))");
+    surface.style.setProperty("--nexus-group-border", group.borderColor ?? "var(--nexus-component-containers-border,var(--nexus-panel-border,#52647b))");
+    surface.style.setProperty("--nexus-group-radius", safeRadius);
     if(group.kind==="section"||group.showHeader===true){const heading=document.createElement("div");heading.className="nexus-group-heading";const title=document.createElement("span");title.textContent=String(group.title??group.name??"Grupo").slice(0,48);heading.append(title);surface.append(heading);}
-    for (const edge of ["n","ne","e","se","s","sw","w","nw"]) {
-      const handle = document.createElement("button");
-      handle.type = "button";
-      handle.className = "nexus-group-resize-handle";
-      handle.dataset.groupEdge = edge;
-      handle.setAttribute("aria-label", `Redimensionar grupo ${String(group.name ?? "")} pelo lado ${edge}`);
-      surface.append(handle);
-    }
     canvas.append(surface);
     surfaces.set(String(group.id), surface);
   }
   sheet._groupSurfaces = surfaces;
   updateCanvasConnectedCorners(canvas);
   observeCanvasConnectedCorners(canvas);
-  return { rendered: surfaces.size, groups };
+  return { rendered: surfaces.size, groups, hierarchy, membersByGroupId, surfaces };
 }

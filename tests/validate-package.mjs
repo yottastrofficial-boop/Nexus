@@ -1417,11 +1417,15 @@ assert.match(css,/nexus-property-options-toolbar/,"O buscador de propriedades de
 
 const canvasGroups = await readFile(new URL("../scripts/sheets/canvas-group-rendering.js", import.meta.url), "utf8");
 const canvasCorners = await readFile(new URL("../scripts/sheets/canvas-connected-corners.js", import.meta.url), "utf8");
-assert.match(sheetCode,/renderCanvasGroups\(this, form\)/,"Grupos devem ser renderizados também no Modo Padrão");
+assert.match(sheetCode,/if \(this\._mode !== "appearance"\) \{[\s\S]*?renderCanvasGroups\(this, root\)/,"Grupos devem ser renderizados no Modo Padrão pelo mesmo renderer compartilhado.");
+assert.doesNotMatch(sheetCode,/renderCanvasGroups\(this, form\)/,"A ficha não deve renderizar os mesmos grupos duas vezes no modo de aparência.");
 assert.match(canvasGroups,/nexus-group-surface/,"O renderizador compartilhado deve criar a superfície visual do grupo");
 assert.match(canvasGroups,/depthOf\(group\.id\) > 0\) surface\.classList\.add\("is-nested"\)/,"Grupos internos devem ser identificados para evitar bordas sobrepostas");
 assert.match(css,/\.nexus-group-surface\.is-nested:not\(\.is-folder\)/,"Grupos aninhados devem ter contorno deslocado sem duplicar a borda do pai");
 assert.match(canvasGroups,/is-group-member/,"O renderizador compartilhado deve marcar os componentes pertencentes a grupos");
+assert.match(canvasInteractions,/import \{ renderCanvasGroups \} from "\.\/canvas-group-rendering\.js"/,"O controlador de gestos deve consumir o renderizador compartilhado de grupos");
+assert.match(canvasInteractions,/const result = renderCanvasGroups\(sheet, root/,"O renderizador compartilhado deve fornecer os índices usados pelos gestos");
+
 assert.ok(css.includes(".nexus-group-surface.is-static"),"Superfícies de grupo no Modo Padrão não devem bloquear controles");
 
 
@@ -1898,7 +1902,10 @@ assert.match(template, /<small data-component-property-name/, "O nome da proprie
 assert.doesNotMatch(canvasGroupRendering, /nexus-group-handle|data-group-handle/, "Grupos não devem renderizar alças ou cabeçalhos que consumam espaço");
 assert.doesNotMatch(canvasInteractions, /data-group-handle/, "A seleção de grupos não deve depender de alças visuais");
 assert.match(canvasGroupRendering, /buildGroupHierarchy/, "As superfícies devem respeitar a hierarquia de grupos");
-assert.match(canvasInteractions, /hierarchy\.descendants/, "Movimentar um grupo deve incluir todos os descendentes");
+assert.match(canvasInteractions, /membersByGroupId = result\.membersByGroupId/,
+  "O controlador deve receber do renderer compartilhado os membros completos de cada grupo.");
+assert.match(canvasGroupRendering, /hierarchy\.descendants\.get\(String\(group\.id\)\)/,
+  "Movimentar um grupo deve incluir todos os descendentes calculados pela hierarquia canônica.");
 
 assert.match(canvasPlayInteractions, /focusin/);
 assert.match(canvasPlayInteractions, /getTriggeredActions\(component,name,context\)/, "A execução deve consultar os gatilhos atuais e aplicar filtros de deduplicação");
@@ -1937,8 +1944,8 @@ assert.match(sheet, /this\._libraryAssetScope = "personal"/, "Salvar grupos deve
 assert.match(template, /data-group-setting-block="layout"/, "O Inspector de grupo deve separar configurações de organização");
 assert.match(template, /data-group-setting-block="section"/, "O Inspector deve apresentar opções específicas para Seções");
 assert.match(sheet, /data-group-member-count/, "O Inspector deve resumir a quantidade de membros e subgrupos");
-assert.match(canvasInteractions, /is-group-related/, "O renderizador do Canvas deve limpar estados visuais temporários de grupo");
-assert.match(canvasInteractions, /nexus-group-heading/, "Seções devem renderizar cabeçalho no Canvas");
+assert.match(canvasGroupRendering, /is-group-related/, "O renderizador compartilhado deve limpar estados visuais temporários de grupo");
+assert.match(canvasGroupRendering, /nexus-group-heading/, "Seções devem renderizar cabeçalho no Canvas");
 assert.match(css, /\.nexus-component\.is-group-related/, "Membros relacionados devem usar destaque sutil");
 assert.match(css, /\.nexus-group-inspector-block/, "O Inspector de grupos deve usar blocos visuais organizados");
 
