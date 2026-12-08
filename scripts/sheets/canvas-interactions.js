@@ -135,6 +135,10 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     };
     listen(canvas,"nexus:selectionchange", scheduleConnectedCorners);
     const syncGroupBounds = (updateCorners = true) => {
+      const movedIds = new Set([
+        ...(gesture?.starts ?? []).map(item => item.el?.dataset?.id).filter(Boolean),
+        ...(keyboardMoveStarts ?? []).map(item => item.el?.dataset?.id).filter(Boolean)
+      ]);
       for (const g of (sheet._activeGroups ?? [])) {
         const members = (membersByGroupId.get(String(g.id)) ?? []).filter(element => !element.hidden);
         if (!members.length) continue;
@@ -146,15 +150,15 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         const autoLayout = g.layoutMode && g.layoutMode !== "free";
         const padding = autoLayout ? clamp(Number(g.padding) || 0, 0, 120) : 0;
         const headerOffset = g.showHeader === true ? 28 : 0;
-        const originX = x - padding;
-        const originY = y - padding - headerOffset;
+        const hasStoredOrigin = autoLayout && g.layoutOrigin && typeof g.layoutOrigin === "object";
+        const wholeGroupMoved = members.every(element => movedIds.has(element.dataset.id));
+        const originX = hasStoredOrigin && !wholeGroupMoved ? Number(g.layoutOrigin.x) || 0 : x - padding;
+        const originY = hasStoredOrigin && !wholeGroupMoved ? Number(g.layoutOrigin.y) || 0 : y - padding - headerOffset;
         const collapsed = g.kind === "section" && g.showHeader === true && g.collapsed === true;
         const width = right + padding - originX;
         const height = collapsed ? 28 + padding * 2 : bottom + padding - originY;
         Object.assign(g, { x: originX, y: originY, w: width, h: height });
-        if (autoLayout && g.layoutOrigin && typeof g.layoutOrigin === "object") {
-          g.layoutOrigin = { x: originX, y: originY };
-        }
+        if (hasStoredOrigin && wholeGroupMoved) g.layoutOrigin = { x: originX, y: originY };
         const surface = groupSurfacesById.get(String(g.id));
         if (surface) {
           Object.assign(surface.style, {
