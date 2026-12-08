@@ -1,6 +1,6 @@
-## Versão atual — 1.0.0.211
+## Versão atual — 1.0.0.212
 
-A linha 1.0.0.211 parte da árvore integral da 1.0.0.185. As alterações posteriores foram deixadas fora desta base para que o desenvolvimento prossiga a partir de uma referência conhecida. O número 1.0.0.211 identifica esta nova linha de pacote; a validação funcional/visual no Foundry VTT 14.360 precisa ser realizada nesta versão.
+A 1.0.0.212 integra a atualização da ficha Canvas, geometria e hierarquia de grupos, composição, transferência com a Biblioteca e persistência das propriedades. Esta build é destinada à validação funcional/visual no Foundry VTT 14.360; a aprovação da CI não substitui o teste no cliente real.
 
 ## Candidata — 1.0.0.185
 
