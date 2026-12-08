@@ -7,19 +7,18 @@ const finitePixel = value => {
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
 export function getCanvasContentBounds(rectangles = []) {
-  const rects = (rectangles ?? []).filter(rect => rect && typeof rect === "object")
-    .map(rect => ({
-      x: finitePixel(rect.x),
-      y: finitePixel(rect.y),
-      w: Math.max(0, finitePixel(rect.w)),
-      h: Math.max(0, finitePixel(rect.h))
-    }));
-  if (!rects.length) return null;
-  const x = Math.min(...rects.map(rect => rect.x));
-  const y = Math.min(...rects.map(rect => rect.y));
-  const right = Math.max(...rects.map(rect => rect.x + rect.w));
-  const bottom = Math.max(...rects.map(rect => rect.y + rect.h));
-  return { x, y, w: right - x, h: bottom - y };
+  let x = Infinity, y = Infinity, right = -Infinity, bottom = -Infinity, count = 0;
+  for (const rect of rectangles ?? []) {
+    if (!rect || typeof rect !== "object") continue;
+    const left = finitePixel(rect.x), top = finitePixel(rect.y);
+    const width = Math.max(0, finitePixel(rect.w)), height = Math.max(0, finitePixel(rect.h));
+    x = Math.min(x, left);
+    y = Math.min(y, top);
+    right = Math.max(right, left + width);
+    bottom = Math.max(bottom, top + height);
+    count++;
+  }
+  return count ? { x, y, w: right - x, h: bottom - y } : null;
 }
 
 export function normalizeGroupSurfaceInsets(value = {}) {
