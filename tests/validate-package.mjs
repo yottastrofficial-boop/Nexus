@@ -1523,7 +1523,7 @@ assert.doesNotMatch(sheet, /MB é calculado automaticamente pelo nível/);
 assert.doesNotMatch(sheetCode, /data-property-value-hint/);
 assert.match(sheet, /propertyFormulaMode \? \(storedExpression \?\? effectivePath\.formula \?\?/);
 assert.match(propertyValueListeners, /from "\.\.\/core\/actor-property-writes\.js"/, "O listener deve usar o serviço central de gravação serializada");
-assert.match(propertyValueListeners, /await propertyService\\.write\\(sheet\\.actor, path, value, \\{ clearExpression: typeof existingExpression === "string" \\}\\)/, "O Inspector deve persistir valores pela fachada pública e remover fórmulas anteriores na mesma operação");
+assert.match(propertyValueListeners, /await propertyService\.write\(sheet\.actor, path, value, \{ clearExpression: typeof existingExpression === "string" \}\)/, "O Inspector deve persistir valores pela fachada pública e remover fórmulas anteriores na mesma operação");
 assert.ok(propertyValueListeners.includes("await propertyService.write(sheet.actor, path, String(value), { expression: true })"), "Fórmulas do Inspector devem usar a fachada pública");
 assert.match(sheetListeners, /await serializeActorPropertyWrite\(sheet\.actor, async \(\) => \{/, "Edições manuais e fórmulas devem compartilhar a mesma fila de persistência");
 assert.match(sheet, /async _updateSystemValue\(input\) \{\s*return serializeActorPropertyWrite\(this\.actor/, "Campos de dados e sliders devem usar a fila comum de gravação");
