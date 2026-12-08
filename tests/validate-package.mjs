@@ -396,7 +396,7 @@ const groupCompositionSource = await read("scripts/core/group-composition.js");
 assert.ok(canvasGroupRenderingSource.includes("getCollapsedGroupVisibility") && canvasGroupRenderingSource.includes("toggle.dataset.groupCollapse"), "Seções devem recolher a apresentação sem remover componentes");
 const canvasGroupCollapseTests = await read("tests/canvas-group-collapse.test.mjs");
 assert.ok(canvasGroupCollapseTests.includes("a collapsed section hides its descendant components"), "O recolhimento deve preservar os dados e ocultar apenas a apresentação dos descendentes");
-assert.ok(actor.includes("_toggleGroupCollapsed") && listener.includes('key==="collapsed"'), "O estado de recolhimento deve ser editável e persistido pelo Inspector");
+assert.ok(sheet.includes("_toggleGroupCollapsed") && sheetListeners.includes('key==="collapsed"'), "O estado de recolhimento deve ser editável e persistido pelo Inspector");
 assert.ok(groupCompositionSource.includes('collapsed:kind==="section"&&showHeader'), "Somente seções com cabeçalho podem persistir o estado recolhido");
 const groupOperations = await read("scripts/core/group-operations.js");
 const groupOperationsTests = await read("tests/group-operations.test.mjs");
