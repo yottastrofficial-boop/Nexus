@@ -1,0 +1,135 @@
+import { buildGroupHierarchy } from "./group-hierarchy.js";
+
+const finite = value => Number.isFinite(Number(value)) ? Number(value) : null;
+
+/** Returns the smallest rectangle containing all valid rectangles. */
+export function unionGroupBounds(...rectangles) {
+  const valid = rectangles.flat().filter(Boolean).map(rect => {
+    const x = finite(rect.x), y = finite(rect.y), w = finite(rect.w), h = finite(rect.h);
+    return x === null || y === null || w === null || h === null || w < 0 || h < 0
+      ? null
+      : { x, y, w, h };
+  }).filter(Boolean);
+  if (!valid.length) return null;
+  const x = Math.min(...valid.map(rect => rect.x));
+  const y = Math.min(...valid.map(rect => rect.y));
+  const right = Math.max(...valid.map(rect => rect.x + rect.w));
+  const bottom = Math.max(...valid.map(rect => rect.y + rect.h));
+  return { x, y, w: right - x, h: bottom - y };
+}
+
+/** Validates a persisted group frame without changing its source object. */
+export function normalizeGroupBounds(bounds, limits = null) {
+  const normalized = unionGroupBounds(bounds);
+  if (!normalized) return null;
+  if (limits) {
+    const width = Math.max(1, finite(limits.width) ?? 1);
+    const height = Math.max(1, finite(limits.height) ?? 1);
+    normalized.w = Math.max(1, Math.min(normalized.w, width));
+    normalized.h = Math.max(1, Math.min(normalized.h, height));
+    normalized.x = Math.max(0, Math.min(normalized.x, width - normalized.w));
+    normalized.y = Math.max(0, Math.min(normalized.y, height - normalized.h));
+  }
+  return normalized;
+}
+
+/**
+ * Group bounds are the union of visible content and an optional explicit frame.
+ * Legacy x/y/w/h remain derived fields; manualBounds is the additive user frame.
+ */
+export function resolveGroupBounds(group = {}, contentBounds = null) {
+  return unionGroupBounds(contentBounds, group.manualBounds);
+}
+
+/**
+ * Calculates nested group frames from the leaves upward. Child group frames are
+ * included so a parent always contains an expanded child surface, even when its
+ * visible component bounds are smaller.
+ */
+export function getGroupBoundsMap(groups = [], components = [], hierarchy = null, { visibleOnly = false } = {}) {
+  const tree = hierarchy ?? buildGroupHierarchy(groups, components);
+  const componentById = new Map((components ?? []).map(component => [String(component.id), component]));
+  const boundsById = new Map();
+  const ordered = [...(groups ?? [])].sort((a, b) =>
+    (tree.depthById.get(String(b.id)) ?? 0) - (tree.depthById.get(String(a.id)) ?? 0)
+  );
+
+  for (const group of ordered) {
+    const rectangles = [];
+    for (const id of tree.directComponents.get(String(group.id)) ?? []) {
+      const component = componentById.get(String(id));
+      if (!component || (visibleOnly && component.hidden)) continue;
+      const rect = component.bounds ?? component;
+      rectangles.push(rect);
+    }
+    for (const childId of tree.children.get(String(group.id)) ?? []) {
+      const childBounds = boundsById.get(String(childId));
+      if (childBounds) rectangles.push(childBounds);
+    }
+    const contentBounds = unionGroupBounds(rectangles);
+    const bounds = resolveGroupBounds(group, contentBounds);
+    if (bounds) boundsById.set(String(group.id), bounds);
+  }
+  return boundsById;
+}
+
+/** Resizes one group frame without changing any component geometry. */
+export function resizeGroupBounds(startBounds, direction, deltaX, deltaY, limits, options = {}) {
+  const start = normalizeGroupBounds(startBounds, limits);
+  if (!start) return null;
+  const edge = String(direction ?? "");
+  const minWidth = Math.max(1, finite(options.minWidth) ?? 100);
+  const minHeight = Math.max(1, finite(options.minHeight) ?? 70);
+  let box = { ...start };
+
+  if (edge.includes("e")) box.w = Math.max(minWidth, start.w + deltaX);
+  if (edge.includes("s")) box.h = Math.max(minHeight, start.h + deltaY);
+  if (edge.includes("w")) {
+    box.w = Math.max(minWidth, start.w - deltaX);
+    box.x = start.x + start.w - box.w;
+  }
+  if (edge.includes("n")) {
+    box.h = Math.max(minHeight, start.h - deltaY);
+    box.y = start.y + start.h - box.h;
+  }
+
+  const grid = Math.max(0, finite(options.grid) ?? 0);
+  if (grid > 0) {
+    if (edge.includes("w")) {
+      const right = start.x + start.w;
+      box.x = Math.round(box.x / grid) * grid;
+      box.w = right - box.x;
+    } else if (edge.includes("e")) {
+      box.w = Math.round((box.x + box.w) / grid) * grid - box.x;
+    }
+    if (edge.includes("n")) {
+      const bottom = start.y + start.h;
+      box.y = Math.round(box.y / grid) * grid;
+      box.h = bottom - box.y;
+    } else if (edge.includes("s")) {
+      box.h = Math.round((box.y + box.h) / grid) * grid - box.y;
+    }
+  }
+
+  box.w = Math.max(minWidth, box.w);
+  box.h = Math.max(minHeight, box.h);
+  return normalizeGroupBounds(box, limits);
+}
+
+/** Translates a manual group frame by the same delta as its contents. */
+export function translateGroupBounds(bounds, deltaX, deltaY) {
+  const normalized = normalizeGroupBounds(bounds);
+  if (!normalized) return null;
+  return {
+    ...normalized,
+    x: normalized.x + (finite(deltaX) ?? 0),
+    y: normalized.y + (finite(deltaY) ?? 0)
+  };
+}
+
+/** Returns a composition's placement bounds, including manually expanded groups. */
+export function getGroupCompositionBounds(groups = [], components = []) {
+  const componentBounds = (components ?? []).map(component => component.bounds ?? component);
+  const manualFrames = (groups ?? []).map(group => group.manualBounds).filter(Boolean);
+  return unionGroupBounds(componentBounds, manualFrames);
+}
