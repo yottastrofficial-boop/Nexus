@@ -41,8 +41,8 @@ export function updateCanvasConnectedCorners(canvas, tolerance = 2.5) {
     if (width < 100 || height < 100) node.classList.add("is-compact");
     else node.classList.remove("is-compact");
   }
-  const components = allComponents.filter(node => !node.classList.contains("is-group-member"));
-  // Group surfaces are independent rounded containers. Component contact logic must not square their corners.
+  // Todos os cards participam do cálculo, inclusive os membros de grupos.
+  // As superfícies dos grupos permanecem independentes e não entram nesta malha.
   const surfaces = components.map(node => ({ node, prefix: "nexus-component" }));
   for (const { node, prefix } of surfaces) node.classList.remove(
     ...cornerNames.map(name => prefix + "-corner-square-" + name),
