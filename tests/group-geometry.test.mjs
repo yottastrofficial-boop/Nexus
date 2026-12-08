@@ -47,6 +47,7 @@ test("resize supports all eight directions and keeps the opposite edge fixed", (
   assert.deepEqual(resizeGroupBounds(start, "e", 40, 0, { width: 800, height: 800 }), { x: 100, y: 100, w: 240, h: 120 });
   assert.deepEqual(resizeGroupBounds(start, "w", 40, 0, { width: 800, height: 800 }), { x: 140, y: 100, w: 160, h: 120 });
   assert.deepEqual(resizeGroupBounds(start, "n", 0, -20, { width: 800, height: 800 }), { x: 100, y: 80, w: 200, h: 140 });
+  assert.deepEqual(resizeGroupBounds(start, "s", 0, 20, { width: 800, height: 800 }), { x: 100, y: 100, w: 200, h: 140 });
   assert.deepEqual(resizeGroupBounds(start, "se", 25, 15, { width: 800, height: 800 }), { x: 100, y: 100, w: 225, h: 135 });
   assert.deepEqual(resizeGroupBounds(start, "ne", 20, -15, { width: 800, height: 800 }), { x: 100, y: 85, w: 220, h: 135 });
   assert.deepEqual(resizeGroupBounds(start, "sw", -20, 15, { width: 800, height: 800 }), { x: 80, y: 100, w: 220, h: 135 });
