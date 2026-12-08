@@ -251,3 +251,43 @@ test("resolve percentual de alias nativo por value/max e protege máximo inváli
   assert.equal(invalid.value, null);
   assert.equal(invalid.readOnly, true);
 });
+
+
+test("preserva metadados de leitura e destino ao resolver alias de propriedade derivada", () => {
+  const alias = {
+    key: "attributes.power",
+    targetPath: "attributes.for.name",
+    label: "Poder"
+  };
+  const resolver = createResolver({
+    getRulebookPropertyValue: (_actor, path) => path === "attributes.for.name"
+      ? { matched: true, value: "Força", readOnly: true }
+      : { matched: false },
+    resolveAliasPath: () => ({ path: "attributes.for.name", alias, suffix: "name" })
+  });
+
+  const resolved = resolver.resolve({ system: {} }, "attributes.power.name");
+  assert.equal(resolved.value, "Força");
+  assert.equal(resolved.path, "attributes.power.name");
+  assert.equal(resolved.alias, alias);
+  assert.equal(resolved.virtual, true);
+  assert.equal(resolved.readOnly, true);
+  assert.equal(resolved.sourcePath, undefined);
+});
+
+test("preserva destino físico de alias cujo valor é projetado por propriedade virtual", () => {
+  const alias = {
+    key: "identity.avatar",
+    targetPath: "identity.portrait.img",
+    label: "Retrato"
+  };
+  const resolver = createResolver({
+    resolveAliasPath: () => ({ path: "identity.portrait.img", alias, suffix: "img" })
+  });
+
+  const resolved = resolver.resolve({ img: "portrait.webp", system: {} }, "identity.avatar.img");
+  assert.equal(resolved.value, "portrait.webp");
+  assert.equal(resolved.virtual, true);
+  assert.equal(resolved.readOnly, undefined);
+  assert.equal(resolved.sourcePath, "img");
+});
