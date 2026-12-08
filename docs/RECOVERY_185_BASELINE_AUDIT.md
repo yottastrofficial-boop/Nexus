@@ -506,3 +506,69 @@ Critério de saída:
 
 ### Próxima atividade técnica
 Concluir o mapa de dependências da ficha e dos eventos do Canvas, confrontar os contratos da 185 com os diffs das PRs selecionadas e produzir a matriz de adoção por arquivo/função. Nenhuma alteração funcional deve anteceder esse mapa.
+
+
+## 9. Mapa inicial de dependências — ficha e Canvas
+
+A leitura estática dos módulos da ficha confirmou as seguintes relações:
+
+### 9.1 Coordenação da ficha
+
+A classe `NexusActorSheet` concentra, na mesma unidade, preparação de contexto, migração, resolução de bindings, fórmulas, atualização reativa, perícias, recursos, ações de componentes, layouts, Biblioteca, aparência, grupos, histórico, camadas, seleção, montagem de painéis e ativação do Canvas.
+
+Essa concentração não deve ser resolvida com uma extração em massa. A sequência segura é identificar primeiro estado e ownership; depois extrair operações puras e projeções; por último separar coordenadores com contratos explícitos. A classe principal deve continuar como fachada/coordenadora enquanto os módulos forem migrados.
+
+### 9.2 Relação entre renderização e listeners
+
+O fluxo observado em 1.0.0.185 é:
+
+1. `_onRender` aguarda a renderização-base.
+2. Executa migrações e inicialização de dados do Actor.
+3. Aplica o escopo visual da ficha e ativa listeners.
+4. Instala o ajuste do viewport e Hooks de atualização.
+5. Renderiza grupos, vincula edição rápida e renderiza mídia.
+6. Atualiza componentes vinculados e ativa o Canvas.
+7. A função `activateActorSheetListeners`, chamada durante o passo 3, também chama `_activateCanvas` antes de montar a UI flutuante.
+
+**Achado concreto:** a referência 185 possui dois caminhos de chamada para `_activateCanvas` durante o mesmo ciclo de renderização: um dentro da ativação dos listeners e outro ao final de `_onRender`. A PR #170 remove a chamada do caminho dos listeners e estabelece um único ponto de ativação após as etapas de renderização. Essa correção é uma candidata de alta prioridade, mas deverá ser portada com teste de ordem: a ativação única não pode ocorrer antes de os elementos de Canvas, mídia e componentes vinculados estarem prontos.
+
+### 9.3 Contrato dos listeners
+
+A função `activateActorSheetListeners(sheet, html, dependencies)` recebe a instância da ficha e um conjunto explícito de dependências. Os listeners especializados de aliases, propriedades, recursos, perícias, Canvas e modo de uso chamam métodos privados da ficha.
+
+A verificação estática inicial dos métodos `sheet._*` referenciados pelos módulos inspecionados não encontrou chamadas sem método correspondente na classe principal. Isso é um sinal positivo de consistência, mas não substitui testes de execução: métodos podem existir e ainda receber argumentos ou estados incompatíveis.
+
+Antes de extrair métodos, cada chamada entre listener e ficha deverá ser classificada como:
+- comando de domínio;
+- leitura de estado;
+- alteração de estado transitório;
+- persistência;
+- atualização visual;
+- abertura/fechamento de janela.
+
+O objetivo é reduzir o acoplamento sem transformar a ficha em um objeto global de acesso irrestrito.
+
+### 9.4 Fronteiras já existentes a reutilizar
+
+A 185 já separa partes importantes:
+- renderização de mídia e conteúdo adaptativo;
+- listeners de aliases, propriedades, recursos e perícias;
+- interações do Canvas e interações do modo de uso;
+- viewport, ajuste de Canvas e renderização de grupos;
+- geometria, hierarquia e composição de grupos;
+- estado de seleção/interação e resolução de foco;
+- janela de painel e camada de janelas;
+- serviços de propriedades, fórmulas, persistência e Biblioteca.
+
+Essas fronteiras serão avaliadas antes de novas extrações. Não será criado um módulo novo apenas para renomear ou encapsular uma função sem reduzir dependência, duplicação ou risco.
+
+### 9.5 Riscos imediatos identificados
+
+| Risco | Evidência inicial | Tratamento |
+|---|---|---|
+| Ativação duplicada do Canvas | Chamada em `activateActorSheetListeners` e ao final de `_onRender` | Portar a responsabilidade única da PR #170 e testar ordem/teardown |
+| Classe principal muito concentrada | 4.108 linhas; múltiplos domínios na mesma classe | Extrair por fronteira e contrato, não por tamanho de arquivo |
+| Dependência de métodos privados nos listeners | Listeners recebem a instância `sheet` e chamam métodos `_*` | Inventariar comandos e estado antes de criar fachadas |
+| Re-renderização e eventos repetidos | Listeners e ativação são chamados no ciclo de renderização | Testar renderizações sucessivas, fechamento e reabertura |
+| Cascata visual extensa | CSS principal com aproximadamente 10 mil linhas | Não limpar antes de mapear seletores e comparar a interface |
+
