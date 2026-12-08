@@ -1,3 +1,17 @@
+## Revisão integrada — 1.0.0.210
+
+A revisão reúne correções de isolamento das interações do Canvas, cancelamento seguro de gestos, superfície compartilhada dos grupos e preservação de vínculos internos em cópias.
+
+- O modo de uso não compartilha listeners de edição.
+- Gestos interrompidos são revertidos sem persistir estados parciais.
+- Membros agrupados mantêm a superfície compartilhada, com realces de seleção separados.
+- Cópia, colagem e duplicação preservam vínculos internos e remapeiam identificadores.
+- Os contratos automatizados verificam histórico, undo/redo, molduras manuais, `layoutOrigin`, vínculos e camadas.
+- CI aprovada: 122/122 arquivos de teste e 110/110 scripts; o ZIP de instalação foi construído e validado.
+- A publicação do manifesto ocorre somente após o workflow confirmar o asset `nexus.zip`.
+- A validação visual/funcional no Foundry VTT 14.360 ainda está pendente.
+- **Último checkpoint funcional confirmado: `1.0.0.192`.**
+
 ## Revisão integrada — 1.0.0.209
 
 A revisão estabiliza a persistência e a interação de grupos do Canvas após a recuperação da ficha em 1.0.0.208.

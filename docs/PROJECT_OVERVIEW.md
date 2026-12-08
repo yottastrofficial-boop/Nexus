@@ -1,3 +1,14 @@
+## Revisão 1.0.0.210 — validação do Canvas
+
+A revisão integra correções de isolamento das interações, encerramento de gestos, superfície compartilhada dos grupos e preservação de vínculos em operações de cópia.
+
+- O modo de uso e o modo de edição mantêm seus listeners isolados.
+- Gestos interrompidos durante reconstrução ou encerramento da ficha restauram geometria, seleção e histórico temporários.
+- Os grupos mantêm uma superfície visual compartilhada; a seleção de membros relacionados não reintroduz fundos ou bordas individuais.
+- A cópia e duplicação de composições completas preservam vínculos internos com IDs remapeados.
+- Os contratos automatizados cobrem também undo/redo, molduras manuais, `layoutOrigin` e reordenação de camadas.
+- A CI verifica 122/122 arquivos de teste e 110/110 scripts. A validação visual/funcional no Foundry VTT 14.360 ainda depende de teste manual.
+
 ## Revisão 1.0.0.209 — estabilização dos grupos do Canvas
 
 A revisão corrige problemas na persistência e interação de grupos e subgrupos sem alterar o modelo de dados salvo.

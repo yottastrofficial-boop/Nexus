@@ -1,3 +1,11 @@
+## NEXUS 1.0.0.210 — Validação do Canvas
+
+- Isola as interações de edição e modo de uso e cancela gestos incompletos com rollback do estado temporário.
+- Consolida a superfície compartilhada dos grupos e os realces de seleção dos membros relacionados.
+- Preserva vínculos internos ao copiar, colar e duplicar composições completas.
+- Amplia os contratos automatizados para histórico, undo/redo, molduras manuais, `layoutOrigin`, vínculos e camadas.
+- CI e pacote candidato aprovados; a validação visual/funcional no Foundry VTT 14.360 permanece pendente.
+
 ## NEXUS 1.0.0.209 — Estabilização de grupos do Canvas
 
 - Preserva molduras manuais durante a gravação e calcula limites automáticos de grupos superiores com base nas molduras dos subgrupos visíveis.
