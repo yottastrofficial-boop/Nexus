@@ -110,9 +110,15 @@ assert.ok(groupSelectionRules.length >= 5, "Group selection must remain explicit
 for (const rule of groupSelectionRules) {
   const outlineDeclarations = rule.match(/outline(?:-color)?\s*:[^;]+;/gi) ?? [];
   for (const declaration of outlineDeclarations) {
+    if (/outline\s*:\s*none/i.test(declaration)) continue;
     assert.match(declaration, /var\(--nexus-highlight-color/i,
       "Selected groups must use the active semantic highlight token instead of a fixed or unrelated color.");
   }
+}
+assert.match(groupSelectionRules.at(-1), /outline:\s*none\s*!important/,
+  "The active selection style must remove the external outline and use the group's real border.");
+assert.match(groupSelectionRules.at(-1), /border-color:[\s\S]*?var\(--nexus-highlight-color/i,
+  "The real group border must remain the only selection highlight.");
 }
 
 const groupInspectionRules = [...legacyStyles.matchAll(/[^{}]*\.nexus-component\.is-group-inspecting[^{}]*\{[^{}]*\}/g)].map(match => match[0]);
