@@ -73,7 +73,7 @@ export function renderActorSheetRichMedia(sheet, root, { resolveNexusBinding, is
       if (!node) return;
       const source = node.dataset.nexusExpressionSource ?? (node.textContent ?? "");
       if (!node.dataset.nexusExpressionSource) node.dataset.nexusExpressionSource = source;
-      const pattern = allowPlainUrls ? /\\{\\{\\s*([^{}]+?)\\s*\\}\\}|https?:\\/\\/[^\\s<>]+/gi : /\\{\\{\\s*([^{}]+?)\\s*\\}\\}/gi;
+      const pattern = allowPlainUrls ? /\{\{\s*([^{}]+?)\s*\}\}|https?:\/\/[^\s<>]+/gi : /\{\{\s*([^{}]+?)\s*\}\}/gi;
       if (!pattern.test(source)) return;
       pattern.lastIndex = 0;
       const fragment = document.createDocumentFragment();
@@ -83,10 +83,10 @@ export function renderActorSheetRichMedia(sheet, root, { resolveNexusBinding, is
         const wrapped = match[1] !== undefined;
         const token = wrapped ? String(match[1]).trim() : String(match[0]).replace(/[),.!?;]+$/, "").trim();
         let resolved = token, forceImage = false;
-        if (wrapped && !/^https?:\\/\\//i.test(token)) {
+        if (wrapped && !/^https?:\/\//i.test(token)) {
           const binding = resolveNexusBinding(sheet.actor, token);
           resolved = binding.value == null ? "" : String(binding.value).trim();
-          forceImage = binding.path === "img" || /\\.(?:img|image|portrait|avatar|token)$/i.test(binding.path || token) || binding.alias?.type === "image";
+          forceImage = binding.path === "img" || /\.(?:img|image|portrait|avatar|token)$/i.test(binding.path || token) || binding.alias?.type === "image";
         }
         const explicitUrl = wrapped && /^https?:\\/\\//i.test(token);
         const resolvedIsMedia = wrapped && !explicitUrl && isMediaSource(resolved);
@@ -100,7 +100,7 @@ export function renderActorSheetRichMedia(sheet, root, { resolveNexusBinding, is
       const signature = [...fragment.childNodes].map(child => child.nodeType === 3
         ? "text:" + child.textContent
         : [child.tagName, child.className ?? "", child.getAttribute?.("src") ?? child.getAttribute?.("href") ?? "", child.textContent ?? ""].join(":")
-      ).join("\\u001f");
+      ).join("\u001f");
       node.dataset.richRendered = "true";
       node.dataset.nexusExpressionText = "true";
       if (node.dataset.nexusRenderedSignature === signature) return;
