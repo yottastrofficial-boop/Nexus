@@ -43,6 +43,7 @@ export function updateCanvasConnectedCorners(canvas, tolerance = 2.5) {
   }
   // Todos os cards participam do cálculo, inclusive os membros de grupos.
   // As superfícies dos grupos permanecem independentes e não entram nesta malha.
+  const components = allComponents;
   const surfaces = components.map(node => ({ node, prefix: "nexus-component" }));
   for (const { node, prefix } of surfaces) node.classList.remove(
     ...cornerNames.map(name => prefix + "-corner-square-" + name),
