@@ -645,3 +645,83 @@ A PR #169, no seu HEAD `4dd732171c57e398ca3e8bdd67db43dad9bd8fba`, registrou CI 
 
 Para o HEAD desta branch, a consulta ao GitHub não retornou execução do workflow `Validate NEXUS`; apenas um check externo permanecia enfileirado. Também não foi possível executar `node tests/run-all.mjs` localmente nesta sessão, pois o ambiente não conseguiu resolver o host do GitHub para obter a árvore do repositório. Assim, a validação própria permanece pendente e não é declarada aprovada.
 
+
+
+## 11. Pacote de interação do Canvas — foco, gestos e rollback
+
+**Estado:** implementação integrada seletivamente; validação automatizada e homologação real ainda pendentes.
+
+### 11.1 Abertura de painéis sem duplicação
+
+A adaptação da PR #174 foi aplicada à estrutura de janelas da 1.0.0.185 sem adotar a reorganização do Inspector posterior.
+
+- Cada ficha mantém um mapa próprio de promessas de abertura por chave de painel.
+- Chamadas concorrentes para o mesmo painel aguardam a mesma renderização.
+- Uma abertura nova aguarda a conclusão da geração anterior antes de criar outra instância com a mesma chave.
+- A promessa só remove o registro se ainda for a proprietária daquela chave.
+- A restauração de painéis pode ocorrer sem roubar o foco do usuário.
+- O fechamento da ficha limpa os registros pendentes.
+
+A organização de painéis permanece a da 185: não houve unificação de Propriedades, Organização e Comportamento em uma janela única.
+
+### 11.2 Contexto do portal flutuante
+
+Foi incorporado o contexto de interação da PR #172 por meio de `sheet-panel-context.js`.
+
+- A ficha mantém uma referência explícita ao portal flutuante que foi reparentado para `document.body`.
+- A referência é limpa quando o portal é desmontado.
+- O Canvas consegue reconhecer eventos originados no portal e nas janelas ApplicationV2.
+- A identificação de painéis de edição considera apenas os painéis que realmente editam componentes, sem confundir a Biblioteca ou painéis auxiliares com o Inspector.
+
+Isso evita que atalhos e eventos de foco tratem controles reparentados como se estivessem fora da ficha.
+
+### 11.3 Ciclo de vida de gestos do ponteiro
+
+A evolução do ciclo de eventos do Canvas foi adaptada sem transplantar as mudanças de Workspace ou o novo modelo de molduras manuais.
+
+- Cada gesto permanece associado ao `pointerId` que o iniciou.
+- Movimentos de outros ponteiros não podem alterar ou encerrar o gesto ativo.
+- O `pointerup` aplica as coordenadas finais antes de persistir.
+- `pointercancel` e perda inesperada de captura restauram o estado inicial, em vez de salvar um movimento parcial.
+- O rollback restaura estilos inline, metadados dos grupos, seleção original de marquee e captura do ponteiro.
+- O snapshot de histórico criado pelo gesto é removido apenas quando pertence àquele gesto cancelado.
+- A limpeza do Canvas cancela o gesto ativo antes de abortar os listeners.
+
+### 11.4 Movimentos por teclado
+
+O movimento por teclado agora possui ciclo de cancelamento separado do ciclo de confirmação.
+
+- A seleção é verificada antes de criar um snapshot de histórico.
+- Estilos inline e metadados dos grupos são capturados antes do primeiro deslocamento.
+- Um movimento limitado a zero não cria uma alteração persistida nem deixa uma entrada inútil no histórico.
+- A perda do ciclo do Canvas restaura o estado original e remove somente o snapshot criado por aquele movimento.
+- O encerramento normal por tecla liberada ou perda de foco continua confirmando movimentos válidos; o teardown cancela em vez de confirmar.
+
+### 11.5 Limite de adoção de grupos e molduras
+
+A análise das PRs #205, #207 e #208 mostrou que parte da evolução posterior depende de um modelo de molduras manuais e do módulo `group-frame-geometry.js`, que não existe na referência 1.0.0.185. A PR #205 também reestrutura `group-composition.js` e o cálculo de frames para considerar subgrupos manuais.
+
+Essas mudanças **não foram transplantadas como pacote**. Introduzir agora `boundsMode`, molduras manuais e geometria paralela alteraria o modelo de grupos da referência antes de termos uma matriz de compatibilidade. O próximo trabalho de grupos deverá separar:
+- correções compatíveis com a hierarquia existente `parentGroupId` / `componentIds`;
+- preservação de `layoutOrigin` em movimentos de grupos aninhados;
+- bloqueios efetivos e seleção múltipla;
+- recursos novos de molduras manuais, que exigem decisão de produto e testes de migração.
+
+### 11.6 Cobertura adicionada
+
+Foram adicionados testes estáticos de regressão para:
+- abertura concorrente e limpeza de painéis;
+- contexto de portal e janelas flutuantes;
+- identificação de gestos por ponteiro;
+- aplicação das coordenadas finais no `pointerup`;
+- rollback de `pointercancel` e perda de captura;
+- restauração de seleção, geometria e metadados;
+- cancelamento de movimento por teclado;
+- remoção de snapshots de histórico sem alterações efetivas.
+
+### 11.7 Validação pendente
+
+O workflow `Validate NEXUS` não retornou execução para o HEAD atual da branch nem para a branch de validação `refactor/recovery-185-ci-validation`. O mirror foi criado apenas para testar o gatilho `push` previsto no workflow; ele contém a mesma árvore de código e um commit sem alterações de arquivos.
+
+Nenhum teste desta adaptação é declarado aprovado até que o runner seja executado. A validação real de pointer capture, foco, abertura/fechamento de janelas e persistência ainda exige o Foundry VTT 14.360.
+
