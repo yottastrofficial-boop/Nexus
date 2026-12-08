@@ -3419,7 +3419,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
       ? (placement === "inside" ? String(targetGroup.id) : hierarchy.parentById.get(String(targetGroup.id)) ?? "")
       : (hierarchy.componentOwner.get(String(targetComponent.id)) ?? "");
     if (sourceGroup) {
-      if (placement === "inside" && !validateGroupParent(layout.groups, sourceGroup.id, targetParentId)) return;
+      if (!validateGroupParent(layout.groups, sourceGroup.id, targetParentId)) {
+        ui.notifications?.warn?.("Esse destino criaria um ciclo na hierarquia.");
+        return;
+      }
       if (sourceGroup.id === targetParentId) return;
       this._captureHistory();
       sourceGroup.parentGroupId = targetParentId || "";
