@@ -552,7 +552,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           return;
         }
       }
-      if(component?.classList.contains("is-locked")) return;
+      if(component?.classList.contains("is-locked") || component?.classList.contains("is-group-locked")) return;
       if (!component && !mod) { sheet._selectedGroupId = null; sheet._selectedGroupIds = new Set(); }
       if(!component){gesture={type:"marquee",start:p,additive:mod,original:new Set(sheet._selectedIds),originalGroupId:groupSelectionBefore.id,originalGroupIds:groupSelectionBefore.ids};markGestureActive();selectionBox.hidden=true;Object.assign(selectionBox.style,{left:`${p.x}px`,top:`${p.y}px`,width:"0px",height:"0px"});canvas.setPointerCapture(event.pointerId);event.preventDefault();return;}
       const id=component.dataset.id; let edge=edgeAt(component,event);
