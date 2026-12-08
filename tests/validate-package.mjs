@@ -387,6 +387,10 @@ const canvasLockedMovementTests = await read("tests/canvas-locked-movement.test.
 const groupCompositionOriginTests = await read("tests/group-composition-nested-origin.test.mjs");
 assert.ok(canvasLockedMovementTests.includes("locked Canvas elements never enter a movement gesture"), "Componentes bloqueados devem possuir regressão de movimento");
 assert.ok(groupCompositionOriginTests.includes("parent layout movement shifts nested layout origins"), "Subgrupos devem preservar a origem após deslocamentos do grupo-pai");
+const groupLayoutTests = await read("tests/group-composition-layouts.test.mjs");
+assert.ok(groupLayoutTests.includes("reapplying the same layout is idempotent"), "O motor de layout deve ser idempotente");
+assert.ok(groupLayoutTests.includes("grid layout fills rows in reading order"), "A grade deve manter ordem de leitura e linha parcial");
+assert.ok(groupLayoutTests.includes("section defaults to a visible header"), "Seções devem considerar a altura do cabeçalho no layout");
 const groupOperations = await read("scripts/core/group-operations.js");
 const groupOperationsTests = await read("tests/group-operations.test.mjs");
 assert.ok(groupOperationsTests.includes("deleting members preserves one-member groups"), "A exclusão deve preservar grupos com membros remanescentes");
