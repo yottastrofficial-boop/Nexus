@@ -2,7 +2,7 @@
  * Registers the Actor property value editor interactions.
  * Formula parsing and persistence stay isolated from the general sheet listeners.
  */
-import { serializeActorPropertyWrite, writePropertyExpression } from "../core/actor-property-writes.js";
+import { serializeActorPropertyWrite, writePropertyExpressionInQueue } from "../core/actor-property-writes.js";
 
 export function activateActorPropertyValueListeners(sheet, inspectorNamespace, isSheetOwnedControl, dependencies) {
   const {
@@ -69,7 +69,7 @@ export function activateActorPropertyValueListeners(sheet, inspectorNamespace, i
           if (skillFormulaMatch) {
             await sheet.actor.update({ [`system.skills.${skillFormulaMatch[1]}.formula`]: String(value).trim().slice(0, 500) }, { render: false });
           } else {
-            await writePropertyExpression(sheet.actor, path, String(value));
+            await writePropertyExpressionInQueue(sheet.actor, path, String(value));
           }
           sheet._refreshBoundComponentsSafely();
           return;
@@ -89,7 +89,7 @@ export function activateActorPropertyValueListeners(sheet, inspectorNamespace, i
         const valueKind = kind;
         if (resolvedPath.readOnly) {
           if (String(value ?? "").trim() === "" && typeof existingExpression === "string") {
-            await writePropertyExpression(sheet.actor, path, null);
+            await writePropertyExpressionInQueue(sheet.actor, path, null);
             sheet._refreshBoundComponentsSafely();
             return;
           }
@@ -149,7 +149,7 @@ export function activateActorPropertyValueListeners(sheet, inspectorNamespace, i
         // Persist the replacement value first. If the document update fails,
         // the previous formula remains intact instead of being silently lost.
         if (typeof existingExpression === "string") {
-          await writePropertyExpression(sheet.actor, path, null);
+          await writePropertyExpressionInQueue(sheet.actor, path, null);
         }
         sheet._refreshBoundComponentsSafely();
         }).catch(() => {});

@@ -1,4 +1,4 @@
-import { validateGroupParent } from "../core/group-hierarchy.js";
+import { buildGroupHierarchy, validateGroupParent } from "../core/group-hierarchy.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { writeNexusLibraryCollection, updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryDefinition, createLibraryComponentInstance, planLibraryDefinitionUpdate } from "../core/library-models.js";
@@ -1226,6 +1226,18 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         return;
       }
       if (String(group.parentGroupId ?? "") === parentId) return;
+      const hierarchy = buildGroupHierarchy(groups, layout.components ?? []);
+      const clearFrameChain = startId => {
+        let cursor = String(startId ?? ""), seen = new Set();
+        while (cursor && !seen.has(cursor)) {
+          seen.add(cursor);
+          const affected = hierarchy.groupById.get(cursor);
+          if (affected) delete affected.manualBounds;
+          cursor = hierarchy.parentById.get(cursor) ?? "";
+        }
+      };
+      clearFrameChain(group.parentGroupId);
+      clearFrameChain(parentId);
       sheet._captureHistory();
       group.parentGroupId = parentId;
       await sheet._writeLayouts(layouts, active);
@@ -1237,6 +1249,16 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const input=event.currentTarget,groupId=sheet._selectedGroupId;if(!groupId)return;
       const layouts=await sheet._readLayouts(),active=sheet._activeLayoutId(),layout=layouts[active],group=layout?.groups?.find(item=>item.id===groupId);if(!group)return;
       sheet._captureHistory();const key=input.dataset.groupSetting,value=input.type==="checkbox"?input.checked:input.value;
+      if (["kind","layoutMode","gap","padding","columns","align","showHeader"].includes(key)) {
+        const hierarchy = buildGroupHierarchy(layout.groups ?? [], layout.components ?? []);
+        let cursor = String(groupId), seen = new Set();
+        while (cursor && !seen.has(cursor)) {
+          seen.add(cursor);
+          const affected = hierarchy.groupById.get(cursor);
+          if (affected) delete affected.manualBounds;
+          cursor = hierarchy.parentById.get(cursor) ?? "";
+        }
+      }
       if(key==="name")group.name=String(value??"").trim().slice(0,48)||"Grupo";
       else if(key==="title")group.title=String(value??"").slice(0,48);
       else if(key==="kind"){group.kind=["folder","container","section"].includes(value)?value:"container";if(group.kind==="section"&&group.showHeader===undefined)group.showHeader=true;}

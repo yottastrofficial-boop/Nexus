@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import {
   buildGroupHierarchy,
   getGroupDescendantComponentIds,
+  getGroupsFullyContainedInSelection,
+  pruneEmptyGroups,
   getGroupTreeSnapshot,
   validateGroupParent
 } from "../scripts/core/group-hierarchy.js";
@@ -82,3 +84,67 @@ assert.equal(getGroupTreeSnapshot("missing", snapshotGroups, snapshotComponents)
 assert.equal(snapshotComponents[0].id, "snapshot-component", "snapshot creation must not mutate source components");
 
 console.log("NEXUS group-hierarchy: testes aprovados.");
+
+
+// Selection snapshots retain complete nested groups, including groups with
+// one direct component and parent groups whose contents live in child groups.
+const selectionGroups = [
+  { id: "selection-root", name: "Raiz", componentIds: ["selection-a"] },
+  { id: "selection-child", name: "Filho", parentGroupId: "selection-root", componentIds: ["selection-b"] },
+  { id: "selection-nested", name: "Neto", parentGroupId: "selection-child", componentIds: ["selection-c"] },
+  { id: "selection-sibling", name: "Irmão", parentGroupId: "selection-root", componentIds: ["selection-d"] }
+];
+const selectionComponents = ["a", "b", "c", "d"].map(id => ({ id: `selection-${id}` }));
+const completeSelection = getGroupsFullyContainedInSelection(
+  selectionGroups,
+  selectionComponents,
+  ["selection-a", "selection-b", "selection-c", "selection-d"]
+);
+assert.deepEqual(
+  completeSelection.map(group => group.id),
+  ["selection-root", "selection-child", "selection-nested", "selection-sibling"],
+  "complete selection must preserve the entire nested group tree"
+);
+assert.deepEqual(
+  getGroupsFullyContainedInSelection(selectionGroups, selectionComponents, ["selection-b", "selection-c"])
+    .map(group => group.id),
+  ["selection-child", "selection-nested"],
+  "a complete nested branch can be copied without its partially selected ancestor"
+);
+const oneAndNestedGroups = [
+  { id: "single-component", componentIds: ["selection-a"] },
+  { id: "nested-parent", componentIds: [] },
+  { id: "nested-child", parentGroupId: "nested-parent", componentIds: ["selection-b"] }
+];
+assert.deepEqual(
+  getGroupsFullyContainedInSelection(oneAndNestedGroups, selectionComponents, ["selection-a", "selection-b"])
+    .map(group => group.id),
+  ["single-component", "nested-parent", "nested-child"],
+  "one-component groups and parents with child-group contents remain eligible"
+);
+assert.equal(
+  getGroupsFullyContainedInSelection(selectionGroups, selectionComponents, ["selection-a", "selection-c"])
+    .some(group => group.id === "selection-root"),
+  false,
+  "a group with an unselected descendant must not be copied as a complete composition"
+);
+
+
+// Pruning after deletion keeps one-component groups and nested containers,
+// and removes only groups whose complete subtree became empty.
+const afterDeleteGroups = [
+  { id: "keep-single", componentIds: ["remaining-a"] },
+  { id: "keep-parent", componentIds: [], parentGroupId: "" },
+  { id: "keep-child", componentIds: ["remaining-b"], parentGroupId: "keep-parent" },
+  { id: "remove-empty", componentIds: ["deleted-a"] },
+  { id: "remove-empty-parent", componentIds: [], parentGroupId: "remove-empty" }
+];
+const prunedGroups = pruneEmptyGroups(afterDeleteGroups, [
+  { id: "remaining-a" },
+  { id: "remaining-b" }
+]);
+assert.deepEqual(
+  prunedGroups.map(group => group.id),
+  ["keep-single", "keep-parent", "keep-child"],
+  "pruning must preserve valid single-member and nested groups while removing empty branches"
+);

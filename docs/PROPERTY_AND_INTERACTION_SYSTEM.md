@@ -161,6 +161,11 @@ O registro de leitura combina propriedades do Core, propriedades nativas, person
 
 A arquitetura segue incremental: o registro atual não equivale ainda a um sistema global de módulos, grafo universal de dependências ou migração universal de IDs. Expressões de texto e regras de representação já são reavaliadas por eventos de atualização do Actor, sem polling. A ficha compara os caminhos alterados com as referências dos componentes e atualiza apenas os afetados; isso ainda não equivale a um grafo global de dependências com nós e ciclos explícitos.
 
+### Concorrência das gravações de propriedades
+
+As gravações de propriedades e expressões são serializadas por Actor para evitar que operações simultâneas sobrescrevam snapshots mais recentes. Chamadas independentes devem usar `writePropertyExpression`, que entra na fila automaticamente. Um fluxo que já esteja dentro de `serializeActorPropertyWrite` deve usar `writePropertyExpressionInQueue`; não se deve aguardar uma segunda entrada na mesma fila a partir da própria operação, pois isso cria uma espera circular. Os caminhos são validados e segmentos perigosos de protótipo são rejeitados antes da persistência.
+
+
 ## 6. Implementação por etapas
 
 ### Implementado nesta etapa

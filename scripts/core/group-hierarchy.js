@@ -120,6 +120,35 @@ export function buildGroupHierarchy(groups = [], components = []) {
   return { groupById, parentById, directComponents, children, descendants, roots, rows, componentOwner, depthById };
 }
 
+/**
+ * Returns the groups whose complete descendant composition is included in a selection.
+ * Direct membership may contain a single component or none when the group owns child groups.
+ * Callers remap IDs and detach a copied root when its original parent is not included.
+ */
+export function getGroupsFullyContainedInSelection(groups = [], components = [], selectedComponentIds = []) {
+  const hierarchy = buildGroupHierarchy(groups, components);
+  const selected = new Set([...selectedComponentIds].map(String));
+  return (groups ?? []).filter(group => {
+    const id = String(group?.id ?? "");
+    const descendants = hierarchy.descendants.get(id) ?? [];
+    return id !== "" && descendants.length > 0 && descendants.every(componentId => selected.has(String(componentId)));
+  }).map(group => ({
+    ...group,
+    componentIds: [...(hierarchy.directComponents.get(String(group.id)) ?? [])]
+  }));
+}
+
+/**
+ * Removes groups that no longer contain any descendant components.
+ * Groups with a single direct component or nested child groups remain valid.
+ */
+export function pruneEmptyGroups(groups = [], components = []) {
+  const hierarchy = buildGroupHierarchy(groups, components);
+  return (groups ?? []).filter(group =>
+    (hierarchy.descendants.get(String(group?.id ?? "")) ?? []).length > 0
+  );
+}
+
 export function getGroupDescendantComponentIds(groupId, hierarchy) {
   return [...(hierarchy?.descendants?.get(String(groupId)) ?? [])];
 }

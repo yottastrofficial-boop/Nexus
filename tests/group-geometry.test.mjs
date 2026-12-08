@@ -1,0 +1,152 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  getGroupBoundsMap,
+  getGroupCompositionBounds,
+  normalizeGroupBounds,
+  resizeGroupBounds,
+  resolveGroupBounds,
+  translateGroupBounds,
+  translateGroupGeometry,
+  getGroupCopyOffset,
+  clampGroupMoveDelta
+} from "../scripts/core/group-geometry.js";
+import { buildGroupHierarchy } from "../scripts/core/group-hierarchy.js";
+
+test("manual frame expands around content without changing component geometry", () => {
+  const content = { x: 100, y: 80, w: 120, h: 60 };
+  const manual = { x: 80, y: 60, w: 180, h: 110 };
+  assert.deepEqual(resolveGroupBounds({ manualBounds: manual }, content), manual);
+  assert.deepEqual(content, { x: 100, y: 80, w: 120, h: 60 });
+});
+
+test("content outside a manual frame expands the group instead of clipping members", () => {
+  assert.deepEqual(
+    resolveGroupBounds({ manualBounds: { x: 20, y: 20, w: 80, h: 60 } }, { x: 10, y: 15, w: 120, h: 90 }),
+    { x: 10, y: 15, w: 120, h: 90 }
+  );
+});
+
+test("nested group frames contribute to their parent bounds", () => {
+  const groups = [
+    { id: "parent", componentIds: ["a"] },
+    { id: "child", parentGroupId: "parent", componentIds: ["b"], manualBounds: { x: 5, y: 5, w: 300, h: 200 } }
+  ];
+  const components = [
+    { id: "a", x: 100, y: 100, w: 40, h: 30 },
+    { id: "b", x: 120, y: 120, w: 40, h: 30 }
+  ];
+  const tree = buildGroupHierarchy(groups, components);
+  const bounds = getGroupBoundsMap(groups, components, tree);
+  assert.deepEqual(bounds.get("child"), { x: 5, y: 5, w: 300, h: 200 });
+  assert.deepEqual(bounds.get("parent"), { x: 5, y: 5, w: 300, h: 200 });
+});
+
+test("resize supports all eight directions and keeps the opposite edge fixed", () => {
+  const start = { x: 100, y: 100, w: 200, h: 120 };
+  assert.deepEqual(resizeGroupBounds(start, "e", 40, 0, { width: 800, height: 800 }), { x: 100, y: 100, w: 240, h: 120 });
+  assert.deepEqual(resizeGroupBounds(start, "w", 40, 0, { width: 800, height: 800 }), { x: 140, y: 100, w: 160, h: 120 });
+  assert.deepEqual(resizeGroupBounds(start, "n", 0, -20, { width: 800, height: 800 }), { x: 100, y: 80, w: 200, h: 140 });
+  assert.deepEqual(resizeGroupBounds(start, "s", 0, 20, { width: 800, height: 800 }), { x: 100, y: 100, w: 200, h: 140 });
+  assert.deepEqual(resizeGroupBounds(start, "se", 25, 15, { width: 800, height: 800 }), { x: 100, y: 100, w: 225, h: 135 });
+  assert.deepEqual(resizeGroupBounds(start, "ne", 20, -15, { width: 800, height: 800 }), { x: 100, y: 85, w: 220, h: 135 });
+  assert.deepEqual(resizeGroupBounds(start, "sw", -20, 15, { width: 800, height: 800 }), { x: 80, y: 100, w: 220, h: 135 });
+  assert.deepEqual(resizeGroupBounds(start, "nw", 20, 15, { width: 800, height: 800 }), { x: 120, y: 115, w: 180, h: 105 });
+});
+
+test("resize respects grid, minimum size and canvas limits", () => {
+  assert.deepEqual(
+    resizeGroupBounds({ x: 100, y: 100, w: 200, h: 120 }, "nw", -17, -13, { width: 800, height: 800 }, { grid: 20 }),
+    { x: 80, y: 80, w: 220, h: 140 }
+  );
+  assert.deepEqual(
+    resizeGroupBounds({ x: 0, y: 0, w: 110, h: 80 }, "nw", 1000, 1000, { width: 800, height: 800 }),
+    { x: 10, y: 10, w: 100, h: 70 }
+  );
+  assert.deepEqual(
+    resizeGroupBounds({ x:700, y:100, w:100, h:100 }, "e", 200, 0, { width:800, height:800 }),
+    { x:700, y:100, w:100, h:100 }
+  );
+  assert.equal(normalizeGroupBounds({ x: NaN, y: 0, w: 10, h: 10 }), null);
+});
+
+test("a saved manual frame survives a relative Library placement round-trip", () => {
+  const sourceGroups = [{ id:"root", manualBounds:{ x:-20, y:10, w:260, h:180 } }];
+  const sourceComponents = [
+    { id:"a", x:0, y:0, w:100, h:60 },
+    { id:"b", x:130, y:80, w:80, h:50 }
+  ];
+  const compositionBounds = getGroupCompositionBounds(sourceGroups, sourceComponents);
+  const relative = {
+    ...sourceGroups[0].manualBounds,
+    x:sourceGroups[0].manualBounds.x - compositionBounds.x,
+    y:sourceGroups[0].manualBounds.y - compositionBounds.y
+  };
+  const relativeGroups = [{ id:"root", manualBounds:relative }];
+  const relativeComponents = sourceComponents.map(component => ({
+    ...component,
+    x:component.x - compositionBounds.x,
+    y:component.y - compositionBounds.y
+  }));
+  const libraryBounds = getGroupCompositionBounds(relativeGroups, relativeComponents);
+  const placement = { x:300, y:220 };
+  const restored = translateGroupBounds(relative, placement.x - libraryBounds.x, placement.y - libraryBounds.y);
+  assert.deepEqual(restored, { x:300, y:230, w:260, h:180 });
+});
+
+test("legacy compositions with missing coordinates retain a valid placement rectangle", () => {
+  assert.deepEqual(getGroupCompositionBounds([], [{ id:"legacy", w:100, h:50 }]), {x:0,y:0,w:100,h:50});
+});
+
+test("manual frames translate and composition bounds include their expansion", () => {
+  assert.deepEqual(
+    translateGroupBounds({ x: 20, y: 30, w: 200, h: 100 }, 15, -5),
+    { x: 35, y: 25, w: 200, h: 100 }
+  );
+  assert.deepEqual(
+    getGroupCompositionBounds(
+      [{ manualBounds: { x: -10, y: -5, w: 250, h: 160 } }],
+      [{ id: "a", x: 0, y: 0, w: 100, h: 60 }]
+    ),
+    { x: -10, y: -5, w: 250, h: 160 }
+  );
+});
+
+
+test("group geometry translation preserves manual frames and automatic layout origins", () => {
+  assert.deepEqual(
+    translateGroupGeometry({
+      id:"nested",
+      manualBounds:{x:10,y:20,w:180,h:100},
+      layoutOrigin:{x:24,y:36}
+    }, 40, -10),
+    {
+      id:"nested",
+      manualBounds:{x:50,y:10,w:180,h:100},
+      layoutOrigin:{x:64,y:26}
+    }
+  );
+});
+
+test("composition duplication uses one bounded offset near Canvas edges", () => {
+  assert.deepEqual(
+    getGroupCopyOffset({x:640,y:120,w:160,h:100},{width:800,height:800},20),
+    {x:-20,y:20}
+  );
+  assert.deepEqual(
+    getGroupCopyOffset({x:20,y:20,w:160,h:100},{width:800,height:800},20),
+    {x:20,y:20}
+  );
+});
+
+
+test("group movement keeps the entire expanded frame inside the Canvas", () => {
+  assert.deepEqual(
+    clampGroupMoveDelta(50, -80, {x:700,y:100,w:100,h:100}, {width:800,height:800}),
+    {x:0,y:-80}
+  );
+  assert.deepEqual(
+    clampGroupMoveDelta(-200, 200, {x:100,y:100,w:100,h:100}, {width:800,height:800}),
+    {x:-100,y:200}
+  );
+});
