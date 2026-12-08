@@ -309,11 +309,25 @@ const manifest = JSON.parse(await read("system.json"));
 const stableManifest = JSON.parse(await read("manifest.json"));
 const releaseWorkflow = await read(".github/workflows/release.yml");
 const sheet = await read("scripts/sheets/actor-sheet-v1.0.0.js");
+const propertyResolver = await read("scripts/core/property-resolver.js");
+const actorAliases = await read("scripts/core/actor-aliases.js");
+const actorPropertyDefinitions = await read("scripts/core/actor-property-definitions.js");
+const actorPropertyService = await read("scripts/core/actor-property-service.js");
+const bootstrap = await read("scripts/nexus-v1.0.0.js");
 const template = await read("templates/actors/actor-sheet.hbs");
 const skills = await read("scripts/core/skills.js");
 const css = await read("styles/nexus-v1.0.0.css");
 const readme = await read("README.md");
 const changelog = (await read("CHANGELOG.md")) + "\n" + (await read("docs/archive/CHANGELOG_PRE_1.0.0.70.md"));
+assert.ok(bootstrap.includes('registerLazyService("actor.properties"') && bootstrap.includes("createNexusActorPropertyService"), "game.nexus.properties deve ser registrado como serviço público lazy");
+assert.ok(sheet.includes("export const createNexusActorPropertyService"), "A ficha deve expor a composição canônica do serviço de propriedades");
+assert.ok(sheet.includes("service?.read ? service.read(actor, options)"), "O seletor deve consumir o Read Model pela fachada pública");
+assert.ok(sheet.includes("propertyService.subscribe(this.actor"), "A ficha deve observar alterações pela API pública");
+assert.ok(sheet.includes("this._nexusPropertyUnsubscribe?.()"), "A inscrição de reatividade deve ser encerrada no teardown da ficha");
+assert.ok(actorPropertyService.includes("serializeActorPropertyWrite"), "A fachada deve serializar gravações por Actor");
+assert.ok(actorPropertyService.includes("nexusPropertyUpdated"), "A fachada deve publicar eventos de alteração de propriedades");
+assert.ok(actorPropertyService.includes("binding.readOnly || (binding.virtual"), "A fachada deve bloquear gravações em propriedades virtuais/somente leitura");
+
 const interactions = await read("scripts/core/interactions.js");
 const propertyCatalog = await read("scripts/core/property-catalog.js");
 const propertySchema = await read("scripts/core/property-schema.js");
@@ -376,7 +390,7 @@ const libraryPreferences = await read("scripts/core/library-preferences.js");
 const libraryStore = await read("scripts/core/library-store.js");
 const universalLibraryTemplate = await read("templates/library/library.hbs");
 const actorSheetRendering = await read("scripts/sheets/actor-sheet-rendering.js");
-const sheetCode = [sheet, sheetListeners, canvasInteractions, canvasPlayInteractions, libraryApplication, libraryCatalogExplorer, actorSheetRendering, propertyPickerView, panelWindow, themeModule].join("\n");
+const sheetCode = [sheet, propertyResolver, actorAliases, actorPropertyDefinitions, sheetListeners, canvasInteractions, canvasPlayInteractions, libraryApplication, libraryCatalogExplorer, actorSheetRendering, propertyPickerView, panelWindow, themeModule].join("\n");
 
 assert.match(sheetListeners, /game\.nexus\?\.library\?\.open/, "A ficha deve abrir a Biblioteca Universal compartilhada");
 assert.doesNotMatch(template, /data-open-nexus-library|nexus-open-library/, "A ficha não deve exibir o antigo botão de abertura da Biblioteca");
@@ -414,9 +428,9 @@ assert.match(sheet,/applyGroupLayouts\(layout\.groups,\s*layout\.components\)/);
 assert.match(sheetListeners, /validateGroupParent\(groups, groupId, parentId\)/, "A mudança de grupo superior deve rejeitar ciclos");
 assert.match(sheet, /createNexusSharePackage, parseNexusSharePackage/, "A ficha deve utilizar o formato unificado de pacotes");
 assert.match(sheet, /async _prepareContext\(options = \{\}\) \{\s*\/\/ O modo padrão é estado real da ficha, não apenas fallback de apresentação\.\s*this\._mode \?\?= "play";/, "O modo Padrão deve existir no estado interno antes da preparação da ficha");
-assert.match(sheet, /target && typeof target === "object" && Object\.hasOwn\(target, "value"\)/, "Aliases de atributo devem editar o campo value de objetos");
-assert.match(sheet, /Object\.hasOwn\(target, suffix\)/, "Aliases de recurso devem resolver value/max sem substituir o objeto");
-assert.match(sheet, /const lookupPath = normalizeNexusPropertyPath\(path\)/, "Caminhos singulares e abreviados devem usar o normalizador canônico");
+assert.match(actorAliases, /const hasValue = isRecord && Object\.hasOwn\(target, "value"\)/, "Aliases devem identificar estruturas pelo valor realmente armazenado");
+assert.match(actorAliases, /Object\.hasOwn\(target, "max"\)/, "Aliases de recurso devem resolver value/max sem substituir o objeto");
+assert.match(actorAliases, /const lookupPath = normalizePropertyPath\(path\)/, "Caminhos singulares e abreviados devem usar o normalizador canônico");
 assert.doesNotMatch(sheet, /data-property-value-path/, "O identificador visual de caminho deve ser removido");
 assert.match(propertyValueListeners, /resolvedPath\.alias && !targetPath/, "Aliases sem caminho físico devem salvar em customData");
 assert.match(sheetListeners, /component\.dataPath\s*=\s*path;/, "O componente deve preservar o identificador do alias");
@@ -490,7 +504,7 @@ const canonicalRegistry = createPropertyRegistry({
   native: [{ key: "combat.defense.value", type: "string", derived: false, label: "Defesa editável" }]
 });
 assert.equal(canonicalRegistry.resolve("combat.defense.value")?.readOnly, false, "Propriedades mecânicas do Core devem permanecer valores editáveis, sem cálculo obrigatório");
-assert.equal(canonicalRegistry.resolve("combat.defense.value")?.type, "number", "Módulos não podem alterar o tipo de uma propriedade do Core");
+assert.equal("type" in canonicalRegistry.resolve("combat.defense.value"), false, "Módulos não podem introduzir um tipo primitivo na propriedade do Core");
 assert.equal(canonicalRegistry.resolve("attributes.for.value")?.readOnly, false, "Atributos são valores armazenados e editáveis");
 assert.ok(NEXUS_RULEBOOK_PROPERTY_PATHS.includes("skills.stealth.name"));
 // Canonical property values and derived data.
@@ -1102,7 +1116,7 @@ assert.match(libraryCatalogExplorer, /scale < 0\.12/, "Grupos muito espalhados d
 assert.match(sheetCode, /getNexusSkillRows\(this\.actor\)/, "O grupo deve usar perícias oficiais calculadas");
 assert.match(sheetCode, /async _ensureNexusRulesData\(\)/, "Actors existentes devem receber os novos campos sem perder dados");
 assert.match(sheetCode, /new foundry\.data\.operators\.ForcedDeletion\(\)/, "A migração deve usar ForcedDeletion ao remover chaves legadas de perícias");
-assert.match(sheetCode, /LEGACY_SKILL_PATHS/, "O scanner não deve redescobrir caminhos de perícias legadas");
+assert.match(actorPropertyDefinitions, /legacySkillPaths/, "O provedor não deve redescobrir caminhos de perícias legadas");
 assert.doesNotMatch(template, /Digite @ para consultar|Os quatro nomes são rótulos configuráveis|Exibe uma barra arrastável|Ao clicar neste card no modo de jogo/, "Dicas instrutivas do Inspector devem ser removidas");
 const propertyValueField = template.match(/<label[^>]*data-property-value-row[\s\S]*?<\/label>/)?.[0] ?? "";
 assert.doesNotMatch(propertyValueField, /placeholder=|title=/, "O campo Valor não deve exibir dicas ou tooltips instrutivos");
@@ -1284,6 +1298,14 @@ for (const panel of ["settings", "style", "component", "layers", "aliases", "beh
   assert.ok(template.includes(`data-tool-panel="${panel}"`), `The inline drawer must contain the ${panel} panel`);
 }
 assert.ok(sheetCode.includes("_mountFloatingUI") && sheetCode.includes("NexusPanelWindow"), "Painéis devem abrir em janelas flutuantes independentes");
+// As barras são portais irmãos da janela, não colunas/painéis internos do editor.
+// A barra direita recebe somente a navegação de layouts; a esquerda abre ferramentas.
+assert.match(sheet, /portal\.className = "nexus-floating-ui"[\s\S]*?document\.body\.appendChild\(portal\)/, "As barras flutuantes devem ser montadas fora da janela principal");
+assert.match(sheet, /const left = portal\.querySelector\("\.nexus-floating-left"\)/, "A barra de ferramentas deve pertencer ao portal externo");
+assert.match(sheet, /const right = portal\.querySelector\("\.nexus-floating-right"\)/, "A navegação de layouts deve pertencer ao portal externo");
+assert.match(sheet, /floatingTabs\?\.append\(tabs\)/, "As abas de layout devem ser movidas para a barra direita independente");
+assert.match(css, /\.nexus-floating-ui\s*\{[^}]*position:\s*fixed/s, "O portal das barras deve permanecer independente do fluxo da janela");
+assert.match(css, /\.nexus-floating-left,\s*\.nexus-floating-right\s*\{[^}]*position:\s*fixed/s, "Cada barra deve ter posicionamento flutuante próprio");
 assert.match(libraryApplication, /position: \{ width: 900, height: 600 \}/, "A Biblioteca Universal deve manter uma janela independente dimensionada para o Explorer");
 assert.ok(template.includes('data-appearance-panel="settings" title="Configurações do editor" aria-label="Configurações do editor"><i class="fa-solid fa-gear"'), "Configurações deve ter ícone próprio");
 assert.ok(template.includes('data-appearance-panel="component" title="Propriedades" aria-label="Propriedades"><i class="fa-solid fa-sliders"'), "Propriedades deve usar o ícone de controles");
@@ -1470,7 +1492,8 @@ assert.ok(css.includes(".nexus-panel-window .nexus-component-editor > h3") && cs
 assert.ok(css.includes(".nexus-panel-window .nexus-inspector-tab-panel:not([hidden])"), "As abas do Inspector devem organizar o conteúdo em painéis");
 assert.ok(css.includes(".nexus-panel-window .nexus-data-binding"), "O vínculo de dados deve ter uma área visual própria");
 assert.match(propertyValueListeners, /resolveNexusBinding\(sheet\.actor, resolveFormulaIdentifier\(identifier\), 1\)/, "A validação de fórmulas deve normalizar atalhos antes de resolver propriedades");
-assert.match(sheetCode, /evaluateNexusExpression\(formulaSource/, "Interpolação {{...}} deve calcular expressões, não apenas caminhos");
+assert.match(sheet, /evaluateExpression: evaluateNexusExpression/, "A ficha deve injetar o avaliador seguro no resolver contextual");
+assert.match(propertyResolver, /evaluateExpression\(formulaSource/, "Interpolação {{...}} deve calcular expressões, não apenas caminhos");
 
 
 const proficiencyAsset = NEXUS_LIBRARY_CATALOG.assets.find(item => item.key === "core-skill-proficiency");
@@ -1494,6 +1517,8 @@ assert.doesNotMatch(sheet, /MB é calculado automaticamente pelo nível/);
 assert.doesNotMatch(sheetCode, /data-property-value-hint/);
 assert.match(sheet, /propertyFormulaMode \? \(storedExpression \?\? effectivePath\.formula \?\?/);
 assert.match(propertyValueListeners, /from "\.\.\/core\/actor-property-writes\.js"/, "O listener deve usar o serviço central de gravação serializada");
+assert.ok(propertyValueListeners.includes("await propertyService.write(sheet.actor, path, value)"), "O Inspector deve persistir valores pela fachada pública");
+assert.ok(propertyValueListeners.includes("await propertyService.write(sheet.actor, path, String(value), { expression: true })"), "Fórmulas do Inspector devem usar a fachada pública");
 assert.match(sheetListeners, /await serializeActorPropertyWrite\(sheet\.actor, async \(\) => \{/, "Edições manuais e fórmulas devem compartilhar a mesma fila de persistência");
 assert.match(sheet, /async _updateSystemValue\(input\) \{\s*return serializeActorPropertyWrite\(this\.actor/, "Campos de dados e sliders devem usar a fila comum de gravação");
 assert.match(sheet, /async _setSkillProficientLevel\(skillKey, rawLevel\) \{\s*return serializeActorPropertyWrite\(this\.actor/, "Alterações de proficiência devem usar a fila comum");
@@ -2214,19 +2239,19 @@ assert.match(actorAliasListeners, /data-alias-reset/, "O controlador de aliases 
   assert.deepEqual(moveActorAliasCustomData(nestedDestination, "custom.branch.value", "custom.branch"), { status: "conflict", changed: false });
   assert.deepEqual(nestedDestination, { custom: { branch: { value: 3 } } }, "An overlapping destination must preserve the original tree");
   const defaults = [
-    createActorAliasDefaultValue({ type: "attribute", label: "Força" }),
-    createActorAliasDefaultValue({ type: "resource", label: "PV" }),
-    createActorAliasDefaultValue({ type: "number" }),
-    createActorAliasDefaultValue({ type: "boolean" }),
-    createActorAliasDefaultValue({ type: "text" })
+    createActorAliasDefaultValue({ category: "attributes", key: "attributes.for", label: "Força" }),
+    createActorAliasDefaultValue({ category: "resources", key: "resources.pv", label: "PV" }),
+    createActorAliasDefaultValue({ category: "custom", key: "custom.number" }),
+    createActorAliasDefaultValue({ category: "custom", key: "custom.boolean" }),
+    createActorAliasDefaultValue({ category: "custom", key: "custom.text" })
   ];
   assert.deepEqual(defaults, [
     { name: "Força", exib: "Força", exibicao: "Força", value: 0, checkbonus: 0, roll: "" },
     { name: "PV", exib: "PV", exibicao: "PV", value: 0, max: 0 },
-    0, false, ""
+    null, null, null
   ]);
   const copy = createActorAliasCopyDefinition({ id: "source", key: "custom.old", label: "Antigo", type: "number", source: "actor", targetPath: "attributes.for" }, "custom.antigo_copy", "copy-id");
-  assert.deepEqual(copy, { id: "copy-id", key: "custom.antigo_copy", label: "Antigo (cópia)", type: "number", source: "custom", targetPath: "" });
+  assert.deepEqual(copy, { id: "copy-id", key: "custom.antigo_copy", label: "Antigo (cópia)", source: "custom", targetPath: "" });
   assert.equal(createActorAliasCopyDefinition(null, "custom.x", "id"), null);
   const layouts = { main: { components: [
     { dataPath: "custom.old.value" },
@@ -2447,3 +2472,14 @@ assert.match(css,/\.application\.nexus-window \{ min-width: 800px !important; \}
 assert.doesNotMatch(css,/\.application\.nexus-window \{ min-width: 800px !important; min-height: 800px !important; \}/,"A janela não deve impor altura mínima fixa ao estado minimizado");
 assert.match(css,/nexus-library-detail-tabs/,"O Inspector deve possuir navegação lateral compacta");
 assert.match(css,/nexus-library-generic-items\[data-view-mode="list"\]/,"A lista deve possuir apresentação própria");
+
+
+// Regressões do ciclo de renderização e do tratamento de falhas de propriedades.
+const sheetRenderLifecycle = await read("scripts/sheets/sheet-render-lifecycle.js");
+const sheetListeners = await read("scripts/sheets/actor-sheet-listeners.js");
+assert.ok(sheetRenderLifecycle.includes("beginRender()") && sheetRenderLifecycle.includes("invalidate()"), "O ciclo de renderização deve expor geração e invalidação");
+assert.ok(sheet.includes("this._renderLifecycle.beginRender()") && sheet.includes("this._renderLifecycle.invalidate()"), "A ficha deve controlar o ciclo assíncrono de renderização e fechamento");
+assert.ok(sheetListeners.includes("Canvas activation is owned by NexusActorSheet._onRender"), "A ativação do Canvas deve possuir um único responsável");
+assert.ok(!sheetListeners.includes("sheet._activateCanvas(html)"), "Os listeners não devem reativar o Canvas durante o mesmo render");
+assert.ok(propertyValueListeners.includes("serialized writer already logs/notifies before rethrowing"), "A falha da gravação deve ser tratada pela fila central");
+assert.ok(propertyValueListeners.includes("}).catch(() => {});"), "O evento de interface deve consumir a rejeição já reportada");

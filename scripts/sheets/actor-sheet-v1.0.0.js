@@ -14,6 +14,7 @@ import { buildPropertyPickerCatalog } from "../core/property-catalog.js";
 import { renderPropertyPicker } from "./property-picker-view.js";
 import { activateActorSheetListeners } from "./actor-sheet-listeners.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
+import { createActorPropertyService } from "../core/actor-property-service.js";
 import { DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isImageSource, isVideoSource, isAudioSource, isUsableTokenSource, isSafeLink, setPreviewContent, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } from "./actor-sheet-media.js";
 import { activateCanvasViewport } from "./canvas-viewport.js";
 import { resolveNexusFloatingLayer } from "../core/window-layering.js";
@@ -23,7 +24,10 @@ import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, getGroupDescendantComponentIds, validateGroupParent } from "../core/group-hierarchy.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
-import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
+import { createNexusPropertyResolver } from "../core/property-resolver.js";
+import { createActorPropertyDefinitionProvider } from "../core/actor-property-definitions.js";
+import { createActorPropertyReadModel } from "../core/property-read-model.js";
+import { normalizeActorAliasDefinition, getActorAliasCustomValue, resolveActorAliasPath } from "../core/actor-aliases.js";
 import { mergeLayoutSnapshots } from "../core/layout-merge.js";
 import { NEXUS_SKILLS, NEXUS_ATTRIBUTES, normalizeNexusProficientLevel, getNexusBaseModifier, getNexusSkillRows, getNexusSkillModifier, evaluateNexusSkillFormula } from "../core/skills.js";
 import { NEXUS_RULEBOOK_PROPERTY_DEFINITIONS, NEXUS_RULEBOOK_PROPERTY_PATHS, getNexusRulebookPropertyValue } from "../core/property-schema.js";
@@ -44,95 +48,7 @@ const NexusActorSheetBase = HandlebarsApplicationMixin(ActorSheetV2);
 
 
 
-const resolveNexusBinding = (actor, expression, depth = 0) => {
-  const raw = String(expression ?? "").trim();
-  if (depth > 8) return { value: "", path: "" };
-  const wrapped = raw.match(/^\{\{\s*([^{}]+?)\s*\}\}$/);
-  const formulaSource = wrapped ? wrapped[1].trim() : raw;
-  if ((wrapped && !/^[a-zA-Z_][a-zA-Z0-9_.-]*$/.test(formulaSource)) || /[()+*/%<>=!]|\s[+-]\s/.test(formulaSource)) {
-    const calculated = evaluateNexusExpression(formulaSource, identifier =>
-      resolveNexusBinding(actor, resolveFormulaIdentifier(identifier), depth + 1).value
-    );
-    if (calculated !== null) return { value: calculated, path: "", readOnly: true, virtual: true, expression: true };
-  }
-  const match = raw.match(/^\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}$/);
-  const source = normalizeNexusPropertyPath(resolveFormulaIdentifier(match ? match[1] : raw));
-  if (!source || source.split(".").some(part => ["__proto__", "prototype", "constructor"].includes(part))) return { value: "", path: "" };
-  const aliases = { attribute: "attributes", resource: "resources", identity: "identity", combat: "combat", skill: "skills" };
-  const parts = source.split(".");
-  if (parts[0] === "actor") parts.shift();
-  if (parts[0] === "system") parts.shift();
-  else if (aliases[parts[0]]) parts[0] = aliases[parts[0]];
-  const path = parts.join(".");
-  const shortDisplayPath = path.endsWith(".exib") ? `${path.slice(0, -5)}.exibicao` : "";
-  const virtualPaths = {
-    "identity.portrait.img": { value: actor?.img ?? "", sourcePath: "img" },
-    "identity.token.img": { value: getFoundryDefaultTokenImage(actor), sourcePath: "prototypeToken.texture.src" },
-    "token.img": { value: getFoundryDefaultTokenImage(actor), sourcePath: "prototypeToken.texture.src" },
-    "identity.token.border": { value: actor?.prototypeToken?.ring?.colors?.ring ?? "", sourcePath: "prototypeToken.ring.colors.ring" },
-    "token.border": { value: actor?.prototypeToken?.ring?.colors?.ring ?? "", sourcePath: "prototypeToken.ring.colors.ring" }
-  };
-  if (virtualPaths[path]) return { value: virtualPaths[path].value, path, sourcePath: virtualPaths[path].sourcePath, virtual: true };
-  if (shortDisplayPath && getPath(actor?.system ?? {}, path) === undefined && getPath(actor?.system ?? {}, shortDisplayPath) !== undefined) return { value: getPath(actor.system, shortDisplayPath), path, sourcePath: shortDisplayPath };
-  if (path === "name") {
-    const nameExpressions = actor?.getFlag?.("nexus", "propertyExpressions") ?? actor?.flags?.nexus?.propertyExpressions ?? {};
-    const nameExpression = getPath(nameExpressions, "name");
-    if (typeof nameExpression === "string" && nameExpression.trim() && depth < 8) {
-      const source = nameExpression.trim().replace(/^\{\{\s*([\s\S]*?)\s*\}\}$/, "$1");
-      const calculated = evaluateNexusExpression(source, identifier =>
-        resolveNexusBinding(actor, resolveFormulaIdentifier(identifier), depth + 1).value
-      );
-      if (calculated !== null) return { value: calculated, path: "name", sourcePath: "name", virtual: true, expression: true, formula: nameExpression };
-    }
-    return { value: actor?.name ?? "", path: "name" };
-  }
-  if (path === "img") return { value: actor?.img ?? "", path: "img" };
-  if (["uuid", "id", "_id"].includes(path)) return { value: actor?.[path] ?? "", path, readOnly: true };
-  const rulebookProperty = getNexusRulebookPropertyValue(actor, path);
-  const propertyExpressions = actor?.getFlag?.("nexus", "propertyExpressions") ?? actor?.flags?.nexus?.propertyExpressions ?? {};
-  const storedPropertyExpression = getPath(propertyExpressions, path);
-  if (typeof storedPropertyExpression === "string" && storedPropertyExpression.trim() && depth < 8) {
-    const expressionSource = storedPropertyExpression.trim().replace(/^\{\{\s*([\s\S]*?)\s*\}\}$/, "$1");
-    const calculated = evaluateNexusExpression(expressionSource, identifier =>
-      resolveNexusBinding(actor, resolveFormulaIdentifier(identifier), depth + 1).value
-    );
-    if (calculated !== null) {
-      return { value: calculated, path, sourcePath: rulebookProperty.sourcePath ?? path, virtual: true,
-        readOnly: rulebookProperty.readOnly ?? false, expression: true, formula: storedPropertyExpression,
-        formulaEditable: rulebookProperty.formulaEditable === true };
-    }
-  }
-  if (rulebookProperty.matched) {
-    return {
-      value: rulebookProperty.value,
-      path,
-      sourcePath: rulebookProperty.sourcePath,
-      virtual: true,
-      readOnly: rulebookProperty.readOnly ?? false,
-      formula: rulebookProperty.formula ?? "",
-      formulaEditable: rulebookProperty.formulaEditable === true
-    };
-  }
-  const alias = resolveAliasPath(actor, path);
-  const resolvedAliasTarget = alias.path && alias.path !== path && depth < 8
-    ? resolveNexusBinding(actor, alias.path, depth + 1).value
-    : undefined;
-  let value = alias.alias
-    ? (alias.path ? (resolvedAliasTarget ?? virtualPaths[alias.path]?.value ?? (alias.path === "name" ? actor?.name : alias.path === "img" ? actor?.img : getPath(actor?.system ?? {}, alias.path))) : (alias.alias?.[alias.suffix] !== undefined ? alias.alias[alias.suffix] : getPath(getCustomAliasData(actor), [alias.alias.key, alias.suffix === "exib" ? "exibicao" : alias.suffix].filter(Boolean).join("."))))
-    : getPath(actor?.system ?? {}, path);
-  value = value && typeof value === "object" && Object.hasOwn(value, "value") ? value.value : value;
-  if (alias.alias && alias.suffix === "name" && (value === undefined || value === null || value === "")) value = alias.alias.label;
-  if (alias.alias && ["exib", "exibicao"].includes(alias.suffix) && (value === undefined || value === null || value === "")) value = alias.alias.exib ?? alias.alias.label;
-  if (alias.alias && ["", "value"].includes(alias.suffix) && alias.alias.calculationMode === "formula" && alias.alias.formula && depth < 8) {
-    const calculated = evaluateAliasExpression(actor, alias.alias.formula, depth + 1);
-    if (calculated !== null) value = calculated;
-  }
-  if (alias.alias?.type === "attribute" && alias.suffix === "checkbonus" && typeof value === "string" && depth < 8) {
-    const calculated = evaluateAliasExpression(actor, value, depth + 1);
-    if (calculated !== null) value = calculated;
-  }
-  return { value, path, alias: alias.alias };
-};
+let resolveNexusBinding;
 
 const expandNexusPropertyExpressions = (formula, actor) => String(formula ?? "").replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (_match, expression) => {
   const source = String(expression).trim();
@@ -199,52 +115,6 @@ const collectPropertyPaths = actor => {
   return paths;
 };
 
-const NATIVE_PROPERTY_BASE = NEXUS_RULEBOOK_PROPERTY_DEFINITIONS
-  .filter(definition => definition.type !== "array")
-  .map(definition => ({
-    id: "core.rulebook." + definition.path.replaceAll(".", "-"),
-    label: definition.label,
-    exib: definition.exib ?? "",
-    category: definition.category ?? "general",
-    type: definition.type === "number" ? "number" : definition.type === "boolean" ? "boolean" : "text",
-    key: definition.path,
-    targetPath: definition.path
-  }));
-const nativePropertyDefinitionCache = new WeakMap();
-const EMPTY_NATIVE_PROPERTY_LIST = Object.freeze([]);
-const LEGACY_SKILL_PATHS = new Set(NEXUS_SKILLS.map(skill => `skills.${skill.legacyKey}`));
-const invalidateNativePropertyCache = actor => { if (actor && typeof actor === "object") nativePropertyDefinitionCache.delete(actor); };
-const getNativePropertyDefinitions = actor => {
-  if (!actor || typeof actor !== "object") return NATIVE_PROPERTY_BASE.map(base => ({ ...base, defaultKey:base.key, defaultLabel:base.label, origin:"native", legacyKeys:[] }));
-  const saved = actor.getFlag?.("nexus", "nativeProperties") ?? EMPTY_NATIVE_PROPERTY_LIST;
-  const cached = nativePropertyDefinitionCache.get(actor);
-  const revision = actor?._stats?.modifiedTime ?? actor?.system;
-  if (cached?.source === saved && cached?.revision === revision) return cached.value;
-  const byId = new Map((Array.isArray(saved) ? saved : []).map(item => [item.id, item]));
-  const value = NATIVE_PROPERTY_BASE.map(base => {
-    const override = byId.get(base.id) ?? {};
-    return { ...base, ...override, id:base.id, defaultKey:base.key, defaultLabel:base.label, origin:"native", targetPath:base.targetPath, key:safeAliasKey(override.key ?? base.key) || base.key, label:String(override.label ?? base.label).slice(0,48), legacyKeys:Array.isArray(override.legacyKeys) ? override.legacyKeys.filter(key => safeAliasKey(key)) : [] };
-  });
-  const coreIds = new Set(value.map(item => item.targetPath));
-  for (const path of collectPropertyPaths(actor)) {
-    if ([...coreIds].some(core => path === core || path.startsWith(`${core}.`))
-      || [...LEGACY_SKILL_PATHS].some(legacyPath => path === legacyPath || path.startsWith(`${legacyPath}.`))
-      || ["attributes.body", "attributes.mind", "attributes.soul"].some(legacy => path === legacy || path.startsWith(legacy + "."))
-      || NEXUS_SKILLS.some(skill => path === `skills.${skill.key}.proficientLevel` || path === `skills.${skill.key}.opposed`)
-      || NEXUS_ATTRIBUTES.some(attribute => path === `attributes.${attribute.key}`)
-      || ["combat.defense", "combat.movement", "combat.desl", "combat.ddr", "combat.mb"].includes(path)
-      || path === "encumbrance.current" || path === "token.img" || path === "token.border" || path === "identity.name" || path.startsWith("identity.portrait.") || path.startsWith("identity.token.")) continue;
-    const raw = getPath(actor.system ?? {}, path);
-    if (raw === undefined || raw === null || typeof raw === "object") continue;
-    const id = `system.${path}`;
-    const override = byId.get(id) ?? {};
-    const type = typeof raw === "number" ? "number" : typeof raw === "boolean" ? "boolean" : "text";
-    const label = path.split(".").map(part => part.replace(/[-_]/g, " ")).join(" · ");
-    value.push({ id, label:String(override.label ?? label).slice(0,48), category:"external", type, key:safeAliasKey(override.key ?? path) || path, targetPath:path, defaultKey:path, defaultLabel:label, origin:"native", legacyKeys:Array.isArray(override.legacyKeys) ? override.legacyKeys.filter(key => safeAliasKey(key)) : [] });
-  }
-  nativePropertyDefinitionCache.set(actor, { source:saved, revision, value });
-  return value;
-};
 const replaceLayoutBindingPaths = (layouts, oldKey, newKey) => {
   if (!oldKey || !newKey || oldKey === newKey) return;
   for (const layout of Object.values(layouts ?? {})) for (const component of layout.components ?? []) {
@@ -255,28 +125,27 @@ const replaceLayoutBindingPaths = (layouts, oldKey, newKey) => {
   }
 };
 
-const EMPTY_ALIAS_LIST = Object.freeze([]);
-const aliasDefinitionCache = new WeakMap();
-const invalidateAliasDefinitionCache = actor => { if (actor && typeof actor === "object") aliasDefinitionCache.delete(actor); };
-const getAliasDefinitions = actor => {
-  if (!actor || typeof actor !== "object") return [];
-  const stored = actor.getFlag?.("nexus", "aliases") ?? EMPTY_ALIAS_LIST;
-  const cached = aliasDefinitionCache.get(actor);
-  if (cached?.source === stored) return cached.value;
-  const seen = new Set();
-  const value = (Array.isArray(stored) ? stored : []).map(normalizeAliasDefinition).filter(alias => {
-    if (!alias || seen.has(alias.key)) return false;
-    seen.add(alias.key); return true;
-  }).sort((a, b) => b.key.length - a.key.length);
-  aliasDefinitionCache.set(actor, { source: stored, value });
-  return value;
-};
-const getCustomAliasData = actor => actor?.getFlag?.("nexus", "customData") ?? {};
 const normalizeAliasDefinition = alias => normalizeActorAliasDefinition(alias, () => foundry.utils.randomID());
 const safeAliasKey = value => {
   const key = String(value ?? "").trim().replace(/^actor\./, "").replace(/^system\./, "");
   return /^[a-zA-Z][a-zA-Z0-9_-]*(?:\.[a-zA-Z][a-zA-Z0-9_-]*)*$/.test(key) && !key.split(".").some(part => ["__proto__", "prototype", "constructor"].includes(part)) ? key : "";
 };
+const actorPropertyDefinitions = createActorPropertyDefinitionProvider({
+  rulebookDefinitions: NEXUS_RULEBOOK_PROPERTY_DEFINITIONS,
+  skills: NEXUS_SKILLS,
+  attributes: NEXUS_ATTRIBUTES,
+  collectPropertyPaths,
+  getPath,
+  normalizeAliasDefinition,
+  safeAliasKey
+});
+const {
+  getNativePropertyDefinitions,
+  getAliasDefinitions,
+  getCustomAliasData,
+  invalidateNativePropertyCache,
+  invalidateAliasDefinitionCache
+} = actorPropertyDefinitions;
 const evaluateAliasExpression = (actor, expression, depth = 0) => {
   if (depth > 8) return null;
   return evaluateNexusFormula(expression, identifier =>
@@ -299,7 +168,6 @@ const NON_ROLL_PROPERTY_SUFFIXES = new Set([
 ]);
 const getNexusRollAliasCandidates = actor => {
   return [...getNativePropertyDefinitions(actor), ...getAliasDefinitions(actor)]
-    .filter(alias => ["attribute", "resource", "number"].includes(alias.type))
     // Metadata fields describe a property; they are not independent roll values.
     .filter(alias => {
       const pathSuffix = String(alias.key ?? "").split(".").at(-1).toLowerCase();
@@ -322,7 +190,12 @@ const getNexusRollAliasCandidates = actor => {
         ? getPath(actor?.system ?? {}, alias.targetPath)
         : getActorAliasCustomValue(getCustomAliasData(actor), alias);
       const hasValueMember = !!raw && typeof raw === "object" && Object.hasOwn(raw, "value");
-      const target = safeAliasKey(["attribute", "resource"].includes(alias.type) && hasValueMember && !root.endsWith(".value") ? root + ".value" : root);
+      const resolvedValue = alias.calculationMode === "formula"
+        ? resolveNexusBinding(actor, alias.key).value
+        : (hasValueMember ? raw.value : raw);
+      // Roll aliases are selected from the effective value, not a stored type.
+      if (typeof resolvedValue !== "number" || !Number.isFinite(resolvedValue)) return null;
+      const target = safeAliasKey(hasValueMember && !root.endsWith(".value") ? root + ".value" : root);
       return target ? { display, target, label: String(alias.label ?? display), alias } : null;
     }).filter(Boolean);
 };
@@ -368,40 +241,14 @@ const getNexusRollData = actor => {
   return data;
 };
 
-const resolveAliasPath = (actor, path) => {
-  const aliases = [...getNativePropertyDefinitions(actor), ...getAliasDefinitions(actor)];
-  // Mantém uma única normalização para atalhos, caminhos legados e aliases.
-  const lookupPath = normalizeNexusPropertyPath(path);
-  let matchedKey = "";
-  const alias = aliases.find(item => {
-    const keys = [item.key, ...(item.legacyKeys ?? [])];
-    matchedKey = keys.find(key => lookupPath === key || lookupPath.startsWith(`${key}.`)) ?? "";
-    return !!matchedKey;
-  });
-  if (!alias) return { path, alias: null, suffix: "" };
-  const suffix = lookupPath.slice(matchedKey.length).replace(/^\./, "");
-  let targetPath = alias.targetPath ? [alias.targetPath, suffix].filter(Boolean).join(".") : "";
-  // Se o destino for um objeto de atributo/recurso, edite o campo interno
-  // sem substituir a estrutura inteira do Actor.
-  if (alias.targetPath && alias.type === "attribute") {
-    if (suffix === "value") {
-      const target = getPath(actor?.system ?? {}, alias.targetPath);
-      targetPath = target && typeof target === "object" && Object.hasOwn(target, "value")
-        ? `${alias.targetPath}.value`
-        : alias.targetPath;
-    } else if (["name", "exib", "exibicao", "checkbonus", "roll"].includes(suffix)) targetPath = "";
-  }
-  if (alias.targetPath && alias.type === "resource") {
-    if (["value", "max"].includes(suffix)) {
-      const target = getPath(actor?.system ?? {}, alias.targetPath);
-      targetPath = target && typeof target === "object" && Object.hasOwn(target, suffix)
-        ? `${alias.targetPath}.${suffix}`
-        : (suffix === "value" ? alias.targetPath : "");
-    } else if (suffix === "percentage") targetPath = alias.targetPath;
-    else if (["name", "exib", "exibicao"].includes(suffix)) targetPath = "";
-  }
-  return { path: targetPath, alias, suffix };
-};
+const resolveAliasPath = (actor, path) => resolveActorAliasPath(actor, path, {
+  aliases: [...getNativePropertyDefinitions(actor), ...getAliasDefinitions(actor)],
+  normalizePropertyPath: normalizeNexusPropertyPath,
+  getPath
+});
+const getActorAliasRawValue = (actor, alias) => alias?.targetPath
+  ? getPath(actor?.system ?? {}, alias.targetPath)
+  : getActorAliasCustomValue(getCustomAliasData(actor), alias);
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const getFoundryDefaultTokenImage = actor => {
@@ -411,6 +258,54 @@ const getFoundryDefaultTokenImage = actor => {
   const prototypeImage = String(actor?.prototypeToken?.texture?.src ?? actor?.prototypeToken?.img ?? "").trim();
   const actorImage = String(actor?.img ?? "").trim();
   return [systemTokenImage, prototypeImage, actorImage].find(isUsableTokenSource) ?? DEFAULT_FOUNDRY_TOKEN_IMAGE;
+};
+
+resolveNexusBinding = createNexusPropertyResolver({
+  evaluateExpression: evaluateNexusExpression,
+  resolveFormulaIdentifier,
+  normalizePropertyPath: normalizeNexusPropertyPath,
+  getDefaultTokenImage: getFoundryDefaultTokenImage,
+  getPath,
+  getRulebookPropertyValue: getNexusRulebookPropertyValue,
+  resolveAliasPath,
+  getCustomAliasValue: (actor, alias) => getActorAliasCustomValue(getCustomAliasData(actor), alias),
+  evaluateAliasExpression
+}).resolve;
+const buildActorPropertyReadModel = (actor, {
+  paths = [...collectPropertyPaths(actor)],
+  nativeProperties = getNativePropertyDefinitions(actor),
+  aliases = getAliasDefinitions(actor),
+  rollAliases = getNexusRollAliasEntries(actor)
+} = {}) => createActorPropertyReadModel({
+  actor,
+  coreDefinitions: NEXUS_RULEBOOK_PROPERTY_DEFINITIONS,
+  nativeDefinitions: nativeProperties,
+  customDefinitions: aliases,
+  externalPaths: paths,
+  rollAliases,
+  buildCatalog: buildPropertyPickerCatalog,
+  resolveValue: path => resolveNexusBinding(actor, path),
+  resolveAliasPath: path => resolveAliasPath(actor, path),
+  getAliasRawValue: (owner, alias) => getActorAliasRawValue(owner, alias)
+});
+
+export const createNexusActorPropertyService = ({ hooks = globalThis.Hooks } = {}) =>
+  createActorPropertyService({
+    readModel: buildActorPropertyReadModel,
+    resolve: resolveNexusBinding,
+    resolveAlias: resolveAliasPath,
+    getCustomData: getCustomAliasData,
+    invalidate: actor => {
+      invalidateNativePropertyCache(actor);
+      invalidateAliasDefinitionCache(actor);
+    },
+    hooks,
+    clone
+  });
+
+const getActorPropertyReadModel = (actor, options = {}) => {
+  const service = globalThis.game?.nexus?.properties;
+  return service?.read ? service.read(actor, options) : buildActorPropertyReadModel(actor, options);
 };
 const getTokenImageSource = (actor, component, boundValue = "") => {
   const customRaw = String(component?.tokenImage ?? "").trim();
@@ -645,7 +540,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const current = sourceValue && typeof sourceValue === "object"
         ? { ...(stored && typeof stored === "object" ? stored : {}), ...sourceValue }
         : { ...(stored && typeof stored === "object" ? stored : {}), value: sourceValue };
-      if (["attribute", "resource"].includes(alias.type)) {
+      if (current && typeof current === "object" && Object.hasOwn(current, "value")) {
         current.name ??= alias.label;
         current.exibicao ??= alias.label;
       }
@@ -655,23 +550,34 @@ export class NexusActorSheet extends NexusActorSheetBase {
         shortKey: alias.key.split(".").at(-1),
         value: current,
         scalarValue: alias.calculationMode === "formula" ? (resolveNexusBinding(this.actor, alias.key).value ?? "") : (sourceValue && typeof sourceValue === "object" ? "" : sourceValue ?? ""),
-        isNumeric: ["attribute", "resource", "number"].includes(alias.type),
+        isAttribute: alias.category === "attributes" || alias.key.startsWith("attributes."),
+        isResource: alias.category === "resources" || alias.key.startsWith("resources."),
+        editorMode: (() => { const currentValue = current && typeof current === "object" && Object.hasOwn(current, "value") ? current.value : sourceValue; return typeof currentValue === "number" ? "numeric" : typeof currentValue === "boolean" ? "toggle" : "text"; })(),
+        isNumeric: typeof (current && typeof current === "object" && Object.hasOwn(current, "value") ? current.value : sourceValue) === "number"
+          && Number.isFinite(current && typeof current === "object" && Object.hasOwn(current, "value") ? current.value : sourceValue),
         percentage: Number.isFinite(max) && max > 0 && Number.isFinite(amount) ? Math.round(amount / max * 100) : 0
       };
     });
 
     const nativeProperties = getNativePropertyDefinitions(this.actor).map(item => {
       const raw = item.targetPath === "name" ? this.actor.name : getPath(this.actor.system ?? {}, item.targetPath);
-      const currentValue = item.type === "resource"
-        ? (raw?.value ?? "")
-        : item.type === "attribute" && raw && typeof raw === "object"
-          ? (raw.value ?? "")
-          : raw ?? "";
+      const currentValue = raw && typeof raw === "object" && Object.hasOwn(raw, "value")
+        ? raw.value
+        : raw ?? "";
+      const parentPath = item.targetPath.split(".").slice(0, -1).join(".");
+      const parent = getPath(this.actor.system ?? {}, parentPath);
+      const maxValue = parent && typeof parent === "object" && Object.hasOwn(parent, "max")
+        ? parent.max
+        : raw && typeof raw === "object" && Object.hasOwn(raw, "max") ? raw.max : "";
       return {
         ...item,
         shortKey: item.key.split(".").at(-1),
         currentValue,
-        maxValue: item.type === "resource" ? (raw?.max ?? "") : "",
+        maxValue,
+        hasMaxValue: maxValue !== "",
+        isResource: item.category === "resources" && item.targetPath.endsWith(".value") && maxValue !== "",
+        editorMode: typeof currentValue === "number" ? "numeric" : typeof currentValue === "boolean" ? "toggle" : "text",
+        isAttribute: item.category === "attributes",
         checkbonus: getPath(customAliasData, `${item.key}.checkbonus`) ?? "",
         roll: getPath(customAliasData, `${item.key}.roll`) ?? ""
       };
@@ -1194,11 +1100,19 @@ export class NexusActorSheet extends NexusActorSheetBase {
         if (this.element?.isConnected) this._syncScopedThemeSurfaces();
       });
     }
-    if (!this._nexusActorUpdateHookId) {
-      this._nexusActorUpdateHookId = Hooks.on("updateActor", (updatedActor, changes) => {
-        if (updatedActor?.id !== this.actor?.id || !this.element?.isConnected) return;
-        this._refreshBoundComponents(changes);
-      });
+    if (!this._nexusPropertyUnsubscribe) {
+      const propertyService = globalThis.game?.nexus?.properties;
+      if (propertyService?.subscribe) {
+        this._nexusPropertyUnsubscribe = propertyService.subscribe(this.actor, event => {
+          if (!this.element?.isConnected) return;
+          this._refreshBoundComponents(event?.changes);
+        });
+      } else if (!this._nexusActorUpdateHookId) {
+        this._nexusActorUpdateHookId = Hooks.on("updateActor", (updatedActor, changes) => {
+          if (updatedActor?.id !== this.actor?.id || !this.element?.isConnected) return;
+          this._refreshBoundComponents(changes);
+        });
+      }
     }
     renderCanvasGroups(this, form);
     this._bindComponentQuickEdit(form);
@@ -1238,7 +1152,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   activateListeners(html) {
-    return activateActorSheetListeners(this, html, { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, buildPropertyPickerCatalog, renderPropertyPicker, NEXUS_SKILLS, getNexusSkillModifier, evaluateNexusSkillFormula, evaluateNexusExpression, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, resolveFormulaIdentifier, getResourceValuePaths, clone, getPath, collectPropertyPaths, invalidateNativePropertyCache, getNativePropertyDefinitions, replaceLayoutBindingPaths, invalidateAliasDefinitionCache, getAliasDefinitions, getCustomAliasData, normalizeAliasDefinition, safeAliasKey, evaluateAliasExpression, getNexusRollAliasEntries, resolveAliasPath, clamp, DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isVideoSource, isImageSource, getFoundryDefaultTokenImage, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview });
+    return activateActorSheetListeners(this, html, { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, buildPropertyPickerCatalog, renderPropertyPicker, NEXUS_SKILLS, getNexusSkillModifier, evaluateNexusSkillFormula, evaluateNexusExpression, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, resolveFormulaIdentifier, getResourceValuePaths, clone, getPath, collectPropertyPaths, invalidateNativePropertyCache, getNativePropertyDefinitions, replaceLayoutBindingPaths, invalidateAliasDefinitionCache, getAliasDefinitions, getCustomAliasData, getActorAliasRawValue, getActorPropertyReadModel, getActorAliasCustomValue, normalizeAliasDefinition, safeAliasKey, evaluateAliasExpression, getNexusRollAliasEntries, resolveAliasPath, clamp, DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isVideoSource, isImageSource, getFoundryDefaultTokenImage, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview });
   }
 
   async _setMode(mode) { this._mode = mode; this.render({ force: true }); }
@@ -1541,17 +1455,28 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
   async _updateSystemValue(input) {
     return serializeActorPropertyWrite(this.actor, async () => {
-    const path = input.dataset.systemPath, value = ["number", "range"].includes(input.type) ? Number(input.value) : input.value;
+    const path = input.dataset.systemPath;
     if (!path) return;
+    const alias = resolveAliasPath(this.actor, path);
+    const currentValue = resolveNexusBinding(this.actor, path).value;
+    const value = typeof input.value === "number"
+      ? input.value
+      : typeof currentValue === "number" || ["number", "range"].includes(input.type)
+        ? Number(input.value)
+        : typeof currentValue === "boolean"
+          ? input.value === "true"
+          : input.value;
     if (path === "name") { await this.actor.update({ name: value }); this._refreshBoundComponents(); return; }
     if (path === "img") { await this.actor.update({ img: value });
       const roots = [this.element, this._nexusPanelWindows?.get("component")?.panel].filter(Boolean);
       for (const root of roots) root.querySelectorAll?.("[data-actor-portrait-preview]").forEach(image => { image.src = String(value ?? ""); });
       this._refreshBoundComponents(); return; }
-    const alias = resolveAliasPath(this.actor, path);
     if (alias.alias && !alias.path) {
       const customData = clone(getCustomAliasData(this.actor));
-      foundry.utils.setProperty(customData, [alias.alias.key, alias.suffix === "exib" ? "exibicao" : alias.suffix].filter(Boolean).join("."), value);
+      const storedRoot = getActorAliasCustomValue(customData, alias.alias);
+      const defaultSuffix = storedRoot && typeof storedRoot === "object" && Object.hasOwn(storedRoot, "value") ? "value" : "";
+      const suffix = alias.suffix === "exib" ? "exibicao" : alias.suffix || defaultSuffix;
+      foundry.utils.setProperty(customData, [alias.alias.key, suffix].filter(Boolean).join("."), value);
       await this.actor.setFlag("nexus", "customData", customData);
       this._refreshBoundComponents();
       return;
@@ -1652,7 +1577,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._captureHistory();
     component.proficiencyLevel = nextLevel;
     await this._writeLayouts(layouts, active);
-    if (component.actionPath) await this._updateSystemValue({ dataset: { systemPath: component.actionPath }, type: "number", value: String(nextLevel) });
+    if (component.actionPath) await this._updateSystemValue({ dataset: { systemPath: component.actionPath }, value: nextLevel });
     else {
       const card = this.element?.querySelector?.(".nexus-component[data-id=\"" + CSS.escape(componentId) + "\"]");
       card?.querySelectorAll("[data-proficiency-level]").forEach(button => { const active = Number(button.dataset.proficiencyLevel) === nextLevel; button.classList.toggle("is-active", active); button.setAttribute("aria-pressed", String(active)); });
@@ -3588,8 +3513,14 @@ export class NexusActorSheet extends NexusActorSheetBase {
         if (propertyValueRow && propertyValueInput) {
           const aliasInfo = resolveAliasPath(this.actor, String(one.dataPath ?? COMPONENTS[one.type]?.path ?? ""));
           const storedAliasSuffix = aliasInfo.suffix === "exib" ? "exibicao" : aliasInfo.suffix;
+          const storedAliasRoot = effectivePath.alias
+            ? getPath(getCustomAliasData(this.actor), effectivePath.alias.key)
+            : undefined;
+          const defaultAliasSuffix = storedAliasRoot && typeof storedAliasRoot === "object" && Object.hasOwn(storedAliasRoot, "value")
+            ? "value"
+            : "";
           const storedAliasPath = effectivePath.alias && !aliasInfo.path
-            ? [effectivePath.alias.key, storedAliasSuffix || (["attribute", "resource"].includes(effectivePath.alias.type) ? "value" : "")].filter(Boolean).join(".")
+            ? [effectivePath.alias.key, storedAliasSuffix || defaultAliasSuffix].filter(Boolean).join(".")
             : "";
           const sourcePropertyPath = effectivePath.virtual ? effectivePath.sourcePath : (storedAliasPath || effectivePath.path);
           const rawBoundValue = storedAliasPath
@@ -4084,6 +4015,8 @@ if (!hasPath) propertyValueInput.value = "";
     this._nexusInspectorKeyCleanup?.();
     this._nexusMediaObserver?.disconnect(); this._nexusMediaObserver = null; this._queueNexusMediaSource = null;
     this._refreshRichExpressions = null;
+    this._nexusPropertyUnsubscribe?.();
+    this._nexusPropertyUnsubscribe = null;
     if (this._nexusActorUpdateHookId) Hooks.off("updateActor", this._nexusActorUpdateHookId);
     if (this._nexusDesignHookId) Hooks.off("nexusDesignApplied", this._nexusDesignHookId);
     this._nexusDesignHookId = null;
