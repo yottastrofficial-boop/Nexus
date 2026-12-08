@@ -1,3 +1,7 @@
+## Versão atual — 1.0.0.211
+
+A linha 1.0.0.211 parte da árvore integral da 1.0.0.185. As alterações posteriores foram deixadas fora desta base para que o desenvolvimento prossiga a partir de uma referência conhecida. O número 1.0.0.211 identifica esta nova linha de pacote; a validação funcional/visual no Foundry VTT 14.360 precisa ser realizada nesta versão.
+
 ## Candidata — 1.0.0.185
 
 A candidata corrige a área clicável das abas da Biblioteca e restringe os estados visuais genéricos de seleção aos controles interativos. Os testes automatizados e o empacotamento são gates de CI; a validação visual/funcional no Foundry VTT 14.360 continua obrigatória antes da publicação. A versão estável permanece 1.0.0.184 até a integração e a publicação oficial.
