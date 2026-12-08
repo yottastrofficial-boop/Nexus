@@ -148,6 +148,19 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }
       return false;
     };
+    const captureGroupState = group => Object.fromEntries(["x", "y", "w", "h", "boundsMode", "layoutOrigin"].map(key => [key, {
+      present: Object.hasOwn(group ?? {}, key),
+      value: key === "layoutOrigin" && group?.layoutOrigin && typeof group.layoutOrigin === "object"
+        ? { ...group.layoutOrigin }
+        : group?.[key]
+    }]));
+    const restoreGroupState = (group, snapshot) => {
+      if (!group || !snapshot) return;
+      for (const [key, state] of Object.entries(snapshot)) {
+        if (state.present) group[key] = state.value;
+        else delete group[key];
+      }
+    };
     const collectNestedManualGroupFrames = groupId => {
       const frames=[],hierarchy=sheet._groupHierarchy;
       const stack=[...(hierarchy?.children?.get(String(groupId))??[])],visited=new Set();
@@ -157,7 +170,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         if(group?.boundsMode==="manual"){const members=membersByGroupId.get(id)??[];start=groupFrameRects.get(id)??resolveGroupFrameRect(group,members.map(rectOf));}
         const layoutOriginStart=group?.layoutOrigin&&Number.isFinite(Number(group.layoutOrigin.x))&&Number.isFinite(Number(group.layoutOrigin.y))
           ?{x:Number(group.layoutOrigin.x),y:Number(group.layoutOrigin.y)}:null;
-        if(start||layoutOriginStart)frames.push({group,start,layoutOriginStart});
+        if(start||layoutOriginStart)frames.push({group,start,layoutOriginStart,groupStateStart:captureGroupState(group)});
         for(const childId of hierarchy?.children?.get(id)??[])stack.push(childId);
       }
       return frames;
@@ -350,7 +363,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if (group.locked || hasLockedDescendantGroup(group.id) || groupMembers.some(element => isComponentEffectivelyLocked(element))) return false;
       sheet._selectedGroupId = group.id;
       setSelection(groupMembers.map(element => element.dataset.id), group.id);
-      const starts = groupMembers.map(el => ({ el, ...rectOf(el) }));
+      const starts = groupMembers.map(el => ({ el, ...rectOf(el), inlineStyle: { left: el.style.left, top: el.style.top, width: el.style.width, height: el.style.height } }));
       if (!starts.length) return false;
       const bounds = groupFrameRects.get(String(group.id)) ?? resolveGroupFrameRect(group, starts.map(rectOf)) ?? (() => {
         const groupBounds = boundsOf(starts);
@@ -359,7 +372,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const nestedManualGroupStarts = collectNestedManualGroupFrames(group.id);
       const groupLayoutOriginStart = group.layoutOrigin&&Number.isFinite(Number(group.layoutOrigin.x))&&Number.isFinite(Number(group.layoutOrigin.y))
         ?{x:Number(group.layoutOrigin.x),y:Number(group.layoutOrigin.y)}:null;
-      gesture = { type: "group-move", start: p, starts, group, groupStart: bounds, groupLayoutOriginStart, nestedManualGroupStarts, pointerId: event.pointerId, historyCaptured: false, moved: false };
+      gesture = { type: "group-move", start: p, starts, group, groupStart: bounds, groupStateStart: captureGroupState(group), groupLayoutOriginStart, nestedManualGroupStarts, pointerId: event.pointerId, historyCaptured: false, moved: false };
       canvas.setPointerCapture(event.pointerId);
       event.preventDefault();
       return true;
@@ -381,7 +394,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       setSelection(members.map(element => element.dataset.id), group.id);
       gesture = {
         type: "group-resize", direction, start: p, group, groupStart: frame,
-        starts: [], pointerId: event.pointerId, historyCaptured: false, moved: false
+        starts: [], groupStateStart: captureGroupState(group), pointerId: event.pointerId, historyCaptured: false, moved: false
       };
       canvas.setPointerCapture(event.pointerId);
       event.preventDefault();
@@ -431,7 +444,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         }
       }
       if(isComponentEffectivelyLocked(component)) { clearGestureIntent(); return; }
-      if(!component){gesture={type:"marquee",start:p,additive:mod,original:new Set(sheet._selectedIds),pointerId:event.pointerId};selectionBox.hidden=true;Object.assign(selectionBox.style,{left:`${p.x}px`,top:`${p.y}px`,width:"0px",height:"0px"});canvas.setPointerCapture(event.pointerId);event.preventDefault();return;}
+      if(!component){gesture={type:"marquee",start:p,additive:mod,original:new Set(sheet._selectedIds),originalGroupId:sheet._selectedGroupId??null,pointerId:event.pointerId};selectionBox.hidden=true;Object.assign(selectionBox.style,{left:`${p.x}px`,top:`${p.y}px`,width:"0px",height:"0px"});canvas.setPointerCapture(event.pointerId);event.preventDefault();return;}
       const id=component.dataset.id; let edge=edgeAt(component,event);
       if (sheet._selectedIds.size > 1 && sheet._selectedIds.has(id)) edge = null;
       if(mod){const next=new Set(sheet._selectedIds);next.has(id)?next.delete(id):next.add(id);setSelection([...next]);clearGestureIntent();return;}
@@ -457,7 +470,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         sheet._selectedIds.has(el.dataset.id) && !isComponentEffectivelyLocked(el)
       );
       if (!selected.length) { clearGestureIntent(); return; }
-      const starts=selected.map(el=>({el,...rectOf(el)}));
+      const starts=selected.map(el=>({el,...rectOf(el),inlineStyle:{left:el.style.left,top:el.style.top,width:el.style.width,height:el.style.height}}));
       gesture={type:edge?"resize":"move",direction:edge,start:p,starts,original:new Set(sheet._selectedIds),target:component,pointerId:event.pointerId,historyCaptured:false,moved:false};
       canvas.setPointerCapture(event.pointerId);event.preventDefault();
     });
@@ -593,7 +606,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }
       if (Math.abs(dx) + Math.abs(dy) < 0.25) return;
       gesture.moved = true;
-      if (!gesture.historyCaptured) { sheet._captureHistory(); gesture.historyCaptured = true; }
+      if (!gesture.historyCaptured) { gesture.historyEntry = sheet._captureHistory(); gesture.historyCaptured = true; }
       const excluded = gesture.type === "group-resize"
         ? new Set((membersByGroupId.get(String(gesture.group?.id)) ?? []).map(element => element.dataset.id))
         : new Set(gesture.starts.map(s => s.el.dataset.id));
@@ -1025,12 +1038,52 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const rect = getCanvasDropRect(point(event), layoutData(), COMPONENTS[type]);
       Object.assign(preview.style, { left: rect.x + "px", top: rect.y + "px", width: rect.w + "px", height: rect.h + "px" });
     };
+    const cancelPointerGesture = () => {
+      const active = gesture;
+      if (pointerMoveFrame) { cancelAnimationFrame(pointerMoveFrame); pointerMoveFrame = 0; }
+      latestPointerMove = null;
+      if (!active) {
+        clearGestureIntent();
+        selectionBox.hidden = true;
+        sizeReadout.hidden = true;
+        clearGuides();
+        clearInteractionCursor();
+        return;
+      }
+
+      // Lifecycle teardown cancels an unfinished pointer gesture instead of
+      // committing a partial drag/resize to the actor.
+      gesture = null;
+      for (const start of active.starts ?? []) {
+        if (start.inlineStyle) Object.assign(start.el.style, start.inlineStyle);
+        else Object.assign(start.el.style, { left: `${start.x}px`, top: `${start.y}px`, width: `${start.w}px`, height: `${start.h}px` });
+      }
+      restoreGroupState(active.group, active.groupStateStart);
+      for (const item of active.nestedManualGroupStarts ?? []) restoreGroupState(item.group, item.groupStateStart);
+      if (active.type === "marquee") setSelection([...active.original], active.originalGroupId);
+
+      if (active.historyEntry && Array.isArray(sheet._undoStack)) {
+        const historyIndex = sheet._undoStack.indexOf(active.historyEntry);
+        if (historyIndex >= 0) sheet._undoStack.splice(historyIndex, 1);
+      }
+      if (active.pointerId != null && canvas.hasPointerCapture?.(active.pointerId)) {
+        try { canvas.releasePointerCapture(active.pointerId); } catch (_error) {}
+      }
+      sheet._suppressComponentClickUntil = 0;
+      clearGestureIntent();
+      selectionBox.hidden = true;
+      sizeReadout.hidden = true;
+      clearGuides();
+      clearInteractionCursor();
+      renderGroups();
+      setSelection([...sheet._selectedIds], sheet._selectedGroupId ?? null);
+      scheduleConnectedCorners();
+    };
     sheet._nexusKeyCleanup = () => {
+      cancelPointerGesture();
       listenerScope.abort();
       void flushKeyboardMove();
       Hooks.off("preDeleteToken", tokenDeletionGuardId);
-      if(pointerMoveFrame)cancelAnimationFrame(pointerMoveFrame);
-      clearInteractionCursor();
       clearComponentDragPreview();
     };
     root.querySelectorAll('[data-action="add-component"]').forEach(button=>{
