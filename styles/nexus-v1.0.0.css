@@ -10171,9 +10171,9 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   outline:none !important;
   box-shadow:none !important;
   border-color:color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 42%,var(--nexus-component-border,#52647b)) !important;
+  background:transparent !important;
 }
-.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-group-member.is-selected,
-.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-group-inspecting {
+.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-group-member.is-selected {
   background:transparent !important;
 }
 .nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-group-surface.is-selected {
