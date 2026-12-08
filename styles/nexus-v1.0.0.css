@@ -10199,3 +10199,43 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   box-shadow:none !important;
   background:var(--nexus-component-bg,transparent) !important;
 }
+
+
+/* NEXUS v1.30.2 — seleção sem alteração da geometria dos componentes.
+   A borda dos membros de grupo ocupa o mesmo espaço antes, durante e depois
+   da seleção. O estado selecionado altera somente a cor da borda real. */
+.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component {
+  box-sizing: border-box !important;
+}
+.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-group-member {
+  box-sizing: border-box !important;
+  border-width: 1px !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+}
+/* Overrides individuais continuam visíveis quando o membro não está selecionado. */
+.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-group-member[style*="--nexus-component-border"]:not(.is-selected):not(.is-group-inspecting) {
+  border-color: var(--nexus-component-border) !important;
+}
+/* Seleção e inspeção não podem introduzir uma nova largura de borda. */
+.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-selected,
+.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-group-inspecting {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: color-mix(
+    in srgb,
+    var(--nexus-highlight-color, #78b7e8) 42%,
+    var(--nexus-component-border, var(--nexus-group-border, #52647b))
+  ) !important;
+}
+.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-group-member.is-selected,
+.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-group-member.is-group-inspecting {
+  border-width: 1px !important;
+  border-style: solid !important;
+  border-radius: var(--nexus-component-radius, var(--nexus-group-radius, 0px)) !important;
+  background: var(--nexus-component-bg, transparent) !important;
+}
+/* A seleção não altera o preenchimento nem o tamanho interno do cartão. */
+.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-selected:not(.is-group-member) {
+  background: var(--nexus-component-bg, var(--nexus-component-containers-background, var(--nexus-panel-card, #273443))) !important;
+}
