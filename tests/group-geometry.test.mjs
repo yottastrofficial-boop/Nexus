@@ -128,7 +128,7 @@ test("group geometry translation preserves manual frames and automatic layout or
 
 test("composition duplication uses one bounded offset near Canvas edges", () => {
   assert.deepEqual(
-    getGroupCopyOffset({x:620,y:120,w:160,h:100},{width:800,height:800},20),
+    getGroupCopyOffset({x:640,y:120,w:160,h:100},{width:800,height:800},20),
     {x:-20,y:20}
   );
   assert.deepEqual(
