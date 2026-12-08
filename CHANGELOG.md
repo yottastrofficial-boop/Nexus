@@ -7,7 +7,7 @@
 - Unifica a herança visual de cards e grupos com os tokens do tema, preservando overrides individuais e componentes especiais.
 - Ajusta o destaque de seleção para usar a borda real, sem recolorir o fundo ou criar contornos externos.
 
-> Build destinada à validação funcional e visual no Foundry VTT 14.360. A CI e o empacotamento precisam ser confirmados pelo workflow; a homologação manual permanece pendente.
+> Build publicada após aprovação da CI, validação dos contratos e confirmação do ZIP `nexus.zip` na release. A homologação funcional e visual no Foundry VTT 14.360 permanece pendente.
 
 ## 1.0.0.212 — Build de teste: ficha Canvas, grupos e persistência
 
