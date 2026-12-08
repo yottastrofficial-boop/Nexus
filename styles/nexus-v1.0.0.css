@@ -10208,7 +10208,7 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 
 
 /* Ajustes de geometria, seleção e molduras recuperados da implementação recente. */
-/* A seleção muda apenas o contorno; os estilos próprios dos membros são preservados. */
+/* A superfície do grupo é a única responsável pelo fundo e pela borda dos membros. */
 .nexus-canvas .nexus-component.is-selected:not(.is-group-selected-member),
 .nexus-canvas .nexus-component.is-selection-highlight:not(.is-group-selected-member) {
   outline: 1px solid var(--nexus-highlight-color, #78b7e8) !important;
@@ -10219,9 +10219,9 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 }
 .nexus-canvas .nexus-component.is-group-member,
 .nexus-canvas .nexus-component.is-group-member:hover {
-  background: var(--nexus-component-bg, transparent) !important;
-  border-color: var(--nexus-component-border, transparent) !important;
-  border-radius: var(--nexus-component-radius, 0px) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
   box-shadow: none !important;
 }
 .nexus-canvas .nexus-component.is-group-member .nexus-component-content {
@@ -10233,13 +10233,16 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 }
 .nexus-canvas .nexus-component.is-group-selected-member {
   outline: none !important;
-  background: var(--nexus-component-bg, transparent) !important;
-  border-color: var(--nexus-component-border, transparent) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
   box-shadow: none !important;
 }
 .nexus-canvas .nexus-component.is-group-inspecting {
   outline: 1px dashed var(--nexus-highlight-color, #78b7e8) !important;
-  background: var(--nexus-component-bg, transparent) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
   box-shadow: none !important;
 }
 .nexus-canvas .nexus-group-surface.is-selected {

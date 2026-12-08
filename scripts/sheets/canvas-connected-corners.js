@@ -165,8 +165,29 @@ export function observeCanvasConnectedCorners(canvas) {
       frame = requestAnimationFrame(() => { frame = 0; updateCanvasConnectedCorners(canvas); });
     };
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null;
-    const mutationObserver = typeof MutationObserver === "function" ? new MutationObserver(schedule) : null;
-    mutationObserver?.observe(canvas, { subtree: true, childList: true, attributes: true, attributeFilter: ["style"] });
+    let record = null;
+    const syncObserved = () => {
+      if (!record) return;
+      // MutationObserver keeps this set current when components are inserted,
+      // removed, or replaced without rebuilding the whole sheet.
+      const current = new Set([
+        ...canvas.querySelectorAll(".nexus-component"),
+        ...canvas.querySelectorAll(".nexus-group-surface")
+      ]);
+      for (const node of record.observed) {
+        if (current.has(node)) continue;
+        observer?.unobserve(node);
+        record.observed.delete(node);
+      }
+      for (const node of current) {
+        if (record.observed.has(node)) continue;
+        observer?.observe(node);
+        record.observed.add(node);
+      }
+    };
+    const mutationObserver = typeof MutationObserver === "function"
+      ? new MutationObserver(() => { syncObserved(); schedule(); })
+      : null;
     const cleanup = () => {
       if (observerByCanvas.get(canvas) !== record) return;
       observer?.disconnect();
@@ -176,13 +197,12 @@ export function observeCanvasConnectedCorners(canvas) {
       record.observed.clear();
       observerByCanvas.delete(canvas);
     };
-    record = { observer, mutationObserver, observed: new Set(), schedule, cleanup };
+    record = { observer, mutationObserver, observed: new Set(), schedule, cleanup, syncObserved };
     observerByCanvas.set(canvas, record);
+    mutationObserver?.observe(canvas, { subtree: true, childList: true, attributes: true, attributeFilter: ["style"] });
   }
-  // Observe components and shared group surfaces: both can change the outer contact geometry.
-  const current = new Set([...canvas.querySelectorAll(".nexus-component"), ...canvas.querySelectorAll(".nexus-group-surface")]);
-  for (const node of record.observed) if (!current.has(node)) { record.observer?.unobserve(node); record.observed.delete(node); }
-  for (const node of current) if (!record.observed.has(node)) { record.observer?.observe(node); record.observed.add(node); }
+  // Also reconcile immediately when the observer is first attached or reused.
+  record.syncObserved();
   record.schedule();
   return record.cleanup;
 }

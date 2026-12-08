@@ -125,5 +125,9 @@ assert.doesNotMatch(setSelectionMethod, /hasSelectedMember/,
 
 const css = await readFile(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
 const finalGroupSelectionStyles = css.slice(css.lastIndexOf("/* Ajustes de geometria, seleção e molduras recuperados"));
-assert.match(finalGroupSelectionStyles, /\.nexus-canvas \.nexus-component\.is-group-selected-member[\s\S]*?border-color: var\(--nexus-component-border, transparent\)/,
+assert.match(finalGroupSelectionStyles, /\.nexus-canvas \.nexus-component\.is-group-member,[\s\S]*?background: transparent !important;[\s\S]*?border-color: transparent !important;[\s\S]*?border-radius: 0 !important;/,
+  "Grouped components must not reintroduce individual backgrounds, borders, or rounded card corners");
+assert.match(finalGroupSelectionStyles, /\.nexus-canvas \.nexus-component\.is-group-selected-member[\s\S]*?background: transparent !important;[\s\S]*?border-color: transparent !important;/,
   "Whole-group selection must preserve the shared surface without individual member borders");
+assert.match(finalGroupSelectionStyles, /\.nexus-canvas \.nexus-component\.is-group-inspecting[\s\S]*?outline: 1px dashed[\s\S]*?background: transparent !important;/,
+  "Inspecting a grouped member must use an outline without painting an individual card surface");
