@@ -2653,12 +2653,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     };
     layout.groups.push(group);
     const nextHierarchy = buildGroupHierarchy(layout.groups, layout.components);
-    const members = (nextHierarchy.descendants.get(id) ?? []).map(memberId => layout.components.find(component => component.id === memberId)).filter(Boolean);
-    if (members.length) {
-      const left = Math.min(...members.map(item => item.x)), top = Math.min(...members.map(item => item.y));
-      const right = Math.max(...members.map(item => item.x + item.w)), bottom = Math.max(...members.map(item => item.y + item.h));
-      Object.assign(group, { x:left, y:top, w:right-left, h:bottom-top });
-    }
+    // Resolve through the canonical geometry engine so expanded child frames
+    // (manualBounds) remain inside the new parent instead of being clipped.
+    const nextBounds = getGroupBoundsMap(layout.groups, layout.components, nextHierarchy, { visibleOnly: true }).get(id);
+    if (nextBounds) Object.assign(group, nextBounds);
     layout.groups = layout.groups.filter(item => (nextHierarchy.descendants.get(String(item.id)) ?? []).length > 0);
     await this._writeLayouts(layouts, active);
     this._selectedGroupId = id;
