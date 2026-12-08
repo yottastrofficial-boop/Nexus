@@ -39,7 +39,7 @@ test("smoke test checks world identity and removes only its temporary Actor", ()
   assert.match(smoke, /finally[\s\S]*?if \(actorId\)[\s\S]*?actor\.delete\(\)/);
 });
 test("legacy Canvas browser coverage uses the appearance editor and independent inspector", () => {
-  assert.match(workspace, /Propriedades, Camadas e Comportamento/);
+  assert.match(workspace, /Propriedades, Camadas e Comportamento/);\nassert.match(workspace, /Canvas: histórico, undo\\/redo, camadas e vínculos preservam a composição/);\nassert.match(workspace, /_restoreHistory\\(sheet\\._undoStack, sheet\\._redoStack\\)/);\nassert.match(workspace, /lnk-history-test/);
   assert.match(workspace, /nexus-panel-window|data-floating-panel/);
   assert.match(sheet, /_mountFloatingUI/);
   assert.match(template, /data-tool-panel="component"/);
