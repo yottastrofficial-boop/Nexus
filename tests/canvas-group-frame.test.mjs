@@ -140,8 +140,9 @@ assert.match(selectionMethod, /const related = !selected && relatedComponentIds\
   "Only unselected members related to the active component should receive the sibling state");
 assert.match(selectionMethod, /classList\.toggle\("is-group-related", related\)/,
   "The sheet must apply the related-member state used by the isolated Canvas stylesheet");
-assert.ok(systemManifest.styles.indexOf("styles/nexus-canvas-selection.css") > systemManifest.styles.indexOf("styles/nexus-floating-panels.css"),
-  "Canvas selection overrides must load after the shared sheet styles");
+assert.ok(systemManifest.styles.indexOf("styles/nexus-canvas-selection.css") > systemManifest.styles.indexOf("styles/nexus-design-system.css")
+  && systemManifest.styles.indexOf("styles/nexus-canvas-selection.css") < systemManifest.styles.indexOf("styles/nexus-floating-panels.css"),
+  "Canvas selection overrides must load after the Design System while preserving the floating panels stylesheet as the final layer");
 assert.match(relatedSelectionCss, /\.nexus-component\.is-group-member\.is-group-related:not\(\.is-selected\):not\(\.is-group-selected-member\)/,
   "The related-member contour must not affect the active member or whole-group selection");
 assert.match(relatedSelectionCss, /outline: 1px solid color-mix\(/,
