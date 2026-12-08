@@ -84,8 +84,8 @@ test("group drag serializes manual frames relative to the full composition bound
       { id:"c-2", type:"text", x:140, y:80, w:100, h:40, text:"B" }
     ],
     groups: [
-      { id:"g-1", name:"Grupo", parentGroupId:"", componentIds:["c-1"], manualBounds:{x:10,y:20,w:300,h:200} },
-      { id:"g-2", name:"Subgrupo", parentGroupId:"g-1", componentIds:["c-2"], manualBounds:{x:130,y:70,w:130,h:70} }
+      { id:"g-1", name:"Grupo", parentGroupId:"", componentIds:["c-1"], manualBounds:{x:10,y:20,w:300,h:200}, layoutOrigin:{x:30,y:40} },
+      { id:"g-2", name:"Subgrupo", parentGroupId:"g-1", componentIds:["c-2"], manualBounds:{x:130,y:70,w:130,h:70}, layoutOrigin:{x:140,y:80} }
     ]
   };
   const hierarchy = {
@@ -98,6 +98,9 @@ test("group drag serializes manual frames relative to the full composition bound
   const group = payload.items[0];
   assert.deepEqual(group.groups[0].manualBounds,{x:0,y:0,w:300,h:200});
   assert.deepEqual(group.groups[1].manualBounds,{x:120,y:50,w:130,h:70});
+  assert.deepEqual(group.groups[0].layoutOrigin,{x:20,y:20});
+  assert.deepEqual(group.groups[1].layoutOrigin,{x:130,y:60});
+  assert.deepEqual(group.groupSettings.layoutOrigin,{x:20,y:20});
   assert.equal(group.components[0].x,20);
   assert.equal(group.components[0].y,20);
   assert.equal(group.components[1].x,130);
