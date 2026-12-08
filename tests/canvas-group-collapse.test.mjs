@@ -46,6 +46,6 @@ test("Canvas interactions reuse the canonical group renderer instead of maintain
   assert.ok(source.includes("const renderGroups = () => {\n      const state = renderCanvasGroups(sheet, root);"));
   assert.equal(source.includes('const surface = document.createElement("div")'), false,
     "Canvas interactions must not create a second implementation of group surfaces");
-  assert.match(styles, /\\.nexus-group-collapse-toggle\\s*\\{[^}]*pointer-events\\s*:\\s*auto/s,
+  assert.ok(styles.includes(".nexus-group-collapse-toggle {\\n  pointer-events:auto;"),
     "The collapse button must remain a pointer target inside the non-interactive group heading");
 });
