@@ -1,0 +1,508 @@
+# Reconstrução seletiva da ficha — auditoria da base 1.0.0.185
+
+**Status:** auditoria estática inicial em andamento; nenhuma alteração de código aplicada.  
+**Branch de trabalho:** `recovery/185-selective-sheet-remaster`  
+**Base:** tag `v1.0.0.185` — commit `81dddf85091f11c5d472914054cd8d24b0548c46`  
+**Ambiente-alvo documentado:** Foundry VTT 14.360  
+**Princípio:** recuperar e preservar a experiência da 1.0.0.185; incorporar melhorias posteriores apenas quando resolverem um problema demonstrável sem impor uma nova experiência ou quebrar contratos existentes.
+
+---
+
+## 1. Objetivo e método
+
+Esta reconstrução não é uma reversão indiscriminada da `main`, nem uma reescrita integral da ficha. A 1.0.0.185 será tratada como referência de comportamento, composição visual e compatibilidade. As alterações posteriores serão avaliadas como propostas independentes.
+
+Cada incorporação deverá responder, antes de ser implementada:
+
+1. Qual problema concreto ela resolve?
+2. Esse problema existe na base 1.0.0.185?
+3. Qual contrato, dado persistido ou fluxo de interface ela toca?
+4. A base já possui uma solução equivalente que possa ser reutilizada?
+5. A mudança altera comportamento, aparência, formato de dados ou apenas organização interna?
+6. Como demonstrar que a alteração não regrediu a ficha, o Canvas, a Biblioteca ou a persistência?
+
+Uma PR não será aceita integralmente apenas por estar mesclada na `main`. A unidade de avaliação será a capacidade específica, seu contrato e sua dependência — não o conjunto inteiro de commits da PR.
+
+## 2. Identificação da base e evidências iniciais
+
+### 2.1 Integridade da referência
+
+- A branch de recuperação existe e aponta exatamente para o commit da tag 1.0.0.185.
+- A árvore dessa referência contém **270 caminhos**.
+- A comparação entre `v1.0.0.185` e a `main` consultada registra **287 commits**, **129 arquivos alterados**, aproximadamente **12.290 adições** e **3.879 remoções**.
+- Portanto, transportar o estado atual da `main` como um bloco seria uma mudança de grande porte e não uma estratégia segura.
+
+### 2.2 Validação histórica
+
+O commit exato da 1.0.0.185 possui execução do workflow de validação concluída com sucesso no GitHub Actions. Isso comprova que a validação automatizada e o empacotamento daquele commit foram aprovados pelo workflow.
+
+A documentação da própria versão, entretanto, registra que a validação visual e funcional em uma instalação real do Foundry VTT 14.360 ainda estava pendente. Assim, a 1.0.0.185 é a referência escolhida pelo projeto e possui CI aprovada, mas não deve ser descrita como integralmente homologada em runtime sem uma nova sessão de teste.
+
+### 2.3 Divergência de metadados a investigar
+
+Na árvore da tag consultada, `system.json` declara a versão **1.0.0.185**, enquanto `manifest.json` declara **1.0.0.184** e aponta para o download da versão 1.0.0.184.
+
+Essa diferença será registrada como questão de distribuição e rastreada com o workflow e a release correspondentes. **Não será corrigida nesta etapa por edição manual**, pois a política do repositório atribui ao workflow oficial a sincronização dos metadados de distribuição. A auditoria da ficha não deve alterar acidentalmente o canal de atualização do sistema.
+
+## 3. Inventário técnico da 1.0.0.185
+
+### 3.1 Ficha e apresentação
+
+A ficha não é um arquivo isolado. A implementação principal está em:
+
+- `scripts/sheets/actor-sheet-v1.0.0.js`
+- `scripts/sheets/actor-sheet-rendering.js`
+- `scripts/sheets/actor-sheet-listeners.js`
+- listeners especializados de propriedades, aliases, recursos e perícias;
+- controladores de foco, seleção, painéis e viewport;
+- renderizadores de grupos e mídia;
+- `templates/actors/actor-sheet.hbs`;
+- folhas de estilo da ficha, Design System, painéis e Biblioteca.
+
+A classe principal da ficha possui cerca de **4.108 linhas e 266 KB** na referência consultada. Isso não significa que todo o código deva ser extraído: significa que precisamos identificar fronteiras reais de responsabilidade, dependências e estado antes de qualquer divisão.
+
+O template da ficha possui cerca de **435 linhas e 65 KB**. Sua estrutura contém a navegação lateral esquerda e os painéis associados ao modo de aparência. Essa estrutura faz parte da experiência visual da referência e não deve ser substituída automaticamente pela navegação horizontal ou pelo Workspace introduzidos posteriormente.
+
+A folha principal de estilos é extensa (aproximadamente 602 KB na referência consultada). A dimensão, por si só, não autoriza uma limpeza. A cascata, a ordem das regras, os seletores usados por templates e os estilos injetados por ApplicationV2 precisam ser mapeados antes de remoções.
+
+### 3.2 Serviços e domínios já existentes
+
+A 1.0.0.185 já contém uma arquitetura modular considerável. Entre os módulos existentes estão:
+
+- **Core e inicialização:** service registry, diagnóstico, ciclo de vida de documentos, migração, persistência e gravações serializadas.
+- **Propriedades:** schema, catálogo, caminhos, registry, aliases e gravação de propriedades.
+- **Canvas:** geometria, viewport, interações, grupos, composição, hierarquia, seleção e ajuste de visualização.
+- **Biblioteca:** store, modelos, registry de recursos, busca, organização, importação, compartilhamento, backup, transferência e aplicação.
+- **Aparência:** Design System, perfis, temas, tokens, biblioteca de temas e Estúdio.
+- **Janelas e workspace:** painel flutuante, camadas, workspace manager, sessão e coordenação de janelas.
+- **Lógica e mídia:** schemas, registry, runtime, integração Foundry, formatos, armazenamento e serviços de mídia.
+
+Consequência: não se deve criar uma segunda infraestrutura para resolver algo que a base já oferece. Antes de introduzir qualquer serviço, será verificado se a responsabilidade pertence a um módulo existente, se o contrato pode ser ampliado e se os consumidores atuais podem ser preservados.
+
+### 3.3 Testes existentes
+
+A referência possui uma suíte Node que descobre automaticamente os arquivos `tests/*.mjs`, verifica sintaxe dos scripts e assets e executa os testes em ordem estável. Há cobertura específica para ciclo de vida, persistência, propriedades, aliases, Canvas, grupos, Biblioteca, Design System, janelas, foco e contratos de imports.
+
+O repositório também possui um harness Playwright para uma instalação local do Foundry. O próprio documento do harness deixa claro que ele exige Node 20+, Foundry em execução, mundo descartável e sessão GM. O smoke test atual não cobre integralmente Canvas, Biblioteca, layouts, persistência ou concorrência.
+
+A estratégia será manter essas camadas separadas:
+- validação estática e de pacote;
+- testes unitários e de contrato;
+- testes funcionais automatizados contra Foundry real, quando o ambiente estiver disponível;
+- inspeção visual/manual dos fluxos que dependem de julgamento humano.
+
+## 4. Contratos que a reconstrução deve preservar
+
+Nenhuma refatoração poderá alterar implicitamente os seguintes contratos:
+
+### 4.1 Dados do personagem
+
+- IDs de Actor, componentes, grupos, layouts e recursos.
+- Chaves e caminhos persistidos em `Actor.system` e flags NEXUS.
+- Valores físicos, valores personalizados, aliases e propriedades derivadas/virtuais.
+- Fórmulas, expressões, permissões e regras de leitura/gravação.
+- Metadados de recursos, mídias e referências internas.
+
+### 4.2 Layouts e Canvas
+
+- Formato persistido dos layouts e identidade dos componentes.
+- Coordenadas, dimensões, ordenação e vínculos.
+- Hierarquia canônica de grupos: `parentGroupId` e `componentIds`.
+- Distinção entre membros diretos e descendentes.
+- Seleção visual, alvo de edição, foco, bloqueio, visibilidade e estado de gesto.
+- Diferença entre geometria automática e moldura manual.
+- Regras de cópia/duplicação e remapeamento de referências internas.
+
+Não será introduzido um segundo modelo de filhos por meio de `childGroupIds` sem uma necessidade comprovada e uma estratégia explícita de compatibilidade.
+
+### 4.3 Biblioteca e aparência
+
+- A Biblioteca Universal permanece uma aplicação independente, com seu próprio ciclo de vida e armazenamento.
+- A ficha pode abrir a Biblioteca com contexto de inserção, mas não deve absorver sua janela ou seu estado.
+- Definições reutilizáveis e instâncias de componentes permanecem conceitos distintos.
+- Aparência global, perfil da campanha, preferência pessoal e aparência local continuam com ownership e precedência definidos.
+- Mudanças visuais não podem modificar dados do Actor nem valores mecânicos.
+
+### 4.4 APIs e ciclo de vida
+
+- A fachada pública `game.nexus.*` deve continuar compatível.
+- Serviços lazy não devem ser inicializados apenas por inspeção ou renderização que não os utiliza.
+- Listeners, Hooks, observers, janelas e continuações assíncronas precisam ter proprietário e teardown explícitos.
+- A preparação de contexto deve permanecer predominantemente de leitura; migrações persistentes devem ser explícitas, idempotentes e seguras.
+- Não se pode declarar compatibilidade com Foundry V14 apenas porque a sintaxe passa; APIs e ciclo de vida ApplicationV2 precisam ser testados no cliente.
+
+## 5. Avaliação seletiva das evoluções posteriores
+
+Esta seção estabelece a direção inicial. A decisão final de portar cada implementação depende da inspeção do diff e de sua compatibilidade concreta com a 1.0.0.185.
+
+| Origem | Capacidade candidata | Direção inicial | Condição de aceitação |
+|---|---|---|---|
+| PR #169 | Resolver contextual, definições e Read Model de propriedades; fachada pública; notificações | **Incorporar seletivamente** | Reutilizar schema, registry, aliases e fila de gravação existentes; preservar destinos e validações |
+| PR #170 | Geração de renderização, invalidação e teardown | **Incorporar** | Provar que não interrompe migrações/gravações iniciadas e que a ficha não instala listeners obsoletos |
+| PR #172 | Renderizador do Inspector e correções de seleção/gestos | **Incorporar por capacidade** | Preservar painéis separados da 185; não adotar automaticamente a janela única com abas |
+| PR #173 | Registry de ferramentas e metadados | **Incorporar se reduzir duplicação real** | Preservar a navegação e a ordem visual da 185 |
+| PR #174 | Serialização de abertura de painéis | **Incorporar** | Manter instância por ficha, foco opcional, fechamento e reabertura previsíveis |
+| PR #182 | Projeções de contexto e normalizações visuais | **Incorporar seletivamente** | Não mover regras, fórmulas, permissões ou persistência para renderizadores |
+| PR #186 | Navegação horizontal e Canvas lógico fixo 800×800 | **Não adotar como pacote** | Mudança de experiência e normalização potencialmente incompatível com dimensões antigas |
+| PR #188 | Remoção de CSS e helpers antigos | **Adiar** | Só remover depois de mapear todos os seletores e consumidores da interface restaurada |
+| PR #189 / #194 / #196 | Workspace e reorganização da navegação | **Não adotar como estrutura-base** | Não substituir o shell, o Canvas e os painéis que definem a referência 185 |
+| PR #198 | Fluxo contextual e operações de grupos | **Incorporar seletivamente** | Preservar hierarquia, identidade, seleção e formato persistido |
+| PR #202 / #204 | Posicionamento dos trilhos e recuperação de superfícies | **Avaliar em conjunto** | A #204 registra a reversão do portal interno introduzido pela #202; validar clipping, foco e re-renderização no Foundry |
+| PR #205 | Geometria compartilhada de grupos e molduras manuais | **Candidata prioritária** | Uma única geometria deve servir a renderização, movimento, redimensionamento, alinhamento e persistência |
+| PR #206 | Recuperação integral a partir da 1.0.0.192 | **Não transplantar** | É uma recuperação de outra base e outro estado de ficha; aproveitar somente correções isoladas comprovadamente compatíveis |
+| PR #207 | Persistência de molduras, bloqueios herdados e ciclo de vida de ponteiro | **Incorporar seletivamente** | Validar com o modelo e os eventos da 185; impedir movimentos indiretos e gestos residuais |
+| PR #208 | Isolamento de interações, rollback, observers e vínculos | **Incorporar seletivamente** | Preservar os contratos da 185 e demonstrar que cancelamento não perde alterações confirmadas |
+
+### 5.1 Mudanças visuais que não serão presumidas
+
+A reconstrução não adotará automaticamente:
+- barra horizontal superior;
+- Canvas padronizado em 800 × 800;
+- modo Canvas-only;
+- unificação dos inspetores em uma janela única;
+- integração da Biblioteca ao ciclo de vida das janelas da ficha;
+- nova organização de ferramentas ou remoção dos painéis históricos.
+
+Essas decisões alteram a experiência, não são meras refatorações internas. Só poderão ser reconsideradas por decisão explícita do projeto, nunca como efeito colateral de portar uma PR.
+
+## 6. Plano de execução — pacotes de trabalho e critérios de saída
+
+As fases abaixo são deliberadamente mais detalhadas que uma lista de correções. Cada pacote precisa produzir evidência verificável e só libera o seguinte depois de cumprir seus critérios.
+
+### Pacote 0 — Baseline reproduzível e inventário de referência
+
+**Objetivo:** estabelecer o que existe, o que funciona segundo evidência disponível e quais lacunas ainda precisam ser reproduzidas.
+
+Atividades:
+1. Congelar SHA, árvore, metadados, workflow e artefatos da 1.0.0.185.
+2. Catalogar arquivos de entrada, classes, serviços, templates, estilos e testes por domínio.
+3. Mapear imports e dependências entre bootstrap, ficha, Canvas, Biblioteca e serviços.
+4. Identificar os pontos de entrada de cada interação do usuário e seus destinos.
+5. Separar fatos verificados, hipóteses e comportamentos que dependem de execução real.
+6. Registrar divergências de versão, manifesto, documentação e contratos.
+7. Preparar uma matriz de cenários funcionais para o Foundry VTT 14.360.
+
+Entregáveis:
+- inventário técnico da base;
+- mapa de dependências e pontos de entrada;
+- matriz de funcionalidades e evidências;
+- lista de riscos, divergências e lacunas;
+- baseline de testes automatizados e pacote.
+
+Critério de saída:
+- toda área crítica da ficha possui arquivos responsáveis, contratos conhecidos e testes associados ou lacunas explicitamente registradas;
+- nenhuma alteração funcional começa com dependências desconhecidas.
+
+### Pacote 1 — Contratos de domínio e fronteiras de responsabilidade
+
+**Objetivo:** impedir que a modernização misture estado de personagem, estado de edição, apresentação e infraestrutura.
+
+Atividades:
+1. Definir ownership de dados do Actor, layout, estado transitório de interface, seleção, foco, aparência e Biblioteca.
+2. Mapear cada caminho de leitura e escrita de propriedades.
+3. Distinguir propriedades físicas, personalizadas, derivadas, virtuais e somente leitura.
+4. Mapear as relações entre seleção visual, alvo do Inspector e foco de janela/campo.
+5. Documentar quem cria, mantém e encerra listeners, Hooks, observers e janelas.
+6. Identificar APIs públicas e chamadas internas que dependem de métodos privados da ficha.
+7. Estabelecer fachadas de compatibilidade antes de mover implementação.
+
+Entregáveis:
+- matriz de ownership;
+- contratos de leitura/gravação;
+- contrato de seleção e Inspector;
+- contrato de ciclo de vida;
+- mapa de APIs públicas e internas.
+
+Critério de saída:
+- nenhuma responsabilidade crítica fica sem proprietário;
+- não há dois serviços concorrentes para o mesmo domínio;
+- consumidores legados têm caminho de compatibilidade definido.
+
+### Pacote 2 — Ciclo de vida da ficha e consistência assíncrona
+
+**Objetivo:** garantir que renderizações, painéis e listeners não sobrevivam a uma instância ou estado que já deixou de ser atual.
+
+Atividades:
+1. Rastrear `_prepareContext`, `_onRender`, `_preClose`, `_onClose` e os awaits executados nesses caminhos.
+2. Identificar renderizações sobrepostas e operações que podem terminar fora de ordem.
+3. Introduzir controle de geração/cancelamento apenas onde houver risco reproduzível.
+4. Definir o momento exato de ativação do Canvas e impedir ativações duplicadas.
+5. Serializar abertura de painéis por instância e chave.
+6. Tratar fechamento durante abertura, reabertura imediata e duas solicitações simultâneas.
+7. Centralizar teardown de listeners, Hooks, observers e inscrições.
+8. Garantir que erros sejam registrados e comunicados uma única vez, sem rejeições silenciosas nem notificações duplicadas.
+
+Entregáveis:
+- ciclo de vida documentado;
+- controlador de geração integrado;
+- coordenador de abertura de painéis;
+- testes de concorrência, cancelamento, fechamento e reabertura.
+
+Critério de saída:
+- uma continuação obsoleta não altera a interface atual;
+- uma ficha não mantém recursos após o teardown;
+- duas solicitações concorrentes não criam painéis duplicados;
+- gravações já iniciadas não são descartadas pelo cancelamento de renderização.
+
+### Pacote 3 — Propriedades, aliases e reatividade
+
+**Objetivo:** oferecer uma leitura coerente para ficha, Canvas, Inspector e integrações sem duplicar a lógica de domínio.
+
+Atividades:
+1. Documentar o comportamento atual de schema, catálogo, caminhos, aliases e fila de gravação.
+2. Comparar a implementação posterior do resolver e Read Model com os serviços da 185.
+3. Definir um único caminho de leitura contextual, mantendo a semântica de cada tipo de propriedade.
+4. Definir um único contrato de escrita por destino, sem gravar propriedades virtuais ou somente leitura.
+5. Preservar serialização de gravações, validação de tipos, fórmulas, mídia, cores e permissões.
+6. Integrar notificações e invalidação sem atualizar consumidores duas vezes.
+7. Conectar seletor e Inspector à mesma fonte de leitura.
+8. Garantir atualização reativa de componentes vinculados após alterações no Actor.
+9. Manter aliases personalizados no destino correto e metadados separados dos valores físicos.
+10. Testar valores ausentes, zero, vazios, percentuais, expressões, referências e falhas de gravação.
+
+Entregáveis:
+- contrato unificado de propriedades;
+- fachada pública compatível;
+- testes unitários e de integração;
+- matriz de destinos editáveis e não editáveis.
+
+Critério de saída:
+- todos os consumidores relevantes leem o mesmo valor contextual;
+- cada escrita chega ao destino correto;
+- nenhuma fórmula ou propriedade derivada passa a ser persistida indevidamente;
+- alterações em propriedades atualizam a interface sem renderizações duplicadas.
+
+### Pacote 4 — Preparação de contexto e renderização modular
+
+**Objetivo:** reduzir a concentração da classe principal sem deslocar regras de domínio para a camada visual.
+
+Atividades:
+1. Identificar blocos puros de projeção de aliases, propriedades, camadas e componentes.
+2. Separar normalização de apresentação de resolução de bindings e fórmulas.
+3. Extrair renderizadores com dependências explícitas e sem estado canônico paralelo.
+4. Preservar ordem de preparação, dados esperados pelos templates e seletores usados pelos listeners.
+5. Comparar o contexto antes e depois da extração para os mesmos Actors e layouts.
+6. Evitar cópia profunda desnecessária e mutações de objetos persistidos durante a renderização.
+7. Atualizar contratos de imports e dependências.
+
+Entregáveis:
+- módulos de projeção e normalização;
+- contratos de contexto;
+- testes de equivalência e ausência de mutação.
+
+Critério de saída:
+- o contexto renderizado preserva valores, IDs, estrutura e estados da 185;
+- módulos visuais não decidem regras, permissões ou persistência;
+- a classe da ficha continua coordenando o fluxo sem se tornar um segundo container de serviços.
+
+### Pacote 5 — Seleção, Inspector e ferramentas de edição
+
+**Objetivo:** tornar previsível a relação entre Canvas, árvore, painéis e alvo de edição, preservando a organização visual da referência.
+
+Atividades:
+1. Formalizar transições de seleção simples, múltipla, grupo, vazio e seleção por árvore.
+2. Separar seleção visual, alvo do Inspector e foco de teclado.
+3. Definir quando o alvo permanece, muda ou é limpo explicitamente.
+4. Extrair a renderização do Inspector sem duplicar estado ou listeners.
+5. Preservar Propriedades, Organização e Comportamento como painéis independentes na experiência 185.
+6. Centralizar metadados de ferramentas quando houver duplicação comprovada.
+7. Garantir acessibilidade de foco, rótulos e navegação por teclado.
+8. Testar fechamento de um painel sem apagar o estado necessário ao outro.
+9. Testar seleção de grupos vazios, grupos com um membro, multisseleção e alvos removidos.
+
+Entregáveis:
+- modelo de transição de seleção;
+- renderizador modular;
+- registro de ferramentas, se aprovado;
+- testes de foco, seleção e persistência do alvo.
+
+Critério de saída:
+- o Inspector sempre representa o alvo atual;
+- blur ou troca de foco não apaga seleção de forma acidental;
+- selecionar um componente não é confundido com selecionar seu grupo;
+- os painéis mantêm comportamento independente.
+
+### Pacote 6 — Canvas: eventos, gestos e estado transitório
+
+**Objetivo:** estabilizar o editor antes de alterar a geometria ou a composição dos grupos.
+
+Atividades:
+1. Mapear o fluxo completo de pointerdown, pointermove, pointerup, pointercancel e perda de pointer capture.
+2. Identificar o proprietário de cada gesto e o identificador do ponteiro de origem.
+3. Garantir que o último movimento válido seja aplicado antes da persistência.
+4. Distinguir clique, seleção por área, arraste, redimensionamento e interação com painéis.
+5. Garantir rollback do estado temporário quando um gesto é cancelado.
+6. Impedir que cliques secundários ou eventos incompletos contaminem o gesto seguinte.
+7. Definir fronteiras entre modo de edição e modo de uso.
+8. Preservar atalhos, menus contextuais e integração com campos interativos.
+9. Testar seleção simples/múltipla, arraste, teclado, undo/redo e troca de layout durante interações.
+
+Entregáveis:
+- mapa de eventos e estados;
+- controlador de gesto com cancelamento previsível;
+- contratos de fronteira de interação;
+- testes de pointer lifecycle e rollback.
+
+Critério de saída:
+- todo gesto iniciado tem conclusão ou cancelamento explícito;
+- nenhum gesto deixa estado residual;
+- cancelamento não persiste alterações parciais;
+- edição do Canvas não intercepta controles de painéis e campos.
+
+### Pacote 7 — Grupos, subgrupos e geometria
+
+**Objetivo:** consolidar as operações hierárquicas e a geometria sem alterar o formato persistido.
+
+Atividades:
+1. Confirmar o modelo canônico `parentGroupId` e `componentIds`.
+2. Distinguir membros diretos, descendentes e grupo proprietário.
+3. Definir regras de criação, agrupamento, desagrupamento, reparenting e exclusão.
+4. Impedir ciclos e relações inválidas.
+5. Definir a composição geométrica de grupos automáticos e molduras manuais.
+6. Garantir que a mesma geometria seja usada por renderização, movimento, redimensionamento, alinhamento e teclado.
+7. Propagar bloqueios e visibilidade pelos ancestrais sem permitir deslocamento indireto de descendentes bloqueados.
+8. Preservar molduras manuais durante gravação, re-renderização, movimento de ancestrais e cópia.
+9. Remapear IDs e referências internas em cópia, duplicação e colagem.
+10. Testar hierarquias profundas, grupos vazios, subgrupos, membros removidos e dados legados.
+
+Entregáveis:
+- contrato de operações de grupo;
+- geometria compartilhada;
+- testes de hierarquia, bloqueio, moldura e persistência.
+
+Critério de saída:
+- a hierarquia persiste sem achatamento;
+- molduras manuais não são sobrescritas por limites automáticos;
+- operações em um nível não destroem relações dos outros níveis;
+- bloqueios são respeitados em todas as formas de movimento.
+
+### Pacote 8 — Biblioteca Universal e fronteira de integração
+
+**Objetivo:** manter a Biblioteca independente, com integração previsível à ficha.
+
+Atividades:
+1. Mapear todas as entradas para abrir a Biblioteca e seus contextos.
+2. Garantir que todas usem a aplicação e a fachada oficiais.
+3. Preservar ciclo de vida, abas, busca, Inspector, favoritos, recentes e organização.
+4. Verificar drag-and-drop nos dois sentidos e validação do payload.
+5. Distinguir definição de Biblioteca de instância aplicada ao Actor.
+6. Preservar IDs, versões, overrides e identidade dos recursos.
+7. Validar importação, exportação, backup, compartilhamento e restauração.
+8. Evitar que fechamento da ficha encerre a Biblioteca ou que a Biblioteca retenha uma ficha obsoleta.
+9. Testar múltiplas fichas, janelas e alternância de contexto.
+
+Entregáveis:
+- contrato de integração ficha/Biblioteca;
+- matriz de fluxos de entrada e transferência;
+- testes de identidade, contexto e ciclo de vida.
+
+Critério de saída:
+- a Biblioteca continua independente;
+- transferências preservam identidade e dados;
+- contexto de inserção aponta para a ficha correta;
+- nenhuma janela ou listener permanece associado a uma ficha fechada.
+
+### Pacote 9 — Aparência, CSS e fidelidade visual
+
+**Objetivo:** recuperar a composição da 185 e incorporar apenas correções visuais comprovadas.
+
+Atividades:
+1. Catalogar as superfícies visuais e sua origem de estilo.
+2. Mapear seletores dos templates, estados de seleção, foco, hover, grupos e painéis.
+3. Identificar precedência entre tokens globais, perfil, layout e estilos locais.
+4. Comparar visualmente a referência e a implementação candidata no Foundry.
+5. Isolar correções por domínio, sem reorganizar toda a cascata de uma vez.
+6. Remover regras apenas quando não houver markup, uso dinâmico, compatibilidade ou consumidor.
+7. Preservar dimensões configuráveis e layouts antigos.
+8. Testar temas, contraste, fontes, ícones, imagens, janelas e resoluções.
+9. Manter Biblioteca e Estúdio fora de seletores globais que possam corromper suas prévias.
+
+Entregáveis:
+- mapa de estilos e precedência;
+- matriz de regressão visual;
+- alterações CSS pequenas e rastreáveis.
+
+Critério de saída:
+- a interface mantém a identidade da 185;
+- estados de seleção não alteram cores-base ou conteúdo indevidamente;
+- nenhum estilo de um domínio vaza para outro;
+- nenhuma regra é removida apenas por parecer redundante.
+
+### Pacote 10 — Compatibilidade, migrações e persistência
+
+**Objetivo:** garantir que a reconstrução funcione com Actors, layouts e recursos criados em versões anteriores.
+
+Atividades:
+1. Inventariar formatos antigos ainda aceitos.
+2. Distinguir normalização em memória de migração persistente.
+3. Garantir idempotência e execução controlada das migrações.
+4. Preservar dados desconhecidos e campos adicionais quando possível.
+5. Testar leitura, gravação, fechamento, reabertura e atualização de versão.
+6. Testar concorrência de gravação e merge de snapshots sem presumir transação entre clientes.
+7. Validar backup e restauração antes de qualquer mudança de formato.
+8. Documentar qualquer conversão inevitável e seu caminho de retorno.
+
+Entregáveis:
+- matriz de compatibilidade;
+- testes de migração e persistência;
+- procedimento de backup e recuperação.
+
+Critério de saída:
+- nenhum dado é descartado silenciosamente;
+- migrações repetidas não alteram novamente dados já normalizados;
+- a atualização não exige recriar Actors ou layouts;
+- falhas de gravação são visíveis e recuperáveis.
+
+### Pacote 11 — Homologação e preparação de release
+
+**Objetivo:** transformar a reconstrução em uma candidata verificável, sem confundir CI com validação real.
+
+Atividades:
+1. Executar a suíte integral e validar o pacote.
+2. Instalar a candidata em mundo descartável do Foundry VTT 14.360.
+3. Testar instalação limpa e atualização sobre uma instalação com dados anteriores.
+4. Executar os cenários da ficha, Canvas, grupos, Biblioteca, aparência e persistência.
+5. Testar duas fichas e múltiplas janelas simultâneas.
+6. Conferir console, erros, listeners, observers e dados temporários.
+7. Registrar capturas e resultados por cenário.
+8. Corrigir falhas antes de avançar; não acumular exceções conhecidas.
+9. Confirmar manifesto, versão, ZIP e workflow oficial somente no processo de release autorizado.
+
+Critério de saída:
+- CI e pacote aprovados;
+- cenários funcionais aplicáveis aprovados;
+- validação visual registrada;
+- nenhum bloqueador de dados ou ciclo de vida aberto;
+- distribuição sincronizada pelo processo oficial.
+
+## 7. Estratégia de integração e controle de mudanças
+
+- Uma PR posterior será dividida em capacidades pequenas quando trouxer mudanças de naturezas diferentes.
+- Cada pacote de trabalho terá commits focados e mensagens que expliquem o motivo, não apenas o arquivo alterado.
+- Não haverá limpeza especulativa, renomeação em massa ou formatação geral durante correções funcionais.
+- Não haverá mudança simultânea de estrutura visual, persistência e mecânica no mesmo pacote, salvo dependência inevitável documentada.
+- Cada alteração terá teste de regressão próximo ao comportamento corrigido.
+- Contratos antigos serão mantidos por adaptadores/fachadas quando necessário; não serão removidos apenas para simplificar a implementação nova.
+- `main`, releases e manifesto estável permanecerão fora do escopo até a homologação e autorização de integração/publicação.
+
+## 8. Estado da auditoria
+
+### Confirmado nesta revisão
+- A branch de recuperação aponta para o SHA exato da 1.0.0.185.
+- A árvore da base contém 270 caminhos.
+- O workflow de validação do commit da 1.0.0.185 concluiu com sucesso.
+- A documentação da versão deixa a validação manual no Foundry como pendente.
+- A classe principal da ficha é extensa e concentra responsabilidades que precisam ser mapeadas antes de extração.
+- A 1.0.0.185 já possui serviços e módulos especializados para propriedades, Canvas, Biblioteca, aparência, mídia, lógica e ciclo de vida.
+- O diff até a `main` é amplo o suficiente para exigir seleção por capacidade.
+- Há divergência entre `manifest.json` e `system.json` na referência, que precisa ser explicada pelo processo de release antes de qualquer alteração de metadados.
+
+### Ainda não confirmado
+- Execução local da suíte completa nesta sessão.
+- Instalação e execução do pacote 1.0.0.185 em um Foundry real.
+- Reprodução independente de todos os problemas percebidos na ficha atual.
+- Compatibilidade de cada commit posterior com os dados e fluxos da 185.
+- Resultado visual das mudanças no Foundry após cada pacote.
+
+### Próxima atividade técnica
+Concluir o mapa de dependências da ficha e dos eventos do Canvas, confrontar os contratos da 185 com os diffs das PRs selecionadas e produzir a matriz de adoção por arquivo/função. Nenhuma alteração funcional deve anteceder esse mapa.
