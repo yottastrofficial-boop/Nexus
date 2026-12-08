@@ -1,3 +1,13 @@
+## 1.0.0.215 — Estabilidade de atualização e interação no Canvas
+
+- Reutiliza superfícies de grupo entre atualizações para evitar reconstrução visual desnecessária.
+- Evita reescrever textos e reconstruir mídias/prévias quando os valores renderizados permanecem iguais.
+- Resolve cards pela posição real do ponteiro quando overlays interceptam o evento.
+- Inclui membros de grupos no cálculo de cantos conectados e mantém suas bordas individuais visíveis.
+- Preserva largura de borda constante entre estados selecionado e não selecionado.
+- **CI e pacote:** aprovados pelo workflow oficial.
+- **Validação manual:** pendente no Foundry VTT 14.360, incluindo seleção de cards agrupados e não agrupados, atualização de valores e junções de bordas.
+
 ## 1.0.0.214 — Geometria estável da seleção no Canvas
 
 - Reserva a mesma borda nos membros de grupo selecionados e não selecionados.
