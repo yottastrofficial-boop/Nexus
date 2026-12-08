@@ -798,6 +798,8 @@ Foi criado `scripts/core/group-operations.js` para centralizar operações consc
 - Mover um elemento para o mesmo pai não cria histórico nem gravação sem alteração.
 - `normalizeGroupHierarchy` persiste as relações canônicas derivadas da hierarquia.
 - Ciclos, pais inexistentes e propriedade direta duplicada de componentes são corrigidos durante a normalização da ficha.
+- A alteração de grupo superior pelo Inspector e pelo comando de movimentação valida a hierarquia antes de persistir.
+- O reposicionamento por ordenação valida o destino para todas as posições (antes, depois e dentro); um grupo não pode ser movido para um descendente indireto.
 - As operações continuam utilizando `parentGroupId` e `componentIds`; nenhum formato de armazenamento paralelo foi introduzido.
 
 ### 13.4 Cobertura
@@ -842,6 +844,17 @@ A cobertura de `tests/canvas-group-collapse.test.mjs` verifica grupos aninhados,
 - cabeçalho de seção e sua altura;
 - idempotência ao aplicar o mesmo layout novamente.
 
-O CI do commit `72747f78faa53b0535711c5f20bb0beaae97ca44` aprovou 104/104 arquivos de sintaxe e 107/107 arquivos de teste.
+O CI mais recente desta etapa foi executado com sucesso no commit `7458f940184a26567cec1af4240c8683a27ac2a2`, pela branch espelho `refactor/recovery-185-ci-reparent-guard`, com a mesma árvore da branch de recuperação: 104/104 arquivos de sintaxe e 107/107 arquivos de teste aprovados. O workflow executa `node tests/run-all.mjs`; não foi executado no runner um teste de interface real do Foundry.
 
 **Pendência global:** os testes automatizados não substituem a homologação no Foundry VTT 14.360. Ainda precisam ser exercitados visualmente: recolhimento/expansão de seções, foco e teclado no botão, seleção de subgrupos, movimentação após colagem, persistência após reabrir a ficha e compatibilidade de grupos salvos antes da nova marcação de origem relativa.
+
+
+## 17. Revisão final de reparentamento e pendência funcional
+
+A revisão encontrou uma proteção incompleta em `_reorderLayer`: a validação contra ciclos era aplicada somente ao drop "dentro de". Ao reposicionar um grupo antes/depois de um componente ou subgrupo que estivesse dentro de sua própria subárvore, o destino calculado ainda poderia ser um descendente. A hierarquia resolveria o ciclo de forma defensiva, mas isso não seria uma operação válida solicitada pelo usuário.
+
+A correção passou a validar `targetParentId` em qualquer posição de reposicionamento, antes de alterar `parentGroupId`. Foi adicionado um contrato de regressão em `tests/validate-package.mjs` para manter essa proteção na integração.
+
+**Validação atual:** commit `7458f940184a26567cec1af4240c8683a27ac2a2`; CI aprovado, 104/104 arquivos de sintaxe e 107/107 arquivos de teste.
+
+**Pendência que não pode ser concluída por CI remoto:** homologação em Foundry VTT 14.360. O Testing Bridge é explicitamente local e exige uma instalação Foundry, um mundo descartável e uma sessão GM no computador em que o teste será executado. A suíte automatizada não comprova renderização real, foco, pointer capture, persistência visual ou compatibilidade de dados antigos. Os casos específicos foram registrados em `docs/TESTING.md`; a PR permanece Draft até essa homologação.
