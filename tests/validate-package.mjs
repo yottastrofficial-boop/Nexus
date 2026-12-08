@@ -1946,6 +1946,8 @@ assert.match(canvasInteractions, /latestPointerMove/, "O fim do gesto deve aplic
 assert.match(canvasInteractions, /const markGestureActive = \(\) =>/, "O estado de interação só deve ser ativado quando um gesto realmente começa");
 assert.match(sheet, /getGroupLayoutOrigin\(allMembers, group\)/, "A origem de layouts automáticos deve usar limites calculados, sem referências indefinidas");
 assert.match(sheet, /reorderGroupSubtree\(layout\.groups, hierarchy, sourceGroup\.id, targetGroup\.id, placement\)/, "A reordenação de grupos deve preservar subárvores completas");
+assert.match(sheet, /const sourceGroupLocked = sourceGroup && getGroupSubtreeIds/, "Camadas bloqueadas não podem ser reordenadas pela árvore");
+assert.match(sheet, /const hasLockedSource = movingGroups\.some/, "O arraste hierárquico deve respeitar bloqueios em toda a subárvore");
 assert.match(sheet, /reorderGroupSubtree\(layout\.groups, currentHierarchy, group\.id, destinationId, "inside"\)/, "O arraste para grupos deve manter a ordem dos subgrupos");
 assert.match(canvasGroups, /getEffectiveGroupState/, "O renderizador deve respeitar bloqueio e ocultação herdados");
 assert.match(canvasGroups, /!element\.classList\.contains\("is-layer-hidden"\)/, "Os limites visuais devem excluir descendentes ocultos");
