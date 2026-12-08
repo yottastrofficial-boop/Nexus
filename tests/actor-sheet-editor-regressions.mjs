@@ -40,6 +40,7 @@ const canvasInteractions = readFileSync(new URL("../scripts/sheets/canvas-intera
 const groupRendering = readFileSync(new URL("../scripts/sheets/canvas-group-rendering.js", import.meta.url), "utf8");
 const sheetListeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
 const groupGeometry = readFileSync(new URL("../scripts/core/group-geometry.js", import.meta.url), "utf8");
+const groupHierarchy = readFileSync(new URL("../scripts/core/group-hierarchy.js", import.meta.url), "utf8");
 const librarySheetTransfer = readFileSync(new URL("../scripts/sheets/library-sheet-drag-transfer.js", import.meta.url), "utf8");
 const propertyValueListeners = readFileSync(new URL("../scripts/sheets/actor-property-value-listeners.js", import.meta.url), "utf8");
 const legacyStyles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
@@ -67,8 +68,16 @@ assert.match(canvasInteractions, /Object\.assign\(group, translateGroupGeometry\
   "keyboard movement must translate both manual group frames and automatic layout origins");
 assert.match(canvasInteractions, /type==="group-resize"/,
   "group resize must be a distinct gesture and must not reuse component scaling");
-assert.match(canvasInteractions, /groupEdge/,
-  "the Canvas interaction layer must expose edge-specific group resize handles");
+assert.match(canvasInteractions, /edgeAt\(resizeSurface,event\)/,
+  "group resizing must use the actual group border and corners as the hit target");
+assert.doesNotMatch(canvasInteractions, /nexus-group-resize-handle/,
+  "group resizing must not depend on separate button handles");
+assert.doesNotMatch(groupRendering, /nexus-group-resize-handle/,
+  "the shared renderer must not inject separate group resize buttons");
+assert.match(sheet, /getExplicitlySelectedGroups\(/,
+  "group creation must distinguish explicitly selected groups from individually selected descendants");
+assert.match(groupHierarchy, /export function getExplicitlySelectedGroups\(/,
+  "explicit group selection semantics must be covered by a reusable hierarchy helper");
 assert.match(sheetListeners, /clearFrameChain\(group\.parentGroupId\)/,
   "changing a group's parent must invalidate stale manual frames on affected ancestor containers");
 assert.match(sheetListeners, /\["kind","layoutMode","gap","padding","columns","align","showHeader"\]/,
@@ -81,7 +90,7 @@ assert.match(librarySheetTransfer, /getGroupCompositionBounds/ ,
   "Library drag transfers must include expanded group surfaces in relative composition bounds");
 assert.match(propertyValueListeners, /writePropertyExpressionInQueue/ ,
   "the property editor must not re-enter the Actor write queue when persisting formulas");
-assert.match(legacyStyles, /nexus-group-resize-handle/ ,
+assert.doesNotMatch(legacyStyles, /nexus-group-resize-handle/ ,
   "the legacy visual system must style the independent group resize handles");
 assert.match(sheet, /_syncScopedThemeSurfaces\(layout = this\._currentLayout \?\? DEFAULT_LAYOUT\)/,
   "the sheet must implement the scoped-theme synchronization method invoked by layout updates and Design System hooks");
