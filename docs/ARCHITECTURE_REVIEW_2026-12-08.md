@@ -43,7 +43,7 @@ Não houve alteração direta em `main`. Não foi utilizado Playwright. Nenhuma 
 - Grupos podem redimensionar a superfície pelas oito direções.
 - Os componentes internos não são escalados nem têm suas coordenadas alteradas pelo redimensionamento da superfície.
 - A expansão é armazenada em `surfaceInsets`, como margens inteiras em pixels relativas ao conteúdo.
-- Ocultação e bloqueio são resolvidos pela hierarquia completa; um grupo ancestral oculto ou bloqueado afeta todos os descendentes.
+- Ocultação e bloqueio são resolvidos pela hierarquia completa; um grupo ancestral oculto ou bloqueado afeta todos os descendentes. Reordenação e arraste pela árvore também respeitam bloqueios no grupo de origem, em seus descendentes e no destino.
 - O movimento do grupo preserva suas margens.
 - Alterar a geometria dos membros, a composição ou a hierarquia invalida as margens afetadas e devolve a superfície ao ajuste automático.
 - Os limites são restringidos à área lógica do Canvas.
