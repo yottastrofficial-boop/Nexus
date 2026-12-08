@@ -1,3 +1,7 @@
+## Controle da versão 1.0.0.211
+
+A versão 1.0.0.211 restaura a árvore da 1.0.0.185 e passa a ser a referência da linha de desenvolvimento. A versão do pacote e do manifesto deve permanecer alinhada. A aprovação da CI confirma apenas os contratos automatizados; a validação funcional e visual no Foundry VTT 14.360 deve ser registrada separadamente.
+
 ## Controle da publicação 1.0.0.185
 
 A versão 1.0.0.185 só pode ser publicada depois que os testes automatizados, o pacote e a validação manual no Foundry VTT 14.360 estiverem aprovados. O manifesto estável não deve ser atualizado durante a revisão. A publicação exige integração na `main` com a marca `[release]` e confirmação do asset `nexus.zip` pelo workflow oficial.
