@@ -68,6 +68,12 @@ assert.match(canvasInteractions, /Object\.assign\(group, translateGroupGeometry\
   "keyboard movement must translate both manual group frames and automatic layout origins");
 assert.match(canvasInteractions, /type==="group-resize"/,
   "group resize must be a distinct gesture and must not reuse component scaling");
+assert.match(canvasInteractions, /const cancelGesture = event =>[\s\S]*?restoreGroupGeometryState\(cancelled\.groupGeometryStart\)/,
+  "pointer cancellation must roll back group frames and member geometry rather than committing a partial gesture.");
+assert.match(canvasInteractions, /listen\(canvas,"pointercancel",cancelGesture\)/,
+  "pointercancel must have a rollback path distinct from pointerup.");
+assert.match(sheet, /this\._redoStack = \[\]/,
+  "cancelled gestures must restore the pre-gesture redo stack without mutating its original reference.");
 assert.match(canvasInteractions, /edgeAt\(resizeSurface,event\)/,
   "group resizing must use the actual group border and corners as the hit target");
 assert.match(canvasInteractions, /import \{ renderCanvasGroups \} from "\.\/canvas-group-rendering\.js"/,
