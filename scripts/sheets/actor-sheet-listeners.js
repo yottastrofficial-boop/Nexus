@@ -1,4 +1,4 @@
-import { validateGroupParent } from "../core/group-hierarchy.js";
+import { buildGroupHierarchy, validateGroupParent } from "../core/group-hierarchy.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { writeNexusLibraryCollection, updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryDefinition, createLibraryComponentInstance, planLibraryDefinitionUpdate } from "../core/library-models.js";
@@ -178,7 +178,7 @@ function createActorSheetLibraryContext(sheet) {
  */
 export function activateActorSheetListeners(sheet, html, dependencies) {
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
-  const { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, NEXUS_SKILLS, collectPropertyPaths, getNexusRollAliasEntries, buildPropertyPickerCatalog, renderPropertyPicker, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, clone, getPath, getResourceValuePaths, getNativePropertyDefinitions, getAliasDefinitions, safeAliasKey, clamp, isMediaSource, isVideoSource, isImageSource, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } = dependencies;
+  const { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, NEXUS_SKILLS, collectPropertyPaths, getNexusRollAliasEntries, buildPropertyPickerCatalog, renderPropertyPicker, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, clone, getPath, getResourceValuePaths, getNativePropertyDefinitions, getAliasDefinitions, getActorAliasRawValue, getActorPropertyReadModel, getActorAliasCustomValue, safeAliasKey, clamp, isMediaSource, isVideoSource, isImageSource, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } = dependencies;
 
     const currentRoot = html?.[0];
     sheet._openUniversalLibrary = () => {
@@ -524,7 +524,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       component.localValue = String(input.value ?? "").slice(0, 5000);
       await sheet._writeLayouts(layouts, active);
     });
-    activateActorPropertyValueListeners(sheet, inspectorNamespace, isSheetOwnedControl, dependencies);
+    activateActorPropertyValueListeners(sheet, inspectorNamespace, isSheetOwnedControl, { ...dependencies, getActorAliasCustomValue });
     html.find("[data-config-system-path]").on("change", event => { const input = event.currentTarget; input.dataset.systemPath = input.dataset.configSystemPath; sheet._updateSystemValue(input); });
     html.find("[data-config-component-code]").on("change", async event => {
       const input = event.currentTarget, id = input.dataset.componentId;
@@ -969,7 +969,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const id = getInspectorComponent(event.currentTarget)?.id;
       if (id) await sheet._syncActorPortraitFromToken(id);
     });
-    activateActorPropertyPickerListeners(sheet, inspectorNamespace, { collectPropertyPaths, getNativePropertyDefinitions, getAliasDefinitions, safeAliasKey, getNexusRollAliasEntries, buildPropertyPickerCatalog, renderPropertyPicker });
+    activateActorPropertyPickerListeners(sheet, inspectorNamespace, { collectPropertyPaths, getNativePropertyDefinitions, getAliasDefinitions, getActorAliasRawValue, getActorPropertyReadModel, safeAliasKey, getNexusRollAliasEntries, buildPropertyPickerCatalog, renderPropertyPicker });
     $(document).on(`input${inspectorNamespace}`, ".nexus-component-inspector [data-component-setting]", event => {
       const input = event.currentTarget;
       const panelWindow = input.closest(".nexus-panel-window");
@@ -1239,13 +1239,16 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       sheet._captureHistory();const key=input.dataset.groupSetting,value=input.type==="checkbox"?input.checked:input.value;
       if(key==="name")group.name=String(value??"").trim().slice(0,48)||"Grupo";
       else if(key==="title")group.title=String(value??"").slice(0,48);
-      else if(key==="kind"){group.kind=["folder","container","section"].includes(value)?value:"container";if(group.kind==="section"&&group.showHeader===undefined)group.showHeader=true;}
-      else if(key==="layoutMode")group.layoutMode=["free","horizontal","vertical","grid"].includes(value)?value:"free";
+      else if(key==="kind"){group.kind=["folder","container","section"].includes(value)?value:"container";if(group.kind==="section"&&group.showHeader===undefined)group.showHeader=true;if(group.kind!=="section")group.collapsed=false;}
+      else if(key==="layoutMode"){if(value==="stack")group.layoutMode=["horizontal","vertical"].includes(group.layoutMode)?group.layoutMode:"horizontal";else group.layoutMode=value==="grid"?"grid":"free";}
+      else if(key==="stackDirection")group.layoutMode=value==="vertical"?"vertical":"horizontal";
       else if(key==="gap"||key==="padding")group[key]=clamp(Number(value)||0,0,120);
       else if(key==="columns")group.columns=clamp(Math.trunc(Number(value)||2),1,12);
       else if(key==="align")group.align=["start","center","end"].includes(value)?value:"start";
-      else if(key==="showHeader")group.showHeader=value===true;
+      else if(key==="showHeader"){group.showHeader=value===true;if(!group.showHeader)group.collapsed=false;}
+      else if(key==="collapsed")group.collapsed=value===true&&group.kind==="section"&&group.showHeader!==false;
       else if(key==="borderRadius")group.borderRadius=clamp(Number(value)||0,0,32);
+      else if(key==="borderWidth")group.borderWidth=clamp(Number(value)||0,0,4);
       else if(key==="backgroundColor"||key==="borderColor")group[key]=String(value);
       sheet._currentLayout=sheet._normalizeLayout(layout);layouts[active]=sheet._currentLayout;
       await sheet._writeLayouts(layouts,active);sheet.render({force:true});
@@ -1280,14 +1283,48 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const inspector = sheet.element?.querySelector('[data-tool-panel="component"] .nexus-component-inspector');
       if (inspector && kind === "typography") sheet._syncTextToolbar(inspector, component);
     });
+    html.find("[data-group-add-selection]").on("click", () => sheet._addSelectedComponentsToGroup?.(sheet._selectedGroupId));
+    // The component inspector is reparented into an ApplicationV2 window.
+    // Delegate on the panel itself so member actions keep working after detachment.
+    const groupMemberPanel = currentRoot?.querySelector('[data-tool-panel="component"]');
+    groupMemberPanel?.addEventListener("click", event => {
+      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+      const button = target?.closest?.("[data-group-member-select], [data-group-member-remove], [data-group-member-move]");
+      if (!button || !groupMemberPanel.contains(button)) return;
+      if (button.matches("[data-group-member-select]")) {
+        const kind = button.dataset.groupMemberKind;
+        const id = String(button.dataset.groupMemberId ?? "");
+        if (!id) return;
+        if (kind === "group") {
+          const hierarchy = buildGroupHierarchy(sheet._currentLayout?.groups ?? [], sheet._currentLayout?.components ?? []);
+          sheet._selectedGroupId = id;
+          sheet._selectedIds = new Set(hierarchy.descendants.get(id) ?? []);
+        } else {
+          sheet._selectedGroupId = null;
+          sheet._selectedIds = new Set([id]);
+          sheet._componentEditorTargetId = id;
+        }
+        sheet.render({ force: true });
+      } else if (button.matches("[data-group-member-remove]")) {
+        void sheet._removeGroupMember?.(button.dataset.groupMemberParent, button.dataset.groupMemberKind, button.dataset.groupMemberId);
+      } else if (button.matches("[data-group-member-move]")) {
+        void sheet._moveGroupMember?.(button.dataset.groupMemberParent, button.dataset.groupMemberKind, button.dataset.groupMemberId, button.dataset.groupMemberDirection);
+      }
+    });
+        html.find("[data-group-setting-reset]").on("click", async event => {
+      const groupId=sheet._selectedGroupId,key=event.currentTarget.dataset.groupSettingReset;if(!groupId||!key)return;
+      const layouts=await sheet._readLayouts(),active=sheet._activeLayoutId(),layout=layouts[active],group=layout?.groups?.find(item=>item.id===groupId);if(!group)return;
+      sheet._captureHistory();delete group[key];sheet._currentLayout=sheet._normalizeLayout(layout);layouts[active]=sheet._currentLayout;
+      await sheet._writeLayouts(layouts,active);sheet.render({force:true});
+    });
     html.find("[data-group-reset]").on("click", async () => {
       const groupId=sheet._selectedGroupId;if(!groupId)return;
       const layouts=await sheet._readLayouts(),active=sheet._activeLayoutId(),group=layouts[active]?.groups?.find(item=>item.id===groupId);if(!group)return;
-      sheet._captureHistory(); delete group.backgroundColor; delete group.borderColor; delete group.borderRadius;
+      sheet._captureHistory(); delete group.backgroundColor; delete group.borderColor; delete group.borderWidth; delete group.borderRadius;
       await sheet._writeLayouts(layouts,active); sheet.render({force:true});
     });
     const appWindow = html[0].closest(".application, .window-app");
     if (appWindow) { appWindow.classList.add("nexus-window"); applyScopedTheme(appWindow, sheet._currentLayout ?? {}, { base: false, windowTokens: true }); }
-    sheet._activateCanvas(html);
+    // Canvas activation is owned by NexusActorSheet._onRender after media and bindings are refreshed.
     sheet._mountFloatingUI(html);
 }

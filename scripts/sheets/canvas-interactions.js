@@ -1,9 +1,21 @@
 import { findBestAlignmentMatch, getCanvasDropRect } from "../core/canvas-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
-import { buildGroupHierarchy } from "../core/group-hierarchy.js";
+import { renderCanvasGroups } from "./canvas-group-rendering.js";
+import { cloneGroupAwareSelection, getCompleteGroupsForSelection } from "../core/group-operations.js";
 import { createListenerScope } from "../core/listener-scope.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
 import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
+import { hasOpenSheetEditorPanel, isTargetInsideSheetFloatingUI } from "./sheet-panel-context.js";
+
+/**
+ * Returns only selected Canvas elements that are allowed to move.
+ * Locked state already includes direct and inherited group locks.
+ */
+export function getMovableCanvasElements(elements, selectedIds) {
+  return [...(elements ?? [])].filter(element =>
+    selectedIds?.has(element.dataset.id) && !element.classList?.contains("is-locked")
+  );
+}
 
 /**
  * Canvas gestures, selection visuals, pointer interactions and keyboard controls.
@@ -108,67 +120,14 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     let groupsById = new Map();
     let groupSurfacesById = new Map();
     const renderGroups = () => {
-      canvas.querySelectorAll(".nexus-group-container").forEach(container => {
-        container.querySelectorAll(".nexus-component").forEach(component => canvas.append(component));
-        container.remove();
-      });
-      canvas.querySelectorAll(".nexus-group-surface").forEach(element => element.remove());
-      const layouts = sheet._currentLayout?.groups ?? [];
-      sheet._activeGroups = layouts;
-      const componentElements = elements();
-      const hierarchy = buildGroupHierarchy(layouts, componentElements.map(element => ({ id: element.dataset.id })));
-      for (const element of componentElements) {
-        element.classList.remove("is-group-member", "is-group-inspecting", "is-group-related");
-        delete element.dataset.groupId;
-        element.style.removeProperty("--nexus-group-bg");
-        element.style.removeProperty("--nexus-group-border");
-        element.style.removeProperty("--nexus-group-radius");
-        const ownerId = hierarchy.componentOwner.get(String(element.dataset.id));
-        const owner = ownerId ? hierarchy.groupById.get(ownerId) : null;
-        if (!owner) continue;
-        element.dataset.groupId = ownerId;
-        element.classList.add("is-group-member");
-        element.style.setProperty("--nexus-group-bg", owner.backgroundColor ?? sheet._currentLayout?.cardColor ?? "#273443");
-        element.style.setProperty("--nexus-group-border", owner.borderColor ?? "#52647b");
-        element.style.setProperty("--nexus-group-radius", `${clamp(Number(owner.borderRadius ?? 8),0,32)}px`);
-      }
-      sheet._groupHierarchy = hierarchy;
-      groupsById = hierarchy.groupById;
-      groupSurfacesById = new Map();
-      membersByGroupId = new Map(layouts.map(group => [String(group.id), (hierarchy.descendants.get(String(group.id)) ?? []).map(id => componentElements.find(element => element.dataset.id === id)).filter(Boolean)]));
-      const depthOf = id => { let depth = 0, cursor = hierarchy.parentById.get(String(id)) ?? "", seen = new Set([String(id)]); while (cursor && !seen.has(cursor)) { seen.add(cursor); depth++; cursor = hierarchy.parentById.get(cursor) ?? ""; } return depth; };
-      const maxDepth = Math.max(0, ...layouts.map(group => depthOf(group.id)));
-      for (const group of [...layouts].sort((a,b)=>depthOf(a.id)-depthOf(b.id))) {
-        const members = (membersByGroupId.get(String(group.id)) ?? []).filter(element => !element.hidden);
-        if (!members.length) continue;
-        const rects = members.map(rectOf);
-        const x = Math.min(...rects.map(rect => rect.x)), y = Math.min(...rects.map(rect => rect.y));
-        const right = Math.max(...rects.map(rect => rect.x + rect.w)), bottom = Math.max(...rects.map(rect => rect.y + rect.h));
-        Object.assign(group, { x, y, w: right-x, h: bottom-y });
-        const surface = document.createElement("div");
-        surface.className = "nexus-group-surface";
-         surface.classList.add("is-" + (["folder","container","section"].includes(group.kind) ? group.kind : "container"));
-        if (group.hidden) surface.classList.add("is-layer-hidden");
-        if (group.locked) surface.classList.add("is-locked");
-        if (sheet._mode !== "appearance") surface.classList.add("is-static");
-        surface.dataset.groupId = String(group.id); surface.dataset.groupDepth = String(depthOf(group.id)); surface.hidden = !!group.hidden;
-        surface.style.setProperty("--nexus-group-outline-offset", `${(maxDepth-depthOf(group.id))*2}px`);
-        const baseZ = Math.min(...members.map(element => Number(element.style.zIndex) || 1));
-        Object.assign(surface.style, { left: `${x}px`, top: `${y}px`, width: `${right-x}px`, height: `${bottom-y}px`, zIndex: String(Math.max(0,baseZ-1)) });
-        surface.style.setProperty("--nexus-group-bg", group.backgroundColor ?? sheet._currentLayout?.cardColor ?? "#273443");
-        surface.style.setProperty("--nexus-group-border", group.borderColor ?? "#52647b");
-        surface.style.setProperty("--nexus-group-radius", `${clamp(Number(group.borderRadius ?? 8),0,32)}px`);
-        if(group.kind==="section"||group.showHeader===true){
-           const heading=document.createElement("div");
-           heading.className="nexus-group-heading";
-           const title=document.createElement("span");
-           title.textContent=String(group.title??group.name??"Grupo").slice(0,48);
-           heading.append(title);surface.append(heading);
-         }
-         canvas.append(surface); groupSurfacesById.set(String(group.id), surface);
-      }
+      const state = renderCanvasGroups(sheet, root);
+      sheet._groupHierarchy = state.hierarchy ?? sheet._groupHierarchy;
+      groupsById = state.hierarchy?.groupById ?? new Map();
+      groupSurfacesById = state.groupSurfacesById ?? new Map();
+      membersByGroupId = state.membersByGroupId ?? new Map();
+      return state;
     };
-    const updateConnectedCorners = () => updateCanvasConnectedCorners(canvas);
+        const updateConnectedCorners = () => updateCanvasConnectedCorners(canvas);
     let cornerFrame = 0;
     const scheduleConnectedCorners = () => {
       if (cornerFrame) return;
@@ -176,23 +135,46 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     };
     listen(canvas,"nexus:selectionchange", scheduleConnectedCorners);
     const syncGroupBounds = (updateCorners = true) => {
+      const movedIds = new Set([
+        ...(gesture?.starts ?? []).map(item => item.el?.dataset?.id).filter(Boolean),
+        ...(keyboardMoveStarts ?? []).map(item => item.el?.dataset?.id).filter(Boolean)
+      ]);
       for (const g of (sheet._activeGroups ?? [])) {
-        const members = (membersByGroupId.get(g.id) ?? []).filter(element => !element.hidden);
+        const members = (membersByGroupId.get(String(g.id)) ?? []).filter(element => !element.hidden);
         if (!members.length) continue;
-        const rs = members.map(rectOf), x = Math.min(...rs.map(r=>r.x)), y = Math.min(...rs.map(r=>r.y));
-        const right = Math.max(...rs.map(r=>r.x+r.w)), bottom = Math.max(...rs.map(r=>r.y+r.h));
-        Object.assign(g,{x,y,w:right-x,h:bottom-y});
-        const surface = groupSurfacesById.get(g.id);
+        const rects = members.map(rectOf);
+        const x = Math.min(...rects.map(rect => rect.x));
+        const y = Math.min(...rects.map(rect => rect.y));
+        const right = Math.max(...rects.map(rect => rect.x + rect.w));
+        const bottom = Math.max(...rects.map(rect => rect.y + rect.h));
+        const autoLayout = g.layoutMode && g.layoutMode !== "free";
+        const padding = autoLayout ? clamp(Number(g.padding) || 0, 0, 120) : 0;
+        const headerOffset = g.showHeader === true ? 28 : 0;
+        const hasStoredOrigin = autoLayout && g.layoutOrigin && typeof g.layoutOrigin === "object";
+        const wholeGroupMoved = members.every(element => movedIds.has(element.dataset.id));
+        const originX = hasStoredOrigin && !wholeGroupMoved ? Number(g.layoutOrigin.x) || 0 : x - padding;
+        const originY = hasStoredOrigin && !wholeGroupMoved ? Number(g.layoutOrigin.y) || 0 : y - padding - headerOffset;
+        const collapsed = g.kind === "section" && g.showHeader === true && g.collapsed === true;
+        const width = right + padding - originX;
+        const height = collapsed ? 28 + padding * 2 : bottom + padding - originY;
+        Object.assign(g, { x: originX, y: originY, w: width, h: height });
+        if (hasStoredOrigin && wholeGroupMoved) g.layoutOrigin = { x: originX, y: originY };
+        const surface = groupSurfacesById.get(String(g.id));
         if (surface) {
-          Object.assign(surface.style,{left:`${x}px`,top:`${y}px`,width:`${right-x}px`,height:`${bottom-y}px`});
+          Object.assign(surface.style, {
+            left: String(originX) + "px",
+            top: String(originY) + "px",
+            width: String(width) + "px",
+            height: String(height) + "px"
+          });
           surface.style.setProperty("--nexus-group-bg",g.backgroundColor??sheet._currentLayout?.cardColor??"#273443");
           surface.style.setProperty("--nexus-group-border",g.borderColor??"#52647b");
-          surface.style.setProperty("--nexus-group-radius",`${clamp(Number(g.borderRadius??8),0,32)}px`);
+          surface.style.setProperty("--nexus-group-radius",String(clamp(Number(g.borderRadius??8),0,32)) + "px");
         }
       }
       if (updateCorners) scheduleConnectedCorners();
     };
-    // Layout comes from the rendered context, avoiding an asynchronous race during listener setup.
+        // Layout comes from the rendered context, avoiding an asynchronous race during listener setup.
     sheet._currentLayout = sheet._currentLayout ?? {groups:[]};
     try {
       const raw = sheet.actor.getFlag("nexus", "layouts") ?? {};
@@ -207,42 +189,48 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const ids = [...(sheet._selectedIds ?? [])];
       if (!ids.length) return false;
       const components = (sheet._currentLayout?.components ?? []).filter(component => ids.includes(component.id)).map(clone);
-      const groups = (sheet._currentLayout?.groups ?? [])
-        .filter(group => (group.componentIds ?? []).length >= 2 && (group.componentIds ?? []).every(id => ids.includes(id)))
-        .map(clone);
+      const groups = getCompleteGroupsForSelection(
+        sheet._currentLayout?.groups ?? [],
+        sheet._currentLayout?.components ?? [],
+        ids
+      );
       sheet._clipboard = { components, groups };
       return true;
     };
     const pasteClipboardComponents = async () => {
       const clipboard = Array.isArray(sheet._clipboard) ? { components: sheet._clipboard, groups: [] } : sheet._clipboard;
       if (!clipboard?.components?.length) return false;
-      sheet._captureHistory();
       const layouts = await sheet._readLayouts();
       const active = sheet._activeLayoutId();
       const layout = layouts[active];
       if (!layout) return false;
       const offset = layout.gridSize || 20;
-      const idMap = new Map(clipboard.components.map(component => [component.id, `cmp-${foundry.utils.randomID(8)}`]));
+      const pasted = cloneGroupAwareSelection({
+        groups: clipboard.groups ?? [],
+        components: clipboard.components,
+        selectedComponentIds: clipboard.components.map(component => component.id),
+        createComponentId: () => `cmp-${foundry.utils.randomID(8)}`,
+        createGroupId: () => `grp-${foundry.utils.randomID(8)}`,
+        offsetX: offset,
+        offsetY: offset,
+        width: layout.width,
+        height: layout.height,
+        rootParentMode: "detach"
+      });
+      if (!pasted.components.length) return false;
+      sheet._captureHistory();
       const firstStackOrder = Math.max(-1, ...layout.components.map(component => Number(component.stackOrder) || 0)) + 1;
-      const copies = clipboard.components.map((component, index) => ({
-        ...clone(component),
-        id: idMap.get(component.id),
-        x: clamp(component.x + offset, 0, layout.width - component.w),
-        y: clamp(component.y + offset, 0, layout.height - component.h),
-        z: Number(component.z) || 0,
-        stackOrder: firstStackOrder + index
-      }));
-      layout.components.push(...copies);
+      pasted.components.forEach((component, index) => {
+        component.stackOrder = firstStackOrder + index;
+        component.z = Number(component.z) || 0;
+      });
+      layout.components.push(...pasted.components);
       layout.groups ??= [];
-      const groupCopies = (clipboard.groups ?? []).map(group => ({
-        ...clone(group),
-        id: `grp-${foundry.utils.randomID(8)}`,
-        componentIds: group.componentIds.filter(id => idMap.has(id)).map(id => idMap.get(id))
-      })).filter(group => group.componentIds.length >= 2);
-      layout.groups.push(...groupCopies);
+      layout.groups.push(...pasted.groups);
+      const pastedRoots = pasted.groups.filter(group => !pasted.groupIdMap.has(String(group.parentGroupId ?? "")));
       await sheet._writeLayouts(layouts, active);
-      sheet._selectedIds = new Set(copies.map(component => component.id));
-      sheet._selectedGroupId = groupCopies[0]?.id ?? null;
+      sheet._selectedIds = new Set(pasted.components.map(component => component.id));
+      sheet._selectedGroupId = pastedRoots.length === 1 ? pastedRoots[0].id : null;
       sheet.render({ force: true });
       return true;
     };
@@ -369,6 +357,23 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       openComponentInspector();
     }, true);
     const saveAfterGesture = async touched => { await sheet._saveCanvas(html, touched); };
+    const captureGroupState = group => Object.fromEntries(["x", "y", "w", "h", "boundsMode", "layoutOrigin"].map(key => [key, {
+      present: Object.hasOwn(group ?? {}, key),
+      value: key === "layoutOrigin" && group?.layoutOrigin && typeof group.layoutOrigin === "object"
+        ? { ...group.layoutOrigin }
+        : group?.[key]
+    }]));
+    const restoreGroupState = (group, snapshot) => {
+      if (!group || !snapshot) return;
+      for (const [key, state] of Object.entries(snapshot)) {
+        if (state.present) group[key] = state.value;
+        else delete group[key];
+      }
+    };
+    const captureActiveGroupStates = () => (sheet._activeGroups ?? []).map(group => ({
+      group,
+      state: captureGroupState(group)
+    }));
     const beginGroupMove = (group, p, event) => {
       if (!group) return false;
       let ancestorId = sheet._groupHierarchy?.parentById?.get(String(group.id)) ?? "";
@@ -378,7 +383,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if (group.locked || groupMembers.some(element => element.classList.contains("is-locked"))) return false;
       sheet._selectedGroupId = group.id;
       setSelection(groupMembers.map(element => element.dataset.id));
-      const starts = groupMembers.map(el => ({ el, ...rectOf(el) }));
+      const starts = groupMembers.map(el => ({ el, ...rectOf(el), inlineStyle: { left: el.style.left, top: el.style.top, width: el.style.width, height: el.style.height } }));
       if (!starts.length) return false;
       const bounds = {
         x: Math.min(...starts.map(item => item.x)),
@@ -386,13 +391,20 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         w: Math.max(...starts.map(item => item.x + item.w)) - Math.min(...starts.map(item => item.x)),
         h: Math.max(...starts.map(item => item.y + item.h)) - Math.min(...starts.map(item => item.y))
       };
-      gesture = { type: "group-move", start: p, starts, group, groupStart: bounds };
+      gesture = { type: "group-move", start: p, starts, group, groupStart: bounds, groupStateSnapshots: captureActiveGroupStates(), pointerId: event.pointerId, historyCaptured: false, moved: false };
       canvas.setPointerCapture(event.pointerId);
       event.preventDefault();
       return true;
     };
     canvas.tabIndex = 0;
     listen(canvas,"focus", () => { sheet._nexusCanvasKeyboardFocus = true; });
+    listen(canvas, "click", event => {
+      const toggle = event.target?.closest?.("[data-group-collapse]");
+      if (!toggle || !canvas.contains(toggle)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      void sheet._toggleGroupCollapsed?.(toggle.dataset.groupCollapse);
+    });
     listen(canvas,"pointerdown",event=>{
       if(sheet._mode!=="appearance")return;
       if(event.target.closest("button,input,textarea,select,[contenteditable='true']"))return;
@@ -416,14 +428,16 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           return;
         }
         if (group) {
-          sheet._selectedGroupId = group.id;
-          setSelection(membersByGroupId.get(String(group.id))?.map(element => element.dataset.id) ?? []);
-          event.preventDefault();
+          if (!beginGroupMove(group, p, event)) {
+            sheet._selectedGroupId = group.id;
+            setSelection(membersByGroupId.get(String(group.id))?.map(element => element.dataset.id) ?? []);
+            event.preventDefault();
+          }
           return;
         }
       }
       if(component?.classList.contains("is-locked")) return;
-      if(!component){gesture={type:"marquee",start:p,additive:mod,original:new Set(sheet._selectedIds)};selectionBox.hidden=true;Object.assign(selectionBox.style,{left:`${p.x}px`,top:`${p.y}px`,width:"0px",height:"0px"});canvas.setPointerCapture(event.pointerId);event.preventDefault();return;}
+      if(!component){gesture={type:"marquee",start:p,additive:mod,original:new Set(sheet._selectedIds),originalGroupId:sheet._selectedGroupId??null,groupStateSnapshots:captureActiveGroupStates(),pointerId:event.pointerId};selectionBox.hidden=true;Object.assign(selectionBox.style,{left:`${p.x}px`,top:`${p.y}px`,width:"0px",height:"0px"});canvas.setPointerCapture(event.pointerId);event.preventDefault();return;}
       const id=component.dataset.id; let edge=edgeAt(component,event);
       if (sheet._openAppearancePanels?.has("component")) {
         requestAnimationFrame(() => {
@@ -452,13 +466,15 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         const group = groupId ? (sheet._activeGroups ?? []).find(g => g.id === groupId) : null;
         if (!sheet._selectedIds.has(id)) setSelection([id]);
       }
-      const selected=elements().filter(el=>sheet._selectedIds.has(el.dataset.id));
-      const starts=selected.map(el=>({el,...rectOf(el)}));
-      gesture={type:edge?"resize":"move",direction:edge,start:p,starts,original:new Set(sheet._selectedIds),target:component,historyCaptured:false,moved:false};
+      const selected=getMovableCanvasElements(elements(),sheet._selectedIds);
+      const starts=selected.map(el=>({el,...rectOf(el),inlineStyle:{left:el.style.left,top:el.style.top,width:el.style.width,height:el.style.height}}));
+      if(!starts.length)return;
+      gesture={type:edge?"resize":"move",direction:edge,start:p,starts,original:new Set(sheet._selectedIds),target:component,groupStateSnapshots:captureActiveGroupStates(),pointerId:event.pointerId,historyCaptured:false,moved:false};
       canvas.setPointerCapture(event.pointerId);event.preventDefault();
     });
     let lastCursorTarget = null;
     const processPointerMove = event => {
+      if (gesture?.pointerId != null && event.pointerId !== gesture.pointerId) return;
       if(!gesture){
         if(sheet._mode==="appearance"){
           const target=event.target instanceof Element ? event.target.closest(".nexus-component,.nexus-group-surface") : null;
@@ -486,7 +502,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }
       if (Math.abs(dx) + Math.abs(dy) < 0.25) return;
       gesture.moved = true;
-      if (!gesture.historyCaptured) { sheet._captureHistory(); gesture.historyCaptured = true; }
+      if (!gesture.historyCaptured) { gesture.historyEntry = sheet._captureHistory(); gesture.historyCaptured = true; }
       const excluded=new Set(gesture.starts.map(s=>s.el.dataset.id)), targets=otherRects(excluded); clearGuides();
       if(gesture.type==="move"||gesture.type==="group-move"){
         const minX=Math.min(...gesture.starts.map(s=>s.x)),minY=Math.min(...gesture.starts.map(s=>s.y)),maxR=Math.max(...gesture.starts.map(s=>s.x+s.w)),maxB=Math.max(...gesture.starts.map(s=>s.y+s.h));
@@ -537,6 +553,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     let pointerMoveFrame = 0;
     let latestPointerMove = null;
     listen(canvas,"pointermove", event => {
+      if (gesture?.pointerId != null && event.pointerId !== gesture.pointerId) return;
       latestPointerMove = event;
       if (pointerMoveFrame) return;
       pointerMoveFrame = requestAnimationFrame(() => {
@@ -551,9 +568,117 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       lastCursorTarget = null;
       canvas.style.removeProperty("cursor");
     };
+    const cancelPointerGesture = () => {
+      const active = gesture;
+      if (pointerMoveFrame) {
+        cancelAnimationFrame(pointerMoveFrame);
+        pointerMoveFrame = 0;
+      }
+      latestPointerMove = null;
+      if (!active) {
+        sheet._nexusInteractionActive = false;
+        delete canvas.dataset.nexusGestureActive;
+        selectionBox.hidden = true;
+        sizeReadout.hidden = true;
+        clearGuides();
+        clearInteractionCursor();
+        return;
+      }
+
+      // Cancelamento restaura o estado anterior; nunca grava um gesto incompleto.
+      gesture = null;
+      for (const start of active.starts ?? []) {
+        if (start.inlineStyle) Object.assign(start.el.style, start.inlineStyle);
+        else Object.assign(start.el.style, {
+          left: `${start.x}px`, top: `${start.y}px`,
+          width: `${start.w}px`, height: `${start.h}px`
+        });
+      }
+      for (const snapshot of active.groupStateSnapshots ?? []) {
+        restoreGroupState(snapshot.group, snapshot.state);
+      }
+      if (active.type === "marquee") {
+        sheet._selectedGroupId = active.originalGroupId ?? null;
+        setSelection([...active.original]);
+      }
+      if (active.historyEntry && Array.isArray(sheet._undoStack)) {
+        const historyIndex = sheet._undoStack.indexOf(active.historyEntry);
+        if (historyIndex >= 0) sheet._undoStack.splice(historyIndex, 1);
+      }
+      if (active.pointerId != null && canvas.hasPointerCapture?.(active.pointerId)) {
+        try { canvas.releasePointerCapture(active.pointerId); } catch (_error) {}
+      }
+      sheet._suppressComponentClickUntil = 0;
+      sheet._nexusInteractionActive = false;
+      delete canvas.dataset.nexusGestureActive;
+      selectionBox.hidden = true;
+      sizeReadout.hidden = true;
+      clearGuides();
+      clearInteractionCursor();
+      renderGroups();
+      setSelection([...sheet._selectedIds]);
+      scheduleConnectedCorners();
+    };
     listen(canvas,"pointerleave", clearInteractionCursor);
-    const finish=async(event)=>{if(event?.pointerId != null && canvas.hasPointerCapture?.(event.pointerId)) { try { canvas.releasePointerCapture(event.pointerId); } catch(_error) {} } clearInteractionCursor(); if(!gesture){sheet._nexusInteractionActive=false;delete canvas.dataset.nexusGestureActive;return;}if(gesture.type==="marquee")selectionBox.hidden=true; sheet._suppressComponentClickUntil = gesture.moved ? performance.now() + 260 : 0;if(gesture.group && gesture.type==="group-move"){const rs=gesture.starts.map(s=>rectOf(s.el));const minX=Math.min(...rs.map(r=>r.x)),minY=Math.min(...rs.map(r=>r.y)),maxX=Math.max(...rs.map(r=>r.x+r.w)),maxY=Math.max(...rs.map(r=>r.y+r.h));gesture.group.x=minX;gesture.group.y=minY;gesture.group.w=maxX-minX;gesture.group.h=maxY-minY;}const shouldSave = gesture.moved && gesture.type !== "marquee"; const touchedIds = shouldSave ? gesture.starts.map(item => item.el.dataset.id) : []; gesture=null;sheet._nexusInteractionActive=false;delete canvas.dataset.nexusGestureActive;sizeReadout.hidden=true;clearGuides();renderGroups();scheduleConnectedCorners();if(shouldSave){await saveAfterGesture(touchedIds);sheet._refreshBoundComponents?.();}};
-    listen(canvas,"pointerup",finish);listen(canvas,"pointercancel",finish);
+    const finish = async event => {
+      if (gesture?.pointerId != null && event?.pointerId != null && event.pointerId !== gesture.pointerId) return;
+      const active = gesture;
+      if (active) active.finishing = true;
+      if (active) {
+        if (pointerMoveFrame) {
+          cancelAnimationFrame(pointerMoveFrame);
+          pointerMoveFrame = 0;
+        }
+        latestPointerMove = null;
+        const finalMove = event?.type === "pointerup" && event.pointerId === active.pointerId
+          ? event
+          : null;
+        if (finalMove) processPointerMove(finalMove);
+      }
+      if (event?.pointerId != null && canvas.hasPointerCapture?.(event.pointerId)) {
+        try { canvas.releasePointerCapture(event.pointerId); } catch (_error) {}
+      }
+      clearInteractionCursor();
+      if (!gesture) {
+        sheet._nexusInteractionActive = false;
+        delete canvas.dataset.nexusGestureActive;
+        return;
+      }
+      if (gesture.type === "marquee") selectionBox.hidden = true;
+      sheet._suppressComponentClickUntil = gesture.moved ? performance.now() + 260 : 0;
+      if (gesture.group && gesture.type === "group-move" && gesture.group.boundsMode !== "manual") {
+        const rects = gesture.starts.map(start => rectOf(start.el));
+        const minX = Math.min(...rects.map(rect => rect.x));
+        const minY = Math.min(...rects.map(rect => rect.y));
+        const maxX = Math.max(...rects.map(rect => rect.x + rect.w));
+        const maxY = Math.max(...rects.map(rect => rect.y + rect.h));
+        gesture.group.x = minX;
+        gesture.group.y = minY;
+        gesture.group.w = maxX - minX;
+        gesture.group.h = maxY - minY;
+      }
+      const shouldSave = gesture.moved && gesture.type !== "marquee";
+      const touchedIds = shouldSave ? gesture.starts.map(item => item.el.dataset.id) : [];
+      gesture = null;
+      sheet._nexusInteractionActive = false;
+      delete canvas.dataset.nexusGestureActive;
+      sizeReadout.hidden = true;
+      clearGuides();
+      renderGroups();
+      scheduleConnectedCorners();
+      if (shouldSave) {
+        await saveAfterGesture(touchedIds);
+        sheet._refreshBoundComponents?.();
+      }
+    };
+    listen(canvas, "pointerup", finish);
+    listen(canvas, "pointercancel", event => {
+      if (gesture?.pointerId != null && event.pointerId !== gesture.pointerId) return;
+      cancelPointerGesture();
+    });
+    listen(canvas, "lostpointercapture", event => {
+      if (gesture && !gesture.finishing && event.pointerId === gesture.pointerId) cancelPointerGesture();
+    });
     const restoreCanvasKeyboardFocus = () => {
       if (!sheet._nexusCanvasKeyboardFocus) return;
       requestAnimationFrame(() => requestAnimationFrame(() => {
@@ -565,6 +690,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }));
     };
     let keyboardMoveHistoryCaptured = false;
+    let keyboardMoveHistoryEntry = null;
+    let keyboardMoveGroupStateSnapshots = [];
     let keyboardMoveTouched = new Set();
     let keyboardMoveFrame = 0;
     let keyboardMoveDeltaX = 0;
@@ -575,17 +702,24 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     let keyboardMoveLayout = null;
     let keyboardMovePending = false;
     const beginKeyboardMove = () => {
-      if (keyboardMoveHistoryCaptured) return;
-      sheet._captureHistory();
+      if (keyboardMoveHistoryCaptured) return true;
+      keyboardMoveAllElements = elements();
+      keyboardMoveElements = getMovableCanvasElements(keyboardMoveAllElements, sheet._selectedIds);
+      if (!keyboardMoveElements.length) return false;
+      keyboardMoveHistoryEntry = sheet._captureHistory();
+      keyboardMoveGroupStateSnapshots = captureActiveGroupStates();
       canvas.dataset.nexusGestureActive = "true";
       keyboardMoveHistoryCaptured = true;
       keyboardMoveTouched = new Set();
-      keyboardMoveAllElements = elements();
-      keyboardMoveElements = keyboardMoveAllElements.filter(el => sheet._selectedIds?.has(el.dataset.id));
-      keyboardMoveStarts = keyboardMoveElements.map(el => ({ el, ...rectOf(el) }));
+      keyboardMoveStarts = keyboardMoveElements.map(el => ({
+        el,
+        ...rectOf(el),
+        inlineStyle: { left: el.style.left, top: el.style.top, width: el.style.width, height: el.style.height }
+      }));
       keyboardMoveLayout = layoutData();
       keyboardMoveDeltaX = 0;
       keyboardMoveDeltaY = 0;
+      return true;
     };
     const applyKeyboardMoveFrame = () => {
       keyboardMoveFrame = 0;
@@ -597,6 +731,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const maxY = Math.max(...keyboardMoveStarts.map(item => item.y + item.h));
       const dx = clamp(keyboardMoveDeltaX, -minX, keyboardMoveLayout.width - maxX);
       const dy = clamp(keyboardMoveDeltaY, -minY, keyboardMoveLayout.height - maxY);
+      if (dx === 0 && dy === 0) return;
       for (const item of keyboardMoveStarts) {
         item.el.style.left = `${item.x + dx}px`;
         item.el.style.top = `${item.y + dy}px`;
@@ -605,7 +740,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       syncGroupBounds(false);
     };
     const queueKeyboardMove = (dx, dy) => {
-      beginKeyboardMove();
+      if (!beginKeyboardMove()) return;
       keyboardMoveDeltaX += dx;
       keyboardMoveDeltaY += dy;
       keyboardMovePending = true;
@@ -616,7 +751,13 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       else if (keyboardMovePending) applyKeyboardMoveFrame();
       if (!keyboardMoveHistoryCaptured) return;
       const touched = [...keyboardMoveTouched];
+      if (!touched.length && keyboardMoveHistoryEntry && Array.isArray(sheet._undoStack)) {
+        const historyIndex = sheet._undoStack.indexOf(keyboardMoveHistoryEntry);
+        if (historyIndex >= 0) sheet._undoStack.splice(historyIndex, 1);
+      }
       keyboardMoveHistoryCaptured = false;
+      keyboardMoveHistoryEntry = null;
+      keyboardMoveGroupStateSnapshots = [];
       keyboardMoveTouched = new Set();
       keyboardMoveElements = [];
       keyboardMoveAllElements = [];
@@ -628,10 +769,43 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       delete canvas.dataset.nexusGestureActive;
       if (touched.length) {
         renderGroups();
+        setSelection([...sheet._selectedIds]);
         scheduleConnectedCorners();
         try { await saveAfterGesture(touched); }
         finally { restoreCanvasKeyboardFocus(); }
       }
+    };
+    const cancelKeyboardMove = () => {
+      if (keyboardMoveFrame) cancelAnimationFrame(keyboardMoveFrame);
+      keyboardMoveFrame = 0;
+      keyboardMovePending = false;
+      if (keyboardMoveHistoryCaptured) {
+        for (const item of keyboardMoveStarts) {
+          if (item.inlineStyle) Object.assign(item.el.style, item.inlineStyle);
+          else Object.assign(item.el.style, { left: `${item.x}px`, top: `${item.y}px` });
+        }
+        for (const snapshot of keyboardMoveGroupStateSnapshots) {
+          restoreGroupState(snapshot.group, snapshot.state);
+        }
+        if (keyboardMoveHistoryEntry && Array.isArray(sheet._undoStack)) {
+          const historyIndex = sheet._undoStack.indexOf(keyboardMoveHistoryEntry);
+          if (historyIndex >= 0) sheet._undoStack.splice(historyIndex, 1);
+        }
+        renderGroups();
+        setSelection([...sheet._selectedIds]);
+        scheduleConnectedCorners();
+      }
+      keyboardMoveHistoryCaptured = false;
+      keyboardMoveHistoryEntry = null;
+      keyboardMoveGroupStateSnapshots = [];
+      keyboardMoveTouched = new Set();
+      keyboardMoveElements = [];
+      keyboardMoveAllElements = [];
+      keyboardMoveStarts = [];
+      keyboardMoveLayout = null;
+      keyboardMoveDeltaX = 0;
+      keyboardMoveDeltaY = 0;
+      delete canvas.dataset.nexusGestureActive;
     };
     const keyboardMoveKeyUp = event => {
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) void flushKeyboardMove();
@@ -640,13 +814,13 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         const keyHandler=async event=>{
       const isTypingTarget = event.target?.matches?.("input,textarea,select,[contenteditable=true]") || event.target?.isContentEditable;
       const inlinePanel = sheet.element?.querySelector(".nexus-appearance-drawer");
-      const focusedInPanel = !!inlinePanel?.contains(event.target);
+      const focusedInPanel = !!inlinePanel?.contains(event.target) || isTargetInsideSheetFloatingUI(sheet, event.target);
       const liveCanvas = sheet.element?.querySelector?.(".nexus-canvas") ?? canvas;
       const activeElement = document.activeElement;
       const focusedInCanvas = !!liveCanvas && (activeElement === liveCanvas || liveCanvas.contains(activeElement)
         || (sheet._nexusCanvasKeyboardFocus && (activeElement === document.body || activeElement === document.documentElement)));
       if (sheet._mode !== "appearance") return;
-      const editorPanelsOpen = !!sheet.element?.querySelector('[data-tool-panel="component"].active, [data-tool-panel="behavior"].active');
+      const editorPanelsOpen = hasOpenSheetEditorPanel(sheet);
       const controlledTokens = globalThis.canvas?.tokens?.controlled ?? [];
       const hasDirectlyActiveToken = controlledTokens.length > 0;
       // Em campos de texto, a tecla continua editando o texto, mas nunca
@@ -712,7 +886,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         propertyPicker._nexusOwnerInput = null;
         propertyPicker._nexusOwnerInspector = null;
       }
-      const insidePanel = sheet.element?.querySelector(".nexus-appearance-drawer")?.contains(event.target) === true;
+      const insidePanel = sheet.element?.querySelector(".nexus-appearance-drawer")?.contains(event.target) === true || isTargetInsideSheetFloatingUI(sheet, event.target);
       const insideCanvas = canvas.contains(event.target);
       sheet._nexusCanvasKeyboardFocus = insideCanvas;
       if (root.contains(event.target) || insidePanel || insidePropertyPicker || insidePickerInput) sheet._nexusInteractionActive = true;
@@ -728,7 +902,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     listen(document,"pointerdown",deactivateInteraction,true);
     const tokenDeletionGuardId = Hooks.on("preDeleteToken", tokenDocument => {
       if (sheet._mode !== "appearance") return;
-      const panelsOpen = !!sheet.element?.querySelector('[data-tool-panel="component"].active, [data-tool-panel="behavior"].active');
+      const panelsOpen = hasOpenSheetEditorPanel(sheet);
       if (!panelsOpen) return;
       const controlled = globalThis.canvas?.tokens?.controlled ?? [];
       const directlyActive = controlled.some(token => token?.document?.id === tokenDocument?.id || token?.id === tokenDocument?.id);
@@ -797,7 +971,17 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const rect = getCanvasDropRect(point(event), layoutData(), COMPONENTS[type]);
       Object.assign(preview.style, { left: rect.x + "px", top: rect.y + "px", width: rect.w + "px", height: rect.h + "px" });
     };
-    sheet._nexusKeyCleanup = () => { sheet._closeContextMenu?.(); sheet._closeContextMenu = null; listenerScope.abort(); void flushKeyboardMove(); Hooks.off("preDeleteToken", tokenDeletionGuardId); if(pointerMoveFrame)cancelAnimationFrame(pointerMoveFrame); clearInteractionCursor(); clearComponentDragPreview(); };
+    sheet._nexusKeyCleanup = () => {
+      sheet._closeContextMenu?.();
+      sheet._closeContextMenu = null;
+      cancelPointerGesture();
+      cancelKeyboardMove();
+      if (pointerMoveFrame) cancelAnimationFrame(pointerMoveFrame);
+      clearInteractionCursor();
+      listenerScope.abort();
+      Hooks.off("preDeleteToken", tokenDeletionGuardId);
+      clearComponentDragPreview();
+    };
     root.querySelectorAll('[data-action="add-component"]').forEach(button=>{
       button.draggable = true;
       listen(button,"dragstart",event=>{

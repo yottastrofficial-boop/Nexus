@@ -1,6 +1,6 @@
 import { createNexusServiceRegistry } from "./core/service-registry.js";
 import { createNexusDiagnostics } from "./core/system-diagnostics.js";
-import { NexusActorSheet } from "./sheets/actor-sheet-v1.0.0.js";
+import { NexusActorSheet, createNexusActorPropertyService } from "./sheets/actor-sheet-v1.0.0.js";
 import { NEXUS_SKILLS } from "./core/skills.js";
 import { installNexusActorDocumentLifecycle } from "./core/actor-document-lifecycle.js";
 import { installNexusLibraryActorOrganization } from "./core/library-document-organization.js";
@@ -69,7 +69,11 @@ Hooks.once("init", () => {
   // Public facade properties can remain object-shaped while their factories
   // resolve only when a subsystem actually accesses them.
   const registerLazyService = (name, factory, target, property, options = {}) => {
-    if (!game.nexus.services.has(name)) game.nexus.services.register(name, factory, options);
+    if (!game.nexus.services.has(name)) {
+      const existing = target[property];
+      if (existing !== undefined && existing !== null) game.nexus.services.publish(name, existing);
+      else game.nexus.services.register(name, factory, options);
+    }
     game.nexus.services.defineAccessor(target, property, name);
   };
   // Diagnóstico público somente leitura; não resolve serviços lazy ao inspecionar.
@@ -79,6 +83,9 @@ Hooks.once("init", () => {
     getFoundryVersion: () => game.version ?? game.release?.version,
     isReady: () => game.ready === true
   }), game.nexus, "diagnostics");
+  // API pública única para leitura, descrição, gravação serializada e assinatura
+  // de alterações nas propriedades de Actors.
+  registerLazyService("actor.properties", () => createNexusActorPropertyService({ hooks: Hooks }), game.nexus, "properties");
   game.nexus.getDiagnostics = () => game.nexus.diagnostics.snapshot();
   // O Design System aplica o tema efetivo à interface NEXUS e às áreas nativas suportadas do Foundry.
   game.nexus.design = registerService("design", () => installNexusDesignSystem({

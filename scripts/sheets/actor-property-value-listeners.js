@@ -17,7 +17,8 @@ export function activateActorPropertyValueListeners(sheet, inspectorNamespace, i
     getFoundryDefaultTokenImage,
     resolveAliasPath,
     clone,
-    getCustomAliasData
+    getCustomAliasData,
+    getActorAliasCustomValue
   } = dependencies;
 
       $(document).on(`input${inspectorNamespace}`, "[data-property-value]", event => {
@@ -35,7 +36,8 @@ export function activateActorPropertyValueListeners(sheet, inspectorNamespace, i
       $(document).on(`change${inspectorNamespace}`, "[data-property-value]", async event => {
         const input = event.currentTarget;
         if (!isSheetOwnedControl(input)) return;
-        await serializeActorPropertyWrite(sheet.actor, async () => {
+        const propertyService = globalThis.game?.nexus?.properties;
+        const persistChange = async () => {
         const path = normalizeNexusPropertyPath(input.dataset.propertyPath);
         if (!path || path.split(".").some(part => ["__proto__", "prototype", "constructor"].includes(part))) return;
         const kind = input.dataset.propertyKind;
@@ -67,9 +69,12 @@ export function activateActorPropertyValueListeners(sheet, inspectorNamespace, i
             return;
           }
           if (skillFormulaMatch) {
-            await sheet.actor.update({ [`system.skills.${skillFormulaMatch[1]}.formula`]: String(value).trim().slice(0, 500) }, { render: false });
+            const formula = String(value).trim().slice(0, 500);
+            if (propertyService?.write) await propertyService.write(sheet.actor, path, formula);
+            else await sheet.actor.update({ [`system.skills.${skillFormulaMatch[1]}.formula`]: formula }, { render: false });
           } else {
-            await writePropertyExpression(sheet.actor, path, String(value));
+            if (propertyService?.write) await propertyService.write(sheet.actor, path, String(value), { expression: true });
+            else await writePropertyExpression(sheet.actor, path, String(value));
           }
           sheet._refreshBoundComponentsSafely();
           return;
@@ -81,7 +86,8 @@ export function activateActorPropertyValueListeners(sheet, inspectorNamespace, i
             globalThis.ui?.notifications?.warn?.("Fórmula inválida. Use caminhos de propriedades numéricas e operadores suportados.");
             return;
           }
-          await sheet.actor.update({ [`system.skills.${skillFormulaMatch[1]}.formula`]: formula }, { render: false });
+          if (propertyService?.write) await propertyService.write(sheet.actor, path, formula);
+          else await sheet.actor.update({ [`system.skills.${skillFormulaMatch[1]}.formula`]: formula }, { render: false });
           sheet._refreshBoundComponentsSafely();
           return;
         }
@@ -89,7 +95,8 @@ export function activateActorPropertyValueListeners(sheet, inspectorNamespace, i
         const valueKind = kind;
         if (resolvedPath.readOnly) {
           if (String(value ?? "").trim() === "" && typeof existingExpression === "string") {
-            await writePropertyExpression(sheet.actor, path, null);
+            if (propertyService?.write) await propertyService.write(sheet.actor, path, null, { expression: true });
+            else await writePropertyExpression(sheet.actor, path, null);
             sheet._refreshBoundComponentsSafely();
             return;
           }
@@ -110,48 +117,78 @@ export function activateActorPropertyValueListeners(sheet, inspectorNamespace, i
             return;
           } else value = String(value).trim().toLowerCase() === "true";
         }
-        if (path === "name") await sheet.actor.update({ name: String(value).slice(0, 100) }, { render: false });
-        else if (["img", "prototypeToken.texture.src"].includes(targetPath)) {
-          const imagePath = String(value).trim().slice(0, 2048);
-          if (targetPath === "prototypeToken.texture.src" && !imagePath) {
-            await sheet.actor.update({ "prototypeToken.texture.src": DEFAULT_FOUNDRY_TOKEN_IMAGE }, { render: false });
-          } else if (targetPath === "img" && !imagePath) {
-            // A portrait may intentionally be empty; only the token needs a Foundry fallback.
-            await sheet.actor.update({ img: "" }, { render: false });
-          } else if (!isMediaSource(imagePath)) {
-            globalThis.ui?.notifications?.warn?.("Imagem inválida. Informe uma imagem válida ou uma propriedade que contenha uma imagem.");
-            input.value = path === "img" || path === "identity.portrait.img" ? (sheet.actor.img ?? "") : getFoundryDefaultTokenImage(sheet.actor);
-            return;
-          } else {
-            await sheet.actor.update(targetPath === "img" ? { img: imagePath } : { [targetPath]: imagePath }, { render: false });
+        if (propertyService?.write) {
+          if (path === "name") value = String(value).slice(0, 100);
+          if (["img", "prototypeToken.texture.src"].includes(targetPath)) {
+            const imagePath = String(value).trim().slice(0, 2048);
+            if (targetPath === "prototypeToken.texture.src" && !imagePath) value = DEFAULT_FOUNDRY_TOKEN_IMAGE;
+            else if (targetPath === "img" && !imagePath) value = "";
+            else if (!isMediaSource(imagePath)) {
+              globalThis.ui?.notifications?.warn?.("Imagem inválida. Informe uma imagem válida ou uma propriedade que contenha uma imagem.");
+              input.value = path === "img" || path === "identity.portrait.img" ? (sheet.actor.img ?? "") : getFoundryDefaultTokenImage(sheet.actor);
+              return;
+            } else value = imagePath;
           }
-        }
-        else if (targetPath === "prototypeToken.ring.colors.ring") {
-          const color = String(value).trim();
-          if (!/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(color)) return;
-          await sheet.actor.update({ "prototypeToken.ring.colors.ring": color }, { render: false });
-        }
-        else if (resolvedPath.alias && !targetPath) {
-          // Aliases personalizados e metadados permanecem em flags.nexus.customData.
-          const aliasInfo = resolveAliasPath(sheet.actor, path);
-          const suffix = aliasInfo.suffix === "exib" ? "exibicao" : aliasInfo.suffix;
-          const customPath = [resolvedPath.alias.key, suffix || (["attribute", "resource"].includes(resolvedPath.alias.type) ? "value" : "")].filter(Boolean).join(".");
-          const customData = clone(getCustomAliasData(sheet.actor));
-          foundry.utils.setProperty(customData, customPath, value);
-          await sheet.actor.setFlag("nexus", "customData", customData);
-        }
-        else {
-          const updateTargetPath = String(targetPath || path);
-          const actorRootPath = ["name", "img"].includes(updateTargetPath) || updateTargetPath.startsWith("prototypeToken.");
-          const updatePath = resolvedPath.virtual && actorRootPath ? updateTargetPath : `system.${updateTargetPath}`;
-          await sheet.actor.update({ [updatePath]: value }, { render: false });
-        }
+          if (targetPath === "prototypeToken.ring.colors.ring") {
+            const color = String(value).trim();
+            if (!/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(color)) return;
+            value = color;
+          }
+          await propertyService.write(sheet.actor, path, value, { clearExpression: typeof existingExpression === "string" });
+        } else {
+          if (path === "name") await sheet.actor.update({ name: String(value).slice(0, 100) }, { render: false });
+          else if (["img", "prototypeToken.texture.src"].includes(targetPath)) {
+            const imagePath = String(value).trim().slice(0, 2048);
+            if (targetPath === "prototypeToken.texture.src" && !imagePath) {
+              await sheet.actor.update({ "prototypeToken.texture.src": DEFAULT_FOUNDRY_TOKEN_IMAGE }, { render: false });
+            } else if (targetPath === "img" && !imagePath) {
+              // A portrait may intentionally be empty; only the token needs a Foundry fallback.
+              await sheet.actor.update({ img: "" }, { render: false });
+            } else if (!isMediaSource(imagePath)) {
+              globalThis.ui?.notifications?.warn?.("Imagem inválida. Informe uma imagem válida ou uma propriedade que contenha uma imagem.");
+              input.value = path === "img" || path === "identity.portrait.img" ? (sheet.actor.img ?? "") : getFoundryDefaultTokenImage(sheet.actor);
+              return;
+            } else {
+              await sheet.actor.update(targetPath === "img" ? { img: imagePath } : { [targetPath]: imagePath }, { render: false });
+            }
+          }
+          else if (targetPath === "prototypeToken.ring.colors.ring") {
+            const color = String(value).trim();
+            if (!/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(color)) return;
+            await sheet.actor.update({ "prototypeToken.ring.colors.ring": color }, { render: false });
+          }
+          else if (resolvedPath.alias && !targetPath) {
+            // Aliases personalizados e metadados permanecem em flags.nexus.customData.
+            const aliasInfo = resolveAliasPath(sheet.actor, path);
+            const suffix = aliasInfo.suffix === "exib" ? "exibicao" : aliasInfo.suffix;
+            const customData = clone(getCustomAliasData(sheet.actor));
+            const storedRoot = getActorAliasCustomValue(customData, resolvedPath.alias);
+            const defaultSuffix = storedRoot && typeof storedRoot === "object" && Object.hasOwn(storedRoot, "value")
+              ? "value"
+              : "";
+            const customPath = [resolvedPath.alias.key, suffix || defaultSuffix].filter(Boolean).join(".");
+            foundry.utils.setProperty(customData, customPath, value);
+            await sheet.actor.setFlag("nexus", "customData", customData);
+          }
+          else {
+            const updateTargetPath = String(targetPath || path);
+            const actorRootPath = ["name", "img"].includes(updateTargetPath) || updateTargetPath.startsWith("prototypeToken.");
+            const updatePath = resolvedPath.virtual && actorRootPath ? updateTargetPath : `system.${updateTargetPath}`;
+            await sheet.actor.update({ [updatePath]: value }, { render: false });
+          }
+          }
         // Persist the replacement value first. If the document update fails,
         // the previous formula remains intact instead of being silently lost.
-        if (typeof existingExpression === "string") {
+        if (typeof existingExpression === "string" && !propertyService?.write) {
           await writePropertyExpression(sheet.actor, path, null);
         }
         sheet._refreshBoundComponentsSafely();
-        }).catch(() => {});
+        };
+        // The public service owns serialization when available; the fallback queue
+        // is used only by older integrations, avoiding a re-entrant queue deadlock.
+        const savePromise = propertyService?.write
+          ? persistChange()
+          : serializeActorPropertyWrite(sheet.actor, persistChange);
+        await savePromise.catch(() => {});
       });
 }

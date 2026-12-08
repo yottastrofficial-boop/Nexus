@@ -25,8 +25,8 @@ test("dragging a member of a selected group exports the full nested composition"
       { id: "c-2", type: "text", x: 140, y: 80, w: 100, h: 40, text: "B" }
     ],
     groups: [
-      { id: "g-1", name: "Grupo", parentGroupId: "", componentIds: ["c-1"], x: 30, y: 40, w: 210, h: 80 },
-      { id: "g-2", name: "Subgrupo", parentGroupId: "g-1", componentIds: ["c-2"], x: 140, y: 80, w: 100, h: 40 }
+      { id: "g-1", name: "Grupo", parentGroupId: "", componentIds: ["c-1"], x: 30, y: 40, w: 210, h: 80, layoutOrigin: { x: 35, y: 45 } },
+      { id: "g-2", name: "Subgrupo", parentGroupId: "g-1", componentIds: ["c-2"], x: 140, y: 80, w: 100, h: 40, layoutOrigin: { x: 145, y: 85 } }
     ]
   };
   const hierarchy = {
@@ -44,6 +44,10 @@ test("dragging a member of a selected group exports the full nested composition"
   assert.equal(group.groups[0].parentGroupId, "");
   assert.equal(group.groups[1].parentGroupId, "g-1");
   assert.equal(group.components[0].id, undefined);
+  assert.equal(group.groupSettings._layoutOriginRelative, true);
+  assert.deepEqual(group.groupSettings.layoutOrigin, { x: 5, y: 5 });
+  assert.deepEqual(group.groups[0].layoutOrigin, { x: 5, y: 5 });
+  assert.deepEqual(group.groups[1].layoutOrigin, { x: 115, y: 45 });
 });
 
 test("drag payload rejects prototype keys and missing component IDs", () => {

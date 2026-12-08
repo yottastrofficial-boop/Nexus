@@ -1,3 +1,5 @@
+import { shiftGroupLayoutOrigins } from "../core/group-operations.js";
+
 const MAX_TRANSFER_BYTES = 1024 * 1024;
 
 function cloneTransferData(value) {
@@ -50,7 +52,7 @@ function buildGroupTransfer(layout, groupId, hierarchy, componentTypes) {
     }
     return false;
   });
-  const groups = subtree.map(item => {
+  const groups = shiftGroupLayoutOrigins(subtree, -left, -top).map(item => {
     const copy = cloneTransferData(item);
     const isRoot = String(item.id) === String(groupId);
     copy.parentGroupId = isRoot ? "" : String(item.parentGroupId ?? "");
@@ -67,8 +69,9 @@ function buildGroupTransfer(layout, groupId, hierarchy, componentTypes) {
     copy.y = (Number(item.y) || 0) - top;
     return copy;
   });
-  const groupSettings = cloneTransferData(group);
+  const groupSettings = shiftGroupLayoutOrigins([group], -left, -top)[0];
   for (const key of ["id", "name", "parentGroupId", "componentIds", "x", "y", "w", "h", "z", "stackOrder"]) delete groupSettings[key];
+  groupSettings._layoutOriginRelative = true;
   return {
     kind: "group",
     name: cleanTransferLabel(group.name, "Grupo"),

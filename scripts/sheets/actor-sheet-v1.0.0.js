@@ -8,11 +8,13 @@ import { DESIGN_THEME_CHOICES } from "../core/design-constants.js";
 import { NexusPanelWindow } from "./panel-window.js";
 import { normalizeSheetSelection, resolveSheetFocusTarget } from "./sheet-focus-controller.js";
 import { createSheetInteractionState } from "./sheet-interaction-state.js";
+import { createSheetRenderLifecycle } from "./sheet-render-lifecycle.js";
 import { installCanvasFit } from "./canvas-fit.js";
 import { buildPropertyPickerCatalog } from "../core/property-catalog.js";
 import { renderPropertyPicker } from "./property-picker-view.js";
 import { activateActorSheetListeners } from "./actor-sheet-listeners.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
+import { createActorPropertyService } from "../core/actor-property-service.js";
 import { DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isImageSource, isVideoSource, isAudioSource, isUsableTokenSource, isSafeLink, setPreviewContent, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } from "./actor-sheet-media.js";
 import { activateCanvasViewport } from "./canvas-viewport.js";
 import { resolveNexusFloatingLayer } from "../core/window-layering.js";
@@ -20,9 +22,13 @@ import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, getGroupDescendantComponentIds, validateGroupParent } from "../core/group-hierarchy.js";
+import { cloneGroupAwareSelection, normalizeGroupHierarchy, removeComponentsFromGroupHierarchy, reorderGroupMember, shiftGroupLayoutOrigins } from "../core/group-operations.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
-import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
+import { createNexusPropertyResolver } from "../core/property-resolver.js";
+import { createActorPropertyDefinitionProvider } from "../core/actor-property-definitions.js";
+import { createActorPropertyReadModel } from "../core/property-read-model.js";
+import { normalizeActorAliasDefinition, getActorAliasCustomValue, resolveActorAliasPath } from "../core/actor-aliases.js";
 import { mergeLayoutSnapshots } from "../core/layout-merge.js";
 import { NEXUS_SKILLS, NEXUS_ATTRIBUTES, normalizeNexusProficientLevel, getNexusBaseModifier, getNexusSkillRows, getNexusSkillModifier, evaluateNexusSkillFormula } from "../core/skills.js";
 import { NEXUS_RULEBOOK_PROPERTY_DEFINITIONS, NEXUS_RULEBOOK_PROPERTY_PATHS, getNexusRulebookPropertyValue } from "../core/property-schema.js";
@@ -43,95 +49,7 @@ const NexusActorSheetBase = HandlebarsApplicationMixin(ActorSheetV2);
 
 
 
-const resolveNexusBinding = (actor, expression, depth = 0) => {
-  const raw = String(expression ?? "").trim();
-  if (depth > 8) return { value: "", path: "" };
-  const wrapped = raw.match(/^\{\{\s*([^{}]+?)\s*\}\}$/);
-  const formulaSource = wrapped ? wrapped[1].trim() : raw;
-  if ((wrapped && !/^[a-zA-Z_][a-zA-Z0-9_.-]*$/.test(formulaSource)) || /[()+*/%<>=!]|\s[+-]\s/.test(formulaSource)) {
-    const calculated = evaluateNexusExpression(formulaSource, identifier =>
-      resolveNexusBinding(actor, resolveFormulaIdentifier(identifier), depth + 1).value
-    );
-    if (calculated !== null) return { value: calculated, path: "", readOnly: true, virtual: true, expression: true };
-  }
-  const match = raw.match(/^\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}$/);
-  const source = normalizeNexusPropertyPath(resolveFormulaIdentifier(match ? match[1] : raw));
-  if (!source || source.split(".").some(part => ["__proto__", "prototype", "constructor"].includes(part))) return { value: "", path: "" };
-  const aliases = { attribute: "attributes", resource: "resources", identity: "identity", combat: "combat", skill: "skills" };
-  const parts = source.split(".");
-  if (parts[0] === "actor") parts.shift();
-  if (parts[0] === "system") parts.shift();
-  else if (aliases[parts[0]]) parts[0] = aliases[parts[0]];
-  const path = parts.join(".");
-  const shortDisplayPath = path.endsWith(".exib") ? `${path.slice(0, -5)}.exibicao` : "";
-  const virtualPaths = {
-    "identity.portrait.img": { value: actor?.img ?? "", sourcePath: "img" },
-    "identity.token.img": { value: getFoundryDefaultTokenImage(actor), sourcePath: "prototypeToken.texture.src" },
-    "token.img": { value: getFoundryDefaultTokenImage(actor), sourcePath: "prototypeToken.texture.src" },
-    "identity.token.border": { value: actor?.prototypeToken?.ring?.colors?.ring ?? "", sourcePath: "prototypeToken.ring.colors.ring" },
-    "token.border": { value: actor?.prototypeToken?.ring?.colors?.ring ?? "", sourcePath: "prototypeToken.ring.colors.ring" }
-  };
-  if (virtualPaths[path]) return { value: virtualPaths[path].value, path, sourcePath: virtualPaths[path].sourcePath, virtual: true };
-  if (shortDisplayPath && getPath(actor?.system ?? {}, path) === undefined && getPath(actor?.system ?? {}, shortDisplayPath) !== undefined) return { value: getPath(actor.system, shortDisplayPath), path, sourcePath: shortDisplayPath };
-  if (path === "name") {
-    const nameExpressions = actor?.getFlag?.("nexus", "propertyExpressions") ?? actor?.flags?.nexus?.propertyExpressions ?? {};
-    const nameExpression = getPath(nameExpressions, "name");
-    if (typeof nameExpression === "string" && nameExpression.trim() && depth < 8) {
-      const source = nameExpression.trim().replace(/^\{\{\s*([\s\S]*?)\s*\}\}$/, "$1");
-      const calculated = evaluateNexusExpression(source, identifier =>
-        resolveNexusBinding(actor, resolveFormulaIdentifier(identifier), depth + 1).value
-      );
-      if (calculated !== null) return { value: calculated, path: "name", sourcePath: "name", virtual: true, expression: true, formula: nameExpression };
-    }
-    return { value: actor?.name ?? "", path: "name" };
-  }
-  if (path === "img") return { value: actor?.img ?? "", path: "img" };
-  if (["uuid", "id", "_id"].includes(path)) return { value: actor?.[path] ?? "", path, readOnly: true };
-  const rulebookProperty = getNexusRulebookPropertyValue(actor, path);
-  const propertyExpressions = actor?.getFlag?.("nexus", "propertyExpressions") ?? actor?.flags?.nexus?.propertyExpressions ?? {};
-  const storedPropertyExpression = getPath(propertyExpressions, path);
-  if (typeof storedPropertyExpression === "string" && storedPropertyExpression.trim() && depth < 8) {
-    const expressionSource = storedPropertyExpression.trim().replace(/^\{\{\s*([\s\S]*?)\s*\}\}$/, "$1");
-    const calculated = evaluateNexusExpression(expressionSource, identifier =>
-      resolveNexusBinding(actor, resolveFormulaIdentifier(identifier), depth + 1).value
-    );
-    if (calculated !== null) {
-      return { value: calculated, path, sourcePath: rulebookProperty.sourcePath ?? path, virtual: true,
-        readOnly: rulebookProperty.readOnly ?? false, expression: true, formula: storedPropertyExpression,
-        formulaEditable: rulebookProperty.formulaEditable === true };
-    }
-  }
-  if (rulebookProperty.matched) {
-    return {
-      value: rulebookProperty.value,
-      path,
-      sourcePath: rulebookProperty.sourcePath,
-      virtual: true,
-      readOnly: rulebookProperty.readOnly ?? false,
-      formula: rulebookProperty.formula ?? "",
-      formulaEditable: rulebookProperty.formulaEditable === true
-    };
-  }
-  const alias = resolveAliasPath(actor, path);
-  const resolvedAliasTarget = alias.path && alias.path !== path && depth < 8
-    ? resolveNexusBinding(actor, alias.path, depth + 1).value
-    : undefined;
-  let value = alias.alias
-    ? (alias.path ? (resolvedAliasTarget ?? virtualPaths[alias.path]?.value ?? (alias.path === "name" ? actor?.name : alias.path === "img" ? actor?.img : getPath(actor?.system ?? {}, alias.path))) : (alias.alias?.[alias.suffix] !== undefined ? alias.alias[alias.suffix] : getPath(getCustomAliasData(actor), [alias.alias.key, alias.suffix === "exib" ? "exibicao" : alias.suffix].filter(Boolean).join("."))))
-    : getPath(actor?.system ?? {}, path);
-  value = value && typeof value === "object" && Object.hasOwn(value, "value") ? value.value : value;
-  if (alias.alias && alias.suffix === "name" && (value === undefined || value === null || value === "")) value = alias.alias.label;
-  if (alias.alias && ["exib", "exibicao"].includes(alias.suffix) && (value === undefined || value === null || value === "")) value = alias.alias.exib ?? alias.alias.label;
-  if (alias.alias && ["", "value"].includes(alias.suffix) && alias.alias.calculationMode === "formula" && alias.alias.formula && depth < 8) {
-    const calculated = evaluateAliasExpression(actor, alias.alias.formula, depth + 1);
-    if (calculated !== null) value = calculated;
-  }
-  if (alias.alias?.type === "attribute" && alias.suffix === "checkbonus" && typeof value === "string" && depth < 8) {
-    const calculated = evaluateAliasExpression(actor, value, depth + 1);
-    if (calculated !== null) value = calculated;
-  }
-  return { value, path, alias: alias.alias };
-};
+let resolveNexusBinding;
 
 const expandNexusPropertyExpressions = (formula, actor) => String(formula ?? "").replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (_match, expression) => {
   const source = String(expression).trim();
@@ -198,52 +116,6 @@ const collectPropertyPaths = actor => {
   return paths;
 };
 
-const NATIVE_PROPERTY_BASE = NEXUS_RULEBOOK_PROPERTY_DEFINITIONS
-  .filter(definition => definition.type !== "array")
-  .map(definition => ({
-    id: "core.rulebook." + definition.path.replaceAll(".", "-"),
-    label: definition.label,
-    exib: definition.exib ?? "",
-    category: definition.category ?? "general",
-    type: definition.type === "number" ? "number" : definition.type === "boolean" ? "boolean" : "text",
-    key: definition.path,
-    targetPath: definition.path
-  }));
-const nativePropertyDefinitionCache = new WeakMap();
-const EMPTY_NATIVE_PROPERTY_LIST = Object.freeze([]);
-const LEGACY_SKILL_PATHS = new Set(NEXUS_SKILLS.map(skill => `skills.${skill.legacyKey}`));
-const invalidateNativePropertyCache = actor => { if (actor && typeof actor === "object") nativePropertyDefinitionCache.delete(actor); };
-const getNativePropertyDefinitions = actor => {
-  if (!actor || typeof actor !== "object") return NATIVE_PROPERTY_BASE.map(base => ({ ...base, defaultKey:base.key, defaultLabel:base.label, origin:"native", legacyKeys:[] }));
-  const saved = actor.getFlag?.("nexus", "nativeProperties") ?? EMPTY_NATIVE_PROPERTY_LIST;
-  const cached = nativePropertyDefinitionCache.get(actor);
-  const revision = actor?._stats?.modifiedTime ?? actor?.system;
-  if (cached?.source === saved && cached?.revision === revision) return cached.value;
-  const byId = new Map((Array.isArray(saved) ? saved : []).map(item => [item.id, item]));
-  const value = NATIVE_PROPERTY_BASE.map(base => {
-    const override = byId.get(base.id) ?? {};
-    return { ...base, ...override, id:base.id, defaultKey:base.key, defaultLabel:base.label, origin:"native", targetPath:base.targetPath, key:safeAliasKey(override.key ?? base.key) || base.key, label:String(override.label ?? base.label).slice(0,48), legacyKeys:Array.isArray(override.legacyKeys) ? override.legacyKeys.filter(key => safeAliasKey(key)) : [] };
-  });
-  const coreIds = new Set(value.map(item => item.targetPath));
-  for (const path of collectPropertyPaths(actor)) {
-    if ([...coreIds].some(core => path === core || path.startsWith(`${core}.`))
-      || [...LEGACY_SKILL_PATHS].some(legacyPath => path === legacyPath || path.startsWith(`${legacyPath}.`))
-      || ["attributes.body", "attributes.mind", "attributes.soul"].some(legacy => path === legacy || path.startsWith(legacy + "."))
-      || NEXUS_SKILLS.some(skill => path === `skills.${skill.key}.proficientLevel` || path === `skills.${skill.key}.opposed`)
-      || NEXUS_ATTRIBUTES.some(attribute => path === `attributes.${attribute.key}`)
-      || ["combat.defense", "combat.movement", "combat.desl", "combat.ddr", "combat.mb"].includes(path)
-      || path === "encumbrance.current" || path === "token.img" || path === "token.border" || path === "identity.name" || path.startsWith("identity.portrait.") || path.startsWith("identity.token.")) continue;
-    const raw = getPath(actor.system ?? {}, path);
-    if (raw === undefined || raw === null || typeof raw === "object") continue;
-    const id = `system.${path}`;
-    const override = byId.get(id) ?? {};
-    const type = typeof raw === "number" ? "number" : typeof raw === "boolean" ? "boolean" : "text";
-    const label = path.split(".").map(part => part.replace(/[-_]/g, " ")).join(" · ");
-    value.push({ id, label:String(override.label ?? label).slice(0,48), category:"external", type, key:safeAliasKey(override.key ?? path) || path, targetPath:path, defaultKey:path, defaultLabel:label, origin:"native", legacyKeys:Array.isArray(override.legacyKeys) ? override.legacyKeys.filter(key => safeAliasKey(key)) : [] });
-  }
-  nativePropertyDefinitionCache.set(actor, { source:saved, revision, value });
-  return value;
-};
 const replaceLayoutBindingPaths = (layouts, oldKey, newKey) => {
   if (!oldKey || !newKey || oldKey === newKey) return;
   for (const layout of Object.values(layouts ?? {})) for (const component of layout.components ?? []) {
@@ -254,28 +126,27 @@ const replaceLayoutBindingPaths = (layouts, oldKey, newKey) => {
   }
 };
 
-const EMPTY_ALIAS_LIST = Object.freeze([]);
-const aliasDefinitionCache = new WeakMap();
-const invalidateAliasDefinitionCache = actor => { if (actor && typeof actor === "object") aliasDefinitionCache.delete(actor); };
-const getAliasDefinitions = actor => {
-  if (!actor || typeof actor !== "object") return [];
-  const stored = actor.getFlag?.("nexus", "aliases") ?? EMPTY_ALIAS_LIST;
-  const cached = aliasDefinitionCache.get(actor);
-  if (cached?.source === stored) return cached.value;
-  const seen = new Set();
-  const value = (Array.isArray(stored) ? stored : []).map(normalizeAliasDefinition).filter(alias => {
-    if (!alias || seen.has(alias.key)) return false;
-    seen.add(alias.key); return true;
-  }).sort((a, b) => b.key.length - a.key.length);
-  aliasDefinitionCache.set(actor, { source: stored, value });
-  return value;
-};
-const getCustomAliasData = actor => actor?.getFlag?.("nexus", "customData") ?? {};
 const normalizeAliasDefinition = alias => normalizeActorAliasDefinition(alias, () => foundry.utils.randomID());
 const safeAliasKey = value => {
   const key = String(value ?? "").trim().replace(/^actor\./, "").replace(/^system\./, "");
   return /^[a-zA-Z][a-zA-Z0-9_-]*(?:\.[a-zA-Z][a-zA-Z0-9_-]*)*$/.test(key) && !key.split(".").some(part => ["__proto__", "prototype", "constructor"].includes(part)) ? key : "";
 };
+const actorPropertyDefinitions = createActorPropertyDefinitionProvider({
+  rulebookDefinitions: NEXUS_RULEBOOK_PROPERTY_DEFINITIONS,
+  skills: NEXUS_SKILLS,
+  attributes: NEXUS_ATTRIBUTES,
+  collectPropertyPaths,
+  getPath,
+  normalizeAliasDefinition,
+  safeAliasKey
+});
+const {
+  getNativePropertyDefinitions,
+  getAliasDefinitions,
+  getCustomAliasData,
+  invalidateNativePropertyCache,
+  invalidateAliasDefinitionCache
+} = actorPropertyDefinitions;
 const evaluateAliasExpression = (actor, expression, depth = 0) => {
   if (depth > 8) return null;
   return evaluateNexusFormula(expression, identifier =>
@@ -298,7 +169,6 @@ const NON_ROLL_PROPERTY_SUFFIXES = new Set([
 ]);
 const getNexusRollAliasCandidates = actor => {
   return [...getNativePropertyDefinitions(actor), ...getAliasDefinitions(actor)]
-    .filter(alias => ["attribute", "resource", "number"].includes(alias.type))
     // Metadata fields describe a property; they are not independent roll values.
     .filter(alias => {
       const pathSuffix = String(alias.key ?? "").split(".").at(-1).toLowerCase();
@@ -321,7 +191,12 @@ const getNexusRollAliasCandidates = actor => {
         ? getPath(actor?.system ?? {}, alias.targetPath)
         : getActorAliasCustomValue(getCustomAliasData(actor), alias);
       const hasValueMember = !!raw && typeof raw === "object" && Object.hasOwn(raw, "value");
-      const target = safeAliasKey(["attribute", "resource"].includes(alias.type) && hasValueMember && !root.endsWith(".value") ? root + ".value" : root);
+      const resolvedValue = alias.calculationMode === "formula"
+        ? resolveNexusBinding(actor, alias.key).value
+        : (hasValueMember ? raw.value : raw);
+      // Roll aliases are selected from the effective value, not a stored type.
+      if (typeof resolvedValue !== "number" || !Number.isFinite(resolvedValue)) return null;
+      const target = safeAliasKey(hasValueMember && !root.endsWith(".value") ? root + ".value" : root);
       return target ? { display, target, label: String(alias.label ?? display), alias } : null;
     }).filter(Boolean);
 };
@@ -367,40 +242,14 @@ const getNexusRollData = actor => {
   return data;
 };
 
-const resolveAliasPath = (actor, path) => {
-  const aliases = [...getNativePropertyDefinitions(actor), ...getAliasDefinitions(actor)];
-  // Mantém uma única normalização para atalhos, caminhos legados e aliases.
-  const lookupPath = normalizeNexusPropertyPath(path);
-  let matchedKey = "";
-  const alias = aliases.find(item => {
-    const keys = [item.key, ...(item.legacyKeys ?? [])];
-    matchedKey = keys.find(key => lookupPath === key || lookupPath.startsWith(`${key}.`)) ?? "";
-    return !!matchedKey;
-  });
-  if (!alias) return { path, alias: null, suffix: "" };
-  const suffix = lookupPath.slice(matchedKey.length).replace(/^\./, "");
-  let targetPath = alias.targetPath ? [alias.targetPath, suffix].filter(Boolean).join(".") : "";
-  // Se o destino for um objeto de atributo/recurso, edite o campo interno
-  // sem substituir a estrutura inteira do Actor.
-  if (alias.targetPath && alias.type === "attribute") {
-    if (suffix === "value") {
-      const target = getPath(actor?.system ?? {}, alias.targetPath);
-      targetPath = target && typeof target === "object" && Object.hasOwn(target, "value")
-        ? `${alias.targetPath}.value`
-        : alias.targetPath;
-    } else if (["name", "exib", "exibicao", "checkbonus", "roll"].includes(suffix)) targetPath = "";
-  }
-  if (alias.targetPath && alias.type === "resource") {
-    if (["value", "max"].includes(suffix)) {
-      const target = getPath(actor?.system ?? {}, alias.targetPath);
-      targetPath = target && typeof target === "object" && Object.hasOwn(target, suffix)
-        ? `${alias.targetPath}.${suffix}`
-        : (suffix === "value" ? alias.targetPath : "");
-    } else if (suffix === "percentage") targetPath = alias.targetPath;
-    else if (["name", "exib", "exibicao"].includes(suffix)) targetPath = "";
-  }
-  return { path: targetPath, alias, suffix };
-};
+const resolveAliasPath = (actor, path) => resolveActorAliasPath(actor, path, {
+  aliases: [...getNativePropertyDefinitions(actor), ...getAliasDefinitions(actor)],
+  normalizePropertyPath: normalizeNexusPropertyPath,
+  getPath
+});
+const getActorAliasRawValue = (actor, alias) => alias?.targetPath
+  ? getPath(actor?.system ?? {}, alias.targetPath)
+  : getActorAliasCustomValue(getCustomAliasData(actor), alias);
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const getFoundryDefaultTokenImage = actor => {
@@ -410,6 +259,54 @@ const getFoundryDefaultTokenImage = actor => {
   const prototypeImage = String(actor?.prototypeToken?.texture?.src ?? actor?.prototypeToken?.img ?? "").trim();
   const actorImage = String(actor?.img ?? "").trim();
   return [systemTokenImage, prototypeImage, actorImage].find(isUsableTokenSource) ?? DEFAULT_FOUNDRY_TOKEN_IMAGE;
+};
+
+resolveNexusBinding = createNexusPropertyResolver({
+  evaluateExpression: evaluateNexusExpression,
+  resolveFormulaIdentifier,
+  normalizePropertyPath: normalizeNexusPropertyPath,
+  getDefaultTokenImage: getFoundryDefaultTokenImage,
+  getPath,
+  getRulebookPropertyValue: getNexusRulebookPropertyValue,
+  resolveAliasPath,
+  getCustomAliasValue: (actor, alias) => getActorAliasCustomValue(getCustomAliasData(actor), alias),
+  evaluateAliasExpression
+}).resolve;
+const buildActorPropertyReadModel = (actor, {
+  paths = [...collectPropertyPaths(actor)],
+  nativeProperties = getNativePropertyDefinitions(actor),
+  aliases = getAliasDefinitions(actor),
+  rollAliases = getNexusRollAliasEntries(actor)
+} = {}) => createActorPropertyReadModel({
+  actor,
+  coreDefinitions: NEXUS_RULEBOOK_PROPERTY_DEFINITIONS,
+  nativeDefinitions: nativeProperties,
+  customDefinitions: aliases,
+  externalPaths: paths,
+  rollAliases,
+  buildCatalog: buildPropertyPickerCatalog,
+  resolveValue: path => resolveNexusBinding(actor, path),
+  resolveAliasPath: path => resolveAliasPath(actor, path),
+  getAliasRawValue: (owner, alias) => getActorAliasRawValue(owner, alias)
+});
+
+export const createNexusActorPropertyService = ({ hooks = globalThis.Hooks } = {}) =>
+  createActorPropertyService({
+    readModel: buildActorPropertyReadModel,
+    resolve: resolveNexusBinding,
+    resolveAlias: resolveAliasPath,
+    getCustomData: getCustomAliasData,
+    invalidate: actor => {
+      invalidateNativePropertyCache(actor);
+      invalidateAliasDefinitionCache(actor);
+    },
+    hooks,
+    clone
+  });
+
+const getActorPropertyReadModel = (actor, options = {}) => {
+  const service = globalThis.game?.nexus?.properties;
+  return service?.read ? service.read(actor, options) : buildActorPropertyReadModel(actor, options);
 };
 const getTokenImageSource = (actor, component, boundValue = "") => {
   const customRaw = String(component?.tokenImage ?? "").trim();
@@ -524,6 +421,7 @@ if (!customElements.get("nexus-color-picker")) {
 export class NexusActorSheet extends NexusActorSheetBase {
   constructor(...args) {
     super(...args);
+    this._renderLifecycle = createSheetRenderLifecycle();
     this._interactionState = createSheetInteractionState({
       getComponents: () => this._currentLayout?.components ?? [],
       getGroups: () => this._currentLayout?.groups ?? []
@@ -643,7 +541,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const current = sourceValue && typeof sourceValue === "object"
         ? { ...(stored && typeof stored === "object" ? stored : {}), ...sourceValue }
         : { ...(stored && typeof stored === "object" ? stored : {}), value: sourceValue };
-      if (["attribute", "resource"].includes(alias.type)) {
+      if (current && typeof current === "object" && Object.hasOwn(current, "value")) {
         current.name ??= alias.label;
         current.exibicao ??= alias.label;
       }
@@ -653,23 +551,34 @@ export class NexusActorSheet extends NexusActorSheetBase {
         shortKey: alias.key.split(".").at(-1),
         value: current,
         scalarValue: alias.calculationMode === "formula" ? (resolveNexusBinding(this.actor, alias.key).value ?? "") : (sourceValue && typeof sourceValue === "object" ? "" : sourceValue ?? ""),
-        isNumeric: ["attribute", "resource", "number"].includes(alias.type),
+        isAttribute: alias.category === "attributes" || alias.key.startsWith("attributes."),
+        isResource: alias.category === "resources" || alias.key.startsWith("resources."),
+        editorMode: (() => { const currentValue = current && typeof current === "object" && Object.hasOwn(current, "value") ? current.value : sourceValue; return typeof currentValue === "number" ? "numeric" : typeof currentValue === "boolean" ? "toggle" : "text"; })(),
+        isNumeric: typeof (current && typeof current === "object" && Object.hasOwn(current, "value") ? current.value : sourceValue) === "number"
+          && Number.isFinite(current && typeof current === "object" && Object.hasOwn(current, "value") ? current.value : sourceValue),
         percentage: Number.isFinite(max) && max > 0 && Number.isFinite(amount) ? Math.round(amount / max * 100) : 0
       };
     });
 
     const nativeProperties = getNativePropertyDefinitions(this.actor).map(item => {
       const raw = item.targetPath === "name" ? this.actor.name : getPath(this.actor.system ?? {}, item.targetPath);
-      const currentValue = item.type === "resource"
-        ? (raw?.value ?? "")
-        : item.type === "attribute" && raw && typeof raw === "object"
-          ? (raw.value ?? "")
-          : raw ?? "";
+      const currentValue = raw && typeof raw === "object" && Object.hasOwn(raw, "value")
+        ? raw.value
+        : raw ?? "";
+      const parentPath = item.targetPath.split(".").slice(0, -1).join(".");
+      const parent = getPath(this.actor.system ?? {}, parentPath);
+      const maxValue = parent && typeof parent === "object" && Object.hasOwn(parent, "max")
+        ? parent.max
+        : raw && typeof raw === "object" && Object.hasOwn(raw, "max") ? raw.max : "";
       return {
         ...item,
         shortKey: item.key.split(".").at(-1),
         currentValue,
-        maxValue: item.type === "resource" ? (raw?.max ?? "") : "",
+        maxValue,
+        hasMaxValue: maxValue !== "",
+        isResource: item.category === "resources" && item.targetPath.endsWith(".value") && maxValue !== "",
+        editorMode: typeof currentValue === "number" ? "numeric" : typeof currentValue === "boolean" ? "toggle" : "text",
+        isAttribute: item.category === "attributes",
         checkbonus: getPath(customAliasData, `${item.key}.checkbonus`) ?? "",
         roll: getPath(customAliasData, `${item.key}.roll`) ?? ""
       };
@@ -987,6 +896,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
     layout.groups = layout.groups.map(group => ({ ...group, componentIds:[...new Set(group.componentIds??[])].filter(id=>{if(!validIds.has(id)||assignedGroupMembers.has(id))return false;assignedGroupMembers.add(id);return true;}) }));
     let hierarchy=buildGroupHierarchy(layout.groups,layout.components);
     layout.groups=layout.groups.filter(group=>(hierarchy.descendants.get(String(group.id))??[]).length>0);
+    layout.groups=normalizeGroupHierarchy(layout.groups,layout.components);
+    hierarchy=buildGroupHierarchy(layout.groups,layout.components);
     const composed=applyGroupLayouts(layout.groups,layout.components);
     layout.groups=composed.groups;layout.components=composed.components;
     hierarchy=buildGroupHierarchy(layout.groups,layout.components);
@@ -1157,8 +1068,15 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   async _onRender(context, options) {
+    // A newer render or the beginning of close invalidates this continuation.
+    const renderGeneration = this._renderLifecycle.beginRender();
+    const isCurrentRender = () => this._renderLifecycle.isCurrent(renderGeneration);
+
     await super._onRender(context, options);
+    if (!isCurrentRender()) return;
+
     const migrated = await this._migrateLegacyActorData();
+    if (!isCurrentRender()) return;
     if (migrated) {
       // The first render was prepared from the legacy snapshot. Refresh once
       // after migration so moved alias values appear without requiring a reopen.
@@ -1166,6 +1084,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       return;
     }
     const rulesDataMigrated = await this._ensureNexusRulesData();
+    if (!isCurrentRender()) return;
     if (rulesDataMigrated) {
       this._scheduleNexusRefresh();
       return;
@@ -1184,11 +1103,19 @@ export class NexusActorSheet extends NexusActorSheetBase {
         if (this.element?.isConnected) this._syncScopedThemeSurfaces();
       });
     }
-    if (!this._nexusActorUpdateHookId) {
-      this._nexusActorUpdateHookId = Hooks.on("updateActor", (updatedActor, changes) => {
-        if (updatedActor?.id !== this.actor?.id || !this.element?.isConnected) return;
-        this._refreshBoundComponents(changes);
-      });
+    if (!this._nexusPropertyUnsubscribe) {
+      const propertyService = globalThis.game?.nexus?.properties;
+      if (propertyService?.subscribe) {
+        this._nexusPropertyUnsubscribe = propertyService.subscribe(this.actor, event => {
+          if (!this.element?.isConnected) return;
+          this._refreshBoundComponents(event?.changes);
+        });
+      } else if (!this._nexusActorUpdateHookId) {
+        this._nexusActorUpdateHookId = Hooks.on("updateActor", (updatedActor, changes) => {
+          if (updatedActor?.id !== this.actor?.id || !this.element?.isConnected) return;
+          this._refreshBoundComponents(changes);
+        });
+      }
     }
     renderCanvasGroups(this, form);
     this._bindComponentQuickEdit(form);
@@ -1228,7 +1155,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   activateListeners(html) {
-    return activateActorSheetListeners(this, html, { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, buildPropertyPickerCatalog, renderPropertyPicker, NEXUS_SKILLS, getNexusSkillModifier, evaluateNexusSkillFormula, evaluateNexusExpression, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, resolveFormulaIdentifier, getResourceValuePaths, clone, getPath, collectPropertyPaths, invalidateNativePropertyCache, getNativePropertyDefinitions, replaceLayoutBindingPaths, invalidateAliasDefinitionCache, getAliasDefinitions, getCustomAliasData, normalizeAliasDefinition, safeAliasKey, evaluateAliasExpression, getNexusRollAliasEntries, resolveAliasPath, clamp, DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isVideoSource, isImageSource, getFoundryDefaultTokenImage, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview });
+    return activateActorSheetListeners(this, html, { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, buildPropertyPickerCatalog, renderPropertyPicker, NEXUS_SKILLS, getNexusSkillModifier, evaluateNexusSkillFormula, evaluateNexusExpression, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, resolveFormulaIdentifier, getResourceValuePaths, clone, getPath, collectPropertyPaths, invalidateNativePropertyCache, getNativePropertyDefinitions, replaceLayoutBindingPaths, invalidateAliasDefinitionCache, getAliasDefinitions, getCustomAliasData, getActorAliasRawValue, getActorPropertyReadModel, getActorAliasCustomValue, normalizeAliasDefinition, safeAliasKey, evaluateAliasExpression, getNexusRollAliasEntries, resolveAliasPath, clamp, DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isVideoSource, isImageSource, getFoundryDefaultTokenImage, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview });
   }
 
   async _setMode(mode) { this._mode = mode; this.render({ force: true }); }
@@ -1531,17 +1458,28 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
   async _updateSystemValue(input) {
     return serializeActorPropertyWrite(this.actor, async () => {
-    const path = input.dataset.systemPath, value = ["number", "range"].includes(input.type) ? Number(input.value) : input.value;
+    const path = input.dataset.systemPath;
     if (!path) return;
+    const alias = resolveAliasPath(this.actor, path);
+    const currentValue = resolveNexusBinding(this.actor, path).value;
+    const value = typeof input.value === "number"
+      ? input.value
+      : typeof currentValue === "number" || ["number", "range"].includes(input.type)
+        ? Number(input.value)
+        : typeof currentValue === "boolean"
+          ? input.value === "true"
+          : input.value;
     if (path === "name") { await this.actor.update({ name: value }); this._refreshBoundComponents(); return; }
     if (path === "img") { await this.actor.update({ img: value });
       const roots = [this.element, this._nexusPanelWindows?.get("component")?.panel].filter(Boolean);
       for (const root of roots) root.querySelectorAll?.("[data-actor-portrait-preview]").forEach(image => { image.src = String(value ?? ""); });
       this._refreshBoundComponents(); return; }
-    const alias = resolveAliasPath(this.actor, path);
     if (alias.alias && !alias.path) {
       const customData = clone(getCustomAliasData(this.actor));
-      foundry.utils.setProperty(customData, [alias.alias.key, alias.suffix === "exib" ? "exibicao" : alias.suffix].filter(Boolean).join("."), value);
+      const storedRoot = getActorAliasCustomValue(customData, alias.alias);
+      const defaultSuffix = storedRoot && typeof storedRoot === "object" && Object.hasOwn(storedRoot, "value") ? "value" : "";
+      const suffix = alias.suffix === "exib" ? "exibicao" : alias.suffix || defaultSuffix;
+      foundry.utils.setProperty(customData, [alias.alias.key, suffix].filter(Boolean).join("."), value);
       await this.actor.setFlag("nexus", "customData", customData);
       this._refreshBoundComponents();
       return;
@@ -1642,7 +1580,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._captureHistory();
     component.proficiencyLevel = nextLevel;
     await this._writeLayouts(layouts, active);
-    if (component.actionPath) await this._updateSystemValue({ dataset: { systemPath: component.actionPath }, type: "number", value: String(nextLevel) });
+    if (component.actionPath) await this._updateSystemValue({ dataset: { systemPath: component.actionPath }, value: nextLevel });
     else {
       const card = this.element?.querySelector?.(".nexus-component[data-id=\"" + CSS.escape(componentId) + "\"]");
       card?.querySelectorAll("[data-proficiency-level]").forEach(button => { const active = Number(button.dataset.proficiencyLevel) === nextLevel; button.classList.toggle("is-active", active); button.setAttribute("aria-pressed", String(active)); });
@@ -2263,8 +2201,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
       if (!confirmed) return;
     }
     this._captureHistory();
-    layout.components = layout.components.filter(component => !valid.has(component.id));
-    layout.groups = (layout.groups ?? []).map(group => ({ ...group, componentIds: (group.componentIds ?? []).filter(id => !valid.has(id)) })).filter(group => group.componentIds.length >= 2);
+    const remaining = removeComponentsFromGroupHierarchy(layout.groups ?? [], layout.components, valid);
+    layout.components = remaining.components;
+    layout.groups = remaining.groups;
     layout.links = (layout.links ?? []).map(link => ({ ...link, members: (link.members ?? []).filter(id => !valid.has(id)) })).filter(link => link.members.length >= 2);
     await this._writeLayouts(layouts, active);
     this._selectedIds = new Set(); this._selectedGroupId = null; this._componentEditorTargetId = null;
@@ -2273,14 +2212,34 @@ export class NexusActorSheet extends NexusActorSheetBase {
   async _duplicateComponents(ids) {
     const valid = new Set((ids ?? []).filter(Boolean)); if (!valid.size) return;
     const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active]; if (!layout) return;
-    this._captureHistory();
-    const sources = layout.components.filter(c => valid.has(c.id));
     layout.groups ??= [];
-    const idMap = new Map(sources.map(source => [source.id, `cmp-${foundry.utils.randomID(8)}`]));
-    const copies = sources.map(source => ({ ...clone(source), id: idMap.get(source.id), x: clamp(source.x + layout.gridSize, 0, layout.width - source.w), y: clamp(source.y + layout.gridSize, 0, layout.height - source.h), z: Number(source.z) || 0, stackOrder: Math.max(-1, ...layout.components.map(c => Number(c.stackOrder) || 0)) + 1 + sources.indexOf(source) }));
-    const duplicatedGroups = (layout.groups ?? []).filter(g => (g.componentIds ?? []).length >= 2 && (g.componentIds ?? []).every(id => idMap.has(id))).map(g => ({ ...clone(g), id: `grp-${foundry.utils.randomID(8)}`, name: `${g.name ?? "Grupo"} (cópia)`, componentIds: g.componentIds.map(id => idMap.get(id)) }));
-    layout.components.push(...copies); layout.groups.push(...duplicatedGroups);
-    await this._writeLayouts(layouts, active); this._selectedIds = new Set(copies.map(c => c.id)); this._selectedGroupId = duplicatedGroups[0]?.id ?? null; this.render({ force: true });
+    const duplicated = cloneGroupAwareSelection({
+      groups: layout.groups,
+      components: layout.components,
+      selectedComponentIds: valid,
+      createComponentId: () => `cmp-${foundry.utils.randomID(8)}`,
+      createGroupId: () => `grp-${foundry.utils.randomID(8)}`,
+      offsetX: layout.gridSize,
+      offsetY: layout.gridSize,
+      width: layout.width,
+      height: layout.height,
+      rootParentMode: "preserve"
+    });
+    if (!duplicated.components.length) return;
+    this._captureHistory();
+    const firstStackOrder = Math.max(-1, ...layout.components.map(component => Number(component.stackOrder) || 0)) + 1;
+    duplicated.components.forEach((component, index) => {
+      component.stackOrder = firstStackOrder + index;
+      component.z = Number(component.z) || 0;
+    });
+    duplicated.groups.forEach(group => { group.name = `${group.name ?? "Grupo"} (cópia)`; });
+    layout.components.push(...duplicated.components);
+    layout.groups.push(...duplicated.groups);
+    const copiedRoots = duplicated.groups.filter(group => !duplicated.groupIdMap.has(String(group.parentGroupId ?? "")));
+    await this._writeLayouts(layouts, active);
+    this._selectedIds = new Set(duplicated.components.map(component => component.id));
+    this._selectedGroupId = copiedRoots.length === 1 ? copiedRoots[0].id : null;
+    this.render({ force: true });
   }
   async _newLayout() {
     const layouts = await this._readLayouts();
@@ -2545,6 +2504,164 @@ export class NexusActorSheet extends NexusActorSheetBase {
     return true;
   }
 
+  async _toggleGroupCollapsed(groupId) {
+    if (this._mode !== "appearance") return false;
+    const id = String(groupId ?? "");
+    if (!id) return false;
+    const layouts = await this._readLayouts();
+    const active = this._activeLayoutId();
+    const layout = layouts[active];
+    const group = layout?.groups?.find(item => String(item.id) === id);
+    if (!group || group.kind !== "section" || group.showHeader === false) return false;
+    this._captureHistory();
+    group.collapsed = group.collapsed !== true;
+    this._currentLayout = this._normalizeLayout(layout);
+    layouts[active] = this._currentLayout;
+    await this._writeLayouts(layouts, active);
+    this._selectedGroupId = id;
+    this._selectedIds = new Set(buildGroupHierarchy(this._currentLayout.groups, this._currentLayout.components)
+      .descendants.get(id) ?? []);
+    this.render({ force: true });
+    return true;
+  }
+
+
+  _renderGroupMemberList(container, selectedGroup, layout, hierarchy) {
+    if (!container || !selectedGroup) return;
+    container.replaceChildren();
+    const componentsById = new Map((layout?.components ?? []).map(component => [String(component.id), component]));
+    const groupId = String(selectedGroup.id);
+    const createAction = (label, className, attributes = {}, title = "") => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = className;
+      button.textContent = label;
+      if (title) { button.title = title; button.setAttribute("aria-label", title); }
+      for (const [key, value] of Object.entries(attributes)) button.dataset[key] = String(value);
+      return button;
+    };
+    const appendComponent = (componentId, parentId, depth, index, total) => {
+      const component = componentsById.get(String(componentId));
+      if (!component) return;
+      const row = document.createElement("div");
+      row.className = "nexus-group-member-row is-component";
+      row.style.setProperty("--nexus-group-member-depth", String(depth));
+      const label = String(component.customLabel || component.name || component.type || "Componente");
+      const select = createAction(label, "nexus-group-member-select", { groupMemberSelect: "true", groupMemberKind: "component", groupMemberId: componentId });
+      const type = document.createElement("small");
+      type.textContent = String(component.type ?? "");
+      row.append(select, type);
+      const controls = document.createElement("span");
+      controls.className = "nexus-group-member-controls";
+      controls.append(
+        createAction("↑", "nexus-group-member-action", { groupMemberMove: "true", groupMemberKind: "component", groupMemberId: componentId, groupMemberParent: parentId, groupMemberDirection: "up" }, "Mover para cima"),
+        createAction("↓", "nexus-group-member-action", { groupMemberMove: "true", groupMemberKind: "component", groupMemberId: componentId, groupMemberParent: parentId, groupMemberDirection: "down" }, "Mover para baixo"),
+        createAction("×", "nexus-group-member-action is-remove", { groupMemberRemove: "true", groupMemberKind: "component", groupMemberId: componentId, groupMemberParent: parentId }, "Remover do grupo")
+      );
+      controls.children[0].disabled = index <= 0;
+      controls.children[1].disabled = index >= total - 1;
+      row.append(controls);
+      container.append(row);
+    };
+    const appendGroup = (childId, parentId, depth, index, total) => {
+      const child = hierarchy.groupById.get(String(childId));
+      if (!child) return;
+      const row = document.createElement("div");
+      row.className = "nexus-group-member-row is-group";
+      row.style.setProperty("--nexus-group-member-depth", String(depth));
+      const count = hierarchy.descendants.get(String(childId))?.length ?? 0;
+      const select = createAction("▱ " + String(child.name ?? "Grupo"), "nexus-group-member-select", { groupMemberSelect: "true", groupMemberKind: "group", groupMemberId: childId });
+      const meta = document.createElement("small");
+      meta.textContent = String(count) + " itens";
+      row.append(select, meta);
+      const controls = document.createElement("span");
+      controls.className = "nexus-group-member-controls";
+      controls.append(
+        createAction("↑", "nexus-group-member-action", { groupMemberMove: "true", groupMemberKind: "group", groupMemberId: childId, groupMemberParent: parentId, groupMemberDirection: "up" }, "Mover subgrupo para cima"),
+        createAction("↓", "nexus-group-member-action", { groupMemberMove: "true", groupMemberKind: "group", groupMemberId: childId, groupMemberParent: parentId, groupMemberDirection: "down" }, "Mover subgrupo para baixo"),
+        createAction("×", "nexus-group-member-action is-remove", { groupMemberRemove: "true", groupMemberKind: "group", groupMemberId: childId, groupMemberParent: parentId }, "Remover subgrupo deste grupo")
+      );
+      controls.children[0].disabled = index <= 0;
+      controls.children[1].disabled = index >= total - 1;
+      row.append(controls);
+      container.append(row);
+      appendMembers(String(childId), depth + 1);
+    };
+    const appendMembers = (parentId, depth = 0) => {
+      const direct = hierarchy.directComponents.get(String(parentId)) ?? [];
+      direct.forEach((componentId, index) => appendComponent(componentId, parentId, depth, index, direct.length));
+      const children = hierarchy.children.get(String(parentId)) ?? [];
+      children.forEach((childId, index) => appendGroup(childId, parentId, depth, index, children.length));
+    };
+    appendMembers(groupId);
+    if (!container.childElementCount) {
+      const empty = document.createElement("small");
+      empty.className = "nexus-group-member-empty";
+      empty.textContent = "Este grupo ainda não possui membros.";
+      container.append(empty);
+    }
+  }
+
+  async _addSelectedComponentsToGroup(groupId) {
+    const id = String(groupId ?? "");
+    if (!id) return false;
+    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
+    const group = layout?.groups?.find(item => String(item.id) === id);
+    if (!group) return false;
+    const hierarchy = buildGroupHierarchy(layout.groups ?? [], layout.components ?? []);
+    const currentMembers = new Set(hierarchy.descendants.get(id) ?? []);
+    const componentIds = new Set((layout.components ?? []).map(component => String(component.id)));
+    const additions = [...(this._selectedIds ?? [])].map(String).filter(componentId => componentIds.has(componentId) && !currentMembers.has(componentId));
+    if (!additions.length) return false;
+    const moved = await this._setLayerParent(additions, id);
+    if (moved === false) return false;
+    const refreshed = await this._readLayouts(), nextLayout = refreshed[active];
+    const nextHierarchy = buildGroupHierarchy(nextLayout?.groups ?? [], nextLayout?.components ?? []);
+    this._selectedGroupId = id;
+    this._selectedIds = new Set(nextHierarchy.descendants.get(id) ?? []);
+    this.render({ force: true });
+    return true;
+  }
+
+  async _removeGroupMember(groupId, memberKind, memberId) {
+    const parentId = String(groupId ?? ""), id = String(memberId ?? "");
+    if (!parentId || !id || !["component", "group"].includes(memberKind)) return false;
+    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
+    const group = layout?.groups?.find(item => String(item.id) === parentId);
+    if (!group) return false;
+    const hierarchy = buildGroupHierarchy(layout.groups ?? [], layout.components ?? []);
+    const isMember = memberKind === "component"
+      ? hierarchy.componentOwner.get(id) === parentId
+      : hierarchy.parentById.get(id) === parentId;
+    if (!isMember) return false;
+    const destination = hierarchy.parentById.get(parentId) ?? "";
+    const moved = await this._setLayerParent([id], destination);
+    if (moved === false) return false;
+    const refreshed = await this._readLayouts(), nextLayout = refreshed[active];
+    const nextHierarchy = buildGroupHierarchy(nextLayout?.groups ?? [], nextLayout?.components ?? []);
+    this._selectedGroupId = nextHierarchy.groupById.has(parentId) ? parentId : null;
+    this._selectedIds = new Set(nextHierarchy.descendants.get(parentId) ?? []);
+    this.render({ force: true });
+    return true;
+  }
+
+  async _moveGroupMember(groupId, memberKind, memberId, direction) {
+    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
+    if (!layout) return false;
+    const nextGroups = reorderGroupMember(layout.groups ?? [], layout.components ?? [], groupId, memberKind, memberId, direction);
+    if (!nextGroups) return false;
+    this._captureHistory();
+    layout.groups = nextGroups;
+    this._currentLayout = this._normalizeLayout(layout);
+    layouts[active] = this._currentLayout;
+    await this._writeLayouts(layouts, active);
+    const hierarchy = buildGroupHierarchy(this._currentLayout.groups, this._currentLayout.components);
+    this._selectedGroupId = String(groupId);
+    this._selectedIds = new Set(hierarchy.descendants.get(String(groupId)) ?? []);
+    this.render({ force: true });
+    return true;
+  }
+
   async _groupSelection(html) {
     const selectedIds = new Set(this._selectedIds ?? []);
     if (selectedIds.size < 2) return;
@@ -2628,7 +2745,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       while (cursor && !seen.has(cursor)) { if (cursor === groupId) return true; seen.add(cursor); cursor = hierarchy.parentById.get(cursor) ?? ""; }
       return false;
     });
-    const savedGroups = subtree.map(item => {
+    const savedGroups = shiftGroupLayoutOrigins(subtree, -left, -top).map(item => {
       const copy = clone(item);
       const isRoot = String(item.id) === groupId;
       copy.parentGroupId = isRoot ? "" : String(item.parentGroupId ?? "");
@@ -2640,8 +2757,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const { id, definition, ...data } = clone(item);
       return { ...data, sourceId:id, x:item.x-left, y:item.y-top };
     });
-    const rootSettings = clone(group);
+    const rootSettings = shiftGroupLayoutOrigins([group], -left, -top)[0];
     for (const key of ["id","name","parentGroupId","componentIds","x","y","w","h","z","stackOrder"]) delete rootSettings[key];
+    rootSettings._layoutOriginRelative = true;
     const saved = clone(readNexusLibraryCollection(game.user, "groups").entries);
     saved.push({ id:`libgrp-${foundry.utils.randomID(8)}`, name, groupSettings:rootSettings, components:savedComponents, groups:savedGroups });
     await writeNexusLibraryCollection(game.user, "groups", saved.slice(-100));
@@ -3034,6 +3152,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
       componentIds.set(item.sourceId, id);
       if (item.id) componentIds.set(String(item.id), id);
     }
+    const groupSettings = clone(composition.groupSettings ?? {});
+    const layoutOriginsAreRelative = groupSettings._layoutOriginRelative === true;
+    delete groupSettings._layoutOriginRelative;
     const sourceGroups = Array.isArray(composition.groups) && composition.groups.length
       ? clone(composition.groups)
       : [{
@@ -3041,7 +3162,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
           name: composition.name,
           parentGroupId: "",
           componentIds: sourceComponents.map(item => item.sourceId),
-          ...(clone(composition.groupSettings ?? {}))
+          ...groupSettings
         }];
     if (!sourceGroups.length) return false;
 
@@ -3101,6 +3222,13 @@ export class NexusActorSheet extends NexusActorSheetBase {
       copy.id = groupIds.get(oldId);
       copy.parentGroupId = source.parentGroupId ? groupIds.get(String(source.parentGroupId)) ?? "" : "";
       copy.componentIds = (source.componentIds ?? []).map(id => componentIds.get(String(id))).filter(Boolean);
+      if (layoutOriginsAreRelative && copy.layoutOrigin && typeof copy.layoutOrigin === "object") {
+        copy.layoutOrigin = {
+          ...copy.layoutOrigin,
+          x: clamp(origin.x + (Number(copy.layoutOrigin.x) || 0), 0, layout.width),
+          y: clamp(origin.y + (Number(copy.layoutOrigin.y) || 0), 0, layout.height)
+        };
+      }
       const isRoot = oldId === String(sourceGroups.find(group => !group.parentGroupId)?.id);
       if (isRoot) {
         copy.name = String(overrides.name ?? composition.name ?? copy.name ?? "Grupo").trim().slice(0, 48) || "Grupo";
@@ -3204,9 +3332,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const layouts = this.actor.getFlag("nexus", "layouts") ?? {};
     const active = this._activeLayoutId();
     this._undoStack ??= []; this._redoStack ??= [];
-    this._undoStack.push({layouts:clone(layouts),active});
+    const entry = { layouts: clone(layouts), active };
+    this._undoStack.push(entry);
     if (this._undoStack.length > 80) this._undoStack.shift();
     this._redoStack.length = 0;
+    return entry;
   }
   async _restoreHistory(stack, other) {
     if (!stack?.length) return;
@@ -3289,7 +3419,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
       ? (placement === "inside" ? String(targetGroup.id) : hierarchy.parentById.get(String(targetGroup.id)) ?? "")
       : (hierarchy.componentOwner.get(String(targetComponent.id)) ?? "");
     if (sourceGroup) {
-      if (placement === "inside" && !validateGroupParent(layout.groups, sourceGroup.id, targetParentId)) return;
+      if (!validateGroupParent(layout.groups, sourceGroup.id, targetParentId)) {
+        ui.notifications?.warn?.("Esse destino criaria um ciclo na hierarquia.");
+        return;
+      }
       if (sourceGroup.id === targetParentId) return;
       this._captureHistory();
       sourceGroup.parentGroupId = targetParentId || "";
@@ -3342,9 +3475,12 @@ export class NexusActorSheet extends NexusActorSheetBase {
       return false;
     }
     if (movingGroups.some(group => group.id === destinationId)) return false;
+    const groupsToMove = movingGroups.filter(group => (hierarchy.parentById.get(String(group.id)) ?? "") !== destinationId);
+    const componentsToMove = movingComponents.filter(id => (hierarchy.componentOwner.get(String(id)) ?? "") !== destinationId);
+    if (!groupsToMove.length && !componentsToMove.length) return false;
     this._captureHistory();
-    for (const group of movingGroups) group.parentGroupId = destinationId;
-    for (const componentId of movingComponents) {
+    for (const group of groupsToMove) group.parentGroupId = destinationId;
+    for (const componentId of componentsToMove) {
       for (const group of layout.groups) group.componentIds = (group.componentIds ?? []).filter(id => String(id) !== componentId);
       if (destination) destination.componentIds = [...new Set([...(destination.componentIds ?? []), componentId])];
     }
@@ -3352,8 +3488,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
     layout.groups = layout.groups.filter(group => (next.descendants.get(String(group.id)) ?? []).length > 0);
     await this._writeLayouts(layouts, active);
     this._currentLayout = layout;
-    this._selectedGroupId = movingGroups.length === 1 ? movingGroups[0].id : null;
-    this._selectedIds = new Set(movingComponents);
+    this._selectedGroupId = groupsToMove.length === 1 ? groupsToMove[0].id : null;
+    this._selectedIds = new Set(componentsToMove);
     this.render({ force: true });
     return true;
   }
@@ -3536,19 +3672,25 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const groupInspector=inspector.querySelector("[data-group-inspector]");
       if(groupInspector){groupInspector.hidden=!selectedGroup;if(selectedGroup){for(const [key,value] of [["name",selectedGroup.name??"Grupo"],["backgroundColor",selectedGroup.backgroundColor??"#273443"],["borderColor",selectedGroup.borderColor??"#52647b"],["borderRadius",selectedGroup.borderRadius??8]]){const field=groupInspector.querySelector(`[data-group-setting="${key}"]`);if(field)field.value=value;}const parentSelect=groupInspector.querySelector("[data-group-parent]");if(parentSelect){const options=[["","Sem grupo superior"]];for(const candidate of groups){if(candidate.id===selectedGroup.id||!validateGroupParent(groups,selectedGroup.id,candidate.id))continue;const depth=(id)=>{let value=0,cursor=hierarchy.parentById.get(String(id))??"";while(cursor&&value<20){value++;cursor=hierarchy.parentById.get(cursor)??"";}return value;};options.push([String(candidate.id),`${"— ".repeat(depth(candidate.id))}${candidate.name??"Grupo"}`]);}parentSelect.replaceChildren(...options.map(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;return option;}));parentSelect.value=String(selectedGroup.parentGroupId??"");}}}
       if(groupInspector&&selectedGroup){
-        const values={kind:selectedGroup.kind??"container",layoutMode:selectedGroup.layoutMode??"free",gap:selectedGroup.gap??8,padding:selectedGroup.padding??8,columns:selectedGroup.columns??2,align:selectedGroup.align??"start",showHeader:selectedGroup.showHeader??selectedGroup.kind==="section",title:selectedGroup.title??selectedGroup.name??"Grupo"};
+        const values={kind:selectedGroup.kind??"container",layoutMode:["horizontal","vertical"].includes(selectedGroup.layoutMode)?"stack":selectedGroup.layoutMode??"free",stackDirection:selectedGroup.layoutMode==="vertical"?"vertical":"horizontal",gap:selectedGroup.gap??8,padding:selectedGroup.padding??8,columns:selectedGroup.columns??2,align:selectedGroup.align??"start",borderWidth:selectedGroup.borderWidth??1,showHeader:selectedGroup.showHeader??selectedGroup.kind==="section",collapsed:selectedGroup.collapsed===true,title:selectedGroup.title??selectedGroup.name??"Grupo"};
         for(const [key,value] of Object.entries(values)){const field=groupInspector.querySelector('[data-group-setting="'+key+'"]');if(field){if(field.type==="checkbox")field.checked=!!value;else field.value=value;}}
         const mode=values.layoutMode,kind=values.kind;
         groupInspector.querySelectorAll("[data-group-setting-field]").forEach(field=>{
           const key=field.dataset.groupSettingField;
-          field.hidden=(key==="gap"&&!["horizontal","vertical","grid"].includes(mode))
+          field.hidden=(key==="gap"&&!["stack","grid"].includes(mode))
+            ||(key==="stackDirection"&&mode!=="stack")
             ||(key==="columns"&&mode!=="grid")
             ||(key==="align"&&mode==="free")
-            ||(key==="padding"&&kind==="folder");
+            ||(key==="padding"&&kind==="folder")
+            ||(key==="collapsed"&&(kind!=="section"||!values.showHeader));
         });
         groupInspector.querySelector('[data-group-setting-block="section"]')?.toggleAttribute("hidden",kind!=="section");
         const memberCount=groupInspector.querySelector("[data-group-member-count]");
         if(memberCount){const count=hierarchy.descendants.get(String(selectedGroup.id))?.length??0;const childCount=hierarchy.children.get(String(selectedGroup.id))?.length??0;memberCount.textContent=`${count} componentes · ${childCount} subgrupos`;}
+        const memberList=groupInspector.querySelector("[data-group-member-list]");
+        if(memberList)this._renderGroupMemberList(memberList,selectedGroup,this._currentLayout??{},hierarchy);
+        const addSelectionButton=groupInspector.querySelector("[data-group-add-selection]");
+        if(addSelectionButton){const currentMembers=new Set(hierarchy.descendants.get(String(selectedGroup.id))??[]);addSelectionButton.disabled=![...(this._selectedIds??[])].some(id=>(this._currentLayout?.components??[]).some(component=>String(component.id)===String(id))&&!currentMembers.has(String(id)));}
       }
       const tabNav=inspector.querySelector("[data-inspector-tabs]"); if(tabNav)tabNav.hidden=!!selectedGroup;
       const layoutSection=inspector.querySelector("[data-inspector-layout]"); if(layoutSection)layoutSection.hidden=!!selectedGroup;
@@ -3578,8 +3720,14 @@ export class NexusActorSheet extends NexusActorSheetBase {
         if (propertyValueRow && propertyValueInput) {
           const aliasInfo = resolveAliasPath(this.actor, String(one.dataPath ?? COMPONENTS[one.type]?.path ?? ""));
           const storedAliasSuffix = aliasInfo.suffix === "exib" ? "exibicao" : aliasInfo.suffix;
+          const storedAliasRoot = effectivePath.alias
+            ? getPath(getCustomAliasData(this.actor), effectivePath.alias.key)
+            : undefined;
+          const defaultAliasSuffix = storedAliasRoot && typeof storedAliasRoot === "object" && Object.hasOwn(storedAliasRoot, "value")
+            ? "value"
+            : "";
           const storedAliasPath = effectivePath.alias && !aliasInfo.path
-            ? [effectivePath.alias.key, storedAliasSuffix || (["attribute", "resource"].includes(effectivePath.alias.type) ? "value" : "")].filter(Boolean).join(".")
+            ? [effectivePath.alias.key, storedAliasSuffix || defaultAliasSuffix].filter(Boolean).join(".")
             : "";
           const sourcePropertyPath = effectivePath.virtual ? effectivePath.sourcePath : (storedAliasPath || effectivePath.path);
           const rawBoundValue = storedAliasPath
@@ -3727,6 +3875,7 @@ if (!hasPath) propertyValueInput.value = "";
     const panelSizes = { style: [400, 600], component: [400, 600], layers: [400, 600], library: [900, 600], aliases: [400, 600], settings: [400, 600], behavior: [900, 600] };
     this._openAppearancePanels ??= new Set();
     this._nexusPanelWindows ??= new Map();
+    this._nexusPanelOpenPromises ??= new Map();
 
     const portal = document.createElement("div");
     portal.className = "nexus-floating-ui";
@@ -3750,6 +3899,7 @@ if (!hasPath) propertyValueInput.value = "";
         <button type="button" class="nexus-floating-add" data-floating-new-layout title="Adicionar página" aria-label="Adicionar página">＋</button>
       </div>`;
     document.body.appendChild(portal);
+    this._nexusFloatingPortal = portal;
 
     const panels = new Map();
     for (const key of panelKeys) {
@@ -3909,15 +4059,23 @@ if (!hasPath) propertyValueInput.value = "";
 
     const openPanel = async (key, { focus = true } = {}) => {
       const panel = panels.get(key);
-      if (!panel) return;
+      if (!panel) return null;
       const current = this._nexusPanelWindows.get(key);
+      const pendingOpen = this._nexusPanelOpenPromises.get(key);
       if (current) {
         current.setPanel(panel);
+        if (pendingOpen) await pendingOpen;
+        if (this._nexusPanelWindows.get(key) !== current) return null;
         if (current.rendered && focus) {
           focusPanelWindow(current);
           syncRailFocus(false);
         }
-        return;
+        return current;
+      }
+      // Aguarda uma geração anterior terminar antes de criar outra janela com a mesma chave.
+      if (pendingOpen) {
+        await pendingOpen;
+        return openPanel(key, { focus });
       }
       const [baseWidth, baseHeight] = panelSizes[key] ?? [420, 560];
       const width = Math.min(baseWidth, window.innerWidth - 32);
@@ -3930,25 +4088,36 @@ if (!hasPath) propertyValueInput.value = "";
       });
       this._nexusPanelWindows.set(key, instance);
       this._openAppearancePanels.add(key);
-      instance.render({ force: true }).then(() => {
+      let opening;
+      opening = instance.render({ force: true }).then(() => {
         if (this._nexusPanelWindows.get(key) !== instance) {
           instance.close();
-          return;
+          return null;
         }
         if (floatingGeneration !== this._nexusFloatingGeneration || !portal.isConnected) {
-          // A newer sheet render now owns this still-open panel; preserve it.
+          // Uma renderização mais recente da ficha assumiu o portal; a janela continua válida.
           applyScopedTheme(instance.element, this._currentLayout ?? DEFAULT_LAYOUT, { colors: true, windowTokens: true });
-          return;
+          return instance;
         }
         applyScopedTheme(instance.element, this._currentLayout ?? DEFAULT_LAYOUT, { colors: true, windowTokens: true });
         // A janela só passa a existir agora: reaplica a seleção atual para que o painel nunca abra vazio.
         if (["component", "behavior", "layers"].includes(key)) this._setSelection($(this.element), [...(this._selectedIds ?? [])]);
-        focusPanelWindow(instance);
-        syncRailFocus(false);
+        if (focus) {
+          focusPanelWindow(instance);
+          syncRailFocus(false);
+        }
+        return instance;
       }).catch(error => {
         console.error(`NEXUS | Falha ao abrir janela ${key}`, error);
         this._onPanelWindowClosed(key, instance);
+        return null;
+      }).finally(() => {
+        if (this._nexusPanelOpenPromises.get(key) === opening) {
+          this._nexusPanelOpenPromises.delete(key);
+        }
       });
+      this._nexusPanelOpenPromises.set(key, opening);
+      return opening;
     };
 
     const requestPanel = async key => {
@@ -4023,6 +4192,7 @@ if (!hasPath) propertyValueInput.value = "";
         for (const instance of this._nexusPanelWindows.values()) instance.close();
         this._nexusPanelWindows.clear();
       }
+      if (this._nexusFloatingPortal === portal) this._nexusFloatingPortal = null;
       portal.remove();
     };
 
@@ -4057,7 +4227,14 @@ if (!hasPath) propertyValueInput.value = "";
     }
   }
 
+  async _preClose(options) {
+    // Invalidate pending render continuations before ApplicationV2 tears down the DOM.
+    this._renderLifecycle.invalidate();
+    await super._preClose(options);
+  }
+
   _onClose(options) {
+    this._renderLifecycle.invalidate();
     this._nexusRefreshGeneration = (this._nexusRefreshGeneration ?? 0) + 1;
     this._nexusRefreshScheduled = false;
     this._nexusCanvasEditorGeneration = (this._nexusCanvasEditorGeneration ?? 0) + 1;
@@ -4067,6 +4244,8 @@ if (!hasPath) propertyValueInput.value = "";
     this._nexusInspectorKeyCleanup?.();
     this._nexusMediaObserver?.disconnect(); this._nexusMediaObserver = null; this._queueNexusMediaSource = null;
     this._refreshRichExpressions = null;
+    this._nexusPropertyUnsubscribe?.();
+    this._nexusPropertyUnsubscribe = null;
     if (this._nexusActorUpdateHookId) Hooks.off("updateActor", this._nexusActorUpdateHookId);
     if (this._nexusDesignHookId) Hooks.off("nexusDesignApplied", this._nexusDesignHookId);
     this._nexusDesignHookId = null;
@@ -4081,6 +4260,7 @@ if (!hasPath) propertyValueInput.value = "";
     this._openFloatingPanel = null;
     for (const instance of this._nexusPanelWindows?.values?.() ?? []) instance.close();
     this._nexusPanelWindows?.clear?.();
+    this._nexusPanelOpenPromises?.clear?.();
     return super._onClose(options);
   }
 

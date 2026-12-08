@@ -11,9 +11,15 @@ Complementar as validações estáticas e unitárias do CI com testes funcionais
 3. **Testes funcionais locais:** cenários executados em uma instalação real do Foundry, com roteiro manual reproduzível e evidências registradas. Não dependem de Playwright.
 4. **Validação manual:** inspeção visual, responsividade, usabilidade e cenários que exigem julgamento humano.
 
-## Executar o Testing Bridge
+## Preparar homologação da candidata 1.0.0.185
 
-Consulte [tools/foundry-testing/README.md](../tools/foundry-testing/README.md).
+Para testar a branch de recuperação sem Playwright, use o [roteiro de homologação manual no Foundry VTT](FOUNDRY_TEST_HANDOFF_185.md). O CI gera um ZIP de teste como artefato da execução do workflow **Validate NEXUS**; instale-o somente em uma cópia descartável do sistema e teste em um mundo descartável.
+
+O artefato contém o pacote instalável, não é uma release e não altera o manifesto estável. Confirme sempre `game.system.version` no Foundry antes de começar.
+
+## Testing Bridge automatizado opcional
+
+O repositório também mantém o harness local em [tools/foundry-testing](../tools/foundry-testing/README.md). Ele usa Playwright; **não faz parte do caminho manual descrito acima e não será executado nesta homologação**.
 
 O harness exige um mundo descartável, sessão GM e o ID exato do mundo por meio de `FOUNDRY_TEST_WORLD_ID`. A sessão é armazenada localmente em uma pasta ignorada pelo Git. O arquivo de estado de sessão pode permitir reutilizar o login e não deve ser compartilhado.
 
@@ -189,3 +195,64 @@ Executar em Foundry VTT 14 build 360, com a janela em tamanho normal e reduzido.
 - Abrir um Custom Card vazio e outro preenchido: confirmar o placeholder somente em modo de edição, rótulo opcional e conteúdo.
 - Conferir que somente o painel flutuante esquerdo perdeu blur/fundo glass; o painel direito deve permanecer inalterado.
 - Repetir a validação com zoom/escala do Canvas e com diferentes tamanhos de layout.
+
+
+## Recuperação da ficha 1.0.0.185 — homologação de grupos e Canvas
+
+**Estado:** CI automatizado aprovado; execução funcional no Foundry VTT 14.360 ainda pendente. Executar somente em um mundo descartável com sessão GM. Não usar a campanha principal.
+
+### Preparação
+- [ ] Instalar a branch candidata em uma cópia de teste do Foundry VTT 14.360.
+- [ ] Registrar a versão NEXUS carregada e confirmar que o mundo é descartável.
+- [ ] Criar um Actor temporário do tipo `player-character` e abrir sua ficha.
+- [ ] Registrar os dados iniciais de `flags.nexus.layouts` para comparação; não usar Actors reais.
+
+### Hierarquia e reparentamento
+- [ ] Criar um grupo raiz, um subgrupo e um segundo nível de subgrupo, cada um com componentes diretos.
+- [ ] Reparentar o subgrupo para outro grupo válido; confirmar que os componentes permanecem e a hierarquia é preservada após fechar/reabrir a ficha.
+- [ ] Tentar definir o grupo raiz como filho de seu subgrupo ou neto; a operação deve ser recusada sem alterar os dados.
+- [ ] Repetir a tentativa por todos os controles de reparentamento disponíveis: Inspector e comando de destino da lista de camadas.
+- [ ] Mover um componente para outro grupo e removê-lo do grupo; confirmar que ele não é excluído.
+- [ ] Remover o último componente de uma subárvore; somente os grupos que realmente ficarem sem descendentes devem desaparecer.
+- [ ] Reordenar membros diretos e subgrupos; confirmar que a ordem persiste após reabrir.
+
+### Composição e geometria
+- [ ] Alternar entre Livre, Pilha horizontal, Pilha vertical e Grade; confirmar que dimensões dos componentes não são escaladas.
+- [ ] Mover um grupo-pai que contenha subgrupos em layout automático; desativar o layout do pai e confirmar que os subgrupos não retornam à posição anterior.
+- [ ] Reaplicar o mesmo layout várias vezes; as posições não devem deslocar progressivamente.
+- [ ] Recolher e expandir uma Seção; confirmar que apenas a apresentação muda e que os dados dos descendentes permanecem.
+- [ ] Testar foco por teclado e ativação do controle de recolhimento.
+- [ ] Confirmar que o modo de jogo não exibe controles ou contornos exclusivos de edição.
+
+### Duplicação, cópia, colagem e exclusão
+- [ ] Duplicar uma seleção que contenha grupo e subgrupos completos; todos os IDs devem ser novos e as relações internas preservadas.
+- [ ] Duplicar apenas parte dos membros; não deve ser criada uma cópia incompleta do grupo original.
+- [ ] Copiar e colar uma subárvore; a raiz colada não deve manter referência ao grupo externo de origem.
+- [ ] Excluir um componente de grupo com vários membros; o grupo deve continuar existindo.
+- [ ] Excluir o último descendente; a subárvore vazia deve ser removida sem afetar grupos vizinhos.
+- [ ] Usar Desfazer/Refazer após cada operação e comparar a hierarquia e as posições.
+
+### Biblioteca e persistência
+- [ ] Salvar um grupo aninhado na Biblioteca pessoal e confirmar que a hierarquia completa foi incluída.
+- [ ] Fechar a ficha, reabri-la e inserir a composição em outro layout.
+- [ ] Confirmar que todos os IDs foram regenerados e referências internas remapeadas.
+- [ ] Confirmar que `layoutOrigin` relativo mantém a geometria ao inserir em uma posição diferente.
+- [ ] Inserir uma composição antiga sem `_layoutOriginRelative`; suas coordenadas devem continuar sendo interpretadas pelo comportamento legado.
+- [ ] Repetir salvar → fechar → reabrir → inserir e confirmar que não há duplicação ou perda de configuração.
+
+### Gestos e ciclo de vida
+- [ ] Arrastar e redimensionar componentes; confirmar uma única gravação/histórico por gesto.
+- [ ] Cancelar um gesto com Escape/perda de captura quando aplicável; confirmar rollback integral.
+- [ ] Fechar a ficha durante um gesto e reabri-la; nenhum movimento parcial deve ser persistido.
+- [ ] Abrir duas fichas do mesmo Actor ou de Actors diferentes; confirmar que seleção, painéis e gravações não vazam entre instâncias.
+- [ ] Repetir abertura/fechamento de painéis e confirmar ausência de duplicação, listeners repetidos ou foco preso.
+
+### Critérios de aprovação
+- [ ] Nenhum ciclo ou referência órfã é criado.
+- [ ] IDs e dados do Actor permanecem íntegros.
+- [ ] Todas as operações persistem após reabrir a ficha.
+- [ ] Nenhum erro novo no console atribuído ao NEXUS.
+- [ ] Registrar Foundry/NEXUS, resultado por item e evidências de falha.
+- [ ] Remover o Actor temporário e demais dados de teste.
+
+**Bloqueio:** não retirar o Draft nem declarar a recuperação homologada antes de concluir os casos aplicáveis e revisar os dados persistidos.
