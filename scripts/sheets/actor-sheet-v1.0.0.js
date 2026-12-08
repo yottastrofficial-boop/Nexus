@@ -2660,7 +2660,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       return { ...data, sourceId:id, x:item.x-left, y:item.y-top };
     });
     const rootSettings = clone(group);
-    for (const key of ["id","name","parentGroupId","componentIds","x","y","w","h","z","stackOrder"]) delete rootSettings[key];
+    for (const key of ["id","name","parentGroupId","componentIds","x","y","w","h","z","stackOrder","layoutOrigin"]) delete rootSettings[key];
     const saved = clone(readNexusLibraryCollection(game.user, "groups").entries);
     saved.push({ id:`libgrp-${foundry.utils.randomID(8)}`, name, groupSettings:rootSettings, components:savedComponents, groups:savedGroups });
     await writeNexusLibraryCollection(game.user, "groups", saved.slice(-100));
@@ -3063,6 +3063,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
           ...(clone(composition.groupSettings ?? {}))
         }];
     if (!sourceGroups.length) return false;
+    for (const group of sourceGroups) delete group.layoutOrigin;
 
     const groupIds = new Map(sourceGroups.map(group => [String(group.id), `grp-${foundry.utils.randomID(8)}`]));
     const remapReferences = value => {
