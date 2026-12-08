@@ -3692,6 +3692,7 @@ if (!hasPath) propertyValueInput.value = "";
         <button type="button" class="nexus-floating-add" data-floating-new-layout title="Adicionar página" aria-label="Adicionar página">＋</button>
       </div>`;
     document.body.appendChild(portal);
+    this._nexusFloatingPortal = portal;
 
     const panels = new Map();
     for (const key of panelKeys) {
@@ -3984,6 +3985,7 @@ if (!hasPath) propertyValueInput.value = "";
         for (const instance of this._nexusPanelWindows.values()) instance.close();
         this._nexusPanelWindows.clear();
       }
+      if (this._nexusFloatingPortal === portal) this._nexusFloatingPortal = null;
       portal.remove();
     };
 

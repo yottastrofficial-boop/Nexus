@@ -2489,3 +2489,12 @@ assert.ok(propertyValueListeners.includes("}).catch(() => {});"), "O evento de i
 // O ciclo de abertura dos painéis é serializado por ficha e por chave.
 const panelLifecycleTests = await read("tests/sheet-panel-opening-lifecycle.test.mjs");
 assert.ok(panelLifecycleTests.includes("solicitações repetidas aguardam a mesma renderização"), "A abertura concorrente dos painéis deve ter contrato de regressão");
+
+
+// O Canvas deve reconhecer os painéis ApplicationV2 reparentados fora do DOM da ficha.
+const panelContext = await read("scripts/sheets/sheet-panel-context.js");
+const panelContextTests = await read("tests/sheet-panel-context.test.mjs");
+assert.ok(canvasInteractions.includes("hasOpenSheetEditorPanel") && canvasInteractions.includes("isTargetInsideSheetFloatingUI"), "Atalhos e foco do Canvas devem consultar o estado real dos painéis flutuantes");
+assert.ok(sheet.includes("this._nexusFloatingPortal = portal"), "A ficha deve expor a raiz flutuante para os controladores de interação");
+assert.ok(panelContext.includes("EDITOR_PANEL_KEYS") && panelContext.includes("instance?.element?.contains?.(target)"), "O contexto dos painéis deve ser resolvido pela instância proprietária");
+assert.ok(panelContextTests.includes("floating portal and panel windows"), "A fronteira entre Canvas, portal e janelas deve possuir teste de regressão");
