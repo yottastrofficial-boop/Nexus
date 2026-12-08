@@ -490,6 +490,10 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       canvas.focus({ preventScroll: true });
       sheet._nexusCanvasKeyboardFocus = true;
       const p=point(event), component=event.target.closest(".nexus-component"), surface=event.target.closest(".nexus-group-surface"), mod=event.ctrlKey||event.metaKey||event.shiftKey;
+      const groupSelectionBefore = {
+        id: sheet._selectedGroupId ?? null,
+        ids: new Set(sheet._selectedGroupIds ?? [])
+      };
       // O quadro do grupo usa as mesmas bordas e cantos dos cards. Como os
       // componentes ficam acima da superfície, consultamos a geometria do grupo
       // mesmo quando o evento de ponteiro chega pelo próprio componente.
@@ -541,7 +545,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }
       if(component?.classList.contains("is-locked")) return;
       if (!component && !mod) { sheet._selectedGroupId = null; sheet._selectedGroupIds = new Set(); }
-      if(!component){gesture={type:"marquee",start:p,additive:mod,original:new Set(sheet._selectedIds)};markGestureActive();selectionBox.hidden=true;Object.assign(selectionBox.style,{left:`${p.x}px`,top:`${p.y}px`,width:"0px",height:"0px"});canvas.setPointerCapture(event.pointerId);event.preventDefault();return;}
+      if(!component){gesture={type:"marquee",start:p,additive:mod,original:new Set(sheet._selectedIds),originalGroupId:groupSelectionBefore.id,originalGroupIds:groupSelectionBefore.ids};markGestureActive();selectionBox.hidden=true;Object.assign(selectionBox.style,{left:`${p.x}px`,top:`${p.y}px`,width:"0px",height:"0px"});canvas.setPointerCapture(event.pointerId);event.preventDefault();return;}
       const id=component.dataset.id; let edge=edgeAt(component,event);
       if (sheet._openAppearancePanels?.has("component")) {
         requestAnimationFrame(() => {
@@ -764,7 +768,12 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         }
         restoreGroupGeometryState(cancelled.groupGeometryStart);
         restoreGestureHistoryCheckpoint(cancelled.historyCheckpoint);
-        if(cancelled.type==="marquee") selectionBox.hidden=true;
+        if(cancelled.type==="marquee"){
+          selectionBox.hidden=true;
+          sheet._selectedGroupId=cancelled.originalGroupId ?? null;
+          sheet._selectedGroupIds=new Set(cancelled.originalGroupIds ?? []);
+          setSelection([...cancelled.original]);
+        }
       }
       gesture=null;
       sheet._suppressComponentClickUntil=0;
