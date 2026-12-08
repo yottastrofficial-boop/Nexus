@@ -8,7 +8,8 @@ import {
   resolveGroupBounds,
   translateGroupBounds,
   translateGroupGeometry,
-  getGroupCopyOffset
+  getGroupCopyOffset,
+  clampGroupMoveDelta
 } from "../scripts/core/group-geometry.js";
 import { buildGroupHierarchy } from "../scripts/core/group-hierarchy.js";
 
@@ -134,5 +135,17 @@ test("composition duplication uses one bounded offset near Canvas edges", () => 
   assert.deepEqual(
     getGroupCopyOffset({x:20,y:20,w:160,h:100},{width:800,height:800},20),
     {x:20,y:20}
+  );
+});
+
+
+test("group movement keeps the entire expanded frame inside the Canvas", () => {
+  assert.deepEqual(
+    clampGroupMoveDelta(50, -80, {x:700,y:100,w:100,h:100}, {width:800,height:800}),
+    {x:0,y:-80}
+  );
+  assert.deepEqual(
+    clampGroupMoveDelta(-200, 200, {x:100,y:100,w:100,h:100}, {width:800,height:800}),
+    {x:-100,y:200}
   );
 });
