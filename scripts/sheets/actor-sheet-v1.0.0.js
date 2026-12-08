@@ -3444,7 +3444,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         const ownerId = hierarchy.componentOwner.get(String(component.id)) ?? "";
         return !getEffectiveGroupState(hierarchy, ownerId).hidden;
       });
-      const minZ = Math.min(...allMembers.map(component => Number(component.z) || 0));
+      const minZ = allMembers.reduce((minimum, component) => Math.min(minimum, Number(component.z) || 0), Infinity);
       const bounds = getGroupSurfaceBounds(group, visibleMembers, layout);
       if (bounds) Object.assign(group, { z:minZ, ...bounds });
       if (group.layoutMode && group.layoutMode !== "free") {
