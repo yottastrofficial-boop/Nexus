@@ -29,6 +29,11 @@ const expanded = getGroupSurfaceBounds({ surfaceInsets: insets }, [
 ]);
 assert.deepEqual(expanded, { x: 34, y: 20, w: 160, h: 70 });
 assert.deepEqual(getGroupSurfaceInsets(contentBounds, expanded), insets);
+assert.deepEqual(
+  getGroupSurfaceBounds({ surfaceInsets: { top: 999, right: 999, bottom: 999, left: 999 } }, [{ x: 10, y: 10, w: 50, h: 50 }], { width: 100, height: 100 }),
+  { x: 0, y: 0, w: 100, h: 100 },
+  "persisted expansion must be clamped to the Canvas"
+);
 
 const resizedGroup = { id: "g", surfaceInsets: { top: 8, right: 8, bottom: 8, left: 8 } };
 assert.deepEqual(
