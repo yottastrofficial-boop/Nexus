@@ -196,8 +196,8 @@ export function getGroupDescendantComponentIds(groupId, hierarchy) {
 
 export function validateGroupParent(groups = [], groupId, parentGroupId = "") {
   const id = String(groupId ?? ""), parent = String(parentGroupId ?? "");
-  if (!id || id === parent) return false;
   const map = new Map((groups ?? []).map(group => [String(group.id), group]));
+  if (!id || id === parent || !map.has(id)) return false;
   if (parent && !map.has(parent)) return false;
   let cursor = parent, visited = new Set();
   while (cursor) {
