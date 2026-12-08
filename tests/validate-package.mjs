@@ -1901,7 +1901,10 @@ assert.match(template, /<small data-component-property-name/, "O nome da proprie
 assert.doesNotMatch(canvasGroupRendering, /nexus-group-handle|data-group-handle/, "Grupos não devem renderizar alças ou cabeçalhos que consumam espaço");
 assert.doesNotMatch(canvasInteractions, /data-group-handle/, "A seleção de grupos não deve depender de alças visuais");
 assert.match(canvasGroupRendering, /buildGroupHierarchy/, "As superfícies devem respeitar a hierarquia de grupos");
-assert.match(canvasInteractions, /hierarchy\.descendants/, "Movimentar um grupo deve incluir todos os descendentes");
+assert.match(canvasInteractions, /membersByGroupId = result\.membersByGroupId/,
+  "O controlador deve receber do renderer compartilhado os membros completos de cada grupo.");
+assert.match(canvasGroupRendering, /hierarchy\.descendants\.get\(String\(group\.id\)\)/,
+  "Movimentar um grupo deve incluir todos os descendentes calculados pela hierarquia canônica.");
 
 assert.match(canvasPlayInteractions, /focusin/);
 assert.match(canvasPlayInteractions, /getTriggeredActions\(component,name,context\)/, "A execução deve consultar os gatilhos atuais e aplicar filtros de deduplicação");
