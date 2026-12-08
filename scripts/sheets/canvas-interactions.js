@@ -134,7 +134,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     listen(canvas,"nexus:selectionchange", scheduleConnectedCorners);
     const syncGroupBounds = (updateCorners = true) => {
       for (const g of (sheet._activeGroups ?? [])) {
-        const members = (membersByGroupId.get(String(g.id)) ?? []).filter(element => !element.hidden);
+        const members = (membersByGroupId.get(String(g.id)) ?? []).filter(element => !element.hidden && !element.classList.contains("is-layer-hidden"));
         if (!members.length) continue;
         const bounds = getGroupSurfaceBounds(g, members.map(rectOf), layoutData());
         if (!bounds) continue;
@@ -358,7 +358,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }
       const groupMembers = membersByGroupId.get(String(group.id)) ?? [];
       if (group.locked || groupMembers.some(element => element.classList.contains("is-locked"))) return false;
-      const starts = groupMembers.map(el => ({ el, ...rectOf(el) }));
+      const visibleMembers = groupMembers.filter(element => !element.hidden && !element.classList.contains("is-layer-hidden"));
+      const starts = visibleMembers.map(el => ({ el, ...rectOf(el) }));
       const contentBounds = getCanvasContentBounds(starts);
       const groupStart = getGroupSurfaceBounds(group, starts, layoutData());
       if (!contentBounds || !groupStart) return false;
@@ -381,7 +382,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       setSelection(groupMembers.map(element => element.dataset.id));
       const starts = groupMembers.map(el => ({ el, ...rectOf(el) }));
       if (!starts.length) return false;
-      const bounds = getGroupSurfaceBounds(group, starts, layoutData());
+      const visibleStarts = starts.filter(item => !item.el.hidden && !item.el.classList.contains("is-layer-hidden"));
+      const bounds = getGroupSurfaceBounds(group, visibleStarts.length ? visibleStarts : starts, layoutData());
       if (!bounds) return false;
       gesture = { type: "group-move", start: p, starts, group, groupStart: bounds };
       markGestureActive();
