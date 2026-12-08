@@ -34,8 +34,16 @@ const latestReorder = {
     { id: "b", name: "B", x: 10 }
   ]
 };
-const latestOrderWins = mergeLayoutSnapshots(base, base, latestReorder);
+const desiredContentChange = {
+  groups: [
+    { id: "a", name: "A editado", x: 0 },
+    { id: "b", name: "B", x: 10 },
+    { id: "c", name: "C", x: 20 }
+  ]
+};
+const latestOrderWins = mergeLayoutSnapshots(base, desiredContentChange, latestReorder);
 assert.deepEqual(latestOrderWins.groups.map(group => group.id), ["c", "a", "b"], "latest concurrent order must survive when the submitted edit did not reorder");
+assert.equal(latestOrderWins.groups.find(group => group.id === "a").name, "A editado");
 
 const bothReordered = mergeLayoutSnapshots(base, desiredReorder, latestReorder);
 assert.deepEqual(bothReordered.groups.map(group => group.id), ["b", "a", "c"], "the submitted order wins when both writers reorder the same collection");
