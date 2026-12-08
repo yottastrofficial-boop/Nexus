@@ -200,7 +200,7 @@ export function getGroupTreeSnapshot(groupId, groups = [], components = []) {
 
     snapshots.set(id, {
       ...Object.fromEntries(Object.entries(current).filter(([key]) =>
-        !["id", "parentGroupId", "componentIds", "x", "y", "w", "h", "z", "stackOrder"].includes(key)
+        !["id", "parentGroupId", "componentIds", "x", "y", "w", "h", "z", "stackOrder", "layoutOrigin"].includes(key)
       )),
       componentIds: componentSnapshots,
       groups: childIds.map(childId => snapshots.get(childId)).filter(Boolean)
