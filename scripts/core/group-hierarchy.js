@@ -209,3 +209,20 @@ export function getGroupTreeSnapshot(groupId, groups = [], components = []) {
 
   return snapshots.get(rootId) ?? null;
 }
+
+
+/** Resolve visibility and lock state through the complete group ancestry. */
+export function getEffectiveGroupState(hierarchy, groupId) {
+  const state = { hidden: false, locked: false, groupId: String(groupId ?? "") };
+  let cursor = state.groupId;
+  const visited = new Set();
+  while (cursor && !visited.has(cursor)) {
+    visited.add(cursor);
+    const group = hierarchy?.groupById?.get(cursor);
+    if (!group) break;
+    state.hidden ||= group.hidden === true;
+    state.locked ||= group.locked === true;
+    cursor = hierarchy?.parentById?.get(cursor) ?? "";
+  }
+  return state;
+}

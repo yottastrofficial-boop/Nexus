@@ -10160,3 +10160,37 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 .nexus-chat-resource-card [data-nexus-resource-description][hidden] {
   display: none;
 }
+
+
+/* Group surface resize hit areas: discreet, pixel-precise and editor-only. */
+.nexus-group-resize-handle {
+  position:absolute !important;
+  z-index:2147483005 !important;
+  display:block !important;
+  margin:0 !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:3px !important;
+  background:transparent !important;
+  opacity:0 !important;
+  pointer-events:auto !important;
+  touch-action:none !important;
+  transition:none !important;
+}
+.nexus-group-resize-handle[hidden] {
+  display:none !important;
+  pointer-events:none !important;
+}
+.nexus-group-resize-handle:hover {
+  opacity:1 !important;
+  background:color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 14%,transparent) !important;
+  outline:1px solid color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 55%,transparent) !important;
+}
+.nexus-group-resize-handle[data-direction="n"],
+.nexus-group-resize-handle[data-direction="s"] { cursor:ns-resize !important; }
+.nexus-group-resize-handle[data-direction="e"],
+.nexus-group-resize-handle[data-direction="w"] { cursor:ew-resize !important; }
+.nexus-group-resize-handle[data-direction="ne"],
+.nexus-group-resize-handle[data-direction="sw"] { cursor:nesw-resize !important; }
+.nexus-group-resize-handle[data-direction="nw"],
+.nexus-group-resize-handle[data-direction="se"] { cursor:nwse-resize !important; }

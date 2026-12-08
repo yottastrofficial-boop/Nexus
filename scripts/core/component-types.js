@@ -8,6 +8,17 @@ export function normalizeNexusComponentDimension(value, fallback = NEXUS_COMPONE
 }
 
 /**
+ * Component geometry is stored in whole CSS pixels. The placement grid must
+ * never quantize a component's width or height during save/load normalization.
+ */
+export function normalizeNexusComponentPixelDimension(value, fallback = 100) {
+  const numeric = Number(value);
+  const safeValue = Number.isFinite(numeric) && numeric > 0 ? numeric : Number(fallback);
+  const base = Number.isFinite(safeValue) && safeValue > 0 ? safeValue : 100;
+  return Math.max(1, Math.round(base));
+}
+
+/**
  * Canonical component type definitions shared by the sheet adapter and
  * Library transfer validation. Keep this registry data-only.
  */
