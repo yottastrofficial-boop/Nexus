@@ -68,10 +68,14 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           .filter(element => !excluded.has(element.dataset.id) && !element.hidden)
           .map(element => rectsById.get(element.dataset.id)).filter(Boolean);
         if (!members.length) continue;
-        const x = Number.isFinite(group.x) ? group.x : Math.min(...members.map(rect => rect.x));
-        const y = Number.isFinite(group.y) ? group.y : Math.min(...members.map(rect => rect.y));
-        const right = Math.max(Number.isFinite(group.w) ? x + group.w : 0, ...members.map(rect => rect.x + rect.w));
-        const bottom = Math.max(Number.isFinite(group.h) ? y + group.h : 0, ...members.map(rect => rect.y + rect.h));
+        const memberBounds = getCanvasContentBounds(members);
+        if (!memberBounds) continue;
+        const x = Math.min(Number.isFinite(group.x) ? group.x : memberBounds.x, memberBounds.x);
+        const y = Math.min(Number.isFinite(group.y) ? group.y : memberBounds.y, memberBounds.y);
+        const groupRight = Number.isFinite(group.x) && Number.isFinite(group.w) ? group.x + group.w : memberBounds.x + memberBounds.w;
+        const groupBottom = Number.isFinite(group.y) && Number.isFinite(group.h) ? group.y + group.h : memberBounds.y + memberBounds.h;
+        const right = Math.max(groupRight, memberBounds.x + memberBounds.w);
+        const bottom = Math.max(groupBottom, memberBounds.y + memberBounds.h);
         out.push({ x, y, w: right - x, h: bottom - y });
       }
       return out;
@@ -663,12 +667,10 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       keyboardMoveFrame = 0;
       if (!keyboardMoveElements.length || !keyboardMovePending) return;
       keyboardMovePending = false;
-      const minX = Math.min(...keyboardMoveStarts.map(item => item.x));
-      const minY = Math.min(...keyboardMoveStarts.map(item => item.y));
-      const maxX = Math.max(...keyboardMoveStarts.map(item => item.x + item.w));
-      const maxY = Math.max(...keyboardMoveStarts.map(item => item.y + item.h));
-      const dx = clamp(keyboardMoveDeltaX, -minX, keyboardMoveLayout.width - maxX);
-      const dy = clamp(keyboardMoveDeltaY, -minY, keyboardMoveLayout.height - maxY);
+      const bounds = getCanvasContentBounds(keyboardMoveStarts);
+      if (!bounds) return;
+      const dx = clamp(keyboardMoveDeltaX, -bounds.x, keyboardMoveLayout.width - (bounds.x + bounds.w));
+      const dy = clamp(keyboardMoveDeltaY, -bounds.y, keyboardMoveLayout.height - (bounds.y + bounds.h));
       for (const item of keyboardMoveStarts) {
         item.el.style.left = `${item.x + dx}px`;
         item.el.style.top = `${item.y + dy}px`;
