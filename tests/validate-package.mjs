@@ -1849,7 +1849,7 @@ for(const corner of ["tr","br","bl"]) assert.equal(cornerOnlyB.classList.contain
 
 assert.ok(sheet.includes("new foundry.data.operators.ForcedDeletion()"),"A migração das perícias deve usar o operador de remoção do Foundry V14");
 assert.ok(![".-=proficient",".-=proficiency",".-=opposed","skills.-="].some(token=>sheet.includes(token)),"A migração das perícias não deve usar mais a sintaxe legada -= do Foundry");
-assert.ok(canvasInteractions.includes("await saveAfterGesture(touchedIds);sheet._refreshBoundComponents?.();"),"O fim do redimensionamento deve reavaliar as representações por regra");
+assert.match(canvasInteractions, /await saveAfterGesture\(touchedIds\);\s*sheet\._refreshBoundComponents\?\.\(\);/, "O fim do redimensionamento deve reavaliar as representações por regra");
 assert.ok(canvasCorners.includes('node.classList.add("is-compact")'),"O cálculo geométrico deve classificar cards compactos, inclusive os agrupados");
 assert.ok(css.includes(".nexus-component.is-compact .nexus-component-content {\n  padding: 2px !important;"),"Cards com menos de 100px em qualquer dimensão devem limitar o padding a 2px");
 assert.equal(compactOnly.classList.contains("is-compact"),true,"Cards com largura inferior a 100px devem receber o modo compacto");
