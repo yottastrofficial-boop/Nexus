@@ -35,7 +35,7 @@ assert.deepEqual(
   setGroupSurfaceBounds(resizedGroup, contentBounds, { x: 20, y: 10, w: 190, h: 90 }),
   { top: 20, right: 30, bottom: 10, left: 20 }
 );
-assert.deepEqual(resizedGroup.surfaceInsets, { top: 20, right: 30, bottom: 20, left: 20 });
+assert.deepEqual(resizedGroup.surfaceInsets, { top: 20, right: 30, bottom: 10, left: 20 });
 
 const constrained = constrainGroupSurfaceBounds(
   contentBounds,
