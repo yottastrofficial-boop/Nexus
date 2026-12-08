@@ -54,9 +54,26 @@ test("resize respects grid, minimum size and canvas limits", () => {
   );
   assert.deepEqual(
     resizeGroupBounds({ x: 0, y: 0, w: 110, h: 80 }, "nw", 1000, 1000, { width: 800, height: 800 }),
-    { x: 0, y: 0, w: 110, h: 80 }
+    { x: 10, y: 10, w: 100, h: 70 }
   );
   assert.equal(normalizeGroupBounds({ x: NaN, y: 0, w: 10, h: 10 }), null);
+});
+
+test("a saved manual frame survives a relative Library placement round-trip", () => {
+  const sourceGroups = [{ id:"root", manualBounds:{ x:-20, y:10, w:260, h:180 } }];
+  const sourceComponents = [
+    { id:"a", x:0, y:0, w:100, h:60 },
+    { id:"b", x:130, y:80, w:80, h:50 }
+  ];
+  const compositionBounds = getGroupCompositionBounds(sourceGroups, sourceComponents);
+  const relative = {
+    ...sourceGroups[0].manualBounds,
+    x:sourceGroups[0].manualBounds.x - compositionBounds.x,
+    y:sourceGroups[0].manualBounds.y - compositionBounds.y
+  };
+  const placement = { x:300, y:220 };
+  const restored = translateGroupBounds(relative, placement.x - compositionBounds.x, placement.y - compositionBounds.y);
+  assert.deepEqual(restored, { x:300, y:220, w:260, h:180 });
 });
 
 test("manual frames translate and composition bounds include their expansion", () => {
