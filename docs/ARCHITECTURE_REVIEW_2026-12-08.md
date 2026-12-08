@@ -49,7 +49,7 @@ Não houve alteração direta em `main`. Não foi utilizado Playwright. Nenhuma 
 - Os limites são restringidos à área lógica do Canvas.
 - O movimento considera também membros ocultos para não deslocá-los para fora do Canvas; os limites visuais continuam baseados apenas nos descendentes visíveis.
 - O salvamento de Pilha/Grade calcula a origem a partir dos membros reais, corrigindo uma referência a coordenadas inexistentes que podia interromper a persistência.
-- A Biblioteca preserva `surfaceInsets` ao criar snapshots de grupos.
+- A Biblioteca preserva `surfaceInsets` ao criar snapshots de grupos, mas descarta `layoutOrigin`, que é uma coordenada absoluta do Canvas; ao inserir a composição, a origem automática é recalculada na nova posição.
 - Reordenar grupos move a subárvore inteira sem separar descendentes e valida ciclos em qualquer direção.
 - A mesclagem concorrente de layouts preserva reordenações e posições de novas entradas sem descartar alterações simultâneas em propriedades de outros itens.
 - Cálculos de limites e camadas passaram a usar reduções iterativas em vez de espalhar coleções grandes como argumentos de `Math.min/Math.max`.
