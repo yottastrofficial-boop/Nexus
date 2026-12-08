@@ -1,6 +1,8 @@
 # NEXUS RPG
 
-**Versão 1.0.0.209 (estabilização dos grupos do Canvas):** corrige a persistência das molduras manuais, o respeito aos bloqueios herdados de subgrupos, a finalização de interações que não iniciam gestos e a seleção de grupos sem divisórias individuais entre componentes. CI aprovada (118/118 testes e 110/110 scripts), pacote publicado e manifesto sincronizado. A validação visual/funcional manual ainda deve ser feita no Foundry VTT 14.360.
+**Versão 1.0.0.210 — candidato de validação do Canvas (não publicado):** inclui isolamento de interações, cancelamento seguro de gestos, superfície compartilhada dos grupos, preservação de vínculos em cópias e testes adicionais de histórico/undo/redo. O ZIP candidato é gerado pela CI e deve ser instalado manualmente em ambiente descartável. Não é uma Release estável.
+
+**Última versão estável publicada:** 1.0.0.209. A validação visual/funcional do candidato ainda depende dos testes no Foundry VTT 14.360.
 
 **Compatibilidade declarada:** Foundry VTT 14, build 360.
 
