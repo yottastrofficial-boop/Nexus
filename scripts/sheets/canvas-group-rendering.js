@@ -104,6 +104,7 @@ export function renderCanvasGroups(sheet, root) {
     if (surface.parentElement !== canvas) canvas.append(surface);
     surfaces.set(String(group.id), surface);
   }
+  for (const [id, surface] of existingSurfaces) if (!surfaces.has(id)) surface.remove();
   sheet._groupSurfaces = surfaces;
   updateCanvasConnectedCorners(canvas);
   observeCanvasConnectedCorners(canvas);
