@@ -469,6 +469,17 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       event.preventDefault();
       return true;
     };
+    const findGroupSurfaceAtEdge = (component, event) => {
+      let groupId = String(component?.dataset.groupId ?? "");
+      const visited = new Set();
+      while (groupId && !visited.has(groupId)) {
+        visited.add(groupId);
+        const candidate = groupSurfacesById.get(groupId);
+        if (candidate && edgeAt(candidate,event)) return candidate;
+        groupId = sheet._groupHierarchy?.parentById?.get(groupId) ?? "";
+      }
+      return null;
+    };
     const beginGroupResize = (group, direction, p, event) => {
       if (!group || group.locked) return false;
       let ancestorId = sheet._groupHierarchy?.parentById?.get(String(group.id)) ?? "";
@@ -506,8 +517,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       // O quadro do grupo usa as mesmas bordas e cantos dos cards. Como os
       // componentes ficam acima da superfície, consultamos a geometria do grupo
       // mesmo quando o evento de ponteiro chega pelo próprio componente.
-      const componentGroupId = String(component?.dataset.groupId ?? "");
-      const resizeSurface = surface ?? (componentGroupId ? groupSurfacesById.get(componentGroupId) : null);
+      const resizeSurface = surface ?? findGroupSurfaceAtEdge(component,event);
       const resizeGroup = resizeSurface ? groupsById.get(String(resizeSurface.dataset.groupId)) : null;
       const groupEdge = resizeSurface ? edgeAt(resizeSurface,event) : null;
       if (resizeGroup && groupEdge) {
@@ -601,8 +611,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           lastCursorTarget = target;
           if(target){
             const componentTarget = target.classList.contains("nexus-component") ? target : null;
-            const groupSurface = componentTarget?.dataset.groupId
-              ? groupSurfacesById.get(String(componentTarget.dataset.groupId))
+            const groupSurface = componentTarget
+              ? findGroupSurfaceAtEdge(componentTarget,event)
               : (target.classList.contains("nexus-group-surface") ? target : null);
             const groupEdge = groupSurface ? edgeAt(groupSurface,event) : null;
             const componentEdge = componentTarget ? edgeAt(componentTarget,event) : null;
