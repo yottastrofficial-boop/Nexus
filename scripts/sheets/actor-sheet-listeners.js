@@ -572,7 +572,13 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       }).catch(error => console.error("NEXUS | Não foi possível salvar o valor do recurso.", error));
     };
     $(document).on(`focusin${inspectorNamespace}`, "[data-config-current-value], [data-config-max-value]", event => {
-      resourceValueHistoryCaptured.delete(event.currentTarget);
+      const input = event.currentTarget;
+      resourceValueHistoryCaptured.delete(input);
+      const rawValue = String(input.value ?? "").trim();
+      if (rawValue === "" || Number.isFinite(Number(rawValue))) {
+        const value = rawValue === "" ? 0 : Number(rawValue);
+        savedResourceValues.set(input, `${input.hasAttribute("data-config-current-value") ? "current" : "max"}:${value}`);
+      }
     });
     $(document).on(`input${inspectorNamespace} change${inspectorNamespace}`, "[data-config-current-value], [data-config-max-value]", event => {
       void persistResourceValue(event.currentTarget);
