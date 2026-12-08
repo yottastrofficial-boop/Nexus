@@ -1,10 +1,10 @@
 # NEXUS RPG
 
-Versão 1.0.0.212 — build de teste para validação da ficha Canvas, grupos, composição e persistência no Foundry VTT 14.360.
+Versão 1.0.0.213 — build de teste para validação das correções de Canvas, grupos, seleção, redimensionamento e temas no Foundry VTT 14.360.
 
-**Versão do pacote:** 1.0.0.212. **Versão estável anterior:** 1.0.0.211. Esta build integra a atualização da ficha e do Canvas para uma rodada de testes funcionais no Foundry.
+**Versão do pacote:** 1.0.0.213. **Versão estável anterior:** 1.0.0.212. Esta build incorpora a revisão estrutural do Canvas e prepara uma nova rodada de testes funcionais no Foundry.
 
-A validação automatizada do pacote foi aprovada. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente e é o objetivo desta build.
+A validação automatizada da versão candidata está em execução. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente e é o objetivo desta build.
 
 **Compatibilidade-alvo:** Foundry VTT 14, build 360.
 
