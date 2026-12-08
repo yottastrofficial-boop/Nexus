@@ -19,7 +19,7 @@ import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
-import { buildGroupHierarchy, getGroupDescendantComponentIds, getGroupsFullyContainedInSelection, pruneEmptyGroups, validateGroupParent } from "../core/group-hierarchy.js";
+import { buildGroupHierarchy, getEffectiveGroupState, getGroupDescendantComponentIds, getGroupsFullyContainedInSelection, pruneEmptyGroups, validateGroupParent } from "../core/group-hierarchy.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { clearAncestorGroupSurfaceInsets, clearGroupAndAncestorSurfaceInsets, clearGroupSurfaceInsetsForComponents, getGroupSurfaceBounds, normalizeGroupSurfaceInsets } from "../core/group-geometry.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
@@ -735,20 +735,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const groupStateCache = new Map();
     const effectiveGroupState = component => {
       const ownerId = hierarchy.componentOwner.get(String(component.id)) ?? "";
-      if (groupStateCache.has(ownerId)) return groupStateCache.get(ownerId);
-      let cursor = ownerId, hidden = false, locked = false;
-      const visited = new Set();
-      while (cursor && !visited.has(cursor)) {
-        visited.add(cursor);
-        const group = hierarchy.groupById.get(cursor);
-        if (!group) break;
-        hidden ||= !!group.hidden;
-        locked ||= !!group.locked;
-        cursor = hierarchy.parentById.get(cursor) ?? "";
-      }
-      const state = { hidden, locked, groupId: ownerId };
-      groupStateCache.set(ownerId, state);
-      return state;
+      if (!groupStateCache.has(ownerId)) groupStateCache.set(ownerId, getEffectiveGroupState(hierarchy, ownerId));
+      return groupStateCache.get(ownerId);
     };
     const skillGroupRows = components.some(component => COMPONENTS[component.type]?.variant === "skill-group")
       ? getNexusSkillRows(this.actor)
