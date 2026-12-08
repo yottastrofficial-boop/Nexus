@@ -97,6 +97,11 @@ assert.match(designSystem, /\[role="button"\]\.is-selected[\s\S]*?:not\(\.nexus-
   "The generic selected-control fill must not recolor Canvas cards that use role=button.");
 assert.match(designSystem, /\.nexus-component:not\(\.is-group-member\):not\(:has\(\.nexus-token-subcanvas\)\)/,
   "Theme category styling must preserve token subcanvas cards as a visual exception.");
+assert.match(legacyStyles, /\.nexus-component\.is-group-member\[style\*="--nexus-component-bg"\]/,
+  "Group members must retain explicitly configured individual backgrounds.");
+assert.match(legacyStyles, /\.nexus-component\.is-group-member\.is-selected[\s\S]*?border:1px solid color-mix/,
+  "A selected group member must highlight its real border instead of relying on an external outline.");
+
 
 assert.match(designSystem, /\.nexus-component:not\(\.is-group-member\)[\s\S]*?background:var\(--nexus-component-bg,var\(--nexus-component-containers-background/,
   "regular Canvas cards must consume the active theme's container category while preserving explicit card overrides.");
