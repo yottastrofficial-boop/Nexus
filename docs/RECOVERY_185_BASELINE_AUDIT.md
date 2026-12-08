@@ -770,4 +770,78 @@ Não foram alterados:
 - a seleção e a organização de camadas;
 - o modelo de molduras manuais das PRs posteriores.
 
-O CI foi executado com sucesso no commit `1c836ce25c88dcd3804ae9c42e69b7972e64b4d3`, compartilhado pela branch de recuperação e pela branch espelho usada para disparar o evento `push`: 103/103 arquivos passaram na verificação de sintaxe e 104/104 arquivos de teste passaram. Isso inclui os dois testes adicionados nesta etapa. A homologação de interação real ainda depende do Foundry VTT 14.360.
+O CI mais recente foi executado com sucesso no commit `72747f78faa53b0535711c5f20bb0beaae97ca44`, pela branch espelho `refactor/recovery-185-ci-sections-hardened`, que aponta para o mesmo commit e árvore da branch de recuperação. Resultado: 104/104 arquivos passaram na verificação de sintaxe e 107/107 arquivos de teste passaram. A homologação visual e funcional ainda depende do Foundry VTT 14.360.
+
+
+## 13. Integridade das operações de grupo
+
+**Estado:** implementado e aprovado pelo CI; homologação visual/funcional pendente.
+
+### 13.1 Exclusão
+
+A exclusão agora remove apenas componentes e grupos que realmente ficaram sem descendentes. Grupos com um único membro direto ou cuja composição depende de subgrupos continuam existindo. Grupos vazios são removidos.
+
+### 13.2 Duplicação, cópia e colagem
+
+Foi criado `scripts/core/group-operations.js` para centralizar operações conscientes da hierarquia.
+
+- A duplicação gera novos IDs para componentes e grupos.
+- A hierarquia interna é reconstruída com os novos IDs.
+- Subgrupos completos são preservados, inclusive quando não possuem membros diretos.
+- Uma seleção parcial não produz uma cópia de grupo incompleta.
+- A duplicação mantém o grupo copiado como irmão do grupo de origem quando o pai não faz parte da seleção.
+- A cópia para a área de transferência desacopla a raiz do contexto externo; a colagem cria novas identidades e preserva apenas as relações internas.
+- `layoutOrigin` acompanha o deslocamento aplicado à cópia, evitando retorno à posição antiga.
+
+### 13.3 Reparentamento e normalização
+
+- Mover um elemento para o mesmo pai não cria histórico nem gravação sem alteração.
+- `normalizeGroupHierarchy` persiste as relações canônicas derivadas da hierarquia.
+- Ciclos, pais inexistentes e propriedade direta duplicada de componentes são corrigidos durante a normalização da ficha.
+- As operações continuam utilizando `parentGroupId` e `componentIds`; nenhum formato de armazenamento paralelo foi introduzido.
+
+### 13.4 Cobertura
+
+`tests/group-operations.test.mjs` cobre exclusão, subgrupos, cópia, duplicação, mapeamento de IDs, deslocamento de origens e normalização de hierarquias inválidas.
+
+## 14. Biblioteca e origens relativas de composição
+
+**Estado:** implementado e aprovado pelo CI; compatibilidade visual com entradas antigas ainda exige homologação no Foundry.
+
+Ao salvar um grupo, suas origens de layout são convertidas para coordenadas relativas ao início da composição. O marcador `groupSettings._layoutOriginRelative` identifica entradas novas. Ao inserir a composição, as origens são traduzidas para o ponto de inserção no Canvas e limitadas às dimensões do layout.
+
+A conversão foi aplicada aos dois caminhos de salvamento:
+- salvar diretamente pelo Inspector;
+- arrastar uma composição do Canvas para a Biblioteca.
+
+O marcador é preservado pelo fluxo de pacote/compartilhamento. Entradas antigas sem o marcador mantêm o tratamento anterior, evitando reinterpretar coordenadas históricas como relativas.
+
+Testes: `tests/library-sheet-drag-transfer.test.mjs`, `tests/library-sheet-save.test.mjs` e `tests/group-operations.test.mjs`.
+
+## 15. Seções recolhíveis
+
+**Estado:** implementado e aprovado pelo CI; interação real pendente de homologação.
+
+- O estado `collapsed` é válido apenas para grupos do tipo `section` com cabeçalho visível.
+- O controle de recolhimento é um botão acessível no cabeçalho e só aparece no modo de edição.
+- Recolher oculta visualmente os componentes descendentes e as superfícies dos subgrupos, sem apagar, desagrupar ou modificar os componentes.
+- Expandir restaura a apresentação a partir dos mesmos dados persistidos.
+- O Inspector permite alterar o estado; ocultar o cabeçalho ou mudar o tipo da seção desativa o recolhimento.
+- O cabeçalho e a superfície consideram o espaço reservado ao título e ao preenchimento.
+
+A cobertura de `tests/canvas-group-collapse.test.mjs` verifica grupos aninhados, componentes descendentes, estado expandido e restrições do tipo de grupo.
+
+## 16. Cobertura dos modos de organização
+
+`tests/group-composition-layouts.test.mjs` verifica:
+- modo livre sem reposicionamento;
+- pilha horizontal e vertical;
+- alinhamento transversal;
+- grade em ordem de leitura e última linha parcial;
+- preservação das dimensões dos componentes;
+- cabeçalho de seção e sua altura;
+- idempotência ao aplicar o mesmo layout novamente.
+
+O CI do commit `72747f78faa53b0535711c5f20bb0beaae97ca44` aprovou 104/104 arquivos de sintaxe e 107/107 arquivos de teste.
+
+**Pendência global:** os testes automatizados não substituem a homologação no Foundry VTT 14.360. Ainda precisam ser exercitados visualmente: recolhimento/expansão de seções, foco e teclado no botão, seleção de subgrupos, movimentação após colagem, persistência após reabrir a ficha e compatibilidade de grupos salvos antes da nova marcação de origem relativa.
