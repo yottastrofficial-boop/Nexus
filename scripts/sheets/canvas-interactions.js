@@ -136,9 +136,10 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         const surface = groupSurfacesById.get(String(group.id));
         if (surface) {
           Object.assign(surface.style,{left:`${bounds.x}px`,top:`${bounds.y}px`,width:`${bounds.w}px`,height:`${bounds.h}px`});
-          surface.style.setProperty("--nexus-group-bg",group.backgroundColor??sheet._currentLayout?.cardColor??"#273443");
-          surface.style.setProperty("--nexus-group-border",group.borderColor??"#52647b");
-          surface.style.setProperty("--nexus-group-radius",`${clamp(Number(group.borderRadius??8),0,32)}px`);
+          surface.style.setProperty("--nexus-group-bg",group.backgroundColor??"var(--nexus-component-containers-background,var(--nexus-panel-card,#273443))");
+          surface.style.setProperty("--nexus-group-border",group.borderColor??"var(--nexus-component-containers-border,var(--nexus-panel-border,#52647b))");
+          const groupRadius = Number(group.borderRadius);
+          surface.style.setProperty("--nexus-group-radius",Number.isFinite(groupRadius)?`${clamp(groupRadius,0,32)}px`:"var(--nexus-component-containers-radius,var(--nexus-radius-panel,8px))");
         }
       }
       if (updateCorners) scheduleConnectedCorners();
