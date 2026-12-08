@@ -2273,10 +2273,16 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     this._captureHistory();
     layout.components = layout.components.filter(component => !valid.has(component.id));
-    const remainingGroups = (layout.groups ?? []).map(group => ({
-      ...group,
-      componentIds: (group.componentIds ?? []).filter(id => !valid.has(id))
-    }));
+    const previousHierarchy = buildGroupHierarchy(layout.groups ?? [], layout.components ?? []);
+    const remainingGroups = (layout.groups ?? []).map(group => {
+      const copy = {
+        ...group,
+        componentIds: (group.componentIds ?? []).filter(id => !valid.has(id))
+      };
+      const descendants = previousHierarchy.descendants.get(String(group.id)) ?? [];
+      if (descendants.some(id => valid.has(String(id)))) delete copy.manualBounds;
+      return copy;
+    });
     // Keep one-member groups and containers that still own nested groups.
     layout.groups = pruneEmptyGroups(remainingGroups, layout.components);
     layout.links = (layout.links ?? []).map(link => ({ ...link, members: (link.members ?? []).filter(id => !valid.has(id)) })).filter(link => link.members.length >= 2);
@@ -2306,6 +2312,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       id: groupIdMap.get(String(group.id)),
       parentGroupId: groupIdMap.get(String(group.parentGroupId ?? "")) ?? "",
       name: `${group.name ?? "Grupo"} (cópia)`,
+      ...(group.manualBounds ? { manualBounds: translateGroupBounds(group.manualBounds, layout.gridSize, layout.gridSize) } : {}),
       componentIds: (group.componentIds ?? [])
         .filter(id => idMap.has(String(id)))
         .map(id => idMap.get(String(id)))
