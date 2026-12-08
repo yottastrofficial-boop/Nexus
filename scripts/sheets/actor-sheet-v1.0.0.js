@@ -21,7 +21,7 @@ import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./ac
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, getEffectiveGroupState, getGroupDescendantComponentIds, getGroupsFullyContainedInSelection, pruneEmptyGroups, validateGroupParent } from "../core/group-hierarchy.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
-import { clearAncestorGroupSurfaceInsets, clearGroupAndAncestorSurfaceInsets, clearGroupSurfaceInsetsForComponents, getGroupSurfaceBounds, normalizeGroupSurfaceInsets } from "../core/group-geometry.js";
+import { clearAncestorGroupSurfaceInsets, clearGroupAndAncestorSurfaceInsets, clearGroupSurfaceInsetsForComponents, getGroupLayoutOrigin, getGroupSurfaceBounds, normalizeGroupSurfaceInsets } from "../core/group-geometry.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
 import { mergeLayoutSnapshots } from "../core/layout-merge.js";
@@ -3420,17 +3420,21 @@ export class NexusActorSheet extends NexusActorSheetBase {
     layout.groups = layout.groups.filter(group => (hierarchy.descendants.get(String(group.id)) ?? []).length > 0);
     hierarchy = buildGroupHierarchy(layout.groups, layout.components);
     for (const group of layout.groups) {
-      const members = (hierarchy.descendants.get(String(group.id)) ?? []).map(id => componentsById.get(id)).filter(Boolean);
-      if (!members.length) continue;
-      const minZ = Math.min(...members.map(component => Number(component.z) || 0));
-      const bounds = getGroupSurfaceBounds(group, members, layout);
-      if (!bounds) continue;
-      Object.assign(group, { z:minZ, ...bounds });
+      const allMembers = (hierarchy.descendants.get(String(group.id)) ?? [])
+        .map(id => componentsById.get(id))
+        .filter(Boolean);
+      if (!allMembers.length) continue;
+      const visibleMembers = allMembers.filter(component => {
+        if (component.hidden) return false;
+        const ownerId = hierarchy.componentOwner.get(String(component.id)) ?? "";
+        return !getEffectiveGroupState(hierarchy, ownerId).hidden;
+      });
+      const minZ = Math.min(...allMembers.map(component => Number(component.z) || 0));
+      const bounds = getGroupSurfaceBounds(group, visibleMembers, layout);
+      if (bounds) Object.assign(group, { z:minZ, ...bounds });
       if (group.layoutMode && group.layoutMode !== "free") {
-        group.layoutOrigin = {
-          x: minX - (Number(group.padding) || 0),
-          y: minY - (Number(group.padding) || 0) - (group.showHeader === true ? 28 : 0)
-        };
+        const origin = getGroupLayoutOrigin(allMembers, group);
+        if (origin) group.layoutOrigin = origin;
       }
     }
 
