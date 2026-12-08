@@ -2611,7 +2611,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       while (parentId) {
         const parent = hierarchy.groupById.get(parentId);
         const parentIds = hierarchy.descendants.get(parentId) ?? [];
-        if (parent && parentIds.length && parentIds.every(id => selectedIds.has(id))) return false;
+        if (parent && explicitlySelectedGroupIds.has(parentId) && parentIds.length && parentIds.every(id => selectedIds.has(id))) return false;
         parentId = hierarchy.parentById.get(parentId) ?? "";
       }
       return true;
@@ -2627,7 +2627,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const parentCandidates = [
       ...selectedGroups.map(group => hierarchy.parentById.get(String(group.id)) ?? ""),
       ...directIds.map(id => hierarchy.componentOwner.get(String(id)) ?? "")
-    ].filter(Boolean);
+    ];
     const commonParent = parentCandidates.length && parentCandidates.every(id => id === parentCandidates[0]) ? parentCandidates[0] : "";
     this._captureHistory();
     const clearAncestorFrames = groupId => {
