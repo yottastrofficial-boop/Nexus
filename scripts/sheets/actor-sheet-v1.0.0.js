@@ -2608,6 +2608,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
     ].filter(Boolean);
     const commonParent = parentCandidates.length && parentCandidates.every(id => id === parentCandidates[0]) ? parentCandidates[0] : "";
     this._captureHistory();
+    for (const childGroup of selectedGroups) clearAncestorGroupSurfaceInsets(layout.groups, childGroup.id);
+    if (directIds.length) clearGroupSurfaceInsetsForComponents(layout.groups, layout.components, directIds);
+    if (commonParent) clearGroupAndAncestorSurfaceInsets(layout.groups, commonParent);
     const id = `grp-${foundry.utils.randomID(8)}`;
     for (const childGroup of selectedGroups) childGroup.parentGroupId = id;
     for (const componentId of directIds) {
@@ -3165,7 +3168,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (!selectedGroups.length) return;
     this._captureHistory();
     const removed = new Set(selectedGroups.map(group => String(group.id)));
+    const releasedComponentIds = selectedGroups.flatMap(group => hierarchy.directComponents.get(String(group.id)) ?? []);
+    if (releasedComponentIds.length) clearGroupSurfaceInsetsForComponents(layout.groups ?? [], layout.components ?? [], releasedComponentIds);
     for (const group of selectedGroups) {
+      clearAncestorGroupSurfaceInsets(layout.groups ?? [], group.id);
       let destinationId = hierarchy.parentById.get(String(group.id)) ?? "";
       const visited = new Set();
       while (destinationId && removed.has(destinationId) && !visited.has(destinationId)) {
@@ -3174,6 +3180,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       }
       const directIds = hierarchy.directComponents.get(String(group.id)) ?? [];
       if (destinationId) {
+        clearGroupAndAncestorSurfaceInsets(layout.groups ?? [], destinationId);
         const destination = hierarchy.groupById.get(destinationId);
         if (destination) destination.componentIds = [...new Set([...(destination.componentIds ?? []), ...directIds])];
       }
