@@ -19,7 +19,7 @@ import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
-import { buildGroupHierarchy, getGroupDescendantComponentIds, getGroupsFullyContainedInSelection, validateGroupParent } from "../core/group-hierarchy.js";
+import { buildGroupHierarchy, getGroupDescendantComponentIds, getGroupsFullyContainedInSelection, pruneEmptyGroups, validateGroupParent } from "../core/group-hierarchy.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
@@ -2268,12 +2268,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
       ...group,
       componentIds: (group.componentIds ?? []).filter(id => !valid.has(id))
     }));
-    const remainingHierarchy = buildGroupHierarchy(remainingGroups, layout.components);
-    // A group remains valid with one direct component or with components
-    // contained by child groups. Remove only branches with no descendants.
-    layout.groups = remainingGroups.filter(group =>
-      (remainingHierarchy.descendants.get(String(group.id)) ?? []).length > 0
-    );
+    // Keep one-member groups and containers that still own nested groups.
+    layout.groups = pruneEmptyGroups(remainingGroups, layout.components);
     layout.links = (layout.links ?? []).map(link => ({ ...link, members: (link.members ?? []).filter(id => !valid.has(id)) })).filter(link => link.members.length >= 2);
     await this._writeLayouts(layouts, active);
     this._selectedIds = new Set(); this._selectedGroupId = null; this._componentEditorTargetId = null;
