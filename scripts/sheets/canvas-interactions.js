@@ -1140,6 +1140,10 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if (cornerFrame) cancelAnimationFrame(cornerFrame);
       cornerFrame = 0;
       sizeReadout.remove();
+      // The group renderer may have reattached observers while rolling back a gesture.
+      // Dispose them with this Canvas lifecycle, including mode changes that skip re-rendering.
+      sheet._nexusGroupObserverCleanup?.();
+      sheet._nexusGroupObserverCleanup = null;
       listenerScope.abort();
       Hooks.off("preDeleteToken", tokenDeletionGuardId);
       clearComponentDragPreview();
