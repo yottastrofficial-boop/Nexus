@@ -18,7 +18,7 @@ const selectedComponent = lastRule(".nexus-sheet[data-mode=\"appearance\"] .nexu
 assert.match(groupMemberBase, /box-sizing:\s*border-box\s*!important/);
 assert.match(groupMemberBase, /border-width:\s*1px\s*!important/);
 assert.match(groupMemberBase, /border-style:\s*solid\s*!important/);
-assert.match(groupMemberBase, /border-color:\s*transparent\s*!important/);
+assert.match(groupMemberBase, /border-color:\s*var\(--nexus-component-border/);
 assert.match(groupMemberSelected, /border-width:\s*1px\s*!important/);
 assert.match(groupMemberSelected, /border-style:\s*solid\s*!important/);
 assert.doesNotMatch(groupMemberSelected, /border:\s*1px\s+solid/i,
