@@ -253,6 +253,5 @@ export function reorderGroupSubtree(groups = [], hierarchy, sourceGroupId, targe
     .filter(index => index >= 0);
   if (!sourceBlock.length || !targetIndexes.length) return groups;
   const insertAt = placement === "before" ? Math.min(...targetIndexes) : Math.max(...targetIndexes) + 1;
-  remaining.splice(insertAt, 0, ...sourceBlock);
-  return remaining;
+  return remaining.slice(0, insertAt).concat(sourceBlock, remaining.slice(insertAt));
 }
