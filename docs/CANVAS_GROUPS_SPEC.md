@@ -47,6 +47,7 @@ A existência dessas rotinas não comprova que todos os fluxos estejam corretos 
 8. **Hierarquia segura:** um componente pertence diretamente a no máximo um grupo; grupos não podem conter ciclos.
 9. **Persistência segura:** alterações são salvas por operações explícitas, com histórico e sem gravações por frame.
 10. **Desempenho:** seleção e movimento não devem reconstruir a ficha inteira desnecessariamente.
+11. **Resize:** as bordas e os cantos reais da superfície do grupo são as áreas de redimensionamento; o quadro muda sem escalar os filhos.
 
 ## 4. Modelo conceitual
 
@@ -175,12 +176,14 @@ Evitar campos redundantes, opções sem efeito no modo atual e controles genéri
 
 ## 7. Seleção e feedback visual
 
-Padrão aprovado: **destaque sutil**.
+Padrão aprovado: **destaque sutil**, aplicado à borda real dos elementos.
 
 - Sem seleção: superfície do grupo discreta, sem contornos permanentes em cada filho.
-- Membro selecionado: borda de foco mais forte no membro ativo; contorno fino e translúcido nos demais membros do mesmo grupo.
-- Grupo selecionado: contorno externo único, alças/controles do grupo e indicação clara do nome.
+- Card selecionado: alterar somente a cor da borda real; não mudar o preenchimento, o texto, a espessura da borda nem adicionar outline ou brilho externo.
+- Membros de um grupo: manter o fundo compartilhado da superfície; estilos individuais explicitamente configurados continuam prevalecendo.
+- Grupo selecionado: destacar somente a borda real da superfície do grupo, sem um segundo contorno.
 - Subgrupos: destacar apenas a hierarquia relevante; evitar contornos concorrentes excessivos.
+- Resize: detectar as oito direções diretamente nas bordas e cantos da superfície, como nos cards; não criar botões ou alças visuais separadas.
 - Hover: realce leve, sem competir com seleção ativa.
 - Cores devem derivar dos tokens do tema, com contraste acessível.
 - Em modo de jogo, nenhuma borda de edição ou guia deve aparecer.
@@ -336,6 +339,7 @@ A persistência deve continuar no escopo do usuário, não no Actor, salvo decis
 - Animações elaboradas e transições complexas.
 - Sincronização colaborativa em tempo real entre usuários.
 - Marketplace ou compartilhamento remoto de bibliotecas.
+- Arrastar cards para fora do Canvas e soltá-los no chat, Biblioteca ou outros destinos. Essa extensão deve ser planejada sobre os adaptadores e o pipeline de transferência da Biblioteca, sem acoplar o Canvas diretamente a cada destino.
 
 Esses recursos podem ser avaliados depois que o modelo básico estiver estável.
 
