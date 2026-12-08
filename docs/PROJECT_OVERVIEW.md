@@ -1,6 +1,6 @@
-## Versão candidata atual — 1.0.0.214
+## Versão candidata atual — 1.0.0.215
 
-A 1.0.0.214 corrige a geometria da seleção no Canvas: membros de grupo reservam a borda antes da seleção, e o destaque altera somente a cor, sem modificar a caixa interna ou deslocar o conteúdo. A PR #218 foi integrada; a suíte de regressão passou com 91/91 arquivos, a validação de sintaxe passou com 98/98 arquivos e o pacote Foundry foi construído. A publicação pelo workflow oficial e a validação visual/funcional no Foundry VTT 14.360 precisam ser confirmadas separadamente.
+A 1.0.0.215 trata flicker durante atualizações, seleção de cards, bordas internas de grupos e cantos conectados. O renderer reaproveita superfícies de grupo, os conteúdos de expressão e prévias não são reconstruídos quando permanecem iguais, e a seleção pode resolver o card pela posição do ponteiro quando um overlay intercepta o evento. A CI e a construção do pacote foram aprovadas; a validação visual e funcional no Foundry VTT 14.360 permanece pendente.
 
 ## Candidata — 1.0.0.185
 
