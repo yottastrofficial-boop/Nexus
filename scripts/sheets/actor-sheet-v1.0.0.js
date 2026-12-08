@@ -1198,7 +1198,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
         this._refreshBoundComponents(changes);
       });
     }
-    renderCanvasGroups(this, form);
     this._bindComponentQuickEdit(form);
     if (this._pendingAliasScrollTop !== undefined) {
       const top = this._pendingAliasScrollTop; this._pendingAliasScrollTop = undefined;
@@ -4214,7 +4213,13 @@ if (!hasPath) propertyValueInput.value = "";
     if (!root) return;
     activateCanvasViewport(this, html);
     activateCanvasPlayInteractions(this, html);
-    if (this._mode !== "appearance") return;
+    // In play mode there is no editor gesture controller, so render the
+    // canonical group surfaces here. Appearance mode delegates to the same
+    // renderer through canvas-interactions.js.
+    if (this._mode !== "appearance") {
+      renderCanvasGroups(this, root);
+      return;
+    }
 
     return import("./canvas-interactions.js").then(({ activateCanvasInteractions }) => {
       const liveRoot = this.element;
