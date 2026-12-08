@@ -88,7 +88,7 @@ export function renderActorSheetRichMedia(sheet, root, { resolveNexusBinding, is
           resolved = binding.value == null ? "" : String(binding.value).trim();
           forceImage = binding.path === "img" || /\.(?:img|image|portrait|avatar|token)$/i.test(binding.path || token) || binding.alias?.type === "image";
         }
-        const explicitUrl = wrapped && /^https?:\\/\\//i.test(token);
+        const explicitUrl = wrapped && /^https?:\/\//i.test(token);
         const resolvedIsMedia = wrapped && !explicitUrl && isMediaSource(resolved);
         const media = explicitUrl ? createMedia(token, token, false, "auto")
           : resolvedIsMedia ? createMedia(resolved, token, forceImage)
