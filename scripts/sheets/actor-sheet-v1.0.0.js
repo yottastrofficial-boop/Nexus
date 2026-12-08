@@ -1,5 +1,5 @@
 import { NEXUS_LIBRARY_CATALOG } from "../../assets/library/catalog.js";
-import { NEXUS_COMPONENTS as COMPONENTS, normalizeNexusComponentDimension } from "../core/component-types.js";
+import { NEXUS_COMPONENTS as COMPONENTS, normalizeNexusComponentDimension, normalizeNexusComponentPixelDimension } from "../core/component-types.js";
 import { normalizeUniversalCard } from "../core/universal-card-model.js";
 import { createLibraryDefinition, createLibraryComponentInstance, applyLibraryLayoutOverrides } from "../core/library-models.js";
 import { readNexusLibraryCollection, writeNexusLibraryCollection } from "../core/library-store.js";
@@ -19,8 +19,8 @@ import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
-import { buildGroupHierarchy, getGroupDescendantComponentIds, getGroupsFullyContainedInSelection, pruneEmptyGroups, validateGroupParent } from "../core/group-hierarchy.js";
-import { getGroupBoundsMap, getGroupCompositionBounds, normalizeGroupBounds, translateGroupBounds } from "../core/group-geometry.js";
+import { buildGroupHierarchy, getEffectiveGroupState, getGroupDescendantComponentIds, getGroupSubtreeIds, getGroupsFullyContainedInSelection, pruneEmptyGroups, reorderGroupSubtree, validateGroupParent } from "../core/group-hierarchy.js";
+import { clearAncestorGroupManualBounds, clearGroupAndAncestorManualBounds, clearGroupManualBoundsForComponents, getGroupBoundsMap, getGroupCompositionBounds, getGroupLayoutOrigin, normalizeGroupBounds, translateGroupBounds } from "../core/group-geometry.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
@@ -699,6 +699,12 @@ export class NexusActorSheet extends NexusActorSheetBase {
       hidden: !!component.hidden,
       locked: !!component.locked
     }]));
+    const groupStateCache = new Map();
+    const effectiveGroupState = groupId => {
+      const key = String(groupId ?? "");
+      if (!groupStateCache.has(key)) groupStateCache.set(key, getEffectiveGroupState(hierarchy, key));
+      return groupStateCache.get(key);
+    };
     const visibleLayerRows = [];
     const collapsedDepths = [];
     for (const row of hierarchy.rows) {
@@ -710,51 +716,36 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const layers = visibleLayerRows.map(row => {
       if (row.kind === "component") {
         const component = componentLayerById.get(row.id);
-        return component ? { ...component, depth: row.depth, hidden: component.hidden, locked: component.locked } : null;
+        if (!component) return null;
+        const state = effectiveGroupState(hierarchy.componentOwner.get(String(row.id)) ?? "");
+        return { ...component, depth: row.depth, hidden: component.hidden || state.hidden, locked: component.locked || state.locked };
       }
       const group = row.group;
       const children = hierarchy.children.get(row.id) ?? [];
       const members = row.componentIds.map(id => componentById.get(id)).filter(Boolean);
+      const state = effectiveGroupState(row.id);
       return {
         id: row.id,
         icon: String(group.layerIcon ?? ""),
         image: isImageSource(group.layerImage) ? group.layerImage : "",
         collapsed: !!this._collapsedLayerGroups?.has(row.id),
         label: group.name ?? "Grupo",
-        z: members.length ? Math.min(...members.map(item => Number(item.z) || 0)) : 0,
-        stackOrder: members.length ? Math.min(...members.map(item => Number(item.stackOrder) || 0)) : 0,
+        z: members.reduce((minimum, item) => Math.min(minimum, Number(item.z) || 0), members.length ? Infinity : 0),
+        stackOrder: members.reduce((minimum, item) => Math.min(minimum, Number(item.stackOrder) || 0), members.length ? Infinity : 0),
         kind: "group",
-        hidden: !!group.hidden,
-        locked: !!group.locked,
+        hidden: state.hidden,
+        locked: state.locked,
         componentIds: row.componentIds,
         directComponentIds: row.directComponentIds,
         childGroupIds: children,
         depth: row.depth
       };
     }).filter(Boolean);
-    const groupStateCache = new Map();
-    const effectiveGroupState = component => {
-      const ownerId = hierarchy.componentOwner.get(String(component.id)) ?? "";
-      if (groupStateCache.has(ownerId)) return groupStateCache.get(ownerId);
-      let cursor = ownerId, hidden = false, locked = false;
-      const visited = new Set();
-      while (cursor && !visited.has(cursor)) {
-        visited.add(cursor);
-        const group = hierarchy.groupById.get(cursor);
-        if (!group) break;
-        hidden ||= !!group.hidden;
-        locked ||= !!group.locked;
-        cursor = hierarchy.parentById.get(cursor) ?? "";
-      }
-      const state = { hidden, locked, groupId: ownerId };
-      groupStateCache.set(ownerId, state);
-      return state;
-    };
     const skillGroupRows = components.some(component => COMPONENTS[component.type]?.variant === "skill-group")
       ? getNexusSkillRows(this.actor)
       : [];
     const rendered = components.map(component => {
-      const state = effectiveGroupState(component);
+      const state = effectiveGroupState(hierarchy.componentOwner.get(String(component.id)) ?? "");
       return this._componentContext({
         ...component,
         hidden: !!component.hidden || state.hidden,
