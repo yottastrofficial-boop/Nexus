@@ -3317,7 +3317,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       ? (placement === "inside" ? String(targetGroup.id) : hierarchy.parentById.get(String(targetGroup.id)) ?? "")
       : (hierarchy.componentOwner.get(String(targetComponent.id)) ?? "");
     if (sourceGroup) {
-      if (placement === "inside" && !validateGroupParent(layout.groups, sourceGroup.id, targetParentId)) return;
+      if (!validateGroupParent(layout.groups, sourceGroup.id, targetParentId)) return;
       if (sourceGroup.id === targetParentId) return;
       const previousParentId = hierarchy.parentById.get(String(sourceGroup.id)) ?? "";
       this._captureHistory();
