@@ -16,7 +16,7 @@ function normalizeSelectedIds(ids) {
  * Returns only complete groups whose entire descendant component set is selected.
  * A partial selection never carries an incomplete group into a copy operation.
  */
-export function getCompleteGroupsForSelection(groups = [], components = [], selectedComponentIds = []) {
+export function getCompleteGroupsForSelection(groups = [], components = [], selectedComponentIds = [], { rootParentMode = "detach" } = {}) {
   const selected = normalizeSelectedIds(selectedComponentIds);
   const hierarchy = buildGroupHierarchy(groups, components);
   return (Array.isArray(groups) ? groups : []).filter(group => {
@@ -27,7 +27,7 @@ export function getCompleteGroupsForSelection(groups = [], components = [], sele
     const parentId = String(hierarchy.parentById.get(String(group.id)) ?? "");
     const parentIsIncluded = parentId && (hierarchy.descendants.get(parentId) ?? []).length > 0 &&
       (hierarchy.descendants.get(parentId) ?? []).every(id => selected.has(String(id)));
-    if (!parentIsIncluded) copy.parentGroupId = "";
+    if (!parentIsIncluded) copy.parentGroupId = rootParentMode === "preserve" ? parentId : "";
     else copy.parentGroupId = parentId;
     copy.componentIds = [...(hierarchy.directComponents.get(String(group.id)) ?? [])];
     return copy;
@@ -91,7 +91,7 @@ export function cloneGroupAwareSelection({
   if (Number.isFinite(height)) dy = Math.min(Math.max(dy, -minY), Math.max(-minY, height - maxY));
 
   const componentIdMap = new Map(sources.map(source => [String(source.id), String(createComponentId(source))]));
-  const completeGroups = getCompleteGroupsForSelection(groups, components, [...componentIdMap.keys()]);
+  const completeGroups = getCompleteGroupsForSelection(groups, components, [...componentIdMap.keys()], { rootParentMode });
   const groupIdMap = new Map(completeGroups.map(group => [String(group.id), String(createGroupId(group))]));
   const copies = sources.map(source => ({
     ...cloneData(source),

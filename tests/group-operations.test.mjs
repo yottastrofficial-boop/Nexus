@@ -70,13 +70,13 @@ test("duplicating a nested selection remaps every identity and preserves relativ
 });
 
 test("duplicating a complete nested group keeps it as a sibling when its parent is not copied", () => {
-  let sequence = 0;
+  let sequence = 0, groupSequence = 0;
   const result = cloneGroupAwareSelection({
     groups,
     components,
     selectedComponentIds: ["b", "c"],
     createComponentId: () => "component-" + (++sequence),
-    createGroupId: () => "group-" + sequence,
+    createGroupId: () => "group-" + (++groupSequence),
     offsetX: 10,
     offsetY: 10,
     width: 800,
