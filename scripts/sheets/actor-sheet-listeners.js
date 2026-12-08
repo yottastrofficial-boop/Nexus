@@ -550,8 +550,8 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const rawValue = String(input.value ?? "").trim();
       if (rawValue !== "" && !Number.isFinite(Number(rawValue))) return;
       const value = rawValue === "" ? 0 : Number(rawValue);
-      const valueKey = `${input.hasAttribute("data-config-current-value") ? "current" : "max"}:${value}`;
       const componentId = getInspectorComponentId();
+      const valueKey = `${componentId}:${input.hasAttribute("data-config-current-value") ? "current" : "max"}:${value}`;
       if (!componentId || savedResourceValues.get(input) === valueKey) return;
       await serializeActorPropertyWrite(sheet.actor, async () => {
         if (savedResourceValues.get(input) === valueKey) return;
@@ -576,7 +576,8 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const rawValue = String(input.value ?? "").trim();
       if (rawValue === "" || Number.isFinite(Number(rawValue))) {
         const value = rawValue === "" ? 0 : Number(rawValue);
-        savedResourceValues.set(input, `${input.hasAttribute("data-config-current-value") ? "current" : "max"}:${value}`);
+        const componentId = getInspectorComponentId();
+        savedResourceValues.set(input, `${componentId}:${input.hasAttribute("data-config-current-value") ? "current" : "max"}:${value}`);
       }
     });
     $(document).on(`input${inspectorNamespace} change${inspectorNamespace}`, "[data-config-current-value], [data-config-max-value]", event => {
