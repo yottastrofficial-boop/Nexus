@@ -153,6 +153,21 @@ export function getGroupDescendantComponentIds(groupId, hierarchy) {
   return [...(hierarchy?.descendants?.get(String(groupId)) ?? [])];
 }
 
+export function getGroupSubtreeIds(groupId, hierarchy) {
+  const rootId = String(groupId ?? "");
+  if (!rootId || !hierarchy?.groupById?.has(rootId)) return [];
+  const ids = [], seen = new Set(), stack = [rootId];
+  while (stack.length) {
+    const id = stack.pop();
+    if (seen.has(id)) continue;
+    seen.add(id);
+    ids.push(id);
+    for (const childId of hierarchy.children.get(id) ?? []) stack.push(childId);
+  }
+  return ids;
+}
+
+
 export function validateGroupParent(groups = [], groupId, parentGroupId = "") {
   const id = String(groupId ?? ""), parent = String(parentGroupId ?? "");
   if (!id || id === parent) return false;
@@ -233,20 +248,9 @@ export function getEffectiveGroupState(hierarchy, groupId) {
 export function reorderGroupSubtree(groups = [], hierarchy, sourceGroupId, targetGroupId, placement = "before") {
   const sourceId = String(sourceGroupId ?? ""), targetId = String(targetGroupId ?? "");
   if (!sourceId || !targetId || sourceId === targetId || !hierarchy?.groupById?.has(sourceId) || !hierarchy.groupById.has(targetId)) return groups;
-  const collect = rootId => {
-    const ids = new Set();
-    const stack = [rootId];
-    while (stack.length) {
-      const id = stack.pop();
-      if (ids.has(id)) continue;
-      ids.add(id);
-      for (const childId of hierarchy.children.get(id) ?? []) stack.push(childId);
-    }
-    return ids;
-  };
-  const sourceIds = collect(sourceId);
+  const sourceIds = new Set(getGroupSubtreeIds(sourceId, hierarchy));
   if (sourceIds.has(targetId)) return groups;
-  const targetIds = collect(targetId);
+  const targetIds = new Set(getGroupSubtreeIds(targetId, hierarchy));
   const sourceBlock = (groups ?? []).filter(group => sourceIds.has(String(group?.id ?? "")));
   const remaining = (groups ?? []).filter(group => !sourceIds.has(String(group?.id ?? "")));
   const targetIndexes = remaining
