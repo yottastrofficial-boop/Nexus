@@ -165,7 +165,6 @@ export function observeCanvasConnectedCorners(canvas) {
       frame = requestAnimationFrame(() => { frame = 0; updateCanvasConnectedCorners(canvas); });
     };
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null;
-    let record = null;
     const syncObserved = () => {
       if (!record) return;
       // MutationObserver keeps this set current when components are inserted,
