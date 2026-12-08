@@ -1,5 +1,5 @@
 import { buildGroupHierarchy } from "./group-hierarchy.js";
-import { getGroupBoundsMap, translateGroupBounds } from "./group-geometry.js";
+import { getGroupBoundsMap, translateGroupGeometry } from "./group-geometry.js";
 
 export const GROUP_LAYOUT_MODES = Object.freeze(["free", "horizontal", "vertical", "grid"]);
 export const GROUP_KINDS = Object.freeze(["folder", "container", "section"]);
@@ -27,7 +27,7 @@ function translateNestedGroupFrames(groupId, deltaX, deltaY, hierarchy, groupByI
     if (visited.has(id)) continue;
     visited.add(id);
     const group = groupById.get(id);
-    if (group?.manualBounds) group.manualBounds = translateGroupBounds(group.manualBounds, deltaX, deltaY);
+    if (group) Object.assign(group, translateGroupGeometry(group, deltaX, deltaY));
     stack.push(...(hierarchy.children.get(id) ?? []));
   }
 }
