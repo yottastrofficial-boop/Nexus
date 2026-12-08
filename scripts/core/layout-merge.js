@@ -5,27 +5,48 @@ const sameValue = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const mergeIdentifiedArray = (base, desired, latest, path) => {
   const byId = values => new Map(values.filter(item => item && typeof item.id === "string").map(item => [item.id, item]));
   const baseMap = byId(base), desiredMap = byId(desired), latestMap = byId(latest);
+  const mergedById = new Map();
   const ids = [...new Set([...latest.map(item => item?.id), ...desired.map(item => item?.id), ...base.map(item => item?.id)].filter(id => typeof id === "string"))];
-  const merged = [];
   for (const id of ids) {
     const b = baseMap.get(id), d = desiredMap.get(id), l = latestMap.get(id);
     if (b && !d) {
-      if (l && !sameValue(l, b)) merged.push(cloneValue(l));
+      if (l && !sameValue(l, b)) mergedById.set(id, cloneValue(l));
       continue;
     }
     if (!b && d) {
-      merged.push(cloneValue(d));
+      mergedById.set(id, cloneValue(d));
       continue;
     }
     if (b && d && !l) {
-      if (!sameValue(d, b)) merged.push(cloneValue(d));
+      if (!sameValue(d, b)) mergedById.set(id, cloneValue(d));
       continue;
     }
-    if (d && l) merged.push(mergeNode(b, d, l, path));
-    else if (l) merged.push(cloneValue(l));
-    else if (d) merged.push(cloneValue(d));
+    if (d && l) mergedById.set(id, mergeNode(b, d, l, path));
+    else if (l) mergedById.set(id, cloneValue(l));
+    else if (d) mergedById.set(id, cloneValue(d));
   }
-  return merged;
+
+  // Merge order independently from item content. A submitted reorder wins over
+  // an older concurrent snapshot, while IDs added by the other writer survive.
+  const order = values => values.map(item => item?.id).filter(id => typeof id === "string");
+  const baseOrder = order(base);
+  const desiredOrder = order(desired);
+  const latestOrder = order(latest);
+  const desiredBaseOrder = desiredOrder.filter(id => baseMap.has(id));
+  const expectedDesiredBaseOrder = baseOrder.filter(id => desiredMap.has(id));
+  const desiredReordered = !sameValue(desiredBaseOrder, expectedDesiredBaseOrder);
+  const desiredAddedItems = desiredOrder.some(id => !baseMap.has(id));
+  const preferredOrder = desiredReordered || desiredAddedItems ? desiredOrder : latestOrder;
+  const secondaryOrder = desiredReordered ? latestOrder : desiredOrder;
+  const orderedIds = [...preferredOrder, ...secondaryOrder, ...baseOrder];
+  const seen = new Set();
+  const result = [];
+  for (const id of orderedIds) {
+    if (!mergedById.has(id) || seen.has(id)) continue;
+    seen.add(id);
+    result.push(mergedById.get(id));
+  }
+  return result;
 };
 
 const mergeNode = (base, desired, latest, path = "") => {

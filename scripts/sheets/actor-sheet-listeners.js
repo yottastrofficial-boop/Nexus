@@ -1,4 +1,5 @@
 import { validateGroupParent } from "../core/group-hierarchy.js";
+import { clearGroupAndAncestorSurfaceInsets } from "../core/group-geometry.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { writeNexusLibraryCollection, updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryDefinition, createLibraryComponentInstance, planLibraryDefinitionUpdate } from "../core/library-models.js";
@@ -542,38 +543,45 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       sheet._captureHistory(); component.text = String(input.value ?? "").slice(0, 500);
       await sheet._writeLayouts(layouts, active);
     });
-    const pendingResourceValueSaves = new WeakMap();
-    $(document).on(`input${inspectorNamespace}`, "[data-config-current-value], [data-config-max-value]", event => {
-      const input = event.currentTarget;
-      if (!isSheetOwnedControl(input)) return;
-      const previousTimer = pendingResourceValueSaves.get(input);
-      if (previousTimer) clearTimeout(previousTimer);
-      const timer = setTimeout(() => {
-        pendingResourceValueSaves.delete(input);
-        if (input.isConnected && (input.value.trim() === "" || Number.isFinite(Number(input.value)))) $(input).trigger("change");
-      }, 180);
-      pendingResourceValueSaves.set(input, timer);
-    });
-    $(document).on(`change${inspectorNamespace}`, "[data-config-current-value], [data-config-max-value]", async event => {
-      const input = event.currentTarget;
-      if (!isSheetOwnedControl(input)) return;
+    const savedResourceValues = new WeakMap();
+    const resourceValueHistoryCaptured = new WeakSet();
+    const persistResourceValue = async input => {
+      if (!input?.isConnected || !isSheetOwnedControl(input)) return;
+      const rawValue = String(input.value ?? "").trim();
+      if (rawValue !== "" && !Number.isFinite(Number(rawValue))) return;
+      const value = rawValue === "" ? 0 : Number(rawValue);
+      const componentId = getInspectorComponentId();
+      const valueKey = `${componentId}:${input.hasAttribute("data-config-current-value") ? "current" : "max"}:${value}`;
+      if (!componentId || savedResourceValues.get(input) === valueKey) return;
       await serializeActorPropertyWrite(sheet.actor, async () => {
-      const pendingTimer = pendingResourceValueSaves.get(input);
-      if (pendingTimer) { clearTimeout(pendingTimer); pendingResourceValueSaves.delete(input); }
-      const id = getInspectorComponentId();
-      if (!id) return;
-      const layouts = await sheet._readLayouts(), active = sheet._activeLayoutId();
-      const component = layouts[active]?.components?.find(item => item.id === id);
-      if (!component) return;
-      const paths = getResourceValuePaths(component);
-      const path = input.hasAttribute("data-config-current-value") ? paths.current : paths.max;
-      if (!path) return;
-      const value = Number(input.value);
-      if (!Number.isFinite(value)) return;
-      sheet._captureHistory();
-      await sheet.actor.update({ [`system.${path}`]: value }, { render: false });
-      sheet._refreshBoundComponentsSafely();
-      }).catch(() => {});
+        if (savedResourceValues.get(input) === valueKey) return;
+        const layouts = await sheet._readLayouts(), active = sheet._activeLayoutId();
+        const component = layouts[active]?.components?.find(item => item.id === componentId);
+        if (!component) return;
+        const paths = getResourceValuePaths(component);
+        const path = input.hasAttribute("data-config-current-value") ? paths.current : paths.max;
+        if (!path) return;
+        if (!resourceValueHistoryCaptured.has(input)) {
+          sheet._captureHistory();
+          resourceValueHistoryCaptured.add(input);
+        }
+        await sheet.actor.update({ [`system.${path}`]: value }, { render: false });
+        savedResourceValues.set(input, valueKey);
+        sheet._refreshBoundComponentsSafely();
+      }).catch(error => console.error("NEXUS | Não foi possível salvar o valor do recurso.", error));
+    };
+    $(document).on(`focusin${inspectorNamespace}`, "[data-config-current-value], [data-config-max-value]", event => {
+      const input = event.currentTarget;
+      resourceValueHistoryCaptured.delete(input);
+      const rawValue = String(input.value ?? "").trim();
+      if (rawValue === "" || Number.isFinite(Number(rawValue))) {
+        const value = rawValue === "" ? 0 : Number(rawValue);
+        const componentId = getInspectorComponentId();
+        savedResourceValues.set(input, `${componentId}:${input.hasAttribute("data-config-current-value") ? "current" : "max"}:${value}`);
+      }
+    });
+    $(document).on(`input${inspectorNamespace} change${inspectorNamespace}`, "[data-config-current-value], [data-config-max-value]", event => {
+      void persistResourceValue(event.currentTarget);
     });
     activateActorAliasListeners(sheet, html, dependencies);
     html.find("[data-table-cell]").on("change", async event => {
@@ -1227,7 +1235,9 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       }
       if (String(group.parentGroupId ?? "") === parentId) return;
       sheet._captureHistory();
+      clearGroupAndAncestorSurfaceInsets(groups, groupId);
       group.parentGroupId = parentId;
+      if (parentId) clearGroupAndAncestorSurfaceInsets(groups, parentId);
       await sheet._writeLayouts(layouts, active);
       sheet._selectedGroupId = groupId;
       sheet._selectedIds = new Set(sheet._groupHierarchy?.descendants.get(groupId) ?? []);
@@ -1237,6 +1247,9 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const input=event.currentTarget,groupId=sheet._selectedGroupId;if(!groupId)return;
       const layouts=await sheet._readLayouts(),active=sheet._activeLayoutId(),layout=layouts[active],group=layout?.groups?.find(item=>item.id===groupId);if(!group)return;
       sheet._captureHistory();const key=input.dataset.groupSetting,value=input.type==="checkbox"?input.checked:input.value;
+      if(["kind","layoutMode","gap","padding","columns","align","showHeader"].includes(key)) {
+        clearGroupAndAncestorSurfaceInsets(layout.groups ?? [], groupId);
+      }
       if(key==="name")group.name=String(value??"").trim().slice(0,48)||"Grupo";
       else if(key==="title")group.title=String(value??"").slice(0,48);
       else if(key==="kind"){group.kind=["folder","container","section"].includes(value)?value:"container";if(group.kind==="section"&&group.showHeader===undefined)group.showHeader=true;}

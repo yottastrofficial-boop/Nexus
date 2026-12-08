@@ -348,7 +348,7 @@ const actorSheetResourceListeners = await read("scripts/sheets/actor-sheet-resou
 assert.match(sheetListeners, /import \{ serializeActorPropertyWrite \} from ["']\.\.\/core\/actor-property-writes\.js["']/,
   "actor-sheet-listeners deve importar a fila de gravação que utiliza");
 const propertyValueListeners = await read("scripts/sheets/actor-property-value-listeners.js");
-assert.match(sheetListeners, /input\.value\.trim\(\) === "" \|\| Number\.isFinite\(Number\(input\.value\)\)/, "Campos numéricos vazios devem ser aceitos e normalizados para zero");
+assert.match(sheetListeners, /const value = rawValue === "" \? 0 : Number\(rawValue\)/, "Campos numéricos vazios devem ser aceitos e normalizados para zero");
 const actorPropertyWrites = await read("scripts/core/actor-property-writes.js");
 const actorPropertyPickerListeners = await read("scripts/sheets/actor-property-picker-listeners.js");
 const specializedListenerContracts = [
@@ -1795,10 +1795,11 @@ assert.ok(propertyValueListeners.includes("$(document).on(`change${inspectorName
 assert.match(propertyValueListeners, /serializeActorPropertyWrite\(sheet\.actor, async[\s\S]*?\}\)\.catch\(\(\) => \{\}\)/, "Falhas de persistência de propriedades devem ser tratadas no limite do listener");
 assert.match(sheet, /_refreshBoundComponentsSafely\(changes = null\)[\s\S]*?catch \(error\)[\s\S]*?A gravação foi concluída/, "Falhas de atualização visual não devem ser reportadas como falhas de persistência");
 assert.ok(propertyValueListeners.includes("sheet._refreshBoundComponentsSafely()"), "O Inspector deve atualizar prévias sem confundir falhas visuais com falhas de gravação");
-assert.match(sheetListeners, /serializeActorPropertyWrite\(sheet\.actor, async[\s\S]*?\}\)\.catch\(\(\) => \{\}\)/, "Falhas de persistência de recursos devem ser tratadas no limite do listener");
-assert.ok(sheetListeners.includes("$(document).on(`change${inspectorNamespace}`, \"[data-config-current-value], [data-config-max-value]\""), "PV/PM/PE atuais e máximos devem salvar também na janela flutuante");
+assert.match(sheetListeners, /serializeActorPropertyWrite\(sheet\.actor, async[\s\S]*?\}\)\.catch\(error => console\.error/, "Falhas de persistência de recursos devem ser registradas no limite do listener");
+assert.ok(sheetListeners.includes("$(document).on(`input${inspectorNamespace} change${inspectorNamespace}`, \"[data-config-current-value], [data-config-max-value]\""), "PV/PM/PE atuais e máximos devem salvar imediatamente também na janela flutuante");
 assert.ok(sheetListeners.includes("isSheetOwnedControl(input)"), "Eventos globais devem ser isolados à ficha e às suas janelas");
-assert.ok(sheetListeners.includes("pendingResourceValueSaves"), "Valores de recursos devem atualizar sem Enter");
+assert.ok(sheetListeners.includes("persistResourceValue"), "Valores de recursos devem atualizar sem Enter e sem debounce artificial");
+assert.ok(!sheetListeners.includes("pendingResourceValueSaves"), "Valores de recursos não devem aguardar temporizadores artificiais");
 assert.ok(sheet.includes("RESERVED_ROLL_ALIAS_TOKENS") && sheet.includes("NON_ROLL_PROPERTY_SUFFIXES"), "Identificadores genéricos não devem virar atalhos de rolagem");
 assert.ok(sheet.includes("byDisplay") && sheet.includes("targets.size === 1"), "Atalhos repetidos para o mesmo caminho não devem gerar ambiguidade falsa");
 assert.ok(canvasCorners.includes("MutationObserver") && canvasCorners.includes('attributeFilter: ["style"]'), "Cantos devem ser recalculados também após alterações de posição");
@@ -1928,6 +1929,8 @@ assert.match(actorPropertyWrites, /setFlag\("nexus", "propertyExpressions"/, "Ex
 assert.ok(propertyValueListeners.includes("evaluateNexusExpression(expression[1].trim()"), "O salvamento deve validar expressões antes de persistir");
 assert.match(canvasInteractions, /preDeleteToken/, "A exclusão de tokens deve ser protegida enquanto os painéis estiverem abertos");
 assert.match(canvasInteractions, /hasDirectlyActiveToken/, "Tokens controlados devem continuar podendo ser excluídos diretamente");
+assert.match(sheetListeners, /persistResourceValue/, "Valores de recursos devem ser persistidos a cada alteração válida sem atraso artificial");
+assert.doesNotMatch(sheetListeners, /pendingResourceValueSaves|180\)/, "A atualização de recursos não deve depender de debounce temporal");
 assert.match(canvasInteractions, /editorPanelsOpen/, "A proteção de teclado deve considerar todos os painéis abertos");
 assert.match(canvasInteractions, /editorPanelsOpen && isTypingTarget/, "Delete/Backspace em campos de texto não deve alcançar atalhos do canvas da cena");
 
@@ -1936,8 +1939,20 @@ assert.match(sheet, /this\._libraryAssetScope = "personal"/, "Salvar grupos deve
 assert.match(template, /data-group-setting-block="layout"/, "O Inspector de grupo deve separar configurações de organização");
 assert.match(template, /data-group-setting-block="section"/, "O Inspector deve apresentar opções específicas para Seções");
 assert.match(sheet, /data-group-member-count/, "O Inspector deve resumir a quantidade de membros e subgrupos");
-assert.match(canvasInteractions, /is-group-related/, "O renderizador do Canvas deve limpar estados visuais temporários de grupo");
-assert.match(canvasInteractions, /nexus-group-heading/, "Seções devem renderizar cabeçalho no Canvas");
+assert.match(canvasGroups, /is-group-related/, "O renderizador compartilhado deve limpar estados visuais temporários de grupo");
+assert.match(canvasGroups, /nexus-group-heading/, "Seções devem renderizar cabeçalho no Canvas");
+assert.match(canvasInteractions, /group-resize/, "O Canvas deve permitir redimensionar a superfície sem escalar componentes");
+assert.match(canvasInteractions, /latestPointerMove/, "O fim do gesto deve aplicar o último quadro de movimento pendente");
+assert.match(canvasInteractions, /const markGestureActive = \(\) =>/, "O estado de interação só deve ser ativado quando um gesto realmente começa");
+assert.match(sheet, /getGroupLayoutOrigin\(allMembers, group\)/, "A origem de layouts automáticos deve usar limites calculados, sem referências indefinidas");
+assert.match(sheet, /reorderGroupSubtree\(layout\.groups, hierarchy, sourceGroup\.id, targetGroup\.id, placement\)/, "A reordenação de grupos deve preservar subárvores completas");
+assert.match(sheet, /const sourceGroupLocked = sourceGroup && getGroupSubtreeIds/, "Camadas bloqueadas não podem ser reordenadas pela árvore");
+assert.match(sheet, /const hasLockedSource = movingGroups\.some/, "O arraste hierárquico deve respeitar bloqueios em toda a subárvore");
+assert.match(sheet, /reorderGroupSubtree\(layout\.groups, currentHierarchy, group\.id, destinationId, "inside"\)/, "O arraste para grupos deve manter a ordem dos subgrupos");
+assert.match(canvasGroups, /getEffectiveGroupState/, "O renderizador deve respeitar bloqueio e ocultação herdados");
+assert.match(canvasGroups, /!element\.classList\.contains\("is-layer-hidden"\)/, "Os limites visuais devem excluir descendentes ocultos");
+assert.match(sheet, /for \(const group of sourceGroups\) delete group\.layoutOrigin/, "Grupos importados da Biblioteca devem recalcular coordenadas absolutas");
+assert.doesNotMatch(canvasInteractions, /sheet\._nexusInteractionActive=true;\s*canvas\.dataset\.nexusGestureActive/, "Cliques de seleção não devem deixar o Canvas preso em estado de gesto");
 assert.match(css, /\.nexus-component\.is-group-related/, "Membros relacionados devem usar destaque sutil");
 assert.match(css, /\.nexus-group-inspector-block/, "O Inspector de grupos deve usar blocos visuais organizados");
 

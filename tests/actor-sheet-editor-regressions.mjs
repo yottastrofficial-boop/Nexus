@@ -54,7 +54,7 @@ assert.match(listeners, /const targetId = selectedIds\.length === 1 \? selectedI
   "Library definition updates should use the persistent inspector target when canvas selection is empty");
 assert.match(listeners, /const id = sheet\._componentEditorTargetId \?\? \[\.\.\.\(sheet\._selectedIds \?\? \[\]\)\]\[0\]/,
   "resource-value edits should resolve the persistent inspector target");
-assert.equal((listeners.match(/const id = getInspectorComponentId\(\);/g) ?? []).length, 3,
+assert.equal((listeners.match(/const componentId = getInspectorComponentId\(\);/g) ?? []).length, 2,
   "resource value writes and component reset actions must use the exact inspector target, never the first item in a multi-selection");
 assert.match(listeners, /const componentId = String\(control\.dataset\.componentId \|\| editor\?\.dataset\.componentId \|\| sheet\._componentEditorTargetId/,
   "interaction editor commands must resolve a stable component target and report missing targets");

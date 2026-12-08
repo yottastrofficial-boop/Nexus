@@ -60,7 +60,14 @@ async function performLegacyActorDataMigration({
     const currentSkills = system.skills ?? {};
     const nextSkills = structuredClone(currentSkills);
     for (const skill of NEXUS_SKILLS) {
-      const current = nextSkills[skill.key] ?? nextSkills[skill.legacyKey] ?? {};
+      const canonicalValue = nextSkills[skill.key];
+      const legacyValue = skill.legacyKey !== skill.key ? nextSkills[skill.legacyKey] : undefined;
+      const asRecord = value => value && typeof value === "object" && !Array.isArray(value)
+        ? value
+        : value === undefined || value === null ? {} : { value };
+      // A partially-created canonical record must not hide data still stored
+      // under the legacy key. Canonical fields win; missing fields are recovered.
+      const current = { ...asRecord(legacyValue), ...asRecord(canonicalValue) };
       const proficientLevel = normalizeNexusProficientLevel(
         current.proficientLevel ?? (current.opposed === true ? -1 : current.proficient ?? current.proficiency) ?? false
       );

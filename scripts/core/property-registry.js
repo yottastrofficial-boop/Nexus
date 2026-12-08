@@ -15,7 +15,7 @@ function normalizeDefinition(raw, origin) {
 }
 /** Immutable read model for Actor properties. It never mutates or persists Actor data. */
 export function createPropertyRegistry({ core = [], native = [], custom = [], external = [] } = {}) {
-  const byId = new Map(), byPath = new Map();
+  const byPath = new Map();
   const add = (raw, origin) => {
     const definition = normalizeDefinition(raw, origin);
     if (!definition || !definition.active) return;
@@ -30,12 +30,16 @@ export function createPropertyRegistry({ core = [], native = [], custom = [], ex
       targetPath: existing.origin === "core" ? (existing.targetPath || existing.path) : (definition.targetPath || existing.targetPath),
       legacyKeys: Object.freeze([...new Set([...existing.legacyKeys, ...definition.legacyKeys])])
     }) : definition;
-    byPath.set(merged.path, merged); byId.set(merged.id, merged);
+    byPath.set(merged.path, merged);
   };
   core.forEach(item => add(item, "core"));
   native.forEach(item => { const path = normalizePath(item?.key ?? item?.targetPath); if (path) add({ ...item, path }, "native"); });
   custom.forEach(item => add({ ...item, path: item?.key ?? item?.path }, "custom"));
   external.forEach(item => add(typeof item === "string" ? { path: item } : item, "external"));
   const list = Object.freeze([...byPath.values()].sort((a, b) => a.label.localeCompare(b.label, "pt-BR") || a.path.localeCompare(b.path)));
+  // Build ID lookup only after path merging. Otherwise a replaced native/custom
+  // definition can leave its obsolete ID pointing at a stale object.
+  const byId = new Map();
+  for (const definition of list) if (!byId.has(definition.id)) byId.set(definition.id, definition);
   return Object.freeze({ list, getById: id => byId.get(String(id ?? "")) ?? null, getByPath: path => byPath.get(normalizePath(path)) ?? null, resolve: path => { const normalized = normalizePath(path); if (!normalized) return null; return byPath.get(normalized) ?? list.find(item => item.legacyKeys.includes(normalized)) ?? null; } });
 }

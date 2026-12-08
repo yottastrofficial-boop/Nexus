@@ -41,10 +41,10 @@ A existência dessas rotinas não comprova que todos os fluxos estejam corretos 
 2. **Identidade:** IDs de grupos e componentes permanecem estáveis durante edição normal.
 3. **Independência:** componentes continuam editáveis e funcionais individualmente.
 4. **Separação:** regras e dados do Actor não são modificados por operações visuais.
-5. **Geometria:** redimensionar um grupo não escala seus filhos automaticamente.
+5. **Geometria:** redimensionar um grupo não escala seus filhos automaticamente; as dimensões dos componentes permanecem em pixels inteiros, independentemente do snap de posicionamento.
 6. **Superfície única:** o grupo desenha o fundo e a borda compartilhados; membros não duplicam bordas por padrão.
 7. **Exceções explícitas:** estilos individuais configurados pelo usuário são preservados.
-8. **Hierarquia segura:** um componente pertence diretamente a no máximo um grupo; grupos não podem conter ciclos.
+8. **Hierarquia segura:** um componente pertence diretamente a no máximo um grupo; grupos não podem conter ciclos. Ocultar ou bloquear um grupo propaga o estado a todos os descendentes; estados próprios dos filhos são preservados.
 9. **Persistência segura:** alterações são salvas por operações explícitas, com histórico e sem gravações por frame.
 10. **Desempenho:** seleção e movimento não devem reconstruir a ficha inteira desnecessariamente.
 
@@ -95,6 +95,8 @@ Exemplo ilustrativo (campos opcionais só são persistidos quando configurados):
 
 O exemplo é um contrato-alvo, não uma ordem para substituir imediatamente os objetos existentes. A implementação deve preservar campos legados desconhecidos e normalizar apenas valores conhecidos.
 
+`surfaceInsets` é metadado geométrico opcional da superfície, expresso em pixels inteiros e relativo aos limites dos descendentes visíveis. Ele representa apenas a expansão manual do fundo/borda; não altera coordenadas nem dimensões dos componentes. Sem esse campo, a superfície acompanha exatamente o conteúdo.
+
 ## 5. Comportamento dos quatro modos
 
 ### 5.1 Livre
@@ -104,6 +106,10 @@ O exemplo é um contrato-alvo, não uma ordem para substituir imediatamente os o
 - Mover o grupo move todos os descendentes pelo mesmo deslocamento.
 - Mover um membro move apenas esse membro; o limite do grupo é recalculado.
 - Redimensionar a superfície do grupo não altera as dimensões dos membros.
+- As alças de redimensionamento atuam somente na superfície e mantêm os descendentes dentro dela.
+- A expansão manual é preservada ao mover o grupo como unidade.
+- Mover/redimensionar membros, alterar a composição ou reordenar a hierarquia invalida a expansão afetada; a superfície volta a acompanhar os limites reais do conteúdo.
+- O snap se aplica às posições e às bordas manipuladas, nunca arredonda as dimensões dos componentes ao salvar.
 - Propriedades exibidas: nome, hierarquia, preenchimento visual, fundo, borda, raio e comportamento de seleção.
 
 ### 5.2 Pilha
@@ -162,6 +168,8 @@ O Inspector deve ser contextual e mostrar apenas opções relevantes.
 - Lista hierárquica de membros.
 - Reordenar, selecionar, remover do grupo e adicionar seleção.
 - A remoção do grupo não exclui o componente.
+- Ocultar um grupo oculta seus descendentes; ao reexibir o grupo, itens que tenham ocultação própria continuam ocultos.
+- Bloquear um grupo impede mover ou redimensionar seus descendentes, mesmo quando um subgrupo não está bloqueado individualmente.
 - Ações de duplicar, desagrupar e salvar na biblioteca.
 
 ### Avançado
@@ -200,11 +208,13 @@ Salvar snapshot completo e autocontido:
 - Modos de layout e configurações visuais.
 - Componentes e configurações reutilizáveis.
 - Referências internas remapeáveis.
+- Preservar margens relativas da superfície (`surfaceInsets`), sem carregar coordenadas absolutas do Canvas (`x`, `y`, `w`, `h`, `layoutOrigin`).
 
 Ao inserir:
 - Gerar novos IDs para todos os componentes e grupos.
 - Remapear referências internas.
 - Posicionar a composição em uma área livre do Canvas.
+- Recalcular `layoutOrigin` a partir da nova posição, preservando a disposição relativa dos componentes e as margens manuais da superfície.
 - Preservar a geometria relativa.
 - Não sobrescrever componentes já existentes.
 - Registrar uma única operação no histórico.
@@ -223,7 +233,7 @@ A persistência deve continuar no escopo do usuário, não no Actor, salvo decis
 
 - Movimento contínuo atualizado por `requestAnimationFrame`.
 - Geometria calculada uma vez por frame no máximo, com cache de retângulos.
-- Persistência somente ao concluir gesto ou alteração de propriedade.
+- Persistência somente ao concluir gesto ou alteração de propriedade; o redimensionamento da superfície grava apenas ao terminar o gesto.
 - Histórico registra uma transação por gesto, não por frame.
 - Alterações no Inspector atualizam apenas o grupo e a prévia necessária.
 - Não reconstruir todo o DOM da ficha para cada mudança de gap, cor ou seleção.
