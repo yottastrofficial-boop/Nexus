@@ -10208,7 +10208,7 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 
 
 /* Ajustes de geometria, seleção e molduras recuperados da implementação recente. */
-/* A superfície do grupo é a única responsável pelo fundo e pela borda dos membros. */
+/* A seleção muda apenas o contorno; a superfície compartilhada controla fundo e borda dos membros. */
 .nexus-canvas .nexus-component.is-selected:not(.is-group-selected-member),
 .nexus-canvas .nexus-component.is-selection-highlight:not(.is-group-selected-member) {
   outline: 1px solid var(--nexus-highlight-color, #78b7e8) !important;
