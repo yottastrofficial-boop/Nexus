@@ -36,3 +36,17 @@ assert.ok(interactions.includes('label: "Selecionar grupo proprietário"'),
   "A grouped component context menu must expose its owning group.");
 assert.match(interactions, /if \(component && groupId\) \{[\s\S]*?label: "Selecionar grupo proprietário"[\s\S]*?membersByGroupId\.get\(groupId\)[\s\S]*?setSelection\([\s\S]*?groupId/,
   "Selecting the owning group must select its full descendant composition and mark that group as explicitly selected.");
+
+
+const duplicateStart = sheet.indexOf("async _duplicateComponents(ids)");
+const duplicateEnd = sheet.indexOf("async _newLayout()", duplicateStart);
+assert.ok(duplicateStart >= 0 && duplicateEnd > duplicateStart);
+const duplicateMethod = sheet.slice(duplicateStart, duplicateEnd);
+assert.match(duplicateMethod, /links: layout\.links \?\? \[\]/,
+  "Duplicating a composition must include its layout-level links in the snapshot.");
+assert.match(duplicateMethod, /layout\.links\.push\(\.\.\.\(copies\.links \?\? \[\]\)\)/,
+  "Duplicated internal links must be appended with their remapped endpoints.");
+assert.match(interactions, /links: sheet\._currentLayout\?\.links \?\? \[\]/,
+  "Clipboard snapshots must include the layout-level links.");
+assert.match(interactions, /layout\.links\.push\(\.\.\.\(copies\.links \?\? \[\]\)\)/,
+  "Pasting a composition must restore its remapped internal links.");
