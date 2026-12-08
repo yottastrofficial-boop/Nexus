@@ -292,6 +292,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         ...clone(group),
         id: groupIdMap.get(String(group.id)),
         parentGroupId: groupIdMap.get(String(group.parentGroupId ?? "")) ?? "",
+        ...(group.manualBounds ? { manualBounds: translateGroupBounds(group.manualBounds, offset, offset) } : {}),
         componentIds: (group.componentIds ?? [])
           .filter(id => idMap.has(String(id)))
           .map(id => idMap.get(String(id)))
