@@ -111,10 +111,15 @@ assert.deepEqual(
   ["selection-child", "selection-nested"],
   "a complete nested branch can be copied without its partially selected ancestor"
 );
+const oneAndNestedGroups = [
+  { id: "single-component", componentIds: ["selection-a"] },
+  { id: "nested-parent", componentIds: [] },
+  { id: "nested-child", parentGroupId: "nested-parent", componentIds: ["selection-b"] }
+];
 assert.deepEqual(
-  getGroupsFullyContainedInSelection(selectionGroups, selectionComponents, ["selection-a", "selection-b"])
+  getGroupsFullyContainedInSelection(oneAndNestedGroups, selectionComponents, ["selection-a", "selection-b"])
     .map(group => group.id),
-  ["selection-root", "selection-child"],
+  ["single-component", "nested-parent", "nested-child"],
   "one-component groups and parents with child-group contents remain eligible"
 );
 assert.equal(
