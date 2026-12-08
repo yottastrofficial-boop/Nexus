@@ -1,6 +1,7 @@
 import { findBestAlignmentMatch, getCanvasDropRect } from "../core/canvas-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
-import { buildGroupHierarchy, getGroupsFullyContainedInSelection } from "../core/group-hierarchy.js";
+import { renderCanvasGroups } from "./canvas-group-rendering.js";
+import { getGroupsFullyContainedInSelection } from "../core/group-hierarchy.js";
 import { clampGroupMoveDelta, getGroupBoundsMap, getGroupCompositionBounds, normalizeGroupBounds, resolveGroupBounds, resizeGroupBounds, translateGroupBounds, translateGroupGeometry, translateGroupLayoutOrigin, unionGroupBounds } from "../core/group-geometry.js";
 import { createListenerScope } from "../core/listener-scope.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
@@ -110,75 +111,13 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     let groupsById = new Map();
     let groupSurfacesById = new Map();
     const renderGroups = () => {
-      canvas.querySelectorAll(".nexus-group-container").forEach(container => {
-        container.querySelectorAll(".nexus-component").forEach(component => canvas.append(component));
-        container.remove();
-      });
-      canvas.querySelectorAll(".nexus-group-surface").forEach(element => element.remove());
-      const layouts = sheet._currentLayout?.groups ?? [];
-      sheet._activeGroups = layouts;
-      const componentElements = elements();
-      const hierarchy = buildGroupHierarchy(layouts, componentElements.map(element => ({ id: element.dataset.id })));
-      for (const element of componentElements) {
-        element.classList.remove("is-group-member", "is-group-inspecting", "is-group-related");
-        delete element.dataset.groupId;
-        element.style.removeProperty("--nexus-group-bg");
-        element.style.removeProperty("--nexus-group-border");
-        element.style.removeProperty("--nexus-group-radius");
-        const ownerId = hierarchy.componentOwner.get(String(element.dataset.id));
-        const owner = ownerId ? hierarchy.groupById.get(ownerId) : null;
-        if (!owner) continue;
-        element.dataset.groupId = ownerId;
-        element.classList.add("is-group-member");
-        element.style.setProperty("--nexus-group-bg", owner.backgroundColor ?? sheet._currentLayout?.cardColor ?? "#273443");
-        element.style.setProperty("--nexus-group-border", owner.borderColor ?? "#52647b");
-        element.style.setProperty("--nexus-group-radius", `${clamp(Number(owner.borderRadius ?? 8),0,32)}px`);
-      }
-      sheet._groupHierarchy = hierarchy;
-      groupsById = hierarchy.groupById;
-      groupSurfacesById = new Map();
-      const elementById = new Map(componentElements.map(element => [String(element.dataset.id), element]));
-      membersByGroupId = new Map(layouts.map(group => [
-        String(group.id),
-        (hierarchy.descendants.get(String(group.id)) ?? []).map(id => elementById.get(String(id))).filter(Boolean)
-      ]));
-      const depthOf = id => hierarchy.depthById.get(String(id)) ?? 0;
-      const maxDepth = layouts.reduce((max, group) => Math.max(max, depthOf(group.id)), 0);
-      const geometryComponents = componentElements.map(element => ({ id: element.dataset.id, ...rectOf(element), hidden: element.hidden }));
-      const boundsById = getGroupBoundsMap(layouts, geometryComponents, hierarchy, { visibleOnly: true });
-      for (const group of [...layouts].sort((a,b)=>depthOf(a.id)-depthOf(b.id))) {
-        const members = (membersByGroupId.get(String(group.id)) ?? []).filter(element => !element.hidden);
-        const bounds = boundsById.get(String(group.id));
-        if (!members.length || !bounds) continue;
-        Object.assign(group, bounds);
-        const surface = document.createElement("div");
-        surface.className = "nexus-group-surface";
-        surface.classList.add("is-" + (["folder","container","section"].includes(group.kind) ? group.kind : "container"));
-        if (group.hidden) surface.classList.add("is-layer-hidden");
-        if (group.locked) surface.classList.add("is-locked");
-        if (sheet._mode !== "appearance") surface.classList.add("is-static");
-        surface.dataset.groupId = String(group.id);
-        surface.dataset.groupDepth = String(depthOf(group.id));
-        surface.hidden = !!group.hidden;
-        surface.setAttribute("role", "group");
-        surface.setAttribute("aria-label", `Grupo ${String(group.name ?? "sem nome").slice(0,48)}`);
-        if (String(sheet._selectedGroupId ?? "") === String(group.id)) surface.classList.add("is-selected");
-        surface.style.setProperty("--nexus-group-outline-offset", `${(maxDepth-depthOf(group.id))*2}px`);
-        const baseZ = members.reduce((min, element) => Math.min(min, Number(element.style.zIndex) || 1), Infinity);
-        Object.assign(surface.style, { left: `${bounds.x}px`, top: `${bounds.y}px`, width: `${bounds.w}px`, height: `${bounds.h}px`, zIndex: String(Math.max(0,baseZ-1)) });
-        surface.style.setProperty("--nexus-group-bg", group.backgroundColor ?? sheet._currentLayout?.cardColor ?? "#273443");
-        surface.style.setProperty("--nexus-group-border", group.borderColor ?? "#52647b");
-        surface.style.setProperty("--nexus-group-radius", `${clamp(Number(group.borderRadius ?? 8),0,32)}px`);
-        if(group.kind==="section"||group.showHeader===true){
-          const heading=document.createElement("div");
-          heading.className="nexus-group-heading";
-          const title=document.createElement("span");
-          title.textContent=String(group.title??group.name??"Grupo").slice(0,48);
-          heading.append(title);surface.append(heading);
-        }
-        canvas.append(surface);
-        groupSurfacesById.set(String(group.id), surface);
-      }
+      // Um único renderer controla a estrutura visual, a hierarquia e os índices
+      // usados pelos gestos. Isso evita divergência entre render inicial e resize.
+      const result = renderCanvasGroups(sheet, root, { clampValue: clamp });
+      groupsById = result.hierarchy?.groupById ?? new Map();
+      membersByGroupId = result.membersByGroupId ?? new Map();
+      groupSurfacesById = result.surfaces ?? new Map();
+      return result;
     };
     const updateConnectedCorners = () => updateCanvasConnectedCorners(canvas);
     let cornerFrame = 0;
