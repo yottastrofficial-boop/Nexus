@@ -21,7 +21,7 @@ import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./ac
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, getEffectiveGroupState, getGroupDescendantComponentIds, getGroupsFullyContainedInSelection, pruneEmptyGroups, reorderGroupSubtree, validateGroupParent } from "../core/group-hierarchy.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
-import { clearAncestorGroupSurfaceInsets, clearGroupAndAncestorSurfaceInsets, clearGroupSurfaceInsetsForComponents, getGroupLayoutOrigin, getGroupSurfaceBounds, normalizeGroupSurfaceInsets } from "../core/group-geometry.js";
+import { clearAncestorGroupSurfaceInsets, clearGroupAndAncestorSurfaceInsets, clearGroupSurfaceInsetsForComponents, getCanvasContentBounds, getGroupLayoutOrigin, getGroupSurfaceBounds, normalizeGroupSurfaceInsets } from "../core/group-geometry.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
 import { mergeLayoutSnapshots } from "../core/layout-merge.js";
@@ -721,8 +721,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
         image: isImageSource(group.layerImage) ? group.layerImage : "",
         collapsed: !!this._collapsedLayerGroups?.has(row.id),
         label: group.name ?? "Grupo",
-        z: members.length ? Math.min(...members.map(item => Number(item.z) || 0)) : 0,
-        stackOrder: members.length ? Math.min(...members.map(item => Number(item.stackOrder) || 0)) : 0,
+        z: members.reduce((minimum, item) => Math.min(minimum, Number(item.z) || 0), members.length ? Infinity : 0),
+        stackOrder: members.reduce((minimum, item) => Math.min(minimum, Number(item.stackOrder) || 0), members.length ? Infinity : 0),
         kind: "group",
         hidden: !!group.hidden,
         locked: !!group.locked,
@@ -984,7 +984,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const composed=applyGroupLayouts(layout.groups,layout.components);
     layout.groups=composed.groups;layout.components=composed.components;
     hierarchy=buildGroupHierarchy(layout.groups,layout.components);
-    for(const group of layout.groups){const members=(hierarchy.descendants.get(String(group.id))??[]).map(id=>layout.components.find(c=>c.id===id)).filter(Boolean);group.z=members.length?Math.min(...members.map(c=>Number(c.z)||0)):0;}
+    for(const group of layout.groups){const members=(hierarchy.descendants.get(String(group.id))??[]).map(id=>layout.components.find(c=>c.id===id)).filter(Boolean);group.z=members.reduce((minimum,c)=>Math.min(minimum,Number(c.z)||0),members.length?Infinity:0);}
     return layout;
   }
 
@@ -2208,10 +2208,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const items = composition.components.map(item => ({ ...item, definition: COMPONENTS[item.type] })).filter(item => item.definition);
     if (!items.length) return;
     this._captureHistory();
-    const totalWidth = Math.max(...items.map(item => (item.x ?? 0) + (item.w ?? item.definition.w)));
-    const totalHeight = Math.max(...items.map(item => (item.y ?? 0) + (item.h ?? item.definition.h)));
+    const totalWidth = items.reduce((maximum, item) => Math.max(maximum, (item.x ?? 0) + (item.w ?? item.definition.w)), 0);
+    const totalHeight = items.reduce((maximum, item) => Math.max(maximum, (item.y ?? 0) + (item.h ?? item.definition.h)), 0);
     const origin = this._findFreePosition(layout, Math.min(totalWidth, layout.width), Math.min(totalHeight, layout.height));
     const ids = [];
+    let nextStackOrder = layout.components.reduce((maximum, existing) => Math.max(maximum, Number(existing.stackOrder) || 0), -1) + 1;
     for (const item of items) {
       const definition = item.definition;
       const width = clamp(Number(item.w) || definition.w, 80, Math.min(600, layout.width));
@@ -2221,7 +2222,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         id, type: item.type, x: clamp(origin.x + (item.x ?? 0), 0, layout.width - width),
         y: clamp(origin.y + (item.y ?? 0), 0, layout.height - height),
         w: width, h: height, z: 0,
-        stackOrder: Math.max(-1, ...layout.components.map(existing => Number(existing.stackOrder) || 0)) + 1,
+        stackOrder: nextStackOrder++,
         ...(item.type === "asset-text" ? { text: item.text ?? definition.label } : {}),
         ...(item.type === "asset-notes" ? { placeholder: "Escreva suas anotações…" } : {}),
         ...(item.type === "asset-meter" ? { format: "bar", dataPath: "" } : {})
@@ -2231,11 +2232,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (ids.length > 1) {
       layout.groups ??= [];
       const members = layout.components.filter(component => ids.includes(component.id));
-      const left = Math.min(...members.map(component => component.x));
-      const top = Math.min(...members.map(component => component.y));
-      const right = Math.max(...members.map(component => component.x + component.w));
-      const bottom = Math.max(...members.map(component => component.y + component.h));
-      layout.groups.push({ id: `grp-${foundry.utils.randomID(8)}`, name: composition.label, componentIds: ids, x: left, y: top, w: right-left, h: bottom-top, z: 0 });
+      const bounds = getCanvasContentBounds(members);
+      if (bounds) layout.groups.push({ id: `grp-${foundry.utils.randomID(8)}`, name: composition.label, componentIds: ids, ...bounds, z: 0 });
     }
     layouts[active] = layout;
     this._selectedIds = new Set(ids); this._selectedGroupId = null;
@@ -2604,19 +2602,17 @@ export class NexusActorSheet extends NexusActorSheetBase {
     for (const componentId of directIds) {
       for (const group of layout.groups) group.componentIds = (group.componentIds ?? []).filter(id => id !== componentId);
     }
+    const selectedComponents = layout.components.filter(component => selectedIds.has(component.id));
     const group = {
       id, name: `Grupo ${layout.groups.length + 1}`, parentGroupId: commonParent,
       componentIds: directIds,
-      z: Math.min(...layout.components.filter(component => selectedIds.has(component.id)).map(component => Number(component.z) || 0))
+      z: selectedComponents.reduce((minimum, component) => Math.min(minimum, Number(component.z) || 0), 0)
     };
     layout.groups.push(group);
     const nextHierarchy = buildGroupHierarchy(layout.groups, layout.components);
     const members = (nextHierarchy.descendants.get(id) ?? []).map(memberId => layout.components.find(component => component.id === memberId)).filter(Boolean);
-    if (members.length) {
-      const left = Math.min(...members.map(item => item.x)), top = Math.min(...members.map(item => item.y));
-      const right = Math.max(...members.map(item => item.x + item.w)), bottom = Math.max(...members.map(item => item.y + item.h));
-      Object.assign(group, { x:left, y:top, w:right-left, h:bottom-top });
-    }
+    const groupBounds = getCanvasContentBounds(members);
+    if (groupBounds) Object.assign(group, groupBounds);
     layout.groups = layout.groups.filter(item => (nextHierarchy.descendants.get(String(item.id)) ?? []).length > 0);
     await this._writeLayouts(layouts, active);
     this._selectedGroupId = id;
@@ -2642,7 +2638,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
     });
     const name = String(result?.name ?? "").trim().slice(0, 48);
     if (!name) return false;
-    const left = Math.min(...members.map(item => item.x)), top = Math.min(...members.map(item => item.y));
+    const contentBounds = getCanvasContentBounds(members);
+    const left = contentBounds?.x ?? 0, top = contentBounds?.y ?? 0;
     const subtree = (layout.groups ?? []).filter(item => {
       let cursor = String(item.id), seen = new Set();
       while (cursor && !seen.has(cursor)) { if (cursor === groupId) return true; seen.add(cursor); cursor = hierarchy.parentById.get(cursor) ?? ""; }
@@ -3084,8 +3081,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
       return result;
     };
 
-    const width = Math.max(...sourceComponents.map(item => (Number(item.x) || 0) + (Number(item.w) || item.definition.w)));
-    const height = Math.max(...sourceComponents.map(item => (Number(item.y) || 0) + (Number(item.h) || item.definition.h)));
+    const width = sourceComponents.reduce((maximum, item) => Math.max(maximum, (Number(item.x) || 0) + (Number(item.w) || item.definition.w)), 0);
+    const height = sourceComponents.reduce((maximum, item) => Math.max(maximum, (Number(item.y) || 0) + (Number(item.h) || item.definition.h)), 0);
     const safeWidth = Math.min(width, layout.width);
     const safeHeight = Math.min(height, layout.height);
     const origin = position && Number.isFinite(Number(position.x)) && Number.isFinite(Number(position.y))
@@ -3299,7 +3296,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     else if(direction==="forward") { for(let i=ordered.length-2;i>=0;i--) if(ids.has(ordered[i].id)&&!ids.has(ordered[i+1].id)) [ordered[i],ordered[i+1]]=[ordered[i+1],ordered[i]]; }
     else if(direction==="backward") { for(let i=1;i<ordered.length;i++) if(ids.has(ordered[i].id)&&!ids.has(ordered[i-1].id)) [ordered[i],ordered[i-1]]=[ordered[i-1],ordered[i]]; }
     ordered.forEach((c,i)=>c.z=i+1); layout.components=ordered;
-    for (const group of (layout.groups ?? [])) { const members=ordered.filter(c=>(group.componentIds??[]).includes(c.id)); if(members.length) group.z=Math.min(...members.map(c=>c.z)); }
+    for (const group of (layout.groups ?? [])) { const members=ordered.filter(c=>(group.componentIds??[]).includes(c.id)); if(members.length) group.z=members.reduce((minimum,c)=>Math.min(minimum,Number(c.z)||0),Infinity); }
     await this._writeLayouts(layouts,active); this.render({ force: true });
   }
   async _reorderLayer(sourceId, targetId, placement = "before") {
@@ -3355,7 +3352,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const rest = orderedComponents.filter(component => !movingSet.has(component.id));
     const targetIndexes = rest.map((component,index)=>targetIds.includes(component.id)?index:-1).filter(index=>index>=0);
     if (targetIndexes.length && moving.length) {
-      const insertAt = placement === "after" ? Math.max(...targetIndexes)+1 : placement === "inside" ? Math.max(...targetIndexes)+1 : Math.min(...targetIndexes);
+      const firstTargetIndex = targetIndexes.reduce((minimum,index)=>Math.min(minimum,index),Infinity);
+      const lastTargetIndex = targetIndexes.reduce((maximum,index)=>Math.max(maximum,index),-Infinity);
+      const insertAt = placement === "after" || placement === "inside" ? lastTargetIndex + 1 : firstTargetIndex;
       rest.splice(insertAt,0,...moving); rest.forEach((component,index)=>{ component.z=index; }); layout.components = rest;
     }
     let nextHierarchy = buildGroupHierarchy(layout.groups, layout.components);
@@ -3363,7 +3362,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     nextHierarchy = buildGroupHierarchy(layout.groups, layout.components);
     for (const group of layout.groups) {
       const members = (nextHierarchy.descendants.get(String(group.id)) ?? []).map(id=>layout.components.find(component=>component.id===id)).filter(Boolean);
-      if (members.length) group.z = Math.min(...members.map(component=>Number(component.z)||0));
+      if (members.length) group.z = members.reduce((minimum,component)=>Math.min(minimum,Number(component.z)||0),Infinity);
     }
     await this._writeLayouts(layouts, active);
     this.render({ force: true });
