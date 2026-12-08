@@ -3,7 +3,7 @@ import { NEXUS_COMPONENTS as COMPONENTS, normalizeNexusComponentDimension, norma
 import { normalizeUniversalCard } from "../core/universal-card-model.js";
 import { createLibraryDefinition, createLibraryComponentInstance, applyLibraryLayoutOverrides } from "../core/library-models.js";
 import { readNexusLibraryCollection, writeNexusLibraryCollection } from "../core/library-store.js";
-import { DEFAULT_LAYOUT, THEME_TOKENS, THEME_PALETTES, applyScopedTheme } from "../core/theme.js";
+import { DEFAULT_LAYOUT, THEME_TOKENS, THEME_PALETTES, applyScopedTheme, shouldUseLocalTheme } from "../core/theme.js";
 import { DESIGN_THEME_CHOICES } from "../core/design-constants.js";
 import { NexusPanelWindow } from "./panel-window.js";
 import { normalizeSheetSelection, resolveSheetFocusTarget } from "./sheet-focus-controller.js";
@@ -783,7 +783,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       themeChoices: (() => {
         const effectiveTheme = game.nexus?.design?.getEffectiveTheme?.() ?? null;
         const effectiveProfileId = effectiveTheme?.profile?.id ?? "";
-        const inheritsGlobalTheme = !Object.hasOwn(THEME_TOKENS, layout.theme);
+        const inheritsGlobalTheme = !shouldUseLocalTheme(layout);
         let savedProfiles = [];
         try {
           savedProfiles = game.nexus?.design?.library?.list?.() ?? [];
@@ -798,7 +798,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
           ...savedProfiles.map(profile => ({
             id: `library:${profile.id}`,
             label: profile.name || "Aparência salva",
-            selected: String(profile.id) === String(effectiveProfileId),
+            selected: inheritsGlobalTheme && String(profile.id) === String(effectiveProfileId),
             library: true
           }))
         ];
