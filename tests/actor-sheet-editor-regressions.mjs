@@ -59,6 +59,10 @@ assert.match(sheet, /const minX = members\.reduce/,
   "saving non-free groups must recalculate the content origin without undefined geometry values");
 assert.match(canvasInteractions, /movingGroups[\s\S]*?getGroupBoundsMap[\s\S]*?clampGroupMoveDelta/,
   "keyboard movement must clamp the full selected group frame to Canvas limits");
+assert.match(canvasInteractions, /const markGestureActive = \(\) =>/,
+  "the Canvas must enter gesture state only after a real gesture begins");
+assert.match(canvasInteractions, /if\(pointerMoveFrame\)[\s\S]*?processPointerMove\(latest\)/,
+  "pointerup must flush the last queued movement before persisting the gesture");
 assert.match(canvasInteractions, /Object\.assign\(group, translateGroupGeometry\(group, dx, dy\)\)/,
   "keyboard movement must translate both manual group frames and automatic layout origins");
 assert.match(canvasInteractions, /type==="group-resize"/,
