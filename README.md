@@ -4,7 +4,7 @@ Versão 1.0.0.213 — build de teste para validação das correções de Canvas,
 
 **Versão do pacote:** 1.0.0.213. **Versão estável anterior:** 1.0.0.212. O manifesto estável ainda distribui a Versão 1.0.0.212 até a confirmação do novo pacote. Esta build incorpora a revisão estrutural do Canvas e prepara uma nova rodada de testes funcionais no Foundry.
 
-A validação automatizada da versão candidata está em execução. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente e é o objetivo desta build.
+A validação automatizada do pacote e a geração do ZIP foram aprovadas pelo workflow. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente e é o objetivo desta build.
 
 **Compatibilidade-alvo:** Foundry VTT 14, build 360.
 
