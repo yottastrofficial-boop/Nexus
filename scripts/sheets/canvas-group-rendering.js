@@ -42,8 +42,8 @@ export function renderCanvasGroups(sheet, root) {
     if (!owner) continue;
     component.dataset.groupId = ownerId;
     component.classList.add("is-group-member");
-    component.style.setProperty("--nexus-group-bg",owner.backgroundColor ?? sheet._currentLayout?.cardColor ?? "#273443");
-    component.style.setProperty("--nexus-group-border", owner.borderColor ?? "#52647b");
+    component.style.setProperty("--nexus-group-bg",owner.backgroundColor ?? "var(--nexus-component-containers-background,var(--nexus-panel-card,#273443))");
+    component.style.setProperty("--nexus-group-border", owner.borderColor ?? "var(--nexus-component-containers-border,var(--nexus-panel-border,#52647b))");
     component.style.setProperty("--nexus-group-radius", `${Math.min(32,Math.max(0,Number(owner.borderRadius??8)||0))}px`);
   }
   sheet._groupHierarchy = hierarchy;
@@ -87,11 +87,11 @@ export function renderCanvasGroups(sheet, root) {
       left: `${bounds.x}px`, top: `${bounds.y}px`, width: `${bounds.w}px`, height: `${bounds.h}px`,
       zIndex: String(Math.max(0, baseZ - 1))
     });
-    const radius = Number(group.borderRadius ?? 8);
-    const safeRadius = Number.isFinite(radius) ? Math.min(32, Math.max(0, radius)) : 8;
-    surface.style.setProperty("--nexus-group-bg", group.backgroundColor ?? sheet._currentLayout?.cardColor ?? "#273443");
-    surface.style.setProperty("--nexus-group-border", group.borderColor ?? "#52647b");
-    surface.style.setProperty("--nexus-group-radius", `${safeRadius}px`);
+    const radius = Number(group.borderRadius);
+    const safeRadius = Number.isFinite(radius) ? `${Math.min(32, Math.max(0, radius))}px` : "var(--nexus-component-containers-radius,var(--nexus-radius-panel,8px))";
+    surface.style.setProperty("--nexus-group-bg", group.backgroundColor ?? "var(--nexus-component-containers-background,var(--nexus-panel-card,#273443))");
+    surface.style.setProperty("--nexus-group-border", group.borderColor ?? "var(--nexus-component-containers-border,var(--nexus-panel-border,#52647b))");
+    surface.style.setProperty("--nexus-group-radius", safeRadius);
     if(group.kind==="section"||group.showHeader===true){const heading=document.createElement("div");heading.className="nexus-group-heading";const title=document.createElement("span");title.textContent=String(group.title??group.name??"Grupo").slice(0,48);heading.append(title);surface.append(heading);}
     canvas.append(surface);
     surfaces.set(String(group.id), surface);
