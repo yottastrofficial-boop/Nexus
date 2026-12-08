@@ -34,12 +34,15 @@ export function renderCanvasGroups(sheet, root) {
   sheet._activeGroups = groups;
   const hierarchy = buildGroupHierarchy(groups, components.map(element => ({ id: element.dataset.id })));
   for (const component of components) {
-    component.classList.remove("is-group-member", "is-group-inspecting", "is-group-related");
+    component.classList.remove("is-group-member", "is-group-inspecting", "is-group-related", "is-group-hidden", "is-group-locked");
     delete component.dataset.groupId;
     component.style.removeProperty("--nexus-group-bg");
     component.style.removeProperty("--nexus-group-border");
     component.style.removeProperty("--nexus-group-radius");
-    const ownerId = hierarchy.componentOwner.get(String(component.dataset.id));
+    const componentId = String(component.dataset.id);
+    component.classList.toggle("is-group-hidden", hierarchy.componentHiddenByGroup.get(componentId) === true);
+    component.classList.toggle("is-group-locked", hierarchy.componentLockedByGroup.get(componentId) === true);
+    const ownerId = hierarchy.componentOwner.get(componentId);
     const owner = ownerId ? hierarchy.groupById.get(ownerId) : null;
     if (!owner) continue;
     component.dataset.groupId = ownerId;
@@ -59,11 +62,11 @@ export function renderCanvasGroups(sheet, root) {
   const surfaces = new Map();
   const membersByGroupId = new Map(groups.map(group => [
     String(group.id),
-    (hierarchy.descendants.get(String(group.id)) ?? []).map(id => elementById.get(String(id))).filter(Boolean)
+    (hierarchy.descendants.get(String(group.id)) ?? []).map(id => elementById.get(String(id))).filter(element => element && !element.hidden && !element.classList.contains("is-group-hidden"))
   ]));
   for (const group of ordered) {
     const ids = hierarchy.descendants.get(String(group.id)) ?? [];
-    const members = ids.map(id => elementById.get(String(id))).filter(element => element && !element.hidden);
+    const members = ids.map(id => elementById.get(String(id))).filter(element => element && !element.hidden && !element.classList.contains("is-group-hidden"));
     const bounds = boundsById.get(String(group.id));
     if (!members.length || !bounds) continue;
     Object.assign(group, bounds);
@@ -71,8 +74,8 @@ export function renderCanvasGroups(sheet, root) {
     surface.classList.add("nexus-group-surface");
     const kindClass = ["folder","container","section"].includes(group.kind) ? group.kind : "container";
     for (const kind of ["folder","container","section"]) surface.classList.toggle("is-" + kind, kind === kindClass);
-    surface.classList.toggle("is-layer-hidden", !!group.hidden);
-    surface.classList.toggle("is-locked", !!group.locked);
+    surface.classList.toggle("is-layer-hidden", hierarchy.effectiveHiddenById.get(String(group.id)) === true);
+    surface.classList.toggle("is-locked", hierarchy.effectiveLockedById.get(String(group.id)) === true);
     surface.classList.toggle("is-static", sheet._mode !== "appearance");
     surface.dataset.groupId = String(group.id);
     surface.dataset.groupDepth = String(depthOf(group.id));
@@ -83,7 +86,7 @@ export function renderCanvasGroups(sheet, root) {
     surface.setAttribute("aria-label", `Grupo ${String(group.name ?? "sem nome").slice(0,48)}`);
     const selectedGroupIds = sheet._selectedGroupIds ?? new Set();
     surface.classList.toggle("is-selected", String(sheet._selectedGroupId ?? "") === String(group.id) || selectedGroupIds.has(String(group.id)));
-    surface.hidden = !!group.hidden;
+    surface.hidden = hierarchy.effectiveHiddenById.get(String(group.id)) === true;
     const baseZ = members.reduce((min, element) => Math.min(min, readDimension(element.style.zIndex, 1)), Infinity);
     Object.assign(surface.style, {
       left: `${bounds.x}px`, top: `${bounds.y}px`, width: `${bounds.w}px`, height: `${bounds.h}px`,

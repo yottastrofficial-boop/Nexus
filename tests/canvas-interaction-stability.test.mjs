@@ -15,6 +15,13 @@ assert.match(groupRenderer, /existingSurfaces\s*=\s*new Map/);
 assert.match(groupRenderer, /existingSurfaces\.get\(String\(group\.id\)\)/);
 assert.doesNotMatch(groupRenderer, /querySelectorAll\("\.nexus-group-surface"\)\.forEach\(surface\s*=>\s*surface\.remove\(\)\)/);
 
+// Hidden and locked state propagates from ancestors to descendants.
+assert.match(groupRenderer, /componentHiddenByGroup\.get\(componentId\)/);
+assert.match(groupRenderer, /componentLockedByGroup\.get\(componentId\)/);
+assert.match(groupRenderer, /effectiveHiddenById\.get\(String\(group\.id\)\)/);
+assert.match(interactions, /is-group-locked/);
+assert.match(styles, /\.nexus-component\.is-group-hidden\s*\{[\s\S]*?display:\s*none/);
+
 // Components inside groups participate in contact/corner calculations.
 assert.match(corners, /const components = allComponents;/);
 assert.doesNotMatch(corners, /allComponents\.filter\(node\s*=>\s*!node\.classList\.contains\("is-group-member"\)\)/);
