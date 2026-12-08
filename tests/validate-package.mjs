@@ -387,6 +387,14 @@ const canvasLockedMovementTests = await read("tests/canvas-locked-movement.test.
 const groupCompositionOriginTests = await read("tests/group-composition-nested-origin.test.mjs");
 assert.ok(canvasLockedMovementTests.includes("locked Canvas elements never enter a movement gesture"), "Componentes bloqueados devem possuir regressão de movimento");
 assert.ok(groupCompositionOriginTests.includes("parent layout movement shifts nested layout origins"), "Subgrupos devem preservar a origem após deslocamentos do grupo-pai");
+const groupOperations = await read("scripts/core/group-operations.js");
+const groupOperationsTests = await read("tests/group-operations.test.mjs");
+assert.ok(groupOperationsTests.includes("deleting members preserves one-member groups"), "A exclusão deve preservar grupos com membros remanescentes");
+assert.ok(groupOperationsTests.includes("duplicating a nested selection remaps every identity"), "A duplicação deve preservar IDs e relações dos grupos aninhados");
+assert.ok(sheet.includes("removeComponentsFromGroupHierarchy") && sheet.includes("cloneGroupAwareSelection"), "A ficha deve usar operações conscientes da hierarquia ao excluir e duplicar");
+assert.ok(canvasInteractions.includes("getCompleteGroupsForSelection") && canvasInteractions.includes("cloneGroupAwareSelection"), "Copiar e colar devem preservar a composição hierárquica");
+assert.ok(groupOperations.includes("rootParentMode") && groupOperations.includes("layoutOrigin"), "As operações de grupo devem controlar vínculos externos e origens de layout");
+
 const canvasViewportSource = await read("scripts/sheets/canvas-viewport.js");
 const canvasPlayInteractions = await read("scripts/sheets/canvas-play-interactions.js");
 const themeModule = await read("scripts/core/theme.js");
