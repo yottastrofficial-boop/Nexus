@@ -82,3 +82,63 @@ test("uma falha de destino mantém a prévia disponível para nova tentativa", a
   await assert.rejects(() => registry.commit(preview.planId), /falha temporária/);
   assert.deepEqual(await registry.commit(preview.planId), { ok: true });
 });
+
+
+test("reserva capacidade antes de aguardar adaptadores concorrentes", async () => {
+  const registry = createRegistry({ limits: { maxPendingPlans: 1 } });
+  let releaseRead;
+  const readGate = new Promise(resolve => { releaseRead = resolve; });
+  let reads = 0;
+  registry.registerSource({
+    id:"concurrent-source",
+    label:"Origem concorrente",
+    read: async input => {
+      reads++;
+      if (input.wait) await readGate;
+      return input.payload;
+    }
+  });
+  registry.registerDestination({
+    id:"concurrent-destination",
+    label:"Destino concorrente",
+    supports:() => true,
+    preview:async items => ({ count:items.length }),
+    commit:async () => ({ ok:true })
+  });
+  const first = registry.prepare({
+    sourceId:"concurrent-source",
+    destinationId:"concurrent-destination",
+    input:{wait:true,payload:{items:[{type:"component",name:"A",data:{}}]}}
+  });
+  await assert.rejects(() => registry.prepare({
+    sourceId:"concurrent-source",
+    destinationId:"concurrent-destination",
+    input:{payload:{items:[{type:"component",name:"B",data:{}}]}}
+  }), /limite de prévias pendentes/);
+  assert.equal(reads,1);
+  releaseRead();
+  await first;
+  assert.equal(registry.pendingPlans,1);
+});
+
+test("prévia abandonada expira e deixa de ocupar capacidade", async () => {
+  let timestamp = 1000;
+  const registry = createRegistry({
+    limits:{maxPendingPlans:1,maxPlanAgeMs:1000},
+    now:() => timestamp
+  });
+  registry.registerSource({id:"expiry-source",label:"Origem",read:async input=>input});
+  registry.registerDestination({
+    id:"expiry-destination",label:"Destino",
+    supports:() => true,preview:async () => ({}),commit:async () => ({ok:true})
+  });
+  const preview = await registry.prepare({
+    sourceId:"expiry-source",
+    destinationId:"expiry-destination",
+    input:{items:[{type:"component",name:"A",data:{}}]}
+  });
+  assert.equal(registry.pendingPlans,1);
+  timestamp += 1000;
+  assert.equal(registry.pendingPlans,0);
+  await assert.rejects(() => registry.commit(preview.planId), /inexistente|expirada|confirmada/);
+});
