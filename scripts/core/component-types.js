@@ -63,3 +63,15 @@ export const NEXUS_COMPONENTS = Object.freeze({
   notes: { label: "Anotações", namespace: "core.notes", w: 260, h: 150, path: "notes", kind: "text" },
   "custom-card": { label: "Card personalizado", namespace: "nexus.custom.card", w: 220, h: 120, kind: "custom" }
 });
+
+
+/**
+ * Saved component dimensions use whole CSS pixels. The placement grid must
+ * never quantize a component's width or height during save/load normalization.
+ */
+export function normalizeNexusComponentPixelDimension(value, fallback = 100) {
+  const numeric = Number(value);
+  const safeValue = Number.isFinite(numeric) && numeric > 0 ? numeric : Number(fallback);
+  const base = Number.isFinite(safeValue) && safeValue > 0 ? safeValue : 100;
+  return Math.max(1, Math.round(base));
+}
