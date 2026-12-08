@@ -51,6 +51,7 @@ Não houve alteração direta em `main`. Não foi utilizado Playwright. Nenhuma 
 - O salvamento de Pilha/Grade calcula a origem a partir dos membros reais, corrigindo uma referência a coordenadas inexistentes que podia interromper a persistência.
 - A Biblioteca preserva `surfaceInsets` ao criar snapshots de grupos.
 - Reordenar grupos move a subárvore inteira sem separar descendentes e valida ciclos em qualquer direção.
+- A mesclagem concorrente de layouts preserva reordenações e posições de novas entradas sem descartar alterações simultâneas em propriedades de outros itens.
 - Cálculos de limites e camadas passaram a usar reduções iterativas em vez de espalhar coleções grandes como argumentos de `Math.min/Math.max`.
 
 **Persistência:** a geometria manual é gravada ao concluir o gesto, não a cada quadro.
@@ -103,6 +104,7 @@ O grupo movido preserva sua própria expansão; os grupos ancestrais voltam a aj
 - `tests/group-geometry.test.mjs`: cálculo de limites, margens, origem automática, restrição ao Canvas, invalidação de expansão e preservação no snapshot da Biblioteca.
 - `tests/group-state.test.mjs`: propagação de ocultação e bloqueio por ancestrais.
 - `tests/group-reorder.test.mjs`: reordenação de subárvores e prevenção de ciclos.
+- `tests/layout-merge-order.test.mjs`: preservação de ordem e inserções durante gravações concorrentes.
 - `tests/group-composition.test.mjs`: composição hierárquica, idempotência e preservação das dimensões dos componentes.
 - `tests/property-registry-identity.test.mjs`: IDs canônicos após mesclagem e resolução de caminhos legados.
 - `tests/migration-skill-merge.test.mjs`: preservação de dados antigos quando o registro canônico existe, mas está incompleto.
