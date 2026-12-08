@@ -69,17 +69,29 @@ function normalizePackage(raw, limits) {
  * Registry for trusted source/destination adapters. Imported payloads remain
  * inert JSON; adapters own format conversion and destination-specific preview.
  */
-export function createLibraryTransferRegistry({ limits = {}, createPlanId } = {}) {
+export function createLibraryTransferRegistry({ limits = {}, createPlanId, now = () => Date.now() } = {}) {
   const safeLimits = {
     maxItems: Math.max(1, Math.min(10000, Number(limits.maxItems) || DEFAULT_LIMITS.maxItems)),
     maxDepth: Math.max(1, Math.min(40, Number(limits.maxDepth) || DEFAULT_LIMITS.maxDepth)),
     maxBytes: Math.max(1024, Math.min(25 * 1024 * 1024, Number(limits.maxBytes) || DEFAULT_LIMITS.maxBytes)),
     maxNodes: Math.max(1000, Math.min(500000, Number(limits.maxNodes) || 100000)),
-    maxPendingPlans: Math.max(1, Math.min(500, Number(limits.maxPendingPlans) || 100))
+    maxPendingPlans: Math.max(1, Math.min(500, Number(limits.maxPendingPlans) || 100)),
+    maxPlanAgeMs: Math.max(1000, Math.min(24 * 60 * 60 * 1000, Number(limits.maxPlanAgeMs) || 15 * 60 * 1000))
   };
   const sources = new Map();
   const destinations = new Map();
   const plans = new Map();
+  let preparingPlans = 0;
+  const currentTime = () => {
+    const value = Number(now());
+    return Number.isFinite(value) ? value : Date.now();
+  };
+  const pruneExpiredPlans = () => {
+    const timestamp = currentTime();
+    for (const [id, plan] of plans) {
+      if (timestamp - plan.createdAt >= safeLimits.maxPlanAgeMs) plans.delete(id);
+    }
+  };
   const makePlanId = createPlanId ?? (() => globalThis.crypto?.randomUUID?.() ?? "transfer-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10));
 
   const registerSource = adapter => {
@@ -110,33 +122,48 @@ export function createLibraryTransferRegistry({ limits = {}, createPlanId } = {}
     const destination = destinations.get(String(destinationId ?? ""));
     if (!source) throw new Error("Adaptador de origem indisponível: " + sourceId);
     if (!destination) throw new Error("Adaptador de destino indisponível: " + destinationId);
-    if (plans.size >= safeLimits.maxPendingPlans) throw new Error("Limite de prévias pendentes atingido; descarte prévias antigas antes de continuar.");
-    const transfer = normalizePackage(await source.read(input, context), safeLimits);
-    const supported = [], unsupported = [];
-    for (const item of transfer.items) {
-      if ((await destination.supports(item, context)) === true) supported.push(item);
-      else unsupported.push({ id: item.id, type: item.type, name: item.name, reason: "Tipo não compatível com o destino." });
+    pruneExpiredPlans();
+    if (plans.size + preparingPlans >= safeLimits.maxPendingPlans) {
+      throw new Error("Limite de prévias pendentes atingido; descarte prévias antigas antes de continuar.");
     }
-    const rawDestinationPreview = await destination.preview(Object.freeze(supported), { context, metadata: transfer.metadata, format: transfer.format, version: transfer.version });
-    const destinationPreview = deepFreeze(cloneTransferData(rawDestinationPreview ?? {}, 0, safeLimits.maxDepth, { nodes: 0, bytes: 0, maxNodes: safeLimits.maxNodes, maxBytes: safeLimits.maxBytes }));
-    const planId = String(makePlanId());
-    if (!planId || plans.has(planId)) throw new Error("Não foi possível criar um identificador exclusivo para a prévia.");
-    const preview = deepFreeze({
-      planId,
-      source: { id: source.id, label: source.label },
-      destination: { id: destination.id, label: destination.label },
-      format: transfer.format,
-      version: transfer.version,
-      total: transfer.items.length,
-      compatible: supported.length,
-      unsupported,
-      destinationPreview
-    });
-    plans.set(planId, { source, destination, transfer, supported, destinationPreview, context, state: "prepared" });
-    return preview;
+
+    // Reserve capacity before awaiting adapters so simultaneous preparations
+    // cannot all pass the same pending-plan limit check.
+    preparingPlans++;
+    try {
+      const transfer = normalizePackage(await source.read(input, context), safeLimits);
+      const supported = [], unsupported = [];
+      for (const item of transfer.items) {
+        if ((await destination.supports(item, context)) === true) supported.push(item);
+        else unsupported.push({ id: item.id, type: item.type, name: item.name, reason: "Tipo não compatível com o destino." });
+      }
+      const rawDestinationPreview = await destination.preview(Object.freeze(supported), { context, metadata: transfer.metadata, format: transfer.format, version: transfer.version });
+      const destinationPreview = deepFreeze(cloneTransferData(rawDestinationPreview ?? {}, 0, safeLimits.maxDepth, { nodes: 0, bytes: 0, maxNodes: safeLimits.maxNodes, maxBytes: safeLimits.maxBytes }));
+      const planId = String(makePlanId());
+      if (!planId || plans.has(planId)) throw new Error("Não foi possível criar um identificador exclusivo para a prévia.");
+      const preview = deepFreeze({
+        planId,
+        source: { id: source.id, label: source.label },
+        destination: { id: destination.id, label: destination.label },
+        format: transfer.format,
+        version: transfer.version,
+        total: transfer.items.length,
+        compatible: supported.length,
+        unsupported,
+        destinationPreview
+      });
+      plans.set(planId, {
+        source, destination, transfer, supported, destinationPreview, context,
+        state: "prepared", createdAt: currentTime()
+      });
+      return preview;
+    } finally {
+      preparingPlans--;
+    }
   };
 
   const commit = async (planId, context = undefined) => {
+    pruneExpiredPlans();
     const id = String(planId ?? "");
     const plan = plans.get(id);
     if (!plan) throw new Error("Prévia de transferência inexistente, expirada ou já confirmada.");
@@ -159,7 +186,10 @@ export function createLibraryTransferRegistry({ limits = {}, createPlanId } = {}
     }
   };
 
-  const discard = planId => plans.delete(String(planId ?? ""));
+  const discard = planId => {
+    pruneExpiredPlans();
+    return plans.delete(String(planId ?? ""));
+  };
   return Object.freeze({
     registerSource,
     registerDestination,
@@ -168,6 +198,9 @@ export function createLibraryTransferRegistry({ limits = {}, createPlanId } = {}
     prepare,
     commit,
     discard,
-    get pendingPlans() { return plans.size; }
+    get pendingPlans() {
+      pruneExpiredPlans();
+      return plans.size + preparingPlans;
+    }
   });
 }
