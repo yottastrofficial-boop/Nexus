@@ -1,3 +1,5 @@
+import { getGroupCompositionBounds } from "../core/group-geometry.js";
+
 const MAX_TRANSFER_BYTES = 1024 * 1024;
 
 function cloneTransferData(value) {
@@ -38,8 +40,6 @@ function buildGroupTransfer(layout, groupId, hierarchy, componentTypes) {
   const memberSet = new Set(descendants.map(String));
   const members = (layout.components ?? []).filter(item => memberSet.has(String(item.id)) && componentTypes?.[item.type]);
   if (!members.length) return null;
-  const left = Math.min(...members.map(item => Number(item.x) || 0));
-  const top = Math.min(...members.map(item => Number(item.y) || 0));
   const parentById = hierarchy?.parentById ?? new Map();
   const subtree = (layout.groups ?? []).filter(item => {
     let cursor = String(item.id), visited = new Set();
@@ -50,11 +50,20 @@ function buildGroupTransfer(layout, groupId, hierarchy, componentTypes) {
     }
     return false;
   });
+  const compositionBounds = getGroupCompositionBounds(subtree, members);
+  if (!compositionBounds) return null;
+  const left = compositionBounds.x;
+  const top = compositionBounds.y;
   const groups = subtree.map(item => {
     const copy = cloneTransferData(item);
     const isRoot = String(item.id) === String(groupId);
     copy.parentGroupId = isRoot ? "" : String(item.parentGroupId ?? "");
     if (isRoot) copy.name = cleanTransferLabel(group.name, "Grupo");
+    if (copy.manualBounds) copy.manualBounds = {
+      ...copy.manualBounds,
+      x: Number(copy.manualBounds.x) - left,
+      y: Number(copy.manualBounds.y) - top
+    };
     for (const key of ["x", "y", "w", "h", "z", "stackOrder"]) delete copy[key];
     return copy;
   });
@@ -68,6 +77,11 @@ function buildGroupTransfer(layout, groupId, hierarchy, componentTypes) {
     return copy;
   });
   const groupSettings = cloneTransferData(group);
+  if (groupSettings.manualBounds) groupSettings.manualBounds = {
+    ...groupSettings.manualBounds,
+    x: Number(groupSettings.manualBounds.x) - left,
+    y: Number(groupSettings.manualBounds.y) - top
+  };
   for (const key of ["id", "name", "parentGroupId", "componentIds", "x", "y", "w", "h", "z", "stackOrder"]) delete groupSettings[key];
   return {
     kind: "group",
