@@ -383,6 +383,10 @@ for (const [moduleName, moduleSource] of specializedListenerContracts) {
 }
 const canvasInteractions = await read("scripts/sheets/canvas-interactions.js");
 const canvasGroupRendering = await read("scripts/sheets/canvas-group-rendering.js");
+const canvasLockedMovementTests = await read("tests/canvas-locked-movement.test.mjs");
+const groupCompositionOriginTests = await read("tests/group-composition-nested-origin.test.mjs");
+assert.ok(canvasLockedMovementTests.includes("locked Canvas elements never enter a movement gesture"), "Componentes bloqueados devem possuir regressão de movimento");
+assert.ok(groupCompositionOriginTests.includes("parent layout movement shifts nested layout origins"), "Subgrupos devem preservar a origem após deslocamentos do grupo-pai");
 const canvasViewportSource = await read("scripts/sheets/canvas-viewport.js");
 const canvasPlayInteractions = await read("scripts/sheets/canvas-play-interactions.js");
 const themeModule = await read("scripts/core/theme.js");

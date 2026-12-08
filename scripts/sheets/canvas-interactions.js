@@ -7,6 +7,16 @@ import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js"
 import { hasOpenSheetEditorPanel, isTargetInsideSheetFloatingUI } from "./sheet-panel-context.js";
 
 /**
+ * Returns only selected Canvas elements that are allowed to move.
+ * Locked state already includes direct and inherited group locks.
+ */
+export function getMovableCanvasElements(elements, selectedIds) {
+  return [...(elements ?? [])].filter(element =>
+    selectedIds?.has(element.dataset.id) && !element.classList?.contains("is-locked")
+  );
+}
+
+/**
  * Canvas gestures, selection visuals, pointer interactions and keyboard controls.
  * The Actor Sheet remains responsible for invoking this controller.
  */
@@ -472,8 +482,9 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         const group = groupId ? (sheet._activeGroups ?? []).find(g => g.id === groupId) : null;
         if (!sheet._selectedIds.has(id)) setSelection([id]);
       }
-      const selected=elements().filter(el=>sheet._selectedIds.has(el.dataset.id));
+      const selected=getMovableCanvasElements(elements(),sheet._selectedIds);
       const starts=selected.map(el=>({el,...rectOf(el),inlineStyle:{left:el.style.left,top:el.style.top,width:el.style.width,height:el.style.height}}));
+      if(!starts.length)return;
       gesture={type:edge?"resize":"move",direction:edge,start:p,starts,original:new Set(sheet._selectedIds),target:component,groupStateSnapshots:captureActiveGroupStates(),pointerId:event.pointerId,historyCaptured:false,moved:false};
       canvas.setPointerCapture(event.pointerId);event.preventDefault();
     });
@@ -709,7 +720,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     const beginKeyboardMove = () => {
       if (keyboardMoveHistoryCaptured) return true;
       keyboardMoveAllElements = elements();
-      keyboardMoveElements = keyboardMoveAllElements.filter(el => sheet._selectedIds?.has(el.dataset.id));
+      keyboardMoveElements = getMovableCanvasElements(keyboardMoveAllElements, sheet._selectedIds);
       if (!keyboardMoveElements.length) return false;
       keyboardMoveHistoryEntry = sheet._captureHistory();
       keyboardMoveGroupStateSnapshots = captureActiveGroupStates();
