@@ -3395,10 +3395,14 @@ export class NexusActorSheet extends NexusActorSheetBase {
       if (previousParentId !== destinationId) clearAncestorGroupSurfaceInsets(layout.groups, group.id);
     }
     if (movingComponents.length) clearGroupSurfaceInsetsForComponents(layout.groups, layout.components, movingComponents);
-    if (destinationId && (movingComponents.length || movingGroups.some(group => (hierarchy.parentById.get(String(group.id)) ?? "") !== destinationId))) {
-      clearGroupAndAncestorSurfaceInsets(layout.groups, destinationId);
+    if (destinationId && (movingComponents.length || movingGroups.length)) clearGroupAndAncestorSurfaceInsets(layout.groups, destinationId);
+    for (const group of movingGroups) {
+      group.parentGroupId = destinationId;
+      if (destination) {
+        const currentHierarchy = buildGroupHierarchy(layout.groups, layout.components);
+        layout.groups = reorderGroupSubtree(layout.groups, currentHierarchy, group.id, destinationId, "inside");
+      }
     }
-    for (const group of movingGroups) group.parentGroupId = destinationId;
     for (const componentId of movingComponents) {
       for (const group of layout.groups) group.componentIds = (group.componentIds ?? []).filter(id => String(id) !== componentId);
       if (destination) destination.componentIds = [...new Set([...(destination.componentIds ?? []), componentId])];
