@@ -40,6 +40,18 @@ assert.deepEqual(
   ]
 );
 
+const inheritedState = buildGroupHierarchy(
+  [
+    { id: "outer", hidden: true, locked: true },
+    { id: "inner", parentGroupId: "outer", componentIds: ["nested-card"] }
+  ],
+  [{ id: "nested-card" }]
+);
+assert.equal(inheritedState.effectiveHiddenById.get("inner"), true, "hidden state must cascade to nested groups");
+assert.equal(inheritedState.effectiveLockedById.get("inner"), true, "locked state must cascade to nested groups");
+assert.equal(inheritedState.componentHiddenByGroup.get("nested-card"), true, "hidden state must reach descendant components");
+assert.equal(inheritedState.componentLockedByGroup.get("nested-card"), true, "locked state must reach descendant components");
+
 const cyclicGroups = [
   { id: "a", parentGroupId: "b", componentIds: [] },
   { id: "b", parentGroupId: "a", componentIds: [] },
