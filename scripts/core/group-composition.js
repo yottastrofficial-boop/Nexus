@@ -3,11 +3,12 @@ export const GROUP_LAYOUT_MODES=Object.freeze(["free","horizontal","vertical","g
 export const GROUP_KINDS=Object.freeze(["folder","container","section"]);
 export function normalizeGroupPresentation(group={}) {
  const kind=GROUP_KINDS.includes(group.kind)?group.kind:"container";
+ const showHeader=group.showHeader===undefined?kind==="section":group.showHeader===true;
  return {...group,kind,layoutMode:GROUP_LAYOUT_MODES.includes(group.layoutMode)?group.layoutMode:"free",
  gap:group.gap===undefined?8:Math.min(120,Math.max(0,Number(group.gap)||0)),padding:group.padding===undefined?8:Math.min(120,Math.max(0,Number(group.padding)||0)),
  columns:Math.min(12,Math.max(1,Math.trunc(Number(group.columns)||2))),
  align:["start","center","end"].includes(group.align)?group.align:"start",
- showHeader:group.showHeader===undefined?kind==="section":group.showHeader===true,
+ showHeader,collapsed:kind==="section"&&showHeader&&group.collapsed===true,
  title:String(group.title??group.name??"Grupo").slice(0,48)};
 }
 const getBounds=(ids,map)=>{const items=ids.map(id=>map.get(String(id))).filter(Boolean);if(!items.length)return null;const x=Math.min(...items.map(c=>Number(c.x)||0)),y=Math.min(...items.map(c=>Number(c.y)||0));return {x,y,w:Math.max(...items.map(c=>(Number(c.x)||0)+(Number(c.w)||0)))-x,h:Math.max(...items.map(c=>(Number(c.y)||0)+(Number(c.h)||0)))-y};};

@@ -428,6 +428,13 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     };
     canvas.tabIndex = 0;
     listen(canvas,"focus", () => { sheet._nexusCanvasKeyboardFocus = true; });
+    listen(canvas, "click", event => {
+      const toggle = event.target?.closest?.("[data-group-collapse]");
+      if (!toggle || !canvas.contains(toggle)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      void sheet._toggleGroupCollapsed?.(toggle.dataset.groupCollapse);
+    });
     listen(canvas,"pointerdown",event=>{
       if(sheet._mode!=="appearance")return;
       if(event.target.closest("button,input,textarea,select,[contenteditable='true']"))return;

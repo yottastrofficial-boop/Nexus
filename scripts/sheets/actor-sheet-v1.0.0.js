@@ -2504,6 +2504,26 @@ export class NexusActorSheet extends NexusActorSheetBase {
     return true;
   }
 
+  async _toggleGroupCollapsed(groupId) {
+    const id = String(groupId ?? "");
+    if (!id) return false;
+    const layouts = await this._readLayouts();
+    const active = this._activeLayoutId();
+    const layout = layouts[active];
+    const group = layout?.groups?.find(item => String(item.id) === id);
+    if (!group || group.kind !== "section" || group.showHeader === false) return false;
+    this._captureHistory();
+    group.collapsed = group.collapsed !== true;
+    this._currentLayout = this._normalizeLayout(layout);
+    layouts[active] = this._currentLayout;
+    await this._writeLayouts(layouts, active);
+    this._selectedGroupId = id;
+    this._selectedIds = new Set(buildGroupHierarchy(this._currentLayout.groups, this._currentLayout.components)
+      .descendants.get(id) ?? []);
+    this.render({ force: true });
+    return true;
+  }
+
   async _groupSelection(html) {
     const selectedIds = new Set(this._selectedIds ?? []);
     if (selectedIds.size < 2) return;

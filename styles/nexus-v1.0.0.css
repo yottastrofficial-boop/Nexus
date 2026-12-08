@@ -10160,3 +10160,25 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 .nexus-chat-resource-card [data-nexus-resource-description][hidden] {
   display: none;
 }
+
+
+/* Seções do Canvas: cabeçalho acessível e recolhimento sem alterar os componentes. */
+.nexus-group-surface.is-collapsed { overflow:hidden !important; }
+.nexus-component.is-group-collapsed-member { display:none !important; }
+.nexus-group-heading {
+  display:flex; align-items:center; gap:6px; box-sizing:border-box;
+  height:28px; min-height:28px; padding:0 8px;
+  color:var(--nexus-panel-text,#e7edf5); font-size:11px; font-weight:650;
+  border-bottom:1px solid color-mix(in srgb,var(--nexus-group-border,#52647b) 70%,transparent);
+}
+.nexus-group-heading-title { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.nexus-group-collapse-toggle {
+  display:grid; place-items:center; flex:0 0 20px; width:20px; height:20px;
+  padding:0; border:0; border-radius:4px; color:inherit; background:transparent;
+  cursor:pointer; font:inherit; line-height:1;
+}
+.nexus-group-collapse-toggle:hover,
+.nexus-group-collapse-toggle:focus-visible {
+  background:color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 18%,transparent);
+  outline:1px solid var(--nexus-highlight-color,#78b7e8);
+}
