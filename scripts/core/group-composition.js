@@ -21,7 +21,7 @@ export function applyGroupLayouts(groups=[],components=[]) {
   const items=[...direct.map(id=>({type:"component",id,bounds:(()=>{const c=map.get(id);return c?{x:c.x,y:c.y,w:c.w,h:c.h}:null;})()})),...children.map(id=>({type:"group",id,bounds:getBounds(tree.descendants.get(id)||[],map)}))].filter(i=>i.bounds);
   if(!items.length)continue;
   const gap=group.gap,pad=group.padding,head=group.showHeader?28:0;
-  group.layoutOrigin??={x:Math.min(...items.map(i=>i.bounds.x)),y:Math.min(...items.map(i=>i.bounds.y))};
+  const originBounds=items.reduce((bounds,item)=>({x:Math.min(bounds.x,item.bounds.x),y:Math.min(bounds.y,item.bounds.y)}),{x:Infinity,y:Infinity});group.layoutOrigin??=originBounds;
   const sx=(Number(group.layoutOrigin.x)||0)+pad,sy=(Number(group.layoutOrigin.y)||0)+pad+head;
   const move=(item,x,y)=>{const dx=x-item.bounds.x,dy=y-item.bounds.y,ids=item.type==="component"?[item.id]:(tree.descendants.get(item.id)||[]);for(const id of ids){const c=map.get(String(id));if(c){c.x=Math.round((Number(c.x)||0)+dx);c.y=Math.round((Number(c.y)||0)+dy);}}item.bounds={...item.bounds,x,y};};
   if(group.layoutMode==="horizontal"){const mh=items.reduce((max,item)=>Math.max(max,item.bounds.h),0);let x=sx;for(const i of items){move(i,x,sy+(group.align==="center"?(mh-i.bounds.h)/2:group.align==="end"?mh-i.bounds.h:0));x+=i.bounds.w+gap;}}
