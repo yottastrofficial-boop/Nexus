@@ -144,3 +144,29 @@ test("duplicating a manual group offsets its independent frame with the copied m
   assert.equal(copies.components[0].x, 30);
   assert.equal(copies.components[0].y, 40);
 });
+
+
+test("composition snapshots preserve complete internal links and remap their endpoints", () => {
+  const links = [
+    { id: "link-ab", name: "Vínculo AB", type: "data", sourcePath: "system.test", members: ["a", "b"] },
+    { id: "link-acd", name: "Vínculo ACD", type: "data", sourcePath: "system.other", members: ["a", "c", "d"] }
+  ];
+  const snapshot = createGroupSelectionSnapshot({
+    groups: [], components, links, selectedIds: ["a", "b"]
+  });
+  assert.deepEqual(snapshot.links.map(link => link.id), ["link-ab"],
+    "Only links whose complete membership is included should enter the snapshot.");
+
+  let id = 0;
+  const copies = remapGroupSelectionSnapshot(snapshot, {
+    createId: () => String(++id), offset: 20, width: 800, height: 800
+  });
+  assert.equal(copies.links.length, 1);
+  assert.notEqual(copies.links[0].id, "link-ab");
+  assert.deepEqual(copies.links[0].members, [
+    copies.componentIdMap.get("a"), copies.componentIdMap.get("b")
+  ]);
+  assert.ok(copies.links[0].members.every(memberId =>
+    copies.components.some(component => component.id === memberId)
+  ));
+});
