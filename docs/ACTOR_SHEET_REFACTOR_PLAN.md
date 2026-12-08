@@ -1,22 +1,9 @@
 # Plano de refatoração da ficha — estado do editor, temas e Biblioteca
 
-> **Atualização posterior — painéis independentes (candidata 1.0.0.190):** a janela única do Inspector descrita no histórico foi substituída por três janelas ApplicationV2 independentes: Propriedades, Camadas e Comportamento. Todas as janelas de ferramentas da ficha usam 400 × 600 px como dimensão inicial; os três editores contextuais são posicionados lado a lado quando há espaço. A alteração também corrige o acesso ao DOM do editor de Comportamento após o reparenting, com foco na criação de fluxos. A validação no Foundry VTT 14.360 continua sendo um gate separado da CI.
-
-**Status:** modernização do Inspector, interações do Canvas, registro central do Workspace e serialização de abertura de painéis integrados à `main` pelas PRs #172, #173 e #174 e publicados na 1.0.0.189. A validação visual/funcional no Foundry VTT 14.360 permanece pendente.
-**Versão publicada:** 1.0.0.189.  
-**Base histórica:** `main` após NEXUS 1.0.0.188.  
+**Status:** implementação inicial em branch isolada; não integrada à `main` e não publicada no manifest.  
+**Base:** `main` após NEXUS 1.0.0.178.  
 **Referência histórica:** checkpoint 1.0.0.70 (`0282e4701d14f8eb2fb34145422e45f7a89c0565`), comparado também com 1.0.0.89 (`daf2927fc90dd0a8de8ad3bf22fbe5f80a9d7973`).  
 **Escopo:** ficha de personagem, Canvas, inspetores, temas/Design System e integração com Biblioteca Universal.
-
-## Estado integrado em 5 de dezembro de 2026
-
-- PR #172: renderizador dedicado do Inspector; Propriedades, Organização e Comportamento em uma janela com abas; correções do Canvas, grupos e ciclo de vida do ponteiro.
-- PR #173: registro central dos sete destinos do Workspace, com identidade e ordem visual independentes.
-- PR #174: serialização das aberturas concorrentes, restauração sem roubo de foco e limpeza do registro pendente no fechamento.
-- Testes automatizados e construção do pacote aprovados nas PRs. O harness Playwright local ganhou cenários para Inspector, múltiplas fichas e reabertura, mas ainda precisa ser executado em Foundry VTT 14.360 autenticado.
-- Nenhuma alteração em schemas, flags, IDs persistidos, layouts, permissões, dados de Actor ou API pública.
-- Permanecem pendentes a validação visual/funcional no cliente real e as etapas posteriores de consolidação visual do Workspace e limpeza incremental do CSS legado.
-
 
 ## 1. Objetivos
 
@@ -168,92 +155,3 @@ Implementado em `refactor/actor-sheet-editor-state-and-design-system`:
 - [ ] Validar manualmente no Foundry VTT 14.360.
 
 **A implementação está isolada nesta branch. Não houve merge para `main`, alteração de versão, atualização de `manifest.json` ou publicação.**
-
-
-## 8. Aditivo — estado atualizado em 5 de dezembro de 2026
-
-A descrição de status anterior foi preservada como histórico, mas não representa mais o estado atual da branch principal. A inspeção da `main` 1.0.0.188 confirmou que as seguintes correções já estão integradas:
-
-- O estado de seleção visual e o alvo do Inspector são mantidos separadamente por `sheet-interaction-state.js`.
-- `_setSelection()` preserva o alvo do Inspector somente enquanto o componente continuar existindo no layout ativo.
-- Os controles de tema são gerados por `nexus.themeChoices`, em vez de manter a antiga lista fixa no template.
-- A ficha sincroniza tokens visuais por `_syncScopedThemeSurfaces()`.
-- A barra flutuante encaminha a abertura da Biblioteca para `game.nexus.library.open()`.
-- Os controles de edição do Inspector resolvem o componente por um alvo estável e não devem inferir o primeiro item de uma seleção múltipla.
-
-### Etapa atual — Inspector contextual e renderizador modular
-
-Branch: `refactor/actor-sheet-inspector-renderer-2026-12-05`.
-
-- Extrair a projeção DOM do Inspector de `NexusActorSheet._setSelection()` para `scripts/sheets/sheet-inspector-renderer.js`.
-- Manter seleção, destaque do Canvas e estado canônico na classe/controlador atual, com dependências explícitas no renderizador.
-- Reunir Propriedades, Organização e Comportamento em uma única janela ApplicationV2 contextual, com três abas internas acessíveis.
-- Preservar os três painéis originais como conteúdo; a mudança altera o contêiner e a navegação, não os modelos de dados ou seus listeners.
-- Fazer os botões das barras laterais abrirem a mesma janela e selecionarem a aba correspondente.
-- Sincronizar a aba ativa com o estado da ficha e com o destaque do botão lateral, inclusive após re-renderização.
-- Permitir navegação por teclado (setas, Home e End) e relacionar abas/painéis por ARIA.
-- Adicionar testes do renderizador, da navegação por abas e dos contratos do pacote.
-- Corrigir a leitura do estado dos painéis no Canvas: os editores movidos para janelas ApplicationV2 não podem ser detectados consultando apenas o DOM original da ficha.
-- Centralizar a verificação de painéis abertos e de foco dentro das janelas flutuantes e dos trilhos em `sheet-panel-context.js`, usada pelos atalhos e pela proteção de exclusão de tokens.
-- Tratar cliques nos trilhos e nas janelas como interação interna da ficha, preservando a seleção visual ao alternar entre Canvas e ferramentas.
-
-A extração e a consolidação não alteram IDs, flags, layouts persistidos, permissões, API pública ou o formato dos Actors. Os demais painéis continuam independentes nesta etapa; a Biblioteca Universal permanece uma aplicação ampla própria.
-
-### Etapa Canvas — correções de interação e consistência visual
-
-A revisão do controlador de interação identificou problemas concretos que não eram cobertos pelos testes anteriores:
-
-- A função de movimentação de grupos existia, mas não era chamada pelo clique/arraste da superfície do grupo. Agora, superfícies de grupos desbloqueados iniciam o gesto de movimentação, respeitando o bloqueio do próprio grupo e dos ancestrais.
-- O processamento de movimento é limitado a um frame por ciclo. Antes, um `pointerup` podia ocorrer antes do último `requestAnimationFrame`, descartando a posição final do arraste. A finalização agora aplica a última coordenada pendente (ou a coordenada do próprio `pointerup`) antes de salvar.
-- Gestos ficam vinculados ao `pointerId` que os iniciou, evitando que outro ponteiro finalize ou altere o mesmo gesto.
-- A perda inesperada de `pointer capture` também finaliza o gesto, evitando estado de interação preso.
-- A renderização inicial de grupos agora respeita `backgroundColor` e `borderColor` configurados no grupo.
-- A re-renderização após mover componentes/grupos preserva a classe visual `is-nested`, usada pelo Design System para distinguir superfícies aninhadas.
-
-Os testes de regressão verificam a ligação do gesto de arraste de grupo, o ciclo de vida do ponteiro, a aplicação da posição final e a consistência visual entre renderização inicial e re-renderização.
-
-### Auditoria estática do Design System
-
-A leitura do fluxo de aplicação de tema confirmou três pontos de propagação:
-
-- `canvas-viewport.js` aplica o tema ao escopo da ficha, ao Canvas e à janela principal da ficha.
-- `panel-window.js` aplica `applyScopedTheme()` ao elemento de cada janela flutuante no momento da montagem do painel.
-- `design-system.js` aplica os tokens globais ao documento e registra o perfil/tema efetivo no elemento raiz.
-
-Os testes existentes cobrem precedência entre tema da campanha, preferência individual e tema local, além de contratos para impedir escrita direta de tokens em módulos da ficha.
-
-**Decisão:** não remover regras legadas nem reescrever o CSS global nesta etapa. A folha legada ainda é extensa e a comparação de aparência precisa ocorrer no Foundry real, com tema base, tema claro, tema personalizado e janelas flutuantes abertas. A limpeza será incremental, depois de registrar diferenças visuais concretas.
-
-### Auditoria dos painéis restantes
-
-A leitura dos templates e dos handlers indica que nem todos os painéis devem ser agrupados apenas para reduzir o número de janelas:
-
-- **Aparência:** mantém responsabilidade própria sobre tema, paleta, tipografia e tokens do Design System. Deve continuar separada do Inspector de componentes.
-- **Configurações do editor:** hoje contém principalmente grade, encaixe e guias inteligentes. É uma área de configuração do Canvas, não uma propriedade do componente. O nome e a apresentação podem ser refinados numa etapa específica, sem misturar estado global com o Inspector.
-- **Estrutura de dados:** gerencia campos próprios e propriedades nativas do Actor. Tem modelo, permissões e persistência diferentes dos editores de componentes; deve continuar como ferramenta própria.
-- **Biblioteca Universal:** é uma aplicação independente, com navegação, busca, armazenamento e operações próprias. Não deve ser absorvida pela janela da ficha.
-- **Comportamento:** foi incluído no Inspector porque opera sobre o mesmo alvo estável do componente e compartilha o ciclo de edição de Propriedades.
-
-A decisão nesta fase é consolidar apenas as ferramentas que compartilham contexto e ciclo de vida. Não agrupar Aparência, Configurações ou Estrutura de dados sem uma proposta de navegação que preserve a distinção entre preferências do Canvas, Design System e dados do Actor.
-
-### Próximas etapas de grande porte
-
-1. **Validação manual do Inspector:** testar Propriedades, Organização e Comportamento na mesma janela, alternar abas por mouse/teclado, selecionar componentes e grupos, fechar/reabrir e confirmar persistência.
-2. **Validação manual de atalhos:** com Inspector aberto e focado, testar Delete/Backspace em campos, botões e Canvas; confirmar que tokens da cena não são excluídos indevidamente e que componentes selecionados só são removidos quando o Canvas está em foco.
-3. **Workspace e painéis restantes:** avaliar a consolidação de Aparência, Configurações e Estrutura de dados por intenção, mantendo a Biblioteca Universal independente e sem remover ferramentas antes da paridade.
-4. **Canvas:** validar manualmente seleção, arraste de grupos, perda de pointer capture, contraste, menus contextuais, geometria, snap, guias e operações de grupos. A correção de ciclo de vida e a consistência de grupos já têm cobertura automatizada.
-5. **Design System:** a auditoria estática confirmou os pontos de aplicação de tema na ficha, Canvas e janelas ApplicationV2. Falta comparar visualmente tema base, claro e personalizado no Foundry; só então remover regras legadas.
-6. **Ciclo de vida:** validar abertura, fechamento, reabertura, múltiplas fichas e concorrência de janelas.
-7. **Validação final:** testes automatizados, pacote, instalação limpa, atualização sobre dados existentes e sessão real do Foundry VTT 14.360.
-
-A validação automatizada e a validação manual no Foundry continuam sendo gates separados.
-
-## 8. Próxima etapa — registro de ferramentas do Workspace
-
-A PR #172 consolida as três áreas que compartilham o alvo de edição do componente: Propriedades, Organização e Comportamento. A próxima etapa não deve transformar as demais ferramentas em abas do Inspector.
-
-Foi criado o registro central `scripts/sheets/sheet-tool-registry.js`, consumido por `_mountFloatingUI()`. Ele mantém a ordem dos painéis separada da ordem visual do trilho e centraliza títulos, dimensões e ícones. O trilho direito continua reservado à navegação entre páginas/layouts, e a Biblioteca continua usando a aplicação Universal.
-
-O escopo desta extração é intencionalmente estrutural: não altera a posição dos trilhos, a aparência dos botões, o ciclo de vida das janelas ou a persistência. O plano detalhado está em `docs/SHEET_WORKSPACE_CONSOLIDATION_PLAN.md`.
-
-**Próximo trabalho:** mapear o ciclo de vida e os adapters de cada ferramenta, identificando quais são painéis ApplicationV2 e quais são aplicações independentes. Só depois dessa auditoria será definida a consolidação visual do Workspace. A validação manual da PR #172 no Foundry VTT 14.360 continua sendo um gate separado.

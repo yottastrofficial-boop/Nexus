@@ -18,16 +18,13 @@ const legacyStyles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.m
 
 const actorSheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
 const actorListeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
-const librarySheetSave = readFileSync(new URL("../scripts/core/library-sheet-save.js", import.meta.url), "utf8");
 const documentBridge = readFileSync(new URL("../scripts/core/foundry-document-bridge.js", import.meta.url), "utf8");
 const canvasInteractions = readFileSync(new URL("../scripts/sheets/canvas-interactions.js", import.meta.url), "utf8");
 const universalContextMenu = readFileSync(new URL("../scripts/core/context-menu.js", import.meta.url), "utf8");
 
 
-assert.equal(manifest.styles.at(-1), "styles/nexus-floating-panels.css",
-  "The Design System must remain the final shared stylesheet.");
-assert.ok(manifest.styles.includes("styles/nexus-floating-panels.css"),
-  "The legacy sheet panel stylesheet is required by the restored Actor Sheet workspace.");
+assert.equal(manifest.styles.at(-1), "styles/nexus-design-system.css",
+  "The Design System must remain the final stylesheet and contain the shared Library contract.");
 assert.ok(manifest.styles.includes("styles/nexus-universal-library.css"),
   "A camada complementar deve ser carregada depois do stylesheet legado.");
 assert.match(styles, /\.nexus-library-application \.nexus-library-workspace[\s\S]*?grid-template-columns: minmax\(0, 1fr\) var\(--nexus-library-inspector-width\)/,
@@ -140,16 +137,14 @@ assert.match(actorListeners, /_addSavedGroupToCanvas\(entry\.entryId, \{\}, posi
   "Saved groups must be insertable by dropping directly onto the Canvas.");
 assert.match(actorListeners, /nexusLibraryCanvasDropBound/,
   "Canvas drop listeners must be bound once per rendered sheet root.");
-assert.ok(actorSheet.includes("_saveSelectedGroupToLibrary()") &&
-  actorSheet.includes("_saveCurrentLayoutToLibrary()") &&
-  actorSheet.includes("_addSavedLibraryComponent(") &&
-  actorSheet.includes("_addSavedGroupToCanvas(") &&
-  librarySheetSave.includes("saveSheetResourceToLibrary"),
-  "The internal save and insertion services must remain available for the future Library interface.");
-assert.match(actorListeners, /createSheetLibraryDragPayload|saveSheetResource/,
-  "A ficha restaurada deve continuar oferecendo o salvamento de recursos do Canvas na Biblioteca.");
-assert.doesNotMatch(libraryApplication, /NEXUS-SHEET-RESOURCE|application\/x-nexus-sheet-resource|saveSheetResourceToLibrary/);
-assert.doesNotMatch(styles, /nexus-sheet-library-context-menu|is-sheet-resource-drop-target/);
+assert.ok(actorListeners.includes("createSheetLibraryDragPayload") &&
+  actorListeners.includes("nexusSheetLibraryContextMenuBound") &&
+  !actorListeners.includes("data-nexus-library-save-button") &&
+  actorListeners.includes("saveSheetResource") &&
+  libraryApplication.includes("NEXUS-SHEET-RESOURCE") &&
+  libraryApplication.includes("saveSheetResourceToLibrary") &&
+  styles.includes("nexus-sheet-library-context-menu"),
+  "Cards and groups must save through a context menu and destination picker, without a persistent bookmark button.");
 assert.ok(libraryPreferences.includes("hiddenResourceKeys") &&
   catalogExplorer.includes("hiddenResourceKeys") &&
   libraryApplication.includes("restoreHiddenAll") &&
@@ -203,7 +198,7 @@ assert.match(libraryUiContract, /nexus-library-theme-live-preview/);
 assert.match(libraryUiContract, /nexus-library-theme-live-track/);
 assert.match(libraryUiContract, /nexus-library-inspector-tab-button\[aria-selected="true"\]/);
 assert.match(libraryUiContract, /nexus-library-theme-card-preview/);
-assert.match(styles, /nexus-library-generic-preview[\s\S]*?aspect-ratio:\s*1(?:\s*\/\s*1)?/,
+assert.match(styles, /nexus-library-generic-preview[\s\S]*?aspect-ratio: 1 \/ 1/,
   "Resource previews should use a consistent square aspect ratio.");
 assert.match(libraryTemplate, /nexus-library-folder-root-label/);
 assert.ok(libraryTemplate.includes("<span>Todas as pastas</span>"));
@@ -230,9 +225,8 @@ assert.match(styles, /nexus-library-panel-resizer:hover::after[\s\S]*?nexus-acce
 assert.match(styles, /nexus-library-folder-row > \.nexus-library-folder-toggle:hover[\s\S]*?background: transparent !important/, "Folder disclosure arrows do not receive a second button highlight.");
 assert.match(catalogExplorer, /\["font", "Fonte"\]/, "Built-in fonts can be filtered through the searchable type suggestions.");
 assert.match(libraryApplication, /showUniversalContextMenu/, "A Biblioteca deve usar o renderizador contextual compartilhado.");
-assert.match(actorListeners, /showUniversalContextMenu|contextmenu/, "A integração legada da ficha deve continuar usando o menu contextual compartilhado.");
-assert.match(canvasInteractions, /showUniversalContextMenu/, "O Canvas deve usar o menu contextual universal compartilhado.");
-assert.match(canvasInteractions, /listen\(canvas, "contextmenu"/, "O botão direito deve abrir o menu contextual do Canvas.");
+assert.match(actorListeners, /showUniversalContextMenu/, "Os componentes da ficha devem usar o mesmo renderizador contextual.");
+assert.match(canvasInteractions, /showUniversalContextMenu/, "O Canvas deve usar o mesmo renderizador contextual.");
 assert.match(universalContextMenu, /nexus-universal-context-submenu[\s\S]*?ArrowRight[\s\S]*?ArrowLeft/, "O menu compartilhado deve suportar submenus e navegação por teclado.");
 assert.match(styles, /\.nexus-universal-context-menu/, "Todos os contextos devem compartilhar a mesma apresentação visual.");
 assert.match(libraryApplication, /selectResourceKeys\?\.\(\[clickedKey\]\)/, "O clique direito deve selecionar o recurso antes de executar ações.");
@@ -514,6 +508,6 @@ assert.match(libraryApplication, /item\.addEventListener\("click", event => \{[\
   "The full Library tab surface must activate the tab while preserving the independent label and close buttons.");
 assert.match(designSystem, /\.nexus-design-surface :is\(button\.is-selected[\s\S]*?\[role="option"\]\[aria-selected="true"\]\)/,
   "Generic selected styling must be limited to interactive controls, not arbitrary active or selected containers.");
-assert.doesNotMatch(designSystem, /nexus-settings-rail/, "Legacy sheet settings-rail styles must remain removed with the retired panels.");
-assert.doesNotMatch(styles, /\.nexus-panel-window|\.nexus-tool-panel|\.nexus-layout-tabs/, "The Universal Library must not depend on retired sheet panel selectors.");
-assert.doesNotMatch(designSystem, /nexus-interaction-add-flow/, "Legacy behavior-editor styling must remain removed with the retired sheet panels.");
+assert.match(designSystem, /nexus-settings-rail button:focus-visible/, "The General settings rail must have a bounded focus treatment.");
+assert.match(designSystem, /nexus-inspector-tabs button.active/, "The Properties tabs must use the shared segmented-control state.");
+assert.match(designSystem, /nexus-interaction-add-flow/, "The behavior add-flow action must have a stable visual hit area.");

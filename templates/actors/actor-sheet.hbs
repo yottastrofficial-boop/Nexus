@@ -3,10 +3,16 @@
   <section class="nexus-workspace">
     <aside class="nexus-sidebar nexus-sidebar-left">
       {{#if (eq nexus.mode "appearance")}}
+        <nav class="nexus-appearance-rail" aria-label="Ferramentas de aparência" role="toolbar">
+          <button type="button" data-appearance-panel="settings" title="Configurações do editor" aria-label="Configurações do editor"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
+          <button type="button" data-appearance-panel="style" class="active" title="Aparência global" aria-label="Aparência global"><i class="fa-solid fa-palette" aria-hidden="true"></i></button>
+          <button type="button" data-appearance-panel="component" title="Propriedades" aria-label="Propriedades"><i class="fa-solid fa-sliders" aria-hidden="true"></i></button>
+          <button type="button" data-appearance-panel="layers" title="Organização" aria-label="Organização"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></button>
+          <button type="button" data-appearance-panel="aliases" title="Estrutura de dados" aria-label="Estrutura de dados"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i></button>
+          <button type="button" data-appearance-panel="behavior" title="Comportamento" aria-label="Comportamento"><i class="fa-solid fa-bolt" aria-hidden="true"></i></button>
+        </nav>
         <div class="nexus-appearance-drawer">
           <section class="nexus-tool-panel nexus-settings-panel" data-tool-panel="settings" hidden>
-            <h3>Configurações do editor</h3>
-            <p>Ajuste a grade e os recursos de alinhamento usados na área de trabalho.</p>
             <nav class="nexus-settings-rail" aria-label="Categorias de configurações">
               <button type="button" class="active" data-settings-section="organization" aria-label="Organização"><i class="fa-solid fa-grip" aria-hidden="true"></i></button>
             </nav>
@@ -22,7 +28,6 @@
           </section>
           <section class="nexus-tool-panel" data-tool-panel="style" hidden>
             <h3>Aparência global</h3>
-            <p>Personalize o tema, as cores e a tipografia da ficha.</p>
             <label>Tema base<select data-layout-setting="theme">{{#each nexus.themeChoices}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
             <div class="nexus-global-color-grid">
               <label>Fundo da ficha<nexus-color-picker value="{{nexus.layout.canvasColor}}" data-layout-setting="canvasColor"></nexus-color-picker></label>
@@ -49,7 +54,6 @@
           </section>
           <section class="nexus-tool-panel nexus-component-editor" data-tool-panel="component" hidden>
             <h3>Propriedades</h3>
-            <p>Edite os dados, a apresentação e os detalhes do elemento selecionado.</p>
             <section class="nexus-component-inspector" hidden>
               <nav class="nexus-inspector-tabs" data-inspector-tabs aria-label="Propriedades do componente">
                 <button type="button" class="active" data-inspector-tab="card">Dados</button>
@@ -197,14 +201,10 @@ remove legacy typography selects                  <label class="nexus-inspector-
             <p class="nexus-inspector-empty">Selecione um único cartão no canvas ou na lista de camadas.</p>
           </section>
           <section class="nexus-tool-panel nexus-behavior-editor" data-tool-panel="behavior" hidden>
-            <h3>Comportamento</h3>
-            <p class="nexus-panel-description">Configure os fluxos, gatilhos, condições e ações deste componente.</p>
             <p class="nexus-behavior-empty" data-behavior-empty>Selecione um componente no Canvas ou em Organização para editar seus comportamentos.</p>
             <div data-interaction-editor data-component-id=""></div>
           </section>
           <section class="nexus-tool-panel nexus-alias-manager" data-tool-panel="aliases" hidden>
-            <h3>Estrutura de dados</h3>
-            <p>Crie campos próprios ou personalize como os dados do sistema são apresentados.</p>
             <nav class="nexus-data-mode" aria-label="Tipo de dado">
               <button type="button" data-alias-mode="custom" class="{{#if (eq nexus.aliasEditorMode "custom")}}active{{/if}}">Campos próprios</button>
               <button type="button" data-alias-mode="native" class="{{#if (eq nexus.aliasEditorMode "native")}}active{{/if}}">Dados do sistema</button>
@@ -223,18 +223,22 @@ remove legacy typography selects                  <label class="nexus-inspector-
                       <label>Identificador<input type="text" value="{{nexus.selectedNativeProperty.shortKey}}" data-native-property-field="keySuffix" spellcheck="false"></label>
                     </div>
                     <div class="nexus-alias-field-grid">
-                      {{#if nexus.selectedNativeProperty.isResource}}
+                      {{#if (eq nexus.selectedNativeProperty.type "resource")}}
                         <label>Valor atual<input type="number" value="{{nexus.selectedNativeProperty.currentValue}}" data-native-property-field="currentValue"></label>
                         <label>Valor máximo<input type="number" value="{{nexus.selectedNativeProperty.maxValue}}" data-native-property-field="maxValue"></label>
-                      {{else if (eq nexus.selectedNativeProperty.editorMode "numeric")}}
+                      {{else if (eq nexus.selectedNativeProperty.type "attribute")}}
                         <label>Valor<input type="number" value="{{nexus.selectedNativeProperty.currentValue}}" data-native-property-field="currentValue"></label>
-                      {{else if (eq nexus.selectedNativeProperty.editorMode "toggle")}}
+                      {{else if (eq nexus.selectedNativeProperty.id "core.identity.name")}}
+                        <label>Nome real<input type="text" value="{{nexus.selectedNativeProperty.currentValue}}" data-native-property-field="currentValue"></label>
+                      {{else if (eq nexus.selectedNativeProperty.type "number")}}
+                        <label>Valor<input type="number" value="{{nexus.selectedNativeProperty.currentValue}}" data-native-property-field="currentValue"></label>
+                      {{else if (eq nexus.selectedNativeProperty.type "boolean")}}
                         <label>Valor<select data-native-property-field="currentValue"><option value="true" {{#if nexus.selectedNativeProperty.currentValue}}selected{{/if}}>Sim</option><option value="false" {{#unless nexus.selectedNativeProperty.currentValue}}selected{{/unless}}>Não</option></select></label>
                       {{else}}
                         <label>Valor<input type="text" value="{{nexus.selectedNativeProperty.currentValue}}" data-native-property-field="currentValue"></label>
                       {{/if}}
                     </div>
-                    {{#if nexus.selectedNativeProperty.isAttribute}}
+                    {{#if (eq nexus.selectedNativeProperty.type "attribute")}}
                       <div class="nexus-alias-field-grid">
                         <label>Bônus de rolagem<input type="text" value="{{nexus.selectedNativeProperty.checkbonus}}" data-native-property-field="checkbonus"></label>
                         <label>Fórmula<input type="text" value="{{nexus.selectedNativeProperty.roll}}" data-native-property-field="roll"></label>
@@ -252,9 +256,10 @@ remove legacy typography selects                  <label class="nexus-inspector-
                 <strong>Criar campo próprio</strong>
                 <div class="nexus-alias-create-grid">
                   <label>Nome<input type="text" maxlength="48" data-alias-new-name></label>
-                  <label>Categoria<select data-alias-new-category><option value="attributes">Atributos</option><option value="resources">Recursos</option><option value="combat">Combate</option><option value="identity">Identidade</option><option value="custom">Personalizada</option></select></label>
+                  <label>Tipo<select data-alias-new-type><option value="attribute">Atributo</option><option value="resource">Recurso</option><option value="combat">Combate</option><option value="identity">Identidade</option><option value="custom">Personalizado</option></select></label>
                 </div>
-                <div class="nexus-alias-create-grid">
+                <div class="nexus-alias-create-grid" data-alias-value-type-row hidden>
+                  <label>Formato<select data-alias-value-type><option value="number">Numérico</option><option value="text">Texto</option><option value="url">Link</option><option value="image">Imagem</option><option value="boolean">Sim / não</option></select></label>
                   <label>Origem<select data-alias-source><option value="custom">Armazenamento NEXUS</option><option value="actor">Campo do Actor</option></select></label>
                 </div>
                 <label data-alias-target-row hidden>Caminho no Actor<input type="text" data-alias-target spellcheck="false"></label>
@@ -270,14 +275,14 @@ remove legacy typography selects                  <label class="nexus-inspector-
                       <label>Nome<input type="text" value="{{nexus.selectedAlias.label}}" data-alias-field="name"></label>
                       <label>Identificador<input type="text" value="{{nexus.selectedAlias.shortKey}}" data-alias-field="keySuffix" spellcheck="false"></label>
                     </div>
-                    {{#if nexus.selectedAlias.isAttribute}}
+                    {{#if (eq nexus.selectedAlias.type "attribute")}}
                       <div class="nexus-alias-field-grid">
                         <label>Exibição<input type="text" value="{{nexus.selectedAlias.value.exibicao}}" data-alias-field="exibicao"></label>
                         <label>Valor<input type="number" value="{{nexus.selectedAlias.value.value}}" data-alias-field="value"></label>
                         <label>Bônus de rolagem<input type="text" value="{{nexus.selectedAlias.value.checkbonus}}" data-alias-field="checkbonus"></label>
                         <label>Fórmula<input type="text" value="{{nexus.selectedAlias.value.roll}}" data-alias-field="roll"></label>
                       </div>
-                    {{else if nexus.selectedAlias.isResource}}
+                    {{else if (eq nexus.selectedAlias.type "resource")}}
                       <div class="nexus-alias-field-grid">
                         <label>Exibição<input type="text" value="{{nexus.selectedAlias.value.exibicao}}" data-alias-field="exibicao"></label>
                         <label>Atual<input type="number" value="{{nexus.selectedAlias.value.value}}" data-alias-field="value"></label>
@@ -286,10 +291,11 @@ remove legacy typography selects                  <label class="nexus-inspector-
                       </div>
                     {{else}}
                       <div class="nexus-alias-field-grid">
-                        {{#if (eq nexus.selectedAlias.editorMode "toggle")}}
+                        <label>Formato<select data-alias-field="valueType"><option value="number" {{#if (eq nexus.selectedAlias.type "number")}}selected{{/if}}>Numérico</option><option value="text" {{#if (eq nexus.selectedAlias.type "text")}}selected{{/if}}>Texto</option><option value="url" {{#if (eq nexus.selectedAlias.type "url")}}selected{{/if}}>Link</option><option value="image" {{#if (eq nexus.selectedAlias.type "image")}}selected{{/if}}>Imagem</option><option value="boolean" {{#if (eq nexus.selectedAlias.type "boolean")}}selected{{/if}}>Sim / não</option></select></label>
+                        {{#if (eq nexus.selectedAlias.type "boolean")}}
                           <label class="nexus-alias-boolean">Valor<input type="checkbox" {{#if nexus.selectedAlias.scalarValue}}checked{{/if}} data-alias-field="value"></label>
                         {{else}}
-                          <label>Valor<input type="{{#if (eq nexus.selectedAlias.editorMode "numeric")}}number{{else}}text{{/if}}" value="{{nexus.selectedAlias.scalarValue}}" data-alias-field="value"></label>
+                          <label>Valor<input type="{{#if (eq nexus.selectedAlias.type "number")}}number{{else}}text{{/if}}" value="{{nexus.selectedAlias.scalarValue}}" data-alias-field="value"></label>
                         {{/if}}
                       </div>
                     {{/if}}
@@ -313,8 +319,7 @@ remove legacy typography selects                  <label class="nexus-inspector-
             {{/if}}
           </section>
           <section class="nexus-tool-panel" data-tool-panel="layers" hidden>
-            <h3>Camadas</h3>
-            <p>Organize a hierarquia, a ordem, a visibilidade e o bloqueio dos elementos.</p>
+            <h3>Organização</h3>
             <div class="nexus-layer-controls">
               <button type="button" data-action="layer-front">Trazer para frente</button>
               <button type="button" data-action="layer-forward">Avançar</button>

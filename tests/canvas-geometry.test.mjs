@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { getAxisAnchors, findBestAlignmentMatch, roundCanvasRect, clampCanvasResizeRect } from "../scripts/core/canvas-geometry.js";
+import { getAxisAnchors, findBestAlignmentMatch, roundCanvasRect } from "../scripts/core/canvas-geometry.js";
 
 const source = { x: 0, y: 0, w: 10, h: 10 };
 const target = { x: 14, y: 14, w: 10, h: 10 };
@@ -52,31 +52,4 @@ assert.deepEqual(
 assert.deepEqual(
   getCanvasDropRect({ x: 799, y: 599 }, { width: 800, height: 600 }, { w: 250, h: 80 }),
   { x: 550, y: 520, w: 250, h: 80 }
-);
-
-
-assert.deepEqual(
-  clampCanvasResizeRect({ x: -40, y: 20, w: 140, h: 100 }, { width: 800, height: 800 }),
-  { x: 0, y: 20, w: 100, h: 100 },
-  "west-edge resize must preserve the opposite edge at the Canvas boundary"
-);
-assert.deepEqual(
-  clampCanvasResizeRect({ x: 740, y: 20, w: 140, h: 100 }, { width: 800, height: 800 }),
-  { x: 740, y: 20, w: 60, h: 100 },
-  "east-edge resize must stop at the Canvas boundary"
-);
-assert.deepEqual(
-  clampCanvasResizeRect({ x: 20, y: -50, w: 100, h: 150 }, { width: 800, height: 800 }),
-  { x: 20, y: 0, w: 100, h: 100 },
-  "north-edge resize must preserve the opposite edge"
-);
-assert.deepEqual(
-  clampCanvasResizeRect({ x: 20, y: 740, w: 100, h: 120 }, { width: 800, height: 800 }),
-  { x: 20, y: 740, w: 100, h: 60 },
-  "south-edge resize must stop at the Canvas boundary"
-);
-assert.deepEqual(
-  clampCanvasResizeRect({ x: 400, y: 400, w: 1, h: 1 }, { width: 800, height: 800 }),
-  { x: 400, y: 400, w: 20, h: 20 },
-  "resize must preserve the minimum component size"
 );

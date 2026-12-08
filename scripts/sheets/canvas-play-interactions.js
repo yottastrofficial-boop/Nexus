@@ -5,8 +5,6 @@ export function activateCanvasPlayInteractions(sheet, html) {
   sheet._nexusPlayCleanup?.(); sheet._nexusPlayCleanup = null;
   const root = html?.[0], canvas = root?.querySelector?.(".nexus-canvas");
   if (!canvas) return;
-  // Play-mode handlers must not exist while the Canvas is being configured or edited.
-  if (sheet._mode !== "play") return;
   const modifiersOf = event => [event.shiftKey ? "shift" : null,event.ctrlKey ? "ctrl" : null,event.altKey ? "alt" : null,event.metaKey ? "meta" : null].filter(Boolean);
   const cardOf = event => { const target=event.target instanceof Element?event.target:event.target?.parentElement;const card=target?.closest?.(".nexus-component");return card&&canvas.contains(card)?card:null; };
   const isControlTarget = event => { const target=event.target instanceof Element?event.target:event.target?.parentElement;return !!target?.closest?.("input,textarea,select,button,a,[contenteditable='true']"); };
@@ -66,21 +64,17 @@ export function activateCanvasPlayInteractions(sheet, html) {
   };
   const onPointerLeave = () => { for(const id of holdTimers.keys())clearHoldTimers(id); clearBehaviorCursor(); };
   const onPointerDown=event=>{
-    if(sheet._mode!=="play"||isControlTarget(event))return;
+    if(isControlTarget(event))return;
     const card=cardOf(event);
     if(card&&event.button===0){
       clearHoldTimers(card.dataset.id);
-      // A new press supersedes any click-suppression record left by an
-      // earlier press that ended outside this card or was cancelled.
-      pointerDownFlows.delete(card.dataset.id);
       const component=sheet._currentLayout?.components?.find(item=>item.id===card.dataset.id);
       const actions=getTriggeredActions(component,"pointerDown",{actor:sheet.actor,modifiers:modifiersOf(event),key:""});
-      if(actions.length)pointerDownFlows.set(card.dataset.id,{time:performance.now(),x:event.clientX,y:event.clientY,pointerId:event.pointerId,ids:[...new Set(actions.map(action=>action.interactionId))]});
+      if(actions.length)pointerDownFlows.set(card.dataset.id,{time:performance.now(),x:event.clientX,y:event.clientY,ids:[...new Set(actions.map(action=>action.interactionId))]});
       const holdTriggers=getComponentInteractions(component).filter(flow=>flow.enabled&&flow.actions.some(action=>action.enabled))
         .flatMap(flow=>flow.triggers.filter(trigger=>trigger.event==="hold").map(trigger=>({durationMs:trigger.durationMs??600})));
       const fired=new Set();
       const timers=holdTriggers.map(trigger=>setTimeout(()=>{
-        if(sheet._mode!=="play"){clearHoldTimers(card.dataset.id);return;}
         const pending=getTriggeredActions(component,"hold",{actor:sheet.actor,modifiers:modifiersOf(event),durationMs:trigger.durationMs,skipInteractionIds:[...fired]});
         const ids=[...new Set(pending.map(action=>action.interactionId))];
         if(ids.length){sheet._runComponentAction(card.dataset.id,"hold",{modifiers:modifiersOf(event),durationMs:trigger.durationMs,skipInteractionIds:[...fired]});ids.forEach(id=>fired.add(id));}
@@ -97,18 +91,7 @@ export function activateCanvasPlayInteractions(sheet, html) {
   const onFocusOut=event=>{const card=cardOf(event);if(card&&!(event.relatedTarget instanceof Node&&card.contains(event.relatedTarget)))dispatch(event,"blur");};
   const onChange=event=>dispatch(event,"change",{fieldName:event.target?.name??""});
   const onSubmit=event=>stop(event,"submit");
-  const onDocumentPointerRelease = event => {
-    for (const id of holdTimers.keys()) clearHoldTimers(id);
-    const releasedCard = cardOf(event);
-    for (const [id, pending] of pointerDownFlows) {
-      if (pending.pointerId !== event.pointerId) continue;
-      // Keep the record only when a normal release happened on the same card:
-      // its subsequent click still needs to avoid running pointerDown twice.
-      if (event.type === "pointercancel" || !releasedCard || releasedCard.dataset.id !== id) {
-        pointerDownFlows.delete(id);
-      }
-    }
-  };
+  const onDocumentPointerRelease = () => { for(const id of holdTimers.keys())clearHoldTimers(id); };
   document.addEventListener("pointerup",onDocumentPointerRelease,true);
   document.addEventListener("pointercancel",onDocumentPointerRelease,true);
   const listeners=[["keydown",onKeydown],["keyup",onKeyup],["click",onClick],["dblclick",onDoubleClick],["contextmenu",onContextMenu],["auxclick",onAuxClick],["pointerdown",onPointerDown],["pointerup",onPointerUp],["pointermove",onPointerMove],["pointerover",onPointerOver],["focusin",onFocusIn],["focusout",onFocusOut],["change",onChange],["submit",onSubmit]];

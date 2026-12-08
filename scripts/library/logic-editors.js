@@ -1,4 +1,5 @@
-import { INTERACTION_EVENTS, FOUNDRY_LOGIC_EVENTS } from "../core/logic-events.js";
+import { INTERACTION_EVENTS } from "../core/interactions.js";
+import { FOUNDRY_LOGIC_EVENTS } from "../core/foundry-logic-integration.js";
 import { layoutFlowGraph, getFlowGraphCanvasSize, connectFlowNodes } from "./flow-graph-layout.js";
 
 const clone = value => structuredClone(value ?? {});

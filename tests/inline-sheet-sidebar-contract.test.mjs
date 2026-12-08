@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const sheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
-const inspectorRenderer = read("../scripts/sheets/sheet-inspector-renderer.js");
 const listeners = read("../scripts/sheets/actor-sheet-listeners.js");
 const canvas = read("../scripts/sheets/canvas-interactions.js");
 const template = read("../templates/actors/actor-sheet.hbs");
@@ -12,43 +11,29 @@ const designSystem = read("../styles/nexus-design-system.css");
 const legacyStyles = read("../styles/nexus-v1.0.0.css");
 const universalStyles = read("../styles/nexus-universal-library.css");
 
-test("editor panels remain independent behind the rebuilt left tool navigation", () => {
+test("character-sheet tools open detached ApplicationV2 panels from floating rails", () => {
   assert.match(sheet, /_mountFloatingUI/);
   assert.match(sheet, /new NexusPanelWindow/);
   assert.match(sheet, /_nexusFloatingCleanup\?\.\(\{ preserveWindows: false \}\)/);
   assert.match(sheet, /this\._setSelection\?\.\(\$\(this\.element\), \[\]\)/);
   assert.match(sheet, /data-nexus-floating-for/);
-  assert.match(sheet, /const requestPanel = async key =>/);
-  assert.match(sheet, /this\._openFloatingPanel = requestPanel/);
-  assert.doesNotMatch(sheet, /data-floating-panel|SHEET_TOOL_RAIL_MARKUP|nexus-floating-left/);
-  assert.match(sheet, /SHEET_TOOL_NAVIGATION/);
-  assert.match(sheet, /class="nexus-floating-tools"/);
-  assert.match(sheet, /data-sheet-tool-panel/);
-  assert.match(sheet, /data-sheet-tool-library/);
-  assert.match(sheet, /tools\.hidden = !appearance/);
-  assert.match(sheet, /tools\.querySelectorAll\("\[data-floating-tool\]"\)/);
+  assert.match(sheet, /data-floating-panel/);
   assert.match(listeners, /sheet\._mountFloatingUI\(html\)/);
-  assert.doesNotMatch(listeners, /_openInlineEditorPanel/);
+    assert.doesNotMatch(listeners, /_openInlineEditorPanel/);
   assert.doesNotMatch(canvas, /data-nexus-floating-for|data-floating-panel|nexus-floating/);
   for (const panel of ["settings", "style", "component", "layers", "aliases", "behavior"]) {
+    assert.match(template, new RegExp(`data-appearance-panel="${panel}"`));
     assert.match(template, new RegExp(`data-tool-panel="${panel}"`));
   }
   assert.match(template, /class="nexus-sidebar nexus-sidebar-left"/);
-  assert.match(template, /class="nexus-appearance-drawer"/);
-  assert.doesNotMatch(template, /nexus-appearance-rail|data-appearance-panel/);
   assert.doesNotMatch(template, /class="nexus-sidebar nexus-sidebar-right"/,
-    "Layout buttons must remain outside the old sheet sidebar.");
+    "Layout buttons must no longer live inside a sheet sidebar panel.");
   assert.match(template, /class="nexus-layout-tabs-source" hidden/);
-  assert.match(sheet, /class="nexus-floating-right"/);
-  assert.match(sheet, /_appearanceRailOffsets\.left \?\?= \{ x: -43, y: 72 \}/);
-  assert.match(sheet, /class="nexus-floating-library"/);
-  assert.match(sheet, /class="nexus-floating-tabs"/);
-  assert.match(sheet, /data-floating-new-layout/);
+  assert.doesNotMatch(template, /data-open-nexus-library|nexus-open-library/);
   assert.match(sheet, /floatingTabs\?\.append\(tabs\)/);
   assert.match(legacyStyles, /\.nexus-floating-right\s*\{[\s\S]*?background:transparent !important; box-shadow:none !important;/);
-  assert.match(legacyStyles, /\.nexus-floating-tools\s*\{[\s\S]*?background:transparent !important; box-shadow:none !important;/);
-  assert.match(legacyStyles, /\.nexus-floating-tool\.active/);
   assert.doesNotMatch(designSystem, /nexus-floating/);
+  assert.match(legacyStyles, /\.nexus-floating-left/);
   assert.match(legacyStyles, /\.nexus-panel-window/);
   assert.doesNotMatch(legacyStyles, /v0\.5 — barras flutuantes externas/);
   assert.match(legacyStyles, /\.nexus-group-surface \{ min-width:0; min-height:0;/,
@@ -68,10 +53,9 @@ test("native Foundry chrome receives global typography without replacing icon fo
   assert.doesNotMatch(universalStyles, /#sidebar \.tab\.sidebar-tab\.nexus-themed-application\.active/);
 });
 
-test("right rail remains a separate body portal with unchanged page controls", () => {
+test("floating right rail is a body portal with independent controls and no legacy panel chrome", () => {
   assert.match(sheet, /document\.body\.appendChild\(portal\)/);
   assert.match(sheet, /floatingTabs\?\.append\(tabs\)/);
-  assert.match(sheet, /data-floating-new-layout/);
   const canonicalRail = legacyStyles.slice(legacyStyles.indexOf("NEXUS 1.0.0.117 — rails independentes"));
   assert.match(canonicalRail, /\.nexus-floating-ui \.nexus-floating-right[\s\S]*?background:transparent !important; box-shadow:none !important; backdrop-filter:none !important;/);
   assert.match(canonicalRail, /\.nexus-floating-ui \.nexus-floating-tabs \.nexus-layout-tab[\s\S]*?height:34px !important/);
@@ -79,9 +63,9 @@ test("right rail remains a separate body portal with unchanged page controls", (
 
 test("component inspector follows current selection and uses the floating ApplicationV2 panel", () => {
   assert.match(sheet, /normalizeSheetSelection\(ids, components\)/);
-  assert.match(inspectorRenderer, /resolveSheetFocusTarget\(/);
-  assert.match(inspectorRenderer, /sheet\._componentEditorTargetId = one\?\.id \?\? null/);
-  assert.match(inspectorRenderer, /else delete field\.dataset\.componentTargetId/);
+  assert.match(sheet, /resolveSheetFocusTarget\(/);
+  assert.match(sheet, /this\._componentEditorTargetId = one\?\.id \?\? null/);
+  assert.match(sheet, /else delete field\.dataset\.componentTargetId/);
   assert.match(listeners, /const getInspectorComponentId = \(\) =>/);
   assert.match(sheet, /normalizeSheetSelection\(ids, components\)/);
   assert.doesNotMatch(listeners, /dataset\.componentTargetId \|\| sheet\._componentEditorTargetId \|\|/);
@@ -100,7 +84,3 @@ test("default actor sheet gives the configured Canvas a larger resizable viewpor
   assert.match(sheet, /position: \{ width: 816, height: 874 \}/);
   assert.match(sheet, /window: \{ resizable: false \}/);
 });
-
-
-assert.match(sheet, /_nexusFloatingPortal\?\.querySelectorAll\("\[data-sheet-tool-panel\]"\)[\s\S]*?button\.classList\.remove\("active"\)/,
-  "Closing the active ApplicationV2 panel must clear the matching floating tool state");

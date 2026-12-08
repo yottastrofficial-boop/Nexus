@@ -37,10 +37,13 @@ export function normalizeActorAliasDefinition(alias, createId) {
 
   const id = alias.id ?? (typeof createId === "function" ? createId() : null);
   if (!id) return null;
-  const calculationMode = alias.calculationMode === "formula" ? "formula" : "manual";
-  // Primitive type is intentionally not part of the property contract.
-  // Older persisted type values are accepted as input but omitted from output.
-  const { type: _legacyType, ...aliasData } = alias;
+  const validTypes = ["attribute", "resource", "number", "text", "url", "image", "boolean"];
+  const type = validTypes.includes(alias.type)
+    ? alias.type
+    : (category === "resources" ? "resource" : category === "attributes" ? "attribute" : category === "identity" ? "text" : "number");
+  const calculationMode = alias.calculationMode === "formula" && ["attribute", "resource", "number"].includes(type)
+    ? "formula"
+    : "manual";
   const legacyKeys = [...new Set(Array.isArray(alias.legacyKeys)
     ? alias.legacyKeys.map(isSafeActorAliasKey).filter(Boolean)
     : [])];
@@ -50,12 +53,13 @@ export function normalizeActorAliasDefinition(alias, createId) {
   }
 
   return {
-    ...aliasData,
+    ...alias,
     id,
     key,
     category,
     legacyKeys,
     label: String(alias.label ?? key.split(".").at(-1)).slice(0, 48),
+    type,
     targetPath: isSafeActorAliasKey(alias.targetPath ?? ""),
     source: alias.source === "actor" ? "actor" : "custom",
     calculationMode,
@@ -160,23 +164,22 @@ export function moveActorAliasCustomData(customData, previousKey, nextKey) {
 export function createActorAliasDefaultValue(alias, label = alias?.label ?? "") {
   const name = String(label ?? "");
   const display = String(alias?.exib ?? name);
-  const root = String(alias?.key ?? "").split(".")[0];
-  if (alias?.category === "attributes" || root === "attributes") {
+  if (alias?.type === "attribute") {
     return { name, exib: display, exibicao: display, value: 0, checkbonus: 0, roll: "" };
   }
-  if (alias?.category === "resources" || root === "resources") {
+  if (alias?.type === "resource") {
     return { name, exib: display, exibicao: display, value: 0, max: 0 };
   }
-  // Generic properties start without a primitive value contract.
-  return null;
+  if (alias?.type === "number") return 0;
+  if (alias?.type === "boolean") return false;
+  return "";
 }
 
 /** Prepare a copied alias definition with a fresh identity and custom storage. */
 export function createActorAliasCopyDefinition(source, key, id) {
   if (!source || typeof source !== "object" || !isSafeActorAliasKey(key) || !id) return null;
-  const { type: _legacyType, ...safeSource } = source;
   return {
-    ...safeSource,
+    ...source,
     id,
     key,
     label: `${String(source.label ?? "")} (cópia)`.slice(0, 48),
@@ -213,46 +216,4 @@ export function replaceActorAliasLayoutReferences(layouts, previousKey, nextKey)
     }
   }
   return changed;
-}
-
-/**
- * Resolve a property alias to its physical Actor path or metadata suffix.
- * Definitions and path semantics remain owned by their existing providers;
- * this helper only applies the alias-to-target mapping.
- */
-export function resolveActorAliasPath(actor, path, {
-  aliases = [],
-  normalizePropertyPath,
-  getPath
-} = {}) {
-  if (typeof normalizePropertyPath !== "function" || typeof getPath !== "function") {
-    throw new TypeError("Dependências obrigatórias da resolução de aliases: normalizePropertyPath e getPath");
-  }
-  const lookupPath = normalizePropertyPath(path);
-  let matchedKey = "";
-  const alias = aliases.find(item => {
-    const keys = [item?.key, ...(item?.legacyKeys ?? [])]
-      .map(key => normalizePropertyPath(key))
-      .filter(Boolean);
-    matchedKey = keys.find(key => lookupPath === key || lookupPath.startsWith(`${key}.`)) ?? "";
-    return !!matchedKey;
-  });
-  if (!alias) return { path, alias: null, suffix: "" };
-  const suffix = lookupPath.slice(matchedKey.length).replace(/^\./, "");
-  let targetPath = alias.targetPath ? [alias.targetPath, suffix].filter(Boolean).join(".") : "";
-  // Attribute/resource aliases may point to a nested value object. Metadata
-  // remains virtual so callers never overwrite the Actor's whole structure.
-  if (alias.targetPath) {
-    const target = getPath(actor?.system ?? {}, alias.targetPath);
-    const isRecord = !!target && typeof target === "object" && !Array.isArray(target);
-    const hasValue = isRecord && Object.hasOwn(target, "value");
-    const hasResourceBounds = hasValue && (Object.hasOwn(target, "max") || Object.hasOwn(target, "temporary"));
-    if (!suffix && hasValue) targetPath = `${alias.targetPath}.value`;
-    else if (suffix === "value" && hasValue) targetPath = `${alias.targetPath}.value`;
-    else if (suffix === "value" && !hasValue && (alias.category === "attributes" || alias.category === "resources" || /^(?:attributes|resources)\./.test(String(alias.key ?? "")))) targetPath = alias.targetPath;
-    else if (suffix === "max") targetPath = hasResourceBounds && Object.hasOwn(target, "max") ? `${alias.targetPath}.max` : "";
-    else if (suffix === "percentage") targetPath = hasResourceBounds ? alias.targetPath : "";
-    else if (["name", "exib", "exibicao", "checkbonus", "roll"].includes(suffix) && hasValue) targetPath = "";
-  }
-  return { path: targetPath, alias, suffix };
 }

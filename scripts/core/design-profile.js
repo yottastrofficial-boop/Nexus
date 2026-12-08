@@ -62,7 +62,7 @@ function createDefaultComponentStyles(theme) {
   return {
     buttons: { background: theme.button, text: theme.text, border: theme.border, borderStyle: "solid", borderWidth: 1, radius: 6 },
     panels: { background: theme.surface, text: theme.text, border: theme.border, borderStyle: "solid", borderWidth: 1, radius: 8 },
-    containers: { background: theme.surface, text: theme.text, border: theme.border, borderStyle: "solid", borderWidth: 1, radius: 8 },
+    containers: { background: theme.card, text: theme.text, border: theme.border, borderStyle: "solid", borderWidth: 1, radius: 6 },
     highlights: { background: theme.highlight, text: theme.panel, border: theme.highlight, borderStyle: "solid", borderWidth: 1, radius: 6 },
     fields: { background: theme.input, text: theme.text, border: theme.border, borderStyle: "solid", borderWidth: 1, radius: 6 }
   };
@@ -114,14 +114,8 @@ export function normalizeDesignProfile(raw, { fallbackPreset = DEFAULT_DESIGN_TH
   const components = Object.fromEntries(Object.entries(DESIGN_COMPONENT_CATEGORIES).map(([key]) => {
     const fallback = defaults.components[key];
     const current = isRecord(componentsSource[key]) ? componentsSource[key] : {};
-    const storedBackground = normalizeColor(current.background, fallback.background);
-    // Migra somente o antigo padrão automático dos cards; cores escolhidas pelo usuário são preservadas.
-    const previousDefaultCard = THEME_TOKENS[preset]?.card;
-    const background = key === "containers" && storedBackground === previousDefaultCard
-      ? THEME_TOKENS[preset]?.surface ?? fallback.background
-      : storedBackground;
     return [key, {
-      background,
+      background: normalizeColor(current.background, fallback.background),
       text: normalizeColor(current.text, fallback.text),
       border: normalizeColor(current.border, fallback.border),
       borderStyle: Object.hasOwn(DESIGN_BORDER_STYLE_CHOICES, current.borderStyle) ? current.borderStyle : fallback.borderStyle,

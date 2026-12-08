@@ -3,9 +3,6 @@ import {
   buildGroupHierarchy,
   getGroupDescendantComponentIds,
   getGroupTreeSnapshot,
-  getTopLevelGroupIds,
-  isGroupEffectivelyHidden,
-  isGroupEffectivelyLocked,
   validateGroupParent
 } from "../scripts/core/group-hierarchy.js";
 
@@ -63,20 +60,6 @@ assert.equal(
 );
 assert.equal(validateGroupParent(cyclicGroups, "b", "missing"), false);
 assert.equal(validateGroupParent(cyclicGroups, "b", "b"), false);
-assert.equal(validateGroupParent(cyclicGroups,"missing-source","a"),false);
-const stateGroups=[
-{id:"state-root",parentGroupId:"",hidden:true,locked:true,componentIds:[]},
-{id:"state-child",parentGroupId:"state-root",hidden:false,locked:false,componentIds:[]},
-{id:"state-leaf",parentGroupId:"state-child",hidden:false,locked:false,componentIds:[]}
-];
-const stateHierarchy=buildGroupHierarchy(stateGroups,[]);
-assert.deepEqual(getTopLevelGroupIds(["state-leaf","state-root","state-child"],stateHierarchy),["state-root"]);
-assert.equal(isGroupEffectivelyHidden("state-leaf",stateHierarchy),true);
-assert.equal(isGroupEffectivelyLocked("state-leaf",stateHierarchy),true);
-const duplicateGroups=[{id:"duplicate",name:"Primeiro",componentIds:["a"]},{id:"duplicate",name:"Segundo",componentIds:["b"]}];
-const deduplicated=buildGroupHierarchy(duplicateGroups,components);
-assert.equal(deduplicated.groupById.get("duplicate").name,"Primeiro");
-assert.deepEqual(deduplicated.descendants.get("duplicate"),["a"]);
 
 const snapshotGroups = [
   { id: "snapshot-root", name: "Composição", parentGroupId: "", componentIds: ["snapshot-component"], kind: "container", customMetadata: { keep: true } },

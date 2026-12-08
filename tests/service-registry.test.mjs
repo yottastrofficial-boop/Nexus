@@ -153,25 +153,3 @@ test("defineAccessor permite publicar override antes da primeira resolução", (
   assert.equal(facade.service, override);
   assert.throws(() => { facade.service = {}; }, /substituir um serviço já inicializado/);
 });
-
-
-test("initializeSync resolve somente os serviços solicitados e suas dependências", () => {
-  const order = [];
-  const registry = createNexusServiceRegistry();
-  registry.register("core.base", () => { order.push("base"); return { ready: true }; });
-  registry.register("feature.requested", ({ "core.base": base }) => { order.push("requested"); return base.ready; }, { dependencies: ["core.base"] });
-  registry.register("feature.unused", () => { order.push("unused"); return true; });
-
-  const initialized = registry.initializeSync(["feature.requested"]);
-  assert.deepEqual(Object.keys(initialized), ["feature.requested"]);
-  assert.equal(initialized["feature.requested"], true);
-  assert.deepEqual(order, ["base", "requested"]);
-  assert.equal(registry.list().find(item => item.name === "feature.unused").state, "registered");
-});
-
-test("resolveSync detecta ciclos e informa o caminho completo", () => {
-  const registry = createNexusServiceRegistry();
-  registry.register("core.sync-a", ({ "core.sync-b": dependency }) => dependency, { dependencies: ["core.sync-b"] });
-  registry.register("core.sync-b", ({ "core.sync-a": dependency }) => dependency, { dependencies: ["core.sync-a"] });
-  assert.throws(() => registry.resolveSync("core.sync-a"), /Dependência circular.*core\.sync-a.*core\.sync-b.*core\.sync-a/);
-});

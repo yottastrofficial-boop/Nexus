@@ -178,7 +178,7 @@ function createActorSheetLibraryContext(sheet) {
  */
 export function activateActorSheetListeners(sheet, html, dependencies) {
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
-  const { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, NEXUS_SKILLS, collectPropertyPaths, getNexusRollAliasEntries, buildPropertyPickerCatalog, renderPropertyPicker, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, clone, getPath, getResourceValuePaths, getNativePropertyDefinitions, getAliasDefinitions, getActorAliasRawValue, getActorPropertyReadModel, getActorAliasCustomValue, safeAliasKey, clamp, isMediaSource, isVideoSource, isImageSource, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } = dependencies;
+  const { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, NEXUS_SKILLS, collectPropertyPaths, getNexusRollAliasEntries, buildPropertyPickerCatalog, renderPropertyPicker, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, clone, getPath, getResourceValuePaths, getNativePropertyDefinitions, getAliasDefinitions, safeAliasKey, clamp, isMediaSource, isVideoSource, isImageSource, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } = dependencies;
 
     const currentRoot = html?.[0];
     sheet._openUniversalLibrary = () => {
@@ -524,7 +524,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       component.localValue = String(input.value ?? "").slice(0, 5000);
       await sheet._writeLayouts(layouts, active);
     });
-    activateActorPropertyValueListeners(sheet, inspectorNamespace, isSheetOwnedControl, { ...dependencies, getActorAliasCustomValue });
+    activateActorPropertyValueListeners(sheet, inspectorNamespace, isSheetOwnedControl, dependencies);
     html.find("[data-config-system-path]").on("change", event => { const input = event.currentTarget; input.dataset.systemPath = input.dataset.configSystemPath; sheet._updateSystemValue(input); });
     html.find("[data-config-component-code]").on("change", async event => {
       const input = event.currentTarget, id = input.dataset.componentId;
@@ -847,26 +847,19 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       setShortcutLabel(capture, [...modifiers.map(value => ({ctrl:"Ctrl",shift:"Shift",alt:"Alt",meta:"Meta"}[value]??value)), event.key === " " ? "Espaço" : event.key].join(" + "));
       persistInteractionEditor(capture, null);
     });
-    const handleInteractionFlowTab = event => {
-      const tab = event.target?.closest?.("[data-interaction-flow-tab]");
-      if (!tab || !event.currentTarget?.contains?.(tab)) return;
+    $(document).on(`click${inspectorNamespace}`, ".nexus-behavior-editor [data-interaction-flow-tab]", event => {
       event.preventDefault(); event.stopPropagation();
-      const editor = tab.closest("[data-interaction-editor]"), flowId = tab.dataset.interactionFlowTab;
-      if (!editor || !flowId) return;
-      editor.dataset.activeInteractionId = flowId;
-      editor.querySelectorAll("[data-interaction-flow-tab]").forEach(item => {
-        const active = item === tab;
-        item.classList.toggle("active", active);
-        item.setAttribute("aria-selected", String(active));
+      const tab=event.currentTarget,editor=tab.closest("[data-interaction-editor]"),flowId=tab.dataset.interactionFlowTab;
+      if(!editor||!flowId)return;
+      editor.dataset.activeInteractionId=flowId;
+      editor.querySelectorAll("[data-interaction-flow-tab]").forEach(item=>{
+        const active=item===tab;item.classList.toggle("active",active);item.setAttribute("aria-selected",String(active));
       });
-      editor.querySelectorAll("[data-interaction-flow-panel]").forEach(panel => {
-        panel.hidden = panel.dataset.interactionFlowPanel !== flowId;
-      });
-    };
-    const handleInteractionAction = async event => {
-      const button = event.target?.closest?.("[data-interaction-action]");
-      if (!button || !event.currentTarget?.contains?.(button)) return;
+      editor.querySelectorAll("[data-interaction-flow-panel]").forEach(panel=>{panel.hidden=panel.dataset.interactionFlowPanel!==flowId;});
+    });
+    $(document).on(`click${inspectorNamespace}`, ".nexus-behavior-editor [data-interaction-action], .nexus-component-inspector [data-interaction-action]", async event => {
       event.preventDefault(); event.stopPropagation();
+      const button=event.currentTarget;
       if(button.dataset.interactionAction==="edit-flow-name"){
         const editor=button.closest("[data-interaction-editor]");
         const flowId=button.dataset.interactionId;
@@ -904,20 +897,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         console.error("NEXUS | Falha ao atualizar o fluxo de interação.", error);
         ui.notifications?.warn?.("Não foi possível atualizar o fluxo. Consulte o console para detalhes.");
       }
-    };
-    // Os painéis são movidos para janelas ApplicationV2 independentes. Manter o
-    // listener no próprio painel garante que os comandos continuem recebendo
-    // cliques mesmo quando o conteúdo deixa a árvore original da ficha.
-    sheet._nexusInteractionActionController?.abort();
-    const interactionActionController = new AbortController();
-    sheet._nexusInteractionActionController = interactionActionController;
-    for (const root of currentRoot?.querySelectorAll?.(".nexus-behavior-editor, .nexus-component-inspector") ?? []) {
-      root.addEventListener("click", handleInteractionAction, { signal: interactionActionController.signal });
-      if (root.matches(".nexus-behavior-editor")) {
-        root.addEventListener("click", handleInteractionFlowTab, { signal: interactionActionController.signal });
-      }
-    }
-
+    });
     $(document).on(`input${inspectorNamespace}`, "[data-property-presentation-editor] [data-interaction-scope^='propertyPresentation']", event => {
       const control = event.currentTarget;
       const componentId = control.dataset.componentId || control.closest("[data-property-presentation-editor]")?.dataset.componentId;
@@ -989,7 +969,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const id = getInspectorComponent(event.currentTarget)?.id;
       if (id) await sheet._syncActorPortraitFromToken(id);
     });
-    activateActorPropertyPickerListeners(sheet, inspectorNamespace, { collectPropertyPaths, getNativePropertyDefinitions, getAliasDefinitions, getActorAliasRawValue, getActorPropertyReadModel, safeAliasKey, getNexusRollAliasEntries, buildPropertyPickerCatalog, renderPropertyPicker });
+    activateActorPropertyPickerListeners(sheet, inspectorNamespace, { collectPropertyPaths, getNativePropertyDefinitions, getAliasDefinitions, safeAliasKey, getNexusRollAliasEntries, buildPropertyPickerCatalog, renderPropertyPicker });
     $(document).on(`input${inspectorNamespace}`, ".nexus-component-inspector [data-component-setting]", event => {
       const input = event.currentTarget;
       const panelWindow = input.closest(".nexus-panel-window");
@@ -1308,6 +1288,6 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
     });
     const appWindow = html[0].closest(".application, .window-app");
     if (appWindow) { appWindow.classList.add("nexus-window"); applyScopedTheme(appWindow, sheet._currentLayout ?? {}, { base: false, windowTokens: true }); }
-    // Canvas activation is owned by NexusActorSheet._onRender after media and bindings are refreshed.
+    sheet._activateCanvas(html);
     sheet._mountFloatingUI(html);
 }

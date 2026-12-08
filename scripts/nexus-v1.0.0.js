@@ -1,6 +1,6 @@
 import { createNexusServiceRegistry } from "./core/service-registry.js";
 import { createNexusDiagnostics } from "./core/system-diagnostics.js";
-import { NexusActorSheet, createNexusActorPropertyService } from "./sheets/actor-sheet-v1.0.0.js";
+import { NexusActorSheet } from "./sheets/actor-sheet-v1.0.0.js";
 import { NEXUS_SKILLS } from "./core/skills.js";
 import { installNexusActorDocumentLifecycle } from "./core/actor-document-lifecycle.js";
 import { installNexusLibraryActorOrganization } from "./core/library-document-organization.js";
@@ -69,11 +69,7 @@ Hooks.once("init", () => {
   // Public facade properties can remain object-shaped while their factories
   // resolve only when a subsystem actually accesses them.
   const registerLazyService = (name, factory, target, property, options = {}) => {
-    if (!game.nexus.services.has(name)) {
-      const existing = target[property];
-      if (existing !== undefined && existing !== null) game.nexus.services.publish(name, existing);
-      else game.nexus.services.register(name, factory, options);
-    }
+    if (!game.nexus.services.has(name)) game.nexus.services.register(name, factory, options);
     game.nexus.services.defineAccessor(target, property, name);
   };
   // Diagnóstico público somente leitura; não resolve serviços lazy ao inspecionar.
@@ -83,9 +79,6 @@ Hooks.once("init", () => {
     getFoundryVersion: () => game.version ?? game.release?.version,
     isReady: () => game.ready === true
   }), game.nexus, "diagnostics");
-  // API pública única para leitura, descrição, gravação serializada e assinatura
-  // de alterações nas propriedades de Actors.
-  registerLazyService("actor.properties", () => createNexusActorPropertyService({ hooks: Hooks }), game.nexus, "properties");
   game.nexus.getDiagnostics = () => game.nexus.diagnostics.snapshot();
   // O Design System aplica o tema efetivo à interface NEXUS e às áreas nativas suportadas do Foundry.
   game.nexus.design = registerService("design", () => installNexusDesignSystem({
@@ -125,12 +118,10 @@ Hooks.once("init", () => {
   registerLazyService("resources", () => createResourceLifecycleManager(), game.nexus, "resources");
   // Referências leves a documentos Foundry; nenhuma listagem é carregada no init.
   game.nexus.documents = registerService("documents", () => createFoundryDocumentBridge({ gameRef: game, fromUuidRef: globalThis.fromUuid }));
-  // Audio and expression services are lazy; chat declares every shared dependency.
-  registerLazyService("audio", () => createFoundryAudioAdapter({
-    gameRef: game,
-    resolveUuid: globalThis.fromUuid
-  }), game.nexus, "audio");
-  registerLazyService("expressions", () => createNexusExpressionEngine({
+  // Native Playlist/PlaylistSound controls: the Foundry document API owns playback state.
+  game.nexus.audio ??= createFoundryAudioAdapter({ gameRef: game, resolveUuid: globalThis.fromUuid });
+  // Chat bridge: templates and references use a safe parser and native ChatMessage.
+  game.nexus.expressions ??= createNexusExpressionEngine({
     resolveReference: (path, context) => {
       const segments = String(path ?? "").split(".");
       let value = context;
@@ -163,34 +154,26 @@ Hooks.once("init", () => {
       await roll.evaluate();
       return roll.total;
     }
-  }), game.nexus, "expressions", { dispose: engine => engine.clearCache() });
-  registerLazyService("chat", ({ expressions, documents, audio }) => createNexusChatService({
+  });
+  game.nexus.chat ??= createNexusChatService({
     gameRef: game,
     hooks: Hooks,
-    expressionEngine: expressions,
-    documentBridge: documents,
-    audioAdapter: audio,
+    expressionEngine: game.nexus.expressions,
+    documentBridge: game.nexus.documents,
+    audioAdapter: game.nexus.audio,
     resolveUuid: globalThis.fromUuid
-  }), game.nexus, "chat", { dependencies: ["expressions", "documents", "audio"] });
-  registerLazyService("chatComposer", ({ chat }) => createNexusChatComposer({
+  });
+  game.nexus.chatComposer ??= createNexusChatComposer({
     hooks: Hooks,
     gameRef: game,
     documentRef: document,
-    chatService: chat
-  }), game.nexus, "chatComposer", { dependencies: ["chat"] });
+    chatService: game.nexus.chat
+  });
+  // A primeira transferência nativa da Biblioteca para a sidebar importa cenas por meio da API V14.
+  installFoundrySidebarTransfer({ documentRef: document, gameRef: game, documentBridge: game.nexus.documents });
   // Um catálogo único agrega recursos NEXUS, lógica e documentos Foundry por provedores.
   // Os provedores retornam metadados leves; o conteúdo completo é resolvido sob demanda.
   game.nexus.library ??= {};
-  // O destino da sidebar instala listeners globais, mas seu cleanup pertence
-  // ao ciclo de vida do serviço e deve ocorrer antes do bridge de documentos.
-  game.nexus.library.sidebarTransfer = registerService("library.sidebarTransfer", ({ documents }) => {
-    const dispose = installFoundrySidebarTransfer({
-      documentRef: document,
-      gameRef: game,
-      documentBridge: documents
-    });
-    return Object.freeze({ dispose });
-  }, { dependencies: ["documents"] });
   game.nexus.library.designProfiles ??= game.nexus.design.library;
   // Identidade Base/Compartilhada/Referência: definições persistidas no store
   // canônico, separadas das instâncias e das preferências visuais locais.
@@ -270,16 +253,13 @@ Hooks.once("init", () => {
   }
   // Módulos futuros contribuem com cards, pastas, provedores e adaptadores
   // para a Biblioteca universal; não criam catálogo ou janela paralelos.
-  registerLazyService("library.modules", ({
-    "library.registry": libraryRegistry,
-    "library.transfers": transferRegistry
-  }) => createLibraryModuleRegistry({
-    libraryRegistry,
-    transferRegistry,
+  registerLazyService("library.modules", () => createLibraryModuleRegistry({
+    libraryRegistry: game.nexus.library.registry,
+    transferRegistry: game.nexus.library.transfers,
     getUser: () => game.user,
     getPreferences: () => game.user?.getFlag?.("nexus", "libraryPreferences"),
     savePreferences: updater => updateLibraryPreferences(game.user, updater)
-  }), game.nexus.library, "modules", { dependencies: ["library.registry", "library.transfers"] });
+  }), game.nexus.library, "modules", { dependencies: ["library.registry"] });
   game.nexus.library.registerModule = descriptor => game.nexus.library.modules.registerModule(descriptor);
   game.nexus.library.getModules = () => game.nexus.library.modules.getModules();
   game.nexus.library.getModuleCardTypes = () => game.nexus.library.modules.getCardTypes();

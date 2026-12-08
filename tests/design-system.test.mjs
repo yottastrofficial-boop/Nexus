@@ -191,23 +191,6 @@ test("design profiles normalize values, reject unsafe CSS payloads and preserve 
   assert.equal(customized.components.buttons.radius, 0);
 });
 
-test("container cards inherit a neutral surface while intentional custom colors survive migration", () => {
-  const preset = createDefaultDesignProfile("style-medieval");
-  assert.equal(preset.components.containers.background, THEME_TOKENS["style-medieval"].surface);
-
-  const migrated = normalizeDesignProfile({
-    preset: "style-medieval",
-    components: { containers: { background: THEME_TOKENS["style-medieval"].card } }
-  });
-  assert.equal(migrated.components.containers.background, THEME_TOKENS["style-medieval"].surface);
-
-  const custom = normalizeDesignProfile({
-    preset: "style-medieval",
-    components: { containers: { background: "#123456" } }
-  });
-  assert.equal(custom.components.containers.background, "#123456");
-});
-
 test("design profile diagnostics calculate text contrast and imports use a versioned safe envelope", () => {
   const dark = createDefaultDesignProfile("nexus-dark");
   const report = getDesignProfileDiagnostics(dark);

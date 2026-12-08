@@ -14,11 +14,11 @@ const RESOURCE_DEFINITIONS = Object.freeze([
 ]);
 
 const IDENTITY_FIELDS = Object.freeze([
-  ["name", "Nome"], ["concept", "Conceito"],
-  ["ancestry", "Ancestralidade"], ["lineage", "Linhagem"],
-  ["legacy", "Legado"], ["talent", "Talento"],
-  ["class", "Classe"], ["archetype", "Arquétipo"],
-  ["function", "Função"], ["level", "Nível"]
+  ["name", "Nome", "string"], ["concept", "Conceito", "string"],
+  ["ancestry", "Ancestralidade", "string"], ["lineage", "Linhagem", "string"],
+  ["legacy", "Legado", "string"], ["talent", "Talento", "string"],
+  ["class", "Classe", "string"], ["archetype", "Arquétipo", "string"],
+  ["function", "Função", "string"], ["level", "Nível", "number"]
 ]);
 
 const PERSONALITY_FIELDS = Object.freeze([
@@ -28,56 +28,57 @@ const PERSONALITY_FIELDS = Object.freeze([
 ]);
 
 const COMBAT_FIELDS = Object.freeze([
-  { path: "combat.defense.value", label: "Defesa", exib: "DEF", category: "combat", derived: false },
-  { path: "combat.defenseModifier", label: "Modificador de Defesa", category: "combat", derived: false, description: "Modificador adicional aplicado à Defesa Base." },
-  { path: "combat.initiative.value", label: "Iniciativa", exib: "INI", category: "combat", derived: false },
-  { path: "combat.movement.value", label: "Deslocamento", exib: "DESL", category: "combat", description: "Deslocamento definido pela Ancestralidade, armazenado em espaços de grade." },
-  { path: "combat.movement.meters", label: "Deslocamento em metros", exib: "m", category: "combat", derived: false },
-  { path: "progression.mb.value", label: "Modificador Base", exib: "MB", category: "progression", derived: false },
-  { path: "recovery.count.value", label: "Dados de Recuperação", exib: "DdR", category: "recovery", derived: false },
-  { path: "recovery.die.value", label: "Dado de Recuperação", exib: "Dado", category: "recovery", derived: false },
-  { path: "recovery.available.value", label: "Dados de Recuperação disponíveis", exib: "DdR disp.", category: "recovery", derived: false },
-  { path: "recovery.spent", label: "Dados de Recuperação gastos", exib: "DdR gastos", category: "recovery", derived: false },
-  { path: "resources.pe.recovery.value", label: "Recuperação de PE", exib: "PE rec.", category: "resources", derived: false },
-  { path: "encumbrance.base.value", label: "Carga base", exib: "Carga", category: "encumbrance", derived: false },
-  { path: "encumbrance.bonus.value", label: "Bônus de carga", exib: "Bônus", category: "encumbrance", derived: false },
-  { path: "encumbrance.capacity.value", label: "Capacidade de carga", exib: "Capacidade", category: "encumbrance", derived: false },
-  { path: "encumbrance.current.value", label: "Carga atual", exib: "Atual", category: "encumbrance", derived: false },
-  { path: "encumbrance.overloaded.value", label: "Carga excedida", exib: "Excesso", category: "encumbrance", derived: false }
+  { path: "combat.defense.value", label: "Defesa", exib: "DEF", type: "number", category: "combat", derived: false },
+  { path: "combat.defenseModifier", label: "Modificador de Defesa", type: "number", category: "combat", derived: false, description: "Modificador adicional aplicado à Defesa Base." },
+  { path: "combat.initiative.value", label: "Iniciativa", exib: "INI", type: "number", category: "combat", derived: false },
+  { path: "combat.movement.value", label: "Deslocamento", exib: "DESL", type: "number", category: "combat", description: "Deslocamento definido pela Ancestralidade, armazenado em espaços de grade." },
+  { path: "combat.movement.meters", label: "Deslocamento em metros", exib: "m", type: "number", category: "combat", derived: false },
+  { path: "progression.mb.value", label: "Modificador Base", exib: "MB", type: "number", category: "progression", derived: false },
+  { path: "recovery.count.value", label: "Dados de Recuperação", exib: "DdR", type: "number", category: "recovery", derived: false },
+  { path: "recovery.die.value", label: "Dado de Recuperação", exib: "Dado", type: "string", category: "recovery", derived: false },
+  { path: "recovery.available.value", label: "Dados de Recuperação disponíveis", exib: "DdR disp.", type: "number", category: "recovery", derived: false },
+  { path: "recovery.spent", label: "Dados de Recuperação gastos", exib: "DdR gastos", type: "number", category: "recovery", derived: false },
+  { path: "resources.pe.recovery.value", label: "Recuperação de PE", exib: "PE rec.", type: "number", category: "resources", derived: false },
+  { path: "encumbrance.base.value", label: "Carga base", exib: "Carga", type: "number", category: "encumbrance", derived: false },
+  { path: "encumbrance.bonus.value", label: "Bônus de carga", exib: "Bônus", type: "number", category: "encumbrance", derived: false },
+  { path: "encumbrance.capacity.value", label: "Capacidade de carga", exib: "Capacidade", type: "number", category: "encumbrance", derived: false },
+  { path: "encumbrance.current.value", label: "Carga atual", exib: "Atual", type: "number", category: "encumbrance", derived: false },
+  { path: "encumbrance.overloaded.value", label: "Carga excedida", exib: "Excesso", type: "boolean", category: "encumbrance", derived: false }
 ]);
 
 const definitions = [
   ...NEXUS_ATTRIBUTES.flatMap(attribute => [
-    { path: `attributes.${attribute.key}.name`, label: `${attribute.name} · Nome`, exib: attribute.code, category: "attributes", derived: true },
-    { path: `attributes.${attribute.key}.exib`, label: `${attribute.name} · Exibição`, exib: attribute.code, category: "attributes", derived: true },
-    { path: `attributes.${attribute.key}.value`, label: `${attribute.name} · Valor`, exib: attribute.code, category: "attributes", derived: false }
+    { path: `attributes.${attribute.key}.name`, label: `${attribute.name} · Nome`, exib: attribute.code, type: "string", category: "attributes", derived: true },
+    { path: `attributes.${attribute.key}.exib`, label: `${attribute.name} · Exibição`, exib: attribute.code, type: "string", category: "attributes", derived: true },
+    { path: `attributes.${attribute.key}.value`, label: `${attribute.name} · Valor`, exib: attribute.code, type: "number", category: "attributes", derived: false }
   ]),
   ...NEXUS_SKILLS.flatMap(skill => [
-    { path: `skills.${skill.key}.name`, label: `${skill.name} · Nome`, exib: skill.exib, category: "skills", derived: true },
-    { path: `skills.${skill.key}.exib`, label: `${skill.name} · Exibição`, exib: skill.exib, category: "skills", derived: true },
-    { path: `skills.${skill.key}.value`, label: `${skill.name} · Valor`, exib: skill.exib, category: "skills", derived: false },
-    { path: `skills.${skill.key}.proficientLevel`, label: `${skill.name} · Proficiência`, exib: skill.exib, category: "skills", derived: false },
-    { path: `skills.${skill.key}.proficient`, label: `${skill.name} · É proficiente`, exib: skill.exib, category: "skills", derived: true },
-    { path: `skills.${skill.key}.attribute`, label: `${skill.name} · Atributo`, exib: skill.attribute, category: "skills", derived: true },
-    { path: `skills.${skill.key}.description`, label: `${skill.name} · Descrição`, exib: skill.exib, category: "skills", derived: false },
-    { path: `skills.${skill.key}.formula`, label: `${skill.name} · Fórmula`, exib: skill.exib, category: "skills", derived: false }
+    { path: `skills.${skill.key}.name`, label: `${skill.name} · Nome`, exib: skill.exib, type: "string", category: "skills", derived: true },
+    { path: `skills.${skill.key}.exib`, label: `${skill.name} · Exibição`, exib: skill.exib, type: "string", category: "skills", derived: true },
+    { path: `skills.${skill.key}.value`, label: `${skill.name} · Valor`, exib: skill.exib, type: "number", category: "skills", derived: false },
+    { path: `skills.${skill.key}.proficientLevel`, label: `${skill.name} · Proficiência`, exib: skill.exib, type: "number", category: "skills", derived: false },
+    { path: `skills.${skill.key}.proficient`, label: `${skill.name} · É proficiente`, exib: skill.exib, type: "boolean", category: "skills", derived: true },
+    { path: `skills.${skill.key}.attribute`, label: `${skill.name} · Atributo`, exib: skill.attribute, type: "string", category: "skills", derived: true },
+    { path: `skills.${skill.key}.description`, label: `${skill.name} · Descrição`, exib: skill.exib, type: "string", category: "skills", derived: false },
+    { path: `skills.${skill.key}.formula`, label: `${skill.name} · Fórmula`, exib: skill.exib, type: "string", category: "skills", derived: false }
   ]),
   ...RESOURCE_DEFINITIONS.flatMap(resource => resource.fields.map(field => ({
     path: `resources.${resource.key}.${field}`,
     label: `${resource.name} · ${field === "name" ? "Nome" : field === "exib" ? "Exibição" : field === "value" ? "Atual" : field === "max" ? "Máximo" : "Temporário"}`,
     exib: resource.exib,
+    type: field === "name" || field === "exib" ? "string" : "number",
     category: "resources",
     derived: field === "name" || field === "exib"
   }))),
   ...COMBAT_FIELDS,
-  ...IDENTITY_FIELDS.map(([field, label]) => ({
+  ...IDENTITY_FIELDS.map(([field, label, type]) => ({
     path: field === "name" ? "name" : field === "level" ? "identity.level" : `identity.${field}`,
-    label, category: field === "level" ? "progression" : "identity", derived: false
+    label, type, category: field === "level" ? "progression" : "identity", derived: false
   })),
   ...PERSONALITY_FIELDS.map(([field, label]) => ({
-    path: `personality.${field}`, label, category: "personality", derived: false
+    path: `personality.${field}`, label, type: "string", category: "personality", derived: false
   })),
-  { path: "conditions", label: "Condições", category: "conditions", derived: false }
+  { path: "conditions", label: "Condições", type: "array", category: "conditions", derived: false }
 ];
 
 export const NEXUS_RULEBOOK_PROPERTY_DEFINITIONS = Object.freeze(definitions.map(item => Object.freeze(item)));

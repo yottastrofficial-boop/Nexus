@@ -3,19 +3,9 @@
  * Groups own direct componentIds and may contain child groups through parentGroupId.
  */
 export function buildGroupHierarchy(groups = [], components = []) {
-  const validGroups = [];
-  const seenGroupIds = new Set();
-  for (const group of Array.isArray(groups) ? groups : []) {
-    const id = String(group?.id ?? "");
-    if (!group || !id || seenGroupIds.has(id)) continue;
-    seenGroupIds.add(id);
-    validGroups.push(group);
-  }
-  const validComponents = Array.isArray(components)
-    ? components.filter(component => component && component.id != null && String(component.id))
-    : [];
+  const validGroups = Array.isArray(groups) ? groups.filter(group => group && group.id) : [];
   const groupById = new Map(validGroups.map(group => [String(group.id), group]));
-  const componentIds = new Set(validComponents.map(component => String(component.id)));
+  const componentIds = new Set((components ?? []).map(component => String(component.id)));
   const parentById = new Map();
 
   for (const group of validGroups) {
@@ -50,9 +40,8 @@ export function buildGroupHierarchy(groups = [], components = []) {
   const componentOwner = new Map();
   for (const group of validGroups) {
     const id = String(group.id);
-    const sourceIds = Array.isArray(group.componentIds) ? group.componentIds : [];
-    for (const componentId of [...new Set(sourceIds)].map(String)) {
-      if (!componentId || !componentIds.has(componentId) || componentOwner.has(componentId)) continue;
+    for (const componentId of [...new Set(group.componentIds ?? [])].map(String)) {
+      if (!componentIds.has(componentId) || componentOwner.has(componentId)) continue;
       componentOwner.set(componentId, id);
       directComponents.get(id).push(componentId);
     }
@@ -123,7 +112,7 @@ export function buildGroupHierarchy(groups = [], components = []) {
     }
   }
 
-  for (const component of validComponents) {
+  for (const component of components ?? []) {
     const id = String(component.id);
     if (!componentOwner.has(id)) rows.push({ id, kind: "component", depth: 0 });
   }
@@ -135,51 +124,11 @@ export function getGroupDescendantComponentIds(groupId, hierarchy) {
   return [...(hierarchy?.descendants?.get(String(groupId)) ?? [])];
 }
 
-export function getTopLevelGroupIds(groupIds = [], hierarchy = {}) {
-  const selected = new Set(Array.from(groupIds ?? [], value => String(value ?? "").trim())
-    .filter(id => id && hierarchy?.groupById?.has(id)));
-  return [...selected].filter(id => {
-    let parentId = hierarchy?.parentById?.get(id) ?? "";
-    const visited = new Set();
-    while (parentId && !visited.has(parentId)) {
-      if (selected.has(parentId)) return false;
-      visited.add(parentId);
-      parentId = hierarchy?.parentById?.get(parentId) ?? "";
-    }
-    return true;
-  });
-}
-
-function hasInheritedGroupFlag(groupId, hierarchy, property) {
-  let cursor = String(groupId ?? "").trim();
-  const visited = new Set();
-  while (cursor && !visited.has(cursor)) {
-    visited.add(cursor);
-    const group = hierarchy?.groupById?.get(cursor);
-    if (!group) break;
-    if (group[property]) return true;
-    cursor = hierarchy?.parentById?.get(cursor) ?? "";
-  }
-  return false;
-}
-
-export function isGroupEffectivelyHidden(groupId, hierarchy) {
-  return hasInheritedGroupFlag(groupId, hierarchy, "hidden");
-}
-
-export function isGroupEffectivelyLocked(groupId, hierarchy) {
-  return hasInheritedGroupFlag(groupId, hierarchy, "locked");
-}
-
 export function validateGroupParent(groups = [], groupId, parentGroupId = "") {
   const id = String(groupId ?? ""), parent = String(parentGroupId ?? "");
   if (!id || id === parent) return false;
-  const map = new Map();
-  for (const group of Array.isArray(groups) ? groups : []) {
-    const id = String(group?.id ?? "");
-    if (id && !map.has(id)) map.set(id, group);
-  }
-  if (!map.has(id) || (parent && !map.has(parent))) return false;
+  const map = new Map((groups ?? []).map(group => [String(group.id), group]));
+  if (parent && !map.has(parent)) return false;
   let cursor = parent, visited = new Set();
   while (cursor) {
     if (cursor === id || visited.has(cursor)) return false;

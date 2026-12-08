@@ -7,8 +7,6 @@ export function activateActorPropertyPickerListeners(sheet, inspectorNamespace, 
     collectPropertyPaths,
     getNativePropertyDefinitions,
     getAliasDefinitions,
-    getActorAliasRawValue,
-    getActorPropertyReadModel,
     safeAliasKey,
     getNexusRollAliasEntries,
     buildPropertyPickerCatalog,
@@ -44,24 +42,13 @@ const filterPropertyOptions=input=>{
   const paths=new Set(["name",...collectPropertyPaths(sheet.actor)]);
   for(const alias of [...getNativePropertyDefinitions(sheet.actor),...getAliasDefinitions(sheet.actor)]){
     const root=safeAliasKey(alias.key);if(!root)continue;
-    const raw = getActorAliasRawValue(sheet.actor, alias);
-    const isRecord = !!raw && typeof raw === "object" && !Array.isArray(raw);
-    const isAttribute = alias.origin !== "native" && (alias.category === "attributes" || root.startsWith("attributes."));
-    const isResource = alias.origin !== "native" && (alias.category === "resources" || root.startsWith("resources."));
-    const suffixes = isAttribute
-      ? ["checkbonus", "roll"]
-      : isResource
-        ? ["value", "max", "percentage"]
-        : isRecord
-          ? ["value", ...(Object.hasOwn(raw, "max") ? ["max", "percentage"] : []), ...(Object.hasOwn(raw, "checkbonus") ? ["checkbonus"] : []), ...(Object.hasOwn(raw, "roll") ? ["roll"] : [])]
-          : [""];
+    const suffixes=alias.type==="attribute"?["checkbonus","roll"]:alias.type==="resource"?["value","max","percentage"]:[ "" ];
     for(const suffix of suffixes)paths.add(suffix?`${root}.${suffix}`:root);
   }
   const nativeProperties=getNativePropertyDefinitions(sheet.actor),aliases=getAliasDefinitions(sheet.actor),rollAliases=getNexusRollAliasEntries(sheet.actor);
-  const signature=JSON.stringify({revision:sheet.actor?._stats?.modifiedTime ?? null,paths:[...paths].sort(),native:nativeProperties.map(item=>[item.id,item.key,item.label]),aliases:aliases.map(item=>[item.key,item.label,item.targetPath]),rollAliases:rollAliases.map(entry=>[entry.target,entry.display,entry.label])});
+  const signature=JSON.stringify({paths:[...paths].sort(),native:nativeProperties.map(item=>[item.id,item.key,item.label]),aliases:aliases.map(item=>[item.key,item.label,item.targetPath]),rollAliases:rollAliases.map(entry=>[entry.target,entry.display,entry.label])});
   if(list.dataset.optionsSignature!==signature){
-    list._nexusReadModel=getActorPropertyReadModel(sheet.actor,{paths:[...paths],nativeProperties,aliases,rollAliases});
-    list._nexusCatalog=list._nexusReadModel.catalog;
+    list._nexusCatalog=buildPropertyPickerCatalog({paths:[...paths],nativeProperties,aliases,rollAliases});
     list.dataset.optionsSignature=signature;
   }
   const formulaMode=input.hasAttribute("data-roll-formula-input");

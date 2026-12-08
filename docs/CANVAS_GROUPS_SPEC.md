@@ -101,9 +101,7 @@ O exemplo é um contrato-alvo, não uma ordem para substituir imediatamente os o
 
 - Componentes conservam coordenadas e dimensões próprias.
 - Grupo acompanha os limites reais dos descendentes visíveis.
-- A moldura automática de um grupo superior inclui as molduras manuais visíveis de seus subgrupos; subgrupos ocultos não ampliam os limites visíveis.
-- Mover o grupo move todos os descendentes pelo mesmo deslocamento, incluindo as molduras manuais dos subgrupos.
-- O bloqueio vale para mouse, teclado e seleção múltipla: membros bloqueados não podem ser deslocados indiretamente, e um movimento coletivo é recusado quando algum descendente está bloqueado.
+- Mover o grupo move todos os descendentes pelo mesmo deslocamento.
 - Mover um membro move apenas esse membro; o limite do grupo é recalculado.
 - Redimensionar a superfície do grupo não altera as dimensões dos membros.
 - Propriedades exibidas: nome, hierarquia, preenchimento visual, fundo, borda, raio e comportamento de seleção.
@@ -186,17 +184,6 @@ Padrão aprovado: **destaque sutil**.
 
 A camada de seleção deve ser visual e independente da renderização funcional dos componentes.
 
-### 7.1 Contato entre bordas e cantos
-
-- Componentes soltos são comparados entre si; componentes agrupados são comparados apenas com membros de sua mesma propriedade direta (`groupId`).
-- Superfícies de grupos são comparadas em uma camada própria, sem misturar a geometria das superfícies com a dos componentes.
-- Quando um canto encontra outro canto ou toca uma borda de outro elemento, somente o canto efetivamente envolvido perde o arredondamento.
-- O contato de uma aresta é registrado separadamente; não deve achatar automaticamente os dois cantos de toda a lateral.
-- A tolerância geométrica é pequena e serve apenas para absorver diferenças subpixel de renderização, não para considerar elementos visualmente separados como conectados.
-- O cálculo é puramente visual: não altera posições, dimensões, hierarquia, conteúdo ou dados persistidos.
-- A regra deve funcionar com componentes selecionados, em hover e em composições com grupos/subgrupos, sem atravessar limites de propriedade.
-
-
 ## 8. Biblioteca pessoal: componentes e grupos
 
 A decisão é manter ambos os fluxos.
@@ -231,16 +218,6 @@ Em Assets → Meus itens, separar claramente:
 Cada cartão deve ter prévia, nome, quantidade de membros e ações: adicionar, visualizar, duplicar, renomear, exportar e excluir. Pesquisa e filtros devem abranger os dois tipos. A ação de salvar deve mudar a Biblioteca para Meus itens e atualizar a lista imediatamente, mesmo quando o painel ainda não estava montado.
 
 A persistência deve continuar no escopo do usuário, não no Actor, salvo decisão futura explícita.
-
-## 9.1 Menu contextual do Canvas
-
-O menu contextual usa o renderizador universal do NEXUS e fica disponível no modo Configuração.
-
-- Sobre um componente: duplicar, copiar, agrupar a seleção, selecionar o grupo proprietário, bloquear/desbloquear, ocultar/mostrar e excluir.
-- Sobre a superfície de um grupo: desagrupar, salvar a composição na Biblioteca, bloquear/desbloquear e ocultar/mostrar.
-- Sobre uma área vazia do Canvas: selecionar todos os componentes ou colar uma composição copiada.
-- Ações indisponíveis não devem aparecer como operações enganosas; a seleção e a hierarquia determinam quais opções são oferecidas.
-- O menu contextual não deve reabrir painéis antigos nem introduzir uma segunda implementação visual de menu.
 
 ## 9. Desempenho e interação
 
@@ -340,10 +317,6 @@ O menu contextual usa o renderizador universal do NEXUS e fica disponível no mo
 - Alterar layout e voltar para Livre sem perda de geometria.
 - Seleção individual, múltipla, grupo e subgrupo.
 - Componente com estilo individual dentro de grupo.
-- Grupo superior automático contendo subgrupo com moldura manual maior que seus componentes.
-- Subgrupo oculto fora do cálculo dos limites visíveis do grupo superior.
-- Membro bloqueado em seleção múltipla, grupo bloqueado e movimento por teclado.
-- Persistência das molduras manuais e da hierarquia após fechar e reabrir a ficha.
 - Salvar componente e grupo; reabrir ficha; adicionar em outro layout.
 - Duplicar, renomear, exportar, importar e excluir itens da biblioteca.
 - IDs remapeados sem referências quebradas.
@@ -366,39 +339,3 @@ Esses recursos podem ser avaliados depois que o modelo básico estiver estável.
 ## 14. Critério de sucesso
 
 O editor deve permitir ao usuário começar com uma composição livre e evoluir para pilhas, grades e seções sem perder componentes, dados, identidade ou controle. Personalização não pode significar imprevisibilidade: cada opção deve ter efeito claro, reversível, persistente e coerente com o modo escolhido.
-
-
-## 15. Auditoria e correções de interação — 1.0.0.197
-
-A revisão do Canvas identificou que a hierarquia de grupos precisava ser tratada como uma unidade nas operações de edição, não apenas na renderização. A atualização introduz:
-
-- Operação pura para criar grupos a partir de componentes e subgrupos selecionados.
-- Preservação do grupo explicitamente selecionado em movimentos e menus contextuais.
-- Desagrupamento de um nível por vez quando há seleção explícita; sem seleção explícita, usa apenas os grupos superiores totalmente selecionados.
-- Snapshot de composição para copiar/duplicar, com remapeamento de IDs de componentes, grupos e pais.
-- Preservação de grupos ancestrais enquanto houver descendentes após exclusões.
-- Limites geométricos de redimensionamento com preservação da borda oposta.
-- Guias inteligentes que não usam o próprio grupo do componente como alvo.
-- Limpeza de observers ao fechar a ficha e redução de cálculos redundantes em árvores grandes.
-
-### Estado da implementação
-
-A implementação da moldura independente está sendo introduzida nesta revisão. O comportamento só deve ser considerado validado após o teste manual no Foundry VTT 14.360.
-
-
-## 16. Moldura independente — implementação em andamento
-
-A moldura do grupo pode ter dimensões próprias, sem alterar a geometria dos componentes que contém.
-
-- O modo padrão continua sendo automático: os limites são calculados a partir dos membros visíveis.
-- O redimensionamento explícito ativa boundsMode = "manual" e persiste a moldura nos campos x, y, w e h.
-- Em modo manual, mover um membro individual não redimensiona a moldura automaticamente.
-- Mover o grupo desloca os componentes descendentes, sua própria moldura e também as molduras manuais de subgrupos aninhados pelo mesmo deslocamento.
-- Redimensionar a moldura não escala, reposiciona ou modifica os componentes internos.
-- A moldura respeita os limites do Canvas e um tamanho mínimo de 40 × 40 px.
-- As alças são exibidas somente no modo de aparência, com o grupo explicitamente selecionado. Grupos bloqueados, ancestrais bloqueados ou membros bloqueados impedem o gesto.
-- Layouts antigos sem boundsMode permanecem automáticos; não há migração persistente.
-
-### Validação
-
-Há testes unitários para a resolução dos limites automáticos/manuais, preservação dos membros e duplicação, além de contratos automatizados. A validação da interação, do salvamento e da reabertura será feita manualmente no Foundry VTT 14.360; até lá, a funcionalidade permanece pendente de confirmação.

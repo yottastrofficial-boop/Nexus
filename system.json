@@ -1,8 +1,8 @@
 {
   "id": "nexus",
   "title": "NEXUS RPG",
-  "description": "Sistema NEXUS RPG para Foundry Virtual Tabletop, com ficha Canvas modular, API pública de propriedades, Biblioteca integrada.",
-  "version": "1.0.0.210",
+  "description": "Sistema NEXUS RPG para Foundry Virtual Tabletop, com ficha modular Canvas, Biblioteca integrada e menus contextuais unificados.",
+  "version": "1.0.0.211",
   "compatibility": {
     "minimum": "14",
     "verified": "14.360"
@@ -18,9 +18,8 @@
   "styles": [
     "styles/nexus-v1.0.0.css",
     "styles/nexus-universal-library.css",
-    "styles/nexus-design-system.css",
-    "styles/nexus-canvas-selection.css",
-    "styles/nexus-floating-panels.css"
+    "styles/nexus-floating-panels.css",
+    "styles/nexus-design-system.css"
   ],
   "languages": [
     {
@@ -49,7 +48,7 @@
   "primaryTokenAttribute": "resources.pv",
   "url": "https://github.com/yottastrofficial-boop/Nexus",
   "manifest": "https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json",
-  "download": "https://github.com/yottastrofficial-boop/Nexus/releases/download/v1.0.0.210/nexus.zip",
+  "download": "https://github.com/yottastrofficial-boop/Nexus/releases/download/v1.0.0.211/nexus.zip",
   "readme": "https://github.com/yottastrofficial-boop/Nexus/blob/main/README.md",
   "bugs": "https://github.com/yottastrofficial-boop/Nexus/issues"
 }

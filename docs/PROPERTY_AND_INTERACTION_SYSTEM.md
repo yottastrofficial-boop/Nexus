@@ -11,9 +11,7 @@ Uma propriedade é a unidade de dado reconhecida pelo NEXUS. Atributos, perícia
 - `id`: identificador interno estável, com namespace, independente do nome exibido.
 - `key`: chave técnica curta, em inglês, utilizada nos caminhos de dados.
 - `label` ou `name`: nome apresentado ao usuário, em português.
-- `category`: classificação organizacional ou funcional da propriedade, quando aplicável.
-- A propriedade não declara um tipo primitivo fixo. Seu valor é resolvido em tempo de execução e pode mudar de natureza conforme os dados recebidos.
-- Campos `type` encontrados em dados legados são ignorados na normalização e não fazem parte do contrato atual; não é necessária uma migração imediata dos flags existentes.
+- `type`: classificação da propriedade.
 - `value`: valor armazenado, quando aplicável.
 
 Exemplo conceitual:
@@ -23,14 +21,12 @@ Exemplo conceitual:
   id: "nexus.core.skill.stealth",
   key: "stealth",
   name: "Furtividade",
-  category: "skills",
+  type: "skill",
   value: -5
 }
 ```
 
-O exemplo representa o contrato desejado. `category` organiza a propriedade, mas não restringe o tipo do valor: `value` é preservado como recebido, sem coerção ou classificação primitiva fixa.
-
-Valores que sejam objetos também devem ser preservados integralmente quando forem propriedades comuns do Actor. O campo interno `value` só é desembrulhado quando a leitura identifica explicitamente o contêiner legado de armazenamento de um alias. A presença de uma chave chamada `value`, isoladamente, não transforma um objeto em contêiner de propriedade nem autoriza descartar seus demais campos.
+O exemplo representa o contrato desejado; não significa que o `PropertyRegistry` completo já esteja implementado.
 
 ### Valores numéricos
 
@@ -161,7 +157,7 @@ O modo avançado poderá oferecer operações mais expressivas, mas código arbi
 
 ## 5. Registro e cálculo incremental de propriedades
 
-O registro de leitura combina propriedades do Core, propriedades nativas, personalizadas e caminhos externos do Actor. Ele não altera os locais de persistência existentes. Caminhos externos descobertos que ainda não possuam uma definição Core, nativa ou personalizada entram no registro como definições de origem `external`; caminhos já cobertos por uma definição existente não são duplicados. Propriedades cujo valor efetivo é numérico podem usar modo manual ou fórmula automática; essa capacidade é verificada pelo valor recebido, não por um tipo fixo na definição. O valor manual é mantido mesmo quando a fórmula está ativa.
+O registro de leitura combina propriedades do Core, propriedades nativas, personalizadas e caminhos externos do Actor. Ele não altera os locais de persistência existentes. Propriedades numéricas personalizadas podem usar modo manual ou fórmula automática; o valor manual é mantido mesmo quando a fórmula está ativa.
 
 A arquitetura segue incremental: o registro atual não equivale ainda a um sistema global de módulos, grafo universal de dependências ou migração universal de IDs. Expressões de texto e regras de representação já são reavaliadas por eventos de atualização do Actor, sem polling. A ficha compara os caminhos alterados com as referências dos componentes e atualiza apenas os afetados; isso ainda não equivale a um grafo global de dependências com nós e ciclos explícitos.
 

@@ -17,7 +17,6 @@ export function showUniversalContextMenu(event, items = [], {
   documentRef = globalThis.document,
   windowRef = globalThis.window,
   ariaLabel = "Ações",
-  ownerId = "",
   onError = error => globalThis.ui?.notifications?.warn?.(String(error?.message ?? error))
 } = {}) {
   if (!documentRef?.body || !event) throw new TypeError("O documento e o evento do menu contextual são obrigatórios.");
@@ -30,7 +29,6 @@ export function showUniversalContextMenu(event, items = [], {
   menu.className = "nexus-universal-context-menu";
   menu.setAttribute("role", "menu");
   menu.setAttribute("aria-label", ariaLabel);
-  if (String(ownerId).trim()) menu.dataset.nexusContextOwner = String(ownerId).trim();
   menu.tabIndex = -1;
 
   const focusableItems = surface => [...surface.querySelectorAll(":scope > .nexus-universal-context-entry > button:not(:disabled)")];
