@@ -67,6 +67,7 @@ export function renderCanvasGroups(sheet, root) {
     surface.style.setProperty("--nexus-group-outline-offset", `${(maxDepth-depthOf(group.id))*2}px`);
     surface.setAttribute("role", "group");
     surface.setAttribute("aria-label", `Grupo ${String(group.name ?? "sem nome").slice(0,48)}`);
+    if (String(sheet._selectedGroupId ?? "") === String(group.id)) surface.classList.add("is-selected");
     surface.hidden = !!group.hidden;
     const baseZ = members.reduce((min, element) => Math.min(min, readDimension(element.style.zIndex, 1)), Infinity);
     Object.assign(surface.style, {
