@@ -19,7 +19,8 @@ import {
   safeLimit,
   safeOffset,
   normalizeResource,
-  matchesText
+  matchesText,
+  getOrCreateWeakPromise
 } from "./library-resource-utils.js";
 
 export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], catalog = {} } = {}) {
@@ -169,15 +170,10 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
     return Object.freeze(resources);
   };
 
-  const getMetadata = async () => {
+  const getMetadata = () => {
     const user = getUser();
     if (!user || (typeof user !== "object" && typeof user !== "function")) return buildMetadata(user);
-    let metadata = metadataCache.get(user);
-    if (!metadata) {
-      metadata = await buildMetadata(user);
-      metadataCache.set(user, metadata);
-    }
-    return metadata;
+    return getOrCreateWeakPromise(metadataCache, user, () => buildMetadata(user));
   };
 
   // Canonical Library writes invalidate the metadata-only index; full payloads are never cached here.
