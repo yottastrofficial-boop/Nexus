@@ -171,6 +171,18 @@ export function translateGroupGeometry(group = {}, deltaX, deltaY) {
   return next;
 }
 
+/** Keeps a moved group frame inside the Canvas, including its manual expansion. */
+export function clampGroupMoveDelta(deltaX, deltaY, bounds, limits) {
+  const frame = normalizeGroupBounds(bounds, limits);
+  if (!frame) return { x: 0, y: 0 };
+  const width = Math.max(1, finite(limits?.width) ?? frame.x + frame.w);
+  const height = Math.max(1, finite(limits?.height) ?? frame.y + frame.h);
+  return {
+    x: Math.max(-frame.x, Math.min(finite(deltaX) ?? 0, width - (frame.x + frame.w))),
+    y: Math.max(-frame.y, Math.min(finite(deltaY) ?? 0, height - (frame.y + frame.h)))
+  };
+}
+
 /** Chooses one translation for every member, preserving composition geometry. */
 export function getGroupCopyOffset(bounds, limits, preferredOffset = 20) {
   const normalized = normalizeGroupBounds(bounds);
