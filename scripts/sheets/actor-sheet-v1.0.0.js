@@ -19,7 +19,7 @@ import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
-import { buildGroupHierarchy, getEffectiveGroupState, getGroupDescendantComponentIds, getGroupsFullyContainedInSelection, pruneEmptyGroups, validateGroupParent } from "../core/group-hierarchy.js";
+import { buildGroupHierarchy, getEffectiveGroupState, getGroupDescendantComponentIds, getGroupsFullyContainedInSelection, pruneEmptyGroups, reorderGroupSubtree, validateGroupParent } from "../core/group-hierarchy.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { clearAncestorGroupSurfaceInsets, clearGroupAndAncestorSurfaceInsets, clearGroupSurfaceInsetsForComponents, getGroupLayoutOrigin, getGroupSurfaceBounds, normalizeGroupSurfaceInsets } from "../core/group-geometry.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
@@ -3324,8 +3324,13 @@ export class NexusActorSheet extends NexusActorSheetBase {
       if (previousParentId !== targetParentId) {
         clearAncestorGroupSurfaceInsets(layout.groups, sourceGroup.id);
         if (targetParentId) clearGroupAndAncestorSurfaceInsets(layout.groups, targetParentId);
+      } else if (targetGroup && targetParentId) {
+        clearGroupAndAncestorSurfaceInsets(layout.groups, targetParentId);
       }
       sourceGroup.parentGroupId = targetParentId || "";
+      if (targetGroup) {
+        layout.groups = reorderGroupSubtree(layout.groups, hierarchy, sourceGroup.id, targetGroup.id, placement);
+      }
     } else {
       const previousParentId = hierarchy.componentOwner.get(String(sourceComponent.id)) ?? "";
       this._captureHistory();
