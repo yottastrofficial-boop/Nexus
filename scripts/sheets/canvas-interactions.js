@@ -730,6 +730,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }));
     };
     let keyboardMoveHistoryCaptured = false;
+    let keyboardMoveHistoryEntry = null;
+    let keyboardMoveGroupStateSnapshots = [];
     let keyboardMoveTouched = new Set();
     let keyboardMoveFrame = 0;
     let keyboardMoveDeltaX = 0;
@@ -766,11 +768,19 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }
       if (!keyboardMoveElements.length) return false;
 
-      sheet._captureHistory();
+      keyboardMoveHistoryEntry = sheet._captureHistory();
+      keyboardMoveGroupStateSnapshots = (sheet._activeGroups ?? []).map(group => ({
+        group,
+        state: captureGroupState(group)
+      }));
       canvas.dataset.nexusGestureActive = "true";
       keyboardMoveHistoryCaptured = true;
       keyboardMoveTouched = new Set();
-      keyboardMoveStarts = keyboardMoveElements.map(el => ({ el, ...rectOf(el) }));
+      keyboardMoveStarts = keyboardMoveElements.map(el => ({
+        el,
+        ...rectOf(el),
+        inlineStyle: { left: el.style.left, top: el.style.top, width: el.style.width, height: el.style.height }
+      }));
       keyboardMoveGroupStart = keyboardMoveGroup
         ? groupFrameRects.get(String(keyboardMoveGroup.id))
           ?? resolveGroupFrameRect(keyboardMoveGroup, keyboardMoveStarts.map(({ el, ...rect }) => rect))
@@ -797,6 +807,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const minX = moveBounds.left, minY = moveBounds.top, maxX = moveBounds.right, maxY = moveBounds.bottom;
       const dx = clamp(keyboardMoveDeltaX, -minX, keyboardMoveLayout.width - maxX);
       const dy = clamp(keyboardMoveDeltaY, -minY, keyboardMoveLayout.height - maxY);
+      if (dx === 0 && dy === 0) return;
       for (const item of keyboardMoveStarts) {
         item.el.style.left = `${item.x + dx}px`;
         item.el.style.top = `${item.y + dy}px`;
@@ -829,7 +840,13 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       else if (keyboardMovePending) applyKeyboardMoveFrame();
       if (!keyboardMoveHistoryCaptured) return;
       const touched = [...keyboardMoveTouched];
+      if (!touched.length && keyboardMoveHistoryEntry && Array.isArray(sheet._undoStack)) {
+        const historyIndex = sheet._undoStack.indexOf(keyboardMoveHistoryEntry);
+        if (historyIndex >= 0) sheet._undoStack.splice(historyIndex, 1);
+      }
       keyboardMoveHistoryCaptured = false;
+      keyboardMoveHistoryEntry = null;
+      keyboardMoveGroupStateSnapshots = [];
       keyboardMoveTouched = new Set();
       keyboardMoveElements = [];
       keyboardMoveAllElements = [];
@@ -850,6 +867,44 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         try { await saveAfterGesture(touched); }
         finally { restoreCanvasKeyboardFocus(); }
       }
+    };
+    const cancelKeyboardMove = () => {
+      if (keyboardMoveFrame) cancelAnimationFrame(keyboardMoveFrame);
+      keyboardMoveFrame = 0;
+      keyboardMovePending = false;
+      if (keyboardMoveHistoryCaptured) {
+        // Restore the exact inline geometry and group metadata captured before
+        // the first key movement. Teardown must never persist a partial gesture.
+        for (const item of keyboardMoveStarts) {
+          if (item.inlineStyle) Object.assign(item.el.style, item.inlineStyle);
+          else Object.assign(item.el.style, { left: `${item.x}px`, top: `${item.y}px` });
+        }
+        for (const snapshot of keyboardMoveGroupStateSnapshots) {
+          restoreGroupState(snapshot.group, snapshot.state);
+        }
+        if (keyboardMoveHistoryEntry && Array.isArray(sheet._undoStack)) {
+          const historyIndex = sheet._undoStack.indexOf(keyboardMoveHistoryEntry);
+          if (historyIndex >= 0) sheet._undoStack.splice(historyIndex, 1);
+        }
+        renderGroups();
+        setSelection([...sheet._selectedIds], sheet._selectedGroupId ?? null);
+        scheduleConnectedCorners();
+      }
+      keyboardMoveHistoryCaptured = false;
+      keyboardMoveHistoryEntry = null;
+      keyboardMoveGroupStateSnapshots = [];
+      keyboardMoveTouched = new Set();
+      keyboardMoveElements = [];
+      keyboardMoveAllElements = [];
+      keyboardMoveStarts = [];
+      keyboardMoveLayout = null;
+      keyboardMoveGroup = null;
+      keyboardMoveGroupStart = null;
+      keyboardMoveGroupLayoutOriginStart = null;
+      keyboardMoveNestedGroupStarts = [];
+      keyboardMoveDeltaX = 0;
+      keyboardMoveDeltaY = 0;
+      delete canvas.dataset.nexusGestureActive;
     };
     const keyboardMoveKeyUp = event => {
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) void flushKeyboardMove();
@@ -1081,8 +1136,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     };
     sheet._nexusKeyCleanup = () => {
       cancelPointerGesture();
+      cancelKeyboardMove();
       listenerScope.abort();
-      void flushKeyboardMove();
       Hooks.off("preDeleteToken", tokenDeletionGuardId);
       clearComponentDragPreview();
     };

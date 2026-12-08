@@ -41,6 +41,24 @@ test("the sheet cleans up play listeners before activating a new Canvas lifecycl
   assert.match(activation, /activateCanvasPlayInteractions\(this, html\)/);
 });
 
+test("a new pointerdown replaces stale click-suppression state for the same card", () => {
+  const downStart = play.indexOf("const onPointerDown=");
+  const downEnd = play.indexOf("const onPointerUp=", downStart);
+  const down = play.slice(downStart, downEnd);
+  assert.match(down, /pointerDownFlows\.delete\(card\.dataset\.id\)[\s\S]*?if\(actions\.length\)pointerDownFlows\.set/);
+  assert.match(down, /pointerId:event\.pointerId/);
+});
+
+test("pointer cancellation clears pending click-suppression state for that pointer", () => {
+  const start = play.indexOf("const onDocumentPointerRelease =");
+  const end = play.indexOf("document.addEventListener(\"pointerup\"", start);
+  assert.ok(start >= 0 && end > start);
+  const release = play.slice(start, end);
+  assert.match(release, /event\.type === "pointercancel"/);
+  assert.match(release, /pending\.pointerId !== event\.pointerId/);
+  assert.match(release, /pointerDownFlows\.delete\(id\)/);
+});
+
 test("document-level pointer release listeners have matching cleanup", () => {
   assert.match(play, /document\.addEventListener\("pointerup",onDocumentPointerRelease,true\)/);
   assert.match(play, /document\.removeEventListener\("pointerup",onDocumentPointerRelease,true\)/);

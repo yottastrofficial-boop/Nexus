@@ -70,9 +70,12 @@ export function activateCanvasPlayInteractions(sheet, html) {
     const card=cardOf(event);
     if(card&&event.button===0){
       clearHoldTimers(card.dataset.id);
+      // A new press supersedes any click-suppression record left by an
+      // earlier press that ended outside this card or was cancelled.
+      pointerDownFlows.delete(card.dataset.id);
       const component=sheet._currentLayout?.components?.find(item=>item.id===card.dataset.id);
       const actions=getTriggeredActions(component,"pointerDown",{actor:sheet.actor,modifiers:modifiersOf(event),key:""});
-      if(actions.length)pointerDownFlows.set(card.dataset.id,{time:performance.now(),x:event.clientX,y:event.clientY,ids:[...new Set(actions.map(action=>action.interactionId))]});
+      if(actions.length)pointerDownFlows.set(card.dataset.id,{time:performance.now(),x:event.clientX,y:event.clientY,pointerId:event.pointerId,ids:[...new Set(actions.map(action=>action.interactionId))]});
       const holdTriggers=getComponentInteractions(component).filter(flow=>flow.enabled&&flow.actions.some(action=>action.enabled))
         .flatMap(flow=>flow.triggers.filter(trigger=>trigger.event==="hold").map(trigger=>({durationMs:trigger.durationMs??600})));
       const fired=new Set();
@@ -94,7 +97,18 @@ export function activateCanvasPlayInteractions(sheet, html) {
   const onFocusOut=event=>{const card=cardOf(event);if(card&&!(event.relatedTarget instanceof Node&&card.contains(event.relatedTarget)))dispatch(event,"blur");};
   const onChange=event=>dispatch(event,"change",{fieldName:event.target?.name??""});
   const onSubmit=event=>stop(event,"submit");
-  const onDocumentPointerRelease = () => { for(const id of holdTimers.keys())clearHoldTimers(id); };
+  const onDocumentPointerRelease = event => {
+    for (const id of holdTimers.keys()) clearHoldTimers(id);
+    const releasedCard = cardOf(event);
+    for (const [id, pending] of pointerDownFlows) {
+      if (pending.pointerId !== event.pointerId) continue;
+      // Keep the record only when a normal release happened on the same card:
+      // its subsequent click still needs to avoid running pointerDown twice.
+      if (event.type === "pointercancel" || !releasedCard || releasedCard.dataset.id !== id) {
+        pointerDownFlows.delete(id);
+      }
+    }
+  };
   document.addEventListener("pointerup",onDocumentPointerRelease,true);
   document.addEventListener("pointercancel",onDocumentPointerRelease,true);
   const listeners=[["keydown",onKeydown],["keyup",onKeyup],["click",onClick],["dblclick",onDoubleClick],["contextmenu",onContextMenu],["auxclick",onAuxClick],["pointerdown",onPointerDown],["pointerup",onPointerUp],["pointermove",onPointerMove],["pointerover",onPointerOver],["focusin",onFocusIn],["focusout",onFocusOut],["change",onChange],["submit",onSubmit]];
