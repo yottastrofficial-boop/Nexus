@@ -1,21 +1,27 @@
-import { buildGroupHierarchy } from "./group-hierarchy.js";
+import { buildGroupHierarchy, getEffectiveGroupState } from "./group-hierarchy.js";
 
 const finite = value => Number.isFinite(Number(value)) ? Number(value) : null;
 
 /** Returns the smallest rectangle containing all valid rectangles. */
 export function unionGroupBounds(...rectangles) {
-  const valid = rectangles.flat().filter(Boolean).map(rect => {
-    const x = finite(rect.x), y = finite(rect.y), w = finite(rect.w), h = finite(rect.h);
-    return x === null || y === null || w === null || h === null || w < 0 || h < 0
-      ? null
-      : { x, y, w, h };
-  }).filter(Boolean);
-  if (!valid.length) return null;
-  const x = Math.min(...valid.map(rect => rect.x));
-  const y = Math.min(...valid.map(rect => rect.y));
-  const right = Math.max(...valid.map(rect => rect.x + rect.w));
-  const bottom = Math.max(...valid.map(rect => rect.y + rect.h));
-  return { x, y, w: right - x, h: bottom - y };
+  const stack = rectangles.slice();
+  let x = Infinity, y = Infinity, right = -Infinity, bottom = -Infinity, count = 0;
+  while (stack.length) {
+    const rect = stack.pop();
+    if (Array.isArray(rect)) {
+      for (const nested of rect) stack.push(nested);
+      continue;
+    }
+    if (!rect || typeof rect !== "object") continue;
+    const left = finite(rect.x), top = finite(rect.y), width = finite(rect.w), height = finite(rect.h);
+    if (left === null || top === null || width === null || height === null || width < 0 || height < 0) continue;
+    x = Math.min(x, left);
+    y = Math.min(y, top);
+    right = Math.max(right, left + width);
+    bottom = Math.max(bottom, top + height);
+    count++;
+  }
+  return count ? { x, y, w: right - x, h: bottom - y } : null;
 }
 
 /** Validates a persisted group frame without changing its source object. */
@@ -54,21 +60,32 @@ export function getGroupBoundsMap(groups = [], components = [], hierarchy = null
     (tree.depthById.get(String(b.id)) ?? 0) - (tree.depthById.get(String(a.id)) ?? 0)
   );
 
+  const stateCache = new Map();
+  const groupState = id => {
+    const key = String(id);
+    if (!stateCache.has(key)) stateCache.set(key, getEffectiveGroupState(tree, key));
+    return stateCache.get(key);
+  };
   for (const group of ordered) {
+    const groupId = String(group.id);
+    if (visibleOnly && groupState(groupId).hidden) continue;
     const rectangles = [];
-    for (const id of tree.directComponents.get(String(group.id)) ?? []) {
+    for (const id of tree.directComponents.get(groupId) ?? []) {
       const component = componentById.get(String(id));
-      if (!component || (visibleOnly && component.hidden)) continue;
-      const rect = component.bounds ?? component;
-      rectangles.push(rect);
+      if (!component) continue;
+      const ownerId = tree.componentOwner.get(String(id)) ?? "";
+      if (visibleOnly && (component.hidden || groupState(ownerId).hidden)) continue;
+      rectangles.push(component.bounds ?? component);
     }
-    for (const childId of tree.children.get(String(group.id)) ?? []) {
+    for (const childId of tree.children.get(groupId) ?? []) {
+      if (visibleOnly && groupState(childId).hidden) continue;
       const childBounds = boundsById.get(String(childId));
       if (childBounds) rectangles.push(childBounds);
     }
+    if (visibleOnly && !rectangles.length) continue;
     const contentBounds = unionGroupBounds(rectangles);
     const bounds = resolveGroupBounds(group, contentBounds);
-    if (bounds) boundsById.set(String(group.id), bounds);
+    if (bounds) boundsById.set(groupId, bounds);
   }
   return boundsById;
 }
@@ -132,4 +149,65 @@ export function getGroupCompositionBounds(groups = [], components = []) {
   const componentBounds = (components ?? []).map(component => component.bounds ?? component);
   const manualFrames = (groups ?? []).map(group => group.manualBounds).filter(Boolean);
   return unionGroupBounds(componentBounds, manualFrames);
+}
+
+
+/** Calculates an automatic layout origin from content, padding and optional header. */
+export function getGroupLayoutOrigin(rectangles = [], group = {}) {
+  const bounds = unionGroupBounds(rectangles);
+  if (!bounds) return null;
+  const padding = Math.max(0, finite(group.padding) ?? 0);
+  const header = group.showHeader === true ? 28 : 0;
+  return { x: bounds.x - padding, y: bounds.y - padding - header };
+}
+
+/** Clears frames on every group containing one of the changed components. */
+export function clearGroupManualBoundsForComponents(groups = [], components = [], componentIds = []) {
+  const hierarchy = buildGroupHierarchy(groups, components);
+  const changedIds = new Set((componentIds ?? []).map(id => String(id)));
+  const cleared = [];
+  for (const group of groups ?? []) {
+    const descendants = hierarchy.descendants.get(String(group.id)) ?? [];
+    if (descendants.some(id => changedIds.has(String(id))) && group.manualBounds) {
+      delete group.manualBounds;
+      cleared.push(String(group.id));
+    }
+  }
+  return cleared;
+}
+
+/** Clears only ancestor frames, keeping the selected group's own frame intact. */
+export function clearAncestorGroupManualBounds(groups = [], groupId) {
+  const hierarchy = buildGroupHierarchy(groups, []);
+  const cleared = [];
+  let cursor = hierarchy.parentById.get(String(groupId)) ?? "";
+  const visited = new Set();
+  while (cursor && !visited.has(cursor)) {
+    visited.add(cursor);
+    const group = hierarchy.groupById.get(cursor);
+    if (group?.manualBounds) {
+      delete group.manualBounds;
+      cleared.push(cursor);
+    }
+    cursor = hierarchy.parentById.get(cursor) ?? "";
+  }
+  return cleared;
+}
+
+/** Clears a selected group and all of its ancestors. */
+export function clearGroupAndAncestorManualBounds(groups = [], groupId) {
+  const hierarchy = buildGroupHierarchy(groups, []);
+  const cleared = [];
+  let cursor = String(groupId ?? "");
+  const visited = new Set();
+  while (cursor && !visited.has(cursor)) {
+    visited.add(cursor);
+    const group = hierarchy.groupById.get(cursor);
+    if (group?.manualBounds) {
+      delete group.manualBounds;
+      cleared.push(cursor);
+    }
+    cursor = hierarchy.parentById.get(cursor) ?? "";
+  }
+  return cleared;
 }
