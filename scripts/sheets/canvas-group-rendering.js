@@ -76,7 +76,8 @@ export function renderCanvasGroups(sheet, root) {
     surface.classList.toggle("is-static", sheet._mode !== "appearance");
     surface.dataset.groupId = String(group.id);
     surface.dataset.groupDepth = String(depthOf(group.id));
-    surface.classList.toggle("is-nested", depthOf(group.id) > 0);
+    if (depthOf(group.id) > 0) surface.classList.add("is-nested");
+    else surface.classList.remove("is-nested");
     surface.style.setProperty("--nexus-group-outline-offset", `${(maxDepth-depthOf(group.id))*2}px`);
     surface.setAttribute("role", "group");
     surface.setAttribute("aria-label", `Grupo ${String(group.name ?? "sem nome").slice(0,48)}`);
