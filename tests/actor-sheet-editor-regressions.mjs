@@ -70,6 +70,8 @@ assert.match(canvasInteractions, /type==="group-resize"/,
   "group resize must be a distinct gesture and must not reuse component scaling");
 assert.match(canvasInteractions, /edgeAt\(resizeSurface,event\)/,
   "group resizing must use the actual group border and corners as the hit target");
+assert.match(canvasInteractions, /findGroupSurfaceAtEdge[\s\S]*?parentById/,
+  "nested groups must resolve resize edges through their ancestor surfaces when a child card receives the pointer event.");
 assert.doesNotMatch(canvasInteractions, /nexus-group-resize-handle/,
   "group resizing must not depend on separate button handles");
 assert.doesNotMatch(groupRendering, /nexus-group-resize-handle/,
