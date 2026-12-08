@@ -1,5 +1,5 @@
 import { NEXUS_LIBRARY_CATALOG } from "../../assets/library/catalog.js";
-import { NEXUS_COMPONENTS as COMPONENTS, normalizeNexusComponentDimension } from "../core/component-types.js";
+import { NEXUS_COMPONENTS as COMPONENTS, normalizeNexusComponentDimension, normalizeNexusComponentPixelDimension } from "../core/component-types.js";
 import { normalizeUniversalCard } from "../core/universal-card-model.js";
 import { createLibraryDefinition, createLibraryComponentInstance, applyLibraryLayoutOverrides } from "../core/library-models.js";
 import { readNexusLibraryCollection, writeNexusLibraryCollection } from "../core/library-store.js";
@@ -19,8 +19,9 @@ import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
-import { buildGroupHierarchy, getGroupDescendantComponentIds, getGroupsFullyContainedInSelection, pruneEmptyGroups, validateGroupParent } from "../core/group-hierarchy.js";
+import { buildGroupHierarchy, getEffectiveGroupState, getGroupDescendantComponentIds, getGroupsFullyContainedInSelection, pruneEmptyGroups, validateGroupParent } from "../core/group-hierarchy.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
+import { clearAncestorGroupSurfaceInsets, clearGroupAndAncestorSurfaceInsets, clearGroupSurfaceInsetsForComponents, getGroupLayoutOrigin, getGroupSurfaceBounds, normalizeGroupSurfaceInsets } from "../core/group-geometry.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
 import { mergeLayoutSnapshots } from "../core/layout-merge.js";
@@ -734,20 +735,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const groupStateCache = new Map();
     const effectiveGroupState = component => {
       const ownerId = hierarchy.componentOwner.get(String(component.id)) ?? "";
-      if (groupStateCache.has(ownerId)) return groupStateCache.get(ownerId);
-      let cursor = ownerId, hidden = false, locked = false;
-      const visited = new Set();
-      while (cursor && !visited.has(cursor)) {
-        visited.add(cursor);
-        const group = hierarchy.groupById.get(cursor);
-        if (!group) break;
-        hidden ||= !!group.hidden;
-        locked ||= !!group.locked;
-        cursor = hierarchy.parentById.get(cursor) ?? "";
-      }
-      const state = { hidden, locked, groupId: ownerId };
-      groupStateCache.set(ownerId, state);
-      return state;
+      if (!groupStateCache.has(ownerId)) groupStateCache.set(ownerId, getEffectiveGroupState(hierarchy, ownerId));
+      return groupStateCache.get(ownerId);
     };
     const skillGroupRows = components.some(component => COMPONENTS[component.type]?.variant === "skill-group")
       ? getNexusSkillRows(this.actor)
@@ -950,6 +939,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
         id: String(group.id ?? `grp-legacy-${index + 1}`),
         componentIds: Array.isArray(group.componentIds) ? group.componentIds.filter(id => typeof id === "string") : []
       }));
+    for (const group of layout.groups) {
+      const surfaceInsets = normalizeGroupSurfaceInsets(group.surfaceInsets);
+      if (Object.values(surfaceInsets).some(value => value > 0)) group.surfaceInsets = surfaceInsets;
+      else delete group.surfaceInsets;
+    }
     if (!Array.isArray(layout.links)) layout.links = layout.links && typeof layout.links === "object" ? Object.values(layout.links) : [];
     layout.links = layout.links.filter(link => link && typeof link.id === "string").map(link => ({ id: link.id, name: String(link.name ?? "Vínculo").slice(0, 48), type: String(link.type ?? "data"), sourcePath: String(link.sourcePath ?? ""), members: [...new Set((Array.isArray(link.members) ? link.members : []).filter(id => typeof id === "string"))] })).filter(link => link.members.length >= 2);
     const migrateTypographyInheritance = layout.typographyInheritanceMigrated !== true;
@@ -959,10 +953,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     });
     for (const c of layout.components) {
       const d = COMPONENTS[c.type] ?? { w: 100, h: 100 };
-      // Tamanhos são normalizados em unidades de 10 px; posições continuam
-      // respeitando o snap configurável do Canvas.
-      c.w = clamp(normalizeNexusComponentDimension(Number(c.w) || d.w, d.w), 20, layout.width);
-      c.h = clamp(normalizeNexusComponentDimension(Number(c.h) || d.h, d.h), 20, layout.height);
+      // A grade controla posicionamento, não dimensões. Redimensionamentos
+      // permanecem em pixels inteiros e não são arredondados ao salvar/reabrir.
+      c.w = clamp(normalizeNexusComponentPixelDimension(c.w, d.w), 20, layout.width);
+      c.h = clamp(normalizeNexusComponentPixelDimension(c.h, d.h), 20, layout.height);
       if (!COMPONENTS[c.type]) continue;
       // Tokens antigos que apontavam para Actor.img passam a consumir a propriedade
       // própria do prototype token; a imagem personalizada continua sendo um override.
@@ -2263,6 +2257,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       if (!confirmed) return;
     }
     this._captureHistory();
+    clearGroupSurfaceInsetsForComponents(layout.groups ?? [], layout.components, [...valid]);
     layout.components = layout.components.filter(component => !valid.has(component.id));
     const remainingGroups = (layout.groups ?? []).map(group => ({
       ...group,
@@ -2601,6 +2596,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
     ].filter(Boolean);
     const commonParent = parentCandidates.length && parentCandidates.every(id => id === parentCandidates[0]) ? parentCandidates[0] : "";
     this._captureHistory();
+    for (const childGroup of selectedGroups) clearAncestorGroupSurfaceInsets(layout.groups, childGroup.id);
+    if (directIds.length) clearGroupSurfaceInsetsForComponents(layout.groups, layout.components, directIds);
+    if (commonParent) clearGroupAndAncestorSurfaceInsets(layout.groups, commonParent);
     const id = `grp-${foundry.utils.randomID(8)}`;
     for (const childGroup of selectedGroups) childGroup.parentGroupId = id;
     for (const componentId of directIds) {
@@ -3158,7 +3156,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (!selectedGroups.length) return;
     this._captureHistory();
     const removed = new Set(selectedGroups.map(group => String(group.id)));
+    const releasedComponentIds = selectedGroups.flatMap(group => hierarchy.directComponents.get(String(group.id)) ?? []);
+    if (releasedComponentIds.length) clearGroupSurfaceInsetsForComponents(layout.groups ?? [], layout.components ?? [], releasedComponentIds);
     for (const group of selectedGroups) {
+      clearAncestorGroupSurfaceInsets(layout.groups ?? [], group.id);
       let destinationId = hierarchy.parentById.get(String(group.id)) ?? "";
       const visited = new Set();
       while (destinationId && removed.has(destinationId) && !visited.has(destinationId)) {
@@ -3167,6 +3168,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       }
       const directIds = hierarchy.directComponents.get(String(group.id)) ?? [];
       if (destinationId) {
+        clearGroupAndAncestorSurfaceInsets(layout.groups ?? [], destinationId);
         const destination = hierarchy.groupById.get(destinationId);
         if (destination) destination.componentIds = [...new Set([...(destination.componentIds ?? []), ...directIds])];
       }
@@ -3192,6 +3194,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const layouts=await this._readLayouts(),active=this._activeLayoutId(),layout=layouts[active];if(!layout)return;
     const target=kind==="group"?(layout.groups??[]).find(item=>item.id===id):layout.components.find(item=>item.id===id);if(!target)return;
     this._captureHistory();target[property]=!target[property];
+    if(property==="hidden") {
+      if(kind==="group") clearAncestorGroupSurfaceInsets(layout.groups ?? [], id);
+      else clearGroupSurfaceInsetsForComponents(layout.groups ?? [], layout.components ?? [], [id]);
+    }
     if(property==="hidden" && target.hidden){ if(kind==="group") this._selectedIds=new Set(); else this._selectedIds = new Set([...this._selectedIds].filter(selectedId => selectedId !== id)); this._selectedGroupId=null; this._componentEditorTargetId=null; }
     await this._writeLayouts(layouts,active);this._currentLayout=layout;this.render({force:true});
   }
@@ -3313,10 +3319,20 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (sourceGroup) {
       if (placement === "inside" && !validateGroupParent(layout.groups, sourceGroup.id, targetParentId)) return;
       if (sourceGroup.id === targetParentId) return;
+      const previousParentId = hierarchy.parentById.get(String(sourceGroup.id)) ?? "";
       this._captureHistory();
+      if (previousParentId !== targetParentId) {
+        clearAncestorGroupSurfaceInsets(layout.groups, sourceGroup.id);
+        if (targetParentId) clearGroupAndAncestorSurfaceInsets(layout.groups, targetParentId);
+      }
       sourceGroup.parentGroupId = targetParentId || "";
     } else {
+      const previousParentId = hierarchy.componentOwner.get(String(sourceComponent.id)) ?? "";
       this._captureHistory();
+      if (previousParentId !== targetParentId) {
+        clearGroupSurfaceInsetsForComponents(layout.groups, layout.components, [sourceComponent.id]);
+        if (targetParentId) clearGroupAndAncestorSurfaceInsets(layout.groups, targetParentId);
+      }
       for (const group of layout.groups) group.componentIds = (group.componentIds ?? []).filter(id => id !== sourceComponent.id);
       if (placement === "inside" && targetGroup) targetGroup.componentIds = [...new Set([...(targetGroup.componentIds ?? []), sourceComponent.id])];
       else if (targetParentId) {
@@ -3404,19 +3420,21 @@ export class NexusActorSheet extends NexusActorSheetBase {
     layout.groups = layout.groups.filter(group => (hierarchy.descendants.get(String(group.id)) ?? []).length > 0);
     hierarchy = buildGroupHierarchy(layout.groups, layout.components);
     for (const group of layout.groups) {
-      const members = (hierarchy.descendants.get(String(group.id)) ?? []).map(id => componentsById.get(id)).filter(Boolean);
-      if (!members.length) continue;
-      const minZ = Math.min(...members.map(component => Number(component.z) || 0));
-      const minX = Math.min(...members.map(component => component.x));
-      const minY = Math.min(...members.map(component => component.y));
-      const maxX = Math.max(...members.map(component => component.x + component.w));
-      const maxY = Math.max(...members.map(component => component.y + component.h));
-      Object.assign(group, { z:minZ, x:minX, y:minY, w:maxX-minX, h:maxY-minY });
+      const allMembers = (hierarchy.descendants.get(String(group.id)) ?? [])
+        .map(id => componentsById.get(id))
+        .filter(Boolean);
+      if (!allMembers.length) continue;
+      const visibleMembers = allMembers.filter(component => {
+        if (component.hidden) return false;
+        const ownerId = hierarchy.componentOwner.get(String(component.id)) ?? "";
+        return !getEffectiveGroupState(hierarchy, ownerId).hidden;
+      });
+      const minZ = Math.min(...allMembers.map(component => Number(component.z) || 0));
+      const bounds = getGroupSurfaceBounds(group, visibleMembers, layout);
+      if (bounds) Object.assign(group, { z:minZ, ...bounds });
       if (group.layoutMode && group.layoutMode !== "free") {
-        group.layoutOrigin = {
-          x: minX - (Number(group.padding) || 0),
-          y: minY - (Number(group.padding) || 0) - (group.showHeader === true ? 28 : 0)
-        };
+        const origin = getGroupLayoutOrigin(allMembers, group);
+        if (origin) group.layoutOrigin = origin;
       }
     }
 
