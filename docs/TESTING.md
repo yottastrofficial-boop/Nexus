@@ -11,9 +11,15 @@ Complementar as validações estáticas e unitárias do CI com testes funcionais
 3. **Testes funcionais locais:** cenários executados em uma instalação real do Foundry, com roteiro manual reproduzível e evidências registradas. Não dependem de Playwright.
 4. **Validação manual:** inspeção visual, responsividade, usabilidade e cenários que exigem julgamento humano.
 
-## Executar o Testing Bridge
+## Preparar homologação da candidata 1.0.0.185
 
-Consulte [tools/foundry-testing/README.md](../tools/foundry-testing/README.md).
+Para testar a branch de recuperação sem Playwright, use o [roteiro de homologação manual no Foundry VTT](FOUNDRY_TEST_HANDOFF_185.md). O CI gera um ZIP de teste como artefato da execução do workflow **Validate NEXUS**; instale-o somente em uma cópia descartável do sistema e teste em um mundo descartável.
+
+O artefato contém o pacote instalável, não é uma release e não altera o manifesto estável. Confirme sempre `game.system.version` no Foundry antes de começar.
+
+## Testing Bridge automatizado opcional
+
+O repositório também mantém o harness local em [tools/foundry-testing](../tools/foundry-testing/README.md). Ele usa Playwright; **não faz parte do caminho manual descrito acima e não será executado nesta homologação**.
 
 O harness exige um mundo descartável, sessão GM e o ID exato do mundo por meio de `FOUNDRY_TEST_WORLD_ID`. A sessão é armazenada localmente em uma pasta ignorada pelo Git. O arquivo de estado de sessão pode permitir reutilizar o login e não deve ser compartilhado.
 
