@@ -1,4 +1,4 @@
-import { validateGroupParent } from "../core/group-hierarchy.js";
+import { buildGroupHierarchy, validateGroupParent } from "../core/group-hierarchy.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { writeNexusLibraryCollection, updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryDefinition, createLibraryComponentInstance, planLibraryDefinitionUpdate } from "../core/library-models.js";
@@ -1284,7 +1284,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       if (inspector && kind === "typography") sheet._syncTextToolbar(inspector, component);
     });
     html.find("[data-group-add-selection]").on("click", () => sheet._addSelectedComponentsToGroup?.(sheet._selectedGroupId));
-    html.find("[data-group-member-select]").on("click", event => {
+    html.on("click", "[data-group-member-select]", event => {
       const button=event.currentTarget,kind=button.dataset.groupMemberKind,id=String(button.dataset.groupMemberId??"");
       if(!id)return;
       if(kind==="group"){
@@ -1295,11 +1295,11 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       }
       sheet.render({force:true});
     });
-    html.find("[data-group-member-remove]").on("click", event => {
+    html.on("click", "[data-group-member-remove]", event => {
       const button=event.currentTarget;
       void sheet._removeGroupMember?.(button.dataset.groupMemberParent,button.dataset.groupMemberKind,button.dataset.groupMemberId);
     });
-    html.find("[data-group-member-move]").on("click", event => {
+    html.on("click", "[data-group-member-move]", event => {
       const button=event.currentTarget;
       void sheet._moveGroupMember?.(button.dataset.groupMemberParent,button.dataset.groupMemberKind,button.dataset.groupMemberId,button.dataset.groupMemberDirection);
     });
