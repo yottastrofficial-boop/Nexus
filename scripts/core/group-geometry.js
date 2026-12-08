@@ -127,3 +127,12 @@ export function clearGroupAndAncestorSurfaceInsets(groups = [], groupId) {
   changed.push(...clearAncestorGroupSurfaceInsets(groups, groupId));
   return changed;
 }
+
+
+export function getGroupLayoutOrigin(rectangles = [], group = {}) {
+  const bounds = getCanvasContentBounds(rectangles);
+  if (!bounds) return null;
+  const padding = clamp(finitePixel(group.padding), 0, 1000);
+  const header = group.showHeader === true ? 28 : 0;
+  return { x: bounds.x - padding, y: bounds.y - padding - header };
+}
