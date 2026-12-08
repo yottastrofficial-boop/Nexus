@@ -6,7 +6,9 @@ import {
   normalizeGroupBounds,
   resizeGroupBounds,
   resolveGroupBounds,
-  translateGroupBounds
+  translateGroupBounds,
+  translateGroupGeometry,
+  getGroupCopyOffset
 } from "../scripts/core/group-geometry.js";
 import { buildGroupHierarchy } from "../scripts/core/group-hierarchy.js";
 
@@ -105,5 +107,32 @@ test("manual frames translate and composition bounds include their expansion", (
       [{ id: "a", x: 0, y: 0, w: 100, h: 60 }]
     ),
     { x: -10, y: -5, w: 250, h: 160 }
+  );
+});
+
+
+test("group geometry translation preserves manual frames and automatic layout origins", () => {
+  assert.deepEqual(
+    translateGroupGeometry({
+      id:"nested",
+      manualBounds:{x:10,y:20,w:180,h:100},
+      layoutOrigin:{x:24,y:36}
+    }, 40, -10),
+    {
+      id:"nested",
+      manualBounds:{x:50,y:10,w:180,h:100},
+      layoutOrigin:{x:64,y:26}
+    }
+  );
+});
+
+test("composition duplication uses one bounded offset near Canvas edges", () => {
+  assert.deepEqual(
+    getGroupCopyOffset({x:620,y:120,w:160,h:100},{width:800,height:800},20),
+    {x:-20,y:20}
+  );
+  assert.deepEqual(
+    getGroupCopyOffset({x:20,y:20,w:160,h:100},{width:800,height:800},20),
+    {x:20,y:20}
   );
 });
