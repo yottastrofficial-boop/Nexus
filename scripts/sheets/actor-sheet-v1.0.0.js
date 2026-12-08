@@ -2121,6 +2121,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const snapshot = createGroupSelectionSnapshot({
       groups: layout.groups ?? [],
       components: layout.components ?? [],
+      links: layout.links ?? [],
       selectedIds: ids ?? [],
       cloneValue: clone
     });
@@ -2141,6 +2142,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
     layout.components.push(...copies.components);
     layout.groups ??= [];
     layout.groups.push(...copies.groups);
+    layout.links ??= [];
+    layout.links.push(...(copies.links ?? []));
     await this._writeLayouts(layouts, active, { render: false });
     this._currentLayout = layouts[active];
     this._selectedIds = new Set(copies.components.map(component => component.id));
@@ -3048,9 +3051,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const layouts = this.actor.getFlag("nexus", "layouts") ?? {};
     const active = this._activeLayoutId();
     this._undoStack ??= []; this._redoStack ??= [];
-    this._undoStack.push({layouts:clone(layouts),active});
+    const entry = { layouts: clone(layouts), active };
+    this._undoStack.push(entry);
     if (this._undoStack.length > 80) this._undoStack.shift();
     this._redoStack.length = 0;
+    return entry;
   }
   async _restoreHistory(stack, other) {
     if (!stack?.length) return;

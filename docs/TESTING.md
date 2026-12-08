@@ -269,3 +269,14 @@ Executar em Foundry VTT 14 build 360, em mundo descartável e com sessão GM. Es
 
 **Gate:** a CI aprovada (118/118 arquivos de teste) valida a suíte automatizada e o empacotamento. Ela não executa o Testing Bridge nem substitui a validação visual/funcional no Foundry real. A PR #206 foi integrada e publicada como 1.0.0.208; este roteiro continua sendo necessário para homologar a recuperação.
 
+
+
+## Regressão do histórico e das camadas do Canvas
+
+Executar o cenário Playwright `Canvas: histórico, undo/redo, camadas e vínculos preservam a composição` no mundo descartável. O teste cria uma composição temporária e verifica:
+- duplicação com IDs novos e remapeamento dos vínculos internos;
+- undo/redo da duplicação, mantendo grupos, vínculos, molduras manuais e `layoutOrigin`;
+- reordenação de camadas de um grupo sem separar seus membros, com undo/redo;
+- exclusão de um membro, limpeza do vínculo incompleto e restauração correta por undo/redo.
+
+O teste remove o Actor temporário em `finally`. Não executar em Actors de campanha.

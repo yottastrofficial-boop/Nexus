@@ -1,3 +1,13 @@
+## 1.0.0.210 — Validação do Canvas
+
+- Isola listeners de edição e modo de uso e encerra gestos incompletos com rollback de geometria, seleção e histórico.
+- Consolida a superfície compartilhada dos grupos e os realces de seleção sem reintroduzir bordas individuais.
+- Mantém observadores geométricos sincronizados durante inserção, remoção e encerramento do Canvas.
+- Preserva vínculos internos ao copiar, colar e duplicar composições completas.
+- Amplia os testes do Testing Bridge para histórico, undo/redo, molduras manuais, `layoutOrigin`, vínculos e reordenação de camadas.
+- CI anterior do candidato: 122/122 arquivos de teste e 110/110 scripts aprovados; ZIP candidato validado.
+- A validação visual/funcional desta versão depende do teste no Foundry VTT 14.360.
+
 ## 1.0.0.209 — Estabilização de grupos do Canvas
 
 - Corrige a persistência das molduras manuais: salvar o Canvas usa o mapa canônico de molduras, preservando dimensões manuais e incluindo molduras manuais de subgrupos nos limites de grupos superiores automáticos.

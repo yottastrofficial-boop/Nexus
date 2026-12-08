@@ -1,0 +1,9 @@
+/* Canvas group selection: related siblings receive a contour, not individual card surfaces. */
+.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-group-member.is-group-related:not(.is-selected):not(.is-group-selected-member) {
+  background: transparent !important;
+  border-color: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  outline: 1px solid color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 26%, transparent) !important;
+  outline-offset: 0 !important;
+}

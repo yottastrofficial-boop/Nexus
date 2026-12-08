@@ -80,3 +80,12 @@ O harness usa credenciais locais para abrir o Foundry. **Não compartilhe** o di
 14. Abre fichas de dois Actors simultaneamente e verifica que os painéis pertencem à ficha correta e fecham de forma independente.
 
 Esses testes exigem uma sessão real do Foundry VTT 14.360 e um mundo descartável. Eles não são executados pela CI de pacote. A cobertura do harness deve ser executada localmente antes de declarar a interação visual validada.
+
+
+## Pacote candidato do Canvas
+
+A CI da branch `refactor/**` gera um artefato `nexus.zip` com o conteúdo instalável do sistema. Baixe o artefato na execução do workflow **Validate NEXUS** correspondente ao commit candidato. O artefato fica disponível por 14 dias e não é uma Release estável.
+
+Para testar, faça backup da pasta atual `Data/systems/nexus`, feche o Foundry, extraia o conteúdo do ZIP diretamente em uma pasta chamada `nexus` dentro de `Data/systems` e reabra o Foundry. Use exclusivamente um mundo descartável e Actors temporários. Não atualize a instalação principal pelo manifesto estável para testar esse candidato.
+
+A cobertura Playwright local também inclui o histórico de edição: duplicação e exclusão com vínculos internos, preservação de molduras manuais e `layoutOrigin`, reordenação de camadas e ciclos de undo/redo. Esses testes precisam ser executados localmente com o Testing Bridge; a CI verifica sintaxe e contratos, não executa a sessão Foundry.

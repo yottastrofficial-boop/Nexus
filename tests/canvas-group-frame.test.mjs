@@ -125,5 +125,27 @@ assert.doesNotMatch(setSelectionMethod, /hasSelectedMember/,
 
 const css = await readFile(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
 const finalGroupSelectionStyles = css.slice(css.lastIndexOf("/* Ajustes de geometria, seleção e molduras recuperados"));
-assert.match(finalGroupSelectionStyles, /\.nexus-canvas \.nexus-component\.is-group-selected-member[\s\S]*?border-color: var\(--nexus-component-border, transparent\)/,
+assert.match(finalGroupSelectionStyles, /\.nexus-canvas \.nexus-component\.is-group-member,[\s\S]*?background: transparent !important;[\s\S]*?border-color: transparent !important;[\s\S]*?border-radius: 0 !important;/,
+  "Grouped components must not reintroduce individual backgrounds, borders, or rounded card corners");
+assert.match(finalGroupSelectionStyles, /\.nexus-canvas \.nexus-component\.is-group-selected-member[\s\S]*?background: transparent !important;[\s\S]*?border-color: transparent !important;/,
   "Whole-group selection must preserve the shared surface without individual member borders");
+assert.match(finalGroupSelectionStyles, /\.nexus-canvas \.nexus-component\.is-group-inspecting[\s\S]*?outline: 1px dashed[\s\S]*?background: transparent !important;/,
+  "Inspecting a grouped member must use an outline without painting an individual card surface");
+
+
+// Related members use a subtle outline while the shared group surface remains authoritative.
+const relatedSelectionCss = await readFile(new URL("../styles/nexus-canvas-selection.css", import.meta.url), "utf8");
+const systemManifest = JSON.parse(await readFile(new URL("../system.json", import.meta.url), "utf8"));
+assert.match(selectionMethod, /const related = !selected && relatedComponentIds\.has\(el\.dataset\.id\)/,
+  "Only unselected members related to the active component should receive the sibling state");
+assert.match(selectionMethod, /classList\.toggle\("is-group-related", related\)/,
+  "The sheet must apply the related-member state used by the isolated Canvas stylesheet");
+assert.ok(systemManifest.styles.indexOf("styles/nexus-canvas-selection.css") > systemManifest.styles.indexOf("styles/nexus-design-system.css")
+  && systemManifest.styles.indexOf("styles/nexus-canvas-selection.css") < systemManifest.styles.indexOf("styles/nexus-floating-panels.css"),
+  "Canvas selection overrides must load after the Design System while preserving the floating panels stylesheet as the final layer");
+assert.match(relatedSelectionCss, /\.nexus-component\.is-group-member\.is-group-related:not\(\.is-selected\):not\(\.is-group-selected-member\)/,
+  "The related-member contour must not affect the active member or whole-group selection");
+assert.match(relatedSelectionCss, /outline: 1px solid color-mix\(/,
+  "Related members should receive a subtle translucent outline");
+assert.match(relatedSelectionCss, /background: transparent !important;[\s\S]*?border-color: transparent !important;[\s\S]*?box-shadow: none !important;/,
+  "Related members must not paint individual card backgrounds, borders, or shadows");

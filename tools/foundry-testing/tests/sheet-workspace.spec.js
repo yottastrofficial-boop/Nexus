@@ -936,3 +936,155 @@ test("janelas de fichas diferentes permanecem isoladas e fecham independentement
     }, id);
   }
 });
+
+
+test("Canvas: histórico, undo/redo, camadas e vínculos preservam a composição", async ({ page }) => {
+  await assertRuntime(page);
+  let actorId = null;
+  try {
+    const setup = await page.evaluate(async () => {
+      const actor = await Actor.create({ name: `NEXUS HISTORY ${new Date().toISOString()}`, type: "player-character" });
+      if (!actor) throw new Error("Foundry não criou o Actor temporário.");
+      await actor.sheet.render({ force: true });
+      await actor.sheet._setMode("appearance");
+      const sheet = actor.sheet;
+      const firstId = await sheet._addComponent("asset-text", { position: { x: 100, y: 120 } });
+      const secondId = await sheet._addComponent("asset-text", { position: { x: 280, y: 120 } });
+      const thirdId = await sheet._addComponent("asset-text", { position: { x: 500, y: 120 } });
+      await sheet._setSelection($(sheet.element), [firstId, secondId]);
+      await sheet._groupSelection($(sheet.element));
+      const groupId = sheet._selectedGroupId;
+      const layouts = await sheet._readLayouts();
+      const active = sheet._activeLayoutId();
+      const layout = layouts[active];
+      const group = layout.groups.find(item => item.id === groupId);
+      Object.assign(group, {
+        boundsMode: "manual", x: 80, y: 90, w: 420, h: 210,
+        layoutOrigin: { x: 96, y: 112 }
+      });
+      const originalLinkId = "lnk-history-test";
+      layout.links = [{
+        id: originalLinkId, name: "Vínculo interno", type: "data",
+        sourcePath: "system.test", members: [firstId, secondId]
+      }];
+      await sheet._writeLayouts(layouts, active, { render: false });
+      sheet._currentLayout = layout;
+      return { actorId: actor.id, firstId, secondId, thirdId, groupId, originalLinkId, active };
+    });
+    actorId = setup.actorId;
+
+    const readLayout = () => page.evaluate(({ actorId, active }) => {
+      const actor = game.actors.get(actorId);
+      return actor.getFlag("nexus", "layouts")[active];
+    }, setup);
+
+    const baseline = await readLayout();
+    expect(baseline.components).toHaveLength(3);
+    expect(baseline.groups).toHaveLength(1);
+    expect(baseline.links).toHaveLength(1);
+    expect(baseline.groups[0].boundsMode).toBe("manual");
+    expect(baseline.groups[0].layoutOrigin).toEqual({ x: 96, y: 112 });
+
+    await page.evaluate(async ({ actorId, firstId, secondId }) => {
+      await game.actors.get(actorId).sheet._duplicateComponents([firstId, secondId]);
+    }, setup);
+    const duplicated = await readLayout();
+    expect(duplicated.components).toHaveLength(5);
+    expect(duplicated.groups).toHaveLength(2);
+    expect(duplicated.links).toHaveLength(2);
+
+    const copiedIds = duplicated.components
+      .filter(item => ![setup.firstId, setup.secondId, setup.thirdId].includes(item.id))
+      .map(item => item.id);
+    expect(copiedIds).toHaveLength(2);
+    const copiedLink = duplicated.links.find(item => item.id !== setup.originalLinkId);
+    expect(copiedLink).toBeTruthy();
+    expect([...copiedLink.members].sort()).toEqual([...copiedIds].sort());
+    const copiedGroup = duplicated.groups.find(item => item.id !== setup.groupId);
+    expect(copiedGroup.boundsMode).toBe("manual");
+    expect(copiedGroup.x).toBe(100);
+    expect(copiedGroup.y).toBe(110);
+    expect(copiedGroup.layoutOrigin).toEqual({ x: 116, y: 132 });
+
+    await page.evaluate(async actorId => {
+      const sheet = game.actors.get(actorId).sheet;
+      await sheet._restoreHistory(sheet._undoStack, sheet._redoStack);
+    }, actorId);
+    const undoneDuplicate = await readLayout();
+    expect(undoneDuplicate.components).toHaveLength(3);
+    expect(undoneDuplicate.groups).toHaveLength(1);
+    expect(undoneDuplicate.links).toHaveLength(1);
+    expect(undoneDuplicate.links[0].id).toBe(setup.originalLinkId);
+    expect(undoneDuplicate.groups[0].layoutOrigin).toEqual({ x: 96, y: 112 });
+
+    await page.evaluate(async actorId => {
+      const sheet = game.actors.get(actorId).sheet;
+      await sheet._restoreHistory(sheet._redoStack, sheet._undoStack);
+    }, actorId);
+    const redoneDuplicate = await readLayout();
+    expect(redoneDuplicate.components).toHaveLength(5);
+    expect(redoneDuplicate.groups).toHaveLength(2);
+    expect(redoneDuplicate.links).toHaveLength(2);
+    expect(redoneDuplicate.links.find(item => item.id !== setup.originalLinkId).members.sort())
+      .toEqual([...copiedIds].sort());
+
+    const beforeLayer = Object.fromEntries(redoneDuplicate.components.map(item => [item.id, item.z ?? 0]));
+    await page.evaluate(async ({ actorId, firstId }) => {
+      const sheet = game.actors.get(actorId).sheet;
+      sheet._currentLayout = await sheet._readLayouts().then(layouts => layouts[sheet._activeLayoutId()]);
+      sheet._selectedIds = new Set([firstId]);
+      await sheet._changeLayer("front");
+    }, setup);
+    const afterLayer = await readLayout();
+    const groupedZ = [setup.firstId, setup.secondId].map(id => afterLayer.components.find(item => item.id === id).z);
+    const independentZ = afterLayer.components.find(item => item.id === setup.thirdId).z;
+    expect(Math.min(...groupedZ)).toBeGreaterThan(independentZ);
+
+    await page.evaluate(async actorId => {
+      const sheet = game.actors.get(actorId).sheet;
+      await sheet._restoreHistory(sheet._undoStack, sheet._redoStack);
+    }, actorId);
+    const undoneLayer = await readLayout();
+    expect(Object.fromEntries(undoneLayer.components.map(item => [item.id, item.z ?? 0]))).toEqual(beforeLayer);
+
+    await page.evaluate(async actorId => {
+      const sheet = game.actors.get(actorId).sheet;
+      await sheet._restoreHistory(sheet._redoStack, sheet._undoStack);
+    }, actorId);
+    const redoneLayer = await readLayout();
+    expect(redoneLayer.components.find(item => item.id === setup.firstId).z)
+      .toBe(afterLayer.components.find(item => item.id === setup.firstId).z);
+
+    await page.evaluate(async ({ actorId, firstId }) => {
+      await game.actors.get(actorId).sheet._deleteComponents([firstId]);
+    }, setup);
+    const afterDelete = await readLayout();
+    expect(afterDelete.components.some(item => item.id === setup.firstId)).toBe(false);
+    expect(afterDelete.links.some(item => item.id === setup.originalLinkId)).toBe(false);
+    expect(afterDelete.links).toHaveLength(1);
+
+    await page.evaluate(async actorId => {
+      const sheet = game.actors.get(actorId).sheet;
+      await sheet._restoreHistory(sheet._undoStack, sheet._redoStack);
+    }, actorId);
+    const undoneDelete = await readLayout();
+    expect(undoneDelete.components.some(item => item.id === setup.firstId)).toBe(true);
+    expect(undoneDelete.links.some(item => item.id === setup.originalLinkId)).toBe(true);
+    expect(undoneDelete.links).toHaveLength(2);
+
+    await page.evaluate(async actorId => {
+      const sheet = game.actors.get(actorId).sheet;
+      await sheet._restoreHistory(sheet._redoStack, sheet._undoStack);
+    }, actorId);
+    const redoneDelete = await readLayout();
+    expect(redoneDelete.components.some(item => item.id === setup.firstId)).toBe(false);
+    expect(redoneDelete.links.some(item => item.id === setup.originalLinkId)).toBe(false);
+    expect(redoneDelete.links).toHaveLength(1);
+  } finally {
+    if (actorId) await page.evaluate(async id => {
+      const actor = game.actors.get(id);
+      if (actor?.sheet?.rendered) await actor.sheet.close();
+      if (actor) await actor.delete();
+    }, actorId);
+  }
+});
