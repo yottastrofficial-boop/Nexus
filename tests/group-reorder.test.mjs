@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { buildGroupHierarchy, reorderGroupSubtree, validateGroupParent } from "../scripts/core/group-hierarchy.js";
+import { buildGroupHierarchy, getGroupSubtreeIds, reorderGroupSubtree, validateGroupParent } from "../scripts/core/group-hierarchy.js";
 
 const groups = [
   { id: "root", componentIds: [] },
@@ -11,6 +11,7 @@ const groups = [
   { id: "c", parentGroupId: "root", componentIds: [] }
 ];
 const hierarchy = buildGroupHierarchy(groups, []);
+assert.deepEqual(new Set(getGroupSubtreeIds("a", hierarchy)), new Set(["a", "a-child", "a-grandchild"]));
 
 const before = reorderGroupSubtree(groups, hierarchy, "b", "a", "before");
 assert.deepEqual(before.map(group => group.id), [
