@@ -67,9 +67,9 @@ console.log("Canvas pointer cancellation regressions passed.");
 
 test("Canvas teardown disposes group geometry observers after rollback", () => {
   const cleanupStart = interactions.indexOf("sheet._nexusKeyCleanup = () => {");
-  const cleanupEnd = interactions.indexOf("\\n    };", cleanupStart);
+  const cleanupEnd = interactions.indexOf("\n    };", cleanupStart);
   assert.ok(cleanupStart >= 0 && cleanupEnd > cleanupStart);
   const cleanup = interactions.slice(cleanupStart, cleanupEnd);
-  assert.match(cleanup, /cancelPointerGesture\\(\\);[\\s\\S]*?sheet\\._nexusGroupObserverCleanup\\?\\.\\(\\);[\\s\\S]*?sheet\\._nexusGroupObserverCleanup = null;[\\s\\S]*?listenerScope\\.abort\\(\\)/,
+  assert.match(cleanup, /cancelPointerGesture\(\);[\s\S]*?sheet\._nexusGroupObserverCleanup\?\.\(\);[\s\S]*?sheet\._nexusGroupObserverCleanup = null;[\s\S]*?listenerScope\.abort\(\)/,
     "Observers reattached during gesture rollback must not outlive the Canvas lifecycle.");
 });
