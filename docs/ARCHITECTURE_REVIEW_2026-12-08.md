@@ -47,6 +47,8 @@ Não houve alteração direta em `main`. Não foi utilizado Playwright. Nenhuma 
 - O movimento do grupo preserva suas margens.
 - Alterar a geometria dos membros, a composição ou a hierarquia invalida as margens afetadas e devolve a superfície ao ajuste automático.
 - Os limites são restringidos à área lógica do Canvas.
+- O movimento considera também membros ocultos para não deslocá-los para fora do Canvas; os limites visuais continuam baseados apenas nos descendentes visíveis.
+- O salvamento de Pilha/Grade calcula a origem a partir dos membros reais, corrigindo uma referência a coordenadas inexistentes que podia interromper a persistência.
 - A Biblioteca preserva `surfaceInsets` ao criar snapshots de grupos.
 
 **Persistência:** a geometria manual é gravada ao concluir o gesto, não a cada quadro.
@@ -69,7 +71,7 @@ O redimensionamento de superfície não altera a ordem de camadas dos componente
 
 A expansão manual da superfície é invalidada quando:
 - Um componente pertencente ao grupo é movido ou redimensionado.
-- Um componente é removido.
+- Um componente é removido ou tem sua visibilidade alterada.
 - Grupos são agrupados ou desagrupados.
 - Um grupo ou componente é reparentado.
 - Configurações de organização que alteram a geometria são modificadas.
@@ -96,7 +98,7 @@ O grupo movido preserva sua própria expansão; os grupos ancestrais voltam a aj
 
 ## 4. Testes adicionados ou ampliados
 
-- `tests/group-geometry.test.mjs`: cálculo de limites, margens, restrição ao Canvas, invalidação de expansão e preservação no snapshot da Biblioteca.
+- `tests/group-geometry.test.mjs`: cálculo de limites, margens, origem automática, restrição ao Canvas, invalidação de expansão e preservação no snapshot da Biblioteca.
 - `tests/group-state.test.mjs`: propagação de ocultação e bloqueio por ancestrais.
 - `tests/group-composition.test.mjs`: composição hierárquica, idempotência e preservação das dimensões dos componentes.
 - `tests/property-registry-identity.test.mjs`: IDs canônicos após mesclagem e resolução de caminhos legados.
