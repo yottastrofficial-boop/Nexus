@@ -394,6 +394,7 @@ assert.ok(groupLayoutTests.includes("section defaults to a visible header"), "Se
 const canvasGroupRenderingSource = await read("scripts/sheets/canvas-group-rendering.js");
 const groupCompositionSource = await read("scripts/core/group-composition.js");
 assert.ok(canvasGroupRenderingSource.includes("getCollapsedGroupVisibility") && canvasGroupRenderingSource.includes("toggle.dataset.groupCollapse"), "Seções devem recolher a apresentação sem remover componentes");
+assert.ok(canvasGroupRenderingSource.includes('sheet._mode === "appearance"') && sheet.includes('if (this._mode !== "appearance") return false'), "O recolhimento deve ser uma ação de edição, não uma interação de jogo");
 const canvasGroupCollapseTests = await read("tests/canvas-group-collapse.test.mjs");
 assert.ok(canvasGroupCollapseTests.includes("a collapsed section hides its descendant components"), "O recolhimento deve preservar os dados e ocultar apenas a apresentação dos descendentes");
 assert.ok(sheet.includes("_toggleGroupCollapsed") && sheetListeners.includes('key==="collapsed"'), "O estado de recolhimento deve ser editável e persistido pelo Inspector");

@@ -2505,6 +2505,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   async _toggleGroupCollapsed(groupId) {
+    if (this._mode !== "appearance") return false;
     const id = String(groupId ?? "");
     if (!id) return false;
     const layouts = await this._readLayouts();
@@ -3085,7 +3086,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
       copy.parentGroupId = source.parentGroupId ? groupIds.get(String(source.parentGroupId)) ?? "" : "";
       copy.componentIds = (source.componentIds ?? []).map(id => componentIds.get(String(id))).filter(Boolean);
       if (layoutOriginsAreRelative && copy.layoutOrigin && typeof copy.layoutOrigin === "object") {
-        copy.layoutOrigin = { ...copy.layoutOrigin, x: origin.x + (Number(copy.layoutOrigin.x) || 0), y: origin.y + (Number(copy.layoutOrigin.y) || 0) };
+        copy.layoutOrigin = {
+          ...copy.layoutOrigin,
+          x: clamp(origin.x + (Number(copy.layoutOrigin.x) || 0), 0, layout.width),
+          y: clamp(origin.y + (Number(copy.layoutOrigin.y) || 0), 0, layout.height)
+        };
       }
       const isRoot = oldId === String(sourceGroups.find(group => !group.parentGroupId)?.id);
       if (isRoot) {

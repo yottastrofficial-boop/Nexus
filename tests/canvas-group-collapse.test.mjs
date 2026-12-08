@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getCollapsedGroupVisibility } from "../scripts/sheets/canvas-group-rendering.js";
+import { normalizeGroupPresentation } from "../scripts/core/group-composition.js";
 
 const groups = [
   { id: "root", parentGroupId: "", kind: "section", showHeader: true, collapsed: true, componentIds: ["a"] },
@@ -29,4 +30,10 @@ test("expanded sections preserve all descendants", () => {
   const state = getCollapsedGroupVisibility(expanded, components);
   assert.deepEqual([...state.hiddenGroupIds], []);
   assert.deepEqual([...state.hiddenComponentIds], []);
+});
+
+test("only visible section headers can persist a collapsed state", () => {
+  assert.equal(normalizeGroupPresentation({ kind: "section", showHeader: true, collapsed: true }).collapsed, true);
+  assert.equal(normalizeGroupPresentation({ kind: "section", showHeader: false, collapsed: true }).collapsed, false);
+  assert.equal(normalizeGroupPresentation({ kind: "container", showHeader: true, collapsed: true }).collapsed, false);
 });

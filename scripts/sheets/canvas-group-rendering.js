@@ -123,7 +123,7 @@ export function renderCanvasGroups(sheet, root) {
     if (hasHeader) {
       const heading = document.createElement("div");
       heading.className = "nexus-group-heading";
-      if (group.kind === "section") {
+      if (group.kind === "section" && sheet._mode === "appearance") {
         const toggle = document.createElement("button");
         toggle.type = "button";
         toggle.className = "nexus-group-collapse-toggle";
