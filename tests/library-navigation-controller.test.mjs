@@ -14,6 +14,8 @@ const buttons = {
 const root = { querySelector: selector => buttons[selector] ?? null };
 let state = { smartView: "all", folder: "child", collectionId: "", query: "dragão" };
 const preferences = {
+  schemaVersion: 5,
+  baseTaxonomyVersion: 5,
   folders: [
     { id: "root", name: "Raiz", parentId: "" },
     { id: "child", name: "Criaturas", parentId: "root" }
