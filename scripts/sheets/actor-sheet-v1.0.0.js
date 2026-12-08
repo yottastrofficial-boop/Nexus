@@ -3332,6 +3332,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
       if (previousParentId !== targetParentId) {
         clearGroupSurfaceInsetsForComponents(layout.groups, layout.components, [sourceComponent.id]);
         if (targetParentId) clearGroupAndAncestorSurfaceInsets(layout.groups, targetParentId);
+      } else if (targetParentId) {
+        clearGroupAndAncestorSurfaceInsets(layout.groups, targetParentId);
       }
       for (const group of layout.groups) group.componentIds = (group.componentIds ?? []).filter(id => id !== sourceComponent.id);
       if (placement === "inside" && targetGroup) targetGroup.componentIds = [...new Set([...(targetGroup.componentIds ?? []), sourceComponent.id])];
@@ -3381,6 +3383,14 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     if (movingGroups.some(group => group.id === destinationId)) return false;
     this._captureHistory();
+    for (const group of movingGroups) {
+      const previousParentId = hierarchy.parentById.get(String(group.id)) ?? "";
+      if (previousParentId !== destinationId) clearAncestorGroupSurfaceInsets(layout.groups, group.id);
+    }
+    if (movingComponents.length) clearGroupSurfaceInsetsForComponents(layout.groups, layout.components, movingComponents);
+    if (destinationId && (movingComponents.length || movingGroups.some(group => (hierarchy.parentById.get(String(group.id)) ?? "") !== destinationId))) {
+      clearGroupAndAncestorSurfaceInsets(layout.groups, destinationId);
+    }
     for (const group of movingGroups) group.parentGroupId = destinationId;
     for (const componentId of movingComponents) {
       for (const group of layout.groups) group.componentIds = (group.componentIds ?? []).filter(id => String(id) !== componentId);
