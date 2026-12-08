@@ -642,6 +642,10 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         sizeReadout.textContent = `Tamanho: ${Math.round(box.w)} × ${Math.round(box.h)} px`; sizeReadout.hidden = false;
         sizeReadout.style.left = `${clamp(box.x + box.w - 180, 4, l.width - 184)}px`; sizeReadout.style.top = `${Math.max(4, box.y - 34)}px`;
       }else{
+        if (gesture.type === "resize" && !gesture.groupBoundsInvalidated) {
+          clearManualBoundsForComponents(gesture.starts.map(item => item.el.dataset.id));
+          gesture.groupBoundsInvalidated = true;
+        }
         const s=gesture.starts[0],d=gesture.direction;let box={x:s.x,y:s.y,w:s.w,h:s.h};
         if(d.includes("e"))box.w=s.w+dx;if(d.includes("s"))box.h=s.h+dy;
         if(d.includes("w")){box.x=s.x+dx;box.w=s.w-dx;}if(d.includes("n")){box.y=s.y+dy;box.h=s.h-dy;}
