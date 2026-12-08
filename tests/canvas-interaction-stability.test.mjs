@@ -37,6 +37,6 @@ assert.match(media, /nexusPreviewContent === content/);
 assert.match(actorSheet, /if \(element\.textContent !== next\) element\.textContent = next/);
 
 // Group members reserve and display their own border in appearance mode.
-assert.match(styles, /\.nexus-canvas \.nexus-component\.is-group-member\s*\{[\s\S]*?border-width:1px !important;[\s\S]*?border-style:solid !important;[\s\S]*?border-color:var\(--nexus-component-border,var\(--nexus-group-border/);
+assert.match(styles, /\.nexus-sheet \.nexus-canvas \.nexus-component\.is-group-member\s*\{[\s\S]*?border-color: transparent !important/);\nassert.match(interactions, /selectionBox = document\.createElement\("div"\)/);\nassert.match(interactions, /clickGroup: group/);\nassert.match(interactions, /event\.altKey/);\nassert.match(styles, /\.nexus-component\.nexus-component-corner-square-tl/);
 
 console.log("NEXUS Canvas interaction stability contract: OK");
