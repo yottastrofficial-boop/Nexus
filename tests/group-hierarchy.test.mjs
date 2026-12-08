@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {
   buildGroupHierarchy,
+  getExplicitlySelectedGroups,
   getGroupDescendantComponentIds,
   getGroupsFullyContainedInSelection,
   pruneEmptyGroups,
@@ -127,6 +128,28 @@ assert.equal(
     .some(group => group.id === "selection-root"),
   false,
   "a group with an unselected descendant must not be copied as a complete composition"
+);
+
+// Selecting components individually must not implicitly select their parent group.
+const selectedAllComponents = ["selection-a", "selection-b", "selection-c", "selection-d"];
+const selectionHierarchy = buildGroupHierarchy(selectionGroups, selectionComponents);
+assert.deepEqual(
+  getExplicitlySelectedGroups(selectionGroups, selectionHierarchy, selectedAllComponents, [])
+    .map(group => group.id),
+  [],
+  "selecting all descendants individually must still allow creating a nested group"
+);
+assert.deepEqual(
+  getExplicitlySelectedGroups(selectionGroups, selectionHierarchy, selectedAllComponents, ["selection-root"])
+    .map(group => group.id),
+  ["selection-root"],
+  "an explicitly selected group remains available as one child of a new parent group"
+);
+assert.deepEqual(
+  getExplicitlySelectedGroups(selectionGroups, selectionHierarchy, ["selection-b", "selection-c"], ["selection-child"])
+    .map(group => group.id),
+  ["selection-child"],
+  "an explicitly selected nested group is preserved without promoting its ancestors"
 );
 
 
