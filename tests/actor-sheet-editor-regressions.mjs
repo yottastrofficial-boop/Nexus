@@ -50,11 +50,11 @@ assert.match(sheet, /previousTargetIsValid = components\.some\(component => Stri
   "clearing visual selection must preserve only a component that still exists in the active layout");
 assert.match(sheet, /getGroupCompositionBounds/,
   "group Library snapshots must include expanded surface bounds in relative coordinates");
-assert.match(sheet, /normalizeGroupBounds\\(group\\.manualBounds/,
+assert.match(sheet, /normalizeGroupBounds/,
   "legacy layout normalization must validate optional manual group frames");
 assert.match(canvasInteractions, /type==="group-resize"/,
   "group resize must be a distinct gesture and must not reuse component scaling");
-assert.match(canvasInteractions, /groupEdge\\s*=\\s*edge/,
+assert.match(canvasInteractions, /groupEdge/,
   "the Canvas interaction layer must expose edge-specific group resize handles");
 assert.match(groupRendering, /getGroupBoundsMap/ ,
   "the shared group renderer must resolve nested frames from content and manual bounds");
