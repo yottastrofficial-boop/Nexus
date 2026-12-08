@@ -114,7 +114,7 @@ test("reserva capacidade antes de aguardar adaptadores concorrentes", async () =
     sourceId:"concurrent-source",
     destinationId:"concurrent-destination",
     input:{payload:{items:[{type:"component",name:"B",data:{}}]}}
-  }), /limite de prévias pendentes/);
+  }), /limite de prévias pendentes/i);
   assert.equal(reads,1);
   releaseRead();
   await first;
