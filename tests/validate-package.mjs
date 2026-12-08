@@ -1417,7 +1417,8 @@ assert.match(css,/nexus-property-options-toolbar/,"O buscador de propriedades de
 
 const canvasGroups = await readFile(new URL("../scripts/sheets/canvas-group-rendering.js", import.meta.url), "utf8");
 const canvasCorners = await readFile(new URL("../scripts/sheets/canvas-connected-corners.js", import.meta.url), "utf8");
-assert.match(sheetCode,/renderCanvasGroups\(this, form\)/,"Grupos devem ser renderizados também no Modo Padrão");
+assert.match(sheetCode,/if \(this\._mode !== "appearance"\) \{[\s\S]*?renderCanvasGroups\(this, root\)/,"Grupos devem ser renderizados no Modo Padrão pelo mesmo renderer compartilhado.");
+assert.doesNotMatch(sheetCode,/renderCanvasGroups\(this, form\)/,"A ficha não deve renderizar os mesmos grupos duas vezes no modo de aparência.");
 assert.match(canvasGroups,/nexus-group-surface/,"O renderizador compartilhado deve criar a superfície visual do grupo");
 assert.match(canvasGroups,/depthOf\(group\.id\) > 0\) surface\.classList\.add\("is-nested"\)/,"Grupos internos devem ser identificados para evitar bordas sobrepostas");
 assert.match(css,/\.nexus-group-surface\.is-nested:not\(\.is-folder\)/,"Grupos aninhados devem ter contorno deslocado sem duplicar a borda do pai");
