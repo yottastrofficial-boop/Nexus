@@ -1,4 +1,4 @@
-import { getGroupCompositionBounds } from "../core/group-geometry.js";
+import { getGroupCompositionBounds, translateGroupGeometry } from "../core/group-geometry.js";
 
 const MAX_TRANSFER_BYTES = 1024 * 1024;
 
@@ -55,15 +55,10 @@ function buildGroupTransfer(layout, groupId, hierarchy, componentTypes) {
   const left = compositionBounds.x;
   const top = compositionBounds.y;
   const groups = subtree.map(item => {
-    const copy = cloneTransferData(item);
+    const copy = translateGroupGeometry(cloneTransferData(item), -left, -top);
     const isRoot = String(item.id) === String(groupId);
     copy.parentGroupId = isRoot ? "" : String(item.parentGroupId ?? "");
     if (isRoot) copy.name = cleanTransferLabel(group.name, "Grupo");
-    if (copy.manualBounds) copy.manualBounds = {
-      ...copy.manualBounds,
-      x: Number(copy.manualBounds.x) - left,
-      y: Number(copy.manualBounds.y) - top
-    };
     for (const key of ["x", "y", "w", "h", "z", "stackOrder"]) delete copy[key];
     return copy;
   });
@@ -76,12 +71,7 @@ function buildGroupTransfer(layout, groupId, hierarchy, componentTypes) {
     copy.y = (Number(item.y) || 0) - top;
     return copy;
   });
-  const groupSettings = cloneTransferData(group);
-  if (groupSettings.manualBounds) groupSettings.manualBounds = {
-    ...groupSettings.manualBounds,
-    x: Number(groupSettings.manualBounds.x) - left,
-    y: Number(groupSettings.manualBounds.y) - top
-  };
+  const groupSettings = translateGroupGeometry(cloneTransferData(group), -left, -top);
   for (const key of ["id", "name", "parentGroupId", "componentIds", "x", "y", "w", "h", "z", "stackOrder"]) delete groupSettings[key];
   return {
     kind: "group",
