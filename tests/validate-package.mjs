@@ -399,6 +399,8 @@ const canvasGroupCollapseTests = await read("tests/canvas-group-collapse.test.mj
 assert.ok(canvasGroupCollapseTests.includes("a collapsed section hides its descendant components"), "O recolhimento deve preservar os dados e ocultar apenas a apresentação dos descendentes");
 assert.ok(sheet.includes("_toggleGroupCollapsed") && sheetListeners.includes('key==="collapsed"'), "O estado de recolhimento deve ser editável e persistido pelo Inspector");
 assert.ok(groupCompositionSource.includes('collapsed:kind==="section"&&showHeader'), "Somente seções com cabeçalho podem persistir o estado recolhido");
+assert.ok(groupCompositionSource.includes("borderWidth:group.borderWidth") && canvasGroupRenderingSource.includes("group.backgroundColor") && canvasGroupRenderingSource.includes("group.borderColor"), "A aparência do grupo deve aplicar fundo, borda e espessura configurados");
+assert.ok(template.includes('value="stack"') && template.includes('data-group-setting="stackDirection"'), "A interface deve apresentar Pilha com seletor de direção");
 const groupOperations = await read("scripts/core/group-operations.js");
 const groupOperationsTests = await read("tests/group-operations.test.mjs");
 assert.ok(groupOperationsTests.includes("deleting members preserves one-member groups"), "A exclusão deve preservar grupos com membros remanescentes");

@@ -8,6 +8,7 @@ export function normalizeGroupPresentation(group={}) {
  gap:group.gap===undefined?8:Math.min(120,Math.max(0,Number(group.gap)||0)),padding:group.padding===undefined?8:Math.min(120,Math.max(0,Number(group.padding)||0)),
  columns:Math.min(12,Math.max(1,Math.trunc(Number(group.columns)||2))),
  align:["start","center","end"].includes(group.align)?group.align:"start",
+ borderWidth:group.borderWidth===undefined?1:Math.min(4,Math.max(0,Number(group.borderWidth)||0)),
  showHeader,collapsed:kind==="section"&&showHeader&&group.collapsed===true,
  title:String(group.title??group.name??"Grupo").slice(0,48)};
 }

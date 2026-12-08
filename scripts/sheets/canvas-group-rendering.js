@@ -117,9 +117,19 @@ export function renderCanvasGroups(sheet, root) {
     });
     const radius = Number(group.borderRadius ?? 8);
     const safeRadius = Number.isFinite(radius) ? Math.min(32, Math.max(0, radius)) : 8;
-    surface.style.setProperty("--nexus-group-bg", sheet._currentLayout?.cardColor ?? "#273443");
-    surface.style.setProperty("--nexus-group-border", "#52647b");
+    const groupBackground = typeof group.backgroundColor === "string" && group.backgroundColor.trim()
+      ? group.backgroundColor.trim()
+      : (sheet._currentLayout?.cardColor ?? "#273443");
+    const groupBorder = typeof group.borderColor === "string" && group.borderColor.trim()
+      ? group.borderColor.trim()
+      : "#52647b";
+    const groupBorderWidth = Number.isFinite(Number(group.borderWidth))
+      ? Math.min(4, Math.max(0, Number(group.borderWidth)))
+      : 1;
+    surface.style.setProperty("--nexus-group-bg", groupBackground);
+    surface.style.setProperty("--nexus-group-border", groupBorder);
     surface.style.setProperty("--nexus-group-radius", `${safeRadius}px`);
+    surface.style.borderWidth = `${groupBorderWidth}px`;
     if (hasHeader) {
       const heading = document.createElement("div");
       heading.className = "nexus-group-heading";

@@ -1240,13 +1240,15 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       if(key==="name")group.name=String(value??"").trim().slice(0,48)||"Grupo";
       else if(key==="title")group.title=String(value??"").slice(0,48);
       else if(key==="kind"){group.kind=["folder","container","section"].includes(value)?value:"container";if(group.kind==="section"&&group.showHeader===undefined)group.showHeader=true;if(group.kind!=="section")group.collapsed=false;}
-      else if(key==="layoutMode")group.layoutMode=["free","horizontal","vertical","grid"].includes(value)?value:"free";
+      else if(key==="layoutMode"){if(value==="stack")group.layoutMode=["horizontal","vertical"].includes(group.layoutMode)?group.layoutMode:"horizontal";else group.layoutMode=value==="grid"?"grid":"free";}
+      else if(key==="stackDirection")group.layoutMode=value==="vertical"?"vertical":"horizontal";
       else if(key==="gap"||key==="padding")group[key]=clamp(Number(value)||0,0,120);
       else if(key==="columns")group.columns=clamp(Math.trunc(Number(value)||2),1,12);
       else if(key==="align")group.align=["start","center","end"].includes(value)?value:"start";
       else if(key==="showHeader"){group.showHeader=value===true;if(!group.showHeader)group.collapsed=false;}
       else if(key==="collapsed")group.collapsed=value===true&&group.kind==="section"&&group.showHeader!==false;
       else if(key==="borderRadius")group.borderRadius=clamp(Number(value)||0,0,32);
+      else if(key==="borderWidth")group.borderWidth=clamp(Number(value)||0,0,4);
       else if(key==="backgroundColor"||key==="borderColor")group[key]=String(value);
       sheet._currentLayout=sheet._normalizeLayout(layout);layouts[active]=sheet._currentLayout;
       await sheet._writeLayouts(layouts,active);sheet.render({force:true});
@@ -1281,10 +1283,16 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const inspector = sheet.element?.querySelector('[data-tool-panel="component"] .nexus-component-inspector');
       if (inspector && kind === "typography") sheet._syncTextToolbar(inspector, component);
     });
+    html.find("[data-group-setting-reset]").on("click", async event => {
+      const groupId=sheet._selectedGroupId,key=event.currentTarget.dataset.groupSettingReset;if(!groupId||!key)return;
+      const layouts=await sheet._readLayouts(),active=sheet._activeLayoutId(),layout=layouts[active],group=layout?.groups?.find(item=>item.id===groupId);if(!group)return;
+      sheet._captureHistory();delete group[key];sheet._currentLayout=sheet._normalizeLayout(layout);layouts[active]=sheet._currentLayout;
+      await sheet._writeLayouts(layouts,active);sheet.render({force:true});
+    });
     html.find("[data-group-reset]").on("click", async () => {
       const groupId=sheet._selectedGroupId;if(!groupId)return;
       const layouts=await sheet._readLayouts(),active=sheet._activeLayoutId(),group=layouts[active]?.groups?.find(item=>item.id===groupId);if(!group)return;
-      sheet._captureHistory(); delete group.backgroundColor; delete group.borderColor; delete group.borderRadius;
+      sheet._captureHistory(); delete group.backgroundColor; delete group.borderColor; delete group.borderWidth; delete group.borderRadius;
       await sheet._writeLayouts(layouts,active); sheet.render({force:true});
     });
     const appWindow = html[0].closest(".application, .window-app");

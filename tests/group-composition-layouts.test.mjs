@@ -87,5 +87,6 @@ test("presentation settings are bounded and invalid values fall back safely", ()
   assert.equal(value.padding, 0);
   assert.equal(value.columns, 12);
   assert.equal(value.align, "start");
+  assert.equal(value.borderWidth, 1);
   assert.equal(value.showHeader, false);
 });
