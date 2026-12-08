@@ -55,3 +55,69 @@ test("menus de contexto permitem navegação circular por teclado", () => {
   assert.equal(getLibraryMenuFocusIndex("End", 0, 3), 2);
   assert.equal(getLibraryMenuFocusIndex("Escape", 0, 3), -1);
 });
+
+
+test("render aguarda a restauração da sessão antes de montar o Explorer", async () => {
+  const calls = [];
+  let restore;
+  class FakeApplicationV2 {
+    constructor() {}
+    async _prepareContext() { return {}; }
+    async _onRender() { calls.push("application-render"); }
+    async close() { return "closed"; }
+  }
+  const LibraryApplication = createLibraryApplicationClass({
+    ApplicationV2: FakeApplicationV2,
+    HandlebarsApplicationMixin: Base => class extends Base {},
+    registry: { list: async () => ({ items: [], total: 0, hasMore: false, cursor: {} }) },
+    getPreferences: () => ({ schemaVersion: 1, folders: [], assignments: {}, favorites: [], recent: [] }),
+    savePreferences: async value => value
+  });
+  const application = new LibraryApplication();
+  application._workspaceSessionRestorePromise = new Promise(resolve => { restore = resolve; });
+  application._mountExplorer = async () => { calls.push("explorer-mount"); };
+
+  const rendering = application._onRender({}, {});
+  await Promise.resolve();
+  assert.deepEqual(calls, [], "Neither the base render hook nor Explorer mounting may run before session restoration.");
+
+  restore(false);
+  await rendering;
+  assert.deepEqual(calls, ["application-render", "explorer-mount"]);
+});
+
+test("fechar a Biblioteca resolve a operação pendente e descarta recursos uma única vez", async () => {
+  let baseCloseCalls = 0;
+  let disposeCalls = 0;
+  let menuCloseCalls = 0;
+  class FakeApplicationV2 {
+    constructor() {}
+    async _prepareContext() { return {}; }
+    async _onRender() {}
+    async close() { baseCloseCalls += 1; return "closed"; }
+  }
+  const LibraryApplication = createLibraryApplicationClass({
+    ApplicationV2: FakeApplicationV2,
+    HandlebarsApplicationMixin: Base => class extends Base {},
+    registry: { list: async () => ({ items: [], total: 0, hasMore: false, cursor: {} }) },
+    getPreferences: () => ({ schemaVersion: 1, folders: [], assignments: {}, favorites: [], recent: [] }),
+    savePreferences: async value => value
+  });
+  const application = new LibraryApplication();
+  application.render = async () => application;
+  application._explorer = { dispose() { disposeCalls += 1; } };
+  application._closeLibraryContextMenu = () => { menuCloseCalls += 1; };
+
+  const operation = application.openOperation({ type: "move" });
+  const firstClose = application.close();
+  const secondClose = application.close();
+
+  assert.strictEqual(secondClose, firstClose, "Concurrent close requests must share the same cleanup promise.");
+  assert.equal(await operation, null, "Closing the window must cancel and resolve a pending operation.");
+  assert.equal(await firstClose, "closed");
+  assert.equal(baseCloseCalls, 1, "The base ApplicationV2 close hook must run once.");
+  assert.equal(disposeCalls, 1, "Explorer resources must be disposed once.");
+  assert.equal(menuCloseCalls, 1, "The active context menu must be closed once.");
+  assert.equal(application._explorer, null);
+  assert.equal(application._libraryOperation, null);
+});
