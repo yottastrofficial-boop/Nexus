@@ -113,7 +113,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     const renderGroups = () => {
       // Um único renderer controla a estrutura visual, a hierarquia e os índices
       // usados pelos gestos. Isso evita divergência entre render inicial e resize.
-      const result = renderCanvasGroups(sheet, root, { clampValue: clamp });
+      const result = renderCanvasGroups(sheet, root);
       groupsById = result.hierarchy?.groupById ?? new Map();
       membersByGroupId = result.membersByGroupId ?? new Map();
       groupSurfacesById = result.surfaces ?? new Map();
