@@ -1,6 +1,6 @@
-## Controle da versão 1.0.0.213
+## Controle da versão 1.0.0.213 (publicada)
 
-A versão 1.0.0.213 integra a revisão estrutural do Canvas, grupos, seleção, redimensionamento e temas da PR #217. A CI confirma apenas os contratos automatizados e a integridade do pacote; o teste funcional/visual no cliente real deve ser registrado separadamente. O manifesto estável permanece em 1.0.0.212 até a confirmação do asset `nexus.zip` e da release pelo workflow oficial. O checkpoint funcional confirmado permanece em 1.0.0.70 até a conclusão da validação manual.
+A versão 1.0.0.213 integra a revisão estrutural do Canvas, grupos, seleção, redimensionamento e temas da PR #217. A CI aprovou os contratos automatizados, o pacote foi construído e o asset `nexus.zip` foi confirmado na release oficial. O manifesto estável foi sincronizado após a publicação. O teste funcional/visual no cliente real deve ser registrado separadamente; o checkpoint funcional confirmado permanece em 1.0.0.70 até a conclusão da validação manual. Release: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.213.
 
 ## Controle da publicação 1.0.0.185
 
