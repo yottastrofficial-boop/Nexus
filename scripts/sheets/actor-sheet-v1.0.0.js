@@ -2606,7 +2606,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const group = {
       id, name: `Grupo ${layout.groups.length + 1}`, parentGroupId: commonParent,
       componentIds: directIds,
-      z: selectedComponents.reduce((minimum, component) => Math.min(minimum, Number(component.z) || 0), 0)
+      z: selectedComponents.reduce((minimum, component) => Math.min(minimum, Number(component.z) || 0), selectedComponents.length ? Infinity : 0)
     };
     layout.groups.push(group);
     const nextHierarchy = buildGroupHierarchy(layout.groups, layout.components);
