@@ -508,6 +508,15 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           if (copySelectedComponents()) await sheet._deleteComponents(selectedIds);
         }});
         menuItems.push({ label: "Copiar", action: () => copySelectedComponents() });
+        if (component && groupId) {
+          menuItems.push({
+            label: "Selecionar grupo proprietário",
+            action: () => setSelection(
+              (membersByGroupId.get(groupId) ?? []).map(element => element.dataset.id),
+              groupId
+            )
+          });
+        }
       }
       menuItems.push({
         label: "Colar",
