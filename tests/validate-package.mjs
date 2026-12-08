@@ -411,6 +411,9 @@ assert.ok(sheet.includes("removeComponentsFromGroupHierarchy") && sheet.includes
 assert.ok(canvasInteractions.includes("getCompleteGroupsForSelection") && canvasInteractions.includes("cloneGroupAwareSelection"), "Copiar e colar devem preservar a composição hierárquica");
 assert.ok(groupOperations.includes("rootParentMode") && groupOperations.includes("layoutOrigin"), "As operações de grupo devem controlar vínculos externos e origens de layout");
 assert.ok(groupOperations.includes("normalizeGroupHierarchy") && sheet.includes("normalizeGroupHierarchy"), "A normalização da ficha deve persistir a hierarquia sem ciclos ou referências órfãs");
+const groupHierarchySource = await read("scripts/core/group-hierarchy.js");
+assert.ok(groupOperations.includes("reorderGroupMember") && sheet.includes("reorderGroupMember") && groupHierarchySource.includes("allHaveOrder"), "A ordem de subgrupos deve ser explícita sem reordenar dados legados parcialmente configurados");
+assert.ok(sheet.includes("_addSelectedComponentsToGroup") && sheet.includes("_removeGroupMember") && sheetListeners.includes("buildGroupHierarchy"), "O Inspector deve adicionar e remover membros usando a hierarquia canônica");
 assert.ok(sheet.includes("groupsToMove") && sheet.includes("componentsToMove"), "Reparentar para o destino atual não deve criar histórico ou gravação sem alteração");
 const sheetGroupTransfer = await read("scripts/sheets/library-sheet-drag-transfer.js");
 assert.ok(sheetGroupTransfer.includes("shiftGroupLayoutOrigins") && sheet.includes("layoutOriginsAreRelative"), "Salvar e inserir grupos na Biblioteca deve traduzir origens de layout para o espaço da composição e de volta ao Canvas");
