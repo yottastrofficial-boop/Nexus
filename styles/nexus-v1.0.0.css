@@ -10239,3 +10239,34 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 .nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-selected:not(.is-group-member) {
   background: var(--nexus-component-bg, var(--nexus-component-containers-background, var(--nexus-panel-card, #273443))) !important;
 }
+
+
+/* NEXUS 1.0.0.214 — membros de grupos mantêm bordas próprias e geometria estável. */
+.nexus-sheet:is([data-mode="play"],[data-mode="config"],[data-mode="appearance"]) .nexus-canvas .nexus-component.is-group-member {
+  box-sizing:border-box !important;
+  border-width:1px !important;
+  border-style:solid !important;
+  border-color:var(--nexus-component-border,var(--nexus-group-border,var(--nexus-panel-border,#52647b))) !important;
+  border-radius:var(--nexus-component-radius,var(--nexus-group-radius,7px)) !important;
+  background:var(--nexus-component-bg,transparent) !important;
+  box-shadow:none !important;
+}
+.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-group-member.is-selected,
+.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-group-member.is-group-inspecting {
+  border-color:color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 58%,var(--nexus-component-border,var(--nexus-group-border,#52647b))) !important;
+}
+
+
+/* O destaque de seleção altera apenas a cor; a borda permanece reservada em todos os estados. */
+.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-group-member {
+  box-sizing:border-box !important;
+  border-width:1px !important;
+  border-style:solid !important;
+  border-color:var(--nexus-component-border,var(--nexus-group-border,var(--nexus-panel-border,#52647b))) !important;
+}
+.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-group-member.is-selected,
+.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-group-member.is-group-inspecting {
+  border-width:1px !important;
+  border-style:solid !important;
+  border-color:color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 58%,var(--nexus-component-border,var(--nexus-group-border,#52647b))) !important;
+}

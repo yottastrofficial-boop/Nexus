@@ -44,8 +44,10 @@ export const isSafeLink = value => /^(https?:\/\/|mailto:|\/)/i.test(String(valu
 // no inspetor e no componente inserido na ficha.
 export const setPreviewContent = (node, value) => {
   if (!node) return;
-  node.replaceChildren();
   const content = String(value ?? "").trim();
+  if (node.dataset.nexusPreviewContent === content) { node.hidden = !content; return; }
+  node.dataset.nexusPreviewContent = content;
+  node.replaceChildren();
   if (isImageSource(content)) {
     const img = document.createElement("img");
     img.src = content;
@@ -130,8 +132,10 @@ export const updateSheetResourcePreview = (root, settings = {}) => {
   setPreviewContent(nodes[0], label);
   setPreviewContent(nodes[1], icon);
   const values = root.querySelectorAll(".nexus-sheet-resource-values b");
-  if (values[0]) values[0].textContent = current == null || current === "" ? "—" : String(current);
-  if (values[1]) values[1].textContent = max == null || max === "" ? "—" : String(max);
+  const currentText = current == null || current === "" ? "—" : String(current);
+  const maxText = max == null || max === "" ? "—" : String(max);
+  if (values[0] && values[0].textContent !== currentText) values[0].textContent = currentText;
+  if (values[1] && values[1].textContent !== maxText) values[1].textContent = maxText;
   root.style.setProperty("--nexus-resource-color", color);
   root.style.setProperty("--nexus-resource-track-color", trackColor);
   root.classList.toggle("is-vertical", orientation === "vertical");

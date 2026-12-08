@@ -489,7 +489,16 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       // Cliques em inspetores e menus não passam por este listener.
       canvas.focus({ preventScroll: true });
       sheet._nexusCanvasKeyboardFocus = true;
-      const p=point(event), component=event.target.closest(".nexus-component"), surface=event.target.closest(".nexus-group-surface"), mod=event.ctrlKey||event.metaKey||event.shiftKey;
+      const p = point(event);
+      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+      const directComponent = target?.closest(".nexus-component") ?? null;
+      // Alguns overlays/superfícies podem receber o evento antes do card.
+      // Resolve o card real pela posição do ponteiro e pela pilha visual.
+      const component = directComponent ?? elements().map((el, index) => ({ el, index, rect: el.getBoundingClientRect(), z: Number.parseInt(getComputedStyle(el).zIndex, 10) || 0 }))
+        .filter(item => !item.el.hidden && event.clientX >= item.rect.left && event.clientX <= item.rect.right && event.clientY >= item.rect.top && event.clientY <= item.rect.bottom)
+        .sort((a, b) => a.z - b.z || a.index - b.index).at(-1)?.el ?? null;
+      const surface = target?.closest(".nexus-group-surface") ?? null;
+      const mod=event.ctrlKey||event.metaKey||event.shiftKey;
       const groupSelectionBefore = {
         id: sheet._selectedGroupId ?? null,
         ids: new Set(sheet._selectedGroupIds ?? [])

@@ -26,9 +26,11 @@ export function renderCanvasGroups(sheet, root) {
     container.querySelectorAll(".nexus-component").forEach(component => canvas.append(component));
     container.remove();
   });
-  canvas.querySelectorAll(".nexus-group-surface").forEach(surface => surface.remove());
+  const existingSurfaces = new Map([...canvas.querySelectorAll(".nexus-group-surface")].map(surface => [String(surface.dataset.groupId), surface]));
   const components = [...canvas.querySelectorAll(".nexus-component")];
   const groups = Array.isArray(sheet?._currentLayout?.groups) ? sheet._currentLayout.groups : [];
+  const activeGroupIds = new Set(groups.map(group => String(group.id)));
+  for (const [id, surface] of existingSurfaces) if (!activeGroupIds.has(id)) surface.remove();
   sheet._activeGroups = groups;
   const hierarchy = buildGroupHierarchy(groups, components.map(element => ({ id: element.dataset.id })));
   for (const component of components) {
@@ -65,22 +67,22 @@ export function renderCanvasGroups(sheet, root) {
     const bounds = boundsById.get(String(group.id));
     if (!members.length || !bounds) continue;
     Object.assign(group, bounds);
-    const surface = document.createElement("div");
-    surface.className = "nexus-group-surface";
-    surface.classList.add("is-" + (["folder","container","section"].includes(group.kind) ? group.kind : "container"));
-    if (group.hidden) surface.classList.add("is-layer-hidden");
-    if (group.locked) surface.classList.add("is-locked");
-    if (sheet._mode !== "appearance") surface.classList.add("is-static");
+    const surface = existingSurfaces.get(String(group.id)) ?? document.createElement("div");
+    surface.classList.add("nexus-group-surface");
+    const kindClass = ["folder","container","section"].includes(group.kind) ? group.kind : "container";
+    for (const kind of ["folder","container","section"]) surface.classList.toggle("is-" + kind, kind === kindClass);
+    surface.classList.toggle("is-layer-hidden", !!group.hidden);
+    surface.classList.toggle("is-locked", !!group.locked);
+    surface.classList.toggle("is-static", sheet._mode !== "appearance");
     surface.dataset.groupId = String(group.id);
     surface.dataset.groupDepth = String(depthOf(group.id));
     if (depthOf(group.id) > 0) surface.classList.add("is-nested");
+    else surface.classList.remove("is-nested");
     surface.style.setProperty("--nexus-group-outline-offset", `${(maxDepth-depthOf(group.id))*2}px`);
     surface.setAttribute("role", "group");
     surface.setAttribute("aria-label", `Grupo ${String(group.name ?? "sem nome").slice(0,48)}`);
     const selectedGroupIds = sheet._selectedGroupIds ?? new Set();
-    if (String(sheet._selectedGroupId ?? "") === String(group.id) || selectedGroupIds.has(String(group.id))) {
-      surface.classList.add("is-selected");
-    }
+    surface.classList.toggle("is-selected", String(sheet._selectedGroupId ?? "") === String(group.id) || selectedGroupIds.has(String(group.id)));
     surface.hidden = !!group.hidden;
     const baseZ = members.reduce((min, element) => Math.min(min, readDimension(element.style.zIndex, 1)), Infinity);
     Object.assign(surface.style, {
@@ -92,10 +94,18 @@ export function renderCanvasGroups(sheet, root) {
     surface.style.setProperty("--nexus-group-bg", group.backgroundColor ?? "var(--nexus-component-containers-background,var(--nexus-panel-card,#273443))");
     surface.style.setProperty("--nexus-group-border", group.borderColor ?? "var(--nexus-component-containers-border,var(--nexus-panel-border,#52647b))");
     surface.style.setProperty("--nexus-group-radius", safeRadius);
-    if(group.kind==="section"||group.showHeader===true){const heading=document.createElement("div");heading.className="nexus-group-heading";const title=document.createElement("span");title.textContent=String(group.title??group.name??"Grupo").slice(0,48);heading.append(title);surface.append(heading);}
-    canvas.append(surface);
+    const headingText = String(group.title ?? group.name ?? "Grupo").slice(0,48);
+    let heading = surface.querySelector(".nexus-group-heading");
+    if (group.kind === "section" || group.showHeader === true) {
+      if (!heading) { heading = document.createElement("div"); heading.className = "nexus-group-heading"; surface.append(heading); }
+      let title = heading.querySelector("span");
+      if (!title) { title = document.createElement("span"); heading.append(title); }
+      if (title.textContent !== headingText) title.textContent = headingText;
+    } else heading?.remove();
+    if (surface.parentElement !== canvas) canvas.append(surface);
     surfaces.set(String(group.id), surface);
   }
+  for (const [id, surface] of existingSurfaces) if (!surfaces.has(id)) surface.remove();
   sheet._groupSurfaces = surfaces;
   updateCanvasConnectedCorners(canvas);
   observeCanvasConnectedCorners(canvas);

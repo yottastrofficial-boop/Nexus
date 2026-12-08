@@ -1,3 +1,14 @@
+## 1.0.0.215 — Estabilidade de renderização e interação no Canvas
+
+- Reutiliza as superfícies dos grupos durante atualizações, evitando remover e recriar toda a camada visual.
+- Preserva nós e conteúdo de cards quando expressões, mídias e prévias de recursos não mudaram, reduzindo flicker e recargas desnecessárias.
+- Resolve a seleção do card pela posição real do ponteiro quando um overlay ou superfície de grupo recebe o evento.
+- Inclui componentes membros de grupos no cálculo de contato entre bordas e cantos, permitindo o ajuste correto dos raios.
+- Mantém as bordas individuais dos componentes dentro de grupos, com espessura reservada antes e durante a seleção.
+- Adiciona contratos de regressão para renderização estável, hit-test, cantos conectados e bordas dos membros de grupos.
+
+> CI e validação automatizada aprovados; pacote Foundry construído. A validação visual e funcional no Foundry VTT 14.360 ainda precisa ser realizada com cards agrupados e não agrupados.
+
 ## 1.0.0.214 — Seleção sem alteração da geometria
 
 - Corrige a mudança de dimensão interna observada ao selecionar e desselecionar componentes membros de grupos.

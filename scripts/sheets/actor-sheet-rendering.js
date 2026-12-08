@@ -73,26 +73,39 @@ export function renderActorSheetRichMedia(sheet, root, { resolveNexusBinding, is
       if (!node) return;
       const source = node.dataset.nexusExpressionSource ?? (node.textContent ?? "");
       if (!node.dataset.nexusExpressionSource) node.dataset.nexusExpressionSource = source;
-      const pattern=allowPlainUrls ? /\{\{\s*([^{}]+?)\s*\}\}|https?:\/\/[^\s<>]+/gi : /\{\{\s*([^{}]+?)\s*\}\}/gi;
+      const pattern = allowPlainUrls ? /\{\{\s*([^{}]+?)\s*\}\}|https?:\/\/[^\s<>]+/gi : /\{\{\s*([^{}]+?)\s*\}\}/gi;
       if (!pattern.test(source)) return;
-      pattern.lastIndex=0; node.replaceChildren(); node.dataset.richRendered="true"; node.dataset.nexusExpressionText="true";
-      let cursor=0,match;
-      while ((match=pattern.exec(source))) {
-        if(match.index>cursor) node.append(document.createTextNode(source.slice(cursor,match.index)));
-        const wrapped=match[1]!==undefined, token=wrapped ? String(match[1]).trim() : String(match[0]).replace(/[),.!?;]+$/,"").trim();
-        let resolved=token, forceImage=false;
+      pattern.lastIndex = 0;
+      const fragment = document.createDocumentFragment();
+      let cursor = 0, match;
+      while ((match = pattern.exec(source))) {
+        if (match.index > cursor) fragment.append(document.createTextNode(source.slice(cursor, match.index)));
+        const wrapped = match[1] !== undefined;
+        const token = wrapped ? String(match[1]).trim() : String(match[0]).replace(/[),.!?;]+$/, "").trim();
+        let resolved = token, forceImage = false;
         if (wrapped && !/^https?:\/\//i.test(token)) {
-          const binding=resolveNexusBinding(sheet.actor,token);
-          resolved=binding.value == null ? "" : String(binding.value).trim();
-          forceImage=binding.path==="img" || /\.(?:img|image|portrait|avatar|token)$/i.test(binding.path||token) || binding.alias?.type==="image";
+          const binding = resolveNexusBinding(sheet.actor, token);
+          resolved = binding.value == null ? "" : String(binding.value).trim();
+          forceImage = binding.path === "img" || /\.(?:img|image|portrait|avatar|token)$/i.test(binding.path || token) || binding.alias?.type === "image";
         }
-        const explicitUrl=wrapped && /^https?:\/\//i.test(token);
-        const resolvedIsMedia=wrapped && !explicitUrl && isMediaSource(resolved);
-        const media=explicitUrl ? createMedia(token,token,false,"auto") : resolvedIsMedia ? createMedia(resolved,token,forceImage) : (!wrapped ? createMedia(token,token,false,"auto") : null);
-        node.append(media ?? document.createTextNode(wrapped ? (resolved || match[0]) : match[0]));
-        cursor=pattern.lastIndex;
+        const explicitUrl = wrapped && /^https?:\/\//i.test(token);
+        const resolvedIsMedia = wrapped && !explicitUrl && isMediaSource(resolved);
+        const media = explicitUrl ? createMedia(token,token,false,"auto")
+          : resolvedIsMedia ? createMedia(resolved, token, forceImage)
+          : (!wrapped ? createMedia(token, token, false, "auto") : null);
+        fragment.append(media ?? document.createTextNode(wrapped ? (resolved || match[0]) : match[0]));
+        cursor = pattern.lastIndex;
       }
-      if(cursor<source.length) node.append(document.createTextNode(source.slice(cursor)));
+      if (cursor < source.length) fragment.append(document.createTextNode(source.slice(cursor)));
+      const signature = [...fragment.childNodes].map(child => child.nodeType === 3
+        ? "text:" + child.textContent
+        : [child.tagName, child.className ?? "", child.getAttribute?.("src") ?? child.getAttribute?.("href") ?? "", child.textContent ?? ""].join(":")
+      ).join("\u001f");
+      node.dataset.richRendered = "true";
+      node.dataset.nexusExpressionText = "true";
+      if (node.dataset.nexusRenderedSignature === signature) return;
+      node.replaceChildren(fragment);
+      node.dataset.nexusRenderedSignature = signature;
     };
     const componentById = new Map();
     for (const component of sheet._currentLayout?.components ?? []) {

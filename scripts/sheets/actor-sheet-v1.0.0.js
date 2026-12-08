@@ -1358,7 +1358,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const element = card.querySelector(selector);
       if (!element || element === document.activeElement) return;
       if (element.matches?.("[data-nexus-expression-text]") || element.querySelector?.("[data-nexus-expression-text]")) return;
-      element.textContent = String(value ?? "—");
+      const next = String(value ?? "—");
+      if (element.textContent !== next) element.textContent = next;
     };
     const writeInput = (card, selector, value) => {
       const element = card.querySelector(selector);

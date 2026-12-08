@@ -1,6 +1,6 @@
-## Controle da versão 1.0.0.214 — correção de seleção do Canvas
+## Controle da versão 1.0.0.215 — estabilidade do Canvas
 
-A versão 1.0.0.214 integra a PR #218. A correção reserva a borda dos membros de grupo antes da seleção e limita o estado selecionado à mudança de cor da borda. A CI aprovou 98/98 arquivos de sintaxe e 91/91 arquivos de teste; o pacote Foundry foi construído. O workflow oficial deve confirmar a publicação do ZIP e sincronizar o manifesto. A validação funcional/visual no Foundry VTT 14.360 permanece manual; o checkpoint funcional confirmado continua em 1.0.0.70 até haver evidência documentada no cliente real.
+A versão 1.0.0.215 reúne correções de flicker, seleção por ponteiro, bordas dos membros de grupos e cantos conectados. A validação automatizada e a construção do pacote foram aprovadas pelo CI. A publicação oficial depende da integração na `main`, confirmação do ZIP `nexus.zip` e execução do workflow de release. A validação funcional e visual no Foundry VTT 14.360 permanece manual; não deve ser declarada concluída apenas com CI.
 
 ## Controle da versão 1.0.0.213 (publicada)
 
