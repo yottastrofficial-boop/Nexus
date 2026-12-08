@@ -5579,7 +5579,6 @@ dialog:has(.nexus-layout-edit-form) input { color:var(--nexus-panel-text,#e7edf5
 .nexus-property-representation-image { display:inline-block; width:1.35em; height:1.35em; object-fit:contain; vertical-align:middle; }
 .nexus-property-representation > i { display:inline-block; font-size:1.15em; line-height:1; }
 .nexus-component.is-group-member,.nexus-component.is-group-member:hover { border:0 !important; border-radius:0 !important; box-shadow:none !important; background:transparent !important; }
-.nexus-component.is-group-member.is-selected { outline:1px solid var(--nexus-highlight-color,#78b7e8) !important; outline-offset:-1px; border:0 !important; }
 
 /* A superfície dos componentes não pode depender do modo de edição para desenhar a borda. */
 .nexus-sheet[data-mode="play"] .nexus-component:not(.is-group-member),
