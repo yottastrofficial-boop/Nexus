@@ -1,3 +1,14 @@
+## 1.0.0.213 — Build de teste: Canvas, grupos, seleção e temas
+
+- Integra a revisão estrutural da PR #217, com renderização compartilhada das superfícies de grupo e normalização dos wrappers legados.
+- Corrige o redimensionamento pelas bordas e cantos reais dos grupos, sem escalar seus componentes internos.
+- Diferencia seleção explícita de grupos e seleção individual de componentes; preserva a criação de subgrupos e os quadros manuais.
+- Faz o cancelamento de gestos reverter geometria e estado de histórico, evitando persistir interações incompletas.
+- Unifica a herança visual de cards e grupos com os tokens do tema, preservando overrides individuais e componentes especiais.
+- Ajusta o destaque de seleção para usar a borda real, sem recolorir o fundo ou criar contornos externos.
+
+> Build destinada à validação funcional e visual no Foundry VTT 14.360. A CI e o empacotamento precisam ser confirmados pelo workflow; a homologação manual permanece pendente.
+
 ## 1.0.0.212 — Build de teste: ficha Canvas, grupos e persistência
 
 - Integra a atualização de geometria e hierarquia dos grupos do Canvas, incluindo superfícies independentes, movimento e redimensionamento pelas oito alças.
