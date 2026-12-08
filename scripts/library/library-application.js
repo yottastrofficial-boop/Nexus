@@ -4,6 +4,7 @@ import { createLibraryThemeApplicationAdapter } from "./theme-inspector.js";
 import { createLibraryFolder, normalizeLibraryPreferences, ensureLibraryDefaultFolders, getLibraryFolderIdByPath, renameLibraryFolder, removeLibraryFolder, moveLibraryFolder, duplicateLibraryFolderTree, assignLibraryEntryFolder, createLibraryCollection, renameLibraryCollection, removeLibraryCollection, createLibraryShortcut, removeLibraryShortcut, moveLibraryShortcut, renameLibraryShortcut, moveLibraryEntryToRoot, removeLibraryResourceReferences, updateLibraryFolderAppearance, resetLibraryFolderAppearance, setLibraryFolderCollapsed } from "../core/library-preferences.js";
 import { updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryTabManager } from "./library-tab-manager.js";
+import { createLibraryNavigationController } from "./library-navigation-controller.js";
 import { renderExplorerTree, handleExplorerTreeKeydown } from "./explorer-tree-renderer.js";
 import { NEXUS_COMPONENTS } from "../core/component-types.js";
 import { createLibraryDefinition } from "../core/library-models.js";
@@ -908,72 +909,7 @@ export function createLibraryApplicationClass({
         });
       });
       const breadcrumbs = root.querySelector("[data-library-breadcrumbs]");
-      const currentLocation = () => ({
-        smartView: this._state.smartView,
-        folder: this._state.folder,
-        collectionId: this._state.collectionId
-      });
-      const getTabTitle = state => {
-        const prefs = normalizeLibraryPreferences(this._getPreferences());
-        if (state.folder) return prefs.folders.find(folder => folder.id === state.folder)?.name ?? "Pasta";
-        if (state.smartView === "favorites") return "Favoritos";
-        if (state.smartView === "recent") return "Recentes";
-        if (state.smartView === "collection") return prefs.collections.find(item => item.id === state.collectionId)?.name ?? "Conjunto";
-        if (state.smartView === "shortcut") return prefs.shortcuts.find(item => item.id === state.collectionId)?.name ?? "Atalho";
-        return "Biblioteca";
-      };
-      const updateTabTitle = () => this._tabManager.renameActive(getTabTitle(this._state));
-      const refreshBreadcrumbsAfterRename = () => renderBreadcrumbs();
-      const renderBreadcrumbs = () => {
-        if (!breadcrumbs) return;
-        breadcrumbs.replaceChildren();
-        const addCrumb = (label, location, isLast = false, title = label) => {
-          if (breadcrumbs.childElementCount) {
-            const separator = document.createElement("span");
-            separator.className = "nexus-library-breadcrumb-separator";
-            separator.textContent = "/";
-            separator.setAttribute("aria-hidden", "true");
-            breadcrumbs.append(separator);
-          }
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "nexus-library-breadcrumb";
-          const textNode = document.createElement("span");
-          textNode.textContent = label;
-          button.append(textNode);
-          button.dataset.libraryBreadcrumbType = location.folder ? "folder" : location.smartView || "library";
-          button.title = title;
-          button.disabled = isLast;
-          button.addEventListener("click", async () => {
-            this._state.smartView = location.smartView;
-            this._state.folder = location.folder;
-            this._state.collectionId = location.collectionId;
-            if (this._libraryOperation) this._libraryOperation.selected = location.folder;
-            refreshFolders(); refreshCollections(); refreshShortcuts();
-            await render();
-            this._renderLibraryOperation();
-          });
-          breadcrumbs.append(button);
-        };
-        const rootLocation = { smartView: "all", folder: "", collectionId: "" };
-        const prefs = normalizeLibraryPreferences(this._getPreferences());
-        const chain = [];
-        let folder = prefs.folders.find(item => item.id === this._state.folder);
-        const seen = new Set();
-        while (folder && !seen.has(folder.id) && chain.length < 64) {
-          seen.add(folder.id);
-          chain.unshift(folder);
-          folder = folder.parentId ? prefs.folders.find(item => item.id === folder.parentId) : null;
-        }
-        const fullPath = ["Biblioteca", ...chain.map(item => item.name)].join(" / ");
-        addCrumb("Biblioteca", rootLocation, !this._state.folder && this._state.smartView === "all", fullPath);
-        if (this._state.smartView !== "all") {
-          addCrumb(getTabTitle({ ...this._state, folder: "" }), { smartView: this._state.smartView, folder: "", collectionId: this._state.collectionId }, !this._state.folder, fullPath);
-        }
-        chain.forEach((item, index) =>
-          addCrumb(item.name, { smartView: "all", folder: item.id, collectionId: "" }, index === chain.length - 1, fullPath)
-        );
-      };
+      let navigation;
       tabStrip?.addEventListener("dragover", event => {
         const types = Array.from(event.dataTransfer?.types ?? []);
         if (!types.includes("application/x-nexus-library-tab")) return;
@@ -1198,7 +1134,7 @@ export function createLibraryApplicationClass({
         add.innerHTML = '<i class="fa-solid fa-plus" aria-hidden="true"></i>';
         add.addEventListener("click", async () => {
           this._tabManager.setActiveState(this._state);
-          const next = this._tabManager.create(this._state, getTabTitle(this._state));
+          const next = this._tabManager.create(this._state, navigation.getTabTitle(this._state));
           this._state = normalizeLibraryViewState(next.state, this._state);
           syncControlsFromState();
           refreshFolders(); refreshCollections(); refreshShortcuts();
@@ -1261,15 +1197,6 @@ export function createLibraryApplicationClass({
         });
         root.querySelectorAll("[data-library-smart-view]").forEach(button => button.classList.toggle("active", button.dataset.librarySmartView === this._state.smartView));
       };
-      const syncNavigationButtons = () => {
-        const back = root.querySelector("[data-library-history-back]");
-        const forward = root.querySelector("[data-library-history-forward]");
-        const up = root.querySelector("[data-library-history-up]");
-        if (back) back.disabled = !this._tabManager.canBack();
-        if (forward) forward.disabled = !this._tabManager.canForward();
-        const currentFolder = normalizeLibraryPreferences(this._getPreferences()).folders.find(folder => folder.id === this._state.folder);
-        if (up) up.disabled = !currentFolder;
-      };
       const updateCommandbar = () => {
         const status = root.querySelector("[data-library-commandbar-status]");
         const selectedEntries = this._explorer?.getSelectedResourceEntries?.() ?? [];
@@ -1319,10 +1246,10 @@ export function createLibraryApplicationClass({
         if (icon) icon.className = "fa-solid " + (descending ? "fa-arrow-down-z-a" : "fa-arrow-down-a-z");
       };
       const renderChrome = () => {
-        updateTabTitle();
+        navigation.updateTabTitle();
         renderTabs();
-        renderBreadcrumbs();
-        syncNavigationButtons();
+        navigation.renderBreadcrumbs();
+        navigation.syncNavigationButtons();
         syncNameSortControl();
         updateCommandbar();
       };
@@ -1331,7 +1258,7 @@ export function createLibraryApplicationClass({
       // move any supported resource into any personal or canonical folder.
       const render = async () => {
         this._tabManager.setActiveState(this._state);
-        this._tabManager.recordNavigation(currentLocation(), this._state);
+        this._tabManager.recordNavigation(navigation.currentLocation(), this._state);
         renderChrome();
         const activeTabId = this._tabManager.getActive()?.id ?? "";
         const tabChanged = activeTabId !== this._activeExplorerTabId;
@@ -1352,33 +1279,24 @@ export function createLibraryApplicationClass({
         updateCommandbar();
         return result;
       };
-      const applyHistoryLocation = async (location, state = null) => {
-        if (!location) return;
-        if (state && typeof state === "object") this._state = normalizeLibraryViewState(state, this._state);
-        else {
-          this._state.smartView = location.smartView;
-          this._state.folder = location.folder;
-          this._state.collectionId = location.collectionId;
-        }
-        this._tabManager.setActiveState(this._state);
-        syncControlsFromState();
-        refreshFolders(); refreshCollections(); refreshShortcuts();
-        await render();
-      };
-      root.querySelector("[data-library-history-back]")?.addEventListener("click", () =>
-        applyHistoryLocation(this._tabManager.back(), this._tabManager.getHistoryState()));
-      root.querySelector("[data-library-history-forward]")?.addEventListener("click", () =>
-        applyHistoryLocation(this._tabManager.forward(), this._tabManager.getHistoryState()));
-      root.querySelector("[data-library-history-up]")?.addEventListener("click", async () => {
-        const prefs = normalizeLibraryPreferences(this._getPreferences());
-        const folder = prefs.folders.find(item => item.id === this._state.folder);
-        if (!folder) return;
-        this._state.folder = folder.parentId || "";
-        this._state.smartView = "all";
-        this._state.collectionId = "";
-        refreshFolders(); refreshCollections(); refreshShortcuts();
-        await render();
+      navigation = createLibraryNavigationController({
+        root,
+        breadcrumbs,
+        getState: () => this._state,
+        setState: next => { this._state = next; },
+        getPreferences: () => this._getPreferences(),
+        tabManager: this._tabManager,
+        normalizeState: normalizeLibraryViewState,
+        getOperation: () => this._libraryOperation,
+        refreshFolders,
+        refreshCollections,
+        refreshShortcuts,
+        syncControlsFromState,
+        render,
+        renderOperation: () => this._renderLibraryOperation()
       });
+      const refreshBreadcrumbsAfterRename = () => navigation.renderBreadcrumbs();
+      navigation.bindHistoryControls();
       root.querySelector("[data-library-refresh]")?.addEventListener("click", () => render());
       tabStrip?.addEventListener("keydown", async event => {
         const focusedTab = event.target instanceof Element ? event.target.closest('[role="tab"]') : null;
