@@ -572,3 +572,76 @@ Essas fronteiras serão avaliadas antes de novas extrações. Não será criado 
 | Re-renderização e eventos repetidos | Listeners e ativação são chamados no ciclo de renderização | Testar renderizações sucessivas, fechamento e reabertura |
 | Cascata visual extensa | CSS principal com aproximadamente 10 mil linhas | Não limpar antes de mapear seletores e comparar a interface |
 
+
+
+## 10. Pacote de propriedades — integração e correção de concorrência
+
+**Estado:** implementação integrada na branch; validação automatizada própria desta branch ainda pendente.
+
+### 10.1 Arquitetura integrada
+
+Foi adaptada seletivamente a evolução de propriedades da PR #169, cuja base era o commit imediatamente posterior à tag 1.0.0.185 e cuja diferença em relação à tag era apenas a sincronização do manifesto.
+
+Foram incorporados:
+- `property-resolver.js`: extração do resolvedor contextual, reutilizando o schema, caminhos, motor de expressões e resolução de aliases existentes.
+- `actor-property-definitions.js`: composição das definições nativas e aliases por Actor, sem assumir responsabilidade pela persistência.
+- `property-read-model.js`: visão somente de leitura que combina propriedades Core, nativas, personalizadas e externas, identificando valor, origem e destino.
+- `actor-property-service.js`: fachada pública com leitura, listagem, catálogo, descrição, gravação serializada, assinatura e invalidação.
+- Registro lazy de `game.nexus.properties` no Service Registry, preservando a possibilidade de publicar uma fachada já existente.
+- Correções no registry para manter os índices por ID e caminho consistentes.
+- Resolução de aliases com distinção entre valores físicos, metadados em `nexus.customData` e valores derivados/virtuais.
+- Validação dos caminhos usados para armazenar expressões e prevenção de conflitos estruturais.
+
+A API pública passa a concentrar o contrato entre ficha, Inspector e consumidores futuros. O Read Model não persiste dados; o serviço de propriedades é a fronteira de gravação. Isso evita que cada painel implemente seu próprio caminho de leitura ou escrita.
+
+### 10.2 Valores dinâmicos e categorias
+
+A evolução também remove a dependência de um tipo primitivo fixo nas definições de propriedades e aliases. A categoria continua organizando o campo; o formato do valor é reconhecido a partir do valor efetivamente armazenado.
+
+A adaptação correspondente:
+- preserva os valores existentes, inclusive `0`, `false`, texto vazio e objetos;
+- mantém metadados de aliases separados dos valores físicos;
+- não interpreta qualquer objeto com chave `value` como um contêiner legado;
+- determina o modo do editor pelo formato observado em tempo de execução;
+- mantém o editor de atributos e recursos estruturados, sem exigir que todos os demais campos sejam tipados antecipadamente.
+
+O painel de aliases foi ajustado para usar categoria e formato observado, sem redesenhar a organização geral da ficha. Os valores antigos de `type` continuam aceitos como dados legados de entrada, mas deixam de ser o contrato ativo de definição.
+
+### 10.3 Falha de integração encontrada e corrigida
+
+Durante a revisão da integração, foi identificado um deadlock potencial no Inspector:
+
+1. O listener envolvia toda a alteração em `serializeActorPropertyWrite(actor, ...)`.
+2. A nova API pública `propertyService.write()` também serializava a gravação pelo mesmo Actor.
+3. A operação externa aguardava a operação interna, que ficava na fila atrás da própria operação externa.
+
+A correção estabelece um único proprietário da fila:
+- quando `game.nexus.properties.write` está disponível, o listener chama a operação sem envolvê-la em uma segunda fila;
+- a fila local antiga é usada somente como fallback para integrações sem a API pública;
+- fórmulas de perícias também passam pela fachada pública quando disponível;
+- a substituição de um valor que possuía fórmula remove a expressão anterior dentro da mesma operação serializada, mas somente depois de a gravação física ter sucesso.
+
+Foram adicionados testes para impedir a regressão do aninhamento e para confirmar que uma falha ao gravar o valor não apaga a fórmula anterior.
+
+### 10.4 Cobertura adicionada
+
+A integração trouxe testes específicos para:
+- resolução contextual e caminhos virtuais;
+- leitura dinâmica e preservação de valores falsy;
+- composição do Read Model e identificação de destinos;
+- definições nativas e aliases legados;
+- gravação física, customData e expressões;
+- rejeição de caminhos inseguros;
+- assinaturas, eventos duplicados e cleanup;
+- consistência dos índices do registry;
+- normalização do schema;
+- serialização e remoção segura de fórmulas anteriores.
+
+O runner do projeto descobre automaticamente os arquivos `tests/*.mjs`, portanto os novos testes entram na suíte sem uma lista paralela de execução.
+
+### 10.5 Limite de validação
+
+A PR #169, no seu HEAD `4dd732171c57e398ca3e8bdd67db43dad9bd8fba`, registrou CI aprovada (95/95 arquivos de teste, 101/101 verificações de sintaxe e build/integridade do pacote). Esse resultado pertence ao commit upstream e **não comprova** a aprovação da adaptação atual.
+
+Para o HEAD desta branch, a consulta ao GitHub não retornou execução do workflow `Validate NEXUS`; apenas um check externo permanecia enfileirado. Também não foi possível executar `node tests/run-all.mjs` localmente nesta sessão, pois o ambiente não conseguiu resolver o host do GitHub para obter a árvore do repositório. Assim, a validação própria permanece pendente e não é declarada aprovada.
+
