@@ -21,6 +21,7 @@ import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./ac
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, getGroupDescendantComponentIds, getGroupsFullyContainedInSelection, pruneEmptyGroups, validateGroupParent } from "../core/group-hierarchy.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
+import { clearGroupSurfaceInsetsForComponents, getGroupSurfaceBounds, normalizeGroupSurfaceInsets } from "../core/group-geometry.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
 import { mergeLayoutSnapshots } from "../core/layout-merge.js";
@@ -950,6 +951,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
         id: String(group.id ?? `grp-legacy-${index + 1}`),
         componentIds: Array.isArray(group.componentIds) ? group.componentIds.filter(id => typeof id === "string") : []
       }));
+    for (const group of layout.groups) {
+      const surfaceInsets = normalizeGroupSurfaceInsets(group.surfaceInsets);
+      if (Object.values(surfaceInsets).some(value => value > 0)) group.surfaceInsets = surfaceInsets;
+      else delete group.surfaceInsets;
+    }
     if (!Array.isArray(layout.links)) layout.links = layout.links && typeof layout.links === "object" ? Object.values(layout.links) : [];
     layout.links = layout.links.filter(link => link && typeof link.id === "string").map(link => ({ id: link.id, name: String(link.name ?? "Vínculo").slice(0, 48), type: String(link.type ?? "data"), sourcePath: String(link.sourcePath ?? ""), members: [...new Set((Array.isArray(link.members) ? link.members : []).filter(id => typeof id === "string"))] })).filter(link => link.members.length >= 2);
     const migrateTypographyInheritance = layout.typographyInheritanceMigrated !== true;
@@ -2263,6 +2269,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       if (!confirmed) return;
     }
     this._captureHistory();
+    clearGroupSurfaceInsetsForComponents(layout.groups ?? [], layout.components, [...valid]);
     layout.components = layout.components.filter(component => !valid.has(component.id));
     const remainingGroups = (layout.groups ?? []).map(group => ({
       ...group,
@@ -3407,11 +3414,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const members = (hierarchy.descendants.get(String(group.id)) ?? []).map(id => componentsById.get(id)).filter(Boolean);
       if (!members.length) continue;
       const minZ = Math.min(...members.map(component => Number(component.z) || 0));
-      const minX = Math.min(...members.map(component => component.x));
-      const minY = Math.min(...members.map(component => component.y));
-      const maxX = Math.max(...members.map(component => component.x + component.w));
-      const maxY = Math.max(...members.map(component => component.y + component.h));
-      Object.assign(group, { z:minZ, x:minX, y:minY, w:maxX-minX, h:maxY-minY });
+      const bounds = getGroupSurfaceBounds(group, members);
+      if (!bounds) continue;
+      Object.assign(group, { z:minZ, ...bounds });
       if (group.layoutMode && group.layoutMode !== "free") {
         group.layoutOrigin = {
           x: minX - (Number(group.padding) || 0),
