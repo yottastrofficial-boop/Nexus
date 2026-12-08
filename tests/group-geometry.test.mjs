@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { getGroupTreeSnapshot } from "../scripts/core/group-hierarchy.js";
 import {
   clearAncestorGroupSurfaceInsets,
   clearGroupAndAncestorSurfaceInsets,
@@ -77,6 +78,13 @@ assert.deepEqual(
 );
 assert.equal(membership[1].surfaceInsets, undefined);
 assert.equal(membership[0].surfaceInsets, undefined);
+
+const librarySnapshot = getGroupTreeSnapshot(
+  "library-group",
+  [{ id: "library-group", componentIds: ["library-component"], surfaceInsets: { top: 14, right: 8, bottom: 6, left: 8 } }],
+  [{ id: "library-component", x: 20, y: 20, w: 50, h: 30 }]
+);
+assert.deepEqual(librarySnapshot.surfaceInsets, { top: 14, right: 8, bottom: 6, left: 8 }, "Library group snapshots must preserve manual surface geometry");
 assert.ok(membership[2].surfaceInsets, "unrelated sibling groups retain their expansion");
 
 membership[0].surfaceInsets = { left: 10 };
