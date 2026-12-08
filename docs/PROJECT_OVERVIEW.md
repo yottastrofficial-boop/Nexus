@@ -1,6 +1,6 @@
-## Versão candidata atual — 1.0.0.213
+## Versão candidata atual — 1.0.0.214
 
-A 1.0.0.213 integra a revisão estrutural do Canvas, renderização compartilhada de grupos, correções de seleção e subgrupos, cancelamento seguro de gestos e herança visual de temas. A build foi publicada após aprovação da CI e confirmação do pacote na release. A validação funcional/visual no Foundry VTT 14.360 permanece pendente. O manifesto estável já distribui a versão 1.0.0.213.
+A 1.0.0.214 corrige a geometria da seleção no Canvas: membros de grupo reservam a borda antes da seleção, e o destaque altera somente a cor, sem modificar a caixa interna ou deslocar o conteúdo. A PR #218 foi integrada; a suíte de regressão passou com 91/91 arquivos, a validação de sintaxe passou com 98/98 arquivos e o pacote Foundry foi construído. A publicação pelo workflow oficial e a validação visual/funcional no Foundry VTT 14.360 precisam ser confirmadas separadamente.
 
 ## Candidata — 1.0.0.185
 
