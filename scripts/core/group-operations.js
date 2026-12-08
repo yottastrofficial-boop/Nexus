@@ -52,6 +52,20 @@ export function shiftGroupLayoutOrigins(groups = [], dx = 0, dy = 0) {
 }
 
 /**
+ * Persists the canonical, cycle-free parent and direct-membership relations
+ * produced by the hierarchy resolver.
+ */
+export function normalizeGroupHierarchy(groups = [], components = []) {
+  const source = Array.isArray(groups) ? groups : [];
+  const hierarchy = buildGroupHierarchy(source, components);
+  return source.map(group => ({
+    ...cloneData(group),
+    parentGroupId: hierarchy.parentById.get(String(group.id)) ?? "",
+    componentIds: [...(hierarchy.directComponents.get(String(group.id)) ?? [])]
+  }));
+}
+
+/**
  * Removes components and prunes only groups that become truly empty.
  * Groups with one direct member or only nested members remain valid.
  */
