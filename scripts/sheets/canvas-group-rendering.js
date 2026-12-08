@@ -1,5 +1,6 @@
 import { updateCanvasConnectedCorners, observeCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { buildGroupHierarchy } from "../core/group-hierarchy.js";
+import { getGroupBoundsMap } from "../core/group-geometry.js";
 
 const readDimension = (value, fallback = 0) => {
   const parsed = Number.parseFloat(value);
@@ -41,23 +42,19 @@ export function renderCanvasGroups(sheet, root) {
   }
   sheet._groupHierarchy = hierarchy;
   const elementById = new Map(components.map(element => [String(element.dataset.id), element]));
-  // Reuse the canonical depth index built by buildGroupHierarchy. Walking
-  // parent chains here for every group made deep layouts quadratic and the
-  // spread-based Math.max could exceed the argument limit on large layouts.
+  // Reuse the canonical depth index and resolve nested frames from leaves upward.
   const depthOf = id => hierarchy.depthById.get(String(id)) ?? 0;
   const maxDepth = groups.reduce((max, group) => Math.max(max, depthOf(group.id)), 0);
   const ordered = [...groups].sort((a, b) => depthOf(a.id) - depthOf(b.id));
+  const geometryComponents = components.map(element => ({ id:element.dataset.id, ...getElementRect(element), hidden:element.hidden }));
+  const boundsById = getGroupBoundsMap(groups, geometryComponents, hierarchy, { visibleOnly:true });
   const surfaces = new Map();
   for (const group of ordered) {
     const ids = hierarchy.descendants.get(String(group.id)) ?? [];
     const members = ids.map(id => elementById.get(String(id))).filter(element => element && !element.hidden);
-    if (!members.length) continue;
-    const rects = members.map(getElementRect);
-    const x = Math.min(...rects.map(rect => rect.x));
-    const y = Math.min(...rects.map(rect => rect.y));
-    const right = Math.max(...rects.map(rect => rect.x + rect.w));
-    const bottom = Math.max(...rects.map(rect => rect.y + rect.h));
-    Object.assign(group, { x, y, w: right - x, h: bottom - y });
+    const bounds = boundsById.get(String(group.id));
+    if (!members.length || !bounds) continue;
+    Object.assign(group, bounds);
     const surface = document.createElement("div");
     surface.className = "nexus-group-surface";
     surface.classList.add("is-" + (["folder","container","section"].includes(group.kind) ? group.kind : "container"));
@@ -68,19 +65,28 @@ export function renderCanvasGroups(sheet, root) {
     surface.dataset.groupDepth = String(depthOf(group.id));
     if (depthOf(group.id) > 0) surface.classList.add("is-nested");
     surface.style.setProperty("--nexus-group-outline-offset", `${(maxDepth-depthOf(group.id))*2}px`);
-    surface.setAttribute("aria-hidden", "true");
+    surface.setAttribute("role", "group");
+    surface.setAttribute("aria-label", `Grupo ${String(group.name ?? "sem nome").slice(0,48)}`);
     surface.hidden = !!group.hidden;
-    const baseZ = Math.min(...members.map(element => readDimension(element.style.zIndex, 1)));
+    const baseZ = members.reduce((min, element) => Math.min(min, readDimension(element.style.zIndex, 1)), Infinity);
     Object.assign(surface.style, {
-      left: `${x}px`, top: `${y}px`, width: `${right - x}px`, height: `${bottom - y}px`,
+      left: `${bounds.x}px`, top: `${bounds.y}px`, width: `${bounds.w}px`, height: `${bounds.h}px`,
       zIndex: String(Math.max(0, baseZ - 1))
     });
     const radius = Number(group.borderRadius ?? 8);
     const safeRadius = Number.isFinite(radius) ? Math.min(32, Math.max(0, radius)) : 8;
-    surface.style.setProperty("--nexus-group-bg", sheet._currentLayout?.cardColor ?? "#273443");
-    surface.style.setProperty("--nexus-group-border", "#52647b");
+    surface.style.setProperty("--nexus-group-bg", group.backgroundColor ?? sheet._currentLayout?.cardColor ?? "#273443");
+    surface.style.setProperty("--nexus-group-border", group.borderColor ?? "#52647b");
     surface.style.setProperty("--nexus-group-radius", `${safeRadius}px`);
     if(group.kind==="section"||group.showHeader===true){const heading=document.createElement("div");heading.className="nexus-group-heading";const title=document.createElement("span");title.textContent=String(group.title??group.name??"Grupo").slice(0,48);heading.append(title);surface.append(heading);}
+    for (const edge of ["n","ne","e","se","s","sw","w","nw"]) {
+      const handle = document.createElement("button");
+      handle.type = "button";
+      handle.className = "nexus-group-resize-handle";
+      handle.dataset.groupEdge = edge;
+      handle.setAttribute("aria-label", `Redimensionar grupo ${String(group.name ?? "")} pelo lado ${edge}`);
+      surface.append(handle);
+    }
     canvas.append(surface);
     surfaces.set(String(group.id), surface);
   }
