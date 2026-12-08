@@ -161,6 +161,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         surface.hidden = !!group.hidden;
         surface.setAttribute("role", "group");
         surface.setAttribute("aria-label", `Grupo ${String(group.name ?? "sem nome").slice(0,48)}`);
+        if (String(sheet._selectedGroupId ?? "") === String(group.id)) surface.classList.add("is-selected");
         surface.style.setProperty("--nexus-group-outline-offset", `${(maxDepth-depthOf(group.id))*2}px`);
         const baseZ = members.reduce((min, element) => Math.min(min, Number(element.style.zIndex) || 1), Infinity);
         Object.assign(surface.style, { left: `${bounds.x}px`, top: `${bounds.y}px`, width: `${bounds.w}px`, height: `${bounds.h}px`, zIndex: String(Math.max(0,baseZ-1)) });
