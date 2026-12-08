@@ -83,20 +83,20 @@ test("duplicating a complete nested group keeps it as a sibling when its parent 
     height: 800,
     rootParentMode: "preserve"
   });
-  assert.deepEqual(result.groups.map(group => group.id), ["group-1", "group-1"]);
+  assert.deepEqual(result.groups.map(group => group.id), ["group-1", "group-2"]);
   assert.equal(result.groups[0].parentGroupId, "parent");
   assert.equal(result.groups[1].parentGroupId, result.groups[0].id);
 });
 
 test("copy/paste snapshots do not retain external parent references", () => {
-  let sequence = 0;
+  let sequence = 0, groupSequence = 0;
   const snapshot = getCompleteGroupsForSelection(groups, components, ["b", "c"]);
   const pasted = cloneGroupAwareSelection({
     groups: snapshot,
     components: components.filter(item => ["b", "c"].includes(item.id)),
     selectedComponentIds: ["b", "c"],
     createComponentId: () => "paste-component-" + (++sequence),
-    createGroupId: () => "paste-group-" + sequence,
+    createGroupId: () => "paste-group-" + (++groupSequence),
     offsetX: 20,
     offsetY: 20,
     width: 800,
