@@ -164,7 +164,19 @@ export function createNexusPropertyResolver({
       const calculated = evaluateAliasExpression(actor, value, depth + 1);
       if (calculated !== null) value = calculated;
     }
-    return { value, path, alias: alias.alias };
+    return {
+      value,
+      path,
+      alias: alias.alias,
+      ...(resolvedAliasTarget ? {
+        sourcePath: resolvedAliasTarget.sourcePath,
+        virtual: resolvedAliasTarget.virtual,
+        readOnly: resolvedAliasTarget.readOnly,
+        expression: resolvedAliasTarget.expression,
+        formula: resolvedAliasTarget.formula,
+        formulaEditable: resolvedAliasTarget.formulaEditable
+      } : {})
+    };
   };
 
   return Object.freeze({ resolve });
