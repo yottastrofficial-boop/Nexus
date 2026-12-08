@@ -1,5 +1,5 @@
 import { NEXUS_LIBRARY_CATALOG } from "../../assets/library/catalog.js";
-import { NEXUS_COMPONENTS as COMPONENTS, normalizeNexusComponentDimension } from "../core/component-types.js";
+import { NEXUS_COMPONENTS as COMPONENTS, normalizeNexusComponentDimension, normalizeNexusComponentPixelDimension } from "../core/component-types.js";
 import { normalizeUniversalCard } from "../core/universal-card-model.js";
 import { createLibraryDefinition, createLibraryComponentInstance, applyLibraryLayoutOverrides } from "../core/library-models.js";
 import { readNexusLibraryCollection, writeNexusLibraryCollection } from "../core/library-store.js";
@@ -968,10 +968,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
     });
     for (const c of layout.components) {
       const d = COMPONENTS[c.type] ?? { w: 100, h: 100 };
-      // Tamanhos são normalizados em unidades de 10 px; posições continuam
-      // respeitando o snap configurável do Canvas.
-      c.w = clamp(normalizeNexusComponentDimension(Number(c.w) || d.w, d.w), 20, layout.width);
-      c.h = clamp(normalizeNexusComponentDimension(Number(c.h) || d.h, d.h), 20, layout.height);
+      // O snap controla o posicionamento; dimensões preservam pixels inteiros.
+      c.w = clamp(normalizeNexusComponentPixelDimension(Number(c.w) || d.w, d.w), 20, layout.width);
+      c.h = clamp(normalizeNexusComponentPixelDimension(Number(c.h) || d.h, d.h), 20, layout.height);
       if (!COMPONENTS[c.type]) continue;
       // Tokens antigos que apontavam para Actor.img passam a consumir a propriedade
       // própria do prototype token; a imagem personalizada continua sendo um override.
