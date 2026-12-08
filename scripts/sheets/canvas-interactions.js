@@ -751,10 +751,6 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       keyboardMoveFrame = 0;
       if (!keyboardMoveElements.length || !keyboardMovePending) return;
       keyboardMovePending = false;
-      const minX = Math.min(...keyboardMoveStarts.map(item => item.x));
-      const minY = Math.min(...keyboardMoveStarts.map(item => item.y));
-      const maxX = Math.max(...keyboardMoveStarts.map(item => item.x + item.w));
-      const maxY = Math.max(...keyboardMoveStarts.map(item => item.y + item.h));
       const movingGroups = (sheet._activeGroups ?? []).filter(group => {
         const descendants = sheet._groupHierarchy?.descendants.get(String(group.id)) ?? [];
         return descendants.length > 0 && descendants.every(id => keyboardMoveElements.some(element => String(element.dataset.id) === String(id)));
