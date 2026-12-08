@@ -220,8 +220,9 @@ export function getEffectiveGroupState(hierarchy, groupId) {
     visited.add(cursor);
     const group = hierarchy?.groupById?.get(cursor);
     if (!group) break;
-    state.hidden ||= group.hidden === true;
-    state.locked ||= group.locked === true;
+    const enabled = value => value === true || value === 1 || String(value ?? "").trim().toLowerCase() === "true";
+    state.hidden ||= enabled(group.hidden);
+    state.locked ||= enabled(group.locked);
     cursor = hierarchy?.parentById?.get(cursor) ?? "";
   }
   return state;
