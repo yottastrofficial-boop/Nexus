@@ -1,8 +1,8 @@
 # NEXUS RPG
 
-Versão 1.0.0.214 — correção da geometria de seleção e estabilidade visual dos componentes no Foundry VTT 14.360.
+Versão 1.0.0.215 — estabilidade de renderização, seleção e bordas dos grupos no Foundry VTT 14.360.
 
-**Versão do pacote:** 1.0.0.214. **Versão estável anterior:** 1.0.0.213. Esta build reserva a borda dos componentes antes da seleção e faz o destaque alterar somente sua cor, preservando o espaço interno e a geometria.
+**Versão do pacote:** 1.0.0.215. **Versão anterior:** 1.0.0.214. Esta build evita reconstruções desnecessárias do conteúdo dos cards, estabiliza a seleção por ponteiro, mantém bordas visíveis nos membros de grupos e ajusta cantos conectados.
 
 A validação automatizada, os testes de regressão e a geração do ZIP foram aprovados pelo workflow. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente e é o objetivo desta build.
 
