@@ -139,6 +139,21 @@ export function getGroupsFullyContainedInSelection(groups = [], components = [],
 }
 
 /**
+ * Returns only groups explicitly selected as groups, not every ancestor whose
+ * descendants happen to be selected as individual components.
+ */
+export function getExplicitlySelectedGroups(groups = [], hierarchy, selectedComponentIds = [], selectedGroupIds = []) {
+  const selectedComponents = new Set([...selectedComponentIds].map(String));
+  const selectedGroups = new Set([...selectedGroupIds].map(String));
+  return (groups ?? []).filter(group => {
+    const id = String(group?.id ?? "");
+    const descendants = hierarchy?.descendants?.get(id) ?? [];
+    return id !== "" && selectedGroups.has(id) && descendants.length > 0
+      && descendants.every(componentId => selectedComponents.has(String(componentId)));
+  });
+}
+
+/**
  * Removes groups that no longer contain any descendant components.
  * Groups with a single direct component or nested child groups remain valid.
  */
