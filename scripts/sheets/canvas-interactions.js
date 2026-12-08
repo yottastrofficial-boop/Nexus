@@ -30,7 +30,14 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     sheet._selectedIds ??= new Set();
     sheet._selectedGroupIds ??= new Set();
     sheet._nexusCanvasKeyboardFocus ??= false;
-    const selectionBox = root.querySelector(".nexus-marquee"), guides = root.querySelector(".nexus-guides");
+    let selectionBox = root.querySelector(".nexus-marquee");
+    if (!selectionBox) {
+      selectionBox = document.createElement("div");
+      selectionBox.className = "nexus-marquee";
+      selectionBox.hidden = true;
+    }
+    if (selectionBox.parentElement !== canvas) canvas.append(selectionBox);
+    const guides = root.querySelector(".nexus-guides");
     const layoutData = () => ({ width: Number(canvas.dataset.layoutWidth) || 800, height: Number(canvas.dataset.layoutHeight) || 800, grid: Number(canvas.dataset.gridSize) || 20, snap: canvas.dataset.snap === "true", smart: canvas.dataset.guides === "true" });
     const point = e => { const r = canvas.getBoundingClientRect(), l = layoutData(); return { x: (e.clientX-r.left)*(l.width/r.width), y: (e.clientY-r.top)*(l.height/r.height) }; };
     // Os nós dos componentes permanecem os mesmos durante esta ativação do Canvas.
@@ -518,6 +525,10 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }
       if(surface && !component){
         const group = groupsById.get(surface.dataset.groupId);
+        if (group && event.altKey) {
+          if (!beginGroupMove(group, p, event)) event.preventDefault();
+          return;
+        }
         if (group && mod) {
           const groupMembers = membersByGroupId.get(String(group.id)) ?? [];
           const nextGroupIds = new Set(sheet._selectedGroupIds ?? (sheet._selectedGroupId ? [String(sheet._selectedGroupId)] : []));
@@ -541,14 +552,22 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           return;
         }
         if (group) {
-          // A group surface is also its drag handle. A click only selects it;
-          // a pointer movement translates every descendant as one unit.
-          if (!beginGroupMove(group, p, event)) {
-            sheet._selectedGroupId = group.id;
-            sheet._selectedGroupIds = new Set([String(group.id)]);
-            setSelection(membersByGroupId.get(String(group.id))?.map(element => element.dataset.id) ?? []);
-            event.preventDefault();
-          }
+          // O fundo do grupo funciona como área de seleção; clique simples
+          // continua selecionando o grupo. Alt+arraste move sua composição.
+          sheet._selectedGroupId = null;
+          sheet._selectedGroupIds = new Set();
+          gesture = {
+            type: "marquee", start: p, additive: false,
+            original: new Set(sheet._selectedIds),
+            originalGroupId: groupSelectionBefore.id,
+            originalGroupIds: groupSelectionBefore.ids,
+            clickGroup: group
+          };
+          markGestureActive();
+          selectionBox.hidden = true;
+          Object.assign(selectionBox.style, { left: `${p.x}px`, top: `${p.y}px`, width: "0px", height: "0px" });
+          canvas.setPointerCapture(event.pointerId);
+          event.preventDefault();
           return;
         }
       }
@@ -742,7 +761,17 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if(event?.pointerId != null && canvas.hasPointerCapture?.(event.pointerId)) { try { canvas.releasePointerCapture(event.pointerId); } catch(_error) {} }
       clearInteractionCursor();
       if(!gesture){sheet._nexusInteractionActive=false;delete canvas.dataset.nexusGestureActive;return;}
-      if(gesture.type==="marquee")selectionBox.hidden=true;
+      if(gesture.type==="marquee") {
+        selectionBox.hidden = true;
+        if (!gesture.moved && gesture.clickGroup) {
+          const group = groupsById.get(String(gesture.clickGroup.id));
+          if (group) {
+            sheet._selectedGroupId = group.id;
+            sheet._selectedGroupIds = new Set([String(group.id)]);
+            setSelection((membersByGroupId.get(String(group.id)) ?? []).map(element => element.dataset.id));
+          }
+        }
+      }
       sheet._suppressComponentClickUntil = gesture.moved ? performance.now() + 260 : 0;
       const shouldSave = gesture.moved && gesture.type !== "marquee";
       const touchedIds = shouldSave && gesture.type !== "group-resize"
