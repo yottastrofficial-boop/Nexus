@@ -43,7 +43,7 @@ A vistoria é estática e apoiada por testes automatizados. Ela não equivale a 
 - Duplicação, copiar/colar e transferência pela Biblioteca precisavam aplicar o mesmo deslocamento a componentes, quadros manuais e origens dos layouts.
 - Deslocamentos independentes por componente podiam deformar a composição perto das bordas do Canvas.
 
-**Tratamento implementado:** tradução de geometria completa do grupo, coordenadas relativas à composição na Biblioteca e escolha de um único deslocamento limitado para cópias.
+**Tratamento implementado:** tradução de geometria completa do grupo, coordenadas relativas à composição na Biblioteca, escolha de um único deslocamento limitado para cópias e controle de prévias no registry de transferências. O registry agora reserva capacidade antes de aguardar adaptadores concorrentes e remove prévias abandonadas após o prazo configurado.
 
 ### Persistência e propriedades
 
@@ -88,7 +88,7 @@ Estas áreas fazem parte da arquitetura e foram consideradas na definição do e
 
 ### Automatizada
 
-A suíte do repositório validou sintaxe em 98/98 arquivos e passou em 90/90 arquivos de teste. O workflow também concluiu o empacotamento Foundry e o teste do ZIP sem erros (run 48083826675, commit de código ca8216127de8f6244ce4277bdb62d6169189a0b4). O commit posterior adicionou apenas o relatório de auditoria.
+A suíte do repositório validou sintaxe em 98/98 arquivos e passou em 90/90 arquivos de teste após a atualização do registry de transferências. O workflow também concluiu o empacotamento Foundry e o teste do ZIP sem erros (run 48084542329, commit 830a5949e207a0a2c8153d1fd1e8acc4f1f86f76).
 
 ### Manual no Foundry VTT
 
