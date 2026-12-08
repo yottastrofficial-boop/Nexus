@@ -1,3 +1,13 @@
+## 1.0.0.214 — Seleção sem alteração da geometria
+
+- Corrige a mudança de dimensão interna observada ao selecionar e desselecionar componentes membros de grupos.
+- Reserva uma borda de 1px nos membros de grupo também no estado não selecionado, mantendo-a transparente quando não há destaque.
+- Faz a seleção alterar somente a cor da borda, sem introduzir uma nova largura, outline externo ou halo.
+- Preserva bordas e preenchimentos individuais configurados nos componentes.
+- Mantém `box-sizing: border-box` e adiciona um teste de contrato para impedir regressões de geometria.
+
+> Build publicada após aprovação da suíte de regressão, validação do pacote e confirmação do ZIP `nexus.zip`. A validação visual no Foundry VTT 14.360 permanece necessária para confirmar a correspondência 1:1 entre estados e prévias.
+
 ## 1.0.0.213 — Build de teste: Canvas, grupos, seleção e temas
 
 - Integra a revisão estrutural da PR #217, com renderização compartilhada das superfícies de grupo e normalização dos wrappers legados.
