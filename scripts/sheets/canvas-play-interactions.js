@@ -5,6 +5,8 @@ export function activateCanvasPlayInteractions(sheet, html) {
   sheet._nexusPlayCleanup?.(); sheet._nexusPlayCleanup = null;
   const root = html?.[0], canvas = root?.querySelector?.(".nexus-canvas");
   if (!canvas) return;
+  // Play-mode handlers must not exist while the Canvas is being configured or edited.
+  if (sheet._mode !== "play") return;
   const modifiersOf = event => [event.shiftKey ? "shift" : null,event.ctrlKey ? "ctrl" : null,event.altKey ? "alt" : null,event.metaKey ? "meta" : null].filter(Boolean);
   const cardOf = event => { const target=event.target instanceof Element?event.target:event.target?.parentElement;const card=target?.closest?.(".nexus-component");return card&&canvas.contains(card)?card:null; };
   const isControlTarget = event => { const target=event.target instanceof Element?event.target:event.target?.parentElement;return !!target?.closest?.("input,textarea,select,button,a,[contenteditable='true']"); };
@@ -64,7 +66,7 @@ export function activateCanvasPlayInteractions(sheet, html) {
   };
   const onPointerLeave = () => { for(const id of holdTimers.keys())clearHoldTimers(id); clearBehaviorCursor(); };
   const onPointerDown=event=>{
-    if(isControlTarget(event))return;
+    if(sheet._mode!=="play"||isControlTarget(event))return;
     const card=cardOf(event);
     if(card&&event.button===0){
       clearHoldTimers(card.dataset.id);
@@ -75,6 +77,7 @@ export function activateCanvasPlayInteractions(sheet, html) {
         .flatMap(flow=>flow.triggers.filter(trigger=>trigger.event==="hold").map(trigger=>({durationMs:trigger.durationMs??600})));
       const fired=new Set();
       const timers=holdTriggers.map(trigger=>setTimeout(()=>{
+        if(sheet._mode!=="play"){clearHoldTimers(card.dataset.id);return;}
         const pending=getTriggeredActions(component,"hold",{actor:sheet.actor,modifiers:modifiersOf(event),durationMs:trigger.durationMs,skipInteractionIds:[...fired]});
         const ids=[...new Set(pending.map(action=>action.interactionId))];
         if(ids.length){sheet._runComponentAction(card.dataset.id,"hold",{modifiers:modifiersOf(event),durationMs:trigger.durationMs,skipInteractionIds:[...fired]});ids.forEach(id=>fired.add(id));}
