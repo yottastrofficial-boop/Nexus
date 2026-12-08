@@ -13,7 +13,7 @@ export function normalizeGroupPresentation(group={}) {
 const getBounds=(ids,map)=>{const items=ids.map(id=>map.get(String(id))).filter(Boolean);if(!items.length)return null;const x=Math.min(...items.map(c=>Number(c.x)||0)),y=Math.min(...items.map(c=>Number(c.y)||0));return {x,y,w:Math.max(...items.map(c=>(Number(c.x)||0)+(Number(c.w)||0)))-x,h:Math.max(...items.map(c=>(Number(c.y)||0)+(Number(c.h)||0)))-y};};
 export function applyGroupLayouts(groups=[],components=[]) {
  const nextGroups=(Array.isArray(groups)?groups:[]).map(normalizeGroupPresentation),nextComponents=(Array.isArray(components)?components:[]).map(c=>({...c}));
- const tree=buildGroupHierarchy(nextGroups,nextComponents),map=new Map(nextComponents.map(c=>[String(c.id),c]));
+ const tree=buildGroupHierarchy(nextGroups,nextComponents),map=new Map(nextComponents.map(c=>[String(c.id),c])),groupsById=new Map(nextGroups.map(g=>[String(g.id),g]));
  const depth=id=>tree.depthById.get(String(id))??0;
  for(const group of [...nextGroups].sort((a,b)=>depth(b.id)-depth(a.id))){
   if(group.layoutMode==="free")continue;
@@ -29,7 +29,7 @@ export function applyGroupLayouts(groups=[],components=[]) {
     const id=stack.pop();
     if(seen.has(id))continue;
     seen.add(id);
-    const nested=nextGroups.find(candidate=>String(candidate.id)===id);
+    const nested=groupsById.get(id);
     if(nested?.layoutOrigin&&typeof nested.layoutOrigin==="object"){
      nested.layoutOrigin={...nested.layoutOrigin,
       x:(Number(nested.layoutOrigin.x)||0)+dx,

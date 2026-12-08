@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { getMovableCanvasElements } from "../scripts/sheets/canvas-interactions.js";
+
+const interactionSource = readFileSync(new URL("../scripts/sheets/canvas-interactions.js", import.meta.url), "utf8");
 
 const element = (id, locked = false) => ({
   dataset: { id },
@@ -27,4 +30,9 @@ test("movement filtering preserves the selection when every selected element is 
     [],
     "A selection with no movable elements must not start a gesture"
   );
+});
+
+test("pointer and keyboard movement share the locked-element filter", () => {
+  assert.match(interactionSource, /const selected=getMovableCanvasElements\(elements\(\),sheet\._selectedIds\)/);
+  assert.match(interactionSource, /keyboardMoveElements = getMovableCanvasElements\(keyboardMoveAllElements, sheet\._selectedIds\)/);
 });
