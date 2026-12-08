@@ -1,4 +1,14 @@
-## 1.0.0.213 — Revisão estrutural do Canvas, temas e grupos (integrada)
+## 1.0.0.214 — Geometria estável da seleção no Canvas
+
+- Reserva a mesma borda nos membros de grupo selecionados e não selecionados.
+- Faz o destaque de seleção alterar somente a cor da borda, sem adicionar espessura, outline ou halo externo.
+- Preserva os overrides individuais de borda e fundo.
+- Adiciona teste de regressão que verifica a caixa de layout e o espaço interno do componente.
+- Critério de validação: selecionar e desselecionar não pode alterar dimensões, posição ou conteúdo; a aparência deve permanecer consistente com a prévia.
+
+**Integração:** PR #218 incorporada à `main`. **CI:** 98/98 arquivos de script e 91/91 arquivos de teste aprovados; pacote Foundry construído com sucesso. **Validação manual:** pendente no Foundry VTT 14.360, com componentes agrupados e não agrupados, temas, bordas personalizadas e alternância repetida de seleção.
+
+## 1.0.0.213 — Revisão estrutural do Canvas, temas e grupos (publicada)
 
 - Consolida a montagem das superfícies de grupo em um único renderer compartilhado entre a renderização inicial e o controlador de gestos.
 - Normaliza wrappers de grupos legados para a estrutura atual, mantendo componentes como filhos diretos do Canvas.
