@@ -1,10 +1,10 @@
 # NEXUS RPG
 
-Versão 1.0.0.211 — linha de desenvolvimento reiniciada sobre a base integral da 1.0.0.185.
+Versão 1.0.0.212 — build de teste para validação da ficha Canvas, grupos, composição e persistência no Foundry VTT 14.360.
 
-**Versão do pacote:** 1.0.0.211. **Versão do manifesto:** 1.0.0.211. Esta atualização recompõe o conteúdo da árvore da 1.0.0.185, sem incorporar as alterações posteriores, e estabelece a 1.0.0.211 como nova referência de desenvolvimento.
+**Versão do pacote:** 1.0.0.212. **Versão estável anterior:** 1.0.0.211. Esta build integra a atualização da ficha e do Canvas para uma rodada de testes funcionais no Foundry.
 
-A versão mantém a compatibilidade declarada com Foundry VTT 14, build 360. A validação automatizada não substitui a instalação e a verificação funcional/visual em uma instância real do Foundry.
+A validação automatizada do pacote foi aprovada. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente e é o objetivo desta build.
 
 **Compatibilidade-alvo:** Foundry VTT 14, build 360.
 

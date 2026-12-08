@@ -1,4 +1,9 @@
-## 1.0.0.211 — Reinício da linha de desenvolvimento
+## 1.0.0.212 — Build de teste da ficha Canvas
+
+- Integra as correções de geometria, hierarquia, composição, transferência e persistência da ficha/Canvas.
+- Prepara uma build específica para validação manual no Foundry VTT 14.360.
+- CI e empacotamento precisam passar; a validação funcional/visual continua manual e não é promovida automaticamente a checkpoint.
+
 
 - Restaura a árvore completa da 1.0.0.185 como base de trabalho.
 - Atualiza a versão do pacote e do manifesto para 1.0.0.211.

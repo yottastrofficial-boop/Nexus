@@ -1,3 +1,14 @@
+## 1.0.0.212 — Build de teste: ficha Canvas, grupos e persistência
+
+- Integra a atualização de geometria e hierarquia dos grupos do Canvas, incluindo superfícies independentes, movimento e redimensionamento pelas oito alças.
+- Inclui composição e transferência entre Biblioteca e ficha, com remapeamento das referências dos componentes e grupos.
+- Reforça a persistência serializada das propriedades do Actor e a sincronização dos dados da ficha.
+- Corrige limites do Canvas, seleção, sincronização de quadros e finalização dos gestos do ponteiro.
+- Preserva dimensões inteiras dos componentes e restringe o snap da grade ao posicionamento.
+- Acrescenta regressões automatizadas para geometria, hierarquia, composição, transferência e gravação de propriedades.
+
+> Build destinada à validação funcional e visual no Foundry VTT 14.360. O CI automatizado foi aprovado; a homologação manual ainda precisa ser realizada. Esta publicação é uma build de teste, não uma declaração de conclusão da modernização.
+
 ## 1.0.0.211 — Reinício da linha de desenvolvimento sobre a base 1.0.0.185
 
 - Restaura integralmente a árvore de arquivos da versão 1.0.0.185 como ponto de partida da nova linha.

@@ -1,6 +1,6 @@
-## Controle da versão 1.0.0.211
+## Controle da versão 1.0.0.212
 
-A versão 1.0.0.211 restaura a árvore da 1.0.0.185 e passa a ser a referência da linha de desenvolvimento. A versão do pacote e do manifesto deve permanecer alinhada. A aprovação da CI confirma apenas os contratos automatizados; a validação funcional e visual no Foundry VTT 14.360 deve ser registrada separadamente.
+A versão 1.0.0.212 é uma build de teste da ficha Canvas, grupos, composição e persistência, preparada para validação no Foundry VTT 14.360. A CI confirma apenas os contratos automatizados e a integridade do pacote; o teste funcional/visual no cliente real deve ser registrado separadamente. O checkpoint funcional confirmado permanece em 1.0.0.70 até a conclusão dessa validação.
 
 ## Controle da publicação 1.0.0.185
 
