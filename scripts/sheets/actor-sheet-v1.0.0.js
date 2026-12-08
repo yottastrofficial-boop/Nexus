@@ -950,6 +950,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
     layout.links = layout.links.filter(link => link && typeof link.id === "string").map(link => ({ id: link.id, name: String(link.name ?? "Vínculo").slice(0, 48), type: String(link.type ?? "data"), sourcePath: String(link.sourcePath ?? ""), members: [...new Set((Array.isArray(link.members) ? link.members : []).filter(id => typeof id === "string"))] })).filter(link => link.members.length >= 2);
     const migrateTypographyInheritance = layout.typographyInheritanceMigrated !== true;
     layout.components.forEach((c, index) => {
+      c.hidden = c.hidden === true || c.hidden === 1 || String(c.hidden ?? "").trim().toLowerCase() === "true";
+      c.locked = c.locked === true || c.locked === 1 || String(c.locked ?? "").trim().toLowerCase() === "true";
       c.z = Number.isFinite(Number(c.z)) ? Math.max(0, Math.trunc(Number(c.z))) : 0;
       c.stackOrder = Number.isFinite(Number(c.stackOrder)) ? Math.max(0, Math.trunc(Number(c.stackOrder))) : index;
     });
