@@ -90,6 +90,10 @@ assert.doesNotMatch(groupRendering, /nexus-group-resize-handle/,
   "the shared renderer must not inject separate group resize buttons");
 assert.match(sheet, /getExplicitlySelectedGroups\(/,
   "group creation must distinguish explicitly selected groups from individually selected descendants");
+assert.match(sheet, /explicitlySelectedGroupIds\.has\(parentId\)/,
+  "an explicitly selected child group must not be discarded merely because its unselected parent has all descendants selected.");
+assert.doesNotMatch(sheet, /parentCandidates = \[[\s\S]*?\]\.filter\(Boolean\)/,
+  "root-level selections must remain represented when determining the new group's parent.");
 assert.match(sheet, /const inheritsGlobalTheme = !shouldUseLocalTheme\(layout\)/,
   "the sheet theme selector must reflect the effective theme inheritance policy, not only whether the theme ID is retired.");
 assert.match(sheet, /selected: inheritsGlobalTheme && String\(profile\.id\) === String\(effectiveProfileId\)/,
