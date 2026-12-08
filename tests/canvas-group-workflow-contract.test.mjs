@@ -30,3 +30,9 @@ assert.match(operations, /createGroupFromSelection/);
 assert.match(operations, /getTopLevelSelectedGroups/);
 assert.match(operations, /remapGroupSelectionSnapshot/);
 console.log("Canvas group workflow contracts passed.");
+
+
+assert.ok(interactions.includes('label: "Selecionar grupo proprietário"'),
+  "A grouped component context menu must expose its owning group.");
+assert.match(interactions, /if \(component && groupId\) \{[\s\S]*?label: "Selecionar grupo proprietário"[\s\S]*?membersByGroupId\.get\(groupId\)[\s\S]*?setSelection\([\s\S]*?groupId/,
+  "Selecting the owning group must select its full descendant composition and mark that group as explicitly selected.");
