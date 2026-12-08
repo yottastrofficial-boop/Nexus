@@ -10181,3 +10181,21 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   box-shadow:none !important;
   border-color:color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 42%,var(--nexus-group-border,#52647b)) !important;
 }
+
+
+/* Membros de grupo: preservar overrides explícitos e usar a borda real na seleção. */
+.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-group-member[style*="--nexus-component-bg"] {
+  background:var(--nexus-component-bg) !important;
+}
+.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-group-member[style*="--nexus-component-border"] {
+  border:1px solid var(--nexus-component-border) !important;
+  border-radius:var(--nexus-component-radius,var(--nexus-group-radius,0px)) !important;
+}
+.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-group-member.is-selected,
+.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-group-member.is-group-inspecting {
+  border:1px solid color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 42%,var(--nexus-component-border,var(--nexus-group-border,#52647b))) !important;
+  border-radius:var(--nexus-component-radius,var(--nexus-group-radius,0px)) !important;
+  outline:none !important;
+  box-shadow:none !important;
+  background:var(--nexus-component-bg,transparent) !important;
+}
