@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createLibraryModuleRegistry } from "../scripts/core/library-module-registry.js";
 import { createEmptyLibraryPreferences } from "../scripts/core/library-preferences.js";
+import { getOrCreateWeakPromise } from "../scripts/core/library-resource-utils.js";
 
 function createHarness() {
   let preferences = createEmptyLibraryPreferences();
@@ -100,4 +101,62 @@ test("disposing a module unregisters its provider and card types", () => {
   assert.equal(harness.registry.getModule("spellcraft"), null);
   assert.equal(harness.registry.getCardType("spellcraft.spell"), null);
   assert.equal(harness.providers.size, 0);
+});
+
+
+test("duplicate card type IDs in one module are rejected without partial registration", () => {
+  const harness = createHarness();
+  assert.throws(() => harness.registry.registerModule({
+    id: "spellcraft",
+    label: "Magias",
+    provider: { list: () => ({ items: [], total: 0 }) },
+    cardTypes: [
+      { id: "spell", label: "Magia" },
+      { id: "spell", label: "Magia duplicada" }
+    ]
+  }), /Tipo de card já registrado/);
+  assert.equal(harness.registry.getModule("spellcraft"), null);
+  assert.equal(harness.registry.getCardType("spellcraft.spell"), null);
+  assert.equal(harness.providers.size, 0);
+});
+
+test("metadata cache shares in-flight builds and evicts rejected builds", async () => {
+  const cache = new WeakMap();
+  const key = {};
+  let calls = 0;
+  let resolveBuild;
+  const factory = () => {
+    calls++;
+    return new Promise(resolve => { resolveBuild = resolve; });
+  };
+  const first = getOrCreateWeakPromise(cache, key, factory);
+  const second = getOrCreateWeakPromise(cache, key, factory);
+  await Promise.resolve();
+  assert.equal(calls, 1);
+  assert.strictEqual(first, second);
+  resolveBuild(["metadata"]);
+  assert.deepEqual(await first, ["metadata"]);
+
+  const failedKey = {};
+  await assert.rejects(
+    getOrCreateWeakPromise(cache, failedKey, () => Promise.reject(new Error("build failed"))),
+    /build failed/
+  );
+  await Promise.resolve();
+  assert.equal(cache.has(failedKey), false);
+});
+
+test("invalidating a pending metadata build prevents it from replacing the new cache entry", async () => {
+  const cache = new WeakMap();
+  const key = {};
+  let resolveOld;
+  const oldBuild = getOrCreateWeakPromise(cache, key, () => new Promise(resolve => { resolveOld = resolve; }));
+  await Promise.resolve();
+  cache.delete(key);
+  const newBuild = getOrCreateWeakPromise(cache, key, async () => ["fresh"]);
+  assert.notStrictEqual(oldBuild, newBuild);
+  resolveOld(["stale"]);
+  assert.deepEqual(await oldBuild, ["stale"]);
+  assert.deepEqual(await newBuild, ["fresh"]);
+  assert.strictEqual(cache.get(key), newBuild);
 });
