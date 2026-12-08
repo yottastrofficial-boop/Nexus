@@ -28,16 +28,17 @@ export function normalizeGroupSurfaceInsets(value = {}) {
   return { top: read("top"), right: read("right"), bottom: read("bottom"), left: read("left") };
 }
 
-export function getGroupSurfaceBounds(group = {}, rectangles = []) {
+export function getGroupSurfaceBounds(group = {}, rectangles = [], layout = {}) {
   const content = getCanvasContentBounds(rectangles);
   if (!content) return null;
   const insets = normalizeGroupSurfaceInsets(group?.surfaceInsets);
-  return {
+  const requested = {
     x: content.x - insets.left,
     y: content.y - insets.top,
     w: content.w + insets.left + insets.right,
     h: content.h + insets.top + insets.bottom
   };
+  return constrainGroupSurfaceBounds(content, requested, layout);
 }
 
 export function getGroupSurfaceInsets(contentBounds, surfaceBounds) {
