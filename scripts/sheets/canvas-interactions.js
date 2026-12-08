@@ -474,6 +474,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
             canvas.style.setProperty("cursor", cursors[handle.dataset.direction] ?? "nwse-resize", "important");
             return;
           }
+          canvas.style.removeProperty("cursor");
           const target=event.target instanceof Element ? event.target.closest(".nexus-component,.nexus-group-surface") : null;
           if(lastCursorTarget && lastCursorTarget !== target) lastCursorTarget.style.removeProperty("cursor");
           lastCursorTarget = target;
@@ -584,7 +585,37 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       canvas.style.removeProperty("cursor");
     };
     listen(canvas,"pointerleave", clearInteractionCursor);
-    const finish=async(event)=>{if(event?.pointerId != null && canvas.hasPointerCapture?.(event.pointerId)) { try { canvas.releasePointerCapture(event.pointerId); } catch(_error) {} } clearInteractionCursor(); if(!gesture){sheet._nexusInteractionActive=false;delete canvas.dataset.nexusGestureActive;return;}if(gesture.type==="marquee")selectionBox.hidden=true; sheet._suppressComponentClickUntil = gesture.moved ? performance.now() + 260 : 0;const shouldSave = gesture.moved && gesture.type !== "marquee"; const touchedIds = shouldSave ? gesture.starts.map(item => item.el.dataset.id) : []; gesture=null;sheet._nexusInteractionActive=false;delete canvas.dataset.nexusGestureActive;sizeReadout.hidden=true;clearGuides();renderGroups();scheduleConnectedCorners();if(shouldSave){await saveAfterGesture(touchedIds);sheet._refreshBoundComponents?.();}};
+    const finish=async(event)=>{
+      // Flush the last queued pointer position before ending the gesture; otherwise
+      // a fast pointerup could discard the final animation-frame movement.
+      if(pointerMoveFrame){
+        cancelAnimationFrame(pointerMoveFrame);
+        pointerMoveFrame=0;
+        const latest=latestPointerMove;
+        latestPointerMove=null;
+        if(latest)processPointerMove(latest);
+      }
+      if(event?.pointerId != null && canvas.hasPointerCapture?.(event.pointerId)) {
+        try { canvas.releasePointerCapture(event.pointerId); } catch(_error) {}
+      }
+      clearInteractionCursor();
+      if(!gesture){sheet._nexusInteractionActive=false;delete canvas.dataset.nexusGestureActive;return;}
+      if(gesture.type==="marquee")selectionBox.hidden=true;
+      sheet._suppressComponentClickUntil = gesture.moved ? performance.now() + 260 : 0;
+      const shouldSave = gesture.moved && gesture.type !== "marquee";
+      // Resizing a group changes only its surface metadata, not member layer order.
+      const touchedIds = shouldSave && gesture.type !== "group-resize"
+        ? gesture.starts.map(item => item.el.dataset.id)
+        : [];
+      gesture=null;
+      sheet._nexusInteractionActive=false;
+      delete canvas.dataset.nexusGestureActive;
+      sizeReadout.hidden=true;
+      clearGuides();
+      renderGroups();
+      scheduleConnectedCorners();
+      if(shouldSave){await saveAfterGesture(touchedIds);sheet._refreshBoundComponents?.();}
+    };
     listen(canvas,"pointerup",finish);listen(canvas,"pointercancel",finish);
     const restoreCanvasKeyboardFocus = () => {
       if (!sheet._nexusCanvasKeyboardFocus) return;
