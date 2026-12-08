@@ -725,3 +725,45 @@ O workflow `Validate NEXUS` não retornou execução para o HEAD atual da branch
 
 Nenhum teste desta adaptação é declarado aprovado até que o runner seja executado. A validação real de pointer capture, foco, abertura/fechamento de janelas e persistência ainda exige o Foundry VTT 14.360.
 
+
+## 12. Hierarquia, composição e bloqueios de grupos
+
+**Estado:** correções integradas na branch; execução da suíte e homologação ainda pendentes.
+
+### 12.1 Preservação das origens dos subgrupos
+
+A composição continua processando os grupos em ordem de profundidade, dos mais internos aos mais externos. Quando um grupo-pai reposiciona um subgrupo, o deslocamento agora também é aplicado ao `layoutOrigin` do próprio subgrupo e de todos os grupos descendentes.
+
+A atualização é limitada ao ramo efetivamente deslocado. Isso mantém a origem de composição coerente com a nova posição dos componentes e evita que o conteúdo retorne à posição antiga quando o layout do grupo-pai for desativado ou alterado.
+
+A implementação reutiliza a árvore canônica de `buildGroupHierarchy`; não introduz geometria de molduras nem altera o formato persistido dos grupos.
+
+### 12.2 Bloqueios durante movimentos múltiplos
+
+Foi centralizada a seleção dos elementos que podem participar de um movimento por meio de `getMovableCanvasElements`.
+
+- O arraste por ponteiro exclui componentes bloqueados da lista de elementos movimentados.
+- O movimento por teclado usa o mesmo filtro.
+- A classe `is-locked` já representa tanto bloqueio direto quanto bloqueio herdado de grupos ancestrais.
+- Se a seleção contiver apenas elementos bloqueados, nenhum gesto de movimento é iniciado.
+- A seleção visual não é apagada por causa do filtro; apenas os elementos efetivamente movimentáveis são retirados do gesto.
+
+O comportamento de movimento de um grupo inteiro permanece conservador: se o grupo ou algum ancestral estiver bloqueado, ou se algum componente descendente estiver efetivamente bloqueado, o movimento do grupo inteiro é impedido.
+
+### 12.3 Testes adicionados
+
+- `tests/group-composition-nested-origin.test.mjs`: verifica o deslocamento das origens em subgrupos aninhados e a ausência de retorno à posição antiga após desativar o layout do pai.
+- `tests/canvas-locked-movement.test.mjs`: verifica a exclusão de elementos bloqueados, a ausência de movimento quando todos estão bloqueados e o uso do filtro tanto no arraste quanto no teclado.
+
+Os dois arquivos são descobertos automaticamente por `tests/run-all.mjs`. A validação estática do pacote também verifica a presença desses contratos.
+
+### 12.4 Limites da etapa
+
+Não foram alterados:
+- o formato de armazenamento de grupos;
+- a semântica de `parentGroupId` e `componentIds`;
+- o comportamento de superfícies visuais independentes;
+- a seleção e a organização de camadas;
+- o modelo de molduras manuais das PRs posteriores.
+
+A suíte automatizada ainda não foi executada para o novo HEAD. A consulta ao workflow para o commit desta etapa não retornou execução; portanto, os testes adicionados são cobertura planejada, não resultados aprovados.
