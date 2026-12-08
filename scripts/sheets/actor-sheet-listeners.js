@@ -1,4 +1,5 @@
 import { validateGroupParent } from "../core/group-hierarchy.js";
+import { clearGroupAndAncestorSurfaceInsets } from "../core/group-geometry.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { writeNexusLibraryCollection, updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryDefinition, createLibraryComponentInstance, planLibraryDefinitionUpdate } from "../core/library-models.js";
@@ -1227,7 +1228,9 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       }
       if (String(group.parentGroupId ?? "") === parentId) return;
       sheet._captureHistory();
+      clearGroupAndAncestorSurfaceInsets(groups, groupId);
       group.parentGroupId = parentId;
+      if (parentId) clearGroupAndAncestorSurfaceInsets(groups, parentId);
       await sheet._writeLayouts(layouts, active);
       sheet._selectedGroupId = groupId;
       sheet._selectedIds = new Set(sheet._groupHierarchy?.descendants.get(groupId) ?? []);
@@ -1237,6 +1240,9 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const input=event.currentTarget,groupId=sheet._selectedGroupId;if(!groupId)return;
       const layouts=await sheet._readLayouts(),active=sheet._activeLayoutId(),layout=layouts[active],group=layout?.groups?.find(item=>item.id===groupId);if(!group)return;
       sheet._captureHistory();const key=input.dataset.groupSetting,value=input.type==="checkbox"?input.checked:input.value;
+      if(["kind","layoutMode","gap","padding","columns","align","showHeader"].includes(key)) {
+        clearGroupAndAncestorSurfaceInsets(layout.groups ?? [], groupId);
+      }
       if(key==="name")group.name=String(value??"").trim().slice(0,48)||"Grupo";
       else if(key==="title")group.title=String(value??"").slice(0,48);
       else if(key==="kind"){group.kind=["folder","container","section"].includes(value)?value:"container";if(group.kind==="section"&&group.showHeader===undefined)group.showHeader=true;}
