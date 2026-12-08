@@ -719,16 +719,20 @@ Foram adicionados testes estáticos de regressão para:
 - cancelamento de movimento por teclado;
 - remoção de snapshots de histórico sem alterações efetivas.
 
-### 11.7 Validação pendente
+### 11.7 Validação
 
-O workflow `Validate NEXUS` não retornou execução para o HEAD atual da branch nem para a branch de validação `refactor/recovery-185-ci-validation`. O mirror foi criado apenas para testar o gatilho `push` previsto no workflow; ele contém a mesma árvore de código e um commit sem alterações de arquivos.
+O workflow `Validate NEXUS` foi executado com sucesso no commit `1c836ce25c88dcd3804ae9c42e69b7972e64b4d3`, pela branch espelho `refactor/recovery-185-ci-validation-stage12e`. O espelho aponta para o mesmo commit e a mesma árvore da branch de recuperação.
 
-Nenhum teste desta adaptação é declarado aprovado até que o runner seja executado. A validação real de pointer capture, foco, abertura/fechamento de janelas e persistência ainda exige o Foundry VTT 14.360.
+- Sintaxe: 103/103 arquivos aprovados.
+- Suíte automatizada: 104/104 arquivos de teste aprovados.
+- Os testes de ciclo de vida, propriedades, painel, Canvas, hierarquia e bloqueios foram incluídos na execução.
+
+A aprovação do CI não substitui a homologação visual e funcional no Foundry VTT 14.360, especialmente pointer capture, foco, abertura/fechamento de janelas e persistência.
 
 
 ## 12. Hierarquia, composição e bloqueios de grupos
 
-**Estado:** correções integradas na branch; execução da suíte e homologação ainda pendentes.
+**Estado:** correções integradas na branch; suíte automatizada aprovada; homologação real ainda pendente.
 
 ### 12.1 Preservação das origens dos subgrupos
 
@@ -766,4 +770,4 @@ Não foram alterados:
 - a seleção e a organização de camadas;
 - o modelo de molduras manuais das PRs posteriores.
 
-A suíte automatizada ainda não foi executada para o novo HEAD. A consulta ao workflow para o commit desta etapa não retornou execução; portanto, os testes adicionados são cobertura planejada, não resultados aprovados.
+O CI foi executado com sucesso no commit `1c836ce25c88dcd3804ae9c42e69b7972e64b4d3`, compartilhado pela branch de recuperação e pela branch espelho usada para disparar o evento `push`: 103/103 arquivos passaram na verificação de sintaxe e 104/104 arquivos de teste passaram. Isso inclui os dois testes adicionados nesta etapa. A homologação de interação real ainda depende do Foundry VTT 14.360.
