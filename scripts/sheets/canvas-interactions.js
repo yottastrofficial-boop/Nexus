@@ -136,7 +136,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       for (const g of (sheet._activeGroups ?? [])) {
         const members = (membersByGroupId.get(String(g.id)) ?? []).filter(element => !element.hidden);
         if (!members.length) continue;
-        const bounds = getGroupSurfaceBounds(g, members.map(rectOf));
+        const bounds = getGroupSurfaceBounds(g, members.map(rectOf), layoutData());
         if (!bounds) continue;
         Object.assign(g, bounds);
         const surface = groupSurfacesById.get(String(g.id));
@@ -356,7 +356,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if (group.locked || groupMembers.some(element => element.classList.contains("is-locked"))) return false;
       const starts = groupMembers.map(el => ({ el, ...rectOf(el) }));
       const contentBounds = getCanvasContentBounds(starts);
-      const groupStart = getGroupSurfaceBounds(group, starts);
+      const groupStart = getGroupSurfaceBounds(group, starts, layoutData());
       if (!contentBounds || !groupStart) return false;
       sheet._selectedGroupId = group.id;
       setSelection(groupMembers.map(element => element.dataset.id));
@@ -376,12 +376,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       setSelection(groupMembers.map(element => element.dataset.id));
       const starts = groupMembers.map(el => ({ el, ...rectOf(el) }));
       if (!starts.length) return false;
-      const bounds = {
-        x: Math.min(...starts.map(item => item.x)),
-        y: Math.min(...starts.map(item => item.y)),
-        w: Math.max(...starts.map(item => item.x + item.w)) - Math.min(...starts.map(item => item.x)),
-        h: Math.max(...starts.map(item => item.y + item.h)) - Math.min(...starts.map(item => item.y))
-      };
+      const bounds = getGroupSurfaceBounds(group, starts, layoutData());
+      if (!bounds) return false;
       gesture = { type: "group-move", start: p, starts, group, groupStart: bounds };
       canvas.setPointerCapture(event.pointerId);
       event.preventDefault();
