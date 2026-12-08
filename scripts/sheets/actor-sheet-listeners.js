@@ -1239,12 +1239,13 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       sheet._captureHistory();const key=input.dataset.groupSetting,value=input.type==="checkbox"?input.checked:input.value;
       if(key==="name")group.name=String(value??"").trim().slice(0,48)||"Grupo";
       else if(key==="title")group.title=String(value??"").slice(0,48);
-      else if(key==="kind"){group.kind=["folder","container","section"].includes(value)?value:"container";if(group.kind==="section"&&group.showHeader===undefined)group.showHeader=true;}
+      else if(key==="kind"){group.kind=["folder","container","section"].includes(value)?value:"container";if(group.kind==="section"&&group.showHeader===undefined)group.showHeader=true;if(group.kind!=="section")group.collapsed=false;}
       else if(key==="layoutMode")group.layoutMode=["free","horizontal","vertical","grid"].includes(value)?value:"free";
       else if(key==="gap"||key==="padding")group[key]=clamp(Number(value)||0,0,120);
       else if(key==="columns")group.columns=clamp(Math.trunc(Number(value)||2),1,12);
       else if(key==="align")group.align=["start","center","end"].includes(value)?value:"start";
-      else if(key==="showHeader")group.showHeader=value===true;
+      else if(key==="showHeader"){group.showHeader=value===true;if(!group.showHeader)group.collapsed=false;}
+      else if(key==="collapsed")group.collapsed=value===true&&group.kind==="section"&&group.showHeader!==false;
       else if(key==="borderRadius")group.borderRadius=clamp(Number(value)||0,0,32);
       else if(key==="backgroundColor"||key==="borderColor")group[key]=String(value);
       sheet._currentLayout=sheet._normalizeLayout(layout);layouts[active]=sheet._currentLayout;

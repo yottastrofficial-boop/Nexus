@@ -3527,7 +3527,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const groupInspector=inspector.querySelector("[data-group-inspector]");
       if(groupInspector){groupInspector.hidden=!selectedGroup;if(selectedGroup){for(const [key,value] of [["name",selectedGroup.name??"Grupo"],["backgroundColor",selectedGroup.backgroundColor??"#273443"],["borderColor",selectedGroup.borderColor??"#52647b"],["borderRadius",selectedGroup.borderRadius??8]]){const field=groupInspector.querySelector(`[data-group-setting="${key}"]`);if(field)field.value=value;}const parentSelect=groupInspector.querySelector("[data-group-parent]");if(parentSelect){const options=[["","Sem grupo superior"]];for(const candidate of groups){if(candidate.id===selectedGroup.id||!validateGroupParent(groups,selectedGroup.id,candidate.id))continue;const depth=(id)=>{let value=0,cursor=hierarchy.parentById.get(String(id))??"";while(cursor&&value<20){value++;cursor=hierarchy.parentById.get(cursor)??"";}return value;};options.push([String(candidate.id),`${"— ".repeat(depth(candidate.id))}${candidate.name??"Grupo"}`]);}parentSelect.replaceChildren(...options.map(([value,label])=>{const option=document.createElement("option");option.value=value;option.textContent=label;return option;}));parentSelect.value=String(selectedGroup.parentGroupId??"");}}}
       if(groupInspector&&selectedGroup){
-        const values={kind:selectedGroup.kind??"container",layoutMode:selectedGroup.layoutMode??"free",gap:selectedGroup.gap??8,padding:selectedGroup.padding??8,columns:selectedGroup.columns??2,align:selectedGroup.align??"start",showHeader:selectedGroup.showHeader??selectedGroup.kind==="section",title:selectedGroup.title??selectedGroup.name??"Grupo"};
+        const values={kind:selectedGroup.kind??"container",layoutMode:selectedGroup.layoutMode??"free",gap:selectedGroup.gap??8,padding:selectedGroup.padding??8,columns:selectedGroup.columns??2,align:selectedGroup.align??"start",showHeader:selectedGroup.showHeader??selectedGroup.kind==="section",collapsed:selectedGroup.collapsed===true,title:selectedGroup.title??selectedGroup.name??"Grupo"};
         for(const [key,value] of Object.entries(values)){const field=groupInspector.querySelector('[data-group-setting="'+key+'"]');if(field){if(field.type==="checkbox")field.checked=!!value;else field.value=value;}}
         const mode=values.layoutMode,kind=values.kind;
         groupInspector.querySelectorAll("[data-group-setting-field]").forEach(field=>{
@@ -3535,7 +3535,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
           field.hidden=(key==="gap"&&!["horizontal","vertical","grid"].includes(mode))
             ||(key==="columns"&&mode!=="grid")
             ||(key==="align"&&mode==="free")
-            ||(key==="padding"&&kind==="folder");
+            ||(key==="padding"&&kind==="folder")
+            ||(key==="collapsed"&&(kind!=="section"||!values.showHeader));
         });
         groupInspector.querySelector('[data-group-setting-block="section"]')?.toggleAttribute("hidden",kind!=="section");
         const memberCount=groupInspector.querySelector("[data-group-member-count]");
