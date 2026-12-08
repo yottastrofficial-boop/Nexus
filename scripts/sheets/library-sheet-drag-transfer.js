@@ -1,3 +1,5 @@
+import { shiftGroupLayoutOrigins } from "../core/group-operations.js";
+
 const MAX_TRANSFER_BYTES = 1024 * 1024;
 
 function cloneTransferData(value) {
