@@ -44,7 +44,7 @@ A existência dessas rotinas não comprova que todos os fluxos estejam corretos 
 5. **Geometria:** redimensionar um grupo não escala seus filhos automaticamente; as dimensões dos componentes permanecem em pixels inteiros, independentemente do snap de posicionamento.
 6. **Superfície única:** o grupo desenha o fundo e a borda compartilhados; membros não duplicam bordas por padrão.
 7. **Exceções explícitas:** estilos individuais configurados pelo usuário são preservados.
-8. **Hierarquia segura:** um componente pertence diretamente a no máximo um grupo; grupos não podem conter ciclos.
+8. **Hierarquia segura:** um componente pertence diretamente a no máximo um grupo; grupos não podem conter ciclos. Ocultar ou bloquear um grupo propaga o estado a todos os descendentes; estados próprios dos filhos são preservados.
 9. **Persistência segura:** alterações são salvas por operações explícitas, com histórico e sem gravações por frame.
 10. **Desempenho:** seleção e movimento não devem reconstruir a ficha inteira desnecessariamente.
 
@@ -168,6 +168,8 @@ O Inspector deve ser contextual e mostrar apenas opções relevantes.
 - Lista hierárquica de membros.
 - Reordenar, selecionar, remover do grupo e adicionar seleção.
 - A remoção do grupo não exclui o componente.
+- Ocultar um grupo oculta seus descendentes; ao reexibir o grupo, itens que tenham ocultação própria continuam ocultos.
+- Bloquear um grupo impede mover ou redimensionar seus descendentes, mesmo quando um subgrupo não está bloqueado individualmente.
 - Ações de duplicar, desagrupar e salvar na biblioteca.
 
 ### Avançado
