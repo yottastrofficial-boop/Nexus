@@ -138,8 +138,13 @@ test("normalization persists a cycle-free hierarchy and unique direct component 
 });
 
 test("direct component order can be changed without changing membership", () => {
-  const result = reorderGroupMember(groups, components, "parent", "component", "a", "down");
-  assert.deepEqual(result.find(group => group.id === "parent").componentIds, ["a"]);
+  const directGroups = [
+    { id: "parent", parentGroupId: "", componentIds: ["a", "b"] },
+    { id: "child", parentGroupId: "parent", componentIds: ["c"] }
+  ];
+  const result = reorderGroupMember(directGroups, components, "parent", "component", "a", "down");
+  assert.deepEqual(result.find(group => group.id === "parent").componentIds, ["b", "a"]);
+  assert.deepEqual(result.find(group => group.id === "child").componentIds, ["c"]);
   const componentGroups = [
     { id: "p", parentGroupId: "", componentIds: [] },
     { id: "c1", parentGroupId: "p", componentIds: ["a"] },
