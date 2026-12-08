@@ -2498,3 +2498,9 @@ assert.ok(canvasInteractions.includes("hasOpenSheetEditorPanel") && canvasIntera
 assert.ok(sheet.includes("this._nexusFloatingPortal = portal"), "A ficha deve expor a raiz flutuante para os controladores de interação");
 assert.ok(panelContext.includes("EDITOR_PANEL_KEYS") && panelContext.includes("instance?.element?.contains?.(target)"), "O contexto dos painéis deve ser resolvido pela instância proprietária");
 assert.ok(panelContextTests.includes("floating portal and panel windows"), "A fronteira entre Canvas, portal e janelas deve possuir teste de regressão");
+
+
+const pointerCancellationTests = await read("tests/canvas-pointer-cancellation.test.mjs");
+const keyboardCancellationTests = await read("tests/canvas-keyboard-cancellation.test.mjs");
+assert.ok(pointerCancellationTests.includes("pointercancel and unexpected pointer-capture loss"), "O cancelamento de gestos do ponteiro deve ter regressão dedicada");
+assert.ok(keyboardCancellationTests.includes("Canvas teardown cancels keyboard movement"), "O cancelamento de movimentos por teclado deve ter regressão dedicada");

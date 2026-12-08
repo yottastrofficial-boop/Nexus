@@ -18,7 +18,7 @@ const surfaceBranch = source.slice(surfaceStart, surfaceEnd);
 assert.match(surfaceBranch, /beginGroupMove\(group, p, event\)/,
   "Dragging an unlocked group surface must start the group-move gesture");
 
-const finishStart = source.indexOf("const finish=async(event)=>");
+const finishStart = source.indexOf("const finish = async event => {");
 const finishEnd = source.indexOf("const restoreCanvasKeyboardFocus", finishStart);
 assert.ok(finishStart >= 0 && finishEnd > finishStart, "Pointer gesture finalizer must exist");
 const finish = source.slice(finishStart, finishEnd);

@@ -3139,9 +3139,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const layouts = this.actor.getFlag("nexus", "layouts") ?? {};
     const active = this._activeLayoutId();
     this._undoStack ??= []; this._redoStack ??= [];
-    this._undoStack.push({layouts:clone(layouts),active});
+    const entry = { layouts: clone(layouts), active };
+    this._undoStack.push(entry);
     if (this._undoStack.length > 80) this._undoStack.shift();
     this._redoStack.length = 0;
+    return entry;
   }
   async _restoreHistory(stack, other) {
     if (!stack?.length) return;
