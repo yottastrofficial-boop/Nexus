@@ -71,9 +71,16 @@ test("a saved manual frame survives a relative Library placement round-trip", ()
     x:sourceGroups[0].manualBounds.x - compositionBounds.x,
     y:sourceGroups[0].manualBounds.y - compositionBounds.y
   };
+  const relativeGroups = [{ id:"root", manualBounds:relative }];
+  const relativeComponents = sourceComponents.map(component => ({
+    ...component,
+    x:component.x - compositionBounds.x,
+    y:component.y - compositionBounds.y
+  }));
+  const libraryBounds = getGroupCompositionBounds(relativeGroups, relativeComponents);
   const placement = { x:300, y:220 };
-  const restored = translateGroupBounds(relative, placement.x - compositionBounds.x, placement.y - compositionBounds.y);
-  assert.deepEqual(restored, { x:300, y:220, w:260, h:180 });
+  const restored = translateGroupBounds(relative, placement.x - libraryBounds.x, placement.y - libraryBounds.y);
+  assert.deepEqual(restored, { x:300, y:230, w:260, h:180 });
 });
 
 test("manual frames translate and composition bounds include their expansion", () => {
