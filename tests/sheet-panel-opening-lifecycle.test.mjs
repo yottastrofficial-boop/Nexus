@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 
 const source = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
 const windowSource = readFileSync(new URL("../scripts/sheets/panel-window.js", import.meta.url), "utf8");
+const listenerSource = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
 const mountStart = source.indexOf("  _mountFloatingUI(html) {");
 const closeStart = source.indexOf("  _onClose(options)", mountStart);
 assert.ok(mountStart >= 0 && closeStart > mountStart, "A montagem do portal e o teardown da ficha devem existir");
@@ -41,4 +42,10 @@ test("janelas removem listeners locais e globais no ciclo de vida", () => {
   assert.match(windowSource, /this\._enterContent\.removeEventListener\("keydown", this\._enterHandler, true\)/);
   assert.match(windowSource, /window\.removeEventListener\("keydown", this\._escapeHandler, true\)/);
   assert.match(windowSource, /this\.sheet\?\._onPanelWindowClosed\(this\.panelKey, this\)/);
+});
+
+test("group member actions remain delegated after the component inspector is reparented", () => {
+  assert.match(listenerSource, /const groupMemberPanel = currentRoot\?\.querySelector\(\x27\[data-tool-panel="component"\]\x27\)/);
+  assert.match(listenerSource, /groupMemberPanel\?\.addEventListener\("click"/);
+  assert.doesNotMatch(listenerSource, /html\.on\("click", "\[data-group-member-(?:select|remove|move)\]"/);
 });
