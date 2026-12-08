@@ -1,7 +1,7 @@
 import { findBestAlignmentMatch, getCanvasDropRect } from "../core/canvas-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { buildGroupHierarchy, getGroupsFullyContainedInSelection } from "../core/group-hierarchy.js";
-import { getGroupBoundsMap, getGroupCompositionBounds, normalizeGroupBounds, resolveGroupBounds, resizeGroupBounds, translateGroupBounds, unionGroupBounds } from "../core/group-geometry.js";
+import { getGroupBoundsMap, getGroupCompositionBounds, normalizeGroupBounds, resolveGroupBounds, resizeGroupBounds, translateGroupBounds, translateGroupGeometry, translateGroupLayoutOrigin, unionGroupBounds } from "../core/group-geometry.js";
 import { createListenerScope } from "../core/listener-scope.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
 import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
@@ -226,7 +226,12 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         if (seen.has(id)) continue;
         seen.add(id);
         const group = groupsById.get(id);
-        if (group?.manualBounds) captured.set(id, clone(group.manualBounds));
+        if (group && (group.manualBounds || group.layoutOrigin)) {
+          captured.set(id, {
+            manualBounds: group.manualBounds ? clone(group.manualBounds) : null,
+            layoutOrigin: group.layoutOrigin ? clone(group.layoutOrigin) : null
+          });
+        }
         stack.push(...(sheet._groupHierarchy?.children.get(id) ?? []));
       }
       return captured;
@@ -297,10 +302,9 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         `grp-${foundry.utils.randomID(8)}`
       ]));
       const groupCopies = (clipboard.groups ?? []).map(group => ({
-        ...clone(group),
+        ...translateGroupGeometry(clone(group), deltaX, deltaY),
         id: groupIdMap.get(String(group.id)),
         parentGroupId: groupIdMap.get(String(group.parentGroupId ?? "")) ?? "",
-        ...(group.manualBounds ? { manualBounds: translateGroupBounds(group.manualBounds, deltaX, deltaY) } : {}),
         componentIds: (group.componentIds ?? [])
           .filter(id => idMap.has(String(id)))
           .map(id => idMap.get(String(id)))
@@ -602,9 +606,13 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         mx=clamp(mx,-minX,l.width-maxR);my=clamp(my,-minY,l.height-maxB);
         for(const s of gesture.starts){s.el.style.left=`${s.x+mx}px`;s.el.style.top=`${s.y+my}px`;}
         if(gesture.type==="group-move"&&gesture.group){
-          for (const [id, originalBounds] of gesture.manualBoundsStarts ?? []) {
+          for (const [id, originalGeometry] of gesture.manualBoundsStarts ?? []) {
             const targetGroup = groupsById.get(id);
-            if (targetGroup) targetGroup.manualBounds = translateGroupBounds(originalBounds, mx, my);
+            if (!targetGroup) continue;
+            if (originalGeometry.manualBounds) targetGroup.manualBounds = translateGroupBounds(originalGeometry.manualBounds, mx, my);
+            else delete targetGroup.manualBounds;
+            if (originalGeometry.layoutOrigin) targetGroup.layoutOrigin = translateGroupLayoutOrigin(originalGeometry.layoutOrigin, mx, my);
+            else delete targetGroup.layoutOrigin;
           }
           for (const id of gesture.parentGroupIds ?? []) {
             const parent = groupsById.get(id);
