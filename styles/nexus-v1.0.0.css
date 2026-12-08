@@ -10270,3 +10270,15 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   border-style:solid !important;
   border-color:color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 58%,var(--nexus-component-border,var(--nexus-group-border,#52647b))) !important;
 }
+
+
+/* Estados herdados da hierarquia de grupos. */
+.nexus-canvas .nexus-component.is-group-hidden {
+  display: none !important;
+}
+.nexus-canvas .nexus-component.is-group-locked {
+  cursor: not-allowed;
+}
+.nexus-canvas .nexus-group-surface.is-layer-hidden {
+  display: none !important;
+}
