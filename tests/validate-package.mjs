@@ -2476,7 +2476,6 @@ assert.match(css,/nexus-library-generic-items\[data-view-mode="list"\]/,"A lista
 
 // Regressões do ciclo de renderização e do tratamento de falhas de propriedades.
 const sheetRenderLifecycle = await read("scripts/sheets/sheet-render-lifecycle.js");
-const sheetListeners = await read("scripts/sheets/actor-sheet-listeners.js");
 assert.ok(sheetRenderLifecycle.includes("beginRender()") && sheetRenderLifecycle.includes("invalidate()"), "O ciclo de renderização deve expor geração e invalidação");
 assert.ok(sheet.includes("this._renderLifecycle.beginRender()") && sheet.includes("this._renderLifecycle.invalidate()"), "A ficha deve controlar o ciclo assíncrono de renderização e fechamento");
 assert.ok(sheetListeners.includes("Canvas activation is owned by NexusActorSheet._onRender"), "A ativação do Canvas deve possuir um único responsável");
