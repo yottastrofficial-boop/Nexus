@@ -9,7 +9,7 @@ test("Canvas teardown cancels keyboard movement instead of committing it", () =>
   const cleanupEnd = source.indexOf("\n    };", cleanupStart);
   assert.ok(cleanupStart >= 0 && cleanupEnd > cleanupStart);
   const cleanup = source.slice(cleanupStart, cleanupEnd);
-  assert.match(cleanup, /cancelPointerGesture\(\);[\s\S]*?cancelKeyboardMove\(\);[\s\S]*?listenerScope\.abort\(\)/);
+  assert.match(cleanup, /cancelPointerGesture\(\);[\s\S]*?cancelKeyboardMove\(\);[\s\S]*?cancelAnimationFrame\(cornerFrame\);[\s\S]*?sizeReadout\.remove\(\);[\s\S]*?listenerScope\.abort\(\)/);
   assert.doesNotMatch(cleanup, /flushKeyboardMove/);
 });
 

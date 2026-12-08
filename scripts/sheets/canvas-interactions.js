@@ -1137,6 +1137,9 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     sheet._nexusKeyCleanup = () => {
       cancelPointerGesture();
       cancelKeyboardMove();
+      if (cornerFrame) cancelAnimationFrame(cornerFrame);
+      cornerFrame = 0;
+      sizeReadout.remove();
       listenerScope.abort();
       Hooks.off("preDeleteToken", tokenDeletionGuardId);
       clearComponentDragPreview();
