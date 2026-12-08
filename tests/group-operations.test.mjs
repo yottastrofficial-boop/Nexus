@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {
   cloneGroupAwareSelection,
   getCompleteGroupsForSelection,
-  removeComponentsFromGroupHierarchy
+  removeComponentsFromGroupHierarchy,
+  shiftGroupLayoutOrigins
 } from "../scripts/core/group-operations.js";
 
 const components = [
@@ -105,4 +106,15 @@ test("copy/paste snapshots do not retain external parent references", () => {
   });
   assert.equal(pasted.groups[0].parentGroupId, "");
   assert.equal(pasted.groups[1].parentGroupId, pasted.groups[0].id);
+});
+
+test("relative library origins can be translated to and from Canvas coordinates", () => {
+  const relative = shiftGroupLayoutOrigins(groups, -10, -20);
+  assert.deepEqual(relative.map(group => group.layoutOrigin), [
+    { x: -5, y: -10 },
+    { x: 45, y: -5 },
+    undefined
+  ]);
+  const restored = shiftGroupLayoutOrigins(relative, 10, 20);
+  assert.deepEqual(restored.map(group => group.layoutOrigin), groups.map(group => group.layoutOrigin));
 });

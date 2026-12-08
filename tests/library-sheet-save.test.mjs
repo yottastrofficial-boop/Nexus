@@ -38,9 +38,9 @@ test("salva grupos e componentes em lote sem alterar a origem da ficha", async (
     items: [{
       kind: "group",
       name: "Conjunto",
-      groupSettings: {},
+      groupSettings: { _layoutOriginRelative: true, layoutOrigin: { x: 0, y: 0 } },
       components: [{ sourceId: "a", type: "text", x: 0, y: 0, settings: { text: "A" } }],
-      groups: [{ id: "root", name: "Conjunto", parentGroupId: "", componentIds: ["a"] }]
+      groups: [{ id: "root", name: "Conjunto", parentGroupId: "", componentIds: ["a"], layoutOrigin: { x: 0, y: 0 } }]
     }]
   };
   const snapshot = structuredClone(original);
@@ -49,6 +49,8 @@ test("salva grupos e componentes em lote sem alterar a origem da ficha", async (
   assert.equal(result.saved, 1);
   assert.equal(store.collections.groups.length, 1);
   assert.equal(store.collections.groups[0].name, "Conjunto");
+  assert.equal(store.collections.groups[0].groupSettings._layoutOriginRelative, true);
+  assert.deepEqual(store.collections.groups[0].groups[0].layoutOrigin, { x: 0, y: 0 });
   assert.deepEqual(original, snapshot);
 });
 

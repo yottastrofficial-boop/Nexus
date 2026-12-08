@@ -394,6 +394,8 @@ assert.ok(groupOperationsTests.includes("duplicating a nested selection remaps e
 assert.ok(sheet.includes("removeComponentsFromGroupHierarchy") && sheet.includes("cloneGroupAwareSelection"), "A ficha deve usar operações conscientes da hierarquia ao excluir e duplicar");
 assert.ok(canvasInteractions.includes("getCompleteGroupsForSelection") && canvasInteractions.includes("cloneGroupAwareSelection"), "Copiar e colar devem preservar a composição hierárquica");
 assert.ok(groupOperations.includes("rootParentMode") && groupOperations.includes("layoutOrigin"), "As operações de grupo devem controlar vínculos externos e origens de layout");
+const sheetGroupTransfer = await read("scripts/sheets/library-sheet-drag-transfer.js");
+assert.ok(sheetGroupTransfer.includes("shiftGroupLayoutOrigins") && sheet.includes("layoutOriginsAreRelative"), "Salvar e inserir grupos na Biblioteca deve traduzir origens de layout para o espaço da composição e de volta ao Canvas");
 
 const canvasViewportSource = await read("scripts/sheets/canvas-viewport.js");
 const canvasPlayInteractions = await read("scripts/sheets/canvas-play-interactions.js");
