@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { buildGroupHierarchy, reorderGroupSubtree } from "../scripts/core/group-hierarchy.js";
+import { buildGroupHierarchy, reorderGroupSubtree, validateGroupParent } from "../scripts/core/group-hierarchy.js";
 
 const groups = [
   { id: "root", componentIds: [] },
@@ -31,5 +31,6 @@ assert.deepEqual(buildGroupHierarchy(inside, []).children.get("a"), ["a-child", 
 
 const invalid = reorderGroupSubtree(groups, hierarchy, "a", "a-child", "before");
 assert.deepEqual(invalid, groups, "a group cannot be reordered relative to one of its own descendants");
+assert.equal(validateGroupParent(groups, "a", "a-child"), false, "a parent group cannot be moved beneath one of its descendants");
 
 console.log("NEXUS group subtree ordering: tests passed.");
