@@ -1,5 +1,5 @@
 import { updateCanvasConnectedCorners, observeCanvasConnectedCorners } from "./canvas-connected-corners.js";
-import { buildGroupHierarchy } from "../core/group-hierarchy.js";
+import { buildGroupHierarchy, getEffectiveGroupState } from "../core/group-hierarchy.js";
 import { getGroupSurfaceBounds } from "../core/group-geometry.js";
 
 const readDimension = (value, fallback = 0) => {
@@ -76,7 +76,9 @@ export function renderCanvasGroups(sheet, root) {
   const resizeHandles = new Map();
   for (const group of ordered) {
     const ids = hierarchy.descendants.get(String(group.id)) ?? [];
-    const members = ids.map(id => elementById.get(String(id))).filter(element => element && !element.hidden);
+    const groupState = getEffectiveGroupState(hierarchy, group.id);
+    const members = ids.map(id => elementById.get(String(id)))
+      .filter(element => element && !element.hidden && !element.classList.contains("is-layer-hidden"));
     if (!members.length) continue;
     const rects = members.map(getElementRect);
     const bounds = getGroupSurfaceBounds(group, rects, sheet._currentLayout ?? {});
@@ -86,7 +88,8 @@ export function renderCanvasGroups(sheet, root) {
     const surface = document.createElement("div");
     surface.className = "nexus-group-surface";
     surface.classList.add("is-" + (["folder","container","section"].includes(group.kind) ? group.kind : "container"));
-    if (group.hidden) surface.classList.add("is-layer-hidden");
+    if (groupState.hidden) surface.classList.add("is-layer-hidden");
+    if (groupState.locked) surface.classList.add("is-locked");
     if (group.locked) surface.classList.add("is-locked");
     if (sheet._mode !== "appearance") surface.classList.add("is-static");
     surface.dataset.groupId = String(group.id);
@@ -96,7 +99,7 @@ export function renderCanvasGroups(sheet, root) {
     if (depthOf(group.id) > 0) surface.classList.add("is-nested");
     surface.style.setProperty("--nexus-group-outline-offset", `${(maxDepth-depthOf(group.id))*2}px`);
     surface.setAttribute("aria-hidden", "true");
-    surface.hidden = !!group.hidden;
+    surface.hidden = groupState.hidden;
     const baseZ = Math.min(...members.map(element => readDimension(element.style.zIndex, 1)));
     Object.assign(surface.style, {
       left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px`,
@@ -110,7 +113,7 @@ export function renderCanvasGroups(sheet, root) {
     if(group.kind==="section"||group.showHeader===true){const heading=document.createElement("div");heading.className="nexus-group-heading";const title=document.createElement("span");title.textContent=String(group.title??group.name??"Grupo").slice(0,48);heading.append(title);surface.append(heading);}
     canvas.append(surface);
     surfaces.set(String(group.id), surface);
-    if (sheet._mode === "appearance" && !group.hidden && !group.locked) {
+    if (sheet._mode === "appearance" && !groupState.hidden && !groupState.locked) {
       const handles = RESIZE_DIRECTIONS.map(direction => {
         const handle = document.createElement("i");
         handle.className = "nexus-group-resize-handle";
