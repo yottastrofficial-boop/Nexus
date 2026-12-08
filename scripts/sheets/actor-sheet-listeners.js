@@ -1283,6 +1283,26 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const inspector = sheet.element?.querySelector('[data-tool-panel="component"] .nexus-component-inspector');
       if (inspector && kind === "typography") sheet._syncTextToolbar(inspector, component);
     });
+    html.find("[data-group-add-selection]").on("click", () => sheet._addSelectedComponentsToGroup?.(sheet._selectedGroupId));
+    html.find("[data-group-member-select]").on("click", event => {
+      const button=event.currentTarget,kind=button.dataset.groupMemberKind,id=String(button.dataset.groupMemberId??"");
+      if(!id)return;
+      if(kind==="group"){
+        const hierarchy=buildGroupHierarchy(sheet._currentLayout?.groups??[],sheet._currentLayout?.components??[]);
+        sheet._selectedGroupId=id;sheet._selectedIds=new Set(hierarchy.descendants.get(id)??[]);
+      }else{
+        sheet._selectedGroupId=null;sheet._selectedIds=new Set([id]);sheet._componentEditorTargetId=id;
+      }
+      sheet.render({force:true});
+    });
+    html.find("[data-group-member-remove]").on("click", event => {
+      const button=event.currentTarget;
+      void sheet._removeGroupMember?.(button.dataset.groupMemberParent,button.dataset.groupMemberKind,button.dataset.groupMemberId);
+    });
+    html.find("[data-group-member-move]").on("click", event => {
+      const button=event.currentTarget;
+      void sheet._moveGroupMember?.(button.dataset.groupMemberParent,button.dataset.groupMemberKind,button.dataset.groupMemberId,button.dataset.groupMemberDirection);
+    });
     html.find("[data-group-setting-reset]").on("click", async event => {
       const groupId=sheet._selectedGroupId,key=event.currentTarget.dataset.groupSettingReset;if(!groupId||!key)return;
       const layouts=await sheet._readLayouts(),active=sheet._activeLayoutId(),layout=layouts[active],group=layout?.groups?.find(item=>item.id===groupId);if(!group)return;

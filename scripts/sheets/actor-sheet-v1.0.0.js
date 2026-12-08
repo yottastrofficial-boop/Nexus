@@ -22,7 +22,7 @@ import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, getGroupDescendantComponentIds, validateGroupParent } from "../core/group-hierarchy.js";
-import { cloneGroupAwareSelection, normalizeGroupHierarchy, removeComponentsFromGroupHierarchy, shiftGroupLayoutOrigins } from "../core/group-operations.js";
+import { cloneGroupAwareSelection, normalizeGroupHierarchy, removeComponentsFromGroupHierarchy, reorderGroupMember, shiftGroupLayoutOrigins } from "../core/group-operations.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { createNexusPropertyResolver } from "../core/property-resolver.js";
@@ -2525,6 +2525,143 @@ export class NexusActorSheet extends NexusActorSheetBase {
     return true;
   }
 
+
+  _renderGroupMemberList(container, selectedGroup, layout, hierarchy) {
+    if (!container || !selectedGroup) return;
+    container.replaceChildren();
+    const componentsById = new Map((layout?.components ?? []).map(component => [String(component.id), component]));
+    const groupId = String(selectedGroup.id);
+    const createAction = (label, className, attributes = {}, title = "") => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = className;
+      button.textContent = label;
+      if (title) { button.title = title; button.setAttribute("aria-label", title); }
+      for (const [key, value] of Object.entries(attributes)) button.dataset[key] = String(value);
+      return button;
+    };
+    const appendComponent = (componentId, parentId, depth, index, total) => {
+      const component = componentsById.get(String(componentId));
+      if (!component) return;
+      const row = document.createElement("div");
+      row.className = "nexus-group-member-row is-component";
+      row.style.setProperty("--nexus-group-member-depth", String(depth));
+      const label = String(component.customLabel || component.name || component.type || "Componente");
+      const select = createAction(label, "nexus-group-member-select", { groupMemberSelect: "true", groupMemberKind: "component", groupMemberId: componentId });
+      const type = document.createElement("small");
+      type.textContent = String(component.type ?? "");
+      row.append(select, type);
+      const controls = document.createElement("span");
+      controls.className = "nexus-group-member-controls";
+      controls.append(
+        createAction("↑", "nexus-group-member-action", { groupMemberMove: "true", groupMemberKind: "component", groupMemberId: componentId, groupMemberParent: parentId, groupMemberDirection: "up" }, "Mover para cima"),
+        createAction("↓", "nexus-group-member-action", { groupMemberMove: "true", groupMemberKind: "component", groupMemberId: componentId, groupMemberParent: parentId, groupMemberDirection: "down" }, "Mover para baixo"),
+        createAction("×", "nexus-group-member-action is-remove", { groupMemberRemove: "true", groupMemberKind: "component", groupMemberId: componentId, groupMemberParent: parentId }, "Remover do grupo")
+      );
+      controls.children[0].disabled = index <= 0;
+      controls.children[1].disabled = index >= total - 1;
+      row.append(controls);
+      container.append(row);
+    };
+    const appendGroup = (childId, parentId, depth, index, total) => {
+      const child = hierarchy.groupById.get(String(childId));
+      if (!child) return;
+      const row = document.createElement("div");
+      row.className = "nexus-group-member-row is-group";
+      row.style.setProperty("--nexus-group-member-depth", String(depth));
+      const count = hierarchy.descendants.get(String(childId))?.length ?? 0;
+      const select = createAction("▱ " + String(child.name ?? "Grupo"), "nexus-group-member-select", { groupMemberSelect: "true", groupMemberKind: "group", groupMemberId: childId });
+      const meta = document.createElement("small");
+      meta.textContent = String(count) + " itens";
+      row.append(select, meta);
+      const controls = document.createElement("span");
+      controls.className = "nexus-group-member-controls";
+      controls.append(
+        createAction("↑", "nexus-group-member-action", { groupMemberMove: "true", groupMemberKind: "group", groupMemberId: childId, groupMemberParent: parentId, groupMemberDirection: "up" }, "Mover subgrupo para cima"),
+        createAction("↓", "nexus-group-member-action", { groupMemberMove: "true", groupMemberKind: "group", groupMemberId: childId, groupMemberParent: parentId, groupMemberDirection: "down" }, "Mover subgrupo para baixo"),
+        createAction("×", "nexus-group-member-action is-remove", { groupMemberRemove: "true", groupMemberKind: "group", groupMemberId: childId, groupMemberParent: parentId }, "Remover subgrupo deste grupo")
+      );
+      controls.children[0].disabled = index <= 0;
+      controls.children[1].disabled = index >= total - 1;
+      row.append(controls);
+      container.append(row);
+      appendMembers(String(childId), depth + 1);
+    };
+    const appendMembers = (parentId, depth = 0) => {
+      const direct = hierarchy.directComponents.get(String(parentId)) ?? [];
+      direct.forEach((componentId, index) => appendComponent(componentId, parentId, depth, index, direct.length));
+      const children = hierarchy.children.get(String(parentId)) ?? [];
+      children.forEach((childId, index) => appendGroup(childId, parentId, depth, index, children.length));
+    };
+    appendMembers(groupId);
+    if (!container.childElementCount) {
+      const empty = document.createElement("small");
+      empty.className = "nexus-group-member-empty";
+      empty.textContent = "Este grupo ainda não possui membros.";
+      container.append(empty);
+    }
+  }
+
+  async _addSelectedComponentsToGroup(groupId) {
+    const id = String(groupId ?? "");
+    if (!id) return false;
+    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
+    const group = layout?.groups?.find(item => String(item.id) === id);
+    if (!group) return false;
+    const hierarchy = buildGroupHierarchy(layout.groups ?? [], layout.components ?? []);
+    const currentMembers = new Set(hierarchy.descendants.get(id) ?? []);
+    const componentIds = new Set((layout.components ?? []).map(component => String(component.id)));
+    const additions = [...(this._selectedIds ?? [])].map(String).filter(componentId => componentIds.has(componentId) && !currentMembers.has(componentId));
+    if (!additions.length) return false;
+    const moved = await this._setLayerParent(additions, id);
+    if (moved === false) return false;
+    const refreshed = await this._readLayouts(), nextLayout = refreshed[active];
+    const nextHierarchy = buildGroupHierarchy(nextLayout?.groups ?? [], nextLayout?.components ?? []);
+    this._selectedGroupId = id;
+    this._selectedIds = new Set(nextHierarchy.descendants.get(id) ?? []);
+    this.render({ force: true });
+    return true;
+  }
+
+  async _removeGroupMember(groupId, memberKind, memberId) {
+    const parentId = String(groupId ?? ""), id = String(memberId ?? "");
+    if (!parentId || !id || !["component", "group"].includes(memberKind)) return false;
+    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
+    const group = layout?.groups?.find(item => String(item.id) === parentId);
+    if (!group) return false;
+    const hierarchy = buildGroupHierarchy(layout.groups ?? [], layout.components ?? []);
+    const isMember = memberKind === "component"
+      ? hierarchy.componentOwner.get(id) === parentId
+      : hierarchy.parentById.get(id) === parentId;
+    if (!isMember) return false;
+    const destination = hierarchy.parentById.get(parentId) ?? "";
+    const moved = await this._setLayerParent([id], destination);
+    if (moved === false) return false;
+    const refreshed = await this._readLayouts(), nextLayout = refreshed[active];
+    const nextHierarchy = buildGroupHierarchy(nextLayout?.groups ?? [], nextLayout?.components ?? []);
+    this._selectedGroupId = parentId;
+    this._selectedIds = new Set(nextHierarchy.descendants.get(parentId) ?? []);
+    this.render({ force: true });
+    return true;
+  }
+
+  async _moveGroupMember(groupId, memberKind, memberId, direction) {
+    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
+    if (!layout) return false;
+    const nextGroups = reorderGroupMember(layout.groups ?? [], layout.components ?? [], groupId, memberKind, memberId, direction);
+    if (!nextGroups) return false;
+    this._captureHistory();
+    layout.groups = nextGroups;
+    this._currentLayout = this._normalizeLayout(layout);
+    layouts[active] = this._currentLayout;
+    await this._writeLayouts(layouts, active);
+    const hierarchy = buildGroupHierarchy(this._currentLayout.groups, this._currentLayout.components);
+    this._selectedGroupId = String(groupId);
+    this._selectedIds = new Set(hierarchy.descendants.get(String(groupId)) ?? []);
+    this.render({ force: true });
+    return true;
+  }
+
   async _groupSelection(html) {
     const selectedIds = new Set(this._selectedIds ?? []);
     if (selectedIds.size < 2) return;
@@ -3547,6 +3684,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
         groupInspector.querySelector('[data-group-setting-block="section"]')?.toggleAttribute("hidden",kind!=="section");
         const memberCount=groupInspector.querySelector("[data-group-member-count]");
         if(memberCount){const count=hierarchy.descendants.get(String(selectedGroup.id))?.length??0;const childCount=hierarchy.children.get(String(selectedGroup.id))?.length??0;memberCount.textContent=`${count} componentes · ${childCount} subgrupos`;}
+        const memberList=groupInspector.querySelector("[data-group-member-list]");
+        if(memberList)this._renderGroupMemberList(memberList,selectedGroup,this._currentLayout??{},hierarchy);
+        const addSelectionButton=groupInspector.querySelector("[data-group-add-selection]");
+        if(addSelectionButton){const currentMembers=new Set(hierarchy.descendants.get(String(selectedGroup.id))??[]);addSelectionButton.disabled=![...(this._selectedIds??[])].some(id=>(this._currentLayout?.components??[]).some(component=>String(component.id)===String(id))&&!currentMembers.has(String(id)));}
       }
       const tabNav=inspector.querySelector("[data-inspector-tabs]"); if(tabNav)tabNav.hidden=!!selectedGroup;
       const layoutSection=inspector.querySelector("[data-inspector-layout]"); if(layoutSection)layoutSection.hidden=!!selectedGroup;

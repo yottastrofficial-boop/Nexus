@@ -401,6 +401,8 @@ assert.ok(sheet.includes("_toggleGroupCollapsed") && sheetListeners.includes('ke
 assert.ok(groupCompositionSource.includes('collapsed:kind==="section"&&showHeader'), "Somente seções com cabeçalho podem persistir o estado recolhido");
 assert.ok(groupCompositionSource.includes("borderWidth:group.borderWidth") && canvasGroupRenderingSource.includes("group.backgroundColor") && canvasGroupRenderingSource.includes("group.borderColor"), "A aparência do grupo deve aplicar fundo, borda e espessura configurados");
 assert.ok(template.includes('value="stack"') && template.includes('data-group-setting="stackDirection"'), "A interface deve apresentar Pilha com seletor de direção");
+assert.ok(template.includes("data-group-member-list") && template.includes("data-group-add-selection"), "O Inspector deve expor conteúdo hierárquico e adição da seleção");
+assert.ok(sheet.includes("_renderGroupMemberList") && sheet.includes("_removeGroupMember") && sheet.includes("_moveGroupMember"), "O Inspector deve permitir selecionar, remover e reordenar membros sem excluí-los");
 const groupOperations = await read("scripts/core/group-operations.js");
 const groupOperationsTests = await read("tests/group-operations.test.mjs");
 assert.ok(groupOperationsTests.includes("deleting members preserves one-member groups"), "A exclusão deve preservar grupos com membros remanescentes");
