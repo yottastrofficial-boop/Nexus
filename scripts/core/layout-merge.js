@@ -40,9 +40,13 @@ const mergeIdentifiedArray = (base, desired, latest, path) => {
   const secondaryOrder = desiredReordered ? latestOrder : desiredOrder;
   const orderedIds = [...preferredOrder, ...secondaryOrder, ...baseOrder];
   const seen = new Set();
-  return orderedIds
-    .filter(id => mergedById.has(id) && !seen.has(id) && seen.add(id))
-    .map(id => mergedById.get(id));
+  const result = [];
+  for (const id of orderedIds) {
+    if (!mergedById.has(id) || seen.has(id)) continue;
+    seen.add(id);
+    result.push(mergedById.get(id));
+  }
+  return result;
 };
 
 const mergeNode = (base, desired, latest, path = "") => {
