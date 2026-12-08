@@ -1,3 +1,17 @@
+## Revisão estrutural do Canvas, temas e grupos — PR #217 (em revisão)
+
+- Consolida a montagem das superfícies de grupo em um único renderer compartilhado entre a renderização inicial e o controlador de gestos.
+- Normaliza wrappers de grupos legados para a estrutura atual, mantendo componentes como filhos diretos do Canvas.
+- Usa bordas e cantos reais para redimensionar grupos, sem botões/alças visuais; redimensionar o quadro não escala seus componentes.
+- Diferencia seleção explícita de grupos da seleção individual de cards e preserva o nível correto ao criar subgrupos.
+- Calcula os novos quadros pela geometria canônica, incluindo quadros manuais de subgrupos.
+- Faz pointercancel reverter a geometria e o estado de histórico da interação interrompida.
+- Faz cards e superfícies de grupo herdarem as categorias visuais do tema; exceções explícitas por card e componentes especiais são preservadas.
+- Mantém o destaque de seleção na borda real, sem recolorir o fundo ou criar contorno externo.
+- Arrastar cards para fora da ficha, para chat/Biblioteca, permanece uma ideia futura; não faz parte desta revisão.
+
+**Validação automatizada:** CI e empacotamento do pacote Foundry aprovados no HEAD validado. **Validação manual:** ainda necessária no Foundry VTT 14.360, especialmente para resize, subgrupos, cancelamento de gestos e alternância de temas.
+
 ## 1.0.0.212 — Build de teste da ficha Canvas
 
 - Integra as correções de geometria, hierarquia, composição, transferência e persistência da ficha/Canvas.
