@@ -10,7 +10,7 @@
 - Mantém o destaque de seleção na borda real, sem recolorir o fundo ou criar contorno externo.
 - Arrastar cards para fora da ficha, para chat/Biblioteca, permanece uma ideia futura; não faz parte desta revisão.
 
-**Integração:** PR #217 incorporada à `main`. **Validação automatizada:** em execução para a versão 1.0.0.213. **Validação manual:** necessária no Foundry VTT 14.360, especialmente para resize, subgrupos, cancelamento de gestos e alternância de temas.
+**Integração:** PR #217 incorporada à `main`. **Publicação:** versão 1.0.0.213 publicada com ZIP confirmado e manifesto sincronizado. **Validação manual:** necessária no Foundry VTT 14.360, especialmente para resize, subgrupos, cancelamento de gestos e alternância de temas.
 
 ## 1.0.0.212 — Build anterior de teste da ficha Canvas
 
