@@ -41,8 +41,8 @@ test("only visible section headers can persist a collapsed state", () => {
 
 test("Canvas interactions reuse the canonical group renderer instead of maintaining a competing renderer", async () => {
   const source = await readFile(new URL("../scripts/sheets/canvas-interactions.js", import.meta.url), "utf8");
-  assert.match(source, /import \\{ renderCanvasGroups \\} from "\\.\\/canvas-group-rendering\\.js"/);
-  assert.match(source, /const renderGroups = \\(\\) => \\{\\s*const state = renderCanvasGroups\\(sheet, root\\)/);
-  assert.doesNotMatch(source, /const surface = document\\.createElement\\("div"\\)/,
+  assert.ok(source.includes('import { renderCanvasGroups } from "./canvas-group-rendering.js"'));
+  assert.ok(source.includes("const renderGroups = () => {\\n      const state = renderCanvasGroups(sheet, root);"));
+  assert.equal(source.includes('const surface = document.createElement("div")'), false,
     "Canvas interactions must not create a second implementation of group surfaces");
 });
