@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const styles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
-const rules = [...styles.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
+const uncommentedStyles = styles.replace(/\/\*[\s\S]*?\*\//g, "");
+const rules = [...uncommentedStyles.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
 
 function lastRule(selector) {
   const matches = rules.filter(match => match[1].split(",").some(part => part.trim() === selector));
