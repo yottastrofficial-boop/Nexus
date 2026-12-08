@@ -153,6 +153,52 @@ export function getGroupDescendantComponentIds(groupId, hierarchy) {
   return [...(hierarchy?.descendants?.get(String(groupId)) ?? [])];
 }
 
+export function getEffectiveGroupState(hierarchy, groupId) {
+  const state = { hidden: false, locked: false, groupId: String(groupId ?? "") };
+  let cursor = state.groupId;
+  const visited = new Set();
+  const enabled = value => value === true || value === 1 || String(value ?? "").trim().toLowerCase() === "true";
+  while (cursor && !visited.has(cursor)) {
+    visited.add(cursor);
+    const group = hierarchy?.groupById?.get(cursor);
+    if (!group) break;
+    state.hidden ||= enabled(group.hidden);
+    state.locked ||= enabled(group.locked);
+    cursor = hierarchy.parentById.get(cursor) ?? "";
+  }
+  return state;
+}
+
+export function getGroupSubtreeIds(groupId, hierarchy) {
+  const rootId = String(groupId ?? "");
+  if (!rootId || !hierarchy?.groupById?.has(rootId)) return [];
+  const ids = [], seen = new Set(), stack = [rootId];
+  while (stack.length) {
+    const id = stack.pop();
+    if (seen.has(id)) continue;
+    seen.add(id);
+    ids.push(id);
+    for (const childId of hierarchy.children.get(id) ?? []) stack.push(childId);
+  }
+  return ids;
+}
+
+export function reorderGroupSubtree(groups = [], hierarchy, sourceGroupId, targetGroupId, placement = "before") {
+  const sourceId = String(sourceGroupId ?? ""), targetId = String(targetGroupId ?? "");
+  if (!sourceId || !targetId || sourceId === targetId || !hierarchy?.groupById?.has(sourceId) || !hierarchy.groupById.has(targetId)) return groups;
+  const sourceIds = new Set(getGroupSubtreeIds(sourceId, hierarchy));
+  if (sourceIds.has(targetId)) return groups;
+  const targetIds = new Set(getGroupSubtreeIds(targetId, hierarchy));
+  const sourceBlock = (groups ?? []).filter(group => sourceIds.has(String(group?.id ?? "")));
+  const remaining = (groups ?? []).filter(group => !sourceIds.has(String(group?.id ?? "")));
+  const targetIndexes = remaining.map((group, index) => targetIds.has(String(group?.id ?? "")) ? index : -1).filter(index => index >= 0);
+  if (!sourceBlock.length || !targetIndexes.length) return groups;
+  const firstTargetIndex = targetIndexes.reduce((minimum, index) => Math.min(minimum, index), Infinity);
+  const lastTargetIndex = targetIndexes.reduce((maximum, index) => Math.max(maximum, index), -Infinity);
+  const insertAt = placement === "before" ? firstTargetIndex : lastTargetIndex + 1;
+  return remaining.slice(0, insertAt).concat(sourceBlock, remaining.slice(insertAt));
+}
+
 export function validateGroupParent(groups = [], groupId, parentGroupId = "") {
   const id = String(groupId ?? ""), parent = String(parentGroupId ?? "");
   if (!id || id === parent) return false;
