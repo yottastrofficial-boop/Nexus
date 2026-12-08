@@ -1,10 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { buildGroupHierarchy } from "../scripts/core/group-hierarchy.js";
 import {
   cloneGroupAwareSelection,
   getCompleteGroupsForSelection,
   normalizeGroupHierarchy,
   removeComponentsFromGroupHierarchy,
+  reorderGroupMember,
   shiftGroupLayoutOrigins
 } from "../scripts/core/group-operations.js";
 
@@ -133,4 +135,18 @@ test("normalization persists a cycle-free hierarchy and unique direct component 
   assert.deepEqual(normalized[0].componentIds, ["a", "b"]);
   assert.deepEqual(normalized[1].componentIds, []);
   assert.deepEqual(normalized[2].componentIds, ["c"]);
+});
+
+test("direct component order can be changed without changing membership", () => {
+  const result = reorderGroupMember(groups, components, "parent", "component", "a", "down");
+  assert.deepEqual(result.find(group => group.id === "parent").componentIds, ["a"]);
+  const componentGroups = [
+    { id: "p", parentGroupId: "", componentIds: [] },
+    { id: "c1", parentGroupId: "p", componentIds: ["a"] },
+    { id: "c2", parentGroupId: "p", componentIds: ["b"] }
+  ];
+  const reordered = reorderGroupMember(componentGroups, components, "p", "group", "c2", "up");
+  const rebuilt = buildGroupHierarchy(reordered, components);
+  assert.deepEqual(rebuilt.children.get("p"), ["c2", "c1"]);
+  assert.deepEqual(reordered.filter(group => group.parentGroupId === "p").map(group => group.order), [1, 0]);
 });

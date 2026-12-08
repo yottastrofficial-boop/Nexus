@@ -34,6 +34,42 @@ export function getCompleteGroupsForSelection(groups = [], components = [], sele
   });
 }
 
+/**
+ * Reorders one direct component or one child group without changing membership.
+ * Child-group order is stored explicitly; legacy groups continue using array order.
+ */
+export function reorderGroupMember(groups = [], components = [], parentGroupId, memberKind, memberId, direction) {
+  const nextGroups = cloneData(Array.isArray(groups) ? groups : []);
+  const parentId = String(parentGroupId ?? "");
+  const targetId = String(memberId ?? "");
+  const delta = direction === "up" ? -1 : direction === "down" ? 1 : 0;
+  if (!parentId || !targetId || !delta) return null;
+  const hierarchy = buildGroupHierarchy(nextGroups, components);
+  if (memberKind === "component") {
+    if (hierarchy.componentOwner.get(targetId) !== parentId) return null;
+    const parent = nextGroups.find(group => String(group.id) === parentId);
+    const ids = [...(hierarchy.directComponents.get(parentId) ?? [])];
+    const index = ids.indexOf(targetId), nextIndex = index + delta;
+    if (index < 0 || nextIndex < 0 || nextIndex >= ids.length) return null;
+    [ids[index], ids[nextIndex]] = [ids[nextIndex], ids[index]];
+    parent.componentIds = ids;
+    return nextGroups;
+  }
+  if (memberKind === "group") {
+    if (hierarchy.parentById.get(targetId) !== parentId) return null;
+    const siblings = [...(hierarchy.children.get(parentId) ?? [])];
+    const index = siblings.indexOf(targetId), nextIndex = index + delta;
+    if (index < 0 || nextIndex < 0 || nextIndex >= siblings.length) return null;
+    [siblings[index], siblings[nextIndex]] = [siblings[nextIndex], siblings[index]];
+    siblings.forEach((id, order) => {
+      const group = nextGroups.find(item => String(item.id) === id);
+      if (group) group.order = order;
+    });
+    return nextGroups;
+  }
+  return null;
+}
+
 /** Translates persisted layout origins while preserving all other group settings. */
 export function shiftGroupLayoutOrigins(groups = [], dx = 0, dy = 0) {
   const offsetX = Number(dx) || 0;

@@ -53,6 +53,12 @@ export function buildGroupHierarchy(groups = [], components = []) {
     const parentId = parentById.get(id);
     if (parentId) children.get(parentId)?.push(id);
   }
+  const sourceOrder = new Map(validGroups.map((group, index) => [String(group.id), index]));
+  const orderValue = id => {
+    const configured = Number(groupById.get(String(id))?.order);
+    return Number.isFinite(configured) ? configured : (sourceOrder.get(String(id)) ?? 0);
+  };
+  for (const childIds of children.values()) childIds.sort((a, b) => orderValue(a) - orderValue(b));
 
   const roots = validGroups.filter(group => !parentById.get(String(group.id))).map(group => String(group.id));
   const postorder = [];
