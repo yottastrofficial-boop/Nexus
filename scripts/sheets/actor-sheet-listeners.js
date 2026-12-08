@@ -1284,26 +1284,34 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       if (inspector && kind === "typography") sheet._syncTextToolbar(inspector, component);
     });
     html.find("[data-group-add-selection]").on("click", () => sheet._addSelectedComponentsToGroup?.(sheet._selectedGroupId));
-    html.on("click", "[data-group-member-select]", event => {
-      const button=event.currentTarget,kind=button.dataset.groupMemberKind,id=String(button.dataset.groupMemberId??"");
-      if(!id)return;
-      if(kind==="group"){
-        const hierarchy=buildGroupHierarchy(sheet._currentLayout?.groups??[],sheet._currentLayout?.components??[]);
-        sheet._selectedGroupId=id;sheet._selectedIds=new Set(hierarchy.descendants.get(id)??[]);
-      }else{
-        sheet._selectedGroupId=null;sheet._selectedIds=new Set([id]);sheet._componentEditorTargetId=id;
+    // The component inspector is reparented into an ApplicationV2 window.
+    // Delegate on the panel itself so member actions keep working after detachment.
+    const groupMemberPanel = currentRoot?.querySelector('[data-tool-panel="component"]');
+    groupMemberPanel?.addEventListener("click", event => {
+      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+      const button = target?.closest?.("[data-group-member-select], [data-group-member-remove], [data-group-member-move]");
+      if (!button || !groupMemberPanel.contains(button)) return;
+      if (button.matches("[data-group-member-select]")) {
+        const kind = button.dataset.groupMemberKind;
+        const id = String(button.dataset.groupMemberId ?? "");
+        if (!id) return;
+        if (kind === "group") {
+          const hierarchy = buildGroupHierarchy(sheet._currentLayout?.groups ?? [], sheet._currentLayout?.components ?? []);
+          sheet._selectedGroupId = id;
+          sheet._selectedIds = new Set(hierarchy.descendants.get(id) ?? []);
+        } else {
+          sheet._selectedGroupId = null;
+          sheet._selectedIds = new Set([id]);
+          sheet._componentEditorTargetId = id;
+        }
+        sheet.render({ force: true });
+      } else if (button.matches("[data-group-member-remove]")) {
+        void sheet._removeGroupMember?.(button.dataset.groupMemberParent, button.dataset.groupMemberKind, button.dataset.groupMemberId);
+      } else if (button.matches("[data-group-member-move]")) {
+        void sheet._moveGroupMember?.(button.dataset.groupMemberParent, button.dataset.groupMemberKind, button.dataset.groupMemberId, button.dataset.groupMemberDirection);
       }
-      sheet.render({force:true});
     });
-    html.on("click", "[data-group-member-remove]", event => {
-      const button=event.currentTarget;
-      void sheet._removeGroupMember?.(button.dataset.groupMemberParent,button.dataset.groupMemberKind,button.dataset.groupMemberId);
-    });
-    html.on("click", "[data-group-member-move]", event => {
-      const button=event.currentTarget;
-      void sheet._moveGroupMember?.(button.dataset.groupMemberParent,button.dataset.groupMemberKind,button.dataset.groupMemberId,button.dataset.groupMemberDirection);
-    });
-    html.find("[data-group-setting-reset]").on("click", async event => {
+        html.find("[data-group-setting-reset]").on("click", async event => {
       const groupId=sheet._selectedGroupId,key=event.currentTarget.dataset.groupSettingReset;if(!groupId||!key)return;
       const layouts=await sheet._readLayouts(),active=sheet._activeLayoutId(),layout=layouts[active],group=layout?.groups?.find(item=>item.id===groupId);if(!group)return;
       sheet._captureHistory();delete group[key];sheet._currentLayout=sheet._normalizeLayout(layout);layouts[active]=sheet._currentLayout;
