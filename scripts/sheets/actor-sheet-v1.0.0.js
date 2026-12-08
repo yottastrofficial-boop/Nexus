@@ -20,7 +20,7 @@ import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, getGroupDescendantComponentIds, getGroupsFullyContainedInSelection, pruneEmptyGroups, validateGroupParent } from "../core/group-hierarchy.js";
-import { getGroupBoundsMap, getGroupCompositionBounds, normalizeGroupBounds, translateGroupBounds } from "../core/group-geometry.js";
+import { getGroupBoundsMap, getGroupCompositionBounds, getGroupCopyOffset, normalizeGroupBounds, translateGroupBounds, translateGroupGeometry } from "../core/group-geometry.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
@@ -2296,28 +2296,31 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._captureHistory();
     const sources = layout.components.filter(c => valid.has(c.id));
     layout.groups ??= [];
-    const idMap = new Map(sources.map(source => [source.id, `cmp-${foundry.utils.randomID(8)}`]));
-    const copies = sources.map(source => ({ ...clone(source), id: idMap.get(source.id), x: clamp(source.x + layout.gridSize, 0, layout.width - source.w), y: clamp(source.y + layout.gridSize, 0, layout.height - source.h), z: Number(source.z) || 0, stackOrder: Math.max(-1, ...layout.components.map(c => Number(c.stackOrder) || 0)) + 1 + sources.indexOf(source) }));
-    const copyDeltasX = new Set(copies.map((copy, index) => copy.x - sources[index].x));
-    const copyDeltasY = new Set(copies.map((copy, index) => copy.y - sources[index].y));
-    const uniformCopyDelta = copyDeltasX.size === 1 && copyDeltasY.size === 1
-      ? { x:[...copyDeltasX][0], y:[...copyDeltasY][0] }
-      : null;
     const sourceGroups = getGroupsFullyContainedInSelection(
       layout.groups ?? [],
       layout.components,
       sources.map(source => source.id)
     );
+    const sourceBounds = getGroupCompositionBounds(sourceGroups, sources);
+    const copyOffset = getGroupCopyOffset(sourceBounds, { width:layout.width, height:layout.height }, layout.gridSize || 20);
+    const idMap = new Map(sources.map(source => [source.id, `cmp-${foundry.utils.randomID(8)}`]));
+    const copies = sources.map((source, index) => ({
+      ...clone(source),
+      id: idMap.get(source.id),
+      x: source.x + copyOffset.x,
+      y: source.y + copyOffset.y,
+      z: Number(source.z) || 0,
+      stackOrder: Math.max(-1, ...layout.components.map(c => Number(c.stackOrder) || 0)) + 1 + index
+    }));
     const groupIdMap = new Map(sourceGroups.map(group => [
       String(group.id),
       `grp-${foundry.utils.randomID(8)}`
     ]));
     const duplicatedGroups = sourceGroups.map(group => ({
-      ...clone(group),
+      ...translateGroupGeometry(clone(group), copyOffset.x, copyOffset.y),
       id: groupIdMap.get(String(group.id)),
       parentGroupId: groupIdMap.get(String(group.parentGroupId ?? "")) ?? "",
       name: `${group.name ?? "Grupo"} (cópia)`,
-      ...(group.manualBounds && uniformCopyDelta ? { manualBounds: translateGroupBounds(group.manualBounds, uniformCopyDelta.x, uniformCopyDelta.y) } : {}),
       componentIds: (group.componentIds ?? [])
         .filter(id => idMap.has(String(id)))
         .map(id => idMap.get(String(id)))
@@ -2685,15 +2688,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (!compositionBounds) return false;
     const left = compositionBounds.x, top = compositionBounds.y;
     const savedGroups = subtree.map(item => {
-      const copy = clone(item);
+      const copy = translateGroupGeometry(clone(item), -left, -top);
       const isRoot = String(item.id) === groupId;
       copy.parentGroupId = isRoot ? "" : String(item.parentGroupId ?? "");
       if (isRoot) copy.name = name;
-      if (copy.manualBounds) copy.manualBounds = {
-        ...copy.manualBounds,
-        x: Number(copy.manualBounds.x) - left,
-        y: Number(copy.manualBounds.y) - top
-      };
       for (const key of ["x","y","w","h","z","stackOrder"]) delete copy[key];
       return copy;
     });
@@ -2701,12 +2699,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const { id, definition, ...data } = clone(item);
       return { ...data, sourceId:id, x:item.x-left, y:item.y-top };
     });
-    const rootSettings = clone(group);
-    if (rootSettings.manualBounds) rootSettings.manualBounds = {
-      ...rootSettings.manualBounds,
-      x: Number(rootSettings.manualBounds.x) - left,
-      y: Number(rootSettings.manualBounds.y) - top
-    };
+    const rootSettings = translateGroupGeometry(clone(group), -left, -top);
     for (const key of ["id","name","parentGroupId","componentIds","x","y","w","h","z","stackOrder"]) delete rootSettings[key];
     const saved = clone(readNexusLibraryCollection(game.user, "groups").entries);
     saved.push({ id:`libgrp-${foundry.utils.randomID(8)}`, name, groupSettings:rootSettings, components:savedComponents, groups:savedGroups });
@@ -3167,16 +3160,15 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
     layout.groups ??= [];
     for (const source of sourceGroups) {
-      const copy = remapReferences(clone(source));
+      const copy = translateGroupGeometry(
+        remapReferences(clone(source)),
+        origin.x - compositionBounds.x,
+        origin.y - compositionBounds.y
+      );
       const oldId = String(source.id);
       copy.id = groupIds.get(oldId);
       copy.parentGroupId = source.parentGroupId ? groupIds.get(String(source.parentGroupId)) ?? "" : "";
       copy.componentIds = (source.componentIds ?? []).map(id => componentIds.get(String(id))).filter(Boolean);
-      if (copy.manualBounds) copy.manualBounds = translateGroupBounds(
-        copy.manualBounds,
-        origin.x - compositionBounds.x,
-        origin.y - compositionBounds.y
-      );
       const isRoot = oldId === String(sourceGroups.find(group => !group.parentGroupId)?.id);
       if (isRoot) {
         copy.name = String(overrides.name ?? composition.name ?? copy.name ?? "Grupo").trim().slice(0, 48) || "Grupo";
