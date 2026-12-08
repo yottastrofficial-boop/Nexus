@@ -20,7 +20,7 @@ test("moving a nested group in its parent translates every descendant manual fra
   const groups = [
     { id:"parent", layoutMode:"horizontal", layoutOrigin:{x:100,y:80}, padding:0, gap:10, showHeader:false },
     { id:"child", parentGroupId:"parent", componentIds:[] },
-    { id:"leaf", parentGroupId:"child", componentIds:["a"], manualBounds:{x:0,y:0,w:100,h:50} },
+    { id:"leaf", parentGroupId:"child", componentIds:["a"], manualBounds:{x:0,y:0,w:100,h:50}, layoutOrigin:{x:10,y:20} },
     { id:"sibling", parentGroupId:"parent", componentIds:["b"] }
   ];
   const components = [
@@ -29,6 +29,7 @@ test("moving a nested group in its parent translates every descendant manual fra
   ];
   const result = applyGroupLayouts(groups, components);
   assert.deepEqual(result.groups.find(group => group.id === "leaf").manualBounds, {x:100,y:80,w:100,h:50});
+  assert.deepEqual(result.groups.find(group => group.id === "leaf").layoutOrigin, {x:110,y:100});
   assert.equal(result.components.find(item => item.id === "a").x, 100);
   assert.equal(result.components.find(item => item.id === "b").x, 210);
 });
