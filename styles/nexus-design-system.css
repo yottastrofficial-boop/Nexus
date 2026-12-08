@@ -1198,6 +1198,18 @@ html.nexus-design-system .nexus-design-surface :is(.nexus-component:not(.is-grou
   border-width:var(--nexus-component-containers-border-width,1px);
   border-radius:var(--nexus-component-containers-radius,var(--nexus-ui-radius));
 }
+
+/* Canvas cards: category theme is the default; explicit per-card tokens win.
+   These declarations intentionally override the legacy sheet's !important
+   base-card rules while leaving grouped members on their shared group surface. */
+html.nexus-design-system .nexus-design-surface .nexus-sheet .nexus-canvas .nexus-component:not(.is-group-member) {
+  color:var(--nexus-component-text,var(--nexus-component-containers-text,var(--nexus-ui-text))) !important;
+  background:var(--nexus-component-bg,var(--nexus-component-containers-background,var(--nexus-ui-surface-raised))) !important;
+  border-color:var(--nexus-component-border,var(--nexus-component-containers-border,var(--nexus-ui-border))) !important;
+  border-style:var(--nexus-component-border-style,var(--nexus-component-containers-border-style,solid)) !important;
+  border-width:var(--nexus-component-border-width,var(--nexus-component-containers-border-width,1px)) !important;
+  border-radius:var(--nexus-component-radius,var(--nexus-component-containers-radius,var(--nexus-ui-radius))) !important;
+}
 html.nexus-design-system .nexus-design-surface :is(button.is-selected,button.is-active,button.active,button[aria-selected="true"],button[aria-pressed="true"],[role="button"].is-selected,[role="button"].is-active,[role="button"].active,[role="button"][aria-pressed="true"],[role="tab"].is-selected,[role="tab"].is-active,[role="tab"].active,[role="tab"][aria-selected="true"],[role="option"][aria-selected="true"]) {
   color:var(--nexus-component-highlights-text,var(--nexus-ui-text));
   background-color:var(--nexus-component-highlights-background,var(--nexus-ui-surface-hover));
