@@ -1,6 +1,7 @@
 import { findBestAlignmentMatch, getCanvasDropRect } from "../core/canvas-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { buildGroupHierarchy } from "../core/group-hierarchy.js";
+import { cloneGroupAwareSelection, getCompleteGroupsForSelection } from "../core/group-operations.js";
 import { createListenerScope } from "../core/listener-scope.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
 import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
@@ -218,42 +219,48 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const ids = [...(sheet._selectedIds ?? [])];
       if (!ids.length) return false;
       const components = (sheet._currentLayout?.components ?? []).filter(component => ids.includes(component.id)).map(clone);
-      const groups = (sheet._currentLayout?.groups ?? [])
-        .filter(group => (group.componentIds ?? []).length >= 2 && (group.componentIds ?? []).every(id => ids.includes(id)))
-        .map(clone);
+      const groups = getCompleteGroupsForSelection(
+        sheet._currentLayout?.groups ?? [],
+        sheet._currentLayout?.components ?? [],
+        ids
+      );
       sheet._clipboard = { components, groups };
       return true;
     };
     const pasteClipboardComponents = async () => {
       const clipboard = Array.isArray(sheet._clipboard) ? { components: sheet._clipboard, groups: [] } : sheet._clipboard;
       if (!clipboard?.components?.length) return false;
-      sheet._captureHistory();
       const layouts = await sheet._readLayouts();
       const active = sheet._activeLayoutId();
       const layout = layouts[active];
       if (!layout) return false;
       const offset = layout.gridSize || 20;
-      const idMap = new Map(clipboard.components.map(component => [component.id, `cmp-${foundry.utils.randomID(8)}`]));
+      const pasted = cloneGroupAwareSelection({
+        groups: clipboard.groups ?? [],
+        components: clipboard.components,
+        selectedComponentIds: clipboard.components.map(component => component.id),
+        createComponentId: () => `cmp-${foundry.utils.randomID(8)}`,
+        createGroupId: () => `grp-${foundry.utils.randomID(8)}`,
+        offsetX: offset,
+        offsetY: offset,
+        width: layout.width,
+        height: layout.height,
+        rootParentMode: "detach"
+      });
+      if (!pasted.components.length) return false;
+      sheet._captureHistory();
       const firstStackOrder = Math.max(-1, ...layout.components.map(component => Number(component.stackOrder) || 0)) + 1;
-      const copies = clipboard.components.map((component, index) => ({
-        ...clone(component),
-        id: idMap.get(component.id),
-        x: clamp(component.x + offset, 0, layout.width - component.w),
-        y: clamp(component.y + offset, 0, layout.height - component.h),
-        z: Number(component.z) || 0,
-        stackOrder: firstStackOrder + index
-      }));
-      layout.components.push(...copies);
+      pasted.components.forEach((component, index) => {
+        component.stackOrder = firstStackOrder + index;
+        component.z = Number(component.z) || 0;
+      });
+      layout.components.push(...pasted.components);
       layout.groups ??= [];
-      const groupCopies = (clipboard.groups ?? []).map(group => ({
-        ...clone(group),
-        id: `grp-${foundry.utils.randomID(8)}`,
-        componentIds: group.componentIds.filter(id => idMap.has(id)).map(id => idMap.get(id))
-      })).filter(group => group.componentIds.length >= 2);
-      layout.groups.push(...groupCopies);
+      layout.groups.push(...pasted.groups);
+      const pastedRoots = pasted.groups.filter(group => !pasted.groupIdMap.has(String(group.parentGroupId ?? "")));
       await sheet._writeLayouts(layouts, active);
-      sheet._selectedIds = new Set(copies.map(component => component.id));
-      sheet._selectedGroupId = groupCopies[0]?.id ?? null;
+      sheet._selectedIds = new Set(pasted.components.map(component => component.id));
+      sheet._selectedGroupId = pastedRoots.length === 1 ? pastedRoots[0].id : null;
       sheet.render({ force: true });
       return true;
     };

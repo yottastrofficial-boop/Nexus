@@ -1,0 +1,108 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  cloneGroupAwareSelection,
+  getCompleteGroupsForSelection,
+  removeComponentsFromGroupHierarchy
+} from "../scripts/core/group-operations.js";
+
+const components = [
+  { id: "a", x: 10, y: 20, w: 40, h: 30 },
+  { id: "b", x: 60, y: 20, w: 40, h: 30 },
+  { id: "c", x: 110, y: 20, w: 40, h: 30 }
+];
+const groups = [
+  { id: "parent", parentGroupId: "", componentIds: ["a"], layoutMode: "horizontal", layoutOrigin: { x: 5, y: 10 } },
+  { id: "child", parentGroupId: "parent", componentIds: ["b"], layoutMode: "vertical", layoutOrigin: { x: 55, y: 15 } },
+  { id: "grandchild", parentGroupId: "child", componentIds: ["c"], layoutMode: "free" }
+];
+
+test("deleting members preserves one-member groups and nested groups with descendants", () => {
+  const result = removeComponentsFromGroupHierarchy(groups, components, ["a"]);
+  assert.deepEqual(result.components.map(item => item.id), ["b", "c"]);
+  assert.deepEqual(result.groups.map(group => group.id), ["parent", "child", "grandchild"]);
+  assert.deepEqual(result.groups[0].componentIds, []);
+  assert.deepEqual(result.groups[1].componentIds, ["b"]);
+
+  const emptied = removeComponentsFromGroupHierarchy(groups, components, ["a", "b", "c"]);
+  assert.deepEqual(emptied.groups, []);
+  assert.deepEqual(emptied.components, []);
+});
+
+test("selection snapshots include complete nested groups and detach the copied root", () => {
+  const snapshot = getCompleteGroupsForSelection(groups, components, ["a", "b", "c"]);
+  assert.deepEqual(snapshot.map(group => group.id), ["parent", "child", "grandchild"]);
+  assert.equal(snapshot[0].parentGroupId, "");
+  assert.equal(snapshot[1].parentGroupId, "parent");
+  assert.equal(snapshot[2].parentGroupId, "child");
+
+  const partial = getCompleteGroupsForSelection(groups, components, ["b", "c"]);
+  assert.deepEqual(partial.map(group => group.id), ["child", "grandchild"]);
+  assert.equal(partial[0].parentGroupId, "");
+  assert.equal(partial[1].parentGroupId, "child");
+});
+
+test("duplicating a nested selection remaps every identity and preserves relative layout origins", () => {
+  let componentSequence = 0, groupSequence = 0;
+  const result = cloneGroupAwareSelection({
+    groups,
+    components,
+    selectedComponentIds: ["a", "b", "c"],
+    createComponentId: () => "copy-component-" + (++componentSequence),
+    createGroupId: () => "copy-group-" + (++groupSequence),
+    offsetX: 20,
+    offsetY: 15,
+    width: 800,
+    height: 800,
+    rootParentMode: "preserve"
+  });
+  assert.equal(result.components.length, 3);
+  assert.equal(result.groups.length, 3);
+  assert.deepEqual(result.groups.map(group => group.parentGroupId), ["", "copy-group-1", "copy-group-2"]);
+  assert.deepEqual(result.groups[0].componentIds, ["copy-component-1"]);
+  assert.deepEqual(result.groups[1].componentIds, ["copy-component-2"]);
+  assert.deepEqual(result.groups[2].componentIds, ["copy-component-3"]);
+  assert.deepEqual(result.groups[0].layoutOrigin, { x: 25, y: 25 });
+  assert.deepEqual(result.groups[1].layoutOrigin, { x: 75, y: 30 });
+  assert.deepEqual(result.components.map(item => [item.x, item.y]), [[30, 35], [80, 35], [130, 35]]);
+  assert.equal(new Set(result.components.map(item => item.id)).size, 3);
+  assert.equal(new Set(result.groups.map(item => item.id)).size, 3);
+});
+
+test("duplicating a complete nested group keeps it as a sibling when its parent is not copied", () => {
+  let sequence = 0;
+  const result = cloneGroupAwareSelection({
+    groups,
+    components,
+    selectedComponentIds: ["b", "c"],
+    createComponentId: () => "component-" + (++sequence),
+    createGroupId: () => "group-" + sequence,
+    offsetX: 10,
+    offsetY: 10,
+    width: 800,
+    height: 800,
+    rootParentMode: "preserve"
+  });
+  assert.deepEqual(result.groups.map(group => group.id), ["group-1", "group-1"]);
+  assert.equal(result.groups[0].parentGroupId, "parent");
+  assert.equal(result.groups[1].parentGroupId, result.groups[0].id);
+});
+
+test("copy/paste snapshots do not retain external parent references", () => {
+  let sequence = 0;
+  const snapshot = getCompleteGroupsForSelection(groups, components, ["b", "c"]);
+  const pasted = cloneGroupAwareSelection({
+    groups: snapshot,
+    components: components.filter(item => ["b", "c"].includes(item.id)),
+    selectedComponentIds: ["b", "c"],
+    createComponentId: () => "paste-component-" + (++sequence),
+    createGroupId: () => "paste-group-" + sequence,
+    offsetX: 20,
+    offsetY: 20,
+    width: 800,
+    height: 800,
+    rootParentMode: "detach"
+  });
+  assert.equal(pasted.groups[0].parentGroupId, "");
+  assert.equal(pasted.groups[1].parentGroupId, pasted.groups[0].id);
+});

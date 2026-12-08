@@ -1,0 +1,130 @@
+import { buildGroupHierarchy } from "./group-hierarchy.js";
+
+function cloneData(value) {
+  if (Array.isArray(value)) return value.map(cloneData);
+  if (!value || typeof value !== "object") return value;
+  const result = {};
+  for (const [key, child] of Object.entries(value)) result[key] = cloneData(child);
+  return result;
+}
+
+function normalizeSelectedIds(ids) {
+  return new Set([...(ids ?? [])].filter(id => id !== null && id !== undefined && String(id) !== "").map(String));
+}
+
+/**
+ * Returns only complete groups whose entire descendant component set is selected.
+ * A partial selection never carries an incomplete group into a copy operation.
+ */
+export function getCompleteGroupsForSelection(groups = [], components = [], selectedComponentIds = []) {
+  const selected = normalizeSelectedIds(selectedComponentIds);
+  const hierarchy = buildGroupHierarchy(groups, components);
+  return (Array.isArray(groups) ? groups : []).filter(group => {
+    const descendants = hierarchy.descendants.get(String(group?.id)) ?? [];
+    return descendants.length > 0 && descendants.every(id => selected.has(String(id)));
+  }).map(group => {
+    const copy = cloneData(group);
+    const parentId = String(hierarchy.parentById.get(String(group.id)) ?? "");
+    const parentIsIncluded = parentId && (hierarchy.descendants.get(parentId) ?? []).length > 0 &&
+      (hierarchy.descendants.get(parentId) ?? []).every(id => selected.has(String(id)));
+    if (!parentIsIncluded) copy.parentGroupId = "";
+    else copy.parentGroupId = parentId;
+    copy.componentIds = [...(hierarchy.directComponents.get(String(group.id)) ?? [])];
+    return copy;
+  });
+}
+
+/**
+ * Removes components and prunes only groups that become truly empty.
+ * Groups with one direct member or only nested members remain valid.
+ */
+export function removeComponentsFromGroupHierarchy(groups = [], components = [], removedComponentIds = []) {
+  const removed = normalizeSelectedIds(removedComponentIds);
+  const sourceGroups = Array.isArray(groups) ? groups : [];
+  const sourceComponents = Array.isArray(components) ? components : [];
+  const hierarchy = buildGroupHierarchy(sourceGroups, sourceComponents);
+  const nextComponents = sourceComponents.filter(component => !removed.has(String(component?.id)));
+  const nextGroups = sourceGroups.map(group => ({
+    ...cloneData(group),
+    componentIds: (hierarchy.directComponents.get(String(group.id)) ?? [])
+      .filter(id => !removed.has(String(id)))
+  }));
+  const nextHierarchy = buildGroupHierarchy(nextGroups, nextComponents);
+  return {
+    components: nextComponents,
+    groups: nextGroups.filter(group => (nextHierarchy.descendants.get(String(group.id)) ?? []).length > 0)
+  };
+}
+
+/**
+ * Creates fresh component/group identities while preserving complete nested group trees.
+ * rootParentMode="preserve" keeps a copied subtree as a sibling of its source;
+ * rootParentMode="detach" makes copied roots independent for clipboard paste.
+ */
+export function cloneGroupAwareSelection({
+  groups = [],
+  components = [],
+  selectedComponentIds = [],
+  createComponentId,
+  createGroupId,
+  offsetX = 0,
+  offsetY = 0,
+  width = Infinity,
+  height = Infinity,
+  rootParentMode = "detach"
+} = {}) {
+  if (typeof createComponentId !== "function" || typeof createGroupId !== "function") {
+    throw new TypeError("Funções de criação de IDs são obrigatórias para duplicar a seleção.");
+  }
+  const selected = normalizeSelectedIds(selectedComponentIds);
+  const sources = (Array.isArray(components) ? components : [])
+    .filter(component => selected.has(String(component?.id)));
+  if (!sources.length) return { components: [], groups: [], componentIdMap: new Map(), groupIdMap: new Map(), offset: { x: 0, y: 0 } };
+
+  const minX = Math.min(...sources.map(item => Number(item.x) || 0));
+  const minY = Math.min(...sources.map(item => Number(item.y) || 0));
+  const maxX = Math.max(...sources.map(item => (Number(item.x) || 0) + (Number(item.w) || 0)));
+  const maxY = Math.max(...sources.map(item => (Number(item.y) || 0) + (Number(item.h) || 0)));
+  let dx = Number(offsetX) || 0;
+  let dy = Number(offsetY) || 0;
+  if (Number.isFinite(width)) dx = Math.min(Math.max(dx, -minX), Math.max(-minX, width - maxX));
+  if (Number.isFinite(height)) dy = Math.min(Math.max(dy, -minY), Math.max(-minY, height - maxY));
+
+  const componentIdMap = new Map(sources.map(source => [String(source.id), String(createComponentId(source))]));
+  const completeGroups = getCompleteGroupsForSelection(groups, components, [...componentIdMap.keys()]);
+  const groupIdMap = new Map(completeGroups.map(group => [String(group.id), String(createGroupId(group))]));
+  const copies = sources.map(source => ({
+    ...cloneData(source),
+    id: componentIdMap.get(String(source.id)),
+    x: (Number(source.x) || 0) + dx,
+    y: (Number(source.y) || 0) + dy
+  }));
+  const groupCopies = completeGroups.map(source => {
+    const copy = cloneData(source);
+    const oldParent = String(source.parentGroupId ?? "");
+    copy.id = groupIdMap.get(String(source.id));
+    copy.parentGroupId = groupIdMap.get(oldParent) ??
+      (rootParentMode === "preserve" ? oldParent : "");
+    copy.componentIds = (source.componentIds ?? [])
+      .map(id => componentIdMap.get(String(id)))
+      .filter(Boolean);
+    if (copy.layoutOrigin && typeof copy.layoutOrigin === "object") {
+      copy.layoutOrigin = {
+        ...copy.layoutOrigin,
+        x: (Number(copy.layoutOrigin.x) || 0) + dx,
+        y: (Number(copy.layoutOrigin.y) || 0) + dy
+      };
+    }
+    for (const key of ["x", "y"]) {
+      if (Number.isFinite(Number(copy[key]))) copy[key] = Number(copy[key]) + (key === "x" ? dx : dy);
+    }
+    return copy;
+  });
+  return {
+    components: copies,
+    groups: groupCopies,
+    componentIdMap,
+    groupIdMap,
+    offset: { x: dx, y: dy }
+  };
+}

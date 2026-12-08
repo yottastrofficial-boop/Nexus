@@ -22,6 +22,7 @@ import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, getGroupDescendantComponentIds, validateGroupParent } from "../core/group-hierarchy.js";
+import { cloneGroupAwareSelection, removeComponentsFromGroupHierarchy } from "../core/group-operations.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { createNexusPropertyResolver } from "../core/property-resolver.js";
@@ -2198,8 +2199,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
       if (!confirmed) return;
     }
     this._captureHistory();
-    layout.components = layout.components.filter(component => !valid.has(component.id));
-    layout.groups = (layout.groups ?? []).map(group => ({ ...group, componentIds: (group.componentIds ?? []).filter(id => !valid.has(id)) })).filter(group => group.componentIds.length >= 2);
+    const remaining = removeComponentsFromGroupHierarchy(layout.groups ?? [], layout.components, valid);
+    layout.components = remaining.components;
+    layout.groups = remaining.groups;
     layout.links = (layout.links ?? []).map(link => ({ ...link, members: (link.members ?? []).filter(id => !valid.has(id)) })).filter(link => link.members.length >= 2);
     await this._writeLayouts(layouts, active);
     this._selectedIds = new Set(); this._selectedGroupId = null; this._componentEditorTargetId = null;
@@ -2208,14 +2210,34 @@ export class NexusActorSheet extends NexusActorSheetBase {
   async _duplicateComponents(ids) {
     const valid = new Set((ids ?? []).filter(Boolean)); if (!valid.size) return;
     const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active]; if (!layout) return;
-    this._captureHistory();
-    const sources = layout.components.filter(c => valid.has(c.id));
     layout.groups ??= [];
-    const idMap = new Map(sources.map(source => [source.id, `cmp-${foundry.utils.randomID(8)}`]));
-    const copies = sources.map(source => ({ ...clone(source), id: idMap.get(source.id), x: clamp(source.x + layout.gridSize, 0, layout.width - source.w), y: clamp(source.y + layout.gridSize, 0, layout.height - source.h), z: Number(source.z) || 0, stackOrder: Math.max(-1, ...layout.components.map(c => Number(c.stackOrder) || 0)) + 1 + sources.indexOf(source) }));
-    const duplicatedGroups = (layout.groups ?? []).filter(g => (g.componentIds ?? []).length >= 2 && (g.componentIds ?? []).every(id => idMap.has(id))).map(g => ({ ...clone(g), id: `grp-${foundry.utils.randomID(8)}`, name: `${g.name ?? "Grupo"} (cópia)`, componentIds: g.componentIds.map(id => idMap.get(id)) }));
-    layout.components.push(...copies); layout.groups.push(...duplicatedGroups);
-    await this._writeLayouts(layouts, active); this._selectedIds = new Set(copies.map(c => c.id)); this._selectedGroupId = duplicatedGroups[0]?.id ?? null; this.render({ force: true });
+    const duplicated = cloneGroupAwareSelection({
+      groups: layout.groups,
+      components: layout.components,
+      selectedComponentIds: valid,
+      createComponentId: () => `cmp-${foundry.utils.randomID(8)}`,
+      createGroupId: () => `grp-${foundry.utils.randomID(8)}`,
+      offsetX: layout.gridSize,
+      offsetY: layout.gridSize,
+      width: layout.width,
+      height: layout.height,
+      rootParentMode: "preserve"
+    });
+    if (!duplicated.components.length) return;
+    this._captureHistory();
+    const firstStackOrder = Math.max(-1, ...layout.components.map(component => Number(component.stackOrder) || 0)) + 1;
+    duplicated.components.forEach((component, index) => {
+      component.stackOrder = firstStackOrder + index;
+      component.z = Number(component.z) || 0;
+    });
+    duplicated.groups.forEach(group => { group.name = `${group.name ?? "Grupo"} (cópia)`; });
+    layout.components.push(...duplicated.components);
+    layout.groups.push(...duplicated.groups);
+    const copiedRoots = duplicated.groups.filter(group => !duplicated.groupIdMap.has(String(group.parentGroupId ?? "")));
+    await this._writeLayouts(layouts, active);
+    this._selectedIds = new Set(duplicated.components.map(component => component.id));
+    this._selectedGroupId = copiedRoots.length === 1 ? copiedRoots[0].id : null;
+    this.render({ force: true });
   }
   async _newLayout() {
     const layouts = await this._readLayouts();
