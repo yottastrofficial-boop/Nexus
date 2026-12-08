@@ -208,11 +208,13 @@ Salvar snapshot completo e autocontido:
 - Modos de layout e configurações visuais.
 - Componentes e configurações reutilizáveis.
 - Referências internas remapeáveis.
+- Preservar margens relativas da superfície (`surfaceInsets`), sem carregar coordenadas absolutas do Canvas (`x`, `y`, `w`, `h`, `layoutOrigin`).
 
 Ao inserir:
 - Gerar novos IDs para todos os componentes e grupos.
 - Remapear referências internas.
 - Posicionar a composição em uma área livre do Canvas.
+- Recalcular `layoutOrigin` a partir da nova posição, preservando a disposição relativa dos componentes e as margens manuais da superfície.
 - Preservar a geometria relativa.
 - Não sobrescrever componentes já existentes.
 - Registrar uma única operação no histórico.
