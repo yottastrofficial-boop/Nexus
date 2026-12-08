@@ -2,11 +2,8 @@ import { DESIGN_THEME_CHOICES } from "./design-constants.js";
 import { matchesLibrarySearchQuery } from "./library-search-query.js";
 import { DESIGN_PROFILE_SCHEMA_VERSION } from "./design-profile.js";
 /**
- * NEXUS Universal Library Resource Registry.
- *
- * A single catalog contract for native Foundry documents, NEXUS definitions,
- * logic assets and resources contributed by optional modules. Providers expose
- * lightweight metadata first; full objects are resolved only on demand.
+ * Shared normalization and query helpers for the NEXUS Universal Library.
+ * Kept independent from concrete providers and UI modules.
  */
 
 export const PROVIDER_ID = /^[a-z][a-z0-9._-]{1,63}$/i;
