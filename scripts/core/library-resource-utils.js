@@ -195,3 +195,26 @@ export function matchesText(resource, query) {
   return matchesLibrarySearchQuery({ ...resource, searchText }, query);
 }
 
+
+
+/**
+ * Cache one in-flight asynchronous build per object key. Rejected builds are
+ * evicted, and invalidation during a pending build cannot repopulate the cache.
+ */
+export function getOrCreateWeakPromise(cache, key, factory) {
+  if (!cache || typeof cache.get !== "function" || typeof cache.set !== "function" ||
+      typeof cache.delete !== "function" || typeof factory !== "function") {
+    throw new TypeError("Cache assíncrono inválido.");
+  }
+  if (key === null || (typeof key !== "object" && typeof key !== "function")) {
+    return Promise.resolve().then(factory);
+  }
+  let pending = cache.get(key);
+  if (pending) return pending;
+  pending = Promise.resolve().then(factory);
+  cache.set(key, pending);
+  pending.catch(() => {
+    if (cache.get(key) === pending) cache.delete(key);
+  });
+  return pending;
+}
