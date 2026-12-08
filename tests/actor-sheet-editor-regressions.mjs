@@ -90,6 +90,10 @@ assert.doesNotMatch(groupRendering, /nexus-group-resize-handle/,
   "the shared renderer must not inject separate group resize buttons");
 assert.match(sheet, /getExplicitlySelectedGroups\(/,
   "group creation must distinguish explicitly selected groups from individually selected descendants");
+assert.match(sheet, /const inheritsGlobalTheme = !shouldUseLocalTheme\(layout\)/,
+  "the sheet theme selector must reflect the effective theme inheritance policy, not only whether the theme ID is retired.");
+assert.match(sheet, /selected: inheritsGlobalTheme && String\(profile\.id\) === String\(effectiveProfileId\)/,
+  "a saved global profile must not appear selected while a local sheet theme overrides it.");
 assert.match(sheet, /getGroupBoundsMap\(layout\.groups, layout\.components, nextHierarchy, \{ visibleOnly: true \}\)\.get\(id\)/,
   "new group bounds must include expanded child-group frames, not only leaf card rectangles.");
 assert.match(groupHierarchy, /export function getExplicitlySelectedGroups\(/,
@@ -100,6 +104,10 @@ assert.match(sheetListeners, /\["kind","layoutMode","gap","padding","columns","a
   "changing group geometry settings must clear manual frames before auto-layout recalculates the contents");
 assert.match(groupRendering, /getGroupBoundsMap/ ,
   "the shared group renderer must resolve nested frames from content and manual bounds");
+assert.match(groupRendering, /nexus-component-containers-background/,
+  "group surfaces without an explicit background must inherit the active card category theme.");
+assert.match(groupRendering, /nexus-component-containers-border/,
+  "group surfaces without an explicit border must inherit the active card category theme.");
 assert.match(groupGeometry, /resolveGroupBounds/ ,
   "group geometry must combine content bounds with the optional manual frame");
 assert.match(librarySheetTransfer, /getGroupCompositionBounds/ ,
