@@ -155,3 +155,12 @@ test("direct component order can be changed without changing membership", () => 
   assert.deepEqual(rebuilt.children.get("p"), ["c2", "c1"]);
   assert.deepEqual(reordered.filter(group => group.parentGroupId === "p").map(group => group.order), [1, 0]);
 });
+
+test("partial legacy order metadata does not reorder sibling groups", () => {
+  const legacy = [
+    { id: "parent", parentGroupId: "", componentIds: [] },
+    { id: "first", parentGroupId: "parent", componentIds: ["a"], order: 20 },
+    { id: "second", parentGroupId: "parent", componentIds: ["b"] }
+  ];
+  assert.deepEqual(buildGroupHierarchy(legacy, components).children.get("parent"), ["first", "second"]);
+});
