@@ -1133,7 +1133,7 @@ export function createLibraryApplicationClass({
         add.innerHTML = '<i class="fa-solid fa-plus" aria-hidden="true"></i>';
         add.addEventListener("click", async () => {
           this._tabManager.setActiveState(this._state);
-          const next = this._tabManager.create(this._state, navigation.navigation.getTabTitle(this._state));
+          const next = this._tabManager.create(this._state, navigation.getTabTitle(this._state));
           this._state = normalizeLibraryViewState(next.state, this._state);
           syncControlsFromState();
           refreshFolders(); refreshCollections(); refreshShortcuts();
