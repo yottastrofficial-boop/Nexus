@@ -36,6 +36,10 @@ const sheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", im
 const listeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
 const template = readFileSync(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
 const interactions = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
+const canvasInteractions = readFileSync(new URL("../scripts/sheets/canvas-interactions.js", import.meta.url), "utf8");
+const groupRendering = readFileSync(new URL("../scripts/sheets/canvas-group-rendering.js", import.meta.url), "utf8");
+const groupGeometry = readFileSync(new URL("../scripts/core/group-geometry.js", import.meta.url), "utf8");
+const legacyStyles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
 const library = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
 const workspaceCoordinator = readFileSync(new URL("../scripts/core/workspace-window-coordinator.js", import.meta.url), "utf8");
 const nexus = readFileSync(new URL("../scripts/nexus-v1.0.0.js", import.meta.url), "utf8");
@@ -44,6 +48,20 @@ assert.match(sheet, /targetId:\s*normalizedSelection\.length\s*===\s*0\s*\?\s*th
   "sheet selection bridge must preserve the inspector target when visual selection is cleared");
 assert.match(sheet, /previousTargetIsValid = components\.some\(component => String\(component\?\.id \?\? ""\) === String\(previousInspectorTarget \?\? ""\)\)/,
   "clearing visual selection must preserve only a component that still exists in the active layout");
+assert.match(sheet, /getGroupCompositionBounds/,
+  "group Library snapshots must include expanded surface bounds in relative coordinates");
+assert.match(sheet, /manualBounds = normalizeGroupBounds/,
+  "legacy layout normalization must validate optional manual group frames");
+assert.match(canvasInteractions, /type==="group-resize"/,
+  "group resize must be a distinct gesture and must not reuse component scaling");
+assert.match(canvasInteractions, /data-group-edge/ ,
+  "the Canvas interaction layer must expose edge-specific group resize handles");
+assert.match(groupRendering, /getGroupBoundsMap/ ,
+  "the shared group renderer must resolve nested frames from content and manual bounds");
+assert.match(groupGeometry, /resolveGroupBounds/ ,
+  "group geometry must combine content bounds with the optional manual frame");
+assert.match(legacyStyles, /nexus-group-resize-handle/ ,
+  "the legacy visual system must style the independent group resize handles");
 assert.match(sheet, /_syncScopedThemeSurfaces\(layout = this\._currentLayout \?\? DEFAULT_LAYOUT\)/,
   "the sheet must implement the scoped-theme synchronization method invoked by layout updates and Design System hooks");
 assert.match(sheet, /if\s*\(key\s*===\s*"library"\)[\s\S]*?_openUniversalLibrary/,
