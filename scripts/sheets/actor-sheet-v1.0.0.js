@@ -3289,10 +3289,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._selectedIds = ids;
     const layouts=await this._readLayouts(), active=this._activeLayoutId(), layout=layouts[active]; if(!layout)return;
     this._captureHistory();
-    const ordered=[...layout.components].sort((a,b)=>(a.z??0)-(b.z??0) || (a.stackOrder??0)-(b.stackOrder??0));
+    let ordered=[...layout.components].sort((a,b)=>(a.z??0)-(b.z??0) || (a.stackOrder??0)-(b.stackOrder??0));
     const selected=ordered.filter(c=>ids.has(c.id)), rest=ordered.filter(c=>!ids.has(c.id));
-    if(direction==="front") ordered.splice(0,ordered.length,...rest,...selected);
-    else if(direction==="back") ordered.splice(0,ordered.length,...selected,...rest);
+    if(direction==="front") ordered=rest.concat(selected);
+    else if(direction==="back") ordered=selected.concat(rest);
     else if(direction==="forward") { for(let i=ordered.length-2;i>=0;i--) if(ids.has(ordered[i].id)&&!ids.has(ordered[i+1].id)) [ordered[i],ordered[i+1]]=[ordered[i+1],ordered[i]]; }
     else if(direction==="backward") { for(let i=1;i<ordered.length;i++) if(ids.has(ordered[i].id)&&!ids.has(ordered[i-1].id)) [ordered[i],ordered[i-1]]=[ordered[i-1],ordered[i]]; }
     ordered.forEach((c,i)=>c.z=i+1); layout.components=ordered;
@@ -3355,7 +3355,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const firstTargetIndex = targetIndexes.reduce((minimum,index)=>Math.min(minimum,index),Infinity);
       const lastTargetIndex = targetIndexes.reduce((maximum,index)=>Math.max(maximum,index),-Infinity);
       const insertAt = placement === "after" || placement === "inside" ? lastTargetIndex + 1 : firstTargetIndex;
-      rest.splice(insertAt,0,...moving); rest.forEach((component,index)=>{ component.z=index; }); layout.components = rest;
+      const reorderedComponents = rest.slice(0, insertAt).concat(moving, rest.slice(insertAt));
+      reorderedComponents.forEach((component,index)=>{ component.z=index; }); layout.components = reorderedComponents;
     }
     let nextHierarchy = buildGroupHierarchy(layout.groups, layout.components);
     layout.groups = layout.groups.filter(group => (nextHierarchy.descendants.get(String(group.id)) ?? []).length > 0);
