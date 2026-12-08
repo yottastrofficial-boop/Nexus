@@ -88,7 +88,7 @@ Estas áreas fazem parte da arquitetura e foram consideradas na definição do e
 
 ### Automatizada
 
-A suíte do repositório valida sintaxe, contratos, regressões, testes unitários e empacotamento do pacote Foundry. O resultado final deve ser registrado a partir do workflow do commit mais recente da branch.
+A suíte do repositório validou sintaxe em 98/98 arquivos e passou em 90/90 arquivos de teste. O workflow também concluiu o empacotamento Foundry e o teste do ZIP sem erros (run 48083826675, commit de código ca8216127de8f6244ce4277bdb62d6169189a0b4). O commit posterior adicionou apenas o relatório de auditoria.
 
 ### Manual no Foundry VTT
 
