@@ -63,6 +63,7 @@ assert.equal(repaired.parentById.get("a"), "");
 assert.equal(repaired.parentById.get("b"), "a");
 assert.equal(repaired.depthById.get("c"), 2);
 assert.equal(validateGroupParent(cyclicGroups, "b", "c"), false, "a descendant cannot become its ancestor");
+assert.equal(validateGroupParent(cyclicGroups, "missing", "a"), false, "unknown groups cannot be reparented");
 assert.equal(validateGroupParent(cyclicGroups, "b", "a"), false, "a corrupt ancestor cycle must not be accepted as a new parent");
 assert.equal(
   validateGroupParent([
