@@ -937,6 +937,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
       .map((group, index) => ({
         ...group,
         id: String(group.id ?? `grp-legacy-${index + 1}`),
+        hidden: group.hidden === true || group.hidden === 1 || String(group.hidden ?? "").trim().toLowerCase() === "true",
+        locked: group.locked === true || group.locked === 1 || String(group.locked ?? "").trim().toLowerCase() === "true",
         componentIds: Array.isArray(group.componentIds) ? group.componentIds.filter(id => typeof id === "string") : []
       }));
     for (const group of layout.groups) {
