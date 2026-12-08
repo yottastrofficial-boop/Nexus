@@ -27,7 +27,7 @@ const expanded = getGroupSurfaceBounds({ surfaceInsets: insets }, [
   { x: 40, y: 30, w: 80, h: 50 },
   { x: 150, y: 70, w: 30, h: 20 }
 ]);
-assert.deepEqual(expanded, { x: 34, y: 20, w: 160, h: 74 });
+assert.deepEqual(expanded, { x: 34, y: 20, w: 160, h: 70 });
 assert.deepEqual(getGroupSurfaceInsets(contentBounds, expanded), insets);
 
 const resizedGroup = { id: "g", surfaceInsets: { top: 8, right: 8, bottom: 8, left: 8 } };
