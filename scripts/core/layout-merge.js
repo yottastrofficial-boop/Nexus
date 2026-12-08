@@ -33,12 +33,10 @@ const mergeIdentifiedArray = (base, desired, latest, path) => {
   const desiredOrder = order(desired);
   const latestOrder = order(latest);
   const desiredBaseOrder = desiredOrder.filter(id => baseMap.has(id));
-  const latestBaseOrder = latestOrder.filter(id => baseMap.has(id));
   const expectedDesiredBaseOrder = baseOrder.filter(id => desiredMap.has(id));
-  const expectedLatestBaseOrder = baseOrder.filter(id => latestMap.has(id));
   const desiredReordered = !sameValue(desiredBaseOrder, expectedDesiredBaseOrder);
-  const latestReordered = !sameValue(latestBaseOrder, expectedLatestBaseOrder);
-  const preferredOrder = desiredReordered ? desiredOrder : latestOrder;
+  const desiredAddedItems = desiredOrder.some(id => !baseMap.has(id));
+  const preferredOrder = desiredReordered || desiredAddedItems ? desiredOrder : latestOrder;
   const secondaryOrder = desiredReordered ? latestOrder : desiredOrder;
   const orderedIds = [...preferredOrder, ...secondaryOrder, ...baseOrder];
   const seen = new Set();
