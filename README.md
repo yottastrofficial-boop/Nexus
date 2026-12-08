@@ -1,10 +1,10 @@
 # NEXUS RPG
 
-Versão 1.0.0.185 está em revisão na branch `fix/ui-stability-1.0.0.185`. **Candidata em revisão:** 1.0.0.185, na branch `fix/ui-stability-1.0.0.185`. Esta candidata ainda não está publicada e não deve ser instalada pelo canal estável.
+Versão 1.0.0.211 — linha de desenvolvimento reiniciada sobre a base integral da 1.0.0.185.
 
-**Versão estável:** 1.0.0.184. Versão 1.0.0.184 é a versão estável publicada e disponível no manifesto. Release: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.184.
+**Versão do pacote:** 1.0.0.211. **Versão do manifesto:** 1.0.0.211. Esta atualização recompõe o conteúdo da árvore da 1.0.0.185, sem incorporar as alterações posteriores, e estabelece a 1.0.0.211 como nova referência de desenvolvimento.
 
-A 1.0.0.185 corrige a área de clique das abas da Biblioteca e restringe o estilo genérico de seleção a controles interativos. A integração depende da aprovação da CI e da validação visual/funcional no Foundry VTT 14.360.
+A versão mantém a compatibilidade declarada com Foundry VTT 14, build 360. A validação automatizada não substitui a instalação e a verificação funcional/visual em uma instância real do Foundry.
 
 **Compatibilidade-alvo:** Foundry VTT 14, build 360.
 
