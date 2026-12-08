@@ -138,6 +138,17 @@ export function getGroupsFullyContainedInSelection(groups = [], components = [],
   }));
 }
 
+/**
+ * Removes groups that no longer contain any descendant components.
+ * Groups with a single direct component or nested child groups remain valid.
+ */
+export function pruneEmptyGroups(groups = [], components = []) {
+  const hierarchy = buildGroupHierarchy(groups, components);
+  return (groups ?? []).filter(group =>
+    (hierarchy.descendants.get(String(group?.id ?? "")) ?? []).length > 0
+  );
+}
+
 export function getGroupDescendantComponentIds(groupId, hierarchy) {
   return [...(hierarchy?.descendants?.get(String(groupId)) ?? [])];
 }
