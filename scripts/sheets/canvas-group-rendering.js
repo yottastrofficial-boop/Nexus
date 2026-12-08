@@ -100,7 +100,7 @@ export function renderCanvasGroups(sheet, root) {
     surface.style.setProperty("--nexus-group-outline-offset", `${(maxDepth-depthOf(group.id))*2}px`);
     surface.setAttribute("aria-hidden", "true");
     surface.hidden = groupState.hidden;
-    const baseZ = Math.min(...members.map(element => readDimension(element.style.zIndex, 1)));
+    const baseZ = members.reduce((minimum, element) => Math.min(minimum, readDimension(element.style.zIndex, 1)), Infinity);
     Object.assign(surface.style, {
       left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px`,
       zIndex: String(Math.max(0, baseZ - 1))
