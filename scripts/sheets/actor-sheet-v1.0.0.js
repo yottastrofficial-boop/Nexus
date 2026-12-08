@@ -3297,7 +3297,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._undoStack ??= []; this._redoStack ??= [];
     this._undoStack.push({layouts:clone(layouts),active});
     if (this._undoStack.length > 80) this._undoStack.shift();
-    this._redoStack.length = 0;
+    this._redoStack = [];
   }
   async _restoreHistory(stack, other) {
     if (!stack?.length) return;
