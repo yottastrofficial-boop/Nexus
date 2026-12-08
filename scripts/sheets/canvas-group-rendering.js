@@ -53,7 +53,7 @@ export function renderCanvasGroups(sheet, root) {
   const hierarchy = buildGroupHierarchy(groups, components.map(element => ({ id: element.dataset.id })));
   const collapsedVisibility = getCollapsedGroupVisibility(groups, components.map(element => ({ id: element.dataset.id })), hierarchy);
   for (const component of components) {
-    component.classList.remove("is-group-member", "is-group-inspecting", "is-group-collapsed-member");
+    component.classList.remove("is-group-member", "is-group-inspecting", "is-group-related", "is-group-collapsed-member");
     delete component.dataset.groupId;
     component.style.removeProperty("--nexus-group-bg");
     component.style.removeProperty("--nexus-group-border");
