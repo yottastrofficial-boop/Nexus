@@ -153,8 +153,20 @@ export function renderCanvasGroups(sheet, root) {
     canvas.append(surface);
     surfaces.set(String(group.id), surface);
   }
+  const membersByGroupId = new Map(groups.map(group => [
+    String(group.id),
+    (hierarchy.descendants.get(String(group.id)) ?? [])
+      .map(id => elementById.get(String(id)))
+      .filter(Boolean)
+  ]));
   sheet._groupSurfaces = surfaces;
   updateCanvasConnectedCorners(canvas);
   observeCanvasConnectedCorners(canvas);
-  return { rendered: surfaces.size, groups };
+  return {
+    rendered: surfaces.size,
+    groups,
+    hierarchy,
+    groupSurfacesById: surfaces,
+    membersByGroupId
+  };
 }
