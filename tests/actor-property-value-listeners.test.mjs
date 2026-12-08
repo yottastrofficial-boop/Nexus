@@ -49,8 +49,8 @@ test("a fila serializada permanece segura quando a interface de notificações n
 
 test("o listener consome a rejeição depois do tratamento central da fila", () => {
   const source = readFileSync(new URL("../scripts/sheets/actor-property-value-listeners.js", import.meta.url), "utf8");
-  assert.ok(source.includes("serialized writer already logs/notifies before rethrowing"));
-  assert.ok(source.includes("}).catch(() => {});"));
+  assert.ok(source.includes("const savePromise = propertyService?.write"));
+  assert.ok(source.includes("await savePromise.catch(() => {});"));
   assert.doesNotMatch(source, /reportActorPropertyWriteError/);
 });
 

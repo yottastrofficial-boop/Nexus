@@ -326,7 +326,6 @@ assert.ok(sheet.includes("propertyService.subscribe(this.actor"), "A ficha deve 
 assert.ok(sheet.includes("this._nexusPropertyUnsubscribe?.()"), "A inscrição de reatividade deve ser encerrada no teardown da ficha");
 assert.ok(actorPropertyService.includes("serializeActorPropertyWrite"), "A fachada deve serializar gravações por Actor");
 assert.ok(actorPropertyService.includes("options.clearExpression === true"), "A remoção de fórmula deve ocorrer dentro da mesma operação serializada da gravação física");
-assert.ok(propertyValueListeners.includes("clearExpression: typeof existingExpression === \"string\""), "O Inspector deve solicitar a remoção da fórmula somente após substituir o valor");
 assert.ok(actorPropertyService.includes("nexusPropertyUpdated"), "A fachada deve publicar eventos de alteração de propriedades");
 assert.ok(actorPropertyService.includes("binding.readOnly || (binding.virtual"), "A fachada deve bloquear gravações em propriedades virtuais/somente leitura");
 
@@ -364,6 +363,7 @@ const actorSheetResourceListeners = await read("scripts/sheets/actor-sheet-resou
 assert.match(sheetListeners, /import \{ serializeActorPropertyWrite \} from ["']\.\.\/core\/actor-property-writes\.js["']/,
   "actor-sheet-listeners deve importar a fila de gravação que utiliza");
 const propertyValueListeners = await read("scripts/sheets/actor-property-value-listeners.js");
+assert.ok(propertyValueListeners.includes("clearExpression: typeof existingExpression === \"string\""), "O Inspector deve solicitar a remoção da fórmula somente após substituir o valor");
 assert.match(sheetListeners, /input\.value\.trim\(\) === "" \|\| Number\.isFinite\(Number\(input\.value\)\)/, "Campos numéricos vazios devem ser aceitos e normalizados para zero");
 const actorPropertyWrites = await read("scripts/core/actor-property-writes.js");
 const actorPropertyPickerListeners = await read("scripts/sheets/actor-property-picker-listeners.js");

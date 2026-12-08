@@ -67,7 +67,6 @@ test("ApplicationV2 invalidates pending renders before and after teardown", () =
   );
 
   const onClose = source.slice(closeStart, source.indexOf("  _activateCanvas(html)", closeStart));
-  assert.ok(onClose.startsWith("  _onClose(options) {
-    this._renderLifecycle.invalidate();"),
+  assert.match(onClose, /^  _onClose\\(options\\) \\{\\s*this\\._renderLifecycle\\.invalidate\\(\\);/,
     "O fechamento final também deve invalidar qualquer continuação restante");
 });

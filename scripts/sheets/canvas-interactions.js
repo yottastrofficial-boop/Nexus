@@ -987,7 +987,17 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const rect = getCanvasDropRect(point(event), layoutData(), COMPONENTS[type]);
       Object.assign(preview.style, { left: rect.x + "px", top: rect.y + "px", width: rect.w + "px", height: rect.h + "px" });
     };
-    sheet._nexusKeyCleanup = () => { sheet._closeContextMenu?.(); sheet._closeContextMenu = null; cancelPointerGesture(); cancelKeyboardMove(); if(pointerMoveFrame)cancelAnimationFrame(pointerMoveFrame); clearInteractionCursor(); listenerScope.abort(); Hooks.off("preDeleteToken", tokenDeletionGuardId); clearComponentDragPreview(); };
+    sheet._nexusKeyCleanup = () => {
+      sheet._closeContextMenu?.();
+      sheet._closeContextMenu = null;
+      cancelPointerGesture();
+      cancelKeyboardMove();
+      if (pointerMoveFrame) cancelAnimationFrame(pointerMoveFrame);
+      clearInteractionCursor();
+      listenerScope.abort();
+      Hooks.off("preDeleteToken", tokenDeletionGuardId);
+      clearComponentDragPreview();
+    };
     root.querySelectorAll('[data-action="add-component"]').forEach(button=>{
       button.draggable = true;
       listen(button,"dragstart",event=>{
