@@ -1945,6 +1945,10 @@ assert.match(canvasInteractions, /group-resize/, "O Canvas deve permitir redimen
 assert.match(canvasInteractions, /latestPointerMove/, "O fim do gesto deve aplicar o último quadro de movimento pendente");
 assert.match(canvasInteractions, /const markGestureActive = \(\) =>/, "O estado de interação só deve ser ativado quando um gesto realmente começa");
 assert.match(sheet, /getGroupLayoutOrigin\(allMembers, group\)/, "A origem de layouts automáticos deve usar limites calculados, sem referências indefinidas");
+assert.match(sheet, /reorderGroupSubtree\(layout\.groups, hierarchy, sourceGroup\.id, targetGroup\.id, placement\)/, "A reordenação de grupos deve preservar subárvores completas");
+assert.match(sheet, /reorderGroupSubtree\(layout\.groups, currentHierarchy, group\.id, destinationId, "inside"\)/, "O arraste para grupos deve manter a ordem dos subgrupos");
+assert.match(canvasGroups, /getEffectiveGroupState/, "O renderizador deve respeitar bloqueio e ocultação herdados");
+assert.match(canvasGroups, /!element\.classList\.contains\("is-layer-hidden"\)/, "Os limites visuais devem excluir descendentes ocultos");
 assert.match(sheet, /for \(const group of sourceGroups\) delete group\.layoutOrigin/, "Grupos importados da Biblioteca devem recalcular coordenadas absolutas");
 assert.doesNotMatch(canvasInteractions, /sheet\._nexusInteractionActive=true;\s*canvas\.dataset\.nexusGestureActive/, "Cliques de seleção não devem deixar o Canvas preso em estado de gesto");
 assert.match(css, /\.nexus-component\.is-group-related/, "Membros relacionados devem usar destaque sutil");
