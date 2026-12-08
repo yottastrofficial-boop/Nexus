@@ -153,6 +153,44 @@ export function translateGroupBounds(bounds, deltaX, deltaY) {
   };
 }
 
+/** Translates the saved origin used by automatic group layouts. */
+export function translateGroupLayoutOrigin(origin, deltaX, deltaY) {
+  if (!origin || typeof origin !== "object") return null;
+  return {
+    ...origin,
+    x: (finite(origin.x) ?? 0) + (finite(deltaX) ?? 0),
+    y: (finite(origin.y) ?? 0) + (finite(deltaY) ?? 0)
+  };
+}
+
+/** Translates all persisted geometry that belongs to a group. */
+export function translateGroupGeometry(group = {}, deltaX, deltaY) {
+  const next = { ...group };
+  if (group.manualBounds) next.manualBounds = translateGroupBounds(group.manualBounds, deltaX, deltaY);
+  if (group.layoutOrigin) next.layoutOrigin = translateGroupLayoutOrigin(group.layoutOrigin, deltaX, deltaY);
+  return next;
+}
+
+/** Chooses one translation for every member, preserving composition geometry. */
+export function getGroupCopyOffset(bounds, limits, preferredOffset = 20) {
+  const normalized = normalizeGroupBounds(bounds);
+  if (!normalized) return { x: 0, y: 0 };
+  const choose = (start, size, limit) => {
+    const minimum = -start;
+    const maximum = limit - (start + size);
+    if (minimum > maximum) return 0;
+    const preferred = Math.abs(finite(preferredOffset) ?? 20);
+    if (preferred >= minimum && preferred <= maximum) return preferred;
+    const reverse = -preferred;
+    if (reverse >= minimum && reverse <= maximum) return reverse;
+    return Math.max(minimum, Math.min(maximum, preferred));
+  };
+  return {
+    x: choose(normalized.x, normalized.w, finite(limits?.width) ?? normalized.x + normalized.w),
+    y: choose(normalized.y, normalized.h, finite(limits?.height) ?? normalized.y + normalized.h)
+  };
+}
+
 /** Returns a composition's placement bounds, including manually expanded groups. */
 export function getGroupCompositionBounds(groups = [], components = []) {
   const componentBounds = (components ?? []).map(component => {
