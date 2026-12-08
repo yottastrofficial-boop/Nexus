@@ -1,3 +1,7 @@
+## Controle da versão 1.0.0.214 — correção de seleção do Canvas
+
+A versão 1.0.0.214 integra a PR #218. A correção reserva a borda dos membros de grupo antes da seleção e limita o estado selecionado à mudança de cor da borda. A CI aprovou 98/98 arquivos de sintaxe e 91/91 arquivos de teste; o pacote Foundry foi construído. O workflow oficial deve confirmar a publicação do ZIP e sincronizar o manifesto. A validação funcional/visual no Foundry VTT 14.360 permanece manual; o checkpoint funcional confirmado continua em 1.0.0.70 até haver evidência documentada no cliente real.
+
 ## Controle da versão 1.0.0.213 (publicada)
 
 A versão 1.0.0.213 integra a revisão estrutural do Canvas, grupos, seleção, redimensionamento e temas da PR #217. A CI aprovou os contratos automatizados, o pacote foi construído e o asset `nexus.zip` foi confirmado na release oficial. O manifesto estável foi sincronizado após a publicação. O teste funcional/visual no cliente real deve ser registrado separadamente; o checkpoint funcional confirmado permanece em 1.0.0.70 até a conclusão da validação manual. Release: https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.213.
