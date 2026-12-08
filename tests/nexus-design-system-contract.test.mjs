@@ -103,7 +103,8 @@ assert.ok(designSystem.includes('body :not(#sidebar):not(#sidebar *):not(i):not(
   "Profile typography must apply all icon exclusions to the same element, preserving native Foundry/Font Awesome families.");
 assert.match(designSystem, /@media \(prefers-reduced-motion: reduce\)/,
   "Native control transitions must respect the operating system reduced-motion preference.");
-const selectedCanvasRule = designSystem.slice(designSystem.lastIndexOf("html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.is-selected"));
+const selectedCanvasRuleStart = designSystem.lastIndexOf("html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.is-selected");
+const selectedCanvasRule = designSystem.slice(selectedCanvasRuleStart, designSystem.indexOf("}", selectedCanvasRuleStart));
 assert.match(selectedCanvasRule, /border-color:/,
   "Canvas selection must retain the real component border as its highlight.");
 assert.doesNotMatch(selectedCanvasRule, /background(?:-color)?\s*:/,
