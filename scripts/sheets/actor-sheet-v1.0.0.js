@@ -19,7 +19,7 @@ import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
-import { buildGroupHierarchy, getGroupDescendantComponentIds, validateGroupParent } from "../core/group-hierarchy.js";
+import { buildGroupHierarchy, getGroupDescendantComponentIds, getGroupsFullyContainedInSelection, validateGroupParent } from "../core/group-hierarchy.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
@@ -2264,7 +2264,16 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     this._captureHistory();
     layout.components = layout.components.filter(component => !valid.has(component.id));
-    layout.groups = (layout.groups ?? []).map(group => ({ ...group, componentIds: (group.componentIds ?? []).filter(id => !valid.has(id)) })).filter(group => group.componentIds.length >= 2);
+    const remainingGroups = (layout.groups ?? []).map(group => ({
+      ...group,
+      componentIds: (group.componentIds ?? []).filter(id => !valid.has(id))
+    }));
+    const remainingHierarchy = buildGroupHierarchy(remainingGroups, layout.components);
+    // A group remains valid with one direct component or with components
+    // contained by child groups. Remove only branches with no descendants.
+    layout.groups = remainingGroups.filter(group =>
+      (remainingHierarchy.descendants.get(String(group.id)) ?? []).length > 0
+    );
     layout.links = (layout.links ?? []).map(link => ({ ...link, members: (link.members ?? []).filter(id => !valid.has(id)) })).filter(link => link.members.length >= 2);
     await this._writeLayouts(layouts, active);
     this._selectedIds = new Set(); this._selectedGroupId = null; this._componentEditorTargetId = null;
@@ -2278,7 +2287,24 @@ export class NexusActorSheet extends NexusActorSheetBase {
     layout.groups ??= [];
     const idMap = new Map(sources.map(source => [source.id, `cmp-${foundry.utils.randomID(8)}`]));
     const copies = sources.map(source => ({ ...clone(source), id: idMap.get(source.id), x: clamp(source.x + layout.gridSize, 0, layout.width - source.w), y: clamp(source.y + layout.gridSize, 0, layout.height - source.h), z: Number(source.z) || 0, stackOrder: Math.max(-1, ...layout.components.map(c => Number(c.stackOrder) || 0)) + 1 + sources.indexOf(source) }));
-    const duplicatedGroups = (layout.groups ?? []).filter(g => (g.componentIds ?? []).length >= 2 && (g.componentIds ?? []).every(id => idMap.has(id))).map(g => ({ ...clone(g), id: `grp-${foundry.utils.randomID(8)}`, name: `${g.name ?? "Grupo"} (cópia)`, componentIds: g.componentIds.map(id => idMap.get(id)) }));
+    const sourceGroups = getGroupsFullyContainedInSelection(
+      layout.groups ?? [],
+      layout.components,
+      sources.map(source => source.id)
+    );
+    const groupIdMap = new Map(sourceGroups.map(group => [
+      String(group.id),
+      `grp-${foundry.utils.randomID(8)}`
+    ]));
+    const duplicatedGroups = sourceGroups.map(group => ({
+      ...clone(group),
+      id: groupIdMap.get(String(group.id)),
+      parentGroupId: groupIdMap.get(String(group.parentGroupId ?? "")) ?? "",
+      name: `${group.name ?? "Grupo"} (cópia)`,
+      componentIds: (group.componentIds ?? [])
+        .filter(id => idMap.has(String(id)))
+        .map(id => idMap.get(String(id)))
+    }));
     layout.components.push(...copies); layout.groups.push(...duplicatedGroups);
     await this._writeLayouts(layouts, active); this._selectedIds = new Set(copies.map(c => c.id)); this._selectedGroupId = duplicatedGroups[0]?.id ?? null; this.render({ force: true });
   }
