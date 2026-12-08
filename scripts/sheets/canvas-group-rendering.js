@@ -79,7 +79,7 @@ export function renderCanvasGroups(sheet, root) {
     const members = ids.map(id => elementById.get(String(id))).filter(element => element && !element.hidden);
     if (!members.length) continue;
     const rects = members.map(getElementRect);
-    const bounds = getGroupSurfaceBounds(group, rects);
+    const bounds = getGroupSurfaceBounds(group, rects, sheet._currentLayout ?? {});
     if (!bounds) continue;
     const { x, y, w, h } = bounds;
     Object.assign(group, bounds);
