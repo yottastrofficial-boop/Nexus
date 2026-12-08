@@ -1,3 +1,10 @@
+## 1.0.0.211 — Reinício da linha de desenvolvimento
+
+- Restaura a árvore completa da 1.0.0.185 como base de trabalho.
+- Atualiza a versão do pacote e do manifesto para 1.0.0.211.
+- Retoma o desenvolvimento a partir desta referência, sem incorporar as alterações posteriores.
+- A homologação funcional e visual no Foundry VTT 14.360 permanece necessária.
+
 ## 1.0.0.185 — Correções de interação e estados visuais (candidata)
 
 - Torna clicável a superfície livre das abas da Biblioteca sem misturar as ações de seleção e fechamento.
