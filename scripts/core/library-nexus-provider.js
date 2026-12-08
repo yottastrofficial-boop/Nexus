@@ -1,5 +1,6 @@
 import { THEME_PALETTES } from "./theme.js";
 import { DESIGN_THEME_CHOICES } from "./design-constants.js";
+import { DESIGN_PROFILE_SCHEMA_VERSION } from "./design-profile.js";
 import {
   NEXUS_LIBRARY_COLLECTIONS,
   getLegacyNexusLibraryFlags,
