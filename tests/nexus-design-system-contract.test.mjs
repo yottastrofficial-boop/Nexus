@@ -93,6 +93,11 @@ assert.ok(designSystem.slice(textButtonStart, textButtonEnd).includes(':not([cla
   "Only ordinary text buttons may inherit the profile font.");
 
 assert.match(designSystem, /nexus-component-buttons-background/);
+assert.match(designSystem, /\[role="button"\]\.is-selected[\s\S]*?:not\(\.nexus-component\)/,
+  "The generic selected-control fill must not recolor Canvas cards that use role=button.");
+assert.match(designSystem, /\.nexus-component:not\(\.is-group-member\):not\(:has\(\.nexus-token-subcanvas\)\)/,
+  "Theme category styling must preserve token subcanvas cards as a visual exception.");
+
 assert.match(designSystem, /\.nexus-component:not\(\.is-group-member\)[\s\S]*?background:var\(--nexus-component-bg,var\(--nexus-component-containers-background/,
   "regular Canvas cards must consume the active theme's container category while preserving explicit card overrides.");
 assert.match(designSystem, /border-color:var\(--nexus-component-border,var\(--nexus-component-containers-border/,
