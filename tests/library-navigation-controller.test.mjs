@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
 import { createLibraryNavigationController } from "../scripts/library/library-navigation-controller.js";
 
-const handlers = new Map();
 const makeButton = () => ({
   disabled: false,
-  addEventListener(type, callback) { handlers.set(type, callback); }
+  handlers: new Map(),
+  addEventListener(type, callback) { this.handlers.set(type, callback); }
 });
 const buttons = {
   "[data-library-history-back]": makeButton(),
@@ -62,7 +62,7 @@ assert.equal(buttons["[data-library-history-forward]"].disabled, true);
 assert.equal(buttons["[data-library-history-up]"].disabled, false);
 
 controller.bindHistoryControls();
-await handlers.get("click")?.();
+await buttons["[data-library-history-back]"].handlers.get("click")?.();
 assert.equal(state.smartView, "recent");
 assert.equal(state.folder, "");
 assert.equal(counters.sync, 1);
@@ -73,7 +73,7 @@ assert.equal(counters.render, 1);
 
 state = { ...state, smartView: "all", folder: "child", collectionId: "collection" };
 const upButton = buttons["[data-library-history-up]"];
-await handlers.get("click")?.();
+await buttons["[data-library-history-up]"].handlers.get("click")?.();
 assert.equal(state.folder, "root");
 assert.equal(state.smartView, "all");
 assert.equal(state.collectionId, "");
