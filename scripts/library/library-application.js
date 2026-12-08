@@ -909,7 +909,8 @@ export function createLibraryApplicationClass({
         });
       });
       const breadcrumbs = root.querySelector("[data-library-breadcrumbs]");
-      let navigation;\n      tabStrip?.addEventListener("dragover", event => {
+      let navigation;
+      tabStrip?.addEventListener("dragover", event => {
         const types = Array.from(event.dataTransfer?.types ?? []);
         if (!types.includes("application/x-nexus-library-tab")) return;
         event.preventDefault();
