@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { getCollapsedGroupVisibility } from "../scripts/sheets/canvas-group-rendering.js";
 import { normalizeGroupPresentation } from "../scripts/core/group-composition.js";
 
@@ -36,4 +37,12 @@ test("only visible section headers can persist a collapsed state", () => {
   assert.equal(normalizeGroupPresentation({ kind: "section", showHeader: true, collapsed: true }).collapsed, true);
   assert.equal(normalizeGroupPresentation({ kind: "section", showHeader: false, collapsed: true }).collapsed, false);
   assert.equal(normalizeGroupPresentation({ kind: "container", showHeader: true, collapsed: true }).collapsed, false);
+});
+
+test("Canvas interactions reuse the canonical group renderer instead of maintaining a competing renderer", async () => {
+  const source = await readFile(new URL("../scripts/sheets/canvas-interactions.js", import.meta.url), "utf8");
+  assert.match(source, /import \\{ renderCanvasGroups \\} from "\\.\\/canvas-group-rendering\\.js"/);
+  assert.match(source, /const renderGroups = \\(\\) => \\{\\s*const state = renderCanvasGroups\\(sheet, root\\)/);
+  assert.doesNotMatch(source, /const surface = document\\.createElement\\("div"\\)/,
+    "Canvas interactions must not create a second implementation of group surfaces");
 });
