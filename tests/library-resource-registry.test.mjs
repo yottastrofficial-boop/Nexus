@@ -5,8 +5,15 @@ import {
   createFoundryLibraryProvider,
   createDefaultLibraryResourceRegistry
 } from "../scripts/core/library-resource-registry.js";
+import { createNexusLibraryProvider as createNexusLibraryProviderModule } from "../scripts/core/library-nexus-provider.js";
+import { createFoundryLibraryProvider as createFoundryLibraryProviderModule } from "../scripts/core/library-foundry-provider.js";
 import { createEmptyNexusLibraryStore, updateNexusLibraryStore, resetNexusThemeAndFontResources } from "../scripts/core/library-store.js";
 import { createLibraryResourceRepository } from "../scripts/core/library-resource-repository.js";
+
+assert.strictEqual(createNexusLibraryProvider, createNexusLibraryProviderModule,
+  "The public registry entry point must re-export the extracted NEXUS provider.");
+assert.strictEqual(createFoundryLibraryProvider, createFoundryLibraryProviderModule,
+  "The public registry entry point must re-export the extracted Foundry provider.");
 
 const hookListeners = new Map();
 globalThis.Hooks = {
