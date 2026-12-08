@@ -1,4 +1,4 @@
-## Controle da versão candidata 1.0.0.213
+## Controle da versão 1.0.0.213
 
 A versão 1.0.0.213 integra a revisão estrutural do Canvas, grupos, seleção, redimensionamento e temas da PR #217. A CI confirma apenas os contratos automatizados e a integridade do pacote; o teste funcional/visual no cliente real deve ser registrado separadamente. O manifesto estável permanece em 1.0.0.212 até a confirmação do asset `nexus.zip` e da release pelo workflow oficial. O checkpoint funcional confirmado permanece em 1.0.0.70 até a conclusão da validação manual.
 
