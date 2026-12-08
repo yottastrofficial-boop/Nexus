@@ -1,0 +1,74 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  getGroupBoundsMap,
+  getGroupCompositionBounds,
+  normalizeGroupBounds,
+  resizeGroupBounds,
+  resolveGroupBounds,
+  translateGroupBounds
+} from "../scripts/core/group-geometry.js";
+import { buildGroupHierarchy } from "../scripts/core/group-hierarchy.js";
+
+test("manual frame expands around content without changing component geometry", () => {
+  const content = { x: 100, y: 80, w: 120, h: 60 };
+  const manual = { x: 80, y: 60, w: 180, h: 110 };
+  assert.deepEqual(resolveGroupBounds({ manualBounds: manual }, content), manual);
+  assert.deepEqual(content, { x: 100, y: 80, w: 120, h: 60 });
+});
+
+test("content outside a manual frame expands the group instead of clipping members", () => {
+  assert.deepEqual(
+    resolveGroupBounds({ manualBounds: { x: 20, y: 20, w: 80, h: 60 } }, { x: 10, y: 15, w: 120, h: 90 }),
+    { x: 10, y: 15, w: 120, h: 90 }
+  );
+});
+
+test("nested group frames contribute to their parent bounds", () => {
+  const groups = [
+    { id: "parent", componentIds: ["a"] },
+    { id: "child", parentGroupId: "parent", componentIds: ["b"], manualBounds: { x: 5, y: 5, w: 300, h: 200 } }
+  ];
+  const components = [
+    { id: "a", x: 100, y: 100, w: 40, h: 30 },
+    { id: "b", x: 120, y: 120, w: 40, h: 30 }
+  ];
+  const tree = buildGroupHierarchy(groups, components);
+  const bounds = getGroupBoundsMap(groups, components, tree);
+  assert.deepEqual(bounds.get("child"), { x: 5, y: 5, w: 300, h: 200 });
+  assert.deepEqual(bounds.get("parent"), { x: 5, y: 5, w: 300, h: 200 });
+});
+
+test("resize supports all eight directions and keeps the opposite edge fixed", () => {
+  const start = { x: 100, y: 100, w: 200, h: 120 };
+  assert.deepEqual(resizeGroupBounds(start, "e", 40, 0, { width: 800, height: 800 }), { x: 100, y: 100, w: 240, h: 120 });
+  assert.deepEqual(resizeGroupBounds(start, "w", 40, 0, { width: 800, height: 800 }), { x: 140, y: 100, w: 160, h: 120 });
+  assert.deepEqual(resizeGroupBounds(start, "n", 0, -20, { width: 800, height: 800 }), { x: 100, y: 80, w: 200, h: 140 });
+  assert.deepEqual(resizeGroupBounds(start, "se", 25, 15, { width: 800, height: 800 }), { x: 100, y: 100, w: 225, h: 135 });
+});
+
+test("resize respects grid, minimum size and canvas limits", () => {
+  assert.deepEqual(
+    resizeGroupBounds({ x: 100, y: 100, w: 200, h: 120 }, "nw", -17, -13, { width: 800, height: 800 }, { grid: 20 }),
+    { x: 80, y: 80, w: 220, h: 140 }
+  );
+  assert.deepEqual(
+    resizeGroupBounds({ x: 0, y: 0, w: 110, h: 80 }, "nw", 1000, 1000, { width: 800, height: 800 }),
+    { x: 0, y: 0, w: 110, h: 80 }
+  );
+  assert.equal(normalizeGroupBounds({ x: NaN, y: 0, w: 10, h: 10 }), null);
+});
+
+test("manual frames translate and composition bounds include their expansion", () => {
+  assert.deepEqual(
+    translateGroupBounds({ x: 20, y: 30, w: 200, h: 100 }, 15, -5),
+    { x: 35, y: 25, w: 200, h: 100 }
+  );
+  assert.deepEqual(
+    getGroupCompositionBounds(
+      [{ manualBounds: { x: -10, y: -5, w: 250, h: 160 } }],
+      [{ id: "a", x: 0, y: 0, w: 100, h: 60 }]
+    ),
+    { x: -10, y: -5, w: 250, h: 160 }
+  );
+});
