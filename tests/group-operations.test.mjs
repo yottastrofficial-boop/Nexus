@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   cloneGroupAwareSelection,
   getCompleteGroupsForSelection,
+  normalizeGroupHierarchy,
   removeComponentsFromGroupHierarchy,
   shiftGroupLayoutOrigins
 } from "../scripts/core/group-operations.js";
@@ -117,4 +118,19 @@ test("relative library origins can be translated to and from Canvas coordinates"
   ]);
   const restored = shiftGroupLayoutOrigins(relative, 10, 20);
   assert.deepEqual(restored.map(group => group.layoutOrigin), groups.map(group => group.layoutOrigin));
+});
+
+test("normalization persists a cycle-free hierarchy and unique direct component ownership", () => {
+  const corruptGroups = [
+    { id: "first", parentGroupId: "second", componentIds: ["a", "b"] },
+    { id: "second", parentGroupId: "first", componentIds: ["b", "missing"] },
+    { id: "orphan", parentGroupId: "missing-parent", componentIds: ["c"] }
+  ];
+  const normalized = normalizeGroupHierarchy(corruptGroups, components);
+  assert.equal(normalized[0].parentGroupId, "");
+  assert.equal(normalized[1].parentGroupId, "first");
+  assert.equal(normalized[2].parentGroupId, "");
+  assert.deepEqual(normalized[0].componentIds, ["a", "b"]);
+  assert.deepEqual(normalized[1].componentIds, []);
+  assert.deepEqual(normalized[2].componentIds, ["c"]);
 });
