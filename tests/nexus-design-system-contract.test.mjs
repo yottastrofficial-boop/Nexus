@@ -93,6 +93,11 @@ assert.ok(designSystem.slice(textButtonStart, textButtonEnd).includes(':not([cla
   "Only ordinary text buttons may inherit the profile font.");
 
 assert.match(designSystem, /nexus-component-buttons-background/);
+assert.match(designSystem, /\.nexus-component:not\(\.is-group-member\)[\s\S]*?background:var\(--nexus-component-bg,var\(--nexus-component-containers-background/,
+  "regular Canvas cards must consume the active theme's container category while preserving explicit card overrides.");
+assert.match(designSystem, /border-color:var\(--nexus-component-border,var\(--nexus-component-containers-border/,
+  "Canvas card borders must follow the active theme unless the card has an explicit border override.");
+
 assert.match(designSystem, /nexus-component-highlights-border-style/);
 assert.match(designSystem, /data-nexus-theme="foundry"/);
 assert.ok(designSystem.includes("html.nexus-design-system .nexus-sheet .nexus-workspace"),
