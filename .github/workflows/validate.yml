@@ -24,3 +24,16 @@ jobs:
       - name: Validate package and regressions
         run: |
           node tests/run-all.mjs
+
+      - name: Build Foundry test package
+        run: |
+          zip -r nexus.zip system.json scripts templates styles assets lang README.md CHANGELOG.md
+          unzip -t nexus.zip
+
+      - name: Upload Foundry test package
+        uses: actions/upload-artifact@v4
+        with:
+          name: nexus-foundry-test-${{ github.sha }}
+          path: nexus.zip
+          if-no-files-found: error
+          retention-days: 14
