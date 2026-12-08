@@ -6,6 +6,7 @@ import {
   clearGroupSurfaceInsetsForComponents,
   constrainGroupSurfaceBounds,
   getCanvasContentBounds,
+  getGroupLayoutOrigin,
   getGroupSurfaceBounds,
   getGroupSurfaceInsets,
   normalizeGroupSurfaceInsets,
@@ -17,6 +18,12 @@ const contentBounds = getCanvasContentBounds([
   { x: 150, y: 70, w: 30, h: 20 }
 ]);
 assert.deepEqual(contentBounds, { x: 40, y: 30, w: 140, h: 60 });
+assert.deepEqual(
+  getGroupLayoutOrigin([{ x: 40, y: 30, w: 80, h: 50 }, { x: 10, y: 80, w: 20, h: 20 }], { padding: 8, showHeader: true }),
+  { x: 2, y: -6 },
+  "automatic group origins must be calculated from defined content bounds"
+);
+assert.equal(getGroupLayoutOrigin([], { padding: 8 }), null);
 assert.deepEqual(getGroupSurfaceBounds({}, [
   { x: 40, y: 30, w: 80, h: 50 },
   { x: 150, y: 70, w: 30, h: 20 }
