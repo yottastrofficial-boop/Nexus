@@ -226,3 +226,33 @@ export function getEffectiveGroupState(hierarchy, groupId) {
   }
   return state;
 }
+
+
+/** Reorders a complete group subtree relative to another group without splitting descendants. */
+export function reorderGroupSubtree(groups = [], hierarchy, sourceGroupId, targetGroupId, placement = "before") {
+  const sourceId = String(sourceGroupId ?? ""), targetId = String(targetGroupId ?? "");
+  if (!sourceId || !targetId || sourceId === targetId || !hierarchy?.groupById?.has(sourceId) || !hierarchy.groupById.has(targetId)) return groups;
+  const collect = rootId => {
+    const ids = new Set();
+    const stack = [rootId];
+    while (stack.length) {
+      const id = stack.pop();
+      if (ids.has(id)) continue;
+      ids.add(id);
+      for (const childId of hierarchy.children.get(id) ?? []) stack.push(childId);
+    }
+    return ids;
+  };
+  const sourceIds = collect(sourceId);
+  if (sourceIds.has(targetId)) return groups;
+  const targetIds = collect(targetId);
+  const sourceBlock = (groups ?? []).filter(group => sourceIds.has(String(group?.id ?? "")));
+  const remaining = (groups ?? []).filter(group => !sourceIds.has(String(group?.id ?? "")));
+  const targetIndexes = remaining
+    .map((group, index) => targetIds.has(String(group?.id ?? "")) ? index : -1)
+    .filter(index => index >= 0);
+  if (!sourceBlock.length || !targetIndexes.length) return groups;
+  const insertAt = placement === "before" ? Math.min(...targetIndexes) : Math.max(...targetIndexes) + 1;
+  remaining.splice(insertAt, 0, ...sourceBlock);
+  return remaining;
+}
