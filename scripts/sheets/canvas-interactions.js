@@ -244,6 +244,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const snapshot = createGroupSelectionSnapshot({
         groups: sheet._currentLayout?.groups ?? [],
         components: sheet._currentLayout?.components ?? [],
+        links: sheet._currentLayout?.links ?? [],
         selectedIds: sheet._selectedIds ?? [],
         cloneValue: clone
       });
@@ -277,6 +278,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       layout.components.push(...copies.components);
       layout.groups ??= [];
       layout.groups.push(...copies.groups);
+      layout.links ??= [];
+      layout.links.push(...(copies.links ?? []));
       await sheet._writeLayouts(layouts, active, { render: false });
       sheet._currentLayout = layouts[active];
       sheet._selectedIds = new Set(copies.components.map(component => component.id));
