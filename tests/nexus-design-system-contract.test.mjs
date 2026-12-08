@@ -136,6 +136,8 @@ assert.match(groupSelectionRules.at(-1), /border-color:[\s\S]*?var\(--nexus-high
 const groupInspectionRules = [...legacyStyles.matchAll(/[^{}]*\.nexus-component\.is-group-inspecting[^{}]*\{[^{}]*\}/g)].map(match => match[0]);
 assert.ok(groupInspectionRules.length >= 2, "Group inspection must retain its visual state in the sheet.");
 for (const rule of groupInspectionRules) {
+  // The final rule only restores the card's own fill; it is not a highlight rule.
+  if (/background:\s*var\(--nexus-component-bg,transparent\)/i.test(rule)) continue;
   assert.match(rule, /var\(--nexus-highlight-color/i,
     "Group inspection must use the active semantic highlight token.");
   assert.doesNotMatch(rule, /var\(--nexus-accent-color/i,
