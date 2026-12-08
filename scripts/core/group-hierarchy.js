@@ -55,6 +55,29 @@ export function buildGroupHierarchy(groups = [], components = []) {
   }
 
   const roots = validGroups.filter(group => !parentById.get(String(group.id))).map(group => String(group.id));
+  const effectiveHiddenById = new Map();
+  const effectiveLockedById = new Map();
+  const stateStack = roots.slice().reverse().map(id => ({ id, hidden: false, locked: false }));
+  while (stateStack.length) {
+    const state = stateStack.pop();
+    const group = groupById.get(state.id);
+    if (!group) continue;
+    const hidden = state.hidden || group.hidden === true;
+    const locked = state.locked || group.locked === true;
+    effectiveHiddenById.set(state.id, hidden);
+    effectiveLockedById.set(state.id, locked);
+    const childIds = children.get(state.id) ?? [];
+    for (let index = childIds.length - 1; index >= 0; index--) {
+      stateStack.push({ id: childIds[index], hidden, locked });
+    }
+  }
+  const componentHiddenByGroup = new Map();
+  const componentLockedByGroup = new Map();
+  for (const [componentId, ownerId] of componentOwner) {
+    componentHiddenByGroup.set(componentId, effectiveHiddenById.get(ownerId) === true);
+    componentLockedByGroup.set(componentId, effectiveLockedById.get(ownerId) === true);
+  }
+
   const postorder = [];
   const traversal = roots.slice().reverse().map(id => ({ id, expanded: false }));
   while (traversal.length) {
@@ -117,7 +140,10 @@ export function buildGroupHierarchy(groups = [], components = []) {
     if (!componentOwner.has(id)) rows.push({ id, kind: "component", depth: 0 });
   }
 
-  return { groupById, parentById, directComponents, children, descendants, roots, rows, componentOwner, depthById };
+  return {
+    groupById, parentById, directComponents, children, descendants, roots, rows, componentOwner, depthById,
+    effectiveHiddenById, effectiveLockedById, componentHiddenByGroup, componentLockedByGroup
+  };
 }
 
 /**
