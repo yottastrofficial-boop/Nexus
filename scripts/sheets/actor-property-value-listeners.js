@@ -36,7 +36,8 @@ export function activateActorPropertyValueListeners(sheet, inspectorNamespace, i
       $(document).on(`change${inspectorNamespace}`, "[data-property-value]", async event => {
         const input = event.currentTarget;
         if (!isSheetOwnedControl(input)) return;
-        await serializeActorPropertyWrite(sheet.actor, async () => {
+        const propertyService = globalThis.game?.nexus?.properties;
+        const persistChange = async () => {
         const path = normalizeNexusPropertyPath(input.dataset.propertyPath);
         if (!path || path.split(".").some(part => ["__proto__", "prototype", "constructor"].includes(part))) return;
         const kind = input.dataset.propertyKind;
@@ -68,9 +69,10 @@ export function activateActorPropertyValueListeners(sheet, inspectorNamespace, i
             return;
           }
           if (skillFormulaMatch) {
-            await sheet.actor.update({ [`system.skills.${skillFormulaMatch[1]}.formula`]: String(value).trim().slice(0, 500) }, { render: false });
+            const formula = String(value).trim().slice(0, 500);
+            if (propertyService?.write) await propertyService.write(sheet.actor, path, formula);
+            else await sheet.actor.update({ [`system.skills.${skillFormulaMatch[1]}.formula`]: formula }, { render: false });
           } else {
-            const propertyService = globalThis.game?.nexus?.properties;
             if (propertyService?.write) await propertyService.write(sheet.actor, path, String(value), { expression: true });
             else await writePropertyExpression(sheet.actor, path, String(value));
           }
@@ -84,7 +86,8 @@ export function activateActorPropertyValueListeners(sheet, inspectorNamespace, i
             globalThis.ui?.notifications?.warn?.("Fórmula inválida. Use caminhos de propriedades numéricas e operadores suportados.");
             return;
           }
-          await sheet.actor.update({ [`system.skills.${skillFormulaMatch[1]}.formula`]: formula }, { render: false });
+          if (propertyService?.write) await propertyService.write(sheet.actor, path, formula);
+          else await sheet.actor.update({ [`system.skills.${skillFormulaMatch[1]}.formula`]: formula }, { render: false });
           sheet._refreshBoundComponentsSafely();
           return;
         }
@@ -92,7 +95,6 @@ export function activateActorPropertyValueListeners(sheet, inspectorNamespace, i
         const valueKind = kind;
         if (resolvedPath.readOnly) {
           if (String(value ?? "").trim() === "" && typeof existingExpression === "string") {
-            const propertyService = globalThis.game?.nexus?.properties;
             if (propertyService?.write) await propertyService.write(sheet.actor, path, null, { expression: true });
             else await writePropertyExpression(sheet.actor, path, null);
             sheet._refreshBoundComponentsSafely();
@@ -115,7 +117,6 @@ export function activateActorPropertyValueListeners(sheet, inspectorNamespace, i
             return;
           } else value = String(value).trim().toLowerCase() === "true";
         }
-        const propertyService = globalThis.game?.nexus?.properties;
         if (propertyService?.write) {
           if (path === "name") value = String(value).slice(0, 100);
           if (["img", "prototypeToken.texture.src"].includes(targetPath)) {
@@ -133,7 +134,7 @@ export function activateActorPropertyValueListeners(sheet, inspectorNamespace, i
             if (!/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(color)) return;
             value = color;
           }
-          await propertyService.write(sheet.actor, path, value);
+          await propertyService.write(sheet.actor, path, value, { clearExpression: typeof existingExpression === "string" });
         } else {
           if (path === "name") await sheet.actor.update({ name: String(value).slice(0, 100) }, { render: false });
           else if (["img", "prototypeToken.texture.src"].includes(targetPath)) {
@@ -178,11 +179,16 @@ export function activateActorPropertyValueListeners(sheet, inspectorNamespace, i
           }
         // Persist the replacement value first. If the document update fails,
         // the previous formula remains intact instead of being silently lost.
-        if (typeof existingExpression === "string") {
+        if (typeof existingExpression === "string" && !propertyService?.write) {
           await writePropertyExpression(sheet.actor, path, null);
         }
         sheet._refreshBoundComponentsSafely();
-        // The serialized writer already logs/notifies before rethrowing; consume here to avoid an unhandled UI event rejection.
-        }).catch(() => {});
+        };
+        // The public service owns serialization when available; the fallback queue
+        // is used only by older integrations, avoiding a re-entrant queue deadlock.
+        const savePromise = propertyService?.write
+          ? persistChange()
+          : serializeActorPropertyWrite(sheet.actor, persistChange);
+        await savePromise.catch(() => {});
       });
 }

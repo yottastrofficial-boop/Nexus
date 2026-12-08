@@ -325,6 +325,8 @@ assert.ok(sheet.includes("service?.read ? service.read(actor, options)"), "O sel
 assert.ok(sheet.includes("propertyService.subscribe(this.actor"), "A ficha deve observar alterações pela API pública");
 assert.ok(sheet.includes("this._nexusPropertyUnsubscribe?.()"), "A inscrição de reatividade deve ser encerrada no teardown da ficha");
 assert.ok(actorPropertyService.includes("serializeActorPropertyWrite"), "A fachada deve serializar gravações por Actor");
+assert.ok(actorPropertyService.includes("options.clearExpression === true"), "A remoção de fórmula deve ocorrer dentro da mesma operação serializada da gravação física");
+assert.ok(propertyValueListeners.includes("clearExpression: typeof existingExpression === \"string\""), "O Inspector deve solicitar a remoção da fórmula somente após substituir o valor");
 assert.ok(actorPropertyService.includes("nexusPropertyUpdated"), "A fachada deve publicar eventos de alteração de propriedades");
 assert.ok(actorPropertyService.includes("binding.readOnly || (binding.virtual"), "A fachada deve bloquear gravações em propriedades virtuais/somente leitura");
 
@@ -1817,7 +1819,7 @@ assert.match(css, /nexus-data-binding-inline/, "O vínculo deve usar o layout co
 assert.match(propertyValueListeners, /String\(value\)\.trim\(\) === ""\) value = 0/, "Campos numéricos vazios devem ser persistidos como zero");
 assert.ok(propertyValueListeners.includes("$(document).on(`input${inspectorNamespace}`, \"[data-property-value]\""), "O editor deve receber eventos depois de ser movido para a janela flutuante");
 assert.ok(propertyValueListeners.includes("$(document).on(`change${inspectorNamespace}`, \"[data-property-value]\""), "O salvamento de propriedades deve ser delegado ao documento");
-assert.match(propertyValueListeners, /serializeActorPropertyWrite\(sheet\.actor, async[\s\S]*?\}\)\.catch\(\(\) => \{\}\)/, "Falhas de persistência de propriedades devem ser tratadas no limite do listener");
+assert.match(propertyValueListeners, /propertyService\?\.write\s*\?\s*persistChange\(\)\s*:\s*serializeActorPropertyWrite\(sheet\.actor,\s*persistChange\)/, "A API pública deve ser a única proprietária da fila quando disponível");
 assert.match(sheet, /_refreshBoundComponentsSafely\(changes = null\)[\s\S]*?catch \(error\)[\s\S]*?A gravação foi concluída/, "Falhas de atualização visual não devem ser reportadas como falhas de persistência");
 assert.ok(propertyValueListeners.includes("sheet._refreshBoundComponentsSafely()"), "O Inspector deve atualizar prévias sem confundir falhas visuais com falhas de gravação");
 assert.match(sheetListeners, /serializeActorPropertyWrite\(sheet\.actor, async[\s\S]*?\}\)\.catch\(\(\) => \{\}\)/, "Falhas de persistência de recursos devem ser tratadas no limite do listener");

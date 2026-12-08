@@ -66,3 +66,16 @@ test("a ativação do Canvas ocorre uma única vez e somente após a preparaçã
     "Canvas deve ser ativado depois da mídia e dos componentes vinculados");
   assert.equal(sheetSource.split("this._activateCanvas($(form))").length - 1, 1);
 });
+
+
+test("the Inspector does not nest the public property service inside the same Actor write queue", () => {
+  const source = readFileSync(new URL("../scripts/sheets/actor-property-value-listeners.js", import.meta.url), "utf8");
+  assert.ok(source.includes("const persistChange = async () => {"));
+  assert.ok(source.includes("? persistChange()"));
+  assert.ok(source.includes(": serializeActorPropertyWrite(sheet.actor, persistChange)"));
+  assert.doesNotMatch(
+    source,
+    /serializeActorPropertyWrite\(sheet\.actor, async[\s\S]*?propertyService\.write/,
+    "A gravação pública já serializa internamente e não pode ficar aninhada na mesma fila"
+  );
+});

@@ -168,3 +168,40 @@ test("subscriptions observe external Foundry updates and can be disposed", async
   await actor.update({ "system.attributes.strength": 10 });
   assert.equal(received.length, 1);
 });
+
+
+test("physical write clears a stored formula only after the replacement value is saved", async () => {
+  const { actor, service } = fixture();
+  const previousFoundry = globalThis.foundry;
+  globalThis.foundry = { utils: { deepClone: value => structuredClone(value) } };
+  actor.flags.nexus.propertyExpressions = { attributes: { strength: "{{ resources.energy.value }}" } };
+  try {
+    await service.write(actor, "attributes.strength", 12, { clearExpression: true });
+    assert.equal(actor.system.attributes.strength, 12);
+    assert.equal(actor.flags.nexus.propertyExpressions.attributes.strength, undefined);
+  } finally {
+    if (previousFoundry === undefined) delete globalThis.foundry;
+    else globalThis.foundry = previousFoundry;
+  }
+});
+
+test("a failed physical write preserves its previous formula", async () => {
+  const { actor, service } = fixture();
+  const previousFoundry = globalThis.foundry;
+  const previousError = console.error;
+  globalThis.foundry = { utils: { deepClone: value => structuredClone(value) } };
+  console.error = () => {};
+  actor.flags.nexus.propertyExpressions = { attributes: { strength: "{{ resources.energy.value }}" } };
+  actor.update = async () => { throw new Error("write failed"); };
+  try {
+    await assert.rejects(
+      service.write(actor, "attributes.strength", 12, { clearExpression: true }),
+      /write failed/
+    );
+    assert.equal(actor.flags.nexus.propertyExpressions.attributes.strength, "{{ resources.energy.value }}");
+  } finally {
+    console.error = previousError;
+    if (previousFoundry === undefined) delete globalThis.foundry;
+    else globalThis.foundry = previousFoundry;
+  }
+});

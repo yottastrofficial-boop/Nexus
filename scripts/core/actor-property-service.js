@@ -109,8 +109,14 @@ export function createActorPropertyService({
           await actor.update({ [documentPath ? target : "system." + target]: value }, { render: false, nexusPropertyService: true });
         }
       }
+      // Clear a previous formula only after the replacement value has been persisted.
+      // Keeping both operations in this queue prevents an interleaving write.
+      const clearedExpression = !isExpression && options.clearExpression === true;
+      if (clearedExpression) {
+        await writePropertyExpression(actor, normalized, null, { render: false, nexusPropertyService: true });
+      }
       invalidate(actor);
-      hooks?.callAll?.("nexusPropertyUpdated", actor, normalized, { value, expression: isExpression });
+      hooks?.callAll?.("nexusPropertyUpdated", actor, normalized, { value, expression: isExpression, clearedExpression });
       return get(actor, normalized);
     });
   };
