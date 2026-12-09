@@ -10277,3 +10277,36 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-touching-right { border-right-color: transparent !important; }
 .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-touching-bottom { border-bottom-color: transparent !important; }
 .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-touching-left { border-left-color: transparent !important; }
+
+
+/* Partial contacts hide only the shared interval on the receiving edge. */
+.nexus-sheet .nexus-canvas :is(.nexus-component,.nexus-group-surface).nexus-component-contact-cut-left,
+.nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-contact-cut-left { border-left-color: transparent !important; }
+.nexus-sheet .nexus-canvas :is(.nexus-component,.nexus-group-surface).nexus-component-contact-cut-right,
+.nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-contact-cut-right { border-right-color: transparent !important; }
+.nexus-sheet .nexus-canvas :is(.nexus-component,.nexus-group-surface).nexus-component-contact-cut-top,
+.nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-contact-cut-top { border-top-color: transparent !important; }
+.nexus-sheet .nexus-canvas :is(.nexus-component,.nexus-group-surface).nexus-component-contact-cut-bottom,
+.nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-contact-cut-bottom { border-bottom-color: transparent !important; }
+.nexus-sheet .nexus-canvas .nexus-component-contact-cut-left::before,
+.nexus-sheet .nexus-canvas .nexus-group-contact-cut-left::before {
+  content: ""; position: absolute; z-index: 3; pointer-events: none; left: 0; top: 0; bottom: 0; width: 1px;
+  background: var(--nexus-contact-cut-left);
+}
+.nexus-sheet .nexus-canvas .nexus-component-contact-cut-right::before,
+.nexus-sheet .nexus-canvas .nexus-group-contact-cut-right::before {
+  content: ""; position: absolute; z-index: 3; pointer-events: none; right: 0; top: 0; bottom: 0; width: 1px;
+  background: var(--nexus-contact-cut-right);
+}
+.nexus-sheet .nexus-canvas .nexus-component-contact-cut-top::before,
+.nexus-sheet .nexus-canvas .nexus-group-contact-cut-top::before {
+  content: ""; position: absolute; z-index: 3; pointer-events: none; top: 0; left: 0; right: 0; height: 1px;
+  background: var(--nexus-contact-cut-top);
+}
+.nexus-sheet .nexus-canvas .nexus-component-contact-cut-bottom::before,
+.nexus-sheet .nexus-canvas .nexus-group-contact-cut-bottom::before {
+  content: ""; position: absolute; z-index: 3; pointer-events: none; bottom: 0; left: 0; right: 0; height: 1px;
+  background: var(--nexus-contact-cut-bottom);
+}
+/* In edit mode the group surface owns its shared frame; member borders stay suppressed. */
+.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-member[class*="contact-cut-"]::before { display: none !important; }
