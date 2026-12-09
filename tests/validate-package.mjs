@@ -1761,10 +1761,10 @@ assert.equal(g40.classList.contains("nexus-group-corner-square-bl"),true,"O cant
 const partialA40=surface40(0,0,100,100),partialB40=surface40(100,50,100,100);
 const partialCanvas40={querySelectorAll(selector){if(selector===".nexus-component"||selector===".nexus-component:not(.is-group-member)")return[partialA40,partialB40];if(selector===".nexus-group-surface")return[];return[];}};
 updateCanvasConnectedCorners(partialCanvas40);
-assert.equal(partialA40.classList.contains("nexus-component-corner-square-br"),true,"Em contato parcial, somente o canto inferior direito do primeiro card toca a borda vizinha");
-assert.equal(partialA40.classList.contains("nexus-component-corner-square-tr"),false,"O canto superior direito não toca a borda vizinha e deve continuar arredondado");
-assert.equal(partialB40.classList.contains("nexus-component-corner-square-tl"),true,"Em contato parcial, somente o canto superior esquerdo do segundo card toca a borda vizinha");
-assert.equal(partialB40.classList.contains("nexus-component-corner-square-bl"),false,"O canto inferior esquerdo não toca a borda vizinha e deve continuar arredondado");
+assert.equal(partialA40.classList.contains("nexus-component-corner-square-br"),false,"O componente de referência preserva o canto externo");
+assert.equal(partialA40.classList.contains("nexus-component-corner-square-tr"),false,"O componente de referência preserva o canto externo");
+assert.equal(partialB40.classList.contains("nexus-component-corner-square-tl"),true,"Somente o canto receptor que toca a borda vizinha fica reto");
+assert.equal(partialB40.classList.contains("nexus-component-corner-square-bl"),false,"O canto receptor que não toca a borda permanece arredondado");
 
 assert.match(canvasGroups,/updateCanvasConnectedCorners/);
 assert.match(interactions,/Conteúdo exibido/);
