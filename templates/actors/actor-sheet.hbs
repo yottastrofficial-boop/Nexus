@@ -330,8 +330,6 @@ remove legacy typography selects                  <label class="nexus-inspector-
           </section>
           
         </div>
-      {{else if (eq nexus.mode "edit")}}
-        <div class="nexus-appearance-drawer"></div>
       {{else}}
         <div class="nexus-appearance-drawer"></div>
       {{/if}}
@@ -408,8 +406,6 @@ remove legacy typography selects                  <label class="nexus-inspector-
                 {{#if component.showProficiencyStages}}<div class="nexus-proficiency-control" role="group" aria-label="Nível de domínio">{{#each component.proficiencyStages}}<button type="button" data-proficiency-level="{{this.level}}" class="{{#if this.active}}is-active{{/if}}" aria-pressed="{{this.active}}">{{this.label}}</button>{{/each}}</div>{{/if}}
               {{/if}}
 
-              {{#if (eq ../nexus.mode "edit")}}
-              {{/if}}
             </article>
           {{/each}}
         </div>
