@@ -183,6 +183,36 @@ export function getExplicitlySelectedGroups(groups = [], hierarchy, selectedComp
  * Removes groups that no longer contain any descendant components.
  * Groups with a single direct component or nested child groups remain valid.
  */
+/**
+ * Resolves the group level to remove. An explicitly selected group takes
+ * precedence; otherwise only the outermost fully selected groups are removed,
+ * preserving nested groups as independent compositions.
+ */
+export function getGroupsSelectedForUngroup(groups = [], components = [], selectedComponentIds = [], selectedGroupIds = []) {
+  const tree = buildGroupHierarchy(groups, components);
+  const selectedComponents = new Set([...selectedComponentIds].map(String));
+  const explicitIds = new Set([...selectedGroupIds].map(String));
+  const completeGroups = (groups ?? []).filter(group => {
+    const descendants = tree.descendants.get(String(group?.id ?? "")) ?? [];
+    return descendants.length > 0 && descendants.every(id => selectedComponents.has(String(id)));
+  });
+
+  const explicitlySelected = completeGroups.filter(group => explicitIds.has(String(group.id)));
+  if (explicitlySelected.length) return explicitlySelected;
+
+  const completeIds = new Set(completeGroups.map(group => String(group.id)));
+  return completeGroups.filter(group => {
+    let parentId = tree.parentById.get(String(group.id)) ?? "";
+    const visited = new Set();
+    while (parentId && !visited.has(parentId)) {
+      if (completeIds.has(parentId)) return false;
+      visited.add(parentId);
+      parentId = tree.parentById.get(parentId) ?? "";
+    }
+    return true;
+  });
+}
+
 export function pruneEmptyGroups(groups = [], components = []) {
   const hierarchy = buildGroupHierarchy(groups, components);
   return (groups ?? []).filter(group =>
