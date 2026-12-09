@@ -1,6 +1,6 @@
-## Versão candidata — 1.0.0.222
+## Versão publicada — 1.0.0.222
 
-A 1.0.0.222 corrige a captura da seleção contextual e a composição de grupos, preserva subgrupos e ajusta os cantos de ambos os componentes de forma independente, incluindo contatos diagonais. A validação automatizada e a construção do pacote estão em andamento. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente.
+A 1.0.0.222 corrige a captura da seleção contextual e a composição de grupos, preserva subgrupos e ajusta os cantos de ambos os componentes de forma independente, incluindo contatos diagonais. A validação automatizada, a construção do pacote, a release oficial, o asset `nexus.zip` e a sincronização do manifesto estável foram confirmados pelo workflow 48393848191. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente.
 
 ## Versão publicada — 1.0.0.220
 
