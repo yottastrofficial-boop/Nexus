@@ -49,6 +49,34 @@ const verticalContacts = getCanvasCornerContactClasses([
 ], 0.1);
 assert.ok(!verticalContacts.classes[0].has("touching-bottom"), "the anchor keeps its bottom border");
 assert.ok(verticalContacts.classes[1].has("touching-top"), "the receiving card hides its top border");
+const isolatedCornerContact = getCanvasCornerContactClasses([
+  { left: 0, top: 0, right: 100, bottom: 100 },
+  { left: 100, top: 40, right: 200, bottom: 140 }
+], 0.1);
+assert.ok(isolatedCornerContact.classes[1].has("corner-square-tl"),
+  "the receiving upper-left corner must be squared when it touches the anchor side");
+assert.ok(isolatedCornerContact.classes[0].has("corner-square-br"),
+  "the anchor bottom-right corner must also be evaluated independently against the receiving side");
+for (const corner of ["tr", "br", "bl"]) {
+  assert.ok(!isolatedCornerContact.classes[1].has(`corner-square-${corner}`),
+    `an isolated upper-left contact must preserve the ${corner} radius`);
+}
+assert.equal([...isolatedCornerContact.classes[1]].filter(name => name.startsWith("corner-square-")).length, 1,
+  "corner adjustments must remain independent instead of flattening the entire component");
+assert.equal([...isolatedCornerContact.classes[0]].filter(name => name.startsWith("corner-square-")).length, 1,
+  "the anchor must also square only its corner that actually touches the other component");
+
+const diagonalCornerContact = getCanvasCornerContactClasses([
+  { left: 0, top: 0, right: 100, bottom: 100 },
+  { left: 100, top: 100, right: 200, bottom: 200 }
+], 0.1);
+assert.ok(diagonalCornerContact.classes[0].has("corner-square-br"),
+  "a diagonal contact must square the first component's bottom-right corner");
+assert.ok(diagonalCornerContact.classes[1].has("corner-square-tl"),
+  "a diagonal contact must square the second component's top-left corner");
+assert.equal([...diagonalCornerContact.classes[0]].filter(name => name.startsWith("corner-square-")).length, 1);
+assert.equal([...diagonalCornerContact.classes[1]].filter(name => name.startsWith("corner-square-")).length, 1);
+
 const partialSideContact = getCanvasCornerContactClasses([
   { left: 0, top: 0, right: 100, bottom: 200 },
   { left: 100, top: 0, right: 200, bottom: 100 }
@@ -125,6 +153,24 @@ assert.match(interactions, /if \(!sheet\._selectedIds\.has\(component\.dataset\.
   "opening a context menu on an already selected component must preserve the full selection and group identity");
 assert.match(interactions, /const selectedGroupId = groupSurface \? groupId : \(sheet\._selectedGroupId \|\| ""\)/,
   "a component's owner group must not be treated as selected when the context menu is opened on the component");
+assert.match(interactions, /selectedGroupIdsAtMenuOpen = \[\.\.\.\(sheet\._selectedGroupIds/);
+assert.match(interactions, /sheet\._groupHierarchy\?\.descendants\?\.get\(String\(group\.id\)\)/,
+  "opening a group context menu must include hidden descendants in the captured selection");
+assert.match(interactions, /componentIds: ids, groupIds: selectedGroupIdsAtMenuOpen, groupId: selectedGroupIdAtMenuOpen/,
+  "grouping must receive the exact selection captured by the context menu");
+assert.match(actorSheet, /async _groupSelection\(html, selection = \{\}\)/,
+  "group creation must accept a stable selection snapshot");
+assert.match(actorSheet, /validSelectedIds = new Set\(\[\.\.\.selectedIds\]\.filter\(id => componentById\.has\(id\)\)\)/,
+  "group creation must validate selected IDs against the active layout");
+assert.match(actorSheet, /manualBounds: \{ x: frameX, y: frameY, w: Math\.max\(1, frameRight - frameX\), h: Math\.max\(1, frameBottom - frameY\) \}/,
+  "new groups must have a visible persistent frame around their members");
+assert.match(actorSheet, /_writeLayouts\(layouts, active, \{ render: false \}\)/,
+  "group creation must persist before rendering the final selection");
+assert.match(actorSheet, /Object\.assign\(group, nextBounds\);[\s\S]*?this\._captureHistory\(\);[\s\S]*?_writeLayouts\(layouts, active, \{ render: false \}\)/,
+  "undo history must be captured only after the proposed group hierarchy is validated");
+assert.match(actorSheet, /Grupo criado\. Os componentes agora pertencem a uma composição\./,
+  "successful group creation must provide user feedback");
+
 assert.match(interactions, /const members = group\.componentIds \?\? \[\];\s*return members\.length >= 2 && members\.every/,
   "ungroup availability must not be enabled by empty groups or unrelated component ownership");
 assert.match(interactions, /Defer selection changes until the pointer actually moves/,

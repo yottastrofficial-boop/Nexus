@@ -1,6 +1,6 @@
-## Estado de distribuição — 1.0.0.221 (publicada)
+## Estado de distribuição — 1.0.0.222 (em preparação)
 
-A versão 1.0.0.221 reúne correções de precedência CSS para containers, preservação das configurações individuais de aparência, transparência das bordas compartilhadas e dos cortes parciais, e cantos conectados independentes da presença de uma cor de borda individual. A CI, a construção do pacote, a release oficial `v1.0.0.221`, o asset `nexus.zip` e a sincronização do manifesto estável foram confirmados pelo workflow 48349730928. A homologação manual no Foundry VTT 14.360 permanece pendente. O último checkpoint funcional confirmado permanece em 1.0.0.70; a publicação automatizada não o promove.
+A versão 1.0.0.222 reúne correções de agrupamento, captura da seleção contextual, preservação de subgrupos, validação da hierarquia e contatos simétricos dos cantos do Canvas. A validação automatizada está em andamento; a publicação está preparada e depende da aprovação final da CI, construção do pacote, release e sincronização do manifesto. A homologação manual no Foundry VTT 14.360 permanece pendente. O último checkpoint funcional confirmado permanece em 1.0.0.70; a publicação automatizada não o promove.
 
 ## Estado de distribuição — 1.0.0.220 (publicada)
 

@@ -10,9 +10,9 @@ const adjacent = getCanvasCornerContactClasses([
   rect(100, 0, 100, 100)
 ]);
 assert.equal(adjacent.contacts, 1);
-assert.deepEqual([...adjacent.classes[0]], [], "the anchor card keeps its original outer corners and border");
+assert.deepEqual([...adjacent.classes[0]].sort(), ["corner-square-br", "corner-square-tr"], "the anchor squares only the two corners that touch the receiving side");
 assert.deepEqual([...adjacent.classes[1]].sort(), ["corner-square-bl", "corner-square-tl", "touching-left"],
-  "only the receiving card squares its touching corners and hides its shared border");
+  "the receiving card squares its touching corners and hides its shared border");
 
 const partialEdge = getCanvasCornerContactClasses([
   rect(0, 0, 100, 100),
@@ -28,8 +28,32 @@ const cornerContact = getCanvasCornerContactClasses([
   rect(100, 100, 80, 80)
 ]);
 assert.equal(cornerContact.contacts, 1);
-assert.deepEqual([...cornerContact.classes[0]], [], "the anchor corner remains rounded");
-assert.deepEqual([...cornerContact.classes[1]], ["corner-square-tl"], "only the receiving corner becomes square");
+assert.deepEqual([...cornerContact.classes[0]], ["corner-square-br"], "the anchor bottom-right corner also touches the other card");
+assert.deepEqual([...cornerContact.classes[1]], ["corner-square-tl"], "the receiving top-left corner becomes square independently");
+
+const diagonalCases = [
+  { neighbor: rect(0, 0, 100, 100), baseCorner: "tl", neighborCorner: "br" },
+  { neighbor: rect(200, 0, 100, 100), baseCorner: "tr", neighborCorner: "bl" },
+  { neighbor: rect(0, 200, 100, 100), baseCorner: "bl", neighborCorner: "tr" },
+  { neighbor: rect(200, 200, 100, 100), baseCorner: "br", neighborCorner: "tl" }
+];
+for (const scenario of diagonalCases) {
+  const contact = getCanvasCornerContactClasses([
+    rect(100, 100, 100, 100),
+    scenario.neighbor
+  ]);
+  assert.equal(contact.contacts, 1, `diagonal contact at ${scenario.baseCorner} must be detected`);
+  assert.deepEqual(
+    [...contact.classes[0]].filter(name => name.startsWith("corner-square-")),
+    [`corner-square-${scenario.baseCorner}`],
+    `only the base component's ${scenario.baseCorner} corner may be squared`
+  );
+  assert.deepEqual(
+    [...contact.classes[1]].filter(name => name.startsWith("corner-square-")),
+    [`corner-square-${scenario.neighborCorner}`],
+    `only the neighbor's ${scenario.neighborCorner} corner may be squared`
+  );
+}
 
 const separated = getCanvasCornerContactClasses([
   rect(0, 0, 100, 100),
@@ -48,8 +72,8 @@ assert.deepEqual(partialReceiverEdge.cuts[1].left, [[0, 40]],
   "partial contacts expose exact intervals relative to the receiving edge");
 assert.ok(partialReceiverEdge.classes[1].has("contact-cut-left"));
 assert.ok(partialReceiverEdge.classes[1].has("corner-square-tl"));
-assert.deepEqual([...partialReceiverEdge.classes[0]], [],
-  "the anchor edge and its corners remain unchanged");
+assert.deepEqual([...partialReceiverEdge.classes[0]].sort(), ["corner-square-br", "corner-square-tr"],
+  "the anchor corners that meet the receiving side are squared independently");
 
 
 const createNode = (bounds, initialClasses = []) => {

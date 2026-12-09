@@ -1,13 +1,11 @@
-## 1.0.0.221 — Correções de precedência visual e bordas do Canvas
+## 1.0.0.222 — Agrupamento e contatos simétricos do Canvas
 
-- Faz a personalização CSS da categoria containers prevalecer sobre as regras temáticas dos componentes comuns do Canvas.
-- Preserva configurações individuais de fundo, borda e raio, além dos estados de seleção/realce.
-- Mantém transparentes as bordas compartilhadas e os cortes parciais após personalizações globais de borda.
-- Preserva cantos conectados de componentes e superfícies de grupo, independentemente da cor de borda individual.
-- **Distribuição:** release `v1.0.0.221`, asset `nexus.zip` e manifesto estável confirmados pelo workflow 48349730928.
-- **CI e pacote:** suíte automatizada, regressões e construção/verificação do ZIP aprovadas.
-- **Validação manual:** pendente no Foundry VTT 14.360, incluindo containers globais, personalizações individuais, grupos, cantos conectados, contatos parciais e modos Padrão/Edição.
-- **Checkpoint funcional:** não promovido; permanece em 1.0.0.70 até homologação documentada no cliente real.
+- Corrige a captura contextual da seleção e inclui descendentes dos grupos.
+- Valida a hierarquia antes de persistir e registrar o histórico.
+- Preserva subgrupos e cria moldura persistente para a composição.
+- Avalia contatos e cantos de ambos os componentes, incluindo as quatro diagonais.
+- **Distribuição:** candidata à publicação; aguarda aprovação final da CI e confirmação do asset.
+- **Homologação:** ainda requer testes manuais no Foundry VTT 14.360.
 
 ## 1.0.0.220 — Revisão estrutural do Canvas
 

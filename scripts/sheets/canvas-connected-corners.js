@@ -73,8 +73,8 @@ const contactGradient = (intervals, length, axis, color) => {
 };
 
 /**
- * Returns receiving-side corner classes and exact shared-edge intervals.
- * The anchor retains its radius and border; only the component meeting it is adjusted.
+ * Returns per-component corner classes and exact shared-edge intervals.
+ * Both rectangles are evaluated symmetrically; unrelated corners remain untouched.
  */
 export function getCanvasCornerContactClasses(rectangles = [], tolerance = 2.5, candidatePairs = null) {
   const classes = rectangles.map(() => new Set());
@@ -87,33 +87,26 @@ export function getCanvasCornerContactClasses(rectangles = [], tolerance = 2.5, 
     const overlapX = Math.min(a.right, b.right) - Math.max(a.left, b.left);
     const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
     let touching = false;
-    let receiverIndex = -1;
-    let receiverRect = null;
-    let anchorRect = null;
 
     if (overlapY > tolerance && Math.abs(a.right - b.left) <= tolerance) {
-      receiverIndex = j; receiverRect = b; anchorRect = a;
       const start = Math.max(a.top, b.top) - b.top;
       const end = Math.min(a.bottom, b.bottom) - b.top;
       if (start <= tolerance && end >= (b.height ?? b.bottom - b.top) - tolerance) classes[j].add("touching-left");
       else { classes[j].add("contact-cut-left"); addContactCut(cuts[j], "left", start, end); }
       touching = true;
     } else if (overlapY > tolerance && Math.abs(a.left - b.right) <= tolerance) {
-      receiverIndex = i; receiverRect = a; anchorRect = b;
       const start = Math.max(a.top, b.top) - a.top;
       const end = Math.min(a.bottom, b.bottom) - a.top;
       if (start <= tolerance && end >= (a.height ?? a.bottom - a.top) - tolerance) classes[i].add("touching-right");
       else { classes[i].add("contact-cut-right"); addContactCut(cuts[i], "right", start, end); }
       touching = true;
     } else if (overlapX > tolerance && Math.abs(a.bottom - b.top) <= tolerance) {
-      receiverIndex = j; receiverRect = b; anchorRect = a;
       const start = Math.max(a.left, b.left) - b.left;
       const end = Math.min(a.right, b.right) - b.left;
       if (start <= tolerance && end >= (b.width ?? b.right - b.left) - tolerance) classes[j].add("touching-top");
       else { classes[j].add("contact-cut-top"); addContactCut(cuts[j], "top", start, end); }
       touching = true;
     } else if (overlapX > tolerance && Math.abs(a.top - b.bottom) <= tolerance) {
-      receiverIndex = i; receiverRect = a; anchorRect = b;
       const start = Math.max(a.left, b.left) - a.left;
       const end = Math.min(a.right, b.right) - a.left;
       if (start <= tolerance && end >= (a.width ?? a.right - a.left) - tolerance) classes[i].add("touching-bottom");
@@ -121,49 +114,30 @@ export function getCanvasCornerContactClasses(rectangles = [], tolerance = 2.5, 
       touching = true;
     }
 
-    // Corner-only contacts do not share a border segment. Square only the
-    // receiving corner; never flatten the anchor's external radius.
-    if (receiverIndex < 0) {
-      const cornersB = [
-        { name: "tl", x: b.left, y: b.top },
-        { name: "tr", x: b.right, y: b.top },
-        { name: "br", x: b.right, y: b.bottom },
-        { name: "bl", x: b.left, y: b.bottom }
-      ];
-      const receivingCorners = cornersB.filter(corner => pointTouchesBorder(corner, a, tolerance));
-      if (receivingCorners.length) {
-        receiverIndex = j; receiverRect = b; anchorRect = a;
-        for (const corner of receivingCorners) classes[j].add("corner-square-" + corner.name);
-        touching = true;
-      } else {
-        const cornersA = [
-          { name: "tl", x: a.left, y: a.top },
-          { name: "tr", x: a.right, y: a.top },
-          { name: "br", x: a.right, y: a.bottom },
-          { name: "bl", x: a.left, y: a.bottom }
-        ];
-        const receivingCornersA = cornersA.filter(corner => pointTouchesBorder(corner, b, tolerance));
-        if (receivingCornersA.length) {
-          receiverIndex = i; receiverRect = a; anchorRect = b;
-          for (const corner of receivingCornersA) classes[i].add("corner-square-" + corner.name);
-          touching = true;
-        }
-      }
+    // Evaluate every corner independently on both rectangles. A contact
+    // involving one corner must never flatten unrelated corners, and pair
+    // ordering must not decide which component receives the corner adjustment.
+    const cornersA = [
+      { name: "tl", x: a.left, y: a.top },
+      { name: "tr", x: a.right, y: a.top },
+      { name: "br", x: a.right, y: a.bottom },
+      { name: "bl", x: a.left, y: a.bottom }
+    ];
+    const cornersB = [
+      { name: "tl", x: b.left, y: b.top },
+      { name: "tr", x: b.right, y: b.top },
+      { name: "br", x: b.right, y: b.bottom },
+      { name: "bl", x: b.left, y: b.bottom }
+    ];
+    for (const corner of cornersA) {
+      if (!pointTouchesBorder(corner, b, tolerance)) continue;
+      classes[i].add("corner-square-" + corner.name);
+      touching = true;
     }
-
-    if (receiverIndex >= 0 && receiverRect && anchorRect) {
-      const receivingCorners = [
-        { name: "tl", x: receiverRect.left, y: receiverRect.top },
-        { name: "tr", x: receiverRect.right, y: receiverRect.top },
-        { name: "br", x: receiverRect.right, y: receiverRect.bottom },
-        { name: "bl", x: receiverRect.left, y: receiverRect.bottom }
-      ];
-      for (const corner of receivingCorners) {
-        if (pointTouchesBorder(corner, anchorRect, tolerance)) {
-          classes[receiverIndex].add("corner-square-" + corner.name);
-          touching = true;
-        }
-      }
+    for (const corner of cornersB) {
+      if (!pointTouchesBorder(corner, a, tolerance)) continue;
+      classes[j].add("corner-square-" + corner.name);
+      touching = true;
     }
 
     if (touching) contacts++;
