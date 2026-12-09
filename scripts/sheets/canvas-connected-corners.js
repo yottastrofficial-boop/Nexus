@@ -131,8 +131,8 @@ export function updateCanvasConnectedCorners(canvas, tolerance = 2.5) {
       && !item.node.classList.contains("is-group-hidden")
       && item.rect.width > 0
       && item.rect.height > 0);
+  const candidatePairs = [...iterateCanvasContactPairs(visible.map(item => item.rect), tolerance)];
   const visibleRects = visible.map(item => item.rect);
-  const candidatePairs = [...iterateCanvasContactPairs(visibleRects, tolerance)];
   const result = getCanvasCornerContactClasses(visibleRects, tolerance, candidatePairs);
 
   visible.forEach((item, index) => {
