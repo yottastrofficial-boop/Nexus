@@ -20,7 +20,9 @@ assert.match(groupRenderer, /effectiveHiddenById\.get\(String\(group\.id\)\)/);
 assert.match(interactions, /is-group-locked/);
 assert.match(styles, /\.nexus-component\.is-group-hidden\s*\{[\s\S]*?display:\s*none/);
 
-assert.match(corners, /const components = \[\.\.\.canvas\.querySelectorAll\("\.nexus-component"\)\]/);
+assert.match(corners, /canvas\.querySelectorAll\("\.nexus-component"\)/);
+assert.match(corners, /canvas\.querySelectorAll\("\.nexus-group-surface"\)/);
+assert.match(corners, /item\.prefix \+ className/);
 assert.match(corners, /getCanvasCornerContactClasses/);
 assert.match(corners, /pointTouchesBorder/);
 
@@ -35,7 +37,7 @@ assert.match(rendering, /if \(node\.dataset\.nexusRenderedSignature === signatur
 assert.match(media, /nexusPreviewContent === content/);
 assert.match(actorSheet, /if \(element\.textContent !== next\) element\.textContent = next/);
 
-assert.match(styles, /\.nexus-sheet \.nexus-canvas \.nexus-component\.is-group-member\s*\{[\s\S]*?border-color: transparent !important/);
+assert.match(styles, /\.nexus-sheet\[data-mode="appearance"\] \.nexus-canvas \.nexus-component\.is-group-member\s*\{[\s\S]*?border-color: transparent !important/);
 assert.match(styles, /\.nexus-component\.nexus-component-corner-square-tl/);
 
 console.log("NEXUS Canvas interaction stability contract: OK");
