@@ -1096,7 +1096,8 @@ assert.match(sheetCode, /new Roll\(formula, getNexusRollData\(this\.actor\)\)/, 
 assert.match(actorPropertyPickerListeners, /focusin\$\{inspectorNamespace\}/, "O visualizador deve abrir ao receber foco no campo de fórmula ou vínculo");
 assert.match(actorPropertyPickerListeners, /formulaExpression\?\.\[1\]/, "O filtro de fórmula deve reconhecer expressões {{propriedade}} sob o cursor");
 assert.match(sheetCode, /root \+ "\.value"/, "Aliases de atributos e recursos devem resolver o valor numérico, não o objeto inteiro");
-assert.match(canvasInteractions, /const applyKeyboardMoveFrame = \(\) => \{[\s\S]*?syncGroupBounds\(false\)/, "O movimento por teclado deve adiar o cálculo das conexões de cantos durante cada quadro");
+assert.match(canvasInteractions, /const applyKeyboardMoveFrame = \(\) => \{[\s\S]*?syncGroupBounds\(\)/, "O movimento por teclado deve atualizar os cantos conectados, com agendamento limitado a um quadro");
+assert.match(canvasInteractions, /const processPointerMove = event => \{[\s\S]*?syncGroupBounds\(\)/, "Movimentos e redimensionamentos por ponteiro devem atualizar a geometria dos cantos durante o gesto");
 assert.match(libraryCatalogExplorer, /scale < 0\.12/, "Grupos muito espalhados devem alternar para uma miniatura em grade legível");
 
 assert.match(sheetCode, /getNexusSkillRows\(this\.actor\)/, "O grupo deve usar perícias oficiais calculadas");
