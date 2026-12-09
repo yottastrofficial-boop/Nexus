@@ -41,14 +41,14 @@ const horizontalContacts = getCanvasCornerContactClasses([
   { left: 0, top: 0, right: 100, bottom: 100 },
   { left: 100, top: 0, right: 200, bottom: 100 }
 ], 0.1);
-assert.ok(horizontalContacts.classes[0].has("touching-right"));
-assert.ok(horizontalContacts.classes[1].has("touching-left"));
+assert.ok(!horizontalContacts.classes[0].has("touching-right"), "the anchor keeps its right border");
+assert.ok(horizontalContacts.classes[1].has("touching-left"), "the receiving card hides its left border");
 const verticalContacts = getCanvasCornerContactClasses([
   { left: 0, top: 0, right: 100, bottom: 100 },
   { left: 0, top: 100, right: 100, bottom: 200 }
 ], 0.1);
-assert.ok(verticalContacts.classes[0].has("touching-bottom"));
-assert.ok(verticalContacts.classes[1].has("touching-top"));
+assert.ok(!verticalContacts.classes[0].has("touching-bottom"), "the anchor keeps its bottom border");
+assert.ok(verticalContacts.classes[1].has("touching-top"), "the receiving card hides its top border");
 const partialSideContact = getCanvasCornerContactClasses([
   { left: 0, top: 0, right: 100, bottom: 200 },
   { left: 100, top: 0, right: 200, bottom: 100 }
