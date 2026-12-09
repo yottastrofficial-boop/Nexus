@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { isCanvasGesturePointer } from "../scripts/sheets/canvas-interactions.js";
 import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -39,5 +40,21 @@ assert.match(actorSheet, /if \(element\.textContent !== next\) element\.textCont
 
 assert.match(styles, /\.nexus-sheet\[data-mode="appearance"\] \.nexus-canvas \.nexus-component\.is-group-member\s*\{[\s\S]*?border-color: transparent !important/);
 assert.match(styles, /\.nexus-component\.nexus-component-corner-square-tl/);
+
+const pointerGesture = { pointerId: 17 };
+assert.equal(isCanvasGesturePointer(pointerGesture, { pointerId: 17 }), true,
+  "The active gesture must accept events from its owning pointer");
+assert.equal(isCanvasGesturePointer(pointerGesture, { pointerId: 18 }), false,
+  "A second pointer must not move or finish another pointer gesture");
+assert.equal(isCanvasGesturePointer(pointerGesture, {}), false,
+  "Events without the owning pointer identity must not mutate a gesture");
+assert.match(interactions, /event\.button !== 0 \|\| event\.isPrimary === false/,
+  "Only the primary pointer and primary mouse button may start a Canvas gesture");
+assert.equal((interactions.match(/pointerId:\s*event\.pointerId/g) ?? []).length, 5,
+  "Every Canvas gesture type must record the pointer that initiated it");
+assert.match(interactions, /if \(event\?\.type === "pointerup" && gesture\) processPointerMove\(event\)/,
+  "The final pointerup coordinates must be applied before the gesture is committed");
+assert.match(interactions, /listen\(canvas,"lostpointercapture",cancelGesture\)/,
+  "Unexpected pointer-capture loss must roll back and clean up the active gesture");
 
 console.log("NEXUS Canvas interaction stability contract: OK");

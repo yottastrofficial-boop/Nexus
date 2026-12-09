@@ -79,3 +79,23 @@ assert.equal(groupSurface.classList.contains("nexus-group-corner-square-tl"), tr
 assert.equal(groupSurface.classList.contains("nexus-group-corner-square-bl"), true);
 
 console.log("NEXUS Canvas connected corners: tests passed.");
+
+
+// Contact classes are recomputed after geometry changes and stale classes are removed.
+const movingABounds = rect(0, 0, 100, 100);
+const movingBBounds = rect(200, 0, 100, 100);
+const movingA = createNode(movingABounds);
+const movingB = createNode(movingBBounds);
+const movingCanvas = {
+  dataset: {},
+  querySelectorAll: selector => selector === ".nexus-component" ? [movingA, movingB] : []
+};
+assert.equal(updateCanvasConnectedCorners(movingCanvas).contacts, 0);
+Object.assign(movingBBounds, rect(100, 0, 100, 100));
+assert.equal(updateCanvasConnectedCorners(movingCanvas).contacts, 1,
+  "moving a component into contact must update connected corner classes");
+assert.equal(movingA.classList.contains("nexus-component-touching-right"), true);
+Object.assign(movingBBounds, rect(200, 0, 100, 100));
+assert.equal(updateCanvasConnectedCorners(movingCanvas).contacts, 0,
+  "moving a component away must remove stale contact classes");
+assert.equal(movingA.classList.contains("nexus-component-touching-right"), false);
