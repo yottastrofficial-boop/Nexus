@@ -6,6 +6,8 @@ function decls(s){const out=[];for(const raw of s.split(";")){const x=raw.trim()
 export function validateDesignCss(source){const css=String(source??"");if(css.length>4000)return {valid:false,css:"",error:"Limite de 4.000 caracteres por elemento."};if(BAD.test(css))return {valid:false,css:"",error:"URLs, imports, código executável e regras globais não são permitidos."};const clean=css.replace(/\/\*[\s\S]*?\*\//g,"").trim();if(!clean)return {valid:true,css:"",error:""};const re=/([^{}]+)\{([^{}]*)\}/g;let m,pos=0,blocks=[];while((m=re.exec(clean))){if(clean.slice(pos,m.index).trim())return {valid:false,css:"",error:"Estrutura inválida. Use apenas blocos :scope."};const sel=m[1].trim();if(!Object.hasOwn(S,sel))return {valid:false,css:"",error:"Seletor não permitido: "+sel};const parsed=decls(m[2]);if(!parsed.ok)return {valid:false,css:"",error:parsed.error};if(parsed.out.length)blocks.push(sel+" {\n  "+parsed.out.join(";\n  ")+";\n}");pos=re.lastIndex;}if(clean.slice(pos).trim()||!blocks.length)return {valid:false,css:"",error:"CSS incompleto. Use :scope { ... }."};return {valid:true,css:blocks.join("\n\n"),error:""};}
 const CANVAS_COMPONENT='html.nexus-design-system .nexus-design-surface .nexus-sheet .nexus-canvas .nexus-component:not(.is-group-member):not(:has(.nexus-token-subcanvas))';
 const CANVAS_STATE_EXCLUSIONS=':not(.is-selected):not(.is-active):not(.active):not([aria-selected="true"]):not([aria-pressed="true"])';
+const CANVAS_BORDER_CONTACT_EXCLUSIONS=':not(.nexus-component-touching-top):not(.nexus-component-touching-right):not(.nexus-component-touching-bottom):not(.nexus-component-touching-left):not(.nexus-component-contact-cut-top):not(.nexus-component-contact-cut-right):not(.nexus-component-contact-cut-bottom):not(.nexus-component-contact-cut-left)';
+const CANVAS_CORNER_EXCLUSIONS=':not(.nexus-component-corner-square-tl):not(.nexus-component-corner-square-tr):not(.nexus-component-corner-square-br):not(.nexus-component-corner-square-bl)';
 function buildCanvasContainerOverrides(css){
   const out=[];
   const re=/([^{}]+)\{([^{}]*)\}/g;
@@ -19,8 +21,8 @@ function buildCanvasContainerOverrides(css){
       const property=declaration.slice(0,declaration.indexOf(":"));
       let selector=CANVAS_COMPONENT+CANVAS_STATE_EXCLUSIONS+suffix;
       if(property==="background"||property==="background-color")selector+=':not([style*="--nexus-component-bg"])';
-      if(property==="border"||property==="border-color")selector+=':not([style*="--nexus-component-border"])';
-      if(property==="border-radius")selector+=':not([style*="--nexus-component-radius"])';
+      if(property==="border"||property==="border-color")selector+=':not([style*="--nexus-component-border"])'+CANVAS_BORDER_CONTACT_EXCLUSIONS;
+      if(property==="border-radius")selector+=':not([style*="--nexus-component-radius"])'+CANVAS_CORNER_EXCLUSIONS;
       out.push(selector+" { "+declaration+" !important; }");
     }
   }
