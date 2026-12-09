@@ -4252,7 +4252,7 @@ if (!hasPath) propertyValueInput.value = "";
     activateCanvasViewport(this, html);
     activateCanvasPlayInteractions(this, html);
     // In play mode there is no editor gesture controller, so render the
-    // canonical group surfaces here. Appearance mode delegates to the same
+    // canonical group surfaces here. Edit mode delegates to the same
     // renderer through canvas-interactions.js.
     if (this._mode !== "edit") {
       renderCanvasGroups(this, root);
