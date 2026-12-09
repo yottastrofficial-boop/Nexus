@@ -525,7 +525,10 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }
       if(surface && !component){
         const group = groupsById.get(surface.dataset.groupId);
-        if (group && event.altKey) {
+        const groupWasSelected = String(sheet._selectedGroupId ?? "") === String(group?.id ?? "")
+          || (sheet._selectedGroupIds ?? new Set()).has(String(group?.id ?? ""));
+        const groupHandle = target?.closest(".nexus-group-heading");
+        if (group && (event.altKey || groupWasSelected || groupHandle)) {
           if (!beginGroupMove(group, p, event)) event.preventDefault();
           return;
         }
@@ -644,7 +647,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         selectionBox.hidden=false;
         const x=Math.min(p.x,gesture.start.x),y=Math.min(p.y,gesture.start.y),w=Math.abs(dx),h=Math.abs(dy);
         Object.assign(selectionBox.style,{left:`${x}px`,top:`${y}px`,width:`${w}px`,height:`${h}px`});
-        const hits=elements().filter(el=>!el.hidden&&(()=>{const r=rectOf(el);return r.x<x+w&&r.x+r.w>x&&r.y<y+h&&r.y+r.h>y;})()).map(el=>el.dataset.id);
+        const hits=elements().filter(el=>!el.hidden&&!el.classList.contains("is-group-hidden")&&(()=>{const r=rectOf(el);return r.x<x+w&&r.x+r.w>x&&r.y<y+h&&r.y+r.h>y;})()).map(el=>el.dataset.id);
         const next = [...new Set([...(gesture.additive?gesture.original:[]),...hits])];
         const current = sheet._selectedIds ?? new Set();
         if (next.length !== current.size || next.some(id => !current.has(id))) setSelection(next);
