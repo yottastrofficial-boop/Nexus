@@ -1,3 +1,15 @@
+## 1.0.0.219 — Modo Edição unificado e correções de seleção/bordas do Canvas
+
+- Unifica as antigas ferramentas de Configuração e Aparência no modo **Edição**, mantendo apenas Padrão e Edição na interface.
+- Normaliza os valores legados `config` e `appearance` para Edição durante a transição, preservando compatibilidade com estados anteriores.
+- Habilita seleção, agrupamento, movimentação, redimensionamento, atalhos e menus contextuais no modo Edição, incluindo componentes independentes e superfícies de grupos.
+- Corrige o destaque de seleção dos componentes independentes e mantém o tratamento visual dos membros de grupos.
+- Aplica contatos laterais completos entre componentes e superfícies de grupos em todo o Canvas; contatos parciais ajustam apenas os cantos envolvidos, sem ocultar bordas expostas.
+- Mantém as regras de bordas conectadas compatíveis com o Design System.
+- Amplia os testes automatizados de migração de modos, seleção, contatos completos/parciais e precedência CSS.
+
+> Build candidata para teste no Foundry VTT 14.360. CI e construção do pacote precisam ser aprovados após a integração. A homologação visual e funcional manual permanece pendente; esta versão não é declarada funcionalmente estável.
+
 ## 1.0.0.218 — Correções de seleção, agrupamentos e cantos conectados do Canvas
 
 - Centraliza o estado de seleção explícita de grupos e mantém suporte à seleção múltipla.
