@@ -20,7 +20,7 @@ assert.match(groupRenderer, /effectiveHiddenById\.get\(String\(group\.id\)\)/);
 assert.match(interactions, /is-group-locked/);
 assert.match(styles, /\.nexus-component\.is-group-hidden\s*\{[\s\S]*?display:\s*none/);
 
-assert.match(corners, /const components = \[\.\.\.canvas\.querySelectorAll\("\.nexus-component"\)\]/);
+assert.match(corners, /canvas\.querySelectorAll\("\.nexus-component"\)/);\nassert.match(corners, /canvas\.querySelectorAll\("\.nexus-group-surface"\)/);\nassert.match(corners, /prefix \+ className/);
 assert.match(corners, /getCanvasCornerContactClasses/);
 assert.match(corners, /pointTouchesBorder/);
 
