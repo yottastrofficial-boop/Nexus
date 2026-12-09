@@ -20,6 +20,9 @@ assert.doesNotMatch(interactions, /sheet\._mode\s*!==?\s*"appearance"|sheet\._mo
 assert.doesNotMatch(actorSheet, /this\._mode\s*!==?\s*"appearance"|this\._mode\s*===\s*"appearance"|_setMode\("appearance"\)/);
 assert.doesNotMatch(template, /nexus\.mode "(?:appearance|config)"/);
 assert.match(template, /nexus\.mode "edit"/);
+assert.match(actorSheet, /this\._mode === "config" \|\| this\._mode === "appearance"/);
+assert.match(actorSheet, /\["edit", "config", "appearance"\]\.includes\(mode\)/);
+assert.match(styles, /\.nexus-sheet\[data-mode="edit"\] \.nexus-canvas \.nexus-component\.is-selected:not\(\.is-group-member\)/);
 assert.doesNotMatch(styles, /data-mode="(?:appearance|config)"/);
 assert.match(styles, /data-mode="edit"/);
 assert.match(styles, /nexus-component-touching-right/);
