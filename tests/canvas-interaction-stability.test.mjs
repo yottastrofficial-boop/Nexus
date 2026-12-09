@@ -118,6 +118,8 @@ assert.match(interactions, /sheet\._selectedGroupIds = new Set\(\);\s*const next
   "component modifier selection must clear stale explicit group selection");
 assert.match(interactions, /sheet\._selectedGroupId = nextGroupIds\.size === 1[\s\S]*?sheet\._selectedGroupIds = nextGroupIds/,
   "additive group selection must not clear the multi-group set when the singular selection is null");
+assert.match(interactions, /setSelection\(\[\.\.\.next\]\);[\s\S]*?event\.preventDefault\(\);\s*event\.stopPropagation\(\);/,
+  "modifier selection must finish as one isolated Canvas gesture before other handlers run");
 assert.match(interactions, /Defer selection changes until the pointer actually moves/,
   "a click on empty Canvas must preserve selection until a marquee drag begins");
 assert.match(interactions, /selectionModeChanged \|\| next\.length !== current\.size/,
