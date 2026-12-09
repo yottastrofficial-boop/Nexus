@@ -153,3 +153,18 @@ for (const rule of groupInspectionRules) {
   assert.doesNotMatch(rule, /var\(--nexus-accent-color/i,
     "Group inspection must not diverge from the dedicated highlight color.");
 }
+
+for (const [corner, property] of [
+  ["tl", "border-top-left-radius"],
+  ["tr", "border-top-right-radius"],
+  ["br", "border-bottom-right-radius"],
+  ["bl", "border-bottom-left-radius"]
+]) {
+  assert.match(designSystem, new RegExp(
+    String.raw`html\\.nexus-design-system \\.nexus-design-surface \\.nexus-sheet:is\\(\\[data-mode="play"\\],\\[data-mode="edit"\\]\\)[\\s\\S]*?nexus-component-corner-square-${corner}[\\s\\S]*?${property}: 0 !important`
+  ), `Design System must preserve connected component corner ${corner.toUpperCase()} above the theme radius.`);
+  assert.ok(designSystem.includes(`.nexus-group-surface.nexus-group-corner-square-${corner}`),
+    `Design System must preserve connected group-surface corner ${corner.toUpperCase()}.`);
+}
+assert.doesNotMatch(legacyStyles, /is-group-member\\[style\\*="--nexus-component-border"\\]\\.nexus-component-corner-square/,
+  "Connected-corner behavior must not depend on whether an explicit border color exists.");
