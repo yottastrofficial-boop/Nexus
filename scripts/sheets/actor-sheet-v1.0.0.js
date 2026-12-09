@@ -3569,8 +3569,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const descendants = hierarchy.descendants.get(id) ?? [];
       return Boolean(group && descendants.length && descendants.every(componentId => this._selectedIds.has(componentId)));
     }));
-    this._selectedGroupIds = selectedGroupIds;
     this._selectedGroupId = selectedGroupIds.size === 1 ? [...selectedGroupIds][0] : null;
+    this._selectedGroupIds = selectedGroupIds;
     this._interactionState?.setSelection(normalizedSelection, {
       groupId: this._selectedGroupId,
       groupIds: [...selectedGroupIds],
