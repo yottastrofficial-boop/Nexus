@@ -54,7 +54,8 @@ const partialSideContact = getCanvasCornerContactClasses([
   { left: 100, top: 0, right: 200, bottom: 100 }
 ], 0.1);
 assert.ok(!partialSideContact.classes[0].has("touching-right"));
-assert.ok(!partialSideContact.classes[1].has("touching-left"));
+assert.ok(partialSideContact.classes[1].has("touching-left"),
+  "a partial anchor contact may cover the receiving card's entire side");
 assert.ok(partialSideContact.classes[1].has("corner-square-tl"));
 assert.ok(partialSideContact.classes[1].has("corner-square-bl"));
 
