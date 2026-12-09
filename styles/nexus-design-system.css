@@ -2212,3 +2212,16 @@ html.nexus-design-system .nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-com
 .nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member[style*="--nexus-component-border"]:not(.is-group-selection-member) {
   border-color: var(--nexus-component-border) !important;
 }
+
+/* Keep the shared group frame consistent when the Design System is enabled. */
+html.nexus-design-system .nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member {
+  box-sizing: border-box !important;
+  border-width: 1px !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  background: var(--nexus-component-bg, transparent) !important;
+  box-shadow: none !important;
+}
+html.nexus-design-system .nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member[style*="--nexus-component-border"]:not(.is-group-selection-member) {
+  border-color: var(--nexus-component-border) !important;
+}
