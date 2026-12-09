@@ -172,9 +172,9 @@ for (const [corner, property] of [
 assert.ok(!legacyStyles.includes('is-group-member[style*="--nexus-component-border"].nexus-component-corner-square'),
   "Connected-corner behavior must not depend on whether an explicit border color exists.");
 
-assert.doesNotMatch(legacyStyles, /\\.nexus-component\\s*\\{\\s*background:\\s*var\\(--nexus-component-bg,\\s*transparent\\)/,
+assert.ok(!legacyStyles.includes('.nexus-component {\\n  background: var(--nexus-component-bg, transparent) !important;'),
   "The obsolete transparent base-card rule must not remain before the active component surface contract.");
-assert.match(legacyStyles, /\\.nexus-component\\s*\\{\\s*background:var\\(--nexus-component-bg,var\\(--nexus-card-color/,
+assert.ok(legacyStyles.includes('.nexus-component {\\n  background:var(--nexus-component-bg,var(--nexus-card-color,#273443)) !important;'),
   "The active component surface contract must remain present.");
-assert.match(legacyStyles, /\\.nexus-component\\s*\\{\\s*opacity:\\s*var\\(--nexus-component-opacity/,
+assert.ok(legacyStyles.includes('.nexus-component {\\n  opacity: var(--nexus-component-opacity, 100%);'),
   "Per-component opacity must remain independent from the consolidated surface declarations.");
