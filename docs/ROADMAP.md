@@ -4,7 +4,7 @@
 - Descarta IDs de grupos obsoletos e sincroniza a seleção durante mudanças de layout e restauração de histórico.
 - Corrige a sincronização visual ao clicar em componentes, alternar grupos e iniciar seleção por área.
 - Reforça a precedência CSS dos cantos conectados em componentes agrupados com bordas personalizadas.
-- **CI e pacote:** validação automatizada e construção do pacote em execução após a atualização documental.
+- **CI e pacote:** validação automatizada, regressões e construção/verificação do ZIP aprovadas no workflow 48219337194; artefato `nexus-1.0.0.218` gerado na `main`.
 - **Validação manual:** pendente no Foundry VTT 14.360; testar seleção por clique/arrasto, agrupamento, seleção múltipla, desagrupamento e cantos/bordas conectados.
 - **Checkpoint funcional:** não promovido; aguarda homologação no cliente real.
 
