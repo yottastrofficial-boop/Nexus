@@ -7,6 +7,11 @@ import { createListenerScope } from "../core/listener-scope.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
 import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
 
+/** True only for the pointer that owns the active Canvas gesture. */
+export function isCanvasGesturePointer(gesture, event) {
+  return Boolean(gesture && event && gesture.pointerId != null && event.pointerId === gesture.pointerId);
+}
+
 /**
  * Canvas gestures, selection visuals, pointer interactions and keyboard controls.
  * The Actor Sheet remains responsible for invoking this controller.
@@ -437,7 +442,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         parentId = sheet._groupHierarchy?.parentById.get(parentId) ?? "";
       }
       gesture = {
-        type: "group-move", start: p, starts, group, groupStart: bounds,
+        type: "group-move", pointerId: event.pointerId, start: p, starts, group, groupStart: bounds,
         manualBoundsStarts, parentGroupIds,
         groupGeometryStart: captureGroupGeometryState(),
         historyCheckpoint: captureGestureHistoryCheckpoint()
@@ -477,7 +482,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       sheet._selectedGroupIds = new Set([String(group.id)]);
       setSelection(groupMembers.map(element => element.dataset.id));
       gesture = {
-        type:"group-resize", start:p, starts, group, groupStart, direction, contentBounds,
+        type:"group-resize", pointerId:event.pointerId, start:p, starts, group, groupStart, direction, contentBounds,
         historyCaptured:false, moved:false,
         groupGeometryStart: captureGroupGeometryState(),
         historyCheckpoint: captureGestureHistoryCheckpoint()
@@ -491,6 +496,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     listen(canvas,"focus", () => { sheet._nexusCanvasKeyboardFocus = true; });
     listen(canvas,"pointerdown",event=>{
       if(sheet._mode!=="appearance")return;
+      if(event.button !== 0 || event.isPrimary === false)return;
       if(event.target.closest?.("button,input,textarea,select,[contenteditable='true']"))return;
       // O foco só vai para o Canvas quando o próprio Canvas recebe interação.
       // Cliques em inspetores e menus não passam por este listener.
@@ -558,7 +564,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           sheet._selectedGroupId = null;
           sheet._selectedGroupIds = new Set();
           gesture = {
-            type: "marquee", start: p, additive: false,
+            type: "marquee", pointerId: event.pointerId, start: p, additive: false,
             original: new Set(sheet._selectedIds),
             originalGroupId: groupSelectionBefore.id,
             originalGroupIds: groupSelectionBefore.ids,
@@ -574,7 +580,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }
       if(component?.classList.contains("is-locked") || component?.classList.contains("is-group-locked")) return;
       if (!component && !mod) { sheet._selectedGroupId = null; sheet._selectedGroupIds = new Set(); }
-      if(!component){gesture={type:"marquee",start:p,additive:mod,original:new Set(sheet._selectedIds),originalGroupId:groupSelectionBefore.id,originalGroupIds:groupSelectionBefore.ids};markGestureActive();selectionBox.hidden=true;Object.assign(selectionBox.style,{left:`${p.x}px`,top:`${p.y}px`,width:"0px",height:"0px"});canvas.setPointerCapture(event.pointerId);event.preventDefault();return;}
+      if(!component){gesture={type:"marquee",pointerId:event.pointerId,start:p,additive:mod,original:new Set(sheet._selectedIds),originalGroupId:groupSelectionBefore.id,originalGroupIds:groupSelectionBefore.ids};markGestureActive();selectionBox.hidden=true;Object.assign(selectionBox.style,{left:`${p.x}px`,top:`${p.y}px`,width:"0px",height:"0px"});canvas.setPointerCapture(event.pointerId);event.preventDefault();return;}
       const id=component.dataset.id; let edge=edgeAt(component,event);
       if (sheet._openAppearancePanels?.has("component")) {
         requestAnimationFrame(() => {
@@ -608,7 +614,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const selected=elements().filter(el=>sheet._selectedIds.has(el.dataset.id));
       const starts=selected.map(el=>({el,...rectOf(el)}));
       gesture={
-        type:edge?"resize":"move",direction:edge,start:p,starts,
+        type:edge?"resize":"move",pointerId:event.pointerId,direction:edge,start:p,starts,
         original:new Set(sheet._selectedIds),target:component,historyCaptured:false,moved:false,
         groupGeometryStart:captureGroupGeometryState(),
         historyCheckpoint:captureGestureHistoryCheckpoint()
@@ -618,6 +624,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     });
     let lastCursorTarget = null;
     const processPointerMove = event => {
+      if (gesture && !isCanvasGesturePointer(gesture, event)) return;
       if(!gesture){
         if(sheet._mode==="appearance"){
           const target=event.target instanceof Element ? event.target.closest(".nexus-component,.nexus-group-surface") : null;
@@ -751,6 +758,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     };
     listen(canvas,"pointerleave", clearInteractionCursor);
     const finish=async(event)=>{
+      if (gesture && !isCanvasGesturePointer(gesture, event)) return;
       // Apply the last queued pointer position before ending the gesture.
       if(pointerMoveFrame){
         cancelAnimationFrame(pointerMoveFrame);
@@ -759,6 +767,9 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         latestPointerMove=null;
         if(latest)processPointerMove(latest);
       }
+      // pointerup is the authoritative final coordinate; the last pointermove may
+      // have been coalesced or queued in a frame that has not run yet.
+      if (event?.type === "pointerup" && gesture) processPointerMove(event);
       if(event?.pointerId != null && canvas.hasPointerCapture?.(event.pointerId)) { try { canvas.releasePointerCapture(event.pointerId); } catch(_error) {} }
       clearInteractionCursor();
       if(!gesture){sheet._nexusInteractionActive=false;delete canvas.dataset.nexusGestureActive;return;}
@@ -788,6 +799,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if(shouldSave){await saveAfterGesture(touchedIds);sheet._refreshBoundComponents?.();}
     };
     const cancelGesture = event => {
+      if (gesture && !isCanvasGesturePointer(gesture, event)) return;
       // A cancelled pointer sequence is not a completed edit. Drop queued frames
       // instead of applying them, restore the pre-gesture geometry and history.
       if(pointerMoveFrame){cancelAnimationFrame(pointerMoveFrame);pointerMoveFrame=0;}
@@ -825,6 +837,9 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     };
     listen(canvas,"pointerup",finish);
     listen(canvas,"pointercancel",cancelGesture);
+    // Losing capture unexpectedly must roll back the active gesture instead of
+    // leaving the marquee/drag state stuck or persisting a partial operation.
+    listen(canvas,"lostpointercapture",cancelGesture);
     const restoreCanvasKeyboardFocus = () => {
       if (!sheet._nexusCanvasKeyboardFocus) return;
       requestAnimationFrame(() => requestAnimationFrame(() => {
