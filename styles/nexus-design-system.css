@@ -2157,3 +2157,10 @@ html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-g
 html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-touching-right { border-right-color: transparent !important; }
 html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-touching-bottom { border-bottom-color: transparent !important; }
 html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-touching-left { border-left-color: transparent !important; }
+
+
+/* Standalone cards use the same visible selection edge as grouped members. */
+html.nexus-design-system .nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-selected:not(.is-group-member) {
+  border-color: var(--nexus-highlight-color, #78b7e8) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 42%, transparent) !important;
+}
