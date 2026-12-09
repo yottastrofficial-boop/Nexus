@@ -1,6 +1,6 @@
 ## Build em preparação — 1.0.0.218
 
-A versão 1.0.0.218 prepara a correção da seleção, dos agrupamentos e dos cantos conectados do Canvas, sem reconstruir o Canvas nem alterar o modelo de grupos. A PR #230 centraliza a seleção explícita de grupos, preserva seleção múltipla, sincroniza os estados visuais durante cliques e seleção por área e reforça os seletores CSS dos cantos conectados. Os testes automatizados e a construção do pacote devem passar após a integração na `main`. A homologação funcional no Foundry VTT 14.360 permanece pendente e deve ser realizada manualmente antes de qualquer publicação estável. O `manifest.json` permanece em 1.0.0.217 até que a release e o asset `nexus.zip` da 1.0.0.218 sejam confirmados pelo workflow oficial.
+A versão 1.0.0.218 prepara a correção da seleção, dos agrupamentos e dos cantos conectados do Canvas, sem reconstruir o Canvas nem alterar o modelo de grupos. A PR #230 centraliza a seleção explícita de grupos, preserva seleção múltipla, sincroniza os estados visuais durante cliques e seleção por área e reforça os seletores CSS dos cantos conectados. Os testes automatizados e a construção/verificação do pacote foram aprovados após a integração na `main`, no workflow 48219337194. A homologação funcional no Foundry VTT 14.360 permanece pendente e deve ser realizada manualmente antes de qualquer publicação estável. O `manifest.json` permanece em 1.0.0.217 até que a release e o asset `nexus.zip` da 1.0.0.218 sejam confirmados pelo workflow oficial.
 
 ## Controle da versão 1.0.0.216 — revisão integral do Canvas
 
