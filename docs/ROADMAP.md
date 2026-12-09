@@ -1,3 +1,13 @@
+## 1.0.0.221 — Correções de precedência visual e bordas do Canvas
+
+- Faz a personalização CSS da categoria containers prevalecer sobre as regras temáticas dos componentes comuns do Canvas.
+- Preserva configurações individuais de fundo, borda e raio, além dos estados de seleção/realce.
+- Mantém transparentes as bordas compartilhadas e os cortes parciais após personalizações globais de borda.
+- Preserva cantos conectados de componentes e superfícies de grupo, independentemente da cor de borda individual.
+- **CI e pacote:** suíte automatizada, regressões e construção do pacote Foundry em validação; a integração depende da aprovação dos workflows.
+- **Validação manual:** pendente no Foundry VTT 14.360, incluindo containers globais, personalizações individuais, grupos, cantos conectados, contatos parciais e modos Padrão/Edição.
+- **Checkpoint funcional:** não promovido; permanece em 1.0.0.70 até homologação documentada no cliente real.
+
 ## 1.0.0.220 — Revisão estrutural do Canvas
 
 - Corrige a direção dos contatos: somente o componente receptor ajusta os cantos, enquanto o componente de referência preserva os cantos externos.
