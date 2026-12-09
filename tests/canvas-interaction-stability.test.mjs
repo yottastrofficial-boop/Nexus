@@ -69,6 +69,8 @@ assert.doesNotMatch(actorSelection, /groups\.find\(group => \{ const ids = hiera
 
 assert.match(interactions, /sheet\._selectedGroupIds = new Set\(\);\s*const next = new Set\(sheet\._selectedIds\)/,
   "component modifier selection must clear stale explicit group selection");
+assert.match(interactions, /sheet\._selectedGroupId = nextGroupIds\.size === 1[\s\S]*?sheet\._selectedGroupIds = nextGroupIds/,
+  "additive group selection must not clear the multi-group set when the singular selection is null");
 assert.match(interactions, /setSelection\(mod \? \[\.\.\.componentSelectionBefore\] : \[\]\)/,
   "starting a marquee must immediately synchronize the visible selection");
 
