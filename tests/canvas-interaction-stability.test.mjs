@@ -40,7 +40,7 @@ assert.match(actorSheet, /if \(element\.textContent !== next\) element\.textCont
 
 assert.match(styles, /\.nexus-sheet\[data-mode="appearance"\] \.nexus-canvas \.nexus-component\.is-group-member\s*\{[\s\S]*?border-color: transparent !important/);
 assert.match(styles, /\.nexus-component\.nexus-component-corner-square-tl/);
-assert.match(styles, /is-group-member\[style\\*="--nexus-component-border"\]\.nexus-component-corner-square-tl/,
+assert.match(styles, /is-group-member\[style\*="--nexus-component-border"\]\.nexus-component-corner-square-tl/,
   "grouped custom-border components must have a higher-specificity square-corner override");
 
 const pointerGesture = { pointerId: 17 };
