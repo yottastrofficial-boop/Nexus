@@ -6,6 +6,7 @@ const styles = read("../styles/nexus-v1.0.0.css");
 const designSystemStyles = read("../styles/nexus-design-system.css");
 const actorSheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
 const groupRenderer = read("../scripts/sheets/canvas-group-rendering.js");
+const template = read("../templates/actors/actor-sheet.hbs");
 const uncommentedStyles = styles.replace(/\/\*[\s\S]*?\*\//g, "");
 const rules = [...uncommentedStyles.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
 
@@ -42,6 +43,18 @@ assert.match(actorSheet, /el\.classList\.toggle\("is-group-selection-member", me
 assert.match(groupRenderer, /"is-group-selection-member"/);
 assert.doesNotMatch(styles, /\.nexus-component\.is-group-member\.nexus-component-touching-(?:top|right|bottom|left)\s*\{/,
   "A partial edge contact must not square both corners of that side.");
+
+// Padrão and Edição share one component shell and one geometry contract.
+// Only the field/control presentation changes with the active mode.
+assert.match(template, /<form class="nexus-sheet" data-mode="{{nexus\.mode}}"/);
+assert.match(template, /<div class="nexus-canvas"[^>]*>/);
+assert.match(template, /<article class="nexus-component[\s\S]*?data-id="{{component\.id}}"[\s\S]*?left:{{component\.x}}px;top:{{component\.y}}px;width:{{component\.w}}px;height:{{component\.h}}px/);
+assert.match(template, /\{\{#if \(eq nexus\.mode "edit"\)\}\}<input type="number" data-system-path="{{component\.path}}\.value"/);
+assert.match(template, /\{\{else\}\}<strong>{{component\.value}}<\/strong>/);
+assert.match(template, /\{\{#if \(eq \.\.\/nexus\.mode "play"\)\}\}/,
+  "Padrão keeps runtime-only component controls separate from editing controls");
+assert.match(groupRenderer, /surface\.classList\.toggle\("is-static", sheet\._mode !== "edit"\)/,
+  "group surfaces remain part of the shared render tree while interaction state changes by mode");
 assert.doesNotMatch(styles, /\.nexus-sheet\[data-mode="edit"\] \.nexus-canvas \.nexus-component\.is-group-member\[style\*="--nexus-component-border"\]\s*\{\s*border\s*:/,
   "An inline border override must not force an unselected group-member border to show.");
 
