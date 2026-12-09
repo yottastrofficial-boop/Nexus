@@ -57,6 +57,12 @@ assert.ok(containerOverrides.includes(':not([style*="--nexus-component-border"])
   "Container customization must not replace an explicitly configured component border.");
 assert.ok(containerOverrides.includes(':not([style*="--nexus-component-radius"])'),
   "Container customization must not replace an explicitly configured component radius.");
+assert.ok(containerOverrides.includes(":not(.nexus-component-touching-left)"),
+  "Container border customization must preserve hidden shared borders.");
+assert.ok(containerOverrides.includes(":not(.nexus-component-contact-cut-left)"),
+  "Container border customization must preserve partial-contact cuts.");
+assert.ok(containerOverrides.includes(":not(.nexus-component-corner-square-tl)"),
+  "Container radius customization must preserve connected-corner geometry.");
 assert.ok(containerOverrides.includes(":not(.is-selected):not(.is-active):not(.active)"),
   "Container customization must leave selection and active-state styling to the highlights category.");
 assert.ok(containerOverrides.includes(":not(.is-group-member):not(:has(.nexus-token-subcanvas))"),
