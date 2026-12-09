@@ -1,6 +1,6 @@
 # Auditoria do Canvas: grupos, containers e qualidade de manutenção
 
-**Base da auditoria:** branch `main`, versão estável 1.0.0.215  
+**Base da auditoria:** branch `main`, revisão 1.0.0.216  
 **Escopo desta etapa:** hierarquia de grupos, estados herdados, geometria, renderização, interação e sinais de dívida de manutenção.
 
 ## 1. Diagnóstico do modelo atual
@@ -115,3 +115,17 @@ Esses números não significam que cada repetição seja errada. Há casos legí
 ## 7. Limite desta etapa
 
 Esta etapa corrige a propagação de visibilidade/bloqueio e a validação de reparenting, acrescenta testes de regressão e documenta a arquitetura necessária para containers reais. Ela **não** declara concluída a conversão do Canvas para DOM aninhado, coordenadas locais ou clipping de frames. Esses recursos precisam de implementação e testes próprios antes de serem apresentados como funcionais.
+
+
+## 8. Revisão integral da seleção e dos contatos — 1.0.0.216
+
+A revisão posterior identificou duas lacunas na implementação anterior:
+
+- O cálculo de cantos consultava somente `.nexus-component`; as superfícies `.nexus-group-surface` tinham seletores CSS, mas não recebiam classes de contato.
+- Regras antigas de contato por lateral zeravam os dois raios de uma borda mesmo quando o contato cobria apenas parte dela. A cascata também continha regras duplicadas que voltavam a exibir bordas de membros sem seleção.
+
+A correção reúne componentes e quadros de grupo no mesmo conjunto geométrico, atribuindo prefixos de classe próprios. A seleção de grupo agora recebe uma classe explícita nos descendentes selecionados, permitindo manter o quadro destacado sem mostrar todas as bordas internas. Ao selecionar um componente individual, seu contorno é destacado e os membros relacionados podem receber um contorno contextual discreto.
+
+As regras de borda e canto foram consolidadas em blocos únicos, preservando a largura reservada de 1 px e os valores personalizados de fundo/raio. Os testes cobrem contato card–grupo, contato parcial e a distinção visual entre seleção de grupo e seleção individual.
+
+**Limite:** a hierarquia ainda é lógica e as superfícies continuam irmãs dos componentes no DOM. Esta revisão não implementa containers DOM aninhados, coordenadas locais ou clipping.
