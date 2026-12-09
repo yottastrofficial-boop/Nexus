@@ -1,3 +1,7 @@
+## Build em preparação — 1.0.0.217
+
+A versão 1.0.0.217 integra a estabilização da seleção, dos gestos, da hierarquia de grupos e da geometria conectada do Canvas. A suíte automatizada e a construção do pacote precisam passar antes da publicação. A validação funcional no Foundry VTT 14.360 permanece pendente; esta build não é um novo checkpoint funcional. O manifesto estável só avança depois que a release e o asset `nexus.zip` forem confirmados pelo workflow oficial.
+
 ## Controle da versão 1.0.0.216 — revisão integral do Canvas
 
 A versão 1.0.0.216 corrige a participação das superfícies de grupo no cálculo de cantos, a seleção visual de grupos e membros e conflitos na cascata CSS. A CI, a suíte automatizada e a construção do pacote são gates obrigatórios antes da publicação. A validação funcional e visual no Foundry VTT 14.360 permanece manual; a publicação não promove automaticamente o checkpoint funcional, que continua em 1.0.0.70 até homologação documentada.
