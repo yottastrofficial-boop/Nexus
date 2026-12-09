@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createSheetInteractionState } from "../scripts/sheets/sheet-interaction-state.js";
-const components=[{id:"a"},{id:"b"}],groups=[{id:"g"}];
+const components=[{id:"a"},{id:"b"}],groups=[{id:"g",componentIds:["a","b"]}];
 const state=createSheetInteractionState({getComponents:()=>components,getGroups:()=>groups});
 state.setSelection(["a"]);assert.deepEqual(state.snapshot().selectedIds,["a"]);assert.equal(state.snapshot().inspectorTargetId,"a");
 state.setSelection(["a","b"]);assert.equal(state.snapshot().inspectorTargetId,null);
