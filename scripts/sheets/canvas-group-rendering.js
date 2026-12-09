@@ -76,7 +76,7 @@ export function renderCanvasGroups(sheet, root) {
     for (const kind of ["folder","container","section"]) surface.classList.toggle("is-" + kind, kind === kindClass);
     surface.classList.toggle("is-layer-hidden", hierarchy.effectiveHiddenById.get(String(group.id)) === true);
     surface.classList.toggle("is-locked", hierarchy.effectiveLockedById.get(String(group.id)) === true);
-    surface.classList.toggle("is-static", sheet._mode !== "appearance");
+    surface.classList.toggle("is-static", sheet._mode !== "edit");
     surface.dataset.groupId = String(group.id);
     surface.dataset.groupDepth = String(depthOf(group.id));
     if (depthOf(group.id) > 0) surface.classList.add("is-nested");
