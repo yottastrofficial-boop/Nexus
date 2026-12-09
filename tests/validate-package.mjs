@@ -1747,13 +1747,13 @@ const a40=surface40(0,0,100,100),b40=surface40(100,0,100,100),g40=surface40(200,
 const canvas40={querySelectorAll(selector){if(selector===".nexus-component")return[a40,b40];if(selector===".nexus-component:not(.is-group-member)")return[a40,b40];if(selector===".nexus-group-surface")return[g40];return[];}};
 const geometry40=updateCanvasConnectedCorners(canvas40);
 assert.equal(geometry40.surfaces,3,"O cálculo de cantos conectados inclui componentes e superfícies de grupo");
-assert.equal(a40.classList.contains("nexus-component-touching-right"),true);
-assert.equal(a40.classList.contains("nexus-component-corner-square-tr"),true,"Contato lateral completo deve achatar o canto superior direito do componente vizinho");
-assert.equal(a40.classList.contains("nexus-component-corner-square-br"),true,"Contato lateral completo deve achatar o canto inferior direito do componente vizinho");
-assert.equal(b40.classList.contains("nexus-component-touching-left"),true);
+assert.equal(a40.classList.contains("nexus-component-touching-right"),false,"O componente de referência preserva sua borda externa");
+assert.equal(a40.classList.contains("nexus-component-corner-square-tr"),false,"O canto externo do componente de referência permanece arredondado");
+assert.equal(a40.classList.contains("nexus-component-corner-square-br"),false,"O canto externo do componente de referência permanece arredondado");
+assert.equal(b40.classList.contains("nexus-component-touching-left"),true,"Somente o componente receptor oculta a borda compartilhada");
 assert.equal(b40.classList.contains("nexus-component-corner-square-tl"),true);
 assert.equal(b40.classList.contains("nexus-component-corner-square-bl"),true);
-assert.equal(b40.classList.contains("nexus-component-touching-right"),true,"O segundo componente também toca a superfície do grupo à direita");
+assert.equal(b40.classList.contains("nexus-component-touching-right"),false,"O componente anterior permanece como referência da superfície seguinte");
 assert.equal(g40.classList.contains("nexus-group-touching-left"),true,"A superfície de grupo participa do contato com componentes vizinhos");
 assert.equal(g40.classList.contains("nexus-group-corner-square-tl"),true,"O canto superior esquerdo do grupo toca o componente anterior");
 assert.equal(g40.classList.contains("nexus-group-corner-square-bl"),true,"O canto inferior esquerdo do grupo toca o componente anterior");
