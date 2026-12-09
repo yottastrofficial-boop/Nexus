@@ -11,7 +11,7 @@ const adjacent = getCanvasCornerContactClasses([
 ]);
 assert.equal(adjacent.contacts, 1);
 assert.deepEqual([...adjacent.classes[0]].sort(), ["corner-square-br", "corner-square-tr", "touching-right"]);
-assert.deepEqual([...adjacent.classes[1]].sort(), ["corner-square-bl", "corner-square-tl", "touching-left"]);
+assert.deepEqual([...adjacent.classes[1]].sort(), ["corner-square-bl", "corner-square-tl"]);
 
 const partialEdge = getCanvasCornerContactClasses([
   rect(0, 0, 100, 100),
@@ -71,10 +71,10 @@ const canvas = {
 const domResult = updateCanvasConnectedCorners(canvas);
 assert.equal(domResult.surfaces, 2, "components and group frames share the contact calculation");
 assert.equal(domResult.contacts, 1);
-assert.equal(component.classList.contains("nexus-component-touching-right"), true);
+assert.equal(component.classList.contains("nexus-component-touching-right"), false, "a partial contact must not hide the full edge of the larger component");
 assert.equal(component.classList.contains("nexus-component-corner-square-tr"), false);
 assert.equal(component.classList.contains("nexus-component-corner-square-br"), false);
-assert.equal(groupSurface.classList.contains("nexus-group-touching-left"), true);
+assert.equal(groupSurface.classList.contains("nexus-group-touching-left"), false, "a partial contact must not hide the full edge of the group surface");
 assert.equal(groupSurface.classList.contains("nexus-group-corner-square-tl"), true);
 assert.equal(groupSurface.classList.contains("nexus-group-corner-square-bl"), true);
 
