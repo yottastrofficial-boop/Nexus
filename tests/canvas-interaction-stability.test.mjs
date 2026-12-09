@@ -40,6 +40,8 @@ assert.match(actorSheet, /if \(element\.textContent !== next\) element\.textCont
 
 assert.match(styles, /\.nexus-sheet\[data-mode="appearance"\] \.nexus-canvas \.nexus-component\.is-group-member\s*\{[\s\S]*?border-color: transparent !important/);
 assert.match(styles, /\.nexus-component\.nexus-component-corner-square-tl/);
+assert.match(styles, /is-group-member\\[style\\*="--nexus-component-border"\\]\\.nexus-component-corner-square-tl/,
+  "grouped custom-border components must have a higher-specificity square-corner override");
 
 const pointerGesture = { pointerId: 17 };
 assert.equal(isCanvasGesturePointer(pointerGesture, { pointerId: 17 }), true,
@@ -60,7 +62,7 @@ assert.match(interactions, /listen\(canvas,"lostpointercapture",cancelGesture\)/
 
 const actorSelection = read("../scripts/sheets/actor-sheet-v1.0.0.js");
 assert.match(actorSelection, /get _selectedGroupIds\(\) \{ return this\._interactionState\?\.selectedGroupIds/);
-assert.match(actorSelection, /selectedGroupIds\.every\(componentId => this\._selectedIds\.has\(componentId\)\)/,
+assert.match(actorSelection, /descendants\\.every\\(componentId => this\\._selectedIds\\.has\\(componentId\\)\\)/,
   "only explicitly selected groups whose full descendant set is selected may remain active");
 assert.doesNotMatch(actorSelection, /groups\.find\(group => \{ const ids = hierarchy\.descendants/,
   "selecting all components individually must not implicitly promote their group");
