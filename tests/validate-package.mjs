@@ -1752,7 +1752,7 @@ assert.equal(a40.classList.contains("nexus-component-corner-square-br"),true,"Co
 assert.equal(b40.classList.contains("nexus-component-touching-left"),true);
 assert.equal(b40.classList.contains("nexus-component-corner-square-tl"),true);
 assert.equal(b40.classList.contains("nexus-component-corner-square-bl"),true);
-assert.equal(b40.classList.contains("nexus-component-touching-right"),false);
+assert.equal(b40.classList.contains("nexus-component-touching-right"),true,"O segundo componente também toca a superfície do grupo à direita");
 assert.equal(g40.classList.contains("nexus-group-touching-left"),true,"A superfície de grupo participa do contato com componentes vizinhos");
 assert.equal(g40.classList.contains("nexus-group-corner-square-tl"),true,"O canto superior esquerdo do grupo toca o componente anterior");
 assert.equal(g40.classList.contains("nexus-group-corner-square-bl"),true,"O canto inferior esquerdo do grupo toca o componente anterior");
