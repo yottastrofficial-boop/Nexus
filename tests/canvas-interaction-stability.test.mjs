@@ -120,6 +120,8 @@ assert.match(interactions, /sheet\._selectedGroupId = nextGroupIds\.size === 1[\
   "additive group selection must not clear the multi-group set when the singular selection is null");
 assert.match(interactions, /setSelection\(\[\.\.\.next\]\);[\s\S]*?event\.preventDefault\(\);\s*event\.stopPropagation\(\);/,
   "modifier selection must finish as one isolated Canvas gesture before other handlers run");
+assert.match(interactions, /if \(!sheet\._selectedIds\.has\(component\.dataset\.id\)\) \{[\s\S]*?setSelection\(\[component\.dataset\.id\]\);\s*\}/,
+  "opening a context menu on an already selected component must preserve the full selection and group identity");
 assert.match(interactions, /Defer selection changes until the pointer actually moves/,
   "a click on empty Canvas must preserve selection until a marquee drag begins");
 assert.match(interactions, /selectionModeChanged \|\| next\.length !== current\.size/,
