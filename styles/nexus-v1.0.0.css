@@ -10322,3 +10322,14 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-corner-square-bl {
   border-bottom-left-radius: 0 !important;
 }
+
+.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-group-member {
+  box-sizing: border-box !important;
+  border-width: 1px !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+}
+.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-group-member.is-selected {
+  border-width: 1px !important;
+  border-style: solid !important;
+}
