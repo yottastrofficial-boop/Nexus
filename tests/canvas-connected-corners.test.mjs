@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { getCanvasCornerContactClasses } from "../scripts/sheets/canvas-connected-corners.js";
+import { getCanvasCornerContactClasses, updateCanvasConnectedCorners } from "../scripts/sheets/canvas-connected-corners.js";
 
 const rect = (left, top, width, height) => ({
   left, top, right: left + width, bottom: top + height, width, height
@@ -36,5 +36,46 @@ const separated = getCanvasCornerContactClasses([
 assert.equal(separated.contacts, 0);
 assert.deepEqual([...separated.classes[0]], []);
 assert.deepEqual([...separated.classes[1]], []);
+
+
+const createNode = (bounds, initialClasses = []) => {
+  const classes = new Set(initialClasses);
+  return {
+    hidden: false,
+    style: { width: `${bounds.width}px`, height: `${bounds.height}px` },
+    offsetWidth: bounds.width,
+    offsetHeight: bounds.height,
+    getBoundingClientRect: () => bounds,
+    classList: {
+      add: (...names) => names.forEach(name => classes.add(name)),
+      remove: (...names) => names.forEach(name => classes.delete(name)),
+      contains: name => classes.has(name),
+      toggle: (name, force) => {
+        const enabled = force ?? !classes.has(name);
+        if (enabled) classes.add(name);
+        else classes.delete(name);
+        return enabled;
+      }
+    }
+  };
+};
+
+const component = createNode(rect(0, 0, 100, 100));
+const groupSurface = createNode(rect(100, 35, 80, 40));
+const canvas = {
+  dataset: {},
+  querySelectorAll: selector => selector === ".nexus-component"
+    ? [component]
+    : selector === ".nexus-group-surface" ? [groupSurface] : []
+};
+const domResult = updateCanvasConnectedCorners(canvas);
+assert.equal(domResult.surfaces, 2, "components and group frames share the contact calculation");
+assert.equal(domResult.contacts, 1);
+assert.equal(component.classList.contains("nexus-component-touching-right"), true);
+assert.equal(component.classList.contains("nexus-component-corner-square-tr"), false);
+assert.equal(component.classList.contains("nexus-component-corner-square-br"), false);
+assert.equal(groupSurface.classList.contains("nexus-group-touching-left"), true);
+assert.equal(groupSurface.classList.contains("nexus-group-corner-square-tl"), true);
+assert.equal(groupSurface.classList.contains("nexus-group-corner-square-bl"), true);
 
 console.log("NEXUS Canvas connected corners: tests passed.");
