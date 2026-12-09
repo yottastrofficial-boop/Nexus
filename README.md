@@ -1,8 +1,8 @@
 # NEXUS RPG
 
-Versão 1.0.0.217 — estabilização de seleção, grupos e geometria do Canvas no Foundry VTT 14.360.
+Versão 1.0.0.218 — correções de seleção, agrupamentos e cantos conectados do Canvas no Foundry VTT 14.360.
 
-**Versão do pacote na main:** 1.0.0.217. **Versão 1.0.0.216:** última versão estável publicada no manifesto enquanto a nova release é validada. A build 1.0.0.217 vincula cada gesto ao ponteiro de origem, corrige o desagrupamento de composições aninhadas e atualiza os contatos de bordas/cantos durante movimentos por ponteiro e teclado.
+**Versão do pacote na main:** 1.0.0.218. **Versão 1.0.0.217:** última versão estável publicada no manifesto enquanto a nova build é validada. A build 1.0.0.218 corrige a seleção explícita e múltipla de grupos, sincroniza os estados visuais durante cliques e seleção por área e reforça os cantos conectados dos componentes agrupados.
 
 A suíte automatizada, os testes de regressão e a geração do ZIP são gates do workflow oficial. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente; esta build é destinada a teste e não representa homologação funcional.
 
