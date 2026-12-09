@@ -111,33 +111,45 @@ export function getCanvasCornerContactClasses(rectangles = [], tolerance = 2.5, 
 
 export function updateCanvasConnectedCorners(canvas, tolerance = 2.5) {
   if (!canvas?.querySelectorAll) return { surfaces: 0, contacts: 0 };
-  const components = [...canvas.querySelectorAll(".nexus-component")];
 
-  for (const node of components) {
-    const rect = getRect(node);
-    const width = Number.parseFloat(node.style?.width) || node.offsetWidth || rect.width;
-    const height = Number.parseFloat(node.style?.height) || node.offsetHeight || rect.height;
-    if (width < 100 || height < 100) node.classList.add("is-compact");
-    else node.classList.remove("is-compact");
+  const components = [...canvas.querySelectorAll(".nexus-component")];
+  const groups = [...canvas.querySelectorAll(".nexus-group-surface")];
+  const items = [
+    ...components.map(node => ({ node, prefix: "nexus-component-", component: true })),
+    ...groups.map(node => ({ node, prefix: "nexus-group-", component: false }))
+  ];
+
+  for (const item of items) {
+    const { node, prefix, component } = item;
+    if (component) {
+      const rect = getRect(node);
+      const width = Number.parseFloat(node.style?.width) || node.offsetWidth || rect.width;
+      const height = Number.parseFloat(node.style?.height) || node.offsetHeight || rect.height;
+      if (width < 100 || height < 100) node.classList.add("is-compact");
+      else node.classList.remove("is-compact");
+    }
+
     node.classList.remove(
-      ...cornerNames.map(name => "nexus-component-corner-square-" + name),
-      ...sideNames.map(side => "nexus-component-touching-" + side)
+      ...cornerNames.map(name => prefix + "corner-square-" + name),
+      ...sideNames.map(side => prefix + "touching-" + side)
     );
   }
 
-  const visible = components
-    .map(node => ({ node, rect: getRect(node) }))
+  const visible = items
+    .map(item => ({ ...item, rect: getRect(item.node) }))
     .filter(item => !item.node.hidden
       && !item.node.classList.contains("is-group-hidden")
+      && !item.node.classList.contains("is-layer-hidden")
       && item.rect.width > 0
       && item.rect.height > 0);
-  const candidatePairs = [...iterateCanvasContactPairs(visible.map(item => item.rect), tolerance)];
-  const visibleRects = visible.map(item => item.rect);
-  const result = getCanvasCornerContactClasses(visibleRects, tolerance, candidatePairs);
+
+  const rectangles = visible.map(item => item.rect);
+  const candidatePairs = [...iterateCanvasContactPairs(rectangles, tolerance)];
+  const result = getCanvasCornerContactClasses(rectangles, tolerance, candidatePairs);
 
   visible.forEach((item, index) => {
     for (const className of result.classes[index]) {
-      item.node.classList.add("nexus-component-" + className);
+      item.node.classList.add(item.prefix + className);
     }
   });
 
