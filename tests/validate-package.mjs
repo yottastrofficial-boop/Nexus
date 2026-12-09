@@ -1418,7 +1418,7 @@ assert.match(css,/nexus-property-options-toolbar/,"O buscador de propriedades de
 
 const canvasGroups = await readFile(new URL("../scripts/sheets/canvas-group-rendering.js", import.meta.url), "utf8");
 const canvasCorners = await readFile(new URL("../scripts/sheets/canvas-connected-corners.js", import.meta.url), "utf8");
-assert.match(sheetCode,/if \(this\._mode !== "appearance"\) \{[\s\S]*?renderCanvasGroups\(this, root\)/,"Grupos devem ser renderizados no Modo Padrão pelo mesmo renderer compartilhado.");
+assert.match(sheetCode,/if \(this\._mode !== "edit"\) \{[\s\S]*?renderCanvasGroups\(this, root\)/,"Grupos devem ser renderizados no Modo Padrão pelo mesmo renderer compartilhado.");
 assert.doesNotMatch(sheetCode,/renderCanvasGroups\(this, form\)/,"A ficha não deve renderizar os mesmos grupos duas vezes no modo de aparência.");
 assert.match(canvasGroups,/nexus-group-surface/,"O renderizador compartilhado deve criar a superfície visual do grupo");
 assert.match(canvasGroups,/depthOf\(group\.id\) > 0\) surface\.classList\.add\("is-nested"\)/,"Grupos internos devem ser identificados para evitar bordas sobrepostas");
@@ -1771,7 +1771,7 @@ assert.match(interactions,/Conteúdo exibido/);
 assert.match(interactions,/barePath \? "@" \+ barePath/,"A abreviação @ deve preservar o prefixo para resolver o valor de exibição");
 assert.match(interactions,/Condição/);
 
-assert.match(css,/nexus-sheet:is\(\[data-mode="play"\],\[data-mode="config"\],\[data-mode="edit"\]\)/,"Cantos devem ser recalculados em todos os modos");
+assert.match(css,/nexus-sheet:is\(\[data-mode="play"\],\[data-mode="edit"\]\)/,"Cantos devem ser recalculados em todos os modos");
 
 assert.ok(!css.includes(".nexus-component.nexus-component-touching-right {") && !css.includes(".nexus-component.nexus-component-touching-left {"),"Contato em uma aresta não deve achatar automaticamente os dois cantos daquele lado");
 assert.ok(!css.includes(".nexus-group-surface.nexus-group-touching-right {") && !css.includes(".nexus-group-surface.nexus-group-touching-left {"),"Superfícies de grupo também devem usar arredondamento individual por canto");
@@ -1812,7 +1812,7 @@ assert.ok(sheet.includes("byDisplay") && sheet.includes("targets.size === 1"), "
 assert.ok(canvasCorners.includes("MutationObserver") && canvasCorners.includes('attributeFilter: ["style"]'), "Cantos devem ser recalculados também após alterações de posição");
 assert.ok(canvasInteractions.includes("nexusGestureActive"), "A detecção geométrica deve ser adiada durante gestos e recalculada ao liberar o controle");
 assert.match(css, /\.nexus-resize\.nw \{ left:-9px; top:-9px;/, "A alça noroeste não deve cobrir a borda superior esquerda do card");
-assert.match(css, /\.nexus-sheet:is\(\[data-mode="play"\],\[data-mode="config"\],\[data-mode="edit"\]\) \.nexus-component\.nexus-component-corner-square-tl/, "O seletor do canto superior esquerdo deve ter especificidade válida e sem repetição de ancestrais");
+assert.match(css, /\.nexus-sheet:is\(\[data-mode="play"\],\[data-mode="edit"\]\) \.nexus-component\.nexus-component-corner-square-tl/, "O seletor do canto superior esquerdo deve ter especificidade válida e sem repetição de ancestrais");
 
 
 const cornerOnlyA=surface40(0,0,100,100),cornerOnlyB=surface40(100,100,100,100);
