@@ -17,7 +17,7 @@ const template = read("../templates/actors/actor-sheet.hbs");
 assert.match(actorSheet, /label: "Edição".*?_setMode\("edit"\)/);
 assert.doesNotMatch(actorSheet, /nexus-(?:config|appearance)-mode/);
 assert.doesNotMatch(interactions, /sheet\._mode\s*!==?\s*"appearance"|sheet\._mode\s*===\s*"appearance"/);
-assert.doesNotMatch(actorSheet, /this\._mode\s*!==?\s*"appearance"|this\._mode\s*===\s*"appearance"|_setMode\("appearance"\)/);
+assert.doesNotMatch(actorSheet, /this\._mode\s*!==?\s*"appearance"|_setMode\("appearance"\)/);
 assert.doesNotMatch(template, /nexus\.mode "(?:appearance|config)"/);
 assert.match(template, /nexus\.mode "edit"/);
 assert.match(actorSheet, /this\._mode === "config" \|\| this\._mode === "appearance"/);
