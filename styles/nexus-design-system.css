@@ -2148,3 +2148,12 @@ html.nexus-design-system .nexus-panel-window .nexus-interaction-empty-state {
   min-height:150px; margin-top:8px; border-radius:8px;
   background:color-mix(in srgb,var(--nexus-panel-surface,#202e3e) 42%,transparent);
 }
+/* Keep shared side contacts consistent after the design-system selection palette. */
+html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.nexus-component-touching-top { border-top-color: transparent !important; }
+html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.nexus-component-touching-right { border-right-color: transparent !important; }
+html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.nexus-component-touching-bottom { border-bottom-color: transparent !important; }
+html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.nexus-component-touching-left { border-left-color: transparent !important; }
+html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-touching-top { border-top-color: transparent !important; }
+html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-touching-right { border-right-color: transparent !important; }
+html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-touching-bottom { border-bottom-color: transparent !important; }
+html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-touching-left { border-left-color: transparent !important; }
