@@ -1,3 +1,7 @@
+## Versão em preparação — 1.0.0.217
+
+A 1.0.0.217 integra a estabilização do Canvas da PR #226: gestos passam a pertencer ao ponteiro que os iniciou, o desagrupamento respeita a seleção explícita e preserva subgrupos, e os contatos de bordas/cantos são atualizados durante movimentos por ponteiro e teclado. Foram adicionadas regressões para esses contratos. Os workflows automatizados e a construção/verificação do pacote passaram na candidata. A build é destinada à validação manual no Foundry VTT 14.360; os fluxos afetados ainda não estão homologados no cliente real. O manifesto estável permanece na última versão publicada até a confirmação do asset da nova release pelo workflow oficial.
+
 ## Versão atual do pacote — 1.0.0.216
 
 A 1.0.0.216 revisa a seleção e a geometria do Canvas: superfícies de grupos também participam do cálculo de contatos; cantos não conectados permanecem arredondados em junções parciais; a seleção de um grupo não revela bordas individuais de todos os seus membros; e a seleção de um componente destaca o membro e os limites relacionados. A cascata CSS dos membros de grupo foi consolidada para remover regras duplicadas e conflitos de precedência. A CI, a suíte de regressão e a construção do pacote são gates obrigatórios; a validação visual e funcional no Foundry VTT 14.360 permanece pendente.
