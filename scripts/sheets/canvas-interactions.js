@@ -553,8 +553,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           } else {
             for (const element of groupMembers) next.add(element.dataset.id);
           }
-          sheet._selectedGroupIds = nextGroupIds;
           sheet._selectedGroupId = nextGroupIds.size === 1 ? [...nextGroupIds][0] : null;
+          sheet._selectedGroupIds = nextGroupIds;
           setSelection([...next]);
           event.preventDefault();
           return;
