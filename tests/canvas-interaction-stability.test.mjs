@@ -49,6 +49,19 @@ const verticalContacts = getCanvasCornerContactClasses([
 ], 0.1);
 assert.ok(!verticalContacts.classes[0].has("touching-bottom"), "the anchor keeps its bottom border");
 assert.ok(verticalContacts.classes[1].has("touching-top"), "the receiving card hides its top border");
+const isolatedCornerContact = getCanvasCornerContactClasses([
+  { left: 0, top: 0, right: 100, bottom: 100 },
+  { left: 100, top: 40, right: 200, bottom: 140 }
+], 0.1);
+assert.ok(isolatedCornerContact.classes[1].has("corner-square-tl"),
+  "a single upper-left corner contact must square only that corner");
+for (const corner of ["tr", "br", "bl"]) {
+  assert.ok(!isolatedCornerContact.classes[1].has(`corner-square-${corner}`),
+    `an isolated upper-left contact must preserve the ${corner} radius`);
+}
+assert.equal([...isolatedCornerContact.classes[1]].filter(name => name.startsWith("corner-square-")).length, 1,
+  "corner adjustments must remain independent instead of flattening the entire component");
+
 const partialSideContact = getCanvasCornerContactClasses([
   { left: 0, top: 0, right: 100, bottom: 200 },
   { left: 100, top: 0, right: 200, bottom: 100 }
