@@ -95,28 +95,28 @@ export function getCanvasCornerContactClasses(rectangles = [], tolerance = 2.5, 
       receiverIndex = j; receiverRect = b; anchorRect = a;
       const start = Math.max(a.top, b.top) - b.top;
       const end = Math.min(a.bottom, b.bottom) - b.top;
-      if (Math.abs(a.top - b.top) <= tolerance && Math.abs(a.bottom - b.bottom) <= tolerance) classes[j].add("touching-left");
+      if (start <= tolerance && end >= b.height - tolerance) classes[j].add("touching-left");
       else { classes[j].add("contact-cut-left"); addContactCut(cuts[j], "left", start, end); }
       touching = true;
     } else if (overlapY > tolerance && Math.abs(a.left - b.right) <= tolerance) {
       receiverIndex = i; receiverRect = a; anchorRect = b;
       const start = Math.max(a.top, b.top) - a.top;
       const end = Math.min(a.bottom, b.bottom) - a.top;
-      if (Math.abs(a.top - b.top) <= tolerance && Math.abs(a.bottom - b.bottom) <= tolerance) classes[i].add("touching-right");
+      if (start <= tolerance && end >= a.height - tolerance) classes[i].add("touching-right");
       else { classes[i].add("contact-cut-right"); addContactCut(cuts[i], "right", start, end); }
       touching = true;
     } else if (overlapX > tolerance && Math.abs(a.bottom - b.top) <= tolerance) {
       receiverIndex = j; receiverRect = b; anchorRect = a;
       const start = Math.max(a.left, b.left) - b.left;
       const end = Math.min(a.right, b.right) - b.left;
-      if (Math.abs(a.left - b.left) <= tolerance && Math.abs(a.right - b.right) <= tolerance) classes[j].add("touching-top");
+      if (start <= tolerance && end >= b.width - tolerance) classes[j].add("touching-top");
       else { classes[j].add("contact-cut-top"); addContactCut(cuts[j], "top", start, end); }
       touching = true;
     } else if (overlapX > tolerance && Math.abs(a.top - b.bottom) <= tolerance) {
       receiverIndex = i; receiverRect = a; anchorRect = b;
       const start = Math.max(a.left, b.left) - a.left;
       const end = Math.min(a.right, b.right) - a.left;
-      if (Math.abs(a.left - b.left) <= tolerance && Math.abs(a.right - b.right) <= tolerance) classes[i].add("touching-bottom");
+      if (start <= tolerance && end >= a.width - tolerance) classes[i].add("touching-bottom");
       else { classes[i].add("contact-cut-bottom"); addContactCut(cuts[i], "bottom", start, end); }
       touching = true;
     }
