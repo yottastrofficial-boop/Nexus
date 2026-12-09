@@ -4,7 +4,7 @@
 - Valida a hierarquia antes de persistir e registrar o histórico.
 - Preserva subgrupos e cria moldura persistente para a composição.
 - Avalia contatos e cantos de ambos os componentes, incluindo as quatro diagonais.
-- **Distribuição:** candidata à publicação; aguarda aprovação final da CI e confirmação do asset.
+- **Distribuição:** release `v1.0.0.222`, asset `nexus.zip` e manifesto estável confirmados pelo workflow 48393848191.
 - **Homologação:** ainda requer testes manuais no Foundry VTT 14.360.
 
 ## 1.0.0.220 — Revisão estrutural do Canvas
