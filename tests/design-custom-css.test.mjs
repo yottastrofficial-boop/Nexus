@@ -47,19 +47,19 @@ const containerOverrides = buildDesignCustomCss({
     box-shadow: 0 2px 8px #0005;
   }`
 });
-assert.match(containerOverrides, /html\\.nexus-design-system \\.nexus-design-surface \\.nexus-sheet \\.nexus-canvas \\.nexus-component/);
+assert.ok(containerOverrides.includes("html.nexus-design-system .nexus-design-surface .nexus-sheet .nexus-canvas .nexus-component"));
 assert.match(containerOverrides, /background-color: #223344 !important/);
 assert.match(containerOverrides, /border-color: #556677 !important/);
 assert.match(containerOverrides, /border-radius: 12px !important/);
-assert.match(containerOverrides, /:not\\(\\[style\\*="--nexus-component-bg"\\]\\)/,
+assert.ok(containerOverrides.includes(':not([style*="--nexus-component-bg"])'),
   "Container customization must not replace an explicitly configured component background.");
-assert.match(containerOverrides, /:not\\(\\[style\\*="--nexus-component-border"\\]\\)/,
+assert.ok(containerOverrides.includes(':not([style*="--nexus-component-border"])'),
   "Container customization must not replace an explicitly configured component border.");
-assert.match(containerOverrides, /:not\\(\\[style\\*="--nexus-component-radius"\\]\\)/,
+assert.ok(containerOverrides.includes(':not([style*="--nexus-component-radius"])'),
   "Container customization must not replace an explicitly configured component radius.");
-assert.match(containerOverrides, /:not\\(\\.is-selected\\):not\\(\\.is-active\\):not\\(\\.active\\)/,
+assert.ok(containerOverrides.includes(":not(.is-selected):not(.is-active):not(.active)"),
   "Container customization must leave selection and active-state styling to the highlights category.");
-assert.match(containerOverrides, /:not\\(\\.is-group-member\\):not\\(:has\\(\\.nexus-token-subcanvas\\)\\)/,
+assert.ok(containerOverrides.includes(":not(.is-group-member):not(:has(.nexus-token-subcanvas))"),
   "Container customization must not override group members or token subcanvases.");
 assert.equal(validateDesignCss(":scope { background-color: #223344 !important; }").valid, false,
   "User CSS must not be able to inject !important; priority is managed internally.");
