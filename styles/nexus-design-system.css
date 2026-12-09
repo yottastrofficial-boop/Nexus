@@ -1100,11 +1100,11 @@ html.nexus-design-system .nexus-sheet .nexus-workspace {
   grid-template-columns: minmax(0, 1fr) !important;
   min-width: 0;
 }
-html.nexus-design-system .nexus-sheet[data-mode="appearance"] .nexus-workspace.nexus-workspace-clean {
+html.nexus-design-system .nexus-sheet[data-mode="edit"] .nexus-workspace.nexus-workspace-clean {
   grid-template-columns: minmax(0, 1fr) !important;
 }
-html.nexus-design-system .nexus-sheet[data-mode="appearance"] .nexus-sidebar-left,
-html.nexus-design-system .nexus-sheet[data-mode="appearance"] .nexus-sidebar-right {
+html.nexus-design-system .nexus-sheet[data-mode="edit"] .nexus-sidebar-left,
+html.nexus-design-system .nexus-sheet[data-mode="edit"] .nexus-sidebar-right {
   display: none !important;
 }
 html.nexus-design-system .nexus-sheet .nexus-sidebar-right {
@@ -1123,7 +1123,7 @@ html.nexus-design-system .nexus-sheet .nexus-layout-tab:is(:hover, :focus-visibl
   border-color: var(--nexus-ui-border); color: var(--nexus-ui-text); background: var(--nexus-ui-surface-hover);
 }
 html.nexus-design-system .nexus-sheet[data-mode="play"] .nexus-sidebar-left,
-html.nexus-design-system .nexus-sheet[data-mode="config"] .nexus-sidebar-left { display: none !important; }
+html.nexus-design-system .nexus-sheet[data-mode="edit"] .nexus-sidebar-left { display: none !important; }
 
 /* Chat scroll, composer and controls share the active panel surface. */
 html.nexus-design-system :is(#chat, .chat-sidebar, #chat-log, .chat-log, .chat-scroll, #chat-form, .chat-form, #chat-controls, .chat-controls) {
@@ -1406,8 +1406,8 @@ html.nexus-design-system .nexus-sheet .nexus-canvas-scroll {
   min-height: 0;
   box-sizing: border-box;
 }
-/* Standard and configuration modes fit the fixed-size Canvas into the window (see canvas-fit.js). */
-html.nexus-design-system .nexus-sheet:is([data-mode="play"], [data-mode="config"]) .nexus-canvas {
+/* Padrão e Edição usam a mesma geometria lógica fixa do Canvas (ver canvas-fit.js). */
+html.nexus-design-system .nexus-sheet:is([data-mode="play"], [data-mode="edit"]) .nexus-canvas {
   transform: scale(var(--nexus-fit-scale, 1)) translateZ(0);
   transform-origin: center center;
 }
