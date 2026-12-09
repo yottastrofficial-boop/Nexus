@@ -54,9 +54,16 @@ assert.deepEqual([...partialReceiverEdge.classes[0]], [],
 
 const createNode = (bounds, initialClasses = []) => {
   const classes = new Set(initialClasses);
+  const customProperties = new Map();
+  const style = {
+    width: `${bounds.width}px`, height: `${bounds.height}px`,
+    setProperty: (name, value) => customProperties.set(name, value),
+    removeProperty: name => customProperties.delete(name),
+    getPropertyValue: name => customProperties.get(name) ?? ""
+  };
   return {
     hidden: false,
-    style: { width: `${bounds.width}px`, height: `${bounds.height}px` },
+    style,
     offsetWidth: bounds.width,
     offsetHeight: bounds.height,
     getBoundingClientRect: () => bounds,
@@ -110,6 +117,17 @@ assert.equal(updateCanvasConnectedCorners(movingCanvas).contacts, 1,
   "moving a component into contact must update connected corner classes");
 assert.equal(movingA.classList.contains("nexus-component-touching-right"), false);
 assert.equal(movingB.classList.contains("nexus-component-touching-left"), true);
+
+const partialAnchor = createNode(rect(0, 0, 100, 40));
+const partialReceiver = createNode(rect(100, 0, 100, 100));
+const partialCanvas = {
+  dataset: {},
+  querySelectorAll: selector => selector === ".nexus-component" ? [partialAnchor, partialReceiver] : []
+};
+updateCanvasConnectedCorners(partialCanvas);
+assert.equal(partialReceiver.classList.contains("nexus-component-contact-cut-left"), true);
+assert.match(partialReceiver.style.getPropertyValue("--nexus-contact-cut-left"), /linear-gradient\(to bottom/);
+assert.equal(partialAnchor.classList.contains("nexus-component-contact-cut-right"), false);
 Object.assign(movingBBounds, rect(200, 0, 100, 100));
 assert.equal(updateCanvasConnectedCorners(movingCanvas).contacts, 0,
   "moving a component away must remove stale contact classes");
