@@ -307,10 +307,14 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }
       const ids = [...(sheet._selectedIds ?? [])];
       const count = ids.length;
-      const selectedGroupId = groupId || sheet._selectedGroupId || "";
-      const canUngroup = Boolean(selectedGroupId || (sheet._activeGroups ?? []).some(group =>
-        (group.componentIds ?? []).every(id => sheet._selectedIds.has(id))
-      ));
+      // A component's owner group is not implicitly selected by right-clicking
+      // that component. Only a group-surface context target or an explicit
+      // group selection may route group actions to that group.
+      const selectedGroupId = groupSurface ? groupId : (sheet._selectedGroupId || "");
+      const canUngroup = Boolean(selectedGroupId || (sheet._activeGroups ?? []).some(group => {
+        const members = group.componentIds ?? [];
+        return members.length >= 2 && members.every(id => sheet._selectedIds.has(id));
+      }));
       const openProperties = () => {
         sheet._mode = "edit";
         sheet._selectedGroupId = selectedGroupId || null;
