@@ -635,7 +635,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         sheet._selectedGroupIds = new Set();
         const groupId = component.dataset.groupId;
         const group = groupId ? (sheet._activeGroups ?? []).find(g => g.id === groupId) : null;
-        if (!sheet._selectedIds.has(id)) setSelection([id]);
+        setSelection(sheet._selectedIds.has(id) ? [...sheet._selectedIds] : [id]);
       }
       const selected=elements().filter(el=>sheet._selectedIds.has(el.dataset.id));
       const starts=selected.map(el=>({el,...rectOf(el)}));
