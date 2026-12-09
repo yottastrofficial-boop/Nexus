@@ -1,3 +1,14 @@
+## 1.0.0.217 — Estabilização de seleção, grupos e geometria do Canvas
+
+- Vincula cada gesto ao ponteiro que o iniciou, impedindo que eventos de outros ponteiros interfiram na operação.
+- Restringe o início de gestos ao botão primário e ao ponteiro principal.
+- Aplica a coordenada final de `pointerup` antes de concluir a operação e restaura o estado quando a captura do ponteiro é perdida inesperadamente.
+- Corrige o desagrupamento de composições aninhadas: a operação respeita o grupo explicitamente selecionado e preserva subgrupos quando a seleção abrange a composição externa.
+- Atualiza os contatos de bordas e cantos durante movimentos por ponteiro e teclado, mantendo o recálculo limitado a um quadro por vez.
+- Adiciona testes de regressão para identidade do ponteiro, hierarquia de desagrupamento e atualização/remoção de classes de contato.
+
+> CI, suíte de regressão e construção/verificação do pacote foram aprovados. Build destinada à validação manual no Foundry VTT 14.360; seleção, grupos, gestos e geometria ainda não estão homologados no cliente real.
+
 ## 1.0.0.216 — Revisão integral de seleção e geometria do Canvas
 
 - Inclui componentes e superfícies de grupos no mesmo cálculo espacial de contato, permitindo ajustar os cantos de ambos os tipos de superfície.

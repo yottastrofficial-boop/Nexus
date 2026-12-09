@@ -1,3 +1,13 @@
+## 1.0.0.217 — Estabilização de seleção, grupos e geometria do Canvas
+
+- Associa cada gesto ao ponteiro de origem e protege movimentos, conclusão e cancelamento contra eventos de outros ponteiros.
+- Aplica a posição final do ponteiro antes de salvar; perda inesperada de captura cancela e restaura a operação.
+- Corrige a resolução do nível de grupo a desagrupar, preservando composições aninhadas quando a seleção é explícita ou parcial.
+- Atualiza os cantos e contatos conectados durante movimentos por ponteiro e teclado, com agendamento limitado a um quadro por vez.
+- **CI e pacote:** workflows de validação, regressões e construção/verificação do ZIP aprovados na candidata integrada pela PR #226.
+- **Validação manual:** pendente no Foundry VTT 14.360; testar seleção simples/aditiva/por arraste, movimento e resize, cancelamento/perda de captura, desagrupamento de grupos aninhados, contatos parciais e navegação por teclado.
+- **Checkpoint funcional:** não promovido; a publicação da build não substitui a homologação no cliente real.
+
 ## 1.0.0.216 — Revisão integral de seleção e geometria do Canvas
 
 - Inclui cards e superfícies de grupos no mesmo cálculo de contato geométrico.
