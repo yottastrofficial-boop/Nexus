@@ -1,3 +1,15 @@
+## 1.0.0.216 — Revisão integral de seleção e geometria do Canvas
+
+- Inclui componentes e superfícies de grupos no mesmo cálculo espacial de contato, permitindo ajustar os cantos de ambos os tipos de superfície.
+- Corrige o achatamento indevido dos dois cantos de uma lateral quando apenas um trecho da borda está em contato.
+- Diferencia seleção de grupo da seleção individual: selecionar um grupo destaca seu quadro, sem revelar as bordas de todos os componentes internos.
+- Oculta as bordas dos membros de grupo sem contexto de seleção; ao selecionar um componente, destaca esse membro e revela discretamente os limites dos irmãos relacionados.
+- Mantém a espessura reservada da borda e preserva os overrides de fundo, raio e cor quando aplicáveis.
+- Consolida as regras de borda e canto que estavam duplicadas e em conflito na cascata CSS.
+- Amplia os testes para contatos entre cards e quadros de grupo, contatos parciais, seleção de grupo e bordas de membros.
+
+> CI, suíte de regressão e pacote Foundry aprovados. A validação visual e funcional no Foundry VTT 14.360 permanece manual; esta publicação não altera o último checkpoint funcional confirmado.
+
 ## 1.0.0.215 — Estabilidade de renderização e interação no Canvas
 
 - Reutiliza as superfícies dos grupos durante atualizações, evitando remover e recriar toda a camada visual.
