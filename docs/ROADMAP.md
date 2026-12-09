@@ -3,9 +3,9 @@
 - Reúne as ferramentas dos antigos modos Configuração e Aparência em Edição, mantendo Padrão como modo de uso.
 - Corrige seleção, agrupamento e manipulação de componentes independentes e superfícies de grupos.
 - Aplica contatos laterais completos no Canvas e preserva bordas expostas em contatos parciais.
-- **Build candidata:** CI e empacotamento precisam ser aprovados após a integração na `main`.
+- **Publicação:** CI, pacote `nexus.zip`, release oficial e manifesto estável 1.0.0.219 confirmados pelo workflow 48304999173.
 - **Validação manual:** pendente no Foundry VTT 14.360; conferir seleção independente, agrupamentos mistos e continuidade das bordas.
-- **Manifesto estável:** permanece em 1.0.0.218 até a publicação e confirmação do asset `nexus.zip`.
+- **Checkpoint funcional:** não promovido; aguarda homologação no cliente real.
 
 ## 1.0.0.218 — Correções de seleção, agrupamentos e cantos conectados do Canvas
 
