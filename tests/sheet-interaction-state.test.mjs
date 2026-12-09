@@ -36,7 +36,7 @@ assert.deepEqual(state.snapshot().selectedGroupIds, [],
 
 state.selectedGroupIds = ["g"];
 groups.splice(0, 1);
-assert.deepEqual(state.selectedGroupIds, [],
+assert.deepEqual([...state.selectedGroupIds], [],
   "group selections from a previous layout must not leak into a layout without that group");
 assert.equal(state.selectedGroupId, null);
 
