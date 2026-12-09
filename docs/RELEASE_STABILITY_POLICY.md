@@ -1,6 +1,6 @@
-## Build em preparação — 1.0.0.220
+## Estado de distribuição — 1.0.0.220 (publicada)
 
-A versão 1.0.0.220 reúne a revisão estrutural dos contatos do Canvas, o destaque de seleção de componentes independentes, a consistência de bordas entre Padrão e Edição e a separação entre seleção de componentes e seleção explícita de grupos no menu contextual. A CI e a construção do pacote são gates obrigatórios antes da publicação. A homologação manual no Foundry VTT 14.360 permanece pendente e deve cobrir agrupamento de componentes independentes, composições mistas, desagrupamento, grupos aninhados, continuidade das bordas e amostragem nos dois modos. O último checkpoint funcional confirmado permanece em 1.0.0.70.
+A versão 1.0.0.220 reúne a revisão estrutural dos contatos do Canvas, o destaque de seleção de componentes independentes, a consistência de bordas entre Padrão e Edição e a separação entre seleção de componentes e seleção explícita de grupos no menu contextual. A CI, a construção do pacote, a release oficial `v1.0.0.220`, o asset `nexus.zip` e a sincronização do manifesto estável foram confirmados pelo workflow 48317384791. A homologação manual no Foundry VTT 14.360 permanece pendente e deve cobrir agrupamento de componentes independentes, composições mistas, desagrupamento, grupos aninhados, continuidade das bordas e amostragem nos dois modos. O último checkpoint funcional confirmado permanece em 1.0.0.70.
 
 ## Estado de distribuição — 1.0.0.219 (publicada)
 
