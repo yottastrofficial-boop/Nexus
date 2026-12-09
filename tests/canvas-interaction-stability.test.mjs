@@ -73,6 +73,8 @@ assert.match(interactions, /sheet\._selectedGroupId = nextGroupIds\.size === 1[\
   "additive group selection must not clear the multi-group set when the singular selection is null");
 assert.match(interactions, /Defer selection changes until the pointer actually moves/,
   "a click on empty Canvas must preserve selection until a marquee drag begins");
+assert.match(interactions, /selectionModeChanged \|\| next\.length !== current\.size/,
+  "the first marquee movement must refresh visuals even when it covers the same components");
 assert.match(interactions, /if\(gesture\.type==="marquee"\)\{[\s\S]*?sheet\._selectedGroupIds = new Set\(\)/,
   "a real marquee drag must clear explicit group selection before selecting components");
 
