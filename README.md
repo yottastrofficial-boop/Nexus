@@ -1,10 +1,10 @@
 # NEXUS RPG
 
-Versão 1.0.0.215 — estabilidade de renderização, seleção e bordas dos grupos no Foundry VTT 14.360.
+Versão 1.0.0.216 — revisão de seleção, bordas e cantos conectados no Foundry VTT 14.360.
 
-**Versão do pacote:** 1.0.0.215. **Versão anterior:** 1.0.0.214. Esta build evita reconstruções desnecessárias do conteúdo dos cards, estabiliza a seleção por ponteiro, mantém bordas visíveis nos membros de grupos e ajusta cantos conectados.
+**Versão do pacote:** 1.0.0.216. **Versão anterior:** 1.0.0.215. Esta build inclui superfícies de grupos no cálculo de contato, corrige cantos em junções parciais, diferencia a seleção do grupo da seleção dos componentes e mantém as bordas internas ocultas até existir uma seleção relevante. Também consolida regras CSS duplicadas que disputavam a aparência dos membros de grupo.
 
-A validação automatizada, os testes de regressão e a geração do ZIP foram aprovados pelo workflow. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente e é o objetivo desta build.
+A suíte automatizada, os testes de regressão e a geração do ZIP foram aprovados pelo workflow oficial. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente.
 
 **Compatibilidade-alvo:** Foundry VTT 14, build 360.
 
@@ -46,7 +46,7 @@ A existência de infraestrutura não significa que todos os editores, executores
 | Requisito | Versão |
 |---|---|
 | Foundry Virtual Tabletop | V14 |
-| Base publicada | 1.0.0.181 |
+| Versão do pacote | 1.0.0.216 |
 | Idioma incluído | Português (Brasil) |
 
 A compatibilidade declarada em `system.json` é Foundry VTT 14, build 360. A base publicada 1.0.0.123 inclui a estrutura hierárquica da Biblioteca, menus contextuais, criação universal de recursos e previews padronizados. A candidata 1.0.0.125 acrescenta contratos de serviços e módulos. A validação visual e funcional no cliente Foundry VTT 14 build 360 continua pendente. Não presuma compatibilidade com versões anteriores ou posteriores sem validação específica.
