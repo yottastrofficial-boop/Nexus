@@ -154,7 +154,7 @@ assert.match(interactions, /if \(!sheet\._selectedIds\.has\(component\.dataset\.
 assert.match(interactions, /const selectedGroupId = groupSurface \? groupId : \(sheet\._selectedGroupId \|\| ""\)/,
   "a component's owner group must not be treated as selected when the context menu is opened on the component");
 assert.match(interactions, /selectedGroupIdsAtMenuOpen = \[\.\.\.\(sheet\._selectedGroupIds/);
-assert.match(interactions, /componentIds: ids, groupIds: selectedGroupIdsAtMenuOpen, groupId: selectedGroupIdAtMenuOpen/,
+assert.match(interactions, /sheet\._groupHierarchy\?\.descendants\?\.get\(String\(group\.id\)\)/,\n  "opening a group context menu must include hidden descendants in the captured selection");\nassert.match(interactions, /componentIds: ids, groupIds: selectedGroupIdsAtMenuOpen, groupId: selectedGroupIdAtMenuOpen/,
   "grouping must receive the exact selection captured by the context menu");
 assert.match(actorSheet, /async _groupSelection\(html, selection = \{\}\)/,
   "group creation must accept a stable selection snapshot");
@@ -164,7 +164,7 @@ assert.match(actorSheet, /manualBounds: \{ x: frameX, y: frameY, w: Math\.max\(1
   "new groups must have a visible persistent frame around their members");
 assert.match(actorSheet, /_writeLayouts\(layouts, active, \{ render: false \}\)/,
   "group creation must persist before rendering the final selection");
-assert.match(actorSheet, /Grupo criado\. Os componentes agora pertencem a uma composição\./,
+assert.match(actorSheet, /Object\.assign\(group, nextBounds\);[\s\S]*?this\._captureHistory\(\);[\s\S]*?_writeLayouts\(layouts, active, \{ render: false \}\)/,\n  "undo history must be captured only after the proposed group hierarchy is validated");\nassert.match(actorSheet, /Grupo criado\. Os componentes agora pertencem a uma composição\./,
   "successful group creation must provide user feedback");
 
 assert.match(interactions, /const members = group\.componentIds \?\? \[\];\s*return members\.length >= 2 && members\.every/,
