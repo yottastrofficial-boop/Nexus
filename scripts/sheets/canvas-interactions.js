@@ -282,7 +282,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     sheet._closeContextMenu?.();
     sheet._closeContextMenu = null;
     listen(canvas,"contextmenu", event => {
-      if (sheet._mode !== "appearance") return;
+      if (sheet._mode !== "edit") return;
       event.preventDefault();
       event.stopPropagation();
       const component = event.target.closest(".nexus-component");
@@ -307,7 +307,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         (group.componentIds ?? []).every(id => sheet._selectedIds.has(id))
       ));
       const openProperties = () => {
-        sheet._mode = "appearance";
+        sheet._mode = "edit";
         sheet._selectedGroupId = selectedGroupId || null;
         sheet._componentEditorTargetId = selectedGroupId ? null : (count === 1 ? ids[0] : null);
         sheet._openAppearancePanels ??= new Set();
@@ -368,7 +368,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     };
     listen(root,"dblclick", event => {
       if (performance.now() < suppressNativeDoubleClickUntil) return;
-      if (sheet._mode !== "appearance") return;
+      if (sheet._mode !== "edit") return;
       const target = event.target instanceof Element ? event.target : event.target?.parentElement;
       const component = target?.closest(".nexus-component");
       const surface = target?.closest(".nexus-group-surface");
@@ -495,7 +495,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     canvas.tabIndex = 0;
     listen(canvas,"focus", () => { sheet._nexusCanvasKeyboardFocus = true; });
     listen(canvas,"pointerdown",event=>{
-      if(sheet._mode!=="appearance")return;
+      if(sheet._mode!=="edit")return;
       if(event.button !== 0 || event.isPrimary === false)return;
       if(event.target.closest?.("button,input,textarea,select,[contenteditable='true']"))return;
       // O foco só vai para o Canvas quando o próprio Canvas recebe interação.
@@ -650,7 +650,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     const processPointerMove = event => {
       if (gesture && !isCanvasGesturePointer(gesture, event)) return;
       if(!gesture){
-        if(sheet._mode==="appearance"){
+        if(sheet._mode==="edit"){
           const target=event.target instanceof Element ? event.target.closest(".nexus-component,.nexus-group-surface") : null;
           if(lastCursorTarget && lastCursorTarget !== target) lastCursorTarget.style.removeProperty("cursor");
           lastCursorTarget = target;
@@ -990,7 +990,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const activeElement = document.activeElement;
       const focusedInCanvas = !!liveCanvas && (activeElement === liveCanvas || liveCanvas.contains(activeElement)
         || (sheet._nexusCanvasKeyboardFocus && (activeElement === document.body || activeElement === document.documentElement)));
-      if (sheet._mode !== "appearance") return;
+      if (sheet._mode !== "edit") return;
       const editorPanelsOpen = !!sheet.element?.querySelector('[data-tool-panel="component"].active, [data-tool-panel="behavior"].active');
       const controlledTokens = globalThis.canvas?.tokens?.controlled ?? [];
       const hasDirectlyActiveToken = controlledTokens.length > 0;
@@ -1072,7 +1072,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     listen(root,"pointerdown",activateInteraction,true);
     listen(document,"pointerdown",deactivateInteraction,true);
     const tokenDeletionGuardId = Hooks.on("preDeleteToken", tokenDocument => {
-      if (sheet._mode !== "appearance") return;
+      if (sheet._mode !== "edit") return;
       const panelsOpen = !!sheet.element?.querySelector('[data-tool-panel="component"].active, [data-tool-panel="behavior"].active');
       if (!panelsOpen) return;
       const controlled = globalThis.canvas?.tokens?.controlled ?? [];
