@@ -1,10 +1,11 @@
-## 1.0.0.219 — Modo Edição unificado e correções do Canvas
+## 1.0.0.220 — Revisão estrutural do Canvas
 
-- Reúne as ferramentas dos antigos modos Configuração e Aparência em Edição, mantendo Padrão como modo de uso.
-- Corrige seleção, agrupamento e manipulação de componentes independentes e superfícies de grupos.
-- Aplica contatos laterais completos no Canvas e preserva bordas expostas em contatos parciais.
-- **Publicação:** CI, pacote `nexus.zip`, release oficial e manifesto estável 1.0.0.219 confirmados pelo workflow 48304999173.
-- **Validação manual:** pendente no Foundry VTT 14.360; conferir seleção independente, agrupamentos mistos e continuidade das bordas.
+- Corrige a direção dos contatos: somente o componente receptor ajusta os cantos, enquanto o componente de referência preserva os cantos externos.
+- Representa contatos parciais por intervalos e segmentos de borda, sem ocultar trechos expostos.
+- Reforça o destaque de seleção de componentes independentes e a consistência de bordas de grupos em Padrão e Edição.
+- Separa a seleção explícita de grupos da seleção individual de componentes nos menus contextuais.
+- **Distribuição:** build candidata; manifesto estável permanece em 1.0.0.219 até a publicação e confirmação do pacote pelo workflow oficial.
+- **Validação manual:** pendente no Foundry VTT 14.360; conferir agrupamentos independentes/mistos, desagrupamento, grupos aninhados e amostragem nos dois modos.
 - **Checkpoint funcional:** não promovido; aguarda homologação no cliente real.
 
 ## 1.0.0.218 — Correções de seleção, agrupamentos e cantos conectados do Canvas
