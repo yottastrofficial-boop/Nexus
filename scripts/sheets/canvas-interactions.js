@@ -675,15 +675,19 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         gesture.moved=true;
         // A click on empty Canvas preserves selection; only an actual marquee
         // drag converts the interaction into component-only selection.
-        sheet._selectedGroupId = null;
-        sheet._selectedGroupIds = new Set();
+        const selectionModeChanged = !gesture.selectionModeChanged;
+        if (selectionModeChanged) {
+          sheet._selectedGroupId = null;
+          sheet._selectedGroupIds = new Set();
+          gesture.selectionModeChanged = true;
+        }
         selectionBox.hidden=false;
         const x=Math.min(p.x,gesture.start.x),y=Math.min(p.y,gesture.start.y),w=Math.abs(dx),h=Math.abs(dy);
         Object.assign(selectionBox.style,{left:`${x}px`,top:`${y}px`,width:`${w}px`,height:`${h}px`});
         const hits=elements().filter(el=>!el.hidden&&!el.classList.contains("is-group-hidden")&&(()=>{const r=rectOf(el);return r.x<x+w&&r.x+r.w>x&&r.y<y+h&&r.y+r.h>y;})()).map(el=>el.dataset.id);
         const next = [...new Set([...(gesture.additive?gesture.original:[]),...hits])];
         const current = sheet._selectedIds ?? new Set();
-        if (next.length !== current.size || next.some(id => !current.has(id))) setSelection(next);
+        if (selectionModeChanged || next.length !== current.size || next.some(id => !current.has(id))) setSelection(next);
         return;
       }
       if (Math.abs(dx) + Math.abs(dy) < 0.25) return;
