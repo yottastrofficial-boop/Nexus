@@ -216,8 +216,8 @@ assert.deepEqual(
 assert.deepEqual(
   getGroupsSelectedForUngroup(ungroupGroups, ungroupComponents, ["ungroup-b", "ungroup-c"])
     .map(group => group.id),
-  ["ungroup-root"],
-  "a complete parent selection must be resolved even when one nested child is selected with it"
+  ["ungroup-child", "ungroup-sibling"],
+  "a partial parent selection must ungroup only the complete child groups"
 );
 assert.deepEqual(
   getGroupsSelectedForUngroup(ungroupGroups, ungroupComponents, ["ungroup-b"])
