@@ -73,8 +73,8 @@ const contactGradient = (intervals, length, axis, color) => {
 };
 
 /**
- * Returns receiving-side corner classes and exact shared-edge intervals.
- * The anchor retains its radius and border; only the component meeting it is adjusted.
+ * Returns per-component corner classes and exact shared-edge intervals.
+ * Both rectangles are evaluated symmetrically; unrelated corners remain untouched.
  */
 export function getCanvasCornerContactClasses(rectangles = [], tolerance = 2.5, candidatePairs = null) {
   const classes = rectangles.map(() => new Set());
