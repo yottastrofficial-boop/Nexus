@@ -2673,7 +2673,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
       return false;
     }
 
-    this._captureHistory();
     const clearAncestorFrames = groupId => {
       let cursor = String(groupId ?? ""), seen = new Set();
       while (cursor && !seen.has(cursor)) {
@@ -2729,6 +2728,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     Object.assign(group, nextBounds);
 
+    // Record undo only after the proposed hierarchy has passed validation.
+    this._captureHistory();
     await this._writeLayouts(layouts, active, { render: false });
     this._currentLayout = layouts[active];
     this._selectedGroupId = id;
