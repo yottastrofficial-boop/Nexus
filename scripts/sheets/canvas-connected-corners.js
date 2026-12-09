@@ -58,7 +58,7 @@ const mergeContactCuts = intervals => {
   }
   return merged;
 };
-const contactGradient = (intervals, dimension, color) => {
+const contactGradient = (intervals, length, axis, color) => {
   const merged = mergeContactCuts(intervals);
   const stops = [];
   let cursor = 0;
@@ -67,9 +67,9 @@ const contactGradient = (intervals, dimension, color) => {
     stops.push(`transparent ${start}px`, `transparent ${end}px`);
     cursor = end;
   }
-  if (cursor < dimension) stops.push(`${color} ${cursor}px`, `${color} ${dimension}px`);
+  if (cursor < length) stops.push(`${color} ${cursor}px`, `${color} ${length}px`);
   if (!stops.length) return "";
-  return `linear-gradient(${dimension === "horizontal" ? "to right" : "to bottom"}, ${stops.join(", ")})`;
+  return `linear-gradient(${axis === "horizontal" ? "to right" : "to bottom"}, ${stops.join(", ")})`;
 };
 
 /**
@@ -228,7 +228,7 @@ export function updateCanvasConnectedCorners(canvas, tolerance = 2.5) {
       if (!intervals.length) continue;
       const dimension = side === "top" || side === "bottom" ? "horizontal" : "vertical";
       const length = dimension === "horizontal" ? item.rect.width : item.rect.height;
-      const gradient = contactGradient(intervals, length, color);
+      const gradient = contactGradient(intervals, length, dimension, color);
       if (!gradient) continue;
       item.node.classList.add(item.prefix + "contact-cut-" + side);
       item.node.style?.setProperty?.("--nexus-contact-cut-" + side, gradient);
