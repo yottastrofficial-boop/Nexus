@@ -516,6 +516,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         id: sheet._selectedGroupId ?? null,
         ids: new Set(sheet._selectedGroupIds ?? [])
       };
+      const componentSelectionBefore = new Set(sheet._selectedIds ?? []);
       // O quadro do grupo usa as mesmas bordas e cantos dos cards. Como os
       // componentes ficam acima da superfície, consultamos a geometria do grupo
       // mesmo quando o evento de ponteiro chega pelo próprio componente.
@@ -565,7 +566,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           sheet._selectedGroupIds = new Set();
           gesture = {
             type: "marquee", pointerId: event.pointerId, start: p, additive: false,
-            original: new Set(sheet._selectedIds),
+            original: componentSelectionBefore,
             originalGroupId: groupSelectionBefore.id,
             originalGroupIds: groupSelectionBefore.ids,
             clickGroup: group
@@ -579,8 +580,24 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         }
       }
       if(component?.classList.contains("is-locked") || component?.classList.contains("is-group-locked")) return;
-      if (!component && !mod) { sheet._selectedGroupId = null; sheet._selectedGroupIds = new Set(); }
-      if(!component){gesture={type:"marquee",pointerId:event.pointerId,start:p,additive:mod,original:new Set(sheet._selectedIds),originalGroupId:groupSelectionBefore.id,originalGroupIds:groupSelectionBefore.ids};markGestureActive();selectionBox.hidden=true;Object.assign(selectionBox.style,{left:`${p.x}px`,top:`${p.y}px`,width:"0px",height:"0px"});canvas.setPointerCapture(event.pointerId);event.preventDefault();return;}
+      if (!component) {
+        // Marquee is a component-selection gesture, not an implicit group selection.
+        sheet._selectedGroupId = null;
+        sheet._selectedGroupIds = new Set();
+        if (!mod) setSelection([]);
+        gesture = {
+          type: "marquee", pointerId: event.pointerId, start: p, additive: mod,
+          original: componentSelectionBefore,
+          originalGroupId: groupSelectionBefore.id,
+          originalGroupIds: groupSelectionBefore.ids
+        };
+        markGestureActive();
+        selectionBox.hidden = true;
+        Object.assign(selectionBox.style, { left: `${p.x}px`, top: `${p.y}px`, width: "0px", height: "0px" });
+        canvas.setPointerCapture(event.pointerId);
+        event.preventDefault();
+        return;
+      }
       const id=component.dataset.id; let edge=edgeAt(component,event);
       if (sheet._openAppearancePanels?.has("component")) {
         requestAnimationFrame(() => {
@@ -596,6 +613,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if (lastComponentPointerDown.id === id && now - lastComponentPointerDown.at <= 380 && !mod) {
         lastComponentPointerDown = { id: null, at: 0 };
         suppressNativeDoubleClickUntil = now + 500;
+        sheet._selectedGroupId = null;
+        sheet._selectedGroupIds = new Set();
         sheet._componentEditorTargetId = id;
         setSelection([id]);
         event.preventDefault(); event.stopPropagation();
@@ -603,7 +622,14 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         return;
       }
       lastComponentPointerDown = mod ? { id: null, at: 0 } : { id, at: now };
-      if(mod){const next=new Set(sheet._selectedIds);next.has(id)?next.delete(id):next.add(id);setSelection([...next]);return;}
+      if(mod){
+        sheet._selectedGroupId = null;
+        sheet._selectedGroupIds = new Set();
+        const next = new Set(sheet._selectedIds);
+        next.has(id) ? next.delete(id) : next.add(id);
+        setSelection([...next]);
+        return;
+      }
       else {
         sheet._selectedGroupId = null;
         sheet._selectedGroupIds = new Set();
