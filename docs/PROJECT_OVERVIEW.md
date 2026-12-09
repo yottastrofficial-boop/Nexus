@@ -1,3 +1,7 @@
+## Versão em preparação — 1.0.0.221
+
+A 1.0.0.221 corrige a precedência das personalizações CSS de containers sobre as regras temáticas dos componentes do Canvas, preserva as configurações individuais de fundo/borda/raio, mantém os estados de seleção sob a categoria de highlights e reaplica a transparência de bordas compartilhadas e cortes parciais. As regras de cantos conectados passam a ser independentes da presença de uma cor de borda individual. A suíte automatizada e a construção do pacote precisam ser aprovadas pelos workflows antes da integração e publicação. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente.
+
 ## Versão publicada — 1.0.0.220
 
 A 1.0.0.220 amplia a revisão do Canvas: o cálculo atribui os ajustes de cantos ao componente receptor, contatos parciais são representados por segmentos, componentes independentes recebem destaque de seleção e a seleção de grupos é separada da seleção contextual de componentes. A borda compartilhada dos membros de grupos mantém o mesmo contrato em Padrão e Edição, com exceções para personalizações explícitas. A validação automatizada, a construção do pacote, a release `v1.0.0.220`, o asset `nexus.zip` e a sincronização do manifesto estável foram confirmados pelo workflow 48317384791. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente.

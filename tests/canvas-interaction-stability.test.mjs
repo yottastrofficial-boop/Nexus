@@ -88,8 +88,8 @@ assert.match(actorSheet, /if \(element\.textContent !== next\) element\.textCont
 
 assert.match(styles, /\.nexus-sheet\[data-mode="edit"\] \.nexus-canvas \.nexus-component\.is-group-member\s*\{[\s\S]*?border-color: transparent !important/);
 assert.match(styles, /\.nexus-component\.nexus-component-corner-square-tl/);
-assert.match(styles, /is-group-member\[style\*="--nexus-component-border"\]\.nexus-component-corner-square-tl/,
-  "grouped custom-border components must have a higher-specificity square-corner override");
+assert.match(styles, /\.nexus-component\.is-group-member\.nexus-component-corner-square-tl/,
+  "grouped components must retain corner overrides independently of explicit border color");
 
 const pointerGesture = { pointerId: 17 };
 assert.equal(isCanvasGesturePointer(pointerGesture, { pointerId: 17 }), true,

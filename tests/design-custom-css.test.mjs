@@ -38,4 +38,38 @@ const legacy = importDesignProfile({ format: "NEXUS-DESIGN/2", profile: { schema
 assert.equal(legacy.schemaVersion, 4);
 assert.deepEqual(legacy.customCss, { buttons: "", panels: "", containers: "", highlights: "", fields: "" });
 
+
+const containerOverrides = buildDesignCustomCss({
+  containers: `:scope {
+    background-color: #223344;
+    border-color: #556677;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px #0005;
+  }`
+});
+assert.ok(containerOverrides.includes("html.nexus-design-system .nexus-design-surface .nexus-sheet .nexus-canvas .nexus-component"));
+assert.match(containerOverrides, /background-color: #223344 !important/);
+assert.match(containerOverrides, /border-color: #556677 !important/);
+assert.ok(containerOverrides.includes("--nexus-component-border: #556677 !important"),
+  "Partial-contact strokes must use the same custom color as the visible component border.");
+assert.match(containerOverrides, /border-radius: 12px !important/);
+assert.ok(containerOverrides.includes(':not([style*="--nexus-component-bg"])'),
+  "Container customization must not replace an explicitly configured component background.");
+assert.ok(containerOverrides.includes(':not([style*="--nexus-component-border"])'),
+  "Container customization must not replace an explicitly configured component border.");
+assert.ok(containerOverrides.includes(':not([style*="--nexus-component-radius"])'),
+  "Container customization must not replace an explicitly configured component radius.");
+assert.ok(containerOverrides.includes(".nexus-component-touching-left { border-left-color: transparent !important; }"),
+  "Container border customization must reapply transparency to fully shared edges.");
+assert.ok(containerOverrides.includes(".nexus-component-contact-cut-left { border-left-color: transparent !important; }"),
+  "Container border customization must preserve partial-contact cuts while styling the remaining edges.");
+assert.ok(containerOverrides.includes(":not(.nexus-component-corner-square-tl)"),
+  "Container radius customization must preserve connected-corner geometry.");
+assert.ok(containerOverrides.includes(":not(.is-selected):not(.is-active):not(.active)"),
+  "Container customization must leave selection and active-state styling to the highlights category.");
+assert.ok(containerOverrides.includes(":not(.is-group-member):not(:has(.nexus-token-subcanvas))"),
+  "Container customization must not override group members or token subcanvases.");
+assert.equal(validateDesignCss(":scope { background-color: #223344 !important; }").valid, false,
+  "User CSS must not be able to inject !important; priority is managed internally.");
+
 console.log("Advanced CSS validation, scoping and profile migration: OK");

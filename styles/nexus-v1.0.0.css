@@ -477,9 +477,6 @@
 
 /* v1.5 — Biblioteca como explorador visual e inspector individual */
 .nexus-component {
-  background: var(--nexus-component-bg, var(--nexus-card-color, #273443)) !important;
-  border-color: var(--nexus-component-border, var(--nexus-accent-color, #52647b)) !important;
-  border-radius: var(--nexus-component-radius, 7px) !important;
   opacity: var(--nexus-component-opacity, 100%);
 }
 
@@ -2755,13 +2752,7 @@
 .nexus-skill-row:nth-child(-n/**/+6),.nexus-skill-row:nth-child(n/**/+7):nth-child(-n/**/+12) { border-right:1px solid var(--nexus-panel-border,#31516b); padding-right:10px; }
 
 
-/* v1.28.5 — componentes leves: a superfície é opcional e só aparece quando configurada. */
-.nexus-component {
-  background: var(--nexus-component-bg, transparent) !important;
-  border: 1px solid var(--nexus-component-border, transparent) !important;
-  border-radius: var(--nexus-component-radius, 0px) !important;
-  box-shadow: none !important;
-}
+/* v1.28.5 component surface defaults are superseded by the v1.28.6 contract below. */
 .nexus-component-content {
   padding: 0 !important;
   background: transparent !important;
@@ -10253,16 +10244,16 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 
 /* Corner-contact overrides must outrank the custom-radius rule for grouped cards.
    Keep these after all grouped-member border-radius declarations. */
-.nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member[style*="--nexus-component-border"].nexus-component-corner-square-tl {
+.nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member.nexus-component-corner-square-tl {
   border-top-left-radius: 0 !important;
 }
-.nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member[style*="--nexus-component-border"].nexus-component-corner-square-tr {
+.nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member.nexus-component-corner-square-tr {
   border-top-right-radius: 0 !important;
 }
-.nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member[style*="--nexus-component-border"].nexus-component-corner-square-br {
+.nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member.nexus-component-corner-square-br {
   border-bottom-right-radius: 0 !important;
 }
-.nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member[style*="--nexus-component-border"].nexus-component-corner-square-bl {
+.nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member.nexus-component-corner-square-bl {
   border-bottom-left-radius: 0 !important;
 }
 /* Contatos laterais: remove a borda interna compartilhada sem alterar a externa. */

@@ -153,3 +153,35 @@ for (const rule of groupInspectionRules) {
   assert.doesNotMatch(rule, /var\(--nexus-accent-color/i,
     "Group inspection must not diverge from the dedicated highlight color.");
 }
+
+for (const [corner, property] of [
+  ["tl", "border-top-left-radius"],
+  ["tr", "border-top-right-radius"],
+  ["br", "border-bottom-right-radius"],
+  ["bl", "border-bottom-left-radius"]
+]) {
+  const componentCornerRule = designSystem.split("}").find(rule =>
+    rule.includes(`.nexus-component-corner-square-${corner}`) &&
+    rule.includes(`${property}: 0 !important`)
+  );
+  assert.ok(componentCornerRule,
+    `Design System must preserve connected component corner ${corner.toUpperCase()} above the theme radius.`);
+  assert.ok(designSystem.includes(`.nexus-group-surface.nexus-group-corner-square-${corner}`),
+    `Design System must preserve connected group-surface corner ${corner.toUpperCase()}.`);
+}
+assert.ok(!legacyStyles.includes('is-group-member[style*="--nexus-component-border"].nexus-component-corner-square'),
+  "Connected-corner behavior must not depend on whether an explicit border color exists.");
+
+assert.ok(!legacyStyles.includes('.nexus-component {\n  background: var(--nexus-component-bg, transparent) !important;'),
+  "The obsolete transparent base-card rule must not remain before the active component surface contract.");
+assert.ok(legacyStyles.includes('.nexus-component {\n  background:var(--nexus-component-bg,var(--nexus-card-color,#273443)) !important;'),
+  "The active component surface contract must remain present.");
+assert.ok(legacyStyles.includes('.nexus-component {\n  opacity: var(--nexus-component-opacity, 100%);'),
+  "Per-component opacity must remain independent from the consolidated surface declarations.");
+
+for (const side of ["top", "right", "bottom", "left"]) {
+  assert.ok(designSystem.includes(`.nexus-component-touching-${side},.nexus-component-contact-cut-${side}`),
+    `Design System must preserve standalone and grouped-component shared edge ${side}.`);
+  assert.ok(designSystem.includes(`.nexus-group-touching-${side},.nexus-group-contact-cut-${side}`),
+    `Design System must preserve group-surface shared edge ${side}.`);
+}
