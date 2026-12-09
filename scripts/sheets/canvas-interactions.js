@@ -516,6 +516,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         id: sheet._selectedGroupId ?? null,
         ids: new Set(sheet._selectedGroupIds ?? [])
       };
+      const componentSelectionBefore = new Set(sheet._selectedIds ?? []);
       // O quadro do grupo usa as mesmas bordas e cantos dos cards. Como os
       // componentes ficam acima da superfície, consultamos a geometria do grupo
       // mesmo quando o evento de ponteiro chega pelo próprio componente.
@@ -552,8 +553,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           } else {
             for (const element of groupMembers) next.add(element.dataset.id);
           }
-          sheet._selectedGroupIds = nextGroupIds;
           sheet._selectedGroupId = nextGroupIds.size === 1 ? [...nextGroupIds][0] : null;
+          sheet._selectedGroupIds = nextGroupIds;
           setSelection([...next]);
           event.preventDefault();
           return;
@@ -565,7 +566,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           sheet._selectedGroupIds = new Set();
           gesture = {
             type: "marquee", pointerId: event.pointerId, start: p, additive: false,
-            original: new Set(sheet._selectedIds),
+            original: componentSelectionBefore,
             originalGroupId: groupSelectionBefore.id,
             originalGroupIds: groupSelectionBefore.ids,
             clickGroup: group
@@ -579,8 +580,22 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         }
       }
       if(component?.classList.contains("is-locked") || component?.classList.contains("is-group-locked")) return;
-      if (!component && !mod) { sheet._selectedGroupId = null; sheet._selectedGroupIds = new Set(); }
-      if(!component){gesture={type:"marquee",pointerId:event.pointerId,start:p,additive:mod,original:new Set(sheet._selectedIds),originalGroupId:groupSelectionBefore.id,originalGroupIds:groupSelectionBefore.ids};markGestureActive();selectionBox.hidden=true;Object.assign(selectionBox.style,{left:`${p.x}px`,top:`${p.y}px`,width:"0px",height:"0px"});canvas.setPointerCapture(event.pointerId);event.preventDefault();return;}
+      if (!component) {
+        // Defer selection changes until the pointer actually moves: a simple
+        // click on empty Canvas preserves the current selection.
+        gesture = {
+          type: "marquee", pointerId: event.pointerId, start: p, additive: mod,
+          original: componentSelectionBefore,
+          originalGroupId: groupSelectionBefore.id,
+          originalGroupIds: groupSelectionBefore.ids
+        };
+        markGestureActive();
+        selectionBox.hidden = true;
+        Object.assign(selectionBox.style, { left: `${p.x}px`, top: `${p.y}px`, width: "0px", height: "0px" });
+        canvas.setPointerCapture(event.pointerId);
+        event.preventDefault();
+        return;
+      }
       const id=component.dataset.id; let edge=edgeAt(component,event);
       if (sheet._openAppearancePanels?.has("component")) {
         requestAnimationFrame(() => {
@@ -596,6 +611,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if (lastComponentPointerDown.id === id && now - lastComponentPointerDown.at <= 380 && !mod) {
         lastComponentPointerDown = { id: null, at: 0 };
         suppressNativeDoubleClickUntil = now + 500;
+        sheet._selectedGroupId = null;
+        sheet._selectedGroupIds = new Set();
         sheet._componentEditorTargetId = id;
         setSelection([id]);
         event.preventDefault(); event.stopPropagation();
@@ -603,13 +620,20 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         return;
       }
       lastComponentPointerDown = mod ? { id: null, at: 0 } : { id, at: now };
-      if(mod){const next=new Set(sheet._selectedIds);next.has(id)?next.delete(id):next.add(id);setSelection([...next]);return;}
+      if(mod){
+        sheet._selectedGroupId = null;
+        sheet._selectedGroupIds = new Set();
+        const next = new Set(sheet._selectedIds);
+        next.has(id) ? next.delete(id) : next.add(id);
+        setSelection([...next]);
+        return;
+      }
       else {
         sheet._selectedGroupId = null;
         sheet._selectedGroupIds = new Set();
         const groupId = component.dataset.groupId;
         const group = groupId ? (sheet._activeGroups ?? []).find(g => g.id === groupId) : null;
-        if (!sheet._selectedIds.has(id)) setSelection([id]);
+        setSelection(sheet._selectedIds.has(id) ? [...sheet._selectedIds] : [id]);
       }
       const selected=elements().filter(el=>sheet._selectedIds.has(el.dataset.id));
       const starts=selected.map(el=>({el,...rectOf(el)}));
@@ -649,13 +673,21 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if(gesture.type==="marquee"){
         if(Math.abs(dx)+Math.abs(dy)<4)return;
         gesture.moved=true;
+        // A click on empty Canvas preserves selection; only an actual marquee
+        // drag converts the interaction into component-only selection.
+        const selectionModeChanged = !gesture.selectionModeChanged;
+        if (selectionModeChanged) {
+          sheet._selectedGroupId = null;
+          sheet._selectedGroupIds = new Set();
+          gesture.selectionModeChanged = true;
+        }
         selectionBox.hidden=false;
         const x=Math.min(p.x,gesture.start.x),y=Math.min(p.y,gesture.start.y),w=Math.abs(dx),h=Math.abs(dy);
         Object.assign(selectionBox.style,{left:`${x}px`,top:`${y}px`,width:`${w}px`,height:`${h}px`});
         const hits=elements().filter(el=>!el.hidden&&!el.classList.contains("is-group-hidden")&&(()=>{const r=rectOf(el);return r.x<x+w&&r.x+r.w>x&&r.y<y+h&&r.y+r.h>y;})()).map(el=>el.dataset.id);
         const next = [...new Set([...(gesture.additive?gesture.original:[]),...hits])];
         const current = sheet._selectedIds ?? new Set();
-        if (next.length !== current.size || next.some(id => !current.has(id))) setSelection(next);
+        if (selectionModeChanged || next.length !== current.size || next.some(id => !current.has(id))) setSelection(next);
         return;
       }
       if (Math.abs(dx) + Math.abs(dy) < 0.25) return;

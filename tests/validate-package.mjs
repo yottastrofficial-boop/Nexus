@@ -1014,7 +1014,7 @@ assert.match(sheetCode, /async _rollComponent\(componentId, config = \{\}\)/, "C
 assert.match(sheetCode, /new Roll\(formula, getNexusRollData\(this\.actor\)\)/, "A rolagem deve usar os dados do Actor");
 assert.match(sheetCode, /component\.actionType = \["roll","proficiency","resource-slider","toggle-component"\]\.includes\(input\.value\)/, "A ação deve aceitar os tipos contextuais suportados");
 assert.match(template, /data-action-type="{{component.actionType}}"/, "O card deve expor sua ação configurada");
-assert.match(sheetCode, /if \(!sheet\._selectedIds\.has\(id\)\) setSelection\(\[id\]\)/, "Arrastar um membro não deve reduzir a seleção de grupo");
+assert.match(sheetCode, /setSelection\(sheet\._selectedIds\.has\(id\) \? \[\.\.\.sheet\._selectedIds\] : \[id\]\)/, "Clicar em um membro já selecionado deve preservar a seleção múltipla para movimentação");
 assert.match(sheetCode, /_saveSelectedGroupToLibrary\(\)/, "Grupos devem poder ser salvos na Biblioteca");
 assert.match(sheetCode, /_addSavedGroupToCanvas\(groupId(?:, overrides = \{\})?(?:, position = null)?\)/, "Grupos salvos devem poder ser inseridos no Canvas");
 assert.match(sheetCode, /showPopover\(\)/, "O seletor de cores deve abrir na camada superior");
@@ -1060,7 +1060,7 @@ assert.match(css, /nexus-text-toolbar/);
 assert.match(css, /nexus-proficiency-control/);
 assert.match(css, /nexus-resource-slider-control/);
 assert.match(actorSheetResourceListeners, /html\.find\("\[data-resource-slider\]"\)\.on\("change"/, "O slider deve persistir o valor ao terminar o arraste");
-assert.match(sheetCode, /const selectedGroupComponentIds = new Set\(resolvedGroup \? hierarchy\.descendants\.get\(String\(resolvedGroup\.id\)\)/, "A seleção de grupo deve destacar somente seus descendentes");
+assert.match(sheetCode, /const selectedGroupComponentIds = new Set\(\[\.\.\.selectedGroupIds\]\.flatMap\(id => hierarchy\.descendants\.get\(id\)/, "A seleção explícita de grupo deve destacar somente os descendentes dos grupos selecionados");
 assert.match(sheetCode, /const components = Array\.isArray\(layout\.components\)[\s\S]*?buildGroupHierarchy\([\s\S]*?Array\.isArray\(layout\.groups\)[\s\S]*?components\)/, "O contexto da ficha deve obter grupos e componentes do layout antes de montar a hierarquia");
 assert.match(sheetCode, /_nexusCanvasKeyboardFocus/, "O Canvas deve preservar o contexto de atalhos após rerender");
 assert.match(sheetCode, /_syncActorPortraitFromToken\(componentId\)/, "O retrato do Actor deve poder receber explicitamente a imagem do token");
@@ -1290,7 +1290,7 @@ assert.ok(template.includes('data-appearance-panel="settings" title="Configuraç
 assert.ok(template.includes('data-appearance-panel="component" title="Propriedades" aria-label="Propriedades"><i class="fa-solid fa-sliders"'), "Propriedades deve usar o ícone de controles");
 assert.ok(template.includes('data-appearance-panel="aliases" title="Estrutura de dados" aria-label="Estrutura de dados"><i class="fa-solid fa-diagram-project"'), "Estrutura de dados deve ter ícone semântico");
 assert.ok(template.includes('data-appearance-panel="behavior" title="Comportamento" aria-label="Comportamento"><i class="fa-solid fa-bolt"'), "Comportamento deve ter ícone semântico");
-assert.ok(sheetCode.includes("if(!component){gesture={type:\"marquee\""), "Clique no espaço vazio não deve limpar a seleção");
+assert.ok(sheetCode.includes("Defer selection changes until the pointer actually moves"), "Clique no espaço vazio não deve limpar a seleção antes do início de um arraste");
 assert.ok(sheetCode.includes('if (["component", "behavior"].includes(key))') && sheetCode.includes("if (!editorPanelsOpen && this.element?.isConnected)"), "A seleção deve ser limpa quando a última janela de edição for fechada");
 assert.ok(sheetCode.includes("nextControl?.focus({ preventScroll: true })"), "O editor deve preservar o foco após atualizar um campo");
 assert.ok(css.includes("min-height:38px"), "Os controles do editor devem ter dimensões legíveis");

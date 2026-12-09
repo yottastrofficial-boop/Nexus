@@ -1,3 +1,14 @@
+## 1.0.0.218 — Correções de seleção, agrupamentos e cantos conectados do Canvas
+
+- Centraliza o estado de seleção explícita de grupos e mantém suporte à seleção múltipla.
+- Diferencia a seleção explícita de um grupo da seleção individual de todos os seus componentes, evitando promover automaticamente o grupo.
+- Descarta referências de grupos selecionados que deixaram de existir no layout ativo e sincroniza a seleção com mudanças de layout e restauração de histórico.
+- Ajusta a interação do Canvas para preservar a seleção ao clicar em uma área vazia, limpar a seleção de grupos quando começa uma seleção por área e atualizar a apresentação visual nos casos necessários.
+- Reforça a especificidade dos seletores CSS responsáveis pelos cantos quadrados de componentes agrupados com bordas personalizadas.
+- Amplia os testes de regressão para seleção explícita e múltipla, grupos obsoletos, seleção por área e precedência CSS.
+
+> Build candidata para teste. CI e construção do pacote precisam ser aprovados após a integração; a homologação funcional no Foundry VTT 14.360 permanece pendente. O manifesto estável continua na 1.0.0.217 até a publicação e confirmação do pacote.
+
 ## 1.0.0.217 — Estabilização de seleção, grupos e geometria do Canvas
 
 - Vincula cada gesto ao ponteiro que o iniciou, impedindo que eventos de outros ponteiros interfiram na operação.

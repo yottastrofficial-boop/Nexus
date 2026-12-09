@@ -40,6 +40,8 @@ assert.match(actorSheet, /if \(element\.textContent !== next\) element\.textCont
 
 assert.match(styles, /\.nexus-sheet\[data-mode="appearance"\] \.nexus-canvas \.nexus-component\.is-group-member\s*\{[\s\S]*?border-color: transparent !important/);
 assert.match(styles, /\.nexus-component\.nexus-component-corner-square-tl/);
+assert.match(styles, /is-group-member\[style\*="--nexus-component-border"\]\.nexus-component-corner-square-tl/,
+  "grouped custom-border components must have a higher-specificity square-corner override");
 
 const pointerGesture = { pointerId: 17 };
 assert.equal(isCanvasGesturePointer(pointerGesture, { pointerId: 17 }), true,
@@ -56,5 +58,24 @@ assert.match(interactions, /if \(event\?\.type === "pointerup" && gesture\) proc
   "The final pointerup coordinates must be applied before the gesture is committed");
 assert.match(interactions, /listen\(canvas,"lostpointercapture",cancelGesture\)/,
   "Unexpected pointer-capture loss must roll back and clean up the active gesture");
+
+
+const actorSelection = read("../scripts/sheets/actor-sheet-v1.0.0.js");
+assert.match(actorSelection, /get _selectedGroupIds\(\) \{ return this\._interactionState\?\.selectedGroupIds/);
+assert.match(actorSelection, /descendants\.every\(componentId => this\._selectedIds\.has\(componentId\)\)/,
+  "only explicitly selected groups whose full descendant set is selected may remain active");
+assert.doesNotMatch(actorSelection, /groups\.find\(group => \{ const ids = hierarchy\.descendants/,
+  "selecting all components individually must not implicitly promote their group");
+
+assert.match(interactions, /sheet\._selectedGroupIds = new Set\(\);\s*const next = new Set\(sheet\._selectedIds\)/,
+  "component modifier selection must clear stale explicit group selection");
+assert.match(interactions, /sheet\._selectedGroupId = nextGroupIds\.size === 1[\s\S]*?sheet\._selectedGroupIds = nextGroupIds/,
+  "additive group selection must not clear the multi-group set when the singular selection is null");
+assert.match(interactions, /Defer selection changes until the pointer actually moves/,
+  "a click on empty Canvas must preserve selection until a marquee drag begins");
+assert.match(interactions, /selectionModeChanged \|\| next\.length !== current\.size/,
+  "the first marquee movement must refresh visuals even when it covers the same components");
+assert.match(interactions, /if\(gesture\.type==="marquee"\)\{[\s\S]*?sheet\._selectedGroupIds = new Set\(\)/,
+  "a real marquee drag must clear explicit group selection before selecting components");
 
 console.log("NEXUS Canvas interaction stability contract: OK");
