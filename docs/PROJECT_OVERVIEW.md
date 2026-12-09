@@ -1,3 +1,7 @@
+## Versão em preparação — 1.0.0.218
+
+A 1.0.0.218 prepara as correções da PR #230 para seleção explícita e múltipla de grupos, sincronização dos estados visuais do Canvas e cantos conectados em componentes agrupados. A seleção individual de todos os membros não promove automaticamente o grupo; referências de grupos que deixam de existir no layout ativo são descartadas. A validação automatizada e a construção do pacote devem passar antes da integração na `main`. A homologação funcional no Foundry VTT 14.360 permanece pendente. O manifesto estável continua na 1.0.0.217 até que a release e o asset `nexus.zip` sejam confirmados pelo workflow oficial.
+
 ## Versão em preparação — 1.0.0.217
 
 A 1.0.0.217 integra a estabilização do Canvas da PR #226: gestos passam a pertencer ao ponteiro que os iniciou, o desagrupamento respeita a seleção explícita e preserva subgrupos, e os contatos de bordas/cantos são atualizados durante movimentos por ponteiro e teclado. Foram adicionadas regressões para esses contratos. Os workflows automatizados e a construção/verificação do pacote passaram na candidata. A build é destinada à validação manual no Foundry VTT 14.360; os fluxos afetados ainda não estão homologados no cliente real. O manifesto estável permanece na última versão publicada até a confirmação do asset da nova release pelo workflow oficial.
