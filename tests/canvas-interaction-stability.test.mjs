@@ -11,6 +11,7 @@ const rendering = read("../scripts/sheets/actor-sheet-rendering.js");
 const media = read("../scripts/sheets/actor-sheet-media.js");
 const actorSheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
 const styles = read("../styles/nexus-v1.0.0.css");
+const designSystemStyles = read("../styles/nexus-design-system.css");
 const template = read("../templates/actors/actor-sheet.hbs");
 
 
@@ -29,6 +30,12 @@ assert.match(styles, /nexus-component-touching-right/);
 assert.match(styles, /nexus-component-touching-left/);
 assert.match(styles, /nexus-component-touching-top/);
 assert.match(styles, /nexus-component-touching-bottom/);
+assert.match(designSystemStyles, /nexus-component-touching-right/);
+assert.match(designSystemStyles, /nexus-group-touching-bottom/);
+assert.ok(
+  designSystemStyles.lastIndexOf("nexus-component-touching-right") > designSystemStyles.indexOf("nexus-component.is-selected"),
+  "Design-system selection colors must not override connected side borders."
+);
 
 const horizontalContacts = getCanvasCornerContactClasses([
   { left: 0, top: 0, right: 100, bottom: 100 },
