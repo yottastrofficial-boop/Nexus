@@ -581,10 +581,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }
       if(component?.classList.contains("is-locked") || component?.classList.contains("is-group-locked")) return;
       if (!component) {
-        // Marquee is a component-selection gesture, not an implicit group selection.
-        sheet._selectedGroupId = null;
-        sheet._selectedGroupIds = new Set();
-        setSelection(mod ? [...componentSelectionBefore] : []);
+        // Defer selection changes until the pointer actually moves: a simple
+        // click on empty Canvas preserves the current selection.
         gesture = {
           type: "marquee", pointerId: event.pointerId, start: p, additive: mod,
           original: componentSelectionBefore,
@@ -675,6 +673,10 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if(gesture.type==="marquee"){
         if(Math.abs(dx)+Math.abs(dy)<4)return;
         gesture.moved=true;
+        // A click on empty Canvas preserves selection; only an actual marquee
+        // drag converts the interaction into component-only selection.
+        sheet._selectedGroupId = null;
+        sheet._selectedGroupIds = new Set();
         selectionBox.hidden=false;
         const x=Math.min(p.x,gesture.start.x),y=Math.min(p.y,gesture.start.y),w=Math.abs(dx),h=Math.abs(dy);
         Object.assign(selectionBox.style,{left:`${x}px`,top:`${y}px`,width:`${w}px`,height:`${h}px`});
