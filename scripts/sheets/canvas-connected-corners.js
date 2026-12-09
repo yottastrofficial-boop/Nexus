@@ -55,7 +55,14 @@ export function getCanvasCornerContactClasses(rectangles = [], tolerance = 2.5, 
     const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
     let touching = false;
 
-    if (overlapX > tolerance) {
+    // Whole-side classes may hide a complete CSS border edge. Emit them only
+    // when both edge spans coincide; partial contacts are handled by corner classes.
+    const sameHorizontalSpan = Math.abs(a.left - b.left) <= tolerance
+      && Math.abs(a.right - b.right) <= tolerance;
+    const sameVerticalSpan = Math.abs(a.top - b.top) <= tolerance
+      && Math.abs(a.bottom - b.bottom) <= tolerance;
+
+    if (overlapX > tolerance && sameHorizontalSpan) {
       if (Math.abs(a.bottom - b.top) <= tolerance) {
         classes[i].add("touching-bottom");
         classes[j].add("touching-top");
@@ -67,7 +74,7 @@ export function getCanvasCornerContactClasses(rectangles = [], tolerance = 2.5, 
         touching = true;
       }
     }
-    if (overlapY > tolerance) {
+    if (overlapY > tolerance && sameVerticalSpan) {
       if (Math.abs(a.right - b.left) <= tolerance) {
         classes[i].add("touching-right");
         classes[j].add("touching-left");
