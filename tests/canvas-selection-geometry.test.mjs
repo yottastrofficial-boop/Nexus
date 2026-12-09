@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const styles = read("../styles/nexus-v1.0.0.css");
+const designSystemStyles = read("../styles/nexus-design-system.css");
 const actorSheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
 const groupRenderer = read("../scripts/sheets/canvas-group-rendering.js");
 const uncommentedStyles = styles.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -32,6 +33,8 @@ assert.doesNotMatch(selectedMember, /border:\s*1px\s+solid/i,
 assert.match(selectedComponent, /background:\s*var\(--nexus-component-bg/);
 assert.match(selectedComponent, /border-color:\s*var\(--nexus-highlight-color/);
 assert.match(selectedComponent, /box-shadow:\s*inset 0 0 0 1px/);
+assert.match(designSystemStyles, /nexus-component\.is-selected:not\(\.is-group-member\)[\s\S]*?border-color:\s*var\(--nexus-highlight-color/,
+  "the Design System must preserve the standalone selection border highlight");
 assert.doesNotMatch(selectedComponent, /padding\s*:|width\s*:|height\s*:/i,
   "Selection must not alter the component's content box or dimensions.");
 
