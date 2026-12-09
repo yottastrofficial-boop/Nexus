@@ -628,6 +628,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
   async _prepareContext(options = {}) {
     // O modo padrão é estado real da ficha, não apenas fallback de apresentação.
+    if (this._mode === "config" || this._mode === "appearance") this._mode = "edit";
     this._mode ??= "play";
     const context = await super._prepareContext(options);
     context.actor = this.actor;
@@ -1239,7 +1240,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     return activateActorSheetListeners(this, html, { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, buildPropertyPickerCatalog, renderPropertyPicker, NEXUS_SKILLS, getNexusSkillModifier, evaluateNexusSkillFormula, evaluateNexusExpression, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, resolveFormulaIdentifier, getResourceValuePaths, clone, getPath, collectPropertyPaths, invalidateNativePropertyCache, getNativePropertyDefinitions, replaceLayoutBindingPaths, invalidateAliasDefinitionCache, getAliasDefinitions, getCustomAliasData, normalizeAliasDefinition, safeAliasKey, evaluateAliasExpression, getNexusRollAliasEntries, resolveAliasPath, clamp, DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isVideoSource, isImageSource, getFoundryDefaultTokenImage, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview });
   }
 
-  async _setMode(mode) { this._mode = mode; this.render({ force: true }); }
+  async _setMode(mode) {
+    this._mode = ["edit", "config", "appearance"].includes(mode) ? "edit" : "play";
+    this.render({ force: true });
+  }
 
   _collectActorUpdatePaths(changes) {
     const paths = new Set();
