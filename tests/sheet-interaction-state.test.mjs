@@ -18,4 +18,18 @@ components.splice(0, 1);
 state.reconcile();
 assert.equal(state.snapshot().inspectorTargetId, null);
 state.clear();assert.equal(state.snapshot().activePanelKey,null);
+
+state.selectedGroupIds = ["g"];
+assert.deepEqual(state.snapshot().selectedGroupIds, ["g"]);
+assert.equal(state.snapshot().selectedGroupId, "g");
+state.setSelection(["b"], { groupIds: [] });
+assert.deepEqual(state.snapshot().selectedGroupIds, [],
+  "component-only selection must not implicitly retain or promote a group");
+state.setSelection(["a", "b"], { groupIds: ["g"] });
+assert.deepEqual(state.snapshot().selectedGroupIds, ["g"],
+  "an explicitly selected group must remain selected with all its descendants");
+state.setSelection(["a"], { groupIds: ["g"] });
+assert.deepEqual(state.snapshot().selectedGroupIds, [],
+  "a group must not remain selected when its full component composition is absent");
+
 console.log("Sheet interaction state contracts passed");
