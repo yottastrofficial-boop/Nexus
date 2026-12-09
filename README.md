@@ -1,10 +1,10 @@
 # NEXUS RPG
 
-Versão 1.0.0.220 — build candidata para revisão estrutural de contatos, seleção e grupos do Canvas no Foundry VTT 14.360.
+Versão 1.0.0.220 — release publicada com revisão estrutural de contatos, seleção e grupos do Canvas no Foundry VTT 14.360.
 
-**Versão do pacote na main:** 1.0.0.220. **Manifesto estável publicado:** 1.0.0.219, até que o workflow da nova release confirme o pacote `nexus.zip` e sincronize o manifesto. A candidata 1.0.0.220 corrige a direção dos contatos de borda, preserva trechos expostos em contatos parciais, reforça o destaque de componentes independentes e separa a seleção de componentes da seleção explícita de grupos no menu contextual. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente.
+**Versão do pacote na main e no manifesto estável:** 1.0.0.220. A release 1.0.0.220 corrige a direção dos contatos de borda, preserva trechos expostos em contatos parciais, reforça o destaque de componentes independentes e separa a seleção de componentes da seleção explícita de grupos no menu contextual. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente.
 
-A suíte automatizada, os testes de regressão e a geração do ZIP são gates do workflow oficial. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente; esta build é destinada a teste e não representa homologação funcional.
+A suíte automatizada, os testes de regressão e a geração do ZIP foram aprovados pelo workflow oficial 48317384791. A release e o asset `nexus.zip` foram publicados, e o manifesto estável foi sincronizado. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente; esta versão é destinada a teste e não representa homologação funcional.
 
 **Compatibilidade-alvo:** Foundry VTT 14, build 360.
 
@@ -46,7 +46,7 @@ A existência de infraestrutura não significa que todos os editores, executores
 | Requisito | Versão |
 |---|---|
 | Foundry Virtual Tabletop | V14 |
-| Versão do pacote | 1.0.0.220 (candidata) |
+| Versão do pacote | 1.0.0.220 |
 | Idioma incluído | Português (Brasil) |
 
 A compatibilidade declarada em `system.json` é Foundry VTT 14, build 360. A base publicada 1.0.0.123 inclui a estrutura hierárquica da Biblioteca, menus contextuais, criação universal de recursos e previews padronizados. A candidata 1.0.0.125 acrescenta contratos de serviços e módulos. A validação visual e funcional no cliente Foundry VTT 14 build 360 continua pendente. Não presuma compatibilidade com versões anteriores ou posteriores sem validação específica.
