@@ -1,3 +1,14 @@
+## 1.0.0.222 — Correções de agrupamento e contatos simétricos do Canvas
+
+- Corrige a captura da seleção no menu contextual para encaminhar ao agrupamento os componentes e grupos efetivamente selecionados.
+- Inclui os descendentes dos grupos na seleção contextual, preservando a composição mesmo quando integrantes estão ocultos.
+- Valida a hierarquia proposta antes de registrar o histórico e persistir a criação do grupo.
+- Preserva subgrupos, normaliza referências de grupos-pai e cria uma moldura persistente ao redor da composição.
+- Avalia os cantos de ambos os componentes de forma independente e simétrica, cobrindo contatos cardinais, parciais e diagonais sem alterar cantos não envolvidos.
+- Amplia os testes de regressão para seleção de grupos, hierarquia, histórico e as quatro diagonais.
+
+> Release publicada após aprovação das validações automatizadas e construção do pacote. A homologação manual do agrupamento, movimentação, redimensionamento, desagrupamento e persistência no Foundry VTT 14.360 ainda é necessária; esta versão é destinada a teste e não é declarada funcionalmente estável.
+
 ## 1.0.0.221 — Correções de precedência visual e bordas do Canvas
 
 - Corrige a precedência da personalização CSS global de containers sobre as regras temáticas dos componentes comuns do Canvas.
