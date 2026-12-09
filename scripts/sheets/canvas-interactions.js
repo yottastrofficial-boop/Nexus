@@ -626,6 +626,11 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         const next = new Set(sheet._selectedIds);
         next.has(id) ? next.delete(id) : next.add(id);
         setSelection([...next]);
+        // A modifier click is a complete selection gesture. Prevent the same
+        // pointer event from reaching unrelated sheet handlers and clearing or
+        // replacing the multi-selection before the context-menu action.
+        event.preventDefault();
+        event.stopPropagation();
         return;
       }
       else {
