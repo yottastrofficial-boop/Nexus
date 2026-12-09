@@ -1,3 +1,7 @@
+## Controle da versão 1.0.0.216 — revisão integral do Canvas
+
+A versão 1.0.0.216 corrige a participação das superfícies de grupo no cálculo de cantos, a seleção visual de grupos e membros e conflitos na cascata CSS. A CI, a suíte automatizada e a construção do pacote foram aprovadas. A validação funcional e visual no Foundry VTT 14.360 permanece manual; a publicação não promove automaticamente o checkpoint funcional, que continua em 1.0.0.70 até homologação documentada.
+
 ## Controle da versão 1.0.0.215 — estabilidade do Canvas
 
 A versão 1.0.0.215 reúne correções de flicker, seleção por ponteiro, bordas dos membros de grupos e cantos conectados. A validação automatizada e a construção do pacote foram aprovadas pelo CI. A publicação oficial depende da integração na `main`, confirmação do ZIP `nexus.zip` e execução do workflow de release. A validação funcional e visual no Foundry VTT 14.360 permanece manual; não deve ser declarada concluída apenas com CI.
