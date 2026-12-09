@@ -57,4 +57,17 @@ assert.match(interactions, /if \(event\?\.type === "pointerup" && gesture\) proc
 assert.match(interactions, /listen\(canvas,"lostpointercapture",cancelGesture\)/,
   "Unexpected pointer-capture loss must roll back and clean up the active gesture");
 
+
+const actorSelection = read("../scripts/sheets/actor-sheet-v1.0.0.js");
+assert.match(actorSelection, /get _selectedGroupIds\(\) \{ return this\._interactionState\?\.selectedGroupIds/);
+assert.match(actorSelection, /selectedGroupIds\.every\(componentId => this\._selectedIds\.has\(componentId\)\)/,
+  "only explicitly selected groups whose full descendant set is selected may remain active");
+assert.doesNotMatch(actorSelection, /groups\.find\(group => \{ const ids = hierarchy\.descendants/,
+  "selecting all components individually must not implicitly promote their group");
+
+assert.match(interactions, /sheet\._selectedGroupIds = new Set\(\);\s*const next = new Set\(sheet\._selectedIds\)/,
+  "component modifier selection must clear stale explicit group selection");
+assert.match(interactions, /setSelection\(mod \? \[\.\.\.componentSelectionBefore\] : \[\]\)/,
+  "starting a marquee must immediately synchronize the visible selection");
+
 console.log("NEXUS Canvas interaction stability contract: OK");
