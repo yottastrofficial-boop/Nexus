@@ -306,6 +306,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         }
       }
       const ids = [...(sheet._selectedIds ?? [])];
+      const selectedGroupIdsAtMenuOpen = [...(sheet._selectedGroupIds ?? [])];
+      const selectedGroupIdAtMenuOpen = sheet._selectedGroupId ?? null;
       const count = ids.length;
       // A component's owner group is not implicitly selected by right-clicking
       // that component. Only a group-surface context target or an explicit
@@ -335,7 +337,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         { label: "Salvar na Biblioteca…", disabled: count === 0, action: () => saveSelectionToLibrary(component?.dataset?.id ?? "", selectedGroupId) },
         { label: "Propriedades", disabled: count !== 1 && !selectedGroupId, action: openProperties },
         { separator: true },
-        { label: "Agrupar seleção", disabled: count < 2, action: () => sheet._groupSelection($(root), { componentIds: ids, groupIds: [...(sheet._selectedGroupIds ?? [])], groupId: sheet._selectedGroupId }) },
+        { label: "Agrupar seleção", disabled: count < 2, action: () => sheet._groupSelection($(root), { componentIds: ids, groupIds: selectedGroupIdsAtMenuOpen, groupId: selectedGroupIdAtMenuOpen }) },
         { label: "Criar vínculo", disabled: count < 2, action: () => sheet._createComponentLink(ids) },
         { label: "Desagrupar", disabled: !canUngroup, action: () => sheet._ungroupSelection($(root)) },
         { separator: true },
