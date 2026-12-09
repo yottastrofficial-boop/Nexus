@@ -138,7 +138,8 @@ assert.match(interactions, /if \(!sheet\._selectedIds\.has\(component\.dataset\.
   "opening a context menu on an already selected component must preserve the full selection and group identity");
 assert.match(interactions, /const selectedGroupId = groupSurface \? groupId : \(sheet\._selectedGroupId \|\| ""\)/,
   "a component's owner group must not be treated as selected when the context menu is opened on the component");
-assert.match(interactions, /componentIds: ids, groupIds: \[\.\.\.\(sheet\._selectedGroupIds/,
+assert.match(interactions, /selectedGroupIdsAtMenuOpen = \[\.\.\.\(sheet\._selectedGroupIds/);
+assert.match(interactions, /componentIds: ids, groupIds: selectedGroupIdsAtMenuOpen, groupId: selectedGroupIdAtMenuOpen/,
   "grouping must receive the exact selection captured by the context menu");
 assert.match(actorSheet, /async _groupSelection\(html, selection = \{\}\)/,
   "group creation must accept a stable selection snapshot");
