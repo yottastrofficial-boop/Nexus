@@ -1,6 +1,6 @@
-## Build em preparação — 1.0.0.219
+## Estado de distribuição — 1.0.0.219 (publicada)
 
-A versão 1.0.0.219 reúne Configuração e Aparência no modo Edição, corrige seleção/manipulação de componentes independentes e aplica contatos de borda completos e parciais em todo o Canvas. A PR #231 amplia os testes de modos, seleção, geometria e precedência CSS. A CI e a construção do pacote precisam ser aprovadas após a integração na `main`. A homologação visual e funcional manual no Foundry VTT 14.360 permanece obrigatória, especialmente para seleção independente, agrupamentos mistos e continuidade das bordas. O `manifest.json` permanece em 1.0.0.218 até que a release e o asset `nexus.zip` da 1.0.0.219 sejam confirmados pelo workflow oficial. O último checkpoint funcional confirmado permanece em 1.0.0.70.
+A versão 1.0.0.219 reúne Configuração e Aparência no modo Edição, corrige seleção/manipulação de componentes independentes e aplica contatos de borda completos e parciais em todo o Canvas. A PR #231 amplia os testes de modos, seleção, geometria e precedência CSS. A CI, a construção do pacote, a release oficial, o asset `nexus.zip` e a sincronização do `manifest.json` para 1.0.0.219 foram confirmados pelo workflow 48304999173. A homologação visual e funcional manual no Foundry VTT 14.360 permanece obrigatória, especialmente para seleção independente, agrupamentos mistos e continuidade das bordas. O último checkpoint funcional confirmado permanece em 1.0.0.70.
 
 ## Build em preparação — 1.0.0.218
 
