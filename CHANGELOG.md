@@ -8,7 +8,7 @@
 - Consolida as regras de borda e canto que estavam duplicadas e em conflito na cascata CSS.
 - Amplia os testes para contatos entre cards e quadros de grupo, contatos parciais, seleção de grupo e bordas de membros.
 
-> CI, suíte de regressão e pacote Foundry aprovados. A validação visual e funcional no Foundry VTT 14.360 permanece manual; esta publicação não altera o último checkpoint funcional confirmado.
+> A validação automatizada e a construção do pacote são gates obrigatórios do workflow. A validação visual e funcional no Foundry VTT 14.360 permanece manual; esta publicação não altera o último checkpoint funcional confirmado.
 
 ## 1.0.0.215 — Estabilidade de renderização e interação no Canvas
 
