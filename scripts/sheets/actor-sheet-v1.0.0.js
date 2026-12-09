@@ -534,6 +534,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
   set _selectedIds(value) { if (this._interactionState) this._interactionState.selectedIds = value; }
   get _selectedGroupId() { return this._interactionState?.selectedGroupId ?? null; }
   set _selectedGroupId(value) { if (this._interactionState) this._interactionState.selectedGroupId = value; }
+  get _selectedGroupIds() { return this._interactionState?.selectedGroupIds ?? new Set(); }
+  set _selectedGroupIds(value) { if (this._interactionState) this._interactionState.selectedGroupIds = value; }
   get _componentEditorTargetId() { return this._interactionState?.inspectorTargetId ?? null; }
   set _componentEditorTargetId(value) { if (this._interactionState) this._interactionState.inspectorTargetId = value; }
   get _activePanelWindowKey() { return this._interactionState?.activePanelKey ?? null; }
@@ -3549,29 +3551,37 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (normalizedSelection.length === 1) this._componentEditorTargetId = normalizedSelection[0];
     else if (normalizedSelection.length > 1) this._componentEditorTargetId = null;
     else this._componentEditorTargetId = previousTargetIsValid ? previousInspectorTarget : null;
-    this._interactionState?.setSelection(normalizedSelection, {
-      groupId: this._selectedGroupId,
-      targetId: normalizedSelection.length === 0 ? this._componentEditorTargetId : undefined
-    });
     const sheetRoot = this.element?.querySelector?.(".nexus-sheet") ?? html?.[0] ?? this.element;
     const componentNodes = sheetRoot?.querySelectorAll?.(".nexus-component") ?? [];
     const groups = this._currentLayout?.groups ?? [];
     const groupsById = new Map(groups.map(group => [String(group.id), group]));
     const componentsById = new Map(components.map(component => [String(component.id), component]));
     const hierarchy = this._groupHierarchy ?? buildGroupHierarchy(groups, components);
-    const requestedGroup = groupsById.get(String(this._selectedGroupId));
-    const requestedIds = requestedGroup ? (hierarchy.descendants.get(String(requestedGroup.id)) ?? []) : [];
-    const resolvedGroup = requestedGroup && requestedIds.length === this._selectedIds.size && requestedIds.every(id => this._selectedIds.has(id))
-      ? requestedGroup
-      : groups.find(group => { const ids = hierarchy.descendants.get(String(group.id)) ?? []; return ids.length === this._selectedIds.size && ids.every(id => this._selectedIds.has(id)); }) ?? null;
+    // A seleção de componentes não promove automaticamente um grupo. Apenas
+    // grupos explicitamente selecionados pelos controles do Canvas permanecem
+    // selecionados; isso permite agrupar novamente todos os membros de um grupo.
+    const requestedGroupIds = new Set([
+      ...(this._selectedGroupIds ?? []),
+      ...(this._selectedGroupId ? [this._selectedGroupId] : [])
+    ].map(String));
+    const selectedGroupIds = new Set([...requestedGroupIds].filter(id => {
+      const group = groupsById.get(id);
+      const descendants = hierarchy.descendants.get(id) ?? [];
+      return Boolean(group && descendants.length && descendants.every(componentId => this._selectedIds.has(componentId)));
+    }));
+    this._selectedGroupIds = selectedGroupIds;
+    this._selectedGroupId = selectedGroupIds.size === 1 ? [...selectedGroupIds][0] : null;
+    this._interactionState?.setSelection(normalizedSelection, {
+      groupId: this._selectedGroupId,
+      groupIds: [...selectedGroupIds],
+      targetId: normalizedSelection.length === 0 ? this._componentEditorTargetId : undefined
+    });
     const selectedComponentId = this._selectedIds.size === 1 ? String([...this._selectedIds][0]) : null;
     // Ao selecionar um membro, revela discretamente os limites dos irmãos do mesmo grupo.
     const ownerGroupId = selectedComponentId ? hierarchy.componentOwner.get(String(selectedComponentId)) : null;
     const relatedGroup = ownerGroupId ? groupsById.get(ownerGroupId) : null;
     const relatedComponentIds = new Set(relatedGroup ? hierarchy.descendants.get(String(relatedGroup.id)) ?? [] : []);
-    this._selectedGroupId = resolvedGroup?.id ?? null;
-    const selectedGroupIds = new Set(resolvedGroup ? [resolvedGroup.id] : []);
-    const selectedGroupComponentIds = new Set(resolvedGroup ? hierarchy.descendants.get(String(resolvedGroup.id)) ?? [] : []);
+    const selectedGroupComponentIds = new Set([...selectedGroupIds].flatMap(id => hierarchy.descendants.get(id) ?? []));
 
     // Aplica diretamente o estado final, evitando limpar e reescrever as mesmas classes.
     for (const el of componentNodes) {
