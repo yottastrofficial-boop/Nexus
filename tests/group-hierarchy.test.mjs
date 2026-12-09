@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {
   buildGroupHierarchy,
   getExplicitlySelectedGroups,
+  getGroupsSelectedForUngroup,
   getGroupDescendantComponentIds,
   getGroupsFullyContainedInSelection,
   pruneEmptyGroups,
@@ -183,4 +184,50 @@ assert.deepEqual(
   prunedGroups.map(group => group.id),
   ["keep-single", "keep-parent", "keep-child"],
   "pruning must preserve valid single-member and nested groups while removing empty branches"
+);
+
+
+// Ungrouping removes the explicitly selected level, or only the outermost
+// fully selected composition when the selection came from individual cards.
+const ungroupGroups = [
+  { id: "ungroup-root", parentGroupId: "", componentIds: ["ungroup-a"] },
+  { id: "ungroup-child", parentGroupId: "ungroup-root", componentIds: ["ungroup-b"] },
+  { id: "ungroup-sibling", parentGroupId: "ungroup-root", componentIds: ["ungroup-c"] }
+];
+const ungroupComponents = ["ungroup-a", "ungroup-b", "ungroup-c"].map(id => ({ id }));
+assert.deepEqual(
+  getGroupsSelectedForUngroup(ungroupGroups, ungroupComponents, ["ungroup-a", "ungroup-b", "ungroup-c"])
+    .map(group => group.id),
+  ["ungroup-root"],
+  "ungrouping a fully selected composition must preserve its nested groups"
+);
+assert.deepEqual(
+  getGroupsSelectedForUngroup(ungroupGroups, ungroupComponents, ["ungroup-b"], ["ungroup-child"])
+    .map(group => group.id),
+  ["ungroup-child"],
+  "an explicitly selected nested group must be ungrouped without removing its parent"
+);
+assert.deepEqual(
+  getGroupsSelectedForUngroup(ungroupGroups, ungroupComponents, ["ungroup-a", "ungroup-b", "ungroup-c"], ["ungroup-child"])
+    .map(group => group.id),
+  ["ungroup-child"],
+  "explicit group selection must take precedence over complete ancestor compositions"
+);
+assert.deepEqual(
+  getGroupsSelectedForUngroup(ungroupGroups, ungroupComponents, ["ungroup-b", "ungroup-c"])
+    .map(group => group.id),
+  ["ungroup-root"],
+  "a complete parent selection must be resolved even when one nested child is selected with it"
+);
+assert.deepEqual(
+  getGroupsSelectedForUngroup(ungroupGroups, ungroupComponents, ["ungroup-b"])
+    .map(group => group.id),
+  ["ungroup-child"],
+  "a complete nested group may be ungrouped without selecting its parent composition"
+);
+assert.deepEqual(
+  getGroupsSelectedForUngroup(ungroupGroups, ungroupComponents, [])
+    .map(group => group.id),
+  [],
+  "an empty selection must not resolve any group for ungrouping"
 );
