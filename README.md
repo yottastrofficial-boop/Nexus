@@ -1,6 +1,6 @@
 # NEXUS RPG
 
-Versão 1.0.0.218 — correções de seleção, agrupamentos e cantos conectados do Canvas no Foundry VTT 14.360.
+Versão 1.0.0.219 — build candidata com modo Edição unificado e correções de seleção/bordas do Canvas no Foundry VTT 14.360.
 
 **Versão do pacote na main:** 1.0.0.219. **Versão 1.0.0.218:** última versão estável publicada no manifesto. A build 1.0.0.219 reúne Configuração e Aparência no modo Edição, corrige a seleção de componentes independentes e aplica contatos de borda completos e parciais em todo o Canvas. O manifesto estável permanece na 1.0.0.218 até a publicação e confirmação do pacote 1.0.0.219 pelo workflow oficial.
 
