@@ -9,7 +9,7 @@
 - Remove uma regra legada de superfície que já era integralmente substituída, preservando a opacidade individual.
 - Atualiza testes de regressão para containers, variáveis individuais, seleção, cantos conectados e bordas compartilhadas.
 
-> Build 1.0.0.221 preparada para distribuição após aprovação da CI e construção do pacote Foundry. A homologação visual e funcional manual no Foundry VTT 14.360 permanece pendente; a publicação não promove automaticamente o checkpoint funcional, que continua em 1.0.0.70.
+> Release `v1.0.0.221` publicada após aprovação da CI, construção do pacote e confirmação do asset `nexus.zip` pelo workflow 48349730928. O manifesto estável foi sincronizado. A homologação visual e funcional manual no Foundry VTT 14.360 permanece pendente; a publicação não promove automaticamente o checkpoint funcional, que continua em 1.0.0.70.
 
 ## 1.0.0.220 — Estabilização estrutural do Canvas: contatos, seleção e grupos
 
