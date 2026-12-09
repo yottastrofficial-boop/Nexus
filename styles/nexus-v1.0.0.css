@@ -10202,6 +10202,11 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   background: var(--nexus-component-bg, var(--nexus-component-containers-background, var(--nexus-panel-card, #273443))) !important;
 }
 
+.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-selected:not(.is-group-member) {
+  border-color: var(--nexus-highlight-color, #78b7e8) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 42%, transparent) !important;
+}
+
 /* No modo Padrão, os membros mantêm a borda configurada no componente. */
 .nexus-sheet[data-mode="play"] .nexus-canvas .nexus-component.is-group-member {
   box-sizing: border-box !important;
