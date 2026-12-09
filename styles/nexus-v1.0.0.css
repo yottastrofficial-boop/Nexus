@@ -10202,8 +10202,8 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   background: var(--nexus-component-bg, var(--nexus-component-containers-background, var(--nexus-panel-card, #273443))) !important;
 }
 
-/* Fora do editor, os membros mantêm a borda configurada no componente. */
-.nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member {
+/* No modo Padrão, os membros mantêm a borda configurada no componente. */
+.nexus-sheet[data-mode="play"] .nexus-canvas .nexus-component.is-group-member {
   box-sizing: border-box !important;
   border: 1px solid var(--nexus-component-border, var(--nexus-group-border, var(--nexus-panel-border, #52647b))) !important;
   border-radius: var(--nexus-component-radius, var(--nexus-group-radius, 7px)) !important;
