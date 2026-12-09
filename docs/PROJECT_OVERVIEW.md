@@ -1,6 +1,6 @@
 ## Versão atual do pacote — 1.0.0.216
 
-A 1.0.0.216 revisa a seleção e a geometria do Canvas: superfícies de grupos também participam do cálculo de contatos; cantos não conectados permanecem arredondados em junções parciais; a seleção de um grupo não revela bordas individuais de todos os seus membros; e a seleção de um componente destaca o membro e os limites relacionados. A cascata CSS dos membros de grupo foi consolidada para remover regras duplicadas e conflitos de precedência. A CI, a suíte de regressão e a construção do pacote foram aprovadas; a validação visual e funcional no Foundry VTT 14.360 permanece pendente.
+A 1.0.0.216 revisa a seleção e a geometria do Canvas: superfícies de grupos também participam do cálculo de contatos; cantos não conectados permanecem arredondados em junções parciais; a seleção de um grupo não revela bordas individuais de todos os seus membros; e a seleção de um componente destaca o membro e os limites relacionados. A cascata CSS dos membros de grupo foi consolidada para remover regras duplicadas e conflitos de precedência. A CI, a suíte de regressão e a construção do pacote são gates obrigatórios; a validação visual e funcional no Foundry VTT 14.360 permanece pendente.
 
 ## Candidata — 1.0.0.185
 
