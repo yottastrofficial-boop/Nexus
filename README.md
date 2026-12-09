@@ -1,10 +1,10 @@
 # NEXUS RPG
 
-Versão 1.0.0.221 — correções de precedência CSS, personalização de containers e continuidade das bordas do Canvas no Foundry VTT 14.360.
+Versão 1.0.0.222 — correções de agrupamento, hierarquia e contatos simétricos do Canvas no Foundry VTT 14.360.
 
-**Versão publicada na main e no manifesto estável:** 1.0.0.221. Esta versão corrige a precedência das personalizações de containers, preserva as configurações visuais individuais e mantém a geometria de cantos conectados e bordas compartilhadas. A release e o asset `nexus.zip` foram publicados e o manifesto estável foi sincronizado. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente.
+**Versão publicada na main e no manifesto estável:** 1.0.0.222. Esta versão candidata corrige a captura e a validação do agrupamento, preserva subgrupos e avalia os cantos conectados de ambos os componentes. A publicação estável depende da aprovação final da CI após a integração. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente.
 
-A suíte automatizada, os testes de regressão e a geração do ZIP da versão 1.0.0.221 foram aprovados pelo workflow oficial 48349730928. A release `v1.0.0.221`, o asset `nexus.zip` e o manifesto estável foram confirmados. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente; esta versão é destinada a teste e não representa homologação funcional.
+A suíte automatizada, os testes de regressão e a geração do ZIP da versão 1.0.0.222 estão em validação. A release `v1.0.0.222`, o asset `nexus.zip` e o manifesto estável serão confirmados pelo workflow de publicação. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente; esta versão é destinada a teste e não representa homologação funcional.
 
 **Compatibilidade-alvo:** Foundry VTT 14, build 360.
 
@@ -46,7 +46,7 @@ A existência de infraestrutura não significa que todos os editores, executores
 | Requisito | Versão |
 |---|---|
 | Foundry Virtual Tabletop | V14 |
-| Versão do pacote | 1.0.0.221 |
+| Versão do pacote | 1.0.0.222 |
 | Idioma incluído | Português (Brasil) |
 
 A compatibilidade declarada em `system.json` é Foundry VTT 14, build 360. A base publicada 1.0.0.123 inclui a estrutura hierárquica da Biblioteca, menus contextuais, criação universal de recursos e previews padronizados. A candidata 1.0.0.125 acrescenta contratos de serviços e módulos. A validação visual e funcional no cliente Foundry VTT 14 build 360 continua pendente. Não presuma compatibilidade com versões anteriores ou posteriores sem validação específica.
@@ -143,7 +143,7 @@ Os pacotes são JSON versionado e preservam configurações e referências inter
 
 ## Estado e validação
 
-A versão publicada mais recente é **1.0.0.221**; o pacote `nexus.zip` e o manifesto estável foram sincronizados pelo workflow oficial após a confirmação do asset. A validação visual e funcional no Foundry VTT 14 build 360 continua pendente. A última versão funcionalmente confirmada continua sendo a 1.0.0.70.
+A versão candidata para publicação é **1.0.0.222**; o pacote `nexus.zip` e o manifesto estável serão sincronizados pelo workflow oficial após a confirmação do asset. A validação visual e funcional no Foundry VTT 14 build 360 continua pendente. A última versão funcionalmente confirmada continua sendo a 1.0.0.70.
 
 O último checkpoint funcional confirmado no Foundry permanece **1.0.0.70**, conforme a [política de estabilidade](docs/RELEASE_STABILITY_POLICY.md). Isso não significa que as versões posteriores estejam necessariamente defeituosas; significa que ainda falta evidência documentada para promovê-las a checkpoint funcional.
 
