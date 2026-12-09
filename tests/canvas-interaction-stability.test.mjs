@@ -37,7 +37,7 @@ assert.match(rendering, /if \(node\.dataset\.nexusRenderedSignature === signatur
 assert.match(media, /nexusPreviewContent === content/);
 assert.match(actorSheet, /if \(element\.textContent !== next\) element\.textContent = next/);
 
-assert.match(styles, /\.nexus-sheet \.nexus-canvas \.nexus-component\.is-group-member\s*\{[\s\S]*?border-color: transparent !important/);
+assert.match(styles, /\.nexus-sheet\[data-mode="appearance"\] \.nexus-canvas \.nexus-component\.is-group-member\s*\{[\s\S]*?border-color: transparent !important/);
 assert.match(styles, /\.nexus-component\.nexus-component-corner-square-tl/);
 
 console.log("NEXUS Canvas interaction stability contract: OK");
