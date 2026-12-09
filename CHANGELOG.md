@@ -1,3 +1,15 @@
+## 1.0.0.220 — Estabilização estrutural do Canvas: contatos, seleção e grupos
+
+- Corrige a direção dos contatos: o componente receptor ajusta seus cantos, enquanto o componente de referência preserva os cantos externos.
+- Calcula intervalos parciais nas bordas receptoras e desenha apenas os segmentos expostos, sem remover trechos externos da borda.
+- Unifica o contrato de borda compartilhada dos membros de grupos nos modos Padrão e Edição, preservando personalizações explícitas.
+- Reforça o destaque de seleção de componentes independentes e a precedência das regras no Design System.
+- Preserva a seleção múltipla ao abrir o menu contextual sobre um componente já selecionado.
+- Impede que o grupo proprietário de um componente seja tratado como grupo selecionado apenas por abrir o menu contextual desse componente.
+- Amplia os testes de geometria, contatos parciais, seleção, menu contextual e consistência entre modos.
+
+> Build candidata para teste no Foundry VTT 14.360. CI e pacote devem ser aprovados antes da publicação. A homologação manual visual e funcional permanece pendente; esta versão não é declarada funcionalmente estável.
+
 ## 1.0.0.219 — Modo Edição unificado e correções de seleção/bordas do Canvas
 
 - Unifica as antigas ferramentas de Configuração e Aparência no modo **Edição**, mantendo apenas Padrão e Edição na interface.

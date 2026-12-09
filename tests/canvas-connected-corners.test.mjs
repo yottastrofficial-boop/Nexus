@@ -10,8 +10,9 @@ const adjacent = getCanvasCornerContactClasses([
   rect(100, 0, 100, 100)
 ]);
 assert.equal(adjacent.contacts, 1);
-assert.deepEqual([...adjacent.classes[0]].sort(), ["corner-square-br", "corner-square-tr", "touching-right"]);
-assert.deepEqual([...adjacent.classes[1]].sort(), ["corner-square-bl", "corner-square-tl", "touching-left"]);
+assert.deepEqual([...adjacent.classes[0]], [], "the anchor card keeps its original outer corners and border");
+assert.deepEqual([...adjacent.classes[1]].sort(), ["corner-square-bl", "corner-square-tl", "touching-left"],
+  "only the receiving card squares its touching corners and hides its shared border");
 
 const partialEdge = getCanvasCornerContactClasses([
   rect(0, 0, 100, 100),
@@ -19,15 +20,16 @@ const partialEdge = getCanvasCornerContactClasses([
 ]);
 assert.equal(partialEdge.contacts, 1);
 assert.deepEqual([...partialEdge.classes[0]].filter(name => name.startsWith("corner-square")), [], "uncovered corners on the larger card must remain rounded");
-assert.deepEqual([...partialEdge.classes[1]].sort(), ["corner-square-bl", "corner-square-tl"]);
+assert.deepEqual([...partialEdge.classes[1]].sort(), ["corner-square-bl", "corner-square-tl", "touching-left"],
+  "the receiving card's whole left edge is covered even though the anchor edge is only partially contacted");
 
 const cornerContact = getCanvasCornerContactClasses([
   rect(0, 0, 100, 100),
   rect(100, 100, 80, 80)
 ]);
 assert.equal(cornerContact.contacts, 1);
-assert.deepEqual([...cornerContact.classes[0]], ["corner-square-br"]);
-assert.deepEqual([...cornerContact.classes[1]], ["corner-square-tl"]);
+assert.deepEqual([...cornerContact.classes[0]], [], "the anchor corner remains rounded");
+assert.deepEqual([...cornerContact.classes[1]], ["corner-square-tl"], "only the receiving corner becomes square");
 
 const separated = getCanvasCornerContactClasses([
   rect(0, 0, 100, 100),
@@ -37,12 +39,31 @@ assert.equal(separated.contacts, 0);
 assert.deepEqual([...separated.classes[0]], []);
 assert.deepEqual([...separated.classes[1]], []);
 
+const partialReceiverEdge = getCanvasCornerContactClasses([
+  rect(0, 0, 100, 40),
+  rect(100, 0, 100, 100)
+]);
+assert.equal(partialReceiverEdge.contacts, 1);
+assert.deepEqual(partialReceiverEdge.cuts[1].left, [[0, 40]],
+  "partial contacts expose exact intervals relative to the receiving edge");
+assert.ok(partialReceiverEdge.classes[1].has("contact-cut-left"));
+assert.ok(partialReceiverEdge.classes[1].has("corner-square-tl"));
+assert.deepEqual([...partialReceiverEdge.classes[0]], [],
+  "the anchor edge and its corners remain unchanged");
+
 
 const createNode = (bounds, initialClasses = []) => {
   const classes = new Set(initialClasses);
+  const customProperties = new Map();
+  const style = {
+    width: `${bounds.width}px`, height: `${bounds.height}px`,
+    setProperty: (name, value) => customProperties.set(name, value),
+    removeProperty: name => customProperties.delete(name),
+    getPropertyValue: name => customProperties.get(name) ?? ""
+  };
   return {
     hidden: false,
-    style: { width: `${bounds.width}px`, height: `${bounds.height}px` },
+    style,
     offsetWidth: bounds.width,
     offsetHeight: bounds.height,
     getBoundingClientRect: () => bounds,
@@ -71,10 +92,10 @@ const canvas = {
 const domResult = updateCanvasConnectedCorners(canvas);
 assert.equal(domResult.surfaces, 2, "components and group frames share the contact calculation");
 assert.equal(domResult.contacts, 1);
-assert.equal(component.classList.contains("nexus-component-touching-right"), false, "a partial contact must not hide the full edge of the larger component");
+assert.equal(component.classList.contains("nexus-component-touching-right"), false, "a partial contact must not hide the anchor edge");
 assert.equal(component.classList.contains("nexus-component-corner-square-tr"), false);
 assert.equal(component.classList.contains("nexus-component-corner-square-br"), false);
-assert.equal(groupSurface.classList.contains("nexus-group-touching-left"), false, "a partial contact must not hide the full edge of the group surface");
+assert.equal(groupSurface.classList.contains("nexus-group-touching-left"), true, "the receiving surface may hide its entire side when that side is fully covered");
 assert.equal(groupSurface.classList.contains("nexus-group-corner-square-tl"), true);
 assert.equal(groupSurface.classList.contains("nexus-group-corner-square-bl"), true);
 
@@ -94,7 +115,19 @@ assert.equal(updateCanvasConnectedCorners(movingCanvas).contacts, 0);
 Object.assign(movingBBounds, rect(100, 0, 100, 100));
 assert.equal(updateCanvasConnectedCorners(movingCanvas).contacts, 1,
   "moving a component into contact must update connected corner classes");
-assert.equal(movingA.classList.contains("nexus-component-touching-right"), true);
+assert.equal(movingA.classList.contains("nexus-component-touching-right"), false);
+assert.equal(movingB.classList.contains("nexus-component-touching-left"), true);
+
+const partialAnchor = createNode(rect(0, 0, 100, 40));
+const partialReceiver = createNode(rect(100, 0, 100, 100));
+const partialCanvas = {
+  dataset: {},
+  querySelectorAll: selector => selector === ".nexus-component" ? [partialAnchor, partialReceiver] : []
+};
+updateCanvasConnectedCorners(partialCanvas);
+assert.equal(partialReceiver.classList.contains("nexus-component-contact-cut-left"), true);
+assert.match(partialReceiver.style.getPropertyValue("--nexus-contact-cut-left"), /linear-gradient\(to bottom/);
+assert.equal(partialAnchor.classList.contains("nexus-component-contact-cut-right"), false);
 Object.assign(movingBBounds, rect(200, 0, 100, 100));
 assert.equal(updateCanvasConnectedCorners(movingCanvas).contacts, 0,
   "moving a component away must remove stale contact classes");

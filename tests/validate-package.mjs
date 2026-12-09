@@ -1747,13 +1747,13 @@ const a40=surface40(0,0,100,100),b40=surface40(100,0,100,100),g40=surface40(200,
 const canvas40={querySelectorAll(selector){if(selector===".nexus-component")return[a40,b40];if(selector===".nexus-component:not(.is-group-member)")return[a40,b40];if(selector===".nexus-group-surface")return[g40];return[];}};
 const geometry40=updateCanvasConnectedCorners(canvas40);
 assert.equal(geometry40.surfaces,3,"O cálculo de cantos conectados inclui componentes e superfícies de grupo");
-assert.equal(a40.classList.contains("nexus-component-touching-right"),true);
-assert.equal(a40.classList.contains("nexus-component-corner-square-tr"),true,"Contato lateral completo deve achatar o canto superior direito do componente vizinho");
-assert.equal(a40.classList.contains("nexus-component-corner-square-br"),true,"Contato lateral completo deve achatar o canto inferior direito do componente vizinho");
-assert.equal(b40.classList.contains("nexus-component-touching-left"),true);
+assert.equal(a40.classList.contains("nexus-component-touching-right"),false,"O componente de referência preserva sua borda externa");
+assert.equal(a40.classList.contains("nexus-component-corner-square-tr"),false,"O canto externo do componente de referência permanece arredondado");
+assert.equal(a40.classList.contains("nexus-component-corner-square-br"),false,"O canto externo do componente de referência permanece arredondado");
+assert.equal(b40.classList.contains("nexus-component-touching-left"),true,"Somente o componente receptor oculta a borda compartilhada");
 assert.equal(b40.classList.contains("nexus-component-corner-square-tl"),true);
 assert.equal(b40.classList.contains("nexus-component-corner-square-bl"),true);
-assert.equal(b40.classList.contains("nexus-component-touching-right"),true,"O segundo componente também toca a superfície do grupo à direita");
+assert.equal(b40.classList.contains("nexus-component-touching-right"),false,"O componente anterior permanece como referência da superfície seguinte");
 assert.equal(g40.classList.contains("nexus-group-touching-left"),true,"A superfície de grupo participa do contato com componentes vizinhos");
 assert.equal(g40.classList.contains("nexus-group-corner-square-tl"),true,"O canto superior esquerdo do grupo toca o componente anterior");
 assert.equal(g40.classList.contains("nexus-group-corner-square-bl"),true,"O canto inferior esquerdo do grupo toca o componente anterior");
@@ -1761,10 +1761,10 @@ assert.equal(g40.classList.contains("nexus-group-corner-square-bl"),true,"O cant
 const partialA40=surface40(0,0,100,100),partialB40=surface40(100,50,100,100);
 const partialCanvas40={querySelectorAll(selector){if(selector===".nexus-component"||selector===".nexus-component:not(.is-group-member)")return[partialA40,partialB40];if(selector===".nexus-group-surface")return[];return[];}};
 updateCanvasConnectedCorners(partialCanvas40);
-assert.equal(partialA40.classList.contains("nexus-component-corner-square-br"),true,"Em contato parcial, somente o canto inferior direito do primeiro card toca a borda vizinha");
-assert.equal(partialA40.classList.contains("nexus-component-corner-square-tr"),false,"O canto superior direito não toca a borda vizinha e deve continuar arredondado");
-assert.equal(partialB40.classList.contains("nexus-component-corner-square-tl"),true,"Em contato parcial, somente o canto superior esquerdo do segundo card toca a borda vizinha");
-assert.equal(partialB40.classList.contains("nexus-component-corner-square-bl"),false,"O canto inferior esquerdo não toca a borda vizinha e deve continuar arredondado");
+assert.equal(partialA40.classList.contains("nexus-component-corner-square-br"),false,"O componente de referência preserva o canto externo");
+assert.equal(partialA40.classList.contains("nexus-component-corner-square-tr"),false,"O componente de referência preserva o canto externo");
+assert.equal(partialB40.classList.contains("nexus-component-corner-square-tl"),true,"Somente o canto receptor que toca a borda vizinha fica reto");
+assert.equal(partialB40.classList.contains("nexus-component-corner-square-bl"),false,"O canto receptor que não toca a borda permanece arredondado");
 
 assert.match(canvasGroups,/updateCanvasConnectedCorners/);
 assert.match(interactions,/Conteúdo exibido/);
@@ -1775,7 +1775,8 @@ assert.match(css,/nexus-sheet:is\(\[data-mode="play"\],\[data-mode="edit"\]\)/,"
 
 assert.match(css,/nexus-component\.nexus-component-touching-right\s*\{\s*border-right-color:\s*transparent/,"Contatos de lado completo devem ocultar somente a borda interna compartilhada");
 assert.match(css,/nexus-group-surface\.nexus-group-touching-left\s*\{\s*border-left-color:\s*transparent/,"Superfícies de grupo devem aplicar o mesmo tratamento de contato lateral");
-assert.match(canvasCorners,/sameHorizontalSpan[\s\S]*sameVerticalSpan/,"Contatos parciais não devem ocultar a borda inteira de um lado maior");
+assert.match(canvasCorners,/addContactCut[\s\S]*mergeContactCuts/,"Contatos parciais devem ser representados por intervalos de borda");
+assert.match(canvasCorners,/contactGradient\(intervals, length, dimension, color\)/,"Os intervalos devem ser desenhados como segmentos, sem ocultar trechos externos");
 assert.ok(!sheetListeners.includes("persistInteractionEditor(control, null, { render: false, captureHistory: false })"),"Regras de apresentação não devem gravar a cada tecla e interromper a digitação");
 assert.ok(!sheetListeners.includes("capturedInteractionInputHistory"),"O histórico de edição de regras não deve ser capturado a cada tecla");
 assert.ok(sheet.includes("async _writeLayouts(layouts, active, { render = true } = {})"), "A supressão de renderização deve ser opcional para não afetar outros comandos");
@@ -1820,8 +1821,8 @@ const cornerOnlyA=surface40(0,0,100,100),cornerOnlyB=surface40(100,100,100,100);
 const compactOnly=surface40(500,500,90,120),compactHeightOnly=surface40(650,500,120,90);
 const cornerOnlyCanvas={querySelectorAll(selector){if(selector===".nexus-component")return[cornerOnlyA,cornerOnlyB,compactOnly,compactHeightOnly];if(selector===".nexus-component:not(.is-group-member)")return[cornerOnlyA,cornerOnlyB,compactOnly,compactHeightOnly];if(selector===".nexus-group-surface")return[];return[];}};
 updateCanvasConnectedCorners(cornerOnlyCanvas);
-assert.equal(cornerOnlyA.classList.contains("nexus-component-corner-square-br"),true,"Contato canto a canto deve achatar somente o canto inferior direito do primeiro componente");
-assert.equal(cornerOnlyB.classList.contains("nexus-component-corner-square-tl"),true,"Contato canto a canto deve achatar somente o canto superior esquerdo do segundo componente");
+assert.equal(cornerOnlyA.classList.contains("nexus-component-corner-square-br"),false,"O componente de referência preserva seu canto externo");
+assert.equal(cornerOnlyB.classList.contains("nexus-component-corner-square-tl"),true,"Somente o canto receptor fica reto no contato canto a canto");
 for(const corner of ["tl","tr","bl"]) assert.equal(cornerOnlyA.classList.contains("nexus-component-corner-square-"+corner),false,"Os demais cantos do primeiro componente devem permanecer arredondados");
 for(const corner of ["tr","br","bl"]) assert.equal(cornerOnlyB.classList.contains("nexus-component-corner-square-"+corner),false,"Os demais cantos do segundo componente devem permanecer arredondados");
 

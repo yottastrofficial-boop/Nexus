@@ -41,20 +41,21 @@ const horizontalContacts = getCanvasCornerContactClasses([
   { left: 0, top: 0, right: 100, bottom: 100 },
   { left: 100, top: 0, right: 200, bottom: 100 }
 ], 0.1);
-assert.ok(horizontalContacts.classes[0].has("touching-right"));
-assert.ok(horizontalContacts.classes[1].has("touching-left"));
+assert.ok(!horizontalContacts.classes[0].has("touching-right"), "the anchor keeps its right border");
+assert.ok(horizontalContacts.classes[1].has("touching-left"), "the receiving card hides its left border");
 const verticalContacts = getCanvasCornerContactClasses([
   { left: 0, top: 0, right: 100, bottom: 100 },
   { left: 0, top: 100, right: 100, bottom: 200 }
 ], 0.1);
-assert.ok(verticalContacts.classes[0].has("touching-bottom"));
-assert.ok(verticalContacts.classes[1].has("touching-top"));
+assert.ok(!verticalContacts.classes[0].has("touching-bottom"), "the anchor keeps its bottom border");
+assert.ok(verticalContacts.classes[1].has("touching-top"), "the receiving card hides its top border");
 const partialSideContact = getCanvasCornerContactClasses([
   { left: 0, top: 0, right: 100, bottom: 200 },
   { left: 100, top: 0, right: 200, bottom: 100 }
 ], 0.1);
 assert.ok(!partialSideContact.classes[0].has("touching-right"));
-assert.ok(!partialSideContact.classes[1].has("touching-left"));
+assert.ok(partialSideContact.classes[1].has("touching-left"),
+  "a partial anchor contact may cover the receiving card's entire side");
 assert.ok(partialSideContact.classes[1].has("corner-square-tl"));
 assert.ok(partialSideContact.classes[1].has("corner-square-bl"));
 
@@ -118,6 +119,14 @@ assert.match(interactions, /sheet\._selectedGroupIds = new Set\(\);\s*const next
   "component modifier selection must clear stale explicit group selection");
 assert.match(interactions, /sheet\._selectedGroupId = nextGroupIds\.size === 1[\s\S]*?sheet\._selectedGroupIds = nextGroupIds/,
   "additive group selection must not clear the multi-group set when the singular selection is null");
+assert.match(interactions, /setSelection\(\[\.\.\.next\]\);[\s\S]*?event\.preventDefault\(\);\s*event\.stopPropagation\(\);/,
+  "modifier selection must finish as one isolated Canvas gesture before other handlers run");
+assert.match(interactions, /if \(!sheet\._selectedIds\.has\(component\.dataset\.id\)\) \{[\s\S]*?setSelection\(\[component\.dataset\.id\]\);\s*\}/,
+  "opening a context menu on an already selected component must preserve the full selection and group identity");
+assert.match(interactions, /const selectedGroupId = groupSurface \? groupId : \(sheet\._selectedGroupId \|\| ""\)/,
+  "a component's owner group must not be treated as selected when the context menu is opened on the component");
+assert.match(interactions, /const members = group\.componentIds \?\? \[\];\s*return members\.length >= 2 && members\.every/,
+  "ungroup availability must not be enabled by empty groups or unrelated component ownership");
 assert.match(interactions, /Defer selection changes until the pointer actually moves/,
   "a click on empty Canvas must preserve selection until a marquee drag begins");
 assert.match(interactions, /selectionModeChanged \|\| next\.length !== current\.size/,

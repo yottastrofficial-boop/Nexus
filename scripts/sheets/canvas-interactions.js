@@ -289,9 +289,14 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const groupSurface = event.target.closest(".nexus-group-surface");
       const groupId = String(groupSurface?.dataset.groupId ?? "");
       if (component) {
-        if (!sheet._selectedIds.has(component.dataset.id)) setSelection([component.dataset.id]);
-        sheet._selectedGroupId = null;
-        sheet._selectedGroupIds = new Set();
+        // Context-clicking an already selected component must preserve the
+        // complete selection (including an explicitly selected group). Only a
+        // new context target replaces the previous selection.
+        if (!sheet._selectedIds.has(component.dataset.id)) {
+          sheet._selectedGroupId = null;
+          sheet._selectedGroupIds = new Set();
+          setSelection([component.dataset.id]);
+        }
       } else if (groupSurface) {
         const group = groupsById.get(groupId);
         if (group) {
@@ -302,10 +307,14 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }
       const ids = [...(sheet._selectedIds ?? [])];
       const count = ids.length;
-      const selectedGroupId = groupId || sheet._selectedGroupId || "";
-      const canUngroup = Boolean(selectedGroupId || (sheet._activeGroups ?? []).some(group =>
-        (group.componentIds ?? []).every(id => sheet._selectedIds.has(id))
-      ));
+      // A component's owner group is not implicitly selected by right-clicking
+      // that component. Only a group-surface context target or an explicit
+      // group selection may route group actions to that group.
+      const selectedGroupId = groupSurface ? groupId : (sheet._selectedGroupId || "");
+      const canUngroup = Boolean(selectedGroupId || (sheet._activeGroups ?? []).some(group => {
+        const members = group.componentIds ?? [];
+        return members.length >= 2 && members.every(id => sheet._selectedIds.has(id));
+      }));
       const openProperties = () => {
         sheet._mode = "edit";
         sheet._selectedGroupId = selectedGroupId || null;
@@ -626,6 +635,11 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         const next = new Set(sheet._selectedIds);
         next.has(id) ? next.delete(id) : next.add(id);
         setSelection([...next]);
+        // A modifier click is a complete selection gesture. Prevent the same
+        // pointer event from reaching unrelated sheet handlers and clearing or
+        // replacing the multi-selection before the context-menu action.
+        event.preventDefault();
+        event.stopPropagation();
         return;
       }
       else {
