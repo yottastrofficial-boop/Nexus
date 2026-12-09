@@ -5,7 +5,7 @@
 - Separa a seleção de um quadro da seleção individual de seus componentes.
 - Oculta bordas internas sem seleção; destaca o componente selecionado e os limites dos irmãos relacionados.
 - Consolida regras CSS conflitantes e amplia testes de regressão para geometria mista e estados de seleção.
-- **CI e pacote:** aprovados pelo workflow oficial.
+- **CI e pacote:** gates obrigatórios do workflow oficial antes da publicação.
 - **Validação manual:** pendente no Foundry VTT 14.360; conferir grupos aninhados, seleção simples/múltipla, quadros adjacentes, contatos parciais e componentes com bordas personalizadas.
 
 ## 1.0.0.215 — Estabilidade de atualização e interação no Canvas
