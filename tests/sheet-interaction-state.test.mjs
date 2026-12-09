@@ -34,4 +34,10 @@ state.setSelection(["a"], { groupIds: ["g"] });
 assert.deepEqual(state.snapshot().selectedGroupIds, [],
   "a group must not remain selected when its full component composition is absent");
 
+state.selectedGroupIds = ["g"];
+groups.splice(0, 1);
+assert.deepEqual(state.selectedGroupIds, [],
+  "group selections from a previous layout must not leak into a layout without that group");
+assert.equal(state.selectedGroupId, null);
+
 console.log("Sheet interaction state contracts passed");
