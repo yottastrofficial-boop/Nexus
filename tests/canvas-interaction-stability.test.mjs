@@ -42,6 +42,14 @@ const verticalContacts = getCanvasCornerContactClasses([
 ], 0.1);
 assert.ok(verticalContacts.classes[0].has("touching-bottom"));
 assert.ok(verticalContacts.classes[1].has("touching-top"));
+const partialSideContact = getCanvasCornerContactClasses([
+  { left: 0, top: 0, right: 100, bottom: 200 },
+  { left: 100, top: 0, right: 200, bottom: 100 }
+], 0.1);
+assert.ok(!partialSideContact.classes[0].has("touching-right"));
+assert.ok(!partialSideContact.classes[1].has("touching-left"));
+assert.ok(partialSideContact.classes[1].has("corner-square-tl"));
+assert.ok(partialSideContact.classes[1].has("corner-square-bl"));
 
 assert.match(groupRenderer, /existingSurfaces\s*=\s*new Map/);
 assert.match(groupRenderer, /existingSurfaces\.get\(String\(group\.id\)\)/);
