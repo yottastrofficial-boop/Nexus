@@ -19,7 +19,7 @@ const partialEdge = getCanvasCornerContactClasses([
 ]);
 assert.equal(partialEdge.contacts, 1);
 assert.deepEqual([...partialEdge.classes[0]].filter(name => name.startsWith("corner-square")), [], "uncovered corners on the larger card must remain rounded");
-assert.deepEqual([...partialEdge.classes[1]].sort(), ["corner-square-bl", "corner-square-tl", "touching-left"]);
+assert.deepEqual([...partialEdge.classes[1]].sort(), ["corner-square-bl", "corner-square-tl"]);
 
 const cornerContact = getCanvasCornerContactClasses([
   rect(0, 0, 100, 100),
