@@ -736,7 +736,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }
       // Movimentos comuns invalidam o quadro manual; o grupo volta a acompanhar
       // o conteúdo. O redimensionamento explícito mantém seu quadro próprio.
-      syncGroupBounds(false);
+      syncGroupBounds();
     };
     // Limita o trabalho pesado de alinhamento/seleção a no máximo um ciclo por frame.
     let pointerMoveFrame = 0;
@@ -915,7 +915,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           Object.assign(group, translateGroupGeometry(group, dx, dy));
         } else delete group.manualBounds;
       }
-      syncGroupBounds(false);
+      syncGroupBounds();
     };
     const queueKeyboardMove = (dx, dy) => {
       beginKeyboardMove();
