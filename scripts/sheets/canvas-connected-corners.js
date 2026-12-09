@@ -44,11 +44,12 @@ const pointTouchesBorder = (point, rect, tolerance) => {
  * Returns the exact corners and sides involved in contacts between rectangles.
  * The returned classes array keeps the same indices as the input.
  */
-export function getCanvasCornerContactClasses(rectangles = [], tolerance = 2.5) {
+export function getCanvasCornerContactClasses(rectangles = [], tolerance = 2.5, candidatePairs = null) {
   const classes = rectangles.map(() => new Set());
   let contacts = 0;
 
-  for (const [i, j] of iterateCanvasContactPairs(rectangles, tolerance)) {
+  const pairs = candidatePairs ?? iterateCanvasContactPairs(rectangles, tolerance);
+  for (const [i, j] of pairs) {
     const a = rectangles[i], b = rectangles[j];
     const overlapX = Math.min(a.right, b.right) - Math.max(a.left, b.left);
     const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
@@ -116,7 +117,8 @@ export function updateCanvasConnectedCorners(canvas, tolerance = 2.5) {
     const rect = getRect(node);
     const width = Number.parseFloat(node.style?.width) || node.offsetWidth || rect.width;
     const height = Number.parseFloat(node.style?.height) || node.offsetHeight || rect.height;
-    node.classList.toggle("is-compact", width < 100 || height < 100);
+    if (width < 100 || height < 100) node.classList.add("is-compact");
+    else node.classList.remove("is-compact");
     node.classList.remove(
       ...cornerNames.map(name => "nexus-component-corner-square-" + name),
       ...sideNames.map(side => "nexus-component-touching-" + side)
@@ -129,7 +131,9 @@ export function updateCanvasConnectedCorners(canvas, tolerance = 2.5) {
       && !item.node.classList.contains("is-group-hidden")
       && item.rect.width > 0
       && item.rect.height > 0);
-  const result = getCanvasCornerContactClasses(visible.map(item => item.rect), tolerance);
+  const visibleRects = visible.map(item => item.rect);
+  const candidatePairs = [...iterateCanvasContactPairs(visibleRects, tolerance)];
+  const result = getCanvasCornerContactClasses(visibleRects, tolerance, candidatePairs);
 
   visible.forEach((item, index) => {
     for (const className of result.classes[index]) {
