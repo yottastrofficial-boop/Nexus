@@ -10307,3 +10307,18 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 }
 /* In edit mode the group surface owns its shared frame; member borders stay suppressed. */
 .nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-member[class*="contact-cut-"]::before { display: none !important; }
+
+
+/* A superfície do grupo é a borda compartilhada nos dois modos.
+   Bordas individuais só permanecem quando o componente tem uma personalização explícita. */
+.nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member {
+  box-sizing: border-box !important;
+  border-width: 1px !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  background: var(--nexus-component-bg, transparent) !important;
+  box-shadow: none !important;
+}
+.nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member[style*="--nexus-component-border"]:not(.is-group-selection-member) {
+  border-color: var(--nexus-component-border) !important;
+}
