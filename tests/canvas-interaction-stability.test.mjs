@@ -62,7 +62,7 @@ assert.match(interactions, /listen\(canvas,"lostpointercapture",cancelGesture\)/
 
 const actorSelection = read("../scripts/sheets/actor-sheet-v1.0.0.js");
 assert.match(actorSelection, /get _selectedGroupIds\(\) \{ return this\._interactionState\?\.selectedGroupIds/);
-assert.match(actorSelection, /descendants\.every\\(componentId => this\._selectedIds\.has\\(componentId\\)\\)/,
+assert.match(actorSelection, /descendants\.every\(componentId => this\._selectedIds\.has\(componentId\)\)/,
   "only explicitly selected groups whose full descendant set is selected may remain active");
 assert.doesNotMatch(actorSelection, /groups\.find\(group => \{ const ids = hierarchy\.descendants/,
   "selecting all components individually must not implicitly promote their group");
