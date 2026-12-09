@@ -4,7 +4,7 @@
 - Representa contatos parciais por intervalos e segmentos de borda, sem ocultar trechos expostos.
 - Reforça o destaque de seleção de componentes independentes e a consistência de bordas de grupos em Padrão e Edição.
 - Separa a seleção explícita de grupos da seleção individual de componentes nos menus contextuais.
-- **Distribuição:** build candidata; manifesto estável permanece em 1.0.0.219 até a publicação e confirmação do pacote pelo workflow oficial.
+- **Distribuição:** release `v1.0.0.220`, asset `nexus.zip` e manifesto estável 1.0.0.220 confirmados pelo workflow 48317384791.
 - **Validação manual:** pendente no Foundry VTT 14.360; conferir agrupamentos independentes/mistos, desagrupamento, grupos aninhados e amostragem nos dois modos.
 - **Checkpoint funcional:** não promovido; aguarda homologação no cliente real.
 
