@@ -1,3 +1,12 @@
+## 1.0.0.219 — Modo Edição unificado e correções do Canvas
+
+- Reúne as ferramentas dos antigos modos Configuração e Aparência em Edição, mantendo Padrão como modo de uso.
+- Corrige seleção, agrupamento e manipulação de componentes independentes e superfícies de grupos.
+- Aplica contatos laterais completos no Canvas e preserva bordas expostas em contatos parciais.
+- **Build candidata:** CI e empacotamento precisam ser aprovados após a integração na `main`.
+- **Validação manual:** pendente no Foundry VTT 14.360; conferir seleção independente, agrupamentos mistos e continuidade das bordas.
+- **Manifesto estável:** permanece em 1.0.0.218 até a publicação e confirmação do asset `nexus.zip`.
+
 ## 1.0.0.218 — Correções de seleção, agrupamentos e cantos conectados do Canvas
 
 - Centraliza a seleção explícita de grupos e preserva seleção múltipla, sem promover automaticamente um grupo quando todos os seus componentes são selecionados individualmente.

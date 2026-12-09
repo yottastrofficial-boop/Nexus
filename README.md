@@ -1,8 +1,8 @@
 # NEXUS RPG
 
-Versão 1.0.0.218 — correções de seleção, agrupamentos e cantos conectados do Canvas no Foundry VTT 14.360.
+Versão 1.0.0.219 — build candidata com modo Edição unificado e correções de seleção/bordas do Canvas no Foundry VTT 14.360.
 
-**Versão do pacote na main:** 1.0.0.218. **Versão 1.0.0.217:** última versão estável publicada no manifesto enquanto a nova build é validada. A build 1.0.0.218 corrige a seleção explícita e múltipla de grupos, sincroniza os estados visuais durante cliques e seleção por área e reforça os cantos conectados dos componentes agrupados.
+**Versão do pacote na main:** 1.0.0.219. **Versão 1.0.0.218:** última versão estável publicada no manifesto. A build 1.0.0.219 reúne Configuração e Aparência no modo Edição, corrige a seleção de componentes independentes e aplica contatos de borda completos e parciais em todo o Canvas. O manifesto estável permanece na 1.0.0.218 até a publicação e confirmação do pacote 1.0.0.219 pelo workflow oficial.
 
 A suíte automatizada, os testes de regressão e a geração do ZIP são gates do workflow oficial. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente; esta build é destinada a teste e não representa homologação funcional.
 
@@ -46,7 +46,7 @@ A existência de infraestrutura não significa que todos os editores, executores
 | Requisito | Versão |
 |---|---|
 | Foundry Virtual Tabletop | V14 |
-| Versão do pacote | 1.0.0.217 |
+| Versão do pacote | 1.0.0.219 (candidata) |
 | Idioma incluído | Português (Brasil) |
 
 A compatibilidade declarada em `system.json` é Foundry VTT 14, build 360. A base publicada 1.0.0.123 inclui a estrutura hierárquica da Biblioteca, menus contextuais, criação universal de recursos e previews padronizados. A candidata 1.0.0.125 acrescenta contratos de serviços e módulos. A validação visual e funcional no cliente Foundry VTT 14 build 360 continua pendente. Não presuma compatibilidade com versões anteriores ou posteriores sem validação específica.
@@ -143,7 +143,7 @@ Os pacotes são JSON versionado e preservam configurações e referências inter
 
 ## Estado e validação
 
-A versão publicada mais recente é **1.0.0.214**; o pacote `nexus.zip` e o manifesto estável são sincronizados pelo workflow oficial após a confirmação do asset. A validação visual e funcional no Foundry VTT 14 build 360 continua pendente. A última versão funcionalmente confirmada continua sendo a 1.0.0.70.
+A versão publicada mais recente é **1.0.0.218**; o pacote `nexus.zip` e o manifesto estável são sincronizados pelo workflow oficial após a confirmação do asset. A validação visual e funcional no Foundry VTT 14 build 360 continua pendente. A última versão funcionalmente confirmada continua sendo a 1.0.0.70.
 
 O último checkpoint funcional confirmado no Foundry permanece **1.0.0.70**, conforme a [política de estabilidade](docs/RELEASE_STABILITY_POLICY.md). Isso não significa que as versões posteriores estejam necessariamente defeituosas; significa que ainda falta evidência documentada para promovê-las a checkpoint funcional.
 
@@ -198,7 +198,7 @@ Os comparadores são `=` e `==` (igual), `!=` (diferente), `>` (maior), `>=` (ma
 
 Texto literal e referências podem coexistir no conteúdo. Imagens e ícones são segmentos próprios, por exemplo `{{image:@retrato}}` e `{{icon:fa-solid fa-star}}`, evitando misturar recursos visuais com operações matemáticas.
 
-A geometria de contato das bordas é compartilhada pelos modos Padrão, Configuração e Aparência; imagens e ícones são interpretados como segmentos próprios do conteúdo.
+A geometria de contato das bordas é compartilhada pelos modos Padrão e Edição; imagens e ícones são interpretados como segmentos próprios do conteúdo.
 
 
 ## Composição universal de grupos

@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { isCanvasGesturePointer } from "../scripts/sheets/canvas-interactions.js";
+import { getCanvasCornerContactClasses } from "../scripts/sheets/canvas-connected-corners.js";
 import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -10,6 +11,52 @@ const rendering = read("../scripts/sheets/actor-sheet-rendering.js");
 const media = read("../scripts/sheets/actor-sheet-media.js");
 const actorSheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
 const styles = read("../styles/nexus-v1.0.0.css");
+const designSystemStyles = read("../styles/nexus-design-system.css");
+const template = read("../templates/actors/actor-sheet.hbs");
+
+
+assert.match(actorSheet, /label: "Edição".*?_setMode\("edit"\)/);
+assert.doesNotMatch(actorSheet, /nexus-(?:config|appearance)-mode/);
+assert.doesNotMatch(interactions, /sheet\._mode\s*!==?\s*"appearance"|sheet\._mode\s*===\s*"appearance"/);
+assert.doesNotMatch(actorSheet, /this\._mode\s*!==?\s*"appearance"|_setMode\("appearance"\)/);
+assert.doesNotMatch(template, /nexus\.mode "(?:appearance|config)"/);
+assert.match(template, /nexus\.mode "edit"/);
+assert.match(actorSheet, /this\._mode === "config" \|\| this\._mode === "appearance"/);
+assert.match(actorSheet, /\["edit", "config", "appearance"\]\.includes\(mode\)/);
+assert.match(styles, /\.nexus-sheet\[data-mode="edit"\] \.nexus-canvas \.nexus-component\.is-selected:not\(\.is-group-member\)/);
+assert.doesNotMatch(styles, /data-mode="(?:appearance|config)"/);
+assert.match(styles, /data-mode="edit"/);
+assert.match(styles, /nexus-component-touching-right/);
+assert.match(styles, /nexus-component-touching-left/);
+assert.match(styles, /nexus-component-touching-top/);
+assert.match(styles, /nexus-component-touching-bottom/);
+assert.match(designSystemStyles, /nexus-component-touching-right/);
+assert.match(designSystemStyles, /nexus-group-touching-bottom/);
+assert.ok(
+  designSystemStyles.lastIndexOf("nexus-component-touching-right") > designSystemStyles.indexOf("nexus-component.is-selected"),
+  "Design-system selection colors must not override connected side borders."
+);
+
+const horizontalContacts = getCanvasCornerContactClasses([
+  { left: 0, top: 0, right: 100, bottom: 100 },
+  { left: 100, top: 0, right: 200, bottom: 100 }
+], 0.1);
+assert.ok(horizontalContacts.classes[0].has("touching-right"));
+assert.ok(horizontalContacts.classes[1].has("touching-left"));
+const verticalContacts = getCanvasCornerContactClasses([
+  { left: 0, top: 0, right: 100, bottom: 100 },
+  { left: 0, top: 100, right: 100, bottom: 200 }
+], 0.1);
+assert.ok(verticalContacts.classes[0].has("touching-bottom"));
+assert.ok(verticalContacts.classes[1].has("touching-top"));
+const partialSideContact = getCanvasCornerContactClasses([
+  { left: 0, top: 0, right: 100, bottom: 200 },
+  { left: 100, top: 0, right: 200, bottom: 100 }
+], 0.1);
+assert.ok(!partialSideContact.classes[0].has("touching-right"));
+assert.ok(!partialSideContact.classes[1].has("touching-left"));
+assert.ok(partialSideContact.classes[1].has("corner-square-tl"));
+assert.ok(partialSideContact.classes[1].has("corner-square-bl"));
 
 assert.match(groupRenderer, /existingSurfaces\s*=\s*new Map/);
 assert.match(groupRenderer, /existingSurfaces\.get\(String\(group\.id\)\)/);
@@ -38,7 +85,7 @@ assert.match(rendering, /if \(node\.dataset\.nexusRenderedSignature === signatur
 assert.match(media, /nexusPreviewContent === content/);
 assert.match(actorSheet, /if \(element\.textContent !== next\) element\.textContent = next/);
 
-assert.match(styles, /\.nexus-sheet\[data-mode="appearance"\] \.nexus-canvas \.nexus-component\.is-group-member\s*\{[\s\S]*?border-color: transparent !important/);
+assert.match(styles, /\.nexus-sheet\[data-mode="edit"\] \.nexus-canvas \.nexus-component\.is-group-member\s*\{[\s\S]*?border-color: transparent !important/);
 assert.match(styles, /\.nexus-component\.nexus-component-corner-square-tl/);
 assert.match(styles, /is-group-member\[style\*="--nexus-component-border"\]\.nexus-component-corner-square-tl/,
   "grouped custom-border components must have a higher-specificity square-corner override");

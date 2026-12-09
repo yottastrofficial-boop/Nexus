@@ -628,6 +628,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
   async _prepareContext(options = {}) {
     // O modo padrão é estado real da ficha, não apenas fallback de apresentação.
+    if (this._mode === "config" || this._mode === "appearance") this._mode = "edit";
     this._mode ??= "play";
     const context = await super._prepareContext(options);
     context.actor = this.actor;
@@ -919,8 +920,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const controls = super._getHeaderControls() ?? [];
     controls.push(
       { action: "nexus-default-mode", label: "Padrão", icon: "fa-solid fa-eye", onClick: () => this._setMode("play") },
-      { action: "nexus-config-mode", label: "Configuração", icon: "fa-solid fa-wrench", onClick: () => this._setMode("config") },
-      { action: "nexus-appearance-mode", label: "Aparência", icon: "fa-solid fa-palette", onClick: () => this._setMode("appearance") }
+      { action: "nexus-edit-mode", label: "Edição", icon: "fa-solid fa-pen-ruler", onClick: () => this._setMode("edit") }
     );
     return controls;
   }
@@ -1240,7 +1240,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     return activateActorSheetListeners(this, html, { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, buildPropertyPickerCatalog, renderPropertyPicker, NEXUS_SKILLS, getNexusSkillModifier, evaluateNexusSkillFormula, evaluateNexusExpression, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, resolveFormulaIdentifier, getResourceValuePaths, clone, getPath, collectPropertyPaths, invalidateNativePropertyCache, getNativePropertyDefinitions, replaceLayoutBindingPaths, invalidateAliasDefinitionCache, getAliasDefinitions, getCustomAliasData, normalizeAliasDefinition, safeAliasKey, evaluateAliasExpression, getNexusRollAliasEntries, resolveAliasPath, clamp, DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isVideoSource, isImageSource, getFoundryDefaultTokenImage, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview });
   }
 
-  async _setMode(mode) { this._mode = mode; this.render({ force: true }); }
+  async _setMode(mode) {
+    this._mode = ["edit", "config", "appearance"].includes(mode) ? "edit" : "play";
+    this.render({ force: true });
+  }
 
   _collectActorUpdatePaths(changes) {
     const paths = new Set();
@@ -3966,10 +3969,10 @@ if (!hasPath) propertyValueInput.value = "";
     };
     const setMode = () => {
       if (this._mode) root.dataset.mode = this._mode;
-      const appearance = root.dataset.mode === "appearance";
-      left.hidden = !appearance;
-      portal.querySelector(".nexus-floating-add").hidden = !appearance;
-      if (!appearance) {
+      const isEditing = root.dataset.mode === "edit";
+      left.hidden = !isEditing;
+      portal.querySelector(".nexus-floating-add").hidden = !isEditing;
+      if (!isEditing) {
         setActivePanel(null);
         for (const [key, instance] of [...this._nexusPanelWindows]) {
           this._openAppearancePanels.delete(key);
@@ -4105,9 +4108,9 @@ if (!hasPath) propertyValueInput.value = "";
     };
 
     const requestPanel = async key => {
-      if (root.dataset.mode !== "appearance") {
+      if (root.dataset.mode !== "edit") {
         this._openAppearancePanels.add(key);
-        await this._setMode("appearance");
+        await this._setMode("edit");
         return;
       }
       syncRailFocus(true);
@@ -4118,7 +4121,7 @@ if (!hasPath) propertyValueInput.value = "";
       } else await openPanel(key);
     };
     portal.querySelectorAll("[data-floating-panel]").forEach(button => button.addEventListener("click", () => {
-      if (root.dataset.mode !== "appearance") return;
+      if (root.dataset.mode !== "edit") return;
       const key = button.dataset.floatingPanel;
       if (key === "library") {
         const openLibrary = this._openUniversalLibrary;
@@ -4142,7 +4145,7 @@ if (!hasPath) propertyValueInput.value = "";
     }));
     root.querySelectorAll("[data-editor-insert]").forEach(button => button.addEventListener("click", async () => {
       const type = button.dataset.editorInsert;
-      if (root.dataset.mode !== "appearance") await this._setMode("appearance");
+      if (root.dataset.mode !== "edit") await this._setMode("edit");
       await this._addComponent(type);
       root.querySelectorAll("[data-editor-insert]").forEach(item => item.classList.toggle("is-active", item === button));
     }));
@@ -4154,7 +4157,7 @@ if (!hasPath) propertyValueInput.value = "";
     portal.querySelector("[data-floating-new-layout]")?.addEventListener("click", () => this._newLayout());
     setMode();
     positionRails();
-    if (root.dataset.mode === "appearance") syncRailFocus(true);
+    if (root.dataset.mode === "edit") syncRailFocus(true);
     requestAnimationFrame(() => { setMode(); positionRails(); });
     const resizeObserver = typeof ResizeObserver !== "undefined" ? new ResizeObserver(positionRails) : null;
     resizeObserver?.observe(app);
@@ -4249,16 +4252,16 @@ if (!hasPath) propertyValueInput.value = "";
     activateCanvasViewport(this, html);
     activateCanvasPlayInteractions(this, html);
     // In play mode there is no editor gesture controller, so render the
-    // canonical group surfaces here. Appearance mode delegates to the same
+    // canonical group surfaces here. Edit mode delegates to the same
     // renderer through canvas-interactions.js.
-    if (this._mode !== "appearance") {
+    if (this._mode !== "edit") {
       renderCanvasGroups(this, root);
       return;
     }
 
     return import("./canvas-interactions.js").then(({ activateCanvasInteractions }) => {
       const liveRoot = this.element;
-      if (generation !== this._nexusCanvasEditorGeneration || this._mode !== "appearance" || !root.isConnected) return;
+      if (generation !== this._nexusCanvasEditorGeneration || this._mode !== "edit" || !root.isConnected) return;
       if (liveRoot && liveRoot !== root && !liveRoot.contains?.(root)) return;
       return activateCanvasInteractions(this, html, { COMPONENTS, clone, clamp });
     }).catch(error => console.error("NEXUS | Falha ao carregar o editor Canvas:", error));
