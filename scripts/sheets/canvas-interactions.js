@@ -289,9 +289,14 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const groupSurface = event.target.closest(".nexus-group-surface");
       const groupId = String(groupSurface?.dataset.groupId ?? "");
       if (component) {
-        if (!sheet._selectedIds.has(component.dataset.id)) setSelection([component.dataset.id]);
-        sheet._selectedGroupId = null;
-        sheet._selectedGroupIds = new Set();
+        // Context-clicking an already selected component must preserve the
+        // complete selection (including an explicitly selected group). Only a
+        // new context target replaces the previous selection.
+        if (!sheet._selectedIds.has(component.dataset.id)) {
+          sheet._selectedGroupId = null;
+          sheet._selectedGroupIds = new Set();
+          setSelection([component.dataset.id]);
+        }
       } else if (groupSurface) {
         const group = groupsById.get(groupId);
         if (group) {
