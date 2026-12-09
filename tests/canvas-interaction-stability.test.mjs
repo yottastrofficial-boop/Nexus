@@ -123,6 +123,10 @@ assert.match(interactions, /setSelection\(\[\.\.\.next\]\);[\s\S]*?event\.preven
   "modifier selection must finish as one isolated Canvas gesture before other handlers run");
 assert.match(interactions, /if \(!sheet\._selectedIds\.has\(component\.dataset\.id\)\) \{[\s\S]*?setSelection\(\[component\.dataset\.id\]\);\s*\}/,
   "opening a context menu on an already selected component must preserve the full selection and group identity");
+assert.match(interactions, /const selectedGroupId = groupSurface \? groupId : \(sheet\._selectedGroupId \|\| ""\)/,
+  "a component's owner group must not be treated as selected when the context menu is opened on the component");
+assert.match(interactions, /const members = group\.componentIds \?\? \[\];\s*return members\.length >= 2 && members\.every/,
+  "ungroup availability must not be enabled by empty groups or unrelated component ownership");
 assert.match(interactions, /Defer selection changes until the pointer actually moves/,
   "a click on empty Canvas must preserve selection until a marquee drag begins");
 assert.match(interactions, /selectionModeChanged \|\| next\.length !== current\.size/,
