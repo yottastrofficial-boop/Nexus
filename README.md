@@ -4,7 +4,7 @@ Versão 1.0.0.216 — revisão de seleção, bordas e cantos conectados no Found
 
 **Versão do pacote:** 1.0.0.216. **Versão anterior:** 1.0.0.215. Esta build inclui superfícies de grupos no cálculo de contato, corrige cantos em junções parciais, diferencia a seleção do grupo da seleção dos componentes e mantém as bordas internas ocultas até existir uma seleção relevante. Também consolida regras CSS duplicadas que disputavam a aparência dos membros de grupo.
 
-A suíte automatizada, os testes de regressão e a geração do ZIP foram aprovados pelo workflow oficial. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente.
+A suíte automatizada, os testes de regressão e a geração do ZIP são validados pelo workflow oficial. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente.
 
 **Compatibilidade-alvo:** Foundry VTT 14, build 360.
 
