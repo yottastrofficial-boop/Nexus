@@ -302,7 +302,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         if (group) {
           sheet._selectedGroupId = group.id;
           sheet._selectedGroupIds = new Set([String(group.id)]);
-          setSelection(membersByGroupId.get(String(group.id))?.map(element => element.dataset.id) ?? []);
+          setSelection(sheet._groupHierarchy?.descendants?.get(String(group.id)) ?? membersByGroupId.get(String(group.id))?.map(element => element.dataset.id) ?? []);
         }
       }
       const ids = [...(sheet._selectedIds ?? [])];
