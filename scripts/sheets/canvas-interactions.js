@@ -525,10 +525,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }
       if(surface && !component){
         const group = groupsById.get(surface.dataset.groupId);
-        const groupWasSelected = String(sheet._selectedGroupId ?? "") === String(group?.id ?? "")
-          || (sheet._selectedGroupIds ?? new Set()).has(String(group?.id ?? ""));
         const groupHandle = target?.closest(".nexus-group-heading");
-        if (group && (event.altKey || groupWasSelected || groupHandle)) {
+        if (group && (event.altKey || groupHandle)) {
           if (!beginGroupMove(group, p, event)) event.preventDefault();
           return;
         }
