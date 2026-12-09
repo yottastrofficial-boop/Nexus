@@ -584,7 +584,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         // Marquee is a component-selection gesture, not an implicit group selection.
         sheet._selectedGroupId = null;
         sheet._selectedGroupIds = new Set();
-        if (!mod) setSelection([]);
+        setSelection(mod ? [...componentSelectionBefore] : []);
         gesture = {
           type: "marquee", pointerId: event.pointerId, start: p, additive: mod,
           original: componentSelectionBefore,
