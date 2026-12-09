@@ -1,3 +1,5 @@
+import { buildGroupHierarchy } from "../core/group-hierarchy.js";
+
 /** Canonical interaction state for a NEXUS actor sheet. */
 const asId = value => String(value ?? "").trim();
 
@@ -16,6 +18,13 @@ export function createSheetInteractionState({ getComponents = () => [], getGroup
   };
   const normalizeComponents = value => normalize(value, componentIds());
   const normalizeGroups = value => normalize(value, groupIds());
+  const normalizeSelectedGroups = (value, componentSelection = selectedIds) => {
+    const hierarchy = buildGroupHierarchy(getGroups() ?? [], getComponents() ?? []);
+    return normalizeGroups(value).filter(id => {
+      const descendants = hierarchy.descendants.get(id) ?? [];
+      return descendants.length > 0 && descendants.every(componentId => componentSelection.has(componentId));
+    });
+  };
   const setGroupSelection = value => {
     selectedGroupIds = new Set(normalizeGroups(value));
   };
@@ -65,7 +74,7 @@ export function createSheetInteractionState({ getComponents = () => [], getGroup
 
     setSelection(ids, { groupId = null, groupIds: requestedGroupIds = null, targetId = undefined } = {}) {
       selectedIds = new Set(normalizeComponents(ids));
-      setGroupSelection(requestedGroupIds ?? (groupId ? [groupId] : []));
+      setGroupSelection(normalizeSelectedGroups(requestedGroupIds ?? (groupId ? [groupId] : []), selectedIds));
       if (selectedIds.size === 1) inspectorTargetId = [...selectedIds][0];
       else if (selectedIds.size > 1) inspectorTargetId = null;
       else {
@@ -80,7 +89,7 @@ export function createSheetInteractionState({ getComponents = () => [], getGroup
 
     reconcile() {
       selectedIds = new Set(normalizeComponents(selectedIds));
-      setGroupSelection(selectedGroupIds);
+      setGroupSelection(normalizeSelectedGroups(selectedGroupIds, selectedIds));
       const valid = componentIds();
       if (selectedIds.size === 1) inspectorTargetId = [...selectedIds][0];
       else if (selectedIds.size > 1 || (inspectorTargetId && !valid.has(inspectorTargetId))) inspectorTargetId = null;
