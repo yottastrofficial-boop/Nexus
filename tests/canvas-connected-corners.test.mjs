@@ -20,7 +20,8 @@ const partialEdge = getCanvasCornerContactClasses([
 ]);
 assert.equal(partialEdge.contacts, 1);
 assert.deepEqual([...partialEdge.classes[0]].filter(name => name.startsWith("corner-square")), [], "uncovered corners on the larger card must remain rounded");
-assert.deepEqual([...partialEdge.classes[1]].sort(), ["corner-square-bl", "corner-square-tl"]);
+assert.deepEqual([...partialEdge.classes[1]].sort(), ["corner-square-bl", "corner-square-tl", "touching-left"],
+  "the receiving card's whole left edge is covered even though the anchor edge is only partially contacted");
 
 const cornerContact = getCanvasCornerContactClasses([
   rect(0, 0, 100, 100),
@@ -37,6 +38,18 @@ const separated = getCanvasCornerContactClasses([
 assert.equal(separated.contacts, 0);
 assert.deepEqual([...separated.classes[0]], []);
 assert.deepEqual([...separated.classes[1]], []);
+
+const partialReceiverEdge = getCanvasCornerContactClasses([
+  rect(0, 0, 100, 40),
+  rect(100, 0, 100, 100)
+]);
+assert.equal(partialReceiverEdge.contacts, 1);
+assert.deepEqual(partialReceiverEdge.cuts[1].left, [[0, 40]],
+  "partial contacts expose exact intervals relative to the receiving edge");
+assert.ok(partialReceiverEdge.classes[1].has("contact-cut-left"));
+assert.ok(partialReceiverEdge.classes[1].has("corner-square-tl"));
+assert.deepEqual([...partialReceiverEdge.classes[0]], [],
+  "the anchor edge and its corners remain unchanged");
 
 
 const createNode = (bounds, initialClasses = []) => {
@@ -75,7 +88,7 @@ assert.equal(domResult.contacts, 1);
 assert.equal(component.classList.contains("nexus-component-touching-right"), false, "a partial contact must not hide the anchor edge");
 assert.equal(component.classList.contains("nexus-component-corner-square-tr"), false);
 assert.equal(component.classList.contains("nexus-component-corner-square-br"), false);
-assert.equal(groupSurface.classList.contains("nexus-group-touching-left"), false, "a partial contact must not hide the full edge of the receiving group surface");
+assert.equal(groupSurface.classList.contains("nexus-group-touching-left"), true, "the receiving surface may hide its entire side when that side is fully covered");
 assert.equal(groupSurface.classList.contains("nexus-group-corner-square-tl"), true);
 assert.equal(groupSurface.classList.contains("nexus-group-corner-square-bl"), true);
 
