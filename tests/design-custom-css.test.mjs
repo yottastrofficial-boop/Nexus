@@ -50,6 +50,8 @@ const containerOverrides = buildDesignCustomCss({
 assert.ok(containerOverrides.includes("html.nexus-design-system .nexus-design-surface .nexus-sheet .nexus-canvas .nexus-component"));
 assert.match(containerOverrides, /background-color: #223344 !important/);
 assert.match(containerOverrides, /border-color: #556677 !important/);
+assert.ok(containerOverrides.includes("--nexus-component-border: #556677 !important"),
+  "Partial-contact strokes must use the same custom color as the visible component border.");
 assert.match(containerOverrides, /border-radius: 12px !important/);
 assert.ok(containerOverrides.includes(':not([style*="--nexus-component-bg"])'),
   "Container customization must not replace an explicitly configured component background.");
