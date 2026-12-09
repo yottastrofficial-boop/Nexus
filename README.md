@@ -2,7 +2,7 @@
 
 Versão 1.0.0.219 — build candidata com modo Edição unificado e correções de seleção/bordas do Canvas no Foundry VTT 14.360.
 
-**Versão do pacote na main:** 1.0.0.219. **Versão 1.0.0.218:** última versão estável publicada no manifesto. A build 1.0.0.219 reúne Configuração e Aparência no modo Edição, corrige a seleção de componentes independentes e aplica contatos de borda completos e parciais em todo o Canvas. O manifesto estável permanece na 1.0.0.218 até a publicação e confirmação do pacote 1.0.0.219 pelo workflow oficial.
+**Versão do pacote na main e no manifesto estável:** 1.0.0.219. A release 1.0.0.219 reúne Configuração e Aparência no modo Edição, corrige a seleção de componentes independentes e aplica contatos de borda completos e parciais em todo o Canvas. O pacote `nexus.zip` foi publicado e confirmado pelo workflow oficial. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente.
 
 A suíte automatizada, os testes de regressão e a geração do ZIP são gates do workflow oficial. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente; esta build é destinada a teste e não representa homologação funcional.
 
@@ -143,7 +143,7 @@ Os pacotes são JSON versionado e preservam configurações e referências inter
 
 ## Estado e validação
 
-A versão publicada mais recente é **1.0.0.218**; o pacote `nexus.zip` e o manifesto estável são sincronizados pelo workflow oficial após a confirmação do asset. A validação visual e funcional no Foundry VTT 14 build 360 continua pendente. A última versão funcionalmente confirmada continua sendo a 1.0.0.70.
+A versão publicada mais recente é **1.0.0.219**; o pacote `nexus.zip` e o manifesto estável são sincronizados pelo workflow oficial após a confirmação do asset. A validação visual e funcional no Foundry VTT 14 build 360 continua pendente. A última versão funcionalmente confirmada continua sendo a 1.0.0.70.
 
 O último checkpoint funcional confirmado no Foundry permanece **1.0.0.70**, conforme a [política de estabilidade](docs/RELEASE_STABILITY_POLICY.md). Isso não significa que as versões posteriores estejam necessariamente defeituosas; significa que ainda falta evidência documentada para promovê-las a checkpoint funcional.
 
