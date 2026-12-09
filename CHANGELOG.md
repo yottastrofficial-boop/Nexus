@@ -8,7 +8,7 @@
 - Mantém as regras de bordas conectadas compatíveis com o Design System.
 - Amplia os testes automatizados de migração de modos, seleção, contatos completos/parciais e precedência CSS.
 
-> Build candidata para teste no Foundry VTT 14.360. CI e construção do pacote precisam ser aprovados após a integração. A homologação visual e funcional manual permanece pendente; esta versão não é declarada funcionalmente estável.
+> Release publicada após aprovação da CI, construção do pacote e confirmação do asset `nexus.zip`. A homologação visual e funcional manual no Foundry VTT 14.360 permanece pendente; esta versão não é declarada funcionalmente estável.
 
 ## 1.0.0.218 — Correções de seleção, agrupamentos e cantos conectados do Canvas
 
