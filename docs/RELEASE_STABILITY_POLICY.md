@@ -1,6 +1,6 @@
-## Estado de distribuição — 1.0.0.221 (em preparação)
+## Estado de distribuição — 1.0.0.221 (publicada)
 
-A versão 1.0.0.221 reúne correções de precedência CSS para containers, preservação das configurações individuais de aparência, transparência das bordas compartilhadas e dos cortes parciais, e cantos conectados independentes da presença de uma cor de borda individual. A integração e a publicação dependem da aprovação dos workflows de validação e da construção do pacote Foundry. A homologação manual no Foundry VTT 14.360 permanece pendente. O último checkpoint funcional confirmado permanece em 1.0.0.70; a publicação automatizada não o promove.
+A versão 1.0.0.221 reúne correções de precedência CSS para containers, preservação das configurações individuais de aparência, transparência das bordas compartilhadas e dos cortes parciais, e cantos conectados independentes da presença de uma cor de borda individual. A CI, a construção do pacote, a release oficial `v1.0.0.221`, o asset `nexus.zip` e a sincronização do manifesto estável foram confirmados pelo workflow 48349730928. A homologação manual no Foundry VTT 14.360 permanece pendente. O último checkpoint funcional confirmado permanece em 1.0.0.70; a publicação automatizada não o promove.
 
 ## Estado de distribuição — 1.0.0.220 (publicada)
 
