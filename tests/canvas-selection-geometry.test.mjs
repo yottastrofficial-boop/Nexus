@@ -42,6 +42,8 @@ assert.doesNotMatch(selectedComponent, /padding\s*:|width\s*:|height\s*:/i,
 assert.match(actorSheet, /el\.classList\.toggle\("is-group-selection-member", memberSelected\)/);
 assert.match(groupRenderer, /"is-group-selection-member"/);
 assert.match(styles, /\.nexus-sheet:is\(\[data-mode="play"\],\[data-mode="edit"\]\) \.nexus-canvas \.nexus-component\.is-group-member\s*\{[\s\S]*?border-color:\s*transparent/);
+assert.match(styles, /nexus-component-contact-cut-left::before[\s\S]*?background:\s*var\(--nexus-contact-cut-left\)/);
+assert.match(styles, /nexus-group-contact-cut-bottom::before[\s\S]*?background:\s*var\(--nexus-contact-cut-bottom\)/);
 assert.match(styles, /\.nexus-component\.is-group-member\[style\*="--nexus-component-border"\]:not\(\.is-group-selection-member\)/,
   "explicit component border customization remains an exception in both modes");
 assert.match(designSystemStyles, /html\.nexus-design-system \.nexus-sheet:is\(\[data-mode="play"\],\[data-mode="edit"\]\)[\s\S]*?border-color:\s*transparent/,
