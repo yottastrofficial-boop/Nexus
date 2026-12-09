@@ -1,7 +1,10 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const styles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
+const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
+const styles = read("../styles/nexus-v1.0.0.css");
+const actorSheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
+const groupRenderer = read("../scripts/sheets/canvas-group-rendering.js");
 const uncommentedStyles = styles.replace(/\/\*[\s\S]*?\*\//g, "");
 const rules = [...uncommentedStyles.matchAll(/([^{}]+)\{([^{}]*)\}/g)];
 
@@ -12,19 +15,29 @@ function lastRule(selector) {
 }
 
 const groupMemberBase = lastRule(".nexus-sheet[data-mode=\"appearance\"] .nexus-canvas .nexus-component.is-group-member");
-const groupMemberSelected = lastRule(".nexus-sheet[data-mode=\"appearance\"] .nexus-canvas .nexus-component.is-group-member.is-selected");
+const selectedMember = lastRule(".nexus-sheet[data-mode=\"appearance\"] .nexus-canvas .nexus-component.is-group-member.is-selected:not(.is-group-selection-member)");
+const groupSelectedMember = lastRule(".nexus-sheet[data-mode=\"appearance\"] .nexus-canvas .nexus-component.is-group-member.is-group-selection-member");
+const relatedMember = lastRule(".nexus-sheet[data-mode=\"appearance\"] .nexus-canvas .nexus-component.is-group-member.is-group-related");
 const selectedComponent = lastRule(".nexus-sheet[data-mode=\"appearance\"] .nexus-canvas .nexus-component.is-selected:not(.is-group-member)");
 
 assert.match(groupMemberBase, /box-sizing:\s*border-box\s*!important/);
 assert.match(groupMemberBase, /border-width:\s*1px\s*!important/);
 assert.match(groupMemberBase, /border-style:\s*solid\s*!important/);
 assert.match(groupMemberBase, /border-color:\s*transparent\s*!important/);
-assert.match(groupMemberSelected, /border-width:\s*1px\s*!important/);
-assert.match(groupMemberSelected, /border-style:\s*solid\s*!important/);
-assert.doesNotMatch(groupMemberSelected, /border:\s*1px\s+solid/i,
-  "Selection must not introduce the border; its space is reserved before selection.");
+assert.match(selectedMember, /border-color:\s*color-mix/);
+assert.match(groupSelectedMember, /border-color:\s*transparent\s*!important/);
+assert.match(relatedMember, /border-color:\s*color-mix/);
+assert.doesNotMatch(selectedMember, /border:\s*1px\s+solid/i,
+  "Selection must not introduce a new border box.");
 assert.match(selectedComponent, /background:\s*var\(--nexus-component-bg/);
 assert.doesNotMatch(selectedComponent, /padding\s*:|width\s*:|height\s*:/i,
   "Selection must not alter the component's content box or dimensions.");
+
+assert.match(actorSheet, /el\.classList\.toggle\("is-group-selection-member", memberSelected\)/);
+assert.match(groupRenderer, /"is-group-selection-member"/);
+assert.doesNotMatch(styles, /\.nexus-component\.is-group-member\.nexus-component-touching-(?:top|right|bottom|left)\s*\{/,
+  "A partial edge contact must not square both corners of that side.");
+assert.doesNotMatch(styles, /\.nexus-sheet\[data-mode="appearance"\] \.nexus-canvas \.nexus-component\.is-group-member\[style\*="--nexus-component-border"\]\s*\{\s*border\s*:/,
+  "An inline border override must not force an unselected group-member border to show.");
 
 console.log("NEXUS Canvas selection geometry contract: OK");
