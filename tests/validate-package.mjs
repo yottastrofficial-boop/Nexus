@@ -1821,8 +1821,8 @@ const cornerOnlyA=surface40(0,0,100,100),cornerOnlyB=surface40(100,100,100,100);
 const compactOnly=surface40(500,500,90,120),compactHeightOnly=surface40(650,500,120,90);
 const cornerOnlyCanvas={querySelectorAll(selector){if(selector===".nexus-component")return[cornerOnlyA,cornerOnlyB,compactOnly,compactHeightOnly];if(selector===".nexus-component:not(.is-group-member)")return[cornerOnlyA,cornerOnlyB,compactOnly,compactHeightOnly];if(selector===".nexus-group-surface")return[];return[];}};
 updateCanvasConnectedCorners(cornerOnlyCanvas);
-assert.equal(cornerOnlyA.classList.contains("nexus-component-corner-square-br"),true,"Contato canto a canto deve achatar somente o canto inferior direito do primeiro componente");
-assert.equal(cornerOnlyB.classList.contains("nexus-component-corner-square-tl"),true,"Contato canto a canto deve achatar somente o canto superior esquerdo do segundo componente");
+assert.equal(cornerOnlyA.classList.contains("nexus-component-corner-square-br"),false,"O componente de referência preserva seu canto externo");
+assert.equal(cornerOnlyB.classList.contains("nexus-component-corner-square-tl"),true,"Somente o canto receptor fica reto no contato canto a canto");
 for(const corner of ["tl","tr","bl"]) assert.equal(cornerOnlyA.classList.contains("nexus-component-corner-square-"+corner),false,"Os demais cantos do primeiro componente devem permanecer arredondados");
 for(const corner of ["tr","br","bl"]) assert.equal(cornerOnlyB.classList.contains("nexus-component-corner-square-"+corner),false,"Os demais cantos do segundo componente devem permanecer arredondados");
 
