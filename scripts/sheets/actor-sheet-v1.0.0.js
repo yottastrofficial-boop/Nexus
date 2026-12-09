@@ -2334,9 +2334,21 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._captureHistory();
     const id = `layout-${foundry.utils.randomID(5)}`;
     layouts[id] = { ...clone(DEFAULT_LAYOUT), id, name: `Layout ${Object.keys(layouts).length + 1}`, tabMode: "icon", tabValue: "fa-solid fa-star", tabIcon: "fa-solid fa-star", components: [] };
-    await this._writeLayouts(layouts, id); this.render({ force: true });
+    await this._writeLayouts(layouts, id);
+    this._selectedIds = new Set();
+    this._selectedGroupId = null;
+    this.render({ force: true });
   }
-  async _switchLayout(id) { if (!id) return; const layouts = await this._readLayouts(); if (layouts[id]) { await this.actor.setFlag("nexus", "activeLayout", id); this._selectedIds = new Set(); this.render({ force: true }); } }
+  async _switchLayout(id) {
+    if (!id) return;
+    const layouts = await this._readLayouts();
+    if (layouts[id]) {
+      await this.actor.setFlag("nexus", "activeLayout", id);
+      this._selectedIds = new Set();
+      this._selectedGroupId = null;
+      this.render({ force: true });
+    }
+  }
   async _updateLayoutName(name) {
     const clean = String(name ?? "").trim().slice(0, 32); if (!clean) return;
     const layouts = await this._readLayouts(), active = this._activeLayoutId();
@@ -3316,7 +3328,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
     other.push({layouts:clone(current),active:this._activeLayoutId()});
     const state = stack.pop();
     await this._writeLayouts(state.layouts, state.active);
-    this._selectedIds = new Set(); this.render({ force: true });
+    this._selectedIds = new Set();
+    this._selectedGroupId = null;
+    this.render({ force: true });
   }
   _beginLayerRename(nameNode, kind, id) {
     if (!nameNode || nameNode.querySelector("input")) return;
