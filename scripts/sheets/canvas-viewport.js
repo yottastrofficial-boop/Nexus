@@ -1,6 +1,6 @@
 /**
  * Lightweight Canvas sizing for every sheet mode.
- * The editor controller is loaded only when appearance mode is opened.
+ * The editor controller is loaded only when edit mode is opened.
  */
 import { applyScopedTheme } from "../core/theme.js";
 
