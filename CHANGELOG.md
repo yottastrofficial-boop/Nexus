@@ -8,7 +8,7 @@
 - Impede que o grupo proprietário de um componente seja tratado como grupo selecionado apenas por abrir o menu contextual desse componente.
 - Amplia os testes de geometria, contatos parciais, seleção, menu contextual e consistência entre modos.
 
-> Build candidata para teste no Foundry VTT 14.360. CI e pacote devem ser aprovados antes da publicação. A homologação manual visual e funcional permanece pendente; esta versão não é declarada funcionalmente estável.
+> Release `v1.0.0.220` publicada após aprovação da CI, construção do pacote e confirmação do asset `nexus.zip` pelo workflow 48317384791. A homologação manual visual e funcional permanece pendente; esta versão é destinada a teste e não é declarada funcionalmente estável.
 
 ## 1.0.0.219 — Modo Edição unificado e correções de seleção/bordas do Canvas
 
