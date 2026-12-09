@@ -11,7 +11,7 @@ const adjacent = getCanvasCornerContactClasses([
 ]);
 assert.equal(adjacent.contacts, 1);
 assert.deepEqual([...adjacent.classes[0]].sort(), ["corner-square-br", "corner-square-tr", "touching-right"]);
-assert.deepEqual([...adjacent.classes[1]].sort(), ["corner-square-bl", "corner-square-tl"]);
+assert.deepEqual([...adjacent.classes[1]].sort(), ["corner-square-bl", "corner-square-tl", "touching-left"]);
 
 const partialEdge = getCanvasCornerContactClasses([
   rect(0, 0, 100, 100),
