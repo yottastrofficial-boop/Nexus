@@ -10282,3 +10282,54 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 .nexus-canvas .nexus-group-surface.is-layer-hidden {
   display: none !important;
 }
+
+
+/* Canvas: a composição do grupo fornece a borda externa.
+   As bordas individuais só aparecem no componente selecionado no editor. */
+.nexus-sheet .nexus-canvas .nexus-component.is-group-member {
+  border-color: transparent !important;
+}
+.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-group-member:not(.is-selected) {
+  border-color: transparent !important;
+}
+.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-group-member.is-selected {
+  border-color: color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 58%,var(--nexus-component-border,var(--nexus-group-border,#52647b))) !important;
+}
+
+/* Os cantos são tratados individualmente; contato em uma lateral não
+   deve achatar o canto oposto quando a sobreposição é apenas parcial. */
+.nexus-sheet:is([data-mode="play"],[data-mode="config"],[data-mode="appearance"]) .nexus-canvas .nexus-component.nexus-component-corner-square-tl {
+  border-top-left-radius: 0 !important;
+}
+.nexus-sheet:is([data-mode="play"],[data-mode="config"],[data-mode="appearance"]) .nexus-canvas .nexus-component.nexus-component-corner-square-tr {
+  border-top-right-radius: 0 !important;
+}
+.nexus-sheet:is([data-mode="play"],[data-mode="config"],[data-mode="appearance"]) .nexus-canvas .nexus-component.nexus-component-corner-square-br {
+  border-bottom-right-radius: 0 !important;
+}
+.nexus-sheet:is([data-mode="play"],[data-mode="config"],[data-mode="appearance"]) .nexus-canvas .nexus-component.nexus-component-corner-square-bl {
+  border-bottom-left-radius: 0 !important;
+}
+.nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-corner-square-tl {
+  border-top-left-radius: 0 !important;
+}
+.nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-corner-square-tr {
+  border-top-right-radius: 0 !important;
+}
+.nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-corner-square-br {
+  border-bottom-right-radius: 0 !important;
+}
+.nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-corner-square-bl {
+  border-bottom-left-radius: 0 !important;
+}
+
+.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-group-member {
+  box-sizing: border-box !important;
+  border-width: 1px !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+}
+.nexus-sheet[data-mode="appearance"] .nexus-canvas .nexus-component.is-group-member.is-selected {
+  border-width: 1px !important;
+  border-style: solid !important;
+}

@@ -10,33 +10,32 @@ const media = read("../scripts/sheets/actor-sheet-media.js");
 const actorSheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
 const styles = read("../styles/nexus-v1.0.0.css");
 
-// Group surfaces are reconciled and reused; a refresh must not destroy every surface.
 assert.match(groupRenderer, /existingSurfaces\s*=\s*new Map/);
 assert.match(groupRenderer, /existingSurfaces\.get\(String\(group\.id\)\)/);
 assert.doesNotMatch(groupRenderer, /querySelectorAll\("\.nexus-group-surface"\)\.forEach\(surface\s*=>\s*surface\.remove\(\)\)/);
 
-// Hidden and locked state propagates from ancestors to descendants.
 assert.match(groupRenderer, /componentHiddenByGroup\.get\(componentId\)/);
 assert.match(groupRenderer, /componentLockedByGroup\.get\(componentId\)/);
 assert.match(groupRenderer, /effectiveHiddenById\.get\(String\(group\.id\)\)/);
 assert.match(interactions, /is-group-locked/);
 assert.match(styles, /\.nexus-component\.is-group-hidden\s*\{[\s\S]*?display:\s*none/);
 
-// Components inside groups participate in contact/corner calculations.
-assert.match(corners, /const components = allComponents;/);
-assert.doesNotMatch(corners, /allComponents\.filter\(node\s*=>\s*!node\.classList\.contains\("is-group-member"\)\)/);
+assert.match(corners, /const components = \[\.\.\.canvas\.querySelectorAll\("\.nexus-component"\)\]/);
+assert.match(corners, /getCanvasCornerContactClasses/);
+assert.match(corners, /pointTouchesBorder/);
 
-// A card remains selectable even when an overlay receives the pointer event.
 assert.match(interactions, /directComponent\s*\?\?\s*elements\(\)\.map/);
 assert.match(interactions, /el\.getBoundingClientRect\(\)/);
+assert.match(interactions, /selectionBox = document\.createElement\("div"\)/);
+assert.match(interactions, /clickGroup: group/);
+assert.match(interactions, /event\.altKey/);
 
-// Repeated refreshes preserve unchanged rich-expression and resource-preview nodes.
 assert.match(rendering, /nexusRenderedSignature/);
 assert.match(rendering, /if \(node\.dataset\.nexusRenderedSignature === signature\) return/);
 assert.match(media, /nexusPreviewContent === content/);
 assert.match(actorSheet, /if \(element\.textContent !== next\) element\.textContent = next/);
 
-// Group members reserve and display their own border in appearance mode.
-assert.match(styles, /\.nexus-canvas \.nexus-component\.is-group-member\s*\{[\s\S]*?border-width:1px !important;[\s\S]*?border-style:solid !important;[\s\S]*?border-color:var\(--nexus-component-border,var\(--nexus-group-border/);
+assert.match(styles, /\.nexus-sheet \.nexus-canvas \.nexus-component\.is-group-member\s*\{[\s\S]*?border-color: transparent !important/);
+assert.match(styles, /\.nexus-component\.nexus-component-corner-square-tl/);
 
 console.log("NEXUS Canvas interaction stability contract: OK");
