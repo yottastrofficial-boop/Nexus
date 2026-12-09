@@ -22,7 +22,7 @@ assert.match(styles, /\.nexus-component\.is-group-hidden\s*\{[\s\S]*?display:\s*
 
 assert.match(corners, /canvas\.querySelectorAll\("\.nexus-component"\)/);
 assert.match(corners, /canvas\.querySelectorAll\("\.nexus-group-surface"\)/);
-assert.match(corners, /prefix \+ className/);
+assert.match(corners, /item\.prefix \+ className/);
 assert.match(corners, /getCanvasCornerContactClasses/);
 assert.match(corners, /pointTouchesBorder/);
 
