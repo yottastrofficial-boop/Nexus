@@ -54,13 +54,28 @@ const isolatedCornerContact = getCanvasCornerContactClasses([
   { left: 100, top: 40, right: 200, bottom: 140 }
 ], 0.1);
 assert.ok(isolatedCornerContact.classes[1].has("corner-square-tl"),
-  "a single upper-left corner contact must square only that corner");
+  "the receiving upper-left corner must be squared when it touches the anchor side");
+assert.ok(isolatedCornerContact.classes[0].has("corner-square-br"),
+  "the anchor bottom-right corner must also be evaluated independently against the receiving side");
 for (const corner of ["tr", "br", "bl"]) {
   assert.ok(!isolatedCornerContact.classes[1].has(`corner-square-${corner}`),
     `an isolated upper-left contact must preserve the ${corner} radius`);
 }
 assert.equal([...isolatedCornerContact.classes[1]].filter(name => name.startsWith("corner-square-")).length, 1,
   "corner adjustments must remain independent instead of flattening the entire component");
+assert.equal([...isolatedCornerContact.classes[0]].filter(name => name.startsWith("corner-square-")).length, 1,
+  "the anchor must also square only its corner that actually touches the other component");
+
+const diagonalCornerContact = getCanvasCornerContactClasses([
+  { left: 0, top: 0, right: 100, bottom: 100 },
+  { left: 100, top: 100, right: 200, bottom: 200 }
+], 0.1);
+assert.ok(diagonalCornerContact.classes[0].has("corner-square-br"),
+  "a diagonal contact must square the first component's bottom-right corner");
+assert.ok(diagonalCornerContact.classes[1].has("corner-square-tl"),
+  "a diagonal contact must square the second component's top-left corner");
+assert.equal([...diagonalCornerContact.classes[0]].filter(name => name.startsWith("corner-square-")).length, 1);
+assert.equal([...diagonalCornerContact.classes[1]].filter(name => name.startsWith("corner-square-")).length, 1);
 
 const partialSideContact = getCanvasCornerContactClasses([
   { left: 0, top: 0, right: 100, bottom: 200 },
