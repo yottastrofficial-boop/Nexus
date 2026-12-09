@@ -2,9 +2,9 @@
 
 Versão 1.0.0.222 — correções de agrupamento, hierarquia e contatos simétricos do Canvas no Foundry VTT 14.360.
 
-**Versão publicada na main e no manifesto estável:** 1.0.0.222. Esta versão candidata corrige a captura e a validação do agrupamento, preserva subgrupos e avalia os cantos conectados de ambos os componentes. A publicação estável depende da aprovação final da CI após a integração. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente.
+**Versão publicada na main e no manifesto estável:** 1.0.0.222. Esta versão corrige a captura e a validação do agrupamento, preserva subgrupos e avalia os cantos conectados de ambos os componentes. A release estável e o manifesto foram publicados após a aprovação da CI. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente.
 
-A suíte automatizada, os testes de regressão e a geração do ZIP da versão 1.0.0.222 estão em validação. A release `v1.0.0.222`, o asset `nexus.zip` e o manifesto estável serão confirmados pelo workflow de publicação. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente; esta versão é destinada a teste e não representa homologação funcional.
+A suíte automatizada, os testes de regressão e a geração do ZIP da versão 1.0.0.222 foram aprovados pelo workflow 48393848191. A release `v1.0.0.222`, o asset `nexus.zip` e o manifesto estável foram confirmados. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente; esta versão é destinada a teste e não representa homologação funcional.
 
 **Compatibilidade-alvo:** Foundry VTT 14, build 360.
 
@@ -143,7 +143,7 @@ Os pacotes são JSON versionado e preservam configurações e referências inter
 
 ## Estado e validação
 
-A versão candidata para publicação é **1.0.0.222**; o pacote `nexus.zip` e o manifesto estável serão sincronizados pelo workflow oficial após a confirmação do asset. A validação visual e funcional no Foundry VTT 14 build 360 continua pendente. A última versão funcionalmente confirmada continua sendo a 1.0.0.70.
+A versão publicada mais recente é **1.0.0.222**; o pacote `nexus.zip` e o manifesto estável foram sincronizados pelo workflow oficial após a confirmação do asset. A validação visual e funcional no Foundry VTT 14 build 360 continua pendente. A última versão funcionalmente confirmada continua sendo a 1.0.0.70.
 
 O último checkpoint funcional confirmado no Foundry permanece **1.0.0.70**, conforme a [política de estabilidade](docs/RELEASE_STABILITY_POLICY.md). Isso não significa que as versões posteriores estejam necessariamente defeituosas; significa que ainda falta evidência documentada para promovê-las a checkpoint funcional.
 
