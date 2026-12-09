@@ -3969,10 +3969,10 @@ if (!hasPath) propertyValueInput.value = "";
     };
     const setMode = () => {
       if (this._mode) root.dataset.mode = this._mode;
-      const appearance = root.dataset.mode === "edit";
-      left.hidden = !appearance;
-      portal.querySelector(".nexus-floating-add").hidden = !appearance;
-      if (!appearance) {
+      const isEditing = root.dataset.mode === "edit";
+      left.hidden = !isEditing;
+      portal.querySelector(".nexus-floating-add").hidden = !isEditing;
+      if (!isEditing) {
         setActivePanel(null);
         for (const [key, instance] of [...this._nexusPanelWindows]) {
           this._openAppearancePanels.delete(key);
