@@ -34,6 +34,10 @@ function buildCanvasContainerOverrides(css){
       if(property==="border"||property==="border-color")selector+=':not([style*="--nexus-component-border"])';
       if(property==="border-radius")selector+=':not([style*="--nexus-component-radius"])'+CANVAS_CORNER_EXCLUSIONS;
       out.push(selector+" { "+declaration+" !important; }");
+      if(property==="border-color"){
+        const value=declaration.slice(declaration.indexOf(":")+1).trim();
+        out.push(selector+" { --nexus-component-border: "+value+" !important; }");
+      }
       if(property==="border"||property==="border-color"){
         const contactSelector=CANVAS_COMPONENT+CANVAS_STATE_EXCLUSIONS+suffix;
         for(const [contactClass,sideProperty] of CANVAS_CONTACT_SIDES){
