@@ -1,6 +1,6 @@
-## Versão publicada — 1.0.0.219
+## Versão em preparação — 1.0.0.220
 
-A 1.0.0.219 integra a revisão da PR #231: os antigos modos Configuração e Aparência são reunidos em Edição; componentes independentes passam a compartilhar os fluxos de seleção e manipulação; e contatos de borda completos/parciais são calculados no Canvas inteiro, inclusive entre componentes e superfícies de grupos. O CHANGELOG registra o escopo desta build. A validação automatizada e a construção do pacote devem ser aprovadas após a integração na `main`. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente. O manifesto estável continua na 1.0.0.218 até que a release e o asset `nexus.zip` sejam confirmados pelo workflow oficial.
+A 1.0.0.220 amplia a revisão do Canvas: o cálculo atribui os ajustes de cantos ao componente receptor, contatos parciais são representados por segmentos, componentes independentes recebem destaque de seleção e a seleção de grupos é separada da seleção contextual de componentes. A borda compartilhada dos membros de grupos mantém o mesmo contrato em Padrão e Edição, com exceções para personalizações explícitas. A validação automatizada e a construção do pacote são gates antes da publicação. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente. O manifesto estável continua na 1.0.0.219 até que a release e o asset `nexus.zip` sejam confirmados pelo workflow oficial.
 
 ## Versão em preparação — 1.0.0.218
 
