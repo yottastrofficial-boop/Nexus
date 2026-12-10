@@ -69,3 +69,9 @@ assert.match(actorSheet, /resolveStructuralSelection\(/,
   "Group creation must consume canonical structural selection instead of reconstructing group selection from component highlights");
 assert.match(actorSheet, /getCanvasRelativeBounds\(element, canvasElement\)/,
   "New group frames must use live rendered child geometry at creation time");
+
+
+assert.match(groupRendererSource, /canvas\\.append\\(surface\\);/,
+  "Every group surface must be re-appended in parent-first order so reused DOM nodes cannot retain stale stacking order");
+assert.doesNotMatch(groupRendererSource, /if \\(surface\\.parentElement !== canvas\\) canvas\\.append\\(surface\\)/,
+  "Conditional insertion must not preserve stale parent/child DOM stacking order");
