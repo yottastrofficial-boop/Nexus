@@ -19,7 +19,7 @@ import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
-import { buildGroupHierarchy, getExplicitlySelectedGroups, getGroupDescendantComponentIds, getGroupsFullyContainedInSelection, getGroupsSelectedForUngroup, pruneEmptyGroups, validateGroupParent } from "../core/group-hierarchy.js";
+import { buildGroupHierarchy, getExplicitlySelectedGroups, getGroupDescendantComponentIds, getGroupInspectionComponentIds, getGroupsFullyContainedInSelection, getGroupsSelectedForUngroup, pruneEmptyGroups, validateGroupParent } from "../core/group-hierarchy.js";
 import { getGroupBoundsMap, getGroupCompositionBounds, getGroupCopyOffset, normalizeGroupBounds, translateGroupBounds, translateGroupGeometry } from "../core/group-geometry.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
@@ -3691,8 +3691,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
     // Ao selecionar um membro, revela discretamente os limites dos irmãos do mesmo grupo.
     const ownerGroupId = selectedComponentId ? hierarchy.componentOwner.get(String(selectedComponentId)) : null;
     const relatedGroup = ownerGroupId ? groupsById.get(ownerGroupId) : null;
-    const relatedComponentIds = new Set(relatedGroup ? hierarchy.descendants.get(String(relatedGroup.id)) ?? [] : []);
-    const selectedGroupComponentIds = new Set([...selectedGroupIds].flatMap(id => hierarchy.descendants.get(id) ?? []));
+    // A seleção de um card inspeciona somente os irmãos diretamente
+    // pertencentes ao mesmo grupo. Subgrupos mantêm sua própria superfície e
+    // não expõem as bordas internas de seus componentes por efeito colateral.
+    const relatedComponentIds = new Set(selectedComponentId ? getGroupInspectionComponentIds(selectedComponentId, hierarchy) : []);
+    const selectedGroupComponentIds = new Set([...selectedGroupIds].flatMap(id => hierarchy.directComponents.get(id) ?? []));
 
     // Aplica diretamente o estado final, evitando limpar e reescrever as mesmas classes.
     for (const el of componentNodes) {

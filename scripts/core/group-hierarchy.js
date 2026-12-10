@@ -220,6 +220,12 @@ export function pruneEmptyGroups(groups = [], components = []) {
   );
 }
 
+/** Returns only the direct component siblings of the selected component. */
+export function getGroupInspectionComponentIds(componentId, hierarchy) {
+  const ownerId = hierarchy?.componentOwner?.get(String(componentId ?? ""));
+  return ownerId ? [...(hierarchy.directComponents?.get(String(ownerId)) ?? [])] : [];
+}
+
 export function getGroupDescendantComponentIds(groupId, hierarchy) {
   return [...(hierarchy?.descendants?.get(String(groupId)) ?? [])];
 }

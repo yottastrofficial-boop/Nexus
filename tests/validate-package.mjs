@@ -401,7 +401,7 @@ assert.match(libraryApplication, /onApplyResource/, "A aplicação deve delegar 
 assert.match(libraryApplication, /onUpdateDefinition/, "A aplicação deve delegar atualizações de definições ao serviço compartilhado");
 assert.equal(manifest.id, "nexus", "ID do sistema incorreto");
 assert.match(manifest.version, /^\d+\.\d+\.\d+\.\d+$/, "Versão do manifesto deve seguir o padrão NEXUS");
-assert.ok(readme.includes(`Versão ${manifest.version}`), "README deve identificar a versão estável publicada");
+assert.ok(readme.includes(`Versão ${stableManifest.version}`), "README deve identificar a versão estável publicada");
 assert.ok(changelog.includes(`## ${manifest.version} —`), "CHANGELOG deve preservar a entrada da versão estável publicada");
 assert.equal(manifest.compatibility.minimum, "14", "Versão mínima do Foundry incorreta");
 assert.match(sheetCode, /activateActorSheetListeners\(this, html/);
@@ -1008,7 +1008,7 @@ for (const char of css) {
 }
 assert.equal(depth, 0, "CSS contém bloco não fechado");
 
-assert.ok(readme.includes(`Versão ${manifest.version}`));
+assert.ok(readme.includes(`Versão ${stableManifest.version}`));
 assert.match(changelog, /## 1\.0\.0\.\d+/, "O changelog deve conter cabeçalhos de versão");
 assert.match(sheetCode, /async _rollComponent\(componentId, config = \{\}\)/, "Componentes devem executar rolagens configuradas com configuração contextual");
 assert.match(sheetCode, /new Roll\(formula, getNexusRollData\(this\.actor\)\)/, "A rolagem deve usar os dados do Actor");
@@ -1060,7 +1060,7 @@ assert.match(css, /nexus-text-toolbar/);
 assert.match(css, /nexus-proficiency-control/);
 assert.match(css, /nexus-resource-slider-control/);
 assert.match(actorSheetResourceListeners, /html\.find\("\[data-resource-slider\]"\)\.on\("change"/, "O slider deve persistir o valor ao terminar o arraste");
-assert.match(sheetCode, /const selectedGroupComponentIds = new Set\(\[\.\.\.selectedGroupIds\]\.flatMap\(id => hierarchy\.descendants\.get\(id\)/, "A seleção explícita de grupo deve destacar somente os descendentes dos grupos selecionados");
+assert.match(sheetCode, /const selectedGroupComponentIds = new Set\(\[\.\.\.selectedGroupIds\]\.flatMap\(id => hierarchy\.directComponents\.get\(id\)/, "A seleção explícita de grupo deve destacar somente os componentes diretamente pertencentes aos grupos selecionados");
 assert.match(sheetCode, /const components = Array\.isArray\(layout\.components\)[\s\S]*?buildGroupHierarchy\([\s\S]*?Array\.isArray\(layout\.groups\)[\s\S]*?components\)/, "O contexto da ficha deve obter grupos e componentes do layout antes de montar a hierarquia");
 assert.match(sheetCode, /_nexusCanvasKeyboardFocus/, "O Canvas deve preservar o contexto de atalhos após rerender");
 assert.match(sheetCode, /_syncActorPortraitFromToken\(componentId\)/, "O retrato do Actor deve poder receber explicitamente a imagem do token");

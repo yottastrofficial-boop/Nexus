@@ -4,6 +4,7 @@ import {
   getExplicitlySelectedGroups,
   getGroupsSelectedForUngroup,
   getGroupDescendantComponentIds,
+  getGroupInspectionComponentIds,
   getGroupsFullyContainedInSelection,
   pruneEmptyGroups,
   getGroupTreeSnapshot,
@@ -29,6 +30,16 @@ assert.deepEqual(hierarchy.directComponents.get("child"), ["b"]);
 assert.equal(hierarchy.componentOwner.get("a"), "root", "the first valid group keeps ownership of a duplicated component");
 assert.deepEqual(getGroupDescendantComponentIds("root", hierarchy), ["a", "b"]);
 assert.deepEqual(getGroupDescendantComponentIds("unknown", hierarchy), []);
+assert.deepEqual(
+  getGroupInspectionComponentIds("b", hierarchy),
+  ["b"],
+  "inspecting a card in a nested group exposes only its direct group members, not ancestor or descendant group cards"
+);
+assert.deepEqual(
+  getGroupInspectionComponentIds("a", hierarchy),
+  ["a"],
+  "inspecting a root group's card does not expose cards belonging to its child groups"
+);
 assert.deepEqual(
   hierarchy.rows.map(row => [row.id, row.kind, row.depth]),
   [

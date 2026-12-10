@@ -1,10 +1,10 @@
 # NEXUS RPG
 
-Versão 1.0.0.224 — correções de bordas, seleção e operações de grupos do Canvas.
+Versão 1.0.0.224 — manifesto estável publicado. Build da main: 1.0.0.225 — hierarquia visual contextual de grupos aninhados.
 
-**Build candidata:** 1.0.0.224. Esta revisão preserva as bordas próprias de componentes encostados, corrige a seleção e o desagrupamento de grupos aninhados e restaura o destaque de foco da busca da Biblioteca. A publicação depende da CI e do workflow oficial; a homologação no Foundry VTT 14.360 permanece pendente.
+**Build candidata:** 1.0.0.225. Esta revisão oculta bordas internas por padrão, revela somente os componentes diretos do grupo inspecionado e preserva as superfícies independentes de subgrupos. A publicação depende da CI e do workflow oficial; a homologação no Foundry VTT 14.360 permanece pendente.
 
-A suíte automatizada e a geração do pacote da candidata 1.0.0.224 precisam ser aprovadas pelo workflow oficial. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente.
+A suíte automatizada e a geração do pacote da candidata 1.0.0.225 precisam ser aprovadas pelo workflow oficial. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente.
 
 **Compatibilidade-alvo:** Foundry VTT 14, build 360.
 

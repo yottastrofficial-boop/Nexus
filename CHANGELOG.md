@@ -1,3 +1,14 @@
+## 1.0.0.225 — Hierarquia visual e inspeção contextual de grupos aninhados
+
+- Oculta por padrão as bordas internas dos componentes membros de grupos, mantendo a superfície externa de cada grupo visível.
+- Ao selecionar um componente, revela apenas as bordas dos componentes diretamente pertencentes ao mesmo grupo; a inspeção não atravessa limites de subgrupos.
+- Ao selecionar um grupo, destaca somente seus componentes diretos, preservando subgrupos como superfícies independentes.
+- Mantém fundos e bordas próprios das superfícies de grupos aninhados.
+- Preserva bordas individuais explicitamente configuradas e evita alterar dimensões dos componentes ao tornar suas bordas contextuais.
+- Amplia os testes da hierarquia para cobrir o escopo direto da inspeção em grupos aninhados.
+
+> Distribuição candidata à validação automatizada e homologação. A aprovação da CI e a publicação do pacote não substituem a homologação manual no Foundry VTT 14.360. O checkpoint funcional permanece em 1.0.0.70 até a conclusão dos testes de grupos aninhados, divisórias, seleção, agrupamento, desagrupamento e persistência.
+
 ## 1.0.0.224 — Correções de bordas e operações de grupos do Canvas
 
 - Remove a supressão de segmentos de borda nos contatos entre componentes e superfícies, mantendo as bordas próprias de ambos os elementos e evitando cortes ou reconstruções por gradiente.

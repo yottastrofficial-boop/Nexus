@@ -10264,3 +10264,32 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 .nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member[style*="--nexus-component-border"]:not(.is-group-selection-member) {
   border-color: var(--nexus-component-border) !important;
 }
+
+
+
+/* NEXUS Canvas — superfícies hierárquicas e bordas internas contextuais.
+   Cada grupo conserva a própria borda/fundo; membros só revelam suas bordas
+   durante a inspeção do grupo direto ou quando selecionados. */
+.nexus-canvas .nexus-group-surface {
+  background: var(--nexus-group-bg,var(--nexus-card-color,#273443)) !important;
+  border-color: var(--nexus-group-border,var(--nexus-panel-border,#52647b)) !important;
+}
+.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-member,
+.nexus-sheet[data-mode="play"] .nexus-canvas .nexus-component.is-group-member {
+  box-sizing: border-box !important;
+  border-width: 1px !important;
+  border-style: solid !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-member.is-group-related,
+.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-member.is-group-selection-member {
+  border-color: var(--nexus-component-border,var(--nexus-group-border,var(--nexus-panel-border,#52647b))) !important;
+}
+.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-member.is-selected {
+  border-color: color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 42%,var(--nexus-component-border,var(--nexus-group-border,#52647b))) !important;
+}
+
+.nexus-sheet:is([data-mode="edit"],[data-mode="play"]) .nexus-canvas .nexus-component.is-group-member[style*="--nexus-component-border"]:not(.is-selected):not(.is-group-related):not(.is-group-selection-member) {
+  border-color: var(--nexus-component-border) !important;
+}

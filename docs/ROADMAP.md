@@ -1,3 +1,12 @@
+## 1.0.0.225 — Hierarquia visual contextual de grupos aninhados
+
+- Oculta as bordas internas dos componentes membros por padrão, mantendo visíveis as superfícies externas dos grupos.
+- Ao selecionar um componente, revela apenas os componentes diretamente pertencentes ao mesmo grupo.
+- Ao selecionar um grupo, destaca seus componentes diretos sem atravessar os limites de subgrupos.
+- Preserva fundos e bordas próprios das superfícies aninhadas e personalizações individuais explícitas.
+- **Distribuição:** candidata; depende da CI, construção do pacote, release e sincronização do manifesto.
+- **Homologação:** testar no Foundry VTT 14.360 com três níveis de grupos, seleção contextual, agrupamento, desagrupamento e persistência.
+
 ## 1.0.0.224 — Correções de bordas e grupos do Canvas
 
 - Mantém as bordas próprias de ambos os componentes em contatos, sem ocultação de lados ou gradientes de reconstrução.
