@@ -20,7 +20,7 @@ import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, getGroupDescendantComponentIds, getGroupInspectionComponentIds, getGroupsFullyContainedInSelection, getGroupsSelectedForUngroup, pruneEmptyGroups, validateGroupParent, resolveStructuralSelection, normalizeGroupHierarchyData } from "../core/group-hierarchy.js";
-import { getGroupBoundsMap, getGroupCompositionBounds, getGroupCopyOffset, normalizeGroupBounds, translateGroupBounds, translateGroupGeometry } from "../core/group-geometry.js";
+import { getCanvasRelativeBounds, getGroupBoundsMap, getGroupCompositionBounds, getGroupCopyOffset, normalizeGroupBounds, translateGroupBounds, translateGroupGeometry } from "../core/group-geometry.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
@@ -2663,7 +2663,20 @@ export class NexusActorSheet extends NexusActorSheetBase {
     ];
     const commonParent = parentCandidates.length && parentCandidates.every(id => id === parentCandidates[0]) ? parentCandidates[0] : "";
     const compositionIds = new Set([...coveredComponents, ...directIds]);
-    const compositionComponents = [...compositionIds].map(id => componentById.get(id)).filter(Boolean);
+    const canvasRoot = html?.[0] ?? html ?? this.element;
+    const canvasElement = canvasRoot?.querySelector?.(".nexus-canvas")
+      ?? this.element?.querySelector?.(".nexus-canvas");
+    const liveBoundsById = new Map();
+    if (canvasElement) {
+      for (const element of canvasElement.querySelectorAll(".nexus-component")) {
+        const bounds = getCanvasRelativeBounds(element, canvasElement);
+        if (bounds) liveBoundsById.set(String(element.dataset.id), bounds);
+      }
+    }
+    const compositionComponents = [...compositionIds]
+      .map(id => componentById.get(id))
+      .filter(Boolean)
+      .map(component => ({ ...component, ...(liveBoundsById.get(String(component.id)) ?? {}) }));
     const compositionBounds = getGroupCompositionBounds(selectedGroups, compositionComponents);
     if (!compositionBounds) {
       ui.notifications?.warn?.("Não foi possível calcular os limites dos elementos selecionados.");
@@ -2718,7 +2731,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
 
     nextHierarchy = buildGroupHierarchy(layout.groups, layout.components);
-    const nextBounds = getGroupBoundsMap(layout.groups, layout.components, nextHierarchy, { visibleOnly: true }).get(id);
+    const measuredLayoutComponents = (layout.components ?? []).map(component => ({
+      ...component,
+      ...(liveBoundsById.get(String(component.id)) ?? {})
+    }));
+    const nextBounds = getGroupBoundsMap(layout.groups, measuredLayoutComponents, nextHierarchy, { visibleOnly: true }).get(id);
     if (!nextBounds || !(nextHierarchy.descendants.get(id) ?? []).length) {
       ui.notifications?.error?.("O grupo não pôde ser montado porque seus integrantes não foram associados corretamente.");
       return false;
