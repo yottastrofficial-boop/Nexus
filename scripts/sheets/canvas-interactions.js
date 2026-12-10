@@ -1,7 +1,7 @@
 import { findBestAlignmentMatch, getCanvasDropRect } from "../core/canvas-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
-import { getGroupsFullyContainedInSelection, resolveGroupContextMenuSelection } from "../core/group-hierarchy.js";
+import { getGroupsFullyContainedInSelection, resolveGroupContextMenuSelection, resolveStructuralSelection } from "../core/group-hierarchy.js";
 import { clampGroupMoveDelta, getGroupBoundsMap, getGroupCompositionBounds, normalizeGroupBounds, resolveGroupBounds, resizeGroupBounds, translateGroupBounds, translateGroupGeometry, translateGroupLayoutOrigin, unionGroupBounds } from "../core/group-geometry.js";
 import { createListenerScope } from "../core/listener-scope.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
@@ -315,6 +315,13 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const selectedGroupIdsAtMenuOpen = [...(sheet._selectedGroupIds ?? [])];
       const selectedGroupIdAtMenuOpen = sheet._selectedGroupId ?? null;
       const count = ids.length;
+      const structuralSelection = resolveStructuralSelection(
+        sheet._activeGroups ?? [],
+        sheet._currentLayout?.components ?? [],
+        ids,
+        selectedGroupIdsAtMenuOpen
+      );
+      const groupableCount = structuralSelection.ids.length;
       // A component's owner group is not implicitly selected by right-clicking
       // that component. Only a group-surface context target or an explicit
       // group selection may route group actions to that group.
@@ -354,7 +361,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         { label: "Salvar na Biblioteca…", disabled: count === 0, action: () => saveSelectionToLibrary(component?.dataset?.id ?? "", selectedGroupId) },
         { label: "Propriedades", disabled: count !== 1 && !selectedGroupId, action: openProperties },
         { separator: true },
-        { label: "Agrupar seleção", disabled: count < 2, action: () => sheet._groupSelection($(root), { componentIds: ids, groupIds: selectedGroupIdsAtMenuOpen, groupId: selectedGroupIdAtMenuOpen }) },
+        { label: "Agrupar seleção", disabled: groupableCount < 2, action: () => sheet._groupSelection($(root), { componentIds: ids, groupIds: selectedGroupIdsAtMenuOpen, groupId: selectedGroupIdAtMenuOpen }) },
         { label: "Criar vínculo", disabled: count < 2, action: () => sheet._createComponentLink(ids) },
         { label: "Desagrupar", disabled: !canUngroup, action: () => sheet._ungroupSelection($(root), ungroupSelectionAtMenuOpen) },
         { separator: true },
@@ -570,14 +577,14 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           return;
         }
         if (group && mod) {
-          const groupMembers = membersByGroupId.get(String(group.id)) ?? [];
+          const groupMembers = structuralMembersByGroupId.get(String(group.id)) ?? [];
           const nextGroupIds = new Set(sheet._selectedGroupIds ?? (sheet._selectedGroupId ? [String(sheet._selectedGroupId)] : []));
           const groupId = String(group.id);
           const alreadySelected = nextGroupIds.has(groupId);
           if (alreadySelected) nextGroupIds.delete(groupId);
           else nextGroupIds.add(groupId);
           const stillSelectedMembers = new Set([...nextGroupIds].flatMap(id =>
-            (membersByGroupId.get(String(id)) ?? []).map(element => element.dataset.id)
+            (structuralMembersByGroupId.get(String(id)) ?? []).map(element => element.dataset.id)
           ));
           const next = new Set(sheet._selectedIds ?? []);
           if (alreadySelected) {
@@ -585,8 +592,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           } else {
             for (const element of groupMembers) next.add(element.dataset.id);
           }
-          sheet._selectedGroupId = nextGroupIds.size === 1 ? [...nextGroupIds][0] : null;
-          sheet._selectedGroupIds = nextGroupIds;
+          sheet._setGroupSelection?.([...nextGroupIds]);
           setSelection([...next]);
           event.preventDefault();
           return;
@@ -943,7 +949,21 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       keyboardMoveHistoryCaptured = true;
       keyboardMoveTouched = new Set();
       keyboardMoveAllElements = elements();
-      keyboardMoveElements = keyboardMoveAllElements.filter(el => sheet._selectedIds?.has(el.dataset.id));
+      const selectedGroupIds = [...(sheet._selectedGroupIds ?? [])].map(String);
+      const selectedGroupsLocked = selectedGroupIds.some(groupId => {
+        if (sheet._groupHierarchy?.effectiveLockedById?.get(groupId) === true) return true;
+        const descendants = sheet._groupHierarchy?.descendants?.get(groupId) ?? [];
+        return descendants.some(id => {
+          const ownerId = sheet._groupHierarchy?.componentOwner?.get(String(id));
+          return sheet._groupHierarchy?.effectiveLockedById?.get(String(ownerId)) === true;
+        });
+      });
+      if (selectedGroupsLocked) return;
+      keyboardMoveElements = keyboardMoveAllElements.filter(el =>
+        sheet._selectedIds?.has(el.dataset.id)
+        && !el.classList.contains("is-locked")
+        && !el.classList.contains("is-group-locked")
+      );
       keyboardMoveStarts = keyboardMoveElements.map(el => ({ el, ...rectOf(el) }));
       keyboardMoveLayout = layoutData();
       keyboardMoveDeltaX = 0;
