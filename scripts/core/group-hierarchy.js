@@ -147,6 +147,39 @@ export function buildGroupHierarchy(groups = [], components = []) {
 }
 
 /**
+ * Resolves a mixed selection into independent structural units.
+ * Selected descendant groups are folded into their selected ancestor, and
+ * components already covered by a selected group are not moved twice.
+ */
+export function resolveStructuralSelection(groups = [], components = [], selectedComponentIds = [], selectedGroupIds = []) {
+  const hierarchy = buildGroupHierarchy(groups, components);
+  const requestedGroups = new Set([...selectedGroupIds].map(String));
+  const selectedGroups = (groups ?? []).filter(group => {
+    const id = String(group?.id ?? "");
+    return id && requestedGroups.has(id) && (hierarchy.descendants.get(id) ?? []).length > 0;
+  });
+  const roots = selectedGroups.filter(group => {
+    let parentId = hierarchy.parentById.get(String(group.id)) ?? "";
+    const visited = new Set();
+    while (parentId && !visited.has(parentId)) {
+      if (requestedGroups.has(parentId)) return false;
+      visited.add(parentId);
+      parentId = hierarchy.parentById.get(parentId) ?? "";
+    }
+    return true;
+  });
+  const covered = new Set(roots.flatMap(group => hierarchy.descendants.get(String(group.id)) ?? []).map(String));
+  const standaloneComponentIds = [...new Set([...selectedComponentIds].map(String))]
+    .filter(id => !covered.has(id) && hierarchy.componentIds?.has?.(id) !== false);
+  return {
+    groupIds: roots.map(group => String(group.id)),
+    componentIds: standaloneComponentIds,
+    ids: [...roots.map(group => String(group.id)), ...standaloneComponentIds],
+    coveredComponentIds: [...covered]
+  };
+}
+
+/**
  * Returns the groups whose complete descendant composition is included in a selection.
  * Direct membership may contain a single component or none when the group owns child groups.
  * Callers remap IDs and detach a copied root when its original parent is not included.
