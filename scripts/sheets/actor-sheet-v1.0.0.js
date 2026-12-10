@@ -2677,7 +2677,20 @@ export class NexusActorSheet extends NexusActorSheetBase {
       .map(id => componentById.get(id))
       .filter(Boolean)
       .map(component => ({ ...component, ...(liveBoundsById.get(String(component.id)) ?? {}) }));
-    const compositionBounds = getGroupCompositionBounds(selectedGroups, compositionComponents);
+    // Include every persisted frame in each selected subtree. Passing only the
+    // selected roots loses expanded manual frames owned by nested descendants,
+    // causing the new parent to be measured smaller than the visible composition.
+    const selectedGroupRootIds = new Set(selectedGroups.map(group => String(group.id)));
+    const selectedSubtreeGroups = (layout.groups ?? []).filter(group => {
+      let cursor = String(group.id ?? ""), seen = new Set();
+      while (cursor && !seen.has(cursor)) {
+        if (selectedGroupRootIds.has(cursor)) return true;
+        seen.add(cursor);
+        cursor = hierarchy.parentById.get(cursor) ?? "";
+      }
+      return false;
+    });
+    const compositionBounds = getGroupCompositionBounds(selectedSubtreeGroups, compositionComponents);
     if (!compositionBounds) {
       ui.notifications?.warn?.("Não foi possível calcular os limites dos elementos selecionados.");
       return false;
