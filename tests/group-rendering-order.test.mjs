@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { orderGroupSurfaces } from "../scripts/sheets/canvas-group-rendering.js";
+import { cleanupCanvasGroupGeometry, orderGroupSurfaces } from "../scripts/sheets/canvas-group-rendering.js";
 
 test("reused group surfaces are painted ancestor-first regardless of previous DOM order", () => {
   const parent = { id:"parent", parentElement:null };
@@ -65,4 +65,38 @@ test("already ordered surfaces are not re-appended during an unchanged render", 
   assert.deepEqual(orderGroupSurfaces(canvas, groups, hierarchy, surfaces), ["parent","sibling","child"]);
   assert.equal(appendCalls, 0, "a correct DOM order must not generate childList mutations");
   assert.deepEqual(children, [parent,sibling,child]);
+});
+
+
+test("group geometry cleanup disconnects the active observer and clears sheet references", () => {
+  let cleanupCalls = 0;
+  let disconnectCalls = 0;
+  const sheet = {
+    _groupGeometryObserver: { disconnect() { disconnectCalls++; } },
+    _groupGeometryCleanup() {
+      cleanupCalls++;
+      this._groupGeometryObserver?.disconnect();
+    }
+  };
+
+  cleanupCanvasGroupGeometry(sheet);
+
+  assert.equal(cleanupCalls, 1, "the registered cleanup must run exactly once");
+  assert.equal(disconnectCalls, 1, "the active observer must be disconnected");
+  assert.equal(sheet._groupGeometryCleanup, null);
+  assert.equal(sheet._groupGeometryObserver, null);
+});
+
+test("group geometry cleanup safely handles a stale observer without a cleanup callback", () => {
+  let disconnectCalls = 0;
+  const sheet = {
+    _groupGeometryObserver: { disconnect() { disconnectCalls++; } },
+    _groupGeometryCleanup: null
+  };
+
+  cleanupCanvasGroupGeometry(sheet);
+  cleanupCanvasGroupGeometry(sheet);
+
+  assert.equal(disconnectCalls, 1, "fallback cleanup must be safe and idempotent");
+  assert.equal(sheet._groupGeometryObserver, null);
 });
