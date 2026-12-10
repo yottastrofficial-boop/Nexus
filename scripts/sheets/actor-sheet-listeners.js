@@ -536,7 +536,11 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       if (action === "select-all") return sheet._selectAll(html);
       if (action === "clear-selection") return sheet._setSelection(html, []);
       if (action === "group-selection") return sheet._groupSelection(html);
-      if (action === "ungroup-selection") return sheet._ungroupSelection(html);
+      if (action === "ungroup-selection") return sheet._ungroupSelection(html, {
+        componentIds: [...(sheet._selectedIds ?? [])],
+        groupIds: [...(sheet._selectedGroupIds ?? [])],
+        groupId: sheet._selectedGroupId ?? null
+      });
       if (action === "duplicate-selection") return sheet._duplicateComponents([...sheet._selectedIds ?? []]);
       if (action === "layer-front") return sheet._changeLayer("front");
       if (action === "layer-forward") return sheet._changeLayer("forward");
