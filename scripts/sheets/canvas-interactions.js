@@ -307,8 +307,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           selectedGroupId: sheet._selectedGroupId,
           hierarchy: sheet._groupHierarchy
         });
-        sheet._selectedGroupId = selection.selectedGroupId;
-        sheet._selectedGroupIds = new Set(selection.groupIds);
+        sheet._setGroupSelection?.(selection.groupIds);
         setSelection(selection.componentIds);
       }
       const ids = [...(sheet._selectedIds ?? [])];
@@ -564,7 +563,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const groupEdge = resizeSurface ? edgeAt(resizeSurface,event) : null;
       if (resizeGroup && groupEdge) {
         sheet._selectedGroupId = resizeGroup.id;
-        sheet._selectedGroupIds = new Set([String(resizeGroup.id)]);
+        sheet._setGroupSelection?.([String(resizeGroup.id)]);
         setSelection((structuralMembersByGroupId.get(String(resizeGroup.id)) ?? []).map(element => element.dataset.id));
         if (!beginGroupResize(resizeGroup, groupEdge, p, event)) event.preventDefault();
         return;
@@ -860,8 +859,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         if (!gesture.moved && gesture.clickGroup) {
           const group = groupsById.get(String(gesture.clickGroup.id));
           if (group) {
-            sheet._selectedGroupId = group.id;
-            sheet._selectedGroupIds = new Set([String(group.id)]);
+            sheet._setGroupSelection?.([String(group.id)]);
             setSelection((structuralMembersByGroupId.get(String(group.id)) ?? []).map(element => element.dataset.id));
           }
         }
