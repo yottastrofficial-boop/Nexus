@@ -10306,10 +10306,17 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   box-sizing: border-box !important;
   border-width: 1px !important;
   border-style: solid !important;
-  border-color: transparent !important;
+  /* Internal cards keep their own visible divider. The receiving side is
+     suppressed by the contact class, so a shared edge is drawn only once. */
+  border-color: var(--nexus-component-border, var(--nexus-group-border, var(--nexus-panel-border,#52647b))) !important;
   background: var(--nexus-component-bg, transparent) !important;
   box-shadow: none !important;
 }
+.nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member.nexus-component-touching-left { border-left-color: transparent !important; }
+.nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member.nexus-component-touching-right { border-right-color: transparent !important; }
+.nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member.nexus-component-touching-top { border-top-color: transparent !important; }
+.nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member.nexus-component-touching-bottom { border-bottom-color: transparent !important; }
+.nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member[class*="contact-cut-"]::before { display: block !important; }
 .nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member[style*="--nexus-component-border"]:not(.is-group-selection-member) {
   border-color: var(--nexus-component-border) !important;
 }
