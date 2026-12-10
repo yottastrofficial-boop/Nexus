@@ -26,29 +26,21 @@ assert.match(actorSheet, /\["edit", "config", "appearance"\]\.includes\(mode\)/)
 assert.match(styles, /\.nexus-sheet\[data-mode="edit"\] \.nexus-canvas \.nexus-component\.is-selected:not\(\.is-group-member\)/);
 assert.doesNotMatch(styles, /data-mode="(?:appearance|config)"/);
 assert.match(styles, /data-mode="edit"/);
-assert.match(styles, /nexus-component-touching-right/);
-assert.match(styles, /nexus-component-touching-left/);
-assert.match(styles, /nexus-component-touching-top/);
-assert.match(styles, /nexus-component-touching-bottom/);
-assert.match(designSystemStyles, /nexus-component-touching-right/);
-assert.match(designSystemStyles, /nexus-group-touching-bottom/);
-assert.ok(
-  designSystemStyles.lastIndexOf("nexus-component-touching-right") > designSystemStyles.indexOf("nexus-component.is-selected"),
-  "Design-system selection colors must not override connected side borders."
-);
+assert.doesNotMatch(styles + designSystemStyles, /(?:touching-|contact-cut-).*border-(?:top|right|bottom|left)-color:\\s*transparent/,
+  "Neither stylesheet may hide any component or group border at a contact.");
 
 const horizontalContacts = getCanvasCornerContactClasses([
   { left: 0, top: 0, right: 100, bottom: 100 },
   { left: 100, top: 0, right: 200, bottom: 100 }
 ], 0.1);
 assert.ok(!horizontalContacts.classes[0].has("touching-right"), "the anchor keeps its right border");
-assert.ok(horizontalContacts.classes[1].has("touching-left"), "the receiving card hides its left border");
+assert.ok(!horizontalContacts.classes[1].has("touching-left"), "the receiving card keeps its left border");
 const verticalContacts = getCanvasCornerContactClasses([
   { left: 0, top: 0, right: 100, bottom: 100 },
   { left: 0, top: 100, right: 100, bottom: 200 }
 ], 0.1);
 assert.ok(!verticalContacts.classes[0].has("touching-bottom"), "the anchor keeps its bottom border");
-assert.ok(verticalContacts.classes[1].has("touching-top"), "the receiving card hides its top border");
+assert.ok(!verticalContacts.classes[1].has("touching-top"), "the receiving card keeps its top border");
 const isolatedCornerContact = getCanvasCornerContactClasses([
   { left: 0, top: 0, right: 100, bottom: 100 },
   { left: 100, top: 40, right: 200, bottom: 140 }
@@ -82,8 +74,8 @@ const partialSideContact = getCanvasCornerContactClasses([
   { left: 100, top: 0, right: 200, bottom: 100 }
 ], 0.1);
 assert.ok(!partialSideContact.classes[0].has("touching-right"));
-assert.ok(partialSideContact.classes[1].has("touching-left"),
-  "a partial anchor contact may cover the receiving card's entire side");
+assert.ok(!partialSideContact.classes[1].has("touching-left"),
+  "a partial contact must never suppress the receiving card's border");
 assert.ok(partialSideContact.classes[1].has("corner-square-tl"));
 assert.ok(partialSideContact.classes[1].has("corner-square-bl"));
 
@@ -114,7 +106,7 @@ assert.match(rendering, /if \(node\.dataset\.nexusRenderedSignature === signatur
 assert.match(media, /nexusPreviewContent === content/);
 assert.match(actorSheet, /if \(element\.textContent !== next\) element\.textContent = next/);
 
-assert.match(styles, /\.nexus-sheet\[data-mode="edit"\] \.nexus-canvas \.nexus-component\.is-group-member\s*\{[\s\S]*?border-color: transparent !important/);
+assert.ok(styles.includes('.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-member') && styles.includes("border-color: var(--nexus-component-border"), "Grouped cards must preserve their configured border color.");
 assert.match(styles, /\.nexus-component\.nexus-component-corner-square-tl/);
 assert.match(styles, /\.nexus-component\.is-group-member\.nexus-component-corner-square-tl/,
   "grouped components must retain corner overrides independently of explicit border color");
@@ -171,8 +163,8 @@ assert.match(actorSheet, /Object\.assign\(group, nextBounds\);[\s\S]*?this\._cap
 assert.match(actorSheet, /Grupo criado\. Os componentes agora pertencem a uma composição\./,
   "successful group creation must provide user feedback");
 
-assert.match(interactions, /const members = group\.componentIds \?\? \[\];\s*return members\.length >= 2 && members\.every/,
-  "ungroup availability must not be enabled by empty groups or unrelated component ownership");
+assert.match(interactions, /const members = hierarchyForUngroup\?\.descendants\?\.get\(String\(group\.id\)\) \?\? \[\];\s*return members\.length >= 2 && members\.every/ ,
+  "ungroup availability must use nested descendants without implicitly ungrouping a lone member");
 assert.match(interactions, /Defer selection changes until the pointer actually moves/,
   "a click on empty Canvas must preserve selection until a marquee drag begins");
 assert.match(interactions, /selectionModeChanged \|\| next\.length !== current\.size/,

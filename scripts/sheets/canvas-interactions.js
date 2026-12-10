@@ -313,10 +313,21 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       // that component. Only a group-surface context target or an explicit
       // group selection may route group actions to that group.
       const selectedGroupId = groupSurface ? groupId : (sheet._selectedGroupId || "");
-      const canUngroup = Boolean(selectedGroupId || (sheet._activeGroups ?? []).some(group => {
-        const members = group.componentIds ?? [];
-        return members.length >= 2 && members.every(id => sheet._selectedIds.has(id));
-      }));
+      const selectedGroupIdsForUngroup = [...(sheet._selectedGroupIds ?? [])].map(String);
+      const hierarchyForUngroup = sheet._groupHierarchy;
+      const hasExplicitGroupToUngroup = selectedGroupIdsForUngroup.some(id =>
+        (hierarchyForUngroup?.descendants?.get(id) ?? []).length > 0
+      ) || Boolean(selectedGroupId && (hierarchyForUngroup?.descendants?.get(String(selectedGroupId)) ?? []).length);
+      const hasCompleteGroupToUngroup = (sheet._activeGroups ?? []).some(group => {
+        const members = hierarchyForUngroup?.descendants?.get(String(group.id)) ?? [];
+        return members.length >= 2 && members.every(id => sheet._selectedIds.has(String(id)));
+      });
+      const canUngroup = hasExplicitGroupToUngroup || hasCompleteGroupToUngroup;
+      const ungroupSelectionAtMenuOpen = {
+        componentIds: [...(sheet._selectedIds ?? [])].map(String),
+        groupIds: selectedGroupIdsForUngroup,
+        groupId: selectedGroupId || null
+      };
       const openProperties = () => {
         sheet._mode = "edit";
         sheet._selectedGroupId = selectedGroupId || null;
@@ -339,7 +350,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         { separator: true },
         { label: "Agrupar seleção", disabled: count < 2, action: () => sheet._groupSelection($(root), { componentIds: ids, groupIds: selectedGroupIdsAtMenuOpen, groupId: selectedGroupIdAtMenuOpen }) },
         { label: "Criar vínculo", disabled: count < 2, action: () => sheet._createComponentLink(ids) },
-        { label: "Desagrupar", disabled: !canUngroup, action: () => sheet._ungroupSelection($(root)) },
+        { label: "Desagrupar", disabled: !canUngroup, action: () => sheet._ungroupSelection($(root), ungroupSelectionAtMenuOpen) },
         { separator: true },
         { label: "Duplicar", disabled: count === 0, action: () => sheet._duplicateComponents(ids) },
         { label: "Trazer para frente", disabled: count === 0, action: () => sheet._changeLayer("front") },

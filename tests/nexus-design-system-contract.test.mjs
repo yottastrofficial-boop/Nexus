@@ -99,8 +99,6 @@ assert.match(designSystem, /\.nexus-component:not\(\.is-group-member\):not\(:has
   "Theme category styling must preserve token subcanvas cards as a visual exception.");
 assert.match(legacyStyles, /\.nexus-component\.is-group-member\[style\*="--nexus-component-bg"\]/,
   "Group members must retain explicitly configured individual backgrounds.");
-assert.match(legacyStyles, /\.nexus-component\.is-group-member\.is-selected[\s\S]*?border:1px solid color-mix/,
-  "A selected group member must highlight its real border instead of relying on an external outline.");
 
 
 assert.match(designSystem, /\.nexus-component:not\(\.is-group-member\)[\s\S]*?background:var\(--nexus-component-bg,var\(--nexus-component-containers-background/,
@@ -140,8 +138,8 @@ for (const rule of groupSelectionRules) {
 }
 assert.match(groupSelectionRules.at(-1), /outline:\s*none\s*!important/,
   "The active selection style must remove the external outline and use the group's real border.");
-assert.match(groupSelectionRules.at(-1), /border-color:[\s\S]*?var\(--nexus-highlight-color/i,
-  "The real group border must remain the only selection highlight.");
+assert.match(groupSelectionRules.at(-1), /border-color:[\s\S]*?var\(--nexus-group-border/i,
+  "Group selection must preserve the configured group border color.");
 
 const groupInspectionRules = [...legacyStyles.matchAll(/[^{}]*\.nexus-component\.is-group-inspecting[^{}]*\{[^{}]*\}/g)].map(match => match[0]);
 assert.ok(groupInspectionRules.length >= 2, "Group inspection must retain its visual state in the sheet.");
@@ -179,9 +177,5 @@ assert.ok(legacyStyles.includes('.nexus-component {\n  background:var(--nexus-co
 assert.ok(legacyStyles.includes('.nexus-component {\n  opacity: var(--nexus-component-opacity, 100%);'),
   "Per-component opacity must remain independent from the consolidated surface declarations.");
 
-for (const side of ["top", "right", "bottom", "left"]) {
-  assert.ok(designSystem.includes(`.nexus-component-touching-${side},.nexus-component-contact-cut-${side}`),
-    `Design System must preserve standalone and grouped-component shared edge ${side}.`);
-  assert.ok(designSystem.includes(`.nexus-group-touching-${side},.nexus-group-contact-cut-${side}`),
-    `Design System must preserve group-surface shared edge ${side}.`);
-}
+assert.doesNotMatch(designSystem + legacyStyles, /(?:touching-|contact-cut-).*border-(?:top|right|bottom|left)-color:\\s*transparent/,
+  "Contact handling must never suppress component or group border sides.");

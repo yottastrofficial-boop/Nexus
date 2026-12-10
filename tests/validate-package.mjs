@@ -1750,11 +1750,11 @@ assert.equal(geometry40.surfaces,3,"O cálculo de cantos conectados inclui compo
 assert.equal(a40.classList.contains("nexus-component-touching-right"),false,"O componente de referência preserva sua borda externa");
 assert.equal(a40.classList.contains("nexus-component-corner-square-tr"),true,"O canto superior direito do componente de referência toca a borda vizinha e fica reto");
 assert.equal(a40.classList.contains("nexus-component-corner-square-br"),true,"O canto inferior direito do componente de referência toca a borda vizinha e fica reto");
-assert.equal(b40.classList.contains("nexus-component-touching-left"),true,"Somente o componente receptor oculta a borda compartilhada");
+assert.equal(b40.classList.contains("nexus-component-touching-left"),false,"O componente receptor preserva sua borda completa");
 assert.equal(b40.classList.contains("nexus-component-corner-square-tl"),true);
 assert.equal(b40.classList.contains("nexus-component-corner-square-bl"),true);
 assert.equal(b40.classList.contains("nexus-component-touching-right"),false,"O componente anterior permanece como referência da superfície seguinte");
-assert.equal(g40.classList.contains("nexus-group-touching-left"),true,"A superfície de grupo participa do contato com componentes vizinhos");
+assert.equal(g40.classList.contains("nexus-group-touching-left"),false,"A superfície de grupo preserva sua borda completa");
 assert.equal(g40.classList.contains("nexus-group-corner-square-tl"),true,"O canto superior esquerdo do grupo toca o componente anterior");
 assert.equal(g40.classList.contains("nexus-group-corner-square-bl"),true,"O canto inferior esquerdo do grupo toca o componente anterior");
 
@@ -1773,10 +1773,8 @@ assert.match(interactions,/Condição/);
 
 assert.match(css,/nexus-sheet:is\(\[data-mode="play"\],\[data-mode="edit"\]\)/,"Cantos devem ser recalculados em todos os modos");
 
-assert.match(css,/nexus-component\.nexus-component-touching-right\s*\{\s*border-right-color:\s*transparent/,"Contatos de lado completo devem ocultar somente a borda interna compartilhada");
-assert.match(css,/nexus-group-surface\.nexus-group-touching-left\s*\{\s*border-left-color:\s*transparent/,"Superfícies de grupo devem aplicar o mesmo tratamento de contato lateral");
-assert.match(canvasCorners,/addContactCut[\s\S]*mergeContactCuts/,"Contatos parciais devem ser representados por intervalos de borda");
-assert.match(canvasCorners,/contactGradient\(intervals, length, dimension, color\)/,"Os intervalos devem ser desenhados como segmentos, sem ocultar trechos externos");
+assert.doesNotMatch(css,/touching-(?:top|right|bottom|left)|contact-cut-(?:top|right|bottom|left)/,"O CSS não deve ocultar bordas nos contatos");
+assert.doesNotMatch(canvasCorners,/addContactCut|mergeContactCuts|contactGradient/,"A geometria não deve gerar cortes ou gradientes de borda");
 assert.ok(!sheetListeners.includes("persistInteractionEditor(control, null, { render: false, captureHistory: false })"),"Regras de apresentação não devem gravar a cada tecla e interromper a digitação");
 assert.ok(!sheetListeners.includes("capturedInteractionInputHistory"),"O histórico de edição de regras não deve ser capturado a cada tecla");
 assert.ok(sheet.includes("async _writeLayouts(layouts, active, { render = true } = {})"), "A supressão de renderização deve ser opcional para não afetar outros comandos");
