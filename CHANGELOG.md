@@ -9,6 +9,7 @@
 - Repara IDs duplicados/ausentes, pais inválidos e ciclos persistidos de forma determinística e idempotente.
 - Restringe ações estruturais contextuais ao modo de edição e protege temporizadores de interação do modo de jogo.
 - Acrescenta testes de regressão para seleção estrutural, normalização de hierarquia e geometria com visibilidade herdada.
+- A publicação estável é executada pelo workflow oficial somente após validar o pacote e confirmar o asset nexus.zip.
 
 > CI, testes automatizados e geração do pacote aprovados. A homologação manual no Foundry VTT 14.360 permanece pendente; esta publicação não deve ser interpretada como confirmação de validação funcional no Foundry real.
 
