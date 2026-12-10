@@ -23,10 +23,10 @@ export function createSheetInteractionState({ getComponents = () => [], getGroup
     return normalizeGroups(value).filter(id => (hierarchy.descendants.get(id) ?? []).length > 0);
   };
   const setGroupSelection = value => {
-    selectedGroupIds = new Set(normalizeGroups(value));
+    selectedGroupIds = new Set(normalizeSelectedGroups(value));
   };
   const snapshot = () => {
-    const validGroupIds = normalizeGroups(selectedGroupIds);
+    const validGroupIds = normalizeSelectedGroups(selectedGroupIds);
     return Object.freeze({
     selectedIds: [...selectedIds],
     selectedGroupId: validGroupIds.length === 1 ? validGroupIds[0] : null,
@@ -45,7 +45,7 @@ export function createSheetInteractionState({ getComponents = () => [], getGroup
       revision++;
     },
     get selectedGroupId() {
-      const valid = normalizeGroups(selectedGroupIds);
+      const valid = normalizeSelectedGroups(selectedGroupIds);
       return valid.length === 1 ? valid[0] : null;
     },
     set selectedGroupId(value) {
@@ -53,7 +53,7 @@ export function createSheetInteractionState({ getComponents = () => [], getGroup
       setGroupSelection(id && groupIds().has(id) ? [id] : []);
       revision++;
     },
-    get selectedGroupIds() { return new Set(normalizeGroups(selectedGroupIds)); },
+    get selectedGroupIds() { return new Set(normalizeSelectedGroups(selectedGroupIds)); },
     set selectedGroupIds(value) {
       setGroupSelection(value);
       revision++;
