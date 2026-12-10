@@ -2,6 +2,41 @@ import { buildGroupHierarchy } from "./group-hierarchy.js";
 
 const finite = value => Number.isFinite(Number(value)) ? Number(value) : null;
 
+/**
+ * Measures an element in the Canvas' own coordinate space.
+ * This uses the browser's laid-out rectangle rather than parsing inline CSS,
+ * and compensates for a scaled Canvas viewport.
+ */
+export function getCanvasRelativeBounds(element, canvas) {
+  if (!element || !canvas) return null;
+  const elementRect = element.getBoundingClientRect?.();
+  const canvasRect = canvas.getBoundingClientRect?.();
+  const canvasWidth = finite(canvas.offsetWidth) ?? finite(canvas.clientWidth);
+  const canvasHeight = finite(canvas.offsetHeight) ?? finite(canvas.clientHeight);
+  const scaleX = canvasRect?.width > 0 && canvasWidth > 0 ? canvasRect.width / canvasWidth : 1;
+  const scaleY = canvasRect?.height > 0 && canvasHeight > 0 ? canvasRect.height / canvasHeight : 1;
+  const parseCss = value => {
+    const parsed = Number.parseFloat(value);
+    return Number.isFinite(parsed) ? parsed : null;
+  };
+  const style = element.style ?? {};
+  const x = elementRect && canvasRect
+    ? (elementRect.left - canvasRect.left) / scaleX
+    : finite(element.offsetLeft) ?? parseCss(style.left);
+  const y = elementRect && canvasRect
+    ? (elementRect.top - canvasRect.top) / scaleY
+    : finite(element.offsetTop) ?? parseCss(style.top);
+  const w = elementRect?.width > 0
+    ? elementRect.width / scaleX
+    : finite(element.offsetWidth) ?? parseCss(style.width);
+  const h = elementRect?.height > 0
+    ? elementRect.height / scaleY
+    : finite(element.offsetHeight) ?? parseCss(style.height);
+  return x === null || y === null || w === null || h === null || w < 0 || h < 0
+    ? null
+    : { x, y, w, h };
+}
+
 /** Returns the smallest rectangle containing all valid rectangles. */
 export function unionGroupBounds(...rectangles) {
   const valid = rectangles.flat().filter(Boolean).map(rect => {
