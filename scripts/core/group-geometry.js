@@ -20,10 +20,11 @@ export function getCanvasRelativeBounds(element, canvas) {
     return Number.isFinite(parsed) ? parsed : null;
   };
   const style = element.style ?? {};
-  const x = elementRect && canvasRect
+  const hasCanvasRect = Boolean(elementRect && canvasRect && canvasRect.width > 0 && canvasRect.height > 0);
+  const x = hasCanvasRect
     ? (elementRect.left - canvasRect.left) / scaleX
     : finite(element.offsetLeft) ?? parseCss(style.left);
-  const y = elementRect && canvasRect
+  const y = hasCanvasRect
     ? (elementRect.top - canvasRect.top) / scaleY
     : finite(element.offsetTop) ?? parseCss(style.top);
   const w = elementRect?.width > 0
