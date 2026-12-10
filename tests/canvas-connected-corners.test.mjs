@@ -11,8 +11,8 @@ const adjacent = getCanvasCornerContactClasses([
 ]);
 assert.equal(adjacent.contacts, 1);
 assert.deepEqual([...adjacent.classes[0]].sort(), ["corner-square-br", "corner-square-tr"], "the anchor squares only the two corners that touch the receiving side");
-assert.deepEqual([...adjacent.classes[1]].sort(), ["corner-square-bl", "corner-square-tl", "touching-left"],
-  "the receiving card squares its touching corners and hides its shared border");
+assert.deepEqual([...adjacent.classes[1]].sort(), ["corner-square-bl", "corner-square-tl"],
+  "the receiving card squares only the corners that meet; both borders remain visible");
 
 const partialEdge = getCanvasCornerContactClasses([
   rect(0, 0, 100, 100),
@@ -21,7 +21,7 @@ const partialEdge = getCanvasCornerContactClasses([
 assert.equal(partialEdge.contacts, 1);
 assert.deepEqual([...partialEdge.classes[0]].filter(name => name.startsWith("corner-square")), [], "uncovered corners on the larger card must remain rounded");
 assert.deepEqual([...partialEdge.classes[1]].sort(), ["corner-square-bl", "corner-square-tl", "touching-left"],
-  "the receiving card's whole left edge is covered even though the anchor edge is only partially contacted");
+  "partial side contact adjusts corners only and keeps the complete borders");
 
 const cornerContact = getCanvasCornerContactClasses([
   rect(0, 0, 100, 100),
@@ -68,9 +68,8 @@ const partialReceiverEdge = getCanvasCornerContactClasses([
   rect(100, 0, 100, 100)
 ]);
 assert.equal(partialReceiverEdge.contacts, 1);
-assert.deepEqual(partialReceiverEdge.cuts[1].left, [[0, 40]],
-  "partial contacts expose exact intervals relative to the receiving edge");
-assert.ok(partialReceiverEdge.classes[1].has("contact-cut-left"));
+assert.deepEqual(partialReceiverEdge.cuts[1].left, [], "partial contacts must never create border cuts");
+assert.equal(partialReceiverEdge.classes[1].has("contact-cut-left"), false);
 assert.ok(partialReceiverEdge.classes[1].has("corner-square-tl"));
 assert.deepEqual([...partialReceiverEdge.classes[0]].sort(), ["corner-square-br", "corner-square-tr"],
   "the anchor corners that meet the receiving side are squared independently");
@@ -119,7 +118,7 @@ assert.equal(domResult.contacts, 1);
 assert.equal(component.classList.contains("nexus-component-touching-right"), false, "a partial contact must not hide the anchor edge");
 assert.equal(component.classList.contains("nexus-component-corner-square-tr"), false);
 assert.equal(component.classList.contains("nexus-component-corner-square-br"), false);
-assert.equal(groupSurface.classList.contains("nexus-group-touching-left"), true, "the receiving surface may hide its entire side when that side is fully covered");
+assert.equal(groupSurface.classList.contains("nexus-group-touching-left"), false, "group surfaces retain their complete border");
 assert.equal(groupSurface.classList.contains("nexus-group-corner-square-tl"), true);
 assert.equal(groupSurface.classList.contains("nexus-group-corner-square-bl"), true);
 
@@ -140,7 +139,7 @@ Object.assign(movingBBounds, rect(100, 0, 100, 100));
 assert.equal(updateCanvasConnectedCorners(movingCanvas).contacts, 1,
   "moving a component into contact must update connected corner classes");
 assert.equal(movingA.classList.contains("nexus-component-touching-right"), false);
-assert.equal(movingB.classList.contains("nexus-component-touching-left"), true);
+assert.equal(movingB.classList.contains("nexus-component-touching-left"), false);
 
 const partialAnchor = createNode(rect(0, 0, 100, 40));
 const partialReceiver = createNode(rect(100, 0, 100, 100));
@@ -175,8 +174,8 @@ const groupedCanvas = {
 const groupedResult = updateCanvasConnectedCorners(groupedCanvas);
 assert.equal(groupedResult.surfaces, 3, "all visible surfaces are counted, including internal members");
 assert.equal(groupedResult.contacts, 1, "only the group surface and external component form a contact");
-assert.equal(externalNeighbor.classList.contains("nexus-component-touching-left"), true,
-  "the external component reacts to the group surface");
+assert.equal(externalNeighbor.classList.contains("nexus-component-touching-left"), false,
+  "the external component keeps its complete border beside the group surface");
 assert.equal(internalMember.classList.contains("nexus-component-corner-square-tr"), false,
   "an internal member cannot square the outer group corner");
 assert.equal(internalMember.classList.contains("nexus-component-contact-cut-right"), false,
@@ -225,12 +224,12 @@ const hierarchyResult = updateCanvasConnectedCorners(hierarchyCanvas);
 assert.equal(hierarchyResult.surfaces, 6);
 assert.equal(hierarchyResult.contacts, 3,
   "only same-level contacts count: inner cards, root group/external card, and sibling child groups");
-assert.equal(innerRight.classList.contains("nexus-component-touching-left"), true,
-  "cards inside a group retain their shared divider");
-assert.equal(outsideCard.classList.contains("nexus-component-touching-left"), true,
-  "the external root-level card reacts to the root group");
-assert.equal(siblingChildSurface.classList.contains("nexus-group-touching-left"), true,
-  "sibling subgroups can react to one another");
+assert.equal(innerRight.classList.contains("nexus-component-touching-left"), false,
+  "cards inside a group retain both complete borders at their shared edge");
+assert.equal(outsideCard.classList.contains("nexus-component-touching-left"), false,
+  "the external root-level card retains its complete border beside the root group");
+assert.equal(siblingChildSurface.classList.contains("nexus-group-touching-left"), false,
+  "sibling subgroups retain both complete borders at their shared edge");
 assert.equal(rootSurface.classList.contains("nexus-group-corner-square-tl"), false,
   "the root group is not flattened by its own child components or nested groups");
 assert.equal(childSurface.classList.contains("nexus-group-corner-square-tl"), false,
