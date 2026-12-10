@@ -1,3 +1,14 @@
+## 1.0.0.224 — Correções de bordas e operações de grupos do Canvas
+
+- Remove a supressão de segmentos de borda nos contatos entre componentes e superfícies, mantendo as bordas próprias de ambos os elementos e evitando cortes ou reconstruções por gradiente.
+- Preserva as cores de borda configuradas para componentes e grupos durante os estados de seleção.
+- Ajusta a disponibilidade do comando Desagrupar para considerar descendentes de grupos aninhados e exigir uma composição válida ao inferir o grupo pela seleção completa.
+- Captura explicitamente a seleção usada pelo menu contextual, evitando que alterações posteriores no estado da interface mudem o alvo da operação.
+- Restaura o destaque de foco da busca da Biblioteca, preservando o comportamento visual fora do Canvas.
+- Amplia e atualiza os contratos automatizados de geometria, bordas, seleção e desagrupamento.
+
+> Distribuição candidata à validação automatizada e homologação. A aprovação da CI e a publicação do pacote não substituem a homologação manual no Foundry VTT 14.360. O checkpoint funcional permanece em 1.0.0.70 até a conclusão dos testes de agrupamento, desagrupamento, grupos aninhados, bordas e persistência.
+
 ## 1.0.0.223 — Revisão estrutural do Canvas: grupos, divisórias, bordas e temas
 
 - Preserva divisórias internas entre componentes agrupados, desenhando uma única borda por junção e mantendo os contatos parciais.

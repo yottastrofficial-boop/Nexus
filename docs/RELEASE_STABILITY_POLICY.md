@@ -1,6 +1,10 @@
+## Build em preparação — 1.0.0.224
+
+A versão 1.0.0.224 reúne a correção da continuidade das bordas do Canvas sem suprimir os lados dos componentes em contato, a preservação das cores configuradas durante a seleção, os ajustes de disponibilidade e captura de alvo do comando Desagrupar para grupos aninhados e a restauração do destaque de foco da busca da Biblioteca. A publicação depende dos workflows oficiais, da construção/verificação do ZIP, da release e da sincronização do manifesto. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente. O checkpoint funcional confirmado permanece em 1.0.0.70.
+
 ## Build em preparação — 1.0.0.223
 
-A versão em preparação 1.0.0.223 reúne ajustes de divisórias internas, prevenção de feedback do observador de bordas, resolução hierárquica das superfícies e aplicação do tema de containers a grupos e membros. Os modos de layout já eram aplicados durante a normalização do layout; esta build preserva esse fluxo e não declara uma nova implementação do motor. A publicação depende dos workflows oficiais, da construção/verificação do ZIP e da sincronização do manifesto. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente. O checkpoint funcional confirmado permanece em 1.0.0.70.
+A versão 1.0.0.223 reúne ajustes de divisórias internas, prevenção de feedback do observador de bordas, resolução hierárquica das superfícies e aplicação do tema de containers a grupos e membros. Os modos de layout já eram aplicados durante a normalização do layout; esta build preserva esse fluxo e não declara uma nova implementação do motor. A publicação depende dos workflows oficiais, da construção/verificação do ZIP e da sincronização do manifesto. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente. O checkpoint funcional confirmado permanece em 1.0.0.70.
 
 ## Estado de distribuição — 1.0.0.222 (publicada)
 
