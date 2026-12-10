@@ -1,8 +1,8 @@
 # NEXUS RPG
 
-Versão 1.0.0.226 — correção de preservação da hierarquia durante agrupamento misto.
+Versão 1.0.0.225 — manifesto estável publicado. Build da main: 1.0.0.226 — correção de agrupamento hierárquico.
 
-**Build candidata:** 1.0.0.225. Esta revisão oculta bordas internas por padrão, revela somente os componentes diretos do grupo inspecionado e preserva as superfícies independentes de subgrupos. A publicação depende da CI e do workflow oficial; a homologação no Foundry VTT 14.360 permanece pendente.
+**Build candidata:** 1.0.0.226. Esta revisão preserva a identidade dos grupos explicitamente selecionados durante seleção múltipla e evita achatar seus descendentes ao agrupar componentes e contêineres. A homologação no Foundry VTT 14.360 permanece pendente.
 
 A suíte automatizada e a geração do pacote da candidata 1.0.0.225 precisam ser aprovadas pelo workflow oficial. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente.
 
