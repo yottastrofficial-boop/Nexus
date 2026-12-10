@@ -156,3 +156,43 @@ Object.assign(movingBBounds, rect(200, 0, 100, 100));
 assert.equal(updateCanvasConnectedCorners(movingCanvas).contacts, 0,
   "moving a component away must remove stale contact classes");
 assert.equal(movingA.classList.contains("nexus-component-touching-right"), false);
+
+
+// Internal components must not affect the outer border of their own group.
+const internalMember = createNode(rect(0, 0, 100, 100), []);
+internalMember.classList.add("is-group-member");
+internalMember.dataset = { groupId: "group-a" };
+const ownGroupSurface = createNode(rect(0, 0, 100, 100));
+ownGroupSurface.dataset = { groupId: "group-a", parentGroupId: "" };
+const externalNeighbor = createNode(rect(100, 25, 100, 50));
+externalNeighbor.dataset = {};
+const groupedCanvas = {
+  dataset: {},
+  querySelectorAll: selector => selector === ".nexus-component"
+    ? [internalMember, externalNeighbor]
+    : selector === ".nexus-group-surface" ? [ownGroupSurface] : []
+};
+const groupedResult = updateCanvasConnectedCorners(groupedCanvas);
+assert.equal(groupedResult.surfaces, 3, "all visible surfaces are counted, including internal members");
+assert.equal(groupedResult.contacts, 1, "only the group surface and external component form a contact");
+assert.equal(ownGroupSurface.classList.contains("nexus-group-contact-cut-right"), true,
+  "the group surface reacts to the external component");
+assert.equal(internalMember.classList.contains("nexus-component-corner-square-tr"), false,
+  "an internal member cannot square the outer group corner");
+assert.equal(internalMember.classList.contains("nexus-component-contact-cut-right"), false,
+  "an internal member cannot cut its own group's external border");
+
+// Nested group frames are containment, not neighboring surfaces.
+const parentSurface = createNode(rect(0, 0, 200, 200));
+parentSurface.dataset = { groupId: "parent", parentGroupId: "" };
+const childSurface = createNode(rect(20, 20, 100, 100));
+childSurface.dataset = { groupId: "child", parentGroupId: "parent" };
+const nestedCanvas = {
+  dataset: {},
+  querySelectorAll: selector => selector === ".nexus-component" ? []
+    : selector === ".nexus-group-surface" ? [parentSurface, childSurface] : []
+};
+assert.equal(updateCanvasConnectedCorners(nestedCanvas).contacts, 0,
+  "a parent group must not react to its own child group's frame");
+assert.equal(parentSurface.classList.contains("nexus-group-corner-square-tl"), false);
+assert.equal(childSurface.classList.contains("nexus-group-corner-square-tl"), false);
