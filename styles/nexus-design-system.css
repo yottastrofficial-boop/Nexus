@@ -1872,7 +1872,7 @@ html.nexus-design-system .nexus-library-application .nexus-library-commandbar .n
   outline: none !important;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-commandbar .nexus-library-search-wrap:focus-within {
-  border-color: var(--nexus-component-border, var(--nexus-panel-border,#52647b)) !important;
+  border-color: var(--nexus-highlight-color, #78b7e8) !important;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 22%, transparent) !important;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-commandbar .nexus-library-search-wrap > input.nexus-library-search {
