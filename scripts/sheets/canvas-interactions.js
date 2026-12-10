@@ -643,10 +643,18 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }
       lastComponentPointerDown = mod ? { id: null, at: 0 } : { id, at: now };
       if(mod){
-        sheet._selectedGroupId = null;
-        sheet._selectedGroupIds = new Set();
+        // Preserve explicitly selected group identities while adding/removing
+        // standalone components. _groupSelection needs these IDs to reparent
+        // whole group containers instead of flattening their descendants.
         const next = new Set(sheet._selectedIds);
         next.has(id) ? next.delete(id) : next.add(id);
+        const hierarchy = sheet._groupHierarchy;
+        const retainedGroupIds = [...(sheet._selectedGroupIds ?? [])].filter(groupId => {
+          const descendants = hierarchy?.descendants?.get(String(groupId)) ?? [];
+          return descendants.length > 0 && descendants.every(componentId => next.has(String(componentId)));
+        });
+        sheet._selectedGroupIds = new Set(retainedGroupIds);
+        sheet._selectedGroupId = retainedGroupIds.length === 1 ? retainedGroupIds[0] : null;
         setSelection([...next]);
         // A modifier click is a complete selection gesture. Prevent the same
         // pointer event from reaching unrelated sheet handlers and clearing or
