@@ -45,10 +45,13 @@ export function orderGroupSurfaces(canvas, groups = [], hierarchy, surfaces = ne
 export function cleanupCanvasGroupGeometry(sheet) {
   if (!sheet) return;
   const cleanup = sheet._groupGeometryCleanup;
-  if (typeof cleanup === "function") cleanup();
-  else sheet._groupGeometryObserver?.disconnect?.();
-  sheet._groupGeometryCleanup = null;
-  sheet._groupGeometryObserver = null;
+  try {
+    if (typeof cleanup === "function") cleanup();
+    else sheet._groupGeometryObserver?.disconnect?.();
+  } finally {
+    sheet._groupGeometryCleanup = null;
+    sheet._groupGeometryObserver = null;
+  }
 }
 
 export function renderCanvasGroups(sheet, root) {
