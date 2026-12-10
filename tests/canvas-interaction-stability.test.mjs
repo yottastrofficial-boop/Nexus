@@ -150,8 +150,8 @@ assert.match(interactions, /const selectedGroupId = groupSurface \? groupId : \(
 assert.match(interactions, /selectedGroupIdsAtMenuOpen = \[\.\.\.\(sheet\._selectedGroupIds/);
 assert.match(interactions, /resolveGroupContextMenuSelection\(\{[\s\S]*?selectedGroupIds: \[\.\.\.\(sheet\._selectedGroupIds/,
   "opening a group context menu must resolve selection through the hierarchy helper and preserve an existing multi-selection");
-assert.match(interactions, /sheet\._selectedGroupIds = new Set\(selection\.groupIds\)/,
-  "the context menu must retain all explicitly selected groups returned by the selection resolver");
+assert.match(interactions, /sheet\._setGroupSelection\?\.\(selection\.groupIds\)/,
+  "the context menu must retain all explicitly selected groups through the canonical selection API");
 assert.match(interactions, /setSelection\(selection\.componentIds\)/,
   "the context menu must apply the full component selection returned by the selection resolver");
 assert.match(interactions, /componentIds: ids, groupIds: selectedGroupIdsAtMenuOpen, groupId: selectedGroupIdAtMenuOpen/,
