@@ -1,3 +1,7 @@
+## Build em preparação — 1.0.0.226
+
+A 1.0.0.226 corrige a perda da identidade dos grupos durante seleção múltipla por Ctrl/Cmd+clique, evitando que grupos selecionados sejam tratados como conjuntos de componentes avulsos ao executar agrupamento misto. CI, construção do pacote e publicação oficial são gates obrigatórios. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente. O checkpoint funcional confirmado permanece em 1.0.0.70.
+
 ## Build em preparação — 1.0.0.225
 
 A 1.0.0.225 prepara a hierarquia visual contextual de grupos aninhados: bordas internas ocultas por padrão, inspeção limitada aos componentes diretamente pertencentes ao grupo selecionado e preservação das superfícies próprias dos subgrupos. A CI, a construção do pacote e a publicação oficial são gates obrigatórios. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente, especialmente para três níveis de grupos, seleção, agrupamento/desagrupamento e persistência. O checkpoint funcional confirmado permanece em 1.0.0.70.
