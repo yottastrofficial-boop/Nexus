@@ -66,11 +66,13 @@ export function getGroupBoundsMap(groups = [], components = [], hierarchy = null
     const rectangles = [];
     for (const id of tree.directComponents.get(String(group.id)) ?? []) {
       const component = componentById.get(String(id));
-      if (!component || (visibleOnly && component.hidden)) continue;
+      const inheritedHidden = tree.componentHiddenByGroup?.get(String(id)) === true;
+      if (!component || (visibleOnly && (component.hidden === true || inheritedHidden))) continue;
       const rect = component.bounds ?? component;
       rectangles.push(rect);
     }
     for (const childId of tree.children.get(String(group.id)) ?? []) {
+      if (visibleOnly && tree.effectiveHiddenById?.get(String(childId)) === true) continue;
       const childBounds = boundsById.get(String(childId));
       if (childBounds) rectangles.push(childBounds);
     }
