@@ -1,3 +1,7 @@
+## Build em preparação — 1.0.0.228
+
+A 1.0.0.228 corrige a integridade estrutural dos grupos do Canvas: seleção múltipla, composição mista, reparentamento, reordenação, desagrupamento aninhado, cópia de raízes, visibilidade/bloqueio herdados e reparação de hierarquia persistida. Os workflows automatizados e a construção do pacote foram aprovados. A homologação funcional no Foundry VTT 14.360 permanece pendente; o checkpoint funcional confirmado permanece em 1.0.0.70.
+
 ## Build em preparação — 1.0.0.227
 
 A 1.0.0.227 corrige o menu contextual para preservar grupos e componentes avulsos já selecionados. A seleção só é substituída quando o alvo não pertence à seleção atual. Os testes automatizados cobrem a preservação da seleção, mas a homologação funcional no Foundry VTT 14.360 permanece pendente. O checkpoint funcional confirmado permanece em 1.0.0.70.
