@@ -2332,7 +2332,14 @@ export class NexusActorSheet extends NexusActorSheetBase {
         .map(id => idMap.get(String(id)))
     }));
     layout.components.push(...copies); layout.groups.push(...duplicatedGroups);
-    await this._writeLayouts(layouts, active); this._selectedIds = new Set(copies.map(c => c.id)); this._selectedGroupId = duplicatedGroups[0]?.id ?? null; this.render({ force: true });
+    const duplicatedGroupIds = new Set(duplicatedGroups.map(group => String(group.id)));
+    const duplicatedRootIds = duplicatedGroups
+      .filter(group => !duplicatedGroupIds.has(String(group.parentGroupId ?? "")))
+      .map(group => String(group.id));
+    await this._writeLayouts(layouts, active);
+    this._selectedIds = new Set(copies.map(component => component.id));
+    this._setGroupSelection(duplicatedRootIds);
+    this.render({ force: true });
   }
   async _newLayout() {
     const layouts = await this._readLayouts();
@@ -3262,10 +3269,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
       layout.groups.push(copy);
     }
 
-    const rootSource = sourceGroups.find(group => !group.parentGroupId) ?? sourceGroups[0];
-    const rootGroupId = groupIds.get(String(rootSource.id));
+    const sourceRootGroups = sourceGroups.filter(group => !group.parentGroupId || !groupIds.has(String(group.parentGroupId)));
+    const rootGroupIds = sourceRootGroups.map(group => groupIds.get(String(group.id))).filter(Boolean);
+    const rootGroupId = rootGroupIds[0];
     const hierarchy = buildGroupHierarchy(layout.groups, layout.components);
-    const selectedComponentIds = hierarchy.descendants.get(String(rootGroupId)) ?? [];
+    const selectedComponentIds = [...new Set(rootGroupIds.flatMap(id => hierarchy.descendants.get(String(id)) ?? []))];
     if (!selectedComponentIds.length) {
       // Roll back the in-memory append rather than leaving an unusable empty group.
       const addedIds = new Set(componentIds.values());
@@ -3275,7 +3283,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     await this._writeLayouts(layouts, active);
     this._selectedIds = new Set(selectedComponentIds);
-    this._selectedGroupId = rootGroupId;
+    this._setGroupSelection(rootGroupIds);
     this.render({ force: true });
     return true;
   }
