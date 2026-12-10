@@ -1,10 +1,10 @@
 # NEXUS RPG
 
-Versão 1.0.0.222 — correções de agrupamento, hierarquia e contatos simétricos do Canvas no Foundry VTT 14.360.
+Versão 1.0.0.223 — revisão estrutural de divisórias, bordas responsivas, grupos e temas do Canvas.
 
-**Versão publicada na main e no manifesto estável:** 1.0.0.222. Esta versão corrige a captura e a validação do agrupamento, preserva subgrupos e avalia os cantos conectados de ambos os componentes. A release estável e o manifesto foram publicados após a aprovação da CI. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente.
+**Build candidata:** 1.0.0.223. Esta revisão corrige divisórias internas, reatividade das bordas e aplicação de temas em grupos. A publicação depende da CI e do workflow oficial; a homologação no Foundry VTT 14.360 permanece pendente.
 
-A suíte automatizada, os testes de regressão e a geração do ZIP da versão 1.0.0.222 foram aprovados pelo workflow 48393848191. A release `v1.0.0.222`, o asset `nexus.zip` e o manifesto estável foram confirmados. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente; esta versão é destinada a teste e não representa homologação funcional.
+A suíte automatizada e a geração do pacote da candidata 1.0.0.223 precisam ser aprovadas pelo workflow oficial. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente.
 
 **Compatibilidade-alvo:** Foundry VTT 14, build 360.
 
@@ -46,7 +46,7 @@ A existência de infraestrutura não significa que todos os editores, executores
 | Requisito | Versão |
 |---|---|
 | Foundry Virtual Tabletop | V14 |
-| Versão do pacote | 1.0.0.222 |
+| Versão do pacote | 1.0.0.223 |
 | Idioma incluído | Português (Brasil) |
 
 A compatibilidade declarada em `system.json` é Foundry VTT 14, build 360. A base publicada 1.0.0.123 inclui a estrutura hierárquica da Biblioteca, menus contextuais, criação universal de recursos e previews padronizados. A candidata 1.0.0.125 acrescenta contratos de serviços e módulos. A validação visual e funcional no cliente Foundry VTT 14 build 360 continua pendente. Não presuma compatibilidade com versões anteriores ou posteriores sem validação específica.
