@@ -1,5 +1,9 @@
 ## Publicação estável — 1.0.0.226
 
+## Build em preparação — 1.0.0.227
+
+A 1.0.0.227 corrige a perda da seleção múltipla ao abrir o menu contextual sobre um grupo já selecionado. A validação automatizada e a construção do pacote são gates obrigatórios antes da publicação. O manifesto permanece na versão estável 1.0.0.226 até que o workflow oficial confirme a release e o asset `nexus.zip`. A homologação manual no Foundry VTT 14.360 continua pendente.
+
 A versão 1.0.0.226 passou pela validação automatizada e pela construção do pacote. A publicação estável deve ocorrer pelo workflow oficial, com verificação do asset `nexus.zip` e sincronização do manifesto somente após a confirmação do pacote. A homologação manual no Foundry VTT 14.360 permanece pendente.
 
 ## Build em preparação — 1.0.0.226

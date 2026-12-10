@@ -1,7 +1,7 @@
 import { findBestAlignmentMatch, getCanvasDropRect } from "../core/canvas-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
-import { getGroupsFullyContainedInSelection } from "../core/group-hierarchy.js";
+import { getGroupsFullyContainedInSelection, resolveGroupContextMenuSelection } from "../core/group-hierarchy.js";
 import { clampGroupMoveDelta, getGroupBoundsMap, getGroupCompositionBounds, normalizeGroupBounds, resolveGroupBounds, resizeGroupBounds, translateGroupBounds, translateGroupGeometry, translateGroupLayoutOrigin, unionGroupBounds } from "../core/group-geometry.js";
 import { createListenerScope } from "../core/listener-scope.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
@@ -298,12 +298,16 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           setSelection([component.dataset.id]);
         }
       } else if (groupSurface) {
-        const group = groupsById.get(groupId);
-        if (group) {
-          sheet._selectedGroupId = group.id;
-          sheet._selectedGroupIds = new Set([String(group.id)]);
-          setSelection(sheet._groupHierarchy?.descendants?.get(String(group.id)) ?? membersByGroupId.get(String(group.id))?.map(element => element.dataset.id) ?? []);
-        }
+        const selection = resolveGroupContextMenuSelection({
+          groupId,
+          selectedComponentIds: [...(sheet._selectedIds ?? [])],
+          selectedGroupIds: [...(sheet._selectedGroupIds ?? [])],
+          selectedGroupId: sheet._selectedGroupId,
+          hierarchy: sheet._groupHierarchy
+        });
+        sheet._selectedGroupId = selection.selectedGroupId;
+        sheet._selectedGroupIds = new Set(selection.groupIds);
+        setSelection(selection.componentIds);
       }
       const ids = [...(sheet._selectedIds ?? [])];
       const selectedGroupIdsAtMenuOpen = [...(sheet._selectedGroupIds ?? [])];

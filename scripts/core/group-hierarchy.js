@@ -180,6 +180,53 @@ export function getExplicitlySelectedGroups(groups = [], hierarchy, selectedComp
 }
 
 /**
+ * Resolves a group-surface context-menu target without discarding an existing
+ * multi-selection. Right-clicking an already selected group preserves the
+ * complete component/group selection; a new target replaces it.
+ */
+export function resolveGroupContextMenuSelection({
+  groupId,
+  selectedComponentIds = [],
+  selectedGroupIds = [],
+  selectedGroupId = null,
+  hierarchy
+} = {}) {
+  const targetId = String(groupId ?? "");
+  if (!targetId || !hierarchy?.groupById?.has(targetId)) {
+    return {
+      componentIds: [...new Set([...selectedComponentIds].map(String))],
+      groupIds: [...new Set([...selectedGroupIds].map(String))],
+      selectedGroupId: selectedGroupId == null ? null : String(selectedGroupId)
+    };
+  }
+
+  const currentGroupIds = new Set([...selectedGroupIds].map(String));
+  if (selectedGroupId) currentGroupIds.add(String(selectedGroupId));
+  const currentComponentIds = [...new Set([...selectedComponentIds].map(String))];
+
+  if (currentGroupIds.has(targetId)) {
+    const selectedComponents = new Set(currentComponentIds);
+    const retainedGroupIds = [...currentGroupIds].filter(id => {
+      const descendants = hierarchy.descendants?.get(id) ?? [];
+      return hierarchy.groupById.has(id)
+        && descendants.length > 0
+        && descendants.every(componentId => selectedComponents.has(String(componentId)));
+    });
+    return {
+      componentIds: currentComponentIds,
+      groupIds: retainedGroupIds,
+      selectedGroupId: selectedGroupId == null ? null : String(selectedGroupId)
+    };
+  }
+
+  return {
+    componentIds: [...(hierarchy.descendants?.get(targetId) ?? [])].map(String),
+    groupIds: [targetId],
+    selectedGroupId: targetId
+  };
+}
+
+/**
  * Removes groups that no longer contain any descendant components.
  * Groups with a single direct component or nested child groups remain valid.
  */

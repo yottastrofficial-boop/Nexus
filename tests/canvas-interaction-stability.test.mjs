@@ -148,8 +148,12 @@ assert.match(interactions, /if \(!sheet\._selectedIds\.has\(component\.dataset\.
 assert.match(interactions, /const selectedGroupId = groupSurface \? groupId : \(sheet\._selectedGroupId \|\| ""\)/,
   "a component's owner group must not be treated as selected when the context menu is opened on the component");
 assert.match(interactions, /selectedGroupIdsAtMenuOpen = \[\.\.\.\(sheet\._selectedGroupIds/);
-assert.match(interactions, /sheet\._groupHierarchy\?\.descendants\?\.get\(String\(group\.id\)\)/,
-  "opening a group context menu must include hidden descendants in the captured selection");
+assert.match(interactions, /resolveGroupContextMenuSelection\(\{[\s\S]*?selectedGroupIds: \[\.\.\.\(sheet\._selectedGroupIds/,
+  "opening a group context menu must resolve selection through the hierarchy helper and preserve an existing multi-selection");
+assert.match(interactions, /sheet\._selectedGroupIds = new Set\(selection\.groupIds\)/,
+  "the context menu must retain all explicitly selected groups returned by the selection resolver");
+assert.match(interactions, /setSelection\(selection\.componentIds\)/,
+  "the context menu must apply the full component selection returned by the selection resolver");
 assert.match(interactions, /componentIds: ids, groupIds: selectedGroupIdsAtMenuOpen, groupId: selectedGroupIdAtMenuOpen/,
   "grouping must receive the exact selection captured by the context menu");
 assert.match(actorSheet, /async _groupSelection\(html, selection = \{\}\)/,

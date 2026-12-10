@@ -1,3 +1,13 @@
+## 1.0.0.227 — Preservação da seleção múltipla no menu contextual de grupos
+
+- Corrige o menu contextual para preservar grupos explicitamente selecionados quando o clique direito ocorre sobre um deles.
+- Mantém na seleção os demais grupos completos e componentes avulsos selecionados, evitando que a operação de agrupamento receba apenas o grupo sob o ponteiro.
+- Substitui a seleção somente quando o alvo do menu contextual ainda não fazia parte da seleção atual.
+- Descarta grupos explicitamente selecionados que tenham perdido algum descendente da seleção.
+- Adiciona testes comportamentais para preservação, substituição, seleção incompleta e alvo inválido.
+
+> Correção estrutural. A CI e a geração do pacote não substituem a homologação manual no Foundry VTT 14.360. O checkpoint funcional permanece em 1.0.0.70 até a validação prática de seleção, agrupamento, desagrupamento, persistência e reconstrução de grupos aninhados.
+
 ## 1.0.0.226 — Preservação da hierarquia em agrupamento misto
 
 - Corrige a seleção múltipla por Ctrl/Cmd+clique para preservar a identidade dos grupos explicitamente selecionados ao adicionar ou remover componentes.
