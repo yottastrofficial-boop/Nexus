@@ -15,14 +15,27 @@ const getElementRect = (element, canvas) => getCanvasRelativeBounds(element, can
  */
 export function orderGroupSurfaces(canvas, groups = [], hierarchy, surfaces = new Map()) {
   const depthOf = id => hierarchy?.depthById?.get(String(id)) ?? 0;
-  const ordered = [...groups].sort((a, b) =>
-    depthOf(a.id) - depthOf(b.id)
-  );
-  for (const group of ordered) {
-    const surface = surfaces.get(String(group.id));
-    if (surface) canvas?.append?.(surface);
+  const ordered = [...groups]
+    .map((group, index) => ({ group, index }))
+    .sort((a, b) => depthOf(a.group.id) - depthOf(b.group.id) || a.index - b.index)
+    .map(entry => entry.group);
+  const entries = ordered
+    .map(group => ({ id: String(group.id), surface: surfaces.get(String(group.id)) }))
+    .filter(entry => entry.surface);
+  const desiredSurfaces = entries.map(entry => entry.surface);
+  const desiredSet = new Set(desiredSurfaces);
+  const currentSurfaces = [...(canvas?.children ?? [])]
+    .filter(surface => desiredSet.has(surface));
+  const alreadyOrdered = currentSurfaces.length === desiredSurfaces.length
+    && currentSurfaces.every((surface, index) => surface === desiredSurfaces[index])
+    && desiredSurfaces.every(surface => surface.parentElement === canvas);
+
+  // Moving an already-correct node still emits childList mutations. Avoid
+  // touching the DOM unless the active surfaces are missing or out of order.
+  if (!alreadyOrdered) {
+    for (const surface of desiredSurfaces) canvas?.append?.(surface);
   }
-  return ordered.map(group => String(group.id)).filter(id => surfaces.has(id));
+  return entries.map(entry => entry.id);
 }
 
 /**
