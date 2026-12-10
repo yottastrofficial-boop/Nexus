@@ -1,6 +1,6 @@
 # NEXUS RPG
 
-Versão 1.0.0.227 — manifesto estável publicado. Build da main: 1.0.0.227 — correção da seleção múltipla no menu contextual de grupos.
+Versão 1.0.0.227 — manifesto estável publicado. Build candidata da main: 1.0.0.228 — integridade estrutural dos grupos do Canvas.
 
 **Build candidata:** 1.0.0.227. Esta revisão preserva a seleção de vários grupos e componentes avulsos quando o menu contextual é aberto sobre um grupo já selecionado. A homologação no Foundry VTT 14.360 permanece pendente.
 
