@@ -138,8 +138,8 @@ for (const rule of groupSelectionRules) {
 }
 assert.match(groupSelectionRules.at(-1), /outline:\s*none\s*!important/,
   "The active selection style must remove the external outline and use the group's real border.");
-assert.match(groupSelectionRules.at(-1), /border-color:[\s\S]*?var\(--nexus-highlight-color/i,
-  "The real group border must remain the only selection highlight.");
+assert.match(groupSelectionRules.at(-1), /border-color:[\s\S]*?var\(--nexus-group-border/i,
+  "Group selection must preserve the configured group border color.");
 
 const groupInspectionRules = [...legacyStyles.matchAll(/[^{}]*\.nexus-component\.is-group-inspecting[^{}]*\{[^{}]*\}/g)].map(match => match[0]);
 assert.ok(groupInspectionRules.length >= 2, "Group inspection must retain its visual state in the sheet.");
