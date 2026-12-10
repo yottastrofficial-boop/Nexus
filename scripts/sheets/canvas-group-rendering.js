@@ -78,7 +78,7 @@ export function renderCanvasGroups(sheet, root) {
     surface.classList.toggle("is-locked", hierarchy.effectiveLockedById.get(String(group.id)) === true);
     surface.classList.toggle("is-static", sheet._mode !== "edit");
     surface.dataset.groupId = String(group.id);
-    surface.dataset.parentGroupId = String(group.parentGroupId ?? "");
+    surface.dataset.parentGroupId = String(hierarchy.parentById.get(String(group.id)) ?? "");
     surface.dataset.groupDepth = String(depthOf(group.id));
     if (depthOf(group.id) > 0) surface.classList.add("is-nested");
     else surface.classList.remove("is-nested");
