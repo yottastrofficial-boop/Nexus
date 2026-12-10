@@ -39,16 +39,17 @@ state.setSelection(["a"], { groupIds: ["g"] });
 assert.deepEqual(state.snapshot().selectedGroupIds, ["g"],
   "an explicit group selection must remain structural even when its visual component selection is partial");
 
+
+state.setGroupSelection(["g"]);
+state.setSelection([], { groupIds: ["g"] });
+assert.deepEqual(state.snapshot().selectedGroupIds, ["g"],
+  "the interaction state must preserve explicit group identity independently from component highlighting");
+
 state.selectedGroupIds = ["g"];
 groups.splice(0, 1);
 assert.deepEqual([...state.selectedGroupIds], [],
   "group selections from a previous layout must not leak into a layout without that group");
 assert.equal(state.selectedGroupId, null);
 
-
-state.setGroupSelection(["g"]);
-state.setSelection([], { groupIds: ["g"] });
-assert.deepEqual(state.snapshot().selectedGroupIds, ["g"],
-  "the interaction state must preserve explicit group identity independently from component highlighting");
 
 console.log("Sheet interaction state contracts passed");
