@@ -72,11 +72,11 @@ assert.doesNotMatch(styles, /\.nexus-sheet\[data-mode="edit"\] \.nexus-canvas \.
 // and context-menu actions must receive the selection captured when opened.
 const canvasInteractions = read("../scripts/sheets/canvas-interactions.js");
 const listeners = read("../scripts/sheets/actor-sheet-listeners.js");
-assert.match(canvasInteractions, /hierarchyForUngroup\\?\\.descendants\\?\\.get\\(String\\(group\\.id\\)\\)/,
+assert.ok(canvasInteractions.includes("hierarchyForUngroup?.descendants?.get(String(group.id))"), "Ungroup availability must include nested descendants");
   "Ungroup availability must include nested descendants");
-assert.match(canvasInteractions, /sheet\\._ungroupSelection\\(\\$\\(root\\), ungroupSelectionAtMenuOpen\\)/,
+assert.ok(canvasInteractions.includes("sheet._ungroupSelection($(root), ungroupSelectionAtMenuOpen)"), "Context-menu ungroup must use the captured selection");
   "Context-menu ungroup must use the captured group/component selection");
-assert.match(listeners, /action === "ungroup-selection"[\\s\\S]*?groupIds: \\[\\.\\.\\.\\(sheet\\._selectedGroupIds/,
+assert.ok(listeners.includes('action === "ungroup-selection"') && listeners.includes("groupIds: [...(sheet._selectedGroupIds"), "Toolbar ungroup must pass an explicit selection snapshot");
   "Toolbar ungroup must pass an explicit selection snapshot");
 
 console.log("NEXUS Canvas selection geometry contract: OK");
