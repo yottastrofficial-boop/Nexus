@@ -64,3 +64,8 @@ assert.match(groupRendererSource, /new ResizeObserver\(scheduleGeometryRefresh\)
   "Group frames must react to child component size changes without requiring a move gesture");
 assert.match(groupRendererSource, /scheduleGeometryRefresh\(\)/,
   "Group geometry must receive a post-render measurement pass");
+
+assert.match(actorSheet, /resolveStructuralSelection\(/,
+  "Group creation must consume canonical structural selection instead of reconstructing group selection from component highlights");
+assert.match(actorSheet, /getCanvasRelativeBounds\(element, canvasElement\)/,
+  "New group frames must use live rendered child geometry at creation time");
