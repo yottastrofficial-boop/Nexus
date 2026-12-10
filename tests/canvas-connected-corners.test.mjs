@@ -183,19 +183,19 @@ assert.equal(internalMember.classList.contains("nexus-component-contact-cut-righ
   "an internal member cannot cut its own group's external border");
 
 // Nested group frames are containment, not neighboring surfaces.
-const parentSurface = createNode(rect(0, 0, 200, 200));
-parentSurface.dataset = { groupId: "parent", parentGroupId: "" };
-const childSurface = createNode(rect(20, 20, 100, 100));
-childSurface.dataset = { groupId: "child", parentGroupId: "parent" };
+const nestedParentFrame = createNode(rect(0, 0, 200, 200));
+nestedParentFrame.dataset = { groupId: "parent", parentGroupId: "" };
+const nestedChildFrame = createNode(rect(20, 20, 100, 100));
+nestedChildFrame.dataset = { groupId: "child", parentGroupId: "parent" };
 const nestedCanvas = {
   dataset: {},
   querySelectorAll: selector => selector === ".nexus-component" ? []
-    : selector === ".nexus-group-surface" ? [parentSurface, childSurface] : []
+    : selector === ".nexus-group-surface" ? [nestedParentFrame, nestedChildFrame] : []
 };
 assert.equal(updateCanvasConnectedCorners(nestedCanvas).contacts, 0,
   "a parent group must not react to its own child group's frame");
-assert.equal(parentSurface.classList.contains("nexus-group-corner-square-tl"), false);
-assert.equal(childSurface.classList.contains("nexus-group-corner-square-tl"), false);
+assert.equal(nestedParentFrame.classList.contains("nexus-group-corner-square-tl"), false);
+assert.equal(nestedChildFrame.classList.contains("nexus-group-corner-square-tl"), false);
 
 
 // Hierarchy-aware contact calculation keeps inner dividers while isolating
