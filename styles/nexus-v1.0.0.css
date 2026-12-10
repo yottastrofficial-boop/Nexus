@@ -6286,7 +6286,7 @@ dialog:has(.nexus-layout-edit-form) input { color:var(--nexus-panel-text,#e7edf5
 .nexus-sheet[data-mode="edit"] .nexus-group-surface.is-selected {
   outline: 1px solid var(--nexus-highlight-color,#a9c9ef);
   outline-offset: 3px;
-  border-color: var(--nexus-highlight-color,#a9c9ef);
+  border-color: var(--nexus-group-border, var(--nexus-panel-border,#52647b));
 }
 .nexus-group-inspector { display:flex; flex-direction:column; gap:12px; min-width:0; }
 .nexus-group-inspector[hidden] { display:none !important; }
