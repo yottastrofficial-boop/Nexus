@@ -320,7 +320,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       ) || Boolean(selectedGroupId && (hierarchyForUngroup?.descendants?.get(String(selectedGroupId)) ?? []).length);
       const hasCompleteGroupToUngroup = (sheet._activeGroups ?? []).some(group => {
         const members = hierarchyForUngroup?.descendants?.get(String(group.id)) ?? [];
-        return members.length > 0 && members.every(id => sheet._selectedIds.has(String(id)));
+        return members.length >= 2 && members.every(id => sheet._selectedIds.has(String(id)));
       });
       const canUngroup = hasExplicitGroupToUngroup || hasCompleteGroupToUngroup;
       const ungroupSelectionAtMenuOpen = {
