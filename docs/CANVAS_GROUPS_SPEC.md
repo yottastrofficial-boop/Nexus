@@ -346,3 +346,26 @@ Esses recursos podem ser avaliados depois que o modelo básico estiver estável.
 ## 14. Critério de sucesso
 
 O editor deve permitir ao usuário começar com uma composição livre e evoluir para pilhas, grades e seções sem perder componentes, dados, identidade ou controle. Personalização não pode significar imprevisibilidade: cada opção deve ter efeito claro, reversível, persistente e coerente com o modo escolhido.
+
+
+## 15. Contratos de integridade estrutural — revisão 1.0.0.228
+
+A implementação deve manter separadas três representações que não são intercambiáveis:
+
+- **Seleção visual:** componentes atualmente destacados no Canvas.
+- **Seleção estrutural:** grupos explicitamente selecionados e componentes independentes.
+- **Membros visíveis:** elementos que participam dos limites e da apresentação visual das superfícies.
+
+A seleção estrutural é resolvida por unidades independentes. Quando um grupo e um de seus descendentes estão selecionados simultaneamente, o grupo ancestral representa a subárvore inteira para operações de movimento e reparentamento. Componentes já contidos nessa subárvore não podem ser processados novamente como elementos avulsos.
+
+O renderer deve fornecer índices distintos para membros estruturais e membros visíveis. Operações que movem uma composição incluem também membros ocultos; geometria visual exclui componentes e subgrupos ocultos por herança. A visibilidade nunca deve remover membros da estrutura persistida.
+
+Bloqueio é herdado pela hierarquia. Movimento, reparentamento e reordenação devem validar o estado efetivo do elemento e de seus ancestrais/descendentes antes de alterar a composição. Uma operação estrutural não pode contornar o bloqueio por ser iniciada pela árvore de camadas ou pelo teclado.
+
+Toda mudança de pai deve validar ciclos independentemente da posição escolhida (inside, before ou after). Operações de desagrupamento que removem simultaneamente pai e filho validam somente as relações que sobrevivem à transformação.
+
+A normalização persistida deve reparar IDs de grupo ausentes/duplicados, referências de pai inválidas e ciclos de forma determinística e idempotente. A primeira ocorrência de um ID duplicado mantém a identidade original; referências existentes continuam apontando para essa primeira ocorrência. Diagnósticos de reparação devem permanecer disponíveis para testes e futuras ferramentas de manutenção.
+
+Duplicação, colagem e inserção da Biblioteca selecionam as raízes da composição criada, não o primeiro item do array de grupos. Menus contextuais devem calcular a disponibilidade das operações a partir das unidades estruturais, e ações de edição não devem aparecer no modo de jogo.
+
+Esses contratos preservam a arquitetura de superfícies independentes e a hierarquia lógica por parentGroupId; não introduzem containers DOM reais nem coordenadas locais nesta etapa.

@@ -89,6 +89,18 @@ export function createSheetInteractionState({ getComponents = () => [], getGroup
       return snapshot();
     },
 
+    setGroupSelection(value) {
+      setGroupSelection(value);
+      revision++;
+      return snapshot();
+    },
+
+    clearGroupSelection() {
+      setGroupSelection([]);
+      revision++;
+      return snapshot();
+    },
+
     setActivePanel(key) { api.activePanelKey = key; return snapshot(); },
 
     reconcile() {

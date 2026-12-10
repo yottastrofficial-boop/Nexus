@@ -21,6 +21,11 @@ assert.equal(state.snapshot().inspectorTargetId, null);
 state.clear();assert.equal(state.snapshot().activePanelKey,null);
 components.push({id:"a"},{id:"b"});
 
+state.setGroupSelection(["g"]);
+assert.deepEqual(state.snapshot().selectedGroupIds, ["g"], "explicit group selection API preserves structural identity");
+state.clearGroupSelection();
+assert.deepEqual(state.snapshot().selectedGroupIds, [], "explicit group selection clearing is independent of component selection");
+
 state.selectedGroupIds = ["g"];
 assert.deepEqual(state.snapshot().selectedGroupIds, ["g"]);
 assert.equal(state.snapshot().selectedGroupId, "g");

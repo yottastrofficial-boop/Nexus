@@ -137,10 +137,10 @@ assert.doesNotMatch(actorSelection, /groups\.find\(group => \{ const ids = hiera
 
 assert.ok(interactions.includes("const retainedGroupIds = [...(sheet._selectedGroupIds ?? [])].filter(groupId => {")
   && interactions.includes("descendants.every(componentId => next.has(String(componentId)))")
-  && interactions.includes("sheet._selectedGroupIds = new Set(retainedGroupIds)"),
+  && interactions.includes("sheet._setGroupSelection?.(retainedGroupIds)"),
   "component modifier selection must preserve complete explicitly selected groups and discard only groups made incomplete by toggling a descendant");
-assert.match(interactions, /sheet\._selectedGroupId = nextGroupIds\.size === 1[\s\S]*?sheet\._selectedGroupIds = nextGroupIds/,
-  "additive group selection must not clear the multi-group set when the singular selection is null");
+assert.match(interactions, /sheet\._setGroupSelection\?\.\(\[\.\.\.nextGroupIds\]\)/,
+  "additive group selection must use the explicit plural-selection API instead of the singular setter");
 assert.match(interactions, /setSelection\(\[\.\.\.next\]\);[\s\S]*?event\.preventDefault\(\);\s*event\.stopPropagation\(\);/,
   "modifier selection must finish as one isolated Canvas gesture before other handlers run");
 assert.match(interactions, /if \(!sheet\._selectedIds\.has\(component\.dataset\.id\)\) \{[\s\S]*?setSelection\(\[component\.dataset\.id\]\);\s*\}/,
@@ -150,8 +150,8 @@ assert.match(interactions, /const selectedGroupId = groupSurface \? groupId : \(
 assert.match(interactions, /selectedGroupIdsAtMenuOpen = \[\.\.\.\(sheet\._selectedGroupIds/);
 assert.match(interactions, /resolveGroupContextMenuSelection\(\{[\s\S]*?selectedGroupIds: \[\.\.\.\(sheet\._selectedGroupIds/,
   "opening a group context menu must resolve selection through the hierarchy helper and preserve an existing multi-selection");
-assert.match(interactions, /sheet\._selectedGroupIds = new Set\(selection\.groupIds\)/,
-  "the context menu must retain all explicitly selected groups returned by the selection resolver");
+assert.match(interactions, /sheet\._setGroupSelection\?\.\(selection\.groupIds\)/,
+  "the context menu must retain all explicitly selected groups through the canonical selection API");
 assert.match(interactions, /setSelection\(selection\.componentIds\)/,
   "the context menu must apply the full component selection returned by the selection resolver");
 assert.match(interactions, /componentIds: ids, groupIds: selectedGroupIdsAtMenuOpen, groupId: selectedGroupIdAtMenuOpen/,

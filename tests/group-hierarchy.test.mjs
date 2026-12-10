@@ -9,7 +9,9 @@ import {
   getGroupsFullyContainedInSelection,
   pruneEmptyGroups,
   getGroupTreeSnapshot,
-  validateGroupParent
+  validateGroupParent,
+  resolveStructuralSelection,
+  normalizeGroupHierarchyData
 } from "../scripts/core/group-hierarchy.js";
 
 const groups = [
@@ -89,6 +91,52 @@ assert.equal(
 );
 assert.equal(validateGroupParent(cyclicGroups, "b", "missing"), false);
 assert.equal(validateGroupParent(cyclicGroups, "b", "b"), false);
+
+const structuralGroups = [
+  { id: "outer", componentIds: ["a"] },
+  { id: "inner", parentGroupId: "outer", componentIds: ["b"] },
+  { id: "other", componentIds: ["c"] }
+];
+const structuralComponents = [{ id: "a" }, { id: "b" }, { id: "c" }, { id: "loose" }];
+assert.deepEqual(
+  resolveStructuralSelection(structuralGroups, structuralComponents, ["a", "b", "c", "loose"], ["outer", "inner", "other"]),
+  {
+    groupIds: ["outer", "other"],
+    componentIds: ["loose"],
+    ids: ["outer", "other", "loose"],
+    coveredComponentIds: ["a", "b", "c"]
+  },
+  "a selected parent absorbs selected descendants, while standalone components remain independent"
+);
+assert.deepEqual(
+  resolveStructuralSelection(structuralGroups, structuralComponents, ["b", "loose"], ["inner"]),
+  {
+    groupIds: ["inner"],
+    componentIds: ["loose"],
+    ids: ["inner", "loose"],
+    coveredComponentIds: ["b"]
+  },
+  "a selected child remains an independent structural unit when its parent is not selected"
+);
+
+const repairedPersisted = normalizeGroupHierarchyData([
+  { id: "duplicate", parentGroupId: "cycle-b", componentIds: ["a"] },
+  { id: "duplicate", parentGroupId: "missing", componentIds: ["b"] },
+  { id: "cycle-b", parentGroupId: "duplicate", componentIds: ["c"] }
+], [{ id: "a" }, { id: "b" }, { id: "c" }]);
+assert.deepEqual(repairedPersisted.groups.map(group => group.id), ["duplicate", "duplicate~2", "cycle-b"]);
+assert.equal(repairedPersisted.groups[1].parentGroupId, "",
+  "invalid persisted parents must be repaired instead of remaining corrupt");
+assert.equal(repairedPersisted.groups[0].parentGroupId, "",
+  "persisted cycles must be repaired in the source group data");
+assert.ok(repairedPersisted.diagnostics.some(item => item.type === "duplicate-id"));
+assert.ok(repairedPersisted.diagnostics.some(item => item.type === "invalid-parent"));
+assert.ok(repairedPersisted.diagnostics.some(item => item.type === "cycle-repaired"));
+assert.deepEqual(
+  normalizeGroupHierarchyData(repairedPersisted.groups, [{ id: "a" }, { id: "b" }, { id: "c" }]).groups,
+  repairedPersisted.groups,
+  "hierarchy repair must be idempotent"
+);
 
 const snapshotGroups = [
   { id: "snapshot-root", name: "Composição", parentGroupId: "", componentIds: ["snapshot-component"], kind: "container", customMetadata: { keep: true } },

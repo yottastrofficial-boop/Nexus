@@ -150,3 +150,17 @@ test("group movement keeps the entire expanded frame inside the Canvas", () => {
     {x:-100,y:200}
   );
 });
+
+test("visible parent bounds exclude descendants hidden by inherited group state", () => {
+  const groups = [
+    { id: "visible-parent", componentIds: ["visible-card"] },
+    { id: "hidden-child", parentGroupId: "visible-parent", hidden: true, componentIds: ["hidden-card"] }
+  ];
+  const components = [
+    { id: "visible-card", x: 10, y: 10, w: 100, h: 50 },
+    { id: "hidden-card", x: 400, y: 400, w: 100, h: 50 }
+  ];
+  const visibleBounds = getGroupBoundsMap(groups, components, null, { visibleOnly: true });
+  assert.deepEqual(visibleBounds.get("visible-parent"), { x: 10, y: 10, w: 100, h: 50 });
+  assert.equal(visibleBounds.has("hidden-child"), false);
+});
