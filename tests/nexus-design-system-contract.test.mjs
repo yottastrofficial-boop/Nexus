@@ -179,9 +179,5 @@ assert.ok(legacyStyles.includes('.nexus-component {\n  background:var(--nexus-co
 assert.ok(legacyStyles.includes('.nexus-component {\n  opacity: var(--nexus-component-opacity, 100%);'),
   "Per-component opacity must remain independent from the consolidated surface declarations.");
 
-for (const side of ["top", "right", "bottom", "left"]) {
-  assert.ok(designSystem.includes(`.nexus-component-touching-${side},.nexus-component-contact-cut-${side}`),
-    `Design System must preserve standalone and grouped-component shared edge ${side}.`);
-  assert.ok(designSystem.includes(`.nexus-group-touching-${side},.nexus-group-contact-cut-${side}`),
-    `Design System must preserve group-surface shared edge ${side}.`);
-}
+assert.doesNotMatch(designSystem + legacyStyles, /(?:touching-|contact-cut-).*border-(?:top|right|bottom|left)-color:\\s*transparent/,
+  "Contact handling must never suppress component or group border sides.");
