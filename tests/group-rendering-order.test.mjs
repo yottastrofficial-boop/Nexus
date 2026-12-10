@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { cleanupCanvasGroupGeometry, orderGroupSurfaces } from "../scripts/sheets/canvas-group-rendering.js";
+import { orderGroupSurfaces } from "../scripts/sheets/canvas-group-rendering.js";
+import { cleanupCanvasGroupGeometry } from "../scripts/sheets/canvas-group-rendering.js";
 
 test("reused group surfaces are painted ancestor-first regardless of previous DOM order", () => {
   const parent = { id:"parent", parentElement:null };
