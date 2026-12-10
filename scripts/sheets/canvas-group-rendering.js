@@ -9,6 +9,23 @@ const readDimension = (value, fallback = 0) => {
 const getElementRect = (element, canvas) => getCanvasRelativeBounds(element, canvas);
 
 /**
+ * Reorders reused surfaces on every render. DOM insertion history is not a
+ * reliable hierarchy: a newly created parent may otherwise paint over older
+ * child surfaces when their z-index values are equal.
+ */
+export function orderGroupSurfaces(canvas, groups = [], hierarchy, surfaces = new Map()) {
+  const depthOf = id => hierarchy?.depthById?.get(String(id)) ?? 0;
+  const ordered = [...groups].sort((a, b) =>
+    depthOf(a.id) - depthOf(b.id) || String(a.id).localeCompare(String(b.id))
+  );
+  for (const group of ordered) {
+    const surface = surfaces.get(String(group.id));
+    if (surface) canvas?.append?.(surface);
+  }
+  return ordered.map(group => String(group.id)).filter(id => surfaces.has(id));
+}
+
+/**
  * Draws independent group surfaces. Components remain direct Canvas children:
  * nested groups therefore never reparent, resize, or consume layout spacing.
  */
@@ -105,12 +122,10 @@ export function renderCanvasGroups(sheet, root) {
       if (!title) { title = document.createElement("span"); heading.append(title); }
       if (title.textContent !== headingText) title.textContent = headingText;
     } else heading?.remove();
-    // Re-append even reused surfaces. Existing DOM order can otherwise place a
-    // newly created parent after its older children; with equal z-index the
-    // parent's opaque background then paints over every nested frame.
-    canvas.append(surface);
     surfaces.set(String(group.id), surface);
   }
+  // Enforce ancestor-before-descendant paint order even for reused DOM nodes.
+  orderGroupSurfaces(canvas, groups, hierarchy, surfaces);
   for (const [id, surface] of existingSurfaces) if (!surfaces.has(id)) surface.remove();
   sheet._groupSurfaces = surfaces;
 
