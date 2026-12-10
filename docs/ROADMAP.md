@@ -1,3 +1,10 @@
+## 1.0.0.227 — Preservação da seleção múltipla no menu contextual de grupos
+
+- O menu contextual mantém grupos completos e componentes avulsos quando aberto sobre um grupo já selecionado.
+- Um alvo fora da seleção substitui a seleção anterior; grupos incompletos são descartados.
+- Testes comportamentais cobrem preservação, substituição e alvos inválidos.
+- A homologação no Foundry VTT 14.360 permanece pendente.
+
 ## 1.0.0.226 — Preservação da hierarquia em agrupamento misto
 
 - Preserva IDs de grupos explicitamente selecionados durante seleção múltipla de componentes.
