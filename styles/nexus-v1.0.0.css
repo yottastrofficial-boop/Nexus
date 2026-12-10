@@ -10264,3 +10264,20 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 .nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member[style*="--nexus-component-border"]:not(.is-group-selection-member) {
   border-color: var(--nexus-component-border) !important;
 }
+
+
+/* NEXUS Canvas — bordas internas contextuais em grupos aninhados.
+   As superfícies dos grupos permanecem visíveis; as bordas dos cards internos
+   só aparecem durante a inspeção do grupo ou quando o próprio card é selecionado. */
+.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-member,
+.nexus-sheet[data-mode="play"] .nexus-canvas .nexus-component.is-group-member {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-member.is-group-related,
+.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-member.is-group-selection-member {
+  border-color: var(--nexus-component-border, var(--nexus-group-border, var(--nexus-panel-border,#52647b))) !important;
+}
+.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-member.is-selected {
+  border-color: color-mix(in srgb, var(--nexus-highlight-color,#78b7e8) 42%, var(--nexus-component-border, var(--nexus-group-border,#52647b))) !important;
+}
