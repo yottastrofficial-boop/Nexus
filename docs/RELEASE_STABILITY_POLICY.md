@@ -1,6 +1,6 @@
 ## Build em preparação — 1.0.0.224
 
-A versão 1.0.0.224 reúne a correção da continuidade das bordas do Canvas sem suprimir os lados dos componentes em contato, a preservação das cores configuradas durante a seleção, os ajustes de disponibilidade e captura de alvo do comando Desagrupar para grupos aninhados e a restauração do destaque de foco da busca da Biblioteca. A publicação depende dos workflows oficiais, da construção/verificação do ZIP, da release e da sincronização do manifesto. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente. O checkpoint funcional confirmado permanece em 1.0.0.70.
+A versão 1.0.0.224 reúne a correção da continuidade das bordas do Canvas sem suprimir os lados dos componentes em contato, a preservação das cores configuradas durante a seleção, os ajustes de disponibilidade e captura de alvo do comando Desagrupar para grupos aninhados e a restauração do destaque de foco da busca da Biblioteca. A publicação depende dos workflows oficiais, da construção/verificação do ZIP, da release e da sincronização do manifesto; o acionamento estável exige o marcador `[release]` no commit integrado à `main`. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente. O checkpoint funcional confirmado permanece em 1.0.0.70.
 
 ## Build em preparação — 1.0.0.223
 
