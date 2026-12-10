@@ -37,3 +37,32 @@ test("surface ordering remains safe when a hierarchy entry has no rendered surfa
   );
   assert.deepEqual(children, [parent]);
 });
+
+
+test("already ordered surfaces are not re-appended during an unchanged render", () => {
+  const parent = { id:"parent", parentElement:null };
+  const child = { id:"child", parentElement:null };
+  const sibling = { id:"sibling", parentElement:null };
+  const children = [parent, sibling, child];
+  let appendCalls = 0;
+  const canvas = {
+    children,
+    append(element) {
+      appendCalls++;
+      const previous = children.indexOf(element);
+      if (previous >= 0) children.splice(previous, 1);
+      children.push(element);
+      element.parentElement = this;
+    }
+  };
+  parent.parentElement = canvas;
+  sibling.parentElement = canvas;
+  child.parentElement = canvas;
+  const groups = [child, parent, sibling];
+  const hierarchy = { depthById:new Map([["parent",0],["child",1],["sibling",0]]) };
+  const surfaces = new Map([["parent",parent],["child",child],["sibling",sibling]]);
+
+  assert.deepEqual(orderGroupSurfaces(canvas, groups, hierarchy, surfaces), ["parent","sibling","child"]);
+  assert.equal(appendCalls, 0, "a correct DOM order must not generate childList mutations");
+  assert.deepEqual(children, [parent,sibling,child]);
+});
