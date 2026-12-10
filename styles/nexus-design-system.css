@@ -1976,7 +1976,7 @@ html.nexus-design-system :is(.nexus-panel-window) .nexus-settings-section :is(in
 html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.is-selected,
 html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.is-selection-highlight,
 html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-group-surface.is-selected {
-  border-color: var(--nexus-component-highlights-border, var(--nexus-highlight-color, #78b7e8)) !important;
+  border-color: var(--nexus-component-border, var(--nexus-group-border, var(--nexus-panel-border,#52647b))) !important;
 }
 
 /* NEXUS 1.0.0.184 — estabilização das abas e dos painéis do Canvas. */
