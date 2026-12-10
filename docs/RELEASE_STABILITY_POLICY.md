@@ -1,3 +1,7 @@
+## Build em preparação — 1.0.0.226
+
+A correção preserva a identidade dos grupos explicitamente selecionados durante seleção múltipla e mantém os contêineres originais ao criar um grupo pai. A publicação depende de CI, construção do pacote e verificação do asset. A homologação manual no Foundry VTT 14.360 permanece pendente; checkpoint funcional confirmado: 1.0.0.70.
+
 ## Build em preparação — 1.0.0.225
 
 A versão 1.0.0.225 prepara a hierarquia visual contextual dos grupos aninhados: bordas internas de componentes ficam ocultas por padrão, a inspeção de um componente revela apenas os membros diretos de seu grupo, e superfícies de subgrupos preservam suas próprias bordas e fundos. A CI e a construção do pacote são gates obrigatórios antes da publicação. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente, especialmente para três níveis de grupos aninhados, seleção contextual, agrupamento/desagrupamento e persistência. O checkpoint funcional confirmado permanece em 1.0.0.70.
