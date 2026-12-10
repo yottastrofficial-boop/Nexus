@@ -227,9 +227,9 @@ assert.equal(hierarchyResult.contacts, 3,
   "only same-level contacts count: inner cards, root group/external card, and sibling child groups");
 assert.equal(innerRight.classList.contains("nexus-component-touching-left"), true,
   "cards inside a group retain their shared divider");
-assert.equal(rootSurface.classList.contains("nexus-group-touching-right"), true,
-  "the root group reacts to an external root-level card");
-assert.equal(childSurface.classList.contains("nexus-group-touching-right"), true,
+assert.equal(outsideCard.classList.contains("nexus-component-touching-left"), true,
+  "the external root-level card reacts to the root group");
+assert.equal(siblingChildSurface.classList.contains("nexus-group-touching-left"), true,
   "sibling subgroups can react to one another");
 assert.equal(rootSurface.classList.contains("nexus-group-corner-square-tl"), false,
   "the root group is not flattened by its own child components or nested groups");
