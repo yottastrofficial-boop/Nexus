@@ -3267,14 +3267,15 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this.render({ force: true });
     return true;
   }
-  async _ungroupSelection(html) {
-    const ids = new Set(this._selectedIds ?? []), layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
-    if (!layout) return;
+  async _ungroupSelection(html, selection = {}) {
+    const ids = new Set([...(selection.componentIds ?? this._selectedIds ?? [])].map(String));
+    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
+    if (!layout) return false;
     const hierarchy = buildGroupHierarchy(layout.groups ?? [], layout.components ?? []);
     const explicitlySelectedGroupIds = new Set([
-      ...(this._selectedGroupIds ?? []),
-      ...(this._selectedGroupId ? [this._selectedGroupId] : [])
-    ]);
+      ...(selection.groupIds ?? this._selectedGroupIds ?? []),
+      ...(selection.groupId ?? this._selectedGroupId ? [selection.groupId ?? this._selectedGroupId] : [])
+    ].map(String));
     const selectedGroups = getGroupsSelectedForUngroup(
       layout.groups ?? [],
       layout.components ?? [],
