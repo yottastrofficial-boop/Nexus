@@ -1,8 +1,8 @@
-## Build em preparação — 1.0.0.228
+## Publicação estável — 1.0.0.228
 
-A 1.0.0.228 consolida correções estruturais dos grupos do Canvas. Os gates de CI, regressões automatizadas e construção do pacote foram aprovados. A publicação estável depende da execução do workflow oficial, que deve publicar o ZIP e sincronizar o manifesto somente depois de confirmar o asset. A homologação manual no Foundry VTT 14.360 permanece pendente; o checkpoint funcional confirmado continua sendo 1.0.0.70.
+A 1.0.0.228 consolida correções estruturais dos grupos do Canvas. Os gates de CI, regressões automatizadas e construção do pacote foram aprovados. O workflow oficial publicou o ZIP, confirmou o asset e sincronizou o manifesto estável após a validação do pacote. A homologação manual no Foundry VTT 14.360 permanece pendente; o checkpoint funcional confirmado continua sendo 1.0.0.70.
 
-## Publicação estável — 1.0.0.227
+## Publicação estável anterior — 1.0.0.227
 
 ## Build em preparação — 1.0.0.227
 
