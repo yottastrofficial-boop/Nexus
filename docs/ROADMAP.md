@@ -1,3 +1,13 @@
+## 1.0.0.223 — Revisão estrutural do Canvas
+
+- Preserva divisórias internas entre cards agrupados e evita bordas duplicadas nas junções.
+- Evita feedback do observador de estilo durante o cálculo das bordas responsivas.
+- Usa relações hierárquicas normalizadas na renderização das superfícies.
+- Estende o tema de containers às superfícies de grupos e aos componentes internos, preservando personalizações individuais.
+- Mantém os modos de layout internos integrados ao processo de normalização e atualiza os testes de regressão.
+- **Distribuição:** candidata; aguarda CI, pacote, release e sincronização do manifesto.
+- **Homologação:** testar no Foundry VTT 14.360 antes de promover estabilidade funcional.
+
 ## 1.0.0.222 — Agrupamento e contatos simétricos do Canvas
 
 - Corrige a captura contextual da seleção e inclui descendentes dos grupos.
