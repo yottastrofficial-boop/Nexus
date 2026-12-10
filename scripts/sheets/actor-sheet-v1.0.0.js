@@ -3511,6 +3511,16 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const targetParentId = targetGroup
       ? (placement === "inside" ? String(targetGroup.id) : hierarchy.parentById.get(String(targetGroup.id)) ?? "")
       : (hierarchy.componentOwner.get(String(targetComponent.id)) ?? "");
+    const sourceLocked = sourceGroup
+      ? hierarchy.effectiveLockedById.get(String(sourceGroup.id)) === true
+      : sourceComponent.locked === true || hierarchy.componentLockedByGroup.get(String(sourceComponent.id)) === true;
+    const destinationLocked = targetParentId
+      ? hierarchy.effectiveLockedById.get(String(targetParentId)) === true
+      : false;
+    if (sourceLocked || destinationLocked) {
+      ui.notifications?.warn?.("Não é possível reordenar um elemento bloqueado ou movê-lo para um grupo bloqueado.");
+      return false;
+    }
     const clearFrameChain = groupId => {
       let cursor = String(groupId ?? ""), seen = new Set();
       while (cursor && !seen.has(cursor)) {
@@ -3581,6 +3591,19 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const movingGroups = structuralSelection.groupIds.map(id => hierarchy.groupById.get(id)).filter(Boolean);
     const movingComponents = structuralSelection.componentIds;
     if (!movingGroups.length && !movingComponents.length) return false;
+    const componentById = new Map((layout.components ?? []).map(component => [String(component.id), component]));
+    const movingLocked = movingGroups.some(group => {
+      if (hierarchy.effectiveLockedById.get(String(group.id)) === true) return true;
+      return (hierarchy.descendants.get(String(group.id)) ?? []).some(componentId =>
+        hierarchy.componentLockedByGroup.get(String(componentId)) === true || componentById.get(String(componentId))?.locked === true
+      );
+    }) || movingComponents.some(componentId =>
+      hierarchy.componentLockedByGroup.get(String(componentId)) === true || componentById.get(String(componentId))?.locked === true
+    );
+    if (movingLocked || (destinationId && hierarchy.effectiveLockedById.get(destinationId) === true)) {
+      ui.notifications?.warn?.("Não é possível mover elementos bloqueados ou movê-los para dentro de um grupo bloqueado.");
+      return false;
+    }
     if (movingGroups.some(group => !validateGroupParent(layout.groups, group.id, destinationId))) {
       ui.notifications?.warn?.("Esse destino criaria um ciclo na hierarquia.");
       return false;
