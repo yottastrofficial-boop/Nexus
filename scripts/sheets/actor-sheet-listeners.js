@@ -674,21 +674,20 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const refreshDestinations = () => {
         const current = destination.value;
         const groups = sheet._currentLayout?.groups ?? [];
-        const selectedGroupId = sheet._selectedGroupId;
         const hierarchy = sheet._groupHierarchy;
+        const selectedStructure = resolveStructuralSelection(
+          groups,
+          sheet._currentLayout?.components ?? [],
+          [...(sheet._selectedIds ?? [])],
+          [...(sheet._selectedGroupIds ?? [])]
+        );
         const excluded = new Set();
-        for (const id of sheet._selectedIds ?? []) {
-          const groupId = hierarchy?.componentOwner?.get(String(id));
-          if (groupId) excluded.add(groupId);
-        }
-        if (selectedGroupId) {
-          excluded.add(selectedGroupId);
-          for (const id of hierarchy?.descendants?.get(String(selectedGroupId)) ?? []) {
-            const nested = hierarchy?.componentOwner?.get(String(id));
-            if (nested) excluded.add(nested);
-          }
-          let changed = true;
-          while (changed) { changed = false; for (const group of groups) if (excluded.has(String(group.parentGroupId)) && !excluded.has(String(group.id))) { excluded.add(String(group.id)); changed = true; } }
+        const pending = [...selectedStructure.groupIds];
+        while (pending.length) {
+          const id = pending.pop();
+          if (excluded.has(id)) continue;
+          excluded.add(id);
+          pending.push(...(hierarchy?.children?.get(String(id)) ?? []));
         }
         destination.replaceChildren(new Option("Canvas (raiz)", ""));
         const byParent = new Map();
