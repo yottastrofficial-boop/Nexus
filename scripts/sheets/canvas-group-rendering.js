@@ -42,7 +42,19 @@ export function orderGroupSurfaces(canvas, groups = [], hierarchy, surfaces = ne
  * Draws independent group surfaces. Components remain direct Canvas children:
  * nested groups therefore never reparent, resize, or consume layout spacing.
  */
+export function cleanupCanvasGroupGeometry(sheet) {
+  if (!sheet) return;
+  const cleanup = sheet._groupGeometryCleanup;
+  if (typeof cleanup === "function") cleanup();
+  else sheet._groupGeometryObserver?.disconnect?.();
+  sheet._groupGeometryCleanup = null;
+  sheet._groupGeometryObserver = null;
+}
+
 export function renderCanvasGroups(sheet, root) {
+  // Always retire the previous observer before replacing its DOM references.
+  // This also covers sheet teardown and renders where the Canvas disappeared.
+  cleanupCanvasGroupGeometry(sheet);
   const canvas = root?.querySelector?.(".nexus-canvas");
   if (!canvas) return { rendered: 0, groups: [] };
   // Layouts antigos podem conter wrappers reais. Normalize-os para o modelo
@@ -145,7 +157,6 @@ export function renderCanvasGroups(sheet, root) {
   // Recalculate frames whenever a component's actual rendered dimensions
   // change. This covers content updates, font loading and initial layout
   // finalization without requiring a manual move/resize gesture.
-  sheet._groupGeometryCleanup?.();
   const refreshGeometry = () => {
     const measured = components.map(element => ({
       id: element.dataset.id,
@@ -176,20 +187,22 @@ export function renderCanvasGroups(sheet, root) {
       refreshGeometry();
     });
   };
-  const geometryObserver = typeof ResizeObserver === "function"
+  const geometryObserver = groups.length && components.length && typeof ResizeObserver === "function"
     ? new ResizeObserver(scheduleGeometryRefresh)
     : null;
   for (const component of components) geometryObserver?.observe(component);
   sheet._groupGeometryObserver = geometryObserver;
-  sheet._groupGeometryCleanup = () => {
+  const cleanupGeometry = () => {
     geometryObserver?.disconnect();
     if (geometryFrame && typeof cancelAnimationFrame === "function") cancelAnimationFrame(geometryFrame);
     geometryFrame = 0;
     if (sheet._groupGeometryObserver === geometryObserver) sheet._groupGeometryObserver = null;
+    if (sheet._groupGeometryCleanup === cleanupGeometry) sheet._groupGeometryCleanup = null;
   };
+  sheet._groupGeometryCleanup = cleanupGeometry;
   // The extra frame catches dimensions finalized immediately after the sheet
   // render, while keeping persistence out of the observer lifecycle.
-  scheduleGeometryRefresh();
+  if (geometryObserver) scheduleGeometryRefresh();
 
   updateCanvasConnectedCorners(canvas);
   observeCanvasConnectedCorners(canvas);
