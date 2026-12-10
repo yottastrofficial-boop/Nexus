@@ -1,3 +1,12 @@
+## 1.0.0.224 — Correções de bordas e grupos do Canvas
+
+- Mantém as bordas próprias de ambos os componentes em contatos, sem ocultação de lados ou gradientes de reconstrução.
+- Preserva cores configuradas de componentes e grupos nos estados de seleção.
+- Corrige a disponibilidade e o alvo do comando Desagrupar em grupos aninhados, usando uma captura explícita da seleção.
+- Restaura o destaque de foco da busca da Biblioteca.
+- **Distribuição:** candidata; depende da CI, construção do pacote, release e sincronização do manifesto.
+- **Homologação:** testar no Foundry VTT 14.360, incluindo agrupamento misto, grupos aninhados, desagrupamento, movimentação, redimensionamento e persistência.
+
 ## 1.0.0.223 — Revisão estrutural do Canvas
 
 - Preserva divisórias internas entre cards agrupados e evita bordas duplicadas nas junções.
