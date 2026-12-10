@@ -1,17 +1,12 @@
 import { updateCanvasConnectedCorners, observeCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { buildGroupHierarchy } from "../core/group-hierarchy.js";
-import { getGroupBoundsMap } from "../core/group-geometry.js";
+import { getCanvasRelativeBounds, getGroupBoundsMap } from "../core/group-geometry.js";
 
 const readDimension = (value, fallback = 0) => {
   const parsed = Number.parseFloat(value);
   return Number.isFinite(parsed) ? parsed : fallback;
 };
-const getElementRect = element => ({
-  x: readDimension(element.style.left),
-  y: readDimension(element.style.top),
-  w: readDimension(element.style.width, element.offsetWidth),
-  h: readDimension(element.style.height, element.offsetHeight)
-});
+const getElementRect = (element, canvas) => getCanvasRelativeBounds(element, canvas);
 
 /**
  * Draws independent group surfaces. Components remain direct Canvas children:
@@ -57,7 +52,7 @@ export function renderCanvasGroups(sheet, root) {
   const depthOf = id => hierarchy.depthById.get(String(id)) ?? 0;
   const maxDepth = groups.reduce((max, group) => Math.max(max, depthOf(group.id)), 0);
   const ordered = [...groups].sort((a, b) => depthOf(a.id) - depthOf(b.id));
-  const geometryComponents = components.map(element => ({ id:element.dataset.id, ...getElementRect(element), hidden:element.hidden }));
+  const geometryComponents = components.map(element => ({ id:element.dataset.id, ...getElementRect(element, canvas), hidden:element.hidden }));
   const boundsById = getGroupBoundsMap(groups, geometryComponents, hierarchy, { visibleOnly:true });
   const surfaces = new Map();
   const structuralMembersByGroupId = new Map(groups.map(group => [
@@ -115,6 +110,56 @@ export function renderCanvasGroups(sheet, root) {
   }
   for (const [id, surface] of existingSurfaces) if (!surfaces.has(id)) surface.remove();
   sheet._groupSurfaces = surfaces;
+
+  // Recalculate frames whenever a component's actual rendered dimensions
+  // change. This covers content updates, font loading and initial layout
+  // finalization without requiring a manual move/resize gesture.
+  sheet._groupGeometryCleanup?.();
+  const refreshGeometry = () => {
+    const measured = components.map(element => ({
+      id: element.dataset.id,
+      ...getElementRect(element, canvas),
+      hidden: element.hidden
+    }));
+    const nextBounds = getGroupBoundsMap(groups, measured, hierarchy, { visibleOnly: true });
+    for (const group of groups) {
+      const bounds = nextBounds.get(String(group.id));
+      if (!bounds) continue;
+      Object.assign(group, bounds);
+      const surface = surfaces.get(String(group.id));
+      if (surface) Object.assign(surface.style, {
+        left: `${bounds.x}px`,
+        top: `${bounds.y}px`,
+        width: `${bounds.w}px`,
+        height: `${bounds.h}px`
+      });
+    }
+    updateCanvasConnectedCorners(canvas);
+  };
+
+  let geometryFrame = 0;
+  const scheduleGeometryRefresh = () => {
+    if (geometryFrame || typeof requestAnimationFrame !== "function") return;
+    geometryFrame = requestAnimationFrame(() => {
+      geometryFrame = 0;
+      refreshGeometry();
+    });
+  };
+  const geometryObserver = typeof ResizeObserver === "function"
+    ? new ResizeObserver(scheduleGeometryRefresh)
+    : null;
+  for (const component of components) geometryObserver?.observe(component);
+  sheet._groupGeometryObserver = geometryObserver;
+  sheet._groupGeometryCleanup = () => {
+    geometryObserver?.disconnect();
+    if (geometryFrame && typeof cancelAnimationFrame === "function") cancelAnimationFrame(geometryFrame);
+    geometryFrame = 0;
+    if (sheet._groupGeometryObserver === geometryObserver) sheet._groupGeometryObserver = null;
+  };
+  // The extra frame catches dimensions finalized immediately after the sheet
+  // render, while keeping persistence out of the observer lifecycle.
+  scheduleGeometryRefresh();
+
   updateCanvasConnectedCorners(canvas);
   observeCanvasConnectedCorners(canvas);
   return { rendered: surfaces.size, groups, hierarchy, membersByGroupId, structuralMembersByGroupId, surfaces };
