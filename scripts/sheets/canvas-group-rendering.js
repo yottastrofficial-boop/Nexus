@@ -46,7 +46,7 @@ export function cleanupCanvasGroupGeometry(sheet) {
   if (!sheet) return;
   const cleanup = sheet._groupGeometryCleanup;
   try {
-    if (typeof cleanup === "function") cleanup();
+    if (typeof cleanup === "function") cleanup.call(sheet);
     else sheet._groupGeometryObserver?.disconnect?.();
   } finally {
     sheet._groupGeometryCleanup = null;
