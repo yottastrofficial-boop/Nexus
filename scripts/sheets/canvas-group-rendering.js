@@ -105,7 +105,10 @@ export function renderCanvasGroups(sheet, root) {
       if (!title) { title = document.createElement("span"); heading.append(title); }
       if (title.textContent !== headingText) title.textContent = headingText;
     } else heading?.remove();
-    if (surface.parentElement !== canvas) canvas.append(surface);
+    // Re-append even reused surfaces. Existing DOM order can otherwise place a
+    // newly created parent after its older children; with equal z-index the
+    // parent's opaque background then paints over every nested frame.
+    canvas.append(surface);
     surfaces.set(String(group.id), surface);
   }
   for (const [id, surface] of existingSurfaces) if (!surfaces.has(id)) surface.remove();
