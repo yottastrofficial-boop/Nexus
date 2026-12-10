@@ -1872,7 +1872,7 @@ html.nexus-design-system .nexus-library-application .nexus-library-commandbar .n
   outline: none !important;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-commandbar .nexus-library-search-wrap:focus-within {
-  border-color: var(--nexus-highlight-color, #78b7e8) !important;
+  border-color: var(--nexus-component-border, var(--nexus-panel-border,#52647b)) !important;
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 22%, transparent) !important;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-commandbar .nexus-library-search-wrap > input.nexus-library-search {
@@ -2152,11 +2152,11 @@ html.nexus-design-system .nexus-panel-window .nexus-interaction-empty-state {
 
 /* Standalone cards use the same visible selection edge as grouped members. */
 html.nexus-design-system .nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-selected:not(.is-group-member) {
-  border-color: var(--nexus-highlight-color, #78b7e8) !important;
+  border-color: var(--nexus-component-border, var(--nexus-panel-border,#52647b)) !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 42%, transparent) !important;
 }
 /* In edit mode the group surface owns its shared frame; member borders stay suppressed. */
-.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-member[class*="contact-cut-"]::before { display: none !important; }
+.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-member[class*="contact-cut-"]::before {/* contact edge suppression removed: both component borders remain visible */}
 
 
 /* Group members keep visible borders and inherit their configured component/group color. */
