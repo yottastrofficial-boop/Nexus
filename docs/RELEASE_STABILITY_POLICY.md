@@ -1,3 +1,7 @@
+## Publicação estável — 1.0.0.226
+
+A versão 1.0.0.226 passou pela validação automatizada e pela construção do pacote. A publicação estável deve ocorrer pelo workflow oficial, com verificação do asset `nexus.zip` e sincronização do manifesto somente após a confirmação do pacote. A homologação manual no Foundry VTT 14.360 permanece pendente.
+
 ## Build em preparação — 1.0.0.226
 
 A correção preserva a identidade dos grupos explicitamente selecionados durante seleção múltipla e mantém os contêineres originais ao criar um grupo pai. A publicação depende de CI, construção do pacote e verificação do asset. A homologação manual no Foundry VTT 14.360 permanece pendente; checkpoint funcional confirmado: 1.0.0.70.
