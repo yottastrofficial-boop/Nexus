@@ -9,7 +9,8 @@ import {
   getGroupsFullyContainedInSelection,
   pruneEmptyGroups,
   getGroupTreeSnapshot,
-  validateGroupParent
+  validateGroupParent,
+  resolveStructuralSelection
 } from "../scripts/core/group-hierarchy.js";
 
 const groups = [
@@ -89,6 +90,33 @@ assert.equal(
 );
 assert.equal(validateGroupParent(cyclicGroups, "b", "missing"), false);
 assert.equal(validateGroupParent(cyclicGroups, "b", "b"), false);
+
+const structuralGroups = [
+  { id: "outer", componentIds: ["a"] },
+  { id: "inner", parentGroupId: "outer", componentIds: ["b"] },
+  { id: "other", componentIds: ["c"] }
+];
+const structuralComponents = [{ id: "a" }, { id: "b" }, { id: "c" }, { id: "loose" }];
+assert.deepEqual(
+  resolveStructuralSelection(structuralGroups, structuralComponents, ["a", "b", "c", "loose"], ["outer", "inner", "other"]),
+  {
+    groupIds: ["outer", "other"],
+    componentIds: ["loose"],
+    ids: ["outer", "other", "loose"],
+    coveredComponentIds: ["a", "b", "c"]
+  },
+  "a selected parent absorbs selected descendants, while standalone components remain independent"
+);
+assert.deepEqual(
+  resolveStructuralSelection(structuralGroups, structuralComponents, ["b", "loose"], ["inner"]),
+  {
+    groupIds: ["inner"],
+    componentIds: ["loose"],
+    ids: ["inner", "loose"],
+    coveredComponentIds: ["b"]
+  },
+  "a selected child remains an independent structural unit when its parent is not selected"
+);
 
 const snapshotGroups = [
   { id: "snapshot-root", name: "Composição", parentGroupId: "", componentIds: ["snapshot-component"], kind: "container", customMetadata: { keep: true } },
