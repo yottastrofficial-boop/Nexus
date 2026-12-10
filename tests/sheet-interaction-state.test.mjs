@@ -22,6 +22,7 @@ state.clear();assert.equal(state.snapshot().activePanelKey,null);
 components.push({id:"a"},{id:"b"});
 
 state.setGroupSelection(["g"]);
+assert.deepEqual(state.snapshot().selectedGroupIds, ["g"], "a group with descendant content remains selectable");
 assert.deepEqual(state.snapshot().selectedGroupIds, ["g"], "explicit group selection API preserves structural identity");
 state.clearGroupSelection();
 assert.deepEqual(state.snapshot().selectedGroupIds, [], "explicit group selection clearing is independent of component selection");
