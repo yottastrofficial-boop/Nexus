@@ -1,3 +1,7 @@
+## Build em preparação — 1.0.0.227
+
+A 1.0.0.227 corrige o menu contextual para preservar grupos e componentes avulsos já selecionados. A seleção só é substituída quando o alvo não pertence à seleção atual. Os testes automatizados cobrem a preservação da seleção, mas a homologação funcional no Foundry VTT 14.360 permanece pendente. O checkpoint funcional confirmado permanece em 1.0.0.70.
+
 ## Build em preparação — 1.0.0.226
 
 A 1.0.0.226 corrige a perda da identidade dos grupos durante seleção múltipla por Ctrl/Cmd+clique, evitando que grupos selecionados sejam tratados como conjuntos de componentes avulsos ao executar agrupamento misto. CI, construção do pacote e publicação oficial são gates obrigatórios. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente. O checkpoint funcional confirmado permanece em 1.0.0.70.
