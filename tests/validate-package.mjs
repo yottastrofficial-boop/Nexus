@@ -1775,8 +1775,6 @@ assert.match(css,/nexus-sheet:is\(\[data-mode="play"\],\[data-mode="edit"\]\)/,"
 
 assert.doesNotMatch(css,/touching-(?:top|right|bottom|left)|contact-cut-(?:top|right|bottom|left)/,"O CSS não deve ocultar bordas nos contatos");
 assert.doesNotMatch(canvasCorners,/addContactCut|mergeContactCuts|contactGradient/,"A geometria não deve gerar cortes ou gradientes de borda");
-assert.match(css,/nexus-component\.nexus-component-touching-right\s*\{\s*border-right-color:\s*transparent/,"Contatos de lado completo devem ocultar somente a borda interna compartilhada");
-assert.match(css,/nexus-group-surface\.nexus-group-touching-left\s*\{\s*border-left-color:\s*transparent/,"Superfícies de grupo devem aplicar o mesmo tratamento de contato lateral");
 assert.ok(!sheetListeners.includes("persistInteractionEditor(control, null, { render: false, captureHistory: false })"),"Regras de apresentação não devem gravar a cada tecla e interromper a digitação");
 assert.ok(!sheetListeners.includes("capturedInteractionInputHistory"),"O histórico de edição de regras não deve ser capturado a cada tecla");
 assert.ok(sheet.includes("async _writeLayouts(layouts, active, { render = true } = {})"), "A supressão de renderização deve ser opcional para não afetar outros comandos");
