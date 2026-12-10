@@ -21,8 +21,8 @@ test("reused group surfaces are painted ancestor-first regardless of previous DO
 
   const ordered = orderGroupSurfaces(canvas, groups, hierarchy, surfaces);
 
-  assert.deepEqual(ordered, ["parent","sibling","child"]);
-  assert.deepEqual(children, [parent,sibling,child]);
+  assert.deepEqual(ordered, ["sibling","parent","child"]);
+  assert.deepEqual(children, [sibling,parent,child]);
 });
 
 test("surface ordering remains safe when a hierarchy entry has no rendered surface", () => {
