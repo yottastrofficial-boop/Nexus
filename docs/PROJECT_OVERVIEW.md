@@ -1,3 +1,7 @@
+## Build em preparação — 1.0.0.225
+
+A 1.0.0.225 prepara a hierarquia visual contextual de grupos aninhados: bordas internas ocultas por padrão, inspeção limitada aos componentes diretamente pertencentes ao grupo selecionado e preservação das superfícies próprias dos subgrupos. A CI, a construção do pacote e a publicação oficial são gates obrigatórios. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente, especialmente para três níveis de grupos, seleção, agrupamento/desagrupamento e persistência. O checkpoint funcional confirmado permanece em 1.0.0.70.
+
 ## Build em preparação — 1.0.0.224
 
 A 1.0.0.224 reúne correções de continuidade das bordas do Canvas sem ocultar os lados dos componentes em contato, preservação das cores configuradas durante a seleção e ajustes de disponibilidade e captura do alvo do comando Desagrupar para grupos aninhados. Também restaura o destaque de foco da busca da Biblioteca. A publicação depende da CI, da construção/verificação do pacote e do workflow oficial. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente; o checkpoint funcional confirmado continua em 1.0.0.70.
