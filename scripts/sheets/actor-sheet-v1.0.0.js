@@ -19,7 +19,7 @@ import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
-import { buildGroupHierarchy, getExplicitlySelectedGroups, getGroupDescendantComponentIds, getGroupInspectionComponentIds, getGroupsFullyContainedInSelection, getGroupsSelectedForUngroup, pruneEmptyGroups, validateGroupParent, resolveStructuralSelection, normalizeGroupHierarchyData } from "../core/group-hierarchy.js";
+import { buildGroupHierarchy, getGroupDescendantComponentIds, getGroupInspectionComponentIds, getGroupsFullyContainedInSelection, getGroupsSelectedForUngroup, pruneEmptyGroups, validateGroupParent, resolveStructuralSelection, normalizeGroupHierarchyData } from "../core/group-hierarchy.js";
 import { getGroupBoundsMap, getGroupCompositionBounds, getGroupCopyOffset, normalizeGroupBounds, translateGroupBounds, translateGroupGeometry } from "../core/group-geometry.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
@@ -2638,24 +2638,17 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const componentById = new Map((layout.components ?? []).map(component => [String(component.id), component]));
     const validSelectedIds = new Set([...selectedIds].filter(id => componentById.has(id)));
     const hierarchy = buildGroupHierarchy(layout.groups, layout.components ?? []);
-    const selectedGroups = getExplicitlySelectedGroups(
+    const structuralSelection = resolveStructuralSelection(
       layout.groups,
-      hierarchy,
-      validSelectedIds,
-      explicitlySelectedGroupIds
-    ).filter(group => {
-      let parentId = hierarchy.parentById.get(String(group.id)) ?? "";
-      while (parentId) {
-        const parent = hierarchy.groupById.get(parentId);
-        const parentIds = hierarchy.descendants.get(parentId) ?? [];
-        if (parent && explicitlySelectedGroupIds.has(parentId) && parentIds.length && parentIds.every(id => validSelectedIds.has(String(id)))) return false;
-        parentId = hierarchy.parentById.get(parentId) ?? "";
-      }
-      return true;
-    });
-
-    const coveredComponents = new Set(selectedGroups.flatMap(group => hierarchy.descendants.get(String(group.id)) ?? []));
-    const directIds = [...validSelectedIds].filter(id => !coveredComponents.has(id));
+      layout.components ?? [],
+      [...validSelectedIds],
+      [...explicitlySelectedGroupIds]
+    );
+    const selectedGroups = structuralSelection.groupIds
+      .map(id => hierarchy.groupById.get(String(id)))
+      .filter(Boolean);
+    const coveredComponents = new Set(structuralSelection.coveredComponentIds);
+    const directIds = structuralSelection.componentIds;
     // Explicitly selected groups are valid children even when the selection
     // contains no standalone components outside those groups.
     const childCount = selectedGroups.length + directIds.length;
@@ -2669,7 +2662,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
       ...directIds.map(id => hierarchy.componentOwner.get(String(id)) ?? "")
     ];
     const commonParent = parentCandidates.length && parentCandidates.every(id => id === parentCandidates[0]) ? parentCandidates[0] : "";
-    const compositionComponents = [...validSelectedIds].map(id => componentById.get(id)).filter(Boolean);
+    const compositionIds = new Set([...coveredComponents, ...directIds]);
+    const compositionComponents = [...compositionIds].map(id => componentById.get(id)).filter(Boolean);
     const compositionBounds = getGroupCompositionBounds(selectedGroups, compositionComponents);
     if (!compositionBounds) {
       ui.notifications?.warn?.("Não foi possível calcular os limites dos elementos selecionados.");
@@ -3723,7 +3717,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const selectedGroupIds = new Set([...requestedGroupIds].filter(id => {
       const group = groupsById.get(id);
       const descendants = hierarchy.descendants.get(id) ?? [];
-      return Boolean(group && descendants.length && descendants.every(componentId => this._selectedIds.has(componentId)));
+      // Explicit group identity is structural selection; it must not vanish
+      // merely because a visual component selection is temporarily partial.
+      return Boolean(group && descendants.length);
     }));
     this._selectedGroupId = selectedGroupIds.size === 1 ? [...selectedGroupIds][0] : null;
     this._selectedGroupIds = selectedGroupIds;
@@ -4359,6 +4355,7 @@ if (!hasPath) propertyValueInput.value = "";
     this._nexusRefreshGeneration = (this._nexusRefreshGeneration ?? 0) + 1;
     this._nexusRefreshScheduled = false;
     this._nexusCanvasEditorGeneration = (this._nexusCanvasEditorGeneration ?? 0) + 1;
+    this._groupGeometryCleanup?.(); this._groupGeometryCleanup = null;
     this._nexusKeyCleanup?.(); this._nexusKeyCleanup = null;
     this._nexusPlayCleanup?.(); this._nexusPlayCleanup = null;
     this._nexusViewportCleanup?.(); this._nexusViewportCleanup = null;
