@@ -1,3 +1,10 @@
+## 1.0.0.226 — Preservação da hierarquia em agrupamento misto
+
+- Preserva IDs de grupos explicitamente selecionados durante seleção múltipla de componentes.
+- Mantém grupos como contêineres ao agrupar seleção mista, sem achatar seus descendentes.
+- Teste automatizado cobre retenção e descarte contextual da seleção explícita.
+- **Homologação:** validar seleção, agrupamento/desagrupamento misto e persistência no Foundry VTT 14.360.
+
 ## 1.0.0.225 — Hierarquia visual contextual de grupos aninhados
 
 - Oculta as bordas internas dos componentes membros por padrão, mantendo visíveis as superfícies externas dos grupos.
