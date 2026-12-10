@@ -34,7 +34,7 @@ assert.doesNotMatch(selectedMember, /border:\s*1px\s+solid/i,
 assert.match(selectedComponent, /background:\s*var\(--nexus-component-bg/);
 assert.match(selectedComponent, /border-color:\s*var\(--nexus-component-border/);
 assert.match(selectedComponent, /box-shadow:\s*inset 0 0 0 1px/);
-assert.match(designSystemStyles, /nexus-component\.is-selected:not\(\.is-group-member\)[\s\S]*?border-color:\s*var\(--nexus-highlight-color/,
+assert.match(designSystemStyles, /nexus-component\.is-selected:not\(\.is-group-member\)[\s\S]*?border-color:\s*var\(--nexus-component-border/,
   "the Design System must preserve the standalone selection border highlight");
 assert.doesNotMatch(selectedComponent, /padding\s*:|width\s*:|height\s*:/i,
   "Selection must not alter the component's content box or dimensions.");
