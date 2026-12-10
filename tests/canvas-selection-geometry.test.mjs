@@ -25,9 +25,9 @@ const selectedComponent = lastRule(".nexus-sheet[data-mode=\"edit\"] .nexus-canv
 assert.match(groupMemberBase, /box-sizing:\s*border-box\s*!important/);
 assert.match(groupMemberBase, /border-width:\s*1px\s*!important/);
 assert.match(groupMemberBase, /border-style:\s*solid\s*!important/);
-assert.match(groupMemberBase, /border-color:\s*transparent\s*!important/);
+assert.match(groupMemberBase, /border-color:\s*var\(--nexus-component-border,\s*var\(--nexus-group-border/);
 assert.match(selectedMember, /border-color:\s*color-mix/);
-assert.match(groupSelectedMember, /border-color:\s*transparent\s*!important/);
+assert.doesNotMatch(groupSelectedMember, /border-color:\s*transparent/);
 assert.match(relatedMember, /border-color:\s*color-mix/);
 assert.doesNotMatch(selectedMember, /border:\s*1px\s+solid/i,
   "Selection must not introduce a new border box.");
@@ -42,14 +42,14 @@ assert.doesNotMatch(selectedComponent, /padding\s*:|width\s*:|height\s*:/i,
 assert.match(actorSheet, /el\.classList\.toggle\("is-group-selection-member", memberSelected\)/);
 assert.match(groupRenderer, /"is-group-selection-member"/);
 assert.match(styles, /\.nexus-sheet:is\(\[data-mode="play"\],\[data-mode="edit"\]\) \.nexus-canvas \.nexus-component\.is-group-member\s*\{[\s\S]*?border-color:\s*var\(--nexus-component-border,\s*var\(--nexus-group-border/);
-assert.match(styles, /nexus-component-contact-cut-left::before[\s\S]*?background:\s*var\(--nexus-contact-cut-left\)/);
-assert.match(styles, /nexus-group-contact-cut-bottom::before[\s\S]*?background:\s*var\(--nexus-contact-cut-bottom\)/);
-assert.match(designSystemStyles, /html\.nexus-design-system \.nexus-sheet \.nexus-canvas \.nexus-component\.nexus-component-contact-cut-left\s*\{\s*border-left-color:\s*transparent/,
-  "Design System must preserve partial contact cuts on selected components");
+assert.doesNotMatch(styles, /(?:touching-(?:top|right|bottom|left)|contact-cut-(?:top|right|bottom|left))[^{}]*\{[^{}]*border-(?:top|right|bottom|left)-color:\s*transparent/,
+  "Canvas contacts must never hide any component or group border side");
+assert.doesNotMatch(designSystemStyles, /(?:touching-(?:top|right|bottom|left)|contact-cut-(?:top|right|bottom|left))[^{}]*\{[^{}]*border-(?:top|right|bottom|left)-color:\s*transparent/,
+  "Design System must preserve all contact borders");
 assert.match(styles, /\.nexus-component\.is-group-member\[style\*="--nexus-component-border"\]:not\(\.is-group-selection-member\)/,
   "explicit component border customization remains an exception in both modes");
-assert.match(designSystemStyles, /html\.nexus-design-system \.nexus-sheet:is\(\[data-mode="play"\],\[data-mode="edit"\]\)[\s\S]*?border-color:\s*transparent/,
-  "Design System preserves the same shared group border model in both modes");
+assert.match(designSystemStyles, /\.nexus-component\.is-group-member\s*\{\s*border-color:\s*var\(--nexus-component-border,\s*var\(--nexus-group-border/,
+  "Design System preserves configured group-member border colors");
 assert.doesNotMatch(styles, /\.nexus-component\.is-group-member\.nexus-component-touching-(?:top|right|bottom|left)\s*\{/,
   "A partial edge contact must not square both corners of that side.");
 
