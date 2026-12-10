@@ -163,8 +163,8 @@ assert.match(actorSheet, /Object\.assign\(group, nextBounds\);[\s\S]*?this\._cap
 assert.match(actorSheet, /Grupo criado\. Os componentes agora pertencem a uma composição\./,
   "successful group creation must provide user feedback");
 
-assert.match(interactions, /const members = group\.componentIds \?\? \[\];\s*return members\.length >= 2 && members\.every/,
-  "ungroup availability must not be enabled by empty groups or unrelated component ownership");
+assert.match(interactions, /const members = hierarchyForUngroup\?\.descendants\?\.get\(String\(group\.id\)\) \?\? \[\];\s*return members\.length >= 2 && members\.every/ ,
+  "ungroup availability must use nested descendants without implicitly ungrouping a lone member");
 assert.match(interactions, /Defer selection changes until the pointer actually moves/,
   "a click on empty Canvas must preserve selection until a marquee drag begins");
 assert.match(interactions, /selectionModeChanged \|\| next\.length !== current\.size/,
