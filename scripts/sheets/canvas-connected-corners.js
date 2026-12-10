@@ -186,11 +186,42 @@ export function updateCanvasConnectedCorners(canvas, tolerance = 2.5) {
       && item.rect.width > 0
       && item.rect.height > 0);
 
-  const rectangles = visible.map(item => item.rect);
-  const candidatePairs = [...iterateCanvasContactPairs(rectangles, tolerance)];
+  // Group members are internal content, not external surfaces. Their edges
+  // must never participate in the shared-border calculation for their group.
+  const participants = visible.filter(item =>
+    !item.component || !item.node.classList.contains("is-group-member")
+  );
+
+  // Parent/child group frames overlap by design. Treating them as neighbors
+  // would incorrectly flatten the outer frame using its own nested contents.
+  const groupParentById = new Map(groups.map(group => [
+    String(group.dataset?.groupId ?? ""),
+    String(group.dataset?.parentGroupId ?? "")
+  ]));
+  const isAncestorPair = (a, b) => {
+    if (!a || !b || a === b) return false;
+    const contains = (ancestor, descendant) => {
+      const visited = new Set();
+      let parent = groupParentById.get(descendant) ?? "";
+      while (parent && !visited.has(parent)) {
+        if (parent === ancestor) return true;
+        visited.add(parent);
+        parent = groupParentById.get(parent) ?? "";
+      }
+      return false;
+    };
+    return contains(a, b) || contains(b, a);
+  };
+
+  const rectangles = participants.map(item => item.rect);
+  const candidatePairs = [...iterateCanvasContactPairs(rectangles, tolerance)].filter(([i, j]) => {
+    const a = participants[i], b = participants[j];
+    return !( !a.component && !b.component &&
+      isAncestorPair(String(a.node.dataset?.groupId ?? ""), String(b.node.dataset?.groupId ?? "")) );
+  });
   const result = getCanvasCornerContactClasses(rectangles, tolerance, candidatePairs);
 
-  visible.forEach((item, index) => {
+  participants.forEach((item, index) => {
     for (const className of result.classes[index]) {
       item.node.classList.add(item.prefix + className);
     }
