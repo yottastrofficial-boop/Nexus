@@ -36,6 +36,22 @@ test("Canvas-relative bounds fall back to layout offsets when DOM rectangles are
   );
 });
 
+test("Canvas-relative bounds use layout offsets while the Canvas is not yet visible", () => {
+  assert.deepEqual(
+    getCanvasRelativeBounds(
+      {
+        offsetLeft: 30, offsetTop: 45, offsetWidth: 140, offsetHeight: 70,
+        getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 })
+      },
+      {
+        offsetWidth: 800, offsetHeight: 600,
+        getBoundingClientRect: () => ({ left: 0, top: 0, width: 0, height: 0 })
+      }
+    ),
+    { x: 30, y: 45, w: 140, h: 70 }
+  );
+});
+
 test("manual frame expands around content without changing component geometry", () => {
   const content = { x: 100, y: 80, w: 120, h: 60 };
   const manual = { x: 80, y: 60, w: 180, h: 110 };
