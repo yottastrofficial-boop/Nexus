@@ -1,6 +1,10 @@
-## Build em preparação — 1.0.0.223
+## Build em preparação — 1.0.0.224
 
-A 1.0.0.223 reúne correções de divisórias internas dos grupos, reatividade do observador de bordas, normalização das relações pai/filho na renderização e aplicação do tema de containers às superfícies de grupos e membros. Os modos de organização já são aplicados durante a normalização dos layouts; esta revisão preserva esse fluxo. A publicação depende da CI e do workflow oficial. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente.
+A 1.0.0.224 reúne correções de continuidade das bordas do Canvas sem ocultar os lados dos componentes em contato, preservação das cores configuradas durante a seleção e ajustes de disponibilidade e captura do alvo do comando Desagrupar para grupos aninhados. Também restaura o destaque de foco da busca da Biblioteca. A publicação depende da CI, da construção/verificação do pacote e do workflow oficial. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente; o checkpoint funcional confirmado continua em 1.0.0.70.
+
+## Versão em preparação — 1.0.0.223
+
+A 1.0.0.223 reúne correções de divisórias internas dos grupos, reatividade do observador de bordas, normalização das relações pai/filho na renderização e aplicação do tema de containers às superfícies de grupos e membros. Os modos de organização já são aplicados durante a normalização dos layouts; esta revisão preserva esse fluxo. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente.
 
 ## Versão publicada — 1.0.0.222
 
