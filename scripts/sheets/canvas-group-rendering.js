@@ -16,7 +16,7 @@ const getElementRect = (element, canvas) => getCanvasRelativeBounds(element, can
 export function orderGroupSurfaces(canvas, groups = [], hierarchy, surfaces = new Map()) {
   const depthOf = id => hierarchy?.depthById?.get(String(id)) ?? 0;
   const ordered = [...groups].sort((a, b) =>
-    depthOf(a.id) - depthOf(b.id) || String(a.id).localeCompare(String(b.id))
+    depthOf(a.id) - depthOf(b.id)
   );
   for (const group of ordered) {
     const surface = surfaces.get(String(group.id));
