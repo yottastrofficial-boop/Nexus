@@ -253,20 +253,20 @@ export function getGroupsFullyContainedInSelection(groups = [], components = [],
  * descendants happen to be selected as individual components.
  */
 export function getExplicitlySelectedGroups(groups = [], hierarchy, selectedComponentIds = [], selectedGroupIds = []) {
-  const selectedComponents = new Set([...selectedComponentIds].map(String));
+  // A group is a structural selection in its own right. Its identity must not
+  // depend on the visual component selection being perfectly synchronized.
   const selectedGroups = new Set([...selectedGroupIds].map(String));
   return (groups ?? []).filter(group => {
     const id = String(group?.id ?? "");
-    const descendants = hierarchy?.descendants?.get(id) ?? [];
-    return id !== "" && selectedGroups.has(id) && descendants.length > 0
-      && descendants.every(componentId => selectedComponents.has(String(componentId)));
+    return id !== "" && selectedGroups.has(id)
+      && (hierarchy?.descendants?.get(id) ?? []).length > 0;
   });
 }
 
 /**
  * Resolves a group-surface context-menu target without discarding an existing
  * multi-selection. Right-clicking an already selected group preserves the
- * complete component/group selection; a new target replaces it.
+ * explicit structural selection; a new target replaces it.
  */
 export function resolveGroupContextMenuSelection({
   groupId,
@@ -289,12 +289,9 @@ export function resolveGroupContextMenuSelection({
   const currentComponentIds = [...new Set([...selectedComponentIds].map(String))];
 
   if (currentGroupIds.has(targetId)) {
-    const selectedComponents = new Set(currentComponentIds);
     const retainedGroupIds = [...currentGroupIds].filter(id => {
       const descendants = hierarchy.descendants?.get(id) ?? [];
-      return hierarchy.groupById.has(id)
-        && descendants.length > 0
-        && descendants.every(componentId => selectedComponents.has(String(componentId)));
+      return hierarchy.groupById.has(id) && descendants.length > 0;
     });
     return {
       componentIds: currentComponentIds,
@@ -323,13 +320,16 @@ export function getGroupsSelectedForUngroup(groups = [], components = [], select
   const tree = buildGroupHierarchy(groups, components);
   const selectedComponents = new Set([...selectedComponentIds].map(String));
   const explicitIds = new Set([...selectedGroupIds].map(String));
+  const explicitlySelected = (groups ?? []).filter(group => {
+    const id = String(group?.id ?? "");
+    return explicitIds.has(id) && (tree.descendants.get(id) ?? []).length > 0;
+  });
+  if (explicitlySelected.length) return explicitlySelected;
+
   const completeGroups = (groups ?? []).filter(group => {
     const descendants = tree.descendants.get(String(group?.id ?? "")) ?? [];
     return descendants.length > 0 && descendants.every(id => selectedComponents.has(String(id)));
   });
-
-  const explicitlySelected = completeGroups.filter(group => explicitIds.has(String(group.id)));
-  if (explicitlySelected.length) return explicitlySelected;
 
   const completeIds = new Set(completeGroups.map(group => String(group.id)));
   return completeGroups.filter(group => {
