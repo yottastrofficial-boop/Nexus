@@ -175,8 +175,8 @@ const groupedCanvas = {
 const groupedResult = updateCanvasConnectedCorners(groupedCanvas);
 assert.equal(groupedResult.surfaces, 3, "all visible surfaces are counted, including internal members");
 assert.equal(groupedResult.contacts, 1, "only the group surface and external component form a contact");
-assert.equal(ownGroupSurface.classList.contains("nexus-group-contact-cut-right"), true,
-  "the group surface reacts to the external component");
+assert.equal(externalNeighbor.classList.contains("nexus-component-touching-left"), true,
+  "the external component reacts to the group surface");
 assert.equal(internalMember.classList.contains("nexus-component-corner-square-tr"), false,
   "an internal member cannot square the outer group corner");
 assert.equal(internalMember.classList.contains("nexus-component-contact-cut-right"), false,
