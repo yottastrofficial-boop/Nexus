@@ -180,6 +180,57 @@ export function resolveStructuralSelection(groups = [], components = [], selecte
 }
 
 /**
+ * Repairs persisted group identifiers and parent references deterministically.
+ * The first occurrence of a duplicate ID keeps its identity; later duplicates
+ * receive stable suffixes. Invalid parents and cycles are rooted in the stored
+ * data, not only in the derived hierarchy maps.
+ */
+export function normalizeGroupHierarchyData(groups = [], components = []) {
+  const source = Array.isArray(groups) ? groups : [];
+  const usedIds = new Set();
+  const duplicateCounts = new Map();
+  const diagnostics = [];
+  const normalized = source.filter(group => group && typeof group === "object").map((group, index) => {
+    const originalId = String(group.id ?? "").trim();
+    const baseId = originalId || `grp-repaired-${index + 1}`;
+    let id = baseId;
+    if (usedIds.has(id)) {
+      let suffix = (duplicateCounts.get(baseId) ?? 1) + 1;
+      while (usedIds.has(`${baseId}~${suffix}`)) suffix++;
+      duplicateCounts.set(baseId, suffix);
+      id = `${baseId}~${suffix}`;
+      diagnostics.push({ type: "duplicate-id", index, originalId: baseId, repairedId: id });
+    } else if (!originalId) {
+      diagnostics.push({ type: "missing-id", index, repairedId: id });
+    }
+    usedIds.add(id);
+    return { ...group, id };
+  });
+
+  const validIds = new Set(normalized.map(group => String(group.id)));
+  for (const group of normalized) {
+    const id = String(group.id);
+    const parentId = String(group.parentGroupId ?? "");
+    if (parentId && (parentId === id || !validIds.has(parentId))) {
+      group.parentGroupId = "";
+      diagnostics.push({ type: "invalid-parent", groupId: id, originalParentId: parentId });
+    }
+  }
+
+  const hierarchy = buildGroupHierarchy(normalized, components);
+  for (const group of normalized) {
+    const id = String(group.id);
+    const storedParent = String(group.parentGroupId ?? "");
+    const resolvedParent = hierarchy.parentById.get(id) ?? "";
+    if (storedParent !== resolvedParent) {
+      group.parentGroupId = resolvedParent;
+      diagnostics.push({ type: "cycle-repaired", groupId: id, originalParentId: storedParent });
+    }
+  }
+  return { groups: normalized, diagnostics };
+}
+
+/**
  * Returns the groups whose complete descendant composition is included in a selection.
  * Direct membership may contain a single component or none when the group owns child groups.
  * Callers remap IDs and detach a copied root when its original parent is not included.
