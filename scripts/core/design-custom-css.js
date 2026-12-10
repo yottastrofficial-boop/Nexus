@@ -52,9 +52,11 @@ function buildCanvasContainerOverrides(css){
       ];
       for (let groupSelector of groupTargets) {
         groupSelector += CANVAS_STATE_EXCLUSIONS + suffix;
-        if(property==="background"||property==="background-color") groupSelector += ':not([style*="--nexus-component-bg"]):not([style*="--nexus-group-bg"])';
-        if(property==="border"||property==="border-color") groupSelector += ':not([style*="--nexus-component-border"]):not([style*="--nexus-group-border"])';
-        if(property==="border-radius") groupSelector += ':not([style*="--nexus-component-radius"]):not([style*="--nexus-group-radius"])'+CANVAS_CORNER_EXCLUSIONS;
+        const isGroupFrame = groupSelector.includes(".nexus-group-surface");
+        if(!isGroupFrame && (property==="background"||property==="background-color")) groupSelector += ':not([style*="--nexus-component-bg"])';
+        if(!isGroupFrame && (property==="border"||property==="border-color")) groupSelector += ':not([style*="--nexus-component-border"])';
+        if(!isGroupFrame && property==="border-radius") groupSelector += ':not([style*="--nexus-component-radius"])'+CANVAS_CORNER_EXCLUSIONS;
+        if(isGroupFrame && property==="border-radius") groupSelector += CANVAS_CORNER_EXCLUSIONS;
         out.push(groupSelector+" { "+declaration+" !important; }");
         if(property==="border-color"){
           const value=declaration.slice(declaration.indexOf(":")+1).trim();
