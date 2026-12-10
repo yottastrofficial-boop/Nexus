@@ -18,12 +18,9 @@ export function createSheetInteractionState({ getComponents = () => [], getGroup
   };
   const normalizeComponents = value => normalize(value, componentIds());
   const normalizeGroups = value => normalize(value, groupIds());
-  const normalizeSelectedGroups = (value, componentSelection = selectedIds) => {
+  const normalizeSelectedGroups = value => {
     const hierarchy = buildGroupHierarchy(getGroups() ?? [], getComponents() ?? []);
-    return normalizeGroups(value).filter(id => {
-      const descendants = hierarchy.descendants.get(id) ?? [];
-      return descendants.length > 0 && descendants.every(componentId => componentSelection.has(componentId));
-    });
+    return normalizeGroups(value).filter(id => (hierarchy.descendants.get(id) ?? []).length > 0);
   };
   const setGroupSelection = value => {
     selectedGroupIds = new Set(normalizeGroups(value));
@@ -78,7 +75,7 @@ export function createSheetInteractionState({ getComponents = () => [], getGroup
 
     setSelection(ids, { groupId = null, groupIds: requestedGroupIds = null, targetId = undefined } = {}) {
       selectedIds = new Set(normalizeComponents(ids));
-      setGroupSelection(normalizeSelectedGroups(requestedGroupIds ?? (groupId ? [groupId] : []), selectedIds));
+      setGroupSelection(normalizeSelectedGroups(requestedGroupIds ?? (groupId ? [groupId] : [])));
       if (selectedIds.size === 1) inspectorTargetId = [...selectedIds][0];
       else if (selectedIds.size > 1) inspectorTargetId = null;
       else {
@@ -105,7 +102,7 @@ export function createSheetInteractionState({ getComponents = () => [], getGroup
 
     reconcile() {
       selectedIds = new Set(normalizeComponents(selectedIds));
-      setGroupSelection(normalizeSelectedGroups(selectedGroupIds, selectedIds));
+      setGroupSelection(normalizeSelectedGroups(selectedGroupIds));
       const valid = componentIds();
       if (selectedIds.size === 1) inspectorTargetId = [...selectedIds][0];
       else if (selectedIds.size > 1 || (inspectorTargetId && !valid.has(inspectorTargetId))) inspectorTargetId = null;
