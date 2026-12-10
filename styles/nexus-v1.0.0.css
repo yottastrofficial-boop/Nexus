@@ -10243,7 +10243,7 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   border-bottom-left-radius: 0 !important;
 }
 /* In edit mode the group surface owns its shared frame; member borders stay suppressed. */
-.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-member[class*="contact-cut-"]::before {/* contact edge suppression removed: both component borders remain visible */}
+
 
 
 /* A superfície do grupo é a borda compartilhada nos dois modos.
