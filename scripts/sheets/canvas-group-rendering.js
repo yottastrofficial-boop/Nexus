@@ -60,9 +60,13 @@ export function renderCanvasGroups(sheet, root) {
   const geometryComponents = components.map(element => ({ id:element.dataset.id, ...getElementRect(element), hidden:element.hidden }));
   const boundsById = getGroupBoundsMap(groups, geometryComponents, hierarchy, { visibleOnly:true });
   const surfaces = new Map();
+  const structuralMembersByGroupId = new Map(groups.map(group => [
+    String(group.id),
+    (hierarchy.descendants.get(String(group.id)) ?? []).map(id => elementById.get(String(id))).filter(Boolean)
+  ]));
   const membersByGroupId = new Map(groups.map(group => [
     String(group.id),
-    (hierarchy.descendants.get(String(group.id)) ?? []).map(id => elementById.get(String(id))).filter(element => element && !element.hidden && !element.classList.contains("is-group-hidden"))
+    (structuralMembersByGroupId.get(String(group.id)) ?? []).filter(element => !element.hidden && !element.classList.contains("is-group-hidden"))
   ]));
   for (const group of ordered) {
     const ids = hierarchy.descendants.get(String(group.id)) ?? [];
@@ -113,5 +117,5 @@ export function renderCanvasGroups(sheet, root) {
   sheet._groupSurfaces = surfaces;
   updateCanvasConnectedCorners(canvas);
   observeCanvasConnectedCorners(canvas);
-  return { rendered: surfaces.size, groups, hierarchy, membersByGroupId, surfaces };
+  return { rendered: surfaces.size, groups, hierarchy, membersByGroupId, structuralMembersByGroupId, surfaces };
 }
