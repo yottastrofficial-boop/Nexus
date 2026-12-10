@@ -44,6 +44,23 @@ function buildCanvasContainerOverrides(css){
           out.push(contactSelector+"."+contactClass+" { "+sideProperty+": transparent !important; }");
         }
       }
+      // Group frames and their member cards are part of the same visual
+      // container system, but retain their own explicit per-element tokens.
+      const groupTargets = [
+        'html.nexus-design-system .nexus-design-surface .nexus-sheet .nexus-canvas .nexus-group-surface',
+        'html.nexus-design-system .nexus-design-surface .nexus-sheet .nexus-canvas .nexus-component.is-group-member:not(.nexus-token-subcanvas)'
+      ];
+      for (let groupSelector of groupTargets) {
+        groupSelector += CANVAS_STATE_EXCLUSIONS + suffix;
+        if(property==="background"||property==="background-color") groupSelector += ':not([style*="--nexus-component-bg"]):not([style*="--nexus-group-bg"])';
+        if(property==="border"||property==="border-color") groupSelector += ':not([style*="--nexus-component-border"]):not([style*="--nexus-group-border"])';
+        if(property==="border-radius") groupSelector += ':not([style*="--nexus-component-radius"]):not([style*="--nexus-group-radius"])'+CANVAS_CORNER_EXCLUSIONS;
+        out.push(groupSelector+" { "+declaration+" !important; }");
+        if(property==="border-color"){
+          const value=declaration.slice(declaration.indexOf(":")+1).trim();
+          out.push(groupSelector+" { --nexus-group-border: "+value+" !important; --nexus-component-border: "+value+" !important; }");
+        }
+      }
     }
   }
   return out;
