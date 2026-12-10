@@ -4398,6 +4398,7 @@ if (!hasPath) propertyValueInput.value = "";
 
   _activateCanvas(html) {
     this._nexusCanvasEditorGeneration = (this._nexusCanvasEditorGeneration ?? 0) + 1;
+    this._groupGeometryCleanup?.(); this._groupGeometryCleanup = null;
     const generation = this._nexusCanvasEditorGeneration;
     this._nexusKeyCleanup?.(); this._nexusKeyCleanup = null;
     this._nexusPlayCleanup?.(); this._nexusPlayCleanup = null;
