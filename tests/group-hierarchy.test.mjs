@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {
   buildGroupHierarchy,
+  resolveGroupContextMenuSelection,
   getExplicitlySelectedGroups,
   getGroupsSelectedForUngroup,
   getGroupDescendantComponentIds,
@@ -276,3 +277,63 @@ assert.deepEqual(
   ["sibling-a", "sibling-b"],
   "ungrouping two selected sibling groups removes only those selected levels"
 );
+
+
+// Context-menu selection must preserve a multi-group composition when the
+// pointer opens the menu on one of the groups already selected.
+const contextGroups = [
+  { id: "context-parent", componentIds: ["context-a"] },
+  { id: "context-child", parentGroupId: "context-parent", componentIds: ["context-b"] },
+  { id: "context-sibling", componentIds: ["context-c"] }
+];
+const contextComponents = ["context-a", "context-b", "context-c", "context-loose"].map(id => ({ id }));
+const contextHierarchy = buildGroupHierarchy(contextGroups, contextComponents);
+const preservedContextSelection = resolveGroupContextMenuSelection({
+  groupId: "context-child",
+  selectedComponentIds: ["context-a", "context-b", "context-c", "context-loose"],
+  selectedGroupIds: ["context-parent", "context-child", "context-sibling"],
+  selectedGroupId: null,
+  hierarchy: contextHierarchy
+});
+assert.deepEqual(preservedContextSelection.componentIds,
+  ["context-a", "context-b", "context-c", "context-loose"],
+  "right-clicking an already selected group must preserve all selected components, including standalone components");
+assert.deepEqual(preservedContextSelection.groupIds,
+  ["context-parent", "context-child", "context-sibling"],
+  "right-clicking an already selected group must preserve all complete explicitly selected groups");
+assert.equal(preservedContextSelection.selectedGroupId, null,
+  "a multi-group selection must not acquire an arbitrary singular group identity");
+
+const replacedContextSelection = resolveGroupContextMenuSelection({
+  groupId: "context-sibling",
+  selectedComponentIds: ["context-a", "context-b", "context-loose"],
+  selectedGroupIds: ["context-parent", "context-child"],
+  selectedGroupId: null,
+  hierarchy: contextHierarchy
+});
+assert.deepEqual(replacedContextSelection.componentIds, ["context-c"],
+  "right-clicking a group outside the current selection must replace the previous component selection");
+assert.deepEqual(replacedContextSelection.groupIds, ["context-sibling"],
+  "right-clicking an unselected group must replace the previous group selection");
+assert.equal(replacedContextSelection.selectedGroupId, "context-sibling");
+
+const incompleteContextSelection = resolveGroupContextMenuSelection({
+  groupId: "context-parent",
+  selectedComponentIds: ["context-a", "context-b"],
+  selectedGroupIds: ["context-parent", "context-child", "context-sibling"],
+  selectedGroupId: null,
+  hierarchy: contextHierarchy
+});
+assert.deepEqual(incompleteContextSelection.groupIds, ["context-parent", "context-child"],
+  "preservation must discard only explicitly selected groups whose descendants are no longer fully selected");
+
+const invalidContextTarget = resolveGroupContextMenuSelection({
+  groupId: "missing",
+  selectedComponentIds: ["context-loose"],
+  selectedGroupIds: [],
+  hierarchy: contextHierarchy
+});
+assert.deepEqual(invalidContextTarget.componentIds, ["context-loose"],
+  "an invalid context target must not destroy the current selection");
+
+console.log("NEXUS group-hierarchy: seleção de menu contextual aprovada.");
