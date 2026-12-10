@@ -2720,6 +2720,16 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     Object.assign(group, nextBounds);
 
+    const selectedOwnershipIsValid = directIds.every(componentId =>
+      nextHierarchy.componentOwner.get(String(componentId)) === id
+    ) && selectedGroups.every(childGroup =>
+      nextHierarchy.parentById.get(String(childGroup.id)) === id
+    );
+    if (!selectedOwnershipIsValid) {
+      ui.notifications?.error?.("O agrupamento foi cancelado porque nem todos os elementos ficaram associados ao novo grupo.");
+      return false;
+    }
+
     // Record undo only after the proposed hierarchy has passed validation.
     this._captureHistory();
     await this._writeLayouts(layouts, active, { render: false });
@@ -3288,6 +3298,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
 
     const removed = new Set(selectedGroups.map(group => String(group.id)));
+    const expectedOwnerByComponent = new Map();
+    const expectedParentByGroup = new Map();
     for (const group of selectedGroups) {
       let destinationId = hierarchy.parentById.get(String(group.id)) ?? "";
       const visited = new Set();
@@ -3296,6 +3308,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         destinationId = hierarchy.parentById.get(destinationId) ?? "";
       }
       const directIds = hierarchy.directComponents.get(String(group.id)) ?? [];
+      for (const componentId of directIds) expectedOwnerByComponent.set(String(componentId), destinationId);
       if (destinationId) {
         const destination = hierarchy.groupById.get(destinationId);
         if (destination) {
@@ -3313,7 +3326,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
       }
       for (const childId of hierarchy.children.get(String(group.id)) ?? []) {
         const child = hierarchy.groupById.get(childId);
-        if (child) child.parentGroupId = destinationId;
+        if (child) {
+          child.parentGroupId = destinationId;
+          expectedParentByGroup.set(String(childId), destinationId);
+        }
       }
     }
     layout.groups = (layout.groups ?? []).filter(group => !removed.has(String(group.id)));
@@ -3322,14 +3338,17 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const nextHierarchy = buildGroupHierarchy(layout.groups, layout.components ?? []);
     const remainingGroupIds = new Set(layout.groups.map(group => String(group.id)));
     const invalidParent = layout.groups.some(group => {
-      const parentId = String(group.parentGroupId ?? "");
-      return parentId && !remainingGroupIds.has(parentId);
+      const storedParent = String(group.parentGroupId ?? "");
+      const resolvedParent = nextHierarchy.parentById.get(String(group.id)) ?? "";
+      return (storedParent && !remainingGroupIds.has(storedParent)) || storedParent !== resolvedParent;
     });
-    const invalidOwnership = [...nextHierarchy.componentOwner].some(([componentId, ownerId]) =>
-      !remainingGroupIds.has(String(ownerId)) || !nextHierarchy.groupById.has(String(ownerId))
-        || !layout.components.some(component => String(component.id) === String(componentId))
+    const invalidTransferredComponent = [...expectedOwnerByComponent].some(([componentId, expectedOwner]) =>
+      (nextHierarchy.componentOwner.get(componentId) ?? "") !== expectedOwner
     );
-    if (invalidParent || invalidOwnership) {
+    const invalidTransferredGroup = [...expectedParentByGroup].some(([groupId, expectedParent]) =>
+      (nextHierarchy.parentById.get(groupId) ?? "") !== expectedParent
+    );
+    if (invalidParent || invalidTransferredComponent || invalidTransferredGroup) {
       ui.notifications?.error?.("O desagrupamento foi cancelado porque a hierarquia resultante não passou na validação.");
       return false;
     }
