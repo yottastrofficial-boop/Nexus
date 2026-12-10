@@ -135,8 +135,10 @@ assert.match(actorSelection, /descendants\.every\(componentId => this\._selected
 assert.doesNotMatch(actorSelection, /groups\.find\(group => \{ const ids = hierarchy\.descendants/,
   "selecting all components individually must not implicitly promote their group");
 
-assert.match(interactions, /sheet\._selectedGroupIds = new Set\(\);\s*const next = new Set\(sheet\._selectedIds\)/,
-  "component modifier selection must clear stale explicit group selection");
+assert.ok(interactions.includes("const retainedGroupIds = [...(sheet._selectedGroupIds ?? [])].filter(groupId => {")
+  && interactions.includes("descendants.every(componentId => next.has(String(componentId)))")
+  && interactions.includes("sheet._selectedGroupIds = new Set(retainedGroupIds)"),
+  "component modifier selection must preserve complete explicitly selected groups and discard only groups made incomplete by toggling a descendant");
 assert.match(interactions, /sheet\._selectedGroupId = nextGroupIds\.size === 1[\s\S]*?sheet\._selectedGroupIds = nextGroupIds/,
   "additive group selection must not clear the multi-group set when the singular selection is null");
 assert.match(interactions, /setSelection\(\[\.\.\.next\]\);[\s\S]*?event\.preventDefault\(\);\s*event\.stopPropagation\(\);/,
