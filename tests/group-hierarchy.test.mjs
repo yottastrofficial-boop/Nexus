@@ -372,8 +372,8 @@ const incompleteContextSelection = resolveGroupContextMenuSelection({
   selectedGroupId: null,
   hierarchy: contextHierarchy
 });
-assert.deepEqual(incompleteContextSelection.groupIds, ["context-parent", "context-child"],
-  "preservation must discard only explicitly selected groups whose descendants are no longer fully selected");
+assert.deepEqual(incompleteContextSelection.groupIds, ["context-parent", "context-child", "context-sibling"],
+  "right-clicking an already selected group must preserve all valid explicit group identities");
 
 const invalidContextTarget = resolveGroupContextMenuSelection({
   groupId: "missing",
@@ -383,5 +383,28 @@ const invalidContextTarget = resolveGroupContextMenuSelection({
 });
 assert.deepEqual(invalidContextTarget.componentIds, ["context-loose"],
   "an invalid context target must not destroy the current selection");
+
+assert.deepEqual(
+  getExplicitlySelectedGroups(siblingSelectionGroups, siblingSelectionHierarchy, [], ["sibling-a", "sibling-b"])
+    .map(group => group.id),
+  ["sibling-a", "sibling-b"],
+  "explicit group selection must remain valid even when visual component selection is temporarily empty"
+);
+assert.deepEqual(
+  getGroupsSelectedForUngroup(siblingSelectionGroups, siblingSelectionComponents, [], ["sibling-a"])
+    .map(group => group.id),
+  ["sibling-a"],
+  "an explicitly selected group can be ungrouped without relying on descendant component selection"
+);
+assert.deepEqual(
+  resolveStructuralSelection(siblingSelectionGroups, siblingSelectionComponents, [], ["sibling-a", "sibling-b"]),
+  {
+    groupIds: ["sibling-a", "sibling-b"],
+    componentIds: [],
+    ids: ["sibling-a", "sibling-b"],
+    coveredComponentIds: ["sibling-card-a", "sibling-card-b"]
+  },
+  "selected groups remain groupable as structural units without selected child-card IDs"
+);
 
 console.log("NEXUS group-hierarchy: seleção de menu contextual aprovada.");

@@ -369,3 +369,10 @@ A normalização persistida deve reparar IDs de grupo ausentes/duplicados, refer
 Duplicação, colagem e inserção da Biblioteca selecionam as raízes da composição criada, não o primeiro item do array de grupos. Menus contextuais devem calcular a disponibilidade das operações a partir das unidades estruturais, e ações de edição não devem aparecer no modo de jogo.
 
 Esses contratos preservam a arquitetura de superfícies independentes e a hierarquia lógica por parentGroupId; não introduzem containers DOM reais nem coordenadas locais nesta etapa.
+
+
+## 16. Seleção estrutural e geometria real — refatoração
+
+A identidade de um grupo selecionado é independente do conjunto de componentes destacados. A seleção visual pode ser parcial ou estar temporariamente desatualizada; operações estruturais devem resolver o conteúdo completo do grupo pela hierarquia canônica. Ao agrupar vários grupos, somente as raízes selecionadas são movidas para o novo pai, preservando intactas as relações internas dos subgrupos. Ao desagrupar, IDs de grupos explicitamente selecionados têm prioridade sobre a seleção visual de seus componentes.
+
+A geometria inicial das superfícies deve ser medida no espaço de coordenadas do Canvas a partir dos retângulos efetivamente renderizados pelo navegador, compensando escala/zoom. Não se deve inferir dimensões finais apenas pela leitura de strings CSS inline. Alterações de tamanho dos componentes devem invalidar e recalcular os limites dos grupos e ancestrais, sem exigir movimento manual. Observadores geométricos são temporários, devem ser desconectados no fechamento da ficha e nunca devem gravar o layout por frame.

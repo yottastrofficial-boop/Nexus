@@ -56,3 +56,16 @@ assert.match(contactSource, /iterateCanvasContactPairs\((?:visible\.map\(item =>
   "Corner updates must use the spatial sweep rather than nested all-pairs loops");
 assert.doesNotMatch(contactSource, /for \(let i = 0; i < visible\.length; i\+\+\) for \(let j = i \+ 1/,
   "The quadratic pairwise scan must not return");
+
+const groupRendererSource = await readFile(new URL("../scripts/sheets/canvas-group-rendering.js", import.meta.url), "utf8");
+assert.match(groupRendererSource, /getCanvasRelativeBounds\(element, canvas\)/,
+  "Initial group bounds must use actual Canvas-relative DOM geometry instead of inline CSS strings");
+assert.match(groupRendererSource, /new ResizeObserver\(scheduleGeometryRefresh\)/,
+  "Group frames must react to child component size changes without requiring a move gesture");
+assert.match(groupRendererSource, /scheduleGeometryRefresh\(\)/,
+  "Group geometry must receive a post-render measurement pass");
+
+assert.match(actorSheet, /resolveStructuralSelection\(/,
+  "Group creation must consume canonical structural selection instead of reconstructing group selection from component highlights");
+assert.match(actorSheet, /getCanvasRelativeBounds\(element, canvasElement\)/,
+  "New group frames must use live rendered child geometry at creation time");

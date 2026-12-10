@@ -22,6 +22,7 @@ state.clear();assert.equal(state.snapshot().activePanelKey,null);
 components.push({id:"a"},{id:"b"});
 
 state.setGroupSelection(["g"]);
+assert.deepEqual(state.snapshot().selectedGroupIds, ["g"], "a group with descendant content remains selectable");
 assert.deepEqual(state.snapshot().selectedGroupIds, ["g"], "explicit group selection API preserves structural identity");
 state.clearGroupSelection();
 assert.deepEqual(state.snapshot().selectedGroupIds, [], "explicit group selection clearing is independent of component selection");
@@ -36,13 +37,20 @@ state.setSelection(["a", "b"], { groupIds: ["g"] });
 assert.deepEqual(state.snapshot().selectedGroupIds, ["g"],
   "an explicitly selected group must remain selected with all its descendants");
 state.setSelection(["a"], { groupIds: ["g"] });
-assert.deepEqual(state.snapshot().selectedGroupIds, [],
-  "a group must not remain selected when its full component composition is absent");
+assert.deepEqual(state.snapshot().selectedGroupIds, ["g"],
+  "an explicit group selection must remain structural even when its visual component selection is partial");
+
+
+state.setGroupSelection(["g"]);
+state.setSelection([], { groupIds: ["g"] });
+assert.deepEqual(state.snapshot().selectedGroupIds, ["g"],
+  "the interaction state must preserve explicit group identity independently from component highlighting");
 
 state.selectedGroupIds = ["g"];
 groups.splice(0, 1);
 assert.deepEqual([...state.selectedGroupIds], [],
   "group selections from a previous layout must not leak into a layout without that group");
 assert.equal(state.selectedGroupId, null);
+
 
 console.log("Sheet interaction state contracts passed");

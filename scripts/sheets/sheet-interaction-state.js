@@ -18,18 +18,15 @@ export function createSheetInteractionState({ getComponents = () => [], getGroup
   };
   const normalizeComponents = value => normalize(value, componentIds());
   const normalizeGroups = value => normalize(value, groupIds());
-  const normalizeSelectedGroups = (value, componentSelection = selectedIds) => {
+  const normalizeSelectedGroups = value => {
     const hierarchy = buildGroupHierarchy(getGroups() ?? [], getComponents() ?? []);
-    return normalizeGroups(value).filter(id => {
-      const descendants = hierarchy.descendants.get(id) ?? [];
-      return descendants.length > 0 && descendants.every(componentId => componentSelection.has(componentId));
-    });
+    return normalizeGroups(value).filter(id => (hierarchy.descendants.get(id) ?? []).length > 0);
   };
   const setGroupSelection = value => {
-    selectedGroupIds = new Set(normalizeGroups(value));
+    selectedGroupIds = new Set(normalizeSelectedGroups(value));
   };
   const snapshot = () => {
-    const validGroupIds = normalizeGroups(selectedGroupIds);
+    const validGroupIds = normalizeSelectedGroups(selectedGroupIds);
     return Object.freeze({
     selectedIds: [...selectedIds],
     selectedGroupId: validGroupIds.length === 1 ? validGroupIds[0] : null,
@@ -48,7 +45,7 @@ export function createSheetInteractionState({ getComponents = () => [], getGroup
       revision++;
     },
     get selectedGroupId() {
-      const valid = normalizeGroups(selectedGroupIds);
+      const valid = normalizeSelectedGroups(selectedGroupIds);
       return valid.length === 1 ? valid[0] : null;
     },
     set selectedGroupId(value) {
@@ -56,7 +53,7 @@ export function createSheetInteractionState({ getComponents = () => [], getGroup
       setGroupSelection(id && groupIds().has(id) ? [id] : []);
       revision++;
     },
-    get selectedGroupIds() { return new Set(normalizeGroups(selectedGroupIds)); },
+    get selectedGroupIds() { return new Set(normalizeSelectedGroups(selectedGroupIds)); },
     set selectedGroupIds(value) {
       setGroupSelection(value);
       revision++;
@@ -78,7 +75,7 @@ export function createSheetInteractionState({ getComponents = () => [], getGroup
 
     setSelection(ids, { groupId = null, groupIds: requestedGroupIds = null, targetId = undefined } = {}) {
       selectedIds = new Set(normalizeComponents(ids));
-      setGroupSelection(normalizeSelectedGroups(requestedGroupIds ?? (groupId ? [groupId] : []), selectedIds));
+      setGroupSelection(normalizeSelectedGroups(requestedGroupIds ?? (groupId ? [groupId] : [])));
       if (selectedIds.size === 1) inspectorTargetId = [...selectedIds][0];
       else if (selectedIds.size > 1) inspectorTargetId = null;
       else {
@@ -105,7 +102,7 @@ export function createSheetInteractionState({ getComponents = () => [], getGroup
 
     reconcile() {
       selectedIds = new Set(normalizeComponents(selectedIds));
-      setGroupSelection(normalizeSelectedGroups(selectedGroupIds, selectedIds));
+      setGroupSelection(normalizeSelectedGroups(selectedGroupIds));
       const valid = componentIds();
       if (selectedIds.size === 1) inspectorTargetId = [...selectedIds][0];
       else if (selectedIds.size > 1 || (inspectorTargetId && !valid.has(inspectorTargetId))) inspectorTargetId = null;

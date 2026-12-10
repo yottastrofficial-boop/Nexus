@@ -88,18 +88,18 @@ assert.doesNotMatch(canvasInteractions, /nexus-group-resize-handle/,
   "group resizing must not depend on separate button handles");
 assert.doesNotMatch(groupRendering, /nexus-group-resize-handle/,
   "the shared renderer must not inject separate group resize buttons");
-assert.match(sheet, /getExplicitlySelectedGroups\(/,
-  "group creation must distinguish explicitly selected groups from individually selected descendants");
-assert.match(sheet, /explicitlySelectedGroupIds\.has\(parentId\)/,
-  "an explicitly selected child group must not be discarded merely because its unselected parent has all descendants selected.");
+assert.match(sheet, /resolveStructuralSelection\(/,
+  "group creation must use the canonical structural selection resolver");
+assert.match(sheet, /structuralSelection\.groupIds[\s\S]*?coveredComponents = new Set\(structuralSelection\.coveredComponentIds\)/,
+  "selected parent and child groups must collapse to independent structural roots without flattening their hierarchy.");
 assert.match(sheet, /const parentCandidates = \[[\s\S]*?\];\s*const commonParent = parentCandidates\.length && parentCandidates\.every/,
   "root-level selections must remain represented when determining the new group's parent.");
 assert.match(sheet, /const inheritsGlobalTheme = !shouldUseLocalTheme\(layout\)/,
   "the sheet theme selector must reflect the effective theme inheritance policy, not only whether the theme ID is retired.");
 assert.match(sheet, /selected: inheritsGlobalTheme && String\(profile\.id\) === String\(effectiveProfileId\)/,
   "a saved global profile must not appear selected while a local sheet theme overrides it.");
-assert.match(sheet, /getGroupBoundsMap\(layout\.groups, layout\.components, nextHierarchy, \{ visibleOnly: true \}\)\.get\(id\)/,
-  "new group bounds must include expanded child-group frames, not only leaf card rectangles.");
+assert.match(sheet, /getGroupBoundsMap\(layout\.groups, measuredLayoutComponents, nextHierarchy, \{ visibleOnly: true \}\)\.get\(id\)/,
+  "new group bounds must include expanded child-group frames measured from the live Canvas geometry.");
 assert.match(groupHierarchy, /export function getExplicitlySelectedGroups\(/,
   "explicit group selection semantics must be covered by a reusable hierarchy helper");
 assert.match(sheetListeners, /clearFrameChain\(group\.parentGroupId\)/,
