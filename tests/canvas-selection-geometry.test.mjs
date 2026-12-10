@@ -68,15 +68,14 @@ assert.doesNotMatch(styles, /\.nexus-sheet\[data-mode="edit"\] \.nexus-canvas \.
   "An inline border override must not force an unselected group-member border to show.");
 
 
-// Group actions must use the full hierarchy, not only direct componentIds,
-// and context-menu actions must receive the selection captured when opened.
+// Group actions use the full hierarchy and a stable selection snapshot.
 const canvasInteractions = read("../scripts/sheets/canvas-interactions.js");
 const listeners = read("../scripts/sheets/actor-sheet-listeners.js");
-assert.ok(canvasInteractions.includes("hierarchyForUngroup?.descendants?.get(String(group.id))"), "Ungroup availability must include nested descendants");
+assert.ok(canvasInteractions.includes("hierarchyForUngroup?.descendants?.get(String(group.id))"),
   "Ungroup availability must include nested descendants");
-assert.ok(canvasInteractions.includes("sheet._ungroupSelection($(root), ungroupSelectionAtMenuOpen)"), "Context-menu ungroup must use the captured selection");
-  "Context-menu ungroup must use the captured group/component selection");
-assert.ok(listeners.includes('action === "ungroup-selection"') && listeners.includes("groupIds: [...(sheet._selectedGroupIds"), "Toolbar ungroup must pass an explicit selection snapshot");
+assert.ok(canvasInteractions.includes("sheet._ungroupSelection($(root), ungroupSelectionAtMenuOpen)"),
+  "Context-menu ungroup must use the captured selection");
+assert.ok(listeners.includes('action === "ungroup-selection"') && listeners.includes("groupIds: [...(sheet._selectedGroupIds"),
   "Toolbar ungroup must pass an explicit selection snapshot");
 
 console.log("NEXUS Canvas selection geometry contract: OK");
