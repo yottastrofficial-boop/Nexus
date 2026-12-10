@@ -5578,7 +5578,9 @@ dialog:has(.nexus-layout-edit-form) input { color:var(--nexus-panel-text,#e7edf5
    Classes touching-* descrevem contato de aresta, mas não achatam os dois cantos. */
 
 /* Cards compactos: preserva espaço para o conteúdo e para as representações por regra. */
-.nexus-component.is-compact .nexus-component-content {/* contact edge suppression removed: both component borders remain visible */}
+.nexus-component.is-compact .nexus-component-content {
+  padding: 2px !important;
+}
 .nexus-component.is-compact .nexus-property-representation {
   gap: 2px;
   line-height: 1.05;
@@ -10258,7 +10260,7 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   background: var(--nexus-component-bg, transparent) !important;
   box-shadow: none !important;
 }
-.nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member[class*="contact-cut-"]::before {/* contact edge suppression removed: both component borders remain visible */}
+
 .nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member[style*="--nexus-component-border"]:not(.is-group-selection-member) {
   border-color: var(--nexus-component-border) !important;
 }
