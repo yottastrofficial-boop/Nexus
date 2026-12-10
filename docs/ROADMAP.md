@@ -1,3 +1,12 @@
+## 1.0.0.228 — Integridade estrutural dos grupos do Canvas
+
+- Centraliza a seleção estrutural e preserva grupos como unidades ao mover seleções mistas.
+- Corrige reparentamento, reordenação cíclica, desagrupamento aninhado e seleção das raízes em cópias.
+- Separa conteúdo estrutural de conteúdo visível, respeitando ocultação e bloqueio herdados.
+- Normaliza IDs e relações hierárquicas persistidas de forma determinística.
+- **Validação automatizada:** suíte completa e pacote aprovados.
+- **Homologação:** testar no Foundry VTT 14.360; permanece pendente.
+
 ## 1.0.0.227 — Preservação da seleção múltipla no menu contextual de grupos
 
 - O menu contextual mantém grupos completos e componentes avulsos quando aberto sobre um grupo já selecionado.
