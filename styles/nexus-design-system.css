@@ -2148,15 +2148,6 @@ html.nexus-design-system .nexus-panel-window .nexus-interaction-empty-state {
   min-height:150px; margin-top:8px; border-radius:8px;
   background:color-mix(in srgb,var(--nexus-panel-surface,#202e3e) 42%,transparent);
 }
-/* Keep shared side contacts consistent after the design-system selection palette. */
-html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.nexus-component-touching-top { border-top-color: transparent !important; }
-html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.nexus-component-touching-right { border-right-color: transparent !important; }
-html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.nexus-component-touching-bottom { border-bottom-color: transparent !important; }
-html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.nexus-component-touching-left { border-left-color: transparent !important; }
-html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-touching-top { border-top-color: transparent !important; }
-html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-touching-right { border-right-color: transparent !important; }
-html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-touching-bottom { border-bottom-color: transparent !important; }
-html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-touching-left { border-left-color: transparent !important; }
 
 
 /* Standalone cards use the same visible selection edge as grouped members. */
@@ -2164,63 +2155,14 @@ html.nexus-design-system .nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-com
   border-color: var(--nexus-highlight-color, #78b7e8) !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 42%, transparent) !important;
 }
-
-
-/* Partial contacts hide only the shared interval on the receiving edge. */
-.nexus-sheet .nexus-canvas :is(.nexus-component,.nexus-group-surface).nexus-component-contact-cut-left,
-.nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-contact-cut-left { border-left-color: transparent !important; }
-.nexus-sheet .nexus-canvas :is(.nexus-component,.nexus-group-surface).nexus-component-contact-cut-right,
-.nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-contact-cut-right { border-right-color: transparent !important; }
-.nexus-sheet .nexus-canvas :is(.nexus-component,.nexus-group-surface).nexus-component-contact-cut-top,
-.nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-contact-cut-top { border-top-color: transparent !important; }
-.nexus-sheet .nexus-canvas :is(.nexus-component,.nexus-group-surface).nexus-component-contact-cut-bottom,
-.nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-contact-cut-bottom { border-bottom-color: transparent !important; }
-.nexus-sheet .nexus-canvas .nexus-component-contact-cut-left::before,
-.nexus-sheet .nexus-canvas .nexus-group-contact-cut-left::before {
-  content: ""; position: absolute; z-index: 3; pointer-events: none; left: 0; top: 0; bottom: 0; width: 1px;
-  background: var(--nexus-contact-cut-left);
-}
-.nexus-sheet .nexus-canvas .nexus-component-contact-cut-right::before,
-.nexus-sheet .nexus-canvas .nexus-group-contact-cut-right::before {
-  content: ""; position: absolute; z-index: 3; pointer-events: none; right: 0; top: 0; bottom: 0; width: 1px;
-  background: var(--nexus-contact-cut-right);
-}
-.nexus-sheet .nexus-canvas .nexus-component-contact-cut-top::before,
-.nexus-sheet .nexus-canvas .nexus-group-contact-cut-top::before {
-  content: ""; position: absolute; z-index: 3; pointer-events: none; top: 0; left: 0; right: 0; height: 1px;
-  background: var(--nexus-contact-cut-top);
-}
-.nexus-sheet .nexus-canvas .nexus-component-contact-cut-bottom::before,
-.nexus-sheet .nexus-canvas .nexus-group-contact-cut-bottom::before {
-  content: ""; position: absolute; z-index: 3; pointer-events: none; bottom: 0; left: 0; right: 0; height: 1px;
-  background: var(--nexus-contact-cut-bottom);
-}
 /* In edit mode the group surface owns its shared frame; member borders stay suppressed. */
 .nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-member[class*="contact-cut-"]::before { display: none !important; }
 
 
-/* Keep the shared group frame consistent when the Design System is enabled. */
+/* Group members keep visible borders and inherit their configured component/group color. */
 html.nexus-design-system .nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member {
-  box-sizing: border-box !important;
-  border-width: 1px !important;
-  border-style: solid !important;
-  border-color: transparent !important;
-  background: var(--nexus-component-bg, transparent) !important;
-  box-shadow: none !important;
+  border-color: var(--nexus-component-border, var(--nexus-group-border, var(--nexus-panel-border,#52647b))) !important;
 }
-html.nexus-design-system .nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member[style*="--nexus-component-border"]:not(.is-group-selection-member) {
-  border-color: var(--nexus-component-border) !important;
-}
-
-/* Keep partial shared-edge cuts above the Design System's selected-border palette. */
-html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.nexus-component-contact-cut-left { border-left-color: transparent !important; }
-html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.nexus-component-contact-cut-right { border-right-color: transparent !important; }
-html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.nexus-component-contact-cut-top { border-top-color: transparent !important; }
-html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.nexus-component-contact-cut-bottom { border-bottom-color: transparent !important; }
-html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-contact-cut-left { border-left-color: transparent !important; }
-html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-contact-cut-right { border-right-color: transparent !important; }
-html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-contact-cut-top { border-top-color: transparent !important; }
-html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-contact-cut-bottom { border-bottom-color: transparent !important; }
 
 
 /* Connected-corner geometry must outrank the theme radius and remain independent
@@ -2245,26 +2187,3 @@ html.nexus-design-system .nexus-design-surface .nexus-sheet .nexus-canvas .nexus
 html.nexus-design-system .nexus-design-surface .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-corner-square-tr { border-top-right-radius: 0 !important; }
 html.nexus-design-system .nexus-design-surface .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-corner-square-br { border-bottom-right-radius: 0 !important; }
 html.nexus-design-system .nexus-design-surface .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-corner-square-bl { border-bottom-left-radius: 0 !important; }
-
-
-/* Shared Canvas edges must remain transparent after the high-specificity card surface rule. */
-html.nexus-design-system .nexus-design-surface .nexus-sheet .nexus-canvas .nexus-component:not(.is-group-member):not(:has(.nexus-token-subcanvas)):is(.nexus-component-touching-top,.nexus-component-contact-cut-top),
-html.nexus-design-system .nexus-design-surface .nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member[style*="--nexus-component-border"]:not(.is-group-selection-member):is(.nexus-component-touching-top,.nexus-component-contact-cut-top) {
-  border-top-color: transparent !important;
-}
-html.nexus-design-system .nexus-design-surface .nexus-sheet .nexus-canvas .nexus-component:not(.is-group-member):not(:has(.nexus-token-subcanvas)):is(.nexus-component-touching-right,.nexus-component-contact-cut-right),
-html.nexus-design-system .nexus-design-surface .nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member[style*="--nexus-component-border"]:not(.is-group-selection-member):is(.nexus-component-touching-right,.nexus-component-contact-cut-right) {
-  border-right-color: transparent !important;
-}
-html.nexus-design-system .nexus-design-surface .nexus-sheet .nexus-canvas .nexus-component:not(.is-group-member):not(:has(.nexus-token-subcanvas)):is(.nexus-component-touching-bottom,.nexus-component-contact-cut-bottom),
-html.nexus-design-system .nexus-design-surface .nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member[style*="--nexus-component-border"]:not(.is-group-selection-member):is(.nexus-component-touching-bottom,.nexus-component-contact-cut-bottom) {
-  border-bottom-color: transparent !important;
-}
-html.nexus-design-system .nexus-design-surface .nexus-sheet .nexus-canvas .nexus-component:not(.is-group-member):not(:has(.nexus-token-subcanvas)):is(.nexus-component-touching-left,.nexus-component-contact-cut-left),
-html.nexus-design-system .nexus-design-surface .nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member[style*="--nexus-component-border"]:not(.is-group-selection-member):is(.nexus-component-touching-left,.nexus-component-contact-cut-left) {
-  border-left-color: transparent !important;
-}
-html.nexus-design-system .nexus-design-surface .nexus-sheet .nexus-canvas .nexus-group-surface:is(.nexus-group-touching-top,.nexus-group-contact-cut-top) { border-top-color: transparent !important; }
-html.nexus-design-system .nexus-design-surface .nexus-sheet .nexus-canvas .nexus-group-surface:is(.nexus-group-touching-right,.nexus-group-contact-cut-right) { border-right-color: transparent !important; }
-html.nexus-design-system .nexus-design-surface .nexus-sheet .nexus-canvas .nexus-group-surface:is(.nexus-group-touching-bottom,.nexus-group-contact-cut-bottom) { border-bottom-color: transparent !important; }
-html.nexus-design-system .nexus-design-surface .nexus-sheet .nexus-canvas .nexus-group-surface:is(.nexus-group-touching-left,.nexus-group-contact-cut-left) { border-left-color: transparent !important; }
