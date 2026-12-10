@@ -651,7 +651,7 @@
 .nexus-table-settings label { min-width: 0; }
 .nexus-table-settings input { width: 100%; }
 .nexus-component.is-group-member:not(.is-selected) {
-  border-color: transparent !important; outline: 0 !important; box-shadow: none !important;
+  border-color: var(--nexus-component-border, var(--nexus-group-border, var(--nexus-panel-border,#52647b))) !important; outline: 0 !important; box-shadow: none !important;
   background: transparent !important;
 }
 .nexus-group-surface {
@@ -2815,7 +2815,7 @@
 .nexus-sheet-element.is-section { padding:2px 4px !important; }
 .nexus-component.is-group-member {
   background:transparent !important;
-  border-color:transparent !important;
+  border-color: var(--nexus-component-border, var(--nexus-group-border, var(--nexus-panel-border,#52647b))) !important;
   box-shadow:none !important;
 }
 .nexus-component:has(.nexus-token-subcanvas) {
@@ -5578,9 +5578,7 @@ dialog:has(.nexus-layout-edit-form) input { color:var(--nexus-panel-text,#e7edf5
    Classes touching-* descrevem contato de aresta, mas não achatam os dois cantos. */
 
 /* Cards compactos: preserva espaço para o conteúdo e para as representações por regra. */
-.nexus-component.is-compact .nexus-component-content {
-  padding: 2px !important;
-}
+.nexus-component.is-compact .nexus-component-content {/* contact edge suppression removed: both component borders remain visible */}
 .nexus-component.is-compact .nexus-property-representation {
   gap: 2px;
   line-height: 1.05;
@@ -10151,7 +10149,7 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   box-sizing: border-box !important;
   border-width: 1px !important;
   border-style: solid !important;
-  border-color: transparent !important;
+  border-color: var(--nexus-component-border, var(--nexus-group-border, var(--nexus-panel-border,#52647b))) !important;
   border-radius: var(--nexus-component-radius, var(--nexus-group-radius, 7px)) !important;
   background: var(--nexus-component-bg, transparent) !important;
 }
@@ -10162,36 +10160,24 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   border-radius: var(--nexus-component-radius, var(--nexus-group-radius, 7px)) !important;
 }
 .nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-member.is-group-related {
-  border-color: color-mix(
-    in srgb,
-    var(--nexus-highlight-color, #78b7e8) 30%,
-    var(--nexus-component-border, var(--nexus-group-border, #52647b))
-  ) !important;
+  border-color: var(--nexus-component-border, var(--nexus-group-border, var(--nexus-panel-border,#52647b))) !important;
 }
 .nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-member.is-selected:not(.is-group-selection-member) {
-  border-color: color-mix(
-    in srgb,
-    var(--nexus-highlight-color, #78b7e8) 58%,
-    var(--nexus-component-border, var(--nexus-group-border, #52647b))
-  ) !important;
+  border-color: var(--nexus-component-border, var(--nexus-group-border, var(--nexus-panel-border,#52647b))) !important;
 }
 .nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-member.is-group-selection-member {
-  border-color: transparent !important;
+  border-color: var(--nexus-component-border, var(--nexus-group-border, var(--nexus-panel-border,#52647b))) !important;
   outline: none !important;
   box-shadow: none !important;
 }
 .nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-group-surface.is-selected {
   outline: none !important;
   box-shadow: none !important;
-  border-color: color-mix(
-    in srgb,
-    var(--nexus-highlight-color, #78b7e8) 42%,
-    var(--nexus-group-border, #52647b)
-  ) !important;
+  border-color: var(--nexus-group-border, var(--nexus-panel-border,#52647b)) !important;
 }
 .nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-selected:not(.is-group-member) {
   background: var(--nexus-component-bg, var(--nexus-component-containers-background, var(--nexus-panel-card, #273443))) !important;
-  border-color: var(--nexus-highlight-color, #78b7e8) !important;
+  border-color: var(--nexus-component-border, var(--nexus-panel-border,#52647b)) !important;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 42%, transparent) !important;
 }
 
@@ -10257,7 +10243,7 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   border-bottom-left-radius: 0 !important;
 }
 /* In edit mode the group surface owns its shared frame; member borders stay suppressed. */
-.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-member[class*="contact-cut-"]::before { display: none !important; }
+.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-member[class*="contact-cut-"]::before {/* contact edge suppression removed: both component borders remain visible */}
 
 
 /* A superfície do grupo é a borda compartilhada nos dois modos.
@@ -10272,7 +10258,7 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   background: var(--nexus-component-bg, transparent) !important;
   box-shadow: none !important;
 }
-.nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member[class*="contact-cut-"]::before { display: block !important; }
+.nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member[class*="contact-cut-"]::before {/* contact edge suppression removed: both component borders remain visible */}
 .nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member[style*="--nexus-component-border"]:not(.is-group-selection-member) {
   border-color: var(--nexus-component-border) !important;
 }
