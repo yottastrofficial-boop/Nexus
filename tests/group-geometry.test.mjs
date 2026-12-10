@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  getCanvasRelativeBounds,
   getGroupBoundsMap,
   getGroupCompositionBounds,
   normalizeGroupBounds,
@@ -12,6 +13,28 @@ import {
   clampGroupMoveDelta
 } from "../scripts/core/group-geometry.js";
 import { buildGroupHierarchy } from "../scripts/core/group-hierarchy.js";
+
+test("Canvas-relative bounds use rendered geometry and compensate for viewport scaling", () => {
+  const canvas = {
+    offsetWidth: 400, offsetHeight: 200,
+    getBoundingClientRect: () => ({ left: 100, top: 50, width: 800, height: 400 })
+  };
+  const element = {
+    style: { left: "999px", top: "999px", width: "1px", height: "1px" },
+    getBoundingClientRect: () => ({ left: 140, top: 90, width: 160, height: 100 })
+  };
+  assert.deepEqual(getCanvasRelativeBounds(element, canvas), { x: 20, y: 20, w: 80, h: 50 });
+});
+
+test("Canvas-relative bounds fall back to layout offsets when DOM rectangles are unavailable", () => {
+  assert.deepEqual(
+    getCanvasRelativeBounds(
+      { offsetLeft: 25, offsetTop: 35, offsetWidth: 120, offsetHeight: 60 },
+      { offsetWidth: 800, offsetHeight: 600 }
+    ),
+    { x: 25, y: 35, w: 120, h: 60 }
+  );
+});
 
 test("manual frame expands around content without changing component geometry", () => {
   const content = { x: 100, y: 80, w: 120, h: 60 };
