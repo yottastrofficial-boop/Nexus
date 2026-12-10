@@ -1,6 +1,7 @@
 import { findBestAlignmentMatch, getCanvasDropRect } from "../core/canvas-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
-import { cleanupCanvasGroupGeometry, renderCanvasGroups } from "./canvas-group-rendering.js";
+import { renderCanvasGroups } from "./canvas-group-rendering.js";
+import { cleanupCanvasGroupGeometry } from "./canvas-group-rendering.js";
 import { getGroupsFullyContainedInSelection, resolveGroupContextMenuSelection, resolveStructuralSelection } from "../core/group-hierarchy.js";
 import { clampGroupMoveDelta, getGroupBoundsMap, getGroupCompositionBounds, normalizeGroupBounds, resolveGroupBounds, resizeGroupBounds, translateGroupBounds, translateGroupGeometry, translateGroupLayoutOrigin, unionGroupBounds } from "../core/group-geometry.js";
 import { createListenerScope } from "../core/listener-scope.js";
