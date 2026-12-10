@@ -148,8 +148,8 @@ const partialCanvas = {
   querySelectorAll: selector => selector === ".nexus-component" ? [partialAnchor, partialReceiver] : []
 };
 updateCanvasConnectedCorners(partialCanvas);
-assert.equal(partialReceiver.classList.contains("nexus-component-contact-cut-left"), true);
-assert.match(partialReceiver.style.getPropertyValue("--nexus-contact-cut-left"), /linear-gradient\(to bottom/);
+assert.equal(partialReceiver.classList.contains("nexus-component-contact-cut-left"), false);
+assert.equal(partialReceiver.style.getPropertyValue("--nexus-contact-cut-left"), "");
 assert.equal(partialAnchor.classList.contains("nexus-component-contact-cut-right"), false);
 Object.assign(movingBBounds, rect(200, 0, 100, 100));
 assert.equal(updateCanvasConnectedCorners(movingCanvas).contacts, 0,
