@@ -224,6 +224,13 @@ export function updateCanvasConnectedCorners(canvas, tolerance = 2.5) {
     }
   });
 
+  // Also clear marks for nodes that did not emit a style mutation in this
+  // pass, so a later genuine user edit is never mistaken for an internal write.
+  if (typeof queueMicrotask === "function") {
+    queueMicrotask(() => items.forEach(item => internalStyleMutations.delete(item.node)));
+  } else {
+    items.forEach(item => internalStyleMutations.delete(item.node));
+  }
   return { surfaces: visible.length, contacts: result.contacts };
 }
 
