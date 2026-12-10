@@ -19,7 +19,7 @@ import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
-import { buildGroupHierarchy, getExplicitlySelectedGroups, getGroupDescendantComponentIds, getGroupInspectionComponentIds, getGroupsFullyContainedInSelection, getGroupsSelectedForUngroup, pruneEmptyGroups, validateGroupParent, resolveStructuralSelection } from "../core/group-hierarchy.js";
+import { buildGroupHierarchy, getExplicitlySelectedGroups, getGroupDescendantComponentIds, getGroupInspectionComponentIds, getGroupsFullyContainedInSelection, getGroupsSelectedForUngroup, pruneEmptyGroups, validateGroupParent, resolveStructuralSelection, normalizeGroupHierarchyData } from "../core/group-hierarchy.js";
 import { getGroupBoundsMap, getGroupCompositionBounds, getGroupCopyOffset, normalizeGroupBounds, translateGroupBounds, translateGroupGeometry } from "../core/group-geometry.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
@@ -994,6 +994,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
       c.x = clamp(Number(c.x) || 0, 0, layout.width - c.w);
       c.y = clamp(Number(c.y) || 0, 0, layout.height - c.h);
     }
+    const repairedHierarchy = normalizeGroupHierarchyData(layout.groups, layout.components);
+    layout.groups = repairedHierarchy.groups;
     const validIds = new Set(layout.components.map(c => c.id));
     const assignedGroupMembers = new Set();
     layout.groups = layout.groups.map(group => ({ ...group, componentIds:[...new Set(group.componentIds??[])].filter(id=>{if(!validIds.has(id)||assignedGroupMembers.has(id))return false;assignedGroupMembers.add(id);return true;}) }));
