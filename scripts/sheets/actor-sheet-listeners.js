@@ -205,23 +205,24 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
           selectedComponentIds.add(String(id));
         }
       }
-      const coveredIds = new Set([...selectedGroupIds].flatMap(id =>
-        sheet._groupHierarchy?.descendants?.get(String(id)) ?? []
-      ).map(String));
-      const directCount = [...selectedComponentIds].filter(id => !coveredIds.has(id)).length;
-      const groupableCount = selectedGroupIds.size + directCount;
+      const structuralSelection = resolveStructuralSelection(
+        sheet._currentLayout?.groups ?? [],
+        sheet._currentLayout?.components ?? [],
+        [...selectedComponentIds],
+        [...selectedGroupIds]
+      );
       const groupSelection = {
         componentIds: [...selectedComponentIds],
         groupIds: [...selectedGroupIds]
       };
       const actions = [];
-      if (groupableCount >= 2) {
+      if (sheet._mode === "edit" && structuralSelection.ids.length >= 2) {
         actions.push({
           label: "Agrupar seleção",
           action: () => sheet._groupSelection(html, groupSelection)
         });
       }
-      if (selectedGroupIds.size || selectedComponentIds.size >= 2) {
+      if (sheet._mode === "edit" && (selectedGroupIds.size || selectedComponentIds.size >= 2)) {
         actions.push({
           label: "Desagrupar seleção",
           action: () => sheet._ungroupSelection(html, groupSelection)
