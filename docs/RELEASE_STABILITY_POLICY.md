@@ -1,3 +1,7 @@
+## Build candidata — 1.0.0.223
+
+A candidata 1.0.0.223 reúne ajustes de divisórias internas, prevenção de feedback do observador de bordas, resolução hierárquica das superfícies e aplicação do tema de containers a grupos e membros. Os modos de layout já eram aplicados durante a normalização do layout; esta build preserva esse fluxo e não declara uma nova implementação do motor. A publicação depende dos workflows oficiais, da construção/verificação do ZIP e da sincronização do manifesto. A homologação visual e funcional no Foundry VTT 14.360 permanece pendente. O checkpoint funcional confirmado permanece em 1.0.0.70.
+
 ## Estado de distribuição — 1.0.0.222 (publicada)
 
 A versão 1.0.0.222 reúne correções de agrupamento, captura da seleção contextual, preservação de subgrupos, validação da hierarquia e contatos simétricos dos cantos do Canvas. A CI, a construção do pacote, a release oficial `v1.0.0.222`, o asset `nexus.zip` e a sincronização do manifesto estável foram confirmados pelo workflow 48393848191. A homologação manual no Foundry VTT 14.360 permanece pendente. O último checkpoint funcional confirmado permanece em 1.0.0.70; a publicação automatizada não o promove.
