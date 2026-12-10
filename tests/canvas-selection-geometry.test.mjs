@@ -26,13 +26,13 @@ assert.match(groupMemberBase, /box-sizing:\s*border-box\s*!important/);
 assert.match(groupMemberBase, /border-width:\s*1px\s*!important/);
 assert.match(groupMemberBase, /border-style:\s*solid\s*!important/);
 assert.match(groupMemberBase, /border-color:\s*var\(--nexus-component-border,\s*var\(--nexus-group-border/);
-assert.match(selectedMember, /border-color:\s*color-mix/);
+assert.match(selectedMember, /border-color:\s*var\(--nexus-component-border/);
 assert.doesNotMatch(groupSelectedMember, /border-color:\s*transparent/);
-assert.match(relatedMember, /border-color:\s*color-mix/);
+assert.match(relatedMember, /border-color:\s*var\(--nexus-component-border/);
 assert.doesNotMatch(selectedMember, /border:\s*1px\s+solid/i,
   "Selection must not introduce a new border box.");
 assert.match(selectedComponent, /background:\s*var\(--nexus-component-bg/);
-assert.match(selectedComponent, /border-color:\s*var\(--nexus-highlight-color/);
+assert.match(selectedComponent, /border-color:\s*var\(--nexus-component-border/);
 assert.match(selectedComponent, /box-shadow:\s*inset 0 0 0 1px/);
 assert.match(designSystemStyles, /nexus-component\.is-selected:not\(\.is-group-member\)[\s\S]*?border-color:\s*var\(--nexus-highlight-color/,
   "the Design System must preserve the standalone selection border highlight");
@@ -66,5 +66,17 @@ assert.match(groupRenderer, /surface\.classList\.toggle\("is-static", sheet\._mo
   "group surfaces remain part of the shared render tree while interaction state changes by mode");
 assert.doesNotMatch(styles, /\.nexus-sheet\[data-mode="edit"\] \.nexus-canvas \.nexus-component\.is-group-member\[style\*="--nexus-component-border"\]\s*\{\s*border\s*:/,
   "An inline border override must not force an unselected group-member border to show.");
+
+
+// Group actions must use the full hierarchy, not only direct componentIds,
+// and context-menu actions must receive the selection captured when opened.
+const canvasInteractions = read("../scripts/sheets/canvas-interactions.js");
+const listeners = read("../scripts/sheets/actor-sheet-listeners.js");
+assert.match(canvasInteractions, /hierarchyForUngroup\\?\\.descendants\\?\\.get\\(String\\(group\\.id\\)\\)/,
+  "Ungroup availability must include nested descendants");
+assert.match(canvasInteractions, /sheet\\._ungroupSelection\\(\\$\\(root\\), ungroupSelectionAtMenuOpen\\)/,
+  "Context-menu ungroup must use the captured group/component selection");
+assert.match(listeners, /action === "ungroup-selection"[\\s\\S]*?groupIds: \\[\\.\\.\\.\\(sheet\\._selectedGroupIds/,
+  "Toolbar ungroup must pass an explicit selection snapshot");
 
 console.log("NEXUS Canvas selection geometry contract: OK");
