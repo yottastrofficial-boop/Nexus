@@ -186,39 +186,19 @@ export function updateCanvasConnectedCorners(canvas, tolerance = 2.5) {
       && item.rect.width > 0
       && item.rect.height > 0);
 
-  // Group members are internal content, not external surfaces. Their edges
-  // must never participate in the shared-border calculation for their group.
-  const participants = visible.filter(item =>
-    !item.component || !item.node.classList.contains("is-group-member")
-  );
-
-  // Parent/child group frames overlap by design. Treating them as neighbors
-  // would incorrectly flatten the outer frame using its own nested contents.
-  const groupParentById = new Map(groups.map(group => [
-    String(group.dataset?.groupId ?? ""),
-    String(group.dataset?.parentGroupId ?? "")
-  ]));
-  const isAncestorPair = (a, b) => {
-    if (!a || !b || a === b) return false;
-    const contains = (ancestor, descendant) => {
-      const visited = new Set();
-      let parent = groupParentById.get(descendant) ?? "";
-      while (parent && !visited.has(parent)) {
-        if (parent === ancestor) return true;
-        visited.add(parent);
-        parent = groupParentById.get(parent) ?? "";
-      }
-      return false;
-    };
-    return contains(a, b) || contains(b, a);
-  };
-
+  // Every visible component and group surface remains a participant.
+  // Contacts are allowed only between siblings in the same hierarchy level:
+  // - root cards contact root groups/cards;
+  // - members contact other members of their direct group;
+  // - a group frame never contacts its own members or ancestor/descendant frames.
+  const participants = visible;
+  const parentIdOf = item => item.component
+    ? String(item.node.dataset?.groupId ?? "")
+    : String(item.node.dataset?.parentGroupId ?? "");
   const rectangles = participants.map(item => item.rect);
-  const candidatePairs = [...iterateCanvasContactPairs(rectangles, tolerance)].filter(([i, j]) => {
-    const a = participants[i], b = participants[j];
-    return !( !a.component && !b.component &&
-      isAncestorPair(String(a.node.dataset?.groupId ?? ""), String(b.node.dataset?.groupId ?? "")) );
-  });
+  const candidatePairs = [...iterateCanvasContactPairs(rectangles, tolerance)].filter(([i, j]) =>
+    parentIdOf(participants[i]) === parentIdOf(participants[j])
+  );
   const result = getCanvasCornerContactClasses(rectangles, tolerance, candidatePairs);
 
   participants.forEach((item, index) => {
