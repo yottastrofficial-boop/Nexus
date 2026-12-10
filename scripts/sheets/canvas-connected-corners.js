@@ -45,108 +45,40 @@ const pointTouchesBorder = (point, rect, tolerance) => {
  * Returns the exact corners and sides involved in contacts between rectangles.
  * The returned classes array keeps the same indices as the input.
  */
-const createContactCuts = () => ({ top: [], right: [], bottom: [], left: [] });
-const addContactCut = (cuts, side, start, end) => {
-  if (end > start) cuts[side].push([start, end]);
-};
-const mergeContactCuts = intervals => {
-  const sorted = intervals.sort((a, b) => a[0] - b[0]);
-  const merged = [];
-  for (const interval of sorted) {
-    const previous = merged.at(-1);
-    if (previous && interval[0] <= previous[1]) previous[1] = Math.max(previous[1], interval[1]);
-    else merged.push([...interval]);
-  }
-  return merged;
-};
-const contactGradient = (intervals, length, axis, color) => {
-  const merged = mergeContactCuts(intervals);
-  const stops = [];
-  let cursor = 0;
-  for (const [start, end] of merged) {
-    if (start > cursor) stops.push(`${color} ${cursor}px`, `${color} ${start}px`);
-    stops.push(`transparent ${start}px`, `transparent ${end}px`);
-    cursor = end;
-  }
-  if (cursor < length) stops.push(`${color} ${cursor}px`, `${color} ${length}px`);
-  if (!stops.length) return "";
-  return `linear-gradient(${axis === "horizontal" ? "to right" : "to bottom"}, ${stops.join(", ")})`;
-};
-
 /**
  * Returns per-component corner classes and exact shared-edge intervals.
  * Both rectangles are evaluated symmetrically; unrelated corners remain untouched.
  */
 export function getCanvasCornerContactClasses(rectangles = [], tolerance = 2.5, candidatePairs = null) {
   const classes = rectangles.map(() => new Set());
-  const cuts = rectangles.map(createContactCuts);
   let contacts = 0;
-
   const pairs = candidatePairs ?? iterateCanvasContactPairs(rectangles, tolerance);
   for (const [i, j] of pairs) {
     const a = rectangles[i], b = rectangles[j];
-    const overlapX = Math.min(a.right, b.right) - Math.max(a.left, b.left);
-    const overlapY = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
-    let touching = false;
-
-    if (overlapY > tolerance && Math.abs(a.right - b.left) <= tolerance) {
-      const start = Math.max(a.top, b.top) - b.top;
-      const end = Math.min(a.bottom, b.bottom) - b.top;
-      if (start <= tolerance && end >= (b.height ?? b.bottom - b.top) - tolerance) classes[j].add("touching-left");
-      else { classes[j].add("contact-cut-left"); addContactCut(cuts[j], "left", start, end); }
-      touching = true;
-    } else if (overlapY > tolerance && Math.abs(a.left - b.right) <= tolerance) {
-      const start = Math.max(a.top, b.top) - a.top;
-      const end = Math.min(a.bottom, b.bottom) - a.top;
-      if (start <= tolerance && end >= (a.height ?? a.bottom - a.top) - tolerance) classes[i].add("touching-right");
-      else { classes[i].add("contact-cut-right"); addContactCut(cuts[i], "right", start, end); }
-      touching = true;
-    } else if (overlapX > tolerance && Math.abs(a.bottom - b.top) <= tolerance) {
-      const start = Math.max(a.left, b.left) - b.left;
-      const end = Math.min(a.right, b.right) - b.left;
-      if (start <= tolerance && end >= (b.width ?? b.right - b.left) - tolerance) classes[j].add("touching-top");
-      else { classes[j].add("contact-cut-top"); addContactCut(cuts[j], "top", start, end); }
-      touching = true;
-    } else if (overlapX > tolerance && Math.abs(a.top - b.bottom) <= tolerance) {
-      const start = Math.max(a.left, b.left) - a.left;
-      const end = Math.min(a.right, b.right) - a.left;
-      if (start <= tolerance && end >= (a.width ?? a.right - a.left) - tolerance) classes[i].add("touching-bottom");
-      else { classes[i].add("contact-cut-bottom"); addContactCut(cuts[i], "bottom", start, end); }
-      touching = true;
-    }
-
-    // Evaluate every corner independently on both rectangles. A contact
-    // involving one corner must never flatten unrelated corners, and pair
-    // ordering must not decide which component receives the corner adjustment.
+    let touching = (
+      ((Math.abs(a.right - b.left) <= tolerance || Math.abs(a.left - b.right) <= tolerance)
+        && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > tolerance)
+      || ((Math.abs(a.bottom - b.top) <= tolerance || Math.abs(a.top - b.bottom) <= tolerance)
+        && Math.min(a.right, b.right) - Math.max(a.left, b.left) > tolerance)
+    );
     const cornersA = [
-      { name: "tl", x: a.left, y: a.top },
-      { name: "tr", x: a.right, y: a.top },
-      { name: "br", x: a.right, y: a.bottom },
-      { name: "bl", x: a.left, y: a.bottom }
+      { name: "tl", x: a.left, y: a.top }, { name: "tr", x: a.right, y: a.top },
+      { name: "br", x: a.right, y: a.bottom }, { name: "bl", x: a.left, y: a.bottom }
     ];
     const cornersB = [
-      { name: "tl", x: b.left, y: b.top },
-      { name: "tr", x: b.right, y: b.top },
-      { name: "br", x: b.right, y: b.bottom },
-      { name: "bl", x: b.left, y: b.bottom }
+      { name: "tl", x: b.left, y: b.top }, { name: "tr", x: b.right, y: b.top },
+      { name: "br", x: b.right, y: b.bottom }, { name: "bl", x: b.left, y: b.bottom }
     ];
-    for (const corner of cornersA) {
-      if (!pointTouchesBorder(corner, b, tolerance)) continue;
-      classes[i].add("corner-square-" + corner.name);
-      touching = true;
+    for (const corner of cornersA) if (pointTouchesBorder(corner, b, tolerance)) {
+      classes[i].add("corner-square-" + corner.name); touching = true;
     }
-    for (const corner of cornersB) {
-      if (!pointTouchesBorder(corner, a, tolerance)) continue;
-      classes[j].add("corner-square-" + corner.name);
-      touching = true;
+    for (const corner of cornersB) if (pointTouchesBorder(corner, a, tolerance)) {
+      classes[j].add("corner-square-" + corner.name); touching = true;
     }
-
     if (touching) contacts++;
   }
-
-  return { classes, cuts: cuts.map(item => Object.fromEntries(
-    Object.entries(item).map(([side, intervals]) => [side, mergeContactCuts(intervals)])
-  )), contacts };
+  // Compatibility shape only: contacts never suppress or redraw border segments.
+  return { classes, cuts: rectangles.map(() => ({ top: [], right: [], bottom: [], left: [] })), contacts };
 }
 
 export function updateCanvasConnectedCorners(canvas, tolerance = 2.5) {
@@ -209,19 +141,7 @@ export function updateCanvasConnectedCorners(canvas, tolerance = 2.5) {
     for (const className of result.classes[index]) {
       item.node.classList.add(item.prefix + className);
     }
-    const color = item.component
-      ? "var(--nexus-component-border, var(--nexus-accent-color, #52647b))"
-      : "var(--nexus-group-border, #53677f)";
-    for (const side of sideNames) {
-      const intervals = result.cuts[index]?.[side] ?? [];
-      if (!intervals.length) continue;
-      const dimension = side === "top" || side === "bottom" ? "horizontal" : "vertical";
-      const length = dimension === "horizontal" ? item.rect.width : item.rect.height;
-      const gradient = contactGradient(intervals, length, dimension, color);
-      if (!gradient) continue;
-      item.node.classList.add(item.prefix + "contact-cut-" + side);
-      item.node.style?.setProperty?.("--nexus-contact-cut-" + side, gradient);
-    }
+
   });
 
   // Also clear marks for nodes that did not emit a style mutation in this
