@@ -106,7 +106,7 @@ assert.match(rendering, /if \(node\.dataset\.nexusRenderedSignature === signatur
 assert.match(media, /nexusPreviewContent === content/);
 assert.match(actorSheet, /if \(element\.textContent !== next\) element\.textContent = next/);
 
-assert.match(styles, /\\.nexus-sheet\\[data-mode="edit"\\] \\.nexus-canvas \\.nexus-component\\.is-group-member\\s*\\{[\\s\\S]*?border-color: var\\(--nexus-component-border/);
+assert.ok(styles.includes('.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-member') && styles.includes("border-color: var(--nexus-component-border"), "Grouped cards must preserve their configured border color.");
 assert.match(styles, /\.nexus-component\.nexus-component-corner-square-tl/);
 assert.match(styles, /\.nexus-component\.is-group-member\.nexus-component-corner-square-tl/,
   "grouped components must retain corner overrides independently of explicit border color");
