@@ -203,3 +203,18 @@ test("visible parent bounds exclude descendants hidden by inherited group state"
   assert.deepEqual(visibleBounds.get("visible-parent"), { x: 10, y: 10, w: 100, h: 50 });
   assert.equal(visibleBounds.has("hidden-child"), false);
 });
+
+
+test("composition bounds include expanded manual frames at every nested level", () => {
+  const groups = [
+    { id:"root", manualBounds:{x:100,y:100,w:180,h:120} },
+    { id:"middle", parentGroupId:"root", manualBounds:{x:70,y:60,w:260,h:190} },
+    { id:"leaf", parentGroupId:"middle", manualBounds:{x:20,y:15,w:340,h:240} }
+  ];
+  const components = [{id:"card",x:120,y:110,w:80,h:50}];
+  assert.deepEqual(
+    getGroupCompositionBounds(groups, components),
+    {x:20,y:15,w:340,h:240},
+    "outer composition placement must include the widest nested manual frame"
+  );
+});
