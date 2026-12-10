@@ -224,7 +224,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       if (selectedGroupIds.size || selectedComponentIds.size >= 2) {
         actions.push({
           label: "Desagrupar seleção",
-          action: () => sheet._ungroupSelection(html)
+          action: () => sheet._ungroupSelection(html, groupSelection)
         });
       }
       if (actions.length) actions.push({ separator: true });
