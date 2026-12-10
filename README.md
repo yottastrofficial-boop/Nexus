@@ -2,9 +2,9 @@
 
 Versão 1.0.0.227 — manifesto estável publicado. Build candidata da main: 1.0.0.228 — integridade estrutural dos grupos do Canvas.
 
-**Build candidata:** 1.0.0.227. Esta revisão preserva a seleção de vários grupos e componentes avulsos quando o menu contextual é aberto sobre um grupo já selecionado. A homologação no Foundry VTT 14.360 permanece pendente.
+**Build candidata:** 1.0.0.228. Esta revisão corrige a integridade estrutural dos grupos do Canvas, incluindo seleção múltipla, movimentação de composições, reordenação, desagrupamento aninhado, estados herdados e reparação da hierarquia. A homologação no Foundry VTT 14.360 permanece pendente.
 
-A suíte automatizada e a geração do pacote da candidata 1.0.0.227 precisam ser aprovadas pelo workflow oficial. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente.
+A suíte automatizada e a geração do pacote da candidata 1.0.0.228 foram aprovadas pelo workflow oficial. A validação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente.
 
 **Compatibilidade-alvo:** Foundry VTT 14, build 360.
 
