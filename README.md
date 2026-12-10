@@ -1,6 +1,6 @@
 # NEXUS RPG
 
-Versão 1.0.0.225 — manifesto estável publicado.
+Versão 1.0.0.226 — correção de preservação da hierarquia durante agrupamento misto.
 
 **Build candidata:** 1.0.0.225. Esta revisão oculta bordas internas por padrão, revela somente os componentes diretos do grupo inspecionado e preserva as superfícies independentes de subgrupos. A publicação depende da CI e do workflow oficial; a homologação no Foundry VTT 14.360 permanece pendente.
 
