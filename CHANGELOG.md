@@ -1,3 +1,12 @@
+## 1.0.0.226 — Preservação da hierarquia em agrupamento misto
+
+- Corrige a seleção múltipla por Ctrl/Cmd+clique para preservar a identidade dos grupos explicitamente selecionados ao adicionar ou remover componentes.
+- Descarta a seleção explícita de um grupo somente quando a seleção deixa de conter todos os seus descendentes.
+- Evita que o agrupamento misto trate os descendentes de um grupo selecionado como componentes avulsos, preservando os contêineres originais como unidades hierárquicas.
+- Adiciona contrato automatizado para proteger a preservação da seleção de grupos.
+
+> Correção estrutural. A validação automatizada e a publicação do pacote não substituem a homologação manual no Foundry VTT 14.360. O checkpoint funcional permanece em 1.0.0.70 até a validação de agrupamento, desagrupamento, seleção hierárquica e persistência.
+
 ## 1.0.0.225 — Hierarquia visual e inspeção contextual de grupos aninhados
 
 - Oculta por padrão as bordas internas dos componentes membros de grupos, mantendo a superfície externa de cada grupo visível.
