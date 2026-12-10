@@ -188,7 +188,46 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
     };
     const openSheetLibraryContextMenu = (event, card, groupId = "") => {
       currentRoot._nexusSheetLibraryContextCleanup?.();
+      const selectedComponentIds = new Set([...(sheet._selectedIds ?? [])].map(String));
+      const selectedGroupIds = new Set([...(sheet._selectedGroupIds ?? [])].map(String));
+      if (card) {
+        const targetId = String(card.dataset?.id ?? "");
+        if (targetId && !selectedComponentIds.has(targetId)) {
+          selectedComponentIds.clear();
+          selectedGroupIds.clear();
+          selectedComponentIds.add(targetId);
+        }
+      } else if (groupId && !selectedGroupIds.has(String(groupId))) {
+        selectedComponentIds.clear();
+        selectedGroupIds.clear();
+        selectedGroupIds.add(String(groupId));
+        for (const id of sheet._groupHierarchy?.descendants?.get(String(groupId)) ?? []) {
+          selectedComponentIds.add(String(id));
+        }
+      }
+      const coveredIds = new Set([...selectedGroupIds].flatMap(id =>
+        sheet._groupHierarchy?.descendants?.get(String(id)) ?? []
+      ).map(String));
+      const directCount = [...selectedComponentIds].filter(id => !coveredIds.has(id)).length;
+      const groupableCount = selectedGroupIds.size + directCount;
+      const groupSelection = {
+        componentIds: [...selectedComponentIds],
+        groupIds: [...selectedGroupIds]
+      };
       const actions = [];
+      if (groupableCount >= 2) {
+        actions.push({
+          label: "Agrupar seleção",
+          action: () => sheet._groupSelection(html, groupSelection)
+        });
+      }
+      if (selectedGroupIds.size || selectedComponentIds.size >= 2) {
+        actions.push({
+          label: "Desagrupar seleção",
+          action: () => sheet._ungroupSelection(html, groupSelection)
+        });
+      }
+      if (actions.length) actions.push({ separator: true });
       if (card || groupId) {
         actions.push({
           label: "Salvar na Biblioteca…",

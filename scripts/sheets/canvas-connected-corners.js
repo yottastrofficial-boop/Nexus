@@ -5,6 +5,7 @@
 const cornerNames = ["tl", "tr", "br", "bl"];
 const sideNames = ["top", "right", "bottom", "left"];
 const observerByCanvas = new WeakMap();
+const internalStyleMutations = new WeakSet();
 
 export function* iterateCanvasContactPairs(rectangles = [], tolerance = 2.5) {
   const ordered = rectangles
@@ -160,6 +161,9 @@ export function updateCanvasConnectedCorners(canvas, tolerance = 2.5) {
 
   for (const item of items) {
     const { node, prefix, component } = item;
+    // Mark nodes before writing contact-only styles. The mutation observer
+    // ignores this batch, preventing the geometry engine from observing itself.
+    internalStyleMutations.add(node);
     for (const side of sideNames) {
       node.classList.remove(prefix + "contact-cut-" + side);
       node.style?.removeProperty?.("--nexus-contact-cut-" + side);
@@ -186,11 +190,22 @@ export function updateCanvasConnectedCorners(canvas, tolerance = 2.5) {
       && item.rect.width > 0
       && item.rect.height > 0);
 
-  const rectangles = visible.map(item => item.rect);
-  const candidatePairs = [...iterateCanvasContactPairs(rectangles, tolerance)];
+  // Every visible component and group surface remains a participant.
+  // Contacts are allowed only between siblings in the same hierarchy level:
+  // - root cards contact root groups/cards;
+  // - members contact other members of their direct group;
+  // - a group frame never contacts its own members or ancestor/descendant frames.
+  const participants = visible;
+  const parentIdOf = item => item.component
+    ? String(item.node.dataset?.groupId ?? "")
+    : String(item.node.dataset?.parentGroupId ?? "");
+  const rectangles = participants.map(item => item.rect);
+  const candidatePairs = [...iterateCanvasContactPairs(rectangles, tolerance)].filter(([i, j]) =>
+    parentIdOf(participants[i]) === parentIdOf(participants[j])
+  );
   const result = getCanvasCornerContactClasses(rectangles, tolerance, candidatePairs);
 
-  visible.forEach((item, index) => {
+  participants.forEach((item, index) => {
     for (const className of result.classes[index]) {
       item.node.classList.add(item.prefix + className);
     }
@@ -209,6 +224,13 @@ export function updateCanvasConnectedCorners(canvas, tolerance = 2.5) {
     }
   });
 
+  // Also clear marks for nodes that did not emit a style mutation in this
+  // pass, so a later genuine user edit is never mistaken for an internal write.
+  if (typeof queueMicrotask === "function") {
+    queueMicrotask(() => items.forEach(item => internalStyleMutations.delete(item.node)));
+  } else {
+    items.forEach(item => internalStyleMutations.delete(item.node));
+  }
   return { surfaces: visible.length, contacts: result.contacts };
 }
 
@@ -225,7 +247,15 @@ export function observeCanvasConnectedCorners(canvas) {
       });
     };
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null;
-    const mutationObserver = typeof MutationObserver === "function" ? new MutationObserver(schedule) : null;
+    const mutationObserver = typeof MutationObserver === "function" ? new MutationObserver(records => {
+      let hasExternalMutation = false;
+      for (const mutation of records) {
+        if (internalStyleMutations.has(mutation.target)) continue;
+        hasExternalMutation = true;
+      }
+      for (const mutation of records) internalStyleMutations.delete(mutation.target);
+      if (hasExternalMutation) schedule();
+    }) : null;
     mutationObserver?.observe(canvas, {
       subtree: true, childList: true, attributes: true, attributeFilter: ["style"]
     });

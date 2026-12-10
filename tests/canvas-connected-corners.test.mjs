@@ -156,3 +156,82 @@ Object.assign(movingBBounds, rect(200, 0, 100, 100));
 assert.equal(updateCanvasConnectedCorners(movingCanvas).contacts, 0,
   "moving a component away must remove stale contact classes");
 assert.equal(movingA.classList.contains("nexus-component-touching-right"), false);
+
+
+// Internal components must not affect the outer border of their own group.
+const internalMember = createNode(rect(0, 0, 100, 100), []);
+internalMember.classList.add("is-group-member");
+internalMember.dataset = { groupId: "group-a" };
+const ownGroupSurface = createNode(rect(0, 0, 100, 100));
+ownGroupSurface.dataset = { groupId: "group-a", parentGroupId: "" };
+const externalNeighbor = createNode(rect(100, 25, 100, 50));
+externalNeighbor.dataset = {};
+const groupedCanvas = {
+  dataset: {},
+  querySelectorAll: selector => selector === ".nexus-component"
+    ? [internalMember, externalNeighbor]
+    : selector === ".nexus-group-surface" ? [ownGroupSurface] : []
+};
+const groupedResult = updateCanvasConnectedCorners(groupedCanvas);
+assert.equal(groupedResult.surfaces, 3, "all visible surfaces are counted, including internal members");
+assert.equal(groupedResult.contacts, 1, "only the group surface and external component form a contact");
+assert.equal(externalNeighbor.classList.contains("nexus-component-touching-left"), true,
+  "the external component reacts to the group surface");
+assert.equal(internalMember.classList.contains("nexus-component-corner-square-tr"), false,
+  "an internal member cannot square the outer group corner");
+assert.equal(internalMember.classList.contains("nexus-component-contact-cut-right"), false,
+  "an internal member cannot cut its own group's external border");
+
+// Nested group frames are containment, not neighboring surfaces.
+const nestedParentFrame = createNode(rect(0, 0, 200, 200));
+nestedParentFrame.dataset = { groupId: "parent", parentGroupId: "" };
+const nestedChildFrame = createNode(rect(20, 20, 100, 100));
+nestedChildFrame.dataset = { groupId: "child", parentGroupId: "parent" };
+const nestedCanvas = {
+  dataset: {},
+  querySelectorAll: selector => selector === ".nexus-component" ? []
+    : selector === ".nexus-group-surface" ? [nestedParentFrame, nestedChildFrame] : []
+};
+assert.equal(updateCanvasConnectedCorners(nestedCanvas).contacts, 0,
+  "a parent group must not react to its own child group's frame");
+assert.equal(nestedParentFrame.classList.contains("nexus-group-corner-square-tl"), false);
+assert.equal(nestedChildFrame.classList.contains("nexus-group-corner-square-tl"), false);
+
+
+// Hierarchy-aware contact calculation keeps inner dividers while isolating
+// every group frame from its own members and from ancestor/descendant frames.
+const rootSurface = createNode(rect(0, 0, 200, 160));
+rootSurface.dataset = { groupId: "root-group", parentGroupId: "" };
+const innerLeft = createNode(rect(20, 25, 60, 60));
+innerLeft.dataset = { groupId: "root-group" };
+innerLeft.classList.add("is-group-member");
+const innerRight = createNode(rect(80, 25, 60, 60));
+innerRight.dataset = { groupId: "root-group" };
+innerRight.classList.add("is-group-member");
+const outsideCard = createNode(rect(200, 30, 100, 90));
+outsideCard.dataset = {};
+const childSurface = createNode(rect(30, 100, 100, 50));
+childSurface.dataset = { groupId: "child-group", parentGroupId: "root-group" };
+const siblingChildSurface = createNode(rect(130, 100, 60, 50));
+siblingChildSurface.dataset = { groupId: "sibling-child", parentGroupId: "root-group" };
+const hierarchyCanvas = {
+  dataset: {},
+  querySelectorAll: selector => selector === ".nexus-component"
+    ? [innerLeft, innerRight, outsideCard]
+    : selector === ".nexus-group-surface"
+      ? [rootSurface, childSurface, siblingChildSurface] : []
+};
+const hierarchyResult = updateCanvasConnectedCorners(hierarchyCanvas);
+assert.equal(hierarchyResult.surfaces, 6);
+assert.equal(hierarchyResult.contacts, 3,
+  "only same-level contacts count: inner cards, root group/external card, and sibling child groups");
+assert.equal(innerRight.classList.contains("nexus-component-touching-left"), true,
+  "cards inside a group retain their shared divider");
+assert.equal(outsideCard.classList.contains("nexus-component-touching-left"), true,
+  "the external root-level card reacts to the root group");
+assert.equal(siblingChildSurface.classList.contains("nexus-group-touching-left"), true,
+  "sibling subgroups can react to one another");
+assert.equal(rootSurface.classList.contains("nexus-group-corner-square-tl"), false,
+  "the root group is not flattened by its own child components or nested groups");
+assert.equal(childSurface.classList.contains("nexus-group-corner-square-tl"), false,
+  "a child group does not react to its ancestor surface");

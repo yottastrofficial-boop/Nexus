@@ -67,6 +67,12 @@ assert.ok(containerOverrides.includes(":not(.nexus-component-corner-square-tl)")
   "Container radius customization must preserve connected-corner geometry.");
 assert.ok(containerOverrides.includes(":not(.is-selected):not(.is-active):not(.active)"),
   "Container customization must leave selection and active-state styling to the highlights category.");
+assert.ok(containerOverrides.includes(".nexus-group-surface"),
+  "Container customization must also reach group frames.");
+assert.ok(containerOverrides.includes(".nexus-component.is-group-member"),
+  "Container customization must also reach cards inside groups.");
+assert.ok(containerOverrides.includes("--nexus-group-border: #556677 !important"),
+  "Group frames must receive the custom container border token.");
 assert.ok(containerOverrides.includes(":not(.is-group-member):not(:has(.nexus-token-subcanvas))"),
   "Container customization must not override group members or token subcanvases.");
 assert.equal(validateDesignCss(":scope { background-color: #223344 !important; }").valid, false,

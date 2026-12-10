@@ -231,3 +231,37 @@ assert.deepEqual(
   [],
   "an empty selection must not resolve any group for ungrouping"
 );
+
+
+// Selecting two complete sibling groups must expose both as independent
+// children for a new parent composition, without double-counting their cards.
+const siblingSelectionGroups = [
+  { id: "sibling-parent", parentGroupId: "", componentIds: [] },
+  { id: "sibling-a", parentGroupId: "sibling-parent", componentIds: ["sibling-card-a"] },
+  { id: "sibling-b", parentGroupId: "sibling-parent", componentIds: ["sibling-card-b"] }
+];
+const siblingSelectionComponents = [
+  { id: "sibling-card-a" },
+  { id: "sibling-card-b" }
+];
+const siblingSelectionHierarchy = buildGroupHierarchy(siblingSelectionGroups, siblingSelectionComponents);
+assert.deepEqual(
+  getExplicitlySelectedGroups(
+    siblingSelectionGroups,
+    siblingSelectionHierarchy,
+    ["sibling-card-a", "sibling-card-b"],
+    ["sibling-a", "sibling-b"]
+  ).map(group => group.id),
+  ["sibling-a", "sibling-b"],
+  "two complete selected groups remain separate groupable children"
+);
+assert.deepEqual(
+  getGroupsSelectedForUngroup(
+    siblingSelectionGroups,
+    siblingSelectionComponents,
+    ["sibling-card-a", "sibling-card-b"],
+    ["sibling-a", "sibling-b"]
+  ).map(group => group.id),
+  ["sibling-a", "sibling-b"],
+  "ungrouping two selected sibling groups removes only those selected levels"
+);

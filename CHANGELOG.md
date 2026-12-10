@@ -1,3 +1,14 @@
+## 1.0.0.223 — Revisão estrutural do Canvas: grupos, divisórias, bordas e temas
+
+- Preserva divisórias internas entre componentes agrupados, desenhando uma única borda por junção e mantendo os contatos parciais.
+- Impede ciclos de atualização causados pelo observador de estilos das bordas conectadas, ignorando mutações internas do próprio cálculo.
+- Usa a hierarquia normalizada para identificar o grupo-pai das superfícies renderizadas.
+- Estende a personalização de containers do Design System às molduras de grupos e aos componentes internos, respeitando overrides individuais dos componentes.
+- Mantém a aplicação dos modos Livre, Horizontal, Vertical e Grade no fluxo de normalização do layout; esta revisão não reimplementa esse motor.
+- Inclui os ajustes de seleção contextual, agrupamento e desagrupamento com validação da hierarquia.
+
+> Build candidata para validação automatizada e homologação. A publicação depende da aprovação do workflow oficial. A homologação visual e funcional no Foundry VTT 14.360 permanece obrigatória; não promover o checkpoint funcional com base apenas na CI.
+
 ## 1.0.0.222 — Correções de agrupamento e contatos simétricos do Canvas
 
 - Corrige a captura da seleção no menu contextual para encaminhar ao agrupamento os componentes e grupos efetivamente selecionados.
