@@ -170,7 +170,7 @@ export function resolveStructuralSelection(groups = [], components = [], selecte
   });
   const covered = new Set(roots.flatMap(group => hierarchy.descendants.get(String(group.id)) ?? []).map(String));
   const standaloneComponentIds = [...new Set([...selectedComponentIds].map(String))]
-    .filter(id => !covered.has(id) && hierarchy.componentIds?.has?.(id) !== false);
+    .filter(id => !covered.has(id));
   return {
     groupIds: roots.map(group => String(group.id)),
     componentIds: standaloneComponentIds,
