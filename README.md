@@ -1,6 +1,6 @@
 # NEXUS RPG
 
-Versão 1.0.0.227 — manifesto estável publicado. Build candidata da main: 1.0.0.228 — integridade estrutural dos grupos do Canvas.
+Versão 1.0.0.227 — manifesto estável publicado. Versão 1.0.0.228 — build candidata da main com integridade estrutural dos grupos do Canvas.
 
 **Build candidata:** 1.0.0.228. Esta revisão corrige a integridade estrutural dos grupos do Canvas, incluindo seleção múltipla, movimentação de composições, reordenação, desagrupamento aninhado, estados herdados e reparação da hierarquia. A homologação no Foundry VTT 14.360 permanece pendente.
 
