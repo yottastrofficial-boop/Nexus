@@ -5,6 +5,7 @@
 const cornerNames = ["tl", "tr", "br", "bl"];
 const sideNames = ["top", "right", "bottom", "left"];
 const observerByCanvas = new WeakMap();
+const internalStyleMutations = new WeakSet();
 
 export function* iterateCanvasContactPairs(rectangles = [], tolerance = 2.5) {
   const ordered = rectangles
@@ -160,6 +161,9 @@ export function updateCanvasConnectedCorners(canvas, tolerance = 2.5) {
 
   for (const item of items) {
     const { node, prefix, component } = item;
+    // Mark nodes before writing contact-only styles. The mutation observer
+    // ignores this batch, preventing the geometry engine from observing itself.
+    internalStyleMutations.add(node);
     for (const side of sideNames) {
       node.classList.remove(prefix + "contact-cut-" + side);
       node.style?.removeProperty?.("--nexus-contact-cut-" + side);
@@ -236,7 +240,15 @@ export function observeCanvasConnectedCorners(canvas) {
       });
     };
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null;
-    const mutationObserver = typeof MutationObserver === "function" ? new MutationObserver(schedule) : null;
+    const mutationObserver = typeof MutationObserver === "function" ? new MutationObserver(records => {
+      let hasExternalMutation = false;
+      for (const mutation of records) {
+        if (internalStyleMutations.has(mutation.target)) continue;
+        hasExternalMutation = true;
+      }
+      for (const mutation of records) internalStyleMutations.delete(mutation.target);
+      if (hasExternalMutation) schedule();
+    }) : null;
     mutationObserver?.observe(canvas, {
       subtree: true, childList: true, attributes: true, attributeFilter: ["style"]
     });
