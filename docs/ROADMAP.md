@@ -1,3 +1,11 @@
+## 1.0.0.233 — Protótipo isolado de containers DOM para homologação
+
+- Integra na main o protótipo reversível da Fase 3, sem conectá-lo ao renderer da ficha de produção.
+- Mantém o renderer estável da 1.0.0.232 como comportamento padrão; nenhuma migração de dados é executada.
+- Inclui plano de árvore, montagem experimental de wrappers aninhados e funções para restaurar o Canvas plano.
+- **Validação automatizada:** a primeira execução da CI nesta candidata identificou documentação de versão desatualizada; corrigir e repetir antes de publicar o pacote.
+- **Homologação:** testar no Foundry VTT 14.360 coordenadas, stacking, seleção, hit-testing, foco, hidden/locked, rerender e restauração. A integração definitiva depende desse teste.
+
 ## 1.0.0.232 — Hotfix de renderização dos componentes do Canvas
 
 - Reverte a reparentagem dos componentes em wrappers DOM, que causou cards ausentes/intermitentes.
