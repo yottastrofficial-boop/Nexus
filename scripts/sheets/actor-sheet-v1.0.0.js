@@ -3411,7 +3411,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
           ? (hierarchy.parentById.get(String(targetGroup.id)) ?? "")
           : (hierarchy.componentOwner.get(String(targetComponent.id)) ?? "");
       const result = moveComponentToGroup(layout.groups, sourceComponent.id, targetOwnerId);
-      if (!result.ok || JSON.stringify(result.groups) === JSON.stringify(layout.groups)) return false;
+      if (!result.ok) return false;
       nextGroups = result.groups;
     }
 
@@ -3444,6 +3444,14 @@ export class NexusActorSheet extends NexusActorSheetBase {
       });
     }
 
+    const visualIndex = new Map(nextComponents.map((component, index) => [String(component.id), index]));
+    nextGroups = nextGroups.map(group => ({
+      ...group,
+      componentIds: [...(group.componentIds ?? [])].sort((a, b) =>
+        (visualIndex.get(String(a)) ?? Number.MAX_SAFE_INTEGER)
+        - (visualIndex.get(String(b)) ?? Number.MAX_SAFE_INTEGER)
+      )
+    }));
     const groupsChanged = JSON.stringify(nextGroups) !== JSON.stringify(layout.groups);
     const originalComponentOrder = orderedComponents.map(component => String(component.id));
     const nextComponentOrder = nextComponents.map(component => String(component.id));
