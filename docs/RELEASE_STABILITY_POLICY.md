@@ -1,6 +1,7 @@
-## Build de teste 1.0.0.233 — homologação do protótipo DOM
+## Build de teste 1.0.0.234 — modernização hierárquica do Canvas
 
-A 1.0.0.233 disponibiliza o protótipo reversível de containers DOM da Fase 3 para teste no Foundry VTT. O protótipo não é chamado pela ficha de produção; o renderer estável da 1.0.0.232 permanece ativo. A CI inicial apontou referências documentais desatualizadas e a publicação só deve ocorrer após corrigir a documentação, aprovar os workflows, construir o pacote e confirmar o asset `nexus.zip`. O manifesto estável permanece na 1.0.0.232 até o workflow confirmar o pacote. A homologação manual deve verificar coordenadas, stacking, seleção, hit-testing, inputs/foco, rerender, múltiplas fichas, hidden/locked, movimento e restauração; não promover o protótipo a produção antes desses testes.
+A 1.0.0.234 integra a cadeia de correções de hierarquia, interações, reparentamento, ordenação e histórico do Canvas. O renderer de produção permanece plano; nenhum novo campo de ordenação persistido foi introduzido. A publicação estável depende da aprovação dos workflows, da construção do pacote e da confirmação do asset `nexus.zip`; o workflow sincroniza o manifesto somente após esses gates. O manifesto estável permanece em 1.0.0.233 até a confirmação do pacote. A homologação manual no Foundry VTT 14.360 continua obrigatória, especialmente para grupos aninhados, persistência após reabertura, ordenação e Undo/Redo.
+
 
 ## Hotfix 1.0.0.232 — restauração do renderer do Canvas
 
