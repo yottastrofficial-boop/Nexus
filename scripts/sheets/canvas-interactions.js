@@ -5,6 +5,18 @@ export function isCanvasGesturePointer(gesture, event) {
   return Boolean(gesture && event && gesture.pointerId != null && event.pointerId === gesture.pointerId);
 }
 
+/** Returns selected Canvas elements that are actually eligible for keyboard movement. */
+export function getMovableCanvasElements(elements = [], selectedIds = new Set()) {
+  const selected = selectedIds instanceof Set ? selectedIds : new Set(selectedIds ?? []);
+  return Array.from(elements ?? []).filter(element => {
+    const id = String(element?.dataset?.id ?? "");
+    return id && selected.has(id)
+      && !element.hidden
+      && !element.classList?.contains("is-layer-hidden")
+      && !element.classList?.contains("is-locked");
+  });
+}
+
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { createListenerScope } from "../core/listener-scope.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
@@ -523,22 +535,24 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     let keyboardMoveDeltaX = 0;
     let keyboardMoveDeltaY = 0;
     let keyboardMoveElements = [];
-    let keyboardMoveAllElements = [];
     let keyboardMoveStarts = [];
     let keyboardMoveLayout = null;
     let keyboardMovePending = false;
     const beginKeyboardMove = () => {
-      if (keyboardMoveHistoryCaptured) return;
+      if (keyboardMoveHistoryCaptured) return keyboardMoveElements.length > 0;
+      // Match pointer gestures: inherited locks and hidden components are not movable.
+      // Resolve eligibility before creating an undo entry, so a blocked selection is a no-op.
+      keyboardMoveElements = getMovableCanvasElements(elements(), sheet._selectedIds);
+      if (!keyboardMoveElements.length) return false;
+      keyboardMoveStarts = keyboardMoveElements.map(el => ({ el, ...rectOf(el) }));
       sheet._captureHistory();
       canvas.dataset.nexusGestureActive = "true";
       keyboardMoveHistoryCaptured = true;
       keyboardMoveTouched = new Set();
-      keyboardMoveAllElements = elements();
-      keyboardMoveElements = keyboardMoveAllElements.filter(el => sheet._selectedIds?.has(el.dataset.id));
-      keyboardMoveStarts = keyboardMoveElements.map(el => ({ el, ...rectOf(el) }));
       keyboardMoveLayout = layoutData();
       keyboardMoveDeltaX = 0;
       keyboardMoveDeltaY = 0;
+      return true;
     };
     const applyKeyboardMoveFrame = () => {
       keyboardMoveFrame = 0;
@@ -558,11 +572,12 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       syncGroupBounds(false);
     };
     const queueKeyboardMove = (dx, dy) => {
-      beginKeyboardMove();
+      if (!beginKeyboardMove()) return false;
       keyboardMoveDeltaX += dx;
       keyboardMoveDeltaY += dy;
       keyboardMovePending = true;
       if (!keyboardMoveFrame) keyboardMoveFrame = requestAnimationFrame(applyKeyboardMoveFrame);
+      return true;
     };
     const flushKeyboardMove = async () => {
       if (keyboardMoveFrame) { cancelAnimationFrame(keyboardMoveFrame); applyKeyboardMoveFrame(); }
@@ -572,7 +587,6 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       keyboardMoveHistoryCaptured = false;
       keyboardMoveTouched = new Set();
       keyboardMoveElements = [];
-      keyboardMoveAllElements = [];
       keyboardMoveStarts = [];
       keyboardMoveLayout = null;
       keyboardMovePending = false;
