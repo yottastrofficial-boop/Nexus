@@ -19,7 +19,7 @@ import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
-import { buildGroupHierarchy, getGroupDescendantComponentIds, getUniqueGroupDefinitions, getGroupsForUngroup, validateGroupParent, validateGroupHierarchy, reparentGroup, reparentGroups, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
+import { buildGroupHierarchy, getGroupDescendantComponentIds, getUniqueGroupDefinitions, getGroupsForUngroup, expandComponentSelectionToGroupSubtrees, validateGroupParent, validateGroupHierarchy, reparentGroup, reorderGroup, reparentGroups, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
@@ -36,6 +36,7 @@ const resolveFormulaIdentifier = normalizeNexusFormulaIdentifier;
 const layoutReadSnapshots = new WeakMap();
 const pendingActorRulesInitialization = new WeakMap();
 const layoutWriteQueues = new Map();
+const layoutPendingSnapshots = new Map();
 
 const ActorSheetV2 = foundry.applications.sheets.ActorSheetV2;
 const HandlebarsApplicationMixin = foundry.applications.api.HandlebarsApplicationMixin;
@@ -1893,6 +1894,17 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
   async _writeLayouts(layouts, active, { render = true } = {}) {
     const queueKey = this.actor.uuid ?? this.actor;
+    const scheduledBase = layoutReadSnapshots.get(layouts);
+    const previousPending = layoutPendingSnapshots.get(queueKey);
+    const scheduledLayouts = scheduledBase && previousPending
+      ? mergeLayoutSnapshots(scheduledBase.layouts, layouts, previousPending.layouts)
+      : clone(layouts);
+    const requestedActiveChanged = !!scheduledBase && String(active ?? scheduledBase.active) !== scheduledBase.active;
+    const scheduledActive = requestedActiveChanged && active && scheduledLayouts[active]
+      ? active
+      : (previousPending?.active ?? scheduledBase?.active ?? this._activeLayoutId());
+    const pendingSnapshot = { layouts:scheduledLayouts, active:scheduledActive };
+    layoutPendingSnapshots.set(queueKey, pendingSnapshot);
     const previous = layoutWriteQueues.get(queueKey) ?? Promise.resolve();
     const operation = previous.catch(() => {}).then(async () => {
       const snapshot = layoutReadSnapshots.get(layouts);
@@ -1923,6 +1935,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
         "flags.nexus.layouts": _replace(normalized),
         "flags.nexus.activeLayout": nextActive
       }, { render });
+      if (layoutPendingSnapshots.get(queueKey) === pendingSnapshot) {
+        pendingSnapshot.layouts = clone(normalized);
+        pendingSnapshot.active = nextActive;
+      }
 
       // Keep the caller snapshot and its layout object references aligned with
       // the merged result. Some editor flows retain the layout after this call;
@@ -1954,6 +1970,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       return await operation;
     } finally {
       if (layoutWriteQueues.get(queueKey) === operation) layoutWriteQueues.delete(queueKey);
+      if (layoutPendingSnapshots.get(queueKey) === pendingSnapshot) layoutPendingSnapshots.delete(queueKey);
     }
   }
 
@@ -3222,22 +3239,38 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
   }
   _captureHistory() {
-    const layouts = this.actor.getFlag("nexus", "layouts") ?? {};
-    const active = this._activeLayoutId();
+    const queueKey = this.actor.uuid ?? this.actor;
+    const pending = layoutPendingSnapshots.get(queueKey);
+    const layouts = pending?.layouts ?? (this.actor.getFlag("nexus", "layouts") ?? {});
+    const active = pending?.active ?? this._activeLayoutId();
     this._undoStack ??= []; this._redoStack ??= [];
     this._undoStack.push({layouts:clone(layouts),active});
     if (this._undoStack.length > 80) this._undoStack.shift();
     this._redoStack = [];
   }
   async _restoreHistory(stack, other) {
-    if (!stack?.length) return;
-    const current = this.actor.getFlag("nexus", "layouts") ?? {};
-    other.push({layouts:clone(current),active:this._activeLayoutId()});
-    const state = stack.pop();
-    await this._writeLayouts(state.layouts, state.active);
-    this._selectedIds = new Set();
-    this._selectedGroupId = null;
-    this.render({ force: true });
+    const queueKey = this.actor.uuid ?? this.actor;
+    const previous = this._historyRestoreQueue ?? Promise.resolve();
+    const operation = previous.catch(() => {}).then(async () => {
+      if (!stack?.length) return false;
+      const pending = layoutPendingSnapshots.get(queueKey);
+      const current = pending?.layouts ?? (this.actor.getFlag("nexus", "layouts") ?? {});
+      const currentActive = pending?.active ?? this._activeLayoutId();
+      const state = stack[stack.length - 1];
+      await this._writeLayouts(clone(state.layouts), state.active);
+      stack.pop();
+      other.push({layouts:clone(current),active:currentActive});
+      this._selectedIds = new Set();
+      this._selectedGroupId = null;
+      this.render({ force: true });
+      return true;
+    });
+    this._historyRestoreQueue = operation;
+    try {
+      return await operation;
+    } finally {
+      if (this._historyRestoreQueue === operation) this._historyRestoreQueue = null;
+    }
   }
   _beginLayerRename(nameNode, kind, id) {
     if (!nameNode || nameNode.querySelector("input")) return;
@@ -3278,71 +3311,168 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   async _changeLayer(direction) {
-    const ids = new Set(this._selectedIds ?? []); if (!ids.size) return;
-    // Um grupo é uma unidade de ordenação: mover um membro pela pilha move o grupo inteiro.
-    let expanded = true;
-    while (expanded) { expanded = false; for (const group of (this._currentLayout?.groups ?? [])) {
-      if ((group.componentIds ?? []).some(id => ids.has(id))) for (const id of (group.componentIds ?? [])) if (!ids.has(id)) { ids.add(id); expanded = true; }
-    }}
-    this._selectedIds = ids;
-    const layouts=await this._readLayouts(), active=this._activeLayoutId(), layout=layouts[active]; if(!layout)return;
+    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
+    if (!layout) return false;
+    const hierarchy = buildGroupHierarchy(layout.groups ?? [], layout.components ?? []);
+    const ids = expandComponentSelectionToGroupSubtrees(this._selectedIds ?? [], hierarchy);
+    if (!ids.size) return false;
+
+    const ordered = [...layout.components].sort((a, b) =>
+      (Number(a.z) || 0) - (Number(b.z) || 0)
+      || (Number(a.stackOrder) || 0) - (Number(b.stackOrder) || 0)
+    );
+    const selected = ordered.filter(component => ids.has(String(component.id)));
+    if (!selected.length) return false;
+    const rest = ordered.filter(component => !ids.has(String(component.id)));
+
+    if (direction === "front") ordered.splice(0, ordered.length, ...rest, ...selected);
+    else if (direction === "back") ordered.splice(0, ordered.length, ...selected, ...rest);
+    else if (direction === "forward") {
+      for (let index = ordered.length - 2; index >= 0; index--) {
+        if (ids.has(String(ordered[index].id)) && !ids.has(String(ordered[index + 1].id))) {
+          [ordered[index], ordered[index + 1]] = [ordered[index + 1], ordered[index]];
+        }
+      }
+    } else if (direction === "backward") {
+      for (let index = 1; index < ordered.length; index++) {
+        if (ids.has(String(ordered[index].id)) && !ids.has(String(ordered[index - 1].id))) {
+          [ordered[index], ordered[index - 1]] = [ordered[index - 1], ordered[index]];
+        }
+      }
+    } else return false;
+
+    const originalOrder = [...layout.components]
+      .sort((a, b) => (Number(a.z) || 0) - (Number(b.z) || 0)
+        || (Number(a.stackOrder) || 0) - (Number(b.stackOrder) || 0))
+      .map(component => String(component.id));
+    const nextOrder = ordered.map(component => String(component.id));
+    if (originalOrder.every((id, index) => id === nextOrder[index])) return false;
+
+    // The layer action is one transaction: the selected owning group subtree
+    // moves together, and direct-member order follows the resulting visual stack.
+    ordered.forEach((component, index) => {
+      component.z = index + 1;
+      component.stackOrder = index;
+    });
+    const componentById = new Map(ordered.map(component => [String(component.id), component]));
+    const nextGroups = (layout.groups ?? []).map(group => {
+      const directIds = new Set((group.componentIds ?? []).map(String));
+      const componentIds = ordered
+        .filter(component => directIds.has(String(component.id)))
+        .map(component => String(component.id));
+      const descendants = hierarchy.descendants.get(String(group.id)) ?? [];
+      const members = descendants.map(id => componentById.get(String(id))).filter(Boolean);
+      return {
+        ...group,
+        componentIds,
+        ...(members.length ? { z:Math.min(...members.map(component => Number(component.z) || 0)) } : {})
+      };
+    });
+
     this._captureHistory();
-    const ordered=[...layout.components].sort((a,b)=>(a.z??0)-(b.z??0) || (a.stackOrder??0)-(b.stackOrder??0));
-    const selected=ordered.filter(c=>ids.has(c.id)), rest=ordered.filter(c=>!ids.has(c.id));
-    if(direction==="front") ordered.splice(0,ordered.length,...rest,...selected);
-    else if(direction==="back") ordered.splice(0,ordered.length,...selected,...rest);
-    else if(direction==="forward") { for(let i=ordered.length-2;i>=0;i--) if(ids.has(ordered[i].id)&&!ids.has(ordered[i+1].id)) [ordered[i],ordered[i+1]]=[ordered[i+1],ordered[i]]; }
-    else if(direction==="backward") { for(let i=1;i<ordered.length;i++) if(ids.has(ordered[i].id)&&!ids.has(ordered[i-1].id)) [ordered[i],ordered[i-1]]=[ordered[i-1],ordered[i]]; }
-    ordered.forEach((c,i)=>c.z=i+1); layout.components=ordered;
-    for (const group of (layout.groups ?? [])) { const members=ordered.filter(c=>(group.componentIds??[]).includes(c.id)); if(members.length) group.z=Math.min(...members.map(c=>c.z)); }
-    await this._writeLayouts(layouts,active); this.render({ force: true });
+    layout.components = ordered;
+    layout.groups = nextGroups;
+    await this._writeLayouts(layouts, active);
+    this._currentLayout = layout;
+    this._selectedIds = ids;
+    this.render({ force: true });
+    return true;
   }
   async _reorderLayer(sourceId, targetId, placement = "before") {
     const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
-    if (!layout || !sourceId || !targetId || sourceId === targetId) return;
+    if (!layout || !sourceId || !targetId || sourceId === targetId) return false;
     layout.groups ??= [];
     const hierarchy = buildGroupHierarchy(layout.groups, layout.components ?? []);
     const sourceGroup = hierarchy.groupById.get(String(sourceId));
     const targetGroup = hierarchy.groupById.get(String(targetId));
-    const sourceComponent = layout.components.find(component => component.id === sourceId);
-    const targetComponent = layout.components.find(component => component.id === targetId);
-    if (!sourceGroup && !sourceComponent) return;
-    if (!targetGroup && !targetComponent) return;
-    const targetParentId = targetGroup
-      ? (placement === "inside" ? String(targetGroup.id) : hierarchy.parentById.get(String(targetGroup.id)) ?? "")
-      : (hierarchy.componentOwner.get(String(targetComponent.id)) ?? "");
-    if (sourceGroup) {
-      if (placement === "inside" && !validateGroupParent(layout.groups, sourceGroup.id, targetParentId)) return;
-      if (sourceGroup.id === targetParentId) return;
-      const reparented = reparentGroup(layout.groups, sourceGroup.id, targetParentId || "");
-      if (!reparented.ok) return;
-      this._captureHistory();
-      layout.groups = reparented.groups;
+    const sourceComponent = layout.components.find(component => String(component.id) === String(sourceId));
+    const targetComponent = layout.components.find(component => String(component.id) === String(targetId));
+    if (!sourceGroup && !sourceComponent) return false;
+    if (!targetGroup && !targetComponent) return false;
+
+    let nextGroups = layout.groups;
+    if (sourceGroup && targetGroup) {
+      const result = reorderGroup(layout.groups, sourceGroup.id, targetGroup.id, placement);
+      if (!result.ok || !result.changed) return false;
+      nextGroups = result.groups;
+    } else if (sourceGroup) {
+      // Mixed group/component placement cannot be interleaved in the current
+      // tree model. It may still reparent the group, but never fakes a reorder.
+      const targetParentId = hierarchy.componentOwner.get(String(targetComponent.id)) ?? "";
+      const currentParentId = hierarchy.parentById.get(String(sourceGroup.id)) ?? "";
+      if (currentParentId === targetParentId) return false;
+      const result = reparentGroup(layout.groups, sourceGroup.id, targetParentId);
+      if (!result.ok) return false;
+      nextGroups = result.groups;
     } else {
-      const targetOwnerId = placement === "inside" && targetGroup ? String(targetGroup.id) : targetParentId;
-      const reassigned = moveComponentToGroup(layout.groups, sourceComponent.id, targetOwnerId);
-      if (!reassigned.ok) return;
-      this._captureHistory();
-      layout.groups = reassigned.groups;
+      const targetOwnerId = placement === "inside" && targetGroup
+        ? String(targetGroup.id)
+        : targetGroup
+          ? (hierarchy.parentById.get(String(targetGroup.id)) ?? "")
+          : (hierarchy.componentOwner.get(String(targetComponent.id)) ?? "");
+      const result = moveComponentToGroup(layout.groups, sourceComponent.id, targetOwnerId);
+      if (!result.ok) return false;
+      nextGroups = result.groups;
     }
-    const movingIds = sourceGroup ? (hierarchy.descendants.get(String(sourceGroup.id)) ?? []) : [sourceComponent.id];
-    const targetIds = targetGroup ? (hierarchy.descendants.get(String(targetGroup.id)) ?? []) : [targetComponent.id];
-    const movingSet = new Set(movingIds);
-    const orderedComponents = [...layout.components].sort((a,b)=>(Number(a.z)||0)-(Number(b.z)||0)||(Number(a.stackOrder)||0)-(Number(b.stackOrder)||0));
-    const moving = orderedComponents.filter(component => movingSet.has(component.id));
-    const rest = orderedComponents.filter(component => !movingSet.has(component.id));
-    const targetIndexes = rest.map((component,index)=>targetIds.includes(component.id)?index:-1).filter(index=>index>=0);
+
+    const movingIds = sourceGroup
+      ? (hierarchy.descendants.get(String(sourceGroup.id)) ?? [])
+      : [String(sourceComponent.id)];
+    const targetIds = targetGroup
+      ? (hierarchy.descendants.get(String(targetGroup.id)) ?? [])
+      : [String(targetComponent.id)];
+    const movingSet = new Set(movingIds.map(String));
+    const orderedComponents = [...layout.components].sort((a, b) =>
+      (Number(a.z) || 0) - (Number(b.z) || 0)
+      || (Number(a.stackOrder) || 0) - (Number(b.stackOrder) || 0)
+    );
+    const moving = orderedComponents.filter(component => movingSet.has(String(component.id)));
+    const rest = orderedComponents.filter(component => !movingSet.has(String(component.id)));
+    const targetIndexes = rest
+      .map((component, index) => targetIds.includes(String(component.id)) ? index : -1)
+      .filter(index => index >= 0);
+    let nextComponents = orderedComponents;
     if (targetIndexes.length && moving.length) {
-      const insertAt = placement === "after" ? Math.max(...targetIndexes)+1 : placement === "inside" ? Math.max(...targetIndexes)+1 : Math.min(...targetIndexes);
-      rest.splice(insertAt,0,...moving); rest.forEach((component,index)=>{ component.z=index; }); layout.components = rest;
+      const insertAt = placement === "after" || placement === "inside"
+        ? Math.max(...targetIndexes) + 1
+        : Math.min(...targetIndexes);
+      nextComponents = [...rest];
+      nextComponents.splice(insertAt, 0, ...moving);
+      nextComponents.forEach((component, index) => {
+        component.z = index + 1;
+        component.stackOrder = index;
+      });
     }
+
+    const visualIndex = new Map(nextComponents.map((component, index) => [String(component.id), index]));
+    nextGroups = nextGroups.map(group => ({
+      ...group,
+      componentIds: [...(group.componentIds ?? [])].sort((a, b) =>
+        (visualIndex.get(String(a)) ?? Number.MAX_SAFE_INTEGER)
+        - (visualIndex.get(String(b)) ?? Number.MAX_SAFE_INTEGER)
+      )
+    }));
+    const groupsChanged = JSON.stringify(nextGroups) !== JSON.stringify(layout.groups);
+    const originalComponentOrder = orderedComponents.map(component => String(component.id));
+    const nextComponentOrder = nextComponents.map(component => String(component.id));
+    const componentOrderChanged = originalComponentOrder.some((id, index) => id !== nextComponentOrder[index]);
+    if (!groupsChanged && !componentOrderChanged) return false;
+
+    this._captureHistory();
+    layout.groups = nextGroups;
+    layout.components = nextComponents;
     const nextHierarchy = buildGroupHierarchy(layout.groups, layout.components);
+    const componentById = new Map(layout.components.map(component => [String(component.id), component]));
     for (const group of layout.groups) {
-      const members = (nextHierarchy.descendants.get(String(group.id)) ?? []).map(id=>layout.components.find(component=>component.id===id)).filter(Boolean);
-      if (members.length) group.z = Math.min(...members.map(component=>Number(component.z)||0));
+      const members = (nextHierarchy.descendants.get(String(group.id)) ?? [])
+        .map(id => componentById.get(String(id)))
+        .filter(Boolean);
+      if (members.length) group.z = Math.min(...members.map(component => Number(component.z) || 0));
     }
     await this._writeLayouts(layouts, active);
+    this._currentLayout = layout;
     this.render({ force: true });
+    return true;
   }
 
   async _setLayerParent(sourceIds, parentId = "") {
@@ -3448,6 +3578,23 @@ export class NexusActorSheet extends NexusActorSheetBase {
       for (const component of layout.components) nextOrder = Math.max(nextOrder, Number(component.stackOrder) || 0);
       nextOrder++;
       for (const component of layout.components) if (touched.has(component.id)) component.stackOrder = nextOrder++;
+    }
+    // Keep loose-component order and each group's direct-member order aligned
+    // with the exact visual stack used by renderZ (z first, stackOrder second).
+    const visualOrder = [...layout.components].sort((a, b) =>
+      (Number(a.z) || 0) - (Number(b.z) || 0)
+      || (Number(a.stackOrder) || 0) - (Number(b.stackOrder) || 0)
+    );
+    // Keep the tie-breaker bounded; repeated moves must not eventually cross
+    // the 100000-wide z bands used by renderZ.
+    visualOrder.forEach((component, index) => { component.stackOrder = index; });
+    layout.components = visualOrder;
+    const visualIndex = new Map(visualOrder.map((component, index) => [String(component.id), index]));
+    for (const group of layout.groups) {
+      group.componentIds = [...(group.componentIds ?? [])].sort((a, b) =>
+        (visualIndex.get(String(a)) ?? Number.MAX_SAFE_INTEGER)
+        - (visualIndex.get(String(b)) ?? Number.MAX_SAFE_INTEGER)
+      );
     }
     this._currentLayout = layout;
     layouts[active] = layout;

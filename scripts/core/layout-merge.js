@@ -25,6 +25,24 @@ const mergeIdentifiedArray = (base, desired, latest, path) => {
     else if (l) merged.push(cloneValue(l));
     else if (d) merged.push(cloneValue(d));
   }
+  const key = path.split(".").at(-1);
+  if (["components", "groups"].includes(key)) {
+    const orderOf = values => values
+      .filter(item => item && typeof item.id === "string")
+      .map(item => item.id);
+    const baseOrder = orderOf(base);
+    const desiredOrder = orderOf(desired);
+    const latestOrder = orderOf(latest);
+    // An explicit order change in the submitted snapshot wins. Otherwise keep
+    // the latest persisted order. IDs added only by the other snapshot are
+    // appended in that snapshot's stable order and are never discarded.
+    const desiredChangedOrder = !sameValue(desiredOrder, baseOrder);
+    const primaryOrder = desiredChangedOrder ? desiredOrder : latestOrder;
+    const secondaryOrder = desiredChangedOrder ? latestOrder : desiredOrder;
+    const orderedIds = [...new Set([...primaryOrder, ...secondaryOrder, ...baseOrder])];
+    const mergedById = new Map(merged.map(item => [item.id, item]));
+    return orderedIds.filter(id => mergedById.has(id)).map(id => mergedById.get(id));
+  }
   return merged;
 };
 

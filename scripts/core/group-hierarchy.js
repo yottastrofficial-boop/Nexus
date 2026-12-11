@@ -138,6 +138,24 @@ export function getGroupDescendantComponentIds(groupId, hierarchy) {
   return [...(hierarchy?.descendants?.get(String(groupId)) ?? [])];
 }
 
+/**
+ * Expands selected components to the complete subtree of each component's
+ * nearest owning group. Loose components remain individually selected.
+ */
+export function expandComponentSelectionToGroupSubtrees(componentIds = [], hierarchy = null) {
+  const selected = new Set(Array.from(componentIds ?? []).map(id => String(id ?? "")).filter(Boolean));
+  if (!hierarchy?.componentOwner || !hierarchy?.descendants) return selected;
+  const ownerIds = new Set([...selected]
+    .map(id => hierarchy.componentOwner.get(id))
+    .filter(Boolean));
+  for (const ownerId of ownerIds) {
+    for (const descendantId of hierarchy.descendants.get(String(ownerId)) ?? []) {
+      selected.add(String(descendantId));
+    }
+  }
+  return selected;
+}
+
 /** Resolves the groups an ungroup command should remove without flattening an explicitly selected subtree. */
 export function getGroupsForUngroup(groups = [], selectedComponentIds = [], selectedGroupId = "", hierarchy = null) {
   const componentIds = getUniqueGroupDefinitions(groups)
@@ -359,6 +377,50 @@ export function reparentGroup(groups = [], groupId, parentGroupId = "") {
     reason: "",
     groups: groups.map(group => String(group?.id) === id ? { ...group, parentGroupId: parentId } : { ...group })
   };
+}
+
+/**
+ * Reorders a group relative to a sibling, or appends it to another group's
+ * children. Reparenting and sibling ordering are committed as one pure result.
+ */
+export function reorderGroup(groups = [], groupId, targetGroupId, placement = "before") {
+  if (!Array.isArray(groups)) return { ...invalidHierarchyResult("invalid-groups", groups), changed: false };
+  if (hasDuplicateGroupIds(groups)) return { ...invalidHierarchyResult("duplicate-group-id", groups), changed: false };
+  const id = String(groupId ?? ""), targetId = String(targetGroupId ?? "");
+  if (!id || !targetId || id === targetId) return { ...invalidHierarchyResult("invalid-group", groups), changed: false };
+  if (!["before", "after", "inside"].includes(placement)) return { ...invalidHierarchyResult("invalid-placement", groups), changed: false };
+
+  const hierarchy = buildGroupHierarchy(groups, []);
+  if (!hierarchy.groupById.has(id) || !hierarchy.groupById.has(targetId)) {
+    return { ...invalidHierarchyResult("missing-group", groups), changed: false };
+  }
+  const targetParentId = placement === "inside"
+    ? targetId
+    : (hierarchy.parentById.get(targetId) ?? "");
+  const reparented = reparentGroup(groups, id, targetParentId);
+  if (!reparented.ok) return { ...reparented, changed: false };
+
+  const nextGroups = reparented.groups;
+  const sourceIndex = nextGroups.findIndex(group => String(group?.id) === id);
+  if (sourceIndex < 0) return { ...invalidHierarchyResult("missing-group", groups), changed: false };
+  const [source] = nextGroups.splice(sourceIndex, 1);
+  let insertAt = -1;
+  if (placement === "inside") {
+    const childIndexes = nextGroups
+      .map((group, index) => String(group?.parentGroupId ?? "") === targetId ? index : -1)
+      .filter(index => index >= 0);
+    const targetIndex = nextGroups.findIndex(group => String(group?.id) === targetId);
+    insertAt = childIndexes.length ? Math.max(...childIndexes) + 1 : targetIndex + 1;
+  } else {
+    const targetIndex = nextGroups.findIndex(group => String(group?.id) === targetId);
+    insertAt = targetIndex + (placement === "after" ? 1 : 0);
+  }
+  if (insertAt < 0) return { ...invalidHierarchyResult("missing-target", groups), changed: false };
+  nextGroups.splice(insertAt, 0, source);
+
+  const changed = String(hierarchy.groupById.get(id)?.parentGroupId ?? "") !== targetParentId
+    || groups.some((group, index) => String(group?.id ?? "") !== String(nextGroups[index]?.id ?? ""));
+  return { ok: true, reason: "", groups: nextGroups, changed };
 }
 
 /** Returns a copied group collection with a component assigned to exactly one direct owner. */

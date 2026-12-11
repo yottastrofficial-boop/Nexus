@@ -19,7 +19,7 @@ import { createPropertyRegistry } from "../scripts/core/property-registry.js";
 import { normalizeNexusPropertyPath, normalizeNexusFormulaIdentifier } from "../scripts/core/property-paths.js";
 import { NEXUS_LIBRARY_CATALOG } from "../assets/library/catalog.js";
 import { createNexusGroupShareCode, parseNexusGroupShareCode, createNexusLayoutShareCode, parseNexusLayoutShareCode, createNexusSharePackage, parseNexusSharePackage, createNexusLibraryBackup, parseNexusLibraryBackup } from "../scripts/core/library-sharing.js";
-import { buildGroupHierarchy, getGroupTreeSnapshot, validateGroupParent, validateGroupHierarchy, reparentGroup, moveComponentToGroup } from "../scripts/core/group-hierarchy.js";
+import { buildGroupHierarchy, getGroupTreeSnapshot, validateGroupParent, validateGroupHierarchy, reparentGroup, reorderGroup, moveComponentToGroup, expandComponentSelectionToGroupSubtrees } from "../scripts/core/group-hierarchy.js";
 import { createListenerScope } from "../scripts/core/listener-scope.js";
 import { serializeActorPropertyWrite } from "../scripts/core/actor-property-writes.js";
 import { activateActorSheetSkillListeners } from "../scripts/sheets/actor-sheet-skill-listeners.js";
@@ -194,6 +194,34 @@ import { buildGroupContainerPlan } from "../scripts/sheets/canvas-group-containe
   assert.equal(reparentGroup(source, "absent", "").ok, false,
     "Reparenting must reject unknown source groups");
 }
+{
+  const source = [
+    { id: "root", parentGroupId: "", componentIds: [] },
+    { id: "alpha", parentGroupId: "root", componentIds: ["a"] },
+    { id: "alpha-child", parentGroupId: "alpha", componentIds: ["ac"] },
+    { id: "beta", parentGroupId: "root", componentIds: ["b"] },
+    { id: "beta-child", parentGroupId: "beta", componentIds: ["bc"] },
+    { id: "outside", parentGroupId: "", componentIds: [] }
+  ];
+  const reordered = reorderGroup(source, "beta", "alpha", "before");
+  assert.equal(reordered.ok, true);
+  assert.equal(reordered.changed, true);
+  assert.deepEqual(
+    buildGroupHierarchy(reordered.groups, [{ id: "a" }, { id: "ac" }, { id: "b" }, { id: "bc" }]).children.get("root"),
+    ["beta", "alpha"],
+    "Reordenar grupos irmãos deve alterar a ordem da árvore sem achatar a hierarquia"
+  );
+  assert.equal(reordered.groups.find(group => group.id === "beta-child").parentGroupId, "beta",
+    "Os descendentes devem permanecer ligados ao grupo reordenado");
+  const unchanged = reorderGroup(reordered.groups, "beta", "alpha", "before");
+  assert.equal(unchanged.changed, false, "Uma reordenação já satisfeita deve ser um no-op");
+  assert.equal(reorderGroup(source, "root", "alpha", "inside").ok, false,
+    "A reordenação não pode criar ciclos");
+  const nested = reorderGroup(source, "outside", "root", "inside");
+  assert.equal(nested.ok, true);
+  assert.equal(nested.groups.find(group => group.id === "outside").parentGroupId, "root");
+}
+
 {
   const source = [
     { id: "one", componentIds: ["member", "keep"] },
@@ -1182,6 +1210,90 @@ const mergedLayouts = mergeLayoutSnapshots(baseLayouts, desiredLayouts, latestLa
 assert.equal(mergedLayouts.principal.components.find(item => item.id === "component-a").x, 30);
 assert.equal(mergedLayouts.principal.components.find(item => item.id === "component-b").y, 50);
 assert.equal(mergedLayouts.principal.width, 920);
+
+// Explicit collection reordering must survive the three-way persistence merge,
+// while unrelated edits and concurrently added records remain intact.
+{
+  const base = {
+    principal: {
+      id: "principal",
+      components: [{ id: "a" }, { id: "b" }, { id: "c" }],
+      groups: [{ id: "g1", name: "Um" }, { id: "g2", name: "Dois" }, { id: "g3", name: "Três" }]
+    }
+  };
+  const desired = structuredClone(base);
+  desired.principal.components = [desired.principal.components[1], desired.principal.components[0], desired.principal.components[2]];
+  desired.principal.groups = [desired.principal.groups[1], desired.principal.groups[0], desired.principal.groups[2]];
+  const latest = structuredClone(base);
+  latest.principal.components[1].label = "B atualizado";
+  latest.principal.groups[2].name = "Três atualizado";
+  latest.principal.groups.push({ id: "g4", name: "Quatro" });
+  const merged = mergeLayoutSnapshots(base, desired, latest);
+  assert.deepEqual(merged.principal.components.map(item => item.id), ["b", "a", "c"],
+    "Uma reordenação explícita de componentes deve sobreviver à mesclagem");
+  assert.equal(merged.principal.components.find(item => item.id === "b").label, "B atualizado",
+    "A reordenação não deve descartar edições concorrentes nos componentes");
+  assert.deepEqual(merged.principal.groups.map(item => item.id), ["g2", "g1", "g3", "g4"],
+    "A ordem desejada dos grupos deve ser preservada e grupos concorrentes novos devem continuar presentes");
+  assert.equal(merged.principal.groups.find(item => item.id === "g3").name, "Três atualizado",
+    "A reordenação não deve descartar edições concorrentes nos grupos");
+  const noReorder = mergeLayoutSnapshots(base, base, latest);
+  assert.deepEqual(noReorder.principal.groups.map(item => item.id), ["g1", "g2", "g3", "g4"],
+    "Sem reordenação solicitada, a ordem mais recente deve prevalecer");
+}
+
+// Layer selection expands only to the nearest owning group's subtree.
+{
+  const groups = [
+    { id: "root", componentIds: ["root-member"] },
+    { id: "child", parentGroupId: "root", componentIds: ["child-member"] },
+    { id: "grandchild", parentGroupId: "child", componentIds: ["deep-member"] },
+    { id: "sibling", parentGroupId: "root", componentIds: ["sibling-member"] }
+  ];
+  const hierarchy = buildGroupHierarchy(groups, [
+    { id: "root-member" }, { id: "child-member" }, { id: "deep-member" }, { id: "sibling-member" }, { id: "loose" }
+  ]);
+  assert.deepEqual([...expandComponentSelectionToGroupSubtrees(["child-member"], hierarchy)].sort(),
+    ["child-member", "deep-member"],
+    "Um membro de subgrupo deve mover seu subgrupo inteiro sem arrastar os membros diretos do pai");
+  assert.deepEqual([...expandComponentSelectionToGroupSubtrees(["root-member"], hierarchy)].sort(),
+    ["child-member", "deep-member", "root-member", "sibling-member"],
+    "Um membro direto do grupo pai deve mover toda a subárvore desse grupo");
+  assert.deepEqual([...expandComponentSelectionToGroupSubtrees(["loose"], hierarchy)], ["loose"],
+    "Componentes sem grupo devem continuar sendo movidos individualmente");
+}
+
+const changeLayerMethod = sheetCode.slice(sheetCode.indexOf("async _changeLayer(direction)"), sheetCode.indexOf("async _reorderLayer("));
+assert.match(changeLayerMethod, /expandComponentSelectionToGroupSubtrees/,
+  "A ordenação visual deve expandir a seleção para a subárvore do grupo proprietário");
+const reorderLayerMethod = sheetCode.slice(sheetCode.indexOf("async _reorderLayer("), sheetCode.indexOf("async _setLayerParent("));
+assert.match(reorderLayerMethod, /reorderGroup\(layout\.groups, sourceGroup\.id, targetGroup\.id, placement\)/,
+  "A operação de camada deve atualizar a ordem dos grupos irmãos na coleção persistida");
+assert.match(reorderLayerMethod, /const groupsChanged = JSON\.stringify\(nextGroups\) !== JSON\.stringify\(layout\.groups\)/,
+  "Uma mudança estrutural de ordem deve ser reconhecida mesmo sem componentes visuais no grupo");
+assert.ok(changeLayerMethod.indexOf("originalOrder.every") < changeLayerMethod.indexOf("this._captureHistory()"),
+  "Uma reordenação sem efeito não deve criar uma entrada de histórico");
+const historyMethod = sheetCode.slice(sheetCode.indexOf("  _captureHistory() {"), sheetCode.indexOf("  _beginLayerRename("));
+assert.match(historyMethod, /layoutPendingSnapshots/,
+  "O histórico deve considerar gravações de layout já enfileiradas");
+assert.ok(historyMethod.indexOf("await this._writeLayouts") < historyMethod.indexOf("stack.pop()"),
+  "Undo/redo só deve consumir a entrada depois que a restauração persistir");
+assert.match(sheetCode, /layoutPendingSnapshots\.set\(queueKey, pendingSnapshot\)/,
+  "A fila de persistência deve publicar o snapshot lógico pendente");
+assert.match(sheetCode, /pendingSnapshot\.layouts = clone\(normalized\)/,
+  "O snapshot pendente deve ser atualizado com o estado efetivamente mesclado");
+const saveCanvasStart = sheetCode.indexOf("async _saveCanvas(");
+const saveCanvasEnd = sheetCode.indexOf("  _setSelection(", saveCanvasStart);
+const saveCanvasMethod = sheetCode.slice(saveCanvasStart, saveCanvasEnd);
+assert.match(saveCanvasMethod, /const visualOrder = \[\.\.\.layout\.components\]\.sort/,
+  "O salvamento do Canvas deve persistir a ordem visual dos componentes soltos");
+assert.match(saveCanvasMethod, /group\.componentIds = \[\.\.\.\(group\.componentIds \?\? \[\]\)\]\.sort/,
+  "O salvamento do Canvas deve alinhar a ordem dos membros diretos à pilha visual");
+assert.match(saveCanvasMethod, /visualOrder\.forEach\(\(component, index\) => \{ component\.stackOrder = index; \}\)/,
+  "O desempate stackOrder deve ser normalizado para não ultrapassar as faixas de z do renderer");
+assert.match(changeLayerMethod, /component\.stackOrder = index/,
+  "Reordenar camadas deve normalizar o desempate junto com z");
+
 assert.match(sheetCode, /layoutReadSnapshots\.set\(layouts/);
 assert.match(sheetCode, /mergeLayoutSnapshots\(snapshot\.layouts, layouts, latest\)/);
 assert.match(sheetCode, /layoutWriteQueues\.get\(queueKey\)/);
