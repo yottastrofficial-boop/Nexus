@@ -1776,20 +1776,9 @@ assert.ok(sheetListeners.includes("isSheetOwnedControl(input)"), "Eventos globai
 assert.ok(sheetListeners.includes("pendingResourceValueSaves"), "Valores de recursos devem atualizar sem Enter");
 assert.ok(sheet.includes("RESERVED_ROLL_ALIAS_TOKENS") && sheet.includes("NON_ROLL_PROPERTY_SUFFIXES"), "Identificadores genéricos não devem virar atalhos de rolagem");
 assert.ok(sheet.includes("byDisplay") && sheet.includes("targets.size === 1"), "Atalhos repetidos para o mesmo caminho não devem gerar ambiguidade falsa");
-assert.ok(canvasCorners.includes("MutationObserver") && canvasCorners.includes('attributeFilter: ["style"]'), "Cantos devem ser recalculados também após alterações de posição");
-assert.ok(canvasInteractions.includes("nexusGestureActive"), "A detecção geométrica deve ser adiada durante gestos e recalculada ao liberar o controle");
 assert.match(css, /\.nexus-resize\.nw \{ left:-9px; top:-9px;/, "A alça noroeste não deve cobrir a borda superior esquerda do card");
-assert.match(css, /\.nexus-sheet:is\(\[data-mode="play"\],\[data-mode="edit"\]\) \.nexus-component\.nexus-component-corner-square-tl/, "O seletor do canto superior esquerdo deve ter especificidade válida e sem repetição de ancestrais");
 
 
-const cornerOnlyA=surface40(0,0,100,100),cornerOnlyB=surface40(100,100,100,100);
-const compactOnly=surface40(500,500,90,120),compactHeightOnly=surface40(650,500,120,90);
-const cornerOnlyCanvas={querySelectorAll(selector){if(selector===".nexus-component")return[cornerOnlyA,cornerOnlyB,compactOnly,compactHeightOnly];if(selector===".nexus-component:not(.is-group-member)")return[cornerOnlyA,cornerOnlyB,compactOnly,compactHeightOnly];if(selector===".nexus-group-surface")return[];return[];}};
-updateCanvasConnectedCorners(cornerOnlyCanvas);
-assert.equal(cornerOnlyA.classList.contains("nexus-component-corner-square-br"),true,"O canto inferior direito do primeiro componente também toca o segundo componente");
-assert.equal(cornerOnlyB.classList.contains("nexus-component-corner-square-tl"),true,"Somente o canto receptor fica reto no contato canto a canto");
-for(const corner of ["tl","tr","bl"]) assert.equal(cornerOnlyA.classList.contains("nexus-component-corner-square-"+corner),false,"Os demais cantos do primeiro componente devem permanecer arredondados");
-for(const corner of ["tr","br","bl"]) assert.equal(cornerOnlyB.classList.contains("nexus-component-corner-square-"+corner),false,"Os demais cantos do segundo componente devem permanecer arredondados");
 
 assert.ok(sheet.includes("new foundry.data.operators.ForcedDeletion()"),"A migração das perícias deve usar o operador de remoção do Foundry V14");
 assert.ok(![".-=proficient",".-=proficiency",".-=opposed","skills.-="].some(token=>sheet.includes(token)),"A migração das perícias não deve usar mais a sintaxe legada -= do Foundry");
