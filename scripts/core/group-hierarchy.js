@@ -138,6 +138,24 @@ export function getGroupDescendantComponentIds(groupId, hierarchy) {
   return [...(hierarchy?.descendants?.get(String(groupId)) ?? [])];
 }
 
+/**
+ * Expands selected components to the complete subtree of each component's
+ * nearest owning group. Loose components remain individually selected.
+ */
+export function expandComponentSelectionToGroupSubtrees(componentIds = [], hierarchy = null) {
+  const selected = new Set(Array.from(componentIds ?? []).map(id => String(id ?? "")).filter(Boolean));
+  if (!hierarchy?.componentOwner || !hierarchy?.descendants) return selected;
+  const ownerIds = new Set([...selected]
+    .map(id => hierarchy.componentOwner.get(id))
+    .filter(Boolean));
+  for (const ownerId of ownerIds) {
+    for (const descendantId of hierarchy.descendants.get(String(ownerId)) ?? []) {
+      selected.add(String(descendantId));
+    }
+  }
+  return selected;
+}
+
 /** Resolves the groups an ungroup command should remove without flattening an explicitly selected subtree. */
 export function getGroupsForUngroup(groups = [], selectedComponentIds = [], selectedGroupId = "", hierarchy = null) {
   const componentIds = getUniqueGroupDefinitions(groups)
