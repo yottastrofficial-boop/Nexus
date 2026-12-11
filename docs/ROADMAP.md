@@ -1,3 +1,12 @@
+## 1.0.0.230 — Correções integradas dos grupos do Canvas
+
+- Normaliza os modos de interação do Canvas e conecta o gesto de movimentação coletiva à superfície do grupo.
+- Unifica a renderização das superfícies entre edição e jogo.
+- Mantém limites derivados fora dos dados persistidos e calcula alinhamentos pela geometria atual dos membros.
+- Preserva cores configuradas de grupos e componentes e inclui membros agrupados no cálculo de contatos e cantos.
+- **Validação automatizada:** em execução após correção da URL do pacote.
+- **Homologação:** disponibilizar para teste no Foundry VTT 14.360; ainda não realizada.
+
 ## 1.0.0.229 — Estabilidade da hierarquia e renderização dos grupos aninhados
 
 - Remove a leitura de layouts brutos na inicialização das interações, preservando o resultado de `_normalizeLayout()`.
