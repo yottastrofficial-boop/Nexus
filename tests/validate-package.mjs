@@ -1290,7 +1290,7 @@ assert.ok(template.includes('data-appearance-panel="settings" title="Configuraç
 assert.ok(template.includes('data-appearance-panel="component" title="Propriedades" aria-label="Propriedades"><i class="fa-solid fa-sliders"'), "Propriedades deve usar o ícone de controles");
 assert.ok(template.includes('data-appearance-panel="aliases" title="Estrutura de dados" aria-label="Estrutura de dados"><i class="fa-solid fa-diagram-project"'), "Estrutura de dados deve ter ícone semântico");
 assert.ok(template.includes('data-appearance-panel="behavior" title="Comportamento" aria-label="Comportamento"><i class="fa-solid fa-bolt"'), "Comportamento deve ter ícone semântico");
-assert.ok(sheetCode.includes("Defer selection changes until the pointer actually moves"), "Clique no espaço vazio não deve limpar a seleção antes do início de um arraste");
+assert.ok(sheetCode.includes('gesture={type:"marquee",start:p,additive:mod,original:new Set(sheet._selectedIds)}'), "O arraste de seleção deve preservar a seleção original até a conclusão do gesto");
 assert.ok(sheetCode.includes('if (["component", "behavior"].includes(key))') && sheetCode.includes("if (!editorPanelsOpen && this.element?.isConnected)"), "A seleção deve ser limpa quando a última janela de edição for fechada");
 assert.ok(sheetCode.includes("nextControl?.focus({ preventScroll: true })"), "O editor deve preservar o foco após atualizar um campo");
 assert.ok(css.includes("min-height:38px"), "Os controles do editor devem ter dimensões legíveis");
