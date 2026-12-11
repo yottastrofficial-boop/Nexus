@@ -1,0 +1,19 @@
+/* NEXUS Canvas — hierarchical group containers.
+ * Wrappers occupy the Canvas coordinate plane; this keeps legacy component
+ * coordinates stable while the DOM reflects the persisted group hierarchy.
+ */
+.nexus-canvas .nexus-group-container {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.nexus-canvas .nexus-group-container > .nexus-group-surface,
+.nexus-canvas .nexus-group-container > .nexus-component {
+  pointer-events: auto;
+}
+
+.nexus-canvas .nexus-group-container[hidden] {
+  display: none !important;
+}

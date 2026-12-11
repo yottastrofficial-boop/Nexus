@@ -1,4 +1,4 @@
-# NEXUS RPG
+| Versão do pacote | 1.0.0.231 |# NEXUS RPG
 
 Versão 1.0.0.230 — correções integradas de interação, renderização e geometria dos grupos do Canvas.
 

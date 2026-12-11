@@ -1,3 +1,5 @@
+> **Atualização 1.0.0.231:** a árvore DOM agora espelha a hierarquia persistida por meio de wrappers aninhados. As coordenadas dos componentes continuam no espaço global do Canvas para preservar os layouts anteriores; clipping e coordenadas locais seguem fora desta etapa.
+
 # Auditoria do Canvas: grupos, containers e qualidade de manutenção
 
 **Base da auditoria:** branch `main`, revisão 1.0.0.216  
@@ -129,3 +131,20 @@ A correção reúne componentes e quadros de grupo no mesmo conjunto geométrico
 As regras de borda e canto foram consolidadas em blocos únicos, preservando a largura reservada de 1 px e os valores personalizados de fundo/raio. Os testes cobrem contato card–grupo, contato parcial e a distinção visual entre seleção de grupo e seleção individual.
 
 **Limite:** a hierarquia ainda é lógica e as superfícies continuam irmãs dos componentes no DOM. Esta revisão não implementa containers DOM aninhados, coordenadas locais ou clipping.
+
+
+## 8. Implementação estrutural de containers — 1.0.0.231
+
+A renderização agora cria um wrapper DOM por grupo, aninhado sob o wrapper de seu grupo superior. Os componentes são movidos para o container que os possui diretamente; componentes não agrupados permanecem filhos do Canvas. A superfície visual continua separada do conteúdo e é calculada pelos descendentes visíveis.
+
+A reconciliação preserva os nós dos componentes: primeiro os move temporariamente para o Canvas, remove os wrappers antigos e então reconstrói a árvore. Isso evita substituir os elementos e perder estado transitório, como foco e conteúdo de campos.
+
+Os wrappers ocupam todo o plano do Canvas. Portanto, os estilos left, top, width e height já persistidos continuam válidos, mesmo com a nova relação de pais DOM. A hierarquia agora é real no DOM, mas ainda não utiliza coordenadas locais.
+
+**Limites mantidos intencionalmente nesta entrega:**
+- Não há clipping automático do conteúdo.
+- O tamanho visual continua acompanhando os descendentes; não foi introduzido quadro independente persistido.
+- Grupos vazios não exibem uma área redimensionável.
+- Não foi executada migração destrutiva nem alteração dos dados dos Actors.
+
+**Validação exigida:** suíte automatizada e build do pacote no CI; depois, teste no Foundry VTT 14.360 para confirmar movimento de pai, edição de filho, seleção, resize de componentes, ocultação, bloqueio, undo/redo e persistência após reabrir a ficha.

@@ -408,3 +408,8 @@ A próxima versão funcionalmente estável deve passar por uma rodada de valida�
 ## Atualização de código 1.0.0.120
 
 O pacote versão em preparação adiciona estado canônico para seleção e Inspector e isola as Configurações nativas dos estilos genéricos. Essas alterações passaram por CI automatizado, mas não alteram o último checkpoint funcional confirmado: 1.0.0.70, até avaliação manual no Foundry VTT 14.
+
+
+## Atualização da implementação — 1.0.0.231
+
+O Canvas passou a representar grupos como containers DOM hierárquicos que abrigam componentes diretos e subgrupos. Para compatibilidade, os elementos continuam usando coordenadas do plano global do Canvas; coordenadas locais, clipping e quadros independentes permanecem etapas futuras. A validação no Foundry VTT real continua obrigatória.

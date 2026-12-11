@@ -1,3 +1,14 @@
+## 1.0.0.231 — Containers hierárquicos para grupos do Canvas
+
+- Materializa a hierarquia persistida em containers DOM aninhados: cada grupo abriga seus componentes diretos e os subgrupos correspondentes.
+- Mantém os cards como nós DOM existentes durante a reconciliação, preservando listeners, estado de campos e identidade dos componentes.
+- Mantém os wrappers no mesmo plano de coordenadas do Canvas; layouts antigos não precisam converter posições nem alterar dimensões.
+- Preserva a superfície visual compartilhada, a seleção, o movimento coletivo e a renderização entre os modos de edição e jogo.
+- Adiciona estilos específicos para containers e testes de regressão para hierarquia, propriedade direta e nesting.
+- Não ativa clipping nem migra coordenadas para espaços locais nesta etapa; essas capacidades permanecem separadas para implementação e validação próprias.
+
+> A validação automatizada e a geração do pacote Foundry são gates do workflow. A homologação visual e funcional dentro do Foundry VTT 14.360 ainda precisa ser executada; não declarar o comportamento integralmente homologado antes desse teste.
+
 ## 1.0.0.230 — Correções integradas dos grupos do Canvas
 
 - Normaliza os guardas de interação do Canvas para os modos efetivos `edit` e `play`, removendo verificações do modo legado.

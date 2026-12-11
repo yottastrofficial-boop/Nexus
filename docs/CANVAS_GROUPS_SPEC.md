@@ -17,7 +17,7 @@ A base já contém:
 - Proteção contra ciclos e referências inválidas na hierarquia.
 - Tipos de grupo `folder`, `container` e `section`.
 - Modos persistidos `free`, `horizontal`, `vertical` e `grid`.
-- Renderização de uma superfície independente para cada grupo.
+- Renderização de uma superfície visual por grupo, dentro de um wrapper DOM hierárquico que abriga os membros diretos e os subgrupos.
 - Inspector com propriedades de nome, grupo superior, tipo, layout, espaçamento, preenchimento, colunas, alinhamento, título, cabeçalho e aparência.
 - Salvamento de componentes e grupos na biblioteca pessoal do usuário.
 - Importação/exportação de composições e recriação de IDs ao inserir grupos salvos em outro Canvas.
@@ -34,6 +34,21 @@ Arquivos centrais identificados:
 - `tests/validate-package.mjs`
 
 A existência dessas rotinas não comprova que todos os fluxos estejam corretos no Foundry real. A auditoria de código deve ser complementada por testes funcionais.
+
+### 2.1 Implementação de containers DOM — 1.0.0.231
+
+A hierarquia persistida agora também é representada na árvore DOM. Cada grupo possui um wrapper de container; componentes diretamente associados são filhos desse wrapper e subgrupos são containers aninhados.
+
+Para preservar os layouts existentes, todos os wrappers ocupam o mesmo plano de coordenadas do Canvas. Assim, os valores persistidos de posição e dimensão dos componentes continuam sendo interpretados no espaço do Canvas, mesmo quando seus pais DOM mudam. A reconciliação move os nós existentes para fora da árvore antiga antes de removê-la, evitando recriar os cards e perder estado transitório.
+
+Nesta etapa:
+- A relação DOM corresponde a parentGroupId e componentIds.
+- A superfície visual do grupo continua sendo calculada a partir dos descendentes visíveis.
+- Containers ocultos ocultam seus descendentes pela própria hierarquia DOM.
+- Grupos vazios podem existir na estrutura, mas ainda não exibem uma moldura com geometria própria.
+- Coordenadas locais, dimensões independentes persistidas e clipping não são ativados nesta etapa.
+
+Essa é a primeira etapa estrutural de containers reais; não deve ser confundida com a implementação completa de frames com coordenadas locais e recorte.
 
 ## 3. Princípios invariáveis
 
