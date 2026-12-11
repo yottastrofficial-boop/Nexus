@@ -84,6 +84,15 @@ import { buildGroupContainerPlan } from "../scripts/sheets/canvas-group-containe
   assert.equal(rootNode.children.find(node => node.id === "empty").kind, "group",
     "Grupos vazios devem continuar representados como containers");
   assert.equal(plan.roots.find(node => node.id === "outside").kind, "component");
+
+  const childFirst = buildGroupContainerPlan([
+    { id: "child", parentGroupId: "root", componentIds: ["b"] },
+    { id: "root", parentGroupId: "", componentIds: ["a"] }
+  ], [{ id: "a" }, { id: "b" }]);
+  assert.equal(childFirst.ok, true);
+  assert.deepEqual(childFirst.roots[0].children.map(node => node.id), ["a", "child"],
+    "A ordem da hierarquia não deve depender da ordem dos grupos no array persistido");
+
   const invalid = buildGroupContainerPlan([
     { id: "one", componentIds: ["shared"] },
     { id: "two", componentIds: ["shared"] }
