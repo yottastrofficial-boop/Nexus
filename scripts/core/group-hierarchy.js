@@ -140,7 +140,10 @@ export function getGroupDescendantComponentIds(groupId, hierarchy) {
 
 /** Resolves the groups an ungroup command should remove without flattening an explicitly selected subtree. */
 export function getGroupsForUngroup(groups = [], selectedComponentIds = [], selectedGroupId = "", hierarchy = null) {
-  const tree = hierarchy ?? buildGroupHierarchy(groups, []);
+  const componentIds = getUniqueGroupDefinitions(groups)
+    .flatMap(group => Array.isArray(group.componentIds) ? group.componentIds : [])
+    .map(id => ({ id: String(id) }));
+  const tree = hierarchy ?? buildGroupHierarchy(groups, componentIds);
   if (selectedGroupId) {
     const selected = tree.groupById.get(String(selectedGroupId));
     return selected ? [selected] : [];
