@@ -784,9 +784,12 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
             if (originalGeometry.layoutOrigin) targetGroup.layoutOrigin = translateGroupLayoutOrigin(originalGeometry.layoutOrigin, mx, my);
             else delete targetGroup.layoutOrigin;
           }
-          for (const id of gesture.parentGroupIds ?? []) {
-            const parent = groupsById.get(id);
-            if (parent) delete parent.manualBounds;
+          if (!gesture.parentBoundsInvalidated) {
+            for (const id of gesture.parentGroupIds ?? []) {
+              const parent = groupsById.get(id);
+              if (parent) delete parent.manualBounds;
+            }
+            gesture.parentBoundsInvalidated = true;
           }
           gesture.group.x=gesture.groupStart.x+mx;
           gesture.group.y=gesture.groupStart.y+my;
@@ -799,7 +802,13 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         sizeReadout.hidden = false;
         sizeReadout.style.left = `${clamp(minX + mx + 8, 4, l.width - 100)}px`;
         sizeReadout.style.top = `${clamp(minY + my - 30, 4, l.height - 32)}px`;
-      }else if(gesture.type==="group-resize"){ 
+      }else if(gesture.type==="group-resize"){
+        // Keep the resized group's own manual frame, but let every ancestor
+        // recompute around the changed child frame instead of retaining stale bounds.
+        if (!gesture.ancestorBoundsInvalidated) {
+          clearAncestorManualBounds(gesture.group.id);
+          gesture.ancestorBoundsInvalidated = true;
+        }
         const group=gesture.group,d=gesture.direction;
         let box=resizeGroupBounds(gesture.groupStart,d,dx,dy,{width:l.width,height:l.height},{grid:l.snap?l.grid:0,minWidth:100,minHeight:70});
         if(!box)return;
