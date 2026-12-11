@@ -19,6 +19,7 @@ Não foi adicionado um novo campo persistido de ordenação. As coleções e pro
 
 - A seleção de um componente agrupado é expandida para todos os componentes da subárvore do seu grupo proprietário mais próximo. Componentes soltos continuam sendo movidos individualmente.
 - A ordenação de camadas atualiza a ordem visual, a sequência dos membros diretos e o `z` derivado de cada grupo.
+- `stackOrder` é normalizado ao salvar e ao reordenar camadas, mantendo seu valor abaixo da faixa usada por `renderZ` e evitando que o desempate ultrapasse o nível `z`.
 - Reordenações sem efeito retornam antes de capturar histórico.
 - A mesclagem de snapshots preserva reordenações explícitas de `components` e `groups`, mantendo edições concorrentes em propriedades e registros adicionados por outro snapshot.
 - Snapshots pendentes são disponibilizados ao histórico enquanto gravações estão enfileiradas.
