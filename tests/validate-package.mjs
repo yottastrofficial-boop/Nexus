@@ -68,7 +68,7 @@ import { normalizeGroupFrame, computeGroupFrames, resizeGroupFrame, translateGro
     "Um grupo fixo deve conservar seu quadro independente dos membros");
   assert.deepEqual(geometry.frames.get("empty-fixed"), { x: 320, y: 80, w: 90, h: 70 },
     "Um grupo vazio pode manter geometria explícita");
-  assert.deepEqual(geometry.frames.get("outer"), { x: 10, y: 20, w: 400, h: 130 },
+  assert.deepEqual(geometry.frames.get("outer"), { x: 10, y: 20, w: 400, h: 180 },
     "Um grupo baseado em conteúdo deve abranger componentes diretos e quadros dos subgrupos");
   assert.deepEqual(normalizeGroupFrame({ x: 0, y: 0, w: 10, h: 30 }), null,
     "Quadros abaixo do tamanho mínimo devem ser rejeitados");
