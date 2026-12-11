@@ -128,7 +128,7 @@ export function validateGroupParent(groups = [], groupId, parentGroupId = "") {
   const id = String(groupId ?? ""), parent = String(parentGroupId ?? "");
   if (!id || id === parent) return false;
   const map = new Map((groups ?? []).map(group => [String(group.id), group]));
-  if (parent && !map.has(parent)) return false;
+  if (!map.has(id) || (parent && !map.has(parent))) return false;
   let cursor = parent, visited = new Set();
   while (cursor) {
     if (cursor === id || visited.has(cursor)) return false;
@@ -179,4 +179,127 @@ export function getGroupTreeSnapshot(groupId, groups = [], components = []) {
   }
 
   return snapshots.get(rootId) ?? null;
+}
+
+
+/**
+ * Reports hierarchy data problems without mutating or repairing the supplied layout.
+ * buildGroupHierarchy remains tolerant so legacy layouts can still be displayed.
+ */
+export function validateGroupHierarchy(groups = [], components = []) {
+  const errors = [];
+  const groupList = Array.isArray(groups) ? groups.filter(group => group && typeof group === "object") : [];
+  const componentList = Array.isArray(components) ? components.filter(component => component && typeof component === "object") : [];
+  const groupCounts = new Map();
+  const componentCounts = new Map();
+  const ownerByComponent = new Map();
+  const groupById = new Map();
+  const componentIds = new Set();
+
+  for (const group of groupList) {
+    const id = String(group.id ?? "");
+    if (!id) {
+      errors.push({ code: "missing-group-id" });
+      continue;
+    }
+    groupCounts.set(id, (groupCounts.get(id) ?? 0) + 1);
+    if (!groupById.has(id)) groupById.set(id, group);
+  }
+  for (const [groupId, count] of groupCounts) {
+    if (count > 1) errors.push({ code: "duplicate-group-id", groupId, count });
+  }
+
+  for (const component of componentList) {
+    const id = String(component.id ?? "");
+    if (!id) {
+      errors.push({ code: "missing-component-id" });
+      continue;
+    }
+    componentCounts.set(id, (componentCounts.get(id) ?? 0) + 1);
+    componentIds.add(id);
+  }
+  for (const [componentId, count] of componentCounts) {
+    if (count > 1) errors.push({ code: "duplicate-component-id", componentId, count });
+  }
+
+  for (const group of groupList) {
+    const groupId = String(group.id ?? "");
+    if (!groupId) continue;
+    const parentId = String(group.parentGroupId ?? "");
+    if (parentId === groupId) errors.push({ code: "self-parent", groupId });
+    else if (parentId && !groupById.has(parentId)) errors.push({ code: "missing-parent", groupId, parentGroupId: parentId });
+
+    const seenInGroup = new Set();
+    for (const rawComponentId of Array.isArray(group.componentIds) ? group.componentIds : []) {
+      const componentId = String(rawComponentId);
+      if (seenInGroup.has(componentId)) {
+        errors.push({ code: "duplicate-component-reference", groupId, componentId });
+        continue;
+      }
+      seenInGroup.add(componentId);
+      if (!componentIds.has(componentId)) {
+        errors.push({ code: "missing-component", groupId, componentId });
+        continue;
+      }
+      const previousOwner = ownerByComponent.get(componentId);
+      if (previousOwner && previousOwner !== groupId) {
+        errors.push({ code: "multiple-component-owners", componentId, groupIds: [previousOwner, groupId] });
+      } else {
+        ownerByComponent.set(componentId, groupId);
+      }
+    }
+  }
+
+  const reportedCycles = new Set();
+  for (const groupId of groupById.keys()) {
+    const path = [];
+    const indexById = new Map();
+    let cursor = groupId;
+    while (cursor && groupById.has(cursor) && !indexById.has(cursor)) {
+      indexById.set(cursor, path.length);
+      path.push(cursor);
+      cursor = String(groupById.get(cursor)?.parentGroupId ?? "");
+    }
+    if (cursor && indexById.has(cursor)) {
+      const cycle = path.slice(indexById.get(cursor));
+      const key = [...cycle].sort().join("|");
+      if (!reportedCycles.has(key)) {
+        reportedCycles.add(key);
+        errors.push({ code: "parent-cycle", groupIds: cycle });
+      }
+    }
+  }
+
+  return { valid: errors.length === 0, errors };
+}
+
+const invalidHierarchyResult = (reason, groups) => ({ ok: false, reason, groups: Array.isArray(groups) ? groups : [] });
+
+/** Returns a copied group collection with one safe parent change applied. */
+export function reparentGroup(groups = [], groupId, parentGroupId = "") {
+  if (!Array.isArray(groups)) return invalidHierarchyResult("invalid-groups", groups);
+  const id = String(groupId ?? ""), parentId = String(parentGroupId ?? "");
+  if (!validateGroupParent(groups, id, parentId)) return invalidHierarchyResult("invalid-parent", groups);
+  return {
+    ok: true,
+    reason: "",
+    groups: groups.map(group => String(group?.id) === id ? { ...group, parentGroupId: parentId } : { ...group })
+  };
+}
+
+/** Returns a copied group collection with a component assigned to exactly one direct owner. */
+export function moveComponentToGroup(groups = [], componentId, targetGroupId = "") {
+  if (!Array.isArray(groups)) return invalidHierarchyResult("invalid-groups", groups);
+  const id = String(componentId ?? ""), targetId = String(targetGroupId ?? "");
+  if (!id) return invalidHierarchyResult("invalid-component", groups);
+  if (targetId && !groups.some(group => String(group?.id) === targetId)) return invalidHierarchyResult("missing-target", groups);
+  const nextGroups = groups.map(group => ({
+    ...group,
+    componentIds: (Array.isArray(group?.componentIds) ? group.componentIds : []).filter(value => String(value) !== id)
+  }));
+  if (targetId) {
+    const target = nextGroups.find(group => String(group.id) === targetId);
+    target.componentIds = [...target.componentIds, id];
+  }
+  return { ok: true, reason: "", groups: nextGroups };
 }
