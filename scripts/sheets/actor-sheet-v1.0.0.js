@@ -19,7 +19,7 @@ import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
-import { buildGroupHierarchy, getGroupDescendantComponentIds, getUniqueGroupDefinitions, validateGroupParent, validateGroupHierarchy, reparentGroup, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
+import { buildGroupHierarchy, getGroupDescendantComponentIds, getUniqueGroupDefinitions, getGroupsForUngroup, validateGroupParent, validateGroupHierarchy, reparentGroup, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
@@ -3150,7 +3150,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const ids = new Set(this._selectedIds ?? []), layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
     if (!layout) return;
     const hierarchy = buildGroupHierarchy(layout.groups ?? [], layout.components ?? []);
-    const selectedGroups = (layout.groups ?? []).filter(group => group.id === this._selectedGroupId || ids.has(group.id) || (hierarchy.descendants.get(String(group.id)) ?? []).length > 0 && (hierarchy.descendants.get(String(group.id)) ?? []).every(id => ids.has(id)));
+    const selectedGroups = getGroupsForUngroup(layout.groups ?? [], ids, this._selectedGroupId, hierarchy);
     if (!selectedGroups.length) return;
     this._captureHistory();
     const removed = new Set(selectedGroups.map(group => String(group.id)));
@@ -3314,15 +3314,15 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (sourceGroup) {
       if (placement === "inside" && !validateGroupParent(layout.groups, sourceGroup.id, targetParentId)) return;
       if (sourceGroup.id === targetParentId) return;
-      this._captureHistory();
       const reparented = reparentGroup(layout.groups, sourceGroup.id, targetParentId || "");
       if (!reparented.ok) return;
+      this._captureHistory();
       layout.groups = reparented.groups;
     } else {
-      this._captureHistory();
       const targetOwnerId = placement === "inside" && targetGroup ? String(targetGroup.id) : targetParentId;
       const reassigned = moveComponentToGroup(layout.groups, sourceComponent.id, targetOwnerId);
       if (!reassigned.ok) return;
+      this._captureHistory();
       layout.groups = reassigned.groups;
     }
     const movingIds = sourceGroup ? (hierarchy.descendants.get(String(sourceGroup.id)) ?? []) : [sourceComponent.id];
@@ -3363,7 +3363,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
       return false;
     }
     if (movingGroups.some(group => group.id === destinationId)) return false;
-    this._captureHistory();
     let nextGroups = layout.groups;
     for (const group of movingGroups) {
       const result = reparentGroup(nextGroups, group.id, destinationId);
@@ -3376,6 +3375,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       nextGroups = result.groups;
     }
     layout.groups = nextGroups;
+    this._captureHistory();
     await this._writeLayouts(layouts, active);
     this._currentLayout = layout;
     this._selectedGroupId = movingGroups.length === 1 ? movingGroups[0].id : null;
