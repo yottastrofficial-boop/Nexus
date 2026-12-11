@@ -39,6 +39,7 @@ const canvasInteractions = readFileSync(new URL("../scripts/sheets/canvas-intera
 const groupRenderer = readFileSync(new URL("../scripts/sheets/canvas-group-rendering.js", import.meta.url), "utf8");
 const connectedCorners = readFileSync(new URL("../scripts/sheets/canvas-connected-corners.js", import.meta.url), "utf8");
 const canvasStyles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
+const groupFeature = readFileSync(new URL("../scripts/core/canvas-group-feature.js", import.meta.url), "utf8");
 const interactions = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
 const library = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
 const workspaceCoordinator = readFileSync(new URL("../scripts/core/workspace-window-coordinator.js", import.meta.url), "utf8");
@@ -72,6 +73,10 @@ assert.match(library, /dragend alone also fires for Escape\/cancel and must neve
   "dragend alone must never detach a tab after cancellation");
 assert.match(workspaceCoordinator, /const pending = opening\.get\(id\)/,
   "closing a workspace window must await any in-flight application creation");
+assert.match(groupFeature, /CANVAS_GROUPS_ENABLED = false/, "Canvas groups must remain disabled for the .185 baseline comparison");
+assert.match(canvasInteractions, /label: "Agrupar seleção"/, "the group action must remain visible in the Canvas context menu");
+assert.match(canvasInteractions, /label: "Desagrupar"/, "the ungroup action must remain visible in the Canvas context menu");
+assert.match(sheet, /if \(!CANVAS_GROUPS_ENABLED\) return false;/, "group creation and removal methods must be inert while the comparison switch is off");
 assert.match(template, /#each nexus\.themeChoices/,
   "the theme selector must be generated from the current Design System and Library choices");
 assert.doesNotMatch(canvasInteractions, /_mode\s*!==?\s*["']appearance["']|_mode\s*===?\s*["']appearance["']/,
