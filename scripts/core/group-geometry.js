@@ -10,7 +10,7 @@ export function normalizeGroupFrame(frame) {
   return { x, y, w, h };
 }
 
-const rectFromComponent = component => normalizeGroupFrame({
+const rectFromComponent = component => component?.hidden ? null : normalizeGroupFrame({
   x: component?.x, y: component?.y, w: component?.w, h: component?.h
 });
 
@@ -50,7 +50,10 @@ export function computeGroupFrames(groups = [], components = []) {
 
     const directFrames = (hierarchy.directComponents.get(id) ?? [])
       .map(componentId => rectFromComponent(componentById.get(componentId)));
-    const childFrames = (hierarchy.children.get(id) ?? []).map(childId => frames.get(childId) ?? null);
+    const childFrames = (hierarchy.children.get(id) ?? []).map(childId => {
+      const child = hierarchy.groupById.get(childId);
+      return child?.hidden ? null : frames.get(childId) ?? null;
+    });
     const contentFrame = unionFrames([...directFrames, ...childFrames]);
     if (contentFrame) frames.set(id, contentFrame);
     else if (explicitFrame && group.geometryMode === "fixed") frames.set(id, explicitFrame);
