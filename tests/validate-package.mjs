@@ -1424,8 +1424,8 @@ assert.match(canvasGroups,/nexus-group-surface/,"O renderizador compartilhado de
 assert.match(canvasGroups,/depthOf\(group\.id\) > 0\) surface\.classList\.add\("is-nested"\)/,"Grupos internos devem ser identificados para evitar bordas sobrepostas");
 assert.match(css,/\.nexus-group-surface\.is-nested:not\(\.is-folder\)/,"Grupos aninhados devem ter contorno deslocado sem duplicar a borda do pai");
 assert.match(canvasGroups,/is-group-member/,"O renderizador compartilhado deve marcar os componentes pertencentes a grupos");
-assert.match(canvasInteractions,/const renderGroups = \\(\\) => \\{/,"A interação do Canvas deve reconstruir as superfícies conforme o fluxo de grupos da versão 1.0.0.185");
-assert.match(canvasInteractions,/sheet\\._activeGroups = layouts/,"O controlador de gestos deve manter a referência dos grupos ativos do layout");
+assert.match(canvasInteractions,/const renderGroups = \(\) => \{/,"A interação do Canvas deve reconstruir as superfícies conforme o fluxo de grupos da versão 1.0.0.185");
+assert.match(canvasInteractions,/sheet\._activeGroups = layouts/,"O controlador de gestos deve manter a referência dos grupos ativos do layout");
 
 assert.ok(css.includes(".nexus-group-surface.is-static"),"Superfícies de grupo no Modo Padrão não devem bloquear controles");
 
