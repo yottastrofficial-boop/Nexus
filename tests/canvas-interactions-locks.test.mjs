@@ -35,7 +35,7 @@ assert.deepEqual(
 
 const source = await readFile(new URL("../scripts/sheets/canvas-interactions.js", import.meta.url), "utf8");
 const begin = source.slice(source.indexOf("const beginKeyboardMove"), source.indexOf("const applyKeyboardMoveFrame"));
-assert.match(begin, /getMovableCanvasElements\(elements\(\), sheet\._selectedIds\)/,
+assert.match(begin, /getMovableCanvasElements\(keyboardMoveAllElements, sheet\._selectedIds\)/,
   "keyboard movement must use the shared eligibility filter");
 assert.ok(begin.indexOf("getMovableCanvasElements") < begin.indexOf("sheet._captureHistory()"),
   "blocked keyboard movement must be rejected before history is captured");
