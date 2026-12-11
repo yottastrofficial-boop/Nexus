@@ -88,7 +88,10 @@ export function renderCanvasGroupContainersPrototype(sheet, rootValue) {
     stackOrder: index
   }));
   const plan = buildGroupContainerPlan(groups, models);
-  if (!plan.ok) return { ok: false, reason: "invalid-hierarchy", errors: plan.errors, rendered: 0 };
+  if (!plan.ok) {
+    renderCanvasGroups(sheet, root);
+    return { ok: false, reason: "invalid-hierarchy", errors: plan.errors, rendered: 0 };
+  }
 
   const documentRef = canvas.ownerDocument ?? document;
   const originalOrder = new Map(components.map((element, index) => [element, index]));
@@ -206,7 +209,8 @@ export function flattenCanvasGroupContainersPrototype(rootValue) {
   const components = [...canvas.querySelectorAll(".nexus-component")];
   const ordered = components.sort((a, b) => read(a.dataset.nexusContainerOrder, Number.MAX_SAFE_INTEGER) -
     read(b.dataset.nexusContainerOrder, Number.MAX_SAFE_INTEGER));
-  canvas.querySelectorAll(".nexus-group-surface").forEach(surface => surface.remove());
+  const wrappers = [...canvas.querySelectorAll(".nexus-group-dom-layer")];
+  for (const wrapper of wrappers) wrapper.querySelectorAll(".nexus-group-surface").forEach(surface => surface.remove());
   for (const component of ordered) {
     component.classList.remove("is-group-member");
     if (component.dataset.nexusGroupLocked === "true") component.classList.remove("is-locked");
@@ -216,5 +220,14 @@ export function flattenCanvasGroupContainersPrototype(rootValue) {
   }
   canvas.querySelectorAll(".nexus-group-dom-layer").forEach(wrapper => wrapper.remove());
   for (const component of ordered) canvas.append(component);
+  return true;
+}
+
+
+/** Restores the stable flat renderer after an experimental prototype run. */
+export function restoreCanvasGroupContainersPrototype(sheet, rootValue) {
+  const root = resolveRoot(rootValue);
+  if (!flattenCanvasGroupContainersPrototype(root)) return false;
+  renderCanvasGroups(sheet, root);
   return true;
 }
