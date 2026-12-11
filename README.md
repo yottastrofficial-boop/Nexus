@@ -1,10 +1,10 @@
 # NEXUS RPG
 
-Versão 1.0.0.231 — grupos do Canvas passam a abrigar seus membros em containers DOM hierárquicos, preservando coordenadas e layouts existentes.
+Versão 1.0.0.232 — restaura o renderer estável do Canvas após a regressão experimental de containers DOM da 1.0.0.231.
 
-Versão 1.0.0.231 foi a versão publicada anterior; a 1.0.0.232 reverte a regressão de renderização introduzida nela. O manifesto canônico acompanha a versão publicada e é sincronizado pelo workflow oficial após a confirmação do pacote.
+A versão 1.0.0.232 é a versão estável publicada. Ela reverte a tentativa de reparentar componentes em wrappers DOM; os componentes permanecem filhos diretos do Canvas e as superfícies de grupo são renderizadas separadamente. O manifesto canônico acompanha a versão publicada e é sincronizado pelo workflow oficial após a confirmação do pacote.
 
-**Versão do pacote:** 1.0.0.231. Esta versão materializa a hierarquia de grupos no DOM: cada container abriga seus componentes diretos e subgrupos, enquanto todos os wrappers preservam o plano de coordenadas do Canvas para manter compatibilidade com layouts salvos.
+**Versão do pacote:** 1.0.0.232. A hierarquia dos grupos permanece lógica, baseada em `parentGroupId` e `componentIds`; o renderer não reparenta componentes e desenha superfícies independentes para os grupos. Containers DOM aninhados, coordenadas locais e clipping permanecem como trabalho futuro.
 
 A suíte automatizada e a geração do pacote 1.0.0.231 são gates obrigatórios do workflow oficial. A homologação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente.
 
