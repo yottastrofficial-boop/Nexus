@@ -3,7 +3,7 @@ import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { cleanupCanvasGroupGeometry } from "./canvas-group-rendering.js";
 import { getGroupsFullyContainedInSelection, resolveGroupContextMenuSelection, resolveStructuralSelection } from "../core/group-hierarchy.js";
-import { clampGroupMoveDelta, getGroupBoundsMap, getGroupCompositionBounds, normalizeGroupBounds, resolveGroupBounds, resizeGroupBounds, translateGroupBounds, translateGroupGeometry, translateGroupLayoutOrigin, unionGroupBounds } from "../core/group-geometry.js";
+import { clampGroupMoveDelta, getGroupBoundsMap, getGroupContentBounds, getGroupCompositionBounds, normalizeGroupBounds, resolveGroupBounds, resizeGroupBounds, translateGroupBounds, translateGroupGeometry, translateGroupLayoutOrigin, unionGroupBounds } from "../core/group-geometry.js";
 import { createListenerScope } from "../core/listener-scope.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
 import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
@@ -469,8 +469,16 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       setSelection(groupMembers.map(element => element.dataset.id));
       const starts = groupMembers.map(el => ({ el, ...rectOf(el) }));
       if (!starts.length) return false;
-      const contentBounds = unionGroupBounds(starts.map(item => ({ x:item.x, y:item.y, w:item.w, h:item.h })));
-      const bounds = resolveGroupBounds(group, contentBounds);
+      const geometryComponents = elements().map(element => ({
+        id: element.dataset.id,
+        ...rectOf(element),
+        hidden: element.hidden
+      }));
+      const bounds = getGroupBoundsMap(
+        sheet._activeGroups ?? [],
+        geometryComponents,
+        sheet._groupHierarchy
+      ).get(String(group.id));
       if (!bounds) return false;
       const manualBoundsStarts = captureGroupSubtreeManualBounds(group.id);
       const parentGroupIds = [];
@@ -515,9 +523,20 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const groupMembers = (membersByGroupId.get(String(group.id)) ?? []).filter(element => !element.hidden && !element.classList.contains("is-group-hidden"));
       if (!groupMembers.length || sheet._groupHierarchy?.effectiveLockedById?.get(String(group.id)) === true) return false;
       const starts = groupMembers.map(element => ({ el:element, ...rectOf(element) }));
-      const contentBounds = unionGroupBounds(starts.map(item => ({ x:item.x, y:item.y, w:item.w, h:item.h })));
+      const geometryComponents = elements().map(element => ({
+        id: element.dataset.id,
+        ...rectOf(element),
+        hidden: element.hidden
+      }));
+      const contentBounds = getGroupContentBounds(
+        group.id,
+        sheet._activeGroups ?? [],
+        geometryComponents,
+        sheet._groupHierarchy,
+        { visibleOnly: true }
+      );
       const groupStart = resolveGroupBounds(group, contentBounds);
-      if (!groupStart) return false;
+      if (!groupStart || !contentBounds) return false;
       sheet._setGroupSelection?.([String(group.id)]);
       setSelection((structuralMembersByGroupId.get(String(group.id)) ?? groupMembers).map(element => element.dataset.id));
       gesture = {
