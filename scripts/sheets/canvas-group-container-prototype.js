@@ -26,17 +26,25 @@ export function buildGroupContainerPlan(groups = [], components = []) {
   }]));
   const roots = [];
 
+  // Build each group's children from the canonical hierarchy indexes.
+  // This keeps direct components before child groups even when the persisted
+  // group array happens to list a child before its parent.
   for (const group of safeGroups) {
     const id = String(group.id);
-    const parentId = hierarchy.parentById.get(id) ?? "";
     const node = groupNodes.get(id);
-    if (parentId) groupNodes.get(parentId).children.push(node);
-    else roots.push(node);
-
     for (const componentId of hierarchy.directComponents.get(id) ?? []) {
       const componentNode = componentNodes.get(componentId);
       if (componentNode) node.children.push(componentNode);
     }
+    for (const childId of hierarchy.children.get(id) ?? []) {
+      const childNode = groupNodes.get(childId);
+      if (childNode) node.children.push(childNode);
+    }
+  }
+
+  for (const group of safeGroups) {
+    const id = String(group.id);
+    if (!(hierarchy.parentById.get(id) ?? "")) roots.push(groupNodes.get(id));
   }
 
   for (const component of safeComponents) {
