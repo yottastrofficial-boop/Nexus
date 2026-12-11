@@ -1240,7 +1240,7 @@ assert.match(changeLayerMethod, /expandComponentSelectionToGroupSubtrees/,
   "A ordenação visual deve expandir a seleção para a subárvore do grupo proprietário");
 assert.ok(changeLayerMethod.indexOf("originalOrder.every") < changeLayerMethod.indexOf("this._captureHistory()"),
   "Uma reordenação sem efeito não deve criar uma entrada de histórico");
-const historyMethod = sheetCode.slice(sheetCode.indexOf("_captureHistory()"), sheetCode.indexOf("_beginLayerRename("));
+const historyMethod = sheetCode.slice(sheetCode.indexOf("  _captureHistory() {"), sheetCode.indexOf("  _beginLayerRename("));
 assert.match(historyMethod, /layoutPendingSnapshots/,
   "O histórico deve considerar gravações de layout já enfileiradas");
 assert.ok(historyMethod.indexOf("await this._writeLayouts") < historyMethod.indexOf("stack.pop()"),
@@ -1249,6 +1249,11 @@ assert.match(sheetCode, /layoutPendingSnapshots\.set\(queueKey, pendingSnapshot\
   "A fila de persistência deve publicar o snapshot lógico pendente");
 assert.match(sheetCode, /pendingSnapshot\.layouts = clone\(normalized\)/,
   "O snapshot pendente deve ser atualizado com o estado efetivamente mesclado");
+const saveCanvasMethod = sheetCode.slice(sheetCode.indexOf("async _saveCanvas("), sheetCode.indexOf("_setSelection("));
+assert.match(saveCanvasMethod, /const visualOrder = \[\.\.\.layout\.components\]\.sort/,
+  "O salvamento do Canvas deve persistir a ordem visual dos componentes soltos");
+assert.match(saveCanvasMethod, /group\.componentIds = \[\.\.\.\(group\.componentIds \?\? \[\]\)\]\.sort/,
+  "O salvamento do Canvas deve alinhar a ordem dos membros diretos à pilha visual");
 
 assert.match(sheetCode, /layoutReadSnapshots\.set\(layouts/);
 assert.match(sheetCode, /mergeLayoutSnapshots\(snapshot\.layouts, layouts, latest\)/);
