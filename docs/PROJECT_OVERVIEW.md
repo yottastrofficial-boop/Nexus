@@ -1,6 +1,7 @@
-## Build 1.0.0.233 — protótipo isolado para teste no Foundry
+## Build 1.0.0.234 — modernização hierárquica do Canvas
 
-A main incorpora o protótipo reversível da Fase 3 para containers DOM hierárquicos. Ele constrói um plano de árvore, move os mesmos nós DOM para wrappers experimentais e oferece restauração para o Canvas plano. O protótipo não é chamado pela ficha de produção e não altera dados persistidos; o renderer estável da 1.0.0.232 continua ativo. A build 1.0.0.233 destina-se à homologação manual no Foundry VTT 14.360. A CI inicial encontrou referências documentais de versão desatualizadas, portanto a publicação do pacote depende da correção documental e de nova execução bem-sucedida dos workflows.
+A main integra as correções de integridade da hierarquia, interações, reparentamento em lote, ordenação estrutural/visual e histórico do Canvas. Operações de camada em componentes agrupados abrangem a subárvore do grupo proprietário; a mesclagem de snapshots preserva reordenações explícitas e o Undo/Redo é serializado diante de gravações pendentes. O renderer de produção permanece plano, sem reintroduzir containers DOM. A build 1.0.0.234 destina-se à homologação manual no Foundry VTT 14.360. A publicação depende da aprovação da CI, da construção do pacote e da confirmação do asset.
+
 
 ## Atualização 1.0.0.232 — recuperação da renderização do Canvas
 
