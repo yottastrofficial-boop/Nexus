@@ -1,4 +1,4 @@
-import { buildGroupHierarchy, validateGroupParent, resolveStructuralSelection } from "../core/group-hierarchy.js";
+import { validateGroupParent } from "../core/group-hierarchy.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { writeNexusLibraryCollection, updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryDefinition, createLibraryComponentInstance, planLibraryDefinitionUpdate } from "../core/library-models.js";
@@ -188,47 +188,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
     };
     const openSheetLibraryContextMenu = (event, card, groupId = "") => {
       currentRoot._nexusSheetLibraryContextCleanup?.();
-      const selectedComponentIds = new Set([...(sheet._selectedIds ?? [])].map(String));
-      const selectedGroupIds = new Set([...(sheet._selectedGroupIds ?? [])].map(String));
-      if (card) {
-        const targetId = String(card.dataset?.id ?? "");
-        if (targetId && !selectedComponentIds.has(targetId)) {
-          selectedComponentIds.clear();
-          selectedGroupIds.clear();
-          selectedComponentIds.add(targetId);
-        }
-      } else if (groupId && !selectedGroupIds.has(String(groupId))) {
-        selectedComponentIds.clear();
-        selectedGroupIds.clear();
-        selectedGroupIds.add(String(groupId));
-        for (const id of sheet._groupHierarchy?.descendants?.get(String(groupId)) ?? []) {
-          selectedComponentIds.add(String(id));
-        }
-      }
-      const structuralSelection = resolveStructuralSelection(
-        sheet._currentLayout?.groups ?? [],
-        sheet._currentLayout?.components ?? [],
-        [...selectedComponentIds],
-        [...selectedGroupIds]
-      );
-      const groupSelection = {
-        componentIds: [...selectedComponentIds],
-        groupIds: [...selectedGroupIds]
-      };
       const actions = [];
-      if (sheet._mode === "edit" && structuralSelection.ids.length >= 2) {
-        actions.push({
-          label: "Agrupar seleção",
-          action: () => sheet._groupSelection(html, groupSelection)
-        });
-      }
-      if (sheet._mode === "edit" && (selectedGroupIds.size || selectedComponentIds.size >= 2)) {
-        actions.push({
-          label: "Desagrupar seleção",
-          action: () => sheet._ungroupSelection(html, groupSelection)
-        });
-      }
-      if (actions.length) actions.push({ separator: true });
       if (card || groupId) {
         actions.push({
           label: "Salvar na Biblioteca…",
@@ -537,11 +497,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       if (action === "select-all") return sheet._selectAll(html);
       if (action === "clear-selection") return sheet._setSelection(html, []);
       if (action === "group-selection") return sheet._groupSelection(html);
-      if (action === "ungroup-selection") return sheet._ungroupSelection(html, {
-        componentIds: [...(sheet._selectedIds ?? [])],
-        groupIds: [...(sheet._selectedGroupIds ?? [])],
-        groupId: sheet._selectedGroupId ?? null
-      });
+      if (action === "ungroup-selection") return sheet._ungroupSelection(html);
       if (action === "duplicate-selection") return sheet._duplicateComponents([...sheet._selectedIds ?? []]);
       if (action === "layer-front") return sheet._changeLayer("front");
       if (action === "layer-forward") return sheet._changeLayer("forward");
@@ -675,20 +631,21 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const refreshDestinations = () => {
         const current = destination.value;
         const groups = sheet._currentLayout?.groups ?? [];
+        const selectedGroupId = sheet._selectedGroupId;
         const hierarchy = sheet._groupHierarchy;
-        const selectedStructure = resolveStructuralSelection(
-          groups,
-          sheet._currentLayout?.components ?? [],
-          [...(sheet._selectedIds ?? [])],
-          [...(sheet._selectedGroupIds ?? [])]
-        );
         const excluded = new Set();
-        const pending = [...selectedStructure.groupIds];
-        while (pending.length) {
-          const id = pending.pop();
-          if (excluded.has(id)) continue;
-          excluded.add(id);
-          pending.push(...(hierarchy?.children?.get(String(id)) ?? []));
+        for (const id of sheet._selectedIds ?? []) {
+          const groupId = hierarchy?.componentOwner?.get(String(id));
+          if (groupId) excluded.add(groupId);
+        }
+        if (selectedGroupId) {
+          excluded.add(selectedGroupId);
+          for (const id of hierarchy?.descendants?.get(String(selectedGroupId)) ?? []) {
+            const nested = hierarchy?.componentOwner?.get(String(id));
+            if (nested) excluded.add(nested);
+          }
+          let changed = true;
+          while (changed) { changed = false; for (const group of groups) if (excluded.has(String(group.parentGroupId)) && !excluded.has(String(group.id))) { excluded.add(String(group.id)); changed = true; } }
         }
         destination.replaceChildren(new Option("Canvas (raiz)", ""));
         const byParent = new Map();
@@ -714,14 +671,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         const button = event.target.closest("[data-layer-command]");
         if (!button) return;
         event.preventDefault();
-        const hierarchy = sheet._groupHierarchy;
-        const structuralSelection = resolveStructuralSelection(
-          sheet._currentLayout?.groups ?? [],
-          sheet._currentLayout?.components ?? [],
-          [...(sheet._selectedIds ?? [])],
-          [...(sheet._selectedGroupIds ?? [])]
-        );
-        const selected = structuralSelection.ids;
+        const selected = sheet._selectedGroupId ? [sheet._selectedGroupId] : [...(sheet._selectedIds ?? [])];
         if (!selected.length) { ui.notifications?.info?.("Selecione um grupo ou componente na árvore."); return; }
         if (button.dataset.layerCommand === "move") {
           await sheet._setLayerParent(selected, destination.value);
@@ -755,26 +705,11 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       if (!group) return;
       const groupIds = sheet._groupHierarchy?.descendants.get(String(group.id)) ?? group.componentIds ?? [];
       if (event.ctrlKey || event.metaKey || event.shiftKey) {
-        const nextGroups = new Set([...(sheet._selectedGroupIds ?? [])].map(String));
-        const groupId = String(group.id);
-        const alreadySelected = nextGroups.has(groupId);
-        if (alreadySelected) nextGroups.delete(groupId);
-        else nextGroups.add(groupId);
-        const selectedRoots = resolveStructuralSelection(
-          sheet._currentLayout?.groups ?? [],
-          sheet._currentLayout?.components ?? [],
-          [],
-          [...nextGroups]
-        );
-        const nextComponents = new Set(sheet._selectedIds ?? []);
-        if (!alreadySelected) {
-          for (const id of groupIds) nextComponents.add(String(id));
-        } else {
-          const stillCovered = new Set(selectedRoots.coveredComponentIds);
-          for (const id of groupIds) if (!stillCovered.has(String(id))) nextComponents.delete(String(id));
-        }
-        sheet._setGroupSelection?.([...nextGroups]);
-        sheet._setSelection(html, [...nextComponents]);
+        const next = new Set(sheet._selectedIds ?? []);
+        const alreadySelected = groupIds.length > 0 && groupIds.every(id => next.has(id));
+        for (const id of groupIds) alreadySelected ? next.delete(id) : next.add(id);
+        sheet._selectedGroupId = null;
+        sheet._setSelection(html, [...next]);
         return;
       }
       sheet._selectedGroupId=group.id;
@@ -1291,18 +1226,6 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         return;
       }
       if (String(group.parentGroupId ?? "") === parentId) return;
-      const hierarchy = buildGroupHierarchy(groups, layout.components ?? []);
-      const clearFrameChain = startId => {
-        let cursor = String(startId ?? ""), seen = new Set();
-        while (cursor && !seen.has(cursor)) {
-          seen.add(cursor);
-          const affected = hierarchy.groupById.get(cursor);
-          if (affected) delete affected.manualBounds;
-          cursor = hierarchy.parentById.get(cursor) ?? "";
-        }
-      };
-      clearFrameChain(group.parentGroupId);
-      clearFrameChain(parentId);
       sheet._captureHistory();
       group.parentGroupId = parentId;
       await sheet._writeLayouts(layouts, active);
@@ -1314,16 +1237,6 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const input=event.currentTarget,groupId=sheet._selectedGroupId;if(!groupId)return;
       const layouts=await sheet._readLayouts(),active=sheet._activeLayoutId(),layout=layouts[active],group=layout?.groups?.find(item=>item.id===groupId);if(!group)return;
       sheet._captureHistory();const key=input.dataset.groupSetting,value=input.type==="checkbox"?input.checked:input.value;
-      if (["kind","layoutMode","gap","padding","columns","align","showHeader"].includes(key)) {
-        const hierarchy = buildGroupHierarchy(layout.groups ?? [], layout.components ?? []);
-        let cursor = String(groupId), seen = new Set();
-        while (cursor && !seen.has(cursor)) {
-          seen.add(cursor);
-          const affected = hierarchy.groupById.get(cursor);
-          if (affected) delete affected.manualBounds;
-          cursor = hierarchy.parentById.get(cursor) ?? "";
-        }
-      }
       if(key==="name")group.name=String(value??"").trim().slice(0,48)||"Grupo";
       else if(key==="title")group.title=String(value??"").slice(0,48);
       else if(key==="kind"){group.kind=["folder","container","section"].includes(value)?value:"container";if(group.kind==="section"&&group.showHeader===undefined)group.showHeader=true;}

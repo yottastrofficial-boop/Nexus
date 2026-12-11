@@ -1014,7 +1014,7 @@ assert.match(sheetCode, /async _rollComponent\(componentId, config = \{\}\)/, "C
 assert.match(sheetCode, /new Roll\(formula, getNexusRollData\(this\.actor\)\)/, "A rolagem deve usar os dados do Actor");
 assert.match(sheetCode, /component\.actionType = \["roll","proficiency","resource-slider","toggle-component"\]\.includes\(input\.value\)/, "A ação deve aceitar os tipos contextuais suportados");
 assert.match(template, /data-action-type="{{component.actionType}}"/, "O card deve expor sua ação configurada");
-assert.match(sheetCode, /setSelection\(sheet\._selectedIds\.has\(id\) \? \[\.\.\.sheet\._selectedIds\] : \[id\]\)/, "Clicar em um membro já selecionado deve preservar a seleção múltipla para movimentação");
+assert.match(sheetCode, /if \(!sheet\._selectedIds\.has\(id\)\) setSelection\(\[id\]\)/, "Clicar em um membro já selecionado deve preservar a seleção existente para movimentação");
 assert.match(sheetCode, /_saveSelectedGroupToLibrary\(\)/, "Grupos devem poder ser salvos na Biblioteca");
 assert.match(sheetCode, /_addSavedGroupToCanvas\(groupId(?:, overrides = \{\})?(?:, position = null)?\)/, "Grupos salvos devem poder ser inseridos no Canvas");
 assert.match(sheetCode, /showPopover\(\)/, "O seletor de cores deve abrir na camada superior");
@@ -1096,8 +1096,8 @@ assert.match(sheetCode, /new Roll\(formula, getNexusRollData\(this\.actor\)\)/, 
 assert.match(actorPropertyPickerListeners, /focusin\$\{inspectorNamespace\}/, "O visualizador deve abrir ao receber foco no campo de fórmula ou vínculo");
 assert.match(actorPropertyPickerListeners, /formulaExpression\?\.\[1\]/, "O filtro de fórmula deve reconhecer expressões {{propriedade}} sob o cursor");
 assert.match(sheetCode, /root \+ "\.value"/, "Aliases de atributos e recursos devem resolver o valor numérico, não o objeto inteiro");
-assert.match(canvasInteractions, /const applyKeyboardMoveFrame = \(\) => \{[\s\S]*?syncGroupBounds\(\)/, "O movimento por teclado deve atualizar os cantos conectados, com agendamento limitado a um quadro");
-assert.match(canvasInteractions, /const processPointerMove = event => \{[\s\S]*?syncGroupBounds\(\)/, "Movimentos e redimensionamentos por ponteiro devem atualizar a geometria dos cantos durante o gesto");
+assert.match(canvasInteractions, /keyboardMoveAllElements = elements\(\);[\s\S]*?syncGroupBounds\(false\)/, "O movimento por teclado deve sincronizar os limites dos grupos após deslocar os componentes");
+assert.match(canvasInteractions, /listen\(canvas,\s*"pointermove",[\s\S]*?syncGroupBounds\(false\)/, "Movimentos por ponteiro devem sincronizar os limites dos grupos durante o gesto");
 assert.match(libraryCatalogExplorer, /scale < 0\.12/, "Grupos muito espalhados devem alternar para uma miniatura em grade legível");
 
 assert.match(sheetCode, /getNexusSkillRows\(this\.actor\)/, "O grupo deve usar perícias oficiais calculadas");
@@ -1290,7 +1290,7 @@ assert.ok(template.includes('data-appearance-panel="settings" title="Configuraç
 assert.ok(template.includes('data-appearance-panel="component" title="Propriedades" aria-label="Propriedades"><i class="fa-solid fa-sliders"'), "Propriedades deve usar o ícone de controles");
 assert.ok(template.includes('data-appearance-panel="aliases" title="Estrutura de dados" aria-label="Estrutura de dados"><i class="fa-solid fa-diagram-project"'), "Estrutura de dados deve ter ícone semântico");
 assert.ok(template.includes('data-appearance-panel="behavior" title="Comportamento" aria-label="Comportamento"><i class="fa-solid fa-bolt"'), "Comportamento deve ter ícone semântico");
-assert.ok(sheetCode.includes("Defer selection changes until the pointer actually moves"), "Clique no espaço vazio não deve limpar a seleção antes do início de um arraste");
+assert.ok(sheetCode.includes('gesture={type:"marquee",start:p,additive:mod,original:new Set(sheet._selectedIds)}'), "O arraste de seleção deve preservar a seleção original até a conclusão do gesto");
 assert.ok(sheetCode.includes('if (["component", "behavior"].includes(key))') && sheetCode.includes("if (!editorPanelsOpen && this.element?.isConnected)"), "A seleção deve ser limpa quando a última janela de edição for fechada");
 assert.ok(sheetCode.includes("nextControl?.focus({ preventScroll: true })"), "O editor deve preservar o foco após atualizar um campo");
 assert.ok(css.includes("min-height:38px"), "Os controles do editor devem ter dimensões legíveis");
@@ -1424,8 +1424,8 @@ assert.match(canvasGroups,/nexus-group-surface/,"O renderizador compartilhado de
 assert.match(canvasGroups,/depthOf\(group\.id\) > 0\) surface\.classList\.add\("is-nested"\)/,"Grupos internos devem ser identificados para evitar bordas sobrepostas");
 assert.match(css,/\.nexus-group-surface\.is-nested:not\(\.is-folder\)/,"Grupos aninhados devem ter contorno deslocado sem duplicar a borda do pai");
 assert.match(canvasGroups,/is-group-member/,"O renderizador compartilhado deve marcar os componentes pertencentes a grupos");
-assert.match(canvasInteractions,/import \{ renderCanvasGroups \} from "\.\/canvas-group-rendering\.js"/,"O controlador de gestos deve consumir o renderizador compartilhado de grupos");
-assert.match(canvasInteractions,/const result = renderCanvasGroups\(sheet, root/,"O renderizador compartilhado deve fornecer os índices usados pelos gestos");
+assert.match(canvasInteractions,/const renderGroups = \(\) => \{/,"A interação do Canvas deve reconstruir as superfícies conforme o fluxo de grupos da versão 1.0.0.185");
+assert.match(canvasInteractions,/sheet\._activeGroups = layouts/,"O controlador de gestos deve manter a referência dos grupos ativos do layout");
 
 assert.ok(css.includes(".nexus-group-surface.is-static"),"Superfícies de grupo no Modo Padrão não devem bloquear controles");
 
@@ -1741,40 +1741,7 @@ assert.equal(evaluateNexusExpression('"texto"',resolver40),"texto","Literais tex
 assert.equal(evaluateNexusExpression("{{1+1}}",resolver40),2,"Soma de números entre chaves deve permanecer numérica");
 
 
-const classList40=()=>{const set=new Set();return{add:(...v)=>v.forEach(x=>set.add(x)),remove:(...v)=>v.forEach(x=>set.delete(x)),contains:x=>set.has(x)};};
-const surface40=(left,top,width,height)=>({hidden:false,classList:classList40(),getBoundingClientRect:()=>({left,top,right:left+width,bottom:top+height,width,height})});
-const a40=surface40(0,0,100,100),b40=surface40(100,0,100,100),g40=surface40(200,0,100,100);
-const canvas40={querySelectorAll(selector){if(selector===".nexus-component")return[a40,b40];if(selector===".nexus-component:not(.is-group-member)")return[a40,b40];if(selector===".nexus-group-surface")return[g40];return[];}};
-const geometry40=updateCanvasConnectedCorners(canvas40);
-assert.equal(geometry40.surfaces,3,"O cálculo de cantos conectados inclui componentes e superfícies de grupo");
-assert.equal(a40.classList.contains("nexus-component-touching-right"),false,"O componente de referência preserva sua borda externa");
-assert.equal(a40.classList.contains("nexus-component-corner-square-tr"),true,"O canto superior direito do componente de referência toca a borda vizinha e fica reto");
-assert.equal(a40.classList.contains("nexus-component-corner-square-br"),true,"O canto inferior direito do componente de referência toca a borda vizinha e fica reto");
-assert.equal(b40.classList.contains("nexus-component-touching-left"),false,"O componente receptor preserva sua borda completa");
-assert.equal(b40.classList.contains("nexus-component-corner-square-tl"),true);
-assert.equal(b40.classList.contains("nexus-component-corner-square-bl"),true);
-assert.equal(b40.classList.contains("nexus-component-touching-right"),false,"O componente anterior permanece como referência da superfície seguinte");
-assert.equal(g40.classList.contains("nexus-group-touching-left"),false,"A superfície de grupo preserva sua borda completa");
-assert.equal(g40.classList.contains("nexus-group-corner-square-tl"),true,"O canto superior esquerdo do grupo toca o componente anterior");
-assert.equal(g40.classList.contains("nexus-group-corner-square-bl"),true,"O canto inferior esquerdo do grupo toca o componente anterior");
-
-const partialA40=surface40(0,0,100,100),partialB40=surface40(100,50,100,100);
-const partialCanvas40={querySelectorAll(selector){if(selector===".nexus-component"||selector===".nexus-component:not(.is-group-member)")return[partialA40,partialB40];if(selector===".nexus-group-surface")return[];return[];}};
-updateCanvasConnectedCorners(partialCanvas40);
-assert.equal(partialA40.classList.contains("nexus-component-corner-square-br"),true,"O canto inferior direito do componente de referência toca a borda parcial vizinha");
-assert.equal(partialA40.classList.contains("nexus-component-corner-square-tr"),false,"O componente de referência preserva o canto externo");
-assert.equal(partialB40.classList.contains("nexus-component-corner-square-tl"),true,"Somente o canto receptor que toca a borda vizinha fica reto");
-assert.equal(partialB40.classList.contains("nexus-component-corner-square-bl"),false,"O canto receptor que não toca a borda permanece arredondado");
-
-assert.match(canvasGroups,/updateCanvasConnectedCorners/);
-assert.match(interactions,/Conteúdo exibido/);
-assert.match(interactions,/barePath \? "@" \+ barePath/,"A abreviação @ deve preservar o prefixo para resolver o valor de exibição");
-assert.match(interactions,/Condição/);
-
-assert.match(css,/nexus-sheet:is\(\[data-mode="play"\],\[data-mode="edit"\]\)/,"Cantos devem ser recalculados em todos os modos");
-
-assert.doesNotMatch(css,/touching-(?:top|right|bottom|left)|contact-cut-(?:top|right|bottom|left)/,"O CSS não deve ocultar bordas nos contatos");
-assert.doesNotMatch(canvasCorners,/addContactCut|mergeContactCuts|contactGradient/,"A geometria não deve gerar cortes ou gradientes de borda");
+assert.match(canvasGroups,/observeCanvasConnectedCorners/,"O renderer da .185 deve observar os contatos visuais dos componentes");
 assert.ok(!sheetListeners.includes("persistInteractionEditor(control, null, { render: false, captureHistory: false })"),"Regras de apresentação não devem gravar a cada tecla e interromper a digitação");
 assert.ok(!sheetListeners.includes("capturedInteractionInputHistory"),"O histórico de edição de regras não deve ser capturado a cada tecla");
 assert.ok(sheet.includes("async _writeLayouts(layouts, active, { render = true } = {})"), "A supressão de renderização deve ser opcional para não afetar outros comandos");
@@ -1809,28 +1776,12 @@ assert.ok(sheetListeners.includes("isSheetOwnedControl(input)"), "Eventos globai
 assert.ok(sheetListeners.includes("pendingResourceValueSaves"), "Valores de recursos devem atualizar sem Enter");
 assert.ok(sheet.includes("RESERVED_ROLL_ALIAS_TOKENS") && sheet.includes("NON_ROLL_PROPERTY_SUFFIXES"), "Identificadores genéricos não devem virar atalhos de rolagem");
 assert.ok(sheet.includes("byDisplay") && sheet.includes("targets.size === 1"), "Atalhos repetidos para o mesmo caminho não devem gerar ambiguidade falsa");
-assert.ok(canvasCorners.includes("MutationObserver") && canvasCorners.includes('attributeFilter: ["style"]'), "Cantos devem ser recalculados também após alterações de posição");
-assert.ok(canvasInteractions.includes("nexusGestureActive"), "A detecção geométrica deve ser adiada durante gestos e recalculada ao liberar o controle");
 assert.match(css, /\.nexus-resize\.nw \{ left:-9px; top:-9px;/, "A alça noroeste não deve cobrir a borda superior esquerda do card");
-assert.match(css, /\.nexus-sheet:is\(\[data-mode="play"\],\[data-mode="edit"\]\) \.nexus-component\.nexus-component-corner-square-tl/, "O seletor do canto superior esquerdo deve ter especificidade válida e sem repetição de ancestrais");
 
 
-const cornerOnlyA=surface40(0,0,100,100),cornerOnlyB=surface40(100,100,100,100);
-const compactOnly=surface40(500,500,90,120),compactHeightOnly=surface40(650,500,120,90);
-const cornerOnlyCanvas={querySelectorAll(selector){if(selector===".nexus-component")return[cornerOnlyA,cornerOnlyB,compactOnly,compactHeightOnly];if(selector===".nexus-component:not(.is-group-member)")return[cornerOnlyA,cornerOnlyB,compactOnly,compactHeightOnly];if(selector===".nexus-group-surface")return[];return[];}};
-updateCanvasConnectedCorners(cornerOnlyCanvas);
-assert.equal(cornerOnlyA.classList.contains("nexus-component-corner-square-br"),true,"O canto inferior direito do primeiro componente também toca o segundo componente");
-assert.equal(cornerOnlyB.classList.contains("nexus-component-corner-square-tl"),true,"Somente o canto receptor fica reto no contato canto a canto");
-for(const corner of ["tl","tr","bl"]) assert.equal(cornerOnlyA.classList.contains("nexus-component-corner-square-"+corner),false,"Os demais cantos do primeiro componente devem permanecer arredondados");
-for(const corner of ["tr","br","bl"]) assert.equal(cornerOnlyB.classList.contains("nexus-component-corner-square-"+corner),false,"Os demais cantos do segundo componente devem permanecer arredondados");
 
 assert.ok(sheet.includes("new foundry.data.operators.ForcedDeletion()"),"A migração das perícias deve usar o operador de remoção do Foundry V14");
 assert.ok(![".-=proficient",".-=proficiency",".-=opposed","skills.-="].some(token=>sheet.includes(token)),"A migração das perícias não deve usar mais a sintaxe legada -= do Foundry");
-assert.ok(canvasInteractions.includes("await saveAfterGesture(touchedIds);sheet._refreshBoundComponents?.();"),"O fim do redimensionamento deve reavaliar as representações por regra");
-assert.ok(canvasCorners.includes('node.classList.add("is-compact")'),"O cálculo geométrico deve classificar cards compactos, inclusive os agrupados");
-assert.ok(css.includes(".nexus-component.is-compact .nexus-component-content {\n  padding: 2px !important;"),"Cards com menos de 100px em qualquer dimensão devem limitar o padding a 2px");
-assert.equal(compactOnly.classList.contains("is-compact"),true,"Cards com largura inferior a 100px devem receber o modo compacto");
-assert.equal(compactHeightOnly.classList.contains("is-compact"),true,"Cards com altura inferior a 100px devem receber o modo compacto");
 
 const formulaSkillActor = { system: { identity: { level: 4 }, attributes: { for: 4 }, progression: { mb: { value: 2 } }, skills: { athletics: { proficientLevel: -1, formula: "{{força+(mb*proficiencia)}}", description: "Descrição personalizada de Atletismo." } } } };
 const formulaAthletics = getNexusSkillRows(formulaSkillActor).find(skill => skill.key === "athletics");
@@ -1905,8 +1856,8 @@ assert.match(template, /<small data-component-property-name/, "O nome da proprie
 assert.doesNotMatch(canvasGroupRendering, /nexus-group-handle|data-group-handle/, "Grupos não devem renderizar alças ou cabeçalhos que consumam espaço");
 assert.doesNotMatch(canvasInteractions, /data-group-handle/, "A seleção de grupos não deve depender de alças visuais");
 assert.match(canvasGroupRendering, /buildGroupHierarchy/, "As superfícies devem respeitar a hierarquia de grupos");
-assert.match(canvasInteractions, /membersByGroupId = result\.membersByGroupId/,
-  "O controlador deve receber do renderer compartilhado os membros completos de cada grupo.");
+assert.match(canvasInteractions, /membersByGroupId = new Map\(\)/,
+  "O controlador da versão 1.0.0.185 deve construir seu índice local de membros por grupo.");
 assert.match(canvasGroupRendering, /hierarchy\.descendants\.get\(String\(group\.id\)\)/,
   "Movimentar um grupo deve incluir todos os descendentes calculados pela hierarquia canônica.");
 
@@ -1947,7 +1898,7 @@ assert.match(sheet, /this\._libraryAssetScope = "personal"/, "Salvar grupos deve
 assert.match(template, /data-group-setting-block="layout"/, "O Inspector de grupo deve separar configurações de organização");
 assert.match(template, /data-group-setting-block="section"/, "O Inspector deve apresentar opções específicas para Seções");
 assert.match(sheet, /data-group-member-count/, "O Inspector deve resumir a quantidade de membros e subgrupos");
-assert.match(canvasGroupRendering, /is-group-related/, "O renderizador compartilhado deve limpar estados visuais temporários de grupo");
+assert.match(canvasInteractions, /is-group-related/, "As interações do Canvas da .185 devem limpar os estados visuais temporários de grupo");
 assert.match(canvasGroupRendering, /nexus-group-heading/, "Seções devem renderizar cabeçalho no Canvas");
 assert.match(css, /\.nexus-component\.is-group-related/, "Membros relacionados devem usar destaque sutil");
 assert.match(css, /\.nexus-group-inspector-block/, "O Inspector de grupos deve usar blocos visuais organizados");

@@ -47,7 +47,6 @@ A existência dessas rotinas não comprova que todos os fluxos estejam corretos 
 8. **Hierarquia segura:** um componente pertence diretamente a no máximo um grupo; grupos não podem conter ciclos.
 9. **Persistência segura:** alterações são salvas por operações explícitas, com histórico e sem gravações por frame.
 10. **Desempenho:** seleção e movimento não devem reconstruir a ficha inteira desnecessariamente.
-11. **Resize:** as bordas e os cantos reais da superfície do grupo são as áreas de redimensionamento; o quadro muda sem escalar os filhos.
 
 ## 4. Modelo conceitual
 
@@ -95,9 +94,6 @@ Exemplo ilustrativo (campos opcionais só são persistidos quando configurados):
 ```
 
 O exemplo é um contrato-alvo, não uma ordem para substituir imediatamente os objetos existentes. A implementação deve preservar campos legados desconhecidos e normalizar apenas valores conhecidos.
-
-A implementação pode armazenar um campo opcional `manualBounds: { x, y, w, h }` para registrar uma superfície de grupo expandida manualmente. Esse quadro é independente da geometria dos componentes: nunca redimensiona nem reposiciona os filhos. Os campos legados `x`, `y`, `w` e `h` continuam representando os limites resolvidos para renderização; não devem ser tratados como fonte exclusiva de geometria manual. Ao mover o grupo, o quadro manual acompanha o mesmo deslocamento. Ao mover/redimensionar membros ou alterar o conteúdo estrutural do grupo, o quadro manual afetado é descartado e os limites voltam a acompanhar o conteúdo. Na Biblioteca, o quadro é serializado em coordenadas relativas à composição e convertido novamente ao inserir. A origem dos layouts automáticos (layoutOrigin) também deve ser convertida para coordenadas relativas e restaurada na inserção, duplicação ou colagem; preservar apenas o quadro visual não é suficiente para manter a posição de uma Pilha ou Grade.
-
 
 ## 5. Comportamento dos quatro modos
 
@@ -176,14 +172,12 @@ Evitar campos redundantes, opções sem efeito no modo atual e controles genéri
 
 ## 7. Seleção e feedback visual
 
-Padrão aprovado: **destaque sutil**, aplicado à borda real dos elementos.
+Padrão aprovado: **destaque sutil**.
 
 - Sem seleção: superfície do grupo discreta, sem contornos permanentes em cada filho.
-- Card selecionado: alterar somente a cor da borda real; não mudar o preenchimento, o texto, a espessura da borda nem adicionar outline ou brilho externo.
-- Membros de um grupo: manter o fundo compartilhado da superfície; estilos individuais explicitamente configurados continuam prevalecendo.
-- Grupo selecionado: destacar somente a borda real da superfície do grupo, sem um segundo contorno.
+- Membro selecionado: borda de foco mais forte no membro ativo; contorno fino e translúcido nos demais membros do mesmo grupo.
+- Grupo selecionado: contorno externo único, alças/controles do grupo e indicação clara do nome.
 - Subgrupos: destacar apenas a hierarquia relevante; evitar contornos concorrentes excessivos.
-- Resize: detectar as oito direções diretamente nas bordas e cantos da superfície, como nos cards; não criar botões ou alças visuais separadas.
 - Hover: realce leve, sem competir com seleção ativa.
 - Cores devem derivar dos tokens do tema, com contraste acessível.
 - Em modo de jogo, nenhuma borda de edição ou guia deve aparecer.
@@ -339,47 +333,9 @@ A persistência deve continuar no escopo do usuário, não no Actor, salvo decis
 - Animações elaboradas e transições complexas.
 - Sincronização colaborativa em tempo real entre usuários.
 - Marketplace ou compartilhamento remoto de bibliotecas.
-- Arrastar cards para fora do Canvas e soltá-los no chat, Biblioteca ou outros destinos. Essa extensão deve ser planejada sobre os adaptadores e o pipeline de transferência da Biblioteca, sem acoplar o Canvas diretamente a cada destino.
 
 Esses recursos podem ser avaliados depois que o modelo básico estiver estável.
 
 ## 14. Critério de sucesso
 
 O editor deve permitir ao usuário começar com uma composição livre e evoluir para pilhas, grades e seções sem perder componentes, dados, identidade ou controle. Personalização não pode significar imprevisibilidade: cada opção deve ter efeito claro, reversível, persistente e coerente com o modo escolhido.
-
-
-## 15. Contratos de integridade estrutural — revisão 1.0.0.228
-
-A implementação deve manter separadas três representações que não são intercambiáveis:
-
-- **Seleção visual:** componentes atualmente destacados no Canvas.
-- **Seleção estrutural:** grupos explicitamente selecionados e componentes independentes.
-- **Membros visíveis:** elementos que participam dos limites e da apresentação visual das superfícies.
-
-A seleção estrutural é resolvida por unidades independentes. Quando um grupo e um de seus descendentes estão selecionados simultaneamente, o grupo ancestral representa a subárvore inteira para operações de movimento e reparentamento. Componentes já contidos nessa subárvore não podem ser processados novamente como elementos avulsos.
-
-O renderer deve fornecer índices distintos para membros estruturais e membros visíveis. Operações que movem uma composição incluem também membros ocultos; geometria visual exclui componentes e subgrupos ocultos por herança. A visibilidade nunca deve remover membros da estrutura persistida.
-
-Bloqueio é herdado pela hierarquia. Movimento, reparentamento e reordenação devem validar o estado efetivo do elemento e de seus ancestrais/descendentes antes de alterar a composição. Uma operação estrutural não pode contornar o bloqueio por ser iniciada pela árvore de camadas ou pelo teclado.
-
-Toda mudança de pai deve validar ciclos independentemente da posição escolhida (inside, before ou after). Operações de desagrupamento que removem simultaneamente pai e filho validam somente as relações que sobrevivem à transformação.
-
-A normalização persistida deve reparar IDs de grupo ausentes/duplicados, referências de pai inválidas e ciclos de forma determinística e idempotente. A primeira ocorrência de um ID duplicado mantém a identidade original; referências existentes continuam apontando para essa primeira ocorrência. Diagnósticos de reparação devem permanecer disponíveis para testes e futuras ferramentas de manutenção.
-
-Duplicação, colagem e inserção da Biblioteca selecionam as raízes da composição criada, não o primeiro item do array de grupos. Menus contextuais devem calcular a disponibilidade das operações a partir das unidades estruturais, e ações de edição não devem aparecer no modo de jogo.
-
-Esses contratos preservam a arquitetura de superfícies independentes e a hierarquia lógica por parentGroupId; não introduzem containers DOM reais nem coordenadas locais nesta etapa.
-
-
-## 16. Seleção estrutural e geometria real — refatoração
-
-A identidade de um grupo selecionado é independente do conjunto de componentes destacados. A seleção visual pode ser parcial ou estar temporariamente desatualizada; operações estruturais devem resolver o conteúdo completo do grupo pela hierarquia canônica. Ao agrupar vários grupos, somente as raízes selecionadas são movidas para o novo pai, preservando intactas as relações internas dos subgrupos. Ao desagrupar, IDs de grupos explicitamente selecionados têm prioridade sobre a seleção visual de seus componentes.
-
-A geometria inicial das superfícies deve ser medida no espaço de coordenadas do Canvas a partir dos retângulos efetivamente renderizados pelo navegador, compensando escala/zoom. Não se deve inferir dimensões finais apenas pela leitura de strings CSS inline. Alterações de tamanho dos componentes devem invalidar e recalcular os limites dos grupos e ancestrais, sem exigir movimento manual. Observadores geométricos são temporários, devem ser desconectados no fechamento da ficha e nunca devem gravar o layout por frame.
-
-
-## 17. Integridade da composição visual aninhada — correção
-
-O cálculo dos limites de uma nova composição deve considerar os quadros manuais de todos os grupos pertencentes às subárvores selecionadas, não somente os quadros dos grupos-raiz selecionados. Isso evita ignorar expansões válidas de subgrupos ao criar um novo ancestral.
-
-A ordem de pintura das superfícies deve ser determinística em toda renderização. Superfícies reutilizadas no DOM precisam ser reordenadas explicitamente em ordem hierárquica (ancestrais antes dos descendentes). Não se pode depender da ordem histórica de criação/inserção dos nós: grupos pai e filho podem compartilhar o mesmo nível de empilhamento, e o fundo opaco do pai não pode cobrir as bordas dos subgrupos.
