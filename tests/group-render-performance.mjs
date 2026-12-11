@@ -60,10 +60,10 @@ assert.doesNotMatch(contactSource, /for \(let i = 0; i < visible\.length; i\+\+\
 const groupRendererSource = await readFile(new URL("../scripts/sheets/canvas-group-rendering.js", import.meta.url), "utf8");
 assert.match(groupRendererSource, /getCanvasRelativeBounds\(element, canvas\)/,
   "Initial group bounds must use actual Canvas-relative DOM geometry instead of inline CSS strings");
-assert.match(groupRendererSource, /new ResizeObserver\(scheduleGeometryRefresh\)/,
-  "Group frames must react to child component size changes without requiring a move gesture");
-assert.match(groupRendererSource, /scheduleGeometryRefresh\(\)/,
-  "Group geometry must receive a post-render measurement pass");
+assert.doesNotMatch(groupRendererSource, /new ResizeObserver|scheduleGeometryRefresh|_groupGeometryObserver/,
+  "Group geometry must not be corrected asynchronously after the initial render");
+assert.match(groupRendererSource, /const geometryComponents = components\.map\(element => \(\{ id:element\.dataset\.id, \.\.\.getElementRect\(element, canvas\)/,
+  "Group bounds must be calculated once from the current rendered component geometry");
 
 assert.match(actorSheet, /resolveStructuralSelection\(/,
   "Group creation must consume canonical structural selection instead of reconstructing group selection from component highlights");
