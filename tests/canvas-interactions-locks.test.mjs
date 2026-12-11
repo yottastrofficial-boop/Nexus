@@ -43,3 +43,16 @@ assert.match(source, /if \(!beginKeyboardMove\(\)\) return false/,
   "keyboard movement queue must stop when no selected element is eligible");
 
 console.log("Canvas interaction lock/visibility regressions passed.");
+
+const sheetSource = await readFile(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
+const ungroupMethod = sheetSource.slice(sheetSource.indexOf("async _ungroupSelection"), sheetSource.indexOf("async _resetGlobalAppearance"));
+assert.match(ungroupMethod, /getGroupsForUngroup\(layout\.groups \?\? \[\], ids, this\._selectedGroupId, hierarchy\)/,
+  "the sheet must prioritize the explicit group selection over the full descendant component selection");
+const reorderMethod = sheetSource.slice(sheetSource.indexOf("async _reorderLayer"), sheetSource.indexOf("async _setLayerParent"));
+assert.ok(reorderMethod.indexOf("if (!reparented.ok) return;") < reorderMethod.indexOf("this._captureHistory()"),
+  "failed group reparenting must not add an undo entry");
+assert.ok(reorderMethod.indexOf("if (!reassigned.ok) return;") < reorderMethod.indexOf("this._captureHistory()"),
+  "failed component reassignment must not add an undo entry");
+const setParentMethod = sheetSource.slice(sheetSource.indexOf("async _setLayerParent"), sheetSource.indexOf("async _saveCanvas"));
+assert.ok(setParentMethod.indexOf("if (!result.ok) return false;") < setParentMethod.indexOf("this._captureHistory()"),
+  "failed batch layer moves must not add an undo entry");
