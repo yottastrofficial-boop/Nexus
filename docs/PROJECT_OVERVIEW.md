@@ -1,6 +1,6 @@
 ## Build 1.0.0.234 — modernização hierárquica do Canvas
 
-A main integra as correções de integridade da hierarquia, interações, reparentamento em lote, ordenação estrutural/visual e histórico do Canvas. Operações de camada em componentes agrupados abrangem a subárvore do grupo proprietário; a mesclagem de snapshots preserva reordenações explícitas e o Undo/Redo é serializado diante de gravações pendentes. O renderer de produção permanece plano, sem reintroduzir containers DOM. A build 1.0.0.234 destina-se à homologação manual no Foundry VTT 14.360. A publicação depende da aprovação da CI, da construção do pacote e da confirmação do asset.
+A main integra as correções de integridade da hierarquia, interações, reparentamento em lote, ordenação estrutural/visual e histórico do Canvas. Operações de camada em componentes agrupados abrangem a subárvore do grupo proprietário; a mesclagem de snapshots preserva reordenações explícitas e o Undo/Redo é serializado diante de gravações pendentes. O renderer de produção permanece plano, sem reintroduzir containers DOM. A versão 1.0.0.234 foi publicada após aprovação da CI, construção do pacote e confirmação do asset. A build está disponível para homologação manual no Foundry VTT 14.360; a publicação não significa que os testes funcionais dentro do Foundry já foram concluídos.
 
 
 ## Atualização 1.0.0.232 — recuperação da renderização do Canvas
