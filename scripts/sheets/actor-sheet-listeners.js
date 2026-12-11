@@ -1,4 +1,5 @@
 import { validateGroupParent } from "../core/group-hierarchy.js";
+import { CANVAS_GROUPS_ENABLED } from "../core/canvas-group-feature.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { writeNexusLibraryCollection, updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryDefinition, createLibraryComponentInstance, planLibraryDefinitionUpdate } from "../core/library-models.js";
@@ -496,8 +497,8 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       if (action === "switch-layout") return sheet._switchLayout(button.dataset.layoutId);
       if (action === "select-all") return sheet._selectAll(html);
       if (action === "clear-selection") return sheet._setSelection(html, []);
-      if (action === "group-selection") return sheet._groupSelection(html);
-      if (action === "ungroup-selection") return sheet._ungroupSelection(html);
+      if (action === "group-selection") return CANVAS_GROUPS_ENABLED ? sheet._groupSelection(html) : false;
+      if (action === "ungroup-selection") return CANVAS_GROUPS_ENABLED ? sheet._ungroupSelection(html) : false;
       if (action === "duplicate-selection") return sheet._duplicateComponents([...sheet._selectedIds ?? []]);
       if (action === "layer-front") return sheet._changeLayer("front");
       if (action === "layer-forward") return sheet._changeLayer("forward");
@@ -668,6 +669,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       toolbar._refreshDestinations = refreshDestinations;
       refreshDestinations();
       toolbar.addEventListener("click", async event => {
+        if (!CANVAS_GROUPS_ENABLED) return;
         const button = event.target.closest("[data-layer-command]");
         if (!button) return;
         event.preventDefault();
@@ -1211,6 +1213,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       if (key === "width" || key === "height") sheet._refreshBoundComponents?.();
     });
     html.find("[data-group-parent]").on("change", async event => {
+      if (!CANVAS_GROUPS_ENABLED) return;
       const parentId = String(event.currentTarget.value ?? "");
       const groupId = String(sheet._selectedGroupId ?? "");
       if (!groupId) return;
@@ -1234,6 +1237,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       sheet.render({ force: true });
     });
     html.find("[data-group-setting]").on("change", async event => {
+      if (!CANVAS_GROUPS_ENABLED) return;
       const input=event.currentTarget,groupId=sheet._selectedGroupId;if(!groupId)return;
       const layouts=await sheet._readLayouts(),active=sheet._activeLayoutId(),layout=layouts[active],group=layout?.groups?.find(item=>item.id===groupId);if(!group)return;
       sheet._captureHistory();const key=input.dataset.groupSetting,value=input.type==="checkbox"?input.checked:input.value;
@@ -1281,6 +1285,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       if (inspector && kind === "typography") sheet._syncTextToolbar(inspector, component);
     });
     html.find("[data-group-reset]").on("click", async () => {
+      if (!CANVAS_GROUPS_ENABLED) return;
       const groupId=sheet._selectedGroupId;if(!groupId)return;
       const layouts=await sheet._readLayouts(),active=sheet._activeLayoutId(),group=layouts[active]?.groups?.find(item=>item.id===groupId);if(!group)return;
       sheet._captureHistory(); delete group.backgroundColor; delete group.borderColor; delete group.borderRadius;
