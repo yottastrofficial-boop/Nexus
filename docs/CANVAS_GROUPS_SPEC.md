@@ -110,6 +110,19 @@ Exemplo ilustrativo (campos opcionais só são persistidos quando configurados):
 
 O exemplo é um contrato-alvo, não uma ordem para substituir imediatamente os objetos existentes. A implementação deve preservar campos legados desconhecidos e normalizar apenas valores conhecidos.
 
+### 4.3 Geometria do grupo
+
+A evolução da geometria deve distinguir o quadro do grupo dos limites calculados pelo conteúdo:
+
+- `geometryMode: "content"`: comportamento compatível com grupos legados; o quadro é derivado dos componentes diretamente associados e dos quadros dos subgrupos.
+- `geometryMode: "fixed"`: o grupo possui um quadro explícito em coordenadas do Canvas, armazenado em `frame: { x, y, w, h }`. O quadro pode existir mesmo sem membros.
+- Redimensionar um quadro fixo não escala nem reposiciona os componentes.
+- Mover um grupo desloca seu quadro, os quadros de todos os subgrupos e os componentes descendentes pelo mesmo delta.
+- Ao mover um grupo com layout automático, `layoutOrigin` também deve ser deslocado para impedir que o próximo recálculo reverta o movimento.
+- Um grupo em modo `content` inclui o quadro dos subgrupos, não apenas os retângulos dos componentes descendentes.
+
+Layouts antigos sem `geometryMode` ou `frame` continuam sendo interpretados como `content`. A introdução de quadros fixos é explícita e não deve alterar automaticamente a geometria dos grupos existentes.
+
 ## 5. Comportamento dos quatro modos
 
 ### 5.1 Livre
