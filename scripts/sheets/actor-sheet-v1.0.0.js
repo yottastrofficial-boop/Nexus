@@ -19,7 +19,7 @@ import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
-import { buildGroupHierarchy, getGroupDescendantComponentIds, getUniqueGroupDefinitions, getGroupsForUngroup, validateGroupParent, validateGroupHierarchy, reparentGroup, reparentGroups, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
+import { buildGroupHierarchy, getGroupDescendantComponentIds, getUniqueGroupDefinitions, getGroupsForUngroup, validateGroupParent, validateGroupHierarchy, reparentGroup, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
@@ -3353,52 +3353,33 @@ export class NexusActorSheet extends NexusActorSheetBase {
     layout.groups ??= [];
     const hierarchy = buildGroupHierarchy(layout.groups, layout.components ?? []);
     const destinationId = String(parentId ?? "");
-    if (destinationId && !hierarchy.groupById.has(destinationId)) return false;
-
-    const requestedGroupIds = ids.filter(id => hierarchy.groupById.has(id));
-    const requestedComponentIds = ids.filter(id => layout.components.some(component => String(component.id) === id));
-    if (!requestedGroupIds.length && !requestedComponentIds.length) return false;
-
-    // Move only selected group roots. If a parent and its descendant are both
-    // selected, the descendant must remain nested instead of being flattened.
-    let nextGroups = layout.groups;
-    let movedGroupIds = [];
-    if (requestedGroupIds.length) {
-      const result = reparentGroups(nextGroups, requestedGroupIds, destinationId);
-      if (!result.ok) {
-        if (result.reason === "invalid-parent") ui.notifications?.warn?.("Esse destino criaria um ciclo na hierarquia.");
-        return false;
-      }
-      nextGroups = result.groups;
-      movedGroupIds = result.movedGroupIds;
+    const destination = destinationId ? hierarchy.groupById.get(destinationId) : null;
+    if (destinationId && !destination) return false;
+    const movingGroups = ids.map(id => hierarchy.groupById.get(id)).filter(Boolean);
+    const movingComponents = ids.filter(id => layout.components.some(component => component.id === id));
+    if (!movingGroups.length && !movingComponents.length) return false;
+    if (movingGroups.some(group => !validateGroupParent(layout.groups, group.id, destinationId))) {
+      ui.notifications?.warn?.("Esse destino criaria um ciclo na hierarquia.");
+      return false;
     }
-
-    // A selected component already carried by a selected group moves with that
-    // group. Reassigning it separately would detach it from its original owner.
-    const carriedComponentIds = new Set(movedGroupIds.flatMap(id => hierarchy.descendants.get(id) ?? []));
-    const componentsToMove = requestedComponentIds.filter(id => !carriedComponentIds.has(id));
-    for (const componentId of componentsToMove) {
+    if (movingGroups.some(group => group.id === destinationId)) return false;
+    let nextGroups = layout.groups;
+    for (const group of movingGroups) {
+      const result = reparentGroup(nextGroups, group.id, destinationId);
+      if (!result.ok) return false;
+      nextGroups = result.groups;
+    }
+    for (const componentId of movingComponents) {
       const result = moveComponentToGroup(nextGroups, componentId, destinationId);
       if (!result.ok) return false;
       nextGroups = result.groups;
     }
-
-    const groupChanged = movedGroupIds.some(id => String(hierarchy.groupById.get(id)?.parentGroupId ?? "") !== destinationId);
-    const componentChanged = componentsToMove.some(id => String(hierarchy.componentOwner.get(id) ?? "") !== destinationId);
-    if (!groupChanged && !componentChanged) return false;
-
-    const nextHierarchy = buildGroupHierarchy(nextGroups, layout.components ?? []);
-    const selectedIds = new Set(componentsToMove);
-    for (const id of movedGroupIds) {
-      for (const componentId of nextHierarchy.descendants.get(id) ?? []) selectedIds.add(componentId);
-    }
-    this._captureHistory();
     layout.groups = nextGroups;
+    this._captureHistory();
     await this._writeLayouts(layouts, active);
     this._currentLayout = layout;
-    this._selectedGroupId = movedGroupIds.length === 1 ? movedGroupIds[0] : null;
-    this._selectedGroupIds = new Set(movedGroupIds);
-    this._selectedIds = selectedIds;
+    this._selectedGroupId = movingGroups.length === 1 ? movingGroups[0].id : null;
+    this._selectedIds = new Set(movingComponents);
     this.render({ force: true });
     return true;
   }

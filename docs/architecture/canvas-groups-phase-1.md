@@ -1,6 +1,6 @@
-# Fase 1 — Reparentamento estrutural seguro em lote
+# Correção incremental — Reparentamento estrutural seguro em lote
 
-**Base:** branch `fix/canvas-group-interactions`, após as correções de interação e desagrupamento.
+**Base:** branch `fix/canvas-group-interactions`, após as correções de interação e desagrupamento. Este registro documenta uma correção incremental do roadmap; não substitui as etapas formais de apresentação, Inspector ou motor de layout da especificação principal.
 
 ## Diagnóstico
 

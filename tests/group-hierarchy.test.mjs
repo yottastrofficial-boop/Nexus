@@ -7,7 +7,6 @@ import {
   getGroupsForUngroup,
   moveComponentToGroup,
   reparentGroup,
-  reparentGroups,
   validateGroupParent
 } from "../scripts/core/group-hierarchy.js";
 
@@ -151,40 +150,3 @@ assert.equal(getGroupTreeSnapshot("missing", snapshotGroups, snapshotComponents)
 assert.equal(snapshotComponents[0].id, "snapshot-component", "snapshot creation must not mutate source components");
 
 console.log("NEXUS group-hierarchy: testes aprovados.");
-
-
-// Batch reparenting must preserve selected nested groups as a single subtree.
-const batchGroups = [
-  { id: "destination", componentIds: [] },
-  { id: "source-parent", parentGroupId: "", componentIds: ["outer"] },
-  { id: "source-child", parentGroupId: "source-parent", componentIds: ["inner"] },
-  { id: "source-grandchild", parentGroupId: "source-child", componentIds: ["deep"] },
-  { id: "source-sibling", parentGroupId: "", componentIds: ["sibling"] }
-];
-const batchComponents = [{ id: "outer" }, { id: "inner" }, { id: "deep" }, { id: "sibling" }];
-const batchInputSnapshot = structuredClone(batchGroups);
-const batchMove = reparentGroups(batchGroups, ["source-parent", "source-child", "source-grandchild"], "destination");
-assert.equal(batchMove.ok, true);
-assert.deepEqual(batchMove.movedGroupIds, ["source-parent"],
-  "selecting a parent and its descendants must move only the highest selected group");
-assert.equal(batchMove.groups.find(group => group.id === "source-parent").parentGroupId, "destination");
-assert.equal(batchMove.groups.find(group => group.id === "source-child").parentGroupId, "source-parent");
-assert.equal(batchMove.groups.find(group => group.id === "source-grandchild").parentGroupId, "source-child");
-assert.deepEqual(batchGroups, batchInputSnapshot, "batch reparenting must not mutate its input");
-assert.deepEqual(buildGroupHierarchy(batchMove.groups, batchComponents).descendants.get("source-parent"), ["outer", "inner", "deep"]);
-
-const siblingMove = reparentGroups(batchGroups, ["source-parent", "source-sibling"], "destination");
-assert.deepEqual(siblingMove.movedGroupIds, ["source-parent", "source-sibling"],
-  "independent selected groups must be reparented together");
-assert.equal(siblingMove.groups.find(group => group.id === "source-sibling").parentGroupId, "destination");
-assert.equal(reparentGroups(batchGroups, ["source-parent"], "source-grandchild").reason, "invalid-parent",
-  "a selected group cannot be moved into its own descendant");
-assert.equal(reparentGroups(batchGroups, ["missing"], "destination").reason, "missing-group");
-assert.equal(reparentGroups(batchGroups, ["source-parent"], "missing").reason, "invalid-parent");
-assert.equal(reparentGroups(batchGroups, ["source-parent"], "").changed, false,
-  "reparenting a root to the root must be recognized as a no-op");
-assert.equal(reparentGroups([
-  { id: "dup", componentIds: [] }, { id: "dup", componentIds: [] }
-], ["dup"], "destination").reason, "duplicate-group-id");
-
-console.log("NEXUS batch group reparenting: regressions passed.");

@@ -265,15 +265,6 @@ A revisão posterior à restauração do fluxo 1.0.0.185 identificou problemas d
 
 **Validação:** os workflows automatizados e a montagem do pacote Foundry passaram na branch de correção. A validação funcional e visual dentro do Foundry VTT continua obrigatória antes da integração na `main`.
 
-## 8.1 Reparentamento em lote e preservação da subárvore
-
-- Operações com vários grupos devem ser validadas como uma única transação antes de alterar o layout.
-- Se a seleção contiver um grupo e um ou mais de seus descendentes, somente os grupos selecionados mais altos recebem o novo pai; as relações internas dos descendentes são preservadas.
-- Componentes selecionados que já pertencem à subárvore de um grupo movido acompanham o grupo e não são reassociados individualmente.
-- Grupos irmãos selecionados podem ser movidos juntos, preservando sua ordem relativa na coleção persistida.
-- Destinos inexistentes, ciclos, IDs duplicados ou seleções inválidas recusam a operação sem mutação parcial e sem entrada de histórico.
-- Uma operação sem mudança efetiva não grava o layout nem cria entrada de histórico.
-
 ## 9. Desempenho e interação
 
 - Movimento contínuo atualizado por `requestAnimationFrame`.
