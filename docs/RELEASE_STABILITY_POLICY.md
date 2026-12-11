@@ -1,3 +1,7 @@
+## Versão 1.0.0.230 — Preparação para homologação dos grupos do Canvas
+
+A 1.0.0.230 reúne correções de integração de gestos, renderização, geometria e bordas dos grupos do Canvas. A publicação estável depende da validação automatizada, construção do pacote e confirmação do asset `nexus.zip`; o workflow sincronizará o manifesto somente após essa confirmação. A homologação manual no Foundry VTT 14.360 permanece pendente; o checkpoint funcional confirmado continua sendo 1.0.0.70.
+
 ## Versão 1.0.0.229 — Estabilidade dos grupos aninhados
 
 A 1.0.0.229 consolida correções de integridade da hierarquia, inicialização com layout normalizado, empilhamento de superfícies e seleção das raízes em composições copiadas. A publicação estável deve ocorrer exclusivamente pelo workflow oficial, após a validação automatizada, a construção do pacote e a confirmação do asset `nexus.zip`; o manifesto é sincronizado somente depois dessa confirmação. A homologação manual no Foundry VTT 14.360 permanece pendente; o checkpoint funcional confirmado continua sendo 1.0.0.70.

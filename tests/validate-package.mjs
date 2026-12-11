@@ -1425,7 +1425,7 @@ assert.match(canvasGroups,/depthOf\(group\.id\) > 0\) surface\.classList\.add\("
 assert.match(css,/\.nexus-group-surface\.is-nested:not\(\.is-folder\)/,"Grupos aninhados devem ter contorno deslocado sem duplicar a borda do pai");
 assert.match(canvasGroups,/is-group-member/,"O renderizador compartilhado deve marcar os componentes pertencentes a grupos");
 assert.match(canvasInteractions,/const renderGroups = \(\) => \{/,"A interação do Canvas deve reconstruir as superfícies conforme o fluxo de grupos da versão 1.0.0.185");
-assert.match(canvasInteractions,/sheet\._activeGroups = layouts/,"O controlador de gestos deve manter a referência dos grupos ativos do layout");
+assert.match(canvasGroupRendering,/sheet\._activeGroups = groups/,"O renderizador canônico deve manter a referência dos grupos ativos do layout");
 
 assert.ok(css.includes(".nexus-group-surface.is-static"),"Superfícies de grupo no Modo Padrão não devem bloquear controles");
 
@@ -1898,7 +1898,7 @@ assert.match(sheet, /this\._libraryAssetScope = "personal"/, "Salvar grupos deve
 assert.match(template, /data-group-setting-block="layout"/, "O Inspector de grupo deve separar configurações de organização");
 assert.match(template, /data-group-setting-block="section"/, "O Inspector deve apresentar opções específicas para Seções");
 assert.match(sheet, /data-group-member-count/, "O Inspector deve resumir a quantidade de membros e subgrupos");
-assert.match(canvasInteractions, /is-group-related/, "As interações do Canvas da .185 devem limpar os estados visuais temporários de grupo");
+assert.match(canvasGroupRendering, /is-group-related/, "O renderizador canônico deve limpar os estados visuais temporários de grupo");
 assert.match(canvasGroupRendering, /nexus-group-heading/, "Seções devem renderizar cabeçalho no Canvas");
 assert.match(css, /\.nexus-component\.is-group-related/, "Membros relacionados devem usar destaque sutil");
 assert.match(css, /\.nexus-group-inspector-block/, "O Inspector de grupos deve usar blocos visuais organizados");

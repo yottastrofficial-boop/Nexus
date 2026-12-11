@@ -1,3 +1,7 @@
+## Versão 1.0.0.230 — Correções integradas dos grupos do Canvas
+
+A 1.0.0.230 integra os guardas de interação nos modos efetivos, conecta o gesto de movimentação coletiva, unifica os renderizadores de grupos, calcula limites a partir da geometria atual sem mutar dados persistidos e preserva cores e bordas dos componentes agrupados. A versão está sendo preparada para instalação e homologação prática no Foundry VTT 14.360. CI e build automatizado são gates de publicação, não substituem o teste funcional manual. O checkpoint funcional confirmado permanece em 1.0.0.70.
+
 ## Versão 1.0.0.229 — Estabilidade dos grupos aninhados
 
 A 1.0.0.229 amplia a correção dos grupos do Canvas: elimina o caminho que substituía o layout normalizado por dados brutos, preserva a primeira identidade em colisões de IDs, torna o empilhamento das superfícies independente do z-index dos componentes e corrige a seleção das raízes ao colar composições. Os workflows automatizados e a construção do pacote são gates obrigatórios. A homologação funcional no Foundry VTT 14.360 permanece pendente; o checkpoint funcional confirmado permanece em 1.0.0.70.

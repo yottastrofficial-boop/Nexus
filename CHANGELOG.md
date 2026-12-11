@@ -1,3 +1,15 @@
+## 1.0.0.230 — Correções integradas dos grupos do Canvas
+
+- Normaliza os guardas de interação do Canvas para os modos efetivos `edit` e `play`, removendo verificações do modo legado.
+- Conecta o gesto de movimentação coletiva à interação com a superfície do grupo.
+- Unifica a renderização das superfícies de grupo entre edição e jogo por meio de um renderizador canônico.
+- Mantém os limites geométricos derivados fora dos dados persistidos e calcula alinhamentos com base na posição atual dos membros.
+- Preserva as cores configuradas de fundo e borda dos grupos e o fundo herdado por seus componentes.
+- Inclui componentes agrupados no cálculo geométrico de contatos e cantos, preservando bordas e divisórias individuais.
+- Acrescenta regressões automatizadas para os contratos de interação, renderização, estilo e geometria.
+
+> Validação automatizada e build do pacote Foundry aprovados na branch de correção. A homologação funcional e visual manual dentro do Foundry VTT 14.360 ainda precisa ser realizada; esta publicação disponibiliza a versão para teste e não representa confirmação de que todos os fluxos estejam homologados.
+
 ## 1.0.0.229 — Estabilidade da hierarquia e renderização dos grupos do Canvas
 
 - Remove o caminho de inicialização que lia diretamente os layouts persistidos e substituía o layout já normalizado da ficha, evitando reintroduzir IDs duplicados, pais inválidos e quadros obsoletos.
