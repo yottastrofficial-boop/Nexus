@@ -3,8 +3,19 @@
  * Groups own direct componentIds and may contain child groups through parentGroupId.
  */
 export function buildGroupHierarchy(groups = [], components = []) {
-  const validGroups = Array.isArray(groups) ? groups.filter(group => group && group.id) : [];
-  const groupById = new Map(validGroups.map(group => [String(group.id), group]));
+  // Keep the first occurrence of each ID as the canonical record. Persisted
+  // data is repaired by normalizeGroupHierarchyData(), but callers that build
+  // a hierarchy before normalization must never let a later duplicate replace
+  // the original group or redirect its existing children.
+  const validGroups = [];
+  const groupById = new Map();
+  for (const group of Array.isArray(groups) ? groups : []) {
+    if (!group || !group.id) continue;
+    const id = String(group.id);
+    if (groupById.has(id)) continue;
+    validGroups.push(group);
+    groupById.set(id, group);
+  }
   const componentIds = new Set((components ?? []).map(component => String(component.id)));
   const parentById = new Map();
 
@@ -363,7 +374,11 @@ export function getGroupDescendantComponentIds(groupId, hierarchy) {
 
 export function validateGroupParent(groups = [], groupId, parentGroupId = "") {
   const id = String(groupId ?? ""), parent = String(parentGroupId ?? "");
-  const map = new Map((groups ?? []).map(group => [String(group.id), group]));
+  const map = new Map();
+  for (const group of groups ?? []) {
+    const candidateId = String(group?.id ?? "");
+    if (candidateId && !map.has(candidateId)) map.set(candidateId, group);
+  }
   if (!id || id === parent || !map.has(id)) return false;
   if (parent && !map.has(parent)) return false;
   let cursor = parent, visited = new Set();
