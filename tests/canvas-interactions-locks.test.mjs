@@ -55,8 +55,8 @@ const componentReorderBranch = reorderMethod.slice(reorderMethod.indexOf("} else
 assert.ok(componentReorderBranch.indexOf("if (!reassigned.ok) return;") < componentReorderBranch.indexOf("this._captureHistory()"),
   "failed component reassignment must not add an undo entry");
 const setParentMethod = sheetSource.slice(sheetSource.indexOf("async _setLayerParent"), sheetSource.indexOf("async _saveCanvas"));
-assert.ok(setParentMethod.indexOf("if (!result.ok) return false;") < setParentMethod.indexOf("this._captureHistory()"),
-  "failed batch layer moves must not add an undo entry");
+assert.ok(setParentMethod.indexOf("if (!result.ok)") >= 0 && setParentMethod.indexOf("if (!result.ok)") < setParentMethod.indexOf("this._captureHistory()"),
+  "failed batch layer moves must be rejected before an undo entry is captured");
 
 const batchSheetSource = sheetSource.slice(sheetSource.indexOf("async _setLayerParent"), sheetSource.indexOf("async _saveCanvas"));
 assert.match(batchSheetSource, /reparentGroups\(nextGroups, requestedGroupIds, destinationId\)/,
