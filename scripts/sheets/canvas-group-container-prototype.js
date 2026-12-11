@@ -120,7 +120,7 @@ export function renderCanvasGroupContainersPrototype(sheet, rootValue) {
       const wrapper = wrappers.get(id);
       let surface = surfaces.get(id) ?? null;
       const frame = frames.get(id) ?? null;
-      if (!surface && group.geometryMode === "fixed" && frame) {
+      if (!surface && frame) {
         surface = documentRef.createElement("div");
         surface.className = "nexus-group-surface";
         surface.dataset.groupId = id;
@@ -185,7 +185,7 @@ export function renderCanvasGroupContainersPrototype(sheet, rootValue) {
       if (![...ownerAndAncestors].some(id => lockedAncestors.has(id))) continue;
       for (const componentId of ids) {
         const element = components.find(item => String(item.dataset.id) === componentId);
-        if (element) {
+        if (element && !element.classList.contains("is-locked")) {
           element.dataset.nexusGroupLocked = "true";
           element.classList.add("is-locked");
         }
