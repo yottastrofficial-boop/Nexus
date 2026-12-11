@@ -19,7 +19,7 @@ import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
-import { buildGroupHierarchy, getGroupDescendantComponentIds, getGroupInspectionComponentIds, getGroupsFullyContainedInSelection, getGroupsSelectedForUngroup, pruneEmptyGroups, validateGroupParent, resolveStructuralSelection, normalizeGroupHierarchyData } from "../core/group-hierarchy.js";
+import { buildGroupHierarchy, getGroupDescendantComponentIds, getGroupInspectionComponentIds, getGroupsFullyContainedInSelection, getGroupsSelectedForUngroup, getGroupRootIds, pruneEmptyGroups, validateGroupParent, resolveStructuralSelection, normalizeGroupHierarchyData } from "../core/group-hierarchy.js";
 import { getCanvasRelativeBounds, getGroupBoundsMap, getGroupCompositionBounds, getGroupCopyOffset, normalizeGroupBounds, translateGroupBounds, translateGroupGeometry } from "../core/group-geometry.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
@@ -2334,10 +2334,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         .map(id => idMap.get(String(id)))
     }));
     layout.components.push(...copies); layout.groups.push(...duplicatedGroups);
-    const duplicatedGroupIds = new Set(duplicatedGroups.map(group => String(group.id)));
-    const duplicatedRootIds = duplicatedGroups
-      .filter(group => !duplicatedGroupIds.has(String(group.parentGroupId ?? "")))
-      .map(group => String(group.id));
+    const duplicatedRootIds = getGroupRootIds(duplicatedGroups);
     await this._writeLayouts(layouts, active);
     this._selectedIds = new Set(copies.map(component => component.id));
     this._setGroupSelection(duplicatedRootIds);
@@ -3295,8 +3292,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       layout.groups.push(copy);
     }
 
-    const sourceRootGroups = sourceGroups.filter(group => !group.parentGroupId || !groupIds.has(String(group.parentGroupId)));
-    const rootGroupIds = sourceRootGroups.map(group => groupIds.get(String(group.id))).filter(Boolean);
+    const rootGroupIds = getGroupRootIds(sourceGroups).map(id => groupIds.get(id)).filter(Boolean);
     const rootGroupId = rootGroupIds[0];
     const hierarchy = buildGroupHierarchy(layout.groups, layout.components);
     const selectedComponentIds = [...new Set(rootGroupIds.flatMap(id => hierarchy.descendants.get(String(id)) ?? []))];
