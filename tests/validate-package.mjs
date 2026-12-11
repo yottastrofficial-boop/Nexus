@@ -19,7 +19,7 @@ import { createPropertyRegistry } from "../scripts/core/property-registry.js";
 import { normalizeNexusPropertyPath, normalizeNexusFormulaIdentifier } from "../scripts/core/property-paths.js";
 import { NEXUS_LIBRARY_CATALOG } from "../assets/library/catalog.js";
 import { createNexusGroupShareCode, parseNexusGroupShareCode, createNexusLayoutShareCode, parseNexusLayoutShareCode, createNexusSharePackage, parseNexusSharePackage, createNexusLibraryBackup, parseNexusLibraryBackup } from "../scripts/core/library-sharing.js";
-import { buildGroupHierarchy, getGroupTreeSnapshot, validateGroupParent } from "../scripts/core/group-hierarchy.js";
+import { buildGroupHierarchy, getGroupTreeSnapshot, validateGroupParent, validateGroupHierarchy, reparentGroup, moveComponentToGroup } from "../scripts/core/group-hierarchy.js";
 import { createListenerScope } from "../scripts/core/listener-scope.js";
 import { serializeActorPropertyWrite } from "../scripts/core/actor-property-writes.js";
 import { activateActorSheetSkillListeners } from "../scripts/sheets/actor-sheet-skill-listeners.js";
@@ -50,6 +50,64 @@ import { applyGroupLayouts, normalizeGroupPresentation } from "../scripts/core/g
     "Atributos escalares ausentes devem continuar recebendo o valor padrão"
   );
 }
+
+// Phase 1: hierarchy validation and safe, immutable ownership operations.
+{
+  const groups = [
+    { id: "root", parentGroupId: "", componentIds: ["alpha"] },
+    { id: "child", parentGroupId: "root", componentIds: [] }
+  ];
+  assert.equal(validateGroupParent(groups, "missing-group", ""), false,
+    "A reparenting request must reject a source group that does not exist");
+  const valid = validateGroupHierarchy(groups, [{ id: "alpha" }]);
+  assert.equal(valid.valid, true);
+  assert.deepEqual(valid.errors, []);
+
+  const invalid = validateGroupHierarchy([
+    { id: "dup", parentGroupId: "ghost", componentIds: ["x", "x", "missing"] },
+    { id: "dup", parentGroupId: "dup", componentIds: ["x"] },
+    { id: "other", parentGroupId: "dup", componentIds: ["x"] }
+  ], [{ id: "x" }, { id: "x" }]);
+  const codes = new Set(invalid.errors.map(error => error.code));
+  for (const code of ["duplicate-group-id", "missing-parent", "self-parent", "duplicate-component-reference", "missing-component", "multiple-component-owners", "duplicate-component-id"]) {
+    assert.ok(codes.has(code), `A validação deve detectar ${code}`);
+  }
+  assert.equal(invalid.valid, false);
+}
+{
+  const source = [
+    { id: "parent", parentGroupId: "", componentIds: ["member"] },
+    { id: "child", parentGroupId: "parent", componentIds: [] },
+    { id: "other", parentGroupId: "", componentIds: [] }
+  ];
+  const movedGroup = reparentGroup(source, "child", "other");
+  assert.equal(movedGroup.ok, true);
+  assert.equal(movedGroup.groups.find(group => group.id === "child").parentGroupId, "other");
+  assert.equal(source.find(group => group.id === "child").parentGroupId, "parent",
+    "Reparenting must not mutate the caller's group objects");
+  assert.equal(reparentGroup(source, "parent", "child").ok, false,
+    "Reparenting must reject cycles");
+  assert.equal(reparentGroup(source, "absent", "").ok, false,
+    "Reparenting must reject unknown source groups");
+}
+{
+  const source = [
+    { id: "one", componentIds: ["member", "keep"] },
+    { id: "two", componentIds: [] }
+  ];
+  const moved = moveComponentToGroup(source, "member", "two");
+  assert.equal(moved.ok, true);
+  assert.deepEqual(moved.groups.map(group => group.componentIds), [["keep"], ["member"]]);
+  assert.deepEqual(source.map(group => group.componentIds), [["member", "keep"], []],
+    "Changing component ownership must not mutate the caller's group objects");
+  const ungrouped = moveComponentToGroup(moved.groups, "member", "");
+  assert.deepEqual(ungrouped.groups.map(group => group.componentIds), [["keep"], []]);
+  assert.equal(moveComponentToGroup(source, "member", "absent").ok, false);
+}
+assert.match(sheetCode, /validateGroupHierarchy\(layout\.groups, layout\.components\)/,
+  "A normalização deve registrar diagnósticos da hierarquia antes de aplicar compatibilidade legada");
+assert.doesNotMatch(sheetCode, /layout\.groups\s*=\s*layout\.groups\.filter\(group\s*=>\s*\(hierarchy\.descendants/,
+  "A normalização não deve mais eliminar grupos vazios");
 
 // Phase 0 characterization: preserve the current logical hierarchy contract.
 {
