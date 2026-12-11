@@ -71,10 +71,12 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           .filter(element => !excluded.has(element.dataset.id) && !element.hidden)
           .map(element => rectsById.get(element.dataset.id)).filter(Boolean);
         if (!members.length) continue;
-        const x = Number.isFinite(group.x) ? group.x : Math.min(...members.map(rect => rect.x));
-        const y = Number.isFinite(group.y) ? group.y : Math.min(...members.map(rect => rect.y));
-        const right = Math.max(Number.isFinite(group.w) ? x + group.w : 0, ...members.map(rect => rect.x + rect.w));
-        const bottom = Math.max(Number.isFinite(group.h) ? y + group.h : 0, ...members.map(rect => rect.y + rect.h));
+        // Group alignment targets must follow live member geometry. Persisted group
+        // coordinates may be legacy/stale and are not authoritative surface bounds.
+        const x = Math.min(...members.map(rect => rect.x));
+        const y = Math.min(...members.map(rect => rect.y));
+        const right = Math.max(...members.map(rect => rect.x + rect.w));
+        const bottom = Math.max(...members.map(rect => rect.y + rect.h));
         out.push({ x, y, w: right - x, h: bottom - y });
       }
       return out;
@@ -129,7 +131,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     listen(canvas,"nexus:selectionchange", scheduleConnectedCorners);
     const syncGroupBounds = (updateCorners = true) => {
       for (const g of (sheet._activeGroups ?? [])) {
-        const members = (membersByGroupId.get(g.id) ?? []).filter(element => !element.hidden);
+        const members = (membersByGroupId.get(String(g.id)) ?? []).filter(element => !element.hidden);
         if (!members.length) continue;
         const rs = members.map(rectOf), x = Math.min(...rs.map(r=>r.x)), y = Math.min(...rs.map(r=>r.y));
         const right = Math.max(...rs.map(r=>r.x+r.w)), bottom = Math.max(...rs.map(r=>r.y+r.h));
