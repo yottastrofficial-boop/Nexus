@@ -9,8 +9,11 @@
   pointer-events: none;
 }
 
-.nexus-canvas .nexus-group-container > .nexus-group-surface,
 .nexus-canvas .nexus-group-container > .nexus-component {
+  pointer-events: auto;
+}
+
+.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-group-container > .nexus-group-surface {
   pointer-events: auto;
 }
 
