@@ -289,7 +289,6 @@ export function validateGroupHierarchy(groups = [], components = []) {
 
 const invalidHierarchyResult = (reason, groups) => ({ ok: false, reason, groups: Array.isArray(groups) ? groups : [] });
 
-/** Returns a copied group collection with one safe parent change applied. */
 const hasDuplicateGroupIds = groups =>
   getUniqueGroupDefinitions(groups).length < groups.filter(group => group && group.id).length;
 
