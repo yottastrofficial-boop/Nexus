@@ -3,8 +3,17 @@
 - Alinhar a normalização persistida, a hierarquia em memória e a validação de reparentamento para que a primeira definição válida de um ID duplicado prevaleça.
 - Adicionar regressões para impedir que IDs repetidos criem nós duplicados ou alterem relações pai-filho; rejeitar reparentamento e troca de proprietário quando a coleção de grupos estiver ambígua, sem mutar os dados recebidos.
 - Manter o renderer estável sem reparentagem de componentes. A experiência anterior de containers DOM aninhados foi revertida na 1.0.0.232 após regressões de cards; uma nova tentativa depende de revisão integrada de coordenadas, seleção, gestos, listeners, ordenação e persistência.
-- Corrigir movimento por teclado para respeitar bloqueio/visibilidade; preservar subgrupos ao desagrupar um grupo explicitamente selecionado; evitar entradas de histórico em reparentamentos inválidos; reparentamento em lote move apenas raízes selecionadas e preserva descendentes. Implementado na branch encadeada à PR #263: reordenar grupos irmãos na coleção, manter a sequência dos membros diretos coerente com a pilha visual, expandir operações de camada para a subárvore proprietária, preservar reordenações na mesclagem de snapshots, evitar histórico em no-ops e serializar Undo/Redo diante de gravações pendentes. CI aprovada; homologação no Foundry VTT 14.360 ainda pendente antes da integração. A integração DOM permanece condicionada à homologação.
+- Corrigir movimento por teclado para respeitar bloqueio/visibilidade; preservar subgrupos ao desagrupar um grupo explicitamente selecionado; evitar entradas de histórico em reparentamentos inválidos; reparentamento em lote move apenas raízes selecionadas e preserva descendentes. Integrado à main na versão 1.0.0.234: reordenar grupos irmãos na coleção, manter a sequência dos membros diretos coerente com a pilha visual, expandir operações de camada para a subárvore proprietária, preservar reordenações na mesclagem de snapshots, evitar histórico em no-ops e serializar Undo/Redo diante de gravações pendentes. A homologação no Foundry VTT 14.360 continua pendente. A integração DOM permanece condicionada à homologação.
 - Homologação manual continua necessária no Foundry VTT 14.360; testes automatizados não substituem essa validação.
+
+## 1.0.0.234 — Modernização hierárquica, interações e ordenação do Canvas
+
+- Integra as PRs #262, #263 e #264 na `main`, preservando a cadeia de dependências.
+- Consolida integridade de IDs e relações pai-filho, operações transacionais de reparentamento e preservação de subgrupos.
+- Alinha ordem estrutural, sequência de membros e empilhamento visual sem alterar o renderer plano de produção.
+- Preserva reordenações nos snapshots e serializa Undo/Redo diante de gravações pendentes.
+- **Validação automatizada:** execução de publicação em andamento; não considerar a versão publicada até a confirmação do pacote e do manifesto.
+- **Homologação:** testar no Foundry VTT 14.360 persistência, reordenação, operações de camada em grupos aninhados e Undo/Redo.
 
 ## 1.0.0.233 — Protótipo isolado de containers DOM para homologação
 
