@@ -82,6 +82,14 @@ assert.match(canvasInteractions, /renderCanvasGroups\(sheet,\s*root\)/,
   "edit mode must use the canonical group renderer instead of maintaining a second renderer");
 assert.match(groupRenderer, /sheet\._mode\s*!==\s*["']edit["']/,
   "group surfaces must remain interactive in the normalized edit mode");
+assert.match(groupRenderer, /owner\.backgroundColor\s*\?\?/,
+  "group members must inherit their owning group's configured background");
+assert.match(groupRenderer, /group\.backgroundColor\s*\?\?/,
+  "group surfaces must preserve their configured background after canonical rendering");
+assert.match(groupRenderer, /group\.borderColor\s*\?\?/,
+  "group surfaces must preserve their configured border color after canonical rendering");
+assert.doesNotMatch(canvasInteractions, /Number\.isFinite\(group\.(?:x|y|w|h)\)/,
+  "alignment must derive group bounds from live members, not stale persisted coordinates");
 assert.doesNotMatch(groupRenderer, /Object\.assign\(group,\s*\{\s*x/,
   "rendering must not mutate persisted group geometry as a side effect");
 assert.match(connectedCorners, /const surfaces = allComponents\.map\(node => \(\{ node, prefix: "nexus-component" \}\)\)/,
