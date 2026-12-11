@@ -4,6 +4,8 @@ import {
   getUniqueGroupDefinitions,
   getGroupDescendantComponentIds,
   getGroupTreeSnapshot,
+  moveComponentToGroup,
+  reparentGroup,
   validateGroupParent
 } from "../scripts/core/group-hierarchy.js";
 
