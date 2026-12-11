@@ -1,7 +1,7 @@
 import { findBestAlignmentMatch, getCanvasDropRect } from "../core/canvas-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
-import { getGroupsFullyContainedInSelection, resolveGroupContextMenuSelection, resolveStructuralSelection } from "../core/group-hierarchy.js";
+import { getGroupRootIds, getGroupsFullyContainedInSelection, resolveGroupContextMenuSelection, resolveStructuralSelection } from "../core/group-hierarchy.js";
 import { clampGroupMoveDelta, getGroupBoundsMap, getGroupContentBounds, getGroupCompositionBounds, normalizeGroupBounds, resolveGroupBounds, resizeGroupBounds, translateGroupBounds, translateGroupGeometry, translateGroupLayoutOrigin, unionGroupBounds } from "../core/group-geometry.js";
 import { createListenerScope } from "../core/listener-scope.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
@@ -256,7 +256,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       layout.groups.push(...groupCopies);
       await sheet._writeLayouts(layouts, active);
       sheet._selectedIds = new Set(copies.map(component => component.id));
-      sheet._selectedGroupId = groupCopies[0]?.id ?? null;
+      sheet._setGroupSelection?.(getGroupRootIds(groupCopies));
       sheet.render({ force: true });
       return true;
     };
