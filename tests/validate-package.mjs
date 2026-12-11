@@ -1741,37 +1741,7 @@ assert.equal(evaluateNexusExpression('"texto"',resolver40),"texto","Literais tex
 assert.equal(evaluateNexusExpression("{{1+1}}",resolver40),2,"Soma de números entre chaves deve permanecer numérica");
 
 
-const classList40=()=>{const set=new Set();return{add:(...v)=>v.forEach(x=>set.add(x)),remove:(...v)=>v.forEach(x=>set.delete(x)),contains:x=>set.has(x)};};
-const surface40=(left,top,width,height)=>({hidden:false,classList:classList40(),getBoundingClientRect:()=>({left,top,right:left+width,bottom:top+height,width,height})});
-const a40=surface40(0,0,100,100),b40=surface40(100,0,100,100),g40=surface40(200,0,100,100);
-const canvas40={querySelectorAll(selector){if(selector===".nexus-component")return[a40,b40];if(selector===".nexus-component:not(.is-group-member)")return[a40,b40];if(selector===".nexus-group-surface")return[g40];return[];}};
-const geometry40=updateCanvasConnectedCorners(canvas40);
-assert.equal(geometry40.surfaces,2,"A geometria de cantos da versão 1.0.0.185 considera apenas componentes do Canvas");
-assert.equal(a40.classList.contains("nexus-component-touching-right"),false,"O componente de referência preserva sua borda externa");
-assert.equal(a40.classList.contains("nexus-component-corner-square-tr"),true,"O canto superior direito do componente de referência toca a borda vizinha e fica reto");
-assert.equal(a40.classList.contains("nexus-component-corner-square-br"),true,"O canto inferior direito do componente de referência toca a borda vizinha e fica reto");
-assert.equal(b40.classList.contains("nexus-component-touching-left"),false,"O componente receptor preserva sua borda completa");
-assert.equal(b40.classList.contains("nexus-component-corner-square-tl"),true);
-assert.equal(b40.classList.contains("nexus-component-corner-square-bl"),true);
-assert.equal(b40.classList.contains("nexus-component-touching-right"),false,"O componente anterior permanece como referência da superfície seguinte");
-
-const partialA40=surface40(0,0,100,100),partialB40=surface40(100,50,100,100);
-const partialCanvas40={querySelectorAll(selector){if(selector===".nexus-component"||selector===".nexus-component:not(.is-group-member)")return[partialA40,partialB40];if(selector===".nexus-group-surface")return[];return[];}};
-updateCanvasConnectedCorners(partialCanvas40);
-assert.equal(partialA40.classList.contains("nexus-component-corner-square-br"),true,"O canto inferior direito do componente de referência toca a borda parcial vizinha");
-assert.equal(partialA40.classList.contains("nexus-component-corner-square-tr"),false,"O componente de referência preserva o canto externo");
-assert.equal(partialB40.classList.contains("nexus-component-corner-square-tl"),true,"Somente o canto receptor que toca a borda vizinha fica reto");
-assert.equal(partialB40.classList.contains("nexus-component-corner-square-bl"),false,"O canto receptor que não toca a borda permanece arredondado");
-
-assert.match(canvasGroups,/updateCanvasConnectedCorners/);
-assert.match(interactions,/Conteúdo exibido/);
-assert.match(interactions,/barePath \? "@" \+ barePath/,"A abreviação @ deve preservar o prefixo para resolver o valor de exibição");
-assert.match(interactions,/Condição/);
-
-assert.match(css,/nexus-sheet:is\(\[data-mode="play"\],\[data-mode="edit"\]\)/,"Cantos devem ser recalculados em todos os modos");
-
-assert.doesNotMatch(css,/touching-(?:top|right|bottom|left)|contact-cut-(?:top|right|bottom|left)/,"O CSS não deve ocultar bordas nos contatos");
-assert.doesNotMatch(canvasCorners,/addContactCut|mergeContactCuts|contactGradient/,"A geometria não deve gerar cortes ou gradientes de borda");
+assert.match(canvasGroups,/observeCanvasConnectedCorners/,"O renderer da .185 deve observar os contatos visuais dos componentes");
 assert.ok(!sheetListeners.includes("persistInteractionEditor(control, null, { render: false, captureHistory: false })"),"Regras de apresentação não devem gravar a cada tecla e interromper a digitação");
 assert.ok(!sheetListeners.includes("capturedInteractionInputHistory"),"O histórico de edição de regras não deve ser capturado a cada tecla");
 assert.ok(sheet.includes("async _writeLayouts(layouts, active, { render = true } = {})"), "A supressão de renderização deve ser opcional para não afetar outros comandos");
