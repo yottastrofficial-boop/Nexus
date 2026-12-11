@@ -35,6 +35,10 @@ assert.equal(state.inspectorTargetId, null, "multi-selection must not silently t
 const sheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
 const listeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
 const template = readFileSync(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
+const canvasInteractions = readFileSync(new URL("../scripts/sheets/canvas-interactions.js", import.meta.url), "utf8");
+const groupRenderer = readFileSync(new URL("../scripts/sheets/canvas-group-rendering.js", import.meta.url), "utf8");
+const connectedCorners = readFileSync(new URL("../scripts/sheets/canvas-connected-corners.js", import.meta.url), "utf8");
+const canvasStyles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
 const interactions = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
 const library = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
 const workspaceCoordinator = readFileSync(new URL("../scripts/core/workspace-window-coordinator.js", import.meta.url), "utf8");
@@ -70,6 +74,21 @@ assert.match(workspaceCoordinator, /const pending = opening\.get\(id\)/,
   "closing a workspace window must await any in-flight application creation");
 assert.match(template, /#each nexus\.themeChoices/,
   "the theme selector must be generated from the current Design System and Library choices");
+assert.doesNotMatch(canvasInteractions, /_mode\s*!==?\s*["']appearance["']|_mode\s*===?\s*["']appearance["']/,
+  "Canvas interaction guards must use the normalized edit/play modes, not the retired appearance mode");
+assert.match(canvasInteractions, /beginGroupMove\(group,\s*p,\s*event\)/,
+  "pointer interaction on a group surface must start the group-move gesture");
+assert.match(canvasInteractions, /renderCanvasGroups\(sheet,\s*root\)/,
+  "edit mode must use the canonical group renderer instead of maintaining a second renderer");
+assert.match(groupRenderer, /sheet\._mode\s*!==\s*["']edit["']/,
+  "group surfaces must remain interactive in the normalized edit mode");
+assert.doesNotMatch(groupRenderer, /Object\.assign\(group,\s*\{\s*x/,
+  "rendering must not mutate persisted group geometry as a side effect");
+assert.match(connectedCorners, /const surfaces = allComponents\.map\(node => \(\{ node, prefix: "nexus-component" \}\)\)/,
+  "grouped components must participate in connected-corner geometry");
+const finalGroupStyles = canvasStyles.slice(canvasStyles.lastIndexOf("/* NEXUS Canvas — superfícies hierárquicas"));
+assert.match(finalGroupStyles, /border-color: var\(--nexus-component-border/,
+  "group members must retain their configured border/divider by default");
 for (const legacy of ['value="linux"', 'value="light"', 'value="steam"', 'value="pixel-art"']) {
   assert.equal(template.includes(legacy), false, `legacy theme option ${legacy} must not remain in the active editor`);
 }
