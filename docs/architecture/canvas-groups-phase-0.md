@@ -76,6 +76,10 @@ A especificação principal ainda descrevia wrappers DOM da versão 1.0.0.231 co
 - Não implementa propriedade independente, coordenadas locais, clipping ou containers DOM.
 - Não declara a Fase 0 concluída antes da execução dos testes automatizados na branch.
 
+## Validação inicial e correção documental adicional
+
+A primeira execução dos workflows revelou uma falha anterior à mudança de grupos: o README ainda identificava a 1.0.0.231 como versão atual e descrevia os wrappers DOM experimentais, enquanto o manifesto canônico declara a 1.0.0.232. O teste de pacote já exigia correspondência entre README e manifesto. O README foi atualizado nesta branch para refletir a versão estável e a reversão. Nenhum arquivo de manifesto ou pacote foi alterado.
+
 ## Próxima etapa
 
 Após os testes passarem, iniciar a Fase 1 pela validação explícita da hierarquia e preservação de grupos vazios, com política de compatibilidade para dados legados. Manter o renderer 1.0.0.232 intacto até existir um protótipo DOM isolado e testável.
