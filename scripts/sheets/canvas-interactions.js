@@ -6,6 +6,7 @@ export function isCanvasGesturePointer(gesture, event) {
 }
 
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
+import { CANVAS_GROUPS_ENABLED } from "../core/canvas-group-feature.js";
 import { createListenerScope } from "../core/listener-scope.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
 import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
@@ -239,7 +240,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const ids = [...(sheet._selectedIds ?? [])];
       const count = ids.length;
       const selectedGroupId = groupId || sheet._selectedGroupId || "";
-      const canUngroup = Boolean(selectedGroupId || (sheet._activeGroups ?? []).some(group =>
+      const canUngroup = !CANVAS_GROUPS_ENABLED || Boolean(selectedGroupId || (sheet._activeGroups ?? []).some(group =>
         (group.componentIds ?? []).every(id => sheet._selectedIds.has(id))
       ));
       const openProperties = () => {
