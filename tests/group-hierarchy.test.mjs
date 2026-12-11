@@ -4,8 +4,10 @@ import {
   getUniqueGroupDefinitions,
   getGroupDescendantComponentIds,
   getGroupTreeSnapshot,
+  getGroupsForUngroup,
   moveComponentToGroup,
   reparentGroup,
+  reparentGroups,
   validateGroupParent
 } from "../scripts/core/group-hierarchy.js";
 
@@ -94,6 +96,40 @@ assert.equal(
 assert.equal(validateGroupParent(cyclicGroups, "b", "missing"), false);
 assert.equal(validateGroupParent(cyclicGroups, "b", "b"), false);
 
+const nestedUngroupGroups = [
+  { id: "parent", componentIds: ["outer-component"] },
+  { id: "child", parentGroupId: "parent", componentIds: ["inner-component"] },
+  { id: "grandchild", parentGroupId: "child", componentIds: ["deep-component"] }
+];
+const nestedUngroupHierarchy = buildGroupHierarchy(nestedUngroupGroups, [
+  { id: "outer-component" }, { id: "inner-component" }, { id: "deep-component" }
+]);
+assert.deepEqual(
+  getGroupsForUngroup(nestedUngroupGroups, ["outer-component", "inner-component", "deep-component"], "parent", nestedUngroupHierarchy).map(group => group.id),
+  ["parent"],
+  "explicitly ungrouping a parent must preserve its nested groups"
+);
+assert.deepEqual(
+  getGroupsForUngroup(nestedUngroupGroups, ["outer-component", "inner-component", "deep-component"], "child", nestedUngroupHierarchy).map(group => group.id),
+  ["child"],
+  "explicitly ungrouping a child must not remove its parent or grandchild"
+);
+assert.deepEqual(
+  getGroupsForUngroup(nestedUngroupGroups, ["outer-component", "inner-component", "deep-component"], "", nestedUngroupHierarchy).map(group => group.id),
+  ["parent", "child", "grandchild"],
+  "component-only selection keeps the existing behavior for fully selected nested compositions"
+);
+assert.deepEqual(
+  getGroupsForUngroup(nestedUngroupGroups, ["outer-component", "inner-component", "deep-component"]).map(group => group.id),
+  ["parent", "child", "grandchild"],
+  "the helper must derive a usable hierarchy when called without a prebuilt tree"
+);
+assert.deepEqual(
+  getGroupsForUngroup(nestedUngroupGroups, [], "missing", nestedUngroupHierarchy),
+  [],
+  "a stale explicit group selection must not fall back to flattening descendants"
+);
+
 const snapshotGroups = [
   { id: "snapshot-root", name: "Composição", parentGroupId: "", componentIds: ["snapshot-component"], kind: "container", customMetadata: { keep: true } },
   { id: "snapshot-child", name: "Subgrupo", parentGroupId: "snapshot-root", componentIds: [] }
@@ -115,3 +151,40 @@ assert.equal(getGroupTreeSnapshot("missing", snapshotGroups, snapshotComponents)
 assert.equal(snapshotComponents[0].id, "snapshot-component", "snapshot creation must not mutate source components");
 
 console.log("NEXUS group-hierarchy: testes aprovados.");
+
+
+// Batch reparenting must preserve selected nested groups as a single subtree.
+const batchGroups = [
+  { id: "destination", componentIds: [] },
+  { id: "source-parent", parentGroupId: "", componentIds: ["outer"] },
+  { id: "source-child", parentGroupId: "source-parent", componentIds: ["inner"] },
+  { id: "source-grandchild", parentGroupId: "source-child", componentIds: ["deep"] },
+  { id: "source-sibling", parentGroupId: "", componentIds: ["sibling"] }
+];
+const batchComponents = [{ id: "outer" }, { id: "inner" }, { id: "deep" }, { id: "sibling" }];
+const batchInputSnapshot = structuredClone(batchGroups);
+const batchMove = reparentGroups(batchGroups, ["source-parent", "source-child", "source-grandchild"], "destination");
+assert.equal(batchMove.ok, true);
+assert.deepEqual(batchMove.movedGroupIds, ["source-parent"],
+  "selecting a parent and its descendants must move only the highest selected group");
+assert.equal(batchMove.groups.find(group => group.id === "source-parent").parentGroupId, "destination");
+assert.equal(batchMove.groups.find(group => group.id === "source-child").parentGroupId, "source-parent");
+assert.equal(batchMove.groups.find(group => group.id === "source-grandchild").parentGroupId, "source-child");
+assert.deepEqual(batchGroups, batchInputSnapshot, "batch reparenting must not mutate its input");
+assert.deepEqual(buildGroupHierarchy(batchMove.groups, batchComponents).descendants.get("source-parent"), ["outer", "inner", "deep"]);
+
+const siblingMove = reparentGroups(batchGroups, ["source-parent", "source-sibling"], "destination");
+assert.deepEqual(siblingMove.movedGroupIds, ["source-parent", "source-sibling"],
+  "independent selected groups must be reparented together");
+assert.equal(siblingMove.groups.find(group => group.id === "source-sibling").parentGroupId, "destination");
+assert.equal(reparentGroups(batchGroups, ["source-parent"], "source-grandchild").reason, "invalid-parent",
+  "a selected group cannot be moved into its own descendant");
+assert.equal(reparentGroups(batchGroups, ["missing"], "destination").reason, "missing-group");
+assert.equal(reparentGroups(batchGroups, ["source-parent"], "missing").reason, "invalid-parent");
+assert.equal(reparentGroups(batchGroups, ["source-parent"], "").changed, false,
+  "reparenting a root to the root must be recognized as a no-op");
+assert.equal(reparentGroups([
+  { id: "dup", componentIds: [] }, { id: "dup", componentIds: [] }
+], ["dup"], "destination").reason, "duplicate-group-id");
+
+console.log("NEXUS batch group reparenting: regressions passed.");

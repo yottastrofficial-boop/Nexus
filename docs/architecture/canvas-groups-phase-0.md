@@ -24,24 +24,24 @@ Registrar o comportamento efetivamente implementado antes de alterar a arquitetu
 1. O layout mantém `components` e `groups` em coleções separadas.
 2. `parentGroupId` define o grupo pai; `componentIds` lista a propriedade direta de componentes.
 3. `buildGroupHierarchy` constrói índices de propriedade, filhos, descendentes, profundidade e linhas da árvore.
-4. `_normalizeLayout` normaliza IDs/referências, remove grupos sem descendentes, aplica os modos de composição e recalcula o z dos grupos.
+4. `_normalizeLayout` normaliza IDs/referências, preserva grupos vazios na coleção, aplica os modos de composição e recalcula o z dos grupos. Grupos vazios continuam sem superfície no renderer estável, que deriva os limites dos descendentes visíveis.
 5. `renderCanvasGroups` cria superfícies irmãs dos componentes no Canvas; os componentes permanecem no DOM original.
 6. `canvas-interactions.js` move os membros descendentes como conjunto e atualiza as superfícies derivadas.
 7. O salvamento ocorre pelo fluxo de layout/Actor, não por uma escrita de posição em cada frame do gesto.
 
 ## Divergências e riscos identificados
 
-### 1. Grupos vazios não sobrevivem à normalização do layout
+### 1. Grupos vazios são preservados, mas não possuem superfície visual
 
-A hierarquia pura e `applyGroupLayouts` aceitam grupos vazios. Entretanto, `_normalizeLayout` filtra grupos cuja lista de descendentes tem comprimento zero. Isso contradiz o requisito de permitir grupos vazios como estrutura organizacional.
+A hierarquia pura, `applyGroupLayouts` e a normalização atual aceitam grupos vazios. `_normalizeLayout` mantém essas definições na coleção persistida/normalizada, mas `renderCanvasGroups` não cria uma superfície quando não há descendentes visíveis. Portanto, o grupo pode continuar existindo como estrutura, mas ainda não é uma área visual selecionável no Canvas.
 
-**Decisão pendente para a Fase 1:** preservar grupos vazios na normalização e definir separadamente como cada `kind` vazio aparece no Canvas. Não inferir geometria independente sem uma decisão de modelo.
+**Decisão pendente:** definir se grupos vazios devem aparecer como pastas apenas na árvore de camadas ou se algum `kind` poderá possuir quadro independente. Não inferir geometria fixa nem alterar layouts legados sem decisão explícita.
 
-### 2. Propriedade duplicada de componente é resolvida silenciosamente
+### 2. Propriedade duplicada de componente recebe diagnóstico, mas a normalização ainda aplica uma resolução determinística
 
-`buildGroupHierarchy` registra a primeira atribuição encontrada e ignora atribuições subsequentes. Isso evita duplicidade operacional, mas oculta dados inconsistentes e torna o resultado dependente da ordem da coleção.
+`validateGroupHierarchy` registra a duplicidade antes da normalização de propriedade. Em seguida, `_normalizeLayout` mantém a primeira atribuição encontrada e remove referências repetidas ou inválidas da cópia normalizada. `buildGroupHierarchy` aplica a mesma regra de primeiro proprietário. Isso mantém a árvore coerente, mas não oferece ainda uma política de reparo persistente/assistida para conflitos legados.
 
-**Decisão pendente para a Fase 1:** adicionar diagnóstico/validação explícita e definir uma política segura para layouts legados. Não descartar ou reatribuir conteúdo silenciosamente.
+**Pendente:** tornar os diagnósticos observáveis e decidir como apresentar conflitos sem apagar ou reassociar silenciosamente dados do usuário. A hierarquia tolerante deve continuar permitindo abrir layouts legados.
 
 ### 3. Geometria do grupo ainda é derivada dos descendentes
 
@@ -80,6 +80,6 @@ A especificação principal ainda descrevia wrappers DOM da versão 1.0.0.231 co
 
 A primeira execução dos workflows revelou uma falha anterior à mudança de grupos: o README ainda identificava a 1.0.0.231 como versão atual e descrevia os wrappers DOM experimentais, enquanto o manifesto canônico declara a 1.0.0.232. O teste de pacote já exigia correspondência entre README e manifesto. O README foi atualizado nesta branch para refletir a versão estável e a reversão. Nenhum arquivo de manifesto ou pacote foi alterado.
 
-## Próxima etapa
+## Próximas etapas
 
-Após os testes passarem, iniciar a Fase 1 pela validação explícita da hierarquia e preservação de grupos vazios, com política de compatibilidade para dados legados. Manter o renderer 1.0.0.232 intacto até existir um protótipo DOM isolado e testável.
+Após as correções de interação, revisar a ordenação hierárquica e a persistência dos layouts após operações combinadas, incluindo movimentos de vários grupos e undo/redo. Em uma etapa própria, tornar os diagnósticos de propriedade duplicada observáveis e definir a apresentação dos grupos vazios. Manter o renderer 1.0.0.232 intacto até existir um protótipo DOM isolado e testável e homologado no Foundry VTT 14.360.

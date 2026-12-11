@@ -60,8 +60,13 @@ Qualquer nova tentativa de containers DOM deve ser desenvolvida isoladamente, co
 6. **Superfície e divisórias:** a superfície do grupo define seu fundo e quadro externo; cada componente preserva sua própria borda. Componentes adjacentes mantêm divisórias visíveis e independentes, sem fundir contornos. O ajuste de cantos ocorre somente nos contatos geométricos reais.
 7. **Exceções explícitas:** estilos individuais configurados pelo usuário são preservados.
 8. **Hierarquia segura:** um componente pertence diretamente a no máximo um grupo; grupos não podem conter ciclos.
-9. **Persistência segura:** alterações são salvas por operações explícitas, com histórico e sem gravações por frame.
-10. **Desempenho:** seleção e movimento não devem reconstruir a ficha inteira desnecessariamente.
+9. **Bloqueio e visibilidade:** componentes ocultos ou bloqueados, inclusive por herança de qualquer grupo ancestral, não podem ser movidos por mouse nem teclado. Uma seleção mista move somente os elementos elegíveis; uma seleção totalmente bloqueada não cria histórico nem grava alterações.
+10. **Persistência segura:** alterações são salvas por operações explícitas, com histórico e sem gravações por frame.
+11. **Desempenho:** seleção e movimento não devem reconstruir a ficha inteira desnecessariamente.
+
+### 3.1 Consistência de bloqueio entre dispositivos de entrada
+
+O estado efetivo de bloqueio e ocultação de um componente é calculado a partir do próprio componente e de todos os seus grupos ancestrais. O mesmo estado deve ser respeitado por gestos de ponteiro e atalhos de teclado. Em seleções múltiplas, os elementos bloqueados/ocultos permanecem selecionados se já estavam selecionados, mas não entram no conjunto movimentado. Se nenhum elemento for elegível, a operação é um no-op e não deve capturar histórico.
 
 ## 4. Modelo conceitual
 
@@ -190,6 +195,7 @@ O Inspector deve ser contextual e mostrar apenas opções relevantes.
 - Lista hierárquica de membros.
 - Reordenar, selecionar, remover do grupo e adicionar seleção.
 - A remoção do grupo não exclui o componente.
+- Ao desagrupar um grupo explicitamente selecionado, remover somente esse grupo e promover seus subgrupos ao nível do antigo pai, preservando a hierarquia interna.
 - Ações de duplicar, desagrupar e salvar na biblioteca.
 
 ### Avançado
@@ -258,6 +264,15 @@ A revisão posterior à restauração do fluxo 1.0.0.185 identificou problemas d
 - Componentes agrupados continuam participando do cálculo de contatos e preservam bordas individuais, permitindo divisórias visíveis entre cards adjacentes.
 
 **Validação:** os workflows automatizados e a montagem do pacote Foundry passaram na branch de correção. A validação funcional e visual dentro do Foundry VTT continua obrigatória antes da integração na `main`.
+
+## 8.1 Reparentamento em lote e preservação da subárvore
+
+- Operações com vários grupos devem ser validadas como uma única transação antes de alterar o layout.
+- Se a seleção contiver um grupo e um ou mais de seus descendentes, somente os grupos selecionados mais altos recebem o novo pai; as relações internas dos descendentes são preservadas.
+- Componentes selecionados que já pertencem à subárvore de um grupo movido acompanham o grupo e não são reassociados individualmente.
+- Grupos irmãos selecionados podem ser movidos juntos, preservando sua ordem relativa na coleção persistida.
+- Destinos inexistentes, ciclos, IDs duplicados ou seleções inválidas recusam a operação sem mutação parcial e sem entrada de histórico.
+- Uma operação sem mudança efetiva não grava o layout nem cria entrada de histórico.
 
 ## 9. Desempenho e interação
 
