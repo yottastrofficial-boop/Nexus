@@ -1,5 +1,6 @@
 import { updateCanvasConnectedCorners, observeCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { buildGroupHierarchy } from "../core/group-hierarchy.js";
+import { CANVAS_GROUPS_ENABLED } from "../core/canvas-group-feature.js";
 
 const readDimension = (value, fallback = 0) => {
   const parsed = Number.parseFloat(value);
@@ -21,7 +22,7 @@ export function renderCanvasGroups(sheet, root) {
   if (!canvas) return { rendered: 0, groups: [], hierarchy: null, membersByGroupId: new Map(), groupSurfacesById: new Map() };
   canvas.querySelectorAll(".nexus-group-surface").forEach(surface => surface.remove());
   const components = [...canvas.querySelectorAll(".nexus-component")];
-  const groups = Array.isArray(sheet?._currentLayout?.groups) ? sheet._currentLayout.groups : [];
+  const groups = CANVAS_GROUPS_ENABLED && Array.isArray(sheet?._currentLayout?.groups) ? sheet._currentLayout.groups : [];
   sheet._activeGroups = groups;
   const hierarchy = buildGroupHierarchy(groups, components.map(element => ({ id: element.dataset.id })));
   const elementById = new Map(components.map(element => [String(element.dataset.id), element]));
