@@ -77,15 +77,6 @@ import { buildGroupContainerPlan } from "../scripts/sheets/canvas-group-containe
   ], [{ id: "shared" }]);
   assert.equal(invalid.ok, false, "A montagem DOM deve recusar propriedade duplicada em vez de esconder um dos membros");
 }
-{
-  const prototype = await readFile(new URL("../scripts/sheets/canvas-group-container-prototype.js", import.meta.url), "utf8");
-  assert.match(prototype, /nexus-group-dom-layer/, "O protótipo deve usar uma classe própria, sem reutilizar seletores legados");
-  assert.match(prototype, /zIndex:\s*"auto"/, "Wrappers não devem criar stacking contexts próprios");
-  assert.match(prototype, /pointerEvents:\s*"none"/, "O plano do wrapper não deve bloquear eventos dos componentes");
-  assert.match(prototype, /flattenCanvasGroupContainersPrototype/, "O protótipo deve oferecer restauração para o Canvas plano");
-  assert.doesNotMatch(sheetCode, /renderCanvasGroupContainersPrototype/,
-    "O renderer experimental não pode ser conectado à ficha de produção nesta fase");
-}
 // Phase 2: independent group frames and deterministic nested geometry.
 {
   const groups = [
@@ -558,6 +549,15 @@ const libraryStore = await read("scripts/core/library-store.js");
 const universalLibraryTemplate = await read("templates/library/library.hbs");
 const actorSheetRendering = await read("scripts/sheets/actor-sheet-rendering.js");
 const sheetCode = [sheet, sheetListeners, canvasInteractions, canvasPlayInteractions, libraryApplication, libraryCatalogExplorer, actorSheetRendering, propertyPickerView, panelWindow, themeModule].join("\n");
+{
+  const prototype = await readFile(new URL("../scripts/sheets/canvas-group-container-prototype.js", import.meta.url), "utf8");
+  assert.match(prototype, /nexus-group-dom-layer/, "O protótipo deve usar uma classe própria, sem reutilizar seletores legados");
+  assert.match(prototype, /zIndex:\s*"auto"/, "Wrappers não devem criar stacking contexts próprios");
+  assert.match(prototype, /pointerEvents:\s*"none"/, "O plano do wrapper não deve bloquear eventos dos componentes");
+  assert.match(prototype, /flattenCanvasGroupContainersPrototype/, "O protótipo deve oferecer restauração para o Canvas plano");
+  assert.doesNotMatch(sheetCode, /renderCanvasGroupContainersPrototype/,
+    "O renderer experimental não pode ser conectado à ficha de produção nesta fase");
+}
 assert.match(sheetCode, /validateGroupHierarchy\(layout\.groups, layout\.components\)/,
   "A normalização deve registrar diagnósticos da hierarquia antes de aplicar compatibilidade legada");
 assert.doesNotMatch(sheetCode, /layout\.groups\s*=\s*layout\.groups\.filter\(group\s*=>\s*\(hierarchy\.descendants/,
