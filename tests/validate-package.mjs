@@ -104,11 +104,6 @@ import { applyGroupLayouts, normalizeGroupPresentation } from "../scripts/core/g
   assert.deepEqual(ungrouped.groups.map(group => group.componentIds), [["keep"], []]);
   assert.equal(moveComponentToGroup(source, "member", "absent").ok, false);
 }
-assert.match(sheetCode, /validateGroupHierarchy\(layout\.groups, layout\.components\)/,
-  "A normalização deve registrar diagnósticos da hierarquia antes de aplicar compatibilidade legada");
-assert.doesNotMatch(sheetCode, /layout\.groups\s*=\s*layout\.groups\.filter\(group\s*=>\s*\(hierarchy\.descendants/,
-  "A normalização não deve mais eliminar grupos vazios");
-
 // Phase 0 characterization: preserve the current logical hierarchy contract.
 {
   const emptyGroup = { id: "empty-group", parentGroupId: "", componentIds: [] };
@@ -472,6 +467,11 @@ const libraryStore = await read("scripts/core/library-store.js");
 const universalLibraryTemplate = await read("templates/library/library.hbs");
 const actorSheetRendering = await read("scripts/sheets/actor-sheet-rendering.js");
 const sheetCode = [sheet, sheetListeners, canvasInteractions, canvasPlayInteractions, libraryApplication, libraryCatalogExplorer, actorSheetRendering, propertyPickerView, panelWindow, themeModule].join("\n");
+assert.match(sheetCode, /validateGroupHierarchy\(layout\.groups, layout\.components\)/,
+  "A normalização deve registrar diagnósticos da hierarquia antes de aplicar compatibilidade legada");
+assert.doesNotMatch(sheetCode, /layout\.groups\s*=\s*layout\.groups\.filter\(group\s*=>\s*\(hierarchy\.descendants/,
+  "A normalização não deve mais eliminar grupos vazios");
+
 
 assert.match(sheetListeners, /game\.nexus\?\.library\?\.open/, "A ficha deve abrir a Biblioteca Universal compartilhada");
 assert.doesNotMatch(template, /data-open-nexus-library|nexus-open-library/, "A ficha não deve exibir o antigo botão de abertura da Biblioteca");
