@@ -28,6 +28,7 @@ import { slugifyActorAlias, isSafeActorAliasKey, normalizeActorAliasDefinition, 
 import { isMediaSource, isImageSource, isVideoSource, isAudioSource, isUsableTokenSource, getMediaKind, DEFAULT_FOUNDRY_TOKEN_IMAGE } from "../scripts/sheets/actor-sheet-media.js";
 import { applyGroupLayouts, normalizeGroupPresentation } from "../scripts/core/group-composition.js";
 import { normalizeGroupFrame, computeGroupFrames, resizeGroupFrame, translateGroupContents } from "../scripts/core/group-geometry.js";
+import { buildGroupContainerPlan } from "../scripts/sheets/canvas-group-container-prototype.js";
 
 // Attribute initialization must preserve legacy nested storage and metadata.
 {
@@ -52,6 +53,39 @@ import { normalizeGroupFrame, computeGroupFrames, resizeGroupFrame, translateGro
   );
 }
 
+// Phase 3: DOM container topology plan (the prototype renderer remains opt-in).
+{
+  const groups = [
+    { id: "root", parentGroupId: "", componentIds: ["a"] },
+    { id: "empty", parentGroupId: "root", componentIds: [] },
+    { id: "nested", parentGroupId: "root", componentIds: ["b"] }
+  ];
+  const components = [{ id: "a" }, { id: "b" }, { id: "outside" }];
+  const plan = buildGroupContainerPlan(groups, components);
+  assert.equal(plan.ok, true);
+  assert.equal(plan.roots.length, 2, "O plano deve conter o grupo raiz e o componente sem proprietário");
+  const rootNode = plan.roots.find(node => node.kind === "group");
+  assert.equal(rootNode.id, "root");
+  assert.deepEqual(rootNode.children.map(node => node.id), ["a", "empty", "nested"],
+    "Componentes diretos e subgrupos devem ser filhos do container correto");
+  assert.equal(rootNode.children.find(node => node.id === "empty").kind, "group",
+    "Grupos vazios devem continuar representados como containers");
+  assert.equal(plan.roots.find(node => node.id === "outside").kind, "component");
+  const invalid = buildGroupContainerPlan([
+    { id: "one", componentIds: ["shared"] },
+    { id: "two", componentIds: ["shared"] }
+  ], [{ id: "shared" }]);
+  assert.equal(invalid.ok, false, "A montagem DOM deve recusar propriedade duplicada em vez de esconder um dos membros");
+}
+{
+  const prototype = await readFile(new URL("../scripts/sheets/canvas-group-container-prototype.js", import.meta.url), "utf8");
+  assert.match(prototype, /nexus-group-dom-layer/, "O protótipo deve usar uma classe própria, sem reutilizar seletores legados");
+  assert.match(prototype, /zIndex:\s*"auto"/, "Wrappers não devem criar stacking contexts próprios");
+  assert.match(prototype, /pointerEvents:\s*"none"/, "O plano do wrapper não deve bloquear eventos dos componentes");
+  assert.match(prototype, /flattenCanvasGroupContainersPrototype/, "O protótipo deve oferecer restauração para o Canvas plano");
+  assert.doesNotMatch(sheetCode, /renderCanvasGroupContainersPrototype/,
+    "O renderer experimental não pode ser conectado à ficha de produção nesta fase");
+}
 // Phase 2: independent group frames and deterministic nested geometry.
 {
   const groups = [
