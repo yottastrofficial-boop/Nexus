@@ -1,10 +1,10 @@
-## 1.0.0.228 — Integridade estrutural dos grupos do Canvas
+## 1.0.0.229 — Estabilidade da hierarquia e renderização dos grupos aninhados
 
-- Centraliza a seleção estrutural e preserva grupos como unidades ao mover seleções mistas.
-- Corrige reparentamento, reordenação cíclica, desagrupamento aninhado e seleção das raízes em cópias.
-- Separa conteúdo estrutural de conteúdo visível, respeitando ocultação e bloqueio herdados.
-- Normaliza IDs e relações hierárquicas persistidas de forma determinística.
-- **Validação automatizada:** suíte completa e pacote aprovados.
+- Remove a leitura de layouts brutos na inicialização das interações, preservando o resultado de `_normalizeLayout()`.
+- Faz a hierarquia em memória preservar a primeira ocorrência de IDs duplicados, em linha com o contrato de normalização persistida.
+- Mantém as superfícies de grupo na mesma camada de fundo e usa a hierarquia para determinar a ordem de pintura.
+- Resolve as raízes das composições por relação de pai, não pela posição do grupo no array, inclusive na colagem.
+- **Validação automatizada:** workflows, regressões e construção do pacote aprovados.
 - **Homologação:** testar no Foundry VTT 14.360; permanece pendente.
 
 ## 1.0.0.227 — Preservação da seleção múltipla no menu contextual de grupos

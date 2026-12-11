@@ -2,11 +2,43 @@ import { updateCanvasConnectedCorners, observeCanvasConnectedCorners } from "./c
 import { buildGroupHierarchy } from "../core/group-hierarchy.js";
 import { getCanvasRelativeBounds, getGroupBoundsMap } from "../core/group-geometry.js";
 
-const readDimension = (value, fallback = 0) => {
-  const parsed = Number.parseFloat(value);
-  return Number.isFinite(parsed) ? parsed : fallback;
-};
 const getElementRect = (element, canvas) => getCanvasRelativeBounds(element, canvas);
+
+/**
+ * Reorders reused surfaces on every render. DOM insertion history is not a
+ * reliable hierarchy: a newly created parent may otherwise paint over older
+ * child surfaces when their z-index values are equal.
+ */
+export function orderGroupSurfaces(canvas, groups = [], hierarchy, surfaces = new Map()) {
+  const depthOf = id => hierarchy?.depthById?.get(String(id)) ?? 0;
+  const ordered = [...groups]
+    .map((group, index) => ({ group, index }))
+    .sort((a, b) => depthOf(a.group.id) - depthOf(b.group.id) || a.index - b.index)
+    .map(entry => entry.group);
+  const entries = ordered
+    .map(group => ({ id: String(group.id), surface: surfaces.get(String(group.id)) }))
+    .filter(entry => entry.surface);
+  const desiredSurfaces = entries.map(entry => entry.surface);
+  // Every group surface occupies the same background layer. Hierarchy is
+  // represented by deterministic DOM order, never by component z values:
+  // otherwise a parent with a higher-z direct member can cover its child.
+  for (const surface of desiredSurfaces) {
+    if (surface.style) surface.style.zIndex = "0";
+  }
+  const desiredSet = new Set(desiredSurfaces);
+  const currentSurfaces = [...(canvas?.children ?? [])]
+    .filter(surface => desiredSet.has(surface));
+  const alreadyOrdered = currentSurfaces.length === desiredSurfaces.length
+    && currentSurfaces.every((surface, index) => surface === desiredSurfaces[index])
+    && desiredSurfaces.every(surface => surface.parentElement === canvas);
+
+  // Moving an already-correct node still emits childList mutations. Avoid
+  // touching the DOM unless the active surfaces are missing or out of order.
+  if (!alreadyOrdered) {
+    for (const surface of desiredSurfaces) canvas?.append?.(surface);
+  }
+  return entries.map(entry => entry.id);
+}
 
 /**
  * Draws independent group surfaces. Components remain direct Canvas children:
@@ -87,10 +119,9 @@ export function renderCanvasGroups(sheet, root) {
     const selectedGroupIds = sheet._selectedGroupIds ?? new Set();
     surface.classList.toggle("is-selected", String(sheet._selectedGroupId ?? "") === String(group.id) || selectedGroupIds.has(String(group.id)));
     surface.hidden = hierarchy.effectiveHiddenById.get(String(group.id)) === true;
-    const baseZ = members.reduce((min, element) => Math.min(min, readDimension(element.style.zIndex, 1)), Infinity);
     Object.assign(surface.style, {
       left: `${bounds.x}px`, top: `${bounds.y}px`, width: `${bounds.w}px`, height: `${bounds.h}px`,
-      zIndex: String(Math.max(0, baseZ - 1))
+      zIndex: "0"
     });
     const radius = Number(group.borderRadius);
     const safeRadius = Number.isFinite(radius) ? `${Math.min(32, Math.max(0, radius))}px` : "var(--nexus-component-containers-radius,var(--nexus-radius-panel,8px))";
@@ -105,60 +136,12 @@ export function renderCanvasGroups(sheet, root) {
       if (!title) { title = document.createElement("span"); heading.append(title); }
       if (title.textContent !== headingText) title.textContent = headingText;
     } else heading?.remove();
-    if (surface.parentElement !== canvas) canvas.append(surface);
     surfaces.set(String(group.id), surface);
   }
+  // Enforce ancestor-before-descendant paint order even for reused DOM nodes.
+  orderGroupSurfaces(canvas, groups, hierarchy, surfaces);
   for (const [id, surface] of existingSurfaces) if (!surfaces.has(id)) surface.remove();
   sheet._groupSurfaces = surfaces;
-
-  // Recalculate frames whenever a component's actual rendered dimensions
-  // change. This covers content updates, font loading and initial layout
-  // finalization without requiring a manual move/resize gesture.
-  sheet._groupGeometryCleanup?.();
-  const refreshGeometry = () => {
-    const measured = components.map(element => ({
-      id: element.dataset.id,
-      ...getElementRect(element, canvas),
-      hidden: element.hidden
-    }));
-    const nextBounds = getGroupBoundsMap(groups, measured, hierarchy, { visibleOnly: true });
-    for (const group of groups) {
-      const bounds = nextBounds.get(String(group.id));
-      if (!bounds) continue;
-      Object.assign(group, bounds);
-      const surface = surfaces.get(String(group.id));
-      if (surface) Object.assign(surface.style, {
-        left: `${bounds.x}px`,
-        top: `${bounds.y}px`,
-        width: `${bounds.w}px`,
-        height: `${bounds.h}px`
-      });
-    }
-    updateCanvasConnectedCorners(canvas);
-  };
-
-  let geometryFrame = 0;
-  const scheduleGeometryRefresh = () => {
-    if (geometryFrame || typeof requestAnimationFrame !== "function") return;
-    geometryFrame = requestAnimationFrame(() => {
-      geometryFrame = 0;
-      refreshGeometry();
-    });
-  };
-  const geometryObserver = typeof ResizeObserver === "function"
-    ? new ResizeObserver(scheduleGeometryRefresh)
-    : null;
-  for (const component of components) geometryObserver?.observe(component);
-  sheet._groupGeometryObserver = geometryObserver;
-  sheet._groupGeometryCleanup = () => {
-    geometryObserver?.disconnect();
-    if (geometryFrame && typeof cancelAnimationFrame === "function") cancelAnimationFrame(geometryFrame);
-    geometryFrame = 0;
-    if (sheet._groupGeometryObserver === geometryObserver) sheet._groupGeometryObserver = null;
-  };
-  // The extra frame catches dimensions finalized immediately after the sheet
-  // render, while keeping persistence out of the observer lifecycle.
-  scheduleGeometryRefresh();
 
   updateCanvasConnectedCorners(canvas);
   observeCanvasConnectedCorners(canvas);

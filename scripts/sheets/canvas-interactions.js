@@ -1,8 +1,8 @@
 import { findBestAlignmentMatch, getCanvasDropRect } from "../core/canvas-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
-import { getGroupsFullyContainedInSelection, resolveGroupContextMenuSelection, resolveStructuralSelection } from "../core/group-hierarchy.js";
-import { clampGroupMoveDelta, getGroupBoundsMap, getGroupCompositionBounds, normalizeGroupBounds, resolveGroupBounds, resizeGroupBounds, translateGroupBounds, translateGroupGeometry, translateGroupLayoutOrigin, unionGroupBounds } from "../core/group-geometry.js";
+import { getGroupRootIds, getGroupsFullyContainedInSelection, resolveGroupContextMenuSelection, resolveStructuralSelection } from "../core/group-hierarchy.js";
+import { clampGroupMoveDelta, getGroupBoundsMap, getGroupContentBounds, getGroupCompositionBounds, normalizeGroupBounds, resolveGroupBounds, resizeGroupBounds, translateGroupBounds, translateGroupGeometry, translateGroupLayoutOrigin, unionGroupBounds } from "../core/group-geometry.js";
 import { createListenerScope } from "../core/listener-scope.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
 import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
@@ -193,14 +193,11 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         parentId = sheet._groupHierarchy?.parentById.get(parentId) ?? "";
       }
     };
-    // Layout comes from the rendered context, avoiding an asynchronous race during listener setup.
-    sheet._currentLayout = sheet._currentLayout ?? {groups:[]};
-    try {
-      const raw = sheet.actor.getFlag("nexus", "layouts") ?? {};
-      sheet._currentLayout = raw[sheet._activeLayoutId()] ?? sheet._currentLayout;
-    } catch (error) {
-      console.warn("NEXUS | Não foi possível recuperar o layout ativo durante a montagem dos grupos", error);
-    }
+    // Use the normalized layout already prepared by the sheet lifecycle.
+    // Reading Actor flags directly here bypasses _readLayouts()/_normalizeLayout()
+    // and can reintroduce duplicate IDs, invalid parents and stale group frames.
+    sheet._currentLayout ??= { groups: [] };
+    if (!Array.isArray(sheet._currentLayout.groups)) sheet._currentLayout.groups = [];
     renderGroups();
     updateConnectedCorners();
     const sizeReadout = document.createElement("div"); sizeReadout.className = "nexus-resize-readout"; sizeReadout.hidden = true; canvas.append(sizeReadout);
@@ -259,7 +256,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       layout.groups.push(...groupCopies);
       await sheet._writeLayouts(layouts, active);
       sheet._selectedIds = new Set(copies.map(component => component.id));
-      sheet._selectedGroupId = groupCopies[0]?.id ?? null;
+      sheet._setGroupSelection?.(getGroupRootIds(groupCopies));
       sheet.render({ force: true });
       return true;
     };
@@ -468,8 +465,16 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       setSelection(groupMembers.map(element => element.dataset.id));
       const starts = groupMembers.map(el => ({ el, ...rectOf(el) }));
       if (!starts.length) return false;
-      const contentBounds = unionGroupBounds(starts.map(item => ({ x:item.x, y:item.y, w:item.w, h:item.h })));
-      const bounds = resolveGroupBounds(group, contentBounds);
+      const geometryComponents = elements().map(element => ({
+        id: element.dataset.id,
+        ...rectOf(element),
+        hidden: element.hidden
+      }));
+      const bounds = getGroupBoundsMap(
+        sheet._activeGroups ?? [],
+        geometryComponents,
+        sheet._groupHierarchy
+      ).get(String(group.id));
       if (!bounds) return false;
       const manualBoundsStarts = captureGroupSubtreeManualBounds(group.id);
       const parentGroupIds = [];
@@ -514,9 +519,20 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const groupMembers = (membersByGroupId.get(String(group.id)) ?? []).filter(element => !element.hidden && !element.classList.contains("is-group-hidden"));
       if (!groupMembers.length || sheet._groupHierarchy?.effectiveLockedById?.get(String(group.id)) === true) return false;
       const starts = groupMembers.map(element => ({ el:element, ...rectOf(element) }));
-      const contentBounds = unionGroupBounds(starts.map(item => ({ x:item.x, y:item.y, w:item.w, h:item.h })));
+      const geometryComponents = elements().map(element => ({
+        id: element.dataset.id,
+        ...rectOf(element),
+        hidden: element.hidden
+      }));
+      const contentBounds = getGroupContentBounds(
+        group.id,
+        sheet._activeGroups ?? [],
+        geometryComponents,
+        sheet._groupHierarchy,
+        { visibleOnly: true }
+      );
       const groupStart = resolveGroupBounds(group, contentBounds);
-      if (!groupStart) return false;
+      if (!groupStart || !contentBounds) return false;
       sheet._setGroupSelection?.([String(group.id)]);
       setSelection((structuralMembersByGroupId.get(String(group.id)) ?? groupMembers).map(element => element.dataset.id));
       gesture = {
@@ -765,9 +781,12 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
             if (originalGeometry.layoutOrigin) targetGroup.layoutOrigin = translateGroupLayoutOrigin(originalGeometry.layoutOrigin, mx, my);
             else delete targetGroup.layoutOrigin;
           }
-          for (const id of gesture.parentGroupIds ?? []) {
-            const parent = groupsById.get(id);
-            if (parent) delete parent.manualBounds;
+          if (!gesture.parentBoundsInvalidated) {
+            for (const id of gesture.parentGroupIds ?? []) {
+              const parent = groupsById.get(id);
+              if (parent) delete parent.manualBounds;
+            }
+            gesture.parentBoundsInvalidated = true;
           }
           gesture.group.x=gesture.groupStart.x+mx;
           gesture.group.y=gesture.groupStart.y+my;
@@ -780,7 +799,13 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         sizeReadout.hidden = false;
         sizeReadout.style.left = `${clamp(minX + mx + 8, 4, l.width - 100)}px`;
         sizeReadout.style.top = `${clamp(minY + my - 30, 4, l.height - 32)}px`;
-      }else if(gesture.type==="group-resize"){ 
+      }else if(gesture.type==="group-resize"){
+        // Keep the resized group's own manual frame, but let every ancestor
+        // recompute around the changed child frame instead of retaining stale bounds.
+        if (!gesture.ancestorBoundsInvalidated) {
+          clearAncestorManualBounds(gesture.group.id);
+          gesture.ancestorBoundsInvalidated = true;
+        }
         const group=gesture.group,d=gesture.direction;
         let box=resizeGroupBounds(gesture.groupStart,d,dx,dy,{width:l.width,height:l.height},{grid:l.snap?l.grid:0,minWidth:100,minHeight:70});
         if(!box)return;

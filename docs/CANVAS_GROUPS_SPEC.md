@@ -376,3 +376,10 @@ Esses contratos preservam a arquitetura de superfícies independentes e a hierar
 A identidade de um grupo selecionado é independente do conjunto de componentes destacados. A seleção visual pode ser parcial ou estar temporariamente desatualizada; operações estruturais devem resolver o conteúdo completo do grupo pela hierarquia canônica. Ao agrupar vários grupos, somente as raízes selecionadas são movidas para o novo pai, preservando intactas as relações internas dos subgrupos. Ao desagrupar, IDs de grupos explicitamente selecionados têm prioridade sobre a seleção visual de seus componentes.
 
 A geometria inicial das superfícies deve ser medida no espaço de coordenadas do Canvas a partir dos retângulos efetivamente renderizados pelo navegador, compensando escala/zoom. Não se deve inferir dimensões finais apenas pela leitura de strings CSS inline. Alterações de tamanho dos componentes devem invalidar e recalcular os limites dos grupos e ancestrais, sem exigir movimento manual. Observadores geométricos são temporários, devem ser desconectados no fechamento da ficha e nunca devem gravar o layout por frame.
+
+
+## 17. Integridade da composição visual aninhada — correção
+
+O cálculo dos limites de uma nova composição deve considerar os quadros manuais de todos os grupos pertencentes às subárvores selecionadas, não somente os quadros dos grupos-raiz selecionados. Isso evita ignorar expansões válidas de subgrupos ao criar um novo ancestral.
+
+A ordem de pintura das superfícies deve ser determinística em toda renderização. Superfícies reutilizadas no DOM precisam ser reordenadas explicitamente em ordem hierárquica (ancestrais antes dos descendentes). Não se pode depender da ordem histórica de criação/inserção dos nós: grupos pai e filho podem compartilhar o mesmo nível de empilhamento, e o fundo opaco do pai não pode cobrir as bordas dos subgrupos.

@@ -1,3 +1,13 @@
+## 1.0.0.229 — Estabilidade da hierarquia e renderização dos grupos do Canvas
+
+- Remove o caminho de inicialização que lia diretamente os layouts persistidos e substituía o layout já normalizado da ficha, evitando reintroduzir IDs duplicados, pais inválidos e quadros obsoletos.
+- Faz a construção da hierarquia preservar a primeira ocorrência de IDs duplicados, em conformidade com a normalização persistida e sem redirecionar os filhos existentes.
+- Mantém todas as superfícies de grupo na mesma camada de fundo e determina a ordem pai-filho pela hierarquia do DOM, sem deixar o z-index dos componentes diretos sobrepor subgrupos.
+- Centraliza a identificação das raízes de composições para duplicação, colagem e inserção da Biblioteca; a seleção não depende mais da posição do grupo no array.
+- Acrescenta testes de regressão para IDs duplicados, raízes fora de ordem, empilhamento visual e uso exclusivo do layout normalizado.
+
+> Validação automatizada: workflows `Validate NEXUS` e `Validate and Release` aprovados, incluindo regressões e build do pacote. A homologação visual e funcional manual no Foundry VTT 14.360 continua necessária antes de considerar o comportamento validado na aplicação real.
+
 ## 1.0.0.228 — Integridade estrutural dos grupos do Canvas
 
 - Centraliza a seleção estrutural de grupos e componentes independentes, preservando a identidade de grupos em seleções múltiplas.

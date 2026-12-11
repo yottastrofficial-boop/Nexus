@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   getCanvasRelativeBounds,
   getGroupBoundsMap,
+  getGroupContentBounds,
   getGroupCompositionBounds,
   normalizeGroupBounds,
   resizeGroupBounds,
@@ -79,6 +80,29 @@ test("nested group frames contribute to their parent bounds", () => {
   const bounds = getGroupBoundsMap(groups, components, tree);
   assert.deepEqual(bounds.get("child"), { x: 5, y: 5, w: 300, h: 200 });
   assert.deepEqual(bounds.get("parent"), { x: 5, y: 5, w: 300, h: 200 });
+});
+
+test("parent content bounds include expanded nested child frames but exclude the parent's own manual frame", () => {
+  const groups = [
+    { id:"root", manualBounds:{x:0,y:0,w:500,h:400}, componentIds:["root-card"] },
+    { id:"child", parentGroupId:"root", componentIds:["child-card"] },
+    { id:"leaf", parentGroupId:"child", manualBounds:{x:40,y:30,w:320,h:210}, componentIds:["leaf-card"] }
+  ];
+  const components = [
+    {id:"root-card",x:10,y:10,w:40,h:30},
+    {id:"child-card",x:100,y:90,w:60,h:40},
+    {id:"leaf-card",x:120,y:100,w:30,h:20}
+  ];
+  const tree = buildGroupHierarchy(groups, components);
+  assert.deepEqual(
+    getGroupContentBounds("root", groups, components, tree),
+    {x:10,y:10,w:350,h:230},
+    "the parent content envelope must include the nested leaf frame, not the parent's own manual frame"
+  );
+  assert.deepEqual(
+    getGroupContentBounds("child", groups, components, tree),
+    {x:40,y:30,w:320,h:210}
+  );
 });
 
 test("resize supports all eight directions and keeps the opposite edge fixed", () => {
@@ -202,4 +226,19 @@ test("visible parent bounds exclude descendants hidden by inherited group state"
   const visibleBounds = getGroupBoundsMap(groups, components, null, { visibleOnly: true });
   assert.deepEqual(visibleBounds.get("visible-parent"), { x: 10, y: 10, w: 100, h: 50 });
   assert.equal(visibleBounds.has("hidden-child"), false);
+});
+
+
+test("composition bounds include expanded manual frames at every nested level", () => {
+  const groups = [
+    { id:"root", manualBounds:{x:100,y:100,w:180,h:120} },
+    { id:"middle", parentGroupId:"root", manualBounds:{x:70,y:60,w:260,h:190} },
+    { id:"leaf", parentGroupId:"middle", manualBounds:{x:20,y:15,w:340,h:240} }
+  ];
+  const components = [{id:"card",x:120,y:110,w:80,h:50}];
+  assert.deepEqual(
+    getGroupCompositionBounds(groups, components),
+    {x:20,y:15,w:340,h:240},
+    "outer composition placement must include the widest nested manual frame"
+  );
 });

@@ -120,6 +120,35 @@ export function getGroupBoundsMap(groups = [], components = [], hierarchy = null
   return boundsById;
 }
 
+/**
+ * Returns a group's content envelope without including that group's own
+ * manual frame. Direct components and resolved child-group frames participate,
+ * so nested manual frames are never lost when a parent is moved or resized.
+ */
+export function getGroupContentBounds(groupId, groups = [], components = [], hierarchy = null, { visibleOnly = false } = {}) {
+  const tree = hierarchy ?? buildGroupHierarchy(groups, components);
+  const id = String(groupId ?? "");
+  if (!tree.groupById?.has(id)) return null;
+  const componentById = new Map((components ?? []).map(component => [String(component.id), component]));
+  const childBounds = getGroupBoundsMap(groups, components, tree, { visibleOnly });
+  const rectangles = [];
+
+  for (const componentId of tree.directComponents.get(id) ?? []) {
+    const component = componentById.get(String(componentId));
+    const inheritedHidden = tree.componentHiddenByGroup?.get(String(componentId)) === true;
+    if (!component || (visibleOnly && (component.hidden === true || inheritedHidden))) continue;
+    rectangles.push(component.bounds ?? component);
+  }
+
+  for (const childId of tree.children.get(id) ?? []) {
+    if (visibleOnly && tree.effectiveHiddenById?.get(String(childId)) === true) continue;
+    const bounds = childBounds.get(String(childId));
+    if (bounds) rectangles.push(bounds);
+  }
+
+  return unionGroupBounds(rectangles);
+}
+
 /** Resizes one group frame without changing any component geometry. */
 export function resizeGroupBounds(startBounds, direction, deltaX, deltaY, limits, options = {}) {
   const start = normalizeGroupBounds(startBounds, limits);
