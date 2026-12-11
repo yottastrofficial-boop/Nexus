@@ -6,7 +6,7 @@
 - Corrige a ordenação dos filhos para manter componentes diretos antes dos subgrupos, independentemente da ordem do array persistido.
 - Não altera dados persistidos nem executa migrações.
 
-> Build destinada à homologação manual. A CI inicial encontrou documentação de versão desatualizada; a publicação e a sincronização do manifesto dependem da correção e da aprovação dos workflows. A integração definitiva do renderer DOM permanece condicionada aos testes reais no Foundry VTT 14.360.
+> Build destinada à homologação manual. A CI e o pacote oficial são gates de publicação; o manifesto só será sincronizado após a confirmação do asset `nexus.zip`. A integração definitiva do renderer DOM permanece condicionada aos testes reais no Foundry VTT 14.360.
 
 ## 1.0.0.232 — Hotfix de renderização do Canvas
 
