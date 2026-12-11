@@ -61,6 +61,10 @@ assert.deepEqual(duplicateHierarchy.rows.map(row => row.id),
   "duplicate definitions must not create duplicate hierarchy nodes or steal children; components from the discarded duplicate remain loose");
 assert.equal(duplicateHierarchy.componentOwner.has("third"), false,
   "components referenced only by a discarded duplicate group definition must remain available as loose components");
+assert.equal(reparentGroup(duplicateGroups, "child-of-duplicate", "duplicate").reason, "duplicate-group-id",
+  "structural writes must reject ambiguous duplicate group IDs instead of modifying every matching record");
+assert.equal(moveComponentToGroup(duplicateGroups, "first", "child-of-duplicate").reason, "duplicate-group-id",
+  "component ownership writes must reject ambiguous group collections");
 assert.equal(validateGroupParent(duplicateGroups, "child-of-duplicate", "duplicate"), true,
   "parent validation must use the same first-definition rule");
 
