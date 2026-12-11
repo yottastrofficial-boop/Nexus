@@ -3530,6 +3530,20 @@ export class NexusActorSheet extends NexusActorSheetBase {
       nextOrder++;
       for (const component of layout.components) if (touched.has(component.id)) component.stackOrder = nextOrder++;
     }
+    // Keep loose-component order and each group's direct-member order aligned
+    // with the exact visual stack used by renderZ (z first, stackOrder second).
+    const visualOrder = [...layout.components].sort((a, b) =>
+      (Number(a.z) || 0) - (Number(b.z) || 0)
+      || (Number(a.stackOrder) || 0) - (Number(b.stackOrder) || 0)
+    );
+    layout.components = visualOrder;
+    const visualIndex = new Map(visualOrder.map((component, index) => [String(component.id), index]));
+    for (const group of layout.groups) {
+      group.componentIds = [...(group.componentIds ?? [])].sort((a, b) =>
+        (visualIndex.get(String(a)) ?? Number.MAX_SAFE_INTEGER)
+        - (visualIndex.get(String(b)) ?? Number.MAX_SAFE_INTEGER)
+      );
+    }
     this._currentLayout = layout;
     layouts[active] = layout;
     await this._writeLayouts(layouts, active);
