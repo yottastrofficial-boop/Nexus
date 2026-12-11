@@ -3351,17 +3351,14 @@ export class NexusActorSheet extends NexusActorSheetBase {
     // The layer action is one transaction: the selected owning group subtree
     // moves together, and direct-member order follows the resulting visual stack.
     ordered.forEach((component, index) => { component.z = index + 1; });
-    const orderedIds = new Set(ordered.map(component => String(component.id)));
+    const componentById = new Map(ordered.map(component => [String(component.id), component]));
     const nextGroups = (layout.groups ?? []).map(group => {
       const directIds = new Set((group.componentIds ?? []).map(String));
       const componentIds = ordered
         .filter(component => directIds.has(String(component.id)))
         .map(component => String(component.id));
       const descendants = hierarchy.descendants.get(String(group.id)) ?? [];
-      const members = descendants
-        .filter(id => orderedIds.has(String(id)))
-        .map(id => ordered.find(component => String(component.id) === String(id)))
-        .filter(Boolean);
+      const members = descendants.map(id => componentById.get(String(id))).filter(Boolean);
       return {
         ...group,
         componentIds,
