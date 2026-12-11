@@ -1,3 +1,11 @@
+## Em andamento — revisão estrutural dos grupos do Canvas
+
+- Alinhar a construção da hierarquia em memória à regra de normalização persistida: a primeira definição válida de um ID duplicado prevalece.
+- Reforçar testes para impedir que duplicatas criem nós repetidos ou alterem a relação entre pais, filhos e componentes.
+- Manter o renderer estável sem reparentagem de componentes. A experiência anterior de containers DOM aninhados foi revertida na 1.0.0.232 após regressões de cards; uma nova tentativa depende de uma revisão integrada de coordenadas, seleção, gestos, listeners, ordenação e persistência.
+- Próximas etapas: auditar os caminhos de interação e composição; implementar correções pequenas com regressões automatizadas; somente então avaliar uma nova arquitetura de renderização.
+- Homologação manual continua necessária no Foundry VTT 14.360; testes automatizados não substituem essa validação.
+
 ## 1.0.0.232 — Hotfix de renderização dos componentes do Canvas
 
 - Reverte a reparentagem dos componentes em wrappers DOM, que causou cards ausentes/intermitentes.
