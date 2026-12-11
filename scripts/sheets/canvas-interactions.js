@@ -535,6 +535,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     let keyboardMoveDeltaX = 0;
     let keyboardMoveDeltaY = 0;
     let keyboardMoveElements = [];
+    let keyboardMoveAllElements = [];
     let keyboardMoveStarts = [];
     let keyboardMoveLayout = null;
     let keyboardMovePending = false;
@@ -542,7 +543,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if (keyboardMoveHistoryCaptured) return keyboardMoveElements.length > 0;
       // Match pointer gestures: inherited locks and hidden components are not movable.
       // Resolve eligibility before creating an undo entry, so a blocked selection is a no-op.
-      keyboardMoveElements = getMovableCanvasElements(elements(), sheet._selectedIds);
+      keyboardMoveAllElements = elements();
+      keyboardMoveElements = getMovableCanvasElements(keyboardMoveAllElements, sheet._selectedIds);
       if (!keyboardMoveElements.length) return false;
       keyboardMoveStarts = keyboardMoveElements.map(el => ({ el, ...rectOf(el) }));
       sheet._captureHistory();
@@ -587,6 +589,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       keyboardMoveHistoryCaptured = false;
       keyboardMoveTouched = new Set();
       keyboardMoveElements = [];
+      keyboardMoveAllElements = [];
       keyboardMoveStarts = [];
       keyboardMoveLayout = null;
       keyboardMovePending = false;
