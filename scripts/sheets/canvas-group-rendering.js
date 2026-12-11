@@ -2,10 +2,6 @@ import { updateCanvasConnectedCorners, observeCanvasConnectedCorners } from "./c
 import { buildGroupHierarchy } from "../core/group-hierarchy.js";
 import { getCanvasRelativeBounds, getGroupBoundsMap } from "../core/group-geometry.js";
 
-const readDimension = (value, fallback = 0) => {
-  const parsed = Number.parseFloat(value);
-  return Number.isFinite(parsed) ? parsed : fallback;
-};
 const getElementRect = (element, canvas) => getCanvasRelativeBounds(element, canvas);
 
 /**
@@ -23,6 +19,12 @@ export function orderGroupSurfaces(canvas, groups = [], hierarchy, surfaces = ne
     .map(group => ({ id: String(group.id), surface: surfaces.get(String(group.id)) }))
     .filter(entry => entry.surface);
   const desiredSurfaces = entries.map(entry => entry.surface);
+  // Every group surface occupies the same background layer. Hierarchy is
+  // represented by deterministic DOM order, never by component z values:
+  // otherwise a parent with a higher-z direct member can cover its child.
+  for (const surface of desiredSurfaces) {
+    if (surface.style) surface.style.zIndex = "0";
+  }
   const desiredSet = new Set(desiredSurfaces);
   const currentSurfaces = [...(canvas?.children ?? [])]
     .filter(surface => desiredSet.has(surface));
@@ -117,10 +119,9 @@ export function renderCanvasGroups(sheet, root) {
     const selectedGroupIds = sheet._selectedGroupIds ?? new Set();
     surface.classList.toggle("is-selected", String(sheet._selectedGroupId ?? "") === String(group.id) || selectedGroupIds.has(String(group.id)));
     surface.hidden = hierarchy.effectiveHiddenById.get(String(group.id)) === true;
-    const baseZ = members.reduce((min, element) => Math.min(min, readDimension(element.style.zIndex, 1)), Infinity);
     Object.assign(surface.style, {
       left: `${bounds.x}px`, top: `${bounds.y}px`, width: `${bounds.w}px`, height: `${bounds.h}px`,
-      zIndex: String(Math.max(0, baseZ - 1))
+      zIndex: "0"
     });
     const radius = Number(group.borderRadius);
     const safeRadius = Number.isFinite(radius) ? `${Math.min(32, Math.max(0, radius))}px` : "var(--nexus-component-containers-radius,var(--nexus-radius-panel,8px))";
