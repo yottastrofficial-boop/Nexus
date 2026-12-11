@@ -57,8 +57,10 @@ assert.equal(duplicateHierarchy.parentById.get("child-of-duplicate"), "duplicate
 assert.deepEqual(duplicateHierarchy.directComponents.get("duplicate"), ["first"]);
 assert.deepEqual(duplicateHierarchy.directComponents.get("child-of-duplicate"), ["second"]);
 assert.deepEqual(duplicateHierarchy.rows.map(row => row.id),
-  ["duplicate", "first", "child-of-duplicate", "second"],
-  "duplicate definitions must not create duplicate hierarchy nodes or steal children");
+  ["duplicate", "first", "child-of-duplicate", "second", "third"],
+  "duplicate definitions must not create duplicate hierarchy nodes or steal children; components from the discarded duplicate remain loose");
+assert.equal(duplicateHierarchy.componentOwner.has("third"), false,
+  "components referenced only by a discarded duplicate group definition must remain available as loose components");
 assert.equal(validateGroupParent(duplicateGroups, "child-of-duplicate", "duplicate"), true,
   "parent validation must use the same first-definition rule");
 
