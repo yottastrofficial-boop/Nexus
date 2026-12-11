@@ -2,8 +2,24 @@
  * Canonical hierarchy helpers for Canvas groups.
  * Groups own direct componentIds and may contain child groups through parentGroupId.
  */
+const getUniqueGroups = groups => {
+  const unique = [];
+  const seen = new Set();
+  for (const group of Array.isArray(groups) ? groups : []) {
+    if (!group || !group.id) continue;
+    const id = String(group.id);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    unique.push(group);
+  }
+  return unique;
+};
+
 export function buildGroupHierarchy(groups = [], components = []) {
-  const validGroups = Array.isArray(groups) ? groups.filter(group => group && group.id) : [];
+  // Persisted normalization keeps the first occurrence of an ID. The in-memory
+  // hierarchy must follow the same rule or children can attach to a different
+  // duplicate than the one retained by layout persistence.
+  const validGroups = getUniqueGroups(groups);
   const groupById = new Map(validGroups.map(group => [String(group.id), group]));
   const componentIds = new Set((components ?? []).map(component => String(component.id)));
   const parentById = new Map();
@@ -127,7 +143,7 @@ export function getGroupDescendantComponentIds(groupId, hierarchy) {
 export function validateGroupParent(groups = [], groupId, parentGroupId = "") {
   const id = String(groupId ?? ""), parent = String(parentGroupId ?? "");
   if (!id || id === parent) return false;
-  const map = new Map((groups ?? []).map(group => [String(group.id), group]));
+  const map = new Map(getUniqueGroups(groups).map(group => [String(group.id), group]));
   if (parent && !map.has(parent)) return false;
   let cursor = parent, visited = new Set();
   while (cursor) {
