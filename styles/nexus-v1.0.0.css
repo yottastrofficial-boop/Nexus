@@ -10279,7 +10279,7 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   box-sizing: border-box !important;
   border-width: 1px !important;
   border-style: solid !important;
-  border-color: transparent !important;
+  border-color: var(--nexus-component-border, var(--nexus-group-border, var(--nexus-panel-border,#52647b))) !important;
   box-shadow: none !important;
 }
 .nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-member.is-group-related,
