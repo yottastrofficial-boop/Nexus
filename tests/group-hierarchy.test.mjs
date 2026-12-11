@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {
-  buildGroupHierarchy,\n  getUniqueGroupDefinitions,
+  buildGroupHierarchy,
+  getUniqueGroupDefinitions,
   getGroupDescendantComponentIds,
   getGroupTreeSnapshot,
   validateGroupParent
