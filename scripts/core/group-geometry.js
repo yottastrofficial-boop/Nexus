@@ -1,0 +1,122 @@
+import { buildGroupHierarchy } from "./group-hierarchy.js";
+
+const finite = value => Number.isFinite(Number(value)) ? Number(value) : null;
+
+/** Normalizes a Canvas-space frame. Invalid or undersized frames return null. */
+export function normalizeGroupFrame(frame) {
+  if (!frame || typeof frame !== "object") return null;
+  const x = finite(frame.x), y = finite(frame.y), w = finite(frame.w), h = finite(frame.h);
+  if (x === null || y === null || w === null || h === null || w < 20 || h < 20) return null;
+  return { x, y, w, h };
+}
+
+const rectFromComponent = component => normalizeGroupFrame({
+  x: component?.x, y: component?.y, w: component?.w, h: component?.h
+});
+
+const unionFrames = frames => {
+  const valid = frames.filter(Boolean);
+  if (!valid.length) return null;
+  const left = Math.min(...valid.map(frame => frame.x));
+  const top = Math.min(...valid.map(frame => frame.y));
+  const right = Math.max(...valid.map(frame => frame.x + frame.w));
+  const bottom = Math.max(...valid.map(frame => frame.y + frame.h));
+  return { x: left, y: top, w: right - left, h: bottom - top };
+};
+
+/**
+ * Computes frames from the inside out.
+ * Legacy/content groups derive bounds from direct components and child-group frames.
+ * Fixed groups use their explicit frame and do not resize to fit their contents.
+ */
+export function computeGroupFrames(groups = [], components = []) {
+  const safeGroups = Array.isArray(groups) ? groups : [];
+  const safeComponents = Array.isArray(components) ? components : [];
+  const hierarchy = buildGroupHierarchy(safeGroups, safeComponents);
+  const componentById = new Map(safeComponents.map(component => [String(component.id), component]));
+  const frames = new Map();
+  const ordered = [...safeGroups].filter(group => group?.id)
+    .sort((a, b) => (hierarchy.depthById.get(String(b.id)) ?? 0) - (hierarchy.depthById.get(String(a.id)) ?? 0));
+
+  for (const group of ordered) {
+    const id = String(group.id);
+    const explicitFrame = normalizeGroupFrame(group.frame);
+    const legacyFrame = normalizeGroupFrame(group);
+    const fixedFrame = group.geometryMode === "fixed" ? (explicitFrame ?? legacyFrame) : null;
+    if (fixedFrame) {
+      frames.set(id, fixedFrame);
+      continue;
+    }
+
+    const directFrames = (hierarchy.directComponents.get(id) ?? [])
+      .map(componentId => rectFromComponent(componentById.get(componentId)));
+    const childFrames = (hierarchy.children.get(id) ?? []).map(childId => frames.get(childId) ?? null);
+    const contentFrame = unionFrames([...directFrames, ...childFrames]);
+    if (contentFrame) frames.set(id, contentFrame);
+    else if (explicitFrame && group.geometryMode === "fixed") frames.set(id, explicitFrame);
+    else frames.set(id, null);
+  }
+
+  return { frames, hierarchy };
+}
+
+/**
+ * Resizing changes only the group's frame. Child component geometry is untouched.
+ * The caller decides when to persist the returned group collection.
+ */
+export function resizeGroupFrame(groups = [], groupId, frame) {
+  if (!Array.isArray(groups)) return { ok: false, reason: "invalid-groups", groups: [] };
+  const id = String(groupId ?? "");
+  const normalized = normalizeGroupFrame(frame);
+  if (!id || !normalized) return { ok: false, reason: "invalid-frame", groups };
+  if (!groups.some(group => String(group?.id) === id)) return { ok: false, reason: "missing-group", groups };
+  return {
+    ok: true,
+    reason: "",
+    groups: groups.map(group => String(group?.id) === id
+      ? { ...group, geometryMode: "fixed", frame: normalized }
+      : { ...group })
+  };
+}
+
+/**
+ * Translates a group and all nested groups/components by one Canvas-space delta.
+ * It also shifts layoutOrigin so automatic layouts do not snap back on recalculation.
+ */
+export function translateGroupContents(groups = [], components = [], groupId, dx, dy) {
+  if (!Array.isArray(groups) || !Array.isArray(components)) {
+    return { ok: false, reason: "invalid-input", groups, components };
+  }
+  const id = String(groupId ?? ""), deltaX = finite(dx), deltaY = finite(dy);
+  if (!id || deltaX === null || deltaY === null) return { ok: false, reason: "invalid-translation", groups, components };
+  const hierarchy = buildGroupHierarchy(groups, components);
+  if (!hierarchy.groupById.has(id)) return { ok: false, reason: "missing-group", groups, components };
+
+  const groupIds = new Set(), stack = [id];
+  while (stack.length) {
+    const current = stack.pop();
+    if (groupIds.has(current)) continue;
+    groupIds.add(current);
+    for (const childId of hierarchy.children.get(current) ?? []) stack.push(childId);
+  }
+  const componentIds = new Set(hierarchy.descendants.get(id) ?? []);
+  const nextGroups = groups.map(group => {
+    if (!groupIds.has(String(group?.id))) return { ...group };
+    const next = { ...group };
+    const frame = normalizeGroupFrame(group.frame);
+    if (frame) next.frame = { ...frame, x: frame.x + deltaX, y: frame.y + deltaY };
+    else if (group.geometryMode === "fixed") {
+      const legacyFrame = normalizeGroupFrame(group);
+      if (legacyFrame) Object.assign(next, { x: legacyFrame.x + deltaX, y: legacyFrame.y + deltaY });
+    }
+    if (group.layoutOrigin && typeof group.layoutOrigin === "object") {
+      const originX = finite(group.layoutOrigin.x), originY = finite(group.layoutOrigin.y);
+      if (originX !== null && originY !== null) next.layoutOrigin = { ...group.layoutOrigin, x: originX + deltaX, y: originY + deltaY };
+    }
+    return next;
+  });
+  const nextComponents = components.map(component => componentIds.has(String(component?.id))
+    ? { ...component, x: (finite(component.x) ?? 0) + deltaX, y: (finite(component.y) ?? 0) + deltaY }
+    : { ...component });
+  return { ok: true, reason: "", groups: nextGroups, components: nextComponents };
+}
