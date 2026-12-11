@@ -55,7 +55,13 @@ export function buildGroupContainerPlan(groups = [], components = []) {
   return { ok: true, errors: [], roots, groupsById: groupNodes, hierarchy };
 }
 
-const resolveRoot = value => value?.[0] ?? value ?? null;
+/** Resolves an HTMLElement before considering jQuery/array-like wrappers. */
+export function resolveCanvasGroupRoot(value) {
+  if (value?.nodeType === 1) return value;
+  const first = value?.[0];
+  if (first?.nodeType === 1) return first;
+  return value ?? null;
+}
 const setFullCanvasPlane = wrapper => {
   Object.assign(wrapper.style, {
     position: "absolute",
@@ -79,7 +85,7 @@ const setFullCanvasPlane = wrapper => {
  * Actor Sheet; use only in an isolated test harness until Foundry browser tests pass.
  */
 export function renderCanvasGroupContainersPrototype(sheet, rootValue) {
-  const root = resolveRoot(rootValue);
+  const root = resolveCanvasGroupRoot(rootValue);
   const canvas = root?.querySelector?.(".nexus-canvas");
   if (!canvas) return { ok: false, reason: "missing-canvas", rendered: 0 };
 
@@ -212,7 +218,7 @@ export function renderCanvasGroupContainersPrototype(sheet, rootValue) {
 
 /** Restores components to the direct Canvas layer and removes experimental wrappers. */
 export function flattenCanvasGroupContainersPrototype(rootValue) {
-  const root = resolveRoot(rootValue);
+  const root = resolveCanvasGroupRoot(rootValue);
   const canvas = root?.querySelector?.(".nexus-canvas");
   if (!canvas) return false;
   const components = [...canvas.querySelectorAll(".nexus-component")];
@@ -235,7 +241,7 @@ export function flattenCanvasGroupContainersPrototype(rootValue) {
 
 /** Restores the stable flat renderer after an experimental prototype run. */
 export function restoreCanvasGroupContainersPrototype(sheet, rootValue) {
-  const root = resolveRoot(rootValue);
+  const root = resolveCanvasGroupRoot(rootValue);
   if (!flattenCanvasGroupContainersPrototype(root)) return false;
   renderCanvasGroups(sheet, root);
   return true;

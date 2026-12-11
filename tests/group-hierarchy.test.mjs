@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import {
   buildGroupHierarchy,
+  getUniqueGroupDefinitions,
   getGroupDescendantComponentIds,
   getGroupTreeSnapshot,
+  moveComponentToGroup,
+  reparentGroup,
   validateGroupParent
 } from "../scripts/core/group-hierarchy.js";
 
@@ -36,6 +39,36 @@ assert.deepEqual(
     ["c", "component", 0]
   ]
 );
+
+const duplicateGroups = [
+  { id: "duplicate", name: "Primeira definição", componentIds: ["first"] },
+  { id: "child-of-duplicate", name: "Filho", parentGroupId: "duplicate", componentIds: ["second"] },
+  { id: "duplicate", name: "Definição repetida", parentGroupId: "child-of-duplicate", componentIds: ["third"] }
+];
+const uniqueGroupDefinitions = getUniqueGroupDefinitions(duplicateGroups);
+assert.deepEqual(uniqueGroupDefinitions.map(group => group.name),
+  ["Primeira definição", "Filho"],
+  "layout normalization must retain the first valid definition of each group ID");
+const duplicateHierarchy = buildGroupHierarchy(duplicateGroups, [
+  { id: "first" }, { id: "second" }, { id: "third" }
+]);
+assert.equal(duplicateHierarchy.groupById.get("duplicate").name, "Primeira definição");
+assert.deepEqual(duplicateHierarchy.roots, ["duplicate"]);
+assert.equal(duplicateHierarchy.parentById.get("duplicate"), "");
+assert.equal(duplicateHierarchy.parentById.get("child-of-duplicate"), "duplicate");
+assert.deepEqual(duplicateHierarchy.directComponents.get("duplicate"), ["first"]);
+assert.deepEqual(duplicateHierarchy.directComponents.get("child-of-duplicate"), ["second"]);
+assert.deepEqual(duplicateHierarchy.rows.map(row => row.id),
+  ["duplicate", "first", "child-of-duplicate", "second", "third"],
+  "duplicate definitions must not create duplicate hierarchy nodes or steal children; components from the discarded duplicate remain loose");
+assert.equal(duplicateHierarchy.componentOwner.has("third"), false,
+  "components referenced only by a discarded duplicate group definition must remain available as loose components");
+assert.equal(reparentGroup(duplicateGroups, "child-of-duplicate", "duplicate").reason, "duplicate-group-id",
+  "structural writes must reject ambiguous duplicate group IDs instead of modifying every matching record");
+assert.equal(moveComponentToGroup(duplicateGroups, "first", "child-of-duplicate").reason, "duplicate-group-id",
+  "component ownership writes must reject ambiguous group collections");
+assert.equal(validateGroupParent(duplicateGroups, "child-of-duplicate", "duplicate"), true,
+  "parent validation must use the same first-definition rule");
 
 const cyclicGroups = [
   { id: "a", parentGroupId: "b", componentIds: [] },

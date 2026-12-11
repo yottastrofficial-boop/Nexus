@@ -2,8 +2,22 @@
  * Canonical hierarchy helpers for Canvas groups.
  * Groups own direct componentIds and may contain child groups through parentGroupId.
  */
+export const getUniqueGroupDefinitions = groups => {
+  const unique = [];
+  const seen = new Set();
+  for (const group of Array.isArray(groups) ? groups : []) {
+    if (!group || !group.id) continue;
+    const id = String(group.id);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    unique.push(group);
+  }
+  return unique;
+};
+
 export function buildGroupHierarchy(groups = [], components = []) {
-  const validGroups = Array.isArray(groups) ? groups.filter(group => group && group.id) : [];
+  // Match layout normalization: the first valid definition of an ID wins.
+  const validGroups = getUniqueGroupDefinitions(groups);
   const groupById = new Map(validGroups.map(group => [String(group.id), group]));
   const componentIds = new Set((components ?? []).map(component => String(component.id)));
   const parentById = new Map();
@@ -127,7 +141,7 @@ export function getGroupDescendantComponentIds(groupId, hierarchy) {
 export function validateGroupParent(groups = [], groupId, parentGroupId = "") {
   const id = String(groupId ?? ""), parent = String(parentGroupId ?? "");
   if (!id || id === parent) return false;
-  const map = new Map((groups ?? []).map(group => [String(group.id), group]));
+  const map = new Map(getUniqueGroupDefinitions(groups).map(group => [String(group.id), group]));
   if (!map.has(id) || (parent && !map.has(parent))) return false;
   let cursor = parent, visited = new Set();
   while (cursor) {
@@ -275,9 +289,13 @@ export function validateGroupHierarchy(groups = [], components = []) {
 
 const invalidHierarchyResult = (reason, groups) => ({ ok: false, reason, groups: Array.isArray(groups) ? groups : [] });
 
+const hasDuplicateGroupIds = groups =>
+  getUniqueGroupDefinitions(groups).length < groups.filter(group => group && group.id).length;
+
 /** Returns a copied group collection with one safe parent change applied. */
 export function reparentGroup(groups = [], groupId, parentGroupId = "") {
   if (!Array.isArray(groups)) return invalidHierarchyResult("invalid-groups", groups);
+  if (hasDuplicateGroupIds(groups)) return invalidHierarchyResult("duplicate-group-id", groups);
   const id = String(groupId ?? ""), parentId = String(parentGroupId ?? "");
   if (!validateGroupParent(groups, id, parentId)) return invalidHierarchyResult("invalid-parent", groups);
   return {
@@ -290,6 +308,7 @@ export function reparentGroup(groups = [], groupId, parentGroupId = "") {
 /** Returns a copied group collection with a component assigned to exactly one direct owner. */
 export function moveComponentToGroup(groups = [], componentId, targetGroupId = "") {
   if (!Array.isArray(groups)) return invalidHierarchyResult("invalid-groups", groups);
+  if (hasDuplicateGroupIds(groups)) return invalidHierarchyResult("duplicate-group-id", groups);
   const id = String(componentId ?? ""), targetId = String(targetGroupId ?? "");
   if (!id) return invalidHierarchyResult("invalid-component", groups);
   if (targetId && !groups.some(group => String(group?.id) === targetId)) return invalidHierarchyResult("missing-target", groups);
