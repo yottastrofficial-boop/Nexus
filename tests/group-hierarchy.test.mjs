@@ -4,6 +4,7 @@ import {
   getUniqueGroupDefinitions,
   getGroupDescendantComponentIds,
   getGroupTreeSnapshot,
+  getGroupsForUngroup,
   moveComponentToGroup,
   reparentGroup,
   validateGroupParent
@@ -93,6 +94,35 @@ assert.equal(
 );
 assert.equal(validateGroupParent(cyclicGroups, "b", "missing"), false);
 assert.equal(validateGroupParent(cyclicGroups, "b", "b"), false);
+
+const nestedUngroupGroups = [
+  { id: "parent", componentIds: ["outer-component"] },
+  { id: "child", parentGroupId: "parent", componentIds: ["inner-component"] },
+  { id: "grandchild", parentGroupId: "child", componentIds: ["deep-component"] }
+];
+const nestedUngroupHierarchy = buildGroupHierarchy(nestedUngroupGroups, [
+  { id: "outer-component" }, { id: "inner-component" }, { id: "deep-component" }
+]);
+assert.deepEqual(
+  getGroupsForUngroup(nestedUngroupGroups, ["outer-component", "inner-component", "deep-component"], "parent", nestedUngroupHierarchy).map(group => group.id),
+  ["parent"],
+  "explicitly ungrouping a parent must preserve its nested groups"
+);
+assert.deepEqual(
+  getGroupsForUngroup(nestedUngroupGroups, ["outer-component", "inner-component", "deep-component"], "child", nestedUngroupHierarchy).map(group => group.id),
+  ["child"],
+  "explicitly ungrouping a child must not remove its parent or grandchild"
+);
+assert.deepEqual(
+  getGroupsForUngroup(nestedUngroupGroups, ["outer-component", "inner-component", "deep-component"], "", nestedUngroupHierarchy).map(group => group.id),
+  ["parent", "child", "grandchild"],
+  "component-only selection keeps the existing behavior for fully selected nested compositions"
+);
+assert.deepEqual(
+  getGroupsForUngroup(nestedUngroupGroups, [], "missing", nestedUngroupHierarchy),
+  [],
+  "a stale explicit group selection must not fall back to flattening descendants"
+);
 
 const snapshotGroups = [
   { id: "snapshot-root", name: "Composição", parentGroupId: "", componentIds: ["snapshot-component"], kind: "container", customMetadata: { keep: true } },
