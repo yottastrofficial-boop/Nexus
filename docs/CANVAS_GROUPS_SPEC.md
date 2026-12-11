@@ -64,6 +64,10 @@ Qualquer nova tentativa de containers DOM deve ser desenvolvida isoladamente, co
 10. **Persistência segura:** alterações são salvas por operações explícitas, com histórico e sem gravações por frame.
 11. **Desempenho:** seleção e movimento não devem reconstruir a ficha inteira desnecessariamente.
 
+### 3.1 Consistência de bloqueio entre dispositivos de entrada
+
+O estado efetivo de bloqueio e ocultação de um componente é calculado a partir do próprio componente e de todos os seus grupos ancestrais. O mesmo estado deve ser respeitado por gestos de ponteiro e atalhos de teclado. Em seleções múltiplas, os elementos bloqueados/ocultos permanecem selecionados se já estavam selecionados, mas não entram no conjunto movimentado. Se nenhum elemento for elegível, a operação é um no-op e não deve capturar histórico.
+
 ## 4. Modelo conceitual
 
 Manter dois eixos independentes:
@@ -380,8 +384,3 @@ Esses recursos podem ser avaliados depois que o modelo básico estiver estável.
 ## 14. Critério de sucesso
 
 O editor deve permitir ao usuário começar com uma composição livre e evoluir para pilhas, grades e seções sem perder componentes, dados, identidade ou controle. Personalização não pode significar imprevisibilidade: cada opção deve ter efeito claro, reversível, persistente e coerente com o modo escolhido.
-
-
-## 11. Consistência de bloqueio entre dispositivos de entrada
-
-O estado efetivo de bloqueio e ocultação de um componente é calculado a partir do próprio componente e de todos os seus grupos ancestrais. O mesmo estado deve ser respeitado por gestos de ponteiro e atalhos de teclado. Em seleções múltiplas, os elementos bloqueados/ocultos permanecem selecionados se já estavam selecionados, mas não entram no conjunto movimentado. Se nenhum elemento for elegível, a operação é um no-op e não deve capturar histórico.
