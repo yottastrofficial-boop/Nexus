@@ -119,6 +119,11 @@ assert.deepEqual(
   "component-only selection keeps the existing behavior for fully selected nested compositions"
 );
 assert.deepEqual(
+  getGroupsForUngroup(nestedUngroupGroups, ["outer-component", "inner-component", "deep-component"]).map(group => group.id),
+  ["parent", "child", "grandchild"],
+  "the helper must derive a usable hierarchy when called without a prebuilt tree"
+);
+assert.deepEqual(
   getGroupsForUngroup(nestedUngroupGroups, [], "missing", nestedUngroupHierarchy),
   [],
   "a stale explicit group selection must not fall back to flattening descendants"
