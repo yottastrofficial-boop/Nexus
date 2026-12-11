@@ -290,8 +290,13 @@ export function validateGroupHierarchy(groups = [], components = []) {
 const invalidHierarchyResult = (reason, groups) => ({ ok: false, reason, groups: Array.isArray(groups) ? groups : [] });
 
 /** Returns a copied group collection with one safe parent change applied. */
+const hasDuplicateGroupIds = groups =>
+  getUniqueGroupDefinitions(groups).length < groups.filter(group => group && group.id).length;
+
+/** Returns a copied group collection with one safe parent change applied. */
 export function reparentGroup(groups = [], groupId, parentGroupId = "") {
   if (!Array.isArray(groups)) return invalidHierarchyResult("invalid-groups", groups);
+  if (hasDuplicateGroupIds(groups)) return invalidHierarchyResult("duplicate-group-id", groups);
   const id = String(groupId ?? ""), parentId = String(parentGroupId ?? "");
   if (!validateGroupParent(groups, id, parentId)) return invalidHierarchyResult("invalid-parent", groups);
   return {
@@ -304,6 +309,7 @@ export function reparentGroup(groups = [], groupId, parentGroupId = "") {
 /** Returns a copied group collection with a component assigned to exactly one direct owner. */
 export function moveComponentToGroup(groups = [], componentId, targetGroupId = "") {
   if (!Array.isArray(groups)) return invalidHierarchyResult("invalid-groups", groups);
+  if (hasDuplicateGroupIds(groups)) return invalidHierarchyResult("duplicate-group-id", groups);
   const id = String(componentId ?? ""), targetId = String(targetGroupId ?? "");
   if (!id) return invalidHierarchyResult("invalid-component", groups);
   if (targetId && !groups.some(group => String(group?.id) === targetId)) return invalidHierarchyResult("missing-target", groups);
