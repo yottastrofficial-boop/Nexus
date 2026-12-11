@@ -57,3 +57,11 @@ assert.ok(componentReorderBranch.indexOf("if (!reassigned.ok) return;") < compon
 const setParentMethod = sheetSource.slice(sheetSource.indexOf("async _setLayerParent"), sheetSource.indexOf("async _saveCanvas"));
 assert.ok(setParentMethod.indexOf("if (!result.ok) return false;") < setParentMethod.indexOf("this._captureHistory()"),
   "failed batch layer moves must not add an undo entry");
+
+const batchSheetSource = sheetSource.slice(sheetSource.indexOf("async _setLayerParent"), sheetSource.indexOf("async _saveCanvas"));
+assert.match(batchSheetSource, /reparentGroups\(nextGroups, requestedGroupIds, destinationId\)/,
+  "batch layer moves must use the atomic hierarchy helper");
+assert.match(batchSheetSource, /carriedComponentIds/,
+  "selected components inside moved groups must remain attached to their selected ancestor");
+assert.ok(batchSheetSource.indexOf("if (!groupChanged && !componentChanged) return false;") < batchSheetSource.indexOf("this._captureHistory()"),
+  "no-op batch moves must not create undo entries");

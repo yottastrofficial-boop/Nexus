@@ -309,6 +309,45 @@ const invalidHierarchyResult = (reason, groups) => ({ ok: false, reason, groups:
 const hasDuplicateGroupIds = groups =>
   getUniqueGroupDefinitions(groups).length < groups.filter(group => group && group.id).length;
 
+/**
+ * Reparents a selection of groups as one structural operation.
+ * Selected descendants stay attached to selected ancestors; only the highest
+ * selected nodes receive the new parent. The input collection is never mutated.
+ */
+export function reparentGroups(groups = [], groupIds = [], parentGroupId = "") {
+  if (!Array.isArray(groups)) return { ...invalidHierarchyResult("invalid-groups", groups), movedGroupIds: [], changed: false };
+  if (hasDuplicateGroupIds(groups)) return { ...invalidHierarchyResult("duplicate-group-id", groups), movedGroupIds: [], changed: false };
+  const requestedIds = [...new Set(Array.from(groupIds ?? []).map(id => String(id ?? "")).filter(Boolean))];
+  if (!requestedIds.length) return { ...invalidHierarchyResult("invalid-group", groups), movedGroupIds: [], changed: false };
+
+  const hierarchy = buildGroupHierarchy(groups, []);
+  if (requestedIds.some(id => !hierarchy.groupById.has(id))) {
+    return { ...invalidHierarchyResult("missing-group", groups), movedGroupIds: [], changed: false };
+  }
+  const selected = new Set(requestedIds);
+  const roots = requestedIds.filter(id => {
+    let parentId = hierarchy.parentById.get(id) ?? "";
+    const visited = new Set();
+    while (parentId && !visited.has(parentId)) {
+      if (selected.has(parentId)) return false;
+      visited.add(parentId);
+      parentId = hierarchy.parentById.get(parentId) ?? "";
+    }
+    return true;
+  });
+  const destinationId = String(parentGroupId ?? "");
+  if (roots.some(id => !validateGroupParent(groups, id, destinationId))) {
+    return { ...invalidHierarchyResult("invalid-parent", groups), movedGroupIds: [], changed: false };
+  }
+
+  const changed = roots.some(id => String(hierarchy.groupById.get(id)?.parentGroupId ?? "") !== destinationId);
+  const rootSet = new Set(roots);
+  const nextGroups = groups.map(group => rootSet.has(String(group?.id))
+    ? { ...group, parentGroupId: destinationId }
+    : { ...group });
+  return { ok: true, reason: "", groups: nextGroups, movedGroupIds: roots, changed };
+}
+
 /** Returns a copied group collection with one safe parent change applied. */
 export function reparentGroup(groups = [], groupId, parentGroupId = "") {
   if (!Array.isArray(groups)) return invalidHierarchyResult("invalid-groups", groups);
