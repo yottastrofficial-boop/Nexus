@@ -28,6 +28,7 @@ import { slugifyActorAlias, isSafeActorAliasKey, normalizeActorAliasDefinition, 
 import { isMediaSource, isImageSource, isVideoSource, isAudioSource, isUsableTokenSource, getMediaKind, DEFAULT_FOUNDRY_TOKEN_IMAGE } from "../scripts/sheets/actor-sheet-media.js";
 import { applyGroupLayouts, normalizeGroupPresentation } from "../scripts/core/group-composition.js";
 import { normalizeGroupFrame, computeGroupFrames, resizeGroupFrame, translateGroupContents } from "../scripts/core/group-geometry.js";
+import { buildGroupContainerPlan } from "../scripts/sheets/canvas-group-container-prototype.js";
 
 // Attribute initialization must preserve legacy nested storage and metadata.
 {
@@ -52,6 +53,52 @@ import { normalizeGroupFrame, computeGroupFrames, resizeGroupFrame, translateGro
   );
 }
 
+{
+  const geometry = computeGroupFrames([
+    { id: "visible-parent", componentIds: ["visible", "hidden"] },
+    { id: "hidden-child", parentGroupId: "visible-parent", componentIds: [], geometryMode: "fixed", hidden: true, frame: { x: 200, y: 200, w: 100, h: 100 } }
+  ], [
+    { id: "visible", x: 10, y: 20, w: 40, h: 30 },
+    { id: "hidden", x: 500, y: 500, w: 60, h: 60, hidden: true }
+  ]);
+  assert.deepEqual(geometry.frames.get("visible-parent"), { x: 10, y: 20, w: 40, h: 30 },
+    "Membros e subgrupos ocultos não devem ampliar o quadro derivado visível do pai");
+  assert.deepEqual(geometry.frames.get("hidden-child"), { x: 200, y: 200, w: 100, h: 100 },
+    "Ocultar um grupo não deve apagar sua geometria persistida");
+}
+// Phase 3: DOM container topology plan (the prototype renderer remains opt-in).
+{
+  const groups = [
+    { id: "root", parentGroupId: "", componentIds: ["a"] },
+    { id: "empty", parentGroupId: "root", componentIds: [] },
+    { id: "nested", parentGroupId: "root", componentIds: ["b"] }
+  ];
+  const components = [{ id: "a" }, { id: "b" }, { id: "outside" }];
+  const plan = buildGroupContainerPlan(groups, components);
+  assert.equal(plan.ok, true);
+  assert.equal(plan.roots.length, 2, "O plano deve conter o grupo raiz e o componente sem proprietário");
+  const rootNode = plan.roots.find(node => node.kind === "group");
+  assert.equal(rootNode.id, "root");
+  assert.deepEqual(rootNode.children.map(node => node.id), ["a", "empty", "nested"],
+    "Componentes diretos e subgrupos devem ser filhos do container correto");
+  assert.equal(rootNode.children.find(node => node.id === "empty").kind, "group",
+    "Grupos vazios devem continuar representados como containers");
+  assert.equal(plan.roots.find(node => node.id === "outside").kind, "component");
+
+  const childFirst = buildGroupContainerPlan([
+    { id: "child", parentGroupId: "root", componentIds: ["b"] },
+    { id: "root", parentGroupId: "", componentIds: ["a"] }
+  ], [{ id: "a" }, { id: "b" }]);
+  assert.equal(childFirst.ok, true);
+  assert.deepEqual(childFirst.roots[0].children.map(node => node.id), ["a", "child"],
+    "A ordem da hierarquia não deve depender da ordem dos grupos no array persistido");
+
+  const invalid = buildGroupContainerPlan([
+    { id: "one", componentIds: ["shared"] },
+    { id: "two", componentIds: ["shared"] }
+  ], [{ id: "shared" }]);
+  assert.equal(invalid.ok, false, "A montagem DOM deve recusar propriedade duplicada em vez de esconder um dos membros");
+}
 // Phase 2: independent group frames and deterministic nested geometry.
 {
   const groups = [
@@ -524,6 +571,15 @@ const libraryStore = await read("scripts/core/library-store.js");
 const universalLibraryTemplate = await read("templates/library/library.hbs");
 const actorSheetRendering = await read("scripts/sheets/actor-sheet-rendering.js");
 const sheetCode = [sheet, sheetListeners, canvasInteractions, canvasPlayInteractions, libraryApplication, libraryCatalogExplorer, actorSheetRendering, propertyPickerView, panelWindow, themeModule].join("\n");
+{
+  const prototype = await readFile(new URL("../scripts/sheets/canvas-group-container-prototype.js", import.meta.url), "utf8");
+  assert.match(prototype, /nexus-group-dom-layer/, "O protótipo deve usar uma classe própria, sem reutilizar seletores legados");
+  assert.match(prototype, /zIndex:\s*"auto"/, "Wrappers não devem criar stacking contexts próprios");
+  assert.match(prototype, /pointerEvents:\s*"none"/, "O plano do wrapper não deve bloquear eventos dos componentes");
+  assert.match(prototype, /flattenCanvasGroupContainersPrototype/, "O protótipo deve oferecer restauração para o Canvas plano");
+  assert.doesNotMatch(sheetCode, /renderCanvasGroupContainersPrototype/,
+    "O renderer experimental não pode ser conectado à ficha de produção nesta fase");
+}
 assert.match(sheetCode, /validateGroupHierarchy\(layout\.groups, layout\.components\)/,
   "A normalização deve registrar diagnósticos da hierarquia antes de aplicar compatibilidade legada");
 assert.doesNotMatch(sheetCode, /layout\.groups\s*=\s*layout\.groups\.filter\(group\s*=>\s*\(hierarchy\.descendants/,
