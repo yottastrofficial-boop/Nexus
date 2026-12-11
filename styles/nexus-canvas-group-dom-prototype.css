@@ -1,0 +1,22 @@
+/* Experimental only. This file is intentionally excluded from system.json and manifest.json. */
+.nexus-group-dom-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  z-index: auto;
+  transform: none;
+  filter: none;
+  contain: none;
+  isolation: auto;
+  opacity: 1;
+}
+.nexus-group-dom-layer > .nexus-component,
+.nexus-group-dom-layer > .nexus-group-surface {
+  pointer-events: auto;
+}
+.nexus-group-dom-layer > .nexus-group-dom-layer {
+  pointer-events: none;
+}
