@@ -12,8 +12,8 @@
 - Consolida integridade de IDs e relações pai-filho, operações transacionais de reparentamento e preservação de subgrupos.
 - Alinha ordem estrutural, sequência de membros e empilhamento visual sem alterar o renderer plano de produção.
 - Preserva reordenações nos snapshots e serializa Undo/Redo diante de gravações pendentes.
-- **Validação automatizada:** execução de publicação em andamento; não considerar a versão publicada até a confirmação do pacote e do manifesto.
-- **Homologação:** testar no Foundry VTT 14.360 persistência, reordenação, operações de camada em grupos aninhados e Undo/Redo.
+- **Validação automatizada:** workflows aprovados; pacote Foundry construído, release v1.0.0.234 publicada e asset `nexus.zip` confirmado; manifesto sincronizado.
+- **Homologação:** pendente no Foundry VTT 14.360. Testar persistência, reordenação, operações de camada em grupos aninhados e Undo/Redo.
 
 ## 1.0.0.233 — Protótipo isolado de containers DOM para homologação
 
