@@ -3336,8 +3336,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const insertAt = placement === "after" ? Math.max(...targetIndexes)+1 : placement === "inside" ? Math.max(...targetIndexes)+1 : Math.min(...targetIndexes);
       rest.splice(insertAt,0,...moving); rest.forEach((component,index)=>{ component.z=index; }); layout.components = rest;
     }
-    let nextHierarchy = buildGroupHierarchy(layout.groups, layout.components);
-    nextHierarchy = buildGroupHierarchy(layout.groups, layout.components);
+    const nextHierarchy = buildGroupHierarchy(layout.groups, layout.components);
     for (const group of layout.groups) {
       const members = (nextHierarchy.descendants.get(String(group.id)) ?? []).map(id=>layout.components.find(component=>component.id===id)).filter(Boolean);
       if (members.length) group.z = Math.min(...members.map(component=>Number(component.z)||0));
@@ -3377,7 +3376,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
       nextGroups = result.groups;
     }
     layout.groups = nextGroups;
-    const next = buildGroupHierarchy(layout.groups, layout.components);
     await this._writeLayouts(layouts, active);
     this._currentLayout = layout;
     this._selectedGroupId = movingGroups.length === 1 ? movingGroups[0].id : null;
