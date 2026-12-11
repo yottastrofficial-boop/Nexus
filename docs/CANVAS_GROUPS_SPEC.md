@@ -195,6 +195,7 @@ O Inspector deve ser contextual e mostrar apenas opções relevantes.
 - Lista hierárquica de membros.
 - Reordenar, selecionar, remover do grupo e adicionar seleção.
 - A remoção do grupo não exclui o componente.
+- Ao desagrupar um grupo explicitamente selecionado, remover somente esse grupo e promover seus subgrupos ao nível do antigo pai, preservando a hierarquia interna.
 - Ações de duplicar, desagrupar e salvar na biblioteca.
 
 ### Avançado
