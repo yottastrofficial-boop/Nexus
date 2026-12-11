@@ -274,6 +274,31 @@ A revisão posterior à restauração do fluxo 1.0.0.185 identificou problemas d
 - Destinos inexistentes, ciclos, IDs duplicados ou seleções inválidas recusam a operação sem mutação parcial e sem entrada de histórico.
 - Uma operação sem mudança efetiva não grava o layout nem cria entrada de histórico.
 
+## 8.2 Ordenação, persistência e histórico
+
+A versão atual mantém separados a ordem estrutural da árvore e o empilhamento visual do Canvas. Essa distinção evita tratar a posição de um grupo na hierarquia como se fosse, automaticamente, o seu nível visual.
+
+- A ordem dos grupos irmãos é determinada pela ordem de suas definições na coleção persistida `groups`.
+- A ordem dos componentes diretamente pertencentes a um grupo é determinada por `componentIds`.
+- Componentes soltos mantêm sua sequência na coleção `components`.
+- O empilhamento visual dos componentes usa `z` como nível principal e `stackOrder` como desempate.
+- O valor `z` de um grupo é derivado do menor `z` entre todos os componentes descendentes; não representa uma camada independente.
+- Uma ação de camada sobre um componente agrupado expande a operação para a subárvore do seu grupo proprietário mais próximo. Componentes soltos continuam sendo operações individuais.
+
+A mesclagem de snapshots deve preservar uma reordenação explícita de `components` ou `groups`, sem descartar edições concorrentes em propriedades de registros identificados. Se o snapshot desejado não alterou a ordem, a ordem mais recente continua prevalecendo. Registros adicionados apenas pelo outro snapshot devem permanecer presentes.
+
+O modelo atual não exige um novo campo persistido de ordenação. Um campo adicional só deve ser considerado se uma necessidade futura exigir intercalar, na mesma sequência, componentes e subgrupos como irmãos diretos — algo que as coleções separadas atuais não representam.
+
+### Histórico
+
+Uma operação estrutural ou visual deve produzir uma única transação de histórico. O snapshot inclui todas as coleções de layouts e o identificador do layout ativo, de modo que relações pai-filho, propriedade direta, ordem, `z` e `stackOrder` sejam restaurados em conjunto.
+
+Gravações enfileiradas precisam fornecer o estado lógico mais recente ao histórico. Undo/redo deve ser serializado e só consumir a entrada da pilha depois que a restauração for persistida com sucesso.
+
+### Compatibilidade legada
+
+A leitura continua aceitando os formatos antigos já reconhecidos por `_readLayouts()`: layout único, lista de layouts, coleção indexada e coleções antigas de componentes, cartões, elementos ou grupos. A normalização ocorre em cópia, preserva propriedades desconhecidas e não exige migração destrutiva nem novos campos de ordenação.
+
 ## 9. Desempenho e interação
 
 - Movimento contínuo atualizado por `requestAnimationFrame`.
