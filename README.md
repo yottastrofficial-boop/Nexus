@@ -1,10 +1,10 @@
 # NEXUS RPG
 
-Versão 1.0.0.232 — restaura o renderer estável do Canvas após a regressão experimental de containers DOM da 1.0.0.231.
+Versão 1.0.0.233 — build de homologação do protótipo isolado de containers DOM.
 
-A versão 1.0.0.232 é a versão estável publicada. Ela reverte a tentativa de reparentar componentes em wrappers DOM; os componentes permanecem filhos diretos do Canvas e as superfícies de grupo são renderizadas separadamente. O manifesto canônico acompanha a versão publicada e é sincronizado pelo workflow oficial após a confirmação do pacote.
+A versão 1.0.0.232 continua sendo a versão estável publicada. A main agora contém a 1.0.0.233 para teste no Foundry: ela inclui o protótipo reversível de containers DOM, mas não o conecta à ficha de produção. O renderer estável continua ativo, mantendo componentes como filhos diretos do Canvas e superfícies de grupo separadas. A publicação estável e a sincronização do manifesto dependem da aprovação dos workflows e da confirmação do pacote.
 
-**Versão do pacote:** 1.0.0.232. A hierarquia dos grupos permanece lógica, baseada em `parentGroupId` e `componentIds`; o renderer não reparenta componentes e desenha superfícies independentes para os grupos. Containers DOM aninhados, coordenadas locais e clipping permanecem como trabalho futuro.
+**Versão do pacote candidato:** 1.0.0.233. O protótipo pode ser exercitado em ambiente de teste; não representa substituição do renderer de produção nem homologação funcional. A versão estável continua sendo a 1.0.0.232 até a publicação do pacote candidato.
 
 A suíte automatizada e a geração do pacote 1.0.0.231 são gates obrigatórios do workflow oficial. A homologação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente.
 
@@ -48,7 +48,7 @@ A existência de infraestrutura não significa que todos os editores, executores
 | Requisito | Versão |
 |---|---|
 | Foundry Virtual Tabletop | V14 |
-| Versão do pacote | 1.0.0.231 |
+| Versão do pacote | 1.0.0.233 (candidata; manifesto estável .232) |
 | Idioma incluído | Português (Brasil) |
 
 A compatibilidade declarada em `system.json` é Foundry VTT 14, build 360. A base publicada 1.0.0.123 inclui a estrutura hierárquica da Biblioteca, menus contextuais, criação universal de recursos e previews padronizados. A candidata 1.0.0.125 acrescenta contratos de serviços e módulos. A validação visual e funcional no cliente Foundry VTT 14 build 360 continua pendente. Não presuma compatibilidade com versões anteriores ou posteriores sem validação específica.
@@ -145,7 +145,7 @@ Os pacotes são JSON versionado e preservam configurações e referências inter
 
 ## Estado e validação
 
-A versão publicada mais recente é **1.0.0.222**; o pacote `nexus.zip` e o manifesto estável foram sincronizados pelo workflow oficial após a confirmação do asset. A validação visual e funcional no Foundry VTT 14 build 360 continua pendente. A última versão funcionalmente confirmada continua sendo a 1.0.0.70.
+A versão estável publicada mais recente é **1.0.0.232**. A versão **1.0.0.233** está em preparação para homologação do protótipo isolado; o manifesto permanece em .232 até a aprovação da CI e a publicação do pacote. A validação visual e funcional no Foundry VTT 14 build 360 continua pendente. A última versão funcionalmente confirmada continua sendo a 1.0.0.70.
 
 O último checkpoint funcional confirmado no Foundry permanece **1.0.0.70**, conforme a [política de estabilidade](docs/RELEASE_STABILITY_POLICY.md). Isso não significa que as versões posteriores estejam necessariamente defeituosas; significa que ainda falta evidência documentada para promovê-las a checkpoint funcional.
 
