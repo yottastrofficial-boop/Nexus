@@ -3350,7 +3350,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
     // The layer action is one transaction: the selected owning group subtree
     // moves together, and direct-member order follows the resulting visual stack.
-    ordered.forEach((component, index) => { component.z = index + 1; });
+    ordered.forEach((component, index) => {
+      component.z = index + 1;
+      component.stackOrder = index;
+    });
     const componentById = new Map(ordered.map(component => [String(component.id), component]));
     const nextGroups = (layout.groups ?? []).map(group => {
       const directIds = new Set((group.componentIds ?? []).map(String));
@@ -3533,6 +3536,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
       (Number(a.z) || 0) - (Number(b.z) || 0)
       || (Number(a.stackOrder) || 0) - (Number(b.stackOrder) || 0)
     );
+    // Keep the tie-breaker bounded; repeated moves must not eventually cross
+    // the 100000-wide z bands used by renderZ.
+    visualOrder.forEach((component, index) => { component.stackOrder = index; });
     layout.components = visualOrder;
     const visualIndex = new Map(visualOrder.map((component, index) => [String(component.id), index]));
     for (const group of layout.groups) {
