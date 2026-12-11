@@ -59,8 +59,8 @@ export function renderCanvasGroups(sheet, root) {
   const plan = getGroupContainerPlan(hierarchy);
   const groupContainersById = new Map();
   const groupSurfacesById = new Map();
-  const maxDepth = groups.reduce((max, group) =>
-    Math.max(max, hierarchy.depthById.get(String(group.id)) ?? 0), 0);
+  const depthOf = id => hierarchy.depthById.get(String(id)) ?? 0;
+  const maxDepth = groups.reduce((max, group) => Math.max(max, depthOf(group.id)), 0);
 
   for (const entry of plan) {
     const id = entry.id;
@@ -95,7 +95,7 @@ export function renderCanvasGroups(sheet, root) {
       if (group.hidden) surface.classList.add("is-layer-hidden");
       if (group.locked) surface.classList.add("is-locked");
       if (sheet._mode !== "edit") surface.classList.add("is-static");
-      if (entry.depth > 0) surface.classList.add("is-nested");
+      if (depthOf(group.id) > 0) surface.classList.add("is-nested");
       surface.dataset.groupId = id;
       surface.dataset.groupDepth = String(entry.depth);
       surface.style.setProperty("--nexus-group-outline-offset", `${(maxDepth - entry.depth) * 2}px`);
