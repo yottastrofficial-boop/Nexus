@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { orderGroupSurfaces } from "../scripts/sheets/canvas-group-rendering.js";
 
 test("reused group surfaces are painted ancestor-first regardless of previous DOM order", () => {
-  const parent = { id:"parent", parentElement:null };
-  const child = { id:"child", parentElement:null };
-  const sibling = { id:"sibling", parentElement:null };
+  const parent = { id:"parent", parentElement:null, style:{zIndex:""} };
+  const child = { id:"child", parentElement:null, style:{zIndex:""} };
+  const sibling = { id:"sibling", parentElement:null, style:{zIndex:""} };
   const children = [child, sibling, parent];
   const canvas = {
     append(element) {
@@ -23,6 +23,11 @@ test("reused group surfaces are painted ancestor-first regardless of previous DO
 
   assert.deepEqual(ordered, ["sibling","parent","child"]);
   assert.deepEqual(children, [sibling,parent,child]);
+  assert.deepEqual(
+    [parent.style.zIndex, sibling.style.zIndex, child.style.zIndex],
+    ["0", "0", "0"],
+    "group hierarchy must be ordered in the DOM, with every group surface kept in the same background stacking layer"
+  );
 });
 
 test("surface ordering remains safe when a hierarchy entry has no rendered surface", () => {
