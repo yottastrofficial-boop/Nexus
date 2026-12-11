@@ -215,9 +215,6 @@ export function flattenCanvasGroupContainersPrototype(rootValue) {
     delete component.dataset.groupId;
   }
   canvas.querySelectorAll(".nexus-group-dom-layer").forEach(wrapper => wrapper.remove());
-  const guides = canvas.querySelector(".nexus-guides");
-  const marquee = canvas.querySelector(".nexus-marquee");
-  let reference = marquee?.nextSibling ?? guides?.nextSibling ?? null;
-  for (const component of ordered) canvas.insertBefore(component, reference);
+  for (const component of ordered) canvas.append(component);
   return true;
 }
