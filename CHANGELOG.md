@@ -1,3 +1,13 @@
+## 1.0.0.232 — Hotfix de renderização do Canvas
+
+- Reverte a reparentagem dos componentes para containers DOM aninhados, que causou desaparecimento/intermitência dos cards na ficha.
+- Restaura o contrato anterior: componentes permanecem filhos diretos do Canvas e as superfícies dos grupos são renderizadas separadamente.
+- Remove a folha de estilos experimental dos containers do manifesto do sistema.
+- Acrescenta regressão automatizada para impedir que o renderer de grupos mova componentes na árvore DOM.
+- Mantém os dados e layouts persistidos intactos; nenhuma migração é executada.
+
+> Esta versão prioriza recuperar a ficha funcional. Containers DOM reais continuam sendo uma evolução futura e exigem uma arquitetura de coordenadas, camadas e interação testada antes de voltar ao renderer principal.
+
 ## 1.0.0.231 — Containers hierárquicos para grupos do Canvas
 
 - Materializa a hierarquia persistida em containers DOM aninhados: cada grupo abriga seus componentes diretos e os subgrupos correspondentes.
