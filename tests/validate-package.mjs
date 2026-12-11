@@ -1249,7 +1249,9 @@ assert.match(sheetCode, /layoutPendingSnapshots\.set\(queueKey, pendingSnapshot\
   "A fila de persistência deve publicar o snapshot lógico pendente");
 assert.match(sheetCode, /pendingSnapshot\.layouts = clone\(normalized\)/,
   "O snapshot pendente deve ser atualizado com o estado efetivamente mesclado");
-const saveCanvasMethod = sheetCode.slice(sheetCode.indexOf("async _saveCanvas("), sheetCode.indexOf("_setSelection("));
+const saveCanvasStart = sheetCode.indexOf("async _saveCanvas(");
+const saveCanvasEnd = sheetCode.indexOf("  _setSelection(", saveCanvasStart);
+const saveCanvasMethod = sheetCode.slice(saveCanvasStart, saveCanvasEnd);
 assert.match(saveCanvasMethod, /const visualOrder = \[\.\.\.layout\.components\]\.sort/,
   "O salvamento do Canvas deve persistir a ordem visual dos componentes soltos");
 assert.match(saveCanvasMethod, /group\.componentIds = \[\.\.\.\(group\.componentIds \?\? \[\]\)\]\.sort/,
