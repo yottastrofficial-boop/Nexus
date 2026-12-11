@@ -359,3 +359,8 @@ A ficha delega seleção, grupo, alvo do Inspector e painel ativo a `sheet-inter
 - Componentes pessoais salvos são inseridos no Canvas com posição convertida para coordenadas internas e snap opcional.
 - A janela da ficha permanece fixa em 800 × 836 px; o Canvas mantém dimensões próprias.
 - Ainda não existe adaptador de importação de fontes externas web nem mapeamento automático de conteúdos para propriedades mecânicas do NEXUS. Esse mapeamento depende dos schemas/regras oficiais e de confirmação do usuário.
+
+
+## Atualização da implementação — 1.0.0.231
+
+O Canvas passou a representar grupos como containers DOM hierárquicos que abrigam componentes diretos e subgrupos. Para compatibilidade, os elementos continuam usando coordenadas do plano global do Canvas; coordenadas locais, clipping e quadros independentes permanecem etapas futuras. A validação no Foundry VTT real continua obrigatória.

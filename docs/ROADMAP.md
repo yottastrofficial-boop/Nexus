@@ -733,3 +733,8 @@ A versão `1.0.0.107` está publicada na release `v1.0.0.107`, com ZIP confirmad
 - CI, pacote, release, asset ZIP e manifesto estável foram confirmados. Teste visual no Foundry VTT 14 build 360 permanece manual.
 
 
+
+
+## Atualização da implementação — 1.0.0.231
+
+O Canvas passou a representar grupos como containers DOM hierárquicos que abrigam componentes diretos e subgrupos. Para compatibilidade, os elementos continuam usando coordenadas do plano global do Canvas; coordenadas locais, clipping e quadros independentes permanecem etapas futuras. A validação no Foundry VTT real continua obrigatória.

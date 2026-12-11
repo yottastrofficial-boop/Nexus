@@ -120,6 +120,21 @@ export function buildGroupHierarchy(groups = [], components = []) {
   return { groupById, parentById, directComponents, children, descendants, roots, rows, componentOwner, depthById };
 }
 
+/**
+ * Returns the DOM containment plan in parent-before-child order.
+ * Child elements keep Canvas-space coordinates because every wrapper spans
+ * the same Canvas coordinate plane; this preserves existing saved layouts.
+ */
+export function getGroupContainerPlan(hierarchy) {
+  if (!hierarchy?.rows) return [];
+  return hierarchy.rows.filter(row => row.kind === "group").map(row => ({
+    id: String(row.id),
+    parentGroupId: hierarchy.parentById.get(String(row.id)) ?? "",
+    depth: Number(row.depth) || 0,
+    componentIds: [...(hierarchy.directComponents.get(String(row.id)) ?? [])]
+  }));
+}
+
 export function getGroupDescendantComponentIds(groupId, hierarchy) {
   return [...(hierarchy?.descendants?.get(String(groupId)) ?? [])];
 }

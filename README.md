@@ -1,12 +1,12 @@
 # NEXUS RPG
 
-Versão 1.0.0.230 — correções integradas de interação, renderização e geometria dos grupos do Canvas.
+Versão 1.0.0.231 — grupos do Canvas passam a abrigar seus membros em containers DOM hierárquicos, preservando coordenadas e layouts existentes.
 
-Versão 1.0.0.229 foi a versão estável anterior. O manifesto canônico acompanha a versão publicada e é sincronizado pelo workflow oficial após a confirmação do pacote.
+Versão 1.0.0.230 foi a versão estável anterior. O manifesto canônico acompanha a versão publicada e é sincronizado pelo workflow oficial após a confirmação do pacote.
 
-**Versão do pacote:** 1.0.0.230. Esta versão corrige a integração dos gestos e renderizadores dos grupos do Canvas, preserva estilos individuais e de grupo, calcula limites pela geometria atual dos membros e mantém os componentes agrupados no cálculo de contatos e cantos.
+**Versão do pacote:** 1.0.0.231. Esta versão materializa a hierarquia de grupos no DOM: cada container abriga seus componentes diretos e subgrupos, enquanto todos os wrappers preservam o plano de coordenadas do Canvas para manter compatibilidade com layouts salvos.
 
-A suíte automatizada e a geração do pacote 1.0.0.230 são gates obrigatórios do workflow oficial. A homologação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente.
+A suíte automatizada e a geração do pacote 1.0.0.231 são gates obrigatórios do workflow oficial. A homologação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente.
 
 **Compatibilidade-alvo:** Foundry VTT 14, build 360.
 
@@ -48,7 +48,7 @@ A existência de infraestrutura não significa que todos os editores, executores
 | Requisito | Versão |
 |---|---|
 | Foundry Virtual Tabletop | V14 |
-| Versão do pacote | 1.0.0.223 |
+| Versão do pacote | 1.0.0.231 |
 | Idioma incluído | Português (Brasil) |
 
 A compatibilidade declarada em `system.json` é Foundry VTT 14, build 360. A base publicada 1.0.0.123 inclui a estrutura hierárquica da Biblioteca, menus contextuais, criação universal de recursos e previews padronizados. A candidata 1.0.0.125 acrescenta contratos de serviços e módulos. A validação visual e funcional no cliente Foundry VTT 14 build 360 continua pendente. Não presuma compatibilidade com versões anteriores ou posteriores sem validação específica.
