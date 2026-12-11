@@ -1,3 +1,15 @@
+## 1.0.0.234 — Hierarquia, interação e ordenação do Canvas
+
+- Consolida a integridade da hierarquia de grupos, impedindo identidades duplicadas e relações pai-filho ambíguas.
+- Corrige as interações de teclado e seleção para respeitar bloqueio e visibilidade efetivos.
+- Preserva subgrupos ao desagrupar e torna o reparentamento em lote transacional, movendo somente as raízes selecionadas.
+- Alinha a ordenação dos grupos irmãos, a sequência dos membros diretos e o empilhamento visual dos componentes.
+- Expande operações de camada para a subárvore do grupo proprietário, mantendo componentes soltos como operações individuais.
+- Preserva reordenações explícitas durante a mesclagem de snapshots e serializa Undo/Redo diante de gravações pendentes.
+- Normaliza `stackOrder` sem introduzir novos campos persistidos nem reintroduzir containers DOM no renderer de produção.
+
+> Build destinada à homologação manual no Foundry VTT 14.360. A CI e a construção do pacote são gates automatizados, não substituem a validação visual e funcional dentro do Foundry.
+
 ## 1.0.0.233 — Protótipo isolado de containers DOM para homologação
 
 - Integra o protótipo reversível da Fase 3 para testar containers DOM hierárquicos no Foundry VTT.
