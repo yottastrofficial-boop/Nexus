@@ -85,7 +85,8 @@ export function renderCanvasGroupContainersPrototype(sheet, rootValue) {
     w: read(element.style.width, element.offsetWidth),
     h: read(element.style.height, element.offsetHeight),
     z: read(element.style.zIndex, index),
-    stackOrder: index
+    stackOrder: index,
+    hidden: element.hidden
   }));
   const plan = buildGroupContainerPlan(groups, models);
   if (!plan.ok) {
