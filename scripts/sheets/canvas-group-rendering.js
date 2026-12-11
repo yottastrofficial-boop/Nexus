@@ -29,7 +29,7 @@ export function renderCanvasGroups(sheet, root) {
     String(id), ids.map(componentId => elementById.get(String(componentId))).filter(Boolean)
   ]));
   for (const component of components) {
-    component.classList.remove("is-group-member", "is-group-inspecting");
+    component.classList.remove("is-group-member", "is-group-inspecting", "is-group-related");
     delete component.dataset.groupId;
     component.style.removeProperty("--nexus-group-bg");
     component.style.removeProperty("--nexus-group-border");
