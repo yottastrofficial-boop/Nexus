@@ -1,4 +1,5 @@
 import { NEXUS_LIBRARY_CATALOG } from "../../assets/library/catalog.js";
+import { CANVAS_GROUPS_ENABLED } from "../core/canvas-group-feature.js";
 import { NEXUS_COMPONENTS as COMPONENTS, normalizeNexusComponentDimension, normalizeNexusComponentPixelDimension } from "../core/component-types.js";
 import { normalizeUniversalCard } from "../core/universal-card-model.js";
 import { createLibraryDefinition, createLibraryComponentInstance, applyLibraryLayoutOverrides } from "../core/library-models.js";
@@ -687,7 +688,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     // Usa sempre os arrays do layout ativo; grupos antigos continuam válidos.
     const components = Array.isArray(layout.components) ? layout.components : [];
     const hierarchy = buildGroupHierarchy(
-      Array.isArray(layout.groups) ? layout.groups : [],
+      CANVAS_GROUPS_ENABLED && Array.isArray(layout.groups) ? layout.groups : [],
       components
     );
     this._groupHierarchy = hierarchy;
@@ -2565,6 +2566,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   async _groupSelection(html) {
+    if (!CANVAS_GROUPS_ENABLED) return false;
     const selectedIds = new Set(this._selectedIds ?? []);
     if (selectedIds.size < 2) return;
     const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
@@ -3148,6 +3150,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     return true;
   }
   async _ungroupSelection(html) {
+    if (!CANVAS_GROUPS_ENABLED) return false;
     const ids = new Set(this._selectedIds ?? []), layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
     if (!layout) return;
     const hierarchy = buildGroupHierarchy(layout.groups ?? [], layout.components ?? []);
@@ -3186,6 +3189,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     await this._writeLayouts(layouts,active);this._currentLayout=layout;this.render({force:true});
   }
   async _toggleLayerState(kind,id,property) {
+    if (!CANVAS_GROUPS_ENABLED && kind === "group") return false;
     const layouts=await this._readLayouts(),active=this._activeLayoutId(),layout=layouts[active];if(!layout)return;
     const target=kind==="group"?(layout.groups??[]).find(item=>item.id===id):layout.components.find(item=>item.id===id);if(!target)return;
     this._captureHistory();target[property]=!target[property];
@@ -3299,6 +3303,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     await this._writeLayouts(layouts,active); this.render({ force: true });
   }
   async _reorderLayer(sourceId, targetId, placement = "before") {
+    if (!CANVAS_GROUPS_ENABLED) return false;
     const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
     if (!layout || !sourceId || !targetId || sourceId === targetId) return;
     layout.groups ??= [];
@@ -3349,6 +3354,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   async _setLayerParent(sourceIds, parentId = "") {
+    if (!CANVAS_GROUPS_ENABLED) return false;
     const ids = [...new Set((Array.isArray(sourceIds) ? sourceIds : [sourceIds]).filter(Boolean).map(String))];
     if (!ids.length) return false;
     const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
