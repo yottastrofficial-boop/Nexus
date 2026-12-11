@@ -533,10 +533,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
   set _selectedIds(value) { if (this._interactionState) this._interactionState.selectedIds = value; }
   get _selectedGroupId() { return this._interactionState?.selectedGroupId ?? null; }
   set _selectedGroupId(value) { if (this._interactionState) this._interactionState.selectedGroupId = value; }
-  get _selectedGroupIds() { return this._interactionState?.selectedGroupIds ?? new Set(); }
-  set _selectedGroupIds(value) { if (this._interactionState) this._interactionState.selectedGroupIds = value; }
-  _setGroupSelection(ids) { this._interactionState?.setGroupSelection?.(ids); }
-  _clearGroupSelection() { this._interactionState?.clearGroupSelection?.(); }
+  get _selectedGroupIds() { return new Set(this._selectedGroupId ? [String(this._selectedGroupId)] : []); }
+  set _selectedGroupIds(value) { const ids = value instanceof Set ? [...value] : Array.isArray(value) ? value : []; this._selectedGroupId = ids.length === 1 ? ids[0] : null; }
+  _setGroupSelection(ids) { this._selectedGroupIds = ids; }
+  _clearGroupSelection() { this._selectedGroupId = null; }
   get _componentEditorTargetId() { return this._interactionState?.inspectorTargetId ?? null; }
   set _componentEditorTargetId(value) { if (this._interactionState) this._interactionState.inspectorTargetId = value; }
   get _activePanelWindowKey() { return this._interactionState?.activePanelKey ?? null; }
@@ -3435,7 +3435,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._selectedGroupIds = selectedGroupIds;
     this._interactionState?.setSelection(normalizedSelection, {
       groupId: this._selectedGroupId,
-      groupIds: [...selectedGroupIds],
       targetId: normalizedSelection.length === 0 ? this._componentEditorTargetId : undefined
     });
     const selectedComponentId = this._selectedIds.size === 1 ? String([...this._selectedIds][0]) : null;
