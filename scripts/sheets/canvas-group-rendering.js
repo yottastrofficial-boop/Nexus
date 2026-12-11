@@ -42,22 +42,7 @@ export function orderGroupSurfaces(canvas, groups = [], hierarchy, surfaces = ne
  * Draws independent group surfaces. Components remain direct Canvas children:
  * nested groups therefore never reparent, resize, or consume layout spacing.
  */
-export function cleanupCanvasGroupGeometry(sheet) {
-  if (!sheet) return;
-  const cleanup = sheet._groupGeometryCleanup;
-  try {
-    if (typeof cleanup === "function") cleanup.call(sheet);
-    else sheet._groupGeometryObserver?.disconnect?.();
-  } finally {
-    sheet._groupGeometryCleanup = null;
-    sheet._groupGeometryObserver = null;
-  }
-}
-
 export function renderCanvasGroups(sheet, root) {
-  // Always retire the previous observer before replacing its DOM references.
-  // This also covers sheet teardown and renders where the Canvas disappeared.
-  cleanupCanvasGroupGeometry(sheet);
   const canvas = root?.querySelector?.(".nexus-canvas");
   if (!canvas) return { rendered: 0, groups: [] };
   // Layouts antigos podem conter wrappers reais. Normalize-os para o modelo
@@ -156,56 +141,6 @@ export function renderCanvasGroups(sheet, root) {
   orderGroupSurfaces(canvas, groups, hierarchy, surfaces);
   for (const [id, surface] of existingSurfaces) if (!surfaces.has(id)) surface.remove();
   sheet._groupSurfaces = surfaces;
-
-  // Recalculate frames whenever a component's actual rendered dimensions
-  // change. This covers content updates, font loading and initial layout
-  // finalization without requiring a manual move/resize gesture.
-  const refreshGeometry = () => {
-    const measured = components.map(element => ({
-      id: element.dataset.id,
-      ...getElementRect(element, canvas),
-      hidden: element.hidden
-    }));
-    const nextBounds = getGroupBoundsMap(groups, measured, hierarchy, { visibleOnly: true });
-    for (const group of groups) {
-      const bounds = nextBounds.get(String(group.id));
-      if (!bounds) continue;
-      Object.assign(group, bounds);
-      const surface = surfaces.get(String(group.id));
-      if (surface) Object.assign(surface.style, {
-        left: `${bounds.x}px`,
-        top: `${bounds.y}px`,
-        width: `${bounds.w}px`,
-        height: `${bounds.h}px`
-      });
-    }
-    updateCanvasConnectedCorners(canvas);
-  };
-
-  let geometryFrame = 0;
-  const scheduleGeometryRefresh = () => {
-    if (geometryFrame || typeof requestAnimationFrame !== "function") return;
-    geometryFrame = requestAnimationFrame(() => {
-      geometryFrame = 0;
-      refreshGeometry();
-    });
-  };
-  const geometryObserver = groups.length && components.length && typeof ResizeObserver === "function"
-    ? new ResizeObserver(scheduleGeometryRefresh)
-    : null;
-  for (const component of components) geometryObserver?.observe(component);
-  sheet._groupGeometryObserver = geometryObserver;
-  const cleanupGeometry = () => {
-    geometryObserver?.disconnect();
-    if (geometryFrame && typeof cancelAnimationFrame === "function") cancelAnimationFrame(geometryFrame);
-    geometryFrame = 0;
-    if (sheet._groupGeometryObserver === geometryObserver) sheet._groupGeometryObserver = null;
-    if (sheet._groupGeometryCleanup === cleanupGeometry) sheet._groupGeometryCleanup = null;
-  };
-  sheet._groupGeometryCleanup = cleanupGeometry;
-  // The extra frame catches dimensions finalized immediately after the sheet
-  // render, while keeping persistence out of the observer lifecycle.
-  if (geometryObserver) scheduleGeometryRefresh();
 
   updateCanvasConnectedCorners(canvas);
   observeCanvasConnectedCorners(canvas);
