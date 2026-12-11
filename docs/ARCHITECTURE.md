@@ -279,3 +279,12 @@ A camada de mídia possui registry independente da UI e do Foundry. Identificaç
 - Biblioteca: schema 2 adiciona coleções `properties` e `functions`; backups são compatíveis com a versão anterior e incluem as novas coleções.
 - Mídia: `media-service.js` separa capacidades nativas, pipeline e Workers; `media-storage.js` separa upload Foundry, storage externo e cache local.
 - A interface da Lógica, decoders WASM especializados e teste funcional em instalação real Foundry continuam como etapas pendentes. Nenhuma delas deve ser presumida concluída por CI.
+
+
+## Grupos do Canvas — integridade da hierarquia e estratégia de renderização
+
+A hierarquia lógica dos grupos é definida por `parentGroupId` (relação entre grupos) e `componentIds` (componentes diretamente pertencentes a cada grupo). A construção em memória deve obedecer ao mesmo contrato da normalização persistida: quando houver IDs duplicados, a primeira definição válida prevalece. Isso evita que o renderer, a validação de reparentamento e a persistência interpretem a mesma árvore de formas diferentes.
+
+O renderer estável mantém os componentes como filhos diretos do Canvas e desenha as superfícies de grupo separadamente. Essa decisão é intencional: a tentativa anterior de containers DOM aninhados foi revertida na versão 1.0.0.232 após regressões de cards ausentes/intermitentes. Não reintroduzir reparentagem como correção isolada. Uma nova estratégia de containers só poderá substituir a atual após mapear e testar coordenadas, seleção, gestos, ordenação, listeners, estados dos campos, clipping e persistência em conjunto.
+
+A hierarquia derivada em memória não deve reescrever dados persistidos durante renderização. Reparos de dados legados pertencem à normalização/migração explícita e idempotente. Testes automatizados devem cobrir IDs duplicados, pais inválidos, ciclos, propriedade direta única, subárvores e snapshots sem mutação dos dados de origem.
