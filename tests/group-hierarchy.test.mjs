@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {
   buildGroupHierarchy,
+  getGroupRootIds,
   resolveGroupContextMenuSelection,
   getExplicitlySelectedGroups,
   getGroupsSelectedForUngroup,
@@ -82,6 +83,18 @@ assert.equal(
   validateGroupParent(duplicateRuntimeGroups, "child-of-duplicate", "duplicate-runtime"),
   true,
   "parent validation must use the same first-occurrence identity rule"
+);
+
+const copiedGroupsOutOfOrder = [
+  { id: "copied-child", parentGroupId: "copied-root" },
+  { id: "copied-grandchild", parentGroupId: "copied-child" },
+  { id: "copied-root", parentGroupId: "" },
+  { id: "second-root", parentGroupId: "" }
+];
+assert.deepEqual(
+  getGroupRootIds(copiedGroupsOutOfOrder),
+  ["copied-root", "second-root"],
+  "composition selection must resolve roots from parent relationships, not array position"
 );
 
 const inheritedState = buildGroupHierarchy(
