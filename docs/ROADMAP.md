@@ -3,7 +3,7 @@
 - Alinhar a normalização persistida, a hierarquia em memória e a validação de reparentamento para que a primeira definição válida de um ID duplicado prevaleça.
 - Adicionar regressões para impedir que IDs repetidos criem nós duplicados ou alterem relações pai-filho; rejeitar reparentamento e troca de proprietário quando a coleção de grupos estiver ambígua, sem mutar os dados recebidos.
 - Manter o renderer estável sem reparentagem de componentes. A experiência anterior de containers DOM aninhados foi revertida na 1.0.0.232 após regressões de cards; uma nova tentativa depende de revisão integrada de coordenadas, seleção, gestos, listeners, ordenação e persistência.
-- Próxima etapa: alinhar o movimento por teclado ao estado efetivo de bloqueio/visibilidade já aplicado pelo renderer; testar seleção mista, seleção totalmente bloqueada, histórico e persistência. Depois, revisar ordenação, reparentamento e desagrupamento; somente então avaliar uma nova arquitetura de renderização.
+- Corrigir movimento por teclado para respeitar bloqueio/visibilidade; preservar subgrupos ao desagrupar um grupo explicitamente selecionado; evitar entradas de histórico em reparentamentos inválidos. Próximo: revisar a ordenação hierárquica e a persistência dos layouts após operações combinadas. A integração DOM permanece condicionada à homologação.
 - Homologação manual continua necessária no Foundry VTT 14.360; testes automatizados não substituem essa validação.
 
 ## 1.0.0.233 — Protótipo isolado de containers DOM para homologação
