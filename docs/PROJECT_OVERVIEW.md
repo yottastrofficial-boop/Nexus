@@ -1,3 +1,7 @@
+## Build 1.0.0.233 — protótipo isolado para teste no Foundry
+
+A main incorpora o protótipo reversível da Fase 3 para containers DOM hierárquicos. Ele constrói um plano de árvore, move os mesmos nós DOM para wrappers experimentais e oferece restauração para o Canvas plano. O protótipo não é chamado pela ficha de produção e não altera dados persistidos; o renderer estável da 1.0.0.232 continua ativo. A build 1.0.0.233 destina-se à homologação manual no Foundry VTT 14.360. A CI inicial encontrou referências documentais de versão desatualizadas, portanto a publicação do pacote depende da correção documental e de nova execução bem-sucedida dos workflows.
+
 ## Atualização 1.0.0.232 — recuperação da renderização do Canvas
 
 A tentativa de converter grupos em containers DOM na versão 1.0.0.231 foi revertida por causar desaparecimento e intermitência dos componentes. O renderer estável mantém cards como filhos diretos do Canvas e desenha as superfícies dos grupos separadamente. Não há migração dos dados dos personagens. Containers DOM reais continuam como objetivo futuro, condicionado a um modelo explícito de coordenadas, camadas, clipping e interação hierárquica.
