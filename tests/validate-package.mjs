@@ -19,7 +19,7 @@ import { createPropertyRegistry } from "../scripts/core/property-registry.js";
 import { normalizeNexusPropertyPath, normalizeNexusFormulaIdentifier } from "../scripts/core/property-paths.js";
 import { NEXUS_LIBRARY_CATALOG } from "../assets/library/catalog.js";
 import { createNexusGroupShareCode, parseNexusGroupShareCode, createNexusLayoutShareCode, parseNexusLayoutShareCode, createNexusSharePackage, parseNexusSharePackage, createNexusLibraryBackup, parseNexusLibraryBackup } from "../scripts/core/library-sharing.js";
-import { buildGroupHierarchy, getGroupTreeSnapshot, validateGroupParent, validateGroupHierarchy, reparentGroup, moveComponentToGroup, expandComponentSelectionToGroupSubtrees } from "../scripts/core/group-hierarchy.js";
+import { buildGroupHierarchy, getGroupTreeSnapshot, validateGroupParent, validateGroupHierarchy, reparentGroup, reorderGroup, moveComponentToGroup, expandComponentSelectionToGroupSubtrees } from "../scripts/core/group-hierarchy.js";
 import { createListenerScope } from "../scripts/core/listener-scope.js";
 import { serializeActorPropertyWrite } from "../scripts/core/actor-property-writes.js";
 import { activateActorSheetSkillListeners } from "../scripts/sheets/actor-sheet-skill-listeners.js";
@@ -194,6 +194,34 @@ import { buildGroupContainerPlan } from "../scripts/sheets/canvas-group-containe
   assert.equal(reparentGroup(source, "absent", "").ok, false,
     "Reparenting must reject unknown source groups");
 }
+{
+  const source = [
+    { id: "root", parentGroupId: "", componentIds: [] },
+    { id: "alpha", parentGroupId: "root", componentIds: ["a"] },
+    { id: "alpha-child", parentGroupId: "alpha", componentIds: ["ac"] },
+    { id: "beta", parentGroupId: "root", componentIds: ["b"] },
+    { id: "beta-child", parentGroupId: "beta", componentIds: ["bc"] },
+    { id: "outside", parentGroupId: "", componentIds: [] }
+  ];
+  const reordered = reorderGroup(source, "beta", "alpha", "before");
+  assert.equal(reordered.ok, true);
+  assert.equal(reordered.changed, true);
+  assert.deepEqual(
+    buildGroupHierarchy(reordered.groups, [{ id: "a" }, { id: "ac" }, { id: "b" }, { id: "bc" }]).children.get("root"),
+    ["beta", "alpha"],
+    "Reordenar grupos irmãos deve alterar a ordem da árvore sem achatar a hierarquia"
+  );
+  assert.equal(reordered.groups.find(group => group.id === "beta-child").parentGroupId, "beta",
+    "Os descendentes devem permanecer ligados ao grupo reordenado");
+  const unchanged = reorderGroup(reordered.groups, "beta", "alpha", "before");
+  assert.equal(unchanged.changed, false, "Uma reordenação já satisfeita deve ser um no-op");
+  assert.equal(reorderGroup(source, "root", "alpha", "inside").ok, false,
+    "A reordenação não pode criar ciclos");
+  const nested = reorderGroup(source, "outside", "root", "inside");
+  assert.equal(nested.ok, true);
+  assert.equal(nested.groups.find(group => group.id === "outside").parentGroupId, "root");
+}
+
 {
   const source = [
     { id: "one", componentIds: ["member", "keep"] },
@@ -1238,6 +1266,11 @@ assert.equal(mergedLayouts.principal.width, 920);
 const changeLayerMethod = sheetCode.slice(sheetCode.indexOf("async _changeLayer(direction)"), sheetCode.indexOf("async _reorderLayer("));
 assert.match(changeLayerMethod, /expandComponentSelectionToGroupSubtrees/,
   "A ordenação visual deve expandir a seleção para a subárvore do grupo proprietário");
+const reorderLayerMethod = sheetCode.slice(sheetCode.indexOf("async _reorderLayer("), sheetCode.indexOf("async _setLayerParent("));
+assert.match(reorderLayerMethod, /reorderGroup\(layout\.groups, sourceGroup\.id, targetGroup\.id, placement\)/,
+  "A operação de camada deve atualizar a ordem dos grupos irmãos na coleção persistida");
+assert.match(reorderLayerMethod, /const groupsChanged = JSON\.stringify\(nextGroups\) !== JSON\.stringify\(layout\.groups\)/,
+  "Uma mudança estrutural de ordem deve ser reconhecida mesmo sem componentes visuais no grupo");
 assert.ok(changeLayerMethod.indexOf("originalOrder.every") < changeLayerMethod.indexOf("this._captureHistory()"),
   "Uma reordenação sem efeito não deve criar uma entrada de histórico");
 const historyMethod = sheetCode.slice(sheetCode.indexOf("  _captureHistory() {"), sheetCode.indexOf("  _beginLayerRename("));
