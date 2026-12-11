@@ -2,7 +2,7 @@
 
 Versão 1.0.0.231 — grupos do Canvas passam a abrigar seus membros em containers DOM hierárquicos, preservando coordenadas e layouts existentes.
 
-Versão 1.0.0.230 foi a versão estável anterior. O manifesto canônico acompanha a versão publicada e é sincronizado pelo workflow oficial após a confirmação do pacote.
+Versão 1.0.0.231 foi a versão publicada anterior; a 1.0.0.232 reverte a regressão de renderização introduzida nela. O manifesto canônico acompanha a versão publicada e é sincronizado pelo workflow oficial após a confirmação do pacote.
 
 **Versão do pacote:** 1.0.0.231. Esta versão materializa a hierarquia de grupos no DOM: cada container abriga seus componentes diretos e subgrupos, enquanto todos os wrappers preservam o plano de coordenadas do Canvas para manter compatibilidade com layouts salvos.
 

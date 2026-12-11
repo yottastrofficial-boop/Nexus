@@ -1,3 +1,7 @@
+## Hotfix 1.0.0.232 — restauração do renderer do Canvas
+
+A 1.0.0.232 reverte a regressão grave introduzida na 1.0.0.231: os componentes voltam a permanecer como filhos diretos do Canvas, e as superfícies dos grupos são renderizadas separadamente. A versão 1.0.0.231 não deve ser usada para validar a ficha. A publicação depende dos workflows oficiais, da suíte de regressão, da construção do pacote, da confirmação do asset nexus.zip e da sincronização do manifesto. Nenhuma migração dos layouts persistidos é executada. A homologação manual no Foundry VTT 14.360 permanece obrigatória.
+
 ## Versão 1.0.0.230 — Preparação para homologação dos grupos do Canvas
 
 A 1.0.0.230 reúne correções de integração de gestos, renderização, geometria e bordas dos grupos do Canvas. A publicação estável depende da validação automatizada, construção do pacote e confirmação do asset `nexus.zip`; o workflow sincronizará o manifesto somente após essa confirmação. A homologação manual no Foundry VTT 14.360 permanece pendente; o checkpoint funcional confirmado continua sendo 1.0.0.70.

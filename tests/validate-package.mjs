@@ -1422,9 +1422,8 @@ assert.match(sheetCode,/if \(this\._mode !== "edit"\) \{[\s\S]*?renderCanvasGrou
 assert.doesNotMatch(sheetCode,/renderCanvasGroups\(this, form\)/,"A ficha não deve renderizar os mesmos grupos duas vezes no modo de aparência.");
 assert.match(canvasGroups,/nexus-group-surface/,"O renderizador compartilhado deve criar a superfície visual do grupo");
 assert.match(canvasGroups,/depthOf\(group\.id\) > 0\) surface\.classList\.add\("is-nested"\)/,"Grupos internos devem ser identificados para evitar bordas sobrepostas");
-assert.match(canvasGroups,/className = "nexus-group-container"/,"Cada grupo deve possuir um container DOM próprio");
-assert.match(canvasGroups,/\(parentContainer \?\? canvas\)\.append\(container\)/,"Containers filhos devem ser aninhados no grupo superior");
-assert.match(canvasGroups,/container\.append\(component\)/,"Componentes devem ser filhos DOM do container que os possui diretamente");
+assert.match(canvasGroups,/canvas\.append\(surface\)/,"As superfícies visuais dos grupos devem ser desenhadas no Canvas");
+assert.doesNotMatch(canvasGroups,/nexus-group-container|container\.append\(component\)|canvas\.append\(component\)/,"O renderer de grupos não deve reparentar componentes nem alterar sua árvore DOM");
 assert.match(css,/\.nexus-group-surface\.is-nested:not\(\.is-folder\)/,"Grupos aninhados devem ter contorno deslocado sem duplicar a borda do pai");
 assert.match(canvasGroups,/is-group-member/,"O renderizador compartilhado deve marcar os componentes pertencentes a grupos");
 assert.match(canvasInteractions,/const renderGroups = \(\) => \{/,"A interação do Canvas deve reconstruir as superfícies conforme o fluxo de grupos da versão 1.0.0.185");

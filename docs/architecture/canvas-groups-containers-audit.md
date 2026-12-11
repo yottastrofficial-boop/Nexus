@@ -1,3 +1,5 @@
+> **Hotfix 1.0.0.232:** a tentativa de reparentar os cards em wrappers DOM foi revertida após regressão visual grave. O renderer estável mantém componentes como filhos diretos do Canvas e desenha superfícies de grupo separadamente. A hierarquia DOM real permanece uma etapa futura, condicionada a testes de layout, empilhamento e interação no Foundry.
+
 > **Atualização 1.0.0.231:** a árvore DOM agora espelha a hierarquia persistida por meio de wrappers aninhados. As coordenadas dos componentes continuam no espaço global do Canvas para preservar os layouts anteriores; clipping e coordenadas locais seguem fora desta etapa.
 
 # Auditoria do Canvas: grupos, containers e qualidade de manutenção
@@ -116,7 +118,7 @@ Esses números não significam que cada repetição seja errada. Há casos legí
 
 ## 7. Limite desta etapa
 
-Esta etapa corrige a propagação de visibilidade/bloqueio e a validação de reparenting, acrescenta testes de regressão e documenta a arquitetura necessária para containers reais. Ela **não** declara concluída a conversão do Canvas para DOM aninhado, coordenadas locais ou clipping de frames. Esses recursos precisam de implementação e testes próprios antes de serem apresentados como funcionais.
+O hotfix 1.0.0.232 restaura o renderer anterior e impede a reparentagem dos componentes. A conversão do Canvas para DOM aninhado, coordenadas locais ou clipping de frames **não está implementada** e não deve ser tratada como concluída. Esses recursos precisam de implementação e testes próprios antes de serem apresentados como funcionais.
 
 
 ## 8. Revisão integral da seleção e dos contatos — 1.0.0.216
