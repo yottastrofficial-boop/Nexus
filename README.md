@@ -2,7 +2,7 @@
 
 Versão 1.0.0.230 — correções integradas de interação, renderização e geometria dos grupos do Canvas.
 
-Versão 1.0.0.228 foi a versão estável anterior. O manifesto canônico acompanha a versão publicada e é sincronizado pelo workflow oficial após a confirmação do pacote.
+Versão 1.0.0.229 foi a versão estável anterior. O manifesto canônico acompanha a versão publicada e é sincronizado pelo workflow oficial após a confirmação do pacote.
 
 **Versão do pacote:** 1.0.0.230. Esta versão corrige a integração dos gestos e renderizadores dos grupos do Canvas, preserva estilos individuais e de grupo, calcula limites pela geometria atual dos membros e mantém os componentes agrupados no cálculo de contatos e cantos.
 
