@@ -1,6 +1,6 @@
-## Publicação estável — 1.0.0.228
+## Versão 1.0.0.229 — Estabilidade dos grupos aninhados
 
-A 1.0.0.228 consolida correções estruturais dos grupos do Canvas. Os gates de CI, regressões automatizadas e construção do pacote foram aprovados. O workflow oficial publicou o ZIP, confirmou o asset e sincronizou o manifesto estável após a validação do pacote. A homologação manual no Foundry VTT 14.360 permanece pendente; o checkpoint funcional confirmado continua sendo 1.0.0.70.
+A 1.0.0.229 consolida correções de integridade da hierarquia, inicialização com layout normalizado, empilhamento de superfícies e seleção das raízes em composições copiadas. A publicação estável deve ocorrer exclusivamente pelo workflow oficial, após a validação automatizada, a construção do pacote e a confirmação do asset `nexus.zip`; o manifesto é sincronizado somente depois dessa confirmação. A homologação manual no Foundry VTT 14.360 permanece pendente; o checkpoint funcional confirmado continua sendo 1.0.0.70.
 
 ## Publicação estável anterior — 1.0.0.227
 
