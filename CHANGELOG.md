@@ -1,3 +1,13 @@
+## 1.0.0.233 — Protótipo isolado de containers DOM para homologação
+
+- Integra o protótipo reversível da Fase 3 para testar containers DOM hierárquicos no Foundry VTT.
+- Mantém o protótipo fora do fluxo de renderização da ficha de produção; o renderer estável da 1.0.0.232 continua ativo.
+- Inclui plano de árvore DOM, wrappers no plano global do Canvas e funções de flatten/restore.
+- Corrige a ordenação dos filhos para manter componentes diretos antes dos subgrupos, independentemente da ordem do array persistido.
+- Não altera dados persistidos nem executa migrações.
+
+> Build destinada à homologação manual. A CI inicial encontrou documentação de versão desatualizada; a publicação e a sincronização do manifesto dependem da correção e da aprovação dos workflows. A integração definitiva do renderer DOM permanece condicionada aos testes reais no Foundry VTT 14.360.
+
 ## 1.0.0.232 — Hotfix de renderização do Canvas
 
 - Reverte a reparentagem dos componentes para containers DOM aninhados, que causou desaparecimento/intermitência dos cards na ficha.
