@@ -37,6 +37,27 @@ assert.deepEqual(
   ]
 );
 
+const duplicateGroups = [
+  { id: "duplicate", name: "Primeira definição", componentIds: ["first"] },
+  { id: "child-of-duplicate", name: "Filho", parentGroupId: "duplicate", componentIds: ["second"] },
+  { id: "duplicate", name: "Definição repetida", parentGroupId: "child-of-duplicate", componentIds: ["third"] }
+];
+const duplicateHierarchy = buildGroupHierarchy(duplicateGroups, [
+  { id: "first" }, { id: "second" }, { id: "third" }
+]);
+assert.equal(duplicateHierarchy.groupById.get("duplicate").name, "Primeira definição",
+  "a primeira definição de um ID duplicado deve ser preservada");
+assert.deepEqual(duplicateHierarchy.roots, ["duplicate"]);
+assert.equal(duplicateHierarchy.parentById.get("duplicate"), "");
+assert.equal(duplicateHierarchy.parentById.get("child-of-duplicate"), "duplicate");
+assert.deepEqual(duplicateHierarchy.directComponents.get("duplicate"), ["first"]);
+assert.deepEqual(duplicateHierarchy.directComponents.get("child-of-duplicate"), ["second"]);
+assert.deepEqual(duplicateHierarchy.rows.map(row => row.id),
+  ["duplicate", "first", "child-of-duplicate", "second"],
+  "uma definição duplicada não pode gerar nós repetidos nem roubar a relação pai-filho");
+assert.equal(validateGroupParent(duplicateGroups, "child-of-duplicate", "duplicate"), true,
+  "a validação deve usar a mesma primeira definição da construção da hierarquia");
+
 const cyclicGroups = [
   { id: "a", parentGroupId: "b", componentIds: [] },
   { id: "b", parentGroupId: "a", componentIds: [] },
