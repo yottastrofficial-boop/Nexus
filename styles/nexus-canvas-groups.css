@@ -17,3 +17,11 @@
 .nexus-canvas .nexus-group-container[hidden] {
   display: none !important;
 }
+
+.nexus-sheet[data-mode="edit"] .nexus-group-container.is-locked .nexus-component {
+  pointer-events: none;
+}
+
+.nexus-sheet[data-mode="edit"] .nexus-group-container.is-locked > .nexus-group-surface {
+  pointer-events: auto;
+}
