@@ -138,6 +138,20 @@ export function getGroupDescendantComponentIds(groupId, hierarchy) {
   return [...(hierarchy?.descendants?.get(String(groupId)) ?? [])];
 }
 
+/** Resolves the groups an ungroup command should remove without flattening an explicitly selected subtree. */
+export function getGroupsForUngroup(groups = [], selectedComponentIds = [], selectedGroupId = "", hierarchy = null) {
+  const tree = hierarchy ?? buildGroupHierarchy(groups, []);
+  if (selectedGroupId) {
+    const selected = tree.groupById.get(String(selectedGroupId));
+    return selected ? [selected] : [];
+  }
+  const selectedIds = new Set(Array.from(selectedComponentIds ?? []).map(String));
+  return getUniqueGroupDefinitions(groups).filter(group => {
+    const descendants = tree.descendants.get(String(group.id)) ?? [];
+    return descendants.length > 0 && descendants.every(id => selectedIds.has(String(id)));
+  });
+}
+
 export function validateGroupParent(groups = [], groupId, parentGroupId = "") {
   const id = String(groupId ?? ""), parent = String(parentGroupId ?? "");
   if (!id || id === parent) return false;
