@@ -57,6 +57,10 @@ assert.match(contactSource, /iterateCanvasContactPairs\((?:visible\.map\(item =>
 assert.doesNotMatch(contactSource, /for \(let i = 0; i < visible\.length; i\+\+\) for \(let j = i \+ 1/,
   "The quadratic pairwise scan must not return");
 
+const canvasInteractionsSource = await readFile(new URL("../scripts/sheets/canvas-interactions.js", import.meta.url), "utf8");
+assert.doesNotMatch(canvasInteractionsSource, /sheet\\.actor\\.getFlag\\(["']nexus["'],\\s*["']layouts["']\\)/,
+  "Canvas interaction setup must not bypass _readLayouts()/_normalizeLayout() with raw Actor flags");
+
 const groupRendererSource = await readFile(new URL("../scripts/sheets/canvas-group-rendering.js", import.meta.url), "utf8");
 assert.match(groupRendererSource, /getCanvasRelativeBounds\(element, canvas\)/,
   "Initial group bounds must use actual Canvas-relative DOM geometry instead of inline CSS strings");
