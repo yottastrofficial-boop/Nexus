@@ -42,7 +42,7 @@ A existência dessas rotinas não comprova que todos os fluxos estejam corretos 
 3. **Independência:** componentes continuam editáveis e funcionais individualmente.
 4. **Separação:** regras e dados do Actor não são modificados por operações visuais.
 5. **Geometria:** redimensionar um grupo não escala seus filhos automaticamente.
-6. **Superfície única:** o grupo desenha o fundo e a borda compartilhados; membros não duplicam bordas por padrão.
+6. **Superfície e divisórias:** a superfície do grupo define seu fundo e quadro externo; cada componente preserva sua própria borda. Componentes adjacentes mantêm divisórias visíveis e independentes, sem fundir contornos. O ajuste de cantos ocorre somente nos contatos geométricos reais.
 7. **Exceções explícitas:** estilos individuais configurados pelo usuário são preservados.
 8. **Hierarquia segura:** um componente pertence diretamente a no máximo um grupo; grupos não podem conter ciclos.
 9. **Persistência segura:** alterações são salvas por operações explícitas, com histórico e sem gravações por frame.
@@ -218,6 +218,18 @@ Em Assets → Meus itens, separar claramente:
 Cada cartão deve ter prévia, nome, quantidade de membros e ações: adicionar, visualizar, duplicar, renomear, exportar e excluir. Pesquisa e filtros devem abranger os dois tipos. A ação de salvar deve mudar a Biblioteca para Meus itens e atualizar a lista imediatamente, mesmo quando o painel ainda não estava montado.
 
 A persistência deve continuar no escopo do usuário, não no Actor, salvo decisão futura explícita.
+
+## 10. Correções de integração — 2026-12-11
+
+A revisão posterior à restauração do fluxo 1.0.0.185 identificou problemas de integração que não eram resolvidos apenas pela troca dos módulos de grupos:
+
+- O controlador de edição ainda verificava o modo legado `appearance`, enquanto a ficha normaliza os modos para `edit` e `play`. Os guardas de eventos agora usam os modos efetivos.
+- O gesto de movimentação coletiva existia, mas não era iniciado pela interação com a superfície do grupo. O pointerdown da superfície agora inicia esse gesto quando o grupo pode ser movido.
+- A edição e o modo de jogo mantinham caminhos distintos de renderização. Ambos agora usam `renderCanvasGroups` como renderer canônico.
+- A renderização e a atualização dos limites não devem gravar coordenadas derivadas nos objetos persistidos dos grupos. Os limites são calculados a partir dos membros e aplicados à superfície DOM.
+- Componentes agrupados continuam participando do cálculo de contatos e preservam bordas individuais, permitindo divisórias visíveis entre cards adjacentes.
+
+**Validação:** os workflows automatizados e a montagem do pacote Foundry passaram na branch de correção. A validação funcional e visual dentro do Foundry VTT continua obrigatória antes da integração na `main`.
 
 ## 9. Desempenho e interação
 
