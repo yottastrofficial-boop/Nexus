@@ -53,6 +53,19 @@ import { buildGroupContainerPlan } from "../scripts/sheets/canvas-group-containe
   );
 }
 
+{
+  const geometry = computeGroupFrames([
+    { id: "visible-parent", componentIds: ["visible", "hidden"] },
+    { id: "hidden-child", parentGroupId: "visible-parent", componentIds: [], geometryMode: "fixed", hidden: true, frame: { x: 200, y: 200, w: 100, h: 100 } }
+  ], [
+    { id: "visible", x: 10, y: 20, w: 40, h: 30 },
+    { id: "hidden", x: 500, y: 500, w: 60, h: 60, hidden: true }
+  ]);
+  assert.deepEqual(geometry.frames.get("visible-parent"), { x: 10, y: 20, w: 40, h: 30 },
+    "Membros e subgrupos ocultos não devem ampliar o quadro derivado visível do pai");
+  assert.deepEqual(geometry.frames.get("hidden-child"), { x: 200, y: 200, w: 100, h: 100 },
+    "Ocultar um grupo não deve apagar sua geometria persistida");
+}
 // Phase 3: DOM container topology plan (the prototype renderer remains opt-in).
 {
   const groups = [
