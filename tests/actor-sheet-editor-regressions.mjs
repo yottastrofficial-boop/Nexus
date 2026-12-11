@@ -44,7 +44,7 @@ const library = readFileSync(new URL("../scripts/library/library-application.js"
 const workspaceCoordinator = readFileSync(new URL("../scripts/core/workspace-window-coordinator.js", import.meta.url), "utf8");
 const nexus = readFileSync(new URL("../scripts/nexus-v1.0.0.js", import.meta.url), "utf8");
 
-assert.match(sheet, /getUniqueGroupDefinitions\\(layout\\.groups/,
+assert.match(sheet, /getUniqueGroupDefinitions\(layout\.groups/,
   "a normalização do layout deve remover definições de grupo com IDs duplicados antes de renderizar e persistir");
 assert.match(sheet, /targetId:\s*normalizedSelection\.length\s*===\s*0\s*\?\s*this\._componentEditorTargetId\s*:\s*undefined/,
   "sheet selection bridge must preserve the inspector target when visual selection is cleared");
