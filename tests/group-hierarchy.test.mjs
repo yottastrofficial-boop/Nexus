@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import {
-  buildGroupHierarchy,
+  buildGroupHierarchy,\n  getUniqueGroupDefinitions,
   getGroupDescendantComponentIds,
   getGroupTreeSnapshot,
   validateGroupParent
@@ -42,6 +42,10 @@ const duplicateGroups = [
   { id: "child-of-duplicate", name: "Filho", parentGroupId: "duplicate", componentIds: ["second"] },
   { id: "duplicate", name: "Definição repetida", parentGroupId: "child-of-duplicate", componentIds: ["third"] }
 ];
+const uniqueGroupDefinitions = getUniqueGroupDefinitions(duplicateGroups);
+assert.deepEqual(uniqueGroupDefinitions.map(group => group.name),
+  ["Primeira definição", "Filho"],
+  "a normalização persistida deve remover IDs duplicados preservando a primeira definição");
 const duplicateHierarchy = buildGroupHierarchy(duplicateGroups, [
   { id: "first" }, { id: "second" }, { id: "third" }
 ]);
