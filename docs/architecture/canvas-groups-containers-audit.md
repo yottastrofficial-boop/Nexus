@@ -1,6 +1,6 @@
 > **Hotfix 1.0.0.232:** a tentativa de reparentar os cards em wrappers DOM foi revertida após regressão visual grave. O renderer estável mantém componentes como filhos diretos do Canvas e desenha superfícies de grupo separadamente. A hierarquia DOM real permanece uma etapa futura, condicionada a testes de layout, empilhamento e interação no Foundry.
 
-> **Atualização 1.0.0.231:** a árvore DOM agora espelha a hierarquia persistida por meio de wrappers aninhados. As coordenadas dos componentes continuam no espaço global do Canvas para preservar os layouts anteriores; clipping e coordenadas locais seguem fora desta etapa.
+> **Registro histórico — 1.0.0.231:** a tentativa de espelhar a hierarquia por wrappers DOM foi revertida no hotfix 1.0.0.232. Não descreve o estado atual.
 
 # Auditoria do Canvas: grupos, containers e qualidade de manutenção
 
@@ -135,9 +135,9 @@ As regras de borda e canto foram consolidadas em blocos únicos, preservando a l
 **Limite:** a hierarquia ainda é lógica e as superfícies continuam irmãs dos componentes no DOM. Esta revisão não implementa containers DOM aninhados, coordenadas locais ou clipping.
 
 
-## 8. Implementação estrutural de containers — 1.0.0.231
+## 8. Tentativa experimental de containers — 1.0.0.231 (revertida)
 
-A renderização agora cria um wrapper DOM por grupo, aninhado sob o wrapper de seu grupo superior. Os componentes são movidos para o container que os possui diretamente; componentes não agrupados permanecem filhos do Canvas. A superfície visual continua separada do conteúdo e é calculada pelos descendentes visíveis.
+A versão 1.0.0.231 tentou criar um wrapper DOM por grupo e mover os componentes para seus respectivos containers. A regressão de renderização observada levou à reversão no hotfix 1.0.0.232. O renderer atual mantém todos os componentes como filhos diretos do Canvas e desenha as superfícies de grupo separadamente. Este registro é histórico, não uma descrição da implementação vigente.
 
 A reconciliação preserva os nós dos componentes: primeiro os move temporariamente para o Canvas, remove os wrappers antigos e então reconstrói a árvore. Isso evita substituir os elementos e perder estado transitório, como foco e conteúdo de campos.
 
