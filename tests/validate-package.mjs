@@ -1256,6 +1256,10 @@ assert.match(saveCanvasMethod, /const visualOrder = \[\.\.\.layout\.components\]
   "O salvamento do Canvas deve persistir a ordem visual dos componentes soltos");
 assert.match(saveCanvasMethod, /group\.componentIds = \[\.\.\.\(group\.componentIds \?\? \[\]\)\]\.sort/,
   "O salvamento do Canvas deve alinhar a ordem dos membros diretos à pilha visual");
+assert.match(saveCanvasMethod, /visualOrder\.forEach\(\(component, index\) => \{ component\.stackOrder = index; \}\)/,
+  "O desempate stackOrder deve ser normalizado para não ultrapassar as faixas de z do renderer");
+assert.match(changeLayerMethod, /component\.stackOrder = index/,
+  "Reordenar camadas deve normalizar o desempate junto com z");
 
 assert.match(sheetCode, /layoutReadSnapshots\.set\(layouts/);
 assert.match(sheetCode, /mergeLayoutSnapshots\(snapshot\.layouts, layouts, latest\)/);
