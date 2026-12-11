@@ -55,6 +55,35 @@ assert.deepEqual(
   ]
 );
 
+// A malformed runtime snapshot must be deterministic even before persisted-data repair.
+const duplicateRuntimeGroups = [
+  { id: "duplicate-runtime", componentIds: ["first-card"] },
+  { id: "duplicate-runtime", parentGroupId: "missing", componentIds: ["second-card"] },
+  { id: "child-of-duplicate", parentGroupId: "duplicate-runtime", componentIds: ["child-card"] }
+];
+const duplicateRuntimeComponents = [
+  { id: "first-card" }, { id: "second-card" }, { id: "child-card" }
+];
+const duplicateRuntimeHierarchy = buildGroupHierarchy(duplicateRuntimeGroups, duplicateRuntimeComponents);
+assert.equal(
+  duplicateRuntimeHierarchy.groupById.get("duplicate-runtime"),
+  duplicateRuntimeGroups[0],
+  "the first duplicate ID must remain canonical; a later record must not replace it"
+);
+assert.deepEqual(duplicateRuntimeHierarchy.roots, ["duplicate-runtime"]);
+assert.deepEqual(duplicateRuntimeHierarchy.directComponents.get("duplicate-runtime"), ["first-card"]);
+assert.equal(duplicateRuntimeHierarchy.componentOwner.has("second-card"), false);
+assert.equal(
+  duplicateRuntimeHierarchy.parentById.get("child-of-duplicate"),
+  "duplicate-runtime",
+  "existing children must continue to resolve to the first occurrence"
+);
+assert.equal(
+  validateGroupParent(duplicateRuntimeGroups, "child-of-duplicate", "duplicate-runtime"),
+  true,
+  "parent validation must use the same first-occurrence identity rule"
+);
+
 const inheritedState = buildGroupHierarchy(
   [
     { id: "outer", hidden: true, locked: true },
