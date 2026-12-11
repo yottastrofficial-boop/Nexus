@@ -51,6 +51,43 @@ import { applyGroupLayouts, normalizeGroupPresentation } from "../scripts/core/g
   );
 }
 
+// Phase 0 characterization: preserve the current logical hierarchy contract.
+{
+  const emptyGroup = { id: "empty-group", parentGroupId: "", componentIds: [] };
+  const emptyHierarchy = buildGroupHierarchy([emptyGroup], []);
+  assert.deepEqual(emptyHierarchy.roots, ["empty-group"],
+    "A hierarquia lógica reconhece grupos vazios; a remoção posterior ocorre na normalização do layout");
+  assert.deepEqual(emptyHierarchy.descendants.get("empty-group"), [],
+    "Um grupo vazio deve possuir uma lista de descendentes vazia, não indefinida");
+  assert.equal(applyGroupLayouts([emptyGroup], []).groups.length, 1,
+    "O motor puro de composição não deve descartar grupos vazios");
+}
+{
+  const duplicateOwnership = buildGroupHierarchy([
+    { id: "owner-first", componentIds: ["shared"] },
+    { id: "owner-second", componentIds: ["shared"] }
+  ], [{ id: "shared" }]);
+  assert.equal(duplicateOwnership.componentOwner.get("shared"), "owner-first",
+    "Caracterização temporária: hoje a primeira atribuição vence silenciosamente; a Fase 1 deve substituir isso por validação explícita");
+  assert.deepEqual(duplicateOwnership.directComponents.get("owner-second"), [],
+    "A segunda atribuição duplicada é ignorada atualmente e precisa ser reportada, não tratada como regra de domínio");
+}
+{
+  const sourceComponents = [
+    { id: "fixed-a", x: 10, y: 10, w: 40, h: 30 },
+    { id: "fixed-b", x: 100, y: 80, w: 60, h: 30 }
+  ];
+  const result = applyGroupLayouts([
+    { id: "stack", componentIds: ["fixed-a", "fixed-b"], layoutMode: "horizontal", gap: 8 }
+  ], sourceComponents);
+  assert.deepEqual(result.components.map(component => [component.id, component.w, component.h]),
+    [["fixed-a", 40, 30], ["fixed-b", 60, 30]],
+    "A composição não deve redimensionar os componentes para fazê-los caber no grupo");
+  assert.deepEqual(sourceComponents.map(component => [component.x, component.y]),
+    [[10, 10], [100, 80]],
+    "A composição deve operar sobre cópias e preservar a entrada original");
+}
+
 // Nested group hierarchy regression tests.
 assert.equal(getMediaKind("https://i.imgur.com/fNhOxpm.jpeg"), "image", "URLs diretas de imagem devem ser classificadas");
 assert.equal(getMediaKind("https://cdn.example.test/track.mp3?token=abc"), "audio", "URLs de áudio assinadas devem ser classificadas sem query string");
