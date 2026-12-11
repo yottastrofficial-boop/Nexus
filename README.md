@@ -2,7 +2,7 @@
 
 Versão 1.0.0.233 — build de homologação do protótipo isolado de containers DOM.
 
-A versão 1.0.0.232 continua sendo a versão estável publicada. A main agora contém a 1.0.0.233 para teste no Foundry: ela inclui o protótipo reversível de containers DOM, mas não o conecta à ficha de produção. O renderer estável continua ativo, mantendo componentes como filhos diretos do Canvas e superfícies de grupo separadas. A publicação estável e a sincronização do manifesto dependem da aprovação dos workflows e da confirmação do pacote.
+**Versão estável publicada: 1.0.0.232.** A versão 1.0.0.232 continua sendo a versão estável publicada. A main agora contém a 1.0.0.233 para teste no Foundry: ela inclui o protótipo reversível de containers DOM, mas não o conecta à ficha de produção. O renderer estável continua ativo, mantendo componentes como filhos diretos do Canvas e superfícies de grupo separadas. A publicação estável e a sincronização do manifesto dependem da aprovação dos workflows e da confirmação do pacote.
 
 **Versão do pacote candidato:** 1.0.0.233. O protótipo pode ser exercitado em ambiente de teste; não representa substituição do renderer de produção nem homologação funcional. A versão estável continua sendo a 1.0.0.232 até a publicação do pacote candidato.
 
