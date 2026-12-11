@@ -1,6 +1,6 @@
 ## Build de teste 1.0.0.234 — modernização hierárquica do Canvas
 
-A 1.0.0.234 integra a cadeia de correções de hierarquia, interações, reparentamento, ordenação e histórico do Canvas. O renderer de produção permanece plano; nenhum novo campo de ordenação persistido foi introduzido. A publicação estável depende da aprovação dos workflows, da construção do pacote e da confirmação do asset `nexus.zip`; o workflow sincroniza o manifesto somente após esses gates. O manifesto estável permanece em 1.0.0.233 até a confirmação do pacote. A homologação manual no Foundry VTT 14.360 continua obrigatória, especialmente para grupos aninhados, persistência após reabertura, ordenação e Undo/Redo.
+A 1.0.0.234 integra a cadeia de correções de hierarquia, interações, reparentamento, ordenação e histórico do Canvas. O renderer de produção permanece plano; nenhum novo campo de ordenação persistido foi introduzido. A publicação estável depende da aprovação dos workflows, da construção do pacote e da confirmação do asset `nexus.zip`; o workflow sincroniza o manifesto somente após esses gates. A release v1.0.0.234 e o asset `nexus.zip` foram confirmados, e o manifesto estável foi sincronizado para 1.0.0.234. A homologação manual no Foundry VTT 14.360 continua obrigatória, especialmente para grupos aninhados, persistência após reabertura, ordenação e Undo/Redo.
 
 
 ## Hotfix 1.0.0.232 — restauração do renderer do Canvas
