@@ -193,14 +193,11 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         parentId = sheet._groupHierarchy?.parentById.get(parentId) ?? "";
       }
     };
-    // Layout comes from the rendered context, avoiding an asynchronous race during listener setup.
-    sheet._currentLayout = sheet._currentLayout ?? {groups:[]};
-    try {
-      const raw = sheet.actor.getFlag("nexus", "layouts") ?? {};
-      sheet._currentLayout = raw[sheet._activeLayoutId()] ?? sheet._currentLayout;
-    } catch (error) {
-      console.warn("NEXUS | Não foi possível recuperar o layout ativo durante a montagem dos grupos", error);
-    }
+    // Use the normalized layout already prepared by the sheet lifecycle.
+    // Reading Actor flags directly here bypasses _readLayouts()/_normalizeLayout()
+    // and can reintroduce duplicate IDs, invalid parents and stale group frames.
+    sheet._currentLayout ??= { groups: [] };
+    if (!Array.isArray(sheet._currentLayout.groups)) sheet._currentLayout.groups = [];
     renderGroups();
     updateConnectedCorners();
     const sizeReadout = document.createElement("div"); sizeReadout.className = "nexus-resize-readout"; sizeReadout.hidden = true; canvas.append(sizeReadout);
