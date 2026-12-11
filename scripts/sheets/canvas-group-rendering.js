@@ -78,7 +78,8 @@ export function renderCanvasGroups(sheet, root) {
     container.hidden = !!group.hidden;
     if (group.locked) container.classList.add("is-locked");
 
-    const members = (membersByGroupId.get(id) ?? []).filter(element => !element.hidden);
+    const descendantIds = hierarchy.descendants.get(String(group.id)) ?? [];
+    const members = descendantIds.map(componentId => elementById.get(String(componentId))).filter(element => element && !element.hidden);
     if (members.length) {
       const rects = members.map(getElementRect);
       const bounds = rects.reduce((result, rect) => ({
