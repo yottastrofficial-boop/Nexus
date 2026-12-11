@@ -1,3 +1,7 @@
+## Atualização 1.0.0.232 — recuperação da renderização do Canvas
+
+A tentativa de converter grupos em containers DOM na versão 1.0.0.231 foi revertida por causar desaparecimento e intermitência dos componentes. O renderer estável mantém cards como filhos diretos do Canvas e desenha as superfícies dos grupos separadamente. Não há migração dos dados dos personagens. Containers DOM reais continuam como objetivo futuro, condicionado a um modelo explícito de coordenadas, camadas, clipping e interação hierárquica.
+
 ## Versão 1.0.0.230 — Correções integradas dos grupos do Canvas
 
 A 1.0.0.230 integra os guardas de interação nos modos efetivos, conecta o gesto de movimentação coletiva, unifica os renderizadores de grupos, calcula limites a partir da geometria atual sem mutar dados persistidos e preserva cores e bordas dos componentes agrupados. A versão está sendo preparada para instalação e homologação prática no Foundry VTT 14.360. CI e build automatizado são gates de publicação, não substituem o teste funcional manual. O checkpoint funcional confirmado permanece em 1.0.0.70.

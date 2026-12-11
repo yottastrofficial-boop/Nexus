@@ -1,3 +1,11 @@
+## 1.0.0.232 — Hotfix de renderização dos componentes do Canvas
+
+- Reverte a reparentagem dos componentes em wrappers DOM, que causou cards ausentes/intermitentes.
+- Restaura os componentes como filhos diretos do Canvas e mantém as superfícies de grupo separadas.
+- Remove os estilos experimentais de containers DOM do manifesto.
+- **Validação automatizada:** em execução; a suíte deve impedir futuras reparentagens pelo renderer de grupos.
+- **Homologação:** testar a ficha no Foundry VTT 14.360 após a publicação.
+
 ## 1.0.0.230 — Correções integradas dos grupos do Canvas
 
 - Normaliza os modos de interação do Canvas e conecta o gesto de movimentação coletiva à superfície do grupo.
