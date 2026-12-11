@@ -114,10 +114,10 @@ const descendants = id => { const out=[]; for(const c of children(id)){out.push(
 const depth = n => {let d=0,p=n.parentId;while(p){d++;p=byId(p)?.parentId||null;if(d>nodes.length)break;}return d;};
 const isAncestor = (a,b) => {let p=byId(b)?.parentId;while(p){if(p===a)return true;p=byId(p)?.parentId;}return false;};
 const normalizedSelection = () => [...selected].filter(id=>!([...selected].some(other=>other!==id&&isAncestor(other,id))));
-function bounds(n){
+function bounds(n,ignoreCollapse=false){
   if(n.type==="card")return {x:n.x,y:n.y,w:n.w,h:n.h};
-  if(n.collapsed)return {x:n._x??n.x,y:n._y??n.y,w:Math.max(130,n.minW||130),h:38};
-  const kids=children(n.id).map(bounds);
+  if(n.collapsed&&!ignoreCollapse){const full=bounds(n,true);return {x:full.x,y:full.y,w:Math.max(130,Math.min(full.w,n.minW||full.w)),h:38};}
+  const kids=children(n.id).map(child=>bounds(child,ignoreCollapse));
   if(!kids.length)return {x:n.x,y:n.y,w:n.w||180,h:n.h||100};
   const pad=n.kind==="folder"?12:18;
   const x=Math.min(...kids.map(b=>b.x))-pad,y=Math.min(...kids.map(b=>b.y))-pad;
@@ -132,6 +132,7 @@ function render(){
   const canvas=$("canvas"); canvas.innerHTML="";
   const groups=nodes.filter(n=>n.type==="group").sort(depthSort);
   for(const g of groups){
+    if(hasCollapsedAncestor(g.id))continue;
     const b=bounds(g), el=document.createElement("div");
     el.className="group-surface "+g.kind+(g.collapsed?" collapsed":"")+(selected.has(g.id)?" selected":"");
     Object.assign(el.style,{left:b.x+"px",top:b.y+"px",width:b.w+"px",height:b.h+"px"});
@@ -236,12 +237,13 @@ function removeSelected(){
   nodes=nodes.filter(n=>!remove.has(n.id));selected.clear();markDirty();render();
 }
 function duplicateSelected(){
-  const ids=normalizedSelection();const clones=[];
+  const ids=normalizedSelection();const clones=[],rootCloneIds=[];
   for(const id of ids){const root=byId(id);if(!root)continue;const tree=[root,...(root.type==="group"?descendants(id):[])];const map=new Map();
     tree.forEach(n=>map.set(n.id,uid()));
     tree.forEach(n=>{const copy={...n,id:map.get(n.id),parentId:n.id===id?root.parentId:map.get(n.parentId),x:n.x+24,y:n.y+24,name:n.name+" (cópia)"};clones.push(copy);});
+    rootCloneIds.push(map.get(id));
   }
-  nodes.push(...clones);selected=new Set(clones.filter(n=>ids.some(id=>n.id===id)).map(n=>n.id));markDirty();render();
+  nodes.push(...clones);selected=new Set(rootCloneIds);markDirty();render();
 }
 function translateNode(id,dx,dy){
   const n=byId(id);if(!n)return;
