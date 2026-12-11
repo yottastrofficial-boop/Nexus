@@ -158,6 +158,18 @@ export function buildGroupHierarchy(groups = [], components = []) {
 }
 
 /**
+ * Returns the roots of a copied/created group composition in input order.
+ * A group is a root when its parent is not part of the supplied composition;
+ * never assume the first array entry is the root.
+ */
+export function getGroupRootIds(groups = []) {
+  const ids = new Set((groups ?? []).filter(group => group?.id).map(group => String(group.id)));
+  return (groups ?? [])
+    .filter(group => group?.id && !ids.has(String(group.parentGroupId ?? "")))
+    .map(group => String(group.id));
+}
+
+/**
  * Resolves a mixed selection into independent structural units.
  * Selected descendant groups are folded into their selected ancestor, and
  * components already covered by a selected group are not moved twice.
