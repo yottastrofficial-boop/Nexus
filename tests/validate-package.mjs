@@ -27,6 +27,7 @@ import { activateActorSheetResourceListeners } from "../scripts/sheets/actor-she
 import { slugifyActorAlias, isSafeActorAliasKey, normalizeActorAliasDefinition, createUniqueActorAliasKey, moveActorAliasCustomData, replaceActorAliasLayoutReferences, createActorAliasDefaultValue, createActorAliasCopyDefinition, getActorAliasCustomValue } from "../scripts/core/actor-aliases.js";
 import { isMediaSource, isImageSource, isVideoSource, isAudioSource, isUsableTokenSource, getMediaKind, DEFAULT_FOUNDRY_TOKEN_IMAGE } from "../scripts/sheets/actor-sheet-media.js";
 import { applyGroupLayouts, normalizeGroupPresentation } from "../scripts/core/group-composition.js";
+import { normalizeGroupFrame, computeGroupFrames, resizeGroupFrame, translateGroupContents } from "../scripts/core/group-geometry.js";
 
 // Attribute initialization must preserve legacy nested storage and metadata.
 {
@@ -49,6 +50,62 @@ import { applyGroupLayouts, normalizeGroupPresentation } from "../scripts/core/g
     { "system.attributes.for": 0 },
     "Atributos escalares ausentes devem continuar recebendo o valor padrão"
   );
+}
+
+// Phase 2: independent group frames and deterministic nested geometry.
+{
+  const groups = [
+    { id: "outer", parentGroupId: "", componentIds: ["outside-a"], geometryMode: "content" },
+    { id: "fixed-child", parentGroupId: "outer", componentIds: ["inside"], geometryMode: "fixed", frame: { x: 100, y: 80, w: 180, h: 120 } },
+    { id: "empty-fixed", parentGroupId: "outer", componentIds: [], geometryMode: "fixed", frame: { x: 320, y: 80, w: 90, h: 70 } }
+  ];
+  const components = [
+    { id: "outside-a", x: 10, y: 20, w: 40, h: 30 },
+    { id: "inside", x: 130, y: 110, w: 20, h: 20 }
+  ];
+  const geometry = computeGroupFrames(groups, components);
+  assert.deepEqual(geometry.frames.get("fixed-child"), { x: 100, y: 80, w: 180, h: 120 },
+    "Um grupo fixo deve conservar seu quadro independente dos membros");
+  assert.deepEqual(geometry.frames.get("empty-fixed"), { x: 320, y: 80, w: 90, h: 70 },
+    "Um grupo vazio pode manter geometria explícita");
+  assert.deepEqual(geometry.frames.get("outer"), { x: 10, y: 20, w: 400, h: 180 },
+    "Um grupo baseado em conteúdo deve abranger componentes diretos e quadros dos subgrupos");
+  assert.deepEqual(normalizeGroupFrame({ x: 0, y: 0, w: 10, h: 30 }), null,
+    "Quadros abaixo do tamanho mínimo devem ser rejeitados");
+}
+{
+  const groups = [{ id: "frame", componentIds: ["a"], frame: { x: 0, y: 0, w: 200, h: 120 } }];
+  const components = [{ id: "a", x: 20, y: 30, w: 60, h: 40 }];
+  const resized = resizeGroupFrame(groups, "frame", { x: 5, y: 6, w: 300, h: 220 });
+  assert.equal(resized.ok, true);
+  assert.equal(resized.groups[0].geometryMode, "fixed");
+  assert.deepEqual(resized.groups[0].frame, { x: 5, y: 6, w: 300, h: 220 });
+  assert.deepEqual(components[0], { id: "a", x: 20, y: 30, w: 60, h: 40 },
+    "Redimensionar o quadro não deve escalar nem reposicionar os filhos");
+  assert.equal(resizeGroupFrame(groups, "missing", { x: 0, y: 0, w: 80, h: 80 }).ok, false);
+}
+{
+  const groups = [
+    { id: "root", parentGroupId: "", componentIds: ["a"], frame: { x: 0, y: 0, w: 100, h: 80 }, geometryMode: "fixed" },
+    { id: "nested", parentGroupId: "root", componentIds: ["b"], frame: { x: 20, y: 20, w: 40, h: 40 }, geometryMode: "fixed", layoutOrigin: { x: 24, y: 28 } },
+    { id: "sibling", parentGroupId: "", componentIds: ["c"], frame: { x: 200, y: 200, w: 50, h: 50 }, geometryMode: "fixed" }
+  ];
+  const components = [
+    { id: "a", x: 10, y: 10, w: 20, h: 20 },
+    { id: "b", x: 30, y: 30, w: 20, h: 20 },
+    { id: "c", x: 210, y: 210, w: 20, h: 20 }
+  ];
+  const moved = translateGroupContents(groups, components, "root", 15, -5);
+  assert.equal(moved.ok, true);
+  assert.deepEqual(moved.groups.map(group => group.frame), [
+    { x: 15, y: -5, w: 100, h: 80 },
+    { x: 35, y: 15, w: 40, h: 40 },
+    { x: 200, y: 200, w: 50, h: 50 }
+  ]);
+  assert.deepEqual(moved.groups[1].layoutOrigin, { x: 39, y: 23 });
+  assert.deepEqual(moved.components.map(component => [component.x, component.y]), [[25, 5], [45, 25], [210, 210]]);
+  assert.deepEqual(groups[0].frame, { x: 0, y: 0, w: 100, h: 80 },
+    "A translação deve preservar os objetos originais");
 }
 
 // Phase 1: hierarchy validation and safe, immutable ownership operations.
