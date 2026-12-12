@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { getMovableCanvasElements } from "../scripts/sheets/canvas-interactions.js";
+import { getMovableCanvasElements, getMovableGroupElements } from "../scripts/sheets/canvas-interactions.js";
 
 const makeElement = (id, { hidden = false, classes = [] } = {}) => ({
   dataset: { id },
@@ -33,7 +33,45 @@ assert.deepEqual(
   "the helper must accept iterable selection IDs as well as a Set"
 );
 
+const group = { id: "parent", locked: false, hidden: false };
+const lockedGroup = { id: "locked-parent", locked: true, hidden: false };
+const hiddenGroup = { id: "hidden-parent", locked: false, hidden: true };
+const childGroup = { id: "child", locked: false, hidden: false };
+assert.deepEqual(
+  getMovableGroupElements(group, [], [movable, locked, hiddenClass]),
+  [movable],
+  "a group move must retain eligible descendants while leaving individually locked/hidden members selected but stationary"
+);
+assert.deepEqual(
+  getMovableGroupElements(group, [childGroup, lockedGroup], [movable]),
+  [],
+  "a locked ancestor must prevent movement of the entire descendant group"
+);
+assert.deepEqual(
+  getMovableGroupElements(group, [hiddenGroup], [movable]),
+  [],
+  "a hidden ancestor must prevent movement of the entire descendant group"
+);
+assert.deepEqual(
+  getMovableGroupElements({ ...group, locked: true }, [], [movable]),
+  [],
+  "a locked group must not move any descendants"
+);
+assert.deepEqual(
+  getMovableGroupElements(group, [], [locked, hiddenClass]),
+  [],
+  "a group with no eligible descendants must be a no-op"
+);
+
 const source = await readFile(new URL("../scripts/sheets/canvas-interactions.js", import.meta.url), "utf8");
+const groupMove = source.slice(source.indexOf("const beginGroupMove"), source.indexOf('canvas.tabIndex = 0'));
+assert.match(groupMove, /getMovableGroupElements\(group, ancestors, groupMembers\)/,
+  "group pointer movement must use the same effective visibility/lock policy as keyboard movement");
+assert.match(groupMove, /setSelection\(groupMembers\.map/ ,
+  "mixed group selection must retain locked/hidden members in the visual selection");
+assert.match(groupMove, /const starts = movableMembers\.map/,
+  "only eligible descendants may enter the group movement gesture");
+
 const begin = source.slice(source.indexOf("const beginKeyboardMove"), source.indexOf("const applyKeyboardMoveFrame"));
 assert.match(begin, /getMovableCanvasElements\(keyboardMoveAllElements, sheet\._selectedIds\)/,
   "keyboard movement must use the shared eligibility filter");
