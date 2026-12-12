@@ -10298,3 +10298,19 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 .nexus-sheet:is([data-mode="edit"],[data-mode="play"]) .nexus-canvas .nexus-component.is-group-member[style*="--nexus-component-border"]:not(.is-selected):not(.is-group-related):not(.is-group-selection-member) {
   border-color: var(--nexus-component-border) !important;
 }
+
+
+/* Canvas selection feedback: the selected component's own edge is the primary cue. */
+.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-selected,
+.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-member.is-selected {
+  outline: 2px solid var(--nexus-highlight-color, #78b7e8) !important;
+  outline-offset: 1px !important;
+  border-color: var(--nexus-highlight-color, #78b7e8) !important;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 38%, transparent),
+              inset 0 0 0 1px color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 24%, transparent) !important;
+  z-index: calc(var(--nexus-layer, 0) + 2) !important;
+}
+.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-selected:focus,
+.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-selected:hover {
+  outline-color: var(--nexus-highlight-color, #78b7e8) !important;
+}
