@@ -58,6 +58,11 @@ assert.deepEqual(
   "a locked group must not move any descendants"
 );
 assert.deepEqual(
+  getMovableGroupElements({ ...group, hidden: true }, [], [movable]),
+  [],
+  "a hidden group must not move any descendants"
+);
+assert.deepEqual(
   getMovableGroupElements(group, [], [locked, hiddenClass]),
   [],
   "a group with no eligible descendants must be a no-op"
