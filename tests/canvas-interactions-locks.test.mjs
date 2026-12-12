@@ -76,6 +76,12 @@ assert.match(groupMove, /setSelection\(groupMembers\.map/ ,
   "mixed group selection must retain locked/hidden members in the visual selection");
 assert.match(groupMove, /const starts = movableMembers\.map/,
   "only eligible descendants may enter the group movement gesture");
+assert.match(groupMove, /const clearPointerIntent = \(\) =>/,
+  "selection-only pointer paths must have a shared gesture-state cleanup");
+assert.match(groupMove, /setSelection\(\[\.\.\.next\]\);\s*clearPointerIntent\(\)/,
+  "modifier-clicking a group must not leave the Canvas in an active gesture state");
+assert.match(groupMove, /if \(component\?\.classList\.contains\("is-locked"\)\) \{ clearPointerIntent\(\); return; \}/,
+  "clicking a locked component must clear the transient pointer state");
 
 const begin = source.slice(source.indexOf("const beginKeyboardMove"), source.indexOf("const applyKeyboardMoveFrame"));
 assert.match(begin, /getMovableCanvasElements\(keyboardMoveAllElements, sheet\._selectedIds\)/,
