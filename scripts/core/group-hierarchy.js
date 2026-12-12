@@ -139,6 +139,25 @@ export function getGroupDescendantComponentIds(groupId, hierarchy) {
 }
 
 /**
+ * Resolves inherited visibility and lock state for a component through its
+ * nearest owning group and every structural ancestor.
+ */
+export function getEffectiveGroupState(componentId, hierarchy) {
+  const ownerId = hierarchy?.componentOwner?.get(String(componentId ?? "")) ?? "";
+  let cursor = ownerId, hidden = false, locked = false;
+  const visited = new Set();
+  while (cursor && !visited.has(cursor)) {
+    visited.add(cursor);
+    const group = hierarchy?.groupById?.get(cursor);
+    if (!group) break;
+    hidden ||= !!group.hidden;
+    locked ||= !!group.locked;
+    cursor = hierarchy?.parentById?.get(cursor) ?? "";
+  }
+  return { hidden, locked, groupId: ownerId };
+}
+
+/**
  * Expands selected components to the complete subtree of each component's
  * nearest owning group. Loose components remain individually selected.
  */
