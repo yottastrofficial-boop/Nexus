@@ -81,7 +81,7 @@ assert.match(source, /const clearPointerIntent = \(\) =>/,
 const pointerDown = source.slice(source.indexOf('listen(canvas,"pointerdown"'), source.indexOf("let lastCursorTarget"));
 assert.match(pointerDown, /setSelection\(\[\.\.\.next\]\);\s*clearPointerIntent\(\)/,
   "modifier-clicking a group must not leave the Canvas in an active gesture state");
-assert.match(pointerDown, /if \(component\?\.classList\.contains\("is-locked"\)\) \{ clearPointerIntent\(\); return; \}/,
+assert.match(pointerDown, /if\(component\?\.classList\.contains\("is-locked"\)\) \{ clearPointerIntent\(\); return; \}/,
   "clicking a locked component must clear the transient pointer state");
 
 const begin = source.slice(source.indexOf("const beginKeyboardMove"), source.indexOf("const applyKeyboardMoveFrame"));
