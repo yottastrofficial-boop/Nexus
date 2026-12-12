@@ -75,3 +75,23 @@ Executar em mundo descartável, como GM, com a versão candidata instalada. Não
 - Nenhum erro novo do NEXUS no console.
 
 **Limite:** o harness Playwright existente ainda cobre apenas o smoke test geral e diagnóstico do sidebar. Não há automação de Canvas no Foundry real nesta entrega; este roteiro requer execução local e evidências antes da aprovação final.
+
+
+## Revisão complementar — sincronização da árvore e superfícies
+
+A revisão encontrou uma diferença entre o estado efetivo aplicado aos cards e o estado exibido em algumas superfícies/linhas da árvore. A implementação agora calcula separadamente o estado próprio e o herdado de cada grupo:
+
+- A árvore de organização apresenta visibilidade e bloqueio efetivos para grupos e componentes descendentes.
+- As dicas dos controles distinguem estado herdado de estado próprio, sem alterar o alvo da ação: o botão continua alterando somente a configuração do item selecionado.
+- Superfícies de grupos aninhados recebem as classes e o atributo `hidden` conforme o estado efetivo dos ancestrais.
+- Testes unitários cobrem estado próprio, herdado e combinação de ambos; teste de contrato confirma que o renderer consome o estado efetivo.
+
+## Compatibilidade Foundry
+
+A documentação oficial consultada foi a API V14 e as notas de versão 14.371 (26 nov 2026). O projeto ainda declara `verified: 14.360` no `system.json`; não alterei essa declaração sem homologação manual. O roteiro de homologação deve cobrir pelo menos a versão declarada pelo projeto (14.360) e a versão estável atual (14.371), antes de ampliar o campo `verified`.
+
+A documentação oficial alerta que a API pública é a superfície recomendada e que métodos privados podem mudar sem período de depreciação. Esta revisão não introduziu novas chamadas à API interna do Foundry.
+
+## Limites de evidência
+
+Os testes Node/CI não executam gestos reais no Canvas do Foundry. O harness Playwright presente no repositório continua sendo smoke test de inicialização e abertura de ficha; não o descrevemos como teste de grupos. A homologação visual e interativa segue pendente.
