@@ -1,10 +1,10 @@
 # NEXUS RPG
 
-Versão 1.0.0.235 — build de homologação das correções de estado herdado e interações de grupos do Canvas.
+Versão 1.0.0.235 — versão estável publicada com correções de estado herdado e interações de grupos do Canvas.
 
-**Versão do pacote em preparação:** 1.0.0.235. Esta build reúne correções de estado efetivo de bloqueio/ocultação em grupos aninhados, apresentação da árvore de camadas e limpeza de interações sem gesto. O renderer de produção permanece plano, com componentes como filhos diretos do Canvas e superfícies de grupo separadas; não há migração dos dados persistidos.
+**Versão estável publicada:** 1.0.0.235. O pacote `nexus.zip` foi publicado e o manifesto estável foi sincronizado pelo workflow oficial. Esta build reúne correções de estado efetivo de bloqueio/ocultação em grupos aninhados, apresentação da árvore de camadas e limpeza de interações sem gesto. O renderer de produção permanece plano, com componentes como filhos diretos do Canvas e superfícies de grupo separadas; não há migração dos dados persistidos.
 
-Versão 1.0.0.234 é a versão estável publicada. **Manifesto estável atual:** 1.0.0.234. O manifesto de instalação só será sincronizado para 1.0.0.235 depois que o workflow oficial publicar a release e confirmar o asset `nexus.zip`.
+O manifesto estável aponta para a versão 1.0.0.235. A release `v1.0.0.235` e o asset `nexus.zip` estão publicados; o manifesto está sincronizado.
 
 **Compatibilidade declarada:** Foundry VTT 14, build 360. Não declarar builds posteriores como verificadas sem homologação manual.
 
