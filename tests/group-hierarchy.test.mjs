@@ -3,6 +3,7 @@ import {
   buildGroupHierarchy,
   getUniqueGroupDefinitions,
   getGroupDescendantComponentIds,
+  getEffectiveGroupState,
   getGroupTreeSnapshot,
   getGroupsForUngroup,
   moveComponentToGroup,
@@ -30,6 +31,28 @@ assert.deepEqual(hierarchy.directComponents.get("child"), ["b"]);
 assert.equal(hierarchy.componentOwner.get("a"), "root", "the first valid group keeps ownership of a duplicated component");
 assert.deepEqual(getGroupDescendantComponentIds("root", hierarchy), ["a", "b"]);
 assert.deepEqual(getGroupDescendantComponentIds("unknown", hierarchy), []);
+
+const effectiveStateGroups = [
+  { id: "state-root", componentIds: ["root-member"], locked: true },
+  { id: "state-child", parentGroupId: "state-root", componentIds: [], hidden: true },
+  { id: "state-grandchild", parentGroupId: "state-child", componentIds: ["deep-member"] },
+  { id: "visible-root", componentIds: ["visible-member"] }
+];
+const effectiveStateHierarchy = buildGroupHierarchy(effectiveStateGroups, [
+  { id: "root-member" }, { id: "deep-member" }, { id: "visible-member" }, { id: "loose-member" }
+]);
+assert.deepEqual(getEffectiveGroupState("deep-member", effectiveStateHierarchy),
+  { hidden: true, locked: true, groupId: "state-grandchild" },
+  "component state must inherit both hidden and locked flags through every nested ancestor");
+assert.deepEqual(getEffectiveGroupState("root-member", effectiveStateHierarchy),
+  { hidden: false, locked: true, groupId: "state-root" },
+  "direct group members must inherit their owner's state");
+assert.deepEqual(getEffectiveGroupState("visible-member", effectiveStateHierarchy),
+  { hidden: false, locked: false, groupId: "visible-root" },
+  "unrestricted groups must not inherit unrelated group states");
+assert.deepEqual(getEffectiveGroupState("loose-member", effectiveStateHierarchy),
+  { hidden: false, locked: false, groupId: "" },
+  "loose components must remain unaffected by group states");
 assert.deepEqual(
   hierarchy.rows.map(row => [row.id, row.kind, row.depth]),
   [
