@@ -1,9 +1,9 @@
 ## Em andamento — homologação da versão 1.0.0.235
 
 - A 1.0.0.235 consolida a resolução de bloqueio/ocultação próprios e herdados em grupos e componentes, apresenta o estado efetivo na árvore de camadas, aplica-o às superfícies de grupos aninhados e limpa estados transitórios em caminhos de seleção sem gesto.
-- A CI e a construção do pacote foram executadas; a homologação funcional e visual no Foundry VTT 14.360 continua pendente.
+- A CI, a construção do pacote, a release v1.0.0.235, o asset `nexus.zip` e a sincronização do manifesto foram confirmados; a homologação funcional e visual no Foundry VTT 14.360 continua pendente.
 - A integração de containers DOM permanece fora do renderer de produção. Os componentes continuam como filhos diretos do Canvas; não há migração de layouts persistidos.
-- O manifesto estável permanece em 1.0.0.234 até a publicação da release 1.0.0.235 e a confirmação do asset `nexus.zip`.
+- O manifesto estável aponta para 1.0.0.235.
 
 ## Em andamento — revisão estrutural dos grupos do Canvas
 
