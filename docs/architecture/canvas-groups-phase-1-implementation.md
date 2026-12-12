@@ -95,3 +95,18 @@ A documentação oficial alerta que a API pública é a superfície recomendada 
 ## Limites de evidência
 
 Os testes Node/CI não executam gestos reais no Canvas do Foundry. O harness Playwright presente no repositório continua sendo smoke test de inicialização e abertura de ficha; não o descrevemos como teste de grupos. A homologação visual e interativa segue pendente.
+
+
+## Revisão de interação — encerramento de ações sem gesto
+
+A inspeção do listener de `pointerdown` encontrou caminhos de seleção que retornavam sem iniciar um gesto nem limpar `_nexusInteractionActive` e `data-nexus-gesture-active`. Isso ocorria em ações como clique modificador em grupo, clique em componente bloqueado e abertura do inspetor por duplo clique. Dependendo de onde o ponteiro fosse solto, o Canvas podia permanecer marcado como interação ativa.
+
+A correção introduz `clearPointerIntent()` e a utiliza nesses caminhos sem gesto. Os testes de contrato agora verificam os principais retornos de seleção-only. Isso não substitui um teste real de pointer capture no navegador, mas elimina o estado transitório que permanecia sem necessidade.
+
+## Estado atual da revisão
+
+- Estado efetivo de grupo e componente agora é apresentado na árvore de camadas.
+- Dicas de ferramenta diferenciam bloqueio/ocultação herdados dos estados próprios.
+- Superfícies de grupos aninhados usam os estados efetivos.
+- Caminhos de seleção sem gesto limpam o estado transitório do Canvas.
+- O modelo persistido e o renderer sem wrappers DOM continuam preservados.
