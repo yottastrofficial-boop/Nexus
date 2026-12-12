@@ -19,7 +19,7 @@ import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
-import { buildGroupHierarchy, getGroupDescendantComponentIds, getEffectiveGroupState, getUniqueGroupDefinitions, getGroupsForUngroup, expandComponentSelectionToGroupSubtrees, validateGroupParent, validateGroupHierarchy, reparentGroup, reorderGroup, reparentGroups, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
+import { buildGroupHierarchy, getGroupDescendantComponentIds, getEffectiveGroupState, getEffectiveGroupFlags, getUniqueGroupDefinitions, getGroupsForUngroup, expandComponentSelectionToGroupSubtrees, validateGroupParent, validateGroupHierarchy, reparentGroup, reorderGroup, reparentGroups, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
@@ -720,6 +720,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const group = row.group;
       const children = hierarchy.children.get(row.id) ?? [];
       const members = row.componentIds.map(id => componentById.get(id)).filter(Boolean);
+      const state = getEffectiveGroupFlags(row.id, hierarchy);
       return {
         id: row.id,
         icon: String(group.layerIcon ?? ""),
@@ -729,8 +730,12 @@ export class NexusActorSheet extends NexusActorSheetBase {
         z: members.length ? Math.min(...members.map(item => Number(item.z) || 0)) : 0,
         stackOrder: members.length ? Math.min(...members.map(item => Number(item.stackOrder) || 0)) : 0,
         kind: "group",
-        hidden: !!group.hidden,
-        locked: !!group.locked,
+        hidden: state.hidden,
+        locked: state.locked,
+        ownHidden: state.ownHidden,
+        ownLocked: state.ownLocked,
+        inheritedHidden: state.inheritedHidden,
+        inheritedLocked: state.inheritedLocked,
         componentIds: row.componentIds,
         directComponentIds: row.directComponentIds,
         childGroupIds: children,
