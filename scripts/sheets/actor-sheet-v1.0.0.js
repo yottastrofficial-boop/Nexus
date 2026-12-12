@@ -693,17 +693,22 @@ export class NexusActorSheet extends NexusActorSheetBase {
     );
     this._groupHierarchy = hierarchy;
     const componentById = new Map(components.map(component => [component.id, component]));
-    const componentLayerById = new Map(components.map(component => [component.id, {
-      id: component.id,
-      label: component.customLabel || COMPONENTS[component.type]?.label || component.type,
-      icon: String(component.layerIcon ?? ""),
-      image: isImageSource(component.layerImage) ? component.layerImage : "",
-      z: Number(component.z) || 0,
-      stackOrder: Number(component.stackOrder) || 0,
-      kind: "component",
-      hidden: !!component.hidden,
-      locked: !!component.locked
-    }]));
+    const componentLayerById = new Map(components.map(component => {
+      const state = getEffectiveGroupState(component.id, hierarchy);
+      return [component.id, {
+        id: component.id,
+        label: component.customLabel || COMPONENTS[component.type]?.label || component.type,
+        icon: String(component.layerIcon ?? ""),
+        image: isImageSource(component.layerImage) ? component.layerImage : "",
+        z: Number(component.z) || 0,
+        stackOrder: Number(component.stackOrder) || 0,
+        kind: "component",
+        hidden: !!component.hidden || state.hidden,
+        locked: !!component.locked || state.locked,
+        inheritedHidden: state.hidden,
+        inheritedLocked: state.locked
+      }];
+    }));
     const visibleLayerRows = [];
     const collapsedDepths = [];
     for (const row of hierarchy.rows) {
