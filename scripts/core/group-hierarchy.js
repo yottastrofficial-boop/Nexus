@@ -158,6 +158,34 @@ export function getEffectiveGroupState(componentId, hierarchy) {
 }
 
 /**
+ * Resolves a group's own and inherited visibility/lock state for layer-tree
+ * presentation and group-surface interaction. Own flags remain available so
+ * controls can still toggle the group's local setting independently.
+ */
+export function getEffectiveGroupFlags(groupId, hierarchy) {
+  const id = String(groupId ?? "");
+  let cursor = id, hidden = false, locked = false;
+  const visited = new Set();
+  while (cursor && !visited.has(cursor)) {
+    visited.add(cursor);
+    const group = hierarchy?.groupById?.get(cursor);
+    if (!group) break;
+    hidden ||= !!group.hidden;
+    locked ||= !!group.locked;
+    cursor = hierarchy?.parentById?.get(cursor) ?? "";
+  }
+  const group = hierarchy?.groupById?.get(id);
+  return {
+    hidden,
+    locked,
+    ownHidden: !!group?.hidden,
+    ownLocked: !!group?.locked,
+    inheritedHidden: hidden && !group?.hidden,
+    inheritedLocked: locked && !group?.locked
+  };
+}
+
+/**
  * Expands selected components to the complete subtree of each component's
  * nearest owning group. Loose components remain individually selected.
  */
