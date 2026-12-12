@@ -3553,8 +3553,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       parentGroupId: group.parentGroupId && validGroupIds.has(String(group.parentGroupId)) ? String(group.parentGroupId) : "",
       componentIds: [...new Set((group.componentIds ?? []).filter(id => validIds.has(id)))]
     }));
-    let hierarchy = buildGroupHierarchy(layout.groups, layout.components);
-    hierarchy = buildGroupHierarchy(layout.groups, layout.components);
+    const hierarchy = buildGroupHierarchy(layout.groups, layout.components);
     for (const group of layout.groups) {
       const members = (hierarchy.descendants.get(String(group.id)) ?? []).map(id => componentsById.get(id)).filter(Boolean);
       if (!members.length) continue;
