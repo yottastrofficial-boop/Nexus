@@ -87,6 +87,12 @@ assert.match(source, /if \(!beginKeyboardMove\(\)\) return false/,
 
 console.log("Canvas interaction lock/visibility regressions passed.");
 
+const rendererSource = await readFile(new URL("../scripts/sheets/canvas-group-rendering.js", import.meta.url), "utf8");
+assert.match(rendererSource, /getEffectiveGroupFlags\(group\.id, hierarchy\)/,
+  "nested group surfaces must use inherited visibility and lock state");
+assert.match(rendererSource, /surface\.hidden = effectiveState\.hidden/,
+  "a group surface must be hidden when any ancestor is hidden");
+
 const sheetSource = await readFile(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
 const ungroupMethod = sheetSource.slice(sheetSource.indexOf("async _ungroupSelection"), sheetSource.indexOf("async _resetGlobalAppearance"));
 assert.match(ungroupMethod, /getGroupsForUngroup\(layout\.groups \?\? \[\], ids, this\._selectedGroupId, hierarchy\)/,
