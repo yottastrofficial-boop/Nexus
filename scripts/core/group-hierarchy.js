@@ -164,14 +164,19 @@ export function getEffectiveGroupState(componentId, hierarchy) {
  */
 export function getEffectiveGroupFlags(groupId, hierarchy) {
   const id = String(groupId ?? "");
-  let cursor = id, hidden = false, locked = false;
+  let cursor = id, hidden = false, locked = false, inheritedHidden = false, inheritedLocked = false;
   const visited = new Set();
   while (cursor && !visited.has(cursor)) {
     visited.add(cursor);
     const group = hierarchy?.groupById?.get(cursor);
     if (!group) break;
+    const isAncestor = cursor !== id;
     hidden ||= !!group.hidden;
     locked ||= !!group.locked;
+    if (isAncestor) {
+      inheritedHidden ||= !!group.hidden;
+      inheritedLocked ||= !!group.locked;
+    }
     cursor = hierarchy?.parentById?.get(cursor) ?? "";
   }
   const group = hierarchy?.groupById?.get(id);
@@ -180,11 +185,10 @@ export function getEffectiveGroupFlags(groupId, hierarchy) {
     locked,
     ownHidden: !!group?.hidden,
     ownLocked: !!group?.locked,
-    inheritedHidden: hidden && !group?.hidden,
-    inheritedLocked: locked && !group?.locked
+    inheritedHidden,
+    inheritedLocked
   };
 }
-
 /**
  * Expands selected components to the complete subtree of each component's
  * nearest owning group. Loose components remain individually selected.
