@@ -4,6 +4,7 @@ import {
   getUniqueGroupDefinitions,
   getGroupDescendantComponentIds,
   getEffectiveGroupState,
+  getEffectiveGroupFlags,
   getGroupTreeSnapshot,
   getGroupsForUngroup,
   moveComponentToGroup,
@@ -53,6 +54,22 @@ assert.deepEqual(getEffectiveGroupState("visible-member", effectiveStateHierarch
 assert.deepEqual(getEffectiveGroupState("loose-member", effectiveStateHierarchy),
   { hidden: false, locked: false, groupId: "" },
   "loose components must remain unaffected by group states");
+assert.deepEqual(getEffectiveGroupFlags("state-grandchild", effectiveStateHierarchy), {
+  hidden: true,
+  locked: true,
+  ownHidden: false,
+  ownLocked: false,
+  inheritedHidden: true,
+  inheritedLocked: true
+}, "nested groups must expose effective and inherited state separately");
+assert.deepEqual(getEffectiveGroupFlags("state-root", effectiveStateHierarchy), {
+  hidden: false,
+  locked: true,
+  ownHidden: false,
+  ownLocked: true,
+  inheritedHidden: false,
+  inheritedLocked: false
+}, "root group state must distinguish its own lock from inherited state");
 assert.deepEqual(
   hierarchy.rows.map(row => [row.id, row.kind, row.depth]),
   [
