@@ -346,6 +346,10 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       openComponentInspector();
     }, true);
     const saveAfterGesture = async touched => { await sheet._saveCanvas(html, touched); };
+    const clearPointerIntent = () => {
+      sheet._nexusInteractionActive = false;
+      delete canvas.dataset.nexusGestureActive;
+    };
     const beginGroupMove = (group, p, event) => {
       if (!group) return false;
       let ancestorId = sheet._groupHierarchy?.parentById?.get(String(group.id)) ?? "";
@@ -396,6 +400,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           for (const id of groupIds) alreadySelected ? next.delete(id) : next.add(id);
           sheet._selectedGroupId = null;
           setSelection([...next]);
+          clearPointerIntent();
           event.preventDefault();
           return;
         }
@@ -403,11 +408,12 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           if (beginGroupMove(group, p, event)) return;
           sheet._selectedGroupId = group.id;
           setSelection(membersByGroupId.get(String(group.id))?.map(element => element.dataset.id) ?? []);
+          clearPointerIntent();
           event.preventDefault();
           return;
         }
       }
-      if(component?.classList.contains("is-locked")) return;
+      if(component?.classList.contains("is-locked")) { clearPointerIntent(); return; }
       if(!component){gesture={type:"marquee",start:p,additive:mod,original:new Set(sheet._selectedIds)};selectionBox.hidden=true;Object.assign(selectionBox.style,{left:`${p.x}px`,top:`${p.y}px`,width:"0px",height:"0px"});canvas.setPointerCapture(event.pointerId);event.preventDefault();return;}
       const id=component.dataset.id; let edge=edgeAt(component,event);
       if (sheet._openAppearancePanels?.has("component")) {
@@ -428,10 +434,11 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         setSelection([id]);
         event.preventDefault(); event.stopPropagation();
         openComponentInspector();
+        clearPointerIntent();
         return;
       }
       lastComponentPointerDown = mod ? { id: null, at: 0 } : { id, at: now };
-      if(mod){const next=new Set(sheet._selectedIds);next.has(id)?next.delete(id):next.add(id);setSelection([...next]);return;}
+      if(mod){const next=new Set(sheet._selectedIds);next.has(id)?next.delete(id):next.add(id);setSelection([...next]);clearPointerIntent();return;}
       else {
         const groupId = component.dataset.groupId;
         const group = groupId ? (sheet._activeGroups ?? []).find(g => g.id === groupId) : null;
