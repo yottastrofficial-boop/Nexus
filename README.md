@@ -1,16 +1,14 @@
 # NEXUS RPG
 
-Versão 1.0.0.234 — build de homologação da modernização hierárquica do Canvas.
+Versão 1.0.0.235 — build de homologação das correções de estado herdado e interações de grupos do Canvas.
 
-**Versão 1.0.0.234** é a versão estável publicada e disponível para instalação. A main contém a implementação para teste no Foundry: ela consolida a integridade da hierarquia, as interações de grupos, a ordenação visual/persistida e o histórico de operações. O renderer de produção permanece plano, com componentes como filhos diretos do Canvas e superfícies de grupo separadas. A publicação e a sincronização do manifesto foram concluídas pelo workflow oficial após a aprovação da CI e a confirmação do pacote.
+**Versão do pacote em preparação:** 1.0.0.235. Esta build reúne correções de estado efetivo de bloqueio/ocultação em grupos aninhados, apresentação da árvore de camadas e limpeza de interações sem gesto. O renderer de produção permanece plano, com componentes como filhos diretos do Canvas e superfícies de grupo separadas; não há migração dos dados persistidos.
 
-**Versão do pacote:** 1.0.0.234. O pacote está publicado e pode ser instalado para homologação; isso não representa homologação funcional concluída. O manifesto estável aponta para a versão 1.0.0.234.
+Versão 1.0.0.234 é a versão estável publicada. **Manifesto estável atual:** 1.0.0.234. O manifesto de instalação só será sincronizado para 1.0.0.235 depois que o workflow oficial publicar a release e confirmar o asset `nexus.zip`.
 
-A suíte automatizada e a geração do pacote 1.0.0.231 são gates obrigatórios do workflow oficial. A homologação funcional e visual em uma instância real do Foundry VTT 14.360 continua pendente.
+**Compatibilidade declarada:** Foundry VTT 14, build 360. Não declarar builds posteriores como verificadas sem homologação manual.
 
-**Compatibilidade-alvo:** Foundry VTT 14, build 360.
-
-**Instalação estável:** use o manifesto em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. O workflow sincroniza o manifesto somente depois de validar o pacote, publicar a release e confirmar o asset `nexus.zip`.
+**Instalação:** use o manifesto em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. A atualização estável será disponibilizada após a publicação e sincronização automáticas do manifesto.
 
 O **NEXUS** é um projeto de RPG que também busca oferecer uma experiência flexível de criação e utilização de fichas. Este repositório contém a implementação do sistema para **Foundry VTT**, com foco atual em uma ficha Canvas modular, componentes configuráveis e uma biblioteca de elementos.
 

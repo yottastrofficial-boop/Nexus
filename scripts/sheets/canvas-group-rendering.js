@@ -1,5 +1,5 @@
 import { updateCanvasConnectedCorners, observeCanvasConnectedCorners } from "./canvas-connected-corners.js";
-import { buildGroupHierarchy } from "../core/group-hierarchy.js";
+import { buildGroupHierarchy, getEffectiveGroupFlags } from "../core/group-hierarchy.js";
 
 const readDimension = (value, fallback = 0) => {
   const parsed = Number.parseFloat(value);
@@ -66,15 +66,16 @@ export function renderCanvasGroups(sheet, root) {
     const surface = document.createElement("div");
     surface.className = "nexus-group-surface";
     surface.classList.add("is-" + (["folder","container","section"].includes(group.kind) ? group.kind : "container"));
-    if (group.hidden) surface.classList.add("is-layer-hidden");
-    if (group.locked) surface.classList.add("is-locked");
+    const effectiveState = getEffectiveGroupFlags(group.id, hierarchy);
+    if (effectiveState.hidden) surface.classList.add("is-layer-hidden");
+    if (effectiveState.locked) surface.classList.add("is-locked");
     if (sheet._mode !== "edit") surface.classList.add("is-static");
     surface.dataset.groupId = String(group.id);
     surface.dataset.groupDepth = String(depthOf(group.id));
     if (depthOf(group.id) > 0) surface.classList.add("is-nested");
     surface.style.setProperty("--nexus-group-outline-offset", `${(maxDepth-depthOf(group.id))*2}px`);
     surface.setAttribute("aria-hidden", "true");
-    surface.hidden = !!group.hidden;
+    surface.hidden = effectiveState.hidden;
     const baseZ = members.reduce((minimum, element) =>
       Math.min(minimum, readDimension(element.style.zIndex, 1)), Infinity);
     Object.assign(surface.style, {

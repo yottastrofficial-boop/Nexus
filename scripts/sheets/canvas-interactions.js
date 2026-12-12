@@ -17,6 +17,18 @@ export function getMovableCanvasElements(elements = [], selectedIds = new Set())
   });
 }
 
+/**
+ * Resolves the movable members of a group without discarding a mixed selection.
+ * A locked/hidden group or ancestor blocks the whole subtree; member-level
+ * locks and visibility only exclude those individual members.
+ */
+export function getMovableGroupElements(group, ancestors = [], members = []) {
+  if (!group || group.locked || group.hidden) return [];
+  if (Array.from(ancestors ?? []).some(ancestor => ancestor?.locked || ancestor?.hidden)) return [];
+  const memberIds = new Set(Array.from(members ?? [], element => String(element?.dataset?.id ?? "")).filter(Boolean));
+  return getMovableCanvasElements(members, memberIds);
+}
+
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { createListenerScope } from "../core/listener-scope.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
@@ -334,16 +346,27 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       openComponentInspector();
     }, true);
     const saveAfterGesture = async touched => { await sheet._saveCanvas(html, touched); };
+    const clearPointerIntent = () => {
+      sheet._nexusInteractionActive = false;
+      delete canvas.dataset.nexusGestureActive;
+    };
     const beginGroupMove = (group, p, event) => {
       if (!group) return false;
       let ancestorId = sheet._groupHierarchy?.parentById?.get(String(group.id)) ?? "";
       const visited = new Set();
-      while (ancestorId && !visited.has(ancestorId)) { visited.add(ancestorId); if (groupsById.get(ancestorId)?.locked) return false; ancestorId = sheet._groupHierarchy?.parentById?.get(ancestorId) ?? ""; }
+      const ancestors = [];
+      while (ancestorId && !visited.has(ancestorId)) {
+        visited.add(ancestorId);
+        const ancestor = groupsById.get(ancestorId);
+        if (ancestor) ancestors.push(ancestor);
+        ancestorId = sheet._groupHierarchy?.parentById?.get(ancestorId) ?? "";
+      }
       const groupMembers = membersByGroupId.get(String(group.id)) ?? [];
-      if (group.locked || groupMembers.some(element => element.classList.contains("is-locked"))) return false;
+      const movableMembers = getMovableGroupElements(group, ancestors, groupMembers);
       sheet._selectedGroupId = group.id;
+      // Preserve the full visual selection; only eligible descendants enter the gesture.
       setSelection(groupMembers.map(element => element.dataset.id));
-      const starts = groupMembers.map(el => ({ el, ...rectOf(el) }));
+      const starts = movableMembers.map(el => ({ el, ...rectOf(el) }));
       if (!starts.length) return false;
       const bounds = {
         x: Math.min(...starts.map(item => item.x)),
@@ -377,6 +400,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           for (const id of groupIds) alreadySelected ? next.delete(id) : next.add(id);
           sheet._selectedGroupId = null;
           setSelection([...next]);
+          clearPointerIntent();
           event.preventDefault();
           return;
         }
@@ -384,11 +408,12 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           if (beginGroupMove(group, p, event)) return;
           sheet._selectedGroupId = group.id;
           setSelection(membersByGroupId.get(String(group.id))?.map(element => element.dataset.id) ?? []);
+          clearPointerIntent();
           event.preventDefault();
           return;
         }
       }
-      if(component?.classList.contains("is-locked")) return;
+      if(component?.classList.contains("is-locked")) { clearPointerIntent(); return; }
       if(!component){gesture={type:"marquee",start:p,additive:mod,original:new Set(sheet._selectedIds)};selectionBox.hidden=true;Object.assign(selectionBox.style,{left:`${p.x}px`,top:`${p.y}px`,width:"0px",height:"0px"});canvas.setPointerCapture(event.pointerId);event.preventDefault();return;}
       const id=component.dataset.id; let edge=edgeAt(component,event);
       if (sheet._openAppearancePanels?.has("component")) {
@@ -409,10 +434,11 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         setSelection([id]);
         event.preventDefault(); event.stopPropagation();
         openComponentInspector();
+        clearPointerIntent();
         return;
       }
       lastComponentPointerDown = mod ? { id: null, at: 0 } : { id, at: now };
-      if(mod){const next=new Set(sheet._selectedIds);next.has(id)?next.delete(id):next.add(id);setSelection([...next]);return;}
+      if(mod){const next=new Set(sheet._selectedIds);next.has(id)?next.delete(id):next.add(id);setSelection([...next]);clearPointerIntent();return;}
       else {
         const groupId = component.dataset.groupId;
         const group = groupId ? (sheet._activeGroups ?? []).find(g => g.id === groupId) : null;

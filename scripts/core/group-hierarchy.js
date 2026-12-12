@@ -139,6 +139,57 @@ export function getGroupDescendantComponentIds(groupId, hierarchy) {
 }
 
 /**
+ * Resolves inherited visibility and lock state for a component through its
+ * nearest owning group and every structural ancestor.
+ */
+export function getEffectiveGroupState(componentId, hierarchy) {
+  const ownerId = hierarchy?.componentOwner?.get(String(componentId ?? "")) ?? "";
+  let cursor = ownerId, hidden = false, locked = false;
+  const visited = new Set();
+  while (cursor && !visited.has(cursor)) {
+    visited.add(cursor);
+    const group = hierarchy?.groupById?.get(cursor);
+    if (!group) break;
+    hidden ||= !!group.hidden;
+    locked ||= !!group.locked;
+    cursor = hierarchy?.parentById?.get(cursor) ?? "";
+  }
+  return { hidden, locked, groupId: ownerId };
+}
+
+/**
+ * Resolves a group's own and inherited visibility/lock state for layer-tree
+ * presentation and group-surface interaction. Own flags remain available so
+ * controls can still toggle the group's local setting independently.
+ */
+export function getEffectiveGroupFlags(groupId, hierarchy) {
+  const id = String(groupId ?? "");
+  let cursor = id, hidden = false, locked = false, inheritedHidden = false, inheritedLocked = false;
+  const visited = new Set();
+  while (cursor && !visited.has(cursor)) {
+    visited.add(cursor);
+    const group = hierarchy?.groupById?.get(cursor);
+    if (!group) break;
+    const isAncestor = cursor !== id;
+    hidden ||= !!group.hidden;
+    locked ||= !!group.locked;
+    if (isAncestor) {
+      inheritedHidden ||= !!group.hidden;
+      inheritedLocked ||= !!group.locked;
+    }
+    cursor = hierarchy?.parentById?.get(cursor) ?? "";
+  }
+  const group = hierarchy?.groupById?.get(id);
+  return {
+    hidden,
+    locked,
+    ownHidden: !!group?.hidden,
+    ownLocked: !!group?.locked,
+    inheritedHidden,
+    inheritedLocked
+  };
+}
+/**
  * Expands selected components to the complete subtree of each component's
  * nearest owning group. Loose components remain individually selected.
  */

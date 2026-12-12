@@ -1,3 +1,7 @@
+## Build 1.0.0.235 — estado herdado e interações de grupos
+
+A build 1.0.0.235 acrescenta a resolução canônica de bloqueio/ocultação próprios e herdados para grupos e componentes, apresenta os estados efetivos na árvore de camadas, aplica a herança às superfícies de grupos aninhados e limpa o estado transitório do Canvas em caminhos de seleção sem gesto. O renderer de produção permanece plano e não há migração de dados persistidos. A CI e a construção do pacote precisam ser aprovadas antes da publicação; a homologação funcional e visual no Foundry VTT 14.360 continua obrigatória. O manifesto estável permanece na 1.0.0.234 até a confirmação da release e do asset `nexus.zip`.
+
 ## Build 1.0.0.234 — modernização hierárquica do Canvas
 
 A main integra as correções de integridade da hierarquia, interações, reparentamento em lote, ordenação estrutural/visual e histórico do Canvas. Operações de camada em componentes agrupados abrangem a subárvore do grupo proprietário; a mesclagem de snapshots preserva reordenações explícitas e o Undo/Redo é serializado diante de gravações pendentes. O renderer de produção permanece plano, sem reintroduzir containers DOM. A versão 1.0.0.234 foi publicada após aprovação da CI, construção do pacote e confirmação do asset. A build está disponível para homologação manual no Foundry VTT 14.360; a publicação não significa que os testes funcionais dentro do Foundry já foram concluídos.

@@ -1,3 +1,14 @@
+## 1.0.0.235 — Estado herdado e estabilidade das interações de grupos
+
+- Unifica a resolução do estado efetivo de bloqueio e ocultação para componentes, grupos aninhados e ancestrais.
+- Faz a árvore de camadas distinguir o estado próprio do estado herdado, sem alterar a ação dos controles locais.
+- Aplica o estado efetivo às superfícies de grupos aninhados.
+- Corrige a limpeza do estado transitório do Canvas em caminhos de seleção que não iniciam gestos.
+- Amplia os testes de regressão para estados próprios/herdados e caminhos de interação sem movimento.
+- Mantém o renderer de produção plano, os componentes como filhos diretos do Canvas e os dados persistidos sem migração.
+
+> Build destinada à homologação no Foundry VTT 14.360. A CI e a construção do pacote validam contratos automatizados, mas não substituem os testes funcionais e visuais no cliente Foundry real. A compatibilidade declarada permanece em 14.360 até homologação específica de outra build.
+
 ## 1.0.0.234 — Hierarquia, interação e ordenação do Canvas
 
 - Consolida a integridade da hierarquia de grupos, impedindo identidades duplicadas e relações pai-filho ambíguas.

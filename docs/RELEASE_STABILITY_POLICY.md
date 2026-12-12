@@ -1,3 +1,7 @@
+## Build de homologação 1.0.0.235 — estado herdado e interações de grupos
+
+A 1.0.0.235 prepara a publicação das correções de estado efetivo de bloqueio/ocultação em grupos aninhados, apresentação da árvore de camadas e limpeza de interações sem gesto. O renderer de produção permanece plano e os dados persistidos não recebem migração. A publicação estável e a sincronização do manifesto dependem da aprovação dos workflows, da construção do pacote e da confirmação do asset `nexus.zip`. A homologação manual no Foundry VTT 14.360 continua obrigatória; builds posteriores não são declaradas verificadas.
+
 ## Build de teste 1.0.0.234 — modernização hierárquica do Canvas
 
 A 1.0.0.234 integra a cadeia de correções de hierarquia, interações, reparentamento, ordenação e histórico do Canvas. O renderer de produção permanece plano; nenhum novo campo de ordenação persistido foi introduzido. A publicação estável depende da aprovação dos workflows, da construção do pacote e da confirmação do asset `nexus.zip`; o workflow sincroniza o manifesto somente após esses gates. A release v1.0.0.234 e o asset `nexus.zip` foram confirmados, e o manifesto estável foi sincronizado para 1.0.0.234. A homologação manual no Foundry VTT 14.360 continua obrigatória, especialmente para grupos aninhados, persistência após reabertura, ordenação e Undo/Redo.
