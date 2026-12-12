@@ -444,3 +444,33 @@ test("empty Custom Cards remain previewable without inventing content", () => {
   assert.equal(preview.preview.hasValue, false);
   assert.equal(preview.preview.showLabel, false);
 });
+
+
+test("resposta de catálogo obsoleta é descartada após a troca de contexto", async () => {
+  let resolveList;
+  let current = true;
+  const registry = {
+    list() {
+      return new Promise(resolve => { resolveList = resolve; });
+    }
+  };
+  const pendingPage = resolveLibrarySmartViewPage({
+    registry,
+    keys: ["components:stale-resource"],
+    pageSize: 30,
+    isCurrent: () => current
+  });
+
+  current = false;
+  resolveList({
+    items: [{
+      providerId: "nexus-library",
+      id: "components:stale-resource",
+      reference: { providerId: "nexus-library", collection: "components", id: "stale-resource" }
+    }],
+    total: 1
+  });
+
+  assert.equal(await pendingPage, null,
+    "A página não deve atualizar o Explorer depois que a seleção ou o contexto que a originou deixou de ser atual.");
+});
