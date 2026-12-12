@@ -4,7 +4,7 @@ Versão 1.0.0.235 — build de homologação das correções de estado herdado e
 
 **Versão do pacote em preparação:** 1.0.0.235. Esta build reúne correções de estado efetivo de bloqueio/ocultação em grupos aninhados, apresentação da árvore de camadas e limpeza de interações sem gesto. O renderer de produção permanece plano, com componentes como filhos diretos do Canvas e superfícies de grupo separadas; não há migração dos dados persistidos.
 
-**Versão estável publicada:** 1.0.0.234. **Manifesto estável atual:** 1.0.0.234. O manifesto de instalação só será sincronizado para 1.0.0.235 depois que o workflow oficial publicar a release e confirmar o asset `nexus.zip`.
+Versão 1.0.0.234 é a versão estável publicada. **Manifesto estável atual:** 1.0.0.234. O manifesto de instalação só será sincronizado para 1.0.0.235 depois que o workflow oficial publicar a release e confirmar o asset `nexus.zip`.
 
 **Compatibilidade declarada:** Foundry VTT 14, build 360. Não declarar builds posteriores como verificadas sem homologação manual.
 
