@@ -1,33 +1,29 @@
 # Reconstrução do Canvas — estrutura hierárquica ordenada
 
 **Branch:** `rebuild/canvas-groups-from-zero-2026-12-13`  
-**Estado:** primeira etapa implementada; integração completa ainda em andamento.
+**Estado:** etapa estrutural inicial integrada; substituição completa do subsistema antigo ainda não concluída.
 
 ## Decisão de arquitetura
 
-A organização do Canvas passa a ser tratada como uma árvore única de nós mistos:
+A organização do Canvas passa a ser representada por uma árvore única de nós mistos:
 
 - `group`: divisão estrutural que pode conter componentes e subgrupos;
 - `component`: instância visual/funcional independente;
 - raiz do Canvas: recebe grupos e componentes sem grupo.
 
-A árvore de organização é a fonte para apresentar a hierarquia. Os registros de componentes e grupos continuam separados para preservar compatibilidade com layouts e Actors existentes.
+Os registros de componentes e grupos permanecem separados para preservar compatibilidade com layouts e Actors existentes. A árvore é uma projeção estrutural determinística construída a partir desses registros.
 
-## Problema do modelo anterior
+## Contrato de persistência
 
-O modelo legado guarda a relação de duas formas separadas:
+O modelo legado continua sendo a fonte da relação de propriedade:
 
 - `group.parentGroupId` define o grupo pai;
-- `group.componentIds` lista componentes diretamente associados.
+- `group.componentIds` lista os componentes diretamente pertencentes ao grupo.
 
-Isso representa parentesco, mas não consegue registrar uma ordem única que intercale componentes e subgrupos irmãos. O painel de camadas acaba precisando apresentar categorias de filhos em blocos, em vez de refletir exatamente a ordem visual/organizacional desejada.
+A nova camada acrescenta ordenação mista opcional:
 
-## Novo contrato de ordenação
-
-A estrutura ordenada introduz dois campos opcionais:
-
-- `layout.rootOrder`: ordem mista dos nós diretamente na raiz;
-- `group.childOrder`: ordem mista dos filhos diretos de cada grupo.
+- `layout.rootOrder`: ordem dos nós diretamente na raiz;
+- `group.childOrder`: ordem dos filhos diretos de cada grupo.
 
 Cada referência tem o formato `{ type: "group" | "component", id: string }`.
 
@@ -59,45 +55,46 @@ Exemplo:
 }
 ```
 
-Os campos antigos continuam sendo lidos. Quando `rootOrder` ou `childOrder` não existem, o adaptador constrói uma ordem determinística compatível com os dados legados. Referências inválidas ou repetidas são ignoradas no modelo de leitura e registradas em diagnósticos; os dados de origem não são mutados.
+Quando os campos de ordem não existem, a camada cria uma ordem determinística compatível com os dados legados. Referências inválidas, obsoletas ou repetidas são ignoradas na projeção e registradas em diagnósticos; a leitura não altera os dados de origem.
 
-## Primeira implementação
+## Implementação desta etapa
 
-Arquivos:
+- `scripts/core/canvas-structure.js`: constrói a árvore mista, calcula pais, profundidade e descendentes, preserva grupos vazios e componentes soltos, registra inconsistências e oferece movimentação/reordenação transacional.
+- `scripts/sheets/actor-sheet-v1.0.0.js`: o painel de organização consome as linhas da nova árvore. A movimentação grava `rootOrder` e `childOrder` sem alterar coordenadas e respeita visibilidade/bloqueio próprios e herdados. A importação de layouts remapeia IDs das referências de ordem.
+- `scripts/sheets/actor-sheet-listeners.js` e `templates/actors/actor-sheet.hbs`: arrastar para o centro de um grupo cria relação de subgrupo/filho; soltar nas bordas superior/inferior de grupos ou componentes insere antes/depois; soltar no espaço vazio move para a raiz.
+- O painel permite criar grupos vazios. Com um grupo selecionado, cria um subgrupo; sem grupo selecionado, cria na raiz. Grupos ocultos ou bloqueados não aceitam novos subgrupos.
+- `scripts/core/group-composition.js`: layouts automáticos respeitam a ordem mista de componentes e subgrupos. Layouts sem `childOrder` preservam a ordenação anterior.
+- `tests/canvas-structure.test.mjs`: cobre compatibilidade legada, grupos vazios, componentes soltos, ordem mista, hierarquia aninhada, diagnósticos e movimentação.
+- `tests/canvas-group-layout-order.test.mjs`: cobre ordem mista em layouts automáticos e compatibilidade de layouts legados.
+- `tests/actor-sheet-editor-regressions.mjs`: cobre os pontos de integração da árvore, criação e drag-and-drop.
 
-- `scripts/core/canvas-structure.js`: constrói a árvore mista, calcula ancestrais/descendentes, mantém grupos vazios, preserva componentes soltos, registra inconsistências e oferece uma operação transacional de movimentação/reordenação de um nó.
-- `scripts/sheets/actor-sheet-v1.0.0.js`: o painel de organização consome as linhas da nova árvore ordenada; a movimentação transacional grava `rootOrder` e `childOrder` sem alterar coordenadas. A operação respeita visibilidade e bloqueio próprios/herdados. A importação de layouts remapeia as referências tipadas de ordem para os novos IDs.
-- `scripts/sheets/actor-sheet-listeners.js` e `templates/actors/actor-sheet.hbs`: arrastar um nó para o centro de um grupo o insere como filho; soltar na borda superior/inferior de um grupo ou componente insere antes/depois do nó; soltar no espaço vazio da árvore move para a raiz. O painel usa feedback visual de destino.
-- O painel permite criar grupos vazios. Se um grupo estiver selecionado, o novo grupo é criado como seu subgrupo; caso contrário, é criado na raiz. Grupos ocultos ou bloqueados não aceitam novos subgrupos.
-- `scripts/core/group-composition.js`: layouts automáticos de grupos respeitam a ordem mista de componentes e subgrupos; layouts legados sem `childOrder` preservam a ordenação anterior.\n- O cálculo legado de estado efetivo de visibilidade/bloqueio permanece temporariamente como adaptador, para não alterar várias responsabilidades na mesma etapa.
-- `tests/canvas-structure.test.mjs`: cobre compatibilidade legada, grupos vazios, componentes soltos, ordem mista, ordenação da raiz, hierarquia aninhada, diagnósticos e movimentação transacional.
-
-## Invariantes
+## Invariantes pretendidos
 
 1. Um componente pertence diretamente a no máximo um grupo.
 2. Um grupo tem no máximo um grupo pai.
 3. Grupos não podem formar ciclos.
-4. Grupos vazios permanecem nós válidos da árvore.
-5. Componentes soltos permanecem na raiz.
-6. A ordem mista não altera a identidade nem as propriedades dos componentes.
-7. Construir a árvore não modifica os dados persistidos.
-8. Movimentar um nó deve alterar somente a relação estrutural e a ordem; não deve alterar coordenadas visuais.
+4. Grupos vazios permanecem nós válidos.
+5. Componentes sem grupo permanecem na raiz.
+6. A ordem mista não altera identidade nem propriedades dos componentes.
+7. Construir a árvore não modifica dados persistidos.
+8. Movimentar um nó altera relação estrutural e ordem, não coordenadas visuais.
 9. A aparência do grupo não determina sua existência estrutural.
-10. A árvore de organização não substitui o modelo de regras/dados do Actor.
+10. A árvore organizacional não substitui os dados/regras do Actor.
 
-## O que ainda não está concluído
+## Limites conhecidos
 
-Esta etapa não removeu os antigos módulos de interação, renderização, geometria ou composição. Eles ainda são consumidos por outros caminhos da ficha e da Biblioteca. Removê-los agora, antes de migrar esses consumidores, deixaria imports e operações incompletos.
+Esta entrega não representa ainda a substituição integral do subsistema legado. Os módulos antigos de hierarquia, geometria, renderização e composição continuam em uso por outras operações da ficha e da Biblioteca. Não foram removidos para evitar imports quebrados e perda de funcionalidades não migradas.
 
-Próximas etapas:
+Ainda precisam ser migrados e validados:
 
-1. Ligar as operações de arrastar/reordenar da árvore ao novo contrato `rootOrder/childOrder`.
-2. Migrar seleção, movimentação e operações em lote para consumir o modelo estrutural único.
-3. Concluir reordenação em lote e integração com operações de agrupar/desagrupar, duplicação e undo/redo.\n4. Separar Grupo organizacional de Container espacial, sem converter automaticamente dados legados.
-4. Substituir o renderer antigo por um renderer novo, isolado e testável; qualquer reparentagem DOM requer teste específico no Foundry.
-5. Migrar Biblioteca, duplicação, importação/exportação e undo/redo.
-6. Remover módulos e testes antigos somente depois que não houver consumidores e os contratos substitutos estiverem cobertos.
+1. Agrupamento/desagrupamento de seleções e operações em lote.
+2. Duplicação de grupos e subárvores.
+3. Biblioteca: salvar, inserir, importar e exportar grupos/layouts com IDs remapeados.
+4. Histórico/undo-redo para todas as operações estruturais.
+5. Separação explícita entre grupo organizacional e container espacial.
+6. Renderer e geometria, com testes de integração no Foundry VTT.
+7. Remoção dos módulos antigos somente quando todos os consumidores tiverem sido migrados.
 
-## Validação necessária
+## Validação
 
-Os testes Node e o CI verificam a lógica e a integridade do pacote, mas não comprovam o funcionamento visual no Foundry VTT. A homologação manual continua obrigatória para árvore, drag-and-drop, seleção, movimento, resize, visibilidade, bloqueio, undo/redo e reabertura de fichas.
+Os testes Node e o CI verificam a lógica e a integridade do pacote, mas não comprovam o funcionamento visual no Foundry VTT. A homologação manual continua necessária para árvore, drag-and-drop, seleção, movimento, resize, visibilidade, bloqueio, undo/redo, importação/exportação e reabertura de fichas.
