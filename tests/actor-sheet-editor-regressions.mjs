@@ -45,6 +45,10 @@ const workspaceCoordinator = readFileSync(new URL("../scripts/core/workspace-win
 const nexus = readFileSync(new URL("../scripts/nexus-v1.0.0.js", import.meta.url), "utf8");
 const panelWindow = readFileSync(new URL("../scripts/sheets/panel-window.js", import.meta.url), "utf8");
 
+assert.match(sheet, /groupCanvasNodes\(groups, components, layout, nodeRefs, groupDefinition\)/,
+  "group creation must use the atomic structural transaction and preserve mixed sibling order");
+assert.match(sheet, /if \(nodeRefs\.length < 2\)/,
+  "group creation must count selected groups as well as selected components");
 assert.match(sheet, /async _createEmptyGroup\(\)/,
   "the hierarchy must support creating empty organizational groups");
 assert.match(sheet, /childOrder: \[\]/,
@@ -87,8 +91,8 @@ assert.match(template, /draggable="true" data-layer-node-type="{{layer\.kind}}" 
   "layer rows must expose stable typed identities to drag and drop");
 assert.ok(sheet.includes("const requestedGroupIds = new Set([") && sheet.includes("this._selectedGroupId ? [this._selectedGroupId] : []"),
   "group creation must promote only explicitly selected groups, not infer a group from all its selected descendants");
-assert.ok(sheet.includes("const directIds = [...selectedIds].filter(id =>") && sheet.includes("!coveredComponents.has(String(id))"),
-  "selecting every component inside an existing group must still allow creating a nested group");
+assert.match(sheet, /const directIds = \[\.\.\.\(this\._selectedIds \?\? \[\]\)\][\s\S]*?!coveredComponents\.has\(id\)/,
+  "components already covered by an explicitly selected group must not be reparented twice");
 assert.match(sheet, /getUniqueGroupDefinitions\(layout\.groups/,
   "the active layout normalizer must deduplicate group IDs before rendering and persistence");
 assert.match(sheet, /targetId:\s*normalizedSelection\.length\s*===\s*0\s*\?\s*this\._componentEditorTargetId\s*:\s*undefined/,

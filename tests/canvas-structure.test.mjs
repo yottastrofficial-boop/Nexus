@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { buildCanvasStructure, moveCanvasNode, serializeCanvasStructureOrder } from "../scripts/core/canvas-structure.js";
+import { buildCanvasStructure, moveCanvasNode, groupCanvasNodes, serializeCanvasStructureOrder } from "../scripts/core/canvas-structure.js";
 
 const groups = [
   { id: "stats", name: "Atributos", componentIds: ["str", "dex"], parentGroupId: "" },
@@ -185,4 +185,28 @@ assert.deepEqual(
 assert.equal(orderedGroups[1].parentGroupId, "root",
   "structural move operations must not mutate their input records");
 
+const groupSourceGroups = [
+  { id: "parent-a", parentGroupId: "", componentIds: ["a"], childOrder: [{ type: "component", id: "a" }, { type: "group", id: "empty-a" }, { type: "group", id: "nested-a" }] },
+  { id: "empty-a", parentGroupId: "parent-a", componentIds: [], childOrder: [] },
+  { id: "nested-a", parentGroupId: "parent-a", componentIds: ["b"], childOrder: [] },
+  { id: "parent-b", parentGroupId: "", componentIds: ["c"], childOrder: [{ type: "component", id: "c" }] }
+];
+const groupSourceComponents = [{ id: "a", z: 1 }, { id: "b", z: 2 }, { id: "c", z: 3 }, { id: "loose" }];
+const groupedMixed = groupCanvasNodes(groupSourceGroups, groupSourceComponents, { rootOrder: [{ type: "group", id: "parent-a" }, { type: "group", id: "parent-b" }, { type: "component", id: "loose" }] }, [{ type: "group", id: "empty-a" }, { type: "component", id: "loose" }], { id: "new-group", name: "Novo grupo" });
+assert.equal(groupedMixed.ok, true, "an empty selected group and a loose component must form a valid group");
+assert.equal(groupedMixed.group.parentGroupId, "", "mixed source parents must place the new group at the Canvas root");
+assert.equal(groupedMixed.groups.find(group => group.id === "empty-a").parentGroupId, "new-group");
+assert.deepEqual(groupedMixed.group.childOrder, [{ type: "group", id: "empty-a" }, { type: "component", id: "loose" }]);
+assert.deepEqual(groupedMixed.layout.rootOrder, [{ type: "group", id: "parent-a" }, { type: "group", id: "parent-b" }, { type: "group", id: "new-group" }], "root order must remove selected loose nodes and insert the new group");
+assert.deepEqual(groupedMixed.groups.find(group => group.id === "parent-a").childOrder, [{ type: "component", id: "a" }, { type: "group", id: "nested-a" }], "old parents must not retain stale child-order references");
+assert.deepEqual(groupedMixed.groups.find(group => group.id === "parent-b").childOrder, [{ type: "component", id: "c" }], "unaffected sibling order must be preserved");
+assert.deepEqual(groupedMixed.selectedComponentIds, ["loose"]);
+assert.equal(groupSourceGroups.find(group => group.id === "empty-a").parentGroupId, "parent-a", "grouping must not mutate source records");
+const groupedSameParent = groupCanvasNodes(groupSourceGroups, groupSourceComponents, { rootOrder: [{ type: "group", id: "parent-a" }, { type: "group", id: "parent-b" }, { type: "component", id: "loose" }] }, [{ type: "component", id: "a" }, { type: "group", id: "empty-a" }], { id: "same-parent-group", name: "Mesmo pai" });
+assert.equal(groupedSameParent.group.parentGroupId, "parent-a");
+assert.deepEqual(groupedSameParent.groups.find(group => group.id === "parent-a").childOrder, [{ type: "group", id: "same-parent-group" }, { type: "group", id: "nested-a" }], "the new group must occupy the earliest selected sibling position");
+assert.deepEqual(groupedSameParent.group.childOrder, [{ type: "component", id: "a" }, { type: "group", id: "empty-a" }]);
+assert.equal(groupedSameParent.groups.find(group => group.id === "empty-a").parentGroupId, "same-parent-group");
+const groupedNestedSelection = groupCanvasNodes([{ id: "outer", parentGroupId: "", componentIds: ["outer-component"] }, { id: "inner", parentGroupId: "outer", componentIds: ["inner-component"] }], [{ id: "outer-component" }, { id: "inner-component" }], {}, [{ type: "group", id: "outer" }, { type: "group", id: "inner" }, { type: "component", id: "inner-component" }], { id: "outer-new", name: "Grupo externo" });
+assert.equal(groupedNestedSelection.ok, false, "a parent and its descendant normalize to one selected node, not a redundant wrapper");
 console.log("NEXUS canvas-structure: testes aprovados.");

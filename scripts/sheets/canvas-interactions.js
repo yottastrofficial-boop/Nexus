@@ -286,7 +286,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         { label: "Salvar na Biblioteca…", disabled: count === 0, action: () => saveSelectionToLibrary(component?.dataset?.id ?? "", selectedGroupId) },
         { label: "Propriedades", disabled: count !== 1 && !selectedGroupId, action: openProperties },
         { separator: true },
-        { label: "Agrupar seleção", disabled: count < 2, action: () => sheet._groupSelection($(root)) },
+        { label: "Agrupar seleção", disabled: count + (sheet._selectedGroupIds?.size ?? (sheet._selectedGroupId ? 1 : 0)) < 2, action: () => sheet._groupSelection($(root)) },
         { label: "Criar vínculo", disabled: count < 2, action: () => sheet._createComponentLink(ids) },
         { label: "Desagrupar", disabled: !canUngroup, action: () => sheet._ungroupSelection($(root)) },
         { separator: true },

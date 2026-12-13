@@ -20,7 +20,7 @@ import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, getGroupDescendantComponentIds, getEffectiveGroupState, getEffectiveGroupFlags, getUniqueGroupDefinitions, getGroupsForUngroup, expandComponentSelectionToGroupSubtrees, validateGroupParent, validateGroupHierarchy, reparentGroup, reorderGroup, reparentGroups, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
-import { buildCanvasStructure, moveCanvasNode } from "../core/canvas-structure.js";
+import { buildCanvasStructure, moveCanvasNode, groupCanvasNodes } from "../core/canvas-structure.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
@@ -2695,63 +2695,51 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   async _groupSelection(html) {
-    const selectedIds = new Set(this._selectedIds ?? []);
-    if (selectedIds.size < 2) return;
-    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
-    if (!layout) return;
-    layout.groups ??= [];
-    const hierarchy = buildGroupHierarchy(layout.groups, layout.components ?? []);
-    // A complete set of selected component IDs does not mean the user selected
-    // the containing group. Only explicit group selection (surface/tree action)
-    // may promote an existing group into the new structural parent.
-    const requestedGroupIds = new Set([
-      ...(this._selectedGroupIds ?? []),
-      ...(this._selectedGroupId ? [this._selectedGroupId] : [])
-    ].map(String));
-    const selectedGroups = [...requestedGroupIds]
-      .map(id => hierarchy.groupById.get(id))
-      .filter(Boolean);
-    const selectedGroupIds = new Set(selectedGroups.map(group => String(group.id)));
-    const coveredComponents = new Set(selectedGroups.flatMap(group =>
-      hierarchy.descendants.get(String(group.id)) ?? []
-    ));
-    const directIds = [...selectedIds].filter(id =>
-      !coveredComponents.has(String(id)) &&
-      layout.components.some(component => String(component.id) === String(id))
-    );
-    const childCount = selectedGroups.length + directIds.length;
-    if (childCount < 2) {
-      ui.notifications?.warn?.("Selecione pelo menos dois elementos ou grupos completos para criar um grupo.");
-      return;
+    const layouts = await this._readLayouts();
+    const active = this._activeLayoutId();
+    const layout = layouts[active];
+    if (!layout) return false;
+    const groups = Array.isArray(layout.groups) ? layout.groups : [];
+    const components = Array.isArray(layout.components) ? layout.components : [];
+    const hierarchy = buildGroupHierarchy(groups, components);
+    const requestedGroupIds = new Set([...(this._selectedGroupIds ?? []), ...(this._selectedGroupId ? [this._selectedGroupId] : [])].map(String));
+    const selectedGroups = [...requestedGroupIds].map(id => hierarchy.groupById.get(id)).filter(Boolean);
+    const coveredComponents = new Set(selectedGroups.flatMap(group => hierarchy.descendants.get(String(group.id)) ?? []));
+    const directIds = [...(this._selectedIds ?? [])].map(String).filter(id => !coveredComponents.has(id) && components.some(component => String(component.id) === id));
+    const nodeRefs = [...selectedGroups.map(group => ({ type: "group", id: String(group.id) })), ...directIds.map(id => ({ type: "component", id }))];
+    if (nodeRefs.length < 2) {
+      ui.notifications?.warn?.("Selecione pelo menos dois componentes, grupos ou uma combinação deles para criar um grupo.");
+      return false;
     }
-    const parentCandidates = [
-      ...selectedGroups.map(group => hierarchy.parentById.get(String(group.id)) ?? ""),
-      ...directIds.map(id => hierarchy.componentOwner.get(String(id)) ?? "")
-    ].filter(Boolean);
-    const commonParent = parentCandidates.length && parentCandidates.every(id => id === parentCandidates[0]) ? parentCandidates[0] : "";
-    this._captureHistory();
-    const id = `grp-${foundry.utils.randomID(8)}`;
-    for (const childGroup of selectedGroups) childGroup.parentGroupId = id;
-    for (const componentId of directIds) {
-      for (const group of layout.groups) group.componentIds = (group.componentIds ?? []).filter(id => id !== componentId);
+    const selectedComponentIds = new Set([...coveredComponents, ...directIds]);
+    const selectedComponents = components.filter(component => selectedComponentIds.has(String(component.id)));
+    const zValues = [...selectedGroups.map(group => Number(group.z)).filter(Number.isFinite), ...selectedComponents.map(component => Number(component.z) || 0)];
+    const groupId = "grp-" + foundry.utils.randomID(8);
+    const groupDefinition = { id: groupId, name: "Grupo " + (groups.length + 1), z: zValues.length ? Math.min(...zValues) : 0 };
+    const result = groupCanvasNodes(groups, components, layout, nodeRefs, groupDefinition);
+    if (!result.ok) {
+      ui.notifications?.warn?.(result.reason === "ambiguous-identities"
+        ? "Não foi possível agrupar porque existem identificadores duplicados no layout. Os dados foram preservados."
+        : "Não foi possível criar o grupo com a seleção atual.");
+      return false;
     }
-    const group = {
-      id, name: `Grupo ${layout.groups.length + 1}`, parentGroupId: commonParent,
-      componentIds: directIds,
-      z: Math.min(...layout.components.filter(component => selectedIds.has(component.id)).map(component => Number(component.z) || 0))
-    };
-    layout.groups.push(group);
-    const nextHierarchy = buildGroupHierarchy(layout.groups, layout.components);
-    const members = (nextHierarchy.descendants.get(id) ?? []).map(memberId => layout.components.find(component => component.id === memberId)).filter(Boolean);
+    const members = components.filter(component => result.selectedComponentIds.includes(String(component.id)));
     if (members.length) {
-      const left = Math.min(...members.map(item => item.x)), top = Math.min(...members.map(item => item.y));
-      const right = Math.max(...members.map(item => item.x + item.w)), bottom = Math.max(...members.map(item => item.y + item.h));
-      Object.assign(group, { x:left, y:top, w:right-left, h:bottom-top });
+      const left = Math.min(...members.map(item => Number(item.x) || 0));
+      const top = Math.min(...members.map(item => Number(item.y) || 0));
+      const right = Math.max(...members.map(item => (Number(item.x) || 0) + (Number(item.w) || 0)));
+      const bottom = Math.max(...members.map(item => (Number(item.y) || 0) + (Number(item.h) || 0)));
+      Object.assign(result.group, { x: left, y: top, w: right - left, h: bottom - top });
     }
+    this._captureHistory();
+    layout.groups = result.groups;
+    layout.rootOrder = result.layout.rootOrder;
     await this._writeLayouts(layouts, active);
-    this._selectedGroupId = id;
-    this._selectedIds = new Set(nextHierarchy.descendants.get(id) ?? []);
-    this.render({ force: true });
+    this._currentLayout = layout;
+    this._selectedGroupId = groupId;
+    this._selectedIds = new Set(result.selectedComponentIds);
+    await this.render({ force: true });
+    return true;
   }
 
   async _saveSelectedGroupToLibrary() {

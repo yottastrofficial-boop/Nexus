@@ -63,6 +63,7 @@ Quando os campos de ordem não existem, a camada cria uma ordem determinística 
 - `scripts/sheets/actor-sheet-v1.0.0.js`: o painel de organização consome as linhas da nova árvore. A movimentação grava `rootOrder` e `childOrder` sem alterar coordenadas e respeita visibilidade/bloqueio próprios e herdados. A importação de layouts remapeia IDs das referências de ordem.
 - `scripts/sheets/actor-sheet-listeners.js` e `templates/actors/actor-sheet.hbs`: arrastar para o centro de um grupo cria relação de subgrupo/filho; soltar nas bordas superior/inferior de grupos ou componentes insere antes/depois; soltar no espaço vazio move para a raiz.
 - O painel permite criar grupos vazios. Com um grupo selecionado, cria um subgrupo; sem grupo selecionado, cria na raiz. Grupos ocultos ou bloqueados não aceitam novos subgrupos.
+- O agrupamento de uma seleção mista usa uma transação estrutural: normaliza nós selecionados para as raízes das subárvores, move grupos sem achatá-los, transfere componentes diretos e atualiza `rootOrder`/`childOrder` dos níveis afetados.
 - `scripts/core/group-composition.js`: layouts automáticos respeitam a ordem mista de componentes e subgrupos. Layouts sem `childOrder` preservam a ordenação anterior.
 - `tests/canvas-structure.test.mjs`: cobre compatibilidade legada, grupos vazios, componentes soltos, ordem mista, hierarquia aninhada, diagnósticos e movimentação.
 - `tests/canvas-group-layout-order.test.mjs`: cobre ordem mista em layouts automáticos e compatibilidade de layouts legados.
