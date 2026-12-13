@@ -822,14 +822,22 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       if (!group) return;
       const groupIds = sheet._groupHierarchy?.descendants.get(String(group.id)) ?? group.componentIds ?? [];
       if (event.ctrlKey || event.metaKey || event.shiftKey) {
+        const nextGroups = new Set(sheet._selectedGroupIds ?? []);
+        const groupId = String(group.id);
+        const removing = nextGroups.has(groupId);
+        removing ? nextGroups.delete(groupId) : nextGroups.add(groupId);
         const next = new Set(sheet._selectedIds ?? []);
-        const alreadySelected = groupIds.length > 0 && groupIds.every(id => next.has(id));
-        for (const id of groupIds) alreadySelected ? next.delete(id) : next.add(id);
-        sheet._selectedGroupId = null;
+        for (const id of groupIds) {
+          if (!removing) next.add(String(id));
+          else if (![...nextGroups].some(selectedId =>
+            (sheet._groupHierarchy?.descendants.get(String(selectedId)) ?? []).includes(String(id))
+          )) next.delete(String(id));
+        }
+        sheet._selectedGroupIds = nextGroups;
         sheet._setSelection(html, [...next]);
         return;
       }
-      sheet._selectedGroupId=group.id;
+      sheet._selectedGroupIds = new Set([String(group.id)]);
       sheet._setSelection(html, groupIds);
     });
     // Renomear pelo duplo clique no nome, sem abrir o editor de componentes.
@@ -845,7 +853,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       if (event.target.closest(".nexus-layer-name")) return;
       event.preventDefault();
       const row=event.currentTarget, groupId=row.dataset.layerGroup;
-      if(groupId){const group=(sheet._currentLayout?.groups??[]).find(item=>item.id===groupId);sheet._selectedGroupId=groupId;sheet._setSelection(html,sheet._groupHierarchy?.descendants.get(String(groupId))??group?.componentIds??[]);}
+      if(groupId){const group=(sheet._currentLayout?.groups??[]).find(item=>item.id===groupId);sheet._selectedGroupIds=new Set([String(groupId)]);sheet._setSelection(html,sheet._groupHierarchy?.descendants.get(String(groupId))??group?.componentIds??[]);}
       else sheet._setSelection(html,[row.dataset.layerSelect]);
       sheet._openFloatingPanel?.("component");
     });
