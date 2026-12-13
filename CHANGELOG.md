@@ -6,7 +6,7 @@
 - Mantém a transação estrutural de agrupamento da 1.0.0.240 e conecta corretamente as identidades selecionadas à operação.
 - Acrescenta regressões para grupos vazios e seleção múltipla.
 
-> Candidata em validação automatizada. A publicação estável depende da aprovação dos workflows e da confirmação do asset `nexus.zip`. A homologação funcional e visual no Foundry VTT 14.360 ainda requer teste manual.
+> CI, testes automatizados, construção do pacote, publicação da release v1.0.0.241, confirmação do asset `nexus.zip` e sincronização do manifesto foram concluídas. A homologação funcional e visual no Foundry VTT 14.360 ainda requer teste manual.
 
 ## 1.0.0.240 — integridade da criação de grupos do Canvas
 
