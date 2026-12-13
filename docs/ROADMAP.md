@@ -1,3 +1,11 @@
+## 1.0.0.244 — agrupamento hierárquico e menu Adicionar do Canvas
+
+- Normaliza a seleção completa de descendentes como seleção da unidade estrutural do grupo.
+- Permite agrupar grupos irmãos completos em um novo grupo-pai, preservando os subgrupos existentes.
+- Mantém seleções parciais no nível dos componentes e evita reparentamento duplicado entre ancestrais e descendentes.
+- Adiciona **Adicionar card** e **Adicionar grupo** ao painel Organização.
+- CI e pacote aprovados; homologação manual no Foundry VTT 14.360 pendente.
+
 ## 1.0.0.243 — preservação da seleção em painéis flutuantes
 
 - O listener global não limpa a seleção ao receber `pointerdown` dentro de uma janela ApplicationV2 ou menu de contexto pertencente à mesma ficha.
