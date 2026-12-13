@@ -2706,7 +2706,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const explicitlySelectedGroups = [...requestedGroupIds]
       .map(id => hierarchy.groupById.get(id))
       .filter(Boolean);
-    const selectedComponentIds = new Set(
+    const requestedComponentIds = new Set(
       [...(this._selectedIds ?? [])]
         .map(String)
         .filter(id => components.some(component => String(component.id) === id))
@@ -2720,7 +2720,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       groups
         .filter(group => {
           const descendants = hierarchy.descendants.get(String(group.id)) ?? [];
-          return descendants.length > 0 && descendants.every(id => selectedComponentIds.has(String(id)));
+          return descendants.length > 0 && descendants.every(id => requestedComponentIds.has(String(id)));
         })
         .map(group => String(group.id))
     );
@@ -2742,7 +2742,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       .map(id => hierarchy.groupById.get(id))
       .filter(Boolean);
     const coveredComponents = new Set(selectedGroups.flatMap(group => hierarchy.descendants.get(String(group.id)) ?? []));
-    const directIds = [...selectedComponentIds].filter(id => !coveredComponents.has(id));
+    const directIds = [...requestedComponentIds].filter(id => !coveredComponents.has(id));
     const nodeRefs = [...selectedGroups.map(group => ({ type: "group", id: String(group.id) })), ...directIds.map(id => ({ type: "component", id }))];
     if (nodeRefs.length < 2) {
       ui.notifications?.warn?.("Selecione pelo menos dois componentes, grupos ou uma combinação deles para criar um grupo.");
