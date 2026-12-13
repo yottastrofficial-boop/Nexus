@@ -31,6 +31,7 @@ export function getMovableGroupElements(group, ancestors = [], members = []) {
 
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { createListenerScope } from "../core/listener-scope.js";
+import { isOwnedFloatingPanelTarget } from "../core/floating-panel-ownership.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
 import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
 
@@ -717,9 +718,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         propertyPicker._nexusOwnerInput = null;
         propertyPicker._nexusOwnerInspector = null;
       }
-      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
-      const floatingOwner = target?.closest?.("[data-nexus-floating-for]")?.dataset?.nexusFloatingFor;
-      const insideOwnedFloatingPanel = String(floatingOwner ?? "") === String(sheet.id);
+      const insideOwnedFloatingPanel = isOwnedFloatingPanelTarget(event.target, sheet.id);
       const insidePanel = sheet.element?.querySelector(".nexus-appearance-drawer")?.contains(event.target) === true;
       const insideCanvas = canvas.contains(event.target);
       sheet._nexusCanvasKeyboardFocus = insideCanvas;
