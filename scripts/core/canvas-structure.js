@@ -211,6 +211,84 @@ function isDescendantNode(nodeKey, ancestorKey, parentByNode) {
   return false;
 }
 
+/**
+ * Moves or reorders one structural node as a single transaction.
+ * Component ownership and group parenting remain in their legacy-compatible
+ * fields; mixed sibling order is persisted through childOrder/rootOrder.
+ */
+export function moveCanvasNode(groups = [], components = [], layout = {}, nodeRef, destinationGroupId = "", index = undefined) {
+  const structure = buildCanvasStructure(groups, components, layout);
+  const ref = { type: nodeRef?.type, id: asId(nodeRef?.id) };
+  if (!isValidRef(ref)) return { ok: false, reason: "invalid-node", groups, layout };
+  if (ref.type === "group" ? !structure.groupById.has(ref.id) : !structure.componentById.has(ref.id)) {
+    return { ok: false, reason: "missing-node", groups, layout };
+  }
+
+  const destination = asId(destinationGroupId);
+  if (destination && !structure.groupById.has(destination)) {
+    return { ok: false, reason: "missing-destination", groups, layout };
+  }
+  if (ref.type === "group") {
+    let cursor = destination;
+    const visited = new Set();
+    while (cursor && !visited.has(cursor)) {
+      if (cursor === ref.id) return { ok: false, reason: "cycle", groups, layout };
+      visited.add(cursor);
+      cursor = structure.parentById.get(cursor) ?? "";
+    }
+  }
+
+  const nodeKey = refKey(ref);
+  const sourceParentKey = structure.parentByNode.get(nodeKey) ?? "";
+  const sourceParent = sourceParentKey ? sourceParentKey.slice("group:".length) : "";
+  const sourceList = sourceParent ? structure.children.get(sourceParent) ?? [] : structure.roots;
+  const destinationList = destination ? structure.children.get(destination) ?? [] : structure.roots;
+  const remaining = sourceList.filter(item => refKey(item) !== nodeKey);
+  const targetBase = sourceParent === destination ? remaining : [...destinationList];
+  const targetIndex = Number.isInteger(index) ? Math.max(0, Math.min(index, targetBase.length)) : targetBase.length;
+  const target = [...targetBase.slice(0, targetIndex), ref, ...targetBase.slice(targetIndex)];
+
+  if (sourceParent === destination && target.length === sourceList.length &&
+      target.every((item, position) => refKey(item) === refKey(sourceList[position]))) {
+    return { ok: true, changed: false, reason: "unchanged", groups, layout, structure };
+  }
+
+  const nextGroups = groups.map(group => {
+    const next = { ...group };
+    if (ref.type === "group" && String(group.id) === ref.id) next.parentGroupId = destination;
+    if (ref.type === "component") {
+      next.componentIds = (Array.isArray(group.componentIds) ? group.componentIds : [])
+        .filter(id => String(id) !== ref.id);
+      if (String(group.id) === destination) next.componentIds.push(ref.id);
+    }
+    if (String(group.id) === sourceParent || String(group.id) === destination) {
+      const ordered = String(group.id) === destination ? target : remaining;
+      next.childOrder = ordered.map(item => ({ ...item }));
+    }
+    return next;
+  });
+
+  const nextRootOrder = sourceParent === destination
+    ? (sourceParent ? structure.roots : target)
+    : sourceParent
+      ? [...structure.roots.filter(item => refKey(item) !== nodeKey)]
+      : remaining;
+  const finalRootOrder = destination
+    ? nextRootOrder
+    : target;
+
+  const nextLayout = { ...layout, rootOrder: finalRootOrder.map(item => ({ ...item })) };
+  const nextStructure = buildCanvasStructure(nextGroups, components, nextLayout);
+  return {
+    ok: true,
+    changed: true,
+    reason: "",
+    groups: nextGroups,
+    layout: nextLayout,
+    structure: nextStructure
+  };
+}
+
 /** Returns the canonical mixed order for persistence without mutating records. */
 export function serializeCanvasStructureOrder(structure) {
   if (!structure || !Array.isArray(structure.roots)) return { rootOrder: [], groupChildOrders: new Map() };
