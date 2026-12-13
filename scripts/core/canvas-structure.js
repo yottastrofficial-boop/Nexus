@@ -13,11 +13,23 @@ const normalizeRefs = refs => Array.isArray(refs)
   ? refs.map(ref => ({ type: ref?.type, id: asId(ref?.id) })).filter(isValidRef)
   : [];
 
-function applyOrder(preferred, fallback, allowed) {
+function applyOrder(preferred, fallback, allowed, diagnostics, owner) {
   const result = [], seen = new Set();
-  for (const ref of normalizeRefs(preferred)) {
+  for (const raw of Array.isArray(preferred) ? preferred : []) {
+    if (!isValidRef(raw)) {
+      diagnostics.push({ code: "invalid-order-reference", owner });
+      continue;
+    }
+    const ref = { type: raw.type, id: asId(raw.id) };
     const key = refKey(ref);
-    if (!allowed.has(key) || seen.has(key)) continue;
+    if (!allowed.has(key)) {
+      diagnostics.push({ code: "stale-order-reference", owner, node: ref });
+      continue;
+    }
+    if (seen.has(key)) {
+      diagnostics.push({ code: "duplicate-order-reference", owner, node: ref });
+      continue;
+    }
     seen.add(key);
     result.push(ref);
   }
@@ -115,7 +127,7 @@ export function buildCanvasStructure(groups = [], components = [], layout = {}) 
       ...childGroups.get(groupId).map(id => ({ type: "group", id }))
     ];
     const allowed = new Set(fallback.map(refKey));
-    children.set(groupId, applyOrder(group.childOrder, fallback, allowed));
+    children.set(groupId, applyOrder(group.childOrder, fallback, allowed, diagnostics, `group:${groupId}`));
   }
 
   const looseComponents = [...componentById.keys()]
@@ -126,7 +138,7 @@ export function buildCanvasStructure(groups = [], components = [], layout = {}) 
     ...looseComponents
   ];
   const rootAllowed = new Set(rootFallback.map(refKey));
-  const roots = applyOrder(layout?.rootOrder, rootFallback, rootAllowed);
+  const roots = applyOrder(layout?.rootOrder, rootFallback, rootAllowed, diagnostics, "canvas-root");
 
   const rows = [], descendants = new Map(), depthById = new Map(), parentByNode = new Map();
   const stack = roots.slice().reverse().map(ref => ({ ref, depth: 0, parent: "" }));
