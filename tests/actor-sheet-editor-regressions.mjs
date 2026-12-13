@@ -48,8 +48,14 @@ assert.match(sheet, /async _createEmptyGroup\(\)/,
   "the hierarchy must support creating empty organizational groups");
 assert.match(sheet, /childOrder: \[\]/,
   "new empty groups must initialize an explicit empty child order");
-assert.match(listeners, /action === "create-empty-group"\) return sheet\._createEmptyGroup\(\)/,
-  "the hierarchy panel must expose the empty-group creation action");
+assert.match(listeners, /data-action="create-empty-group"/,
+  "the hierarchy panel must route empty-group creation through a delegated click handler");
+assert.match(listeners, /document\.addEventListener\("click", createGroupClickHandler, true\)/,
+  "empty-group creation must work when the control is ported outside the sheet root");
+assert.match(listeners, /await sheet\._createEmptyGroup\(\)/,
+  "the delegated create-group control must invoke the sheet creation transaction");
+assert.match(listeners, /Falha ao criar grupo no Canvas/,
+  "empty-group creation failures must be surfaced instead of failing silently");
 assert.match(template, /data-action="create-empty-group"/,
   "the hierarchy panel must provide a visible create-group control");
 assert.match(sheet, /buildCanvasStructure\(layout\.groups, components, layout\)/,
