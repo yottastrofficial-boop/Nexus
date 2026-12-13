@@ -496,6 +496,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       if (action === "switch-layout") return sheet._switchLayout(button.dataset.layoutId);
       if (action === "select-all") return sheet._selectAll(html);
       if (action === "clear-selection") return sheet._setSelection(html, []);
+      if (action === "create-empty-group") return sheet._createEmptyGroup();
       if (action === "group-selection") return sheet._groupSelection(html);
       if (action === "ungroup-selection") return sheet._ungroupSelection(html);
       if (action === "duplicate-selection") return sheet._duplicateComponents([...sheet._selectedIds ?? []]);
