@@ -100,7 +100,7 @@ assert.match(template, /draggable="true" data-layer-node-type="{{layer\.kind}}" 
   "layer rows must expose stable typed identities to drag and drop");
 assert.ok(sheet.includes("const requestedGroupIds = new Set([") && sheet.includes("this._selectedGroupId ? [this._selectedGroupId] : []"),
   "group creation must retain explicit group selection");
-assert.match(sheet, /descendants\.length > 0 && descendants\.every\(id => selectedComponentIds\.has\(String\(id\)\)\)/,
+assert.match(sheet, /descendants\.length > 0 && descendants\\.every\\(id => requestedComponentIds\\.has\\(String\\(id\\)\\)\\)/,
   "selecting every descendant component must infer the complete structural group");
 assert.match(sheet, /requestedStructuralGroupIds\.has\(parentId\)/,
   "when both an ancestor and descendant are fully selected, only the outer structural group should be grouped");
