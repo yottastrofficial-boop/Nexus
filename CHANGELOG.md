@@ -15,7 +15,7 @@
 - Atualiza `rootOrder` e `childOrder` dos níveis afetados, removendo referências obsoletas e preservando a posição dos irmãos quando compartilham o mesmo pai.
 - Acrescenta testes de regressão para agrupamento misto, grupos vazios, ordenação, preservação de subgrupos e seleção redundante de pai/descendente.
 
-> Validação automatizada e construção do pacote aprovadas no workflow. A homologação funcional e visual no Foundry VTT 14.360 ainda requer teste manual.
+> A execução do workflow da candidata 1.0.0.240 falhou nos contratos de sincronização de versão/manifesto antes da construção do pacote. Portanto, a release 1.0.0.240 não foi confirmada; a candidata 1.0.0.241 reúne a correção de seleção e a sincronização documental. A homologação funcional e visual no Foundry VTT 14.360 ainda requer teste manual.
 
 ## 1.0.0.239 — correção da identificação de painéis flutuantes
 
