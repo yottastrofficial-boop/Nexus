@@ -1,3 +1,7 @@
+## Build 1.0.0.240 — integridade da criação de grupos do Canvas
+
+A 1.0.0.240 corrige o agrupamento de seleções mistas de grupos e componentes, preservando subárvores e reescrevendo a ordem estrutural dos irmãos. A revisão complementar mantém grupos vazios selecionáveis e permite selecionar vários grupos explicitamente, inclusive para agrupá-los ou reparentá-los sem achatar a hierarquia. A validação automatizada e a construção do pacote passaram; a homologação manual no Foundry VTT 14.360 continua pendente.
+
 ## Build 1.0.0.239 — correção da identificação do painel flutuante
 
 A 1.0.0.239 corrige a causa do comando Novo grupo não responder quando o painel Organização é transferido para uma janela ApplicationV2 independente. A janela agora identifica no DOM a ficha proprietária, permitindo ao listener delegado reconhecer controles portados. A regressão automatizada verifica esse vínculo. A CI, a suíte de regressão e a construção do pacote foram aprovadas. A homologação manual no Foundry VTT 14.360 continua pendente.
