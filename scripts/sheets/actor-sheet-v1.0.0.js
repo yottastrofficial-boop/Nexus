@@ -20,6 +20,7 @@ import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, getGroupDescendantComponentIds, getEffectiveGroupState, getEffectiveGroupFlags, getUniqueGroupDefinitions, getGroupsForUngroup, expandComponentSelectionToGroupSubtrees, validateGroupParent, validateGroupHierarchy, reparentGroup, reorderGroup, reparentGroups, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
+import { buildCanvasStructure } from "../core/canvas-structure.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
@@ -691,7 +692,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
       Array.isArray(layout.groups) ? layout.groups : [],
       components
     );
+    const structure = buildCanvasStructure(layout.groups, components, layout);
     this._groupHierarchy = hierarchy;
+    this._canvasStructure = structure;
+    this._canvasStructureDiagnostics = structure.diagnostics;
     const componentById = new Map(components.map(component => [component.id, component]));
     const componentLayerById = new Map(components.map(component => {
       const state = getEffectiveGroupState(component.id, hierarchy);
@@ -711,7 +715,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }));
     const visibleLayerRows = [];
     const collapsedDepths = [];
-    for (const row of hierarchy.rows) {
+    for (const row of structure.rows) {
       while (collapsedDepths.length && collapsedDepths.at(-1) >= row.depth) collapsedDepths.pop();
       const hiddenByAncestor = collapsedDepths.length > 0;
       if (!hiddenByAncestor) visibleLayerRows.push(row);
@@ -723,7 +727,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         return component ? { ...component, depth: row.depth, hidden: component.hidden, locked: component.locked } : null;
       }
       const group = row.group;
-      const children = hierarchy.children.get(row.id) ?? [];
+      const children = (structure.children.get(row.id) ?? []).filter(child => child.type === "group").map(child => child.id);
       const members = row.componentIds.map(id => componentById.get(id)).filter(Boolean);
       const state = getEffectiveGroupFlags(row.id, hierarchy);
       return {
