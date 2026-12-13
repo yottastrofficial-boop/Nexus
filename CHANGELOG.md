@@ -1,3 +1,13 @@
+## 1.0.0.241 — seleção estrutural de grupos vazios e múltiplos
+
+- Preserva a identidade de grupos vazios na seleção da árvore, mesmo sem componentes descendentes.
+- Permite seleção aditiva e alternância de vários grupos com Ctrl/Cmd na árvore e nas superfícies de grupos do Canvas.
+- Mantém a seleção de grupos como conjunto canônico, sem reduzir seleções múltiplas a um único ID.
+- Mantém a transação estrutural de agrupamento da 1.0.0.240 e conecta corretamente as identidades selecionadas à operação.
+- Acrescenta regressões para grupos vazios e seleção múltipla.
+
+> Candidata em validação automatizada. A publicação estável depende da aprovação dos workflows e da confirmação do asset `nexus.zip`. A homologação funcional e visual no Foundry VTT 14.360 ainda requer teste manual.
+
 ## 1.0.0.240 — integridade da criação de grupos do Canvas
 
 - Corrige a criação de grupos a partir de seleções mistas de grupos e componentes, incluindo grupo vazio + componente.
