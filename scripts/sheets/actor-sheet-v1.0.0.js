@@ -4353,6 +4353,8 @@ if (!hasPath) propertyValueInput.value = "";
   }
 
   _onClose(options) {
+    this._nexusCreateGroupClickCleanup?.();
+    this._nexusCreateGroupClickCleanup = null;
     this._nexusRefreshGeneration = (this._nexusRefreshGeneration ?? 0) + 1;
     this._nexusRefreshScheduled = false;
     this._nexusCanvasEditorGeneration = (this._nexusCanvasEditorGeneration ?? 0) + 1;
