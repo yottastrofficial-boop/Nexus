@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {
   buildGroupHierarchy,
+  normalizeGroupSelection,
   getUniqueGroupDefinitions,
   getGroupDescendantComponentIds,
   getEffectiveGroupState,
@@ -32,6 +33,44 @@ assert.deepEqual(hierarchy.directComponents.get("child"), ["b"]);
 assert.equal(hierarchy.componentOwner.get("a"), "root", "the first valid group keeps ownership of a duplicated component");
 assert.deepEqual(getGroupDescendantComponentIds("root", hierarchy), ["a", "b"]);
 assert.deepEqual(getGroupDescendantComponentIds("unknown", hierarchy), []);
+
+const selectionGroups = [
+  { id: "selection-a", componentIds: ["sa", "sb"] },
+  { id: "selection-b", componentIds: ["sc", "sd"] },
+  { id: "selection-outer", componentIds: ["se"], parentGroupId: "" },
+  { id: "selection-inner", componentIds: ["sf", "sg"], parentGroupId: "selection-outer" },
+  { id: "selection-empty", componentIds: [] }
+];
+const selectionComponents = ["sa", "sb", "sc", "sd", "se", "sf", "sg", "loose"].map(id => ({ id }));
+const completeSiblingSelection = normalizeGroupSelection(
+  selectionGroups, selectionComponents, [], ["sa", "sb", "sc", "sd"]
+);
+assert.deepEqual(completeSiblingSelection.selectedGroups.map(group => group.id), ["selection-a", "selection-b"],
+  "selecting all descendants of two independent groups must select both groups as structural nodes");
+assert.deepEqual(completeSiblingSelection.directComponentIds, [],
+  "components covered by inferred groups must not also be sent as direct component nodes");
+const partialSelection = normalizeGroupSelection(
+  selectionGroups, selectionComponents, [], ["sa", "sb", "sc"]
+);
+assert.deepEqual(partialSelection.selectedGroups.map(group => group.id), ["selection-a"],
+  "a fully selected group is inferred while a partially selected sibling remains component-level");
+assert.deepEqual(partialSelection.directComponentIds, ["sc"]);
+const nestedCompleteSelection = normalizeGroupSelection(
+  selectionGroups, selectionComponents, [], ["se", "sf", "sg"]
+);
+assert.deepEqual(nestedCompleteSelection.selectedGroups.map(group => group.id), ["selection-outer"],
+  "when all descendants of an ancestor and its child are selected, only the outer group is emitted");
+const explicitEmptySelection = normalizeGroupSelection(
+  selectionGroups, selectionComponents, ["selection-empty"], ["loose"]
+);
+assert.deepEqual(explicitEmptySelection.selectedGroups.map(group => group.id), ["selection-empty"],
+  "empty groups must remain selectable through explicit group selection");
+assert.deepEqual(explicitEmptySelection.directComponentIds, ["loose"]);
+const explicitlySelectedParent = normalizeGroupSelection(
+  selectionGroups, selectionComponents, ["selection-outer", "selection-inner"], ["se", "sf", "sg"]
+);
+assert.deepEqual(explicitlySelectedParent.selectedGroups.map(group => group.id), ["selection-outer"],
+  "explicit ancestor and descendant selections must collapse to the highest structural node");
 
 const effectiveStateGroups = [
   { id: "state-root", componentIds: ["root-member"], locked: true },
