@@ -18,7 +18,20 @@ export function applyGroupLayouts(groups=[],components=[]) {
  for(const group of [...nextGroups].sort((a,b)=>depth(b.id)-depth(a.id))){
   if(group.layoutMode==="free")continue;
   const direct=tree.directComponents.get(String(group.id))||[],children=tree.children.get(String(group.id))||[];
-  const items=[...direct.map(id=>({type:"component",id,bounds:(()=>{const c=map.get(id);return c?{x:c.x,y:c.y,w:c.w,h:c.h}:null;})()})),...children.map(id=>({type:"group",id,bounds:getBounds(tree.descendants.get(id)||[],map)}))].filter(i=>i.bounds);
+  const itemByKey=new Map([
+   ...direct.map(id=>[`component:${id}`,{type:"component",id,bounds:(()=>{const c=map.get(id);return c?{x:c.x,y:c.y,w:c.w,h:c.h}:null;})()}]),
+   ...children.map(id=>[`group:${id}`,{type:"group",id,bounds:getBounds(tree.descendants.get(id)||[],map)}])
+  ]);
+  const fallbackOrder=[...direct.map(id=>({type:"component",id})),...children.map(id=>({type:"group",id}))];
+  const order=[],seen=new Set();
+  for(const ref of Array.isArray(group.childOrder)?group.childOrder:[]){
+   if(!ref||!["component","group"].includes(ref.type)||!ref.id)continue;
+   const key=`${ref.type}:${String(ref.id)}`;
+   if(!itemByKey.has(key)||seen.has(key))continue;
+   seen.add(key);order.push(key);
+  }
+  for(const ref of fallbackOrder){const key=`${ref.type}:${ref.id}`;if(!seen.has(key)){seen.add(key);order.push(key);}}
+  const items=order.map(key=>itemByKey.get(key)).filter(i=>i?.bounds);
   if(!items.length)continue;
   const gap=group.gap,pad=group.padding,head=group.showHeader?28:0;
   group.layoutOrigin??={x:Math.min(...items.map(i=>i.bounds.x)),y:Math.min(...items.map(i=>i.bounds.y))};
