@@ -1,3 +1,7 @@
+## Build 1.0.0.239 — correção da identificação do painel flutuante
+
+A 1.0.0.239 corrige a causa do comando Novo grupo não responder quando o painel Organização é transferido para uma janela ApplicationV2 independente. A janela agora identifica no DOM a ficha proprietária, permitindo ao listener delegado reconhecer controles portados. A regressão automatizada verifica esse vínculo. A CI, a suíte de regressão e a construção do pacote foram aprovadas. A homologação manual no Foundry VTT 14.360 continua pendente.
+
 ## Build 1.0.0.238 — correção do comando Novo grupo
 
 A 1.0.0.238 corrige o acionamento do controle de criação de grupos com listener delegado, para que a ação continue acessível quando o painel de organização estiver fora da raiz DOM original da ficha. A operação mantém o mesmo método transacional e o mesmo modelo de dados; falhas agora são registradas e comunicadas pela interface. Os testes automatizados e a construção do pacote passaram. A homologação visual e funcional dentro do Foundry VTT 14.360 permanece pendente.

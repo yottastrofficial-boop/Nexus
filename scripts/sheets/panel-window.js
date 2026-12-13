@@ -53,6 +53,9 @@ export class NexusPanelWindow extends NexusPanelWindowBase {
 
   async _onRender(context, options) {
     await super._onRender(context, options);
+    // The panel is moved out of the Actor sheet DOM into this independent ApplicationV2 window.
+    // Preserve its owning sheet identity so delegated sheet actions can recognize portaled controls.
+    this.element?.setAttribute("data-nexus-floating-for", String(this.sheet?.id ?? ""));
     this._mountPanel();
     const content = this.window?.content ?? this.element?.querySelector(".window-content, .application-content");
     if (this._enterContent && this._enterHandler) this._enterContent.removeEventListener("keydown", this._enterHandler, true);

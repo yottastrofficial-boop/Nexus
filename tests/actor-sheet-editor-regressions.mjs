@@ -43,6 +43,7 @@ const interactions = readFileSync(new URL("../scripts/core/interactions.js", imp
 const library = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
 const workspaceCoordinator = readFileSync(new URL("../scripts/core/workspace-window-coordinator.js", import.meta.url), "utf8");
 const nexus = readFileSync(new URL("../scripts/nexus-v1.0.0.js", import.meta.url), "utf8");
+const panelWindow = readFileSync(new URL("../scripts/sheets/panel-window.js", import.meta.url), "utf8");
 
 assert.match(sheet, /async _createEmptyGroup\(\)/,
   "the hierarchy must support creating empty organizational groups");
@@ -52,6 +53,8 @@ assert.match(listeners, /data-action="create-empty-group"/,
   "the hierarchy panel must route empty-group creation through a delegated click handler");
 assert.match(listeners, /document\.addEventListener\("click", createGroupClickHandler, true\)/,
   "empty-group creation must work when the control is ported outside the sheet root");
+assert.match(panelWindow, /this\.element\?\.setAttribute\("data-nexus-floating-for", String\(this\.sheet\?\.id \?\? ""\)\)/,
+  "the independent ApplicationV2 panel window must expose its owning sheet identity to delegated actions");
 assert.match(listeners, /await sheet\._createEmptyGroup\(\)/,
   "the delegated create-group control must invoke the sheet creation transaction");
 assert.match(listeners, /Falha ao criar grupo no Canvas/,

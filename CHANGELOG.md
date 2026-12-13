@@ -1,3 +1,12 @@
+## 1.0.0.239 — correção da identificação de painéis flutuantes
+
+- Corrige a causa do comando **Novo grupo** não responder: o painel Organização é movido para uma janela ApplicationV2 independente, que não identificava no DOM a ficha proprietária.
+- A janela flutuante agora expõe a identidade da ficha por `data-nexus-floating-for`, permitindo que o listener delegado reconheça o botão portado e execute a criação.
+- Acrescenta regressão automatizada para garantir que a janela independente registre a ficha proprietária.
+- Mantém a operação transacional, a hierarquia persistida e a compatibilidade dos layouts existentes.
+
+> A suíte automatizada e a construção do pacote foram aprovadas. A homologação funcional no Foundry VTT 14.360 requer teste manual no cliente.
+
 ## 1.0.0.238 — Correção do acionamento de criação de grupos no Canvas
 
 - Corrige a ativação do comando **Novo grupo** com listener delegado, inclusive quando o painel de organização é renderizado fora da raiz original da ficha.
