@@ -1,3 +1,14 @@
+## 1.0.0.237 — Reconstrução inicial da hierarquia organizacional do Canvas
+
+- Introduz uma árvore estrutural mista para grupos, subgrupos e componentes, mantendo componentes soltos na raiz.
+- Adiciona ordenação persistente entre componentes e grupos irmãos por `rootOrder` e `childOrder`, com leitura compatível com layouts legados.
+- Permite criar grupos vazios e subgrupos, além de mover nós por drag-and-drop antes, depois ou para dentro de grupos.
+- Faz layouts automáticos respeitarem a ordem mista de seus filhos e remapeia as referências estruturais ao importar layouts.
+- Preserva a versão estável anterior sem migração destrutiva dos dados existentes.
+- Acrescenta testes de regressão para hierarquia, movimentação, importação estrutural e ordenação de layouts.
+
+> Esta versão entrega a primeira etapa da nova arquitetura organizacional. Os módulos antigos ainda são usados por operações que não foram migradas; a substituição integral do subsistema e a homologação visual/funcional manual no Foundry VTT permanecem pendentes.
+
 ## 1.0.0.236 — Correção de agrupamento e destaque de seleção do Canvas
 
 - Corrige a criação de grupos a partir de componentes selecionados, inclusive quando todos pertencem a um grupo existente, sem promover implicitamente o grupo proprietário.
