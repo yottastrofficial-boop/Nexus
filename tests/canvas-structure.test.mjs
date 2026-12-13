@@ -145,4 +145,44 @@ assert.equal(moveCanvasNode(
   "child"
 ).reason, "cycle", "a group cannot be moved into its own descendant");
 
+
+const rootReordered = moveCanvasNode(
+  orderedGroups,
+  orderedComponents,
+  {
+    rootOrder: [
+      { type: "component", id: "loose" },
+      { type: "group", id: "sibling" },
+      { type: "group", id: "root" }
+    ]
+  },
+  { type: "group", id: "root" },
+  "",
+  0
+);
+assert.equal(rootReordered.ok, true);
+assert.deepEqual(rootReordered.layout.rootOrder, [
+  { type: "group", id: "root" },
+  { type: "component", id: "loose" },
+  { type: "group", id: "sibling" }
+], "root-level groups and components must be reorderable as siblings");
+
+const movedNestedToRoot = moveCanvasNode(
+  orderedGroups,
+  orderedComponents,
+  {},
+  { type: "group", id: "nested" },
+  ""
+);
+assert.equal(movedNestedToRoot.ok, true);
+assert.equal(movedNestedToRoot.groups.find(group => group.id === "nested").parentGroupId, "");
+assert.deepEqual(movedNestedToRoot.layout.rootOrder.at(-1), { type: "group", id: "nested" });
+assert.deepEqual(
+  movedNestedToRoot.groups.find(group => group.id === "root").childOrder,
+  [{ type: "component", id: "b" }, { type: "component", id: "a" }],
+  "moving a nested group to the root must remove it from its former parent's child order"
+);
+assert.equal(orderedGroups[1].parentGroupId, "root",
+  "structural move operations must not mutate their input records");
+
 console.log("NEXUS canvas-structure: testes aprovados.");
