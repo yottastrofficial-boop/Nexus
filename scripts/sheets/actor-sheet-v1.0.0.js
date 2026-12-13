@@ -20,7 +20,7 @@ import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, getGroupDescendantComponentIds, getEffectiveGroupState, getEffectiveGroupFlags, getUniqueGroupDefinitions, getGroupsForUngroup, expandComponentSelectionToGroupSubtrees, validateGroupParent, validateGroupHierarchy, reparentGroup, reorderGroup, reparentGroups, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
-import { buildCanvasStructure, moveCanvasNode } from "../core/canvas-structure.js";
+import { buildCanvasStructure, moveCanvasNode, groupCanvasNodes } from "../core/canvas-structure.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
