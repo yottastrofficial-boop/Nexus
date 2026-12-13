@@ -388,9 +388,6 @@ export function groupCanvasNodes(groups = [], components = [], layout = {}, sele
     const next = { ...group };
     const id = asId(group.id);
     if (selectedGroups.includes(id)) next.parentGroupId = asId(groupId);
-    if (directComponents.includes(id)) {
-      // Component IDs are not group IDs; this branch intentionally does nothing.
-    }
     if (directComponents.length) {
       next.componentIds = (Array.isArray(group.componentIds) ? group.componentIds : [])
         .filter(componentId => !directComponents.includes(asId(componentId)));
