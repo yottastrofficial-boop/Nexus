@@ -1,10 +1,10 @@
 /**
  * Returns true when a DOM target belongs to a floating ApplicationV2 window
- * owned by the supplied Actor sheet.
+ * or a context menu owned by the supplied Actor sheet.
  *
- * Panels are portaled outside the sheet root, so document-level interaction
- * handlers must use this owner marker instead of treating every portal click
- * as an external interaction.
+ * Panels and context menus are portaled outside the sheet root, so document-level
+ * interaction handlers must use their owner marker instead of treating every
+ * portal click as an external interaction.
  */
 export function isOwnedSheetInteractionTarget(target, sheetId) {
   const element = target?.nodeType === 1 ? target : (target?.parentElement ?? target);
