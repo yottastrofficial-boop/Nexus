@@ -162,4 +162,8 @@ for (const legacy of ['value="linux"', 'value="light"', 'value="steam"', 'value=
   assert.equal(template.includes(legacy), false, `legacy theme option ${legacy} must not remain in the active editor`);
 }
 
+assert.match(sheet, /moveCanvasNodes\(/,
+  "the layer-parent command must use the canonical multi-node move transaction");
+assert.match(sheet, /ungroupCanvasNodes\(/,
+  "ungrouping must preserve mixed child order through the structural transaction");
 console.log("Actor sheet editor regression checks passed.");

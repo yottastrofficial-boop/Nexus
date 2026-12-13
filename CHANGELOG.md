@@ -1,3 +1,12 @@
+## 1.0.0.242 — transações estruturais de movimentação e desagrupamento
+
+- Substitui o caminho legado de movimentação em lote por uma transação estrutural única para grupos e componentes.
+- Atualiza `rootOrder`, `childOrder`, `parentGroupId` e `componentIds` de forma coerente ao mover seleções mistas, sem deixar referências antigas nos pais de origem.
+- Substitui o desagrupamento manual por uma transação que promove filhos na ordem original, inclusive quando um grupo selecionado está dentro de um grupo intermediário não selecionado.
+- Acrescenta regressões para movimentação mista, prevenção de ciclos, desagrupamento aninhado e preservação da ordem.
+
+> Candidata em validação automatizada. A publicação estável depende da aprovação dos workflows e da confirmação do asset `nexus.zip`. A homologação manual no Foundry VTT 14.360 continua pendente.
+
 ## 1.0.0.241 — seleção estrutural de grupos vazios e múltiplos
 
 - Preserva a identidade de grupos vazios na seleção da árvore, mesmo sem componentes descendentes.
