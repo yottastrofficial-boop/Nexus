@@ -44,9 +44,9 @@ const library = readFileSync(new URL("../scripts/library/library-application.js"
 const workspaceCoordinator = readFileSync(new URL("../scripts/core/workspace-window-coordinator.js", import.meta.url), "utf8");
 const nexus = readFileSync(new URL("../scripts/nexus-v1.0.0.js", import.meta.url), "utf8");
 
-assert.match(sheet, /const requestedGroupIds = new Set\(\[[\\s\\S]*?this\\._selectedGroupId/,
+assert.ok(sheet.includes("const requestedGroupIds = new Set([") && sheet.includes("this._selectedGroupId ? [this._selectedGroupId] : []"),
   "group creation must promote only explicitly selected groups, not infer a group from all its selected descendants");
-assert.match(sheet, /const directIds = \[\.\.\.selectedIds\]\.filter\(id =>[\\s\\S]*?coveredComponents\.has\(String\(id\)\)/,
+assert.ok(sheet.includes("const directIds = [...selectedIds].filter(id =>") && sheet.includes("!coveredComponents.has(String(id))"),
   "selecting every component inside an existing group must still allow creating a nested group");
 assert.match(sheet, /getUniqueGroupDefinitions\(layout\.groups/,
   "the active layout normalizer must deduplicate group IDs before rendering and persistence");
@@ -101,7 +101,7 @@ assert.doesNotMatch(groupRenderer, /Object\.assign\(group,\s*\{\s*x/,
 assert.match(connectedCorners, /const surfaces = allComponents\.map\(node => \(\{ node, prefix: "nexus-component" \}\)\)/,
   "grouped components must participate in connected-corner geometry");
 const finalGroupStyles = canvasStyles.slice(canvasStyles.lastIndexOf("/* NEXUS Canvas — superfícies hierárquicas"));
-assert.match(canvasStyles, /\.nexus-canvas \.nexus-component\.is-selected[\\s\\S]*?outline: 2px solid var\(--nexus-highlight-color/,
+assert.ok(canvasStyles.includes(".nexus-canvas .nexus-component.is-selected") && canvasStyles.includes("outline: 2px solid var(--nexus-highlight-color"),
   "selected components must have a clearly visible highlight outline in edit mode");
 assert.match(finalGroupStyles, /border-color: var\(--nexus-component-border/,
   "group members must retain their configured border/divider by default");
