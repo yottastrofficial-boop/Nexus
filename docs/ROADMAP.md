@@ -1,10 +1,15 @@
-## Em validação — correção do comando Novo grupo (candidata 1.0.0.239)
+## 1.0.0.240 — integridade da criação de grupos do Canvas
 
-- Causa identificada: o painel Organização é movido para uma janela ApplicationV2 independente, mas essa janela não expunha no DOM a identidade da ficha proprietária; o listener delegado descartava o clique.
-- A janela flutuante agora registra `data-nexus-floating-for` com o ID da ficha, permitindo que o listener reconheça o botão portado.
-- Foi adicionada uma regressão automatizada para impedir que a identificação do proprietário volte a faltar.
-- CI, suíte de regressão e construção do pacote foram aprovadas; publicação e homologação manual no Foundry VTT 14.360 ainda precisam ser concluídas.
-- A versão estável permanece 1.0.0.238; o manifesto só será atualizado após a publicação e confirmação do asset `nexus.zip`.
+- Corrige o agrupamento misto de grupos e componentes, inclusive grupo vazio com componente solto.
+- A operação preserva subárvores e atualiza `rootOrder`/`childOrder` sem deixar referências antigas nos pais de origem.
+- Testes automatizados e construção do pacote aprovados; homologação manual no Foundry VTT 14.360 pendente.
+
+## 1.0.0.239 — correção do comando Novo grupo
+
+- Corrige a identificação da ficha proprietária na janela ApplicationV2 independente do painel Organização.
+- A janela flutuante expõe `data-nexus-floating-for`, permitindo que o listener delegado reconheça os controles portados.
+- Teste de regressão, CI e construção do pacote aprovados; homologação manual no Foundry VTT 14.360 pendente.
+
 
 ## Em andamento — correção do comando Novo grupo (candidata 1.0.0.238)
 
