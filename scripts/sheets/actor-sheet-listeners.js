@@ -494,6 +494,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       try {
         button.disabled = true;
         await sheet._createEmptyGroup();
+        button.closest?.("details")?.removeAttribute("open");
       } catch (error) {
         console.error("NEXUS | Falha ao criar grupo no Canvas.", error);
         ui.notifications?.error?.("Não foi possível criar o grupo. Consulte o console para detalhes.");
@@ -508,7 +509,11 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const button = event.currentTarget, action = button.dataset.action;
       if (action === "mode") return sheet._setMode(button.dataset.mode);
       if (action === "add-component") {
-        try { return await sheet._addComponent(button.dataset.type); }
+        try {
+          const result = await sheet._addComponent(button.dataset.type);
+          button.closest?.("details")?.removeAttribute("open");
+          return result;
+        }
         catch (error) {
           console.error("NEXUS | Falha ao adicionar componente", error);
           ui.notifications?.error?.("Não foi possível adicionar o componente. Consulte o console para detalhes.");
