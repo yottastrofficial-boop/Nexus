@@ -154,4 +154,14 @@ for (const legacy of ['value="linux"', 'value="light"', 'value="steam"', 'value=
   assert.equal(template.includes(legacy), false, `legacy theme option ${legacy} must not remain in the active editor`);
 }
 
+assert.match(sheet, /return Boolean\(group\)/,
+  "empty groups must remain selectable even when they have no component descendants");
+assert.match(sheet, /groupIds: \[\.\.\.selectedGroupIds\]/,
+  "the interaction state must receive the complete structural group selection");
+assert.match(sheet, /groupCanvasNodes\(/,
+  "group creation must use the canonical mixed-node structural transaction");
+assert.match(listeners, /sheet\._selectedGroupIds = nextGroups/,
+  "the hierarchy must support explicit multi-group selection");
+assert.match(sheet, /this\._nexusCreateGroupClickCleanup\?\.\(\)/,
+  "the delegated create-group listener must be cleaned up when the sheet closes");
 console.log("Actor sheet editor regression checks passed.");
