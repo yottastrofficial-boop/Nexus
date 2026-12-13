@@ -2876,6 +2876,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const remapReferences = value => {
       if (Array.isArray(value)) return value.map(remapReferences);
       if (!value || typeof value !== "object") return value;
+      if ((value.type === "group" || value.type === "component") && value.id !== undefined) {
+        const idMap = value.type === "group" ? groupIds : componentIds;
+        return { ...value, id: idMap.get(String(value.id)) ?? String(value.id) };
+      }
       const result = {};
       for (const [key, child] of Object.entries(value)) {
         if (typeof child === "string" && ["targetId", "componentId", "sourceComponentId", "actionTargetId", "sourceId", "fromId", "toId"].includes(key)) result[key] = componentIds.get(child) ?? groupIds.get(child) ?? child;
