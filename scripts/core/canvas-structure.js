@@ -9,9 +9,6 @@
 const asId = value => String(value ?? "").trim();
 const refKey = ref => `${ref.type}:${ref.id}`;
 const isValidRef = ref => ref && (ref.type === "group" || ref.type === "component") && asId(ref.id);
-const normalizeRefs = refs => Array.isArray(refs)
-  ? refs.map(ref => ({ type: ref?.type, id: asId(ref?.id) })).filter(isValidRef)
-  : [];
 
 function applyOrder(preferred, fallback, allowed, diagnostics, owner) {
   const result = [], seen = new Set();
