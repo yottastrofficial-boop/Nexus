@@ -101,7 +101,7 @@ Ainda precisam ser migrados e validados:
 Os testes Node e o CI verificam a lógica e a integridade do pacote, mas não comprovam o funcionamento visual no Foundry VTT. A homologação manual continua necessária para árvore, drag-and-drop, seleção, movimento, resize, visibilidade, bloqueio, undo/redo, importação/exportação e reabertura de fichas.
 
 
-## Transações de movimentação e desagrupamento — candidata 1.0.0.242
+## Transações de movimentação e desagrupamento — build 1.0.0.242
 
 A camada estrutural agora oferece transações para operações em lote:
 
@@ -110,4 +110,4 @@ A camada estrutural agora oferece transações para operações em lote:
 
 Os comandos de reparentamento da árvore e de desagrupamento usam essas transações, evitando que caminhos legados alterem apenas `parentGroupId` ou `componentIds` e deixem a ordem persistida desatualizada.
 
-A candidata 1.0.0.242 possui regressões automatizadas para movimento misto, ciclos, desagrupamento aninhado e preservação da ordem. A homologação funcional no Foundry VTT 14.360 continua pendente.
+A versão 1.0.0.242 passou pelas regressões automatizadas para movimento misto, ciclos, desagrupamento aninhado e preservação da ordem. A release e a sincronização do manifesto foram confirmadas; a homologação funcional no Foundry VTT 14.360 continua pendente.
