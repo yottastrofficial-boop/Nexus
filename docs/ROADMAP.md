@@ -1,3 +1,11 @@
+## Em andamento — correção do comando Novo grupo (candidata 1.0.0.238)
+
+- A candidata corrige o acionamento do botão de criação de grupos por listener delegado, incluindo controles portados para fora da raiz DOM original da ficha.
+- Evita acionamentos simultâneos e apresenta notificações quando a criação falha.
+- A suíte de regressão e a construção do pacote ainda estão em validação nesta candidata.
+- A versão estável publicada permanece 1.0.0.237; o manifesto só será atualizado após a publicação e confirmação do asset `nexus.zip`.
+- A homologação funcional e visual no Foundry VTT 14.360 continua pendente.
+
 ## Em andamento — homologação manual da versão estável 1.0.0.237: nova hierarquia organizacional do Canvas
 
 - A primeira etapa introduz uma árvore mista de grupos, subgrupos e componentes, com ordenação persistida por `rootOrder` e `childOrder`.
