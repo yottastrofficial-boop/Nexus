@@ -1,3 +1,7 @@
+## Candidata 1.0.0.237 — hierarquia organizacional do Canvas
+
+A 1.0.0.237 é uma etapa incremental da nova árvore organizacional, com grupos aninhados, ordem mista de componentes e grupos, criação e movimentação pela árvore, importação com remapeamento de referências e integração com layouts automáticos. A versão estável anterior continua sendo 1.0.0.236 até o workflow de publicação confirmar os testes, o pacote e o asset `nexus.zip`, e sincronizar o manifesto. A homologação manual no Foundry VTT 14.360 continua obrigatória. Esta etapa não deve ser descrita como substituição integral do subsistema antigo.
+
 ## Versão estável publicada 1.0.0.236 — agrupamento e destaque de seleção do Canvas
 
 A versão 1.0.0.236 integra a correção de criação de grupos a partir de componentes selecionados, inclusive quando todos pertencem a um grupo existente, e destaca a borda dos componentes selecionados. A CI, a construção do pacote, a release v1.0.0.236, a confirmação do asset `nexus.zip` e a sincronização do manifesto foram concluídas pelo workflow oficial. A homologação manual no Foundry VTT 14.360 continua obrigatória; builds posteriores não são declaradas verificadas.
