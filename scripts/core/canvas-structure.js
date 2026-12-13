@@ -492,6 +492,7 @@ export function moveCanvasNodes(groups = [], components = [], layout = {}, nodeR
     layout: nextLayout,
     structure: nextStructure,
     movedGroupIds: topGroups.map(ref => ref.id),
+    movedComponentIds: [...directComponents],
     selectedComponentIds: [...selectedComponentIds]
   };
 }
