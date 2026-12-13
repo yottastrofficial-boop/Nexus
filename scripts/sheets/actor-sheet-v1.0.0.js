@@ -20,6 +20,7 @@ import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, getGroupDescendantComponentIds, getEffectiveGroupState, getEffectiveGroupFlags, getUniqueGroupDefinitions, getGroupsForUngroup, expandComponentSelectionToGroupSubtrees, validateGroupParent, validateGroupHierarchy, reparentGroup, reorderGroup, reparentGroups, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
+import { buildCanvasStructure, moveCanvasNode } from "../core/canvas-structure.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
@@ -691,7 +692,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
       Array.isArray(layout.groups) ? layout.groups : [],
       components
     );
+    const structure = buildCanvasStructure(layout.groups, components, layout);
     this._groupHierarchy = hierarchy;
+    this._canvasStructure = structure;
+    this._canvasStructureDiagnostics = structure.diagnostics;
     const componentById = new Map(components.map(component => [component.id, component]));
     const componentLayerById = new Map(components.map(component => {
       const state = getEffectiveGroupState(component.id, hierarchy);
@@ -711,7 +715,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }));
     const visibleLayerRows = [];
     const collapsedDepths = [];
-    for (const row of hierarchy.rows) {
+    for (const row of structure.rows) {
       while (collapsedDepths.length && collapsedDepths.at(-1) >= row.depth) collapsedDepths.pop();
       const hiddenByAncestor = collapsedDepths.length > 0;
       if (!hiddenByAncestor) visibleLayerRows.push(row);
@@ -723,7 +727,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         return component ? { ...component, depth: row.depth, hidden: component.hidden, locked: component.locked } : null;
       }
       const group = row.group;
-      const children = hierarchy.children.get(row.id) ?? [];
+      const children = (structure.children.get(row.id) ?? []).filter(child => child.type === "group").map(child => child.id);
       const members = row.componentIds.map(id => componentById.get(id)).filter(Boolean);
       const state = getEffectiveGroupFlags(row.id, hierarchy);
       return {
@@ -2574,6 +2578,122 @@ export class NexusActorSheet extends NexusActorSheetBase {
     return true;
   }
 
+  async _createEmptyGroup() {
+    const layouts = await this._readLayouts();
+    const active = this._activeLayoutId();
+    const layout = layouts[active];
+    if (!layout) return false;
+
+    const groups = Array.isArray(layout.groups) ? layout.groups : [];
+    const components = Array.isArray(layout.components) ? layout.components : [];
+    const parentId = groups.some(group => String(group.id) === String(this._selectedGroupId ?? ""))
+      ? String(this._selectedGroupId)
+      : "";
+    if (parentId) {
+      const hierarchy = buildGroupHierarchy(groups, components);
+      const state = getEffectiveGroupFlags(parentId, hierarchy);
+      if (state.hidden || state.locked) {
+        ui.notifications?.warn?.("Não é possível criar um subgrupo dentro de um grupo oculto ou bloqueado.");
+        return false;
+      }
+    }
+
+    const structure = buildCanvasStructure(groups, components, layout);
+    const id = `grp-${foundry.utils.randomID(8)}`;
+    const group = {
+      id,
+      name: `Grupo ${groups.length + 1}`,
+      parentGroupId: parentId,
+      componentIds: [],
+      childOrder: [],
+      kind: "folder",
+      layoutMode: "free"
+    };
+    this._captureHistory();
+    layout.groups = [...groups, group];
+    if (parentId) {
+      const parent = layout.groups.find(item => String(item.id) === parentId);
+      parent.childOrder = [
+        ...(structure.children.get(parentId) ?? []).map(item => ({ ...item })),
+        { type: "group", id }
+      ];
+    } else {
+      layout.rootOrder = [
+        ...(structure.roots ?? []).map(item => ({ ...item })),
+        { type: "group", id }
+      ];
+    }
+
+    await this._writeLayouts(layouts, active);
+    this._currentLayout = layouts[active];
+    this._selectedGroupId = id;
+    this._selectedIds = new Set();
+    this.render({ force: true });
+    return true;
+  }
+
+  async _moveCanvasNode(nodeRef, destinationGroupId = "", index = undefined) {
+    const layouts = await this._readLayouts();
+    const active = this._activeLayoutId();
+    const layout = layouts[active];
+    if (!layout) return false;
+
+    const groups = Array.isArray(layout.groups) ? layout.groups : [];
+    const components = Array.isArray(layout.components) ? layout.components : [];
+    const hierarchy = buildGroupHierarchy(groups, components);
+    if (nodeRef?.type === "group") {
+      const state = getEffectiveGroupFlags(nodeRef.id, hierarchy);
+      if (state.hidden || state.locked) {
+        ui.notifications?.warn?.("Este grupo está oculto ou bloqueado e não pode ser movido.");
+        return false;
+      }
+    } else if (nodeRef?.type === "component") {
+      const component = components.find(item => String(item.id) === String(nodeRef.id));
+      const state = getEffectiveGroupState(nodeRef.id, hierarchy);
+      if (!component || component.hidden || component.locked || state.hidden || state.locked) {
+        ui.notifications?.warn?.("Este componente está oculto ou bloqueado e não pode ser movido.");
+        return false;
+      }
+    }
+    if (destinationGroupId) {
+      const destinationState = getEffectiveGroupFlags(destinationGroupId, hierarchy);
+      if (destinationState.hidden || destinationState.locked) {
+        ui.notifications?.warn?.("O grupo de destino está oculto ou bloqueado.");
+        return false;
+      }
+    }
+
+    const result = moveCanvasNode(
+      groups,
+      components,
+      layout,
+      nodeRef,
+      destinationGroupId,
+      index
+    );
+    if (!result.ok) {
+      ui.notifications?.warn?.("Não foi possível mover este elemento para o destino escolhido.");
+      return false;
+    }
+    if (!result.changed) return true;
+
+    this._captureHistory();
+    layout.groups = result.groups;
+    layout.rootOrder = result.layout.rootOrder;
+    await this._writeLayouts(layouts, active);
+    this._currentLayout = layouts[active];
+
+    if (nodeRef.type === "group") {
+      this._selectedGroupId = String(nodeRef.id);
+      this._selectedIds = new Set(result.structure.descendants.get(String(nodeRef.id)) ?? []);
+    } else {
+      this._selectedGroupId = null;
+      this._selectedIds = new Set([String(nodeRef.id)]);
+    }
+    this.render({ force: true });
+    return true;
+  }
+
   async _groupSelection(html) {
     const selectedIds = new Set(this._selectedIds ?? []);
     if (selectedIds.size < 2) return;
@@ -2756,6 +2876,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const remapReferences = value => {
       if (Array.isArray(value)) return value.map(remapReferences);
       if (!value || typeof value !== "object") return value;
+      if ((value.type === "group" || value.type === "component") && value.id !== undefined) {
+        const idMap = value.type === "group" ? groupIds : componentIds;
+        return { ...value, id: idMap.get(String(value.id)) ?? String(value.id) };
+      }
       const result = {};
       for (const [key, child] of Object.entries(value)) {
         if (typeof child === "string" && ["targetId", "componentId", "sourceComponentId", "actionTargetId", "sourceId", "fromId", "toId"].includes(key)) result[key] = componentIds.get(child) ?? groupIds.get(child) ?? child;
@@ -2767,6 +2891,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     base.id = layoutIdNew; base.name = String(entry.name ?? base.name ?? "Layout importado").slice(0, 32);
     base.components = (base.components ?? []).map(component => ({ ...remapReferences(component), id: componentIds.get(String(component.id)) ?? `cmp-${foundry.utils.randomID(8)}` }));
     base.groups = (base.groups ?? []).map(group => ({ ...remapReferences(group), id: groupIds.get(String(group.id)) ?? `grp-${foundry.utils.randomID(8)}`, parentGroupId: group.parentGroupId ? groupIds.get(String(group.parentGroupId)) ?? "" : "", componentIds: (group.componentIds ?? []).map(id => componentIds.get(String(id))).filter(Boolean) }));
+    base.rootOrder = remapReferences(base.rootOrder ?? []);
     base.links = remapReferences(base.links ?? []);
     const nameBase = base.name; let name = nameBase, suffix = 2;
     while (Object.values(layouts).some(item => String(item.name).toLocaleLowerCase("pt-BR") === name.toLocaleLowerCase("pt-BR"))) name = `${nameBase.slice(0, 26)} (${suffix++})`;

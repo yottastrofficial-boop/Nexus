@@ -6346,8 +6346,9 @@ dialog:has(.nexus-layout-edit-form) input { color:var(--nexus-panel-text,#e7edf5
   border-radius:5px; color:var(--nexus-panel-text,#e7edf5); background:var(--nexus-panel-bg,#182330);
 }
 .nexus-layer-command-buttons button:hover { border-color:var(--nexus-accent-color,#8fc8ff); }
-.nexus-layer-list [draggable="true"] { cursor:default !important; }
-.nexus-layer-list .is-dragging { opacity:1 !important; }
+.nexus-layer-list [draggable="true"] { cursor:grab !important; }
+.nexus-layer-list [draggable="true"]:active { cursor:grabbing !important; }
+.nexus-layer-list .is-dragging { opacity:.55 !important; }
 
 
 /* 1.0.0.73 — prévias por campo e gatilho de pressionamento prolongado. */

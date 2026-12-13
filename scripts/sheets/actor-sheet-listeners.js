@@ -496,6 +496,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       if (action === "switch-layout") return sheet._switchLayout(button.dataset.layoutId);
       if (action === "select-all") return sheet._selectAll(html);
       if (action === "clear-selection") return sheet._setSelection(html, []);
+      if (action === "create-empty-group") return sheet._createEmptyGroup();
       if (action === "group-selection") return sheet._groupSelection(html);
       if (action === "ungroup-selection") return sheet._ungroupSelection(html);
       if (action === "duplicate-selection") return sheet._duplicateComponents([...sheet._selectedIds ?? []]);
@@ -611,6 +612,99 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
     html.find("[data-layer-visibility]").on("click", event => { event.preventDefault(); event.stopPropagation(); const [kind,id] = event.currentTarget.dataset.layerVisibility.split(":"); sheet._toggleLayerState(kind,id,"hidden"); });
     html.find("[data-layer-lock]").on("click", event => { event.preventDefault(); event.stopPropagation(); const [kind,id] = event.currentTarget.dataset.layerLock.split(":"); sheet._toggleLayerState(kind,id,"locked"); });
     const layerList = html[0]?.querySelector(".nexus-layer-list");
+    if (layerList && !layerList.dataset.canvasTreeDnD) {
+      layerList.dataset.canvasTreeDnD = "true";
+      let draggedNode = null;
+      let dropPlacement = "";
+      const clearDropTargets = () => layerList.querySelectorAll(".drop-before, .drop-after, .drop-inside").forEach(row => row.classList.remove("drop-before", "drop-after", "drop-inside"));
+      const getNodeParent = (structure, ref) => {
+        const key = structure?.parentByNode?.get(`${ref.type}:${ref.id}`) ?? "";
+        return key.startsWith("group:") ? key.slice(6) : "";
+      };
+      const getSiblings = (structure, parentId) => parentId
+        ? structure?.children?.get(parentId) ?? []
+        : structure?.roots ?? [];
+      layerList.addEventListener("dragstart", event => {
+        const row = event.target.closest(".nexus-layer-row[data-layer-node-type][data-layer-node-id]");
+        if (!row || !event.dataTransfer) return;
+        draggedNode = { type: row.dataset.layerNodeType, id: row.dataset.layerNodeId };
+        dropPlacement = "";
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("application/x-nexus-layer-node", JSON.stringify(draggedNode));
+        event.dataTransfer.setData("text/plain", `${draggedNode.type}:${draggedNode.id}`);
+        row.classList.add("is-dragging");
+      });
+      layerList.addEventListener("dragend", event => {
+        event.target.closest(".nexus-layer-row")?.classList.remove("is-dragging");
+        draggedNode = null;
+        dropPlacement = "";
+        clearDropTargets();
+      });
+      layerList.addEventListener("dragover", event => {
+        if (!draggedNode) return;
+        event.preventDefault();
+        const row = event.target.closest(".nexus-layer-row");
+        clearDropTargets();
+        dropPlacement = "";
+        if (row) {
+          const rect = row.getBoundingClientRect();
+          const ratio = rect.height > 0 ? (event.clientY - rect.top) / rect.height : 0.5;
+          if (row.dataset.layerNodeType === "group" && ratio >= 0.25 && ratio <= 0.75) {
+            dropPlacement = "inside";
+          } else {
+            dropPlacement = ratio < 0.5 ? "before" : "after";
+          }
+          row.classList.add(dropPlacement === "inside" ? "drop-inside" : `drop-${dropPlacement}`);
+        }
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+      });
+      layerList.addEventListener("drop", async event => {
+        if (!draggedNode) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const row = event.target.closest(".nexus-layer-row");
+        const structure = sheet._canvasStructure;
+        let destination = "", index;
+        if (!row) {
+          destination = "";
+          index = structure?.roots?.length ?? 0;
+        } else {
+          const targetRef = { type: row.dataset.layerNodeType, id: row.dataset.layerNodeId };
+          if (!targetRef.type || !targetRef.id ||
+              (targetRef.type === draggedNode.type && targetRef.id === draggedNode.id)) {
+            draggedNode = null;
+            dropPlacement = "";
+            clearDropTargets();
+            return;
+          }
+          const placement = dropPlacement || (targetRef.type === "group" ? "inside" : "before");
+          if (targetRef.type === "group" && placement === "inside") {
+            destination = targetRef.id;
+            index = structure?.children?.get(destination)?.length ?? 0;
+          } else {
+            destination = getNodeParent(structure, targetRef);
+            const siblings = getSiblings(structure, destination);
+            const anchorIndex = siblings.findIndex(item => item.type === targetRef.type && item.id === targetRef.id);
+            if (anchorIndex < 0) {
+              draggedNode = null;
+              dropPlacement = "";
+              clearDropTargets();
+              return;
+            }
+            index = anchorIndex + (placement === "after" ? 1 : 0);
+            const sourceParent = getNodeParent(structure, draggedNode);
+            const sourceSiblings = getSiblings(structure, sourceParent);
+            const sourceIndex = sourceSiblings.findIndex(item => item.type === draggedNode.type && item.id === draggedNode.id);
+            if (sourceParent === destination && sourceIndex >= 0 && sourceIndex < index) index--;
+          }
+        }
+        const node = draggedNode;
+        draggedNode = null;
+        dropPlacement = "";
+        clearDropTargets();
+        await sheet._moveCanvasNode?.(node, destination, index);
+      });
+    }
     if (layerList && !layerList.querySelector("[data-layer-parent-select]")) {
       const toolbar = document.createElement("div");
       toolbar.className = "nexus-layer-commands";

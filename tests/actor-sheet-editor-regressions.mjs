@@ -44,6 +44,38 @@ const library = readFileSync(new URL("../scripts/library/library-application.js"
 const workspaceCoordinator = readFileSync(new URL("../scripts/core/workspace-window-coordinator.js", import.meta.url), "utf8");
 const nexus = readFileSync(new URL("../scripts/nexus-v1.0.0.js", import.meta.url), "utf8");
 
+assert.match(sheet, /async _createEmptyGroup\(\)/,
+  "the hierarchy must support creating empty organizational groups");
+assert.match(sheet, /childOrder: \[\]/,
+  "new empty groups must initialize an explicit empty child order");
+assert.match(listeners, /action === "create-empty-group"\) return sheet\._createEmptyGroup\(\)/,
+  "the hierarchy panel must expose the empty-group creation action");
+assert.match(template, /data-action="create-empty-group"/,
+  "the hierarchy panel must provide a visible create-group control");
+assert.match(sheet, /buildCanvasStructure\(layout\.groups, components, layout\)/,
+  "the layer panel must use the ordered mixed Canvas structure");
+assert.match(sheet, /Este grupo está oculto ou bloqueado e não pode ser movido/,
+  "hierarchy drag and drop must respect inherited hidden and locked states");
+assert.match(sheet, /O grupo de destino está oculto ou bloqueado/,
+  "hidden or locked groups must reject hierarchy drops");
+assert.match(sheet, /async _moveCanvasNode\(nodeRef, destinationGroupId = "", index = undefined\)/,
+  "the sheet must persist structural node moves through one transaction");
+assert.match(listeners, /addEventListener\("dragstart"/,
+  "the layer tree must support dragging components and groups");
+assert.match(listeners, /dropPlacement = ratio < 0\.5 \? "before" : "after"/,
+  "group rows must expose before/inside/after drop zones so sibling groups can be reordered");
+assert.match(listeners, /dropPlacement === "inside"/,
+  "the center drop zone of a group must create a nested relationship");
+assert.match(sheet, /value\.type === "group" \|\| value\.type === "component"/,
+  "layout import must remap typed rootOrder and childOrder references");
+assert.match(sheet, /base\.rootOrder = remapReferences\(base\.rootOrder \?\? \[\]\)/,
+  "layout import must remap the mixed root order");
+assert.match(listeners, /addEventListener\("drop"/,
+  "the layer tree must support dropping nodes into groups and between siblings");
+assert.match(listeners, /sheet\._moveCanvasNode\?\.\(node, destination, index\)/,
+  "drop operations must use the canonical Canvas node movement transaction");
+assert.match(template, /draggable="true" data-layer-node-type="{{layer\.kind}}" data-layer-node-id="{{layer\.id}}"/,
+  "layer rows must expose stable typed identities to drag and drop");
 assert.ok(sheet.includes("const requestedGroupIds = new Set([") && sheet.includes("this._selectedGroupId ? [this._selectedGroupId] : []"),
   "group creation must promote only explicitly selected groups, not infer a group from all its selected descendants");
 assert.ok(sheet.includes("const directIds = [...selectedIds].filter(id =>") && sheet.includes("!coveredComponents.has(String(id))"),

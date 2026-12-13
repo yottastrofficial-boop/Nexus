@@ -1,3 +1,11 @@
+## Em andamento — candidata 1.0.0.237: nova hierarquia organizacional do Canvas
+
+- A primeira etapa introduz uma árvore mista de grupos, subgrupos e componentes, com ordenação persistida por `rootOrder` e `childOrder`.
+- A árvore permite grupos vazios, componentes soltos, criação de subgrupos e movimentação antes/depois/dentro de grupos pela árvore de camadas.
+- A ordem mista também é respeitada pelos layouts automáticos e as referências tipadas são remapeadas na importação de layouts.
+- A CI automatizada ainda precisa ser concluída nesta revisão. A homologação manual no Foundry VTT 14.360 permanece pendente.
+- A versão estável publicada continua sendo 1.0.0.236 até a conclusão do workflow de release e sincronização do manifesto.
+
 ## Em andamento — homologação manual da versão estável 1.0.0.236
 
 - A versão 1.0.0.236 corrige a criação de grupos a partir de componentes selecionados, inclusive quando todos pertencem a um grupo existente, e restaura o destaque visível da borda dos componentes selecionados.
