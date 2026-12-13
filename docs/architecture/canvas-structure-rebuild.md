@@ -99,3 +99,15 @@ Ainda precisam ser migrados e validados:
 ## Validação
 
 Os testes Node e o CI verificam a lógica e a integridade do pacote, mas não comprovam o funcionamento visual no Foundry VTT. A homologação manual continua necessária para árvore, drag-and-drop, seleção, movimento, resize, visibilidade, bloqueio, undo/redo, importação/exportação e reabertura de fichas.
+
+
+## Transações de movimentação e desagrupamento — candidata 1.0.0.242
+
+A camada estrutural agora oferece transações para operações em lote:
+
+- `moveCanvasNodes`: normaliza seleções mistas, evita mover descendentes duas vezes, valida ciclos e atualiza simultaneamente a propriedade dos nós e a ordem dos pais de origem/destino.
+- `ungroupCanvasNodes`: remove grupos selecionados e promove seus filhos na posição original, reconstruindo `rootOrder` e `childOrder` em todos os níveis sobreviventes. Grupos intermediários não selecionados permanecem intactos, mesmo quando contêm grupos selecionados mais abaixo.
+
+Os comandos de reparentamento da árvore e de desagrupamento usam essas transações, evitando que caminhos legados alterem apenas `parentGroupId` ou `componentIds` e deixem a ordem persistida desatualizada.
+
+A candidata 1.0.0.242 possui regressões automatizadas para movimento misto, ciclos, desagrupamento aninhado e preservação da ordem. A homologação funcional no Foundry VTT 14.360 continua pendente.
