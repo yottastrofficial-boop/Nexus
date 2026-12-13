@@ -1,8 +1,8 @@
 # NEXUS RPG
 
-**Versão 1.0.0.236 (estável publicada). Versão 1.0.0.237 na main — primeira etapa da reconstrução da hierarquia organizacional do Canvas.** A nova build ainda depende da aprovação dos workflows oficiais; a homologação funcional e visual no Foundry VTT 14.360 também será necessária.
+**Versão estável publicada: 1.0.0.237 — primeira etapa da reconstrução da hierarquia organizacional do Canvas.** A release `v1.0.0.237`, o asset `nexus.zip` e a sincronização do manifesto foram confirmados pelo workflow oficial. A homologação funcional e visual no Foundry VTT 14.360 continua pendente.
 
-**Instalação e atualização:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. A versão estável atual está em `https://github.com/yottastrofficial-boop/Nexus/releases/download/v1.0.0.236/nexus.zip`; após a publicação da candidata, o manifesto será sincronizado para `1.0.0.237`.
+**Instalação e atualização:** use o manifesto estável em `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. Download direto: `https://github.com/yottastrofficial-boop/Nexus/releases/download/v1.0.0.237/nexus.zip`.
 
 **Compatibilidade declarada:** Foundry VTT 14, build 360. Não declarar builds posteriores como verificadas sem homologação manual.
 
