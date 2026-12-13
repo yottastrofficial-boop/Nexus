@@ -3264,8 +3264,13 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const ids = new Set(this._selectedIds ?? []), layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
     if (!layout) return;
     const hierarchy = buildGroupHierarchy(layout.groups ?? [], layout.components ?? []);
-    const selectedGroups = getGroupsForUngroup(layout.groups ?? [], ids, this._selectedGroupId, hierarchy);
-    if (!selectedGroups.length) return;
+    const explicitlySelectedGroups = [...(this._selectedGroupIds ?? [])]
+      .map(id => hierarchy.groupById.get(String(id)))
+      .filter(Boolean);
+    const selectedGroups = explicitlySelectedGroups.length
+      ? explicitlySelectedGroups
+      : getGroupsForUngroup(layout.groups ?? [], ids, this._selectedGroupId, hierarchy);
+    if (!selectedGroups.length) return false;
     this._captureHistory();
     const removed = new Set(selectedGroups.map(group => String(group.id)));
     for (const group of selectedGroups) {
@@ -3286,7 +3291,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       }
     }
     layout.groups = (layout.groups ?? []).filter(group => !removed.has(String(group.id)));
-    this._selectedGroupId = null;
+    this._selectedGroupIds = new Set();
     await this._writeLayouts(layouts, active);
     this._selectedIds = new Set(ids);
     this.render({ force: true });
