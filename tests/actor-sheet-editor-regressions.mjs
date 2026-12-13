@@ -98,14 +98,8 @@ assert.match(listeners, /sheet\._moveCanvasNode\?\.\(node, destination, index\)/
   "drop operations must use the canonical Canvas node movement transaction");
 assert.match(template, /draggable="true" data-layer-node-type="{{layer\.kind}}" data-layer-node-id="{{layer\.id}}"/,
   "layer rows must expose stable typed identities to drag and drop");
-assert.ok(sheet.includes("const requestedGroupIds = new Set([") && sheet.includes("this._selectedGroupId ? [this._selectedGroupId] : []"),
-  "group creation must retain explicit group selection");
-assert.match(sheet, /descendants\.length > 0 && descendants\.every\(id => requestedComponentIds\.has\(String\(id\)\)\)/,
-  "selecting every descendant component must infer the complete structural group");
-assert.match(sheet, /requestedStructuralGroupIds\.has\(parentId\)/,
-  "when both an ancestor and descendant are fully selected, only the outer structural group should be grouped");
-assert.match(sheet, /const directIds = \[\.\.\.requestedComponentIds\]\.filter\(id => !coveredComponents\.has\(id\)\)/,
-  "components already covered by an explicitly or implicitly selected group must not be reparented twice");
+assert.match(sheet, /normalizeGroupSelection\(/,
+  "the sheet must delegate visual-to-structural selection normalization to the canonical hierarchy helper");
 assert.match(template, /<summary>Adicionar<\/summary>[\s\S]*data-action="add-component" data-type="custom-card"[\s\S]*data-action="create-empty-group"/,
   "the Add menu must expose both custom-card and group creation actions");
 assert.match(sheet, /getUniqueGroupDefinitions\(layout\.groups/,
