@@ -1,3 +1,12 @@
+## 1.0.0.240 — integridade da criação de grupos do Canvas
+
+- Corrige a criação de grupos a partir de seleções mistas de grupos e componentes, incluindo grupo vazio + componente.
+- Introduz uma transação estrutural única que preserva subárvores e evita reparentar descendentes duas vezes.
+- Atualiza `rootOrder` e `childOrder` dos níveis afetados, removendo referências obsoletas e preservando a posição dos irmãos quando compartilham o mesmo pai.
+- Acrescenta testes de regressão para agrupamento misto, grupos vazios, ordenação, preservação de subgrupos e seleção redundante de pai/descendente.
+
+> Validação automatizada e construção do pacote aprovadas no workflow. A homologação funcional e visual no Foundry VTT 14.360 ainda requer teste manual.
+
 ## 1.0.0.239 — correção da identificação de painéis flutuantes
 
 - Corrige a causa do comando **Novo grupo** não responder: o painel Organização é movido para uma janela ApplicationV2 independente, que não identificava no DOM a ficha proprietária.
