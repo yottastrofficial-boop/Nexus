@@ -448,10 +448,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       lastComponentPointerDown = mod ? { id: null, at: 0 } : { id, at: now };
       if(mod){const next=new Set(sheet._selectedIds);next.has(id)?next.delete(id):next.add(id);setSelection([...next]);clearPointerIntent();return;}
       else {
-        if (!sheet._selectedIds.has(id)) {
-          sheet._selectedGroupIds = new Set();
-          setSelection([id]);
-        }
+        if (!sheet._selectedIds.has(id)) sheet._selectedGroupIds = new Set();
+        if (!sheet._selectedIds.has(id)) setSelection([id]);
       }
       const selected=elements().filter(el=>sheet._selectedIds.has(el.dataset.id));
       const starts=selected.map(el=>({el,...rectOf(el)}));
