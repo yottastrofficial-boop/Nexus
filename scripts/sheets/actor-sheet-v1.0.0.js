@@ -20,7 +20,7 @@ import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, getGroupDescendantComponentIds, getEffectiveGroupState, getEffectiveGroupFlags, getUniqueGroupDefinitions, getGroupsForUngroup, expandComponentSelectionToGroupSubtrees, validateGroupParent, validateGroupHierarchy, reparentGroup, reorderGroup, reparentGroups, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
-import { buildCanvasStructure } from "../core/canvas-structure.js";
+import { buildCanvasStructure, moveCanvasNode } from "../core/canvas-structure.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
@@ -2574,6 +2574,43 @@ export class NexusActorSheet extends NexusActorSheetBase {
     await this._writeLayouts(layouts, active);
     this._currentLayout = layouts[active];
     ui.notifications?.info?.("Vínculo criado. Os componentes continuam independentes; a relação está registrada para configuração funcional.");
+    this.render({ force: true });
+    return true;
+  }
+
+  async _moveCanvasNode(nodeRef, destinationGroupId = "", index = undefined) {
+    const layouts = await this._readLayouts();
+    const active = this._activeLayoutId();
+    const layout = layouts[active];
+    if (!layout) return false;
+
+    const result = moveCanvasNode(
+      Array.isArray(layout.groups) ? layout.groups : [],
+      Array.isArray(layout.components) ? layout.components : [],
+      layout,
+      nodeRef,
+      destinationGroupId,
+      index
+    );
+    if (!result.ok) {
+      ui.notifications?.warn?.("Não foi possível mover este elemento para o destino escolhido.");
+      return false;
+    }
+    if (!result.changed) return true;
+
+    this._captureHistory();
+    layout.groups = result.groups;
+    layout.rootOrder = result.layout.rootOrder;
+    await this._writeLayouts(layouts, active);
+    this._currentLayout = layouts[active];
+
+    if (nodeRef.type === "group") {
+      this._selectedGroupId = String(nodeRef.id);
+      this._selectedIds = new Set(result.structure.descendants.get(String(nodeRef.id)) ?? []);
+    } else {
+      this._selectedGroupId = null;
+      this._selectedIds = new Set([String(nodeRef.id)]);
+    }
     this.render({ force: true });
     return true;
   }
