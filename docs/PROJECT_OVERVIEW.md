@@ -4,7 +4,7 @@ A 1.0.0.241 corrige uma lacuna da camada de interação que permanecia mesmo com
 
 ## Build 1.0.0.240 — integridade da criação de grupos do Canvas
 
-A 1.0.0.240 corrige o agrupamento de seleções mistas de grupos e componentes. A transação estrutural preserva subárvores, normaliza seleções que incluem ancestrais e descendentes, transfere apenas componentes diretos e reescreve `rootOrder`/`childOrder` para remover referências obsoletas e manter a posição dos irmãos. Foram adicionadas regressões para grupo vazio com componente solto, agrupamento sob o mesmo pai, seleção redundante e preservação dos dados de origem. A validação automatizada e a construção do pacote foram aprovadas; a homologação manual no Foundry VTT 14.360 continua pendente.
+A 1.0.0.240 corrige o agrupamento de seleções mistas de grupos e componentes. A transação estrutural preserva subárvores, normaliza seleções que incluem ancestrais e descendentes, transfere apenas componentes diretos e reescreve `rootOrder`/`childOrder` para remover referências obsoletas e manter a posição dos irmãos. Foram adicionadas regressões para grupo vazio com componente solto, agrupamento sob o mesmo pai, seleção redundante e preservação dos dados de origem. A primeira execução do workflow falhou nos contratos de sincronização de versão/manifesto antes da construção do pacote; a publicação 1.0.0.240 não foi confirmada. A homologação manual no Foundry VTT 14.360 continua pendente.
 
 ## Build 1.0.0.239 — correção da identificação do painel flutuante
 
