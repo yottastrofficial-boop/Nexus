@@ -66,10 +66,10 @@ Os campos antigos continuam sendo lidos. Quando `rootOrder` ou `childOrder` não
 Arquivos:
 
 - `scripts/core/canvas-structure.js`: constrói a árvore mista, calcula ancestrais/descendentes, mantém grupos vazios, preserva componentes soltos, registra inconsistências e oferece uma operação transacional de movimentação/reordenação de um nó.
-- `scripts/sheets/actor-sheet-v1.0.0.js`: o painel de organização consome as linhas da nova árvore ordenada; a movimentação transacional grava `rootOrder` e `childOrder` sem alterar coordenadas. A operação respeita visibilidade e bloqueio próprios/herdados.
-- `scripts/sheets/actor-sheet-listeners.js` e `templates/actors/actor-sheet.hbs`: arrastar um nó para um grupo o insere como filho; soltar sobre um componente insere antes dele; soltar no espaço vazio da árvore move para a raiz. O painel usa feedback visual de destino.
+- `scripts/sheets/actor-sheet-v1.0.0.js`: o painel de organização consome as linhas da nova árvore ordenada; a movimentação transacional grava `rootOrder` e `childOrder` sem alterar coordenadas. A operação respeita visibilidade e bloqueio próprios/herdados. A importação de layouts remapeia as referências tipadas de ordem para os novos IDs.
+- `scripts/sheets/actor-sheet-listeners.js` e `templates/actors/actor-sheet.hbs`: arrastar um nó para o centro de um grupo o insere como filho; soltar na borda superior/inferior de um grupo ou componente insere antes/depois do nó; soltar no espaço vazio da árvore move para a raiz. O painel usa feedback visual de destino.
 - O painel permite criar grupos vazios. Se um grupo estiver selecionado, o novo grupo é criado como seu subgrupo; caso contrário, é criado na raiz. Grupos ocultos ou bloqueados não aceitam novos subgrupos.
-- O cálculo legado de estado efetivo de visibilidade/bloqueio permanece temporariamente como adaptador, para não alterar várias responsabilidades na mesma etapa.
+- `scripts/core/group-composition.js`: layouts automáticos de grupos respeitam a ordem mista de componentes e subgrupos; layouts legados sem `childOrder` preservam a ordenação anterior.\n- O cálculo legado de estado efetivo de visibilidade/bloqueio permanece temporariamente como adaptador, para não alterar várias responsabilidades na mesma etapa.
 - `tests/canvas-structure.test.mjs`: cobre compatibilidade legada, grupos vazios, componentes soltos, ordem mista, ordenação da raiz, hierarquia aninhada, diagnósticos e movimentação transacional.
 
 ## Invariantes
