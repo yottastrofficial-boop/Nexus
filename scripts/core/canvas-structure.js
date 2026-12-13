@@ -309,3 +309,125 @@ export function serializeCanvasStructureOrder(structure) {
     ]))
   };
 }
+
+
+/**
+ * Creates a structural group from explicitly selected groups and components.
+ * Selection is interpreted as nodes, not as a flattened list of descendants.
+ * Mixed sibling order is preserved in rootOrder/childOrder.
+ */
+export function groupCanvasNodes(groups = [], components = [], layout = {}, selectedRefs = [], groupId, groupName = "Grupo") {
+  const structure = buildCanvasStructure(groups, components, layout);
+  const requested = new Map();
+  for (const raw of Array.isArray(selectedRefs) ? selectedRefs : []) {
+    const ref = { type: raw?.type, id: asId(raw?.id) };
+    if (!isValidRef(ref)) continue;
+    if (ref.type === "group" ? !structure.groupById.has(ref.id) : !structure.componentById.has(ref.id)) continue;
+    requested.set(refKey(ref), ref);
+  }
+
+  // Selecting a parent group already includes its complete subtree. Do not
+  // detach a nested group separately when an ancestor is also selected.
+  const requestedGroupIds = new Set([...requested.values()].filter(ref => ref.type === "group").map(ref => ref.id));
+  const selectedGroups = [...requestedGroupIds].filter(id => {
+    let parent = structure.parentById.get(id) ?? "";
+    const visited = new Set();
+    while (parent && !visited.has(parent)) {
+      if (requestedGroupIds.has(parent)) return false;
+      visited.add(parent);
+      parent = structure.parentById.get(parent) ?? "";
+    }
+    return true;
+  });
+  const coveredComponents = new Set(selectedGroups.flatMap(id => structure.descendants.get(id) ?? []));
+  const directComponents = [...requested.values()]
+    .filter(ref => ref.type === "component" && !coveredComponents.has(ref.id))
+    .map(ref => ref.id);
+  const refs = [
+    ...selectedGroups.map(id => ({ type: "group", id })),
+    ...directComponents.map(id => ({ type: "component", id }))
+  ];
+  const selectedKeys = new Set(refs.map(refKey));
+  if (!asId(groupId) || refs.length < 2) {
+    return { ok: false, reason: "insufficient-selection", groups, layout, structure };
+  }
+
+  // Use the existing mixed tree order, not array order, to retain the order
+  // users see in the hierarchy panel.
+  const orderedRefs = structure.rows
+    .filter(row => selectedKeys.has(refKey({ type: row.kind, id: row.id })))
+    .map(row => ({ type: row.kind, id: String(row.id) }));
+  const parentByRef = new Map(orderedRefs.map(ref => [
+    refKey(ref),
+    structure.parentByNode.get(refKey(ref)) ?? ""
+  ]));
+  const parents = [...new Set(orderedRefs.map(ref => parentByRef.get(refKey(ref)) ?? ""))];
+  const destinationParent = parents.length === 1 ? parents[0] : "";
+  const originalSiblings = destinationParent
+    ? (structure.children.get(destinationParent) ?? [])
+    : structure.roots;
+  const selectedSiblingIndexes = originalSiblings
+    .map((ref, index) => selectedKeys.has(refKey(ref)) ? index : -1)
+    .filter(index => index >= 0);
+  const insertionIndex = selectedSiblingIndexes.length
+    ? Math.min(...selectedSiblingIndexes)
+    : originalSiblings.length;
+  const remainingSiblings = originalSiblings.filter(ref => !selectedKeys.has(refKey(ref)));
+  const precedingRemaining = originalSiblings
+    .slice(0, insertionIndex)
+    .filter(ref => !selectedKeys.has(refKey(ref))).length;
+  const nextSiblings = [
+    ...remainingSiblings.slice(0, precedingRemaining),
+    { type: "group", id: asId(groupId) },
+    ...remainingSiblings.slice(precedingRemaining)
+  ];
+
+  const affectedParents = new Set(parents);
+  if (destinationParent) affectedParents.add(destinationParent);
+  const nextGroups = (Array.isArray(groups) ? groups : []).map(group => {
+    const next = { ...group };
+    const id = asId(group.id);
+    if (selectedGroups.includes(id)) next.parentGroupId = asId(groupId);
+    if (directComponents.includes(id)) {
+      // Component IDs are not group IDs; this branch intentionally does nothing.
+    }
+    if (directComponents.length) {
+      next.componentIds = (Array.isArray(group.componentIds) ? group.componentIds : [])
+        .filter(componentId => !directComponents.includes(asId(componentId)));
+    }
+    if (affectedParents.has(id)) {
+      next.childOrder = (structure.children.get(id) ?? [])
+        .filter(ref => !selectedKeys.has(refKey(ref)))
+        .map(ref => ({ ...ref }));
+      if (id === destinationParent) next.childOrder = nextSiblings.map(ref => ({ ...ref }));
+    }
+    return next;
+  });
+
+  const group = {
+    id: asId(groupId),
+    name: String(groupName ?? "Grupo").trim().slice(0, 48) || "Grupo",
+    parentGroupId: destinationParent,
+    componentIds: [...directComponents],
+    childOrder: orderedRefs.map(ref => ({ ...ref })),
+    kind: "container",
+    layoutMode: "free"
+  };
+  nextGroups.push(group);
+
+  const rootOrder = structure.roots
+    .filter(ref => !selectedKeys.has(refKey(ref)))
+    .map(ref => ({ ...ref }));
+  if (!destinationParent) {
+    rootOrder.splice(precedingRemaining, 0, { type: "group", id: group.id });
+  }
+  const nextLayout = { ...layout, rootOrder };
+  const nextStructure = buildCanvasStructure(nextGroups, components, nextLayout);
+  return {
+    ok: true,
+    groups: nextGroups,
+    layout: nextLayout,
+    structure: nextStructure,
+    group
+  };
+}
