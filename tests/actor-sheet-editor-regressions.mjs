@@ -44,6 +44,14 @@ const library = readFileSync(new URL("../scripts/library/library-application.js"
 const workspaceCoordinator = readFileSync(new URL("../scripts/core/workspace-window-coordinator.js", import.meta.url), "utf8");
 const nexus = readFileSync(new URL("../scripts/nexus-v1.0.0.js", import.meta.url), "utf8");
 
+assert.match(sheet, /async _createEmptyGroup\(\)/,
+  "the hierarchy must support creating empty organizational groups");
+assert.match(sheet, /childOrder: \[\]/,
+  "new empty groups must initialize an explicit empty child order");
+assert.match(listeners, /action === "create-empty-group"\) return sheet\._createEmptyGroup\(\)/,
+  "the hierarchy panel must expose the empty-group creation action");
+assert.match(template, /data-action="create-empty-group"/,
+  "the hierarchy panel must provide a visible create-group control");
 assert.match(sheet, /buildCanvasStructure\(layout\.groups, components, layout\)/,
   "the layer panel must use the ordered mixed Canvas structure");
 assert.match(sheet, /Este grupo está oculto ou bloqueado e não pode ser movido/,
