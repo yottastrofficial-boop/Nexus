@@ -1,3 +1,7 @@
+## Build candidata 1.0.0.236 — agrupamento e destaque de seleção do Canvas
+
+A main integra a PR #266: a criação de grupos não deve inferir a seleção de um grupo proprietário apenas porque todos os seus componentes foram selecionados; somente grupos explicitamente selecionados são promovidos como filhos estruturais. A borda dos componentes selecionados recebe destaque visível, inclusive dentro de grupos. A CI da PR passou. Esta build aguarda homologação funcional e visual no Foundry VTT 14.360; a integração e a CI não equivalem à aprovação em cliente real.
+
 ## Build 1.0.0.235 — estado herdado e interações de grupos
 
 A build 1.0.0.235 acrescenta a resolução canônica de bloqueio/ocultação próprios e herdados para grupos e componentes, apresenta os estados efetivos na árvore de camadas, aplica a herança às superfícies de grupos aninhados e limpa o estado transitório do Canvas em caminhos de seleção sem gesto. O renderer de produção permanece plano e não há migração de dados persistidos. A CI, a construção do pacote, a release v1.0.0.235, o asset `nexus.zip` e a sincronização do manifesto foram confirmados. A homologação funcional e visual no Foundry VTT 14.360 continua obrigatória.
