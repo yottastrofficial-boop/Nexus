@@ -1,6 +1,6 @@
 ## Build 1.0.0.243 — preservação da seleção em painéis flutuantes
 
-A 1.0.0.243 corrige a limpeza prematura da seleção do Canvas ao interagir com controles das janelas ApplicationV2 portadas para fora da raiz DOM da ficha. O listener global de `pointerdown` agora reconhece o atributo `data-nexus-floating-for` e preserva a seleção somente quando a janela pertence à mesma ficha. Isso permite que o handler de comandos, como `Agrupar seleção`, leia os cartões e grupos selecionados antes de qualquer limpeza. Foi acrescentada uma regressão automatizada para esse contrato. A build está em validação; a homologação manual no Foundry VTT 14.360 permanece pendente.
+A 1.0.0.243 corrige a limpeza prematura da seleção do Canvas ao interagir com controles das janelas ApplicationV2 e dos menus de contexto portados para fora da raiz DOM da ficha. O listener global de `pointerdown` agora reconhece a identidade de proprietário das janelas (`data-nexus-floating-for`) e dos menus de contexto (`data-nexus-sheet-interaction-owner`), preservando a seleção somente para a ficha correspondente. Isso permite que o handler de comandos, como `Agrupar seleção`, leia os cartões e grupos selecionados antes de qualquer limpeza. Foi acrescentada uma regressão automatizada para esse contrato. A build está em validação; a homologação manual no Foundry VTT 14.360 permanece pendente.
 
 ## Build 1.0.0.242 — transações estruturais de movimentação e desagrupamento
 
