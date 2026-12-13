@@ -480,6 +480,30 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
     document.querySelectorAll(`[data-nexus-property-owner="${sheet.id}"]`).forEach(list => {
       if (!list._nexusOwnerInspector?.isConnected) list.remove();
     });
+    // A criação de grupos precisa sobreviver à movimentação dos painéis da ficha
+    // para o portal flutuante. Um listener delegado no documento cobre tanto a
+    // árvore original quanto controles portados, sem depender de handlers diretos.
+    sheet._nexusCreateGroupClickCleanup?.();
+    const createGroupClickHandler = async event => {
+      const button = event.target?.closest?.('[data-action="create-empty-group"]');
+      if (!button) return;
+      const floatingOwner = button.closest?.("[data-nexus-floating-for]")?.dataset?.nexusFloatingFor;
+      if (!currentRoot?.contains(button) && String(floatingOwner ?? "") !== String(sheet.id)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      try {
+        button.disabled = true;
+        await sheet._createEmptyGroup();
+      } catch (error) {
+        console.error("NEXUS | Falha ao criar grupo no Canvas.", error);
+        ui.notifications?.error?.("Não foi possível criar o grupo. Consulte o console para detalhes.");
+      } finally {
+        if (button.isConnected) button.disabled = false;
+      }
+    };
+    document.addEventListener("click", createGroupClickHandler, true);
+    sheet._nexusCreateGroupClickCleanup = () => document.removeEventListener("click", createGroupClickHandler, true);
+
     html.find("[data-action]").on("click", async event => {
       const button = event.currentTarget, action = button.dataset.action;
       if (action === "mode") return sheet._setMode(button.dataset.mode);
@@ -496,7 +520,6 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       if (action === "switch-layout") return sheet._switchLayout(button.dataset.layoutId);
       if (action === "select-all") return sheet._selectAll(html);
       if (action === "clear-selection") return sheet._setSelection(html, []);
-      if (action === "create-empty-group") return sheet._createEmptyGroup();
       if (action === "group-selection") return sheet._groupSelection(html);
       if (action === "ungroup-selection") return sheet._ungroupSelection(html);
       if (action === "duplicate-selection") return sheet._duplicateComponents([...sheet._selectedIds ?? []]);
