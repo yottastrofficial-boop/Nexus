@@ -1,3 +1,7 @@
+## Versão 1.0.0.238 — correção do comando Novo grupo
+
+A 1.0.0.238 corrige a ligação do botão de criação de grupos por meio de listener delegado, cobre controles fora da raiz DOM da ficha e comunica falhas de criação. CI, regressões automatizadas e construção do pacote foram aprovadas antes da publicação. A release e o asset `nexus.zip` dependem do workflow oficial; a sincronização do manifesto ocorre somente após a confirmação do asset. A homologação manual no Foundry VTT 14.360 permanece obrigatória.
+
 ## Versão estável publicada 1.0.0.237 — hierarquia organizacional do Canvas
 
 A 1.0.0.237 é uma etapa incremental da nova árvore organizacional, com grupos aninhados, ordem mista de componentes e grupos, criação e movimentação pela árvore, importação com remapeamento de referências e integração com layouts automáticos. A CI, a construção do pacote, a release v1.0.0.237, a confirmação do asset `nexus.zip` e a sincronização do manifesto foram concluídas pelo workflow oficial. A homologação manual no Foundry VTT 14.360 continua obrigatória. A homologação manual no Foundry VTT 14.360 continua obrigatória. Esta etapa não deve ser descrita como substituição integral do subsistema antigo.
