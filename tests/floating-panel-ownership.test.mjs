@@ -7,7 +7,7 @@ const ownedContextMenu = { dataset: { nexusSheetInteractionOwner: "sheet-a" } };
 const targetInOwnedPanel = {
   nodeType: 1,
   closest(selector) {
-    assert.equal(selector, "[data-nexus-floating-for]");
+    assert.equal(selector, "[data-nexus-floating-for], [data-nexus-sheet-interaction-owner]");
     return ownedRoot;
   }
 };
