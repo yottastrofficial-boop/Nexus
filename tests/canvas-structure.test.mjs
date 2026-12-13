@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { buildCanvasStructure, moveCanvasNode, groupCanvasNodes, serializeCanvasStructureOrder } from "../scripts/core/canvas-structure.js";
+import { buildCanvasStructure, moveCanvasNode, groupCanvasNodes, moveCanvasNodes, ungroupCanvasNodes, serializeCanvasStructureOrder } from "../scripts/core/canvas-structure.js";
 
 const groups = [
   { id: "stats", name: "Atributos", componentIds: ["str", "dex"], parentGroupId: "" },
@@ -209,4 +209,88 @@ assert.deepEqual(groupedSameParent.group.childOrder, [{ type: "component", id: "
 assert.equal(groupedSameParent.groups.find(group => group.id === "empty-a").parentGroupId, "same-parent-group");
 const groupedNestedSelection = groupCanvasNodes([{ id: "outer", parentGroupId: "", componentIds: ["outer-component"] }, { id: "inner", parentGroupId: "outer", componentIds: ["inner-component"] }], [{ id: "outer-component" }, { id: "inner-component" }], {}, [{ type: "group", id: "outer" }, { type: "group", id: "inner" }, { type: "component", id: "inner-component" }], { id: "outer-new", name: "Grupo externo" });
 assert.equal(groupedNestedSelection.ok, false, "a parent and its descendant normalize to one selected node, not a redundant wrapper");
+
+
+const transactionGroups = [
+  { id: "destination", parentGroupId: "", componentIds: ["destination-component"], childOrder: [{ type: "component", id: "destination-component" }] },
+  { id: "source", parentGroupId: "", componentIds: ["source-component"], childOrder: [{ type: "component", id: "source-component" }, { type: "group", id: "moving-group" }] },
+  { id: "moving-group", parentGroupId: "source", componentIds: ["nested-component"], childOrder: [{ type: "component", id: "nested-component" }] }
+];
+const transactionComponents = [
+  { id: "destination-component" }, { id: "source-component" },
+  { id: "nested-component" }, { id: "loose-component" }
+];
+const movedTogether = moveCanvasNodes(
+  transactionGroups,
+  transactionComponents,
+  { rootOrder: [{ type: "group", id: "source" }, { type: "group", id: "destination" }, { type: "component", id: "loose-component" }] },
+  [{ type: "group", id: "moving-group" }, { type: "component", id: "loose-component" }],
+  "destination"
+);
+assert.equal(movedTogether.ok, true);
+assert.equal(movedTogether.changed, true);
+assert.equal(movedTogether.groups.find(group => group.id === "moving-group").parentGroupId, "destination");
+assert.deepEqual(movedTogether.groups.find(group => group.id === "source").childOrder, [
+  { type: "component", id: "source-component" }
+], "the old parent must not retain a stale group reference");
+assert.deepEqual(movedTogether.groups.find(group => group.id === "destination").childOrder, [
+  { type: "component", id: "destination-component" },
+  { type: "group", id: "moving-group" },
+  { type: "component", id: "loose-component" }
+], "moving mixed nodes must update the destination's canonical child order");
+assert.deepEqual(movedTogether.layout.rootOrder, [
+  { type: "group", id: "source" },
+  { type: "group", id: "destination" }
+], "moving a loose component into a group must remove it from root order");
+assert.deepEqual(new Set(movedTogether.selectedComponentIds), new Set(["nested-component", "loose-component"]));
+const rejectedCycle = moveCanvasNodes(
+  transactionGroups,
+  transactionComponents,
+  {},
+  [{ type: "group", id: "source" }],
+  "moving-group"
+);
+assert.equal(rejectedCycle.ok, false);
+assert.equal(rejectedCycle.reason, "cycle", "multi-node movement must reject descendant destinations");
+
+const ungroupSourceGroups = [
+  { id: "outer", parentGroupId: "", componentIds: ["first", "last"], childOrder: [
+    { type: "component", id: "first" },
+    { type: "group", id: "inner" },
+    { type: "component", id: "last" }
+  ] },
+  { id: "inner", parentGroupId: "outer", componentIds: ["middle"], childOrder: [
+    { type: "component", id: "middle" }
+  ] }
+];
+const ungroupSourceComponents = [{ id: "first" }, { id: "middle" }, { id: "last" }];
+const ungroupOuter = ungroupCanvasNodes(
+  ungroupSourceGroups,
+  ungroupSourceComponents,
+  { rootOrder: [{ type: "group", id: "outer" }] },
+  ["outer"]
+);
+assert.equal(ungroupOuter.ok, true);
+assert.deepEqual(ungroupOuter.layout.rootOrder, [
+  { type: "component", id: "first" },
+  { type: "group", id: "inner" },
+  { type: "component", id: "last" }
+], "ungrouping must promote mixed children in their original order");
+assert.equal(ungroupOuter.groups.find(group => group.id === "inner").parentGroupId, "");
+assert.deepEqual(new Set(ungroupOuter.selectedComponentIds), new Set(["first", "middle", "last"]));
+
+const ungroupNested = ungroupCanvasNodes(
+  ungroupSourceGroups,
+  ungroupSourceComponents,
+  { rootOrder: [{ type: "group", id: "outer" }] },
+  ["outer", "inner"]
+);
+assert.deepEqual(ungroupNested.layout.rootOrder, [
+  { type: "component", id: "first" },
+  { type: "component", id: "middle" },
+  { type: "component", id: "last" }
+], "selecting a parent and nested group must flatten only the selected structural nodes in place");
+assert.deepEqual(ungroupNested.groups, []);
+assert.deepEqual(ungroupNested.selectedComponentIds, ["first", "middle", "last"]);
+
 console.log("NEXUS canvas-structure: testes aprovados.");
