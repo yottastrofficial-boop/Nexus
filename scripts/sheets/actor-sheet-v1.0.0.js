@@ -535,8 +535,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
   set _selectedIds(value) { if (this._interactionState) this._interactionState.selectedIds = value; }
   get _selectedGroupId() { return this._interactionState?.selectedGroupId ?? null; }
   set _selectedGroupId(value) { if (this._interactionState) this._interactionState.selectedGroupId = value; }
-  get _selectedGroupIds() { return new Set(this._selectedGroupId ? [String(this._selectedGroupId)] : []); }
-  set _selectedGroupIds(value) { const ids = value instanceof Set ? [...value] : Array.isArray(value) ? value : []; this._selectedGroupId = ids.length === 1 ? ids[0] : null; }
+  get _selectedGroupIds() { return this._interactionState?.selectedGroupIds ?? new Set(); }
+  set _selectedGroupIds(value) { if (this._interactionState) this._interactionState.selectedGroupIds = value; }
   _setGroupSelection(ids) { this._selectedGroupIds = ids; }
   _clearGroupSelection() { this._selectedGroupId = null; }
   get _componentEditorTargetId() { return this._interactionState?.inspectorTargetId ?? null; }
@@ -3275,8 +3275,13 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const ids = new Set(this._selectedIds ?? []), layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
     if (!layout) return;
     const hierarchy = buildGroupHierarchy(layout.groups ?? [], layout.components ?? []);
-    const selectedGroups = getGroupsForUngroup(layout.groups ?? [], ids, this._selectedGroupId, hierarchy);
-    if (!selectedGroups.length) return;
+    const explicitlySelectedGroups = [...(this._selectedGroupIds ?? [])]
+      .map(id => hierarchy.groupById.get(String(id)))
+      .filter(Boolean);
+    const selectedGroups = explicitlySelectedGroups.length
+      ? explicitlySelectedGroups
+      : getGroupsForUngroup(layout.groups ?? [], ids, this._selectedGroupId, hierarchy);
+    if (!selectedGroups.length) return false;
     this._captureHistory();
     const removed = new Set(selectedGroups.map(group => String(group.id)));
     for (const group of selectedGroups) {
@@ -3297,7 +3302,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       }
     }
     layout.groups = (layout.groups ?? []).filter(group => !removed.has(String(group.id)));
-    this._selectedGroupId = null;
+    this._selectedGroupIds = new Set();
     await this._writeLayouts(layouts, active);
     this._selectedIds = new Set(ids);
     this.render({ force: true });
@@ -3734,15 +3739,12 @@ export class NexusActorSheet extends NexusActorSheetBase {
     ].map(String));
     const selectedGroupIds = new Set([...requestedGroupIds].filter(id => {
       const group = groupsById.get(id);
-      const descendants = hierarchy.descendants.get(id) ?? [];
-      // Explicit group identity is structural selection; it must not vanish
-      // merely because a visual component selection is temporarily partial.
-      return Boolean(group && descendants.length);
+      // Empty groups remain selectable structural nodes even without component descendants.
+      return Boolean(group);
     }));
-    this._selectedGroupId = selectedGroupIds.size === 1 ? [...selectedGroupIds][0] : null;
     this._selectedGroupIds = selectedGroupIds;
     this._interactionState?.setSelection(normalizedSelection, {
-      groupId: this._selectedGroupId,
+      groupIds: [...selectedGroupIds],
       targetId: normalizedSelection.length === 0 ? this._componentEditorTargetId : undefined
     });
     const selectedComponentId = this._selectedIds.size === 1 ? String([...this._selectedIds][0]) : null;
@@ -3774,7 +3776,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       layerRoot.querySelectorAll?.("[data-layer-select]").forEach(el => el.classList.toggle("active", this._selectedIds.has(el.dataset.layerSelect)));
       layerRoot.querySelectorAll?.("[data-layer-group]").forEach(el => {
         const group = groupsById.get(el.dataset.layerGroup);
-        el.classList.toggle("active", !!group && (this._groupHierarchy?.descendants.get(String(group.id)) ?? group.componentIds).every(id => this._selectedIds.has(id)));
+        el.classList.toggle("active", !!group && (this._selectedGroupIds?.has(String(group.id)) || ((this._groupHierarchy?.descendants.get(String(group.id)) ?? group.componentIds ?? []).length > 0 && (this._groupHierarchy?.descendants.get(String(group.id)) ?? group.componentIds ?? []).every(id => this._selectedIds.has(id)))));
       });
     }
     for (const root of [this._nexusPanelWindows?.get("layers")?.panel, this.element]) root?.querySelector?.(".nexus-layer-commands")?._refreshDestinations?.();
@@ -4369,6 +4371,8 @@ if (!hasPath) propertyValueInput.value = "";
   }
 
   _onClose(options) {
+    this._nexusCreateGroupClickCleanup?.();
+    this._nexusCreateGroupClickCleanup = null;
     this._nexusRefreshGeneration = (this._nexusRefreshGeneration ?? 0) + 1;
     this._nexusRefreshScheduled = false;
     this._nexusCanvasEditorGeneration = (this._nexusCanvasEditorGeneration ?? 0) + 1;
