@@ -114,7 +114,7 @@ const movedComponent = moveCanvasNode(
 assert.equal(movedComponent.ok, true);
 assert.deepEqual(
   movedComponent.groups.find(group => group.id === "child").componentIds,
-  ["three", "two"],
+  ["two", "three"],
   "moving a component into a group must update direct ownership"
 );
 assert.deepEqual(
