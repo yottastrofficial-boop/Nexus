@@ -137,7 +137,7 @@ assert.doesNotMatch(canvasInteractions, /_mode\s*!==?\s*["']appearance["']|_mode
   "Canvas interaction guards must use the normalized edit/play modes, not the retired appearance mode");
 assert.match(canvasInteractions, /beginGroupMove\(group,\s*p,\s*event\)/,
   "pointer interaction on a group surface must start the group-move gesture");
-assert.match(canvasInteractions, /insideOwnedFloatingPanel[\s\S]*?root\.contains\(event\.target\) \|\| insidePanel \|\| insideOwnedFloatingPanel/,
+assert.match(canvasInteractions, /isOwnedFloatingPanelTarget\(event\.target, sheet\.id\)[\s\S]*?insidePanel \|\| insideOwnedFloatingPanel/,
   "pointerdown inside this sheet's portaled ApplicationV2 panel must preserve Canvas selection until the panel action runs");
 assert.match(canvasInteractions, /renderCanvasGroups\(sheet,\s*root\)/,
   "edit mode must use the canonical group renderer instead of maintaining a second renderer");
