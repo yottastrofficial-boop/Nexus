@@ -2584,9 +2584,34 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const layout = layouts[active];
     if (!layout) return false;
 
+    const groups = Array.isArray(layout.groups) ? layout.groups : [];
+    const components = Array.isArray(layout.components) ? layout.components : [];
+    const hierarchy = buildGroupHierarchy(groups, components);
+    if (nodeRef?.type === "group") {
+      const state = getEffectiveGroupFlags(nodeRef.id, hierarchy);
+      if (state.hidden || state.locked) {
+        ui.notifications?.warn?.("Este grupo está oculto ou bloqueado e não pode ser movido.");
+        return false;
+      }
+    } else if (nodeRef?.type === "component") {
+      const component = components.find(item => String(item.id) === String(nodeRef.id));
+      const state = getEffectiveGroupState(nodeRef.id, hierarchy);
+      if (!component || component.hidden || component.locked || state.hidden || state.locked) {
+        ui.notifications?.warn?.("Este componente está oculto ou bloqueado e não pode ser movido.");
+        return false;
+      }
+    }
+    if (destinationGroupId) {
+      const destinationState = getEffectiveGroupFlags(destinationGroupId, hierarchy);
+      if (destinationState.hidden || destinationState.locked) {
+        ui.notifications?.warn?.("O grupo de destino está oculto ou bloqueado.");
+        return false;
+      }
+    }
+
     const result = moveCanvasNode(
-      Array.isArray(layout.groups) ? layout.groups : [],
-      Array.isArray(layout.components) ? layout.components : [],
+      groups,
+      components,
       layout,
       nodeRef,
       destinationGroupId,
