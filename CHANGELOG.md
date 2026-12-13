@@ -5,7 +5,7 @@
 - Mantém a seleção de cartões e grupos disponível até que o handler do controle flutuante ou contextual execute ações como `Agrupar seleção`.
 - Acrescenta regressão para a interação entre a seleção do Canvas e controles portados para fora da raiz DOM da ficha.
 
-> Build em validação automatizada. A release estável permanece 1.0.0.242 até a aprovação dos workflows e confirmação do asset `nexus.zip`. A homologação manual no Foundry VTT 14.360 permanece pendente.
+> CI, testes automatizados, construção do pacote, publicação da release v1.0.0.243, confirmação do asset `nexus.zip` e sincronização do manifesto foram concluídas. A homologação manual no Foundry VTT 14.360 permanece pendente.
 
 ## 1.0.0.242 — transações estruturais de movimentação e desagrupamento
 
