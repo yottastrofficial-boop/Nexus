@@ -61,6 +61,14 @@ assert.match(listeners, /Falha ao criar grupo no Canvas/,
   "empty-group creation failures must be surfaced instead of failing silently");
 assert.match(template, /data-action="create-empty-group"/,
   "the hierarchy panel must provide a visible create-group control");
+assert.match(sheet, /groupCanvasNodes\(/,
+  "group creation must use the canonical structural transaction");
+assert.match(sheet, /return Boolean\(group\)/,
+  "empty groups must remain selectable even without component descendants");
+assert.match(listeners, /sheet\._selectedGroupIds = nextGroups/,
+  "the layer hierarchy must preserve multiple explicitly selected groups");
+assert.match(sheet, /this\._nexusCreateGroupClickCleanup\?\.\(\)/,
+  "the delegated create-group listener must be cleaned up when the sheet closes");
 assert.match(sheet, /buildCanvasStructure\(layout\.groups, components, layout\)/,
   "the layer panel must use the ordered mixed Canvas structure");
 assert.match(sheet, /Este grupo está oculto ou bloqueado e não pode ser movido/,
