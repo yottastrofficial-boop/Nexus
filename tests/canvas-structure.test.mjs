@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { buildCanvasStructure, moveCanvasNode, serializeCanvasStructureOrder } from "../scripts/core/canvas-structure.js";
+import { buildCanvasStructure, moveCanvasNode, serializeCanvasStructureOrder, groupCanvasNodes } from "../scripts/core/canvas-structure.js";
 
 const groups = [
   { id: "stats", name: "Atributos", componentIds: ["str", "dex"], parentGroupId: "" },
