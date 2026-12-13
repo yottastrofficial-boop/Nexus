@@ -10314,6 +10314,7 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 .nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-selected:focus,
 .nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-selected:hover {
   outline-color: var(--nexus-highlight-color, #78b7e8) !important;
+}
 
 /* Menu unificado para inserir cards e grupos na organização do Canvas. */
 .nexus-layer-add-menu { position: relative; }
@@ -10322,4 +10323,4 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 .nexus-layer-add-menu[open] { z-index: 20; }
 .nexus-layer-add-options { display: grid; gap: 4px; padding: 6px; }
 .nexus-layer-add-options button { width: 100%; text-align: left; }
-}
+
