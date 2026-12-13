@@ -6,9 +6,9 @@
  * handlers must use this owner marker instead of treating every portal click
  * as an external interaction.
  */
-export function isOwnedFloatingPanelTarget(target, sheetId) {
+export function isOwnedSheetInteractionTarget(target, sheetId) {
   const element = target?.nodeType === 1 ? target : (target?.parentElement ?? target);
-  const floatingRoot = element?.closest?.("[data-nexus-floating-for]");
-  const ownerId = floatingRoot?.dataset?.nexusFloatingFor;
+  const ownerRoot = element?.closest?.("[data-nexus-floating-for], [data-nexus-sheet-interaction-owner]");
+  const ownerId = ownerRoot?.dataset?.nexusFloatingFor ?? ownerRoot?.dataset?.nexusSheetInteractionOwner;
   return ownerId != null && String(ownerId) === String(sheetId ?? "");
 }
