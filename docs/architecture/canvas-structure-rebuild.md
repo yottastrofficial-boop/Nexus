@@ -66,7 +66,9 @@ Os campos antigos continuam sendo lidos. Quando `rootOrder` ou `childOrder` não
 Arquivos:
 
 - `scripts/core/canvas-structure.js`: constrói a árvore mista, calcula ancestrais/descendentes, mantém grupos vazios, preserva componentes soltos, registra inconsistências e oferece uma operação transacional de movimentação/reordenação de um nó.
-- `scripts/sheets/actor-sheet-v1.0.0.js`: o painel de organização passa a consumir as linhas da nova árvore ordenada. O cálculo legado de estado efetivo de visibilidade/bloqueio permanece temporariamente como adaptador, para não alterar várias responsabilidades na mesma etapa.
+- `scripts/sheets/actor-sheet-v1.0.0.js`: o painel de organização consome as linhas da nova árvore ordenada; a movimentação transacional grava `rootOrder` e `childOrder` sem alterar coordenadas. A operação respeita visibilidade e bloqueio próprios/herdados.
+- `scripts/sheets/actor-sheet-listeners.js` e `templates/actors/actor-sheet.hbs`: arrastar um nó para um grupo o insere como filho; soltar sobre um componente insere antes dele; soltar no espaço vazio da árvore move para a raiz. O painel usa feedback visual de destino.
+- O cálculo legado de estado efetivo de visibilidade/bloqueio permanece temporariamente como adaptador, para não alterar várias responsabilidades na mesma etapa.
 - `tests/canvas-structure.test.mjs`: cobre compatibilidade legada, grupos vazios, componentes soltos, ordem mista, ordenação da raiz, hierarquia aninhada, diagnósticos e movimentação transacional.
 
 ## Invariantes
@@ -90,7 +92,7 @@ Próximas etapas:
 
 1. Ligar as operações de arrastar/reordenar da árvore ao novo contrato `rootOrder/childOrder`.
 2. Migrar seleção, movimentação e operações em lote para consumir o modelo estrutural único.
-3. Separar Grupo organizacional de Container espacial, sem converter automaticamente dados legados.
+3. Concluir reordenação em lote e integração com operações de agrupar/desagrupar, duplicação e undo/redo.\n4. Separar Grupo organizacional de Container espacial, sem converter automaticamente dados legados.
 4. Substituir o renderer antigo por um renderer novo, isolado e testável; qualquer reparentagem DOM requer teste específico no Foundry.
 5. Migrar Biblioteca, duplicação, importação/exportação e undo/redo.
 6. Remover módulos e testes antigos somente depois que não houver consumidores e os contratos substitutos estiverem cobertos.
