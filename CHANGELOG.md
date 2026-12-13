@@ -1,3 +1,12 @@
+## 1.0.0.238 — Correção do acionamento de criação de grupos no Canvas
+
+- Corrige a ativação do comando **Novo grupo** com listener delegado, inclusive quando o painel de organização é renderizado fora da raiz original da ficha.
+- Evita acionamentos simultâneos e apresenta uma notificação quando a criação falha, com detalhes técnicos no console.
+- Atualiza os testes de regressão para validar o caminho delegado de criação.
+- Mantém o modelo de dados, a hierarquia persistida e a compatibilidade dos layouts existentes.
+
+> A CI, a suíte de regressão e a construção do pacote foram aprovadas. A confirmação visual e funcional no Foundry VTT 14.360 ainda depende de teste manual no cliente.
+
 ## 1.0.0.237 — Reconstrução inicial da hierarquia organizacional do Canvas
 
 - Introduz uma árvore estrutural mista para grupos, subgrupos e componentes, mantendo componentes soltos na raiz.
