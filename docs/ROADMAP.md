@@ -1,8 +1,15 @@
+## 1.0.0.241 — seleção estrutural de grupos vazios e múltiplos
+
+- Mantém grupos vazios selecionáveis na árvore, mesmo sem componentes descendentes.
+- Preserva seleção aditiva de vários grupos com Ctrl/Cmd na árvore e no Canvas.
+- Mantém a identidade dos grupos no estado de interação e a encaminha à transação estrutural de agrupamento.
+- Candidata em validação automatizada; homologação manual no Foundry VTT 14.360 pendente.
+
 ## 1.0.0.240 — integridade da criação de grupos do Canvas
 
 - Corrige o agrupamento misto de grupos e componentes, inclusive grupo vazio com componente solto.
 - A operação preserva subárvores e atualiza `rootOrder`/`childOrder` sem deixar referências antigas nos pais de origem.
-- Testes automatizados e construção do pacote aprovados; homologação manual no Foundry VTT 14.360 pendente.
+- A execução do workflow falhou nos contratos de sincronização de versão/manifesto antes da construção do pacote; a publicação não foi confirmada. Homologação manual no Foundry VTT 14.360 pendente.
 
 ## 1.0.0.239 — correção do comando Novo grupo
 

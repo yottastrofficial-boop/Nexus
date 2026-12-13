@@ -1,3 +1,13 @@
+## 1.0.0.241 — seleção estrutural de grupos vazios e múltiplos
+
+- Preserva a identidade de grupos vazios na seleção da árvore, mesmo sem componentes descendentes.
+- Permite seleção aditiva e alternância de vários grupos com Ctrl/Cmd na árvore e nas superfícies de grupos do Canvas.
+- Mantém a seleção de grupos como conjunto canônico, sem reduzir seleções múltiplas a um único ID.
+- Mantém a transação estrutural de agrupamento da 1.0.0.240 e conecta corretamente as identidades selecionadas à operação.
+- Acrescenta regressões para grupos vazios e seleção múltipla.
+
+> Candidata em validação automatizada. A publicação estável depende da aprovação dos workflows e da confirmação do asset `nexus.zip`. A homologação funcional e visual no Foundry VTT 14.360 ainda requer teste manual.
+
 ## 1.0.0.240 — integridade da criação de grupos do Canvas
 
 - Corrige a criação de grupos a partir de seleções mistas de grupos e componentes, incluindo grupo vazio + componente.
@@ -5,7 +15,7 @@
 - Atualiza `rootOrder` e `childOrder` dos níveis afetados, removendo referências obsoletas e preservando a posição dos irmãos quando compartilham o mesmo pai.
 - Acrescenta testes de regressão para agrupamento misto, grupos vazios, ordenação, preservação de subgrupos e seleção redundante de pai/descendente.
 
-> Validação automatizada e construção do pacote aprovadas no workflow. A homologação funcional e visual no Foundry VTT 14.360 ainda requer teste manual.
+> A execução do workflow da candidata 1.0.0.240 falhou nos contratos de sincronização de versão/manifesto antes da construção do pacote. Portanto, a release 1.0.0.240 não foi confirmada; a candidata 1.0.0.241 reúne a correção de seleção e a sincronização documental. A homologação funcional e visual no Foundry VTT 14.360 ainda requer teste manual.
 
 ## 1.0.0.239 — correção da identificação de painéis flutuantes
 

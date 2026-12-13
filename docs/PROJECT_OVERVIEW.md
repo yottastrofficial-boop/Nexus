@@ -1,6 +1,10 @@
+## Build 1.0.0.241 — seleção estrutural de grupos vazios e múltiplos
+
+A 1.0.0.241 corrige uma lacuna da camada de interação que permanecia mesmo com a transação estrutural de agrupamento da 1.0.0.240: grupos vazios eram removidos da seleção por não possuírem descendentes, e o estado de interação armazenava somente um grupo selecionado. A nova seleção mantém um conjunto de identidades de grupos, permite selecionar grupos vazios e alternar múltiplos grupos na árvore e no Canvas. A operação de agrupamento existente recebe essas identidades sem alterar o modelo persistido. A candidata está em validação; a homologação manual no Foundry VTT 14.360 permanece pendente.
+
 ## Build 1.0.0.240 — integridade da criação de grupos do Canvas
 
-A 1.0.0.240 corrige o agrupamento de seleções mistas de grupos e componentes. A transação estrutural preserva subárvores, normaliza seleções que incluem ancestrais e descendentes, transfere apenas componentes diretos e reescreve `rootOrder`/`childOrder` para remover referências obsoletas e manter a posição dos irmãos. Foram adicionadas regressões para grupo vazio com componente solto, agrupamento sob o mesmo pai, seleção redundante e preservação dos dados de origem. A validação automatizada e a construção do pacote foram aprovadas; a homologação manual no Foundry VTT 14.360 continua pendente.
+A 1.0.0.240 corrige o agrupamento de seleções mistas de grupos e componentes. A transação estrutural preserva subárvores, normaliza seleções que incluem ancestrais e descendentes, transfere apenas componentes diretos e reescreve `rootOrder`/`childOrder` para remover referências obsoletas e manter a posição dos irmãos. Foram adicionadas regressões para grupo vazio com componente solto, agrupamento sob o mesmo pai, seleção redundante e preservação dos dados de origem. A primeira execução do workflow falhou nos contratos de sincronização de versão/manifesto antes da construção do pacote; a publicação 1.0.0.240 não foi confirmada. A homologação manual no Foundry VTT 14.360 continua pendente.
 
 ## Build 1.0.0.239 — correção da identificação do painel flutuante
 

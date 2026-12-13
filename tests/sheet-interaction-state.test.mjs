@@ -1,10 +1,15 @@
 import assert from "node:assert/strict";
 import { createSheetInteractionState } from "../scripts/sheets/sheet-interaction-state.js";
-const components=[{id:"a"},{id:"b"}],groups=[{id:"g"}];
+const components=[{id:"a"},{id:"b"}],groups=[{id:"g"},{id:"empty-a"},{id:"empty-b"}];
 const state=createSheetInteractionState({getComponents:()=>components,getGroups:()=>groups});
 state.setSelection(["a"]);assert.deepEqual(state.snapshot().selectedIds,["a"]);assert.equal(state.snapshot().inspectorTargetId,"a");
 state.setSelection(["a","b"]);assert.equal(state.snapshot().inspectorTargetId,null);
 state.setSelection(["a"],{groupId:"g"});assert.equal(state.snapshot().selectedGroupId,"g");
+state.setSelection([], { groupIds: ["empty-a", "empty-b"] });
+assert.deepEqual(state.snapshot().selectedGroupIds, ["empty-a", "empty-b"]);
+assert.equal(state.snapshot().selectedGroupId, null, "multi-group selection must not collapse to a single group");
+state.setSelection([], { groupIds: ["empty-a"] });
+assert.equal(state.snapshot().selectedGroupId, "empty-a", "empty groups must remain selectable without component descendants");
 state.setActivePanel("component");assert.equal(state.snapshot().activePanelKey,"component");
 components.splice(0,1);state.reconcile();assert.deepEqual(state.snapshot().selectedIds,[]);assert.equal(state.snapshot().inspectorTargetId,null);
 
