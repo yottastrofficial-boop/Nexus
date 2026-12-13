@@ -1,3 +1,11 @@
+## 1.0.0.243 — preservação da seleção em painéis flutuantes
+
+- Impede que o listener global de `pointerdown` limpe a seleção do Canvas quando o clique ocorre dentro de uma janela ApplicationV2 pertencente à mesma ficha.
+- Mantém a seleção de cartões e grupos disponível até que o handler do controle flutuante execute ações como `Agrupar seleção`.
+- Acrescenta regressão para a interação entre a seleção do Canvas e controles portados para fora da raiz DOM da ficha.
+
+> Build em validação automatizada. A release estável permanece 1.0.0.242 até a aprovação dos workflows e confirmação do asset `nexus.zip`. A homologação manual no Foundry VTT 14.360 permanece pendente.
+
 ## 1.0.0.242 — transações estruturais de movimentação e desagrupamento
 
 - Substitui o caminho legado de movimentação em lote por uma transação estrutural única para grupos e componentes.
