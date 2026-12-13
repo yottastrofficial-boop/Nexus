@@ -611,6 +611,63 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
     html.find("[data-layer-visibility]").on("click", event => { event.preventDefault(); event.stopPropagation(); const [kind,id] = event.currentTarget.dataset.layerVisibility.split(":"); sheet._toggleLayerState(kind,id,"hidden"); });
     html.find("[data-layer-lock]").on("click", event => { event.preventDefault(); event.stopPropagation(); const [kind,id] = event.currentTarget.dataset.layerLock.split(":"); sheet._toggleLayerState(kind,id,"locked"); });
     const layerList = html[0]?.querySelector(".nexus-layer-list");
+    if (layerList && !layerList.dataset.canvasTreeDnD) {
+      layerList.dataset.canvasTreeDnD = "true";
+      let draggedNode = null;
+      const clearDropTargets = () => layerList.querySelectorAll(".is-drop-target").forEach(row => row.classList.remove("is-drop-target"));
+      layerList.addEventListener("dragstart", event => {
+        const row = event.target.closest(".nexus-layer-row[data-layer-node-type][data-layer-node-id]");
+        if (!row || !event.dataTransfer) return;
+        draggedNode = { type: row.dataset.layerNodeType, id: row.dataset.layerNodeId };
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("application/x-nexus-layer-node", JSON.stringify(draggedNode));
+        event.dataTransfer.setData("text/plain", `${draggedNode.type}:${draggedNode.id}`);
+        row.classList.add("is-dragging");
+      });
+      layerList.addEventListener("dragend", event => {
+        event.target.closest(".nexus-layer-row")?.classList.remove("is-dragging");
+        draggedNode = null;
+        clearDropTargets();
+      });
+      layerList.addEventListener("dragover", event => {
+        if (!draggedNode) return;
+        event.preventDefault();
+        const row = event.target.closest(".nexus-layer-row");
+        clearDropTargets();
+        row?.classList.add("is-drop-target");
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+      });
+      layerList.addEventListener("drop", async event => {
+        if (!draggedNode) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const row = event.target.closest(".nexus-layer-row");
+        let destination = "", index;
+        const structure = sheet._canvasStructure;
+        if (row?.dataset.layerNodeType === "group") {
+          destination = row.dataset.layerNodeId;
+          index = structure?.children?.get(destination)?.length ?? 0;
+        } else if (row?.dataset.layerNodeType === "component") {
+          const targetRef = { type: "component", id: row.dataset.layerNodeId };
+          if (targetRef.id === draggedNode.id && draggedNode.type === "component") {
+            clearDropTargets();
+            return;
+          }
+          const parentKey = structure?.parentByNode?.get(`component:${targetRef.id}`) ?? "";
+          destination = parentKey.startsWith("group:") ? parentKey.slice(6) : "";
+          const siblings = destination ? structure?.children?.get(destination) ?? [] : structure?.roots ?? [];
+          index = siblings.findIndex(item => item.type === targetRef.type && item.id === targetRef.id);
+          if (index < 0) index = siblings.length;
+        } else {
+          destination = "";
+          index = structure?.roots?.length ?? 0;
+        }
+        const node = draggedNode;
+        draggedNode = null;
+        clearDropTargets();
+        await sheet._moveCanvasNode?.(node, destination, index);
+      });
+    }
     if (layerList && !layerList.querySelector("[data-layer-parent-select]")) {
       const toolbar = document.createElement("div");
       toolbar.className = "nexus-layer-commands";
