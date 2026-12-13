@@ -209,4 +209,16 @@ assert.deepEqual(groupedSameParent.group.childOrder, [{ type: "component", id: "
 assert.equal(groupedSameParent.groups.find(group => group.id === "empty-a").parentGroupId, "same-parent-group");
 const groupedNestedSelection = groupCanvasNodes([{ id: "outer", parentGroupId: "", componentIds: ["outer-component"] }, { id: "inner", parentGroupId: "outer", componentIds: ["inner-component"] }], [{ id: "outer-component" }, { id: "inner-component" }], {}, [{ type: "group", id: "outer" }, { type: "group", id: "inner" }, { type: "component", id: "inner-component" }], { id: "outer-new", name: "Grupo externo" });
 assert.equal(groupedNestedSelection.ok, false, "a parent and its descendant normalize to one selected node, not a redundant wrapper");
+const groupedEmptySiblings = groupCanvasNodes(
+  [{ id: "empty-one", parentGroupId: "", componentIds: [] }, { id: "empty-two", parentGroupId: "", componentIds: [] }],
+  [],
+  {},
+  [{ type: "group", id: "empty-one" }, { type: "group", id: "empty-two" }],
+  { id: "empty-parent", name: "Grupo vazio superior" }
+);
+assert.equal(groupedEmptySiblings.ok, true, "two empty groups must be groupable without component descendants");
+assert.deepEqual(groupedEmptySiblings.group.childOrder, [
+  { type: "group", id: "empty-one" }, { type: "group", id: "empty-two" }
+]);
+assert.deepEqual(groupedEmptySiblings.layout.rootOrder, [{ type: "group", id: "empty-parent" }]);
 console.log("NEXUS canvas-structure: testes aprovados.");
