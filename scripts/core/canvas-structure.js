@@ -333,7 +333,10 @@ export function groupCanvasNodes(groups = [], components = [], layout = {}, node
   const selectedRefs = [...topGroups, ...directComponents.map(id => ({ type: "component", id }))];
   if (selectedRefs.length < 2) return { ok: false, reason: "insufficient-selection", groups, layout };
   const selectedKeys = new Set(selectedRefs.map(refKey));
-  const parentIds = selectedRefs.map(ref => structure.parentByNode.get(refKey(ref)) ?? "");
+  const parentIds = selectedRefs.map(ref => {
+    const parentKey = structure.parentByNode.get(refKey(ref)) ?? "";
+    return parentKey.startsWith("group:") ? parentKey.slice("group:".length) : "";
+  });
   const commonParent = parentIds.every(id => id === parentIds[0]) ? parentIds[0] : "";
   const orderIndex = new Map(structure.rows.map((row, index) => [row.kind + ":" + row.id, index]));
   selectedRefs.sort((a, b) => (orderIndex.get(refKey(a)) ?? Number.MAX_SAFE_INTEGER) - (orderIndex.get(refKey(b)) ?? Number.MAX_SAFE_INTEGER));
