@@ -788,7 +788,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         const button = event.target.closest("[data-layer-command]");
         if (!button) return;
         event.preventDefault();
-        const selected = sheet._selectedGroupId ? [sheet._selectedGroupId] : [...(sheet._selectedIds ?? [])];
+        const selected = [...new Set([...(sheet._selectedGroupIds ?? []), ...(sheet._selectedIds ?? [])])];
         if (!selected.length) { ui.notifications?.info?.("Selecione um grupo ou componente na árvore."); return; }
         if (button.dataset.layerCommand === "move") {
           await sheet._setLayerParent(selected, destination.value);
@@ -822,14 +822,22 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       if (!group) return;
       const groupIds = sheet._groupHierarchy?.descendants.get(String(group.id)) ?? group.componentIds ?? [];
       if (event.ctrlKey || event.metaKey || event.shiftKey) {
-        const next = new Set(sheet._selectedIds ?? []);
-        const alreadySelected = groupIds.length > 0 && groupIds.every(id => next.has(id));
-        for (const id of groupIds) alreadySelected ? next.delete(id) : next.add(id);
-        sheet._selectedGroupId = null;
-        sheet._setSelection(html, [...next]);
+        const nextGroups = new Set(sheet._selectedGroupIds ?? []);
+        const groupId = String(group.id);
+        const removing = nextGroups.has(groupId);
+        removing ? nextGroups.delete(groupId) : nextGroups.add(groupId);
+        const nextComponents = new Set(sheet._selectedIds ?? []);
+        for (const id of groupIds) {
+          if (!removing) nextComponents.add(String(id));
+          else if (![...nextGroups].some(selectedId =>
+            (sheet._groupHierarchy?.descendants.get(String(selectedId)) ?? []).includes(String(id))
+          )) nextComponents.delete(String(id));
+        }
+        sheet._selectedGroupIds = nextGroups;
+        sheet._setSelection(html, [...nextComponents]);
         return;
       }
-      sheet._selectedGroupId=group.id;
+      sheet._selectedGroupIds = new Set([String(group.id)]);
       sheet._setSelection(html, groupIds);
     });
     // Renomear pelo duplo clique no nome, sem abrir o editor de componentes.
