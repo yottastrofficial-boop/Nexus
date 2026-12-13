@@ -185,4 +185,64 @@ assert.deepEqual(
 assert.equal(orderedGroups[1].parentGroupId, "root",
   "structural move operations must not mutate their input records");
 
+
+
+// Group creation is a structural transaction: empty groups are valid members,
+// and mixed component/group order must survive the new parent relationship.
+const groupedEmpty = groupCanvasNodes(
+  [
+    { id: "empty-a", parentGroupId: "", componentIds: [] },
+    { id: "empty-b", parentGroupId: "", componentIds: [] }
+  ],
+  [],
+  {},
+  [{ type: "group", id: "empty-a" }, { type: "group", id: "empty-b" }],
+  "combined",
+  "Combinado"
+);
+assert.equal(groupedEmpty.ok, true, "two empty groups must be groupable without component descendants");
+assert.equal(groupedEmpty.groups.find(group => group.id === "empty-a").parentGroupId, "combined");
+assert.equal(groupedEmpty.groups.find(group => group.id === "empty-b").parentGroupId, "combined");
+assert.deepEqual(groupedEmpty.groups.find(group => group.id === "combined").childOrder, [
+  { type: "group", id: "empty-a" },
+  { type: "group", id: "empty-b" }
+]);
+assert.deepEqual(groupedEmpty.layout.rootOrder, [{ type: "group", id: "combined" }]);
+
+const groupedMixed = groupCanvasNodes(
+  [
+    { id: "parent", parentGroupId: "", componentIds: ["first"], childOrder: [
+      { type: "component", id: "first" },
+      { type: "group", id: "nested" },
+      { type: "component", id: "last" }
+    ] },
+    { id: "nested", parentGroupId: "parent", componentIds: ["inside"] }
+  ],
+  [{ id: "first" }, { id: "inside" }, { id: "last" }],
+  { rootOrder: [{ type: "group", id: "parent" }] },
+  [{ type: "group", id: "nested" }, { type: "component", id: "first" }],
+  "new-parent",
+  "Novo grupo"
+);
+assert.equal(groupedMixed.ok, true);
+assert.equal(groupedMixed.groups.find(group => group.id === "new-parent").parentGroupId, "parent");
+assert.deepEqual(groupedMixed.groups.find(group => group.id === "new-parent").childOrder, [
+  { type: "component", id: "first" },
+  { type: "group", id: "nested" }
+], "new groups must preserve the selected mixed-node order");
+assert.deepEqual(groupedMixed.groups.find(group => group.id === "parent").childOrder, [
+  { type: "group", id: "new-parent" },
+  { type: "component", id: "last" }
+], "the parent order must replace selected siblings with the new group at their original position");
+assert.deepEqual(groupedMixed.structure.descendants.get("new-parent"), ["first", "inside"]);
+
+const insufficientGroup = groupCanvasNodes(
+  [{ id: "only", parentGroupId: "", componentIds: [] }],
+  [],
+  {},
+  [{ type: "group", id: "only" }],
+  "not-enough"
+);
+assert.equal(insufficientGroup.reason, "insufficient-selection");
+
 console.log("NEXUS canvas-structure: testes aprovados.");
