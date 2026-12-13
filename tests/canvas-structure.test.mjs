@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { buildCanvasStructure, serializeCanvasStructureOrder } from "../scripts/core/canvas-structure.js";
+import { buildCanvasStructure, moveCanvasNode, serializeCanvasStructureOrder } from "../scripts/core/canvas-structure.js";
 
 const groups = [
   { id: "stats", name: "Atributos", componentIds: ["str", "dex"], parentGroupId: "" },
@@ -95,5 +95,54 @@ assert.ok(diagnostics.diagnostics.some(item => item.code === "duplicate-componen
 assert.equal(diagnostics.componentOwner.get("x"), "dup", "first valid ownership remains deterministic");
 assert.equal(diagnostics.groupById.get("dup").name, undefined);
 assert.ok(diagnostics.rows.some(row => row.id === "y"), "unowned components must remain visible at the Canvas root");
+
+
+const moveSourceGroups = [
+  { id: "parent", parentGroupId: "", componentIds: ["one"] },
+  { id: "child", parentGroupId: "parent", componentIds: ["two"] },
+  { id: "destination", parentGroupId: "", componentIds: [] }
+];
+const moveSourceComponents = [{ id: "one" }, { id: "two" }, { id: "three" }];
+const movedComponent = moveCanvasNode(
+  moveSourceGroups,
+  moveSourceComponents,
+  {},
+  { type: "component", id: "three" },
+  "child",
+  0
+);
+assert.equal(movedComponent.ok, true);
+assert.deepEqual(
+  movedComponent.groups.find(group => group.id === "child").componentIds,
+  ["three", "two"],
+  "moving a component into a group must update direct ownership"
+);
+assert.deepEqual(
+  movedComponent.groups.find(group => group.id === "child").childOrder,
+  [{ type: "component", id: "three" }, { type: "component", id: "two" }],
+  "mixed child order must preserve the requested insertion position"
+);
+assert.deepEqual(movedComponent.layout.rootOrder, [
+  { type: "group", id: "parent" },
+  { type: "group", id: "destination" }
+]);
+
+const movedGroup = moveCanvasNode(
+  moveSourceGroups,
+  moveSourceComponents,
+  {},
+  { type: "group", id: "child" },
+  "destination"
+);
+assert.equal(movedGroup.ok, true);
+assert.equal(movedGroup.groups.find(group => group.id === "child").parentGroupId, "destination");
+assert.deepEqual(movedGroup.structure.descendants.get("destination"), ["two"]);
+assert.equal(moveCanvasNode(
+  moveSourceGroups,
+  moveSourceComponents,
+  {},
+  { type: "group", id: "parent" },
+  "child"
+).reason, "cycle", "a group cannot be moved into its own descendant");
 
 console.log("NEXUS canvas-structure: testes aprovados.");
