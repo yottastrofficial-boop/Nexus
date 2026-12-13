@@ -47,7 +47,7 @@ const panelWindow = readFileSync(new URL("../scripts/sheets/panel-window.js", im
 
 assert.match(sheet, /groupCanvasNodes\(groups, components, layout, nodeRefs, groupDefinition\)/,
   "group creation must use the atomic structural transaction and preserve mixed sibling order");
-assert.match(sheet, /const selectedGroupIds = new Set(\[\.\.\.requestedGroupIds\]\.filter\(id => groupsById\.has\(id\)\)\)/,
+assert.ok(sheet.includes("const selectedGroupIds = new Set([...requestedGroupIds].filter(id => groupsById.has(id)))"),
   "empty groups must remain in the structural selection even with no component descendants");
 assert.match(sheet, /groupIds: \[\.\.\.selectedGroupIds\]/,
   "the selection bridge must preserve multiple selected groups");
