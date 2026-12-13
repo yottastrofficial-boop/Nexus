@@ -5,7 +5,7 @@
 - Substitui o desagrupamento manual por uma transação que promove filhos na ordem original, inclusive quando um grupo selecionado está dentro de um grupo intermediário não selecionado.
 - Acrescenta regressões para movimentação mista, prevenção de ciclos, desagrupamento aninhado e preservação da ordem.
 
-> Candidata em validação automatizada. A publicação estável depende da aprovação dos workflows e da confirmação do asset `nexus.zip`. A homologação manual no Foundry VTT 14.360 continua pendente.
+> A suíte automatizada, a validação do pacote e a construção do ZIP foram aprovadas no PR #276. O workflow oficial está executando a publicação e a sincronização do manifesto. A homologação manual no Foundry VTT 14.360 continua pendente.
 
 ## 1.0.0.241 — seleção estrutural de grupos vazios e múltiplos
 
