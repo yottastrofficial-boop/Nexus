@@ -3737,8 +3737,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
       ...(this._selectedGroupIds ?? []),
       ...(this._selectedGroupId ? [this._selectedGroupId] : [])
     ].map(String));
-    const selectedGroupIds = new Set([...requestedGroupIds].filter(id => groupsById.has(id)));
-    // Empty groups remain selectable structural nodes even without component descendants.
+    const selectedGroupIds = new Set([...requestedGroupIds].filter(id => {
+      const group = groupsById.get(id);
+      // Empty groups remain selectable structural nodes even without component descendants.
+      return Boolean(group);
+    }));
     this._selectedGroupIds = selectedGroupIds;
     this._interactionState?.setSelection(normalizedSelection, {
       groupIds: [...selectedGroupIds],
