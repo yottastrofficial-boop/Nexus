@@ -717,10 +717,16 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         propertyPicker._nexusOwnerInput = null;
         propertyPicker._nexusOwnerInspector = null;
       }
+      const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+      const floatingOwner = target?.closest?.("[data-nexus-floating-for]")?.dataset?.nexusFloatingFor;
+      const insideOwnedFloatingPanel = String(floatingOwner ?? "") === String(sheet.id);
       const insidePanel = sheet.element?.querySelector(".nexus-appearance-drawer")?.contains(event.target) === true;
       const insideCanvas = canvas.contains(event.target);
       sheet._nexusCanvasKeyboardFocus = insideCanvas;
-      if (root.contains(event.target) || insidePanel || insidePropertyPicker || insidePickerInput) sheet._nexusInteractionActive = true;
+      // ApplicationV2 panels are portaled outside the Actor sheet root. A click
+      // on one of their controls must not clear the Canvas selection before its
+      // click handler (for example, Agrupar seleção) reads that selection.
+      if (root.contains(event.target) || insidePanel || insideOwnedFloatingPanel || insidePropertyPicker || insidePickerInput) sheet._nexusInteractionActive = true;
       else {
         sheet._nexusInteractionActive = false;
         // Cliques externos podem limpar a seleção visual, mas não o alvo do
