@@ -369,6 +369,228 @@ export function groupCanvasNodes(groups = [], components = [], layout = {}, node
   const nextStructure = buildCanvasStructure(nextGroups, components, nextLayout);
   return { ok: true, changed: true, group: newGroup, groups: nextGroups, layout: nextLayout, structure: nextStructure, selectedComponentIds: [...(nextStructure.descendants.get(groupId) ?? [])] };
 }
+
+
+/**
+ * Moves a set of selected structural nodes as one transaction.
+ * Selected groups carry their descendants; direct component selections that
+ * are already covered by those groups are not detached a second time.
+ */
+export function moveCanvasNodes(groups = [], components = [], layout = {}, nodeRefs = [], destinationGroupId = "", index = undefined) {
+  const structure = buildCanvasStructure(groups, components, layout);
+  if (structure.diagnostics.some(item => item.code === "duplicate-group-id" || item.code === "duplicate-component-id")) {
+    return { ok: false, reason: "ambiguous-identities", groups, layout };
+  }
+  const requested = [], seen = new Set();
+  for (const raw of Array.isArray(nodeRefs) ? nodeRefs : []) {
+    const ref = { type: raw?.type, id: asId(raw?.id) };
+    if (!isValidRef(ref)) continue;
+    const key = refKey(ref);
+    if (seen.has(key)) continue;
+    const exists = ref.type === "group" ? structure.groupById.has(ref.id) : structure.componentById.has(ref.id);
+    if (!exists) return { ok: false, reason: "missing-node", groups, layout };
+    seen.add(key);
+    requested.push(ref);
+  }
+
+  const destination = asId(destinationGroupId);
+  if (destination && !structure.groupById.has(destination)) {
+    return { ok: false, reason: "missing-destination", groups, layout };
+  }
+  const requestedGroupIds = new Set(requested.filter(ref => ref.type === "group").map(ref => ref.id));
+  const topGroups = requested.filter(ref => {
+    if (ref.type !== "group") return false;
+    let parent = structure.parentById.get(ref.id) ?? "";
+    const visited = new Set();
+    while (parent && !visited.has(parent)) {
+      if (requestedGroupIds.has(parent)) return false;
+      visited.add(parent);
+      parent = structure.parentById.get(parent) ?? "";
+    }
+    return true;
+  });
+  for (const group of topGroups) {
+    let cursor = destination;
+    const visited = new Set();
+    while (cursor && !visited.has(cursor)) {
+      if (cursor === group.id) return { ok: false, reason: "cycle", groups, layout };
+      visited.add(cursor);
+      cursor = structure.parentById.get(cursor) ?? "";
+    }
+  }
+
+  const coveredComponents = new Set(topGroups.flatMap(ref => structure.descendants.get(ref.id) ?? []));
+  const directComponents = requested
+    .filter(ref => ref.type === "component" && !coveredComponents.has(ref.id))
+    .map(ref => ref.id);
+  const selectedRefs = [...topGroups, ...directComponents.map(id => ({ type: "component", id }))];
+  if (!selectedRefs.length) return { ok: false, reason: "insufficient-selection", groups, layout };
+  const orderIndex = new Map(structure.rows.map((row, rowIndex) => [row.kind + ":" + row.id, rowIndex]));
+  selectedRefs.sort((a, b) => (orderIndex.get(refKey(a)) ?? Number.MAX_SAFE_INTEGER) - (orderIndex.get(refKey(b)) ?? Number.MAX_SAFE_INTEGER));
+  const selectedKeys = new Set(selectedRefs.map(refKey));
+  const parentIds = selectedRefs.map(ref => {
+    const parentKey = structure.parentByNode.get(refKey(ref)) ?? "";
+    return parentKey.startsWith("group:") ? parentKey.slice("group:".length) : "";
+  });
+  if (parentIds.every(parentId => parentId === destination)) {
+    return {
+      ok: true, changed: false, reason: "unchanged", groups, layout, structure,
+      movedGroupIds: topGroups.map(ref => ref.id),
+      selectedComponentIds: [...new Set([...directComponents, ...topGroups.flatMap(ref => structure.descendants.get(ref.id) ?? [])])]
+    };
+  }
+
+  const destinationSiblings = destination ? (structure.children.get(destination) ?? []) : structure.roots;
+  const selectedDestinationIndexes = destinationSiblings
+    .map((ref, siblingIndex) => selectedKeys.has(refKey(ref)) ? siblingIndex : -1)
+    .filter(siblingIndex => siblingIndex >= 0);
+  const insertionIndex = Number.isInteger(index)
+    ? Math.max(0, Math.min(index, destinationSiblings.length))
+    : selectedDestinationIndexes.length ? Math.min(...selectedDestinationIndexes) : destinationSiblings.length;
+  const remainingDestination = destinationSiblings.filter(ref => !selectedKeys.has(refKey(ref)));
+  const preceding = destinationSiblings.slice(0, insertionIndex)
+    .filter(ref => !selectedKeys.has(refKey(ref))).length;
+  const targetSiblings = [
+    ...remainingDestination.slice(0, preceding),
+    ...selectedRefs.map(ref => ({ ...ref })),
+    ...remainingDestination.slice(preceding)
+  ];
+  const affectedParents = new Set([...parentIds, destination]);
+  const nextGroups = groups.map(group => {
+    const id = asId(group.id);
+    let next = {
+      ...group,
+      componentIds: (Array.isArray(group.componentIds) ? group.componentIds : [])
+        .filter(componentId => !directComponents.includes(asId(componentId)))
+    };
+    if (topGroups.some(ref => ref.id === id)) next.parentGroupId = destination;
+    if (id === destination && directComponents.length) {
+      next.componentIds = [...new Set([...next.componentIds, ...directComponents])];
+    }
+    if (affectedParents.has(id)) {
+      const siblings = id === destination
+        ? targetSiblings
+        : (structure.children.get(id) ?? []).filter(ref => !selectedKeys.has(refKey(ref)));
+      next.childOrder = siblings.map(ref => ({ ...ref }));
+    }
+    return next;
+  });
+  const rootOrder = destination
+    ? structure.roots.filter(ref => !selectedKeys.has(refKey(ref)))
+    : targetSiblings;
+  const nextLayout = { ...layout, rootOrder: rootOrder.map(ref => ({ ...ref })) };
+  const nextStructure = buildCanvasStructure(nextGroups, components, nextLayout);
+  const selectedComponentIds = new Set(directComponents);
+  for (const group of topGroups) {
+    for (const id of nextStructure.descendants.get(group.id) ?? []) selectedComponentIds.add(id);
+  }
+  return {
+    ok: true,
+    changed: true,
+    reason: "",
+    groups: nextGroups,
+    layout: nextLayout,
+    structure: nextStructure,
+    movedGroupIds: topGroups.map(ref => ref.id),
+    selectedComponentIds: [...selectedComponentIds]
+  };
+}
+
+/**
+ * Removes selected groups and promotes their direct children into the nearest
+ * surviving parent, preserving their mixed order in rootOrder/childOrder.
+ */
+export function ungroupCanvasNodes(groups = [], components = [], layout = {}, groupIds = []) {
+  const structure = buildCanvasStructure(groups, components, layout);
+  if (structure.diagnostics.some(item => item.code === "duplicate-group-id" || item.code === "duplicate-component-id")) {
+    return { ok: false, reason: "ambiguous-identities", groups, layout };
+  }
+  const requested = [...new Set((groupIds ?? []).map(asId).filter(id => id && structure.groupById.has(id)))];
+  if (!requested.length) return { ok: false, reason: "missing-group", groups, layout };
+  const removed = new Set(requested);
+  const topIds = requested.filter(id => {
+    let parent = structure.parentById.get(id) ?? "";
+    const visited = new Set();
+    while (parent && !visited.has(parent)) {
+      if (removed.has(parent)) return false;
+      visited.add(parent);
+      parent = structure.parentById.get(parent) ?? "";
+    }
+    return true;
+  });
+  const expandCache = new Map();
+  const expand = id => {
+    if (expandCache.has(id)) return expandCache.get(id);
+    const refs = (structure.children.get(id) ?? []).flatMap(ref =>
+      ref.type === "group" && removed.has(ref.id) ? expand(ref.id) : [{ ...ref }]
+    );
+    expandCache.set(id, refs);
+    return refs;
+  };
+  const replacements = new Map(topIds.map(id => [id, expand(id)]));
+  const destinationByMovedGroup = new Map();
+  const movedComponentsByParent = new Map();
+  for (const id of topIds) {
+    const destination = structure.parentById.get(id) ?? "";
+    const refs = replacements.get(id) ?? [];
+    for (const ref of refs) {
+      if (ref.type === "group") destinationByMovedGroup.set(ref.id, destination);
+      else {
+        if (!movedComponentsByParent.has(destination)) movedComponentsByParent.set(destination, []);
+        movedComponentsByParent.get(destination).push(ref.id);
+      }
+    }
+  }
+  const affectedParents = new Set(topIds.map(id => structure.parentById.get(id) ?? ""));
+  const nextChildrenByParent = new Map();
+  for (const parent of affectedParents) {
+    const siblings = parent ? (structure.children.get(parent) ?? []) : structure.roots;
+    nextChildrenByParent.set(parent, siblings.flatMap(ref =>
+      ref.type === "group" && replacements.has(ref.id)
+        ? (replacements.get(ref.id) ?? []).map(child => ({ ...child }))
+        : [{ ...ref }]
+    ));
+  }
+  const movedComponentIds = new Set([...movedComponentsByParent.values()].flat());
+  const nextGroups = groups
+    .filter(group => !removed.has(asId(group.id)))
+    .map(group => {
+      const id = asId(group.id);
+      const next = {
+        ...group,
+        componentIds: (Array.isArray(group.componentIds) ? group.componentIds : [])
+          .filter(componentId => !movedComponentIds.has(asId(componentId)))
+      };
+      if (destinationByMovedGroup.has(id)) next.parentGroupId = destinationByMovedGroup.get(id);
+      if (movedComponentsByParent.has(id)) {
+        next.componentIds = [...new Set([...next.componentIds, ...movedComponentsByParent.get(id)])];
+      }
+      if (nextChildrenByParent.has(id)) {
+        next.childOrder = nextChildrenByParent.get(id).map(ref => ({ ...ref }));
+      }
+      return next;
+    });
+  const rootOrder = nextChildrenByParent.has("")
+    ? nextChildrenByParent.get("")
+    : structure.roots.filter(ref => !(ref.type === "group" && removed.has(ref.id)));
+  const nextLayout = { ...layout, rootOrder: rootOrder.map(ref => ({ ...ref })) };
+  const nextStructure = buildCanvasStructure(nextGroups, components, nextLayout);
+  const selectedComponentIds = new Set(movedComponentIds);
+  for (const id of destinationByMovedGroup.keys()) {
+    for (const componentId of nextStructure.descendants.get(id) ?? []) selectedComponentIds.add(componentId);
+  }
+  return {
+    ok: true,
+    changed: true,
+    reason: "",
+    groups: nextGroups,
+    layout: nextLayout,
+    structure: nextStructure,
+    removedGroupIds: [...removed],
+    selectedComponentIds: [...selectedComponentIds]
+  };
+}
+
 /** Returns the canonical mixed order for persistence without mutating records. */
 export function serializeCanvasStructureOrder(structure) {
   if (!structure || !Array.isArray(structure.roots)) return { rootOrder: [], groupChildOrders: new Map() };
