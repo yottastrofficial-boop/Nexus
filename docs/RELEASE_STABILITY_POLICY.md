@@ -1,3 +1,7 @@
+## Build 1.0.0.242 — movimentação e desagrupamento estruturais
+
+A 1.0.0.242 substitui operações de movimentação e desagrupamento que atualizavam os vínculos sem sincronizar completamente a ordem hierárquica. As novas transações reescrevem os níveis afetados e preservam a ordem mista, inclusive ao desagrupar seleções aninhadas. A candidata está em validação automatizada; a publicação depende do workflow oficial e a homologação manual no Foundry VTT 14.360 permanece obrigatória. O último checkpoint funcional confirmado continua sendo 1.0.0.70.
+
 ## Build 1.0.0.241 — seleção de grupos vazios e múltiplos
 
 A 1.0.0.241 corrige a seleção estrutural na ficha: grupos vazios continuam selecionáveis sem descendentes, e o estado canônico preserva vários grupos selecionados por Ctrl/Cmd na árvore e no Canvas. A transação de criação estrutural introduzida na 1.0.0.240 é mantida. A CI, a construção do pacote, a publicação da release v1.0.0.241, a confirmação do asset `nexus.zip` e a sincronização do manifesto foram concluídas pelo workflow oficial. A homologação manual no Foundry VTT 14.360 permanece obrigatória. O último checkpoint funcional confirmado continua sendo 1.0.0.70.
