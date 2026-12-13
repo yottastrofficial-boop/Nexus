@@ -614,7 +614,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
     if (layerList && !layerList.dataset.canvasTreeDnD) {
       layerList.dataset.canvasTreeDnD = "true";
       let draggedNode = null;
-      const clearDropTargets = () => layerList.querySelectorAll(".is-drop-target").forEach(row => row.classList.remove("is-drop-target"));
+      const clearDropTargets = () => layerList.querySelectorAll(".drop-before, .drop-inside").forEach(row => row.classList.remove("drop-before", "drop-inside"));
       layerList.addEventListener("dragstart", event => {
         const row = event.target.closest(".nexus-layer-row[data-layer-node-type][data-layer-node-id]");
         if (!row || !event.dataTransfer) return;
@@ -634,7 +634,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         event.preventDefault();
         const row = event.target.closest(".nexus-layer-row");
         clearDropTargets();
-        row?.classList.add("is-drop-target");
+        if (row) row.classList.add(row.dataset.layerNodeType === "group" ? "drop-inside" : "drop-before");
         if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
       });
       layerList.addEventListener("drop", async event => {
@@ -658,6 +658,11 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
           const siblings = destination ? structure?.children?.get(destination) ?? [] : structure?.roots ?? [];
           index = siblings.findIndex(item => item.type === targetRef.type && item.id === targetRef.id);
           if (index < 0) index = siblings.length;
+          const draggedParentKey = structure?.parentByNode?.get(`${draggedNode.type}:${draggedNode.id}`) ?? "";
+          const draggedParent = draggedParentKey.startsWith("group:") ? draggedParentKey.slice(6) : "";
+          const sourceSiblings = draggedParent ? structure?.children?.get(draggedParent) ?? [] : structure?.roots ?? [];
+          const sourceIndex = sourceSiblings.findIndex(item => item.type === draggedNode.type && item.id === draggedNode.id);
+          if (draggedParent === destination && sourceIndex >= 0 && sourceIndex < index) index--;
         } else {
           destination = "";
           index = structure?.roots?.length ?? 0;
