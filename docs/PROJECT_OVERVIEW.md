@@ -1,3 +1,7 @@
+## Build 1.0.0.242 — transações estruturais de movimentação e desagrupamento
+
+A 1.0.0.242 elimina caminhos legados que alteravam apenas a propriedade dos nós sem reescrever a ordem mista persistida. A movimentação em lote agora usa uma transação única para grupos e componentes, atualizando os pais de origem, o destino, `rootOrder` e `childOrder`. O desagrupamento também passa a reconstruir a árvore preservando a posição dos filhos e tratando grupos selecionados dentro de níveis intermediários não selecionados. A candidata está em validação; a homologação manual no Foundry VTT 14.360 permanece pendente.
+
 ## Build 1.0.0.241 — seleção estrutural de grupos vazios e múltiplos
 
 A 1.0.0.241 corrige uma lacuna da camada de interação que permanecia mesmo com a transação estrutural de agrupamento da 1.0.0.240: grupos vazios eram removidos da seleção por não possuírem descendentes, e o estado de interação armazenava somente um grupo selecionado. A nova seleção mantém um conjunto de identidades de grupos, permite selecionar grupos vazios e alternar múltiplos grupos na árvore e no Canvas. A operação de agrupamento existente recebe essas identidades sem alterar o modelo persistido. A CI, a construção do pacote, a release v1.0.0.241, a confirmação do asset `nexus.zip` e a sincronização do manifesto foram concluídas. A homologação manual no Foundry VTT 14.360 permanece pendente.
