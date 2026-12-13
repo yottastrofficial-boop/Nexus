@@ -19,7 +19,7 @@ import { resolveNexusFloatingLayer } from "../core/window-layering.js";
 import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
-import { buildGroupHierarchy, getGroupDescendantComponentIds, getEffectiveGroupState, getEffectiveGroupFlags, getUniqueGroupDefinitions, getGroupsForUngroup, expandComponentSelectionToGroupSubtrees, validateGroupParent, validateGroupHierarchy, reparentGroup, reorderGroup, reparentGroups, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
+import { buildGroupHierarchy, normalizeGroupSelection, getGroupDescendantComponentIds, getEffectiveGroupState, getEffectiveGroupFlags, getUniqueGroupDefinitions, getGroupsForUngroup, expandComponentSelectionToGroupSubtrees, validateGroupParent, validateGroupHierarchy, reparentGroup, reorderGroup, reparentGroups, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
 import { buildCanvasStructure, moveCanvasNode, groupCanvasNodes, moveCanvasNodes, ungroupCanvasNodes } from "../core/canvas-structure.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
@@ -2702,16 +2702,21 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const groups = Array.isArray(layout.groups) ? layout.groups : [];
     const components = Array.isArray(layout.components) ? layout.components : [];
     const hierarchy = buildGroupHierarchy(groups, components);
-    const requestedGroupIds = new Set([...(this._selectedGroupIds ?? []), ...(this._selectedGroupId ? [this._selectedGroupId] : [])].map(String));
-    const selectedGroups = [...requestedGroupIds].map(id => hierarchy.groupById.get(id)).filter(Boolean);
-    const coveredComponents = new Set(selectedGroups.flatMap(group => hierarchy.descendants.get(String(group.id)) ?? []));
-    const directIds = [...(this._selectedIds ?? [])].map(String).filter(id => !coveredComponents.has(id) && components.some(component => String(component.id) === id));
+    const normalizedSelection = normalizeGroupSelection(
+      groups,
+      components,
+      [...(this._selectedGroupIds ?? []), ...(this._selectedGroupId ? [this._selectedGroupId] : [])],
+      [...(this._selectedIds ?? [])],
+      hierarchy
+    );
+    const selectedGroups = normalizedSelection.selectedGroups;
+    const directIds = normalizedSelection.directComponentIds;
     const nodeRefs = [...selectedGroups.map(group => ({ type: "group", id: String(group.id) })), ...directIds.map(id => ({ type: "component", id }))];
     if (nodeRefs.length < 2) {
       ui.notifications?.warn?.("Selecione pelo menos dois componentes, grupos ou uma combinação deles para criar um grupo.");
       return false;
     }
-    const selectedComponentIds = new Set([...coveredComponents, ...directIds]);
+    const selectedComponentIds = normalizedSelection.selectedComponentIds;
     const selectedComponents = components.filter(component => selectedComponentIds.has(String(component.id)));
     const zValues = [...selectedGroups.map(group => Number(group.z)).filter(Number.isFinite), ...selectedComponents.map(component => Number(component.z) || 0)];
     const groupId = "grp-" + foundry.utils.randomID(8);

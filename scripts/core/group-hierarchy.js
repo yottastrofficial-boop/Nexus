@@ -15,6 +15,55 @@ export const getUniqueGroupDefinitions = groups => {
   return unique;
 };
 
+/**
+ * Normalizes a visual selection into structural Canvas nodes.
+ * A group is inferred only when every component in its full subtree is selected.
+ * Empty groups remain selectable only through an explicit group selection.
+ */
+export function normalizeGroupSelection(groups = [], components = [], selectedGroupIds = [], selectedComponentIds = [], hierarchy = buildGroupHierarchy(groups, components)) {
+  const explicitGroupIds = new Set((selectedGroupIds ?? []).map(id => String(id)));
+  const validComponentIds = new Set((components ?? []).map(component => String(component?.id ?? "")));
+  const requestedComponentIds = new Set(
+    (selectedComponentIds ?? [])
+      .map(id => String(id))
+      .filter(id => validComponentIds.has(id))
+  );
+  const candidateGroupIds = new Set([
+    ...[...explicitGroupIds].filter(id => hierarchy.groupById.has(id)),
+    ...[...hierarchy.groupById.values()]
+      .filter(group => {
+        const descendants = hierarchy.descendants.get(String(group.id)) ?? [];
+        return descendants.length > 0 && descendants.every(id => requestedComponentIds.has(String(id)));
+      })
+      .map(group => String(group.id))
+  ]);
+
+  // Keep only the highest selected structural nodes. This prevents a selected
+  // ancestor and its inferred/explicit descendants from being moved twice.
+  const selectedGroups = [...candidateGroupIds]
+    .filter(id => {
+      let parentId = hierarchy.parentById.get(id) ?? "";
+      const visited = new Set();
+      while (parentId && !visited.has(parentId)) {
+        if (candidateGroupIds.has(parentId)) return false;
+        visited.add(parentId);
+        parentId = hierarchy.parentById.get(parentId) ?? "";
+      }
+      return true;
+    })
+    .map(id => hierarchy.groupById.get(id))
+    .filter(Boolean);
+  const coveredComponentIds = new Set(
+    selectedGroups.flatMap(group => hierarchy.descendants.get(String(group.id)) ?? [])
+  );
+  const directComponentIds = [...requestedComponentIds].filter(id => !coveredComponentIds.has(id));
+  return {
+    selectedGroups,
+    directComponentIds,
+    selectedComponentIds: new Set([...coveredComponentIds, ...directComponentIds])
+  };
+}
+
 export function buildGroupHierarchy(groups = [], components = []) {
   // Match layout normalization: the first valid definition of an ID wins.
   const validGroups = getUniqueGroupDefinitions(groups);
