@@ -102,8 +102,10 @@ assert.match(rendererSource, /surface\.hidden = effectiveState\.hidden/,
 
 const sheetSource = await readFile(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
 const ungroupMethod = sheetSource.slice(sheetSource.indexOf("async _ungroupSelection"), sheetSource.indexOf("async _resetGlobalAppearance"));
-assert.match(ungroupMethod, /getGroupsForUngroup\(layout\.groups \?\? \[\], ids, this\._selectedGroupId, hierarchy\)/,
-  "the sheet must prioritize the explicit group selection over the full descendant component selection");
+assert.match(ungroupMethod, /explicitlySelectedGroups/,
+  "ungrouping must prioritize explicit structural group selection over descendant components");
+assert.match(ungroupMethod, /ungroupCanvasNodes\(groups, components, layout, selectedGroups\.map/,
+  "ungrouping must commit the promoted mixed children through the canonical order transaction");
 const reorderMethod = sheetSource.slice(sheetSource.indexOf("async _reorderLayer"), sheetSource.indexOf("async _setLayerParent"));
 assert.ok(reorderMethod.indexOf("if (!reparented.ok) return;") < reorderMethod.indexOf("this._captureHistory()"),
   "failed group reparenting must not add an undo entry");
