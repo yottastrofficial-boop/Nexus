@@ -1,6 +1,6 @@
 ## Build 1.0.0.242 — movimentação e desagrupamento estruturais
 
-A 1.0.0.242 substitui operações de movimentação e desagrupamento que atualizavam os vínculos sem sincronizar completamente a ordem hierárquica. As novas transações reescrevem os níveis afetados e preservam a ordem mista, inclusive ao desagrupar seleções aninhadas. A versão 1.0.0.242 ainda não foi publicada. A publicação estável depende do workflow oficial e a homologação manual no Foundry VTT 14.360 permanece obrigatória. O último checkpoint funcional confirmado continua sendo 1.0.0.70.
+A 1.0.0.242 substitui operações de movimentação e desagrupamento que atualizavam os vínculos sem sincronizar completamente a ordem hierárquica. As novas transações reescrevem os níveis afetados e preservam a ordem mista, inclusive ao desagrupar seleções aninhadas. A validação automatizada e a construção do pacote da 1.0.0.242 foram aprovadas. A publicação estável depende da conclusão do workflow oficial, da confirmação do asset e da sincronização do manifesto; a homologação manual no Foundry VTT 14.360 permanece obrigatória. O último checkpoint funcional confirmado continua sendo 1.0.0.70.
 
 ## Build 1.0.0.241 — seleção de grupos vazios e múltiplos
 
