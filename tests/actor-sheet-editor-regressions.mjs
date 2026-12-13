@@ -99,9 +99,15 @@ assert.match(listeners, /sheet\._moveCanvasNode\?\.\(node, destination, index\)/
 assert.match(template, /draggable="true" data-layer-node-type="{{layer\.kind}}" data-layer-node-id="{{layer\.id}}"/,
   "layer rows must expose stable typed identities to drag and drop");
 assert.ok(sheet.includes("const requestedGroupIds = new Set([") && sheet.includes("this._selectedGroupId ? [this._selectedGroupId] : []"),
-  "group creation must promote only explicitly selected groups, not infer a group from all its selected descendants");
-assert.match(sheet, /const directIds = \[\.\.\.\(this\._selectedIds \?\? \[\]\)\][\s\S]*?!coveredComponents\.has\(id\)/,
-  "components already covered by an explicitly selected group must not be reparented twice");
+  "group creation must retain explicit group selection");
+assert.match(sheet, /descendants\.length > 0 && descendants\.every\(id => selectedComponentIds\.has\(String\(id\)\)\)/,
+  "selecting every descendant component must infer the complete structural group");
+assert.match(sheet, /requestedStructuralGroupIds\.has\(parentId\)/,
+  "when both an ancestor and descendant are fully selected, only the outer structural group should be grouped");
+assert.match(sheet, /const directIds = \[\.\.\.selectedComponentIds\]\.filter\(id => !coveredComponents\.has\(id\)\)/,
+  "components already covered by an explicitly or implicitly selected group must not be reparented twice");
+assert.match(template, /<summary>Adicionar<\/summary>[\s\S]*data-action="add-component" data-type="custom-card"[\s\S]*data-action="create-empty-group"/,
+  "the Add menu must expose both custom-card and group creation actions");
 assert.match(sheet, /getUniqueGroupDefinitions\(layout\.groups/,
   "the active layout normalizer must deduplicate group IDs before rendering and persistence");
 assert.match(sheet, /targetId:\s*normalizedSelection\.length\s*===\s*0\s*\?\s*this\._componentEditorTargetId\s*:\s*undefined/,
