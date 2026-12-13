@@ -2578,6 +2578,60 @@ export class NexusActorSheet extends NexusActorSheetBase {
     return true;
   }
 
+  async _createEmptyGroup() {
+    const layouts = await this._readLayouts();
+    const active = this._activeLayoutId();
+    const layout = layouts[active];
+    if (!layout) return false;
+
+    const groups = Array.isArray(layout.groups) ? layout.groups : [];
+    const components = Array.isArray(layout.components) ? layout.components : [];
+    const parentId = groups.some(group => String(group.id) === String(this._selectedGroupId ?? ""))
+      ? String(this._selectedGroupId)
+      : "";
+    if (parentId) {
+      const hierarchy = buildGroupHierarchy(groups, components);
+      const state = getEffectiveGroupFlags(parentId, hierarchy);
+      if (state.hidden || state.locked) {
+        ui.notifications?.warn?.("Não é possível criar um subgrupo dentro de um grupo oculto ou bloqueado.");
+        return false;
+      }
+    }
+
+    const structure = buildCanvasStructure(groups, components, layout);
+    const id = `grp-${foundry.utils.randomID(8)}`;
+    const group = {
+      id,
+      name: `Grupo ${groups.length + 1}`,
+      parentGroupId: parentId,
+      componentIds: [],
+      childOrder: [],
+      kind: "folder",
+      layoutMode: "free"
+    };
+    this._captureHistory();
+    layout.groups = [...groups, group];
+    if (parentId) {
+      const parent = layout.groups.find(item => String(item.id) === parentId);
+      parent.childOrder = [
+        ...(structure.children.get(parentId) ?? []).map(item => ({ ...item })),
+        { type: "group", id }
+      ];
+    } else {
+      layout.rootOrder = [
+        ...(structure.roots ?? []).map(item => ({ ...item })),
+        { type: "group", id }
+      ];
+    }
+
+    await this._writeLayouts(layouts, active);
+    this._currentLayout = layouts[active];
+    this._selectedGroupId = id;
+    this._selectedIds = new Set();
+    this.render({ force: true });
+    return true;
+  }
+
   async _moveCanvasNode(nodeRef, destinationGroupId = "", index = undefined) {
     const layouts = await this._readLayouts();
     const active = this._activeLayoutId();
