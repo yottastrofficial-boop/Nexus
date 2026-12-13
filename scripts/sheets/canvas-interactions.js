@@ -395,10 +395,18 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         const group = groupsById.get(surface.dataset.groupId);
         if (group && mod) {
           const groupIds = membersByGroupId.get(String(group.id)) ?? [];
+          const nextGroups = new Set(sheet._selectedGroupIds ?? []);
+          const groupId = String(group.id);
+          const removing = nextGroups.has(groupId);
+          removing ? nextGroups.delete(groupId) : nextGroups.add(groupId);
           const next = new Set(sheet._selectedIds ?? []);
-          const alreadySelected = groupIds.length > 0 && groupIds.every(id => next.has(id));
-          for (const id of groupIds) alreadySelected ? next.delete(id) : next.add(id);
-          sheet._selectedGroupId = null;
+          for (const id of groupIds) {
+            if (!removing) next.add(String(id));
+            else if (![...nextGroups].some(selectedId =>
+              (sheet._groupHierarchy?.descendants.get(String(selectedId)) ?? []).includes(String(id))
+            )) next.delete(String(id));
+          }
+          sheet._selectedGroupIds = nextGroups;
           setSelection([...next]);
           clearPointerIntent();
           event.preventDefault();
@@ -406,7 +414,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         }
         if (group) {
           if (beginGroupMove(group, p, event)) return;
-          sheet._selectedGroupId = group.id;
+          sheet._selectedGroupIds = new Set([String(group.id)]);
           setSelection(membersByGroupId.get(String(group.id))?.map(element => element.dataset.id) ?? []);
           clearPointerIntent();
           event.preventDefault();
@@ -442,7 +450,10 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       else {
         const groupId = component.dataset.groupId;
         const group = groupId ? (sheet._activeGroups ?? []).find(g => g.id === groupId) : null;
-        if (!sheet._selectedIds.has(id)) setSelection([id]);
+        if (!sheet._selectedIds.has(id)) {
+          sheet._selectedGroupIds = new Set();
+          setSelection([id]);
+        }
       }
       const selected=elements().filter(el=>sheet._selectedIds.has(el.dataset.id));
       const starts=selected.map(el=>({el,...rectOf(el)}));
