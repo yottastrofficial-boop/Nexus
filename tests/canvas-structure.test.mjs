@@ -293,4 +293,40 @@ assert.deepEqual(ungroupNested.layout.rootOrder, [
 assert.deepEqual(ungroupNested.groups, []);
 assert.deepEqual(ungroupNested.selectedComponentIds, ["first", "middle", "last"]);
 
+
+
+const ungroupIntermediateGroups = ungroupCanvasNodes(
+  [
+    { id: "outer-selected", parentGroupId: "", componentIds: ["outer-last"], childOrder: [
+      { type: "group", id: "intermediate" },
+      { type: "component", id: "outer-last" }
+    ] },
+    { id: "intermediate", parentGroupId: "outer-selected", componentIds: ["inter-first", "inter-last"], childOrder: [
+      { type: "component", id: "inter-first" },
+      { type: "group", id: "inner-selected" },
+      { type: "component", id: "inter-last" }
+    ] },
+    { id: "inner-selected", parentGroupId: "intermediate", componentIds: ["inner-component"], childOrder: [
+      { type: "component", id: "inner-component" }
+    ] }
+  ],
+  [{ id: "outer-last" }, { id: "inter-first" }, { id: "inner-component" }, { id: "inter-last" }],
+  { rootOrder: [{ type: "group", id: "outer-selected" }] },
+  ["outer-selected", "inner-selected"]
+);
+assert.deepEqual(ungroupIntermediateGroups.layout.rootOrder, [
+  { type: "group", id: "intermediate" },
+  { type: "component", id: "outer-last" }
+], "ungrouping a selected ancestor must retain an unselected intermediate group");
+assert.deepEqual(
+  ungroupIntermediateGroups.groups.find(group => group.id === "intermediate").childOrder,
+  [
+    { type: "component", id: "inter-first" },
+    { type: "component", id: "inner-component" },
+    { type: "component", id: "inter-last" }
+  ],
+  "a selected descendant inside an unselected intermediate group must be removed at its own depth"
+);
+assert.equal(ungroupIntermediateGroups.groups.some(group => group.id === "inner-selected"), false);
+
 console.log("NEXUS canvas-structure: testes aprovados.");
