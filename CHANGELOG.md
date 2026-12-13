@@ -5,7 +5,7 @@
 - Acrescenta regressão automatizada para garantir que a janela independente registre a ficha proprietária.
 - Mantém a operação transacional, a hierarquia persistida e a compatibilidade dos layouts existentes.
 
-> A validação automatizada e a construção do pacote ainda precisam passar. A homologação funcional no Foundry VTT 14.360 requer teste manual no cliente.
+> A suíte automatizada e a construção do pacote foram aprovadas. A homologação funcional no Foundry VTT 14.360 requer teste manual no cliente.
 
 ## 1.0.0.238 — Correção do acionamento de criação de grupos no Canvas
 
