@@ -20,7 +20,7 @@ import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, getGroupDescendantComponentIds, getEffectiveGroupState, getEffectiveGroupFlags, getUniqueGroupDefinitions, getGroupsForUngroup, expandComponentSelectionToGroupSubtrees, validateGroupParent, validateGroupHierarchy, reparentGroup, reorderGroup, reparentGroups, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
-import { buildCanvasStructure, moveCanvasNode } from "../core/canvas-structure.js";
+import { buildCanvasStructure, moveCanvasNode, groupCanvasNodes } from "../core/canvas-structure.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
@@ -535,8 +535,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
   set _selectedIds(value) { if (this._interactionState) this._interactionState.selectedIds = value; }
   get _selectedGroupId() { return this._interactionState?.selectedGroupId ?? null; }
   set _selectedGroupId(value) { if (this._interactionState) this._interactionState.selectedGroupId = value; }
-  get _selectedGroupIds() { return new Set(this._selectedGroupId ? [String(this._selectedGroupId)] : []); }
-  set _selectedGroupIds(value) { const ids = value instanceof Set ? [...value] : Array.isArray(value) ? value : []; this._selectedGroupId = ids.length === 1 ? ids[0] : null; }
+  get _selectedGroupIds() { return this._interactionState?.selectedGroupIds ?? new Set(); }
+  set _selectedGroupIds(value) { if (this._interactionState) this._interactionState.selectedGroupIds = value; }
   _setGroupSelection(ids) { this._selectedGroupIds = ids; }
   _clearGroupSelection() { this._selectedGroupId = null; }
   get _componentEditorTargetId() { return this._interactionState?.inspectorTargetId ?? null; }
@@ -2696,62 +2696,39 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
   async _groupSelection(html) {
     const selectedIds = new Set(this._selectedIds ?? []);
-    if (selectedIds.size < 2) return;
-    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
-    if (!layout) return;
-    layout.groups ??= [];
-    const hierarchy = buildGroupHierarchy(layout.groups, layout.components ?? []);
-    // A complete set of selected component IDs does not mean the user selected
-    // the containing group. Only explicit group selection (surface/tree action)
-    // may promote an existing group into the new structural parent.
-    const requestedGroupIds = new Set([
-      ...(this._selectedGroupIds ?? []),
-      ...(this._selectedGroupId ? [this._selectedGroupId] : [])
-    ].map(String));
-    const selectedGroups = [...requestedGroupIds]
-      .map(id => hierarchy.groupById.get(id))
-      .filter(Boolean);
-    const selectedGroupIds = new Set(selectedGroups.map(group => String(group.id)));
-    const coveredComponents = new Set(selectedGroups.flatMap(group =>
-      hierarchy.descendants.get(String(group.id)) ?? []
-    ));
-    const directIds = [...selectedIds].filter(id =>
-      !coveredComponents.has(String(id)) &&
-      layout.components.some(component => String(component.id) === String(id))
-    );
-    const childCount = selectedGroups.length + directIds.length;
-    if (childCount < 2) {
-      ui.notifications?.warn?.("Selecione pelo menos dois elementos ou grupos completos para criar um grupo.");
-      return;
-    }
-    const parentCandidates = [
-      ...selectedGroups.map(group => hierarchy.parentById.get(String(group.id)) ?? ""),
-      ...directIds.map(id => hierarchy.componentOwner.get(String(id)) ?? "")
-    ].filter(Boolean);
-    const commonParent = parentCandidates.length && parentCandidates.every(id => id === parentCandidates[0]) ? parentCandidates[0] : "";
-    this._captureHistory();
+    const selectedGroupIds = new Set(this._selectedGroupIds ?? []);
+    const layouts = await this._readLayouts();
+    const active = this._activeLayoutId();
+    const layout = layouts[active];
+    if (!layout) return false;
+
+    const requestedRefs = [
+      ...[...selectedGroupIds].map(id => ({ type: "group", id: String(id) })),
+      ...[...selectedIds].map(id => ({ type: "component", id: String(id) }))
+    ];
     const id = `grp-${foundry.utils.randomID(8)}`;
-    for (const childGroup of selectedGroups) childGroup.parentGroupId = id;
-    for (const componentId of directIds) {
-      for (const group of layout.groups) group.componentIds = (group.componentIds ?? []).filter(id => id !== componentId);
+    const result = groupCanvasNodes(
+      layout.groups ?? [],
+      layout.components ?? [],
+      layout,
+      requestedRefs,
+      id,
+      `Grupo ${(layout.groups ?? []).length + 1}`
+    );
+    if (!result.ok) {
+      ui.notifications?.warn?.("Selecione pelo menos dois componentes ou grupos para criar um grupo.");
+      return false;
     }
-    const group = {
-      id, name: `Grupo ${layout.groups.length + 1}`, parentGroupId: commonParent,
-      componentIds: directIds,
-      z: Math.min(...layout.components.filter(component => selectedIds.has(component.id)).map(component => Number(component.z) || 0))
-    };
-    layout.groups.push(group);
-    const nextHierarchy = buildGroupHierarchy(layout.groups, layout.components);
-    const members = (nextHierarchy.descendants.get(id) ?? []).map(memberId => layout.components.find(component => component.id === memberId)).filter(Boolean);
-    if (members.length) {
-      const left = Math.min(...members.map(item => item.x)), top = Math.min(...members.map(item => item.y));
-      const right = Math.max(...members.map(item => item.x + item.w)), bottom = Math.max(...members.map(item => item.y + item.h));
-      Object.assign(group, { x:left, y:top, w:right-left, h:bottom-top });
-    }
+
+    this._captureHistory();
+    layout.groups = result.groups;
+    layout.rootOrder = result.layout.rootOrder;
     await this._writeLayouts(layouts, active);
-    this._selectedGroupId = id;
-    this._selectedIds = new Set(nextHierarchy.descendants.get(id) ?? []);
+    this._currentLayout = layout;
+    this._selectedGroupIds = new Set([id]);
+    this._selectedIds = new Set(result.structure.descendants.get(id) ?? []);
     this.render({ force: true });
+    return true;
   }
 
   async _saveSelectedGroupToLibrary() {
@@ -3744,17 +3721,12 @@ export class NexusActorSheet extends NexusActorSheetBase {
       ...(this._selectedGroupIds ?? []),
       ...(this._selectedGroupId ? [this._selectedGroupId] : [])
     ].map(String));
-    const selectedGroupIds = new Set([...requestedGroupIds].filter(id => {
-      const group = groupsById.get(id);
-      const descendants = hierarchy.descendants.get(id) ?? [];
-      // Explicit group identity is structural selection; it must not vanish
-      // merely because a visual component selection is temporarily partial.
-      return Boolean(group && descendants.length);
-    }));
-    this._selectedGroupId = selectedGroupIds.size === 1 ? [...selectedGroupIds][0] : null;
+    const selectedGroupIds = new Set([...requestedGroupIds].filter(id => groupsById.has(id)));
+    // Empty groups are valid structural nodes and must remain selectable even
+    // though they have no component descendants or Canvas surface.
     this._selectedGroupIds = selectedGroupIds;
     this._interactionState?.setSelection(normalizedSelection, {
-      groupId: this._selectedGroupId,
+      groupIds: [...selectedGroupIds],
       targetId: normalizedSelection.length === 0 ? this._componentEditorTargetId : undefined
     });
     const selectedComponentId = this._selectedIds.size === 1 ? String([...this._selectedIds][0]) : null;
@@ -3786,7 +3758,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       layerRoot.querySelectorAll?.("[data-layer-select]").forEach(el => el.classList.toggle("active", this._selectedIds.has(el.dataset.layerSelect)));
       layerRoot.querySelectorAll?.("[data-layer-group]").forEach(el => {
         const group = groupsById.get(el.dataset.layerGroup);
-        el.classList.toggle("active", !!group && (this._groupHierarchy?.descendants.get(String(group.id)) ?? group.componentIds).every(id => this._selectedIds.has(id)));
+        el.classList.toggle("active", !!group && (this._selectedGroupIds?.has(String(group.id)) || ((this._groupHierarchy?.descendants.get(String(group.id)) ?? group.componentIds ?? []).length > 0 && (this._groupHierarchy?.descendants.get(String(group.id)) ?? group.componentIds ?? []).every(id => this._selectedIds.has(id)))));
       });
     }
     for (const root of [this._nexusPanelWindows?.get("layers")?.panel, this.element]) root?.querySelector?.(".nexus-layer-commands")?._refreshDestinations?.();
