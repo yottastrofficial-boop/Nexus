@@ -46,6 +46,10 @@ const nexus = readFileSync(new URL("../scripts/nexus-v1.0.0.js", import.meta.url
 
 assert.match(sheet, /buildCanvasStructure\(layout\.groups, components, layout\)/,
   "the layer panel must use the ordered mixed Canvas structure");
+assert.match(sheet, /Este grupo está oculto ou bloqueado e não pode ser movido/,
+  "hierarchy drag and drop must respect inherited hidden and locked states");
+assert.match(sheet, /O grupo de destino está oculto ou bloqueado/,
+  "hidden or locked groups must reject hierarchy drops");
 assert.match(sheet, /async _moveCanvasNode\(nodeRef, destinationGroupId = "", index = undefined\)/,
   "the sheet must persist structural node moves through one transaction");
 assert.match(listeners, /addEventListener\("dragstart"/,
