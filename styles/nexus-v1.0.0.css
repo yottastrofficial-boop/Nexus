@@ -10317,10 +10317,33 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 }
 
 /* Menu unificado para inserir cards e grupos na organização do Canvas. */
-.nexus-layer-add-menu { position: relative; }
-.nexus-layer-add-menu > summary { cursor: pointer; list-style: none; }
+.nexus-layer-add-menu { position: relative; min-width: 0; }
+.nexus-layer-add-menu > summary {
+  padding: 6px 4px;
+  border: 1px solid #43546a;
+  border-radius: 5px;
+  color: #dce6f2;
+  background: #263344;
+  cursor: pointer;
+  font-size: 10px;
+  list-style: none;
+  text-align: center;
+}
 .nexus-layer-add-menu > summary::-webkit-details-marker { display: none; }
 .nexus-layer-add-menu[open] { z-index: 20; }
-.nexus-layer-add-options { display: grid; gap: 4px; padding: 6px; }
+.nexus-layer-add-options {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  z-index: 30;
+  display: grid;
+  min-width: 150px;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid #43546a;
+  border-radius: 6px;
+  background: var(--nexus-menu-color, #202e3e);
+  box-shadow: 0 8px 24px #0008;
+}
 .nexus-layer-add-options button { width: 100%; text-align: left; }
 
