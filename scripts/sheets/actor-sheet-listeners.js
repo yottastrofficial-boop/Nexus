@@ -788,7 +788,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         const button = event.target.closest("[data-layer-command]");
         if (!button) return;
         event.preventDefault();
-        const selected = sheet._selectedGroupId ? [sheet._selectedGroupId] : [...(sheet._selectedIds ?? [])];
+        const selected = [...new Set([...(sheet._selectedGroupIds ?? []), ...(sheet._selectedIds ?? [])])];
         if (!selected.length) { ui.notifications?.info?.("Selecione um grupo ou componente na árvore."); return; }
         if (button.dataset.layerCommand === "move") {
           await sheet._setLayerParent(selected, destination.value);
