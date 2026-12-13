@@ -62,6 +62,14 @@ assert.match(sheet, /async _moveCanvasNode\(nodeRef, destinationGroupId = "", in
   "the sheet must persist structural node moves through one transaction");
 assert.match(listeners, /addEventListener\("dragstart"/,
   "the layer tree must support dragging components and groups");
+assert.match(listeners, /dropPlacement = ratio < 0\.5 \? "before" : "after"/,
+  "group rows must expose before/inside/after drop zones so sibling groups can be reordered");
+assert.match(listeners, /dropPlacement === "inside"/,
+  "the center drop zone of a group must create a nested relationship");
+assert.match(sheet, /value\.type === "group" \|\| value\.type === "component"/,
+  "layout import must remap typed rootOrder and childOrder references");
+assert.match(sheet, /base\.rootOrder = remapReferences\(base\.rootOrder \?\? \[\]\)/,
+  "layout import must remap the mixed root order");
 assert.match(listeners, /addEventListener\("drop"/,
   "the layer tree must support dropping nodes into groups and between siblings");
 assert.match(listeners, /sheet\._moveCanvasNode\?\.\(node, destination, index\)/,
