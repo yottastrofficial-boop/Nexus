@@ -91,8 +91,8 @@ assert.match(template, /draggable="true" data-layer-node-type="{{layer\.kind}}" 
   "layer rows must expose stable typed identities to drag and drop");
 assert.ok(sheet.includes("const requestedGroupIds = new Set([") && sheet.includes("this._selectedGroupId ? [this._selectedGroupId] : []"),
   "group creation must promote only explicitly selected groups, not infer a group from all its selected descendants");
-assert.ok(sheet.includes("const directIds = [...selectedIds].filter(id =>") && sheet.includes("!coveredComponents.has(String(id))"),
-  "selecting every component inside an existing group must still allow creating a nested group");
+assert.match(sheet, /const directIds = \[\.\.\.\(this\._selectedIds \?\? \[\]\)\][\s\S]*?!coveredComponents\.has\(id\)/,
+  "components already covered by an explicitly selected group must not be reparented twice");
 assert.match(sheet, /getUniqueGroupDefinitions\(layout\.groups/,
   "the active layout normalizer must deduplicate group IDs before rendering and persistence");
 assert.match(sheet, /targetId:\s*normalizedSelection\.length\s*===\s*0\s*\?\s*this\._componentEditorTargetId\s*:\s*undefined/,
