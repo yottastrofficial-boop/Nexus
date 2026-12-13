@@ -1,6 +1,6 @@
-## Versão candidata 1.0.0.239 — identificação do painel flutuante
+## Correção 1.0.0.239 — identificação do painel flutuante
 
-A 1.0.0.239 corrige a ausência da identidade da ficha proprietária na janela ApplicationV2 que recebe o painel Organização. Essa ausência fazia o listener delegado rejeitar o clique em Novo grupo antes de chamar a operação de criação. Foi acrescentada regressão automatizada para o vínculo entre janela e ficha. A CI e o pacote ainda precisam ser aprovados; a release e a sincronização do manifesto dependem do workflow oficial. A homologação manual no Foundry VTT 14.360 permanece obrigatória.
+A versão 1.0.0.239 corrige a ausência da identidade da ficha proprietária na janela ApplicationV2 que recebe o painel Organização. Essa ausência fazia o listener delegado rejeitar o clique em Novo grupo antes de chamar a operação de criação. Foi acrescentada regressão automatizada para o vínculo entre janela e ficha. A CI e o pacote ainda precisam ser aprovados; a release e a sincronização do manifesto dependem do workflow oficial. A homologação manual no Foundry VTT 14.360 permanece obrigatória.
 
 ## Versão 1.0.0.238 — correção do comando Novo grupo
 
