@@ -3,7 +3,7 @@
 - Move seleções mistas de grupos e componentes por uma transação estrutural única.
 - Atualiza a ordem dos irmãos nos pais de origem e destino, além de `rootOrder`.
 - Desagrupa grupos preservando a ordem original, inclusive em hierarquias com níveis intermediários não selecionados.
-- Regressões para ciclos, movimentos em lote e desagrupamento aninhado; validação automatizada e construção do pacote aprovadas, publicação oficial em andamento e homologação manual no Foundry VTT 14.360 pendente.
+- Regressões para ciclos, movimentos em lote e desagrupamento aninhado; validação automatizada, construção do pacote, release v1.0.0.242, asset `nexus.zip` e sincronização do manifesto concluídos; homologação manual no Foundry VTT 14.360 pendente.
 
 ## 1.0.0.241 — seleção estrutural de grupos vazios e múltiplos
 
