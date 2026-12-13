@@ -1,3 +1,12 @@
+## 1.0.0.236 — Correção de agrupamento e destaque de seleção do Canvas
+
+- Corrige a criação de grupos a partir de componentes selecionados, inclusive quando todos pertencem a um grupo existente, sem promover implicitamente o grupo proprietário.
+- Mantém grupos existentes como filhos estruturais somente quando sua seleção é explícita.
+- Restaura o destaque visível da borda dos componentes selecionados no modo de edição, incluindo membros de grupos.
+- Acrescenta verificações automatizadas de regressão para agrupamento aninhado e realce de seleção.
+
+> Build de homologação para Foundry VTT 14.360. A CI validou os contratos automatizados e a construção do pacote; a validação funcional e visual ainda deve ser realizada no cliente Foundry antes de considerar o comportamento aprovado.
+
 ## 1.0.0.235 — Estado herdado e estabilidade das interações de grupos
 
 - Unifica a resolução do estado efetivo de bloqueio e ocultação para componentes, grupos aninhados e ancestrais.
