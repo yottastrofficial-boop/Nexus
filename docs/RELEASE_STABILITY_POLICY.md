@@ -1,3 +1,7 @@
+## Candidata 1.0.0.236 — agrupamento e destaque de seleção do Canvas
+
+A PR #266 foi integrada à main após aprovação da CI. A versão candidata corrige a criação de grupos a partir de componentes selecionados, inclusive quando todos pertencem a um grupo existente, e destaca a borda dos componentes selecionados. A publicação estável depende da aprovação do workflow, construção do pacote e confirmação do asset `nexus.zip`; somente depois o manifesto será sincronizado. A homologação manual no Foundry VTT 14.360 continua obrigatória. A última versão estável publicada permanece 1.0.0.235 até esses gates terminarem.
+
 ## Versão estável publicada 1.0.0.235 — estado herdado e interações de grupos
 
 A 1.0.0.235 prepara a publicação das correções de estado efetivo de bloqueio/ocultação em grupos aninhados, apresentação da árvore de camadas e limpeza de interações sem gesto. O renderer de produção permanece plano e os dados persistidos não recebem migração. A CI, a construção do pacote, a release v1.0.0.235, a confirmação do asset `nexus.zip` e a sincronização do manifesto foram concluídas pelo workflow oficial. A homologação manual no Foundry VTT 14.360 continua obrigatória; builds posteriores não são declaradas verificadas.
