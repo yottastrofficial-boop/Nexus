@@ -1,3 +1,7 @@
+## Build 1.0.0.238 — correção do comando Novo grupo
+
+A 1.0.0.238 corrige o acionamento do controle de criação de grupos com listener delegado, para que a ação continue acessível quando o painel de organização estiver fora da raiz DOM original da ficha. A operação mantém o mesmo método transacional e o mesmo modelo de dados; falhas agora são registradas e comunicadas pela interface. Os testes automatizados e a construção do pacote passaram. A homologação visual e funcional dentro do Foundry VTT 14.360 permanece pendente.
+
 ## Build 1.0.0.237 — primeira etapa da nova hierarquia do Canvas
 
 A versão estável 1.0.0.237 introduz uma árvore organizacional mista para grupos, subgrupos e componentes, incluindo ordenação persistida, criação de grupos vazios, drag-and-drop hierárquico, remapeamento de referências ao importar layouts e respeito à ordem mista nos layouts automáticos. A entrega é incremental: agrupamento/desagrupamento em lote, duplicação completa de subárvores, migração integral da Biblioteca, histórico estrutural e substituição do renderer ainda não foram concluídos. CI e homologação manual no Foundry VTT 14.360 são gates distintos; a validação visual no cliente permanece pendente.
