@@ -31,6 +31,7 @@ export function getMovableGroupElements(group, ancestors = [], members = []) {
 
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { createListenerScope } from "../core/listener-scope.js";
+import { isOwnedSheetInteractionTarget } from "../core/floating-panel-ownership.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
 import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
 
@@ -296,6 +297,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         { label: "Excluir", danger: true, disabled: count === 0, action: () => sheet._deleteComponents(ids) }
       ], {
         ariaLabel: "Ações do Canvas",
+        ownerId: sheet.id,
         onError: error => globalThis.ui?.notifications?.warn?.(String(error?.message ?? error))
       });
     });
@@ -717,10 +719,14 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         propertyPicker._nexusOwnerInput = null;
         propertyPicker._nexusOwnerInspector = null;
       }
+      const insideOwnedFloatingPanel = isOwnedSheetInteractionTarget(event.target, sheet.id);
       const insidePanel = sheet.element?.querySelector(".nexus-appearance-drawer")?.contains(event.target) === true;
       const insideCanvas = canvas.contains(event.target);
       sheet._nexusCanvasKeyboardFocus = insideCanvas;
-      if (root.contains(event.target) || insidePanel || insidePropertyPicker || insidePickerInput) sheet._nexusInteractionActive = true;
+      // ApplicationV2 panels are portaled outside the Actor sheet root. A click
+      // on one of their controls must not clear the Canvas selection before its
+      // click handler (for example, Agrupar seleção) reads that selection.
+      if (root.contains(event.target) || insidePanel || insideOwnedFloatingPanel || insidePropertyPicker || insidePickerInput) sheet._nexusInteractionActive = true;
       else {
         sheet._nexusInteractionActive = false;
         // Cliques externos podem limpar a seleção visual, mas não o alvo do

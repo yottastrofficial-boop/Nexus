@@ -1,3 +1,7 @@
+## Build 1.0.0.243 — preservação da seleção em painéis flutuantes
+
+A 1.0.0.243 corrige a limpeza prematura da seleção do Canvas ao interagir com controles das janelas ApplicationV2 e dos menus de contexto portados para fora da raiz DOM da ficha. O listener global de `pointerdown` agora reconhece a identidade de proprietário das janelas (`data-nexus-floating-for`) e dos menus de contexto (`data-nexus-sheet-interaction-owner`), preservando a seleção somente para a ficha correspondente. Isso permite que o handler de comandos, como `Agrupar seleção`, leia os cartões e grupos selecionados antes de qualquer limpeza. Foi acrescentada uma regressão automatizada para esse contrato. A build está em validação; a homologação manual no Foundry VTT 14.360 permanece pendente.
+
 ## Build 1.0.0.242 — transações estruturais de movimentação e desagrupamento
 
 A 1.0.0.242 elimina caminhos legados que alteravam apenas a propriedade dos nós sem reescrever a ordem mista persistida. A movimentação em lote agora usa uma transação única para grupos e componentes, atualizando os pais de origem, o destino, `rootOrder` e `childOrder`. O desagrupamento também passa a reconstruir a árvore preservando a posição dos filhos e tratando grupos selecionados dentro de níveis intermediários não selecionados. A validação automatizada, a construção do pacote, a publicação da release v1.0.0.242, a confirmação do asset `nexus.zip` e a sincronização do manifesto foram concluídas. A homologação manual no Foundry VTT 14.360 permanece pendente.

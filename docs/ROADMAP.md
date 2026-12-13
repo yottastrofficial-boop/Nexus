@@ -1,3 +1,10 @@
+## 1.0.0.243 — preservação da seleção em painéis flutuantes
+
+- O listener global não limpa a seleção ao receber `pointerdown` dentro de uma janela ApplicationV2 ou menu de contexto pertencente à mesma ficha.
+- O menu de contexto do Canvas carrega a identidade da ficha proprietária mesmo sendo anexado ao `document.body`.
+- Controles flutuantes e contextuais, incluindo Agrupar seleção, recebem a seleção atual antes de executar sua ação.
+- Regressão automatizada adicionada; validação e homologação manual no Foundry VTT 14.360 pendentes.
+
 ## 1.0.0.242 — transações estruturais de movimentação e desagrupamento
 
 - Move seleções mistas de grupos e componentes por uma transação estrutural única.

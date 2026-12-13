@@ -1,3 +1,6 @@
+## Build 1.0.0.243 — preservação da seleção em painéis flutuantes
+
+A build 1.0.0.243 corrige uma interação que impedia o agrupamento: o listener global de `pointerdown` tratava janelas ApplicationV2 e o menu contextual do Canvas como cliques externos e limpava a seleção antes do handler de Agrupar seleção. O listener agora verifica a identidade `data-nexus-floating-for` das janelas e `data-nexus-sheet-interaction-owner` do menu contextual, preservando a seleção apenas para a ficha proprietária. A build ainda depende da aprovação dos workflows, da construção e publicação do pacote e da homologação manual no Foundry VTT 14.360. A versão estável permanece 1.0.0.242 até a confirmação do workflow oficial.
 ## Build 1.0.0.242 — movimentação e desagrupamento estruturais
 
 A 1.0.0.242 substitui operações de movimentação e desagrupamento que atualizavam os vínculos sem sincronizar completamente a ordem hierárquica. As novas transações reescrevem os níveis afetados e preservam a ordem mista, inclusive ao desagrupar seleções aninhadas. A validação automatizada, a construção do pacote, a publicação estável 1.0.0.242, a confirmação do asset e a sincronização do manifesto foram concluídas pelo workflow oficial. A homologação manual no Foundry VTT 14.360 permanece obrigatória. O último checkpoint funcional confirmado continua sendo 1.0.0.70.
