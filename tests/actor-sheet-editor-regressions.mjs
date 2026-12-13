@@ -104,7 +104,7 @@ assert.match(sheet, /descendants\.length > 0 && descendants\.every\(id => reques
   "selecting every descendant component must infer the complete structural group");
 assert.match(sheet, /requestedStructuralGroupIds\.has\(parentId\)/,
   "when both an ancestor and descendant are fully selected, only the outer structural group should be grouped");
-assert.match(sheet, /const directIds = \[\.\.\.selectedComponentIds\]\.filter\(id => !coveredComponents\.has\(id\)\)/,
+assert.match(sheet, /const directIds = \[\.\.\.requestedComponentIds\]\.filter\(id => !coveredComponents\.has\(id\)\)/,
   "components already covered by an explicitly or implicitly selected group must not be reparented twice");
 assert.match(template, /<summary>Adicionar<\/summary>[\s\S]*data-action="add-component" data-type="custom-card"[\s\S]*data-action="create-empty-group"/,
   "the Add menu must expose both custom-card and group creation actions");
