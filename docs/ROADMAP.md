@@ -5,13 +5,6 @@
 - A validação funcional e visual no Foundry VTT 14.360 continua pendente. O próximo gate é testar agrupamento aninhado, destaque de seleção, movimentação, desagrupamento, persistência e Undo/Redo.
 - O manifesto estável aponta para 1.0.0.236. A compatibilidade verificada permanece Foundry VTT 14.360.
 
-## Em andamento — homologação da versão candidata 1.0.0.236
-
-- A 1.0.0.236 integra a correção de criação de grupos a partir de componentes selecionados, inclusive membros de um grupo existente, e restaura o destaque visível da borda dos componentes selecionados.
-- A PR #266 foi integrada à main após CI verde. A validação funcional e visual no Foundry VTT 14.360 ainda precisa ser executada manualmente.
-- A publicação e a sincronização do manifesto permanecem condicionadas à aprovação dos testes, à construção do pacote e à confirmação do asset `nexus.zip`.
-- A versão estável publicada e atualmente indicada pelo manifesto permanece 1.0.0.235 até a conclusão do workflow.
-
 ## Em andamento — homologação da versão 1.0.0.235
 
 - A 1.0.0.235 consolida a resolução de bloqueio/ocultação próprios e herdados em grupos e componentes, apresenta o estado efetivo na árvore de camadas, aplica-o às superfícies de grupos aninhados e limpa estados transitórios em caminhos de seleção sem gesto.
