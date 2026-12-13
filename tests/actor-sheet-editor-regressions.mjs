@@ -44,6 +44,7 @@ const library = readFileSync(new URL("../scripts/library/library-application.js"
 const workspaceCoordinator = readFileSync(new URL("../scripts/core/workspace-window-coordinator.js", import.meta.url), "utf8");
 const nexus = readFileSync(new URL("../scripts/nexus-v1.0.0.js", import.meta.url), "utf8");
 const panelWindow = readFileSync(new URL("../scripts/sheets/panel-window.js", import.meta.url), "utf8");
+const contextMenu = readFileSync(new URL("../scripts/core/context-menu.js", import.meta.url), "utf8");
 
 assert.match(sheet, /groupCanvasNodes\(groups, components, layout, nodeRefs, groupDefinition\)/,
   "group creation must use the atomic structural transaction and preserve mixed sibling order");
@@ -137,7 +138,11 @@ assert.doesNotMatch(canvasInteractions, /_mode\s*!==?\s*["']appearance["']|_mode
   "Canvas interaction guards must use the normalized edit/play modes, not the retired appearance mode");
 assert.match(canvasInteractions, /beginGroupMove\(group,\s*p,\s*event\)/,
   "pointer interaction on a group surface must start the group-move gesture");
-assert.match(canvasInteractions, /isOwnedFloatingPanelTarget\(event\.target, sheet\.id\)[\s\S]*?insidePanel \|\| insideOwnedFloatingPanel/,
+assert.match(canvasInteractions, /isOwnedSheetInteractionTarget\(event\.target, sheet\.id\)[\s\S]*?insidePanel \|\| insideOwnedFloatingPanel/,
+assert.match(canvasInteractions, /ownerId: sheet\.id/,
+  "the Canvas context menu must carry the owning sheet identity so grouping actions do not clear selection");
+assert.match(contextMenu, /ownerId = null[\s\S]*?menu\.dataset\.nexusSheetInteractionOwner = String\(ownerId\)/,
+  "the shared context menu must expose its optional owning sheet identity");
   "pointerdown inside this sheet's portaled ApplicationV2 panel must preserve Canvas selection until the panel action runs");
 assert.match(canvasInteractions, /renderCanvasGroups\(sheet,\s*root\)/,
   "edit mode must use the canonical group renderer instead of maintaining a second renderer");
