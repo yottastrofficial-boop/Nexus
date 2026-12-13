@@ -45,6 +45,10 @@ const workspaceCoordinator = readFileSync(new URL("../scripts/core/workspace-win
 const nexus = readFileSync(new URL("../scripts/nexus-v1.0.0.js", import.meta.url), "utf8");
 const panelWindow = readFileSync(new URL("../scripts/sheets/panel-window.js", import.meta.url), "utf8");
 
+assert.match(sheet, /groupCanvasNodes\(groups, components, layout, nodeRefs, groupDefinition\)/,
+  "group creation must use the atomic structural transaction and preserve mixed sibling order");
+assert.match(sheet, /if \(nodeRefs\.length < 2\)/,
+  "group creation must count selected groups as well as selected components");
 assert.match(sheet, /async _createEmptyGroup\(\)/,
   "the hierarchy must support creating empty organizational groups");
 assert.match(sheet, /childOrder: \[\]/,
