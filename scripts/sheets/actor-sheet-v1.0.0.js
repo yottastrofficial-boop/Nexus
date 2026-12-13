@@ -2581,22 +2581,24 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (!layout) return;
     layout.groups ??= [];
     const hierarchy = buildGroupHierarchy(layout.groups, layout.components ?? []);
-    const selectedGroups = layout.groups.filter(group => {
-      const descendants = hierarchy.descendants.get(String(group.id)) ?? [];
-      return descendants.length > 0 && descendants.every(id => selectedIds.has(id));
-    }).filter(group => {
-      let parentId = hierarchy.parentById.get(String(group.id)) ?? "";
-      while (parentId) {
-        const parent = hierarchy.groupById.get(parentId);
-        const parentIds = hierarchy.descendants.get(parentId) ?? [];
-        if (parent && parentIds.length && parentIds.every(id => selectedIds.has(id))) return false;
-        parentId = hierarchy.parentById.get(parentId) ?? "";
-      }
-      return true;
-    });
+    // A complete set of selected component IDs does not mean the user selected
+    // the containing group. Only explicit group selection (surface/tree action)
+    // may promote an existing group into the new structural parent.
+    const requestedGroupIds = new Set([
+      ...(this._selectedGroupIds ?? []),
+      ...(this._selectedGroupId ? [this._selectedGroupId] : [])
+    ].map(String));
+    const selectedGroups = [...requestedGroupIds]
+      .map(id => hierarchy.groupById.get(id))
+      .filter(Boolean);
     const selectedGroupIds = new Set(selectedGroups.map(group => String(group.id)));
-    const coveredComponents = new Set(selectedGroups.flatMap(group => hierarchy.descendants.get(String(group.id)) ?? []));
-    const directIds = [...selectedIds].filter(id => !coveredComponents.has(String(id)) && layout.components.some(component => component.id === id));
+    const coveredComponents = new Set(selectedGroups.flatMap(group =>
+      hierarchy.descendants.get(String(group.id)) ?? []
+    ));
+    const directIds = [...selectedIds].filter(id =>
+      !coveredComponents.has(String(id)) &&
+      layout.components.some(component => String(component.id) === String(id))
+    );
     const childCount = selectedGroups.length + directIds.length;
     if (childCount < 2) {
       ui.notifications?.warn?.("Selecione pelo menos dois elementos ou grupos completos para criar um grupo.");
