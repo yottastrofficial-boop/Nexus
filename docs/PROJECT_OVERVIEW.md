@@ -1,3 +1,7 @@
+## Build 1.0.0.236 — agrupamento e destaque de seleção do Canvas
+
+A versão 1.0.0.236 integra a PR #266: a criação de grupos não infere a seleção de um grupo proprietário apenas porque todos os seus componentes foram selecionados; somente grupos explicitamente selecionados são promovidos como filhos estruturais. A borda dos componentes selecionados recebe destaque visível, inclusive dentro de grupos. CI, testes automatizados, construção do pacote, release, asset `nexus.zip` e sincronização do manifesto foram confirmados. A homologação funcional e visual no Foundry VTT 14.360 ainda precisa ser executada manualmente.
+
 ## Build candidata 1.0.0.236 — agrupamento e destaque de seleção do Canvas
 
 A main integra a PR #266: a criação de grupos não deve inferir a seleção de um grupo proprietário apenas porque todos os seus componentes foram selecionados; somente grupos explicitamente selecionados são promovidos como filhos estruturais. A borda dos componentes selecionados recebe destaque visível, inclusive dentro de grupos. A CI da PR passou. Esta build aguarda homologação funcional e visual no Foundry VTT 14.360; a integração e a CI não equivalem à aprovação em cliente real.
