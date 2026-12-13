@@ -139,11 +139,11 @@ assert.doesNotMatch(canvasInteractions, /_mode\s*!==?\s*["']appearance["']|_mode
 assert.match(canvasInteractions, /beginGroupMove\(group,\s*p,\s*event\)/,
   "pointer interaction on a group surface must start the group-move gesture");
 assert.match(canvasInteractions, /isOwnedSheetInteractionTarget\(event\.target, sheet\.id\)[\s\S]*?insidePanel \|\| insideOwnedFloatingPanel/,
+  "pointerdown inside this sheet's portaled ApplicationV2 panel must preserve Canvas selection until the panel action runs");
 assert.match(canvasInteractions, /ownerId: sheet\.id/,
   "the Canvas context menu must carry the owning sheet identity so grouping actions do not clear selection");
 assert.match(contextMenu, /ownerId = null[\s\S]*?menu\.dataset\.nexusSheetInteractionOwner = String\(ownerId\)/,
   "the shared context menu must expose its optional owning sheet identity");
-  "pointerdown inside this sheet's portaled ApplicationV2 panel must preserve Canvas selection until the panel action runs");
 assert.match(canvasInteractions, /renderCanvasGroups\(sheet,\s*root\)/,
   "edit mode must use the canonical group renderer instead of maintaining a second renderer");
 assert.match(groupRenderer, /sheet\._mode\s*!==\s*["']edit["']/,
