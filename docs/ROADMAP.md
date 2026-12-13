@@ -1,3 +1,10 @@
+## Em andamento — homologação manual da versão estável 1.0.0.236
+
+- A versão 1.0.0.236 corrige a criação de grupos a partir de componentes selecionados, inclusive quando todos pertencem a um grupo existente, e restaura o destaque visível da borda dos componentes selecionados.
+- A CI, os testes automatizados, a construção do pacote, a release v1.0.0.236, o asset `nexus.zip` e a sincronização do manifesto foram confirmados pelo workflow oficial.
+- A validação funcional e visual no Foundry VTT 14.360 continua pendente. O próximo gate é testar agrupamento aninhado, destaque de seleção, movimentação, desagrupamento, persistência e Undo/Redo.
+- O manifesto estável aponta para 1.0.0.236. A compatibilidade verificada permanece Foundry VTT 14.360.
+
 ## Em andamento — homologação da versão candidata 1.0.0.236
 
 - A 1.0.0.236 integra a correção de criação de grupos a partir de componentes selecionados, inclusive membros de um grupo existente, e restaura o destaque visível da borda dos componentes selecionados.
