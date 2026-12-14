@@ -34,17 +34,22 @@ export function* iterateCanvasContactPairs(rectangles = [], tolerance = DEFAULT_
   }
 }
 
+const readFinite = value => {
+  const parsed = Number.parseFloat(value);
+  return Number.isFinite(parsed) ? parsed : null;
+};
+
 const getRect = node => {
-  const rect = node.getBoundingClientRect();
-  const left = Number(rect.left) || 0;
-  const top = Number(rect.top) || 0;
-  const width = Math.max(0, Number(rect.width) || 0);
-  const height = Math.max(0, Number(rect.height) || 0);
+  const rect = node.getBoundingClientRect?.() ?? {};
+  const left = readFinite(rect.left) ?? readFinite(node.style?.left) ?? 0;
+  const top = readFinite(rect.top) ?? readFinite(node.style?.top) ?? 0;
+  const width = Math.max(0, readFinite(rect.width) ?? readFinite(node.style?.width) ?? readFinite(node.offsetWidth) ?? 0);
+  const height = Math.max(0, readFinite(rect.height) ?? readFinite(node.style?.height) ?? readFinite(node.offsetHeight) ?? 0);
   return {
     left,
     top,
-    right: Number.isFinite(Number(rect.right)) ? Number(rect.right) : left + width,
-    bottom: Number.isFinite(Number(rect.bottom)) ? Number(rect.bottom) : top + height,
+    right: readFinite(rect.right) ?? left + width,
+    bottom: readFinite(rect.bottom) ?? top + height,
     width,
     height
   };
