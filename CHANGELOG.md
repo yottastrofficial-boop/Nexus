@@ -8,7 +8,7 @@
 - Preserva chaves, painéis, serviços, seleção, dados persistidos e fluxos de edição existentes.
 - Acrescenta contrato automatizado para a estrutura dos controles laterais.
 
-> CI, validação do pacote, construção do ZIP, publicação da release e sincronização do manifesto são gates do workflow oficial. A homologação visual e funcional manual no Foundry VTT 14.360 permanece necessária; esta publicação não declara os controles homologados no cliente.
+ > CI, validação do pacote, construção do ZIP, publicação da release `v1.0.0.247`, confirmação do asset `nexus.zip` e sincronização do manifesto estável foram concluídas pelo workflow oficial. A homologação visual e funcional manual no Foundry VTT 14.360 permanece necessária; esta publicação não declara os controles homologados no cliente.
 
 ## 1.0.0.246 — integridade de grupos, duplicação e gestos do Canvas
 
