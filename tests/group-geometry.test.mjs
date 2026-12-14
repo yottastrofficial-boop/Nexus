@@ -79,12 +79,15 @@ const cachedFrames = computeGroupFrames(
 assert.deepEqual(cachedFrames.frames.get("cached-parent"), { x: 10, y: 20, w: 30, h: 40 },
   "gesture-time frame calculation must accept the already-built hierarchy");
 const cachedTranslation = translateGroupContents(
-  [{ id: "cached-fixed", geometryMode: "fixed", frame: { x: 5, y: 6, w: 100, h: 80 }, componentIds: [] }],
-  [],
-  "cached-fixed",
+  [
+    { id: "parent", componentIds: ["visible"] },
+    { id: "fixed-child", parentGroupId: "parent", geometryMode: "fixed", frame: { x: 80, y: 90, w: 200, h: 100 }, componentIds: [] }
+  ],
+  components,
+  "parent",
   3,
   4,
-  cachedFrames.hierarchy
+  nested.hierarchy
 );
 assert.equal(cachedTranslation.ok, true,
   "group movement may reuse the cached structural hierarchy without rebuilding it");
