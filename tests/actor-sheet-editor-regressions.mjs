@@ -182,3 +182,11 @@ assert.match(template, /nexus-layer-order-controls/,
   "the layer panel must expose grouped, icon-led ordering controls");
 assert.match(template, /fa-eye-slash/);
 assert.match(template, /fa-lock-open/);
+
+ 
+assert.match(sheet, /hasCustomBorder/,
+  "grouped component rendering must distinguish explicit border customization from transparent defaults");
+assert.match(template, /component\.hasCustomBorder/,
+  "the component template must only apply a custom border variable when one is explicitly visible");
+assert.match(canvasStyles, /nexus-component\.is-group-member:not\(\.has-custom-border\):not\(\.is-selected\)/,
+  "group members must retain a visible group-colored border when no custom border is set");
