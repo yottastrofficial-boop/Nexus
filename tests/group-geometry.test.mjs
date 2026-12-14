@@ -49,3 +49,24 @@ assert.equal(resized.groups[0].geometryMode, "fixed");
 assert.deepEqual(resized.groups[0].frame, { x: 1, y: 2, w: 300, h: 200 });
 
 console.log("NEXUS group geometry: testes aprovados.");
+
+const translated = translateGroupContents(
+  [
+    { id: "outer", geometryMode: "fixed", frame: { x: 10, y: 20, w: 400, h: 300 }, componentIds: [], layoutOrigin: { x: 12, y: 24 } },
+    { id: "inner", parentGroupId: "outer", geometryMode: "fixed", x: 80, y: 90, w: 120, h: 100, componentIds: [] }
+  ],
+  [],
+  "outer",
+  15,
+  -5
+);
+assert.equal(translated.ok, true);
+assert.deepEqual(translated.groups[0].frame, { x: 25, y: 15, w: 400, h: 300 },
+  "moving a group must translate its explicit fixed frame");
+assert.deepEqual(translated.groups[0].layoutOrigin, { x: 27, y: 19 },
+  "moving a group must keep automatic layout origin aligned");
+assert.deepEqual(
+  { x: translated.groups[1].x, y: translated.groups[1].y, w: translated.groups[1].w, h: translated.groups[1].h },
+  { x: 95, y: 85, w: 120, h: 100 },
+  "moving a parent must translate nested fixed groups that use legacy frame fields"
+);
