@@ -1,3 +1,7 @@
+## Build 1.0.0.249 — cantos conectados e seleção sem contorno externo
+
+A build 1.0.0.249 reforça o cálculo e a aplicação visual dos cantos retos em contatos de borda, junções em T e encontros canto-a-canto. A camada final de CSS assegura que os cantos detectados não voltem a ser arredondados por regras legadas. O highlight de seleção substitui somente a cor da borda normal, sem outline deslocado, halo, sombra externa ou alteração de espessura. Foram adicionados testes automatizados de geometria e do contrato visual. Não há alteração em dados persistidos ou estrutura dos grupos. A homologação manual no Foundry VTT 14.360 permanece necessária.
+
 ## Build 1.0.0.248 — grupos sem resize e menus padronizados
 
 A build 1.0.0.248 remove as alças e os caminhos de redimensionamento de grupos por mouse e teclado. Grupos continuam selecionáveis e movimentáveis; o redimensionamento dos componentes permanece intacto. A barra lateral deixa de usar agrupadores e divisórias decorativas, e os menus contextuais adotam uma apresentação unificada. A geometria, a hierarquia e os dados persistidos dos grupos são preservados. A publicação depende da CI e da confirmação do pacote; a homologação manual no Foundry VTT 14.360 permanece pendente.
