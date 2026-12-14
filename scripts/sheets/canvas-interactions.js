@@ -748,9 +748,19 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           id: String(element.dataset.id), ...rectOf(element), hidden: !!element.hidden
         }));
         const currentFrame = computeGroupFrames(sheet._activeGroups ?? [], geometryComponents).frames.get(String(group?.id ?? ""));
-        if (group && currentFrame && !group.locked && !group.hidden) {
+        let ancestorId = group ? (sheet._groupHierarchy?.parentById?.get(String(group.id)) ?? "") : "";
+        const visited = new Set();
+        let blockedByAncestor = false;
+        while (ancestorId && !visited.has(ancestorId)) {
+          visited.add(ancestorId);
+          const ancestor = groupsById.get(ancestorId);
+          if (ancestor?.locked || ancestor?.hidden) blockedByAncestor = true;
+          ancestorId = sheet._groupHierarchy?.parentById?.get(ancestorId) ?? "";
+        }
+        if (group && currentFrame && !group.locked && !group.hidden && !blockedByAncestor) {
+          event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.();
           const layout = layoutData();
-          const gridStep = Math.max(1, Number(layout.grid) || Number(layout.gridSize) || 1);
+          const gridStep = Math.max(1, Number(layout.grid) || 1);
           const step = event.shiftKey ? gridStep * 5 : (layout.snap ? gridStep : 1);
           const box = { ...currentFrame };
           if (event.key === "ArrowLeft" && direction.includes("w")) { box.x -= step; box.w += step; }
@@ -770,7 +780,6 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
           if (changed) {
             const resized = resizeGroupFrame(sheet._activeGroups ?? [], group.id, box);
             if (resized.ok) {
-              event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.();
               sheet._captureHistory();
               const updated = resized.groups.find(item => String(item.id) === String(group.id));
               if (updated) Object.assign(group, updated);
@@ -781,9 +790,9 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
                 handles.find(handle => String(handle.dataset.groupId) === String(group.id)
                   && handle.dataset.direction === direction)?.focus?.();
               }));
-              return;
             }
           }
+          return;
         }
       }
       const editorPanelsOpen = !!sheet.element?.querySelector('[data-tool-panel="component"].active, [data-tool-panel="behavior"].active');
