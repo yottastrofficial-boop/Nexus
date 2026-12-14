@@ -334,3 +334,34 @@ assert.equal(mixedParentLayer.reason, "mixed-parent-selection",
   "a layer action must not compare siblings from different hierarchy contexts");
 
 console.log("NEXUS hierarchical layer ordering: regressions passed.");
+
+
+// Legacy layouts without explicit mixed order retain their old numeric stack.
+const legacyOrderStructure = buildCanvasStructure(
+  [
+    { id: "legacy-root", componentIds: ["legacy-late"], z: undefined },
+    { id: "legacy-child", parentGroupId: "legacy-root", componentIds: ["legacy-early"] }
+  ],
+  [
+    { id: "legacy-early", z: 1, stackOrder: 0 },
+    { id: "legacy-loose", z: 2, stackOrder: 1 },
+    { id: "legacy-late", z: 4, stackOrder: 3 }
+  ],
+  {}
+);
+assert.deepEqual(
+  legacyOrderStructure.roots,
+  [
+    { type: "group", id: "legacy-root" },
+    { type: "component", id: "legacy-loose" }
+  ],
+  "a legacy group must be positioned using its earliest descendant rather than forced after or before all loose components"
+);
+assert.deepEqual(
+  legacyOrderStructure.children.get("legacy-root"),
+  [
+    { type: "group", id: "legacy-child" },
+    { type: "component", id: "legacy-late" }
+  ],
+  "legacy child groups and direct components must follow their prior numeric stack order"
+);
