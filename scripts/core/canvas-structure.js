@@ -765,3 +765,40 @@ export function serializeCanvasStructureOrder(structure) {
     ]))
   };
 }
+
+
+/**
+ * Removes components and every persisted structural reference to them.
+ * The source layout is never mutated.
+ */
+export function removeCanvasComponentsFromLayout(layout = {}, componentIds = []) {
+  const removed = new Set(Array.from(componentIds ?? []).map(asId).filter(Boolean));
+  if (!removed.size) return layout && typeof layout === "object" ? layout : {};
+  const filterOrder = order => Array.isArray(order)
+    ? order.filter(ref => !(ref?.type === "component" && removed.has(asId(ref.id))))
+    : order;
+  const groups = (Array.isArray(layout.groups) ? layout.groups : []).map(group => {
+    const next = {
+      ...group,
+      componentIds: (Array.isArray(group?.componentIds) ? group.componentIds : [])
+        .filter(id => !removed.has(asId(id)))
+    };
+    if (Array.isArray(group?.childOrder)) next.childOrder = filterOrder(group.childOrder);
+    return next;
+  });
+  const next = {
+    ...layout,
+    components: (Array.isArray(layout.components) ? layout.components : [])
+      .filter(component => !removed.has(asId(component?.id))),
+    groups,
+    links: (Array.isArray(layout.links) ? layout.links : [])
+      .map(link => ({
+        ...link,
+        members: (Array.isArray(link?.members) ? link.members : [])
+          .filter(id => !removed.has(asId(id)))
+      }))
+      .filter(link => link.members.length >= 2)
+  };
+  if (Array.isArray(layout.rootOrder)) next.rootOrder = filterOrder(layout.rootOrder);
+  return next;
+}

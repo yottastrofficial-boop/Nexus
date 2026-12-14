@@ -20,6 +20,7 @@ import { normalizeNexusPropertyPath, normalizeNexusFormulaIdentifier } from "../
 import { NEXUS_LIBRARY_CATALOG } from "../assets/library/catalog.js";
 import { createNexusGroupShareCode, parseNexusGroupShareCode, createNexusLayoutShareCode, parseNexusLayoutShareCode, createNexusSharePackage, parseNexusSharePackage, createNexusLibraryBackup, parseNexusLibraryBackup } from "../scripts/core/library-sharing.js";
 import { buildGroupHierarchy, getGroupTreeSnapshot, validateGroupParent, validateGroupHierarchy, reparentGroup, reorderGroup, moveComponentToGroup, expandComponentSelectionToGroupSubtrees } from "../scripts/core/group-hierarchy.js";
+import { removeCanvasComponentsFromLayout } from "../scripts/core/canvas-structure.js";
 import { createListenerScope } from "../scripts/core/listener-scope.js";
 import { serializeActorPropertyWrite } from "../scripts/core/actor-property-writes.js";
 import { activateActorSheetSkillListeners } from "../scripts/sheets/actor-sheet-skill-listeners.js";
@@ -1281,6 +1282,7 @@ assert.match(historyMethod, /layoutPendingSnapshots/,
   "O histórico deve considerar gravações de layout já enfileiradas");
 assert.ok(historyMethod.indexOf("await this._writeLayouts") < historyMethod.indexOf("stack.pop()"),
   "Undo/redo só deve consumir a entrada depois que a restauração persistir");
+assert.match(sheetCode, /removeCanvasComponentsFromLayout\(layout, valid\)/, "Excluir cartões deve limpar todas as referências estruturais persistidas");
 assert.match(sheetCode, /layoutPendingSnapshots\.set\(queueKey, pendingSnapshot\)/,
   "A fila de persistência deve publicar o snapshot lógico pendente");
 assert.match(sheetCode, /pendingSnapshot\.layouts = clone\(normalized\)/,
@@ -2736,3 +2738,46 @@ assert.match(css,/\.application\.nexus-window \{ min-width: 800px !important; \}
 assert.doesNotMatch(css,/\.application\.nexus-window \{ min-width: 800px !important; min-height: 800px !important; \}/,"A janela não deve impor altura mínima fixa ao estado minimizado");
 assert.match(css,/nexus-library-detail-tabs/,"O Inspector deve possuir navegação lateral compacta");
 assert.match(css,/nexus-library-generic-items\[data-view-mode="list"\]/,"A lista deve possuir apresentação própria");
+
+
+{
+  const source = {
+    components: [{ id: "keep" }, { id: "keep-b" }, { id: "remove-a" }, { id: "remove-b" }],
+    groups: [{
+      id: "root",
+      componentIds: ["keep", "keep-b", "remove-a"],
+      childOrder: [
+        { type: "component", id: "keep" },
+        { type: "component", id: "keep-b" },
+        { type: "group", id: "nested" },
+        { type: "component", id: "remove-a" }
+      ]
+    }, {
+      id: "nested",
+      parentGroupId: "root",
+      componentIds: ["remove-b"],
+      childOrder: [{ type: "component", id: "remove-b" }]
+    }],
+    rootOrder: [
+      { type: "group", id: "root" },
+      { type: "component", id: "remove-b" }
+    ],
+    links: [
+      { id: "link-valid", members: ["keep", "keep-b", "remove-a"] },
+      { id: "link-invalid", members: ["remove-a", "remove-b"] }
+    ]
+  };
+  const cleaned = removeCanvasComponentsFromLayout(source, ["remove-a", "remove-b"]);
+  assert.deepEqual(cleaned.components, [{ id: "keep" }, { id: "keep-b" }]);
+  assert.deepEqual(cleaned.groups[0].componentIds, ["keep", "keep-b"]);
+  assert.deepEqual(cleaned.groups[0].childOrder, [
+    { type: "component", id: "keep" },
+    { type: "component", id: "keep-b" },
+    { type: "group", id: "nested" }
+  ]);
+  assert.deepEqual(cleaned.groups[1].componentIds, []);
+  assert.deepEqual(cleaned.groups[1].childOrder, []);
+  assert.deepEqual(cleaned.rootOrder, [{ type: "group", id: "root" }]);
+  assert.deepEqual(cleaned.links, [{ id: "link-valid", members: ["keep", "keep-b"] }]);
+  assert.equal(source.components.length, 4, "A limpeza estrutural não deve mutar o layout original");
+}
