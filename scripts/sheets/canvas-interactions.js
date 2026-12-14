@@ -692,7 +692,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();return;
       }
       if(mod&&event.key.toLowerCase()==="v"){
-        if(!sheet._clipboard?.components?.length && !Array.isArray(sheet._clipboard))return;
+        if(!Array.isArray(sheet._clipboard) && !sheet._clipboard?.components?.length && !sheet._clipboard?.groups?.length)return;
         event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();
         await pasteClipboardComponents();restoreCanvasKeyboardFocus();return;
       }
