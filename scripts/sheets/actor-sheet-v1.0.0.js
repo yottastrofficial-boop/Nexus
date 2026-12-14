@@ -3636,35 +3636,59 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   async _saveCanvas(html, touchedIds = []) {
-    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active]; if (!layout) return;
+    const layouts = await this._readLayouts();
+    const active = this._activeLayoutId();
+    const layout = layouts[active];
+    if (!layout) return;
+
     const componentsById = new Map();
-    for (const component of layout.components) {
-      if (!componentsById.has(component.id)) componentsById.set(component.id, component);
+    for (const component of layout.components ?? []) {
+      if (!componentsById.has(String(component.id))) componentsById.set(String(component.id), component);
     }
     html.find(".nexus-component").each((_, el) => {
-      const c = componentsById.get(el.dataset.id); if (!c) return;
-      c.x = Math.round(parseFloat(el.style.left) || 0); c.y = Math.round(parseFloat(el.style.top) || 0);
-      c.w = Math.max(20, Math.round(parseFloat(el.style.width) || c.w)); c.h = Math.max(20, Math.round(parseFloat(el.style.height) || c.h));
+      const component = componentsById.get(String(el.dataset.id));
+      if (!component) return;
+      component.x = Math.round(parseFloat(el.style.left) || 0);
+      component.y = Math.round(parseFloat(el.style.top) || 0);
+      component.w = Math.max(20, Math.round(parseFloat(el.style.width) || component.w));
+      component.h = Math.max(20, Math.round(parseFloat(el.style.height) || component.h));
     });
 
     const sourceGroups = clone(this._currentLayout?.groups ?? layout.groups ?? []);
-    const validIds = new Set(componentsById.keys());
+    const validComponentIds = new Set(componentsById.keys());
     const validGroupIds = new Set(sourceGroups.map(group => String(group.id)));
     layout.groups = sourceGroups.map(group => ({
       ...group,
-      parentGroupId: group.parentGroupId && validGroupIds.has(String(group.parentGroupId)) ? String(group.parentGroupId) : "",
-      componentIds: [...new Set((group.componentIds ?? []).filter(id => validIds.has(id)))]
+      parentGroupId: group.parentGroupId && validGroupIds.has(String(group.parentGroupId))
+        ? String(group.parentGroupId)
+        : "",
+      componentIds: [...new Set((group.componentIds ?? []).filter(id => validComponentIds.has(String(id))))]
     }));
-    const hierarchy = buildGroupHierarchy(layout.groups, layout.components);
+
+    // Persist one explicit mixed order. The hierarchy is authoritative for
+    // both grouped and loose components; legacy z/stackOrder values are not
+    // rewritten during ordinary Canvas saves.
+    const structure = buildCanvasStructure(layout.groups, layout.components ?? [], layout);
+    layout.rootOrder = structure.roots.map(ref => ({ ...ref }));
     for (const group of layout.groups) {
-      const members = (hierarchy.descendants.get(String(group.id)) ?? []).map(id => componentsById.get(id)).filter(Boolean);
+      const children = structure.children.get(String(group.id)) ?? [];
+      group.childOrder = children.map(ref => ({ ...ref }));
+      group.componentIds = children
+        .filter(ref => ref.type === "component")
+        .map(ref => ref.id);
+    }
+
+    const hierarchy = buildGroupHierarchy(layout.groups, layout.components ?? []);
+    for (const group of layout.groups) {
+      const members = (hierarchy.descendants.get(String(group.id)) ?? [])
+        .map(id => componentsById.get(String(id)))
+        .filter(Boolean);
       if (!members.length) continue;
-      const minZ = Math.min(...members.map(component => Number(component.z) || 0));
       const minX = Math.min(...members.map(component => component.x));
       const minY = Math.min(...members.map(component => component.y));
       const maxX = Math.max(...members.map(component => component.x + component.w));
       const maxY = Math.max(...members.map(component => component.y + component.h));
-      Object.assign(group, { z:minZ, x:minX, y:minY, w:maxX-minX, h:maxY-minY });
+      Object.assign(group, { x: minX, y: minY, w: maxX - minX, h: maxY - minY });
       if (group.layoutMode && group.layoutMode !== "free") {
         group.layoutOrigin = {
           x: minX - (Number(group.padding) || 0),
@@ -3673,35 +3697,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
       }
     }
 
-    const touched = new Set((touchedIds ?? []).filter(Boolean));
-    if (touched.size) {
-      let nextOrder = -1;
-      for (const component of layout.components) nextOrder = Math.max(nextOrder, Number(component.stackOrder) || 0);
-      nextOrder++;
-      for (const component of layout.components) if (touched.has(component.id)) component.stackOrder = nextOrder++;
-    }
-    // Keep loose-component order and each group's direct-member order aligned
-    // with the exact visual stack used by renderZ (z first, stackOrder second).
-    const visualOrder = [...layout.components].sort((a, b) =>
-      (Number(a.z) || 0) - (Number(b.z) || 0)
-      || (Number(a.stackOrder) || 0) - (Number(b.stackOrder) || 0)
-    );
-    // Keep the tie-breaker bounded; repeated moves must not eventually cross
-    // the 100000-wide z bands used by renderZ.
-    visualOrder.forEach((component, index) => { component.stackOrder = index; });
-    layout.components = visualOrder;
-    const visualIndex = new Map(visualOrder.map((component, index) => [String(component.id), index]));
-    for (const group of layout.groups) {
-      group.componentIds = [...(group.componentIds ?? [])].sort((a, b) =>
-        (visualIndex.get(String(a)) ?? Number.MAX_SAFE_INTEGER)
-        - (visualIndex.get(String(b)) ?? Number.MAX_SAFE_INTEGER)
-      );
-    }
     this._currentLayout = layout;
     layouts[active] = layout;
     await this._writeLayouts(layouts, active);
   }
-
   _setSelection(html, ids) {
     const components = this._currentLayout?.components ?? [];
     const normalizedSelection = normalizeSheetSelection(ids, components);
