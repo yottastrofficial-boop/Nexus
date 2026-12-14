@@ -183,3 +183,8 @@ assert.deepEqual(
   [],
   "a locked group cannot initiate a movable structural subtree"
 );
+
+assert.ok(source.includes("getMovableGroupSubtreeIds(group.id, sheet._groupHierarchy, sheet._activeGroups ?? [])"),
+  "ancestor group movement must calculate which nested group frames are eligible to move");
+assert.ok(source.includes("filter(item => movableGroupIds.has(String(item.id)))"),
+  "locked and hidden nested group frames must be excluded from the translated group snapshot");
