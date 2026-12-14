@@ -864,8 +864,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       else sheet._setSelection(html,[row.dataset.layerSelect]);
       sheet._openFloatingPanel?.("component");
     });
-    // A árvore usa seleção e comandos explícitos; não habilitar HTML drag-and-drop.
-    html.find("[data-layer-select], [data-layer-group]").removeAttr("draggable");
+    // Keep native drag-and-drop enabled; explicit move/order controls remain available as a touch-friendly alternative.
     const persistInteractionEditor = async (control, command = null, options = {}) => {
       const editor = control.closest("[data-interaction-editor], [data-property-presentation-editor]");
       const componentId = String(control.dataset.componentId || editor?.dataset.componentId || sheet._componentEditorTargetId || "").trim();
