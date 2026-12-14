@@ -3,33 +3,49 @@ import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const sheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
-const windowClass = read("../scripts/sheets/panel-window.js");
+const panelWindow = read("../scripts/sheets/panel-window.js");
+const libraryApplication = read("../scripts/library/library-application.js");
 const styles = read("../styles/nexus-floating-panels.css");
+const system = JSON.parse(read("../system.json"));
 const manifest = JSON.parse(read("../manifest.json"));
 const template = read("../templates/actors/actor-sheet.hbs");
 
+assert.deepEqual(system.styles, manifest.styles,
+  "system.json and manifest.json must declare the same ordered style layers.");
+assert.equal(system.styles.at(-1), "styles/nexus-floating-panels.css",
+  "The specialized floating-window shell must load after the Design System.");
+
 assert.match(sheet, /const panelSizes = Object\.fromEntries\(panelKeys\.map\(key => \[key, \[400, 600\]\]\)\)/,
-  "Every floating tool destination must use the same 400 × 600 base dimensions.");
-assert.match(windowClass, /position: \{ width: 400, height: 600 \}/,
-  "ApplicationV2 panel defaults must use the shared 400 × 600 dimensions.");
-assert.match(styles, /box-sizing:\s*border-box/);
-assert.match(styles, /width:\s*400px/);
-assert.match(styles, /height:\s*600px/);
-assert.match(styles, /max-width:\s*calc\(100vw - 16px\)/);
-assert.match(styles, /max-height:\s*calc\(100vh - 16px\)/);
-assert.match(styles, /\.nexus-panel-window \.window-header/);
-assert.match(styles, /\.nexus-native-panel-content/);
-assert.match(styles, /\.nexus-inspector-tabs/);
-assert.match(styles, /\.nexus-data-mode/);
-assert.match(styles, /\.nexus-settings-rail/);
-assert.match(styles, /\.nexus-library-tabs/);
-assert.match(styles, /box-shadow:\s*inset 0 -2px var\(--nexus-highlight-color/,
-  "Selected tabs must use a restrained underline instead of bordered button cards.");
-assert.match(styles, /\.nexus-native-panel-content > h3/);
+  "All six native editor panels must use the same 400 × 600 base dimensions.");
+assert.match(panelWindow, /position: \{ width: 400, height: 600 \}/);
+assert.match(panelWindow, /resizable:\s*false/,
+  "The native editor windows must keep the shared dimensions.");
+assert.match(libraryApplication, /position: \{ width: 400, height: 600 \}/,
+  "The standalone Library must use the same 400 × 600 base dimensions.");
+assert.match(libraryApplication, /resizable:\s*false/);
+
+assert.match(styles, /\.nexus-panel-window[\s\S]*?box-sizing:\s*border-box/);
+assert.match(styles, /\.nexus-native-panel-content[\s\S]*?overflow-x:\s*hidden/);
+assert.match(styles, /\.nexus-native-panel-content[\s\S]*?overflow-y:\s*auto/);
+assert.match(styles, /\.nexus-tool-panel\[data-tool-panel="style"\] > h3:first-child/);
+assert.doesNotMatch(styles, /\.nexus-native-panel-content > h3\s*,/,
+  "Section headings must not be hidden by a generic direct-child selector.");
+assert.match(styles, /\.nexus-settings-rail:has\(> button:only-child\)/,
+  "A single non-switchable settings category must not reserve a tab row.");
+
+assert.match(styles, /\.nexus-library-application[\s\S]*?width:\s*400px\s*!important/);
+assert.match(styles, /\.nexus-library-application[\s\S]*?min-width:\s*0\s*!important/);
+assert.match(styles, /\.nexus-library-section-tabs[\s\S]*?flex-direction:\s*row/);
+assert.match(styles, /\.nexus-library-workspace[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\)\s*!important/);
+assert.match(styles, /\.nexus-library-details[\s\S]*?overflow:\s*auto/);
+assert.match(styles, /\.nexus-library-sidebar-resizer[\s\S]*?display:\s*none\s*!important/);
+
+assert.match(template, /data-tool-panel="style"/);
+assert.match(template, /<h3>Tipografia<\/h3>/,
+  "The typography section heading must remain present in the Appearance panel.");
+assert.match(template, /data-library-search/,
+  "The Library's actual resource search must remain available.");
 assert.doesNotMatch(template, /Adicionar elemento à ficha|Buscar componentes/i,
-  "The shared shell must not introduce prototype-only copy into the real menus.");
-assert.ok(manifest.styles.indexOf("styles/nexus-design-system.css") < manifest.styles.indexOf("styles/nexus-floating-panels.css"));
-assert.equal(manifest.styles.at(-1), "styles/nexus-floating-panels.css",
-  "Floating panel rules must be the final presentation layer.");
+  "Prototype-only component-picker copy must not be introduced into production menus.");
 
 console.log("NEXUS unified floating menu design contract: OK");
