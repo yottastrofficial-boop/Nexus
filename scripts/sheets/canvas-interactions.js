@@ -740,6 +740,52 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const focusedInCanvas = !!liveCanvas && (activeElement === liveCanvas || liveCanvas.contains(activeElement)
         || (sheet._nexusCanvasKeyboardFocus && (activeElement === document.body || activeElement === document.documentElement)));
       if (sheet._mode !== "edit") return;
+      const resizeHandle = event.target?.closest?.(".nexus-group-resize-handle");
+      if (resizeHandle && ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
+        const group = groupsById.get(String(resizeHandle.dataset.groupId ?? ""));
+        const direction = String(resizeHandle.dataset.direction ?? "");
+        const geometryComponents = elements().map(element => ({
+          id: String(element.dataset.id), ...rectOf(element), hidden: !!element.hidden
+        }));
+        const currentFrame = computeGroupFrames(sheet._activeGroups ?? [], geometryComponents).frames.get(String(group?.id ?? ""));
+        if (group && currentFrame && !group.locked && !group.hidden) {
+          const layout = layoutData();
+          const gridStep = Math.max(1, Number(layout.grid) || Number(layout.gridSize) || 1);
+          const step = event.shiftKey ? gridStep * 5 : (layout.snap ? gridStep : 1);
+          const box = { ...currentFrame };
+          if (event.key === "ArrowLeft" && direction.includes("w")) { box.x -= step; box.w += step; }
+          if (event.key === "ArrowRight" && direction.includes("w")) { box.x += step; box.w -= step; }
+          if (event.key === "ArrowRight" && direction.includes("e")) box.w += step;
+          if (event.key === "ArrowLeft" && direction.includes("e")) box.w -= step;
+          if (event.key === "ArrowUp" && direction.includes("n")) { box.y -= step; box.h += step; }
+          if (event.key === "ArrowDown" && direction.includes("n")) { box.y += step; box.h -= step; }
+          if (event.key === "ArrowDown" && direction.includes("s")) box.h += step;
+          if (event.key === "ArrowUp" && direction.includes("s")) box.h -= step;
+          box.w = Math.max(100, box.w); box.h = Math.max(70, box.h);
+          box.x = clamp(box.x, 0, Math.max(0, layout.width - 100));
+          box.y = clamp(box.y, 0, Math.max(0, layout.height - 70));
+          box.w = Math.min(box.w, layout.width - box.x);
+          box.h = Math.min(box.h, layout.height - box.y);
+          const changed = box.x !== currentFrame.x || box.y !== currentFrame.y || box.w !== currentFrame.w || box.h !== currentFrame.h;
+          if (changed) {
+            const resized = resizeGroupFrame(sheet._activeGroups ?? [], group.id, box);
+            if (resized.ok) {
+              event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.();
+              sheet._captureHistory();
+              const updated = resized.groups.find(item => String(item.id) === String(group.id));
+              if (updated) Object.assign(group, updated);
+              syncGroupBounds(false);
+              await saveAfterGesture([]);
+              requestAnimationFrame(() => requestAnimationFrame(() => {
+                const handles = Array.from(canvas.querySelectorAll(".nexus-group-resize-handle"));
+                handles.find(handle => String(handle.dataset.groupId) === String(group.id)
+                  && handle.dataset.direction === direction)?.focus?.();
+              }));
+              return;
+            }
+          }
+        }
+      }
       const editorPanelsOpen = !!sheet.element?.querySelector('[data-tool-panel="component"].active, [data-tool-panel="behavior"].active');
       const controlledTokens = globalThis.canvas?.tokens?.controlled ?? [];
       const hasDirectlyActiveToken = controlledTokens.length > 0;
