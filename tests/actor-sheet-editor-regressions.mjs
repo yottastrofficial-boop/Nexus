@@ -202,7 +202,11 @@ assert.match(canvasStyles, /nexus-component\.is-group-member:not\(\.has-custom-b
   "group members must retain a visible group-colored border when no custom border is set");
 
 const duplicateMethod = sheet.slice(sheet.indexOf("async _duplicateComponents"), sheet.indexOf("async _newLayout"));
-assert.ok(duplicateMethod.indexOf("if (!sources.length) return;") < duplicateMethod.indexOf("this._captureHistory()"),
-  "duplicating stale component IDs must not create a meaningless undo entry");
-assert.ok(duplicateMethod.includes("translateGroupFrame(clone(group), offset, offset)"),
+assert.ok(duplicateMethod.includes("createGroupClipboardPayload"),
+  "component duplication must use the hierarchy-aware clipboard snapshot");
+assert.ok(duplicateMethod.includes("remapGroupClipboardPayload"),
+  "duplicated groups must receive remapped IDs and internal references");
+assert.ok(duplicateMethod.indexOf("if (!payload.components.length && !payload.groups.length) return;") < duplicateMethod.indexOf("this._captureHistory()"),
+  "invalid duplication requests must not create a meaningless undo entry");
+assert.ok(duplicateMethod.includes("translateGroupFrame(group, offset, offset)"),
   "duplicated fixed group frames must move with their copied cards");
