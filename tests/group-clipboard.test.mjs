@@ -83,3 +83,16 @@ assert.deepEqual(sourceGroup.metadata.tags, ["original"],
   "clipboard construction must deep-clone nested group metadata");
 assert.deepEqual(sourceComponent.data.values, [1, 2],
   "clipboard construction must deep-clone nested component data");
+
+const nestedOnlyParent = [
+  { id: "parent-only", componentIds: [], parentGroupId: "" },
+  { id: "selected-child", componentIds: ["only-card"], parentGroupId: "parent-only" }
+];
+const nestedOnlyCopy = createGroupClipboardPayload({
+  groups: nestedOnlyParent,
+  components: [{ id: "only-card", x: 10 }],
+  selectedComponentIds: ["only-card"],
+  selectedGroupIds: ["selected-child"]
+});
+assert.deepEqual(nestedOnlyCopy.groups.map(group => group.id), ["selected-child"],
+  "an explicitly selected nested group must not pull in an otherwise empty ancestor just because all descendant cards are selected");
