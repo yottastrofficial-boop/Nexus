@@ -1,6 +1,6 @@
-## Build 1.0.0.246 — integridade estrutural e gestos do Canvas (em preparação)
+## Build 1.0.0.246 — integridade estrutural e gestos do Canvas (publicada)
 
-A build em preparação consolida a duplicação de hierarquias completas, a preservação de grupos vazios e o remapeamento de referências, além de corrigir a restauração da seleção estrutural no histórico. Os gestos do Canvas passam a pertencer ao ponteiro que os iniciou; o cancelamento restaura tanto a geometria dos cartões quanto os registros de grupos e quadros fixos alterados em memória, sem salvar estados parciais. A versão estável do manifesto permanece em 1.0.0.245 até a publicação oficial do pacote. A homologação manual no Foundry VTT 14.360 continua pendente.
+A build 1.0.0.246 consolida a duplicação de hierarquias completas, a preservação de grupos vazios e o remapeamento de referências, além de corrigir a restauração da seleção estrutural no histórico. Os gestos do Canvas passam a pertencer ao ponteiro que os iniciou; o cancelamento restaura tanto a geometria dos cartões quanto os registros de grupos e quadros fixos alterados em memória, sem salvar estados parciais. A CI, a construção do pacote, a release `v1.0.0.246`, a confirmação do asset `nexus.zip` e a sincronização do manifesto estável foram concluídas pelo workflow oficial. A homologação manual no Foundry VTT 14.360 continua pendente.
 
 ## Build 1.0.0.245 — hierarquia visual e painel de camadas do Canvas
 
