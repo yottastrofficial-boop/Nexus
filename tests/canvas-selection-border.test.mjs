@@ -16,8 +16,8 @@ assert.match(finalRules, /box-shadow:\s*none\s*!important/);
 
 const designSystemCss = readFileSync(new URL("../styles/nexus-design-system.css", import.meta.url), "utf8");
 const primarySelection = designSystemCss.slice(
-  designSystemCss.indexOf("/* Selection reuses the existing edge"),
-  designSystemCss.indexOf("/* NEXUS 1.0.0.184")
+  designSystemCss.indexOf("/* Component selection changes only the existing border color."),
+  designSystemCss.indexOf("/* Group selection keeps its configured frame color")
 );
 assert.match(primarySelection, /border-color:\s*var\(--nexus-highlight-color/);
 assert.match(primarySelection, /outline:\s*none\s*!important/);
