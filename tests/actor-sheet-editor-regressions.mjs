@@ -200,3 +200,9 @@ assert.match(template, /component\.hasCustomBorder/,
   "the component template must only apply a custom border variable when one is explicitly visible");
 assert.match(canvasStyles, /nexus-component\.is-group-member:not\(\.has-custom-border\):not\(\.is-selected\)/,
   "group members must retain a visible group-colored border when no custom border is set");
+
+const duplicateMethod = sheet.slice(sheet.indexOf("async _duplicateComponents"), sheet.indexOf("async _newLayout"));
+assert.ok(duplicateMethod.indexOf("if (!sources.length) return;") < duplicateMethod.indexOf("this._captureHistory()"),
+  "duplicating stale component IDs must not create a meaningless undo entry");
+assert.ok(duplicateMethod.includes("translateGroupFrame(clone(group), offset, offset)"),
+  "duplicated fixed group frames must move with their copied cards");
