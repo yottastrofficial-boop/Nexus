@@ -10580,6 +10580,10 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   color:var(--nexus-panel-text,#e7edf5)!important;
   background:var(--nexus-panel-hover,#2a3d52)!important;
 }
+.nexus-layer-state:disabled {
+  opacity:.42!important;
+  cursor:not-allowed!important;
+}
 .nexus-layer-folder.is-hidden > .nexus-layer-entry .nexus-layer-row,
 .nexus-layer-folder.is-locked > .nexus-layer-entry .nexus-layer-row { opacity:.62; }
 .nexus-layer-folder.is-inherited-hidden > .nexus-layer-entry [data-layer-visibility],
