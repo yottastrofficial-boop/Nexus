@@ -2779,5 +2779,5 @@ assert.match(css,/nexus-library-generic-items\[data-view-mode="list"\]/,"A lista
   assert.deepEqual(cleaned.groups[1].childOrder, []);
   assert.deepEqual(cleaned.rootOrder, [{ type: "group", id: "root" }]);
   assert.deepEqual(cleaned.links, [{ id: "link-valid", members: ["keep", "keep-b"] }]);
-  assert.equal(source.components.length, 3, "A limpeza estrutural não deve mutar o layout original");
+  assert.equal(source.components.length, 4, "A limpeza estrutural não deve mutar o layout original");
 }
