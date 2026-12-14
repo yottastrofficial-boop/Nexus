@@ -365,7 +365,9 @@ export function moveCanvasNode(groups = [], components = [], layout = {}, nodeRe
  */
 export function groupCanvasNodes(groups = [], components = [], layout = {}, nodeRefs = [], groupDefinition = {}) {
   const structure = buildCanvasStructure(groups, components, layout);
-  if (structure.diagnostics.some(item => item.code === "duplicate-group-id" || item.code === "duplicate-component-id")) {
+  if (structure.diagnostics.some(item =>
+    ["duplicate-group-id", "duplicate-component-id", "duplicate-component-owner", "group-cycle"].includes(item.code)
+  )) {
     return { ok: false, reason: "ambiguous-identities", groups, layout };
   }
   const requested = [], seen = new Set();
@@ -443,7 +445,9 @@ export function groupCanvasNodes(groups = [], components = [], layout = {}, node
  */
 export function reorderCanvasNodes(groups = [], components = [], layout = {}, nodeRefs = [], direction = "forward") {
   const structure = buildCanvasStructure(groups, components, layout);
-  if (structure.diagnostics.some(item => item.code === "duplicate-group-id" || item.code === "duplicate-component-id")) {
+  if (structure.diagnostics.some(item =>
+    ["duplicate-group-id", "duplicate-component-id", "duplicate-component-owner", "group-cycle"].includes(item.code)
+  )) {
     return { ok: false, reason: "ambiguous-identities", groups, layout };
   }
   if (!["front", "forward", "backward", "back"].includes(direction)) {
@@ -551,7 +555,9 @@ export function reorderCanvasNodes(groups = [], components = [], layout = {}, no
 
 export function moveCanvasNodes(groups = [], components = [], layout = {}, nodeRefs = [], destinationGroupId = "", index = undefined) {
   const structure = buildCanvasStructure(groups, components, layout);
-  if (structure.diagnostics.some(item => item.code === "duplicate-group-id" || item.code === "duplicate-component-id")) {
+  if (structure.diagnostics.some(item =>
+    ["duplicate-group-id", "duplicate-component-id", "duplicate-component-owner", "group-cycle"].includes(item.code)
+  )) {
     return { ok: false, reason: "ambiguous-identities", groups, layout };
   }
   const requested = [], seen = new Set();
@@ -676,7 +682,9 @@ export function moveCanvasNodes(groups = [], components = [], layout = {}, nodeR
  */
 export function ungroupCanvasNodes(groups = [], components = [], layout = {}, groupIds = []) {
   const structure = buildCanvasStructure(groups, components, layout);
-  if (structure.diagnostics.some(item => item.code === "duplicate-group-id" || item.code === "duplicate-component-id")) {
+  if (structure.diagnostics.some(item =>
+    ["duplicate-group-id", "duplicate-component-id", "duplicate-component-owner", "group-cycle"].includes(item.code)
+  )) {
     return { ok: false, reason: "ambiguous-identities", groups, layout };
   }
   const removed = new Set((groupIds ?? []).map(asId).filter(id => id && structure.groupById.has(id)));
