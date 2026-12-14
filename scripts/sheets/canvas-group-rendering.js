@@ -74,6 +74,7 @@ export function renderCanvasGroups(sheet, root) {
     if (effectiveState.locked) surface.classList.add("is-locked");
     if (sheet._mode !== "edit") surface.classList.add("is-static");
     surface.dataset.groupId = String(group.id);
+    surface.dataset.parentGroupId = String(group.parentGroupId ?? "");
     surface.dataset.groupDepth = String(depthOf(group.id));
     if (depthOf(group.id) > 0) surface.classList.add("is-nested");
     surface.style.setProperty("--nexus-group-outline-offset", `${(maxDepth-depthOf(group.id))*2}px`);
