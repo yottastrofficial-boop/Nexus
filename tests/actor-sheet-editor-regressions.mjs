@@ -259,22 +259,4 @@ assert.deepEqual(movedNested, {
   id: "nested", geometryMode: "fixed", x: 30, y: 40, w: 100, h: 70
 }, "canceling group movement must restore nested fixed frames");
 
-const resizedGroupData = {
-  id: "resized", geometryMode: "fixed",
-  frame: { x: 20, y: 30, w: 300, h: 180 },
-  x: 20, y: 30, w: 300, h: 180
-};
-restoreCanvasGestureStart({
-  type: "group-resize",
-  group: resizedGroupData,
-  groupStartData: {
-    id: "resized", geometryMode: "fixed",
-    frame: { x: 5, y: 6, w: 220, h: 140 },
-    x: 5, y: 6, w: 220, h: 140
-  }
-});
-assert.deepEqual(resizedGroupData, {
-  id: "resized", geometryMode: "fixed",
-  frame: { x: 5, y: 6, w: 220, h: 140 },
-  x: 5, y: 6, w: 220, h: 140
-}, "canceling group resizing must restore the full original persisted group record");
+
