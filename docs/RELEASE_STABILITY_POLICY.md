@@ -1,3 +1,7 @@
+## Versão 1.0.0.247 — navegação lateral do Canvas
+
+A versão 1.0.0.247 reorganiza os sete destinos existentes da barra esquerda em três grupos semânticos, melhora estados ativos e acessibilidade dos botões e preserva a ficha como Canvas independente, sem menus gerais na superfície visual. A navegação de páginas/layouts permanece na lateral direita. Nenhum painel, chave, serviço ou dado persistido foi removido. A publicação estável e a sincronização do manifesto dependem da aprovação do workflow oficial e da confirmação do asset `nexus.zip`. A homologação manual no Foundry VTT 14.360 continua obrigatória.
+
 ## Versão estável publicada 1.0.0.246 — integridade estrutural e gestos do Canvas
 
 A versão 1.0.0.246 consolida a cópia/colagem/duplicação de hierarquias completas de grupos, a restauração da seleção estrutural no histórico e a propriedade/cancelamento seguro de gestos por ponteiro. O cancelamento restaura também os registros de grupos e quadros fixos modificados durante o gesto, sem persistir geometria parcial. A CI, a construção do pacote, a publicação da release `v1.0.0.246`, a confirmação do asset `nexus.zip` e a sincronização de `manifest.json` e `system.json` foram concluídas pelo workflow oficial. A homologação manual no Foundry VTT 14.360 continua obrigatória; a ficha não deve ser descrita como funcionalmente homologada antes desses testes.
