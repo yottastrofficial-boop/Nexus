@@ -1,3 +1,7 @@
+## Build 1.0.0.245 — hierarquia visual e painel de camadas do Canvas
+
+A build 1.0.0.245 estabelece `rootOrder` e `childOrder` como fonte da ordem visual do Canvas, preservando a leitura de layouts legados por `z` e `stackOrder`. A árvore de Organização permite reordenar componentes e grupos entre irmãos e mover subárvores por arrastar e soltar. Operações estruturais recusam identidades duplicadas, propriedade ambígua e ciclos. O painel distingue estados próprios de estados herdados e evita controles locais sem efeito; componentes agrupados herdam bordas do grupo quando não possuem personalização explícita. A validação automatizada e a construção do pacote são gates distintos da homologação manual, que continua pendente no Foundry VTT 14.360.
+
 ## Build 1.0.0.244 — agrupamento hierárquico e menu Adicionar
 
 A build 1.0.0.244 normaliza a seleção visual do Canvas em unidades estruturais. Quando todos os componentes descendentes de um grupo são selecionados, o grupo passa a ser reconhecido como unidade; quando dois grupos irmãos estão completamente selecionados, ambos podem ser reunidos sob um novo grupo-pai, preservando a hierarquia existente. Seleções parciais continuam movimentando somente os componentes escolhidos. O painel Organização também passa a oferecer **Adicionar card** e **Adicionar grupo**. A CI aprovou os testes automatizados e a construção do pacote; a homologação funcional e visual ainda depende de teste manual no Foundry VTT 14.360.

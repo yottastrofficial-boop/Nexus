@@ -1,3 +1,17 @@
+## 1.0.0.245 — hierarquia visual e painel de camadas do Canvas
+
+- Torna `rootOrder` e `childOrder` a fonte de verdade da ordem visual, mantendo `z` e `stackOrder` para compatibilidade com layouts antigos.
+- Reconstrói a ordem de layouts legados a partir dos valores numéricos existentes, preservando o padrão zero quando componentes não possuem `z` ou `stackOrder`.
+- Adiciona reordenação contextual entre irmãos e movimentação estrutural de grupos/componentes por arrastar e soltar.
+- Impede operações estruturais em layouts com identidades duplicadas, componentes atribuídos a mais de um grupo ou ciclos na hierarquia.
+- Persiste a ordem mista da raiz e dos filhos sem reconstruir a hierarquia a partir de uma pilha global.
+- Refina o painel Organização com controles de ordenação, ícones consistentes, estados herdados e atributos de acessibilidade.
+- Desabilita controles de visibilidade/bloqueio quando o estado é exclusivamente herdado de um grupo ancestral, evitando ações locais sem efeito.
+- Mantém bordas dos componentes agrupados herdadas do grupo, respeitando personalizações individuais explícitas.
+- Acrescenta regressões para ordem legada, reordenação hierárquica, movimentação entre grupos, ciclos, propriedade ambígua e estados herdados.
+
+> Validação automatizada e construção do pacote em CI. A homologação funcional e visual dentro do Foundry VTT 14.360 ainda depende de teste manual.
+
 ## 1.0.0.244 — agrupamento hierárquico e menu Adicionar do Canvas
 
 - Extrai a normalização da seleção estrutural para `normalizeGroupSelection()`, no módulo canônico de hierarquia.

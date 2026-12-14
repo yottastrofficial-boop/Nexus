@@ -98,10 +98,12 @@ assert.match(listeners, /sheet\._moveCanvasNode\?\.\(node, destination, index\)/
   "drop operations must use the canonical Canvas node movement transaction");
 assert.match(template, /draggable="true" data-layer-node-type="{{layer\.kind}}" data-layer-node-id="{{layer\.id}}"/,
   "layer rows must expose stable typed identities to drag and drop");
+assert.doesNotMatch(listeners, /removeAttr\("draggable"\)/,
+  "the listener setup must not silently disable the layer tree's drag-and-drop interaction");
 assert.match(sheet, /normalizeGroupSelection\(/,
   "the sheet must delegate visual-to-structural selection normalization to the canonical hierarchy helper");
-assert.match(template, /<summary>Adicionar<\/summary>[\s\S]*data-action="add-component" data-type="custom-card"[\s\S]*data-action="create-empty-group"/,
-  "the Add menu must expose both custom-card and group creation actions");
+assert.match(template, /<summary>[\s\S]*<span>Adicionar<\/span>[\s\S]*data-action="add-component" data-type="custom-card"[\s\S]*data-action="create-empty-group"/,
+  "the layer Add menu must expose both custom-card and group creation actions");
 assert.match(sheet, /getUniqueGroupDefinitions\(layout\.groups/,
   "the active layout normalizer must deduplicate group IDs before rendering and persistence");
 assert.match(sheet, /targetId:\s*normalizedSelection\.length\s*===\s*0\s*\?\s*this\._componentEditorTargetId\s*:\s*undefined/,
@@ -174,3 +176,27 @@ assert.match(sheet, /moveCanvasNodes\(/,
 assert.match(sheet, /ungroupCanvasNodes\(/,
   "ungrouping must preserve mixed child order through the structural transaction");
 console.log("Actor sheet editor regression checks passed.");
+
+ 
+assert.match(listeners, /setAttribute\("aria-expanded", String\(!collapsed\)\)/,
+  "collapsing a layer group must keep its expanded state accessible");
+assert.match(template, /nexus-layer-order-controls/,
+  "the layer panel must expose grouped, icon-led ordering controls");
+assert.match(template, /fa-eye-slash/);
+assert.match(template, /fa-lock-open/);
+
+ 
+assert.match(sheet, /hasCustomBorder/,
+  "grouped component rendering must distinguish explicit border customization from transparent defaults");
+assert.match(sheet, /inheritedHiddenOnly: !!state\.inheritedHidden && !state\.ownHidden/,
+  "a layer hidden only by an ancestor must be distinguished from its own hidden state");
+assert.match(sheet, /inheritedLockedOnly: !!state\.inheritedLocked && !state\.ownLocked/,
+  "a layer locked only by an ancestor must be distinguished from its own lock state");
+assert.match(template, /layer\.inheritedHiddenOnly\}\}disabled/,
+  "visibility controls inherited exclusively from an ancestor must be disabled");
+assert.match(template, /layer\.inheritedLockedOnly\}\}disabled/,
+  "lock controls inherited exclusively from an ancestor must be disabled");
+assert.match(template, /component\.hasCustomBorder/,
+  "the component template must only apply a custom border variable when one is explicitly visible");
+assert.match(canvasStyles, /nexus-component\.is-group-member:not\(\.has-custom-border\):not\(\.is-selected\)/,
+  "group members must retain a visible group-colored border when no custom border is set");

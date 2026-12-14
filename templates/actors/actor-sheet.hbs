@@ -318,22 +318,54 @@ remove legacy typography selects                  <label class="nexus-inspector-
               </section>
             {{/if}}
           </section>
-          <section class="nexus-tool-panel" data-tool-panel="layers" hidden>
-            <h3>Organização</h3>
+          <section class="nexus-tool-panel nexus-layer-panel" data-tool-panel="layers" hidden>
+            <header class="nexus-layer-panel-header">
+              <div>
+                <h3>Organização</h3>
+                <p>Grupos, componentes e ordem hierárquica do Canvas.</p>
+              </div>
+              <span class="nexus-layer-panel-mark" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span>
+            </header>
             <div class="nexus-layer-controls">
               <details class="nexus-layer-add-menu">
-                <summary>Adicionar</summary>
+                <summary><i class="fa-solid fa-plus" aria-hidden="true"></i><span>Adicionar</span><i class="fa-solid fa-chevron-down nexus-layer-add-caret" aria-hidden="true"></i></summary>
                 <div class="nexus-layer-add-options">
-                  <button type="button" data-action="add-component" data-type="custom-card">Adicionar card</button>
-                  <button type="button" data-action="create-empty-group" title="Cria um grupo vazio; se um grupo estiver selecionado, cria um subgrupo dentro dele.">Adicionar grupo</button>
+                  <button type="button" data-action="add-component" data-type="custom-card"><i class="fa-regular fa-square" aria-hidden="true"></i>Adicionar card</button>
+                  <button type="button" data-action="create-empty-group" title="Cria um grupo vazio; se um grupo estiver selecionado, cria um subgrupo dentro dele."><i class="fa-solid fa-folder-plus" aria-hidden="true"></i>Adicionar grupo</button>
                 </div>
               </details>
-              <button type="button" data-action="layer-front">Trazer para frente</button>
-              <button type="button" data-action="layer-forward">Avançar</button>
-              <button type="button" data-action="layer-backward">Recuar</button>
-              <button type="button" data-action="layer-back">Enviar para trás</button>
+              <div class="nexus-layer-order-controls" role="group" aria-label="Ordenação das camadas">
+                <button type="button" data-action="layer-front" title="Trazer para frente" aria-label="Trazer para frente"><i class="fa-solid fa-angles-up" aria-hidden="true"></i><span>Para frente</span></button>
+                <button type="button" data-action="layer-forward" title="Avançar uma posição" aria-label="Avançar uma posição"><i class="fa-solid fa-arrow-up" aria-hidden="true"></i></button>
+                <button type="button" data-action="layer-backward" title="Recuar uma posição" aria-label="Recuar uma posição"><i class="fa-solid fa-arrow-down" aria-hidden="true"></i></button>
+                <button type="button" data-action="layer-back" title="Enviar para trás" aria-label="Enviar para trás"><i class="fa-solid fa-angles-down" aria-hidden="true"></i><span>Para trás</span></button>
+              </div>
             </div>
-            <div class="nexus-layer-list">{{#each nexus.layers as |layer|}}<div class="nexus-layer-folder {{#if layer.hidden}}is-hidden{{/if}} {{#if layer.locked}}is-locked{{/if}}" data-layer-depth="{{layer.depth}}" style="--nexus-layer-depth:{{layer.depth}}"><div class="nexus-layer-entry {{#if (eq layer.kind "group")}}is-group{{/if}}"><button type="button" class="nexus-layer-row {{#if (eq layer.kind "group")}}nexus-layer-group-row{{else}}nexus-layer-child-row{{/if}}" draggable="true" data-layer-node-type="{{layer.kind}}" data-layer-node-id="{{layer.id}}" {{#if (eq layer.kind "group")}}data-layer-group="{{layer.id}}"{{else}}data-layer-select="{{layer.id}}"{{/if}}>{{#if (eq layer.kind "group")}}<span class="nexus-layer-disclosure" data-layer-disclosure="{{layer.id}}">{{#if layer.collapsed}}▸{{else}}▾{{/if}}</span>{{else}}<span class="nexus-layer-disclosure-placeholder"></span>{{/if}}<span class="nexus-layer-thumbnail">{{#if layer.image}}<img src="{{layer.image}}" alt="">{{else if layer.icon}}<i class="{{layer.icon}}" aria-hidden="true"></i>{{else if (eq layer.kind "group")}}▱{{else}}▧{{/if}}</span><span class="nexus-layer-name">{{layer.label}}</span><small>{{layer.z}}</small></button><button type="button" class="nexus-layer-state" data-layer-visibility="{{layer.kind}}:{{layer.id}}" title="{{#if layer.inheritedHidden}}Oculto por um grupo ancestral{{else if layer.hidden}}Oculto{{else}}Visível{{/if}}">{{#if layer.hidden}}◌{{else}}◉{{/if}}</button><button type="button" class="nexus-layer-state" data-layer-lock="{{layer.kind}}:{{layer.id}}" title="{{#if layer.inheritedLocked}}Bloqueado por um grupo ancestral{{else if layer.locked}}Bloqueado{{else}}Desbloqueado{{/if}}">{{#if layer.locked}}🔒{{else}}♧{{/if}}</button></div></div>{{/each}}</div>
+            <div class="nexus-layer-list" role="list" aria-label="Hierarquia de camadas">
+              {{#each nexus.layers as |layer|}}
+                <div class="nexus-layer-folder {{#if layer.hidden}}is-hidden{{/if}} {{#if layer.locked}}is-locked{{/if}} {{#if layer.inheritedHidden}}is-inherited-hidden{{/if}} {{#if layer.inheritedLocked}}is-inherited-locked{{/if}}" role="listitem" data-layer-depth="{{layer.depth}}" style="--nexus-layer-depth:{{layer.depth}}">
+                  <div class="nexus-layer-entry {{#if (eq layer.kind "group")}}is-group{{else}}is-component{{/if}}">
+                    <button type="button" class="nexus-layer-row {{#if (eq layer.kind "group")}}nexus-layer-group-row{{else}}nexus-layer-child-row{{/if}}" {{#if (eq layer.kind "group")}}aria-expanded="{{#if layer.collapsed}}false{{else}}true{{/if}}"{{/if}} draggable="true" data-layer-node-type="{{layer.kind}}" data-layer-node-id="{{layer.id}}" {{#if (eq layer.kind "group")}}data-layer-group="{{layer.id}}"{{else}}data-layer-select="{{layer.id}}"{{/if}}>
+                      {{#if (eq layer.kind "group")}}
+                        <span class="nexus-layer-disclosure" data-layer-disclosure="{{layer.id}}" aria-hidden="true"><i class="fa-solid {{#if layer.collapsed}}fa-chevron-right{{else}}fa-chevron-down{{/if}}"></i></span>
+                      {{else}}
+                        <span class="nexus-layer-disclosure-placeholder" aria-hidden="true"></span>
+                      {{/if}}
+                      <span class="nexus-layer-thumbnail" aria-hidden="true">
+                        {{#if layer.image}}<img src="{{layer.image}}" alt="">{{else if layer.icon}}<i class="{{layer.icon}}"></i>{{else if (eq layer.kind "group")}}<i class="fa-solid fa-folder-tree"></i>{{else}}<i class="fa-solid fa-cube"></i>{{/if}}
+                      </span>
+                      <span class="nexus-layer-name">{{layer.label}}</span>
+                    </button>
+                    <button type="button" class="nexus-layer-state" data-layer-visibility="{{layer.kind}}:{{layer.id}}" {{#if layer.inheritedHiddenOnly}}disabled aria-label="Oculto por um grupo ancestral" title="Altere a visibilidade do grupo ancestral para exibir este elemento"{{else}}aria-label="{{#if layer.ownHidden}}Remover ocultação própria de {{layer.label}}{{else}}Ocultar {{layer.label}}{{/if}}" title="{{#if layer.inheritedHidden}}Oculto por um grupo ancestral e também ocultado localmente{{else if layer.ownHidden}}Oculto{{else}}Visível{{/if}}"{{/if}}>
+                      <i class="fa-solid {{#if layer.hidden}}fa-eye-slash{{else}}fa-eye{{/if}}" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" class="nexus-layer-state" data-layer-lock="{{layer.kind}}:{{layer.id}}" {{#if layer.inheritedLockedOnly}}disabled aria-label="Bloqueado por um grupo ancestral" title="Altere o bloqueio do grupo ancestral para desbloquear este elemento"{{else}}aria-label="{{#if layer.ownLocked}}Remover bloqueio próprio de {{layer.label}}{{else}}Bloquear {{layer.label}}{{/if}}" title="{{#if layer.inheritedLocked}}Bloqueado por um grupo ancestral e também bloqueado localmente{{else if layer.ownLocked}}Bloqueado{{else}}Desbloqueado{{/if}}"{{/if}}>
+                      <i class="fa-solid {{#if layer.locked}}fa-lock{{else}}fa-lock-open{{/if}}" aria-hidden="true"></i>
+                    </button>
+                  </div>
+                </div>
+              {{/each}}
+            </div>
           </section>
           
         </div>
@@ -346,7 +378,7 @@ remove legacy typography selects                  <label class="nexus-inspector-
         <div class="nexus-canvas" data-grid-size="{{nexus.layout.gridSize}}" data-layout-width="800" data-layout-height="800" data-grid="{{nexus.layout.gridEnabled}}" data-snap="{{nexus.layout.snapEnabled}}" data-guides="{{nexus.layout.guidesEnabled}}" style="width:800px;height:800px;--nexus-grid-size:{{nexus.layout.gridSize}}px;--nexus-canvas-color:{{nexus.layout.canvasColor}};--nexus-card-color:{{nexus.layout.cardColor}};--nexus-accent-color:{{nexus.layout.accentColor}}">
           <div class="nexus-guides"></div><div class="nexus-marquee" hidden></div>
           {{#each nexus.rendered as |component|}}
-            <article class="nexus-component {{#if component.hidden}}is-layer-hidden{{/if}} {{#if component.locked}}is-locked{{/if}} {{#if component.hasClickInteraction}}is-rollable is-actionable{{/if}} {{#if component.hasKeyboardInteraction}}is-keyboard-actionable{{/if}} {{#if component.representationActive}}has-representation{{/if}}" data-id="{{component.id}}" data-type="{{component.type}}" data-action-type="{{component.actionType}}" data-has-click-interaction="{{component.hasClickInteraction}}" data-has-keyboard-interaction="{{component.hasKeyboardInteraction}}" {{#if component.isInteractive}}tabindex="0" role="button" aria-label="Executar interação do componente"{{/if}} {{#if component.hidden}}hidden{{/if}} data-label-position="{{component.labelPosition}}" style="left:{{component.x}}px;top:{{component.y}}px;width:{{component.w}}px;height:{{component.h}}px;z-index:{{component.renderZ}};--nexus-layer:{{component.renderZ}};--nexus-component-font-size:{{component.fontSize}}px;--nexus-component-font-family:{{component.fontFamily}};--nexus-component-text-align:{{component.textAlign}};--nexus-component-font-weight:{{component.fontWeight}};--nexus-component-font-style:{{component.fontStyle}};--nexus-component-text-transform:{{component.textTransform}};--nexus-component-letter-spacing:{{component.letterSpacing}}px;--nexus-component-line-height:{{component.lineHeight}};{{#if component.resourceColor}}--nexus-resource-color:{{component.resourceColor}};{{/if}}{{#if component.backgroundColor}}--nexus-component-bg:{{component.backgroundColor}};{{/if}}{{#if component.borderColor}}--nexus-component-border:{{component.borderColor}};{{/if}}{{#if component.hasBorderRadius}}--nexus-component-radius:{{component.borderRadius}}px;{{/if}}{{#if component.hasOpacity}}--nexus-component-opacity:{{component.opacity}}%;{{/if}}">
+            <article class="nexus-component {{#if component.hidden}}is-layer-hidden{{/if}} {{#if component.locked}}is-locked{{/if}} {{#if component.hasClickInteraction}}is-rollable is-actionable{{/if}} {{#if component.hasKeyboardInteraction}}is-keyboard-actionable{{/if}} {{#if component.representationActive}}has-representation{{/if}} {{#if component.hasCustomBorder}}has-custom-border{{/if}}" data-id="{{component.id}}" data-type="{{component.type}}" data-action-type="{{component.actionType}}" data-has-click-interaction="{{component.hasClickInteraction}}" data-has-keyboard-interaction="{{component.hasKeyboardInteraction}}" {{#if component.isInteractive}}tabindex="0" role="button" aria-label="Executar interação do componente"{{/if}} {{#if component.hidden}}hidden{{/if}} data-label-position="{{component.labelPosition}}" style="left:{{component.x}}px;top:{{component.y}}px;width:{{component.w}}px;height:{{component.h}}px;z-index:{{component.renderZ}};--nexus-layer:{{component.renderZ}};--nexus-component-font-size:{{component.fontSize}}px;--nexus-component-font-family:{{component.fontFamily}};--nexus-component-text-align:{{component.textAlign}};--nexus-component-font-weight:{{component.fontWeight}};--nexus-component-font-style:{{component.fontStyle}};--nexus-component-text-transform:{{component.textTransform}};--nexus-component-letter-spacing:{{component.letterSpacing}}px;--nexus-component-line-height:{{component.lineHeight}};{{#if component.resourceColor}}--nexus-resource-color:{{component.resourceColor}};{{/if}}{{#if component.backgroundColor}}--nexus-component-bg:{{component.backgroundColor}};{{/if}}{{#if component.hasCustomBorder}}--nexus-component-border:{{component.borderColor}};{{/if}}{{#if component.hasBorderRadius}}--nexus-component-radius:{{component.borderRadius}}px;{{/if}}{{#if component.hasOpacity}}--nexus-component-opacity:{{component.opacity}}%;{{/if}}">
               {{#if component.showCardHeading}}<div class="nexus-component-heading" style="font-size:{{component.headingStyle.fontSize}}px;font-family:{{component.headingStyle.fontFamily}};color:{{component.headingStyle.color}};text-align:{{component.headingStyle.textAlign}};font-weight:{{component.headingStyle.fontWeight}};font-style:{{component.headingStyle.fontStyle}};text-decoration:{{component.headingStyle.textDecoration}};text-transform:{{component.headingStyle.textTransform}};letter-spacing:{{component.headingStyle.letterSpacing}}px;line-height:{{component.headingStyle.lineHeight}}">{{component.headingLabel}}</div>{{/if}}
               <div class="nexus-component-content" style="font-size:{{component.contentStyle.fontSize}}px;font-family:{{component.contentStyle.fontFamily}};color:{{component.contentStyle.color}};text-align:{{component.contentStyle.textAlign}};font-weight:{{component.contentStyle.fontWeight}};font-style:{{component.contentStyle.fontStyle}};text-decoration:{{component.contentStyle.textDecoration}};text-transform:{{component.contentStyle.textTransform}};letter-spacing:{{component.contentStyle.letterSpacing}}px;line-height:{{component.contentStyle.lineHeight}}">
                 {{#if component.representationActive}}<div class="nexus-property-representation" aria-live="polite"><span class="nexus-property-representation-value">{{component.representationContent}}</span></div>{{/if}}

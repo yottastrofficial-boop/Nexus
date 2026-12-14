@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { buildCanvasStructure, moveCanvasNode, moveCanvasNodes, reorderCanvasNodes } from "../scripts/core/canvas-structure.js";
 import {
   buildGroupHierarchy,
   normalizeGroupSelection,
@@ -267,3 +268,263 @@ assert.equal(reparentGroups([
 ], ["dup"], "destination").reason, "duplicate-group-id");
 
 console.log("NEXUS batch group reparenting: regressions passed.");
+
+
+// Layer ordering follows the mixed hierarchy and is scoped to sibling contexts.
+const layerGroups = [
+  { id: "layer-group-a", parentGroupId: "", componentIds: ["layer-a1", "layer-a2"], childOrder: [
+    { type: "component", id: "layer-a1" }, { type: "component", id: "layer-a2" }
+  ] },
+  { id: "layer-group-b", parentGroupId: "", componentIds: ["layer-b1"], childOrder: [
+    { type: "component", id: "layer-b1" }
+  ] }
+];
+const layerComponents = [
+  { id: "layer-a1", z: 1, stackOrder: 0 }, { id: "layer-a2", z: 2, stackOrder: 1 },
+  { id: "layer-b1", z: 3, stackOrder: 2 }, { id: "layer-loose", z: 4, stackOrder: 3 }
+];
+const layerLayout = { rootOrder: [
+  { type: "group", id: "layer-group-a" },
+  { type: "group", id: "layer-group-b" },
+  { type: "component", id: "layer-loose" }
+] };
+const reorderedInnerLayer = reorderCanvasNodes(
+  layerGroups, layerComponents, layerLayout,
+  [{ type: "component", id: "layer-a1" }], "front"
+);
+assert.equal(reorderedInnerLayer.ok, true);
+assert.deepEqual(
+  reorderedInnerLayer.groups.find(group => group.id === "layer-group-a").childOrder,
+  [{ type: "component", id: "layer-a2" }, { type: "component", id: "layer-a1" }],
+  "a component must reorder only among siblings in its owning group"
+);
+assert.deepEqual(reorderedInnerLayer.layout.rootOrder, layerLayout.rootOrder,
+  "internal component ordering must not reorder root-level groups");
+assert.equal(layerComponents[0].z, 1,
+  "hierarchical reordering must not mutate legacy numeric stacking fields");
+
+const reorderedRootLayer = reorderCanvasNodes(
+  layerGroups, layerComponents, layerLayout,
+  [{ type: "group", id: "layer-group-a" }], "front"
+);
+assert.deepEqual(
+  reorderedRootLayer.layout.rootOrder,
+  [
+    { type: "group", id: "layer-group-b" },
+    { type: "component", id: "layer-loose" },
+    { type: "group", id: "layer-group-a" }
+  ],
+  "bringing a group forward must move its entire subtree as one root sibling"
+);
+assert.deepEqual(
+  buildCanvasStructure(reorderedRootLayer.groups, layerComponents, reorderedRootLayer.layout).descendants.get("layer-group-a"),
+  ["layer-a1", "layer-a2"],
+  "moving a group must preserve its complete descendant structure"
+);
+
+const mixedParentLayer = reorderCanvasNodes(
+  layerGroups, layerComponents, layerLayout,
+  [
+    { type: "component", id: "layer-a1" },
+    { type: "component", id: "layer-b1" }
+  ], "forward"
+);
+assert.equal(mixedParentLayer.ok, false);
+assert.equal(mixedParentLayer.reason, "mixed-parent-selection",
+  "a layer action must not compare siblings from different hierarchy contexts");
+
+console.log("NEXUS hierarchical layer ordering: regressions passed.");
+
+
+// Legacy layouts without explicit mixed order retain their old numeric stack.
+const legacyOrderStructure = buildCanvasStructure(
+  [
+    { id: "legacy-root", componentIds: ["legacy-late"], z: undefined },
+    { id: "legacy-child", parentGroupId: "legacy-root", componentIds: ["legacy-early"] }
+  ],
+  [
+    { id: "legacy-early", z: 1, stackOrder: 0 },
+    { id: "legacy-loose", z: 2, stackOrder: 1 },
+    { id: "legacy-late", z: 4, stackOrder: 3 }
+  ],
+  {}
+);
+assert.deepEqual(
+  legacyOrderStructure.roots,
+  [
+    { type: "group", id: "legacy-root" },
+    { type: "component", id: "legacy-loose" }
+  ],
+  "a legacy group must be positioned using its earliest descendant rather than forced after or before all loose components"
+);
+assert.deepEqual(
+  legacyOrderStructure.children.get("legacy-root"),
+  [
+    { type: "group", id: "legacy-child" },
+    { type: "component", id: "legacy-late" }
+  ],
+  "legacy child groups and direct components must follow their prior numeric stack order"
+);
+
+
+// Drag-and-drop moves must update ownership and mixed sibling order atomically.
+const moveGroups = [
+  {
+    id: "move-destination",
+    componentIds: ["move-inside"],
+    childOrder: [{ type: "component", id: "move-inside" }]
+  },
+  {
+    id: "move-source",
+    componentIds: ["move-nested"],
+    childOrder: [{ type: "component", id: "move-nested" }]
+  }
+];
+const moveComponents = [
+  { id: "move-inside" },
+  { id: "move-nested" },
+  { id: "move-loose" }
+];
+const moveLayout = {
+  rootOrder: [
+    { type: "group", id: "move-destination" },
+    { type: "group", id: "move-source" },
+    { type: "component", id: "move-loose" }
+  ]
+};
+const movedLooseIntoGroup = moveCanvasNode(
+  moveGroups, moveComponents, moveLayout,
+  { type: "component", id: "move-loose" }, "move-destination", 0
+);
+assert.equal(movedLooseIntoGroup.ok, true);
+assert.deepEqual(
+  movedLooseIntoGroup.groups.find(group => group.id === "move-destination").childOrder,
+  [
+    { type: "component", id: "move-loose" },
+    { type: "component", id: "move-inside" }
+  ],
+  "dropping a loose component before the first child must persist its exact sibling position"
+);
+assert.deepEqual(
+  movedLooseIntoGroup.layout.rootOrder,
+  [
+    { type: "group", id: "move-destination" },
+    { type: "group", id: "move-source" }
+  ],
+  "moving a component into a group must remove it from the root order"
+);
+assert.deepEqual(
+  moveGroups[0].componentIds,
+  ["move-inside"],
+  "a structural move must not mutate its source group records"
+);
+
+const movedGroupIntoGroup = moveCanvasNode(
+  moveGroups, moveComponents, moveLayout,
+  { type: "group", id: "move-source" }, "move-destination", 1
+);
+assert.equal(movedGroupIntoGroup.ok, true);
+assert.equal(
+  movedGroupIntoGroup.groups.find(group => group.id === "move-source").parentGroupId,
+  "move-destination",
+  "dropping a group inside another group must update structural ownership"
+);
+assert.deepEqual(
+  movedGroupIntoGroup.groups.find(group => group.id === "move-destination").childOrder,
+  [
+    { type: "component", id: "move-inside" },
+    { type: "group", id: "move-source" }
+  ],
+  "the destination group must persist the dropped group at the requested index"
+);
+assert.equal(
+  moveCanvasNode(
+    movedGroupIntoGroup.groups, moveComponents, movedGroupIntoGroup.layout,
+    { type: "group", id: "move-destination" }, "move-source", 0
+  ).reason,
+  "cycle",
+  "a group cannot be dropped inside its own descendant"
+);
+
+
+// Single-node drag moves preserve sibling ordering and reject ambiguous ownership.
+const sameParentGroups = [{
+  id: "same-parent",
+  componentIds: ["same-a", "same-b", "same-c"],
+  childOrder: [
+    { type: "component", id: "same-a" },
+    { type: "component", id: "same-b" },
+    { type: "component", id: "same-c" }
+  ]
+}];
+const sameParentComponents = [{ id: "same-a" }, { id: "same-b" }, { id: "same-c" }];
+const sameParentMove = moveCanvasNode(
+  sameParentGroups, sameParentComponents,
+  { rootOrder: [{ type: "group", id: "same-parent" }] },
+  { type: "component", id: "same-a" }, "same-parent", 2
+);
+assert.equal(sameParentMove.ok, true);
+assert.deepEqual(
+  sameParentMove.groups[0].childOrder,
+  [
+    { type: "component", id: "same-b" },
+    { type: "component", id: "same-c" },
+    { type: "component", id: "same-a" }
+  ],
+  "dragging a component within its current group must reorder it at the requested post-removal index"
+);
+
+const ambiguousOwnerGroups = [
+  { id: "ambiguous-owner-a", componentIds: ["ambiguous-component"] },
+  { id: "ambiguous-owner-b", componentIds: ["ambiguous-component"] }
+];
+const ambiguousOwnerComponents = [{ id: "ambiguous-component" }];
+const ambiguousOwnerMove = moveCanvasNode(
+  ambiguousOwnerGroups, ambiguousOwnerComponents, {},
+  { type: "component", id: "ambiguous-component" }, "ambiguous-owner-b"
+);
+assert.equal(ambiguousOwnerMove.ok, false);
+assert.equal(
+  ambiguousOwnerMove.reason,
+  "ambiguous-identities",
+  "a drag transaction must refuse to mutate a component with duplicate group ownership"
+);
+assert.deepEqual(
+  ambiguousOwnerGroups.map(group => group.componentIds),
+  [["ambiguous-component"], ["ambiguous-component"]],
+  "refusing an ambiguous move must leave the source records untouched"
+);
+assert.equal(
+  moveCanvasNodes(
+    ambiguousOwnerGroups, ambiguousOwnerComponents, {},
+    [{ type: "component", id: "ambiguous-component" }], "ambiguous-owner-b"
+  ).reason,
+  "ambiguous-identities",
+  "bulk moves must reject duplicate component ownership"
+);
+assert.equal(
+  reorderCanvasNodes(
+    ambiguousOwnerGroups, ambiguousOwnerComponents, {},
+    [{ type: "component", id: "ambiguous-component" }], "front"
+  ).reason,
+  "ambiguous-identities",
+  "layer reordering must reject duplicate component ownership"
+);
+
+
+const missingLegacyOrderStructure = buildCanvasStructure(
+  [{ id: "legacy-default-group", componentIds: ["legacy-default-component"] }],
+  [
+    { id: "legacy-default-component" },
+    { id: "legacy-positive-component", z: 1, stackOrder: 1 }
+  ],
+  {}
+);
+assert.deepEqual(
+  missingLegacyOrderStructure.roots,
+  [
+    { type: "group", id: "legacy-default-group" },
+    { type: "component", id: "legacy-positive-component" }
+  ],
+  "legacy components without z/stackOrder must retain the previous zero defaults when deriving group order"
+);

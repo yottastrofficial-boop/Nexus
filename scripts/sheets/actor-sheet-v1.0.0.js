@@ -20,7 +20,7 @@ import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, normalizeGroupSelection, getGroupDescendantComponentIds, getEffectiveGroupState, getEffectiveGroupFlags, getUniqueGroupDefinitions, getGroupsForUngroup, expandComponentSelectionToGroupSubtrees, validateGroupParent, validateGroupHierarchy, reparentGroup, reorderGroup, reparentGroups, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
-import { buildCanvasStructure, moveCanvasNode, groupCanvasNodes, moveCanvasNodes, ungroupCanvasNodes } from "../core/canvas-structure.js";
+import { buildCanvasStructure, moveCanvasNode, groupCanvasNodes, moveCanvasNodes, reorderCanvasNodes, ungroupCanvasNodes } from "../core/canvas-structure.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
@@ -693,6 +693,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
       components
     );
     const structure = buildCanvasStructure(layout.groups, components, layout);
+    const renderOrderByComponentId = new Map();
+    structure.rows.forEach((row, index) => {
+      if (row.kind === "component") renderOrderByComponentId.set(String(row.id), index + 1);
+    });
     this._groupHierarchy = hierarchy;
     this._canvasStructure = structure;
     this._canvasStructureDiagnostics = structure.diagnostics;
@@ -704,13 +708,17 @@ export class NexusActorSheet extends NexusActorSheetBase {
         label: component.customLabel || COMPONENTS[component.type]?.label || component.type,
         icon: String(component.layerIcon ?? ""),
         image: isImageSource(component.layerImage) ? component.layerImage : "",
-        z: Number(component.z) || 0,
-        stackOrder: Number(component.stackOrder) || 0,
+        z: renderOrderByComponentId.get(String(component.id)) ?? (Number(component.z) || 0),
+        stackOrder: 0,
         kind: "component",
         hidden: !!component.hidden || state.hidden,
         locked: !!component.locked || state.locked,
+        ownHidden: !!component.hidden,
+        ownLocked: !!component.locked,
         inheritedHidden: state.hidden,
-        inheritedLocked: state.locked
+        inheritedLocked: state.locked,
+        inheritedHiddenOnly: !!state.hidden && !component.hidden,
+        inheritedLockedOnly: !!state.locked && !component.locked
       }];
     }));
     const visibleLayerRows = [];
@@ -736,8 +744,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
         image: isImageSource(group.layerImage) ? group.layerImage : "",
         collapsed: !!this._collapsedLayerGroups?.has(row.id),
         label: group.name ?? "Grupo",
-        z: members.length ? Math.min(...members.map(item => Number(item.z) || 0)) : 0,
-        stackOrder: members.length ? Math.min(...members.map(item => Number(item.stackOrder) || 0)) : 0,
+        z: members.length ? Math.min(...members.map(item => renderOrderByComponentId.get(String(item.id)) ?? 0)) : 0,
+        stackOrder: 0,
         kind: "group",
         hidden: state.hidden,
         locked: state.locked,
@@ -745,6 +753,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
         ownLocked: state.ownLocked,
         inheritedHidden: state.inheritedHidden,
         inheritedLocked: state.inheritedLocked,
+        inheritedHiddenOnly: !!state.inheritedHidden && !state.ownHidden,
+        inheritedLockedOnly: !!state.inheritedLocked && !state.ownLocked,
         componentIds: row.componentIds,
         directComponentIds: row.directComponentIds,
         childGroupIds: children,
@@ -757,11 +767,19 @@ export class NexusActorSheet extends NexusActorSheetBase {
       : [];
     const rendered = components.map(component => {
       const state = effectiveGroupState(component);
+      const borderColor = String(component.borderColor ?? "").trim().toLowerCase().replaceAll(" ", "");
+      const hasCustomBorder = !!borderColor && ![
+        "transparent", "none", "#0000", "#00000000",
+        "rgba(0,0,0,0)", "hsla(0,0%,0%,0)"
+      ].includes(borderColor);
       return this._componentContext({
         ...component,
         hidden: !!component.hidden || state.hidden,
         locked: !!component.locked || state.locked,
-        groupId: state.groupId
+        groupId: state.groupId,
+        hasCustomBorder,
+        z: renderOrderByComponentId.get(String(component.id)) ?? (Number(component.z) || 0),
+        stackOrder: 0
       }, skillGroupRows);
     }).filter(Boolean);
 
@@ -3423,70 +3441,47 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   async _changeLayer(direction) {
-    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
+    const layouts = await this._readLayouts();
+    const active = this._activeLayoutId();
+    const layout = layouts[active];
     if (!layout) return false;
+
     const hierarchy = buildGroupHierarchy(layout.groups ?? [], layout.components ?? []);
-    const ids = expandComponentSelectionToGroupSubtrees(this._selectedIds ?? [], hierarchy);
-    if (!ids.size) return false;
-
-    const ordered = [...layout.components].sort((a, b) =>
-      (Number(a.z) || 0) - (Number(b.z) || 0)
-      || (Number(a.stackOrder) || 0) - (Number(b.stackOrder) || 0)
+    const selection = normalizeGroupSelection(
+      layout.groups ?? [],
+      layout.components ?? [],
+      [...(this._selectedGroupIds ?? [])],
+      [...(this._selectedIds ?? [])],
+      hierarchy
     );
-    const selected = ordered.filter(component => ids.has(String(component.id)));
-    if (!selected.length) return false;
-    const rest = ordered.filter(component => !ids.has(String(component.id)));
+    const nodeRefs = [
+      ...selection.selectedGroups.map(group => ({ type: "group", id: String(group.id) })),
+      ...selection.directComponentIds.map(id => ({ type: "component", id: String(id) }))
+    ];
+    if (!nodeRefs.length) return false;
 
-    if (direction === "front") ordered.splice(0, ordered.length, ...rest, ...selected);
-    else if (direction === "back") ordered.splice(0, ordered.length, ...selected, ...rest);
-    else if (direction === "forward") {
-      for (let index = ordered.length - 2; index >= 0; index--) {
-        if (ids.has(String(ordered[index].id)) && !ids.has(String(ordered[index + 1].id))) {
-          [ordered[index], ordered[index + 1]] = [ordered[index + 1], ordered[index]];
-        }
+    const result = reorderCanvasNodes(
+      layout.groups ?? [],
+      layout.components ?? [],
+      layout,
+      nodeRefs,
+      direction
+    );
+    if (!result.ok) {
+      if (result.reason === "mixed-parent-selection") {
+        ui.notifications?.warn?.("Reordene camadas dentro de um mesmo grupo por vez.");
       }
-    } else if (direction === "backward") {
-      for (let index = 1; index < ordered.length; index++) {
-        if (ids.has(String(ordered[index].id)) && !ids.has(String(ordered[index - 1].id))) {
-          [ordered[index], ordered[index - 1]] = [ordered[index - 1], ordered[index]];
-        }
-      }
-    } else return false;
-
-    const originalOrder = [...layout.components]
-      .sort((a, b) => (Number(a.z) || 0) - (Number(b.z) || 0)
-        || (Number(a.stackOrder) || 0) - (Number(b.stackOrder) || 0))
-      .map(component => String(component.id));
-    const nextOrder = ordered.map(component => String(component.id));
-    if (originalOrder.every((id, index) => id === nextOrder[index])) return false;
-
-    // The layer action is one transaction: the selected owning group subtree
-    // moves together, and direct-member order follows the resulting visual stack.
-    ordered.forEach((component, index) => {
-      component.z = index + 1;
-      component.stackOrder = index;
-    });
-    const componentById = new Map(ordered.map(component => [String(component.id), component]));
-    const nextGroups = (layout.groups ?? []).map(group => {
-      const directIds = new Set((group.componentIds ?? []).map(String));
-      const componentIds = ordered
-        .filter(component => directIds.has(String(component.id)))
-        .map(component => String(component.id));
-      const descendants = hierarchy.descendants.get(String(group.id)) ?? [];
-      const members = descendants.map(id => componentById.get(String(id))).filter(Boolean);
-      return {
-        ...group,
-        componentIds,
-        ...(members.length ? { z:Math.min(...members.map(component => Number(component.z) || 0)) } : {})
-      };
-    });
+      return false;
+    }
+    if (!result.changed) return false;
 
     this._captureHistory();
-    layout.components = ordered;
-    layout.groups = nextGroups;
+    layout.groups = result.groups;
+    layout.rootOrder = result.layout.rootOrder;
     await this._writeLayouts(layouts, active);
     this._currentLayout = layout;
-    this._selectedIds = ids;
+    this._selectedIds = new Set(result.selectedComponentIds ?? selection.selectedComponentIds);
+    this._selectedGroupIds = new Set(selection.selectedGroups.map(group => String(group.id)));
     this.render({ force: true });
     return true;
   }
@@ -3653,35 +3648,59 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   async _saveCanvas(html, touchedIds = []) {
-    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active]; if (!layout) return;
+    const layouts = await this._readLayouts();
+    const active = this._activeLayoutId();
+    const layout = layouts[active];
+    if (!layout) return;
+
     const componentsById = new Map();
-    for (const component of layout.components) {
-      if (!componentsById.has(component.id)) componentsById.set(component.id, component);
+    for (const component of layout.components ?? []) {
+      if (!componentsById.has(String(component.id))) componentsById.set(String(component.id), component);
     }
     html.find(".nexus-component").each((_, el) => {
-      const c = componentsById.get(el.dataset.id); if (!c) return;
-      c.x = Math.round(parseFloat(el.style.left) || 0); c.y = Math.round(parseFloat(el.style.top) || 0);
-      c.w = Math.max(20, Math.round(parseFloat(el.style.width) || c.w)); c.h = Math.max(20, Math.round(parseFloat(el.style.height) || c.h));
+      const component = componentsById.get(String(el.dataset.id));
+      if (!component) return;
+      component.x = Math.round(parseFloat(el.style.left) || 0);
+      component.y = Math.round(parseFloat(el.style.top) || 0);
+      component.w = Math.max(20, Math.round(parseFloat(el.style.width) || component.w));
+      component.h = Math.max(20, Math.round(parseFloat(el.style.height) || component.h));
     });
 
     const sourceGroups = clone(this._currentLayout?.groups ?? layout.groups ?? []);
-    const validIds = new Set(componentsById.keys());
+    const validComponentIds = new Set(componentsById.keys());
     const validGroupIds = new Set(sourceGroups.map(group => String(group.id)));
     layout.groups = sourceGroups.map(group => ({
       ...group,
-      parentGroupId: group.parentGroupId && validGroupIds.has(String(group.parentGroupId)) ? String(group.parentGroupId) : "",
-      componentIds: [...new Set((group.componentIds ?? []).filter(id => validIds.has(id)))]
+      parentGroupId: group.parentGroupId && validGroupIds.has(String(group.parentGroupId))
+        ? String(group.parentGroupId)
+        : "",
+      componentIds: [...new Set((group.componentIds ?? []).filter(id => validComponentIds.has(String(id))))]
     }));
-    const hierarchy = buildGroupHierarchy(layout.groups, layout.components);
+
+    // Persist one explicit mixed order. The hierarchy is authoritative for
+    // both grouped and loose components; legacy z/stackOrder values are not
+    // rewritten during ordinary Canvas saves.
+    const structure = buildCanvasStructure(layout.groups, layout.components ?? [], layout);
+    layout.rootOrder = structure.roots.map(ref => ({ ...ref }));
     for (const group of layout.groups) {
-      const members = (hierarchy.descendants.get(String(group.id)) ?? []).map(id => componentsById.get(id)).filter(Boolean);
+      const children = structure.children.get(String(group.id)) ?? [];
+      group.childOrder = children.map(ref => ({ ...ref }));
+      group.componentIds = children
+        .filter(ref => ref.type === "component")
+        .map(ref => ref.id);
+    }
+
+    const hierarchy = buildGroupHierarchy(layout.groups, layout.components ?? []);
+    for (const group of layout.groups) {
+      const members = (hierarchy.descendants.get(String(group.id)) ?? [])
+        .map(id => componentsById.get(String(id)))
+        .filter(Boolean);
       if (!members.length) continue;
-      const minZ = Math.min(...members.map(component => Number(component.z) || 0));
       const minX = Math.min(...members.map(component => component.x));
       const minY = Math.min(...members.map(component => component.y));
       const maxX = Math.max(...members.map(component => component.x + component.w));
       const maxY = Math.max(...members.map(component => component.y + component.h));
-      Object.assign(group, { z:minZ, x:minX, y:minY, w:maxX-minX, h:maxY-minY });
+      Object.assign(group, { x: minX, y: minY, w: maxX - minX, h: maxY - minY });
       if (group.layoutMode && group.layoutMode !== "free") {
         group.layoutOrigin = {
           x: minX - (Number(group.padding) || 0),
@@ -3690,35 +3709,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
       }
     }
 
-    const touched = new Set((touchedIds ?? []).filter(Boolean));
-    if (touched.size) {
-      let nextOrder = -1;
-      for (const component of layout.components) nextOrder = Math.max(nextOrder, Number(component.stackOrder) || 0);
-      nextOrder++;
-      for (const component of layout.components) if (touched.has(component.id)) component.stackOrder = nextOrder++;
-    }
-    // Keep loose-component order and each group's direct-member order aligned
-    // with the exact visual stack used by renderZ (z first, stackOrder second).
-    const visualOrder = [...layout.components].sort((a, b) =>
-      (Number(a.z) || 0) - (Number(b.z) || 0)
-      || (Number(a.stackOrder) || 0) - (Number(b.stackOrder) || 0)
-    );
-    // Keep the tie-breaker bounded; repeated moves must not eventually cross
-    // the 100000-wide z bands used by renderZ.
-    visualOrder.forEach((component, index) => { component.stackOrder = index; });
-    layout.components = visualOrder;
-    const visualIndex = new Map(visualOrder.map((component, index) => [String(component.id), index]));
-    for (const group of layout.groups) {
-      group.componentIds = [...(group.componentIds ?? [])].sort((a, b) =>
-        (visualIndex.get(String(a)) ?? Number.MAX_SAFE_INTEGER)
-        - (visualIndex.get(String(b)) ?? Number.MAX_SAFE_INTEGER)
-      );
-    }
     this._currentLayout = layout;
     layouts[active] = layout;
     await this._writeLayouts(layouts, active);
   }
-
   _setSelection(html, ids) {
     const components = this._currentLayout?.components ?? [];
     const normalizedSelection = normalizeSheetSelection(ids, components);

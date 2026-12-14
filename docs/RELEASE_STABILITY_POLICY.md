@@ -1,3 +1,7 @@
+## Build de teste 1.0.0.245 — hierarquia visual e painel de camadas do Canvas
+
+A build 1.0.0.245 altera a fonte da ordem visual para a hierarquia mista `rootOrder`/`childOrder`, mantém compatibilidade de leitura com layouts legados e acrescenta transações de reordenação/movimentação de nós. A versão em validação do pacote fica em `system.json`; o manifesto estável permanece na 1.0.0.244 até que o workflow publique a release, confirme o asset `nexus.zip` e sincronize `manifest.json` e os campos de distribuição de `system.json`. Não antecipar o manifesto estável. A CI e a construção do pacote não substituem a homologação funcional e visual manual no Foundry VTT 14.360. O último checkpoint funcional confirmado continua sendo 1.0.0.70.
+
 ## Build de teste 1.0.0.244 — agrupamento hierárquico e menu Adicionar
 
 A build 1.0.0.244 integra a normalização canônica da seleção estrutural do Canvas: quando todos os componentes descendentes de um grupo estão selecionados, o grupo é tratado como unidade estrutural; seleções parciais permanecem no nível dos componentes. A mesma regra permite agrupar grupos irmãos completos dentro de um novo grupo-pai, sem duplicar ancestrais e descendentes. O painel Organização também oferece Adicionar card e Adicionar grupo. A CI, os testes automatizados (93/93 arquivos de teste) e a construção do pacote foram aprovados. Esta build está sendo disponibilizada para homologação manual no Foundry VTT 14.360; não declarar o comportamento visual/funcional como homologado até o teste no cliente.
