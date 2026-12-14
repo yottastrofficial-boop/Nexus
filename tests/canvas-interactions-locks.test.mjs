@@ -128,7 +128,11 @@ assert.ok(batchSheetSource.indexOf("if (!result.changed) return false;") < batch
   "no-op batch moves must not create undo entries");
 
 const pasteMethod = source.slice(source.indexOf("const pasteClipboardComponents"), source.indexOf("const cutSelectedComponents"));
-assert.ok(pasteMethod.includes("translateGroupFrame(clone(group), offset, offset)"),
+assert.ok(pasteMethod.includes("remapGroupClipboardPayload(clipboard"),
+  "pasting must remap group and component IDs while preserving their internal hierarchy");
+assert.ok(pasteMethod.includes("translateGroupFrame(group, offset, offset)"),
   "pasted fixed group frames must move with their copied cards");
+assert.ok(pasteMethod.includes("if (!copies.length && !groupCopies.length) return false;"),
+  "clipboard paste must support group-only payloads while rejecting empty payloads");
 assert.ok(pasteMethod.indexOf("if (!layout) return false;") < pasteMethod.indexOf("sheet._captureHistory()"),
   "a failed paste without an active layout must not create an undo entry");
