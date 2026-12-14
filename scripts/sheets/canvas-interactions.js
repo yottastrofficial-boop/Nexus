@@ -1,6 +1,6 @@
 import { findBestAlignmentMatch, getCanvasDropRect } from "../core/canvas-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
-import { createGroupClipboardPayload, remapGroupClipboardPayload } from "../core/group-clipboard.js";
+import { createGroupClipboardPayload, remapGroupClipboardPayload, getGroupClipboardTranslation } from "../core/group-clipboard.js";
 import { translateGroupFrame } from "../core/group-geometry.js";
 /** True only for the pointer that owns the active Canvas gesture. */
 export function isCanvasGesturePointer(gesture, event) {
@@ -210,15 +210,16 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const remapped = remapGroupClipboardPayload(clipboard, type =>
         `${type === "group" ? "grp" : "cmp"}-${foundry.utils.randomID(8)}`
       );
+      const { dx, dy } = getGroupClipboardTranslation(remapped, layout, offset);
       const firstStackOrder = Math.max(-1, ...layout.components.map(component => Number(component.stackOrder) || 0)) + 1;
       const copies = remapped.components.map((component, index) => ({
         ...component,
-        x: clamp(component.x + offset, 0, layout.width - component.w),
-        y: clamp(component.y + offset, 0, layout.height - component.h),
+        x: component.x + dx,
+        y: component.y + dy,
         z: Number(component.z) || 0,
         stackOrder: firstStackOrder + index
       }));
-      const groupCopies = remapped.groups.map(group => translateGroupFrame(group, offset, offset));
+      const groupCopies = remapped.groups.map(group => translateGroupFrame(group, dx, dy));
       if (!copies.length && !groupCopies.length) return false;
       sheet._captureHistory();
       layout.components.push(...copies);
