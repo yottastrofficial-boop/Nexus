@@ -9,6 +9,7 @@ const styles = read("../styles/nexus-floating-panels.css");
 const system = JSON.parse(read("../system.json"));
 const manifest = JSON.parse(read("../manifest.json"));
 const template = read("../templates/actors/actor-sheet.hbs");
+const libraryTemplate = read("../templates/library/library.hbs");
 
 assert.deepEqual(system.styles, manifest.styles,
   "system.json and manifest.json must declare the same ordered style layers.");
@@ -43,9 +44,9 @@ assert.match(styles, /\.nexus-library-sidebar-resizer[\s\S]*?display:\s*none\s*!
 assert.match(template, /data-tool-panel="style"/);
 assert.match(template, /<h3>Tipografia<\/h3>/,
   "The typography section heading must remain present in the Appearance panel.");
-assert.match(template, /data-library-search/,
+assert.match(libraryTemplate, /data-library-search/,
   "The Library's actual resource search must remain available.");
-assert.doesNotMatch(template, /Adicionar elemento à ficha|Buscar componentes/i,
+assert.doesNotMatch(template + libraryTemplate, /Adicionar elemento à ficha|Buscar componentes/i,
   "Prototype-only component-picker copy must not be introduced into production menus.");
 
 console.log("NEXUS unified floating menu design contract: OK");
