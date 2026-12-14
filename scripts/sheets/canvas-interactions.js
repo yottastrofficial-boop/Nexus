@@ -1,5 +1,5 @@
 import { findBestAlignmentMatch, getCanvasDropRect } from "../core/canvas-geometry.js";
-import { computeGroupFrames, translateGroupContents, normalizeGroupFrame } from "../core/group-geometry.js";
+import { computeGroupFrames, translateGroupContents, normalizeGroupFrame, resizeGroupFrame } from "../core/group-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
 /** True only for the pointer that owns the active Canvas gesture. */
 export function isCanvasGesturePointer(gesture, event) {
@@ -319,6 +319,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         const group = (sheet._activeGroups ?? []).find(item => item.id === surface.dataset.groupId);
         const hasSelectedMember = !!group && (membersByGroupId.get(String(group.id)) ?? []).some(element => sheet._selectedIds?.has(element.dataset.id));
         surface.classList.toggle("is-selected", surface.dataset.groupId === sheet._selectedGroupId || hasSelectedMember);
+        surface.classList.toggle("is-structurally-selected", surface.dataset.groupId === String(sheet._selectedGroupId ?? "") || sheet._selectedGroupIds?.has(String(surface.dataset.groupId)));
       }
     };
     setSelection([...sheet._selectedIds]);
@@ -408,10 +409,43 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       event.preventDefault();
       return true;
     };
+    const beginGroupResize = (group, direction, p, event) => {
+      if (!group || !["n", "ne", "e", "se", "s", "sw", "w", "nw"].includes(direction)) return false;
+      let ancestorId = sheet._groupHierarchy?.parentById?.get(String(group.id)) ?? "";
+      const visited = new Set(), ancestors = [];
+      while (ancestorId && !visited.has(ancestorId)) {
+        visited.add(ancestorId);
+        const ancestor = groupsById.get(ancestorId);
+        if (ancestor) ancestors.push(ancestor);
+        ancestorId = sheet._groupHierarchy?.parentById?.get(ancestorId) ?? "";
+      }
+      if (group.locked || group.hidden || ancestors.some(ancestor => ancestor?.locked || ancestor?.hidden)) return false;
+      const geometryComponents = elements().map(element => ({
+        id: String(element.dataset.id), ...rectOf(element), hidden: !!element.hidden
+      }));
+      const groupStart = computeGroupFrames(sheet._activeGroups ?? [], geometryComponents).frames.get(String(group.id));
+      if (!groupStart) return false;
+      sheet._selectedGroupId = group.id;
+      sheet._selectedGroupIds = new Set([String(group.id)]);
+      setSelection((membersByGroupId.get(String(group.id)) ?? []).map(element => element.dataset.id));
+      canvas.focus({ preventScroll: true });
+      sheet._nexusCanvasKeyboardFocus = true;
+      sheet._nexusInteractionActive = true;
+      canvas.dataset.nexusGestureActive = "true";
+      gesture = { type: "group-resize", direction, start: p, starts: [], group, groupStart, historyCaptured: false, moved: false };
+      canvas.setPointerCapture(event.pointerId);
+      event.preventDefault();
+      return true;
+    };
     canvas.tabIndex = 0;
     listen(canvas,"focus", () => { sheet._nexusCanvasKeyboardFocus = true; });
     listen(canvas,"pointerdown",event=>{
       if(sheet._mode!=="edit")return;
+      const resizeHandle = event.target.closest(".nexus-group-resize-handle");
+      if (resizeHandle) {
+        const group = groupsById.get(String(resizeHandle.dataset.groupId ?? ""));
+        if (group && beginGroupResize(group, resizeHandle.dataset.direction, point(event), event)) return;
+      }
       if(event.target.closest("button,input,textarea,select,[contenteditable='true']"))return;
       // O foco só vai para o Canvas quando o próprio Canvas recebe interação.
       // Cliques em inspetores e menus não passam por este listener.
@@ -553,18 +587,20 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         sizeReadout.hidden = false;
         sizeReadout.style.left = `${clamp(minX + mx + 8, 4, l.width - 100)}px`;
         sizeReadout.style.top = `${clamp(minY + my - 30, 4, l.height - 32)}px`;
-      }else if(gesture.type==="group-resize-disabled"){
+      }else if(gesture.type==="group-resize"){
         const g=gesture.group,q=gesture.groupStart,d=gesture.direction;let box={...q};
         if(d.includes("e"))box.w=q.w+dx;if(d.includes("s"))box.h=q.h+dy;
         if(d.includes("w")){box.x=q.x+dx;box.w=q.w-dx;}if(d.includes("n")){box.y=q.y+dy;box.h=q.h-dy;}
         box.w=Math.max(100,box.w);box.h=Math.max(70,box.h);
         if(l.snap){if(d.includes("w"))box.x=Math.round(box.x/l.grid)*l.grid;if(d.includes("n"))box.y=Math.round(box.y/l.grid)*l.grid;if(d.includes("e"))box.w=Math.round((box.x+box.w)/l.grid)*l.grid-box.x;if(d.includes("s"))box.h=Math.round((box.y+box.h)/l.grid)*l.grid-box.y;}
         if(l.smart)box=alignResize(box,targets,d);
-        const memberLeft=Math.min(...gesture.starts.map(s=>s.x))-10,memberTop=Math.min(...gesture.starts.map(s=>s.y))-10,memberRight=Math.max(...gesture.starts.map(s=>s.x+s.w))+10,memberBottom=Math.max(...gesture.starts.map(s=>s.y+s.h))+10;
-        box.x=Math.min(box.x,memberLeft);box.y=Math.min(box.y,memberTop);box.w=Math.max(box.w,memberRight-box.x);box.h=Math.max(box.h,memberBottom-box.y);
-        box.x=clamp(box.x,0,l.width-100);box.y=clamp(box.y,0,l.height-70);box.w=Math.min(box.w,l.width-box.x);box.h=Math.min(box.h,l.height-box.y);
-        Object.assign(g,{x:box.x,y:box.y,w:box.w,h:box.h});
-        const surface=canvas.querySelector(`.nexus-group-surface[data-group-id="${g.id}"]`);if(surface)Object.assign(surface.style,{left:`${box.x}px`,top:`${box.y}px`,width:`${box.w}px`,height:`${box.h}px`});
+        box.x=clamp(box.x,0,Math.max(0,l.width-100));box.y=clamp(box.y,0,Math.max(0,l.height-70));
+        box.w=Math.min(Math.max(100,box.w),l.width-box.x);box.h=Math.min(Math.max(70,box.h),l.height-box.y);
+        const resized = resizeGroupFrame(sheet._activeGroups ?? [], g.id, box);
+        if (resized.ok) {
+          const updated = resized.groups.find(item => String(item.id) === String(g.id));
+          if (updated) Object.assign(g, updated);
+        }
         sizeReadout.textContent = `Tamanho: ${Math.round(box.w)} × ${Math.round(box.h)} px`; sizeReadout.hidden = false;
         sizeReadout.style.left = `${clamp(box.x + box.w - 180, 4, l.width - 184)}px`; sizeReadout.style.top = `${Math.max(4, box.y - 34)}px`;
       }else{
