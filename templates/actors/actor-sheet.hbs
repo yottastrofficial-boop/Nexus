@@ -356,10 +356,10 @@ remove legacy typography selects                  <label class="nexus-inspector-
                       </span>
                       <span class="nexus-layer-name">{{layer.label}}</span>
                     </button>
-                    <button type="button" class="nexus-layer-state" data-layer-visibility="{{layer.kind}}:{{layer.id}}" aria-label="{{#if layer.hidden}}Exibir{{else}}Ocultar{{/if}} {{layer.label}}" title="{{#if layer.inheritedHidden}}Oculto por um grupo ancestral{{else if layer.hidden}}Oculto{{else}}Visível{{/if}}">
+                    <button type="button" class="nexus-layer-state" data-layer-visibility="{{layer.kind}}:{{layer.id}}" {{#if layer.inheritedHiddenOnly}}disabled aria-label="Oculto por um grupo ancestral" title="Altere a visibilidade do grupo ancestral para exibir este elemento"{{else}}aria-label="{{#if layer.ownHidden}}Exibir{{else}}Ocultar{{/if}} {{layer.label}}" title="{{#if layer.inheritedHidden}}Oculto por um grupo ancestral e também ocultado localmente{{else if layer.ownHidden}}Oculto{{else}}Visível{{/if}}"{{/if}}>
                       <i class="fa-solid {{#if layer.hidden}}fa-eye-slash{{else}}fa-eye{{/if}}" aria-hidden="true"></i>
                     </button>
-                    <button type="button" class="nexus-layer-state" data-layer-lock="{{layer.kind}}:{{layer.id}}" aria-label="{{#if layer.locked}}Desbloquear{{else}}Bloquear{{/if}} {{layer.label}}" title="{{#if layer.inheritedLocked}}Bloqueado por um grupo ancestral{{else if layer.locked}}Bloqueado{{else}}Desbloqueado{{/if}}">
+                    <button type="button" class="nexus-layer-state" data-layer-lock="{{layer.kind}}:{{layer.id}}" {{#if layer.inheritedLockedOnly}}disabled aria-label="Bloqueado por um grupo ancestral" title="Altere o bloqueio do grupo ancestral para desbloquear este elemento"{{else}}aria-label="{{#if layer.ownLocked}}Desbloquear{{else}}Bloquear{{/if}} {{layer.label}}" title="{{#if layer.inheritedLocked}}Bloqueado por um grupo ancestral e também bloqueado localmente{{else if layer.ownLocked}}Bloqueado{{else}}Desbloqueado{{/if}}"{{/if}}>
                       <i class="fa-solid {{#if layer.locked}}fa-lock{{else}}fa-lock-open{{/if}}" aria-hidden="true"></i>
                     </button>
                   </div>
