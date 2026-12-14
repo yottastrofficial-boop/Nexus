@@ -1,16 +1,24 @@
 /**
- * Shared contact geometry for Canvas surfaces.
- * Runs in every sheet mode, not only while the Appearance editor is active.
+ * Shared contact geometry for Canvas components and group surfaces.
+ * Contacts are detected in rendered coordinates so fractional CSS positions
+ * are handled consistently with the visible result.
  */
 const cornerNames = ["tl", "tr", "br", "bl"];
-const sideNames = ["top", "right", "bottom", "left"];
+const DEFAULT_CONTACT_TOLERANCE = 0.75;
 const observerByCanvas = new WeakMap();
+
+const normalizeTolerance = value => {
+  const parsed = Number(value);
+  return Number.isFinite(parsed) ? Math.max(0, parsed) : DEFAULT_CONTACT_TOLERANCE;
+};
+
 /**
  * Enumerate only surface pairs whose bounding boxes can touch.
  * A horizontal sweep avoids comparing every distant pair on large canvases.
  * Returned indices refer to the original rectangles array.
  */
-export function* iterateCanvasContactPairs(rectangles = [], tolerance = 2.5) {
+export function* iterateCanvasContactPairs(rectangles = [], tolerance = DEFAULT_CONTACT_TOLERANCE) {
+  const safeTolerance = normalizeTolerance(tolerance);
   const ordered = rectangles
     .map((rect, index) => ({ rect, index }))
     .sort((a, b) => a.rect.left - b.rect.left || a.index - b.index);
@@ -19,8 +27,8 @@ export function* iterateCanvasContactPairs(rectangles = [], tolerance = 2.5) {
     const a = ordered[i];
     for (let j = i + 1; j < ordered.length; j++) {
       const b = ordered[j];
-      if (b.rect.left > a.rect.right + tolerance) break;
-      if (b.rect.top > a.rect.bottom + tolerance || b.rect.bottom < a.rect.top - tolerance) continue;
+      if (b.rect.left > a.rect.right + safeTolerance) break;
+      if (b.rect.top > a.rect.bottom + safeTolerance || b.rect.bottom < a.rect.top - safeTolerance) continue;
       yield [a.index, b.index];
     }
   }
@@ -28,56 +36,120 @@ export function* iterateCanvasContactPairs(rectangles = [], tolerance = 2.5) {
 
 const getRect = node => {
   const rect = node.getBoundingClientRect();
-  return { left: rect.left, top: rect.top, right: rect.right, bottom: rect.bottom, width: rect.width, height: rect.height };
+  const left = Number(rect.left) || 0;
+  const top = Number(rect.top) || 0;
+  const width = Math.max(0, Number(rect.width) || 0);
+  const height = Math.max(0, Number(rect.height) || 0);
+  return {
+    left,
+    top,
+    right: Number.isFinite(Number(rect.right)) ? Number(rect.right) : left + width,
+    bottom: Number.isFinite(Number(rect.bottom)) ? Number(rect.bottom) : top + height,
+    width,
+    height
+  };
 };
 
-export function updateCanvasConnectedCorners(canvas, tolerance = 2.5) {
+const getCorners = rect => [
+  { name: "tl", x: rect.left, y: rect.top },
+  { name: "tr", x: rect.right, y: rect.top },
+  { name: "br", x: rect.right, y: rect.bottom },
+  { name: "bl", x: rect.left, y: rect.bottom }
+];
+
+const pointTouchesBorder = (point, rect, tolerance) => {
+  const horizontal = (Math.abs(point.y - rect.top) <= tolerance || Math.abs(point.y - rect.bottom) <= tolerance)
+    && point.x >= rect.left - tolerance && point.x <= rect.right + tolerance;
+  const vertical = (Math.abs(point.x - rect.left) <= tolerance || Math.abs(point.x - rect.right) <= tolerance)
+    && point.y >= rect.top - tolerance && point.y <= rect.bottom + tolerance;
+  return horizontal || vertical;
+};
+
+const isVisibleSurface = (node, rect) => !node.hidden
+  && !node.classList?.contains("is-layer-hidden")
+  && rect.width > 0
+  && rect.height > 0;
+
+export function updateCanvasConnectedCorners(canvas, tolerance = DEFAULT_CONTACT_TOLERANCE) {
   if (!canvas?.querySelectorAll) return { surfaces: 0, contacts: 0 };
-  const allComponents = [...canvas.querySelectorAll(".nexus-component")];
-  for (const node of allComponents) {
+  const safeTolerance = normalizeTolerance(tolerance);
+  const components = [...canvas.querySelectorAll(".nexus-component")];
+  const groupSurfaces = [...canvas.querySelectorAll(".nexus-group-surface")];
+
+  for (const node of components) {
     const rect = getRect(node);
     const width = Number.parseFloat(node.style?.width) || node.offsetWidth || rect.width;
     const height = Number.parseFloat(node.style?.height) || node.offsetHeight || rect.height;
     if (width < 100 || height < 100) node.classList.add("is-compact");
     else node.classList.remove("is-compact");
   }
-  // Group membership changes ownership and background, not the geometry of a
-  // component's own border. Every visible card must participate so adjacent
-  // grouped cards keep their internal dividers and correctly connected corners.
-  const surfaces = allComponents.map(node => ({ node, prefix: "nexus-component" }));
-  for (const { node, prefix } of surfaces) node.classList.remove(
-    ...cornerNames.map(name => prefix + "-corner-square-" + name),
-    ...sideNames.map(side => prefix + "-touching-" + side)
-  );
-  const visible = surfaces.map(surface => ({ ...surface, rect: getRect(surface.node) }))
-    .filter(item => !item.node.hidden && item.rect.width > 0 && item.rect.height > 0);
-  const pointTouchesBorder = (point, rect) => {
-    const horizontal = (Math.abs(point.y - rect.top) <= tolerance || Math.abs(point.y - rect.bottom) <= tolerance)
-      && point.x >= rect.left - tolerance && point.x <= rect.right + tolerance;
-    const vertical = (Math.abs(point.x - rect.left) <= tolerance || Math.abs(point.x - rect.right) <= tolerance)
-      && point.y >= rect.top - tolerance && point.y <= rect.bottom + tolerance;
-    return horizontal || vertical;
+
+  const surfaces = [
+    ...components.map(node => ({ node, kind: "component", prefix: "nexus-component", id: String(node.dataset?.id ?? ""), ownerGroupId: String(node.dataset?.groupId ?? "") })),
+    ...groupSurfaces.map(node => ({ node, kind: "group", prefix: "nexus-group", id: String(node.dataset?.groupId ?? ""), parentGroupId: String(node.dataset?.parentGroupId ?? "") }))
+  ];
+
+  for (const surface of surfaces) {
+    surface.node.classList.remove(...cornerNames.map(name => `${surface.prefix}-corner-square-${name}`));
+    surface.rect = getRect(surface.node);
+  }
+  const visible = surfaces.filter(surface => isVisibleSurface(surface.node, surface.rect));
+
+  const parentByGroupId = new Map(groupSurfaces.map(node => [
+    String(node.dataset?.groupId ?? ""),
+    String(node.dataset?.parentGroupId ?? "")
+  ]).filter(([id]) => id));
+
+  const isAncestorGroup = (ancestorId, descendantId) => {
+    let current = String(descendantId ?? "");
+    const visited = new Set();
+    while (current && !visited.has(current)) {
+      visited.add(current);
+      current = parentByGroupId.get(current) ?? "";
+      if (current === String(ancestorId)) return true;
+    }
+    return false;
   };
+
+  const componentBelongsToGroup = (component, groupId) => {
+    const ownerId = component.ownerGroupId;
+    return Boolean(ownerId && (ownerId === groupId || isAncestorGroup(groupId, ownerId)));
+  };
+
+  const markCorners = (source, target) => {
+    let found = false;
+    for (const corner of getCorners(source.rect)) {
+      if (!pointTouchesBorder(corner, target.rect, safeTolerance)) continue;
+      source.node.classList.add(`${source.prefix}-corner-square-${corner.name}`);
+      found = true;
+    }
+    return found;
+  };
+
   let contacts = 0;
-  for (const [i, j] of iterateCanvasContactPairs(visible.map(item => item.rect), tolerance)) {
+  for (const [i, j] of iterateCanvasContactPairs(visible.map(item => item.rect), safeTolerance)) {
     const a = visible[i], b = visible[j];
-    const overlapX = Math.min(a.rect.right, b.rect.right) - Math.max(a.rect.left, b.rect.left);
-    const overlapY = Math.min(a.rect.bottom, b.rect.bottom) - Math.max(a.rect.top, b.rect.top);
+
+    // Nested group frames contain their descendants by design; they are not
+    // adjacent surfaces and must not lose their rounded outer corners.
+    if (a.kind === "group" && b.kind === "group"
+      && (isAncestorGroup(a.id, b.id) || isAncestorGroup(b.id, a.id))) continue;
+
     let touching = false;
-    if (overlapX > tolerance) {
-      if (Math.abs(a.rect.bottom - b.rect.top) <= tolerance) { a.node.classList.add(a.prefix + "-touching-bottom"); b.node.classList.add(b.prefix + "-touching-top"); touching = true; }
-      if (Math.abs(a.rect.top - b.rect.bottom) <= tolerance) { a.node.classList.add(a.prefix + "-touching-top"); b.node.classList.add(b.prefix + "-touching-bottom"); touching = true; }
+    if (a.kind === "component" && b.kind === "group" && componentBelongsToGroup(a, b.id)) {
+      // The containing group owns its frame. Only the member's corners are
+      // squared where its own edge actually meets that frame.
+      touching = markCorners(a, b);
+    } else if (b.kind === "component" && a.kind === "group" && componentBelongsToGroup(b, a.id)) {
+      touching = markCorners(b, a);
+    } else {
+      const aTouches = markCorners(a, b);
+      const bTouches = markCorners(b, a);
+      touching = aTouches || bTouches;
     }
-    if (overlapY > tolerance) {
-      if (Math.abs(a.rect.right - b.rect.left) <= tolerance) { a.node.classList.add(a.prefix + "-touching-right"); b.node.classList.add(b.prefix + "-touching-left"); touching = true; }
-      if (Math.abs(a.rect.left - b.rect.right) <= tolerance) { a.node.classList.add(a.prefix + "-touching-left"); b.node.classList.add(b.prefix + "-touching-right"); touching = true; }
-    }
-    const cornersA = [{name:"tl",x:a.rect.left,y:a.rect.top},{name:"tr",x:a.rect.right,y:a.rect.top},{name:"br",x:a.rect.right,y:a.rect.bottom},{name:"bl",x:a.rect.left,y:a.rect.bottom}];
-    const cornersB = [{name:"tl",x:b.rect.left,y:b.rect.top},{name:"tr",x:b.rect.right,y:b.rect.top},{name:"br",x:b.rect.right,y:b.rect.bottom},{name:"bl",x:b.rect.left,y:b.rect.bottom}];
-    for (const corner of cornersA) if (pointTouchesBorder(corner,b.rect)) { a.node.classList.add(a.prefix + "-corner-square-" + corner.name); touching = true; }
-    for (const corner of cornersB) if (pointTouchesBorder(corner,a.rect)) { b.node.classList.add(b.prefix + "-corner-square-" + corner.name); touching = true; }
     if (touching) contacts++;
   }
+
   return { surfaces: visible.length, contacts };
 }
 
@@ -87,14 +159,11 @@ export function observeCanvasConnectedCorners(canvas) {
   if (!record) {
     let frame = 0;
     const schedule = () => {
-      // Pointer and keyboard gestures already perform one final scan on release.
       if (canvas.dataset?.nexusGestureActive === "true" || frame) return;
       frame = requestAnimationFrame(() => { frame = 0; updateCanvasConnectedCorners(canvas); });
     };
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null;
     const mutationObserver = typeof MutationObserver === "function" ? new MutationObserver(schedule) : null;
-    // Position changes do not trigger ResizeObserver. Watch inline geometry and
-    // inserted/removed surfaces so corner classes stay correct after Inspector edits.
     mutationObserver?.observe(canvas, { subtree: true, childList: true, attributes: true, attributeFilter: ["style"] });
     record = { observer, mutationObserver, observed: new Set(), schedule };
     observerByCanvas.set(canvas, record);
