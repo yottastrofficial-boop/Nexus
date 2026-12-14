@@ -15,7 +15,21 @@ export function restoreCanvasGestureStart(gesture) {
       height: `${item.h}px`
     });
   }
-  if (gesture.type === "group-resize-disabled" && gesture.group && gesture.groupStart) {
+  const restoreRecord = (target, snapshot) => {
+    if (!target || !snapshot) return;
+    for (const key of Object.keys(target)) {
+      if (!Object.prototype.hasOwnProperty.call(snapshot, key)) delete target[key];
+    }
+    Object.assign(target, structuredClone(snapshot));
+  };
+  if (gesture.type === "group-move") {
+    const snapshots = new Map((gesture.groupSnapshot ?? []).map(group => [String(group.id), group]));
+    for (const target of gesture.groupTargets ?? []) {
+      restoreRecord(target, snapshots.get(String(target.id)));
+    }
+  } else if (gesture.type === "group-resize" && gesture.group && gesture.groupStartData) {
+    restoreRecord(gesture.group, gesture.groupStartData);
+  } else if (gesture.type === "group-resize-disabled" && gesture.group && gesture.groupStart) {
     Object.assign(gesture.group, gesture.groupStart);
   }
 }
@@ -446,9 +460,10 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const blockedByAncestor = ancestors.some(ancestor => ancestor?.locked || ancestor?.hidden);
       if (blockedByAncestor || group.locked || group.hidden) return false;
       if (!starts.length && !hasFixedFrame) return false;
+      const groupTargets = (sheet._activeGroups ?? []).filter(item => movableGroupIds.has(String(item.id)));
       gesture = {
         type: "group-move", pointerId: event.pointerId, start: p, starts, group, groupStart,
-        groupSnapshot: clone((sheet._activeGroups ?? []).filter(item => movableGroupIds.has(String(item.id)))), historyCaptured: false, moved: false
+        groupTargets, groupSnapshot: clone(groupTargets), historyCaptured: false, moved: false
       };
       canvas.setPointerCapture(event.pointerId);
       event.preventDefault();
@@ -477,7 +492,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       sheet._nexusCanvasKeyboardFocus = true;
       sheet._nexusInteractionActive = true;
       canvas.dataset.nexusGestureActive = "true";
-      gesture = { type: "group-resize", pointerId: event.pointerId, direction, start: p, starts: [], group, groupStart, historyCaptured: false, moved: false };
+      gesture = { type: "group-resize", pointerId: event.pointerId, direction, start: p, starts: [], group, groupStart, groupStartData: clone(group), historyCaptured: false, moved: false };
       canvas.setPointerCapture(event.pointerId);
       event.preventDefault();
       return true;
