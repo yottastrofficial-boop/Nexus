@@ -138,3 +138,14 @@ assert.ok(source.includes("translateGroupContents(gesture.groupSnapshot, [], ges
   "moving a group must translate its nested fixed frames by the same delta as its movable cards");
 assert.ok(source.includes("const { frames } = computeGroupFrames(activeGroups, geometryComponents)"),
   "live group surfaces must respect fixed frames and content-derived frames through one geometry model");
+
+assert.ok(source.includes("const beginGroupResize = (group, direction, p, event) =>"),
+  "fixed group frames must expose a dedicated pointer-resize gesture");
+assert.ok(source.includes('type: "group-resize", direction, start: p'),
+  "group resizing must be modeled as a separate gesture from card resizing");
+assert.ok(source.includes("resizeGroupFrame(sheet._activeGroups ?? [], g.id, box)"),
+  "pointer resizing must persist through the canonical fixed-frame operation");
+assert.ok(source.includes('event.target?.closest?.(".nexus-group-resize-handle")'),
+  "resize handles must be recognized before generic button interactions are ignored");
+assert.ok(source.includes('event.target?.closest?.(".nexus-group-resize-handle")') && source.includes('["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]'),
+  "group resize handles must support keyboard arrow adjustments");
