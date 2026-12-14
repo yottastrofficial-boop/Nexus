@@ -1,3 +1,5 @@
+**Build em preparação na `main`: 1.0.0.246.** A versão estável do manifesto permanece em 1.0.0.245 até a publicação oficial do pacote e a confirmação do asset `nexus.zip`.
+
 # NEXUS RPG
 
 **Build 1.0.0.245 — estável publicada para Foundry VTT.** Inclui a hierarquia visual do Canvas, reordenação contextual, movimentação por arrastar e soltar e melhorias no painel Organização.
