@@ -78,3 +78,25 @@ O Canvas continua sendo a superfície central. O menu de contexto deve oferecer 
 - Menus contextuais funcionam com mouse, teclado e alvos dinâmicos.
 - A Biblioteca mantém abas independentes, fechamento, criação e restauração de sessão.
 - Não há regressões nos testes automatizados e a validação manual no Foundry 14.360 cobre os sete destinos.
+
+
+## Implementação incremental — primeira fatia
+
+**Branch:** `feat/canvas-lateral-tools-workspace`  
+**Escopo:** refinamento da navegação lateral sem alterar a arquitetura dos painéis.
+
+- A ficha permanece como superfície Canvas; a navegação continua fora do DOM da ficha, no portal flutuante associado à janela proprietária.
+- A barra esquerda foi reorganizada em três grupos: Editor e aparência; Estrutura e comportamento; Biblioteca.
+- Os sete destinos existentes foram preservados: Configurações, Aparência, Propriedades, Camadas/Organização, Estrutura de dados, Comportamento e Biblioteca.
+- A barra direita continua exclusiva para páginas/layouts e criação de página; não recebe menus gerais da aplicação.
+- Os botões passaram a expor o estado ativo por `aria-pressed`, com hierarquia visual, separadores discretos, foco visível e respeito a movimento reduzido.
+- Não foram removidos painéis, chaves, serviços, dados persistidos ou fluxos de edição.
+- Foi adicionado o contrato automatizado `tests/floating-canvas-tool-rail.test.mjs`. A execução no ambiente completo e a homologação no Foundry VTT 14.360 ainda são necessárias.
+
+### Próximas etapas
+
+1. Validar os sete destinos e a barra de páginas no Foundry VTT 14.360, incluindo foco, fechamento e re-render da ficha.
+2. Revisar menus contextuais de Canvas, componente e grupo, mantendo ações equivalentes por teclado.
+3. Definir e testar o contrato do Inspector contextual antes de migrar Propriedades e Organização.
+4. Migrar os demais destinos um por vez, preservando janelas e estados atuais até comprovar paridade funcional.
+5. Só depois avaliar a remoção de navegação redundante ou a consolidação de painéis.
