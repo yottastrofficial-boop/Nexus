@@ -713,8 +713,12 @@ export class NexusActorSheet extends NexusActorSheetBase {
         kind: "component",
         hidden: !!component.hidden || state.hidden,
         locked: !!component.locked || state.locked,
+        ownHidden: !!component.hidden,
+        ownLocked: !!component.locked,
         inheritedHidden: state.hidden,
-        inheritedLocked: state.locked
+        inheritedLocked: state.locked,
+        inheritedHiddenOnly: !!state.hidden && !component.hidden,
+        inheritedLockedOnly: !!state.locked && !component.locked
       }];
     }));
     const visibleLayerRows = [];
@@ -749,6 +753,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
         ownLocked: state.ownLocked,
         inheritedHidden: state.inheritedHidden,
         inheritedLocked: state.inheritedLocked,
+        inheritedHiddenOnly: !!state.inheritedHidden && !state.ownHidden,
+        inheritedLockedOnly: !!state.inheritedLocked && !state.ownLocked,
         componentIds: row.componentIds,
         directComponentIds: row.directComponentIds,
         childGroupIds: children,
