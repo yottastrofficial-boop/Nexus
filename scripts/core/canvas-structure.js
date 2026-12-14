@@ -282,6 +282,11 @@ function isDescendantNode(nodeKey, ancestorKey, parentByNode) {
  */
 export function moveCanvasNode(groups = [], components = [], layout = {}, nodeRef, destinationGroupId = "", index = undefined) {
   const structure = buildCanvasStructure(groups, components, layout);
+  if (structure.diagnostics.some(item =>
+    ["duplicate-group-id", "duplicate-component-id", "duplicate-component-owner", "group-cycle"].includes(item.code)
+  )) {
+    return { ok: false, reason: "ambiguous-identities", groups, layout };
+  }
   const ref = { type: nodeRef?.type, id: asId(nodeRef?.id) };
   if (!isValidRef(ref)) return { ok: false, reason: "invalid-node", groups, layout };
   if (ref.type === "group" ? !structure.groupById.has(ref.id) : !structure.componentById.has(ref.id)) {
