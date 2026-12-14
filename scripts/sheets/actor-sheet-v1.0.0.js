@@ -761,13 +761,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
       : [];
     const rendered = components.map(component => {
       const state = effectiveGroupState(component);
-      const borderColor = String(component.borderColor ?? "").trim().toLowerCase();
-      const hasCustomBorder = !!borderColor
-        && borderColor !== "transparent"
-        && borderColor !== "none"
-        && !(/^#[0-9a-f]{4}$/.test(borderColor) && borderColor.endsWith("0"))
-        && !(/^#[0-9a-f]{8}$/.test(borderColor) && borderColor.endsWith("00"))
-        && !(/^rgba?\\([^)]*(?:,|\\/)\\s*0(?:\\.0+)?%?\\s*\\)$/).test(borderColor);
+      const borderColor = String(component.borderColor ?? "").trim().toLowerCase().replaceAll(" ", "");
+      const hasCustomBorder = !!borderColor && ![
+        "transparent", "none", "#0000", "#00000000",
+        "rgba(0,0,0,0)", "hsla(0,0%,0%,0)"
+      ].includes(borderColor);
       return this._componentContext({
         ...component,
         hidden: !!component.hidden || state.hidden,
