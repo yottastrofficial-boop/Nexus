@@ -3387,7 +3387,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const current = pending?.layouts ?? (this.actor.getFlag("nexus", "layouts") ?? {});
       const currentActive = pending?.active ?? this._activeLayoutId();
       const state = stack[stack.length - 1];
-      await this._writeLayouts(clone(state.layouts), state.active);
+      await this._writeLayouts(clone(state.layouts), state.active, { render: false });
       stack.pop();
       other.push({layouts:clone(current),active:currentActive});
       this._selectedIds = new Set();
