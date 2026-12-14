@@ -98,6 +98,8 @@ assert.match(listeners, /sheet\._moveCanvasNode\?\.\(node, destination, index\)/
   "drop operations must use the canonical Canvas node movement transaction");
 assert.match(template, /draggable="true" data-layer-node-type="{{layer\.kind}}" data-layer-node-id="{{layer\.id}}"/,
   "layer rows must expose stable typed identities to drag and drop");
+assert.doesNotMatch(listeners, /removeAttr\("draggable"\)/,
+  "the listener setup must not silently disable the layer tree's drag-and-drop interaction");
 assert.match(sheet, /normalizeGroupSelection\(/,
   "the sheet must delegate visual-to-structural selection normalization to the canonical hierarchy helper");
 assert.match(template, /<summary>[\s\S]*<span>Adicionar<\/span>[\s\S]*data-action="add-component" data-type="custom-card"[\s\S]*data-action="create-empty-group"/,
