@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createSheetInteractionState } from "../scripts/sheets/sheet-interaction-state.js";
+import { isCanvasGesturePointer, restoreCanvasGestureStart } from "../scripts/sheets/canvas-interactions.js";
 import { resolveSheetFocusTarget } from "../scripts/sheets/sheet-focus-controller.js";
 import { shouldUseLocalTheme } from "../scripts/core/theme.js";
 
@@ -175,6 +176,27 @@ assert.match(sheet, /moveCanvasNodes\(/,
   "the layer-parent command must use the canonical multi-node move transaction");
 assert.match(sheet, /ungroupCanvasNodes\(/,
   "ungrouping must preserve mixed child order through the structural transaction");
+
+const pointerGesture = { pointerId: 7 };
+assert.equal(isCanvasGesturePointer(pointerGesture, { pointerId: 7 }), true,
+  "only the pointer that started a Canvas gesture may continue it");
+assert.equal(isCanvasGesturePointer(pointerGesture, { pointerId: 8 }), false,
+  "secondary pointers must not mutate an active Canvas gesture");
+assert.equal(isCanvasGesturePointer(pointerGesture, {}), false,
+  "events without the owning pointer ID must not finish a gesture");
+const visualNode = { style: { left: "90px", top: "80px", width: "40px", height: "30px" } };
+restoreCanvasGestureStart({ starts: [{ el: visualNode, x: 10, y: 20, w: 100, h: 60 }] });
+assert.deepEqual(visualNode.style, { left: "10px", top: "20px", width: "100px", height: "60px" },
+  "canceling a pointer gesture must restore the exact starting card geometry");
+const resizedGroup = { x: 50, y: 60, w: 400, h: 300 };
+restoreCanvasGestureStart({
+  type: "group-resize-disabled",
+  group: resizedGroup,
+  groupStart: { x: 5, y: 6, w: 200, h: 100 }
+});
+assert.deepEqual(resizedGroup, { x: 5, y: 6, w: 200, h: 100 },
+  "canceling a group-frame resize must restore its original frame");
+
 console.log("Actor sheet editor regression checks passed.");
 
  
