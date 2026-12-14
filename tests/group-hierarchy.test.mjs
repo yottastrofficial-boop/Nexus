@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { buildCanvasStructure, moveCanvasNode, reorderCanvasNodes } from "../scripts/core/canvas-structure.js";
+import { buildCanvasStructure, moveCanvasNode, moveCanvasNodes, reorderCanvasNodes } from "../scripts/core/canvas-structure.js";
 import {
   buildGroupHierarchy,
   normalizeGroupSelection,
@@ -493,4 +493,20 @@ assert.deepEqual(
   ambiguousOwnerGroups.map(group => group.componentIds),
   [["ambiguous-component"], ["ambiguous-component"]],
   "refusing an ambiguous move must leave the source records untouched"
+);
+assert.equal(
+  moveCanvasNodes(
+    ambiguousOwnerGroups, ambiguousOwnerComponents, {},
+    [{ type: "component", id: "ambiguous-component" }], "ambiguous-owner-b"
+  ).reason,
+  "ambiguous-identities",
+  "bulk moves must reject duplicate component ownership"
+);
+assert.equal(
+  reorderCanvasNodes(
+    ambiguousOwnerGroups, ambiguousOwnerComponents, {},
+    [{ type: "component", id: "ambiguous-component" }], "front"
+  ).reason,
+  "ambiguous-identities",
+  "layer reordering must reject duplicate component ownership"
 );
