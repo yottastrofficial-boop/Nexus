@@ -136,3 +136,6 @@ assert.ok(pasteMethod.includes("if (!copies.length && !groupCopies.length) retur
   "clipboard paste must support group-only payloads while rejecting empty payloads");
 assert.ok(pasteMethod.indexOf("if (!layout) return false;") < pasteMethod.indexOf("sheet._captureHistory()"),
   "a failed paste without an active layout must not create an undo entry");
+
+assert.ok(source.includes('!sheet._clipboard?.groups?.length'),
+  "keyboard paste must accept group-only clipboard payloads, including empty fixed groups");
