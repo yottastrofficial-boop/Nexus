@@ -10,6 +10,25 @@ export function normalizeGroupFrame(frame) {
   return { x, y, w, h };
 }
 
+/** Returns a copied group with its explicit/legacy fixed frame shifted by a Canvas-space delta. */
+export function translateGroupFrame(group, dx, dy) {
+  if (!group || typeof group !== "object") return group;
+  const deltaX = finite(dx), deltaY = finite(dy);
+  if (deltaX === null || deltaY === null) return { ...group };
+  const next = { ...group };
+  const explicit = normalizeGroupFrame(group.frame);
+  if (explicit) next.frame = { ...explicit, x: explicit.x + deltaX, y: explicit.y + deltaY };
+  if (group.geometryMode === "fixed") {
+    const legacy = normalizeGroupFrame(group);
+    if (legacy) Object.assign(next, { x: legacy.x + deltaX, y: legacy.y + deltaY, w: legacy.w, h: legacy.h });
+  }
+  if (group.layoutOrigin && typeof group.layoutOrigin === "object") {
+    const x = finite(group.layoutOrigin.x), y = finite(group.layoutOrigin.y);
+    if (x !== null && y !== null) next.layoutOrigin = { ...group.layoutOrigin, x: x + deltaX, y: y + deltaY };
+  }
+  return next;
+}
+
 const rectFromComponent = component => component?.hidden ? null : normalizeGroupFrame({
   x: component?.x, y: component?.y, w: component?.w, h: component?.h
 });
