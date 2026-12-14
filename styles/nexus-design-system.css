@@ -1971,12 +1971,20 @@ html.nexus-design-system :is(.nexus-panel-window) .nexus-settings-section :is(in
 }
 
 
-/* Canvas selection uses the real component/group border only.
-   It must not recolor card surfaces or add an external outline. */
+/* Component selection changes only the existing border color. */
 html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.is-selected,
-html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.is-selection-highlight,
+html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.is-selection-highlight {
+  outline: none !important;
+  outline-offset: 0 !important;
+  border-color: var(--nexus-highlight-color,#78b7e8) !important;
+  box-shadow: none !important;
+}
+/* Group selection keeps its configured frame color and suppresses external effects. */
 html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-group-surface.is-selected {
-  border-color: var(--nexus-component-border, var(--nexus-group-border, var(--nexus-panel-border,#52647b))) !important;
+  outline: none !important;
+  outline-offset: 0 !important;
+  border-color: var(--nexus-group-border, var(--nexus-panel-border,#52647b)) !important;
+  box-shadow: none !important;
 }
 
 /* NEXUS 1.0.0.184 — estabilização das abas e dos painéis do Canvas. */
@@ -2150,18 +2158,26 @@ html.nexus-design-system .nexus-panel-window .nexus-interaction-empty-state {
 }
 
 
-/* Standalone cards use the same visible selection edge as grouped members. */
+/* Standalone cards use the same single-pixel highlight edge as grouped members. */
 html.nexus-design-system .nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-selected:not(.is-group-member) {
-  border-color: var(--nexus-component-border, var(--nexus-panel-border,#52647b)) !important;
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 42%, transparent) !important;
+  outline: none !important;
+  outline-offset: 0 !important;
+  border-color: var(--nexus-highlight-color,#78b7e8) !important;
+  box-shadow: none !important;
 }
 /* In edit mode the group surface owns its shared frame; member borders stay suppressed. */
 
 
 
-/* Group members keep visible borders and inherit their configured component/group color. */
+/* Group members inherit their configured edge until selected. */
 html.nexus-design-system .nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member {
   border-color: var(--nexus-component-border, var(--nexus-group-border, var(--nexus-panel-border,#52647b))) !important;
+}
+html.nexus-design-system .nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-member:is(.is-selected,.is-selection-highlight,.is-group-inspecting) {
+  outline: none !important;
+  outline-offset: 0 !important;
+  border-color: var(--nexus-highlight-color,#78b7e8) !important;
+  box-shadow: none !important;
 }
 
 

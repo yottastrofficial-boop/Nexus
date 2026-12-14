@@ -122,8 +122,8 @@ assert.match(selectedCanvasRule, /border-color:/,
   "Canvas selection must retain the real component border as its highlight.");
 assert.doesNotMatch(selectedCanvasRule, /background(?:-color)?\s*:/,
   "Canvas selection must not recolor the component background.");
-assert.doesNotMatch(selectedCanvasRule, /outline\s*:/,
-  "Canvas selection must not add an external outline.");
+assert.match(selectedCanvasRule, /outline:\s*none\s*!important/,
+  "Canvas selection must explicitly suppress the external outline.");
 
 
 const groupSelectionRules = [...legacyStyles.matchAll(/[^{}]*\.nexus-group-surface\.is-selected[^{}]*\{[^{}]*\}/g)].map(match => match[0]);
