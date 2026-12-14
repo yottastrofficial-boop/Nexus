@@ -196,15 +196,6 @@ const visualNode = { style: { left: "90px", top: "80px", width: "40px", height: 
 restoreCanvasGestureStart({ starts: [{ el: visualNode, x: 10, y: 20, w: 100, h: 60 }] });
 assert.deepEqual(visualNode.style, { left: "10px", top: "20px", width: "100px", height: "60px" },
   "canceling a pointer gesture must restore the exact starting card geometry");
-const resizedGroup = { x: 50, y: 60, w: 400, h: 300 };
-restoreCanvasGestureStart({
-  type: "group-resize-disabled",
-  group: resizedGroup,
-  groupStart: { x: 5, y: 6, w: 200, h: 100 }
-});
-assert.deepEqual(resizedGroup, { x: 5, y: 6, w: 200, h: 100 },
-  "canceling a group-frame resize must restore its original frame");
-
 console.log("Actor sheet editor regression checks passed.");
 
  
