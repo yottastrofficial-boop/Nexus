@@ -1,3 +1,7 @@
+## Versão 1.0.0.250 — Canvas, menus minimalistas e abas da Biblioteca
+
+A versão 1.0.0.250 refina os contatos geométricos do Canvas, incluindo superfícies de grupos e reduzindo falsos positivos por tolerância excessiva. O highlight altera somente a cor da borda existente. As sete janelas de ferramentas adotam dimensão-base de 400 × 600 px, limitada pela viewport, e a Biblioteca compacta recebe abas horizontais minimalistas com indicação ativa por sublinhado e foco visível. A versão não altera regras de RPG nem dados persistidos. A suíte automatizada, a validação do pacote, a construção do ZIP, a publicação da release, a confirmação do asset nexus.zip e a sincronização do manifesto são gates obrigatórios do workflow oficial. A homologação manual no Foundry VTT 14.360 continua obrigatória e não é substituída pela CI.
+
 ## Versão 1.0.0.249 — cantos conectados e seleção sem contorno externo
 
 A versão 1.0.0.249 corrige a apresentação dos contatos entre componentes do Canvas, assegurando cantos retos nos vértices efetivamente conectados, inclusive em junções em T e encontros canto-a-canto. As regras finais de CSS prevalecem sobre declarações legadas de raio. A seleção altera somente a cor da borda existente, sem outline externo ou halo, mantendo a espessura. Testes de geometria e de contrato CSS são gates obrigatórios antes da publicação. A homologação manual no Foundry VTT 14.360 continua obrigatória.

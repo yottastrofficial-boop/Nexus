@@ -1,3 +1,14 @@
+## 1.0.0.250 — Canvas, menus minimalistas e abas da Biblioteca
+
+- Refina o cálculo de contatos geométricos do Canvas: reduz a tolerância para evitar falsos contatos, inclui superfícies de grupos e distingue contenção hierárquica de adjacência.
+- Mantém os cantos dos quadros ancestrais quando um membro encosta no próprio quadro e aplica o ajuste local ao membro.
+- Consolida o highlight para alterar somente a cor da borda existente, sem outline, halo ou sombra externa.
+- Padroniza as sete janelas de ferramentas em uma dimensão-base de 400 × 600 px, respeitando os limites da viewport e sem redimensionamento manual.
+- Corrige a rolagem e adapta a Biblioteca à largura compacta, preservando busca, filtros, abas, ações, persistência e serviços.
+- Aplica às abas independentes da Biblioteca o mesmo tratamento minimalista: navegação horizontal, indicação ativa por sublinhado, títulos truncados e foco visível.
+- Amplia os contratos automatizados para geometria, CSS, menus, Biblioteca e acessibilidade de teclado.
+- Não altera regras de RPG, documentos persistidos ou a estrutura dos dados dos personagens.
+
 ## 1.0.0.249 — cantos conectados e seleção sem contorno externo
 
 - Reforça a aplicação dos cantos retos nos quatro vértices dos componentes que efetivamente encostam em bordas ou cantos de outros componentes no Canvas, incluindo junções em T e encontros canto-a-canto.

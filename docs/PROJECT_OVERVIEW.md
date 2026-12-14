@@ -1,3 +1,7 @@
+## Build 1.0.0.250 — Canvas, menus minimalistas e abas da Biblioteca
+
+A build 1.0.0.250 reúne três frentes integradas. No Canvas, refina a detecção de contatos geométricos, reduz falsos positivos, considera superfícies de grupos e diferencia contenção de adjacência; o highlight permanece restrito à cor da borda existente. Nas janelas de ferramentas, padroniza a dimensão-base em 400 × 600 px, com limites de viewport e sem redimensionamento manual, além de corrigir a rolagem. A Biblioteca recebe adaptação compacta e abas com navegação minimalista, sublinhado de estado ativo e foco visível. As alterações preservam serviços, persistência, dados dos personagens e regras de RPG. CI e construção do pacote são gates automatizados; a homologação visual e funcional manual no Foundry VTT 14.360 permanece necessária.
+
 ## Build 1.0.0.249 — cantos conectados e seleção sem contorno externo
 
 A build 1.0.0.249 reforça o cálculo e a aplicação visual dos cantos retos em contatos de borda, junções em T e encontros canto-a-canto. A camada final de CSS assegura que os cantos detectados não voltem a ser arredondados por regras legadas. O highlight de seleção substitui somente a cor da borda normal, sem outline deslocado, halo, sombra externa ou alteração de espessura. Foram adicionados testes automatizados de geometria e do contrato visual. Não há alteração em dados persistidos ou estrutura dos grupos. A homologação manual no Foundry VTT 14.360 permanece necessária.

@@ -1,3 +1,14 @@
+## 1.0.0.250 — Canvas, menus minimalistas e abas da Biblioteca
+
+- Refina contatos geométricos do Canvas, reduz falsos positivos e inclui superfícies de grupos no cálculo.
+- Distingue contenção hierárquica de adjacência e mantém o ajuste de cantos no membro que efetivamente toca a superfície.
+- Mantém o highlight na cor da borda existente, sem contorno externo, halo ou sombra.
+- Padroniza as sete janelas de ferramentas com dimensão-base de 400 × 600 px e limites de viewport.
+- Corrige rolagem e adapta a Biblioteca compacta; abas horizontais recebem sublinhado ativo e foco visível.
+- Preserva serviços, busca, filtros, persistência e dados existentes.
+- CI, testes, construção do pacote, publicação e sincronização do manifesto são gates do workflow oficial.
+- Homologação visual e funcional manual no Foundry VTT 14.360 permanece pendente.
+
 ## 1.0.0.249 — cantos conectados e seleção sem contorno externo
 
 - Corrige cantos de componentes em contato por borda, junção em T e encontro canto-a-canto.
