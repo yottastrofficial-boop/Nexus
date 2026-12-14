@@ -1264,8 +1264,11 @@ assert.equal(mergedLayouts.principal.width, 920);
 }
 
 const changeLayerMethod = sheetCode.slice(sheetCode.indexOf("async _changeLayer(direction)"), sheetCode.indexOf("async _reorderLayer("));
-assert.match(changeLayerMethod, /expandComponentSelectionToGroupSubtrees/,
-  "A ordenação visual deve expandir a seleção para a subárvore do grupo proprietário");
+assert.match(changeLayerMethod, /normalizeGroupSelection/);
+assert.match(changeLayerMethod, /reorderCanvasNodes/,
+  "A ordenação visual deve delegar a reordenação ao modelo hierárquico de irmãos");
+assert.ok(changeLayerMethod.indexOf("if (!result.changed)") < changeLayerMethod.indexOf("this._captureHistory()"),
+  "Uma reordenação sem efeito não deve criar uma entrada de histórico");
 const reorderLayerMethod = sheetCode.slice(sheetCode.indexOf("async _reorderLayer("), sheetCode.indexOf("async _setLayerParent("));
 assert.match(reorderLayerMethod, /reorderGroup\(layout\.groups, sourceGroup\.id, targetGroup\.id, placement\)/,
   "A operação de camada deve atualizar a ordem dos grupos irmãos na coleção persistida");
@@ -1285,14 +1288,16 @@ assert.match(sheetCode, /pendingSnapshot\.layouts = clone\(normalized\)/,
 const saveCanvasStart = sheetCode.indexOf("async _saveCanvas(");
 const saveCanvasEnd = sheetCode.indexOf("  _setSelection(", saveCanvasStart);
 const saveCanvasMethod = sheetCode.slice(saveCanvasStart, saveCanvasEnd);
-assert.match(saveCanvasMethod, /const visualOrder = \[\.\.\.layout\.components\]\.sort/,
-  "O salvamento do Canvas deve persistir a ordem visual dos componentes soltos");
-assert.match(saveCanvasMethod, /group\.componentIds = \[\.\.\.\(group\.componentIds \?\? \[\]\)\]\.sort/,
-  "O salvamento do Canvas deve alinhar a ordem dos membros diretos à pilha visual");
-assert.match(saveCanvasMethod, /visualOrder\.forEach\(\(component, index\) => \{ component\.stackOrder = index; \}\)/,
-  "O desempate stackOrder deve ser normalizado para não ultrapassar as faixas de z do renderer");
-assert.match(changeLayerMethod, /component\.stackOrder = index/,
-  "Reordenar camadas deve normalizar o desempate junto com z");
+assert.match(saveCanvasMethod, /buildCanvasStructure\(layout\.groups, layout\.components \?\? \[\], layout\)/,
+  "O salvamento do Canvas deve normalizar a ordem estrutural antes de persistir");
+assert.match(saveCanvasMethod, /layout\.rootOrder = structure\.roots\.map/,
+  "O salvamento deve persistir a ordem mista da raiz");
+assert.match(saveCanvasMethod, /group\.childOrder = children\.map/,
+  "O salvamento deve persistir a ordem mista dos filhos de cada grupo");
+assert.doesNotMatch(saveCanvasMethod, /const visualOrder =/,
+  "O salvamento não deve reconstruir a hierarquia a partir de uma pilha global");
+assert.doesNotMatch(changeLayerMethod, /component\.stackOrder = index/,
+  "Reordenar camadas não deve mais gravar uma segunda fonte de empilhamento");
 
 assert.match(sheetCode, /layoutReadSnapshots\.set\(layouts/);
 assert.match(sheetCode, /mergeLayoutSnapshots\(snapshot\.layouts, layouts, latest\)/);
