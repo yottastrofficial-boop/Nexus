@@ -10614,114 +10614,67 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   padding:0!important;
 }
 
-/* NEXUS Canvas — alças de redimensionamento de quadros de grupo. */
-.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-group-resize-handle {
-  position: absolute;
-  z-index: 6;
-  display: none;
-  width: 10px;
-  height: 10px;
-  min-width: 10px;
-  min-height: 10px;
-  padding: 0;
-  border: 1px solid var(--nexus-highlight-color, #78b7e8);
-  border-radius: 2px;
-  background: var(--nexus-panel-bg, #17212d);
-  box-shadow: 0 0 0 1px #101820aa;
-}
-.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-group-surface.is-structurally-selected .nexus-group-resize-handle {
-  display: block;
-}
-.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-group-resize-handle:disabled {
-  display: none !important;
-}
-.nexus-group-resize-handle[data-direction="n"] { top: -5px; left: calc(50% - 5px); cursor: ns-resize; }
-.nexus-group-resize-handle[data-direction="ne"] { top: -5px; right: -5px; cursor: nesw-resize; }
-.nexus-group-resize-handle[data-direction="e"] { top: calc(50% - 5px); right: -5px; cursor: ew-resize; }
-.nexus-group-resize-handle[data-direction="se"] { right: -5px; bottom: -5px; cursor: nwse-resize; }
-.nexus-group-resize-handle[data-direction="s"] { bottom: -5px; left: calc(50% - 5px); cursor: ns-resize; }
-.nexus-group-resize-handle[data-direction="sw"] { bottom: -5px; left: -5px; cursor: nesw-resize; }
-.nexus-group-resize-handle[data-direction="w"] { top: calc(50% - 5px); left: -5px; cursor: ew-resize; }
-.nexus-group-resize-handle[data-direction="nw"] { top: -5px; left: -5px; cursor: nwse-resize; }
-.nexus-sheet[data-mode="play"] .nexus-group-resize-handle { display: none !important; }
-
-
-/* NEXUS Workspace — hierarquia e acessibilidade dos controles laterais do Canvas. */
+/* NEXUS Workspace — barra lateral compacta e uniforme, sem divisórias decorativas. */
 .nexus-floating-ui .nexus-floating-left-rail {
-  display:flex !important;
-  flex-direction:column !important;
-  align-items:center !important;
-  gap:9px !important;
-  width:42px !important;
-  padding:2px 0 !important;
-}
-.nexus-floating-ui .nexus-floating-tool-group {
-  display:flex !important;
-  flex-direction:column !important;
-  align-items:center !important;
-  gap:6px !important;
-  width:100% !important;
-  padding:0 !important;
-  border:0 !important;
-  background:transparent !important;
-}
-.nexus-floating-ui .nexus-floating-rail-divider {
-  display:block !important;
-  flex:0 0 1px !important;
-  width:20px !important;
-  height:1px !important;
-  margin:1px 0 !important;
-  background:var(--nexus-panel-border,#43546a) !important;
-  opacity:.85;
-  pointer-events:none !important;
+  display:flex !important; flex-direction:column !important; align-items:center !important;
+  gap:7px !important; width:42px !important; padding:2px 0 !important;
 }
 .nexus-floating-ui .nexus-floating-left-rail button[data-floating-panel] {
-  display:grid !important;
-  place-items:center !important;
-  box-sizing:border-box !important;
-  flex:0 0 36px !important;
-  width:36px !important;
-  min-width:36px !important;
-  height:36px !important;
-  min-height:36px !important;
-  margin:0 !important;
-  padding:0 !important;
-  border:1px solid var(--nexus-panel-border,#43546a) !important;
-  border-radius:8px !important;
-  color:var(--nexus-panel-text,#e7edf5) !important;
-  background:var(--nexus-panel-surface,#263344) !important;
-  box-shadow:0 2px 7px #0004 !important;
-  cursor:pointer !important;
-  transition:border-color .12s ease,background-color .12s ease,box-shadow .12s ease,transform .12s ease !important;
+  display:grid !important; place-items:center !important; box-sizing:border-box !important;
+  flex:0 0 34px !important; width:34px !important; min-width:34px !important;
+  height:34px !important; min-height:34px !important; margin:0 !important; padding:0 !important;
+  border:1px solid var(--nexus-panel-border,#43546a) !important; border-radius:7px !important;
+  color:var(--nexus-panel-text,#e7edf5) !important; background:var(--nexus-panel-surface,#263344) !important;
+  box-shadow:none !important; cursor:pointer !important;
+  transition:background-color .12s ease,border-color .12s ease,color .12s ease !important;
 }
 .nexus-floating-ui .nexus-floating-left-rail button[data-floating-panel] > i {
-  display:block !important;
-  margin:0 !important;
-  font-size:15px !important;
-  line-height:1 !important;
+  display:block !important; margin:0 !important; font-size:15px !important; line-height:1 !important;
 }
 .nexus-floating-ui .nexus-floating-left-rail button[data-floating-panel]:hover {
-  border-color:var(--nexus-highlight-color,#78b7e8) !important;
-  color:#fff !important;
+  border-color:var(--nexus-highlight-color,#78b7e8) !important; color:#fff !important;
   background:var(--nexus-panel-hover,#34485f) !important;
-  box-shadow:0 3px 10px #0006 !important;
-  transform:translateX(1px);
 }
 .nexus-floating-ui .nexus-floating-left-rail button[data-floating-panel].active,
 .nexus-floating-ui .nexus-floating-left-rail button[data-floating-panel][aria-pressed="true"] {
-  border-color:var(--nexus-highlight-color,#78b7e8) !important;
-  color:#fff !important;
+  border-color:var(--nexus-highlight-color,#78b7e8) !important; color:#fff !important;
   background:var(--nexus-button-color,#315b7d) !important;
-  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 75%,transparent),0 2px 8px #0005 !important;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 55%,transparent) !important;
 }
 .nexus-floating-ui .nexus-floating-left-rail button[data-floating-panel]:focus-visible,
 .nexus-floating-ui .nexus-floating-right button:focus-visible {
-  outline:2px solid var(--nexus-highlight-color,#78b7e8) !important;
-  outline-offset:2px !important;
-}
-.nexus-floating-ui .nexus-floating-left-rail button[data-floating-panel]:active {
-  transform:translateY(1px);
+  outline:2px solid var(--nexus-highlight-color,#78b7e8) !important; outline-offset:2px !important;
 }
 @media (prefers-reduced-motion:reduce) {
   .nexus-floating-ui .nexus-floating-left-rail button[data-floating-panel] { transition:none !important; }
 }
+
+/* Menus NEXUS — uma única linguagem visual para menus e submenus. */
+.nexus-universal-context-menu, .nexus-context-menu, .nexus-library-folder-context-menu {
+  box-sizing:border-box !important; min-width:208px !important; padding:5px !important;
+  border:1px solid var(--nexus-panel-border,#43546a) !important; border-radius:8px !important;
+  color:var(--nexus-panel-text,#e7edf5) !important; background:var(--nexus-panel-surface,#202d3c) !important;
+  box-shadow:0 8px 22px #0007 !important; font-family:inherit !important;
+}
+.nexus-universal-context-menu .nexus-universal-context-entry { position:relative; margin:1px 0; }
+.nexus-universal-context-menu button, .nexus-context-menu button, .nexus-library-folder-context-menu button {
+  display:flex !important; align-items:center !important; justify-content:space-between !important;
+  gap:12px !important; box-sizing:border-box !important; width:100% !important; min-height:30px !important;
+  margin:0 !important; padding:6px 9px !important; border:1px solid transparent !important;
+  border-radius:5px !important; color:var(--nexus-panel-text,#e7edf5) !important;
+  background:transparent !important; text-align:left !important; font:500 11px/1.35 sans-serif !important;
+  cursor:pointer !important; box-shadow:none !important;
+}
+.nexus-universal-context-menu button:hover:not(:disabled), .nexus-universal-context-menu button:focus-visible,
+.nexus-context-menu button:hover:not(:disabled), .nexus-context-menu button:focus-visible,
+.nexus-library-folder-context-menu button:hover:not(:disabled), .nexus-library-folder-context-menu button:focus-visible {
+  border-color:transparent !important; color:#fff !important;
+  background:var(--nexus-panel-hover,#30445a) !important; outline:none !important;
+}
+.nexus-universal-context-menu button:disabled, .nexus-context-menu button:disabled,
+.nexus-library-folder-context-menu button:disabled { opacity:.42 !important; cursor:default !important; }
+.nexus-universal-context-menu button.is-danger, .nexus-context-menu button.danger { color:#e3a8a8 !important; }
+.nexus-universal-context-menu .nexus-universal-context-arrow { margin-left:auto; opacity:.7; }
+.nexus-universal-context-menu .nexus-universal-context-separator, .nexus-context-menu hr { display:none !important; }
+.nexus-universal-context-submenu { min-width:208px !important; }
+
