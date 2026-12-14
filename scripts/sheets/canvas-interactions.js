@@ -214,8 +214,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const firstStackOrder = Math.max(-1, ...layout.components.map(component => Number(component.stackOrder) || 0)) + 1;
       const copies = remapped.components.map((component, index) => ({
         ...component,
-        x: component.x + dx,
-        y: component.y + dy,
+        x: (Number.isFinite(Number(component.x)) ? Number(component.x) : 0) + dx,
+        y: (Number.isFinite(Number(component.y)) ? Number(component.y) : 0) + dy,
         z: Number(component.z) || 0,
         stackOrder: firstStackOrder + index
       }));
