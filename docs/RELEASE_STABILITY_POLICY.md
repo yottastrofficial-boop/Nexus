@@ -1,6 +1,6 @@
-## Candidata 1.0.0.246 — integridade estrutural e gestos do Canvas
+## Build em preparação 1.0.0.246 — integridade estrutural e gestos do Canvas
 
-A candidata 1.0.0.246 consolida a cópia/colagem/duplicação de hierarquias completas de grupos, a restauração da seleção estrutural no histórico e a propriedade/cancelamento seguro de gestos por ponteiro. O cancelamento restaura também os registros de grupos e quadros fixos modificados durante o gesto, sem persistir geometria parcial. A validação automatizada e a construção do pacote precisam ser aprovadas na integração final. A homologação manual no Foundry VTT 14.360 continua obrigatória; esta candidata não deve ser descrita como funcionalmente homologada antes desses testes.
+A build em preparação 1.0.0.246 consolida a cópia/colagem/duplicação de hierarquias completas de grupos, a restauração da seleção estrutural no histórico e a propriedade/cancelamento seguro de gestos por ponteiro. O cancelamento restaura também os registros de grupos e quadros fixos modificados durante o gesto, sem persistir geometria parcial. A validação automatizada e a construção do pacote precisam ser aprovadas na integração final. A homologação manual no Foundry VTT 14.360 continua obrigatória; esta build não deve ser descrita como funcionalmente homologada antes desses testes.
 
 ## Versão estável publicada 1.0.0.245 — hierarquia visual e painel de camadas do Canvas
 
