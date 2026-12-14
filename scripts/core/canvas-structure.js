@@ -125,6 +125,10 @@ export function buildCanvasStructure(groups = [], components = [], layout = {}) 
     const parsed = Number(value);
     return Number.isFinite(parsed) ? parsed : null;
   };
+  // The previous flat renderer treated absent component z/stackOrder as zero.
+  // Keep that default for components while allowing groups without their own
+  // numeric order to inherit the earliest order from their descendants.
+  const legacyComponentOrder = value => numericOrder(value) ?? 0;
   const groupOrderCache = new Map();
   const groupStackCache = new Map();
   const getGroupLegacyOrder = (groupId, visiting = new Set()) => {
@@ -135,7 +139,7 @@ export function buildCanvasStructure(groups = [], components = [], layout = {}) 
     const nextVisiting = new Set(visiting).add(groupId);
     const ownOrder = numericOrder(group.z);
     const descendantOrders = [
-      ...(directComponents.get(groupId) ?? []).map(id => numericOrder(componentById.get(id)?.z)),
+      ...(directComponents.get(groupId) ?? []).map(id => legacyComponentOrder(componentById.get(id)?.z)),
       ...(childGroups.get(groupId) ?? []).map(id => getGroupLegacyOrder(id, nextVisiting))
     ].filter(value => value !== null);
     const resolved = ownOrder ?? (descendantOrders.length ? Math.min(...descendantOrders) : null);
@@ -150,7 +154,7 @@ export function buildCanvasStructure(groups = [], components = [], layout = {}) 
     const nextVisiting = new Set(visiting).add(groupId);
     const ownStack = numericOrder(group.stackOrder);
     const descendantStacks = [
-      ...(directComponents.get(groupId) ?? []).map(id => numericOrder(componentById.get(id)?.stackOrder)),
+      ...(directComponents.get(groupId) ?? []).map(id => legacyComponentOrder(componentById.get(id)?.stackOrder)),
       ...(childGroups.get(groupId) ?? []).map(id => getGroupLegacyStack(id, nextVisiting))
     ].filter(value => value !== null);
     const resolved = ownStack ?? (descendantStacks.length ? Math.min(...descendantStacks) : null);
@@ -158,10 +162,10 @@ export function buildCanvasStructure(groups = [], components = [], layout = {}) 
     return resolved;
   };
   const getLegacyOrder = ref => ref.type === "component"
-    ? numericOrder(componentById.get(ref.id)?.z)
+    ? legacyComponentOrder(componentById.get(ref.id)?.z)
     : getGroupLegacyOrder(ref.id);
   const getLegacyStack = ref => ref.type === "component"
-    ? numericOrder(componentById.get(ref.id)?.stackOrder)
+    ? legacyComponentOrder(componentById.get(ref.id)?.stackOrder)
     : getGroupLegacyStack(ref.id);
   const sortLegacyOrder = refs => refs
     .map((ref, index) => ({ ref, index, order: getLegacyOrder(ref), stack: getLegacyStack(ref) }))
