@@ -1,3 +1,7 @@
+## Versão 1.0.0.249 — cantos conectados e seleção sem contorno externo
+
+A versão 1.0.0.249 corrige a apresentação dos contatos entre componentes do Canvas, assegurando cantos retos nos vértices efetivamente conectados, inclusive em junções em T e encontros canto-a-canto. As regras finais de CSS prevalecem sobre declarações legadas de raio. A seleção altera somente a cor da borda existente, sem outline externo ou halo, mantendo a espessura. Testes de geometria e de contrato CSS são gates obrigatórios antes da publicação. A homologação manual no Foundry VTT 14.360 continua obrigatória.
+
 ## Versão 1.0.0.248 — grupos sem redimensionamento e menus padronizados
 
 A versão 1.0.0.248 remove por completo os controles e as interações de redimensionamento de grupos no Canvas, tanto por ponteiro quanto por teclado. Grupos continuam selecionáveis e movimentáveis; a geometria continua sendo calculada a partir dos componentes ou dos quadros fixos já persistidos. O redimensionamento individual dos componentes não é afetado. A barra lateral passa a apresentar os sete destinos sem agrupadores ou divisórias decorativas, e os menus contextuais compartilham uma linguagem visual consistente, sem separadores. A CI e a construção do pacote devem passar antes da publicação. A homologação manual no Foundry VTT 14.360 continua obrigatória.

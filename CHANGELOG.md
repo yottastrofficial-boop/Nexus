@@ -1,3 +1,12 @@
+## 1.0.0.249 — cantos conectados e seleção sem contorno externo
+
+- Reforça a aplicação dos cantos retos nos quatro vértices dos componentes que efetivamente encostam em bordas ou cantos de outros componentes no Canvas, incluindo junções em T e encontros canto-a-canto.
+- Consolida as regras de raio no final da folha de estilos para que regras legadas não voltem a arredondar os cantos conectados.
+- A seleção passa a alterar somente a cor da borda normal para a cor de highlight, mantendo a espessura de 1px.
+- Remove outline deslocado, halo e sombra externa dos componentes selecionados/inspecionados.
+- Adiciona testes de geometria para junções e contrato CSS para cantos e seleção.
+- Não altera grupos persistidos, dimensões, hierarquia ou comportamento de resize individual.
+
 ## 1.0.0.248 — grupos sem resize e menus padronizados
 
 - Remove do renderizador a criação dos oito `nexus-group-resize-handle`; nenhum controle de tamanho é exibido nos grupos.
