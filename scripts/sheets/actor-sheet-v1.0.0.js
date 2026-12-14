@@ -3392,6 +3392,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       other.push({layouts:clone(current),active:currentActive});
       this._selectedIds = new Set();
       this._selectedGroupId = null;
+      this._selectedGroupIds = new Set();
       this.render({ force: true });
       return true;
     });
