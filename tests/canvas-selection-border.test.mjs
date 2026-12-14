@@ -13,4 +13,23 @@ assert.match(finalRules, /outline:\s*none\s*!important/);
 assert.match(finalRules, /border-width:\s*1px\s*!important/);
 assert.match(finalRules, /box-shadow:\s*none\s*!important/);
 
+
+const designSystemCss = readFileSync(new URL("../styles/nexus-design-system.css", import.meta.url), "utf8");
+const primarySelection = designSystemCss.slice(
+  designSystemCss.indexOf("/* Selection reuses the existing edge"),
+  designSystemCss.indexOf("/* NEXUS 1.0.0.184")
+);
+assert.match(primarySelection, /border-color:\s*var\(--nexus-highlight-color/);
+assert.match(primarySelection, /outline:\s*none\s*!important/);
+assert.match(primarySelection, /box-shadow:\s*none\s*!important/);
+
+const memberSelection = designSystemCss.slice(
+  designSystemCss.indexOf("/* Group members inherit their configured edge"),
+  designSystemCss.indexOf("/* Connected-corner geometry")
+);
+assert.match(memberSelection, /is-group-member:is\(\.is-selected,\.is-selection-highlight,\.is-group-inspecting\)/);
+assert.match(memberSelection, /border-color:\s*var\(--nexus-highlight-color/);
+assert.match(memberSelection, /outline:\s*none\s*!important/);
+assert.match(memberSelection, /box-shadow:\s*none\s*!important/);
+
 console.log("Canvas selection and corner CSS contract passed.");
