@@ -80,9 +80,17 @@ export function resizeGroupFrame(groups = [], groupId, frame) {
   return {
     ok: true,
     reason: "",
-    groups: groups.map(group => String(group?.id) === id
-      ? { ...group, geometryMode: "fixed", frame: normalized }
-      : { ...group })
+    groups: groups.map(group => {
+      if (String(group?.id) !== id) return { ...group };
+      const updated = { ...group, geometryMode: "fixed", frame: normalized };
+      // Keep legacy bounds synchronized when older layouts stored both forms.
+      if (normalizeGroupFrame(group)) {
+        Object.assign(updated, {
+          x: normalized.x, y: normalized.y, w: normalized.w, h: normalized.h
+        });
+      }
+      return updated;
+    })
   };
 }
 
@@ -115,10 +123,17 @@ export function translateGroupContents(groups = [], components = [], groupId, dx
     if (!groupIds.has(String(group?.id))) return { ...group };
     const next = { ...group };
     const frame = normalizeGroupFrame(group.frame);
-    if (frame) next.frame = { ...frame, x: frame.x + deltaX, y: frame.y + deltaY };
-    else if (group.geometryMode === "fixed") {
-      const legacyFrame = normalizeGroupFrame(group);
-      if (legacyFrame) Object.assign(next, { x: legacyFrame.x + deltaX, y: legacyFrame.y + deltaY });
+    const legacyFrame = normalizeGroupFrame(group);
+    if (frame) {
+      next.frame = { ...frame, x: frame.x + deltaX, y: frame.y + deltaY };
+      if (group.geometryMode === "fixed" && legacyFrame) {
+        Object.assign(next, {
+          x: legacyFrame.x + deltaX, y: legacyFrame.y + deltaY,
+          w: legacyFrame.w, h: legacyFrame.h
+        });
+      }
+    } else if (group.geometryMode === "fixed" && legacyFrame) {
+      Object.assign(next, { x: legacyFrame.x + deltaX, y: legacyFrame.y + deltaY, w: legacyFrame.w, h: legacyFrame.h });
     }
     if (group.layoutOrigin && typeof group.layoutOrigin === "object") {
       const originX = finite(group.layoutOrigin.x), originY = finite(group.layoutOrigin.y);
