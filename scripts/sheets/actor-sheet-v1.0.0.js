@@ -2335,8 +2335,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const { dx, dy } = getGroupClipboardTranslation(remapped, layout, offset);
     const copies = remapped.components.map((component, index) => ({
       ...component,
-      x: component.x + dx,
-      y: component.y + dy,
+      x: (Number.isFinite(Number(component.x)) ? Number(component.x) : 0) + dx,
+      y: (Number.isFinite(Number(component.y)) ? Number(component.y) : 0) + dy,
       z: Number(component.z) || 0,
       stackOrder: Math.max(-1, ...layout.components.map(item => Number(item.stackOrder) || 0)) + 1 + index
     }));
