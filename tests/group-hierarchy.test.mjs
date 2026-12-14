@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { buildCanvasStructure, reorderCanvasNodes } from "../scripts/core/canvas-structure.js";
 import {
   buildGroupHierarchy,
   normalizeGroupSelection,
@@ -267,3 +268,69 @@ assert.equal(reparentGroups([
 ], ["dup"], "destination").reason, "duplicate-group-id");
 
 console.log("NEXUS batch group reparenting: regressions passed.");
+
+
+// Layer ordering follows the mixed hierarchy and is scoped to sibling contexts.
+const layerGroups = [
+  { id: "layer-group-a", parentGroupId: "", componentIds: ["layer-a1", "layer-a2"], childOrder: [
+    { type: "component", id: "layer-a1" }, { type: "component", id: "layer-a2" }
+  ] },
+  { id: "layer-group-b", parentGroupId: "", componentIds: ["layer-b1"], childOrder: [
+    { type: "component", id: "layer-b1" }
+  ] }
+];
+const layerComponents = [
+  { id: "layer-a1", z: 1, stackOrder: 0 }, { id: "layer-a2", z: 2, stackOrder: 1 },
+  { id: "layer-b1", z: 3, stackOrder: 2 }, { id: "layer-loose", z: 4, stackOrder: 3 }
+];
+const layerLayout = { rootOrder: [
+  { type: "group", id: "layer-group-a" },
+  { type: "group", id: "layer-group-b" },
+  { type: "component", id: "layer-loose" }
+] };
+const reorderedInnerLayer = reorderCanvasNodes(
+  layerGroups, layerComponents, layerLayout,
+  [{ type: "component", id: "layer-a1" }], "front"
+);
+assert.equal(reorderedInnerLayer.ok, true);
+assert.deepEqual(
+  reorderedInnerLayer.groups.find(group => group.id === "layer-group-a").childOrder,
+  [{ type: "component", id: "layer-a2" }, { type: "component", id: "layer-a1" }],
+  "a component must reorder only among siblings in its owning group"
+);
+assert.deepEqual(reorderedInnerLayer.layout.rootOrder, layerLayout.rootOrder,
+  "internal component ordering must not reorder root-level groups");
+assert.equal(layerComponents[0].z, 1,
+  "hierarchical reordering must not mutate legacy numeric stacking fields");
+
+const reorderedRootLayer = reorderCanvasNodes(
+  layerGroups, layerComponents, layerLayout,
+  [{ type: "group", id: "layer-group-a" }], "front"
+);
+assert.deepEqual(
+  reorderedRootLayer.layout.rootOrder,
+  [
+    { type: "group", id: "layer-group-b" },
+    { type: "component", id: "layer-loose" },
+    { type: "group", id: "layer-group-a" }
+  ],
+  "bringing a group forward must move its entire subtree as one root sibling"
+);
+assert.deepEqual(
+  buildCanvasStructure(reorderedRootLayer.groups, layerComponents, reorderedRootLayer.layout).descendants.get("layer-group-a"),
+  ["layer-a1", "layer-a2"],
+  "moving a group must preserve its complete descendant structure"
+);
+
+const mixedParentLayer = reorderCanvasNodes(
+  layerGroups, layerComponents, layerLayout,
+  [
+    { type: "component", id: "layer-a1" },
+    { type: "component", id: "layer-b1" }
+  ], "forward"
+);
+assert.equal(mixedParentLayer.ok, false);
+assert.equal(mixedParentLayer.reason, "mixed-parent-selection",
+  "a layer action must not compare siblings from different hierarchy contexts");
+
+console.log("NEXUS hierarchical layer ordering: regressions passed.");
