@@ -109,9 +109,10 @@ assert.equal(duplicateIdentityPayload.groups.length, 1,
   "clipboard creation must keep only the first definition of a duplicated group ID");
 assert.equal(duplicateIdentityPayload.components.length, 1,
   "clipboard creation must keep only the first definition of a duplicated component ID");
+let duplicateId = 0;
 const duplicateRemap = remapGroupClipboardPayload({
   groups: [{ id: "g" }, { id: "g" }],
   components: [{ id: "c" }, { id: "c" }],
-}, type => `${type}-${Math.random()}`);
-assert.equal(new Set(duplicateRemap.groups.map(group => group.id)).size, 1);
-assert.equal(new Set(duplicateRemap.components.map(component => component.id)).size, 1);
+}, type => `${type}-${++duplicateId}`);
+assert.equal(duplicateRemap.groups.length, 1);
+assert.equal(duplicateRemap.components.length, 1);
