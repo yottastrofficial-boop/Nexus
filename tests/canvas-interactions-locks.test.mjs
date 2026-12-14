@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { getMovableCanvasElements, getMovableGroupElements } from "../scripts/sheets/canvas-interactions.js";
+import { getMovableCanvasElements, getMovableGroupElements, getMovableGroupSubtreeIds } from "../scripts/sheets/canvas-interactions.js";
 
 const makeElement = (id, { hidden = false, classes = [] } = {}) => ({
   dataset: { id },
@@ -156,3 +156,30 @@ assert.ok(source.includes("computeGroupFrames(sheet._activeGroups ?? [], geometr
 assert.ok(source.includes('if (gesture.type === "group-move" || gesture.type === "group-resize")')
   && source.includes('for (const member of membersByGroupId.get(String(gesture.group.id)) ?? []) excluded.add(member.dataset.id)'),
   "group alignment must ignore its own descendants and only snap against external Canvas elements");
+
+const nestedGroupTree = {
+  children: new Map([
+    ["parent", ["open-child", "locked-child"]],
+    ["open-child", ["open-grandchild"]],
+    ["locked-child", ["locked-grandchild"]],
+    ["open-grandchild", []],
+    ["locked-grandchild", []]
+  ])
+};
+const nestedGroupRecords = [
+  { id: "parent" },
+  { id: "open-child", geometryMode: "fixed" },
+  { id: "open-grandchild", geometryMode: "fixed" },
+  { id: "locked-child", geometryMode: "fixed", locked: true },
+  { id: "locked-grandchild", geometryMode: "fixed" }
+];
+assert.deepEqual(
+  [...getMovableGroupSubtreeIds("parent", nestedGroupTree, nestedGroupRecords)].sort(),
+  ["open-child", "open-grandchild", "parent"],
+  "a locked nested group must stop movement propagation to its frame and all deeper descendants"
+);
+assert.deepEqual(
+  [...getMovableGroupSubtreeIds("locked-child", nestedGroupTree, nestedGroupRecords)],
+  [],
+  "a locked group cannot initiate a movable structural subtree"
+);
