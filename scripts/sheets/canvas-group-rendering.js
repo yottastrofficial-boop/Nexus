@@ -77,7 +77,8 @@ export function renderCanvasGroups(sheet, root) {
     surface.dataset.groupDepth = String(depthOf(group.id));
     if (depthOf(group.id) > 0) surface.classList.add("is-nested");
     surface.style.setProperty("--nexus-group-outline-offset", `${(maxDepth-depthOf(group.id))*2}px`);
-    surface.setAttribute("aria-hidden", "true");
+    surface.setAttribute("role", "group");
+    surface.setAttribute("aria-label", String(group.title ?? group.name ?? "Grupo").slice(0, 48));
     surface.hidden = effectiveState.hidden;
     const memberBaseZ = members.reduce((minimum, element) =>
       Math.min(minimum, readDimension(element.style.zIndex, 1)), Infinity);
@@ -92,6 +93,20 @@ export function renderCanvasGroups(sheet, root) {
     surface.style.setProperty("--nexus-group-border", group.borderColor ?? "#52647b");
     surface.style.setProperty("--nexus-group-radius", `${safeRadius}px`);
     if(group.kind==="section"||group.showHeader===true){const heading=document.createElement("div");heading.className="nexus-group-heading";const title=document.createElement("span");title.textContent=String(group.title??group.name??"Grupo").slice(0,48);heading.append(title);surface.append(heading);}
+    if (sheet._mode === "edit") {
+      const groupLabel = String(group.title ?? group.name ?? "Grupo").slice(0, 48);
+      for (const direction of ["n", "ne", "e", "se", "s", "sw", "w", "nw"]) {
+        const handle = document.createElement("button");
+        handle.type = "button";
+        handle.className = "nexus-group-resize-handle";
+        handle.dataset.groupId = String(group.id);
+        handle.dataset.direction = direction;
+        handle.setAttribute("aria-label", `Redimensionar ${groupLabel}: ${direction}`);
+        handle.setAttribute("title", `Redimensionar ${groupLabel}`);
+        handle.disabled = !!effectiveState.locked;
+        surface.append(handle);
+      }
+    }
     canvas.append(surface);
     surfaces.set(String(group.id), surface);
   }
