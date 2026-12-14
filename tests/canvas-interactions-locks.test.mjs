@@ -126,3 +126,9 @@ assert.match(batchSheetSource, /result\.movedComponentIds/,
   "the layer command must validate direct component moves separately from carried descendants");
 assert.ok(batchSheetSource.indexOf("if (!result.changed) return false;") < batchSheetSource.indexOf("this._captureHistory()"),
   "no-op batch moves must not create undo entries");
+
+const pasteMethod = source.slice(source.indexOf("const pasteClipboardComponents"), source.indexOf("const cutSelectedComponents"));
+assert.ok(pasteMethod.includes("translateGroupFrame(clone(group), offset, offset)"),
+  "pasted fixed group frames must move with their copied cards");
+assert.ok(pasteMethod.indexOf("if (!layout) return false;") < pasteMethod.indexOf("sheet._captureHistory()"),
+  "a failed paste without an active layout must not create an undo entry");
