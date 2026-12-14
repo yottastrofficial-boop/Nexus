@@ -78,7 +78,10 @@ try {
   assert.equal(fixed.style.top, "150px");
   assert.equal(fixed.style.width, "240px");
   assert.equal(fixed.style.height, "180px");
-  assert.equal(fixed.children.length, 1, "section headings must remain available on empty fixed groups");
+  assert.equal(fixed.children.length, 9, "section headings and eight resize handles must be available on empty fixed groups");
+  const handles = fixed.children.filter(child => child.className === "nexus-group-resize-handle");
+  assert.equal(handles.length, 8, "edit-mode group surfaces must expose all eight resize directions");
+  assert.deepEqual(handles.map(handle => handle.dataset.direction), ["n", "ne", "e", "se", "s", "sw", "w", "nw"]);
 
   const parent = result.groupSurfacesById.get("content-parent");
   assert.ok(parent, "content parent with a fixed child must render");
