@@ -70,13 +70,16 @@ assert.deepEqual(emptyOnly.groups.map(group => group.id), ["empty"],
 
 console.log("NEXUS hierarchy clipboard regressions passed.");
 
+const sourceGroup = { id: "copy-group", componentIds: ["nested-card"], metadata: { tags: ["original"] } };
+const sourceComponent = { id: "nested-card", data: { values: [1, 2] } };
 const isolated = createGroupClipboardPayload({
-  groups: [{ id: "copy-group", componentIds: ["nested-card"], metadata: { tags: ["original"] } }],
-  components: [{ id: "nested-card", data: { values: [1, 2] } }],
+  groups: [sourceGroup],
+  components: [sourceComponent],
   selectedGroupIds: ["copy-group"]
 });
 isolated.groups[0].metadata.tags.push("clipboard");
 isolated.components[0].data.values.push(3);
-assert.deepEqual(groups.find(group => group.id === "root").childOrder[0], { type: "group", id: "nested" },
-  "clipboard construction must not mutate the source layout");
-assert.deepEqual(isolated.components[0].data.values, [1, 2, 3]);
+assert.deepEqual(sourceGroup.metadata.tags, ["original"],
+  "clipboard construction must deep-clone nested group metadata");
+assert.deepEqual(sourceComponent.data.values, [1, 2],
+  "clipboard construction must deep-clone nested component data");
