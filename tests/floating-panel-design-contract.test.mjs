@@ -50,3 +50,10 @@ assert.doesNotMatch(template + libraryTemplate, /Adicionar elemento à ficha|Bus
   "Prototype-only component-picker copy must not be introduced into production menus.");
 
 console.log("NEXUS unified floating menu design contract: OK");
+
+assert.ok(styles.includes("html.nexus-design-system .nexus-library-application .nexus-library-tabs {"),
+  "Standalone Library workspace tabs must receive the shared minimalist tab treatment.");
+assert.ok(styles.includes('.nexus-library-application .nexus-library-tabs .nexus-library-tab:has(.nexus-library-tab-select[aria-selected="true"])'),
+  "The active standalone Library tab must be identified by the shared underline, not a filled panel.");
+assert.ok(styles.includes(".nexus-library-tab-close\n):focus-visible"),
+  "Standalone Library tab controls must retain a visible keyboard-focus indicator.");
