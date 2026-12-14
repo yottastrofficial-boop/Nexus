@@ -206,3 +206,6 @@ assert.ok(restoreHistoryMethod.includes("this._selectedGroupIds = new Set();"),
   "undo/redo must clear multi-group structural selection together with component and single-group selection");
 assert.ok(restoreHistoryMethod.indexOf("this._selectedGroupIds = new Set();") < restoreHistoryMethod.indexOf("this.render({ force: true })"),
   "history restoration must clear stale group selection before rerendering the Canvas");
+
+assert.ok(restoreHistoryMethod.includes('this._writeLayouts(clone(state.layouts), state.active, { render: false })'),
+  "history restoration should defer rendering until the stale selections have been cleared");
