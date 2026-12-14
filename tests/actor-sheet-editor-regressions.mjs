@@ -177,6 +177,14 @@ assert.match(sheet, /moveCanvasNodes\(/,
 assert.match(sheet, /ungroupCanvasNodes\(/,
   "ungrouping must preserve mixed child order through the structural transaction");
 
+
+assert.match(canvasInteractions, /pointerId:event\.pointerId/,
+  "every pointer gesture must retain the ID of its initiating pointer");
+assert.match(canvasInteractions, /listen\(canvas,"pointerup",finish\)[\s\S]*?listen\(canvas,"pointercancel",cancel\)/,
+  "pointerup must commit while pointercancel follows the rollback path");
+assert.match(canvasInteractions, /if \(!isCanvasGesturePointer\(gesture, event\)\) return;/,
+  "foreign pointer events must not mutate or terminate the active gesture");
+
 const pointerGesture = { pointerId: 7 };
 assert.equal(isCanvasGesturePointer(pointerGesture, { pointerId: 7 }), true,
   "only the pointer that started a Canvas gesture may continue it");
