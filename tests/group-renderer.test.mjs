@@ -32,7 +32,7 @@ const canvas = {
   dataset: {},
   querySelectorAll(selector) {
     if (selector === ".nexus-component") return components;
-    if (selector === ".nexus-group-surface") return surfaces;
+    if (selector === ".nexus-group-surface") return [...surfaces];
     return [];
   },
   append(surface) { surfaces.push(surface); }
