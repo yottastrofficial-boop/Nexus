@@ -1,5 +1,7 @@
 import { findBestAlignmentMatch, getCanvasDropRect } from "../core/canvas-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
+import { createGroupClipboardPayload, remapGroupClipboardPayload } from "../core/group-clipboard.js";
+import { translateGroupFrame } from "../core/group-geometry.js";
 import { translateGroupFrame } from "../core/group-geometry.js";
 /** True only for the pointer that owns the active Canvas gesture. */
 export function isCanvasGesturePointer(gesture, event) {
@@ -183,46 +185,51 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     updateConnectedCorners();
     const sizeReadout = document.createElement("div"); sizeReadout.className = "nexus-resize-readout"; sizeReadout.hidden = true; canvas.append(sizeReadout);
     const copySelectedComponents = () => {
-      const ids = [...(sheet._selectedIds ?? [])];
-      if (!ids.length) return false;
-      const components = (sheet._currentLayout?.components ?? []).filter(component => ids.includes(component.id)).map(clone);
-      const groups = (sheet._currentLayout?.groups ?? [])
-        .filter(group => (group.componentIds ?? []).length >= 2 && (group.componentIds ?? []).every(id => ids.includes(id)))
-        .map(clone);
-      sheet._clipboard = { components, groups };
+      const payload = createGroupClipboardPayload({
+        groups: sheet._currentLayout?.groups ?? [],
+        components: sheet._currentLayout?.components ?? [],
+        selectedComponentIds: [...(sheet._selectedIds ?? [])],
+        selectedGroupIds: [
+          ...(sheet._selectedGroupIds ?? []),
+          sheet._selectedGroupId
+        ].filter(Boolean)
+      });
+      if (!payload.components.length && !payload.groups.length) return false;
+      sheet._clipboard = payload;
       return true;
     };
     const pasteClipboardComponents = async () => {
-      const clipboard = Array.isArray(sheet._clipboard) ? { components: sheet._clipboard, groups: [] } : sheet._clipboard;
-      if (!clipboard?.components?.length) return false;
+      const clipboard = Array.isArray(sheet._clipboard)
+        ? { components: sheet._clipboard, groups: [] }
+        : sheet._clipboard;
+      if (!clipboard || (!clipboard.components?.length && !clipboard.groups?.length)) return false;
       const layouts = await sheet._readLayouts();
       const active = sheet._activeLayoutId();
       const layout = layouts[active];
       if (!layout) return false;
       const offset = Number(layout.gridSize) || 20;
-      const idMap = new Map(clipboard.components.map(component => [component.id, `cmp-${foundry.utils.randomID(8)}`]));
+      const remapped = remapGroupClipboardPayload(clipboard, type =>
+        `${type === "group" ? "grp" : "cmp"}-${foundry.utils.randomID(8)}`
+      );
       const firstStackOrder = Math.max(-1, ...layout.components.map(component => Number(component.stackOrder) || 0)) + 1;
-      const copies = clipboard.components.map((component, index) => ({
-        ...clone(component),
-        id: idMap.get(component.id),
+      const copies = remapped.components.map((component, index) => ({
+        ...component,
         x: clamp(component.x + offset, 0, layout.width - component.w),
         y: clamp(component.y + offset, 0, layout.height - component.h),
         z: Number(component.z) || 0,
         stackOrder: firstStackOrder + index
       }));
-      if (!copies.length) return false;
-      const groupCopies = (clipboard.groups ?? []).map(group => ({
-        ...translateGroupFrame(clone(group), offset, offset),
-        id: `grp-${foundry.utils.randomID(8)}`,
-        componentIds: (group.componentIds ?? []).filter(id => idMap.has(id)).map(id => idMap.get(id))
-      })).filter(group => group.componentIds.length >= 2);
+      const groupCopies = remapped.groups.map(group => translateGroupFrame(group, offset, offset));
+      if (!copies.length && !groupCopies.length) return false;
       sheet._captureHistory();
       layout.components.push(...copies);
       layout.groups ??= [];
       layout.groups.push(...groupCopies);
       await sheet._writeLayouts(layouts, active);
       sheet._selectedIds = new Set(copies.map(component => component.id));
-      sheet._selectedGroupId = groupCopies[0]?.id ?? null;
+      const rootGroupIds = groupCopies.filter(group => !group.parentGroupId).map(group => String(group.id));
+      sheet._selectedGroupIds = new Set(rootGroupIds);
+      sheet._selectedGroupId = rootGroupIds[0] ?? null;
       sheet.render({ force: true });
       return true;
     };
