@@ -72,11 +72,11 @@ assert.deepEqual(
 );
 
 const cachedFrames = computeGroupFrames(
-  [{ id: "cached-parent", componentIds: ["visible"] }],
+  [{ id: "legacy", componentIds: ["visible", "hidden"] }],
   components,
   legacy.hierarchy
 );
-assert.deepEqual(cachedFrames.frames.get("cached-parent"), { x: 10, y: 20, w: 30, h: 40 },
+assert.deepEqual(cachedFrames.frames.get("legacy"), { x: 10, y: 20, w: 30, h: 40 },
   "gesture-time frame calculation must accept the already-built hierarchy");
 const cachedTranslation = translateGroupContents(
   [
