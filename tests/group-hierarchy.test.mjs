@@ -445,3 +445,52 @@ assert.equal(
   "cycle",
   "a group cannot be dropped inside its own descendant"
 );
+
+
+// Single-node drag moves preserve sibling ordering and reject ambiguous ownership.
+const sameParentGroups = [{
+  id: "same-parent",
+  componentIds: ["same-a", "same-b", "same-c"],
+  childOrder: [
+    { type: "component", id: "same-a" },
+    { type: "component", id: "same-b" },
+    { type: "component", id: "same-c" }
+  ]
+}];
+const sameParentComponents = [{ id: "same-a" }, { id: "same-b" }, { id: "same-c" }];
+const sameParentMove = moveCanvasNode(
+  sameParentGroups, sameParentComponents,
+  { rootOrder: [{ type: "group", id: "same-parent" }] },
+  { type: "component", id: "same-a" }, "same-parent", 2
+);
+assert.equal(sameParentMove.ok, true);
+assert.deepEqual(
+  sameParentMove.groups[0].childOrder,
+  [
+    { type: "component", id: "same-b" },
+    { type: "component", id: "same-c" },
+    { type: "component", id: "same-a" }
+  ],
+  "dragging a component within its current group must reorder it at the requested post-removal index"
+);
+
+const ambiguousOwnerGroups = [
+  { id: "ambiguous-owner-a", componentIds: ["ambiguous-component"] },
+  { id: "ambiguous-owner-b", componentIds: ["ambiguous-component"] }
+];
+const ambiguousOwnerComponents = [{ id: "ambiguous-component" }];
+const ambiguousOwnerMove = moveCanvasNode(
+  ambiguousOwnerGroups, ambiguousOwnerComponents, {},
+  { type: "component", id: "ambiguous-component" }, "ambiguous-owner-b"
+);
+assert.equal(ambiguousOwnerMove.ok, false);
+assert.equal(
+  ambiguousOwnerMove.reason,
+  "ambiguous-identities",
+  "a drag transaction must refuse to mutate a component with duplicate group ownership"
+);
+assert.deepEqual(
+  ambiguousOwnerGroups.map(group => group.componentIds),
+  [["ambiguous-component"], ["ambiguous-component"]],
+  "refusing an ambiguous move must leave the source records untouched"
+);
