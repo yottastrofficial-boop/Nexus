@@ -761,11 +761,19 @@ export class NexusActorSheet extends NexusActorSheetBase {
       : [];
     const rendered = components.map(component => {
       const state = effectiveGroupState(component);
+      const borderColor = String(component.borderColor ?? "").trim().toLowerCase();
+      const hasCustomBorder = !!borderColor
+        && borderColor !== "transparent"
+        && borderColor !== "none"
+        && !(/^#[0-9a-f]{4}$/.test(borderColor) && borderColor.endsWith("0"))
+        && !(/^#[0-9a-f]{8}$/.test(borderColor) && borderColor.endsWith("00"))
+        && !(/^rgba?\\([^)]*(?:,|\\/)\\s*0(?:\\.0+)?%?\\s*\\)$/).test(borderColor);
       return this._componentContext({
         ...component,
         hidden: !!component.hidden || state.hidden,
         locked: !!component.locked || state.locked,
         groupId: state.groupId,
+        hasCustomBorder,
         z: renderOrderByComponentId.get(String(component.id)) ?? (Number(component.z) || 0),
         stackOrder: 0
       }, skillGroupRows);
