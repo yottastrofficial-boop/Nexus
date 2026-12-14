@@ -1971,13 +1971,19 @@ html.nexus-design-system :is(.nexus-panel-window) .nexus-settings-section :is(in
 }
 
 
-/* Selection reuses the existing edge: highlight changes its color only. */
+/* Component selection changes only the existing border color. */
 html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.is-selected,
-html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.is-selection-highlight,
-html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-group-surface.is-selected {
+html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.is-selection-highlight {
   outline: none !important;
   outline-offset: 0 !important;
   border-color: var(--nexus-highlight-color,#78b7e8) !important;
+  box-shadow: none !important;
+}
+/* Group selection keeps its configured frame color and suppresses external effects. */
+html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-group-surface.is-selected {
+  outline: none !important;
+  outline-offset: 0 !important;
+  border-color: var(--nexus-group-border, var(--nexus-panel-border,#52647b)) !important;
   box-shadow: none !important;
 }
 
