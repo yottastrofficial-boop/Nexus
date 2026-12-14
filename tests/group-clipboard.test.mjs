@@ -31,7 +31,8 @@ assert.deepEqual(selectedGroup.groups[0].childOrder, [
 assert.equal(selectedGroup.groups[2].geometryMode, "fixed");
 assert.deepEqual(selectedGroup.groups[2].frame, { x: 120, y: 90, w: 180, h: 120 });
 
-const remapped = remapGroupClipboardPayload(selectedGroup, type => `${type}-new-${Math.random()}`);
+let nextId = 0;
+const remapped = remapGroupClipboardPayload(selectedGroup, type => `${type}-new-${++nextId}`);
 const rootCopy = remapped.groups.find(group => group.id === remapped.groupIdMap.get("root"));
 const nestedCopy = remapped.groups.find(group => group.id === remapped.groupIdMap.get("nested"));
 const emptyCopy = remapped.groups.find(group => group.id === remapped.groupIdMap.get("empty"));
@@ -68,3 +69,14 @@ assert.deepEqual(emptyOnly.groups.map(group => group.id), ["empty"],
   "an explicitly selected empty fixed group must remain copyable");
 
 console.log("NEXUS hierarchy clipboard regressions passed.");
+
+const isolated = createGroupClipboardPayload({
+  groups: [{ id: "copy-group", componentIds: ["nested-card"], metadata: { tags: ["original"] } }],
+  components: [{ id: "nested-card", data: { values: [1, 2] } }],
+  selectedGroupIds: ["copy-group"]
+});
+isolated.groups[0].metadata.tags.push("clipboard");
+isolated.components[0].data.values.push(3);
+assert.deepEqual(groups.find(group => group.id === "root").childOrder[0], { type: "group", id: "nested" },
+  "clipboard construction must not mutate the source layout");
+assert.deepEqual(isolated.components[0].data.values, [1, 2, 3]);
