@@ -130,7 +130,7 @@ assert.ok(batchSheetSource.indexOf("if (!result.changed) return false;") < batch
 const pasteMethod = source.slice(source.indexOf("const pasteClipboardComponents"), source.indexOf("const cutSelectedComponents"));
 assert.ok(pasteMethod.includes("remapGroupClipboardPayload(clipboard"),
   "pasting must remap group and component IDs while preserving their internal hierarchy");
-assert.ok(pasteMethod.includes("translateGroupFrame(group, offset, offset)"),
+assert.ok(pasteMethod.includes("getGroupClipboardTranslation(remapped, layout, offset)") && pasteMethod.includes("translateGroupFrame(group, dx, dy)"),
   "pasted fixed group frames must move with their copied cards");
 assert.ok(pasteMethod.includes("if (!copies.length && !groupCopies.length) return false;"),
   "clipboard paste must support group-only payloads while rejecting empty payloads");
