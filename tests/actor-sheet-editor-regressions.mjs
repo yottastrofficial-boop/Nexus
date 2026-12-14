@@ -100,8 +100,8 @@ assert.match(template, /draggable="true" data-layer-node-type="{{layer\.kind}}" 
   "layer rows must expose stable typed identities to drag and drop");
 assert.match(sheet, /normalizeGroupSelection\(/,
   "the sheet must delegate visual-to-structural selection normalization to the canonical hierarchy helper");
-assert.match(template, /<summary>Adicionar<\/summary>[\s\S]*data-action="add-component" data-type="custom-card"[\s\S]*data-action="create-empty-group"/,
-  "the Add menu must expose both custom-card and group creation actions");
+assert.match(template, /<summary>[\s\S]*<span>Adicionar<\/span>[\s\S]*data-action="add-component" data-type="custom-card"[\s\S]*data-action="create-empty-group"/,
+  "the layer Add menu must expose both custom-card and group creation actions");
 assert.match(sheet, /getUniqueGroupDefinitions\(layout\.groups/,
   "the active layout normalizer must deduplicate group IDs before rendering and persistence");
 assert.match(sheet, /targetId:\s*normalizedSelection\.length\s*===\s*0\s*\?\s*this\._componentEditorTargetId\s*:\s*undefined/,
