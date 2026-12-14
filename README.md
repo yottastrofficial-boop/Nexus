@@ -1,6 +1,8 @@
 # NEXUS RPG
 
-**Versão 1.0.0.250.** Esta build reúne refinamentos geométricos do Canvas, padronização minimalista das sete janelas de ferramentas e adaptação das abas da Biblioteca.
+**Versão 1.0.0.250 — estável publicada.** Esta build reúne refinamentos geométricos do Canvas, padronização minimalista das sete janelas de ferramentas e adaptação das abas da Biblioteca.
+
+**Versão 1.0.0.249 — versão estável anterior.**
 
 **Instalação e atualização:** manifesto estável: https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json. Pacote: https://github.com/yottastrofficial-boop/Nexus/releases/download/v1.0.0.250/nexus.zip.
 
