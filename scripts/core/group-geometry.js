@@ -29,10 +29,14 @@ const unionFrames = frames => {
  * Legacy/content groups derive bounds from direct components and child-group frames.
  * Fixed groups use their explicit frame and do not resize to fit their contents.
  */
-export function computeGroupFrames(groups = [], components = []) {
+export function computeGroupFrames(groups = [], components = [], hierarchyOverride = null) {
   const safeGroups = Array.isArray(groups) ? groups : [];
   const safeComponents = Array.isArray(components) ? components : [];
-  const hierarchy = buildGroupHierarchy(safeGroups, safeComponents);
+  const hierarchy = hierarchyOverride?.groupById instanceof Map
+    && hierarchyOverride?.descendants instanceof Map
+    && hierarchyOverride?.children instanceof Map
+    ? hierarchyOverride
+    : buildGroupHierarchy(safeGroups, safeComponents);
   const componentById = new Map(safeComponents.map(component => [String(component.id), component]));
   const frames = new Map();
   const ordered = [...safeGroups].filter(group => group?.id)
@@ -86,13 +90,17 @@ export function resizeGroupFrame(groups = [], groupId, frame) {
  * Translates a group and all nested groups/components by one Canvas-space delta.
  * It also shifts layoutOrigin so automatic layouts do not snap back on recalculation.
  */
-export function translateGroupContents(groups = [], components = [], groupId, dx, dy) {
+export function translateGroupContents(groups = [], components = [], groupId, dx, dy, hierarchyOverride = null) {
   if (!Array.isArray(groups) || !Array.isArray(components)) {
     return { ok: false, reason: "invalid-input", groups, components };
   }
   const id = String(groupId ?? ""), deltaX = finite(dx), deltaY = finite(dy);
   if (!id || deltaX === null || deltaY === null) return { ok: false, reason: "invalid-translation", groups, components };
-  const hierarchy = buildGroupHierarchy(groups, components);
+  const hierarchy = hierarchyOverride?.groupById instanceof Map
+    && hierarchyOverride?.descendants instanceof Map
+    && hierarchyOverride?.children instanceof Map
+    ? hierarchyOverride
+    : buildGroupHierarchy(groups, components);
   if (!hierarchy.groupById.has(id)) return { ok: false, reason: "missing-group", groups, components };
 
   const groupIds = new Set(), stack = [id];
