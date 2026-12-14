@@ -2320,7 +2320,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
       groups: layout.groups ?? [],
       components: layout.components ?? [],
       selectedComponentIds: ids ?? [],
-      selectedGroupIds
+      selectedGroupIds: [
+        ...(selectedGroupIds ?? []),
+        ...(this._selectedGroupIds ?? []),
+        this._selectedGroupId
+      ].filter(Boolean)
     });
     if (!payload.components.length && !payload.groups.length) return;
     this._captureHistory();
