@@ -23,7 +23,7 @@ import { buildGroupHierarchy, normalizeGroupSelection, getGroupDescendantCompone
 import { buildCanvasStructure, moveCanvasNode, groupCanvasNodes, moveCanvasNodes, reorderCanvasNodes, ungroupCanvasNodes } from "../core/canvas-structure.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { translateGroupFrame } from "../core/group-geometry.js";
-import { createGroupClipboardPayload, remapGroupClipboardPayload } from "../core/group-clipboard.js";
+import { createGroupClipboardPayload, remapGroupClipboardPayload, getGroupClipboardTranslation } from "../core/group-clipboard.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
 import { mergeLayoutSnapshots } from "../core/layout-merge.js";
@@ -2332,14 +2332,15 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const remapped = remapGroupClipboardPayload(payload, type =>
       `${type === "group" ? "grp" : "cmp"}-${foundry.utils.randomID(8)}`
     );
+    const { dx, dy } = getGroupClipboardTranslation(remapped, layout, offset);
     const copies = remapped.components.map((component, index) => ({
       ...component,
-      x: clamp(component.x + offset, 0, layout.width - component.w),
-      y: clamp(component.y + offset, 0, layout.height - component.h),
+      x: component.x + dx,
+      y: component.y + dy,
       z: Number(component.z) || 0,
       stackOrder: Math.max(-1, ...layout.components.map(item => Number(item.stackOrder) || 0)) + 1 + index
     }));
-    const duplicatedGroups = remapped.groups.map(group => translateGroupFrame(group, offset, offset));
+    const duplicatedGroups = remapped.groups.map(group => translateGroupFrame(group, dx, dy));
     layout.components.push(...copies);
     layout.groups ??= [];
     layout.groups.push(...duplicatedGroups);
