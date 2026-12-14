@@ -1,3 +1,11 @@
+## 1.0.0.248 — grupos sem resize e menus padronizados
+
+- Remove alças e gestos de redimensionamento dos grupos, mantendo seleção e movimentação.
+- Preserva o resize individual dos componentes e a geometria/hierarquia persistidas.
+- Uniformiza os menus contextuais e os controles laterais; remove divisórias decorativas.
+- Publicação estável depende da CI, pacote ZIP e sincronização automática do manifesto.
+- Homologação manual no Foundry VTT 14.360 permanece pendente.
+
 ## 1.0.0.247 — navegação lateral do Canvas (publicada)
 
 - Reorganiza os sete destinos da barra esquerda em três grupos: Editor e aparência; Estrutura e comportamento; Biblioteca.
