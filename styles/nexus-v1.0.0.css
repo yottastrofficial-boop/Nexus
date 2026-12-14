@@ -10609,3 +10609,12 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   .nexus-layer-order-controls button,
   .nexus-layer-entry { transition:none!important; }
 }
+
+/* Grouped components keep a visible edge by default.
+   An explicit per-component border overrides the group's border color. */
+.nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member:not(.has-custom-border):not(.is-selected) {
+  border-color:var(--nexus-group-border,var(--nexus-panel-border,#52647b)) !important;
+}
+.nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member.has-custom-border:not(.is-selected) {
+  border-color:var(--nexus-component-border,var(--nexus-group-border,var(--nexus-panel-border,#52647b))) !important;
+}
