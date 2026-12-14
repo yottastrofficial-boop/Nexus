@@ -6,7 +6,7 @@ function makeNode(kind, id, rect, { groupId = "", parentGroupId = "", hidden = f
   return {
     kind,
     rect: { ...rect },
-    dataset: { id, groupId, parentGroupId },
+    dataset: { id, groupId: kind === "group" ? id : groupId, parentGroupId },
     hidden,
     classList: {
       add: (...names) => names.forEach(name => classes.add(name)),
