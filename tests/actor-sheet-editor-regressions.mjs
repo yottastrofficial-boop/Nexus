@@ -174,3 +174,11 @@ assert.match(sheet, /moveCanvasNodes\(/,
 assert.match(sheet, /ungroupCanvasNodes\(/,
   "ungrouping must preserve mixed child order through the structural transaction");
 console.log("Actor sheet editor regression checks passed.");
+
+ 
+assert.match(listeners, /setAttribute\("aria-expanded", String\(!collapsed\)\)/,
+  "collapsing a layer group must keep its expanded state accessible");
+assert.match(template, /nexus-layer-order-controls/,
+  "the layer panel must expose grouped, icon-led ordering controls");
+assert.match(template, /fa-eye-slash/);
+assert.match(template, /fa-lock-open/);
