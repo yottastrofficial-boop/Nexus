@@ -551,7 +551,12 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if (Math.abs(dx) + Math.abs(dy) < 0.25) return;
       gesture.moved = true;
       if (!gesture.historyCaptured) { sheet._captureHistory(); gesture.historyCaptured = true; }
-      const excluded=new Set(gesture.starts.map(s=>s.el.dataset.id)), targets=otherRects(excluded); clearGuides();
+      const excluded = new Set(gesture.starts.map(item => item.el.dataset.id));
+      if (gesture.type === "group-move" || gesture.type === "group-resize") {
+        for (const member of membersByGroupId.get(String(gesture.group.id)) ?? []) excluded.add(member.dataset.id);
+      }
+      const targets = otherRects(excluded);
+      clearGuides();
       if(gesture.type==="move"||gesture.type==="group-move"){
         const startsBounds = gesture.starts.length ? {
           x: Math.min(...gesture.starts.map(item => item.x)),
