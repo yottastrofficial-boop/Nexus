@@ -126,3 +126,15 @@ assert.match(batchSheetSource, /result\.movedComponentIds/,
   "the layer command must validate direct component moves separately from carried descendants");
 assert.ok(batchSheetSource.indexOf("if (!result.changed) return false;") < batchSheetSource.indexOf("this._captureHistory()"),
   "no-op batch moves must not create undo entries");
+
+const groupGeometryImport = source.slice(0, source.indexOf("export function activateCanvasInteractions"));
+assert.match(groupGeometryImport, /computeGroupFrames, translateGroupContents, normalizeGroupFrame/,
+  "Canvas gestures must use canonical group geometry for both live bounds and fixed-frame translation");
+assert.match(source, /const groupStart = frameMap\.get\(String\(group\.id\)\)/,
+  "group movement must use the canonical frame, not only the bounds of movable cards");
+assert.match(source, /if \(!starts\.length && !hasFixedFrame\) return false/,
+  "an empty fixed group must remain movable even without descendant components");
+assert.match(source, /translateGroupContents\(gesture\.groupSnapshot, \[\], gesture\.group\.id, mx, my\)/,
+  "moving a group must translate its nested fixed frames by the same delta as its movable cards");
+assert.match(source, /const \{ frames \} = computeGroupFrames\(activeGroups, geometryComponents\)/,
+  "live group surfaces must respect fixed frames and content-derived frames through one geometry model");
