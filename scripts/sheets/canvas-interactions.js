@@ -30,6 +30,30 @@ export function getMovableGroupElements(group, ancestors = [], members = []) {
   return getMovableCanvasElements(members, memberIds);
 }
 
+/**
+ * Returns the movable structural subtree for a group gesture.
+ * A locked/hidden nested group is a boundary: neither its frame nor its
+ * nested group frames should be translated with the selected ancestor.
+ */
+export function getMovableGroupSubtreeIds(groupId, hierarchy, groups = []) {
+  const id = String(groupId ?? "");
+  const groupById = new Map(Array.from(groups ?? [], group => [String(group?.id ?? ""), group]));
+  if (!id || !groupById.has(id)) return new Set();
+  const movable = new Set([id]);
+  const stack = [id];
+  while (stack.length) {
+    const current = stack.pop();
+    for (const childId of hierarchy?.children?.get(current) ?? []) {
+      const childKey = String(childId);
+      const child = groupById.get(childKey);
+      if (!child || child.locked || child.hidden || movable.has(childKey)) continue;
+      movable.add(childKey);
+      stack.push(childKey);
+    }
+  }
+  return movable;
+}
+
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { createListenerScope } from "../core/listener-scope.js";
 import { isOwnedSheetInteractionTarget } from "../core/floating-panel-ownership.js";
@@ -387,14 +411,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         w: Math.max(...starts.map(item => item.x + item.w)) - Math.min(...starts.map(item => item.x)),
         h: Math.max(...starts.map(item => item.y + item.h)) - Math.min(...starts.map(item => item.y))
       } : null);
-      const subtreeIds = new Set(), pendingIds = [String(group.id)];
-      while (pendingIds.length) {
-        const currentId = pendingIds.pop();
-        if (subtreeIds.has(currentId)) continue;
-        subtreeIds.add(currentId);
-        for (const childId of sheet._groupHierarchy?.children?.get(currentId) ?? []) pendingIds.push(String(childId));
-      }
-      const hasFixedFrame = [...subtreeIds].some(id => {
+      const movableGroupIds = getMovableGroupSubtreeIds(group.id, sheet._groupHierarchy, sheet._activeGroups ?? []);
+      const hasFixedFrame = [...movableGroupIds].some(id => {
         const candidate = groupsById.get(id);
         return candidate?.geometryMode === "fixed" && !!frameMap.get(id);
       });
@@ -403,7 +421,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if (!starts.length && !hasFixedFrame) return false;
       gesture = {
         type: "group-move", start: p, starts, group, groupStart,
-        groupSnapshot: clone(sheet._activeGroups ?? []), historyCaptured: false, moved: false
+        groupSnapshot: clone((sheet._activeGroups ?? []).filter(item => movableGroupIds.has(String(item.id)))), historyCaptured: false, moved: false
       };
       canvas.setPointerCapture(event.pointerId);
       event.preventDefault();
