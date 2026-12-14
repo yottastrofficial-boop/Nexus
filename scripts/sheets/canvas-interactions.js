@@ -1,5 +1,6 @@
 import { findBestAlignmentMatch, getCanvasDropRect } from "../core/canvas-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
+import { translateGroupFrame } from "../core/group-geometry.js";
 /** True only for the pointer that owns the active Canvas gesture. */
 export function isCanvasGesturePointer(gesture, event) {
   return Boolean(gesture && event && gesture.pointerId != null && event.pointerId === gesture.pointerId);
@@ -194,12 +195,11 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     const pasteClipboardComponents = async () => {
       const clipboard = Array.isArray(sheet._clipboard) ? { components: sheet._clipboard, groups: [] } : sheet._clipboard;
       if (!clipboard?.components?.length) return false;
-      sheet._captureHistory();
       const layouts = await sheet._readLayouts();
       const active = sheet._activeLayoutId();
       const layout = layouts[active];
       if (!layout) return false;
-      const offset = layout.gridSize || 20;
+      const offset = Number(layout.gridSize) || 20;
       const idMap = new Map(clipboard.components.map(component => [component.id, `cmp-${foundry.utils.randomID(8)}`]));
       const firstStackOrder = Math.max(-1, ...layout.components.map(component => Number(component.stackOrder) || 0)) + 1;
       const copies = clipboard.components.map((component, index) => ({
@@ -210,13 +210,15 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         z: Number(component.z) || 0,
         stackOrder: firstStackOrder + index
       }));
+      if (!copies.length) return false;
+      const groupCopies = (clipboard.groups ?? []).map(group => ({
+        ...translateGroupFrame(clone(group), offset, offset),
+        id: `grp-${foundry.utils.randomID(8)}`,
+        componentIds: (group.componentIds ?? []).filter(id => idMap.has(id)).map(id => idMap.get(id))
+      })).filter(group => group.componentIds.length >= 2);
+      sheet._captureHistory();
       layout.components.push(...copies);
       layout.groups ??= [];
-      const groupCopies = (clipboard.groups ?? []).map(group => ({
-        ...clone(group),
-        id: `grp-${foundry.utils.randomID(8)}`,
-        componentIds: group.componentIds.filter(id => idMap.has(id)).map(id => idMap.get(id))
-      })).filter(group => group.componentIds.length >= 2);
       layout.groups.push(...groupCopies);
       await sheet._writeLayouts(layouts, active);
       sheet._selectedIds = new Set(copies.map(component => component.id));
