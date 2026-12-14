@@ -510,3 +510,21 @@ assert.equal(
   "ambiguous-identities",
   "layer reordering must reject duplicate component ownership"
 );
+
+
+const missingLegacyOrderStructure = buildCanvasStructure(
+  [{ id: "legacy-default-group", componentIds: ["legacy-default-component"] }],
+  [
+    { id: "legacy-default-component" },
+    { id: "legacy-positive-component", z: 1, stackOrder: 1 }
+  ],
+  {}
+);
+assert.deepEqual(
+  missingLegacyOrderStructure.roots,
+  [
+    { type: "group", id: "legacy-default-group" },
+    { type: "component", id: "legacy-positive-component" }
+  ],
+  "legacy components without z/stackOrder must retain the previous zero defaults when deriving group order"
+);
