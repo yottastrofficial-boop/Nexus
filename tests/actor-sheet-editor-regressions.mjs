@@ -161,8 +161,10 @@ assert.doesNotMatch(canvasInteractions, /Number\.isFinite\(group\.(?:x|y|w|h)\)/
   "alignment must derive group bounds from live members, not stale persisted coordinates");
 assert.doesNotMatch(groupRenderer, /Object\.assign\(group,\s*\{\s*x/,
   "rendering must not mutate persisted group geometry as a side effect");
-assert.match(connectedCorners, /const surfaces = allComponents\.map\(node => \(\{ node, prefix: "nexus-component" \}\)\)/,
-  "grouped components must participate in connected-corner geometry");
+assert.match(connectedCorners, /canvas.querySelectorAll\(".nexus-component"\)/,
+  "Canvas components must participate in connected-corner geometry");
+assert.match(connectedCorners, /canvas.querySelectorAll\(".nexus-group-surface"\)/,
+  "Group surfaces must participate in connected-corner geometry");
 const finalGroupStyles = canvasStyles.slice(canvasStyles.lastIndexOf("/* NEXUS Canvas — superfícies hierárquicas"));
 assert.ok(canvasStyles.includes(".nexus-canvas .nexus-component.is-selected") && canvasStyles.includes("outline: 2px solid var(--nexus-highlight-color"),
   "selected components must have a clearly visible highlight outline in edit mode");
