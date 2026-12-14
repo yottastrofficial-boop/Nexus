@@ -10678,3 +10678,32 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
 .nexus-universal-context-menu .nexus-universal-context-separator, .nexus-context-menu hr { display:none !important; }
 .nexus-universal-context-submenu { min-width:208px !important; }
 
+
+
+/* NEXUS 1.0.0.249 — cantos conectados e seleção sem contorno externo.
+   Estas regras são a camada final do Canvas e prevalecem sobre estilos legados. */
+.nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.nexus-component-corner-square-tl {
+  border-top-left-radius: 0 !important;
+}
+.nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.nexus-component-corner-square-tr {
+  border-top-right-radius: 0 !important;
+}
+.nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.nexus-component-corner-square-br {
+  border-bottom-right-radius: 0 !important;
+}
+.nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.nexus-component-corner-square-bl {
+  border-bottom-left-radius: 0 !important;
+}
+
+/* A seleção altera somente a cor da borda existente: sem outline deslocado,
+   halo, sombra externa ou aumento da espessura. */
+.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-selected,
+.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-member.is-selected,
+.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-group-inspecting {
+  outline: none !important;
+  outline-offset: 0 !important;
+  border-width: 1px !important;
+  border-style: solid !important;
+  border-color: var(--nexus-highlight-color, #78b7e8) !important;
+  box-shadow: none !important;
+}
