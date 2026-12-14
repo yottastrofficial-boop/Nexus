@@ -70,3 +70,21 @@ assert.deepEqual(
   { x: 95, y: 85, w: 120, h: 100 },
   "moving a parent must translate nested fixed groups that use legacy frame fields"
 );
+
+const cachedFrames = computeGroupFrames(
+  [{ id: "cached-parent", componentIds: ["visible"] }],
+  components,
+  legacy.hierarchy
+);
+assert.deepEqual(cachedFrames.frames.get("cached-parent"), { x: 10, y: 20, w: 30, h: 40 },
+  "gesture-time frame calculation must accept the already-built hierarchy");
+const cachedTranslation = translateGroupContents(
+  [{ id: "cached-fixed", geometryMode: "fixed", frame: { x: 5, y: 6, w: 100, h: 80 }, componentIds: [] }],
+  [],
+  "cached-fixed",
+  3,
+  4,
+  cachedFrames.hierarchy
+);
+assert.equal(cachedTranslation.ok, true,
+  "group movement may reuse the cached structural hierarchy without rebuilding it");
