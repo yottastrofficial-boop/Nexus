@@ -91,3 +91,27 @@ const cachedTranslation = translateGroupContents(
 );
 assert.equal(cachedTranslation.ok, true,
   "group movement may reuse the cached structural hierarchy without rebuilding it");
+
+const dualFrameGroup = {
+  id: "dual-frame",
+  geometryMode: "fixed",
+  frame: { x: 10, y: 20, w: 200, h: 140 },
+  x: 10, y: 20, w: 200, h: 140,
+  componentIds: []
+};
+const resizedDualFrame = resizeGroupFrame(
+  [dualFrameGroup], "dual-frame", { x: 30, y: 40, w: 260, h: 180 }
+);
+assert.deepEqual(
+  { x: resizedDualFrame.groups[0].x, y: resizedDualFrame.groups[0].y, w: resizedDualFrame.groups[0].w, h: resizedDualFrame.groups[0].h },
+  { x: 30, y: 40, w: 260, h: 180 },
+  "resizing an explicit fixed frame must keep legacy bounds synchronized"
+);
+const translatedDualFrame = translateGroupContents(
+  [dualFrameGroup], [], "dual-frame", 7, -3
+);
+assert.deepEqual(
+  { x: translatedDualFrame.groups[0].x, y: translatedDualFrame.groups[0].y, w: translatedDualFrame.groups[0].w, h: translatedDualFrame.groups[0].h },
+  { x: 17, y: 17, w: 200, h: 140 },
+  "moving an explicit fixed frame must keep legacy bounds synchronized"
+);
