@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { computeGroupFrames, normalizeGroupFrame, resizeGroupFrame } from "../scripts/core/group-geometry.js";
+import { computeGroupFrames, normalizeGroupFrame, resizeGroupFrame, translateGroupContents } from "../scripts/core/group-geometry.js";
 
 const components = [
   { id: "visible", x: 10, y: 20, w: 30, h: 40 },
