@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 const manifest = JSON.parse(readFileSync(new URL("../system.json", import.meta.url), "utf8"));
 const styles = readFileSync(new URL("../styles/nexus-universal-library.css", import.meta.url), "utf8");
 const designSystem = readFileSync(new URL("../styles/nexus-design-system.css", import.meta.url), "utf8");
-const libraryUiContract = designSystem;
+const floatingPanels = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
+const libraryUiContract = designSystem + floatingPanels;
 const libraryTemplate = readFileSync(new URL("../templates/library/library.hbs", import.meta.url), "utf8");
 const libraryApplication = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
 const explorerTreeRenderer = readFileSync(new URL("../scripts/library/explorer-tree-renderer.js", import.meta.url), "utf8");
@@ -23,8 +24,10 @@ const canvasInteractions = readFileSync(new URL("../scripts/sheets/canvas-intera
 const universalContextMenu = readFileSync(new URL("../scripts/core/context-menu.js", import.meta.url), "utf8");
 
 
-assert.equal(manifest.styles.at(-1), "styles/nexus-design-system.css",
-  "The Design System must remain the final stylesheet and contain the shared Library contract.");
+assert.ok(manifest.styles.indexOf("styles/nexus-design-system.css") < manifest.styles.indexOf("styles/nexus-floating-panels.css"),
+  "The Design System tokens must load before the specialized floating-window contract.");
+assert.equal(manifest.styles.at(-1), "styles/nexus-floating-panels.css",
+  "The specialized floating-window layer must load after the Design System.");
 assert.ok(manifest.styles.includes("styles/nexus-universal-library.css"),
   "A camada complementar deve ser carregada depois do stylesheet legado.");
 assert.match(styles, /\.nexus-library-application \.nexus-library-workspace[\s\S]*?grid-template-columns: minmax\(0, 1fr\) var\(--nexus-library-inspector-width\)/,
