@@ -1,10 +1,10 @@
-## 1.0.0.247 — navegação lateral do Canvas (preparada para publicação)
+## 1.0.0.247 — navegação lateral do Canvas (publicada)
 
 - Reorganiza os sete destinos da barra esquerda em três grupos: Editor e aparência; Estrutura e comportamento; Biblioteca.
 - Mantém a ficha como Canvas independente, sem menus gerais ou barra superior própria.
 - Preserva a navegação de páginas/layouts na barra direita e os sete destinos existentes.
 - Aprimora dimensões, estados ativos, foco visível e acessibilidade dos controles.
-- A atualização do manifesto estável depende da publicação e confirmação do asset `nexus.zip` pelo workflow oficial.
+- Release `v1.0.0.247`, asset `nexus.zip` e sincronização do manifesto estável confirmados pelo workflow oficial.
 - Homologação manual no Foundry VTT 14.360 permanece pendente.
 
 ## 1.0.0.246 — integridade estrutural e gestos do Canvas (publicada)

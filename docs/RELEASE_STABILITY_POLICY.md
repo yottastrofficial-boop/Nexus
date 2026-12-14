@@ -1,6 +1,6 @@
 ## Versão 1.0.0.247 — navegação lateral do Canvas
 
-A versão 1.0.0.247 reorganiza os sete destinos existentes da barra esquerda em três grupos semânticos, melhora estados ativos e acessibilidade dos botões e preserva a ficha como Canvas independente, sem menus gerais na superfície visual. A navegação de páginas/layouts permanece na lateral direita. Nenhum painel, chave, serviço ou dado persistido foi removido. A publicação estável e a sincronização do manifesto dependem da aprovação do workflow oficial e da confirmação do asset `nexus.zip`. A homologação manual no Foundry VTT 14.360 continua obrigatória.
+A versão 1.0.0.247 reorganiza os sete destinos existentes da barra esquerda em três grupos semânticos, melhora estados ativos e acessibilidade dos botões e preserva a ficha como Canvas independente, sem menus gerais na superfície visual. A navegação de páginas/layouts permanece na lateral direita. Nenhum painel, chave, serviço ou dado persistido foi removido. A CI, a construção do pacote, a publicação da release `v1.0.0.247`, a confirmação do asset `nexus.zip` e a sincronização do manifesto estável foram concluídas pelo workflow oficial. A homologação manual no Foundry VTT 14.360 continua obrigatória.
 
 ## Versão estável publicada 1.0.0.246 — integridade estrutural e gestos do Canvas
 
