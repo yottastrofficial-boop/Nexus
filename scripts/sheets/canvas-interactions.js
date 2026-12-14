@@ -1,6 +1,5 @@
 import { findBestAlignmentMatch, getCanvasDropRect } from "../core/canvas-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
-/** True only for the pointer that owns the active Canvas gesture. */
 /** Restores the visual geometry captured when a pointer gesture began. */
 export function restoreCanvasGestureStart(gesture) {
   if (!gesture) return;
@@ -18,6 +17,7 @@ export function restoreCanvasGestureStart(gesture) {
   }
 }
 
+/** True only for the pointer that owns the active Canvas gesture. */
 export function isCanvasGesturePointer(gesture, event) {
   return Boolean(gesture && event && gesture.pointerId != null && event.pointerId === gesture.pointerId);
 }
