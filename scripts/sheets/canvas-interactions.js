@@ -38,7 +38,8 @@ export function getMovableGroupElements(group, ancestors = [], members = []) {
 export function getMovableGroupSubtreeIds(groupId, hierarchy, groups = []) {
   const id = String(groupId ?? "");
   const groupById = new Map(Array.from(groups ?? [], group => [String(group?.id ?? ""), group]));
-  if (!id || !groupById.has(id)) return new Set();
+  const root = groupById.get(id);
+  if (!id || !root || root.locked || root.hidden) return new Set();
   const movable = new Set([id]);
   const stack = [id];
   while (stack.length) {
