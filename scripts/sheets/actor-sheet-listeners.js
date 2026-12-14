@@ -811,8 +811,10 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         sheet._collapsedLayerGroups??=new Set();
         if(sheet._collapsedLayerGroups.has(id))sheet._collapsedLayerGroups.delete(id);else sheet._collapsedLayerGroups.add(id);
         const collapsed=sheet._collapsedLayerGroups.has(id), depth=Number(folder?.dataset.layerDepth)||0;
-        const icon=event.currentTarget.querySelector("[data-layer-disclosure]");
-        if(icon)icon.textContent=collapsed?"▸":"▾";
+        event.currentTarget.setAttribute("aria-expanded", String(!collapsed));
+        const icon=event.currentTarget.querySelector("[data-layer-disclosure] i");
+        icon?.classList.toggle("fa-chevron-right", collapsed);
+        icon?.classList.toggle("fa-chevron-down", !collapsed);
         let next=folder?.nextElementSibling;
         while(next){
           const nextDepth=Number(next.dataset.layerDepth)||0;
