@@ -2,7 +2,7 @@
 
 **Build 1.0.0.247 — preparada para publicação.** Reorganiza os controles laterais do Canvas em grupos semânticos, aprimora estados acessíveis e mantém a navegação fora da superfície visual da ficha, preservando painéis e fluxos existentes.
 
-**Versão estável publicada: 1.0.0.246.** Até a publicação e confirmação do pacote 1.0.0.247, esta é a versão indicada pelo manifesto estável do Foundry.
+**Versão 1.0.0.246 — estável publicada.** Até a publicação e confirmação do pacote 1.0.0.247, esta é a versão indicada pelo manifesto estável do Foundry.
 
 **Instalação e atualização:** manifesto estável: `https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json`. Pacote estável: `https://github.com/yottastrofficial-boop/Nexus/releases/download/v1.0.0.246/nexus.zip`.
 
