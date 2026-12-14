@@ -122,7 +122,7 @@ assert.match(selectedCanvasRule, /border-color:/,
   "Canvas selection must retain the real component border as its highlight.");
 assert.doesNotMatch(selectedCanvasRule, /background(?:-color)?\s*:/,
   "Canvas selection must not recolor the component background.");
-assert.match(selectedCanvasRule, /outline:\\s*none\\s*!important/,
+assert.match(selectedCanvasRule, /outline:\s*none\s*!important/,
   "Canvas selection must explicitly suppress the external outline.");
 
 
