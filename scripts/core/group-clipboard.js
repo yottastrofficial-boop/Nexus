@@ -65,13 +65,20 @@ export function createGroupClipboardPayload({
   for (const id of rootIds) {
     for (const componentId of hierarchy.descendants.get(id) ?? []) componentIds.add(String(componentId));
   }
-  const componentCopies = safeComponents
-    .filter(component => componentIds.has(String(component?.id)))
-    .map(component => cloneRecord(component));
-  const copiedComponentIds = new Set(componentCopies.map(component => String(component.id)));
+  const componentCopies = [];
+  const copiedComponentIds = new Set();
+  for (const component of safeComponents) {
+    const id = String(component?.id ?? "");
+    if (!id || !componentIds.has(id) || copiedComponentIds.has(id)) continue;
+    copiedComponentIds.add(id);
+    componentCopies.push(cloneRecord(component));
+  }
 
   const groupCopies = safeGroups
-    .filter(group => groupIds.has(String(group?.id)))
+    .filter(group => {
+      const id = String(group?.id ?? "");
+      return groupIds.has(id) && hierarchy.groupById.get(id) === group;
+    })
     .map(group => {
       const id = String(group.id);
       const parentId = hierarchy.parentById.get(id) ?? "";
@@ -96,9 +103,20 @@ export function createGroupClipboardPayload({
 
 /** Remaps all component/group references when pasting a clipboard snapshot. */
 export function remapGroupClipboardPayload(payload, createId) {
-  const components = Array.isArray(payload?.components) ? payload.components : [];
-  const groups = Array.isArray(payload?.groups) ? payload.groups : [];
+  const sourceComponents = Array.isArray(payload?.components) ? payload.components : [];
+  const sourceGroups = Array.isArray(payload?.groups) ? payload.groups : [];
   if (typeof createId !== "function") throw new TypeError("createId must be a function");
+  const uniqueById = records => {
+    const seen = new Set();
+    return records.filter(record => {
+      const id = String(record?.id ?? "");
+      if (!id || seen.has(id)) return false;
+      seen.add(id);
+      return true;
+    });
+  };
+  const components = uniqueById(sourceComponents);
+  const groups = uniqueById(sourceGroups);
   const componentIdMap = new Map(components.map(component => [String(component.id), createId("component")]));
   const groupIdMap = new Map(groups.map(group => [String(group.id), createId("group")]));
 
