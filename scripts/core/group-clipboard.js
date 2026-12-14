@@ -22,7 +22,20 @@ export function createGroupClipboardPayload({
     .filter(id => hierarchy.groupById.has(id)));
 
   const candidateRoots = new Set(explicitGroups);
+  const isAncestorOfExplicitSelection = groupId => {
+    for (const explicitId of explicitGroups) {
+      let parentId = hierarchy.parentById.get(explicitId) ?? "";
+      const visited = new Set();
+      while (parentId && !visited.has(parentId)) {
+        if (parentId === groupId) return true;
+        visited.add(parentId);
+        parentId = hierarchy.parentById.get(parentId) ?? "";
+      }
+    }
+    return false;
+  };
   for (const [groupId, descendants] of hierarchy.descendants) {
+    if (explicitGroups.size && isAncestorOfExplicitSelection(String(groupId))) continue;
     if (descendants.length && descendants.every(id => selectedComponents.has(String(id)))) {
       candidateRoots.add(String(groupId));
     }
