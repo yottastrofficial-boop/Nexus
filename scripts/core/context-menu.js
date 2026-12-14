@@ -54,13 +54,7 @@ export function showUniversalContextMenu(event, items = [], {
 
   const renderItems = (surface, entries) => {
     for (const item of Array.isArray(entries) ? entries : []) {
-      if (item?.separator) {
-        const separator = documentRef.createElement("div");
-        separator.className = "nexus-universal-context-separator";
-        separator.setAttribute("role", "separator");
-        surface.append(separator);
-        continue;
-      }
+      if (item?.separator) continue;
       if (!item || typeof item.label !== "string") continue;
       const wrapper = documentRef.createElement("div");
       wrapper.className = "nexus-universal-context-entry";
