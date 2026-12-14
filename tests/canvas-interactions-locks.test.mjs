@@ -141,7 +141,7 @@ assert.ok(source.includes("const { frames } = computeGroupFrames(activeGroups, g
 
 assert.ok(source.includes("const beginGroupResize = (group, direction, p, event) =>"),
   "fixed group frames must expose a dedicated pointer-resize gesture");
-assert.ok(source.includes('type: "group-resize", direction, start: p'),
+assert.ok(source.includes('type: "group-resize", pointerId: event.pointerId, direction, start: p'),
   "group resizing must be modeled as a separate gesture from card resizing");
 assert.ok(source.includes("resizeGroupFrame(sheet._activeGroups ?? [], g.id, box)"),
   "pointer resizing must persist through the canonical fixed-frame operation");
