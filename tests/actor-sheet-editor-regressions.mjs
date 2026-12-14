@@ -249,3 +249,41 @@ assert.ok(restoreHistoryMethod.indexOf("this._selectedGroupIds = new Set();") < 
   "history restoration must clear stale group selection before rerendering the Canvas");
 assert.ok(restoreHistoryMethod.includes('this._writeLayouts(clone(state.layouts), state.active, { render: false })'),
   "history restoration should defer rendering until the stale selections have been cleared");
+
+
+const movedRoot = { id: "root", frame: { x: 40, y: 50, w: 200, h: 120 }, layoutOrigin: { x: 44, y: 54 }, transient: true };
+const movedNested = { id: "nested", geometryMode: "fixed", x: 70, y: 80, w: 100, h: 70 };
+restoreCanvasGestureStart({
+  type: "group-move",
+  groupTargets: [movedRoot, movedNested],
+  groupSnapshot: [
+    { id: "root", frame: { x: 10, y: 20, w: 200, h: 120 }, layoutOrigin: { x: 14, y: 24 } },
+    { id: "nested", geometryMode: "fixed", x: 30, y: 40, w: 100, h: 70 }
+  ]
+});
+assert.deepEqual(movedRoot, {
+  id: "root", frame: { x: 10, y: 20, w: 200, h: 120 }, layoutOrigin: { x: 14, y: 24 }
+}, "canceling group movement must restore every affected group frame and layout origin");
+assert.deepEqual(movedNested, {
+  id: "nested", geometryMode: "fixed", x: 30, y: 40, w: 100, h: 70
+}, "canceling group movement must restore nested fixed frames");
+
+const resizedGroupData = {
+  id: "resized", geometryMode: "fixed",
+  frame: { x: 20, y: 30, w: 300, h: 180 },
+  x: 20, y: 30, w: 300, h: 180
+};
+restoreCanvasGestureStart({
+  type: "group-resize",
+  group: resizedGroupData,
+  groupStartData: {
+    id: "resized", geometryMode: "fixed",
+    frame: { x: 5, y: 6, w: 220, h: 140 },
+    x: 5, y: 6, w: 220, h: 140
+  }
+});
+assert.deepEqual(resizedGroupData, {
+  id: "resized", geometryMode: "fixed",
+  frame: { x: 5, y: 6, w: 220, h: 140 },
+  x: 5, y: 6, w: 220, h: 140
+}, "canceling group resizing must restore the full original persisted group record");
