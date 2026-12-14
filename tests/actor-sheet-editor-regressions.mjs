@@ -188,6 +188,14 @@ assert.match(template, /fa-lock-open/);
  
 assert.match(sheet, /hasCustomBorder/,
   "grouped component rendering must distinguish explicit border customization from transparent defaults");
+assert.match(sheet, /inheritedHiddenOnly: !!state\.inheritedHidden && !state\.ownHidden/,
+  "a layer hidden only by an ancestor must be distinguished from its own hidden state");
+assert.match(sheet, /inheritedLockedOnly: !!state\.inheritedLocked && !state\.ownLocked/,
+  "a layer locked only by an ancestor must be distinguished from its own lock state");
+assert.match(template, /layer\.inheritedHiddenOnly\}\}disabled/,
+  "visibility controls inherited exclusively from an ancestor must be disabled");
+assert.match(template, /layer\.inheritedLockedOnly\}\}disabled/,
+  "lock controls inherited exclusively from an ancestor must be disabled");
 assert.match(template, /component\.hasCustomBorder/,
   "the component template must only apply a custom border variable when one is explicitly visible");
 assert.match(canvasStyles, /nexus-component\.is-group-member:not\(\.has-custom-border\):not\(\.is-selected\)/,
