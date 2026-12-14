@@ -2,7 +2,6 @@ import { findBestAlignmentMatch, getCanvasDropRect } from "../core/canvas-geomet
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { createGroupClipboardPayload, remapGroupClipboardPayload } from "../core/group-clipboard.js";
 import { translateGroupFrame } from "../core/group-geometry.js";
-import { translateGroupFrame } from "../core/group-geometry.js";
 /** True only for the pointer that owns the active Canvas gesture. */
 export function isCanvasGesturePointer(gesture, event) {
   return Boolean(gesture && event && gesture.pointerId != null && event.pointerId === gesture.pointerId);
