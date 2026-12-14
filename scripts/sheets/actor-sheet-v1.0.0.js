@@ -20,7 +20,7 @@ import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, normalizeGroupSelection, getGroupDescendantComponentIds, getEffectiveGroupState, getEffectiveGroupFlags, getUniqueGroupDefinitions, getGroupsForUngroup, expandComponentSelectionToGroupSubtrees, validateGroupParent, validateGroupHierarchy, reparentGroup, reorderGroup, reparentGroups, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
-import { buildCanvasStructure, moveCanvasNode, groupCanvasNodes, moveCanvasNodes, reorderCanvasNodes, ungroupCanvasNodes } from "../core/canvas-structure.js";
+import { buildCanvasStructure, removeCanvasComponentsFromLayout, moveCanvasNode, groupCanvasNodes, moveCanvasNodes, reorderCanvasNodes, ungroupCanvasNodes } from "../core/canvas-structure.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
@@ -2302,9 +2302,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
       if (!confirmed) return;
     }
     this._captureHistory();
-    layout.components = layout.components.filter(component => !valid.has(component.id));
-    layout.groups = (layout.groups ?? []).map(group => ({ ...group, componentIds: (group.componentIds ?? []).filter(id => !valid.has(id)) }));
-    layout.links = (layout.links ?? []).map(link => ({ ...link, members: (link.members ?? []).filter(id => !valid.has(id)) })).filter(link => link.members.length >= 2);
+    layouts[active] = removeCanvasComponentsFromLayout(layout, valid);
+    this._currentLayout = layouts[active];
     await this._writeLayouts(layouts, active);
     this._selectedIds = new Set(); this._selectedGroupId = null; this._componentEditorTargetId = null;
     this.render({ force: true });
