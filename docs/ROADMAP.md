@@ -1,3 +1,11 @@
+## 1.0.0.249 — cantos conectados e seleção sem contorno externo
+
+- Corrige cantos de componentes em contato por borda, junção em T e encontro canto-a-canto.
+- Consolida os overrides de raio no final da folha de estilos.
+- Highlight passa a substituir a cor da borda normal, sem outline, halo ou sombra externa.
+- Adiciona testes automatizados de geometria e contrato CSS.
+- Homologação manual no Foundry VTT 14.360 permanece pendente.
+
 ## 1.0.0.248 — grupos sem resize e menus padronizados
 
 - Remove alças e gestos de redimensionamento dos grupos, mantendo seleção e movimentação.
