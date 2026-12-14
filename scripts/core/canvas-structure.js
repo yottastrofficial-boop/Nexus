@@ -142,7 +142,7 @@ export function buildCanvasStructure(groups = [], components = [], layout = {}) 
       ...(directComponents.get(groupId) ?? []).map(id => legacyComponentOrder(componentById.get(id)?.z)),
       ...(childGroups.get(groupId) ?? []).map(id => getGroupLegacyOrder(id, nextVisiting))
     ].filter(value => value !== null);
-    const resolved = ownOrder ?? (descendantOrders.length ? Math.min(...descendantOrders) : null);
+    const resolved = ownOrder ?? (descendantOrders.length ? Math.min(...descendantOrders) : 0);
     groupOrderCache.set(groupId, resolved);
     return resolved;
   };
@@ -157,7 +157,7 @@ export function buildCanvasStructure(groups = [], components = [], layout = {}) 
       ...(directComponents.get(groupId) ?? []).map(id => legacyComponentOrder(componentById.get(id)?.stackOrder)),
       ...(childGroups.get(groupId) ?? []).map(id => getGroupLegacyStack(id, nextVisiting))
     ].filter(value => value !== null);
-    const resolved = ownStack ?? (descendantStacks.length ? Math.min(...descendantStacks) : null);
+    const resolved = ownStack ?? (descendantStacks.length ? Math.min(...descendantStacks) : 0);
     groupStackCache.set(groupId, resolved);
     return resolved;
   };
