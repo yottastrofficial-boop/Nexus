@@ -1274,7 +1274,7 @@ assert.match(reorderLayerMethod, /reorderGroup\(layout\.groups, sourceGroup\.id,
   "A operação de camada deve atualizar a ordem dos grupos irmãos na coleção persistida");
 assert.match(reorderLayerMethod, /const groupsChanged = JSON\.stringify\(nextGroups\) !== JSON\.stringify\(layout\.groups\)/,
   "Uma mudança estrutural de ordem deve ser reconhecida mesmo sem componentes visuais no grupo");
-assert.ok(changeLayerMethod.indexOf("originalOrder.every") < changeLayerMethod.indexOf("this._captureHistory()"),
+assert.ok(changeLayerMethod.indexOf("if (!result.changed)") < changeLayerMethod.indexOf("this._captureHistory()"),
   "Uma reordenação sem efeito não deve criar uma entrada de histórico");
 const historyMethod = sheetCode.slice(sheetCode.indexOf("  _captureHistory() {"), sheetCode.indexOf("  _beginLayerRename("));
 assert.match(historyMethod, /layoutPendingSnapshots/,
