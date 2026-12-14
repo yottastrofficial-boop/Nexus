@@ -141,7 +141,7 @@ assert.ok(source.includes("const { frames } = computeGroupFrames(activeGroups, g
 
 assert.ok(source.includes("const beginGroupResize = (group, direction, p, event) =>"),
   "fixed group frames must expose a dedicated pointer-resize gesture");
-assert.ok(source.includes('type: "group-resize", direction, start: p'),
+assert.ok(source.includes('type: "group-resize", pointerId: event.pointerId, direction, start: p'),
   "group resizing must be modeled as a separate gesture from card resizing");
 assert.ok(source.includes("resizeGroupFrame(sheet._activeGroups ?? [], g.id, box)"),
   "pointer resizing must persist through the canonical fixed-frame operation");
@@ -188,3 +188,14 @@ assert.ok(source.includes("getMovableGroupSubtreeIds(group.id, sheet._groupHiera
   "ancestor group movement must calculate which nested group frames are eligible to move");
 assert.ok(source.includes("filter(item => movableGroupIds.has(String(item.id)))"),
   "locked and hidden nested group frames must be excluded from the translated group snapshot");
+const pasteMethod = source.slice(source.indexOf("const pasteClipboardComponents"), source.indexOf("const cutSelectedComponents"));
+assert.ok(pasteMethod.includes("remapGroupClipboardPayload(clipboard"),
+  "pasting must remap group and component IDs while preserving their internal hierarchy");
+assert.ok(pasteMethod.includes("getGroupClipboardTranslation(remapped, layout, offset)") && pasteMethod.includes("translateGroupFrame(group, dx, dy)"),
+  "pasted fixed group frames must move with their copied cards");
+assert.ok(pasteMethod.includes("if (!copies.length && !groupCopies.length) return false;"),
+  "clipboard paste must support group-only payloads while rejecting empty payloads");
+assert.ok(pasteMethod.indexOf("if (!layout) return false;") < pasteMethod.indexOf("sheet._captureHistory()"),
+  "a failed paste without an active layout must not create an undo entry");
+assert.ok(source.includes('!sheet._clipboard?.groups?.length'),
+  "keyboard paste must accept group-only clipboard payloads, including empty fixed groups");

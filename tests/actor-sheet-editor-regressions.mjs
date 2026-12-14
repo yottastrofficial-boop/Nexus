@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createSheetInteractionState } from "../scripts/sheets/sheet-interaction-state.js";
+import { isCanvasGesturePointer, restoreCanvasGestureStart } from "../scripts/sheets/canvas-interactions.js";
 import { resolveSheetFocusTarget } from "../scripts/sheets/sheet-focus-controller.js";
 import { shouldUseLocalTheme } from "../scripts/core/theme.js";
 
@@ -175,6 +176,35 @@ assert.match(sheet, /moveCanvasNodes\(/,
   "the layer-parent command must use the canonical multi-node move transaction");
 assert.match(sheet, /ungroupCanvasNodes\(/,
   "ungrouping must preserve mixed child order through the structural transaction");
+
+
+assert.match(canvasInteractions, /pointerId:event\.pointerId/,
+  "every pointer gesture must retain the ID of its initiating pointer");
+assert.match(canvasInteractions, /listen\(canvas,"pointerup",finish\)[\s\S]*?listen\(canvas,"pointercancel",cancel\)/,
+  "pointerup must commit while pointercancel follows the rollback path");
+assert.match(canvasInteractions, /if \(!isCanvasGesturePointer\(gesture, event\)\) return;/,
+  "foreign pointer events must not mutate or terminate the active gesture");
+
+const pointerGesture = { pointerId: 7 };
+assert.equal(isCanvasGesturePointer(pointerGesture, { pointerId: 7 }), true,
+  "only the pointer that started a Canvas gesture may continue it");
+assert.equal(isCanvasGesturePointer(pointerGesture, { pointerId: 8 }), false,
+  "secondary pointers must not mutate an active Canvas gesture");
+assert.equal(isCanvasGesturePointer(pointerGesture, {}), false,
+  "events without the owning pointer ID must not finish a gesture");
+const visualNode = { style: { left: "90px", top: "80px", width: "40px", height: "30px" } };
+restoreCanvasGestureStart({ starts: [{ el: visualNode, x: 10, y: 20, w: 100, h: 60 }] });
+assert.deepEqual(visualNode.style, { left: "10px", top: "20px", width: "100px", height: "60px" },
+  "canceling a pointer gesture must restore the exact starting card geometry");
+const resizedGroup = { x: 50, y: 60, w: 400, h: 300 };
+restoreCanvasGestureStart({
+  type: "group-resize-disabled",
+  group: resizedGroup,
+  groupStart: { x: 5, y: 6, w: 200, h: 100 }
+});
+assert.deepEqual(resizedGroup, { x: 5, y: 6, w: 200, h: 100 },
+  "canceling a group-frame resize must restore its original frame");
+
 console.log("Actor sheet editor regression checks passed.");
 
  
@@ -203,3 +233,57 @@ assert.match(canvasStyles, /nexus-component\.is-group-member:not\(\.has-custom-b
 
 assert.ok(sheet.includes('group.geometryMode === "fixed" && (normalizeGroupFrame(group.frame) || normalizeGroupFrame(group))'),
   "saving Canvas components must preserve valid explicit and legacy fixed group frames");
+const duplicateMethod = sheet.slice(sheet.indexOf("async _duplicateComponents"), sheet.indexOf("async _newLayout"));
+assert.ok(duplicateMethod.includes("createGroupClipboardPayload"),
+  "component duplication must use the hierarchy-aware clipboard snapshot");
+assert.ok(duplicateMethod.includes("remapGroupClipboardPayload"),
+  "duplicated groups must receive remapped IDs and internal references");
+assert.ok(duplicateMethod.indexOf("if (!payload.components.length && !payload.groups.length) return;") < duplicateMethod.indexOf("this._captureHistory()"),
+  "invalid duplication requests must not create a meaningless undo entry");
+assert.ok(duplicateMethod.includes("getGroupClipboardTranslation(remapped, layout, offset)") && duplicateMethod.includes("translateGroupFrame(group, dx, dy)"),
+  "duplicated fixed group frames must move with their copied cards");
+const restoreHistoryMethod = sheet.slice(sheet.indexOf("async _restoreHistory"), sheet.indexOf("_beginLayerRename"));
+assert.ok(restoreHistoryMethod.includes("this._selectedGroupIds = new Set();"),
+  "undo/redo must clear multi-group structural selection together with component and single-group selection");
+assert.ok(restoreHistoryMethod.indexOf("this._selectedGroupIds = new Set();") < restoreHistoryMethod.indexOf("this.render({ force: true })"),
+  "history restoration must clear stale group selection before rerendering the Canvas");
+assert.ok(restoreHistoryMethod.includes('this._writeLayouts(clone(state.layouts), state.active, { render: false })'),
+  "history restoration should defer rendering until the stale selections have been cleared");
+
+
+const movedRoot = { id: "root", frame: { x: 40, y: 50, w: 200, h: 120 }, layoutOrigin: { x: 44, y: 54 }, transient: true };
+const movedNested = { id: "nested", geometryMode: "fixed", x: 70, y: 80, w: 100, h: 70 };
+restoreCanvasGestureStart({
+  type: "group-move",
+  groupTargets: [movedRoot, movedNested],
+  groupSnapshot: [
+    { id: "root", frame: { x: 10, y: 20, w: 200, h: 120 }, layoutOrigin: { x: 14, y: 24 } },
+    { id: "nested", geometryMode: "fixed", x: 30, y: 40, w: 100, h: 70 }
+  ]
+});
+assert.deepEqual(movedRoot, {
+  id: "root", frame: { x: 10, y: 20, w: 200, h: 120 }, layoutOrigin: { x: 14, y: 24 }
+}, "canceling group movement must restore every affected group frame and layout origin");
+assert.deepEqual(movedNested, {
+  id: "nested", geometryMode: "fixed", x: 30, y: 40, w: 100, h: 70
+}, "canceling group movement must restore nested fixed frames");
+
+const resizedGroupData = {
+  id: "resized", geometryMode: "fixed",
+  frame: { x: 20, y: 30, w: 300, h: 180 },
+  x: 20, y: 30, w: 300, h: 180
+};
+restoreCanvasGestureStart({
+  type: "group-resize",
+  group: resizedGroupData,
+  groupStartData: {
+    id: "resized", geometryMode: "fixed",
+    frame: { x: 5, y: 6, w: 220, h: 140 },
+    x: 5, y: 6, w: 220, h: 140
+  }
+});
+assert.deepEqual(resizedGroupData, {
+  id: "resized", geometryMode: "fixed",
+  frame: { x: 5, y: 6, w: 220, h: 140 },
+  x: 5, y: 6, w: 220, h: 140
+}, "canceling group resizing must restore the full original persisted group record");

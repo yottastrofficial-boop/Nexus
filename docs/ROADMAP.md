@@ -1,3 +1,11 @@
+## 1.0.0.246 — integridade estrutural e gestos do Canvas (em preparação)
+
+- Cópia, colagem e duplicação preservam subárvores completas, grupos vazios, referências internas e quadros fixos.
+- O histórico limpa a seleção estrutural antes da nova renderização.
+- Gestos são vinculados ao ponteiro de origem; cancelamentos restauram cartões, quadros de grupos e origens de layout sem persistir alterações parciais.
+- A publicação estável depende da CI, da construção do pacote e do workflow oficial; o manifesto estável permanece em 1.0.0.245 até a confirmação da release.
+- Homologação manual no Foundry VTT 14.360 permanece pendente.
+
 ## 1.0.0.245 — hierarquia visual e painel de camadas do Canvas (publicada)
 
 - A ordem visual passa a derivar de `rootOrder` e `childOrder`, com reordenação contextual entre irmãos e movimentação de grupos como subárvores.

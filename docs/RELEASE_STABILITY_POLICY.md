@@ -1,3 +1,7 @@
+## Build em preparação 1.0.0.246 — integridade estrutural e gestos do Canvas
+
+A build em preparação 1.0.0.246 consolida a cópia/colagem/duplicação de hierarquias completas de grupos, a restauração da seleção estrutural no histórico e a propriedade/cancelamento seguro de gestos por ponteiro. O cancelamento restaura também os registros de grupos e quadros fixos modificados durante o gesto, sem persistir geometria parcial. A validação automatizada e a construção do pacote precisam ser aprovadas na integração final. A homologação manual no Foundry VTT 14.360 continua obrigatória; esta build não deve ser descrita como funcionalmente homologada antes desses testes.
+
 ## Versão estável publicada 1.0.0.245 — hierarquia visual e painel de camadas do Canvas
 
 A versão 1.0.0.245 altera a fonte da ordem visual para a hierarquia mista `rootOrder`/`childOrder`, mantém compatibilidade de leitura com layouts legados e acrescenta transações de reordenação/movimentação de nós. A CI, a construção do pacote, a publicação da release `v1.0.0.245`, a confirmação do asset `nexus.zip` e a sincronização de `manifest.json` e `system.json` foram concluídas pelo workflow oficial. O manifesto estável aponta para 1.0.0.245. A homologação funcional e visual manual no Foundry VTT 14.360 continua obrigatória. O último checkpoint funcional confirmado continua sendo 1.0.0.70.

@@ -1,3 +1,14 @@
+## 1.0.0.246 — integridade de grupos, duplicação e gestos do Canvas
+
+- Implementa snapshots hierárquicos para copiar, colar e duplicar grupos completos, incluindo subgrupos e grupos fixos vazios.
+- Remapeia IDs de cartões e grupos, vínculos de parentesco e referências mistas de ordenação, sem manter referências a ancestrais que não fazem parte da seleção.
+- Aplica um deslocamento comum e limitado aos cartões, quadros fixos e origens de layout ao colar ou duplicar.
+- Corrige a restauração da seleção estrutural ao desfazer e refazer, adiando a renderização até a limpeza do estado transitório.
+- Vincula gestos de seleção, movimentação e redimensionamento ao ponteiro que os iniciou; eventos de outros ponteiros não interferem no gesto ativo.
+- Diferencia conclusão normal e cancelamento: cancelamentos restauram a geometria visual dos cartões e os registros originais dos grupos, sem salvar alterações nem criar entradas de histórico.
+- Acrescenta regressões para clipboard hierárquico, grupos vazios, remapeamento, limites do Canvas, histórico e rollback de movimentos/redimensionamentos cancelados.
+
+> Candidata integrada sobre a main após as correções visuais, geométricas e de integridade estrutural da 1.0.0.245. CI e construção do pacote serão revalidadas nesta versão. A homologação funcional e visual no Foundry VTT 14.360 permanece pendente; não considerar a ficha homologada sem teste manual.
 ## 1.0.0.245 — hierarquia visual e painel de camadas do Canvas
 
 - Torna `rootOrder` e `childOrder` a fonte de verdade da ordem visual, mantendo `z` e `stackOrder` para compatibilidade com layouts antigos.

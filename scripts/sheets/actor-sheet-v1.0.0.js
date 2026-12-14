@@ -22,7 +22,8 @@ import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, normalizeGroupSelection, getGroupDescendantComponentIds, getEffectiveGroupState, getEffectiveGroupFlags, getUniqueGroupDefinitions, getGroupsForUngroup, expandComponentSelectionToGroupSubtrees, validateGroupParent, validateGroupHierarchy, reparentGroup, reorderGroup, reparentGroups, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
 import { buildCanvasStructure, removeCanvasComponentsFromLayout, moveCanvasNode, groupCanvasNodes, moveCanvasNodes, reorderCanvasNodes, ungroupCanvasNodes } from "../core/canvas-structure.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
-import { normalizeGroupFrame } from "../core/group-geometry.js";
+import { normalizeGroupFrame, translateGroupFrame } from "../core/group-geometry.js";
+import { createGroupClipboardPayload, remapGroupClipboardPayload, getGroupClipboardTranslation } from "../core/group-clipboard.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
 import { mergeLayoutSnapshots } from "../core/layout-merge.js";
@@ -2309,17 +2310,45 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._selectedIds = new Set(); this._selectedGroupId = null; this._componentEditorTargetId = null;
     this.render({ force: true });
   }
-  async _duplicateComponents(ids) {
-    const valid = new Set((ids ?? []).filter(Boolean)); if (!valid.size) return;
-    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active]; if (!layout) return;
+  async _duplicateComponents(ids, selectedGroupIds = []) {
+    const layouts = await this._readLayouts();
+    const active = this._activeLayoutId();
+    const layout = layouts[active];
+    if (!layout) return;
+    const payload = createGroupClipboardPayload({
+      groups: layout.groups ?? [],
+      components: layout.components ?? [],
+      selectedComponentIds: ids ?? [],
+      selectedGroupIds: [
+        ...(selectedGroupIds ?? []),
+        ...(this._selectedGroupIds ?? []),
+        this._selectedGroupId
+      ].filter(Boolean)
+    });
+    if (!payload.components.length && !payload.groups.length) return;
     this._captureHistory();
-    const sources = layout.components.filter(c => valid.has(c.id));
+    const offset = Number(layout.gridSize) || 20;
+    const remapped = remapGroupClipboardPayload(payload, type =>
+      `${type === "group" ? "grp" : "cmp"}-${foundry.utils.randomID(8)}`
+    );
+    const { dx, dy } = getGroupClipboardTranslation(remapped, layout, offset);
+    const copies = remapped.components.map((component, index) => ({
+      ...component,
+      x: (Number.isFinite(Number(component.x)) ? Number(component.x) : 0) + dx,
+      y: (Number.isFinite(Number(component.y)) ? Number(component.y) : 0) + dy,
+      z: Number(component.z) || 0,
+      stackOrder: Math.max(-1, ...layout.components.map(item => Number(item.stackOrder) || 0)) + 1 + index
+    }));
+    const duplicatedGroups = remapped.groups.map(group => translateGroupFrame(group, dx, dy));
+    layout.components.push(...copies);
     layout.groups ??= [];
-    const idMap = new Map(sources.map(source => [source.id, `cmp-${foundry.utils.randomID(8)}`]));
-    const copies = sources.map(source => ({ ...clone(source), id: idMap.get(source.id), x: clamp(source.x + layout.gridSize, 0, layout.width - source.w), y: clamp(source.y + layout.gridSize, 0, layout.height - source.h), z: Number(source.z) || 0, stackOrder: Math.max(-1, ...layout.components.map(c => Number(c.stackOrder) || 0)) + 1 + sources.indexOf(source) }));
-    const duplicatedGroups = (layout.groups ?? []).filter(g => (g.componentIds ?? []).length >= 2 && (g.componentIds ?? []).every(id => idMap.has(id))).map(g => ({ ...clone(g), id: `grp-${foundry.utils.randomID(8)}`, name: `${g.name ?? "Grupo"} (cópia)`, componentIds: g.componentIds.map(id => idMap.get(id)) }));
-    layout.components.push(...copies); layout.groups.push(...duplicatedGroups);
-    await this._writeLayouts(layouts, active); this._selectedIds = new Set(copies.map(c => c.id)); this._selectedGroupId = duplicatedGroups[0]?.id ?? null; this.render({ force: true });
+    layout.groups.push(...duplicatedGroups);
+    await this._writeLayouts(layouts, active);
+    this._selectedIds = new Set(copies.map(component => component.id));
+    const rootGroupIds = duplicatedGroups.filter(group => !group.parentGroupId).map(group => String(group.id));
+    this._selectedGroupIds = new Set(rootGroupIds);
+    this._selectedGroupId = rootGroupIds[0] ?? null;
+    this.render({ force: true });
   }
   async _newLayout() {
     const layouts = await this._readLayouts();
@@ -3387,11 +3416,12 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const current = pending?.layouts ?? (this.actor.getFlag("nexus", "layouts") ?? {});
       const currentActive = pending?.active ?? this._activeLayoutId();
       const state = stack[stack.length - 1];
-      await this._writeLayouts(clone(state.layouts), state.active);
+      await this._writeLayouts(clone(state.layouts), state.active, { render: false });
       stack.pop();
       other.push({layouts:clone(current),active:currentActive});
       this._selectedIds = new Set();
       this._selectedGroupId = null;
+      this._selectedGroupIds = new Set();
       this.render({ force: true });
       return true;
     });
