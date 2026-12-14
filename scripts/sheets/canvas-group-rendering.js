@@ -93,20 +93,6 @@ export function renderCanvasGroups(sheet, root) {
     surface.style.setProperty("--nexus-group-border", group.borderColor ?? "#52647b");
     surface.style.setProperty("--nexus-group-radius", `${safeRadius}px`);
     if(group.kind==="section"||group.showHeader===true){const heading=document.createElement("div");heading.className="nexus-group-heading";const title=document.createElement("span");title.textContent=String(group.title??group.name??"Grupo").slice(0,48);heading.append(title);surface.append(heading);}
-    if (sheet._mode === "edit") {
-      const groupLabel = String(group.title ?? group.name ?? "Grupo").slice(0, 48);
-      for (const direction of ["n", "ne", "e", "se", "s", "sw", "w", "nw"]) {
-        const handle = document.createElement("button");
-        handle.type = "button";
-        handle.className = "nexus-group-resize-handle";
-        handle.dataset.groupId = String(group.id);
-        handle.dataset.direction = direction;
-        handle.setAttribute("aria-label", `Redimensionar ${groupLabel}: ${direction}`);
-        handle.setAttribute("title", `Redimensionar ${groupLabel}`);
-        handle.disabled = !!effectiveState.locked;
-        surface.append(handle);
-      }
-    }
     canvas.append(surface);
     surfaces.set(String(group.id), surface);
   }

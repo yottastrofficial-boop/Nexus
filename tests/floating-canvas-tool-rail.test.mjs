@@ -14,14 +14,8 @@ const rail = sheet.slice(railStart, railEnd);
 for (const key of ["settings", "style", "component", "layers", "aliases", "behavior", "library"]) {
   assert.ok(rail.includes(`data-floating-panel="${key}"`), `The ${key} destination must remain accessible from the left rail.`);
 }
-assert.equal((rail.match(/nexus-floating-tool-group/g) ?? []).length, 3,
-  "Tools must be separated into three semantic groups.");
-assert.equal((rail.match(/nexus-floating-rail-divider/g) ?? []).length, 2,
-  "Visual dividers must separate the three tool groups.");
+assert.doesNotMatch(rail, /nexus-floating-tool-group|nexus-floating-rail-divider/, "The rail must not use decorative groups or dividers.");
 assert.match(rail, /role="toolbar"/);
-assert.match(rail, /aria-label="Editor e aparência"/);
-assert.match(rail, /aria-label="Estrutura e comportamento"/);
-assert.match(rail, /aria-label="Biblioteca"/);
 assert.match(rail, /aria-pressed="false"/);
 assert.match(sheet, /button\.setAttribute\("aria-pressed", String\(active\)\)/,
   "The active tool state must be exposed to assistive technology.");
@@ -29,9 +23,14 @@ assert.match(sheet, /<nav class="nexus-floating-tabs" aria-label="Páginas da fi
   "Page navigation must remain a separate right-side rail.");
 assert.doesNotMatch(template, /data-floating-panel|nexus-floating-ui/,
   "Floating navigation belongs to the editor shell, not inside the Canvas template.");
-assert.match(css, /\.nexus-floating-ui \.nexus-floating-tool-group/);
-assert.match(css, /\.nexus-floating-rail-divider/);
+assert.match(css, /\.nexus-floating-ui \.nexus-floating-left-rail button\[data-floating-panel\]/);
+assert.match(css, /\.nexus-universal-context-menu/);
+assert.match(css, /nexus-universal-context-separator, \.nexus-context-menu hr \{ display:none/);
+assert.doesNotMatch(css, /\.nexus-group-resize-handle/);
 assert.match(css, /button\[data-floating-panel\]\[aria-pressed="true"\]/);
 assert.match(css, /prefers-reduced-motion:reduce/);
 
 console.log("NEXUS lateral Canvas tool rail contract: OK");
+
+assert.doesNotMatch(read("../scripts/sheets/canvas-group-rendering.js"), /nexus-group-resize-handle/, "Groups must not render resize handles.");
+assert.doesNotMatch(read("../scripts/sheets/canvas-interactions.js"), /group-resize|nexus-group-resize-handle|resizeGroupFrame/, "Group resizing must not be available by pointer or keyboard.");

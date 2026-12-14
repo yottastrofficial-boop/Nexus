@@ -139,23 +139,14 @@ assert.ok(source.includes("translateGroupContents(gesture.groupSnapshot, [], ges
 assert.ok(source.includes("const { frames } = computeGroupFrames(activeGroups, geometryComponents, sheet._groupHierarchy)"),
   "live group surfaces must respect fixed frames and content-derived frames through one geometry model");
 
-assert.ok(source.includes("const beginGroupResize = (group, direction, p, event) =>"),
-  "fixed group frames must expose a dedicated pointer-resize gesture");
-assert.ok(source.includes('type: "group-resize", pointerId: event.pointerId, direction, start: p'),
-  "group resizing must be modeled as a separate gesture from card resizing");
-assert.ok(source.includes("resizeGroupFrame(sheet._activeGroups ?? [], g.id, box)"),
-  "pointer resizing must persist through the canonical fixed-frame operation");
-assert.ok(source.includes('event.target?.closest?.(".nexus-group-resize-handle")'),
-  "resize handles must be recognized before generic button interactions are ignored");
-assert.ok(source.includes('event.target?.closest?.(".nexus-group-resize-handle")') && source.includes('["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]'),
-  "group resize handles must support keyboard arrow adjustments");
+assert.doesNotMatch(source, /beginGroupResize|group-resize|nexus-group-resize-handle|resizeGroupFrame/,
+  "group surfaces must not expose pointer or keyboard resizing");
+assert.ok(source.includes('if (gesture.type === "group-move")')
+  && source.includes('for (const member of membersByGroupId.get(String(gesture.group.id)) ?? []) excluded.add(member.dataset.id)'),
+  "group movement and alignment must remain supported");
 
 assert.ok(source.includes("computeGroupFrames(sheet._activeGroups ?? [], geometryComponents, sheet._groupHierarchy)"),
   "pointer and keyboard group gestures must reuse the cached hierarchy instead of rebuilding it per frame");
-
-assert.ok(source.includes('if (gesture.type === "group-move" || gesture.type === "group-resize")')
-  && source.includes('for (const member of membersByGroupId.get(String(gesture.group.id)) ?? []) excluded.add(member.dataset.id)'),
-  "group alignment must ignore its own descendants and only snap against external Canvas elements");
 
 const nestedGroupTree = {
   children: new Map([

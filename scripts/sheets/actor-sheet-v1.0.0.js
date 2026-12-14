@@ -4079,21 +4079,13 @@ if (!hasPath) propertyValueInput.value = "";
     portal.innerHTML = `
       <div class="nexus-floating-left" aria-label="Ferramentas da ficha">
         <nav class="nexus-floating-left-rail" role="toolbar" aria-label="Ferramentas do editor">
-          <div class="nexus-floating-tool-group" role="group" aria-label="Editor e aparência">
-            <button type="button" data-floating-panel="settings" title="Configurações do editor" aria-label="Configurações do editor" aria-pressed="false"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
-            <button type="button" data-floating-panel="style" title="Aparência global" aria-label="Aparência global" aria-pressed="false"><i class="fa-solid fa-palette" aria-hidden="true"></i></button>
-            <button type="button" data-floating-panel="component" title="Propriedades do elemento selecionado" aria-label="Propriedades" aria-pressed="false"><i class="fa-solid fa-sliders" aria-hidden="true"></i></button>
-          </div>
-          <span class="nexus-floating-rail-divider" aria-hidden="true"></span>
-          <div class="nexus-floating-tool-group" role="group" aria-label="Estrutura e comportamento">
-            <button type="button" data-floating-panel="layers" title="Camadas e organização" aria-label="Camadas e organização" aria-pressed="false"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></button>
-            <button type="button" data-floating-panel="aliases" title="Estrutura de dados" aria-label="Estrutura de dados" aria-pressed="false"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i></button>
-            <button type="button" data-floating-panel="behavior" title="Comportamento e interações" aria-label="Comportamento e interações" aria-pressed="false"><i class="fa-solid fa-bolt" aria-hidden="true"></i></button>
-          </div>
-          <span class="nexus-floating-rail-divider" aria-hidden="true"></span>
-          <div class="nexus-floating-tool-group" role="group" aria-label="Biblioteca">
-            <button type="button" data-floating-panel="library" title="Biblioteca de elementos" aria-label="Biblioteca de elementos" aria-pressed="false"><i class="fa-solid fa-book-open" aria-hidden="true"></i></button>
-          </div>
+          <button type="button" data-floating-panel="settings" title="Configurações do editor" aria-label="Configurações do editor" aria-pressed="false"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
+          <button type="button" data-floating-panel="style" title="Aparência global" aria-label="Aparência global" aria-pressed="false"><i class="fa-solid fa-palette" aria-hidden="true"></i></button>
+          <button type="button" data-floating-panel="component" title="Propriedades do elemento selecionado" aria-label="Propriedades" aria-pressed="false"><i class="fa-solid fa-sliders" aria-hidden="true"></i></button>
+          <button type="button" data-floating-panel="layers" title="Camadas e organização" aria-label="Camadas e organização" aria-pressed="false"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></button>
+          <button type="button" data-floating-panel="aliases" title="Estrutura de dados" aria-label="Estrutura de dados" aria-pressed="false"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i></button>
+          <button type="button" data-floating-panel="behavior" title="Comportamento e interações" aria-label="Comportamento e interações" aria-pressed="false"><i class="fa-solid fa-bolt" aria-hidden="true"></i></button>
+          <button type="button" data-floating-panel="library" title="Biblioteca de elementos" aria-label="Biblioteca de elementos" aria-pressed="false"><i class="fa-solid fa-book-open" aria-hidden="true"></i></button>
         </nav>
       </div>
       <div class="nexus-floating-right" aria-label="Navegação de páginas">
