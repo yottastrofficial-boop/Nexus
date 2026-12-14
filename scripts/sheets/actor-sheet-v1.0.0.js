@@ -4078,19 +4078,27 @@ if (!hasPath) propertyValueInput.value = "";
     applyScopedTheme(portal, this._currentLayout ?? DEFAULT_LAYOUT);
     portal.innerHTML = `
       <div class="nexus-floating-left" aria-label="Ferramentas da ficha">
-        <div class="nexus-floating-left-rail">
-          <button type="button" data-floating-panel="settings" title="Configurações do editor" aria-label="Configurações do editor"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
-          <button type="button" data-floating-panel="style" title="Aparência global" aria-label="Aparência global"><i class="fa-solid fa-palette" aria-hidden="true"></i></button>
-          <button type="button" data-floating-panel="component" title="Propriedades" aria-label="Propriedades"><i class="fa-solid fa-sliders" aria-hidden="true"></i></button>
-          <button type="button" data-floating-panel="library" title="Biblioteca de elementos" aria-label="Biblioteca de elementos"><i class="fa-solid fa-book-open" aria-hidden="true"></i></button>
-          <button type="button" data-floating-panel="layers" title="Organização" aria-label="Organização"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></button>
-          <button type="button" data-floating-panel="aliases" title="Estrutura de dados" aria-label="Estrutura de dados"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i></button>
-          <button type="button" data-floating-panel="behavior" title="Comportamento" aria-label="Comportamento"><i class="fa-solid fa-bolt" aria-hidden="true"></i></button>
-        </div>
+        <nav class="nexus-floating-left-rail" role="toolbar" aria-label="Ferramentas do editor">
+          <div class="nexus-floating-tool-group" role="group" aria-label="Editor e aparência">
+            <button type="button" data-floating-panel="settings" title="Configurações do editor" aria-label="Configurações do editor" aria-pressed="false"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
+            <button type="button" data-floating-panel="style" title="Aparência global" aria-label="Aparência global" aria-pressed="false"><i class="fa-solid fa-palette" aria-hidden="true"></i></button>
+            <button type="button" data-floating-panel="component" title="Propriedades do elemento selecionado" aria-label="Propriedades" aria-pressed="false"><i class="fa-solid fa-sliders" aria-hidden="true"></i></button>
+          </div>
+          <span class="nexus-floating-rail-divider" aria-hidden="true"></span>
+          <div class="nexus-floating-tool-group" role="group" aria-label="Estrutura e comportamento">
+            <button type="button" data-floating-panel="layers" title="Camadas e organização" aria-label="Camadas e organização" aria-pressed="false"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></button>
+            <button type="button" data-floating-panel="aliases" title="Estrutura de dados" aria-label="Estrutura de dados" aria-pressed="false"><i class="fa-solid fa-diagram-project" aria-hidden="true"></i></button>
+            <button type="button" data-floating-panel="behavior" title="Comportamento e interações" aria-label="Comportamento e interações" aria-pressed="false"><i class="fa-solid fa-bolt" aria-hidden="true"></i></button>
+          </div>
+          <span class="nexus-floating-rail-divider" aria-hidden="true"></span>
+          <div class="nexus-floating-tool-group" role="group" aria-label="Biblioteca">
+            <button type="button" data-floating-panel="library" title="Biblioteca de elementos" aria-label="Biblioteca de elementos" aria-pressed="false"><i class="fa-solid fa-book-open" aria-hidden="true"></i></button>
+          </div>
+        </nav>
       </div>
       <div class="nexus-floating-right" aria-label="Navegação de páginas">
         <div class="nexus-floating-library"></div>
-        <div class="nexus-floating-tabs"></div>
+        <nav class="nexus-floating-tabs" aria-label="Páginas da ficha"></nav>
         <button type="button" class="nexus-floating-add" data-floating-new-layout title="Adicionar página" aria-label="Adicionar página">＋</button>
       </div>`;
     document.body.appendChild(portal);
@@ -4149,7 +4157,9 @@ if (!hasPath) propertyValueInput.value = "";
       this._interactionState?.setActivePanel(activeKey);
       this._openFloatingPanel = requestPanel;
     portal.querySelectorAll("[data-floating-panel]").forEach(button => {
-        button.classList.toggle("active", button.dataset.floatingPanel === activeKey);
+        const active = button.dataset.floatingPanel === activeKey;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-pressed", String(active));
       });
       for (const [panelKey, instance] of this._nexusPanelWindows) {
         instance.element?.classList.toggle("nexus-window-active", panelKey === activeKey);
