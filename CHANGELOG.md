@@ -1,3 +1,14 @@
+## 1.0.0.248 — grupos sem resize e menus padronizados
+
+- Remove do renderizador a criação dos oito `nexus-group-resize-handle`; nenhum controle de tamanho é exibido nos grupos.
+- Remove do controlador do Canvas os gestos de redimensionamento por ponteiro e os atalhos de resize por teclado.
+- Mantém seleção e movimentação de grupos, quadros fixos, hierarquia e geometria derivada; o redimensionamento individual dos componentes permanece inalterado.
+- Remove os agrupamentos e divisórias decorativas da barra lateral; os sete destinos são apresentados em uma sequência uniforme.
+- Menus contextuais deixam de renderizar separadores e passam a compartilhar superfície, borda, tipografia, dimensões, estados de foco/hover e aparência de submenus.
+- Atualiza os contratos automatizados para garantir a ausência permanente das alças e dos caminhos de resize de grupos.
+
+> CI, validação de regressões, construção do pacote, publicação da release `v1.0.0.248`, confirmação do asset `nexus.zip` e sincronização do manifesto estável são gates do workflow oficial. A homologação visual e funcional manual no Foundry VTT 14.360 permanece necessária.
+
 ## 1.0.0.247 — navegação lateral do Canvas e acessibilidade
 
 - Reorganiza os sete destinos da barra lateral esquerda em três grupos semânticos: Editor e aparência; Estrutura e comportamento; Biblioteca.

@@ -1,3 +1,7 @@
+## Versão 1.0.0.248 — grupos sem redimensionamento e menus padronizados
+
+A versão 1.0.0.248 remove por completo os controles e as interações de redimensionamento de grupos no Canvas, tanto por ponteiro quanto por teclado. Grupos continuam selecionáveis e movimentáveis; a geometria continua sendo calculada a partir dos componentes ou dos quadros fixos já persistidos. O redimensionamento individual dos componentes não é afetado. A barra lateral passa a apresentar os sete destinos sem agrupadores ou divisórias decorativas, e os menus contextuais compartilham uma linguagem visual consistente, sem separadores. A CI e a construção do pacote devem passar antes da publicação. A homologação manual no Foundry VTT 14.360 continua obrigatória.
+
 ## Versão 1.0.0.247 — navegação lateral do Canvas
 
 A versão 1.0.0.247 reorganiza os sete destinos existentes da barra esquerda em três grupos semânticos, melhora estados ativos e acessibilidade dos botões e preserva a ficha como Canvas independente, sem menus gerais na superfície visual. A navegação de páginas/layouts permanece na lateral direita. Nenhum painel, chave, serviço ou dado persistido foi removido. A CI, a construção do pacote, a publicação da release `v1.0.0.247`, a confirmação do asset `nexus.zip` e a sincronização do manifesto estável foram concluídas pelo workflow oficial. A homologação manual no Foundry VTT 14.360 continua obrigatória.
