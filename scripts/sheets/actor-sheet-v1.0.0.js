@@ -23,6 +23,7 @@ import { buildGroupHierarchy, normalizeGroupSelection, getGroupDescendantCompone
 import { buildCanvasStructure, moveCanvasNode, groupCanvasNodes, moveCanvasNodes, reorderCanvasNodes, ungroupCanvasNodes } from "../core/canvas-structure.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
 import { translateGroupFrame } from "../core/group-geometry.js";
+import { createGroupClipboardPayload, remapGroupClipboardPayload } from "../core/group-clipboard.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
 import { mergeLayoutSnapshots } from "../core/layout-merge.js";
@@ -2310,36 +2311,39 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._selectedIds = new Set(); this._selectedGroupId = null; this._componentEditorTargetId = null;
     this.render({ force: true });
   }
-  async _duplicateComponents(ids) {
-    const valid = new Set((ids ?? []).filter(Boolean)); if (!valid.size) return;
-    const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active]; if (!layout) return;
-    const sources = layout.components.filter(component => valid.has(component.id));
-    if (!sources.length) return;
+  async _duplicateComponents(ids, selectedGroupIds = []) {
+    const layouts = await this._readLayouts();
+    const active = this._activeLayoutId();
+    const layout = layouts[active];
+    if (!layout) return;
+    const payload = createGroupClipboardPayload({
+      groups: layout.groups ?? [],
+      components: layout.components ?? [],
+      selectedComponentIds: ids ?? [],
+      selectedGroupIds
+    });
+    if (!payload.components.length && !payload.groups.length) return;
     this._captureHistory();
-    layout.groups ??= [];
     const offset = Number(layout.gridSize) || 20;
-    const idMap = new Map(sources.map(source => [source.id, `cmp-${foundry.utils.randomID(8)}`]));
-    const copies = sources.map((source, index) => ({
-      ...clone(source),
-      id: idMap.get(source.id),
-      x: clamp(source.x + offset, 0, layout.width - source.w),
-      y: clamp(source.y + offset, 0, layout.height - source.h),
-      z: Number(source.z) || 0,
-      stackOrder: Math.max(-1, ...layout.components.map(component => Number(component.stackOrder) || 0)) + 1 + index
+    const remapped = remapGroupClipboardPayload(payload, type =>
+      `${type === "group" ? "grp" : "cmp"}-${foundry.utils.randomID(8)}`
+    );
+    const copies = remapped.components.map((component, index) => ({
+      ...component,
+      x: clamp(component.x + offset, 0, layout.width - component.w),
+      y: clamp(component.y + offset, 0, layout.height - component.h),
+      z: Number(component.z) || 0,
+      stackOrder: Math.max(-1, ...layout.components.map(item => Number(item.stackOrder) || 0)) + 1 + index
     }));
-    const duplicatedGroups = (layout.groups ?? [])
-      .filter(group => (group.componentIds ?? []).length >= 2 && (group.componentIds ?? []).every(id => idMap.has(id)))
-      .map(group => ({
-        ...translateGroupFrame(clone(group), offset, offset),
-        id: `grp-${foundry.utils.randomID(8)}`,
-        name: `${group.name ?? "Grupo"} (cópia)`,
-        componentIds: group.componentIds.map(id => idMap.get(id))
-      }));
+    const duplicatedGroups = remapped.groups.map(group => translateGroupFrame(group, offset, offset));
     layout.components.push(...copies);
+    layout.groups ??= [];
     layout.groups.push(...duplicatedGroups);
     await this._writeLayouts(layouts, active);
     this._selectedIds = new Set(copies.map(component => component.id));
-    this._selectedGroupId = duplicatedGroups[0]?.id ?? null;
+    const rootGroupIds = duplicatedGroups.filter(group => !group.parentGroupId).map(group => String(group.id));
+    this._selectedGroupIds = new Set(rootGroupIds);
+    this._selectedGroupId = rootGroupIds[0] ?? null;
     this.render({ force: true });
   }
   async _newLayout() {
