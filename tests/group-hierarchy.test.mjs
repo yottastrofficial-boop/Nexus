@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { buildCanvasStructure, reorderCanvasNodes } from "../scripts/core/canvas-structure.js";
+import { buildCanvasStructure, moveCanvasNode, reorderCanvasNodes } from "../scripts/core/canvas-structure.js";
 import {
   buildGroupHierarchy,
   normalizeGroupSelection,
@@ -364,4 +364,84 @@ assert.deepEqual(
     { type: "component", id: "legacy-late" }
   ],
   "legacy child groups and direct components must follow their prior numeric stack order"
+);
+
+
+// Drag-and-drop moves must update ownership and mixed sibling order atomically.
+const moveGroups = [
+  {
+    id: "move-destination",
+    componentIds: ["move-inside"],
+    childOrder: [{ type: "component", id: "move-inside" }]
+  },
+  {
+    id: "move-source",
+    componentIds: ["move-nested"],
+    childOrder: [{ type: "component", id: "move-nested" }]
+  }
+];
+const moveComponents = [
+  { id: "move-inside" },
+  { id: "move-nested" },
+  { id: "move-loose" }
+];
+const moveLayout = {
+  rootOrder: [
+    { type: "group", id: "move-destination" },
+    { type: "group", id: "move-source" },
+    { type: "component", id: "move-loose" }
+  ]
+};
+const movedLooseIntoGroup = moveCanvasNode(
+  moveGroups, moveComponents, moveLayout,
+  { type: "component", id: "move-loose" }, "move-destination", 0
+);
+assert.equal(movedLooseIntoGroup.ok, true);
+assert.deepEqual(
+  movedLooseIntoGroup.groups.find(group => group.id === "move-destination").childOrder,
+  [
+    { type: "component", id: "move-loose" },
+    { type: "component", id: "move-inside" }
+  ],
+  "dropping a loose component before the first child must persist its exact sibling position"
+);
+assert.deepEqual(
+  movedLooseIntoGroup.layout.rootOrder,
+  [
+    { type: "group", id: "move-destination" },
+    { type: "group", id: "move-source" }
+  ],
+  "moving a component into a group must remove it from the root order"
+);
+assert.deepEqual(
+  moveGroups[0].componentIds,
+  ["move-inside"],
+  "a structural move must not mutate its source group records"
+);
+
+const movedGroupIntoGroup = moveCanvasNode(
+  moveGroups, moveComponents, moveLayout,
+  { type: "group", id: "move-source" }, "move-destination", 1
+);
+assert.equal(movedGroupIntoGroup.ok, true);
+assert.equal(
+  movedGroupIntoGroup.groups.find(group => group.id === "move-source").parentGroupId,
+  "move-destination",
+  "dropping a group inside another group must update structural ownership"
+);
+assert.deepEqual(
+  movedGroupIntoGroup.groups.find(group => group.id === "move-destination").childOrder,
+  [
+    { type: "component", id: "move-inside" },
+    { type: "group", id: "move-source" }
+  ],
+  "the destination group must persist the dropped group at the requested index"
+);
+assert.equal(
+  moveCanvasNode(
+    movedGroupIntoGroup.groups, moveComponents, movedGroupIntoGroup.layout,
+    { type: "group", id: "move-destination" }, "move-source", 0
+  ).reason,
+  "cycle",
+  "a group cannot be dropped inside its own descendant"
 );
