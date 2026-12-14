@@ -4068,7 +4068,7 @@ if (!hasPath) propertyValueInput.value = "";
     const tabs = root.querySelector(".nexus-layout-tabs");
     const panelKeys = ["style", "component", "layers", "library", "aliases", "settings", "behavior"];
     const panelTitles = { style: "Aparência global", component: "Propriedades", layers: "Organização", library: "Biblioteca de elementos", aliases: "Estrutura de dados", settings: "Configurações do editor", behavior: "Comportamento" };
-    const panelSizes = { style: [400, 600], component: [400, 600], layers: [400, 600], library: [900, 600], aliases: [400, 600], settings: [400, 600], behavior: [900, 600] };
+    const panelSizes = Object.fromEntries(panelKeys.map(key => [key, [400, 600]]));
     this._openAppearancePanels ??= new Set();
     this._nexusPanelWindows ??= new Map();
 

@@ -151,13 +151,13 @@ export function createLibraryApplicationClass({
   const applicationOptions = {
     id: "nexus-library",
     classes: ["nexus", "nexus-library-application"],
-    position: { width: 900, height: 600 },
+    position: { width: 400, height: 600 },
     window: {
       title: "",
       icon: "fa-solid fa-folder-open",
       frame: true,
       positioned: true,
-      resizable: true,
+      resizable: false,
       minimizable: true
     }
   };
