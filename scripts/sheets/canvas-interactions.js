@@ -1,6 +1,23 @@
 import { findBestAlignmentMatch, getCanvasDropRect } from "../core/canvas-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
 /** True only for the pointer that owns the active Canvas gesture. */
+/** Restores the visual geometry captured when a pointer gesture began. */
+export function restoreCanvasGestureStart(gesture) {
+  if (!gesture) return;
+  for (const item of gesture.starts ?? []) {
+    if (!item?.el?.style) continue;
+    Object.assign(item.el.style, {
+      left: `${item.x}px`,
+      top: `${item.y}px`,
+      width: `${item.w}px`,
+      height: `${item.h}px`
+    });
+  }
+  if (gesture.type === "group-resize-disabled" && gesture.group && gesture.groupStart) {
+    Object.assign(gesture.group, gesture.groupStart);
+  }
+}
+
 export function isCanvasGesturePointer(gesture, event) {
   return Boolean(gesture && event && gesture.pointerId != null && event.pointerId === gesture.pointerId);
 }
@@ -376,7 +393,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         w: Math.max(...starts.map(item => item.x + item.w)) - Math.min(...starts.map(item => item.x)),
         h: Math.max(...starts.map(item => item.y + item.h)) - Math.min(...starts.map(item => item.y))
       };
-      gesture = { type: "group-move", start: p, starts, group, groupStart: bounds };
+      gesture = { type: "group-move", pointerId: event.pointerId, start: p, starts, group, groupStart: bounds };
       canvas.setPointerCapture(event.pointerId);
       event.preventDefault();
       return true;
@@ -424,7 +441,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         }
       }
       if(component?.classList.contains("is-locked")) { clearPointerIntent(); return; }
-      if(!component){gesture={type:"marquee",start:p,additive:mod,original:new Set(sheet._selectedIds)};selectionBox.hidden=true;Object.assign(selectionBox.style,{left:`${p.x}px`,top:`${p.y}px`,width:"0px",height:"0px"});canvas.setPointerCapture(event.pointerId);event.preventDefault();return;}
+      if(!component){gesture={type:"marquee",pointerId:event.pointerId,start:p,additive:mod,original:new Set(sheet._selectedIds)};selectionBox.hidden=true;Object.assign(selectionBox.style,{left:`${p.x}px`,top:`${p.y}px`,width:"0px",height:"0px"});canvas.setPointerCapture(event.pointerId);event.preventDefault();return;}
       const id=component.dataset.id; let edge=edgeAt(component,event);
       if (sheet._openAppearancePanels?.has("component")) {
         requestAnimationFrame(() => {
@@ -457,7 +474,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }
       const selected=elements().filter(el=>sheet._selectedIds.has(el.dataset.id));
       const starts=selected.map(el=>({el,...rectOf(el)}));
-      gesture={type:edge?"resize":"move",direction:edge,start:p,starts,original:new Set(sheet._selectedIds),target:component,historyCaptured:false,moved:false};
+      gesture={type:edge?"resize":"move",pointerId:event.pointerId,direction:edge,start:p,starts,original:new Set(sheet._selectedIds),target:component,moved:false};
       canvas.setPointerCapture(event.pointerId);event.preventDefault();
     });
     let lastCursorTarget = null;
@@ -474,6 +491,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         }
         return;
       }
+      if (!isCanvasGesturePointer(gesture, event)) return;
       const p=point(event),l=layoutData(),dx=p.x-gesture.start.x,dy=p.y-gesture.start.y;
       if(gesture.type==="marquee"){
         if(Math.abs(dx)+Math.abs(dy)<4)return;
@@ -489,7 +507,6 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }
       if (Math.abs(dx) + Math.abs(dy) < 0.25) return;
       gesture.moved = true;
-      if (!gesture.historyCaptured) { sheet._captureHistory(); gesture.historyCaptured = true; }
       const excluded=new Set(gesture.starts.map(s=>s.el.dataset.id)), targets=otherRects(excluded); clearGuides();
       if(gesture.type==="move"||gesture.type==="group-move"){
         const minX=Math.min(...gesture.starts.map(s=>s.x)),minY=Math.min(...gesture.starts.map(s=>s.y)),maxR=Math.max(...gesture.starts.map(s=>s.x+s.w)),maxB=Math.max(...gesture.starts.map(s=>s.y+s.h));
@@ -554,8 +571,59 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       canvas.style.removeProperty("cursor");
     };
     listen(canvas,"pointerleave", clearInteractionCursor);
-    const finish=async(event)=>{if(event?.pointerId != null && canvas.hasPointerCapture?.(event.pointerId)) { try { canvas.releasePointerCapture(event.pointerId); } catch(_error) {} } clearInteractionCursor(); if(!gesture){sheet._nexusInteractionActive=false;delete canvas.dataset.nexusGestureActive;return;}if(gesture.type==="marquee")selectionBox.hidden=true; sheet._suppressComponentClickUntil = gesture.moved ? performance.now() + 260 : 0;const shouldSave = gesture.moved && gesture.type !== "marquee"; const touchedIds = shouldSave ? gesture.starts.map(item => item.el.dataset.id) : []; gesture=null;sheet._nexusInteractionActive=false;delete canvas.dataset.nexusGestureActive;sizeReadout.hidden=true;clearGuides();renderGroups();scheduleConnectedCorners();if(shouldSave){await saveAfterGesture(touchedIds);sheet._refreshBoundComponents?.();}};
-    listen(canvas,"pointerup",finish);listen(canvas,"pointercancel",finish);
+    const finish = async event => {
+      if (!isCanvasGesturePointer(gesture, event)) return;
+      if (canvas.hasPointerCapture?.(event.pointerId)) {
+        try { canvas.releasePointerCapture(event.pointerId); } catch (_error) {}
+      }
+      clearInteractionCursor();
+      if (gesture.type === "marquee") selectionBox.hidden = true;
+      sheet._suppressComponentClickUntil = gesture.moved ? performance.now() + 260 : 0;
+      const shouldSave = gesture.moved && gesture.type !== "marquee";
+      const touchedIds = shouldSave ? gesture.starts.map(item => item.el.dataset.id) : [];
+      // History is captured only after a successful pointerup. A canceled gesture
+      // must not leave a no-op entry in the undo stack.
+      if (shouldSave) sheet._captureHistory();
+      gesture = null;
+      sheet._nexusInteractionActive = false;
+      delete canvas.dataset.nexusGestureActive;
+      sizeReadout.hidden = true;
+      clearGuides();
+      renderGroups();
+      scheduleConnectedCorners();
+      if (shouldSave) {
+        await saveAfterGesture(touchedIds);
+        sheet._refreshBoundComponents?.();
+      }
+    };
+    const cancel = event => {
+      if (!isCanvasGesturePointer(gesture, event)) return;
+      const canceledGesture = gesture;
+      if (canvas.hasPointerCapture?.(event.pointerId)) {
+        try { canvas.releasePointerCapture(event.pointerId); } catch (_error) {}
+      }
+      if (pointerMoveFrame) cancelAnimationFrame(pointerMoveFrame);
+      pointerMoveFrame = 0;
+      latestPointerMove = null;
+      clearInteractionCursor();
+      if (canceledGesture.type === "marquee") {
+        selectionBox.hidden = true;
+        setSelection([...canceledGesture.original]);
+      } else {
+        restoreCanvasGestureStart(canceledGesture);
+      }
+      gesture = null;
+      sheet._suppressComponentClickUntil = 0;
+      sheet._nexusInteractionActive = false;
+      delete canvas.dataset.nexusGestureActive;
+      sizeReadout.hidden = true;
+      clearGuides();
+      syncGroupBounds(false);
+      renderGroups();
+      scheduleConnectedCorners();
+    };
+    listen(canvas,"pointerup",finish);
+    listen(canvas,"pointercancel",cancel);
     const restoreCanvasKeyboardFocus = () => {
       if (!sheet._nexusCanvasKeyboardFocus) return;
       requestAnimationFrame(() => requestAnimationFrame(() => {
