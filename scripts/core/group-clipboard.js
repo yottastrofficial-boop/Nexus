@@ -1,4 +1,5 @@
 import { buildGroupHierarchy } from "./group-hierarchy.js";
+import { normalizeGroupFrame } from "./group-geometry.js";
 
 const cloneRecord = value => structuredClone(value);
 
@@ -144,4 +145,40 @@ export function remapGroupClipboardPayload(payload, createId) {
     return { ...copy };
   });
   return { components: componentCopies, groups: groupCopies, componentIdMap, groupIdMap };
+}
+
+
+/**
+ * Computes one shared paste/duplicate delta for every copied component and
+ * fixed group frame. This keeps the copied hierarchy aligned at Canvas edges.
+ */
+export function getGroupClipboardTranslation(payload, layout = {}, requestedOffset = 20) {
+  const frames = [];
+  for (const component of Array.isArray(payload?.components) ? payload.components : []) {
+    const frame = normalizeGroupFrame(component);
+    if (frame) frames.push(frame);
+  }
+  for (const group of Array.isArray(payload?.groups) ? payload.groups : []) {
+    if (group?.geometryMode !== "fixed") continue;
+    const frame = normalizeGroupFrame(group.frame) ?? normalizeGroupFrame(group);
+    if (frame) frames.push(frame);
+  }
+  const offset = Number.isFinite(Number(requestedOffset)) ? Number(requestedOffset) : 20;
+  if (!frames.length) return { dx: offset, dy: offset };
+
+  const left = Math.min(...frames.map(frame => frame.x));
+  const top = Math.min(...frames.map(frame => frame.y));
+  const right = Math.max(...frames.map(frame => frame.x + frame.w));
+  const bottom = Math.max(...frames.map(frame => frame.y + frame.h));
+  const width = Number(layout?.width), height = Number(layout?.height);
+  const resolveDelta = (minimum, maximum, span, limit) => {
+    if (!Number.isFinite(limit) || limit <= 0 || span > limit) return 0;
+    const lower = -minimum;
+    const upper = limit - maximum;
+    return Math.max(lower, Math.min(offset, upper));
+  };
+  return {
+    dx: resolveDelta(left, right, right - left, width),
+    dy: resolveDelta(top, bottom, bottom - top, height)
+  };
 }
