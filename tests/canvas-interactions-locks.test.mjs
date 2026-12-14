@@ -134,9 +134,9 @@ assert.ok(source.includes("const groupStart = frameMap.get(String(group.id))"),
   "group movement must use the canonical frame, not only the bounds of movable cards");
 assert.ok(source.includes("if (!starts.length && !hasFixedFrame) return false"),
   "an empty fixed group must remain movable even without descendant components");
-assert.ok(source.includes("translateGroupContents(gesture.groupSnapshot, [], gesture.group.id, mx, my)"),
+assert.ok(source.includes("translateGroupContents(gesture.groupSnapshot, [], gesture.group.id, mx, my, sheet._groupHierarchy)"),
   "moving a group must translate its nested fixed frames by the same delta as its movable cards");
-assert.ok(source.includes("const { frames } = computeGroupFrames(activeGroups, geometryComponents)"),
+assert.ok(source.includes("const { frames } = computeGroupFrames(activeGroups, geometryComponents, sheet._groupHierarchy)"),
   "live group surfaces must respect fixed frames and content-derived frames through one geometry model");
 
 assert.ok(source.includes("const beginGroupResize = (group, direction, p, event) =>"),
@@ -149,3 +149,6 @@ assert.ok(source.includes('event.target?.closest?.(".nexus-group-resize-handle")
   "resize handles must be recognized before generic button interactions are ignored");
 assert.ok(source.includes('event.target?.closest?.(".nexus-group-resize-handle")') && source.includes('["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]'),
   "group resize handles must support keyboard arrow adjustments");
+
+assert.ok(source.includes("computeGroupFrames(sheet._activeGroups ?? [], geometryComponents, sheet._groupHierarchy)"),
+  "pointer and keyboard group gestures must reuse the cached hierarchy instead of rebuilding it per frame");
