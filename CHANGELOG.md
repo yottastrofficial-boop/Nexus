@@ -10,7 +10,7 @@
 - Mantém bordas dos componentes agrupados herdadas do grupo, respeitando personalizações individuais explícitas.
 - Acrescenta regressões para ordem legada, reordenação hierárquica, movimentação entre grupos, ciclos, propriedade ambígua e estados herdados.
 
-> Validação automatizada e construção do pacote em CI. A homologação funcional e visual dentro do Foundry VTT 14.360 ainda depende de teste manual.
+> CI e construção do pacote aprovadas; release `v1.0.0.245`, asset `nexus.zip` e sincronização do manifesto estável confirmados pelo workflow oficial. A homologação funcional e visual dentro do Foundry VTT 14.360 ainda depende de teste manual.
 
 ## 1.0.0.244 — agrupamento hierárquico e menu Adicionar do Canvas
 
