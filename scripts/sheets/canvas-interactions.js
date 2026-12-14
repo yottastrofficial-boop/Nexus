@@ -162,7 +162,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         ...rectOf(element),
         hidden: !!element.hidden
       }));
-      const { frames } = computeGroupFrames(activeGroups, geometryComponents);
+      const { frames } = computeGroupFrames(activeGroups, geometryComponents, sheet._groupHierarchy);
       for (const group of activeGroups) {
         const frame = frames.get(String(group.id));
         const surface = groupSurfacesById.get(String(group.id));
@@ -380,7 +380,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const geometryComponents = elements().map(element => ({
         id: String(element.dataset.id), ...rectOf(element), hidden: !!element.hidden
       }));
-      const frameMap = computeGroupFrames(sheet._activeGroups ?? [], geometryComponents).frames;
+      const frameMap = computeGroupFrames(sheet._activeGroups ?? [], geometryComponents, sheet._groupHierarchy).frames;
       const groupStart = frameMap.get(String(group.id)) ?? (starts.length ? {
         x: Math.min(...starts.map(item => item.x)),
         y: Math.min(...starts.map(item => item.y)),
@@ -423,7 +423,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const geometryComponents = elements().map(element => ({
         id: String(element.dataset.id), ...rectOf(element), hidden: !!element.hidden
       }));
-      const groupStart = computeGroupFrames(sheet._activeGroups ?? [], geometryComponents).frames.get(String(group.id));
+      const groupStart = computeGroupFrames(sheet._activeGroups ?? [], geometryComponents, sheet._groupHierarchy).frames.get(String(group.id));
       if (!groupStart) return false;
       sheet._selectedGroupId = group.id;
       sheet._selectedGroupIds = new Set([String(group.id)]);
@@ -567,7 +567,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         mx=clamp(mx,-minX,l.width-maxR);my=clamp(my,-minY,l.height-maxB);
         for(const s of gesture.starts){s.el.style.left=`${s.x+mx}px`;s.el.style.top=`${s.y+my}px`;}
         if (gesture.type === "group-move" && gesture.groupSnapshot) {
-          const translated = translateGroupContents(gesture.groupSnapshot, [], gesture.group.id, mx, my);
+          const translated = translateGroupContents(gesture.groupSnapshot, [], gesture.group.id, mx, my, sheet._groupHierarchy);
           if (translated.ok) {
             const translatedById = new Map(translated.groups.map(item => [String(item.id), item]));
             for (const target of sheet._activeGroups ?? []) {
@@ -747,7 +747,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         const geometryComponents = elements().map(element => ({
           id: String(element.dataset.id), ...rectOf(element), hidden: !!element.hidden
         }));
-        const currentFrame = computeGroupFrames(sheet._activeGroups ?? [], geometryComponents).frames.get(String(group?.id ?? ""));
+        const currentFrame = computeGroupFrames(sheet._activeGroups ?? [], geometryComponents, sheet._groupHierarchy).frames.get(String(group?.id ?? ""));
         let ancestorId = group ? (sheet._groupHierarchy?.parentById?.get(String(group.id)) ?? "") : "";
         const visited = new Set();
         let blockedByAncestor = false;
