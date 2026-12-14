@@ -208,5 +208,5 @@ assert.ok(duplicateMethod.includes("remapGroupClipboardPayload"),
   "duplicated groups must receive remapped IDs and internal references");
 assert.ok(duplicateMethod.indexOf("if (!payload.components.length && !payload.groups.length) return;") < duplicateMethod.indexOf("this._captureHistory()"),
   "invalid duplication requests must not create a meaningless undo entry");
-assert.ok(duplicateMethod.includes("translateGroupFrame(group, offset, offset)"),
+assert.ok(duplicateMethod.includes("getGroupClipboardTranslation(remapped, layout, offset)") && duplicateMethod.includes("translateGroupFrame(group, dx, dy)"),
   "duplicated fixed group frames must move with their copied cards");
