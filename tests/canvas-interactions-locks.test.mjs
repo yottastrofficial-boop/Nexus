@@ -152,3 +152,7 @@ assert.ok(source.includes('event.target?.closest?.(".nexus-group-resize-handle")
 
 assert.ok(source.includes("computeGroupFrames(sheet._activeGroups ?? [], geometryComponents, sheet._groupHierarchy)"),
   "pointer and keyboard group gestures must reuse the cached hierarchy instead of rebuilding it per frame");
+
+assert.ok(source.includes('if (gesture.type === "group-move" || gesture.type === "group-resize")')
+  && source.includes('for (const member of membersByGroupId.get(String(gesture.group.id)) ?? []) excluded.add(member.dataset.id)'),
+  "group alignment must ignore its own descendants and only snap against external Canvas elements");
