@@ -22,6 +22,7 @@ import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, normalizeGroupSelection, getGroupDescendantComponentIds, getEffectiveGroupState, getEffectiveGroupFlags, getUniqueGroupDefinitions, getGroupsForUngroup, expandComponentSelectionToGroupSubtrees, validateGroupParent, validateGroupHierarchy, reparentGroup, reorderGroup, reparentGroups, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
 import { buildCanvasStructure, moveCanvasNode, groupCanvasNodes, moveCanvasNodes, reorderCanvasNodes, ungroupCanvasNodes } from "../core/canvas-structure.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
+import { translateGroupFrame } from "../core/group-geometry.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
 import { mergeLayoutSnapshots } from "../core/layout-merge.js";
@@ -2312,14 +2313,34 @@ export class NexusActorSheet extends NexusActorSheetBase {
   async _duplicateComponents(ids) {
     const valid = new Set((ids ?? []).filter(Boolean)); if (!valid.size) return;
     const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active]; if (!layout) return;
+    const sources = layout.components.filter(component => valid.has(component.id));
+    if (!sources.length) return;
     this._captureHistory();
-    const sources = layout.components.filter(c => valid.has(c.id));
     layout.groups ??= [];
+    const offset = Number(layout.gridSize) || 20;
     const idMap = new Map(sources.map(source => [source.id, `cmp-${foundry.utils.randomID(8)}`]));
-    const copies = sources.map(source => ({ ...clone(source), id: idMap.get(source.id), x: clamp(source.x + layout.gridSize, 0, layout.width - source.w), y: clamp(source.y + layout.gridSize, 0, layout.height - source.h), z: Number(source.z) || 0, stackOrder: Math.max(-1, ...layout.components.map(c => Number(c.stackOrder) || 0)) + 1 + sources.indexOf(source) }));
-    const duplicatedGroups = (layout.groups ?? []).filter(g => (g.componentIds ?? []).length >= 2 && (g.componentIds ?? []).every(id => idMap.has(id))).map(g => ({ ...clone(g), id: `grp-${foundry.utils.randomID(8)}`, name: `${g.name ?? "Grupo"} (cópia)`, componentIds: g.componentIds.map(id => idMap.get(id)) }));
-    layout.components.push(...copies); layout.groups.push(...duplicatedGroups);
-    await this._writeLayouts(layouts, active); this._selectedIds = new Set(copies.map(c => c.id)); this._selectedGroupId = duplicatedGroups[0]?.id ?? null; this.render({ force: true });
+    const copies = sources.map((source, index) => ({
+      ...clone(source),
+      id: idMap.get(source.id),
+      x: clamp(source.x + offset, 0, layout.width - source.w),
+      y: clamp(source.y + offset, 0, layout.height - source.h),
+      z: Number(source.z) || 0,
+      stackOrder: Math.max(-1, ...layout.components.map(component => Number(component.stackOrder) || 0)) + 1 + index
+    }));
+    const duplicatedGroups = (layout.groups ?? [])
+      .filter(group => (group.componentIds ?? []).length >= 2 && (group.componentIds ?? []).every(id => idMap.has(id)))
+      .map(group => ({
+        ...translateGroupFrame(clone(group), offset, offset),
+        id: `grp-${foundry.utils.randomID(8)}`,
+        name: `${group.name ?? "Grupo"} (cópia)`,
+        componentIds: group.componentIds.map(id => idMap.get(id))
+      }));
+    layout.components.push(...copies);
+    layout.groups.push(...duplicatedGroups);
+    await this._writeLayouts(layouts, active);
+    this._selectedIds = new Set(copies.map(component => component.id));
+    this._selectedGroupId = duplicatedGroups[0]?.id ?? null;
+    this.render({ force: true });
   }
   async _newLayout() {
     const layouts = await this._readLayouts();
