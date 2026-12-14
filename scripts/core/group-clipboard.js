@@ -1,5 +1,7 @@
 import { buildGroupHierarchy } from "./group-hierarchy.js";
 
+const cloneRecord = value => structuredClone(value);
+
 /**
  * Creates a self-contained clipboard snapshot for selected components/groups.
  * Explicit group selection includes its complete nested subtree, including
@@ -52,7 +54,7 @@ export function createGroupClipboardPayload({
   }
   const componentCopies = safeComponents
     .filter(component => componentIds.has(String(component?.id)))
-    .map(component => ({ ...component }));
+    .map(component => cloneRecord(component));
   const copiedComponentIds = new Set(componentCopies.map(component => String(component.id)));
 
   const groupCopies = safeGroups
@@ -61,7 +63,7 @@ export function createGroupClipboardPayload({
       const id = String(group.id);
       const parentId = hierarchy.parentById.get(id) ?? "";
       const copy = {
-        ...group,
+        ...cloneRecord(group),
         parentGroupId: groupIds.has(parentId) ? parentId : "",
         componentIds: [...new Set((group.componentIds ?? [])
           .map(String).filter(componentId => copiedComponentIds.has(componentId)))]
@@ -88,13 +90,13 @@ export function remapGroupClipboardPayload(payload, createId) {
   const groupIdMap = new Map(groups.map(group => [String(group.id), createId("group")]));
 
   const componentCopies = components.map(component => ({
-    ...component,
+    ...cloneRecord(component),
     id: componentIdMap.get(String(component.id))
   }));
   const groupCopies = groups.map(group => {
     const parentId = String(group.parentGroupId ?? "");
     const copy = {
-      ...group,
+      ...cloneRecord(group),
       id: groupIdMap.get(String(group.id)),
       parentGroupId: groupIdMap.get(parentId) ?? "",
       componentIds: (group.componentIds ?? [])
