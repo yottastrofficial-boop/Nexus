@@ -202,5 +202,5 @@ assert.match(canvasStyles, /nexus-component\.is-group-member:not\(\.has-custom-b
   "group members must retain a visible group-colored border when no custom border is set");
 
 const saveCanvasMethod = sheet.slice(sheet.indexOf("async _saveCanvas"), sheet.indexOf("_setSelection"));
-assert.match(saveCanvasMethod, /group\.geometryMode === "fixed" && \(normalizeGroupFrame\(group\.frame\) \|\| normalizeGroupFrame\(group\)\)/,
+assert.ok(saveCanvasMethod.includes('group.geometryMode === "fixed" && (normalizeGroupFrame(group.frame) || normalizeGroupFrame(group))'),
   "saving Canvas components must preserve valid explicit and legacy fixed group frames");
