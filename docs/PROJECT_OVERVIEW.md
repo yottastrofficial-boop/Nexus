@@ -1,3 +1,7 @@
+## Build 1.0.0.248 — grupos sem resize e menus padronizados
+
+A build 1.0.0.248 remove as alças e os caminhos de redimensionamento de grupos por mouse e teclado. Grupos continuam selecionáveis e movimentáveis; o redimensionamento dos componentes permanece intacto. A barra lateral deixa de usar agrupadores e divisórias decorativas, e os menus contextuais adotam uma apresentação unificada. A geometria, a hierarquia e os dados persistidos dos grupos são preservados. A publicação depende da CI e da confirmação do pacote; a homologação manual no Foundry VTT 14.360 permanece pendente.
+
 ## Build 1.0.0.247 — navegação lateral do Canvas (publicada)
 
 A build 1.0.0.247 reorganiza os sete destinos da barra lateral em três grupos semânticos, melhora dimensões, estados ativos, foco e acessibilidade dos botões, mantém a navegação de páginas/layouts na lateral direita e preserva a ficha como Canvas independente, sem menus gerais na sua superfície. Nenhum painel, chave, serviço ou dado persistido foi removido. A CI, a construção do pacote, a release `v1.0.0.247`, a confirmação do asset `nexus.zip` e a sincronização do manifesto estável foram concluídas pelo workflow oficial. A homologação visual e funcional manual no Foundry VTT 14.360 permanece pendente.
