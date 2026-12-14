@@ -2,7 +2,6 @@ import { findBestAlignmentMatch, getCanvasDropRect } from "../core/canvas-geomet
 import { computeGroupFrames, translateGroupContents, normalizeGroupFrame, resizeGroupFrame } from "../core/group-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { createGroupClipboardPayload, remapGroupClipboardPayload, getGroupClipboardTranslation } from "../core/group-clipboard.js";
-import { translateGroupFrame } from "../core/group-geometry.js";
 /** Restores the visual geometry captured when a pointer gesture began. */
 export function restoreCanvasGestureStart(gesture) {
   if (!gesture) return;
