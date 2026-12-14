@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createGroupClipboardPayload, remapGroupClipboardPayload } from "../scripts/core/group-clipboard.js";
+import { createGroupClipboardPayload, remapGroupClipboardPayload, getGroupClipboardTranslation } from "../scripts/core/group-clipboard.js";
 
 const groups = [
   {
@@ -116,3 +116,16 @@ const duplicateRemap = remapGroupClipboardPayload({
 }, type => `${type}-${++duplicateId}`);
 assert.equal(duplicateRemap.groups.length, 1);
 assert.equal(duplicateRemap.components.length, 1);
+
+const boundedOffset = getGroupClipboardTranslation({
+  components: [{ id: "edge-card", x: 760, y: 540, w: 30, h: 30 }],
+  groups: [{ id: "edge-group", geometryMode: "fixed", frame: { x: 740, y: 520, w: 50, h: 60 } }]
+}, { width: 800, height: 600 }, 20);
+assert.deepEqual(boundedOffset, { dx: 10, dy: 20 },
+  "components and fixed group frames must share one bounded offset at the Canvas edge");
+const emptyGroupOffset = getGroupClipboardTranslation({
+  components: [],
+  groups: [{ id: "empty-edge", geometryMode: "fixed", frame: { x: 750, y: 500, w: 50, h: 100 } }]
+}, { width: 800, height: 600 }, 20);
+assert.deepEqual(emptyGroupOffset, { dx: 0, dy: 0 },
+  "empty fixed groups must not be duplicated beyond the Canvas bounds");
