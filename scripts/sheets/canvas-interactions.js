@@ -300,7 +300,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         { label: "Criar vínculo", disabled: count < 2, action: () => sheet._createComponentLink(ids) },
         { label: "Desagrupar", disabled: !canUngroup, action: () => sheet._ungroupSelection($(root)) },
         { separator: true },
-        { label: "Duplicar", disabled: count === 0, action: () => sheet._duplicateComponents(ids) },
+        { label: "Duplicar", disabled: count === 0 && !selectedGroupId, action: () => sheet._duplicateComponents(ids, [...(sheet._selectedGroupIds ?? []), selectedGroupId].filter(Boolean)) },
         { label: "Trazer para frente", disabled: count === 0, action: () => sheet._changeLayer("front") },
         { label: "Enviar para trás", disabled: count === 0, action: () => sheet._changeLayer("back") },
         { label: "Excluir", danger: true, disabled: count === 0, action: () => sheet._deleteComponents(ids) }
