@@ -1,5 +1,6 @@
 import { updateCanvasConnectedCorners, observeCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { buildGroupHierarchy, getEffectiveGroupFlags } from "../core/group-hierarchy.js";
+import { computeGroupFrames } from "../core/group-geometry.js";
 
 const readDimension = (value, fallback = 0) => {
   const parsed = Number.parseFloat(value);
@@ -51,18 +52,20 @@ export function renderCanvasGroups(sheet, root) {
   const maxDepth = groups.reduce((max, group) => Math.max(max, depthOf(group.id)), 0);
   const ordered = [...groups].sort((a, b) => depthOf(a.id) - depthOf(b.id));
   const surfaces = new Map();
+  const geometryComponents = components.map(element => ({
+    id: String(element.dataset.id),
+    ...getElementRect(element),
+    hidden: !!element.hidden
+  }));
+  const { frames: groupFrames } = computeGroupFrames(groups, geometryComponents);
   for (const group of ordered) {
     const ids = hierarchy.descendants.get(String(group.id)) ?? [];
     const members = ids.map(id => elementById.get(String(id))).filter(element => element && !element.hidden);
-    if (!members.length) continue;
-    const rects = members.map(getElementRect);
-    const bounds = rects.reduce((result, rect) => ({
-      left: Math.min(result.left, rect.x),
-      top: Math.min(result.top, rect.y),
-      right: Math.max(result.right, rect.x + rect.w),
-      bottom: Math.max(result.bottom, rect.y + rect.h)
-    }), { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity });
-    const { left: x, top: y, right, bottom } = bounds;
+    const frame = groupFrames.get(String(group.id));
+    // Content groups without visible content have no surface. Fixed groups,
+    // however, own a Canvas-space frame and must remain renderable when empty.
+    if (!frame) continue;
+    const { x, y, w, h } = frame;
     const surface = document.createElement("div");
     surface.className = "nexus-group-surface";
     surface.classList.add("is-" + (["folder","container","section"].includes(group.kind) ? group.kind : "container"));
@@ -74,12 +77,14 @@ export function renderCanvasGroups(sheet, root) {
     surface.dataset.groupDepth = String(depthOf(group.id));
     if (depthOf(group.id) > 0) surface.classList.add("is-nested");
     surface.style.setProperty("--nexus-group-outline-offset", `${(maxDepth-depthOf(group.id))*2}px`);
-    surface.setAttribute("aria-hidden", "true");
+    surface.setAttribute("role", "group");
+    surface.setAttribute("aria-label", String(group.title ?? group.name ?? "Grupo").slice(0, 48));
     surface.hidden = effectiveState.hidden;
-    const baseZ = members.reduce((minimum, element) =>
+    const memberBaseZ = members.reduce((minimum, element) =>
       Math.min(minimum, readDimension(element.style.zIndex, 1)), Infinity);
+    const baseZ = Number.isFinite(memberBaseZ) ? memberBaseZ : readDimension(group.z, 1);
     Object.assign(surface.style, {
-      left: `${x}px`, top: `${y}px`, width: `${right - x}px`, height: `${bottom - y}px`,
+      left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px`,
       zIndex: String(Math.max(0, baseZ - 1))
     });
     const radius = Number(group.borderRadius ?? 8);
@@ -88,6 +93,20 @@ export function renderCanvasGroups(sheet, root) {
     surface.style.setProperty("--nexus-group-border", group.borderColor ?? "#52647b");
     surface.style.setProperty("--nexus-group-radius", `${safeRadius}px`);
     if(group.kind==="section"||group.showHeader===true){const heading=document.createElement("div");heading.className="nexus-group-heading";const title=document.createElement("span");title.textContent=String(group.title??group.name??"Grupo").slice(0,48);heading.append(title);surface.append(heading);}
+    if (sheet._mode === "edit") {
+      const groupLabel = String(group.title ?? group.name ?? "Grupo").slice(0, 48);
+      for (const direction of ["n", "ne", "e", "se", "s", "sw", "w", "nw"]) {
+        const handle = document.createElement("button");
+        handle.type = "button";
+        handle.className = "nexus-group-resize-handle";
+        handle.dataset.groupId = String(group.id);
+        handle.dataset.direction = direction;
+        handle.setAttribute("aria-label", `Redimensionar ${groupLabel}: ${direction}`);
+        handle.setAttribute("title", `Redimensionar ${groupLabel}`);
+        handle.disabled = !!effectiveState.locked;
+        surface.append(handle);
+      }
+    }
     canvas.append(surface);
     surfaces.set(String(group.id), surface);
   }

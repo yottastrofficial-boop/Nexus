@@ -22,6 +22,7 @@ import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, normalizeGroupSelection, getGroupDescendantComponentIds, getEffectiveGroupState, getEffectiveGroupFlags, getUniqueGroupDefinitions, getGroupsForUngroup, expandComponentSelectionToGroupSubtrees, validateGroupParent, validateGroupHierarchy, reparentGroup, reorderGroup, reparentGroups, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
 import { buildCanvasStructure, moveCanvasNode, groupCanvasNodes, moveCanvasNodes, reorderCanvasNodes, ungroupCanvasNodes } from "../core/canvas-structure.js";
 import { applyGroupLayouts } from "../core/group-composition.js";
+import { normalizeGroupFrame } from "../core/group-geometry.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
 import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
 import { mergeLayoutSnapshots } from "../core/layout-merge.js";
@@ -3692,6 +3693,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
     const hierarchy = buildGroupHierarchy(layout.groups, layout.components ?? []);
     for (const group of layout.groups) {
+      // Fixed groups own their Canvas-space frame. Saving moved/resized cards
+      // must never replace that frame with the union of descendant components.
+      if (group.geometryMode === "fixed" && (normalizeGroupFrame(group.frame) || normalizeGroupFrame(group))) continue;
       const members = (hierarchy.descendants.get(String(group.id)) ?? [])
         .map(id => componentsById.get(String(id)))
         .filter(Boolean);

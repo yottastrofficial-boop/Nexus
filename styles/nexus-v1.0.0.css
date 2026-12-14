@@ -10613,3 +10613,34 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   box-shadow:none!important;
   padding:0!important;
 }
+
+/* NEXUS Canvas — alças de redimensionamento de quadros de grupo. */
+.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-group-resize-handle {
+  position: absolute;
+  z-index: 6;
+  display: none;
+  width: 10px;
+  height: 10px;
+  min-width: 10px;
+  min-height: 10px;
+  padding: 0;
+  border: 1px solid var(--nexus-highlight-color, #78b7e8);
+  border-radius: 2px;
+  background: var(--nexus-panel-bg, #17212d);
+  box-shadow: 0 0 0 1px #101820aa;
+}
+.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-group-surface.is-structurally-selected .nexus-group-resize-handle {
+  display: block;
+}
+.nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-group-resize-handle:disabled {
+  display: none !important;
+}
+.nexus-group-resize-handle[data-direction="n"] { top: -5px; left: calc(50% - 5px); cursor: ns-resize; }
+.nexus-group-resize-handle[data-direction="ne"] { top: -5px; right: -5px; cursor: nesw-resize; }
+.nexus-group-resize-handle[data-direction="e"] { top: calc(50% - 5px); right: -5px; cursor: ew-resize; }
+.nexus-group-resize-handle[data-direction="se"] { right: -5px; bottom: -5px; cursor: nwse-resize; }
+.nexus-group-resize-handle[data-direction="s"] { bottom: -5px; left: calc(50% - 5px); cursor: ns-resize; }
+.nexus-group-resize-handle[data-direction="sw"] { bottom: -5px; left: -5px; cursor: nesw-resize; }
+.nexus-group-resize-handle[data-direction="w"] { top: calc(50% - 5px); left: -5px; cursor: ew-resize; }
+.nexus-group-resize-handle[data-direction="nw"] { top: -5px; left: -5px; cursor: nwse-resize; }
+.nexus-sheet[data-mode="play"] .nexus-group-resize-handle { display: none !important; }

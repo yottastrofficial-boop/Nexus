@@ -200,3 +200,6 @@ assert.match(template, /component\.hasCustomBorder/,
   "the component template must only apply a custom border variable when one is explicitly visible");
 assert.match(canvasStyles, /nexus-component\.is-group-member:not\(\.has-custom-border\):not\(\.is-selected\)/,
   "group members must retain a visible group-colored border when no custom border is set");
+
+assert.ok(sheet.includes('group.geometryMode === "fixed" && (normalizeGroupFrame(group.frame) || normalizeGroupFrame(group))'),
+  "saving Canvas components must preserve valid explicit and legacy fixed group frames");

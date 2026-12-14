@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
-import { getMovableCanvasElements, getMovableGroupElements } from "../scripts/sheets/canvas-interactions.js";
+import { getMovableCanvasElements, getMovableGroupElements, getMovableGroupSubtreeIds } from "../scripts/sheets/canvas-interactions.js";
 
 const makeElement = (id, { hidden = false, classes = [] } = {}) => ({
   dataset: { id },
@@ -126,3 +126,65 @@ assert.match(batchSheetSource, /result\.movedComponentIds/,
   "the layer command must validate direct component moves separately from carried descendants");
 assert.ok(batchSheetSource.indexOf("if (!result.changed) return false;") < batchSheetSource.indexOf("this._captureHistory()"),
   "no-op batch moves must not create undo entries");
+
+const groupGeometryImport = source.slice(0, source.indexOf("export function activateCanvasInteractions"));
+assert.ok(groupGeometryImport.includes("computeGroupFrames, translateGroupContents, normalizeGroupFrame"),
+  "Canvas gestures must use canonical group geometry for both live bounds and fixed-frame translation");
+assert.ok(source.includes("const groupStart = frameMap.get(String(group.id))"),
+  "group movement must use the canonical frame, not only the bounds of movable cards");
+assert.ok(source.includes("if (!starts.length && !hasFixedFrame) return false"),
+  "an empty fixed group must remain movable even without descendant components");
+assert.ok(source.includes("translateGroupContents(gesture.groupSnapshot, [], gesture.group.id, mx, my, sheet._groupHierarchy)"),
+  "moving a group must translate its nested fixed frames by the same delta as its movable cards");
+assert.ok(source.includes("const { frames } = computeGroupFrames(activeGroups, geometryComponents, sheet._groupHierarchy)"),
+  "live group surfaces must respect fixed frames and content-derived frames through one geometry model");
+
+assert.ok(source.includes("const beginGroupResize = (group, direction, p, event) =>"),
+  "fixed group frames must expose a dedicated pointer-resize gesture");
+assert.ok(source.includes('type: "group-resize", direction, start: p'),
+  "group resizing must be modeled as a separate gesture from card resizing");
+assert.ok(source.includes("resizeGroupFrame(sheet._activeGroups ?? [], g.id, box)"),
+  "pointer resizing must persist through the canonical fixed-frame operation");
+assert.ok(source.includes('event.target?.closest?.(".nexus-group-resize-handle")'),
+  "resize handles must be recognized before generic button interactions are ignored");
+assert.ok(source.includes('event.target?.closest?.(".nexus-group-resize-handle")') && source.includes('["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"]'),
+  "group resize handles must support keyboard arrow adjustments");
+
+assert.ok(source.includes("computeGroupFrames(sheet._activeGroups ?? [], geometryComponents, sheet._groupHierarchy)"),
+  "pointer and keyboard group gestures must reuse the cached hierarchy instead of rebuilding it per frame");
+
+assert.ok(source.includes('if (gesture.type === "group-move" || gesture.type === "group-resize")')
+  && source.includes('for (const member of membersByGroupId.get(String(gesture.group.id)) ?? []) excluded.add(member.dataset.id)'),
+  "group alignment must ignore its own descendants and only snap against external Canvas elements");
+
+const nestedGroupTree = {
+  children: new Map([
+    ["parent", ["open-child", "locked-child"]],
+    ["open-child", ["open-grandchild"]],
+    ["locked-child", ["locked-grandchild"]],
+    ["open-grandchild", []],
+    ["locked-grandchild", []]
+  ])
+};
+const nestedGroupRecords = [
+  { id: "parent" },
+  { id: "open-child", geometryMode: "fixed" },
+  { id: "open-grandchild", geometryMode: "fixed" },
+  { id: "locked-child", geometryMode: "fixed", locked: true },
+  { id: "locked-grandchild", geometryMode: "fixed" }
+];
+assert.deepEqual(
+  [...getMovableGroupSubtreeIds("parent", nestedGroupTree, nestedGroupRecords)].sort(),
+  ["open-child", "open-grandchild", "parent"],
+  "a locked nested group must stop movement propagation to its frame and all deeper descendants"
+);
+assert.deepEqual(
+  [...getMovableGroupSubtreeIds("locked-child", nestedGroupTree, nestedGroupRecords)],
+  [],
+  "a locked group cannot initiate a movable structural subtree"
+);
+
+assert.ok(source.includes("getMovableGroupSubtreeIds(group.id, sheet._groupHierarchy, sheet._activeGroups ?? [])"),
+  "ancestor group movement must calculate which nested group frames are eligible to move");
+assert.ok(source.includes("filter(item => movableGroupIds.has(String(item.id)))"),
+  "locked and hidden nested group frames must be excluded from the translated group snapshot");
