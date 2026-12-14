@@ -200,3 +200,9 @@ assert.match(template, /component\.hasCustomBorder/,
   "the component template must only apply a custom border variable when one is explicitly visible");
 assert.match(canvasStyles, /nexus-component\.is-group-member:not\(\.has-custom-border\):not\(\.is-selected\)/,
   "group members must retain a visible group-colored border when no custom border is set");
+
+const restoreHistoryMethod = sheet.slice(sheet.indexOf("async _restoreHistory"), sheet.indexOf("_beginLayerRename"));
+assert.ok(restoreHistoryMethod.includes("this._selectedGroupIds = new Set();"),
+  "undo/redo must clear multi-group structural selection together with component and single-group selection");
+assert.ok(restoreHistoryMethod.indexOf("this._selectedGroupIds = new Set();") < restoreHistoryMethod.indexOf("this.render({ force: true })"),
+  "history restoration must clear stale group selection before rerendering the Canvas");
