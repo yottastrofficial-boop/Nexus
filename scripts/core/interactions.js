@@ -552,7 +552,7 @@ export function renderInteractionEditor(container,component,components=[],librar
    const enabledLabel=el("label","nexus-interaction-flow-enabled");
    enabledLabel.append(enabled,el("span","","Ativo"));
    const flowActions=el("div","nexus-interaction-flow-card-tools");
-   flowActions.append(iconBtn("Salvar na Biblioteca","fa-bookmark","save-flow",flow.id),iconBtn("Duplicar comportamento","fa-copy","duplicate-flow",flow.id),iconBtn("Excluir comportamento","fa-trash","remove-flow",flow.id));
+   flowActions.append(iconBtn("Salvar na biblioteca","fa-bookmark","save-flow",flow.id),iconBtn("Duplicar comportamento","fa-copy","duplicate-flow",flow.id),iconBtn("Excluir comportamento","fa-trash","remove-flow",flow.id));
    flowHead.append(nameInput,enabledLabel,flowActions);
    flowContent.append(flowHead);
 
