@@ -850,6 +850,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       getCustomAliasData,
       normalizeAliasDefinition,
       invalidateAliasDefinitionCache,
+      writeActiveLayout: (layouts, activeId) => this._writeLayouts(layouts, activeId, { render: false }),
       clone
     });
 
