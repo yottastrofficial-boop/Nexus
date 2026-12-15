@@ -667,7 +667,14 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
           const id = entry.id;
           folder.hidden = !result.visibleIds.has(id) || (!searching && hiddenByCollapsedAncestor);
           if (entry.kind === "group" && id) {
-            collapsedAncestors[depth] = Boolean(sheet._collapsedLayerGroups?.has(id));
+            const collapsed = Boolean(sheet._collapsedLayerGroups?.has(id));
+            const temporarilyExpanded = searching && result.visibleIds.has(id) && !result.matchingIds.has(id);
+            const groupButton = folder.querySelector("[data-layer-group]");
+            if (groupButton) groupButton.setAttribute("aria-expanded", String(temporarilyExpanded || !collapsed));
+            const disclosureIcon = folder.querySelector("[data-layer-disclosure] i");
+            disclosureIcon?.classList.toggle("fa-chevron-right", collapsed && !temporarilyExpanded);
+            disclosureIcon?.classList.toggle("fa-chevron-down", !collapsed || temporarilyExpanded);
+            collapsedAncestors[depth] = collapsed;
           }
         });
         const empty = layerPanelRoot?.querySelector("[data-layer-empty]");
