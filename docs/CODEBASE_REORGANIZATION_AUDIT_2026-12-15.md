@@ -422,3 +422,19 @@ Assim, duas gravações concorrentes em índices diferentes do array `cells` do 
 **Testes:** criado `tests/layout-merge.test.mjs` com cenários de edição em células diferentes, conflito na mesma célula, preservação de valor mais recente e alteração do tamanho do array.
 
 **Limite:** os testes cobrem a política pura de mesclagem. A interação real entre dois editores no Foundry VTT 14.360 continua pendente de homologação manual.
+
+### 5.15 Persistência única para marcadores de proficiência vinculados
+
+A auditoria de operações compostas entre o Canvas e os dados do Actor identificou `_setProficiencyLevel()` como um fluxo que persistia o mesmo estado em dois lugares quando o componente possuía `actionPath`: primeiro alterava `component.proficiencyLevel` no layout e gravava o layout; depois atualizava a propriedade de origem no Actor.
+
+A leitura e a renderização do marcador já priorizam o valor resolvido de `actionPath` quando esse vínculo existe. Portanto, `component.proficiencyLevel` era uma cópia redundante nesse modo. Se a gravação do Actor falhasse após a gravação do layout, os dois armazenamentos ficariam divergentes, embora o layout vinculado não precisasse guardar esse valor.
+
+**Correção incremental:**
+- Para componentes com `actionPath`, a operação agora atualiza somente a propriedade vinculada por `_updateSystemValue()` e encerra o fluxo.
+- Para componentes sem vínculo, o nível continua sendo armazenado em `component.proficiencyLevel` no layout, como antes.
+- A validação numérica do valor vinculado foi preservada.
+- Não há alteração de schema, IDs, formato de layout ou dados persistidos existentes.
+
+**Teste:** `tests/actor-write-coordination.test.mjs` verifica estruturalmente que o ramo vinculado atualiza apenas a propriedade de origem, enquanto o ramo sem vínculo mantém a persistência no layout.
+
+**Limite:** a alteração elimina a duplicação de gravação nesse fluxo específico; não transforma outras operações compostas Actor/Canvas em transações atômicas. A interação permanece sujeita à homologação manual no Foundry VTT 14.360.
