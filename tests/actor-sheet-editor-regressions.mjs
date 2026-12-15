@@ -33,7 +33,7 @@ assert.match(layerFilterSource, /for \\(const ancestorId of ancestors\\)/,
   "a matching descendant must keep all ancestor groups visible");
 assert.match(listeners, /hiddenByCollapsedAncestor[\\s\\S]*?sheet\\._collapsedLayerGroups\\?\\.has\\(id\\)/,
   "clearing a hierarchy search must restore the user's collapsed-group state");
-assert.match(listeners, /layerSearch\\?\\.value\\) layerSearch\\.dispatchEvent/,
+assert.ok(listeners.includes("if (layerSearch?.value) layerSearch.dispatchEvent"),
   "changing group expansion during a search must reapply the active filter");
 
 
