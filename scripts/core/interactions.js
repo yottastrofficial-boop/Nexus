@@ -342,9 +342,9 @@ export function applyInteractionEditorChange(component,data,value) {  if (data.s
   else if(data.scope==="trigger"&&trigger&&data.field==="key")trigger.key=String(value??"").slice(0,40);
   else if(data.scope==="condition"&&condition){
     if(data.field==="expression"){condition.expression=String(value??"").trim().slice(0,500);condition.path="";condition.operator="equals";condition.value="";}
-    else if(data.field==="path")condition.path=safePath(value)??"";
-    else if(data.field==="operator")condition.operator=INTERACTION_OPERATORS.includes(value)?value:"equals";
-    else if(data.field==="value")condition.value=String(value??"").slice(0,120);
+    else if(data.field==="path"){condition.path=safePath(value)??"";condition.expression="";}
+    else if(data.field==="operator"){condition.operator=INTERACTION_OPERATORS.includes(value)?value:"equals";condition.expression="";}
+    else if(data.field==="value"){condition.value=String(value??"").slice(0,120);condition.expression="";}
   }else if(data.scope==="action"&&action){
     if(data.field==="name")action.name=String(value??"").trim().slice(0,60);
     else if(data.field==="type"){action.type=INTERACTION_ACTIONS.includes(value)?value:"roll";action.config=action.type==="roll"?{formula:"1d20"}:{};}
@@ -405,7 +405,7 @@ export function applyInteractionEditorCommand(component,command,data={}) {  if (
   if(!flow)return false;
   if(command==="add-trigger")flow.triggers.push({id:newId("trigger"),event:"click"});
   else if(command==="remove-trigger")flow.triggers.splice(Number(data.triggerIndex),1);
-  else if(command==="add-condition")flow.conditions.push({id:newId("condition"),expression:""});
+  else if(command==="add-condition")flow.conditions.push({id:newId("condition"),expression:"",path:"",operator:"equals",value:""});
   else if(command==="remove-condition")flow.conditions.splice(Number(data.conditionIndex),1);
   else if(command==="add-action")flow.actions.push({id:newId("action"),type:"roll",enabled:true,config:{formula:"1d20"}});
   else if(command==="remove-action")flow.actions.splice(Number(data.actionIndex),1);
@@ -469,86 +469,223 @@ export function findInteractionShortcutConflicts(components = [], sourceComponen
   return conflicts;
 }
 export function renderInteractionEditor(container,component,components=[],library=[],actor=null){
- if(!container)return;const previous=container.dataset.activeInteractionId??"",flows=getComponentInteractions(component),activeId=flows.some(x=>x.id===previous)?previous:(flows[0]?.id??"");
- container.replaceChildren();container.dataset.activeInteractionId=activeId;
- const flowbar=el("div","nexus-interaction-flowbar"),tabs=el("nav","nexus-interaction-flow-tabs");tabs.setAttribute("role","tablist");tabs.setAttribute("aria-label","Fluxos");
- for(const flow of flows){const tab=el("button","nexus-interaction-flow-tab",flow.name||"Novo fluxo");tab.type="button";tab.dataset.interactionFlowTab=flow.id;tab.setAttribute("role","tab");tab.setAttribute("aria-selected",String(flow.id===activeId));tab.classList.toggle("active",flow.id===activeId);tabs.append(tab);}
- const flowTools=el("div","nexus-interaction-flow-tools");
- const addFlowButton=btn("+","add-flow","",{componentId:String(component.id??"")});addFlowButton.classList.add("nexus-interaction-add-flow");addFlowButton.title="Adicionar fluxo";addFlowButton.setAttribute("aria-label","Adicionar fluxo");flowTools.append(addFlowButton);
- if(activeId){
-  const activeFlow=flows.find(item=>item.id===activeId);
-  const enabled=control("checkbox",activeFlow?.enabled!==false,[],"Ativar fluxo");enabled.dataset.interactionScope="flow";enabled.dataset.interactionField="enabled";enabled.dataset.interactionId=activeId;enabled.dataset.componentId=String(component.id??"");
-  const enabledLabel=el("label","nexus-interaction-flow-enabled");enabledLabel.append(enabled,el("span","","Ativo"));flowTools.append(enabledLabel);
-  flowTools.append(iconBtn("Editar nome do fluxo","fa-pen","edit-flow-name",activeId),iconBtn("Salvar na biblioteca","fa-bookmark","save-flow",activeId),iconBtn("Duplicar fluxo","fa-copy","duplicate-flow",activeId),iconBtn("Excluir fluxo","fa-trash","remove-flow",activeId));
+ if(!container)return;
+ const flows=getComponentInteractions(component);
+ const previousExpanded=new Set(String(container.dataset.expandedInteractionIds??"").split(",").filter(Boolean));
+ const previousActive=container.dataset.activeInteractionId??"";
+ const activeId=flows.some(flow=>flow.id===previousActive)?previousActive:(flows[0]?.id??"");
+ if(!container.dataset.hasExpandedInteractionState && activeId) previousExpanded.add(activeId);
+ if(activeId) previousExpanded.add(activeId);
+ container.dataset.hasExpandedInteractionState="true";
+ container.dataset.activeInteractionId=activeId;
+ container.replaceChildren();
+
+ const propertyListId="nexus-interaction-properties-"+String(component.id??"component").replace(/[^a-zA-Z0-9_-]/g,"-");
+ const propertyList=el("datalist");
+ propertyList.id=propertyListId;
+ for(const path of collectInteractionPropertyPaths(actor)){
+   const option=el("option");option.value=path;propertyList.append(option);
  }
- if(library.length){const select=control("select","",[["","Fluxo salvo…"],...library.map(x=>[x.id,x.name])],"Selecionar fluxo salvo");select.dataset.interactionLibrarySelect="";flowTools.append(select,btn("Inserir","add-library-flow","",{componentId:String(component.id??"")}));}
- flowbar.append(tabs,flowTools);container.append(flowbar);
- if(!flows.length){const empty=el("div","nexus-interaction-empty-state");empty.append(el("strong","","Nenhum fluxo configurado"));container.append(empty);return;}
+ container.append(propertyList);
+
+ const flowbar=el("div","nexus-interaction-flowbar");
+ const flowCount=el("span","nexus-interaction-count",flows.length ? (flows.length+" comportamento(s)") : "Nenhum comportamento");
+ const flowTools=el("div","nexus-interaction-flow-tools");
+ const addFlowButton=btn("＋","add-flow","",{componentId:String(component.id??"")});
+ addFlowButton.classList.add("nexus-interaction-add-flow");
+ addFlowButton.title="Adicionar comportamento";
+ addFlowButton.setAttribute("aria-label","Adicionar comportamento");
+ flowTools.append(addFlowButton);
+ if(library.length){
+   const select=control("select","",[["","Salvos…"],...library.map(item=>[item.id,item.name])],"Comportamento salvo");
+   select.dataset.interactionLibrarySelect="";
+   flowTools.append(select,btn("Inserir","add-library-flow","",{componentId:String(component.id??"")}));
+ }
+ flowbar.append(flowCount,flowTools);
+ container.append(flowbar);
+
+ if(!flows.length){
+   const empty=el("div","nexus-interaction-empty-state");
+   empty.append(el("strong","","Nenhum comportamento configurado"));
+   empty.append(el("p","","Adicione um comportamento para definir o que este componente faz."));
+   container.append(empty);
+   return;
+ }
+
  const panels=el("div","nexus-interaction-flows");
+ const eventLabels=new Map(events);
+ const actionLabels=new Map(actions);
  for(const flow of flows){
-  const panel=el("section","nexus-interaction-flow");panel.dataset.interactionId=flow.id;panel.dataset.interactionFlowPanel=flow.id;panel.hidden=flow.id!==activeId;panel.setAttribute("role","tabpanel");
-  const flowHead=el("div","nexus-interaction-flow-heading");flowHead.append(el("strong","nexus-interaction-flow-name",flow.name||"Novo fluxo"));panel.append(flowHead);
-  const guided=el("div","nexus-interaction-guided");
-  const triggers=el("section","nexus-interaction-group nexus-interaction-trigger-group"),triggerHead=el("div","nexus-interaction-group-heading");
-  const addTrigger=btn("+","add-trigger",flow.id);addTrigger.title="Adicionar gatilho";triggerHead.append(el("h6","","Gatilhos"),addTrigger);
-  triggers.append(triggerHead);
-  for(const [i,tr] of flow.triggers.entries()){
-    const row=el("div","nexus-interaction-trigger-row"),select=control("select",tr.event,events,"Tipo de interação");
-    const eventField=field("",select,"trigger",flow.id,"event",{triggerIndex:i});
-    eventField.classList.add("nexus-interaction-trigger-event");
-    const duration=control("number",tr.durationMs??600,[],"Duração mínima em milissegundos");duration.min="100";duration.max="5000";duration.step="50";
-    const durationField=field("Duração mínima (ms)",duration,"trigger",flow.id,"durationMs",{triggerIndex:i});
-    durationField.classList.add("nexus-interaction-trigger-duration");durationField.hidden=tr.event!=="hold";
-    const keyLabel=String(tr.key??"");
-    const modifiers=normalizeModifiers(tr.modifiers).map(x=>({ctrl:"Ctrl",shift:"Shift",alt:"Alt",meta:"Meta"}[x]));
-    const captureLabel=keyLabel?[...modifiers,keyLabel===" "?"Espaço":keyLabel].join(" + "):"Definir combinação…";
-    const capture=btn(captureLabel,"capture-key",flow.id,{triggerIndex:i});
-    capture.dataset.interactionScope="trigger";capture.dataset.interactionField="key";capture.dataset.capturedKey=tr.key??"";
-    capture.dataset.capturedModifiers=normalizeModifiers(tr.modifiers).join("+");
-    capture.title=tr.key?"Clique para alterar a combinação":"Clique e pressione a combinação desejada";
-    capture.hidden=!["keyDown","keyUp"].includes(tr.event);
-    capture.classList.add("nexus-interaction-keycap");capture.replaceChildren(el("span","nexus-interaction-keycap-label",captureLabel));capture.setAttribute("aria-label",captureLabel==="Definir combinação…"?"Definir combinação de teclas":captureLabel);
-    capture.hidden=!["keyDown","keyUp"].includes(tr.event);
-    const keyField=el("div","nexus-interaction-trigger-key");keyField.append(capture);keyField.hidden=capture.hidden;
-    const triggerTools=el("div","nexus-interaction-trigger-tools");
-    const clearKey=iconBtn("Limpar atalho","fa-xmark","clear-key",flow.id,{triggerIndex:i});clearKey.classList.add("nexus-interaction-trigger-clear");clearKey.hidden=!tr.key;
-    const remove=iconBtn("Remover gatilho","fa-trash","remove-trigger",flow.id,{triggerIndex:i});remove.classList.add("nexus-interaction-trigger-remove");
-    triggerTools.append(clearKey,remove);
-    row.classList.toggle("is-key-trigger",!capture.hidden);
-    row.classList.toggle("is-hold-trigger",tr.event==="hold");
-    row.classList.toggle("is-standard-trigger",!["keyDown","keyUp","hold"].includes(tr.event));
-    row.append(eventField,durationField,keyField,triggerTools);
-    const conflicts=findInteractionShortcutConflicts(components,component.id,flow.id,tr.id,tr);
-    if(conflicts.length){
-      const warning=el("small","nexus-interaction-shortcut-conflict","Conflito de atalho: "+conflicts.map(item=>item.componentLabel+" · "+item.flowName).join("; "));
-      warning.title="A mesma combinação está configurada em outro fluxo do Canvas.";
-      row.append(warning);
-    }
-    triggers.append(row);
-  }  const conditions=el("section","nexus-interaction-group nexus-interaction-condition-group"),conditionHead=el("div","nexus-interaction-group-heading");const addCondition=btn("+","add-condition",flow.id);addCondition.title="Adicionar condição";conditionHead.append(el("h6","","Condições"),addCondition);conditions.append(conditionHead);
-  for(const [i,co] of flow.conditions.entries()){const row=el("div","nexus-interaction-condition-row"),expression=control("textarea",co.expression??"",[],"Expressão lógica da condição");expression.autocomplete="off";expression.rows=1;expression.dataset.interactionAutogrow="";bind(expression,"condition",flow.id,"expression",{conditionIndex:i});row.append(expression,iconBtn("Remover condição","fa-trash","remove-condition",flow.id,{conditionIndex:i}));conditions.append(row);}
-  guided.append(triggers,conditions);panel.append(guided);
-  const actionGroup=el("section","nexus-interaction-group nexus-interaction-actions"),actionHead=el("div","nexus-interaction-group-heading");const addAction=btn("+","add-action",flow.id);addAction.title="Adicionar ação";actionHead.append(el("h6","","Ações"),addAction);actionGroup.append(actionHead);
-  for(const [i,action] of flow.actions.entries()){
-   const card=el("article","nexus-interaction-action"),head=el("div","nexus-interaction-action-head");
-   const order=el("span","nexus-interaction-action-order",String(i+1).padStart(2,"0"));
-   const actionTitle=control("input",action.name||(actions.find(x=>x[0]===action.type)?.[1]??"Ação"),[],"Nome da ação");actionTitle.className="nexus-interaction-action-title";bind(actionTitle,"action",flow.id,"name",{actionIndex:i});
-   const type=control("select",action.type,actions,"Tipo de ação");type.classList.add("nexus-interaction-action-type");bind(type,"action",flow.id,"type",{actionIndex:i});
-   const tools=el("div","nexus-interaction-action-tools"),up=iconBtn("Mover ação para cima","fa-arrow-up","move-action",flow.id,{actionIndex:i,direction:-1}),down=iconBtn("Mover ação para baixo","fa-arrow-down","move-action",flow.id,{actionIndex:i,direction:1});up.disabled=i===0;down.disabled=i===flow.actions.length-1;
-   tools.append(up,down,iconBtn("Remover ação","fa-trash","remove-action",flow.id,{actionIndex:i}));
-   head.append(order,actionTitle,type,tools);card.append(head);
-   const active=control("checkbox",action.enabled!==false,[],"Ativar ação");active.dataset.interactionScope="action";active.dataset.interactionField="enabled";active.dataset.interactionId=flow.id;active.dataset.actionIndex=String(i);active.dataset.componentId=String(component.id??"");
-   const activeLabel=el("label","nexus-interaction-action-active");activeLabel.append(active,el("span","","Ativa"));card.append(activeLabel);
-   const config=el("div","nexus-interaction-action-config");buildActionConfig(config,{...flow,componentId:component.id},action,i,components);card.append(config);actionGroup.append(card);
-  }
-  panel.append(actionGroup);
-  const advanced=el("details","nexus-interaction-execution"),summary=el("summary","","Execução avançada"),error=control("select",flow.execution.onError,[["stop","Interromper o fluxo"],["continue","Continuar próximas ações"]],"Se uma ação falhar");advanced.append(summary,field("Se uma ação falhar",error,"flow",flow.id,"onError"));panel.append(advanced);panels.append(panel);
+   const panel=el("details","nexus-interaction-flow");
+   panel.dataset.interactionId=flow.id;
+   panel.dataset.interactionFlowPanel=flow.id;
+   panel.open=previousExpanded.has(flow.id);
+   panel.addEventListener("toggle",()=>{
+     const expanded=new Set(String(container.dataset.expandedInteractionIds??"").split(",").filter(Boolean));
+     if(panel.open)expanded.add(flow.id);else expanded.delete(flow.id);
+     container.dataset.expandedInteractionIds=[...expanded].join(",");
+   });
+
+   const summary=el("summary","nexus-interaction-flow-summary");
+   const summaryMain=el("span","nexus-interaction-flow-summary-main");
+   const summaryName=el("strong","nexus-interaction-flow-name",flow.name||"Novo comportamento");
+   const summaryMeta=el("small","nexus-interaction-flow-meta");
+   const triggerSummary=flow.triggers.map(trigger=>eventLabels.get(trigger.event)??trigger.event).filter(Boolean).join(" · ");
+   summaryMeta.textContent=[triggerSummary,flow.actions.length ? (flow.actions.length+" ação(ões)") : "Sem ações"].filter(Boolean).join("  /  ");
+   summaryMain.append(summaryName,summaryMeta);
+   const summaryState=el("span","nexus-interaction-flow-state",flow.enabled?"Ativo":"Desativado");
+   summaryState.classList.toggle("is-disabled",!flow.enabled);
+   summary.append(summaryMain,summaryState);
+   panel.append(summary);
+
+   const flowContent=el("div","nexus-interaction-flow-content");
+   const flowHead=el("div","nexus-interaction-flow-heading");
+   const nameInput=control("input",flow.name??"Novo comportamento",[],"Nome do comportamento");
+   nameInput.maxLength=60;
+   nameInput.classList.add("nexus-interaction-flow-name-input");
+   bind(nameInput,"flow",flow.id,"name");
+   const enabled=control("checkbox",flow.enabled!==false,[],"Ativar comportamento");
+   enabled.dataset.interactionScope="flow";enabled.dataset.interactionField="enabled";enabled.dataset.interactionId=flow.id;
+   enabled.dataset.componentId=String(component.id??"");
+   const enabledLabel=el("label","nexus-interaction-flow-enabled");
+   enabledLabel.append(enabled,el("span","","Ativo"));
+   const flowActions=el("div","nexus-interaction-flow-card-tools");
+   flowActions.append(iconBtn("Salvar na Biblioteca","fa-bookmark","save-flow",flow.id),iconBtn("Duplicar comportamento","fa-copy","duplicate-flow",flow.id),iconBtn("Excluir comportamento","fa-trash","remove-flow",flow.id));
+   flowHead.append(nameInput,enabledLabel,flowActions);
+   flowContent.append(flowHead);
+
+   const triggerGroup=el("section","nexus-interaction-group nexus-interaction-trigger-group");
+   const triggerHead=el("div","nexus-interaction-group-heading");
+   triggerHead.append(el("h6","","Iniciar"));
+   const addTrigger=btn("+ Adicionar","add-trigger",flow.id);addTrigger.title="Adicionar forma de iniciar";
+   triggerHead.append(addTrigger);triggerGroup.append(triggerHead);
+   for(const [index,trigger] of flow.triggers.entries()){
+     const row=el("div","nexus-interaction-trigger-row");
+     const eventSelect=control("select",trigger.event,events,"Iniciar ao");
+     const eventField=field("",eventSelect,"trigger",flow.id,"event",{triggerIndex:index});
+     eventField.classList.add("nexus-interaction-trigger-event");
+     const duration=control("number",trigger.durationMs??600,[],"Duração mínima em milissegundos");
+     duration.min="100";duration.max="5000";duration.step="50";
+     const durationField=field("Tempo (ms)",duration,"trigger",flow.id,"durationMs",{triggerIndex:index});
+     durationField.classList.add("nexus-interaction-trigger-duration");durationField.hidden=trigger.event!=="hold";
+     const keyLabel=String(trigger.key??"");
+     const modifiers=normalizeModifiers(trigger.modifiers).map(value=>({ctrl:"Ctrl",shift:"Shift",alt:"Alt",meta:"Meta"}[value]));
+     const captureLabel=keyLabel?[...modifiers,keyLabel===" "?"Espaço":keyLabel].join(" + "):"Definir atalho…";
+     const capture=btn(captureLabel,"capture-key",flow.id,{triggerIndex:index});
+     capture.dataset.interactionScope="trigger";capture.dataset.interactionField="key";capture.dataset.capturedKey=trigger.key??"";
+     capture.dataset.capturedModifiers=normalizeModifiers(trigger.modifiers).join("+");
+     capture.title=trigger.key?"Alterar atalho":"Definir combinação de teclas";
+     capture.hidden=!["keyDown","keyUp"].includes(trigger.event);
+     capture.classList.add("nexus-interaction-keycap");
+     capture.replaceChildren(el("span","nexus-interaction-keycap-label",captureLabel));
+     capture.setAttribute("aria-label",captureLabel);
+     const keyField=el("div","nexus-interaction-trigger-key");keyField.append(capture);keyField.hidden=capture.hidden;
+     const tools=el("div","nexus-interaction-trigger-tools");
+     tools.append(iconBtn("Remover","fa-trash","remove-trigger",flow.id,{triggerIndex:index}));
+     row.append(eventField,durationField,keyField,tools);
+     const conflicts=findInteractionShortcutConflicts(components,component.id,flow.id,trigger.id,trigger);
+     if(conflicts.length)row.append(el("small","nexus-interaction-shortcut-conflict","Atalho em conflito: "+conflicts.map(item=>item.componentLabel).join(", ")));
+     triggerGroup.append(row);
+   }
+   flowContent.append(triggerGroup);
+
+   const ruleGroup=el("section","nexus-interaction-group nexus-interaction-condition-group");
+   const ruleHead=el("div","nexus-interaction-group-heading");
+   ruleHead.append(el("h6","","Regras adicionais"));
+   ruleHead.append(btn("+ Regra","add-condition",flow.id));
+   ruleGroup.append(ruleHead);
+   if(flow.conditions.length>1){
+     const join=control("select",flow.conditionJoin, [["all","Todas devem corresponder"],["any","Qualquer uma corresponde"]],"Combinação das regras");
+     ruleGroup.append(field("Aplicar",join,"flow",flow.id,"conditionJoin"));
+   }
+   for(const [index,condition] of flow.conditions.entries()){
+     const row=el("div","nexus-interaction-condition-row");
+     const parsed=(()=>{
+       const expression=String(condition.expression??"").trim();
+       const match=expression.match(/^@?([a-zA-Z0-9_.-]+)\s*(==|!=|>=|<=|>|<)\s*(.+)$/);
+       if(!match)return null;
+       const opMap={"==":"equals","!=":"notEquals",">":"greaterThan",">=":"greaterOrEqual","<":"lessThan","<=":"lessOrEqual"};
+       let value=match[3].trim();
+       try{value=JSON.parse(value);}catch{}
+       return {path:match[1],operator:opMap[match[2]]??"equals",value:String(value)};
+     })();
+     const pathValue=condition.path||parsed?.path||"";
+     const operatorValue=condition.path?condition.operator:(parsed?.operator??condition.operator);
+     const conditionValue=condition.path?condition.value:(parsed?.value??condition.value);
+     const pathInput=control("input",pathValue,[],"Propriedade a verificar");
+     pathInput.placeholder="Nome da propriedade";
+     pathInput.setAttribute("list",propertyListId);
+     const pathField=field("",pathInput,"condition",flow.id,"path",{conditionIndex:index});
+     pathField.classList.add("nexus-interaction-condition-property");
+     const operator=control("select",operatorValue,operators,"Comparação");
+     const operatorField=field("",operator,"condition",flow.id,"operator",{conditionIndex:index});
+     operatorField.classList.add("nexus-interaction-condition-operator");
+     const valueInput=control("input",conditionValue,[],"Valor esperado");
+     valueInput.placeholder="Valor";
+     const valueField=field("",valueInput,"condition",flow.id,"value",{conditionIndex:index});
+     valueField.classList.add("nexus-interaction-condition-value");
+     const remove=iconBtn("Remover regra","fa-trash","remove-condition",flow.id,{conditionIndex:index});
+     row.append(pathField,operatorField,valueField,remove);
+     if(condition.expression&&!parsed&&!condition.path){
+       const advanced=el("details","nexus-interaction-condition-advanced");
+       advanced.append(el("summary","","Expressão"));
+       const expression=control("textarea",condition.expression,[],"Expressão avançada");
+       expression.rows=2;expression.dataset.interactionAutogrow="";
+       advanced.append(field("",expression,"condition",flow.id,"expression",{conditionIndex:index}));
+       row.append(advanced);
+     }
+     ruleGroup.append(row);
+   }
+   flowContent.append(ruleGroup);
+
+   const actionGroup=el("section","nexus-interaction-group nexus-interaction-actions");
+   const actionHead=el("div","nexus-interaction-group-heading");
+   actionHead.append(el("h6","","Executar"));
+   actionHead.append(btn("+ Adicionar","add-action",flow.id));
+   actionGroup.append(actionHead);
+   for(const [index,action] of flow.actions.entries()){
+     const card=el("article","nexus-interaction-action");
+     const head=el("div","nexus-interaction-action-head");
+     const order=el("span","nexus-interaction-action-order",String(index+1).padStart(2,"0"));
+     const actionTitle=control("input",action.name||(actionLabels.get(action.type)??"Ação"),[],"Nome da ação");
+     actionTitle.className="nexus-interaction-action-title";
+     bind(actionTitle,"action",flow.id,"name",{actionIndex:index});
+     const type=control("select",action.type,actions,"Tipo");
+     type.classList.add("nexus-interaction-action-type");
+     bind(type,"action",flow.id,"type",{actionIndex:index});
+     const tools=el("div","nexus-interaction-action-tools");
+     const up=iconBtn("Mover para cima","fa-arrow-up","move-action",flow.id,{actionIndex:index,direction:-1});
+     const down=iconBtn("Mover para baixo","fa-arrow-down","move-action",flow.id,{actionIndex:index,direction:1});
+     up.disabled=index===0;down.disabled=index===flow.actions.length-1;
+     tools.append(up,down,iconBtn("Remover","fa-trash","remove-action",flow.id,{actionIndex:index}));
+     head.append(order,actionTitle,type,tools);card.append(head);
+     const active=control("checkbox",action.enabled!==false,[],"Ativar ação");
+     active.dataset.interactionScope="action";active.dataset.interactionField="enabled";active.dataset.interactionId=flow.id;
+     active.dataset.actionIndex=String(index);active.dataset.componentId=String(component.id??"");
+     const activeLabel=el("label","nexus-interaction-action-active");activeLabel.append(active,el("span","","Ativa"));card.append(activeLabel);
+     const config=el("div","nexus-interaction-action-config");
+     buildActionConfig(config,{...flow,componentId:component.id},action,index,components);
+     for(const input of config.querySelectorAll("[data-interaction-field]")){
+       if(["config.path","config.targetPath"].includes(input.dataset.interactionField))input.setAttribute("list",propertyListId);
+     }
+     card.append(config);actionGroup.append(card);
+   }
+   flowContent.append(actionGroup);
+
+   const advanced=el("details","nexus-interaction-execution");
+   advanced.append(el("summary","","Opções de execução"));
+   const error=control("select",flow.execution.onError,[["stop","Interromper"],["continue","Continuar"]],"Se uma ação falhar");
+   advanced.append(field("Falha em uma ação",error,"flow",flow.id,"onError"));
+   flowContent.append(advanced);
+
+   panel.append(flowContent);
+   panels.append(panel);
  }
  container.append(panels);
  for(const area of container.querySelectorAll("[data-interaction-autogrow]")){
-  const lineHeight=Number.parseFloat(getComputedStyle(area).lineHeight)||18,maxHeight=lineHeight*5+14;
-  area.style.height="auto";area.style.height=Math.min(area.scrollHeight,maxHeight)+"px";
-  area.style.overflowY=area.scrollHeight>maxHeight?"auto":"hidden";
+   const lineHeight=Number.parseFloat(getComputedStyle(area).lineHeight)||18,maxHeight=lineHeight*5+14;
+   area.style.height="auto";area.style.height=Math.min(area.scrollHeight,maxHeight)+"px";
+   area.style.overflowY=area.scrollHeight>maxHeight?"auto":"hidden";
  }
 }
 export function renderInteractionMediaPreview(container, rawValue) {
