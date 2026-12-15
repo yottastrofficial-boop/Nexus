@@ -2,7 +2,7 @@
 
 **Versão 1.0.0.251 — estável publicada.** Esta build reúne a reformulação do editor de comportamentos, correções de menus em janelas destacadas, navegação por teclado no Estúdio de Aparência e uma revisão ampliada dos contratos de interface.
 
-**Versão 1.0.0.250 — versão estável anterior.** O manifesto e o pacote estável permanecem nesta versão até a confirmação do novo ZIP pelo workflow oficial.
+**Versão 1.0.0.250 — versão estável anterior.** Foi substituída pela versão 1.0.0.251.
 
 **Versão 1.0.0.249 — versão estável anterior.**
 
