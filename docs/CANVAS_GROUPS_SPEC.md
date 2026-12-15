@@ -64,7 +64,7 @@ Qualquer nova tentativa de containers DOM deve ser desenvolvida isoladamente, co
 10. **Persistência segura:** alterações são salvas por operações explícitas, com histórico e sem gravações por frame.
 11. **Desempenho:** seleção e movimento não devem reconstruir a ficha inteira desnecessariamente.
 
-### 3.2 Contatos parciais e continuidade das bordas
+### 3.1 Contatos parciais e continuidade das bordas
 
 A detecção de contato deve trabalhar com intervalos geométricos, não somente com classes de lados e cantos.
 
@@ -79,7 +79,7 @@ A detecção de contato deve trabalhar com intervalos geométricos, não somente
 
 O cálculo deve ser centralizado em `scripts/sheets/canvas-connected-corners.js`; a apresentação das máscaras pertence ao Design System. Isso evita duplicar a geometria em renderizadores e folhas de estilo.
 
-### 3.1 Consistência de bloqueio entre dispositivos de entrada
+### 3.2 Consistência de bloqueio entre dispositivos de entrada
 
 O estado efetivo de bloqueio e ocultação de um componente é calculado a partir do próprio componente e de todos os seus grupos ancestrais. O mesmo estado deve ser respeitado por gestos de ponteiro e atalhos de teclado. Em seleções múltiplas, os elementos bloqueados/ocultos permanecem selecionados se já estavam selecionados, mas não entram no conjunto movimentado. Se nenhum elemento for elegível, a operação é um no-op e não deve capturar histórico.
 
