@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applyInteractionEditorChange, applyInteractionEditorCommand, getComponentInteractions } from "../scripts/core/interactions.js";
+import { applyInteractionEditorChange, applyInteractionEditorCommand, getComponentInteractions, getInteractionFlowIssues } from "../scripts/core/interactions.js";
 
 test("adiciona um fluxo novo a um componente sem interações anteriores", () => {
   const component = { id: "component-flow-test" };
@@ -104,4 +104,50 @@ test("a busca do editor de comportamentos possui estilo no CSS-base", async () =
   const styles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
   assert.match(styles, /\.nexus-interaction-search-wrap/);
   assert.match(styles, /\.nexus-interaction-flow\[hidden\][\s\S]*?display:none !important/);
+});
+
+ 
+test("identifica configurações incompletas sem tratar zero como ausência", () => {
+  const issues = getInteractionFlowIssues({
+    triggers: [],
+    conditions: [
+      { path: "resources.pv.value", operator: "greaterThan", value: "" },
+      { path: "resources.pm.value", operator: "greaterThan", value: "0" }
+    ],
+    actions: [
+      { type: "update", enabled: true, config: { path: "", operation: "set", value: "0" } },
+      { type: "roll", enabled: false, config: { formula: "" } }
+    ]
+  });
+  assert.ok(issues.some(issue => issue.includes("gatilho")));
+  assert.ok(issues.some(issue => issue.includes("Ação 1") && issue.includes("propriedade")));
+  assert.ok(issues.some(issue => issue.includes("Regra 1")));
+  assert.ok(!issues.some(issue => issue.includes("Ação 2")));
+  assert.ok(!issues.some(issue => issue.includes("Regra 2")));
+});
+
+test("reconhece requisitos de gatilhos e tipos de ação", () => {
+  const issues = getInteractionFlowIssues({
+    triggers: [{ event: "keyDown", key: "" }],
+    conditions: [],
+    actions: [
+      { type: "open", enabled: true, config: {} },
+      { type: "execute", enabled: true, config: { operation: "notify", message: "" } },
+      { type: "calculate", enabled: true, config: { formula: " " } }
+    ]
+  });
+  assert.ok(issues.some(issue => issue.includes("tecla")));
+  assert.ok(issues.some(issue => issue.includes("UUID")));
+  assert.ok(issues.some(issue => issue.includes("mensagem")));
+  assert.ok(issues.some(issue => issue.includes("fórmula do cálculo")));
+});
+
+test("o editor apresenta pendências de configuração no cartão", async () => {
+  const { readFileSync } = await import("node:fs");
+  const source = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
+  const renderer = source.slice(source.indexOf("export function renderInteractionEditor"), source.indexOf("export function renderInteractionMediaPreview"));
+  assert.match(renderer, /getInteractionFlowIssues\(flow\)/);
+  assert.match(renderer, /nexus-interaction-flow-issues/);
+  assert.match(renderer, /Configuração incompleta/);
+  assert.match(renderer, /setAttribute\("role","status"\)/);
 });
