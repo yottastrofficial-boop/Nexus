@@ -107,13 +107,15 @@ test("property registry resolves canonical paths before legacy references and re
   const registry = createPropertyRegistry({
     custom: [
       { id: "canonical", path: "attributes.dex.value" },
-      { id: "legacy-one", path: "attributes.dexterity.value", legacyKeys: ["attributes.agility.value"] },
-      { id: "legacy-two", path: "attributes.agility.value", legacyKeys: ["attributes.dexterity.value"] }
+      { id: "legacy-one", path: "attributes.dexterity.value", legacyKeys: ["attributes.old-dex.value", "attributes.ambiguous.value"] },
+      { id: "legacy-two", path: "attributes.agility.value", legacyKeys: ["attributes.ambiguous.value"] }
     ]
   });
 
   assert.equal(registry.resolve("attributes.dex.value").id, "canonical");
-  assert.equal(registry.resolve("attributes.dexterity.value").id, "legacy-two");
-  assert.equal(registry.resolve("attributes.agility.value").id, "legacy-one");
+  assert.equal(registry.resolve("attributes.dexterity.value").id, "legacy-one");
+  assert.equal(registry.resolve("attributes.agility.value").id, "legacy-two");
+  assert.equal(registry.resolve("attributes.old-dex.value").id, "legacy-one");
+  assert.equal(registry.resolve("attributes.ambiguous.value"), null);
   assert.equal(getNexusAttributeValue(createActor(), "for"), 4);
 });
