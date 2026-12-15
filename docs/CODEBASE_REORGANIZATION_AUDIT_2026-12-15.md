@@ -455,3 +455,17 @@ A auditoria dos handlers de renomeação em `actor-alias-listeners.js` identific
 **Testes:** criado `tests/actor-aliases.test.mjs` para verificar cópia sem remoção do valor legado, leitura de fallback durante uma migração parcial, preferência pelo valor canônico depois da cópia, preservação dos dados diante de conflito/caminho inválido e a ordem das gravações nos handlers de renomeação e reset.
 
 **Limites:** a mudança cobre os handlers atuais de renomeação e restauração/reset de aliases personalizados e propriedades nativas. Migrações históricas de Actors e alterações concorrentes originadas em outros clientes ainda precisam de avaliação específica; a coordenação continua local ao cliente e não cria transação distribuída entre Actor e Canvas. A homologação funcional no Foundry VTT 14.360 permanece pendente.
+
+### 5.17 Segurança de leitura e cópia de dados de aliases
+
+A revisão da implementação da seção 5.16 encontrou uma fragilidade adicional no novo helper de cópia: a leitura de caminhos intermediários usava acesso comum a propriedades JavaScript, que também pode alcançar membros herdados do protótipo. Um caminho como `custom.toString` poderia ser confundido com um valor persistido; além disso, a travessia do destino precisava distinguir propriedades próprias de propriedades herdadas.
+
+**Correção incremental:**
+- A leitura do payload agora exige `Object.hasOwn` em cada segmento e rejeita travessia por arrays.
+- A criação de segmentos de destino só reutiliza objetos que sejam propriedades próprias e objetos simples não-array; membros herdados não são aceitos.
+- A clonagem é protegida por tratamento de erro; payloads não clonáveis retornam estado inválido sem deixar mutação parcial.
+- O teste estrutural da ordem das gravações agora verifica primeiro a presença de cada operação antes de comparar posições. Isso evita falsos positivos quando um trecho esperado estiver ausente.
+
+**Testes:** adicionados casos para origem herdada e segmento de destino herdado, além de tornar as asserções de ordenação estritas.
+
+**Limites:** a mudança protege o helper de migração de payload. A auditoria de colisões entre `legacyKeys` e a integração do PropertyRegistry ao resolvedor de runtime permanecem como trabalho separado; não devem ser consideradas resolvidas por esta correção.
