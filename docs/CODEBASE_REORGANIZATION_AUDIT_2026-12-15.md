@@ -122,11 +122,18 @@ Repetição de seletor não autoriza remoção automática: blocos posteriores p
 - Dividir templates em partials somente após mapear IDs, atributos `data-*`, handlers e contratos usados pelos listeners.
 - Não alterar manifesto/versão/download durante a reorganização.
 
-## 5. Dependência transversal identificada para revisão
+## 5. Dependência transversal identificada e corrigida
 
-`scripts/sheets/actor-sheet-listeners.js` importa `getLibraryMediaInsertionSource` diretamente de `scripts/library/catalog-explorer.js`.
+A auditoria encontrou `scripts/sheets/actor-sheet-listeners.js` importando `getLibraryMediaInsertionSource` diretamente de `scripts/library/catalog-explorer.js`. O Explorer é uma camada de apresentação; o listener da ficha não deve depender de seu módulo visual para validar se um recurso de mídia pode ser inserido.
 
-O Explorer é uma camada de apresentação. O listener da ficha não deve depender de seu módulo visual para validar se um recurso de mídia pode ser inserido. A regra de elegibilidade deve residir em um modelo/serviço puro compartilhado ou ser exposta por contrato apropriado. Antes da extração, verificar a semântica atual de URLs, caminhos relativos, MIME, extensões, SVG e formatos não suportados, além de todos os consumidores e testes.
+**Correção incremental nesta branch:**
+- Criado `scripts/core/library-media-model.js`, sem DOM, Foundry ou persistência, para normalizar fontes seguras, classificar prévias e validar a elegibilidade de inserção.
+- `catalog-explorer.js` consome o modelo puro e mantém a exportação de compatibilidade de `getLibraryMediaInsertionSource`.
+- `actor-sheet-listeners.js` agora importa a função diretamente do Core, eliminando a dependência de UI → UI entre subsistemas.
+- Adicionado `tests/library-media-model.test.mjs` para caminhos locais, HTTP(S), credenciais, travessia, esquemas executáveis, imagens nativas, SVG, áudio, vídeo e elegibilidade de inserção.
+- Atualizada a arquitetura da Biblioteca para registrar ownership e limites do novo módulo.
+
+A extração preserva a política anterior: somente imagens nativas reconhecidas e com origem segura são inseríveis; SVG, dados, esquemas executáveis, caminhos inseguros e mídia de áudio/vídeo não são aceitos como imagens. A exportação antiga continua disponível para consumidores existentes.
 
 ## 6. Plano de execução
 
@@ -176,8 +183,9 @@ As fases podem ter subetapas pequenas. A ordem exata será ajustada após o mapa
 - [x] Hotspots por tamanho identificados.
 - [x] Métricas iniciais de CSS coletadas.
 - [x] Documentação de arquitetura, ficha, Biblioteca, Design System e mídia consultada.
-- [ ] Grafo de dependências classificado por camada/ownership.
+- [ ] Grafo de dependências classificado por camada/ownership (primeira dependência UI→UI removida; auditoria integral pendente).
 - [ ] Inventário de listeners, observers, timers e cleanup.
 - [ ] Baseline de tempo/custo de renderização por fluxo.
 - [ ] Auditoria detalhada dos modelos persistidos e compatibilidade.
+- [x] Primeira extração de contrato puro compartilhado entre Biblioteca e ficha implementada nesta branch.
 - [ ] Refatorações incrementais e validações por domínio.
