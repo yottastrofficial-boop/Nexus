@@ -1,3 +1,7 @@
+## Versão 1.0.0.253 — continuidade das bordas do Canvas
+
+A versão 1.0.0.253 refina a continuidade das bordas do Canvas, calculando intervalos de contato reais e mascarando somente os trechos compartilhados. Inclui junções em T e contatos entre membros e molduras de grupos, preservando os quadros externos e os segmentos não conectados. A camada visual integra o CSS base e não depende da ativação do Design System. CI, suíte de regressão, verificação documental e construção do ZIP são gates automatizados obrigatórios. A publicação estável só é considerada concluída após o workflow confirmar o asset nexus.zip e sincronizar manifest.json e system.json. A homologação manual no Foundry VTT 14.360 continua obrigatória e não é substituída pela CI.
+
 ## Versão 1.0.0.252 — padronização visual e comportamentos
 
 A versão 1.0.0.252 introduz uma fundação visual compartilhada para os menus de ficha, Biblioteca e Estúdio de Aparência, preservando os layouts próprios de cada ferramenta e os controles compactos. Também aprimora a criação de comportamentos e a inserção de itens salvos, sem alterar o motor de execução ou os dados persistidos. O pacote candidato deve passar pela CI, suíte de regressão, verificação documental e construção do ZIP. A publicação estável só é considerada concluída após o workflow confirmar o asset nexus.zip e sincronizar manifest.json e system.json. A homologação manual no Foundry VTT 14.360 continua obrigatória e não é substituída pela CI.

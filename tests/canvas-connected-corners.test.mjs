@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { updateCanvasConnectedCorners } from "../scripts/sheets/canvas-connected-corners.js";
+import { getCanvasContactSegments, getCanvasFrameContactSegments, updateCanvasConnectedCorners } from "../scripts/sheets/canvas-connected-corners.js";
 
 function makeNode(kind, id, rect, { groupId = "", parentGroupId = "", hidden = false } = {}) {
   const classes = new Set();
@@ -22,7 +22,16 @@ function makeNode(kind, id, rect, { groupId = "", parentGroupId = "", hidden = f
     },
     offsetWidth: rect.width,
     offsetHeight: rect.height,
-    style: { width: `${rect.width}px`, height: `${rect.height}px` }
+    style: (() => {
+      const values = new Map();
+      return {
+        width: `${rect.width}px`,
+        height: `${rect.height}px`,
+        setProperty: (key, value) => values.set(key, String(value)),
+        getPropertyValue: key => values.get(key) ?? "",
+        removeProperty: key => values.delete(key)
+      };
+    })()
   };
 }
 
@@ -52,8 +61,8 @@ const run = nodes => updateCanvasConnectedCorners(makeCanvas(nodes));
 // A true T-junction: the short edge touches the middle of a longer edge.
 {
   const stem = makeNode("component", "stem", { left: 0, top: 0, width: 200, height: 100 });
-  const upper = makeNode("component", "upper", { left: 200, top: 20, width: 100, height: 30 });
-  const lower = makeNode("component", "lower", { left: 200, top: 50, width: 100, height: 30 });
+  const upper = makeNode("component", "upper", { left: 200, top: 20, width: 100, height: 20 });
+  const lower = makeNode("component", "lower", { left: 200, top: 60, width: 100, height: 20 });
   run([stem, upper, lower]);
   assert.ok(has(upper, "tl") && has(upper, "bl"));
   assert.ok(has(lower, "tl") && has(lower, "bl"));
@@ -137,6 +146,77 @@ const run = nodes => updateCanvasConnectedCorners(makeCanvas(nodes));
   const result = run([visible, hidden]);
   assert.equal(result.surfaces, 1);
   assert.equal(has(visible, "tr"), false);
+}
+
+
+
+// Partial shared edges are represented as exact intervals on both surfaces.
+{
+  const a = { left: 0, top: 0, right: 200, bottom: 100, width: 200, height: 100 };
+  const b = { left: 200, top: 25, right: 300, bottom: 75, width: 100, height: 50 };
+  assert.deepEqual(getCanvasContactSegments(a, b), [{
+    sideA: "right", sideB: "left",
+    startA: 25, endA: 75, startB: 0, endB: 50
+  }]);
+
+  const c = { left: 25, top: 100, right: 75, bottom: 200, width: 50, height: 100 };
+  assert.deepEqual(getCanvasContactSegments(a, c), [{
+    sideA: "bottom", sideB: "top",
+    startA: 25, endA: 75, startB: 0, endB: 50
+  }]);
+}
+
+// T-junctions mask only the contacted portions, not the full long edge.
+{
+  const stem = makeNode("component", "stem", { left: 0, top: 0, width: 200, height: 100 });
+  const upper = makeNode("component", "upper", { left: 200, top: 20, width: 100, height: 20 });
+  const lower = makeNode("component", "lower", { left: 200, top: 60, width: 100, height: 20 });
+  const result = run([stem, upper, lower]);
+  assert.equal(result.segments, 2);
+  const stemMask = stem.style.getPropertyValue("--nexus-contact-mask-image");
+  assert.ok(stemMask.includes("20%") && stemMask.includes("80%"));
+  assert.ok(upper.style.getPropertyValue("--nexus-contact-mask-image").length > 0);
+  assert.ok(lower.style.getPropertyValue("--nexus-contact-mask-image").length > 0);
+}
+
+// Same-side contact between a member and its group frame is detected precisely.
+{
+  const frame = { left: 0, top: 0, right: 200, bottom: 100, width: 200, height: 100 };
+  const child = { left: 0, top: 25, right: 100, bottom: 75, width: 100, height: 50 };
+  assert.deepEqual(getCanvasFrameContactSegments(child, frame), [
+    { side: "left", start: 0, end: 50 }
+  ]);
+}
+
+// The group owns its external frame; only the member edge is masked at contact.
+{
+  const group = makeNode("group", "g", { left: 0, top: 0, width: 100, height: 100 });
+  const member = makeNode("component", "m", { left: 0, top: 0, width: 100, height: 100 }, { groupId: "g" });
+  const result = run([group, member]);
+  assert.equal(result.segments, 4);
+  assert.equal(group.style.getPropertyValue("--nexus-contact-mask-image"), "");
+  assert.ok(member.style.getPropertyValue("--nexus-contact-mask-image").length > 0);
+}
+
+// Corner-only contact and visible gaps do not create edge masks.
+{
+  const a = { left: 0, top: 0, right: 100, bottom: 100, width: 100, height: 100 };
+  const corner = { left: 100, top: 100, right: 200, bottom: 200, width: 100, height: 100 };
+  const gap = { left: 101.5, top: 0, right: 201.5, bottom: 100, width: 100, height: 100 };
+  assert.deepEqual(getCanvasContactSegments(a, corner), []);
+  assert.deepEqual(getCanvasContactSegments(a, gap), []);
+}
+
+// Masks are removed after the geometry no longer touches.
+{
+  const a = makeNode("component", "a", { left: 0, top: 0, width: 100, height: 100 });
+  const b = makeNode("component", "b", { left: 100, top: 0, width: 100, height: 100 });
+  const canvas = makeCanvas([a, b]);
+  updateCanvasConnectedCorners(canvas);
+  assert.ok(a.style.getPropertyValue("--nexus-contact-mask-image"));
+  b.rect.left = 104;
+  updateCanvasConnectedCorners(canvas);
+  assert.equal(a.style.getPropertyValue("--nexus-contact-mask-image"), "");
 }
 
 console.log("Canvas connected-corner geometry regressions passed.");

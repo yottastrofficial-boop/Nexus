@@ -32,4 +32,11 @@ assert.match(memberSelection, /border-color:\s*var\(--nexus-highlight-color/);
 assert.match(memberSelection, /outline:\s*none\s*!important/);
 assert.match(memberSelection, /box-shadow:\s*none\s*!important/);
 
-console.log("Canvas selection and corner CSS contract passed.");
+
+const contactMasks = css.slice(css.indexOf("/* Exact shared-edge masks"));
+assert.match(contactMasks, /\.nexus-sheet \.nexus-canvas :is\(\.nexus-component,\.nexus-group-surface\)::after/);
+assert.match(contactMasks, /background-image:\s*var\(--nexus-contact-mask-image/);
+assert.match(contactMasks, /background-size:\s*var\(--nexus-contact-mask-size/);
+assert.match(contactMasks, /pointer-events:\s*none/);
+
+console.log("Canvas selection and contact-mask CSS contract passed.");

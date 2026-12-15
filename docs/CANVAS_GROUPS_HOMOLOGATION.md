@@ -21,6 +21,18 @@ Este roteiro valida no Foundry VTT 14.360 os comportamentos que os testes automa
 | G-05 | Ocultar um grupo interno | O conteúdo oculto não deve ampliar visualmente o quadro `content` externo. |
 | G-06 | Reabrir a ficha | Quadros fixos mantêm posição e dimensões persistidas. |
 
+## Bordas e contatos parciais
+
+| Caso | Ação | Resultado esperado |
+|---|---|---|
+| B-01 | Colocar dois componentes lado a lado com bordas coincidentes | O trecho compartilhado não apresenta linha dupla; as bordas externas permanecem visíveis. |
+| B-02 | Encostar um componente menor no meio da borda de outro (junção em T) | Somente o intervalo de contato é mascarado; os demais trechos da borda longa permanecem intactos. |
+| B-03 | Encostar componentes por um único canto | Nenhum segmento de borda é removido; somente o raio do canto é ajustado. |
+| B-04 | Criar contatos parciais com pequenos desvios subpixel e depois afastar os componentes | A tolerância aceita apenas os contatos próximos; as máscaras são removidas assim que o contato deixa de existir. |
+| B-05 | Selecionar um membro de grupo durante um contato | O destaque de seleção individual permanece perceptível e não é coberto pela máscara. |
+| B-06 | Encostar um membro na moldura do grupo | A borda do membro é mascarada somente no trecho de contato; a moldura externa do grupo continua íntegra. |
+| B-07 | Alternar entre Padrão e Edição | A geometria e a continuidade das bordas permanecem iguais; apenas os destaques e controles de edição mudam. |
+
 ## Movimentação
 
 | Caso | Ação | Resultado esperado |
