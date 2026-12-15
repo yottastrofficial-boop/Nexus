@@ -1681,16 +1681,30 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (!component || component.actionType !== "proficiency") return;
     if (component.actionPath) {
       const binding = resolveNexusBinding(this.actor, component.actionPath);
-      if (binding.value !== undefined && binding.value !== null && !Number.isFinite(Number(binding.value))) { ui.notifications?.warn?.("A propriedade vinculada ao marcador precisa conter um número."); return; }
+      if (binding.value !== undefined && binding.value !== null && !Number.isFinite(Number(binding.value))) {
+        ui.notifications?.warn?.("A propriedade vinculada ao marcador precisa conter um número.");
+        return;
+      }
+      // A bound proficiency marker derives its displayed level from actionPath.
+      // Persist only the source value; writing a redundant layout snapshot first
+      // would leave two stores inconsistent if the second write failed.
+      await this._updateSystemValue({
+        dataset: { systemPath: component.actionPath },
+        type: "number",
+        value: String(nextLevel)
+      });
+      return;
     }
+
     this._captureHistory();
     component.proficiencyLevel = nextLevel;
     await this._writeLayouts(layouts, active);
-    if (component.actionPath) await this._updateSystemValue({ dataset: { systemPath: component.actionPath }, type: "number", value: String(nextLevel) });
-    else {
-      const card = this.element?.querySelector?.(".nexus-component[data-id=\"" + CSS.escape(componentId) + "\"]");
-      card?.querySelectorAll("[data-proficiency-level]").forEach(button => { const active = Number(button.dataset.proficiencyLevel) === nextLevel; button.classList.toggle("is-active", active); button.setAttribute("aria-pressed", String(active)); });
-    }
+    const card = this.element?.querySelector?.(".nexus-component[data-id=\"" + CSS.escape(componentId) + "\"]");
+    card?.querySelectorAll("[data-proficiency-level]").forEach(button => {
+      const active = Number(button.dataset.proficiencyLevel) === nextLevel;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
   }
   async _rollSkill(skillKey) {
     const result = getNexusSkillModifier(this.actor, skillKey);
