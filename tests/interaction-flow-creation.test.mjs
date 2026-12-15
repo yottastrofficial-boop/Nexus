@@ -37,7 +37,10 @@ test("the rendered add-flow action has an explicit accessible UI contract", asyn
   const { readFileSync } = await import("node:fs");
   const source = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
   assert.match(source, /classList\.add\("nexus-interaction-add-flow"\)/);
-  assert.match(source, /setAttribute\("aria-label","Adicionar comportamento"\)/);\n  assert.match(source, /btn\("Adicionar comportamento","add-flow"/);\n  assert.match(source, /Criar primeiro comportamento/);\n  assert.match(source, /classList\.add\("nexus-interaction-editor"\)/);
+  assert.match(source, /setAttribute\("aria-label","Adicionar comportamento"\)/);
+  assert.match(source, /btn\("Adicionar comportamento","add-flow"/);
+  assert.match(source, /Criar primeiro comportamento/);
+  assert.match(source, /classList\.add\("nexus-interaction-editor"\)/);
 });
 
 
