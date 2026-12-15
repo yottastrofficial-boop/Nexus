@@ -11,7 +11,7 @@ export function filterLayerEntries(entries = [], query = "") {
 
   if (!normalized) {
     for (const entry of rows) if (entry?.id != null) visibleIds.add(String(entry.id));
-    return { visibleIds, matchingCount: rows.length, totalCount: rows.length };
+    return { visibleIds, matchingIds: new Set(visibleIds), matchingCount: rows.length, totalCount: rows.length };
   }
 
   for (const entry of rows) {
@@ -28,5 +28,5 @@ export function filterLayerEntries(entries = [], query = "") {
     else ancestors.length = Math.min(ancestors.length, depth);
   }
 
-  return { visibleIds, matchingCount: matchingIds.size, totalCount: rows.length };
+  return { visibleIds, matchingIds, matchingCount: matchingIds.size, totalCount: rows.length };
 }
