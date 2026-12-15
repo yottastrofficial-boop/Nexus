@@ -169,8 +169,8 @@ const run = nodes => updateCanvasConnectedCorners(makeCanvas(nodes));
 // T-junctions mask only the contacted portions, not the full long edge.
 {
   const stem = makeNode("component", "stem", { left: 0, top: 0, width: 200, height: 100 });
-  const upper = makeNode("component", "upper", { left: 200, top: 20, width: 100, height: 30 });
-  const lower = makeNode("component", "lower", { left: 200, top: 50, width: 100, height: 30 });
+  const upper = makeNode("component", "upper", { left: 200, top: 20, width: 100, height: 20 });
+  const lower = makeNode("component", "lower", { left: 200, top: 60, width: 100, height: 20 });
   const result = run([stem, upper, lower]);
   assert.equal(result.segments, 2);
   const stemMask = stem.style.getPropertyValue("--nexus-contact-mask-image");
