@@ -11089,3 +11089,29 @@ html.nexus-design-system .nexus-sheet .nexus-canvas :is(.nexus-component,.nexus-
   white-space: nowrap;
   font-weight: 700;
 }
+
+
+/* Behavior editor phase 8: surface actionable keyboard shortcut collisions. */
+.nexus-interaction-shortcut-summary {
+  flex: 0 0 auto;
+  max-width: 190px;
+  overflow: hidden;
+  padding: 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--nexus-warning-color, #d49a43) 48%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--nexus-warning-color, #d49a43) 10%, transparent);
+  color: var(--nexus-warning-color, #d49a43);
+  font-size: 9px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.nexus-interaction-shortcut-conflict {
+  grid-column: 1 / -1;
+  color: var(--nexus-warning-color, #d49a43);
+  font-size: 10px;
+  line-height: 1.4;
+}
+@media (max-width: 480px) {
+  .nexus-interaction-shortcut-summary { max-width: 120px; }
+}
