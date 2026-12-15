@@ -1,3 +1,13 @@
+## 1.0.0.253 — continuidade das bordas do Canvas
+
+- Calcula intervalos exatos de contato entre superfícies, incluindo contatos parciais e junções em T.
+- Mascara somente os segmentos compartilhados, preservando o restante das bordas.
+- Trata separadamente o contato de membros com a moldura do grupo, mantendo o grupo como proprietário do quadro externo.
+- Mantém a camada visual no CSS base, sem depender da ativação opcional do Design System.
+- Evita ciclos de MutationObserver causados pelas próprias variáveis CSS das máscaras.
+- Adiciona regressões para contatos parciais horizontais/verticais, junções em T, contato com moldura, cantos isolados, lacunas e remoção de máscaras.
+- CI, testes de regressão e construção do pacote aprovados; homologação visual e funcional manual no Foundry VTT 14.360 permanece necessária.
+
 ## 1.0.0.252 — padronização visual e comportamentos
 
 - Introduz uma fundação visual compartilhada para menus de ficha, Biblioteca e Estúdio de Aparência, com tokens comuns de espaçamento, tipografia, superfícies, campos, abas e foco.
