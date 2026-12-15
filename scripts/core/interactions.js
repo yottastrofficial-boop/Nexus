@@ -491,7 +491,7 @@ export function renderInteractionEditor(container,component,components=[],librar
  const flowbar=el("div","nexus-interaction-flowbar");
  const flowCount=el("span","nexus-interaction-count",flows.length ? (flows.length+" "+(flows.length===1?"comportamento":"comportamentos")) : "Nenhum comportamento");
  const flowTools=el("div","nexus-interaction-flow-tools");
- const addFlowButton=btn("＋","add-flow","",{componentId:String(component.id??"")});
+ const addFlowButton=btn("+","add-flow","",{componentId:String(component.id??"")});
  addFlowButton.classList.add("nexus-interaction-add-flow");
  addFlowButton.title="Adicionar comportamento";
  addFlowButton.setAttribute("aria-label","Adicionar comportamento");
