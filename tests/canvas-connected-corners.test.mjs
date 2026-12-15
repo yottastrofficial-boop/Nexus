@@ -159,7 +159,7 @@ const run = nodes => updateCanvasConnectedCorners(makeCanvas(nodes));
     startA: 25, endA: 75, startB: 0, endB: 50
   }]);
 
-  const c = { left: 25, top: 200, right: 75, bottom: 300, width: 50, height: 100 };
+  const c = { left: 25, top: 100, right: 75, bottom: 200, width: 50, height: 100 };
   assert.deepEqual(getCanvasContactSegments(a, c), [{
     sideA: "bottom", sideB: "top",
     startA: 25, endA: 75, startB: 0, endB: 50
