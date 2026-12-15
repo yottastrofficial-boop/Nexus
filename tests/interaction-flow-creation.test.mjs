@@ -67,7 +67,7 @@ test("novas regras usam propriedade, comparação e valor editáveis", () => {
   assert.equal(flow.conditions[0].path, "resources.pv.value");
   assert.equal(flow.conditions[0].operator, "greaterThan");
   assert.equal(flow.conditions[0].value, "0");
-  assert.equal(flow.conditions[0].expression, "");
+  assert.equal(flow.conditions[0].expression, "@resources.pv.value > 0");
 });
 
 
