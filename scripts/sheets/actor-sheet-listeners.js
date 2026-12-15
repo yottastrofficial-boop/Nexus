@@ -657,9 +657,18 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
           };
         });
         const result = filterLayerEntries(entries, layerSearch.value);
+        const searching = Boolean(String(layerSearch.value ?? "").trim());
+        const collapsedAncestors = [];
         folders.forEach((folder, index) => {
-          const id = entries[index].id;
-          folder.hidden = !result.visibleIds.has(id);
+          const entry = entries[index];
+          const depth = Math.max(0, Number(entry.depth) || 0);
+          collapsedAncestors.length = depth;
+          const hiddenByCollapsedAncestor = collapsedAncestors.some(Boolean);
+          const id = entry.id;
+          folder.hidden = !result.visibleIds.has(id) || (!searching && hiddenByCollapsedAncestor);
+          if (entry.kind === "group" && id) {
+            collapsedAncestors[depth] = Boolean(sheet._collapsedLayerGroups?.has(id));
+          }
         });
         const empty = layerPanelRoot?.querySelector("[data-layer-empty]");
         if (empty) empty.hidden = result.matchingCount !== 0;
@@ -861,6 +870,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
           next.hidden=collapsed;
           next=next.nextElementSibling;
         }
+        if (layerSearch?.value) layerSearch.dispatchEvent(new Event("input", { bubbles: true }));
         return;
       }
       sheet._nexusInteractionActive = false;
