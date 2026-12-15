@@ -691,6 +691,7 @@ export function renderInteractionEditor(container,component,components=[],librar
    const summaryState=el("span","nexus-interaction-flow-state",integrity.state);
    summaryState.classList.toggle("is-disabled",!integrity.enabled);
    summaryState.classList.toggle("has-issues",integrity.enabled && integrity.state==="Revisar");
+   summaryState.classList.toggle("is-regular",integrity.state==="Regular");
    const integrityDetails=[];
    if(integrity.issueCount)integrityDetails.push(integrity.issueCount+" pendência(s) de configuração");
    if(integrity.shortcutConflictCount)integrityDetails.push(integrity.shortcutConflictCount+" conflito(s) de atalho");
