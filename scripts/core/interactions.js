@@ -471,6 +471,24 @@ export function findInteractionShortcutConflicts(components = [], sourceComponen
 /**
  * Reports objectively incomplete flow configuration without executing expressions.
  */
+/**
+ * Returns compact, non-executing counts for the behavior card overview.
+ */
+export function getInteractionFlowSummary(flow) {
+  const triggers = Array.isArray(flow?.triggers) ? flow.triggers : [];
+  const conditions = Array.isArray(flow?.conditions) ? flow.conditions : [];
+  const actions = Array.isArray(flow?.actions) ? flow.actions : [];
+  const configuredConditions = conditions.filter(condition =>
+    String(condition?.expression ?? "").trim() ||
+    String(condition?.path ?? "").trim() ||
+    String(condition?.value ?? "").trim()
+  );
+  return {
+    triggerCount: triggers.length,
+    conditionCount: configuredConditions.length,
+    actionCount: actions.length
+  };
+}
 export function getInteractionFlowIssues(flow) {
   const issues = [];
   const triggers = Array.isArray(flow?.triggers) ? flow.triggers : [];
@@ -622,8 +640,13 @@ export function renderInteractionEditor(container,component,components=[],librar
    const summaryMain=el("span","nexus-interaction-flow-summary-main");
    const summaryName=el("strong","nexus-interaction-flow-name",flow.name||"Novo comportamento");
    const summaryMeta=el("small","nexus-interaction-flow-meta");
-   const triggerSummary=flow.triggers.map(trigger=>eventLabels.get(trigger.event)??trigger.event).filter(Boolean).join(" · ");
-   summaryMeta.textContent=[triggerSummary,flow.actions.length ? (flow.actions.length+" ação(ões)") : "Sem ações"].filter(Boolean).join("  /  ");
+   const flowSummary=getInteractionFlowSummary(flow);
+   summaryMeta.textContent=[
+     flowSummary.triggerCount+" "+(flowSummary.triggerCount===1?"gatilho":"gatilhos"),
+     flowSummary.conditionCount+" "+(flowSummary.conditionCount===1?"condição":"condições"),
+     flowSummary.actionCount+" "+(flowSummary.actionCount===1?"ação":"ações")
+   ].join(" · ");
+   summaryMeta.setAttribute("aria-label",summaryMeta.textContent);
    summaryMain.append(summaryName,summaryMeta);
    const summaryState=el("span","nexus-interaction-flow-state",flow.enabled?"Ativo":"Desativado");
    summaryState.classList.toggle("is-disabled",!flow.enabled);
