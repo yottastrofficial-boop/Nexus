@@ -128,3 +128,20 @@ A segunda fatia adiciona um resumo acessível do contexto atual ao painel Propri
 - A resolução do contexto foi isolada em função pura e coberta por testes.
 
 Esta etapa melhora a orientação do usuário; edição em lote de propriedades continua fora do escopo e não é simulada pela interface.
+
+
+### Modernização incremental — Organização e hierarquia (fase 2)
+
+A próxima fatia de Propriedades/Organização começa pela navegação na hierarquia, sem alterar o modelo estrutural nem as transações de agrupamento:
+
+- Adiciona busca textual para localizar componentes e grupos pelo rótulo.
+- A busca ignora diferenças entre maiúsculas/minúsculas e espaços externos.
+- Ao encontrar um descendente, mantém visíveis todos os grupos ancestrais necessários para preservar o contexto hierárquico.
+- Exibe a quantidade de correspondências e um estado vazio quando nada corresponde.
+- Limpar a busca restaura todas as linhas.
+- A filtragem atua somente na apresentação das linhas existentes; não altera seleção, ordem, grupos, componentes, persistência, drag-and-drop ou histórico.
+- O campo de busca fica no painel flutuante de Organização e usa a raiz ApplicationV2 proprietária, evitando depender do DOM original da ficha.
+
+A busca não expande automaticamente grupos recolhidos nem altera seu estado de expansão. Essa escolha preserva a organização atual do usuário; a correspondência é mostrada na árvore filtrada, com ancestrais retidos no DOM.
+
+**Validação adicionada:** testes unitários do filtro hierárquico e contratos de integração/estilo do painel. A homologação no Foundry VTT 14.360 ainda precisa confirmar a interação com grupos recolhidos, drag-and-drop, re-render e foco do campo.
