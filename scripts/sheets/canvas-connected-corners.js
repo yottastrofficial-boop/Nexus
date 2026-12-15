@@ -328,7 +328,7 @@ export function observeCanvasConnectedCorners(canvas) {
     };
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null;
     const stripContactMaskStyles = value => String(value ?? "")
-      .replace(/(?:^|;)\\s*--nexus-contact-mask-[^;]*(?=;|$)/g, "")
+      .replace(/(?:^|;)\s*--nexus-contact-mask-[^;]*(?=;|$)/g, "")
       .replace(/;;+/g, ";")
       .trim();
     const mutationObserver = typeof MutationObserver === "function"
