@@ -55,6 +55,131 @@ const getRect = node => {
   };
 };
 
+
+/**
+ * Return the exact shared edge intervals between two rendered rectangles.
+ * Corner-only contact is intentionally excluded: it is handled by corner radii.
+ */
+export function getCanvasContactSegments(a, b, tolerance = DEFAULT_CONTACT_TOLERANCE) {
+  const safeTolerance = normalizeTolerance(tolerance);
+  const segments = [];
+  const overlapStartY = Math.max(a.top, b.top);
+  const overlapEndY = Math.min(a.bottom, b.bottom);
+  const overlapStartX = Math.max(a.left, b.left);
+  const overlapEndX = Math.min(a.right, b.right);
+
+  if (overlapEndY - overlapStartY > safeTolerance) {
+    if (Math.abs(a.right - b.left) <= safeTolerance) {
+      segments.push({
+        sideA: "right", sideB: "left",
+        startA: overlapStartY - a.top, endA: overlapEndY - a.top,
+        startB: overlapStartY - b.top, endB: overlapEndY - b.top
+      });
+    }
+    if (Math.abs(a.left - b.right) <= safeTolerance) {
+      segments.push({
+        sideA: "left", sideB: "right",
+        startA: overlapStartY - a.top, endA: overlapEndY - a.top,
+        startB: overlapStartY - b.top, endB: overlapEndY - b.top
+      });
+    }
+  }
+
+  if (overlapEndX - overlapStartX > safeTolerance) {
+    if (Math.abs(a.bottom - b.top) <= safeTolerance) {
+      segments.push({
+        sideA: "bottom", sideB: "top",
+        startA: overlapStartX - a.left, endA: overlapEndX - a.left,
+        startB: overlapStartX - b.left, endB: overlapEndX - b.left
+      });
+    }
+    if (Math.abs(a.top - b.bottom) <= safeTolerance) {
+      segments.push({
+        sideA: "top", sideB: "bottom",
+        startA: overlapStartX - a.left, endA: overlapEndX - a.left,
+        startB: overlapStartX - b.left, endB: overlapEndX - b.left
+      });
+    }
+  }
+
+  return segments;
+}
+
+const getSurfaceBackground = surface => {
+  const inlineGroupBackground = surface.node.style?.getPropertyValue?.("--nexus-group-bg");
+  if (inlineGroupBackground) return inlineGroupBackground;
+  const inlineBackground = surface.node.style?.backgroundColor;
+  if (inlineBackground && inlineBackground !== "transparent") return inlineBackground;
+  if (typeof getComputedStyle === "function") {
+    const background = getComputedStyle(surface.node).backgroundColor;
+    if (background && background !== "transparent" && background !== "rgba(0, 0, 0, 0)") return background;
+  }
+  return surface.ownerGroupId || surface.kind === "group"
+    ? "var(--nexus-group-bg, var(--nexus-card-color, #273443))"
+    : "var(--nexus-card-color, #273443)";
+};
+
+const clearContactMasks = node => {
+  for (const property of [
+    "--nexus-contact-mask-image",
+    "--nexus-contact-mask-size",
+    "--nexus-contact-mask-position",
+    "--nexus-contact-mask-border",
+    "--nexus-contact-mask-inset"
+  ]) node.style?.removeProperty?.(property);
+};
+
+const isSelectedSurface = surface => surface.node.classList?.contains("is-selected")
+  || surface.node.classList?.contains("is-selection-highlight")
+  || surface.node.classList?.contains("is-group-inspecting");
+
+const applyContactMasks = surface => {
+  const layers = [];
+  const sizes = [];
+  const positions = [];
+  const rect = surface.rect;
+
+  for (const [side, segments] of Object.entries(surface.contactSegments ?? {})) {
+    const vertical = side === "left" || side === "right";
+    const dimension = vertical ? rect.height : rect.width;
+    if (!(dimension > 0)) continue;
+    const computed = typeof getComputedStyle === "function" ? getComputedStyle(surface.node) : null;
+    const borderProperty = vertical
+      ? (side === "left" ? "borderLeftWidth" : "borderRightWidth")
+      : (side === "top" ? "borderTopWidth" : "borderBottomWidth");
+    const borderWidth = Math.max(1, readFinite(computed?.[borderProperty]) ?? 1);
+    const maskWidth = borderWidth + 1;
+    for (const segment of segments) {
+      const start = Math.max(0, Math.min(dimension, segment.start));
+      const end = Math.max(start, Math.min(dimension, segment.end));
+      if (end - start <= 0) continue;
+      const startPercent = (start / dimension) * 100;
+      const endPercent = (end / dimension) * 100;
+      const gradientDirection = vertical ? "to bottom" : "to right";
+      const color = segment.color || "var(--nexus-card-color, #273443)";
+      const gradient = "linear-gradient(" + gradientDirection + ", transparent 0%, transparent "
+        + startPercent + "%, " + color + " " + startPercent + "%, " + color + " "
+        + endPercent + "%, transparent " + endPercent + "%, transparent 100%)";
+      layers.push(gradient);
+      sizes.push(vertical ? maskWidth + "px 100%" : "100% " + maskWidth + "px");
+      positions.push(side === "right" ? "right 0 top 0"
+        : side === "bottom" ? "left 0 bottom 0"
+        : side === "left" ? "left 0 top 0"
+        : "left 0 top 0");
+      surface.maskBorderWidth = Math.max(surface.maskBorderWidth ?? 0, borderWidth);
+    }
+  }
+
+  if (!layers.length) return;
+  const style = surface.node.style;
+  style.setProperty("--nexus-contact-mask-image", layers.join(", "));
+  style.setProperty("--nexus-contact-mask-size", sizes.join(", "));
+  style.setProperty("--nexus-contact-mask-position", positions.join(", "));
+  const width = surface.maskBorderWidth ?? 1;
+  style.setProperty("--nexus-contact-mask-border", (width + 1) + "px");
+  style.setProperty("--nexus-contact-mask-inset", "-" + width + "px");
+};
+
 const getCorners = rect => [
   { name: "tl", x: rect.left, y: rect.top },
   { name: "tr", x: rect.right, y: rect.top },
@@ -96,6 +221,8 @@ export function updateCanvasConnectedCorners(canvas, tolerance = DEFAULT_CONTACT
 
   for (const surface of surfaces) {
     surface.node.classList.remove(...cornerNames.map(name => `${surface.prefix}-corner-square-${name}`));
+    clearContactMasks(surface.node);
+    surface.contactSegments = { top: [], right: [], bottom: [], left: [] };
     surface.rect = getRect(surface.node);
   }
   const visible = surfaces.filter(surface => isVisibleSurface(surface.node, surface.rect));
@@ -132,6 +259,7 @@ export function updateCanvasConnectedCorners(canvas, tolerance = DEFAULT_CONTACT
   };
 
   let contacts = 0;
+  let segments = 0;
   for (const [i, j] of iterateCanvasContactPairs(visible.map(item => item.rect), safeTolerance)) {
     const a = visible[i], b = visible[j];
 
@@ -140,22 +268,54 @@ export function updateCanvasConnectedCorners(canvas, tolerance = DEFAULT_CONTACT
     if (a.kind === "group" && b.kind === "group"
       && (isAncestorGroup(a.id, b.id) || isAncestorGroup(b.id, a.id))) continue;
 
+    const aOwnsB = a.kind === "group" && b.kind === "component" && componentBelongsToGroup(b, a.id);
+    const bOwnsA = b.kind === "group" && a.kind === "component" && componentBelongsToGroup(a, b.id);
+    const selectedPair = isSelectedSurface(a) || isSelectedSurface(b);
     let touching = false;
+
     if (a.kind === "component" && b.kind === "group" && componentBelongsToGroup(a, b.id)) {
-      // The containing group owns its frame. Only the member's corners are
-      // squared where its own edge actually meets that frame.
+      // The group owns the outer frame; only the member edge is masked.
       touching = markCorners(a, b);
+      if (!selectedPair) {
+        for (const segment of getCanvasContactSegments(a.rect, b.rect, safeTolerance)) {
+          a.contactSegments[segment.sideA].push({
+            start: segment.startA, end: segment.endA, color: getSurfaceBackground(b)
+          });
+          segments++;
+        }
+      }
     } else if (b.kind === "component" && a.kind === "group" && componentBelongsToGroup(b, a.id)) {
       touching = markCorners(b, a);
+      if (!selectedPair) {
+        for (const segment of getCanvasContactSegments(b.rect, a.rect, safeTolerance)) {
+          b.contactSegments[segment.sideA].push({
+            start: segment.startA, end: segment.endA, color: getSurfaceBackground(a)
+          });
+          segments++;
+        }
+      }
     } else {
       const aTouches = markCorners(a, b);
       const bTouches = markCorners(b, a);
       touching = aTouches || bTouches;
+      if (!selectedPair) {
+        const sharedSegments = getCanvasContactSegments(a.rect, b.rect, safeTolerance);
+        for (const segment of sharedSegments) {
+          a.contactSegments[segment.sideA].push({
+            start: segment.startA, end: segment.endA, color: getSurfaceBackground(b)
+          });
+          b.contactSegments[segment.sideB].push({
+            start: segment.startB, end: segment.endB, color: getSurfaceBackground(a)
+          });
+        }
+        segments += sharedSegments.length;
+      }
     }
-    if (touching) contacts++;
+    if (touching || aOwnsB || bOwnsA) contacts++;
   }
 
-  return { surfaces: visible.length, contacts };
+  for (const surface of visible) applyContactMasks(surface);
+  return { surfaces: visible.length, contacts, segments };
 }
 
 export function observeCanvasConnectedCorners(canvas) {
