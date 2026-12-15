@@ -199,6 +199,7 @@ export function copyActorAliasCustomData(customData, previousKey, nextKey) {
       if (!child || typeof child !== "object" || Array.isArray(child)) return { status: "conflict", changed: false };
       target = child;
     } else {
+      if (part in target) return { status: "conflict", changed: false };
       target[part] = {};
       target = target[part];
     }
