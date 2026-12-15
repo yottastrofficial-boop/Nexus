@@ -210,3 +210,18 @@ A sexta fatia torna a ordem de execução mais explícita no editor, sem alterar
 - Não foram introduzidos drag-and-drop, novos campos persistidos, IDs ou mudanças no contrato de execução.
 
 **Validação no Foundry VTT 14.360:** testar fluxos com uma e várias ações, reordenar repetidamente, desativar ações intermediárias, alterar o tipo de ação, editar seus parâmetros e confirmar que a ordem persistida corresponde à sequência visual.
+
+
+### Modernização incremental — resumo estrutural dos comportamentos (fase 7)
+
+A sétima fatia melhora a leitura rápida de listas extensas de comportamentos sem exigir a expansão de cada cartão:
+
+- O resumo de cada cartão informa a quantidade de gatilhos, condições preenchidas e ações.
+- Condições completamente vazias não entram na contagem; condições parcialmente preenchidas continuam visíveis na contagem e são tratadas pelo diagnóstico de pendências já existente.
+- A contagem inclui ações desativadas, pois elas continuam fazendo parte da estrutura configurada do fluxo.
+- O estado ativo/desativado e o aviso de configuração incompleta permanecem no indicador já existente.
+- A função de resumo é pura, tolera coleções ausentes e não executa expressões nem altera o fluxo.
+- A apresentação continua compacta e acessível, com rótulo acessível equivalente ao resumo visual.
+- Nenhum dado persistido, ID, ordem, gatilho, condição, ação ou contrato do motor é alterado.
+
+**Validação automatizada:** testes cobrem contagens, exclusão de condições vazias, inclusão de ações desativadas e tolerância a estruturas ausentes. **Validação no Foundry VTT 14.360:** conferir cartões com muitos gatilhos, condições e ações, nomes longos, fluxos incompletos/desativados e leitura por tecnologia assistiva.
