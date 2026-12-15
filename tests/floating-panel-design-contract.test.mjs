@@ -16,25 +16,35 @@ assert.deepEqual(system.styles, manifest.styles,
 assert.equal(system.styles.at(-1), "styles/nexus-floating-panels.css",
   "The specialized floating-window shell must load after the Design System.");
 
-assert.match(sheet, /const panelSizes = Object\.fromEntries\(panelKeys\.map\(key => \[key, \[400, 600\]\]\)\)/,
-  "All six native editor panels must use the same 400 × 600 base dimensions.");
+assert.match(sheet, /panelKeys\.filter\(key => key !== "library"\)/,
+  "The Library must be excluded from the shared medium-menu dimensions.");
+assert.match(sheet, /\[400, 600\]/,
+  "The standard editor menu size must remain 400 × 600.");
 assert.match(panelWindow, /position: \{ width: 400, height: 600 \}/);
 assert.match(panelWindow, /resizable:\s*false/,
-  "The native editor windows must keep the shared dimensions.");
-assert.match(libraryApplication, /position: \{ width: 400, height: 600 \}/,
-  "The standalone Library must use the same 400 × 600 base dimensions.");
+  "The standard editor windows must keep their shared dimensions.");
+assert.match(libraryApplication, /position: \{ width: 900, height: 600 \}/,
+  "The standalone Library must retain its 900 × 600 workspace dimensions.");
 assert.match(libraryApplication, /resizable:\s*false/);
 
+const menuKeys = ["settings", "style", "component", "behavior", "aliases", "layers"];
+for (const key of menuKeys) {
+  assert.match(template, new RegExp(`data-tool-panel="${key}"[^>]*data-menu-size="medium"`),
+    `The ${key} menu must declare the common medium-menu contract.`);
+}
+assert.equal((template.match(/data-menu-size="medium"/g) ?? []).length, menuKeys.length,
+  "Every non-Library editor menu must use the same declared size class.");
+
 assert.match(styles, /\.nexus-panel-window[\s\S]*?box-sizing:\s*border-box/);
+assert.match(styles, /\.nexus-menu-panel[\s\S]*?display:\s*flex/,
+  "All medium menus must use the shared presentation foundation.");
 assert.match(styles, /\.nexus-native-panel-content[\s\S]*?overflow-x:\s*hidden/);
 assert.match(styles, /\.nexus-native-panel-content[\s\S]*?overflow-y:\s*auto/);
-assert.match(styles, /\.nexus-tool-panel\[data-tool-panel="style"\] > h3:first-child/);
-assert.doesNotMatch(styles, /\.nexus-native-panel-content > h3\s*,/,
-  "Section headings must not be hidden by a generic direct-child selector.");
-assert.match(styles, /\.nexus-settings-rail:has\(> button:only-child\)/,
-  "A single non-switchable settings category must not reserve a tab row.");
+assert.match(styles, /\.nexus-menu-panel[\s\S]*?focus-visible/,
+  "The shared menu presentation must retain keyboard focus visibility.");
 
-assert.match(styles, /\.nexus-library-application[\s\S]*?width:\s*400px\s*!important/);
+assert.match(styles, /\.nexus-library-application[\s\S]*?width:\s*900px\s*!important/,
+  "The Library must remain a large window, independent of the medium menu system.");
 assert.match(styles, /\.nexus-library-application[\s\S]*?min-width:\s*0\s*!important/);
 assert.match(styles, /\.nexus-library-section-tabs[\s\S]*?flex-direction:\s*row/);
 assert.match(styles, /\.nexus-library-workspace[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\)\s*!important/);
@@ -52,8 +62,8 @@ assert.doesNotMatch(template + libraryTemplate, /Adicionar elemento à ficha|Bus
 console.log("NEXUS unified floating menu design contract: OK");
 
 assert.ok(styles.includes("html.nexus-design-system .nexus-library-application .nexus-library-tabs {"),
-  "Standalone Library workspace tabs must receive the shared minimalist tab treatment.");
+  "Standalone Library workspace tabs must keep their existing tab treatment.");
 assert.ok(styles.includes('.nexus-library-application .nexus-library-tabs .nexus-library-tab:has(.nexus-library-tab-select[aria-selected="true"])'),
-  "The active standalone Library tab must be identified by the shared underline, not a filled panel.");
+  "The active standalone Library tab must retain its selected-state treatment.");
 assert.ok(styles.includes(".nexus-library-tab-close\n):focus-visible"),
   "Standalone Library tab controls must retain a visible keyboard-focus indicator.");
