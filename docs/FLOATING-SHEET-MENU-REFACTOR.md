@@ -142,6 +142,6 @@ A próxima fatia de Propriedades/Organização começa pela navegação na hiera
 - A filtragem atua somente na apresentação das linhas existentes; não altera seleção, ordem, grupos, componentes, persistência, drag-and-drop ou histórico.
 - O campo de busca fica no painel flutuante de Organização e usa a raiz ApplicationV2 proprietária, evitando depender do DOM original da ficha.
 
-A busca não expande automaticamente grupos recolhidos nem altera seu estado de expansão. Essa escolha preserva a organização atual do usuário; a correspondência é mostrada na árvore filtrada, com ancestrais retidos no DOM.
+A busca expande visualmente, de forma temporária, apenas os ancestrais necessários para revelar correspondências descendentes. O estado persistido de expansão não é alterado: ao limpar a busca, grupos recolhidos voltam a ficar recolhidos, e o indicador visual de expansão acompanha esse estado.
 
 **Validação adicionada:** testes unitários do filtro hierárquico e contratos de integração/estilo do painel. A homologação no Foundry VTT 14.360 ainda precisa confirmar a interação com grupos recolhidos, drag-and-drop, re-render e foco do campo.
