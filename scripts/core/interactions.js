@@ -476,7 +476,7 @@ export function renderInteractionEditor(container,component,components=[],librar
  const previousExpanded=new Set(sameComponent?String(container.dataset.expandedInteractionIds??"").split(",").filter(Boolean):[]);
  const previousActive=sameComponent?(container.dataset.activeInteractionId??""):"";
  const activeId=flows.some(flow=>flow.id===previousActive)?previousActive:(flows[0]?.id??"");
- if(!sameComponent || container.dataset.hasExpandedInteractionState!=="true")if(activeId)previousExpanded.add(activeId);
+ if((!sameComponent || container.dataset.hasExpandedInteractionState!=="true") && activeId)previousExpanded.add(activeId);
  container.dataset.componentId=componentId;
  container.dataset.hasExpandedInteractionState="true";
  container.dataset.activeInteractionId=activeId;
@@ -583,7 +583,8 @@ export function renderInteractionEditor(container,component,components=[],librar
      capture.setAttribute("aria-label",captureLabel);
      const keyField=el("div","nexus-interaction-trigger-key");keyField.append(capture);keyField.hidden=capture.hidden;
      const tools=el("div","nexus-interaction-trigger-tools");
-     tools.append(iconBtn("Remover","fa-trash","remove-trigger",flow.id,{triggerIndex:index}));
+     const clearKey=iconBtn("Limpar atalho","fa-xmark","clear-key",flow.id,{triggerIndex:index});clearKey.hidden=!trigger.key;
+     tools.append(clearKey,iconBtn("Remover","fa-trash","remove-trigger",flow.id,{triggerIndex:index}));
      row.append(eventField,durationField,keyField,tools);
      const conflicts=findInteractionShortcutConflicts(components,component.id,flow.id,trigger.id,trigger);
      if(conflicts.length)row.append(el("small","nexus-interaction-shortcut-conflict","Atalho em conflito: "+conflicts.map(item=>item.componentLabel).join(", ")));
