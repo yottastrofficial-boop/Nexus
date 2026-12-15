@@ -22,6 +22,16 @@ assert.equal(resolveInspectorContext({ selectedGroup: { id: "group-a", name: "Gr
 assert.equal(resolveInspectorContext().kind, "empty",
   "the inspector must expose a clear empty context when nothing is selected");
 
+assert.ok(template.includes('data-alias-list-search="custom"') && template.includes('data-alias-list-search="native"'),
+  "the data editor must expose independent search fields for custom and native properties");
+assert.ok(aliasListeners.includes('bindAliasListSearch("custom", "[data-alias-select]")') &&
+  aliasListeners.includes('bindAliasListSearch("native", "[data-native-property-select]")'),
+  "both property lists must use the shared search interaction");
+assert.ok(aliasListeners.includes('option.hidden = !matches') && aliasListeners.includes('event.key === "Escape"'),
+  "search must filter options in place and allow clearing with Escape");
+assert.ok(aliasSearch.includes("toLocaleLowerCase") && aliasSearch.includes("matchesAliasSearch"),
+  "data property matching must be case-insensitive and isolated from persistence");
+
 
 
 
@@ -46,6 +56,8 @@ assert.equal(state.inspectorTargetId, null, "multi-selection must not silently t
 
 const sheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
 const listeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
+const aliasListeners = readFileSync(new URL("../scripts/sheets/actor-alias-listeners.js", import.meta.url), "utf8");
+const aliasSearch = readFileSync(new URL("../scripts/sheets/alias-search.js", import.meta.url), "utf8");
 const template = readFileSync(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
 const canvasInteractions = readFileSync(new URL("../scripts/sheets/canvas-interactions.js", import.meta.url), "utf8");
 const groupRenderer = readFileSync(new URL("../scripts/sheets/canvas-group-rendering.js", import.meta.url), "utf8");
