@@ -118,3 +118,16 @@ test("remaining direct sheet writes use the shared Actor queue", () => {
   assert.match(listeners.slice(actorNameStart, actorNameEnd), /serializeActorPropertyWrite\(sheet\.actor/,
     "component editor name writes must join the Actor queue");
 });
+
+
+test("layout switching shares the serialized layout write path", () => {
+  const sheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
+  const start = sheet.indexOf("  async _switchLayout(id) {");
+  const end = sheet.indexOf("  async _updateLayoutName(name)", start);
+  assert.ok(start >= 0 && end > start, "layout switch must remain an identifiable method");
+  const method = sheet.slice(start, end);
+  assert.match(method, /await this\._writeLayouts\(layouts, id, \{ render: false \}\)/,
+    "active layout changes must share the layout queue and snapshot merge");
+  assert.doesNotMatch(method, /actor\.setFlag\(["']nexus["'],\s*["']activeLayout["']/,
+    "layout switching must not bypass the serialized layout writer");
+});
