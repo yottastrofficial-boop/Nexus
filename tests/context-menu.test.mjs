@@ -20,3 +20,10 @@ test("menu contextual usa o documento e a janela de origem do evento", () => {
   assert.match(contextMenuSource, /documentRef = event\?\.target\?\.ownerDocument \?\? globalThis\.document/);
   assert.match(contextMenuSource, /windowRef = documentRef\?\.defaultView \?\? globalThis\.window/);
 });
+
+
+test("menu contextual renderiza separadores sem transformá-los em itens focáveis", () => {
+  assert.match(contextMenuSource, /item\?\.separator[\s\S]*?setAttribute\("role", "separator"\)/,
+    "menu separators must be represented as accessible separator elements");
+  assert.match(contextMenuSource, /className = "nexus-universal-context-separator"/);
+});
