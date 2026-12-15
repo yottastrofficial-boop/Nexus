@@ -82,3 +82,4 @@ assert.match(designStudioTemplate, /nexus-design-studio-shell nexus-design-studi
   "The Design Studio must opt into the shared menu design system.");
 assert.match(libraryTemplate, /nexus-library-standalone nexus-ui-surface/,
   "The standalone Library must expose the shared surface hook.");
+\nassert.ok(designSystem.includes(".nexus-behavior-editor .nexus-interaction-flowbar"),\n  "The behavior builder must use the shared visual design tokens.");\nassert.ok(designSystem.includes(".nexus-behavior-editor .nexus-interaction-flow-content"),\n  "Flow cards must use the shared spacing and surface system.");\n
