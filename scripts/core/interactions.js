@@ -553,6 +553,23 @@ export function getInteractionFlowIssues(flow) {
   }
   return [...new Set(issues)];
 }
+/**
+ * Consolidates existing static diagnostics into one behavior-card integrity state.
+ * Disabled flows retain their diagnostics, but their visible state remains disabled.
+ */
+export function getInteractionFlowIntegrity(components = [], componentId, flow) {
+  const issues = getInteractionFlowIssues(flow);
+  const shortcutConflicts = getInteractionFlowShortcutConflicts(components, componentId, flow);
+  const enabled = Boolean(flow?.enabled);
+  return {
+    state: !enabled ? "Desativado" : (issues.length || shortcutConflicts.length ? "Revisar" : "Regular"),
+    enabled,
+    issues,
+    shortcutConflicts,
+    issueCount: issues.length,
+    shortcutConflictCount: shortcutConflicts.length
+  };
+}
 export function renderInteractionEditor(container,component,components=[],library=[],actor=null){
  if(!container)return;
  container.classList.add("nexus-interaction-editor");
@@ -668,28 +685,22 @@ export function renderInteractionEditor(container,component,components=[],librar
    ].join(" · ");
    summaryMeta.setAttribute("aria-label",summaryMeta.textContent);
    summaryMain.append(summaryName,summaryMeta);
-   const shortcutConflicts=shortcutConflictsByFlow.get(flow.id)??[];
-   const shortcutBadge=shortcutConflicts.length?el("span","nexus-interaction-shortcut-summary",
-     shortcutConflicts.length+" "+(shortcutConflicts.length===1?"conflito de atalho":"conflitos de atalho")):null;
-   if(shortcutBadge){
-     const destinations=[...new Set(shortcutConflicts.flatMap(entry=>entry.conflicts.map(item=>item.componentLabel+" — "+item.flowName)))];
-     shortcutBadge.title="Conflito com: "+destinations.join("; ");
-     shortcutBadge.setAttribute("aria-label",shortcutBadge.textContent+". "+destinations.join("; "));
-     shortcutBadge.setAttribute("role","status");
-   }
-   const summaryState=el("span","nexus-interaction-flow-state",flow.enabled?"Ativo":"Desativado");
-   summaryState.classList.toggle("is-disabled",!flow.enabled);
-   summary.append(summaryMain);
-   if(shortcutBadge)summary.append(shortcutBadge);
-   summary.append(summaryState);
+   const integrity=getInteractionFlowIntegrity(components,componentId,flow);
+   const flowIssues=integrity.issues;
+   const shortcutConflicts=integrity.shortcutConflicts;
+   const summaryState=el("span","nexus-interaction-flow-state",integrity.state);
+   summaryState.classList.toggle("is-disabled",!integrity.enabled);
+   summaryState.classList.toggle("has-issues",integrity.enabled && integrity.state==="Revisar");
+   const integrityDetails=[];
+   if(integrity.issueCount)integrityDetails.push(integrity.issueCount+" pendência(s) de configuração");
+   if(integrity.shortcutConflictCount)integrityDetails.push(integrity.shortcutConflictCount+" conflito(s) de atalho");
+   const integrityLabel=integrity.enabled
+     ? integrity.state+(integrityDetails.length?": "+integrityDetails.join("; "):" — sem pendências")
+     : "Desativado"+(integrityDetails.length+"; "+integrityDetails.join("; "));
+   summaryState.title=integrityLabel;
+   summaryState.setAttribute("aria-label",integrityLabel);
+   summary.append(summaryMain,summaryState);
    panel.append(summary);
-   const flowIssues=getInteractionFlowIssues(flow);
-   const statusBadge=summary.querySelector(".nexus-interaction-flow-state");
-   if(statusBadge){
-     statusBadge.classList.toggle("has-issues",flowIssues.length>0);
-     if(flowIssues.length)statusBadge.textContent=flow.enabled?"Revisar":"Desativado · revisar";
-     statusBadge.setAttribute("aria-label",flowIssues.length?flowIssues.length+" pendência(s) de configuração":(flow.enabled?"Ativo":"Desativado"));
-   }
    if(flowIssues.length){
      const issueBox=el("div","nexus-interaction-flow-issues");
      issueBox.setAttribute("role","status");
