@@ -422,7 +422,7 @@ const btn=(label,command,flowId,extra={})=>{const b=el("button","nexus-interacti
 const iconBtn=(label,icon,command,flowId,extra={})=>{const b=btn("",command,flowId,extra);b.classList.add("is-icon");b.title=label;const glyph=el("i","fa-solid "+icon);glyph.setAttribute("aria-hidden","true");b.append(glyph);return b;};
 const control=(type,value,options=[],aria="")=>{const input=el(type);if(type==="select")for(const [v,l] of options){const o=el("option","",l);o.value=v;input.append(o);}if(type==="checkbox")input.checked=!!value;else input.value=String(value??"");if(aria)input.setAttribute("aria-label",aria);return input;};
 const field=(label,input,scope,id,key,extra={})=>{const wrap=el("label","nexus-interaction-field");if(label)wrap.append(el("span","",label));bind(input,scope,id,key,extra);wrap.append(input);return wrap;};
-const events=[["click","Clique esquerdo"],["doubleClick","Duplo clique"],["rightClick","Clique direito"],["middleClick","Clique do meio"],["pointerDown","Pressionar botão"],["pointerUp","Soltar botão"],["hold","Segurar"],["hover","Passar o cursor"],["change","Alterar valor"],["submit","Enviar formulário"],["focus","Receber foco"],["blur","Perder foco"],["keyDown","Atalho personalizado"],["keyUp","Atalho personalizado (ao soltar)"],["interact","Interação encadeada"]];
+const events=[["click","Clique com botão esquerdo"],["doubleClick","Duplo clique"],["rightClick","Clique com botão direito"],["middleClick","Clique do meio"],["pointerDown","Pressionar botão"],["pointerUp","Soltar botão"],["hold","Segurar"],["hover","Passar o cursor"],["change","Alterar valor"],["submit","Enviar formulário"],["focus","Receber foco"],["blur","Perder foco"],["keyDown","Atalho personalizado"],["keyUp","Atalho personalizado (ao soltar)"],["interact","Interação encadeada"]];
 const actions=[["roll","Rolagem"],["calculate","Calcular"],["update","Atualizar propriedade"],["open","Abrir"],["toggle","Alternar componente"],["interact","Interagir com componente"],["execute","Executar operação"]];
 const operators=[["equals","Igual a"],["notEquals","Diferente de"],["greaterThan","Maior que"],["greaterOrEqual","Maior ou igual"],["lessThan","Menor que"],["lessOrEqual","Menor ou igual"],["contains","Contém"],["isEmpty","Está vazio"],["isNotEmpty","Não está vazio"]];
 const buildActionConfig=(parent,flow,action,index,components)=>{
@@ -489,7 +489,7 @@ export function renderInteractionEditor(container,component,components=[],librar
  container.append(propertyList);
 
  const flowbar=el("div","nexus-interaction-flowbar");
- const flowCount=el("span","nexus-interaction-count",flows.length ? (flows.length+" comportamento(s)") : "Nenhum comportamento");
+ const flowCount=el("span","nexus-interaction-count",flows.length ? (flows.length+" "+(flows.length===1?"comportamento":"comportamentos")) : "Nenhum comportamento");
  const flowTools=el("div","nexus-interaction-flow-tools");
  const addFlowButton=btn("＋","add-flow","",{componentId:String(component.id??"")});
  addFlowButton.classList.add("nexus-interaction-add-flow");
