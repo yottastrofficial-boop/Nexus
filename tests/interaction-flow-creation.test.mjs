@@ -69,3 +69,13 @@ test("novas regras usam propriedade, comparação e valor editáveis", () => {
   assert.equal(flow.conditions[0].value, "0");
   assert.equal(flow.conditions[0].expression, "");
 });
+
+
+test("o estado recolhido de um cartão não é reaberto em toda atualização", async () => {
+  const { readFileSync } = await import("node:fs");
+  const source = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
+  const renderer = source.slice(source.indexOf("export function renderInteractionEditor"), source.indexOf("export function renderInteractionMediaPreview"));
+  assert.match(renderer, /sameComponent=container\\.dataset\\.componentId===componentId/);
+  assert.match(renderer, /previousExpanded\\.has\\(flow\\.id\\)/);
+  assert.doesNotMatch(renderer, /if\\(activeId\\)previousExpanded\\.add\\(activeId\\)/);
+});
