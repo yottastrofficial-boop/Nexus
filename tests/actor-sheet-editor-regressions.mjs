@@ -22,19 +22,7 @@ assert.equal(resolveInspectorContext({ selectedGroup: { id: "group-a", name: "Gr
 assert.equal(resolveInspectorContext().kind, "empty",
   "the inspector must expose a clear empty context when nothing is selected");
 
-const layerFilterSource = readFileSync(new URL("../scripts/sheets/layer-filter.js", import.meta.url), "utf8");
-assert.match(template, /data-layer-search[\\s\\S]*?data-layer-search-status[\\s\\S]*?data-layer-empty/,
-  "the organization panel must expose hierarchy search, result status and an empty state");
-assert.match(listeners, /filterLayerEntries\\(entries, layerSearch\\.value\\)/,
-  "the hierarchy search must use the tested ancestor-aware filter model");
-assert.match(listeners, /folder\\.hidden = !result\\.visibleIds\\.has\\(id\\)/,
-  "filtering must hide irrelevant rows without rebuilding or mutating the hierarchy");
-assert.match(layerFilterSource, /for \\(const ancestorId of ancestors\\)/,
-  "a matching descendant must keep all ancestor groups visible");
-assert.match(listeners, /hiddenByCollapsedAncestor[\\s\\S]*?sheet\\._collapsedLayerGroups\\?\\.has\\(id\\)/,
-  "clearing a hierarchy search must restore the user's collapsed-group state");
-assert.ok(listeners.includes("if (layerSearch?.value) layerSearch.dispatchEvent"),
-  "changing group expansion during a search must reapply the active filter");
+
 
 
 const components = [{ id: "component-a" }, { id: "component-b" }];
@@ -69,6 +57,20 @@ const workspaceCoordinator = readFileSync(new URL("../scripts/core/workspace-win
 const nexus = readFileSync(new URL("../scripts/nexus-v1.0.0.js", import.meta.url), "utf8");
 const panelWindow = readFileSync(new URL("../scripts/sheets/panel-window.js", import.meta.url), "utf8");
 const contextMenu = readFileSync(new URL("../scripts/core/context-menu.js", import.meta.url), "utf8");
+
+const layerFilterSource = readFileSync(new URL("../scripts/sheets/layer-filter.js", import.meta.url), "utf8");
+assert.ok(template.includes("data-layer-search") && template.includes("data-layer-search-status") && template.includes("data-layer-empty"),
+  "the organization panel must expose hierarchy search, result status and an empty state");
+assert.ok(listeners.includes("filterLayerEntries(entries, layerSearch.value)"),
+  "the hierarchy search must use the tested ancestor-aware filter model");
+assert.ok(listeners.includes("folder.hidden = !result.visibleIds.has(id)"),
+  "filtering must hide irrelevant rows without rebuilding or mutating the hierarchy");
+assert.ok(layerFilterSource.includes("for (const ancestorId of ancestors)"),
+  "a matching descendant must keep all ancestor groups visible");
+assert.ok(listeners.includes("hiddenByCollapsedAncestor") && listeners.includes("sheet._collapsedLayerGroups?.has(id)"),
+  "clearing a hierarchy search must restore the user's collapsed-group state");
+assert.ok(listeners.includes("if (layerSearch?.value) layerSearch.dispatchEvent"),
+  "changing group expansion during a search must reapply the active filter");
 
 assert.match(sheet, /groupCanvasNodes\(groups, components, layout, nodeRefs, groupDefinition\)/,
   "group creation must use the atomic structural transaction and preserve mixed sibling order");
