@@ -444,6 +444,9 @@ const collectInteractionPropertyPaths=actor=>{
  */
 export function findInteractionShortcutConflicts(components = [], sourceComponentId, sourceFlowId, sourceTriggerId, sourceTrigger) {
   if (!sourceTrigger || !["keyDown", "keyUp"].includes(sourceTrigger.event) || !String(sourceTrigger.key ?? "").trim()) return [];
+  const sourceComponent = (Array.isArray(components) ? components : []).find(item => String(item?.id) === String(sourceComponentId));
+  const sourceFlow = getComponentInteractions(sourceComponent).find(flow => flow.id === sourceFlowId);
+  if (sourceFlow && (!sourceFlow.enabled || !sourceFlow.actions.some(action => action.enabled))) return [];
   const key = String(sourceTrigger.key).toLocaleLowerCase();
   const modifiers = normalizeModifiers(sourceTrigger.modifiers).join("+");
   const candidates = Array.isArray(components) ? components : [];
@@ -452,6 +455,7 @@ export function findInteractionShortcutConflicts(components = [], sourceComponen
   for (const candidate of candidates) {
     if (!candidate?.id) continue;
     for (const flow of getComponentInteractions(candidate)) {
+      if (!flow.enabled || !flow.actions.some(action => action.enabled)) continue;
       for (const trigger of flow.triggers) {
         if (String(candidate.id) === String(sourceComponentId) &&
             flow.id === sourceFlowId && trigger.id === sourceTriggerId) continue;
@@ -467,6 +471,18 @@ export function findInteractionShortcutConflicts(components = [], sourceComponen
     }
   }
   return conflicts;
+}
+/**
+ * Collects shortcut collisions for every keyboard trigger in one behavior.
+ * Each entry represents one local trigger and its conflicting destinations.
+ */
+export function getInteractionFlowShortcutConflicts(components = [], componentId, flow) {
+  if (!flow?.enabled || !Array.isArray(flow.actions) || !flow.actions.some(action => action.enabled)) return [];
+  const triggers = Array.isArray(flow.triggers) ? flow.triggers : [];
+  return triggers.flatMap(trigger => {
+    const conflicts = findInteractionShortcutConflicts(components, componentId, flow.id, trigger.id, trigger);
+    return conflicts.length ? [{ triggerId: trigger.id, event: trigger.event, key: trigger.key, modifiers: normalizeModifiers(trigger.modifiers), conflicts }] : [];
+  });
 }
 /**
  * Reports objectively incomplete flow configuration without executing expressions.
@@ -546,6 +562,7 @@ export function renderInteractionEditor(container,component,components=[],librar
  const previousExpanded=new Set(sameComponent?String(container.dataset.expandedInteractionIds??"").split(",").filter(Boolean):[]);
  const previousActive=sameComponent?(container.dataset.activeInteractionId??""):"";
  const activeId=flows.some(flow=>flow.id===previousActive)?previousActive:(flows[0]?.id??"");
+ const shortcutConflictsByFlow=new Map(flows.map(flow=>[flow.id,getInteractionFlowShortcutConflicts(components,componentId,flow)]));
  if((!sameComponent || container.dataset.hasExpandedInteractionState!=="true") && activeId)previousExpanded.add(activeId);
  container.dataset.componentId=componentId;
  container.dataset.hasExpandedInteractionState="true";
@@ -594,8 +611,11 @@ export function renderInteractionEditor(container,component,components=[],librar
      let matches=0;
      for(const card of panels.querySelectorAll("[data-interaction-flow-panel]")){
        const flow=flows.find(item=>item.id===card.dataset.interactionFlowPanel);
+       const shortcutConflicts=shortcutConflictsByFlow.get(flow?.id)??[];
+       const conflictTerms=shortcutConflicts.flatMap(entry=>entry.conflicts.flatMap(item=>[item.componentLabel,item.flowName]));
        const searchable=[flow?.name,...(flow?.triggers??[]).map(item=>eventLabels.get(item.event)??item.event),
-         ...(flow?.actions??[]).flatMap(item=>[item.name,actionLabels.get(item.type)??item.type])]
+         ...(flow?.actions??[]).flatMap(item=>[item.name,actionLabels.get(item.type)??item.type]),
+         shortcutConflicts.length?"atalho conflito conflitos":"",...conflictTerms]
          .filter(Boolean).join(" ").toLocaleLowerCase("pt-BR");
        const match=!query||searchable.includes(query);
        card.hidden=!match;
@@ -648,9 +668,20 @@ export function renderInteractionEditor(container,component,components=[],librar
    ].join(" · ");
    summaryMeta.setAttribute("aria-label",summaryMeta.textContent);
    summaryMain.append(summaryName,summaryMeta);
+   const shortcutConflicts=shortcutConflictsByFlow.get(flow.id)??[];
+   const shortcutBadge=shortcutConflicts.length?el("span","nexus-interaction-shortcut-summary",
+     shortcutConflicts.length+" "+(shortcutConflicts.length===1?"conflito de atalho":"conflitos de atalho")):null;
+   if(shortcutBadge){
+     const destinations=[...new Set(shortcutConflicts.flatMap(entry=>entry.conflicts.map(item=>item.componentLabel+" — "+item.flowName)))];
+     shortcutBadge.title="Conflito com: "+destinations.join("; ");
+     shortcutBadge.setAttribute("aria-label",shortcutBadge.textContent+". "+destinations.join("; "));
+     shortcutBadge.setAttribute("role","status");
+   }
    const summaryState=el("span","nexus-interaction-flow-state",flow.enabled?"Ativo":"Desativado");
    summaryState.classList.toggle("is-disabled",!flow.enabled);
-   summary.append(summaryMain,summaryState);
+   summary.append(summaryMain);
+   if(shortcutBadge)summary.append(shortcutBadge);
+   summary.append(summaryState);
    panel.append(summary);
    const flowIssues=getInteractionFlowIssues(flow);
    const statusBadge=summary.querySelector(".nexus-interaction-flow-state");
@@ -716,7 +747,7 @@ export function renderInteractionEditor(container,component,components=[],librar
      tools.append(clearKey,iconBtn("Remover","fa-trash","remove-trigger",flow.id,{triggerIndex:index}));
      row.append(eventField,durationField,keyField,tools);
      const conflicts=findInteractionShortcutConflicts(components,component.id,flow.id,trigger.id,trigger);
-     if(conflicts.length)row.append(el("small","nexus-interaction-shortcut-conflict","Atalho em conflito: "+conflicts.map(item=>item.componentLabel).join(", ")));
+     if(conflicts.length)row.append(el("small","nexus-interaction-shortcut-conflict","Atalho em conflito com: "+conflicts.map(item=>item.componentLabel+" — "+item.flowName).join(", ")));
      triggerGroup.append(row);
    }
    flowContent.append(triggerGroup);
