@@ -183,9 +183,10 @@ As fases podem ter subetapas pequenas. A ordem exata será ajustada após o mapa
 - [x] Hotspots por tamanho identificados.
 - [x] Métricas iniciais de CSS coletadas.
 - [x] Documentação de arquitetura, ficha, Biblioteca, Design System e mídia consultada.
-- [ ] Grafo de dependências classificado por camada/ownership (primeira dependência UI→UI removida; auditoria integral pendente).
+- [x] Contrato automatizado inicial de direção de dependências: Core não importa apresentação; Biblioteca não importa ficha; Ficha não importa UI da Biblioteca. Auditoria integral de todas as dependências de runtime continua pendente.
 - [ ] Inventário de listeners, observers, timers e cleanup.
 - [ ] Baseline de tempo/custo de renderização por fluxo.
 - [ ] Auditoria detalhada dos modelos persistidos e compatibilidade.
 - [x] Primeira extração de contrato puro compartilhado entre Biblioteca e ficha implementada nesta branch.
+- [x] CI do commit `2a8019c0f244b844132df98e4b17e4fec7b8b55a`: workflow Validate NEXUS aprovado; suíte com 106/106 arquivos de teste aprovados.
 - [ ] Refatorações incrementais e validações por domínio.
