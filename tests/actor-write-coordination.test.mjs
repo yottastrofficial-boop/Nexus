@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { migrateLegacyActorData } from "../scripts/core/migration-manager.js";
 import { serializeActorPropertyWrite } from "../scripts/core/actor-property-writes.js";
 import { NEXUS_SKILLS } from "../scripts/core/skills.js";
@@ -75,4 +76,15 @@ test("legacy migration and interactive property edits share one Actor transactio
   await Promise.all([migration, propertyWrite]);
   assert.equal(actor.system.skills[skillKey].proficientLevel, 2,
     "the later interactive edit must win after the migration transaction completes");
+});
+
+
+test("rule-data initialization joins the same Actor property transaction queue", () => {
+  const sheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
+  const start = sheet.indexOf("async _ensureNexusRulesData() {");
+  const end = sheet.indexOf("  _scheduleNexusRefresh()", start);
+  assert.ok(start >= 0 && end > start, "rule initialization must remain an identifiable method");
+  const method = sheet.slice(start, end);
+  assert.match(method, /serializeActorPropertyWrite\(actor, async \(\) => \{/,
+    "initialization writes must be serialized with interactive property writes");
 });
