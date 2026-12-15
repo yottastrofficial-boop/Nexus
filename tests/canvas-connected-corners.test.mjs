@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { getCanvasContactSegments, updateCanvasConnectedCorners } from "../scripts/sheets/canvas-connected-corners.js";
+import { getCanvasContactSegments, getCanvasFrameContactSegments, updateCanvasConnectedCorners } from "../scripts/sheets/canvas-connected-corners.js";
 
 function makeNode(kind, id, rect, { groupId = "", parentGroupId = "", hidden = false } = {}) {
   const classes = new Set();
@@ -179,11 +179,21 @@ const run = nodes => updateCanvasConnectedCorners(makeCanvas(nodes));
   assert.ok(lower.style.getPropertyValue("--nexus-contact-mask-image").length > 0);
 }
 
-// The group owns its external frame; only a member edge is masked at contact.
+// Same-side contact between a member and its group frame is detected precisely.
+{
+  const frame = { left: 0, top: 0, right: 200, bottom: 100, width: 200, height: 100 };
+  const child = { left: 0, top: 25, right: 100, bottom: 75, width: 100, height: 50 };
+  assert.deepEqual(getCanvasFrameContactSegments(child, frame), [
+    { side: "left", start: 0, end: 50 }
+  ]);
+}
+
+// The group owns its external frame; only the member edge is masked at contact.
 {
   const group = makeNode("group", "g", { left: 0, top: 0, width: 100, height: 100 });
   const member = makeNode("component", "m", { left: 0, top: 0, width: 100, height: 100 }, { groupId: "g" });
-  run([group, member]);
+  const result = run([group, member]);
+  assert.equal(result.segments, 4);
   assert.equal(group.style.getPropertyValue("--nexus-contact-mask-image"), "");
   assert.ok(member.style.getPropertyValue("--nexus-contact-mask-image").length > 0);
 }
