@@ -39,3 +39,31 @@ test("the rendered add-flow action has an explicit accessible UI contract", asyn
   assert.match(source, /classList\.add\("nexus-interaction-add-flow"\)/);
   assert.match(source, /setAttribute\("aria-label","Adicionar fluxo"\)/);
 });
+
+
+test("o editor apresenta comportamentos em cartões expansíveis na mesma lista", async () => {
+  const { readFileSync } = await import("node:fs");
+  const source = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
+  assert.match(source, /el\("details","nexus-interaction-flow"\)/);
+  assert.match(source, /data\.dataset\.expandedInteractionIds|expandedInteractionIds/);
+  assert.match(source, /nexus-interaction-flow-summary/);
+  assert.doesNotMatch(source.slice(source.indexOf("export function renderInteractionEditor"), source.indexOf("export function renderInteractionMediaPreview")), /nexus-interaction-flow-tabs|data-interaction-flow-tab/);
+});
+
+test("novas regras usam propriedade, comparação e valor editáveis", () => {
+  const component = { id: "component-condition-fields" };
+  assert.equal(applyInteractionEditorCommand(component, "add-flow"), true);
+  const flow = component.interactions[0];
+  assert.equal(applyInteractionEditorCommand(component, "add-condition", { interactionId: flow.id }), true);
+  assert.equal(flow.conditions.length, 1);
+  assert.equal(flow.conditions[0].path, "");
+  assert.equal(flow.conditions[0].operator, "equals");
+  assert.equal(flow.conditions[0].value, "");
+  assert.equal(applyInteractionEditorChange(component, { scope: "condition", interactionId: flow.id, conditionIndex: 0, field: "path" }, "resources.pv.value"), true);
+  assert.equal(applyInteractionEditorChange(component, { scope: "condition", interactionId: flow.id, conditionIndex: 0, field: "operator" }, "greaterThan"), true);
+  assert.equal(applyInteractionEditorChange(component, { scope: "condition", interactionId: flow.id, conditionIndex: 0, field: "value" }, "0"), true);
+  assert.equal(flow.conditions[0].path, "resources.pv.value");
+  assert.equal(flow.conditions[0].operator, "greaterThan");
+  assert.equal(flow.conditions[0].value, "0");
+  assert.equal(flow.conditions[0].expression, "");
+});
