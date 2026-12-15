@@ -664,3 +664,16 @@ A sequência passa a incluir explicitamente:
 - Verificação de foco, teclado e acessibilidade em janelas internas/destacadas.
 - Medição de desempenho antes de introduzir virtualização, conversão de mídia ou limites globais.
 - Compatibilidade entre mundos/Actors antigos, instalações novas e sessões com mais de um cliente.
+
+### 5.20 Bloqueio de gravações no editor de propriedades ambíguas
+
+A auditoria dos consumidores do resolvedor encontrou mais um caminho de escrita além dos handlers gerais da ficha: `actor-property-value-listeners.js` grava valores e expressões do Inspector. Sem uma guarda própria, um binding ambíguo poderia chegar ao ramo genérico e criar/escrever um caminho em `system.*` com o identificador legado.
+
+**Correção incremental:**
+- O editor de valores verifica `resolvedPath.ambiguous` imediatamente após resolver o binding.
+- Quando há ambiguidade, a gravação é interrompida e o usuário recebe um aviso claro.
+- A guarda ocorre antes de validar tipo, salvar fórmula, alterar Actor ou remover uma expressão existente.
+
+**Teste:** o contrato estrutural em `tests/actor-aliases.test.mjs` verifica que o editor de propriedades bloqueia esse caminho.
+
+**Limites:** a auditoria de todos os consumidores indiretos de propriedades/expressões continua em andamento; a correção cobre o editor de valores e os fluxos principais da ficha identificados nesta etapa.
