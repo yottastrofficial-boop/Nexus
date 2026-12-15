@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   copyActorAliasCustomData,
   getActorAliasCustomValue
@@ -45,4 +46,21 @@ test("copy rejects unsafe paths and preserves the original data", () => {
 
   assert.equal(copyActorAliasCustomData(customData, "custom.old_name", "custom.__proto__.polluted").status, "invalid");
   assert.deepEqual(customData, before);
+});
+
+test("alias and native-property handlers publish recoverable definitions before dependent writes", () => {
+  const source = readFileSync(new URL("../scripts/sheets/actor-alias-listeners.js", import.meta.url), "utf8");
+  const nativeRename = source.slice(source.indexOf('bindSerialized("[data-native-property-field]'), source.indexOf('bindSerialized("[data-native-property-reset]'));
+  const aliasRename = source.slice(source.indexOf('bindSerialized("[data-alias-field]'), source.indexOf('bindSerialized("[data-alias-copy]'));
+  const nativeReset = source.slice(source.indexOf('bindSerialized("[data-native-property-reset]'), source.indexOf('html.find("[data-alias-new-type]'));
+  const aliasReset = source.slice(source.indexOf('bindSerialized("[data-alias-reset]'), source.indexOf('bindSerialized("[data-alias-delete]'));
+
+  assert.ok(nativeRename.indexOf('setFlag("nexus", "nativeProperties"') < nativeRename.indexOf('setFlag("nexus", "customData"'));
+  assert.ok(nativeRename.indexOf('setFlag("nexus", "customData"') < nativeRename.indexOf("sheet._writeLayouts"));
+  assert.ok(aliasRename.indexOf('setFlag("nexus", "aliases"') < aliasRename.indexOf('setFlag("nexus", "customData"'));
+  assert.ok(aliasRename.indexOf('setFlag("nexus", "customData"') < aliasRename.indexOf("sheet._writeLayouts"));
+  assert.ok(nativeReset.indexOf('setFlag("nexus", "customData"') < nativeReset.indexOf('setFlag("nexus", "nativeProperties"'));
+  assert.ok(nativeReset.indexOf('setFlag("nexus", "nativeProperties"') < nativeReset.indexOf("sheet._writeLayouts"));
+  assert.ok(aliasReset.indexOf('setFlag("nexus", "aliases"') < aliasReset.indexOf('setFlag("nexus", "customData"'));
+  assert.ok(aliasReset.indexOf('setFlag("nexus", "customData"') < aliasReset.indexOf("sheet._writeLayouts"));
 });
