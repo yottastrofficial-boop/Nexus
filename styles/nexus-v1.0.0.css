@@ -11022,3 +11022,26 @@ html.nexus-design-system .nexus-sheet .nexus-canvas :is(.nexus-component,.nexus-
   background-repeat: no-repeat;
   pointer-events: none;
 }
+
+
+/* Behavior editor: actionable, non-blocking configuration diagnostics. */
+.nexus-interaction-flow-state.has-issues {
+  color: var(--nexus-warning-color, #d49a43);
+  font-weight: 700;
+}
+.nexus-interaction-flow-issues {
+  margin: 8px 10px 10px;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--nexus-warning-color, #d49a43) 55%, transparent);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--nexus-warning-color, #d49a43) 8%, transparent);
+  color: inherit;
+  font-size: 0.9em;
+}
+.nexus-interaction-flow-issues ul {
+  margin: 0;
+  padding-inline-start: 18px;
+}
+.nexus-interaction-flow-issues li + li {
+  margin-top: 3px;
+}
