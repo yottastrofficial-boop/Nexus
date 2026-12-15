@@ -485,9 +485,6 @@ export function getInteractionFlowShortcutConflicts(components = [], componentId
   });
 }
 /**
- * Reports objectively incomplete flow configuration without executing expressions.
- */
-/**
  * Returns compact, non-executing counts for the behavior card overview.
  */
 export function getInteractionFlowSummary(flow) {
@@ -505,6 +502,9 @@ export function getInteractionFlowSummary(flow) {
     actionCount: actions.length
   };
 }
+/**
+ * Reports objectively incomplete flow configuration without executing expressions.
+ */
 export function getInteractionFlowIssues(flow) {
   const issues = [];
   const triggers = Array.isArray(flow?.triggers) ? flow.triggers : [];
