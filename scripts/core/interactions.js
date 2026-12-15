@@ -752,10 +752,14 @@ export function renderInteractionEditor(container,component,components=[],librar
    actionHead.append(el("h6","","Executar"));
    actionHead.append(btn("+ Adicionar","add-action",flow.id));
    actionGroup.append(actionHead);
+   actionGroup.append(el("p","nexus-interaction-sequence-hint","As ações são executadas de cima para baixo. Use as setas para alterar a ordem."));
+   const sequence=el("ol","nexus-interaction-action-sequence");
+   sequence.setAttribute("aria-label","Sequência de ações");
    for(const [index,action] of flow.actions.entries()){
+     const item=el("li","nexus-interaction-action-step");
      const card=el("article","nexus-interaction-action");
      const head=el("div","nexus-interaction-action-head");
-     const order=el("span","nexus-interaction-action-order",String(index+1).padStart(2,"0"));
+     const order=el("span","nexus-interaction-action-order","Etapa "+String(index+1).padStart(2,"0"));
      const actionTitle=control("input",action.name||(actionLabels.get(action.type)??"Ação"),[],"Nome da ação");
      actionTitle.className="nexus-interaction-action-title";
      bind(actionTitle,"action",flow.id,"name",{actionIndex:index});
@@ -772,13 +776,15 @@ export function renderInteractionEditor(container,component,components=[],librar
      active.dataset.interactionScope="action";active.dataset.interactionField="enabled";active.dataset.interactionId=flow.id;
      active.dataset.actionIndex=String(index);active.dataset.componentId=String(component.id??"");
      const activeLabel=el("label","nexus-interaction-action-active");activeLabel.append(active,el("span","","Ativa"));card.append(activeLabel);
-     const config=el("div","nexus-interaction-action-config");
+     const config=el("fieldset","nexus-interaction-action-config");
+     config.append(el("legend","","Parâmetros da ação"));
      buildActionConfig(config,{...flow,componentId:component.id},action,index,components);
      for(const input of config.querySelectorAll("[data-interaction-field]")){
        if(["config.path","config.targetPath"].includes(input.dataset.interactionField))input.setAttribute("list",propertyListId);
      }
-     card.append(config);actionGroup.append(card);
+     card.append(config);item.append(card);sequence.append(item);
    }
+   actionGroup.append(sequence);
    flowContent.append(actionGroup);
 
    const advanced=el("details","nexus-interaction-execution");
