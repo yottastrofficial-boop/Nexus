@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const sheetListeners = read("../scripts/sheets/actor-sheet-listeners.js");
+const aliasListeners = read("../scripts/sheets/actor-alias-listeners.js");
+const sheetLibraryContext = read("../scripts/sheets/actor-sheet-library-context.js");
 const sheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
 const designStudio = read("../scripts/apps/design-studio.js");
 const libraryApplication = read("../scripts/library/library-application.js");
@@ -39,5 +41,14 @@ const closeGeneration = sheet.indexOf("this._nexusRenderGeneration = (this._nexu
 const closeCleanup = sheet.indexOf("this._nexusRefreshGeneration", closeStart);
 assert.ok(closeStart >= 0 && closeGeneration > closeStart && closeGeneration < closeCleanup,
   "closing the sheet must invalidate pending _onRender continuations before cleanup");
+
+assert.match(sheetListeners, /const isCurrentSheetView = \\(\\) => sheet\\.rendered === true[\\s\\S]*?sheet\\._nexusRenderGeneration === renderGeneration;/,
+  "listener continuations must only refresh the same live sheet generation");
+assert.equal((sheetListeners.match(/sheet\\.render\\(/g) ?? []).length, 1,
+  "listener handlers must route refreshes through the guarded render helper");
+assert.match(aliasListeners, /if \\(!isCurrentSheetView\\(\\)\\) return false;\\s*await sheet\\.render\\(\\{ force: true \\}\\);/,
+  "alias persistence must not reopen or refresh a closed or superseded sheet");
+assert.equal((sheetLibraryContext.match(/sheet\\._nexusRenderGeneration === renderGeneration/g) ?? []).length, 2,
+  "both Library-to-sheet update flows must avoid rendering an obsolete sheet generation");
 
 console.log("NEXUS DOM lifecycle contract: OK");
