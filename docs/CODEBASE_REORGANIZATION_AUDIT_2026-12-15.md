@@ -294,3 +294,25 @@ As fases podem ter subetapas pequenas. A ordem exata será ajustada após o mapa
 - [x] CI do HEAD `f0392c11c8f9d710373a3624a847f98b8ca7ac70`: workflow Validate NEXUS aprovado; suíte com 108/108 arquivos de teste aprovados.
 - [x] CI do HEAD `d212f690c04b93148e8e1f92c0dda82d0da14c6e`: workflow Validate NEXUS aprovado; suíte com 108/108 arquivos de teste aprovados.
 - [ ] Refatorações incrementais e validações por domínio.
+
+
+### 5.7 Coordenação das gravações de propriedades, migrações e inicialização das regras
+
+A investigação de concorrência encontrou três mecanismos que protegiam operações relacionadas ao mesmo Actor, mas não compartilhavam a mesma fronteira de escrita:
+
+- `serializeActorPropertyWrite()` serializava edições interativas de propriedades por instância de Actor.
+- `migrateLegacyActorData()` compartilhava uma migração em andamento entre fichas, mas executava suas gravações fora da fila de propriedades.
+- `_ensureNexusRulesData()` compartilhava a inicialização em andamento entre fichas, mas também chamava `actor.update()` diretamente.
+
+O risco concreto é uma escrita baseada em snapshot antigo. A migração de perícias constrói `nextSkills` a partir de `actor.system`; a inicialização de atributos calcula valores padrão a partir do estado lido. Se uma edição interativa alterar o mesmo caminho enquanto uma dessas operações aguarda sua gravação, a operação baseada no snapshot anterior pode prevalecer. A deduplicação por Actor impedia duas migrações iguais, mas não coordenava migração/inicialização com uma edição normal.
+
+**Correção incremental nesta branch:**
+- `migrateLegacyActorData()` agora executa a migração dentro de `serializeActorPropertyWrite(actor, ...)`.
+- `_ensureNexusRulesData()` também executa sua inicialização dentro da mesma fila por Actor.
+- As edições normais continuam usando a fila existente; nenhuma nova fila paralela foi criada.
+- O compartilhamento de operações em andamento entre fichas foi preservado.
+- Não houve alteração de schema, flags, caminhos persistidos, valores padrão ou regras de migração.
+
+**Teste de concorrência:** adicionado `tests/actor-write-coordination.test.mjs`. O teste controla a conclusão da gravação da migração, tenta iniciar uma edição no mesmo Actor e verifica que ela permanece aguardando a transação. Depois da migração, a edição é aplicada e seu valor permanece. Um contrato adicional verifica que a inicialização das regras também usa a fila compartilhada.
+
+**Limite da validação:** o teste simula a ordem concorrente e protege o contrato do NEXUS; não substitui uma sessão real no Foundry VTT 14.360 nem prova comportamento entre clientes/usuários diferentes. A fila é local ao cliente e à instância de Actor; a coordenação distribuída do Foundry continua sendo responsabilidade da plataforma.
