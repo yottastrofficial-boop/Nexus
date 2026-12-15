@@ -50,6 +50,12 @@ assert.match(styles, /\.nexus-menu-panel[\s\S]*?display:\s*flex/,
   "All medium menus must use the shared presentation foundation.");
 assert.match(styles, /\.nexus-native-panel-content[\s\S]*?overflow-x:\s*hidden/);
 assert.match(styles, /\.nexus-native-panel-content[\s\S]*?overflow-y:\s*auto/);
+assert.match(template, /data-layer-search/,
+  "The Organization panel must provide a dedicated hierarchy search control.");
+assert.match(styles, /\.nexus-layer-search[\s\S]*?border-radius:\s*7px/,
+  "The hierarchy search must use the shared compact panel control treatment.");
+assert.match(styles, /\.nexus-layer-folder\[hidden\][\s\S]*?display:\s*none\s*!important/,
+  "Filtered hierarchy rows must remain hidden even when layer row styles are active.");
 assert.match(styles, /\.nexus-menu-panel[\s\S]*?focus-visible/,
   "The shared menu presentation must retain keyboard focus visibility.");
 
