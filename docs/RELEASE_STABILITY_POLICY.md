@@ -1,6 +1,6 @@
 ## Versão 1.0.0.251 — menus, comportamentos e acessibilidade
 
-A versão 1.0.0.251 reúne a reformulação do editor de comportamentos, correções de contexto para menus e janelas flutuantes e navegação acessível por teclado no Estúdio de Aparência. O pacote candidato é validado por CI, suíte de regressão, verificação documental e construção do ZIP. O manifesto estável permanece na versão 1.0.0.250 até que o workflow confirme a publicação do asset nexus.zip; somente então o workflow sincroniza manifest.json e os metadados estáveis. A homologação manual no Foundry VTT 14.360 continua obrigatória e não é substituída pela CI.
+A versão 1.0.0.251 reúne a reformulação do editor de comportamentos, correções de contexto para menus e janelas flutuantes e navegação acessível por teclado no Estúdio de Aparência. O pacote candidato é validado por CI, suíte de regressão, verificação documental e construção do ZIP. A release estável v1.0.0.251 foi publicada; o workflow confirmou o asset nexus.zip e sincronizou manifest.json e os metadados estáveis. A homologação manual no Foundry VTT 14.360 continua obrigatória e não é substituída pela CI. A homologação manual no Foundry VTT 14.360 continua obrigatória e não é substituída pela CI.
 
 ## Versão 1.0.0.250 — Canvas, menus minimalistas e abas da Biblioteca
 
