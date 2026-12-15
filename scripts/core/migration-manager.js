@@ -37,6 +37,7 @@ async function performLegacyActorDataMigration({
   getCustomAliasData,
   normalizeAliasDefinition,
   invalidateAliasDefinitionCache,
+  writeActiveLayout,
   clone
 }) {
   const storedSchemaVersion = Number(actor?.getFlag?.("nexus", "propertySchemaVersion")) || 0;
@@ -103,7 +104,14 @@ async function performLegacyActorDataMigration({
   const storedActiveId = String(actor.getFlag("nexus", "activeLayout") ?? "principal");
   const activeId = getActiveLayoutId(layouts, storedActiveId);
   if (activeId !== storedActiveId) {
-    await actor.setFlag("nexus", "activeLayout", activeId);
+    // The sheet supplies the layout writer so this flag is coordinated with
+    // layout snapshots and switches. Keep the direct fallback for callers
+    // outside the sheet integration that do not provide a layout writer.
+    if (typeof writeActiveLayout === "function") {
+      await writeActiveLayout(layouts, activeId);
+    } else {
+      await actor.setFlag("nexus", "activeLayout", activeId);
+    }
     changed = true;
   }
 
