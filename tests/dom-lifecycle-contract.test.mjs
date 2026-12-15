@@ -26,7 +26,7 @@ assert.match(libraryApplication, /finally\s*\{\s*field\.remove\(\)/,
 
 
 const onRenderStart = sheet.indexOf("async _onRender(context, options) {");
-const onRenderEnd = sheet.indexOf("\\n  }\\n\\n  _renderRichMedia", onRenderStart);
+const onRenderEnd = sheet.indexOf("  _renderRichMedia(root)", onRenderStart);
 const onRenderSource = sheet.slice(onRenderStart, onRenderEnd);
 assert.ok(onRenderStart >= 0 && onRenderEnd > onRenderStart,
   "the sheet render lifecycle must remain an identifiable method boundary");
