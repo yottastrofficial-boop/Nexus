@@ -151,3 +151,25 @@ test("o editor apresenta pendências de configuração no cartão", async () => 
   assert.match(renderer, /Configuração incompleta/);
   assert.match(renderer, /setAttribute\("role","status"\)/);
 });
+
+
+test("o editor apresenta as ações como sequência ordenada e agrupa seus parâmetros", async () => {
+  const { readFileSync } = await import("node:fs");
+  const source = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
+  const renderer = source.slice(source.indexOf("export function renderInteractionEditor"), source.indexOf("export function renderInteractionMediaPreview"));
+  assert.match(renderer, /el\("ol","nexus-interaction-action-sequence"\)/);
+  assert.match(renderer, /setAttribute\("aria-label","Sequência de ações"\)/);
+  assert.match(renderer, /Etapa \"\+String\(index\+1\)/);
+  assert.match(renderer, /de cima para baixo/);
+  assert.match(renderer, /el\("fieldset","nexus-interaction-action-config"\)/);
+  assert.match(renderer, /el\("legend","","Parâmetros da ação"\)/);
+  assert.match(renderer, /direction:-1/);
+  assert.match(renderer, /direction:1/);
+});
+
+test("a sequência de ações possui apresentação no CSS-base", async () => {
+  const { readFileSync } = await import("node:fs");
+  const styles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
+  assert.match(styles, /\.nexus-interaction-action-sequence/);
+  assert.match(styles, /\.nexus-interaction-action-config legend/);
+});
