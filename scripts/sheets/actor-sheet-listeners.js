@@ -1042,7 +1042,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const component=layout?.components?.find(item=>item.id===id); if(!component) return;
       if (key === "actorName") {
         const name = String(input.value ?? "").trim().slice(0, 100);
-        if (name) await sheet.actor.update({ name });
+        if (name) await serializeActorPropertyWrite(sheet.actor, () => sheet.actor.update({ name }));
         return;
       }
       if (key === "updateSource") { component.updateSource = !!input.checked; await sheet._writeLayouts(layouts,active); renderSheetIfOpen({force:true}); return; }
