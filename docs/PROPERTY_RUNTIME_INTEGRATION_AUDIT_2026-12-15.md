@@ -200,4 +200,37 @@ A integração será considerada concluída somente quando catálogo, ficha, fó
 
 A homologação no Foundry VTT 14.360 continua obrigatória para os fluxos que dependem de Actor real, permissões, edição e atualização visual.
 
-**Estado desta auditoria:** diagnóstico estático concluído para os arquivos listados; contrato-alvo e sequência definidos; implementação do resolvedor compartilhado ainda não iniciada.
+**Estado desta auditoria:** diagnóstico estático concluído; contrato genérico de leitura implementado e testado em `scripts/core/actor-property-resolver.js`; integração com os consumidores ainda não iniciada. O módulo é, neste momento, um contrato isolado, não uma substituição do resolvedor da ficha.
+
+
+## 10. Reconciliação com PRs históricas — revisão de 15/12/2026
+
+A revisão de patches identificou uma implementação mais abrangente de propriedades na PR **#209** (`recovery/185-selective-sheet-remaster`), que não deve ser confundida com o contrato genérico introduzido nesta branch.
+
+A PR #209 contém, entre outros arquivos:
+
+- `scripts/core/property-resolver.js`: extração da lógica contextual hoje concentrada em `resolveNexusBinding()`, com injeção das dependências de fórmula, normalização, regra-base, aliases e token.
+- `scripts/core/property-read-model.js`: composição de catálogo e valores em um modelo de leitura por Actor.
+- `scripts/core/actor-property-service.js`: fachada de leitura, descrição, gravação serializada e assinatura de alterações.
+- `scripts/core/actor-property-definitions.js` e testes específicos para definições, leitura, serviço e gravações.
+- Integração em `scripts/sheets/actor-sheet-v1.0.0.js` e registro lazy em `game.nexus.properties`.
+
+### Decisão técnica
+
+Não importar a PR #209 inteira: ela também altera Canvas, hierarquia, listeners, lifecycle e transferências, áreas que se sobrepõem a #301/#302 e podem carregar regressões ou versões antigas de arquivos.
+
+Também não substituir mecanicamente `resolveNexusBinding()` por `actor-property-resolver.js`: o contrato genérico atual não implementa, por si só, a semântica contextual da ficha, expressões persistidas, aliases, metadados virtuais ou regras de precedência.
+
+A próxima integração deve comparar e, se os testes confirmarem equivalência, portar seletivamente a extração contextual de #209. O serviço público `game.nexus.properties` deve ser tratado como uma etapa separada, pois acrescenta uma nova API de leitura/gravação/assinatura e exige revisar todos os pontos de escrita e reatividade antes de ser ativado.
+
+### Critérios adicionais antes de adotar o serviço
+
+1. Confirmar que a escrita física continua usando a fila por Actor e as APIs de atualização do Foundry.
+2. Confirmar que aliases personalizados continuam gravando em `flags.nexus.customData`, sem criar caminhos concorrentes em `system.*`.
+3. Confirmar que propriedades virtuais com origem física mantêm a política de edição correta.
+4. Confirmar que fórmulas e propriedades somente leitura não podem ser gravadas como valores físicos.
+5. Confirmar que as assinaturas não duplicam eventos emitidos por `Actor.update`.
+6. Confirmar compatibilidade da fachada `game.nexus.*` e ausência de alteração em flags, IDs e schema.
+7. Executar a suíte completa e homologar em mundo descartável no Foundry 14.360.
+
+**Conclusão da revisão:** #209 é uma fonte relevante para recuperar uma arquitetura de propriedades mais completa, mas ainda não foi incorporada à branch #302. O resolvedor genérico atual permanece isolado. Não declarar a integração de propriedades concluída até os gates acima passarem.
