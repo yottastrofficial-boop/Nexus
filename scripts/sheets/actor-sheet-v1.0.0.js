@@ -503,7 +503,7 @@ if (!customElements.get("nexus-color-picker")) {
         }
         q(".trigger").setAttribute("aria-expanded", String(panel.matches(":popover-open")));
       });
-      q(".spectrum").addEventListener("pointerdown", event => { q(".spectrum").setPointerCapture?.(event.pointerId); this._pickSV(event); const move=e=>this._pickSV(e); const up=()=>{q(".spectrum").removeEventListener("pointermove",move);q(".spectrum").removeEventListener("pointerup",up);this._emit("change");}; q(".spectrum").addEventListener("pointermove",move); q(".spectrum").addEventListener("pointerup",up,{once:true}); q(".spectrum").addEventListener("pointercancel",up,{once:true}); });
+      q(".spectrum").addEventListener("pointerdown", event => { const spectrum=q(".spectrum"); spectrum.setPointerCapture?.(event.pointerId); this._pickSV(event); const move=e=>this._pickSV(e); const finish=()=>{spectrum.removeEventListener("pointermove",move);spectrum.removeEventListener("pointerup",finish);spectrum.removeEventListener("pointercancel",finish);this._emit("change");}; spectrum.addEventListener("pointermove",move); spectrum.addEventListener("pointerup",finish,{once:true}); spectrum.addEventListener("pointercancel",finish,{once:true}); });
       q(".hue").addEventListener("input", event=>{this._h=Number(event.target.value);this._sync();this._emit("input");});
       q(".hue").addEventListener("change",()=>this._emit("change"));
       q(".alpha").addEventListener("input", event=>{this._a=Number(event.target.value)/100;this._sync();this._emit("input");});
