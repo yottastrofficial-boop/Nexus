@@ -1,0 +1,183 @@
+# Auditoria e reorganização integral do código — NEXUS
+
+**Data da baseline:** 2026-12-15  
+**Repositório:** `yottastrofficial-boop/Nexus`  
+**Base desta linha de trabalho:** `feat/editor-menus-modernization-phase-1`, commit `7c268a91392eb599527f550ffc38584cc8cebdb6`  
+**Branch de reorganização:** `refactor/full-codebase-architecture-2026-12`  
+**HEAD de main observado na auditoria:** `86cd0a5c1ed09cd28a797f047b2a839be9d53ece`  
+**Manifesto observado:** `1.0.0.253`, Foundry VTT 14.360  
+**Estado:** auditoria estática iniciada; nenhuma alteração em `main`, `manifest.json` ou `system.json`.
+
+## 1. Objetivo
+
+Revisar e reorganizar o código do NEXUS por domínios, reduzindo concentração de responsabilidades, dependências inadequadas, duplicação, trabalho repetido e custo de renderização. A reorganização deve melhorar legibilidade, manutenção e desempenho sem reconstruir o sistema inteiro nem alterar silenciosamente comportamento, dados persistidos ou compatibilidade.
+
+Esta auditoria não é uma autorização para alterar o manifesto, publicar release, mesclar branches ou substituir os contratos existentes.
+
+## 2. Princípios obrigatórios
+
+- Preservar a fachada pública `game.nexus.*` durante a migração.
+- Preservar IDs, flags, schemas, tipos de documento, caminhos persistidos e formatos de backup.
+- Manter migrações explícitas, idempotentes e fora de preparação/renderização.
+- A ficha coordena a experiência do Actor; não é dona dos serviços universais.
+- Canvas manipula instâncias, grupos e layouts; não define mecânicas.
+- Biblioteca gerencia catálogo, descoberta, preferências e transferências; não conhece a estrutura interna da ficha.
+- Design System controla aparência; não modifica dados ou regras.
+- Mídia mantém identificação, capacidades, processamento, cache e armazenamento em fronteiras distintas.
+- Preferir APIs públicas do Foundry V14 e namespaces exclusivos NEXUS.
+- Extrair por contrato e ownership, não apenas para diminuir linhas ou criar mais arquivos.
+- Não manter duas implementações completas em paralelo.
+- Testes estáticos/CI não substituem validação visual e funcional dentro do Foundry 14.360.
+
+## 3. Inventário da branch de referência
+
+A árvore contém **292 arquivos**:
+
+| Área | Arquivos | Tamanho agregado aproximado |
+|---|---:|---:|
+| Scripts | 104 | 1,80 MB |
+| Testes | 106 | 867 KB |
+| Documentação | 56 | 694 KB |
+| Estilos | 5 | 967 KB |
+| Templates | 4 | 108 KB |
+| Assets | 2 | 3 KB |
+| Ferramentas | 7 | 18 KB |
+| Configuração GitHub | 2 | 9 KB |
+| Arquivos de raiz | 6 | — |
+
+### 3.1 Hotspots confirmados
+
+| Arquivo | Bytes | Linhas | Observação inicial |
+|---|---:|---:|---|
+| `scripts/sheets/actor-sheet-v1.0.0.js` | 278.471 | 4.474 | Fachada da ficha concentra preparação de contexto, renderização, propriedades, recursos, layout, aparência, Biblioteca, backup e operações do Canvas. |
+| `scripts/library/library-application.js` | 163.202 | 2.902 | Aplicação da Biblioteca reúne ciclo de vida, navegação e múltiplos fluxos da janela. |
+| `scripts/library/catalog-explorer.js` | 118.401 | 2.351 | Explorer reúne seleção, filtros, modelos de prévia, apresentação e eventos. |
+| `scripts/sheets/actor-sheet-listeners.js` | 102.762 | 1.455 | Controlador de eventos extenso; precisa de mapa de ownership e cleanup por domínio. |
+| `scripts/core/interactions.js` | 63.657 | 951 | Contratos, diagnósticos, edição e execução de interações precisam de fronteiras claramente documentadas. |
+| `scripts/nexus-v1.0.0.js` | 26.629 | 456 | Bootstrap importa e registra numerosos subsistemas; revisar eager/lazy e composição por domínio. |
+| `tests/validate-package.mjs` | 224.719 | 2.785 | Validador central acumulado; dividir por domínio mantendo a entrada única de CI. |
+| `templates/actors/actor-sheet.hbs` | 70.832 | 478 | Template principal extenso; avaliar partials após estabilizar contratos DOM. |
+
+O tamanho é indicador de concentração, não prova isolada de defeito.
+
+### 3.2 CSS — indicadores estruturais
+
+Contagem heurística de seletores/rules por arquivo, não equivalendo a uma análise completa da cascata:
+
+| Folha | Bytes | Linhas | Regras aproximadas | Seletores repetidos | `!important` |
+|---|---:|---:|---:|---:|---:|
+| `nexus-v1.0.0.css` | 638.208 | 11.133 | 3.658 | 509 | 5.254 |
+| `nexus-universal-library.css` | 181.230 | 4.733 | 741 | 91 | 906 |
+| `nexus-design-system.css` | 125.327 | 2.581 | 452 | 29 | 769 |
+
+Repetição de seletor não autoriza remoção automática: blocos posteriores podem corrigir estados, breakpoints, compatibilidade ou precedência intencional. A consolidação exigirá mapa de ordem, especificidade, escopo, estado e origem de cada regra.
+
+## 4. Achados iniciais por domínio
+
+### 4.1 Bootstrap e infraestrutura
+
+- O bootstrap importa diretamente ficha, Biblioteca, Design System, mídia, lógica, documentos, workspace, áudio e serviços auxiliares.
+- O registro de serviços já existe e oferece resolução síncrona/assíncrona, lazy accessors, dependências e shutdown.
+- Ainda é necessário revisar o que é inicializado eager, o que pode ser lazy, quais efeitos ocorrem em `init`/ `ready` e como cada serviço encerra seus recursos.
+- A fachada pública `game.nexus.*` deve continuar compatível; a migração deve ocorrer por subsistema, sem uma segunda API concorrente.
+
+### 4.2 Ficha e Canvas
+
+- A classe principal possui cerca de 119 métodos detectáveis, com responsabilidades que abrangem lifecycle, contexto, renderização, propriedades, perícias, recursos, layouts, aparência, Biblioteca, backup/compartilhamento e grupos.
+- Já existem módulos especializados para foco, estado de interação, viewport, renderização, mídia, grupos, geometria, hierarquia e operações de propriedades. A revisão deve identificar código residual e oportunidades reais de extração, sem duplicar esses módulos.
+- Os listeners precisam de mapa de eventos por domínio, proprietário e descarte idempotente.
+- Componentes devem continuar filhos diretos do Canvas; grupos permanecem superfícies/estruturas independentes, conforme os contratos atuais.
+
+### 4.3 Biblioteca
+
+- A arquitetura documentada separa Registry/Providers, Store/Preferences, Explorer/Inspector, Application, Backup e Transfer Adapters.
+- `library-application.js` e `catalog-explorer.js` são os maiores pontos de concentração visual.
+- A revisão deve separar modelos puros, renderizadores, eventos, navegação e operações de janela quando existir contrato próprio.
+- Metadados devem continuar leves; payload completo só sob demanda; documentos Foundry continuam identificados por UUID e resolvidos com permissões revalidadas.
+- Importação/transferência mantém validação, prévia e confirmação explícita; conteúdo importado continua inerte.
+
+### 4.4 Personalização e Design System
+
+- O domínio possui tokens, perfil, presets, CSS customizado, biblioteca e Design Studio separados.
+- Revisar a fonte única de verdade para perfil efetivo, precedência, escopo e preview isolado.
+- O preview não pode aplicar tema à janela ativa nem persistir antes da confirmação.
+- CSS deve ser consolidado por domínio somente após rastrear precedência e capturar o comportamento no Foundry.
+
+### 4.5 Mídia
+
+- Registry de formatos, capacidades, pipeline, adapters, cache e storage já possuem arquivos próprios.
+- Revisar inicialização sob demanda, limites de memória/tamanho, concorrência, descarte, invalidação e consumo por ficha/Biblioteca.
+- Não presumir suporte de codec pela extensão nem criar caches paralelos sem medição.
+
+### 4.6 Menus, janelas e ciclo de vida
+
+- Menus contextuais, janelas flutuantes, painel, foco e ownership possuem módulos especializados.
+- Revisar listeners duplicados, foco/teclado, stacking, criação e fechamento de janelas, observers e recursos pendentes.
+- Cada janela/controlador deve ter ownership claro e `dispose` idempotente.
+
+### 4.7 Testes, templates e pacote
+
+- Há 106 arquivos de teste e uma entrada de execução única. Preservar a cobertura comportamental.
+- `validate-package.mjs` merece decomposição por domínio, mas a validação final do pacote deve continuar centralizada na CI.
+- Dividir templates em partials somente após mapear IDs, atributos `data-*`, handlers e contratos usados pelos listeners.
+- Não alterar manifesto/versão/download durante a reorganização.
+
+## 5. Dependência transversal identificada para revisão
+
+`scripts/sheets/actor-sheet-listeners.js` importa `getLibraryMediaInsertionSource` diretamente de `scripts/library/catalog-explorer.js`.
+
+O Explorer é uma camada de apresentação. O listener da ficha não deve depender de seu módulo visual para validar se um recurso de mídia pode ser inserido. A regra de elegibilidade deve residir em um modelo/serviço puro compartilhado ou ser exposta por contrato apropriado. Antes da extração, verificar a semântica atual de URLs, caminhos relativos, MIME, extensões, SVG e formatos não suportados, além de todos os consumidores e testes.
+
+## 6. Plano de execução
+
+| Fase | Domínio | Trabalho | Gate |
+|---|---|---|---|
+| 0 | Baseline | Inventário, árvore, métricas, docs e estado de branches | Relatório revisado e baseline reproduzível |
+| 1 | Contratos | Ownership, dependências, direção de imports e API pública | Testes de grafo e contratos |
+| 2 | Bootstrap | Composição por subsistema, factories e lazy/eager | Hooks/lifecycle e fachada preservados |
+| 3 | Dados e Lógica | Propriedades, fórmulas, aliases, schemas e writes | Zero, negativos, concorrência e migrações |
+| 4 | Ficha e Canvas | Contexto, renderização, operações, listeners e lifecycle | Regressões e persistência |
+| 5 | Biblioteca | Explorer, Inspector, Application, providers e transferências | Paginação, previews, ações e permissões |
+| 6 | Menus e janelas | Context menus, painéis, foco, layering e cleanup | Teclado, múltiplas janelas e dispose |
+| 7 | Personalização | Design System, perfis, temas, previews e CSS customizado | Precedência, escopo e preview isolado |
+| 8 | Mídia | Registry, capabilities, pipeline, cache e storage | Limites, descarte e formatos reais |
+| 9 | CSS e templates | Cascata por domínio, partials e acessibilidade | Comparação visual e contratos DOM |
+| 10 | Testes e pacote | Validadores por domínio, suite única e pacote | CI, ZIP, instalação/atualização |
+| 11 | Homologação | Foundry V14.360 real, mundo descartável | Aceite manual documentado |
+
+As fases podem ter subetapas pequenas. A ordem exata será ajustada após o mapa de dependências e medições.
+
+## 7. Critérios para cada alteração
+
+1. Identificar leitores, escritores, consumidores, eventos e dados afetados.
+2. Registrar comportamento atual antes de mover código.
+3. Definir contrato de entrada/saída e ownership.
+4. Extrair primeiro lógica pura; depois efeitos e UI.
+5. Preservar API/fachada e formatos existentes.
+6. Adicionar testes de comportamento e contrato; não substituir por assertions textuais frágeis.
+7. Rodar suíte, sintaxe, grafo, validação do pacote e CI.
+8. Medir desempenho antes/depois quando a alteração alegar otimização.
+9. Para UI, persistência, permissões e lifecycle, manter Foundry real como gate.
+10. Registrar o que foi testado e o que permanece pendente.
+
+## 8. Fora de escopo nesta linha de trabalho
+
+- Alterar `main`, `manifest.json` ou `system.json`.
+- Publicar release, atualizar versão ou download.
+- Mudar regras mecânicas ou schemas de Actors/Items sem plano específico.
+- Reescrever a ficha, Biblioteca ou CSS em um único commit.
+- Remover compatibilidade legada sem mapear dados e consumidores.
+- Declarar aprovação funcional do Foundry apenas com CI.
+
+## 9. Estado da auditoria
+
+- [x] HEAD de main e branch de referência registrados.
+- [x] Árvore completa inventariada.
+- [x] Hotspots por tamanho identificados.
+- [x] Métricas iniciais de CSS coletadas.
+- [x] Documentação de arquitetura, ficha, Biblioteca, Design System e mídia consultada.
+- [ ] Grafo de dependências classificado por camada/ownership.
+- [ ] Inventário de listeners, observers, timers e cleanup.
+- [ ] Baseline de tempo/custo de renderização por fluxo.
+- [ ] Auditoria detalhada dos modelos persistidos e compatibilidade.
+- [ ] Refatorações incrementais e validações por domínio.
