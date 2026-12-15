@@ -2578,20 +2578,3 @@ html.nexus-design-system .nexus-behavior-editor .nexus-interaction-empty-state p
   html.nexus-design-system .nexus-behavior-editor .nexus-interaction-action-config { grid-template-columns: minmax(0,1fr); }
   html.nexus-design-system .nexus-behavior-editor .nexus-interaction-flow-heading { grid-template-columns: minmax(0,1fr) auto; }
 }
-
-
-/* Exact shared-edge masks remove only the contacted border segments.
-   Geometry is computed by canvas-connected-corners.js; this layer only paints. */
-html.nexus-design-system .nexus-sheet .nexus-canvas :is(.nexus-component,.nexus-group-surface)::after {
-  content: "";
-  position: absolute;
-  inset: var(--nexus-contact-mask-inset, -1px);
-  z-index: 20;
-  border: var(--nexus-contact-mask-border, 2px) solid transparent;
-  border-radius: inherit;
-  background-image: var(--nexus-contact-mask-image, none);
-  background-size: var(--nexus-contact-mask-size, auto);
-  background-position: var(--nexus-contact-mask-position, 0 0);
-  background-repeat: no-repeat;
-  pointer-events: none;
-}
