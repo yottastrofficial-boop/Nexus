@@ -46,12 +46,35 @@ const mergeIdentifiedArray = (base, desired, latest, path) => {
   return merged;
 };
 
+const mergeIndexedArray = (base, desired, latest) => {
+  const baseLength = base.length;
+  const desiredLengthChanged = desired.length !== baseLength;
+  const latestLengthChanged = latest.length !== baseLength;
+  const length = desiredLengthChanged ? desired.length : latest.length;
+  const merged = new Array(length);
+  for (let index = 0; index < length; index++) {
+    const baseValue = base[index];
+    const desiredValue = desired[index];
+    const latestValue = latest[index];
+    const value = sameValue(desiredValue, baseValue)
+      ? latestValue
+      : sameValue(latestValue, baseValue)
+        ? desiredValue
+        : desiredValue;
+    if (value !== undefined) merged[index] = cloneValue(value);
+  }
+  // If both sides changed the shape, the later submitted snapshot wins.
+  if (desiredLengthChanged && latestLengthChanged) merged.length = desired.length;
+  return merged;
+};
+
 const mergeNode = (base, desired, latest, path = "") => {
   if (sameValue(desired, base)) return cloneValue(latest);
   if (sameValue(latest, base)) return cloneValue(desired);
 
   if (Array.isArray(base) && Array.isArray(desired) && Array.isArray(latest)) {
     const key = path.split(".").at(-1);
+    if (key === "cells") return mergeIndexedArray(base, desired, latest);
     if (["components", "groups", "links"].includes(key)) {
       return mergeIdentifiedArray(base, desired, latest, path);
     }
