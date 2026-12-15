@@ -227,6 +227,8 @@ A revisão da concorrência da própria classe da ficha encontrou uma continuaç
 
 A correção afeta somente restauração de estado visual transitório. Não cancela operações persistentes nem altera layouts, dados do Actor ou contratos públicos.
 
+**Validação do código:** HEAD `478506076e289ca71d6a6d6b637a33f3f8a07c9f`; workflow Validate NEXUS aprovado; suíte com 108/108 arquivos de teste aprovados.
+
 **Limites:** o teste automatizado verifica o contrato estrutural; a ordem real de resolução de múltiplas chamadas de `ApplicationV2.render()` e a restauração de foco/rolagem ainda precisam de homologação no Foundry VTT 14.360. A revisão de concorrência entre operações persistentes de domínios distintos continua em andamento.
 
 ## 6. Plano de execução
