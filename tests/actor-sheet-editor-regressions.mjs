@@ -22,15 +22,6 @@ assert.equal(resolveInspectorContext({ selectedGroup: { id: "group-a", name: "Gr
 assert.equal(resolveInspectorContext().kind, "empty",
   "the inspector must expose a clear empty context when nothing is selected");
 
-assert.ok(template.includes('data-alias-list-search="custom"') && template.includes('data-alias-list-search="native"'),
-  "the data editor must expose independent search fields for custom and native properties");
-assert.ok(aliasListeners.includes('bindAliasListSearch("custom", "[data-alias-select]")') &&
-  aliasListeners.includes('bindAliasListSearch("native", "[data-native-property-select]")'),
-  "both property lists must use the shared search interaction");
-assert.ok(aliasListeners.includes('option.hidden = !matches') && aliasListeners.includes('event.key === "Escape"'),
-  "search must filter options in place and allow clearing with Escape");
-assert.ok(aliasSearch.includes("toLocaleLowerCase") && aliasSearch.includes("matchesAliasSearch"),
-  "data property matching must be case-insensitive and isolated from persistence");
 
 
 
@@ -63,7 +54,7 @@ const canvasInteractions = readFileSync(new URL("../scripts/sheets/canvas-intera
 const groupRenderer = readFileSync(new URL("../scripts/sheets/canvas-group-rendering.js", import.meta.url), "utf8");
 const connectedCorners = readFileSync(new URL("../scripts/sheets/canvas-connected-corners.js", import.meta.url), "utf8");
 const canvasStyles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
-assert.match(canvasStyles, /nexus-alias-search[\\s\\S]*?nexus-alias-search-status/,
+assert.match(canvasStyles, /nexus-alias-search[\s\S]*?nexus-alias-search-status/,
   "data property search controls must remain styled when the optional Design System is disabled");
 const interactions = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
 const library = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
@@ -71,6 +62,17 @@ const workspaceCoordinator = readFileSync(new URL("../scripts/core/workspace-win
 const nexus = readFileSync(new URL("../scripts/nexus-v1.0.0.js", import.meta.url), "utf8");
 const panelWindow = readFileSync(new URL("../scripts/sheets/panel-window.js", import.meta.url), "utf8");
 const contextMenu = readFileSync(new URL("../scripts/core/context-menu.js", import.meta.url), "utf8");
+
+assert.ok(template.includes('data-alias-list-search="custom"') && template.includes('data-alias-list-search="native"'),
+  "the data editor must expose independent search fields for custom and native properties");
+assert.ok(aliasListeners.includes('bindAliasListSearch("custom", "[data-alias-select]")') &&
+  aliasListeners.includes('bindAliasListSearch("native", "[data-native-property-select]")'),
+  "both property lists must use the shared search interaction");
+assert.ok(aliasListeners.includes('option.hidden = !matches') && aliasListeners.includes('event.key === "Escape"'),
+  "search must filter options in place and allow clearing with Escape");
+assert.ok(aliasSearch.includes("toLocaleLowerCase") && aliasSearch.includes("matchesAliasSearch"),
+  "data property matching must be case-insensitive and isolated from persistence");
+
 
 const layerFilterSource = readFileSync(new URL("../scripts/sheets/layer-filter.js", import.meta.url), "utf8");
 assert.ok(template.includes("data-layer-search") && template.includes("data-layer-search-status") && template.includes("data-layer-empty"),
