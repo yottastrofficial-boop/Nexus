@@ -593,4 +593,21 @@ A revisão do registro identificou que `resolve(path)` selecionava a primeira de
 
 **Testes:** adicionados casos para precedência canônica, resolução de legado único e rejeição de legado ambíguo.
 
-**Limites:** essa proteção se aplica à API do PropertyRegistry. O resolvedor de runtime da ficha ainda mantém sua própria resolução de aliases e precisa de uma integração/teste dedicado; a seção 6.5 continua válida.
+**Limites:** essa proteção do PropertyRegistry e a proteção do resolvedor de runtime são contratos relacionados, mas ainda não compartilham um único índice materializado. A integração completa do registro ao runtime continua pendente; a seção 6.5 continua válida.
+
+### 5.19 Resolução de aliases integrada à ficha
+
+A revisão mostrou que a ficha mantinha um resolvedor próprio que procurava aliases e `legacyKeys` com `find()`. Em dados antigos ou importados, duas definições poderiam reivindicar o mesmo caminho legado; a ordem das listas decidiria qual valor seria lido ou alterado. Também era necessário manter a normalização dos caminhos legados coerente com `normalizeNexusPropertyPath()`.
+
+**Correção incremental:**
+- Extraída para `actor-aliases.js` a resolução pura de caminhos por chave canônica e chave legada.
+- Chaves canônicas têm prioridade sobre referências legadas.
+- Prefixos aninhados usam a correspondência mais específica.
+- Colisões entre aliases diferentes no mesmo nível de correspondência retornam estado ambíguo.
+- O resolvedor da ficha usa o helper compartilhado e a normalização de caminhos do NEXUS.
+- A leitura de bindings e a gravação de propriedades/recursos não devem cair silenciosamente para um caminho bruto quando a referência estiver ambígua.
+- Caminhos legados singulares (`attribute.*` e `resource.*`) passam pela normalização canônica antes da comparação.
+
+**Testes:** adicionados casos de precedência canônica, colisão de legados, prefixos aninhados, normalização singular/plural e contrato estrutural de bloqueio no resolvedor da ficha.
+
+**Limites:** o PropertyRegistry continua servindo diretamente ao catálogo/seletor, enquanto a resolução de valores ainda mantém a semântica de leitura de dados do Actor, aliases, propriedades virtuais e fórmulas. Unificar completamente esses contratos exige uma etapa própria e testes de integração mais amplos; não deve ser feita por simples substituição do resolvedor atual.
