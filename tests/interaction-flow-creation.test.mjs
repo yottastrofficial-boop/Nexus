@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applyInteractionEditorChange, applyInteractionEditorCommand, getComponentInteractions, getInteractionFlowIssues, getInteractionFlowSummary } from "../scripts/core/interactions.js";
+import { applyInteractionEditorChange, applyInteractionEditorCommand, getComponentInteractions, getInteractionFlowIssues, getInteractionFlowSummary, getInteractionFlowShortcutConflicts } from "../scripts/core/interactions.js";
 
 test("adiciona um fluxo novo a um componente sem interações anteriores", () => {
   const component = { id: "component-flow-test" };
@@ -193,4 +193,54 @@ test("o resumo do comportamento tolera estruturas ausentes sem mutar o fluxo", (
   const flow = {};
   assert.deepEqual(getInteractionFlowSummary(flow), { triggerCount: 0, conditionCount: 0, actionCount: 0 });
   assert.deepEqual(flow, {});
+});
+
+
+test("resume conflitos de atalhos entre comportamentos efetivamente ativos", () => {
+  const components = [
+    { id: "source", customLabel: "Origem", interactions: [{
+      id: "flow-source", name: "Atalho principal", enabled: true,
+      triggers: [{ id: "trigger-source", event: "keyDown", key: "K", modifiers: ["ctrl"] }],
+      actions: [{ id: "action-source", type: "roll", enabled: true, config: { formula: "1d20" } }]
+    }] },
+    { id: "target", customLabel: "Destino", interactions: [{
+      id: "flow-target", name: "Atalho secundário", enabled: true,
+      triggers: [{ id: "trigger-target", event: "keyDown", key: "k", modifiers: ["ctrl"] }],
+      actions: [{ id: "action-target", type: "roll", enabled: true, config: { formula: "1d20" } }]
+    }] }
+  ];
+  const sourceFlow = getComponentInteractions(components[0])[0];
+  const conflicts = getInteractionFlowShortcutConflicts(components, "source", sourceFlow);
+  assert.equal(conflicts.length, 1);
+  assert.equal(conflicts[0].triggerId, "trigger-source");
+  assert.equal(conflicts[0].conflicts[0].componentLabel, "Destino");
+  assert.equal(conflicts[0].conflicts[0].flowName, "Atalho secundário");
+});
+
+test("ignora colisões que não podem executar e mantém keyDown e keyUp distintos", () => {
+  const makeComponent = (id, event, enabled = true, actionEnabled = true) => ({
+    id,
+    interactions: [{ id: "flow-" + id, enabled, triggers: [{ id: "trigger-" + id, event, key: "K", modifiers: [] }],
+      actions: [{ id: "action-" + id, type: "roll", enabled: actionEnabled, config: { formula: "1d20" } }] }]
+  });
+  const source = makeComponent("source", "keyDown");
+  const sourceFlow = getComponentInteractions(source)[0];
+  const disabledFlow = makeComponent("disabled", "keyDown", false, true);
+  const noActionFlow = makeComponent("no-action", "keyDown", true, false);
+  const keyUpFlow = makeComponent("key-up", "keyUp", true, true);
+  assert.deepEqual(getInteractionFlowShortcutConflicts([source, disabledFlow, noActionFlow, keyUpFlow], "source", sourceFlow), []);
+  const disabledSource = { ...sourceFlow, enabled: false };
+  assert.deepEqual(getInteractionFlowShortcutConflicts([source, makeComponent("active", "keyDown")], "source", disabledSource), []);
+});
+
+test("cartões e busca identificam conflitos de atalhos sem abrir o comportamento", async () => {
+  const { readFileSync } = await import("node:fs");
+  const source = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
+  const renderer = source.slice(source.indexOf("export function renderInteractionEditor"), source.indexOf("export function renderInteractionMediaPreview"));
+  assert.match(renderer, /nexus-interaction-shortcut-summary/);
+  assert.match(renderer, /shortcutConflictsByFlow/);
+  assert.match(renderer, /atalho conflito conflitos/);
+  assert.match(renderer, /Conflito com:/);
+  const styles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
+  assert.match(styles, /\.nexus-interaction-shortcut-summary/);
 });
