@@ -115,3 +115,16 @@ A primeira fatia trata da usabilidade física das janelas flutuantes, sem consol
 - A alteração não modifica IDs, dados persistidos, chaves dos painéis ou lógica de edição.
 
 O redimensionamento é uma preferência de sessão da janela nesta etapa; persistência de dimensões e posições será avaliada separadamente, após validar o ciclo de vida ApplicationV2 e a restauração de janelas.
+
+
+### Modernização incremental — Inspector contextual
+
+A segunda fatia adiciona um resumo acessível do contexto atual ao painel Propriedades, derivado da seleção já mantida pela ficha:
+
+- Informa o componente inspecionado, o grupo selecionado, a quantidade de componentes/grupos selecionados ou a ausência de seleção.
+- A seleção de grupo tem precedência sobre os componentes descendentes, evitando apresentar o alvo errado.
+- Seleção múltipla não escolhe silenciosamente um componente arbitrário.
+- O resumo usa `aria-live="polite"` e não introduz estado persistido nem uma segunda fonte de verdade.
+- A resolução do contexto foi isolada em função pura e coberta por testes.
+
+Esta etapa melhora a orientação do usuário; edição em lote de propriedades continua fora do escopo e não é simulada pela interface.
