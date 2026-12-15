@@ -11045,3 +11045,47 @@ html.nexus-design-system .nexus-sheet .nexus-canvas :is(.nexus-component,.nexus-
 .nexus-interaction-flow-issues li + li {
   margin-top: 3px;
 }
+
+/* Behavior editor phase 6: make execution order explicit and action parameters distinct. */
+.nexus-interaction-sequence-hint {
+  margin: 0;
+  color: var(--nexus-panel-muted,#9aadc2);
+  font-size: 9px;
+  line-height: 1.4;
+}
+.nexus-interaction-action-sequence {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nexus-interaction-action-step {
+  min-width: 0;
+  position: relative;
+}
+.nexus-interaction-action-step + .nexus-interaction-action-step::before {
+  content: "";
+  position: absolute;
+  left: 13px;
+  top: -9px;
+  height: 9px;
+  border-left: 1px solid var(--nexus-panel-border,#3c5067);
+}
+.nexus-interaction-action-config {
+  min-width: 0;
+  margin: 0;
+  padding: 7px;
+  border: 1px solid color-mix(in srgb,var(--nexus-panel-border,#3c5067) 75%,transparent);
+  border-radius: 5px;
+}
+.nexus-interaction-action-config legend {
+  padding: 0 4px;
+  color: var(--nexus-panel-muted,#9aadc2);
+  font-size: 9px;
+}
+.nexus-interaction-action-order {
+  white-space: nowrap;
+  font-weight: 700;
+}
