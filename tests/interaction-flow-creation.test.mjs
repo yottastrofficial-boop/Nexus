@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applyInteractionEditorCommand, getComponentInteractions } from "../scripts/core/interactions.js";
+import { applyInteractionEditorChange, applyInteractionEditorCommand, getComponentInteractions } from "../scripts/core/interactions.js";
 
 test("adiciona um fluxo novo a um componente sem interações anteriores", () => {
   const component = { id: "component-flow-test" };
