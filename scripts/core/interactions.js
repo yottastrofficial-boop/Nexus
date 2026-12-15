@@ -511,6 +511,39 @@ export function renderInteractionEditor(container,component,components=[],librar
  flowbar.append(flowCount,flowTools);
  container.append(flowbar);
 
+ if(flows.length){
+   const search=el("input","nexus-interaction-search");
+   search.type="search";
+   search.placeholder="Buscar comportamentos…";
+   search.setAttribute("aria-label","Buscar comportamentos por nome, gatilho ou ação");
+   search.value=String(container.dataset.interactionSearchQuery??"");
+   const searchStatus=el("p","nexus-interaction-search-status");
+   searchStatus.setAttribute("aria-live","polite");
+   const applySearch=()=>{
+     const query=search.value.trim().toLocaleLowerCase("pt-BR");
+     container.dataset.interactionSearchQuery=search.value;
+     let matches=0;
+     for(const card of panels.querySelectorAll("[data-interaction-flow-panel]")){
+       const flow=flows.find(item=>item.id===card.dataset.interactionFlowPanel);
+       const searchable=[flow?.name,...(flow?.triggers??[]).map(item=>eventLabels.get(item.event)??item.event),
+         ...(flow?.actions??[]).flatMap(item=>[item.name,actionLabels.get(item.type)??item.type])]
+         .filter(Boolean).join(" ").toLocaleLowerCase("pt-BR");
+       const match=!query||searchable.includes(query);
+       card.hidden=!match;
+       if(match)matches++;
+     }
+     searchStatus.hidden=!query;
+     searchStatus.textContent=query?matches+" de "+flows.length+" comportamentos encontrados":"";
+   };
+   search.addEventListener("input",applySearch);
+   search.addEventListener("search",applySearch);
+   search.addEventListener("keydown",event=>{
+     if(event.key==="Escape"&&search.value){search.value="";applySearch();search.blur();}
+   });
+   const searchWrap=el("div","nexus-interaction-search-wrap");
+   searchWrap.append(search,searchStatus);
+   container.append(searchWrap);
+ }
  if(!flows.length){
    const empty=el("div","nexus-interaction-empty-state");
    empty.append(el("strong","","Nenhum comportamento configurado"));
@@ -691,6 +724,8 @@ export function renderInteractionEditor(container,component,components=[],librar
    panels.append(panel);
  }
  container.append(panels);
+ const activeSearch=container.querySelector(".nexus-interaction-search");
+ if(activeSearch?.value)activeSearch.dispatchEvent(new Event("input"));
  for(const area of container.querySelectorAll("[data-interaction-autogrow]")){
    const lineHeight=Number.parseFloat(getComputedStyle(area).lineHeight)||18,maxHeight=lineHeight*5+14;
    area.style.height="auto";area.style.height=Math.min(area.scrollHeight,maxHeight)+"px";
