@@ -611,3 +611,56 @@ A revisão mostrou que a ficha mantinha um resolvedor próprio que procurava ali
 **Testes:** adicionados casos de precedência canônica, colisão de legados, prefixos aninhados, normalização singular/plural e contrato estrutural de bloqueio no resolvedor da ficha.
 
 **Limites:** o PropertyRegistry continua servindo diretamente ao catálogo/seletor, enquanto a resolução de valores ainda mantém a semântica de leitura de dados do Actor, aliases, propriedades virtuais e fórmulas. Unificar completamente esses contratos exige uma etapa própria e testes de integração mais amplos; não deve ser feita por simples substituição do resolvedor atual.
+
+## 7. Reconciliação dos documentos de referência anexados ao projeto
+
+Os arquivos de protótipo e planejamento foram comparados com a arquitetura atual. Eles são fontes de requisitos e histórico de decisões, mas não substituem a leitura do código da `main` nem comprovam que uma funcionalidade esteja implementada.
+
+### 7.1. Lista de ideias para o NEXUS
+
+`Design de PV em HTML (1).txt` organiza sete áreas: fichas modulares, criação de componentes, personalização visual, modularidade/propriedades, biblioteca de mídia, otimização de mídia e compatibilidade. O próprio documento declara que é planejamento, não inventário de funcionalidades concluídas.
+
+**Tratamento no plano atual:**
+- Canvas, componentes, biblioteca, propriedades e temas já possuem subsistemas reais no repositório; isso não significa que todos os requisitos do documento estejam completos.
+- Criação visual/avançada de componentes e conversão entre modos precisam de um contrato de dados, segurança e testes próprios.
+- Módulos com propriedades próprias exigem namespace, permissões e resolução sem pressupor atributos universais.
+- Mídia animada, camadas independentes de token/moldura/efeitos, versões estáticas, cache, lazy loading e limite de animações continuam requisitos a verificar, não entregas presumidas.
+- Virtualização só deve ser implementada quando medições de volume/desempenho justificarem o custo.
+
+### 7.2. Ideias para Biblioteca e experiência de edição
+
+`Ideias Para Biblioteca.txt` prioriza confiabilidade e experiência cotidiana: sincronização imediata da interface, compatibilidade Foundry, grupos/camadas reais, busca hierárquica, prévias, foco, undo/redo, seleção múltipla, guias, salvamento automático e recuperação. O documento também propõe atualizações controladas de componentes, distinguindo definição, instância e atualização.
+
+**Tratamento no plano atual:**
+- A atualização visual não deve aguardar persistência; a persistência deve ser coordenada e reportar falhas de forma clara.
+- Undo/redo, histórico, seleção múltipla, guias inteligentes e bloqueio/ocultação de camadas precisam ser avaliados por custo, contratos e impacto no formato persistido.
+- Atualização de definições para instâncias existentes é uma etapa arquitetural própria: deve apresentar diff, permitir aceitação, preservar overrides locais e ter rollback/compatibilidade.
+- Não se deve converter sugestões em implementação automática sem validar utilidade e impacto no Foundry.
+
+### 7.3. Protótipos históricos da ficha
+
+- `Criar sistema Nexus.txt` é um protótipo visual/funcional de Canvas v10. Serve como referência histórica de interação, não como contrato atual.
+- `Reconstruir Ficha V1.txt` registra o protótipo V1.4. Ele propõe grupos como contêineres DOM reais.
+- `Reconstruir Ficha V1 (1).txt` registra a candidata 1.14.0 e propõe configuração de barras, busca de propriedades numéricas, caminhos manuais, cor, orientação, rótulo/ícone, prévia e ajustes de foco.
+- `Reconstruir Ficha V1 (2).txt` registra a candidata 1.20.0 e descreve grade da Biblioteca, previews, camadas de janela, superfície visual única de grupo e testes sintéticos. O próprio documento ressalva que não houve execução dentro do Foundry real.
+
+**Decisão de precedência arquitetural:** o protótipo V1.4 não deve ser usado para reintroduzir grupos como contêineres DOM. A auditoria técnica de 2026-12-08 e os contratos atuais do Canvas determinam que componentes continuem como filhos diretos do Canvas e grupos sejam superfícies/estruturas independentes, sem reparenting dos componentes. O protótipo V1.20 é compatível com essa direção no aspecto visual de superfície única; suas verificações de navegador simulado não substituem homologação Foundry.
+
+### 7.4. Princípios funcionais preservados
+
+1. A configuração deve refletir alterações visualmente sem atraso artificial; gravações podem ser assíncronas, mas precisam de coordenação, feedback e recuperação.
+2. Definição, instância e grupo são entidades distintas; não confundir atualização de biblioteca com alteração automática de fichas.
+3. A ficha coordena a experiência do Actor, mas não deve absorver os serviços universais.
+4. O Canvas conserva componentes como filhos diretos; grupos não devem deformar ou reparentar componentes.
+5. A Biblioteca trabalha com definições e payloads explícitos, sem depender da estrutura interna da ficha.
+6. Compatibilidade e persistência prevalecem sobre simplificações visuais ou refatorações amplas.
+7. Protótipos HTML e testes em DOM simulado são referências de desenho e comportamento; somente testes no cliente Foundry comprovam integração real.
+
+### 7.5. Etapas adicionadas à sequência de implementação
+
+A sequência passa a incluir explicitamente:
+- Contrato de atualização de definições da Biblioteca para instâncias, com overrides, diff e aceite.
+- Auditoria de permissões e sandbox de componentes avançados; nenhum código arbitrário deve ser executado implicitamente.
+- Verificação de foco, teclado e acessibilidade em janelas internas/destacadas.
+- Medição de desempenho antes de introduzir virtualização, conversão de mídia ou limites globais.
+- Compatibilidade entre mundos/Actors antigos, instalações novas e sessões com mais de um cliente.
