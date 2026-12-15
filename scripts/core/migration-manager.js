@@ -1,3 +1,4 @@
+import { serializeActorPropertyWrite } from "./actor-property-writes.js";
 import { NEXUS_SKILLS, normalizeNexusProficientLevel } from "./skills.js";
 import { NEXUS_PROPERTY_SCHEMA_VERSION } from "./property-schema.js";
 import { moveActorAliasCustomData } from "./actor-aliases.js";
@@ -154,7 +155,10 @@ export function migrateLegacyActorData(dependencies) {
   const pending = pendingActorMigrations.get(actor);
   if (pending) return pending;
 
-  const operation = performLegacyActorDataMigration(dependencies);
+  // Join the same per-Actor transaction queue used by interactive property edits.
+  // The migration reads snapshots and then writes them; without this boundary, a
+  // concurrent edit can be overwritten by a stale migration snapshot.
+  const operation = serializeActorPropertyWrite(actor, () => performLegacyActorDataMigration(dependencies));
   pendingActorMigrations.set(actor, operation);
   return operation.finally(() => {
     if (pendingActorMigrations.get(actor) === operation) pendingActorMigrations.delete(actor);
