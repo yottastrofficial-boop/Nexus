@@ -225,3 +225,17 @@ A sétima fatia melhora a leitura rápida de listas extensas de comportamentos s
 - Nenhum dado persistido, ID, ordem, gatilho, condição, ação ou contrato do motor é alterado.
 
 **Validação automatizada:** testes cobrem contagens, exclusão de condições vazias, inclusão de ações desativadas e tolerância a estruturas ausentes. **Validação no Foundry VTT 14.360:** conferir cartões com muitos gatilhos, condições e ações, nomes longos, fluxos incompletos/desativados e leitura por tecnologia assistiva.
+
+
+### Modernização incremental — conflitos de atalhos (fase 8)
+
+A oitava fatia torna os conflitos de atalhos visíveis na lista de comportamentos, sem alterar o mecanismo de entrada ou a execução:
+
+- Cada cartão sinaliza quantos gatilhos de teclado configurados colidem com outros comportamentos executáveis.
+- O detalhe do cartão identifica o componente e o comportamento que compartilham o atalho.
+- A busca também encontra cartões com conflitos pelos termos “atalho” e “conflito”, além dos nomes dos destinos envolvidos.
+- A análise considera somente fluxos habilitados que possuam ao menos uma ação habilitada; fluxos desativados ou sem ações executáveis não geram alertas de colisão.
+- keyDown e keyUp continuam sendo fases distintas, e a comparação preserva a normalização de tecla e modificadores já utilizada pelo motor.
+- A detecção é informativa: não altera gatilhos, foco, prioridades, ordem ou política de execução e não escolhe automaticamente qual comportamento deve prevalecer.
+
+**Validação automatizada adicionada:** colisões entre fluxos ativos, normalização de maiúsculas/minúsculas e modificadores, exclusão de fluxos desativados/sem ações ativas e distinção entre pressionar/soltar. **Validação no Foundry VTT 14.360:** conferir a leitura do aviso em cartões estreitos, edição/remoção de atalhos, ativação/desativação dos fluxos e busca por nomes dos destinos.
