@@ -1775,8 +1775,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const target = config.targetPath ? normalizeInteractionPropertyPath(config.targetPath) : "";
       if (config.targetPath && !target) throw new Error("Propriedade de destino inválida.");
       if (target) {
-        await this.actor.update({ [`system.${target}`]: roll.total }, { render: false });
-        this._refreshBoundComponents({ system: Object.fromEntries([[target, roll.total]]) });
+        await serializeActorPropertyWrite(this.actor, async () => {
+          await this.actor.update({ [`system.${target}`]: roll.total }, { render: false });
+          this._refreshBoundComponents({ system: Object.fromEntries([[target, roll.total]]) });
+        });
       }
       return roll.total;
     }
@@ -1849,7 +1851,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       globalThis.ui?.notifications?.warn?.("Não foi encontrada uma imagem de token utilizável para copiar ao retrato do Actor.");
       return;
     }
-    await this.actor.update({ img: image });
+    await serializeActorPropertyWrite(this.actor, () => this.actor.update({ img: image }));
     const roots = [this.element, ...[...(this._nexusPanelWindows?.values?.() ?? [])].map(instance => instance?.element)].filter(Boolean);
     for (const root of roots) {
       root.querySelectorAll?.("[data-actor-portrait-preview]").forEach(node => { node.src = image; });
@@ -1860,20 +1862,24 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   async _adjustResource(path, delta) {
-    const alias = resolveAliasPath(this.actor, path);
-    const resource = alias.alias ? resolveNexusBinding(this.actor, path).value : getPath(this.actor.system, path);
-    const max = alias.alias ? resolveNexusBinding(this.actor, `${path}.max`).value : resource?.max;
-    const current = alias.alias ? resolveNexusBinding(this.actor, `${path}.value`).value : resource?.value;
-    const value = Math.max(0, Math.min(Number(max ?? Infinity), Number(current ?? 0) + delta));
-    if (alias.alias && !alias.path) {
-      const customData = clone(getCustomAliasData(this.actor));
-      foundry.utils.setProperty(customData, `${alias.alias.key}.value`, value);
-      await this.actor.setFlag("nexus", "customData", customData);
+    return serializeActorPropertyWrite(this.actor, async () => {
+      const alias = resolveAliasPath(this.actor, path);
+      const resource = alias.alias ? resolveNexusBinding(this.actor, path).value : getPath(this.actor.system, path);
+      const max = alias.alias ? resolveNexusBinding(this.actor, `${path}.max`).value : resource?.max;
+      const current = alias.alias ? resolveNexusBinding(this.actor, `${path}.value`).value : resource?.value;
+      const value = Math.max(0, Math.min(Number(max ?? Infinity), Number(current ?? 0) + delta));
+      if (alias.alias && !alias.path) {
+        const customData = clone(getCustomAliasData(this.actor));
+        foundry.utils.setProperty(customData, `${alias.alias.key}.value`, value);
+        await this.actor.setFlag("nexus", "customData", customData);
+        this._refreshBoundComponents();
+        return true;
+      }
+      const target = alias.alias ? alias.path : path;
+      await this.actor.update({ [`system.${target}.value`]: value });
       this._refreshBoundComponents();
       return true;
-    }
-    const target = alias.alias ? alias.path : path;
-    return this.actor.update({ [`system.${target}.value`]: value });
+    });
   }
   async _readLayouts() {
     const saved = this.actor.getFlag("nexus", "layouts");
