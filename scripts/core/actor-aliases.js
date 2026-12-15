@@ -72,8 +72,9 @@ export function normalizeActorAliasDefinition(alias, createId) {
  * Longest-prefix matching preserves nested aliases; conflicting legacy claims
  * are reported as ambiguous instead of selecting whichever definition is first.
  */
-export function resolveActorAliasPath(aliases, path) {
-  const normalizedPath = isSafeActorAliasKey(path);
+export function resolveActorAliasPath(aliases, path, normalizePath = isSafeActorAliasKey) {
+  const normalize = typeof normalizePath === "function" ? normalizePath : isSafeActorAliasKey;
+  const normalizedPath = isSafeActorAliasKey(normalize(path));
   if (!normalizedPath || !Array.isArray(aliases)) {
     return { alias: null, matchedKey: "", suffix: "", ambiguous: false };
   }
@@ -85,7 +86,7 @@ export function resolveActorAliasPath(aliases, path) {
         ? (Array.isArray(alias?.legacyKeys) ? alias.legacyKeys : [])
         : [alias?.key];
       for (const rawKey of keys) {
-        const key = isSafeActorAliasKey(rawKey);
+        const key = isSafeActorAliasKey(normalize(rawKey));
         if (key && (normalizedPath === key || normalizedPath.startsWith(`${key}.`))) {
           matches.push({ alias, matchedKey: key });
         }
