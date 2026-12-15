@@ -335,6 +335,21 @@ A varredura dos pontos de escrita da ficha encontrou caminhos que ainda não ent
 
 **Limites:** a avaliação da fórmula/rolagem continua ocorrendo antes de entrar na fila; a fila protege a gravação, não transforma a ação em transação distribuída nem garante exclusão entre clientes. Operações de layout continuam usando sua própria fila, pois atualizam outro conjunto de dados e têm estratégia de mesclagem específica. A varredura de escritas diretas deve continuar nos demais subsistemas antes de declarar concluída a auditoria de persistência.
 
+### 5.10 Coordenação da normalização do layout ativo durante migração
+
+A revisão das duas filas identificou que a migração legada também normaliza `flags.nexus.activeLayout`. Embora a migração esteja serializada pela fila de propriedades do Actor, a persistência de layouts e a troca de layout usam uma fila própria. Como a migração pode aguardar outras gravações do Actor depois de ler o layout ativo, uma operação de layout concorrente poderia persistir uma seleção mais recente e, em seguida, ser sobrescrita pelo valor calculado a partir do snapshot anterior.
+
+**Correção incremental nesta branch:**
+- `migrateLegacyActorData()` aceita um callback opcional para normalizar o layout ativo.
+- A integração da ficha fornece esse callback usando `_writeLayouts(layouts, activeId, { render: false })`, portanto a migração passa pela mesma fila, releitura e mesclagem dos layouts.
+- A fila de propriedades continua coordenando as demais alterações da migração; a fila de layouts continua responsável pelo conjunto de dados e pela seleção ativa.
+- O fallback direto de `setFlag()` é mantido para consumidores que invoquem a função de migração sem a integração da ficha.
+- Não há mudança no schema ou no formato persistido.
+
+**Testes:** adicionadas verificações para confirmar que a migração delega a normalização ao callback fornecido e que a ficha conecta esse callback ao escritor serializado de layouts.
+
+**Limite:** a coordenação é local ao cliente. Escritas concorrentes de outros clientes continuam dependendo das garantias de persistência do Foundry e não são transformadas em uma transação distribuída.
+
 ### 5.9 Coordenação da troca do layout ativo
 
 A revisão do caminho de persistência dos layouts encontrou uma operação que contornava a fila própria do Canvas: `_switchLayout()` alterava `flags.nexus.activeLayout` diretamente por `setFlag()`, enquanto `_writeLayouts()` persistia layouts e layout ativo em uma fila compartilhada por Actor.
