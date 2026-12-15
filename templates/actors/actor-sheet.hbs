@@ -12,7 +12,7 @@
           <button type="button" data-appearance-panel="behavior" title="Comportamento" aria-label="Comportamento"><i class="fa-solid fa-bolt" aria-hidden="true"></i></button>
         </nav>
         <div class="nexus-appearance-drawer">
-          <section class="nexus-tool-panel nexus-settings-panel" data-tool-panel="settings" hidden>
+          <section class="nexus-tool-panel nexus-settings-panel nexus-menu-panel" data-tool-panel="settings" data-menu-size="medium" hidden>
             <nav class="nexus-settings-rail" aria-label="Categorias de configurações">
               <button type="button" class="active" data-settings-section="organization" aria-label="Organização"><i class="fa-solid fa-grip" aria-hidden="true"></i></button>
             </nav>
@@ -26,7 +26,7 @@
               </section>
             </div>
           </section>
-          <section class="nexus-tool-panel" data-tool-panel="style" hidden>
+          <section class="nexus-tool-panel nexus-menu-panel" data-tool-panel="style" data-menu-size="medium" hidden>
             <h3>Aparência global</h3>
             <label>Tema base<select data-layout-setting="theme">{{#each nexus.themeChoices}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
             <div class="nexus-global-color-grid">
@@ -52,7 +52,7 @@
             <label>Valores em destaque (px)<input type="number" min="14" max="32" value="{{nexus.layout.valueFontSize}}" data-global-typography="valueFontSize"></label>
             <hr>
           </section>
-          <section class="nexus-tool-panel nexus-component-editor" data-tool-panel="component" hidden>
+          <section class="nexus-tool-panel nexus-component-editor nexus-menu-panel" data-tool-panel="component" data-menu-size="medium" hidden>
             <h3>Propriedades</h3>
             <section class="nexus-component-inspector" hidden>
               <nav class="nexus-inspector-tabs" data-inspector-tabs aria-label="Propriedades do componente">
@@ -200,11 +200,11 @@ remove legacy typography selects                  <label class="nexus-inspector-
             </section>
             <p class="nexus-inspector-empty">Selecione um único cartão no canvas ou na lista de camadas.</p>
           </section>
-          <section class="nexus-tool-panel nexus-behavior-editor" data-tool-panel="behavior" hidden>
+          <section class="nexus-tool-panel nexus-behavior-editor nexus-menu-panel" data-tool-panel="behavior" data-menu-size="medium" hidden>
             <p class="nexus-behavior-empty" data-behavior-empty>Selecione um componente no Canvas ou em Organização para editar seus comportamentos.</p>
             <div data-interaction-editor data-component-id=""></div>
           </section>
-          <section class="nexus-tool-panel nexus-alias-manager" data-tool-panel="aliases" hidden>
+          <section class="nexus-tool-panel nexus-alias-manager nexus-menu-panel" data-tool-panel="aliases" data-menu-size="medium" hidden>
             <nav class="nexus-data-mode" aria-label="Tipo de dado">
               <button type="button" data-alias-mode="custom" class="{{#if (eq nexus.aliasEditorMode "custom")}}active{{/if}}">Campos próprios</button>
               <button type="button" data-alias-mode="native" class="{{#if (eq nexus.aliasEditorMode "native")}}active{{/if}}">Dados do sistema</button>
@@ -318,7 +318,7 @@ remove legacy typography selects                  <label class="nexus-inspector-
               </section>
             {{/if}}
           </section>
-          <section class="nexus-tool-panel nexus-layer-panel" data-tool-panel="layers" hidden>
+          <section class="nexus-tool-panel nexus-layer-panel nexus-menu-panel" data-tool-panel="layers" data-menu-size="medium" hidden>
             <header class="nexus-layer-panel-header">
               <h3>Organização</h3>
             </header>
