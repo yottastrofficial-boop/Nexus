@@ -34,7 +34,10 @@ assert.ok(onRenderSource.includes("const generation = (this._nexusRenderGenerati
   "_onRender must own a generation so overlapping render continuations can be invalidated");
 assert.equal(onRenderSource.split("if (!isCurrentRender()) return;").length - 1, 3,
   "every asynchronous boundary in _onRender must stop when its render generation becomes stale");
-assert.ok(sheet.includes("_onClose(options) {\\n    // Invalida qualquer continuação assíncrona de _onRender antes de descartar recursos.\\n    this._nexusRenderGeneration = (this._nexusRenderGeneration ?? 0) + 1;"),
+const closeStart = sheet.indexOf("_onClose(options) {");
+const closeGeneration = sheet.indexOf("this._nexusRenderGeneration = (this._nexusRenderGeneration ?? 0) + 1;", closeStart);
+const closeCleanup = sheet.indexOf("this._nexusRefreshGeneration", closeStart);
+assert.ok(closeStart >= 0 && closeGeneration > closeStart && closeGeneration < closeCleanup,
   "closing the sheet must invalidate pending _onRender continuations before cleanup");
 
 console.log("NEXUS DOM lifecycle contract: OK");
