@@ -20,9 +20,9 @@ export function filterLayerEntries(entries = [], query = "") {
     const id = String(entry?.id ?? "");
     const label = String(entry?.label ?? "").toLocaleLowerCase();
     if (id && label.includes(normalized)) {
+      for (const ancestorId of ancestors) if (ancestorId) visibleIds.add(ancestorId);
       visibleIds.add(id);
       matchingIds.add(id);
-      for (const ancestorId of ancestors) if (ancestorId) visibleIds.add(ancestorId);
     }
     if (entry?.kind === "group" && id) ancestors[depth] = id;
     else ancestors.length = Math.min(ancestors.length, depth);
