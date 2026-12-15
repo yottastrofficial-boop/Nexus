@@ -7,14 +7,16 @@ test("descarta todos os recursos globais da ficha e zera seus registros", () => 
   const sheet = {
     _nexusSheetLibraryContextCleanup: () => calls.push("context-menu"),
     _nexusCreateGroupClickCleanup: () => calls.push("create-group"),
-    _nexusPendingResourceValueSavesCleanup: () => calls.push("pending-saves")
+    _nexusPendingResourceValueSavesCleanup: () => calls.push("pending-saves"),
+    _nexusPropertyPickerWindowCleanup: () => calls.push("property-picker-window")
   };
 
   assert.deepEqual(disposeActorSheetListenerResources(sheet), []);
-  assert.deepEqual(calls, ["context-menu", "create-group", "pending-saves"]);
+  assert.deepEqual(calls, ["context-menu", "create-group", "pending-saves", "property-picker-window"]);
   assert.equal(sheet._nexusSheetLibraryContextCleanup, null);
   assert.equal(sheet._nexusCreateGroupClickCleanup, null);
   assert.equal(sheet._nexusPendingResourceValueSavesCleanup, null);
+  assert.equal(sheet._nexusPropertyPickerWindowCleanup, null);
 });
 
 test("continua descartando os demais recursos quando uma rotina falha", () => {
