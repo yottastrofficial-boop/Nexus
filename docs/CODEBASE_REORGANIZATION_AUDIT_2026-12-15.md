@@ -335,6 +335,20 @@ A varredura dos pontos de escrita da ficha encontrou caminhos que ainda não ent
 
 **Limites:** a avaliação da fórmula/rolagem continua ocorrendo antes de entrar na fila; a fila protege a gravação, não transforma a ação em transação distribuída nem garante exclusão entre clientes. Operações de layout continuam usando sua própria fila, pois atualizam outro conjunto de dados e têm estratégia de mesclagem específica. A varredura de escritas diretas deve continuar nos demais subsistemas antes de declarar concluída a auditoria de persistência.
 
+### 5.11 Sincronização de Modelo Base na fila de propriedades do Actor
+
+A varredura de persistência identificou que `applyActorLibraryTemplateUpdate()` atualizava um Actor existente diretamente, fora de `serializeActorPropertyWrite()`. Essa operação pode alterar campos descritivos do Actor e os metadados do vínculo com o Modelo Base enquanto a ficha grava outras propriedades.
+
+**Correção incremental:**
+- A aplicação da atualização do Modelo Base agora usa a fila compartilhada por Actor.
+- O plano de sincronização é calculado dentro da fila, depois das gravações anteriores, para que a comparação com a linha de base considere o snapshot mais recente disponível no cliente.
+- A criação de novos Actors (`Actor.create`) e a inicialização em hooks `preCreate` permanecem fora dessa fila, pois não são atualizações concorrentes de um Actor já existente.
+- Não há mudança nos campos permitidos, nos dados persistidos ou no contrato público da função.
+
+**Teste:** adicionado cenário concorrente em que uma edição local termina antes da sincronização; o plano deve reconhecer o conflito e preservar a edição.
+
+**Limite:** a fila continua local ao cliente e não coordena gravações de outras sessões ou clientes Foundry.
+
 ### 5.10 Coordenação da normalização do layout ativo durante migração
 
 A revisão das duas filas identificou que a migração legada também normaliza `flags.nexus.activeLayout`. Embora a migração esteja serializada pela fila de propriedades do Actor, a persistência de layouts e a troca de layout usam uma fila própria. Como a migração pode aguardar outras gravações do Actor depois de ler o layout ativo, uma operação de layout concorrente poderia persistir uma seleção mais recente e, em seguida, ser sobrescrita pelo valor calculado a partir do snapshot anterior.
