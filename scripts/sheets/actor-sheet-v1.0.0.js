@@ -1181,8 +1181,15 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   async _onRender(context, options) {
+    const generation = (this._nexusRenderGeneration ?? 0) + 1;
+    this._nexusRenderGeneration = generation;
+    const isCurrentRender = () => this._nexusRenderGeneration === generation;
+
     await super._onRender(context, options);
+    if (!isCurrentRender()) return;
+
     const migrated = await this._migrateLegacyActorData();
+    if (!isCurrentRender()) return;
     if (migrated) {
       // The first render was prepared from the legacy snapshot. Refresh once
       // after migration so moved alias values appear without requiring a reopen.
@@ -1190,6 +1197,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       return;
     }
     const rulesDataMigrated = await this._ensureNexusRulesData();
+    if (!isCurrentRender()) return;
     if (rulesDataMigrated) {
       this._scheduleNexusRefresh();
       return;
@@ -4417,6 +4425,8 @@ if (!hasPath) propertyValueInput.value = "";
   }
 
   _onClose(options) {
+    // Invalida qualquer continuação assíncrona de _onRender antes de descartar recursos.
+    this._nexusRenderGeneration = (this._nexusRenderGeneration ?? 0) + 1;
     this._nexusRefreshGeneration = (this._nexusRefreshGeneration ?? 0) + 1;
     this._nexusRefreshScheduled = false;
     this._nexusCanvasEditorGeneration = (this._nexusCanvasEditorGeneration ?? 0) + 1;
