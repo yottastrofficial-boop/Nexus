@@ -880,7 +880,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       return result.migrated;
     }
 
-    const operation = (async () => {
+    const operation = serializeActorPropertyWrite(actor, async () => {
       try {
         const system = actor.system ?? {};
         const updates = getNexusAttributeInitializationUpdates(system);
@@ -919,7 +919,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         console.warn("NEXUS | Não foi possível inicializar os atributos e perícias do Actor.", error);
         return { ready: false, migrated: false };
       }
-    })();
+    });
 
     this._nexusRulesDataPromise = operation;
     pendingActorRulesInitialization.set(actor, operation);
