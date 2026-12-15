@@ -125,7 +125,7 @@ assert.equal((listeners.match(/const id = getInspectorComponentId\(\);/g) ?? [])
   "resource value writes and component reset actions must use the exact inspector target, never the first item in a multi-selection");
 assert.match(listeners, /const componentId = String\(control\.dataset\.componentId \|\| editor\?\.dataset\.componentId \|\| sheet\._componentEditorTargetId/,
   "interaction editor commands must resolve a stable component target and report missing targets");
-assert.match(interactions, /addFlowButton=btn\("\+","add-flow","",\{componentId:String\(component\.id\?\?"\"\)\}\)/,
+assert.match(interactions, /addFlowButton=btn\("Adicionar comportamento","add-flow","",\{componentId:String\(component\.id\?\?"\"\)\}\)/,
   "the add-flow control must carry its component identity explicitly");
 assert.match(nexus, /_nexusOpenPromise/,
   "concurrent public Library opens must share a single in-flight application render");

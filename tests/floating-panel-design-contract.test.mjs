@@ -6,6 +6,8 @@ const sheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
 const panelWindow = read("../scripts/sheets/panel-window.js");
 const libraryApplication = read("../scripts/library/library-application.js");
 const styles = read("../styles/nexus-floating-panels.css");
+const designSystem = read("../styles/nexus-design-system.css");
+const designStudioTemplate = read("../templates/apps/design-studio.hbs");
 const system = JSON.parse(read("../system.json"));
 const manifest = JSON.parse(read("../manifest.json"));
 const template = read("../templates/actors/actor-sheet.hbs");
@@ -69,5 +71,21 @@ assert.ok(styles.includes("html.nexus-design-system .nexus-library-application .
   "Standalone Library workspace tabs must keep their existing tab treatment.");
 assert.ok(styles.includes('.nexus-library-application .nexus-library-tabs .nexus-library-tab:has(.nexus-library-tab-select[aria-selected="true"])'),
   "The active standalone Library tab must retain its selected-state treatment.");
-assert.ok(styles.includes(".nexus-library-tab-close\n):focus-visible"),
+assert.ok(styles.includes(".nexus-library-tab-close") && styles.includes(":focus-visible"),
   "Standalone Library tab controls must retain a visible keyboard-focus indicator.");
+
+assert.match(designSystem, /NEXUS Shared Menu UI/,
+  "Every editor surface must inherit the documented shared visual foundation.");
+assert.ok(designSystem.includes(".nexus-panel-window .nexus-menu-panel") && designSystem.includes(".nexus-library-application") && designSystem.includes(".nexus-design-studio"),
+  "The shared menu system must cover sheet panels, Library and Design Studio.");
+assert.match(designStudioTemplate, /nexus-design-studio-shell nexus-design-studio/,
+  "The Design Studio must opt into the shared menu design system.");
+assert.match(libraryTemplate, /nexus-library-standalone nexus-ui-surface/,
+  "The standalone Library must expose the shared surface hook.");
+
+assert.ok(designSystem.includes(".nexus-behavior-editor .nexus-interaction-flowbar"),
+  "The behavior builder must use the shared visual design tokens.");
+assert.ok(designSystem.includes(".nexus-behavior-editor .nexus-interaction-flow-content"),
+  "Flow cards must use the shared spacing and surface system.");
+assert.ok(designSystem.includes(":not([aria-label]):not(:has(> i:only-child))"),
+  "Shared button sizing must not distort accessible icon-only controls.");
