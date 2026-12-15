@@ -1,7 +1,8 @@
 const CLEANUP_KEYS = [
   "_nexusSheetLibraryContextCleanup",
   "_nexusCreateGroupClickCleanup",
-  "_nexusPendingResourceValueSavesCleanup"
+  "_nexusPendingResourceValueSavesCleanup",
+  "_nexusPropertyPickerWindowCleanup"
 ];
 
 /**
