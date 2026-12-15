@@ -12,6 +12,7 @@ A separação é por responsabilidade e ciclo de vida, não por quantidade de ar
 |---|---|---|
 | `scripts/core/library-resource-registry.js` | Contratos de provedores, busca, filtros, paginação, resolução e ações contextuais | DOM, ficha, apresentação ou execução de conteúdo arbitrário |
 | `scripts/core/component-types.js` | Registro de tipos de componentes compartilhado por ficha, Biblioteca e validação de transferências | Dependências de interface ou DOM |
+| `scripts/core/library-media-model.js` | Validação segura de fontes, classificação de prévias e elegibilidade de inserção de mídia; funções puras compartilhadas | DOM, Explorer, ficha ou persistência |
 | `scripts/core/library-store.js` | Persistência e validação das definições pessoais NEXUS | Documentos Foundry ou preferências visuais |
 | `scripts/core/library-preferences.js` | Pastas, favoritos, recentes, coleções universais e atribuições | Alterar definições ou documentos de origem |
 | `scripts/core/logic-schemas.js` | Validadores inertes dos cinco tipos de Lógica, usando o parser seguro do Core | Executar código ou registrar executores arbitrários |
@@ -50,6 +51,12 @@ Provedores devem fornecer identidade estável por recurso e suportar consultas p
 - Provedores de módulos usam origem `module` por padrão; complementos podem declarar `addon`.
 
 Macros continuam documentos Foundry. Propriedades, Regras, Comportamentos, Fluxos e Funções continuam tipos distintos do NEXUS. A visão universal unifica descoberta e organização, não seus schemas, editores ou executores.
+
+
+
+### Modelo puro de mídia compartilhado
+
+A validação de origem e a classificação de prévias de mídia ficam em `scripts/core/library-media-model.js`. O módulo não cria DOM nem depende do Explorer, da ficha ou de persistência. A Biblioteca utiliza seu modelo para apresentar prévias; adaptadores da ficha utilizam `getLibraryMediaInsertionSource()` para validar inserção. `catalog-explorer.js` mantém a exportação de compatibilidade durante a transição, mas o consumidor da ficha importa diretamente o contrato do Core.
 
 ## Fluxo de dados
 
