@@ -21,6 +21,10 @@ export function activateActorAliasListeners(sheet, html, dependencies) {
     invalidateAliasDefinitionCache, getAliasDefinitions, getCustomAliasData,
     normalizeAliasDefinition, safeAliasKey, resolveNexusBinding, evaluateAliasExpression
   } = dependencies;
+  const renderGeneration = sheet._nexusRenderGeneration;
+  const isCurrentSheetView = () => sheet.rendered === true
+    && !!sheet.element?.isConnected
+    && sheet._nexusRenderGeneration === renderGeneration;
 
   // Serialize mutations from this editor with other Actor property writes.
   // The queue is per Actor and local to this client; it is not a cross-client lock.
@@ -76,7 +80,7 @@ export function activateActorAliasListeners(sheet, html, dependencies) {
     captureScroll(null, root);
     for (const entry of panelEntries) captureScroll(entry.key, entry.root);
     // A persistência pode concluir depois do fechamento; não reabra a ficha só para restaurar a UI.
-    if (sheet.rendered !== true || !sheet.element?.isConnected) return false;
+    if (!isCurrentSheetView()) return false;
     await sheet.render({ force: true });
     const restore = () => {
       for (const state of scrollState) {
