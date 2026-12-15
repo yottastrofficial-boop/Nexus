@@ -978,40 +978,9 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       setShortcutLabel(capture, [...modifiers.map(value => ({ctrl:"Ctrl",shift:"Shift",alt:"Alt",meta:"Meta"}[value]??value)), event.key === " " ? "Espaço" : event.key].join(" + "));
       persistInteractionEditor(capture, null);
     });
-    $(document).on(`click${inspectorNamespace}`, ".nexus-behavior-editor [data-interaction-flow-tab]", event => {
-      event.preventDefault(); event.stopPropagation();
-      const tab=event.currentTarget,editor=tab.closest("[data-interaction-editor]"),flowId=tab.dataset.interactionFlowTab;
-      if(!editor||!flowId)return;
-      editor.dataset.activeInteractionId=flowId;
-      editor.querySelectorAll("[data-interaction-flow-tab]").forEach(item=>{
-        const active=item===tab;item.classList.toggle("active",active);item.setAttribute("aria-selected",String(active));
-      });
-      editor.querySelectorAll("[data-interaction-flow-panel]").forEach(panel=>{panel.hidden=panel.dataset.interactionFlowPanel!==flowId;});
-    });
     $(document).on(`click${inspectorNamespace}`, ".nexus-behavior-editor [data-interaction-action], .nexus-component-inspector [data-interaction-action]", async event => {
       event.preventDefault(); event.stopPropagation();
       const button=event.currentTarget;
-      if(button.dataset.interactionAction==="edit-flow-name"){
-        const editor=button.closest("[data-interaction-editor]");
-        const flowId=button.dataset.interactionId;
-        const tab=editor?.querySelector(`[data-interaction-flow-tab="${CSS.escape(flowId)}"]`);
-        if(!tab)return;
-        const previousName=tab.textContent.trim();
-        const input=document.createElement("input");
-        input.type="text";input.value=previousName;input.maxLength=60;input.setAttribute("aria-label","Nome do fluxo");
-        input.dataset.interactionScope="flow";input.dataset.interactionField="name";input.dataset.interactionId=flowId;
-        input.dataset.componentId=editor.dataset.componentId??"";
-        input.addEventListener("keydown",keyEvent=>{
-          if(keyEvent.key==="Enter"){keyEvent.preventDefault();input.blur();}
-          if(keyEvent.key==="Escape"){keyEvent.preventDefault();input.value=previousName;input.dataset.cancelRename="true";input.blur();}
-        });
-        input.addEventListener("blur",async()=>{
-          if(input.dataset.cancelRename==="true"||!input.value.trim()){tab.textContent=previousName;return;}
-          await persistInteractionEditor(input,null);
-        },{once:true});
-        tab.replaceChildren(input);input.focus();input.select();
-        return;
-      }
       if(button.dataset.interactionAction==="capture-key"){
         const active=button.classList.contains("is-capturing");
         document.querySelectorAll(".nexus-interaction-trigger-row .is-capturing").forEach(item=>{item.classList.remove("is-capturing");setShortcutLabel(item,item.dataset.capturedKey?[...String(item.dataset.capturedModifiers||"").split("+").filter(Boolean).map(value=>({ctrl:"Ctrl",shift:"Shift",alt:"Alt",meta:"Meta"}[value]??value)),item.dataset.capturedKey===" "?"Espaço":item.dataset.capturedKey].join(" + "):"Definir combinação…");});
