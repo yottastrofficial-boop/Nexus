@@ -378,7 +378,7 @@ const resolveAliasPath = (actor, path) => {
   const aliases = [...getNativePropertyDefinitions(actor), ...getAliasDefinitions(actor)];
   // Canonical keys take precedence; legacy keys must identify exactly one alias.
   const lookupPath = normalizeNexusPropertyPath(path);
-  const match = resolveActorAliasPath(aliases, lookupPath);
+  const match = resolveActorAliasPath(aliases, lookupPath, normalizeNexusPropertyPath);
   if (match.ambiguous) return { path: "", alias: null, suffix: "", ambiguous: true };
   const alias = match.alias;
   if (!alias) return { path, alias: null, suffix: "", ambiguous: false };
