@@ -104,7 +104,6 @@ test("permite invalidar caches após atualização de flags do Actor", () => {
   assert.equal(provider.getAliasDefinitions(actor)[0].id, "second");
 
   actor.system.custom.score = 2;
-  actor._stats = { modifiedTime: 2 };
   assert.equal(provider.getNativePropertyDefinitions(actor), firstNative);
   provider.invalidateNativePropertyCache(actor);
   assert.notEqual(provider.getNativePropertyDefinitions(actor), firstNative);
