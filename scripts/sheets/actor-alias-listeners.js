@@ -8,6 +8,7 @@ import {
   createActorAliasCopyDefinition,
   getActorAliasCustomValue
 } from "../core/actor-aliases.js";
+import { matchesAliasSearch } from "./alias-search.js";
 
 /**
  * Alias manager UI events and their focused render-state restoration.
@@ -145,6 +146,43 @@ export function activateActorAliasListeners(sheet, html, dependencies) {
     const created = await createAlias(label, type, valueType, source, targetPath, event.currentTarget);
     if (created) { const name = panel?.querySelector("[data-alias-new-name]"); if (name) name.value = ""; }
   });
+  const bindAliasListSearch = (mode, selectSelector) => {
+    const panel = sheet._nexusPanelWindows?.get("aliases")?.element
+      ?.querySelector?.(".nexus-alias-manager") ?? html?.[0]?.querySelector?.(".nexus-alias-manager");
+    const search = panel?.querySelector(`[data-alias-list-search="${mode}"]`);
+    const select = panel?.querySelector(selectSelector);
+    const status = panel?.querySelector(`[data-alias-list-status="${mode}"]`);
+    if (!search || !select || search.dataset.bound === "true") return;
+    search.dataset.bound = "true";
+    const apply = () => {
+      const query = search.value;
+      let visible = 0;
+      const options = [...select.options];
+      for (const option of options) {
+        if (!option.value) { option.hidden = false; continue; }
+        const matches = matchesAliasSearch(option.textContent, option.value, query);
+        option.hidden = !matches && option.value !== select.value;
+        if (matches) visible++;
+      }
+      if (status) {
+        status.hidden = !query.trim();
+        status.textContent = query.trim()
+          ? `${visible} de ${Math.max(0, options.length - 1)} propriedades correspondentes`
+          : "";
+      }
+    };
+    search.addEventListener("input", apply);
+    search.addEventListener("search", apply);
+    search.addEventListener("keydown", event => {
+      if (event.key === "Escape" && search.value) {
+        search.value = "";
+        apply();
+        search.blur();
+      }
+    });
+  };
+  bindAliasListSearch("custom", "[data-alias-select]");
+  bindAliasListSearch("native", "[data-native-property-select]");
   html.find("[data-alias-select]").on("change", event => { sheet._selectedAliasId = event.currentTarget.value || null; renderDataEditorPreservingState(event.currentTarget); });
   html.find("[data-alias-mode]").on("click", event => { sheet._aliasEditorMode = event.currentTarget.dataset.aliasMode === "native" ? "native" : "custom"; renderDataEditorPreservingState(event.currentTarget); });
   html.find("[data-native-property-select]").on("change", event => { sheet._selectedNativePropertyId = event.currentTarget.value || null; renderDataEditorPreservingState(event.currentTarget); });
