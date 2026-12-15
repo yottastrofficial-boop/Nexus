@@ -100,3 +100,18 @@ O Canvas continua sendo a superfície central. O menu de contexto deve oferecer 
 3. Definir e testar o contrato do Inspector contextual antes de migrar Propriedades e Organização.
 4. Migrar os demais destinos um por vez, preservando janelas e estados atuais até comprovar paridade funcional.
 5. Só depois avaliar a remoção de navegação redundante ou a consolidação de painéis.
+
+
+## Modernização da interface — fase 1 (em implementação)
+
+**Branch:** `feat/editor-menus-modernization-phase-1`
+
+A primeira fatia trata da usabilidade física das janelas flutuantes, sem consolidar nem remover destinos:
+
+- Janelas dos editores passam a permitir redimensionamento pelo usuário.
+- Limites mínimos de 320 × 360 px evitam painéis impraticavelmente pequenos.
+- Grades densas passam a uma coluna em janelas estreitas, reduzindo compressão e rolagem horizontal.
+- A Biblioteca permanece independente, com suas dimensões e fluxo próprios.
+- A alteração não modifica IDs, dados persistidos, chaves dos painéis ou lógica de edição.
+
+O redimensionamento é uma preferência de sessão da janela nesta etapa; persistência de dimensões e posições será avaliada separadamente, após validar o ciclo de vida ApplicationV2 e a restauração de janelas.
