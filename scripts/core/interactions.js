@@ -502,7 +502,7 @@ export function renderInteractionEditor(container,component,components=[],librar
  addFlowButton.setAttribute("aria-label","Adicionar comportamento");
  flowTools.append(addFlowButton);
  if(library.length){
-   const select=control("select","",[["","Salvos…"],...library.map(item=>[item.id,item.name])],"Comportamento salvo");
+   const select=control("select","",[["","Inserir salvo…"],...library.map(item=>[item.id,item.name])],"Comportamento salvo");
    select.dataset.interactionLibrarySelect="";
    const insertSaved=btn("Inserir","add-library-flow","",{componentId:String(component.id??"")});
     insertSaved.classList.add("nexus-interaction-insert-saved");
