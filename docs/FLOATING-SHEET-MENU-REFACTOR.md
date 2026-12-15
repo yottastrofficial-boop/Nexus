@@ -163,3 +163,20 @@ A primeira melhoria funcional deste destino prioriza localizar propriedades sem 
 Esta etapa deliberadamente não altera IDs, chaves, aliases, caminhos canônicos, flags do Actor, valores de propriedades, fórmulas ou migrações. Também não introduz exclusão em lote, agrupamento novo ou conversão de esquema.
 
 **Validação necessária no Foundry VTT 14.360:** alternar entre Campos próprios e Dados do sistema, buscar por nome e caminho, selecionar resultados, editar/restaurar/excluir propriedades, trocar de modo e confirmar que foco e estado permanecem coerentes.
+
+
+### Modernização incremental — Comportamento (fase 4)
+
+A próxima fatia do editor de Comportamento melhora a descoberta e navegação de fluxos existentes sem alterar seu modelo nem o motor de execução:
+
+- Campo de busca por nome do comportamento, tipo de gatilho e tipo/nome de ação.
+- Correspondência sem distinção entre maiúsculas/minúsculas e com normalização de espaços externos.
+- Exibe a quantidade de fluxos correspondentes.
+- Escape limpa a busca.
+- A consulta é preservada durante a reconstrução do editor para o mesmo componente.
+- A filtragem apenas oculta cartões existentes; não exclui, reordena, desativa, altera IDs ou modifica a configuração dos fluxos.
+- Estilos no CSS-base, sem dependência do Design System opcional.
+
+A busca é deliberadamente limitada aos metadados de navegação do fluxo; não inspeciona configurações arbitrárias de ações nem expressões de condições, evitando resultados confusos e acoplamento a schemas de módulos.
+
+**Validação no Foundry VTT 14.360:** testar busca com muitos fluxos, nomes semelhantes, gatilhos múltiplos, ações renomeadas, fluxo expandido/recolhido, alterações que provoquem re-render, limpar com Escape e verificar que a ordem e os dados persistidos permanecem intactos.
