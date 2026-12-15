@@ -2388,7 +2388,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (!id) return;
     const layouts = await this._readLayouts();
     if (layouts[id]) {
-      await this.actor.setFlag("nexus", "activeLayout", id);
+      // Active-layout changes share the same queue as layout snapshots. A direct
+      // setFlag here could race with _writeLayouts and be overwritten by its
+      // previously captured active-layout value.
+      await this._writeLayouts(layouts, id, { render: false });
       this._selectedIds = new Set();
       this._selectedGroupId = null;
       this.render({ force: true });
