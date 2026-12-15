@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { saveSheetResourceToLibrary, getLibraryFolderOptions, promptSaveSheetResource } from "../scripts/core/library-sheet-save.js";
 import { ensureLibraryDefaultFolders } from "../scripts/core/library-preferences.js";
+import { updateNexusLibraryCollection } from "../scripts/core/library-store.js";
 
 function createUser() {
   const flags = new Map();
@@ -131,4 +132,57 @@ test("o salvamento da ficha abre a Biblioteca e delega a interface de destino a 
   assert.equal(received.initialName, "PV");
   assert.equal(received.payload, payload);
   assert.equal(rendered, true);
+});
+
+test("espelha coleções legadas dentro da mesma fila da gravação canônica", async () => {
+  const user = createUser();
+  const originalSetFlag = user.setFlag.bind(user);
+  let releaseFirstCanonical;
+  let firstCanonicalStarted;
+  const canonicalStarted = new Promise(resolve => { firstCanonicalStarted = resolve; });
+  let blockFirstCanonical = true;
+  user.setFlag = async (scope, key, value) => {
+    if (key === "libraryStore" && blockFirstCanonical) {
+      blockFirstCanonical = false;
+      firstCanonicalStarted();
+      await new Promise(resolve => { releaseFirstCanonical = resolve; });
+    }
+    await originalSetFlag(scope, key, value);
+  };
+
+  const firstSave = saveSheetResourceToLibrary({
+    format: "NEXUS-SHEET-RESOURCE",
+    version: 1,
+    items: [{ kind: "component", name: "Primeiro", type: "text", settings: {} }]
+  }, { user, componentTypes: ["text"] });
+
+  await canonicalStarted;
+  const secondSave = updateNexusLibraryCollection(user, "components", entries => [
+    ...entries,
+    { id: "component-second", label: "Segundo", type: "text", settings: {} }
+  ]);
+  releaseFirstCanonical();
+  await Promise.all([firstSave, secondSave]);
+
+  const canonical = user.getFlag("nexus", "libraryStore").collections.components;
+  const legacy = user.getFlag("nexus", "libraryComponents");
+  assert.equal(canonical.length, 2);
+  assert.deepEqual(legacy.map(entry => entry.id), canonical.map(entry => entry.id));
+});
+
+test("falha no espelho legado gera aviso sem desfazer a gravação canônica", async () => {
+  const user = createUser();
+  const originalSetFlag = user.setFlag.bind(user);
+  user.setFlag = async (scope, key, value) => {
+    if (key === "libraryComponents") throw new Error("mirror unavailable");
+    return originalSetFlag(scope, key, value);
+  };
+  const result = await saveSheetResourceToLibrary({
+    format: "NEXUS-SHEET-RESOURCE",
+    version: 1,
+    items: [{ kind: "component", name: "PV", type: "text", settings: {} }]
+  }, { user, componentTypes: ["text"] });
+  assert.equal(user.getFlag("nexus", "libraryStore").collections.components.length, 1);
+  assert.equal(result.warnings.length, 1);
+  assert.match(result.warnings[0], /mirror unavailable/);
 });
