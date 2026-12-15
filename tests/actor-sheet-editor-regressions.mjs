@@ -31,6 +31,10 @@ assert.match(listeners, /folder\\.hidden = !result\\.visibleIds\\.has\\(id\\)/,
   "filtering must hide irrelevant rows without rebuilding or mutating the hierarchy");
 assert.match(layerFilterSource, /for \\(const ancestorId of ancestors\\)/,
   "a matching descendant must keep all ancestor groups visible");
+assert.match(listeners, /hiddenByCollapsedAncestor[\\s\\S]*?sheet\\._collapsedLayerGroups\\?\\.has\\(id\\)/,
+  "clearing a hierarchy search must restore the user's collapsed-group state");
+assert.match(listeners, /layerSearch\\?\\.value\\) layerSearch\\.dispatchEvent/,
+  "changing group expansion during a search must reapply the active filter");
 
 
 const components = [{ id: "component-a" }, { id: "component-b" }];
