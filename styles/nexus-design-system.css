@@ -2234,7 +2234,7 @@ html.nexus-design-system :is(
 html.nexus-design-system :is(
   .nexus-panel-window .nexus-menu-panel,
   .nexus-library-application .nexus-library-panel,
-  .nexus-design-studio .nexus-design-studio-shell
+  .nexus-design-studio-shell
 ) {
   color: var(--nexus-menu-text);
   font-family: var(--nexus-font-ui, system-ui, sans-serif);
