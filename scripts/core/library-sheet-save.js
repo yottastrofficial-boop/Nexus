@@ -114,13 +114,23 @@ export async function saveSheetResourceToLibrary(payload, {
     }
   });
   if (folderId && typeof savePreferences === "function") {
-    await savePreferences(current => {
-      let next = ensureLibraryDefaultFolders(current);
-      for (const item of normalized) {
-        next = assignLibraryEntryFolder(next, item.collection, item.entry.id, folderId);
-      }
-      return next;
-    });
+    try {
+      await savePreferences(current => {
+        let next = ensureLibraryDefaultFolders(current);
+        for (const item of normalized) {
+          next = assignLibraryEntryFolder(next, item.collection, item.entry.id, folderId);
+        }
+        return next;
+      });
+    } catch (error) {
+      // The canonical resource is already committed. Folder assignment is
+      // secondary metadata, so report a partial result instead of implying
+      // that the resource save failed and inviting a duplicate retry.
+      mirrorWarnings.push(
+        "Recurso salvo, mas não foi possível confirmar sua atribuição à pasta: " +
+        String(error?.message ?? error)
+      );
+    }
   }
   return Object.freeze({
     saved: normalized.length,
