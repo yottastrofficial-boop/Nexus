@@ -1,0 +1,133 @@
+import { matchesLibrarySearchQuery } from "./library-search-query.js";
+import { buildFoundryDocumentSearchRecord } from "./foundry-document-bridge.js";
+import { createActorFromLibraryTemplate } from "./actor-library-template.js";
+import { safeLimit, safeOffset } from "./library-resource-utils.js";
+
+export function createFoundryLibraryProvider({ documentBridge } = {}) {
+  if (!documentBridge || typeof documentBridge.list !== "function" || typeof documentBridge.resolve !== "function") {
+    throw new TypeError("O FoundryDocumentBridge é obrigatório.");
+  }
+  const toResource = record => ({
+    id: record.uuid,
+    kind: "document",
+    type: record.type,
+    documentType: record.documentType ?? "",
+    packLabel: record.packLabel ?? "",
+    name: record.name,
+    modifiedAt: record.modifiedAt ?? "",
+    description: "",
+    tags: [record.type, record.isCompendium ? "compendium" : "world"],
+    thumbnail: record.img,
+    folder: record.folder,
+    origin: record.isCompendium ? "compendium" : "world",
+    reference: {
+      providerId: "foundry-documents",
+      uuid: record.uuid,
+      ...(record.documentName ? { documentName: record.documentName } : {}),
+      ...(record.documentType ? { documentType: record.documentType } : {}),
+      ...(record.pack ? { pack: record.pack } : {})
+    },
+    capabilities: ["resolve"],
+    isExternal: false,
+    isCompendium: record.isCompendium
+  });
+
+  const list = async ({
+    query = "",
+    type = "all",
+    kind = "all",
+    limit = 30,
+    cursor = 0,
+    compendiumIds = [],
+    ids = [],
+    tags = [],
+    origin = "all",
+    libraryFolderId = ""
+  } = {}) => {
+    if (kind !== "all" && kind !== "document") {
+      return { items: [], total: 0, hasMore: false, nextCursor: null };
+    }
+    const validTypes = new Set(Object.keys(documentBridge.types ?? {}));
+    const requestedType = type === "all" || !validTypes.has(type) ? "all" : type;
+    const requestedIds = [...new Set(Array.isArray(ids) ? ids.map(String).filter(Boolean).slice(0, 500) : [])];
+    if (libraryFolderId && !requestedIds.length) return { items: [], total: 0, hasMore: false, nextCursor: null };
+
+    if (requestedIds.length) {
+      const requestedTags = Array.isArray(tags) ? tags.map(value => String(value).toLocaleLowerCase()) : [];
+      if (typeof documentBridge.reference !== "function") {
+        throw new Error("O bridge de documentos não oferece referências estáveis para esta consulta.");
+      }
+      const records = await Promise.all(requestedIds.map(async uuid => {
+        try {
+          const document = await documentBridge.resolve({ uuid });
+          return documentBridge.reference(document);
+        } catch {
+          return null;
+        }
+      }));
+      const items = records.filter(record =>
+        record &&
+        !(record.documentName === "Item" && String(record.documentType ?? "").toLocaleLowerCase() === "weapon") &&
+        (requestedType === "all" || record.type === requestedType) &&
+        matchesLibrarySearchQuery(buildFoundryDocumentSearchRecord(record), query)
+      ).map(toResource).filter(resource =>
+        (!requestedTags.length || requestedTags.every(tag => resource.tags.some(value => value.toLocaleLowerCase() === tag))) &&
+        (origin === "all" || resource.origin === origin)
+      );
+      return { items, total: items.length, hasMore: false, nextCursor: null, errors: [] };
+    }
+
+    const offset = safeOffset(cursor);
+    const page = await documentBridge.list({
+      type: requestedType,
+      query,
+      offset,
+      limit: safeLimit(limit),
+      compendiumIds,
+      tags,
+      origin
+    });
+    return {
+      items: page.items.map(toResource).filter(resource => origin === "all" || resource.origin === origin),
+      total: page.total,
+      hasMore: page.hasMore,
+      nextCursor: page.hasMore ? offset + page.items.length : null,
+      errors: page.errors ?? []
+    };
+  };
+
+  return Object.freeze({
+    id: "foundry-documents",
+    label: "Documentos Foundry",
+    kinds: Object.freeze(["document"]),
+    list,
+    resolve: reference => documentBridge.resolve(reference),
+    getActions: reference => [
+      { id: "open", label: "Abrir documento" },
+      ...(reference?.documentName === "Actor" && globalThis.game?.user?.isGM === true
+        ? [{ id: "create-character-from-template", label: "Criar personagem a partir deste modelo" }]
+        : [])
+    ],
+    executeAction: async (actionId, reference) => {
+      const document = await documentBridge.resolve(reference);
+      if (actionId === "open") {
+        if (typeof document?.sheet?.render !== "function") {
+          throw new Error("Este documento não possui uma ficha que possa ser aberta.");
+        }
+        document.sheet.render(true);
+        return { opened: true, uuid: reference.uuid };
+      }
+      if (actionId === "create-character-from-template") {
+        if (document?.documentName !== "Actor") throw new Error("A origem não é um Actor modelo.");
+        const actor = await createActorFromLibraryTemplate(document, {
+          ActorClass: globalThis.Actor,
+          user: globalThis.game?.user,
+          name: String(document.name ?? "Personagem").slice(0, 160)
+        });
+        return { created: true, actorId: actor.id, actor };
+      }
+      throw new Error("Operação de documento Foundry não reconhecida.");
+    }
+  });
+}
+
