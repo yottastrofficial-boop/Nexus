@@ -7,7 +7,7 @@
 - Implementa navegação por teclado nas abas do Estúdio de Aparência, com setas, Home/End e foco móvel conforme o padrão de tabs.
 - Expande os contratos automatizados para comportamentos, menus contextuais, janelas flutuantes e acessibilidade do Estúdio.
 - Não altera o modelo persistido dos personagens, o motor de execução de interações ou as regras do NEXUS RPG.
-- A publicação estável e a sincronização do manifesto são realizadas pelo workflow oficial somente depois da validação e do envio do pacote.
+- Release estável v1.0.0.251 publicada; o workflow confirmou o asset nexus.zip e sincronizou manifest.json e system.json. A homologação manual no Foundry VTT 14.360 permanece necessária.
 
 ## 1.0.0.250 — Canvas, menus minimalistas e abas da Biblioteca
 
