@@ -5,7 +5,7 @@
 - Implementa navegação por teclado nas abas do Estúdio de Aparência, incluindo setas e Home/End com foco móvel.
 - Amplia a auditoria automatizada dos menus, janelas, editor de comportamentos e contratos de acessibilidade.
 - Preserva o motor de execução, os dados persistidos, a arquitetura dos menus e as regras de RPG.
-- Pacote em validação; a publicação estável e a sincronização do manifesto dependem da confirmação do ZIP pelo workflow oficial.
+- Release estável v1.0.0.251, asset nexus.zip e sincronização do manifesto confirmados pelo workflow oficial.
 - Homologação visual e funcional manual no Foundry VTT 14.360 permanece pendente.
 
 ## 1.0.0.250 — Canvas, menus minimalistas e abas da Biblioteca
