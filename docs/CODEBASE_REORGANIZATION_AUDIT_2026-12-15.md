@@ -389,3 +389,19 @@ Essas operações podem se sobrepor. Uma gravação de layout que já esteja agu
 - Foi adicionado um contrato estrutural em `actor-write-coordination.test.mjs` para impedir que a troca volte a gravar `activeLayout` diretamente.
 
 A mudança não altera o formato persistido; apenas unifica o caminho de escrita. A coordenação continua local ao cliente. A interação com gravações de layout realizadas por outros clientes precisa ser avaliada separadamente no contexto do Foundry.
+
+### 5.13 Resultado parcial ao falhar a organização pós-salvamento da Biblioteca
+
+A revisão do fluxo de salvamento de recursos da ficha encontrou duas persistências distintas e sequenciais: primeiro a definição é gravada no armazenamento canônico da Biblioteca; depois, quando uma pasta foi escolhida, a preferência de organização recebe a atribuição do recurso.
+
+A segunda etapa é metadado organizacional, não parte do conteúdo da definição. Se ela falhasse, `saveSheetResourceToLibrary()` propagava a exceção como se o salvamento inteiro tivesse falhado, embora o recurso já estivesse persistido. Na interface, isso podia induzir uma nova tentativa e criar uma cópia adicional.
+
+**Correção incremental:**
+- A gravação canônica continua sendo a operação principal e não é revertida por falha posterior de organização.
+- Falha na atribuição à pasta agora é devolvida em `warnings`, com indicação explícita de que o recurso foi salvo e a organização não pôde ser confirmada.
+- A janela da Biblioteca apresenta o aviso após a confirmação do salvamento, sem classificar o recurso persistido como falha total.
+- O contrato de retorno existente (`saved`, `items`, `warnings`) é preservado; nenhuma estrutura persistida, ID ou schema foi alterado.
+
+**Teste:** `tests/library-sheet-save.test.mjs` agora cobre a falha da atualização de preferências depois da gravação canônica e verifica que o recurso permanece salvo, com aviso de resultado parcial.
+
+**Limite:** as duas gravações continuam sendo operações separadas; esta mudança torna o resultado parcial explícito, mas não cria transação atômica entre o armazenamento canônico e as preferências do usuário.
