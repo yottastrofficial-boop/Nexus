@@ -41,7 +41,7 @@ test("resolver returns a stable structured result for a direct Actor system valu
 
 test("resolver uses adapter precedence and preserves source metadata", () => {
   const resolver = createActorPropertyResolver({
-    normalizePath: path => String(path).replace(/^system\\./, ""),
+    normalizePath: path => String(path).startsWith("system.") ? String(path).slice(7) : String(path),
     adapters: [
       { origin: "rulebook", resolve: ({ path }) => path === "identity.level"
         ? { matched: true, value: 0, sourcePath: "progression.level", readOnly: true }
