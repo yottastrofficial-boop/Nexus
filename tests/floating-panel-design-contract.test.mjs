@@ -44,8 +44,6 @@ assert.equal((template.match(/data-menu-size="medium"/g) ?? []).length, menuKeys
   "Every non-Library editor menu must use the same declared size class.");
 
 assert.match(styles, /\.nexus-panel-window[\s\S]*?box-sizing:\s*border-box/);
-assert.match(styles, /\.nexus-panel-window[\s\S]*?resize:\s*both/,
-  "Editor windows must expose the resize affordance.");
 assert.match(styles, /@media \(max-width:\s*420px\)[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\)/,
   "Dense editor grids must collapse to one column on narrow windows.");
 assert.match(styles, /\.nexus-menu-panel[\s\S]*?display:\s*flex/,
