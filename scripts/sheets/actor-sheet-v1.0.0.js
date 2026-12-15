@@ -689,8 +689,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
         shortKey: item.key.split(".").at(-1),
         currentValue,
         maxValue: item.type === "resource" ? (raw?.max ?? "") : "",
-        checkbonus: getPath(customAliasData, `${item.key}.checkbonus`) ?? "",
-        roll: getPath(customAliasData, `${item.key}.roll`) ?? ""
+        checkbonus: getActorAliasCustomValue(customAliasData, item)?.checkbonus ?? "",
+        roll: getActorAliasCustomValue(customAliasData, item)?.roll ?? ""
       };
     });
 
