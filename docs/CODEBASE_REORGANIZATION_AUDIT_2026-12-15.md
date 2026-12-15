@@ -201,5 +201,5 @@ As fases podem ter subetapas pequenas. A ordem exata será ajustada após o mapa
 - [ ] Auditoria detalhada dos modelos persistidos e compatibilidade.
 - [x] Primeira extração de contrato puro compartilhado entre Biblioteca e ficha implementada nesta branch.
 - [x] Adaptador da ficha para aplicação de recursos da Biblioteca extraído e coberto por testes simulados.
-- [x] CI do commit `2a8019c0f244b844132df98e4b17e4fec7b8b55a`: workflow Validate NEXUS aprovado; suíte com 106/106 arquivos de teste aprovados.
+- [x] CI do commit `77c2c6c1552ccd876f41ef3fe5bfaaad9c18d7bb`: workflow Validate NEXUS aprovado; suíte com 107/107 arquivos de teste aprovados. O workflow Validate and Release também concluiu, com a etapa de release ignorada para a PR.
 - [ ] Refatorações incrementais e validações por domínio.
