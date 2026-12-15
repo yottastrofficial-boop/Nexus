@@ -1,3 +1,13 @@
+## 1.0.0.252 — padronização visual e comportamentos
+
+- Introduz uma fundação visual compartilhada para menus de ficha, Biblioteca e Estúdio de Aparência, com tokens comuns de espaçamento, tipografia, superfícies, campos, abas e foco.
+- Preserva as estruturas específicas de cada ferramenta, evitando impor o mesmo layout a editores com funções diferentes.
+- Mantém botões compactos e controles acessíveis apenas por ícone fora da regra geral de altura dos botões textuais.
+- Aprimora a criação de comportamentos com ação explícita, orientação inicial acionável e texto mais claro para inserir comportamentos salvos.
+- Mantém o motor de interações e o formato persistido existentes; não altera regras do RPG nem introduz execução arbitrária de JavaScript.
+- Atualiza contratos automatizados e validação do pacote Foundry.
+- CI e construção do pacote aprovadas; a homologação manual no Foundry VTT 14.360 continua necessária.
+
 ## 1.0.0.251 — menus, comportamentos e acessibilidade
 
 - Reorganiza o editor de comportamentos em cartões expansíveis, com regras por propriedade, comparação e valor editáveis diretamente.
