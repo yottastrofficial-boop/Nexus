@@ -100,7 +100,7 @@ export function resolveActorAliasPath(aliases, path) {
     return {
       alias: winner.alias,
       matchedKey: winner.matchedKey,
-      suffix: normalizedPath.slice(winner.matchedKey.length).replace(/^\\./, ""),
+      suffix: normalizedPath.slice(winner.matchedKey.length).replace(/^\./, ""),
       ambiguous: false
     };
   };
