@@ -214,6 +214,21 @@ A revisão dos fluxos assíncronos iniciados pela UI encontrou outro risco: uma 
 
 **Limites:** não foi feita uma varredura exaustiva de todos os métodos assíncronos da classe principal. Operações de domínio devem continuar sendo revisadas separadamente para distinguir efeitos persistentes válidos de efeitos visuais descartáveis. A homologação de fechamento durante operações no Foundry VTT 14.360 permanece pendente.
 
+### 5.6 Invalidação de restaurações visuais agendadas por renderizações anteriores
+
+A revisão da concorrência da própria classe da ficha encontrou uma continuação visual ainda sem ownership de geração: `render()` captura foco, valores temporários e posições de rolagem, e agenda sua restauração em dois `requestAnimationFrame`. Diferentemente das continuações de `_onRender()` e dos refreshes de listeners, essa restauração não verificava se uma nova solicitação de render havia substituído a view capturada.
+
+**Correção incremental:**
+- Cada chamada a `render()` agora incrementa `_nexusUiRestoreGeneration` e captura a geração correspondente.
+- A continuação só agenda a restauração se ainda pertencer à geração atual.
+- A própria restauração volta a verificar a geração antes de tocar no DOM, cobrindo também o intervalo entre os dois `requestAnimationFrame`.
+- `_onClose()` incrementa a geração para invalidar callbacks pendentes ao fechar a ficha.
+- O teste de contrato DOM/lifecycle verifica a geração por solicitação, as guardas antes do agendamento e da aplicação, e a invalidação no fechamento.
+
+A correção afeta somente restauração de estado visual transitório. Não cancela operações persistentes nem altera layouts, dados do Actor ou contratos públicos.
+
+**Limites:** o teste automatizado verifica o contrato estrutural; a ordem real de resolução de múltiplas chamadas de `ApplicationV2.render()` e a restauração de foco/rolagem ainda precisam de homologação no Foundry VTT 14.360. A revisão de concorrência entre operações persistentes de domínios distintos continua em andamento.
+
 ## 6. Plano de execução
 
 | Fase | Domínio | Trabalho | Gate |
