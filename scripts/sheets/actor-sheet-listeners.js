@@ -902,7 +902,12 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         }
       } else applyInteractionEditorChange(component, { ...data, scope: control.dataset.interactionScope, field: control.dataset.interactionField }, control.type === "checkbox" ? control.checked : control.value);
       if (control.dataset.capturedModifiers !== undefined) applyInteractionEditorChange(component, { ...data, scope: "trigger", field: "modifiers" }, control.dataset.capturedModifiers ? control.dataset.capturedModifiers.split("+") : []);
-      if (command === "add-flow" || command === "add-library-flow" || command === "duplicate-flow") activeInteractionId = component.interactions?.at(-1)?.id ?? activeInteractionId;
+      if (command === "add-flow" || command === "add-library-flow" || command === "duplicate-flow") {
+        activeInteractionId = component.interactions?.at(-1)?.id ?? activeInteractionId;
+        const expanded = new Set(String(editor?.dataset.expandedInteractionIds ?? "").split(",").filter(Boolean));
+        if (activeInteractionId) expanded.add(activeInteractionId);
+        if (editor) editor.dataset.expandedInteractionIds = [...expanded].join(",");
+      }
       if (command === "remove-flow" && activeInteractionId === interactionId) activeInteractionId = component.interactions?.[0]?.id ?? "";
       if (command !== "save-flow") {
         await sheet._writeLayouts(layouts, active, { render: false });
