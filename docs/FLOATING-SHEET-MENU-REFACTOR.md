@@ -180,3 +180,18 @@ A próxima fatia do editor de Comportamento melhora a descoberta e navegação d
 A busca é deliberadamente limitada aos metadados de navegação do fluxo; não inspeciona configurações arbitrárias de ações nem expressões de condições, evitando resultados confusos e acoplamento a schemas de módulos.
 
 **Validação no Foundry VTT 14.360:** testar busca com muitos fluxos, nomes semelhantes, gatilhos múltiplos, ações renomeadas, fluxo expandido/recolhido, alterações que provoquem re-render, limpar com Escape e verificar que a ordem e os dados persistidos permanecem intactos.
+
+
+### Modernização incremental — diagnóstico de configuração (fase 5)
+
+A quinta fatia acrescenta orientação não bloqueante para comportamentos incompletos:
+
+- O cartão identifica ausência de gatilho ou ação e atalhos de teclado sem tecla definida.
+- Ações habilitadas recebem verificações de preenchimento conforme seu tipo: fórmula, propriedade de destino, componente/documento ou operação/mensagem.
+- Regras estruturadas parcialmente preenchidas recebem aviso; linhas inteiramente vazias continuam sendo ignoradas, conforme o contrato do motor.
+- Valores válidos como `0` são preservados e não são classificados como ausência.
+- As pendências aparecem no cartão do fluxo e não impedem salvar ou continuar editando.
+- A análise é estática: não executa expressões, não prevê erros de runtime e não substitui a validação do executor ou dos módulos.
+- Nenhum campo, ID, schema, dado persistido ou contrato do motor é alterado.
+
+**Validação no Foundry VTT 14.360:** conferir avisos para cada tipo de ação, correção após editar/re-renderizar, fluxos desativados, condições antigas e configurações válidas com zero. Confirmar que avisos não bloqueiam edição nem alteram execução.
