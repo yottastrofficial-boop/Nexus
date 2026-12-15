@@ -68,6 +68,47 @@ export function normalizeActorAliasDefinition(alias, createId) {
 }
 
 /**
+ * Resolve a property path against current alias keys before legacy keys.
+ * Longest-prefix matching preserves nested aliases; conflicting legacy claims
+ * are reported as ambiguous instead of selecting whichever definition is first.
+ */
+export function resolveActorAliasPath(aliases, path) {
+  const normalizedPath = isSafeActorAliasKey(path);
+  if (!normalizedPath || !Array.isArray(aliases)) {
+    return { alias: null, matchedKey: "", suffix: "", ambiguous: false };
+  }
+
+  const findMatch = legacy => {
+    const matches = [];
+    for (const alias of aliases) {
+      const keys = legacy
+        ? (Array.isArray(alias?.legacyKeys) ? alias.legacyKeys : [])
+        : [alias?.key];
+      for (const rawKey of keys) {
+        const key = isSafeActorAliasKey(rawKey);
+        if (key && (normalizedPath === key || normalizedPath.startsWith(`${key}.`))) {
+          matches.push({ alias, matchedKey: key });
+        }
+      }
+    }
+    if (!matches.length) return null;
+    const longestLength = Math.max(...matches.map(match => match.matchedKey.length));
+    const winners = matches.filter(match => match.matchedKey.length === longestLength);
+    const uniqueAliases = new Set(winners.map(match => match.alias));
+    if (uniqueAliases.size !== 1) return { alias: null, matchedKey: "", suffix: "", ambiguous: true };
+    const winner = winners[0];
+    return {
+      alias: winner.alias,
+      matchedKey: winner.matchedKey,
+      suffix: normalizedPath.slice(winner.matchedKey.length).replace(/^\\./, ""),
+      ambiguous: false
+    };
+  };
+
+  return findMatch(false) ?? findMatch(true) ?? { alias: null, matchedKey: "", suffix: "", ambiguous: false };
+}
+
+/**
  * Read stored alias data from its canonical key, falling back to preserved
  * legacy keys when a migration could not move the payload without conflict.
  */
