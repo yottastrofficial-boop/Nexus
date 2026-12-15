@@ -57,12 +57,27 @@ Qualquer nova tentativa de containers DOM deve ser desenvolvida isoladamente, co
 3. **Independência:** componentes continuam editáveis e funcionais individualmente.
 4. **Separação:** regras e dados do Actor não são modificados por operações visuais.
 5. **Geometria:** redimensionar um grupo não escala seus filhos automaticamente.
-6. **Superfície e divisórias:** a superfície do grupo define seu fundo e quadro externo; cada componente preserva sua própria borda. Componentes adjacentes mantêm divisórias visíveis e independentes, sem fundir contornos. O ajuste de cantos ocorre somente nos contatos geométricos reais.
+6. **Superfície e bordas conectadas:** a superfície do grupo é responsável pelo fundo e pelo quadro externo compartilhado. Bordas individuais de membros não devem criar divisórias duplicadas ou linhas internas indesejadas. Em contatos entre quaisquer superfícies do Canvas, somente o trecho efetivamente compartilhado pode ser mascarado; as partes não conectadas da borda permanecem visíveis. A identificação individual é preservada por destaque de seleção no modo de edição. O ajuste de cantos ocorre somente nos contatos geométricos reais.
 7. **Exceções explícitas:** estilos individuais configurados pelo usuário são preservados.
 8. **Hierarquia segura:** um componente pertence diretamente a no máximo um grupo; grupos não podem conter ciclos.
 9. **Bloqueio e visibilidade:** componentes ocultos ou bloqueados, inclusive por herança de qualquer grupo ancestral, não podem ser movidos por mouse nem teclado. Uma seleção mista move somente os elementos elegíveis; uma seleção totalmente bloqueada não cria histórico nem grava alterações.
 10. **Persistência segura:** alterações são salvas por operações explícitas, com histórico e sem gravações por frame.
 11. **Desempenho:** seleção e movimento não devem reconstruir a ficha inteira desnecessariamente.
+
+### 3.2 Contatos parciais e continuidade das bordas
+
+A detecção de contato deve trabalhar com intervalos geométricos, não somente com classes de lados e cantos.
+
+- Um contato lateral é válido quando duas bordas estão dentro da tolerância geométrica e existe sobreposição positiva no eixo perpendicular.
+- O intervalo de sobreposição deve ser calculado separadamente nas coordenadas locais de cada superfície.
+- Contato somente por um ponto não cria segmento de borda; continua sendo tratado pelo ajuste de raio dos cantos.
+- Em junções em T, a borda longa perde somente o trecho ocupado pelos elementos adjacentes. Os segmentos restantes continuam intactos.
+- Contatos com o quadro do próprio grupo mascaram somente a borda do membro; o quadro externo permanece sob responsabilidade do grupo.
+- Pares selecionados durante a edição preservam o destaque individual, sem a máscara de contato esconder o contorno de seleção.
+- Superfícies ocultas não participam do cálculo.
+- As máscaras são uma camada visual derivada e não alteram dimensões, posições, dados persistidos ou hit-testing dos componentes.
+
+O cálculo deve ser centralizado em `scripts/sheets/canvas-connected-corners.js`; a apresentação das máscaras pertence ao Design System. Isso evita duplicar a geometria em renderizadores e folhas de estilo.
 
 ### 3.1 Consistência de bloqueio entre dispositivos de entrada
 
