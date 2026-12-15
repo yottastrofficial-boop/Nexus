@@ -438,3 +438,19 @@ A leitura e a renderização do marcador já priorizam o valor resolvido de `act
 **Teste:** `tests/actor-write-coordination.test.mjs` verifica estruturalmente que o ramo vinculado atualiza apenas a propriedade de origem, enquanto o ramo sem vínculo mantém a persistência no layout.
 
 **Limite:** a alteração elimina a duplicação de gravação nesse fluxo específico; não transforma outras operações compostas Actor/Canvas em transações atômicas. A interação permanece sujeita à homologação manual no Foundry VTT 14.360.
+
+### 5.16 Renomeação recuperável de aliases e propriedades nativas
+
+A auditoria dos handlers de renomeação em `actor-alias-listeners.js` identificou uma sequência de gravações dependentes: mover dados em `customData`, atualizar referências nos layouts e, por fim, persistir a definição do alias/propriedade nativa. Uma falha depois da primeira gravação podia deixar o valor no novo caminho enquanto a definição ainda apontava para o antigo. Os leitores não conseguiriam necessariamente localizar o valor, apesar de a operação de renomeação ter começado a persistir.
+
+**Correção incremental:**
+- A migração de payload passou a copiar o valor para o novo caminho sem apagar o caminho anterior.
+- A nova definição é persistida primeiro e conserva o caminho anterior em `legacyKeys`.
+- Em seguida, o payload é copiado e as referências dos layouts são atualizadas.
+- Se a cópia ou a gravação do layout falhar, a definição já publicada continua reconhecendo o caminho legado; o valor antigo não foi destruído.
+- A leitura de metadados das propriedades nativas (`checkbonus` e `roll`) agora usa o mesmo fallback por `legacyKeys` que já existia para aliases personalizados.
+- O conflito com um destino já ocupado continua sendo explícito e impede a renomeação antes da publicação da nova definição.
+
+**Testes:** criado `tests/actor-aliases.test.mjs` para verificar cópia sem remoção do valor legado, leitura de fallback durante uma migração parcial, preferência pelo valor canônico depois da cópia e preservação dos dados diante de conflito/caminho inválido.
+
+**Limites:** a mudança cobre a renomeação de aliases personalizados e propriedades nativas. Os fluxos de restauração/reset e migrações antigas ainda precisam de revisão específica; a coordenação continua local ao cliente e não cria transação distribuída entre Actor e Canvas. A homologação funcional no Foundry VTT 14.360 permanece pendente.
