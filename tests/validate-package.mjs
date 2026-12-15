@@ -1068,7 +1068,9 @@ assert.equal(fakeActor.writes, migrationWriteCount, "Migração repetida não de
 // Concurrent sheets for one Actor must share the same in-flight migration.
 {
   let releaseMigration;
+  let signalLayoutRead;
   const migrationGate = new Promise(resolve => { releaseMigration = resolve; });
+  const layoutReadStarted = new Promise(resolve => { signalLayoutRead = resolve; });
   let layoutReads = 0;
   const concurrentActor = {
     flags: { nexus: { activeLayout: "principal", aliases: [], propertySchemaVersion: NEXUS_PROPERTY_SCHEMA_VERSION } },
@@ -1077,7 +1079,7 @@ assert.equal(fakeActor.writes, migrationWriteCount, "Migração repetida não de
   };
   const concurrentDependencies = {
     actor: concurrentActor,
-    readLayouts: async () => { layoutReads++; await migrationGate; return { principal: {} }; },
+    readLayouts: async () => { layoutReads++; signalLayoutRead(); await migrationGate; return { principal: {} }; },
     getAliasDefinitions: () => [],
     getCustomAliasData: () => ({}),
     normalizeAliasDefinition: value => value,
@@ -1087,7 +1089,7 @@ assert.equal(fakeActor.writes, migrationWriteCount, "Migração repetida não de
   const first = migrateLegacyActorData(concurrentDependencies);
   const second = migrateLegacyActorData(concurrentDependencies);
   // Migration now enters the shared Actor write queue before beginning its reads.
-  await Promise.resolve();
+  await layoutReadStarted;
   assert.equal(layoutReads, 1, "Duas fichas do mesmo Actor não devem iniciar migrações simultâneas");
   releaseMigration();
   const [firstResult, secondResult] = await Promise.all([first, second]);
