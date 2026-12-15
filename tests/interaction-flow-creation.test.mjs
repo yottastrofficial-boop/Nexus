@@ -146,7 +146,8 @@ test("o editor apresenta pendências de configuração no cartão", async () => 
   const { readFileSync } = await import("node:fs");
   const source = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
   const renderer = source.slice(source.indexOf("export function renderInteractionEditor"), source.indexOf("export function renderInteractionMediaPreview"));
-  assert.match(renderer, /getInteractionFlowIssues\(flow\)/);
+  assert.match(renderer, /getInteractionFlowIntegrity\(components,componentId,flow\)/);
+  assert.match(renderer, /const flowIssues=integrity\.issues/);
   assert.match(renderer, /nexus-interaction-flow-issues/);
   assert.match(renderer, /Configuração incompleta/);
   assert.match(renderer, /setAttribute\("role","status"\)/);
