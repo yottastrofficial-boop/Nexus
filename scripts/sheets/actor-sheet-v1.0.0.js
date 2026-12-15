@@ -32,6 +32,7 @@ import { mergeLayoutSnapshots } from "../core/layout-merge.js";
 import { NEXUS_SKILLS, NEXUS_ATTRIBUTES, normalizeNexusProficientLevel, getNexusBaseModifier, getNexusSkillRows, getNexusSkillModifier, evaluateNexusSkillFormula } from "../core/skills.js";
 import { NEXUS_RULEBOOK_PROPERTY_DEFINITIONS, NEXUS_RULEBOOK_PROPERTY_PATHS, getNexusRulebookPropertyValue } from "../core/property-schema.js";
 import { normalizeNexusPropertyPath, normalizeNexusFormulaIdentifier } from "../core/property-paths.js";
+import { createNexusPropertyResolver } from "../core/property-resolver.js";
 import { evaluateNexusFormula, evaluateNexusExpression } from "../core/formula-engine.js";
 import { executeTriggeredActions, getTriggeredActions, getComponentInteractions, hasKeyboardInteraction, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, evaluateComponentRepresentation, renderPropertyPresentationEditor, renderInteractionMediaPreview, normalizeInteractionPropertyPath } from "../core/interactions.js";
 import { createNexusGroupShareCode, parseNexusGroupShareCode, createNexusLayoutShareCode, parseNexusLayoutShareCode, createNexusSharePackage, parseNexusSharePackage } from "../core/library-sharing.js";
@@ -49,96 +50,7 @@ const NexusActorSheetBase = HandlebarsApplicationMixin(ActorSheetV2);
 
 
 
-const resolveNexusBinding = (actor, expression, depth = 0) => {
-  const raw = String(expression ?? "").trim();
-  if (depth > 8) return { value: "", path: "" };
-  const wrapped = raw.match(/^\{\{\s*([^{}]+?)\s*\}\}$/);
-  const formulaSource = wrapped ? wrapped[1].trim() : raw;
-  if ((wrapped && !/^[a-zA-Z_][a-zA-Z0-9_.-]*$/.test(formulaSource)) || /[()+*/%<>=!]|\s[+-]\s/.test(formulaSource)) {
-    const calculated = evaluateNexusExpression(formulaSource, identifier =>
-      resolveNexusBinding(actor, resolveFormulaIdentifier(identifier), depth + 1).value
-    );
-    if (calculated !== null) return { value: calculated, path: "", readOnly: true, virtual: true, expression: true };
-  }
-  const match = raw.match(/^\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}$/);
-  const source = normalizeNexusPropertyPath(resolveFormulaIdentifier(match ? match[1] : raw));
-  if (!source || source.split(".").some(part => ["__proto__", "prototype", "constructor"].includes(part))) return { value: "", path: "" };
-  const aliases = { attribute: "attributes", resource: "resources", identity: "identity", combat: "combat", skill: "skills" };
-  const parts = source.split(".");
-  if (parts[0] === "actor") parts.shift();
-  if (parts[0] === "system") parts.shift();
-  else if (aliases[parts[0]]) parts[0] = aliases[parts[0]];
-  const path = parts.join(".");
-  const shortDisplayPath = path.endsWith(".exib") ? `${path.slice(0, -5)}.exibicao` : "";
-  const virtualPaths = {
-    "identity.portrait.img": { value: actor?.img ?? "", sourcePath: "img" },
-    "identity.token.img": { value: getFoundryDefaultTokenImage(actor), sourcePath: "prototypeToken.texture.src" },
-    "token.img": { value: getFoundryDefaultTokenImage(actor), sourcePath: "prototypeToken.texture.src" },
-    "identity.token.border": { value: actor?.prototypeToken?.ring?.colors?.ring ?? "", sourcePath: "prototypeToken.ring.colors.ring" },
-    "token.border": { value: actor?.prototypeToken?.ring?.colors?.ring ?? "", sourcePath: "prototypeToken.ring.colors.ring" }
-  };
-  if (virtualPaths[path]) return { value: virtualPaths[path].value, path, sourcePath: virtualPaths[path].sourcePath, virtual: true };
-  if (shortDisplayPath && getPath(actor?.system ?? {}, path) === undefined && getPath(actor?.system ?? {}, shortDisplayPath) !== undefined) return { value: getPath(actor.system, shortDisplayPath), path, sourcePath: shortDisplayPath };
-  if (path === "name") {
-    const nameExpressions = actor?.getFlag?.("nexus", "propertyExpressions") ?? actor?.flags?.nexus?.propertyExpressions ?? {};
-    const nameExpression = getPath(nameExpressions, "name");
-    if (typeof nameExpression === "string" && nameExpression.trim() && depth < 8) {
-      const source = nameExpression.trim().replace(/^\{\{\s*([\s\S]*?)\s*\}\}$/, "$1");
-      const calculated = evaluateNexusExpression(source, identifier =>
-        resolveNexusBinding(actor, resolveFormulaIdentifier(identifier), depth + 1).value
-      );
-      if (calculated !== null) return { value: calculated, path: "name", sourcePath: "name", virtual: true, expression: true, formula: nameExpression };
-    }
-    return { value: actor?.name ?? "", path: "name" };
-  }
-  if (path === "img") return { value: actor?.img ?? "", path: "img" };
-  if (["uuid", "id", "_id"].includes(path)) return { value: actor?.[path] ?? "", path, readOnly: true };
-  const rulebookProperty = getNexusRulebookPropertyValue(actor, path);
-  const propertyExpressions = actor?.getFlag?.("nexus", "propertyExpressions") ?? actor?.flags?.nexus?.propertyExpressions ?? {};
-  const storedPropertyExpression = getPath(propertyExpressions, path);
-  if (typeof storedPropertyExpression === "string" && storedPropertyExpression.trim() && depth < 8) {
-    const expressionSource = storedPropertyExpression.trim().replace(/^\{\{\s*([\s\S]*?)\s*\}\}$/, "$1");
-    const calculated = evaluateNexusExpression(expressionSource, identifier =>
-      resolveNexusBinding(actor, resolveFormulaIdentifier(identifier), depth + 1).value
-    );
-    if (calculated !== null) {
-      return { value: calculated, path, sourcePath: rulebookProperty.sourcePath ?? path, virtual: true,
-        readOnly: rulebookProperty.readOnly ?? false, expression: true, formula: storedPropertyExpression,
-        formulaEditable: rulebookProperty.formulaEditable === true };
-    }
-  }
-  if (rulebookProperty.matched) {
-    return {
-      value: rulebookProperty.value,
-      path,
-      sourcePath: rulebookProperty.sourcePath,
-      virtual: true,
-      readOnly: rulebookProperty.readOnly ?? false,
-      formula: rulebookProperty.formula ?? "",
-      formulaEditable: rulebookProperty.formulaEditable === true
-    };
-  }
-  const alias = resolveAliasPath(actor, path);
-  if (alias.ambiguous) return { value: "", path: "", ambiguous: true };
-  const resolvedAliasTarget = alias.path && alias.path !== path && depth < 8
-    ? resolveNexusBinding(actor, alias.path, depth + 1).value
-    : undefined;
-  let value = alias.alias
-    ? (alias.path ? (resolvedAliasTarget ?? virtualPaths[alias.path]?.value ?? (alias.path === "name" ? actor?.name : alias.path === "img" ? actor?.img : getPath(actor?.system ?? {}, alias.path))) : (alias.alias?.[alias.suffix] !== undefined ? alias.alias[alias.suffix] : getPath(getCustomAliasData(actor), [alias.alias.key, alias.suffix === "exib" ? "exibicao" : alias.suffix].filter(Boolean).join("."))))
-    : getPath(actor?.system ?? {}, path);
-  value = value && typeof value === "object" && Object.hasOwn(value, "value") ? value.value : value;
-  if (alias.alias && alias.suffix === "name" && (value === undefined || value === null || value === "")) value = alias.alias.label;
-  if (alias.alias && ["exib", "exibicao"].includes(alias.suffix) && (value === undefined || value === null || value === "")) value = alias.alias.exib ?? alias.alias.label;
-  if (alias.alias && ["", "value"].includes(alias.suffix) && alias.alias.calculationMode === "formula" && alias.alias.formula && depth < 8) {
-    const calculated = evaluateAliasExpression(actor, alias.alias.formula, depth + 1);
-    if (calculated !== null) value = calculated;
-  }
-  if (alias.alias?.type === "attribute" && alias.suffix === "checkbonus" && typeof value === "string" && depth < 8) {
-    const calculated = evaluateAliasExpression(actor, value, depth + 1);
-    if (calculated !== null) value = calculated;
-  }
-  return { value, path, alias: alias.alias };
-};
+let resolveNexusBinding;
 
 const expandNexusPropertyExpressions = (formula, actor) => String(formula ?? "").replace(/\{\{\s*([^{}]+?)\s*\}\}/g, (_match, expression) => {
   const source = String(expression).trim();
@@ -415,6 +327,17 @@ const getFoundryDefaultTokenImage = actor => {
   const actorImage = String(actor?.img ?? "").trim();
   return [systemTokenImage, prototypeImage, actorImage].find(isUsableTokenSource) ?? DEFAULT_FOUNDRY_TOKEN_IMAGE;
 };
+resolveNexusBinding = createNexusPropertyResolver({
+  evaluateExpression: evaluateNexusExpression,
+  resolveFormulaIdentifier,
+  normalizePropertyPath: normalizeNexusPropertyPath,
+  getDefaultTokenImage: getFoundryDefaultTokenImage,
+  getPath,
+  getRulebookPropertyValue: getNexusRulebookPropertyValue,
+  resolveAliasPath,
+  getCustomAliasValue: (actor, alias) => getActorAliasCustomValue(getCustomAliasData(actor), alias),
+  evaluateAliasExpression
+}).resolve;
 const getTokenImageSource = (actor, component, boundValue = "") => {
   const customRaw = String(component?.tokenImage ?? "").trim();
   const customBinding = customRaw.match(/^\{\{\s*([^{}]+?)\s*\}\}$/);
