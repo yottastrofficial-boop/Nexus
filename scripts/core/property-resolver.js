@@ -113,6 +113,7 @@ export function createNexusPropertyResolver({
     }
 
     const alias = resolveAliasPath(actor, path);
+    if (alias.ambiguous) return { value: "", path: "", ambiguous: true };
     // Percentual é um valor derivado de recursos com value/max. Nunca deve
     // ser tratado como um destino de gravação do objeto inteiro.
     if (alias.alias && alias.suffix === "percentage") {
