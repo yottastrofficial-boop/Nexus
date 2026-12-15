@@ -2,7 +2,6 @@ import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import {
   slugifyActorAlias,
   createUniqueActorAliasKey,
-  moveActorAliasCustomData,
   copyActorAliasCustomData,
   replaceActorAliasLayoutReferences,
   createActorAliasDefaultValue,
@@ -411,6 +410,13 @@ export function activateActorAliasListeners(sheet, html, dependencies) {
     let previousKey = "";
     if (defaultKey !== alias.key) {
       previousKey = alias.key;
+      const resetCopyResult = alias.targetPath
+        ? { status: "skipped", changed: false }
+        : copyActorAliasCustomData(customData, previousKey, defaultKey);
+      if (resetCopyResult.status === "conflict" || resetCopyResult.status === "invalid") {
+        ui.notifications?.warn?.("Não foi possível restaurar: já existem dados no identificador original.");
+        return;
+      }
       alias.legacyKeys ??= []; if (!alias.legacyKeys.includes(previousKey)) alias.legacyKeys.push(previousKey);
       alias.key = defaultKey;
       // Publish the reset definition first; legacyKeys keeps old component
