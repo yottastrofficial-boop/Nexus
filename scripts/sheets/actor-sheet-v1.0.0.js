@@ -1876,9 +1876,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
         return true;
       }
       const target = alias.alias ? alias.path : path;
-      await this.actor.update({ [`system.${target}.value`]: value });
+      const result = await this.actor.update({ [`system.${target}.value`]: value });
       this._refreshBoundComponents();
-      return true;
+      return result;
     });
   }
   async _readLayouts() {
