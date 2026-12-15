@@ -291,3 +291,13 @@ test("preserva destino físico de alias cujo valor é projetado por propriedade 
   assert.equal(resolved.readOnly, undefined);
   assert.equal(resolved.sourcePath, "img");
 });
+
+
+test("recusa alias ambíguo sem recorrer ao caminho físico homônimo", () => {
+  const resolver = createResolver({
+    resolveAliasPath: () => ({ path: "", alias: null, suffix: "", ambiguous: true })
+  });
+  const actor = { system: { custom: { old: 99 } } };
+  const result = resolver.resolve(actor, "custom.old");
+  assert.deepEqual(result, { value: "", path: "", ambiguous: true });
+});
