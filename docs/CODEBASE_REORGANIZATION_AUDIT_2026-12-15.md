@@ -335,6 +335,18 @@ A varredura dos pontos de escrita da ficha encontrou caminhos que ainda não ent
 
 **Limites:** a avaliação da fórmula/rolagem continua ocorrendo antes de entrar na fila; a fila protege a gravação, não transforma a ação em transação distribuída nem garante exclusão entre clientes. Operações de layout continuam usando sua própria fila, pois atualizam outro conjunto de dados e têm estratégia de mesclagem específica. A varredura de escritas diretas deve continuar nos demais subsistemas antes de declarar concluída a auditoria de persistência.
 
+### 5.12 Espelhamento legado da Biblioteca dentro da fila canônica
+
+A varredura identificou que o salvamento de recursos da ficha atualizava o armazenamento canônico da Biblioteca pela fila de usuário, mas escrevia os flags legados de componentes/grupos depois que essa fila era liberada. Outra operação poderia gravar uma versão mais recente da coleção e do espelho; em seguida, o espelho atrasado do salvamento da ficha poderia restaurar uma versão anterior.
+
+**Correção incremental:**
+- `updateNexusLibraryStore()` aceita uma lista opcional de coleções legadas a espelhar e executa essas gravações antes de liberar a fila canônica do usuário.
+- `saveSheetResourceToLibrary()` passa as coleções afetadas e mantém o comportamento de aviso quando o espelho falha.
+- O salvamento canônico continua sendo a fonte principal; falha de compatibilidade legada não desfaz a gravação canônica.
+- Chamadas existentes sem opções de espelhamento mantêm o comportamento anterior.
+
+**Testes:** cenário concorrente entre salvamento da ficha e atualização de coleção, além de falha do espelho legado sem perda da gravação canônica.
+
 ### 5.11 Sincronização de Modelo Base na fila de propriedades do Actor
 
 A varredura de persistência identificou que `applyActorLibraryTemplateUpdate()` atualizava um Actor existente diretamente, fora de `serializeActorPropertyWrite()`. Essa operação pode alterar campos descritivos do Actor e os metadados do vínculo com o Modelo Base enquanto a ficha grava outras propriedades.
