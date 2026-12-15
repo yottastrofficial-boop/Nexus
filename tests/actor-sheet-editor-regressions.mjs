@@ -47,6 +47,7 @@ assert.equal(state.inspectorTargetId, null, "multi-selection must not silently t
 
 const sheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
 const listeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
+const sheetLibraryContext = readFileSync(new URL("../scripts/sheets/actor-sheet-library-context.js", import.meta.url), "utf8");
 const aliasListeners = readFileSync(new URL("../scripts/sheets/actor-alias-listeners.js", import.meta.url), "utf8");
 const aliasSearch = readFileSync(new URL("../scripts/sheets/alias-search.js", import.meta.url), "utf8");
 const template = readFileSync(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
@@ -158,7 +159,7 @@ assert.match(sheet, /if\s*\(key\s*===\s*"library"\)[\s\S]*?_openUniversalLibrary
   "the floating Library rail action must open the Universal Library");
 assert.match(listeners, /sheet\._openUniversalLibrary\s*=\s*\(\)\s*=>[\s\S]*?createActorSheetLibraryContext\(sheet\)/,
   "the sheet must provide the current Universal Library context");
-assert.match(listeners, /const targetId = selectedIds\.length === 1 \? selectedIds\[0\] : selectedIds\.length === 0 \? sheet\._componentEditorTargetId : null/,
+assert.match(sheetLibraryContext, /const targetId = selectedIds\.length === 1 \? selectedIds\[0\] : selectedIds\.length === 0 \? sheet\._componentEditorTargetId : null/,
   "Library definition updates should use the persistent inspector target when canvas selection is empty");
 assert.match(listeners, /const id = sheet\._componentEditorTargetId \?\? \[\.\.\.\(sheet\._selectedIds \?\? \[\]\)\]\[0\]/,
   "resource-value edits should resolve the persistent inspector target");
