@@ -2,7 +2,7 @@ import { validateGroupParent } from "../core/group-hierarchy.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { writeNexusLibraryCollection, updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryDefinition, createLibraryComponentInstance, planLibraryDefinitionUpdate } from "../core/library-models.js";
-import { getLibraryMediaInsertionSource } from "../library/catalog-explorer.js";
+import { getLibraryMediaInsertionSource } from "../core/library-media-model.js";
 import { applyScopedTheme } from "../core/theme.js";
 import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
 import { createUniversalCardModel, normalizeUniversalCard } from "../core/universal-card-model.js";
