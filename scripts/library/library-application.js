@@ -37,15 +37,9 @@ export function getLibraryMenuFocusIndex(key, currentIndex, count) {
   return getUniversalMenuFocusIndex(key, currentIndex, count);
 }
 
-let activeLibraryContextMenuCleanup = null;
-
-const showLibraryContextMenu = (event, items) => {
-  activeLibraryContextMenuCleanup?.();
-  activeLibraryContextMenuCleanup = showUniversalContextMenu(event, items, {
-    ariaLabel: "Ações contextuais da Biblioteca"
-  });
-  return activeLibraryContextMenuCleanup;
-};
+const showLibraryContextMenu = (event, items) => showUniversalContextMenu(event, items, {
+  ariaLabel: "Ações contextuais da Biblioteca"
+});
 
 const promptLibraryValue = async (title, fields) => {
   const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
