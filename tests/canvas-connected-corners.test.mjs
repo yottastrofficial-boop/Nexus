@@ -61,8 +61,8 @@ const run = nodes => updateCanvasConnectedCorners(makeCanvas(nodes));
 // A true T-junction: the short edge touches the middle of a longer edge.
 {
   const stem = makeNode("component", "stem", { left: 0, top: 0, width: 200, height: 100 });
-  const upper = makeNode("component", "upper", { left: 200, top: 20, width: 100, height: 30 });
-  const lower = makeNode("component", "lower", { left: 200, top: 50, width: 100, height: 30 });
+  const upper = makeNode("component", "upper", { left: 200, top: 20, width: 100, height: 20 });
+  const lower = makeNode("component", "lower", { left: 200, top: 60, width: 100, height: 20 });
   run([stem, upper, lower]);
   assert.ok(has(upper, "tl") && has(upper, "bl"));
   assert.ok(has(lower, "tl") && has(lower, "bl"));
