@@ -470,6 +470,7 @@ export function findInteractionShortcutConflicts(components = [], sourceComponen
 }
 export function renderInteractionEditor(container,component,components=[],library=[],actor=null){
  if(!container)return;
+ container.classList.add("nexus-interaction-editor");
  const flows=getComponentInteractions(component);
  const componentId=String(component.id??"");
  const sameComponent=container.dataset.componentId===componentId;
@@ -493,15 +494,19 @@ export function renderInteractionEditor(container,component,components=[],librar
  const flowbar=el("div","nexus-interaction-flowbar");
  const flowCount=el("span","nexus-interaction-count",flows.length ? (flows.length+" "+(flows.length===1?"comportamento":"comportamentos")) : "Nenhum comportamento");
  const flowTools=el("div","nexus-interaction-flow-tools");
- const addFlowButton=btn("+","add-flow","",{componentId:String(component.id??"")});
+ const addFlowButton=btn("Adicionar comportamento","add-flow","",{componentId:String(component.id??"")});
  addFlowButton.classList.add("nexus-interaction-add-flow");
+  addFlowButton.prepend(el("i","fa-solid fa-plus"));
+  addFlowButton.setAttribute("title","Criar um novo comportamento");
  addFlowButton.title="Adicionar comportamento";
  addFlowButton.setAttribute("aria-label","Adicionar comportamento");
  flowTools.append(addFlowButton);
  if(library.length){
    const select=control("select","",[["","Salvos…"],...library.map(item=>[item.id,item.name])],"Comportamento salvo");
    select.dataset.interactionLibrarySelect="";
-   flowTools.append(select,btn("Inserir","add-library-flow","",{componentId:String(component.id??"")}));
+   const insertSaved=btn("Inserir","add-library-flow","",{componentId:String(component.id??"")});
+    insertSaved.classList.add("nexus-interaction-insert-saved");
+    flowTools.append(select,insertSaved);
  }
  flowbar.append(flowCount,flowTools);
  container.append(flowbar);
@@ -509,7 +514,8 @@ export function renderInteractionEditor(container,component,components=[],librar
  if(!flows.length){
    const empty=el("div","nexus-interaction-empty-state");
    empty.append(el("strong","","Nenhum comportamento configurado"));
-   empty.append(el("p","","Adicione um comportamento para definir o que este componente faz."));
+   empty.append(el("p","","Crie um comportamento, escolha como ele começa e defina o que deve executar."));
+    empty.append(btn("Criar primeiro comportamento","add-flow","",{componentId:String(component.id??"")}));
    container.append(empty);
    return;
  }
