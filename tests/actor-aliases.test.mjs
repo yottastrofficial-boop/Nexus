@@ -3,8 +3,38 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   copyActorAliasCustomData,
-  getActorAliasCustomValue
+  getActorAliasCustomValue,
+  resolveActorAliasPath
 } from "../scripts/core/actor-aliases.js";
+
+
+test("canonical alias keys take precedence over another alias legacy key", () => {
+  const current = { id: "current", key: "custom.new_name", legacyKeys: [] };
+  const old = { id: "old", key: "custom.other", legacyKeys: ["custom.new_name"] };
+  const result = resolveActorAliasPath([old, current], "custom.new_name.value");
+
+  assert.equal(result.alias, current);
+  assert.equal(result.suffix, "value");
+  assert.equal(result.ambiguous, false);
+});
+
+test("ambiguous legacy alias paths are rejected instead of choosing the first entry", () => {
+  const first = { id: "first", key: "custom.first", legacyKeys: ["custom.old"] };
+  const second = { id: "second", key: "custom.second", legacyKeys: ["custom.old"] };
+  const result = resolveActorAliasPath([first, second], "custom.old.value");
+
+  assert.equal(result.alias, null);
+  assert.equal(result.ambiguous, true);
+});
+
+test("alias resolution prefers the longest canonical prefix", () => {
+  const parent = { id: "parent", key: "custom.stats", legacyKeys: [] };
+  const child = { id: "child", key: "custom.stats.power", legacyKeys: [] };
+  const result = resolveActorAliasPath([parent, child], "custom.stats.power.value");
+
+  assert.equal(result.alias, child);
+  assert.equal(result.suffix, "value");
+});
 
 test("alias rename copies the payload and retains the legacy value for recovery", () => {
   const customData = { custom: { old_name: { value: 12, label: "Antigo" } } };
