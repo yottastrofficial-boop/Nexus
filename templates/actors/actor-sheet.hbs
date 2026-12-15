@@ -338,6 +338,14 @@ remove legacy typography selects                  <label class="nexus-inspector-
                 <button type="button" data-action="layer-back" title="Enviar para trás" aria-label="Enviar para trás"><i class="fa-solid fa-angles-down" aria-hidden="true"></i><span>Para trás</span></button>
               </div>
             </div>
+            <label class="nexus-layer-search">
+              <span class="sr-only">Buscar na hierarquia</span>
+              <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+              <input type="search" data-layer-search placeholder="Buscar componentes e grupos…" autocomplete="off">
+              <kbd>Ctrl K</kbd>
+            </label>
+            <p class="nexus-layer-search-status" data-layer-search-status aria-live="polite" hidden></p>
+            <p class="nexus-layer-empty" data-layer-empty hidden>Nenhum componente ou grupo corresponde à busca.</p>
             <div class="nexus-layer-list" role="list" aria-label="Hierarquia de camadas">
               {{#each nexus.layers as |layer|}}
                 <div class="nexus-layer-folder {{#if layer.hidden}}is-hidden{{/if}} {{#if layer.locked}}is-locked{{/if}} {{#if layer.inheritedHidden}}is-inherited-hidden{{/if}} {{#if layer.inheritedLocked}}is-inherited-locked{{/if}}" role="listitem" data-layer-depth="{{layer.depth}}" style="--nexus-layer-depth:{{layer.depth}}">
