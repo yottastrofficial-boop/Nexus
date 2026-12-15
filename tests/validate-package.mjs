@@ -1365,7 +1365,8 @@ assert.match(sheetCode, /nexus-behavior-editor \[data-interaction-action\]/, "As
 assert.match(sheetCode, /rememberedTab\) \? "card" : rememberedTab/, "O Inspector deve restaurar somente abas existentes");
 assert.match(css, /nexus-settings-rail/, "Configurações deve reutilizar a navegação lateral");
 assert.match(css, /nexus-behavior-editor \.nexus-interaction-action-config/, "O editor ampliado deve distribuir as configurações em colunas");
-assert.match(interactions, /const guided=el\("div","nexus-interaction-guided"\)/, "Gatilhos e condições devem ocupar uma área permanente do fluxo");
+assert.match(interactions, /el\("details","nexus-interaction-flow"\)/, "Cada comportamento deve ser apresentado em um cartão expansível");
+assert.match(interactions, /nexus-interaction-condition-row/, "As regras devem permitir editar propriedade, comparação e valor em campos próprios");
 
 assert.match(changelog, /Grupos e camadas/, "O changelog deve documentar as melhorias da hierarquia de grupos");
 assert.match(changelog, /Biblioteca de layouts completos/, "O changelog deve documentar o compartilhamento de layouts completos");
