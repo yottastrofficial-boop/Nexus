@@ -53,15 +53,17 @@ test("o editor apresenta comportamentos em cartões expansíveis na mesma lista"
 test("novas regras usam propriedade, comparação e valor editáveis", () => {
   const component = { id: "component-condition-fields" };
   assert.equal(applyInteractionEditorCommand(component, "add-flow"), true);
-  const flow = component.interactions[0];
-  assert.equal(applyInteractionEditorCommand(component, "add-condition", { interactionId: flow.id }), true);
+  const flowId = component.interactions[0].id;
+  assert.equal(applyInteractionEditorCommand(component, "add-condition", { interactionId: flowId }), true);
+  let flow = getComponentInteractions(component)[0];
   assert.equal(flow.conditions.length, 1);
   assert.equal(flow.conditions[0].path, "");
   assert.equal(flow.conditions[0].operator, "equals");
   assert.equal(flow.conditions[0].value, "");
-  assert.equal(applyInteractionEditorChange(component, { scope: "condition", interactionId: flow.id, conditionIndex: 0, field: "path" }, "resources.pv.value"), true);
-  assert.equal(applyInteractionEditorChange(component, { scope: "condition", interactionId: flow.id, conditionIndex: 0, field: "operator" }, "greaterThan"), true);
-  assert.equal(applyInteractionEditorChange(component, { scope: "condition", interactionId: flow.id, conditionIndex: 0, field: "value" }, "0"), true);
+  assert.equal(applyInteractionEditorChange(component, { scope: "condition", interactionId: flowId, conditionIndex: 0, field: "path" }, "resources.pv.value"), true);
+  assert.equal(applyInteractionEditorChange(component, { scope: "condition", interactionId: flowId, conditionIndex: 0, field: "operator" }, "greaterThan"), true);
+  assert.equal(applyInteractionEditorChange(component, { scope: "condition", interactionId: flowId, conditionIndex: 0, field: "value" }, "0"), true);
+  flow = getComponentInteractions(component)[0];
   assert.equal(flow.conditions[0].path, "resources.pv.value");
   assert.equal(flow.conditions[0].operator, "greaterThan");
   assert.equal(flow.conditions[0].value, "0");
