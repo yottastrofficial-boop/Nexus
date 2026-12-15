@@ -50,8 +50,10 @@ test("copy rejects unsafe paths and preserves the original data", () => {
 
 test("alias and native-property handlers publish recoverable definitions before dependent writes", () => {
   const source = readFileSync(new URL("../scripts/sheets/actor-alias-listeners.js", import.meta.url), "utf8");
-  const nativeRename = source.slice(source.indexOf('bindSerialized("[data-native-property-field]'), source.indexOf('bindSerialized("[data-native-property-reset]'));
-  const aliasRename = source.slice(source.indexOf('bindSerialized("[data-alias-field]'), source.indexOf('bindSerialized("[data-alias-copy]'));
+  const nativeRenameStart = source.indexOf('if (field === "keySuffix")', source.indexOf('bindSerialized("[data-native-property-field]'));
+  const nativeRename = source.slice(nativeRenameStart, source.indexOf('bindSerialized("[data-native-property-reset]'));
+  const aliasRenameStart = source.indexOf('else if (field === "keySuffix")', source.indexOf('bindSerialized("[data-alias-field]'));
+  const aliasRename = source.slice(aliasRenameStart, source.indexOf('bindSerialized("[data-alias-copy]'));
   const nativeReset = source.slice(source.indexOf('bindSerialized("[data-native-property-reset]'), source.indexOf('html.find("[data-alias-new-type]'));
   const aliasReset = source.slice(source.indexOf('bindSerialized("[data-alias-reset]'), source.indexOf('bindSerialized("[data-alias-delete]'));
 
