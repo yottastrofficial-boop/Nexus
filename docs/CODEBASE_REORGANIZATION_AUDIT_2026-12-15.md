@@ -183,6 +183,22 @@ A leitura dos módulos especializados revelou dois casos adicionais que não era
 
 **Limites:** a correção de lifecycle do seletor de cores ainda precisa de validação interativa no navegador/Foundry. O inventário de observers, listeners e operações assíncronas continua em andamento; este recorte não autoriza concluir a auditoria global.
 
+
+### 5.4 Invalidação de continuações assíncronas de renderização
+
+A leitura de `_onRender()` mostrou uma janela de concorrência: o método aguarda a renderização-base, a migração de dados legados e a inicialização das regras antes de instalar listeners, observers e hooks globais. O fechamento da ficha já removia esses recursos, mas não invalidava explicitamente uma continuação de `_onRender()` que ainda estivesse aguardando.
+
+**Correção incremental:**
+- Cada execução de `_onRender()` recebe uma geração própria.
+- Após cada fronteira assíncrona (`super._onRender()`, migração legada e inicialização das regras), a execução confirma que ainda pertence à geração atual.
+- `_onClose()` incrementa a geração antes do descarte dos recursos, invalidando continuações pendentes.
+- Uma renderização mais nova também invalida a continuação de uma renderização anterior, impedindo que a execução antiga prossiga para registrar listeners/hooks depois da mais recente.
+- O contrato de lifecycle verifica a presença das três guardas e a invalidação no fechamento.
+
+**Validação:** HEAD `f0392c11c8f9d710373a3624a847f98b8ca7ac70`; workflow Validate NEXUS aprovado; suíte com 108/108 arquivos de teste aprovados.
+
+**Limites:** o teste automatizado atual valida o contrato estrutural das guardas, não simula o ciclo real de ApplicationV2. Continua necessária a homologação de fechar durante migração, renderizações consecutivas e reabertura no Foundry VTT 14.360. A auditoria de operações assíncronas em handlers e escritas persistentes ainda não está concluída.
+
 ## 6. Plano de execução
 
 | Fase | Domínio | Trabalho | Gate |
@@ -233,6 +249,7 @@ As fases podem ter subetapas pequenas. A ordem exata será ajustada após o mapa
 - [x] Documentação de arquitetura, ficha, Biblioteca, Design System e mídia consultada.
 - [x] Contrato automatizado inicial de direção de dependências: Core não importa apresentação; Biblioteca não importa ficha; Ficha não importa UI da Biblioteca. Auditoria integral de todas as dependências de runtime continua pendente.
 - [ ] Inventário completo de listeners, observers, timers e cleanup por domínio.
+- [x] Terceira fatia de lifecycle: invalidação de continuações assíncronas obsoletas de `_onRender()` no fechamento e em renderizações concorrentes.
 - [x] Segunda fatia de lifecycle: cleanup do listener global de janela do seletor de propriedades e finalização completa dos handlers de gesto do seletor de cores.
 - [x] Primeiro recorte de lifecycle da ficha: descarte de menu contextual, listener global de criação de grupos e timers pendentes ao reativar/fechar.
 - [ ] Baseline de tempo/custo de renderização por fluxo.
@@ -241,4 +258,5 @@ As fases podem ter subetapas pequenas. A ordem exata será ajustada após o mapa
 - [x] Adaptador da ficha para aplicação de recursos da Biblioteca extraído e coberto por testes simulados.
 - [x] CI do commit `c1ccfd96b2e57baabfc17993f9b87be3916bd84f`: workflow Validate NEXUS aprovado; suíte com 108/108 arquivos de teste aprovados.
 - [x] CI do HEAD `d0f9dae9720fb3c75140396c7f059d8897051247`: workflow Validate NEXUS aprovado; suíte com 108/108 arquivos de teste aprovados.
+- [x] CI do HEAD `f0392c11c8f9d710373a3624a847f98b8ca7ac70`: workflow Validate NEXUS aprovado; suíte com 108/108 arquivos de teste aprovados.
 - [ ] Refatorações incrementais e validações por domínio.
