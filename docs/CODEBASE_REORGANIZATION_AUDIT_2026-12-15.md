@@ -579,3 +579,18 @@ O estado observado **não satisfaz** as condições para declarar todas as PRs e
 - Os commits de correção mais recentes precisam de CI verde no HEAD exato.
 
 Assim, esta branch continua sendo a área segura de consolidação. `main`, `manifest.json`, `system.json`, versão e release estável permanecem intocados até que os gates acima sejam satisfeitos.
+
+### 5.18 Resolução segura de caminhos legados no PropertyRegistry
+
+A revisão do registro identificou que `resolve(path)` selecionava a primeira definição que declarasse o caminho em `legacyKeys`. Se duas propriedades diferentes reivindicassem o mesmo caminho legado, a escolha dependeria da ordenação do catálogo, podendo associar uma fórmula ou binding à propriedade errada.
+
+**Correção incremental:**
+- O registro agora constrói um índice de candidatos por caminho legado.
+- Caminhos canônicos têm precedência sobre referências legadas.
+- Um caminho legado é resolvido somente quando existe exatamente uma definição candidata.
+- Colisões legadas retornam `null`, em vez de escolher silenciosamente uma propriedade arbitrária.
+- As definições canônicas continuam acessíveis individualmente por `getByPath` e `getById`.
+
+**Testes:** adicionados casos para precedência canônica, resolução de legado único e rejeição de legado ambíguo.
+
+**Limites:** essa proteção se aplica à API do PropertyRegistry. O resolvedor de runtime da ficha ainda mantém sua própria resolução de aliases e precisa de uma integração/teste dedicado; a seção 6.5 continua válida.
