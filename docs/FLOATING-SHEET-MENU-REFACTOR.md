@@ -195,3 +195,18 @@ A quinta fatia acrescenta orientação não bloqueante para comportamentos incom
 - Nenhum campo, ID, schema, dado persistido ou contrato do motor é alterado.
 
 **Validação no Foundry VTT 14.360:** conferir avisos para cada tipo de ação, correção após editar/re-renderizar, fluxos desativados, condições antigas e configurações válidas com zero. Confirmar que avisos não bloqueiam edição nem alteram execução.
+
+
+### Modernização incremental — sequência de ações (fase 6)
+
+A sexta fatia torna a ordem de execução mais explícita no editor, sem alterar o motor:
+
+- As ações são apresentadas em uma lista ordenada semanticamente, identificada como **Sequência de ações**.
+- Cada cartão exibe sua posição como **Etapa 01**, **Etapa 02** etc.
+- Uma orientação informa que as ações são executadas de cima para baixo.
+- Os controles existentes de mover para cima/baixo permanecem disponíveis e continuam alterando a ordem real do array de ações.
+- Os parâmetros ficam agrupados em um conjunto de campos próprio, com o rótulo **Parâmetros da ação**.
+- Os controles de ativação e remoção permanecem no cartão de cada ação.
+- Não foram introduzidos drag-and-drop, novos campos persistidos, IDs ou mudanças no contrato de execução.
+
+**Validação no Foundry VTT 14.360:** testar fluxos com uma e várias ações, reordenar repetidamente, desativar ações intermediárias, alterar o tipo de ação, editar seus parâmetros e confirmar que a ordem persistida corresponde à sequência visual.
