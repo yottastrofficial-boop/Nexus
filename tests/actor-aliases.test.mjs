@@ -48,6 +48,26 @@ test("copy rejects unsafe paths and preserves the original data", () => {
   assert.deepEqual(customData, before);
 });
 
+
+test("copy ignores inherited source properties instead of cloning prototype members", () => {
+  const customData = { custom: {} };
+  assert.deepEqual(
+    copyActorAliasCustomData(customData, "custom.toString", "custom.new_name"),
+    { status: "missing", changed: false }
+  );
+  assert.deepEqual(customData, { custom: {} });
+});
+
+test("copy refuses inherited destination segments without mutating the object", () => {
+  const customData = { custom: { old_name: { value: 3 } } };
+  const before = structuredClone(customData);
+  assert.deepEqual(
+    copyActorAliasCustomData(customData, "custom.old_name", "custom.toString.value"),
+    { status: "conflict", changed: false }
+  );
+  assert.deepEqual(customData, before);
+});
+
 test("alias and native-property handlers publish recoverable definitions before dependent writes", () => {
   const source = readFileSync(new URL("../scripts/sheets/actor-alias-listeners.js", import.meta.url), "utf8");
   const nativeRenameStart = source.indexOf('if (field === "keySuffix")', source.indexOf('bindSerialized("[data-native-property-field]'));
@@ -57,12 +77,20 @@ test("alias and native-property handlers publish recoverable definitions before 
   const nativeReset = source.slice(source.indexOf('bindSerialized("[data-native-property-reset]'), source.indexOf('html.find("[data-alias-new-type]'));
   const aliasReset = source.slice(source.indexOf('bindSerialized("[data-alias-reset]'), source.indexOf('bindSerialized("[data-alias-delete]'));
 
-  assert.ok(nativeRename.indexOf('setFlag("nexus", "nativeProperties"') < nativeRename.indexOf('setFlag("nexus", "customData"'));
-  assert.ok(nativeRename.indexOf('setFlag("nexus", "customData"') < nativeRename.indexOf("sheet._writeLayouts"));
-  assert.ok(aliasRename.indexOf('setFlag("nexus", "aliases"') < aliasRename.indexOf('setFlag("nexus", "customData"'));
-  assert.ok(aliasRename.indexOf('setFlag("nexus", "customData"') < aliasRename.indexOf("sheet._writeLayouts"));
-  assert.ok(nativeReset.indexOf('setFlag("nexus", "customData"') < nativeReset.indexOf('setFlag("nexus", "nativeProperties"'));
-  assert.ok(nativeReset.indexOf('setFlag("nexus", "nativeProperties"') < nativeReset.indexOf("sheet._writeLayouts"));
-  assert.ok(aliasReset.indexOf('setFlag("nexus", "aliases"') < aliasReset.indexOf('setFlag("nexus", "customData"'));
-  assert.ok(aliasReset.indexOf('setFlag("nexus", "customData"') < aliasReset.indexOf("sheet._writeLayouts"));
+  const assertOrdered = (source, before, after) => {
+    const beforeIndex = source.indexOf(before);
+    const afterIndex = source.indexOf(after);
+    assert.notEqual(beforeIndex, -1, `Expected persistence step: ${before}`);
+    assert.notEqual(afterIndex, -1, `Expected persistence step: ${after}`);
+    assert.ok(beforeIndex < afterIndex, `Expected ${before} before ${after}`);
+  };
+
+  assertOrdered(nativeRename, 'setFlag("nexus", "nativeProperties"', 'setFlag("nexus", "customData"');
+  assertOrdered(nativeRename, 'setFlag("nexus", "customData"', "sheet._writeLayouts");
+  assertOrdered(aliasRename, 'setFlag("nexus", "aliases"', 'setFlag("nexus", "customData"');
+  assertOrdered(aliasRename, 'setFlag("nexus", "customData"', "sheet._writeLayouts");
+  assertOrdered(nativeReset, 'setFlag("nexus", "customData"', 'setFlag("nexus", "nativeProperties"');
+  assertOrdered(nativeReset, 'setFlag("nexus", "nativeProperties"', "sheet._writeLayouts");
+  assertOrdered(aliasReset, 'setFlag("nexus", "aliases"', 'setFlag("nexus", "customData"');
+  assertOrdered(aliasReset, 'setFlag("nexus", "customData"', "sheet._writeLayouts");
 });
