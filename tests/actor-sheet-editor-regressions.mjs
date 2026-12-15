@@ -4,6 +4,7 @@ import { createSheetInteractionState } from "../scripts/sheets/sheet-interaction
 import { isCanvasGesturePointer, restoreCanvasGestureStart } from "../scripts/sheets/canvas-interactions.js";
 import { resolveSheetFocusTarget } from "../scripts/sheets/sheet-focus-controller.js";
 import { shouldUseLocalTheme } from "../scripts/core/theme.js";
+import { resolveInspectorContext } from "../scripts/sheets/inspector-context.js";
 
 const globalThemeEnvironment = {
   root: { classList: { contains: name => name === "nexus-design-system" } },
@@ -13,6 +14,13 @@ assert.equal(shouldUseLocalTheme({ theme: "linux", canvasColor: "#8fc7ef" }, glo
   "retired preset IDs must not force stale local colors over the active Design System");
 assert.equal(shouldUseLocalTheme({ theme: "style-medieval" }, globalThemeEnvironment), true,
   "a supported local preset should remain a valid sheet-level override");
+
+assert.equal(resolveInspectorContext({ selectedIds: ["component-a", "component-b"] }).kind, "multiple-components",
+  "the inspector context must describe multi-selection without selecting an arbitrary component");
+assert.equal(resolveInspectorContext({ selectedGroup: { id: "group-a", name: "Grupo A" }, selectedIds: ["component-a"] }).label, "Grupo A",
+  "a selected group must take precedence over its descendant component selection");
+assert.equal(resolveInspectorContext().kind, "empty",
+  "the inspector must expose a clear empty context when nothing is selected");
 
 const components = [{ id: "component-a" }, { id: "component-b" }];
 const state = createSheetInteractionState({ getComponents: () => components, getGroups: () => [] });
