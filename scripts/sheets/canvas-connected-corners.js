@@ -105,6 +105,38 @@ export function getCanvasContactSegments(a, b, tolerance = DEFAULT_CONTACT_TOLER
   return segments;
 }
 
+/**
+ * Return the portions of a child surface that touch the corresponding side
+ * of its containing group frame. Unlike sibling contacts, these are same-side
+ * boundaries (left-to-left, right-to-right, top-to-top, bottom-to-bottom).
+ */
+export function getCanvasFrameContactSegments(child, frame, tolerance = DEFAULT_CONTACT_TOLERANCE) {
+  const safeTolerance = normalizeTolerance(tolerance);
+  const segments = [];
+  const overlapStartY = Math.max(child.top, frame.top);
+  const overlapEndY = Math.min(child.bottom, frame.bottom);
+  const overlapStartX = Math.max(child.left, frame.left);
+  const overlapEndX = Math.min(child.right, frame.right);
+
+  if (overlapEndY - overlapStartY > safeTolerance) {
+    if (Math.abs(child.left - frame.left) <= safeTolerance) {
+      segments.push({ side: "left", start: overlapStartY - child.top, end: overlapEndY - child.top });
+    }
+    if (Math.abs(child.right - frame.right) <= safeTolerance) {
+      segments.push({ side: "right", start: overlapStartY - child.top, end: overlapEndY - child.top });
+    }
+  }
+  if (overlapEndX - overlapStartX > safeTolerance) {
+    if (Math.abs(child.top - frame.top) <= safeTolerance) {
+      segments.push({ side: "top", start: overlapStartX - child.left, end: overlapEndX - child.left });
+    }
+    if (Math.abs(child.bottom - frame.bottom) <= safeTolerance) {
+      segments.push({ side: "bottom", start: overlapStartX - child.left, end: overlapEndX - child.left });
+    }
+  }
+  return segments;
+}
+
 const getSurfaceBackground = surface => {
   const inlineGroupBackground = surface.node.style?.getPropertyValue?.("--nexus-group-bg");
   if (inlineGroupBackground) return inlineGroupBackground;
@@ -276,9 +308,9 @@ export function updateCanvasConnectedCorners(canvas, tolerance = DEFAULT_CONTACT
       // The group owns the outer frame; only the member edge is masked.
       touching = markCorners(a, b);
       if (!selectedPair) {
-        for (const segment of getCanvasContactSegments(a.rect, b.rect, safeTolerance)) {
-          a.contactSegments[segment.sideA].push({
-            start: segment.startA, end: segment.endA, color: getSurfaceBackground(b)
+        for (const segment of getCanvasFrameContactSegments(a.rect, b.rect, safeTolerance)) {
+          a.contactSegments[segment.side].push({
+            start: segment.start, end: segment.end, color: getSurfaceBackground(b)
           });
           segments++;
         }
@@ -286,9 +318,9 @@ export function updateCanvasConnectedCorners(canvas, tolerance = DEFAULT_CONTACT
     } else if (b.kind === "component" && a.kind === "group" && componentBelongsToGroup(b, a.id)) {
       touching = markCorners(b, a);
       if (!selectedPair) {
-        for (const segment of getCanvasContactSegments(b.rect, a.rect, safeTolerance)) {
-          b.contactSegments[segment.sideA].push({
-            start: segment.startA, end: segment.endA, color: getSurfaceBackground(a)
+        for (const segment of getCanvasFrameContactSegments(b.rect, a.rect, safeTolerance)) {
+          b.contactSegments[segment.side].push({
+            start: segment.start, end: segment.end, color: getSurfaceBackground(a)
           });
           segments++;
         }
