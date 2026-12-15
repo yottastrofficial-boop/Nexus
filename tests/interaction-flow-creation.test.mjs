@@ -83,3 +83,25 @@ test("o estado recolhido de um cartão não é reaberto em toda atualização", 
   assert.ok(renderer.includes("previousExpanded.has(flow.id)"));
   assert.ok(renderer.includes('if((!sameComponent || container.dataset.hasExpandedInteractionState!=="true") && activeId)previousExpanded.add(activeId)'));
 });
+
+
+test("o editor oferece busca não destrutiva por nome, gatilho e ação", async () => {
+  const { readFileSync } = await import("node:fs");
+  const source = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
+  const renderer = source.slice(source.indexOf("export function renderInteractionEditor"), source.indexOf("export function renderInteractionMediaPreview"));
+  assert.match(renderer, /nexus-interaction-search/);
+  assert.match(renderer, /Buscar comportamentos por nome, gatilho ou ação/);
+  assert.match(renderer, /container\.dataset\.interactionSearchQuery/);
+  assert.match(renderer, /card\.hidden=!match/);
+  assert.match(renderer, /event\.key==="Escape"/);
+  assert.match(renderer, /toLocaleLowerCase\("pt-BR"\)/);
+  assert.match(renderer, /matches\+" de "\+flows\.length\+" comportamentos encontrados/);
+  assert.match(renderer, /flow\?\.name[\s\S]*?flow\?\.triggers[\s\S]*?flow\?\.actions/);
+});
+
+test("a busca do editor de comportamentos possui estilo no CSS-base", async () => {
+  const { readFileSync } = await import("node:fs");
+  const styles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
+  assert.match(styles, /\.nexus-interaction-search-wrap/);
+  assert.match(styles, /\.nexus-interaction-flow\[hidden\][\s\S]*?display:none !important/);
+});
