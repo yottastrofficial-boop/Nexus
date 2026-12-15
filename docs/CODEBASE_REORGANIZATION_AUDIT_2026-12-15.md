@@ -199,6 +199,21 @@ A leitura de `_onRender()` mostrou uma janela de concorrência: o método aguard
 
 **Limites:** o teste automatizado atual valida o contrato estrutural das guardas, não simula o ciclo real de ApplicationV2. Continua necessária a homologação de fechar durante migração, renderizações consecutivas e reabertura no Foundry VTT 14.360. A auditoria de operações assíncronas em handlers e escritas persistentes ainda não está concluída.
 
+
+### 5.5 Proteção de atualizações visuais após fechamento ou renderização substituta
+
+A revisão dos fluxos assíncronos iniciados pela UI encontrou outro risco: uma operação de persistência pode começar enquanto a ficha está aberta e terminar depois que ela foi fechada ou substituída por uma renderização mais recente. Se a continuação chamar `sheet.render()` sem validar a janela, pode reabrir a ficha ou atualizar uma view obsoleta.
+
+**Correções incrementais:**
+- Listeners da ficha agora centralizam refreshes em `renderSheetIfOpen()`, que exige que a ficha continue renderizada, conectada e na mesma geração em que os listeners foram ativados.
+- O editor de aliases verifica a geração e a conexão da ficha antes de solicitar renderização para restaurar foco/scroll. A gravação do Actor não é cancelada por isso.
+- Os fluxos de atualização de definição e de instâncias da Biblioteca capturam a geração no início da operação e só atualizam a UI se a ficha continuar na mesma geração.
+- As gravações já iniciadas continuam podendo concluir; a proteção evita apenas a continuação visual obsoleta, sem cancelar persistência válida.
+
+**Validação:** o contrato DOM/lifecycle foi ampliado para verificar os guards nos três pontos de integração. A validação CI do HEAD que contém essas alterações ainda precisa ser registrada.
+
+**Limites:** não foi feita uma varredura exaustiva de todos os métodos assíncronos da classe principal. Operações de domínio devem continuar sendo revisadas separadamente para distinguir efeitos persistentes válidos de efeitos visuais descartáveis. A homologação de fechamento durante operações no Foundry VTT 14.360 permanece pendente.
+
 ## 6. Plano de execução
 
 | Fase | Domínio | Trabalho | Gate |
@@ -250,6 +265,7 @@ As fases podem ter subetapas pequenas. A ordem exata será ajustada após o mapa
 - [x] Contrato automatizado inicial de direção de dependências: Core não importa apresentação; Biblioteca não importa ficha; Ficha não importa UI da Biblioteca. Auditoria integral de todas as dependências de runtime continua pendente.
 - [ ] Inventário completo de listeners, observers, timers e cleanup por domínio.
 - [x] Terceira fatia de lifecycle: invalidação de continuações assíncronas obsoletas de `_onRender()` no fechamento e em renderizações concorrentes.
+- [x] Quarta fatia de lifecycle: evita refreshes visuais após fechamento/supersessão em listeners, editor de aliases e integração da Biblioteca.
 - [x] Segunda fatia de lifecycle: cleanup do listener global de janela do seletor de propriedades e finalização completa dos handlers de gesto do seletor de cores.
 - [x] Primeiro recorte de lifecycle da ficha: descarte de menu contextual, listener global de criação de grupos e timers pendentes ao reativar/fechar.
 - [ ] Baseline de tempo/custo de renderização por fluxo.
