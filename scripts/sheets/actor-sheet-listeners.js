@@ -24,6 +24,10 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
   const { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, NEXUS_SKILLS, collectPropertyPaths, getNexusRollAliasEntries, buildPropertyPickerCatalog, renderPropertyPicker, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, clone, getPath, getResourceValuePaths, getNativePropertyDefinitions, getAliasDefinitions, safeAliasKey, clamp, isMediaSource, isVideoSource, isImageSource, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } = dependencies;
 
     const currentRoot = html?.[0];
+    const renderSheetIfOpen = (options = { force: true }) => {
+      if (sheet.rendered !== true || !sheet.element?.isConnected) return false;
+      return sheet.render(options);
+    };
     sheet._openUniversalLibrary = () => {
       const open = globalThis.game?.nexus?.library?.open;
       if (typeof open !== "function") return Promise.reject(new Error("A Biblioteca Universal ainda não está disponível."));
@@ -105,7 +109,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
             const document = await globalThis.game?.nexus?.documents?.resolve?.(reference);
             if (!document) throw new Error("O documento não está disponível.");
             if (document.documentName === "Scene" && typeof document.view === "function") await document.view();
-            else if (document.sheet?.render) await document.sheet.render({ force: true });
+            else if (document.sheet?.render) await document.renderSheetIfOpen({ force: true });
             else throw new Error("Este documento não possui uma ficha que possa ser aberta.");
             return;
           }
@@ -117,7 +121,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
           }
           const resolved = await globalThis.game?.nexus?.library?.resolve?.(reference);
           if (resolved?.sheet?.render) {
-            await resolved.sheet.render({ force: true });
+            await resolved.renderSheetIfOpen({ force: true });
             return;
           }
           globalThis.ui?.notifications?.info?.("Este conteúdo está referenciado. O provedor ainda não declarou uma ação de abertura para ele.");
@@ -1037,7 +1041,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         if (name) await sheet.actor.update({ name });
         return;
       }
-      if (key === "updateSource") { component.updateSource = !!input.checked; await sheet._writeLayouts(layouts,active); sheet.render({force:true}); return; }
+      if (key === "updateSource") { component.updateSource = !!input.checked; await sheet._writeLayouts(layouts,active); renderSheetIfOpen({force:true}); return; }
       sheet._captureHistory();
       if(key==="width") component.w=clamp(Number(input.value)||component.w,20,layout.width);
       else if(key==="height") component.h=clamp(Number(input.value)||component.h,20,layout.height);
@@ -1123,7 +1127,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       sheet._selectedIds = new Set([id]);
       restoreEditorViewport();
       if (["actionType", "actionTargetId", "rollFormula", "actionPath", "proficiencyLabel0", "proficiencyLabel1", "proficiencyLabel2", "proficiencyLabel3"].includes(key) || (key === "dataPath" && component.type !== "token") || key === "customLabel" || key === "showLabel" || (key === "text" && component.type === "custom-card")) {
-        await sheet.render({ force: true });
+        await renderSheetIfOpen({ force: true });
         restoreEditorViewport();
         return;
       }
@@ -1249,7 +1253,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       await sheet._writeLayouts(layouts, active);
       sheet._selectedGroupId = groupId;
       sheet._selectedIds = new Set(sheet._groupHierarchy?.descendants.get(groupId) ?? []);
-      sheet.render({ force: true });
+      renderSheetIfOpen({ force: true });
     });
     html.find("[data-group-setting]").on("change", async event => {
       const input=event.currentTarget,groupId=sheet._selectedGroupId;if(!groupId)return;
@@ -1266,13 +1270,13 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       else if(key==="borderRadius")group.borderRadius=clamp(Number(value)||0,0,32);
       else if(key==="backgroundColor"||key==="borderColor")group[key]=String(value);
       sheet._currentLayout=sheet._normalizeLayout(layout);layouts[active]=sheet._currentLayout;
-      await sheet._writeLayouts(layouts,active);sheet.render({force:true});
+      await sheet._writeLayouts(layouts,active);renderSheetIfOpen({force:true});
     });
     html.find("[data-component-setting-reset]").on("click", async event => {
       const id = sheet._componentEditorTargetId ?? [...(sheet._selectedIds ?? [])][0]; if (!id) return;
       const key = event.currentTarget.dataset.componentSettingReset;
       const layouts = await sheet._readLayouts(), active = sheet._activeLayoutId(), component = layouts[active]?.components?.find(item => item.id === id); if (!component) return;
-      sheet._captureHistory(); delete component[key]; await sheet._writeLayouts(layouts, active); sheet.render({ force: true });
+      sheet._captureHistory(); delete component[key]; await sheet._writeLayouts(layouts, active); renderSheetIfOpen({ force: true });
     });
     html.find("[data-component-reset]").on("click", async event => {
       const id = getInspectorComponentId(); if (!id) return;
@@ -1294,7 +1298,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         componentNode.style.removeProperty("--nexus-component-heading-font-family");
         componentNode.dataset.labelPosition = "top-left";
         sheet._applyComponentTextStyles(componentNode, component);
-      } else if (componentNode) sheet.render({ force: true });
+      } else if (componentNode) renderSheetIfOpen({ force: true });
       const inspector = sheet.element?.querySelector('[data-tool-panel="component"] .nexus-component-inspector');
       if (inspector && kind === "typography") sheet._syncTextToolbar(inspector, component);
     });
@@ -1302,7 +1306,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const groupId=sheet._selectedGroupId;if(!groupId)return;
       const layouts=await sheet._readLayouts(),active=sheet._activeLayoutId(),group=layouts[active]?.groups?.find(item=>item.id===groupId);if(!group)return;
       sheet._captureHistory(); delete group.backgroundColor; delete group.borderColor; delete group.borderRadius;
-      await sheet._writeLayouts(layouts,active); sheet.render({force:true});
+      await sheet._writeLayouts(layouts,active); renderSheetIfOpen({force:true});
     });
     const appWindow = html[0].closest(".application, .window-app");
     if (appWindow) { appWindow.classList.add("nexus-window"); applyScopedTheme(appWindow, sheet._currentLayout ?? {}, { base: false, windowTokens: true }); }
