@@ -75,6 +75,8 @@ export function activateActorAliasListeners(sheet, html, dependencies) {
     };
     captureScroll(null, root);
     for (const entry of panelEntries) captureScroll(entry.key, entry.root);
+    // A persistência pode concluir depois do fechamento; não reabra a ficha só para restaurar a UI.
+    if (sheet.rendered !== true || !sheet.element?.isConnected) return false;
     await sheet.render({ force: true });
     const restore = () => {
       for (const state of scrollState) {
