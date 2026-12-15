@@ -27,7 +27,7 @@ import { applyGroupLayouts } from "../core/group-composition.js";
 import { normalizeGroupFrame, translateGroupFrame } from "../core/group-geometry.js";
 import { createGroupClipboardPayload, remapGroupClipboardPayload, getGroupClipboardTranslation } from "../core/group-clipboard.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
-import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
+import { normalizeActorAliasDefinition, getActorAliasCustomValue, resolveActorAliasPath } from "../core/actor-aliases.js";
 import { mergeLayoutSnapshots } from "../core/layout-merge.js";
 import { NEXUS_SKILLS, NEXUS_ATTRIBUTES, normalizeNexusProficientLevel, getNexusBaseModifier, getNexusSkillRows, getNexusSkillModifier, evaluateNexusSkillFormula } from "../core/skills.js";
 import { NEXUS_RULEBOOK_PROPERTY_DEFINITIONS, NEXUS_RULEBOOK_PROPERTY_PATHS, getNexusRulebookPropertyValue } from "../core/property-schema.js";
@@ -119,6 +119,7 @@ const resolveNexusBinding = (actor, expression, depth = 0) => {
     };
   }
   const alias = resolveAliasPath(actor, path);
+  if (alias.ambiguous) return { value: "", path: "", ambiguous: true };
   const resolvedAliasTarget = alias.path && alias.path !== path && depth < 8
     ? resolveNexusBinding(actor, alias.path, depth + 1).value
     : undefined;
@@ -375,16 +376,13 @@ const getNexusRollData = actor => {
 
 const resolveAliasPath = (actor, path) => {
   const aliases = [...getNativePropertyDefinitions(actor), ...getAliasDefinitions(actor)];
-  // Mantém uma única normalização para atalhos, caminhos legados e aliases.
+  // Canonical keys take precedence; legacy keys must identify exactly one alias.
   const lookupPath = normalizeNexusPropertyPath(path);
-  let matchedKey = "";
-  const alias = aliases.find(item => {
-    const keys = [item.key, ...(item.legacyKeys ?? [])];
-    matchedKey = keys.find(key => lookupPath === key || lookupPath.startsWith(`${key}.`)) ?? "";
-    return !!matchedKey;
-  });
-  if (!alias) return { path, alias: null, suffix: "" };
-  const suffix = lookupPath.slice(matchedKey.length).replace(/^\./, "");
+  const match = resolveActorAliasPath(aliases, lookupPath);
+  if (match.ambiguous) return { path: "", alias: null, suffix: "", ambiguous: true };
+  const alias = match.alias;
+  if (!alias) return { path, alias: null, suffix: "", ambiguous: false };
+  const suffix = match.suffix;
   let targetPath = alias.targetPath ? [alias.targetPath, suffix].filter(Boolean).join(".") : "";
   // Se o destino for um objeto de atributo/recurso, edite o campo interno
   // sem substituir a estrutura inteira do Actor.
@@ -405,7 +403,7 @@ const resolveAliasPath = (actor, path) => {
     } else if (suffix === "percentage") targetPath = alias.targetPath;
     else if (["name", "exib", "exibicao"].includes(suffix)) targetPath = "";
   }
-  return { path: targetPath, alias, suffix };
+  return { path: targetPath, alias, suffix, ambiguous: false };
 };
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
@@ -1061,6 +1059,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const normalized = resolveFormulaIdentifier(String(identifier ?? "").replace(/^@/, ""));
       const binding = resolveNexusBinding(this.actor, normalized);
       if (!options.raw) return binding.value;
+      if (binding.ambiguous) return undefined;
       if (binding.virtual) return binding.value;
       const path = binding.path || normalized;
       if (binding.alias) {
@@ -1583,6 +1582,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
       for (const root of roots) root.querySelectorAll?.("[data-actor-portrait-preview]").forEach(image => { image.src = String(value ?? ""); });
       this._refreshBoundComponents(); return; }
     const alias = resolveAliasPath(this.actor, path);
+    if (alias.ambiguous) {
+      globalThis.ui?.notifications?.warn?.("A propriedade possui referências antigas ambíguas e não pode ser alterada com segurança.");
+      return;
+    }
     if (alias.alias && !alias.path) {
       const customData = clone(getCustomAliasData(this.actor));
       foundry.utils.setProperty(customData, [alias.alias.key, alias.suffix === "exib" ? "exibicao" : alias.suffix].filter(Boolean).join("."), value);
@@ -1879,6 +1882,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
   async _adjustResource(path, delta) {
     return serializeActorPropertyWrite(this.actor, async () => {
       const alias = resolveAliasPath(this.actor, path);
+      if (alias.ambiguous) {
+        globalThis.ui?.notifications?.warn?.("O recurso possui referências antigas ambíguas e não pode ser alterado com segurança.");
+        return false;
+      }
       const resource = alias.alias ? resolveNexusBinding(this.actor, path).value : getPath(this.actor.system, path);
       const max = alias.alias ? resolveNexusBinding(this.actor, `${path}.max`).value : resource?.max;
       const current = alias.alias ? resolveNexusBinding(this.actor, `${path}.value`).value : resource?.value;
