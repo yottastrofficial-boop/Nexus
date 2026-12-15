@@ -75,7 +75,7 @@ test("o estado recolhido de um cartão não é reaberto em toda atualização", 
   const { readFileSync } = await import("node:fs");
   const source = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
   const renderer = source.slice(source.indexOf("export function renderInteractionEditor"), source.indexOf("export function renderInteractionMediaPreview"));
-  assert.match(renderer, /sameComponent=container\.dataset\.componentId===componentId/);
-  assert.match(renderer, /previousExpanded\.has\(flow\.id\)/);
-  assert.doesNotMatch(renderer, /if\(activeId\)previousExpanded\.add\(activeId\)/);
+  assert.ok(renderer.includes("sameComponent=container.dataset.componentId===componentId"));
+  assert.ok(renderer.includes("previousExpanded.has(flow.id)"));
+  assert.ok(!renderer.includes("if(activeId)previousExpanded.add(activeId)"));
 });
