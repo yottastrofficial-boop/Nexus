@@ -52,12 +52,11 @@ test("runtime binding refuses ambiguous alias matches instead of falling through
   const resolverStart = source.indexOf("const resolveAliasPath");
   const resolverEnd = source.indexOf("const clamp =", resolverStart);
   const resolver = source.slice(resolverStart, resolverEnd);
-  const bindingStart = source.indexOf("const alias = resolveAliasPath(actor, path)");
-  const binding = source.slice(bindingStart, bindingStart + 220);
+  const propertyResolver = readFileSync(new URL("../scripts/core/property-resolver.js", import.meta.url), "utf8");
 
   assert.ok(resolver.includes("resolveActorAliasPath(aliases, lookupPath, normalizeNexusPropertyPath)"));
   assert.ok(resolver.includes("if (match.ambiguous)"));
-  assert.ok(binding.includes("if (alias.ambiguous)"));
+  assert.ok(propertyResolver.includes("if (alias.ambiguous) return { value: \"\", path: \"\", ambiguous: true }"));
   assert.ok(source.includes("!aliasResolution.ambiguous"));
   assert.ok(source.includes("A propriedade possui referências antigas ambíguas"));
 
