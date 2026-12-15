@@ -14,6 +14,7 @@ import { activateActorPropertyPickerListeners } from "./actor-property-picker-li
 import { activateActorAliasListeners } from "./actor-alias-listeners.js";
 import { activateActorSheetSkillListeners } from "./actor-sheet-skill-listeners.js";
 import { activateActorSheetResourceListeners } from "./actor-sheet-resource-listeners.js";
+import { filterLayerEntries } from "./layer-filter.js";
 
 function createActorSheetLibraryContext(sheet) {
   sheet._getLibraryBackupService?.();
@@ -640,6 +641,43 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
     html.find("[data-layer-visibility]").on("click", event => { event.preventDefault(); event.stopPropagation(); const [kind,id] = event.currentTarget.dataset.layerVisibility.split(":"); sheet._toggleLayerState(kind,id,"hidden"); });
     html.find("[data-layer-lock]").on("click", event => { event.preventDefault(); event.stopPropagation(); const [kind,id] = event.currentTarget.dataset.layerLock.split(":"); sheet._toggleLayerState(kind,id,"locked"); });
     const layerList = html[0]?.querySelector(".nexus-layer-list");
+    const layerSearch = html[0]?.querySelector("[data-layer-search]");
+    if (layerList && layerSearch && !layerSearch.dataset.layerSearchBound) {
+      layerSearch.dataset.layerSearchBound = "true";
+      const applyLayerSearch = () => {
+        const folders = [...layerList.querySelectorAll(".nexus-layer-folder")];
+        const entries = folders.map(folder => {
+          const row = folder.querySelector("[data-layer-node-id]");
+          return {
+            id: String(row?.dataset.layerNodeId ?? ""),
+            label: String(folder.querySelector(".nexus-layer-name")?.textContent ?? ""),
+            depth: Number(folder.dataset.layerDepth) || 0,
+            kind: String(row?.dataset.layerNodeType ?? "")
+          };
+        });
+        const result = filterLayerEntries(entries, layerSearch.value);
+        folders.forEach((folder, index) => {
+          const id = entries[index].id;
+          folder.hidden = !result.visibleIds.has(id);
+        });
+        const empty = html[0]?.querySelector("[data-layer-empty]");
+        if (empty) empty.hidden = result.matchingCount !== 0;
+        const status = html[0]?.querySelector("[data-layer-search-status]");
+        if (status) {
+          status.hidden = !String(layerSearch.value ?? "").trim();
+          status.textContent = result.matchingCount + " de " + result.totalCount + " itens correspondentes";
+        }
+      };
+      layerSearch.addEventListener("input", applyLayerSearch);
+      layerSearch.addEventListener("search", applyLayerSearch);
+      layerSearch.addEventListener("keydown", event => {
+        if (event.key === "Escape" && layerSearch.value) {
+          layerSearch.value = "";
+          applyLayerSearch();
+          layerSearch.blur();
+        }
+      });
+    }
     if (layerList && !layerList.dataset.canvasTreeDnD) {
       layerList.dataset.canvasTreeDnD = "true";
       let draggedNode = null;
