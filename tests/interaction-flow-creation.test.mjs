@@ -77,5 +77,5 @@ test("o estado recolhido de um cartão não é reaberto em toda atualização", 
   const renderer = source.slice(source.indexOf("export function renderInteractionEditor"), source.indexOf("export function renderInteractionMediaPreview"));
   assert.ok(renderer.includes("sameComponent=container.dataset.componentId===componentId"));
   assert.ok(renderer.includes("previousExpanded.has(flow.id)"));
-  assert.ok(!renderer.includes("if(activeId)previousExpanded.add(activeId)"));
+  assert.ok(renderer.includes('if((!sameComponent || container.dataset.hasExpandedInteractionState!=="true") && activeId)previousExpanded.add(activeId)'));
 });
