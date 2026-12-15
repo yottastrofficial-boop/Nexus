@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applyInteractionEditorChange, applyInteractionEditorCommand, getComponentInteractions, getInteractionFlowIssues } from "../scripts/core/interactions.js";
+import { applyInteractionEditorChange, applyInteractionEditorCommand, getComponentInteractions, getInteractionFlowIssues, getInteractionFlowSummary } from "../scripts/core/interactions.js";
 
 test("adiciona um fluxo novo a um componente sem interações anteriores", () => {
   const component = { id: "component-flow-test" };
@@ -172,4 +172,25 @@ test("a sequência de ações possui apresentação no CSS-base", async () => {
   const styles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
   assert.match(styles, /\.nexus-interaction-action-sequence/);
   assert.match(styles, /\.nexus-interaction-action-config legend/);
+});
+
+
+test("o resumo do comportamento conta gatilhos, condições preenchidas e ações", () => {
+  const summary = getInteractionFlowSummary({
+    triggers: [{ event: "click" }, { event: "hover" }],
+    conditions: [
+      { path: "resources.pv.value", operator: "greaterThan", value: "0" },
+      { expression: " " },
+      { expression: "@identity.level >= 2" },
+      { path: "", value: "" }
+    ],
+    actions: [{ type: "roll" }, { type: "update", enabled: false }]
+  });
+  assert.deepEqual(summary, { triggerCount: 2, conditionCount: 2, actionCount: 2 });
+});
+
+test("o resumo do comportamento tolera estruturas ausentes sem mutar o fluxo", () => {
+  const flow = {};
+  assert.deepEqual(getInteractionFlowSummary(flow), { triggerCount: 0, conditionCount: 0, actionCount: 0 });
+  assert.deepEqual(flow, {});
 });
