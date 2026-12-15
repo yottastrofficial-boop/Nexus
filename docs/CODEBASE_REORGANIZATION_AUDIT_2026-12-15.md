@@ -449,8 +449,9 @@ A auditoria dos handlers de renomeação em `actor-alias-listeners.js` identific
 - Em seguida, o payload é copiado e as referências dos layouts são atualizadas.
 - Se a cópia ou a gravação do layout falhar, a definição já publicada continua reconhecendo o caminho legado; o valor antigo não foi destruído.
 - A leitura de metadados das propriedades nativas (`checkbonus` e `roll`) agora usa o mesmo fallback por `legacyKeys` que já existia para aliases personalizados.
-- O conflito com um destino já ocupado continua sendo explícito e impede a renomeação antes da publicação da nova definição.
+- Os fluxos de restauração/reset também preservam o caminho anterior: a definição é publicada com `legacyKeys` antes da migração das referências, e os valores legados não são removidos.
+- O conflito com um destino já ocupado continua sendo explícito e impede a migração antes da publicação da nova definição.
 
-**Testes:** criado `tests/actor-aliases.test.mjs` para verificar cópia sem remoção do valor legado, leitura de fallback durante uma migração parcial, preferência pelo valor canônico depois da cópia e preservação dos dados diante de conflito/caminho inválido.
+**Testes:** criado `tests/actor-aliases.test.mjs` para verificar cópia sem remoção do valor legado, leitura de fallback durante uma migração parcial, preferência pelo valor canônico depois da cópia, preservação dos dados diante de conflito/caminho inválido e a ordem das gravações nos handlers de renomeação e reset.
 
-**Limites:** a mudança cobre a renomeação de aliases personalizados e propriedades nativas. Os fluxos de restauração/reset e migrações antigas ainda precisam de revisão específica; a coordenação continua local ao cliente e não cria transação distribuída entre Actor e Canvas. A homologação funcional no Foundry VTT 14.360 permanece pendente.
+**Limites:** a mudança cobre os handlers atuais de renomeação e restauração/reset de aliases personalizados e propriedades nativas. Migrações históricas de Actors e alterações concorrentes originadas em outros clientes ainda precisam de avaliação específica; a coordenação continua local ao cliente e não cria transação distribuída entre Actor e Canvas. A homologação funcional no Foundry VTT 14.360 permanece pendente.
