@@ -14,8 +14,8 @@ export function getUniversalMenuFocusIndex(key, currentIndex, count) {
  * Context adapters supply only the actions available for the clicked target.
  */
 export function showUniversalContextMenu(event, items = [], {
-  documentRef = globalThis.document,
-  windowRef = globalThis.window,
+  documentRef = event?.target?.ownerDocument ?? globalThis.document,
+  windowRef = documentRef?.defaultView ?? globalThis.window,
   ariaLabel = "Ações",
   ownerId = null,
   onError = error => globalThis.ui?.notifications?.warn?.(String(error?.message ?? error))
