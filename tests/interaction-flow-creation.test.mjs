@@ -260,6 +260,20 @@ test("a integridade consolida pendências e conflitos sem ocultar detalhes de fl
   assert.equal(regular.issueCount, 0);
   assert.equal(regular.shortcutConflictCount, 0);
 
+  const source = { id: "source", interactions: [{
+    id: "source-flow", enabled: true,
+    triggers: [{ id: "source-key", event: "keyDown", key: "K", modifiers: ["ctrl"] }],
+    actions: [{ id: "source-action", type: "roll", enabled: true, config: { formula: "1d20" } }]
+  }] };
+  const target = { id: "target", interactions: [{
+    id: "target-flow", enabled: true,
+    triggers: [{ id: "target-key", event: "keyDown", key: "k", modifiers: ["ctrl"] }],
+    actions: [{ id: "target-action", type: "roll", enabled: true, config: { formula: "1d20" } }]
+  }] };
+  const conflict = getInteractionFlowIntegrity([source, target], "source", source.interactions[0]);
+  assert.equal(conflict.state, "Revisar");
+  assert.equal(conflict.shortcutConflictCount, 1);
+
   const review = getInteractionFlowIntegrity([], "component", {
     enabled: true, triggers: [], conditions: [], actions: []
   });
