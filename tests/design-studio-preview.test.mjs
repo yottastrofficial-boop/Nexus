@@ -11,7 +11,12 @@ const legacyStyles = read("../styles/nexus-v1.0.0.css");
 test("Design Studio sections switch inside the application without browser navigation", () => {
   assert.match(template, /role="tablist"/);
   assert.match(template, /role="tabpanel" aria-labelledby="nexus-design-tab-palette"/);
-  assert.match(template, /aria-selected="true"/);
+  assert.match(template, /aria-selected="true" tabindex="0"/);
+  assert.match(template, /aria-selected="false" tabindex="-1"/);
+  assert.match(script, /event\.key === "ArrowRight"/);
+  assert.match(script, /event\.key === "ArrowLeft"/);
+  assert.match(script, /event\.key === "Home"/);
+  assert.match(script, /event\.key === "End"/);
   for (const section of ["palette", "typography", "layout", "accessibility"]) {
     assert.match(template, new RegExp(`data-design-section="${section}"[^>]*role="tab"`));
     assert.match(template, new RegExp(`data-design-section-panel="${section}"`));

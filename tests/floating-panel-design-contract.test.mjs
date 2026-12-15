@@ -23,6 +23,10 @@ assert.match(sheet, /\[400, 600\]/,
 assert.match(panelWindow, /position: \{ width: 400, height: 600 \}/);
 assert.match(panelWindow, /resizable:\s*false/,
   "The standard editor windows must keep their shared dimensions.");
+assert.match(panelWindow, /content\?\.ownerDocument\?\.defaultView \?\? globalThis\.window/,
+  "Floating panels must bind keyboard handlers to the owning Foundry window.");
+assert.match(panelWindow, /this\._escapeWindow\.removeEventListener/,
+  "Floating panel keyboard handlers must be removed from the same window where they were registered.");
 assert.match(libraryApplication, /position: \{ width: 900, height: 600 \}/,
   "The standalone Library must retain its 900 × 600 workspace dimensions.");
 assert.match(libraryApplication, /resizable:\s*false/);

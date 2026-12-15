@@ -1,3 +1,13 @@
+## 1.0.0.251 — menus, comportamentos e acessibilidade
+
+- Reorganiza o editor de comportamentos em cartões expansíveis e permite editar propriedade, comparação e valor diretamente.
+- Corrige a montagem dos menus contextuais e os atalhos das janelas flutuantes para respeitar o documento/janela de origem.
+- Implementa navegação por teclado nas abas do Estúdio de Aparência, incluindo setas e Home/End com foco móvel.
+- Amplia a auditoria automatizada dos menus, janelas, editor de comportamentos e contratos de acessibilidade.
+- Preserva o motor de execução, os dados persistidos, a arquitetura dos menus e as regras de RPG.
+- Pacote em validação; a publicação estável e a sincronização do manifesto dependem da confirmação do ZIP pelo workflow oficial.
+- Homologação visual e funcional manual no Foundry VTT 14.360 permanece pendente.
+
 ## 1.0.0.250 — Canvas, menus minimalistas e abas da Biblioteca
 
 - Refina contatos geométricos do Canvas, reduz falsos positivos e inclui superfícies de grupos no cálculo.

@@ -1,6 +1,8 @@
 # NEXUS RPG
 
-**Versão 1.0.0.250 — estável publicada.** Esta build reúne refinamentos geométricos do Canvas, padronização minimalista das sete janelas de ferramentas e adaptação das abas da Biblioteca.
+**Versão 1.0.0.251 — pacote em validação para publicação.** Esta build reúne a reformulação do editor de comportamentos, correções de menus em janelas destacadas, navegação por teclado no Estúdio de Aparência e uma revisão ampliada dos contratos de interface.
+
+**Versão 1.0.0.250 — estável publicada.** O manifesto e o pacote estável permanecem nesta versão até a confirmação do novo ZIP pelo workflow oficial.
 
 **Versão 1.0.0.249 — versão estável anterior.**
 

@@ -224,12 +224,28 @@ export function createDesignStudioApplicationClass({
         root.querySelectorAll("[data-design-section]").forEach(item => {
           const active = item === tab;
           item.classList.toggle("is-active", active);
-          item.setAttribute("aria-pressed", String(active));
           item.setAttribute("aria-selected", String(active));
+          item.setAttribute("tabindex", active ? "0" : "-1");
         });
         root.querySelectorAll("[data-design-section-panel]").forEach(panel => {
           panel.hidden = panel.dataset.designSectionPanel !== selected;
         });
+      }, listenerOptions);
+      root?.addEventListener("keydown", event => {
+        const current = event.target?.closest?.("[data-design-section]");
+        if (!current || !root.contains(current)) return;
+        const tabs = [...root.querySelectorAll("[data-design-section]")];
+        const index = tabs.indexOf(current);
+        if (index < 0 || !tabs.length) return;
+        let nextIndex = -1;
+        if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+        else if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
+        else if (event.key === "Home") nextIndex = 0;
+        else if (event.key === "End") nextIndex = tabs.length - 1;
+        if (nextIndex < 0) return;
+        event.preventDefault();
+        tabs[nextIndex].focus();
+        tabs[nextIndex].click();
       }, listenerOptions);
       root?.addEventListener("click", event => void this._onStudioAction(event), listenerOptions);
       if (this._dirty) this._applyPreview();

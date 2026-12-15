@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applyInteractionEditorCommand, getComponentInteractions } from "../scripts/core/interactions.js";
+import { applyInteractionEditorChange, applyInteractionEditorCommand, getComponentInteractions } from "../scripts/core/interactions.js";
 
 test("adiciona um fluxo novo a um componente sem interações anteriores", () => {
   const component = { id: "component-flow-test" };
@@ -37,5 +37,45 @@ test("the rendered add-flow action has an explicit accessible UI contract", asyn
   const { readFileSync } = await import("node:fs");
   const source = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
   assert.match(source, /classList\.add\("nexus-interaction-add-flow"\)/);
-  assert.match(source, /setAttribute\("aria-label","Adicionar fluxo"\)/);
+  assert.match(source, /setAttribute\("aria-label","Adicionar comportamento"\)/);
+});
+
+
+test("o editor apresenta comportamentos em cartões expansíveis na mesma lista", async () => {
+  const { readFileSync } = await import("node:fs");
+  const source = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
+  assert.match(source, /el\("details","nexus-interaction-flow"\)/);
+  assert.match(source, /data\.dataset\.expandedInteractionIds|expandedInteractionIds/);
+  assert.match(source, /nexus-interaction-flow-summary/);
+  assert.doesNotMatch(source.slice(source.indexOf("export function renderInteractionEditor"), source.indexOf("export function renderInteractionMediaPreview")), /nexus-interaction-flow-tabs|data-interaction-flow-tab/);
+});
+
+test("novas regras usam propriedade, comparação e valor editáveis", () => {
+  const component = { id: "component-condition-fields" };
+  assert.equal(applyInteractionEditorCommand(component, "add-flow"), true);
+  const flowId = component.interactions[0].id;
+  assert.equal(applyInteractionEditorCommand(component, "add-condition", { interactionId: flowId }), true);
+  let flow = getComponentInteractions(component)[0];
+  assert.equal(flow.conditions.length, 1);
+  assert.equal(flow.conditions[0].path, "");
+  assert.equal(flow.conditions[0].operator, "equals");
+  assert.equal(flow.conditions[0].value, "");
+  assert.equal(applyInteractionEditorChange(component, { scope: "condition", interactionId: flowId, conditionIndex: 0, field: "path" }, "resources.pv.value"), true);
+  assert.equal(applyInteractionEditorChange(component, { scope: "condition", interactionId: flowId, conditionIndex: 0, field: "operator" }, "greaterThan"), true);
+  assert.equal(applyInteractionEditorChange(component, { scope: "condition", interactionId: flowId, conditionIndex: 0, field: "value" }, "0"), true);
+  flow = getComponentInteractions(component)[0];
+  assert.equal(flow.conditions[0].path, "resources.pv.value");
+  assert.equal(flow.conditions[0].operator, "greaterThan");
+  assert.equal(flow.conditions[0].value, "0");
+  assert.equal(flow.conditions[0].expression, "@resources.pv.value > 0");
+});
+
+
+test("o estado recolhido de um cartão não é reaberto em toda atualização", async () => {
+  const { readFileSync } = await import("node:fs");
+  const source = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
+  const renderer = source.slice(source.indexOf("export function renderInteractionEditor"), source.indexOf("export function renderInteractionMediaPreview"));
+  assert.ok(renderer.includes("sameComponent=container.dataset.componentId===componentId"));
+  assert.ok(renderer.includes("previousExpanded.has(flow.id)"));
+  assert.ok(renderer.includes('if((!sameComponent || container.dataset.hasExpandedInteractionState!=="true") && activeId)previousExpanded.add(activeId)'));
 });

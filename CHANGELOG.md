@@ -1,3 +1,14 @@
+## 1.0.0.251 — menus, comportamentos e acessibilidade
+
+- Reorganiza o editor de comportamentos em cartões expansíveis, com regras por propriedade, comparação e valor editáveis diretamente.
+- Corrige a origem do documento e da janela dos menus contextuais para funcionar também em janelas destacadas do Foundry.
+- Remove o controle global redundante de menus da Biblioteca; a exclusividade passa a respeitar cada documento/janela.
+- Vincula os atalhos de teclado das janelas flutuantes ao contexto de navegador que realmente hospeda a janela, evitando referências cruzadas entre janelas.
+- Implementa navegação por teclado nas abas do Estúdio de Aparência, com setas, Home/End e foco móvel conforme o padrão de tabs.
+- Expande os contratos automatizados para comportamentos, menus contextuais, janelas flutuantes e acessibilidade do Estúdio.
+- Não altera o modelo persistido dos personagens, o motor de execução de interações ou as regras do NEXUS RPG.
+- A publicação estável e a sincronização do manifesto são realizadas pelo workflow oficial somente depois da validação e do envio do pacote.
+
 ## 1.0.0.250 — Canvas, menus minimalistas e abas da Biblioteca
 
 - Refina o cálculo de contatos geométricos do Canvas: reduz a tolerância para evitar falsos contatos, inclui superfícies de grupos e distingue contenção hierárquica de adjacência.

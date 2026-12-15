@@ -59,16 +59,23 @@ export class NexusPanelWindow extends NexusPanelWindowBase {
     this._mountPanel();
     const content = this.window?.content ?? this.element?.querySelector(".window-content, .application-content");
     if (this._enterContent && this._enterHandler) this._enterContent.removeEventListener("keydown", this._enterHandler, true);
-    if (this._escapeHandler) window.removeEventListener("keydown", this._escapeHandler, true);
+    if (this._escapeHandler && this._escapeWindow) this._escapeWindow.removeEventListener("keydown", this._escapeHandler, true);
+    const windowRef = content?.ownerDocument?.defaultView ?? globalThis.window;
+    const InputElement = windowRef?.HTMLInputElement ?? globalThis.HTMLInputElement;
+    const SelectElement = windowRef?.HTMLSelectElement ?? globalThis.HTMLSelectElement;
+    const EventConstructor = windowRef?.Event ?? globalThis.Event;
     this._enterContent = content;
+    this._escapeWindow = windowRef;
     this._enterHandler = event => {
       const field = event.target;
-      if (event.key !== "Enter" || !(field instanceof HTMLInputElement || field instanceof HTMLSelectElement) ||
+      const isEditableField = (typeof InputElement === "function" && field instanceof InputElement)
+        || (typeof SelectElement === "function" && field instanceof SelectElement);
+      if (event.key !== "Enter" || !isEditableField ||
           !field.closest(".nexus-component-inspector, .nexus-behavior-editor")) return;
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation?.();
-      field.dispatchEvent(new Event("change", { bubbles: true }));
+      if (typeof EventConstructor === "function") field.dispatchEvent(new EventConstructor("change", { bubbles: true }));
     };
     this._escapeHandler = event => {
       if (event.key !== "Escape" || event.defaultPrevented) return;
@@ -82,15 +89,16 @@ export class NexusPanelWindow extends NexusPanelWindowBase {
       this.close({ animate: false });
     };
     content?.addEventListener("keydown", this._enterHandler, true);
-    window.addEventListener("keydown", this._escapeHandler, true);
+    windowRef?.addEventListener("keydown", this._escapeHandler, true);
   }
 
   _onClose(options) {
     if (this._enterContent && this._enterHandler) this._enterContent.removeEventListener("keydown", this._enterHandler, true);
-    if (this._escapeHandler) window.removeEventListener("keydown", this._escapeHandler, true);
+    if (this._escapeHandler && this._escapeWindow) this._escapeWindow.removeEventListener("keydown", this._escapeHandler, true);
     this._enterContent = null;
     this._enterHandler = null;
     this._escapeHandler = null;
+    this._escapeWindow = null;
     this.sheet?._onPanelWindowClosed(this.panelKey, this);
     return super._onClose(options);
   }
