@@ -42,6 +42,10 @@ export function activateActorPropertyValueListeners(sheet, inspectorNamespace, i
         let value = input.value;
         const skillFormulaMatch = path.match(/^skills\.([a-zA-Z0-9_-]+)\.formula$/);
         const resolvedPath = resolveNexusBinding(sheet.actor, path);
+        if (resolvedPath.ambiguous) {
+          globalThis.ui?.notifications?.warn?.("A propriedade possui referências antigas ambíguas e não pode ser alterada com segurança.");
+          return;
+        }
         const targetPath = resolvedPath.virtual ? resolvedPath.sourcePath : resolvedPath.path;
         const trimmedValue = typeof value === "string" ? value.trim() : value;
         const expression = typeof value === "string" ? trimmedValue.match(/^\{\{\s*([\s\S]+?)\s*\}\}$/) : null;
