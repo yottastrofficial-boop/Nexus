@@ -469,3 +469,113 @@ A revisão da implementação da seção 5.16 encontrou uma fragilidade adiciona
 **Testes:** adicionados casos para origem herdada e segmento de destino herdado, além de tornar as asserções de ordenação estritas.
 
 **Limites:** a mudança protege o helper de migração de payload. A auditoria de colisões entre `legacyKeys` e a integração do PropertyRegistry ao resolvedor de runtime permanecem como trabalho separado; não devem ser consideradas resolvidas por esta correção.
+
+## 6. Revisão integrada do plano, documentação e estado de entrega
+
+**Snapshot consultado:** 2026-12-15. A revisão distingue o que existe na `main`, o que está em branches/PRs e o que continua sendo apenas requisito ou proposta nos documentos de planejamento.
+
+### 6.1. Estado da linha estável
+
+- `main`: commit `86cd0a5c1ed09cd28a797f047b2a839be9d53ece`.
+- `manifest.json` e `system.json`: ambos declaram NEXUS `1.0.0.253`, Foundry mínimo `14`, verificado `14.360`, e apontam para o mesmo manifesto e pacote de release. Os dois arquivos têm o mesmo blob SHA no snapshot consultado.
+- A release `v1.0.0.253` é a referência estável publicada na documentação e no README.
+- O workflow `Validate NEXUS` executa `node tests/run-all.mjs` com Node 22. O workflow `Validate and Release` valida, constrói e testa `nexus.zip`; a publicação estável só ocorre em push para `main` cujo commit contém o marcador `[release]` exato. Depois da confirmação do asset, o workflow sincroniza `manifest.json` e `system.json`.
+- Consequência: não antecipar bump de versão, URL de download ou edição manual do manifesto durante a auditoria. A sincronização deve continuar vinculada ao pacote e à release realmente validados.
+
+### 6.2. Estado das pull requests abertas
+
+Foram encontradas 22 PRs abertas no repositório. Nenhuma das 22 possui submissão formal de review (APPROVED, CHANGES_REQUESTED ou COMMENTED) registrada no endpoint de reviews no snapshot consultado. Portanto, **não há PR formalmente aprovada aguardando merge**. PR aberta, CI verde ou branch existente não equivalem a aprovação.
+
+| PR | Estado observado | Dependência/base | Encaminhamento |
+|---|---|---|---|
+| #302 | Draft, aberta; CI anterior verde; nova validação em execução após as correções de aliases | Empilhada sobre #301 | Manter como trilha de arquitetura; só tirar de draft após revisão completa e homologação |
+| #301 | Draft, aberta; CI verde no HEAD consultado | Base `main` | Revisar e validar menus/janelas como pré-requisito da #302 |
+| #215 | Draft, aberta | Base na branch da #214 | Triagem de obsolescência e dependência |
+| #214 | Draft, aberta | Base na branch da #213 | Triagem de obsolescência e dependência |
+| #213 | Draft, aberta | Base `main` | Comparar com a arquitetura atual da Biblioteca antes de reaproveitar |
+| #212 | Draft, aberta | Base `main` | Reavaliar cobertura de lifecycle frente aos testes atuais |
+| #211 | Draft, aberta | Base em branch de estabilização anterior | Comparar com as correções já integradas e fechar/rebasear somente após análise |
+| #209 | Draft, aberta | Base `main` | Revisar contra a ficha atual; não substituir a arquitetura atual pela reconstrução histórica sem evidência |
+| #193 | Draft, aberta | Base `main` | Verificar sobreposição com #301 e arquitetura atual de menus |
+| #190 | Aberta, não draft | Base `main` | Revisar estado e checks; não presumir aprovação |
+| #187 | Draft, aberta | Base `main` | Verificar sobreposição com #301 |
+| #185 | Aberta, não draft | Base `main` | Revisar estado e checks; não presumir aprovação |
+| #156 | Aberta, não draft | Base `main` | Triagem da fundação de expressões/chat |
+| #155 | Aberta, não draft | Base `main` | Triagem de refinamentos da Biblioteca |
+| #144 | Draft, aberta | Base `main` | Comparar com transferências universais atuais |
+| #143 | Draft, aberta | Base em branch de transferência universal | Triagem de dependência |
+| #142 | Draft, aberta | Base `main` | Comparar com contratos atuais de cartões universais |
+| #141 | Draft, aberta | Base `main` | Comparar com contratos atuais de cartões universais |
+| #140 | Draft, aberta | Base `main` | Comparar com providers atuais da Biblioteca |
+| #139 | Draft, aberta | Base `main` | Comparar com contratos atuais de transferência |
+| #137 | Draft, aberta | Base `main` | Comparar com fundação atual de cartões |
+| #124 | Draft, aberta | Base `main` | Verificar se a estabilização antiga ainda tem mudanças únicas |
+
+As PRs #301 e #302 não têm reviews formais. A #301 tem os workflows de validação e empacotamento aprovados no HEAD consultado; a #302 também tinha validação e empacotamento aprovados no HEAD `4221a5c`. Esses resultados são históricos e não cobrem commits posteriores. As correções mais recentes de segurança de cópia de aliases ainda aguardam conclusão dos workflows no HEAD atual. As PRs antigas listadas acima não devem ser mescladas em lote: várias são drafts antigos, empilhados ou sobrepostos a entregas mais novas já integradas à `main`.
+
+### 6.3. Matriz de execução do plano arquitetural
+
+| Domínio | Situação real observada | Trabalho ainda necessário |
+|---|---|---|
+| Bootstrap e fachada pública | A fachada `game.nexus.*` e o bootstrap modular existem | Inventariar todos os serviços, ownership, dependências e contratos públicos |
+| Propriedades e fórmulas | Schema, caminhos, catálogo, PropertyRegistry e motor de fórmulas existem | Unificar/explicitar o contrato entre catálogo, aliases, resolvedor de runtime, expressões e gravação; testar colisões e ambiguidades |
+| Persistência de Actor | Há fila por Actor, migrações e escritas coordenadas em fluxos importantes | Auditar os escritores restantes, concorrência entre clientes e recuperação de falhas |
+| Ficha e lifecycle | A ficha usa `ActorSheetV2` com `HandlebarsApplicationMixin`; há extrações e guardas de lifecycle na branch #302 | Completar inventário de listeners, observers, timers, janelas e operações assíncronas |
+| Canvas e grupos | Hierarquia, operações estruturais, geometria, seleção, cópia, histórico e bordas têm implementações e testes | Homologar interações reais, layouts antigos, múltiplas fichas e persistência no Foundry |
+| Biblioteca | Catálogo, providers, Explorer, Inspector, armazenamento, transferências e backups existem | Verificar contratos entre providers, documentos Foundry, permissões, concorrência e recuperação |
+| Comportamentos e automações | Schemas, editor, biblioteca e runtime de ações existem | Auditar permissões, limites, ciclo de dependências, erros e compatibilidade de fluxos antigos |
+| Design System e temas | Tokens, perfis, temas e CSS personalizado existem | Revisar precedência, isolamento, acessibilidade, conflitos com módulos e regressão visual |
+| Mídia | Modelo de mídia, serviços e storage existem | Validar formatos/capacidades reais, origem externa, cache, miniaturas, lazy loading e descarte |
+| CSS e templates | Folhas grandes e templates consolidados existem | Fazer auditoria por domínio; não reordenar a cascata inteira nem mover arquivos sem evidência |
+| Testes e pacote | Suíte automatizada e workflow de ZIP existem | Aumentar testes de integração e manter homologação manual separada |
+| Manifesto e release | Manifestos estão sincronizados em 1.0.0.253 e há gate automatizado de release | Só atualizar após integração aprovada, versão definida, pacote validado e homologação |
+
+### 6.4. Requisitos do planejamento que não podem ser tratados como entregues
+
+O documento de planejamento arquitetural distingue explicitamente diretrizes definidas, propostas e pendências, e avisa que não é uma auditoria do código. Permanecem como requisitos a verificar, não como funcionalidades automaticamente concluídas:
+
+- Criação visual e avançada de componentes com formato interno compartilhado e conversão Visual → Avançado.
+- Propagação explícita e segura de atualizações de definições da Biblioteca para instâncias existentes.
+- Herança completa de tema global, categoria, componente e instância, com precedência por propriedade.
+- Registro de propriedades realmente consistente entre catálogo, runtime, fórmulas, bindings e módulos.
+- Modelo de módulos que possam adicionar ou substituir estruturas sem presumir atributos universais.
+- Camadas de token, moldura e efeitos independentes.
+- Pipeline completo de mídia com versões estáticas/animadas, cache, lazy loading e controle de animações.
+- Virtualização de listas extensas, quando houver evidência de volume e necessidade.
+- Segurança e permissões para componentes avançados; não assumir execução irrestrita de JavaScript.
+- Compatibilidade com módulos externos e uso consistente de APIs públicas do Foundry.
+
+### 6.5. Novas etapas necessárias
+
+A revisão identificou que o plano original precisa de gates explícitos adicionais, sem transformar cada item em uma refatoração:
+
+1. **Reconciliação de PRs e branches:** classificar cada PR antiga como incorporada, substituída, ainda única ou obsoleta; preservar histórico e não mesclar branches sobrepostas em lote.
+2. **Contrato único de propriedades:** testar a relação entre `property-schema`, `property-paths`, `property-registry`, `property-catalog`, aliases, resolvedor de runtime e persistência.
+3. **Validação de dados e concorrência:** cobrir falhas intermediárias, aliases ambíguos, gravações concorrentes, migração idempotente e comportamento entre clientes.
+4. **Integração Foundry real:** mundo descartável, GM e jogador em clientes distintos, Actors antigos e novos, documentos/compêndios, janelas destacadas e módulos externos representativos.
+5. **Acessibilidade e desempenho:** foco por teclado, contraste, conteúdo longo, listas extensas, custo de renderização e listeners após ciclos repetidos de abrir/fechar.
+6. **Gate de release:** revisão final do diff, suíte completa, pacote ZIP, instalação/atualização em Foundry, homologação e só então versão/manifestos.
+
+### 6.6. Referências oficiais Foundry VTT V14 consultadas
+
+- API de Applications: https://foundryvtt.com/api/v14/modules/foundry.applications.html
+- API de ActorSheetV2: https://foundryvtt.com/api/classes/foundry.applications.sheets.ActorSheetV2.html
+- API de DocumentSheetV2: https://foundryvtt.com/api/classes/foundry.applications.api.DocumentSheetV2.html
+- API de Documents: https://foundryvtt.com/api/v14/modules/foundry.documents.html
+- Desenvolvimento de sistemas e `system.json`: https://foundryvtt.com/article/system-development/
+- Gerenciamento e compatibilidade de pacotes: https://foundryvtt.com/article/package-management/
+- Guias de migração: https://foundryvtt.com/article/migration/
+
+A documentação V14 confirma o uso de ApplicationV2 como arquitetura atual de aplicações, ActorSheetV2 para fichas de Actor e `DocumentSheetConfig.registerSheet` no hook `init`. Também documenta que atualizações de arrays substituem o array inteiro por padrão e que operações distribuídas entre documentos devem utilizar os mecanismos de lote apropriados. Essas regras precisam ser consideradas em qualquer alteração de persistência.
+
+### 6.7. Decisão de integração
+
+O estado observado **não satisfaz** as condições para declarar todas as PRs e melhorias resolvidas ou iniciar uma publicação na `main`:
+
+- #301 e #302 permanecem drafts sem review formal.
+- Há 20 outras PRs abertas sem review formal, com idade e dependências variadas.
+- A homologação manual no Foundry VTT 14.360 permanece pendente.
+- A auditoria de propriedades/runtime, lifecycle completo, CSS, mídia, permissões e integrações não está concluída.
+- Os commits de correção mais recentes precisam de CI verde no HEAD exato.
+
+Assim, esta branch continua sendo a área segura de consolidação. `main`, `manifest.json`, `system.json`, versão e release estável permanecem intocados até que os gates acima sejam satisfeitos.
