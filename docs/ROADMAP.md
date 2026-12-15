@@ -1,3 +1,11 @@
+## 1.0.0.253 — continuidade das bordas do Canvas
+
+- Detecta intervalos geométricos reais entre bordas, inclusive contatos parciais e junções em T.
+- Remove visualmente somente os segmentos compartilhados, preservando as partes não conectadas.
+- Mantém a moldura externa do grupo e o destaque individual de seleção.
+- Aplica as máscaras na folha CSS base, independentemente da ativação do Design System.
+- Testes automatizados e construção do pacote aprovados; homologação manual no Foundry VTT 14.360 ainda necessária.
+
 ## 1.0.0.252 — padronização visual e comportamentos
 
 - Introduz tokens visuais compartilhados para menus de ficha, Biblioteca e Estúdio de Aparência, mantendo layouts próprios para cada ferramenta.
