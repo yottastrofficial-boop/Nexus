@@ -1644,7 +1644,7 @@ assert.match(interactions,/dataset\.interactionPropertyInput/,"Campos de texto d
 assert.match(interactions,/dataset\.rollFormulaInput/,"Fórmulas devem oferecer o buscador de propriedades e aliases");
 assert.match(interactions,/nexus-interaction-trigger-tools/,"Controles de gatilho devem compartilhar uma área de ferramentas alinhada");
 
-assert.match(css,/\.nexus-panel-window \.nexus-behavior-editor \.nexus-interaction-actions\{display:flex!important;flex-direction:column!important/, "A lista de ações deve ocupar uma única coluna");
+assert.match(css,/\.nexus-interaction-action-config\s*\{\s*display:\s*grid/, "As configurações de cada ação devem usar uma grade compacta");
 assert.match(css,/\.nexus-panel-window \.nexus-tool-panel\[data-tool-panel="style"\] \.nexus-global-color-grid\{display:flex!important;flex-direction:column!important/, "Aparência deve manter controles de cor em lista alinhada");
 assert.ok(css.includes("height:min(600px,calc(100vh - 24px))"), "Comportamento e Biblioteca devem compartilhar a mesma altura");
 const fakeLibraryActor={
@@ -2141,7 +2141,7 @@ assert.doesNotMatch(interactions, /modifierOptions/, "O editor não deve oferece
 assert.match(interactions, /nexus-interaction-keycap/, "Atalhos devem ser exibidos como teclas no próprio botão");
 assert.match(interactions, /findInteractionShortcutConflicts/, "O editor deve identificar conflitos de atalhos no Canvas");
 assert.match(interactions, /duplicate-flow/, "O editor deve permitir duplicar fluxos");
-assert.match(interactions, /edit-flow-name/, "O nome do fluxo deve ser editado a partir da barra de ferramentas");
+assert.match(interactions, /nexus-interaction-flow-name-input/, "O nome do comportamento deve ser editável diretamente no cartão");
 assert.match(interactions, /nexus-interaction-flow-enabled/, "O estado ativo do fluxo deve ficar na barra de ferramentas");
 
 assert.match(interactions, /nexus-interaction-action-order/, "Ações devem exibir sua ordem separada do título");
