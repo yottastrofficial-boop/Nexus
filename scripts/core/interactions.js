@@ -485,10 +485,13 @@ export function getInteractionFlowIssues(flow) {
   if (!actionsList.length) issues.push("Adicione ao menos uma ação para o comportamento executar.");
   for (const [index, condition] of conditions.entries()) {
     const expression = String(condition?.expression ?? "").trim();
-    const path = safePath(condition?.path);
-    if (!expression && path) {
+    const rawPath = String(condition?.path ?? "").trim();
+    const path = safePath(rawPath);
+    const value = String(condition?.value ?? "").trim();
+    if (!expression && (rawPath || value)) {
       const operator = INTERACTION_OPERATORS.includes(condition?.operator) ? condition.operator : "equals";
-      if (!["isEmpty", "isNotEmpty"].includes(operator) && !String(condition?.value ?? "").trim())
+      if (!path) issues.push("Regra " + (index + 1) + ": informe uma propriedade válida.");
+      else if (!["isEmpty", "isNotEmpty"].includes(operator) && !value)
         issues.push("Regra " + (index + 1) + ": informe o valor esperado ou remova a regra.");
     }
   }
