@@ -259,3 +259,15 @@ Na branch `refactor/full-codebase-architecture-2026-12`:
 A execução de CI para o commit inicial da extração passou na verificação sintática (110/110 arquivos), mas falhou em dois testes estáticos que ainda esperavam encontrar a implementação antiga inline na ficha. Esses testes foram atualizados para validar o módulo extraído, e a regressão de alias ambíguo foi reforçada com teste comportamental.
 
 **Ainda não há execução de CI confirmada para os commits de correção posteriores.** A conclusão desta etapa depende da suíte completa aprovada. Não declarar homologação em Foundry: ainda exige teste com Actor real, permissões, edição e atualização visual.
+
+## Etapa seguinte — extração do provedor de definições do Actor
+
+- Extraído para `scripts/core/actor-property-definitions.js` o provedor que compõe as definições nativas, propriedades escalares externas e aliases personalizados do Actor.
+- A ficha mantém a mesma fachada de consumo: `getNativePropertyDefinitions`, `getAliasDefinitions`, `getCustomAliasData` e as funções de invalidação continuam disponíveis localmente por injeção do provider.
+- A extração preserva o comportamento anterior do scanner: não redescobre campos centrais, caminhos legados de perícias, campos derivados ou propriedades virtuais; não inclui valores nulos/objetos como propriedades escalares externas; mantém zero e false.
+- Os caches continuam separados para definições nativas e aliases, com invalidação explícita após alterações.
+- Adicionado `tests/actor-property-definitions.test.mjs` para cobrir definição nativa, descoberta externa, exclusões de caminhos duplicados, normalização/ordenação de aliases e invalidação de cache.
+- A validação estática foi atualizada para verificar o contrato no novo módulo, em vez de exigir a implementação dentro da ficha.
+- Esta etapa é somente uma extração de leitura: não cria API pública `game.nexus.properties`, não altera persistência, flags, paths, IDs, fórmulas ou fluxo de escrita.
+- O modelo de leitura composto ainda não foi integrado aos consumidores; essa é uma etapa separada que depende da revisão do contrato e dos testes atuais.
+- A homologação funcional no Foundry VTT 14.360 continua pendente.
