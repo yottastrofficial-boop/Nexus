@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { applyInteractionEditorChange, applyInteractionEditorCommand, getComponentInteractions, getInteractionFlowIssues, getInteractionFlowSummary, getInteractionFlowShortcutConflicts } from "../scripts/core/interactions.js";
+import { applyInteractionEditorChange, applyInteractionEditorCommand, getComponentInteractions, getInteractionFlowIssues, getInteractionFlowSummary, getInteractionFlowShortcutConflicts, getInteractionFlowIntegrity } from "../scripts/core/interactions.js";
 
 test("adiciona um fluxo novo a um componente sem interações anteriores", () => {
   const component = { id: "component-flow-test" };
@@ -237,10 +237,50 @@ test("cartões e busca identificam conflitos de atalhos sem abrir o comportament
   const { readFileSync } = await import("node:fs");
   const source = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
   const renderer = source.slice(source.indexOf("export function renderInteractionEditor"), source.indexOf("export function renderInteractionMediaPreview"));
-  assert.match(renderer, /nexus-interaction-shortcut-summary/);
+  assert.match(renderer, /getInteractionFlowIntegrity\(components,componentId,flow\)/);
+  assert.match(renderer, /nexus-interaction-flow-state/);
+  assert.match(renderer, /integrity\.issueCount/);
+  assert.match(renderer, /integrity\.shortcutConflictCount/);
+  assert.match(renderer, /aria-label",integrityLabel/);
   assert.match(renderer, /shortcutConflictsByFlow/);
-  assert.match(renderer, /atalho conflito conflitos/);
-  assert.match(renderer, /Conflito com:/);
   const styles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
   assert.match(styles, /\.nexus-interaction-shortcut-summary/);
+});
+
+
+test("a integridade consolida pendências e conflitos sem ocultar detalhes de fluxos desativados", () => {
+  const regular = getInteractionFlowIntegrity([], "component", {
+    enabled: true,
+    triggers: [{ id: "click", event: "click" }],
+    conditions: [],
+    actions: [{ id: "roll", type: "roll", enabled: true, config: { formula: "1d20" } }]
+  });
+  assert.equal(regular.state, "Regular");
+  assert.equal(regular.issueCount, 0);
+  assert.equal(regular.shortcutConflictCount, 0);
+
+  const review = getInteractionFlowIntegrity([], "component", {
+    enabled: true, triggers: [], conditions: [], actions: []
+  });
+  assert.equal(review.state, "Revisar");
+  assert.ok(review.issueCount > 0);
+
+  const disabled = getInteractionFlowIntegrity([], "component", {
+    enabled: false, triggers: [], conditions: [], actions: []
+  });
+  assert.equal(disabled.state, "Desativado");
+  assert.ok(disabled.issueCount > 0);
+  assert.equal(disabled.enabled, false);
+});
+
+test("o cartão apresenta um estado único de integridade com pendências acessíveis", async () => {
+  const { readFileSync } = await import("node:fs");
+  const source = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
+  const renderer = source.slice(source.indexOf("export function renderInteractionEditor"), source.indexOf("export function renderInteractionMediaPreview"));
+  assert.match(renderer, /getInteractionFlowIntegrity\(components,componentId,flow\)/);
+  assert.match(renderer, /summaryState\.setAttribute\("aria-label",integrityLabel\)/);
+  assert.match(renderer, /integrity\.state/);
+  const styles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
+  assert.match(styles, /\.nexus-interaction-flow-state\.is-regular/);
+  assert.match(styles, /\.nexus-interaction-flow-state\.has-issues/);
 });
