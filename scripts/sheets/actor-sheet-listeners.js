@@ -24,8 +24,12 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
   const { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, NEXUS_SKILLS, collectPropertyPaths, getNexusRollAliasEntries, buildPropertyPickerCatalog, renderPropertyPicker, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, clone, getPath, getResourceValuePaths, getNativePropertyDefinitions, getAliasDefinitions, safeAliasKey, clamp, isMediaSource, isVideoSource, isImageSource, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } = dependencies;
 
     const currentRoot = html?.[0];
+    const renderGeneration = sheet._nexusRenderGeneration;
+    const isCurrentSheetView = () => sheet.rendered === true
+      && !!sheet.element?.isConnected
+      && sheet._nexusRenderGeneration === renderGeneration;
     const renderSheetIfOpen = (options = { force: true }) => {
-      if (sheet.rendered !== true || !sheet.element?.isConnected) return false;
+      if (!isCurrentSheetView()) return false;
       return sheet.render(options);
     };
     sheet._openUniversalLibrary = () => {
