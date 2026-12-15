@@ -54,4 +54,20 @@ assert.ok(aliasRenderGuard >= 0 && aliasRenderCall > aliasRenderGuard,
 assert.equal(sheetLibraryContext.split("sheet._nexusRenderGeneration === renderGeneration").length - 1, 2,
   "both Library-to-sheet update flows must avoid rendering an obsolete sheet generation");
 
+
+const renderMethodStart = sheet.indexOf("  render(options = {}) {");
+const renderMethodEnd = sheet.indexOf("  async _prepareContext(options = {})", renderMethodStart);
+const renderMethod = sheet.slice(renderMethodStart, renderMethodEnd);
+assert.ok(renderMethod.includes("const uiRestoreGeneration = (this._nexusUiRestoreGeneration ?? 0) + 1;")
+  && renderMethod.includes("this._nexusUiRestoreGeneration = uiRestoreGeneration;"),
+  "each render request must supersede pending UI restoration callbacks");
+assert.ok(renderMethod.includes("if (!isCurrentUiRestore()) return;")
+  && renderMethod.indexOf("if (!isCurrentUiRestore()) return;") < renderMethod.indexOf("restoreScrollState(this.element, sheetScrollState);"),
+  "a stale restoration callback must not apply captured focus/scroll state");
+assert.ok(renderMethod.includes("const scheduleRestore = () => {")
+  && renderMethod.indexOf("if (!isCurrentUiRestore()) return;", renderMethod.indexOf("const scheduleRestore = () => {")) > 0,
+  "an obsolete render must not schedule a delayed restoration");
+assert.ok(sheet.includes("this._nexusUiRestoreGeneration = (this._nexusUiRestoreGeneration ?? 0) + 1;"),
+  "closing the sheet must invalidate pending UI restoration callbacks");
+
 console.log("NEXUS DOM lifecycle contract: OK");
