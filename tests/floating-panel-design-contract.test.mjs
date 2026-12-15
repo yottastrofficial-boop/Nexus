@@ -71,8 +71,7 @@ assert.ok(styles.includes("html.nexus-design-system .nexus-library-application .
   "Standalone Library workspace tabs must keep their existing tab treatment.");
 assert.ok(styles.includes('.nexus-library-application .nexus-library-tabs .nexus-library-tab:has(.nexus-library-tab-select[aria-selected="true"])'),
   "The active standalone Library tab must retain its selected-state treatment.");
-assert.ok(styles.includes(".nexus-library-tab-close
-):focus-visible"),
+assert.ok(styles.includes(".nexus-library-tab-close\\n):focus-visible"),
   "Standalone Library tab controls must retain a visible keyboard-focus indicator.");
 
 assert.match(designSystem, /NEXUS Shared Menu UI/,
