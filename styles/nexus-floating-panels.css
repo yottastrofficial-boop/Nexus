@@ -384,7 +384,6 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel [hidden] {
 html.nexus-design-system .nexus-panel-window {
   min-width: min(320px, calc(100vw - 16px));
   min-height: min(360px, calc(100vh - 16px));
-  resize: both;
 }
 
 html.nexus-design-system .nexus-panel-window .window-content,
