@@ -258,26 +258,28 @@ export function activateActorAliasListeners(sheet, html, dependencies) {
     const oldKey = property.key;
     const customData = clone(getCustomAliasData(sheet.actor));
     if (oldKey !== property.defaultKey) {
-      const moveResult = moveActorAliasCustomData(customData, oldKey, property.defaultKey);
-      if (moveResult.status === "conflict" || moveResult.status === "invalid") {
+      const copyResult = copyActorAliasCustomData(customData, oldKey, property.defaultKey);
+      if (copyResult.status === "conflict" || copyResult.status === "invalid") {
         ui.notifications?.warn?.("Não foi possível restaurar: já existem dados no identificador original.");
         return;
       }
     }
+    const defaultMeta = getPath(customData, property.defaultKey);
+    if (defaultMeta && typeof defaultMeta === "object") { delete defaultMeta.checkbonus; delete defaultMeta.roll; }
+    await sheet.actor.setFlag("nexus", "customData", customData);
     if (override) {
       override.legacyKeys = [...new Set([...(override.legacyKeys ?? []), oldKey])];
       override.key = property.defaultKey; override.label = property.defaultLabel;
     }
-    const defaultMeta = getPath(customData, property.defaultKey);
-    if (defaultMeta && typeof defaultMeta === "object") { delete defaultMeta.checkbonus; delete defaultMeta.roll; }
-    await sheet.actor.setFlag("nexus", "customData", customData);
+    // Keep the old key readable until all layout references have been migrated.
+    await sheet.actor.setFlag("nexus", "nativeProperties", saved);
+    invalidateNativePropertyCache(sheet.actor);
     if (oldKey !== property.defaultKey) {
       const layouts = await sheet._readLayouts();
       if (replaceActorAliasLayoutReferences(layouts, oldKey, property.defaultKey) > 0) {
         await sheet._writeLayouts(layouts, sheet._activeLayoutId());
       }
     }
-    await sheet.actor.setFlag("nexus", "nativeProperties", saved);
     invalidateNativePropertyCache(sheet.actor);
     renderDataEditorPreservingState(event.currentTarget);
   });
@@ -406,25 +408,25 @@ export function activateActorAliasListeners(sheet, html, dependencies) {
       alias.category, alias.label, aliases, getNativePropertyDefinitions(sheet.actor), alias.id
     );
     if (!defaultKey) return;
+    let previousKey = "";
     if (defaultKey !== alias.key) {
-      const previousKey = alias.key;
-      const moveResult = alias.targetPath
-        ? { status: "skipped", changed: false }
-        : moveActorAliasCustomData(customData, previousKey, defaultKey);
-      if (moveResult.status === "conflict" || moveResult.status === "invalid") {
-        ui.notifications?.warn?.("Não foi possível restaurar: já existem dados no identificador original.");
-        return;
-      }
+      previousKey = alias.key;
       alias.legacyKeys ??= []; if (!alias.legacyKeys.includes(previousKey)) alias.legacyKeys.push(previousKey);
-      const layouts = await sheet._readLayouts();
-      if (replaceActorAliasLayoutReferences(layouts, previousKey, defaultKey) > 0) {
-        await sheet._writeLayouts(layouts, sheet._activeLayoutId());
-      }
       alias.key = defaultKey;
+      // Publish the reset definition first; legacyKeys keeps old component
+      // bindings readable until their layout references are migrated.
+      await sheet.actor.setFlag("nexus", "aliases", aliases);
+      invalidateAliasDefinitionCache(sheet.actor);
     }
     if (!alias.targetPath) {
       foundry.utils.setProperty(customData, alias.key, createActorAliasDefaultValue(alias));
       await sheet.actor.setFlag("nexus", "customData", customData);
+    }
+    if (previousKey) {
+      const layouts = await sheet._readLayouts();
+      if (replaceActorAliasLayoutReferences(layouts, previousKey, defaultKey) > 0) {
+        await sheet._writeLayouts(layouts, sheet._activeLayoutId());
+      }
     }
     await sheet.actor.setFlag("nexus", "aliases", aliases);
     invalidateAliasDefinitionCache(sheet.actor); renderDataEditorPreservingState(event.currentTarget);
