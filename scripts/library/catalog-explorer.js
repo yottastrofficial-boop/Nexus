@@ -9,6 +9,8 @@ import { toggleLibraryCollectionResource, removeLibraryResourceReferences } from
 import { getLibraryDesignProfilePreviewModel } from "./theme-inspector.js";
 import { createLibraryPreviewFrame, getLibraryPreviewRenderer } from "./preview-renderer.js";
 import { createExplorerSelectionModel } from "../core/explorer-selection-model.js";
+import { getLibraryMediaPreviewModel, normalizeSafeLibraryMediaSource as safeMediaSource } from "../core/library-media-model.js";
+export { getLibraryMediaInsertionSource } from "../core/library-media-model.js";
 
 const PAGE_SIZE = 30;
 const LIBRARY_FOLDER_ICON_CLASSES = Object.freeze({
@@ -436,25 +438,6 @@ function renderDesignProfilePreview(resource, resolved) {
   return section;
 }
 
-const safeMediaSource = value => {
-  const source = String(value ?? "").trim();
-  if (!source || source.length > 2048 || source.includes(String.fromCharCode(92)) || /[\u0000-\u001f]/.test(source)) return "";
-  if (/^https?:\/\//i.test(source)) {
-    try {
-      const parsed = new URL(source);
-      return ["http:", "https:"].includes(parsed.protocol) && !parsed.username && !parsed.password ? parsed.href : "";
-    } catch { return ""; }
-  }
-  if (/^[a-z][a-z0-9+.-]*:/i.test(source) || source.startsWith("//")) return "";
-  const path = source.split(/[?#]/, 1)[0];
-  let segments;
-  try { segments = path.split("/").map(segment => decodeURIComponent(segment)); }
-  catch { return ""; }
-  if (segments.some(segment => segment === "." || segment === ".." || segment.includes("/"))) return "";
-  if (source.startsWith("/")) return /^\/[a-z0-9_./-]+(?:[?#][^\s]*)?$/i.test(source) ? source : "";
-  return /^[a-z0-9_.-]+(?:\/[a-z0-9_.-]+)*(?:[?#][^\s]*)?$/i.test(source) ? source : "";
-};
-
 const safeCount = value => Array.isArray(value) ? value.length : 0;
 
 const safeDimension = value => {
@@ -595,28 +578,7 @@ export function getLibraryResourcePreviewModel(resource = {}, resolved = {}) {
   const collection = String(reference.collection ?? "");
   const data = resolved && typeof resolved === "object" && !Array.isArray(resolved) ? resolved : {};
   if (resource.kind === "theme" || collection === "themes") return null;
-  if (resource.kind === "media" || collection === "media") {
-    const source = safeMediaSource(data.path ?? data.url ?? data.src ?? resource.thumbnail);
-    const mime = String(data.mimeType ?? data.mime ?? data.type ?? "").split(";", 1)[0].trim().toLowerCase();
-    const extension = (source.split(/[?#]/, 1)[0].split(".").pop() ?? "").toLowerCase();
-    const isSvg = mime === "image/svg+xml" || extension === "svg";
-    const nativeImageMime = ["image/png", "image/jpeg", "image/gif", "image/apng", "image/webp", "image/avif", "image/bmp", "image/x-icon", "image/vnd.microsoft.icon"].includes(mime);
-    const nativeImageExtension = ["png", "jpg", "jpeg", "gif", "apng", "webp", "avif", "bmp", "ico"].includes(extension);
-    const unsupportedDeclaredImage = mime.startsWith("image/") && !nativeImageMime;
-    const mediaType = (!isSvg && !unsupportedDeclaredImage && (nativeImageMime || nativeImageExtension))
-      ? "image"
-      : (mime.startsWith("audio/") || ["mp3","ogg","wav","m4a","flac","opus"].includes(extension))
-        ? "audio"
-        : (mime.startsWith("video/") || ["mp4","webm","ogv","mov"].includes(extension))
-          ? "video" : "unsupported";
-    return {
-      kind: "media",
-      title: "Prévia de mídia",
-      summary: source ? (mediaType === "unsupported" ? "Formato sem prévia nativa reconhecida." : "Recurso de mídia disponível.") : "Este recurso não possui uma origem de mídia segura para pré-visualização.",
-      source,
-      mediaType
-    };
-  }
+  if (resource.kind === "media" || collection === "media") return getLibraryMediaPreviewModel(resource, data);
   if (collection === "compositions") {
     const entries = Array.isArray(data.entries) ? data.entries : [];
     const nested = entries.filter(entry => entry?.kind === "composition").length;
@@ -766,15 +728,6 @@ export function getLibraryResourcePreviewModel(resource = {}, resolved = {}) {
     };
   }
   return null;
-}
-
-export function getLibraryMediaInsertionSource(resource = {}, resolved = {}) {
-  if (resource?.kind !== "media" || resource?.reference?.collection !== "media") return "";
-  const rawSource = resolved?.path ?? resolved?.url ?? resolved?.src;
-  if (typeof rawSource !== "string" || !rawSource.trim()) return "";
-  const preview = getLibraryResourcePreviewModel(resource, resolved);
-  const source = rawSource.trim();
-  return preview?.mediaType === "image" && preview.source === source ? source : "";
 }
 
 function safeFontFamily(value) {
