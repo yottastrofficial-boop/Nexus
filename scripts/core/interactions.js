@@ -471,11 +471,13 @@ export function findInteractionShortcutConflicts(components = [], sourceComponen
 export function renderInteractionEditor(container,component,components=[],library=[],actor=null){
  if(!container)return;
  const flows=getComponentInteractions(component);
- const previousExpanded=new Set(String(container.dataset.expandedInteractionIds??"").split(",").filter(Boolean));
- const previousActive=container.dataset.activeInteractionId??"";
+ const componentId=String(component.id??"");
+ const sameComponent=container.dataset.componentId===componentId;
+ const previousExpanded=new Set(sameComponent?String(container.dataset.expandedInteractionIds??"").split(",").filter(Boolean):[]);
+ const previousActive=sameComponent?(container.dataset.activeInteractionId??""):"";
  const activeId=flows.some(flow=>flow.id===previousActive)?previousActive:(flows[0]?.id??"");
- if(!container.dataset.hasExpandedInteractionState && activeId) previousExpanded.add(activeId);
- if(activeId) previousExpanded.add(activeId);
+ if(!sameComponent || container.dataset.hasExpandedInteractionState!=="true")if(activeId)previousExpanded.add(activeId);
+ container.dataset.componentId=componentId;
  container.dataset.hasExpandedInteractionState="true";
  container.dataset.activeInteractionId=activeId;
  container.replaceChildren();
