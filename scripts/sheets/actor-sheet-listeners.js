@@ -640,8 +640,9 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
     });
     html.find("[data-layer-visibility]").on("click", event => { event.preventDefault(); event.stopPropagation(); const [kind,id] = event.currentTarget.dataset.layerVisibility.split(":"); sheet._toggleLayerState(kind,id,"hidden"); });
     html.find("[data-layer-lock]").on("click", event => { event.preventDefault(); event.stopPropagation(); const [kind,id] = event.currentTarget.dataset.layerLock.split(":"); sheet._toggleLayerState(kind,id,"locked"); });
-    const layerList = html[0]?.querySelector(".nexus-layer-list");
-    const layerSearch = html[0]?.querySelector("[data-layer-search]");
+    const layerPanelRoot = sheet._nexusPanelWindows?.get("layers")?.panel ?? html[0];
+    const layerList = layerPanelRoot?.querySelector(".nexus-layer-list");
+    const layerSearch = layerPanelRoot?.querySelector("[data-layer-search]");
     if (layerList && layerSearch && !layerSearch.dataset.layerSearchBound) {
       layerSearch.dataset.layerSearchBound = "true";
       const applyLayerSearch = () => {
@@ -660,9 +661,9 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
           const id = entries[index].id;
           folder.hidden = !result.visibleIds.has(id);
         });
-        const empty = html[0]?.querySelector("[data-layer-empty]");
+        const empty = layerPanelRoot?.querySelector("[data-layer-empty]");
         if (empty) empty.hidden = result.matchingCount !== 0;
-        const status = html[0]?.querySelector("[data-layer-search-status]");
+        const status = layerPanelRoot?.querySelector("[data-layer-search-status]");
         if (status) {
           status.hidden = !String(layerSearch.value ?? "").trim();
           status.textContent = result.matchingCount + " de " + result.totalCount + " itens correspondentes";
