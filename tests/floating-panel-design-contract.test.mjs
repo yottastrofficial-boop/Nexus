@@ -87,3 +87,5 @@ assert.ok(designSystem.includes(".nexus-behavior-editor .nexus-interaction-flowb
   "The behavior builder must use the shared visual design tokens.");
 assert.ok(designSystem.includes(".nexus-behavior-editor .nexus-interaction-flow-content"),
   "Flow cards must use the shared spacing and surface system.");
+assert.ok(designSystem.includes(":not([aria-label]):not(:has(> i:only-child))"),
+  "Shared button sizing must not distort accessible icon-only controls.");
