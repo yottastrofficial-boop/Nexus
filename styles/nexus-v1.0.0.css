@@ -11115,3 +11115,18 @@ html.nexus-design-system .nexus-sheet .nexus-canvas :is(.nexus-component,.nexus-
 @media (max-width: 480px) {
   .nexus-interaction-shortcut-summary { max-width: 120px; }
 }
+
+
+/* Behavior editor phase 9: one compact, accessible integrity state per card. */
+.nexus-interaction-flow-state.is-regular {
+  color: var(--nexus-success-color, #70b98a);
+  background: color-mix(in srgb, var(--nexus-success-color, #70b98a) 10%, transparent);
+}
+.nexus-interaction-flow-state.has-issues {
+  color: var(--nexus-warning-color, #d49a43);
+  background: color-mix(in srgb, var(--nexus-warning-color, #d49a43) 10%, transparent);
+}
+.nexus-interaction-flow-state.is-disabled {
+  color: var(--nexus-panel-muted, #a5b6c9);
+  background: color-mix(in srgb, var(--nexus-panel-muted, #a5b6c9) 12%, transparent);
+}
