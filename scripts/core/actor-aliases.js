@@ -171,18 +171,41 @@ export function copyActorAliasCustomData(customData, previousKey, nextKey) {
   if (!previous || !next || previous === next) return { status: "invalid", changed: false };
   if (previous.startsWith(`${next}.`) || next.startsWith(`${previous}.`)) return { status: "conflict", changed: false };
   if (!customData || typeof customData !== "object" || Array.isArray(customData)) return { status: "invalid", changed: false };
-  const read = key => key.split(".").reduce((value, part) => value && typeof value === "object" ? value[part] : undefined, customData);
+  const read = key => {
+    let value = customData;
+    for (const part of key.split(".")) {
+      if (!value || typeof value !== "object" || Array.isArray(value) || !Object.hasOwn(value, part)) return undefined;
+      value = value[part];
+    }
+    return value;
+  };
   const value = read(previous);
   if (value === undefined) return { status: "missing", changed: false };
+
+  let copiedValue;
+  try {
+    copiedValue = typeof structuredClone === "function"
+      ? structuredClone(value)
+      : JSON.parse(JSON.stringify(value));
+  } catch {
+    return { status: "invalid", changed: false };
+  }
+
   const parts = next.split(".");
   let target = customData;
   for (const part of parts.slice(0, -1)) {
-    if (target[part] !== undefined && (!target[part] || typeof target[part] !== "object" || Array.isArray(target[part]))) return { status: "conflict", changed: false };
-    target = target[part] ?? (target[part] = {});
+    if (Object.hasOwn(target, part)) {
+      const child = target[part];
+      if (!child || typeof child !== "object" || Array.isArray(child)) return { status: "conflict", changed: false };
+      target = child;
+    } else {
+      target[part] = {};
+      target = target[part];
+    }
   }
   const leaf = parts.at(-1);
   if (Object.hasOwn(target, leaf) && target[leaf] !== undefined) return { status: "conflict", changed: false };
-  target[leaf] = structuredClone(value);
+  target[leaf] = copiedValue;
   return { status: "copied", changed: true };
 }
 
