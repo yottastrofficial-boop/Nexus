@@ -118,7 +118,9 @@ export function createActorSheetLibraryContext(sheet) {
         return true;
       }
       sheet._currentLayout = latestLayout;
-      await sheet.render({ force: true });
+      if (sheet.rendered === true && sheet.element?.isConnected) {
+        await sheet.render({ force: true });
+      }
       ui.notifications?.info?.("Definição atualizada para a versão " + updatedDefinition.version + ".");
       return true;
     },
@@ -151,7 +153,9 @@ export function createActorSheetLibraryContext(sheet) {
       }
       await sheet._writeLayouts(layouts, sheet._activeLayoutId());
       sheet._currentLayout = layouts[sheet._activeLayoutId()];
-      await sheet.render({ force: true });
+      if (sheet.rendered === true && sheet.element?.isConnected) {
+        await sheet.render({ force: true });
+      }
       ui.notifications?.info?.(plan.updatedCount + " instância(s) atualizada(s) neste Actor.");
       if (plan.requiresReview.length) ui.notifications?.warn?.(plan.requiresReview.length + " instância(s) antiga(s) precisam de revisão manual.");
       return true;
