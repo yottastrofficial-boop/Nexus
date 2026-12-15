@@ -1127,7 +1127,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const genericBinding = resolveNexusBinding(this.actor, genericRaw);
     const genericPath = genericBinding.path;
     const aliasResolution = resolveAliasPath(this.actor, genericPath);
-    const safeDataPath = (aliasResolution.alias ? genericPath : genericPath && /^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*$/.test(genericPath)) ? genericPath : "";
+    const safeDataPath = !aliasResolution.ambiguous && (aliasResolution.alias ? genericPath : genericPath && /^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*$/.test(genericPath)) ? genericPath : "";
     const bindingPath = component.type === "resource-meter" ? (component.binding === "custom" ? safeCustomPath : (resourcePaths[component.binding] ?? "")) : (Object.hasOwn(component, "dataPath") ? safeDataPath : (def.path || ""));
     const sheetResource = component.type === "sheet-resource";
     const safeResourcePath = path => {
