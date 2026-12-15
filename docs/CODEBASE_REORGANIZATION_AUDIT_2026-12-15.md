@@ -240,4 +240,5 @@ As fases podem ter subetapas pequenas. A ordem exata será ajustada após o mapa
 - [x] Primeira extração de contrato puro compartilhado entre Biblioteca e ficha implementada nesta branch.
 - [x] Adaptador da ficha para aplicação de recursos da Biblioteca extraído e coberto por testes simulados.
 - [x] CI do commit `c1ccfd96b2e57baabfc17993f9b87be3916bd84f`: workflow Validate NEXUS aprovado; suíte com 108/108 arquivos de teste aprovados.
+- [x] CI do HEAD `d0f9dae9720fb3c75140396c7f059d8897051247`: workflow Validate NEXUS aprovado; suíte com 108/108 arquivos de teste aprovados.
 - [ ] Refatorações incrementais e validações por domínio.
