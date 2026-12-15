@@ -145,3 +145,21 @@ A próxima fatia de Propriedades/Organização começa pela navegação na hiera
 A busca expande visualmente, de forma temporária, apenas os ancestrais necessários para revelar correspondências descendentes. O estado persistido de expansão não é alterado: ao limpar a busca, grupos recolhidos voltam a ficar recolhidos, e o indicador visual de expansão acompanha esse estado.
 
 **Validação adicionada:** testes unitários do filtro hierárquico e contratos de integração/estilo do painel. A homologação no Foundry VTT 14.360 ainda precisa confirmar a interação com grupos recolhidos, drag-and-drop, re-render e foco do campo.
+
+
+### Modernização incremental — Estrutura de dados (fase 3)
+
+A primeira melhoria funcional deste destino prioriza localizar propriedades sem alterar o modelo de dados:
+
+- Adiciona busca independente para **Campos próprios** e **Dados do sistema**.
+- A busca considera rótulo, identificador e caminho exibido no seletor.
+- A correspondência ignora maiúsculas/minúsculas e espaços externos.
+- A lista é filtrada no próprio seletor, sem reconstruir os dados nem persistir a consulta.
+- A opção atualmente selecionada permanece visível durante a filtragem para não perder o contexto de edição.
+- O resultado informa quantas propriedades correspondem à consulta; Escape limpa a busca.
+- A lógica de correspondência é uma função pura e testada, separada dos listeners e do armazenamento do Actor.
+- Os estilos ficam no CSS-base do editor para funcionar mesmo quando o Design System opcional está desativado.
+
+Esta etapa deliberadamente não altera IDs, chaves, aliases, caminhos canônicos, flags do Actor, valores de propriedades, fórmulas ou migrações. Também não introduz exclusão em lote, agrupamento novo ou conversão de esquema.
+
+**Validação necessária no Foundry VTT 14.360:** alternar entre Campos próprios e Dados do sistema, buscar por nome e caminho, selecionar resultados, editar/restaurar/excluir propriedades, trocar de modo e confirmar que foco e estado permanecem coerentes.
