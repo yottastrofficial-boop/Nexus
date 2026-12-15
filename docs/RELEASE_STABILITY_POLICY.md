@@ -1,3 +1,7 @@
+## Versão 1.0.0.252 — padronização visual e comportamentos
+
+A versão 1.0.0.252 introduz uma fundação visual compartilhada para os menus de ficha, Biblioteca e Estúdio de Aparência, preservando os layouts próprios de cada ferramenta e os controles compactos. Também aprimora a criação de comportamentos e a inserção de itens salvos, sem alterar o motor de execução ou os dados persistidos. O pacote candidato deve passar pela CI, suíte de regressão, verificação documental e construção do ZIP. A publicação estável só é considerada concluída após o workflow confirmar o asset nexus.zip e sincronizar manifest.json e system.json. A homologação manual no Foundry VTT 14.360 continua obrigatória e não é substituída pela CI.
+
 ## Versão 1.0.0.251 — menus, comportamentos e acessibilidade
 
 A versão 1.0.0.251 reúne a reformulação do editor de comportamentos, correções de contexto para menus e janelas flutuantes e navegação acessível por teclado no Estúdio de Aparência. O pacote candidato é validado por CI, suíte de regressão, verificação documental e construção do ZIP. A release estável v1.0.0.251 foi publicada; o workflow confirmou o asset nexus.zip e sincronizou manifest.json e os metadados estáveis. A homologação manual no Foundry VTT 14.360 continua obrigatória e não é substituída pela CI. A homologação manual no Foundry VTT 14.360 continua obrigatória e não é substituída pela CI.
