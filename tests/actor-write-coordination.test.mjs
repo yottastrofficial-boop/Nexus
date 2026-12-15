@@ -179,3 +179,24 @@ test("sheet migration delegates active-layout normalization to the serialized la
   assert.match(method, /writeActiveLayout:\s*\(layouts, activeId\) => this\._writeLayouts\(layouts, activeId, \{ render: false \}\)/,
     "sheet migration must use the same layout queue as normal layout writes");
 });
+
+
+test("bound proficiency markers persist only their source property", () => {
+  const sheet = readSource(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
+  const start = sheet.indexOf("  async _setProficiencyLevel(componentId, level) {");
+  const end = sheet.indexOf("  async _rollSkill(skillKey)", start);
+  assert.ok(start >= 0 && end > start, "proficiency update must remain an identifiable method");
+  const method = sheet.slice(start, end);
+  const boundBranchStart = method.indexOf("if (component.actionPath) {");
+  const unboundBranchStart = method.indexOf("this._captureHistory();", boundBranchStart);
+  assert.ok(boundBranchStart >= 0 && unboundBranchStart > boundBranchStart);
+  const boundBranch = method.slice(boundBranchStart, unboundBranchStart);
+  assert.match(boundBranch, /await this\._updateSystemValue\(/,
+    "a bound marker must persist its source property");
+  assert.doesNotMatch(boundBranch, /_writeLayouts|component\.proficiencyLevel\s*=/,
+    "a bound marker must not also persist redundant layout state");
+  const unboundBranch = method.slice(unboundBranchStart);
+  assert.match(unboundBranch, /component\.proficiencyLevel\s*=\s*nextLevel/);
+  assert.match(unboundBranch, /await this\._writeLayouts\(layouts, active\)/,
+    "an unbound marker must keep its proficiency level in the layout");
+});
