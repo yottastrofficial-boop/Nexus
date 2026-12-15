@@ -131,3 +131,51 @@ test("layout switching shares the serialized layout write path", () => {
   assert.doesNotMatch(method, /actor\.setFlag\(["']nexus["'],\s*["']activeLayout["']/,
     "layout switching must not bypass the serialized layout writer");
 });
+
+
+test("legacy migration routes active-layout normalization through the layout writer", async () => {
+  const flags = { propertySchemaVersion: 0, activeLayout: "removed-layout", aliases: [] };
+  let layoutWriteCalls = 0;
+  let layoutWriteCompleted = false;
+  const actor = {
+    id: "actor-active-layout-migration-test",
+    name: "Actor active layout migration test",
+    system: { skills: Object.fromEntries(NEXUS_SKILLS.map(skill => [skill.key, { proficientLevel: 0 }])), conditions: [] },
+    getFlag: (_scope, key) => flags[key],
+    async setFlag(_scope, key, value) { flags[key] = structuredClone(value); },
+    async update(changes) { mergeObject(this, changes); return this; }
+  };
+
+  const result = await migrateLegacyActorData({
+    actor,
+    readLayouts: async () => ({ principal: { id: "principal", components: [] } }),
+    getAliasDefinitions: () => [],
+    getCustomAliasData: () => ({}),
+    normalizeAliasDefinition: () => null,
+    invalidateAliasDefinitionCache: () => {},
+    writeActiveLayout: async (layouts, activeId) => {
+      layoutWriteCalls++;
+      assert.deepEqual(Object.keys(layouts), ["principal"]);
+      assert.equal(activeId, "principal");
+      await Promise.resolve();
+      flags.activeLayout = activeId;
+      layoutWriteCompleted = true;
+    },
+    clone: value => structuredClone(value)
+  });
+
+  assert.equal(layoutWriteCalls, 1);
+  assert.equal(layoutWriteCompleted, true);
+  assert.equal(flags.activeLayout, "principal");
+  assert.equal(result.activeLayout, "principal");
+});
+
+test("sheet migration delegates active-layout normalization to the serialized layout writer", () => {
+  const sheet = readSource(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
+  const start = sheet.indexOf("async _migrateLegacyActorData() {");
+  const end = sheet.indexOf("async _ensureNexusRulesData()", start);
+  assert.ok(start >= 0 && end > start, "legacy migration integration must remain identifiable");
+  const method = sheet.slice(start, end);
+  assert.match(method, /writeActiveLayout:\s*\(layouts, activeId\) => this\._writeLayouts\(layouts, activeId, \{ render: false \}\)/,
+    "sheet migration must use the same layout queue as normal layout writes");
+});
