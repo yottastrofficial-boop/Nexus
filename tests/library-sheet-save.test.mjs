@@ -186,3 +186,25 @@ test("falha no espelho legado gera aviso sem desfazer a gravação canônica", a
   assert.equal(result.warnings.length, 1);
   assert.match(result.warnings[0], /mirror unavailable/);
 });
+
+test("mantém o recurso salvo e informa falha na atribuição secundária à pasta", async () => {
+  const user = createUser();
+  const result = await saveSheetResourceToLibrary({
+    format: "NEXUS-SHEET-RESOURCE",
+    version: 1,
+    items: [{ kind: "component", name: "PV", type: "text", settings: {} }]
+  }, {
+    user,
+    componentTypes: ["text"],
+    folderId: "folder-target",
+    savePreferences: async () => { throw new Error("preferences unavailable"); }
+  });
+
+  const store = user.getFlag("nexus", "libraryStore");
+  assert.equal(result.saved, 1);
+  assert.equal(store.collections.components.length, 1);
+  assert.equal(result.items[0].name, "PV");
+  assert.equal(result.warnings.length, 1);
+  assert.match(result.warnings[0], /Recurso salvo/);
+  assert.match(result.warnings[0], /preferences unavailable/);
+});
