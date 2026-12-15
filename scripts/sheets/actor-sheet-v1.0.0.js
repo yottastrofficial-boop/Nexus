@@ -560,6 +560,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
   };
 
   render(options = {}) {
+    // Cada solicitação de render invalida restaurações de foco/scroll agendadas por views anteriores.
+    const uiRestoreGeneration = (this._nexusUiRestoreGeneration ?? 0) + 1;
+    this._nexusUiRestoreGeneration = uiRestoreGeneration;
+    const isCurrentUiRestore = () => this._nexusUiRestoreGeneration === uiRestoreGeneration;
     const panel = document.querySelector(`[data-tool-panel="aliases"]`) ?? this.element?.querySelector?.('[data-tool-panel="aliases"]');
     if (panel && !panel.hidden) this._pendingAliasScrollTop = panel.scrollTop;
     const scrollSelectors = [
@@ -606,6 +610,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const canvasHadFocus = !!activeCanvasBeforeRender && (document.activeElement === activeCanvasBeforeRender || activeCanvasBeforeRender.contains(document.activeElement));
     const result = super.render(options);
     const restore = () => {
+      if (!isCurrentUiRestore()) return;
       restoreScrollState(this.element, sheetScrollState);
       for (const state of states) {
         const instance = this._nexusPanelWindows?.get(state.key), element = instance?.element;
@@ -623,7 +628,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
       }
       if (canvasHadFocus) this.element?.querySelector?.(".nexus-canvas")?.focus?.({ preventScroll: true });
     };
-    const scheduleRestore = () => requestAnimationFrame(() => requestAnimationFrame(restore));
+    const scheduleRestore = () => {
+      if (!isCurrentUiRestore()) return;
+      requestAnimationFrame(() => requestAnimationFrame(restore));
+    };
     if (result && typeof result.then === "function") {
       result.then(scheduleRestore, error => {
         console.error("NEXUS | Falha ao renderizar a ficha", error);
@@ -4427,6 +4435,7 @@ if (!hasPath) propertyValueInput.value = "";
   _onClose(options) {
     // Invalida qualquer continuação assíncrona de _onRender antes de descartar recursos.
     this._nexusRenderGeneration = (this._nexusRenderGeneration ?? 0) + 1;
+    this._nexusUiRestoreGeneration = (this._nexusUiRestoreGeneration ?? 0) + 1;
     this._nexusRefreshGeneration = (this._nexusRefreshGeneration ?? 0) + 1;
     this._nexusRefreshScheduled = false;
     this._nexusCanvasEditorGeneration = (this._nexusCanvasEditorGeneration ?? 0) + 1;
