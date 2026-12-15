@@ -41,6 +41,7 @@ test("the rendered add-flow action has an explicit accessible UI contract", asyn
   assert.match(source, /btn\("Adicionar comportamento","add-flow"/);
   assert.match(source, /Criar primeiro comportamento/);
   assert.match(source, /classList\.add\("nexus-interaction-editor"\)/);
+  assert.match(source, /Inserir salvo…/);
 });
 
 
