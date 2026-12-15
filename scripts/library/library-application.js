@@ -407,6 +407,9 @@ export function createLibraryApplicationClass({
             savePreferences: updater => this._savePreferences(updater)
           });
           globalThis.ui?.notifications?.info?.(result.saved + " recurso(s) salvo(s) na Biblioteca.");
+          for (const warning of result.warnings ?? []) {
+            globalThis.ui?.notifications?.warn?.(warning);
+          }
           this._finishLibraryOperation(result);
         } catch (error) { globalThis.ui?.notifications?.warn?.("Não foi possível salvar: " + String(error?.message ?? error)); }
       }, { signal });
