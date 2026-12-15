@@ -468,6 +468,54 @@ export function findInteractionShortcutConflicts(components = [], sourceComponen
   }
   return conflicts;
 }
+/**
+ * Reports objectively incomplete flow configuration without executing expressions.
+ */
+export function getInteractionFlowIssues(flow) {
+  const issues = [];
+  const triggers = Array.isArray(flow?.triggers) ? flow.triggers : [];
+  const conditions = Array.isArray(flow?.conditions) ? flow.conditions : [];
+  const actionsList = Array.isArray(flow?.actions) ? flow.actions : [];
+  if (!triggers.length) issues.push("Adicione ao menos um gatilho para iniciar o comportamento.");
+  for (const trigger of triggers) {
+    if (["keyDown", "keyUp"].includes(trigger?.event) && !String(trigger?.key ?? "").trim()) {
+      issues.push("Defina a tecla do gatilho de teclado."); break;
+    }
+  }
+  if (!actionsList.length) issues.push("Adicione ao menos uma ação para o comportamento executar.");
+  for (const [index, condition] of conditions.entries()) {
+    const expression = String(condition?.expression ?? "").trim();
+    const path = safePath(condition?.path);
+    if (!expression && path) {
+      const operator = INTERACTION_OPERATORS.includes(condition?.operator) ? condition.operator : "equals";
+      if (!["isEmpty", "isNotEmpty"].includes(operator) && !String(condition?.value ?? "").trim())
+        issues.push("Regra " + (index + 1) + ": informe o valor esperado ou remova a regra.");
+    }
+  }
+  for (const [index, action] of actionsList.entries()) {
+    if (action?.enabled === false) continue;
+    const config = action?.config && typeof action.config === "object" ? action.config : {};
+    const prefix = "Ação " + (index + 1) + ": ";
+    if (action?.type === "roll") {
+      if (config.mode === "skill" && !String(config.skillKey ?? "").trim()) issues.push(prefix + "selecione uma perícia.");
+      else if (config.mode !== "skill" && !String(config.formula ?? "").trim()) issues.push(prefix + "informe a fórmula da rolagem.");
+    } else if (action?.type === "calculate") {
+      if (!String(config.formula ?? "").trim()) issues.push(prefix + "informe a fórmula do cálculo.");
+    } else if (action?.type === "update") {
+      if (!safePath(config.path)) issues.push(prefix + "selecione uma propriedade de destino válida.");
+      if (!["set", "add", "subtract"].includes(config.operation)) issues.push(prefix + "selecione uma operação válida.");
+      if (config.value === undefined || config.value === null || String(config.value).trim() === "") issues.push(prefix + "informe o valor da atualização.");
+    } else if (["toggle", "interact"].includes(action?.type)) {
+      if (!String(config.targetId ?? "").trim()) issues.push(prefix + "selecione o componente de destino.");
+    } else if (action?.type === "open") {
+      if (!String(config.targetId ?? "").trim() && !String(config.uuid ?? "").trim()) issues.push(prefix + "selecione um componente ou informe um UUID de documento.");
+    } else if (action?.type === "execute") {
+      if (!["refresh-sheet", "notify"].includes(config.operation)) issues.push(prefix + "selecione uma operação válida.");
+      else if (config.operation === "notify" && !String(config.message ?? "").trim()) issues.push(prefix + "escreva a mensagem da notificação.");
+    }
+  }
+  return [...new Set(issues)];
+}
 export function renderInteractionEditor(container,component,components=[],library=[],actor=null){
  if(!container)return;
  container.classList.add("nexus-interaction-editor");
@@ -578,6 +626,22 @@ export function renderInteractionEditor(container,component,components=[],librar
    summaryState.classList.toggle("is-disabled",!flow.enabled);
    summary.append(summaryMain,summaryState);
    panel.append(summary);
+   const flowIssues=getInteractionFlowIssues(flow);
+   const statusBadge=summary.querySelector(".nexus-interaction-flow-state");
+   if(statusBadge){
+     statusBadge.classList.toggle("has-issues",flowIssues.length>0);
+     if(flowIssues.length)statusBadge.textContent=flow.enabled?"Revisar":"Desativado · revisar";
+     statusBadge.setAttribute("aria-label",flowIssues.length?flowIssues.length+" pendência(s) de configuração":(flow.enabled?"Ativo":"Desativado"));
+   }
+   if(flowIssues.length){
+     const issueBox=el("div","nexus-interaction-flow-issues");
+     issueBox.setAttribute("role","status");
+     const issueList=el("ul");
+     issueList.append(el("li","","Configuração incompleta"));
+     for(const message of flowIssues)issueList.append(el("li","",message));
+     issueBox.append(issueList);
+     panel.append(issueBox);
+   }
 
    const flowContent=el("div","nexus-interaction-flow-content");
    const flowHead=el("div","nexus-interaction-flow-heading");
