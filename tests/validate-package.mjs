@@ -1086,6 +1086,8 @@ assert.equal(fakeActor.writes, migrationWriteCount, "Migração repetida não de
   };
   const first = migrateLegacyActorData(concurrentDependencies);
   const second = migrateLegacyActorData(concurrentDependencies);
+  // Migration now enters the shared Actor write queue before beginning its reads.
+  await Promise.resolve();
   assert.equal(layoutReads, 1, "Duas fichas do mesmo Actor não devem iniciar migrações simultâneas");
   releaseMigration();
   const [firstResult, secondResult] = await Promise.all([first, second]);
