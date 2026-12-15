@@ -334,3 +334,17 @@ A varredura dos pontos de escrita da ficha encontrou caminhos que ainda não ent
 - Foram adicionadas verificações estruturais ao teste `actor-write-coordination.test.mjs` para proteger essas fronteiras.
 
 **Limites:** a avaliação da fórmula/rolagem continua ocorrendo antes de entrar na fila; a fila protege a gravação, não transforma a ação em transação distribuída nem garante exclusão entre clientes. Operações de layout continuam usando sua própria fila, pois atualizam outro conjunto de dados e têm estratégia de mesclagem específica. A varredura de escritas diretas deve continuar nos demais subsistemas antes de declarar concluída a auditoria de persistência.
+
+### 5.9 Coordenação da troca do layout ativo
+
+A revisão do caminho de persistência dos layouts encontrou uma operação que contornava a fila própria do Canvas: `_switchLayout()` alterava `flags.nexus.activeLayout` diretamente por `setFlag()`, enquanto `_writeLayouts()` persistia layouts e layout ativo em uma fila compartilhada por Actor.
+
+Essas operações podem se sobrepor. Uma gravação de layout que já esteja aguardando pode reler ou persistir um valor ativo capturado antes da troca, fazendo a seleção recém-realizada ser substituída.
+
+**Correção incremental nesta branch:**
+- `_switchLayout()` agora usa `_writeLayouts(layouts, id, { render: false })`.
+- A troca passa pela mesma fila, releitura e mesclagem de snapshots já utilizadas pelas demais alterações de layout.
+- A renderização continua ocorrendo após a persistência, como antes.
+- Foi adicionado um contrato estrutural em `actor-write-coordination.test.mjs` para impedir que a troca volte a gravar `activeLayout` diretamente.
+
+A mudança não altera o formato persistido; apenas unifica o caminho de escrita. A coordenação continua local ao cliente. A interação com gravações de layout realizadas por outros clientes precisa ser avaliada separadamente no contexto do Foundry.
