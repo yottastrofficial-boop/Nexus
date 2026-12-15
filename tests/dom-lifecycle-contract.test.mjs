@@ -30,11 +30,11 @@ const onRenderEnd = sheet.indexOf("  _renderRichMedia(root)", onRenderStart);
 const onRenderSource = sheet.slice(onRenderStart, onRenderEnd);
 assert.ok(onRenderStart >= 0 && onRenderEnd > onRenderStart,
   "the sheet render lifecycle must remain an identifiable method boundary");
-assert.match(onRenderSource, /const generation = \\(this\\._nexusRenderGeneration \\?\\? 0\\) \\+ 1;/,
+assert.ok(onRenderSource.includes("const generation = (this._nexusRenderGeneration ?? 0) + 1;"),
   "_onRender must own a generation so overlapping render continuations can be invalidated");
-assert.equal((onRenderSource.match(/if \\(!isCurrentRender\\(\\)\\) return;/g) ?? []).length, 3,
+assert.equal(onRenderSource.split("if (!isCurrentRender()) return;").length - 1, 3,
   "every asynchronous boundary in _onRender must stop when its render generation becomes stale");
-assert.match(sheet, /_onClose\\(options\\) \\{\\s*\\/\\/ Invalida qualquer continuação assíncrona de _onRender[\\s\\S]*?this\\._nexusRenderGeneration = \\(this\\._nexusRenderGeneration \\?\\? 0\\) \\+ 1;/,
+assert.ok(sheet.includes("_onClose(options) {\\n    // Invalida qualquer continuação assíncrona de _onRender antes de descartar recursos.\\n    this._nexusRenderGeneration = (this._nexusRenderGeneration ?? 0) + 1;"),
   "closing the sheet must invalidate pending _onRender continuations before cleanup");
 
 console.log("NEXUS DOM lifecycle contract: OK");
