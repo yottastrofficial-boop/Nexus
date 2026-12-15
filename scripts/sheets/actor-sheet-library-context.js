@@ -53,6 +53,7 @@ export function createActorSheetLibraryContext(sheet) {
       return component?.libraryDefinitionId === resource.reference.id && component.type === definition?.type;
     },
     updateDefinition: async (resource, definition) => {
+      const renderGeneration = sheet._nexusRenderGeneration;
       if (sheet.rendered !== true || resource?.reference?.collection !== "components") return false;
       const selectedIds = [...(sheet._selectedIds ?? [])];
       const targetId = selectedIds.length === 1 ? selectedIds[0] : selectedIds.length === 0 ? sheet._componentEditorTargetId : null;
@@ -118,13 +119,14 @@ export function createActorSheetLibraryContext(sheet) {
         return true;
       }
       sheet._currentLayout = latestLayout;
-      if (sheet.rendered === true && sheet.element?.isConnected) {
+      if (sheet.rendered === true && sheet.element?.isConnected && sheet._nexusRenderGeneration === renderGeneration) {
         await sheet.render({ force: true });
       }
       ui.notifications?.info?.("Definição atualizada para a versão " + updatedDefinition.version + ".");
       return true;
     },
     updateInstances: async (resource, definition) => {
+      const renderGeneration = sheet._nexusRenderGeneration;
       if (sheet.rendered !== true || resource?.reference?.collection !== "components") return false;
       const layouts = await sheet._readLayouts();
       const preview = planLibraryDefinitionUpdate(definition, layouts);
@@ -153,7 +155,7 @@ export function createActorSheetLibraryContext(sheet) {
       }
       await sheet._writeLayouts(layouts, sheet._activeLayoutId());
       sheet._currentLayout = layouts[sheet._activeLayoutId()];
-      if (sheet.rendered === true && sheet.element?.isConnected) {
+      if (sheet.rendered === true && sheet.element?.isConnected && sheet._nexusRenderGeneration === renderGeneration) {
         await sheet.render({ force: true });
       }
       ui.notifications?.info?.(plan.updatedCount + " instância(s) atualizada(s) neste Actor.");
