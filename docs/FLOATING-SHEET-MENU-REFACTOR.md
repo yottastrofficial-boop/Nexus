@@ -239,3 +239,19 @@ A oitava fatia torna os conflitos de atalhos visíveis na lista de comportamento
 - A detecção é informativa: não altera gatilhos, foco, prioridades, ordem ou política de execução e não escolhe automaticamente qual comportamento deve prevalecer.
 
 **Validação automatizada adicionada:** colisões entre fluxos ativos, normalização de maiúsculas/minúsculas e modificadores, exclusão de fluxos desativados/sem ações ativas e distinção entre pressionar/soltar. **Validação no Foundry VTT 14.360:** conferir a leitura do aviso em cartões estreitos, edição/remoção de atalhos, ativação/desativação dos fluxos e busca por nomes dos destinos.
+
+
+### Modernização incremental — integridade geral dos comportamentos (fase 9)
+
+A nona fatia reúne os diagnósticos já existentes em um único estado de leitura rápida por cartão, sem introduzir uma segunda validação nem alterar o motor:
+
+- **Regular:** comportamento ativo sem pendências de configuração ou conflitos de atalhos.
+- **Revisar:** comportamento ativo com uma ou mais pendências de configuração e/ou conflitos de atalhos.
+- **Desativado:** comportamento desativado; esse estado tem precedência visual mesmo quando há pendências.
+- O estado acessível informa a quantidade e a natureza das ocorrências; o atributo de título também expõe o resumo.
+- As pendências de configuração continuam detalhadas no cartão, e os conflitos continuam identificados junto aos respectivos gatilhos. O estado consolidado não substitui esses detalhes.
+- A função de integridade apenas agrega os resultados de `getInteractionFlowIssues` e `getInteractionFlowShortcutConflicts`; não duplica critérios, executa expressões ou modifica fluxos.
+- A desativação não apaga nem oculta diagnósticos de configuração. Conflitos de atalhos continuam limitados aos fluxos que podem executar, conforme a regra da fase 8.
+- Nenhum campo persistido, ID, gatilho, condição, ação, ordem ou contrato do motor é alterado.
+
+**Validação automatizada adicionada:** estados Regular/Revisar/Desativado, preservação das pendências em fluxos desativados, integração do resumo acessível no cartão e estilos dos três estados. **Validação no Foundry VTT 14.360:** conferir cartões estreitos, temas, leitores de tela, edição que resolve pendências, ativação/desativação e coexistência de pendências com conflitos.
