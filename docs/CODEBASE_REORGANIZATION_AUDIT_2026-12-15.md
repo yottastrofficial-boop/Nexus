@@ -167,6 +167,22 @@ Também foram adicionadas duas garantias na ativação: o menu contextual anteri
 
 **Limite desta fatia:** listeners diretamente ligados a nós DOM, handlers delegados jQuery, observers do Canvas e rotinas assíncronas em andamento ainda precisam de um inventário completo por domínio. Não se considera encerrada a auditoria global de lifecycle nem a homologação de múltiplas janelas/renderizações no Foundry real.
 
+
+### 5.3 Continuação do inventário de lifecycle — listeners globais e gesto do seletor de cores
+
+A leitura dos módulos especializados revelou dois casos adicionais que não eram cobertos pelo recorte anterior:
+
+- O autocomplete/seletor de propriedades registrava eventos `resize` e `scroll` em `window`, com namespace por ficha. A limpeza existente removia os handlers delegados de `document`, mas não os de `window`; assim, uma ficha fechada ou renderizada novamente podia deixar callbacks globais ativos.
+- O seletor de cores registrava handlers temporários de `pointermove`, `pointerup` e `pointercancel` durante o gesto de seleção. A rotina de finalização removia `pointermove` e `pointerup`, mas não removia o próprio handler de `pointercancel`, permitindo acumular callbacks residuais no elemento enquanto ele permanecesse conectado.
+
+**Correções incrementais nesta fatia:**
+- O seletor de propriedades agora guarda uma rotina de cleanup para o namespace de `window`; a rotina é executada antes de registrar uma nova geração e também no descarte da ficha.
+- `disposeActorSheetListenerResources()` passou a incluir esse cleanup, mantendo o descarte idempotente.
+- O finalizador do gesto do seletor de cores agora remove explicitamente os handlers de movimento, liberação e cancelamento, qualquer que seja o evento que encerre o gesto.
+- O teste de lifecycle foi ampliado para confirmar que a rotina do seletor de propriedades também é executada e tem sua referência zerada.
+
+**Limites:** a correção de lifecycle do seletor de cores ainda precisa de validação interativa no navegador/Foundry. O inventário de observers, listeners e operações assíncronas continua em andamento; este recorte não autoriza concluir a auditoria global.
+
 ## 6. Plano de execução
 
 | Fase | Domínio | Trabalho | Gate |
@@ -217,6 +233,7 @@ As fases podem ter subetapas pequenas. A ordem exata será ajustada após o mapa
 - [x] Documentação de arquitetura, ficha, Biblioteca, Design System e mídia consultada.
 - [x] Contrato automatizado inicial de direção de dependências: Core não importa apresentação; Biblioteca não importa ficha; Ficha não importa UI da Biblioteca. Auditoria integral de todas as dependências de runtime continua pendente.
 - [ ] Inventário completo de listeners, observers, timers e cleanup por domínio.
+- [x] Segunda fatia de lifecycle: cleanup do listener global de janela do seletor de propriedades e finalização completa dos handlers de gesto do seletor de cores.
 - [x] Primeiro recorte de lifecycle da ficha: descarte de menu contextual, listener global de criação de grupos e timers pendentes ao reativar/fechar.
 - [ ] Baseline de tempo/custo de renderização por fluxo.
 - [ ] Auditoria detalhada dos modelos persistidos e compatibilidade.
