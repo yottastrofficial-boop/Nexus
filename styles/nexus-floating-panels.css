@@ -287,6 +287,24 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-settings-d
   padding: 0;
 }
 
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-inspector-context {
+  margin: -4px 0 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--nexus-border, #52647b);
+  border-radius: 7px;
+  color: var(--nexus-text-muted, #aab7c6);
+  background: color-mix(in srgb, var(--nexus-panel, #273443) 82%, transparent);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-inspector-context[data-context-kind="component"],
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-inspector-context[data-context-kind="group"] {
+  color: var(--nexus-text, #e7edf4);
+  border-color: color-mix(in srgb, var(--nexus-accent, #78b7e8) 48%, var(--nexus-border, #52647b));
+}
+
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-component-inspector {
   display: flex;
   flex-direction: column;
