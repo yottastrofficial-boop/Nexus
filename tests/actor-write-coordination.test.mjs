@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { migrateLegacyActorData } from "../scripts/core/migration-manager.js";
 import { serializeActorPropertyWrite } from "../scripts/core/actor-property-writes.js";
 import { NEXUS_SKILLS } from "../scripts/core/skills.js";
+import { readFileSync as readSource } from "node:fs";
 
 function setPath(target, path, value) {
   const parts = path.split(".");
@@ -87,4 +88,33 @@ test("rule-data initialization joins the same Actor property transaction queue",
   const method = sheet.slice(start, end);
   assert.match(method, /serializeActorPropertyWrite\(actor, async \(\) => \{/,
     "initialization writes must be serialized with interactive property writes");
+});
+
+
+test("resource adjustments read and write inside the shared Actor queue", () => {
+  const sheet = readSource(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
+  const start = sheet.indexOf("  async _adjustResource(path, delta) {");
+  const end = sheet.indexOf("  async _readLayouts() {", start);
+  assert.ok(start >= 0 && end > start, "resource adjustment must remain an identifiable method");
+  const method = sheet.slice(start, end);
+  assert.match(method, /return serializeActorPropertyWrite\(this\.actor, async \(\) => \{/);
+  assert.ok(method.indexOf("const current =") > method.indexOf("serializeActorPropertyWrite"),
+    "the current value must be read after the operation enters the queue");
+  assert.match(method, /await this\.actor\.update\(/);
+});
+
+test("remaining direct sheet writes use the shared Actor queue", () => {
+  const sheet = readSource(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
+  const listeners = readSource(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
+  assert.match(sheet, /await serializeActorPropertyWrite\(this\.actor, \(\) => this\.actor\.update\(\{ img: image \}\)\)/,
+    "portrait synchronization must join the Actor queue");
+  const calculateStart = sheet.indexOf('if (action?.type === "calculate")');
+  const calculateEnd = sheet.indexOf('if (action?.type === "open")', calculateStart);
+  const calculate = sheet.slice(calculateStart, calculateEnd);
+  assert.match(calculate, /await serializeActorPropertyWrite\(this\.actor, async \(\) => \{/,
+    "calculated property writes must join the Actor queue");
+  const actorNameStart = listeners.indexOf('if (key === "actorName")');
+  const actorNameEnd = listeners.indexOf('if (key === "updateSource")', actorNameStart);
+  assert.match(listeners.slice(actorNameStart, actorNameEnd), /serializeActorPropertyWrite\(sheet\.actor/,
+    "component editor name writes must join the Actor queue");
 });
