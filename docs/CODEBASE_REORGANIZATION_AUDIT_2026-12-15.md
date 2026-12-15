@@ -405,3 +405,20 @@ A segunda etapa é metadado organizacional, não parte do conteúdo da definiç�
 **Teste:** `tests/library-sheet-save.test.mjs` agora cobre a falha da atualização de preferências depois da gravação canônica e verifica que o recurso permanece salvo, com aviso de resultado parcial.
 
 **Limite:** as duas gravações continuam sendo operações separadas; esta mudança torna o resultado parcial explícito, mas não cria transação atômica entre o armazenamento canônico e as preferências do usuário.
+
+### 5.14 Mesclagem de edições concorrentes nas células de tabelas do Canvas
+
+A continuação da auditoria do Canvas cruzou o handler de edição de células (`data-table-cell`) com a fila de layouts e o algoritmo `mergeLayoutSnapshots()`. O handler lê um snapshot do layout, altera `component.cells[index]` e entrega o resultado ao escritor serializado. A fila relê o estado persistido e faz uma mesclagem de três vias, mas o algoritmo tratava arrays não identificados como substituições integrais.
+
+Assim, duas gravações concorrentes em índices diferentes do array `cells` do mesmo componente poderiam ser serializadas e, ainda assim, a segunda substituição descartar a primeira alteração, porque a fila não sabia combinar as posições independentes.
+
+**Correção incremental:**
+- Arrays `cells` agora são mesclados por índice usando base, snapshot desejado e estado mais recente.
+- Se apenas um lado alterou uma posição, a alteração desse lado é preservada.
+- Se os dois lados alteraram a mesma posição, prevalece o snapshot submetido pela operação atual.
+- Alterações de tamanho continuam respeitando a forma escolhida pelo snapshot atual quando ambos os lados alteram a estrutura.
+- Os arrays de componentes, grupos e links mantêm a mesclagem identificada existente; outros arrays não recebem uma política genérica nova.
+
+**Testes:** criado `tests/layout-merge.test.mjs` com cenários de edição em células diferentes, conflito na mesma célula, preservação de valor mais recente e alteração do tamanho do array.
+
+**Limite:** os testes cobrem a política pura de mesclagem. A interação real entre dois editores no Foundry VTT 14.360 continua pendente de homologação manual.
