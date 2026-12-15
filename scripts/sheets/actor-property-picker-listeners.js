@@ -71,7 +71,10 @@ const propertyInputSelector=".nexus-panel-window [data-component-path-input], .n
 const templateInputSelector=".nexus-panel-window input[type='text']:not([data-component-path-input]):not([data-interaction-property-input]):not([data-roll-formula-input]), .nexus-panel-window input[type='search']:not([data-library-search]), .nexus-panel-window textarea, .nexus-library-panel input[type='text']:not([data-component-path-input]):not([data-interaction-property-input]):not([data-roll-formula-input]), .nexus-library-panel textarea";
 $(document).on(`focusin${inspectorNamespace}`,propertyInputSelector+", "+templateInputSelector,event=>filterPropertyOptions(event.currentTarget));
 $(document).on(`input${inspectorNamespace}`,propertyInputSelector+", "+templateInputSelector,event=>filterPropertyOptions(event.currentTarget));
-$(window).on(`resize${inspectorNamespace} scroll${inspectorNamespace}`,()=>{const input=document.activeElement?.matches?.(propertyInputSelector+", "+templateInputSelector)?document.activeElement:null;if(input)positionPropertyOptions(input);});
+sheet._nexusPropertyPickerWindowCleanup?.();
+const repositionPropertyOptions=()=>{const input=document.activeElement?.matches?.(propertyInputSelector+", "+templateInputSelector)?document.activeElement:null;if(input)positionPropertyOptions(input);};
+$(window).on(`resize${inspectorNamespace} scroll${inspectorNamespace}`,repositionPropertyOptions);
+sheet._nexusPropertyPickerWindowCleanup=()=>$(window).off(inspectorNamespace);
 $(document).on(`pointerdown${inspectorNamespace}`,"[data-property-category], [data-property-back], [data-property-path-option]",event=>{
   // Keep focus on the source field; focusout would otherwise close the portal
   // before the category can be opened or an option can be selected.
