@@ -37,7 +37,7 @@ test("the rendered add-flow action has an explicit accessible UI contract", asyn
   const { readFileSync } = await import("node:fs");
   const source = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
   assert.match(source, /classList\.add\("nexus-interaction-add-flow"\)/);
-  assert.match(source, /setAttribute\("aria-label","Adicionar fluxo"\)/);
+  assert.match(source, /setAttribute\("aria-label","Adicionar comportamento"\)/);
 });
 
 
