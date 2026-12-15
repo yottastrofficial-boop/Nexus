@@ -316,3 +316,21 @@ O risco concreto é uma escrita baseada em snapshot antigo. A migração de per�
 **Teste de concorrência:** adicionado `tests/actor-write-coordination.test.mjs`. O teste controla a conclusão da gravação da migração, tenta iniciar uma edição no mesmo Actor e verifica que ela permanece aguardando a transação. Depois da migração, a edição é aplicada e seu valor permanece. Um contrato adicional verifica que a inicialização das regras também usa a fila compartilhada.
 
 **Limite da validação:** o teste simula a ordem concorrente e protege o contrato do NEXUS; não substitui uma sessão real no Foundry VTT 14.360 nem prova comportamento entre clientes/usuários diferentes. A fila é local ao cliente e à instância de Actor; a coordenação distribuída do Foundry continua sendo responsabilidade da plataforma.
+
+### 5.8 Demais gravações de propriedades do Actor
+
+A varredura dos pontos de escrita da ficha encontrou caminhos que ainda não entravam na fila por Actor, embora alterassem propriedades que podem ser editadas por outros controles ou por outra janela:
+
+- Ajustes de recursos liam o valor atual antes de gravar. Cliques próximos podiam calcular ambos os resultados a partir do mesmo valor anterior.
+- A ação de interação `calculate` persistia o resultado diretamente depois da avaliação da rolagem.
+- A sincronização do retrato a partir do token gravava `img` diretamente.
+- A edição do nome do Actor no inspetor de componentes também gravava diretamente.
+
+**Correção incremental nesta branch:**
+- `_adjustResource()` agora executa a leitura do valor atual, o cálculo do novo valor e a gravação dentro da fila compartilhada. Isso serializa ajustes consecutivos e evita perder incrementos/decrementos concorrentes originados no mesmo cliente.
+- A persistência de resultados de `calculate` entra na fila compartilhada.
+- A sincronização do retrato e a edição do nome do Actor também usam a fila.
+- O retorno da atualização de recursos foi preservado para não alterar o contrato do método.
+- Foram adicionadas verificações estruturais ao teste `actor-write-coordination.test.mjs` para proteger essas fronteiras.
+
+**Limites:** a avaliação da fórmula/rolagem continua ocorrendo antes de entrar na fila; a fila protege a gravação, não transforma a ação em transação distribuída nem garante exclusão entre clientes. Operações de layout continuam usando sua própria fila, pois atualizam outro conjunto de dados e têm estratégia de mesclagem específica. A varredura de escritas diretas deve continuar nos demais subsistemas antes de declarar concluída a auditoria de persistência.
