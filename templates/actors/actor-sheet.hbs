@@ -212,6 +212,8 @@ remove legacy typography selects                  <label class="nexus-inspector-
             </nav>
             {{#if (eq nexus.aliasEditorMode "native")}}
               <section class="nexus-alias-existing">
+                <label class="nexus-alias-search"><span>Buscar dados do sistema</span><input type="search" data-alias-list-search="native" placeholder="Nome, identificador ou caminho…" autocomplete="off"></label>
+                <p class="nexus-alias-search-status" data-alias-list-status="native" aria-live="polite" hidden></p>
                 <label>Propriedade original<select data-native-property-select>
                   <option value="" {{#unless nexus.selectedNativeProperty}}selected{{/unless}}>Selecione uma propriedade…</option>
                   {{#each nexus.nativeProperties as |property|}}<option value="{{property.id}}" {{#if (eq nexus.selectedNativeProperty.id property.id)}}selected{{/if}}>{{property.defaultLabel}} · {{property.defaultKey}}</option>{{/each}}
@@ -267,6 +269,8 @@ remove legacy typography selects                  <label class="nexus-inspector-
                 <button type="button" class="nexus-primary-button" data-alias-create>Criar</button>
               </section>
               <section class="nexus-alias-existing">
+                <label class="nexus-alias-search"><span>Buscar campos próprios</span><input type="search" data-alias-list-search="custom" placeholder="Nome, identificador ou caminho…" autocomplete="off"></label>
+                <p class="nexus-alias-search-status" data-alias-list-status="custom" aria-live="polite" hidden></p>
                 <label>Campo para editar<select data-alias-select>
                   {{#each nexus.aliases as |alias|}}<option value="{{alias.id}}" {{#if (eq nexus.selectedAlias.id alias.id)}}selected{{/if}}>{{alias.label}} · {{alias.key}}</option>{{/each}}
                 </select></label>
