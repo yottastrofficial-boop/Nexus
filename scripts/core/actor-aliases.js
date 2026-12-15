@@ -160,6 +160,32 @@ export function moveActorAliasCustomData(customData, previousKey, nextKey) {
   return { status: "moved", changed: true };
 }
 
+/**
+ * Copy custom alias data to a new key while retaining the previous path.
+ * Keeping the legacy payload makes a partially completed rename recoverable:
+ * readers can fall back until the new definition and layout references settle.
+ */
+export function copyActorAliasCustomData(customData, previousKey, nextKey) {
+  const previous = isSafeActorAliasKey(previousKey);
+  const next = isSafeActorAliasKey(nextKey);
+  if (!previous || !next || previous === next) return { status: "invalid", changed: false };
+  if (previous.startsWith(`${next}.`) || next.startsWith(`${previous}.`)) return { status: "conflict", changed: false };
+  if (!customData || typeof customData !== "object" || Array.isArray(customData)) return { status: "invalid", changed: false };
+  const read = key => key.split(".").reduce((value, part) => value && typeof value === "object" ? value[part] : undefined, customData);
+  const value = read(previous);
+  if (value === undefined) return { status: "missing", changed: false };
+  const parts = next.split(".");
+  let target = customData;
+  for (const part of parts.slice(0, -1)) {
+    if (target[part] !== undefined && (!target[part] || typeof target[part] !== "object" || Array.isArray(target[part]))) return { status: "conflict", changed: false };
+    target = target[part] ?? (target[part] = {});
+  }
+  const leaf = parts.at(-1);
+  if (Object.hasOwn(target, leaf) && target[leaf] !== undefined) return { status: "conflict", changed: false };
+  target[leaf] = structuredClone(value);
+  return { status: "copied", changed: true };
+}
+
 /** Build the initial custom payload for an alias without mutating its owner. */
 export function createActorAliasDefaultValue(alias, label = alias?.label ?? "") {
   const name = String(label ?? "");
