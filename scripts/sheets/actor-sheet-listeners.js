@@ -30,7 +30,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       return open(createActorSheetLibraryContext(sheet));
     };
     const openSheetLibraryContextMenu = (event, card, groupId = "") => {
-      currentRoot._nexusSheetLibraryContextCleanup?.();
+      sheet._nexusSheetLibraryContextCleanup?.();
       const actions = [];
       if (card || groupId) {
         actions.push({
@@ -61,7 +61,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         { separator: true },
         { label: "Cancelar", action: () => {} }
       );
-      currentRoot._nexusSheetLibraryContextCleanup = showUniversalContextMenu(event, actions, {
+      sheet._nexusSheetLibraryContextCleanup = showUniversalContextMenu(event, actions, {
         ariaLabel: "Ações contextuais da ficha"
       });
     };
@@ -414,24 +414,39 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       sheet._captureHistory(); component.text = String(input.value ?? "").slice(0, 500);
       await sheet._writeLayouts(layouts, active);
     });
+    sheet._nexusSheetLibraryContextCleanup?.();
+    sheet._nexusSheetLibraryContextCleanup = null;
+    sheet._nexusPendingResourceValueSavesCleanup?.();
     const pendingResourceValueSaves = new WeakMap();
+    const pendingResourceValueSaveTimers = new Set();
+    const clearPendingResourceValueSave = input => {
+      const timer = pendingResourceValueSaves.get(input);
+      if (!timer) return;
+      clearTimeout(timer);
+      pendingResourceValueSaves.delete(input);
+      pendingResourceValueSaveTimers.delete(timer);
+    };
+    sheet._nexusPendingResourceValueSavesCleanup = () => {
+      for (const timer of pendingResourceValueSaveTimers) clearTimeout(timer);
+      pendingResourceValueSaveTimers.clear();
+    };
     $(document).on(`input${inspectorNamespace}`, "[data-config-current-value], [data-config-max-value]", event => {
       const input = event.currentTarget;
       if (!isSheetOwnedControl(input)) return;
-      const previousTimer = pendingResourceValueSaves.get(input);
-      if (previousTimer) clearTimeout(previousTimer);
+      clearPendingResourceValueSave(input);
       const timer = setTimeout(() => {
         pendingResourceValueSaves.delete(input);
+        pendingResourceValueSaveTimers.delete(timer);
         if (input.isConnected && (input.value.trim() === "" || Number.isFinite(Number(input.value)))) $(input).trigger("change");
       }, 180);
       pendingResourceValueSaves.set(input, timer);
+      pendingResourceValueSaveTimers.add(timer);
     });
     $(document).on(`change${inspectorNamespace}`, "[data-config-current-value], [data-config-max-value]", async event => {
       const input = event.currentTarget;
       if (!isSheetOwnedControl(input)) return;
       await serializeActorPropertyWrite(sheet.actor, async () => {
-      const pendingTimer = pendingResourceValueSaves.get(input);
-      if (pendingTimer) { clearTimeout(pendingTimer); pendingResourceValueSaves.delete(input); }
+      clearPendingResourceValueSave(input);
       const id = getInspectorComponentId();
       if (!id) return;
       const layouts = await sheet._readLayouts(), active = sheet._activeLayoutId();
