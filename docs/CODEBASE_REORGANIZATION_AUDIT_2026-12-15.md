@@ -147,6 +147,26 @@ A extração mantém o adaptador no domínio da ficha — a Biblioteca continua 
 - Novo teste: `tests/actor-sheet-library-context.test.mjs`.
 - Nenhum schema, ID persistido, formato de layout ou API pública foi alterado.
 
+
+### 5.2 Ciclo de vida dos listeners da ficha
+
+O inventário estático inicial encontrou responsabilidades de lifecycle distribuídas entre o controlador principal e o módulo de listeners. No controlador, o método _onClose() já descartava observers, hooks, namespaces jQuery, controles inline, viewport e interações do Canvas, mas não cobria três recursos registrados durante a ativação dos listeners:
+
+- O menu contextual da ficha registra handlers globais enquanto está aberto.
+- A ação de criação de grupos registra um listener de clique no document.
+- Os salvamentos adiados dos valores de recursos mantêm timers associados aos controles.
+
+Foi criado scripts/sheets/actor-sheet-listener-lifecycle.js para centralizar o descarte desses recursos registrados pela ficha. A rotina é idempotente, zera as referências mesmo quando uma limpeza individual falha e permite que as demais limpezas continuem. O controlador chama essa rotina em _onClose().
+
+Também foram adicionadas duas garantias na ativação: o menu contextual anterior é fechado ao reativar os listeners, e os timers de salvamento pendentes são cancelados antes de instalar a nova geração de handlers. Os timers são removidos do registro tanto quando executam quanto quando o salvamento é concluído por outro caminho.
+
+- Novo módulo: scripts/sheets/actor-sheet-listener-lifecycle.js.
+- Novo teste: tests/actor-sheet-listener-lifecycle.test.mjs.
+- Arquivos alterados: actor-sheet-listeners.js e actor-sheet-v1.0.0.js.
+- Testes cobrem descarte de todos os recursos, continuidade após falha individual e idempotência.
+
+**Limite desta fatia:** listeners diretamente ligados a nós DOM, handlers delegados jQuery, observers do Canvas e rotinas assíncronas em andamento ainda precisam de um inventário completo por domínio. Não se considera encerrada a auditoria global de lifecycle nem a homologação de múltiplas janelas/renderizações no Foundry real.
+
 ## 6. Plano de execução
 
 | Fase | Domínio | Trabalho | Gate |
@@ -196,10 +216,11 @@ As fases podem ter subetapas pequenas. A ordem exata será ajustada após o mapa
 - [x] Métricas iniciais de CSS coletadas.
 - [x] Documentação de arquitetura, ficha, Biblioteca, Design System e mídia consultada.
 - [x] Contrato automatizado inicial de direção de dependências: Core não importa apresentação; Biblioteca não importa ficha; Ficha não importa UI da Biblioteca. Auditoria integral de todas as dependências de runtime continua pendente.
-- [ ] Inventário de listeners, observers, timers e cleanup.
+- [ ] Inventário completo de listeners, observers, timers e cleanup por domínio.
+- [x] Primeiro recorte de lifecycle da ficha: descarte de menu contextual, listener global de criação de grupos e timers pendentes ao reativar/fechar.
 - [ ] Baseline de tempo/custo de renderização por fluxo.
 - [ ] Auditoria detalhada dos modelos persistidos e compatibilidade.
 - [x] Primeira extração de contrato puro compartilhado entre Biblioteca e ficha implementada nesta branch.
 - [x] Adaptador da ficha para aplicação de recursos da Biblioteca extraído e coberto por testes simulados.
-- [x] CI do commit `77c2c6c1552ccd876f41ef3fe5bfaaad9c18d7bb`: workflow Validate NEXUS aprovado; suíte com 107/107 arquivos de teste aprovados. O workflow Validate and Release também concluiu, com a etapa de release ignorada para a PR.
+- [x] CI do commit `c1ccfd96b2e57baabfc17993f9b87be3916bd84f`: workflow Validate NEXUS aprovado; suíte com 108/108 arquivos de teste aprovados.
 - [ ] Refatorações incrementais e validações por domínio.
