@@ -200,7 +200,7 @@ A integração será considerada concluída somente quando catálogo, ficha, fó
 
 A homologação no Foundry VTT 14.360 continua obrigatória para os fluxos que dependem de Actor real, permissões, edição e atualização visual.
 
-**Estado desta auditoria:** diagnóstico estático concluído; contrato genérico de leitura implementado e testado em `scripts/core/actor-property-resolver.js`; integração com os consumidores ainda não iniciada. O módulo é, neste momento, um contrato isolado, não uma substituição do resolvedor da ficha.
+**Estado desta auditoria:** diagnóstico estático concluído; contrato genérico de leitura implementado e testado em `scripts/core/actor-property-resolver.js`; resolvedor contextual extraído para `scripts/core/property-resolver.js` e integrado à ficha por meio da fachada `resolveNexusBinding()`. A integração com os consumidores de perícia e lógica ainda não foi iniciada. O serviço público de propriedades e o read model também permanecem pendentes.
 
 
 ## 10. Reconciliação com PRs históricas — revisão de 15/12/2026
@@ -234,3 +234,28 @@ A próxima integração deve comparar e, se os testes confirmarem equivalência,
 7. Executar a suíte completa e homologar em mundo descartável no Foundry 14.360.
 
 **Conclusão da revisão:** #209 é uma fonte relevante para recuperar uma arquitetura de propriedades mais completa, mas ainda não foi incorporada à branch #302. O resolvedor genérico atual permanece isolado. Não declarar a integração de propriedades concluída até os gates acima passarem.
+
+
+## 11. Atualização de execução — extração contextual
+
+Na branch `refactor/full-codebase-architecture-2026-12`:
+
+- `resolveNexusBinding` foi preservado como variável/fachada de compatibilidade.
+- A implementação contextual foi extraída para `scripts/core/property-resolver.js`.
+- A ficha injeta as dependências existentes: motor de expressão, normalizador, schema, aliases, dados personalizados e resolução da imagem padrão do token.
+- A extração mantém a ordem de precedência: caminhos virtuais e identidade, schema do livro, expressões persistidas, aliases e leitura física.
+- Foi adicionada uma proteção explícita para alias ambíguo: o resolver encerra a leitura sem cair para um caminho físico homônimo.
+- Foram recuperados testes da PR #209 e ampliados para cobrir objetos dinâmicos completos, valores falsy, percentuais derivados, expressão persistida, alias ambíguo e origem do valor.
+
+### Compatibilidade preservada nesta etapa
+
+- A ficha continua chamando `resolveNexusBinding(actor, path)`.
+- A assinatura aceita o argumento de profundidade usado por consumidores existentes.
+- Nenhuma flag, caminho persistido, ID, schema ou fórmula padrão foi alterado.
+- A escrita continua fora do resolvedor; a extração não adiciona migração nem gravação implícita.
+
+### Validação
+
+A execução de CI para o commit inicial da extração passou na verificação sintática (110/110 arquivos), mas falhou em dois testes estáticos que ainda esperavam encontrar a implementação antiga inline na ficha. Esses testes foram atualizados para validar o módulo extraído, e a regressão de alias ambíguo foi reforçada com teste comportamental.
+
+**Ainda não há execução de CI confirmada para os commits de correção posteriores.** A conclusão desta etapa depende da suíte completa aprovada. Não declarar homologação em Foundry: ainda exige teste com Actor real, permissões, edição e atualização visual.
