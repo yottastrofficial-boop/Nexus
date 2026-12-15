@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { normalizeNexusPropertyPath } from "../scripts/core/property-paths.js";
 import {
   copyActorAliasCustomData,
   getActorAliasCustomValue,
@@ -36,6 +37,30 @@ test("alias resolution prefers the longest canonical prefix", () => {
   assert.equal(result.suffix, "value");
 });
 
+
+test("legacy alias paths use the same canonical normalization as runtime bindings", () => {
+  const alias = { id: "legacy", key: "attributes.for.value", legacyKeys: ["attribute.for.value"] };
+  const result = resolveActorAliasPath([alias], "attributes.for.value", normalizeNexusPropertyPath);
+
+  assert.equal(result.alias, alias);
+  assert.equal(result.suffix, "");
+  assert.equal(result.ambiguous, false);
+});
+
+test("runtime binding refuses ambiguous alias matches instead of falling through to raw paths", () => {
+  const source = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
+  const resolverStart = source.indexOf("const resolveAliasPath");
+  const resolverEnd = source.indexOf("const clamp =", resolverStart);
+  const resolver = source.slice(resolverStart, resolverEnd);
+  const bindingStart = source.indexOf("const alias = resolveAliasPath(actor, path)");
+  const binding = source.slice(bindingStart, bindingStart + 220);
+
+  assert.ok(resolver.includes("resolveActorAliasPath(aliases, lookupPath, normalizeNexusPropertyPath)"));
+  assert.ok(resolver.includes("if (match.ambiguous)"));
+  assert.ok(binding.includes("if (alias.ambiguous)"));
+  assert.ok(source.includes("!aliasResolution.ambiguous"));
+  assert.ok(source.includes("A propriedade possui referências antigas ambíguas"));
+});
 test("alias rename copies the payload and retains the legacy value for recovery", () => {
   const customData = { custom: { old_name: { value: 12, label: "Antigo" } } };
   const result = copyActorAliasCustomData(customData, "custom.old_name", "custom.new_name");
