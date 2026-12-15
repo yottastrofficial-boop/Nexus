@@ -71,7 +71,8 @@ assert.ok(styles.includes("html.nexus-design-system .nexus-library-application .
   "Standalone Library workspace tabs must keep their existing tab treatment.");
 assert.ok(styles.includes('.nexus-library-application .nexus-library-tabs .nexus-library-tab:has(.nexus-library-tab-select[aria-selected="true"])'),
   "The active standalone Library tab must retain its selected-state treatment.");
-assert.ok(styles.includes(".nexus-library-tab-close\n):focus-visible"),
+assert.ok(styles.includes(".nexus-library-tab-close
+):focus-visible"),
   "Standalone Library tab controls must retain a visible keyboard-focus indicator.");
 
 assert.match(designSystem, /NEXUS Shared Menu UI/,
@@ -82,4 +83,8 @@ assert.match(designStudioTemplate, /nexus-design-studio-shell nexus-design-studi
   "The Design Studio must opt into the shared menu design system.");
 assert.match(libraryTemplate, /nexus-library-standalone nexus-ui-surface/,
   "The standalone Library must expose the shared surface hook.");
-\nassert.ok(designSystem.includes(".nexus-behavior-editor .nexus-interaction-flowbar"),\n  "The behavior builder must use the shared visual design tokens.");\nassert.ok(designSystem.includes(".nexus-behavior-editor .nexus-interaction-flow-content"),\n  "Flow cards must use the shared spacing and surface system.");\n
+
+assert.ok(designSystem.includes(".nexus-behavior-editor .nexus-interaction-flowbar"),
+  "The behavior builder must use the shared visual design tokens.");
+assert.ok(designSystem.includes(".nexus-behavior-editor .nexus-interaction-flow-content"),
+  "Flow cards must use the shared spacing and surface system.");
