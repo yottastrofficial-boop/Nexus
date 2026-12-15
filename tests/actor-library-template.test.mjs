@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { serializeActorPropertyWrite } from "../scripts/core/actor-property-writes.js";
 import {
   buildActorFromLibraryTemplate,
   planActorLibraryTemplateUpdate,
@@ -100,4 +101,39 @@ test("atualização aceita campos descritivos selecionados e mantém campos mec�
   assert.equal(updates[0]["flags.nexus.libraryTemplate.definitionVersion"], 3);
   assert.equal(updates[0].system.attributes, undefined);
   assert.equal(updates[0].system.resources, undefined);
+});
+
+test("sincronização de Modelo Base aguarda a fila do Actor e calcula o plano com o snapshot atualizado", async () => {
+  const template = createTemplate();
+  const updates = [];
+  const actorData = {
+    system: { details: { biography: "Guarda antigo", alignment: "Neutro" } }
+  };
+  const actor = {
+    flags: { nexus: { libraryTemplate: {
+      definitionId: "actor-model-1",
+      definitionVersion: 2,
+      baseline: { system: { details: { biography: "Guarda antigo" } } }
+    } } },
+    toObject: () => structuredClone(actorData),
+    update: async patch => { updates.push(patch); }
+  };
+  let releaseQueuedWrite;
+  const queuedWrite = serializeActorPropertyWrite(actor, async () => {
+    await new Promise(resolve => { releaseQueuedWrite = resolve; });
+    actorData.system.details.biography = "Edição mais recente na ficha";
+  });
+  while (!releaseQueuedWrite) await Promise.resolve();
+  const sync = applyActorLibraryTemplateUpdate(template, actor, {
+    selectedPaths: ["system.details.biography"]
+  });
+  await Promise.resolve();
+  assert.equal(updates.length, 0, "a sincronização não deve ultrapassar uma gravação anterior");
+  releaseQueuedWrite();
+  await queuedWrite;
+  const plan = await sync;
+  assert.deepEqual(plan.updated, [], "o plano deve reconhecer a edição local concluída antes da sincronização");
+  assert.equal(plan.conflicts.length, 1);
+  assert.equal(updates[0]["flags.nexus.libraryTemplate.definitionVersion"], 3);
+  assert.equal(updates[0].system, undefined, "o campo personalizado não deve ser sobrescrito");
 });
