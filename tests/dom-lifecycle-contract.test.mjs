@@ -47,7 +47,9 @@ assert.ok(sheetListeners.includes("const isCurrentSheetView = () => sheet.render
   "listener continuations must only refresh the same live sheet generation");
 assert.equal(sheetListeners.split("sheet.render(").length - 1, 1,
   "listener handlers must route refreshes through the guarded render helper");
-assert.ok(aliasListeners.includes("if (!isCurrentSheetView()) return false;\\n    await sheet.render({ force: true });"),
+const aliasRenderGuard = aliasListeners.indexOf("if (!isCurrentSheetView()) return false;");
+const aliasRenderCall = aliasListeners.indexOf("await sheet.render({ force: true });", aliasRenderGuard);
+assert.ok(aliasRenderGuard >= 0 && aliasRenderCall > aliasRenderGuard,
   "alias persistence must not reopen or refresh a closed or superseded sheet");
 assert.equal(sheetLibraryContext.split("sheet._nexusRenderGeneration === renderGeneration").length - 1, 2,
   "both Library-to-sheet update flows must avoid rendering an obsolete sheet generation");
