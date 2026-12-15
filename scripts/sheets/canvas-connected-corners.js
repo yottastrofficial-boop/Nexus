@@ -271,6 +271,7 @@ export function updateCanvasConnectedCorners(canvas, tolerance = DEFAULT_CONTACT
     const aOwnsB = a.kind === "group" && b.kind === "component" && componentBelongsToGroup(b, a.id);
     const bOwnsA = b.kind === "group" && a.kind === "component" && componentBelongsToGroup(a, b.id);
     const selectedPair = isSelectedSurface(a) || isSelectedSurface(b);
+    const segmentCountBefore = segments;
     let touching = false;
 
     if (a.kind === "component" && b.kind === "group" && componentBelongsToGroup(a, b.id)) {
@@ -311,7 +312,7 @@ export function updateCanvasConnectedCorners(canvas, tolerance = DEFAULT_CONTACT
         segments += sharedSegments.length;
       }
     }
-    if (touching || aOwnsB || bOwnsA) contacts++;
+    if (touching || segments > segmentCountBefore) contacts++;
   }
 
   for (const surface of visible) applyContactMasks(surface);
