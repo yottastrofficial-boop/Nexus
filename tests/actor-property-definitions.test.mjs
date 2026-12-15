@@ -18,7 +18,7 @@ const createProvider = (overrides = {}) => createActorPropertyDefinitionProvider
   attributes: [{ key: "for" }],
   collectPropertyPaths: actor => Object.keys(actor.system ?? {}),
   getPath,
-  normalizeAliasDefinition: alias => alias?.key ? { ...alias, key: safeAliasKey(alias.key) } : null,
+  normalizeAliasDefinition: alias => { const key = safeAliasKey(alias?.key); return key ? { ...alias, key } : null; },
   safeAliasKey,
   ...overrides
 });
@@ -62,7 +62,7 @@ test("não duplica caminhos centrais, campos derivados ou caminhos legados de pe
       "custom.rating"
     ]
   });
-  const actor = { system: {}, getFlag: () => [] };
+  const actor = { system: { custom: { rating: 1 } }, getFlag: () => [] };
   const keys = provider.getNativePropertyDefinitions(actor).map(item => item.key);
 
   assert.equal(keys.filter(key => key === "resources.pv.value").length, 1);
