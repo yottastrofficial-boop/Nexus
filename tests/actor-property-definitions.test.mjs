@@ -90,7 +90,7 @@ test("normaliza aliases, remove duplicatas e mantém o prefixo mais específico 
 
 test("permite invalidar caches após atualização de flags do Actor", () => {
   const provider = createProvider();
-  let aliases = [{ id: "first", key: "custom.first" }];
+  const aliases = [{ id: "first", key: "custom.first" }];
   const actor = {
     system: { custom: { score: 1 } },
     getFlag: (_scope, key) => key === "aliases" ? aliases : []
@@ -98,7 +98,7 @@ test("permite invalidar caches após atualização de flags do Actor", () => {
   const firstNative = provider.getNativePropertyDefinitions(actor);
   const firstAliases = provider.getAliasDefinitions(actor);
 
-  aliases = [{ id: "second", key: "custom.second" }];
+  aliases[0] = { id: "second", key: "custom.second" };
   assert.equal(provider.getAliasDefinitions(actor), firstAliases);
   provider.invalidateAliasDefinitionCache(actor);
   assert.equal(provider.getAliasDefinitions(actor)[0].id, "second");
