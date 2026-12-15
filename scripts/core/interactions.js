@@ -696,7 +696,7 @@ export function renderInteractionEditor(container,component,components=[],librar
    if(integrity.shortcutConflictCount)integrityDetails.push(integrity.shortcutConflictCount+" conflito(s) de atalho");
    const integrityLabel=integrity.enabled
      ? integrity.state+(integrityDetails.length?": "+integrityDetails.join("; "):" — sem pendências")
-     : "Desativado"+(integrityDetails.length+"; "+integrityDetails.join("; "));
+     : "Desativado"+(integrityDetails.length?": "+integrityDetails.join("; "):"");
    summaryState.title=integrityLabel;
    summaryState.setAttribute("aria-label",integrityLabel);
    summary.append(summaryMain,summaryState);
