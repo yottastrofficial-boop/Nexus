@@ -13,6 +13,7 @@ import { installCanvasFit } from "./canvas-fit.js";
 import { buildPropertyPickerCatalog } from "../core/property-catalog.js";
 import { renderPropertyPicker } from "./property-picker-view.js";
 import { activateActorSheetListeners } from "./actor-sheet-listeners.js";
+import { disposeActorSheetListenerResources } from "./actor-sheet-listener-lifecycle.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isImageSource, isVideoSource, isAudioSource, isUsableTokenSource, isSafeLink, setPreviewContent, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } from "./actor-sheet-media.js";
 import { activateCanvasViewport } from "./canvas-viewport.js";
@@ -4431,6 +4432,7 @@ if (!hasPath) propertyValueInput.value = "";
     this._nexusDesignHookId = null;
     this._nexusActorUpdateHookId = null;
     if (this._nexusInspectorNamespace) $(document).off(this._nexusInspectorNamespace);
+    for (const { key, error } of disposeActorSheetListenerResources(this)) console.error(`NEXUS | Falha ao limpar recurso de listener ${key}:`, error);
     document.querySelectorAll("[data-nexus-property-owner]").forEach(list => {
       if (list.dataset.nexusPropertyOwner === String(this.id)) list.remove();
     });
