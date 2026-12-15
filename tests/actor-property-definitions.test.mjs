@@ -91,9 +91,10 @@ test("normaliza aliases, remove duplicatas e mantém o prefixo mais específico 
 test("permite invalidar caches após atualização de flags do Actor", () => {
   const provider = createProvider();
   const aliases = [{ id: "first", key: "custom.first" }];
+  const nativeProperties = [];
   const actor = {
     system: { custom: { score: 1 } },
-    getFlag: (_scope, key) => key === "aliases" ? aliases : []
+    getFlag: (_scope, key) => key === "aliases" ? aliases : nativeProperties
   };
   const firstNative = provider.getNativePropertyDefinitions(actor);
   const firstAliases = provider.getAliasDefinitions(actor);
