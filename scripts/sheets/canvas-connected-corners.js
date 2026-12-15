@@ -268,8 +268,6 @@ export function updateCanvasConnectedCorners(canvas, tolerance = DEFAULT_CONTACT
     if (a.kind === "group" && b.kind === "group"
       && (isAncestorGroup(a.id, b.id) || isAncestorGroup(b.id, a.id))) continue;
 
-    const aOwnsB = a.kind === "group" && b.kind === "component" && componentBelongsToGroup(b, a.id);
-    const bOwnsA = b.kind === "group" && a.kind === "component" && componentBelongsToGroup(a, b.id);
     const selectedPair = isSelectedSurface(a) || isSelectedSurface(b);
     const segmentCountBefore = segments;
     let touching = false;
@@ -329,8 +327,25 @@ export function observeCanvasConnectedCorners(canvas) {
       frame = requestAnimationFrame(() => { frame = 0; updateCanvasConnectedCorners(canvas); });
     };
     const observer = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null;
-    const mutationObserver = typeof MutationObserver === "function" ? new MutationObserver(schedule) : null;
-    mutationObserver?.observe(canvas, { subtree: true, childList: true, attributes: true, attributeFilter: ["style"] });
+    const stripContactMaskStyles = value => String(value ?? "")
+      .replace(/(?:^|;)\\s*--nexus-contact-mask-[^;]*(?=;|$)/g, "")
+      .replace(/;;+/g, ";")
+      .trim();
+    const mutationObserver = typeof MutationObserver === "function"
+      ? new MutationObserver(records => {
+        const relevant = records.some(record => {
+          if (record.type !== "attributes" || record.attributeName !== "style") return true;
+          const previous = stripContactMaskStyles(record.oldValue);
+          const current = stripContactMaskStyles(record.target?.getAttribute?.("style"));
+          return previous !== current;
+        });
+        if (relevant) schedule();
+      })
+      : null;
+    mutationObserver?.observe(canvas, {
+      subtree: true, childList: true, attributes: true,
+      attributeFilter: ["style"], attributeOldValue: true
+    });
     record = { observer, mutationObserver, observed: new Set(), schedule };
     observerByCanvas.set(canvas, record);
   }
