@@ -22,6 +22,17 @@ assert.equal(resolveInspectorContext({ selectedGroup: { id: "group-a", name: "Gr
 assert.equal(resolveInspectorContext().kind, "empty",
   "the inspector must expose a clear empty context when nothing is selected");
 
+const layerFilterSource = readFileSync(new URL("../scripts/sheets/layer-filter.js", import.meta.url), "utf8");
+assert.match(template, /data-layer-search[\\s\\S]*?data-layer-search-status[\\s\\S]*?data-layer-empty/,
+  "the organization panel must expose hierarchy search, result status and an empty state");
+assert.match(listeners, /filterLayerEntries\\(entries, layerSearch\\.value\\)/,
+  "the hierarchy search must use the tested ancestor-aware filter model");
+assert.match(listeners, /folder\\.hidden = !result\\.visibleIds\\.has\\(id\\)/,
+  "filtering must hide irrelevant rows without rebuilding or mutating the hierarchy");
+assert.match(layerFilterSource, /for \\(const ancestorId of ancestors\\)/,
+  "a matching descendant must keep all ancestor groups visible");
+
+
 const components = [{ id: "component-a" }, { id: "component-b" }];
 const state = createSheetInteractionState({ getComponents: () => components, getGroups: () => [] });
 
