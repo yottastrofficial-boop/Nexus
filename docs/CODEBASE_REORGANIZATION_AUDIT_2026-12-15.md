@@ -135,6 +135,18 @@ A auditoria encontrou `scripts/sheets/actor-sheet-listeners.js` importando `getL
 
 A extração preserva a política anterior: somente imagens nativas reconhecidas e com origem segura são inseríveis; SVG, dados, esquemas executáveis, caminhos inseguros e mídia de áudio/vídeo não são aceitos como imagens. A exportação antiga continua disponível para consumidores existentes.
 
+
+### 5.1 Adaptador de destino da Biblioteca na ficha
+
+A construção do contexto que permite à Biblioteca aplicar recursos no Actor foi extraída de `actor-sheet-listeners.js` para `scripts/sheets/actor-sheet-library-context.js`. O módulo concentra a tradução entre referências universais e operações próprias da ficha: inserir componentes/mídia, aplicar grupos/layouts/temas e atualizar definições vinculadas.
+
+A extração mantém o adaptador no domínio da ficha — a Biblioteca continua sem importar a ficha ou conhecer o Canvas. `activateActorSheetListeners()` preserva a integração existente e delega a criação do contexto ao novo módulo. As rotas de aplicação foram cobertas por testes de unidade com uma ficha simulada; os fluxos que dependem de documentos, permissões, persistência concorrente e janelas continuam exigindo homologação no Foundry real.
+
+- Redução de `actor-sheet-listeners.js`: 1.455 → 1.297 linhas.
+- Novo módulo: `scripts/sheets/actor-sheet-library-context.js`.
+- Novo teste: `tests/actor-sheet-library-context.test.mjs`.
+- Nenhum schema, ID persistido, formato de layout ou API pública foi alterado.
+
 ## 6. Plano de execução
 
 | Fase | Domínio | Trabalho | Gate |
@@ -188,5 +200,6 @@ As fases podem ter subetapas pequenas. A ordem exata será ajustada após o mapa
 - [ ] Baseline de tempo/custo de renderização por fluxo.
 - [ ] Auditoria detalhada dos modelos persistidos e compatibilidade.
 - [x] Primeira extração de contrato puro compartilhado entre Biblioteca e ficha implementada nesta branch.
+- [x] Adaptador da ficha para aplicação de recursos da Biblioteca extraído e coberto por testes simulados.
 - [x] CI do commit `2a8019c0f244b844132df98e4b17e4fec7b8b55a`: workflow Validate NEXUS aprovado; suíte com 106/106 arquivos de teste aprovados.
 - [ ] Refatorações incrementais e validações por domínio.
