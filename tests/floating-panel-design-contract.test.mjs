@@ -76,7 +76,7 @@ assert.ok(styles.includes(".nexus-library-tab-close\n):focus-visible"),
 
 assert.match(designSystem, /NEXUS Shared Menu UI/,
   "Every editor surface must inherit the documented shared visual foundation.");
-assert.match(designSystem, /nexus-panel-window \\.nexus-menu-panel[\\s\\S]*?nexus-library-application[\\s\\S]*?nexus-design-studio/,
+assert.ok(designSystem.includes(".nexus-panel-window .nexus-menu-panel") && designSystem.includes(".nexus-library-application") && designSystem.includes(".nexus-design-studio"),
   "The shared menu system must cover sheet panels, Library and Design Studio.");
 assert.match(designStudioTemplate, /nexus-design-studio-shell nexus-design-studio/,
   "The Design Studio must opt into the shared menu design system.");
