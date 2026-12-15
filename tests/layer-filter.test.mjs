@@ -14,6 +14,7 @@ const entries = [
 test("layer search keeps matching entries and their ancestor groups", () => {
   const result = filterLayerEntries(entries, "espada");
   assert.deepEqual([...result.visibleIds], ["g2", "g3", "c3"]);
+  assert.deepEqual([...result.matchingIds], ["c3"]);
   assert.equal(result.matchingCount, 1);
   assert.equal(result.totalCount, 6);
 });
