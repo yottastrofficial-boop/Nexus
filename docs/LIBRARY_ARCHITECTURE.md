@@ -21,6 +21,7 @@ A separação é por responsabilidade e ciclo de vida, não por quantidade de ar
 | `scripts/library/library-application.js` | Ciclo de vida da janela ApplicationV2, navegação e controles da Biblioteca independente | Implementar provedores, persistência ou schemas de conteúdo |
 | `scripts/library/library-backup-service.js` | Composição, validação, prévia, mesclagem e exportação de backups completos | Interface de ficha ou execução de dados importados |
 | `scripts/core/library-transfer-registry.js` | Contratos de adaptadores de origem/destino, validação de payload inerte, prévia e confirmação explícita | Conhecer formatos externos não implementados ou persistir por conta própria |
+| `scripts/sheets/actor-sheet-library-context.js` | Adaptador de destino que traduz referências da Biblioteca em operações suportadas pelo Actor/Canvas e atualizações de definições vinculadas | Gerenciar catálogo, provedores, preferências ou persistência universal da Biblioteca |
 | `scripts/sheets/library-view.js` | Adaptador da Biblioteca no espaço de ferramentas da ficha; oferece destino para recursos aplicáveis | Ser a fonte de verdade do catálogo |
 | `scripts/sheets/actor-sheet-*.js` | Consumir/aplicar recursos ao Actor e ao Canvas; fornecer adaptadores específicos | Gerenciar documentos de outros domínios |
 | `scripts/nexus-v1.0.0.js` | Inicializar serviços leves e expor APIs públicas em `game.nexus` | Carregar listas, mídias ou payloads completos durante o init |
