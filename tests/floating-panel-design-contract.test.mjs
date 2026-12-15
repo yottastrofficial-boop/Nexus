@@ -22,7 +22,7 @@ assert.match(sheet, /panelKeys\.filter\(key => key !== "library"\)/,
   "The Library must be excluded from the shared medium-menu dimensions.");
 assert.match(sheet, /\[400, 600\]/,
   "The standard editor menu size must remain 400 × 600.");
-assert.match(panelWindow, /position: \{ width: 400, height: 600 \}/);
+assert.match(panelWindow, /position: \{ width: 400, height: 600, minWidth: 320, minHeight: 360 \}/);
 assert.match(panelWindow, /resizable:\s*true/,
   "Editor windows must support user-controlled resizing.");
 assert.match(panelWindow, /minWidth:\s*320,\s*minHeight:\s*360/,
