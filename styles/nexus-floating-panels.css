@@ -923,23 +923,6 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel {
   line-height: 1.45 !important;
 }
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
-  .nexus-inspector-section,
-  .nexus-group-inspector-block
-) {
-  box-sizing: border-box !important;
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: stretch !important;
-  gap: 10px !important;
-  min-width: 0 !important;
-  margin: 0 !important;
-  padding: 12px !important;
-  border: 1px solid var(--nexus-panel-border, #40546b) !important;
-  border-radius: 8px !important;
-  background: color-mix(in srgb, var(--nexus-panel-surface, #202d3d) 78%, transparent) !important;
-  box-shadow: none !important;
-}
-html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
   .nexus-inspector-section-heading,
   .nexus-group-inspector-heading,
   .nexus-alias-card-actions,
