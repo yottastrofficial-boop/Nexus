@@ -201,3 +201,8 @@ test("escritas concorrentes permanecem serializadas por Actor", async () => {
   assert.equal(actor.system.custom.rating, 0);
   assert.equal(actor.system.custom.enabled, false);
 });
+test("grava níveis assinados de proficiência pelo mesmo serviço", async () => {
+  const { actor, writer } = createHarness();
+  await writer.write(actor, "skills.athletics.proficientLevel", -2, "number");
+  assert.equal(actor.system.skills.athletics.proficientLevel, -2);
+});
