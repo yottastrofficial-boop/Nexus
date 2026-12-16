@@ -924,10 +924,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel {
 }
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
   .nexus-inspector-section,
-  .nexus-group-inspector-block,
-  .nexus-alias-existing,
-  .nexus-alias-create,
-  .nexus-alias-formula
+  .nexus-group-inspector-block
 ) {
   box-sizing: border-box !important;
   display: flex !important;
