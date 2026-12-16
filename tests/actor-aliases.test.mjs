@@ -56,7 +56,7 @@ test("runtime binding refuses ambiguous alias matches instead of falling through
   assert.ok(runtime.includes("if (match.ambiguous)"));
   assert.ok(propertyResolver.includes("if (alias.ambiguous) return { value: \"\", path: \"\", ambiguous: true }"));
   assert.ok(source.includes("!aliasResolution.ambiguous"));
-  assert.ok(source.includes("A propriedade possui referências antigas ambíguas"));
+  assert.ok(valueWriter.includes("A propriedade possui referências antigas ambíguas"));
 
   const valueWriter = readFileSync(new URL("../scripts/core/actor-property-write-service.js", import.meta.url), "utf8");
   assert.ok(valueWriter.includes("resolvedPath?.ambiguous || aliasInfo?.ambiguous"));
