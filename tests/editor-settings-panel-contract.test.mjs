@@ -22,7 +22,7 @@ for (const key of ["gridEnabled", "snapEnabled", "gridSize", "guidesEnabled"]) {
 
 assert.doesNotMatch(legacy, /\.nexus-settings-(?:rail|drawer|section)/,
   "Estilos legados específicos do painel devem permanecer removidos.");
-assert.doesNotMatch(floating, /\.nexus-settings-(?:rail|drawer)/,
+assert.doesNotMatch(floating.split("/* Editor settings:")[0], /\.nexus-settings-section/,\n  "A seção não deve herdar estilos genéricos de cartão.");\nassert.doesNotMatch(floating, /\.nexus-settings-(?:rail|drawer)/,
   "O painel não deve reintroduzir rail ou drawer.");
 assert.match(floating, /\.nexus-settings-panel[\s\S]*?overflow: auto;/,
   "O próprio painel deve controlar sua rolagem.");
