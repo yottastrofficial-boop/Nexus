@@ -1,11 +1,13 @@
 import { createNexusLibraryProvider } from "./library-nexus-provider.js";
 import { createFoundryLibraryProvider } from "./library-foundry-provider.js";
 import {
+  PROVIDER_ID,
   MAX_PAGE_SIZE,
   cleanText,
   safeLimit,
   safeOffset,
   isPlainObject,
+  cloneReference,
   normalizeResource,
   matchesText
 } from "./library-resource-utils.js";
