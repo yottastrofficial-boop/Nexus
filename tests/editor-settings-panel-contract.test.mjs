@@ -17,7 +17,7 @@ assert.doesNotMatch(settingsPanel, /nexus-settings-rail|nexus-settings-drawer|da
   "A categoria única não deve manter navegação ou drawer redundante.");
 
 for (const key of ["gridEnabled", "snapEnabled", "gridSize", "guidesEnabled"]) {
-  assert.ok(settingsPanel.includes(\`data-layout-setting="\${key}"\`), \`Configuração \${key} ausente.\`);
+  assert.ok(settingsPanel.includes('data-layout-setting="' + key + '"'), "Configuração " + key + " ausente.");
 }
 
 assert.doesNotMatch(legacy, /\.nexus-settings-(?:rail|drawer|section)/,
