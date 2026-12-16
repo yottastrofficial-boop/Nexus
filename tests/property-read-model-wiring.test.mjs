@@ -4,29 +4,26 @@ import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 
-test("a ficha injeta o modelo de leitura sem alterar a fachada pública", () => {
+test("a ficha usa o runtime compartilhado e preserva a fachada de resolução", () => {
   const sheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
-  assert.match(sheet, /import \{ createActorPropertyReadModel \} from ["']\.\.\/core\/property-read-model\.js["']/);
-  assert.match(sheet, /activateActorSheetListeners\(this, html, \{[^}]*createActorPropertyReadModel/);
-  assert.match(sheet, /resolveNexusBinding,/);
-  assert.match(sheet, /resolveAliasPath,/);
+  assert.match(sheet, /import \{ createNexusActorPropertyRuntime \} from ["']\.\.\/core\/actor-property-runtime\.js["']/);
+  assert.match(sheet, /const actorPropertyRuntime=createNexusActorPropertyRuntime\(/);
+  assert.match(sheet, /resolveNexusBinding=actorPropertyRuntime\.resolve/);
+  assert.match(sheet, /activateActorSheetListeners\(this, html, \{[^}]*actorPropertyRuntime/);
 });
 
-test("listeners encaminham dependências de leitura ao picker", () => {
+test("listeners encaminham o runtime compartilhado ao picker", () => {
   const listeners = read("../scripts/sheets/actor-sheet-listeners.js");
-  assert.match(listeners, /createActorPropertyReadModel/);
-  assert.match(listeners, /getActorAliasCustomValue/);
-  assert.match(listeners, /resolveAliasPath/);
-  assert.match(listeners, /NEXUS_RULEBOOK_PROPERTY_DEFINITIONS/);
+  assert.match(listeners, /actorPropertyRuntime/);
+  assert.match(listeners, /activateActorPropertyPickerListeners\(sheet, inspectorNamespace, \{[^}]*actorPropertyRuntime/);
 });
 
-test("picker compõe e armazena snapshot do read model e reutiliza apenas o catálogo", () => {
+test("picker compõe snapshots pelo runtime e reutiliza o catálogo", () => {
   const picker = read("../scripts/sheets/actor-property-picker-listeners.js");
-  assert.match(picker, /readModel=createActorPropertyReadModel\(/);
+  assert.match(picker, /readModel=actorPropertyRuntime\.createReadModel\(/);
   assert.match(picker, /list\._nexusReadModel=readModel/);
   assert.match(picker, /list\._nexusCatalog=readModel\.catalog/);
   assert.match(picker, /const readModelIsCurrent=/);
   assert.match(picker, /list\._nexusReadModelRevision=actorRevision/);
   assert.match(picker, /buildCatalog:options=>cachedCatalog\?\?buildPropertyPickerCatalog\(options\)/);
-  assert.doesNotMatch(picker, /list\._nexusCatalog=buildPropertyPickerCatalog\(/);
 });
