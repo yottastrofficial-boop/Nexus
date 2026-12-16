@@ -130,6 +130,6 @@ test("LogicRuntime preserva false e propriedades virtuais, mas não interpreta a
 
   const result = await logic.runFlow(registry.resolve("nexus.test.flow.property-edge-cases", "flow"), { actor });
 
-  assert.equal(result.status, "success");
+  assert.equal(result.status, "skipped");
   assert.deepEqual(result.conditionResults, [true, true, false]);
 });
