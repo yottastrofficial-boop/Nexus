@@ -22,7 +22,7 @@ test("listeners encaminham dependências de leitura ao picker", () => {
 
 test("picker compõe e armazena snapshot do read model e reutiliza apenas o catálogo", () => {
   const picker = read("../scripts/sheets/actor-property-picker-listeners.js");
-  assert.match(picker, /const readModel=createActorPropertyReadModel\(/);
+  assert.match(picker, /readModel=createActorPropertyReadModel\(/);
   assert.match(picker, /list\._nexusReadModel=readModel/);
   assert.match(picker, /list\._nexusCatalog=readModel\.catalog/);
   assert.match(picker, /const readModelIsCurrent=/);
