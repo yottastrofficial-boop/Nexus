@@ -30,7 +30,7 @@ Nenhuma alteração de versão/manifesto. Recomendação: **1.0.0.260** somente 
 
 
 ## Estrutura de Dados — reconstrução
-A criação de campos próprios passou a ser uma seção recolhível para não competir visualmente com a pesquisa e edição. Os modos Campos próprios e Dados do sistema permanecem separados. O painel foi reorganizado como fluxo plano, sem cartões aninhados para cada etapa; o editor selecionado mantém suas operações e campos específicos. A folha de estilos antiga, que continha várias gerações conflitantes de regras para aliases, foi limpa; a definição específica agora pertence a `nexus-floating-panels.css`.
+A criação de campos próprios passou a ser uma seção recolhível para não competir visualmente com a pesquisa e edição. Os modos Campos próprios e Dados do sistema permanecem separados. O painel foi reorganizado como fluxo plano, sem cartões aninhados para cada etapa; o editor selecionado mantém suas operações e campos específicos. A folha de estilos antiga, que continha várias gerações conflitantes de regras para aliases, foi limpa; a definição específica agora pertence a `nexus-floating-panels.css`. Na revisão posterior, removi também a herança de superfície genérica que ainda aplicava bordas e fundos de cartão às áreas de criação, seleção e fórmula; o contrato agora impede esse conflito de voltar.
 
 Foram preservados os hooks usados pelos listeners: criação, busca, seleção, edição de campos, modo de cálculo/fórmula, vínculo ao Actor, copiar, restaurar, excluir e restauração de propriedades nativas. Nenhuma alteração foi feita no formato persistido dos dados ou na lógica de cálculo.
 
