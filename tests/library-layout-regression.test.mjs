@@ -47,10 +47,10 @@ assert.match(floatingPanelsCss, /\.nexus-panel-window/);
 console.log("NEXUS Library and menu layout regression contract: OK");
 
 
-const authoritativeLayoutStart = libraryCss.lastIndexOf("NEXUS 1.0.0.258 — authoritative desktop Explorer proportions");
+const authoritativeLayoutStart = libraryCss.lastIndexOf("NEXUS 1.0.0.259 — authoritative Explorer layout and menu surfaces.");
 assert.ok(authoritativeLayoutStart >= 0, "The 1.0.0.258 authoritative layout must exist.");
 const authoritativeLayout = libraryCss.slice(authoritativeLayoutStart);
-assert.match(authoritativeLayout, /grid-template-columns:\s*minmax\(180px, var\(--nexus-library-navigation-width, 200px\)\) 6px minmax\(0, 1fr\)/,
+assert.match(authoritativeLayout, /grid-template-columns:\\s*minmax\\(200px, var\\(--nexus-library-navigation-width, 200px\\)\\) 6px minmax\\(0, 1fr\\)/,
   "The navigation rail must use its own 200px width token.");
 assert.match(authoritativeLayout, /grid-template-columns:\s*minmax\(0, 1fr\) 6px minmax\(200px, var\(--nexus-library-inspector-width, 200px\)\)/,
   "The Inspector must use an independent 200px width token.");
