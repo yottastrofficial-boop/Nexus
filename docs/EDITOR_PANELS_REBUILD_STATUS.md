@@ -11,7 +11,7 @@ Para cada painel: (1) mapear as camadas de CSS que o definem; (2) consolidar num
 | Organização | ~11 camadas, 100 regras removidas | **Reconstruído (aguarda validação visual)** | Lista plana, recuo + guia vertical, barra de seleção, oculto/bloqueado destacados; linha ativa não é mais repintada como botão sólido. Contrato: `tests/layers-panel-tree-contract.test.mjs` |
 | Configurações | 41 regras, 25 `!important` | **Reconstruído (aguarda validação visual)** | Navegação lateral e drawer removidos; lista direta de preferências. CSS legado específico removido; contrato dedicado adicionado. |
 | Estrutura de Dados | 74 regras, 99 `!important` | **Reconstruído (aguarda validação)** | Criação recolhível; modos próprios/nativos preservados; edição, fórmulas, aliases e operações mantidos. Contrato: `tests/editor-data-panel-contract.test.mjs` |
-| Propriedades | 170 regras, 263 `!important` | Pendente | |
+| Propriedades | 170 regras, 263 `!important` | **Reconstruído (aguarda validação)** | Seções planas com separadores; removidas as camadas antigas que voltavam a transformar cada seção em cartão. Contrato: `tests/editor-properties-panel-contract.test.mjs` |
 | Comportamento | 591 regras, 1124 `!important` | Pendente | Maior risco de corte com fontes ≥11px |
 | Aparência Global | muitas (herda `html.nexus-design-system`) | Pendente | |
 | Biblioteca | camada final de overrides (1.0.0.259) | Não alterada | Avaliar com capturas; não remover a camada sem alternativa demonstrada |
@@ -23,7 +23,7 @@ A navegação lateral de categoria foi removida porque existia apenas uma catego
 
 Contrato: `tests/editor-settings-panel-contract.test.mjs`.
 
-## Critérios de aceitação (1–14): continuam pendentes, exceto 13 (testes automáticos anteriores aprovados). O novo contrato de Configurações foi adicionado, mas ainda não foi executado; nenhum painel foi validado visualmente.
+## Critérios de aceitação (1–14): continuam pendentes, exceto 13 (testes automáticos anteriores aprovados). Os contratos de Configurações, Estrutura de Dados e Propriedades foram adicionados ou ampliados, mas ainda não foram executados; nenhum painel foi validado visualmente.
 
 ## Versão
 Nenhuma alteração de versão/manifesto. Recomendação: **1.0.0.260** somente após a reconstrução dos sete painéis e a validação visual no Foundry; `manifest.json` e `system.json` devem ser atualizados juntos, com release criada pelo fluxo oficial e autorização expressa.
@@ -35,3 +35,8 @@ A criação de campos próprios passou a ser uma seção recolhível para não c
 Foram preservados os hooks usados pelos listeners: criação, busca, seleção, edição de campos, modo de cálculo/fórmula, vínculo ao Actor, copiar, restaurar, excluir e restauração de propriedades nativas. Nenhuma alteração foi feita no formato persistido dos dados ou na lógica de cálculo.
 
 **Validação pendente:** execução do runner automatizado e inspeção visual no Foundry VTT 14.360. A revisão estática confirma a preservação dos seletores e a remoção das camadas CSS antigas, mas não substitui esses testes.
+
+## Propriedades — reconstrução
+As seções do inspetor voltaram a usar a estrutura plana definida pela fundação do painel: espaçamento vertical, divisórias discretas e fundo transparente. Removi o agrupamento genérico que as repintava como cartões e retirei 18 regras antigas do CSS principal que repetiam/contradiziam a apresentação das seções (33 declarações `!important`). As abas Dados, Aparência e Avançado, os campos dinâmicos, o editor de apresentação, os controles de grupo e os hooks de interação foram preservados. O contrato verifica a estrutura e impede o retorno das superfícies aninhadas.
+
+**Validação pendente:** execução do runner automatizado e inspeção visual no Foundry VTT 14.360.
