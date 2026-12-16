@@ -156,9 +156,41 @@ export function createLibraryApplicationClass({
       minimizable: true
     }
   };
-  const defaultOptions = globalThis.foundry?.utils?.mergeObject
-    ? globalThis.foundry.utils.mergeObject(ApplicationV2.DEFAULT_OPTIONS ?? {}, applicationOptions, { inplace: false })
-    : { ...(ApplicationV2.DEFAULT_OPTIONS ?? {}), ...applicationOptions };
+  const cloneApplicationOptions = value => {
+    const deepClone = globalThis.foundry?.utils?.deepClone;
+    if (typeof deepClone === "function") return deepClone(value ?? {});
+    const seen = new WeakMap();
+    const clone = input => {
+      if (!input || typeof input !== "object") return input;
+      if (seen.has(input)) return seen.get(input);
+      if (Array.isArray(input)) {
+        const result = [];
+        seen.set(input, result);
+        for (const item of input) result.push(clone(item));
+        return result;
+      }
+      const prototype = Object.getPrototypeOf(input);
+      if (prototype !== Object.prototype && prototype !== null) return input;
+      const result = Object.create(prototype);
+      seen.set(input, result);
+      for (const [key, nested] of Object.entries(input)) result[key] = clone(nested);
+      return result;
+    };
+    return clone(value ?? {});
+  };
+  const defaultOptions = (() => {
+    const defaults = cloneApplicationOptions(ApplicationV2.DEFAULT_OPTIONS);
+    if (typeof globalThis.foundry?.utils?.mergeObject === "function") {
+      return globalThis.foundry.utils.mergeObject(defaults, applicationOptions, { inplace: true, overwrite: true });
+    }
+    return {
+      ...defaults,
+      ...applicationOptions,
+      classes: [...new Set([...(defaults.classes ?? []), ...(applicationOptions.classes ?? [])])],
+      position: { ...(defaults.position ?? {}), ...(applicationOptions.position ?? {}) },
+      window: { ...(defaults.window ?? {}), ...(applicationOptions.window ?? {}) }
+    };
+  })();
 
   return class NexusLibraryApplication extends BaseApplication {
     static DEFAULT_OPTIONS = defaultOptions;
