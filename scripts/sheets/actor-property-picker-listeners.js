@@ -7,9 +7,15 @@ export function activateActorPropertyPickerListeners(sheet, inspectorNamespace, 
     collectPropertyPaths,
     getNativePropertyDefinitions,
     getAliasDefinitions,
+    getCustomAliasData,
+    getActorAliasCustomValue,
     safeAliasKey,
     getNexusRollAliasEntries,
     buildPropertyPickerCatalog,
+    createActorPropertyReadModel,
+    resolveNexusBinding,
+    resolveAliasPath,
+    NEXUS_RULEBOOK_PROPERTY_DEFINITIONS,
     renderPropertyPicker
   } = dependencies;
 
@@ -47,10 +53,28 @@ const filterPropertyOptions=input=>{
   }
   const nativeProperties=getNativePropertyDefinitions(sheet.actor),aliases=getAliasDefinitions(sheet.actor),rollAliases=getNexusRollAliasEntries(sheet.actor);
   const signature=JSON.stringify({paths:[...paths].sort(),native:nativeProperties.map(item=>[item.id,item.key,item.label]),aliases:aliases.map(item=>[item.key,item.label,item.targetPath]),rollAliases:rollAliases.map(entry=>[entry.target,entry.display,entry.label])});
-  if(list.dataset.optionsSignature!==signature){
-    list._nexusCatalog=buildPropertyPickerCatalog({paths:[...paths],nativeProperties,aliases,rollAliases});
-    list.dataset.optionsSignature=signature;
-  }
+  const cachedCatalog=list.dataset.optionsSignature===signature?list._nexusCatalog:null;
+  const getAliasRawValue=(actor,alias)=>{
+    if(alias?.targetPath){
+      return String(alias.targetPath).split(".").reduce((value,key)=>value?.[key],actor?.system);
+    }
+    return getActorAliasCustomValue(getCustomAliasData(actor),alias);
+  };
+  const readModel=createActorPropertyReadModel({
+    actor:sheet.actor,
+    coreDefinitions:NEXUS_RULEBOOK_PROPERTY_DEFINITIONS,
+    nativeDefinitions:nativeProperties,
+    customDefinitions:aliases,
+    externalPaths:[...paths],
+    rollAliases,
+    buildCatalog:options=>cachedCatalog??buildPropertyPickerCatalog(options),
+    resolveValue:path=>resolveNexusBinding(sheet.actor,path),
+    resolveAliasPath:path=>resolveAliasPath(sheet.actor,path),
+    getAliasRawValue
+  });
+  list._nexusReadModel=readModel;
+  list._nexusCatalog=readModel.catalog;
+  list.dataset.optionsSignature=signature;
   const formulaMode=input.hasAttribute("data-roll-formula-input");
   const propertyMode=input.hasAttribute("data-component-path-input")||input.hasAttribute("data-interaction-property-input");
   const raw=String(input.value??""),cursor=input.selectionStart??raw.length,before=raw.slice(0,cursor);
