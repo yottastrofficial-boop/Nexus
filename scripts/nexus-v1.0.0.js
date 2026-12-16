@@ -1,15 +1,16 @@
 import { createNexusServiceRegistry } from "./core/service-registry.js";
 import { createNexusDiagnostics } from "./core/system-diagnostics.js";
 import { NexusActorSheet } from "./sheets/actor-sheet-v1.0.0.js";
-import { NEXUS_SKILLS, NEXUS_ATTRIBUTES } from "./core/skills.js";
+import { NEXUS_SKILLS, NEXUS_ATTRIBUTES, evaluateNexusSkillFormula } from "./core/skills.js";
 import { NEXUS_RULEBOOK_PROPERTY_DEFINITIONS, getNexusRulebookPropertyValue } from "./core/property-schema.js";
 import { normalizeNexusFormulaIdentifier, normalizeNexusPropertyPath } from "./core/property-paths.js";
 import { evaluateNexusFormula, evaluateNexusExpression } from "./core/formula-engine.js";
 import { isSafeActorAliasKey, normalizeActorAliasDefinition } from "./core/actor-aliases.js";
 import { createNexusActorPropertyRuntime } from "./core/actor-property-runtime.js";
 import { createActorPropertyReadService } from "./core/actor-property-read-service.js";
+import { createActorPropertyWriteService } from "./core/actor-property-write-service.js";
 import { buildPropertyPickerCatalog } from "./core/property-catalog.js";
-import { DEFAULT_FOUNDRY_TOKEN_IMAGE, isUsableTokenSource } from "./sheets/actor-sheet-media.js";
+import { DEFAULT_FOUNDRY_TOKEN_IMAGE, isUsableTokenSource, isMediaSource } from "./sheets/actor-sheet-media.js";
 import { installNexusActorDocumentLifecycle } from "./core/actor-document-lifecycle.js";
 import { installNexusLibraryActorOrganization } from "./core/library-document-organization.js";
 import { createMediaFormatRegistry } from "./core/media-format-registry.js";
@@ -108,7 +109,26 @@ Hooks.once("init", () => {
       normalizeAliasDefinition: alias => normalizeActorAliasDefinition(alias, () => foundry.utils.randomID()),
       safeAliasKey: isSafeActorAliasKey
     });
-    return createActorPropertyReadService({ runtime, buildCatalog: buildPropertyPickerCatalog, hooks: Hooks });
+    const evaluateSkillFormula = (actor, skillKey, formula) =>
+      evaluateNexusSkillFormula(actor, skillKey, formula, {
+        resolveProperty: (propertyPath, owner) => runtime.resolve(owner, propertyPath).value
+      });
+    const writeService = createActorPropertyWriteService({
+      runtime,
+      evaluateExpression: evaluateNexusExpression,
+      evaluateSkillFormula,
+      resolveFormulaIdentifier: normalizeNexusFormulaIdentifier,
+      isMediaSource,
+      defaultTokenImage: DEFAULT_FOUNDRY_TOKEN_IMAGE,
+      getDefaultTokenImage,
+      getPath
+    });
+    return createActorPropertyReadService({
+      runtime,
+      buildCatalog: buildPropertyPickerCatalog,
+      hooks: Hooks,
+      writeService
+    });
   }, game.nexus, "properties");
   registerLazyService("system.diagnostics", () => createNexusDiagnostics({
     registry: game.nexus.services,
