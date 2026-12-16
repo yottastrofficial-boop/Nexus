@@ -141,12 +141,15 @@ test("a Biblioteca clona profundamente os padrões congelados de ApplicationV2",
     assert.equal(Object.isFrozen(target), false);
     assert.equal(Object.isFrozen(target.position), false);
     assert.equal(Object.isFrozen(target.window), false);
-    for (const [key, value] of Object.entries(source)) {
-      if (value && typeof value === "object" && !Array.isArray(value) &&
-          target[key] && typeof target[key] === "object" && !Array.isArray(target[key])) {
-        mergeObject(target[key], value, { inplace: true });
-      } else target[key] = value;
-    }
+    const merge = (destination, incoming) => {
+      for (const [key, value] of Object.entries(incoming)) {
+        if (value && typeof value === "object" && !Array.isArray(value) &&
+            destination[key] && typeof destination[key] === "object" && !Array.isArray(destination[key])) {
+          merge(destination[key], value);
+        } else destination[key] = value;
+      }
+    };
+    merge(target, source);
     return target;
   };
   const clone = value => {
