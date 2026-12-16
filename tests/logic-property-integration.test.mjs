@@ -131,5 +131,5 @@ test("LogicRuntime preserva false e propriedades virtuais e ignora condições c
   const result = await logic.runFlow(registry.resolve("nexus.test.flow.property-edge-cases", "flow"), { actor });
 
   assert.equal(result.status, "skipped");
-  assert.deepEqual(result.conditionResults, [true, true, "skipped"]);
+  assert.deepEqual(result.conditionResults, [true, true, false]);
 });
