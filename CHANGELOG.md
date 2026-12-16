@@ -1,5 +1,7 @@
 ## 1.0.0.255 — correção estrutural da Biblioteca e padronização dos menus
 
+- Integração na `main`; CI de validação e regressão e construção do pacote Foundry aprovadas. Publicação estável executada pelo workflow oficial.
+
 - Corrige a causa estrutural da disposição vertical indevida na Biblioteca: o shell volta a usar uma grade explícita, compatível com os posicionamentos de navegação, conteúdo e Inspector.
 - Mantém navegação lateral, lista de recursos e Inspector em colunas adjacentes em larguras normais de desktop; o Inspector só passa para baixo em viewports estreitas.
 - Reforça os estados de abertura, camada visual e área clicável dos menus de criação e de ações da Biblioteca.
