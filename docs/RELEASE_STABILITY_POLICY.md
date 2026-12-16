@@ -1,3 +1,7 @@
+## Versão 1.0.0.257 — correção de inicialização e interação da Biblioteca
+
+A versão 1.0.0.257 corrige a clonagem das opções da aplicação principal da Biblioteca e o recorte dos menus suspensos causado pelo overflow da barra de comandos. CI, suíte de regressão, verificação documental e construção/verificação do ZIP são gates obrigatórios. A publicação estável só será considerada concluída após o workflow confirmar o asset nexus.zip e sincronizar manifest.json e system.json. A homologação visual e funcional manual no Foundry VTT 14.360 continua obrigatória e não é substituída pela CI.
+
 ## Versão 1.0.0.256 — restauração do Explorer e correção das janelas
 
 A versão 1.0.0.256 restaura a estrutura do Explorer V2 com base no histórico estável e corrige a clonagem das opções de ApplicationV2 antes da construção das janelas. A CI e os testes automatizados são gates obrigatórios, assim como a construção e verificação do pacote. A homologação visual e funcional manual no Foundry VTT 14.360 continua obrigatória e não é substituída pela CI.
