@@ -1,4 +1,5 @@
 import { DESIGN_THEME_CHOICES } from "./design-constants.js";
+import { DESIGN_PROFILE_SCHEMA_VERSION } from "./design-profile.js";
 import { matchesLibrarySearchQuery } from "./library-search-query.js";
 
 export const PROVIDER_ID = /^[a-z][a-z0-9._-]{1,63}$/i;
