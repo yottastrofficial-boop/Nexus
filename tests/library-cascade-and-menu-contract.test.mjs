@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const css = read("../styles/nexus-universal-library.css");
+const finalLibraryCss = read("../styles/nexus-library-final-overrides.css");
 const template = read("../templates/library/library.hbs");
 const app = read("../scripts/library/library-application.js");
 const contextMenu = read("../scripts/core/context-menu.js");
@@ -43,6 +44,9 @@ assert.match(template, /<details class="nexus-library-actions-menu">/);
 assert.match(template, /data-op-selected-path/);
 assert.match(template, /data-op-type/);
 assert.match(final, /grid-template-rows:\s*auto auto auto auto minmax\(0, 1fr\) auto/);
+assert.match(finalLibraryCss, /--nexus-library-inspector-width:\s*200px/);
+assert.match(finalLibraryCss, /grid-template-rows:\s*auto auto auto auto minmax\(0, 1fr\) auto/);
+assert.match(finalLibraryCss, /\.nexus-library-operation-footer\s*\{[\s\S]*?grid-row:\s*6/);
 assert.match(final, /\.nexus-library-operation-footer\s*\{[\s\S]*?grid-row:\s*6/);
 assert.match(app, /createToggle\?\.addEventListener\("click"/);
 assert.match(app, /actionsMenu\.addEventListener\("keydown"/);
