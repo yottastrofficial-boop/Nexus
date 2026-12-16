@@ -54,6 +54,14 @@ export function createActorPropertyReadService({
     return read(actor, { ...options, externalPaths: [...paths] }).getByPath(normalized);
   };
 
+  if (hooks && typeof hooks.on === "function") {
+    hooks.on("updateActor", updatedActor => {
+      if (!updatedActor || typeof updatedActor !== "object") return;
+      runtime.invalidateNativePropertyCache?.(updatedActor);
+      runtime.invalidateAliasDefinitionCache?.(updatedActor);
+    });
+  }
+
   const subscribe = (actor, callback) => {
     assertActor(actor);
     if (typeof callback !== "function") {
