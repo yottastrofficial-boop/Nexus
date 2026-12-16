@@ -3,6 +3,30 @@ import { DEFAULT_LAYOUT, applyScopedTheme } from "../core/theme.js";
 const ApplicationV2 = foundry.applications.api.ApplicationV2;
 const NexusPanelWindowBase = foundry.applications.api.HandlebarsApplicationMixin(ApplicationV2);
 
+// ApplicationV2 defaults can contain frozen nested objects and inherited settings.
+// Rebuild enumerable values into fresh plain objects before changing dimensions.
+const clonePanelWindowOptions = value => {
+  const seen = new WeakMap();
+  const clone = input => {
+    if (!input || typeof input !== "object") return input;
+    if (seen.has(input)) return seen.get(input);
+    if (Array.isArray(input)) {
+      const result = [];
+      seen.set(input, result);
+      for (const item of input) result.push(clone(item));
+      return result;
+    }
+    const result = {};
+    seen.set(input, result);
+    for (const key in input) {
+      if (key === "__proto__" || key === "prototype" || key === "constructor") continue;
+      result[key] = clone(input[key]);
+    }
+    return result;
+  };
+  return clone(value ?? {});
+};
+
 // Keep floating editor panels on the previously stable fixed-size contract.
 // ApplicationV2 adds minWidth internally when a window is resizable. In the
 // Foundry build used by NEXUS that mutates a frozen inherited position object,
