@@ -9,7 +9,8 @@ import { snapshotActorPropertyValue } from "./property-read-model.js";
 export function createActorPropertyReadService({
   runtime,
   buildCatalog,
-  hooks = globalThis.Hooks
+  hooks = globalThis.Hooks,
+  writeService = null
 } = {}) {
   if (!runtime || typeof runtime.resolve !== "function"
     || typeof runtime.createReadModel !== "function"
@@ -88,5 +89,9 @@ export function createActorPropertyReadService({
     runtime.invalidateAliasDefinitionCache(actor);
   };
 
-  return Object.freeze({ read, get, describe, list, catalog, subscribe, invalidate });
+  const service = { read, get, describe, list, catalog, subscribe, invalidate };
+  if (typeof writeService?.write === "function") {
+    service.write = (actor, path, value, kind) => writeService.write(actor, path, value, kind);
+  }
+  return Object.freeze(service);
 }
