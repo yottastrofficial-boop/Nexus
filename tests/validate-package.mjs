@@ -575,7 +575,11 @@ assert.match(sheetListeners, /import \{ serializeActorPropertyWrite \} from ["']
   "actor-sheet-listeners deve importar a fila de gravação que utiliza");
 const propertyValueListeners = await read("scripts/sheets/actor-property-value-listeners.js");
 const propertyWriteService = await read("scripts/core/actor-property-write-service.js");
-assert.match(sheetListeners, /input\.value\.trim\(\) === "" \|\| Number\.isFinite\(Number\(input\.value\)\)/, "Campos numéricos vazios devem ser aceitos e normalizados para zero");
+assert.match(sheetListeners, /rawValue !== "" && !Number\.isFinite\(Number\(rawValue\)\)/, "Campos numéricos devem rejeitar entradas inválidas");
+assert.match(sheetListeners, /rawValue === "" \? 0 : Number\(rawValue\)/, "Campos numéricos vazios devem ser aceitos e normalizados para zero");
+assert.match(sheetListeners, /resourceValueEditor\.schedule\(input/, "A prévia de recursos deve ser agendada imediatamente pelo editor dedicado");
+assert.match(sheetListeners, /resourceValueEditor\.dispose\(\)/, "Edições pendentes devem ser descarregadas durante o teardown da ficha");
+assert.match(sheetListeners, /focusout\$\{inspectorNamespace\}/, "A edição deve ser persistida ao perder o foco");
 const actorPropertyWrites = await read("scripts/core/actor-property-writes.js");
 const actorPropertyPickerListeners = await read("scripts/sheets/actor-property-picker-listeners.js");
 const specializedListenerContracts = [
