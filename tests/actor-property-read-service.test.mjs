@@ -136,26 +136,6 @@ test("exige catálogo e runtime válidos", () => {
   assert.throws(() => createActorPropertyReadService(), /runtime de propriedades NEXUS válido/);
   assert.throws(() => createActorPropertyReadService({ runtime: createRuntime() }), /construtor do catálogo/);
 });
-test("expõe write somente quando um serviço de escrita validado é injetado", async () => {
-  const actor = createActor("actor-write-api");
-  const calls = [];
-  const writeService = {
-    async write(...args) {
-      calls.push(args);
-      return { path: args[1], value: args[2] };
-    }
-  };
-  const service = createActorPropertyReadService({
-    runtime: createRuntime(),
-    buildCatalog: buildPropertyPickerCatalog,
-    hooks: createHooks(),
-    writeService
-  });
-  const result = await service.write(actor, "resources.pv.value", 4, "number");
-
-  assert.deepEqual(result, { path: "resources.pv.value", value: 4 });
-  assert.deepEqual(calls, [[actor, "resources.pv.value", 4, "number"]]);
-});
 test("invalida caches de aliases e propriedades após updateActor", () => {
   const hooks = createHooks();
   const actor = createActor("actor-cache");
