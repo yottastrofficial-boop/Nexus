@@ -2,7 +2,7 @@
 
 # NEXUS RPG
 
-**Última versão estável publicada:** 1.0.0.256. A build 1.0.0.257 está em validação para publicação.
+**Versão 1.0.0.256 — última versão estável publicada.** A build 1.0.0.257 está em validação para publicação.
 
 
 **Versão 1.0.0.255 — correção estrutural da Biblioteca e padronização dos menus.** Restaura o layout horizontal da Biblioteca em desktop, mantém o Inspector ao lado dos recursos, corrige áreas de interação dos menus e reforça os grupos horizontais dos editores.
