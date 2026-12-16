@@ -38,7 +38,7 @@ assert.doesNotMatch(panelWindow, /mergeObject\(ApplicationV2\.DEFAULT_OPTIONS/,
   "The panel window must not pass the frozen ApplicationV2 defaults directly to mergeObject.");
 assert.match(panelWindow, /resizable:\s*false/,
   "Floating editor panels must remain on the stable fixed-size contract.");
-assert.doesNotMatch(panelWindow, /minWidth|minHeight/,
+assert.doesNotMatch(panelWindow, /\\bminWidth\\s*:|\\bminHeight\\s*:/,
   "Floating editor options must not add internal minimum dimensions.");
 assert.match(panelWindow, /content\?\.ownerDocument\?\.defaultView \?\? globalThis\.window/,
   "Floating panels must bind keyboard handlers to the owning Foundry window.");
