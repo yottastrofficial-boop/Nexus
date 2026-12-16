@@ -913,7 +913,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel textarea {
   min-height: 76px !important;
   resize: vertical !important;
 }
-html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(button, .nexus-button) {
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(button, .nexus-button):not([aria-label]):not(:has(> i:only-child)) {
   box-sizing: border-box !important;
   min-height: 32px !important;
   padding: 6px 9px !important;
