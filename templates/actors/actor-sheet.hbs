@@ -12,19 +12,14 @@
           <button type="button" data-appearance-panel="behavior" title="Comportamento" aria-label="Comportamento"><i class="fa-solid fa-bolt" aria-hidden="true"></i></button>
         </nav>
         <div class="nexus-appearance-drawer">
-          <section class="nexus-tool-panel nexus-settings-panel nexus-menu-panel" data-tool-panel="settings" data-menu-size="medium" hidden>
-            <nav class="nexus-settings-rail" aria-label="Categorias de configurações">
-              <button type="button" class="active" data-settings-section="organization" aria-label="Organização"><i class="fa-solid fa-grip" aria-hidden="true"></i></button>
-            </nav>
-            <div class="nexus-settings-drawer">
-              <section class="nexus-settings-section active" data-settings-panel="organization">
-                <h3>Organização</h3>
-                <label class="nexus-check"><input type="checkbox" data-layout-setting="gridEnabled" {{#if nexus.layout.gridEnabled}}checked{{/if}}> Exibir grade</label>
-                <label class="nexus-check"><input type="checkbox" data-layout-setting="snapEnabled" {{#if nexus.layout.snapEnabled}}checked{{/if}}> Encaixar na grade</label>
-                <label>Tamanho da grade<input type="number" min="5" max="100" step="5" value="{{nexus.layout.gridSize}}" data-layout-setting="gridSize"></label>
-                <label class="nexus-check"><input type="checkbox" data-layout-setting="guidesEnabled" {{#if nexus.layout.guidesEnabled}}checked{{/if}}> Alinhamento inteligente</label>
-              </section>
-            </div>
+          <section class="nexus-tool-panel nexus-settings-panel nexus-menu-panel" data-tool-panel="settings" data-menu-size="medium" aria-labelledby="nexus-settings-heading" hidden>
+            <section class="nexus-settings-section" data-settings-panel="organization">
+              <h3 id="nexus-settings-heading">Organização</h3>
+              <label class="nexus-check"><input type="checkbox" data-layout-setting="gridEnabled" {{#if nexus.layout.gridEnabled}}checked{{/if}}> Exibir grade</label>
+              <label class="nexus-check"><input type="checkbox" data-layout-setting="snapEnabled" {{#if nexus.layout.snapEnabled}}checked{{/if}}> Encaixar na grade</label>
+              <label class="nexus-settings-number">Tamanho da grade<input type="number" min="5" max="100" step="5" value="{{nexus.layout.gridSize}}" data-layout-setting="gridSize"></label>
+              <label class="nexus-check"><input type="checkbox" data-layout-setting="guidesEnabled" {{#if nexus.layout.guidesEnabled}}checked{{/if}}> Alinhamento inteligente</label>
+            </section>
           </section>
           <section class="nexus-tool-panel nexus-menu-panel" data-tool-panel="style" data-menu-size="medium" hidden>
             <h3>Aparência global</h3>
