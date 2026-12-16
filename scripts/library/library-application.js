@@ -892,16 +892,27 @@ export function createLibraryApplicationClass({
         nativeHeader.prepend(tabStrip);
       }
       appRoot.classList.add("nexus-library-native-window");
-      this._libraryPanelSizes ??= { navigation: 200, inspector: 200 };
+      const clampPanelWidth = (value, fallback, min, max) => {
+        const numeric = Number(value);
+        return Math.max(min, Math.min(max, Number.isFinite(numeric) && numeric > 0 ? Math.round(numeric) : fallback));
+      };
+      this._libraryPanelSizes = {
+        navigation: clampPanelWidth(this._libraryPanelSizes?.navigation, 200, 180, 360),
+        inspector: clampPanelWidth(this._libraryPanelSizes?.inspector, 200, 200, 460)
+      };
       const applyLibraryPanelSizes = () => {
-        appRoot.style.setProperty("--nexus-library-navigation-width", this._libraryPanelSizes.navigation + "px");
-        appRoot.style.setProperty("--nexus-library-inspector-width", this._libraryPanelSizes.inspector + "px");
+        const navigationWidth = this._libraryPanelSizes.navigation + "px";
+        const inspectorWidth = this._libraryPanelSizes.inspector + "px";
+        appRoot.style.setProperty("--nexus-library-navigation-width", navigationWidth);
+        // Keep the historical sidebar token in sync with the current JS token.
+        appRoot.style.setProperty("--nexus-library-sidebar-width", navigationWidth);
+        appRoot.style.setProperty("--nexus-library-inspector-width", inspectorWidth);
       };
       applyLibraryPanelSizes();
       root.querySelectorAll("[data-library-resize]").forEach(handle => {
         const type = handle.dataset.libraryResize;
         const isNavigation = type === "sidebar";
-        const min = isNavigation ? 150 : 210;
+        const min = isNavigation ? 180 : 200;
         const max = isNavigation ? 360 : 460;
         handle.setAttribute("aria-valuemin", String(min));
         handle.setAttribute("aria-valuemax", String(max));
