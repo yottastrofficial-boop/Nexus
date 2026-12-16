@@ -152,13 +152,8 @@ test("a Biblioteca clona profundamente os padrões congelados de ApplicationV2",
     merge(target, source);
     return target;
   };
-  const clone = value => {
-    if (Array.isArray(value)) return value.map(clone);
-    if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, clone(item)]));
-    return value;
-  };
   const previousFoundry = globalThis.foundry;
-  globalThis.foundry = { utils: { deepClone: clone, mergeObject } };
+  globalThis.foundry = { utils: { deepClone: value => deepFreeze(value), mergeObject } };
   try {
     const LibraryApplication = createLibraryApplicationClass({
       ApplicationV2: FrozenApplicationV2,
