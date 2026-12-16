@@ -1,6 +1,8 @@
-## Correções pós-publicação 1.0.0.258 — bloqueadas para release até homologação
+## Versão em preparação 1.0.0.259 — correções da Biblioteca e apresentação do projeto
 
-A auditoria posterior à 1.0.0.258 confirmou que o override de layout da Biblioteca usava especificidade inferior à dos seletores legados e não controlava a cascata efetiva. A correção reestabelece as colunas iniciais de navegação e Inspector em aproximadamente 200px, com área central flexível e tokens de redimensionamento herdados da janela. Também padroniza a apresentação e a posição dos menus e clona as opções mescladas de ApplicationV2 antes da normalização interna. A suíte automatizada e a construção do pacote são gates necessários, mas **não autorizam publicação estável sem homologação visual e funcional manual no Foundry VTT 14.360**. Até essa validação, manifest.json permanece apontando para a última release publicada 1.0.0.258.
+A branch `main` contém as correções integradas pela PR #307: cascata final do layout da Biblioteca, estrutura correta do rodapé de operações, menus padronizados e ajustes de posicionamento e interação. A versão candidata em `system.json` é 1.0.0.259 e seu endereço de pacote aponta para `v1.0.0.259/nexus.zip`.
+
+Os workflows automatizados da PR #307 foram aprovados. Isso não equivale à homologação visual e funcional no Foundry VTT 14.360. Até que essa homologação seja concluída e o pacote 1.0.0.259 seja publicado e confirmado, `manifest.json` permanece na última release estável publicada, 1.0.0.258, e deve descrever somente os arquivos presentes nesse pacote. Não declarar a 1.0.0.259 como release estável nem como checkpoint funcional confirmado antes desses gates.
 
 ## Versão 1.0.0.258 — restauração das colunas da Biblioteca e correção dos painéis
 
