@@ -11,25 +11,25 @@ const layoutContractStart = libraryCss.lastIndexOf("NEXUS 1.0.0.256 — restored
 assert.ok(layoutContractStart >= 0, "The restored Explorer V2 layout contract must exist.");
 const finalLibraryLayout = libraryCss.slice(layoutContractStart);
 
-assert.match(finalLibraryLayout, /\\.nexus-library-panel\\s*\\{[\\s\\S]*?display:\\s*grid\\s*!important[\\s\\S]*?grid-template-columns:\\s*minmax\\(0, 1fr\\)\\s*!important[\\s\\S]*?grid-template-rows:\\s*auto auto auto auto minmax\\(0, 1fr\\)/,
+assert.match(finalLibraryLayout, /\.nexus-library-panel\s*\{[\s\S]*?display:\s*grid\s*!important[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\)\s*!important[\s\S]*?grid-template-rows:\s*auto auto auto auto minmax\(0, 1fr\)/,
   "The outer Library shell must own five vertical tracks for tabs, navigation, commands, filters and workspace.");
-assert.match(finalLibraryLayout, /\\.nexus-library-tabs\\s*\\{[\\s\\S]*?grid-row:\\s*1\\s*!important/);
-assert.match(finalLibraryLayout, /\\.nexus-library-navigation-bar\\s*\\{[\\s\\S]*?grid-row:\\s*2\\s*!important/);
-assert.match(finalLibraryLayout, /\\.nexus-library-commandbar\\s*\\{[\\s\\S]*?grid-row:\\s*3\\s*!important/);
-assert.match(finalLibraryLayout, /\\.nexus-library-body\\s*\\{[\\s\\S]*?grid-row:\\s*5\\s*!important[\\s\\S]*?grid-template-columns:\\s*minmax\\(176px,[\\s\\S]*?minmax\\(0, 1fr\\)/,
+assert.match(finalLibraryLayout, /\.nexus-library-tabs\s*\{[\s\S]*?grid-row:\s*1\s*!important/);
+assert.match(finalLibraryLayout, /\.nexus-library-navigation-bar\s*\{[\s\S]*?grid-row:\s*2\s*!important/);
+assert.match(finalLibraryLayout, /\.nexus-library-commandbar\s*\{[\s\S]*?grid-row:\s*3\s*!important/);
+assert.match(finalLibraryLayout, /\.nexus-library-body\s*\{[\s\S]*?grid-row:\s*5\s*!important[\s\S]*?grid-template-columns:\s*minmax\(176px,[\s\S]*?minmax\(0, 1fr\)/,
   "The Library body must place navigation and resource workspace in adjacent columns.");
-assert.match(finalLibraryLayout, /\\.nexus-library-workspace\\s*\\{[\\s\\S]*?grid-template-columns:\\s*minmax\\(0, 1fr\\) 6px minmax\\(200px/,
+assert.match(finalLibraryLayout, /\.nexus-library-workspace\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\) 6px minmax\(200px/,
   "The resource list, resize handle and Inspector must occupy three adjacent desktop columns.");
-assert.match(finalLibraryLayout, /\\.nexus-library-details\\s*\\{[\\s\\S]*?grid-column:\\s*3\\s*!important[\\s\\S]*?grid-row:\\s*1\\s*!important/,
+assert.match(finalLibraryLayout, /\.nexus-library-details\s*\{[\s\S]*?grid-column:\s*3\s*!important[\s\S]*?grid-row:\s*1\s*!important/,
   "The Inspector must stay in the third desktop column.");
-assert.match(finalLibraryLayout, /@media \\(max-width: 760px\\)[\\s\\S]*?grid-template-columns:\\s*minmax\\(0, 1fr\\)[\\s\\S]*?grid-row:\\s*3\\s*!important/,
+assert.match(finalLibraryLayout, /@media \(max-width: 760px\)[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\)[\s\S]*?grid-row:\s*3\s*!important/,
   "Only narrow viewports may stack the Inspector into a lower pane.");
 
-assert.match(finalLibraryLayout, /\\.nexus-library-new-menu:not\\(\\[hidden\\]\\)[\\s\\S]*?display:\\s*grid\\s*!important[\\s\\S]*?pointer-events:\\s*auto\\s*!important/,
+assert.match(finalLibraryLayout, /\.nexus-library-new-menu:not\(\[hidden\]\)[\s\S]*?display:\s*grid\s*!important[\s\S]*?pointer-events:\s*auto\s*!important/,
   "The create menu must be visible and interactive when opened.");
-assert.match(finalLibraryLayout, /\\.nexus-library-actions-menu\\[open\\][\\s\\S]*?z-index:\\s*1000\\s*!important/,
+assert.match(finalLibraryLayout, /\.nexus-library-actions-menu\[open\][\s\S]*?z-index:\s*1000\s*!important/,
   "The overflow menu must be layered above the Explorer.");
-assert.match(finalLibraryLayout, /\\.nexus-library-actions-popover button\\s*\\{[\\s\\S]*?pointer-events:\\s*auto\\s*!important/,
+assert.match(finalLibraryLayout, /\.nexus-library-actions-popover button\s*\{[\s\S]*?pointer-events:\s*auto\s*!important/,
   "Overflow actions must remain clickable.");
 
 assert.match(libraryTemplate, /data-library-create-new-toggle/);
