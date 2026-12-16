@@ -22,8 +22,8 @@ export function serializeActorPropertyWrite(actor, operation) {
   const previous = actorPropertyWriteQueues.get(actor) ?? Promise.resolve();
   const next = previous.catch(() => {}).then(operation);
   const tracked = next.catch(error => {
-    console.error("NEXUS | Falha ao salvar uma propriedade do Actor.", error);
     if (!error?.suppressQueueNotification) {
+      console.error("NEXUS | Falha ao salvar uma propriedade do Actor.", error);
       globalThis.ui?.notifications?.error?.("Não foi possível concluir o salvamento da propriedade. Confira o valor antes de continuar.");
     }
     throw error;
