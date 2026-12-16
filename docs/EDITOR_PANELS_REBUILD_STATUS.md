@@ -23,7 +23,7 @@ A navegação lateral de categoria foi removida porque existia apenas uma catego
 
 Contrato: `tests/editor-settings-panel-contract.test.mjs`.
 
-## Critérios de aceitação (1–14): continuam pendentes, exceto 13 (testes automáticos aprovados). Nenhum painel foi validado visualmente.
+## Critérios de aceitação (1–14): continuam pendentes, exceto 13 (testes automáticos anteriores aprovados). O novo contrato de Configurações foi adicionado, mas ainda não foi executado; nenhum painel foi validado visualmente.
 
 ## Versão
 Nenhuma alteração de versão/manifesto. Recomendação: **1.0.0.260** somente após a reconstrução dos sete painéis e a validação visual no Foundry; `manifest.json` e `system.json` devem ser atualizados juntos, com release criada pelo fluxo oficial e autorização expressa.
