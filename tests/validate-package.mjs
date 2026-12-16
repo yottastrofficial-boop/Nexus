@@ -1841,7 +1841,7 @@ assert.doesNotMatch(sheet, /MB é calculado automaticamente pelo nível/);
 assert.doesNotMatch(sheetCode, /data-property-value-hint/);
 assert.match(sheet, /propertyFormulaMode \? \(storedExpression \?\? effectivePath\.formula \?\?/);
 assert.match(propertyWriteService, /from "\.\/actor-property-writes\.js"/, "O escritor deve usar a fila central de gravação serializada");
-assert.match(sheetListeners, /await serializeActorPropertyWrite\(sheet\.actor, async \(\) => \{/, "Edições manuais e fórmulas devem compartilhar a mesma fila de persistência");
+assert.match(sheetListeners, /persist: async \(\{ id, path, value \}\) => serializeActorPropertyWrite\(sheet\.actor, async \(\) => \{/, "Edições de recursos devem compartilhar a mesma fila de persistência");
 assert.match(sheet, /async _updateSystemValue\(input\) \{[\s\S]*?actorPropertyWriteService\.write\(this\.actor, path, value, kind\)/, "Campos de dados e sliders devem usar o serviço comum de gravação");
 assert.match(sheet, /async _setSkillProficientLevel\(skillKey, rawLevel\) \{[\s\S]*?actorPropertyWriteService\.write\(/, "Alterações de proficiência devem usar o serviço comum de gravação");
 assert.match(sheet, /action\?\.type === "update"[\s\S]*?return serializeActorPropertyWrite\(this\.actor/, "Actions de interação também devem serializar alterações de propriedades");
