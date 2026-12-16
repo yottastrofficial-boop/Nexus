@@ -86,10 +86,11 @@ export function createNexusActorPropertyRuntime({
 
   const resolveAliasPath = (actor, path) => {
     const provider = getProvider(actor);
-    const aliases = [
-      ...provider.getNativePropertyDefinitions(actor),
-      ...provider.getAliasDefinitions(actor)
-    ];
+    const nativeAliases = provider.getNativePropertyDefinitions(actor)
+      // Auto-discovered external paths are ordinary source paths, not alias
+      // declarations; they must not mask an ambiguous legacy alias claim.
+      .filter(definition => !(definition.category === "external" && definition.key === definition.targetPath));
+    const aliases = [...nativeAliases, ...provider.getAliasDefinitions(actor)];
     const lookupPath = normalizePropertyPath(path);
     const match = resolveActorAliasPath(aliases, lookupPath, normalizePropertyPath);
     if (match.ambiguous) return { path: "", alias: null, suffix: "", ambiguous: true };
