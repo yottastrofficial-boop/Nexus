@@ -49,13 +49,11 @@ test("legacy alias paths use the same canonical normalization as runtime binding
 
 test("runtime binding refuses ambiguous alias matches instead of falling through to raw paths", () => {
   const source = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
-  const resolverStart = source.indexOf("const resolveAliasPath");
-  const resolverEnd = source.indexOf("const clamp =", resolverStart);
-  const resolver = source.slice(resolverStart, resolverEnd);
+  const runtime = readFileSync(new URL("../scripts/core/actor-property-runtime.js", import.meta.url), "utf8");
   const propertyResolver = readFileSync(new URL("../scripts/core/property-resolver.js", import.meta.url), "utf8");
 
-  assert.ok(resolver.includes("resolveActorAliasPath(aliases, lookupPath, normalizeNexusPropertyPath)"));
-  assert.ok(resolver.includes("if (match.ambiguous)"));
+  assert.ok(runtime.includes("resolveActorAliasPath(aliases, lookupPath, normalizePropertyPath)"));
+  assert.ok(runtime.includes("if (match.ambiguous)"));
   assert.ok(propertyResolver.includes("if (alias.ambiguous) return { value: \"\", path: \"\", ambiguous: true }"));
   assert.ok(source.includes("!aliasResolution.ambiguous"));
   assert.ok(source.includes("A propriedade possui referências antigas ambíguas"));
