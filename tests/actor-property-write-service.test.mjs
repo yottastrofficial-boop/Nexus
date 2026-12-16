@@ -160,7 +160,7 @@ test("rejeita alias ambíguo, propriedade somente de leitura e permissão negada
 
   const readonly = createHarness();
   await assert.rejects(
-    readonly.writer.write(readonly.actor, "identity.level", "5", "number"),
+    readonly.writer.write(readonly.actor, "attributes.for.name", "5", "string"),
     error => error instanceof ActorPropertyWriteError && error.code === "read-only"
   );
 
