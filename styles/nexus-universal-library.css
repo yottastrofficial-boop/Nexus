@@ -4972,8 +4972,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-actions-popov
    historical html.nexus-design-system selectors. Earlier unscoped overrides
    were ineffective because they lost the cascade to those legacy selectors. */
 html.nexus-design-system .nexus-library-application {
-  --nexus-library-navigation-width: 200px;
-  --nexus-library-inspector-width: 200px;
   --nexus-library-menu-gap: 4px;
   --nexus-library-menu-radius: 8px;
 }
