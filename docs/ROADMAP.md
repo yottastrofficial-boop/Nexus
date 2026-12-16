@@ -1,4 +1,4 @@
-## Correções pós-publicação 1.0.0.258 — em validação
+## Versão em preparação 1.0.0.259 — correções finais da Biblioteca
 
 - Diagnóstico confirmado: o override de layout adicionado à 1.0.0.258 usava seletores menos específicos que os seletores legados html.nexus-design-system, então não prevalecia na cascata real.
 - Corrige os seletores finais com a mesma especificidade do Design System e mantém a distribuição em três áreas: navegação inicial 200px, área de recursos flexível e Inspector inicial 200px.
