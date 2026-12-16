@@ -53,6 +53,14 @@ export class NexusPanelWindow extends NexusPanelWindowBase {
 
   static PARTS = { main: { template: "systems/nexus/templates/actors/panel-window.hbs" } };
 
+  // ApplicationV2's internal position normalization may add minWidth/minHeight
+  // to the merged options. Some Foundry V14 builds expose frozen nested defaults
+  // through the mixin merge, so always hand the constructor a fresh mutable tree.
+  _initializeApplicationOptions(options = {}) {
+    const initialized = super._initializeApplicationOptions(options);
+    return clonePanelWindowOptions(initialized);
+  }
+
   constructor({ sheet, key, panel, title, width, height, left, top }) {
     super({
       id: `nexus-${sheet.id}-${key}`,
