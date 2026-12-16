@@ -2749,17 +2749,6 @@ dialog:has(.nexus-layout-edit-form) input { color:var(--nexus-panel-text,#e7edf5
 }
 .nexus-panel-window .nexus-inspector-tab-panel { display:flex; flex-direction:column; gap:12px; min-width:0; overflow:visible; }
 .nexus-panel-window .nexus-inspector-tab-panel[hidden] { display:none !important; }
-.nexus-panel-window .nexus-inspector-section {
-  display:flex; flex-direction:column; gap:8px; min-width:0; overflow:visible;
-  margin:0; padding:0 0 11px; border:0; border-bottom:1px solid color-mix(in srgb,var(--nexus-panel-border,#3c5067) 72%,transparent);
-  border-radius:0; background:transparent; box-shadow:none;
-}
-.nexus-panel-window .nexus-inspector-section:last-child { border-bottom:0; }
-.nexus-panel-window .nexus-inspector-section > h4,
-.nexus-panel-window .nexus-inspector-section-heading h4 {
-  margin:0; color:var(--nexus-panel-text,#e7edf5); font:650 10px/1.3 system-ui,sans-serif;
-  letter-spacing:.045em; text-transform:uppercase;
-}
 .nexus-panel-window .nexus-inspector-section-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 2px; }
 .nexus-panel-window .nexus-inspector-section-heading button { min-height:25px; padding:3px 7px; font-size:var(--nexus-type-meta, 11px); }
 .nexus-panel-window .nexus-inspector-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 10px; min-width:0; }
@@ -2830,7 +2819,6 @@ dialog:has(.nexus-layout-edit-form) input { color:var(--nexus-panel-text,#e7edf5
   z-index:4;
 }
 .nexus-panel-window .nexus-component-inspector { padding:4px 5px 8px; }
-.nexus-panel-window .nexus-component-inspector .nexus-inspector-section { min-width:0; overflow:visible; }
 
 /* v1.29.5 — mídia incorporada em componentes de texto */
 .nexus .nexus-rich-image { display:block; max-width:100%; max-height:420px; height:auto; object-fit:contain; margin:8px 0; border-radius:6px; }
@@ -2899,13 +2887,7 @@ dialog:has(.nexus-layout-edit-form) input { color:var(--nexus-panel-text,#e7edf5
 }
 
 .nexus-component-inspector { display:flex; flex-direction:column; gap:10px; }
-.nexus-component-inspector .nexus-inspector-section {
-  margin:0 !important; padding:11px !important; border:1px solid var(--nexus-panel-border,#3c5067) !important;
-  border-radius:var(--nexus-radius-surface, 8px) !important; background:color-mix(in srgb, var(--nexus-panel-bg,#1b2735) 88%, white 12%) !important;
-}
-.nexus-component-inspector .nexus-inspector-section > h4 { margin:0 0 9px !important; }
 .nexus-component-inspector .nexus-inspector-field { margin:7px 0 0 !important; }
-.nexus-component-inspector .nexus-inspector-section > :first-child { margin-top:0 !important; }
 
 .nexus-inspector-readonly { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:32px; padding:6px 9px; border:1px solid var(--nexus-panel-border,#3c5067); border-radius:var(--nexus-radius-control, 5px); background:var(--nexus-panel-input,#172333); color:var(--nexus-panel-muted,#9aadc2); font-size:11px; }
 .nexus-inspector-readonly strong { color:var(--nexus-panel-text,#e7edf5); font-weight:650; }
@@ -2941,9 +2923,6 @@ dialog:has(.nexus-layout-edit-form) input { color:var(--nexus-panel-text,#e7edf5
 .nexus-canvas .nexus-group-surface:not([style*="--nexus-group-bg"]) {
   background: var(--nexus-card-color, #273443) !important;
 }
-.nexus-component-inspector .nexus-inspector-section {
-  background: var(--nexus-panel-surface, var(--nexus-window-content, #202e3e)) !important;
-}
 .nexus-layout-tabs,
 .nexus-floating-tabs .nexus-layout-tabs { overflow: visible !important; padding: 4px !important; }
 .nexus-layout-tab { box-sizing: border-box !important; margin: 2px !important; overflow: visible !important; }
@@ -2972,19 +2951,7 @@ dialog:has(.nexus-layout-edit-form) input { color:var(--nexus-panel-text,#e7edf5
 .nexus-layout-dialog .dialog-buttons .nexus-layout-delete-button { border: 1px solid #8d4148; color: #f0b8bc; background: #48242a; }
 .nexus-layout-dialog .dialog-buttons .nexus-layout-delete-button:hover,
 .nexus-layout-dialog .dialog-buttons .nexus-layout-delete-button:focus-visible { color: #fff; background: #71313a; outline: 2px solid #d35c64; outline-offset: 2px; }
-
-/* NEXUS 1.0.2 — refinamento de leitura do inspetor, sem ornamentação excessiva. */
-.nexus-panel-window .nexus-component-inspector .nexus-inspector-section {
-  padding: 12px !important;
-  gap: 10px !important;
-  border: 1px solid color-mix(in srgb, var(--nexus-panel-border, #3c5067) 78%, transparent) !important;
-  border-left: 2px solid color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 55%, var(--nexus-panel-border, #3c5067)) !important;
-  border-radius: var(--nexus-radius-surface, 7px) !important;
-  background: color-mix(in srgb, var(--nexus-panel-surface, #202e3e) 42%, transparent) !important;
-}
 .nexus-panel-window .nexus-component-inspector .nexus-inspector-section-heading { margin-bottom: 3px !important; }
-.nexus-panel-window .nexus-component-inspector .nexus-inspector-section-heading h4,
-.nexus-panel-window .nexus-component-inspector .nexus-inspector-section > h4 { font-size: var(--nexus-type-meta, 11px) !important; letter-spacing: .055em; }
 .nexus-panel-window .nexus-component-inspector .nexus-inspector-subsection {
   padding: 10px 0 0 !important;
   border-top-color: color-mix(in srgb, var(--nexus-panel-border, #3c5067) 72%, transparent) !important;
@@ -4102,10 +4069,6 @@ dialog:has(.nexus-layout-edit-form) input { color:var(--nexus-panel-text,#e7edf5
   min-width:0;
   padding:8px 10px 14px;
 }
-.nexus-panel-window .nexus-component-inspector .nexus-inspector-section {
-  padding:14px !important;
-  gap:12px !important;
-}
 .nexus-panel-window .nexus-component-inspector .nexus-inspector-grid {
   grid-template-columns:repeat(2,minmax(0,1fr));
   gap:12px 14px;
@@ -4120,10 +4083,6 @@ dialog:has(.nexus-layout-edit-form) input { color:var(--nexus-panel-text,#e7edf5
   font-size:12px;
 }
 .nexus-panel-window .nexus-component-inspector textarea { min-height:72px; }
-.nexus-panel-window .nexus-component-inspector .nexus-inspector-section > h4,
-.nexus-panel-window .nexus-component-inspector .nexus-inspector-section-heading h4 {
-  font-size:11px !important;
-}
 .nexus-panel-window .nexus-component-inspector .nexus-inspector-subsection {
   gap:10px;
 }
@@ -5301,18 +5260,6 @@ dialog:has(.nexus-layout-edit-form) input { color:var(--nexus-panel-text,#e7edf5
   background:var(--nexus-surface-raised,var(--nexus-panel-card,#273443));
   color:var(--nexus-text-primary,var(--nexus-panel-text,#e7edf5));
 }
-.nexus-inspector-section {
-  min-width:0;
-  padding:10px 0;
-  border-bottom:1px solid var(--nexus-border-subtle,var(--nexus-panel-border,#3c5067));
-}
-.nexus-inspector-section > h4 {
-  margin:0 0 9px;
-  color:var(--nexus-text-primary,var(--nexus-panel-text,#e7edf5));
-  font-size:11px;
-  font-weight:750;
-  letter-spacing:.035em;
-}
 .nexus-inspector-field {
   gap:5px;
   color:var(--nexus-text-secondary,var(--nexus-panel-muted,#9aadc2));
@@ -5377,16 +5324,6 @@ dialog:has(.nexus-layout-edit-form) input { color:var(--nexus-panel-text,#e7edf5
   background:transparent !important; color:var(--nexus-text-primary,var(--nexus-panel-text,#e7edf5)) !important; box-shadow:none !important;
 }
 .nexus-panel-window .nexus-inspector-tab-panel:not([hidden]) { display:flex !important; flex-direction:column; gap:0; min-width:0; padding-top:0; }
-.nexus-panel-window .nexus-inspector-section {
-  min-width:0; margin:0 !important; padding:13px 2px !important; border:0 !important;
-  border-bottom:1px solid var(--nexus-border-subtle,var(--nexus-panel-border,#3c5067)) !important;
-  border-radius:0 !important; background:transparent !important; box-shadow:none !important;
-}
-.nexus-panel-window .nexus-inspector-section > h4 {
-  display:block; min-height:0; margin:0 0 10px !important; padding:0 !important; border:0 !important;
-  color:var(--nexus-text-primary,var(--nexus-panel-text,#e7edf5)) !important; font-size:12px !important; font-weight:650 !important; letter-spacing:0;
-}
-.nexus-panel-window .nexus-inspector-section > h4::before { display:none !important; }
 .nexus-panel-window .nexus-inspector-subsection {
   display:grid; gap:8px; min-width:0; margin:12px 0 0 !important; padding:0 !important;
   border:0 !important; border-radius:0 !important; background:transparent !important; box-shadow:none !important;
@@ -5475,7 +5412,6 @@ dialog:has(.nexus-layout-edit-form) input { color:var(--nexus-panel-text,#e7edf5
 }
 @media(max-width:520px) {
   .nexus-panel-window .nexus-component-editor { padding-inline:5px !important; }
-  .nexus-panel-window .nexus-inspector-section { padding:11px 1px !important; }
   .nexus-panel-window .nexus-inspector-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media(prefers-reduced-motion:reduce) { .nexus-panel-window .nexus-inspector-tabs button { transition:none !important; } }
