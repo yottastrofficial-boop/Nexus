@@ -54,6 +54,7 @@
           </section>
           <section class="nexus-tool-panel nexus-component-editor nexus-menu-panel" data-tool-panel="component" data-menu-size="medium" hidden>
             <h3>Propriedades</h3>
+            <p class="nexus-inspector-context" data-inspector-context data-context-kind="empty" aria-live="polite">Selecione um componente ou grupo no Canvas para editar suas propriedades.</p>
             <section class="nexus-component-inspector" hidden>
               <nav class="nexus-inspector-tabs" data-inspector-tabs aria-label="Propriedades do componente">
                 <button type="button" class="active" data-inspector-tab="card">Dados</button>
@@ -211,6 +212,8 @@ remove legacy typography selects                  <label class="nexus-inspector-
             </nav>
             {{#if (eq nexus.aliasEditorMode "native")}}
               <section class="nexus-alias-existing">
+                <label class="nexus-alias-search"><span>Buscar dados do sistema</span><input type="search" data-alias-list-search="native" placeholder="Nome, identificador ou caminho…" autocomplete="off"></label>
+                <p class="nexus-alias-search-status" data-alias-list-status="native" aria-live="polite" hidden></p>
                 <label>Propriedade original<select data-native-property-select>
                   <option value="" {{#unless nexus.selectedNativeProperty}}selected{{/unless}}>Selecione uma propriedade…</option>
                   {{#each nexus.nativeProperties as |property|}}<option value="{{property.id}}" {{#if (eq nexus.selectedNativeProperty.id property.id)}}selected{{/if}}>{{property.defaultLabel}} · {{property.defaultKey}}</option>{{/each}}
@@ -266,6 +269,8 @@ remove legacy typography selects                  <label class="nexus-inspector-
                 <button type="button" class="nexus-primary-button" data-alias-create>Criar</button>
               </section>
               <section class="nexus-alias-existing">
+                <label class="nexus-alias-search"><span>Buscar campos próprios</span><input type="search" data-alias-list-search="custom" placeholder="Nome, identificador ou caminho…" autocomplete="off"></label>
+                <p class="nexus-alias-search-status" data-alias-list-status="custom" aria-live="polite" hidden></p>
                 <label>Campo para editar<select data-alias-select>
                   {{#each nexus.aliases as |alias|}}<option value="{{alias.id}}" {{#if (eq nexus.selectedAlias.id alias.id)}}selected{{/if}}>{{alias.label}} · {{alias.key}}</option>{{/each}}
                 </select></label>
@@ -337,6 +342,13 @@ remove legacy typography selects                  <label class="nexus-inspector-
                 <button type="button" data-action="layer-back" title="Enviar para trás" aria-label="Enviar para trás"><i class="fa-solid fa-angles-down" aria-hidden="true"></i><span>Para trás</span></button>
               </div>
             </div>
+            <label class="nexus-layer-search">
+              <span class="sr-only">Buscar na hierarquia</span>
+              <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+              <input type="search" data-layer-search placeholder="Filtrar camadas…" autocomplete="off">
+            </label>
+            <p class="nexus-layer-search-status" data-layer-search-status aria-live="polite" hidden></p>
+            <p class="nexus-layer-empty" data-layer-empty hidden>Nenhum componente ou grupo corresponde à busca.</p>
             <div class="nexus-layer-list" role="list" aria-label="Hierarquia de camadas">
               {{#each nexus.layers as |layer|}}
                 <div class="nexus-layer-folder {{#if layer.hidden}}is-hidden{{/if}} {{#if layer.locked}}is-locked{{/if}} {{#if layer.inheritedHidden}}is-inherited-hidden{{/if}} {{#if layer.inheritedLocked}}is-inherited-locked{{/if}}" role="listitem" data-layer-depth="{{layer.depth}}" style="--nexus-layer-depth:{{layer.depth}}">

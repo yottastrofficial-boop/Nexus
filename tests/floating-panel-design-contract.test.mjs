@@ -22,9 +22,11 @@ assert.match(sheet, /panelKeys\.filter\(key => key !== "library"\)/,
   "The Library must be excluded from the shared medium-menu dimensions.");
 assert.match(sheet, /\[400, 600\]/,
   "The standard editor menu size must remain 400 × 600.");
-assert.match(panelWindow, /position: \{ width: 400, height: 600 \}/);
-assert.match(panelWindow, /resizable:\s*false/,
-  "The standard editor windows must keep their shared dimensions.");
+assert.match(panelWindow, /position: \{ width: 400, height: 600, minWidth: 320, minHeight: 360 \}/);
+assert.match(panelWindow, /resizable:\s*true/,
+  "Editor windows must support user-controlled resizing.");
+assert.match(panelWindow, /minWidth:\s*320,\s*minHeight:\s*360/,
+  "Resizable editor windows must retain usable minimum dimensions.");
 assert.match(panelWindow, /content\?\.ownerDocument\?\.defaultView \?\? globalThis\.window/,
   "Floating panels must bind keyboard handlers to the owning Foundry window.");
 assert.match(panelWindow, /this\._escapeWindow\.removeEventListener/,
@@ -42,10 +44,18 @@ assert.equal((template.match(/data-menu-size="medium"/g) ?? []).length, menuKeys
   "Every non-Library editor menu must use the same declared size class.");
 
 assert.match(styles, /\.nexus-panel-window[\s\S]*?box-sizing:\s*border-box/);
+assert.match(styles, /@media \(max-width:\s*420px\)[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\)/,
+  "Dense editor grids must collapse to one column on narrow windows.");
 assert.match(styles, /\.nexus-menu-panel[\s\S]*?display:\s*flex/,
   "All medium menus must use the shared presentation foundation.");
 assert.match(styles, /\.nexus-native-panel-content[\s\S]*?overflow-x:\s*hidden/);
 assert.match(styles, /\.nexus-native-panel-content[\s\S]*?overflow-y:\s*auto/);
+assert.match(template, /data-layer-search/,
+  "The Organization panel must provide a dedicated hierarchy search control.");
+assert.match(styles, /\.nexus-layer-search[\s\S]*?border-radius:\s*7px/,
+  "The hierarchy search must use the shared compact panel control treatment.");
+assert.match(styles, /\.nexus-layer-folder\[hidden\][\s\S]*?display:\s*none\s*!important/,
+  "Filtered hierarchy rows must remain hidden even when layer row styles are active.");
 assert.match(styles, /\.nexus-menu-panel[\s\S]*?focus-visible/,
   "The shared menu presentation must retain keyboard focus visibility.");
 

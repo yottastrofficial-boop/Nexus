@@ -444,6 +444,9 @@ const collectInteractionPropertyPaths=actor=>{
  */
 export function findInteractionShortcutConflicts(components = [], sourceComponentId, sourceFlowId, sourceTriggerId, sourceTrigger) {
   if (!sourceTrigger || !["keyDown", "keyUp"].includes(sourceTrigger.event) || !String(sourceTrigger.key ?? "").trim()) return [];
+  const sourceComponent = (Array.isArray(components) ? components : []).find(item => String(item?.id) === String(sourceComponentId));
+  const sourceFlow = getComponentInteractions(sourceComponent).find(flow => flow.id === sourceFlowId);
+  if (sourceFlow && (!sourceFlow.enabled || !sourceFlow.actions.some(action => action.enabled))) return [];
   const key = String(sourceTrigger.key).toLocaleLowerCase();
   const modifiers = normalizeModifiers(sourceTrigger.modifiers).join("+");
   const candidates = Array.isArray(components) ? components : [];
@@ -452,6 +455,7 @@ export function findInteractionShortcutConflicts(components = [], sourceComponen
   for (const candidate of candidates) {
     if (!candidate?.id) continue;
     for (const flow of getComponentInteractions(candidate)) {
+      if (!flow.enabled || !flow.actions.some(action => action.enabled)) continue;
       for (const trigger of flow.triggers) {
         if (String(candidate.id) === String(sourceComponentId) &&
             flow.id === sourceFlowId && trigger.id === sourceTriggerId) continue;
@@ -468,6 +472,104 @@ export function findInteractionShortcutConflicts(components = [], sourceComponen
   }
   return conflicts;
 }
+/**
+ * Collects shortcut collisions for every keyboard trigger in one behavior.
+ * Each entry represents one local trigger and its conflicting destinations.
+ */
+export function getInteractionFlowShortcutConflicts(components = [], componentId, flow) {
+  if (!flow?.enabled || !Array.isArray(flow.actions) || !flow.actions.some(action => action.enabled)) return [];
+  const triggers = Array.isArray(flow.triggers) ? flow.triggers : [];
+  return triggers.flatMap(trigger => {
+    const conflicts = findInteractionShortcutConflicts(components, componentId, flow.id, trigger.id, trigger);
+    return conflicts.length ? [{ triggerId: trigger.id, event: trigger.event, key: trigger.key, modifiers: normalizeModifiers(trigger.modifiers), conflicts }] : [];
+  });
+}
+/**
+ * Returns compact, non-executing counts for the behavior card overview.
+ */
+export function getInteractionFlowSummary(flow) {
+  const triggers = Array.isArray(flow?.triggers) ? flow.triggers : [];
+  const conditions = Array.isArray(flow?.conditions) ? flow.conditions : [];
+  const actions = Array.isArray(flow?.actions) ? flow.actions : [];
+  const configuredConditions = conditions.filter(condition =>
+    String(condition?.expression ?? "").trim() ||
+    String(condition?.path ?? "").trim() ||
+    String(condition?.value ?? "").trim()
+  );
+  return {
+    triggerCount: triggers.length,
+    conditionCount: configuredConditions.length,
+    actionCount: actions.length
+  };
+}
+/**
+ * Reports objectively incomplete flow configuration without executing expressions.
+ */
+export function getInteractionFlowIssues(flow) {
+  const issues = [];
+  const triggers = Array.isArray(flow?.triggers) ? flow.triggers : [];
+  const conditions = Array.isArray(flow?.conditions) ? flow.conditions : [];
+  const actionsList = Array.isArray(flow?.actions) ? flow.actions : [];
+  if (!triggers.length) issues.push("Adicione ao menos um gatilho para iniciar o comportamento.");
+  for (const trigger of triggers) {
+    if (["keyDown", "keyUp"].includes(trigger?.event) && !String(trigger?.key ?? "").trim()) {
+      issues.push("Defina a tecla do gatilho de teclado."); break;
+    }
+  }
+  if (!actionsList.length) issues.push("Adicione ao menos uma ação para o comportamento executar.");
+  for (const [index, condition] of conditions.entries()) {
+    const expression = String(condition?.expression ?? "").trim();
+    const rawPath = String(condition?.path ?? "").trim();
+    const path = safePath(rawPath);
+    const value = String(condition?.value ?? "").trim();
+    if (!expression && (rawPath || value)) {
+      const operator = INTERACTION_OPERATORS.includes(condition?.operator) ? condition.operator : "equals";
+      if (!path) issues.push("Regra " + (index + 1) + ": informe uma propriedade válida.");
+      else if (!["isEmpty", "isNotEmpty"].includes(operator) && !value)
+        issues.push("Regra " + (index + 1) + ": informe o valor esperado ou remova a regra.");
+    }
+  }
+  for (const [index, action] of actionsList.entries()) {
+    if (action?.enabled === false) continue;
+    const config = action?.config && typeof action.config === "object" ? action.config : {};
+    const prefix = "Ação " + (index + 1) + ": ";
+    if (action?.type === "roll") {
+      if (config.mode === "skill" && !String(config.skillKey ?? "").trim()) issues.push(prefix + "selecione uma perícia.");
+      else if (config.mode !== "skill" && !String(config.formula ?? "").trim()) issues.push(prefix + "informe a fórmula da rolagem.");
+    } else if (action?.type === "calculate") {
+      if (!String(config.formula ?? "").trim()) issues.push(prefix + "informe a fórmula do cálculo.");
+    } else if (action?.type === "update") {
+      if (!safePath(config.path)) issues.push(prefix + "selecione uma propriedade de destino válida.");
+      if (!["set", "add", "subtract"].includes(config.operation)) issues.push(prefix + "selecione uma operação válida.");
+      if (config.value === undefined || config.value === null || String(config.value).trim() === "") issues.push(prefix + "informe o valor da atualização.");
+    } else if (["toggle", "interact"].includes(action?.type)) {
+      if (!String(config.targetId ?? "").trim()) issues.push(prefix + "selecione o componente de destino.");
+    } else if (action?.type === "open") {
+      if (!String(config.targetId ?? "").trim() && !String(config.uuid ?? "").trim()) issues.push(prefix + "selecione um componente ou informe um UUID de documento.");
+    } else if (action?.type === "execute") {
+      if (!["refresh-sheet", "notify"].includes(config.operation)) issues.push(prefix + "selecione uma operação válida.");
+      else if (config.operation === "notify" && !String(config.message ?? "").trim()) issues.push(prefix + "escreva a mensagem da notificação.");
+    }
+  }
+  return [...new Set(issues)];
+}
+/**
+ * Consolidates existing static diagnostics into one behavior-card integrity state.
+ * Disabled flows retain their diagnostics, but their visible state remains disabled.
+ */
+export function getInteractionFlowIntegrity(components = [], componentId, flow) {
+  const issues = getInteractionFlowIssues(flow);
+  const shortcutConflicts = getInteractionFlowShortcutConflicts(components, componentId, flow);
+  const enabled = Boolean(flow?.enabled);
+  return {
+    state: !enabled ? "Desativado" : (issues.length || shortcutConflicts.length ? "Revisar" : "Regular"),
+    enabled,
+    issues,
+    shortcutConflicts,
+    issueCount: issues.length,
+    shortcutConflictCount: shortcutConflicts.length
+  };
+}
 export function renderInteractionEditor(container,component,components=[],library=[],actor=null){
  if(!container)return;
  container.classList.add("nexus-interaction-editor");
@@ -477,6 +579,7 @@ export function renderInteractionEditor(container,component,components=[],librar
  const previousExpanded=new Set(sameComponent?String(container.dataset.expandedInteractionIds??"").split(",").filter(Boolean):[]);
  const previousActive=sameComponent?(container.dataset.activeInteractionId??""):"";
  const activeId=flows.some(flow=>flow.id===previousActive)?previousActive:(flows[0]?.id??"");
+ const shortcutConflictsByFlow=new Map(flows.map(flow=>[flow.id,getInteractionFlowShortcutConflicts(components,componentId,flow)]));
  if((!sameComponent || container.dataset.hasExpandedInteractionState!=="true") && activeId)previousExpanded.add(activeId);
  container.dataset.componentId=componentId;
  container.dataset.hasExpandedInteractionState="true";
@@ -511,6 +614,42 @@ export function renderInteractionEditor(container,component,components=[],librar
  flowbar.append(flowCount,flowTools);
  container.append(flowbar);
 
+ if(flows.length){
+   const search=el("input","nexus-interaction-search");
+   search.type="search";
+   search.placeholder="Buscar comportamentos…";
+   search.setAttribute("aria-label","Buscar comportamentos por nome, gatilho ou ação");
+   search.value=String(container.dataset.interactionSearchQuery??"");
+   const searchStatus=el("p","nexus-interaction-search-status");
+   searchStatus.setAttribute("aria-live","polite");
+   const applySearch=()=>{
+     const query=search.value.trim().toLocaleLowerCase("pt-BR");
+     container.dataset.interactionSearchQuery=search.value;
+     let matches=0;
+     for(const card of panels.querySelectorAll("[data-interaction-flow-panel]")){
+       const flow=flows.find(item=>item.id===card.dataset.interactionFlowPanel);
+       const shortcutConflicts=shortcutConflictsByFlow.get(flow?.id)??[];
+       const conflictTerms=shortcutConflicts.flatMap(entry=>entry.conflicts.flatMap(item=>[item.componentLabel,item.flowName]));
+       const searchable=[flow?.name,...(flow?.triggers??[]).map(item=>eventLabels.get(item.event)??item.event),
+         ...(flow?.actions??[]).flatMap(item=>[item.name,actionLabels.get(item.type)??item.type]),
+         shortcutConflicts.length?"atalho conflito conflitos":"",...conflictTerms]
+         .filter(Boolean).join(" ").toLocaleLowerCase("pt-BR");
+       const match=!query||searchable.includes(query);
+       card.hidden=!match;
+       if(match)matches++;
+     }
+     searchStatus.hidden=!query;
+     searchStatus.textContent=query?matches+" de "+flows.length+" comportamentos encontrados":"";
+   };
+   search.addEventListener("input",applySearch);
+   search.addEventListener("search",applySearch);
+   search.addEventListener("keydown",event=>{
+     if(event.key==="Escape"&&search.value){search.value="";applySearch();search.blur();}
+   });
+   const searchWrap=el("div","nexus-interaction-search-wrap");
+   searchWrap.append(search,searchStatus);
+   container.append(searchWrap);
+ }
  if(!flows.length){
    const empty=el("div","nexus-interaction-empty-state");
    empty.append(el("strong","","Nenhum comportamento configurado"));
@@ -538,13 +677,40 @@ export function renderInteractionEditor(container,component,components=[],librar
    const summaryMain=el("span","nexus-interaction-flow-summary-main");
    const summaryName=el("strong","nexus-interaction-flow-name",flow.name||"Novo comportamento");
    const summaryMeta=el("small","nexus-interaction-flow-meta");
-   const triggerSummary=flow.triggers.map(trigger=>eventLabels.get(trigger.event)??trigger.event).filter(Boolean).join(" · ");
-   summaryMeta.textContent=[triggerSummary,flow.actions.length ? (flow.actions.length+" ação(ões)") : "Sem ações"].filter(Boolean).join("  /  ");
+   const flowSummary=getInteractionFlowSummary(flow);
+   summaryMeta.textContent=[
+     flowSummary.triggerCount+" "+(flowSummary.triggerCount===1?"gatilho":"gatilhos"),
+     flowSummary.conditionCount+" "+(flowSummary.conditionCount===1?"condição":"condições"),
+     flowSummary.actionCount+" "+(flowSummary.actionCount===1?"ação":"ações")
+   ].join(" · ");
+   summaryMeta.setAttribute("aria-label",summaryMeta.textContent);
    summaryMain.append(summaryName,summaryMeta);
-   const summaryState=el("span","nexus-interaction-flow-state",flow.enabled?"Ativo":"Desativado");
-   summaryState.classList.toggle("is-disabled",!flow.enabled);
+   const integrity=getInteractionFlowIntegrity(components,componentId,flow);
+   const flowIssues=integrity.issues;
+   const shortcutConflicts=integrity.shortcutConflicts;
+   const summaryState=el("span","nexus-interaction-flow-state",integrity.state);
+   summaryState.classList.toggle("is-disabled",!integrity.enabled);
+   summaryState.classList.toggle("has-issues",integrity.enabled && integrity.state==="Revisar");
+   summaryState.classList.toggle("is-regular",integrity.state==="Regular");
+   const integrityDetails=[];
+   if(integrity.issueCount)integrityDetails.push(integrity.issueCount+" pendência(s) de configuração");
+   if(integrity.shortcutConflictCount)integrityDetails.push(integrity.shortcutConflictCount+" conflito(s) de atalho");
+   const integrityLabel=integrity.enabled
+     ? integrity.state+(integrityDetails.length?": "+integrityDetails.join("; "):" — sem pendências")
+     : "Desativado"+(integrityDetails.length?": "+integrityDetails.join("; "):"");
+   summaryState.title=integrityLabel;
+   summaryState.setAttribute("aria-label",integrityLabel);
    summary.append(summaryMain,summaryState);
    panel.append(summary);
+   if(flowIssues.length){
+     const issueBox=el("div","nexus-interaction-flow-issues");
+     issueBox.setAttribute("role","status");
+     const issueList=el("ul");
+     issueList.append(el("li","","Configuração incompleta"));
+     for(const message of flowIssues)issueList.append(el("li","",message));
+     issueBox.append(issueList);
+     panel.append(issueBox);
+   }
 
    const flowContent=el("div","nexus-interaction-flow-content");
    const flowHead=el("div","nexus-interaction-flow-heading");
@@ -593,7 +759,7 @@ export function renderInteractionEditor(container,component,components=[],librar
      tools.append(clearKey,iconBtn("Remover","fa-trash","remove-trigger",flow.id,{triggerIndex:index}));
      row.append(eventField,durationField,keyField,tools);
      const conflicts=findInteractionShortcutConflicts(components,component.id,flow.id,trigger.id,trigger);
-     if(conflicts.length)row.append(el("small","nexus-interaction-shortcut-conflict","Atalho em conflito: "+conflicts.map(item=>item.componentLabel).join(", ")));
+     if(conflicts.length)row.append(el("small","nexus-interaction-shortcut-conflict","Atalho em conflito com: "+conflicts.map(item=>item.componentLabel+" — "+item.flowName).join(", ")));
      triggerGroup.append(row);
    }
    flowContent.append(triggerGroup);
@@ -652,10 +818,14 @@ export function renderInteractionEditor(container,component,components=[],librar
    actionHead.append(el("h6","","Executar"));
    actionHead.append(btn("+ Adicionar","add-action",flow.id));
    actionGroup.append(actionHead);
+   actionGroup.append(el("p","nexus-interaction-sequence-hint","As ações são executadas de cima para baixo. Use as setas para alterar a ordem."));
+   const sequence=el("ol","nexus-interaction-action-sequence");
+   sequence.setAttribute("aria-label","Sequência de ações");
    for(const [index,action] of flow.actions.entries()){
+     const item=el("li","nexus-interaction-action-step");
      const card=el("article","nexus-interaction-action");
      const head=el("div","nexus-interaction-action-head");
-     const order=el("span","nexus-interaction-action-order",String(index+1).padStart(2,"0"));
+     const order=el("span","nexus-interaction-action-order","Etapa "+String(index+1).padStart(2,"0"));
      const actionTitle=control("input",action.name||(actionLabels.get(action.type)??"Ação"),[],"Nome da ação");
      actionTitle.className="nexus-interaction-action-title";
      bind(actionTitle,"action",flow.id,"name",{actionIndex:index});
@@ -672,13 +842,15 @@ export function renderInteractionEditor(container,component,components=[],librar
      active.dataset.interactionScope="action";active.dataset.interactionField="enabled";active.dataset.interactionId=flow.id;
      active.dataset.actionIndex=String(index);active.dataset.componentId=String(component.id??"");
      const activeLabel=el("label","nexus-interaction-action-active");activeLabel.append(active,el("span","","Ativa"));card.append(activeLabel);
-     const config=el("div","nexus-interaction-action-config");
+     const config=el("fieldset","nexus-interaction-action-config");
+     config.append(el("legend","","Parâmetros da ação"));
      buildActionConfig(config,{...flow,componentId:component.id},action,index,components);
      for(const input of config.querySelectorAll("[data-interaction-field]")){
        if(["config.path","config.targetPath"].includes(input.dataset.interactionField))input.setAttribute("list",propertyListId);
      }
-     card.append(config);actionGroup.append(card);
+     card.append(config);item.append(card);sequence.append(item);
    }
+   actionGroup.append(sequence);
    flowContent.append(actionGroup);
 
    const advanced=el("details","nexus-interaction-execution");
@@ -691,6 +863,8 @@ export function renderInteractionEditor(container,component,components=[],librar
    panels.append(panel);
  }
  container.append(panels);
+ const activeSearch=container.querySelector(".nexus-interaction-search");
+ if(activeSearch?.value)activeSearch.dispatchEvent(new Event("input"));
  for(const area of container.querySelectorAll("[data-interaction-autogrow]")){
    const lineHeight=Number.parseFloat(getComputedStyle(area).lineHeight)||18,maxHeight=lineHeight*5+14;
    area.style.height="auto";area.style.height=Math.min(area.scrollHeight,maxHeight)+"px";

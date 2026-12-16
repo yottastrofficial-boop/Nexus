@@ -7,6 +7,7 @@ import { DEFAULT_LAYOUT, THEME_TOKENS, THEME_PALETTES, applyScopedTheme, shouldU
 import { DESIGN_THEME_CHOICES } from "../core/design-constants.js";
 import { NexusPanelWindow } from "./panel-window.js";
 import { normalizeSheetSelection, resolveSheetFocusTarget } from "./sheet-focus-controller.js";
+import { resolveInspectorContext } from "./inspector-context.js";
 import { createSheetInteractionState } from "./sheet-interaction-state.js";
 import { installCanvasFit } from "./canvas-fit.js";
 import { buildPropertyPickerCatalog } from "../core/property-catalog.js";
@@ -3815,6 +3816,12 @@ export class NexusActorSheet extends NexusActorSheetBase {
     this._componentEditorTargetId = one?.id ?? null;
     this._interactionState?.reconcile();
     const selectedGroup = groupsById.get(this._selectedGroupId);
+    const inspectorContext = resolveInspectorContext({
+      target: one,
+      selectedIds: this._selectedIds,
+      selectedGroup,
+      selectedGroupIds: this._selectedGroupIds
+    });
     const componentPanel = this._nexusPanelWindows?.get("component")?.panel;
     const componentRoot = componentPanel?.isConnected ? componentPanel : (html?.[0] ?? this.element);
     const inspector = componentRoot?.querySelector?.(".nexus-component-inspector") ?? this.element?.querySelector?.(".nexus-component-inspector");
@@ -3824,6 +3831,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
       else delete field.dataset.componentTargetId;
     });
     if (inspector) {
+      const contextLabel = componentRoot?.querySelector?.("[data-inspector-context]") ?? this.element?.querySelector?.("[data-inspector-context]");
+      if (contextLabel) {
+        contextLabel.textContent = inspectorContext.label;
+        contextLabel.dataset.contextKind = inspectorContext.kind;
+      }
       const interactionEditor = inspector.querySelector("[data-interaction-editor]");
       if (interactionEditor) {
         interactionEditor.dataset.componentId = one?.id ?? "";

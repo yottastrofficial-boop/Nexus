@@ -14,6 +14,7 @@ import { activateActorPropertyPickerListeners } from "./actor-property-picker-li
 import { activateActorAliasListeners } from "./actor-alias-listeners.js";
 import { activateActorSheetSkillListeners } from "./actor-sheet-skill-listeners.js";
 import { activateActorSheetResourceListeners } from "./actor-sheet-resource-listeners.js";
+import { filterLayerEntries } from "./layer-filter.js";
 
 function createActorSheetLibraryContext(sheet) {
   sheet._getLibraryBackupService?.();
@@ -639,7 +640,61 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
     });
     html.find("[data-layer-visibility]").on("click", event => { event.preventDefault(); event.stopPropagation(); const [kind,id] = event.currentTarget.dataset.layerVisibility.split(":"); sheet._toggleLayerState(kind,id,"hidden"); });
     html.find("[data-layer-lock]").on("click", event => { event.preventDefault(); event.stopPropagation(); const [kind,id] = event.currentTarget.dataset.layerLock.split(":"); sheet._toggleLayerState(kind,id,"locked"); });
-    const layerList = html[0]?.querySelector(".nexus-layer-list");
+    const layerPanelRoot = sheet._nexusPanelWindows?.get("layers")?.panel ?? html[0];
+    const layerList = layerPanelRoot?.querySelector(".nexus-layer-list");
+    const layerSearch = layerPanelRoot?.querySelector("[data-layer-search]");
+    if (layerList && layerSearch && !layerSearch.dataset.layerSearchBound) {
+      layerSearch.dataset.layerSearchBound = "true";
+      const applyLayerSearch = () => {
+        const folders = [...layerList.querySelectorAll(".nexus-layer-folder")];
+        const entries = folders.map(folder => {
+          const row = folder.querySelector("[data-layer-node-id]");
+          return {
+            id: String(row?.dataset.layerNodeId ?? ""),
+            label: String(folder.querySelector(".nexus-layer-name")?.textContent ?? ""),
+            depth: Number(folder.dataset.layerDepth) || 0,
+            kind: String(row?.dataset.layerNodeType ?? "")
+          };
+        });
+        const result = filterLayerEntries(entries, layerSearch.value);
+        const searching = Boolean(String(layerSearch.value ?? "").trim());
+        const collapsedAncestors = [];
+        folders.forEach((folder, index) => {
+          const entry = entries[index];
+          const depth = Math.max(0, Number(entry.depth) || 0);
+          collapsedAncestors.length = depth;
+          const hiddenByCollapsedAncestor = collapsedAncestors.some(Boolean);
+          const id = entry.id;
+          folder.hidden = !result.visibleIds.has(id) || (!searching && hiddenByCollapsedAncestor);
+          if (entry.kind === "group" && id) {
+            const collapsed = Boolean(sheet._collapsedLayerGroups?.has(id));
+            const temporarilyExpanded = searching && result.visibleIds.has(id) && !result.matchingIds.has(id);
+            const groupButton = folder.querySelector("[data-layer-group]");
+            if (groupButton) groupButton.setAttribute("aria-expanded", String(temporarilyExpanded || !collapsed));
+            const disclosureIcon = folder.querySelector("[data-layer-disclosure] i");
+            disclosureIcon?.classList.toggle("fa-chevron-right", collapsed && !temporarilyExpanded);
+            disclosureIcon?.classList.toggle("fa-chevron-down", !collapsed || temporarilyExpanded);
+            collapsedAncestors[depth] = collapsed;
+          }
+        });
+        const empty = layerPanelRoot?.querySelector("[data-layer-empty]");
+        if (empty) empty.hidden = result.matchingCount !== 0;
+        const status = layerPanelRoot?.querySelector("[data-layer-search-status]");
+        if (status) {
+          status.hidden = !String(layerSearch.value ?? "").trim();
+          status.textContent = result.matchingCount + " de " + result.totalCount + " itens correspondentes";
+        }
+      };
+      layerSearch.addEventListener("input", applyLayerSearch);
+      layerSearch.addEventListener("search", applyLayerSearch);
+      layerSearch.addEventListener("keydown", event => {
+        if (event.key === "Escape" && layerSearch.value) {
+          layerSearch.value = "";
+          applyLayerSearch();
+          layerSearch.blur();
+        }
+      });
+    }
     if (layerList && !layerList.dataset.canvasTreeDnD) {
       layerList.dataset.canvasTreeDnD = "true";
       let draggedNode = null;
@@ -822,6 +877,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
           next.hidden=collapsed;
           next=next.nextElementSibling;
         }
+        if (layerSearch?.value) layerSearch.dispatchEvent(new Event("input", { bubbles: true }));
         return;
       }
       sheet._nexusInteractionActive = false;

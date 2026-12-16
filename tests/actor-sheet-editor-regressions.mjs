@@ -4,6 +4,7 @@ import { createSheetInteractionState } from "../scripts/sheets/sheet-interaction
 import { isCanvasGesturePointer, restoreCanvasGestureStart } from "../scripts/sheets/canvas-interactions.js";
 import { resolveSheetFocusTarget } from "../scripts/sheets/sheet-focus-controller.js";
 import { shouldUseLocalTheme } from "../scripts/core/theme.js";
+import { resolveInspectorContext } from "../scripts/sheets/inspector-context.js";
 
 const globalThemeEnvironment = {
   root: { classList: { contains: name => name === "nexus-design-system" } },
@@ -13,6 +14,17 @@ assert.equal(shouldUseLocalTheme({ theme: "linux", canvasColor: "#8fc7ef" }, glo
   "retired preset IDs must not force stale local colors over the active Design System");
 assert.equal(shouldUseLocalTheme({ theme: "style-medieval" }, globalThemeEnvironment), true,
   "a supported local preset should remain a valid sheet-level override");
+
+assert.equal(resolveInspectorContext({ selectedIds: ["component-a", "component-b"] }).kind, "multiple-components",
+  "the inspector context must describe multi-selection without selecting an arbitrary component");
+assert.equal(resolveInspectorContext({ selectedGroup: { id: "group-a", name: "Grupo A" }, selectedIds: ["component-a"] }).label, "Grupo A",
+  "a selected group must take precedence over its descendant component selection");
+assert.equal(resolveInspectorContext().kind, "empty",
+  "the inspector must expose a clear empty context when nothing is selected");
+
+
+
+
 
 const components = [{ id: "component-a" }, { id: "component-b" }];
 const state = createSheetInteractionState({ getComponents: () => components, getGroups: () => [] });
@@ -35,17 +47,46 @@ assert.equal(state.inspectorTargetId, null, "multi-selection must not silently t
 
 const sheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
 const listeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
+const aliasListeners = readFileSync(new URL("../scripts/sheets/actor-alias-listeners.js", import.meta.url), "utf8");
+const aliasSearch = readFileSync(new URL("../scripts/sheets/alias-search.js", import.meta.url), "utf8");
 const template = readFileSync(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
 const canvasInteractions = readFileSync(new URL("../scripts/sheets/canvas-interactions.js", import.meta.url), "utf8");
 const groupRenderer = readFileSync(new URL("../scripts/sheets/canvas-group-rendering.js", import.meta.url), "utf8");
 const connectedCorners = readFileSync(new URL("../scripts/sheets/canvas-connected-corners.js", import.meta.url), "utf8");
 const canvasStyles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
+assert.match(canvasStyles, /nexus-alias-search[\s\S]*?nexus-alias-search-status/,
+  "data property search controls must remain styled when the optional Design System is disabled");
 const interactions = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
 const library = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
 const workspaceCoordinator = readFileSync(new URL("../scripts/core/workspace-window-coordinator.js", import.meta.url), "utf8");
 const nexus = readFileSync(new URL("../scripts/nexus-v1.0.0.js", import.meta.url), "utf8");
 const panelWindow = readFileSync(new URL("../scripts/sheets/panel-window.js", import.meta.url), "utf8");
 const contextMenu = readFileSync(new URL("../scripts/core/context-menu.js", import.meta.url), "utf8");
+
+assert.ok(template.includes('data-alias-list-search="custom"') && template.includes('data-alias-list-search="native"'),
+  "the data editor must expose independent search fields for custom and native properties");
+assert.ok(aliasListeners.includes('bindAliasListSearch("custom", "[data-alias-select]")') &&
+  aliasListeners.includes('bindAliasListSearch("native", "[data-native-property-select]")'),
+  "both property lists must use the shared search interaction");
+assert.ok(aliasListeners.includes('option.hidden = !matches') && aliasListeners.includes('event.key === "Escape"'),
+  "search must filter options in place and allow clearing with Escape");
+assert.ok(aliasSearch.includes("toLocaleLowerCase") && aliasSearch.includes("matchesAliasSearch"),
+  "data property matching must be case-insensitive and isolated from persistence");
+
+
+const layerFilterSource = readFileSync(new URL("../scripts/sheets/layer-filter.js", import.meta.url), "utf8");
+assert.ok(template.includes("data-layer-search") && template.includes("data-layer-search-status") && template.includes("data-layer-empty"),
+  "the organization panel must expose hierarchy search, result status and an empty state");
+assert.ok(listeners.includes("filterLayerEntries(entries, layerSearch.value)"),
+  "the hierarchy search must use the tested ancestor-aware filter model");
+assert.ok(listeners.includes("folder.hidden = !result.visibleIds.has(id)"),
+  "filtering must hide irrelevant rows without rebuilding or mutating the hierarchy");
+assert.ok(layerFilterSource.includes("for (const ancestorId of ancestors)"),
+  "a matching descendant must keep all ancestor groups visible");
+assert.ok(listeners.includes("hiddenByCollapsedAncestor") && listeners.includes("sheet._collapsedLayerGroups?.has(id)"),
+  "clearing a hierarchy search must restore the user's collapsed-group state");
+assert.ok(listeners.includes("if (layerSearch?.value) layerSearch.dispatchEvent"),
+  "changing group expansion during a search must reapply the active filter");
 
 assert.match(sheet, /groupCanvasNodes\(groups, components, layout, nodeRefs, groupDefinition\)/,
   "group creation must use the atomic structural transaction and preserve mixed sibling order");

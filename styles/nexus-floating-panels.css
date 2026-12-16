@@ -287,6 +287,24 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-settings-d
   padding: 0;
 }
 
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-inspector-context {
+  margin: -4px 0 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--nexus-border, #52647b);
+  border-radius: 7px;
+  color: var(--nexus-text-muted, #aab7c6);
+  background: color-mix(in srgb, var(--nexus-panel, #273443) 82%, transparent);
+  font-size: 0.82rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-inspector-context[data-context-kind="component"],
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-inspector-context[data-context-kind="group"] {
+  color: var(--nexus-text, #e7edf4);
+  border-color: color-mix(in srgb, var(--nexus-accent, #78b7e8) 48%, var(--nexus-border, #52647b));
+}
+
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-component-inspector {
   display: flex;
   flex-direction: column;
@@ -298,6 +316,56 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-component-
   border-radius: 0;
   background: transparent;
   box-shadow: none;
+}
+
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-layer-search {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--nexus-panel-border, #40546b);
+  border-radius: 7px;
+  color: var(--nexus-panel-muted, #a5b6c9);
+  background: var(--nexus-panel-input-bg, #101b27);
+}
+
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-layer-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 32px;
+  padding: 4px 0;
+  border: 0;
+  outline: 0;
+  color: var(--nexus-panel-text, #edf2f8);
+  background: transparent;
+  box-shadow: none;
+}
+
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-layer-search input:focus-visible {
+  outline: 2px solid var(--nexus-highlight-color, #78b7e8);
+  outline-offset: 2px;
+}
+
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-layer-search-status {
+  margin: -5px 0 0;
+  font-size: 10px;
+}
+
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-layer-empty {
+  margin: 8px 0;
+  padding: 12px;
+  border: 1px dashed var(--nexus-panel-border, #40546b);
+  border-radius: 7px;
+  text-align: center;
+  font-size: 11px;
+}
+
+html.nexus-design-system .nexus-panel-window .nexus-layer-folder[hidden],
+html.nexus-design-system .nexus-panel-window .nexus-layer-empty[hidden],
+html.nexus-design-system .nexus-panel-window .nexus-layer-search-status[hidden] {
+  display: none !important;
 }
 
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-layer-list {
@@ -376,6 +444,33 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel [hidden] {
   ) {
     margin-inline: -12px;
     padding-inline: 12px;
+  }
+}
+
+/* Resizable editor windows: keep useful minimum dimensions while allowing
+   each editor to adapt to the user's workspace and content density. */
+html.nexus-design-system .nexus-panel-window {
+  min-width: min(320px, calc(100vw - 16px));
+  min-height: min(360px, calc(100vh - 16px));
+}
+
+html.nexus-design-system .nexus-panel-window .window-content,
+html.nexus-design-system .nexus-panel-window .application-content {
+  min-width: 0;
+  min-height: 0;
+}
+
+html.nexus-design-system .nexus-panel-window .nexus-native-panel-content > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 420px) {
+  html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
+    .nexus-inspector-grid, .nexus-alias-card-grid, .nexus-alias-field-grid,
+    .nexus-global-color-grid, .nexus-resource-path-grid
+  ) {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

@@ -25,7 +25,8 @@ assert.doesNotMatch(template, /data-floating-panel|nexus-floating-ui/,
   "Floating navigation belongs to the editor shell, not inside the Canvas template.");
 assert.match(css, /\.nexus-floating-ui \.nexus-floating-left-rail button\[data-floating-panel\]/);
 assert.match(css, /\.nexus-universal-context-menu/);
-assert.match(css, /nexus-universal-context-separator, \.nexus-context-menu hr \{ display:none/);
+assert.match(css, /nexus-universal-context-separator \{[\s\S]*?display:block/);
+assert.match(css, /\.nexus-context-menu hr \{ display:none/);
 assert.doesNotMatch(css, /\.nexus-group-resize-handle/);
 assert.match(css, /button\[data-floating-panel\]\[aria-pressed="true"\]/);
 assert.match(css, /prefers-reduced-motion:reduce/);
