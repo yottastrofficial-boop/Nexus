@@ -7,15 +7,10 @@ export function activateActorPropertyPickerListeners(sheet, inspectorNamespace, 
     collectPropertyPaths,
     getNativePropertyDefinitions,
     getAliasDefinitions,
-    getCustomAliasData,
-    getActorAliasCustomValue,
     safeAliasKey,
     getNexusRollAliasEntries,
     buildPropertyPickerCatalog,
-    createActorPropertyReadModel,
-    resolveNexusBinding,
-    resolveAliasPath,
-    NEXUS_RULEBOOK_PROPERTY_DEFINITIONS,
+    actorPropertyRuntime,
     renderPropertyPicker
   } = dependencies;
 
@@ -64,25 +59,10 @@ const filterPropertyOptions=input=>{
     && list._nexusReadModelAliases===aliases;
   let readModel=list._nexusReadModel;
   if(!readModelIsCurrent){
-    const getAliasRawValue=(actor,alias)=>{
-      if(alias?.targetPath){
-        const path=String(alias.targetPath).replace(/^system\\./,"");
-        const root=path==="name"||path==="img"||path.startsWith("prototypeToken.")?actor:actor?.system;
-        return path.split(".").reduce((value,key)=>value?.[key],root);
-      }
-      return getActorAliasCustomValue(getCustomAliasData(actor),alias);
-    };
-    readModel=createActorPropertyReadModel({
-      actor:sheet.actor,
-      coreDefinitions:NEXUS_RULEBOOK_PROPERTY_DEFINITIONS,
-      nativeDefinitions,
-      customDefinitions:aliases,
+    readModel=actorPropertyRuntime.createReadModel(sheet.actor,{
       externalPaths:[...paths],
       rollAliases,
-      buildCatalog:options=>cachedCatalog??buildPropertyPickerCatalog(options),
-      resolveValue:path=>resolveNexusBinding(sheet.actor,path),
-      resolveAliasPath:path=>resolveAliasPath(sheet.actor,path),
-      getAliasRawValue
+      buildCatalog:options=>cachedCatalog??buildPropertyPickerCatalog(options)
     });
     list._nexusReadModel=readModel;
     list._nexusReadModelActor=sheet.actor;
