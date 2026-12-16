@@ -1,3 +1,7 @@
+## Versão 1.0.0.258 — restauração das colunas da Biblioteca e correção dos painéis
+
+A versão 1.0.0.258 restaura a navegação e o Inspector em colunas de aproximadamente 200px, mantém a área de recursos no espaço restante e sincroniza os tokens de largura. Corrige também a construção de NexusPanelWindow, reconstruindo padrões congelados de ApplicationV2 e mantendo janelas fixas de 400 × 600. CI, regressões, verificação documental e construção do ZIP são gates obrigatórios. A publicação estável só será considerada concluída após o workflow confirmar o asset nexus.zip e sincronizar manifest.json e system.json. A homologação visual e funcional manual no Foundry VTT 14.360 continua obrigatória e não é substituída pela CI.
+
 ## Versão 1.0.0.257 — correção de inicialização e interação da Biblioteca
 
 A versão 1.0.0.257 corrige a clonagem das opções da aplicação principal da Biblioteca e o recorte dos menus suspensos causado pelo overflow da barra de comandos. CI, suíte de regressão, verificação documental e construção/verificação do ZIP são gates obrigatórios. A publicação estável só será considerada concluída após o workflow confirmar o asset nexus.zip e sincronizar manifest.json e system.json. A homologação visual e funcional manual no Foundry VTT 14.360 continua obrigatória e não é substituída pela CI.
