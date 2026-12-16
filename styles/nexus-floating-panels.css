@@ -754,3 +754,58 @@ html.nexus-design-system .nexus-library-application .nexus-library-tabs :is(
   outline: 2px solid var(--nexus-focus-ring, var(--nexus-highlight-color, #78b7e8));
   outline-offset: -2px;
 }
+
+
+/* NEXUS 1.0.0.255 — menu layout and trigger interaction safeguards.
+   Forms remain vertically ordered; only semantic control/action groups use rows
+   or grids, so shared menu styling cannot collapse sibling controls into a stack. */
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
+  .nexus-inspector-grid,
+  .nexus-alias-card-grid,
+  .nexus-alias-field-grid,
+  .nexus-global-color-grid,
+  .nexus-resource-path-grid
+) {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: start !important;
+  min-width: 0 !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
+  .nexus-inspector-section-heading,
+  .nexus-group-inspector-heading,
+  .nexus-alias-card-actions,
+  .nexus-layer-controls,
+  .nexus-layer-order-controls
+) {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  min-width: 0 !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
+  button[aria-haspopup],
+  button[aria-expanded],
+  [role="button"][aria-haspopup],
+  [role="button"][aria-expanded]
+) {
+  position: relative;
+  pointer-events: auto !important;
+  cursor: pointer;
+}
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
+  button[aria-haspopup],
+  button[aria-expanded]
+):focus-visible {
+  outline: 2px solid var(--nexus-menu-accent, var(--nexus-highlight-color, #78b7e8));
+  outline-offset: 2px;
+}
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel [role="menu"] {
+  position: relative;
+  z-index: 20;
+  pointer-events: auto;
+}
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel [role="menu"] :is(button, [role="menuitem"]) {
+  pointer-events: auto !important;
+}
