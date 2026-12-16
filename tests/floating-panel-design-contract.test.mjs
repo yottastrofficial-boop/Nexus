@@ -23,8 +23,12 @@ assert.match(sheet, /panelKeys\.filter\(key => key !== "library"\)/,
 assert.match(sheet, /\[400, 600\]/,
   "The standard editor menu size must remain 400 × 600.");
 assert.match(panelWindow, /position: \{ width: 400, height: 600, minWidth: 320, minHeight: 360 \}/);
-assert.match(panelWindow, /foundry\.utils\.deepClone\(ApplicationV2\.DEFAULT_OPTIONS/,
-  "ApplicationV2 defaults must be deeply cloned before nested panel options are merged.");
+assert.match(panelWindow, /clonePanelWindowOptions\(ApplicationV2\.DEFAULT_OPTIONS/,
+  "ApplicationV2 defaults must be copied into fresh mutable objects before nested panel options are merged.");
+assert.match(panelWindow, /for \(const key in input\)/,
+  "The panel options clone must flatten inherited enumerable settings into mutable plain objects.");
+assert.doesNotMatch(panelWindow, /foundry\.utils\.deepClone/,
+  "The panel window must not rely on deepClone preserving writable descriptors.");
 assert.match(panelWindow, /mergeObject\(defaults,[\s\S]*?inplace:\s*true/,
   "Panel window options must merge into the fresh mutable clone, never the frozen Foundry defaults.");
 assert.doesNotMatch(panelWindow, /mergeObject\(ApplicationV2\.DEFAULT_OPTIONS/,
