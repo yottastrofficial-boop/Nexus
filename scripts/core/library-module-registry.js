@@ -118,12 +118,14 @@ export function createLibraryModuleRegistry({
     const declaredFolderPaths = [...new Map((Array.isArray(descriptor.folders) ? descriptor.folders : [])
       .map(normalizeFolderPath).filter(path => path.length)
       .map(path => [path.join("/").toLocaleLowerCase("pt-BR"), path])).values()];
+    const localTypeIds = new Set();
     const typeDescriptors = (Array.isArray(descriptor.cardTypes) ? descriptor.cardTypes : []).map(raw => {
       const typeId = cleanText(raw?.id, 48);
       const typeLabel = cleanText(raw?.label, 80);
       if (!CARD_TYPE_PATTERN.test(typeId) || !typeLabel) throw new TypeError("Tipo de card inválido no módulo " + id + ".");
       const fullId = id + "." + typeId;
-      if (cardTypes.has(fullId)) throw new Error("Tipo de card já registrado: " + fullId);
+      if (localTypeIds.has(fullId) || cardTypes.has(fullId)) throw new Error("Tipo de card já registrado: " + fullId);
+      localTypeIds.add(fullId);
       const path = normalizeFolderPath(raw.folderPath);
       return Object.freeze({
         id: fullId,
