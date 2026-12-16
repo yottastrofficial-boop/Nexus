@@ -761,3 +761,79 @@ A revisão foi feita por funcionalidade e compatibilidade com a base atual, não
 2. **Canvas — superfície/insets de grupos:** as alterações adicionais de #211 não foram portadas, pois precisam de critério visual e validação em cenas reais.
 3. **PR #301 e #302:** precisam ser revisadas em conjunto, respeitando a dependência de base. A main e os manifests permanecem intocados até aprovação.
 4. **Foundry real:** nenhum resultado de CI substitui a homologação em mundo Foundry VTT 14.360 com permissões distintas, Actors existentes, dados legados e interações de Canvas/Biblioteca.
+
+
+## 21. Inventário atualizado das PRs abertas — 2026-12-16
+
+A consulta à listagem recente do repositório encontrou **22 PRs abertas**. Isso não significa que existam 22 atualizações independentes: várias são etapas antigas, dependências encadeadas ou propostas já representadas na linha atual.
+
+| PR | Estado observado | Classificação para a atualização atual | Decisão técnica |
+|---|---|---|---|
+| #302 | Aberta, draft | Consolidação arquitetural atual | Linha principal de trabalho; depende da #301. |
+| #301 | Aberta, draft | Modernização atual dos menus | Base da #302; revisar e homologar antes da integração. |
+| #215 | Aberta, draft | Cache e registro de módulos da Biblioteca | Correções integradas seletivamente à #302; não mesclar o patch antigo em separado. |
+| #214 | Aberta, draft | Navegação da Biblioteca | Controller e testes integrados seletivamente à #302. |
+| #213 | Aberta, draft | Separação de providers | Reextraída sobre o código atual na #302; preservar re-exports compatíveis. |
+| #212 | Aberta, draft | Testes de lifecycle da Biblioteca | Cobertura incorporada seletivamente à #302; confirmar os testes no HEAD atual. |
+| #211 | Aberta, draft | Canvas, persistência e geometria sobre base antiga | Não mesclar integralmente; depende de #210 e contém alterações sobre uma geração anterior da ficha. |
+| #209 | Aberta, draft | Reconstrução antiga da ficha/propriedades | Fonte histórica de ideias e correções seletivas; não mesclar integralmente. A API pública de propriedades atual é somente leitura. |
+| #193 | Aberta, draft | Remoção de menus e Inspector | Não integrar: conflita com a direção da #301, que moderniza e preserva os editores. |
+| #190 | Aberta, não draft | Renderer e interação de grupos antigos | Não integrar como patch; comparar somente correções isoladas ainda ausentes. |
+| #187 | Aberta, draft | Remoção dos menus embutidos | Não integrar: conflita com a arquitetura de painéis modernizada na #301. |
+| #185 | Aberta, não draft | Renderer antigo de grupos | Não integrar como patch integral; a arquitetura atual tem ownership e geometria posteriores. |
+| #156 | Aberta, não draft | Chat e motor de expressões | Fundamentos correspondentes já estão na linha principal; sem reaplicação. |
+| #155 | Aberta, não draft | Refinamentos de Explorer e transferência | Não reaplicar sem diferença funcional demonstrada; a implementação atual já contém os refinamentos-base. |
+| #144 | Aberta, draft | Integração tipada de Actors/Items | Base correspondente já presente; sem reaplicação do patch antigo. |
+| #143 | Aberta, draft | Importação de Scenes | Etapa antiga da cadeia de transferências; revisar apenas se houver lacuna funcional comprovada. |
+| #142 | Aberta, draft | Cartões universais e transferências | Fundamentos correspondentes já presentes; sem reaplicação. |
+| #141 | Aberta, draft | Cards extensíveis e schema de Biblioteca | Fundamentos correspondentes já presentes; sem reaplicação. |
+| #140 | Aberta, draft | Providers modulares e drag-and-drop | Fundamentos correspondentes já presentes; sem reaplicação. |
+| #139 | Aberta, draft | Cards tipados e transferências | Fundamentos correspondentes já presentes; sem reaplicação. |
+| #137 | Aberta, draft | Fundação de cards modulares | Fundamentos correspondentes já presentes; sem reaplicação. |
+| #124 | Aberta, draft | Busca estruturada da Biblioteca | Busca estruturada já representada na linha principal; sem reaplicação. |
+
+**Higiene das PRs:** nenhuma das 20 PRs antigas deve ser mesclada automaticamente. Elas continuam abertas no GitHub e podem gerar confusão sobre a fonte de verdade. Não foram fechadas nesta auditoria; o encerramento como supersedidas deve ser uma ação deliberada após confirmar que #301/#302 preservam os contratos necessários.
+
+### 21.1. Relação entre as duas PRs atuais
+
+- A comparação main → branch da #302 encontrou 338 commits à frente, zero atrás e 88 arquivos alterados.
+- A #302 está empilhada sobre feat/editor-menus-modernization-phase-1, a base da #301; não deve ser tratada como uma PR independente contra main.
+- A dimensão do histórico reforça a necessidade de revisar o diff consolidado por domínio e não aprovar somente com base no estado verde do CI.
+
+### 21.2. Integridade da versão estável
+
+Os blobs de manifest.json e system.json na branch da #302 são idênticos aos de main. A versão permanece 1.0.0.253, compatibilidade declarada Foundry 14 / 14.360. Nenhuma alteração de release foi introduzida por esta etapa.
+
+## 22. Achados adicionais da revisão de implementação
+
+### 22.1. Sincronização imediata do Inspector — pendência P0
+
+A revisão direta de scripts/sheets/actor-sheet-listeners.js encontrou o fluxo de data-config-current-value e data-config-max-value ainda usando um setTimeout de 180 ms no evento input. A gravação e a chamada de _refreshBoundComponentsSafely() só ocorrem depois do evento change, que é disparado pelo timer ou pelo comportamento nativo do campo.
+
+Isso não atende integralmente ao requisito do projeto de atualização visual imediata, independente da persistência. A descrição da PR #211 afirma que o debounce de 180 ms foi removido, mas a implementação consultada na branch fix/canvas-group-integrity-185-compat ainda contém o mesmo timer. A branch atual da #302 também o contém.
+
+**Decisão:** não remover o timer por substituição mecânica. A correção precisa separar:
+1. atualização visual otimista e imediata;
+2. captura única de histórico por sessão de edição;
+3. persistência serializada por Actor;
+4. confirmação/rollback visual em caso de falha;
+5. flush seguro de alterações pendentes durante blur, rerender e fechamento.
+
+O cleanup atual limpa os timers pendentes. É necessário acrescentar teste para provar que uma edição ainda pendente não é perdida quando a ficha é fechada ou o Inspector é substituído.
+
+### 22.2. Runtime de propriedades — duplicidade de instâncias a justificar
+
+O bootstrap cria o runtime usado por game.nexus.properties e pelo LogicRuntime. A ficha também cria uma instância própria de createNexusActorPropertyRuntime(), usada pelo picker, pelos cálculos de perícias e pelo escritor interno. As duas instâncias compartilham a mesma implementação e contratos, mas não o mesmo cache/objeto runtime.
+
+O picker já usa actorPropertyRuntime.createReadModel(); portanto, o modelo de leitura está integrado ao seletor. O ponto pendente não é ausência de integração, mas a existência de dois runtimes Actor-scoped. Antes de unificá-los, deve-se verificar ownership, invalidação, ciclo de vida e se a separação é necessária para manter a escrita privada da ficha. Não foi demonstrada divergência de valores; trata-se de risco arquitetural/performance a validar, não de defeito confirmado.
+
+### 22.3. Lifecycle e validação visual
+
+- A ficha invalida gerações de renderização antes do cleanup e remove listeners globais identificados; os testes de lifecycle cobrem limpeza idempotente.
+- A Biblioteca compartilha a Promise de fechamento e descarta Explorer, controladores e timers de busca.
+- Os contratos de UI verificam tamanhos, ordem de CSS, responsividade declarada, foco e estruturas de template por asserções estáticas.
+- Essas verificações não são screenshots nem interação real no Foundry. O funcionamento visual de foco, empilhamento, overflow, drag-and-drop e redimensionamento permanece sem homologação no cliente Foundry VTT 14.360.
+
+### 22.4. Gate da etapa seguinte
+
+A próxima alteração de código deve começar pelo contrato de edição imediata do Inspector, com testes de concorrência, histórico, falha de persistência e teardown. Em paralelo, a homologação visual deve usar mundo descartável no Foundry 14.360 e pelo menos dois perfis de permissão (GM e jogador). Não liberar nem mesclar a cadeia antes desses gates.
