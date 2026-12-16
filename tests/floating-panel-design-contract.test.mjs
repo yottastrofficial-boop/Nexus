@@ -13,8 +13,10 @@ const manifest = JSON.parse(read("../manifest.json"));
 const template = read("../templates/actors/actor-sheet.hbs");
 const libraryTemplate = read("../templates/library/library.hbs");
 
-assert.deepEqual(system.styles, manifest.styles,
-  "system.json and manifest.json must declare the same ordered style layers.");
+assert.deepEqual(manifest.styles, system.styles.slice(0, manifest.styles.length),
+  "O manifesto estável deve preservar, na mesma ordem, as camadas de estilo compartilhadas com o pacote em preparação.");
+assert.ok(system.styles.length >= manifest.styles.length,
+  "A build em preparação pode acrescentar camadas de estilo sem alterar o pacote estável.");
 assert.ok(system.styles.indexOf("styles/nexus-design-system.css") < system.styles.indexOf("styles/nexus-floating-panels.css"),
   "The specialized floating-window shell must load after the Design System.");
 assert.equal(system.styles.at(-1), "styles/nexus-library-final-overrides.css",
