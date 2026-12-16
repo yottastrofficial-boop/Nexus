@@ -1,8 +1,8 @@
 # NEXUS RPG
 
-**Versão estável atual: 1.0.0.258 — restauração das colunas da Biblioteca e correção dos painéis.**
+**Versão 1.0.0.258 — última versão estável publicada.** Restaura as colunas da Biblioteca e corrige a construção das janelas flutuantes.
 
-A versão 1.0.0.258 restaura a navegação e o Inspector em colunas independentes de aproximadamente 200px, mantendo a área de recursos no espaço restante. Também corrige a construção das janelas flutuantes com opções mutáveis de ApplicationV2.
+A Biblioteca mantém navegação e Inspector em colunas independentes de aproximadamente 200px, enquanto a área de recursos ocupa o espaço restante. As janelas flutuantes usam opções mutáveis de ApplicationV2 e permanecem no contrato fixo de 400 × 600.
 
 **Instalação e atualização:** manifesto estável: https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json. Pacote: https://github.com/yottastrofficial-boop/Nexus/releases/download/v1.0.0.258/nexus.zip.
 
