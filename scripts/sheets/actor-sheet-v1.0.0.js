@@ -17,6 +17,7 @@ import { disposeActorSheetListenerResources } from "./actor-sheet-listener-lifec
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { createNexusActorPropertyRuntime } from "../core/actor-property-runtime.js";
 import { createActorPropertyWriteService } from "../core/actor-property-write-service.js";
+import { ActorPropertyWriteError } from "../core/actor-property-write-service.js";
 import { collectActorPropertyPaths } from "../core/actor-property-definitions.js";
 import { DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isImageSource, isVideoSource, isAudioSource, isUsableTokenSource, isSafeLink, setPreviewContent, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } from "./actor-sheet-media.js";
 import { activateCanvasViewport } from "./canvas-viewport.js";
@@ -1404,31 +1405,26 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   async _updateSystemValue(input) {
-    return serializeActorPropertyWrite(this.actor, async () => {
-    const path = input.dataset.systemPath, value = ["number", "range"].includes(input.type) ? Number(input.value) : input.value;
+    const path = input?.dataset?.systemPath;
     if (!path) return;
-    if (path === "name") { await this.actor.update({ name: value }); this._refreshBoundComponents(); return; }
-    if (path === "img") { await this.actor.update({ img: value });
-      const roots = [this.element, this._nexusPanelWindows?.get("component")?.panel].filter(Boolean);
-      for (const root of roots) root.querySelectorAll?.("[data-actor-portrait-preview]").forEach(image => { image.src = String(value ?? ""); });
-      this._refreshBoundComponents(); return; }
-    const alias = resolveAliasPath(this.actor, path);
-    if (alias.ambiguous) {
-      globalThis.ui?.notifications?.warn?.("A propriedade possui referências antigas ambíguas e não pode ser alterada com segurança.");
-      return;
-    }
-    if (alias.alias && !alias.path) {
-      const customData = clone(getCustomAliasData(this.actor));
-      foundry.utils.setProperty(customData, [alias.alias.key, alias.suffix === "exib" ? "exibicao" : alias.suffix].filter(Boolean).join("."), value);
-      await this.actor.setFlag("nexus", "customData", customData);
+    const value = ["number", "range"].includes(input.type) ? Number(input.value) : input.value;
+    const kind = ["number", "range"].includes(input.type) ? "number" : "string";
+    try {
+      await actorPropertyWriteService.write(this.actor, path, value, kind);
+      if (path === "img") {
+        const roots = [this.element, this._nexusPanelWindows?.get("component")?.panel].filter(Boolean);
+        for (const root of roots) {
+          root.querySelectorAll?.("[data-actor-portrait-preview]").forEach(image => {
+            image.src = String(value ?? "");
+          });
+        }
+      }
       this._refreshBoundComponents();
-      return;
+    } catch (error) {
+      if (error instanceof ActorPropertyWriteError) {
+        globalThis.ui?.notifications?.warn?.(error.message);
+      }
     }
-    const writePath = alias.alias ? alias.path : path;
-    if (writePath === "img") return this.actor.update({ img: value });
-    await this.actor.update({ [`system.${writePath}`]: value });
-    this._refreshBoundComponents();
-    });
   }
   _syncTextToolbar(inspector, component) {
     if (!inspector) return;
