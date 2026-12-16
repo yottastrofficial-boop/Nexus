@@ -193,6 +193,7 @@ export function createNexusActorPropertyRuntime({
     invalidateNativePropertyCache,
     invalidateAliasDefinitionCache,
     resolveAliasPath,
+    evaluateAliasExpression,
     resolve: resolver.resolve,
     normalizePropertyPath,
     collectPropertyPaths: collectPaths,
