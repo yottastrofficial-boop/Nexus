@@ -225,7 +225,8 @@ const {
   getCustomAliasData,
   invalidateNativePropertyCache,
   invalidateAliasDefinitionCache,
-  resolveAliasPath
+  resolveAliasPath,
+  evaluateAliasExpression
 } = actorPropertyRuntime;
 resolveNexusBinding = actorPropertyRuntime.resolve;
 const getTokenImageSource = (actor, component, boundValue = "") => {
@@ -1080,7 +1081,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   activateListeners(html) {
-    return activateActorSheetListeners(this, html, { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, buildPropertyPickerCatalog, actorPropertyRuntime, renderPropertyPicker, NEXUS_SKILLS, getNexusSkillModifier, evaluateNexusSkillFormula, evaluateNexusExpression, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, resolveFormulaIdentifier, getResourceValuePaths, clone, getPath, collectPropertyPaths, invalidateNativePropertyCache, getNativePropertyDefinitions, replaceLayoutBindingPaths, invalidateAliasDefinitionCache, getAliasDefinitions, getCustomAliasData, normalizeAliasDefinition, safeAliasKey, getNexusRollAliasEntries, resolveAliasPath, clamp, DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isVideoSource, isImageSource, getFoundryDefaultTokenImage, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview });
+    return activateActorSheetListeners(this, html, { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, buildPropertyPickerCatalog, actorPropertyRuntime, renderPropertyPicker, NEXUS_SKILLS, getNexusSkillModifier, evaluateNexusSkillFormula, evaluateNexusExpression, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, resolveFormulaIdentifier, getResourceValuePaths, clone, getPath, collectPropertyPaths, invalidateNativePropertyCache, getNativePropertyDefinitions, replaceLayoutBindingPaths, invalidateAliasDefinitionCache, getAliasDefinitions, getCustomAliasData, normalizeAliasDefinition, safeAliasKey, getNexusRollAliasEntries, resolveAliasPath, evaluateAliasExpression, clamp, DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isVideoSource, isImageSource, getFoundryDefaultTokenImage, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview });
   }
 
   async _setMode(mode) {
