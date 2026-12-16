@@ -15,8 +15,10 @@ const libraryTemplate = read("../templates/library/library.hbs");
 
 assert.deepEqual(system.styles, manifest.styles,
   "system.json and manifest.json must declare the same ordered style layers.");
-assert.equal(system.styles.at(-1), "styles/nexus-floating-panels.css",
+assert.ok(system.styles.indexOf("styles/nexus-design-system.css") < system.styles.indexOf("styles/nexus-floating-panels.css"),
   "The specialized floating-window shell must load after the Design System.");
+assert.equal(system.styles.at(-1), "styles/nexus-library-final-overrides.css",
+  "The Library cascade must load last without changing the floating-window layer.");
 
 assert.match(sheet, /panelKeys\.filter\(key => key !== "library"\)/,
   "The Library must be excluded from the shared medium-menu dimensions.");
