@@ -276,7 +276,8 @@ html.nexus-design-system .nexus-library-application [hidden] { display: none !im
     max-height: 320px !important;
   }
   html.nexus-design-system .nexus-library-application .nexus-library-operation-footer {
-    grid-row: 6 !important;
+    grid-column: 1 / -1 !important;
+    grid-row: 2 !important;
     flex-wrap: wrap !important;
   }
 }
