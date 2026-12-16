@@ -7,7 +7,7 @@ const source = readFileSync(new URL("../scripts/nexus-v1.0.0.js", import.meta.ur
 test("publica game.nexus.properties como serviço lazy com escrita validada", () => {
   assert.match(source, /registerLazyService\("actor\.properties"[\s\S]*?game\.nexus, "properties"\)/);
   assert.match(source, /createActorPropertyWriteService\(\{/);
-  assert.match(source, /writeService\s*\n\s*\}\)/);
+  assert.match(source, /writeService\s*\}\);/);
   assert.match(source, /createActorPropertyReadService\(\{[\s\S]*?writeService[\s\S]*?\}\)/);
 });
 
