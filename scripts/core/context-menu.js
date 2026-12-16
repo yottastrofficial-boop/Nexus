@@ -133,7 +133,8 @@ export function showUniversalContextMenu(event, items = [], {
   menu.style.width = "248px";
   menu.style.maxWidth = "min(280px, calc(100vw - 16px))";
   menu.style.maxHeight = Math.max(80, viewportHeight - padding * 2) + "px";
-  menu.style.overflow = "visible";
+  menu.style.overflowY = "auto";
+  menu.style.overflowX = "hidden";
   menu.style.left = Math.max(padding, Number(event.clientX) || padding) + "px";
   menu.style.top = Math.max(padding, Number(event.clientY) || padding) + "px";
   documentRef.body.append(menu);
