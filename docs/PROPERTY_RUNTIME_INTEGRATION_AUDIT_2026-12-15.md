@@ -500,10 +500,12 @@ Esta seção atualiza a situação da seção 17: a implementação de escrita f
 
 ### Estado de validação
 
-- Commits desta correção: `8c3a6cdc`, `802f0b6f`, `0dbb47ad`, `f1f7cecb`, `f50ad91a`, `63ee4652`, `0df3e9f5` e `a952c856`.
-- A execução `Validate NEXUS #6525`, no HEAD `a952c856`, foi iniciada e ainda estava em andamento na última consulta.
-- O HEAD anterior `f80efa04` não passou na suíte: 123/126 arquivos; as falhas apontadas foram `design-library.test.mjs`, `library-resource-registry.test.mjs` e `library-ui-contract.test.mjs`. Elas precisam ser avaliadas separadamente, sem atribuí-las à integração de propriedades.
-- A homologação funcional no Foundry VTT 14.360 permanece pendente.
+- Commits desta correção incluem: `8c3a6cdc`, `802f0b6f`, `0dbb47ad`, `f1f7cecb`, `f50ad91a`, `63ee4652`, `0df3e9f5`, `a952c856`, `c4547865`, `fc208903`, `76c0169c` e `8d5fe9fc`.
+- HEAD consultado: `8d5fe9fc6a3342567224810a1e41482174c845ed`.
+- `Validate NEXUS` — execução #6535: sucesso.
+- Suíte completa: **126/126 arquivos de teste aprovados**, sem falhas.
+- A execução #6533 falhou porque um teste esperava a string `"skipped"` dentro de `conditionResults`; o contrato real retorna um booleano `false` para a condição não satisfeita e o fluxo recebe estado `skipped`. A expectativa foi corrigida e o HEAD atual passou.
+- A homologação funcional no Foundry VTT 14.360 permanece pendente. A validação deste workflow não comprova o comportamento em um mundo Foundry real.
 - PR #302 continua aberta e em draft; `main`, manifestos, versão e release não foram alterados.
 
-**Status:** contrato público somente de leitura reafirmado; integração do LogicRuntime ampliada; validação automatizada do HEAD atualizado pendente.
+**Status:** contrato público somente de leitura reafirmado; integração do LogicRuntime ampliada para casos-limite; suíte automatizada aprovada no HEAD consultado; homologação Foundry pendente.
