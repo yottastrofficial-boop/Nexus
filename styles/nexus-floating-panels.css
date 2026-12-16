@@ -362,50 +362,166 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-layer-empt
   font-size: 11px;
 }
 
-html.nexus-design-system .nexus-panel-window .nexus-layer-folder[hidden],
 html.nexus-design-system .nexus-panel-window .nexus-layer-empty[hidden],
 html.nexus-design-system .nexus-panel-window .nexus-layer-search-status[hidden] {
   display: none !important;
 }
 
-html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-layer-list {
+/* ==========================================================================
+   Organização — árvore de camadas (ÚNICA definição; sem !important).
+   Estrutura: .nexus-layer-list > .nexus-layer-folder[--nexus-layer-depth] >
+   .nexus-layer-entry > (.nexus-layer-row | .nexus-layer-state × 2).
+   Identidade: lista plana de ferramenta profissional — sem cartão por item;
+   hierarquia por recuo + guia vertical; seleção por barra de destaque;
+   estados (oculto/bloqueado) legíveis sem precisar passar o mouse.
+   ========================================================================== */
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list {
+  --nexus-layer-indent: 14px;
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 4px;
-  min-height: 0;
-  overflow: auto;
+  gap: 0;
+  min-height: 100px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden auto;
+  scrollbar-gutter: stable;
 }
-
-html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-layer-entry {
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list > .nexus-layer-folder { min-width: 0; }
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list > .nexus-layer-folder[hidden] { display: none; }
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list .nexus-layer-entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26px 26px;
+  align-items: center;
+  min-width: 0;
+  padding: 0 2px 0 calc(var(--nexus-layer-depth, 0) * var(--nexus-layer-indent) + 2px);
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+/* Guia de recuo: uma linha fina por nível, ligando filhos ao grupo. */
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list > .nexus-layer-folder:not([data-layer-depth="0"]) > .nexus-layer-entry::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--nexus-layer-depth, 0) * var(--nexus-layer-indent) - 5px);
+  width: 1px;
+  background: color-mix(in srgb, var(--nexus-panel-border, #40546b) 70%, transparent);
+  pointer-events: none;
+}
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list .nexus-layer-row {
   display: flex;
   align-items: center;
-  gap: 5px;
-  min-width: 0;
-  padding: 3px 5px;
-  border: 1px solid var(--nexus-panel-border, #40546b);
-  border-radius: 6px;
-  background: var(--nexus-panel-surface, #202d3d);
-}
-
-html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-layer-row {
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  gap: 7px;
-  min-width: 0;
   justify-content: flex-start;
+  gap: 6px;
+  min-width: 0;
+  min-height: 28px;
+  padding: 3px 6px;
+  overflow: hidden;
   border: 0;
+  border-radius: var(--nexus-radius-control, 6px);
+  color: var(--nexus-panel-text, #d5deea);
   background: transparent;
+  box-shadow: none;
   text-align: left;
+  font-size: var(--nexus-type-body, 12px);
+  cursor: grab;
 }
-
-html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-layer-state {
-  flex: 0 0 28px;
-  min-width: 28px;
-  padding: 4px;
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list .nexus-layer-row:hover,
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list .nexus-layer-row:focus-visible {
+  background: var(--nexus-panel-hover, #263545);
+}
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list .nexus-layer-row.active {
+  background: color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 14%, transparent);
+  box-shadow: inset 2px 0 0 var(--nexus-highlight-color, #78b7e8);
+}
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list .nexus-layer-group-row .nexus-layer-name { font-weight: 600; }
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list .nexus-layer-child-row { color: var(--nexus-panel-muted, #b3c1d1); }
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list .nexus-layer-child-row.active { color: var(--nexus-panel-text, #edf2f8); }
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list .nexus-layer-disclosure,
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list .nexus-layer-disclosure-placeholder {
+  display: grid;
+  flex: 0 0 12px;
+  place-items: center;
+  width: 12px;
+  height: 18px;
+  color: var(--nexus-panel-muted, #8799ad);
+  font-size: var(--nexus-type-meta, 11px);
+}
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list .nexus-layer-thumbnail {
+  display: grid;
+  flex: 0 0 18px;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  overflow: hidden;
   border: 0;
+  border-radius: 3px;
+  color: var(--nexus-panel-muted, #9aadc2);
   background: transparent;
+  font-size: var(--nexus-type-meta, 11px);
+}
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list .nexus-layer-thumbnail img { width: 100%; height: 100%; object-fit: cover; }
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list .nexus-layer-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Visibilidade e bloqueio: discretos em repouso, completos ao interagir,
+   e destacados quando o estado está ativo (oculto/bloqueado) para leitura rápida. */
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list .nexus-layer-state {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  min-width: 26px;
+  height: 26px;
+  min-height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--nexus-radius-control, 6px);
+  color: var(--nexus-panel-muted, #8799ad);
+  background: transparent;
+  font-size: var(--nexus-type-meta, 11px);
+  opacity: .55;
+  cursor: pointer;
+}
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list .nexus-layer-entry:hover .nexus-layer-state,
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list .nexus-layer-state:focus-visible { opacity: 1; }
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list .nexus-layer-state:hover {
+  color: var(--nexus-panel-text, #e7edf5);
+  background: var(--nexus-panel-hover, #263545);
+  opacity: 1;
+}
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list .nexus-layer-state:disabled { opacity: .35; cursor: not-allowed; }
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list > .nexus-layer-folder.is-hidden > .nexus-layer-entry [data-layer-visibility],
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list > .nexus-layer-folder.is-locked > .nexus-layer-entry [data-layer-lock] {
+  color: var(--nexus-highlight-color, #78b7e8);
+  opacity: 1;
+}
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list > .nexus-layer-folder.is-hidden > .nexus-layer-entry .nexus-layer-row,
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list > .nexus-layer-folder.is-locked > .nexus-layer-entry .nexus-layer-row { opacity: .6; }
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list > .nexus-layer-folder.is-inherited-hidden > .nexus-layer-entry [data-layer-visibility],
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list > .nexus-layer-folder.is-inherited-locked > .nexus-layer-entry [data-layer-lock] {
+  color: var(--nexus-highlight-color, #78b7e8);
+}
+/* Arrastar e soltar */
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list .nexus-layer-row.drop-before { box-shadow: inset 0 2px 0 var(--nexus-highlight-color, #78b7e8); }
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list .nexus-layer-row.drop-after { box-shadow: inset 0 -2px 0 var(--nexus-highlight-color, #78b7e8); }
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list .nexus-layer-row.drop-inside {
+  outline: 1px dashed var(--nexus-highlight-color, #78b7e8);
+  outline-offset: -2px;
+  background: var(--nexus-panel-hover, #2a3d52);
+}
+.nexus-menu-panel.nexus-layer-panel .nexus-layer-list .nexus-layer-row.is-dragging { opacity: .4; }
+@media (prefers-reduced-motion: no-preference) {
+  .nexus-menu-panel.nexus-layer-panel :is(.nexus-layer-row, .nexus-layer-state) {
+    transition: background-color .12s ease, color .12s ease, opacity .12s ease;
+  }
 }
 
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
@@ -754,7 +870,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-tabs :is(
   outline: 2px solid var(--nexus-focus-ring, var(--nexus-highlight-color, #78b7e8));
   outline-offset: -2px;
 }
-
 
 /* NEXUS 1.0.0.255 — menu layout and trigger interaction safeguards.
    Forms remain vertically ordered; only semantic control/action groups use rows
