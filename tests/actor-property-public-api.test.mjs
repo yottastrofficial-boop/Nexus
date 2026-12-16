@@ -4,11 +4,10 @@ import { readFileSync } from "node:fs";
 
 const source = readFileSync(new URL("../scripts/nexus-v1.0.0.js", import.meta.url), "utf8");
 
-test("publica game.nexus.properties como serviço lazy com escrita validada", () => {
+test("publica game.nexus.properties como serviço lazy exclusivamente de leitura", () => {
   assert.match(source, /registerLazyService\("actor\.properties"[\s\S]*?game\.nexus, "properties"\)/);
-  assert.match(source, /createActorPropertyWriteService\(\{/);
-  assert.match(source, /writeService\s*\}\);/);
-  assert.match(source, /createActorPropertyReadService\(\{[\s\S]*?writeService[\s\S]*?\}\)/);
+  assert.match(source, /createActorPropertyReadService\(\{/);
+  assert.doesNotMatch(source, /createActorPropertyWriteService|writeService/);
 });
 
 test("LogicRuntime recebe o serviço de propriedades como dependência e resolve pelo Actor", () => {
