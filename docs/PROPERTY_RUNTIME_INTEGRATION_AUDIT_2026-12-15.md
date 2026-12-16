@@ -371,3 +371,33 @@ A composição que antes era montada dentro da ficha foi extraída para um runti
 - Suíte completa: **122/122 arquivos de teste aprovados**.
 
 **Limites:** a API pública é deliberadamente somente de leitura. Ainda não há contrato público de escrita, fila pública, migração automática, nem notificações semânticas próprias de propriedades. A homologação real em Foundry VTT 14.360 continua pendente.
+
+## 15. Integração contextual das fórmulas de perícia
+
+A integração de perícias foi feita por injeção opcional, sem substituir suas regras específicas pelo resolvedor genérico.
+
+### Alterações
+
+- `evaluateNexusSkillFormula()`, `getNexusSkillRows()` e `getNexusSkillModifier()` aceitam um resolvedor opcional.
+- A fórmula de perícia continua interpretando primeiro seus identificadores contextuais:
+  - `for`, `forca`, `atributo` e `attribute` continuam apontando para o atributo associado à perícia avaliada;
+  - `proficiencia`, `proficiency` e `proficient` continuam retornando o sinal do nível de proficiência;
+  - `proficientLevel` continua retornando o nível numérico assinado;
+  - `bonus`, `level` e `mb` mantêm seus tratamentos específicos.
+- Depois desses casos, caminhos de atributo e propriedades gerais podem usar o runtime compartilhado; se não houver valor resolvido, o leitor legado continua como fallback.
+- A ficha passou a usar adaptadores `getActorSkillRows` e `getActorSkillModifier`, injetando o runtime atual para os cálculos exibidos, atualizações e controles de perícia.
+- Não houve alteração na estrutura persistida das perícias, nos níveis assinados, nos identificadores técnicos ou no motor de fórmulas.
+
+### Testes
+
+- Criado `tests/skills-property-integration.test.mjs`.
+- Verifica que `for` continua contextual à perícia (por exemplo, Força em Atletismo e Destreza em Acrobacia).
+- Verifica a resolução de aliases personalizados no mesmo cálculo.
+- Verifica que `getNexusSkillRows` e `getNexusSkillModifier` propagam a dependência opcional.
+- Verifica compatibilidade de chamadas antigas sem injeção do runtime.
+- Commit validado: `8f9b78b7ef648ab8ac106b28f52161c2850eb693`.
+- `Validate NEXUS` — execução #6416: sucesso.
+- `Validate and Release` — execução #8901: validação aprovada; release ignorada por se tratar de PR.
+- Suíte completa: **123/123 arquivos de teste aprovados**.
+
+**Limite mantido:** `getNexusAttributeValue()` e `getNexusBaseModifier()` mantêm suas próprias regras de cálculo e leitura de expressões. O resolvedor genérico não substitui a semântica interna desses helpers nem resolve referências de perícia recursivamente por um motor diferente.
