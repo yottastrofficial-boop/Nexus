@@ -15,8 +15,7 @@ import { renderPropertyPicker } from "./property-picker-view.js";
 import { activateActorSheetListeners } from "./actor-sheet-listeners.js";
 import { disposeActorSheetListenerResources } from "./actor-sheet-listener-lifecycle.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
-import { createActorPropertyDefinitionProvider } from "../core/actor-property-definitions.js";
-import { createActorPropertyReadModel } from "../core/property-read-model.js";
+import { createNexusActorPropertyRuntime } from "../core/actor-property-runtime.js";
 import { DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isImageSource, isVideoSource, isAudioSource, isUsableTokenSource, isSafeLink, setPreviewContent, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } from "./actor-sheet-media.js";
 import { activateCanvasViewport } from "./canvas-viewport.js";
 import { resolveNexusFloatingLayer } from "../core/window-layering.js";
@@ -29,12 +28,11 @@ import { applyGroupLayouts } from "../core/group-composition.js";
 import { normalizeGroupFrame, translateGroupFrame } from "../core/group-geometry.js";
 import { createGroupClipboardPayload, remapGroupClipboardPayload, getGroupClipboardTranslation } from "../core/group-clipboard.js";
 import { getNexusAttributeInitializationUpdates, migrateLegacyActorData } from "../core/migration-manager.js";
-import { normalizeActorAliasDefinition, getActorAliasCustomValue, resolveActorAliasPath } from "../core/actor-aliases.js";
+import { normalizeActorAliasDefinition, getActorAliasCustomValue } from "../core/actor-aliases.js";
 import { mergeLayoutSnapshots } from "../core/layout-merge.js";
 import { NEXUS_SKILLS, NEXUS_ATTRIBUTES, normalizeNexusProficientLevel, getNexusBaseModifier, getNexusSkillRows, getNexusSkillModifier, evaluateNexusSkillFormula } from "../core/skills.js";
 import { NEXUS_RULEBOOK_PROPERTY_DEFINITIONS, NEXUS_RULEBOOK_PROPERTY_PATHS, getNexusRulebookPropertyValue } from "../core/property-schema.js";
 import { normalizeNexusPropertyPath, normalizeNexusFormulaIdentifier } from "../core/property-paths.js";
-import { createNexusPropertyResolver } from "../core/property-resolver.js";
 import { evaluateNexusFormula, evaluateNexusExpression } from "../core/formula-engine.js";
 import { executeTriggeredActions, getTriggeredActions, getComponentInteractions, hasKeyboardInteraction, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, evaluateComponentRepresentation, renderPropertyPresentationEditor, renderInteractionMediaPreview, normalizeInteractionPropertyPath } from "../core/interactions.js";
 import { createNexusGroupShareCode, parseNexusGroupShareCode, createNexusLayoutShareCode, parseNexusLayoutShareCode, createNexusSharePackage, parseNexusSharePackage } from "../core/library-sharing.js";
@@ -134,29 +132,6 @@ const safeAliasKey = value => {
   const key = String(value ?? "").trim().replace(/^actor\./, "").replace(/^system\./, "");
   return /^[a-zA-Z][a-zA-Z0-9_-]*(?:\.[a-zA-Z][a-zA-Z0-9_-]*)*$/.test(key) && !key.split(".").some(part => ["__proto__", "prototype", "constructor"].includes(part)) ? key : "";
 };
-const actorPropertyDefinitions = createActorPropertyDefinitionProvider({
-  rulebookDefinitions: NEXUS_RULEBOOK_PROPERTY_DEFINITIONS,
-  skills: NEXUS_SKILLS,
-  attributes: NEXUS_ATTRIBUTES,
-  collectPropertyPaths,
-  getPath,
-  normalizeAliasDefinition,
-  safeAliasKey
-});
-const {
-  getNativePropertyDefinitions,
-  getAliasDefinitions,
-  getCustomAliasData,
-  invalidateNativePropertyCache,
-  invalidateAliasDefinitionCache
-} = actorPropertyDefinitions;
-const evaluateAliasExpression = (actor, expression, depth = 0) => {
-  if (depth > 8) return null;
-  return evaluateNexusFormula(expression, identifier =>
-    resolveNexusBinding(actor, resolveFormulaIdentifier(identifier), depth + 1).value
-  );
-};
-
 const normalizeRollAliasToken = value => String(value ?? "")
   .normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLocaleLowerCase("pt-BR");
 const RESERVED_ROLL_ALIAS_TOKENS = new Set([
@@ -241,38 +216,6 @@ const getNexusRollData = actor => {
   return data;
 };
 
-const resolveAliasPath = (actor, path) => {
-  const aliases = [...getNativePropertyDefinitions(actor), ...getAliasDefinitions(actor)];
-  // Canonical keys take precedence; legacy keys must identify exactly one alias.
-  const lookupPath = normalizeNexusPropertyPath(path);
-  const match = resolveActorAliasPath(aliases, lookupPath, normalizeNexusPropertyPath);
-  if (match.ambiguous) return { path: "", alias: null, suffix: "", ambiguous: true };
-  const alias = match.alias;
-  if (!alias) return { path, alias: null, suffix: "", ambiguous: false };
-  const suffix = match.suffix;
-  let targetPath = alias.targetPath ? [alias.targetPath, suffix].filter(Boolean).join(".") : "";
-  // Se o destino for um objeto de atributo/recurso, edite o campo interno
-  // sem substituir a estrutura inteira do Actor.
-  if (alias.targetPath && alias.type === "attribute") {
-    if (suffix === "value") {
-      const target = getPath(actor?.system ?? {}, alias.targetPath);
-      targetPath = target && typeof target === "object" && Object.hasOwn(target, "value")
-        ? `${alias.targetPath}.value`
-        : alias.targetPath;
-    } else if (["name", "exib", "exibicao", "checkbonus", "roll"].includes(suffix)) targetPath = "";
-  }
-  if (alias.targetPath && alias.type === "resource") {
-    if (["value", "max"].includes(suffix)) {
-      const target = getPath(actor?.system ?? {}, alias.targetPath);
-      targetPath = target && typeof target === "object" && Object.hasOwn(target, suffix)
-        ? `${alias.targetPath}.${suffix}`
-        : (suffix === "value" ? alias.targetPath : "");
-    } else if (suffix === "percentage") targetPath = alias.targetPath;
-    else if (["name", "exib", "exibicao"].includes(suffix)) targetPath = "";
-  }
-  return { path: targetPath, alias, suffix, ambiguous: false };
-};
-
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const getFoundryDefaultTokenImage = actor => {
   // identity.token.img pode existir como dado real do sistema; não deve ser
@@ -282,17 +225,30 @@ const getFoundryDefaultTokenImage = actor => {
   const actorImage = String(actor?.img ?? "").trim();
   return [systemTokenImage, prototypeImage, actorImage].find(isUsableTokenSource) ?? DEFAULT_FOUNDRY_TOKEN_IMAGE;
 };
-resolveNexusBinding = createNexusPropertyResolver({
+const actorPropertyRuntime = createNexusActorPropertyRuntime({
   evaluateExpression: evaluateNexusExpression,
+  evaluateFormula: evaluateNexusFormula,
   resolveFormulaIdentifier,
   normalizePropertyPath: normalizeNexusPropertyPath,
   getDefaultTokenImage: getFoundryDefaultTokenImage,
-  getPath,
   getRulebookPropertyValue: getNexusRulebookPropertyValue,
-  resolveAliasPath,
-  getCustomAliasValue: (actor, alias) => getActorAliasCustomValue(getCustomAliasData(actor), alias),
-  evaluateAliasExpression
-}).resolve;
+  rulebookDefinitions: NEXUS_RULEBOOK_PROPERTY_DEFINITIONS,
+  skills: NEXUS_SKILLS,
+  attributes: NEXUS_ATTRIBUTES,
+  collectPropertyPaths,
+  getPath,
+  normalizeAliasDefinition,
+  safeAliasKey
+});
+const {
+  getNativePropertyDefinitions,
+  getAliasDefinitions,
+  getCustomAliasData,
+  invalidateNativePropertyCache,
+  invalidateAliasDefinitionCache,
+  resolveAliasPath
+} = actorPropertyRuntime;
+resolveNexusBinding = actorPropertyRuntime.resolve;
 const getTokenImageSource = (actor, component, boundValue = "") => {
   const customRaw = String(component?.tokenImage ?? "").trim();
   const customBinding = customRaw.match(/^\{\{\s*([^{}]+?)\s*\}\}$/);
