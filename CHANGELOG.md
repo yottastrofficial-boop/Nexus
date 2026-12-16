@@ -1,5 +1,7 @@
 ## 1.0.0.256 — restauração do Explorer e correção das janelas ApplicationV2
 
+- Integração na `main`; CI, contratos de regressão e construção do pacote Foundry aprovados. Publicação estável executada pelo workflow oficial.
+
 - Restaura a composição da Biblioteca com base no Explorer V2 estável da versão 1.0.0.176, conferindo cinco áreas independentes no shell e grades internas para navegação, recursos e Inspector.
 - Corrige o posicionamento dos elementos: abas, navegação, barra de comandos, filtros e área de trabalho não disputam as mesmas linhas.
 - Mantém navegação lateral, lista de recursos e Inspector em colunas adjacentes em desktop; o Inspector passa para baixo somente em janelas estreitas.
