@@ -642,7 +642,7 @@ html.nexus-design-system .nexus-library-application {
 }
 html.nexus-design-system .nexus-library-application .nexus-library-panel {
   grid-template-columns: var(--nexus-library-navigation-width) 5px minmax(0, 1fr) !important;
-  grid-template-rows: auto auto auto auto minmax(0, 1fr) !important;
+  grid-template-rows: auto auto auto minmax(0, 1fr) !important;
   gap: 7px !important;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-tabs {
@@ -4772,7 +4772,7 @@ html.nexus-design-system .nexus-library-application .nexus-library-filter-wrap:n
 html.nexus-design-system .nexus-library-application .nexus-library-body {
   display: grid !important;
   grid-column: 1 !important;
-  grid-row: 4 / -1 !important;
+  grid-row: 4 !important;
   grid-template-columns: minmax(160px, var(--nexus-library-sidebar-width, 184px)) 5px minmax(0, 1fr) !important;
   grid-template-rows: minmax(0, 1fr) auto !important;
   gap: 0 8px !important;
@@ -4797,8 +4797,7 @@ html.nexus-design-system .nexus-library-application .nexus-library-sidebar-resiz
 html.nexus-design-system .nexus-library-application .nexus-library-section-panel {
   grid-column: 3 !important;
   grid-row: 1 !important;
-  display: grid !important;
-  grid-template-rows: minmax(0, 1fr) auto !important;
+  display: block !important;
   min-width: 0 !important;
   min-height: 0 !important;
   height: 100% !important;
@@ -4882,7 +4881,7 @@ html.nexus-design-system .nexus-library-application .nexus-library-actions-menu[
 
 /* Desktop and normal Foundry window widths keep the Inspector beside resources.
    Stack it only when the actual viewport is narrow enough for a usable column. */
-@media (max-width: 680px) {
+@media (max-width: 760px) {
   html.nexus-design-system .nexus-library-application .nexus-library-body {
     grid-template-columns: minmax(0, 1fr) !important;
     grid-template-rows: minmax(0, 1fr) auto !important;
