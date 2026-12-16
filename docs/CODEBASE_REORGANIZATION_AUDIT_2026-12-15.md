@@ -713,4 +713,23 @@ As alterações foram aplicadas seletivamente sobre a implementação atual da b
 
 ### PR #213 — separação de provedores
 
-A separação integral de `library-resource-registry.js` em providers e utilitários ainda não foi aplicada. A PR #213 parte de uma base anterior e propõe substituir o registro atual por uma versão substancialmente menor, movendo centenas de linhas de comportamento para arquivos novos. Como a branch atual contém alterações posteriores no registro e na Biblioteca, copiar essa versão integralmente poderia descartar correções recentes. A funcionalidade foi mantida intacta; a extração precisa ser refeita a partir do código atual, em etapa isolada, com comparação de contrato e testes antes de substituir o ponto de entrada.
+A implementação antiga da PR não foi copiada integralmente. A separação foi refeita a partir do conteúdo mais recente da branch, preservando o comportamento atual. O resultado final está registrado na seção 19 abaixo.
+
+## 19. Separação dos provedores da Biblioteca (#213)
+
+A separação foi refeita usando a implementação atual, evitando substituir o registro atualizado por arquivos antigos da PR #213.
+
+- Criado `scripts/core/library-resource-utils.js` para normalização de recursos, limites de paginação, referências, tipos de coleção, pastas padrão, prévias de tema e filtros de texto.
+- Criado `scripts/core/library-nexus-provider.js` com o provider de recursos NEXUS.
+- Criado `scripts/core/library-foundry-provider.js` com o provider de documentos do Foundry.
+- `library-resource-registry.js` foi reduzido a um registro genérico e à composição dos providers. Mantém os exports anteriores de `createNexusLibraryProvider` e `createFoundryLibraryProvider`, preservando os imports existentes.
+- O cache assíncrono de metadados da etapa anterior permanece no provider NEXUS via `getOrCreateWeakPromise()`.
+- Os providers continuam usando as mesmas dependências e regras de catálogo, busca, coleções, ações, pastas e documentos; a mudança foi estrutural, sem alteração deliberada do contrato externo.
+
+### Validação
+
+- Commit validado: `92062ee82aab981e5cc0225a0ae0ce45bce3fbce`.
+- `Validate NEXUS` — execução #6537 (push): sucesso.
+- `Validate NEXUS` — execução #6538 (pull request): sucesso.
+- `Validate and Release` — execução #8957: validação aprovada; release ignorada por se tratar de PR.
+- Suíte completa: **126/126 arquivos de teste aprovados**.
