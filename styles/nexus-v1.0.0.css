@@ -4453,7 +4453,6 @@ dialog:has(.nexus-layout-edit-form) input { color:var(--nexus-panel-text,#e7edf5
  .nexus-interaction-condition { grid-template-columns:minmax(0,1fr) !important; }
  .nexus-interaction-condition > .nexus-interaction-field:first-child { grid-column:auto; }
  .nexus-interaction-condition > .nexus-interaction-button { justify-self:end; }
- .nexus-panel-window .nexus-alias-existing > label { grid-template-columns:minmax(0,1fr) !important; }
 }
 
 /* 1.0.0.19 — Biblioteca responsiva e correção de conflitos de dimensionamento. */
