@@ -16,6 +16,7 @@ import { activateActorSheetListeners } from "./actor-sheet-listeners.js";
 import { disposeActorSheetListenerResources } from "./actor-sheet-listener-lifecycle.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { createNexusActorPropertyRuntime } from "../core/actor-property-runtime.js";
+import { collectActorPropertyPaths } from "../core/actor-property-definitions.js";
 import { DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isImageSource, isVideoSource, isAudioSource, isUsableTokenSource, isSafeLink, setPreviewContent, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } from "./actor-sheet-media.js";
 import { activateCanvasViewport } from "./canvas-viewport.js";
 import { resolveNexusFloatingLayer } from "../core/window-layering.js";
@@ -90,32 +91,10 @@ const getPath = (object, path) => {
   if (!path || parts.some(part => !part || ["__proto__", "prototype", "constructor"].includes(part))) return undefined;
   return parts.reduce((value, key) => value?.[key], object);
 };
-const collectPropertyPaths = actor => {
-  const paths = new Set();
-  // actor.system é a fonte ativa. Não percorremos _source/toObject em paralelo:
-  // isso duplicava a mesma árvore e expunha representações internas do Foundry.
-  const source = actor?.system ?? {};
-  const visit = (value, prefix = "", depth = 0) => {
-    if (!value || typeof value !== "object" || Array.isArray(value) || depth > 8) return;
-    for (const [key, child] of Object.entries(value)) {
-      if (["__proto__", "prototype", "constructor", "_id", "id", "uuid", "sort", "folder", "ownership", "flags"].includes(key)) continue;
-      if (!prefix && ["name", "names"].includes(key)) continue;
-      const path = prefix ? `${prefix}.${key}` : key;
-      if (child === null || ["string", "number", "boolean"].includes(typeof child) || Array.isArray(child)) paths.add(path);
-      else if (child && typeof child === "object") {
-        // Percorre a estrutura inteira. value/max são caminhos úteis, mas não
-        // tornam os demais campos irmãos menos válidos para o editor.
-        visit(child, path, depth + 1);
-      }
-    }
-  };
-  visit(source);
-  for (const path of NEXUS_RULEBOOK_PROPERTY_PATHS) paths.add(path);
-  // Propriedades virtuais estáveis: separam retrato, arte do token e moldura
-  // sem duplicar URLs em componentes. São resolvidas para campos reais do Foundry.
-  for (const path of ["identity.portrait.img", "identity.token.img", "identity.token.border"]) paths.add(path);
-  return paths;
-};
+const collectPropertyPaths = actor => collectActorPropertyPaths(actor, {
+  rulebookPaths: NEXUS_RULEBOOK_PROPERTY_PATHS,
+  virtualPaths: ["identity.portrait.img", "identity.token.img", "identity.token.border"]
+});
 
 const replaceLayoutBindingPaths = (layouts, oldKey, newKey) => {
   if (!oldKey || !newKey || oldKey === newKey) return;
