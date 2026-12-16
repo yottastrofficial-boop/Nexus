@@ -120,3 +120,58 @@ test("fechar a Biblioteca resolve a operação pendente e descarta recursos uma 
   assert.equal(application._explorer, null);
   assert.equal(application._libraryOperation, null);
 });
+
+
+test("a Biblioteca clona profundamente os padrões congelados de ApplicationV2", () => {
+  const deepFreeze = value => {
+    if (!value || typeof value !== "object" || Object.isFrozen(value)) return value;
+    for (const nested of Object.values(value)) deepFreeze(nested);
+    return Object.freeze(value);
+  };
+  class FrozenApplicationV2 {
+    static DEFAULT_OPTIONS = deepFreeze({
+      classes: ["application"],
+      position: { width: 640, height: 480 },
+      window: { title: "Foundry" }
+    });
+    constructor(options = {}) { this.options = options; }
+  }
+  const mergeObject = (target, source, options = {}) => {
+    assert.equal(options.inplace, true, "A mesclagem deve ocorrer somente no clone mutável.");
+    assert.equal(Object.isFrozen(target), false);
+    assert.equal(Object.isFrozen(target.position), false);
+    assert.equal(Object.isFrozen(target.window), false);
+    for (const [key, value] of Object.entries(source)) {
+      if (value && typeof value === "object" && !Array.isArray(value) &&
+          target[key] && typeof target[key] === "object" && !Array.isArray(target[key])) {
+        mergeObject(target[key], value, { inplace: true });
+      } else target[key] = value;
+    }
+    return target;
+  };
+  const clone = value => {
+    if (Array.isArray(value)) return value.map(clone);
+    if (value && typeof value === "object") return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, clone(item)]));
+    return value;
+  };
+  const previousFoundry = globalThis.foundry;
+  globalThis.foundry = { utils: { deepClone: clone, mergeObject } };
+  try {
+    const LibraryApplication = createLibraryApplicationClass({
+      ApplicationV2: FrozenApplicationV2,
+      HandlebarsApplicationMixin: Base => class extends Base {},
+      registry: { list: async () => ({ items: [], total: 0, hasMore: false, cursor: {} }) },
+      getPreferences: () => ({ schemaVersion: 1, folders: [], assignments: {}, favorites: [], recent: [] }),
+      savePreferences: async value => value
+    });
+    assert.equal(Object.isFrozen(LibraryApplication.DEFAULT_OPTIONS.position), false);
+    assert.equal(Object.isFrozen(LibraryApplication.DEFAULT_OPTIONS.window), false);
+    assert.equal(LibraryApplication.DEFAULT_OPTIONS.position.width, 900);
+    assert.equal(LibraryApplication.DEFAULT_OPTIONS.position.height, 600);
+    assert.equal(FrozenApplicationV2.DEFAULT_OPTIONS.position.width, 640,
+      "The Foundry defaults must remain immutable and unchanged.");
+  } finally {
+    if (previousFoundry === undefined) delete globalThis.foundry;
+    else globalThis.foundry = previousFoundry;
+  }
+});
