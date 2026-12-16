@@ -90,3 +90,46 @@ test("LogicRuntime recebe o valor atual do Actor, inclusive zero", async () => {
   assert.equal(result.status, "success");
   assert.deepEqual(result.conditionResults, [true]);
 });
+
+test("LogicRuntime preserva false e propriedades virtuais, mas não interpreta alias ambíguo como valor vazio", async () => {
+  const registry = createLogicRegistry({ schemas: createNexusLogicSchemas() });
+  registry.register({
+    id: "nexus.test.flow.property-edge-cases",
+    type: "flow",
+    payload: {
+      conditions: [
+        { id: "false-value", expression: "@custom.enabled == false" },
+        { id: "virtual-token", expression: '@identity.token.img == "default-token.webp"' },
+        { id: "ambiguous-alias", expression: '@legacy.power == ""' }
+      ],
+      actions: []
+    }
+  });
+  const logic = createLogicRuntime({
+    registry,
+    resolveProperty: (path, context) => {
+      const actor = context.actor;
+      if (actor?.documentName !== "Actor") return undefined;
+      const binding = properties.get(actor, path);
+      return binding?.ambiguous ? undefined : binding?.value;
+    }
+  });
+  const flags = {
+    nativeProperties: [],
+    aliases: [
+      { id: "first", key: "custom.first", legacyKeys: ["legacy.power"], label: "Primeiro", category: "custom", type: "number" },
+      { id: "second", key: "custom.second", legacyKeys: ["legacy.power"], label: "Segundo", category: "custom", type: "number" }
+    ],
+    customData: { custom: { first: 1, second: 2 } }
+  };
+  const actor = {
+    documentName: "Actor",
+    system: { custom: { enabled: false }, legacy: { power: 99 } },
+    getFlag: (_scope, key) => flags[key]
+  };
+
+  const result = await logic.runFlow(registry.resolve("nexus.test.flow.property-edge-cases", "flow"), { actor });
+
+  assert.equal(result.status, "success");
+  assert.deepEqual(result.conditionResults, [true, true, false]);
+});
