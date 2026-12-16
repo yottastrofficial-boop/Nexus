@@ -1,4 +1,5 @@
 import { buildFoundryDocumentSearchRecord } from "./foundry-document-bridge.js";
+import { matchesLibrarySearchQuery } from "./library-search-query.js";
 import { createActorFromLibraryTemplate } from "./actor-library-template.js";
 import { safeLimit, safeOffset } from "./library-resource-utils.js";
 
