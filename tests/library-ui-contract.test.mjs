@@ -14,6 +14,7 @@ const tabManager = readFileSync(new URL("../scripts/library/library-tab-manager.
 const libraryPreferences = readFileSync(new URL("../scripts/core/library-preferences.js", import.meta.url), "utf8");
 const resourceRegistry = readFileSync(new URL("../scripts/core/library-resource-registry.js", import.meta.url), "utf8");
 const resourceUtils = readFileSync(new URL("../scripts/core/library-resource-utils.js", import.meta.url), "utf8");
+const nexusProvider = readFileSync(new URL("../scripts/core/library-nexus-provider.js", import.meta.url), "utf8");
 const catalogExplorer = readFileSync(new URL("../scripts/library/catalog-explorer.js", import.meta.url), "utf8");
 const themeInspector = readFileSync(new URL("../scripts/library/theme-inspector.js", import.meta.url), "utf8");
 const previewRenderer = readFileSync(new URL("../scripts/library/preview-renderer.js", import.meta.url), "utf8");
@@ -214,7 +215,7 @@ assert.doesNotMatch(libraryTemplate, /data-library-create-collection/, "Empty co
 assert.doesNotMatch(libraryTemplate, /data-library-tag|nexus-library-tag-options/, "Tags are not exposed as a dedicated filter; they remain searchable through the global query.");
 assert.match(libraryApplication, /data-library-resize[\s\S]*?pointerdown[\s\S]*?setPointerCapture/, "Sidebar and Inspector resize hit areas must work with pointer input.");
 assert.doesNotMatch(libraryApplication, /defaultFolderFilters/, "Folders must not be hard-filtered by resource type; personal assignment controls location.");
-assert.ok(resourceUtils.includes("getDefaultLibraryFolderId") && resourceRegistry.includes("libraryFolderId: entry.libraryFolderId ?? getDefaultLibraryFolderId(collection, entry)"), "Personal themes and styles must receive canonical default folder IDs.");
+assert.ok(resourceUtils.includes("getDefaultLibraryFolderId") && nexusProvider.includes("libraryFolderId: entry.libraryFolderId ?? getDefaultLibraryFolderId(collection, entry)"), "Personal themes and styles must receive canonical default folder IDs.");
 assert.match(resourceUtils, /nexus-base-nexus-temas/);
 assert.match(resourceUtils, /nexus-base-assets-fontes/);
 assert.match(libraryApplication, /folderFilter: null/);
