@@ -27,10 +27,10 @@ for (const selector of cascadeSafeSelectors) {
   assert.ok(final.includes(selector), `The final layout must use the legacy cascade specificity: ${selector}`);
 }
 
-assert.match(final, /--nexus-library-navigation-width:\s*200px/);
-assert.match(final, /--nexus-library-inspector-width:\s*200px/);
 assert.match(final, /grid-template-columns:\s*minmax\(200px, var\(--nexus-library-navigation-width, 200px\)\) 6px minmax\(0, 1fr\)/);
 assert.match(final, /grid-template-columns:\s*minmax\(0, 1fr\) 6px minmax\(200px, var\(--nexus-library-inspector-width, 200px\)\)/);
+assert.match(app, /navigation: clampPanelWidth\(this\._libraryPanelSizes\?\.navigation, 200, 180, 360\)/);
+assert.match(app, /inspector: clampPanelWidth\(this\._libraryPanelSizes\?\.inspector, 200, 200, 460\)/);
 assert.match(final, /flex-wrap:\s*nowrap\s*!important/);
 assert.match(final, /\.nexus-library-new-menu\s*\{[\s\S]*?z-index:\s*100\s*!important/);
 assert.match(final, /\.nexus-library-actions-popover\s*\{[\s\S]*?z-index:\s*100\s*!important/);
