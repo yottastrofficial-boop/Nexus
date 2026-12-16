@@ -1,6 +1,6 @@
 # NEXUS RPG
 
-**Versão 1.0.0.254 — modernização da ficha e consolidação arquitetural.** Esta versão moderniza menus e editores, aprimora o Inspector contextual, reforça a arquitetura de propriedades e Biblioteca e corrige a atualização imediata dos valores de recursos.
+**Versão 1.0.0.255 — correção estrutural da Biblioteca e padronização dos menus.** Restaura o layout horizontal da Biblioteca em desktop, mantém o Inspector ao lado dos recursos, corrige áreas de interação dos menus e reforça os grupos horizontais dos editores.
 
 **Versão 1.0.0.253 — versão estável anterior.** Continuidade das bordas do Canvas, com máscara apenas nos trechos efetivamente compartilhados entre componentes e molduras de grupos.
 
