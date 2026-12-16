@@ -23,11 +23,11 @@ assert.match(sheet, /panelKeys\.filter\(key => key !== "library"\)/,
 assert.match(sheet, /\[400, 600\]/,
   "The standard editor menu size must remain 400 × 600.");
 assert.match(panelWindow, /position: \{ width: 400, height: 600, minWidth: 320, minHeight: 360 \}/);
-assert.match(panelWindow, /foundry\\.utils\\.deepClone\\(ApplicationV2\\.DEFAULT_OPTIONS/,
+assert.match(panelWindow, /foundry\.utils\.deepClone\(ApplicationV2\.DEFAULT_OPTIONS/,
   "ApplicationV2 defaults must be deeply cloned before nested panel options are merged.");
-assert.match(panelWindow, /mergeObject\\(defaults,[\\s\\S]*?inplace:\\s*true/,
+assert.match(panelWindow, /mergeObject\(defaults,[\s\S]*?inplace:\s*true/,
   "Panel window options must merge into the fresh mutable clone, never the frozen Foundry defaults.");
-assert.doesNotMatch(panelWindow, /mergeObject\\(ApplicationV2\\.DEFAULT_OPTIONS/,
+assert.doesNotMatch(panelWindow, /mergeObject\(ApplicationV2\.DEFAULT_OPTIONS/,
   "The panel window must not pass the frozen ApplicationV2 defaults directly to mergeObject.");
 assert.match(panelWindow, /resizable:\s*true/,
   "Editor windows must support user-controlled resizing.");
