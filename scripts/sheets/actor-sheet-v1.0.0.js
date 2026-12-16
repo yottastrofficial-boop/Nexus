@@ -4,7 +4,7 @@ import { createLibraryDefinition, createLibraryComponentInstance, applyLibraryLa
 import { writeNexusLibraryCollection } from "../core/library-store.js";
 import { DEFAULT_LAYOUT, THEME_TOKENS, THEME_PALETTES, applyScopedTheme } from "../core/theme.js";
 import { NexusPanelWindow } from "./panel-window.js";
-import { normalizeSheetSelection, resolveSheetFocusTarget } from "./sheet-focus-controller.js";
+import { SheetSelectionState } from "./sheet-focus-controller.js";
 import { installCanvasFit } from "./canvas-fit.js";
 import { buildPropertyPickerCatalog } from "../core/property-catalog.js";
 import { renderPropertyPicker } from "./property-picker-view.js";
@@ -523,6 +523,17 @@ export class NexusActorSheet extends NexusActorSheetBase {
     position: { width: 800, height: 800 },
     window: { resizable: true }
   }, { inplace: false });
+
+  /** One selection/focus state per sheet. Legacy private names below delegate to it. */
+  get selection() { return this._nexusSelection ??= new SheetSelectionState(); }
+  get _selectedIds() { return this.selection.ids; }
+  set _selectedIds(value) { this.selection.replaceIds(value); }
+  get _selectedGroupId() { return this.selection.groupId; }
+  set _selectedGroupId(value) { this.selection.setGroupId(value); }
+  get _componentEditorTargetId() { return this.selection.editorTargetId; }
+  set _componentEditorTargetId(value) { this.selection.setEditorTargetId(value); }
+  get _activePanelWindowKey() { return this.selection.focusedPanelKey; }
+  set _activePanelWindowKey(value) { this.selection.setFocusedPanel(value); }
 
   static PARTS = {
     main: { template: "systems/nexus/templates/actors/actor-sheet.hbs" }
@@ -3265,10 +3276,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
   _setSelection(html, ids) {
     const components = this._currentLayout?.components ?? [];
-    const normalizedSelection = normalizeSheetSelection(ids, components);
-    this._selectedIds = new Set(normalizedSelection);
-    if (normalizedSelection.length === 1) this._componentEditorTargetId = normalizedSelection[0];
-    else this._componentEditorTargetId = null;
+    this.selection.invalidate(components, this._currentLayout?.groups ?? []);
+    this.selection.select(ids, components);
     const sheetRoot = this.element?.querySelector?.(".nexus-sheet") ?? html?.[0] ?? this.element;
     const componentNodes = sheetRoot?.querySelectorAll?.(".nexus-component") ?? [];
     const groups = this._currentLayout?.groups ?? [];
@@ -3311,7 +3320,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       });
     }
     for (const root of [this._nexusPanelWindows?.get("layers")?.panel, this.element]) root?.querySelector?.(".nexus-layer-commands")?._refreshDestinations?.();
-    const one = resolveSheetFocusTarget({ selectedIds: this._selectedIds, focusTargetId: this._componentEditorTargetId, components });
+    const one = this.selection.inspectorTarget(components);
     this._componentEditorTargetId = one?.id ?? null;
     const selectedGroup = groupsById.get(this._selectedGroupId);
     const componentPanel = this._nexusPanelWindows?.get("component")?.panel;

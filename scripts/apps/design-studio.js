@@ -51,6 +51,8 @@ export function createDesignStudioApplicationClass({
   }
 
   const BaseApplication = HandlebarsApplicationMixin(ApplicationV2);
+  const RENDER_STATES = ApplicationV2.RENDER_STATES ?? {};
+  const isStudioAlive = application => application.rendered === true || application.state === (RENDER_STATES.RENDERING ?? 3);
   // ApplicationV2 mutates nested position options during construction. Foundry's
   // submenu can pass frozen option objects, so clone inherited defaults first.
   const inheritedOptions = clone(ApplicationV2.DEFAULT_OPTIONS ?? {});
@@ -81,7 +83,6 @@ export function createDesignStudioApplicationClass({
         ...(options?.position && typeof options.position === "object" ? { position: { ...options.position } } : {})
       };
       super(mutableOptions);
-      design.application = this;
       this._target = globalThis.game?.user?.isGM ? "world" : "user";
       this._library = library;
       this._draft = null;
@@ -95,6 +96,14 @@ export function createDesignStudioApplicationClass({
         globalThis.ui?.notifications?.warn?.("O Mestre desativou a personalização visual para esta campanha.");
         return false;
       }
+      // One Studio at a time: the Settings menu builds a new instance per click, and the
+      // fixed window id would otherwise replace the open window's DOM and lose its draft.
+      const existing = design.application;
+      if (existing && existing !== this && isStudioAlive(existing)) {
+        existing.bringToFront?.();
+        return false;
+      }
+      design.application = this;
       return super._canRender?.(options);
     }
 
