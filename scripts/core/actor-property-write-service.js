@@ -84,13 +84,18 @@ export function createActorPropertyWriteService({
     }
 
     const resolvedPath = runtime.resolve(actor, path);
-    if (resolvedPath?.ambiguous) {
+    const aliasInfo = resolvedPath?.alias ? runtime.resolveAliasPath(actor, path) : null;
+    if (resolvedPath?.ambiguous || aliasInfo?.ambiguous) {
       throw new ActorPropertyWriteError(
         "ambiguous-alias",
         "A propriedade possui referências antigas ambíguas e não pode ser alterada com segurança."
       );
     }
-    const targetPath = resolvedPath?.virtual ? resolvedPath.sourcePath : resolvedPath?.path;
+    const targetPath = resolvedPath?.virtual
+      ? resolvedPath.sourcePath
+      : resolvedPath?.alias
+        ? (aliasInfo?.path || "")
+        : resolvedPath?.path;
     const skillFormulaMatch = path.match(/^skills\.([a-zA-Z0-9_-]+)\.formula$/);
     const trimmedValue = typeof rawValue === "string" ? rawValue.trim() : rawValue;
     let value = rawValue;
@@ -200,8 +205,7 @@ export function createActorPropertyWriteService({
       await actor.update({ "prototypeToken.ring.colors.ring": color }, { render: false });
       value = color;
     } else if (resolvedPath?.alias && !targetPath) {
-      const aliasInfo = runtime.resolveAliasPath(actor, path);
-      const suffix = aliasInfo.suffix === "exib" ? "exibicao" : aliasInfo.suffix;
+      const suffix = aliasInfo?.suffix === "exib" ? "exibicao" : aliasInfo?.suffix;
       const customPath = [
         resolvedPath.alias.key,
         suffix || (["attribute", "resource"].includes(resolvedPath.alias.type) ? "value" : "")
