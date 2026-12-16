@@ -81,8 +81,8 @@ export function createNexusActorPropertyRuntime({
   const getNativePropertyDefinitions = actor => getProvider(actor).getNativePropertyDefinitions(actor);
   const getAliasDefinitions = actor => getProvider(actor).getAliasDefinitions(actor);
   const getCustomAliasData = actor => getProvider(actor).getCustomAliasData(actor);
-  const invalidateNativePropertyCache = actor => getProvider(actor).invalidateNativePropertyCache(actor);
-  const invalidateAliasDefinitionCache = actor => getProvider(actor).invalidateAliasDefinitionCache(actor);
+  const invalidateNativePropertyCache = actor => providers.get(actor)?.invalidateNativePropertyCache(actor);
+  const invalidateAliasDefinitionCache = actor => providers.get(actor)?.invalidateAliasDefinitionCache(actor);
 
   const resolveAliasPath = (actor, path) => {
     const provider = getProvider(actor);
