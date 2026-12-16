@@ -25,6 +25,8 @@ test("picker compÃµe e armazena snapshot do read model e reutiliza apenas o catÃ
   assert.match(picker, /const readModel=createActorPropertyReadModel\(/);
   assert.match(picker, /list\._nexusReadModel=readModel/);
   assert.match(picker, /list\._nexusCatalog=readModel\.catalog/);
+  assert.match(picker, /const readModelIsCurrent=/);
+  assert.match(picker, /list\._nexusReadModelRevision=actorRevision/);
   assert.match(picker, /buildCatalog:options=>cachedCatalog\?\?buildPropertyPickerCatalog\(options\)/);
   assert.doesNotMatch(picker, /list\._nexusCatalog=buildPropertyPickerCatalog\(/);
 });
