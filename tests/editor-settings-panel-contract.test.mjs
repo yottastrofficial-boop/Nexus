@@ -13,7 +13,7 @@ const settingsPanel = template.slice(start, end);
 
 assert.ok(settingsPanel.includes('aria-label="Configurações do editor"'));
 assert.ok(settingsPanel.includes("<h3>Organização</h3>"));
-assert.doesNotMatch(settingsPanel, /nexus-settings-rail|nexus-settings-drawer|data-settings-section=/,
+assert.doesNotMatch(settingsPanel, /nexus-settings-rail|nexus-settings-drawer|data-settings-section=|data-settings-panel=/,
   "A categoria única não deve manter navegação ou drawer redundante.");
 
 for (const key of ["gridEnabled", "snapEnabled", "gridSize", "guidesEnabled"]) {
