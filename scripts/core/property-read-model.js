@@ -6,6 +6,27 @@ const normalizePath = value => String(value ?? "")
 
 const isObjectRecord = value => !!value && typeof value === "object" && !Array.isArray(value);
 
+export function snapshotActorPropertyValue(value, seen = new WeakMap(), depth = 0) {
+  if (value === null || typeof value !== "object") return value;
+  if (depth > 12) return null;
+  if (seen.has(value)) return seen.get(value);
+  if (Array.isArray(value)) {
+    const copy = [];
+    seen.set(value, copy);
+    for (const item of value) copy.push(snapshotActorPropertyValue(item, seen, depth + 1));
+    return Object.freeze(copy);
+  }
+  const prototype = Object.getPrototypeOf(value);
+  if (prototype !== Object.prototype && prototype !== null) return value;
+  const copy = {};
+  seen.set(value, copy);
+  for (const [key, item] of Object.entries(value)) {
+    if (["__proto__", "prototype", "constructor"].includes(key)) continue;
+    copy[key] = snapshotActorPropertyValue(item, seen, depth + 1);
+  }
+  return Object.freeze(copy);
+}
+
 /**
  * Compose a read-only, Actor-scoped snapshot of property definitions and values.
  *
@@ -129,6 +150,12 @@ export function createActorPropertyReadModel({
       destination = { kind, path };
     }
 
+    const aliasSnapshot = alias
+      ? Object.freeze({
+        ...alias,
+        ...(Array.isArray(alias.legacyKeys) ? { legacyKeys: Object.freeze([...alias.legacyKeys]) } : {})
+      })
+      : null;
     const entry = {
       id: definition.id,
       key: definition.key,
@@ -137,8 +164,8 @@ export function createActorPropertyReadModel({
       category: definition.category,
       origin: definition.origin,
       targetPath: definition.targetPath,
-      legacyKeys: definition.legacyKeys,
-      value,
+      legacyKeys: Array.isArray(definition.legacyKeys) ? Object.freeze([...definition.legacyKeys]) : definition.legacyKeys,
+      value: snapshotActorPropertyValue(value),
       hasValue,
       sourcePath,
       destination: Object.freeze(destination),
@@ -147,12 +174,8 @@ export function createActorPropertyReadModel({
       ambiguous,
       readOnly: ambiguous || resolved.readOnly === true || definition.readOnly === true,
       formula: resolved.formula ?? definition.formula ?? "",
-      alias
+      alias: aliasSnapshot
     };
-
-    if (Array.isArray(entry.legacyKeys)) {
-      entry.legacyKeys = Object.freeze([...entry.legacyKeys]);
-    }
     return Object.freeze(entry);
   });
 
