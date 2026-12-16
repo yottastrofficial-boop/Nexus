@@ -1,3 +1,5 @@
+import { snapshotActorPropertyValue } from "./property-read-model.js";
+
 /**
  * Public read-only facade for NEXUS Actor properties.
  *
@@ -34,7 +36,13 @@ export function createActorPropertyReadService({
     ...options,
     buildCatalog: options.buildCatalog ?? buildCatalog
   });
-  const get = (actor, path) => runtime.resolve(assertActor(actor), normalizePath(path));
+  const get = (actor, path) => {
+    const result = runtime.resolve(assertActor(actor), normalizePath(path)) ?? {};
+    return Object.freeze({
+      ...result,
+      value: snapshotActorPropertyValue(result.value)
+    });
+  };
   const list = (actor, options) => read(actor, options).list;
   const catalog = (actor, options) => read(actor, options).catalog;
   const describe = (actor, path, options = {}) => {
