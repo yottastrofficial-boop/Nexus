@@ -29,15 +29,16 @@ for (const hook of [
   "[data-component-setting-reset]", "[data-group-setting]"
 ]) assert.ok(sheetLogic.includes(hook), `A lógica do editor deve preservar ${hook}.`);
 
-assert.doesNotMatch(legacy, /\\.nexus-inspector-section(?![-\\w])/,
+assert.ok(!legacy.includes(".nexus-inspector-section {"),
   "O CSS legado não deve continuar definindo superfícies do inspetor.");
 
-const flatRuleStart = floating.indexOf(
-  "html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(\\n  .nexus-inspector-section,"
-);
+const flatSelector = `.nexus-inspector-section,
+  .nexus-group-inspector-block`;
+const flatRuleStart = floating.indexOf(flatSelector);
 assert.notEqual(flatRuleStart, -1, "A regra plana das seções do inspetor deve existir.");
-const flatRuleEnd = floating.indexOf(") {", flatRuleStart);
-const flatRule = floating.slice(flatRuleStart, flatRuleEnd + 3);
+const flatRuleOpen = floating.indexOf("{", flatRuleStart);
+const flatRuleEnd = floating.indexOf("}", flatRuleOpen);
+const flatRule = floating.slice(flatRuleOpen, flatRuleEnd + 1);
 assert.match(flatRule, /border-bottom: 1px solid/);
 assert.match(flatRule, /background: transparent/);
 assert.doesNotMatch(flatRule, /border: 1px solid|padding: 12px|background: color-mix/,
