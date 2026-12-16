@@ -1,3 +1,15 @@
+## 1.0.0.254 — modernização da ficha e consolidação arquitetural
+
+- Moderniza os menus e editores com Inspector contextual, busca hierárquica, busca de propriedades e comportamentos e diagnósticos de configuração.
+- Torna a sequência de ações explícita e acrescenta resumos estruturais, diagnóstico de conflitos de atalhos e estados de integridade dos comportamentos.
+- Consolida fronteiras arquiteturais da Biblioteca, serviços de propriedades, runtime de leitura, coordenação de gravações e ciclo de vida da ficha.
+- Preserva a fachada pública `game.nexus.*`, identificadores, caminhos canônicos, formatos persistidos e compatibilidade dos layouts.
+- Corrige a edição de valores atuais/máximos do Inspector: prévia visual imediata, persistência serializada, flush ao perder foco e no teardown e recuperação visual em caso de falha.
+- Acrescenta testes para o coordenador de edição de recursos, concorrência, aliases, lifecycle, Biblioteca e integração de propriedades.
+- PRs #301 e #302 integradas à main após validação automatizada.
+- CI: 121/121 arquivos de sintaxe aprovados; 127/127 arquivos de teste aprovados; construção do pacote Foundry aprovada.
+- A homologação manual visual e funcional no Foundry VTT 14.360 permanece necessária e não é declarada concluída.
+
 ## 1.0.0.253 — continuidade das bordas do Canvas
 
 - Calcula intervalos exatos de contato entre superfícies, incluindo contatos parciais e junções em T.
