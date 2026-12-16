@@ -1,3 +1,12 @@
+## 1.0.0.255 — correção estrutural da Biblioteca e padronização dos menus
+
+- Corrige a causa estrutural da disposição vertical indevida na Biblioteca: o shell volta a usar uma grade explícita, compatível com os posicionamentos de navegação, conteúdo e Inspector.
+- Mantém navegação lateral, lista de recursos e Inspector em colunas adjacentes em larguras normais de desktop; o Inspector só passa para baixo em viewports estreitas.
+- Reforça os estados de abertura, camada visual e área clicável dos menus de criação e de ações da Biblioteca.
+- Consolida grupos horizontais e grades de controles nos menus flutuantes sem alterar o fluxo vertical intencional dos formulários.
+- Acrescenta contrato de regressão para layout horizontal, Inspector, menus e botões de abertura.
+- A homologação visual e funcional manual no Foundry VTT 14.360 ainda precisa ser realizada.
+
 ## 1.0.0.254 — modernização da ficha e consolidação arquitetural
 
 - Moderniza os menus e editores com Inspector contextual, busca hierárquica, busca de propriedades e comportamentos e diagnósticos de configuração.
