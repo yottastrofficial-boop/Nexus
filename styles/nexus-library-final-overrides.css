@@ -53,7 +53,7 @@ html.nexus-design-system .nexus-library-application .nexus-library-body {
   grid-row: 5 !important;
   display: grid !important;
   grid-template-columns: minmax(190px, var(--nexus-library-navigation-width, 200px)) 6px minmax(0, 1fr) !important;
-  grid-template-rows: minmax(0, 1fr) auto !important;
+  grid-template-rows: minmax(0, 1fr) !important;
   min-width: 0 !important;
   min-height: 0 !important;
   overflow: hidden !important;
@@ -251,7 +251,7 @@ html.nexus-design-system .nexus-library-application [hidden] { display: none !im
 @media (max-width: 760px) {
   html.nexus-design-system .nexus-library-application .nexus-library-body {
     grid-template-columns: minmax(0, 1fr) !important;
-    grid-template-rows: minmax(0, 1fr) auto !important;
+    grid-template-rows: minmax(0, 1fr) !important;
   }
   html.nexus-design-system .nexus-library-application .nexus-library-section-tabs,
   html.nexus-design-system .nexus-library-application .nexus-library-sidebar-resizer { display: none !important; }
@@ -277,7 +277,7 @@ html.nexus-design-system .nexus-library-application [hidden] { display: none !im
   }
   html.nexus-design-system .nexus-library-application .nexus-library-operation-footer {
     grid-column: 1 / -1 !important;
-    grid-row: 2 !important;
+    grid-row: 6 !important;
     flex-wrap: wrap !important;
   }
 }
