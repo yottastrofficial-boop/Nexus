@@ -1,3 +1,12 @@
+## 1.0.0.256 — restauração do Explorer e correção das janelas
+
+- Reestrutura a Biblioteca com base no Explorer V2 histórico (1.0.0.176).
+- Separa as cinco faixas do shell e as grades internas da navegação, recursos e Inspector.
+- Mantém o Inspector ao lado dos recursos em desktop e o adapta para baixo em janelas estreitas.
+- Corrige o congelamento de opções ao construir janelas ApplicationV2.
+- Adiciona regressões automatizadas para layout e inicialização das janelas.
+- Homologação manual no Foundry VTT 14.360 pendente.
+
 ## 1.0.0.255 — correção estrutural da Biblioteca e padronização dos menus
 
 - Restaura o shell da Biblioteca como grid explícito, removendo a regressão causada pelo override flex-column.

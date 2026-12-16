@@ -1,3 +1,7 @@
+## Build 1.0.0.256 — restauração do Explorer e correção das janelas
+
+A Biblioteca foi reestruturada com base no contrato do Explorer V2 presente no histórico estável da versão 1.0.0.176. O shell externo agora possui linhas próprias para abas, navegação, comandos, filtros e workspace; o corpo interno organiza navegação, conteúdo e Inspector em colunas separadas. Em janelas estreitas, a navegação se adapta e o Inspector passa para uma faixa inferior. A criação de janelas de painéis também foi corrigida: os padrões congelados de ApplicationV2 são clonados profundamente antes da mesclagem das dimensões. A validação automatizada cobre esses contratos; a homologação visual manual no Foundry 14.360 ainda é necessária.
+
 ## Build 1.0.0.255 — correção estrutural da Biblioteca e padronização dos menus
 
 A build 1.0.0.255 corrige a regressão estrutural do Explorer da Biblioteca. O shell retorna a uma grade explícita, evitando a combinação conflitante entre um contêiner flexível vertical e posicionamentos de grid. Em larguras normais de desktop, a navegação, a área de recursos e o Inspector permanecem lado a lado; em viewports estreitas, o Inspector é movido para um painel inferior acessível. Os menus de criação e de ações recebem garantias de camada e interação, enquanto os menus flutuantes preservam grades e grupos de ações horizontais sem alterar a organização vertical intencional dos formulários. Foram adicionados contratos de regressão. A homologação manual no Foundry VTT 14.360 permanece necessária.

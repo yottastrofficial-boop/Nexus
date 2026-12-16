@@ -3,12 +3,20 @@ import { DEFAULT_LAYOUT, applyScopedTheme } from "../core/theme.js";
 const ApplicationV2 = foundry.applications.api.ApplicationV2;
 const NexusPanelWindowBase = foundry.applications.api.HandlebarsApplicationMixin(ApplicationV2);
 
-export class NexusPanelWindow extends NexusPanelWindowBase {
-  static DEFAULT_OPTIONS = foundry.utils.mergeObject(ApplicationV2.DEFAULT_OPTIONS, {
+// ApplicationV2 freezes its defaults (including nested objects). Foundry's
+// mergeObject with inplace:false does not guarantee a deep clone of nested
+// option objects, so clone the complete tree before adding panel dimensions.
+const createPanelWindowDefaultOptions = () => {
+  const defaults = foundry.utils.deepClone(ApplicationV2.DEFAULT_OPTIONS ?? {});
+  return foundry.utils.mergeObject(defaults, {
     classes: ["nexus", "nexus-panel-window"],
     position: { width: 400, height: 600, minWidth: 320, minHeight: 360 },
     window: { frame: true, positioned: true, resizable: true, minimizable: true }
-  }, { inplace: false });
+  }, { inplace: true, overwrite: true });
+};
+
+export class NexusPanelWindow extends NexusPanelWindowBase {
+  static DEFAULT_OPTIONS = createPanelWindowDefaultOptions();
 
   static PARTS = { main: { template: "systems/nexus/templates/actors/panel-window.hbs" } };
 
@@ -53,8 +61,6 @@ export class NexusPanelWindow extends NexusPanelWindowBase {
 
   async _onRender(context, options) {
     await super._onRender(context, options);
-    // The panel is moved out of the Actor sheet DOM into this independent ApplicationV2 window.
-    // Preserve its owning sheet identity so delegated sheet actions can recognize portaled controls.
     this.element?.setAttribute("data-nexus-floating-for", String(this.sheet?.id ?? ""));
     this._mountPanel();
     const content = this.window?.content ?? this.element?.querySelector(".window-content, .application-content");
@@ -81,7 +87,6 @@ export class NexusPanelWindow extends NexusPanelWindowBase {
       if (event.key !== "Escape" || event.defaultPrevented) return;
       const path = event.composedPath?.() ?? [];
       if (!path.includes(this.element) && !this.element?.contains?.(event.target)) return;
-      // Popovers e diálogos internos têm prioridade sobre o fechamento da janela.
       if (content?.querySelector(":popover-open, dialog[open]")) return;
       event.preventDefault();
       event.stopPropagation();
