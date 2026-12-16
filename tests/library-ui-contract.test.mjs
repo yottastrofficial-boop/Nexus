@@ -273,7 +273,10 @@ assert.match(styles, /--nexus-library-inspector-width/,
   "The Inspector width should be controlled by a user-adjustable CSS variable.");
 assert.match(styles, /--nexus-library-navigation-width: 200px/);
 assert.match(styles, /--nexus-library-inspector-width: 200px/);
-assert.match(libraryApplication, /_libraryPanelSizes \?\?= \{ navigation: 200, inspector: 200 \}/);
+assert.match(libraryApplication, /navigation: clampPanelWidth\(this\._libraryPanelSizes\?\.navigation, 200, 180, 360\)/);
+assert.match(libraryApplication, /inspector: clampPanelWidth\(this\._libraryPanelSizes\?\.inspector, 200, 200, 460\)/);
+assert.match(libraryApplication, /setProperty\("--nexus-library-sidebar-width", navigationWidth\)/,
+  "The historical sidebar token must stay synchronized with the navigation width.");
 assert.ok(libraryApplication.includes("openOperation(options = {})"));
 assert.ok(libraryApplication.includes("data-library-operation-footer") &&
   libraryTemplate.includes("data-library-operation-footer") &&

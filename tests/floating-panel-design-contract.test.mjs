@@ -22,21 +22,24 @@ assert.match(sheet, /panelKeys\.filter\(key => key !== "library"\)/,
   "The Library must be excluded from the shared medium-menu dimensions.");
 assert.match(sheet, /\[400, 600\]/,
   "The standard editor menu size must remain 400 × 600.");
-assert.match(panelWindow, /position: \{ width: 400, height: 600, minWidth: 320, minHeight: 360 \}/);
+assert.match(panelWindow, /position = \{ \.\.\.\(defaults\.position \?\? \{\}\), width: 400, height: 600 \}/,
+  "Floating editor panels must use the fixed 400 × 600 sizing contract.");
 assert.match(panelWindow, /clonePanelWindowOptions\(ApplicationV2\.DEFAULT_OPTIONS/,
   "ApplicationV2 defaults must be copied into fresh mutable objects before nested panel options are merged.");
 assert.match(panelWindow, /for \(const key in input\)/,
   "The panel options clone must flatten inherited enumerable settings into mutable plain objects.");
 assert.doesNotMatch(panelWindow, /foundry\.utils\.deepClone/,
   "The panel window must not rely on deepClone preserving writable descriptors.");
-assert.match(panelWindow, /mergeObject\(defaults,[\s\S]*?inplace:\s*true/,
-  "Panel window options must merge into the fresh mutable clone, never the frozen Foundry defaults.");
+assert.match(panelWindow, /const defaults = clonePanelWindowOptions\(ApplicationV2\.DEFAULT_OPTIONS \?\? \{\}\)/,
+  "Panel window defaults must be rebuilt as mutable objects before sizing options are assigned.");
+assert.match(panelWindow, /defaults\.position = \{ \.\.\.\(defaults\.position \?\? \{\}\), width: 400, height: 600 \}/,
+  "The fixed window dimensions must be assigned only after cloning the frozen defaults.");
 assert.doesNotMatch(panelWindow, /mergeObject\(ApplicationV2\.DEFAULT_OPTIONS/,
   "The panel window must not pass the frozen ApplicationV2 defaults directly to mergeObject.");
-assert.match(panelWindow, /resizable:\s*true/,
-  "Editor windows must support user-controlled resizing.");
-assert.match(panelWindow, /minWidth:\s*320,\s*minHeight:\s*360/,
-  "Resizable editor windows must retain usable minimum dimensions.");
+assert.match(panelWindow, /resizable:\s*false/,
+  "Floating editor panels must remain on the stable fixed-size contract.");
+assert.doesNotMatch(panelWindow, /\bminWidth\s*:|\bminHeight\s*:/,
+  "Floating editor options must not add internal minimum dimensions.");
 assert.match(panelWindow, /content\?\.ownerDocument\?\.defaultView \?\? globalThis\.window/,
   "Floating panels must bind keyboard handlers to the owning Foundry window.");
 assert.match(panelWindow, /this\._escapeWindow\.removeEventListener/,
@@ -109,3 +112,6 @@ assert.ok(designSystem.includes(".nexus-behavior-editor .nexus-interaction-flow-
   "Flow cards must use the shared spacing and surface system.");
 assert.ok(designSystem.includes(":not([aria-label]):not(:has(> i:only-child))"),
   "Shared button sizing must not distort accessible icon-only controls.");
+
+
+
