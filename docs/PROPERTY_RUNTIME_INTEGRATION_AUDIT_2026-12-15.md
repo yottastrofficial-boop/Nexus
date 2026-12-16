@@ -395,9 +395,33 @@ A integração de perícias foi feita por injeção opcional, sem substituir sua
 - Verifica a resolução de aliases personalizados no mesmo cálculo.
 - Verifica que `getNexusSkillRows` e `getNexusSkillModifier` propagam a dependência opcional.
 - Verifica compatibilidade de chamadas antigas sem injeção do runtime.
-- Commit validado: `8f9b78b7ef648ab8ac106b28f52161c2850eb693`.
-- `Validate NEXUS` — execução #6416: sucesso.
-- `Validate and Release` — execução #8901: validação aprovada; release ignorada por se tratar de PR.
+- O adaptador da ficha também encaminha o resolvedor às leituras, aos modificadores, às rolagens e à validação de fórmulas do Inspector.
+- Commit final desta integração: `b38a3a72ea283e0704d2d10bc96f0c3162d65f1f`.
+- `Validate NEXUS` — execução #6420: sucesso.
+- `Validate and Release` — execução #8903: validação aprovada; release ignorada por se tratar de PR.
 - Suíte completa: **123/123 arquivos de teste aprovados**.
 
 **Limite mantido:** `getNexusAttributeValue()` e `getNexusBaseModifier()` mantêm suas próprias regras de cálculo e leitura de expressões. O resolvedor genérico não substitui a semântica interna desses helpers nem resolve referências de perícia recursivamente por um motor diferente.
+
+## 16. Auditoria do caminho de escrita existente
+
+A escrita não foi promovida à API pública nesta etapa. A auditoria confirmou que os fluxos atuais da ficha já compartilham a fila por Actor, mas a regra de escrita ainda está distribuída entre adaptadores especializados.
+
+### Fluxos confirmados
+
+- Editor geral de propriedades: o evento `change` é executado dentro de `serializeActorPropertyWrite()`; expressões são atualizadas por `writePropertyExpressionInQueue()` dentro da mesma transação.
+- Gerenciador de aliases/propriedades nativas: mutações de aliases, definições nativas e `customData` são executadas pelos handlers `bindSerialized()`; eventos de seleção/modo que apenas alteram estado visual não escrevem no Actor.
+- Sliders/recursos: o listener delega para `_updateSystemValue()`, que entra na fila antes de ler o valor atual e gravar.
+- Proficiência: o listener delega para `_setSkillProficientLevel()`, que normaliza o nível assinado e usa a fila.
+- Inicialização e migração de dados: os testes de coordenação confirmam que compartilham a fila com alterações interativas.
+- A fila usa um `WeakMap` por Actor e recupera-se de operações rejeitadas.
+
+### Limites que impedem expor escrita genérica agora
+
+- A fila é local ao cliente; não é um lock distribuído nem impede gravações concorrentes vindas de outros clientes ou módulos que não usem a fila.
+- O editor de valores combina validação de tipo, expressão, fórmulas de perícia, estado read-only, aliases sem destino físico, flags `customData`, nome do Actor, imagem, textura do token e cor do anel.
+- O gerenciador de aliases também edita definições, chaves legadas, dados personalizados e destinos físicos; isso não é equivalente a uma simples escrita de valor.
+- `subscribe()` acompanha `updateActor`, não um evento semântico exclusivo de propriedade. Ainda não foi definido um contrato de notificações de propriedade com origem, destino e resultado.
+- Expor `game.nexus.properties.write()` sem extrair e testar essas regras criaria uma segunda implementação de escrita, com risco de divergência da ficha.
+
+**Decisão desta etapa:** manter `game.nexus.properties` somente para leitura e preservar os escritores atuais. A próxima etapa de escrita deverá extrair o contrato de escrita do editor para um serviço único, com validação, permissão, fila, invalidação e notificação próprias, antes de adicionar qualquer método público.
