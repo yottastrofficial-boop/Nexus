@@ -10,7 +10,7 @@ Para cada painel: (1) mapear as camadas de CSS que o definem; (2) consolidar num
 |---|---|---|---|
 | Organização | ~11 camadas, 100 regras removidas | **Reconstruído (aguarda validação visual)** | Lista plana, recuo + guia vertical, barra de seleção, oculto/bloqueado destacados; linha ativa não é mais repintada como botão sólido. Contrato: `tests/layers-panel-tree-contract.test.mjs` |
 | Configurações | 41 regras, 25 `!important` | **Reconstruído (aguarda validação visual)** | Navegação lateral e drawer removidos; lista direta de preferências. CSS legado específico removido; contrato dedicado adicionado. |
-| Estrutura de Dados | 74 regras, 99 `!important` | Pendente | |
+| Estrutura de Dados | 74 regras, 99 `!important` | **Reconstruído (aguarda validação)** | Criação recolhível; modos próprios/nativos preservados; edição, fórmulas, aliases e operações mantidos. Contrato: `tests/editor-data-panel-contract.test.mjs` |
 | Propriedades | 170 regras, 263 `!important` | Pendente | |
 | Comportamento | 591 regras, 1124 `!important` | Pendente | Maior risco de corte com fontes ≥11px |
 | Aparência Global | muitas (herda `html.nexus-design-system`) | Pendente | |
@@ -27,3 +27,11 @@ Contrato: `tests/editor-settings-panel-contract.test.mjs`.
 
 ## Versão
 Nenhuma alteração de versão/manifesto. Recomendação: **1.0.0.260** somente após a reconstrução dos sete painéis e a validação visual no Foundry; `manifest.json` e `system.json` devem ser atualizados juntos, com release criada pelo fluxo oficial e autorização expressa.
+
+
+## Estrutura de Dados — reconstrução
+A criação de campos próprios passou a ser uma seção recolhível para não competir visualmente com a pesquisa e edição. Os modos Campos próprios e Dados do sistema permanecem separados. O painel foi reorganizado como fluxo plano, sem cartões aninhados para cada etapa; o editor selecionado mantém suas operações e campos específicos. A folha de estilos antiga, que continha várias gerações conflitantes de regras para aliases, foi limpa; a definição específica agora pertence a `nexus-floating-panels.css`.
+
+Foram preservados os hooks usados pelos listeners: criação, busca, seleção, edição de campos, modo de cálculo/fórmula, vínculo ao Actor, copiar, restaurar, excluir e restauração de propriedades nativas. Nenhuma alteração foi feita no formato persistido dos dados ou na lógica de cálculo.
+
+**Validação pendente:** execução do runner automatizado e inspeção visual no Foundry VTT 14.360. A revisão estática confirma a preservação dos seletores e a remoção das camadas CSS antigas, mas não substitui esses testes.
