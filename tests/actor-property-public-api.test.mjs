@@ -12,6 +12,7 @@ test("publica game.nexus.properties como serviço lazy exclusivamente de leitura
 
 test("LogicRuntime recebe o serviço de propriedades como dependência e resolve pelo Actor", () => {
   assert.match(source, /"actor\.properties": properties/);
-  assert.match(source, /properties\.get\(actor, path\)\?\.value/);
+  assert.match(source, /const binding = properties\.get\(actor, path\)/);
+  assert.match(source, /binding\?\.ambiguous \? undefined : binding\?\.value/);
   assert.match(source, /dependencies: \["logic\.registry", "actor\.properties"\]/);
 });
