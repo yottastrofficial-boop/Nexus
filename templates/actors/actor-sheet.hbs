@@ -250,8 +250,9 @@ remove legacy typography selects                  <label class="nexus-inspector-
                 {{/if}}
               </section>
             {{else}}
-              <section class="nexus-alias-create">
-                <strong>Criar campo próprio</strong>
+              <details class="nexus-alias-create">
+                <summary><span>Criar campo próprio</span><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></summary>
+                <div class="nexus-alias-create-fields">
                 <div class="nexus-alias-create-grid">
                   <label>Nome<input type="text" maxlength="48" data-alias-new-name></label>
                   <label>Tipo<select data-alias-new-type><option value="attribute">Atributo</option><option value="resource">Recurso</option><option value="combat">Combate</option><option value="identity">Identidade</option><option value="custom">Personalizado</option></select></label>
@@ -262,7 +263,8 @@ remove legacy typography selects                  <label class="nexus-inspector-
                 </div>
                 <label data-alias-target-row hidden>Caminho no Actor<input type="text" data-alias-target spellcheck="false"></label>
                 <button type="button" class="nexus-primary-button" data-alias-create>Criar</button>
-              </section>
+              </div>
+              </details>
               <section class="nexus-alias-existing">
                 <label class="nexus-alias-search"><span>Buscar campos próprios</span><input type="search" data-alias-list-search="custom" placeholder="Nome, identificador ou caminho…" autocomplete="off"></label>
                 <p class="nexus-alias-search-status" data-alias-list-status="custom" aria-live="polite" hidden></p>
