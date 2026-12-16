@@ -119,7 +119,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(section, fiel
 
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
   .nexus-inspector-section,
-  .nexus-group-inspector-block,
+  .nexus-group-inspector-block
 ) {
   display: flex;
   flex-direction: column;
