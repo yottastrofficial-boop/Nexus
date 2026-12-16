@@ -2228,6 +2228,15 @@ html.nexus-design-system :is(
   --nexus-menu-text: var(--nexus-panel-text, #edf2f8);
   --nexus-menu-muted: var(--nexus-panel-muted, #a5b6c9);
   --nexus-menu-accent: var(--nexus-highlight-color, #78b7e8);
+  /* Escala tipográfica compartilhada (mínimo legível: 11px). */
+  --nexus-type-title: 15px;
+  --nexus-type-section: 13px;
+  --nexus-type-body: 12px;
+  --nexus-type-label: 12px;
+  --nexus-type-meta: 11px;
+  /* Raios: controles (campos, botões, chips) e superfícies (cartões, grupos). */
+  --nexus-radius-control: 6px;
+  --nexus-radius-surface: 8px;
 }
 
 /* Common typography and content rhythm. */
