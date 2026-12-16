@@ -217,9 +217,7 @@ export function createActorPropertyWriteService({
       const updateTargetPath = String(targetPath || path);
       const actorRootPath = ["name", "img"].includes(updateTargetPath)
         || updateTargetPath.startsWith("prototypeToken.");
-      const updatePath = resolvedPath?.virtual && actorRootPath
-        ? updateTargetPath
-        : "system." + updateTargetPath;
+      const updatePath = actorRootPath ? updateTargetPath : "system." + updateTargetPath;
       await actor.update({ [updatePath]: value }, { render: false });
     }
 
