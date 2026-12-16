@@ -426,7 +426,10 @@ Hooks.once("init", () => {
     const resolveProperty = (path, context = {}) => {
       const actor = context.actor?.documentName === "Actor" ? context.actor : null;
       if (actor) {
-        try { return properties.get(actor, path)?.value; }
+        try {
+          const binding = properties.get(actor, path);
+          return binding?.ambiguous ? undefined : binding?.value;
+        }
         catch { return undefined; }
       }
       const parts = String(path ?? "").replace(/^@/, "").split(".");
