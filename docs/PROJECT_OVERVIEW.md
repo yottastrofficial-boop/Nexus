@@ -1,4 +1,4 @@
-## Correções pós-publicação 1.0.0.258 — em validação
+## Build 1.0.0.259 — correções finais da Biblioteca em validação
 
 A auditoria identificou que o override de layout da 1.0.0.258 tinha especificidade inferior à dos seletores legados html.nexus-design-system, fazendo com que a regra nova não controlasse a distribuição real. A correção restaura as colunas de navegação e Inspector em aproximadamente 200px cada, deixa a área de recursos flexível e mantém o redimensionamento por tokens herdados da janela. A commandbar e os menus de criação, ações e contexto recebem uma camada visual consistente; menus contextuais usam as dimensões reais para evitar sair da viewport. NexusPanelWindow agora clona o resultado completo do merge de opções ApplicationV2 antes da normalização interna. Testes de regressão foram adicionados. Essas alterações ainda não estão publicadas no pacote estável e aguardam homologação manual no Foundry VTT 14.360.
 
