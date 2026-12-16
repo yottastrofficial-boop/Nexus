@@ -7,8 +7,8 @@ const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 test("a ficha usa o runtime compartilhado e preserva a fachada de resolução", () => {
   const sheet = read("../scripts/sheets/actor-sheet-v1.0.0.js");
   assert.match(sheet, /import \{ createNexusActorPropertyRuntime \} from ["']\.\.\/core\/actor-property-runtime\.js["']/);
-  assert.match(sheet, /const actorPropertyRuntime=createNexusActorPropertyRuntime\(/);
-  assert.match(sheet, /resolveNexusBinding=actorPropertyRuntime\.resolve/);
+  assert.match(sheet, /const actorPropertyRuntime\s*=\s*createNexusActorPropertyRuntime\(/);
+  assert.match(sheet, /resolveNexusBinding\s*=\s*actorPropertyRuntime\.resolve/);
   assert.match(sheet, /activateActorSheetListeners\(this, html, \{[^}]*actorPropertyRuntime/);
 });
 
