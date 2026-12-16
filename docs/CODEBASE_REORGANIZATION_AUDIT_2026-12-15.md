@@ -5,8 +5,8 @@
 **Base desta linha de trabalho:** `feat/editor-menus-modernization-phase-1`, commit `7c268a91392eb599527f550ffc38584cc8cebdb6`  
 **Branch de reorganização:** `refactor/full-codebase-architecture-2026-12`  
 **HEAD de main na baseline:** `86cd0a5c1ed09cd28a797f047b2a839be9d53ece`  
-**Manifesto da baseline:** `1.0.0.253`; versão candidata integrada: `1.0.0.254`, Foundry VTT 14.360  
-**Estado:** PRs #301 e #302 integradas à `main`; versão candidata `1.0.0.254` preparada. Publicação depende da conclusão do workflow oficial; homologação manual no Foundry VTT 14.360 permanece pendente.
+**Manifesto atual:** `1.0.0.254`, Foundry VTT 14.360  
+**Estado:** PRs #301 e #302 integradas à `main`; release `v1.0.0.254` publicada e asset `nexus.zip` verificado. Homologação manual no Foundry VTT 14.360 permanece pendente.
 
 ## 1. Objetivo
 
@@ -878,3 +878,15 @@ A execução inicial identificou expectativas estáticas antigas em `tests/valid
 - A primeira execução de publicação identificou uma falha documental: `tests/docs-consistency.mjs` exigia que ROADMAP, PROJECT_OVERVIEW e RELEASE_STABILITY_POLICY também mencionassem a versão atual. Os três documentos foram sincronizados antes de repetir o workflow.
 - Validação de código imediatamente anterior à atualização documental: 121/121 arquivos de sintaxe, 127/127 arquivos de teste e construção do pacote aprovados. A validação completa da versão 1.0.0.254 deve ser confirmada pelo novo workflow de publicação.
 - A homologação manual no Foundry VTT 14.360 não foi executada nesta sessão; não deve ser registrada como concluída.
+
+
+## 25. Publicação estável confirmada — 2026-12-16
+
+- Workflow **Validate NEXUS**: sucesso no commit `18052b1708cdc431a8476ba07dd764e06c307bf6`.
+- Workflow **Validate and Release**: sucesso no mesmo commit; validação documental, regressões, construção do pacote e publicação concluídas.
+- Release `v1.0.0.254`: publicada em https://github.com/yottastrofficial-boop/Nexus/releases/tag/v1.0.0.254.
+- Asset `nexus.zip`: estado `uploaded`, tamanho verificado de 706.636 bytes.
+- `manifest.json` e `system.json`: versão `1.0.0.254` e URL de download correspondente à release.
+- Validação: 121/121 arquivos de sintaxe e 127/127 arquivos de teste aprovados; pacote Foundry construído e validado.
+- PR #301 e PR #302: integradas e fechadas como merged.
+- A homologação manual visual e funcional no Foundry VTT 14.360 continua pendente. A release não deve ser interpretada como confirmação de testes manuais que não foram executados nesta sessão.

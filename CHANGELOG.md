@@ -8,6 +8,7 @@
 - Acrescenta testes para o coordenador de edição de recursos, concorrência, aliases, lifecycle, Biblioteca e integração de propriedades.
 - PRs #301 e #302 integradas à main após validação automatizada.
 - CI: 121/121 arquivos de sintaxe aprovados; 127/127 arquivos de teste aprovados; construção do pacote Foundry aprovada.
+- Release estável `v1.0.0.254` publicada; asset `nexus.zip` confirmado e `manifest.json`/`system.json` sincronizados pelo workflow oficial.
 - A homologação manual visual e funcional no Foundry VTT 14.360 permanece necessária e não é declarada concluída.
 
 ## 1.0.0.253 — continuidade das bordas do Canvas
