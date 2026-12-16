@@ -12,7 +12,7 @@ assert.equal(system.styles.at(-1), "styles/nexus-library-final-overrides.css",
 const body = css.slice(css.indexOf(".nexus-library-application .nexus-library-body {"));
 assert.match(body, /grid-template-columns:\s*minmax\(190px,[\s\S]*?minmax\(0, 1fr\)/);
 assert.match(body, /grid-template-rows:\s*minmax\(0, 1fr\) auto/);
-assert.match(css, /\.nexus-library-operation-footer\s*\{[\s\S]*?grid-column:\s*1 \/ -1[\s\S]*?grid-row:\s*2/);
+assert.match(css, /\.nexus-library-operation-footer\s*\{[\s\S]*?grid-column:\s*1 \/ -1[\s\S]*?grid-row:\s*6/);
 assert.match(css, /\.nexus-library-workspace\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\) 6px minmax\(200px/);
 assert.match(css, /\.nexus-library-commandbar\s*\{[\s\S]*?z-index:\s*60[\s\S]*?overflow:\s*visible/);
 assert.match(css, /\.nexus-library-new-menu:not\(\[hidden\]\)\s*\{/);
