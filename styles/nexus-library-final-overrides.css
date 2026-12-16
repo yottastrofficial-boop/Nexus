@@ -2,7 +2,7 @@
    Loaded after the legacy sheet and Design System so layout ownership is deterministic. */
 html.nexus-design-system .nexus-library-application {
   --nexus-library-navigation-width: 200px;
-  --nexus-library-inspector-width: 220px;
+  --nexus-library-inspector-width: 200px;
   min-width: 0 !important;
   min-height: 0 !important;
 }
@@ -81,7 +81,7 @@ html.nexus-design-system .nexus-library-application .nexus-library-section-panel
 }
 html.nexus-design-system .nexus-library-application .nexus-library-workspace {
   display: grid !important;
-  grid-template-columns: minmax(0, 1fr) 6px minmax(200px, var(--nexus-library-inspector-width, 220px)) !important;
+  grid-template-columns: minmax(0, 1fr) 6px minmax(200px, var(--nexus-library-inspector-width, 200px)) !important;
   grid-template-rows: minmax(0, 1fr) !important;
   min-width: 0 !important;
   min-height: 0 !important;
@@ -113,7 +113,7 @@ html.nexus-design-system .nexus-library-application .nexus-library-details {
 }
 html.nexus-design-system .nexus-library-application .nexus-library-operation-footer {
   grid-column: 1 / -1 !important;
-  grid-row: 2 !important;
+  grid-row: 6 !important;
   position: relative !important;
   z-index: 5 !important;
   display: flex !important;
@@ -126,6 +126,26 @@ html.nexus-design-system .nexus-library-application .nexus-library-operation-foo
   background: var(--nexus-panel-surface, #202d3d) !important;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-operation-footer[hidden] { display: none !important; }
+html.nexus-design-system .nexus-library-application .nexus-library-operation-summary {
+  display: flex !important;
+  flex: 1 1 220px !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-summary strong {
+  color: var(--nexus-panel-text, #edf2f8) !important;
+  font-size: 11px !important;
+  line-height: 1.3 !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-summary span {
+  min-width: 0 !important;
+  overflow-wrap: anywhere !important;
+  color: var(--nexus-panel-muted, #a5b6c9) !important;
+  font-size: 10px !important;
+  line-height: 1.35 !important;
+}
+
 html.nexus-design-system .nexus-library-application .nexus-library-generic-items {
   flex: 1 1 auto !important;
   min-width: 0 !important;
