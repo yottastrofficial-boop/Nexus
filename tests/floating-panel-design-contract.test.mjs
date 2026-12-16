@@ -30,8 +30,10 @@ assert.match(panelWindow, /for \(const key in input\)/,
   "The panel options clone must flatten inherited enumerable settings into mutable plain objects.");
 assert.doesNotMatch(panelWindow, /foundry\.utils\.deepClone/,
   "The panel window must not rely on deepClone preserving writable descriptors.");
-assert.match(panelWindow, /mergeObject\(defaults,[\s\S]*?inplace:\s*true/,
-  "Panel window options must merge into the fresh mutable clone, never the frozen Foundry defaults.");
+assert.match(panelWindow, /const defaults = clonePanelWindowOptions\(ApplicationV2\.DEFAULT_OPTIONS \?\? \{\}\)/,
+  "Panel window defaults must be rebuilt as mutable objects before sizing options are assigned.");
+assert.match(panelWindow, /defaults\.position = \{ \.\.\.\(defaults\.position \?\? \{\}\), width: 400, height: 600 \}/,
+  "The fixed window dimensions must be assigned only after cloning the frozen defaults.");
 assert.doesNotMatch(panelWindow, /mergeObject\(ApplicationV2\.DEFAULT_OPTIONS/,
   "The panel window must not pass the frozen ApplicationV2 defaults directly to mergeObject.");
 assert.match(panelWindow, /resizable:\s*false/,
