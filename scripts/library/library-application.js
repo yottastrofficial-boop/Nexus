@@ -2588,17 +2588,48 @@ export function createLibraryApplicationClass({
       });
       const createMenu = root.querySelector("[data-library-create-new-menu]");
       const createToggle = root.querySelector("[data-library-create-new-toggle]");
+      const getCreateMenuItems = () => [...(createMenu?.querySelectorAll(":scope > button:not(:disabled)") ?? [])];
+      const closeCreateMenu = ({ restoreFocus = false } = {}) => {
+        if (!createMenu || createMenu.hidden) return;
+        createMenu.hidden = true;
+        createToggle?.setAttribute("aria-expanded", "false");
+        if (restoreFocus) createToggle?.focus();
+      };
       createToggle?.addEventListener("click", event => {
         event.preventDefault();
         if (!createMenu) return;
-        createMenu.hidden = !createMenu.hidden;
-        createToggle.setAttribute("aria-expanded", String(!createMenu.hidden));
+        const opening = createMenu.hidden;
+        createMenu.hidden = !opening;
+        createToggle.setAttribute("aria-expanded", String(opening));
+        if (opening) getCreateMenuItems()[0]?.focus();
       });
+      createMenu?.addEventListener("keydown", event => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          closeCreateMenu({ restoreFocus: true });
+          return;
+        }
+        const items = getCreateMenuItems();
+        const current = items.indexOf(event.target);
+        let next = -1;
+        if (event.key === "ArrowDown") next = current < 0 ? 0 : (current + 1) % items.length;
+        else if (event.key === "ArrowUp") next = current < 0 ? items.length - 1 : (current - 1 + items.length) % items.length;
+        else if (event.key === "Home") next = 0;
+        else if (event.key === "End") next = items.length - 1;
+        if (next < 0 || !items.length) return;
+        event.preventDefault();
+        items[next]?.focus();
+      });
+      root.ownerDocument?.addEventListener("pointerdown", event => {
+        if (!createMenu || createMenu.hidden) return;
+        if (createMenu.contains(event.target) || createToggle?.contains(event.target)) return;
+        closeCreateMenu();
+      }, { capture: true, signal: uiController.signal });
       root.querySelectorAll("[data-library-new-action]:not([data-library-new-action='folder'])").forEach(button => {
         button.addEventListener("click", async event => {
           event.preventDefault();
-          if (createMenu) createMenu.hidden = true;
-          createToggle?.setAttribute("aria-expanded", "false");
+          closeCreateMenu();
           const action = button.dataset.libraryNewAction;
           try {
             if (action === "foundry-import" || action === "asset") {
