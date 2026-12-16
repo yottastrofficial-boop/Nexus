@@ -5495,3 +5495,106 @@ html.nexus-design-system body .nexus-universal-context-menu .nexus-universal-con
     max-height: 340px !important;
   }
 }
+
+/* NEXUS 1.0.0.260 — operation footer, responsive command bar and final layout guard. */
+html.nexus-design-system .nexus-library-application .nexus-library-panel {
+  grid-template-rows: auto auto auto auto minmax(0, 1fr) auto !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-footer {
+  grid-column: 1 / -1 !important;
+  grid-row: 6 !important;
+  position: relative !important;
+  z-index: 5 !important;
+  display: flex !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  min-width: 0 !important;
+  padding: 10px 14px !important;
+  border-top: 1px solid var(--nexus-panel-border, #40546b) !important;
+  background: var(--nexus-panel-surface, #202d3d) !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-footer[hidden] {
+  display: none !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-summary {
+  display: flex !important;
+  flex: 1 1 220px !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+  min-width: 0 !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-summary strong {
+  color: var(--nexus-panel-text, #edf2f8) !important;
+  font-size: 11px !important;
+  line-height: 1.3 !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-summary span {
+  min-width: 0 !important;
+  overflow-wrap: anywhere !important;
+  color: var(--nexus-panel-muted, #a5b6c9) !important;
+  font-size: 10px !important;
+  line-height: 1.35 !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-footer [data-op-name-wrap] {
+  flex: 1 1 200px !important;
+  min-width: min(180px, 100%) !important;
+  max-width: 360px !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-actions {
+  display: flex !important;
+  flex: 0 0 auto !important;
+  flex-wrap: nowrap !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  margin-left: auto !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-actions button {
+  min-width: 88px !important;
+  min-height: 34px !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-footer :is(input, button):focus-visible {
+  outline: 2px solid var(--nexus-focus-ring, var(--nexus-highlight-color, #78b7e8)) !important;
+  outline-offset: 2px !important;
+}
+@media (max-width: 900px) {
+  html.nexus-design-system .nexus-library-application .nexus-library-commandbar {
+    flex-wrap: wrap !important;
+    row-gap: 5px !important;
+  }
+  html.nexus-design-system .nexus-library-application .nexus-library-commandbar > .nexus-library-search-wrap {
+    order: 0 !important;
+    flex: 1 1 220px !important;
+    min-width: min(220px, 100%) !important;
+    max-width: none !important;
+  }
+  html.nexus-design-system .nexus-library-application .nexus-library-commandbar > .nexus-library-sort-control {
+    order: 2 !important;
+  }
+  html.nexus-design-system .nexus-library-application .nexus-library-commandbar > .nexus-library-view-controls {
+    order: 3 !important;
+  }
+  html.nexus-design-system .nexus-library-application .nexus-library-commandbar > [data-library-toggle-filters] {
+    order: 4 !important;
+  }
+}
+@media (max-width: 760px) {
+  html.nexus-design-system .nexus-library-application .nexus-library-panel {
+    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto !important;
+  }
+  html.nexus-design-system .nexus-library-application .nexus-library-operation-footer {
+    grid-row: 6 !important;
+    align-items: stretch !important;
+  }
+  html.nexus-design-system .nexus-library-application .nexus-library-operation-summary,
+  html.nexus-design-system .nexus-library-application .nexus-library-operation-footer [data-op-name-wrap] {
+    flex-basis: 100% !important;
+    max-width: none !important;
+  }
+  html.nexus-design-system .nexus-library-application .nexus-library-operation-actions {
+    width: 100% !important;
+    margin-left: 0 !important;
+    justify-content: flex-end !important;
+  }
+}
