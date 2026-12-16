@@ -133,6 +133,6 @@ test("subscribe filtra o Actor e retorna cancelamento idempotente", () => {
 });
 
 test("exige catálogo e runtime válidos", () => {
-  assert.throws(() => createActorPropertyReadService(), /runtime válido/);
+  assert.throws(() => createActorPropertyReadService(), /runtime de propriedades NEXUS válido/);
   assert.throws(() => createActorPropertyReadService({ runtime: createRuntime() }), /construtor do catálogo/);
 });
