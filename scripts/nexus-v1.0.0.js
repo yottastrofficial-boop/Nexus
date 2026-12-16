@@ -8,7 +8,6 @@ import { evaluateNexusFormula, evaluateNexusExpression } from "./core/formula-en
 import { isSafeActorAliasKey, normalizeActorAliasDefinition } from "./core/actor-aliases.js";
 import { createNexusActorPropertyRuntime } from "./core/actor-property-runtime.js";
 import { createActorPropertyReadService } from "./core/actor-property-read-service.js";
-import { createActorPropertyWriteService } from "./core/actor-property-write-service.js";
 import { buildPropertyPickerCatalog } from "./core/property-catalog.js";
 import { DEFAULT_FOUNDRY_TOKEN_IMAGE, isUsableTokenSource, isMediaSource } from "./sheets/actor-sheet-media.js";
 import { installNexusActorDocumentLifecycle } from "./core/actor-document-lifecycle.js";
@@ -113,21 +112,10 @@ Hooks.once("init", () => {
       evaluateNexusSkillFormula(actor, skillKey, formula, {
         resolveProperty: (propertyPath, owner) => runtime.resolve(owner, propertyPath).value
       });
-    const writeService = createActorPropertyWriteService({
-      runtime,
-      evaluateExpression: evaluateNexusExpression,
-      evaluateSkillFormula,
-      resolveFormulaIdentifier: normalizeNexusFormulaIdentifier,
-      isMediaSource,
-      defaultTokenImage: DEFAULT_FOUNDRY_TOKEN_IMAGE,
-      getDefaultTokenImage,
-      getPath
-    });
     return createActorPropertyReadService({
       runtime,
       buildCatalog: buildPropertyPickerCatalog,
-      hooks: Hooks,
-      writeService
+      hooks: Hooks
     });
   }, game.nexus, "properties");
   registerLazyService("system.diagnostics", () => createNexusDiagnostics({
