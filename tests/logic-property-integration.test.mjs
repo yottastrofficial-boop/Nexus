@@ -91,7 +91,7 @@ test("LogicRuntime recebe o valor atual do Actor, inclusive zero", async () => {
   assert.deepEqual(result.conditionResults, [true]);
 });
 
-test("LogicRuntime preserva false e propriedades virtuais, mas não interpreta alias ambíguo como valor vazio", async () => {
+test("LogicRuntime preserva false e propriedades virtuais e ignora condições com alias ambíguo", async () => {
   const registry = createLogicRegistry({ schemas: createNexusLogicSchemas() });
   registry.register({
     id: "nexus.test.flow.property-edge-cases",
@@ -131,5 +131,5 @@ test("LogicRuntime preserva false e propriedades virtuais, mas não interpreta a
   const result = await logic.runFlow(registry.resolve("nexus.test.flow.property-edge-cases", "flow"), { actor });
 
   assert.equal(result.status, "skipped");
-  assert.deepEqual(result.conditionResults, [true, true, false]);
+  assert.deepEqual(result.conditionResults, [true, true, "skipped"]);
 });
