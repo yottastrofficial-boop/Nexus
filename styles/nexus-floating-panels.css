@@ -927,7 +927,6 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel {
 }
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
   .nexus-inspector-section,
-  .nexus-settings-section,
   .nexus-group-inspector-block,
   .nexus-alias-existing,
   .nexus-alias-create,
