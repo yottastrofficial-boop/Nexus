@@ -1,3 +1,5 @@
+**Versão 1.0.0.256 — restauração do Explorer da Biblioteca e correção das janelas ApplicationV2.**
+
 # NEXUS RPG
 
 **Versão 1.0.0.255 — correção estrutural da Biblioteca e padronização dos menus.** Restaura o layout horizontal da Biblioteca em desktop, mantém o Inspector ao lado dos recursos, corrige áreas de interação dos menus e reforça os grupos horizontais dos editores.
