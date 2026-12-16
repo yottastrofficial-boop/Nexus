@@ -414,7 +414,24 @@ Hooks.once("init", () => {
 
   game.nexus.logic ??= {};
   registerLazyService("logic.registry", () => createLogicRegistry({ schemas: createNexusLogicSchemas() }), game.nexus.logic, "registry");
-  registerLazyService("logic.runtime", ({ "logic.registry": registry }) => createLogicRuntime({ registry }), game.nexus.logic, "runtime", { dependencies: ["logic.registry"] });
+  registerLazyService("logic.runtime", ({ "logic.registry": registry, "actor.properties": properties }) => {
+    const resolveProperty = (path, context = {}) => {
+      const actor = context.actor?.documentName === "Actor" ? context.actor : null;
+      if (actor) {
+        try { return properties.get(actor, path)?.value; }
+        catch { return undefined; }
+      }
+      const parts = String(path ?? "").replace(/^@/, "").split(".");
+      if (!parts.length || parts.some(part => !part || ["__proto__", "prototype", "constructor"].includes(part))) return undefined;
+      let value = context;
+      for (const part of parts) {
+        if (!value || typeof value !== "object" || !Object.hasOwn(value, part)) return undefined;
+        value = value[part];
+      }
+      return value;
+    };
+    return createLogicRuntime({ registry, resolveProperty });
+  }, game.nexus.logic, "runtime", { dependencies: ["logic.registry", "actor.properties"] });
   if (!game.nexus.services.has("logic.foundryIntegration")) game.nexus.services.register("logic.foundryIntegration", ({ "logic.runtime": runtime }) => installFoundryLogicIntegration({ hooks: Hooks, runtime, gameRef: game, constRef: CONST }), { dependencies: ["logic.runtime"] });
   game.nexus.logic.setPermissionResolver = resolver => game.nexus.logic.runtime.setPermissionResolver(resolver);
   game.nexus.logic.registerAction = descriptor => game.nexus.logic.runtime.registerAction(descriptor);
