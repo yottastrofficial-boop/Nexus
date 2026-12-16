@@ -32,6 +32,8 @@ assert.doesNotMatch(panelWindow, /foundry\.utils\.deepClone/,
   "The panel window must not rely on deepClone preserving writable descriptors.");
 assert.match(panelWindow, /const defaults = clonePanelWindowOptions\(ApplicationV2\.DEFAULT_OPTIONS \?\? \{\}\)/,
   "Panel window defaults must be rebuilt as mutable objects before sizing options are assigned.");
+assert.match(panelWindow, /_initializeApplicationOptions\(options = \{\}\)[\s\S]*?super\._initializeApplicationOptions\(options\)[\s\S]*?clonePanelWindowOptions\(initialized\)/,
+  "The fully merged ApplicationV2 options must be cloned before internal position normalization mutates them.");
 assert.match(panelWindow, /defaults\.position = \{ \.\.\.\(defaults\.position \?\? \{\}\), width: 400, height: 600 \}/,
   "The fixed window dimensions must be assigned only after cloning the frozen defaults.");
 assert.doesNotMatch(panelWindow, /mergeObject\(ApplicationV2\.DEFAULT_OPTIONS/,
