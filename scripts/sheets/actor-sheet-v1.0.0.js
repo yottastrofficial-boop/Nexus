@@ -229,6 +229,10 @@ const {
   evaluateAliasExpression
 } = actorPropertyRuntime;
 resolveNexusBinding = actorPropertyRuntime.resolve;
+const resolveSkillProperty = (path, actor) => actorPropertyRuntime.resolve(actor, path).value;
+const getActorSkillRows = actor => getNexusSkillRows(actor, { resolveProperty: resolveSkillProperty });
+const getActorSkillModifier = (actor, skillKey) =>
+  getNexusSkillModifier(actor, skillKey, { resolveProperty: resolveSkillProperty });
 const getTokenImageSource = (actor, component, boundValue = "") => {
   const customRaw = String(component?.tokenImage ?? "").trim();
   const customBinding = customRaw.match(/^\{\{\s*([^{}]+?)\s*\}\}$/);
@@ -587,7 +591,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }).filter(Boolean);
     const effectiveGroupState = component => getEffectiveGroupState(component.id, hierarchy);
     const skillGroupRows = components.some(component => COMPONENTS[component.type]?.variant === "skill-group")
-      ? getNexusSkillRows(this.actor)
+      ? getActorSkillRows(this.actor)
       : [];
     const rendered = components.map(component => {
       const state = effectiveGroupState(component);
@@ -982,7 +986,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const proficiencyBinding = component.actionPath ? resolveNexusBinding(this.actor, component.actionPath).value : undefined;
     const proficiencySkillPath = componentVariant === "proficiency" ? String(component.actionPath ?? "").match(/^skills\.([a-zA-Z0-9_-]+)\.proficient(?:Level)?$/) : null;
     const proficiencySkill = proficiencySkillPath ? NEXUS_SKILLS.find(skill => skill.key === proficiencySkillPath[1] || skill.legacyKey === proficiencySkillPath[1]) : null;
-    const skillProficiency = proficiencySkill ? getNexusSkillModifier(this.actor, proficiencySkill.key) : null;
+    const skillProficiency = proficiencySkill ? getActorSkillModifier(this.actor, proficiencySkill.key) : null;
     const proficiencyLevel = componentVariant === "proficiency"
       ? (skillProficiency?.proficientLevel ?? normalizeNexusProficientLevel(proficiencyBinding ?? component.proficiencyLevel))
       : clamp(Number(proficiencyBinding ?? component.proficiencyLevel) || 0, 0, 3);
@@ -1081,7 +1085,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   activateListeners(html) {
-    return activateActorSheetListeners(this, html, { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, buildPropertyPickerCatalog, actorPropertyRuntime, renderPropertyPicker, NEXUS_SKILLS, getNexusSkillModifier, evaluateNexusSkillFormula, evaluateNexusExpression, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, resolveFormulaIdentifier, getResourceValuePaths, clone, getPath, collectPropertyPaths, invalidateNativePropertyCache, getNativePropertyDefinitions, replaceLayoutBindingPaths, invalidateAliasDefinitionCache, getAliasDefinitions, getCustomAliasData, normalizeAliasDefinition, safeAliasKey, getNexusRollAliasEntries, resolveAliasPath, evaluateAliasExpression, clamp, DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isVideoSource, isImageSource, getFoundryDefaultTokenImage, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview });
+    return activateActorSheetListeners(this, html, { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, buildPropertyPickerCatalog, actorPropertyRuntime, renderPropertyPicker, NEXUS_SKILLS, getNexusSkillModifier: getActorSkillModifier, evaluateNexusSkillFormula, evaluateNexusExpression, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, resolveFormulaIdentifier, getResourceValuePaths, clone, getPath, collectPropertyPaths, invalidateNativePropertyCache, getNativePropertyDefinitions, replaceLayoutBindingPaths, invalidateAliasDefinitionCache, getAliasDefinitions, getCustomAliasData, normalizeAliasDefinition, safeAliasKey, getNexusRollAliasEntries, resolveAliasPath, evaluateAliasExpression, clamp, DEFAULT_FOUNDRY_TOKEN_IMAGE, isMediaSource, isVideoSource, isImageSource, getFoundryDefaultTokenImage, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview });
   }
 
   async _setMode(mode) {
