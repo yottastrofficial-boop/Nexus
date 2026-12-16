@@ -15,12 +15,12 @@ class FakeApplicationV2 {
 
   _initializeApplicationOptions(options = {}) {
     // Simulate a Foundry V14 mixin merge that exposes frozen nested defaults.
-    return Object.freeze({
+    return deepFreeze({
       ...this.constructor.DEFAULT_OPTIONS,
       ...options,
-      classes: this.constructor.DEFAULT_OPTIONS.classes,
-      position: deepFreeze(this.constructor.DEFAULT_OPTIONS.position),
-      window: deepFreeze(this.constructor.DEFAULT_OPTIONS.window)
+      classes: [...(this.constructor.DEFAULT_OPTIONS.classes ?? []), ...(options.classes ?? [])],
+      position: { ...this.constructor.DEFAULT_OPTIONS.position, ...(options.position ?? {}) },
+      window: { ...this.constructor.DEFAULT_OPTIONS.window, ...(options.window ?? {}) }
     });
   }
 
