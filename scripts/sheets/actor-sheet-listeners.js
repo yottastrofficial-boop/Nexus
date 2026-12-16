@@ -13,7 +13,6 @@ import { activateActorAliasListeners } from "./actor-alias-listeners.js";
 import { activateActorSheetSkillListeners } from "./actor-sheet-skill-listeners.js";
 import { activateActorSheetResourceListeners } from "./actor-sheet-resource-listeners.js";
 import { filterLayerEntries } from "./layer-filter.js";
-import { NEXUS_RULEBOOK_PROPERTY_DEFINITIONS } from "../core/property-schema.js";
 
 
 /**
@@ -22,7 +21,7 @@ import { NEXUS_RULEBOOK_PROPERTY_DEFINITIONS } from "../core/property-schema.js"
  */
 export function activateActorSheetListeners(sheet, html, dependencies) {
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
-  const { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, NEXUS_SKILLS, collectPropertyPaths, getNexusRollAliasEntries, buildPropertyPickerCatalog, createActorPropertyReadModel, renderPropertyPicker, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, clone, getPath, getResourceValuePaths, getNativePropertyDefinitions, getAliasDefinitions, getCustomAliasData, getActorAliasCustomValue, resolveAliasPath, safeAliasKey, clamp, isMediaSource, isVideoSource, isImageSource, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } = dependencies;
+  const { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, NEXUS_SKILLS, collectPropertyPaths, getNexusRollAliasEntries, buildPropertyPickerCatalog, actorPropertyRuntime, renderPropertyPicker, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, clone, getPath, getResourceValuePaths, getNativePropertyDefinitions, getAliasDefinitions, safeAliasKey, clamp, isMediaSource, isVideoSource, isImageSource, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } = dependencies;
 
     const currentRoot = html?.[0];
     const renderGeneration = sheet._nexusRenderGeneration;
@@ -996,7 +995,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const id = getInspectorComponent(event.currentTarget)?.id;
       if (id) await sheet._syncActorPortraitFromToken(id);
     });
-    activateActorPropertyPickerListeners(sheet, inspectorNamespace, { collectPropertyPaths, getNativePropertyDefinitions, getAliasDefinitions, getCustomAliasData, getActorAliasCustomValue, safeAliasKey, getNexusRollAliasEntries, buildPropertyPickerCatalog, createActorPropertyReadModel, resolveNexusBinding, resolveAliasPath, NEXUS_RULEBOOK_PROPERTY_DEFINITIONS, renderPropertyPicker });
+    activateActorPropertyPickerListeners(sheet, inspectorNamespace, { collectPropertyPaths, getNativePropertyDefinitions, getAliasDefinitions, safeAliasKey, getNexusRollAliasEntries, buildPropertyPickerCatalog, actorPropertyRuntime, renderPropertyPicker });
     $(document).on(`input${inspectorNamespace}`, ".nexus-component-inspector [data-component-setting]", event => {
       const input = event.currentTarget;
       const panelWindow = input.closest(".nexus-panel-window");
