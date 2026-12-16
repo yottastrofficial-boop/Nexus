@@ -25,6 +25,10 @@ assert.match(finalLibraryLayout, /\.nexus-library-details\s*\{[\s\S]*?grid-colum
 assert.match(finalLibraryLayout, /@media \(max-width: 760px\)[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\)[\s\S]*?grid-row:\s*3\s*!important/,
   "Only narrow viewports may stack the Inspector into a lower pane.");
 
+assert.match(finalLibraryLayout, /\.nexus-library-commandbar\s*\{[\s\S]*?flex-wrap:\s*wrap\s*!important[\s\S]*?overflow:\s*visible\s*!important/,
+  "The command bar must wrap instead of clipping its own dropdown menus.");
+assert.match(finalLibraryLayout, /\.nexus-library-commandbar\s*\{[\s\S]*?z-index:\s*30\s*!important/,
+  "The command bar menus must paint above the Library body.");
 assert.match(finalLibraryLayout, /\.nexus-library-new-menu:not\(\[hidden\]\)[\s\S]*?display:\s*grid\s*!important[\s\S]*?pointer-events:\s*auto\s*!important/,
   "The create menu must be visible and interactive when opened.");
 assert.match(finalLibraryLayout, /\.nexus-library-actions-menu\[open\][\s\S]*?z-index:\s*1000\s*!important/,

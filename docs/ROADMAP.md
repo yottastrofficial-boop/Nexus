@@ -1,3 +1,12 @@
+## 1.0.0.257 — correção de inicialização e interação da Biblioteca
+
+- Clona profundamente os padrões congelados da aplicação principal antes de mesclar as opções específicas.
+- Preserva as configurações originais de ApplicationV2.
+- Corrige a barra de comandos para quebrar linhas e não recortar menus suspensos.
+- Mantém menus de criação e ações acima do corpo do Explorer.
+- Adiciona regressões automatizadas para opções congeladas e overflow dos menus.
+- Homologação visual e funcional manual no Foundry VTT 14.360 ainda necessária.
+
 ## 1.0.0.256 — restauração do Explorer e correção das janelas
 
 - Reestrutura a Biblioteca com base no Explorer V2 histórico (1.0.0.176).

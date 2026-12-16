@@ -1,3 +1,12 @@
+## 1.0.0.257 — correção de inicialização e interação da Biblioteca
+
+- Corrige a inicialização da aplicação principal da Biblioteca: os padrões congelados de ApplicationV2 são clonados profundamente antes da mesclagem.
+- Preserva os padrões originais do Foundry e evita referências aninhadas congeladas compartilhadas entre opções.
+- Reorganiza a barra de comandos para permitir quebra de linha sem recortar os menus suspensos de criação e ações.
+- Mantém a barra de comandos e seus menus acima do corpo do Explorer.
+- Adiciona testes de regressão para padrões congelados e menus que não podem ser recortados.
+- CI e construção do pacote são gates obrigatórios; homologação funcional manual no Foundry VTT 14.360 ainda necessária.
+
 ## 1.0.0.256 — restauração do Explorer e correção das janelas ApplicationV2
 
 - Integração na `main`; CI, contratos de regressão e construção do pacote Foundry aprovados. Publicação estável executada pelo workflow oficial.

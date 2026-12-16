@@ -4767,13 +4767,14 @@ html.nexus-design-system .nexus-library-application .nexus-library-navigation-ba
 html.nexus-design-system .nexus-library-application .nexus-library-commandbar {
   grid-column: 1 !important;
   grid-row: 3 !important;
+  position: relative !important;
+  z-index: 30 !important;
   display: flex !important;
   flex-direction: row !important;
-  flex-wrap: nowrap !important;
+  flex-wrap: wrap !important;
   align-items: center !important;
   min-width: 0 !important;
-  overflow-x: auto !important;
-  overflow-y: visible !important;
+  overflow: visible !important;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-filter-wrap:not([hidden]) {
   grid-column: 1 !important;
