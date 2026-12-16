@@ -425,3 +425,47 @@ A escrita não foi promovida à API pública nesta etapa. A auditoria confirmou 
 - Expor `game.nexus.properties.write()` sem extrair e testar essas regras criaria uma segunda implementação de escrita, com risco de divergência da ficha.
 
 **Decisão desta etapa:** manter `game.nexus.properties` somente para leitura e preservar os escritores atuais. A próxima etapa de escrita deverá extrair o contrato de escrita do editor para um serviço único, com validação, permissão, fila, invalidação e notificação próprias, antes de adicionar qualquer método público.
+
+## 17. Serviço central de escrita e integração com a ficha
+
+Após a auditoria dos fluxos existentes, a gravação de valores foi extraída para um serviço central. A API pública agora oferece leitura e escrita de valores, sem absorver a edição de definições de aliases.
+
+### Implementação
+
+- Criado `scripts/core/actor-property-write-service.js`.
+- `createActorPropertyWriteService()` fornece `write(actor, path, value, kind)`.
+- A escrita usa `serializeActorPropertyWrite()` e compartilha a fila por Actor com os demais fluxos serializados.
+- A validação de permissão usa `actor.canUserModify(game.user, "update")` quando disponível; o próprio `Actor.update()` continua aplicando as permissões do Foundry.
+- O serviço valida caminho, aliases ambíguos, tipo numérico/booleano, resultado de expressões, fórmulas de perícia, propriedades read-only, fontes de mídia e cores hexadecimais.
+- Alias sem destino físico grava em `flags.nexus.customData`; alias com destino físico usa o destino canônico resolvido pelo runtime, sem confundir a chave do alias com o caminho de origem.
+- Propriedades do documento (`name`, `img`, `prototypeToken.*`) são gravadas fora de `Actor.system`; demais caminhos físicos são gravados sob `system.`.
+- Expressões continuam sendo armazenadas em `flags.nexus.propertyExpressions`, dentro da mesma fila da gravação. A expressão anterior só é removida depois que a nova gravação literal é concluída.
+- Erros de validação são tipados como `ActorPropertyWriteError`; não geram o alerta genérico da fila e são apresentados pelo adaptador de UI.
+
+### Integração
+
+- `game.nexus.properties.write()` é exposto pelo serviço público, usando o mesmo runtime e as mesmas regras de leitura.
+- `actor-property-value-listeners.js` tornou-se um adaptador de eventos e apresentação; não mantém uma segunda implementação de validação/gravação.
+- `_updateSystemValue()` delega ao escritor, cobrindo os controles de valor de componentes e sliders de recursos.
+- `_setSkillProficientLevel()` delega ao escritor após normalizar o nível assinado.
+- O gerenciador de aliases continua usando a fila central para editar definições e metadados. Essas operações não foram confundidas com a escrita de valores e não foram movidas para `write()`.
+- O serviço público invalida caches de definições/aliases ao receber `updateActor`; a invalidação não cria providers para Actors ainda não consultados.
+- `subscribe()` continua acompanhando `updateActor` e retorna um cancelador. Ainda não há evento semântico separado para cada propriedade.
+
+### Testes
+
+- Criado `tests/actor-property-write-service.test.mjs`.
+- Cobre valores `0` e `false`, aliases personalizados, destinos físicos de aliases, expressões e remoção de expressão, fórmulas contextuais de perícia, proficiência assinada, ambiguidade, read-only, permissões, mídia, cores e concorrência na fila.
+- `tests/actor-property-read-service.test.mjs` cobre a composição opcional do método público `write` e a invalidação de caches por `updateActor`.
+- Atualizados `tests/actor-aliases.test.mjs` e `tests/validate-package.mjs` para acompanhar a nova localização da lógica.
+- Commit validado: `367cdd78c943af772b728a3d108f3b9098beb13a`.
+- `Validate NEXUS` — execução #6474: sucesso.
+- `Validate and Release` — execução #8930: validação aprovada; release ignorada por se tratar de PR.
+- Suíte completa: **124/124 arquivos de teste aprovados**.
+
+### Limites restantes
+
+- A fila por Actor é local ao cliente, não um lock distribuído contra gravações simultâneas de outros clientes/módulos.
+- `write()` grava valores de propriedades; edição de definições nativas, criação/renomeação de aliases e organização de `customData` continuam em operações específicas do gerenciador de aliases.
+- `subscribe()` notifica atualizações do Actor em geral, não fornece ainda um evento semântico de propriedade com origem e destino.
+- O serviço foi validado por testes automatizados, mas ainda precisa de homologação em mundo Foundry VTT 14.360, incluindo permissões, flags e atualização visual.
