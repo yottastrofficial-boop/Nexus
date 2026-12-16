@@ -733,3 +733,31 @@ A separação foi refeita usando a implementação atual, evitando substituir o 
 - `Validate NEXUS` — execução #6538 (pull request): sucesso.
 - `Validate and Release` — execução #8957: validação aprovada; release ignorada por se tratar de PR.
 - Suíte completa: **126/126 arquivos de teste aprovados**.
+
+## 20. Reconciliação das PRs abertas
+
+A revisão foi feita por funcionalidade e compatibilidade com a base atual, não por merge automático. Nenhuma PR foi fechada ou mesclada nesta etapa.
+
+| PR | Área | Decisão nesta branch |
+|---|---|---|
+| #302 | Consolidação arquitetural | Branch principal de trabalho; permanece draft e baseada na linha de #301. |
+| #301 | Modernização incremental da ficha | Mantida como base/dependência de #302; precisa ser revisada antes da integração final. |
+| #215 | Cache de metadados e IDs de tipos de card | Correções integradas seletivamente. |
+| #214 | Navegação da Biblioteca | Controller extraído e integrado seletivamente. |
+| #213 | Separação dos providers da Biblioteca | Reextraída a partir da implementação atual; compatibilidade do registry preservada. |
+| #212 | Ciclo de vida da Biblioteca | Testes de restauração, fechamento e resposta obsoleta integrados. |
+| #211 | Estabilização ampla de Canvas | Não importada integralmente: depende de #185 e mistura mudanças de geometria, hierarquia, persistência e outros subsistemas. A base atual já contém parte das regras de grupo; os elementos ausentes precisam de avaliação funcional separada. |
+| #209 | Reconstrução da ficha e propriedades | Recuperados seletivamente o resolvedor contextual e contratos úteis; serviço de leitura/escrita foi implementado sobre o código atual. A PR completa não foi importada porque também altera Canvas, listeners e transferências. |
+| #193 e #187 | Remoção de menus antigos | Não integradas: a direção atual é a modernização dos menus em #301/#302, não a remoção isolada proposta por essas PRs. |
+| #190 e #185 | Renderer, geometria e interação de grupos Canvas | Não copiadas integralmente: são patches antigos sobre versões anteriores da ficha. A base atual possui geometria/hierarquia mais recente. Redimensionamento visual de grupos continua como candidato separado; o helper geométrico não equivale a handles e fluxo de interação completos. |
+| #156 | Chat e motor de expressões | Os módulos centrais e testes correspondentes já estão presentes na main; nenhuma cópia adicional foi feita. |
+| #155 | Refinamentos da Biblioteca | A implementação correspondente já está representada nos módulos atuais da Biblioteca; não foi reaplicada a partir do patch antigo. |
+| #124 | Busca estruturada da Biblioteca | Módulo de consulta e testes já presentes na main; sem reaplicação. |
+| #137, #139, #140, #141, #142, #143 e #144 | Cartões universais, módulos e transferências Foundry | Os módulos-base e testes correspondentes já estão presentes na main; os patches antigos não foram reaplicados sobre a arquitetura atual. |
+
+### Pontos que ainda exigem decisão funcional
+
+1. **Canvas — redimensionamento de grupos:** a branch possui cálculo geométrico de redimensionamento, mas não foi integrado um fluxo completo de handles, gesto, persistência e cancelamento. Não copiar o renderer antigo é intencional.
+2. **Canvas — superfície/insets de grupos:** as alterações adicionais de #211 não foram portadas, pois precisam de critério visual e validação em cenas reais.
+3. **PR #301 e #302:** precisam ser revisadas em conjunto, respeitando a dependência de base. A main e os manifests permanecem intocados até aprovação.
+4. **Foundry real:** nenhum resultado de CI substitui a homologação em mundo Foundry VTT 14.360 com permissões distintas, Actors existentes, dados legados e interações de Canvas/Biblioteca.
