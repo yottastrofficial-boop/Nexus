@@ -1,11 +1,40 @@
 # NEXUS RPG
 
-**Versão 1.0.0.258 — última versão estável publicada.** Restaura as colunas da Biblioteca e corrige a construção das janelas flutuantes.
+**Um sistema de RPG de mesa modular para Foundry Virtual Tabletop.**
 
-A Biblioteca mantém navegação e Inspector em colunas independentes de aproximadamente 200px, enquanto a área de recursos ocupa o espaço restante. As janelas flutuantes usam opções mutáveis de ApplicationV2 e permanecem no contrato fixo de 400 × 600.
+O NEXUS reúne regras de jogo, fichas personalizáveis e ferramentas de criação em um ambiente integrado ao Foundry VTT. Seu desenvolvimento prioriza uma arquitetura extensível: regras, propriedades, componentes, aparência e mídia trabalham de forma independente, mas conectada.
 
-**Instalação e atualização:** manifesto estável: https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json. Pacote: https://github.com/yottastrofficial-boop/Nexus/releases/download/v1.0.0.258/nexus.zip.
+## O que é o NEXUS
 
-**Correções em validação na main:** foram corrigidas a cascata do layout da Biblioteca, a distribuição inicial das colunas, a apresentação dos menus e a normalização das opções das janelas ApplicationV2. Essas alterações ainda não fazem parte do pacote estável 1.0.0.258 até a homologação no Foundry.
+- **Fichas modulares:** organização de informações por componentes e layouts personalizáveis.
+- **Canvas de edição:** ambiente visual para organizar componentes e estruturar fichas.
+- **Biblioteca integrada:** gerenciamento e inserção de recursos utilizados na personalização.
+- **Ferramentas e painéis:** editores e inspetores para configurar os elementos da experiência.
+- **Arquitetura extensível:** base preparada para evolução incremental sem acoplar regras à apresentação visual.
 
-**Compatibilidade declarada:** Foundry VTT 14, build 360. A homologação visual e funcional manual no cliente Foundry continua sendo necessária para validar a experiência completa.
+O NEXUS não pretende substituir o Foundry VTT: ele utiliza o Foundry como plataforma e busca respeitar suas APIs públicas, seus documentos e seu ciclo de aplicações.
+
+## Estado do projeto
+
+- **Versão em preparação:** 1.0.0.259.
+- **Última versão estável publicada:** 1.0.0.258.
+- **Plataforma-alvo:** Foundry Virtual Tabletop 14, build 360.
+- **Idioma da interface:** português (Brasil).
+
+A versão 1.0.0.259 incorpora as correções recentes da Biblioteca, incluindo a cascata final de layout, o rodapé de operações, a organização dos menus e ajustes de posicionamento e interação. Os testes automatizados e a construção do pacote são etapas obrigatórias; a homologação visual e funcional no Foundry real continua necessária antes da publicação estável.
+
+## Instalação
+
+Para instalar a última versão estável, use o manifesto:
+
+https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json
+
+O manifesto permanece vinculado à última release publicada. A versão em preparação não deve ser tratada como disponível para instalação até que o pacote correspondente seja publicado e confirmado.
+
+## Desenvolvimento e contribuições
+
+O projeto evolui por etapas. Correções devem preservar a compatibilidade com dados existentes, manter os subsistemas independentes e incluir testes de regressão sempre que aplicável. A validação automatizada não substitui os testes visuais e funcionais dentro do Foundry VTT.
+
+- **Código-fonte:** https://github.com/yottastrofficial-boop/Nexus
+- **Problemas e sugestões:** https://github.com/yottastrofficial-boop/Nexus/issues
+- **Manifesto de instalação:** https://raw.githubusercontent.com/yottastrofficial-boop/Nexus/main/manifest.json
