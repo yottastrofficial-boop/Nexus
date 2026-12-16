@@ -48,8 +48,10 @@ for (const obsolete of [
   ".nexus-alias-existing", ".nexus-alias-card", ".nexus-alias-formula"
 ]) assert.ok(!legacy.includes(obsolete), `Estilo legado ainda define ${obsolete}`);
 
+const sharedMenuStylesStart = floating.indexOf("/* NEXUS 1.0.0.259");
 const genericSurfaceStart = floating.indexOf(
-  "html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(\\n  .nexus-inspector-section,"
+  "html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(",
+  sharedMenuStylesStart
 );
 assert.notEqual(genericSurfaceStart, -1, "A regra compartilhada de superfícies deve continuar identificável.");
 const genericSurfaceEnd = floating.indexOf(") {", genericSurfaceStart);
