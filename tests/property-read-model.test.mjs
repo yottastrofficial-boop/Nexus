@@ -231,3 +231,18 @@ test("exige Actor e dependências explícitas", () => {
   assert.throws(() => createActorPropertyReadModel(), /Actor válido/);
   assert.throws(() => createActorPropertyReadModel({ actor: {} }), /buildCatalog/);
 });
+test("snapshot clona e congela valores compostos sem congelar o Actor", () => {
+  const source = { current: 2, nested: { enabled: false } };
+  const model = makeModel({
+    coreDefinitions: [{ id: "composite", path: "custom.composite" }],
+    values: { "custom.composite": { path: "custom.composite", value: source } }
+  });
+  const value = model.getByPath("custom.composite").value;
+
+  assert.notEqual(value, source);
+  assert.notEqual(value.nested, source.nested);
+  assert.equal(Object.isFrozen(value), true);
+  assert.equal(Object.isFrozen(value.nested), true);
+  assert.equal(Object.isFrozen(source), false);
+  assert.equal(value.nested.enabled, false);
+});
