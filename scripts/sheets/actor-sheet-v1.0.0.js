@@ -1555,12 +1555,21 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
 
   async _setSkillProficientLevel(skillKey, rawLevel) {
-    return serializeActorPropertyWrite(this.actor, async () => {
     if (!NEXUS_SKILLS.some(skill => skill.key === skillKey)) return;
     const proficientLevel = normalizeNexusProficientLevel(rawLevel);
-    await this.actor.update({ ["system.skills." + skillKey + ".proficientLevel"]: proficientLevel }, { render: false });
-    this._refreshBoundComponents();
-    });
+    try {
+      await actorPropertyWriteService.write(
+        this.actor,
+        "skills." + skillKey + ".proficientLevel",
+        proficientLevel,
+        "number"
+      );
+      this._refreshBoundComponents();
+    } catch (error) {
+      if (error instanceof ActorPropertyWriteError) {
+        globalThis.ui?.notifications?.warn?.(error.message);
+      }
+    }
   }
 
   async _toggleTargetComponent(componentId, config = {}) {
