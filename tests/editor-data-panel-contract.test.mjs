@@ -48,6 +48,13 @@ for (const obsolete of [
   ".nexus-alias-existing", ".nexus-alias-card", ".nexus-alias-formula"
 ]) assert.ok(!legacy.includes(obsolete), `Estilo legado ainda define ${obsolete}`);
 
+const genericSurfaceRule = floating.match(
+  /html\\.nexus-design-system \\.nexus-panel-window \\.nexus-menu-panel :is\\(([\\s\\S]*?)\\) \\{\\s*box-sizing/
+);
+assert.ok(genericSurfaceRule, "A regra compartilhada de superfícies deve continuar identificável.");
+assert.doesNotMatch(genericSurfaceRule[1], /nexus-alias-(?:existing|create|formula)/,
+  "Estrutura de Dados não deve herdar cartões genéricos de outros painéis.");
+
 assert.match(floating, /\.nexus-alias-manager[\s\S]*?overflow-y: auto;/,
   "A rolagem deve pertencer ao painel de dados.");
 assert.match(floating, /\.nexus-alias-create > summary[\s\S]*?cursor: pointer;/,
