@@ -64,12 +64,12 @@ test("floating right rail is a body portal with independent controls and no lega
 });
 
 test("component inspector follows current selection and uses the floating ApplicationV2 panel", () => {
-  assert.match(sheet, /this\.selection\.select\(ids, components\)/);
-  assert.match(sheet, /this\.selection\.inspectorTarget\(components\)/);
+  assert.match(sheet, /normalizeSheetSelection\(ids, components\)/);
+  assert.match(sheet, /resolveSheetFocusTarget\(/);
   assert.match(sheet, /this\._componentEditorTargetId = one\?\.id \?\? null/);
   assert.match(sheet, /else delete field\.dataset\.componentTargetId/);
   assert.match(listeners, /const getInspectorComponentId = \(\) =>/);
-  assert.match(sheet, /this\.selection\.select\(ids, components\)/);
+  assert.match(sheet, /normalizeSheetSelection\(ids, components\)/);
   assert.doesNotMatch(listeners, /dataset\.componentTargetId \|\| sheet\._componentEditorTargetId \|\|/);
   assert.match(canvas, /sheet\._openFloatingPanel\?\.\("component"\)/);
   assert.doesNotMatch(canvas, /_openInlineEditorPanel/);
