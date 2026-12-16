@@ -10,8 +10,10 @@ const libraryApplication = readFileSync(new URL("../scripts/library/library-appl
 
 assert.ok(manifest.styles.indexOf("styles/nexus-design-system.css") < manifest.styles.indexOf("styles/nexus-floating-panels.css"),
   "The shared Design System tokens must load before the specialized floating-window shell.");
-assert.equal(manifest.styles.at(-1), "styles/nexus-floating-panels.css",
-  "The shared floating-window shell must load last so it can standardize every panel.");
+assert.ok(manifest.styles.indexOf("styles/nexus-design-system.css") < manifest.styles.indexOf("styles/nexus-floating-panels.css"),
+  "The shared floating-window shell must load after the Design System.");
+assert.equal(manifest.styles.at(-1), "styles/nexus-library-final-overrides.css",
+  "The Library-specific cascade must load after the shared floating-window shell.");
 assert.doesNotMatch(designSystem, /backdrop-filter:\s*blur/i,
   "The minimalist Design System must not apply a glass effect to interface surfaces.");
 assert.match(designSystem, /text-shadow:\s*none\s*!important/,
