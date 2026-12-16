@@ -1,6 +1,7 @@
 ## 1.0.0.259 — correções finais da Biblioteca e menus
 
 - Integra as correções da PR #307 para a cascata final do layout da Biblioteca, estrutura do rodapé de operações, menus e posicionamento/interação.
+- Suíte automatizada aprovada e pacote Foundry `nexus.zip` construído e validado pelo workflow oficial.
 - Mantém a versão 1.0.0.259 como build em preparação na branch main; a publicação depende da validação automatizada, construção e confirmação do pacote nexus.zip.
 - O manifesto de instalação permanece na última versão estável publicada, 1.0.0.258, até a confirmação do pacote 1.0.0.259 pelo workflow oficial.
 - A homologação visual e funcional no Foundry VTT 14.360 continua necessária e não é substituída pela CI.
