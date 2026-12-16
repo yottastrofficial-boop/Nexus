@@ -271,3 +271,44 @@ A execução de CI para o commit inicial da extração passou na verificação s
 - Esta etapa é somente uma extração de leitura: não cria API pública `game.nexus.properties`, não altera persistência, flags, paths, IDs, fórmulas ou fluxo de escrita.
 - O modelo de leitura composto ainda não foi integrado aos consumidores; essa é uma etapa separada que depende da revisão do contrato e dos testes atuais.
 - A homologação funcional no Foundry VTT 14.360 continua pendente.
+
+## 13. Etapa seguinte — modelo de leitura do Actor
+
+A extração do modelo de leitura foi recuperada seletivamente da PR #209, revisada contra os módulos atuais e integrada à montagem do catálogo do seletor de propriedades.
+
+### Implementação
+
+- Criado `scripts/core/property-read-model.js` com `createActorPropertyReadModel()`.
+- O modelo compõe definições Core, nativas, aliases personalizados e caminhos externos por Actor.
+- O registro existente (`property-registry.js`) continua responsável por precedência, índices e resolução de chaves legadas.
+- O resolvedor contextual (`property-resolver.js`) continua responsável pelo valor efetivo e pela semântica de propriedades virtuais, fórmulas e aliases.
+- O catálogo (`property-catalog.js`) continua responsável pela organização visual e pela árvore do seletor.
+- O novo modelo reúne os resultados e descreve o destino como `actorSystem`, `actorDocument`, `actorData`, `customData`, `virtual` ou `ambiguous`.
+- Valores `0`, `false` e string vazia permanecem distintos de valor ausente.
+- Alias ambíguo é marcado como somente leitura e recebe destino `ambiguous`; o modelo não inventa um caminho físico.
+- O modelo é um snapshot imutável de leitura e não executa gravação, migração, coerção ou avaliação de fórmulas por conta própria.
+
+### Integração na ficha
+
+- A ficha injeta o construtor do modelo pela cadeia de listeners, sem remover a fachada `resolveNexusBinding()`.
+- O seletor de propriedades agora obtém seu catálogo através do modelo de leitura.
+- O snapshot fica associado ao portal do seletor; o catálogo visual é reutilizado quando a assinatura de caminhos/definições não muda.
+- O snapshot é reconstruído quando muda o Actor, a referência de `system`, o `modifiedTime` do documento, as definições nativas ou os aliases.
+- Essa cache evita recompor e resolver todas as propriedades a cada tecla digitada no seletor.
+- A leitura de destinos físicos distingue dados em `Actor.system`, propriedades do documento e `prototypeToken`; aliases sem destino físico continuam apontando para `flags.nexus.customData`.
+
+### Testes adicionados
+
+- `tests/property-read-model.test.mjs`: composição, valores falsy, ausência, destinos de aliases, propriedades virtuais, ambiguidade, normalização, índices e imutabilidade.
+- `tests/property-read-model-integration.test.mjs`: integração real entre schema, provider, resolvedor contextual, registro e catálogo; também verifica que a composição não modifica o Actor.
+- `tests/property-read-model-wiring.test.mjs`: verifica a injeção do modelo e seu uso pelo seletor.
+
+### Limites mantidos
+
+- Não foi criado nem ativado `game.nexus.properties`.
+- Não foi alterado o serviço de gravação, a fila por Actor, a persistência de aliases ou as flags existentes.
+- Perícias e runtime de lógica ainda não foram migrados para consumir o read model.
+- O snapshot atualmente é consumido pela montagem do seletor; não foi promovido a API pública.
+- CI verde não substitui homologação funcional no Foundry VTT 14.360.
+
+**Status:** implementação e integração inicial do modelo de leitura concluídas na branch de consolidação; validação automatizada do commit mais recente ainda pendente. A etapa não deve ser considerada homologada até CI verde e teste em mundo Foundry descartável.
