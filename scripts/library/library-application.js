@@ -156,9 +156,10 @@ export function createLibraryApplicationClass({
       minimizable: true
     }
   };
+  // ApplicationV2 can mutate nested position options during construction.
+  // Copy enumerable inherited settings into fresh plain objects instead of
+  // relying on deepClone, which may preserve frozen descriptors/prototypes.
   const cloneApplicationOptions = value => {
-    const deepClone = globalThis.foundry?.utils?.deepClone;
-    if (typeof deepClone === "function") return deepClone(value ?? {});
     const seen = new WeakMap();
     const clone = input => {
       if (!input || typeof input !== "object") return input;
@@ -169,11 +170,12 @@ export function createLibraryApplicationClass({
         for (const item of input) result.push(clone(item));
         return result;
       }
-      const prototype = Object.getPrototypeOf(input);
-      if (prototype !== Object.prototype && prototype !== null) return input;
-      const result = Object.create(prototype);
+      const result = {};
       seen.set(input, result);
-      for (const [key, nested] of Object.entries(input)) result[key] = clone(nested);
+      for (const key in input) {
+        if (key === "__proto__" || key === "prototype" || key === "constructor") continue;
+        result[key] = clone(input[key]);
+      }
       return result;
     };
     return clone(value ?? {});
