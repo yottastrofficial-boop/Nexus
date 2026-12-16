@@ -541,7 +541,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel [hidden] {
     padding-bottom: 12px;
   }
   html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
-    .nexus-inspector-tabs, .nexus-data-mode, 
+    .nexus-inspector-tabs, .nexus-data-mode
   ) {
     margin-inline: -12px;
     padding-inline: 12px;
