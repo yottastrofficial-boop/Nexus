@@ -1,3 +1,13 @@
+## 1.0.0.255 — correção estrutural da Biblioteca e padronização dos menus
+
+- Restaura o shell da Biblioteca como grid explícito, removendo a regressão causada pelo override flex-column.
+- Mantém navegação, conteúdo e Inspector em colunas adjacentes em desktop.
+- Usa painel inferior para o Inspector somente em viewports estreitas.
+- Reforça camada, visibilidade e interação dos menus de criação e overflow.
+- Preserva grupos de ações horizontais e grades de controles nos menus flutuantes.
+- Adiciona contrato automatizado para impedir regressões de layout e interação.
+- Homologação visual e funcional manual no Foundry VTT 14.360 ainda necessária.
+
 ## 1.0.0.254 — modernização da ficha e consolidação arquitetural
 
 - Moderniza menus e editores com Inspector contextual, busca hierárquica, busca de propriedades e comportamentos e diagnósticos não bloqueantes.
