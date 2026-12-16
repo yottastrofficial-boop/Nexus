@@ -12,6 +12,7 @@ import { activateActorPropertyPickerListeners } from "./actor-property-picker-li
 import { activateActorAliasListeners } from "./actor-alias-listeners.js";
 import { activateActorSheetSkillListeners } from "./actor-sheet-skill-listeners.js";
 import { activateActorSheetResourceListeners } from "./actor-sheet-resource-listeners.js";
+import { createActorSheetResourceValueEditor } from "./actor-sheet-resource-value-editor.js";
 import { filterLayerEntries } from "./layer-filter.js";
 
 
@@ -425,50 +426,53 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
     sheet._nexusSheetLibraryContextCleanup?.();
     sheet._nexusSheetLibraryContextCleanup = null;
     sheet._nexusPendingResourceValueSavesCleanup?.();
-    const pendingResourceValueSaves = new WeakMap();
-    const pendingResourceValueSaveTimers = new Set();
-    const clearPendingResourceValueSave = input => {
-      const timer = pendingResourceValueSaves.get(input);
-      if (!timer) return;
-      clearTimeout(timer);
-      pendingResourceValueSaves.delete(input);
-      pendingResourceValueSaveTimers.delete(timer);
-    };
-    sheet._nexusPendingResourceValueSavesCleanup = () => {
-      for (const timer of pendingResourceValueSaveTimers) clearTimeout(timer);
-      pendingResourceValueSaveTimers.clear();
-    };
-    $(document).on(`input${inspectorNamespace}`, "[data-config-current-value], [data-config-max-value]", event => {
-      const input = event.currentTarget;
-      if (!isSheetOwnedControl(input)) return;
-      clearPendingResourceValueSave(input);
-      const timer = setTimeout(() => {
-        pendingResourceValueSaves.delete(input);
-        pendingResourceValueSaveTimers.delete(timer);
-        if (input.isConnected && (input.value.trim() === "" || Number.isFinite(Number(input.value)))) $(input).trigger("change");
-      }, 180);
-      pendingResourceValueSaves.set(input, timer);
-      pendingResourceValueSaveTimers.add(timer);
+    const resourceValueEditor = createActorSheetResourceValueEditor({
+      persist: async ({ id, path, value }) => serializeActorPropertyWrite(sheet.actor, async () => {
+        const layouts = await sheet._readLayouts();
+        const active = sheet._activeLayoutId();
+        const component = layouts[active]?.components?.find(item => item.id === id);
+        if (!component) return;
+        const paths = getResourceValuePaths(component);
+        const currentPath = String(paths.current ?? "").replace(/^system\./, "");
+        const maximumPath = String(paths.max ?? "").replace(/^system\./, "");
+        if (path !== currentPath && path !== maximumPath) return;
+        await sheet.actor.update({ [`system.${path}`]: value }, { render: false });
+        sheet._refreshBoundComponentsSafely({ [`system.${path}`]: value });
+      }),
+      preview: ({ path, value }) => sheet._refreshBoundComponentsSafely(null, { [path]: value }),
+      rollback: () => sheet._refreshBoundComponentsSafely()
     });
-    $(document).on(`change${inspectorNamespace}`, "[data-config-current-value], [data-config-max-value]", async event => {
-      const input = event.currentTarget;
+    sheet._nexusPendingResourceValueSavesCleanup = () => resourceValueEditor.dispose();
+    const scheduleResourceValueSave = input => {
       if (!isSheetOwnedControl(input)) return;
-      await serializeActorPropertyWrite(sheet.actor, async () => {
-      clearPendingResourceValueSave(input);
       const id = getInspectorComponentId();
-      if (!id) return;
-      const layouts = await sheet._readLayouts(), active = sheet._activeLayoutId();
-      const component = layouts[active]?.components?.find(item => item.id === id);
+      const component = sheet._currentLayout?.components?.find(item => item.id === id);
       if (!component) return;
       const paths = getResourceValuePaths(component);
-      const path = input.hasAttribute("data-config-current-value") ? paths.current : paths.max;
-      if (!path) return;
-      const value = Number(input.value);
-      if (!Number.isFinite(value)) return;
-      sheet._captureHistory();
-      await sheet.actor.update({ [`system.${path}`]: value }, { render: false });
-      sheet._refreshBoundComponentsSafely();
-      }).catch(() => {});
+      const rawPath = input.hasAttribute("data-config-current-value") ? paths.current : paths.max;
+      const path = String(rawPath ?? "").replace(/^system\./, "");
+      if (!/^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*$/.test(path)
+        || path.split(".").some(part => ["__proto__", "prototype", "constructor"].includes(part))) return;
+      const rawValue = String(input.value ?? "").trim();
+      if (rawValue !== "" && !Number.isFinite(Number(rawValue))) return;
+      resourceValueEditor.schedule(input, {
+        id,
+        path,
+        value: rawValue === "" ? 0 : Number(rawValue)
+      });
+    };
+    $(document).on(`input${inspectorNamespace}`, "[data-config-current-value], [data-config-max-value]", event => {
+      scheduleResourceValueSave(event.currentTarget);
+    });
+    $(document).on(`change${inspectorNamespace}`, "[data-config-current-value], [data-config-max-value]", event => {
+      const input = event.currentTarget;
+      if (!isSheetOwnedControl(input)) return;
+      scheduleResourceValueSave(input);
+      void resourceValueEditor.flush(input);
+    });
+    $(document).on(`focusout${inspectorNamespace}`, "[data-config-current-value], [data-config-max-value]", event => {
+      const input = event.currentTarget;
+      if (isSheetOwnedControl(input)) void resourceValueEditor.flush(input);
     });
     activateActorAliasListeners(sheet, html, dependencies);
     html.find("[data-table-cell]").on("change", async event => {
