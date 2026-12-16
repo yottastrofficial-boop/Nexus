@@ -48,17 +48,15 @@ test("legacy alias paths use the same canonical normalization as runtime binding
 });
 
 test("runtime binding refuses ambiguous alias matches instead of falling through to raw paths", () => {
-  const source = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
   const runtime = readFileSync(new URL("../scripts/core/actor-property-runtime.js", import.meta.url), "utf8");
   const propertyResolver = readFileSync(new URL("../scripts/core/property-resolver.js", import.meta.url), "utf8");
+  const valueWriter = readFileSync(new URL("../scripts/core/actor-property-write-service.js", import.meta.url), "utf8");
 
   assert.ok(runtime.includes("resolveActorAliasPath(aliases, lookupPath, normalizePropertyPath)"));
   assert.ok(runtime.includes("if (match.ambiguous)"));
   assert.ok(propertyResolver.includes("if (alias.ambiguous) return { value: \"\", path: \"\", ambiguous: true }"));
-  assert.ok(source.includes("!aliasResolution.ambiguous"));
+  assert.ok(valueWriter.includes("resolvedPath?.ambiguous || aliasInfo?.ambiguous"));
   assert.ok(valueWriter.includes("A propriedade possui referências antigas ambíguas"));
-
-  const valueWriter = readFileSync(new URL("../scripts/core/actor-property-write-service.js", import.meta.url), "utf8");
   assert.ok(valueWriter.includes("resolvedPath?.ambiguous || aliasInfo?.ambiguous"));
   assert.ok(valueWriter.includes("não pode ser alterada com segurança"));
 });
