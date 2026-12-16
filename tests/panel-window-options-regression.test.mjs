@@ -19,8 +19,8 @@ class FakeApplicationV2 {
       ...this.constructor.DEFAULT_OPTIONS,
       ...options,
       classes: this.constructor.DEFAULT_OPTIONS.classes,
-      position: this.constructor.DEFAULT_OPTIONS.position,
-      window: this.constructor.DEFAULT_OPTIONS.window
+      position: deepFreeze(this.constructor.DEFAULT_OPTIONS.position),
+      window: deepFreeze(this.constructor.DEFAULT_OPTIONS.window)
     });
   }
 
