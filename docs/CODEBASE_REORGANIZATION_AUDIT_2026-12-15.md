@@ -677,3 +677,40 @@ A auditoria dos consumidores do resolvedor encontrou mais um caminho de escrita 
 **Teste:** o contrato estrutural em `tests/actor-aliases.test.mjs` verifica que o editor de propriedades bloqueia esse caminho.
 
 **Limites:** a auditoria de todos os consumidores indiretos de propriedades/expressões continua em andamento; a correção cobre o editor de valores e os fluxos principais da ficha identificados nesta etapa.
+
+## 18. Consolidação seletiva das PRs da Biblioteca (#212, #214 e #215)
+
+As alterações foram aplicadas seletivamente sobre a implementação atual da branch de consolidação, sem substituir arquivos completos por versões baseadas no `main` de 8 de dezembro.
+
+### Navegação da Biblioteca (#214)
+
+- Extraído `scripts/library/library-navigation-controller.js`.
+- `library-application.js` delega ao controller a localização atual, título da aba, breadcrumbs, botões de histórico, navegação para pasta superior e restauração de histórico.
+- Estado, preferências, renderização e operações continuam injetados pela aplicação; o controller não assume responsabilidade pela persistência.
+- Adicionado `tests/library-navigation-controller.test.mjs`.
+
+### Ciclo de vida e respostas obsoletas (#212)
+
+- Adicionados testes para aguardar a restauração da sessão antes da montagem do Explorer.
+- Adicionado teste para garantir que fechamentos simultâneos compartilhem a mesma promessa de limpeza, resolvam operações pendentes e descartem recursos uma única vez.
+- Adicionado teste para descartar uma página de catálogo quando o contexto que originou a consulta deixa de ser atual.
+- Esses testes foram aplicados à implementação mais recente da branch, não ao código antigo da PR.
+
+### Registro de módulos e cache (#215)
+
+- `library-module-registry.js` agora rejeita IDs de tipos de card duplicados dentro do mesmo módulo antes de qualquer registro parcial.
+- Criado `scripts/core/library-resource-cache.js` com `getOrCreateWeakPromise()`, que compartilha builds de metadados em andamento, remove promessas rejeitadas e impede que um build antigo substitua uma entrada criada após invalidação.
+- `library-resource-registry.js` usa esse cache para evitar builds concorrentes redundantes de metadados por usuário.
+- Adicionados testes de duplicidade, compartilhamento de promessas, rejeição e invalidação durante build.
+
+### Validação
+
+- Commit validado: `6a86ef5d1f0d005b6f1b0697b20294c28e2a913d`.
+- `Validate NEXUS` — execução #6496: sucesso.
+- `Validate NEXUS` no evento da PR — execução #6497: sucesso.
+- `Validate and Release` — execução #8940: validação aprovada; release ignorada por se tratar de PR.
+- Suíte completa: **126/126 arquivos de teste aprovados**.
+
+### PR #213 — separação de provedores
+
+A separação integral de `library-resource-registry.js` em providers e utilitários ainda não foi aplicada. A PR #213 parte de uma base anterior e propõe substituir o registro atual por uma versão substancialmente menor, movendo centenas de linhas de comportamento para arquivos novos. Como a branch atual contém alterações posteriores no registro e na Biblioteca, copiar essa versão integralmente poderia descartar correções recentes. A funcionalidade foi mantida intacta; a extração precisa ser refeita a partir do código atual, em etapa isolada, com comparação de contrato e testes antes de substituir o ponto de entrada.
