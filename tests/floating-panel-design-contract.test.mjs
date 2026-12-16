@@ -109,3 +109,9 @@ assert.ok(designSystem.includes(".nexus-behavior-editor .nexus-interaction-flow-
   "Flow cards must use the shared spacing and surface system.");
 assert.ok(designSystem.includes(":not([aria-label]):not(:has(> i:only-child))"),
   "Shared button sizing must not distort accessible icon-only controls.");
+
+
+assert.match(panelWindow, /resizable:\s*false/,
+  "Floating editor panels must remain on the stable non-resizable ApplicationV2 contract.");
+assert.doesNotMatch(panelWindow, /minWidth|minHeight/,
+  "Do not request internal minWidth/minHeight mutation on frozen ApplicationV2 position defaults.");
