@@ -1,3 +1,7 @@
+## Build 1.0.0.258 — restauração das colunas da Biblioteca e correção dos painéis
+
+A Biblioteca recupera a distribuição horizontal de desktop: navegação e Inspector possuem larguras independentes próximas de 200px, enquanto a área de recursos recebe o espaço restante. Os tokens históricos e atuais da navegação são sincronizados, dimensões persistidas fora dos limites são normalizadas e os divisores de redimensionamento são mantidos. Em janelas estreitas, o Inspector passa para uma faixa inferior. As janelas flutuantes voltam ao contrato fixo de 400 × 600 e suas opções são recriadas como objetos mutáveis antes da construção por ApplicationV2. CI e construção do pacote são gates automatizados; a homologação visual e funcional manual no Foundry VTT 14.360 ainda é necessária.
+
 ## Build 1.0.0.257 — correção de inicialização e interação da Biblioteca
 
 A aplicação principal da Biblioteca agora clona profundamente os padrões de ApplicationV2 antes de mesclar suas opções, preservando a configuração imutável do Foundry. A barra de comandos deixa de usar rolagem horizontal que recortava menus suspensos; passa a permitir quebra de linha, mantém o overflow visível e recebe uma camada própria acima do Explorer. Foram adicionados contratos de regressão para a clonagem das opções e para a apresentação dos menus. A validação automatizada não substitui a homologação visual e funcional manual no Foundry VTT 14.360.
