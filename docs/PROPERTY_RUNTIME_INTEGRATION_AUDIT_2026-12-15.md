@@ -311,4 +311,13 @@ A extração do modelo de leitura foi recuperada seletivamente da PR #209, revis
 - O snapshot atualmente é consumido pela montagem do seletor; não foi promovido a API pública.
 - CI verde não substitui homologação funcional no Foundry VTT 14.360.
 
-**Status:** implementação e integração inicial do modelo de leitura concluídas na branch de consolidação; validação automatizada do commit mais recente ainda pendente. A etapa não deve ser considerada homologada até CI verde e teste em mundo Foundry descartável.
+**Status:** implementação, integração inicial e validação automatizada concluídas na branch de consolidação. A homologação funcional continua pendente de teste em mundo Foundry descartável.
+
+
+### Validação automatizada confirmada — commit eb25e05
+
+- `Validate NEXUS` — execução #6345: sucesso.
+- `Validate and Release` — execução #8866: validação do pacote aprovada; etapa de release ignorada por se tratar de PR.
+- Suíte completa: **118/118 arquivos de teste aprovados**, sem falhas.
+- A branch continua sem merge e a PR #302 permanece draft.
+- O resultado confirma testes automatizados, não substitui a homologação manual no Foundry VTT 14.360.
