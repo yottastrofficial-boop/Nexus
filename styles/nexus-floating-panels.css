@@ -809,3 +809,171 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel [role="menu"] {
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel [role="menu"] :is(button, [role="menuitem"]) {
   pointer-events: auto !important;
 }
+
+ 
+/* NEXUS 1.0.0.259 — final shared editor-menu presentation.
+   Keep the visual language consistent without flattening feature-specific layouts. */
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel {
+  box-sizing: border-box !important;
+  gap: 12px !important;
+  padding: 12px 14px 16px !important;
+  color: var(--nexus-panel-text, #edf2f8) !important;
+  font-family: var(--nexus-font-ui, system-ui, sans-serif) !important;
+  font-size: 12px !important;
+  line-height: 1.45 !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
+  .nexus-inspector-section,
+  .nexus-settings-section,
+  .nexus-group-inspector-block,
+  .nexus-alias-existing,
+  .nexus-alias-create,
+  .nexus-alias-formula
+) {
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 10px !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 12px !important;
+  border: 1px solid var(--nexus-panel-border, #40546b) !important;
+  border-radius: 8px !important;
+  background: color-mix(in srgb, var(--nexus-panel-surface, #202d3d) 78%, transparent) !important;
+  box-shadow: none !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
+  .nexus-inspector-section-heading,
+  .nexus-group-inspector-heading,
+  .nexus-alias-card-actions,
+  .nexus-layer-controls,
+  .nexus-layer-order-controls
+) {
+  display: flex !important;
+  flex-direction: row !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 7px !important;
+  min-width: 0 !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
+  .nexus-inspector-section-heading,
+  .nexus-group-inspector-heading
+) > :is(h3, h4, strong, span) {
+  margin: 0 !important;
+  color: var(--nexus-panel-text, #edf2f8) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1.35 !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(label, .nexus-inspector-field) {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 5px !important;
+  min-width: 0 !important;
+  color: var(--nexus-panel-muted, #a5b6c9) !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
+  .nexus-check,
+  .nexus-inspector-check,
+  .nexus-group-check,
+  .nexus-alias-boolean
+) {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-height: 30px !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
+  input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
+  select,
+  textarea
+) {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  min-height: 34px !important;
+  padding: 7px 9px !important;
+  border: 1px solid var(--nexus-panel-border, #40546b) !important;
+  border-radius: 7px !important;
+  color: var(--nexus-panel-text, #edf2f8) !important;
+  background: var(--nexus-panel-input-bg, #101b27) !important;
+  box-shadow: none !important;
+  font: 500 12px/1.35 var(--nexus-font-ui, system-ui, sans-serif) !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel textarea {
+  min-height: 76px !important;
+  resize: vertical !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(button, .nexus-button) {
+  box-sizing: border-box !important;
+  min-height: 32px !important;
+  padding: 6px 9px !important;
+  border: 1px solid var(--nexus-panel-border, #40546b) !important;
+  border-radius: 6px !important;
+  color: var(--nexus-panel-text, #edf2f8) !important;
+  background: var(--nexus-panel-surface, #202d3d) !important;
+  box-shadow: none !important;
+  font: 600 11px/1.25 var(--nexus-font-ui, system-ui, sans-serif) !important;
+  cursor: pointer;
+}
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(button, .nexus-button):hover:not(:disabled) {
+  border-color: var(--nexus-highlight-color, #78b7e8) !important;
+  background: var(--nexus-panel-hover, #30445a) !important;
+  filter: none !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(button, .nexus-button):disabled {
+  opacity: .42 !important;
+  cursor: not-allowed !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--nexus-focus-ring, var(--nexus-highlight-color, #78b7e8)) !important;
+  outline-offset: 2px !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
+  .nexus-inspector-grid,
+  .nexus-alias-card-grid,
+  .nexus-alias-field-grid,
+  .nexus-global-color-grid,
+  .nexus-resource-path-grid
+) {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  align-items: start !important;
+  gap: 9px !important;
+  min-width: 0 !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
+  .nexus-inspector-empty,
+  .nexus-behavior-empty,
+  .nexus-alias-empty
+) {
+  box-sizing: border-box !important;
+  padding: 12px !important;
+  border: 1px dashed var(--nexus-panel-border, #40546b) !important;
+  border-radius: 8px !important;
+  color: var(--nexus-panel-muted, #a5b6c9) !important;
+  background: color-mix(in srgb, var(--nexus-panel-surface, #202d3d) 55%, transparent) !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel [hidden] {
+  display: none !important;
+}
+@media (max-width: 420px) {
+  html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
+    .nexus-inspector-grid,
+    .nexus-alias-card-grid,
+    .nexus-alias-field-grid,
+    .nexus-global-color-grid,
+    .nexus-resource-path-grid
+  ) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
