@@ -1693,7 +1693,7 @@ assert.ok(css.includes("nexus-alias-create,") && css.includes("background:transp
 assert.ok(css.includes("width:min(400px,calc(100vw - 24px))"), "Estrutura de dados deve usar largura compacta padronizada");
 
 assert.ok(css.includes(':has(.nexus-library-panel) {'), "Biblioteca deve possuir dimensionamento próprio");
-assert.ok(css.includes('grid-template-columns:minmax(0,1fr) minmax(240px,270px)'), "Biblioteca deve reservar largura estável para a prévia sem comprimir a lista");
+assert.ok(!css.includes('grid-template-columns:minmax(0,1fr) minmax(240px,270px)'), "Layout da Biblioteca pertence somente ao bloco autoritativo de nexus-universal-library.css (regra legada removida)");
 assert.ok(css.includes(".nexus-library-folders button.active"), "Pastas da Biblioteca devem ter navegação visual própria");
 assert.ok(css.includes("grid-template-columns:68px minmax(0,1fr)"), "Cartões da Biblioteca devem usar miniatura e conteúdo lado a lado");
 assert.doesNotMatch(css, /:has\(\.nexus-tool-panel:not\(\.nexus-behavior-editor\):not\(\.nexus-alias-manager\)\)/, "Dimensionamento compacto não pode atingir genericamente a Biblioteca");
@@ -1732,7 +1732,7 @@ assert.match(css,/nexus-library-tree-heading/,"A navegação deve ter hierarquia
 assert.match(css,/nexus-library-metadata-editor/,"O inspector deve compartilhar estilo de edição");
 assert.match(sheet,/applyLibraryLayoutOverrides/,"A ficha deve aplicar overrides somente à cópia do layout");
 assert.match(css,/nexus-library-layout-overrides/,"Os controles de override devem seguir o padrão visual do inspector");
-assert.match(css,/nexus-library-workspace\s*\{[\s\S]*grid-template-columns: minmax\(0,1fr\) minmax\(225px,275px\)/,"Todas as categorias devem manter grade central e inspector em colunas independentes");
+// (1.0.0.259) colunas do workspace da Biblioteca: ver tests/library-layout-cascade.test.mjs
 assert.match(sheet,/async _saveLibraryDefinitionFromTemplate/,"A ficha deve salvar configurações de cards como definições reutilizáveis");
 assert.match(sheet,/writeNexusLibraryCollection\(game\.user, "components"/,"Cards devem ser persistidos no armazenamento unificado");
 assert.match(sheet,/writeNexusLibraryCollection\(game\.user, "groups"/,"Blocos e grupos devem ser persistidos no armazenamento unificado");

@@ -78,7 +78,8 @@ assert.match(styles, /\.nexus-library-application[\s\S]*?min-width:\s*0\s*!impor
 assert.match(styles, /\.nexus-library-section-tabs[\s\S]*?flex-direction:\s*row/);
 assert.match(styles, /\.nexus-library-workspace[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\)\s*!important/);
 assert.match(styles, /\.nexus-library-details[\s\S]*?overflow:\s*auto/);
-assert.match(styles, /\.nexus-library-sidebar-resizer[\s\S]*?display:\s*none\s*!important/);
+// Resizers da Biblioteca ficam visíveis (layout autoritativo em nexus-universal-library.css).
+assert.doesNotMatch(styles, /\.nexus-library-sidebar-resizer[^{}]*\{[^}]*display:\s*none/);
 
 assert.match(template, /data-tool-panel="style"/);
 assert.match(template, /<h3>Tipografia<\/h3>/,

@@ -33,8 +33,7 @@ assert.equal(manifest.styles.at(-1), "styles/nexus-floating-panels.css",
   "The specialized floating-window layer must load after the Design System.");
 assert.ok(manifest.styles.includes("styles/nexus-universal-library.css"),
   "A camada complementar deve ser carregada depois do stylesheet legado.");
-assert.match(styles, /\.nexus-library-application \.nexus-library-workspace[\s\S]*?grid-template-columns: minmax\(0, 1fr\) var\(--nexus-library-inspector-width\)/,
-  "A Biblioteca independente deve manter o Inspector lateral em desktop.");
+// Colunas desktop do Inspector: ver tests/library-layout-cascade.test.mjs (cascata real).
 assert.match(styles, /\.nexus-library-application \.nexus-library-details[\s\S]*?overflow: auto/,
   "O Inspector deve ter rolagem independente e não ser recortado.");
 assert.match(styles, /@media \(max-width: 720px\)[\s\S]*?\.nexus-library-details/,
@@ -275,8 +274,8 @@ assert.match(styles, /--nexus-library-navigation-width: 200px/);
 assert.match(styles, /--nexus-library-inspector-width: 200px/);
 assert.match(libraryApplication, /navigation: clampPanelWidth\(this\._libraryPanelSizes\?\.navigation, 200, 180, 360\)/);
 assert.match(libraryApplication, /inspector: clampPanelWidth\(this\._libraryPanelSizes\?\.inspector, 200, 200, 460\)/);
-assert.match(libraryApplication, /setProperty\("--nexus-library-sidebar-width", navigationWidth\)/,
-  "The historical sidebar token must stay synchronized with the navigation width.");
+assert.ok(!libraryApplication.includes("--nexus-library-sidebar-width"),
+  "The historical sidebar width token was removed; navigation width has a single token.");
 assert.ok(libraryApplication.includes("openOperation(options = {})"));
 assert.ok(libraryApplication.includes("data-library-operation-footer") &&
   libraryTemplate.includes("data-library-operation-footer") &&

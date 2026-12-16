@@ -904,8 +904,6 @@ export function createLibraryApplicationClass({
         const navigationWidth = this._libraryPanelSizes.navigation + "px";
         const inspectorWidth = this._libraryPanelSizes.inspector + "px";
         appRoot.style.setProperty("--nexus-library-navigation-width", navigationWidth);
-        // Keep the historical sidebar token in sync with the current JS token.
-        appRoot.style.setProperty("--nexus-library-sidebar-width", navigationWidth);
         appRoot.style.setProperty("--nexus-library-inspector-width", inspectorWidth);
       };
       applyLibraryPanelSizes();
