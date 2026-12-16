@@ -918,7 +918,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     };
   }
 
-  _componentContext(component, skillGroupRows = null) {
+  _componentContext(component, skillGroupRows = null, previewValues = null) {
     const def = COMPONENTS[component.type]; if (!def) return null;
     const hasClickInteraction = getTriggeredActions(component, "click", { actor: this.actor }).length > 0;
     const hasKeyboard = hasKeyboardInteraction(component);
@@ -987,10 +987,19 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const raw = sheetResource
       ? resolveNexusBinding(this.actor, currentResourcePath).value
       : (def.path === "name" || bindingPath === "name") ? this.actor.name : def.kind === "token" ? getTokenImageSource(this.actor, component, directMediaSource || (bindingPath ? resolveNexusBinding(this.actor, bindingPath).value : "")) : bindingPath ? resolveNexusBinding(this.actor, bindingPath).value ?? getPath(this.actor.system, bindingPath) : def.kind === "asset-image" ? (directMediaSource || this.actor.img) : null;
-    const value = sheetResource ? raw : bindingPath === "combat.mb" ? getNexusBaseModifier(this.actor) : (raw && typeof raw === "object" && "value" in raw ? raw.value : raw);
-    const max = sheetResource
+    let value = sheetResource ? raw : bindingPath === "combat.mb" ? getNexusBaseModifier(this.actor) : (raw && typeof raw === "object" && "value" in raw ? raw.value : raw);
+    let max = sheetResource
       ? resolveNexusBinding(this.actor, maximumResourcePath).value
       : (raw && typeof raw === "object" && "max" in raw ? raw.max : (bindingPath ? resolveNexusBinding(this.actor, `${bindingPath}.max`).value : null));
+    const previewPath = path => String(path ?? "").replace(/^system\./, "");
+    const previewCurrentPath = previewPath(sheetResource ? currentResourcePath : getResourceValuePaths(component).current);
+    const previewMaximumPath = previewPath(sheetResource ? maximumResourcePath : getResourceValuePaths(component).max);
+    if (previewValues && previewCurrentPath && Object.hasOwn(previewValues, previewCurrentPath)) {
+      value = previewValues[previewCurrentPath];
+    }
+    if (previewValues && previewMaximumPath && Object.hasOwn(previewValues, previewMaximumPath)) {
+      max = previewValues[previewMaximumPath];
+    }
     const numericMax = Number(max) || 0;
     const percent = numericMax > 0 ? clamp((Number(value) || 0) / numericMax * 100, 0, 100) : 0;
     const componentVariant = def.variant ?? component.sheetVariant ?? "";
@@ -1059,7 +1068,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (!this._nexusActorUpdateHookId) {
       this._nexusActorUpdateHookId = Hooks.on("updateActor", (updatedActor, changes) => {
         if (updatedActor?.id !== this.actor?.id || !this.element?.isConnected) return;
-        this._refreshBoundComponents(changes);
+        this._refreshBoundComponents(changes, previewValues);
       });
     }
     this._bindComponentQuickEdit(form);
@@ -1207,7 +1216,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     return false;
   }
 
-  _refreshBoundComponentsSafely(changes = null) {
+  _refreshBoundComponentsSafely(changes = null, previewValues = null) {
     try {
       this._refreshBoundComponents(changes);
       return true;
@@ -1218,7 +1227,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
   }
 
-  _refreshBoundComponents(changes = null) {
+  _refreshBoundComponents(changes = null, previewValues = null) {
     const root = this.element?.querySelector?.(".nexus-sheet") ?? this.element;
     if (!root) return;
     const writeText = (card, selector, value) => {
@@ -1260,7 +1269,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const card = cardsById.get(component.id);
       if (!card) continue;
       if (filterByChanges && !this._componentDependsOnActorChanges(component, changedPaths)) continue;
-      const context = this._componentContext(component, skillGroupRows);
+      const context = this._componentContext(component, skillGroupRows, previewValues);
       if (!context) continue;
       refreshedComponentIds.add(component.id);
       const current = context.value ?? "—", maximum = context.max ?? "—";
