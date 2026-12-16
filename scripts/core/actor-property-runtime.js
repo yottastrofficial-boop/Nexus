@@ -1,4 +1,4 @@
-import { createActorPropertyDefinitionProvider } from "./actor-property-definitions.js";
+import { createActorPropertyDefinitionProvider, collectActorPropertyPaths } from "./actor-property-definitions.js";
 import { createActorPropertyReadModel } from "./property-read-model.js";
 import {
   getActorAliasCustomValue,
@@ -41,7 +41,6 @@ export function createNexusActorPropertyRuntime({
     normalizePropertyPath,
     getDefaultTokenImage,
     getRulebookPropertyValue,
-    collectPropertyPaths,
     normalizeAliasDefinition,
     safeAliasKey
   };
@@ -50,6 +49,13 @@ export function createNexusActorPropertyRuntime({
       throw new TypeError("Dependência obrigatória do runtime de propriedades: " + name);
     }
   }
+
+  const collectPaths = typeof collectPropertyPaths === "function"
+    ? collectPropertyPaths
+    : actor => collectActorPropertyPaths(actor, {
+      rulebookPaths: rulebookDefinitions.map(definition => definition.path),
+      virtualPaths: ["identity.portrait.img", "identity.token.img", "identity.token.border"]
+    });
 
   const providers = new WeakMap();
   const getProvider = actor => {
@@ -62,7 +68,7 @@ export function createNexusActorPropertyRuntime({
         rulebookDefinitions,
         skills,
         attributes,
-        collectPropertyPaths,
+        collectPropertyPaths: collectPaths,
         getPath,
         normalizeAliasDefinition,
         safeAliasKey
@@ -153,7 +159,7 @@ export function createNexusActorPropertyRuntime({
     const customDefinitions = provider.getAliasDefinitions(actor);
     const paths = Array.isArray(externalPaths)
       ? externalPaths
-      : [...collectPropertyPaths(actor)];
+      : [...collectPaths(actor)];
     const getAliasRawValue = (owner, alias) => {
       if (alias?.targetPath) {
         const path = String(alias.targetPath).replace(/^system\./, "");
