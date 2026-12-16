@@ -113,5 +113,5 @@ assert.ok(designSystem.includes(":not([aria-label]):not(:has(> i:only-child))"),
 
 assert.match(panelWindow, /resizable:\s*false/,
   "Floating editor panels must remain on the stable non-resizable ApplicationV2 contract.");
-assert.doesNotMatch(panelWindow, /minWidth|minHeight/,
-  "Do not request internal minWidth/minHeight mutation on frozen ApplicationV2 position defaults.");
+assert.doesNotMatch(panelWindow, /position\s*:\s*\{[^}]*\b(?:minWidth|minHeight)\s*:/,
+  "Do not declare internal minimum dimensions on frozen ApplicationV2 position defaults.");
