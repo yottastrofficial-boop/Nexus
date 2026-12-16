@@ -469,3 +469,41 @@ Após a auditoria dos fluxos existentes, a gravação de valores foi extraída p
 - `write()` grava valores de propriedades; edição de definições nativas, criação/renomeação de aliases e organização de `customData` continuam em operações específicas do gerenciador de aliases.
 - `subscribe()` notifica atualizações do Actor em geral, não fornece ainda um evento semântico de propriedade com origem e destino.
 - O serviço foi validado por testes automatizados, mas ainda precisa de homologação em mundo Foundry VTT 14.360, incluindo permissões, flags e atualização visual.
+
+## 18. Reafirmação do contrato somente de leitura e integração segura com LogicRuntime
+
+Esta seção atualiza a situação da seção 17: a implementação de escrita foi mantida isolada e **não faz parte da API pública**.
+
+### Fronteira pública corrigida
+
+- `game.nexus.properties` continua sendo um serviço lazy e exclusivamente de leitura.
+- O bootstrap não instancia `createActorPropertyWriteService()` nem injeta um escritor no serviço público.
+- `createActorPropertyReadService()` não recebe mais `writeService` e não expõe `write`.
+- O módulo `actor-property-write-service.js` permanece isolado como implementação candidata/testável; sua existência não significa que esteja integrado à ficha ou autorizado como API pública.
+- Os fluxos de edição existentes permanecem responsáveis por suas validações, permissões, serialização por Actor e atualização visual. Uma futura API de escrita exige uma etapa própria de equivalência e homologação.
+
+### Resolução no LogicRuntime
+
+- O adaptador consulta `game.nexus.properties.get(actor, path)` para Actors Foundry.
+- Se o binding for ambíguo, retorna `undefined` ao motor de condições, em vez de transformar a ambiguidade em string vazia ou selecionar um destino.
+- Valores válidos como `0` e `false` continuam sendo devolvidos sem coerção por truthiness.
+- Propriedades virtuais continuam sendo resolvidas pelo runtime contextual.
+- Contextos sem Actor preservam o fallback seguro de leitura do próprio contexto.
+
+### Cobertura adicionada
+
+- O teste de integração do LogicRuntime cobre propriedades canônicas, zero, booleano `false`, uma propriedade virtual de token e alias legado ambíguo.
+- O teste público verifica que o bootstrap não instancia nem injeta um serviço de escrita.
+- O teste do serviço de leitura verifica que a API não possui a propriedade `write`.
+- O teste antigo que autorizava injetar um escritor opcional no serviço público foi removido.
+- `ACTOR_PROPERTY_API.md` foi atualizado para documentar apenas os métodos de leitura, assinatura e invalidação.
+
+### Estado de validação
+
+- Commits desta correção: `8c3a6cdc`, `802f0b6f`, `0dbb47ad`, `f1f7cecb`, `f50ad91a`, `63ee4652`, `0df3e9f5` e `a952c856`.
+- A execução `Validate NEXUS #6525`, no HEAD `a952c856`, foi iniciada e ainda estava em andamento na última consulta.
+- O HEAD anterior `f80efa04` não passou na suíte: 123/126 arquivos; as falhas apontadas foram `design-library.test.mjs`, `library-resource-registry.test.mjs` e `library-ui-contract.test.mjs`. Elas precisam ser avaliadas separadamente, sem atribuí-las à integração de propriedades.
+- A homologação funcional no Foundry VTT 14.360 permanece pendente.
+- PR #302 continua aberta e em draft; `main`, manifestos, versão e release não foram alterados.
+
+**Status:** contrato público somente de leitura reafirmado; integração do LogicRuntime ampliada; validação automatizada do HEAD atualizado pendente.
