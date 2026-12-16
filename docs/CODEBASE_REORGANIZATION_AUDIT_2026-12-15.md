@@ -837,3 +837,32 @@ O picker já usa actorPropertyRuntime.createReadModel(); portanto, o modelo de l
 ### 22.4. Gate da etapa seguinte
 
 A próxima alteração de código deve começar pelo contrato de edição imediata do Inspector, com testes de concorrência, histórico, falha de persistência e teardown. Em paralelo, a homologação visual deve usar mundo descartável no Foundry 14.360 e pelo menos dois perfis de permissão (GM e jogador). Não liberar nem mesclar a cadeia antes desses gates.
+
+
+## 23. Correção do fluxo de edição de recursos no Inspector — 2026-12-16
+
+A pendência de sincronização imediata foi corrigida na branch desta PR.
+
+### Implementação
+
+- Extraído `createActorSheetResourceValueEditor()` para `scripts/sheets/actor-sheet-resource-value-editor.js`, isolando agendamento, coalescência, flush e recuperação.
+- A prévia visual é aplicada sincronicamente no evento `input`, sem aguardar o timer nem a gravação do Actor.
+- O atraso de 180 ms permanece exclusivamente como coalescência de persistência; não controla a resposta visual.
+- `change` e `focusout` descarregam a edição imediatamente.
+- O cleanup da ficha descarrega todas as edições pendentes em vez de simplesmente cancelar timers.
+- A gravação continua serializada pela fila compartilhada do Actor.
+- A edição pendente captura o ID do componente e o caminho no momento da entrada; a persistência relê o layout e valida se o caminho ainda pertence ao componente.
+- Falha de persistência restaura a visualização canônica, mas uma falha antiga não sobrescreve a prévia de uma edição mais recente.
+- O contexto dos componentes recebe valores de prévia temporários para recalcular valores, máximos e percentuais sem mutar antecipadamente os dados persistidos do Actor.
+- Foi removida a chamada a `_captureHistory()` nesse fluxo: o histórico existente da ficha guarda snapshots de layouts, não valores de `Actor.system`; capturar um layout inalterado não cria histórico válido para uma edição de recurso.
+
+### Cobertura adicionada
+
+- Prévia síncrona e persistência apenas do valor mais recente após coalescência.
+- Flush imediato por perda de foco e flush de teardown.
+- Proteção para que uma falha de uma gravação anterior não reverta uma prévia mais recente.
+- Contratos do pacote atualizados para verificar a nova separação entre prévia e persistência.
+
+### Estado da validação
+
+A execução inicial identificou expectativas estáticas antigas em `tests/validate-package.mjs`; elas foram atualizadas para o novo contrato. A validação automatizada precisa concluir novamente no HEAD atual antes da integração. A homologação funcional/visual no Foundry VTT 14.360 continua necessária e não é substituída por CI.
