@@ -40,6 +40,10 @@ assert.match(final, /\.nexus-library-new-menu button:focus-visible/);
 assert.match(template, /data-library-create-new-toggle/);
 assert.match(template, /data-library-create-new-menu hidden/);
 assert.match(template, /<details class="nexus-library-actions-menu">/);
+assert.match(template, /data-op-selected-path/);
+assert.match(template, /data-op-type/);
+assert.match(final, /grid-template-rows:\\s*auto auto auto auto minmax\\(0, 1fr\\) auto/);
+assert.match(final, /\.nexus-library-operation-footer\\s*\\{[\\s\\S]*?grid-row:\\s*6/);
 assert.match(app, /createToggle\?\.addEventListener\("click"/);
 assert.match(app, /actionsMenu\.addEventListener\("keydown"/);
 
