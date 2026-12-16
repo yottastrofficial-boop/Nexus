@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 const template = readFileSync(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
 const floating = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
 const legacy = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
-const sheetLogic = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
+const listeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
 
 const start = template.indexOf('data-tool-panel="component"');
 const end = template.indexOf('data-tool-panel="aliases"', start);
@@ -27,7 +27,7 @@ for (const hook of [
 for (const hook of [
   "[data-inspector-tab]", "[data-component-setting]", "[data-component-reset]",
   "[data-component-setting-reset]", "[data-group-setting]"
-]) assert.ok(sheetLogic.includes(hook), `A lógica do editor deve preservar ${hook}.`);
+]) assert.ok(listeners.includes(hook), `A lógica do editor deve preservar ${hook}.`);
 
 assert.ok(!legacy.includes(".nexus-inspector-section {"),
   "O CSS legado não deve continuar definindo superfícies do inspetor.");
