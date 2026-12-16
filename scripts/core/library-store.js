@@ -258,7 +258,10 @@ export function writeNexusLibraryStore(user, raw) {
  * Applies a read-modify-write operation against the latest stored snapshot.
  * The updater runs inside the per-user queue to avoid stale full-store writes.
  */
-export function updateNexusLibraryStore(user, updater) {
+export function updateNexusLibraryStore(user, updater, {
+  mirrorCollections = [],
+  onMirrorError
+} = {}) {
   if (typeof user?.setFlag !== "function") throw new Error("Não foi possível acessar o armazenamento pessoal da Biblioteca.");
   if (typeof updater !== "function") throw new TypeError("A atualização da Biblioteca precisa ser uma função.");
   return enqueueLibraryWrite(user, async () => {
@@ -266,6 +269,17 @@ export function updateNexusLibraryStore(user, updater) {
     const result = await updater(store);
     const saved = normalizeNexusLibraryStore(result ?? store);
     await user.setFlag("nexus", "libraryStore", saved);
+    // Compatibility mirrors share the canonical store queue so an older
+    // mirror cannot land after a newer collection write.
+    for (const collection of [...new Set(mirrorCollections)].filter(name => NEXUS_LIBRARY_COLLECTIONS.includes(name))) {
+      const legacyFlag = LEGACY_LIBRARY_FLAG_BY_COLLECTION[collection];
+      if (!legacyFlag) continue;
+      try {
+        await user.setFlag("nexus", legacyFlag, saved.collections[collection]);
+      } catch (error) {
+        try { onMirrorError?.(collection, error); } catch (_) { /* reporting must not break the canonical save */ }
+      }
+    }
     globalThis.Hooks?.callAll?.("nexusLibraryUpdated", user);
     return saved;
   });

@@ -8,10 +8,13 @@ const floatingPanels = readFileSync(new URL("../styles/nexus-floating-panels.css
 const libraryUiContract = designSystem + floatingPanels;
 const libraryTemplate = readFileSync(new URL("../templates/library/library.hbs", import.meta.url), "utf8");
 const libraryApplication = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
+const libraryNavigationController = readFileSync(new URL("../scripts/library/library-navigation-controller.js", import.meta.url), "utf8");
 const explorerTreeRenderer = readFileSync(new URL("../scripts/library/explorer-tree-renderer.js", import.meta.url), "utf8");
 const tabManager = readFileSync(new URL("../scripts/library/library-tab-manager.js", import.meta.url), "utf8");
 const libraryPreferences = readFileSync(new URL("../scripts/core/library-preferences.js", import.meta.url), "utf8");
 const resourceRegistry = readFileSync(new URL("../scripts/core/library-resource-registry.js", import.meta.url), "utf8");
+const resourceUtils = readFileSync(new URL("../scripts/core/library-resource-utils.js", import.meta.url), "utf8");
+const nexusProvider = readFileSync(new URL("../scripts/core/library-nexus-provider.js", import.meta.url), "utf8");
 const catalogExplorer = readFileSync(new URL("../scripts/library/catalog-explorer.js", import.meta.url), "utf8");
 const themeInspector = readFileSync(new URL("../scripts/library/theme-inspector.js", import.meta.url), "utf8");
 const previewRenderer = readFileSync(new URL("../scripts/library/preview-renderer.js", import.meta.url), "utf8");
@@ -212,9 +215,9 @@ assert.doesNotMatch(libraryTemplate, /data-library-create-collection/, "Empty co
 assert.doesNotMatch(libraryTemplate, /data-library-tag|nexus-library-tag-options/, "Tags are not exposed as a dedicated filter; they remain searchable through the global query.");
 assert.match(libraryApplication, /data-library-resize[\s\S]*?pointerdown[\s\S]*?setPointerCapture/, "Sidebar and Inspector resize hit areas must work with pointer input.");
 assert.doesNotMatch(libraryApplication, /defaultFolderFilters/, "Folders must not be hard-filtered by resource type; personal assignment controls location.");
-assert.ok(resourceRegistry.includes("libraryFolderId: entry.libraryFolderId ?? getDefaultLibraryFolderId(collection, entry)"), "Personal themes and styles must receive canonical default folder IDs.");
-assert.match(resourceRegistry, /nexus-base-nexus-temas/);
-assert.match(resourceRegistry, /nexus-base-assets-fontes/);
+assert.ok(resourceUtils.includes("getDefaultLibraryFolderId") && nexusProvider.includes("libraryFolderId: entry.libraryFolderId ?? getDefaultLibraryFolderId(collection, entry)"), "Personal themes and styles must receive canonical default folder IDs.");
+assert.match(resourceUtils, /nexus-base-nexus-temas/);
+assert.match(resourceUtils, /nexus-base-assets-fontes/);
 assert.match(libraryApplication, /folderFilter: null/);
 assert.ok(libraryApplication.includes("if (entry.shortcutId) return moveLibraryShortcut(next, entry.shortcutId, targetFolderId);"));
 assert.ok(libraryApplication.includes("if (!targetFolderId) return moveLibraryEntryToRoot(next, {"),
@@ -332,9 +335,9 @@ assert.ok(libraryUiContract.includes("input.nexus-library-search:focus") && libr
   "The search input must not draw a second border inside its single wrapper.");
 assert.ok(libraryUiContract.includes("width:100%!important; min-width:0!important; max-width:none!important; height:32px!important"),
   "The search input must occupy the available grid track instead of collapsing to zero width.");
-assert.ok(libraryApplication.includes("button.append(textNode)") &&
-  !libraryApplication.includes("button.append(icon, textNode)") &&
-  libraryApplication.includes('separator.textContent = "/"') &&
+assert.ok(libraryNavigationController.includes("button.append(textNode)") &&
+  !libraryNavigationController.includes("button.append(icon, textNode)") &&
+  libraryNavigationController.includes('separator.textContent = "/"') &&
   libraryApplication.includes('icon: "fa-solid fa-folder-open"'),
   "Breadcrumbs must show only the path while the native window header owns the Library icon.");
 console.log("NEXUS Library 1.0.0.132 visual refinement contracts: OK");

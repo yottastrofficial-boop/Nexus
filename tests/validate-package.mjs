@@ -532,6 +532,9 @@ const manifest = JSON.parse(await read("system.json"));
 const stableManifest = JSON.parse(await read("manifest.json"));
 const releaseWorkflow = await read(".github/workflows/release.yml");
 const sheet = await read("scripts/sheets/actor-sheet-v1.0.0.js");
+const propertyResolver = await read("scripts/core/property-resolver.js");
+const propertyRuntime = await read("scripts/core/actor-property-runtime.js");
+const actorPropertyDefinitions = await read("scripts/core/actor-property-definitions.js");
 const template = await read("templates/actors/actor-sheet.hbs");
 const skills = await read("scripts/core/skills.js");
 const css = await read("styles/nexus-v1.0.0.css");
@@ -571,7 +574,12 @@ const actorSheetResourceListeners = await read("scripts/sheets/actor-sheet-resou
 assert.match(sheetListeners, /import \{ serializeActorPropertyWrite \} from ["']\.\.\/core\/actor-property-writes\.js["']/,
   "actor-sheet-listeners deve importar a fila de gravação que utiliza");
 const propertyValueListeners = await read("scripts/sheets/actor-property-value-listeners.js");
-assert.match(sheetListeners, /input\.value\.trim\(\) === "" \|\| Number\.isFinite\(Number\(input\.value\)\)/, "Campos numéricos vazios devem ser aceitos e normalizados para zero");
+const propertyWriteService = await read("scripts/core/actor-property-write-service.js");
+assert.match(sheetListeners, /rawValue !== "" && !Number\.isFinite\(Number\(rawValue\)\)/, "Campos numéricos devem rejeitar entradas inválidas");
+assert.match(sheetListeners, /rawValue === "" \? 0 : Number\(rawValue\)/, "Campos numéricos vazios devem ser aceitos e normalizados para zero");
+assert.match(sheetListeners, /resourceValueEditor\.schedule\(input/, "A prévia de recursos deve ser agendada imediatamente pelo editor dedicado");
+assert.match(sheetListeners, /resourceValueEditor\.dispose\(\)/, "Edições pendentes devem ser descarregadas durante o teardown da ficha");
+assert.match(sheetListeners, /focusout\$\{inspectorNamespace\}/, "A edição deve ser persistida ao perder o foco");
 const actorPropertyWrites = await read("scripts/core/actor-property-writes.js");
 const actorPropertyPickerListeners = await read("scripts/sheets/actor-property-picker-listeners.js");
 const specializedListenerContracts = [
@@ -651,11 +659,11 @@ assert.match(sheet,/applyGroupLayouts\(layout\.groups,\s*layout\.components\)/);
 assert.match(sheetListeners, /validateGroupParent\(groups, groupId, parentId\)/, "A mudança de grupo superior deve rejeitar ciclos");
 assert.match(sheet, /createNexusSharePackage, parseNexusSharePackage/, "A ficha deve utilizar o formato unificado de pacotes");
 assert.match(sheet, /async _prepareContext\(options = \{\}\) \{\s*\/\/ O modo padrão é estado real da ficha, não apenas fallback de apresentação\.\s*if \(this\._mode === "config" \|\| this\._mode === "appearance"\) this\._mode = "edit";\s*this\._mode \?\?= "play";/, "Os modos legados devem ser normalizados antes da preparação, mantendo Padrão como estado inicial");
-assert.match(sheet, /target && typeof target === "object" && Object\.hasOwn\(target, "value"\)/, "Aliases de atributo devem editar o campo value de objetos");
-assert.match(sheet, /Object\.hasOwn\(target, suffix\)/, "Aliases de recurso devem resolver value/max sem substituir o objeto");
-assert.match(sheet, /const lookupPath = normalizeNexusPropertyPath\(path\)/, "Caminhos singulares e abreviados devem usar o normalizador canônico");
+assert.match(propertyRuntime, /target && typeof target === "object" && Object\.hasOwn\(target, "value"\)/, "Aliases de atributo devem editar o campo value de objetos");
+assert.match(propertyRuntime, /Object\.hasOwn\(target, suffix\)/, "Aliases de recurso devem resolver value/max sem substituir o objeto");
+assert.match(propertyRuntime, /const lookupPath = normalizePropertyPath\(path\)/, "Caminhos singulares e abreviados devem usar o normalizador canônico");
 assert.doesNotMatch(sheet, /data-property-value-path/, "O identificador visual de caminho deve ser removido");
-assert.match(propertyValueListeners, /resolvedPath\.alias && !targetPath/, "Aliases sem caminho físico devem salvar em customData");
+assert.match(propertyWriteService, /resolvedPath\?\.alias && !targetPath/, "Aliases sem caminho físico devem salvar em customData");
 assert.match(sheetListeners, /component\.dataPath\s*=\s*path;/, "O componente deve preservar o identificador do alias");
 assert.match(sheetListeners, /!resolved\?\.path && !resolved\?\.alias/, "O editor deve aceitar aliases sem caminho físico em Actor.system");
 assert.doesNotMatch(css, /nexus-property-value-panel/, "O campo de valor não deve criar um painel separado");
@@ -1068,7 +1076,9 @@ assert.equal(fakeActor.writes, migrationWriteCount, "Migração repetida não de
 // Concurrent sheets for one Actor must share the same in-flight migration.
 {
   let releaseMigration;
+  let signalLayoutRead;
   const migrationGate = new Promise(resolve => { releaseMigration = resolve; });
+  const layoutReadStarted = new Promise(resolve => { signalLayoutRead = resolve; });
   let layoutReads = 0;
   const concurrentActor = {
     flags: { nexus: { activeLayout: "principal", aliases: [], propertySchemaVersion: NEXUS_PROPERTY_SCHEMA_VERSION } },
@@ -1077,7 +1087,7 @@ assert.equal(fakeActor.writes, migrationWriteCount, "Migração repetida não de
   };
   const concurrentDependencies = {
     actor: concurrentActor,
-    readLayouts: async () => { layoutReads++; await migrationGate; return { principal: {} }; },
+    readLayouts: async () => { layoutReads++; signalLayoutRead(); await migrationGate; return { principal: {} }; },
     getAliasDefinitions: () => [],
     getCustomAliasData: () => ({}),
     normalizeAliasDefinition: value => value,
@@ -1086,6 +1096,8 @@ assert.equal(fakeActor.writes, migrationWriteCount, "Migração repetida não de
   };
   const first = migrateLegacyActorData(concurrentDependencies);
   const second = migrateLegacyActorData(concurrentDependencies);
+  // Migration now enters the shared Actor write queue before beginning its reads.
+  await layoutReadStarted;
   assert.equal(layoutReads, 1, "Duas fichas do mesmo Actor não devem iniciar migrações simultâneas");
   releaseMigration();
   const [firstResult, secondResult] = await Promise.all([first, second]);
@@ -1428,10 +1440,10 @@ assert.match(canvasInteractions, /keyboardMoveAllElements = elements\(\);[\s\S]*
 assert.match(canvasInteractions, /listen\(canvas,\s*"pointermove",[\s\S]*?syncGroupBounds\(false\)/, "Movimentos por ponteiro devem sincronizar os limites dos grupos durante o gesto");
 assert.match(libraryCatalogExplorer, /scale < 0\.12/, "Grupos muito espalhados devem alternar para uma miniatura em grade legível");
 
-assert.match(sheetCode, /getNexusSkillRows\(this\.actor\)/, "O grupo deve usar perícias oficiais calculadas");
+assert.match(sheetCode, /getActorSkillRows\(this\.actor\)/, "O grupo deve usar perícias oficiais calculadas pelo runtime compartilhado");
 assert.match(sheetCode, /async _ensureNexusRulesData\(\)/, "Actors existentes devem receber os novos campos sem perder dados");
 assert.match(sheetCode, /new foundry\.data\.operators\.ForcedDeletion\(\)/, "A migração deve usar ForcedDeletion ao remover chaves legadas de perícias");
-assert.match(sheetCode, /LEGACY_SKILL_PATHS/, "O scanner não deve redescobrir caminhos de perícias legadas");
+assert.match(actorPropertyDefinitions, /legacySkillPaths/, "O provedor não deve redescobrir caminhos de perícias legadas");
 assert.doesNotMatch(template, /Digite @ para consultar|Os quatro nomes são rótulos configuráveis|Exibe uma barra arrastável|Ao clicar neste card no modo de jogo/, "Dicas instrutivas do Inspector devem ser removidas");
 const propertyValueField = template.match(/<label[^>]*data-property-value-row[\s\S]*?<\/label>/)?.[0] ?? "";
 assert.doesNotMatch(propertyValueField, /placeholder=|title=/, "O campo Valor não deve exibir dicas ou tooltips instrutivos");
@@ -1481,8 +1493,8 @@ assert.equal(legacySkillRows.find(skill => skill.key === "athletics").proficient
 assert.equal(legacySkillRows.find(skill => skill.key === "athletics").value, 0, "Proficiência não deve gerar bônus automático sem fórmula ou valor armazenado");
 assert.equal(normalizeNexusProficientLevel(-1), -1, "Níveis negativos devem ser preservados");
 assert.equal(legacySkillRows.find(skill => skill.key === "athletics").name, "Atletismo");
-assert.match(propertyValueListeners, /if \(valueKind === "number"\) \{\s*if \(String\(value\)\.trim\(\) === ""\) value = 0;[\s\S]*?value = Number\(value\);\s*\}/, "Propriedades numéricas vazias devem assumir zero e números finitos, inclusive negativos, devem ser preservados");
-assert.match(propertyValueListeners, /const expression = typeof value === "string"[\s\S]*?valueKind === "number" && typeof calculated !== "number"/, "Propriedades numéricas também devem aceitar expressões cujo resultado seja numérico");
+assert.match(propertyWriteService, /if \(kind === "number"\) \{\s*if \(String\(value\)\.trim\(\) === ""\) value = 0;[\s\S]*?value = Number\(value\);\s*\}/, "Propriedades numéricas vazias devem assumir zero e números finitos, inclusive negativos, devem ser preservados");
+assert.match(propertyWriteService, /const expression = typeof value === "string"[\s\S]*?kind === "number" && typeof calculated !== "number"/, "Propriedades numéricas também devem aceitar expressões cujo resultado seja numérico");
 
 // Trigger -> Action -> Configuration pipeline.
 const legacyRollActions = getTriggeredActions({ actionType: "roll", rollFormula: "1d20 + 3" }, "click");
@@ -1593,7 +1605,7 @@ assert.match(sheet, /await roll\.evaluate\(\)/, "Rolagens assíncronas devem usa
 assert.doesNotMatch(sheet, /evaluate\(\{\s*async:\s*true\s*\}\)/, "A opção async removida não pode ser usada");
 assert.match(sheetListeners, /await sheet\._writeLayouts\(layouts, active, \{ render: false \}\)/, "Editar um fluxo não deve reconstruir a ficha inteira");
 assert.match(sheetListeners, /behaviorEditor\.dataset\.activeInteractionId = activeInteractionId;[\s\S]*?renderInteractionEditor\(behaviorEditor/, "A aba ativa deve ser restaurada antes de redesenhar o editor");
-assert.match(propertyValueListeners, /const updatePath = resolvedPath\.virtual && actorRootPath \? updateTargetPath : `system\.\$\{updateTargetPath\}`/, "Propriedades virtuais do Actor devem ser gravadas no caminho system correto");
+assert.match(propertyWriteService, /const updatePath = actorRootPath \? updateTargetPath : "system\." \+ updateTargetPath/, "Propriedades do documento devem ser gravadas fora de Actor.system");
 console.log("NEXUS 1.0.0.15: editor visual de interações validado.");
 
 assert.ok(!template.includes('data-inspector-tab="behavior"'), "Comportamento deve ser acessado pelo painel independente");
@@ -1804,8 +1816,8 @@ assert.match(sheet, /normalizeNexusFormulaIdentifier/, "Fórmulas devem usar um 
 assert.ok(css.includes(".nexus-panel-window .nexus-component-editor > h3") && css.includes("display:flex !important"), "O Inspector deve exibir seu cabeçalho de forma clara");
 assert.ok(css.includes(".nexus-panel-window .nexus-inspector-tab-panel:not([hidden])"), "As abas do Inspector devem organizar o conteúdo em painéis");
 assert.ok(css.includes(".nexus-panel-window .nexus-data-binding"), "O vínculo de dados deve ter uma área visual própria");
-assert.match(propertyValueListeners, /resolveNexusBinding\(sheet\.actor, resolveFormulaIdentifier\(identifier\), 1\)/, "A validação de fórmulas deve normalizar atalhos antes de resolver propriedades");
-assert.match(sheetCode, /evaluateNexusExpression\(formulaSource/, "Interpolação {{...}} deve calcular expressões, não apenas caminhos");
+assert.match(propertyWriteService, /runtime\.resolve\(actor, resolveFormulaIdentifier\(identifier\), 1\)/, "A validação de fórmulas deve normalizar atalhos antes de resolver propriedades");
+assert.match(propertyResolver, /evaluateExpression\(formulaSource/, "Interpolação {{...}} deve calcular expressões no resolvedor contextual extraído");
 
 
 const proficiencyAsset = NEXUS_LIBRARY_CATALOG.assets.find(item => item.key === "core-skill-proficiency");
@@ -1828,10 +1840,10 @@ assert.ok(sheet.includes('propertyPath.match(/^skills\\.([a-zA-Z0-9_-]+)\\.formu
 assert.doesNotMatch(sheet, /MB é calculado automaticamente pelo nível/);
 assert.doesNotMatch(sheetCode, /data-property-value-hint/);
 assert.match(sheet, /propertyFormulaMode \? \(storedExpression \?\? effectivePath\.formula \?\?/);
-assert.match(propertyValueListeners, /from "\.\.\/core\/actor-property-writes\.js"/, "O listener deve usar o serviço central de gravação serializada");
-assert.match(sheetListeners, /await serializeActorPropertyWrite\(sheet\.actor, async \(\) => \{/, "Edições manuais e fórmulas devem compartilhar a mesma fila de persistência");
-assert.match(sheet, /async _updateSystemValue\(input\) \{\s*return serializeActorPropertyWrite\(this\.actor/, "Campos de dados e sliders devem usar a fila comum de gravação");
-assert.match(sheet, /async _setSkillProficientLevel\(skillKey, rawLevel\) \{\s*return serializeActorPropertyWrite\(this\.actor/, "Alterações de proficiência devem usar a fila comum");
+assert.match(propertyWriteService, /from "\.\/actor-property-writes\.js"/, "O escritor deve usar a fila central de gravação serializada");
+assert.match(sheetListeners, /persist: async \(\{ id, path, value \}\) => serializeActorPropertyWrite\(sheet\.actor, async \(\) => \{/, "Edições de recursos devem compartilhar a mesma fila de persistência");
+assert.match(sheet, /async _updateSystemValue\(input\) \{[\s\S]*?actorPropertyWriteService\.write\(this\.actor, path, value, kind\)/, "Campos de dados e sliders devem usar o serviço comum de gravação");
+assert.match(sheet, /async _setSkillProficientLevel\(skillKey, rawLevel\) \{[\s\S]*?actorPropertyWriteService\.write\(/, "Alterações de proficiência devem usar o serviço comum de gravação");
 assert.match(sheet, /action\?\.type === "update"[\s\S]*?return serializeActorPropertyWrite\(this\.actor/, "Actions de interação também devem serializar alterações de propriedades");
 assert.match(sheetListeners, /data-config-current-value[\s\S]*?serializeActorPropertyWrite\(sheet\.actor/, "Valores de recursos no Inspector devem compartilhar a fila");
 assert.match(actorAliasListeners, /const bindSerialized = \(selector, eventName, handler\)/,
@@ -1842,7 +1854,7 @@ for (const selector of ["[data-alias-create]", "[data-native-property-field]", "
 }
 assert.doesNotMatch(sheetListeners, /propertyExpressionQueues = new WeakMap/, "A fila não deve serializar apenas fórmulas e deixar valores manuais concorrentes");
 assert.match(actorPropertyWrites, /Falha ao salvar uma propriedade do Actor/, "Falhas de autosave devem ser registradas e notificadas");
-assert.match(propertyValueListeners, /writePropertyExpressionInQueue\(sheet\.actor, path, String\(value\)\)/,
+assert.match(propertyWriteService, /writePropertyExpressionInQueue\(actor, path, String\(value\)\)/,
   "formula writes must join the existing Actor transaction instead of nesting the write queue");
 assert.ok(sheet.includes('skills.${legacyProficiency[1]}.proficientLevel'), "O caminho legado de proficiência deve depender do nível numérico persistido");
 assert.doesNotMatch(sheetCode, /propertyValueInput\.type = "number"/, "O campo não deve bloquear expressões por usar input numérico");
@@ -2082,28 +2094,29 @@ assert.ok(sheetListeners.includes("render: !isPresentationField"), "Alterações
 assert.doesNotMatch(sheetListeners, /pendingPropertyValueSaves/, "Valores de propriedades não devem ser salvos por debounce durante a digitação");
 assert.doesNotMatch(sheetListeners, /baseModifierPath/, "O Inspector deve permitir valores manuais para MB como qualquer outra propriedade");
 assert.doesNotMatch(sheet, /formulaEditable: true/, "O Core não deve marcar propriedades mecânicas com fórmulas predefinidas");
-assert.match(propertyValueListeners, /previous formula remains intact/, "A fórmula anterior deve permanecer salva se a gravação do novo valor falhar");
-assert.match(propertyValueListeners, /quotedValue = evaluateNexusExpression\(trimmedValue/, "Literais textuais entre aspas devem ser interpretados pelo motor seguro");
+assert.match(propertyWriteService, /if \(typeof existingExpression === "string"\)[\s\S]*?writePropertyExpressionInQueue\(actor, path, null\)/, "A fórmula anterior deve ser removida somente após a gravação do novo valor");
+assert.match(propertyWriteService, /quotedValue = evaluateExpression\(trimmedValue/, "Literais textuais entre aspas devem ser interpretados pelo motor seguro");
 assert.match(sheet, /addPropertyFormulaDependencies\(component\.dataPath\)/, "Dependências de propriedades devem vir de fórmulas explicitamente configuradas");
 assert.match(sheet, /scanExpressions\(component\)/, "Expressões dos cards devem registrar suas dependências atuais");
 assert.match(sheet, /for \(const dependency of \[\.\.\.dependencies\]\) addPropertyFormulaDependencies\(dependency\)/, "Cards devem acompanhar dependências transitivas de propriedades com fórmula");
 assert.doesNotMatch(sheet, /Perícias sem fórmula manual devem atualizar quando o MB mudar/, "O Core não deve impor dependências mecânicas a propriedades sem fórmula");
 assert.doesNotMatch(sheet, /getNexusDefaultSkillFormula|getNexusDefaultPropertyFormula/, "A ficha não deve consultar fórmulas padrão globais");
-assert.match(propertyValueListeners, /valueKind === "number"[\s\S]*String\(value\)\.trim\(\) === ""\) value = 0/, "Valores numéricos vazios devem ser aceitos como zero");
-assert.match(propertyValueListeners, /valueKind === "string"/, "Expressões devem validar o resultado de acordo com o tipo textual");
+assert.match(propertyWriteService, /kind === "number"[\s\S]*String\(value\)\.trim\(\) === ""\) value = 0/, "Valores numéricos vazios devem ser aceitos como zero");
+assert.match(propertyWriteService, /kind === "string"/, "Expressões devem validar o resultado de acordo com o tipo textual");
 assert.match(template, /<small data-component-property-name/, "O nome da propriedade deve aparecer como indicador discreto abaixo do caminho");
 assert.match(template, /data-property-value-label>Valor:/, "O campo editável deve usar o rótulo compacto Valor");
 assert.match(css, /nexus-data-binding-inline/, "O vínculo deve usar o layout compacto de nome e caminho");
-assert.match(propertyValueListeners, /String\(value\)\.trim\(\) === ""\) value = 0/, "Campos numéricos vazios devem ser persistidos como zero");
+assert.match(propertyWriteService, /String\(value\)\.trim\(\) === ""\) value = 0/, "Campos numéricos vazios devem ser persistidos como zero");
 assert.ok(propertyValueListeners.includes("$(document).on(`input${inspectorNamespace}`, \"[data-property-value]\""), "O editor deve receber eventos depois de ser movido para a janela flutuante");
 assert.ok(propertyValueListeners.includes("$(document).on(`change${inspectorNamespace}`, \"[data-property-value]\""), "O salvamento de propriedades deve ser delegado ao documento");
-assert.match(propertyValueListeners, /serializeActorPropertyWrite\(sheet\.actor, async[\s\S]*?\}\)\.catch\(\(\) => \{\}\)/, "Falhas de persistência de propriedades devem ser tratadas no limite do listener");
-assert.match(sheet, /_refreshBoundComponentsSafely\(changes = null\)[\s\S]*?catch \(error\)[\s\S]*?A gravação foi concluída/, "Falhas de atualização visual não devem ser reportadas como falhas de persistência");
+assert.match(propertyWriteService, /serializeActorPropertyWrite\(actor, async \(\) => \{/ , "Escritas de propriedades devem compartilhar a fila por Actor");
+assert.match(sheet, /_refreshBoundComponentsSafely\(changes = null, previewValues = null\)[\s\S]*?catch \(error\)[\s\S]*?A gravação foi concluída/, "Falhas de atualização visual não devem ser reportadas como falhas de persistência");
 assert.ok(propertyValueListeners.includes("sheet._refreshBoundComponentsSafely()"), "O Inspector deve atualizar prévias sem confundir falhas visuais com falhas de gravação");
-assert.match(sheetListeners, /serializeActorPropertyWrite\(sheet\.actor, async[\s\S]*?\}\)\.catch\(\(\) => \{\}\)/, "Falhas de persistência de recursos devem ser tratadas no limite do listener");
+assert.match(sheetListeners, /persist: async \(\{ id, path, value \}\) => serializeActorPropertyWrite\(sheet\.actor, async \(\) => \{/, "Persistência de recursos deve ser serializada por Actor");
+assert.match(sheetListeners, /rollback: \(\) => sheet\._refreshBoundComponentsSafely\(\)/, "Falhas de persistência devem restaurar a visualização canônica");
 assert.ok(sheetListeners.includes("$(document).on(`change${inspectorNamespace}`, \"[data-config-current-value], [data-config-max-value]\""), "PV/PM/PE atuais e máximos devem salvar também na janela flutuante");
 assert.ok(sheetListeners.includes("isSheetOwnedControl(input)"), "Eventos globais devem ser isolados à ficha e às suas janelas");
-assert.ok(sheetListeners.includes("pendingResourceValueSaves"), "Valores de recursos devem atualizar sem Enter");
+assert.ok(sheetListeners.includes("resourceValueEditor.schedule(input"), "Valores de recursos devem atualizar a prévia durante a digitação sem Enter");
 assert.ok(sheet.includes("RESERVED_ROLL_ALIAS_TOKENS") && sheet.includes("NON_ROLL_PROPERTY_SUFFIXES"), "Identificadores genéricos não devem virar atalhos de rolagem");
 assert.ok(sheet.includes("byDisplay") && sheet.includes("targets.size === 1"), "Atalhos repetidos para o mesmo caminho não devem gerar ambiguidade falsa");
 assert.match(css, /\.nexus-resize\.nw \{ left:-9px; top:-9px;/, "A alça noroeste não deve cobrir a borda superior esquerda do card");
@@ -2201,9 +2214,9 @@ assert.doesNotMatch(propertyPickerView, /Valor atual:|nexus-property-option-valu
 assert.match(propertyPickerView, /canonicalQuery/);
 assert.match(sheetListeners, /normalizeNexusPropertyPath\(rawPath\)/);
 assert.match(template, /Caminho da propriedade/);
-assert.match(propertyValueListeners, /const skillFormulaMatch = path\.match/);
-assert.match(propertyValueListeners, /evaluateNexusSkillFormula\(sheet\.actor, skillFormulaMatch\[1\], String\(value\)\)/);
-assert.match(propertyValueListeners, /resolveNexusBinding\(sheet\.actor, resolveFormulaIdentifier\(identifier\), 1\)\.value/);
+assert.match(propertyWriteService, /const skillFormulaMatch = path\.match/);
+assert.match(propertyWriteService, /evaluateSkillFormula\(actor, skillFormulaMatch\[1\], String\(value\)\)/);
+assert.match(propertyWriteService, /runtime\.resolve\(actor, resolveFormulaIdentifier\(identifier\), 1\)\.value/);
 assert.match(propertyValueListeners, /\$\(document\)\.on\(`input\$\{inspectorNamespace\}`, "\[data-property-value\]"/);
 assert.match(css, /max-height:\s*none !important/);
 assert.match(css, /overflow-y:\s*hidden !important/);
@@ -2217,7 +2230,7 @@ assert.ok(sheet.includes('flags.nexus.propertyExpressions'), "Expressões persis
 assert.doesNotMatch(sheet, /dependencies\.add\("identity\.level"\)/, "O Core não deve impor atualização por nível a propriedades sem fórmula");
 assert.match(sheet, /addExpression\(formula\)/, "Referências de fórmulas explícitas devem determinar as dependências dinâmicas");
 assert.match(actorPropertyWrites, /setFlag\("nexus", "propertyExpressions"/, "Expressões devem ser persistidas nas flags do ator");
-assert.ok(propertyValueListeners.includes("evaluateNexusExpression(expression[1].trim()"), "O salvamento deve validar expressões antes de persistir");
+assert.ok(propertyWriteService.includes("evaluateExpression(expression[1].trim()"), "O salvamento deve validar expressões antes de persistir");
 assert.match(canvasInteractions, /preDeleteToken/, "A exclusão de tokens deve ser protegida enquanto os painéis estiverem abertos");
 assert.match(canvasInteractions, /hasDirectlyActiveToken/, "Tokens controlados devem continuar podendo ser excluídos diretamente");
 assert.match(canvasInteractions, /editorPanelsOpen/, "A proteção de teclado deve considerar todos os painéis abertos");

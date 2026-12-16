@@ -96,6 +96,8 @@ export async function saveSheetResourceToLibrary(payload, {
     if (normalized[0].collection === "components") target.label = clean(name, 80) || target.label;
     else target.name = clean(name, 48) || target.name;
   }
+  const mirrorWarnings = [];
+  const mirrorCollections = [...new Set(normalized.map(item => item.collection))];
   const saved = await updateNexusLibraryStore(user, store => {
     for (const item of normalized) {
       const collection = store.collections[item.collection];
@@ -105,21 +107,30 @@ export async function saveSheetResourceToLibrary(payload, {
       collection.push(item.entry);
     }
     return store;
+  }, {
+    mirrorCollections,
+    onMirrorError: (_collection, error) => {
+      mirrorWarnings.push("Compatibilidade antiga não atualizada: " + String(error?.message ?? error));
+    }
   });
-  const mirrorWarnings = [];
-  for (const collection of new Set(normalized.map(item => item.collection))) {
-    const legacyFlag = collection === "components" ? "libraryComponents" : "libraryGroups";
-    try { await user.setFlag("nexus", legacyFlag, saved.collections[collection]); }
-    catch (error) { mirrorWarnings.push("Compatibilidade antiga não atualizada: " + String(error?.message ?? error)); }
-  }
   if (folderId && typeof savePreferences === "function") {
-    await savePreferences(current => {
-      let next = ensureLibraryDefaultFolders(current);
-      for (const item of normalized) {
-        next = assignLibraryEntryFolder(next, item.collection, item.entry.id, folderId);
-      }
-      return next;
-    });
+    try {
+      await savePreferences(current => {
+        let next = ensureLibraryDefaultFolders(current);
+        for (const item of normalized) {
+          next = assignLibraryEntryFolder(next, item.collection, item.entry.id, folderId);
+        }
+        return next;
+      });
+    } catch (error) {
+      // The canonical resource is already committed. Folder assignment is
+      // secondary metadata, so report a partial result instead of implying
+      // that the resource save failed and inviting a duplicate retry.
+      mirrorWarnings.push(
+        "Recurso salvo, mas não foi possível confirmar sua atribuição à pasta: " +
+        String(error?.message ?? error)
+      );
+    }
   }
   return Object.freeze({
     saved: normalized.length,

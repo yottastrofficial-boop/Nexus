@@ -123,10 +123,11 @@ function readSafeFormulaPath(root, path) {
   return ["string", "number", "boolean"].includes(typeof value) ? value : undefined;
 }
 /** Evaluates skill formulas with the same canonical property paths used by the Inspector. */
-export function evaluateNexusSkillFormula(actorOrSystem, skillKey, formula) {
+export function evaluateNexusSkillFormula(actorOrSystem, skillKey, formula, options = {}) {
   const skill = NEXUS_SKILLS.find(item => item.key === skillKey || item.legacyKey === skillKey);
   if (!skill) return null;
   const system = actorOrSystem?.system ?? actorOrSystem ?? {};
+  const resolveProperty = typeof options === "function" ? options : options?.resolveProperty;
   const source = String(formula ?? "").trim().replace(/^\{\{\s*([\s\S]*?)\s*\}\}$/, "$1").replace(/força/giu, "forca").replace(/proficiência/giu, "proficiencia").replace(/inteligência/giu, "inteligencia");
   if (!source || source.length > 500) return null;
   const resolve = identifier => {
@@ -144,7 +145,12 @@ export function evaluateNexusSkillFormula(actorOrSystem, skillKey, formula) {
     if (path === "identity.level") return Math.max(1, Number(system.identity?.level) || 1);
     if (["combat.mb","progression.mb.value"].includes(path)) return getNexusBaseModifier(actorOrSystem);
     const attributeMatch = path.match(/^attributes\.([a-z_]+)\.value$/);
-    if (attributeMatch && NEXUS_ATTRIBUTES.some(item => item.key === attributeMatch[1])) return getNexusAttributeValue(actorOrSystem, attributeMatch[1]);
+    if (attributeMatch && NEXUS_ATTRIBUTES.some(item => item.key === attributeMatch[1])) {
+      const resolved = typeof resolveProperty === "function"
+        ? resolveProperty(path, actorOrSystem, skill)
+        : undefined;
+      return resolved !== undefined ? resolved : getNexusAttributeValue(actorOrSystem, attributeMatch[1]);
+    }
     const skillMatch = path.match(/^skills\.([a-z0-9_-]+)\.([a-zA-Z]+)$/);
     if (skillMatch) {
       const targetSkill = NEXUS_SKILLS.find(item => item.key === skillMatch[1] || item.legacyKey === skillMatch[1]);
@@ -157,7 +163,10 @@ export function evaluateNexusSkillFormula(actorOrSystem, skillKey, formula) {
         }
       }
     }
-    return readSafeFormulaPath(system, path);
+    const resolved = typeof resolveProperty === "function"
+      ? resolveProperty(path, actorOrSystem, skill)
+      : undefined;
+    return resolved !== undefined ? resolved : readSafeFormulaPath(system, path);
   };
   return evaluateNexusFormula(source, resolve);
 }
@@ -165,14 +174,14 @@ export function getNexusDefaultSkillFormula(_skillKey) {
   return "";
 }
 
-export function getNexusSkillRows(actor) {
+export function getNexusSkillRows(actor, options = {}) {
   const system = actor?.system ?? {};
   return NEXUS_SKILLS.map(skill => {
     const attributeValue = getNexusAttributeValue(actor, skill.attributeKey);
     const proficientLevel = getStoredProficientLevel(system, skill);
     const storedFormula = String(system.skills?.[skill.key]?.formula ?? "").trim();
     const formula = storedFormula;
-    const formulaValue = formula ? evaluateNexusSkillFormula(actor, skill.key, formula) : null;
+    const formulaValue = formula ? evaluateNexusSkillFormula(actor, skill.key, formula, options) : null;
     const storedValue = Number(system.skills?.[skill.key]?.value);
     const modifier = formulaValue ?? (Number.isFinite(storedValue) ? storedValue : 0);
     const bonusValue = Number(system.skills?.[skill.key]?.bonus);
@@ -182,7 +191,7 @@ export function getNexusSkillRows(actor) {
       formatted: modifier >= 0 ? "+" + modifier : String(modifier), bonus };
   });
 }
-export function getNexusSkillModifier(actor, skillKey) {
-  const row = getNexusSkillRows(actor).find(item => item.key === skillKey);
+export function getNexusSkillModifier(actor, skillKey, options = {}) {
+  const row = getNexusSkillRows(actor, options).find(item => item.key === skillKey);
   return row ? { ...row, skill: NEXUS_SKILLS.find(item => item.key === skillKey), baseModifier: getNexusBaseModifier(actor) } : null;
 }

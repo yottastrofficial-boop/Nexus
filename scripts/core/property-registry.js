@@ -87,6 +87,14 @@ export function createPropertyRegistry({ core = [], native = [], custom = [], ex
   custom.forEach(item => add({ ...item, path: item?.key ?? item?.path }, "custom"));
   external.forEach(item => add(typeof item === "string" ? { path: item } : item, "external"));
 
+  const legacyCandidates = new Map();
+  for (const definition of byPath.values()) {
+    for (const legacyKey of definition.legacyKeys) {
+      if (!legacyCandidates.has(legacyKey)) legacyCandidates.set(legacyKey, new Set());
+      legacyCandidates.get(legacyKey).add(definition);
+    }
+  }
+
   const list = Object.freeze([...byPath.values()].sort(
     (a, b) => a.label.localeCompare(b.label, "pt-BR") || a.path.localeCompare(b.path)
   ));
@@ -97,7 +105,10 @@ export function createPropertyRegistry({ core = [], native = [], custom = [], ex
     resolve: path => {
       const normalized = normalizePath(path);
       if (!normalized) return null;
-      return byPath.get(normalized) ?? list.find(item => item.legacyKeys.includes(normalized)) ?? null;
+      const canonical = byPath.get(normalized);
+      if (canonical) return canonical;
+      const candidates = legacyCandidates.get(normalized);
+      return candidates?.size === 1 ? candidates.values().next().value : null;
     }
   });
 }

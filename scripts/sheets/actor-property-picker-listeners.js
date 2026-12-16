@@ -10,6 +10,7 @@ export function activateActorPropertyPickerListeners(sheet, inspectorNamespace, 
     safeAliasKey,
     getNexusRollAliasEntries,
     buildPropertyPickerCatalog,
+    actorPropertyRuntime,
     renderPropertyPicker
   } = dependencies;
 
@@ -47,10 +48,31 @@ const filterPropertyOptions=input=>{
   }
   const nativeProperties=getNativePropertyDefinitions(sheet.actor),aliases=getAliasDefinitions(sheet.actor),rollAliases=getNexusRollAliasEntries(sheet.actor);
   const signature=JSON.stringify({paths:[...paths].sort(),native:nativeProperties.map(item=>[item.id,item.key,item.label]),aliases:aliases.map(item=>[item.key,item.label,item.targetPath]),rollAliases:rollAliases.map(entry=>[entry.target,entry.display,entry.label])});
-  if(list.dataset.optionsSignature!==signature){
-    list._nexusCatalog=buildPropertyPickerCatalog({paths:[...paths],nativeProperties,aliases,rollAliases});
-    list.dataset.optionsSignature=signature;
+  const signatureMatches=list.dataset.optionsSignature===signature;
+  const cachedCatalog=signatureMatches?list._nexusCatalog:null;
+  const actorRevision=sheet.actor?._stats?.modifiedTime??null;
+  const readModelIsCurrent=signatureMatches
+    && list._nexusReadModelActor===sheet.actor
+    && list._nexusReadModelSystem===sheet.actor?.system
+    && list._nexusReadModelRevision===actorRevision
+    && list._nexusReadModelNative===nativeProperties
+    && list._nexusReadModelAliases===aliases;
+  let readModel=list._nexusReadModel;
+  if(!readModelIsCurrent){
+    readModel=actorPropertyRuntime.createReadModel(sheet.actor,{
+      externalPaths:[...paths],
+      rollAliases,
+      buildCatalog:options=>cachedCatalog??buildPropertyPickerCatalog(options)
+    });
+    list._nexusReadModel=readModel;
+    list._nexusReadModelActor=sheet.actor;
+    list._nexusReadModelSystem=sheet.actor?.system;
+    list._nexusReadModelRevision=actorRevision;
+    list._nexusReadModelNative=nativeProperties;
+    list._nexusReadModelAliases=aliases;
   }
+  list._nexusCatalog=readModel.catalog;
+  list.dataset.optionsSignature=signature;
   const formulaMode=input.hasAttribute("data-roll-formula-input");
   const propertyMode=input.hasAttribute("data-component-path-input")||input.hasAttribute("data-interaction-property-input");
   const raw=String(input.value??""),cursor=input.selectionStart??raw.length,before=raw.slice(0,cursor);
@@ -71,7 +93,10 @@ const propertyInputSelector=".nexus-panel-window [data-component-path-input], .n
 const templateInputSelector=".nexus-panel-window input[type='text']:not([data-component-path-input]):not([data-interaction-property-input]):not([data-roll-formula-input]), .nexus-panel-window input[type='search']:not([data-library-search]), .nexus-panel-window textarea, .nexus-library-panel input[type='text']:not([data-component-path-input]):not([data-interaction-property-input]):not([data-roll-formula-input]), .nexus-library-panel textarea";
 $(document).on(`focusin${inspectorNamespace}`,propertyInputSelector+", "+templateInputSelector,event=>filterPropertyOptions(event.currentTarget));
 $(document).on(`input${inspectorNamespace}`,propertyInputSelector+", "+templateInputSelector,event=>filterPropertyOptions(event.currentTarget));
-$(window).on(`resize${inspectorNamespace} scroll${inspectorNamespace}`,()=>{const input=document.activeElement?.matches?.(propertyInputSelector+", "+templateInputSelector)?document.activeElement:null;if(input)positionPropertyOptions(input);});
+sheet._nexusPropertyPickerWindowCleanup?.();
+const repositionPropertyOptions=()=>{const input=document.activeElement?.matches?.(propertyInputSelector+", "+templateInputSelector)?document.activeElement:null;if(input)positionPropertyOptions(input);};
+$(window).on(`resize${inspectorNamespace} scroll${inspectorNamespace}`,repositionPropertyOptions);
+sheet._nexusPropertyPickerWindowCleanup=()=>$(window).off(inspectorNamespace);
 $(document).on(`pointerdown${inspectorNamespace}`,"[data-property-category], [data-property-back], [data-property-path-option]",event=>{
   // Keep focus on the source field; focusout would otherwise close the portal
   // before the category can be opened or an option can be selected.

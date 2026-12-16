@@ -48,3 +48,38 @@ test("unsafe paths and inactive definitions are excluded", () => {
   assert.equal(registry.list.length, 0);
   assert.equal(registry.resolve("attributes.__proto__.polluted"), null);
 });
+
+
+test("canonical paths take precedence over another definition's legacy reference", () => {
+  const registry = createPropertyRegistry({
+    custom: [
+      { id: "current", path: "attributes.dex.value" },
+      { id: "legacy-owner", path: "attributes.agility.value", legacyKeys: ["attributes.dex.value"] }
+    ]
+  });
+
+  assert.equal(registry.resolve("attributes.dex.value").id, "current");
+});
+
+test("a unique legacy path resolves to its canonical definition", () => {
+  const registry = createPropertyRegistry({
+    custom: [
+      { id: "renamed", path: "attributes.dexterity.value", legacyKeys: ["attributes.dex.value"] }
+    ]
+  });
+
+  assert.equal(registry.resolve("attributes.dex.value").id, "renamed");
+});
+
+test("ambiguous legacy paths do not resolve to an arbitrary definition", () => {
+  const registry = createPropertyRegistry({
+    custom: [
+      { id: "first", path: "attributes.dexterity.value", legacyKeys: ["attributes.dex.value"] },
+      { id: "second", path: "attributes.agility.value", legacyKeys: ["attributes.dex.value"] }
+    ]
+  });
+
+  assert.equal(registry.resolve("attributes.dex.value"), null);
+  assert.equal(registry.getByPath("attributes.dexterity.value").id, "first");
+  assert.equal(registry.getByPath("attributes.agility.value").id, "second");
+});

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync, readdirSync } from "node:fs";
-import { dirname, extname, join, normalize, resolve } from "node:path";
+import { dirname, extname, join, normalize, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -67,4 +67,23 @@ test("grafo de módulos não possui ciclos de import estático", () => {
 
   for (const node of graph.keys()) visit(node);
   assert.deepEqual(cycles, [], "Ciclos de import:\n" + cycles.join("\n"));
+});
+
+
+test("dependências respeitam as fronteiras entre Core, Biblioteca e Ficha", () => {
+  const violations = [];
+  for (const [fromPath, dependencies] of graph) {
+    const from = relative(root, fromPath).split("\\\\").join("/");
+    for (const dependencyPath of dependencies) {
+      const to = relative(root, dependencyPath).split("\\\\").join("/");
+      const fromCore = from.startsWith("scripts/core/");
+      const fromLibrary = from.startsWith("scripts/library/");
+      const fromSheet = from.startsWith("scripts/sheets/");
+      const toPresentation = to.startsWith("scripts/sheets/") || to.startsWith("scripts/library/") || to.startsWith("scripts/apps/");
+      if (fromCore && toPresentation) violations.push(from + " → " + to + " (Core não depende de apresentação)");
+      if (fromLibrary && to.startsWith("scripts/sheets/")) violations.push(from + " → " + to + " (Biblioteca não depende da ficha)");
+      if (fromSheet && to.startsWith("scripts/library/")) violations.push(from + " → " + to + " (Ficha não depende da UI da Biblioteca)");
+    }
+  }
+  assert.deepEqual(violations, [], "Dependências fora das fronteiras:\\n" + violations.join("\\n"));
 });

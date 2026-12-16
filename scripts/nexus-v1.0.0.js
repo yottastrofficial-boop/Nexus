@@ -1,7 +1,15 @@
 import { createNexusServiceRegistry } from "./core/service-registry.js";
 import { createNexusDiagnostics } from "./core/system-diagnostics.js";
 import { NexusActorSheet } from "./sheets/actor-sheet-v1.0.0.js";
-import { NEXUS_SKILLS } from "./core/skills.js";
+import { NEXUS_SKILLS, NEXUS_ATTRIBUTES, evaluateNexusSkillFormula } from "./core/skills.js";
+import { NEXUS_RULEBOOK_PROPERTY_DEFINITIONS, getNexusRulebookPropertyValue } from "./core/property-schema.js";
+import { normalizeNexusFormulaIdentifier, normalizeNexusPropertyPath } from "./core/property-paths.js";
+import { evaluateNexusFormula, evaluateNexusExpression } from "./core/formula-engine.js";
+import { isSafeActorAliasKey, normalizeActorAliasDefinition } from "./core/actor-aliases.js";
+import { createNexusActorPropertyRuntime } from "./core/actor-property-runtime.js";
+import { createActorPropertyReadService } from "./core/actor-property-read-service.js";
+import { buildPropertyPickerCatalog } from "./core/property-catalog.js";
+import { DEFAULT_FOUNDRY_TOKEN_IMAGE, isUsableTokenSource, isMediaSource } from "./sheets/actor-sheet-media.js";
 import { installNexusActorDocumentLifecycle } from "./core/actor-document-lifecycle.js";
 import { installNexusLibraryActorOrganization } from "./core/library-document-organization.js";
 import { createMediaFormatRegistry } from "./core/media-format-registry.js";
@@ -73,6 +81,43 @@ Hooks.once("init", () => {
     game.nexus.services.defineAccessor(target, property, name);
   };
   // Diagnóstico público somente leitura; não resolve serviços lazy ao inspecionar.
+  // Public property API is deliberately read-only; the write contract is reviewed separately.
+  registerLazyService("actor.properties", () => {
+    const getPath = (object, path) => {
+      const parts = String(path ?? "").split(".");
+      if (!path || parts.some(part => !part || ["__proto__", "prototype", "constructor"].includes(part))) return undefined;
+      return parts.reduce((value, key) => value?.[key], object);
+    };
+    const getDefaultTokenImage = actor => {
+      const systemTokenImage = String(getPath(actor?.system, "identity.token.img") ?? "").trim();
+      const prototypeImage = String(actor?.prototypeToken?.texture?.src ?? actor?.prototypeToken?.img ?? "").trim();
+      const actorImage = String(actor?.img ?? "").trim();
+      return [systemTokenImage, prototypeImage, actorImage].find(isUsableTokenSource) ?? DEFAULT_FOUNDRY_TOKEN_IMAGE;
+    };
+    const runtime = createNexusActorPropertyRuntime({
+      evaluateExpression: evaluateNexusExpression,
+      evaluateFormula: evaluateNexusFormula,
+      resolveFormulaIdentifier: normalizeNexusFormulaIdentifier,
+      normalizePropertyPath: normalizeNexusPropertyPath,
+      getDefaultTokenImage,
+      getRulebookPropertyValue: getNexusRulebookPropertyValue,
+      rulebookDefinitions: NEXUS_RULEBOOK_PROPERTY_DEFINITIONS,
+      skills: NEXUS_SKILLS,
+      attributes: NEXUS_ATTRIBUTES,
+      getPath,
+      normalizeAliasDefinition: alias => normalizeActorAliasDefinition(alias, () => foundry.utils.randomID()),
+      safeAliasKey: isSafeActorAliasKey
+    });
+    const evaluateSkillFormula = (actor, skillKey, formula) =>
+      evaluateNexusSkillFormula(actor, skillKey, formula, {
+        resolveProperty: (propertyPath, owner) => runtime.resolve(owner, propertyPath).value
+      });
+    return createActorPropertyReadService({
+      runtime,
+      buildCatalog: buildPropertyPickerCatalog,
+      hooks: Hooks
+    });
+  }, game.nexus, "properties");
   registerLazyService("system.diagnostics", () => createNexusDiagnostics({
     registry: game.nexus.services,
     getSystemVersion: () => game.system?.version,
@@ -377,7 +422,27 @@ Hooks.once("init", () => {
 
   game.nexus.logic ??= {};
   registerLazyService("logic.registry", () => createLogicRegistry({ schemas: createNexusLogicSchemas() }), game.nexus.logic, "registry");
-  registerLazyService("logic.runtime", ({ "logic.registry": registry }) => createLogicRuntime({ registry }), game.nexus.logic, "runtime", { dependencies: ["logic.registry"] });
+  registerLazyService("logic.runtime", ({ "logic.registry": registry, "actor.properties": properties }) => {
+    const resolveProperty = (path, context = {}) => {
+      const actor = context.actor?.documentName === "Actor" ? context.actor : null;
+      if (actor) {
+        try {
+          const binding = properties.get(actor, path);
+          return binding?.ambiguous ? undefined : binding?.value;
+        }
+        catch { return undefined; }
+      }
+      const parts = String(path ?? "").replace(/^@/, "").split(".");
+      if (!parts.length || parts.some(part => !part || ["__proto__", "prototype", "constructor"].includes(part))) return undefined;
+      let value = context;
+      for (const part of parts) {
+        if (!value || typeof value !== "object" || !Object.hasOwn(value, part)) return undefined;
+        value = value[part];
+      }
+      return value;
+    };
+    return createLogicRuntime({ registry, resolveProperty });
+  }, game.nexus.logic, "runtime", { dependencies: ["logic.registry", "actor.properties"] });
   if (!game.nexus.services.has("logic.foundryIntegration")) game.nexus.services.register("logic.foundryIntegration", ({ "logic.runtime": runtime }) => installFoundryLogicIntegration({ hooks: Hooks, runtime, gameRef: game, constRef: CONST }), { dependencies: ["logic.runtime"] });
   game.nexus.logic.setPermissionResolver = resolver => game.nexus.logic.runtime.setPermissionResolver(resolver);
   game.nexus.logic.registerAction = descriptor => game.nexus.logic.runtime.registerAction(descriptor);

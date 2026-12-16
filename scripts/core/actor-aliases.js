@@ -68,6 +68,48 @@ export function normalizeActorAliasDefinition(alias, createId) {
 }
 
 /**
+ * Resolve a property path against current alias keys before legacy keys.
+ * Longest-prefix matching preserves nested aliases; conflicting legacy claims
+ * are reported as ambiguous instead of selecting whichever definition is first.
+ */
+export function resolveActorAliasPath(aliases, path, normalizePath = isSafeActorAliasKey) {
+  const normalize = typeof normalizePath === "function" ? normalizePath : isSafeActorAliasKey;
+  const normalizedPath = isSafeActorAliasKey(normalize(path));
+  if (!normalizedPath || !Array.isArray(aliases)) {
+    return { alias: null, matchedKey: "", suffix: "", ambiguous: false };
+  }
+
+  const findMatch = legacy => {
+    const matches = [];
+    for (const alias of aliases) {
+      const keys = legacy
+        ? (Array.isArray(alias?.legacyKeys) ? alias.legacyKeys : [])
+        : [alias?.key];
+      for (const rawKey of keys) {
+        const key = isSafeActorAliasKey(normalize(rawKey));
+        if (key && (normalizedPath === key || normalizedPath.startsWith(`${key}.`))) {
+          matches.push({ alias, matchedKey: key });
+        }
+      }
+    }
+    if (!matches.length) return null;
+    const longestLength = Math.max(...matches.map(match => match.matchedKey.length));
+    const winners = matches.filter(match => match.matchedKey.length === longestLength);
+    const uniqueAliases = new Set(winners.map(match => match.alias));
+    if (uniqueAliases.size !== 1) return { alias: null, matchedKey: "", suffix: "", ambiguous: true };
+    const winner = winners[0];
+    return {
+      alias: winner.alias,
+      matchedKey: winner.matchedKey,
+      suffix: normalizedPath.slice(winner.matchedKey.length).replace(/^\./, ""),
+      ambiguous: false
+    };
+  };
+
+  return findMatch(false) ?? findMatch(true) ?? { alias: null, matchedKey: "", suffix: "", ambiguous: false };
+}
+
+/**
  * Read stored alias data from its canonical key, falling back to preserved
  * legacy keys when a migration could not move the payload without conflict.
  */
@@ -158,6 +200,56 @@ export function moveActorAliasCustomData(customData, previousKey, nextKey) {
   target[nextParts.at(-1)] = value;
   delete previousParent[previousLeaf];
   return { status: "moved", changed: true };
+}
+
+/**
+ * Copy custom alias data to a new key while retaining the previous path.
+ * Keeping the legacy payload makes a partially completed rename recoverable:
+ * readers can fall back until the new definition and layout references settle.
+ */
+export function copyActorAliasCustomData(customData, previousKey, nextKey) {
+  const previous = isSafeActorAliasKey(previousKey);
+  const next = isSafeActorAliasKey(nextKey);
+  if (!previous || !next || previous === next) return { status: "invalid", changed: false };
+  if (previous.startsWith(`${next}.`) || next.startsWith(`${previous}.`)) return { status: "conflict", changed: false };
+  if (!customData || typeof customData !== "object" || Array.isArray(customData)) return { status: "invalid", changed: false };
+  const read = key => {
+    let value = customData;
+    for (const part of key.split(".")) {
+      if (!value || typeof value !== "object" || Array.isArray(value) || !Object.hasOwn(value, part)) return undefined;
+      value = value[part];
+    }
+    return value;
+  };
+  const value = read(previous);
+  if (value === undefined) return { status: "missing", changed: false };
+
+  let copiedValue;
+  try {
+    copiedValue = typeof structuredClone === "function"
+      ? structuredClone(value)
+      : JSON.parse(JSON.stringify(value));
+  } catch {
+    return { status: "invalid", changed: false };
+  }
+
+  const parts = next.split(".");
+  let target = customData;
+  for (const part of parts.slice(0, -1)) {
+    if (Object.hasOwn(target, part)) {
+      const child = target[part];
+      if (!child || typeof child !== "object" || Array.isArray(child)) return { status: "conflict", changed: false };
+      target = child;
+    } else {
+      if (part in target) return { status: "conflict", changed: false };
+      target[part] = {};
+      target = target[part];
+    }
+  }
+  const leaf = parts.at(-1);
+  if (Object.hasOwn(target, leaf) && target[leaf] !== undefined) return { status: "conflict", changed: false };
+  target[leaf] = copiedValue;
+  return { status: "copied", changed: true };
 }
 
 /** Build the initial custom payload for an alias without mutating its owner. */

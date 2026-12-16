@@ -101,3 +101,18 @@ test("disposing a module unregisters its provider and card types", () => {
   assert.equal(harness.registry.getCardType("spellcraft.spell"), null);
   assert.equal(harness.providers.size, 0);
 });
+test("IDs de tipos de card duplicados no mesmo módulo são rejeitados sem registro parcial", () => {
+  const harness = createHarness();
+  assert.throws(() => harness.registry.registerModule({
+    id: "spellcraft",
+    label: "Magias",
+    provider: { list: () => ({ items: [], total: 0 }) },
+    cardTypes: [
+      { id: "spell", label: "Magia" },
+      { id: "spell", label: "Magia duplicada" }
+    ]
+  }), /Tipo de card já registrado/);
+  assert.equal(harness.registry.getModule("spellcraft"), null);
+  assert.equal(harness.registry.getCardType("spellcraft.spell"), null);
+  assert.equal(harness.providers.size, 0);
+});

@@ -1,10 +1,8 @@
 import { validateGroupParent } from "../core/group-hierarchy.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
-import { writeNexusLibraryCollection, updateNexusLibraryCollection } from "../core/library-store.js";
-import { createLibraryDefinition, createLibraryComponentInstance, planLibraryDefinitionUpdate } from "../core/library-models.js";
-import { getLibraryMediaInsertionSource } from "../library/catalog-explorer.js";
 import { applyScopedTheme } from "../core/theme.js";
 import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
+import { createActorSheetLibraryContext } from "./actor-sheet-library-context.js";
 import { createUniversalCardModel, normalizeUniversalCard } from "../core/universal-card-model.js";
 import { isAudioSource } from "./actor-sheet-media.js";
 import { showUniversalContextMenu } from "../core/context-menu.js";
@@ -14,164 +12,9 @@ import { activateActorPropertyPickerListeners } from "./actor-property-picker-li
 import { activateActorAliasListeners } from "./actor-alias-listeners.js";
 import { activateActorSheetSkillListeners } from "./actor-sheet-skill-listeners.js";
 import { activateActorSheetResourceListeners } from "./actor-sheet-resource-listeners.js";
+import { createActorSheetResourceValueEditor } from "./actor-sheet-resource-value-editor.js";
 import { filterLayerEntries } from "./layer-filter.js";
 
-function createActorSheetLibraryContext(sheet) {
-  sheet._getLibraryBackupService?.();
-  const canApplyResource = (resource, resolved) => {
-    const reference = resource?.reference ?? {};
-    if (sheet.rendered !== true || reference.providerId !== "nexus-library") return false;
-    if (["components", "groups", "layouts", "themes", "assets"].includes(reference.collection) || ["asset", "theme"].includes(reference.builtin)) return true;
-    return reference.collection === "media" && Boolean(getLibraryMediaInsertionSource(resource, resolved));
-  };
-  const applyResource = async (resource, resolved) => {
-    if (sheet.rendered !== true) {
-      ui.notifications?.warn?.("Abra a ficha de destino para inserir este recurso.");
-      return false;
-    }
-    const reference = resource?.reference ?? {};
-    if (reference.providerId !== "nexus-library") return false;
-    if (reference.collection === "components") return sheet._addSavedLibraryComponent?.(reference.id) ?? false;
-    if (reference.collection === "groups") return sheet._addSavedGroupToCanvas?.(reference.id) ?? false;
-    if (reference.collection === "layouts") return sheet._addSavedLayoutToActor?.(reference.id) ?? false;
-    if (reference.collection === "themes") return sheet._applyLibraryCustomTheme?.(reference.id) ?? false;
-    if (reference.builtin === "theme") return sheet._applyThemePreset?.(resolved?.id) ?? false;
-    if (reference.collection === "media") {
-      const source = getLibraryMediaInsertionSource(resource, resolved);
-      if (!source || typeof sheet._addComponent !== "function") return false;
-      return sheet._addComponent("asset-image", { template: { dataPath: source } });
-    }
-    if (reference.collection === "assets" || reference.builtin === "asset") {
-      const componentType = String(resolved?.type ?? resolved?.componentType ?? "");
-      if (!componentType || typeof sheet._addComponent !== "function") return false;
-      return sheet._addComponent(componentType, { format: resolved?.format, template: resolved?.template ?? resolved?.settings ?? {} });
-    }
-    return false;
-  };
-  return {
-    source: "actor-sheet",
-    actorUuid: sheet.actor?.uuid,
-    canApplyResource,
-    applyResource,
-    applyLabel: "Inserir na ficha",
-    getUpdateInfo: async (resource, definition) => {
-      if (sheet.rendered !== true || resource?.reference?.collection !== "components") return null;
-      return planLibraryDefinitionUpdate(definition, await sheet._readLayouts());
-    },
-    canUpdateDefinition: (resource, definition) => {
-      if (sheet.rendered !== true || resource?.reference?.collection !== "components") return false;
-      const selectedIds = [...(sheet._selectedIds ?? [])];
-      const targetId = selectedIds.length === 1 ? selectedIds[0] : selectedIds.length === 0 ? sheet._componentEditorTargetId : null;
-      if (!targetId) return false;
-      const component = sheet._currentLayout?.components?.find(item => item.id === targetId);
-      return component?.libraryDefinitionId === resource.reference.id && component.type === definition?.type;
-    },
-    updateDefinition: async (resource, definition) => {
-      if (sheet.rendered !== true || resource?.reference?.collection !== "components") return false;
-      const selectedIds = [...(sheet._selectedIds ?? [])];
-      const targetId = selectedIds.length === 1 ? selectedIds[0] : selectedIds.length === 0 ? sheet._componentEditorTargetId : null;
-      if (!targetId || String(definition?.id) !== String(resource.reference.id)) return false;
-      const layouts = await sheet._readLayouts();
-      const active = sheet._activeLayoutId();
-      const layout = layouts[active];
-      const componentIndex = layout?.components?.findIndex(item => item.id === targetId) ?? -1;
-      if (componentIndex < 0) return false;
-      const component = layout.components[componentIndex];
-      if (component.libraryDefinitionId !== resource.reference.id || component.type !== definition.type) return false;
-      const selectedComponentSnapshot = foundry.utils.deepClone(component);
-      let updatedDefinition = null;
-      await updateNexusLibraryCollection(game.user, "components", entries => {
-        const definitionIndex = entries.findIndex(entry => String(entry.id) === String(definition.id));
-        if (definitionIndex < 0) throw new Error("A definição original não foi encontrada na Biblioteca.");
-        const currentDefinition = entries[definitionIndex];
-        const currentVersion = Math.max(1, Number(currentDefinition.version) || 1);
-        if (currentVersion !== Math.max(1, Number(definition.version) || 1)) {
-          throw new Error("A definição foi alterada desde que o Inspector foi aberto. Reabra o recurso e revise a versão atual.");
-        }
-        updatedDefinition = createLibraryDefinition({
-          id: currentDefinition.id,
-          type: currentDefinition.type,
-          label: currentDefinition.label,
-          version: currentVersion + 1,
-          settings: { ...selectedComponentSnapshot },
-          metadata: currentDefinition.metadata ?? {},
-          history: [
-            ...(currentDefinition.history ?? []).filter(entry => Number(entry.version) !== currentVersion),
-            { version: currentVersion, settings: currentDefinition.settings ?? {} }
-          ]
-        });
-        const nextEntries = [...entries];
-        nextEntries[definitionIndex] = updatedDefinition;
-        return nextEntries;
-      });
-      let latestLayouts;
-      try {
-        latestLayouts = await sheet._readLayouts();
-      } catch (error) {
-        ui.notifications?.warn?.("A definição foi salva na Biblioteca, mas a ficha não pôde ser relida. A instância foi preservada: " + error.message);
-        return true;
-      }
-      const latestLayout = latestLayouts[active];
-      const latestIndex = latestLayout?.components?.findIndex(item => item.id === targetId) ?? -1;
-      const latestComponent = latestIndex >= 0 ? latestLayout.components[latestIndex] : null;
-      if (!latestComponent || JSON.stringify(latestComponent) !== JSON.stringify(selectedComponentSnapshot)) {
-        ui.notifications?.warn?.("A definição foi salva, mas a instância selecionada mudou durante a operação e foi preservada.");
-        return true;
-      }
-      const updatedInstance = createLibraryComponentInstance(updatedDefinition, {
-        id: latestComponent.id,
-        position: { x: latestComponent.x, y: latestComponent.y }
-      });
-      for (const key of ["z", "stackOrder"]) if (latestComponent[key] !== undefined) updatedInstance[key] = latestComponent[key];
-      sheet._captureHistory?.();
-      latestLayout.components[latestIndex] = updatedInstance;
-      try {
-        await sheet._writeLayouts(latestLayouts, active);
-      } catch (error) {
-        ui.notifications?.warn?.("A definição foi salva, mas a instância não pôde ser atualizada e foi preservada: " + error.message);
-        return true;
-      }
-      sheet._currentLayout = latestLayout;
-      await sheet.render({ force: true });
-      ui.notifications?.info?.("Definição atualizada para a versão " + updatedDefinition.version + ".");
-      return true;
-    },
-    updateInstances: async (resource, definition) => {
-      if (sheet.rendered !== true || resource?.reference?.collection !== "components") return false;
-      const layouts = await sheet._readLayouts();
-      const preview = planLibraryDefinitionUpdate(definition, layouts);
-      if (!preview.available.length) {
-        if (preview.requiresReview.length) ui.notifications?.warn?.("Há instâncias antigas sem snapshot de origem; elas precisam de revisão manual.");
-        return false;
-      }
-      const confirm = foundry.applications.api.DialogV2.confirm;
-      const accepted = await confirm({
-        window: { title: "Atualizar instâncias deste Actor" },
-        content: "<p>" + preview.available.length + " instância(s) vinculadas a esta definição podem receber os novos padrões.</p>" +
-          (preview.requiresReview.length ? "<p>" + preview.requiresReview.length + " instância(s) antigas serão preservadas para revisão manual.</p>" : "") +
-          "<p>Os valores sobrescritos manualmente e a posição das instâncias serão preservados.</p>",
-        yes: { label: "Atualizar instâncias" },
-        no: { label: "Cancelar" },
-        rejectClose: false
-      });
-      if (!accepted) return false;
-      const plan = planLibraryDefinitionUpdate(definition, layouts, {
-        selectedInstanceKeys: preview.available.map(item => item.key)
-      });
-      if (!plan.updatedCount) return false;
-      sheet._captureHistory?.();
-      for (const [layoutId, updatedLayout] of Object.entries(plan.layouts)) {
-        if (layouts[layoutId] && Array.isArray(updatedLayout?.components)) layouts[layoutId].components = updatedLayout.components;
-      }
-      await sheet._writeLayouts(layouts, sheet._activeLayoutId());
-      sheet._currentLayout = layouts[sheet._activeLayoutId()];
-      await sheet.render({ force: true });
-      ui.notifications?.info?.(plan.updatedCount + " instância(s) atualizada(s) neste Actor.");
-      if (plan.requiresReview.length) ui.notifications?.warn?.(plan.requiresReview.length + " instância(s) antiga(s) precisam de revisão manual.");
-      return true;
-    }
-  };
-}
 
 /**
  * Event bindings for the NEXUS Actor Sheet.
@@ -179,16 +22,24 @@ function createActorSheetLibraryContext(sheet) {
  */
 export function activateActorSheetListeners(sheet, html, dependencies) {
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
-  const { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, NEXUS_SKILLS, collectPropertyPaths, getNexusRollAliasEntries, buildPropertyPickerCatalog, renderPropertyPicker, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, clone, getPath, getResourceValuePaths, getNativePropertyDefinitions, getAliasDefinitions, safeAliasKey, clamp, isMediaSource, isVideoSource, isImageSource, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } = dependencies;
+  const { NEXUS_LIBRARY_CATALOG, THEME_PALETTES, NEXUS_SKILLS, collectPropertyPaths, getNexusRollAliasEntries, buildPropertyPickerCatalog, actorPropertyRuntime, renderPropertyPicker, getTriggeredActions, renderInteractionEditor, applyInteractionEditorChange, applyInteractionEditorCommand, getInteractionLibrary, saveInteractionToLibrary, deleteInteractionFromLibrary, getComponentInteractions, renderPropertyPresentationEditor, renderInteractionMediaPreview, COMPONENTS, resolveNexusBinding, normalizeNexusPropertyPath, clone, getPath, getResourceValuePaths, getNativePropertyDefinitions, getAliasDefinitions, safeAliasKey, clamp, isMediaSource, isVideoSource, isImageSource, getTokenImageSource, createSheetResourcePreview, fitSheetResourcePreview, updateSheetResourcePreview } = dependencies;
 
     const currentRoot = html?.[0];
+    const renderGeneration = sheet._nexusRenderGeneration;
+    const isCurrentSheetView = () => sheet.rendered === true
+      && !!sheet.element?.isConnected
+      && sheet._nexusRenderGeneration === renderGeneration;
+    const renderSheetIfOpen = (options = { force: true }) => {
+      if (!isCurrentSheetView()) return false;
+      return sheet.render(options);
+    };
     sheet._openUniversalLibrary = () => {
       const open = globalThis.game?.nexus?.library?.open;
       if (typeof open !== "function") return Promise.reject(new Error("A Biblioteca Universal ainda não está disponível."));
       return open(createActorSheetLibraryContext(sheet));
     };
     const openSheetLibraryContextMenu = (event, card, groupId = "") => {
-      currentRoot._nexusSheetLibraryContextCleanup?.();
+      sheet._nexusSheetLibraryContextCleanup?.();
       const actions = [];
       if (card || groupId) {
         actions.push({
@@ -219,7 +70,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         { separator: true },
         { label: "Cancelar", action: () => {} }
       );
-      currentRoot._nexusSheetLibraryContextCleanup = showUniversalContextMenu(event, actions, {
+      sheet._nexusSheetLibraryContextCleanup = showUniversalContextMenu(event, actions, {
         ariaLabel: "Ações contextuais da ficha"
       });
     };
@@ -263,7 +114,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
             const document = await globalThis.game?.nexus?.documents?.resolve?.(reference);
             if (!document) throw new Error("O documento não está disponível.");
             if (document.documentName === "Scene" && typeof document.view === "function") await document.view();
-            else if (document.sheet?.render) await document.sheet.render({ force: true });
+            else if (document.sheet?.render) await document.renderSheetIfOpen({ force: true });
             else throw new Error("Este documento não possui uma ficha que possa ser aberta.");
             return;
           }
@@ -275,7 +126,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
           }
           const resolved = await globalThis.game?.nexus?.library?.resolve?.(reference);
           if (resolved?.sheet?.render) {
-            await resolved.sheet.render({ force: true });
+            await resolved.renderSheetIfOpen({ force: true });
             return;
           }
           globalThis.ui?.notifications?.info?.("Este conteúdo está referenciado. O provedor ainda não declarou uma ação de abertura para ele.");
@@ -572,38 +423,56 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       sheet._captureHistory(); component.text = String(input.value ?? "").slice(0, 500);
       await sheet._writeLayouts(layouts, active);
     });
-    const pendingResourceValueSaves = new WeakMap();
-    $(document).on(`input${inspectorNamespace}`, "[data-config-current-value], [data-config-max-value]", event => {
-      const input = event.currentTarget;
-      if (!isSheetOwnedControl(input)) return;
-      const previousTimer = pendingResourceValueSaves.get(input);
-      if (previousTimer) clearTimeout(previousTimer);
-      const timer = setTimeout(() => {
-        pendingResourceValueSaves.delete(input);
-        if (input.isConnected && (input.value.trim() === "" || Number.isFinite(Number(input.value)))) $(input).trigger("change");
-      }, 180);
-      pendingResourceValueSaves.set(input, timer);
+    sheet._nexusSheetLibraryContextCleanup?.();
+    sheet._nexusSheetLibraryContextCleanup = null;
+    sheet._nexusPendingResourceValueSavesCleanup?.();
+    const resourceValueEditor = createActorSheetResourceValueEditor({
+      persist: async ({ id, path, value }) => serializeActorPropertyWrite(sheet.actor, async () => {
+        const layouts = await sheet._readLayouts();
+        const active = sheet._activeLayoutId();
+        const component = layouts[active]?.components?.find(item => item.id === id);
+        if (!component) return;
+        const paths = getResourceValuePaths(component);
+        const currentPath = String(paths.current ?? "").replace(/^system\./, "");
+        const maximumPath = String(paths.max ?? "").replace(/^system\./, "");
+        if (path !== currentPath && path !== maximumPath) return;
+        await sheet.actor.update({ [`system.${path}`]: value }, { render: false });
+        sheet._refreshBoundComponentsSafely({ [`system.${path}`]: value });
+      }),
+      preview: ({ path, value }) => sheet._refreshBoundComponentsSafely(null, { [path]: value }),
+      rollback: () => sheet._refreshBoundComponentsSafely()
     });
-    $(document).on(`change${inspectorNamespace}`, "[data-config-current-value], [data-config-max-value]", async event => {
-      const input = event.currentTarget;
+    sheet._nexusPendingResourceValueSavesCleanup = () => resourceValueEditor.dispose();
+    const scheduleResourceValueSave = input => {
       if (!isSheetOwnedControl(input)) return;
-      await serializeActorPropertyWrite(sheet.actor, async () => {
-      const pendingTimer = pendingResourceValueSaves.get(input);
-      if (pendingTimer) { clearTimeout(pendingTimer); pendingResourceValueSaves.delete(input); }
       const id = getInspectorComponentId();
-      if (!id) return;
-      const layouts = await sheet._readLayouts(), active = sheet._activeLayoutId();
-      const component = layouts[active]?.components?.find(item => item.id === id);
+      const component = sheet._currentLayout?.components?.find(item => item.id === id);
       if (!component) return;
       const paths = getResourceValuePaths(component);
-      const path = input.hasAttribute("data-config-current-value") ? paths.current : paths.max;
-      if (!path) return;
-      const value = Number(input.value);
-      if (!Number.isFinite(value)) return;
-      sheet._captureHistory();
-      await sheet.actor.update({ [`system.${path}`]: value }, { render: false });
-      sheet._refreshBoundComponentsSafely();
-      }).catch(() => {});
+      const rawPath = input.hasAttribute("data-config-current-value") ? paths.current : paths.max;
+      const path = String(rawPath ?? "").replace(/^system\./, "");
+      if (!/^[a-zA-Z0-9_-]+(?:\.[a-zA-Z0-9_-]+)*$/.test(path)
+        || path.split(".").some(part => ["__proto__", "prototype", "constructor"].includes(part))) return;
+      const rawValue = String(input.value ?? "").trim();
+      if (rawValue !== "" && !Number.isFinite(Number(rawValue))) return;
+      resourceValueEditor.schedule(input, {
+        id,
+        path,
+        value: rawValue === "" ? 0 : Number(rawValue)
+      });
+    };
+    $(document).on(`input${inspectorNamespace}`, "[data-config-current-value], [data-config-max-value]", event => {
+      scheduleResourceValueSave(event.currentTarget);
+    });
+    $(document).on(`change${inspectorNamespace}`, "[data-config-current-value], [data-config-max-value]", event => {
+      const input = event.currentTarget;
+      if (!isSheetOwnedControl(input)) return;
+      scheduleResourceValueSave(input);
+      void resourceValueEditor.flush(input);
+    });
+    $(document).on(`focusout${inspectorNamespace}`, "[data-config-current-value], [data-config-max-value]", event => {
+      const input = event.currentTarget;
+      if (isSheetOwnedControl(input)) void resourceValueEditor.flush(input);
     });
     activateActorAliasListeners(sheet, html, dependencies);
     html.find("[data-table-cell]").on("change", async event => {
@@ -1130,7 +999,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const id = getInspectorComponent(event.currentTarget)?.id;
       if (id) await sheet._syncActorPortraitFromToken(id);
     });
-    activateActorPropertyPickerListeners(sheet, inspectorNamespace, { collectPropertyPaths, getNativePropertyDefinitions, getAliasDefinitions, safeAliasKey, getNexusRollAliasEntries, buildPropertyPickerCatalog, renderPropertyPicker });
+    activateActorPropertyPickerListeners(sheet, inspectorNamespace, { collectPropertyPaths, getNativePropertyDefinitions, getAliasDefinitions, safeAliasKey, getNexusRollAliasEntries, buildPropertyPickerCatalog, actorPropertyRuntime, renderPropertyPicker });
     $(document).on(`input${inspectorNamespace}`, ".nexus-component-inspector [data-component-setting]", event => {
       const input = event.currentTarget;
       const panelWindow = input.closest(".nexus-panel-window");
@@ -1177,10 +1046,10 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const component=layout?.components?.find(item=>item.id===id); if(!component) return;
       if (key === "actorName") {
         const name = String(input.value ?? "").trim().slice(0, 100);
-        if (name) await sheet.actor.update({ name });
+        if (name) await serializeActorPropertyWrite(sheet.actor, () => sheet.actor.update({ name }));
         return;
       }
-      if (key === "updateSource") { component.updateSource = !!input.checked; await sheet._writeLayouts(layouts,active); sheet.render({force:true}); return; }
+      if (key === "updateSource") { component.updateSource = !!input.checked; await sheet._writeLayouts(layouts,active); renderSheetIfOpen({force:true}); return; }
       sheet._captureHistory();
       if(key==="width") component.w=clamp(Number(input.value)||component.w,20,layout.width);
       else if(key==="height") component.h=clamp(Number(input.value)||component.h,20,layout.height);
@@ -1266,7 +1135,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       sheet._selectedIds = new Set([id]);
       restoreEditorViewport();
       if (["actionType", "actionTargetId", "rollFormula", "actionPath", "proficiencyLabel0", "proficiencyLabel1", "proficiencyLabel2", "proficiencyLabel3"].includes(key) || (key === "dataPath" && component.type !== "token") || key === "customLabel" || key === "showLabel" || (key === "text" && component.type === "custom-card")) {
-        await sheet.render({ force: true });
+        await renderSheetIfOpen({ force: true });
         restoreEditorViewport();
         return;
       }
@@ -1392,7 +1261,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       await sheet._writeLayouts(layouts, active);
       sheet._selectedGroupId = groupId;
       sheet._selectedIds = new Set(sheet._groupHierarchy?.descendants.get(groupId) ?? []);
-      sheet.render({ force: true });
+      renderSheetIfOpen({ force: true });
     });
     html.find("[data-group-setting]").on("change", async event => {
       const input=event.currentTarget,groupId=sheet._selectedGroupId;if(!groupId)return;
@@ -1409,13 +1278,13 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       else if(key==="borderRadius")group.borderRadius=clamp(Number(value)||0,0,32);
       else if(key==="backgroundColor"||key==="borderColor")group[key]=String(value);
       sheet._currentLayout=sheet._normalizeLayout(layout);layouts[active]=sheet._currentLayout;
-      await sheet._writeLayouts(layouts,active);sheet.render({force:true});
+      await sheet._writeLayouts(layouts,active);renderSheetIfOpen({force:true});
     });
     html.find("[data-component-setting-reset]").on("click", async event => {
       const id = sheet._componentEditorTargetId ?? [...(sheet._selectedIds ?? [])][0]; if (!id) return;
       const key = event.currentTarget.dataset.componentSettingReset;
       const layouts = await sheet._readLayouts(), active = sheet._activeLayoutId(), component = layouts[active]?.components?.find(item => item.id === id); if (!component) return;
-      sheet._captureHistory(); delete component[key]; await sheet._writeLayouts(layouts, active); sheet.render({ force: true });
+      sheet._captureHistory(); delete component[key]; await sheet._writeLayouts(layouts, active); renderSheetIfOpen({ force: true });
     });
     html.find("[data-component-reset]").on("click", async event => {
       const id = getInspectorComponentId(); if (!id) return;
@@ -1437,7 +1306,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         componentNode.style.removeProperty("--nexus-component-heading-font-family");
         componentNode.dataset.labelPosition = "top-left";
         sheet._applyComponentTextStyles(componentNode, component);
-      } else if (componentNode) sheet.render({ force: true });
+      } else if (componentNode) renderSheetIfOpen({ force: true });
       const inspector = sheet.element?.querySelector('[data-tool-panel="component"] .nexus-component-inspector');
       if (inspector && kind === "typography") sheet._syncTextToolbar(inspector, component);
     });
@@ -1445,7 +1314,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const groupId=sheet._selectedGroupId;if(!groupId)return;
       const layouts=await sheet._readLayouts(),active=sheet._activeLayoutId(),group=layouts[active]?.groups?.find(item=>item.id===groupId);if(!group)return;
       sheet._captureHistory(); delete group.backgroundColor; delete group.borderColor; delete group.borderRadius;
-      await sheet._writeLayouts(layouts,active); sheet.render({force:true});
+      await sheet._writeLayouts(layouts,active); renderSheetIfOpen({force:true});
     });
     const appWindow = html[0].closest(".application, .window-app");
     if (appWindow) { appWindow.classList.add("nexus-window"); applyScopedTheme(appWindow, sheet._currentLayout ?? {}, { base: false, windowTokens: true }); }

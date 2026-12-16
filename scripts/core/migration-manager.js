@@ -1,3 +1,4 @@
+import { serializeActorPropertyWrite } from "./actor-property-writes.js";
 import { NEXUS_SKILLS, normalizeNexusProficientLevel } from "./skills.js";
 import { NEXUS_PROPERTY_SCHEMA_VERSION } from "./property-schema.js";
 import { moveActorAliasCustomData } from "./actor-aliases.js";
@@ -36,6 +37,7 @@ async function performLegacyActorDataMigration({
   getCustomAliasData,
   normalizeAliasDefinition,
   invalidateAliasDefinitionCache,
+  writeActiveLayout,
   clone
 }) {
   const storedSchemaVersion = Number(actor?.getFlag?.("nexus", "propertySchemaVersion")) || 0;
@@ -102,7 +104,14 @@ async function performLegacyActorDataMigration({
   const storedActiveId = String(actor.getFlag("nexus", "activeLayout") ?? "principal");
   const activeId = getActiveLayoutId(layouts, storedActiveId);
   if (activeId !== storedActiveId) {
-    await actor.setFlag("nexus", "activeLayout", activeId);
+    // The sheet supplies the layout writer so this flag is coordinated with
+    // layout snapshots and switches. Keep the direct fallback for callers
+    // outside the sheet integration that do not provide a layout writer.
+    if (typeof writeActiveLayout === "function") {
+      await writeActiveLayout(layouts, activeId);
+    } else {
+      await actor.setFlag("nexus", "activeLayout", activeId);
+    }
     changed = true;
   }
 
@@ -154,7 +163,10 @@ export function migrateLegacyActorData(dependencies) {
   const pending = pendingActorMigrations.get(actor);
   if (pending) return pending;
 
-  const operation = performLegacyActorDataMigration(dependencies);
+  // Join the same per-Actor transaction queue used by interactive property edits.
+  // The migration reads snapshots and then writes them; without this boundary, a
+  // concurrent edit can be overwritten by a stale migration snapshot.
+  const operation = serializeActorPropertyWrite(actor, () => performLegacyActorDataMigration(dependencies));
   pendingActorMigrations.set(actor, operation);
   return operation.finally(() => {
     if (pendingActorMigrations.get(actor) === operation) pendingActorMigrations.delete(actor);

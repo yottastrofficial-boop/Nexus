@@ -1,3 +1,4 @@
+import { serializeActorPropertyWrite } from "./actor-property-writes.js";
 const SAFE_UPDATE_PATHS = Object.freeze([
   "name",
   "img",
@@ -147,7 +148,11 @@ export async function createActorFromLibraryTemplate(template, {
 
 export async function applyActorLibraryTemplateUpdate(template, actor, options = {}) {
   if (typeof actor?.update !== "function") throw new TypeError("O Actor jogável não oferece update().");
-  const plan = planActorLibraryTemplateUpdate(template, actor, options);
-  await actor.update(plan.patch);
-  return plan;
+  return serializeActorPropertyWrite(actor, async () => {
+    // Build the plan only after earlier queued Actor writes have completed,
+    // so local overrides are compared against the latest document snapshot.
+    const plan = planActorLibraryTemplateUpdate(template, actor, options);
+    await actor.update(plan.patch);
+    return plan;
+  });
 }
