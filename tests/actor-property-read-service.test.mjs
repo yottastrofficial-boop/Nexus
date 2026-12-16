@@ -156,3 +156,24 @@ test("expõe write somente quando um serviço de escrita validado é injetado", 
   assert.deepEqual(result, { path: "resources.pv.value", value: 4 });
   assert.deepEqual(calls, [[actor, "resources.pv.value", 4, "number"]]);
 });
+test("invalida caches de aliases e propriedades após updateActor", () => {
+  const hooks = createHooks();
+  const actor = createActor("actor-cache");
+  const aliases = [{ id: "first", key: "custom.first", label: "Primeiro", type: "number" }];
+  actor.getFlag = (_scope, key) => key === "aliases" ? aliases : key === "nativeProperties" ? [] : { custom: { first: 1, second: 2 } };
+  const service = createActorPropertyReadService({
+    runtime: createRuntime(),
+    buildCatalog: buildPropertyPickerCatalog,
+    hooks
+  });
+
+  const before = service.catalog(actor);
+  assert.equal(before.entries.some(entry => entry.path === "custom.first"), true);
+  aliases[0] = { id: "second", key: "custom.second", label: "Segundo", type: "number" };
+  assert.equal(service.catalog(actor).entries.some(entry => entry.path === "custom.second"), false);
+
+  hooks.emit("updateActor", actor, { flags: { nexus: { aliases } } }, {}, "user-a");
+  const after = service.catalog(actor);
+  assert.equal(after.entries.some(entry => entry.path === "custom.second"), true);
+  assert.equal(after.entries.some(entry => entry.path === "custom.first"), false);
+});
