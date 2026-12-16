@@ -1,4 +1,34 @@
 /**
+ * Collect safe, scalar Actor.system paths for property discovery.
+ * Rulebook and virtual paths are appended by the caller so this scanner stays
+ * independent from the schema and the UI.
+ */
+export function collectActorPropertyPaths(actor, {
+  rulebookPaths = [],
+  virtualPaths = []
+} = {}) {
+  const paths = new Set();
+  const source = actor?.system ?? {};
+  const visit = (value, prefix = "", depth = 0) => {
+    if (!value || typeof value !== "object" || Array.isArray(value) || depth > 8) return;
+    for (const [key, child] of Object.entries(value)) {
+      if (["__proto__", "prototype", "constructor", "_id", "id", "uuid", "sort", "folder", "ownership", "flags"].includes(key)) continue;
+      if (!prefix && ["name", "names"].includes(key)) continue;
+      const path = prefix ? prefix + "." + key : key;
+      if (child === null || ["string", "number", "boolean"].includes(typeof child) || Array.isArray(child)) {
+        paths.add(path);
+      } else if (child && typeof child === "object") {
+        visit(child, path, depth + 1);
+      }
+    }
+  };
+  visit(source);
+  for (const path of rulebookPaths) paths.add(path);
+  for (const path of virtualPaths) paths.add(path);
+  return paths;
+}
+
+/**
  * Actor-scoped property definition provider.
  *
  * Owns only the read-side composition and caches for native/custom definitions.
