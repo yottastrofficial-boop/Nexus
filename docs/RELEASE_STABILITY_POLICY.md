@@ -1,3 +1,7 @@
+## Versão 1.0.0.256 — restauração do Explorer e correção das janelas
+
+A versão 1.0.0.256 restaura a estrutura do Explorer V2 com base no histórico estável e corrige a clonagem das opções de ApplicationV2 antes da construção das janelas. A CI e os testes automatizados são gates obrigatórios, assim como a construção e verificação do pacote. A homologação visual e funcional manual no Foundry VTT 14.360 continua obrigatória e não é substituída pela CI.
+
 ## Versão 1.0.0.255 — correção estrutural da Biblioteca e padronização dos menus
 
 A versão 1.0.0.255 corrige o contrato de layout do Explorer da Biblioteca, preservando navegação, lista de recursos e Inspector em colunas adjacentes em desktop e usando composição empilhada somente em viewports estreitas. Também reforça a camada e a interação dos menus de criação e overflow, além de preservar grupos horizontais e grades nos menus flutuantes. Os contratos automatizados de layout e interação integram a validação obrigatória. CI, suíte de regressão, verificação documental e construção do ZIP são gates obrigatórios. A publicação estável só será considerada concluída após o workflow confirmar o asset nexus.zip e sincronizar manifest.json e system.json. A homologação manual no Foundry VTT 14.360 continua obrigatória e não é substituída pela CI.
