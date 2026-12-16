@@ -45,3 +45,16 @@ assert.match(designSystemCss, /\.nexus-panel-window \.nexus-menu-panel/);
 assert.match(floatingPanelsCss, /\.nexus-panel-window/);
 
 console.log("NEXUS Library and menu layout regression contract: OK");
+
+
+const authoritativeLayoutStart = libraryCss.lastIndexOf("NEXUS 1.0.0.258 — authoritative desktop Explorer proportions");
+assert.ok(authoritativeLayoutStart >= 0, "The 1.0.0.258 authoritative layout must exist.");
+const authoritativeLayout = libraryCss.slice(authoritativeLayoutStart);
+assert.match(authoritativeLayout, /grid-template-columns:\s*minmax\(180px, var\(--nexus-library-navigation-width, 200px\)\) 6px minmax\(0, 1fr\)/,
+  "The navigation rail must use its own 200px width token.");
+assert.match(authoritativeLayout, /grid-template-columns:\s*minmax\(0, 1fr\) 6px minmax\(200px, var\(--nexus-library-inspector-width, 200px\)\)/,
+  "The Inspector must use an independent 200px width token.");
+assert.match(libraryApplication, /setProperty\("--nexus-library-sidebar-width", navigationWidth\)/,
+  "The current and historical navigation width tokens must stay synchronized.");
+assert.match(libraryApplication, /navigation: clampPanelWidth\(this\._libraryPanelSizes\?\.navigation, 200, 180, 360\)/);
+assert.match(libraryApplication, /inspector: clampPanelWidth\(this\._libraryPanelSizes\?\.inspector, 200, 200, 460\)/);
