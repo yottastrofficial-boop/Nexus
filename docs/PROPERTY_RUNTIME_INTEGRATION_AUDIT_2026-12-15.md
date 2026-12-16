@@ -321,3 +321,53 @@ A extração do modelo de leitura foi recuperada seletivamente da PR #209, revis
 - Suíte completa: **118/118 arquivos de teste aprovados**, sem falhas.
 - A branch continua sem merge e a PR #302 permanece draft.
 - O resultado confirma testes automatizados, não substitui a homologação manual no Foundry VTT 14.360.
+
+## 14. Runtime compartilhado e API pública somente de leitura
+
+A composição que antes era montada dentro da ficha foi extraída para um runtime reutilizável, permitindo oferecer uma API pública sem duplicar o resolvedor nem introduzir escrita implícita.
+
+### Runtime compartilhado
+
+- Criado `scripts/core/actor-property-runtime.js`.
+- O runtime mantém providers isolados por Actor em `WeakMap`, compartilha a resolução contextual, os aliases, a avaliação de expressões e a construção do read model.
+- A ficha passou a usar esse runtime, preservando a fachada local `resolveNexusBinding(actor, path, depth)` e os contratos consumidos pelos listeners.
+- `collectActorPropertyPaths()` foi extraído para `actor-property-definitions.js`; o scanner continua limitado a caminhos seguros de `Actor.system`, mais os caminhos de regra e virtuais fornecidos pelo chamador.
+- A resolução de aliases não trata caminhos externos auto-descobertos como declarações de alias quando sua chave coincide com o destino físico. Isso impede que um campo homônimo em `Actor.system` mascare uma reivindicação legada ambígua.
+- A validação confirmou a preservação da resolução de atributos/recursos, incluindo destinos internos `.value` e `.max`, e da avaliação contextual de fórmulas de aliases.
+
+### API pública
+
+- Criado `scripts/core/actor-property-read-service.js`.
+- `game.nexus.properties` é registrado como serviço lazy `actor.properties`: sua criação só ocorre quando a API é acessada.
+- Métodos públicos atuais:
+  - `read(actor, options)`: snapshot composto de leitura;
+  - `get(actor, path)`: binding contextual resolvido;
+  - `describe(actor, path, options)`: metadados e destino da propriedade;
+  - `list(actor, options)`: entradas do read model;
+  - `catalog(actor, options)`: catálogo para seleção;
+  - `subscribe(actor, callback)`: acompanha `updateActor` e retorna função de cancelamento;
+  - `invalidate(actor)`: invalida caches de definições e aliases.
+- Objetos e arrays simples devolvidos pelo read model são copiados e congelados como snapshots; o serviço não congela estruturas pertencentes ao Actor.
+- A API não possui método `write`, `update` ou `set`. A escrita continua no fluxo já existente, com fila por Actor, permissões e APIs Foundry próprias.
+
+### Integração com LogicRuntime
+
+- O serviço `logic.runtime` agora declara dependência de `actor.properties`.
+- Condições de fluxos consultam o resolvedor do Actor quando há Actor no contexto; contextos sem Actor preservam a leitura segura do próprio contexto.
+- Os testes cobrem propriedades canônicas e valores iguais a zero durante a avaliação de condições.
+- O motor de perícias não foi fundido ao resolvedor genérico: seus aliases contextuais e fórmulas permanecem isolados até uma etapa específica de integração.
+
+### Testes e validação
+
+- Criado `tests/actor-property-runtime.test.mjs`.
+- Criado `tests/actor-property-read-service.test.mjs`.
+- Criado `tests/actor-property-public-api.test.mjs`.
+- Criado `tests/logic-property-integration.test.mjs`.
+- Atualizados testes de alias e validação estática para verificar as responsabilidades nos novos módulos.
+- Read model e serviço retornam snapshots; a composição não persiste nem migra dados.
+- Commit validado: `5cbe00609fa401f0fdededc9e0865cf8ad568390`.
+- `Validate NEXUS` — execução #6406: sucesso.
+- `Validate and Release` — execução #8896: validação aprovada; release ignorada por se tratar de PR.
+- Suíte completa: **122/122 arquivos de teste aprovados**.
+
+**Limites:** a API pública é deliberadamente somente de leitura. Ainda não há contrato público de escrita, fila pública, migração automática, nem notificações semânticas próprias de propriedades. A homologação real em Foundry VTT 14.360 continua pendente.
