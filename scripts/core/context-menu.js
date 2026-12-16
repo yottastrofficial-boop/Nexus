@@ -47,8 +47,22 @@ export function showUniversalContextMenu(event, items = [], {
     closeSubmenus(parentMenu);
     submenu.hidden = false;
     button.setAttribute("aria-expanded", "true");
+    submenu.style.position = "fixed";
+    submenu.style.zIndex = "100001";
+    submenu.style.width = "236px";
+    submenu.style.maxWidth = "min(280px, calc(100vw - 16px))";
+    submenu.style.maxHeight = "min(520px, calc(100vh - 16px))";
+    submenu.style.overflowY = "auto";
     const rect = submenu.getBoundingClientRect();
-    submenu.classList.toggle("opens-left", rect.right > (windowRef?.innerWidth ?? 0) - 8);
+    const anchor = button.getBoundingClientRect();
+    const viewportWidth = windowRef?.innerWidth ?? 1280;
+    const viewportHeight = windowRef?.innerHeight ?? 720;
+    const opensLeft = anchor.right + rect.width > viewportWidth - 8;
+    const left = opensLeft ? anchor.left - rect.width : anchor.right;
+    const top = Math.max(8, Math.min(anchor.top, viewportHeight - rect.height - 8));
+    submenu.classList.toggle("opens-left", opensLeft);
+    submenu.style.left = Math.max(8, Math.min(left, viewportWidth - rect.width - 8)) + "px";
+    submenu.style.top = top + "px";
     return true;
   };
 
@@ -112,15 +126,27 @@ export function showUniversalContextMenu(event, items = [], {
 
   renderItems(menu, items);
   const padding = 8;
-  const width = 236;
-  const height = Math.min(520, Math.max(80, (windowRef?.innerHeight ?? 720) - padding * 2));
+  const viewportWidth = windowRef?.innerWidth ?? 1280;
+  const viewportHeight = windowRef?.innerHeight ?? 720;
   menu.style.position = "fixed";
   menu.style.zIndex = "100000";
-  menu.style.maxHeight = height + "px";
+  menu.style.width = "248px";
+  menu.style.maxWidth = "min(280px, calc(100vw - 16px))";
+  menu.style.maxHeight = Math.max(80, viewportHeight - padding * 2) + "px";
   menu.style.overflow = "visible";
-  menu.style.left = Math.max(padding, Math.min(Number(event.clientX) || padding, (windowRef?.innerWidth ?? 1280) - width - padding)) + "px";
-  menu.style.top = Math.max(padding, Math.min(Number(event.clientY) || padding, (windowRef?.innerHeight ?? 720) - height - padding)) + "px";
+  menu.style.left = Math.max(padding, Number(event.clientX) || padding) + "px";
+  menu.style.top = Math.max(padding, Number(event.clientY) || padding) + "px";
   documentRef.body.append(menu);
+
+  // Clamp using the real rendered size, not an assumed menu height. This keeps
+  // short menus near the pointer and prevents long menus leaving the viewport.
+  const menuRect = menu.getBoundingClientRect();
+  const menuWidth = menuRect.width || 248;
+  const menuHeight = menuRect.height || 80;
+  const maxLeft = Math.max(padding, viewportWidth - menuWidth - padding);
+  const maxTop = Math.max(padding, viewportHeight - menuHeight - padding);
+  menu.style.left = Math.max(padding, Math.min(Number(event.clientX) || padding, maxLeft)) + "px";
+  menu.style.top = Math.max(padding, Math.min(Number(event.clientY) || padding, maxTop)) + "px";
 
   let cleaned = false;
   const cleanup = () => {
