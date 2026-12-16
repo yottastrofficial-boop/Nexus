@@ -29,8 +29,10 @@ const universalContextMenu = readFileSync(new URL("../scripts/core/context-menu.
 
 assert.ok(manifest.styles.indexOf("styles/nexus-design-system.css") < manifest.styles.indexOf("styles/nexus-floating-panels.css"),
   "The Design System tokens must load before the specialized floating-window contract.");
-assert.equal(manifest.styles.at(-1), "styles/nexus-floating-panels.css",
+assert.ok(manifest.styles.indexOf("styles/nexus-design-system.css") < manifest.styles.indexOf("styles/nexus-floating-panels.css"),
   "The specialized floating-window layer must load after the Design System.");
+assert.equal(manifest.styles.at(-1), "styles/nexus-library-final-overrides.css",
+  "The Library cascade must load after the floating-window layer.");
 assert.ok(manifest.styles.includes("styles/nexus-universal-library.css"),
   "A camada complementar deve ser carregada depois do stylesheet legado.");
 assert.match(styles, /\.nexus-library-application \.nexus-library-workspace[\s\S]*?grid-template-columns: minmax\(0, 1fr\) var\(--nexus-library-inspector-width\)/,

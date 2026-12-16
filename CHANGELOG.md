@@ -1,5 +1,15 @@
 ## 1.0.0.258 — restauração das colunas da Biblioteca e correção dos painéis
 
+### Correções posteriores na main — ainda não publicadas em uma nova release
+
+- Corrige a regressão da cascata CSS: o override anterior da 1.0.0.258 tinha especificidade menor que os seletores legados e, por isso, não controlava o layout efetivo.
+- Reestabelece as três áreas do Explorer: navegação inicial de 200px, recursos no espaço restante e Inspector inicial de 200px, com redimensionamento preservado pelos tokens herdados da janela.
+- Reorganiza a commandbar e padroniza os menus de criação, ações e contexto com dimensões, espaçamentos, estados de foco e camadas consistentes.
+- Posiciona menus contextuais e submenus usando as dimensões reais renderizadas e os limites da viewport.
+- Clona novamente as opções completas após o merge de ApplicationV2, antes da normalização interna que adiciona dimensões mínimas, e inclui teste que reproduz opções aninhadas congeladas.
+- Adiciona contratos de regressão para especificidade CSS, proporções da Biblioteca, menus e construção de janelas.
+- **Estas alterações ainda não estão incluídas no pacote estável v1.0.0.258.** A homologação visual e funcional no Foundry VTT 14.360 permanece pendente.
+
 - Restaura a distribuição horizontal do Explorer em desktop: navegação em aproximadamente 200px, Inspector em aproximadamente 200px e área de recursos ocupando o espaço restante.
 - Sincroniza os tokens históricos e atuais de largura da navegação e normaliza larguras persistidas fora dos limites suportados.
 - Restaura os divisores redimensionáveis entre navegação, recursos e Inspector; em janelas estreitas, o Inspector passa para baixo.

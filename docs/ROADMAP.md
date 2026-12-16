@@ -1,3 +1,13 @@
+## Correções pós-publicação 1.0.0.258 — em validação
+
+- Diagnóstico confirmado: o override de layout adicionado à 1.0.0.258 usava seletores menos específicos que os seletores legados html.nexus-design-system, então não prevalecia na cascata real.
+- Corrige os seletores finais com a mesma especificidade do Design System e mantém a distribuição em três áreas: navegação inicial 200px, área de recursos flexível e Inspector inicial 200px.
+- Preserva os tokens de largura definidos pela janela ApplicationV2 para que o redimensionamento não seja neutralizado por valores CSS herdados.
+- Reorganiza a commandbar, os menus de criação e ações e o menu contextual compartilhado; corrige posicionamento de menus/submenus nos limites da viewport.
+- Corrige a clonagem das opções finais mescladas de ApplicationV2 antes da normalização interna de position.
+- Inclui testes para cascata CSS, proporções, menus e reprodução de opções congeladas.
+- **Estado:** alterações no código em validação automatizada; não publicadas como release. A homologação visual e funcional no Foundry VTT 14.360 ainda precisa ser executada.
+
 ## 1.0.0.258 — restauração das colunas da Biblioteca e correção dos painéis
 
 - Restaura navegação e Inspector em colunas independentes de aproximadamente 200px; a área de recursos ocupa o espaço restante.

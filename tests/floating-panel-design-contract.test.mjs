@@ -15,8 +15,10 @@ const libraryTemplate = read("../templates/library/library.hbs");
 
 assert.deepEqual(system.styles, manifest.styles,
   "system.json and manifest.json must declare the same ordered style layers.");
-assert.equal(system.styles.at(-1), "styles/nexus-floating-panels.css",
+assert.ok(system.styles.indexOf("styles/nexus-design-system.css") < system.styles.indexOf("styles/nexus-floating-panels.css"),
   "The specialized floating-window shell must load after the Design System.");
+assert.equal(system.styles.at(-1), "styles/nexus-library-final-overrides.css",
+  "The Library cascade must load last without changing the floating-window layer.");
 
 assert.match(sheet, /panelKeys\.filter\(key => key !== "library"\)/,
   "The Library must be excluded from the shared medium-menu dimensions.");
@@ -32,6 +34,8 @@ assert.doesNotMatch(panelWindow, /foundry\.utils\.deepClone/,
   "The panel window must not rely on deepClone preserving writable descriptors.");
 assert.match(panelWindow, /const defaults = clonePanelWindowOptions\(ApplicationV2\.DEFAULT_OPTIONS \?\? \{\}\)/,
   "Panel window defaults must be rebuilt as mutable objects before sizing options are assigned.");
+assert.match(panelWindow, /_initializeApplicationOptions\(options = \{\}\)[\s\S]*?super\._initializeApplicationOptions\(options\)[\s\S]*?clonePanelWindowOptions\(initialized\)/,
+  "The fully merged ApplicationV2 options must be cloned before internal position normalization mutates them.");
 assert.match(panelWindow, /defaults\.position = \{ \.\.\.\(defaults\.position \?\? \{\}\), width: 400, height: 600 \}/,
   "The fixed window dimensions must be assigned only after cloning the frozen defaults.");
 assert.doesNotMatch(panelWindow, /mergeObject\(ApplicationV2\.DEFAULT_OPTIONS/,

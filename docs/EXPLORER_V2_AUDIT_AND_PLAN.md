@@ -181,3 +181,24 @@ Isso estabelece o Store unificado como caminho de leitura da ficha, sem remover 
 - **F — Validação:** CI está em execução após correções dos contratos automatizados. Testes reais de foco, drag-out/cancelamento, fechamento e aparência no Foundry VTT 14 build 360 ainda não foram executados nesta sessão.
 
 **Importante:** esta PR não deve ser mesclada nem publicada enquanto houver falha nos checks automatizados. A atualização de versão/manifesto para 1.0.0.180 será feita somente após os checks ficarem verdes.
+
+
+## 13. Auditoria pós-publicação 1.0.0.258 — regressão de cascata e menus
+
+### Causa confirmada
+
+O bloco final de CSS da 1.0.0.258 usava seletores não escopados, por exemplo .nexus-library-application .nexus-library-body, enquanto regras históricas anteriores usavam html.nexus-design-system .nexus-library-application .nexus-library-body. Como a regra anterior tinha maior especificidade, o fato de o override estar no final do arquivo não garantia sua aplicação. Os testes existentes verificavam a presença textual do bloco, mas não a precedência real dos seletores.
+
+### Correções aplicadas na branch de reparo
+
+- O contrato final usa a especificidade do escopo html.nexus-design-system .nexus-library-application e substitui a distribuição antiga com colunas independentes.
+- A navegação começa em 200px; o Inspector começa em 200px; a área de recursos usa minmax(0, 1fr).
+- Os tokens de largura continuam herdados da raiz da janela ApplicationV2, para que os divisores de redimensionamento possam atualizar as dimensões sem serem anulados por declarações no elemento descendente.
+- A commandbar passa a ter geometria e agrupamento coerentes; menus de criação e ações recebem superfície, dimensões, espaçamento, foco e camadas consistentes.
+- O menu contextual compartilhado e seus submenus são posicionados com base nas dimensões efetivamente renderizadas e nos limites da viewport.
+- NexusPanelWindow clona o objeto completo retornado por super._initializeApplicationOptions() antes da normalização de posição feita pelo ApplicationV2.
+- Foram adicionados testes que simulam opções aninhadas congeladas e contratos para a especificidade do layout, proporções, menus e posicionamento.
+
+### Limites de validação
+
+A existência dos testes não comprova a interação no Foundry. O código deve passar pela CI e pelo empacotamento, e a interface ainda precisa ser aberta e testada no Foundry VTT 14.360, incluindo os botões, menus, redimensionadores, Inspector, pré-visualização e painéis flutuantes. Até essa homologação, a release estável e o manifesto permanecem na 1.0.0.258.

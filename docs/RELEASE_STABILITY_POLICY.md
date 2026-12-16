@@ -1,3 +1,7 @@
+## Correções pós-publicação 1.0.0.258 — bloqueadas para release até homologação
+
+A auditoria posterior à 1.0.0.258 confirmou que o override de layout da Biblioteca usava especificidade inferior à dos seletores legados e não controlava a cascata efetiva. A correção reestabelece as colunas iniciais de navegação e Inspector em aproximadamente 200px, com área central flexível e tokens de redimensionamento herdados da janela. Também padroniza a apresentação e a posição dos menus e clona as opções mescladas de ApplicationV2 antes da normalização interna. A suíte automatizada e a construção do pacote são gates necessários, mas **não autorizam publicação estável sem homologação visual e funcional manual no Foundry VTT 14.360**. Até essa validação, manifest.json permanece apontando para a última release publicada 1.0.0.258.
+
 ## Versão 1.0.0.258 — restauração das colunas da Biblioteca e correção dos painéis
 
 A versão 1.0.0.258 restaura a navegação e o Inspector em colunas de aproximadamente 200px, mantém a área de recursos no espaço restante e sincroniza os tokens de largura. Corrige também a construção de NexusPanelWindow, reconstruindo padrões congelados de ApplicationV2 e mantendo janelas fixas de 400 × 600. CI, regressões, verificação documental e construção do ZIP são gates obrigatórios. A publicação estável só será considerada concluída após o workflow confirmar o asset nexus.zip e sincronizar manifest.json e system.json. A homologação visual e funcional manual no Foundry VTT 14.360 continua obrigatória e não é substituída pela CI.
