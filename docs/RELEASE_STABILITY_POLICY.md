@@ -1,3 +1,7 @@
+## Versão 1.0.0.254 — modernização da ficha e consolidação arquitetural
+
+A versão 1.0.0.254 integra as PRs #301 e #302, moderniza os editores e o Inspector e consolida serviços de propriedades, Biblioteca, persistência serializada e lifecycle. A correção de recursos separa prévia visual imediata da persistência e descarrega edições pendentes ao perder foco ou encerrar a ficha. CI, regressões, verificação documental e construção do ZIP são gates automatizados obrigatórios. A publicação estável só será considerada concluída após o workflow confirmar o asset nexus.zip e sincronizar manifest.json e system.json. A homologação manual no Foundry VTT 14.360 continua obrigatória e não é substituída pela CI.
+
 ## Versão 1.0.0.253 — continuidade das bordas do Canvas
 
 A versão 1.0.0.253 refina a continuidade das bordas do Canvas, calculando intervalos de contato reais e mascarando somente os trechos compartilhados. Inclui junções em T e contatos entre membros e molduras de grupos, preservando os quadros externos e os segmentos não conectados. A camada visual integra o CSS base e não depende da ativação do Design System. CI, suíte de regressão, verificação documental e construção do ZIP são gates automatizados obrigatórios. A publicação estável só é considerada concluída após o workflow confirmar o asset nexus.zip e sincronizar manifest.json e system.json. A homologação manual no Foundry VTT 14.360 continua obrigatória e não é substituída pela CI.

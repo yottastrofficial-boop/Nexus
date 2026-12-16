@@ -1,3 +1,13 @@
+## 1.0.0.254 — modernização da ficha e consolidação arquitetural
+
+- Moderniza menus e editores com Inspector contextual, busca hierárquica, busca de propriedades e comportamentos e diagnósticos não bloqueantes.
+- Torna a sequência de ações explícita e agrega resumos estruturais, conflitos de atalhos e estados de integridade.
+- Consolida fronteiras da Biblioteca, serviços de propriedades, runtime de leitura, gravações serializadas e lifecycle da ficha.
+- Corrige o Inspector de recursos com prévia visual imediata, persistência serializada e flush em perda de foco/teardown.
+- Preserva IDs, aliases, caminhos canônicos, contratos públicos, formatos persistidos e compatibilidade dos layouts.
+- PRs #301 e #302 integradas à main; 121/121 arquivos de sintaxe e 127/127 arquivos de teste aprovados; pacote Foundry construído com sucesso.
+- Homologação manual no Foundry VTT 14.360 permanece necessária.
+
 ## 1.0.0.253 — continuidade das bordas do Canvas
 
 - Detecta intervalos geométricos reais entre bordas, inclusive contatos parciais e junções em T.

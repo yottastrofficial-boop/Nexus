@@ -4,9 +4,9 @@
 **Repositório:** `yottastrofficial-boop/Nexus`  
 **Base desta linha de trabalho:** `feat/editor-menus-modernization-phase-1`, commit `7c268a91392eb599527f550ffc38584cc8cebdb6`  
 **Branch de reorganização:** `refactor/full-codebase-architecture-2026-12`  
-**HEAD de main observado na auditoria:** `86cd0a5c1ed09cd28a797f047b2a839be9d53ece`  
-**Manifesto observado:** `1.0.0.253`, Foundry VTT 14.360  
-**Estado:** auditoria estática iniciada; nenhuma alteração em `main`, `manifest.json` ou `system.json`.
+**HEAD de main na baseline:** `86cd0a5c1ed09cd28a797f047b2a839be9d53ece`  
+**Manifesto da baseline:** `1.0.0.253`; versão candidata integrada: `1.0.0.254`, Foundry VTT 14.360  
+**Estado:** PRs #301 e #302 integradas à `main`; versão candidata `1.0.0.254` preparada. Publicação depende da conclusão do workflow oficial; homologação manual no Foundry VTT 14.360 permanece pendente.
 
 ## 1. Objetivo
 
@@ -866,3 +866,15 @@ A pendência de sincronização imediata foi corrigida na branch desta PR.
 ### Estado da validação
 
 A execução inicial identificou expectativas estáticas antigas em `tests/validate-package.mjs`; elas foram atualizadas para o novo contrato. A validação automatizada precisa concluir novamente no HEAD atual antes da integração. A homologação funcional/visual no Foundry VTT 14.360 continua necessária e não é substituída por CI.
+
+
+## 24. Integração na main e preparação da versão 1.0.0.254 — 2026-12-16
+
+- PR #301 integrada à `main` pelo merge commit `c636a9869964f0fe272b8c5582cd348285fd185f`.
+- PR #302 retargeted para `main`, sincronizada com o merge de #301 e integrada pelo merge commit `a82c1a0d90bb91756c18a566dd07fe9a98202672`.
+- A correção do Inspector foi incorporada à #302 antes da integração: prévia síncrona, persistência serializada, flush em blur/change/teardown e recuperação de falha.
+- HEAD de preparação da versão: `d0fb57dd6b061bb53b8b23306e22cff4f6a28acb`.
+- `system.json`, `manifest.json`, README e CHANGELOG foram atualizados para `1.0.0.254`, com URL de pacote correspondente.
+- A primeira execução de publicação identificou uma falha documental: `tests/docs-consistency.mjs` exigia que ROADMAP, PROJECT_OVERVIEW e RELEASE_STABILITY_POLICY também mencionassem a versão atual. Os três documentos foram sincronizados antes de repetir o workflow.
+- Validação de código imediatamente anterior à atualização documental: 121/121 arquivos de sintaxe, 127/127 arquivos de teste e construção do pacote aprovados. A validação completa da versão 1.0.0.254 deve ser confirmada pelo novo workflow de publicação.
+- A homologação manual no Foundry VTT 14.360 não foi executada nesta sessão; não deve ser registrada como concluída.
