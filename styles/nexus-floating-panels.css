@@ -255,7 +255,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
 }
 
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
-  .nexus-inspector-tabs, .nexus-data-mode, .nexus-settings-rail
+  .nexus-inspector-tabs, .nexus-data-mode, 
 ) button {
   flex: 0 0 auto;
   min-width: max-content;
@@ -269,7 +269,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
 }
 
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
-  .nexus-inspector-tabs, .nexus-data-mode, .nexus-settings-rail
+  .nexus-inspector-tabs, .nexus-data-mode, 
 ) button.active {
   color: var(--nexus-panel-text, #edf2f8);
   box-shadow: inset 0 -2px var(--nexus-highlight-color, #78b7e8);
@@ -544,7 +544,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel [hidden] {
     padding-bottom: 12px;
   }
   html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
-    .nexus-inspector-tabs, .nexus-data-mode, .nexus-settings-rail
+    .nexus-inspector-tabs, .nexus-data-mode, 
   ) {
     margin-inline: -12px;
     padding-inline: 12px;
