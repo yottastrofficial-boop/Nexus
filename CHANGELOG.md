@@ -1,3 +1,12 @@
+## 1.0.0.258 — restauração das colunas da Biblioteca e correção dos painéis
+
+- Restaura a distribuição horizontal do Explorer em desktop: navegação em aproximadamente 200px, Inspector em aproximadamente 200px e área de recursos ocupando o espaço restante.
+- Sincroniza os tokens históricos e atuais de largura da navegação e normaliza larguras persistidas fora dos limites suportados.
+- Restaura os divisores redimensionáveis entre navegação, recursos e Inspector; em janelas estreitas, o Inspector passa para baixo.
+- Corrige as opções de NexusPanelWindow: reconstrói os padrões congelados de ApplicationV2 como objetos mutáveis e mantém o contrato estável de 400 × 600 sem redimensionamento.
+- Acrescenta regressões para a distribuição das colunas e a construção dos painéis.
+- CI e construção do pacote são gates obrigatórios; homologação visual e funcional manual no Foundry VTT 14.360 ainda necessária.
+
 ## 1.0.0.257 — correção de inicialização e interação da Biblioteca
 
 - Corrige a inicialização da aplicação principal da Biblioteca: os padrões congelados de ApplicationV2 são clonados profundamente antes da mesclagem.
