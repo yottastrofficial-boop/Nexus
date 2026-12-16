@@ -58,9 +58,9 @@ test("runtime binding refuses ambiguous alias matches instead of falling through
   assert.ok(source.includes("!aliasResolution.ambiguous"));
   assert.ok(source.includes("A propriedade possui referências antigas ambíguas"));
 
-  const valueEditor = readFileSync(new URL("../scripts/sheets/actor-property-value-listeners.js", import.meta.url), "utf8");
-  assert.ok(valueEditor.includes("if (resolvedPath.ambiguous)"));
-  assert.ok(valueEditor.includes("não pode ser alterada com segurança"));
+  const valueWriter = readFileSync(new URL("../scripts/core/actor-property-write-service.js", import.meta.url), "utf8");
+  assert.ok(valueWriter.includes("resolvedPath?.ambiguous || aliasInfo?.ambiguous"));
+  assert.ok(valueWriter.includes("não pode ser alterada com segurança"));
 });
 test("alias rename copies the payload and retains the legacy value for recovery", () => {
   const customData = { custom: { old_name: { value: 12, label: "Antigo" } } };
