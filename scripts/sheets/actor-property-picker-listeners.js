@@ -53,26 +53,44 @@ const filterPropertyOptions=input=>{
   }
   const nativeProperties=getNativePropertyDefinitions(sheet.actor),aliases=getAliasDefinitions(sheet.actor),rollAliases=getNexusRollAliasEntries(sheet.actor);
   const signature=JSON.stringify({paths:[...paths].sort(),native:nativeProperties.map(item=>[item.id,item.key,item.label]),aliases:aliases.map(item=>[item.key,item.label,item.targetPath]),rollAliases:rollAliases.map(entry=>[entry.target,entry.display,entry.label])});
-  const cachedCatalog=list.dataset.optionsSignature===signature?list._nexusCatalog:null;
-  const getAliasRawValue=(actor,alias)=>{
-    if(alias?.targetPath){
-      return String(alias.targetPath).split(".").reduce((value,key)=>value?.[key],actor?.system);
-    }
-    return getActorAliasCustomValue(getCustomAliasData(actor),alias);
-  };
-  const readModel=createActorPropertyReadModel({
-    actor:sheet.actor,
-    coreDefinitions:NEXUS_RULEBOOK_PROPERTY_DEFINITIONS,
-    nativeDefinitions:nativeProperties,
-    customDefinitions:aliases,
-    externalPaths:[...paths],
-    rollAliases,
-    buildCatalog:options=>cachedCatalog??buildPropertyPickerCatalog(options),
-    resolveValue:path=>resolveNexusBinding(sheet.actor,path),
-    resolveAliasPath:path=>resolveAliasPath(sheet.actor,path),
-    getAliasRawValue
-  });
-  list._nexusReadModel=readModel;
+  const signatureMatches=list.dataset.optionsSignature===signature;
+  const cachedCatalog=signatureMatches?list._nexusCatalog:null;
+  const actorRevision=sheet.actor?._stats?.modifiedTime??null;
+  const readModelIsCurrent=signatureMatches
+    && list._nexusReadModelActor===sheet.actor
+    && list._nexusReadModelSystem===sheet.actor?.system
+    && list._nexusReadModelRevision===actorRevision
+    && list._nexusReadModelNative===nativeProperties
+    && list._nexusReadModelAliases===aliases;
+  let readModel=list._nexusReadModel;
+  if(!readModelIsCurrent){
+    const getAliasRawValue=(actor,alias)=>{
+      if(alias?.targetPath){
+        const path=String(alias.targetPath).replace(/^system\\./,"");
+        const root=path==="name"||path==="img"||path.startsWith("prototypeToken.")?actor:actor?.system;
+        return path.split(".").reduce((value,key)=>value?.[key],root);
+      }
+      return getActorAliasCustomValue(getCustomAliasData(actor),alias);
+    };
+    readModel=createActorPropertyReadModel({
+      actor:sheet.actor,
+      coreDefinitions:NEXUS_RULEBOOK_PROPERTY_DEFINITIONS,
+      nativeDefinitions,
+      customDefinitions:aliases,
+      externalPaths:[...paths],
+      rollAliases,
+      buildCatalog:options=>cachedCatalog??buildPropertyPickerCatalog(options),
+      resolveValue:path=>resolveNexusBinding(sheet.actor,path),
+      resolveAliasPath:path=>resolveAliasPath(sheet.actor,path),
+      getAliasRawValue
+    });
+    list._nexusReadModel=readModel;
+    list._nexusReadModelActor=sheet.actor;
+    list._nexusReadModelSystem=sheet.actor?.system;
+    list._nexusReadModelRevision=actorRevision;
+    list._nexusReadModelNative=nativeProperties;
+    list._nexusReadModelAliases=aliases;
+  }
   list._nexusCatalog=readModel.catalog;
   list.dataset.optionsSignature=signature;
   const formulaMode=input.hasAttribute("data-roll-formula-input");
