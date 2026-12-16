@@ -1435,7 +1435,7 @@ assert.match(canvasInteractions, /keyboardMoveAllElements = elements\(\);[\s\S]*
 assert.match(canvasInteractions, /listen\(canvas,\s*"pointermove",[\s\S]*?syncGroupBounds\(false\)/, "Movimentos por ponteiro devem sincronizar os limites dos grupos durante o gesto");
 assert.match(libraryCatalogExplorer, /scale < 0\.12/, "Grupos muito espalhados devem alternar para uma miniatura em grade legível");
 
-assert.match(sheetCode, /getNexusSkillRows\(this\.actor\)/, "O grupo deve usar perícias oficiais calculadas");
+assert.match(sheetCode, /getActorSkillRows\(this\.actor\)/, "O grupo deve usar perícias oficiais calculadas pelo runtime compartilhado");
 assert.match(sheetCode, /async _ensureNexusRulesData\(\)/, "Actors existentes devem receber os novos campos sem perder dados");
 assert.match(sheetCode, /new foundry\.data\.operators\.ForcedDeletion\(\)/, "A migração deve usar ForcedDeletion ao remover chaves legadas de perícias");
 assert.match(actorPropertyDefinitions, /legacySkillPaths/, "O provedor não deve redescobrir caminhos de perícias legadas");
