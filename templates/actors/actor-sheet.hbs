@@ -24,28 +24,19 @@
           <section class="nexus-tool-panel nexus-menu-panel" data-tool-panel="style" data-menu-size="medium" hidden>
             <h3>Aparência global</h3>
             <label>Tema base<select data-layout-setting="theme">{{#each nexus.themeChoices}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-            <div class="nexus-global-color-grid">
-              <label>Fundo da ficha<nexus-color-picker value="{{nexus.layout.canvasColor}}" data-layout-setting="canvasColor"></nexus-color-picker></label>
-              <label>Cartões<nexus-color-picker value="{{nexus.layout.cardColor}}" data-layout-setting="cardColor"></nexus-color-picker></label>
-              <label>Bordas<nexus-color-picker value="{{nexus.layout.accentColor}}" data-layout-setting="accentColor"></nexus-color-picker></label>
-              <label>Destaque<nexus-color-picker value="{{nexus.layout.highlightColor}}" data-layout-setting="highlightColor"></nexus-color-picker></label>
-              <label>Botões<nexus-color-picker value="{{nexus.layout.buttonColor}}" data-layout-setting="buttonColor"></nexus-color-picker></label>
-            </div>
-            <h4>Áreas da interface</h4>
-            <div class="nexus-global-color-grid">
+            <h4>Cores da ficha</h4>
+            <div class="nexus-global-color-grid" role="group" aria-label="Cores da ficha">
               <label>Área de rolagem<nexus-color-picker value="{{nexus.layout.scrollColor}}" data-layout-setting="scrollColor"></nexus-color-picker></label>
               <label>Cabeçalho das janelas<nexus-color-picker value="{{nexus.layout.windowHeaderColor}}" data-layout-setting="windowHeaderColor"></nexus-color-picker></label>
               <label>Conteúdo das janelas<nexus-color-picker value="{{nexus.layout.windowContentColor}}" data-layout-setting="windowContentColor"></nexus-color-picker></label>
               <label>Menus e listas<nexus-color-picker value="{{nexus.layout.menuColor}}" data-layout-setting="menuColor"></nexus-color-picker></label>
               <label>Texto de placeholder<nexus-color-picker value="{{nexus.layout.placeholderColor}}" data-layout-setting="placeholderColor"></nexus-color-picker></label>
             </div>
-            <hr>
-            <h3>Tipografia</h3>
+            <h4>Tipografia</h4>
             <label>Família tipográfica<select data-layout-setting="fontFamily"><option value="Inter" {{#if (eq nexus.layout.fontFamily "Inter")}}selected{{/if}}>Inter</option><option value="Arial" {{#if (eq nexus.layout.fontFamily "Arial")}}selected{{/if}}>Arial</option><option value="Georgia" {{#if (eq nexus.layout.fontFamily "Georgia")}}selected{{/if}}>Georgia</option><option value="Trebuchet MS" {{#if (eq nexus.layout.fontFamily "Trebuchet MS")}}selected{{/if}}>Trebuchet MS</option><option value="Verdana" {{#if (eq nexus.layout.fontFamily "Verdana")}}selected{{/if}}>Verdana</option><option value="monospace" {{#if (eq nexus.layout.fontFamily "monospace")}}selected{{/if}}>Monoespaçada</option></select></label>
             <label>Texto comum (px)<input type="number" min="9" max="20" value="{{nexus.layout.fontSize}}" data-global-typography="fontSize"></label>
             <label>Texto secundário (px)<input type="number" min="8" max="16" value="{{nexus.layout.secondaryFontSize}}" data-global-typography="secondaryFontSize"></label>
             <label>Valores em destaque (px)<input type="number" min="14" max="32" value="{{nexus.layout.valueFontSize}}" data-global-typography="valueFontSize"></label>
-            <hr>
           </section>
           <section class="nexus-tool-panel nexus-component-editor nexus-menu-panel" data-tool-panel="component" data-menu-size="medium" hidden>
             <h3>Propriedades</h3>
