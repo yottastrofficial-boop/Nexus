@@ -46,7 +46,7 @@ assert.doesNotMatch(flatRule, /border: 1px solid|padding: 12px|background: color
 
 assert.ok(floating.includes(":not(.nexus-inspector-tabs button):not(.nexus-data-mode button):not(.nexus-field-reset)"),
   "Os botões compactos de restauração não devem herdar dimensões dos botões de ação comuns.");
-assert.equal((floating.match(/:not\\(\\.nexus-field-reset\\)/g) || []).length, 3,
+assert.equal((floating.match(/:not\(\.nexus-field-reset\)/g) || []).length, 3,
   "Regras genéricas de botão base, hover e disabled devem excluir os botões de restauração.");
 assert.ok(floating.includes(":not(.nexus-inspector-tabs button):not(.nexus-data-mode button)"),
   "As abas do inspetor devem manter o formato de navegação, sem herdar botões sólidos.");
