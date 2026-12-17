@@ -1,4 +1,5 @@
 import { buildFoundryDocumentSearchRecord } from "./foundry-document-bridge.js";
+import { compareLibraryResources, normalizeLibrarySortMode } from "./library-resource-order.js";
 import { matchesLibrarySearchQuery } from "./library-search-query.js";
 import { createActorFromLibraryTemplate } from "./actor-library-template.js";
 import { safeLimit, safeOffset } from "./library-resource-utils.js";
@@ -74,7 +75,7 @@ export function createFoundryLibraryProvider({ documentBridge } = {}) {
       ).map(toResource).filter(resource =>
         (!requestedTags.length || requestedTags.every(tag => resource.tags.some(value => value.toLocaleLowerCase() === tag))) &&
         (origin === "all" || resource.origin === origin)
-      );
+      ).sort((left, right) => compareLibraryResources(left, right, normalizeLibrarySortMode(sortMode)));
       return { items, total: items.length, hasMore: false, nextCursor: null, errors: [] };
     }
 
