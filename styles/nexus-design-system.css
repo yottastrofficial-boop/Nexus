@@ -2140,8 +2140,6 @@ html.nexus-design-system .nexus-panel-window .nexus-inspector-empty {
   background:color-mix(in srgb,var(--nexus-panel-surface,#202e3e) 45%,transparent); font-size:11px; line-height:1.45;
 }
 
-/* Behavior editor presentation is owned by nexus-floating-panels.css. */
-
 
 /* Standalone cards use the same single-pixel highlight edge as grouped members. */
 html.nexus-design-system .nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-selected:not(.is-group-member) {
