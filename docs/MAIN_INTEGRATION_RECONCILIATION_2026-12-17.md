@@ -199,6 +199,9 @@ Estas comparações foram feitas depois da integração da PR #309. As contagens
 - Imagens: thumbnails só são usadas em fontes permitidas; falhas de carregamento removem a imagem sem quebrar a prévia.
 - Testes adicionados: library-breadcrumb-layout.test.mjs, library-drop-preview.test.mjs e library-navigation-visual-contract.test.mjs.
 - CI pré-merge no HEAD d038ed05e2a6f191a5fd87e5fccdad67ae74f443: sintaxe 125/125; suíte 151/151 arquivos de teste; pacote Foundry construído e validado; publicação ignorada.
-- CI pós-merge disparado no commit 74454967eab1f21a133e8bb602523956053b91d8; resultado ainda pendente no momento desta atualização documental.
+- CI pós-merge no commit 74454967eab1f21a133e8bb602523956053b91d8: Validate NEXUS e Validate and Release concluídos com sucesso; pacote Foundry construído/validado; job de publicação ignorado.
 - Nenhum schema, dado persistido ou contrato público foi alterado. Versão estável permanece 1.0.0.259; sem tag, release ou publicação.
 - Homologação visual/funcional no Foundry VTT 14.360 continua pendente.
+
+
+- Atualização documental final após a confirmação do CI pós-merge: `643f7a7884457910541bf2cfe52b62a02baf8e67` (o HEAD de `main` é posterior a esse commit se houver novas alterações subsequentes).
