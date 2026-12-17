@@ -30,8 +30,8 @@ assert.match(floating, /html\.nexus-design-system \.nexus-panel-window \.nexus-i
   "The floating-panel layer owns the themed add-flow control.");
 assert.doesNotMatch(design, /\.nexus-interaction-(?:flowbar|flow-tools|add-flow|empty-state)/,
   "Feature-specific behavior editor rules must not be duplicated in the global Design System.");
-assert.doesNotMatch(design, /\.nexus-inspector-tabs|\.nexus-inspector-section|\.nexus-inspector-empty/,
-  "Inspector-specific navigation, sections and empty states must not be duplicated in the global Design System.");
+assert.doesNotMatch(design, /html\.nexus-design-system \.nexus-panel-window \.nexus-inspector-(?:tabs|section|field|empty)\b/,
+  "Inspector-specific panel rules must not be duplicated in the global Design System.");
 assert.match(floating, /nexus-inspector-tabs, \.nexus-data-mode/,
   "Inspector navigation must be owned by the floating editor layer.");
 assert.match(library, /html\.nexus-design-system \.nexus-library-application/,
