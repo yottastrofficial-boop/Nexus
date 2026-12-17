@@ -344,3 +344,23 @@ Preservados: as 18 perícias canônicas, ordem dos registros, rolagens, botões 
 O novo contrato `actor-sheet-component-visual-contract.test.mjs` verifica a ordem real da folha no manifesto, os três layouts por largura do componente, a correspondência entre colunas e filhos, os tamanhos tipográficos, os estados de foco e os hooks de interação existentes.
 
 Validação desta rodada: revisão estática do template, modelo, listeners, CSS e manifesto. O teste Node foi criado, mas não executado neste ambiente; inspeção visual e funcional no Foundry continua pendente.
+
+## Vigésima segunda rodada — fidelidade das prévias de componentes da Biblioteca
+
+A revisão cruzou o modelo de recurso, as configurações salvas dos componentes, a renderização do Inspector e a miniatura da grade. Foram encontrados três pontos concretos:
+
+1. A prévia de medidores apresentava sempre o texto literal “32 / 40”, mesmo quando o modelo salvo definia outros valores de demonstração. O preenchimento era calculado com os valores configurados, portanto texto e barra podiam discordar.
+2. A lista de tipos reconhecidos como indicadores era incompleta: variantes PV/PM/PE em barra ou anel e alguns tipos canônicos acabavam em uma prévia genérica, sem representar a função do componente.
+3. A miniatura compacta da grade também mostrava valores numéricos de demonstração como se fossem dados do componente, embora o catálogo nem sempre carregue as configurações completas.
+
+Implementação:
+- Criada uma normalização única e defensiva para valores de prévia: rejeita números inválidos, impede máximo zero/negativo e limita visualmente o preenchimento ao intervalo de 0–100%, sem modificar os dados salvos.
+- O Inspector agora mostra os valores configurados quando existem. Quando a definição não contém valores de demonstração, identifica o conteúdo como “Prévia”, em vez de inventar um par numérico com aparência de dado real.
+- Unificadas as variantes clássicas, medidores, barras e anéis de PV/PM/PE no mesmo caminho de renderização. Anéis agora recebem representação circular; barras mantêm trilha e preenchimento.
+- Ampliada a cobertura visual dos componentes de ficha para atributos/indicadores derivados, identidade, seções, perícias, proficiências e espaços de ação, evitando que todos caiam no mesmo bloco genérico.
+- A nova camada de estilos da prévia usa tokens do tema, hierarquia tipográfica e uma única superfície de demonstração; não transforma cada parte da prévia em um cartão independente.
+- Adicionados contratos de regressão para valores configurados, valores inválidos, saturação do preenchimento, variantes canônicas e estilos/ordem do manifesto.
+
+Preservados: definições e versões de componentes, dados persistidos, dimensões, bindings, renderização efetiva da ficha, controles, listeners, ações de inserção e fluxo de importação. As alterações limitam-se à representação das prévias na Biblioteca e aos seus contratos visuais.
+
+Validação desta rodada: revisão estática dos caminhos de modelo/renderização, dos tipos canônicos, da camada CSS e do manifesto; verificações de consistência dos contratos adicionados. A suíte Node ainda não foi executada e não houve inspeção visual no Foundry. A prévia é uma representação de configuração, não uma simulação interativa nem uma garantia pixel a pixel do resultado final da ficha.
