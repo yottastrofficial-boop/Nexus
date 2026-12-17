@@ -488,16 +488,37 @@ export function getLibraryThemePreviewTokens(rawColors = []) {
   });
 }
 
-export function getLibraryResourceBarCardPreviewModel(resource = {}) {
-  const type = String(resource.type ?? "").toLocaleLowerCase().replace(/[^a-z0-9]/g, "");
+const LIBRARY_RESOURCE_PREVIEW_TYPES = new Set([
+  "resourcemeter", "assetmeter", "resourcebar", "pv", "pm", "pe",
+  "pvbar", "pmbar", "pebar", "pvring", "pmring", "pering", "sheetresource"
+]);
+const normalizePreviewRange = (currentValue, maxValue) => {
+  const rawMax = Number(maxValue);
+  const max = Number.isFinite(rawMax) && rawMax > 0 ? rawMax : 40;
+  const rawCurrent = Number(currentValue);
+  const current = Number.isFinite(rawCurrent) ? rawCurrent : max * 0.6;
+  return Object.freeze({
+    current, max,
+    percent: Math.max(0, Math.min(100, current / max * 100)),
+    configured: Number.isFinite(rawCurrent) && Number.isFinite(rawMax) && rawMax > 0
+  });
+};
+
+export function getLibraryResourceBarCardPreviewModel(resource = {}, resolved = {}) {
+  const type = String(resource.type ?? resolved.type ?? "").toLocaleLowerCase().replace(/[^a-z0-9]/g, "");
   const component = resource.kind === "component" || resource.reference?.collection === "components";
-  if (!component || !["resourcemeter", "assetmeter", "resourcebar", "pvbar", "pmbar", "pebar", "pvring", "pmring", "pering", "sheetresource"].includes(type)) return null;
+  if (!component || !LIBRARY_RESOURCE_PREVIEW_TYPES.has(type)) return null;
+  const settings = resolved.settings && typeof resolved.settings === "object" ? resolved.settings
+    : resolved.template && typeof resolved.template === "object" ? resolved.template
+      : resolved;
+  const range = normalizePreviewRange(
+    settings.previewCurrent ?? settings.current ?? resource.previewCurrent,
+    settings.previewMax ?? settings.max ?? resource.previewMax
+  );
   return Object.freeze({
     type,
-    label: String(resource.name ?? resource.label ?? "Recurso").slice(0, 48),
-    current: 32,
-    max: 40,
-    percent: 80
+    label: String(settings.label ?? resource.name ?? resource.label ?? "Recurso").slice(0, 48),
+    ...range
   });
 }
 
@@ -664,12 +685,18 @@ export function getLibraryResourcePreviewModel(resource = {}, resolved = {}) {
     const previewValue = String(
       settings.previewValue ?? settings.value ?? settings.text ?? data.previewValue ?? data.text ?? ""
     ).slice(0, 80);
+    const range = normalizePreviewRange(
+      settings.previewCurrent ?? settings.current,
+      settings.previewMax ?? settings.max
+    );
     const preview = {
       type, label: previewLabel, value: previewValue,
       hasValue: previewValue.trim().length > 0,
       showLabel: settings.showLabel !== false && data.showLabel !== false && !!previewLabel,
-      current: Number(settings.previewCurrent ?? settings.current ?? 32),
-      max: Number(settings.previewMax ?? settings.max ?? 40),
+      current: range.current,
+      max: range.max,
+      percent: range.percent,
+      hasConfiguredRange: range.configured,
       source: sourcePreview?.mediaType === "image" ? sourcePreview.source : ""
     };
     return {
@@ -1017,16 +1044,21 @@ function renderLibraryResourcePreview(resource, resolved) {
         "nexus-library-custom-card-preview-value" + (preview.hasValue ? "" : " is-placeholder"),
         preview.hasValue ? preview.value : "Conteúdo do card"
       ));
-    } else if (["resource-meter", "asset-meter", "pv", "sheet-resource"].includes(type)) {
+    } else if (LIBRARY_RESOURCE_PREVIEW_TYPES.has(type.replace(/[^a-z0-9]/g, ""))) {
       const heading = makeElement("div", "nexus-library-component-preview-heading");
-      heading.append(makeElement("strong", "", preview.label), makeElement("small", "", "32 / 40"));
+      const rangeLabel = preview.hasConfiguredRange ? String(preview.current) + " / " + String(preview.max) : "Prévia";
+      heading.append(makeElement("strong", "", preview.label), makeElement("small", "", rangeLabel));
       const track = makeElement("span", "nexus-library-component-preview-track");
       const fill = makeElement("i", "");
-      const current = Number.isFinite(preview.current) ? preview.current : 32;
-      const maximum = Number.isFinite(preview.max) && preview.max > 0 ? preview.max : 40;
-      fill.style.width = Math.max(0, Math.min(100, current / maximum * 100)) + "%";
+      fill.style.width = preview.percent + "%";
       track.append(fill);
       surface.append(heading, track);
+      if (["pvring", "pmring", "pering"].includes(type.replace(/[^a-z0-9]/g, ""))) {
+        const ring = makeElement("span", "nexus-library-component-preview-ring");
+        ring.style.setProperty("--nexus-preview-percent", String(preview.percent));
+        ring.setAttribute("aria-hidden", "true");
+        surface.append(ring);
+      }
     } else if (["asset-image", "token"].includes(type)) {
       if (preview.source) {
         const image = document.createElement("img");
