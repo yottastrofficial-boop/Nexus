@@ -183,9 +183,9 @@ export function createLibraryResourceRegistry() {
       cursor: Object.freeze(nextCursor),
       sources: Object.freeze(results.map(result => Object.freeze({
         providerId: result.providerId,
-        count: result.items.length,
+        count: items.filter(item => item.providerId === result.providerId).length,
         total: result.total,
-        hasMore: result.hasMore
+        hasMore: stableSort ? Boolean(nextCursor[result.providerId]) : result.hasMore
       }))),
       errors: Object.freeze([
         ...results.filter(result => result.error).map(result =>
