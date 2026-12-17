@@ -46,7 +46,7 @@ assert.doesNotMatch(flatRule, /border: 1px solid|padding: 12px|background: color
 
 assert.ok(floating.includes(":not(.nexus-inspector-tabs button):not(.nexus-data-mode button)"),
   "As abas do inspetor devem manter o formato de navegação, sem herdar botões sólidos.");
-assert.equal((floating.match(/:not\\(\\.nexus-inspector-tabs button\\):not\\(\\.nexus-data-mode button\\)/g) || []).length, 3,
+assert.equal((floating.match(/:not\(\.nexus-inspector-tabs button\):not\(\.nexus-data-mode button\)/g) || []).length, 3,
   "Regras genéricas de botão base, hover e disabled devem excluir as abas.");
 
 console.log("NEXUS properties panel contract: OK");
