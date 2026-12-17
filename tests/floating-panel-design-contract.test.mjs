@@ -19,8 +19,10 @@ assert.ok(system.styles.length >= manifest.styles.length,
   "A build em preparação pode acrescentar camadas de estilo sem alterar o pacote estável.");
 assert.ok(system.styles.indexOf("styles/nexus-design-system.css") < system.styles.indexOf("styles/nexus-floating-panels.css"),
   "The specialized floating-window shell must load after the Design System.");
-assert.equal(system.styles.at(-1), "styles/nexus-library-final-overrides.css",
-  "The Library cascade must load last without changing the floating-window layer.");
+const libraryStyleIndex = system.styles.indexOf("styles/nexus-library-final-overrides.css");
+const actorSheetStyleIndex = system.styles.indexOf("styles/nexus-actor-sheet-quality.css");
+assert.ok(libraryStyleIndex >= 0 && actorSheetStyleIndex === system.styles.length - 1 && libraryStyleIndex < actorSheetStyleIndex,
+  "The Library cascade must load after shared/floating styles, while actor-sheet quality remains the final specialized layer.");
 
 assert.match(sheet, /panelKeys\.filter\(key => key !== "library"\)/,
   "The Library must be excluded from the shared medium-menu dimensions.");
