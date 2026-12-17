@@ -195,7 +195,7 @@ assert.deepEqual(
 );
 assert.deepEqual(
   getLibraryResourceBarCardPreviewModel({ kind: "component", type: "asset-meter", name: "Barra de recurso" }),
-  { type: "assetmeter", label: "Barra de recurso", current: 24, max: 40, percent: 60, configured: false }
+  { type: "assetmeter", label: "Barra de recurso", current: 32, max: 40, percent: 80, configured: false }
 );
 assert.deepEqual(
   getLibraryResourceBarCardPreviewModel(
@@ -235,9 +235,9 @@ test("component resource previews normalize invalid ranges and never expose NaN 
     { kind: "component", type: "resource-meter", name: "Recurso" },
     { type: "resource-meter", settings: { previewCurrent: "not-a-number", previewMax: 0 } }
   );
-  assert.equal(invalid.preview.current, 24);
+  assert.equal(invalid.preview.current, 32);
   assert.equal(invalid.preview.max, 40);
-  assert.equal(invalid.preview.percent, 60);
+  assert.equal(invalid.preview.percent, 80);
   assert.equal(invalid.preview.hasConfiguredRange, false);
   const overfilled = getLibraryResourcePreviewModel(
     { kind: "component", type: "pm-bar", name: "Energia" },
@@ -247,6 +247,35 @@ test("component resource previews normalize invalid ranges and never expose NaN 
   assert.equal(overfilled.preview.hasConfiguredRange, true);
 });
 
+
+test("sheet component previews mirror the settings consumed by the final actor sheet", () => {
+  const resource = getLibraryResourcePreviewModel(
+    { kind: "component", type: "sheet-resource", name: "Indicador", reference: { collection: "components", id: "sheet-resource" } },
+    { type: "sheet-resource", settings: {
+      sheetContent1: "Fôlego", sheetContent2: "⚡", sheetColor: "#39a86b",
+      sheetTrackColor: "#101820", sheetOrientation: "vertical",
+      previewCurrent: 12, previewMax: 24
+    } }
+  );
+  assert.equal(resource.preview.label, "Fôlego");
+  assert.equal(resource.preview.sheetResourceIcon, "⚡");
+  assert.equal(resource.preview.resourceColor, "#39a86b");
+  assert.equal(resource.preview.resourceTrackColor, "#101820");
+  assert.equal(resource.preview.resourceOrientation, "vertical");
+  assert.equal(resource.preview.percent, 50);
+
+  const meter = getLibraryResourcePreviewModel(
+    { kind: "component", type: "resource-meter", name: "Medidor", reference: { collection: "components", id: "meter-custom" } },
+    { type: "resource-meter", settings: { customLabel: "Carga", resourceLabel: "Energia" } }
+  );
+  assert.equal(meter.preview.label, "Carga", "customLabel takes precedence just as in the actor component context");
+
+  const defaultMeter = getLibraryResourcePreviewModel(
+    { kind: "component", type: "resource-meter", name: "Medidor", reference: { collection: "components", id: "meter-default" } },
+    { type: "resource-meter", settings: { resourceLabel: "Energia" } }
+  );
+  assert.equal(defaultMeter.preview.label, "Energia");
+});
 
 test("font resources expose a typographic specimen model using the resolved family", () => {
   const model = getLibraryResourcePreviewModel(
