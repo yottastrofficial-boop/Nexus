@@ -57,7 +57,7 @@ Há 20 PRs abertas. A soma bruta dos commits listados nelas é 615, mas esse nú
 | #144 | 49 | 24 | Integração tipada de Actor/Item e Cartões Universais. Sobrepõe-se às #142 e #143; o modelo universal e o bridge de sidebar já existem no principal, mas suas versões diferem. Reconciliar capacidades, não arquivos inteiros. |
 | #143 | 9 | 5 | Drop de cenas na sidebar do Foundry. É empilhada sobre #142; revisar junto com a cadeia de transferência, nunca isoladamente. |
 | #142 | 23 | 11 | Cartões universais, referências e mídia. O modelo e parte do fluxo já existem em `main`; comparar contratos e recursos ainda ausentes antes de portar. |
-| #141 | 28 | 14 | Cards persistentes por módulo e tipos registrados. A branch usa schema 3 da Biblioteca, enquanto `main` já usa schema 4. Não copiar o store nem rebaixar schema; adaptar a coleção como migração aditiva sobre schema 4. |
+| #141 | 28 | 14 | Cards persistentes por módulo e tipos registrados. A branch usa schema 3 da Biblioteca, enquanto `main` já usa schema 4. Não copiar o store nem rebaixar schema; evoluir schema 4 para schema 5 com migração aditiva; nunca substituir o store atual pelo schema 3. |
 | #140 | 19 | 12 | API de módulos e drag-and-drop de grupos. Sobrepõe-se às #137, #139 e #141. Unificar com o desenho final da API, sem integrar esta PR separadamente. |
 | #139 | 37 | 14 | Registry de módulos, cards tipados e importação/exportação. Sobrepõe-se ao pacote portátil da #137 e ao registro/persistência das #140/#141. Usar como fonte de requisitos e portar uma arquitetura única. |
 | #137 | 46 | 20 | Fundação de cards portáteis, coleção pessoal, bridge de módulos, backup e importação/exportação. `library-card-package.js` e `library-module-bridge.js` ainda não existem em `main`; são capacidades pendentes reais, mas precisam ser adaptadas ao store schema 4 e às APIs atuais. |
@@ -123,8 +123,8 @@ A integração será feita em uma branch baseada no `main`, criada para esse fim
 ### Etapa 3 — Biblioteca: cards e extensibilidade por módulos
 
 - Consolidar requisitos de #137, #139, #140 e #141 em um único contrato.
-- Evoluir schema 4 de forma aditiva; nunca importar o schema 3 como substituição.
-- Implementar pacote portátil inerte com limites explícitos, prévia, validação e confirmação.
+- Evoluir o store de schema 4 para schema 5 com `moduleCards` aditivo; preservar leitura/migração de schema 1–4.
+- Implementar pacote portátil inerte e evoluir o envelope de backup `NEXUS-LIBRARY/4` para `/5`, mantendo o parser retrocompatível com versões 1–4; incluir prévia, validação e confirmação.
 - Integrar cards ao catálogo, busca, favoritos, recentes, pastas e backup/restore.
 - Definir API de registro e transferência com identidade estável, validação de tipos e ausência de execução de payload.
 - Testar migração de stores anteriores, backup round-trip, conflito de IDs, falha de importação e providers concorrentes.
@@ -154,10 +154,10 @@ A integração será feita em uma branch baseada no `main`, criada para esse fim
 ## 6. Ordem de execução recomendada
 
 1. Fechar a homologação do candidato visual já preparado.
-2. Implementar a fachada/lifecycle de propriedades da #209 sobre os serviços atuais.
-3. Integrar cards de módulos e pacote portátil sobre schema 4, consolidando #137/#139/#140/#141.
-4. Portar correções de Canvas e transferências que sobreviverem à comparação com o código atual.
-5. Revisar o delta residual de chat e busca/preferências.
+2. Fazer a reconciliação final dos contratos de ficha/Canvas da #209/#211/#190/#185; portar somente falhas reproduzidas que ainda não estejam cobertas.
+3. Implementar a persistência de cards de módulos e o pacote portátil como uma única arquitetura, evoluindo store schema 4 → 5 e backup `NEXUS-LIBRARY/4` → `/5`.
+4. Portar as diferenças residuais de transferências Foundry e Biblioteca (#155/#142/#143/#144) que não existam no bridge atual.
+5. Revisar o delta residual de chat (#156) e de busca/preferências (#124).
 6. Fazer uma validação integrada, gerar o pacote e preparar a atualização.
 
 A ordem prioriza primeiro o que já está pronto para integração, depois os contratos fundamentais de dados e propriedades, e por fim extensões e recursos que dependem dessas bases.
@@ -178,4 +178,5 @@ A ordem prioriza primeiro o que já está pronto para integração, depois os co
 - Branch de integração criada a partir de `main`: `integration/mainline-consolidation-2026-12-17`.
 - Nenhuma PR foi mesclada, fechada ou alterada nesta auditoria.
 - Nenhum código de produção foi copiado de PR antiga para `main`.
-- Próxima implementação recomendada nesta branch: concluir a reconciliação do candidato visual e, em seguida, decidir se o pacote portátil e a persistência de cards de módulos (#137/#139/#141) entram no escopo da atualização. A #209 não justifica criar uma nova fachada ou lifecycle: esses contratos já existem no principal.
+- Workflows `Validate NEXUS` e `Validate and Release` agora incluem branches `integration/**`; pushes nessa branch devem executar testes e build de pacote, mantendo o canal em validação e sem publicar release.
+- Próxima implementação recomendada nesta branch: iniciar a arquitetura de cards de módulos sobre store schema 5 e backup `NEXUS-LIBRARY/5`, depois de fechar a homologação do candidato visual. A #209 não justifica criar uma nova fachada ou lifecycle: esses contratos já existem no principal.
