@@ -14,7 +14,7 @@ Para cada painel: (1) mapear as camadas de CSS que o definem; (2) consolidar num
 | Propriedades | 170 regras, 263 `!important` | **Reconstruído (aguarda validação)** | Seções planas com separadores; removidas as camadas antigas que voltavam a transformar cada seção em cartão. Contrato: `tests/editor-properties-panel-contract.test.mjs` |
 | Comportamento | 570 regras relacionadas; 544 removidas (1.104 `!important`) | **Reconstruído (aguarda validação)** | Renderizador atual preservado; camadas CSS antigas removidas e substituídas por uma fundação única. Contrato: `tests/editor-behavior-panel-contract.test.mjs` |
 | Aparência Global | 27 regras antigas removidas (128 `!important`) | **Reconstruído (aguarda validação)** | Formulário em coluna única; paletas e tipografia preservadas. Contrato: `tests/editor-global-appearance-panel-contract.test.mjs` |
-| Biblioteca | camada final de overrides (1.0.0.259) | Não alterada | Avaliar com capturas; não remover a camada sem alternativa demonstrada |
+| Biblioteca | 40 regras na camada final, 201 `!important` | **Preservada (aguarda validação visual)** | Folha final é carregada por último; contratos protegem geometria, footer e menus. Sem remoção especulativa. |
 
 Fundação aplicada a todas as famílias: tokens tipográficos (mín. 11px) e de raio.
 
@@ -56,3 +56,9 @@ O painel `style` foi consolidado como um formulário único e vertical. Os cinco
 Foram preservados os hooks `data-layout-setting`, `data-global-typography` e as ações de restauração de cores e fontes. Nenhum valor de tema, layout ou tipografia teve seu formato persistido alterado.
 
 **Validação pendente:** execução do contrato automatizado e inspeção visual no Foundry VTT 14.360, incluindo abrir os seletores de cor, ajustar valores e verificar foco/rolagem.
+
+
+## Biblioteca — preservada nesta etapa
+A Biblioteca não foi reconstruída nesta rodada. Ela possui uma folha de cascata dedicada (`nexus-library-final-overrides.css`) com 40 regras e 201 declarações `!important`, carregada por último em `system.json`. O contrato `tests/library-final-cascade-layout.test.mjs` protege a geometria do shell, as colunas de navegação/Inspector, a posição do rodapé de operações e os menus flutuantes; `tests/library-cascade-and-menu-contract.test.mjs` também protege o uso da cascata final e os fluxos de menu.
+
+A decisão é manter essa camada intacta até existir captura de referência e validação visual no Foundry VTT 14.360. Uma limpeza estática sem reproduzir a interface poderia quebrar o layout que a folha final foi criada para estabilizar.
