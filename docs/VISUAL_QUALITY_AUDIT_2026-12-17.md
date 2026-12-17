@@ -165,3 +165,11 @@ Resultado da verificação estática com a fórmula sRGB usada pelos tokens:
 - Nenhuma das 12 paletas ficou abaixo de 4,5:1 nesses três estados.
 
 O teste existente `tests/theme-button-contrast.test.mjs` foi ampliado para cobrir os estados de hover e ativo, além dos fundos de botão e botão de recurso já verificados. Isso não substitui inspeção visual: a percepção do destaque, a cor de ícones e os estados de foco ainda precisam ser conferidos no Foundry.
+
+## Nona rodada — foco de teclado nos campos
+
+Os botões já tinham um indicador de foco visível, mas campos de texto, seletores e áreas de texto dependiam de um contorno mais discreto aplicado ao foco geral. Foi acrescentada uma regra específica para `:focus-visible` nesses controles, com anel de 2px, afastamento de 2px e cor semântica do tema (com fallback para o acento da interface).
+
+A alteração é exclusivamente visual: não muda foco programático, ordem de tabulação, eventos, valores ou dimensões dos controles. O teste `design-system-visual-quality.test.mjs` agora protege a presença e as propriedades do anel de foco.
+
+Validação estática do código e do contrato: concluída por inspeção da alteração. A execução de `node tests/run-all.mjs` e a verificação de navegação por teclado no Foundry continuam pendentes.
