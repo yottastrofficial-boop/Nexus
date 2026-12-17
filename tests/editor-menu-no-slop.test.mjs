@@ -16,6 +16,14 @@ test("editor windows use one elevated surface instead of nested panel chrome", (
   assert.doesNotMatch(rule, /backdrop-filter|linear-gradient|radial-gradient|text-shadow/);
 });
 
+test("layer search empty feedback is plain status text rather than a dashed callout", () => {
+  const rule = css.match(/\/\* Search feedback in the layer tree[\s\S]*?\.nexus-layer-empty\s*\{[^}]*\}/)?.[0] ?? "";
+  assert.ok(rule, "The layer tree empty state must have a deliberate visual contract.");
+  assert.match(rule, /border: 0/);
+  assert.match(rule, /background: transparent/);
+  assert.match(rule, /text-align: left/);
+});
+
 test("the NEXUS visual direction is product-specific and covers all seven editor menus", () => {
   for (const section of ["Configurações do editor", "Aparência global", "Propriedades", "Organização/Camadas", "Estrutura de dados", "Comportamento", "Biblioteca de elementos"]) {
     assert.ok(direction.includes(section), `Missing menu direction: ${section}`);
