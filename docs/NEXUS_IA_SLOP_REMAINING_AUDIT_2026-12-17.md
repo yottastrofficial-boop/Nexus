@@ -58,7 +58,7 @@ A configuração atual distingue os dois workflows:
 - `.github/workflows/validate.yml`: executa em PR e em push para `main`, `refactor/**` e `ui/**`;
 - `.github/workflows/release.yml`: executa em PR e em push para `main`, `fix/**` e `feature/**`.
 
-No HEAD `5ebb5a866b6964d01560cd48604ee570a4f5ad2f`, o workflow **Validate NEXUS #6778** concluiu com sucesso. O job executou `node tests/run-all.mjs` com Node.js 22. A pasta `tests/` contém 148 arquivos `.mjs`, descobertos automaticamente pelo runner. Portanto, a suíte automatizada do HEAD foi executada e aprovada.
+No candidato visual, o workflow **Validate NEXUS #50009530759** concluiu com sucesso no HEAD `1953c476f03d52fa3634f76540e7d3b24a1ff60b`. O job executou `node tests/run-all.mjs` com Node.js 22: **147/147 módulos de teste passaram**. A pasta `tests/` contém 148 arquivos `.mjs`, incluindo o runner.
 
 O workflow `Validate and Release` foi habilitado para `ui/**`. No HEAD `1953c476f03d52fa3634f76540e7d3b24a1ff60b`, o workflow #50009530790 concluiu com sucesso: validação, `zip`, `unzip -t` e upload do artefato `nexus-1.0.0.259` (692.888 bytes). O job de publicação foi ignorado porque o canal permaneceu `validate`; nenhuma release foi publicada. A CI verde ainda não substitui a inspeção visual e funcional no Foundry VTT 14.360.
 
@@ -217,7 +217,7 @@ Validar o pacote ZIP e executar workflows. Não atualizar versão, manifesto est
 - O contrato de ordem do CSS foi atualizado e já valida a precedência correta entre Design System, painéis flutuantes, Biblioteca e ficha.
 - Build ZIP do candidato executado e aprovado no HEAD `1953c476`; artefato `nexus-1.0.0.259` gerado, sem publicação.
 - A homologação visual e funcional no Foundry VTT 14.360 continua pendente.
-- A branch está 368 commits à frente e 0 atrás de `main`; o diff líquido é de 57 arquivos, com 5.480 adições e 4.046 remoções.
+- A branch está 372 commits à frente e 0 atrás de `main`; o diff líquido atual é de 58 arquivos, com 5.498 adições e 4.046 remoções. Os commits posteriores ao HEAD validado são atualizações de documentação.
 - `system.json` e `manifest.json` permanecem na versão estável 1.0.0.259; não houve bump de versão nem publicação.
 - Nenhuma alteração foi feita em `main`.
 
