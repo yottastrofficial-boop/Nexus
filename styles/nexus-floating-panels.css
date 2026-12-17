@@ -1958,8 +1958,6 @@ html.nexus-design-system .nexus-panel-window .nexus-interaction-search-status[hi
 
 /* Global appearance editor: one-column palette and typography form. */
 html.nexus-design-system .nexus-panel-window:has([data-tool-panel="style"]) {
-  width: min(520px, calc(100vw - 24px));
-  height: min(680px, calc(100vh - 24px));
   max-width: calc(100vw - 24px);
   max-height: calc(100vh - 24px);
 }
