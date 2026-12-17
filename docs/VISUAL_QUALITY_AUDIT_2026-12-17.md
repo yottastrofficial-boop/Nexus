@@ -229,3 +229,12 @@ O painel agora explicita três grupos — **Cores da ficha**, **Áreas da interf
 A mudança preserva os dez elementos `nexus-color-picker`, todos os atributos `data-layout-setting` e `data-global-typography`, os listeners e as chaves persistidas. O contrato `editor-global-appearance-panel-contract.test.mjs` foi ampliado para proteger a estrutura semântica e a hierarquia.
 
 Validação realizada nesta rodada: comparação estática dos trechos alterados e revisão dos contratos. A execução do Node e a inspeção visual no Foundry ainda não foram realizadas nesta sessão.
+
+
+## Décima quarta rodada — tipografia do fluxo de Comportamento
+
+O editor de comportamentos já separa gatilhos, regras e ações por função; a revisão confirmou que cartões de ações são justificáveis porque cada ação é uma etapa independente e reordenável. O ruído estava nos títulos de grupo: caixa alta e tracking artificial eram aplicados mesmo a rótulos curtos (“Iniciar”, “Regras adicionais”, “Executar”). A numeração das ações também usava zero à esquerda sem carregar significado adicional.
+
+Os títulos agora usam capitalização natural, peso e contraste de subtítulo, alinhados aos tokens tipográficos do NEXUS. As ações são numeradas de forma simples (“Etapa 1”, “Etapa 2”), mantendo a leitura sequencial sem ornamentação. Nenhuma estrutura de fluxo, atributo de dados, handler, ordem, configuração ou persistência foi alterada.
+
+O contrato `editor-behavior-panel-contract.test.mjs` protege a hierarquia tipográfica e a numeração natural. Validação estática por inspeção dos trechos e preservação dos hooks; execução Node e inspeção no Foundry continuam pendentes.
