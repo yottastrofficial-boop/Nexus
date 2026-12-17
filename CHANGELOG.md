@@ -1,3 +1,12 @@
+## 1.0.0.260 — preparação para homologação no Foundry VTT 14.360
+
+- Consolida as correções de Biblioteca, menus e layout preparadas na linha 1.0.0.259.
+- Integra a PR #311: migração de perícias combina registros legados e canônicos, prioriza os campos canônicos e recupera campos ainda existentes apenas no registro legado.
+- Adiciona teste de regressão para valor canônico, descrição, proficiência, valor escalar, fórmula e remoção das chaves antigas.
+- A CI da integração na main passou e o workflow construiu o pacote `nexus-1.0.0.259`; esta preparação usa a versão 1.0.0.260 para não reutilizar a referência versionada v1.0.0.259.
+- O manifesto público permanece em 1.0.0.258 até a homologação no Foundry, publicação oficial e confirmação do asset `nexus.zip`.
+- **Pendente:** homologação visual e funcional no Foundry VTT 14, build 360, em mundo descartável. Nenhuma release 1.0.0.260 foi publicada.
+
 ## 1.0.0.259 — correções finais da Biblioteca e menus
 
 - Integra as correções da PR #307 para a cascata final do layout da Biblioteca, estrutura do rodapé de operações, menus e posicionamento/interação.

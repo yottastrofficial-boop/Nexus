@@ -1,8 +1,8 @@
 ## Auditoria de integração — 17/12/2026
 
-A matriz atualizada das PRs abertas, suas dependências, sobreposições com a main e gates de execução está em [Auditoria de integração e plano de atualização](./INTEGRATION_AUDIT_2026-12-17.md). A fila foi reavaliada contra a main 77875cea; PRs antigas não devem ser integradas em bloco. A PR #311 é a única correção de código isolada priorizada para revisão imediata. O manifesto de instalação deve permanecer na última release estável publicada (1.0.0.258) enquanto system.json descreve a candidata em desenvolvimento.
+A matriz de PRs, decisões de integração e gates está em [Auditoria de integração e plano de atualização](./INTEGRATION_AUDIT_2026-12-17.md). As PRs #312 e #311 foram integradas por squash na main; as PRs históricas restantes não devem ser integradas em bloco. O manifesto público permanece na última release estável publicada (1.0.0.258), enquanto `system.json` prepara a build 1.0.0.260 para homologação no Foundry VTT 14.360.
 
-## Versão em preparação 1.0.0.259 — correções finais da Biblioteca
+## Versão em preparação 1.0.0.260 — Biblioteca, menus e migração de perícias
 
 - Diagnóstico confirmado: o override de layout adicionado à 1.0.0.258 usava seletores menos específicos que os seletores legados html.nexus-design-system, então não prevalecia na cascata real.
 - Corrige os seletores finais com a mesma especificidade do Design System e mantém a distribuição em três áreas: navegação inicial 200px, área de recursos flexível e Inspector inicial 200px.
@@ -10,7 +10,13 @@ A matriz atualizada das PRs abertas, suas dependências, sobreposições com a m
 - Reorganiza a commandbar, os menus de criação e ações e o menu contextual compartilhado; corrige posicionamento de menus/submenus nos limites da viewport.
 - Corrige a clonagem das opções finais mescladas de ApplicationV2 antes da normalização interna de position.
 - Inclui testes para cascata CSS, proporções, menus e reprodução de opções congeladas.
-- **Estado:** alterações no código em validação automatizada; não publicadas como release. A homologação visual e funcional no Foundry VTT 14.360 ainda precisa ser executada.
+- **Estado:** PRs #312 e #311 integradas. A validação automatizada da main passou e o workflow construiu o artefato 1.0.0.259; a versão 1.0.0.260 prepara o próximo pacote sem reutilizar a referência v1.0.0.259. Não publicada como release. A homologação visual e funcional no Foundry VTT 14.360 ainda precisa ser executada.
+
+## 1.0.0.259 — pacote de integração anterior, substituído pela preparação 1.0.0.260
+
+- A linha anterior foi construída como artefato de CI após as integrações, sem publicação de release.
+- A referência versionada v1.0.0.259 não deve ser reutilizada para conteúdo adicional.
+- A validação funcional no Foundry VTT 14.360 continua pendente.
 
 ## 1.0.0.258 — restauração das colunas da Biblioteca e correção dos painéis
 
