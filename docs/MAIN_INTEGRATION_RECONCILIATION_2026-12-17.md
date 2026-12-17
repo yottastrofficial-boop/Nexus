@@ -30,7 +30,7 @@ O conteúdo dessa branch não deve ser refeito por cherry-picks individuais. É 
 - Node.js 22 e comando `node tests/run-all.mjs`.
 - 148 arquivos `.mjs` na pasta de testes; o runner executou 147/147 módulos de teste.
 - A suíte automatizada terminou com sucesso.
-- O workflow de build/release não foi acionado para a branch `ui/**`; portanto, ainda não há confirmação de ZIP para esse HEAD.
+- O workflow `Validate and Release` foi habilitado também para `ui/**`. No HEAD visual `1953c476`, a validação e o build ZIP passaram; artefato `nexus-1.0.0.259` de 692.888 bytes foi gerado e o job de publicação foi ignorado (canal `validate`).
 - A inspeção visual/funcional dentro do Foundry VTT 14.360 não foi executada.
 - A versão estável continua 1.0.0.259. Nenhum bump ou publicação foi feito.
 
