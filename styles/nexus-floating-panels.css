@@ -941,7 +941,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(button, input
   align-items: start !important;
   gap: 9px !important;
   min-width: 0 !important;
-}html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-empty, .nexus-alias-empty)
+}html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-empty)
 {
   box-sizing: border-box !important;
   padding: 12px !important;
