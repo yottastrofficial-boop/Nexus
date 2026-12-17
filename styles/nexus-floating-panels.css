@@ -1831,14 +1831,14 @@ html.nexus-design-system .nexus-panel-window .nexus-tool-panel[data-tool-panel="
   margin-top: 14px;
 }
 html.nexus-design-system .nexus-panel-window .nexus-tool-panel[data-tool-panel="style"] > h4 {
-  margin: 12px 0 6px;
+  margin: 14px 0 6px;
   padding: 0;
-  color: var(--nexus-panel-muted, #a5b6c9);
-  font-size: var(--nexus-type-meta, 11px);
-  font-weight: 700;
-  line-height: 1.35;
-  letter-spacing: .05em;
-  text-transform: uppercase;
+  color: var(--nexus-panel-text, #edf2f8);
+  font-size: var(--nexus-type-body, 12px);
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: 0;
+  text-transform: none;
 }
 html.nexus-design-system .nexus-panel-window .nexus-tool-panel[data-tool-panel="style"] > label {
   display: grid;
