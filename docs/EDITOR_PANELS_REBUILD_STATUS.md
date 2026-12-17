@@ -12,7 +12,7 @@ Para cada painel: (1) mapear as camadas de CSS que o definem; (2) consolidar num
 | Configurações | 41 regras, 25 `!important` | **Reconstruído (aguarda validação visual)** | Navegação lateral e drawer removidos; lista direta de preferências. CSS legado específico removido; contrato dedicado adicionado. |
 | Estrutura de Dados | 74 regras, 99 `!important` | **Reconstruído (aguarda validação)** | Criação recolhível; modos próprios/nativos preservados; edição, fórmulas, aliases e operações mantidos. Contrato: `tests/editor-data-panel-contract.test.mjs` |
 | Propriedades | 170 regras, 263 `!important` | **Reconstruído (aguarda validação)** | Seções planas com separadores; removidas as camadas antigas que voltavam a transformar cada seção em cartão. Contrato: `tests/editor-properties-panel-contract.test.mjs` |
-| Comportamento | 570 regras relacionadas, 1137 `!important` | **Reconstruído (aguarda validação)** | Renderizador atual preservado; camadas CSS antigas removidas e substituídas por uma fundação única. Contrato: `tests/editor-behavior-panel-contract.test.mjs` |
+| Comportamento | 570 regras relacionadas; 544 removidas (1.104 `!important`) | **Reconstruído (aguarda validação)** | Renderizador atual preservado; camadas CSS antigas removidas e substituídas por uma fundação única. Contrato: `tests/editor-behavior-panel-contract.test.mjs` |
 | Aparência Global | muitas (herda `html.nexus-design-system`) | Pendente | |
 | Biblioteca | camada final de overrides (1.0.0.259) | Não alterada | Avaliar com capturas; não remover a camada sem alternativa demonstrada |
 
