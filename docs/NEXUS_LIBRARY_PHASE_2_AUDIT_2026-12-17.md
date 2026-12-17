@@ -293,4 +293,4 @@ Ajuste:
 
 Foi incluído teste unitário cobrindo repetição na fronteira entre páginas, preservação da primeira ocorrência e manutenção da ordem.
 
-A validação de CI desta alteração está pendente; não considerar a correção aprovada até a execução correspondente concluir.
+Validação: **Validate NEXUS #6734** aprovou a implementação da deduplicação e **Validate NEXUS #6735** aprovou o teste unitário e a suíte de regressão completa.
