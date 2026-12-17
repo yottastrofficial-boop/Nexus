@@ -294,3 +294,21 @@ Ajuste:
 Foi incluído teste unitário cobrindo repetição na fronteira entre páginas, preservação da primeira ocorrência e manutenção da ordem.
 
 Validação: **Validate NEXUS #6734** aprovou a implementação da deduplicação e **Validate NEXUS #6735** aprovou o teste unitário e a suíte de regressão completa.
+
+
+## 18. Escopo explícito da ordenação durante a paginação
+
+A revisão do registro e dos providers confirmou que a consulta agrega páginas independentes por provider. O Explorer ordena o conjunto já carregado, mas não pode garantir uma ordenação global do catálogo enquanto houver providers com páginas ainda não consultadas. Mover a ordenação local para o registro, sem alterar o contrato de paginação dos providers, apenas deslocaria a inconsistência.
+
+Correção aplicada nesta etapa:
+- Enquanto houver páginas pendentes, o contador informa quantos recursos foram carregados e quantos foram encontrados.
+- O mesmo estado declara explicitamente que a ordenação se aplica aos itens carregados, evitando sugerir que a ordem global já foi estabelecida.
+- Quando a paginação termina, o contador volta ao formato de total exibido/encontrado.
+- O aviso de fontes indisponíveis permanece presente e foi coberto no teste do formatador.
+
+Limite técnico identificado:
+- O contrato atual dos providers não oferece uma ordenação global coordenada nem um merge paginado entre origens. Uma garantia real de ordenação global exige um contrato de ordenação por provider e uma estratégia de merge que preserve itens excedentes e cursores opacos. Isso não deve ser improvisado no cliente nem resolvido carregando o catálogo inteiro sem limite.
+- Filtros de categoria, tipo, origem e busca são enviados ao registro e encaminhados aos providers; o registro reaplica filtros relevantes como validação defensiva. A revisão não encontrou base suficiente para alterar essa semântica nesta rodada.
+- As opções de categoria/tipo sugeridas por datalist são construídas a partir dos recursos carregados, embora os filtros em si sejam enviados ao provider. Isso limita sugestões, não o resultado filtrado; fica registrado para uma futura melhoria de descoberta de valores.
+
+Validação pendente: executar a suíte e a CI sobre o HEAD resultante. A inspeção visual no Foundry continua necessária para confirmar legibilidade do contador em larguras reduzidas.
