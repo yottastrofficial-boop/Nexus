@@ -4,8 +4,9 @@
 
 - Repositório: yottastrofficial-boop/Nexus.
 - Base auditada inicialmente: main em 77875cea4af38602c132df15a44a98f0912c7316.
-- Main após integrações: 9674e247af961098cc19611a1ac825ddb1c05c74.
-- system.json na integração: 1.0.0.259; preparação seguinte: 1.0.0.260.
+- Main após PRs #312 e #311: 9674e247af961098cc19611a1ac825ddb1c05c74.
+- Main após PR #313: 0a3ec0ae45df5ac4d62f2102c04dc3ce232c2d0c.
+- `system.json` na main: 1.0.0.260; `manifest.json`: 1.0.0.258.
 - Manifesto de instalação estável: 1.0.0.258, apontando para v1.0.0.258/nexus.zip.
 - Foundry alvo: V14 build 360.
 - Nenhuma validação manual dentro do Foundry foi executada nesta auditoria.
@@ -49,7 +50,7 @@ A main e o manifesto cumprem papéis diferentes durante a preparação: system.j
 
 ### Etapa A — segurança de distribuição
 
-- [x] Confirmar que a candidata de código é 1.0.0.259 em system.json.
+- [x] Confirmar a build de desenvolvimento 1.0.0.260 em `system.json` após a PR #313.
 - [x] Confirmar que a release estável publicada continua sendo 1.0.0.258.
 - [x] Restaurar manifest.json para a descrição exata da distribuição 1.0.0.258, incluindo versão, URL de download e lista de CSS correspondente.
 - [x] Revisar e integrar a PR #312 por squash; CI aprovada.
@@ -82,7 +83,8 @@ A main e o manifesto cumprem papéis diferentes durante a preparação: system.j
 
 ### Etapa E — preparação de release
 
-- [x] Identificar a referência versionada v1.0.0.259 e reservar 1.0.0.260 para a próxima build, evitando reutilizar o número anterior.
+- [x] Identificar a referência versionada v1.0.0.259 e reservar 1.0.0.260 para a build seguinte, evitando reutilizar o número anterior.
+- [x] Integrar a PR #313 após correção da consistência documental; CI e build 1.0.0.260 aprovadas.
 - [ ] Congelar escopo da 1.0.0.260 após CI e homologação no Foundry.
 - [ ] Executar node tests/run-all.mjs, validação de pacote, sintaxe/imports, documentação e build ZIP no commit final.
 - [ ] Homologar no Foundry VTT 14.360 em mundo descartável e registrar resultados.
@@ -100,4 +102,4 @@ A main e o manifesto cumprem papéis diferentes durante a preparação: system.j
 
 ## Estado desta auditoria
 
-As PRs #312 e #311 foram integradas à main. A CI da integração passou e o workflow construiu o artefato `nexus-1.0.0.259`; o job de publicação foi ignorado e nenhuma release foi criada. O manifesto continua corretamente em 1.0.0.258. A próxima build em preparação será 1.0.0.260 para evitar reutilizar a referência versionada v1.0.0.259. O gate de produto permanece a homologação real da ficha, Biblioteca e migração de Actors no Foundry VTT 14.360.
+As PRs #312, #311 e #313 foram integradas à main. A CI da PR #313 e a CI pós-merge passaram; o workflow construiu o artefato `nexus-1.0.0.260` (SHA-256 `39470d0d20617e60759f9a4eeba57eef446df11d1a85c01dea60a894c85b469c`). O job de publicação foi ignorado e nenhuma release foi criada. `system.json` está em 1.0.0.260 e `manifest.json` permanece corretamente em 1.0.0.258. O gate de produto permanece a homologação real da ficha, Biblioteca, Canvas e migração de Actors no Foundry VTT 14.360. A matriz executável está em [FOUNDRY_VALIDATION_1.0.0.260.md](./FOUNDRY_VALIDATION_1.0.0.260.md).
