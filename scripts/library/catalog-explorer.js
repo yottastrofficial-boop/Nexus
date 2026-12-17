@@ -139,12 +139,12 @@ export function retainVisibleLibrarySelection(selectedKeys, visibleKeys) {
 
 /** Merges catalog pages by stable resource identity, preserving the first occurrence. */
 /** Describes the actual scope of the current catalog ordering while pagination is incomplete. */
-export function formatLibraryCatalogCount({ loadedCount = 0, total = 0, hasMore = false, hasErrors = false } = {}) {
+export function formatLibraryCatalogCount({ loadedCount = 0, total = 0, hasMore = false, hasErrors = false, sortComplete = false } = {}) {
   const loaded = Math.max(0, Math.floor(Number(loadedCount) || 0));
   const found = Math.max(loaded, Math.floor(Number(total) || 0));
   const sourceWarning = hasErrors ? " · fontes indisponíveis" : "";
   return hasMore
-    ? `${loaded} carregados de ${found} encontrados · ordenação aplicada aos itens carregados${sourceWarning}`
+    ? `${loaded} carregados de ${found} encontrados · ${sortComplete ? "ordenação global preservada" : "ordenação aplicada aos itens carregados"}${sourceWarning}`
     : `${loaded} exibidos · ${found} encontrados${sourceWarning}`;
 }
 
@@ -1956,7 +1956,8 @@ export function createLibraryCatalogExplorer({
           compendiumIds: currentCompendiumIds,
           origin: currentOrigin,
           references,
-          libraryFolderId: currentFolder
+          libraryFolderId: currentFolder,
+          sortMode: currentSortMode
         });
         page = cloneLibraryPageForFiltering(page);
         const shortcutKeys = new Set(preferences.shortcuts.filter(shortcut => shortcut.folderId === currentFolder).map(shortcut => shortcut.resourceKey));
@@ -1984,7 +1985,8 @@ export function createLibraryCatalogExplorer({
           kind: currentKind,
           type: currentType,
           compendiumIds: currentCompendiumIds,
-          origin: currentOrigin
+          origin: currentOrigin,
+          sortMode: currentSortMode
         },
           isCurrent: () => version === renderRequestVersion
         });
@@ -2003,7 +2005,8 @@ export function createLibraryCatalogExplorer({
           limit: PAGE_SIZE,
           cursor,
           compendiumIds: currentCompendiumIds,
-          origin: currentOrigin
+          origin: currentOrigin,
+          sortMode: currentSortMode
         });
       } catch (error) {
         page = { items: [], total: 0, hasMore: false, cursor: {}, errors: [{ message: String(error?.message ?? error) }] };
@@ -2127,7 +2130,7 @@ export function createLibraryCatalogExplorer({
     const count = container.closest("[data-library-section-panel]")?.querySelector("[data-library-collection-count]");
     if (heading) heading.textContent = "Biblioteca";
     if (count) {
-      count.textContent = formatLibraryCatalogCount({ loadedCount: currentResources.length, total: page.total, hasMore, hasErrors: Boolean(page.errors?.length) });
+      count.textContent = formatLibraryCatalogCount({ loadedCount: currentResources.length, total: page.total, hasMore, hasErrors: Boolean(page.errors?.length), sortComplete: page.sortComplete === true });
       if (page.errors?.length) {
         count.title = page.errors.map(error => String(error?.message ?? error)).join("\n");
       } else count.removeAttribute("title");
