@@ -267,3 +267,14 @@ Ajustei apenas a tipografia desses títulos no escopo do inspetor: títulos de s
 A alteração não muda o DOM, as três abas, os campos condicionais, as ações de restauração, os valores, a seleção, os eventos nem a persistência. O contrato `editor-properties-panel-contract.test.mjs` agora protege essa hierarquia e impede o retorno de microtítulos em caixa alta.
 
 Validação estática da folha e do contrato: realizada. Execução da suíte Node e inspeção visual/funcional no Foundry ainda pendentes.
+
+
+## Décima oitava rodada — tipografia dos menus da Biblioteca
+
+A revisão da Biblioteca encontrou microtipografia em dois pontos de navegação/ação: o título “Backup e restauração” estava em 10px, caixa alta e tracking artificial; os comandos dos menus “Novo” e “Mais ações” estavam em 11px. O caminho de destino no resumo de operações também estava em 10px.
+
+O título do grupo agora usa 12px, peso 650 e capitalização natural; os comandos dos dois menus sobem para 12px; o caminho do resumo de operação passa para 11px, com altura de linha mais confortável. Os menus continuam sendo superfícies flutuantes próprias, pois precisam se sobrepor ao Explorer; não foram removidos fundos, bordas, posicionamento, limites de altura ou sombras necessárias à sobreposição.
+
+A alteração é restrita à apresentação tipográfica. Não altera comandos, listeners, atalhos, seleção, filtros, operações, navegação, redimensionadores ou persistência. O contrato `library-final-cascade-layout.test.mjs` protege os novos tamanhos e a ausência de caixa alta/tracking artificial.
+
+Validação estática da cascata final e do contrato: realizada. Execução Node e inspeção no Foundry continuam pendentes.
