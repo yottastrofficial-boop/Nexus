@@ -96,3 +96,19 @@ O contrato do chat agora protege tanto o compositor quanto a hierarquia do hist�
 A inspeção estática confirma que os seletores e propriedades esperados estão presentes. A suíte Node do repositório ainda precisa ser executada em ambiente com o checkout completo. A inspeção visual e funcional no Foundry VTT 14.360 permanece pendente.
 
 Não houve alteração em `system.json`, versão, manifesto, release ou branch `main`.
+
+
+## Sexta rodada — Biblioteca: cascata, menus e redimensionamento
+
+A leitura detalhada de `nexus-universal-library.css` confirmou que a contagem de redefinições não representa apenas repetição cosmética: o arquivo contém sucessivas gerações de layout. Há regras antigas em Grid/Flex, uma etapa intermediária com redimensionadores e uma definição final identificada como layout autoritativo do Explorer 1.0.0.259. A definição final é a que estabelece a geometria atual de navegação, área de recursos e Inspector.
+
+Não removi blocos históricos nesta rodada. Antes de excluir regras, ainda é necessário cruzar cada seletor com a estrutura DOM produzida pela Biblioteca e com os comportamentos dos redimensionadores; a simples presença de um override posterior não prova que todas as propriedades anteriores sejam descartáveis.
+
+Mudança implementada:
+- O menu de criação da Biblioteca agora apresenta um contorno de foco visível dedicado a `:focus-visible`, em vez de depender somente da mudança de fundo/borda.
+- O estado `[hidden]` do menu continua explicitamente respeitado.
+- Foi criado `tests/library-layout-visual-contract.test.mjs`, cobrindo as três colunas funcionais (navegação, navegador, Inspector), os dois trilhos de redimensionamento, o foco de teclado e a adaptação do Inspector para janelas estreitas.
+
+## Limites e próximo passo da Biblioteca
+
+A consolidação estrutural da cascata ainda não está concluída. O próximo passo seguro é comparar a estrutura DOM e os handlers de redimensionamento com o contrato visual, então retirar somente declarações antigas comprovadamente sem efeito. Em seguida, a auditoria segue para os menus do Editor. Os novos testes são contratos estáticos; ainda precisam ser executados no checkout completo e complementados por validação no Foundry.
