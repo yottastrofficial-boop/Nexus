@@ -1,4 +1,5 @@
 import { matchesLibrarySearchQuery } from "./library-search-query.js";
+import { compareLibraryResources, normalizeLibrarySortMode } from "./library-resource-order.js";
 
 export function buildFoundryDocumentSearchRecord(record) {
   const origin = record?.isCompendium ? "compendium" : "world";
@@ -149,7 +150,8 @@ export function createFoundryDocumentBridge({
     limit = 50,
     compendiumIds = [],
     tags = [],
-    origin = "all"
+    origin = "all",
+    sortMode = "name-asc"
   } = {}) => {
     const search = String(query ?? "").slice(0, 240);
     const requestedTypes = type === "all" ? Object.keys(DOCUMENT_TYPES) : [String(type)];
@@ -158,12 +160,12 @@ export function createFoundryDocumentBridge({
     const requestedTags = Array.isArray(tags) ? tags.map(value => String(value).toLocaleLowerCase()).slice(0, 32) : [];
     const start = Math.max(0, Math.floor(Number(offset) || 0));
     const pageSize = safeLimit(limit);
-    const items = [];
+    const matches = [];
     let total = 0;
     const errors = [];
     const append = record => {
       if (!matches(record, search, requestedTags, origin)) return;
-      if (total >= start && items.length < pageSize) items.push(record);
+      matches.push(record);
       total++;
     };
 
@@ -216,6 +218,8 @@ export function createFoundryDocumentBridge({
       }
     }
 
+    const ordered = matches.sort((left, right) => compareLibraryResources(left, right, normalizeLibrarySortMode(sortMode)));
+    const items = ordered.slice(start, start + pageSize);
     return Object.freeze({
       items: Object.freeze(items), total, offset: start, limit: pageSize,
       hasMore: start + items.length < total, errors: Object.freeze(errors)
