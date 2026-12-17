@@ -43,4 +43,14 @@ assert.match(legacy, /\.nexus-data-media-preview/,
 assert.match(legacy, /\.nexus-property-presentation-rule/,
   "O editor de apresentação de propriedades deve permanecer preservado.");
 
+
+const headingRule = floating.match(/\.nexus-interaction-group-heading h6\s*\{[^}]*\}/)?.[0] ?? "";
+assert.ok(headingRule, "Os títulos das etapas do fluxo precisam de estilo explícito.");
+assert.match(headingRule, /text-transform: none/);
+assert.match(headingRule, /letter-spacing: 0/);
+assert.match(headingRule, /font-size: var\(--nexus-type-body, 12px\)/);
+assert.doesNotMatch(headingRule, /uppercase|\.04em/);
+assert.match(renderer, /"Etapa "\+String\(index\+1\)/, "A sequência deve usar numeração natural e legível.");
+assert.doesNotMatch(renderer, /Etapa "\+String\(index\+1\)\.padStart\(2,["']0["']\)/, "Evitar zero à esquerda decorativo.");
+
 console.log("NEXUS behavior panel contract: OK");
