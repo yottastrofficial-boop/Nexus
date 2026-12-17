@@ -700,6 +700,13 @@ export function renderInteractionEditor(container,component,components=[],librar
      : "Desativado"+(integrityDetails.length?": "+integrityDetails.join("; "):"");
    summaryState.title=integrityLabel;
    summaryState.setAttribute("aria-label",integrityLabel);
+   if(shortcutConflicts.length){
+     const conflictSummary=el("span","nexus-interaction-shortcut-summary");
+     conflictSummary.setAttribute("role","status");
+     const conflictNames=shortcutConflicts.flatMap(entry=>(entry.conflicts??[]).map(conflict=>[conflict.componentLabel,conflict.flowName].filter(Boolean).join(" — ")));
+     conflictSummary.textContent="Atalho em conflito com "+(conflictNames.join(", ")||"outro comportamento ativo");
+     summaryMain.append(conflictSummary);
+   }
    summary.append(summaryMain,summaryState);
    panel.append(summary);
    if(flowIssues.length){
@@ -710,13 +717,6 @@ export function renderInteractionEditor(container,component,components=[],librar
      for(const message of flowIssues)issueList.append(el("li","",message));
      issueBox.append(issueList);
      panel.append(issueBox);
-   }
-   if(shortcutConflicts.length){
-     const conflictSummary=el("div","nexus-interaction-shortcut-summary");
-     conflictSummary.setAttribute("role","status");
-     const conflictNames=shortcutConflicts.flatMap(entry=>(entry.conflicts??[]).map(conflict=>[conflict.componentLabel,conflict.flowName].filter(Boolean).join(" — ")));
-     conflictSummary.textContent="Conflito de atalho com "+(conflictNames.join(", ")||"outro comportamento ativo")+". Revise os atalhos antes de ativar ambos.";
-     panel.append(conflictSummary);
    }
 
    const flowContent=el("div","nexus-interaction-flow-content");
