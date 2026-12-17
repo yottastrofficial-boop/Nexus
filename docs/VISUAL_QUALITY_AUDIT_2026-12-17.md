@@ -218,3 +218,14 @@ O contrato `tests/editor-menu-no-slop.test.mjs` agora verifica que:
 Verificações estáticas após a alteração: todas aprovadas, incluindo balanceamento de blocos CSS. A execução real dos testes Node e a inspeção do Foundry continuam pendentes nesta sessão.
 
 A mesma revisão encontrou outro resíduo de aparência de cartão no contexto de Propriedades. A mensagem de orientação agora é texto integrado ao painel; quando um componente ou grupo está selecionado, um filete lateral discreto comunica o estado contextual sem criar uma caixa preenchida. O contrato visual cobre esse comportamento também.
+
+
+## Décima terceira rodada — hierarquia de Aparência global
+
+A revisão do painel encontrou uma hierarquia incompleta: o primeiro grupo de cinco cores não tinha título, “Tipografia” ocupava o mesmo nível do título principal e dois divisores horizontais repetiam a separação já comunicada pela estrutura.
+
+O painel agora explicita três grupos — **Cores da ficha**, **Áreas da interface** e **Tipografia**. Os dois conjuntos de seletores de cor recebem nomes acessíveis de grupo. “Tipografia” passa ao nível de subtítulo, e a separação é feita por espaçamento e hierarquia tipográfica, sem linhas redundantes. Os subtítulos deixam de usar caixa alta e tracking artificial, aproximando a apresentação de uma ferramenta de trabalho e melhorando a leitura.
+
+A mudança preserva os dez elementos `nexus-color-picker`, todos os atributos `data-layout-setting` e `data-global-typography`, os listeners e as chaves persistidas. O contrato `editor-global-appearance-panel-contract.test.mjs` foi ampliado para proteger a estrutura semântica e a hierarquia.
+
+Validação realizada nesta rodada: comparação estática dos trechos alterados e revisão dos contratos. A execução do Node e a inspeção visual no Foundry ainda não foram realizadas nesta sessão.
