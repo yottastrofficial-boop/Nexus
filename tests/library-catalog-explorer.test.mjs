@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getLibraryPreviewScale, getLibraryPreviewRenderer } from "../scripts/library/preview-renderer.js";
-import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, resolveLibrarySmartViewPage, sortLibraryRecentResources, retainVisibleLibrarySelection, mergeLibraryResourcePages, formatLibraryCatalogCount, createLibraryEventScope, getLibraryTabIndexForKey, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel, getLibraryFolderPath, createLibraryResourceDragPayload, cloneLibraryPageForFiltering } from "../scripts/library/catalog-explorer.js";
+import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, getLibraryTypeFilterOption, resolveLibrarySmartViewPage, sortLibraryRecentResources, retainVisibleLibrarySelection, mergeLibraryResourcePages, formatLibraryCatalogCount, createLibraryEventScope, getLibraryTabIndexForKey, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel, getLibraryFolderPath, createLibraryResourceDragPayload, cloneLibraryPageForFiltering } from "../scripts/library/catalog-explorer.js";
 
 assert.equal(
   getLibraryCatalogResourceKey({
@@ -51,6 +51,15 @@ assert.deepEqual(
 assert.equal(getLibraryCatalogPreferenceReference("invalid"), null);
 
 console.log("Library catalog Explorer identity tests passed.");
+test("type filter suggestions display the same canonical value that the query submits", () => {
+  assert.deepEqual(getLibraryTypeFilterOption({ type: "items", documentType: "weapon" }), {
+    value: "items", label: "items"
+  });
+  assert.deepEqual(getLibraryTypeFilterOption({ type: "font" }), { value: "font", label: "font" });
+  assert.equal(getLibraryTypeFilterOption({ type: "" }), null);
+});
+
+
 
 test("folder filtering copies immutable provider pages into a writable view", () => {
   const frozenPage = Object.freeze({
