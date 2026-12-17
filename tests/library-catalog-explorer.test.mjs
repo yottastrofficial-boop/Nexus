@@ -195,8 +195,18 @@ assert.deepEqual(
 );
 assert.deepEqual(
   getLibraryResourceBarCardPreviewModel({ kind: "component", type: "asset-meter", name: "Barra de recurso" }),
-  { type: "assetmeter", label: "Barra de recurso", current: 32, max: 40, percent: 80 }
+  { type: "assetmeter", label: "Barra de recurso", current: 24, max: 40, percent: 60, configured: false }
 );
+assert.deepEqual(
+  getLibraryResourceBarCardPreviewModel(
+    { kind: "component", type: "pv-ring", name: "Pontos de Vida" },
+    { type: "pv-ring", settings: { label: "PV", previewCurrent: 15, previewMax: 20 } }
+  ),
+  { type: "pvring", label: "PV", current: 15, max: 20, percent: 75, configured: true }
+);
+for (const type of ["pv", "pm", "pe", "pv-bar", "pm-bar", "pe-bar", "pv-ring", "pm-ring", "pe-ring", "resource-meter", "asset-meter", "resource-bar", "sheet-resource"]) {
+  assert.ok(getLibraryResourceBarCardPreviewModel({ kind: "component", type }), type + " must have a resource preview");
+}
 assert.equal(getLibraryResourceBarCardPreviewModel({ kind: "component", type: "asset-text" }), null);
 
 });
@@ -210,12 +220,31 @@ test("component inspector preview model carries safe appearance data", () => {
   assert.equal(preview.preview.label, "PV");
   assert.equal(preview.preview.current, 18);
   assert.equal(preview.preview.max, 30);
+  assert.equal(preview.preview.percent, 60);
+  assert.equal(preview.preview.hasConfiguredRange, true);
   assert.equal(preview.summary, "asset-meter · 220 × 58 px");
   const unsafe = getLibraryResourcePreviewModel(
     { kind: "component", type: "asset-image", name: "Imagem", reference: { collection: "components", id: "image" } },
     { type: "asset-image", settings: { src: "javascript:alert(1)" } }
   );
   assert.equal(unsafe.preview.source, "");
+});
+
+test("component resource previews normalize invalid ranges and never expose NaN percentages", () => {
+  const invalid = getLibraryResourcePreviewModel(
+    { kind: "component", type: "resource-meter", name: "Recurso" },
+    { type: "resource-meter", settings: { previewCurrent: "not-a-number", previewMax: 0 } }
+  );
+  assert.equal(invalid.preview.current, 24);
+  assert.equal(invalid.preview.max, 40);
+  assert.equal(invalid.preview.percent, 60);
+  assert.equal(invalid.preview.hasConfiguredRange, false);
+  const overfilled = getLibraryResourcePreviewModel(
+    { kind: "component", type: "pm-bar", name: "Energia" },
+    { type: "pm-bar", settings: { previewCurrent: 50, previewMax: 40 } }
+  );
+  assert.equal(overfilled.preview.percent, 100);
+  assert.equal(overfilled.preview.hasConfiguredRange, true);
 });
 
 
