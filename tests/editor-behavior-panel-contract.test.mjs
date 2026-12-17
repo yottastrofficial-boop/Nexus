@@ -32,6 +32,10 @@ for (const selector of [
   ".nexus-interaction-condition-row", ".nexus-interaction-action-sequence",
   ".nexus-interaction-action-config", ".nexus-interaction-execution"
 ]) assert.ok(floating.includes(selector), `A fundação consolidada deve definir ${selector}.`);
+assert.match(floating, /\.nexus-menu-panel:not\(\.nexus-behavior-editor\):not\(\[data-tool-panel="style"\]\)[\s\S]*?padding: 12px 14px 16px !important;/,
+  "O padding padrão não deve ser aplicado ao editor de Comportamento.");
+assert.match(floating, /\.nexus-menu-panel:not\(\.nexus-settings-panel\):not\(\.nexus-behavior-editor\):not\(\[data-tool-panel="style"\]\)[\s\S]*?gap: 12px !important;/,
+  "O gap padrão não deve ser aplicado ao editor de Comportamento.");
 assert.doesNotMatch(floating.slice(floating.indexOf("/* Behavior editor:")), /!important/,
   "A reconstrução não deve depender de novos !important.");
 assert.match(legacy, /\.nexus-data-media-preview/,
