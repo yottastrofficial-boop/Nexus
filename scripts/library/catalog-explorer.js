@@ -137,6 +137,19 @@ export function retainVisibleLibrarySelection(selectedKeys, visibleKeys) {
   return new Set(Array.from(selectedKeys ?? [], String).filter(key => visible.has(key)));
 }
 
+/** Merges catalog pages by stable resource identity, preserving the first occurrence. */
+export function mergeLibraryResourcePages(previousResources, nextResources) {
+  const merged = [];
+  const seen = new Set();
+  for (const resource of [...(Array.isArray(previousResources) ? previousResources : []), ...(Array.isArray(nextResources) ? nextResources : [])]) {
+    const key = resourceKey(resource);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    merged.push(resource);
+  }
+  return merged;
+}
+
 export function getLibraryTabIndexForKey(key, currentIndex, count) {
   if (!Number.isInteger(currentIndex) || !Number.isInteger(count) || count <= 0) return -1;
   if (key === "ArrowRight") return (currentIndex + 1) % count;
@@ -1996,7 +2009,9 @@ export function createLibraryCatalogExplorer({
       selection.retainVisible(page.items.map(resourceKey));
       notifySelectionChanged();
     }
-    currentResources = append ? [...currentResources, ...page.items] : [...page.items];
+    currentResources = append
+      ? mergeLibraryResourcePages(currentResources, page.items)
+      : mergeLibraryResourcePages([], page.items);
     const categoryOptions = container.closest(".nexus-library-panel")?.querySelector("#nexus-library-category-options");
     const typeOptions = container.closest(".nexus-library-panel")?.querySelector("#nexus-library-type-options");
     const categoryLabels = {
