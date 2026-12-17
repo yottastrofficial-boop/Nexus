@@ -141,3 +141,9 @@ A suíte Node completa ainda não foi executada nesta sessão. A mudança precis
 ## Próximas áreas da auditoria
 
 A sétima rodada iniciou a consolidação dos menus compartilhados do Editor, sem alterar os layouts específicos dos sete painéis. A próxima fase deve auditar os temas do Foundry e o restante das superfícies do Editor no runtime real; depois, fichas de atores, registros e janelas. A Biblioteca permanece em observação: o layout efetivo está protegido pela folha final, e qualquer consolidação adicional depende de validação dos handlers e da estrutura DOM.
+
+## Oitava rodada — auditoria de contraste dos temas
+
+A verificação programática das paletas encontrou uma exceção: o tema cromático Amarelo apresentava contraste de aproximadamente 4,10:1 entre texto normal e fundo dos botões, abaixo do mínimo WCAG AA de 4,5:1. O tom dos botões e dos controles de recurso foi ajustado de `#88722f` para `#796427`, preservando a família dourada e elevando o contraste para aproximadamente 5,02:1.
+
+Foi adicionado `tests/theme-button-contrast.test.mjs`. O contrato percorre todos os temas definidos em `THEME_TOKENS` e exige contraste mínimo de 4,5:1 entre o texto e os fundos de botões/controles de recurso. A checagem de contraste foi calculada estaticamente sobre os valores das paletas; a execução do novo teste e a inspeção visual no Foundry ainda precisam ocorrer no checkout/runtime completo.
