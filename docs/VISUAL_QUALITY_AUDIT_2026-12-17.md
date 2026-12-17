@@ -81,6 +81,16 @@ Foram elevados os tamanhos tipográficos de alguns controles compactos que estav
 - Prévia de medidor de recurso e seu rótulo: 8px → 9px.
 
 Os elementos mantêm suas dimensões funcionais; a mudança é restrita à legibilidade do texto. O contrato visual também cobre esses limites.
+
+## Quinta rodada — histórico do chat
+
+O histórico do chat também tinha uma composição de cartões aninhados: cada mensagem recebia moldura, fundo e sombra; cabeçalho e conteúdo recebiam superfícies próprias. A regra foi simplificada para um fluxo de leitura contínuo:
+- Mensagens separadas por espaçamento e divisor discreto.
+- Cabeçalho sem faixa de fundo independente.
+- Conteúdo sem segundo cartão dentro da mensagem.
+- Mantidos cores semânticas, links, mídia, rolagens e cartões de recurso que tenham função própria.
+
+O contrato do chat agora protege tanto o compositor quanto a hierarquia do histórico.
 ## Limitações da validação atual
 
 A inspeção estática confirma que os seletores e propriedades esperados estão presentes. A suíte Node do repositório ainda precisa ser executada em ambiente com o checkout completo. A inspeção visual e funcional no Foundry VTT 14.360 permanece pendente.
