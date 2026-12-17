@@ -1,3 +1,7 @@
+## Auditoria de integração — 17/12/2026
+
+A matriz atualizada das PRs abertas, suas dependências, sobreposições com a main e gates de execução está em [Auditoria de integração e plano de atualização](./INTEGRATION_AUDIT_2026-12-17.md). A fila foi reavaliada contra a main 77875cea; PRs antigas não devem ser integradas em bloco. A PR #311 é a única correção de código isolada priorizada para revisão imediata. O manifesto de instalação deve permanecer na última release estável publicada (1.0.0.258) enquanto system.json descreve a candidata em desenvolvimento.
+
 ## Versão em preparação 1.0.0.259 — correções finais da Biblioteca
 
 - Diagnóstico confirmado: o override de layout adicionado à 1.0.0.258 usava seletores menos específicos que os seletores legados html.nexus-design-system, então não prevalecia na cascata real.
