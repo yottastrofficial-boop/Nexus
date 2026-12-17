@@ -22,6 +22,8 @@ const narrow = finalCss.slice(finalCss.lastIndexOf("@media (max-width: 760px)"))
 assert.match(narrow, /\.nexus-library-section-tabs\s*\{[\s\S]*?display: flex !important[\s\S]*?overflow-x: auto !important/,
   "Smart views and personal folders must remain accessible in narrow windows.");
 assert.match(narrow, /\.nexus-library-section-panel\s*\{[\s\S]*?grid-row: 2 !important/);
+assert.match(narrow, /\.nexus-library-custom-folders\s*\{[\s\S]*?display: block !important[\s\S]*?max-height: 64px !important/,
+  "The nested folder tree must not be flattened into a horizontal flex row.");
 assert.match(narrow, /\.nexus-library-workspace\s*\{[\s\S]*?grid-template-rows: minmax\(160px, 1fr\) 6px minmax\(120px, \.65fr\)/);
 assert.match(finalCss, /@media \(max-width: 900px\)[\s\S]*?\.nexus-library-commandbar\s*\{[\s\S]*?flex-wrap: wrap !important/);
 
