@@ -2,16 +2,14 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
-const css = read("../styles/nexus-universal-library.css");
 const finalLibraryCss = read("../styles/nexus-library-final-overrides.css");
 const template = read("../templates/library/library.hbs");
 const app = read("../scripts/library/library-application.js");
 const contextMenu = read("../scripts/core/context-menu.js");
 
 const marker = "NEXUS 1.0.0.259 — authoritative Explorer layout and menu surfaces.";
-const start = css.lastIndexOf(marker);
-assert.ok(start >= 0, "The authoritative 1.0.0.259 layout block must exist.");
-const final = css.slice(start);
+assert.ok(finalLibraryCss.includes(marker), "The authoritative 1.0.0.259 layout block must belong to the final Library layer.");
+const final = finalLibraryCss;
 
 const cascadeSafeSelectors = [
   "html.nexus-design-system .nexus-library-application .nexus-library-panel",
