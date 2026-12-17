@@ -510,7 +510,7 @@ html.nexus-design-system .nexus-panel-window .nexus-layer-search-status[hidden] 
 }
 
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
-  .nexus-inspector-empty, .nexus-behavior-empty
+  .nexus-inspector-empty
 ) {
   padding: 10px;
   border: 1px solid var(--nexus-panel-border, #40546b);
