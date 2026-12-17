@@ -103,7 +103,7 @@ export function createFoundryLibraryProvider({ documentBridge } = {}) {
     id: "foundry-documents",
     label: "Documentos Foundry",
     kinds: Object.freeze(["document"]),
-    supportsStableSort: true,
+    supportsStableSort: documentBridge.supportsStableSort === true,
     list,
     resolve: reference => documentBridge.resolve(reference),
     getActions: reference => [
