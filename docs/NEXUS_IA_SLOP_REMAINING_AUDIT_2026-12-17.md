@@ -58,9 +58,9 @@ A configuração atual distingue os dois workflows:
 - `.github/workflows/validate.yml`: executa em PR e em push para `main`, `refactor/**` e `ui/**`;
 - `.github/workflows/release.yml`: executa em PR e em push para `main`, `fix/**` e `feature/**`.
 
-No candidato visual, o workflow **Validate NEXUS #50009530759** concluiu com sucesso no HEAD `1953c476f03d52fa3634f76540e7d3b24a1ff60b`. O job executou `node tests/run-all.mjs` com Node.js 22: **147/147 módulos de teste passaram**. A pasta `tests/` contém 148 arquivos `.mjs`, incluindo o runner.
+No candidato visual, o workflow **Validate NEXUS #50009732774** concluiu com sucesso no HEAD `0c7d51653b88daa1d2cbe205150b81c592d72158`. O job executou `node tests/run-all.mjs` com Node.js 22: **147/147 módulos de teste passaram**. A pasta `tests/` contém 148 arquivos `.mjs`, incluindo o runner.
 
-O workflow `Validate and Release` foi habilitado para `ui/**`. No HEAD `1953c476f03d52fa3634f76540e7d3b24a1ff60b`, o workflow #50009530790 concluiu com sucesso: validação, `zip`, `unzip -t` e upload do artefato `nexus-1.0.0.259` (692.888 bytes). O job de publicação foi ignorado porque o canal permaneceu `validate`; nenhuma release foi publicada. A CI verde ainda não substitui a inspeção visual e funcional no Foundry VTT 14.360.
+O workflow `Validate and Release` foi habilitado para `ui/**`. No HEAD `1953c476f03d52fa3634f76540e7d3b24a1ff60b`, o workflow #50009530790 concluiu com sucesso: validação, `zip`, `unzip -t` e upload do artefato `nexus-1.0.0.259` (692.873 bytes). O job de publicação foi ignorado porque o canal permaneceu `validate`; nenhuma release foi publicada. A CI verde ainda não substitui a inspeção visual e funcional no Foundry VTT 14.360.
 
 Critério restante: executar o build do pacote em uma branch/PR que acione o workflow correto e realizar a homologação manual no Foundry, sem publicar release durante a auditoria.
 
