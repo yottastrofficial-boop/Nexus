@@ -6,7 +6,7 @@ import {
   readLibraryDragPreview,
   setActiveLibraryDragPreview,
   clearActiveLibraryDragPreview
-} from "../scripts/sheets/library-drop-preview.js";
+} from "../scripts/core/library-drop-preview.js";
 
 const componentTypes = {
   panel: { w: 260, h: 140 },
