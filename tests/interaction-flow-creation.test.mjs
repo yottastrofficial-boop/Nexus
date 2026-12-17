@@ -99,7 +99,7 @@ test("o editor oferece busca não destrutiva por nome, gatilho e ação", async 
   assert.match(renderer, /flow\?\.name[\s\S]*?flow\?\.triggers[\s\S]*?flow\?\.actions/);
 });
 
-test("a busca do editor de comportamentos possui estilo no CSS-base", async () => {
+test("a busca do editor de comportamentos possui estilo na camada de painéis flutuantes", async () => {
   const { readFileSync } = await import("node:fs");
   const styles = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
   assert.match(styles, /\.nexus-interaction-search-wrap/);
