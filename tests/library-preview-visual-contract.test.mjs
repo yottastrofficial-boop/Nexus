@@ -4,7 +4,10 @@ import { readFileSync } from "node:fs";
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const css = read("../styles/nexus-library-final-overrides.css");
 const system = JSON.parse(read("../system.json"));
-assert.equal(system.styles.at(-1), "styles/nexus-library-final-overrides.css");
+const libraryStyleIndex = system.styles.indexOf("styles/nexus-library-final-overrides.css");
+const actorSheetStyleIndex = system.styles.indexOf("styles/nexus-actor-sheet-quality.css");
+assert.ok(libraryStyleIndex >= 0 && actorSheetStyleIndex === system.styles.length - 1 && libraryStyleIndex < actorSheetStyleIndex,
+  "Library preview overrides must load in the Library layer before the final actor-sheet quality layer.");
 
 const round = css.slice(css.lastIndexOf("/* Round 23 — previews are content"));
 assert.ok(round.length > 0, "A camada final de prévias deve existir.");
