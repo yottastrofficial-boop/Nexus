@@ -19,10 +19,10 @@ assert.match(finalCss, /\.nexus-library-new-menu:not\(\[hidden\]\)[\s\S]*?z-inde
 assert.match(finalCss, /\.nexus-library-actions-popover\s*\{[\s\S]*?position: absolute/);
 assert.match(finalCss, /\.nexus-universal-context-menu\s*\{[\s\S]*?max-height: calc\(100vh - 16px\)[\s\S]*?overflow: auto/);
 
-const firstNarrow = finalCss.indexOf("@media (max-width: 760px)");
-const narrowStart = finalCss.indexOf("@media (max-width: 760px)", firstNarrow + 1);
-const narrowEnd = finalCss.indexOf("@media (max-width: 760px)", narrowStart + 1);
-const narrow = finalCss.slice(narrowStart, narrowEnd > narrowStart ? narrowEnd : finalCss.length);
+const narrowMarker = finalCss.indexOf("/* Narrow Library windows");
+const narrowStart = finalCss.indexOf("@media (max-width: 760px)", narrowMarker);
+const narrowEnd = finalCss.indexOf("\n}", narrowStart) + 2;
+const narrow = finalCss.slice(narrowStart, narrowEnd);
 assert.match(narrow, /\.nexus-library-section-tabs\s*\{[\s\S]*?display: flex !important[\s\S]*?overflow-x: auto !important/,
   "Smart views and personal folders must remain accessible in narrow windows.");
 assert.match(narrow, /\.nexus-library-section-panel\s*\{[\s\S]*?grid-row: 2 !important/);
