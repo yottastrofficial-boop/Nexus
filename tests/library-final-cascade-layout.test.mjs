@@ -51,3 +51,8 @@ const narrow = visualHierarchy.slice(visualHierarchy.indexOf("@media (max-width:
 assert.match(narrow, /\.nexus-library-section-tabs\s*\{[\s\S]*?display: flex !important[\s\S]*?overflow-x: auto !important/);
 assert.match(narrow, /\.nexus-library-section-panel\s*\{[\s\S]*?grid-row: 2 !important/);
 assert.match(narrow, /\.nexus-library-details\s*\{[\s\S]*?grid-row: 3 !important/);
+
+assert.match(visualHierarchy, /\.nexus-library-section-heading strong\s*\{[\s\S]*?font-size: 13px !important/);
+assert.match(narrow, /\.nexus-library-custom-folders\s*\{[\s\S]*?display: block !important[\s\S]*?max-height: 64px !important/,
+  "The nested folder tree must remain a vertical tree with its own bounded scroll area on narrow windows.");
+assert.match(narrow, /\[data-library-app-collections\]\s*\{[\s\S]*?flex-direction: row !important/);
