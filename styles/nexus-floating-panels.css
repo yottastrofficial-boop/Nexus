@@ -215,10 +215,6 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
   min-width: 0;
 }
 
-html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-global-color-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
   .nexus-inspector-section-heading, .nexus-group-inspector-heading,
   .nexus-alias-card-actions, .nexus-layer-controls, .nexus-layer-order-controls
