@@ -54,3 +54,25 @@ assert.match(renderer, /"Etapa "\+String\(index\+1\)/, "A sequência deve usar n
 assert.doesNotMatch(renderer, /Etapa "\+String\(index\+1\)\.padStart\(2,["']0["']\)/, "Evitar zero à esquerda decorativo.");
 
 console.log("NEXUS behavior panel contract: OK");
+
+
+const designSystem = readFileSync(new URL("../styles/nexus-design-system.css", import.meta.url), "utf8");
+assert.doesNotMatch(
+  designSystem,
+  /Behavior \/ flow builder:|\.nexus-behavior-editor \.nexus-interaction-/,
+  "O editor de Comportamento deve ter uma única camada visual proprietária."
+);
+assert.doesNotMatch(designSystem, /\.nexus-inspector-empty,\s*\.nexus-behavior-empty/,
+  "O estado inicial de Comportamento não deve herdar o empty state genérico tracejado.");
+for (const [selector, expected] of [
+  [".nexus-interaction-flow {", /border: 0;[\s\S]*?border-bottom:[^;]+;[\s\S]*?background: transparent;/],
+  [".nexus-interaction-flow-state {", /border: 0;[\s\S]*?border-radius: 0;[\s\S]*?background: transparent;/],
+  [".nexus-interaction-condition-row {", /border: 0;[\s\S]*?border-bottom:[^;]+;[\s\S]*?background: transparent;/],
+  [".nexus-interaction-action {", /border: 0;[\s\S]*?border-left: 2px solid[\s\S]*?background: transparent;/],
+  [".nexus-interaction-action-sequence {", /gap: 0;/],
+  [".nexus-interaction-empty-state {", /border: 0;[\s\S]*?background: transparent;/]
+]) {
+  const at = floating.indexOf(selector);
+  const rule = at >= 0 ? floating.slice(at, floating.indexOf("}", at) + 1) : "";
+  assert.match(rule, expected, "A hierarquia visual do editor precisa permanecer plana em " + selector);
+}
