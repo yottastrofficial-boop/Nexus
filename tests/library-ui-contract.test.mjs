@@ -471,6 +471,10 @@ console.log("NEXUS Library vertical navigation overflow contract: OK");
 
 
 assert.match(explorerTreeRenderer, /const scrollTop = container\.scrollTop/);
+assert.match(explorerTreeRenderer, /const focusedRow = focused\?\.closest\?\.\("\[data-library-folder-item\]"\)/,
+  "A previously focused descendant must resolve to its owning treeitem before the DOM is rebuilt.");
+assert.match(explorerTreeRenderer, /target\.tabIndex = 0;\s*target\.focus\(\{ preventScroll: true \}\)/,
+  "Tree focus restoration must focus the treeitem and preserve the roving tab stop.");
 assert.match(explorerTreeRenderer, /target\.focus\(\{ preventScroll: true \}\)/);
 assert.match(explorerTreeRenderer, /container\.scrollTop = scrollTop/,
   "Refreshing the folder tree must preserve its scroll position and restore focus to the same folder control.");
