@@ -1205,7 +1205,6 @@ export function createLibraryCatalogExplorer({
   let currentFolder = "";
   let selectedFolderId = "";
   let currentCollectionId = "";
-  let currentTag = "all";
   let currentOrigin = "all";
   let currentKind = "all";
   let currentType = "all";
@@ -1873,13 +1872,12 @@ export function createLibraryCatalogExplorer({
     }
   };
 
-  const render = async ({ query = currentQuery, smartView = currentSmartView, folder = currentFolder, collectionId = currentCollectionId, tag = currentTag, origin = currentOrigin, kind = currentKind, type = currentType, compendiumIds = currentCompendiumIds, viewMode = currentViewMode, cardSize = currentCardSize, sortMode = currentSortMode, folderFilter = null, append = false } = {}) => {
+  const render = async ({ query = currentQuery, smartView = currentSmartView, folder = currentFolder, collectionId = currentCollectionId, origin = currentOrigin, kind = currentKind, type = currentType, compendiumIds = currentCompendiumIds, viewMode = currentViewMode, cardSize = currentCardSize, sortMode = currentSortMode, folderFilter = null, append = false } = {}) => {
     if (disposed) return;
     currentQuery = text(query).trim();
     currentSmartView = smartView;
     currentFolder = folder;
     currentCollectionId = collectionId;
-    currentTag = tag;
     currentOrigin = origin;
     currentKind = kind || "all";
     currentType = type || "all";
@@ -1933,7 +1931,6 @@ export function createLibraryCatalogExplorer({
           limit: PAGE_SIZE,
           cursor,
           compendiumIds: currentCompendiumIds,
-          tags: currentTag === "all" ? [] : [currentTag],
           origin: currentOrigin,
           references,
           libraryFolderId: currentFolder
@@ -1964,7 +1961,6 @@ export function createLibraryCatalogExplorer({
           kind: currentKind,
           type: currentType,
           compendiumIds: currentCompendiumIds,
-          tags: currentTag === "all" ? [] : [currentTag],
           origin: currentOrigin
         },
           isCurrent: () => version === renderRequestVersion
@@ -1984,7 +1980,6 @@ export function createLibraryCatalogExplorer({
           limit: PAGE_SIZE,
           cursor,
           compendiumIds: currentCompendiumIds,
-          tags: currentTag === "all" ? [] : [currentTag],
           origin: currentOrigin
         });
       } catch (error) {
@@ -2002,16 +1997,6 @@ export function createLibraryCatalogExplorer({
       notifySelectionChanged();
     }
     currentResources = append ? [...currentResources, ...page.items] : [...page.items];
-    const tagOptions = container.closest(".nexus-library-panel")?.querySelector("#nexus-library-tag-options");
-    if (tagOptions) {
-      const tags = [...new Set(currentResources.flatMap(resource => Array.isArray(resource.tags) ? resource.tags : []))]
-        .sort((left, right) => String(left).localeCompare(String(right), "pt-BR", { sensitivity: "base" }));
-      tagOptions.replaceChildren(...tags.map(tag => {
-        const option = document.createElement("option");
-        option.value = tag;
-        return option;
-      }));
-    }
     const categoryOptions = container.closest(".nexus-library-panel")?.querySelector("#nexus-library-category-options");
     const typeOptions = container.closest(".nexus-library-panel")?.querySelector("#nexus-library-type-options");
     const categoryLabels = {
