@@ -1318,6 +1318,7 @@ export function createLibraryApplicationClass({
         updateCommandbar();
         return result;
       };
+      this._libraryNavigationController?.dispose?.();
       navigation = createLibraryNavigationController({
         root,
         breadcrumbs,
@@ -1334,6 +1335,7 @@ export function createLibraryApplicationClass({
         render,
         renderOperation: () => this._renderLibraryOperation()
       });
+      this._libraryNavigationController = navigation;
       refreshBreadcrumbsAfterRename = () => navigation.renderBreadcrumbs();
       navigation.bindHistoryControls();
       root.querySelector("[data-library-refresh]")?.addEventListener("click", () => render());
@@ -2867,6 +2869,8 @@ export function createLibraryApplicationClass({
         this._finishLibraryOperation(null);
         this._closeLibraryContextMenu?.();
         this._closeLibraryContextMenu = null;
+        this._libraryNavigationController?.dispose?.();
+        this._libraryNavigationController = null;
         this._explorer?.dispose?.();
         this._explorer = null;
         this._libraryUiController?.abort?.();
