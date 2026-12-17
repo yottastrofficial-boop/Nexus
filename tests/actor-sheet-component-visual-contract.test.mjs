@@ -5,7 +5,7 @@ const css = readFileSync(new URL("../styles/nexus-actor-sheet-quality.css", impo
 const manifest = JSON.parse(readFileSync(new URL("../system.json", import.meta.url), "utf8"));
 const template = readFileSync(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
 const skills = readFileSync(new URL("../scripts/core/skills.js", import.meta.url), "utf8");
-const listeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
+const listeners = readFileSync(new URL("../scripts/sheets/actor-sheet-skill-listeners.js", import.meta.url), "utf8");
 
 assert.equal(manifest.styles.at(-1), "styles/nexus-actor-sheet-quality.css",
   "the actor sheet quality layer must win the real stylesheet cascade");
