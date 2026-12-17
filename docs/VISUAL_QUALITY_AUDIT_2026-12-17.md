@@ -71,6 +71,16 @@ Foi ampliado o contrato visual para exigir 9px nessas duas superfícies de texto
 - Os dois contratos visuais têm três casos cada.
 
 Essas verificações são estáticas, executadas sobre os arquivos recuperados do branch. Não equivalem à execução da suíte Node nem à validação visual no Foundry.
+
+## Quarta rodada — tipografia de controles compactos
+
+Foram elevados os tamanhos tipográficos de alguns controles compactos que estavam abaixo de 10px:
+- Metadados de assets da Biblioteca: 9px → 10px.
+- Botões compactos de proficiência: 8px → 9px.
+- Ações de restauração do Inspector: 9px → 10px.
+- Prévia de medidor de recurso e seu rótulo: 8px → 9px.
+
+Os elementos mantêm suas dimensões funcionais; a mudança é restrita à legibilidade do texto. O contrato visual também cobre esses limites.
 ## Limitações da validação atual
 
 A inspeção estática confirma que os seletores e propriedades esperados estão presentes. A suíte Node do repositório ainda precisa ser executada em ambiente com o checkout completo. A inspeção visual e funcional no Foundry VTT 14.360 permanece pendente.
