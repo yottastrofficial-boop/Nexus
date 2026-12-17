@@ -238,3 +238,12 @@ O editor de comportamentos já separa gatilhos, regras e ações por função; a
 Os títulos agora usam capitalização natural, peso e contraste de subtítulo, alinhados aos tokens tipográficos do NEXUS. As ações são numeradas de forma simples (“Etapa 1”, “Etapa 2”), mantendo a leitura sequencial sem ornamentação. Nenhuma estrutura de fluxo, atributo de dados, handler, ordem, configuração ou persistência foi alterada.
 
 O contrato `editor-behavior-panel-contract.test.mjs` protege a hierarquia tipográfica e a numeração natural. Validação estática por inspeção dos trechos e preservação dos hooks; execução Node e inspeção no Foundry continuam pendentes.
+
+
+## Décima quinta rodada — legibilidade da Estrutura de dados
+
+A auditoria da área de dados mostrou que os formulários principais já estavam sem cartões aninhados; os cartões de edição são apenas uma moldura estrutural transparente para um único registro selecionado. O problema remanescente era a legibilidade de metadados técnicos e ações: o rótulo da origem estava em 9px, o caminho original em 10px, e os identificadores e botões de ação também ficavam em 10px.
+
+Os metadados mais importantes foram elevados para 11px (rótulo de origem para 10px), com altura de linha adequada para caminhos longos. A área de ações ganhou alvos ligeiramente maiores e texto de 11px. O status de busca e a ajuda de fórmulas também passam a 11px. A alteração não mexe em nomes de campos, tipos, dados, eventos, regras de cálculo ou persistência.
+
+O contrato `editor-data-panel-contract.test.mjs` agora protege esses limites mínimos de leitura e o tamanho dos controles. Validação estática da cascata e dos seletores; execução Node e inspeção visual em Foundry continuam pendentes.
