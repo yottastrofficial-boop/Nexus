@@ -103,7 +103,7 @@ test("a busca do editor de comportamentos possui estilo na camada de painéis fl
   const { readFileSync } = await import("node:fs");
   const styles = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
   assert.match(styles, /\.nexus-interaction-search-wrap/);
-  assert.match(styles, /\.nexus-interaction-flow\[hidden\][\s\S]*?display:none !important/);
+  assert.match(styles, /\.nexus-interaction-flow\[hidden\][\s\S]*?display:\s*none\s*!important/);
 });
 
  
