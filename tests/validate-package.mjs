@@ -1386,7 +1386,8 @@ assert.match(template, /data-interaction-editor/, "O editor de fluxos deve exist
 assert.match(template, /data-tool-panel="behavior"/, "Comportamento deve possuir um painel independente");
 assert.match(template, /data-tool-panel="settings"/, "Configurações deve possuir um painel independente");
 assert.doesNotMatch(template, /data-inspector-tab-panel="behavior"/, "Comportamento não deve permanecer dentro do Inspector");
-assert.match(template, /data-settings-section="organization"/, "Configurações deve possuir navegação lateral por seção");
+assert.match(template, /class="nexus-settings-section"[\s\S]*?<h3>Organização<\/h3>/, "Configurações deve manter a seção de organização e seus controles");
+assert.doesNotMatch(template, /data-settings-section=/, "Uma única seção não deve receber navegação redundante.");
 assert.match(template, /data-appearance-panel="behavior"/, "A navegação interna deve abrir o painel Comportamento");
 assert.match(template, /data-appearance-panel="settings"/, "A navegação interna deve abrir o painel Configurações");
 assert.match(sheetCode, /this\._openFloatingPanel/, "A seleção deve ativar o painel flutuante de propriedades");
