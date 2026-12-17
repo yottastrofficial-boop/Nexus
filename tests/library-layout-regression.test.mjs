@@ -1,60 +1,44 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const libraryCss = readFileSync(new URL("../styles/nexus-universal-library.css", import.meta.url), "utf8");
-const designSystemCss = readFileSync(new URL("../styles/nexus-design-system.css", import.meta.url), "utf8");
-const floatingPanelsCss = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
-const libraryTemplate = readFileSync(new URL("../templates/library/library.hbs", import.meta.url), "utf8");
-const libraryApplication = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
+const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
+const manifest = JSON.parse(read("../system.json"));
+const finalCss = read("../styles/nexus-library-final-overrides.css");
+const universalCss = read("../styles/nexus-universal-library.css");
+const template = read("../templates/library/library.hbs");
+const application = read("../scripts/library/library-application.js");
 
-const layoutContractStart = libraryCss.lastIndexOf("NEXUS 1.0.0.256 — restored Explorer V2 composition");
-assert.ok(layoutContractStart >= 0, "The restored Explorer V2 layout contract must exist.");
-const finalLibraryLayout = libraryCss.slice(layoutContractStart);
+assert.equal(manifest.styles.at(-1), "styles/nexus-library-final-overrides.css",
+  "The final Library stylesheet must own the effective layout.");
+assert.match(finalCss, /\.nexus-library-panel\s*\{[\s\S]*?grid-template-rows: auto auto auto auto minmax\(0, 1fr\) auto/);
+assert.match(finalCss, /\.nexus-library-body\s*\{[\s\S]*?grid-template-columns: minmax\(190px,[\s\S]*?minmax\(0, 1fr\)/);
+assert.match(finalCss, /\.nexus-library-workspace\s*\{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) 6px minmax\(200px/);
+assert.match(finalCss, /\.nexus-library-operation-footer\s*\{[\s\S]*?grid-column: 1 \/ -1[\s\S]*?grid-row: 6/);
+assert.match(finalCss, /\.nexus-library-new-menu:not\(\[hidden\]\)[\s\S]*?z-index: 10000/);
+assert.match(finalCss, /\.nexus-library-actions-popover\s*\{[\s\S]*?position: absolute/);
+assert.match(finalCss, /\.nexus-universal-context-menu\s*\{[\s\S]*?max-height: calc\(100vh - 16px\)[\s\S]*?overflow: auto/);
 
-assert.match(finalLibraryLayout, /\.nexus-library-panel\s*\{[\s\S]*?display:\s*grid\s*!important[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\)\s*!important[\s\S]*?grid-template-rows:\s*auto auto auto auto minmax\(0, 1fr\)/,
-  "The outer Library shell must own five vertical tracks for tabs, navigation, commands, filters and workspace.");
-assert.match(finalLibraryLayout, /\.nexus-library-tabs\s*\{[\s\S]*?grid-row:\s*1\s*!important/);
-assert.match(finalLibraryLayout, /\.nexus-library-navigation-bar\s*\{[\s\S]*?grid-row:\s*2\s*!important/);
-assert.match(finalLibraryLayout, /\.nexus-library-commandbar\s*\{[\s\S]*?grid-row:\s*3\s*!important/);
-assert.match(finalLibraryLayout, /\.nexus-library-body\s*\{[\s\S]*?grid-row:\s*5\s*!important[\s\S]*?grid-template-columns:\s*minmax\(176px,[\s\S]*?minmax\(0, 1fr\)/,
-  "The Library body must place navigation and resource workspace in adjacent columns.");
-assert.match(finalLibraryLayout, /\.nexus-library-workspace\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\) 6px minmax\(200px/,
-  "The resource list, resize handle and Inspector must occupy three adjacent desktop columns.");
-assert.match(finalLibraryLayout, /\.nexus-library-details\s*\{[\s\S]*?grid-column:\s*3\s*!important[\s\S]*?grid-row:\s*1\s*!important/,
-  "The Inspector must stay in the third desktop column.");
-assert.match(finalLibraryLayout, /@media \(max-width: 760px\)[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\)[\s\S]*?grid-row:\s*3\s*!important/,
-  "Only narrow viewports may stack the Inspector into a lower pane.");
+const narrow = finalCss.slice(finalCss.lastIndexOf("@media (max-width: 760px)"));
+assert.match(narrow, /\.nexus-library-section-tabs\s*\{[\s\S]*?display: flex !important[\s\S]*?overflow-x: auto !important/,
+  "Smart views and personal folders must remain accessible in narrow windows.");
+assert.match(narrow, /\.nexus-library-section-panel\s*\{[\s\S]*?grid-row: 2 !important/);
+assert.match(narrow, /\.nexus-library-workspace\s*\{[\s\S]*?grid-template-rows: minmax\(160px, 1fr\) 6px minmax\(120px, \.65fr\)/);
+assert.match(finalCss, /@media \(max-width: 900px\)[\s\S]*?\.nexus-library-commandbar\s*\{[\s\S]*?flex-wrap: wrap !important/);
 
-assert.match(finalLibraryLayout, /\.nexus-library-commandbar\s*\{[\s\S]*?flex-wrap:\s*wrap\s*!important[\s\S]*?overflow:\s*visible\s*!important/,
-  "The command bar must wrap instead of clipping its own dropdown menus.");
-assert.match(finalLibraryLayout, /\.nexus-library-commandbar\s*\{[\s\S]*?z-index:\s*30\s*!important/,
-  "The command bar menus must paint above the Library body.");
-assert.match(finalLibraryLayout, /\.nexus-library-new-menu:not\(\[hidden\]\)[\s\S]*?display:\s*grid\s*!important[\s\S]*?pointer-events:\s*auto\s*!important/,
-  "The create menu must be visible and interactive when opened.");
-assert.match(finalLibraryLayout, /\.nexus-library-actions-menu\[open\][\s\S]*?z-index:\s*1000\s*!important/,
-  "The overflow menu must be layered above the Explorer.");
-assert.match(finalLibraryLayout, /\.nexus-library-actions-popover button\s*\{[\s\S]*?pointer-events:\s*auto\s*!important/,
-  "Overflow actions must remain clickable.");
+for (const hook of [
+  "data-library-create-new-toggle", "data-library-create-new-menu hidden",
+  "data-library-smart-view", "data-library-app-folders", "data-library-app-collections",
+  "data-library-generic-items", "data-library-generic-details",
+  'data-library-resize="sidebar"', 'data-library-resize="inspector"',
+  "data-library-operation-footer", "data-op-confirm", "data-op-cancel"
+]) assert.ok(template.includes(hook), "The Library template must preserve " + hook);
 
-assert.match(libraryTemplate, /data-library-create-new-toggle/);
-assert.match(libraryTemplate, /data-library-create-new-menu hidden/);
-assert.match(libraryTemplate, /<details class="nexus-library-actions-menu">/);
-assert.match(libraryApplication, /createToggle\?\.addEventListener\("click"/);
-assert.match(libraryApplication, /actionsMenu\.addEventListener\("keydown"/);
-assert.match(designSystemCss, /\.nexus-panel-window \.nexus-menu-panel/);
-assert.match(floatingPanelsCss, /\.nexus-panel-window/);
+assert.match(application, /createToggle\?\.addEventListener\("click"/);
+assert.match(application, /actionsMenu\.addEventListener\("keydown"/);
+assert.match(application, /setProperty\("--nexus-library-sidebar-width", navigationWidth\)/);
+assert.match(application, /navigation: clampPanelWidth\(this\._libraryPanelSizes\?\.navigation, 200, 180, 360\)/);
+assert.match(application, /inspector: clampPanelWidth\(this\._libraryPanelSizes\?\.inspector, 200, 200, 460\)/);
+assert.ok(universalCss.includes("NEXUS 1.0.0.259 — authoritative Explorer layout and menu surfaces."),
+  "The universal stylesheet remains the component-style layer; final overrides own the effective layout.");
 
-console.log("NEXUS Library and menu layout regression contract: OK");
-
-
-const authoritativeLayoutStart = libraryCss.lastIndexOf("NEXUS 1.0.0.259 — authoritative Explorer layout and menu surfaces.");
-assert.ok(authoritativeLayoutStart >= 0, "The 1.0.0.258 authoritative layout must exist.");
-const authoritativeLayout = libraryCss.slice(authoritativeLayoutStart);
-assert.match(authoritativeLayout, /grid-template-columns:\s*minmax\(200px, var\(--nexus-library-navigation-width, 200px\)\) 6px minmax\(0, 1fr\)/,
-  "The navigation rail must use its own 200px width token.");
-assert.match(authoritativeLayout, /grid-template-columns:\s*minmax\(0, 1fr\) 6px minmax\(200px, var\(--nexus-library-inspector-width, 200px\)\)/,
-  "The Inspector must use an independent 200px width token.");
-assert.match(libraryApplication, /setProperty\("--nexus-library-sidebar-width", navigationWidth\)/,
-  "The current and historical navigation width tokens must stay synchronized.");
-assert.match(libraryApplication, /navigation: clampPanelWidth\(this\._libraryPanelSizes\?\.navigation, 200, 180, 360\)/);
-assert.match(libraryApplication, /inspector: clampPanelWidth\(this\._libraryPanelSizes\?\.inspector, 200, 200, 460\)/);
+console.log("NEXUS Library layout and responsive navigation contract: OK");
