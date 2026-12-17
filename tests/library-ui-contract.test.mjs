@@ -218,6 +218,10 @@ assert.match(libraryTemplate, /data-library-list-header[\s\S]*?Nome[\s\S]*?Categ
 assert.doesNotMatch(libraryTemplate, /data-library-list-column="(?:size|modified|tags)"/, "Size, modification date and tags are not list columns.");
 assert.doesNotMatch(libraryTemplate, /data-library-create-collection/, "Empty collections must not be advertised as a permanent sidebar destination.");
 assert.doesNotMatch(libraryTemplate, /data-library-tag|nexus-library-tag-options/, "Tags are not exposed as a dedicated filter; they remain searchable through the global query.");
+assert.doesNotMatch(libraryApplication, /source\.tag|fallback\.tag|data-library-tag|this\._state\.tag/,
+  "A removed tag control must not leave a persisted, invisible filter in Library view state.");
+assert.doesNotMatch(catalogExplorer, /currentTag|tags:\s*currentTag|nexus-library-tag-options/,
+  "Tags must be searched through the global query rather than a second inaccessible provider filter.");
 assert.match(libraryApplication, /data-library-resize[\s\S]*?pointerdown[\s\S]*?setPointerCapture/, "Sidebar and Inspector resize hit areas must work with pointer input.");
 assert.doesNotMatch(libraryApplication, /defaultFolderFilters/, "Folders must not be hard-filtered by resource type; personal assignment controls location.");
 assert.ok(resourceUtils.includes("getDefaultLibraryFolderId") && nexusProvider.includes("libraryFolderId: entry.libraryFolderId ?? getDefaultLibraryFolderId(collection, entry)"), "Personal themes and styles must receive canonical default folder IDs.");
