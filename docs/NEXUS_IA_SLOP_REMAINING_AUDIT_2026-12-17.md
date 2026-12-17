@@ -212,7 +212,7 @@ Validar o pacote ZIP e executar workflows. Não atualizar versão, manifesto est
 
 ## 7. Estado da auditoria e limitações
 
-- Inventário da branch: 7 folhas CSS, 4 templates principais, aproximadamente 120 scripts, 148 arquivos de teste e 13 documentos de design/estabilidade.
+- Inventário da branch: 7 folhas CSS, 4 templates principais, aproximadamente 120 scripts, 148 arquivos `.mjs` na pasta de testes (147 módulos executados) e 13 documentos de design/estabilidade.
 - A suíte automatizada foi executada no HEAD `5ebb5a866b6964d01560cd48604ee570a4f5ad2f`: workflow Validate NEXUS #6778, Node.js 22, runner `node tests/run-all.mjs`, resultado **success**.
 - O contrato de ordem do CSS foi atualizado e já valida a precedência correta entre Design System, painéis flutuantes, Biblioteca e ficha.
 - O build ZIP do pacote não foi executado nesse HEAD, pois o workflow de release não é acionado por push em branches `ui/**`.
