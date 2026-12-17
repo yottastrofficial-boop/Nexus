@@ -181,7 +181,9 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         preview.replaceChildren();
 
         const thumbnail = String(entry?.thumbnail ?? entry?.img ?? "");
-        if (/^(https?:|blob:|data:image\/(png|jpeg|gif|webp);)/i.test(thumbnail)) {
+        const hasThumbnail = /^(https?:|blob:|data:image\/(png|jpeg|gif|webp);)/i.test(thumbnail);
+        preview.classList.toggle("has-thumbnail", hasThumbnail);
+        if (hasThumbnail) {
           const image = document.createElement("img");
           image.src = thumbnail;
           image.alt = "";
