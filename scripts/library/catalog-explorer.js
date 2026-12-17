@@ -2065,8 +2065,8 @@ export function createLibraryCatalogExplorer({
     ];
     categoryOptions?.replaceChildren(...optionList(currentResources, item => item.kind,
       item => categoryLabels[item.kind] || item.kind, "Todas", categoryDefaults));
-    typeOptions?.replaceChildren(...optionList(currentResources, item => item.type,
-      item => item.documentType || item.type, "Todos", typeDefaults));
+    typeOptions?.replaceChildren(...optionList(currentResources, item => getLibraryTypeFilterOption(item)?.value,
+      item => getLibraryTypeFilterOption(item)?.label ?? "", "Todos", typeDefaults));
     let visible = currentResources.filter(resource => {
       const key = resourceKey(resource);
       if (currentSmartView === "favorites" && !preferences.favorites.includes(key)) return false;
