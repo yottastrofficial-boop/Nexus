@@ -240,49 +240,8 @@ html.nexus-design-system body .nexus-universal-context-menu .nexus-universal-con
 html.nexus-design-system body .nexus-universal-context-menu [hidden],
 html.nexus-design-system .nexus-library-application [hidden] { display: none !important; }
 
-@media (max-width: 900px) {
-  html.nexus-design-system .nexus-library-application .nexus-library-commandbar {
-    flex-wrap: wrap !important;
-  }
-  html.nexus-design-system .nexus-library-application .nexus-library-search-wrap {
-    order: 20 !important;
-    flex: 1 1 100% !important;
-    max-width: none !important;
-  }
-}
-@media (max-width: 760px) {
-  html.nexus-design-system .nexus-library-application .nexus-library-body {
-    grid-template-columns: minmax(0, 1fr) !important;
-    grid-template-rows: minmax(0, 1fr) !important;
-  }
-  html.nexus-design-system .nexus-library-application .nexus-library-section-tabs,
-  html.nexus-design-system .nexus-library-application .nexus-library-sidebar-resizer { display: none !important; }
-  html.nexus-design-system .nexus-library-application .nexus-library-section-panel {
-    grid-column: 1 !important;
-  }
-  html.nexus-design-system .nexus-library-application .nexus-library-workspace {
-    grid-template-columns: minmax(0, 1fr) !important;
-    grid-template-rows: minmax(180px, 1fr) 6px minmax(140px, .65fr) !important;
-    overflow: auto !important;
-  }
-  html.nexus-design-system .nexus-library-application .nexus-library-inspector-resizer {
-    grid-column: 1 !important;
-    grid-row: 2 !important;
-    width: 100% !important;
-    height: 6px !important;
-    cursor: row-resize !important;
-  }
-  html.nexus-design-system .nexus-library-application .nexus-library-details {
-    grid-column: 1 !important;
-    grid-row: 3 !important;
-    max-height: 320px !important;
-  }
-  html.nexus-design-system .nexus-library-application .nexus-library-operation-footer {
-    grid-column: 1 / -1 !important;
-    grid-row: 6 !important;
-    flex-wrap: wrap !important;
-  }
-}
+
+
 
 
 /* Library menus: readable group labels and command text. */
@@ -305,7 +264,7 @@ html.nexus-design-system .nexus-library-application .nexus-library-operation-sum
 }
 
 
-/* Library visual hierarchy: navigation, catalog and Inspector use task-sized type. */
+/* Library typography follows the active Foundry theme tokens and shared type scale. */
 html.nexus-design-system .nexus-library-application .nexus-library-section-tabs > button,
 html.nexus-design-system .nexus-library-application .nexus-library-section-tabs > .nexus-library-custom-folder {
   min-height: 30px !important;
