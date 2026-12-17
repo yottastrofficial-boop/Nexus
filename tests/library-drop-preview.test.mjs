@@ -3,7 +3,9 @@ import {
   getLibraryDropDimensions,
   getLibraryDropPreviewGeometry,
   getLibraryDropPosition,
-  readLibraryDragEntry
+  readLibraryDragPreview,
+  setActiveLibraryDragPreview,
+  clearActiveLibraryDragPreview
 } from "../scripts/sheets/library-drop-preview.js";
 
 const componentTypes = {
@@ -74,8 +76,12 @@ assert.deepEqual(getLibraryDropPosition({
 const payload = { resources: [{ name: "Painel", type: "panel" }, { name: "Retrato" }] };
 assert.deepEqual(readLibraryDragEntry({
   getData: mime => mime === "application/x-nexus-library-resource" ? JSON.stringify(payload) : ""
-}), payload.resources[0]);
-assert.equal(readLibraryDragEntry({ getData: () => "not-json" }), null);
-assert.equal(readLibraryDragEntry({ getData: () => "x".repeat(1048577) }), null);
+}), { entry: payload.resources[0], count: 2 });
+setActiveLibraryDragPreview(payload);
+assert.deepEqual(readLibraryDragPreview({ getData: () => "" }), { entry: payload.resources[0], count: 2 },
+  "Same-document metadata must remain available while DataTransfer is protected during dragover.");
+clearActiveLibraryDragPreview();
+assert.equal(readLibraryDragPreview({ getData: () => "not-json" }), null);
+assert.equal(readLibraryDragPreview({ getData: () => "x".repeat(1048577) }), null);
 
 console.log("NEXUS Canvas library drop preview: OK");
