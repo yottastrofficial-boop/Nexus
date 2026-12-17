@@ -50,6 +50,7 @@ export function createLibraryNavigationController({
 
   let resizeObserver = null;
   let observedBreadcrumbs = null;
+  let fitCurrentBreadcrumbs = () => {};
 
   const renderBreadcrumbs = () => {
     if (!breadcrumbs) return;
@@ -155,10 +156,11 @@ export function createLibraryNavigationController({
       addCrumb(item.name, { smartView: "all", folder: item.id, collectionId: "" }, index === chain.length - 1, fullPath)
     );
 
+    fitCurrentBreadcrumbs = fitBreadcrumbs;
     fitBreadcrumbs();
     const ResizeObserverClass = documentRef.defaultView?.ResizeObserver ?? globalThis.ResizeObserver;
     if (typeof ResizeObserverClass === "function") {
-      if (!resizeObserver) resizeObserver = new ResizeObserverClass(() => fitBreadcrumbs());
+      if (!resizeObserver) resizeObserver = new ResizeObserverClass(() => fitCurrentBreadcrumbs());
       if (observedBreadcrumbs !== breadcrumbs) {
         if (observedBreadcrumbs) resizeObserver.unobserve?.(observedBreadcrumbs);
         resizeObserver.observe(breadcrumbs);
