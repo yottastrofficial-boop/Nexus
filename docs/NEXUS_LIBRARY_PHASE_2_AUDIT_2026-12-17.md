@@ -188,3 +188,41 @@ A próxima implementação deve começar pela consolidação estrutural da casca
 3. Retirar apenas declarações comprovadamente substituídas, preservando estilos de conteúdo, prévias, estados e fallback.
 4. Criar um contrato que detecte regressões de propriedade sem proibir regras responsivas legítimas.
 5. Só então reorganizar barra de comandos, menus, árvore, catálogo e Inspector em mudanças separadas.
+
+
+## 12. Fase 2B — primeira consolidação visual implementada
+
+Em 17/12/2026 foi iniciada a implementação da Fase 2B na camada proprietária styles/nexus-library-final-overrides.css, sem alterar o template, os controladores, os dados persistidos ou as ações da Biblioteca.
+
+### Direção visual aplicada
+
+A linguagem visual adotada é editorial, técnica e contida: superfícies grafite, texto mineral, linhas finas e acento ciano dessaturado. A referência é apenas atmosférica; não reproduz elementos específicos de outra obra. A intenção é dar identidade ao Explorer sem transformar a interface em HUD ornamental ou sacrificar legibilidade.
+
+### Escopo desta entrega
+
+- Hierarquia mais clara entre navegação histórica, barra de comandos, navegação lateral, catálogo e Inspector.
+- Controles de navegação e comandos com estados hover, ativo e disabled consistentes.
+- Busca com foco evidente e integração visual com os controles de ordenação.
+- Navegação lateral com agrupamento e seleção mais legíveis.
+- Cartões de catálogo com estados de hover/seleção menos ruidosos.
+- Inspector tratado como superfície contínua, sem cartão aninhado desnecessário.
+- Menus e popovers com superfícies e alvos de interação coerentes.
+- Redimensionadores com affordance visual no hover e foco.
+- Ajustes para telas estreitas, inclusive largura de 460px.
+- Respeito a prefers-reduced-motion.
+- Contratos automatizados para os novos invariantes visuais.
+
+### Limites e validação
+
+Esta entrega é uma primeira rodada visual da Fase 2B, não a conclusão da fase. A consolidação integral dos blocos históricos da folha universal ainda não foi feita: as regras auxiliares, fallbacks e contextos responsivos precisam ser provados individualmente antes de remoção. A homologação visual no Foundry também permanece pendente.
+
+A CI foi disparada para a mudança CSS (workflow Validate NEXUS #6694, run 49998069008). Como o contrato automatizado foi atualizado em um commit subsequente, uma execução associada ao HEAD final ainda precisa confirmar o conjunto completo. Não declarar aprovação até essa execução terminar.
+
+### Próximas frentes da Fase 2B
+
+1. Consolidar a cascata por propriedade efetiva e breakpoint, removendo somente redundâncias comprovadas.
+2. Revisar a barra de comandos em termos de prioridade, agrupamento, densidade e comportamento em largura intermediária.
+3. Revisar o catálogo em grade/lista, estados vazios, carregamento, erro, seleção simples/múltipla e ações contextuais.
+4. Revisar o Inspector por família de recurso e os formulários especializados sem generalizar editores distintos.
+5. Auditar a navegação por teclado, foco, semântica e alvos de interação.
+6. Rodar CI no HEAD final e homologar no Foundry em desktop, janela intermediária e largura estreita.
