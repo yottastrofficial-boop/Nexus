@@ -1048,16 +1048,19 @@ function renderLibraryResourcePreview(resource, resolved) {
       const heading = makeElement("div", "nexus-library-component-preview-heading");
       const rangeLabel = preview.hasConfiguredRange ? String(preview.current) + " / " + String(preview.max) : "Prévia";
       heading.append(makeElement("strong", "", preview.label), makeElement("small", "", rangeLabel));
-      const track = makeElement("span", "nexus-library-component-preview-track");
-      const fill = makeElement("i", "");
-      fill.style.width = preview.percent + "%";
-      track.append(fill);
-      surface.append(heading, track);
-      if (["pvring", "pmring", "pering"].includes(type.replace(/[^a-z0-9]/g, ""))) {
+      const normalizedType = type.replace(/[^a-z0-9]/g, "");
+      if (["pvring", "pmring", "pering"].includes(normalizedType)) {
         const ring = makeElement("span", "nexus-library-component-preview-ring");
         ring.style.setProperty("--nexus-preview-percent", String(preview.percent));
-        ring.setAttribute("aria-hidden", "true");
-        surface.append(ring);
+        ring.append(makeElement("strong", "", Math.round(preview.percent) + "%"));
+        ring.setAttribute("aria-label", "Prévia de preenchimento: " + Math.round(preview.percent) + "%");
+        surface.append(heading, ring);
+      } else {
+        const track = makeElement("span", "nexus-library-component-preview-track");
+        const fill = makeElement("i", "");
+        fill.style.width = preview.percent + "%";
+        track.append(fill);
+        surface.append(heading, track);
       }
     } else if (["asset-image", "token"].includes(type)) {
       if (preview.source) {
