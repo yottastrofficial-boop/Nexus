@@ -6992,16 +6992,16 @@ html.nexus-design-system #chat-log .message {
 }
 html.nexus-design-system #chat-log :is(.message-header, .message-sender, .message-metadata) {
   color: var(--nexus-panel-text, #e7edf5) !important;
-  background: var(--nexus-window-header-bg, var(--nexus-panel-surface, #202d3d)) !important;
+  background: transparent !important;
   border-color: var(--nexus-panel-border, #40546b) !important;
 }
 html.nexus-design-system #chat-log .message-header {
-  padding: 7px 10px;
+  padding: 0 0 6px;
 }
 html.nexus-design-system #chat-log .message-content {
-  padding: 9px 11px;
+  padding: 8px 0 0;
   color: var(--nexus-panel-text, #e7edf5) !important;
-  background: var(--nexus-panel-card, #243346) !important;
+  background: transparent !important;
   line-height: var(--nexus-line-height, 1.45);
   overflow-wrap: anywhere;
 }
