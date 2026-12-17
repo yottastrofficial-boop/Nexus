@@ -20,7 +20,7 @@ assert.match(resourcePreview, /box-shadow:\s*none !important/);
 const componentFrame = round.match(/\.nexus-library-component-preview \{[^}]*\}/)?.[0] ?? "";
 assert.match(componentFrame, /border:\s*0 !important/);
 assert.match(componentFrame, /background:\s*transparent !important/);
-const componentSurface = round.match(/\.nexus-library-component-preview-surface \{[^}]*\}/)?.[0] ?? "";
+const componentSurface = css.match(/\.nexus-library-component-preview-surface \{[^}]*\}/)?.[0] ?? "";
 assert.match(componentSurface, /border-radius:\s*var\(--nexus-radius-panel/);
 assert.match(round, /\.nexus-library-resource-preview-facts \{[^}]*font-size:\s*11px/);
 assert.match(round, /\.nexus-library-resource-preview-facts dt \{[^}]*font-size:\s*11px/);
