@@ -1105,7 +1105,7 @@ html.nexus-design-system .nexus-panel-window .nexus-alias-search {
 html.nexus-design-system .nexus-panel-window .nexus-alias-search-status {
   margin: -4px 0 0;
   color: var(--nexus-panel-muted, #a5b6c9);
-  font-size: 10px;
+  font-size: 11px;
 }
 html.nexus-design-system .nexus-panel-window .nexus-alias-search-status[hidden] { display: none; }
 html.nexus-design-system .nexus-panel-window .nexus-alias-existing > label:not(.nexus-alias-search) {
@@ -1136,13 +1136,14 @@ html.nexus-design-system .nexus-panel-window .nexus-alias-native-source {
 }
 html.nexus-design-system .nexus-panel-window .nexus-alias-native-source span {
   color: var(--nexus-panel-muted, #a5b6c9);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: .07em;
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: .03em;
 }
 html.nexus-design-system .nexus-panel-window .nexus-alias-native-source code {
   color: var(--nexus-highlight-color, #78b7e8);
-  font-size: 10px;
+  font-size: 11px;
+  line-height: 1.45;
   overflow-wrap: anywhere;
 }
 html.nexus-design-system .nexus-panel-window .nexus-alias-card-actions {
@@ -1162,13 +1163,13 @@ html.nexus-design-system .nexus-panel-window .nexus-alias-card-actions > div {
 html.nexus-design-system .nexus-panel-window .nexus-alias-card-actions small {
   min-width: 0;
   color: var(--nexus-panel-muted, #a5b6c9);
-  font-size: 10px;
+  font-size: 11px;
   overflow-wrap: anywhere;
 }
 html.nexus-design-system .nexus-panel-window .nexus-alias-card-actions button {
-  min-height: 28px;
-  padding: 4px 7px;
-  font-size: 10px;
+  min-height: 30px;
+  padding: 4px 8px;
+  font-size: 11px;
 }
 html.nexus-design-system .nexus-panel-window .nexus-alias-link {
   padding-top: 9px;
@@ -1199,8 +1200,8 @@ html.nexus-design-system .nexus-panel-window .nexus-alias-formula {
 }
 html.nexus-design-system .nexus-panel-window .nexus-alias-formula small {
   color: var(--nexus-panel-muted, #a5b6c9);
-  font-size: 10px;
-  line-height: 1.45;
+  font-size: 11px;
+  line-height: 1.5;
 }
 html.nexus-design-system .nexus-panel-window .nexus-alias-field-grid output {
   min-height: 32px;
