@@ -2610,3 +2610,36 @@ html.nexus-design-system :is(
   outline-offset: 2px;
   border-color: var(--nexus-focus-ring, var(--nexus-ui-accent));
 }
+
+/* Actor sheet chrome: the narrow tool rail is navigation, not a stack of cards. */
+html.nexus-design-system .nexus-sheet[data-mode="edit"] .nexus-sidebar-right {
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px;
+  border-left: 1px solid var(--nexus-ui-border);
+  background: var(--nexus-ui-surface);
+}
+html.nexus-design-system .nexus-sheet[data-mode="edit"] .nexus-sidebar-right button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  color: var(--nexus-ui-muted);
+  background: transparent;
+}
+html.nexus-design-system .nexus-sheet[data-mode="edit"] .nexus-sidebar-right button:hover,
+html.nexus-design-system .nexus-sheet[data-mode="edit"] .nexus-sidebar-right button:focus-visible {
+  border-color: var(--nexus-ui-border);
+  color: var(--nexus-ui-text);
+  background: var(--nexus-ui-surface-hover);
+}
+html.nexus-design-system .nexus-sheet[data-mode="edit"] .nexus-sidebar-right button:is(.active, .selected, [aria-pressed="true"], [aria-current="page"]) {
+  border-color: color-mix(in srgb, var(--nexus-ui-accent) 58%, var(--nexus-ui-border));
+  color: var(--nexus-ui-text);
+  background: color-mix(in srgb, var(--nexus-ui-accent) 17%, var(--nexus-ui-surface));
+}
