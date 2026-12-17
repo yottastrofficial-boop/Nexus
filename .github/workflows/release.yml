@@ -7,6 +7,7 @@ on:
       - main
       - "fix/**"
       - "feature/**"
+      - "ui/**"
 permissions:
   contents: read
 
