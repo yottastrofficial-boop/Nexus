@@ -32,6 +32,10 @@ assert.doesNotMatch(design, /\.nexus-interaction-(?:flowbar|flow-tools|add-flow|
   "Feature-specific behavior editor rules must not be duplicated in the global Design System.");
 assert.doesNotMatch(design, /html\.nexus-design-system \.nexus-panel-window \.nexus-inspector-(?:tabs|section|field|empty)\b/,
   "Inspector-specific panel rules must not be duplicated in the global Design System.");
+assert.doesNotMatch(design, /html\.nexus-design-system \.nexus-panel-window \.nexus-component-editor\b/,
+  "The component editor wrapper must remain owned by the floating panel layer.");
+assert.match(floating, /html\.nexus-design-system \.nexus-panel-window \.nexus-component-editor\s*\{/,
+  "The floating panel layer must own the component editor wrapper.");
 assert.match(floating, /nexus-inspector-tabs, \.nexus-data-mode/,
   "Inspector navigation must be owned by the floating editor layer.");
 assert.match(library, /html\.nexus-design-system \.nexus-library-application/,
