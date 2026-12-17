@@ -26,6 +26,10 @@ assert.match(css, /\.nexus-skill-row:focus-within/);
 assert.match(css, /\.nexus-sheet-element > small[\s\S]*?font-size:\s*10px[\s\S]*?text-transform:\s*none/);
 assert.match(css, /\.nexus-sheet-element\.is-section > strong[\s\S]*?font-size:\s*13px[\s\S]*?text-transform:\s*none/);
 assert.match(css, /\.nexus-sheet-element\.is-action-attack > small[\s\S]*?font-size:\s*10px/);
+assert.match(css, /\\.nexus-sheet-resource-track[\\s\\S]*?background:\\s*var\\(--nexus-resource-track-color/);
+assert.match(css, /\\.nexus-sheet-resource-track > i[\\s\\S]*?background:\\s*var\\(--nexus-resource-color/);
+assert.match(css, /\\.nexus-sheet-resource-values[\\s\\S]*?font-variant-numeric:\\s*tabular-nums/);
+assert.match(css, /\\.nexus-sheet-resource-label[\\s\\S]*?font-size:\\s*12px/);
 
 for (const key of ["athletics", "endurance", "combat", "acrobatics", "stealth", "sleight_of_hand",
   "nature", "perception", "survival", "history", "investigation", "medicine", "performance",
