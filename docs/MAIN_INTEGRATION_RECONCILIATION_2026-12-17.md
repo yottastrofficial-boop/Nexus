@@ -15,15 +15,15 @@ Este inventário registra as PRs abertas no repositório no momento da revisão 
 - `main`: `1c90764ef7ece55dfb33cbc827d52a514cd3c1a4`.
 - Candidata visual: PR #308, branch `ui/visual-quality-audit-2026-12-17`.
 - HEAD da candidata após sincronizar o manifesto: `a7254669fe39c2756b2b29c4700b51c2b8169e79`.
-- A comparação da candidata com `main` mostra 375 commits no histórico e delta líquido de 59 arquivos; a contagem de commits não deve ser confundida com 375 mudanças independentes a reaplicar.
+- A comparação da candidata com `main` mostra 376 commits no histórico e delta líquido de 60 arquivos; a contagem de commits não deve ser confundida com 375 mudanças independentes a reaplicar.
 - Versão estável mantida: `1.0.0.259`. Nenhuma tag ou release deve ser criada/reutilizada nesta reconciliação.
 
 ## Inventário das PRs abertas
 
 | PR | Alteração / dependência | Estado da revisão | Decisão de integração |
 |---|---|---|---|
-| #308 | Consolidação visual, Biblioteca fase 2, testes de contrato, CI e documentação; 375 commits no histórico, delta líquido de 59 arquivos. | Candidata atual; checks de push aprovados. A homologação manual Foundry 14.360 não foi executada. | Candidata principal para atualizar a linha de código. O manifesto deve espelhar exatamente os arquivos declarados em `system.json`. Merge não equivale a release nem a homologação visual. |
-| #215 | Cache assíncrono de metadados e validação de tipos de cards; depende de #214 e #213; 4 commits / 4 arquivos. | Os módulos de registro e provedores correspondentes já existem em `main`; a alteração incremental de cache/validação ainda requer comparação semântica contra o código atual. | Não mesclar a cadeia antiga. Extrair apenas diferenças reproduzíveis que não estejam presentes; testar concorrência, invalidação e rejeição atômica de declarações inválidas. |
+| #308 | Consolidação visual, Biblioteca fase 2, testes de contrato, CI e documentação; 375 commits no histórico, delta líquido de 59 arquivos. | Integrada à main em 17/12/2026 por squash commit `3ebe09fe29598dced710475665e150760de69ea6`. CI pós-merge: Validate package e Package and regression validation aprovados; job de release ignorado. A homologação manual Foundry 14.360 não foi executada. | Candidata principal para atualizar a linha de código. O manifesto deve espelhar exatamente os arquivos declarados em `system.json`. Merge não equivale a release nem a homologação visual. |
+| #215 | Cache assíncrono de metadados e validação de tipos de cards; depende de #214 e #213; 4 commits / 4 arquivos. | `library-module-registry.js` é idêntico ao da branch. A `main` usa `library-resource-cache.js` e uma implementação mais nova de `library-nexus-provider.js` (inclui ordenação e cache compartilhado); a implementação antiga da PR não deve substituir a atual. | Considerar a PR supersedida pela arquitetura atual. Não mesclar a cadeia antiga; só reabrir a análise se um teste provar que falta algum contrato de concorrência/invalidação. |
 | #214 | Extração do controlador de navegação do Explorer; depende de #213; 8 commits / 4 arquivos. | `scripts/library/library-navigation-controller.js` já existe em `main`. | Funcionalidade-base já representada. Não reaplicar a extração; comparar apenas eventuais correções residuais. |
 | #213 | Separação dos provedores NEXUS e Foundry; 8 commits / 6 arquivos. | `library-foundry-provider.js`, `library-nexus-provider.js`, `library-resource-utils.js` e registro correspondente já existem em `main`. | Arquitetura-base já representada. Não mesclar a branch antiga; verificar apenas deltas pontuais após #308. |
 | #212 | Testes de ciclo de vida da Biblioteca; 2 commits / 2 arquivos. | Testes relacionados já existem na suíte atual, mas a equivalência de cada cenário deve ser verificada antes de encerrar a PR. | Não mesclar automaticamente. Portar somente cenários de regressão ainda ausentes. |
@@ -46,15 +46,15 @@ Este inventário registra as PRs abertas no repositório no momento da revisão 
 
 ## Manifestos
 
-A revisão encontrou uma inconsistência real na candidata #308: `system.json` declarava `styles/nexus-actor-sheet-quality.css`, mas `manifest.json` não. O manifesto da branch candidata foi atualizado para espelhar o conteúdo de `system.json`, mantendo a versão estável `1.0.0.259` e o download/tag existentes. A validação automatizada precisa confirmar o pacote após essa sincronização.
+A revisão encontrou uma inconsistência real na candidata #308: `system.json` declarava `styles/nexus-actor-sheet-quality.css`, mas `manifest.json` não. O manifesto foi sincronizado na branch candidata antes do merge. Após a integração, `manifest.json` e `system.json` em `main` têm o mesmo blob SHA (`2a5885ca861d72eb942a094e9b858d5f68b5675f`), mantêm a versão estável `1.0.0.259` e apontam para o download/tag existentes. CI pós-merge validou manifesto, templates, estilos, regressões e ZIP.
 
 Na linha principal, `manifest.json` e `system.json` estavam idênticos antes da integração. Não se deve incrementar a versão apenas para sincronizar arquivos nem apontar o download para um artefato que ainda não foi publicado.
 
 ## Gate de integração e release
 
-1. Executar CI após a sincronização dos manifestos.
-2. Confirmar que todos os caminhos declarados em `styles`, `esmodules` e `languages` existem no pacote.
-3. Executar os testes automatizados e validar o ZIP.
+1. CI após a sincronização dos manifestos: concluído com sucesso na PR e novamente após o merge em `main`.
+2. Caminhos declarados em `styles`, `esmodules` e `languages`: validados pelo job `Validate package`.
+3. Testes automatizados e ZIP: validados pelo job `Package and regression validation` e pelo build do pacote.
 4. Fazer homologação funcional/visual em Foundry VTT 14.360; CI não substitui essa etapa.
 5. Integrar os deltas residuais em commits/PRs pequenos por subsistema, sempre baseados no HEAD atualizado.
 6. Só depois da homologação e aprovação preparar uma nova versão e uma nova tag; nunca reutilizar `v1.0.0.259`.
