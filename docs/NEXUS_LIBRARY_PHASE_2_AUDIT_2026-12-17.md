@@ -280,3 +280,17 @@ A duplicidade foi corrigida sem retirar o atalho global:
 Foi acrescentado um contrato automatizado para impedir que a aplicação volte a chamar `selectAllVisible` quando o catálogo já controla a operação.
 
 Validação: **Validate NEXUS #6728** aprovou o estado anterior. A primeira execução da correção (#6731) falhou por uma expressão regular inválida no novo teste de contrato, não por falha funcional; o teste foi simplificado para verificações explícitas de trechos. A execução **Validate NEXUS #6732** concluiu com sucesso, incluindo validação do pacote e regressões.
+
+## 17. Deduplicação entre páginas do catálogo
+
+A paginação dependia de cada provider devolver páginas perfeitamente disjuntas. Em catálogos dinâmicos, uma atualização de conteúdo entre consultas ou uma fronteira de cursor inconsistente pode repetir um recurso já exibido. Sem proteção local, isso duplicaria cartões/linhas e poderia fazer a seleção e as ações em lote parecerem conter recursos diferentes quando representam a mesma identidade.
+
+Ajuste:
+- As páginas são combinadas por chave estável de recurso (`providerId:id`, ou a chave de coleção NEXUS já estabelecida).
+- A primeira ocorrência é preservada, mantendo a identidade e os dados que já estavam apresentados.
+- A ordem de chegada é mantida; apenas ocorrências repetidas são descartadas.
+- A mesma normalização é aplicada à primeira página e às páginas adicionais.
+
+Foi incluído teste unitário cobrindo repetição na fronteira entre páginas, preservação da primeira ocorrência e manutenção da ordem.
+
+A validação de CI desta alteração está pendente; não considerar a correção aprovada até a execução correspondente concluir.
