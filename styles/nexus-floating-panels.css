@@ -2057,6 +2057,21 @@ html.nexus-design-system .nexus-panel-window .nexus-layer-empty {
 }
 
 
+/* Properties inspector: the floating panel owns its inner layout and hierarchy. */
+html.nexus-design-system .nexus-panel-window .nexus-component-editor {
+  gap: 10px;
+  padding: 0 6px 12px 2px;
+  background: transparent;
+}
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector {
+  gap: 0;
+  padding: 4px 4px 10px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
 /* Properties inspector: readable hierarchy without uppercase micro-headings. */
 html.nexus-design-system .nexus-panel-window .nexus-component-inspector :is(.nexus-inspector-section-heading, .nexus-group-inspector-heading) > :is(h3, h4, strong, span) {
   color: var(--nexus-panel-text, #edf2f8) !important;
