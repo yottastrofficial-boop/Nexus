@@ -189,7 +189,7 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
   });
 
   const list = async ({ query = "", kind = "all", type = "all", limit = 30, cursor = 0, ids = [], tags = [], origin = "all", libraryFolderId = "", sortMode = "name-asc" } = {}) => {
-    const requestedIds = new Set(Array.isArray(ids) ? ids.map(String).slice(0, 500) : []);
+    const requestedIds = new Set(Array.isArray(ids) ? ids.map(String).slice(0, 5000) : []);
     const resources = await getMetadata();
     const search = cleanText(query, 240);
     const requestedTags = Array.isArray(tags) ? tags.map(value => String(value).toLocaleLowerCase()) : [];

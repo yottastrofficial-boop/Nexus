@@ -371,3 +371,8 @@ Limites:
 - Não houve alteração de tema, paleta, tokens visuais do Foundry ou aparência de cartões.
 
 A validação automatizada do novo HEAD será registrada após a execução da CI. A inspeção visual e de teclado no Foundry permanece pendente.
+
+
+### Limite de referências em pastas grandes
+
+A primeira correção de paginação ainda preservava o teto de 500 referências por consulta, que era adequado aos lotes das smart views, mas podia truncar pastas com muitos atalhos ou atribuições. O limite foi elevado para 5.000 referências por consulta, mantendo a resolução Foundry em lotes de 50 UUIDs para evitar uma explosão de operações simultâneas. O provider NEXUS e o registro usam o mesmo teto. Um teste de integração com 501 referências protege contra a regressão do limite anterior.

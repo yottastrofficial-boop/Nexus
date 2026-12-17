@@ -358,6 +358,37 @@ assert.deepEqual(registryReferenceNames, [
 assert.equal(new Set(registryReferenceNames).size, 5,
   "The registry must carry Foundry reference cursors across global pages.");
 
+const largeReferenceRecords = new Map(Array.from({ length: 501 }, (_, index) => {
+  const uuid = `Actor.large-${index}`;
+  return [uuid, {
+    uuid, type: "actors", documentName: "Actor", documentType: "",
+    name: `Grande ${String(index).padStart(3, "0")}`, img: "", isCompendium: false
+  }];
+}));
+const largeReferenceProvider = createFoundryLibraryProvider({
+  documentBridge: {
+    supportsStableSort: true,
+    types: { actors: {} },
+    async list() { return { items: [], total: 0, hasMore: false, errors: [] }; },
+    async resolve({ uuid }) {
+      const record = largeReferenceRecords.get(uuid);
+      if (!record) throw new Error("missing");
+      return record;
+    },
+    reference(document) { return document; }
+  }
+});
+const largeReferenceRegistry = createLibraryResourceRegistry();
+largeReferenceRegistry.register(largeReferenceProvider);
+const largeReferencePage = await largeReferenceRegistry.list({
+  references: [...largeReferenceRecords.keys()].map(id => ({ providerId: "foundry-documents", id })),
+  limit: 1
+});
+assert.equal(largeReferencePage.total, 501,
+  "Folder/reference queries must not silently truncate after the previous 500-reference ceiling.");
+assert.equal(largeReferencePage.items.length, 1);
+assert.equal(largeReferencePage.hasMore, true);
+
 const registry = createLibraryResourceRegistry();
 registry.register(nexusProvider);
 registry.register(foundryProvider);

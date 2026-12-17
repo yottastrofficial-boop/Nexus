@@ -51,7 +51,7 @@ export function createFoundryLibraryProvider({ documentBridge } = {}) {
     }
     const validTypes = new Set(Object.keys(documentBridge.types ?? {}));
     const requestedType = type === "all" || !validTypes.has(type) ? "all" : type;
-    const requestedIds = [...new Set(Array.isArray(ids) ? ids.map(String).filter(Boolean).slice(0, 500) : [])];
+    const requestedIds = [...new Set(Array.isArray(ids) ? ids.map(String).filter(Boolean).slice(0, 5000) : [])];
     if (libraryFolderId && !requestedIds.length) return { items: [], total: 0, hasMore: false, nextCursor: null };
 
     if (requestedIds.length) {
@@ -61,14 +61,20 @@ export function createFoundryLibraryProvider({ documentBridge } = {}) {
       }
       const offset = safeOffset(cursor);
       const pageSize = safeLimit(limit);
-      const records = await Promise.all(requestedIds.map(async uuid => {
-        try {
-          const document = await documentBridge.resolve({ uuid });
-          return documentBridge.reference(document);
-        } catch {
-          return null;
-        }
-      }));
+      const records = [];
+      // Resolve large folder/reference sets with bounded concurrency instead of
+      // issuing thousands of simultaneous UUID lookups.
+      for (let start = 0; start < requestedIds.length; start += 50) {
+        const batch = await Promise.all(requestedIds.slice(start, start + 50).map(async uuid => {
+          try {
+            const document = await documentBridge.resolve({ uuid });
+            return documentBridge.reference(document);
+          } catch {
+            return null;
+          }
+        }));
+        records.push(...batch);
+      }
       const ordered = records.filter(record =>
         record &&
         !(record.documentName === "Item" && String(record.documentType ?? "").toLocaleLowerCase() === "weapon") &&

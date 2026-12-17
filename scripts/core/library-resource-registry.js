@@ -67,7 +67,7 @@ export function createLibraryResourceRegistry() {
     const cursors = isPlainObject(cursor) ? cursor : {};
     const normalizedTags = Array.isArray(tags) ? [...new Set(tags.map(value => cleanText(value, 48).toLocaleLowerCase()).filter(Boolean))].slice(0, 32) : [];
     const normalizedReferences = Array.isArray(references)
-      ? references.filter(reference => reference && typeof reference === "object" && String(reference.providerId ?? "") && String(reference.id ?? "")).slice(0, 500)
+      ? references.filter(reference => reference && typeof reference === "object" && String(reference.providerId ?? "") && String(reference.id ?? "")).slice(0, 5000)
       : [];
     const selected = [...providers.values()].filter(provider =>
       (source === "all" || provider.id === source) &&
