@@ -12,7 +12,9 @@ assert.ok(manifest.styles.indexOf("styles/nexus-design-system.css") < manifest.s
   "The shared Design System tokens must load before the specialized floating-window shell.");
 assert.ok(manifest.styles.indexOf("styles/nexus-design-system.css") < manifest.styles.indexOf("styles/nexus-floating-panels.css"),
   "The shared floating-window shell must load after the Design System.");
-assert.equal(manifest.styles.at(-1), "styles/nexus-library-final-overrides.css",
+assert.ok(manifest.styles.indexOf("styles/nexus-library-final-overrides.css") >= 0 &&
+  manifest.styles.indexOf("styles/nexus-actor-sheet-quality.css") === manifest.styles.length - 1 &&
+  manifest.styles.indexOf("styles/nexus-library-final-overrides.css") < manifest.styles.indexOf("styles/nexus-actor-sheet-quality.css"),
   "The Library-specific cascade must load after the shared floating-window shell.");
 assert.doesNotMatch(designSystem, /backdrop-filter:\s*blur/i,
   "The minimalist Design System must not apply a glass effect to interface surfaces.");
