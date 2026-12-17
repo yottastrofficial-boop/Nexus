@@ -1,6 +1,6 @@
 ## Auditoria de integração — 17/12/2026
 
-A matriz de PRs, decisões de integração e gates está em [Auditoria de integração e plano de atualização](./INTEGRATION_AUDIT_2026-12-17.md). As PRs #312 e #311 foram integradas por squash na main; as PRs históricas restantes não devem ser integradas em bloco. O manifesto público permanece na última release estável publicada (1.0.0.258), enquanto `system.json` prepara a build 1.0.0.260 para homologação no Foundry VTT 14.360.
+A matriz de PRs, decisões de integração e gates está em [Auditoria de integração e plano de atualização](./INTEGRATION_AUDIT_2026-12-17.md). As PRs #312, #311 e #313 foram integradas por squash na main; as PRs históricas restantes não devem ser integradas em bloco. O manifesto público permanece na última release estável publicada (1.0.0.258), enquanto `system.json` prepara a build 1.0.0.260 para homologação no Foundry VTT 14.360.
 
 ## Versão em preparação 1.0.0.260 — Biblioteca, menus e migração de perícias
 
@@ -10,7 +10,7 @@ A matriz de PRs, decisões de integração e gates está em [Auditoria de integr
 - Reorganiza a commandbar, os menus de criação e ações e o menu contextual compartilhado; corrige posicionamento de menus/submenus nos limites da viewport.
 - Corrige a clonagem das opções finais mescladas de ApplicationV2 antes da normalização interna de position.
 - Inclui testes para cascata CSS, proporções, menus e reprodução de opções congeladas.
-- **Estado:** PRs #312 e #311 integradas. A validação automatizada da main passou e o workflow construiu o artefato 1.0.0.259; a versão 1.0.0.260 prepara o próximo pacote sem reutilizar a referência v1.0.0.259. Não publicada como release. A homologação visual e funcional no Foundry VTT 14.360 ainda precisa ser executada.
+- **Estado:** PRs #312, #311 e #313 integradas. A CI pós-merge passou e o workflow construiu `nexus-1.0.0.260`; a publicação foi ignorada e nenhuma release foi criada. `system.json` está em 1.0.0.260; `manifest.json` continua em 1.0.0.258. A homologação visual e funcional no Foundry VTT 14.360 ainda precisa ser executada. Consulte [a matriz de homologação](./FOUNDRY_VALIDATION_1.0.0.260.md).
 
 ## 1.0.0.259 — pacote de integração anterior, substituído pela preparação 1.0.0.260
 
