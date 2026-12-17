@@ -347,3 +347,27 @@ Escopo e limites:
 - As opções dinâmicas continuam sendo descobertas progressivamente a partir dos recursos carregados; não existe ainda uma API de facets que enumere todos os tipos disponíveis sem percorrer o catálogo. Portanto, a lista não deve ser interpretada como inventário global antes de todas as páginas serem carregadas.
 - Não foi criada nesta etapa uma consulta paralela para enumerar tipos: sem suporte de facets nos providers, isso exigiria varrer o catálogo completo em segundo plano e duplicaria trabalho de leitura. A implementação mantém sugestões incrementais, sem prometer completude antecipada.
 - A revisão dos filtros combinados e dos totais por pasta continua em andamento; esta correção resolve a divergência de apresentação/valor, não substitui essa auditoria.
+
+
+## 21. Paginação de referências Foundry e feedback de carregamento
+
+A auditoria das pastas encontrou um caminho diferente da listagem normal: recursos atribuídos ou adicionados como atalhos são resolvidos por referências UUID. O provider Foundry resolvia todas as referências recebidas em uma única resposta e declarava `hasMore: false`, ignorando o limite e o cursor. Quando uma pasta continha mais referências do que a página visível, o registro podia cortar a resposta global sem receber um cursor para buscar o restante. Isso fazia recursos desaparecerem das páginas seguintes.
+
+Correção:
+- A resolução de referências Foundry agora aplica o mesmo limite e cursor usados na listagem normal.
+- O total representa todas as referências válidas que passaram pelos filtros; cada página informa `hasMore` e `nextCursor` coerentes.
+- A ordenação continua sendo aplicada antes do recorte da página, mantendo a ordem estável entre consultas.
+- Foi adicionado teste de três páginas com cinco referências, verificando ordem, total, continuidade e ausência de duplicatas/perdas.
+
+A camada de apresentação também foi ajustada:
+- Quando a filtragem local de uma pasta ainda pode excluir recursos em páginas posteriores, o contador deixa de apresentar o total bruto como se fosse o total final. Ele informa que o total está em apuração até a paginação terminar.
+- Em falhas durante a continuação, o Explorer preserva os recursos já exibidos e o cursor anterior, permitindo nova tentativa em vez de encerrar silenciosamente a paginação.
+- O comando de continuação fica desabilitado e muda para “Carregando…” durante a consulta; após falha, o rótulo passa a “Tentar novamente”.
+- O estado do contador continua usando a linguagem de ordenação global/parcial já estabelecida.
+
+Limites:
+- A descoberta de categorias e tipos continua progressiva, baseada nos recursos carregados; esta etapa não adiciona facets globais.
+- A contagem exata de uma pasta só é apresentada depois que a filtragem local e a paginação terminam.
+- Não houve alteração de tema, paleta, tokens visuais do Foundry ou aparência de cartões.
+
+A validação automatizada do novo HEAD será registrada após a execução da CI. A inspeção visual e de teclado no Foundry permanece pendente.

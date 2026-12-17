@@ -59,6 +59,8 @@ export function createFoundryLibraryProvider({ documentBridge } = {}) {
       if (typeof documentBridge.reference !== "function") {
         throw new Error("O bridge de documentos não oferece referências estáveis para esta consulta.");
       }
+      const offset = safeOffset(cursor);
+      const pageSize = safeLimit(limit);
       const records = await Promise.all(requestedIds.map(async uuid => {
         try {
           const document = await documentBridge.resolve({ uuid });
@@ -67,7 +69,7 @@ export function createFoundryLibraryProvider({ documentBridge } = {}) {
           return null;
         }
       }));
-      const items = records.filter(record =>
+      const ordered = records.filter(record =>
         record &&
         !(record.documentName === "Item" && String(record.documentType ?? "").toLocaleLowerCase() === "weapon") &&
         (requestedType === "all" || record.type === requestedType) &&
@@ -76,7 +78,15 @@ export function createFoundryLibraryProvider({ documentBridge } = {}) {
         (!requestedTags.length || requestedTags.every(tag => resource.tags.some(value => value.toLocaleLowerCase() === tag))) &&
         (origin === "all" || resource.origin === origin)
       ).sort((left, right) => compareLibraryResources(left, right, normalizeLibrarySortMode(sortMode)));
-      return { items, total: items.length, hasMore: false, nextCursor: null, errors: [] };
+      const items = ordered.slice(offset, offset + pageSize);
+      const hasMore = offset + items.length < ordered.length;
+      return {
+        items,
+        total: ordered.length,
+        hasMore,
+        nextCursor: hasMore ? offset + items.length : null,
+        errors: []
+      };
     }
 
     const offset = safeOffset(cursor);

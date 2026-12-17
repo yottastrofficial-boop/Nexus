@@ -303,6 +303,39 @@ const favoriteExcluded = await foundryProvider.list({
 assert.equal(favoriteExcluded.total, 0,
   "A referenced Foundry resource must not bypass the active text query.");
 
+const pagedReferenceRecords = new Map(Array.from({ length: 5 }, (_, index) => {
+  const uuid = `Actor.page-${index}`;
+  return [uuid, {
+    uuid, type: "actors", documentName: "Actor", documentType: "",
+    name: `Personagem ${index}`, img: "", isCompendium: false
+  }];
+}));
+const pagedReferenceProvider = createFoundryLibraryProvider({
+  documentBridge: {
+    types: { actors: {} },
+    async list() { return { items: [], total: 0, hasMore: false, errors: [] }; },
+    async resolve({ uuid }) {
+      const record = pagedReferenceRecords.get(uuid);
+      if (!record) throw new Error("missing");
+      return record;
+    },
+    reference(document) { return document; }
+  }
+});
+const referenceIds = [...pagedReferenceRecords.keys()];
+const referencePageOne = await pagedReferenceProvider.list({ ids: referenceIds, limit: 2 });
+const referencePageTwo = await pagedReferenceProvider.list({ ids: referenceIds, limit: 2, cursor: referencePageOne.nextCursor });
+const referencePageThree = await pagedReferenceProvider.list({ ids: referenceIds, limit: 2, cursor: referencePageTwo.nextCursor });
+assert.deepEqual(referencePageOne.items.map(item => item.id), referenceIds.slice(0, 2));
+assert.equal(referencePageOne.total, 5);
+assert.equal(referencePageOne.hasMore, true);
+assert.deepEqual(referencePageTwo.items.map(item => item.id), referenceIds.slice(2, 4));
+assert.equal(referencePageTwo.hasMore, true);
+assert.deepEqual(referencePageThree.items.map(item => item.id), referenceIds.slice(4));
+assert.equal(referencePageThree.hasMore, false);
+assert.equal(new Set([...referencePageOne.items, ...referencePageTwo.items, ...referencePageThree.items].map(item => item.id)).size, 5,
+  "Foundry references must paginate without dropping or repeating resources.");
+
 const registry = createLibraryResourceRegistry();
 registry.register(nexusProvider);
 registry.register(foundryProvider);

@@ -139,10 +139,13 @@ export function retainVisibleLibrarySelection(selectedKeys, visibleKeys) {
 
 /** Merges catalog pages by stable resource identity, preserving the first occurrence. */
 /** Describes the actual scope of the current catalog ordering while pagination is incomplete. */
-export function formatLibraryCatalogCount({ loadedCount = 0, total = 0, hasMore = false, hasErrors = false, sortComplete = false } = {}) {
+export function formatLibraryCatalogCount({ loadedCount = 0, total = 0, hasMore = false, hasErrors = false, sortComplete = false, totalKnown = true } = {}) {
   const loaded = Math.max(0, Math.floor(Number(loadedCount) || 0));
   const found = Math.max(loaded, Math.floor(Number(total) || 0));
   const sourceWarning = hasErrors ? " · fontes indisponíveis" : "";
+  if (!totalKnown && hasMore) {
+    return `${loaded} carregados · total em apuração · ${sortComplete ? "ordenação global preservada" : "ordenação aplicada aos itens carregados"}${sourceWarning}`;
+  }
   return hasMore
     ? `${loaded} carregados de ${found} encontrados · ${sortComplete ? "ordenação global preservada" : "ordenação aplicada aos itens carregados"}${sourceWarning}`
     : `${loaded} exibidos · ${found} encontrados${sourceWarning}`;
@@ -1973,9 +1976,16 @@ export function createLibraryCatalogExplorer({
           return assignedFolder === currentFolder || shortcutKeys.has(key) || (!assignedFolder && resource.libraryFolderId === currentFolder);
         });
         page.items = [...new Map(page.items.map(resource => [resourceKey(resource), resource])).values()];
+        page.totalKnown = !page.hasMore;
         if (!page.hasMore) page.total = page.items.length;
       } catch (error) {
-        page = { items: [], total: 0, hasMore: false, cursor: {}, errors: [{ message: String(error?.message ?? error) }] };
+        page = {
+          items: [],
+          total: currentResources.length,
+          hasMore: append && hasMore,
+          cursor: append ? cursor : {},
+          errors: [{ message: String(error?.message ?? error) }]
+        };
       }
     } else if (smartKeys) {
       try {
@@ -1997,7 +2007,13 @@ export function createLibraryCatalogExplorer({
           isCurrent: () => version === renderRequestVersion
         });
       } catch (error) {
-        page = { items: [], total: 0, hasMore: false, cursor: { smartOffset: smartKeys.length }, errors: [{ message: String(error?.message ?? error) }] };
+        page = {
+          items: [],
+          total: smartTotal ?? currentResources.length,
+          hasMore: append && hasMore,
+          cursor: { smartOffset },
+          errors: [{ message: String(error?.message ?? error) }]
+        };
       }
       if (!page) return;
       smartOffset = page.cursor.smartOffset;
@@ -2015,15 +2031,21 @@ export function createLibraryCatalogExplorer({
           sortMode: currentSortMode
         });
       } catch (error) {
-        page = { items: [], total: 0, hasMore: false, cursor: {}, errors: [{ message: String(error?.message ?? error) }] };
+        page = {
+          items: [],
+          total: currentResources.length,
+          hasMore: append && hasMore,
+          cursor: append ? cursor : {},
+          errors: [{ message: String(error?.message ?? error) }]
+        };
       }
     }
     if (version !== renderRequestVersion) return;
 
     page.items = (Array.isArray(page.items) ? page.items : []).filter(resource => !hiddenResourceKeySet.has(resourceKey(resource)));
     page.total = Math.max(page.items.length, Number(page.total) || 0);
-    cursor = page.cursor ?? {};
-    hasMore = Boolean(page.hasMore);
+    cursor = page.cursor ?? (append ? cursor : {});
+    hasMore = Boolean(page.hasMore || (append && page.errors?.length && hasMore));
     if (!append) {
       selection.retainVisible(page.items.map(resourceKey));
       notifySelectionChanged();
@@ -2127,7 +2149,7 @@ export function createLibraryCatalogExplorer({
       renderEmpty(message);
     }
     if (hasMore) {
-      const loadMore = makeElement("button", "nexus-library-load-more", "Carregar mais");
+      const loadMore = makeElement("button", "nexus-library-load-more", page.errors?.length ? "Tentar novamente" : "Carregar mais");
       loadMore.type = "button";
       loadMore.dataset.libraryLoadMore = "";
       container.append(loadMore);
@@ -2136,7 +2158,14 @@ export function createLibraryCatalogExplorer({
     const count = container.closest("[data-library-section-panel]")?.querySelector("[data-library-collection-count]");
     if (heading) heading.textContent = "Biblioteca";
     if (count) {
-      count.textContent = formatLibraryCatalogCount({ loadedCount: currentResources.length, total: page.total, hasMore, hasErrors: Boolean(page.errors?.length), sortComplete: page.sortComplete === true });
+      count.textContent = formatLibraryCatalogCount({
+        loadedCount: currentResources.length,
+        total: page.total,
+        hasMore,
+        hasErrors: Boolean(page.errors?.length),
+        sortComplete: page.sortComplete === true,
+        totalKnown: page.totalKnown !== false
+      });
       if (page.errors?.length) {
         count.title = page.errors.map(error => String(error?.message ?? error)).join("\n");
       } else count.removeAttribute("title");
@@ -2194,7 +2223,8 @@ export function createLibraryCatalogExplorer({
     }
     const loadMore = target?.closest("[data-library-load-more]");
     if (loadMore && container.contains(loadMore)) {
-      loadMore.remove();
+      loadMore.disabled = true;
+      loadMore.textContent = "Carregando…";
       await render({ append: true });
       return;
     }
