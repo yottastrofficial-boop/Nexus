@@ -331,3 +331,18 @@ Limites e cautelas:
 - A ordenação global não equivale a uma fotografia transacional: alterações em documentos entre páginas podem mudar posições e totais. A deduplicação por identidade continua protegendo a apresentação, mas uma futura camada de snapshot seria necessária para consistência absoluta durante mutações concorrentes.
 
 Validação: **Validate NEXUS #6764** concluiu com sucesso, incluindo validação do pacote e regressões sobre o HEAD `e0737a7`. A inspeção visual no Foundry continua necessária para confirmar a legibilidade do contador em larguras reduzidas.
+
+
+## 20. Identidade consistente nas sugestões de tipo
+
+A revisão da descoberta de categorias e tipos encontrou uma divergência entre o valor enviado pelo filtro e o rótulo apresentado nas sugestões. Para documentos Foundry, o tipo de recurso é a coleção (por exemplo, `items`), enquanto `documentType` pode conter um subtipo interno. A lista de sugestões usava o subtipo como rótulo, mas mantinha o valor da coleção. Isso tornava a escolha visualmente ambígua e podia levar o usuário a digitar o rótulo exibido, que não corresponde ao valor consultado.
+
+Correção aplicada:
+- As sugestões de tipo passam a usar o identificador canônico do filtro tanto como valor quanto como rótulo.
+- O subtipo Foundry continua preservado nos metadados do recurso e pode continuar sendo exibido em detalhes; ele não é apresentado como se fosse o valor do filtro de coleção.
+- A regra foi extraída para uma função pura e coberta por teste, incluindo o caso de documentos com `type: items` e `documentType: weapon`.
+
+Escopo e limites:
+- Não houve alteração no contrato de tipos dos providers, nos metadados Foundry, na busca estruturada, nem na persistência.
+- As opções dinâmicas continuam sendo descobertas progressivamente a partir dos recursos carregados; não existe ainda uma API de facets que enumere todos os tipos disponíveis sem percorrer o catálogo. Portanto, a lista não deve ser interpretada como inventário global antes de todas as páginas serem carregadas.
+- A revisão dos filtros combinados e dos totais por pasta continua em andamento; esta correção resolve a divergência de apresentação/valor, não substitui essa auditoria.
