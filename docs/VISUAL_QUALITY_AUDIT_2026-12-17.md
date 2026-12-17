@@ -278,3 +278,22 @@ O título do grupo agora usa 12px, peso 650 e capitalização natural; os comand
 A alteração é restrita à apresentação tipográfica. Não altera comandos, listeners, atalhos, seleção, filtros, operações, navegação, redimensionadores ou persistência. O contrato `library-final-cascade-layout.test.mjs` protege os novos tamanhos e a ausência de caixa alta/tracking artificial.
 
 Validação estática da cascata final e do contrato: realizada. Execução Node e inspeção no Foundry continuam pendentes.
+
+
+## Décima nona rodada — reconstrução do editor de Comportamento
+
+A auditoria encontrou duas camadas concorrentes para o mesmo editor: um bloco antigo no Design System e uma composição mais recente nos painéis flutuantes. A diferença de especificidade fazia regras antigas continuarem impondo superfícies e cartões, mesmo com a reconstrução mais recente presente. O estado inicial também herdava um empty state genérico tracejado.
+
+Correções estruturais:
+- Removido do Design System o bloco duplicado de estilos do construtor de fluxos; os painéis flutuantes passam a ser a única camada visual proprietária desse editor.
+- Retirado o estado inicial de Comportamento do seletor genérico de empty states tracejados.
+- Fluxos agora formam uma lista contínua separada por divisores, em vez de cartões independentes.
+- Estados de integridade deixaram de usar badges em formato de pílula; continuam textuais e semanticamente diferenciados.
+- Condições passaram a ser linhas de formulário separadas por divisores, sem caixa e fundo próprios.
+- A sequência de ações foi transformada em uma trilha vertical de etapas, com marcador lateral discreto; cada ação deixa de ser um cartão aninhado.
+- Avisos de configuração mantêm o marcador de atenção, mas sem fundo decorativo.
+- Estado sem comportamentos permanece como orientação e ação direta, sem moldura tracejada.
+
+Preservados: renderizador, atributos data-*, listeners, estado de expansão, busca, seleção do componente, biblioteca de comportamentos, gatilhos, condições, sequência, ações, atalhos, conflitos, prévias de mídia e configurações avançadas. O contrato do editor foi ampliado para proteger tanto a camada única quanto a nova hierarquia.
+
+Validação desta rodada: inspeção estática de seletores e contratos; testes Node e inspeção visual no Foundry ainda precisam ser executados.
