@@ -261,6 +261,7 @@ export function createFoundryDocumentBridge({
 
   return Object.freeze({
     types: DOCUMENT_TYPES,
+    supportsStableSort: true,
     list,
     resolve,
     reference
