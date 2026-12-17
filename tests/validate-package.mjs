@@ -538,6 +538,7 @@ const actorPropertyDefinitions = await read("scripts/core/actor-property-definit
 const template = await read("templates/actors/actor-sheet.hbs");
 const skills = await read("scripts/core/skills.js");
 const css = await read("styles/nexus-v1.0.0.css");
+const floatingPanelCss = await read("styles/nexus-floating-panels.css");
 const readme = await read("README.md");
 const changelog = (await read("CHANGELOG.md")) + "\n" + (await read("docs/archive/CHANGELOG_PRE_1.0.0.70.md"));
 const interactions = await read("scripts/core/interactions.js");
@@ -676,7 +677,7 @@ assert.match(sheet, /NexusPanelWindow/, "Cada ferramenta deve abrir em uma janel
 assert.match(sheet, /data-nexus-floating-for/, "O portal flutuante deve pertencer à ficha que o criou");
 assert.match(template, /data-appearance-panel="settings"/, "O painel de configurações deve estar acessível pela barra lateral interna");
 assert.match(template, /data-appearance-panel="behavior"/, "O editor de comportamento deve estar acessível pela barra lateral interna");
-assert.match(css, /nexus-behavior-editor button:not\(:disabled\)[\s\S]*cursor:pointer!important/, "Botões de comportamento devem restaurar o cursor de interação");
+assert.match(floatingPanelCss, /\.nexus-interaction-add-flow\s*\{[^}]*cursor:\s*pointer/s, "O botão de adicionar comportamento deve indicar interação sem depender de !important");
 assert.match(canvasPlayInteractions, /onPointerMove[\s\S]*card\.style\.setProperty\("cursor", "pointer", "important"\)/, "Cards com gatilhos devem exibir a mãozinha no Modo Padrão");
 assert.equal(normalizeNexusPropertyPath("for.value"), "attributes.for.value");
 assert.equal(normalizeNexusPropertyPath("attribute.for.value"), "attributes.for.value");
@@ -1340,7 +1341,24 @@ const blockClose = (template.match(/\{\{\/(?:if|unless|each|with)\}\}/g) ?? []).
 assert.equal(blockOpen, blockClose, "Blocos Handlebars não estão balanceados");
 
 let depth = 0;
-for (const char of css) {
+let inComment = false;
+let quote = "";
+let escaped = false;
+for (let index = 0; index < css.length; index++) {
+  const char = css[index];
+  const next = css[index + 1];
+  if (inComment) {
+    if (char === "*" && next === "/") { inComment = false; index++; }
+    continue;
+  }
+  if (quote) {
+    if (escaped) { escaped = false; continue; }
+    if (char === "\\") { escaped = true; continue; }
+    if (char === quote) quote = "";
+    continue;
+  }
+  if (char === "/" && next === "*") { inComment = true; index++; continue; }
+  if (char === '"' || char === "'") { quote = char; continue; }
   if (char === "{") depth++;
   if (char === "}") depth--;
   assert.ok(depth >= 0, "CSS fecha um bloco antes de abri-lo");
@@ -1368,15 +1386,16 @@ assert.match(template, /data-interaction-editor/, "O editor de fluxos deve exist
 assert.match(template, /data-tool-panel="behavior"/, "Comportamento deve possuir um painel independente");
 assert.match(template, /data-tool-panel="settings"/, "Configurações deve possuir um painel independente");
 assert.doesNotMatch(template, /data-inspector-tab-panel="behavior"/, "Comportamento não deve permanecer dentro do Inspector");
-assert.match(template, /data-settings-section="organization"/, "Configurações deve possuir navegação lateral por seção");
+assert.match(template, /class="nexus-settings-section"[\s\S]*?<h3>Organização<\/h3>/, "Configurações deve manter a seção de organização e seus controles");
+assert.doesNotMatch(template, /data-settings-section=/, "Uma única seção não deve receber navegação redundante.");
 assert.match(template, /data-appearance-panel="behavior"/, "A navegação interna deve abrir o painel Comportamento");
 assert.match(template, /data-appearance-panel="settings"/, "A navegação interna deve abrir o painel Configurações");
 assert.match(sheetCode, /this\._openFloatingPanel/, "A seleção deve ativar o painel flutuante de propriedades");
 assert.match(css, /\.nexus-sheet\[data-mode="edit"\] \.nexus-workspace\.nexus-workspace-clean[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)/, "A ficha deve recuperar toda a largura após remover as barras laterais internas");
 assert.match(sheetCode, /nexus-behavior-editor \[data-interaction-action\]/, "As ações do editor devem funcionar fora do Inspector");
 assert.match(sheetCode, /rememberedTab\) \? "card" : rememberedTab/, "O Inspector deve restaurar somente abas existentes");
-assert.match(css, /nexus-settings-rail/, "Configurações deve reutilizar a navegação lateral");
-assert.match(css, /nexus-behavior-editor \.nexus-interaction-action-config/, "O editor ampliado deve distribuir as configurações em colunas");
+assert.match(css, /nexus-appearance-rail/, "Configurações deve reutilizar a navegação lateral compartilhada da ficha");
+assert.match(floatingPanelCss, /\.nexus-interaction-action-config\s*\{/, "O editor ampliado deve distribuir as configurações em colunas na camada proprietária de painéis flutuantes");
 assert.match(interactions, /el\("details","nexus-interaction-flow"\)/, "Cada comportamento deve ser apresentado em um cartão expansível");
 assert.match(interactions, /nexus-interaction-condition-row/, "As regras devem permitir editar propriedade, comparação e valor em campos próprios");
 
@@ -1634,19 +1653,19 @@ assert.match(sheetCode, /gesture=\{type:"marquee",pointerId:event\.pointerId,sta
 assert.ok(sheetCode.includes('if (["component", "behavior"].includes(key))') && sheetCode.includes("if (!editorPanelsOpen && this.element?.isConnected)"), "A seleção deve ser limpa quando a última janela de edição for fechada");
 assert.ok(sheetCode.includes("nextControl?.focus({ preventScroll: true })"), "O editor deve preservar o foco após atualizar um campo");
 assert.ok(css.includes("min-height:38px"), "Os controles do editor devem ter dimensões legíveis");
-assert.match(css, /\.nexus-interaction-condition-row\s*\{\s*grid-template-columns:\s*minmax\(0,1\.2fr\)/, "As regras devem distribuir propriedade, comparação, valor e remoção em uma linha compacta");
+assert.match(floatingPanelCss, /\.nexus-interaction-condition-row\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0,\s*1\.2fr\)/, "As regras devem distribuir propriedade, comparação, valor e remoção em uma linha compacta");
 assert.ok(interactions.includes("nexus-interaction-condition-group"), "Condições devem possuir grupo dedicado");
 assert.ok(interactions.includes('el("details","nexus-interaction-flow")'), "Os comportamentos devem ser apresentados em cartões expansíveis");
 assert.ok(interactions.includes("panel.dataset.interactionFlowPanel"), "Cada cartão deve preservar a identidade do comportamento correspondente");
 assert.doesNotMatch(interactions,/summary\.textContent="QUANDO/, "O resumo textual QUANDO/SE/ENTÃO deve ser removido");
-assert.ok(css.includes(".nexus-interaction-group-heading h6"), "Os títulos compactos dos grupos devem ter estilo próprio");
-assert.ok(css.includes(".nexus-interaction-trigger-row"), "As interações devem ter linhas compactas e alinhadas");
+assert.ok(floatingPanelCss.includes(".nexus-interaction-group-heading h6"), "Os títulos compactos dos grupos devem ter estilo próprio");
+assert.ok(floatingPanelCss.includes(".nexus-interaction-trigger-row"), "As interações devem ter linhas compactas e alinhadas");
 assert.ok(css.includes(".nexus-library-flow-details"), "A Biblioteca deve reservar uma área de detalhes para fluxos");
 assert.ok(css.includes(".nexus-component.nexus-component-corner-square-br"), "O arredondamento deve ser controlado por classes de cantos individuais");
-assert.ok(css.includes("grid-template-columns: minmax(0,1.2fr) minmax(74px,.8fr) minmax(0,.9fr) auto"), "Os campos das regras devem manter proporções compactas");
+assert.match(floatingPanelCss, /grid-template-columns:\s*minmax\(0,\s*1\.2fr\)\s+minmax\(74px,\s*\.8fr\)\s+minmax\(0,\s*\.9fr\)\s+auto/, "Os campos das regras devem manter proporções compactas");
 assert.ok(css.includes("width:min(400px,calc(100vw - 24px))"), "Painéis compactos devem compartilhar largura");
 assert.ok(css.includes("width:min(400px,calc(100vw - 24px))"), "Estrutura de dados deve usar largura compacta padronizada");
-assert.ok(css.includes(".nexus-interaction-action-head{display:grid"), "Cabeçalho da ação deve alinhar título, ativo e ferramentas");
+assert.match(floatingPanelCss, /\.nexus-interaction-action-head\s*\{[\s\S]*?display:\s*grid/, "Cabeçalho da ação deve alinhar título, ativo e ferramentas");
 assert.ok(css.includes("width:min(900px,calc(100vw - 24px))"), "Comportamento e Biblioteca devem compartilhar a mesma largura");
 assert.match(interactions,/condition-row/, "Condição deve renderizar linha sem legendas redundantes");
 assert.match(interactions,/control\("input",pathValue/,"A propriedade da regra deve ser digitável diretamente");
@@ -1656,8 +1675,8 @@ assert.match(interactions,/dataset\.interactionPropertyInput/,"Campos de texto d
 assert.match(interactions,/dataset\.rollFormulaInput/,"Fórmulas devem oferecer o buscador de propriedades e aliases");
 assert.match(interactions,/nexus-interaction-trigger-tools/,"Controles de gatilho devem compartilhar uma área de ferramentas alinhada");
 
-assert.match(css,/\.nexus-interaction-action-config\s*\{\s*display:\s*grid/, "As configurações de cada ação devem usar uma grade compacta");
-assert.match(css,/\.nexus-panel-window \.nexus-tool-panel\[data-tool-panel="style"\] \.nexus-global-color-grid\{display:flex!important;flex-direction:column!important/, "Aparência deve manter controles de cor em lista alinhada");
+assert.match(floatingPanelCss,/\.nexus-interaction-action-config\s*\{[\s\S]*?display:\s*grid/, "As configurações de cada ação devem usar uma grade compacta");
+assert.match(floatingPanelCss,/\.nexus-tool-panel\[data-tool-panel="style"\] \.nexus-global-color-grid\s*\{[\s\S]*?display:\s*flex;[\s\S]*?flex-direction:\s*column/, "Aparência deve manter controles de cor em lista alinhada na camada de painéis flutuantes");
 assert.ok(css.includes("height:min(600px,calc(100vh - 24px))"), "Comportamento e Biblioteca devem compartilhar a mesma altura");
 const fakeLibraryActor={
   flags:{nexus:{}},
@@ -1681,15 +1700,15 @@ assert.match(sheetCode,/config\.mode === "skill"/);
 assert.match(sheetCode,/getInteractionLibrary\(this\.actor\)/);
 assert.match(interactions,/nexus-interaction-flow-content/);
 assert.match(interactions,/Salvar na biblioteca/);
-assert.match(css,/nexus-interaction-flow-summary/);
+assert.match(floatingPanelCss,/nexus-interaction-flow-summary/);
 assert.match(css,/nexus-library-assets \.nexus-library-preview-stage/);
 assert.doesNotMatch(template,/<option value="fill">Esticar<\/option>/);
 console.log("NEXUS: biblioteca de fluxos, modelo de rolagem de perícia e proporção de assets verificados.");
 
 assert.ok(interactions.includes("nexus-interaction-action-title"), "Título das ações deve possuir contêiner próprio");
 assert.ok(interactions.includes("fa-arrow-up") && interactions.includes("fa-trash"), "Controles das ações devem usar ícones semânticos");
-assert.ok(css.includes(".nexus-interaction-action-title{display:block"), "Título das ações deve ter largura e quebra de linha controladas");
-assert.ok(css.includes("nexus-alias-create,") && css.includes("background:transparent !important"), "Estrutura de dados deve evitar painéis aninhados redundantes");
+assert.match(floatingPanelCss, /\.nexus-interaction-action-title\s*\{[\s\S]*?width:\s*100%[\s\S]*?min-width:\s*0/, "Título das ações deve ter largura e quebra de linha controladas");
+assert.match(floatingPanelCss, /\.nexus-alias-create\s*\{[\s\S]*?border:\s*0;[\s\S]*?background:\s*transparent/, "Estrutura de dados deve evitar painéis aninhados redundantes na camada de painéis flutuantes");
 assert.ok(css.includes("width:min(400px,calc(100vw - 24px))"), "Estrutura de dados deve usar largura compacta padronizada");
 
 assert.ok(css.includes(':has(.nexus-library-panel) {'), "Biblioteca deve possuir dimensionamento próprio");
@@ -1697,7 +1716,7 @@ assert.ok(css.includes('grid-template-columns:minmax(0,1fr) minmax(240px,270px)'
 assert.ok(css.includes(".nexus-library-folders button.active"), "Pastas da Biblioteca devem ter navegação visual própria");
 assert.ok(css.includes("grid-template-columns:68px minmax(0,1fr)"), "Cartões da Biblioteca devem usar miniatura e conteúdo lado a lado");
 assert.doesNotMatch(css, /:has\(\.nexus-tool-panel:not\(\.nexus-behavior-editor\):not\(\.nexus-alias-manager\)\)/, "Dimensionamento compacto não pode atingir genericamente a Biblioteca");
-assert.ok(css.includes("grid-template-columns:minmax(0,1fr) minmax(130px,160px)"), "Seletores de cor devem usar linhas consistentes com largura útil");
+assert.match(floatingPanelCss, /\.nexus-global-color-grid > label\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\) minmax\(112px, 140px\)/, "Seletores de cor devem usar linhas consistentes com largura útil na camada de Aparência");
 
 assert.ok(!template.includes("nexus-behavior-header"), "O cabeçalho redundante do painel Comportamento deve ser removido");
 assert.match(interactions,/nexus-interaction-trigger-row/, "Gatilhos devem usar seletor direto dentro de cartão");
@@ -1705,7 +1724,7 @@ assert.match(interactions,/evaluateNexusCondition/, "Condições devem usar o av
 assert.match(interactions,/nexus-interaction-action-active/, "O estado Ativa deve ficar junto ao título da ação");
 assert.match(sheetCode,/--nexus-state-success/, "Temas devem expor cores semânticas de estado");
 assert.match(css,/--nexus-scrollbar-thumb-hover/, "Temas devem centralizar estados das barras de rolagem");
-assert.ok(css.includes("grid-template-columns:minmax(0,1fr) minmax(130px,160px)"), "Color pickers devem ter distribuição previsível");
+assert.match(floatingPanelCss, /\.nexus-global-color-grid > label\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\) minmax\(112px, 140px\)/, "Color pickers devem ter distribuição previsível");
 
 assert.match(interactions,/nexus-interaction-trigger-row/, "Gatilhos devem usar cartões com borda própria");
 assert.match(interactions,/collectInteractionPropertyPaths/, "Editor deve descobrir propriedades do ator para condições");

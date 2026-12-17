@@ -19,8 +19,10 @@ assert.ok(system.styles.length >= manifest.styles.length,
   "A build em preparação pode acrescentar camadas de estilo sem alterar o pacote estável.");
 assert.ok(system.styles.indexOf("styles/nexus-design-system.css") < system.styles.indexOf("styles/nexus-floating-panels.css"),
   "The specialized floating-window shell must load after the Design System.");
-assert.equal(system.styles.at(-1), "styles/nexus-library-final-overrides.css",
-  "The Library cascade must load last without changing the floating-window layer.");
+const libraryStyleIndex = system.styles.indexOf("styles/nexus-library-final-overrides.css");
+const actorSheetStyleIndex = system.styles.indexOf("styles/nexus-actor-sheet-quality.css");
+assert.ok(libraryStyleIndex >= 0 && actorSheetStyleIndex === system.styles.length - 1 && libraryStyleIndex < actorSheetStyleIndex,
+  "The Library cascade must load after shared/floating styles, while actor-sheet quality remains the final specialized layer.");
 
 assert.match(sheet, /panelKeys\.filter\(key => key !== "library"\)/,
   "The Library must be excluded from the shared medium-menu dimensions.");
@@ -87,8 +89,8 @@ assert.match(styles, /\.nexus-library-details[\s\S]*?overflow:\s*auto/);
 assert.match(styles, /\.nexus-library-sidebar-resizer[\s\S]*?display:\s*none\s*!important/);
 
 assert.match(template, /data-tool-panel="style"/);
-assert.match(template, /<h3>Tipografia<\/h3>/,
-  "The typography section heading must remain present in the Appearance panel.");
+assert.match(template, /<h4>Tipografia<\/h4>/,
+  "The typography subsection heading must remain present in the Appearance panel.");
 assert.match(libraryTemplate, /data-library-search/,
   "The Library's actual resource search must remain available.");
 assert.doesNotMatch(template + libraryTemplate, /Adicionar elemento à ficha|Buscar componentes/i,
@@ -112,10 +114,10 @@ assert.match(designStudioTemplate, /nexus-design-studio-shell nexus-design-studi
 assert.match(libraryTemplate, /nexus-library-standalone nexus-ui-surface/,
   "The standalone Library must expose the shared surface hook.");
 
-assert.ok(designSystem.includes(".nexus-behavior-editor .nexus-interaction-flowbar"),
-  "The behavior builder must use the shared visual design tokens.");
-assert.ok(designSystem.includes(".nexus-behavior-editor .nexus-interaction-flow-content"),
-  "Flow cards must use the shared spacing and surface system.");
+assert.ok(styles.includes(".nexus-interaction-flowbar") && styles.includes("var(--nexus-panel-border"),
+  "The behavior builder must use the floating-panel layer and shared semantic tokens.");
+assert.ok(styles.includes(".nexus-interaction-flow-content"),
+  "Flow cards must remain owned by the floating-panel presentation layer.");
 assert.ok(designSystem.includes(":not([aria-label]):not(:has(> i:only-child))"),
   "Shared button sizing must not distort accessible icon-only controls.");
 

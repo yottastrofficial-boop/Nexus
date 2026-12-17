@@ -27,13 +27,10 @@ export function renderExplorerTree({
   }
   const scrollTop = container.scrollTop;
   const focused = container.contains(documentRef.activeElement) ? documentRef.activeElement : null;
-  const focus = focused?.dataset?.libraryFolderToggle
-    ? { type: "toggle", id: focused.dataset.libraryFolderToggle }
-    : focused?.dataset?.libraryFolderItem
-      ? { type: "item", id: focused.dataset.libraryFolderItem }
-      : focused?.dataset?.libraryFolder
-        ? { type: "folder", id: focused.dataset.libraryFolder }
-        : null;
+  const focusedRow = focused?.closest?.("[data-library-folder-item]");
+  const focus = focusedRow
+    ? { id: folderId(focusedRow.dataset.libraryFolderItem) }
+    : null;
   const index = createExplorerTreeIndex(nodes);
   const collapsed = collapsedIds instanceof Set ? collapsedIds : new Set(collapsedIds ?? []);
   let tabStopAssigned = false;
@@ -123,17 +120,11 @@ export function renderExplorerTree({
 
   container.scrollTop = scrollTop;
   if (focus) {
-    const selector = focus.type === "toggle" ? "[data-library-folder-toggle]"
-      : focus.type === "item" ? "[data-library-folder-item]" : "[data-library-folder]";
-    const key = focus.type === "toggle" ? "libraryFolderToggle"
-      : focus.type === "item" ? "libraryFolderItem" : "libraryFolder";
-    const target = [...container.querySelectorAll(selector)].find(element => element.dataset[key] === focus.id);
+    const target = [...container.querySelectorAll("[data-library-folder-item]")]
+      .find(item => folderId(item.dataset.libraryFolderItem) === focus.id);
     if (target && !isHiddenByAncestor(target, container)) {
-      const focusedRow = target.closest?.("[data-library-folder-item]");
-      if (focusedRow) {
-        container.querySelectorAll("[data-library-folder-item]").forEach(item => { item.tabIndex = -1; });
-        focusedRow.tabIndex = 0;
-      }
+      container.querySelectorAll("[data-library-folder-item]").forEach(item => { item.tabIndex = -1; });
+      target.tabIndex = 0;
       target.focus({ preventScroll: true });
     }
     container.scrollTop = scrollTop;

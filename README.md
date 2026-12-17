@@ -16,13 +16,12 @@ O NEXUS não pretende substituir o Foundry VTT: ele utiliza o Foundry como plata
 
 ## Estado do projeto
 
-- **Versão em preparação:** 1.0.0.259.
-- **Versão 1.0.0.258:** última versão estável publicada.
+- **Versão 1.0.0.259:** última versão estável publicada.
 - **Compatibilidade:** Foundry VTT 14, build 360.
 - **Plataforma-alvo:** Foundry Virtual Tabletop 14, build 360.
 - **Idioma da interface:** português (Brasil).
 
-A build 1.0.0.259 incorpora as correções recentes da Biblioteca, incluindo a cascata final de layout, o rodapé de operações, a organização dos menus e ajustes de posicionamento e interação. Os testes automatizados e a construção do pacote são etapas obrigatórias; a homologação visual e funcional no Foundry real continua necessária antes da publicação estável.
+A versão 1.0.0.259 incorpora as correções recentes da Biblioteca, incluindo a cascata final de layout, o rodapé de operações, a organização dos menus e ajustes de posicionamento e interação. O pacote foi construído e validado pelo fluxo oficial; a homologação visual e funcional no Foundry VTT 14.360 continua pendente e não é substituída pelos testes automatizados.
 
 ## Instalação
 

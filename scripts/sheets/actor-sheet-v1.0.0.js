@@ -398,7 +398,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (panel && !panel.hidden) this._pendingAliasScrollTop = panel.scrollTop;
     const scrollSelectors = [
       ".window-content", ".application-content", ".nexus-native-panel-content",
-      ".nexus-tool-panel", ".nexus-appearance-drawer", ".nexus-settings-drawer",
+      ".nexus-tool-panel", ".nexus-appearance-drawer", ".nexus-settings-panel",
       ".nexus-behavior-editor", ".nexus-interaction-editor",
       ".nexus-property-presentation-editor", ".nexus-canvas-scroll",
       ".nexus-sidebar-left", ".nexus-sidebar-right", ".nexus-library-grid",
@@ -4008,16 +4008,6 @@ if (!hasPath) propertyValueInput.value = "";
       panel.classList.add("nexus-native-panel-content");
       panels.set(key, panel);
     }
-    const settingsPanel = panels.get("settings");
-    settingsPanel?.querySelectorAll("[data-settings-section]").forEach(button => button.addEventListener("click", () => {
-      const key = button.dataset.settingsSection;
-      settingsPanel.querySelectorAll("[data-settings-section]").forEach(item => item.classList.toggle("active", item === button));
-      settingsPanel.querySelectorAll("[data-settings-panel]").forEach(section => {
-        const active = section.dataset.settingsPanel === key;
-        section.hidden = !active;
-        section.classList.toggle("active", active);
-      });
-    }));
     sourceDrawer?.remove();
     leftRail?.remove();
     const floatingTabs = portal.querySelector(".nexus-floating-tabs");

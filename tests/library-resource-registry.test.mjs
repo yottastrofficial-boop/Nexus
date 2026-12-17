@@ -238,6 +238,7 @@ assert.equal(refreshedPage.items.length, 1,
 
 const bridgeCalls = [];
 const documentBridge = {
+  supportsStableSort: true,
   types: { actors: {}, items: {}, scenes: {}, journals: {}, macros: {}, playlists: {}, tables: {}, cards: {} },
   async list(options) {
     bridgeCalls.push(options);
@@ -250,6 +251,7 @@ const documentBridge = {
       (options.type === "all" || options.type === record.type) &&
       record.name.toLocaleLowerCase().includes(options.query)
     );
+    filtered.sort((left, right) => left.name.localeCompare(right.name));
     const items = filtered.slice(options.offset, options.offset + options.limit);
     return {
       items,
@@ -301,6 +303,92 @@ const favoriteExcluded = await foundryProvider.list({
 assert.equal(favoriteExcluded.total, 0,
   "A referenced Foundry resource must not bypass the active text query.");
 
+const pagedReferenceRecords = new Map(Array.from({ length: 5 }, (_, index) => {
+  const uuid = `Actor.page-${index}`;
+  return [uuid, {
+    uuid, type: "actors", documentName: "Actor", documentType: "",
+    name: `Personagem ${index}`, img: "", isCompendium: false
+  }];
+}));
+const pagedReferenceProvider = createFoundryLibraryProvider({
+  documentBridge: {
+    supportsStableSort: true,
+    types: { actors: {} },
+    async list() { return { items: [], total: 0, hasMore: false, errors: [] }; },
+    async resolve({ uuid }) {
+      const record = pagedReferenceRecords.get(uuid);
+      if (!record) throw new Error("missing");
+      return record;
+    },
+    reference(document) { return document; }
+  }
+});
+const referenceIds = [...pagedReferenceRecords.keys()];
+const referencePageOne = await pagedReferenceProvider.list({ ids: referenceIds, limit: 2 });
+const referencePageTwo = await pagedReferenceProvider.list({ ids: referenceIds, limit: 2, cursor: referencePageOne.nextCursor });
+const referencePageThree = await pagedReferenceProvider.list({ ids: referenceIds, limit: 2, cursor: referencePageTwo.nextCursor });
+assert.deepEqual(referencePageOne.items.map(item => item.id), referenceIds.slice(0, 2));
+assert.equal(referencePageOne.total, 5);
+assert.equal(referencePageOne.hasMore, true);
+assert.deepEqual(referencePageTwo.items.map(item => item.id), referenceIds.slice(2, 4));
+assert.equal(referencePageTwo.hasMore, true);
+assert.deepEqual(referencePageThree.items.map(item => item.id), referenceIds.slice(4));
+assert.equal(referencePageThree.hasMore, false);
+assert.equal(new Set([...referencePageOne.items, ...referencePageTwo.items, ...referencePageThree.items].map(item => item.id)).size, 5,
+  "Foundry references must paginate without dropping or repeating resources.");
+
+const pagedReferenceRegistry = createLibraryResourceRegistry();
+pagedReferenceRegistry.register(pagedReferenceProvider);
+const pagedReferenceQuery = referenceIds.map(id => ({ providerId: "foundry-documents", id }));
+let registryReferenceCursor = {};
+const registryReferenceNames = [];
+let registryReferencePage;
+do {
+  registryReferencePage = await pagedReferenceRegistry.list({
+    references: pagedReferenceQuery,
+    limit: 2,
+    cursor: registryReferenceCursor
+  });
+  registryReferenceNames.push(...registryReferencePage.items.map(item => item.name));
+  registryReferenceCursor = registryReferencePage.cursor;
+} while (registryReferencePage.hasMore);
+assert.deepEqual(registryReferenceNames, [
+  "Personagem 0", "Personagem 1", "Personagem 2", "Personagem 3", "Personagem 4"
+]);
+assert.equal(new Set(registryReferenceNames).size, 5,
+  "The registry must carry Foundry reference cursors across global pages.");
+
+const largeReferenceRecords = new Map(Array.from({ length: 501 }, (_, index) => {
+  const uuid = `Actor.large-${index}`;
+  return [uuid, {
+    uuid, type: "actors", documentName: "Actor", documentType: "",
+    name: `Grande ${String(index).padStart(3, "0")}`, img: "", isCompendium: false
+  }];
+}));
+const largeReferenceProvider = createFoundryLibraryProvider({
+  documentBridge: {
+    supportsStableSort: true,
+    types: { actors: {} },
+    async list() { return { items: [], total: 0, hasMore: false, errors: [] }; },
+    async resolve({ uuid }) {
+      const record = largeReferenceRecords.get(uuid);
+      if (!record) throw new Error("missing");
+      return record;
+    },
+    reference(document) { return document; }
+  }
+});
+const largeReferenceRegistry = createLibraryResourceRegistry();
+largeReferenceRegistry.register(largeReferenceProvider);
+const largeReferencePage = await largeReferenceRegistry.list({
+  references: [...largeReferenceRecords.keys()].map(id => ({ providerId: "foundry-documents", id })),
+  limit: 1
+});
+assert.equal(largeReferencePage.total, 501,
+  "Folder/reference queries must not silently truncate after the previous 500-reference ceiling.");
+assert.equal(largeReferencePage.items.length, 1);
+assert.equal(largeReferencePage.hasMore, true);
+
 const registry = createLibraryResourceRegistry();
 registry.register(nexusProvider);
 registry.register(foundryProvider);
@@ -320,8 +408,10 @@ const folderThemePage = await registry.list({ libraryFolderId: "nexus-base-nexus
 assert.ok(folderThemePage.items.some(item => item.reference?.id === "theme-preview"),
   "The unified registry must discover default-folder resources without explicit personal assignments.");
 const unifiedPage = await registry.list({ limit: 2 });
-assert.equal(unifiedPage.items.length, 4,
-  "Cada provedor pode contribuir uma página para o mesmo explorador.");
+assert.equal(unifiedPage.items.length, 2,
+  "O registro deve devolver uma página global, não concatenar páginas independentes dos providers.");
+assert.equal(unifiedPage.sortComplete, true,
+  "Os providers nativos declaram ordenação estável e permitem mesclagem global.");
 assert.deepEqual(unifiedPage.sources.map(source => source.providerId).sort(),
   ["foundry-documents", "nexus-library"]);
 assert.equal(unifiedPage.hasMore, true);
@@ -364,6 +454,51 @@ const excludedFoundryReference = await registry.list({
 });
 assert.equal(excludedFoundryReference.total, 0);
 
+const sortedRegistry = createLibraryResourceRegistry();
+const sortedProvider = (id, names) => ({
+  id,
+  supportsStableSort: true,
+  list: async ({ limit = 2, cursor = null, sortMode = "name-asc" } = {}) => {
+    const offset = Number(cursor?.offset ?? 0);
+    const ordered = sortMode === "name-desc" ? [...names].reverse() : [...names];
+    const items = ordered.slice(offset, offset + limit).map((name, index) => ({
+      id: `${id}-${offset + index}`, kind: "asset", type: "test", name, reference: {}
+    }));
+    return {
+      items,
+      total: names.length,
+      hasMore: offset + items.length < names.length,
+      nextCursor: { offset: offset + items.length }
+    };
+  }
+});
+sortedRegistry.register(sortedProvider("provider-alpha", ["A", "C", "E", "G"]));
+sortedRegistry.register(sortedProvider("provider-beta", ["B", "D", "F", "H"]));
+const sortedPages = [];
+let sortedCursor = {};
+let sortedResult;
+do {
+  sortedResult = await sortedRegistry.list({ limit: 3, cursor: sortedCursor, sortMode: "name-asc" });
+  sortedPages.push(...sortedResult.items.map(item => item.name));
+  sortedCursor = sortedResult.cursor;
+} while (sortedResult.hasMore);
+assert.deepEqual(sortedPages, ["A", "B", "C", "D", "E", "F", "G", "H"],
+  "The registry must globally merge provider pages and retain unconsumed lookahead items.");
+assert.equal(new Set(sortedPages).size, sortedPages.length,
+  "Global pagination must neither repeat nor drop buffered resources.");
+assert.equal(sortedResult.sortComplete, true);
+assert.equal(sortedResult.total, 8);
+let descendingCursor = {};
+const descendingNames = [];
+do {
+  const descendingPage = await sortedRegistry.list({ limit: 3, cursor: descendingCursor, sortMode: "name-desc" });
+  descendingNames.push(...descendingPage.items.map(item => item.name));
+  descendingCursor = descendingPage.cursor;
+  if (!descendingPage.hasMore) break;
+} while (true);
+assert.deepEqual(descendingNames, ["H", "G", "F", "E", "D", "C", "B", "A"],
+  "The selected sort direction must be forwarded consistently to every provider.");
+
 const brokenRegistry = createLibraryResourceRegistry();
 brokenRegistry.register({
   id: "provider-broken",
@@ -376,6 +511,8 @@ brokenRegistry.register({
 const partial = await brokenRegistry.list();
 assert.equal(partial.items.length, 1);
 assert.equal(partial.errors[0].message, "fonte indisponível");
+assert.equal(partial.sortComplete, false,
+  "A registry must not claim a complete global sort when a provider is not sort-capable or fails.");
 
 const moduleFolderRegistry = createLibraryResourceRegistry();
 let requestedModuleFolder = "";

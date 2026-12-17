@@ -1,4 +1,5 @@
 import { buildFoundryDocumentSearchRecord } from "./foundry-document-bridge.js";
+import { compareLibraryResources, normalizeLibrarySortMode } from "./library-resource-order.js";
 import { matchesLibrarySearchQuery } from "./library-search-query.js";
 import { createActorFromLibraryTemplate } from "./actor-library-template.js";
 import { safeLimit, safeOffset } from "./library-resource-utils.js";
@@ -16,7 +17,7 @@ export function createFoundryLibraryProvider({ documentBridge } = {}) {
     name: record.name,
     modifiedAt: record.modifiedAt ?? "",
     description: "",
-    tags: [record.type, record.isCompendium ? "compendium" : "world"],
+    tags: [record.type, record.documentType, record.isCompendium ? "compendium" : "world"].filter(Boolean),
     thumbnail: record.img,
     folder: record.folder,
     origin: record.isCompendium ? "compendium" : "world",
@@ -42,14 +43,15 @@ export function createFoundryLibraryProvider({ documentBridge } = {}) {
     ids = [],
     tags = [],
     origin = "all",
-    libraryFolderId = ""
+    libraryFolderId = "",
+    sortMode = "name-asc"
   } = {}) => {
     if (kind !== "all" && kind !== "document") {
       return { items: [], total: 0, hasMore: false, nextCursor: null };
     }
     const validTypes = new Set(Object.keys(documentBridge.types ?? {}));
     const requestedType = type === "all" || !validTypes.has(type) ? "all" : type;
-    const requestedIds = [...new Set(Array.isArray(ids) ? ids.map(String).filter(Boolean).slice(0, 500) : [])];
+    const requestedIds = [...new Set(Array.isArray(ids) ? ids.map(String).filter(Boolean).slice(0, 5000) : [])];
     if (libraryFolderId && !requestedIds.length) return { items: [], total: 0, hasMore: false, nextCursor: null };
 
     if (requestedIds.length) {
@@ -57,15 +59,23 @@ export function createFoundryLibraryProvider({ documentBridge } = {}) {
       if (typeof documentBridge.reference !== "function") {
         throw new Error("O bridge de documentos não oferece referências estáveis para esta consulta.");
       }
-      const records = await Promise.all(requestedIds.map(async uuid => {
-        try {
-          const document = await documentBridge.resolve({ uuid });
-          return documentBridge.reference(document);
-        } catch {
-          return null;
-        }
-      }));
-      const items = records.filter(record =>
+      const offset = safeOffset(cursor);
+      const pageSize = safeLimit(limit);
+      const records = [];
+      // Resolve large folder/reference sets with bounded concurrency instead of
+      // issuing thousands of simultaneous UUID lookups.
+      for (let start = 0; start < requestedIds.length; start += 50) {
+        const batch = await Promise.all(requestedIds.slice(start, start + 50).map(async uuid => {
+          try {
+            const document = await documentBridge.resolve({ uuid });
+            return documentBridge.reference(document);
+          } catch {
+            return null;
+          }
+        }));
+        records.push(...batch);
+      }
+      const ordered = records.filter(record =>
         record &&
         !(record.documentName === "Item" && String(record.documentType ?? "").toLocaleLowerCase() === "weapon") &&
         (requestedType === "all" || record.type === requestedType) &&
@@ -73,8 +83,16 @@ export function createFoundryLibraryProvider({ documentBridge } = {}) {
       ).map(toResource).filter(resource =>
         (!requestedTags.length || requestedTags.every(tag => resource.tags.some(value => value.toLocaleLowerCase() === tag))) &&
         (origin === "all" || resource.origin === origin)
-      );
-      return { items, total: items.length, hasMore: false, nextCursor: null, errors: [] };
+      ).sort((left, right) => compareLibraryResources(left, right, normalizeLibrarySortMode(sortMode)));
+      const items = ordered.slice(offset, offset + pageSize);
+      const hasMore = offset + items.length < ordered.length;
+      return {
+        items,
+        total: ordered.length,
+        hasMore,
+        nextCursor: hasMore ? offset + items.length : null,
+        errors: []
+      };
     }
 
     const offset = safeOffset(cursor);
@@ -85,7 +103,8 @@ export function createFoundryLibraryProvider({ documentBridge } = {}) {
       limit: safeLimit(limit),
       compendiumIds,
       tags,
-      origin
+      origin,
+      sortMode
     });
     return {
       items: page.items.map(toResource).filter(resource => origin === "all" || resource.origin === origin),
@@ -100,6 +119,7 @@ export function createFoundryLibraryProvider({ documentBridge } = {}) {
     id: "foundry-documents",
     label: "Documentos Foundry",
     kinds: Object.freeze(["document"]),
+    supportsStableSort: documentBridge.supportsStableSort === true,
     list,
     resolve: reference => documentBridge.resolve(reference),
     getActions: reference => [

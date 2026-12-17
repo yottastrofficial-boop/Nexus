@@ -174,3 +174,18 @@ test("pesquisa estruturada reconhece origem e tags derivadas de documentos do mu
     "World origin, derived tags, document type, folder and accent-insensitive name must compose.");
   assert.equal(result.items[0].uuid, "Actor.actor-world");
 });
+
+test("ordena documentos Foundry globalmente antes de aplicar o offset", async () => {
+  const zulu = { id: "z", uuid: "Actor.z", documentName: "Actor", name: "Zulu" };
+  const ayla = { id: "a", uuid: "Actor.a", documentName: "Actor", name: "Ayla" };
+  const bridge = createFoundryDocumentBridge({
+    gameRef: { user: { isGM: true }, actors: new Map([["z", zulu], ["a", ayla]]) }
+  });
+  const firstAscending = await bridge.list({ type: "actors", limit: 1, sortMode: "name-asc" });
+  assert.equal(firstAscending.items[0].name, "Ayla");
+  const secondAscending = await bridge.list({ type: "actors", offset: 1, limit: 1, sortMode: "name-asc" });
+  assert.equal(secondAscending.items[0].name, "Zulu");
+  const firstDescending = await bridge.list({ type: "actors", limit: 1, sortMode: "name-desc" });
+  assert.equal(firstDescending.items[0].name, "Zulu");
+  assert.equal(bridge.supportsStableSort, true);
+});

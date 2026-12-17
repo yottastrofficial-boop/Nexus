@@ -137,6 +137,38 @@ export function retainVisibleLibrarySelection(selectedKeys, visibleKeys) {
   return new Set(Array.from(selectedKeys ?? [], String).filter(key => visible.has(key)));
 }
 
+/** Merges catalog pages by stable resource identity, preserving the first occurrence. */
+/** Describes the actual scope of the current catalog ordering while pagination is incomplete. */
+export function formatLibraryCatalogCount({ loadedCount = 0, total = 0, hasMore = false, hasErrors = false, sortComplete = false, totalKnown = true } = {}) {
+  const loaded = Math.max(0, Math.floor(Number(loadedCount) || 0));
+  const found = Math.max(loaded, Math.floor(Number(total) || 0));
+  const sourceWarning = hasErrors ? " · fontes indisponíveis" : "";
+  if (!totalKnown && hasMore) {
+    return `${loaded} carregados · total em apuração · ${sortComplete ? "ordenação global preservada" : "ordenação aplicada aos itens carregados"}${sourceWarning}`;
+  }
+  return hasMore
+    ? `${loaded} carregados de ${found} encontrados · ${sortComplete ? "ordenação global preservada" : "ordenação aplicada aos itens carregados"}${sourceWarning}`
+    : `${loaded} exibidos · ${found} encontrados${sourceWarning}`;
+}
+
+/** Returns the canonical value and label used by the catalog's type filter. */
+export function getLibraryTypeFilterOption(resource) {
+  const value = String(resource?.type ?? "").trim();
+  return value ? Object.freeze({ value, label: value }) : null;
+}
+
+export function mergeLibraryResourcePages(previousResources, nextResources) {
+  const merged = [];
+  const seen = new Set();
+  for (const resource of [...(Array.isArray(previousResources) ? previousResources : []), ...(Array.isArray(nextResources) ? nextResources : [])]) {
+    const key = resourceKey(resource);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    merged.push(resource);
+  }
+  return merged;
+}
+
 export function getLibraryTabIndexForKey(key, currentIndex, count) {
   if (!Number.isInteger(currentIndex) || !Number.isInteger(count) || count <= 0) return -1;
   if (key === "ArrowRight") return (currentIndex + 1) % count;
@@ -488,16 +520,37 @@ export function getLibraryThemePreviewTokens(rawColors = []) {
   });
 }
 
-export function getLibraryResourceBarCardPreviewModel(resource = {}) {
-  const type = String(resource.type ?? "").toLocaleLowerCase().replace(/[^a-z0-9]/g, "");
+const LIBRARY_RESOURCE_PREVIEW_TYPES = new Set([
+  "resourcemeter", "assetmeter", "resourcebar", "pv", "pm", "pe",
+  "pvbar", "pmbar", "pebar", "pvring", "pmring", "pering", "sheetresource"
+]);
+const normalizePreviewRange = (currentValue, maxValue) => {
+  const rawMax = Number(maxValue);
+  const max = Number.isFinite(rawMax) && rawMax > 0 ? rawMax : 40;
+  const rawCurrent = Number(currentValue);
+  const current = Number.isFinite(rawCurrent) ? rawCurrent : max * 0.8;
+  return Object.freeze({
+    current, max,
+    percent: Math.max(0, Math.min(100, current / max * 100)),
+    configured: Number.isFinite(rawCurrent) && Number.isFinite(rawMax) && rawMax > 0
+  });
+};
+
+export function getLibraryResourceBarCardPreviewModel(resource = {}, resolved = {}) {
+  const type = String(resource.type ?? resolved.type ?? "").toLocaleLowerCase().replace(/[^a-z0-9]/g, "");
   const component = resource.kind === "component" || resource.reference?.collection === "components";
-  if (!component || !["resourcemeter", "assetmeter", "resourcebar", "pvbar", "pmbar", "pebar", "pvring", "pmring", "pering", "sheetresource"].includes(type)) return null;
+  if (!component || !LIBRARY_RESOURCE_PREVIEW_TYPES.has(type)) return null;
+  const settings = resolved.settings && typeof resolved.settings === "object" ? resolved.settings
+    : resolved.template && typeof resolved.template === "object" ? resolved.template
+      : resolved;
+  const range = normalizePreviewRange(
+    settings.previewCurrent ?? settings.current ?? resource.previewCurrent,
+    settings.previewMax ?? settings.max ?? resource.previewMax
+  );
   return Object.freeze({
     type,
-    label: String(resource.name ?? resource.label ?? "Recurso").slice(0, 48),
-    current: 32,
-    max: 40,
-    percent: 80
+    label: String(settings.customLabel ?? (type === "sheetresource" ? (String(settings.sheetContent1 ?? "").trim() || "PV") : type === "resourcemeter" ? (String(settings.resourceLabel ?? "").trim() || "Medidor") : settings.label || resource.name || resource.label || "Recurso")).slice(0, 48),
+    ...range
   });
 }
 
@@ -510,7 +563,7 @@ function createLibraryResourceBarCardPreview(resource) {
   const fill = makeElement("i", "");
   fill.style.width = model.percent + "%";
   track.append(fill);
-  preview.append(track, makeElement("strong", "", model.current + " / " + model.max));
+  preview.append(track, makeElement("strong", "", model.configured ? model.current + " / " + model.max : "Prévia"));
   return preview;
 }
 
@@ -658,19 +711,42 @@ export function getLibraryResourcePreviewModel(resource = {}, resolved = {}) {
       ? getLibraryResourcePreviewModel({ kind: "media", reference: { collection: "media" } }, { path: source })
       : null;
     const previewLabel = String(
-      (type === "custom-card" ? settings.customLabel ?? data.customLabel : undefined) ??
-      settings.label ?? settings.title ?? data.label ?? resource.name ?? type
+      type === "sheet-resource" ? (String(settings.sheetContent1 ?? data.sheetContent1 ?? "").trim() || "PV")
+        : type.replace(/[^a-z0-9]/gi, "").toLowerCase() === "resourcemeter"
+          ? settings.customLabel ?? (String(settings.resourceLabel ?? data.resourceLabel ?? "").trim() || settings.label || resource.name || "Medidor")
+          : settings.customLabel ?? data.customLabel ?? settings.label ?? settings.title ?? data.label ?? resource.name ?? type
     ).slice(0, 80);
+    const safePreviewColor = value => typeof value === "string" && /^#[0-9a-f]{3,8}$/i.test(value) ? value : "";
+    const sheetResource = type === "sheet-resource";
+    const resourceCode = String(settings.sheetCode ?? data.sheetCode ?? settings.sheetContent1 ?? data.sheetContent1 ?? "PV").toUpperCase();
+    const defaultResourceColor = ({ PV: "#d94b4b", PM: "#3979d8", PE: "#39a86b" })[resourceCode] ?? "#d94b4b";
+    const defaultResourceIcon = ({ PV: "❤️", PM: "💧", PE: "⚡" })[resourceCode] ?? "✦";
+    const sheetResourceIcon = sheetResource ? (String(settings.sheetContent2 ?? data.sheetContent2 ?? settings.sheetIcon ?? data.sheetIcon ?? "").trim() || defaultResourceIcon).slice(0, 32) : "";
+    const resourceColor = sheetResource ? (safePreviewColor(settings.sheetColor ?? data.sheetColor) || defaultResourceColor) : "";
+    const resourceTrackColor = sheetResource ? (safePreviewColor(settings.sheetTrackColor ?? data.sheetTrackColor) || "#080d14") : "";
+    const resourceOrientation = sheetResource && settings.sheetOrientation === "vertical" ? "vertical" : "horizontal";
     const previewValue = String(
       settings.previewValue ?? settings.value ?? settings.text ?? data.previewValue ?? data.text ?? ""
     ).slice(0, 80);
+    const range = normalizePreviewRange(
+      settings.previewCurrent ?? settings.current,
+      settings.previewMax ?? settings.max
+    );
     const preview = {
       type, label: previewLabel, value: previewValue,
       hasValue: previewValue.trim().length > 0,
       showLabel: settings.showLabel !== false && data.showLabel !== false && !!previewLabel,
-      current: Number(settings.previewCurrent ?? settings.current ?? 32),
-      max: Number(settings.previewMax ?? settings.max ?? 40),
-      source: sourcePreview?.mediaType === "image" ? sourcePreview.source : ""
+      current: range.current,
+      max: range.max,
+      percent: range.percent,
+      hasConfiguredRange: range.configured,
+      source: sourcePreview?.mediaType === "image" ? sourcePreview.source : "",
+      sheetResource,
+      sheetResourceIcon,
+      resourceColor,
+      resourceTrackColor,
+      resourceOrientation,
+      labelPosition: ["top-left", "top-center", "side-left"].includes(settings.labelPosition) ? settings.labelPosition : "top-left"
     };
     return {
       kind: "component",
@@ -1010,6 +1086,7 @@ function renderLibraryResourcePreview(resource, resolved) {
     const stage = makeElement("div", "nexus-library-component-preview");
     const surface = makeElement("div", "nexus-library-component-preview-surface");
     surface.dataset.componentType = type;
+    surface.dataset.labelPosition = preview.labelPosition ?? "top-left";
     if (type === "custom-card") {
       if (preview.showLabel) surface.append(makeElement("div", "nexus-library-component-preview-heading", preview.label));
       surface.append(makeElement(
@@ -1017,16 +1094,38 @@ function renderLibraryResourcePreview(resource, resolved) {
         "nexus-library-custom-card-preview-value" + (preview.hasValue ? "" : " is-placeholder"),
         preview.hasValue ? preview.value : "Conteúdo do card"
       ));
-    } else if (["resource-meter", "asset-meter", "pv", "sheet-resource"].includes(type)) {
+    } else if (LIBRARY_RESOURCE_PREVIEW_TYPES.has(type.replace(/[^a-z0-9]/g, ""))) {
       const heading = makeElement("div", "nexus-library-component-preview-heading");
-      heading.append(makeElement("strong", "", preview.label), makeElement("small", "", "32 / 40"));
-      const track = makeElement("span", "nexus-library-component-preview-track");
-      const fill = makeElement("i", "");
-      const current = Number.isFinite(preview.current) ? preview.current : 32;
-      const maximum = Number.isFinite(preview.max) && preview.max > 0 ? preview.max : 40;
-      fill.style.width = Math.max(0, Math.min(100, current / maximum * 100)) + "%";
-      track.append(fill);
-      surface.append(heading, track);
+      const rangeLabel = preview.hasConfiguredRange ? String(preview.current) + " / " + String(preview.max) : "Prévia";
+      if (preview.sheetResource) {
+        const identity = makeElement("span", "nexus-library-component-preview-resource-identity");
+        identity.append(makeElement("span", "nexus-library-component-preview-resource-icon", preview.sheetResourceIcon),
+          makeElement("strong", "", preview.label));
+        heading.append(identity, makeElement("small", "", rangeLabel));
+        if (preview.resourceColor) surface.style.setProperty("--nexus-resource-color", preview.resourceColor);
+        if (preview.resourceTrackColor) surface.style.setProperty("--nexus-resource-track-color", preview.resourceTrackColor);
+        surface.dataset.orientation = preview.resourceOrientation;
+      } else {
+        heading.append(makeElement("strong", "", preview.label), makeElement("small", "", rangeLabel));
+      }
+      const normalizedType = type.replace(/[^a-z0-9]/g, "");
+      if (["pvring", "pmring", "pering"].includes(normalizedType)) {
+        const ring = makeElement("span", "nexus-library-component-preview-ring");
+        ring.style.setProperty("--nexus-preview-percent", String(preview.percent));
+        ring.append(makeElement("strong", "", Math.round(preview.percent) + "%"));
+        ring.setAttribute("aria-label", "Prévia de preenchimento: " + Math.round(preview.percent) + "%");
+        surface.append(heading, ring);
+      } else {
+        const vertical = preview.sheetResource && preview.resourceOrientation === "vertical";
+        const track = makeElement("span", "nexus-library-component-preview-track" + (vertical ? " is-vertical" : ""));
+        const fill = makeElement("i", "");
+        if (vertical) {
+          fill.style.height = preview.percent + "%";
+          fill.style.width = "100%";
+        } else fill.style.width = preview.percent + "%";
+        track.append(fill);
+        surface.append(heading, track);
+      }
     } else if (["asset-image", "token"].includes(type)) {
       if (preview.source) {
         const image = document.createElement("img");
@@ -1042,13 +1141,21 @@ function renderLibraryResourcePreview(resource, resolved) {
       const table = makeElement("div", "nexus-library-component-preview-table");
       for (let index = 0; index < 9; index += 1) table.append(makeElement("span", index < 3 ? "is-heading" : ""));
       surface.append(makeElement("strong", "", preview.label), table);
-    } else if (["asset-notes", "notes"].includes(type)) {
+    } else if (["asset-notes", "notes", "sheet-skill-group"].includes(type)) {
       surface.append(makeElement("strong", "", preview.label));
       for (let index = 0; index < 3; index += 1) surface.append(makeElement("span", "nexus-library-component-preview-line"));
-    } else if (["asset-field", "text-field", "sheet-name", "sheet-lineage"].includes(type)) {
+    } else if (["asset-field", "text-field", "sheet-name", "sheet-lineage", "sheet-legacy", "sheet-physiognomy"].includes(type)) {
       surface.append(makeElement("small", "", preview.label), makeElement("span", "nexus-library-component-preview-input", preview.value || "Conteúdo de exemplo"));
-    } else if (["asset-value", "sheet-level"].includes(type)) {
+    } else if (["asset-value", "sheet-level", "sheet-derived", "sheet-attribute"].includes(type)) {
       surface.append(makeElement("small", "", preview.label), makeElement("strong", "nexus-library-component-preview-value", preview.value || "16"));
+    } else if (type === "sheet-section") {
+      surface.append(makeElement("strong", "nexus-library-component-preview-section", preview.label));
+    } else if (type === "sheet-skill" || type === "sheet-proficiency") {
+      surface.append(makeElement("strong", "", preview.label));
+      if (preview.value) surface.append(makeElement("span", "nexus-library-component-preview-input", preview.value));
+    } else if (["sheet-action-attack", "sheet-action-general", "sheet-action-reaction"].includes(type)) {
+      surface.append(makeElement("strong", "", preview.label));
+      if (preview.value) surface.append(makeElement("span", "nexus-library-component-preview-input", preview.value));
     } else if (type === "asset-link") {
       surface.append(makeElement("strong", "", preview.label), makeElement("span", "nexus-library-component-preview-link", "Abrir recurso"));
     } else {
@@ -1130,7 +1237,6 @@ export function createLibraryCatalogExplorer({
   let currentFolder = "";
   let selectedFolderId = "";
   let currentCollectionId = "";
-  let currentTag = "all";
   let currentOrigin = "all";
   let currentKind = "all";
   let currentType = "all";
@@ -1798,13 +1904,12 @@ export function createLibraryCatalogExplorer({
     }
   };
 
-  const render = async ({ query = currentQuery, smartView = currentSmartView, folder = currentFolder, collectionId = currentCollectionId, tag = currentTag, origin = currentOrigin, kind = currentKind, type = currentType, compendiumIds = currentCompendiumIds, viewMode = currentViewMode, cardSize = currentCardSize, sortMode = currentSortMode, folderFilter = null, append = false } = {}) => {
+  const render = async ({ query = currentQuery, smartView = currentSmartView, folder = currentFolder, collectionId = currentCollectionId, origin = currentOrigin, kind = currentKind, type = currentType, compendiumIds = currentCompendiumIds, viewMode = currentViewMode, cardSize = currentCardSize, sortMode = currentSortMode, folderFilter = null, append = false } = {}) => {
     if (disposed) return;
     currentQuery = text(query).trim();
     currentSmartView = smartView;
     currentFolder = folder;
     currentCollectionId = collectionId;
-    currentTag = tag;
     currentOrigin = origin;
     currentKind = kind || "all";
     currentType = type || "all";
@@ -1858,10 +1963,10 @@ export function createLibraryCatalogExplorer({
           limit: PAGE_SIZE,
           cursor,
           compendiumIds: currentCompendiumIds,
-          tags: currentTag === "all" ? [] : [currentTag],
           origin: currentOrigin,
           references,
-          libraryFolderId: currentFolder
+          libraryFolderId: currentFolder,
+          sortMode: currentSortMode
         });
         page = cloneLibraryPageForFiltering(page);
         const shortcutKeys = new Set(preferences.shortcuts.filter(shortcut => shortcut.folderId === currentFolder).map(shortcut => shortcut.resourceKey));
@@ -1871,9 +1976,17 @@ export function createLibraryCatalogExplorer({
           return assignedFolder === currentFolder || shortcutKeys.has(key) || (!assignedFolder && resource.libraryFolderId === currentFolder);
         });
         page.items = [...new Map(page.items.map(resource => [resourceKey(resource), resource])).values()];
-        if (!page.hasMore) page.total = page.items.length;
+        page.totalKnown = !page.hasMore && !page.errors?.length;
+        if (!page.hasMore && !page.errors?.length) page.total = page.items.length;
       } catch (error) {
-        page = { items: [], total: 0, hasMore: false, cursor: {}, errors: [{ message: String(error?.message ?? error) }] };
+        page = {
+          items: [],
+          total: currentResources.length,
+          totalKnown: false,
+          hasMore: append && hasMore,
+          cursor: append ? cursor : {},
+          errors: [{ message: String(error?.message ?? error) }]
+        };
       }
     } else if (smartKeys) {
       try {
@@ -1889,13 +2002,19 @@ export function createLibraryCatalogExplorer({
           kind: currentKind,
           type: currentType,
           compendiumIds: currentCompendiumIds,
-          tags: currentTag === "all" ? [] : [currentTag],
-          origin: currentOrigin
+          origin: currentOrigin,
+          sortMode: currentSortMode
         },
           isCurrent: () => version === renderRequestVersion
         });
       } catch (error) {
-        page = { items: [], total: 0, hasMore: false, cursor: { smartOffset: smartKeys.length }, errors: [{ message: String(error?.message ?? error) }] };
+        page = {
+          items: [],
+          total: smartTotal ?? currentResources.length,
+          hasMore: append && hasMore,
+          cursor: { smartOffset },
+          errors: [{ message: String(error?.message ?? error) }]
+        };
       }
       if (!page) return;
       smartOffset = page.cursor.smartOffset;
@@ -1909,34 +2028,32 @@ export function createLibraryCatalogExplorer({
           limit: PAGE_SIZE,
           cursor,
           compendiumIds: currentCompendiumIds,
-          tags: currentTag === "all" ? [] : [currentTag],
-          origin: currentOrigin
+          origin: currentOrigin,
+          sortMode: currentSortMode
         });
       } catch (error) {
-        page = { items: [], total: 0, hasMore: false, cursor: {}, errors: [{ message: String(error?.message ?? error) }] };
+        page = {
+          items: [],
+          total: currentResources.length,
+          hasMore: append && hasMore,
+          cursor: append ? cursor : {},
+          errors: [{ message: String(error?.message ?? error) }]
+        };
       }
     }
     if (version !== renderRequestVersion) return;
 
     page.items = (Array.isArray(page.items) ? page.items : []).filter(resource => !hiddenResourceKeySet.has(resourceKey(resource)));
     page.total = Math.max(page.items.length, Number(page.total) || 0);
-    cursor = page.cursor ?? {};
-    hasMore = Boolean(page.hasMore);
+    cursor = page.cursor ?? (append ? cursor : {});
+    hasMore = Boolean(page.hasMore || (append && page.errors?.length && hasMore));
     if (!append) {
       selection.retainVisible(page.items.map(resourceKey));
       notifySelectionChanged();
     }
-    currentResources = append ? [...currentResources, ...page.items] : [...page.items];
-    const tagOptions = container.closest(".nexus-library-panel")?.querySelector("#nexus-library-tag-options");
-    if (tagOptions) {
-      const tags = [...new Set(currentResources.flatMap(resource => Array.isArray(resource.tags) ? resource.tags : []))]
-        .sort((left, right) => String(left).localeCompare(String(right), "pt-BR", { sensitivity: "base" }));
-      tagOptions.replaceChildren(...tags.map(tag => {
-        const option = document.createElement("option");
-        option.value = tag;
-        return option;
-      }));
-    }
+    currentResources = append
+      ? mergeLibraryResourcePages(currentResources, page.items)
+      : mergeLibraryResourcePages([], page.items);
     const categoryOptions = container.closest(".nexus-library-panel")?.querySelector("#nexus-library-category-options");
     const typeOptions = container.closest(".nexus-library-panel")?.querySelector("#nexus-library-type-options");
     const categoryLabels = {
@@ -1971,8 +2088,8 @@ export function createLibraryCatalogExplorer({
     ];
     categoryOptions?.replaceChildren(...optionList(currentResources, item => item.kind,
       item => categoryLabels[item.kind] || item.kind, "Todas", categoryDefaults));
-    typeOptions?.replaceChildren(...optionList(currentResources, item => item.type,
-      item => item.documentType || item.type, "Todos", typeDefaults));
+    typeOptions?.replaceChildren(...optionList(currentResources, item => getLibraryTypeFilterOption(item)?.value,
+      item => getLibraryTypeFilterOption(item)?.label ?? "", "Todos", typeDefaults));
     let visible = currentResources.filter(resource => {
       const key = resourceKey(resource);
       if (currentSmartView === "favorites" && !preferences.favorites.includes(key)) return false;
@@ -2033,7 +2150,7 @@ export function createLibraryCatalogExplorer({
       renderEmpty(message);
     }
     if (hasMore) {
-      const loadMore = makeElement("button", "nexus-library-load-more", "Carregar mais");
+      const loadMore = makeElement("button", "nexus-library-load-more", page.errors?.length ? "Tentar novamente" : "Carregar mais");
       loadMore.type = "button";
       loadMore.dataset.libraryLoadMore = "";
       container.append(loadMore);
@@ -2042,7 +2159,14 @@ export function createLibraryCatalogExplorer({
     const count = container.closest("[data-library-section-panel]")?.querySelector("[data-library-collection-count]");
     if (heading) heading.textContent = "Biblioteca";
     if (count) {
-      count.textContent = `${currentResources.length} exibidos · ${page.total} encontrados${page.errors?.length ? " · fontes indisponíveis" : ""}`;
+      count.textContent = formatLibraryCatalogCount({
+        loadedCount: currentResources.length,
+        total: page.total,
+        hasMore,
+        hasErrors: Boolean(page.errors?.length),
+        sortComplete: page.sortComplete === true,
+        totalKnown: page.totalKnown !== false
+      });
       if (page.errors?.length) {
         count.title = page.errors.map(error => String(error?.message ?? error)).join("\n");
       } else count.removeAttribute("title");
@@ -2100,7 +2224,8 @@ export function createLibraryCatalogExplorer({
     }
     const loadMore = target?.closest("[data-library-load-more]");
     if (loadMore && container.contains(loadMore)) {
-      loadMore.remove();
+      loadMore.disabled = true;
+      loadMore.textContent = "Carregando…";
       await render({ append: true });
       return;
     }

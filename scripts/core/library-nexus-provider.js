@@ -1,4 +1,5 @@
 import { getOrCreateWeakPromise } from "./library-resource-cache.js";
+import { compareLibraryResources, normalizeLibrarySortMode } from "./library-resource-order.js";
 import { THEME_PALETTES } from "./theme.js";
 import { DESIGN_THEME_CHOICES } from "./design-constants.js";
 import { DESIGN_PROFILE_SCHEMA_VERSION } from "./design-profile.js";
@@ -187,8 +188,8 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
     }
   });
 
-  const list = async ({ query = "", kind = "all", type = "all", limit = 30, cursor = 0, ids = [], tags = [], origin = "all", libraryFolderId = "" } = {}) => {
-    const requestedIds = new Set(Array.isArray(ids) ? ids.map(String).slice(0, 500) : []);
+  const list = async ({ query = "", kind = "all", type = "all", limit = 30, cursor = 0, ids = [], tags = [], origin = "all", libraryFolderId = "", sortMode = "name-asc" } = {}) => {
+    const requestedIds = new Set(Array.isArray(ids) ? ids.map(String).slice(0, 5000) : []);
     const resources = await getMetadata();
     const search = cleanText(query, 240);
     const requestedTags = Array.isArray(tags) ? tags.map(value => String(value).toLocaleLowerCase()) : [];
@@ -205,11 +206,12 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
     );
     const offset = safeOffset(cursor);
     const pageSize = safeLimit(limit);
-    const items = filtered.slice(offset, offset + pageSize);
+    const ordered = [...filtered].sort((left, right) => compareLibraryResources(left, right, normalizeLibrarySortMode(sortMode)));
+    const items = ordered.slice(offset, offset + pageSize);
     return {
       items,
-      total: filtered.length,
-      hasMore: offset + items.length < filtered.length,
+      total: ordered.length,
+      hasMore: offset + items.length < ordered.length,
       nextCursor: offset + items.length
     };
   };
@@ -424,6 +426,7 @@ export function createNexusLibraryProvider({ getUser, getWorldFlows = () => [], 
     id: "nexus-library",
     label: "Biblioteca NEXUS",
     kinds: Object.freeze(["component", "composition", "layout", "template", "asset", "media", "theme", "style", "logic"]),
+    supportsStableSort: true,
     list,
     resolve,
     getActions,

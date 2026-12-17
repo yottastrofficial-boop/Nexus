@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getLibraryPreviewScale, getLibraryPreviewRenderer } from "../scripts/library/preview-renderer.js";
-import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, resolveLibrarySmartViewPage, sortLibraryRecentResources, retainVisibleLibrarySelection, createLibraryEventScope, getLibraryTabIndexForKey, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel, getLibraryFolderPath, createLibraryResourceDragPayload, cloneLibraryPageForFiltering } from "../scripts/library/catalog-explorer.js";
+import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, getLibraryTypeFilterOption, resolveLibrarySmartViewPage, sortLibraryRecentResources, retainVisibleLibrarySelection, mergeLibraryResourcePages, formatLibraryCatalogCount, createLibraryEventScope, getLibraryTabIndexForKey, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel, getLibraryFolderPath, createLibraryResourceDragPayload, cloneLibraryPageForFiltering } from "../scripts/library/catalog-explorer.js";
 
 assert.equal(
   getLibraryCatalogResourceKey({
@@ -51,6 +51,15 @@ assert.deepEqual(
 assert.equal(getLibraryCatalogPreferenceReference("invalid"), null);
 
 console.log("Library catalog Explorer identity tests passed.");
+test("type filter suggestions display the same canonical value that the query submits", () => {
+  assert.deepEqual(getLibraryTypeFilterOption({ type: "items", documentType: "weapon" }), {
+    value: "items", label: "items"
+  });
+  assert.deepEqual(getLibraryTypeFilterOption({ type: "font" }), { value: "font", label: "font" });
+  assert.equal(getLibraryTypeFilterOption({ type: "" }), null);
+});
+
+
 
 test("folder filtering copies immutable provider pages into a writable view", () => {
   const frozenPage = Object.freeze({
@@ -195,7 +204,24 @@ assert.deepEqual(
 );
 assert.deepEqual(
   getLibraryResourceBarCardPreviewModel({ kind: "component", type: "asset-meter", name: "Barra de recurso" }),
-  { type: "assetmeter", label: "Barra de recurso", current: 32, max: 40, percent: 80 }
+  { type: "assetmeter", label: "Barra de recurso", current: 32, max: 40, percent: 80, configured: false }
+);
+assert.deepEqual(
+  getLibraryResourceBarCardPreviewModel(
+    { kind: "component", type: "pv-ring", name: "Pontos de Vida" },
+    { type: "pv-ring", settings: { label: "PV", previewCurrent: 15, previewMax: 20 } }
+  ),
+  { type: "pvring", label: "PV", current: 15, max: 20, percent: 75, configured: true }
+);
+for (const type of ["pv", "pm", "pe", "pv-bar", "pm-bar", "pe-bar", "pv-ring", "pm-ring", "pe-ring", "resource-meter", "asset-meter", "resource-bar", "sheet-resource"]) {
+  assert.ok(getLibraryResourceBarCardPreviewModel({ kind: "component", type }), type + " must have a resource preview");
+}
+assert.deepEqual(
+  getLibraryResourceBarCardPreviewModel(
+    { kind: "component", type: "sheet-resource", name: "Indicador" },
+    { type: "sheet-resource", settings: { sheetContent1: "Fôlego", previewCurrent: 10, previewMax: 25 } }
+  ),
+  { type: "sheetresource", label: "Fôlego", current: 10, max: 25, percent: 40, configured: true }
 );
 assert.equal(getLibraryResourceBarCardPreviewModel({ kind: "component", type: "asset-text" }), null);
 
@@ -210,6 +236,8 @@ test("component inspector preview model carries safe appearance data", () => {
   assert.equal(preview.preview.label, "PV");
   assert.equal(preview.preview.current, 18);
   assert.equal(preview.preview.max, 30);
+  assert.equal(preview.preview.percent, 60);
+  assert.equal(preview.preview.hasConfiguredRange, true);
   assert.equal(preview.summary, "asset-meter · 220 × 58 px");
   const unsafe = getLibraryResourcePreviewModel(
     { kind: "component", type: "asset-image", name: "Imagem", reference: { collection: "components", id: "image" } },
@@ -218,6 +246,66 @@ test("component inspector preview model carries safe appearance data", () => {
   assert.equal(unsafe.preview.source, "");
 });
 
+test("component resource previews normalize invalid ranges and never expose NaN percentages", () => {
+  const invalid = getLibraryResourcePreviewModel(
+    { kind: "component", type: "resource-meter", name: "Recurso" },
+    { type: "resource-meter", settings: { previewCurrent: "not-a-number", previewMax: 0 } }
+  );
+  assert.equal(invalid.preview.current, 32);
+  assert.equal(invalid.preview.max, 40);
+  assert.equal(invalid.preview.percent, 80);
+  assert.equal(invalid.preview.hasConfiguredRange, false);
+  const overfilled = getLibraryResourcePreviewModel(
+    { kind: "component", type: "pm-bar", name: "Energia" },
+    { type: "pm-bar", settings: { previewCurrent: 50, previewMax: 40 } }
+  );
+  assert.equal(overfilled.preview.percent, 100);
+  assert.equal(overfilled.preview.hasConfiguredRange, true);
+});
+
+
+test("sheet component previews mirror the settings consumed by the final actor sheet", () => {
+  const resource = getLibraryResourcePreviewModel(
+    { kind: "component", type: "sheet-resource", name: "Indicador", reference: { collection: "components", id: "sheet-resource" } },
+    { type: "sheet-resource", settings: {
+      sheetContent1: "Fôlego", sheetContent2: "⚡", sheetColor: "#39a86b",
+      sheetTrackColor: "#101820", sheetOrientation: "vertical",
+      previewCurrent: 12, previewMax: 24
+    } }
+  );
+  assert.equal(resource.preview.label, "Fôlego");
+  assert.equal(resource.preview.sheetResourceIcon, "⚡");
+  assert.equal(resource.preview.resourceColor, "#39a86b");
+  assert.equal(resource.preview.resourceTrackColor, "#101820");
+  assert.equal(resource.preview.resourceOrientation, "vertical");
+  assert.equal(resource.preview.percent, 50);
+  assert.equal(resource.preview.labelPosition, "top-left");
+  const mana = getLibraryResourcePreviewModel(
+    { kind: "component", type: "sheet-resource", name: "Indicador", reference: { collection: "components", id: "mana" } },
+    { type: "sheet-resource", settings: { sheetCode: "PM", sheetContent1: "Mana" } }
+  );
+  assert.equal(mana.preview.resourceColor, "#3979d8");
+  assert.equal(mana.preview.sheetResourceIcon, "💧");
+
+  const meter = getLibraryResourcePreviewModel(
+    { kind: "component", type: "resource-meter", name: "Medidor", reference: { collection: "components", id: "meter-custom" } },
+    { type: "resource-meter", settings: { customLabel: "Carga", resourceLabel: "Energia" } }
+  );
+  assert.equal(meter.preview.label, "Carga", "customLabel takes precedence just as in the actor component context");
+  const customPosition = getLibraryResourcePreviewModel(
+    { kind: "component", type: "custom-card", name: "Cartão", reference: { collection: "components", id: "custom-position" } },
+    { type: "custom-card", settings: { customLabel: "Resumo", labelPosition: "side-left", sheetColor: "url(javascript:alert(1))" } }
+  );
+  assert.equal(customPosition.preview.label, "Resumo");
+  assert.equal(customPosition.preview.labelPosition, "side-left");
+  assert.equal(customPosition.preview.resourceColor, "");
+
+  const defaultMeter = getLibraryResourcePreviewModel(
+    { kind: "component", type: "resource-meter", name: "Medidor", reference: { collection: "components", id: "meter-default" } },
+    { type: "resource-meter", settings: { resourceLabel: "Energia" } }
+  );
+  assert.equal(defaultMeter.preview.label, "Energia");
+});
 
 test("font resources expose a typographic specimen model using the resolved family", () => {
   const model = getLibraryResourcePreviewModel(
@@ -323,6 +411,21 @@ test("Recentes preserva a ordem cronológica mais recente primeiro", () => {
   assert.deepEqual(sorted.map(resource => resource.id), ["Actor.newest", "Actor.middle", "Actor.older"]);
 });
 
+
+test("paginação elimina recursos repetidos sem alterar a ordem de chegada", () => {
+  const first = [
+    { providerId: "foundry-documents", id: "Actor.a", name: "A original" },
+    { providerId: "foundry-documents", id: "Actor.b", name: "B" }
+  ];
+  const next = [
+    { providerId: "foundry-documents", id: "Actor.b", name: "B duplicado" },
+    { providerId: "foundry-documents", id: "Actor.c", name: "C" }
+  ];
+  const merged = mergeLibraryResourcePages(first, next);
+  assert.deepEqual(merged.map(resource => resource.id), ["Actor.a", "Actor.b", "Actor.c"]);
+  assert.equal(merged[1].name, "B", "A primeira ocorrência mantém a identidade e os dados já exibidos.");
+  assert.equal(mergeLibraryResourcePages([], next).length, 2);
+});
 
 test("seleção múltipla remove referências que deixam de estar visíveis", () => {
   const retained = retainVisibleLibrarySelection(
@@ -472,4 +575,27 @@ test("resposta de catálogo obsoleta é descartada após a troca de contexto", a
 
   assert.equal(await pendingPage, null,
     "A página não deve atualizar o Explorer depois que a seleção ou o contexto que a originou deixou de ser atual.");
+});
+
+test("catalog count states when ordering is limited to loaded pages", () => {
+  assert.equal(
+    formatLibraryCatalogCount({ loadedCount: 30, total: 84, hasMore: true }),
+    "30 carregados de 84 encontrados · ordenação aplicada aos itens carregados"
+  );
+  assert.equal(
+    formatLibraryCatalogCount({ loadedCount: 30, total: 84, hasMore: true, sortComplete: true }),
+    "30 carregados de 84 encontrados · ordenação global preservada"
+  );
+  assert.equal(
+    formatLibraryCatalogCount({ loadedCount: 84, total: 84, hasMore: false }),
+    "84 exibidos · 84 encontrados"
+  );
+  assert.equal(
+    formatLibraryCatalogCount({ loadedCount: 12, total: 40, hasMore: true, hasErrors: true }),
+    "12 carregados de 40 encontrados · ordenação aplicada aos itens carregados · fontes indisponíveis"
+  );
+  assert.equal(
+    formatLibraryCatalogCount({ loadedCount: 12, total: 40, hasMore: true, totalKnown: false }),
+    "12 carregados · total em apuração · ordenação aplicada aos itens carregados"
+  );
 });

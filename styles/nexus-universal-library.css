@@ -4979,10 +4979,8 @@ html.nexus-design-system .nexus-library-application .nexus-library-actions-popov
 }
 
 
-/* NEXUS 1.0.0.259 — authoritative Explorer layout and menu surfaces.
-   This block intentionally uses the same (or greater) specificity as the
-   historical html.nexus-design-system selectors. Earlier unscoped overrides
-   were ineffective because they lost the cascade to those legacy selectors. */
+/* Legacy Explorer layout generation retained for compatibility comparison.
+   The effective shell geometry is owned by nexus-library-final-overrides.css. */
 html.nexus-design-system .nexus-library-application {
   --nexus-library-menu-gap: 4px;
   --nexus-library-menu-radius: 8px;

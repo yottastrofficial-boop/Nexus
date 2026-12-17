@@ -30,14 +30,14 @@ export const THEME_TOKENS = {
     text: "#f5ede5", muted: "#c9b19b", hover: "#493528", scroll: "#1a140f",
     windowHeader: "#403022", windowContent: "#281f19", menu: "#35271e",
     placeholder: "#bea58d", resourceButton: "#956039", canvas: "#1c1611",
-    card: "#3a2a20", accent: "#c27b43", highlight: "#f0ad68", button: "#956039"
+    card: "#3a2a20", accent: "#c27b43", highlight: "#f0ad68", button: "#8a5733"
   }),
   "color-yellow": createColorTheme({
     panel: "#272416", surface: "#39331f", input: "#1b1910", border: "#655b37",
     text: "#f5f0df", muted: "#c8bd94", hover: "#494329", scroll: "#19170e",
     windowHeader: "#40391f", windowContent: "#282516", menu: "#35301e",
-    placeholder: "#b9ad82", resourceButton: "#88722f", canvas: "#1d1b11",
-    card: "#3b3420", accent: "#b59a43", highlight: "#e8cf78", button: "#88722f"
+    placeholder: "#b9ad82", resourceButton: "#796427", canvas: "#1d1b11",
+    card: "#3b3420", accent: "#b59a43", highlight: "#e8cf78", button: "#796427"
   }),
   "color-green": createColorTheme({
     panel: "#18231f", surface: "#22332c", input: "#111a16", border: "#3d5c4e",
@@ -147,8 +147,8 @@ export const applyThemeTokens = (element, layout = {}, beforeApply = null) => {
     "--nexus-window-header-bg": layoutColors.windowHeader,
     "--nexus-window-content-bg": layoutColors.windowContent,
     "--nexus-button-bg": layoutColors.button,
-    "--nexus-button-hover-bg": `color-mix(in srgb, ${color("button", layoutColors.button)} 82%, ${color("text", theme.text)})`,
-    "--nexus-button-active-bg": `color-mix(in srgb, ${color("button", layoutColors.button)} 72%, ${color("highlight", layoutColors.highlight)})`,
+    "--nexus-button-hover-bg": `color-mix(in srgb, ${color("button", layoutColors.button)} 82%, ${color("panel", theme.panel)} 18%)`,
+    "--nexus-button-active-bg": `color-mix(in srgb, ${color("button", layoutColors.button)} 94%, ${color("highlight", layoutColors.highlight)} 6%)`,
     "--nexus-button-active-border": color("highlight", layoutColors.highlight),
     "--nexus-button-active-text": color("text", theme.text),
     "--nexus-button-active": color("highlight", layoutColors.highlight),

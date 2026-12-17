@@ -700,6 +700,13 @@ export function renderInteractionEditor(container,component,components=[],librar
      : "Desativado"+(integrityDetails.length?": "+integrityDetails.join("; "):"");
    summaryState.title=integrityLabel;
    summaryState.setAttribute("aria-label",integrityLabel);
+   if(shortcutConflicts.length){
+     const conflictSummary=el("span","nexus-interaction-shortcut-summary");
+     conflictSummary.setAttribute("role","status");
+     const conflictNames=shortcutConflicts.flatMap(entry=>(entry.conflicts??[]).map(conflict=>[conflict.componentLabel,conflict.flowName].filter(Boolean).join(" — ")));
+     conflictSummary.textContent="Atalho em conflito com "+(conflictNames.join(", ")||"outro comportamento ativo");
+     summaryMain.append(conflictSummary);
+   }
    summary.append(summaryMain,summaryState);
    panel.append(summary);
    if(flowIssues.length){
@@ -825,7 +832,7 @@ export function renderInteractionEditor(container,component,components=[],librar
      const item=el("li","nexus-interaction-action-step");
      const card=el("article","nexus-interaction-action");
      const head=el("div","nexus-interaction-action-head");
-     const order=el("span","nexus-interaction-action-order","Etapa "+String(index+1).padStart(2,"0"));
+     const order=el("span","nexus-interaction-action-order","Etapa "+String(index+1));
      const actionTitle=control("input",action.name||(actionLabels.get(action.type)??"Ação"),[],"Nome da ação");
      actionTitle.className="nexus-interaction-action-title";
      bind(actionTitle,"action",flow.id,"name",{actionIndex:index});

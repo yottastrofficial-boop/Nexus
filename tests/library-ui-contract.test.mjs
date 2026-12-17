@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 
 const manifest = JSON.parse(readFileSync(new URL("../system.json", import.meta.url), "utf8"));
 const styles = readFileSync(new URL("../styles/nexus-universal-library.css", import.meta.url), "utf8");
+const libraryFinalStyles = readFileSync(new URL("../styles/nexus-library-final-overrides.css", import.meta.url), "utf8");
 const designSystem = readFileSync(new URL("../styles/nexus-design-system.css", import.meta.url), "utf8");
 const floatingPanels = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
 const libraryUiContract = designSystem + floatingPanels;
@@ -31,15 +32,17 @@ assert.ok(manifest.styles.indexOf("styles/nexus-design-system.css") < manifest.s
   "The Design System tokens must load before the specialized floating-window contract.");
 assert.ok(manifest.styles.indexOf("styles/nexus-design-system.css") < manifest.styles.indexOf("styles/nexus-floating-panels.css"),
   "The specialized floating-window layer must load after the Design System.");
-assert.equal(manifest.styles.at(-1), "styles/nexus-library-final-overrides.css",
-  "The Library cascade must load after the floating-window layer.");
+assert.ok(manifest.styles.indexOf("styles/nexus-library-final-overrides.css") >= 0 &&
+  manifest.styles.indexOf("styles/nexus-actor-sheet-quality.css") === manifest.styles.length - 1 &&
+  manifest.styles.indexOf("styles/nexus-library-final-overrides.css") < manifest.styles.indexOf("styles/nexus-actor-sheet-quality.css"),
+  "The Library cascade must follow shared/floating styles while actor-sheet quality remains last.");
 assert.ok(manifest.styles.includes("styles/nexus-universal-library.css"),
   "A camada complementar deve ser carregada depois do stylesheet legado.");
-assert.match(styles, /\.nexus-library-application \.nexus-library-workspace[\s\S]*?grid-template-columns: minmax\(0, 1fr\) var\(--nexus-library-inspector-width\)/,
+assert.match(libraryFinalStyles, /\.nexus-library-application \.nexus-library-workspace[\s\S]*?grid-template-columns: minmax\(0, 1fr\) 6px minmax\(200px, var\(--nexus-library-inspector-width(?:,\s*200px)?\)/,
   "A Biblioteca independente deve manter o Inspector lateral em desktop.");
-assert.match(styles, /\.nexus-library-application \.nexus-library-details[\s\S]*?overflow: auto/,
+assert.match(libraryFinalStyles, /\.nexus-library-application \.nexus-library-details[\s\S]*?overflow: auto/,
   "O Inspector deve ter rolagem independente e não ser recortado.");
-assert.match(styles, /@media \(max-width: 720px\)[\s\S]*?\.nexus-library-details/,
+assert.match(libraryFinalStyles, /@media \(max-width: 760px\)[\s\S]*?\.nexus-library-details/,
   "Em telas estreitas, o Inspector deve continuar acessível em painel responsivo.");
 assert.match(designSystem, /#sidebar \.tab\.sidebar-tab\.nexus-themed-application\.active/,
   "Abas especializadas do Foundry devem receber estado ativo explícito.");
@@ -215,6 +218,10 @@ assert.match(libraryTemplate, /data-library-list-header[\s\S]*?Nome[\s\S]*?Categ
 assert.doesNotMatch(libraryTemplate, /data-library-list-column="(?:size|modified|tags)"/, "Size, modification date and tags are not list columns.");
 assert.doesNotMatch(libraryTemplate, /data-library-create-collection/, "Empty collections must not be advertised as a permanent sidebar destination.");
 assert.doesNotMatch(libraryTemplate, /data-library-tag|nexus-library-tag-options/, "Tags are not exposed as a dedicated filter; they remain searchable through the global query.");
+assert.doesNotMatch(libraryApplication, /source\.tag|fallback\.tag|data-library-tag|this\._state\.tag/,
+  "A removed tag control must not leave a persisted, invisible filter in Library view state.");
+assert.doesNotMatch(catalogExplorer, /currentTag|tags:\s*currentTag|nexus-library-tag-options/,
+  "Tags must be searched through the global query rather than a second inaccessible provider filter.");
 assert.match(libraryApplication, /data-library-resize[\s\S]*?pointerdown[\s\S]*?setPointerCapture/, "Sidebar and Inspector resize hit areas must work with pointer input.");
 assert.doesNotMatch(libraryApplication, /defaultFolderFilters/, "Folders must not be hard-filtered by resource type; personal assignment controls location.");
 assert.ok(resourceUtils.includes("getDefaultLibraryFolderId") && nexusProvider.includes("libraryFolderId: entry.libraryFolderId ?? getDefaultLibraryFolderId(collection, entry)"), "Personal themes and styles must receive canonical default folder IDs.");
@@ -315,6 +322,10 @@ assert.ok(libraryApplication.includes('data-library-command="paste"') &&
   libraryApplication.includes("pasteClipboard") &&
   libraryApplication.includes("setClipboard"),
   "Cut, copy and paste controls must execute Library operations rather than remain decorative.");
+assert.match(libraryTemplate, /class="nexus-library-commandbar" role="group" aria-label="Comandos da Biblioteca"/,
+  "The command row uses a labeled group because its controls retain normal Tab navigation rather than implementing composite toolbar arrow-key behavior.");
+assert.doesNotMatch(libraryTemplate, /class="nexus-library-commandbar" role="toolbar"/,
+  "Do not expose the ARIA toolbar pattern without its required arrow-key and roving-focus behavior.");
 console.log("NEXUS Library command bar contracts: OK");
 
 
@@ -460,6 +471,10 @@ console.log("NEXUS Library vertical navigation overflow contract: OK");
 
 
 assert.match(explorerTreeRenderer, /const scrollTop = container\.scrollTop/);
+assert.match(explorerTreeRenderer, /const focusedRow = focused\?\.closest\?\.\("\[data-library-folder-item\]"\)/,
+  "A previously focused descendant must resolve to its owning treeitem before the DOM is rebuilt.");
+assert.match(explorerTreeRenderer, /target\.tabIndex = 0;\s*target\.focus\(\{ preventScroll: true \}\)/,
+  "Tree focus restoration must focus the treeitem and preserve the roving tab stop.");
 assert.match(explorerTreeRenderer, /target\.focus\(\{ preventScroll: true \}\)/);
 assert.match(explorerTreeRenderer, /container\.scrollTop = scrollTop/,
   "Refreshing the folder tree must preserve its scroll position and restore focus to the same folder control.");
@@ -520,5 +535,12 @@ assert.match(libraryApplication, /item\.addEventListener\("click", event => \{[\
 assert.match(designSystem, /\.nexus-design-surface :is\(button\.is-selected[\s\S]*?\[role="option"\]\[aria-selected="true"\]\)/,
   "Generic selected styling must be limited to interactive controls, not arbitrary active or selected containers.");
 assert.match(designSystem, /nexus-settings-rail button:focus-visible/, "The General settings rail must have a bounded focus treatment.");
-assert.match(designSystem, /nexus-inspector-tabs button.active/, "The Properties tabs must use the shared segmented-control state.");
-assert.match(designSystem, /nexus-interaction-add-flow/, "The behavior add-flow action must have a stable visual hit area.");
+assert.match(floatingPanels, /nexus-inspector-tabs, \.nexus-data-mode/, "The Properties tabs must use the floating editor navigation layer.");
+assert.match(floatingPanels, /nexus-interaction-add-flow[\s\S]*?cursor: pointer/, "The behavior add-flow action must have a stable visual hit area in its owning layer.");
+
+assert.ok(
+  libraryApplication.includes("const catalogOwnsSelection = target instanceof Element &&") &&
+  libraryApplication.includes('Boolean(target.closest("[data-library-generic-items]"));') &&
+  libraryApplication.includes("if (!catalogOwnsSelection) this._explorer?.selectAllVisible?.();"),
+  "Ctrl+A in the catalog must be handled by the Explorer once; the application listener only synchronizes command state."
+);

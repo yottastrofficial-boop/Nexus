@@ -20,7 +20,8 @@
     "styles/nexus-universal-library.css",
     "styles/nexus-design-system.css",
     "styles/nexus-floating-panels.css",
-    "styles/nexus-library-final-overrides.css"
+    "styles/nexus-library-final-overrides.css",
+    "styles/nexus-actor-sheet-quality.css"
   ],
   "languages": [
     {

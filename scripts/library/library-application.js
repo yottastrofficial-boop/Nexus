@@ -67,7 +67,6 @@ const normalizeLibraryViewState = (raw = {}, fallback = {}) => {
     smartView: String(source.smartView ?? fallback.smartView ?? "all"),
     folder: String(source.folder ?? fallback.folder ?? ""),
     collectionId: String(source.collectionId ?? fallback.collectionId ?? ""),
-    tag: String(source.tag ?? fallback.tag ?? "all"),
     origin: String(source.origin ?? fallback.origin ?? "all"),
     kind: String(source.kind ?? fallback.kind ?? "all"),
     type: String(source.type ?? fallback.type ?? "all"),
@@ -211,7 +210,6 @@ export function createLibraryApplicationClass({
         smartView: "all",
         folder: "",
         collectionId: "",
-        tag: "all",
         origin: "all",
         kind: "all",
         type: "all",
@@ -587,7 +585,6 @@ export function createLibraryApplicationClass({
         filterToggle.title = filterPanel.hidden ? "Mostrar filtros" : "Ocultar filtros";
         filterToggle.classList.toggle("active", !filterPanel.hidden);
       });
-      const tag = root.querySelector("[data-library-tag]");
       const origin = root.querySelector("[data-library-origin]");
       const kind = root.querySelector("[data-library-kind]");
       const type = root.querySelector("[data-library-type]");
@@ -677,7 +674,6 @@ export function createLibraryApplicationClass({
         if (searchClear) searchClear.hidden = !hasQuery;
       };
       syncSearchClear();
-      if (tag) tag.value = this._state.tag;
       if (origin) origin.value = this._state.origin;
       if (kind) kind.value = this._state.kind;
       if (type) type.value = this._state.type;
@@ -1219,7 +1215,6 @@ export function createLibraryApplicationClass({
           : normalizeLibraryPreferences(this._getPreferences()).collapsedFolders);
         const values = [
           ["[data-library-search]", this._state.query],
-          ["[data-library-tag]", this._state.tag],
           ["[data-library-origin]", this._state.origin],
           ["[data-library-kind]", this._state.kind],
           ["[data-library-type]", this._state.type],
@@ -1645,10 +1640,6 @@ export function createLibraryApplicationClass({
           this._searchTimer = 0;
           void render();
         }, 160);
-      });
-      tag?.addEventListener("change", () => {
-        this._state.tag = tag.value || "all";
-        void render();
       });
       origin?.addEventListener("change", () => {
         this._state.origin = origin.value || "all";
@@ -2363,7 +2354,9 @@ export function createLibraryApplicationClass({
         const key = String(event.key ?? "").toLowerCase();
         if (key === "a") {
           event.preventDefault();
-          this._explorer?.selectAllVisible?.();
+          const catalogOwnsSelection = target instanceof Element &&
+            Boolean(target.closest("[data-library-generic-items]"));
+          if (!catalogOwnsSelection) this._explorer?.selectAllVisible?.();
           updateCommandbar();
         } else if (key === "c" || key === "x") {
           event.preventDefault();
