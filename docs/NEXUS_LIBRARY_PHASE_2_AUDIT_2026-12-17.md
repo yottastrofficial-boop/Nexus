@@ -345,4 +345,5 @@ Correção aplicada:
 Escopo e limites:
 - Não houve alteração no contrato de tipos dos providers, nos metadados Foundry, na busca estruturada, nem na persistência.
 - As opções dinâmicas continuam sendo descobertas progressivamente a partir dos recursos carregados; não existe ainda uma API de facets que enumere todos os tipos disponíveis sem percorrer o catálogo. Portanto, a lista não deve ser interpretada como inventário global antes de todas as páginas serem carregadas.
+- Não foi criada nesta etapa uma consulta paralela para enumerar tipos: sem suporte de facets nos providers, isso exigiria varrer o catálogo completo em segundo plano e duplicaria trabalho de leitura. A implementação mantém sugestões incrementais, sem prometer completude antecipada.
 - A revisão dos filtros combinados e dos totais por pasta continua em andamento; esta correção resolve a divergência de apresentação/valor, não substitui essa auditoria.
