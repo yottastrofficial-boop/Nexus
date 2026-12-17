@@ -57,4 +57,13 @@ test("the NEXUS visual direction is product-specific and covers all seven editor
   assert.match(direction, /Não troque um clichê por outro/);
 });
 
+
+test("legacy layer-search empty state no longer declares a dashed card", () => {
+  assert.doesNotMatch(css, /\.nexus-layer-empty\s*\{[^}]*border:\s*1px dashed/s);
+  const rule = css.match(/\.nexus-panel-window \.nexus-layer-empty\s*\{[^}]*\}/)?.[0] ?? "";
+  assert.match(rule, /border: 0/);
+  assert.match(rule, /background: transparent/);
+  assert.match(css, /\.nexus-menu-panel \.nexus-layer-search-status\s*\{[^}]*font-size: 11px/s);
+});
+
 console.log("NEXUS editor menu anti-slop contract: OK");
