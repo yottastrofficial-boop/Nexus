@@ -38,4 +38,15 @@ assert.doesNotMatch(floating.slice(floating.indexOf("/* Global appearance editor
   "A reconstrução não deve depender de novos !important.");
 assert.ok(legacy.includes(".nexus-panel-window nexus-color-picker"), "Os estilos genéricos do seletor de cor devem permanecer.");
 
+
+assert.equal((panel.match(/<h3>/g) || []).length, 1, "O painel deve ter um único título principal.");
+for (const heading of ["Cores da ficha", "Áreas da interface", "Tipografia"]) {
+  assert.ok(panel.includes("<h4>" + heading + "</h4>"), `Grupo visual ausente: ${heading}`);
+}
+assert.match(panel, /role="group" aria-label="Cores da ficha"/);
+assert.match(panel, /role="group" aria-label="Cores da interface do editor"/);
+assert.doesNotMatch(panel, /<hr\s*\/?\s*>/, "A hierarquia deve vir dos títulos e espaçamentos, sem divisores redundantes.");
+assert.match(floating, /\.nexus-tool-panel\[data-tool-panel="style"\] > h4\s*\{[^}]*text-transform: none/s);
+assert.match(floating, /\.nexus-tool-panel\[data-tool-panel="style"\] > h4\s*\{[^}]*letter-spacing: 0/s);
+
 console.log("NEXUS global appearance panel contract: OK");
