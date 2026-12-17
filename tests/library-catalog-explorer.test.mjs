@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getLibraryPreviewScale, getLibraryPreviewRenderer } from "../scripts/library/preview-renderer.js";
-import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, resolveLibrarySmartViewPage, sortLibraryRecentResources, retainVisibleLibrarySelection, mergeLibraryResourcePages, createLibraryEventScope, getLibraryTabIndexForKey, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel, getLibraryFolderPath, createLibraryResourceDragPayload, cloneLibraryPageForFiltering } from "../scripts/library/catalog-explorer.js";
+import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, resolveLibrarySmartViewPage, sortLibraryRecentResources, retainVisibleLibrarySelection, mergeLibraryResourcePages, formatLibraryCatalogCount, createLibraryEventScope, getLibraryTabIndexForKey, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel, getLibraryFolderPath, createLibraryResourceDragPayload, cloneLibraryPageForFiltering } from "../scripts/library/catalog-explorer.js";
 
 assert.equal(
   getLibraryCatalogResourceKey({
@@ -566,4 +566,19 @@ test("resposta de catálogo obsoleta é descartada após a troca de contexto", a
 
   assert.equal(await pendingPage, null,
     "A página não deve atualizar o Explorer depois que a seleção ou o contexto que a originou deixou de ser atual.");
+});
+
+test("catalog count states when ordering is limited to loaded pages", () => {
+  assert.equal(
+    formatLibraryCatalogCount({ loadedCount: 30, total: 84, hasMore: true }),
+    "30 carregados de 84 encontrados · ordenação aplicada aos itens carregados"
+  );
+  assert.equal(
+    formatLibraryCatalogCount({ loadedCount: 84, total: 84, hasMore: false }),
+    "84 exibidos · 84 encontrados"
+  );
+  assert.equal(
+    formatLibraryCatalogCount({ loadedCount: 12, total: 40, hasMore: true, hasErrors: true }),
+    "12 carregados de 40 encontrados · ordenação aplicada aos itens carregados · fontes indisponíveis"
+  );
 });
