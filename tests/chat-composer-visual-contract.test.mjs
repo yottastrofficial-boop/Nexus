@@ -32,3 +32,18 @@ test("chat composer retains visible keyboard focus and clear send states", () =>
   assert.match(composer, /data-state="success"/);
   assert.match(composer, /button:disabled/);
 });
+
+test("chat history uses a flat reading flow instead of nested message cards", () => {
+  const messages = css.match(/\/\* Chat history follows[\s\S]*?html\.nexus-design-system #chat-log \.message-content\s*\{[^}]*\}/)?.[0] ?? "";
+  assert.ok(messages, "The chat history surface contract must exist.");
+  const message = messages.match(/#chat-log \.chat-message,[\s\S]*?#chat-log \.message\s*\{([^}]*)\}/)?.[1] ?? "";
+  const header = messages.match(/#chat-log :is\(\.message-header, \.message-sender, \.message-metadata\)\s*\{([^}]*)\}/)?.[1] ?? "";
+  const body = messages.match(/#chat-log \.message-content\s*\{([^}]*)\}/)?.[1] ?? "";
+  assert.match(message, /border:\s*0/);
+  assert.match(message, /border-bottom:\s*1px solid/);
+  assert.match(message, /background:\s*transparent/);
+  assert.match(message, /box-shadow:\s*none/);
+  assert.match(header, /background:\s*transparent/);
+  assert.match(body, /background:\s*transparent/);
+  assert.doesNotMatch(body, /border-radius|box-shadow/);
+});
