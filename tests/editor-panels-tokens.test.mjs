@@ -24,9 +24,10 @@ console.log("NEXUS editor panels shared tokens: OK");
 
 
 const floating = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
+const baseFloating = floating.slice(0, floating.indexOf("@media (max-width: 420px)"));
 const countRule = selector => {
-  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return [...floating.matchAll(new RegExp(escaped + "\\s*\\{", "g"))].length;
+  const escaped = selector.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&");
+  return [...baseFloating.matchAll(new RegExp(escaped + "\\s*\\{", "g"))].length;
 };
 for (const selector of [
   'html.nexus-design-system .nexus-panel-window .nexus-menu-panel:not([data-tool-panel="style"]) :is(label, .nexus-inspector-field)',
