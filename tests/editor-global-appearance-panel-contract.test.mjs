@@ -16,7 +16,7 @@ for (const key of [
   "scrollColor", "windowHeaderColor", "windowContentColor", "menuColor", "placeholderColor",
   "fontFamily", "fontSize", "secondaryFontSize", "valueFontSize"
 ]) assert.ok(panel.includes('data-layout-setting="' + key + '"') || panel.includes('data-global-typography="' + key + '"'), `Controle ${key} ausente.`);
-assert.equal((panel.match(/nexus-color-picker/g) || []).length, 10, "Os dez seletores de cor devem permanecer.");
+assert.equal((panel.match(/<nexus-color-picker/g) || []).length, 10, "Os dez seletores de cor devem permanecer.");
 assert.ok(listeners.includes('[data-layout-setting]'), "Listener das configurações visuais ausente.");
 assert.ok(listeners.includes('[data-global-typography]'), "Listener da tipografia global ausente.");
 assert.ok(listeners.includes('global-colors-default') && listeners.includes('global-fonts-default'), "Ações de restauração devem permanecer.");
