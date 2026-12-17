@@ -144,8 +144,8 @@ html.nexus-design-system .nexus-library-application .nexus-library-operation-sum
   min-width: 0 !important;
   overflow-wrap: anywhere !important;
   color: var(--nexus-panel-muted, #a5b6c9) !important;
-  font-size: 10px !important;
-  line-height: 1.35 !important;
+  font-size: 11px !important;
+  line-height: 1.45 !important;
 }
 
 html.nexus-design-system .nexus-library-application .nexus-library-generic-items {
@@ -257,10 +257,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-actions-popov
 html.nexus-design-system .nexus-library-application :is(.nexus-library-new-menu, .nexus-library-actions-popover) > button {
   font-size: 12px !important;
   line-height: 1.35 !important;
-}
-html.nexus-design-system .nexus-library-application .nexus-library-operation-summary span {
-  font-size: 11px !important;
-  line-height: 1.45 !important;
 }
 
 
@@ -477,10 +473,10 @@ html.nexus-design-system .nexus-library-application .nexus-library-component-pre
   gap: 8px;
   width: min(100%, 340px);
   min-width: 0;
-  min-height: 68px;
-  padding: 10px 12px;
+  min-height: 76px;
+  padding: 11px 13px;
   border: 1px solid var(--nexus-panel-border, #40546b);
-  border-radius: var(--nexus-radius-card, 7px);
+  border-radius: var(--nexus-radius-panel, 9px);
   color: var(--nexus-panel-text, #edf2f8);
   background: var(--nexus-panel-surface, #202d3d);
 }
@@ -550,7 +546,8 @@ html.nexus-design-system .nexus-library-application .nexus-library-component-pre
 }
 html.nexus-design-system .nexus-library-application .nexus-library-component-preview-value {
   color: var(--nexus-panel-text, #edf2f8);
-  font-size: 20px;
+  font-size: 21px;
+  line-height: 1.2;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -689,16 +686,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-component-pre
   border: 0 !important;
   border-radius: 0 !important;
   background: transparent !important;
-}
-html.nexus-design-system .nexus-library-application .nexus-library-component-preview-surface {
-  width: min(100%, 340px);
-  min-height: 76px;
-  padding: 11px 13px;
-  border-radius: var(--nexus-radius-panel, 9px);
-}
-html.nexus-design-system .nexus-library-application .nexus-library-component-preview-value {
-  font-size: 21px;
-  line-height: 1.2;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-generic-resource-preview {
   gap: 5px;
