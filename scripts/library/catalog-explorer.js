@@ -517,7 +517,7 @@ export function getLibraryResourceBarCardPreviewModel(resource = {}, resolved = 
   );
   return Object.freeze({
     type,
-    label: String(settings.label ?? resource.name ?? resource.label ?? "Recurso").slice(0, 48),
+    label: String(settings.customLabel ?? settings.resourceLabel ?? settings.sheetContent1 ?? settings.label ?? resource.name ?? resource.label ?? "Recurso").slice(0, 48),
     ...range
   });
 }
@@ -1051,6 +1051,7 @@ function renderLibraryResourcePreview(resource, resolved) {
     const stage = makeElement("div", "nexus-library-component-preview");
     const surface = makeElement("div", "nexus-library-component-preview-surface");
     surface.dataset.componentType = type;
+    surface.dataset.labelPosition = preview.labelPosition ?? "top-left";
     if (type === "custom-card") {
       if (preview.showLabel) surface.append(makeElement("div", "nexus-library-component-preview-heading", preview.label));
       surface.append(makeElement(
