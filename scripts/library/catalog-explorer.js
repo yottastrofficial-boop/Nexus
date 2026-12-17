@@ -686,8 +686,11 @@ export function getLibraryResourcePreviewModel(resource = {}, resolved = {}) {
     ).slice(0, 80);
     const safePreviewColor = value => typeof value === "string" && /^#[0-9a-f]{3,8}$/i.test(value) ? value : "";
     const sheetResource = type === "sheet-resource";
-    const sheetResourceIcon = sheetResource ? (String(settings.sheetContent2 ?? data.sheetContent2 ?? "").trim() || "❤️").slice(0, 32) : "";
-    const resourceColor = sheetResource ? (safePreviewColor(settings.sheetColor ?? data.sheetColor) || "#d94b4b") : "";
+    const resourceCode = String(settings.sheetCode ?? data.sheetCode ?? settings.sheetContent1 ?? data.sheetContent1 ?? "PV").toUpperCase();
+    const defaultResourceColor = ({ PV: "#d94b4b", PM: "#3979d8", PE: "#39a86b" })[resourceCode] ?? "#d94b4b";
+    const defaultResourceIcon = ({ PV: "❤️", PM: "💧", PE: "⚡" })[resourceCode] ?? "✦";
+    const sheetResourceIcon = sheetResource ? (String(settings.sheetContent2 ?? data.sheetContent2 ?? settings.sheetIcon ?? data.sheetIcon ?? "").trim() || defaultResourceIcon).slice(0, 32) : "";
+    const resourceColor = sheetResource ? (safePreviewColor(settings.sheetColor ?? data.sheetColor) || defaultResourceColor) : "";
     const resourceTrackColor = sheetResource ? (safePreviewColor(settings.sheetTrackColor ?? data.sheetTrackColor) || "#080d14") : "";
     const resourceOrientation = sheetResource && settings.sheetOrientation === "vertical" ? "vertical" : "horizontal";
     const previewValue = String(
