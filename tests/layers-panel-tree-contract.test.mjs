@@ -9,7 +9,7 @@ const owners = new Map(); const important = [];
 for (const file of manifest.styles) {
   const css = readFileSync(new URL("../" + file, import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   for (const m of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
-    const sels = m[1].trim().split(",").filter(x => TREE.test(x.replace(/:not\(\.nexus-layer-row\)/g, "")) && !OTHER.test(x.replace(/\.nexus-layer-panel\b/g, "").replace(/\.nexus-menu-panel/g, "")));
+    const sels = m[1].trim().split(",").filter(x => TREE.test(x.replace(/:not\([^)]*\)/g, "")) && !OTHER.test(x.replace(/\.nexus-layer-panel\b/g, "").replace(/\.nexus-menu-panel/g, "")));
     if (!sels.length || m[1].trim().startsWith("@")) continue;
     owners.set(file, (owners.get(file) ?? 0) + 1);
     if (/!important/.test(m[2]) && !/\[hidden\]/.test(sels[0])) important.push(`${file}: ${sels[0].trim().slice(0, 90)}`);
