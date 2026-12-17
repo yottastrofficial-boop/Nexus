@@ -216,3 +216,5 @@ O contrato `tests/editor-menu-no-slop.test.mjs` agora verifica que:
 - O estado vazio da busca de camadas continua sendo texto de status, sem callout.
 
 Verificações estáticas após a alteração: todas aprovadas, incluindo balanceamento de blocos CSS. A execução real dos testes Node e a inspeção do Foundry continuam pendentes nesta sessão.
+
+A mesma revisão encontrou outro resíduo de aparência de cartão no contexto de Propriedades. A mensagem de orientação agora é texto integrado ao painel; quando um componente ou grupo está selecionado, um filete lateral discreto comunica o estado contextual sem criar uma caixa preenchida. O contrato visual cobre esse comportamento também.
