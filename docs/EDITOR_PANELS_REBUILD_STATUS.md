@@ -85,3 +85,7 @@ Excluí apenas esses elementos especializados das regras genéricas corresponden
 
 ### Navegação por abas e botões compartilhados
 A continuação da auditoria encontrou uma terceira colisão: a regra final de botões genéricos também alcançava os botões dentro de `.nexus-inspector-tabs` e `.nexus-data-mode`. Isso podia substituir as abas planas — com sublinhado para o item ativo — por botões com fundo, borda e altura do padrão genérico. Excluí esses dois grupos das regras compartilhadas de botão base, hover e disabled. Os contratos de Propriedades e Estrutura de Dados agora verificam essa separação. A alteração mantém intactos os controles de ação comuns e não modifica a lógica das abas.
+
+
+### Botões compactos de restauração no Inspetor
+A auditoria dos controles especiais identificou que os botões `.nexus-field-reset` (ícone de restauração ao lado de valores de aparência) eram alcançados pelas regras genéricas de botão. Isso anulava parte da apresentação compacta definida para esses controles e podia afetar o alinhamento com os campos. As regras compartilhadas de botão base, hover e disabled agora os excluem; o contrato de Propriedades protege a exceção. O anel de foco acessível permanece aplicado.
