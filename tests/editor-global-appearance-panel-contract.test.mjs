@@ -27,6 +27,9 @@ for (const selector of [
   ".nexus-global-color-grid > label", ".nexus-global-color-grid > label > nexus-color-picker"
 ]) assert.ok(floating.includes(selector), `A fundação consolidada deve definir ${selector}.`);
 assert.ok(!floating.slice(0, floating.indexOf("/* Global appearance editor:")).includes(".nexus-global-color-grid"), "A grade de cores não deve herdar o grid genérico de outros painéis.");
+assert.ok(!floating.slice(0, floating.indexOf("/* Global appearance editor:")).includes(".nexus-menu-panel :is(label, .nexus-inspector-field)"), "Aparência Global não deve herdar o layout flex vertical genérico dos rótulos.");
+assert.match(floating, /\.nexus-tool-panel\[data-tool-panel="style"\] > label\s*\{[\s\S]*?display: grid;/, "Os rótulos de primeiro nível devem manter a grade de duas colunas.");
+assert.match(floating, /\.nexus-global-color-grid > label\s*\{[\s\S]*?display: grid;/, "Os rótulos da paleta devem manter a grade de duas colunas.");
 assert.match(floating, /\.nexus-menu-panel:not\(\.nexus-settings-panel\):not\(\.nexus-behavior-editor\):not\(\[data-tool-panel="style"\]\)[\s\S]*?gap: 12px !important;/,
   "O gap padrão não deve ser aplicado à Aparência Global.");
 assert.match(floating, /\.nexus-menu-panel:not\(\.nexus-behavior-editor\):not\(\[data-tool-panel="style"\]\)[\s\S]*?padding: 12px 14px 16px !important;/,
