@@ -38,3 +38,16 @@ assert.match(menuButtons, /font-size: 12px/);
 assert.match(operationPath, /font-size: 11px/);
 
 console.log("NEXUS final library cascade and footer layout: OK");
+
+
+const visualHierarchy = css.slice(css.lastIndexOf("/* Library visual hierarchy:"));
+assert.match(visualHierarchy, /\.nexus-library-section-tabs > button[\s\S]*?font-size: 12px !important/);
+assert.match(visualHierarchy, /\.nexus-library-custom-folder-heading[\s\S]*?font-size: 11px !important[\s\S]*?text-transform: none !important/);
+assert.match(visualHierarchy, /\.nexus-library-generic-item strong,[\s\S]*?font-size: 12px !important/);
+assert.match(visualHierarchy, /\.nexus-library-generic-item small,[\s\S]*?font-size: 11px !important/);
+assert.match(visualHierarchy, /\.nexus-library-detail-placeholder p[\s\S]*?font-size: 12px/);
+assert.match(visualHierarchy, /@media \(max-width: 900px\)[\s\S]*?flex-wrap: wrap !important/);
+const narrow = visualHierarchy.slice(visualHierarchy.indexOf("@media (max-width: 760px)"));
+assert.match(narrow, /\.nexus-library-section-tabs\s*\{[\s\S]*?display: flex !important[\s\S]*?overflow-x: auto !important/);
+assert.match(narrow, /\.nexus-library-section-panel\s*\{[\s\S]*?grid-row: 2 !important/);
+assert.match(narrow, /\.nexus-library-details\s*\{[\s\S]*?grid-row: 3 !important/);
