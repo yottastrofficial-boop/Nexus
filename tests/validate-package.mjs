@@ -677,7 +677,7 @@ assert.match(sheet, /NexusPanelWindow/, "Cada ferramenta deve abrir em uma janel
 assert.match(sheet, /data-nexus-floating-for/, "O portal flutuante deve pertencer à ficha que o criou");
 assert.match(template, /data-appearance-panel="settings"/, "O painel de configurações deve estar acessível pela barra lateral interna");
 assert.match(template, /data-appearance-panel="behavior"/, "O editor de comportamento deve estar acessível pela barra lateral interna");
-assert.match(css, /nexus-behavior-editor button:not\(:disabled\)[\s\S]*cursor:pointer!important/, "Botões de comportamento devem restaurar o cursor de interação");
+assert.match(floatingPanelCss, /\.nexus-interaction-add-flow\s*\{[^}]*cursor:\s*pointer/s, "O botão de adicionar comportamento deve indicar interação sem depender de !important");
 assert.match(canvasPlayInteractions, /onPointerMove[\s\S]*card\.style\.setProperty\("cursor", "pointer", "important"\)/, "Cards com gatilhos devem exibir a mãozinha no Modo Padrão");
 assert.equal(normalizeNexusPropertyPath("for.value"), "attributes.for.value");
 assert.equal(normalizeNexusPropertyPath("attribute.for.value"), "attributes.for.value");
