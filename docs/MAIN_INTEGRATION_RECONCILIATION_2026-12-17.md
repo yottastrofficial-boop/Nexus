@@ -12,7 +12,7 @@ Este inventário registra as PRs abertas no repositório no momento da revisão 
 
 ## Base observada
 
-- `main`: `1c90764ef7ece55dfb33cbc827d52a514cd3c1a4`.
+- `main` inicial do inventário, antes da integração da PR #308: `1c90764ef7ece55dfb33cbc827d52a514cd3c1a4`.
 - Candidata visual: PR #308, branch `ui/visual-quality-audit-2026-12-17`.
 - HEAD da candidata após sincronizar o manifesto: `a7254669fe39c2756b2b29c4700b51c2b8169e79`.
 - A comparação da candidata com `main` mostra 376 commits no histórico e delta líquido de 60 arquivos; a contagem de commits não deve ser confundida com 375 mudanças independentes a reaplicar.
@@ -97,3 +97,53 @@ A comparação `ahead/behind` é histórica e não substitui comparação semân
 - Versão/URL de distribuição: permanecem em `1.0.0.259`.
 - CI pós-merge: ambos os workflows concluídos com sucesso; publicação ignorada.
 - Homologação manual no Foundry VTT 14.360: ainda pendente.
+
+
+## Reconciliação seletiva posterior — chat, Biblioteca e Canvas
+
+Após a integração da PR #308, as PRs antigas foram comparadas novamente contra a main atualizada. O objetivo foi identificar deltas comportamentais ainda ausentes, não recuperar branches antigas como unidades de integração.
+
+### PR #156 — chat e referências
+
+- Branch: feat/chat-references-expression-foundation; HEAD avaliado: efb0e0b6b2baa415845f1690e2713d7d23b24cb4.
+- A branch está 5 commits à frente e 1.317 atrás da main no histórico; seu delta líquido restante alcança apenas quatro arquivos.
+- A implementação atual da main já contém evolução posterior no serviço de chat: sendText com escape de conteúdo, normalização/validação de referências da Biblioteca, payload de referência com dados-semente, resolução e atualização explícita da referência. O bootstrap atual também possui o composer separado.
+- A branch antiga não contém essas evoluções e não deve substituir o serviço atual.
+- **Decisão:** não mesclar a PR #156 nem copiar seu serviço. A fundação de expressões, áudio e chat já foi evoluída na main; qualquer requisito residual deve ser formulado como comportamento ausente e testado separadamente.
+
+### PR #155 — Explorer e transferência para o Canvas
+
+- Branch: fix/library-refinements-import-preview; HEAD avaliado: 6d00a0ed0ed2d93a1e02c667ee95dac4c9675ef7.
+- A branch está 30 commits à frente e 1.339 atrás da main; seus arquivos de aplicação e listeners pertencem a uma organização anterior.
+- A Biblioteca atual extraiu a navegação para library-navigation-controller.js; portanto, a implementação de breadcrumbs da branch, ainda acoplada ao antigo library-application.js, não pode ser reaplicada integralmente.
+- O parser de importação da Biblioteca atual já reconhece o MIME nativo application/x-foundry-document; o listener do Canvas ainda tem diferenças de reconhecimento de payload e de apresentação da prévia.
+- A branch acrescenta CSS extenso e várias regras visuais de baixa granularidade, incluindo tamanhos tipográficos e overrides que não devem ser transplantados sem revisão contra o tema padrão do Foundry.
+- **Decisão:** não mesclar a PR #155. Manter como candidatos separados: breadcrumbs adaptativos implementados no controlador atual e prévia de drop do Canvas com dimensões/conteúdo do recurso. Antes de portar, cada candidato precisa de implementação compatível com a arquitetura atual, testes e revisão visual; nenhuma alteração desta PR foi integrada nesta etapa.
+
+### PR #209 — reconstrução seletiva da ficha
+
+- Branch: recovery/185-selective-sheet-remaster; HEAD avaliado: 3ed809fdaeba961039e402aef83170963bf51be9.
+- A branch está 67 commits à frente e 1.176 atrás da main, com 55 arquivos no delta.
+- A main já possui implementações posteriores de propriedades — provider, read model e resolver — mas a branch propõe outro serviço de propriedades com escrita direta em Actor e flags. Isso não é compatível para integração em bloco com a separação atual entre leitura/runtime e serviço de escrita.
+- A branch também altera profundamente ficha e Canvas. A main já contém outras versões dos ciclos de vida de ponteiro, seleção, grupos e painéis; os arquivos antigos não podem substituir essas versões.
+- **Decisão:** não mesclar a PR #209 integralmente. Foi isolado um defeito reproduzível na composição de grupos automáticos aninhados: ao reposicionar um grupo filho, os layoutOrigin de seus descendentes não acompanhavam o deslocamento, permitindo snapback posterior.
+- A correção foi implementada diretamente sobre a arquitetura atual em PR #309, sem importar a reconstrução da ficha.
+
+### PR #309 — correção integrada
+
+- PR: https://github.com/yottastrofficial-boop/Nexus/pull/309
+- Alteração: ao deslocar um grupo aninhado no layout automático do pai, deslocar também os layoutOrigin do grupo e de todos os seus descendentes.
+- Teste de regressão: tests/group-composition-nested-origin.test.mjs, cobrindo a desativação posterior do layout do pai sem retorno dos componentes às coordenadas antigas.
+- Merge por squash: 7886f2e5ea5edae37822cc1eff00e735428db64c.
+- CI pré-merge: Validate NEXUS e Validate and Release concluídos com sucesso; pacote Foundry construído; publicação ignorada.
+- CI pós-merge: ambos os workflows concluídos com sucesso; publicação ignorada.
+- Nenhum schema, flag persistido, contrato público ou versão de distribuição foi alterado.
+
+## Estado consolidado após PR #309
+
+- HEAD de main após a integração: 7886f2e5ea5edae37822cc1eff00e735428db64c.
+- PRs #156 e #155 permanecem sem merge; a PR #209 permanece sem merge. Nenhuma foi encerrada automaticamente.
+- A correção de origem dos grupos aninhados foi integrada de forma isolada e coberta por teste.
+- manifest.json e system.json continuam idênticos; versão estável permanece 1.0.0.259.
+- Não houve nova tag, release ou publicação.
+- Homologação manual no Foundry VTT 14.360 continua pendente.
