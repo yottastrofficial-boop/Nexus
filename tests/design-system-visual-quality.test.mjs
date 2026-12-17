@@ -42,3 +42,14 @@ test("keyboard-focused fields use a clear, theme-aware focus ring", () => {
   assert.match(rule, /outline-offset:\s*2px/);
   assert.match(rule, /border-color:\s*var\(--nexus-focus-ring, var\(--nexus-ui-accent\)\)/);
 });
+
+test("actor sheet editor rail is a compact navigation surface, not a card stack", () => {
+  const rail = css.match(/\/\* Actor sheet chrome:[\s\S]*?\.nexus-sidebar-right button:is\([^)]*\)\s*\{[^}]*\}/)?.[0] ?? "";
+  assert.ok(rail, "The actor sheet editor rail must have an explicit visual contract.");
+  assert.match(rail, /align-items:\s*center/);
+  assert.match(rail, /width:\s*36px/);
+  assert.match(rail, /background:\s*transparent/);
+  assert.match(rail, /\.active, \.selected, \[aria-pressed="true"\], \[aria-current="page"\]/);
+  assert.doesNotMatch(rail, /\.nexus-canvas|\.nexus-sheet-element/,
+    "The chrome refinement must not override user-authored canvas components.");
+});
