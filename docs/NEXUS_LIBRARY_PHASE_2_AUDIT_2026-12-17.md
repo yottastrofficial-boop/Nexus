@@ -330,4 +330,4 @@ Limites e cautelas:
 - O bridge Foundry precisa percorrer os metadados correspondentes para calcular o total e selecionar a página ordenada. O heap limita memória ao prefixo necessário para o offset atual, mas consultas profundas naturalmente exigem manter um prefixo maior.
 - A ordenação global não equivale a uma fotografia transacional: alterações em documentos entre páginas podem mudar posições e totais. A deduplicação por identidade continua protegendo a apresentação, mas uma futura camada de snapshot seria necessária para consistência absoluta durante mutações concorrentes.
 
-Validação: execução da CI sobre o HEAD desta etapa pendente. A inspeção visual no Foundry continua necessária para confirmar a legibilidade do contador em larguras reduzidas.
+Validação: **Validate NEXUS #6764** concluiu com sucesso, incluindo validação do pacote e regressões sobre o HEAD `e0737a7`. A inspeção visual no Foundry continua necessária para confirmar a legibilidade do contador em larguras reduzidas.
