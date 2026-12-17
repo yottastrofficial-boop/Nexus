@@ -129,7 +129,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(section, fiel
   box-shadow: none;
 }
 
-html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(label, .nexus-inspector-field) {
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel:not([data-tool-panel="style"]) :is(label, .nexus-inspector-field) {
   display: flex;
   flex-direction: column;
   align-items: stretch;
