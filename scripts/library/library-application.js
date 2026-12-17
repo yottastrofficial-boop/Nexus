@@ -2354,7 +2354,9 @@ export function createLibraryApplicationClass({
         const key = String(event.key ?? "").toLowerCase();
         if (key === "a") {
           event.preventDefault();
-          this._explorer?.selectAllVisible?.();
+          const catalogOwnsSelection = target instanceof Element &&
+            Boolean(target.closest("[data-library-generic-items]"));
+          if (!catalogOwnsSelection) this._explorer?.selectAllVisible?.();
           updateCommandbar();
         } else if (key === "c" || key === "x") {
           event.preventDefault();
