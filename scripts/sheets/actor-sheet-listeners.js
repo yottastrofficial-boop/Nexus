@@ -189,6 +189,10 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
           image.src = thumbnail;
           image.alt = "";
           image.draggable = false;
+          image.addEventListener("error", () => {
+            image.remove();
+            preview.classList.remove("has-thumbnail");
+          }, { once: true });
           preview.append(image);
         }
         const label = document.createElement("strong");
