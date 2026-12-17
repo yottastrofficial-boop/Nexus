@@ -238,6 +238,7 @@ assert.equal(refreshedPage.items.length, 1,
 
 const bridgeCalls = [];
 const documentBridge = {
+  supportsStableSort: true,
   types: { actors: {}, items: {}, scenes: {}, journals: {}, macros: {}, playlists: {}, tables: {}, cards: {} },
   async list(options) {
     bridgeCalls.push(options);
@@ -250,6 +251,7 @@ const documentBridge = {
       (options.type === "all" || options.type === record.type) &&
       record.name.toLocaleLowerCase().includes(options.query)
     );
+    filtered.sort((left, right) => left.name.localeCompare(right.name));
     const items = filtered.slice(options.offset, options.offset + options.limit);
     return {
       items,
