@@ -38,7 +38,7 @@ assert.ok(manifest.styles.indexOf("styles/nexus-library-final-overrides.css") >=
   "The Library cascade must follow shared/floating styles while actor-sheet quality remains last.");
 assert.ok(manifest.styles.includes("styles/nexus-universal-library.css"),
   "A camada complementar deve ser carregada depois do stylesheet legado.");
-assert.match(libraryFinalStyles, /\.nexus-library-application \.nexus-library-workspace[\s\S]*?grid-template-columns: minmax\(0, 1fr\) 6px minmax\(200px, var\(--nexus-library-inspector-width\)/,
+assert.match(libraryFinalStyles, /\.nexus-library-application \.nexus-library-workspace[\s\S]*?grid-template-columns: minmax\(0, 1fr\) 6px minmax\(200px, var\(--nexus-library-inspector-width(?:,\s*200px)?\)/,
   "A Biblioteca independente deve manter o Inspector lateral em desktop.");
 assert.match(libraryFinalStyles, /\.nexus-library-application \.nexus-library-details[\s\S]*?overflow: auto/,
   "O Inspector deve ter rolagem independente e não ser recortado.");
