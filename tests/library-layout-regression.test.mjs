@@ -8,8 +8,10 @@ const universalCss = read("../styles/nexus-universal-library.css");
 const template = read("../templates/library/library.hbs");
 const application = read("../scripts/library/library-application.js");
 
-assert.equal(manifest.styles.at(-1), "styles/nexus-library-final-overrides.css",
-  "The final Library stylesheet must own the effective layout.");
+assert.ok(manifest.styles.indexOf("styles/nexus-library-final-overrides.css") >= 0 &&
+  manifest.styles.indexOf("styles/nexus-actor-sheet-quality.css") === manifest.styles.length - 1 &&
+  manifest.styles.indexOf("styles/nexus-library-final-overrides.css") < manifest.styles.indexOf("styles/nexus-actor-sheet-quality.css"),
+  "The Library cascade must load after shared styles and before the final actor-sheet-only layer.");
 assert.match(finalCss, /\.nexus-library-panel\s*\{[\s\S]*?grid-template-rows: auto auto auto auto minmax\(0, 1fr\) auto/);
 assert.match(finalCss, /\.nexus-library-body\s*\{[\s\S]*?grid-template-columns: minmax\(190px,[\s\S]*?minmax\(0, 1fr\)/);
 assert.match(finalCss, /\.nexus-library-workspace\s*\{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) 6px minmax\(200px/);
