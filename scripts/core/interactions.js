@@ -825,7 +825,7 @@ export function renderInteractionEditor(container,component,components=[],librar
      const item=el("li","nexus-interaction-action-step");
      const card=el("article","nexus-interaction-action");
      const head=el("div","nexus-interaction-action-head");
-     const order=el("span","nexus-interaction-action-order","Etapa "+String(index+1).padStart(2,"0"));
+     const order=el("span","nexus-interaction-action-order","Etapa "+String(index+1));
      const actionTitle=control("input",action.name||(actionLabels.get(action.type)??"Ação"),[],"Nome da ação");
      actionTitle.className="nexus-interaction-action-title";
      bind(actionTitle,"action",flow.id,"name",{actionIndex:index});
