@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const css = readFileSync(new URL("../styles/nexus-design-system.css", import.meta.url), "utf8");
+const legacyCss = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
 
 test("generic Foundry wrappers do not all become painted cards", () => {
   const rule = css.match(/\/\* Theme semantic tokens do not turn every wrapper[\s\S]*?\.directory-header\s*\{[^}]*\}/)?.[0] ?? "";
@@ -26,4 +27,10 @@ test("Library resource preview metadata stays above microtext sizing", () => {
   const metadata = css.match(/\.nexus-library-resource-meter-card-preview > small\s*\{([^}]*)\}/)?.[1] ?? "";
   assert.match(preview, /font-size:\s*9px/);
   assert.match(metadata, /font-size:\s*9px/);
+});
+
+test("compact Library and proficiency controls avoid 8px and 9px micro-labels", () => {
+  assert.match(legacyCss, /\.nexus-library-asset small\s*\{[^}]*font:\s*10px\/1\.3/s);
+  assert.match(legacyCss, /\.nexus-proficiency-control button\s*\{[^}]*font:600 9px\/1\.2/s);
+  assert.match(legacyCss, /\.nexus-panel-window \.nexus-component-reset,[\s\S]*?font:600 10px\/1\.2 system-ui,sans-serif !important/);
 });
