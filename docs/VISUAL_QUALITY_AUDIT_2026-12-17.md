@@ -201,3 +201,18 @@ Na implementação dos menus, a janela flutuante permanece como a única superf�
 Foi adicionado `tests/editor-menu-no-slop.test.mjs` para proteger a superfície única, o empty state sem cartão decorativo e a cobertura da direção dos sete menus.
 
 **Limites desta rodada:** a alteração foi aplicada à camada compartilhada e ao estado vazio do inspetor. Não representa ainda a revisão completa, menu por menu, dos controles e conteúdos internos. Essa revisão exige conferir cada estrutura real e seus estados no Foundry; não se deve declarar a interface livre de AI slop até essa etapa e a inspeção visual.
+
+
+## Décima segunda rodada — correção de cascata dos menus
+
+A revisão da cascata real encontrou um conflito importante que não era visível ao ler apenas o último bloco de CSS: duas regras antigas de `.nexus-inspector-empty`, incluindo uma declaração com `!important`, continuavam impondo borda tracejada, fundo e preenchimento ao estado vazio. Isso anulava a intenção da primeira intervenção anti-card.
+
+As duas regras antigas foram removidas. O estado vazio agora é controlado pela regra plana específica, sem cartão residual. Também foram alinhados os raios dos campos e botões compartilhados ao token `--nexus-radius-control`, eliminando valores fixos divergentes no bloco comum.
+
+O contrato `tests/editor-menu-no-slop.test.mjs` agora verifica que:
+- Não existem regras antigas concorrentes para o estado vazio do inspetor.
+- O estado vazio não recebe `!important` nem volta a ser cartão.
+- Campos e botões usam o token de raio do sistema visual.
+- O estado vazio da busca de camadas continua sendo texto de status, sem callout.
+
+Verificações estáticas após a alteração: todas aprovadas, incluindo balanceamento de blocos CSS. A execução real dos testes Node e a inspeção do Foundry continuam pendentes nesta sessão.
