@@ -25,4 +25,16 @@ assert.match(template, /<section class="nexus-library-operation-footer"[^>]*data
 assert.match(template, /<section class="nexus-library-section-panel[^"]*"[\s\S]*?<\/section>\s*<\/div>\s*<section class="nexus-library-operation-footer"/,
   "The operation footer must be a direct child of the shell grid, not nested inside the body grid.");
 
+
+const libraryTypography = css.slice(css.lastIndexOf("/* Library menus:"));
+const actionHeading = libraryTypography.match(/\.nexus-library-actions-popover > strong\s*\{[^}]*\}/)?.[0] ?? "";
+const menuButtons = libraryTypography.match(/:is\(\.nexus-library-new-menu, \.nexus-library-actions-popover\) > button\s*\{[^}]*\}/)?.[0] ?? "";
+const operationPath = libraryTypography.match(/\.nexus-library-operation-summary span\s*\{[^}]*\}/)?.[0] ?? "";
+assert.ok(actionHeading, "O menu de ações precisa de título de grupo legível.");
+assert.match(actionHeading, /font-size: 12px/);
+assert.match(actionHeading, /text-transform: none/);
+assert.match(actionHeading, /letter-spacing: 0/);
+assert.match(menuButtons, /font-size: 12px/);
+assert.match(operationPath, /font-size: 11px/);
+
 console.log("NEXUS final library cascade and footer layout: OK");
