@@ -279,4 +279,4 @@ A duplicidade foi corrigida sem retirar o atalho global:
 
 Foi acrescentado um contrato automatizado para impedir que a aplicação volte a chamar `selectAllVisible` quando o catálogo já controla a operação.
 
-Validação anterior à correção: **Validate NEXUS #6728** concluiu com sucesso. A alteração e o novo contrato precisam de uma execução própria antes de serem considerados aprovados.
+Validação: **Validate NEXUS #6728** aprovou o estado anterior. A primeira execução da correção (#6731) falhou por uma expressão regular inválida no novo teste de contrato, não por falha funcional; o teste foi simplificado para verificações explícitas de trechos. A execução **Validate NEXUS #6732** concluiu com sucesso, incluindo validação do pacote e regressões.
