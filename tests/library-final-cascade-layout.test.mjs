@@ -6,8 +6,10 @@ const system = JSON.parse(read("../system.json"));
 const css = read("../styles/nexus-library-final-overrides.css");
 const template = read("../templates/library/library.hbs");
 
-assert.equal(system.styles.at(-1), "styles/nexus-library-final-overrides.css",
-  "The final library cascade must load after every legacy and design-system stylesheet.");
+const libraryStyleIndex = system.styles.indexOf("styles/nexus-library-final-overrides.css");
+const actorSheetStyleIndex = system.styles.indexOf("styles/nexus-actor-sheet-quality.css");
+assert.ok(libraryStyleIndex >= 0 && actorSheetStyleIndex === system.styles.length - 1 && libraryStyleIndex < actorSheetStyleIndex,
+  "The final Library cascade must load after legacy/design-system styles and before the final actor-sheet quality layer.");
 
 const body = css.slice(css.indexOf(".nexus-library-application .nexus-library-body {"));
 assert.match(body, /grid-template-columns:\s*minmax\(190px,[\s\S]*?minmax\(0, 1fr\)/);
