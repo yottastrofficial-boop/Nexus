@@ -363,4 +363,6 @@ Implementação:
 
 Preservados: definições e versões de componentes, dados persistidos, dimensões, bindings, renderização efetiva da ficha, controles, listeners, ações de inserção e fluxo de importação. As alterações limitam-se à representação das prévias na Biblioteca e aos seus contratos visuais.
 
+A comparação direta com `_componentContext()` e com os controles do Inspector revelou ainda divergências de configuração que foram corrigidas nesta mesma rodada: `customLabel` agora prevalece na prévia como na ficha; `resourceLabel` alimenta o rótulo de `resource-meter`; `sheet-resource` usa `sheetContent1`, `sheetContent2`, `sheetColor`, `sheetTrackColor` e `sheetOrientation`, com cores validadas e orientação vertical/horizontal; a posição do rótulo do cartão também é representada. Foi removido um texto residual de anotação que aparecia literalmente no template do editor. Os atributos `data-component-setting` e os controles existentes foram preservados.
+
 Validação desta rodada: revisão estática dos caminhos de modelo/renderização, dos tipos canônicos, da camada CSS e do manifesto; verificações de consistência dos contratos adicionados. A suíte Node ainda não foi executada e não houve inspeção visual no Foundry. A prévia é uma representação de configuração, não uma simulação interativa nem uma garantia pixel a pixel do resultado final da ficha.
