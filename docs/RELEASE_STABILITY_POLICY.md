@@ -1,4 +1,4 @@
-## Checkpoint de distribuição — atualização após integração das PRs #311 e #312
+## Checkpoint de distribuição — atualização após integração das PRs #311, #312 e #313
 
 A versão de desenvolvimento em preparação passa a ser 1.0.0.260 em `system.json`. O manifesto público permanece em 1.0.0.258, apontando para a última release estável publicada. Não igualar os dois arquivos durante a preparação: o manifesto só avança após homologação no Foundry VTT 14.360, publicação oficial e confirmação do asset `nexus.zip`. A auditoria de PRs e os gates atualizados estão em [INTEGRATION_AUDIT_2026-12-17.md](./INTEGRATION_AUDIT_2026-12-17.md).
 
@@ -6,7 +6,7 @@ A versão de desenvolvimento em preparação passa a ser 1.0.0.260 em `system.js
 
 A `main` contém as correções de Biblioteca e menus da PR #307 e a correção de migração de perícias legadas integrada pela PR #311. A versão de desenvolvimento em preparação declarada em `system.json` é 1.0.0.260, com URL de pacote reservada para `v1.0.0.260/nexus.zip`.
 
-Os workflows automatizados da integração na main foram aprovados e o pacote 1.0.0.259 foi construído como artefato de CI. A numeração 1.0.0.260 evita reutilizar a referência versionada v1.0.0.259. Isso não equivale à homologação visual e funcional no Foundry VTT 14.360. Até que a homologação seja concluída e o pacote 1.0.0.260 seja publicado e confirmado, `manifest.json` permanece na última release estável publicada, 1.0.0.258, descrevendo somente os arquivos presentes naquele pacote. Não declarar a 1.0.0.260 como release estável nem como checkpoint funcional confirmado antes desses gates.
+Os workflows automatizados da PR #313 e da integração na main foram aprovados; o pacote `nexus-1.0.0.260` foi construído como artefato de CI. A numeração 1.0.0.260 evita reutilizar a referência versionada v1.0.0.259. Isso não equivale à homologação visual e funcional no Foundry VTT 14.360. Até que a homologação seja concluída e o pacote 1.0.0.260 seja publicado e confirmado, `manifest.json` permanece na última release estável publicada, 1.0.0.258, descrevendo somente os arquivos presentes naquele pacote. Não declarar a 1.0.0.260 como release estável nem como checkpoint funcional confirmado antes desses gates.
 
 ## Versão 1.0.0.258 — restauração das colunas da Biblioteca e correção dos painéis
 
