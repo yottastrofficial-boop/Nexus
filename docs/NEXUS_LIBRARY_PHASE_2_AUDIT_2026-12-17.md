@@ -228,3 +228,14 @@ Foi acrescentado um contrato para proteger a navegação horizontal em telas est
 A execução **Validate NEXUS #6701** rodou sobre o commit anterior às últimas correções de contrato e terminou em 145/147. As duas falhas eram expectativas antigas dos testes: uma exigia o grid responsivo anterior e outra selecionava o segundo breakpoint de 760px, que deixou de ser o proprietário da navegação depois da remoção do bloco obsoleto. Os contratos foram ajustados para apontar ao breakpoint ativo e à faixa horizontal de smart views. O HEAD posterior ainda precisa de uma execução limpa; a falha #6701 não deve ser apresentada como aprovação.
 
 A execução **Validate NEXUS #6709** também identificou três contratos que ainda dependiam dos blocos de override antigos: o seletor responsivo estava com escapes incorretos, o contrato de tipografia procurava uma declaração que foi corretamente consolidada na regra original, e o contrato de prévia procurava a regra no bloco de overrides removido. Esses contratos foram corrigidos para verificar a regra proprietária consolidada. O commit mais recente ainda não possui execução CI confirmada; não declarar a limpeza aprovada até validar o HEAD atual.
+
+## 13. Semântica de teclado da barra de comandos
+
+A inspeção do template e dos handlers confirmou que os controles da barra mantêm a navegação nativa por Tab e não implementam o padrão composto de uma ARIA toolbar (foco móvel e navegação por setas entre os comandos).
+
+Correção aplicada:
+- O contêiner deixou de declarar `role="toolbar"` e passou a usar `role="group"`, mantendo o nome acessível “Comandos da Biblioteca”.
+- Os controles continuam individualmente alcançáveis por Tab, sem interceptar setas que pertencem à busca, ao seletor de ordenação ou a outros controles.
+- Um contrato automatizado impede que o papel de toolbar seja reintroduzido sem que o comportamento de teclado correspondente seja implementado.
+
+A alteração corrige a semântica para corresponder ao comportamento real; não altera aparência, comandos, estado, persistência ou atalhos. A validação CI do novo HEAD ainda está em andamento.
