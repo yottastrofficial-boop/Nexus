@@ -1,5 +1,6 @@
 import { createNexusLibraryProvider } from "./library-nexus-provider.js";
 import { createFoundryLibraryProvider } from "./library-foundry-provider.js";
+import { compareLibraryResources, normalizeLibrarySortMode } from "./library-resource-order.js";
 import {
   PROVIDER_ID,
   MAX_PAGE_SIZE,
@@ -29,6 +30,7 @@ export function createLibraryResourceRegistry() {
     const record = Object.freeze({
       id,
       label: cleanText(provider.label, 80) || id,
+      supportsStableSort: provider.supportsStableSort === true,
       origin: cleanText(provider.origin, 48) || (id === "nexus-library" ? "personal" : id === "foundry-documents" ? "world" : "module"),
       kinds: Object.freeze(Array.isArray(provider.kinds)
         ? [...new Set(provider.kinds.map(value => cleanText(value, 48)).filter(Boolean))]
@@ -53,12 +55,14 @@ export function createLibraryResourceRegistry() {
     references = [],
     tags = [],
     origin = "all",
-    libraryFolderId = ""
+    libraryFolderId = "",
+    sortMode = "name-asc"
   } = {}) => {
     const search = cleanText(query, 240);
     const requestedLibraryFolderId = cleanText(libraryFolderId, 64);
     const requestedKind = cleanText(kind, 48) || "all";
     const requestedType = cleanText(type, 64) || "all";
+    const requestedSortMode = normalizeLibrarySortMode(sortMode);
     const pageSize = safeLimit(limit);
     const cursors = isPlainObject(cursor) ? cursor : {};
     const normalizedTags = Array.isArray(tags) ? [...new Set(tags.map(value => cleanText(value, 48).toLocaleLowerCase()).filter(Boolean))].slice(0, 32) : [];
@@ -69,58 +73,113 @@ export function createLibraryResourceRegistry() {
       (source === "all" || provider.id === source) &&
       (requestedLibraryFolderId || !normalizedReferences.length || normalizedReferences.some(reference => reference.providerId === provider.id))
     );
+    const stableSort = selected.every(provider => provider.supportsStableSort);
     const results = await Promise.all(selected.map(async provider => {
+      const incoming = cursors[provider.id];
+      const wrapped = stableSort && incoming && typeof incoming === "object" && incoming.__nexusStableSortCursor === 1;
+      let items = wrapped && Array.isArray(incoming.buffer) ? [...incoming.buffer] : [];
+      let providerCursor = wrapped ? incoming.providerCursor ?? null : incoming ?? null;
+      let providerHasMore = wrapped ? incoming.hasMore === true : true;
+      let providerTotal = wrapped && Number.isFinite(Number(incoming.total)) ? Number(incoming.total) : null;
+      let warnings = wrapped && Array.isArray(incoming.errors) ? [...incoming.errors] : [];
+      let error = "";
+      let pagesRead = 0;
       try {
-        const page = await provider.list({
-          query: search,
-          kind: requestedKind,
-          type: requestedType,
-          limit: pageSize,
-          cursor: cursors[provider.id] ?? null,
-          compendiumIds: Array.isArray(compendiumIds) ? compendiumIds.slice(0, 32).map(String) : [],
-          ids: normalizedReferences.filter(reference => reference.providerId === provider.id).map(reference => String(reference.id)),
-          tags: normalizedTags,
-          origin,
-          libraryFolderId: requestedLibraryFolderId
-        });
-        const rawItems = Array.isArray(page) ? page : page?.items;
-        if (!Array.isArray(rawItems)) throw new Error("O provedor não retornou uma lista de recursos.");
-        const items = rawItems.map(item => normalizeResource(item, provider.id, provider.origin)).filter(item =>
-          (requestedKind === "all" || item.kind === requestedKind) &&
-          (requestedType === "all" || item.type === requestedType) &&
-          (!normalizedTags.length || normalizedTags.every(tag => item.tags.some(value => value.toLocaleLowerCase() === tag))) &&
-          (origin === "all" || item.origin === origin) &&
-          (!requestedLibraryFolderId || normalizedReferences.some(reference => reference.providerId === provider.id && reference.id === item.id) || item.libraryFolderId === requestedLibraryFolderId) &&
-          matchesText(item, search)
-        );
-        return {
-          providerId: provider.id,
-          items,
-          total: Math.max(items.length, Number(page?.total) || 0),
-          hasMore: Boolean(page?.hasMore),
-          nextCursor: page?.nextCursor === null || page?.nextCursor === undefined ? null : cloneReference(page.nextCursor),
-          error: "",
-          warnings: Array.isArray(page?.errors) ? page.errors : []
-        };
-      } catch (error) {
-        return {
-          providerId: provider.id, items: [], total: 0, hasMore: false,
-          nextCursor: null, error: String(error?.message ?? error), warnings: []
-        };
+        do {
+          const previousCursor = JSON.stringify(providerCursor);
+          const page = await provider.list({
+            query: search,
+            kind: requestedKind,
+            type: requestedType,
+            limit: pageSize,
+            cursor: providerCursor,
+            compendiumIds: Array.isArray(compendiumIds) ? compendiumIds.slice(0, 32).map(String) : [],
+            ids: normalizedReferences.filter(reference => reference.providerId === provider.id).map(reference => String(reference.id)),
+            tags: normalizedTags,
+            origin,
+            libraryFolderId: requestedLibraryFolderId,
+            sortMode: requestedSortMode
+          });
+          const rawItems = Array.isArray(page) ? page : page?.items;
+          if (!Array.isArray(rawItems)) throw new Error("O provedor não retornou uma lista de recursos.");
+          const normalized = rawItems.map(item => normalizeResource(item, provider.id, provider.origin)).filter(item =>
+            (requestedKind === "all" || item.kind === requestedKind) &&
+            (requestedType === "all" || item.type === requestedType) &&
+            (!normalizedTags.length || normalizedTags.every(tag => item.tags.some(value => value.toLocaleLowerCase() === tag))) &&
+            (origin === "all" || item.origin === origin) &&
+            (!requestedLibraryFolderId || normalizedReferences.some(reference => reference.providerId === provider.id && reference.id === item.id) || item.libraryFolderId === requestedLibraryFolderId) &&
+            matchesText(item, search)
+          );
+          if (stableSort) items.push(...normalized);
+          else items = normalized;
+          providerTotal = Math.max(items.length, Number(page?.total) || 0);
+          providerHasMore = Boolean(page?.hasMore);
+          providerCursor = page?.nextCursor === null || page?.nextCursor === undefined ? null : cloneReference(page.nextCursor);
+          warnings.push(...(Array.isArray(page?.errors) ? page.errors : []));
+          pagesRead++;
+          if (!stableSort || items.length >= pageSize || !providerHasMore) break;
+          if (JSON.stringify(providerCursor) === previousCursor && !normalized.length) {
+            error = "O provedor não avançou o cursor durante a paginação.";
+            providerHasMore = false;
+            break;
+          }
+        } while (pagesRead < 12);
+      } catch (cause) {
+        error = String(cause?.message ?? cause);
+        providerHasMore = false;
       }
+      if (stableSort) items.sort((left, right) => compareLibraryResources(left, right, requestedSortMode));
+      return {
+        providerId: provider.id,
+        items,
+        total: providerTotal ?? items.length,
+        hasMore: providerHasMore,
+        nextCursor: providerCursor,
+        error,
+        warnings
+      };
     }));
-
-    const items = results.flatMap(result => result.items).sort((a, b) =>
-      a.name.localeCompare(b.name, undefined, { sensitivity: "base" }) ||
-      a.providerId.localeCompare(b.providerId) || a.id.localeCompare(b.id)
-    );
-    const nextCursor = Object.fromEntries(results
-      .filter(result => result.hasMore && result.nextCursor !== null && result.nextCursor !== undefined)
-      .map(result => [result.providerId, result.nextCursor]));
+    let items;
+    let nextCursor;
+    let total;
+    let hasMore;
+    if (stableSort) {
+      const merged = results.flatMap(result => result.items).sort((left, right) =>
+        compareLibraryResources(left, right, requestedSortMode)
+      );
+      items = merged.slice(0, pageSize);
+      nextCursor = {};
+      for (const result of results) {
+        const consumed = items.filter(item => item.providerId === result.providerId).length;
+        const remaining = result.items.slice(consumed);
+        if (remaining.length || result.hasMore) {
+          nextCursor[result.providerId] = {
+            __nexusStableSortCursor: 1,
+            providerCursor: result.nextCursor,
+            buffer: remaining,
+            hasMore: result.hasMore,
+            total: result.total,
+            errors: result.warnings
+          };
+        }
+      }
+      total = results.reduce((sum, result) => sum + result.total, 0);
+      hasMore = Object.keys(nextCursor).length > 0;
+    } else {
+      items = results.flatMap(result => result.items).sort((left, right) =>
+        compareLibraryResources(left, right, requestedSortMode)
+      );
+      nextCursor = Object.fromEntries(results
+        .filter(result => result.hasMore && result.nextCursor !== null && result.nextCursor !== undefined)
+        .map(result => [result.providerId, result.nextCursor]));
+      total = results.reduce((sum, result) => sum + result.total, 0);
+      hasMore = results.some(result => result.hasMore);
+    }
     return Object.freeze({
       items: Object.freeze(items),
-      total: results.reduce((sum, result) => sum + result.total, 0),
-      hasMore: results.some(result => result.hasMore),
+      total,
+      hasMore,
+      sortComplete: stableSort,
       cursor: Object.freeze(nextCursor),
       sources: Object.freeze(results.map(result => Object.freeze({
         providerId: result.providerId,
