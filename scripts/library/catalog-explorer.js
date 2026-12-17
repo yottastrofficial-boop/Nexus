@@ -138,6 +138,16 @@ export function retainVisibleLibrarySelection(selectedKeys, visibleKeys) {
 }
 
 /** Merges catalog pages by stable resource identity, preserving the first occurrence. */
+/** Describes the actual scope of the current catalog ordering while pagination is incomplete. */
+export function formatLibraryCatalogCount({ loadedCount = 0, total = 0, hasMore = false, hasErrors = false } = {}) {
+  const loaded = Math.max(0, Math.floor(Number(loadedCount) || 0));
+  const found = Math.max(loaded, Math.floor(Number(total) || 0));
+  const sourceWarning = hasErrors ? " · fontes indisponíveis" : "";
+  return hasMore
+    ? `${loaded} carregados de ${found} encontrados · ordenação aplicada aos itens carregados${sourceWarning}`
+    : `${loaded} exibidos · ${found} encontrados${sourceWarning}`;
+}
+
 export function mergeLibraryResourcePages(previousResources, nextResources) {
   const merged = [];
   const seen = new Set();
@@ -2117,7 +2127,7 @@ export function createLibraryCatalogExplorer({
     const count = container.closest("[data-library-section-panel]")?.querySelector("[data-library-collection-count]");
     if (heading) heading.textContent = "Biblioteca";
     if (count) {
-      count.textContent = `${currentResources.length} exibidos · ${page.total} encontrados${page.errors?.length ? " · fontes indisponíveis" : ""}`;
+      count.textContent = formatLibraryCatalogCount({ loadedCount: currentResources.length, total: page.total, hasMore, hasErrors: Boolean(page.errors?.length) });
       if (page.errors?.length) {
         count.title = page.errors.map(error => String(error?.message ?? error)).join("\n");
       } else count.removeAttribute("title");
