@@ -54,7 +54,7 @@ O template também expõe menus de criação, ações, filtros de coluna e menu 
 - rodapé de operação como filho direto do shell;
 - em viewport estreita, navegação oculta e Inspector convertido em painel inferior com redimensionador horizontal.
 
-As duas folhas ainda declaram os mesmos seletores estruturais. Parte das declarações antigas é neutralizada pela camada final e por `!important`. Isso é dívida de cascata, mas não autoriza remoção automática: antes é necessário identificar quais regras universais ainda atendem ao modo sem Design System, a superfícies de prévia e a componentes auxiliares.
+As duas folhas ainda declaram os mesmos seletores estruturais. Uma análise estática por seletor e contexto de media query encontrou 825 blocos na camada universal, 119 na camada final e 109 pares com seletor/contexto coincidentes; nesses pares há 380 declarações de propriedades repetidas. Parte das declarações antigas é neutralizada pela camada final e por `!important`. Isso é dívida de cascata, mas não autoriza remoção automática: antes é necessário identificar quais regras universais ainda atendem ao modo sem Design System, a superfícies de prévia e a componentes auxiliares.
 
 ### 3.2 Redimensionadores têm contrato funcional real
 
@@ -134,3 +134,19 @@ Esta é uma auditoria estática de arquivos e contratos. Não houve alteração 
 ## Critério de conclusão da Fase 2
 
 A Biblioteca só será considerada modernizada quando a cascata tiver propriedade clara, os componentes refletirem suas tarefas, todos os estados e breakpoints estiverem cobertos, os contratos funcionais permanecerem íntegros, a suíte e o pacote forem aprovados e a interface for validada no Foundry real.
+
+
+## 8. Alinhamento de propriedade dos contratos
+
+A auditoria encontrou contratos automatizados que protegiam a camada errada:
+- `library-cascade-and-menu-contract.test.mjs` procurava o bloco marcado como autoridade 1.0.0.259 dentro da folha universal.
+- `library-layout-regression.test.mjs` também exigia esse marcador na folha universal.
+- `library-ui-contract.test.mjs` verificava o layout lateral do Inspector e o breakpoint de 720px na camada universal, embora a geometria efetiva e o breakpoint vigente estejam em `nexus-library-final-overrides.css`.
+
+Correções aplicadas:
+- O marcador de autoridade foi transferido para o início de `nexus-library-final-overrides.css`.
+- O bloco histórico da folha universal foi explicitamente identificado como geração legada, sem alterar suas declarações nesta etapa.
+- Os três contratos foram alinhados à camada final, que corresponde à ordem efetiva do manifesto e ao layout do template atual.
+- As verificações continuam protegendo o shell, as três colunas em desktop, o Inspector responsivo, menus e estados de foco.
+
+Essa correção remove uma contradição entre documentação, propriedade declarada e testes. Ela não remove ainda os blocos históricos da folha universal: essa consolidação fica para a próxima rodada, depois da matriz de dependências e da validação dos seletores auxiliares.
