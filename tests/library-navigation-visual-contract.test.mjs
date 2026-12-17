@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const navigation = read("../scripts/library/library-navigation-controller.js");
@@ -19,7 +18,7 @@ assert.ok(navigation.includes("dispose()") &&
   application.includes("this._libraryNavigationController?.dispose?.()"),
   "The breadcrumb observer must be disconnected when its application controller is replaced or closed.");
 assert.match(styles, /nexus-library-breadcrumb-ellipsis[\s\S]*?flex: 0 0 24px/);
-assert.match(styles, /nexus-library-breadcrumbs[\s\S]*?overflow-x: hidden/);
+assert.match(styles, /html\\.nexus-design-system \\.nexus-library-application \\.nexus-library-breadcrumbs \\{[^}]*overflow-x: hidden/);
 assert.ok(actorListeners.includes("getLibraryDropPreviewGeometry") &&
   actorListeners.includes("getLibraryDropPosition") &&
   actorListeners.includes("has-thumbnail") &&
