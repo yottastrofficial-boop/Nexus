@@ -275,17 +275,10 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-layer-sear
 
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-layer-search-status {
   margin: -5px 0 0;
-  font-size: 10px;
-}
-
-html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-layer-empty {
-  margin: 8px 0;
-  padding: 12px;
-  border: 1px dashed var(--nexus-panel-border, #40546b);
-  border-radius: 7px;
-  text-align: center;
   font-size: 11px;
 }
+
+
 
 html.nexus-design-system .nexus-panel-window .nexus-layer-empty[hidden],
 html.nexus-design-system .nexus-panel-window .nexus-layer-search-status[hidden] {
