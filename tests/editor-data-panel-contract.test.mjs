@@ -56,7 +56,7 @@ const genericSurfaceStart = floating.indexOf(
 assert.notEqual(genericSurfaceStart, -1, "A regra compartilhada de superfícies deve continuar identificável.");
 const genericSurfaceEnd = floating.indexOf(") {", genericSurfaceStart);
 const genericSurfaceSelectors = floating.slice(genericSurfaceStart, genericSurfaceEnd);
-assert.doesNotMatch(genericSurfaceSelectors, /nexus-alias-(?:existing|create|formula)/,
+assert.doesNotMatch(genericSurfaceSelectors, /nexus-alias-(?:existing|create|formula|empty)/,
   "Estrutura de Dados não deve herdar cartões genéricos de outros painéis.");
 
 assert.match(floating, /\.nexus-alias-manager[\s\S]*?overflow-y: auto;/,
