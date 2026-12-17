@@ -2095,7 +2095,7 @@ html.nexus-design-system .nexus-panel-window .nexus-component-editor {
 html.nexus-design-system .nexus-panel-window .nexus-component-inspector {
   gap:0; padding:4px 4px 10px; border:0; border-radius:0; background:transparent; box-shadow:none;
 }
-/* Inspector tabs, sections and empty states are owned by nexus-floating-panels.css. */
+/* Inspector-specific presentation stays with its dedicated editor layer. */
 
 
 /* Standalone cards use the same single-pixel highlight edge as grouped members. */
