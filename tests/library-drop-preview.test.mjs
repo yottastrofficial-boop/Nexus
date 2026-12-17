@@ -74,7 +74,7 @@ assert.deepEqual(getLibraryDropPosition({
 }), { x: 600, y: 300 });
 
 const payload = { resources: [{ name: "Painel", type: "panel" }, { name: "Retrato" }] };
-assert.deepEqual(readLibraryDragEntry({
+assert.deepEqual(readLibraryDragPreview({
   getData: mime => mime === "application/x-nexus-library-resource" ? JSON.stringify(payload) : ""
 }), { entry: payload.resources[0], count: 2 });
 setActiveLibraryDragPreview(payload);
