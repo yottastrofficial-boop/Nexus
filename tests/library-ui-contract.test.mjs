@@ -318,6 +318,10 @@ assert.ok(libraryApplication.includes('data-library-command="paste"') &&
   libraryApplication.includes("pasteClipboard") &&
   libraryApplication.includes("setClipboard"),
   "Cut, copy and paste controls must execute Library operations rather than remain decorative.");
+assert.match(libraryTemplate, /class="nexus-library-commandbar" role="group" aria-label="Comandos da Biblioteca"/,
+  "The command row uses a labeled group because its controls retain normal Tab navigation rather than implementing composite toolbar arrow-key behavior.");
+assert.doesNotMatch(libraryTemplate, /class="nexus-library-commandbar" role="toolbar"/,
+  "Do not expose the ARIA toolbar pattern without its required arrow-key and roving-focus behavior.");
 console.log("NEXUS Library command bar contracts: OK");
 
 
