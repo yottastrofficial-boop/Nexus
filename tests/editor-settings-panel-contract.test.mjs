@@ -26,6 +26,8 @@ assert.doesNotMatch(floating.split("/* Editor settings:")[0], /\.nexus-settings-
   "A seção não deve herdar estilos genéricos de cartão.");
 assert.doesNotMatch(floating, /\.nexus-settings-(?:rail|drawer)/,
   "O painel não deve reintroduzir rail ou drawer.");
+assert.match(floating, /\.nexus-menu-panel:not\(\.nexus-settings-panel\):not\(\.nexus-behavior-editor\):not\(\[data-tool-panel="style"\]\)[\s\S]*?gap: 12px !important;/,
+  "O espaçamento padrão não deve sobrepor o layout próprio de Configurações.");
 assert.match(floating, /\.nexus-settings-panel[\s\S]*?overflow: auto;/,
   "O próprio painel deve controlar sua rolagem.");
 assert.match(floating, /\.nexus-settings-section \.nexus-check[\s\S]*?flex-direction: row;/,
