@@ -336,6 +336,27 @@ assert.equal(referencePageThree.hasMore, false);
 assert.equal(new Set([...referencePageOne.items, ...referencePageTwo.items, ...referencePageThree.items].map(item => item.id)).size, 5,
   "Foundry references must paginate without dropping or repeating resources.");
 
+const pagedReferenceRegistry = createLibraryResourceRegistry();
+pagedReferenceRegistry.register(pagedReferenceProvider);
+const pagedReferenceQuery = referenceIds.map(id => ({ providerId: "foundry-documents", id }));
+let registryReferenceCursor = {};
+const registryReferenceNames = [];
+let registryReferencePage;
+do {
+  registryReferencePage = await pagedReferenceRegistry.list({
+    references: pagedReferenceQuery,
+    limit: 2,
+    cursor: registryReferenceCursor
+  });
+  registryReferenceNames.push(...registryReferencePage.items.map(item => item.name));
+  registryReferenceCursor = registryReferencePage.cursor;
+} while (registryReferencePage.hasMore);
+assert.deepEqual(registryReferenceNames, [
+  "Personagem 0", "Personagem 1", "Personagem 2", "Personagem 3", "Personagem 4"
+]);
+assert.equal(new Set(registryReferenceNames).size, 5,
+  "The registry must carry Foundry reference cursors across global pages.");
+
 const registry = createLibraryResourceRegistry();
 registry.register(nexusProvider);
 registry.register(foundryProvider);
