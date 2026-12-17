@@ -623,3 +623,14 @@ html.nexus-design-system .nexus-library-application .nexus-library-component-pre
 html.nexus-design-system .nexus-library-application .nexus-library-component-preview-track.is-vertical > i {
   width: 100%;
 }
+html.nexus-design-system .nexus-library-application .nexus-library-component-preview-surface[data-label-position="top-center"] .nexus-library-component-preview-heading {
+  justify-content: center;
+  text-align: center;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-component-preview-surface[data-label-position="side-left"] {
+  grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr);
+  align-items: center;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-component-preview-surface[data-label-position="side-left"] .nexus-library-custom-card-preview-value {
+  grid-column: 2;
+}
