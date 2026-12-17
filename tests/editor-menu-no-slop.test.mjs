@@ -23,6 +23,17 @@ test("legacy important empty-inspector card rules are removed", () => {
   assert.doesNotMatch(emptyRule, /!important|border:\s*1px|background:\s*color-mix/);
 });
 
+test("inspector context is plain guidance with a restrained selected-state marker", () => {
+  const base = css.match(/\.nexus-inspector-context\s*\{[^}]*\}/)?.[0] ?? "";
+  assert.ok(base);
+  assert.match(base, /border: 0/);
+  assert.match(base, /background: transparent/);
+  assert.match(base, /font-size: var\(--nexus-type-body, 12px\)/);
+  assert.doesNotMatch(base, /border-radius: 7px|color-mix/);
+  const selected = css.match(/\.nexus-inspector-context\[data-context-kind="component"\],[\s\S]*?\{[^}]*\}/)?.[0] ?? "";
+  assert.match(selected, /border-left: 2px solid/);
+});
+
 test("shared editor controls use the design-system radius token", () => {
   const shared = css.slice(css.indexOf("NEXUS 1.0.0.259"));
   assert.match(shared, /border-radius: var\(--nexus-radius-control, 6px\) !important/);
