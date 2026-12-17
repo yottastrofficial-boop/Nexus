@@ -27,6 +27,10 @@ for (const selector of [
   ".nexus-global-color-grid > label", ".nexus-global-color-grid > label > nexus-color-picker"
 ]) assert.ok(floating.includes(selector), `A fundação consolidada deve definir ${selector}.`);
 assert.ok(!floating.slice(0, floating.indexOf("/* Global appearance editor:")).includes(".nexus-global-color-grid"), "A grade de cores não deve herdar o grid genérico de outros painéis.");
+assert.match(floating, /\.nexus-menu-panel:not\(\.nexus-settings-panel\):not\(\.nexus-behavior-editor\):not\(\[data-tool-panel="style"\]\)[\s\S]*?gap: 12px !important;/,
+  "O gap padrão não deve ser aplicado à Aparência Global.");
+assert.match(floating, /\.nexus-menu-panel:not\(\.nexus-behavior-editor\):not\(\[data-tool-panel="style"\]\)[\s\S]*?padding: 12px 14px 16px !important;/,
+  "O padding padrão não deve ser aplicado à Aparência Global.");
 assert.doesNotMatch(floating.slice(floating.indexOf("/* Global appearance editor:")), /!important/,
   "A reconstrução não deve depender de novos !important.");
 assert.ok(legacy.includes(".nexus-panel-window nexus-color-picker"), "Os estilos genéricos do seletor de cor devem permanecer.");
