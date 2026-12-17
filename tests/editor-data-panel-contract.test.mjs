@@ -80,4 +80,17 @@ for (const char of floating) {
 }
 assert.equal(depth, 0, "Blocos CSS devem estar balanceados.");
 
+
+const dataSourceLabel = floating.match(/\.nexus-alias-native-source span\s*\{[^}]*\}/)?.[0] ?? "";
+const dataSourcePath = floating.match(/\.nexus-alias-native-source code\s*\{[^}]*\}/)?.[0] ?? "";
+const dataActionMeta = floating.match(/\.nexus-alias-card-actions small\s*\{[^}]*\}/)?.[0] ?? "";
+const dataActionButtons = floating.match(/\.nexus-alias-card-actions button\s*\{[^}]*\}/)?.[0] ?? "";
+assert.match(dataSourceLabel, /font-size: 10px/);
+assert.match(dataSourcePath, /font-size: 11px/);
+assert.match(dataActionMeta, /font-size: 11px/);
+assert.match(dataActionButtons, /min-height: 30px/);
+assert.match(dataActionButtons, /font-size: 11px/);
+assert.match(floating, /\.nexus-alias-search-status\s*\{[^}]*font-size: 11px/s);
+assert.match(floating, /\.nexus-alias-formula small\s*\{[^}]*font-size: 11px/s);
+
 console.log("NEXUS editor data panel contract: OK");
