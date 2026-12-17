@@ -16,10 +16,11 @@ for (const token of [
   "nexus-interaction-action-head", "nexus-interaction-action-config", "nexus-interaction-execution"
 ]) assert.ok(renderer.includes(token), `O renderizador deve preservar ${token}.`);
 for (const hook of [
-  "data-interaction-editor", "data-interaction-field", "data-interaction-action",
-  "data-interaction-scope", "data-interaction-library-select", "data-interaction-autogrow",
-  "data-interaction-media-input", "data-interaction-media-preview"
-]) assert.ok(listeners.includes(hook) || renderer.includes(hook), `Hook ${hook} deve continuar em uso.`);
+  "data-interaction-editor", "data-interaction-field", "data-interaction-action", "data-interaction-scope"
+]) assert.ok(listeners.includes(hook), `Hook ${hook} deve continuar em uso.`);
+for (const hook of [
+  "interactionLibrarySelect", "interactionAutogrow", "interactionMediaInput", "interactionMediaPreview"
+]) assert.ok(renderer.includes(hook), `Hook dataset.${hook} deve continuar em uso.`);
 
 assert.ok(!legacy.includes(".nexus-interaction-") && !legacy.includes(".nexus-behavior-editor"),
   "O CSS principal não deve conservar camadas antigas do editor de comportamentos.");
