@@ -3,7 +3,7 @@
 Data da auditoria: 17/12/2026  
 Base desta branch: `main` em `1c90764ef7ece55dfb33cbc827d52a514cd3c1a4`  
 Branch candidata visual: `ui/visual-quality-audit-2026-12-17`  
-HEAD de código validado: `5ebb5a866b6964d01560cd48604ee570a4f5ad2f`  
+HEAD de código validado: `1953c476f03d52fa3634f76540e7d3b24a1ff60b`  
 Branch de preparação: `integration/mainline-consolidation-2026-12-17`
 
 ## 1. Decisão de integração
@@ -35,7 +35,7 @@ O conteúdo dessa branch não deve ser refeito por cherry-picks individuais. É 
 - A inspeção visual/funcional dentro do Foundry VTT 14.360 não foi executada.
 - A versão estável continua 1.0.0.259. Nenhum bump ou publicação foi feito.
 
-O commit `e018f02` na branch visual atualiza apenas o relatório de auditoria para registrar corretamente o resultado do CI e os gates ainda pendentes.
+Os commits `e018f02`, `ea753d5`, `1953c47` e `2a76cf6` atualizaram README, gatilhos de CI e documentação/contagem de testes; não alteraram a lógica de runtime.
 
 ## 3. Inventário das PRs abertas
 
@@ -113,7 +113,7 @@ A integração será feita em uma branch baseada no `main`, criada para esse fim
 - Revisar o diff líquido de 57 arquivos, especialmente ordem/escopo de CSS, templates, hooks e estilos do host.
 - Preparar uma única PR de integração do candidato visual; não criar PRs por folha de estilo ou por painel.
 
-### Etapa 2 — ficha: confirmar equivalência e fechar lacunas da #209
+### Etapa 2 — ficha: confirmar equivalência e fechar lacunas da #209 (não bloqueia o candidato atual)
 
 - Não criar uma segunda fachada de propriedades: manter `game.nexus.properties` somente leitura.
 - Não duplicar o controle de geração já presente em `_onRender`/`_onClose`.
@@ -121,7 +121,7 @@ A integração será feita em uma branch baseada no `main`, criada para esse fim
 - Portar somente uma correção reproduzível que falhe no código atual, com teste de regressão específico.
 - Manter gravações internas serializadas e separadas da API pública de leitura.
 
-### Etapa 3 — Biblioteca: cards e extensibilidade por módulos
+### Etapa 3 — Biblioteca: cards e extensibilidade por módulos (pós-release, se aprovado no escopo)
 
 - Consolidar requisitos de #137, #139, #140 e #141 em um único contrato.
 - Evoluir o store de schema 4 para schema 5 com `moduleCards` aditivo; preservar leitura/migração de schema 1–4.
@@ -130,14 +130,14 @@ A integração será feita em uma branch baseada no `main`, criada para esse fim
 - Definir API de registro e transferência com identidade estável, validação de tipos e ausência de execução de payload.
 - Testar migração de stores anteriores, backup round-trip, conflito de IDs, falha de importação e providers concorrentes.
 
-### Etapa 4 — Canvas e integridade estrutural
+### Etapa 4 — Canvas e integridade estrutural (somente correções comprovadas; restante pós-release)
 
 - Usar o renderer e a geometria atuais de `main` como fonte de verdade.
 - Extrair somente correções novas de #209/#211/#190/#185 que preservem esse contrato.
 - Manter resize individual de componentes e o comportamento atual dos quadros de grupos.
 - Testar seleção, bloqueios herdados, hierarquia, exclusão, duplicação, cancelamento de ponteiro, origem de layouts e merge concorrente.
 
-### Etapa 5 — chat e transferência Foundry
+### Etapa 5 — chat e transferência Foundry (melhorias incrementais pós-release)
 
 - Comparar o delta residual de #156 e portar somente as diferenças necessárias.
 - Revisar #155/#142/#143/#144 contra o bridge e modelo universal atuais.
@@ -181,4 +181,4 @@ A ordem prioriza primeiro o que já está pronto para integração, depois os co
 - Nenhum código de produção foi copiado de PR antiga para `main`.
 - O CI inicial da branch de integração revelou um erro real no README: ele indicava 1.0.0.258 como estável, enquanto o manifesto publicado já era 1.0.0.259. A correção foi portada para a branch de integração e para o candidato visual; os workflows seguintes passaram.
 - Workflows `Validate NEXUS` e `Validate and Release` agora incluem branches `integration/**`; pushes nessa branch devem executar testes e build de pacote, mantendo o canal em validação e sem publicar release.
-- Próxima implementação recomendada nesta branch: iniciar a arquitetura de cards de módulos sobre store schema 5 e backup `NEXUS-LIBRARY/5`, depois de fechar a homologação do candidato visual. A #209 não justifica criar uma nova fachada ou lifecycle: esses contratos já existem no principal.
+- Próxima implementação recomendada: homologar o candidato visual e preparar uma única PR para `main`. Cards de módulos e pacote portátil ficam como etapa pós-release, não como novo bloqueio. A #209 não justifica criar uma nova fachada ou lifecycle: esses contratos já existem no principal.
