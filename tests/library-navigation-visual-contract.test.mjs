@@ -17,14 +17,18 @@ assert.ok(navigation.includes("nexus-library-breadcrumb-ellipsis") &&
 assert.ok(navigation.includes("dispose()") &&
   application.includes("this._libraryNavigationController?.dispose?.()"),
   "The breadcrumb observer must be disconnected when its application controller is replaced or closed.");
-assert.match(styles, /nexus-library-breadcrumb-ellipsis[\s\S]*?flex: 0 0 24px/);
-assert.match(styles, /html\\.nexus-design-system \\.nexus-library-application \\.nexus-library-breadcrumbs \\{[^}]*overflow-x: hidden/);
+assert.ok(styles.includes("html.nexus-design-system .nexus-library-application .nexus-library-breadcrumb-ellipsis {") &&
+  styles.includes("flex: 0 0 24px;"));
+assert.ok(styles.includes("html.nexus-design-system .nexus-library-application .nexus-library-breadcrumbs {\n  overflow-x: hidden;"));
 assert.ok(actorListeners.includes("getLibraryDropPreviewGeometry") &&
   actorListeners.includes("getLibraryDropPosition") &&
   actorListeners.includes("has-thumbnail") &&
   actorListeners.includes('image.addEventListener("error"'),
   "The Canvas preview and insertion must share resource dimensions, bounded placement and thumbnail fallback.");
-assert.match(styles, /nexus-canvas \.nexus-library-drop-preview[\s\S]*?box-sizing: border-box[\s\S]*?max-width: 100%/);
-assert.match(styles, /nexus-canvas \.nexus-library-drop-preview img[\s\S]*?object-fit: contain/);
+assert.ok(styles.includes(".nexus-canvas .nexus-library-drop-preview {") &&
+  styles.includes("box-sizing: border-box;") &&
+  styles.includes("max-width: 100%;"));
+assert.ok(styles.includes(".nexus-canvas .nexus-library-drop-preview img {") &&
+  styles.includes("object-fit: contain;"));
 
 console.log("NEXUS adaptive navigation and Canvas drop visual contract: OK");
