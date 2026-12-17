@@ -3,7 +3,7 @@
 Data da auditoria: 17/12/2026  
 Base desta branch: `main` em `1c90764ef7ece55dfb33cbc827d52a514cd3c1a4`  
 Branch candidata visual: `ui/visual-quality-audit-2026-12-17`  
-HEAD de código validado: `1953c476f03d52fa3634f76540e7d3b24a1ff60b`  
+HEAD de código validado: `0c7d51653b88daa1d2cbe205150b81c592d72158`  
 Branch de preparação: `integration/mainline-consolidation-2026-12-17`
 
 ## 1. Decisão de integração
@@ -20,7 +20,7 @@ A regra de trabalho será:
 
 ## 2. Candidato visual já preparado
 
-A branch `ui/visual-quality-audit-2026-12-17` é descendente direta do `main` auditado: 372 commits à frente, 0 atrás. O diff líquido atual é de 58 arquivos, com 5.498 adições e 4.046 remoções. O código foi validado no HEAD `1953c476`; os commits seguintes atualizam somente documentação. A maior parte do trabalho está concentrada em CSS, templates, contratos visuais, Biblioteca e documentação.
+A branch `ui/visual-quality-audit-2026-12-17` é descendente direta do `main` auditado: 372 commits à frente, 0 atrás. O diff líquido atual é de 58 arquivos, com 5.498 adições e 4.046 remoções. O candidato foi validado no HEAD `0c7d516`; os commits após o checkpoint de código atualizam somente documentação e CI. A maior parte do trabalho está concentrada em CSS, templates, contratos visuais, Biblioteca e documentação.
 
 O conteúdo dessa branch não deve ser refeito por cherry-picks individuais. É uma unidade candidata de integração, sujeita a uma única revisão consolidada do diff.
 
@@ -30,8 +30,8 @@ O conteúdo dessa branch não deve ser refeito por cherry-picks individuais. É 
 - Node.js 22 e comando `node tests/run-all.mjs`.
 - 148 arquivos `.mjs` na pasta de testes; o runner executou 147/147 módulos de teste.
 - A suíte automatizada terminou com sucesso.
-- **Validate NEXUS #50009530759**: sucesso no candidato visual, 147/147 módulos de teste.
-- **Validate and Release #50009530790**: sucesso; ZIP validado e artefato `nexus-1.0.0.259` (692.888 bytes) enviado. O job de publicação foi ignorado (canal `validate`).
+- **Validate NEXUS #50009732774**: sucesso no candidato visual, 147/147 módulos de teste.
+- **Validate and Release #50009732885**: sucesso; ZIP validado e artefato `nexus-1.0.0.259` (692.873 bytes) enviado. O job de publicação foi ignorado (canal `validate`).
 - A inspeção visual/funcional dentro do Foundry VTT 14.360 não foi executada.
 - A versão estável continua 1.0.0.259. Nenhum bump ou publicação foi feito.
 
