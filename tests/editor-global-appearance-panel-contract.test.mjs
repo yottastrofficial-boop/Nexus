@@ -1,0 +1,33 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const template = readFileSync(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
+const listeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
+const floating = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
+const legacy = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
+
+const start = template.indexOf('data-tool-panel="style"');
+const end = template.indexOf('data-tool-panel="component"', start);
+assert.notEqual(start, -1, "Painel Aparência Global ausente.");
+assert.notEqual(end, -1, "Limite do painel Aparência Global ausente.");
+const panel = template.slice(start, end);
+for (const key of [
+  "theme", "canvasColor", "cardColor", "accentColor", "highlightColor", "buttonColor",
+  "scrollColor", "windowHeaderColor", "windowContentColor", "menuColor", "placeholderColor",
+  "fontFamily", "fontSize", "secondaryFontSize", "valueFontSize"
+]) assert.ok(panel.includes('data-layout-setting="' + key + '"') || panel.includes('data-global-typography="' + key + '"'), `Controle ${key} ausente.`);
+assert.equal((panel.match(/nexus-color-picker/g) || []).length, 10, "Os dez seletores de cor devem permanecer.");
+assert.ok(listeners.includes('[data-layout-setting]'), "Listener das configurações visuais ausente.");
+assert.ok(listeners.includes('[data-global-typography]'), "Listener da tipografia global ausente.");
+assert.ok(listeners.includes('global-colors-default') && listeners.includes('global-fonts-default'), "Ações de restauração devem permanecer.");
+assert.ok(!legacy.includes(".nexus-global-color-grid"), "Camadas antigas da grade de cores não devem permanecer no CSS principal.");
+assert.ok(!legacy.includes('data-tool-panel="style"'), "Overrides antigos do painel style não devem permanecer no CSS principal.");
+for (const selector of [
+  '[data-tool-panel="style"]', ".nexus-global-color-grid",
+  ".nexus-global-color-grid > label", ".nexus-global-color-grid > label > nexus-color-picker"
+]) assert.ok(floating.includes(selector), `A fundação consolidada deve definir ${selector}.`);
+assert.doesNotMatch(floating.slice(floating.indexOf("/* Global appearance editor:")), /!important/,
+  "A reconstrução não deve depender de novos !important.");
+assert.ok(legacy.includes(".nexus-panel-window nexus-color-picker"), "Os estilos genéricos do seletor de cor devem permanecer.");
+
+console.log("NEXUS global appearance panel contract: OK");
