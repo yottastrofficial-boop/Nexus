@@ -1817,7 +1817,7 @@ html.nexus-design-system .nexus-panel-window .nexus-interaction-action-config .n
 }
 html.nexus-design-system .nexus-panel-window .nexus-interaction-flow[hidden],
 html.nexus-design-system .nexus-panel-window .nexus-interaction-search-status[hidden] {
-  display: none;
+  display: none !important;
 }
 @media (max-width: 600px) {
   html.nexus-design-system .nexus-panel-window .nexus-interaction-flow-heading {
