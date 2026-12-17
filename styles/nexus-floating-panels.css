@@ -769,12 +769,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-tabs .nexus-l
 {
   outline: 2px solid var(--nexus-focus-ring, var(--nexus-highlight-color, #78b7e8));
   outline-offset: -2px;
-}html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-grid, .nexus-alias-card-grid, .nexus-alias-field-grid, .nexus-resource-path-grid)
-{
-  display: grid !important;
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  align-items: start !important;
-  min-width: 0 !important;
 }html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(button[aria-haspopup], button[aria-expanded], [role="button"][aria-haspopup], [role="button"][aria-expanded])
 {
   position: relative;
