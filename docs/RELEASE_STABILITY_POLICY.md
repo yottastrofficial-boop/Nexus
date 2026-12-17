@@ -1,6 +1,6 @@
 ## Checkpoint de distribuição — auditoria 17/12/2026
 
-A candidata de código em system.json permanece em 1.0.0.259, mas o manifesto público de instalação deve continuar em 1.0.0.258, com o download da release estável correspondente e somente os arquivos presentes naquele pacote. Não igualar os dois arquivos durante a preparação. A auditoria de PRs, as etapas de integração e os critérios de homologação estão em [INTEGRATION_AUDIT_2026-12-17.md](./INTEGRATION_AUDIT_2026-12-17.md).
+A versão de desenvolvimento declarada em system.json permanece em 1.0.0.259, mas o manifesto público de instalação deve continuar em 1.0.0.258, com o download da release estável correspondente e somente os arquivos presentes naquele pacote. Não igualar os dois arquivos durante a preparação. A auditoria de PRs, as etapas de integração e os critérios de homologação estão em [INTEGRATION_AUDIT_2026-12-17.md](./INTEGRATION_AUDIT_2026-12-17.md).
 
 ## Versão em preparação 1.0.0.259 — correções da Biblioteca e apresentação do projeto
 
