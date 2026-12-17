@@ -21,3 +21,20 @@ for (const m of v1.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
 }
 assert.deepEqual(offenders, [], "Use os tokens compartilhados:\n" + offenders.join("\n"));
 console.log("NEXUS editor panels shared tokens: OK");
+
+
+const floating = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
+const countRule = selector => {
+  const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return [...floating.matchAll(new RegExp(escaped + "\\s*\\{", "g"))].length;
+};
+for (const selector of [
+  'html.nexus-design-system .nexus-panel-window .nexus-menu-panel:not([data-tool-panel="style"]) :is(label, .nexus-inspector-field)',
+  'html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-check, .nexus-inspector-check, .nexus-group-check, .nexus-alias-boolean)',
+  'html.nexus-design-system .nexus-panel-window .nexus-menu-panel textarea',
+  'html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-grid, .nexus-alias-card-grid, .nexus-alias-field-grid, .nexus-resource-path-grid)',
+  'html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-section-heading, .nexus-group-inspector-heading, .nexus-alias-card-actions, .nexus-layer-controls, .nexus-layer-order-controls)',
+  'html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(button, input, select, textarea):focus-visible',
+  'html.nexus-design-system .nexus-panel-window .nexus-menu-panel [hidden]'
+]) assert.equal(countRule(selector), 1, `The shared editor rule must have one owner: ${selector}`);
+console.log("NEXUS editor menu cascade ownership: OK");
