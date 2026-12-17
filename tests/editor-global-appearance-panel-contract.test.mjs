@@ -26,6 +26,7 @@ for (const selector of [
   '[data-tool-panel="style"]', ".nexus-global-color-grid",
   ".nexus-global-color-grid > label", ".nexus-global-color-grid > label > nexus-color-picker"
 ]) assert.ok(floating.includes(selector), `A fundação consolidada deve definir ${selector}.`);
+assert.ok(!floating.slice(0, floating.indexOf("/* Global appearance editor:")).includes(".nexus-global-color-grid"), "A grade de cores não deve herdar o grid genérico de outros painéis.");
 assert.doesNotMatch(floating.slice(floating.indexOf("/* Global appearance editor:")), /!important/,
   "A reconstrução não deve depender de novos !important.");
 assert.ok(legacy.includes(".nexus-panel-window nexus-color-picker"), "Os estilos genéricos do seletor de cor devem permanecer.");
