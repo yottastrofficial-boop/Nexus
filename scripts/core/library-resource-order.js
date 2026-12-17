@@ -22,7 +22,8 @@ export function compareLibraryResources(left, right, sortMode = "name-asc") {
     order = compareText(typeOf(left), typeOf(right));
     if (mode === "type-desc") order = -order;
   } else if (mode === "source-asc" || mode === "source-desc") {
-    order = compareText(left?.origin ?? left?.source ?? left?.providerId, right?.origin ?? right?.source ?? right?.providerId);
+    const sourceOf = resource => resource?.origin ?? resource?.source ?? (resource?.isCompendium === true ? "compendium" : resource?.isCompendium === false ? "world" : resource?.providerId);
+    order = compareText(sourceOf(left), sourceOf(right));
     if (mode === "source-desc") order = -order;
   } else if (mode === "size-desc" || mode === "size-asc") {
     order = (Number(left?.sizeBytes) || 0) - (Number(right?.sizeBytes) || 0);
@@ -31,7 +32,9 @@ export function compareLibraryResources(left, right, sortMode = "name-asc") {
     order = (Date.parse(left?.modifiedAt ?? "") || 0) - (Date.parse(right?.modifiedAt ?? "") || 0);
     if (mode === "modified-desc") order = -order;
   } else if (mode === "tag-asc" || mode === "tag-desc") {
-    order = compareText((left?.tags ?? []).join(", "), (right?.tags ?? []).join(", "));
+    const tagsOf = resource => Array.isArray(resource?.tags) ? resource.tags
+      : [resource?.type, resource?.documentType, resource?.isCompendium === true ? "compendium" : resource?.isCompendium === false ? "world" : ""].filter(Boolean);
+    order = compareText(tagsOf(left).join(", "), tagsOf(right).join(", "));
     if (mode === "tag-desc") order = -order;
   } else order = nameOrder();
   return order || nameOrder() || compareText(left?.providerId, right?.providerId) || compareText(left?.id, right?.id);
