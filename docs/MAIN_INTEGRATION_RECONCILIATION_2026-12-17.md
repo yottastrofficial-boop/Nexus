@@ -28,7 +28,7 @@ O conteúdo dessa branch não deve ser refeito por cherry-picks individuais. É 
 
 - Workflow **Validate NEXUS #6778**: sucesso no HEAD `5ebb5a8`.
 - Node.js 22 e comando `node tests/run-all.mjs`.
-- 148 arquivos de teste `.mjs` descobertos pelo runner.
+- 148 arquivos `.mjs` na pasta de testes; o runner executou 147/147 módulos de teste.
 - A suíte automatizada terminou com sucesso.
 - O workflow de build/release não foi acionado para a branch `ui/**`; portanto, ainda não há confirmação de ZIP para esse HEAD.
 - A inspeção visual/funcional dentro do Foundry VTT 14.360 não foi executada.
