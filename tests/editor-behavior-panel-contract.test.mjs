@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const template = readFileSync(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
+const renderer = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
+const listeners = readFileSync(new URL("../scripts/sheets/actor-sheet-listeners.js", import.meta.url), "utf8");
+const floating = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
+const legacy = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
+
+assert.match(template, /data-tool-panel="behavior"/, "Painel Comportamento ausente.");
+assert.match(template, /data-interaction-editor/, "O ponto de montagem do editor deve permanecer.");
+for (const token of [
+  "nexus-interaction-flowbar", "nexus-interaction-search", "nexus-interaction-empty-state",
+  "nexus-interaction-flow-summary", "nexus-interaction-flow-issues", "nexus-interaction-trigger-row",
+  "nexus-interaction-condition-row", "nexus-interaction-action-sequence",
+  "nexus-interaction-action-head", "nexus-interaction-action-config", "nexus-interaction-execution"
+]) assert.ok(renderer.includes(token), `O renderizador deve preservar ${token}.`);
+for (const hook of [
+  "data-interaction-editor", "data-interaction-field", "data-interaction-action",
+  "data-interaction-scope", "data-interaction-library-select", "data-interaction-autogrow",
+  "data-interaction-media-input", "data-interaction-media-preview"
+]) assert.ok(listeners.includes(hook) || renderer.includes(hook), `Hook ${hook} deve continuar em uso.`);
+
+assert.doesNotMatch(legacy, /\\.nexus-(?:interaction|behavior-editor)-[a-zA-Z0-9_-]+/,
+  "O CSS principal não deve conservar camadas antigas do editor de comportamentos.");
+assert.doesNotMatch(legacy, /\\.nexus-interaction-(?:flowbar|flow|trigger-row|condition-row|action-sequence)/,
+  "Os seletores atuais do editor não devem continuar duplicados no CSS principal.");
+for (const selector of [
+  ".nexus-behavior-editor", ".nexus-interaction-editor", ".nexus-interaction-flowbar",
+  ".nexus-interaction-search", ".nexus-interaction-flow", ".nexus-interaction-trigger-row",
+  ".nexus-interaction-condition-row", ".nexus-interaction-action-sequence",
+  ".nexus-interaction-action-config", ".nexus-interaction-execution"
+]) assert.ok(floating.includes(selector), `A fundação consolidada deve definir ${selector}.`);
+assert.doesNotMatch(floating.slice(floating.indexOf("/* Behavior editor:")), /!important/,
+  "A reconstrução não deve depender de novos !important.");
+assert.match(legacy, /\\.nexus-data-media-preview/,
+  "A prévia de mídia compartilhada com o inspetor deve ser preservada.");
+assert.match(legacy, /\\.nexus-property-presentation-rule/,
+  "O editor de apresentação de propriedades deve permanecer preservado.");
+
+console.log("NEXUS behavior panel contract: OK");
