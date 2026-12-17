@@ -85,7 +85,7 @@ export function createLibraryResourceRegistry() {
       let error = "";
       let pagesRead = 0;
       try {
-        do {
+        while ((!wrapped || (stableSort && items.length < pageSize && providerHasMore)) && pagesRead < 12) {
           const previousCursor = JSON.stringify(providerCursor);
           const page = await provider.list({
             query: search,
@@ -123,7 +123,7 @@ export function createLibraryResourceRegistry() {
             providerHasMore = false;
             break;
           }
-        } while (pagesRead < 12);
+        }
       } catch (cause) {
         error = String(cause?.message ?? cause);
         providerHasMore = false;
