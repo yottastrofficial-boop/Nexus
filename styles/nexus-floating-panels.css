@@ -1482,14 +1482,17 @@ html.nexus-design-system .nexus-panel-window .nexus-interaction-flow-state.is-re
   background: transparent;
 }
 html.nexus-design-system .nexus-panel-window .nexus-interaction-shortcut-summary {
-  margin: 0 0 8px;
-  padding: 6px 0 6px 10px;
+  display: block;
+  max-width: 100%;
+  margin: 4px 0 0;
+  padding: 2px 0 2px 8px;
   border: 0;
   border-left: 2px solid var(--nexus-highlight-color, #78b7e8);
   color: var(--nexus-panel-muted, #a5b6c9);
   background: transparent;
   font-size: var(--nexus-type-meta, 11px);
-  line-height: 1.45;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 html.nexus-design-system .nexus-panel-window .nexus-interaction-flow-state.has-issues {
 color: #e5b66d;
