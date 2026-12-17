@@ -34,3 +34,11 @@ test("compact Library and proficiency controls avoid 8px and 9px micro-labels", 
   assert.match(legacyCss, /\.nexus-proficiency-control button\s*\{[^}]*font:600 9px\/1\.2/s);
   assert.match(legacyCss, /\.nexus-panel-window \.nexus-component-reset,[\s\S]*?font:600 10px\/1\.2 system-ui,sans-serif !important/);
 });
+
+test("keyboard-focused fields use a clear, theme-aware focus ring", () => {
+  const rule = css.match(/\/\* Keyboard navigation: fields need[\s\S]*?:focus-visible\s*\{[^}]*\}/)?.[0] ?? "";
+  assert.ok(rule, "A dedicated field focus-visible rule must exist.");
+  assert.match(rule, /outline:\s*2px solid var\(--nexus-focus-ring, var\(--nexus-ui-accent\)\)/);
+  assert.match(rule, /outline-offset:\s*2px/);
+  assert.match(rule, /border-color:\s*var\(--nexus-focus-ring, var\(--nexus-ui-accent\)\)/);
+});
