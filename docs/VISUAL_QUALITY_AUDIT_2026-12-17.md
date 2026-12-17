@@ -320,3 +320,26 @@ Implementação:
 Preservados: template e atributos data-*, renderizadores de catálogo/árvore/prévia, listeners, seleção múltipla, favoritos, recentes, filtros, busca avançada, ordenação, grade/lista, menus, atalhos, operações de transferência, persistência de larguras e redimensionadores. Nenhuma estrutura de dados ou provider foi alterado.
 
 Validação estática: seletores, ordem do manifesto, estrutura do template, regras responsivas e contratos foram revisados. Execução dos testes Node e inspeção visual no Foundry ainda pendentes. A tipografia reduzida em previews de tema/fonte foi mantida intencionalmente por fazer parte da miniatura em escala.
+
+
+## Vigésima primeira rodada — componentes das fichas de atores
+
+A revisão cruzada do template, do modelo canônico de perícias, dos listeners e da cascata revelou problemas que não eram apenas cosméticos:
+
+1. A tabela de perícias tinha regras conflitantes: o CSS final atribuía quatro colunas a uma linha que possui três filhos diretos (botão de rolagem, modificador e campo de proficiência). Isso podia criar trilhas implícitas e distribuição irregular do espaço.
+2. A tabela permanecia em três colunas mesmo quando o componente era estreito. A regra responsiva anterior dependia da largura da viewport, não da largura real do componente Canvas; uma ficha aberta em janela estreita ou com um cartão menor podia continuar comprimindo os nomes.
+3. Os controles de proficiência tinham apenas 19px de altura e os nomes/valores eram reduzidos a 9px em uma camada posterior da cascata.
+4. Rótulos de seção e descrições de áreas de ação ainda usavam caixa alta, tracking e texto de 9px, reduzindo a distinção entre conteúdo e decoração.
+
+Implementação:
+- Criada a folha final e escopada `styles/nexus-actor-sheet-quality.css`, carregada por último no manifesto. A camada atua sobre componentes específicos da ficha e não altera a geometria, a posição ou os estilos autorais dos demais elementos do Canvas.
+- A tabela de perícias agora distribui corretamente seus três filhos diretos. Botões de rolagem, modificadores e controles de proficiência têm trilhas previsíveis, alinhamento tabular e tipografia de 11px.
+- Os campos de proficiência passam a ter 24px de altura, com estados de foco visíveis e realce discreto da linha em foco.
+- A tabela usa container queries: três colunas em cartões largos, duas em cartões intermediários e uma coluna em cartões estreitos. Os pontos de quebra consideram a largura do próprio componente, não a largura da janela.
+- Cabeçalhos de perícia, rótulos de seção e áreas de ação deixam de depender de caixa alta e tracking artificial; rótulos auxiliares passam a 10px e títulos de seção a 13px, usando tokens de tema.
+
+Preservados: as 18 perícias canônicas, ordem dos registros, rolagens, botões de proficiência, níveis numéricos, atributos `data-*`, listeners, valores calculados, persistência, conteúdo e dimensões definidas pelo usuário. Não houve alteração no modelo de dados nem no renderizador.
+
+O novo contrato `actor-sheet-component-visual-contract.test.mjs` verifica a ordem real da folha no manifesto, os três layouts por largura do componente, a correspondência entre colunas e filhos, os tamanhos tipográficos, os estados de foco e os hooks de interação existentes.
+
+Validação desta rodada: revisão estática do template, modelo, listeners, CSS e manifesto. O teste Node foi criado, mas não executado neste ambiente; inspeção visual e funcional no Foundry continua pendente.
