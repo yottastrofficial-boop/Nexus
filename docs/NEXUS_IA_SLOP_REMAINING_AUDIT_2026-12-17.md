@@ -29,13 +29,16 @@ A direção visual vinculante continua sendo `docs/NEXUS_VISUAL_DIRECTION_NO_SLO
 
 ## 3. Achados concretos e riscos
 
-### A. Contrato de ordem do CSS desatualizado — prioridade P0
+### A. Contrato de ordem do CSS — resolvido na branch auditada
 
-`system.json` carrega atualmente, nesta ordem, a folha principal, Biblioteca universal, Design System, painéis flutuantes, overrides finais da Biblioteca e, por último, `nexus-actor-sheet-quality.css`.
+A revisão atual do contrato em `tests/floating-panel-design-contract.test.mjs` já não exige que a camada final da Biblioteca seja a última folha do pacote. Ela valida que:
 
-O teste `tests/floating-panel-design-contract.test.mjs` ainda exige que `nexus-library-final-overrides.css` seja a última folha do sistema. Essa expectativa contradiz a ordem atual, necessária para a camada específica das fichas. O teste deve ser atualizado para validar a ordem relativa e a propriedade por escopo: a camada final da Biblioteca deve preceder a camada final da ficha; cada uma deve permanecer responsável somente por seus componentes. Não se deve simplesmente remover a asserção sem substituí-la por um contrato correto.
+- as folhas do manifesto estável sejam um prefixo, na mesma ordem, das folhas declaradas em `system.json`;
+- o Design System carregue antes da camada de painéis flutuantes;
+- a camada final da Biblioteca preceda a camada específica da ficha;
+- `nexus-actor-sheet-quality.css` seja a última camada específica no pacote em preparação.
 
-**Critério de aceite:** suíte passa; ordem do manifesto é validada semanticamente; nenhum CSS de ficha ganha autoridade global sobre a Biblioteca ou vice-versa.
+Essa é a ordem correta para preservar o manifesto estável e manter a propriedade visual da Biblioteca e da ficha separada. A anotação anterior sobre um contrato desatualizado ficou obsoleta e não deve ser tratada como blocker. Não remover essas asserções: elas agora protegem a ordem relativa e a separação de escopo.
 
 ### B. Execução de testes e CI — prioridade P0
 
@@ -47,6 +50,19 @@ O teste `tests/floating-panel-design-contract.test.mjs` ainda exige que `nexus-l
 - `docs/TESTING.md` descreve o Foundry Testing Bridge e ressalta que o smoke test atual não cobre fluxos completos do Canvas, Biblioteca, Lógica ou Mídia.
 
 **Critério de aceite:** executar runner completo em checkout limpo com Node 22; corrigir falhas; validar empacotamento; registrar o resultado do CI via PR autorizado ou execução equivalente reproduzível. Não publicar nem alterar versão durante a auditoria.
+
+### B. Execução de testes e CI — baseline automatizada aprovada; pacote ainda pendente
+
+A configuração atual distingue os dois workflows:
+
+- `.github/workflows/validate.yml`: executa em PR e em push para `main`, `refactor/**` e `ui/**`;
+- `.github/workflows/release.yml`: executa em PR e em push para `main`, `fix/**` e `feature/**`.
+
+No HEAD `5ebb5a866b6964d01560cd48604ee570a4f5ad2f`, o workflow **Validate NEXUS #6778** concluiu com sucesso. O job executou `node tests/run-all.mjs` com Node.js 22. A pasta `tests/` contém 148 arquivos `.mjs`, descobertos automaticamente pelo runner. Portanto, a suíte automatizada do HEAD foi executada e aprovada.
+
+Limite importante: por estar em uma branch `ui/**`, o workflow `Validate and Release` não foi disparado. Assim, o build ZIP do pacote Foundry não foi confirmado para este HEAD. A CI verde também não substitui a inspeção visual e funcional no Foundry VTT 14.360.
+
+Critério restante: executar o build do pacote em uma branch/PR que acione o workflow correto e realizar a homologação manual no Foundry, sem publicar release durante a auditoria.
 
 ### C. Cascata CSS histórica — prioridade P1
 
@@ -196,12 +212,13 @@ Validar o pacote ZIP e executar workflows. Não atualizar versão, manifesto est
 
 ## 7. Estado da auditoria e limitações
 
-- Inventariados nesta revisão: 7 folhas CSS, 4 templates principais, aproximadamente 120 scripts, 147 arquivos de teste e 13 documentos de design/estabilidade na árvore da branch.
-- A suíte oficial descobre os testes `.mjs`; o inventário de arquivos não significa que todos tenham sido executados.
-- Foi identificado pelo menos um contrato de ordem do CSS que precisa ser corrigido antes da execução confiável da suíte.
-- A branch não recebe validação automática por push com os filtros atuais; PR é o gatilho geral configurado.
-- Não houve inspeção visual no Foundry nesta etapa.
-- Não houve execução da suíte Node nesta etapa.
-- Não houve alteração de dados, lógica de jogo, schema, versão, release ou branch principal.
+- Inventário da branch: 7 folhas CSS, 4 templates principais, aproximadamente 120 scripts, 148 arquivos de teste e 13 documentos de design/estabilidade.
+- A suíte automatizada foi executada no HEAD `5ebb5a866b6964d01560cd48604ee570a4f5ad2f`: workflow Validate NEXUS #6778, Node.js 22, runner `node tests/run-all.mjs`, resultado **success**.
+- O contrato de ordem do CSS foi atualizado e já valida a precedência correta entre Design System, painéis flutuantes, Biblioteca e ficha.
+- O build ZIP do pacote não foi executado nesse HEAD, pois o workflow de release não é acionado por push em branches `ui/**`.
+- A homologação visual e funcional no Foundry VTT 14.360 continua pendente.
+- A branch está 368 commits à frente e 0 atrás de `main`; o diff líquido é de 57 arquivos, com 5.480 adições e 4.046 remoções.
+- `system.json` e `manifest.json` permanecem na versão estável 1.0.0.259; não houve bump de versão nem publicação.
+- Nenhuma alteração foi feita em `main`.
 
-**Conclusão:** a direção anti-slop está estabelecida e várias superfícies já foram refinadas, mas o trabalho não está pronto para ser declarado concluído. O próximo passo técnico correto é a Fase 0: reconciliar os contratos, executar a suíte completa em ambiente com checkout e estabelecer uma baseline confiável. Depois disso, avançar para a consolidação da cascata e as revisões completas por domínio.
+**Conclusão:** a baseline automatizada está estabelecida e aprovada; a etapa não deve voltar a executar uma nova rodada isolada de microcorreções. O próximo trabalho é reconciliar a branch candidata e as PRs antigas com o estado atual de `main`, portar apenas diferenças ainda úteis e preparar uma única integração coerente. A auditoria de reconciliação está em `docs/MAIN_INTEGRATION_RECONCILIATION_2026-12-17.md` na branch de preparação de integração.
