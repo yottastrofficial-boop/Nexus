@@ -207,6 +207,13 @@ assert.deepEqual(
 for (const type of ["pv", "pm", "pe", "pv-bar", "pm-bar", "pe-bar", "pv-ring", "pm-ring", "pe-ring", "resource-meter", "asset-meter", "resource-bar", "sheet-resource"]) {
   assert.ok(getLibraryResourceBarCardPreviewModel({ kind: "component", type }), type + " must have a resource preview");
 }
+assert.deepEqual(
+  getLibraryResourceBarCardPreviewModel(
+    { kind: "component", type: "sheet-resource", name: "Indicador" },
+    { type: "sheet-resource", settings: { sheetContent1: "Fôlego", previewCurrent: 10, previewMax: 25 } }
+  ),
+  { type: "sheetresource", label: "Fôlego", current: 10, max: 25, percent: 40, configured: true }
+);
 assert.equal(getLibraryResourceBarCardPreviewModel({ kind: "component", type: "asset-text" }), null);
 
 });
@@ -263,12 +270,20 @@ test("sheet component previews mirror the settings consumed by the final actor s
   assert.equal(resource.preview.resourceTrackColor, "#101820");
   assert.equal(resource.preview.resourceOrientation, "vertical");
   assert.equal(resource.preview.percent, 50);
+  assert.equal(resource.preview.labelPosition, "top-left");
 
   const meter = getLibraryResourcePreviewModel(
     { kind: "component", type: "resource-meter", name: "Medidor", reference: { collection: "components", id: "meter-custom" } },
     { type: "resource-meter", settings: { customLabel: "Carga", resourceLabel: "Energia" } }
   );
   assert.equal(meter.preview.label, "Carga", "customLabel takes precedence just as in the actor component context");
+  const customPosition = getLibraryResourcePreviewModel(
+    { kind: "component", type: "custom-card", name: "Cartão", reference: { collection: "components", id: "custom-position" } },
+    { type: "custom-card", settings: { customLabel: "Resumo", labelPosition: "side-left", sheetColor: "url(javascript:alert(1))" } }
+  );
+  assert.equal(customPosition.preview.label, "Resumo");
+  assert.equal(customPosition.preview.labelPosition, "side-left");
+  assert.equal(customPosition.preview.resourceColor, "");
 
   const defaultMeter = getLibraryResourcePreviewModel(
     { kind: "component", type: "resource-meter", name: "Medidor", reference: { collection: "components", id: "meter-default" } },
