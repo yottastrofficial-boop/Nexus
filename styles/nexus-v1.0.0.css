@@ -6977,16 +6977,18 @@ html.nexus-design-system #chat-form {
   color: var(--nexus-panel-text, #e7edf5);
   background: var(--nexus-panel-bg, #172332);
 }
+/* Chat history follows the native reading flow: separation comes from rhythm, not stacked cards. */
 html.nexus-design-system #chat-log .chat-message,
 html.nexus-design-system #chat-log .message {
-  margin: 7px 5px;
-  padding: 0;
+  margin: 0 5px 8px;
+  padding: 8px 10px;
   overflow: hidden;
-  border: 1px solid var(--nexus-panel-border, #40546b) !important;
-  border-radius: var(--nexus-radius-panel, 9px);
+  border: 0 !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--nexus-panel-border, #40546b) 55%, transparent) !important;
+  border-radius: 0;
   color: var(--nexus-panel-text, #e7edf5) !important;
-  background: var(--nexus-panel-card, #243346) !important;
-  box-shadow: 0 3px 10px #0002;
+  background: transparent !important;
+  box-shadow: none;
 }
 html.nexus-design-system #chat-log :is(.message-header, .message-sender, .message-metadata) {
   color: var(--nexus-panel-text, #e7edf5) !important;
