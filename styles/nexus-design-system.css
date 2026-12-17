@@ -300,10 +300,19 @@ html.nexus-design-system:not([data-nexus-theme="foundry"]) :is(.context-menu, .a
   background: var(--nexus-ui-surface-hover);
 }
 
-html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application) :is(.panel, .card, .directory-list, .directory-header) {
+/* Theme semantic tokens do not turn every wrapper into a painted card.
+   Component-owned surfaces decide when a background is meaningful. */
+html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application) :is(.panel, .card) {
   border-color: var(--nexus-ui-border);
   color: var(--nexus-ui-text);
-  background: var(--nexus-ui-surface);
+}
+
+html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application) :is(.directory-list, .directory-header) {
+  color: var(--nexus-ui-text);
+}
+
+html.nexus-design-system :is(.application.nexus-themed-application, .window-app.nexus-themed-application) .directory-header {
+  border-color: var(--nexus-ui-border);
 }
 
 /* Native Foundry control rails retain their minimal Foundry appearance. */
