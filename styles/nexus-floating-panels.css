@@ -446,20 +446,7 @@ html.nexus-design-system .nexus-panel-window .nexus-layer-search-status[hidden] 
   .nexus-menu-panel.nexus-layer-panel :is(.nexus-layer-row, .nexus-layer-state) {
     transition: background-color .12s ease, color .12s ease, opacity .12s ease;
   }
-}html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-empty)
-{
-  padding: 10px;
-  border: 1px solid var(--nexus-panel-border, #40546b);
-  border-radius: 7px;
-  background: var(--nexus-panel-surface, #202d3d);
-  box-shadow: none;
-}
-
-
-
-
-
-@media (max-width: 640px) {
+}@media (max-width: 640px) {
   html.nexus-design-system .nexus-panel-window {
     width: min(400px, calc(100vw - 12px));
     height: min(600px, calc(100vh - 12px));
@@ -850,7 +837,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
   min-height: 34px !important;
   padding: 7px 9px !important;
   border: 1px solid var(--nexus-panel-border, #40546b) !important;
-  border-radius: 7px !important;
+  border-radius: var(--nexus-radius-control, 6px) !important;
   color: var(--nexus-panel-text, #edf2f8) !important;
   background: var(--nexus-panel-input-bg, #101b27) !important;
   box-shadow: none !important;
@@ -865,7 +852,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(button, .nexu
   min-height: 32px !important;
   padding: 6px 9px !important;
   border: 1px solid var(--nexus-panel-border, #40546b) !important;
-  border-radius: 6px !important;
+  border-radius: var(--nexus-radius-control, 6px) !important;
   color: var(--nexus-panel-text, #edf2f8) !important;
   background: var(--nexus-panel-surface, #202d3d) !important;
   box-shadow: none !important;
@@ -891,16 +878,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(button, input
   align-items: start !important;
   gap: 9px !important;
   min-width: 0 !important;
-}html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-empty)
-{
-  box-sizing: border-box !important;
-  padding: 12px !important;
-  border: 1px dashed var(--nexus-panel-border, #40546b) !important;
-  border-radius: 8px !important;
-  color: var(--nexus-panel-muted, #a5b6c9) !important;
-  background: color-mix(in srgb, var(--nexus-panel-surface, #202d3d) 55%, transparent) !important;
-}
-html.nexus-design-system .nexus-panel-window .nexus-menu-panel [hidden] {
+}html.nexus-design-system .nexus-panel-window .nexus-menu-panel [hidden] {
   display: none !important;
 }
 @media (max-width: 420px) {html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-grid, .nexus-alias-card-grid, .nexus-alias-field-grid, .nexus-resource-path-grid)
