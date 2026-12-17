@@ -25,7 +25,7 @@ Reduzir padrões visuais artificiais, genéricos e excessivamente decorativos se
 | Mensagens e referências do chat | Não alterado | Inspecionar cartões de recursos, mídia, links e mensagens longas |
 | Menus e painéis do Editor | Reconstrução existente preservada; cascata compartilhada teve regras-base redundantes removidas nesta branch | Executar contratos e validar os sete painéis no Foundry |
 | Biblioteca | Auditoria da ordem de carregamento concluída; camada final preservada sem overrides redundantes | Comparar DOM e handlers dos redimensionadores antes de qualquer remoção estrutural |
-| Temas do Foundry | Não alterados | Testar todos os temas, contraste, ícones, fontes e isolamento de módulos externos |
+| Temas do Foundry | Auditoria automatizada inicial de contraste dos botões nos 12 temas; validação visual pendente | Testar todos os temas, contraste contextual, ícones, fontes e isolamento de módulos externos |
 | Fichas de atores | Não alteradas | Auditar hierarquia, densidade, propriedades, componentes e estados |
 | Registros e demais janelas | Não alterados | Inventariar e auditar cada superfície |
 
@@ -147,3 +147,21 @@ A sétima rodada iniciou a consolidação dos menus compartilhados do Editor, se
 A verificação programática das paletas encontrou uma exceção: o tema cromático Amarelo apresentava contraste de aproximadamente 4,10:1 entre texto normal e fundo dos botões, abaixo do mínimo WCAG AA de 4,5:1. O tom dos botões e dos controles de recurso foi ajustado de `#88722f` para `#796427`, preservando a família dourada e elevando o contraste para aproximadamente 5,02:1.
 
 Foi adicionado `tests/theme-button-contrast.test.mjs`. O contrato percorre todos os temas definidos em `THEME_TOKENS` e exige contraste mínimo de 4,5:1 entre o texto e os fundos de botões/controles de recurso. A checagem de contraste foi calculada estaticamente sobre os valores das paletas; a execução do novo teste e a inspeção visual no Foundry ainda precisam ocorrer no checkout/runtime completo.
+
+
+## Oitava rodada — contraste dos estados de botão nos temas
+
+A análise dos 12 temas encontrou uma diferença importante entre o contraste do botão em repouso e o contraste durante hover/seleção. A mistura anterior clareava o fundo com a própria cor do texto e com uma parcela alta do destaque; em algumas paletas, isso reduzia a leitura do texto para menos de 4,5:1.
+
+Ajustei os tokens de estado:
+- Hover agora mistura a cor do botão com a superfície escura do painel, mantendo o texto claro e melhorando a separação visual.
+- O estado ativo mantém a cor principal e usa o destaque em uma proporção menor; a borda ativa continua carregando a indicação de seleção.
+- O botão da paleta laranja foi escurecido discretamente para preservar contraste também no estado ativo.
+
+Resultado da verificação estática com a fórmula sRGB usada pelos tokens:
+- Menor contraste em repouso: **4,90:1**.
+- Menor contraste em hover: **5,93:1**.
+- Menor contraste no estado ativo: **4,56:1**.
+- Nenhuma das 12 paletas ficou abaixo de 4,5:1 nesses três estados.
+
+O teste existente `tests/theme-button-contrast.test.mjs` foi ampliado para cobrir os estados de hover e ativo, além dos fundos de botão e botão de recurso já verificados. Isso não substitui inspeção visual: a percepção do destaque, a cor de ícones e os estados de foco ainda precisam ser conferidos no Foundry.
