@@ -75,3 +75,9 @@ A alteração não modifica dados, renderização, listeners ou comportamento de
 
 ### Precedência dos layouts próprios
 A auditoria também encontrou duas colisões na camada compartilhada `.nexus-menu-panel`: o `gap`/padding global com `!important` se sobrepunha ao espaçamento próprio de Configurações, Comportamento e Aparência Global; e a regra compartilhada de rótulos forçava `display:flex`, impedindo a grade de duas colunas da Aparência Global. Separei as propriedades comuns do espaçamento padrão, excluí os três painéis com layout explícito das regras de gap/padding e excluí Aparência Global da regra flex genérica de rótulos. Os contratos dos três painéis foram ampliados para proteger essas exceções. Não acrescentei novos `!important` nem alterei o HTML, os dados ou os listeners.
+
+
+### Controles especializados e cascata compartilhada
+A auditoria das regras finais de controles encontrou uma colisão adicional entre os estilos genéricos de formulário/botão e os controles compactos da Organização e da Estrutura de Dados. A regra de inputs estava transformando a pesquisa da árvore — que deve ficar integrada ao contêiner — em um campo com borda e fundo próprios; também anulava as dimensões compactas da pesquisa de aliases. As regras de botões base, hover e disabled estavam alcançando as linhas da árvore e seus controles de visibilidade/bloqueio, apesar de esses elementos já possuírem apresentação específica.
+
+Excluí apenas esses elementos especializados das regras genéricas correspondentes. Os contratos de Organização e Estrutura de Dados agora protegem essas exceções. Nenhum listener, dado persistido, estrutura de template ou comportamento funcional foi alterado. A validação permanece estática até a execução da suíte e inspeção no Foundry VTT 14.360.
