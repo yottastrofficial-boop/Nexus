@@ -109,3 +109,30 @@ A revisão da ordem real de carregamento revelou que `nexus-library-final-overri
 ## Limites e próximo passo da Biblioteca
 
 A consolidação estrutural da cascata ainda não está concluída. O próximo passo seguro é comparar a estrutura DOM e os handlers de redimensionamento com o contrato visual, então retirar somente declarações antigas comprovadamente sem efeito. Em seguida, a auditoria segue para os menus do Editor. A validação estática deve ser executada no checkout completo e complementada por inspeção funcional no Foundry.
+
+
+## Sétima rodada — menus do Editor: consolidação de regras duplicadas
+
+A revisão de `nexus-floating-panels.css` encontrou regras compartilhadas que eram redefinidas posteriormente por uma camada final de apresentação. Em sete famílias de seletores, a regra inicial já não acrescentava comportamento: a definição posterior repetia as propriedades com a mesma ou maior prioridade e, em alguns casos, acrescentava o valor final pretendido.
+
+Removi apenas essas declarações-base supersedidas:
+- Rótulos e campos de formulário dos menus.
+- Linhas de controles booleanos.
+- Altura mínima padrão de textareas.
+- Grades compartilhadas de inspetores e aliases (mantida a regra responsiva de coluna única).
+- Cabeçalhos e barras de ações compartilhados.
+- Foco visível dos controles.
+- Ocultação de elementos com `[hidden]`.
+
+A folha passou de 68.811 para 66.309 bytes (redução de 2.502 bytes). A contagem estática de famílias de seletores repetidos caiu de 15 para 8. As repetições restantes foram mantidas quando representam mudanças responsivas ou ajustes de propriedades específicas, como abas, cabeçalho de ações e campos de cor.
+
+Foi ampliado `tests/editor-panels-tokens.test.mjs` para proteger a propriedade única dessas regras compartilhadas e permitir explicitamente a variante responsiva da grade. Não foram alterados templates, listeners, dados persistidos, lógica dos painéis ou hooks de interação.
+
+## Validação desta rodada
+
+A conferência estática confirmou:
+- As sete famílias consolidadas têm uma definição-base; a grade mantém uma segunda definição responsiva.
+- O arquivo CSS permanece com chaves balanceadas.
+- Os seletores finais que definem as propriedades consolidadas continuam presentes.
+
+A suíte Node completa ainda não foi executada nesta sessão. A mudança precisa passar por `node tests/run-all.mjs` e por inspeção no Foundry VTT 14.360 antes de ser considerada homologada.
