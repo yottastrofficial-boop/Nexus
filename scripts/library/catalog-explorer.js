@@ -6,6 +6,7 @@
  * The caller supplies the registry and user-preference callbacks.
  */
 import { toggleLibraryCollectionResource, removeLibraryResourceReferences } from "../core/library-preferences.js";
+import { setActiveLibraryDragPreview, clearActiveLibraryDragPreview } from "../core/library-drop-preview.js";
 import { getLibraryDesignProfilePreviewModel } from "./theme-inspector.js";
 import { createLibraryPreviewFrame, getLibraryPreviewRenderer } from "./preview-renderer.js";
 import { createExplorerSelectionModel } from "../core/explorer-selection-model.js";
@@ -1404,6 +1405,7 @@ export function createLibraryCatalogExplorer({
         .filter(Boolean);
       const payload = createLibraryResourceDragPayload(dragResources.length ? dragResources : [resource]);
       if (!payload) return;
+      setActiveLibraryDragPreview(payload);
       event.dataTransfer.setData("application/x-nexus-library-resource", JSON.stringify(payload));
       // Native Foundry drag contract: documents remain UUID references and are
       // resolved by the destination's own drop handler.
@@ -1414,6 +1416,7 @@ export function createLibraryCatalogExplorer({
       }
       event.dataTransfer.effectAllowed = "copyMove";
     });
+    card.addEventListener("dragend", () => clearActiveLibraryDragPreview());
     card.append(select);
     if (shortcut) {
       // Explorer-style shortcut overlay: one link glyph, without badge text or
