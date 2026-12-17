@@ -1976,12 +1976,13 @@ export function createLibraryCatalogExplorer({
           return assignedFolder === currentFolder || shortcutKeys.has(key) || (!assignedFolder && resource.libraryFolderId === currentFolder);
         });
         page.items = [...new Map(page.items.map(resource => [resourceKey(resource), resource])).values()];
-        page.totalKnown = !page.hasMore;
-        if (!page.hasMore) page.total = page.items.length;
+        page.totalKnown = !page.hasMore && !page.errors?.length;
+        if (!page.hasMore && !page.errors?.length) page.total = page.items.length;
       } catch (error) {
         page = {
           items: [],
           total: currentResources.length,
+          totalKnown: false,
           hasMore: append && hasMore,
           cursor: append ? cursor : {},
           errors: [{ message: String(error?.message ?? error) }]
