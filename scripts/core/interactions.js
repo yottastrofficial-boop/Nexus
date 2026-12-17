@@ -711,6 +711,13 @@ export function renderInteractionEditor(container,component,components=[],librar
      issueBox.append(issueList);
      panel.append(issueBox);
    }
+   if(shortcutConflicts.length){
+     const conflictSummary=el("div","nexus-interaction-shortcut-summary");
+     conflictSummary.setAttribute("role","status");
+     const conflictNames=shortcutConflicts.flatMap(entry=>(entry.conflicts??[]).map(conflict=>[conflict.componentLabel,conflict.flowName].filter(Boolean).join(" — ")));
+     conflictSummary.textContent="Conflito de atalho com "+(conflictNames.join(", ")||"outro comportamento ativo")+". Revise os atalhos antes de ativar ambos.";
+     panel.append(conflictSummary);
+   }
 
    const flowContent=el("div","nexus-interaction-flow-content");
    const flowHead=el("div","nexus-interaction-flow-heading");
