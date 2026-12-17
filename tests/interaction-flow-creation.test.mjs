@@ -101,7 +101,7 @@ test("o editor oferece busca não destrutiva por nome, gatilho e ação", async 
 
 test("a busca do editor de comportamentos possui estilo no CSS-base", async () => {
   const { readFileSync } = await import("node:fs");
-  const styles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
+  const styles = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
   assert.match(styles, /\.nexus-interaction-search-wrap/);
   assert.match(styles, /\.nexus-interaction-flow\[hidden\][\s\S]*?display:none !important/);
 });
@@ -170,7 +170,7 @@ test("o editor apresenta as ações como sequência ordenada e agrupa seus parâ
 
 test("a sequência de ações possui apresentação no CSS-base", async () => {
   const { readFileSync } = await import("node:fs");
-  const styles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
+  const styles = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
   assert.match(styles, /\.nexus-interaction-action-sequence/);
   assert.match(styles, /\.nexus-interaction-action-config legend/);
 });
@@ -244,7 +244,7 @@ test("cartões e busca identificam conflitos de atalhos sem abrir o comportament
   assert.match(renderer, /integrity\.shortcutConflictCount/);
   assert.match(renderer, /aria-label",integrityLabel/);
   assert.match(renderer, /shortcutConflictsByFlow/);
-  const styles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
+  const styles = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
   assert.match(styles, /\.nexus-interaction-shortcut-summary/);
 });
 
@@ -295,7 +295,7 @@ test("o cartão apresenta um estado único de integridade com pendências acess�
   assert.match(renderer, /getInteractionFlowIntegrity\(components,componentId,flow\)/);
   assert.match(renderer, /summaryState\.setAttribute\("aria-label",integrityLabel\)/);
   assert.match(renderer, /integrity\.state/);
-  const styles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
+  const styles = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
   assert.match(styles, /\.nexus-interaction-flow-state\.is-regular/);
   assert.match(styles, /\.nexus-interaction-flow-state\.has-issues/);
 });
