@@ -675,3 +675,93 @@ html.nexus-design-system .nexus-library-application .nexus-library-component-pre
   text-decoration: underline;
   text-underline-offset: 2px;
 }
+
+
+/* Round 23 — previews are content, not nested cards.
+   Keep one authored component surface; the Inspector itself owns the outer panel. */
+html.nexus-design-system .nexus-library-application .nexus-library-resource-preview {
+  gap: 10px !important;
+  min-width: 0;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-resource-preview > img,
+html.nexus-design-system .nexus-library-application .nexus-library-resource-preview > video {
+  max-height: 240px;
+  border: 0;
+  border-radius: var(--nexus-radius-small, 4px);
+  background: var(--nexus-panel-canvas, #182330);
+}
+html.nexus-design-system .nexus-library-application .nexus-library-resource-preview-colors {
+  gap: 7px;
+  padding-block: 2px;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-resource-preview-swatch {
+  width: 28px;
+  height: 28px;
+  border-color: var(--nexus-panel-border, #40546b);
+  border-radius: var(--nexus-radius-small, 4px);
+}
+html.nexus-design-system .nexus-library-application .nexus-library-resource-preview-facts {
+  grid-template-columns: minmax(88px, .8fr) minmax(0, 1.4fr);
+  gap: 7px 12px;
+  padding-top: 9px;
+  border-top: 1px solid var(--nexus-panel-border, #40546b);
+  font-size: 11px;
+  line-height: 1.4;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-resource-preview-facts dt {
+  font-size: 11px;
+  line-height: 1.4;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-resource-preview-facts dd {
+  font-size: 11px;
+  line-height: 1.4;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-component-preview {
+  min-height: 104px;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-component-preview-surface {
+  width: min(100%, 340px);
+  min-height: 76px;
+  padding: 11px 13px;
+  border-radius: var(--nexus-radius-panel, 9px);
+}
+html.nexus-design-system .nexus-library-application .nexus-library-component-preview-value {
+  font-size: 21px;
+  line-height: 1.2;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-generic-resource-preview {
+  gap: 5px;
+  min-width: 0;
+  padding: 0;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-generic-resource-preview-visual {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-generic-resource-preview-name {
+  font-size: 12px;
+  line-height: 1.35;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-generic-resource-preview-type {
+  font-size: 11px;
+  line-height: 1.35;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-resource-preview :is(audio, video) {
+  width: 100%;
+  max-width: 100%;
+}
+@media (max-width: 760px) {
+  html.nexus-design-system .nexus-library-application .nexus-library-resource-preview-facts {
+    grid-template-columns: minmax(76px, .7fr) minmax(0, 1.3fr);
+  }
+}
