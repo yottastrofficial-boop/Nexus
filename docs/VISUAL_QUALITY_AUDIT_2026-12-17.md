@@ -23,8 +23,8 @@ Reduzir padrões visuais artificiais, genéricos e excessivamente decorativos se
 |---|---|---|
 | Compositor do chat | Refinamento CSS implementado; removida a apresentação como cartão independente e simplificadas as linhas da fila | Testar inserção, envio, fila, drag-and-drop, foco e estados no Foundry |
 | Mensagens e referências do chat | Não alterado | Inspecionar cartões de recursos, mídia, links e mensagens longas |
-| Menus e painéis do Editor | Trabalho existente preservado; não reconstruído nesta branch | Reconciliar alterações locais do Claude e validar os sete painéis |
-| Biblioteca | Não alterada | Capturas de referência, cascata final, filtros, navegação, Inspector, menus e rodapé |
+| Menus e painéis do Editor | Reconstrução existente preservada; cascata compartilhada teve regras-base redundantes removidas nesta branch | Executar contratos e validar os sete painéis no Foundry |
+| Biblioteca | Auditoria da ordem de carregamento concluída; camada final preservada sem overrides redundantes | Comparar DOM e handlers dos redimensionadores antes de qualquer remoção estrutural |
 | Temas do Foundry | Não alterados | Testar todos os temas, contraste, ícones, fontes e isolamento de módulos externos |
 | Fichas de atores | Não alteradas | Auditar hierarquia, densidade, propriedades, componentes e estados |
 | Registros e demais janelas | Não alterados | Inventariar e auditar cada superfície |
@@ -136,3 +136,8 @@ A conferência estática confirmou:
 - Os seletores finais que definem as propriedades consolidadas continuam presentes.
 
 A suíte Node completa ainda não foi executada nesta sessão. A mudança precisa passar por `node tests/run-all.mjs` e por inspeção no Foundry VTT 14.360 antes de ser considerada homologada.
+
+
+## Próximas áreas da auditoria
+
+A sétima rodada iniciou a consolidação dos menus compartilhados do Editor, sem alterar os layouts específicos dos sete painéis. A próxima fase deve auditar os temas do Foundry e o restante das superfícies do Editor no runtime real; depois, fichas de atores, registros e janelas. A Biblioteca permanece em observação: o layout efetivo está protegido pela folha final, e qualquer consolidação adicional depende de validação dos handlers e da estrutura DOM.
