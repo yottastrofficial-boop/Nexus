@@ -574,6 +574,10 @@ test("catalog count states when ordering is limited to loaded pages", () => {
     "30 carregados de 84 encontrados · ordenação aplicada aos itens carregados"
   );
   assert.equal(
+    formatLibraryCatalogCount({ loadedCount: 30, total: 84, hasMore: true, sortComplete: true }),
+    "30 carregados de 84 encontrados · ordenação global preservada"
+  );
+  assert.equal(
     formatLibraryCatalogCount({ loadedCount: 84, total: 84, hasMore: false }),
     "84 exibidos · 84 encontrados"
   );
