@@ -24,11 +24,8 @@ console.log("NEXUS editor panels shared tokens: OK");
 
 
 const floating = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
-const countRule = selector => {
-  const escaped = selector.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\$&");
-  return [...floating.matchAll(new RegExp(escaped + "\\s*\\{", "g"))].length;
-};
-for (const selector of [
+const countRule = selector => floating.split(selector + "\n{").length - 1;
+const sharedRules = [
   'html.nexus-design-system .nexus-panel-window .nexus-menu-panel:not([data-tool-panel="style"]) :is(label, .nexus-inspector-field)',
   'html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-check, .nexus-inspector-check, .nexus-group-check, .nexus-alias-boolean)',
   'html.nexus-design-system .nexus-panel-window .nexus-menu-panel textarea',
@@ -36,5 +33,9 @@ for (const selector of [
   'html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-section-heading, .nexus-group-inspector-heading, .nexus-alias-card-actions, .nexus-layer-controls, .nexus-layer-order-controls)',
   'html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(button, input, select, textarea):focus-visible',
   'html.nexus-design-system .nexus-panel-window .nexus-menu-panel [hidden]'
- ].map(selector => ({ selector, expected: selector.includes(".nexus-inspector-grid, .nexus-alias-card-grid") ? 2 : 1 })).forEach(({ selector, expected }) => assert.equal(countRule(selector), expected, `Unexpected base/responsive rule ownership: ${selector}`));
+];
+for (const selector of sharedRules) {
+  const expected = selector.includes(".nexus-inspector-grid, .nexus-alias-card-grid") ? 2 : 1;
+  assert.equal(countRule(selector), expected, `Unexpected base/responsive rule ownership: ${selector}`);
+}
 console.log("NEXUS editor menu cascade ownership: OK");
