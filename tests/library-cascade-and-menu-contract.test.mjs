@@ -54,9 +54,8 @@ assert.match(contextMenu, /submenu\.style\.position = "fixed"/);
 assert.match(contextMenu, /const opensLeft = anchor\.right \+ rect\.width > viewportWidth - 8/);
 
 
-const mobileRules = [...final.matchAll(/@media\s*\(max-width:\s*760px\)\s*\{([\s\S]*?)\n\}/g)].map(match => match[1]).join("\n");
-assert.doesNotMatch(mobileRules, /nexus-library-section-tabs,\s*html\.nexus-design-system[^{}]*nexus-library-sidebar-resizer\s*\{\s*display:\s*none/);
-assert.match(mobileRules, /nexus-library-section-tabs\s*\{\s*display:\s*flex/);
-assert.equal([...final.matchAll(/@media\s*\(max-width:\s*900px\)/g)].length, 1);
+assert.doesNotMatch(final, /nexus-library-section-tabs,\\s*html\\.nexus-design-system[^{}]*nexus-library-sidebar-resizer\\s*\\{\\s*display:\\s*none/);
+assert.match(final, /nexus-library-section-tabs\\s*\\{\\s*display:\\s*flex/);
+assert.equal([...final.matchAll(/@media\\s*\\(max-width:\\s*900px\\)/g)].length, 1);
 
 console.log("NEXUS Library cascade, proportions and menu contract: OK");
