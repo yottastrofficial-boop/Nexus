@@ -1341,7 +1341,24 @@ const blockClose = (template.match(/\{\{\/(?:if|unless|each|with)\}\}/g) ?? []).
 assert.equal(blockOpen, blockClose, "Blocos Handlebars não estão balanceados");
 
 let depth = 0;
-for (const char of css) {
+let inComment = false;
+let quote = "";
+let escaped = false;
+for (let index = 0; index < css.length; index++) {
+  const char = css[index];
+  const next = css[index + 1];
+  if (inComment) {
+    if (char === "*" && next === "/") { inComment = false; index++; }
+    continue;
+  }
+  if (quote) {
+    if (escaped) { escaped = false; continue; }
+    if (char === "\\\\") { escaped = true; continue; }
+    if (char === quote) quote = "";
+    continue;
+  }
+  if (char === "/" && next === "*") { inComment = true; index++; continue; }
+  if (char === "\\\"" || char === "\\'") { quote = char; continue; }
   if (char === "{") depth++;
   if (char === "}") depth--;
   assert.ok(depth >= 0, "CSS fecha um bloco antes de abri-lo");
