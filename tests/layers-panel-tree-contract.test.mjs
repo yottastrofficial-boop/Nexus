@@ -22,6 +22,14 @@ assert.deepEqual(important, [], "A árvore não deve usar !important:\n" + impor
 const v1 = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
 assert.match(v1, /button\.active:not\(\.nexus-layer-row\)/);
 
+// A camada compartilhada não deve converter a pesquisa da árvore em um campo
+// independente nem repintar as linhas/controles de estado como botões genéricos.
+const floating = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
+assert.ok(floating.includes(":not(.nexus-layer-search input)"),
+  "A pesquisa da árvore deve preservar o input embutido no próprio contêiner.");
+assert.equal((floating.match(/:not\\(\\.nexus-layer-row\\):not\\(\\.nexus-layer-state\\)/g) || []).length, 3,
+  "Regras genéricas de botão base, hover e disabled devem excluir os controles da árvore.");
+
 // Contrato com template e JS: classes/atributos consumidos pelos listeners continuam presentes.
 const hbs = readFileSync(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
 for (const hook of ["nexus-layer-folder", "nexus-layer-entry", "nexus-layer-row", "nexus-layer-state", "data-layer-visibility", "data-layer-lock", "data-layer-depth", "--nexus-layer-depth"])
