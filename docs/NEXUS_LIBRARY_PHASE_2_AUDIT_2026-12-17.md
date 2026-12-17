@@ -190,39 +190,35 @@ A próxima implementação deve começar pela consolidação estrutural da casca
 5. Só então reorganizar barra de comandos, menus, árvore, catálogo e Inspector em mudanças separadas.
 
 
-## 12. Fase 2B — primeira consolidação visual implementada
+## 12. Correção de direção e início efetivo da Fase 2B
 
-Em 17/12/2026 foi iniciada a implementação da Fase 2B na camada proprietária styles/nexus-library-final-overrides.css, sem alterar o template, os controladores, os dados persistidos ou as ações da Biblioteca.
+A primeira tentativa de alteração visual inspirada em referência externa foi revertida. O NEXUS deve preservar o tema nativo do Foundry VTT, usando os tokens e padrões existentes. Não deve introduzir uma paleta ou linguagem visual paralela.
 
-### Direção visual aplicada
+A Fase 2B passa a priorizar remoção de IA slop, redução de complexidade e coerência funcional, sem redesenho cosmético desnecessário.
 
-A linguagem visual adotada é editorial, técnica e contida: superfícies grafite, texto mineral, linhas finas e acento ciano dessaturado. A referência é apenas atmosférica; não reproduz elementos específicos de outra obra. A intenção é dar identidade ao Explorer sem transformar a interface em HUD ornamental ou sacrificar legibilidade.
+### Primeira limpeza estrutural
 
-### Escopo desta entrega
+Na camada final da Biblioteca foram removidos dois blocos responsivos antigos que eram integralmente superados por blocos posteriores:
+- O primeiro breakpoint de 900px repetia a quebra da barra de comandos e posicionava a busca com `order: 20`, enquanto a regra posterior estabelecia `order: 50`.
+- O primeiro breakpoint de 760px ocultava completamente as abas de navegação e o redimensionador lateral. A regra posterior já implementava uma faixa horizontal com smart views, pastas e conjuntos, portanto a regra antiga contradizia o comportamento responsivo pretendido.
 
-- Hierarquia mais clara entre navegação histórica, barra de comandos, navegação lateral, catálogo e Inspector.
-- Controles de navegação e comandos com estados hover, ativo e disabled consistentes.
-- Busca com foco evidente e integração visual com os controles de ordenação.
-- Navegação lateral com agrupamento e seleção mais legíveis.
-- Cartões de catálogo com estados de hover/seleção menos ruidosos.
-- Inspector tratado como superfície contínua, sem cartão aninhado desnecessário.
-- Menus e popovers com superfícies e alvos de interação coerentes.
-- Redimensionadores com affordance visual no hover e foco.
-- Ajustes para telas estreitas, inclusive largura de 460px.
-- Respeito a prefers-reduced-motion.
-- Contratos automatizados para os novos invariantes visuais.
+A remoção foi limitada a esses blocos comprovadamente substituídos. Não foram apagadas regras de cartões, prévias, estados ou componentes sem análise de dependências.
 
-### Limites e validação
+Foi acrescentado um contrato para proteger a navegação horizontal em telas estreitas e impedir a reintrodução do breakpoint duplicado de 900px.
 
-Esta entrega é uma primeira rodada visual da Fase 2B, não a conclusão da fase. A consolidação integral dos blocos históricos da folha universal ainda não foi feita: as regras auxiliares, fallbacks e contextos responsivos precisam ser provados individualmente antes de remoção. A homologação visual no Foundry também permanece pendente.
+### Estado
 
-A CI foi disparada para a mudança CSS (workflow Validate NEXUS #6694, run 49998069008). Como o contrato automatizado foi atualizado em um commit subsequente, uma execução associada ao HEAD final ainda precisa confirmar o conjunto completo. Não declarar aprovação até essa execução terminar.
+- A camada estética não nativa foi revertida.
+- A limpeza dos blocos responsivos foi aplicada.
+- O contrato correspondente foi atualizado.
+- A CI iniciada após a limpeza ainda precisa concluir para confirmar o HEAD atualizado.
+- A inspeção visual real no Foundry permanece pendente.
 
-### Próximas frentes da Fase 2B
+### Próximas etapas
 
-1. Consolidar a cascata por propriedade efetiva e breakpoint, removendo somente redundâncias comprovadas.
-2. Revisar a barra de comandos em termos de prioridade, agrupamento, densidade e comportamento em largura intermediária.
-3. Revisar o catálogo em grade/lista, estados vazios, carregamento, erro, seleção simples/múltipla e ações contextuais.
-4. Revisar o Inspector por família de recurso e os formulários especializados sem generalizar editores distintos.
-5. Auditar a navegação por teclado, foco, semântica e alvos de interação.
-6. Rodar CI no HEAD final e homologar no Foundry em desktop, janela intermediária e largura estreita.
+1. Consolidar os seletores duplicados por componente, estado e breakpoint, removendo somente regras comprovadamente mortas ou substituídas.
+2. Auditar a barra de comandos e retirar ações duplicadas ou sem contexto, preservando as capacidades úteis.
+3. Revisar árvore, catálogo e Inspector para remover elementos decorativos e estruturas redundantes, mantendo semântica e operações.
+4. Revisar os editores especializados por fluxo e necessidade real, sem transformá-los em formulários genéricos.
+5. Validar navegação por teclado, leitores de tela, foco e estados vazios/erro/carregamento.
+6. Executar a suíte completa e homologar no Foundry com o tema padrão.
