@@ -634,3 +634,44 @@ html.nexus-design-system .nexus-library-application .nexus-library-component-pre
 html.nexus-design-system .nexus-library-application .nexus-library-component-preview-surface[data-label-position="side-left"] .nexus-library-custom-card-preview-value {
   grid-column: 2;
 }
+html.nexus-design-system .nexus-library-application .nexus-library-custom-card-preview-value {
+  min-width: 0;
+  min-height: 36px;
+  padding: 7px 8px;
+  border: 1px solid var(--nexus-panel-border, #40546b);
+  border-radius: var(--nexus-radius-small, 4px);
+  color: var(--nexus-panel-text, #edf2f8);
+  background: var(--nexus-panel-input, #111b27);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-custom-card-preview-value.is-placeholder {
+  color: var(--nexus-panel-muted, #a5b6c9);
+}
+html.nexus-design-system .nexus-library-application .nexus-library-component-preview-table {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3px;
+  min-width: 0;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-component-preview-table > span {
+  min-height: 10px;
+  border: 1px solid var(--nexus-panel-border, #40546b);
+  background: var(--nexus-panel-input, #111b27);
+}
+html.nexus-design-system .nexus-library-application .nexus-library-component-preview-table > span.is-heading {
+  background: var(--nexus-panel-hover, #2a3d52);
+}
+html.nexus-design-system .nexus-library-application .nexus-library-component-preview-line {
+  display: block;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--nexus-panel-border, #40546b);
+}
+html.nexus-design-system .nexus-library-application .nexus-library-component-preview-link {
+  color: var(--nexus-highlight-color, #78b7e8);
+  font-size: 11px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
