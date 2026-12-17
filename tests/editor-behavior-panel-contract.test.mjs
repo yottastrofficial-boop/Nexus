@@ -36,7 +36,10 @@ assert.match(floating, /\.nexus-menu-panel:not\(\.nexus-behavior-editor\):not\(\
   "O padding padrão não deve ser aplicado ao editor de Comportamento.");
 assert.match(floating, /\.nexus-menu-panel:not\(\.nexus-settings-panel\):not\(\.nexus-behavior-editor\):not\(\[data-tool-panel="style"\]\)[\s\S]*?gap: 12px !important;/,
   "O gap padrão não deve ser aplicado ao editor de Comportamento.");
-assert.doesNotMatch(floating.slice(floating.indexOf("/* Behavior editor:")), /!important/,
+const behaviorStart = floating.indexOf("/* Behavior editor:");
+const behaviorEnd = floating.indexOf("/* Global appearance editor:", behaviorStart);
+assert.ok(behaviorStart >= 0 && behaviorEnd > behaviorStart, "A camada de Comportamento deve ter limites explícitos.");
+assert.doesNotMatch(floating.slice(behaviorStart, behaviorEnd), /!important/,
   "A reconstrução não deve depender de novos !important.");
 assert.match(legacy, /\.nexus-data-media-preview/,
   "A prévia de mídia compartilhada com o inspetor deve ser preservada.");
