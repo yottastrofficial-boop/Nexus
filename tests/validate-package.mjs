@@ -538,6 +538,7 @@ const actorPropertyDefinitions = await read("scripts/core/actor-property-definit
 const template = await read("templates/actors/actor-sheet.hbs");
 const skills = await read("scripts/core/skills.js");
 const css = await read("styles/nexus-v1.0.0.css");
+const floatingPanelCss = await read("styles/nexus-floating-panels.css");
 const readme = await read("README.md");
 const changelog = (await read("CHANGELOG.md")) + "\n" + (await read("docs/archive/CHANGELOG_PRE_1.0.0.70.md"));
 const interactions = await read("scripts/core/interactions.js");
