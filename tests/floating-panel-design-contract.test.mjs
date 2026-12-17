@@ -89,8 +89,8 @@ assert.match(styles, /\.nexus-library-details[\s\S]*?overflow:\s*auto/);
 assert.match(styles, /\.nexus-library-sidebar-resizer[\s\S]*?display:\s*none\s*!important/);
 
 assert.match(template, /data-tool-panel="style"/);
-assert.match(template, /<h3>Tipografia<\/h3>/,
-  "The typography section heading must remain present in the Appearance panel.");
+assert.match(template, /<h4>Tipografia<\/h4>/,
+  "The typography subsection heading must remain present in the Appearance panel.");
 assert.match(libraryTemplate, /data-library-search/,
   "The Library's actual resource search must remain available.");
 assert.doesNotMatch(template + libraryTemplate, /Adicionar elemento à ficha|Buscar componentes/i,
