@@ -13,7 +13,7 @@ Para cada painel: (1) mapear as camadas de CSS que o definem; (2) consolidar num
 | Estrutura de Dados | 74 regras, 99 `!important` | **Reconstruído (aguarda validação)** | Criação recolhível; modos próprios/nativos preservados; edição, fórmulas, aliases e operações mantidos. Contrato: `tests/editor-data-panel-contract.test.mjs` |
 | Propriedades | 170 regras, 263 `!important` | **Reconstruído (aguarda validação)** | Seções planas com separadores; removidas as camadas antigas que voltavam a transformar cada seção em cartão. Contrato: `tests/editor-properties-panel-contract.test.mjs` |
 | Comportamento | 570 regras relacionadas; 544 removidas (1.104 `!important`) | **Reconstruído (aguarda validação)** | Renderizador atual preservado; camadas CSS antigas removidas e substituídas por uma fundação única. Contrato: `tests/editor-behavior-panel-contract.test.mjs` |
-| Aparência Global | muitas (herda `html.nexus-design-system`) | Pendente | |
+| Aparência Global | 36 regras específicas + camadas compartilhadas | **Reconstruído (aguarda validação)** | Formulário em coluna única; paletas e tipografia preservadas. Contrato: `tests/editor-global-appearance-panel-contract.test.mjs` |
 | Biblioteca | camada final de overrides (1.0.0.259) | Não alterada | Avaliar com capturas; não remover a camada sem alternativa demonstrada |
 
 Fundação aplicada a todas as famílias: tokens tipográficos (mín. 11px) e de raio.
@@ -48,3 +48,11 @@ O painel foi refeito visualmente em torno do renderizador atual de interações:
 Foram preservados os hooks de dados e listeners, incluindo `data-interaction-editor`, `data-interaction-field`, `data-interaction-action`, `data-interaction-scope`, captura de atalhos, campos de fórmula e prévias de mídia. Nenhuma alteração foi feita na lógica do motor, no modelo persistido ou na execução das ações.
 
 **Validação pendente:** execução do contrato automatizado e inspeção visual no Foundry VTT 14.360. A consolidação foi feita por inspeção estática; não equivale a teste funcional ou visual.
+
+
+## Aparência Global — reconstrução
+O painel `style` foi consolidado como um formulário único e vertical. Os cinco controles da paleta NEXUS e os cinco controles de áreas da interface continuam presentes, assim como tema base, família tipográfica e três escalas de texto. A rolagem pertence ao painel; os seletores de cor mantêm o elemento nativo `nexus-color-picker`, sem recriar seu controle ou interferir no Shadow DOM. Removi as camadas antigas de grade/linha concorrentes para `.nexus-global-color-grid` e os overrides específicos do painel; as regras agora ficam agrupadas em `nexus-floating-panels.css`. Os estilos genéricos do host do seletor de cor foram preservados.
+
+Foram preservados os hooks `data-layout-setting`, `data-global-typography` e as ações de restauração de cores e fontes. Nenhum valor de tema, layout ou tipografia teve seu formato persistido alterado.
+
+**Validação pendente:** execução do contrato automatizado e inspeção visual no Foundry VTT 14.360, incluindo abrir os seletores de cor, ajustar valores e verificar foco/rolagem.
