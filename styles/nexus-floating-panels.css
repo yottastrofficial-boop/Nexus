@@ -1996,3 +1996,23 @@ html.nexus-design-system .nexus-panel-window .nexus-layer-empty {
   line-height: 1.45;
   text-align: left;
 }
+
+
+/* Properties inspector: readable hierarchy without uppercase micro-headings. */
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector :is(.nexus-inspector-section-heading, .nexus-group-inspector-heading) > :is(h3, h4, strong, span) {
+  color: var(--nexus-panel-text, #edf2f8) !important;
+  font-size: var(--nexus-type-body, 12px) !important;
+  font-weight: 650 !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+html.nexus-design-system .nexus-panel-window .nexus-component-inspector :is(.nexus-inspector-subsection h5, .nexus-group-inspector-block h5) {
+  margin: 0 !important;
+  color: var(--nexus-panel-text, #edf2f8) !important;
+  font-size: var(--nexus-type-body, 12px) !important;
+  font-weight: 600 !important;
+  line-height: 1.4 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
