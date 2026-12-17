@@ -3441,7 +3441,6 @@ dialog:has(.nexus-layout-edit-form) input { color:var(--nexus-panel-text,#e7edf5
   max-width:calc(100vw - 24px) !important;
   max-height:calc(100vh - 24px) !important;
 }
-}
 @media(max-width:680px){
 }
 @media(max-width:480px){
