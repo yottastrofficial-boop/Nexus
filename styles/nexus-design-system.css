@@ -1954,7 +1954,7 @@ html.nexus-design-system .nexus-panel-window {
   background: var(--nexus-panel-surface, var(--nexus-ui-surface, #202d3d));
   border-color: var(--nexus-panel-border, var(--nexus-ui-border, #40546b));
 }
-html.nexus-design-system :is(.nexus-component-inspector, .nexus-behavior-editor) {
+html.nexus-design-system .nexus-component-inspector {
   color: var(--nexus-panel-text, var(--nexus-ui-text, #edf2f8));
   background: transparent;
   border-color: transparent;
@@ -2140,31 +2140,7 @@ html.nexus-design-system .nexus-panel-window .nexus-inspector-empty {
   background:color-mix(in srgb,var(--nexus-panel-surface,#202e3e) 45%,transparent); font-size:11px; line-height:1.45;
 }
 
-/* The add-flow control keeps its action and receives a stable circular hit area. */
-html.nexus-design-system .nexus-panel-window .nexus-interaction-flowbar {
-  display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0;
-  padding:0 0 8px; border-bottom:1px solid var(--nexus-panel-border,#40546b);
-}
-html.nexus-design-system .nexus-panel-window .nexus-interaction-flow-tools {
-  display:flex; align-items:center; justify-content:flex-end; flex:0 0 auto; flex-wrap:wrap;
-  gap:6px; min-width:0; margin-left:auto;
-}
-html.nexus-design-system .nexus-panel-window .nexus-interaction-add-flow {
-  display:grid; place-items:center; flex:0 0 28px; width:28px; min-width:28px;
-  height:28px; min-height:28px; padding:0; border:1px solid var(--nexus-panel-border,#40546b);
-  border-radius:50%; color:var(--nexus-panel-text,#edf0f6); background:var(--nexus-panel-surface,#202e3e);
-  box-shadow:none; font-size:18px; font-weight:600; line-height:1; cursor:pointer;
-}
-html.nexus-design-system .nexus-panel-window .nexus-interaction-add-flow:hover {
-  border-color:var(--nexus-highlight-color,#78b7e8); background:var(--nexus-panel-hover,#30465d); filter:none;
-}
-html.nexus-design-system .nexus-panel-window .nexus-interaction-add-flow:focus-visible {
-  outline:2px solid var(--nexus-focus-ring,var(--nexus-highlight-color,#78b7e8)); outline-offset:2px;
-}
-html.nexus-design-system .nexus-panel-window .nexus-interaction-empty-state {
-  min-height:150px; margin-top:8px; border-radius:8px;
-  background:color-mix(in srgb,var(--nexus-panel-surface,#202e3e) 42%,transparent);
-}
+/* Behavior editor presentation is owned by nexus-floating-panels.css. */
 
 
 /* Standalone cards use the same single-pixel highlight edge as grouped members. */
