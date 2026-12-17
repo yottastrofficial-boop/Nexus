@@ -297,3 +297,26 @@ Correções estruturais:
 Preservados: renderizador, atributos data-*, listeners, estado de expansão, busca, seleção do componente, biblioteca de comportamentos, gatilhos, condições, sequência, ações, atalhos, conflitos, prévias de mídia e configurações avançadas. O contrato do editor foi ampliado para proteger tanto a camada única quanto a nova hierarquia.
 
 Validação desta rodada: inspeção estática de seletores e contratos; testes Node e inspeção visual no Foundry ainda precisam ser executados.
+
+
+## Vigésima rodada — revisão completa da hierarquia da Biblioteca
+
+A auditoria cruzada do template, renderizadores e folhas de estilo identificou três problemas de produto:
+
+1. A navegação lateral usava tipografia de 11px e os títulos de grupos de pastas usavam 9px, caixa alta e tracking, deixando a navegação com aparência de metadado em vez de estrutura principal.
+2. Os nomes dos recursos na grade estavam em 10–11px e os metadados em 9px. Isso enfraquecia a distinção entre o objeto selecionável e sua informação auxiliar. O Inspector também mantinha resquícios de tipografia compacta.
+3. A camada final, carregada depois da folha universal, fixava o commandbar em uma única linha e ocultava a navegação da Biblioteca abaixo de 760px. As regras responsivas anteriores da folha universal não podiam prevalecer por causa da ordem de carregamento. Isso tornava smart views, pastas pessoais e conjuntos inacessíveis em janelas estreitas.
+
+Implementação:
+- A navegação de smart views e pastas passou a usar tamanho de corpo (12px), altura mínima de 30px e seleção por marcador lateral, sem caixa completa ao redor de cada item.
+- Cabeçalhos de grupos de pastas passaram a 11px, capitalização natural e sem tracking artificial.
+- Nomes de recursos na grade/lista foram unificados em 12px; metadados e tipos em 11px. A tipografia de miniaturas que representa conteúdo interno de temas e fontes permanece compacta por ser parte da própria prévia, não da interface de navegação.
+- O Inspector ganhou hierarquia de leitura coerente: título da prévia em 12px, resumo e fatos em 11px; o estado sem seleção permanece texto integrado, sem cartão.
+- O navegador de operações (Salvar/Escolher destino) também deixa de usar microtítulos em caixa alta; seus campos e rótulos ficam legíveis.
+- A barra de comandos agora quebra linha em janelas estreitas e a busca ocupa uma linha própria, evitando compressão e overflow.
+- A navegação de smart views, pastas e conjuntos permanece visível em telas estreitas como trilho horizontal rolável. A área principal e o Inspector se empilham abaixo, com divisor de redimensionamento horizontal preservado.
+- Os testes de layout foram reescritos para validar a folha que realmente vence a cascata (nexus-library-final-overrides.css), em vez de depender de uma geração anterior do layout universal.
+
+Preservados: template e atributos data-*, renderizadores de catálogo/árvore/prévia, listeners, seleção múltipla, favoritos, recentes, filtros, busca avançada, ordenação, grade/lista, menus, atalhos, operações de transferência, persistência de larguras e redimensionadores. Nenhuma estrutura de dados ou provider foi alterado.
+
+Validação estática: seletores, ordem do manifesto, estrutura do template, regras responsivas e contratos foram revisados. Execução dos testes Node e inspeção visual no Foundry ainda pendentes. A tipografia reduzida em previews de tema/fonte foi mantida intencionalmente por fazer parte da miniatura em escala.
