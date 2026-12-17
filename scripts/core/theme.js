@@ -36,8 +36,8 @@ export const THEME_TOKENS = {
     panel: "#272416", surface: "#39331f", input: "#1b1910", border: "#655b37",
     text: "#f5f0df", muted: "#c8bd94", hover: "#494329", scroll: "#19170e",
     windowHeader: "#40391f", windowContent: "#282516", menu: "#35301e",
-    placeholder: "#b9ad82", resourceButton: "#88722f", canvas: "#1d1b11",
-    card: "#3b3420", accent: "#b59a43", highlight: "#e8cf78", button: "#88722f"
+    placeholder: "#b9ad82", resourceButton: "#796427", canvas: "#1d1b11",
+    card: "#3b3420", accent: "#b59a43", highlight: "#e8cf78", button: "#796427"
   }),
   "color-green": createColorTheme({
     panel: "#18231f", surface: "#22332c", input: "#111a16", border: "#3d5c4e",
