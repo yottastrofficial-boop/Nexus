@@ -2,7 +2,7 @@ import { validateGroupParent } from "../core/group-hierarchy.js";
 import { serializeActorPropertyWrite } from "../core/actor-property-writes.js";
 import { applyScopedTheme } from "../core/theme.js";
 import { createSheetLibraryDragPayload } from "./library-sheet-drag-transfer.js";
-import { getLibraryDropDimensions, getLibraryDropPreviewGeometry, getLibraryDropPosition, readLibraryDragEntry } from "./library-drop-preview.js";
+import { getLibraryDropDimensions, getLibraryDropPreviewGeometry, getLibraryDropPosition, readLibraryDragPreview } from "../core/library-drop-preview.js";
 import { createActorSheetLibraryContext } from "./actor-sheet-library-context.js";
 import { createUniversalCardModel, normalizeUniversalCard } from "../core/universal-card-model.js";
 import { isAudioSource } from "./actor-sheet-media.js";
@@ -164,7 +164,8 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         const rect = canvas.getBoundingClientRect();
         const layout = sheet._currentLayout ?? {};
         const hasLibraryPayload = types.includes("application/x-nexus-library-resource");
-        const entry = hasLibraryPayload ? readLibraryDragEntry(event.dataTransfer) : null;
+        const dragPreview = hasLibraryPayload ? readLibraryDragPreview(event.dataTransfer) : null;
+        const entry = dragPreview?.entry ?? null;
         const dimensions = getLibraryDropDimensions(entry, COMPONENTS);
         const geometry = getLibraryDropPreviewGeometry({
           canvasRect: rect,
@@ -192,7 +193,8 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         }
         const label = document.createElement("strong");
         label.textContent = String(entry?.name ?? entry?.label ??
-          (hasLibraryPayload ? "Recurso da Biblioteca" : "Documento do Foundry"));
+          (hasLibraryPayload ? "Recurso da Biblioteca" : "Documento do Foundry")) +
+          (dragPreview?.count > 1 ? " (+" + (dragPreview.count - 1) + ")" : "");
         preview.append(label);
       };
       const removeDropPreview = canvas => canvas?.querySelector?.(".nexus-library-drop-preview")?.remove();
