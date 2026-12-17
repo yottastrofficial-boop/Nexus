@@ -129,23 +129,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(section, fiel
   box-shadow: none;
 }
 
-html.nexus-design-system .nexus-panel-window .nexus-menu-panel:not([data-tool-panel="style"]) :is(label, .nexus-inspector-field) {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 5px;
-  min-width: 0;
-  color: var(--nexus-panel-muted, #a5b6c9);
-  font-size: 11px;
-  font-weight: 600;
-}html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-check, .nexus-inspector-check, .nexus-group-check, .nexus-alias-boolean)
-{
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  gap: 8px;
-  min-height: 28px;
-}
+
 
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(input, select, textarea, button) {
   box-sizing: border-box;
@@ -166,10 +150,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(input:not([ty
   font-size: 12px;
 }
 
-html.nexus-design-system .nexus-panel-window .nexus-menu-panel textarea {
-  min-height: 62px;
-  resize: vertical;
-}
+
 
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel input[type="checkbox"],
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel input[type="radio"] {
@@ -196,20 +177,6 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel button:hover {
   border-color: var(--nexus-highlight-color, #78b7e8);
   background: color-mix(in srgb, var(--nexus-panel-surface, #202d3d) 82%, var(--nexus-highlight-color, #78b7e8));
   filter: none;
-}html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-grid, .nexus-alias-card-grid, .nexus-alias-field-grid, .nexus-resource-path-grid)
-{
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 9px;
-  min-width: 0;
-}html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-section-heading, .nexus-group-inspector-heading, .nexus-alias-card-actions, .nexus-layer-controls, .nexus-layer-order-controls)
-{
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-width: 0;
 }html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-tabs, .nexus-data-mode)
 {
   display: flex;
@@ -488,14 +455,9 @@ html.nexus-design-system .nexus-panel-window .nexus-layer-search-status[hidden] 
   box-shadow: none;
 }
 
-html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(button, input, select, textarea):focus-visible {
-  outline: 2px solid var(--nexus-focus-ring, var(--nexus-highlight-color, #78b7e8));
-  outline-offset: 2px;
-}
 
-html.nexus-design-system .nexus-panel-window .nexus-menu-panel [hidden] {
-  display: none !important;
-}
+
+
 
 @media (max-width: 640px) {
   html.nexus-design-system .nexus-panel-window {
@@ -533,10 +495,7 @@ html.nexus-design-system .nexus-panel-window .nexus-native-panel-content > * {
   max-width: 100%;
 }
 
-@media (max-width: 420px) {html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-grid, .nexus-alias-card-grid, .nexus-alias-field-grid, .nexus-resource-path-grid)
-{
-    grid-template-columns: minmax(0, 1fr);
-  }
+@media (max-width: 420px) {
 }
 
 /* Standalone Library: preserved workspace structure, restored to the large 900 × 600 window. */
@@ -815,13 +774,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-tabs .nexus-l
   display: grid !important;
   grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
   align-items: start !important;
-  min-width: 0 !important;
-}html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-section-heading, .nexus-group-inspector-heading, .nexus-alias-card-actions, .nexus-layer-controls, .nexus-layer-order-controls)
-{
-  display: flex !important;
-  flex-direction: row !important;
-  flex-wrap: wrap !important;
-  align-items: center !important;
   min-width: 0 !important;
 }html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(button[aria-haspopup], button[aria-expanded], [role="button"][aria-haspopup], [role="button"][aria-expanded])
 {
