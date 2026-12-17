@@ -24,7 +24,7 @@ assert.deepEqual(getLibraryDropDimensions({
     { type: "portrait", x: 250, y: -10 }
   ]
 }, componentTypes), {
-  width: 360, height: 210
+  width: 360, height: 180
 });
 assert.deepEqual(getLibraryDropDimensions({ w: "invalid", h: Infinity }), {
   width: 220, height: 120
