@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const manifest = JSON.parse(read("../system.json"));
 const finalCss = read("../styles/nexus-library-final-overrides.css");
-const universalCss = read("../styles/nexus-universal-library.css");
 const template = read("../templates/library/library.hbs");
 const application = read("../scripts/library/library-application.js");
 
@@ -45,7 +44,7 @@ assert.match(application, /actionsMenu\.addEventListener\("keydown"/);
 assert.match(application, /setProperty\("--nexus-library-sidebar-width", navigationWidth\)/);
 assert.match(application, /navigation: clampPanelWidth\(this\._libraryPanelSizes\?\.navigation, 200, 180, 360\)/);
 assert.match(application, /inspector: clampPanelWidth\(this\._libraryPanelSizes\?\.inspector, 200, 200, 460\)/);
-assert.ok(universalCss.includes("NEXUS 1.0.0.259 — authoritative Explorer layout and menu surfaces."),
-  "The universal stylesheet remains the component-style layer; final overrides own the effective layout.");
+assert.ok(finalCss.includes("NEXUS 1.0.0.259 — authoritative Explorer layout and menu surfaces."),
+  "The final Library stylesheet must own the effective Explorer layout.");
 
 console.log("NEXUS Library layout and responsive navigation contract: OK");
