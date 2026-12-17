@@ -1,4 +1,5 @@
 import { normalizeLibraryPreferences } from "../core/library-preferences.js";
+import { getVisibleBreadcrumbIndices } from "./library-breadcrumb-layout.js";
 
 /**
  * Navigation state and history controls for the Universal Library Explorer.
@@ -47,6 +48,9 @@ export function createLibraryNavigationController({
 
   const updateTabTitle = () => tabManager.renameActive(getTabTitle());
 
+  let resizeObserver = null;
+  let observedBreadcrumbs = null;
+
   const renderBreadcrumbs = () => {
     if (!breadcrumbs) return;
     const documentRef = breadcrumbs.ownerDocument ?? globalThis.document;
@@ -54,15 +58,24 @@ export function createLibraryNavigationController({
     const state = getState();
     const preferences = normalizeLibraryPreferences(getPreferences());
     breadcrumbs.replaceChildren();
+    const crumbNodes = [];
+
+    const navigate = async location => {
+      setState({ ...getState(), ...location });
+      const operation = getOperation();
+      if (operation) operation.selected = location.folder;
+      refreshFolders();
+      refreshCollections();
+      refreshShortcuts();
+      await render();
+      renderOperation();
+    };
 
     const addCrumb = (label, location, isLast = false, title = label) => {
-      if (breadcrumbs.childElementCount) {
-        const separator = documentRef.createElement("span");
-        separator.className = "nexus-library-breadcrumb-separator";
-        separator.textContent = "/";
-        separator.setAttribute("aria-hidden", "true");
-        breadcrumbs.append(separator);
-      }
+      const separator = documentRef.createElement("span");
+      separator.className = "nexus-library-breadcrumb-separator";
+      separator.textContent = "/";
+      separator.setAttribute("aria-hidden", "true");
       const button = documentRef.createElement("button");
       button.type = "button";
       button.className = "nexus-library-breadcrumb";
@@ -72,17 +85,52 @@ export function createLibraryNavigationController({
       button.dataset.libraryBreadcrumbType = location.folder ? "folder" : location.smartView || "library";
       button.title = title;
       button.disabled = isLast;
-      button.addEventListener("click", async () => {
-        setState({ ...getState(), ...location });
-        const operation = getOperation();
-        if (operation) operation.selected = location.folder;
-        refreshFolders();
-        refreshCollections();
-        refreshShortcuts();
-        await render();
-        renderOperation();
-      });
+      button.addEventListener("click", () => navigate(location));
+      if (crumbNodes.length) breadcrumbs.append(separator);
       breadcrumbs.append(button);
+      crumbNodes.push({ separator, button, location, label });
+    };
+
+    const fitBreadcrumbs = () => {
+      if (!breadcrumbs.isConnected || !crumbNodes.length) return;
+      breadcrumbs.querySelector(".nexus-library-breadcrumb-ellipsis")?.remove();
+      breadcrumbs.querySelector(".nexus-library-breadcrumb-overflow-separator")?.remove();
+      crumbNodes.forEach((item, index) => {
+        item.button.hidden = false;
+        item.separator.hidden = index === 0;
+      });
+
+      const availableWidth = breadcrumbs.clientWidth || breadcrumbs.getBoundingClientRect?.().width || 0;
+      if (!availableWidth) return;
+      const widths = crumbNodes.map(item =>
+        Math.max(24, item.button.scrollWidth || item.button.getBoundingClientRect?.().width || 24)
+      );
+      const visibleIndices = getVisibleBreadcrumbIndices(widths, availableWidth);
+      if (visibleIndices.length === crumbNodes.length) return;
+
+      const visible = new Set(visibleIndices);
+      crumbNodes.forEach((item, index) => {
+        item.button.hidden = !visible.has(index);
+        item.separator.hidden = index === 0 || !visible.has(index);
+      });
+
+      const firstVisibleAfterRoot = visibleIndices.find(index => index > 0) ?? crumbNodes.length - 1;
+      const hiddenIndex = Math.max(1, firstVisibleAfterRoot - 1);
+      const hiddenCrumb = crumbNodes[hiddenIndex];
+      const overflowSeparator = documentRef.createElement("span");
+      overflowSeparator.className = "nexus-library-breadcrumb-separator nexus-library-breadcrumb-overflow-separator";
+      overflowSeparator.textContent = "/";
+      overflowSeparator.setAttribute("aria-hidden", "true");
+      const ellipsis = documentRef.createElement("button");
+      ellipsis.type = "button";
+      ellipsis.className = "nexus-library-breadcrumb nexus-library-breadcrumb-ellipsis";
+      ellipsis.textContent = "…";
+      ellipsis.title = crumbNodes.filter((item, index) => !visible.has(index)).map(item => item.label).join(" / ");
+      ellipsis.setAttribute("aria-label", "Acessar níveis intermediários do caminho até " + hiddenCrumb.label);
+      ellipsis.addEventListener("click", () => navigate(hiddenCrumb.location));
+      const rootButton = crumbNodes[0].button;
+      breadcrumbs.insertBefore(overflowSeparator, rootButton.nextSibling);
+      breadcrumbs.insertBefore(ellipsis, overflowSeparator.nextSibling);
     };
 
     const rootLocation = { smartView: "all", folder: "", collectionId: "" };
@@ -106,6 +154,17 @@ export function createLibraryNavigationController({
     chain.forEach((item, index) =>
       addCrumb(item.name, { smartView: "all", folder: item.id, collectionId: "" }, index === chain.length - 1, fullPath)
     );
+
+    fitBreadcrumbs();
+    const ResizeObserverClass = documentRef.defaultView?.ResizeObserver ?? globalThis.ResizeObserver;
+    if (typeof ResizeObserverClass === "function") {
+      if (!resizeObserver) resizeObserver = new ResizeObserverClass(() => fitBreadcrumbs());
+      if (observedBreadcrumbs !== breadcrumbs) {
+        if (observedBreadcrumbs) resizeObserver.unobserve?.(observedBreadcrumbs);
+        resizeObserver.observe(breadcrumbs);
+        observedBreadcrumbs = breadcrumbs;
+      }
+    }
   };
 
   const syncNavigationButtons = () => {
@@ -154,6 +213,11 @@ export function createLibraryNavigationController({
     renderBreadcrumbs,
     syncNavigationButtons,
     applyHistoryLocation,
-    bindHistoryControls
+    bindHistoryControls,
+    dispose() {
+      resizeObserver?.disconnect?.();
+      resizeObserver = null;
+      observedBreadcrumbs = null;
+    }
   });
 }
