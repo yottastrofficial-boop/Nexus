@@ -42,7 +42,7 @@ assert.match(operationPath, /font-size: 11px/);
 console.log("NEXUS final library cascade and footer layout: OK");
 
 
-const visualHierarchy = css.slice(css.lastIndexOf("/* Library visual hierarchy:"));
+const visualHierarchy = css.slice(css.lastIndexOf("/* Library typography follows"));
 assert.match(visualHierarchy, /\.nexus-library-section-tabs > button[\s\S]*?font-size: 12px !important/);
 assert.match(visualHierarchy, /\.nexus-library-custom-folder-heading[\s\S]*?font-size: 11px !important[\s\S]*?text-transform: none !important/);
 assert.match(visualHierarchy, /\.nexus-library-generic-item strong,[\s\S]*?font-size: 12px !important/);
