@@ -16,6 +16,19 @@ test("editor windows use one elevated surface instead of nested panel chrome", (
   assert.doesNotMatch(rule, /backdrop-filter|linear-gradient|radial-gradient|text-shadow/);
 });
 
+test("legacy important empty-inspector card rules are removed", () => {
+  assert.doesNotMatch(css, /\.nexus-menu-panel :is\(\.nexus-inspector-empty\)/);
+  const emptyRule = css.match(/\.nexus-menu-panel \.nexus-inspector-empty\s*\{[^}]*\}/)?.[0] ?? "";
+  assert.ok(emptyRule);
+  assert.doesNotMatch(emptyRule, /!important|border:\s*1px|background:\s*color-mix/);
+});
+
+test("shared editor controls use the design-system radius token", () => {
+  const shared = css.slice(css.indexOf("NEXUS 1.0.0.259"));
+  assert.match(shared, /border-radius: var\(--nexus-radius-control, 6px\) !important/);
+  assert.doesNotMatch(shared, /border-radius: 7px !important/);
+});
+
 test("layer search empty feedback is plain status text rather than a dashed callout", () => {
   const rule = css.match(/\/\* Search feedback in the layer tree[\s\S]*?\.nexus-layer-empty\s*\{[^}]*\}/)?.[0] ?? "";
   assert.ok(rule, "The layer tree empty state must have a deliberate visual contract.");
