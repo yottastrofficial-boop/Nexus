@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 
 const css = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
 const sheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
-const block = css.match(/\/\* Actor sheet floating page rail:[\s\S]*?\.nexus-floating-right \.nexus-open-library:focus-visible\s*\{[^}]*\}/)?.[0] ?? "";
+const block = css.match(/\/\* Actor sheet floating page rail:[\s\S]*?\.nexus-floating-add:focus-visible\s*\{[^}]*\}/)?.[0] ?? "";
 
 assert.ok(block, "The floating page rail must have a deliberate visual contract.");
 assert.match(block, /box-shadow:\s*none\s*!important/);

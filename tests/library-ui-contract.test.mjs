@@ -154,7 +154,7 @@ assert.ok(actorListeners.includes("createSheetLibraryDragPayload") &&
   actorListeners.includes("saveSheetResource") &&
   libraryApplication.includes("NEXUS-SHEET-RESOURCE") &&
   libraryApplication.includes("saveSheetResourceToLibrary") &&
-  styles.includes("nexus-sheet-library-context-menu"),
+  styles.includes("nexus-universal-context-menu"),
   "Cards and groups must save through a context menu and destination picker, without a persistent bookmark button.");
 assert.ok(libraryPreferences.includes("hiddenResourceKeys") &&
   catalogExplorer.includes("hiddenResourceKeys") &&
@@ -534,7 +534,6 @@ assert.match(libraryApplication, /item\.addEventListener\("click", event => \{[\
   "The full Library tab surface must activate the tab while preserving the independent label and close buttons.");
 assert.match(designSystem, /\.nexus-design-surface :is\(button\.is-selected[\s\S]*?\[role="option"\]\[aria-selected="true"\]\)/,
   "Generic selected styling must be limited to interactive controls, not arbitrary active or selected containers.");
-assert.match(designSystem, /nexus-settings-rail button:focus-visible/, "The General settings rail must have a bounded focus treatment.");
 assert.match(floatingPanels, /nexus-inspector-tabs, \.nexus-data-mode/, "The Properties tabs must use the floating editor navigation layer.");
 assert.match(floatingPanels, /nexus-interaction-add-flow[\s\S]*?cursor: pointer/, "The behavior add-flow action must have a stable visual hit area in its owning layer.");
 

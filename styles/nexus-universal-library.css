@@ -237,7 +237,6 @@ html.nexus-design-system .nexus-library-resource-preview-facts dd {
   overflow-wrap: anywhere;
 }
 
-
 /* 1.0.0.121 — compact, layered Library toolbar and consistent resource cards. */
 html.nexus-design-system :is(.nexus-library-application, .nexus-panel-window:has(.nexus-library-panel)) .nexus-library-toolbar-unified {
   position: relative !important;
@@ -250,7 +249,6 @@ html.nexus-design-system :is(.nexus-library-application, .nexus-panel-window:has
   gap: 8px;
   min-width: 0;
 }
-
 
 html.nexus-design-system :is(.nexus-library-application, .nexus-panel-window:has(.nexus-library-panel)) .nexus-library-filter-wrap {
   position: absolute !important;
@@ -327,13 +325,11 @@ html.nexus-design-system .nexus-library-generic-theme-swatch {
   }
 }
 
-
 html.nexus-design-system .nexus-library-drop-target {
   outline: 2px dashed var(--nexus-accent-color, #78b7e8);
   outline-offset: -4px;
   background-image: radial-gradient(circle, color-mix(in srgb, var(--nexus-accent-color, #78b7e8) 18%, transparent) 1px, transparent 1px);
 }
-
 
 /* 1.0.0.123 — resource previews are square, unframed, and selection is border-only. */
 html.nexus-design-system :is(.nexus-library-application, .nexus-panel-window:has(.nexus-library-panel)) .nexus-library-generic-card {
@@ -803,9 +799,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-breadcrumbs {
   overflow-x: hidden;
 }
 
-
-
-
 html.nexus-design-system .nexus-library-application .nexus-library-commandbar {
   grid-column: 1 / -1;
   grid-row: 3;
@@ -1095,7 +1088,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-commandbar-st
   }
 }
 
-
 /* Native browser-like Library window: controls are chrome, not nested cards. */
 html.nexus-design-system .nexus-library-application.nexus-library-native-window {
   --nexus-library-navigation-width: 196px;
@@ -1261,11 +1253,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-breadcrumb {
 html.nexus-design-system .nexus-library-application .nexus-library-breadcrumb:hover:not(:disabled) {
   background: var(--nexus-panel-hover, #35485f);
 }
-
-
-
-
-
 
 html.nexus-design-system .nexus-library-application .nexus-library-commandbar {
   position: relative;
@@ -1718,7 +1705,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-generic-item 
   }
 }
 
-
 /* 1.0.0.128 — Explorer finish pass: flat controls, subtle focus highlights, true resize hit-areas. */
 html.nexus-design-system .nexus-library-application {
   --nexus-library-navigation-width: 210px;
@@ -2020,14 +2006,12 @@ html.nexus-design-system .nexus-library-application .nexus-library-generic-items
   }
 }
 
-
 /* Final touch: a single hit surface, no nested button/panel chrome. */
 html.nexus-design-system .nexus-library-application .nexus-library-breadcrumb, html.nexus-design-system .nexus-library-application .nexus-library-section-heading, html.nexus-design-system .nexus-library-application .nexus-library-list-header {
   border: 0 !important;
   background: transparent !important;
   box-shadow: none !important;
 }
-
 
 html.nexus-design-system .nexus-library-application .nexus-library-breadcrumb:hover {
   border-color: transparent !important;
@@ -2072,12 +2056,7 @@ html.nexus-design-system .nexus-library-application .nexus-library-generic-items
   font-weight: 500;
 }
 
-
 /* 1.0.0.129 — precise Explorer polish: single search surface, aligned rows and adjustable columns. */
-
-
-
-
 
 html.nexus-design-system .nexus-library-application .nexus-library-breadcrumbs {
   justify-content: flex-start !important;
@@ -2263,7 +2242,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-font-specimen
   font-size: 11px;
 }
 
-
 /* 1.0.0.130: folder navigation and high-occupancy visual previews. */
 html.nexus-design-system :is(.nexus-library-application, .nexus-panel-window:has(.nexus-library-panel)) .nexus-library-generic-items[data-view-mode="grid"] .nexus-library-font-sample {
   display: flex !important;
@@ -2391,7 +2369,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-generic-items
 html.nexus-design-system .nexus-library-application .nexus-library-folder-meta {
   display: none;
 }
-
 
 /* 1.0.0.131 — compact list filters and expressive, data-driven previews. */
 html.nexus-design-system .nexus-library-application .nexus-library-list-header {
@@ -2696,7 +2673,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-design-previe
   color: inherit;
 }
 
-
 /* 1.0.0.132 — compact Explorer table and consistent font/theme cards. */
 html.nexus-design-system .nexus-library-application .nexus-library-list-header [data-library-list-column] {
   display: flex;
@@ -2761,7 +2737,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-generic-items
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
 
 /* 1.0.0.134 — compact, content-sized Universal Library grid. */
 html.nexus-design-system .nexus-library-application .nexus-library-generic-items[data-view-mode="grid"] {
@@ -3020,7 +2995,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-folder-select
   margin: 0;
   color: var(--nexus-panel-muted, #a5b6c9);
 }
-
 
 /* 1.0.0.135 — native resource previews and usable full-cell list controls. */
 html.nexus-design-system .nexus-library-application .nexus-library-inspector-content {
@@ -3440,7 +3414,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-generic-resou
   text-align: center;
   overflow-wrap: anywhere;
 }
-
 
 /* 1.0.0.137 — final Library presentation layer.
    Keep this single authoritative block after historical compatibility rules. */
@@ -3939,7 +3912,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-font-preview 
 html.nexus-design-system .nexus-library-application .nexus-library-font-preview .nexus-library-font-specimen-alphabet { font-size: clamp(18px, 3vw, 28px); }
 html.nexus-design-system .nexus-library-application .nexus-library-font-preview .nexus-library-font-specimen-glyphs { font-size: clamp(14px, 2vw, 20px); }
 
-
 /* 1.0.0.152 — Adaptive Library previews: content-first typography and scalable artwork. */
 html.nexus-design-system .nexus-library-application .nexus-library-generic-items[data-view-mode="grid"] .nexus-library-generic-preview[data-preview-kind="font"] {
   display: grid !important;
@@ -4036,7 +4008,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-generic-items
   object-fit: contain;
 }
 
-
 /* 1.0.0.153 — authoritative compact-list preview sizing. */
 html.nexus-design-system .nexus-library-application .nexus-library-generic-items[data-view-mode="list"] .nexus-library-list-name-cell > .nexus-library-generic-preview {
   flex: 0 0 32px !important;
@@ -4108,7 +4079,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-generic-items
   font-size: 22px !important;
 }
 
-
 /* Folder identity is subtle by default; custom colors affect only the folder icon. */
 html.nexus-design-system .nexus-library-custom-folder > i,
 html.nexus-design-system .nexus-library-folder-preview > i {
@@ -4121,7 +4091,6 @@ html.nexus-design-system .nexus-library-custom-folder.active > i {
 html.nexus-design-system .nexus-library-folder-preview {
   color: var(--nexus-library-folder-color, var(--nexus-panel-muted, #a5b6c9));
 }
-
 
 html.nexus-design-system .nexus-library-folder-root-label {
   display: flex;
@@ -4152,7 +4121,6 @@ html.nexus-design-system .nexus-library-folder-tree-actions button:focus-visible
   background: var(--nexus-panel-hover, #ffffff12);
 }
 
-
 /* Compact Windows-style shortcut indicator; shortcuts remain ordinary catalog cards. */
 .nexus-library-generic-card.is-library-shortcut { position: relative; }
 .nexus-library-shortcut-badge {
@@ -4173,39 +4141,6 @@ html.nexus-design-system .nexus-library-folder-tree-actions button:focus-visible
   opacity: .9;
 }
 .nexus-library-shortcut-badge i { font-size: inherit; }
-
-
-/* Right-click save menu for reusable sheet cards and groups. */
-.nexus-sheet-library-context-menu {
-  display: grid;
-  gap: 2px;
-  min-width: 208px;
-  max-width: min(260px, calc(100vw - 16px));
-  padding: 5px;
-  border: 1px solid var(--nexus-panel-border, #40546b);
-  border-radius: 8px;
-  color: var(--nexus-panel-text, #e7edf5);
-  background: var(--nexus-panel-surface, #202d3d);
-  box-shadow: 0 12px 30px #0009;
-}
-.nexus-sheet-library-context-menu button {
-  display: block;
-  width: 100%;
-  min-height: 32px;
-  padding: 7px 9px;
-  border: 0;
-  border-radius: 5px;
-  color: inherit;
-  background: transparent;
-  text-align: left;
-  font: inherit;
-  font-size: 12px;
-}
-.nexus-sheet-library-context-menu button:hover,
-.nexus-sheet-library-context-menu button:focus-visible {
-  background: var(--nexus-panel-hover, #30445a);
-  outline: 2px solid transparent;
-}
 .nexus-library-foundry-drop-target {
   outline: 2px dashed var(--nexus-accent-color, currentColor);
   outline-offset: -4px;
@@ -4330,7 +4265,6 @@ html.nexus-design-system .nexus-library-operation footer button[data-op-confirm]
 html.nexus-design-system .nexus-library-operation-new-folder[hidden]{display:none!important}
 @media(max-width:760px){html.nexus-design-system .nexus-library-operation-browser{grid-template-columns:140px minmax(0,1fr)}html.nexus-design-system .nexus-library-operation-inspector{display:none}}
 
-
 /* 1.0.0.171 — Library Explorer polish and integrated operation footer. */
 html.nexus-design-system .nexus-library-application .nexus-library-section-panel {
   display: grid !important;
@@ -4376,7 +4310,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-tab.is-draggi
   html.nexus-design-system .nexus-library-application .nexus-library-operation-actions { justify-content: flex-start; }
 }
 
-
 /* Tab drop targets: edges reorder tabs; the center remains the grouping target. */
 html.nexus-design-system .nexus-library-application .nexus-library-tab {
   position: relative;
@@ -4398,7 +4331,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-tab.is-drop-t
   background: color-mix(in srgb, var(--nexus-panel-highlight, #78b7e8) 12%, transparent);
 }
 
-
 /* Explorer V2 tree semantics and keyboard focus. */
 html.nexus-design-system .nexus-library-application [data-library-app-folders][role="tree"] {
   outline: none;
@@ -4411,7 +4343,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-folder-row[ro
 html.nexus-design-system .nexus-library-application .nexus-library-folder-children[hidden] {
   display: none !important;
 }
-
 
 /* Explorer V2 tree: isolated from legacy folder-tree selectors. */
 html.nexus-design-system .nexus-library-application [data-library-app-folders][role="tree"] {
@@ -4512,7 +4443,6 @@ html.nexus-design-system .nexus-library-application .nexus-explorer-tree-row.is-
   outline-offset: -1px;
   background: color-mix(in srgb, var(--nexus-accent, #79b8d8) 12%, transparent);
 }
-
 
 /* 1.0.0.177 — Explorer V2 layout, tree hierarchy and window actions. */
 html.nexus-design-system .nexus-library-application .nexus-library-body {
@@ -4708,7 +4638,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-font-grid-spe
   }
 }
 
-
 /* Tab actions: explicit native Foundry Pop-Out, separate from drag-to-window. */
 html.nexus-design-system .nexus-library-application .nexus-library-tab-menu {
   display: grid;
@@ -4730,7 +4659,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-tab-close:foc
   outline: 2px solid var(--nexus-accent, #6aa6d8);
   outline-offset: 1px;
 }
-
 
 /* Library tabs: the tab surface is clickable; only the close control is separate. */
 html.nexus-design-system .nexus-library-application .nexus-library-tab {
@@ -4779,8 +4707,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-commandbar > 
     order: 20;
   }
 }
-
-
 
 /* NEXUS 1.0.0.256 — restored Explorer V2 composition.
    Rebuilt from the stable 1.0.0.176 layout history: toolbar rows belong to the
@@ -5014,7 +4940,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-actions-popov
     max-height: 340px !important;
   }
 }
-
 
 /* Legacy Explorer layout generation retained for compatibility comparison.
    The effective shell geometry is owned by nexus-library-final-overrides.css. */

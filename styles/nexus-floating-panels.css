@@ -129,8 +129,6 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(section, fiel
   box-shadow: none;
 }
 
-
-
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(input, select, textarea, button) {
   box-sizing: border-box;
   max-width: 100%;
@@ -149,8 +147,6 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(input:not([ty
   box-shadow: none;
   font-size: 12px;
 }
-
-
 
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel input[type="checkbox"],
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel input[type="radio"] {
@@ -277,8 +273,6 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-layer-sear
   margin: -5px 0 0;
   font-size: 11px;
 }
-
-
 
 html.nexus-design-system .nexus-panel-window .nexus-layer-empty[hidden],
 html.nexus-design-system .nexus-panel-window .nexus-layer-search-status[hidden] {
@@ -474,9 +468,6 @@ html.nexus-design-system .nexus-panel-window .application-content {
 html.nexus-design-system .nexus-panel-window .nexus-native-panel-content > * {
   min-width: 0;
   max-width: 100%;
-}
-
-@media (max-width: 420px) {
 }
 
 /* Standalone Library: preserved workspace structure, restored to the large 900 × 600 window. */
@@ -881,7 +872,6 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(button, input
   }
 }
 
-
 /* Editor settings: direct preference list, without a redundant category rail/drawer. */
 html.nexus-design-system .nexus-panel-window .nexus-settings-panel {
   display: flex;
@@ -949,7 +939,6 @@ html.nexus-design-system .nexus-panel-window .nexus-settings-section .nexus-sett
   min-height: 34px;
   font-variant-numeric: tabular-nums;
 }
-
 
 /* Data Structure editor: flat hierarchy, compact creation disclosure, explicit editing area. */
 html.nexus-design-system .nexus-panel-window .nexus-alias-manager {
@@ -1216,9 +1205,6 @@ html.nexus-design-system .nexus-panel-window .nexus-alias-manager :is(input, sel
 @media (max-width: 420px) {html.nexus-design-system .nexus-panel-window .nexus-alias-manager :is(.nexus-alias-create-grid, .nexus-alias-card-grid, .nexus-alias-field-grid)
 { grid-template-columns: minmax(0, 1fr); }
 }
-
-
-
 
 /* Behavior editor: single layout for the current interaction renderer. */
 html.nexus-design-system .nexus-panel-window:has(.nexus-behavior-editor) {
@@ -1840,9 +1826,6 @@ html.nexus-design-system .nexus-panel-window .nexus-interaction-search-status[hi
   }
 }
 
-
-
-
 /* Global appearance editor: one-column palette and typography form. */
 html.nexus-design-system .nexus-panel-window:has([data-tool-panel="style"]) {
   max-width: calc(100vw - 24px);
@@ -1982,8 +1965,7 @@ html.nexus-design-system .nexus-panel-window .nexus-tool-panel[data-tool-panel="
 
 /* Actor sheet floating page rail: keep navigation crisp without card-like shadows. */
 .nexus-floating-ui .nexus-floating-tabs .nexus-layout-tab,
-.nexus-floating-ui .nexus-floating-add,
-.nexus-floating-ui .nexus-floating-right .nexus-open-library {
+.nexus-floating-ui .nexus-floating-add{
   box-shadow: none !important;
   transition: color .14s ease, background-color .14s ease, border-color .14s ease !important;
 }
@@ -1991,12 +1973,10 @@ html.nexus-design-system .nexus-panel-window .nexus-tool-panel[data-tool-panel="
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nexus-highlight-color, #78b7e8) 58%, transparent) !important;
 }
 .nexus-floating-ui .nexus-floating-tabs .nexus-layout-tab:focus-visible,
-.nexus-floating-ui .nexus-floating-add:focus-visible,
-.nexus-floating-ui .nexus-floating-right .nexus-open-library:focus-visible {
+.nexus-floating-ui .nexus-floating-add:focus-visible{
   outline: 2px solid var(--nexus-highlight-color, #78b7e8) !important;
   outline-offset: 2px !important;
 }
-
 
 /* No-slop direction: editor windows are working tools, not stacks of cards.
    Keep one elevated window surface; let headings, spacing and separators carry
@@ -2045,7 +2025,6 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-inspector-
   line-height: 1.5;
 }
 
-
 /* Search feedback in the layer tree is status text, not a miniature callout. */
 html.nexus-design-system .nexus-panel-window .nexus-layer-empty {
   margin: 8px 0;
@@ -2058,7 +2037,6 @@ html.nexus-design-system .nexus-panel-window .nexus-layer-empty {
   line-height: 1.45;
   text-align: left;
 }
-
 
 /* Properties inspector: the floating panel owns its inner layout and hierarchy. */
 html.nexus-design-system .nexus-panel-window .nexus-component-editor {

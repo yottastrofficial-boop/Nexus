@@ -345,14 +345,6 @@ html.nexus-design-system .nexus-library-toolbar-main {
   min-width: 0;
 }
 
-
-
-
-
-
-
-
-
 html.nexus-design-system .nexus-library-toolbar-controls {
   display: flex;
   flex: 0 0 auto;
@@ -715,7 +707,6 @@ html.nexus-design-system .nexus-library-folder-row[draggable="true"]:active {
   cursor: grabbing;
 }
 
-
 /* Sheet theme bridge: the legacy sheet must consume the same live profile as NEXUS windows. */
 html.nexus-design-system .nexus-sheet {
   color: var(--nexus-text-primary, var(--nexus-panel-text, #e7edf5)) !important;
@@ -913,12 +904,6 @@ html.nexus-design-system .nexus-library-actions-popover > button:focus-visible {
   background: var(--nexus-ui-surface-hover) !important;
 }
 
-
-
-
-
-
-
 html.nexus-design-system:not([data-nexus-theme="foundry"]) #navigation {
   box-sizing: border-box;
   max-inline-size: calc(100vw - 12px);
@@ -975,7 +960,6 @@ html.nexus-design-system:not([data-nexus-theme="foundry"]) #navigation .scene:fo
     animation-duration: 0ms !important;
   }
 }
-
 
 /* Global Foundry presentation: shared theme tokens, native behavior preserved. */
 html.nexus-design-system:not([data-nexus-theme="foundry"]) body,
@@ -1077,19 +1061,6 @@ html.nexus-design-system .nexus-design-sample-scroll span {
   padding: 5px 7px; border-radius: 4px; background: var(--nexus-ui-surface-raised); font-size: 10px;
 }
 
-
-/* Persistent entry point for the shared Universal Library. */
-html.nexus-design-system .nexus-open-library {
-  display: flex; align-items: center; justify-content: center;
-  width: 34px; min-width: 34px; min-height: 34px; margin: 0 auto 8px; padding: 0;
-  border: 1px solid var(--nexus-ui-border); border-radius: var(--nexus-ui-radius);
-  color: var(--nexus-ui-text); background: var(--nexus-ui-surface); font: inherit;
-}
-html.nexus-design-system .nexus-open-library:hover {
-  border-color: var(--nexus-ui-accent); background: var(--nexus-ui-surface-hover);
-}
-
-
 /* The Design Studio uses in-app section switching, never hash navigation. */
 html.nexus-design-system .nexus-design-studio-nav [data-design-section] {
   display: block; width: 100%; padding: 9px; border: 1px solid transparent;
@@ -1170,7 +1141,6 @@ html.nexus-design-system .nexus-design-sample-type textarea { resize: none; }
 /* Foundry owns icon font selection and glyph rendering. The profile font rule above
    explicitly excludes icon elements/classes, so do not override Font Awesome here. */
 
-
 /* Native icon glyphs remain owned by Foundry/Font Awesome; normalize only their layout box. */
 html.nexus-design-system:not([data-nexus-theme="foundry"]) :is(i[class*="fa-"],span[class*="fa-"],[class^="fa-"],[class*=" fa-"]),
 html.nexus-design-system .nexus-design-surface :is(i[class*="fa-"],span[class*="fa-"],[class^="fa-"],[class*=" fa-"]) {
@@ -1235,7 +1205,6 @@ html.nexus-design-system .nexus-design-surface :is(input:not([type="checkbox"]):
   border-width:var(--nexus-component-fields-border-width,1px);
   border-radius:var(--nexus-component-fields-radius,var(--nexus-ui-radius));
 }
-
 
 /* Foundry V14 owns the native sidebar layout, vertical orientation and tab controller.
    NEXUS does not resize, reorder or replace native navigation or content hosts. */
@@ -1372,7 +1341,6 @@ html.nexus-design-system .nexus-design-css-error { margin:0; padding:0 12px 10px
 html.nexus-design-system .nexus-design-css-error.is-error { color:var(--nexus-state-danger); }
 html.nexus-design-system .nexus-design-css-example { min-height:0; margin-top:12px; overflow:auto; }
 
-
 /* NEXUS 1.0.0.119 — preserve native V14 sidebar structure.
    Foundry's tab controls are nested under NAV#sidebar-tabs > MENU > LI >
    BUTTON[role=tab]. Do not style the content pane as a tab button and do not
@@ -1426,7 +1394,6 @@ html.nexus-design-system:not([data-nexus-theme="foundry"]) .nexus-themed-configu
 html.nexus-design-system:not([data-nexus-theme="foundry"]) .nexus-themed-configuration :is(.window-header,.window-content,.application-content) { color:var(--nexus-ui-text); }
 html.nexus-design-system:not([data-nexus-theme="foundry"]) .nexus-themed-configuration :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea) { color:var(--nexus-ui-text); background:var(--nexus-ui-field); border-color:var(--nexus-ui-border); }
 html.nexus-design-system:not([data-nexus-theme="foundry"]) .nexus-themed-configuration :is(button,.button) { color:var(--nexus-ui-text); background:var(--nexus-ui-surface); border-color:var(--nexus-ui-border); }
-
 
 /* Consolidated NEXUS Library UI contract (1.0.0.138). */
 /* NEXUS Library UI contract — one reusable search, preview and Inspector standard. */
@@ -1807,8 +1774,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-font-preview 
   font-family:var(--nexus-library-preview-font,system-ui,sans-serif)!important;
 }
 
-
-
 /* NEXUS theme families — restrained stylistic signatures layered over shared structure. */
 html.nexus-design-system[data-nexus-theme="style-medieval"] .nexus-design-surface :is(.nexus-panel-window,.nexus-tool-panel,.nexus-library-card,.nexus-design-studio-section) {
   border-color: color-mix(in srgb, var(--nexus-panel-accent) 62%, var(--nexus-panel-border));
@@ -1846,7 +1811,6 @@ html.nexus-design-system .nexus-sheet .nexus-canvas-scroll{display:flex!importan
 html.nexus-design-system .nexus-sheet .nexus-canvas{flex:0 0 800px!important;width:800px!important;min-width:800px!important;max-width:800px!important;height:800px!important;min-height:800px!important;max-height:800px!important;margin:auto!important;transform:none!important}
 html.nexus-design-system .application.nexus.sheet.actor,html.nexus-design-system .window-app.nexus.sheet.actor{width:816px!important;height:874px!important;min-width:816px!important;min-height:874px!important;max-width:816px!important;max-height:874px!important}
 
-
 /* 1.0.0.171 — Canvas dimensions refer to the actual drawable area. */
 html.nexus-design-system .nexus-sheet .nexus-canvas-scroll {
   padding: 0 !important;
@@ -1871,7 +1835,6 @@ html.nexus-design-system .nexus-design-studio .nexus-design-preferences-note {
   font-size: 11px;
   line-height: 1.5;
 }
-
 
 /* 1.0.0.171 — Search has one border-owning wrapper and a transparent native input. */
 html.nexus-design-system .nexus-library-application .nexus-library-commandbar .nexus-library-search-wrap {
@@ -1899,7 +1862,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-commandbar .n
 html.nexus-design-system .nexus-library-application .nexus-library-commandbar .nexus-library-search-wrap > input.nexus-library-search::-webkit-search-cancel-button {
   display: none;
 }
-
 
 /* 1.0.0.171 — Keep Library navigation rows at their natural height.
    The sidebar is the scroll viewport; its entries must never flex-shrink to fit. */
@@ -1934,7 +1896,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-folder-toggle
   flex-shrink: 0 !important;
 }
 
-
 /* NEXUS 1.0.0.175 — readable, card-shaped Custom Card previews in the Library. */
 html.nexus-design-system .nexus-library-custom-card-preview-value {
   display:grid; place-items:center; width:100%; min-height:42px; padding:8px;
@@ -1946,7 +1907,6 @@ html.nexus-design-system .nexus-library-custom-card-preview-value {
 html.nexus-design-system .nexus-library-custom-card-preview-value.is-placeholder {
   border-style:dashed; color:var(--nexus-ui-muted); font-style:italic;
 }
-
 
 /* Portaled windows own the surface; their editor contents stay transparent. */
 html.nexus-design-system .nexus-panel-window {
@@ -1978,7 +1938,6 @@ html.nexus-design-system :is(.nexus-panel-window) .nexus-settings-section :is(in
   background: var(--nexus-panel-input, #111b27);
   border-color: var(--nexus-panel-border, #40546b);
 }
-
 
 /* Component selection changes only the existing border color. */
 html.nexus-design-system .nexus-sheet .nexus-canvas .nexus-component.is-selected,
@@ -2043,31 +2002,6 @@ html.nexus-design-system .nexus-panel-window .nexus-settings-panel {
   grid-template-columns:42px minmax(0,1fr); min-width:0; min-height:0;
   background:var(--nexus-window-content,var(--nexus-panel-bg,#182330));
 }
-html.nexus-design-system .nexus-panel-window .nexus-settings-rail {
-  align-items:center; gap:6px; padding:10px 5px;
-  border-right:1px solid var(--nexus-panel-border,#40546b); background:var(--nexus-panel-bg,#182330);
-}
-html.nexus-design-system .nexus-panel-window .nexus-settings-rail button {
-  display:grid; place-items:center; flex:0 0 30px; width:30px; min-width:30px; height:30px;
-  min-height:30px; padding:0; border:1px solid transparent; border-radius:7px;
-  color:var(--nexus-panel-muted,#a5b6c9); background:transparent; box-shadow:none; font-size:15px; cursor:pointer;
-}
-html.nexus-design-system .nexus-panel-window .nexus-settings-rail button:hover {
-  color:var(--nexus-panel-text,#edf0f6); border-color:var(--nexus-panel-border,#40546b);
-  background:var(--nexus-panel-hover,#2b3b4e); filter:none;
-}
-html.nexus-design-system .nexus-panel-window .nexus-settings-rail button.active {
-  color:var(--nexus-panel-text,#edf0f6);
-  border-color:color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 35%,transparent);
-  background:color-mix(in srgb,var(--nexus-highlight-color,#78b7e8) 13%,var(--nexus-panel-surface,#202e3e));
-  box-shadow:inset 2px 0 var(--nexus-highlight-color,#78b7e8);
-}
-html.nexus-design-system .nexus-panel-window .nexus-settings-rail button:focus-visible {
-  outline:2px solid var(--nexus-focus-ring,var(--nexus-highlight-color,#78b7e8)); outline-offset:-2px;
-}
-html.nexus-design-system .nexus-panel-window .nexus-settings-drawer {
-  min-width:0; min-height:0; padding:14px 16px; background:transparent;
-}
 html.nexus-design-system .nexus-panel-window .nexus-settings-section {
   gap:12px; padding:2px 0 10px; color:var(--nexus-panel-text,#edf0f6); background:transparent;
 }
@@ -2091,7 +2025,6 @@ html.nexus-design-system .nexus-panel-window .nexus-settings-section select {
 /* Properties Inspector: consistent sections and restrained segmented tabs. */
 /* Inspector-specific presentation stays with its dedicated editor layer. */
 
-
 /* Standalone cards use the same single-pixel highlight edge as grouped members. */
 html.nexus-design-system .nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-component.is-selected:not(.is-group-member) {
   outline: none !important;
@@ -2100,8 +2033,6 @@ html.nexus-design-system .nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-com
   box-shadow: none !important;
 }
 /* In edit mode the group surface owns its shared frame; member borders stay suppressed. */
-
-
 
 /* Group members inherit their configured edge until selected. */
 html.nexus-design-system .nexus-sheet:is([data-mode="play"],[data-mode="edit"]) .nexus-canvas .nexus-component.is-group-member {
@@ -2113,7 +2044,6 @@ html.nexus-design-system .nexus-sheet[data-mode="edit"] .nexus-canvas .nexus-com
   border-color: var(--nexus-highlight-color,#78b7e8) !important;
   box-shadow: none !important;
 }
-
 
 /* Connected-corner geometry must outrank the theme radius and remain independent
    from whether a component has an explicit border color. */
@@ -2137,7 +2067,6 @@ html.nexus-design-system .nexus-design-surface .nexus-sheet .nexus-canvas .nexus
 html.nexus-design-system .nexus-design-surface .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-corner-square-tr { border-top-right-radius: 0 !important; }
 html.nexus-design-system .nexus-design-surface .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-corner-square-br { border-bottom-right-radius: 0 !important; }
 html.nexus-design-system .nexus-design-surface .nexus-sheet .nexus-canvas .nexus-group-surface.nexus-group-corner-square-bl { border-bottom-left-radius: 0 !important; }
-
 
 /* ==========================================================================
    NEXUS Shared Menu UI — common visual language for every editor surface.
@@ -2318,7 +2247,6 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
 html.nexus-design-system :is(.nexus-panel-window,.nexus-library-application,.nexus-design-studio) [hidden] {
   display: none !important;
 }
-
 
 /* Keyboard navigation: fields need the same unmistakable focus language as buttons. */
 html.nexus-design-system :is(
