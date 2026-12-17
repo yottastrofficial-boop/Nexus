@@ -26,6 +26,14 @@
             <label>Tema base<select data-layout-setting="theme">{{#each nexus.themeChoices}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
             <h4>Cores da ficha</h4>
             <div class="nexus-global-color-grid" role="group" aria-label="Cores da ficha">
+              <label>Fundo da ficha<nexus-color-picker value="{{nexus.layout.canvasColor}}" data-layout-setting="canvasColor"></nexus-color-picker></label>
+              <label>Cartões<nexus-color-picker value="{{nexus.layout.cardColor}}" data-layout-setting="cardColor"></nexus-color-picker></label>
+              <label>Bordas<nexus-color-picker value="{{nexus.layout.accentColor}}" data-layout-setting="accentColor"></nexus-color-picker></label>
+              <label>Destaque<nexus-color-picker value="{{nexus.layout.highlightColor}}" data-layout-setting="highlightColor"></nexus-color-picker></label>
+              <label>Botões<nexus-color-picker value="{{nexus.layout.buttonColor}}" data-layout-setting="buttonColor"></nexus-color-picker></label>
+            </div>
+            <h4>Áreas da interface</h4>
+            <div class="nexus-global-color-grid" role="group" aria-label="Cores da interface do editor">
               <label>Área de rolagem<nexus-color-picker value="{{nexus.layout.scrollColor}}" data-layout-setting="scrollColor"></nexus-color-picker></label>
               <label>Cabeçalho das janelas<nexus-color-picker value="{{nexus.layout.windowHeaderColor}}" data-layout-setting="windowHeaderColor"></nexus-color-picker></label>
               <label>Conteúdo das janelas<nexus-color-picker value="{{nexus.layout.windowContentColor}}" data-layout-setting="windowContentColor"></nexus-color-picker></label>
