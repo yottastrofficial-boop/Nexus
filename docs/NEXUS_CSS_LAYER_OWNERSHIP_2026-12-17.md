@@ -25,6 +25,7 @@ Atualizado em 17/12/2026. Este documento define a responsabilidade de cada folha
 
 - O botão de adicionar comportamento passou a ser estilizado em `nexus-floating-panels.css`, junto aos demais controles do editor de comportamento.
 - Regras redundantes de fluxo e do botão de adicionar comportamento foram retiradas de `nexus-design-system.css`; o Design System mantém apenas os tokens e controles compartilhados.
+- Navegação, seções, campos e estados vazios do Inspector foram retirados da folha global e concentrados na camada dos painéis flutuantes.
 - O seletor genérico de superfície não inclui mais o editor de comportamento. A janela flutuante é responsável por sua própria estrutura.
 - A busca de aliases recebeu fallback básico na folha-base, preservando sua legibilidade quando o Design System opcional não está ativo.
 - Os contratos de teste foram alinhados aos proprietários reais, sem exigir que a camada da Biblioteca seja a última folha do manifesto.
