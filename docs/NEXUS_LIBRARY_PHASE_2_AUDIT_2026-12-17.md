@@ -239,3 +239,15 @@ Correção aplicada:
 - Um contrato automatizado impede que o papel de toolbar seja reintroduzido sem que o comportamento de teclado correspondente seja implementado.
 
 A alteração corrige a semântica para corresponder ao comportamento real; não altera aparência, comandos, estado, persistência ou atalhos. A validação CI do novo HEAD ainda está em andamento.
+
+## 14. Remoção do filtro de etiqueta órfão
+
+A auditoria cruzada do template, do estado da aplicação e do Explorer encontrou uma inconsistência: a interface não oferece filtro dedicado de etiqueta (contrato já estabelecido: etiquetas são pesquisadas pela busca global), mas a aplicação ainda carregava `tag` de sessões antigas e o enviava aos providers como filtro separado. Isso podia manter uma restrição invisível e sem controle para removê-la.
+
+Correção aplicada:
+- Removido o campo legado `tag` da normalização e do estado inicial da visualização.
+- Removidos o lookup, a sincronização e o handler de um controle `data-library-tag` que não existe no template.
+- Removido o estado `currentTag`, os argumentos `tags` derivados dele nas consultas ao registry e a tentativa de preencher um datalist inexistente.
+- Mantida a busca por etiquetas pela sintaxe avançada da busca global; a ordenação por etiqueta também permanece disponível.
+
+Os contratos agora protegem a ausência de estado de filtro invisível e impedem a reintrodução do segundo caminho de filtragem. Não houve alteração nas preferências de recursos, metadados de etiquetas ou ordenação.
