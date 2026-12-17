@@ -537,3 +537,6 @@ assert.match(designSystem, /\.nexus-design-surface :is\(button\.is-selected[\s\S
 assert.match(designSystem, /nexus-settings-rail button:focus-visible/, "The General settings rail must have a bounded focus treatment.");
 assert.match(floatingPanels, /nexus-inspector-tabs, \.nexus-data-mode/, "The Properties tabs must use the floating editor navigation layer.");
 assert.match(floatingPanels, /nexus-interaction-add-flow[\s\S]*?cursor: pointer/, "The behavior add-flow action must have a stable visual hit area in its owning layer.");
+
+assert.match(libraryApplication, /const catalogOwnsSelection = target instanceof Element &&\\s*Boolean\\(target\\.closest\\("\\[data-library-generic-items\\]"\\)\\);[\\s\\S]*?if \\(!catalogOwnsSelection\\) this\\._explorer\\?\\.selectAllVisible\\?\\.\\(\\);[\\s\\S]*?updateCommandbar\\(\\);/,
+  "Ctrl+A in the catalog must be handled by the Explorer once; the application listener only synchronizes command state.");
