@@ -523,4 +523,4 @@ assert.match(designSystem, /\.nexus-design-surface :is\(button\.is-selected[\s\S
   "Generic selected styling must be limited to interactive controls, not arbitrary active or selected containers.");
 assert.match(designSystem, /nexus-settings-rail button:focus-visible/, "The General settings rail must have a bounded focus treatment.");
 assert.match(designSystem, /nexus-inspector-tabs button.active/, "The Properties tabs must use the shared segmented-control state.");
-assert.match(designSystem, /nexus-interaction-add-flow/, "The behavior add-flow action must have a stable visual hit area.");
+assert.match(floatingPanels, /nexus-interaction-add-flow[\s\S]*?cursor: pointer/, "The behavior add-flow action must have a stable visual hit area in its owning layer.");
