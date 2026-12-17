@@ -7,8 +7,10 @@ assert.ok(manifest.styles.indexOf("styles/nexus-design-system.css") < manifest.s
   "The Design System tokens must load before the specialized floating-window styles.");
 assert.ok(manifest.styles.indexOf("styles/nexus-design-system.css") < manifest.styles.indexOf("styles/nexus-floating-panels.css"),
   "The floating-window layer must load after the Design System.");
-assert.equal(manifest.styles.at(-1), "styles/nexus-library-final-overrides.css",
-  "The Library cascade must load last without changing Foundry sidebar ownership.");
+assert.ok(manifest.styles.indexOf("styles/nexus-library-final-overrides.css") >= 0 &&
+  manifest.styles.indexOf("styles/nexus-actor-sheet-quality.css") === manifest.styles.length - 1 &&
+  manifest.styles.indexOf("styles/nexus-library-final-overrides.css") < manifest.styles.indexOf("styles/nexus-actor-sheet-quality.css"),
+  "The Library cascade must follow shared/floating styles while actor-sheet quality remains the final scoped layer.");
 assert.ok(designCss.includes("Foundry V14 owns the native sidebar layout, vertical orientation and tab controller"));
 assert.ok(designCss.includes('#sidebar-tabs menu > li > button[role="tab"]'),
   "V14 native tab buttons must be targeted through menu/li/button.");
