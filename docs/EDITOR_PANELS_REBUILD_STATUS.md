@@ -12,7 +12,7 @@ Para cada painel: (1) mapear as camadas de CSS que o definem; (2) consolidar num
 | Configurações | 41 regras, 25 `!important` | **Reconstruído (aguarda validação visual)** | Navegação lateral e drawer removidos; lista direta de preferências. CSS legado específico removido; contrato dedicado adicionado. |
 | Estrutura de Dados | 74 regras, 99 `!important` | **Reconstruído (aguarda validação)** | Criação recolhível; modos próprios/nativos preservados; edição, fórmulas, aliases e operações mantidos. Contrato: `tests/editor-data-panel-contract.test.mjs` |
 | Propriedades | 170 regras, 263 `!important` | **Reconstruído (aguarda validação)** | Seções planas com separadores; removidas as camadas antigas que voltavam a transformar cada seção em cartão. Contrato: `tests/editor-properties-panel-contract.test.mjs` |
-| Comportamento | 591 regras, 1124 `!important` | Pendente | Maior risco de corte com fontes ≥11px |
+| Comportamento | 570 regras relacionadas, 1137 `!important` | **Reconstruído (aguarda validação)** | Renderizador atual preservado; camadas CSS antigas removidas e substituídas por uma fundação única. Contrato: `tests/editor-behavior-panel-contract.test.mjs` |
 | Aparência Global | muitas (herda `html.nexus-design-system`) | Pendente | |
 | Biblioteca | camada final de overrides (1.0.0.259) | Não alterada | Avaliar com capturas; não remover a camada sem alternativa demonstrada |
 
@@ -40,3 +40,11 @@ Foram preservados os hooks usados pelos listeners: criação, busca, seleção, 
 As seções do inspetor voltaram a usar a estrutura plana definida pela fundação do painel: espaçamento vertical, divisórias discretas e fundo transparente. Removi o agrupamento genérico que as repintava como cartões e retirei 18 regras antigas do CSS principal que repetiam/contradiziam a apresentação das seções (33 declarações `!important`). As abas Dados, Aparência e Avançado, os campos dinâmicos, o editor de apresentação, os controles de grupo e os hooks de interação foram preservados. O contrato verifica a estrutura e impede o retorno das superfícies aninhadas.
 
 **Validação pendente:** execução do runner automatizado e inspeção visual no Foundry VTT 14.360.
+
+
+## Comportamento — reconstrução
+O painel foi refeito visualmente em torno do renderizador atual de interações: barra de ferramentas, busca, cartões recolhíveis por comportamento, gatilhos, condições, sequência ordenada de ações e opções de execução. Os grupos são apresentados em fluxo plano; cada ação mantém um cartão próprio para separar seus parâmetros. Foram removidas as gerações antigas de CSS que estilavam estruturas anteriores (abas de fluxo, painéis guiados e ações em formatos incompatíveis) e consolidadas as regras correspondentes em `nexus-floating-panels.css`. O CSS compartilhado de prévia de mídia e o editor de apresentação de propriedades foram preservados.
+
+Foram preservados os hooks de dados e listeners, incluindo `data-interaction-editor`, `data-interaction-field`, `data-interaction-action`, `data-interaction-scope`, captura de atalhos, campos de fórmula e prévias de mídia. Nenhuma alteração foi feita na lógica do motor, no modelo persistido ou na execução das ações.
+
+**Validação pendente:** execução do contrato automatizado e inspeção visual no Foundry VTT 14.360. A consolidação foi feita por inspeção estática; não equivale a teste funcional ou visual.
