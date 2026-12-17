@@ -341,9 +341,16 @@ html.nexus-design-system .nexus-library-application .nexus-library-generic-resou
   font-size: 11px !important;
   line-height: 1.4 !important;
 }
+html.nexus-design-system .nexus-library-application .nexus-library-section-heading strong {
+  color: var(--nexus-panel-text, #edf2f8) !important;
+  font-size: 13px !important;
+  font-weight: 650 !important;
+  line-height: 1.35 !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-section-heading span,
 html.nexus-design-system .nexus-library-application .nexus-library-list-header {
   font-size: 11px !important;
-  line-height: 1.35 !important;
+  line-height: 1.4 !important;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-commandbar .nexus-library-sort-control select {
   font-size: 11px !important;
@@ -429,11 +436,25 @@ html.nexus-design-system .nexus-library-application .nexus-library-operation-new
     flex: 0 0 auto !important;
     margin: 0 3px !important;
   }
-  html.nexus-design-system .nexus-library-application .nexus-library-custom-folders,
+  html.nexus-design-system .nexus-library-application .nexus-library-custom-folders {
+    display: block !important;
+    flex: 0 0 190px !important;
+    width: min(190px, 48vw) !important;
+    max-height: 64px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+  }
   html.nexus-design-system .nexus-library-application .nexus-library-collections-section {
     display: flex !important;
     flex: 0 0 auto !important;
+    flex-direction: row !important;
     align-items: center !important;
+    gap: 5px !important;
+  }
+  html.nexus-design-system .nexus-library-application [data-library-app-collections] {
+    display: flex !important;
+    flex: 0 0 auto !important;
+    flex-direction: row !important;
     gap: 5px !important;
   }
   html.nexus-design-system .nexus-library-application .nexus-library-sidebar-resizer {
