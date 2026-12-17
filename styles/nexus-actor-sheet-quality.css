@@ -149,3 +149,39 @@
   letter-spacing: 0;
   text-transform: none;
 }
+
+/* Indicadores de recurso: contraste e valores numéricos seguem o tema e a configuração do recurso. */
+.nexus-sheet-resource {
+  min-width: 0;
+  color: var(--nexus-panel-text, #e7edf5);
+}
+.nexus-sheet-resource-label {
+  color: var(--nexus-panel-text, #e7edf5);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+.nexus-sheet-resource-icon {
+  color: var(--nexus-resource-color, var(--nexus-highlight-color, #78b7e8));
+}
+.nexus-sheet-resource-track {
+  min-width: 18px;
+  border-color: color-mix(in srgb, var(--nexus-resource-color, var(--nexus-highlight-color, #78b7e8)) 42%, var(--nexus-panel-border, #52647b));
+  background: var(--nexus-resource-track-color, var(--nexus-panel-input, #111b27));
+}
+.nexus-sheet-resource-track > i {
+  background: var(--nexus-resource-color, var(--nexus-highlight-color, #78b7e8));
+}
+.nexus-sheet-resource-values {
+  color: var(--nexus-panel-text, #e7edf5);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+.nexus-sheet-resource-values b {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.nexus-sheet-resource-values span {
+  color: var(--nexus-panel-muted, #9aadc2);
+}
