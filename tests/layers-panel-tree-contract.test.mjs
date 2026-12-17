@@ -27,7 +27,7 @@ assert.match(v1, /button\.active:not\(\.nexus-layer-row\)/);
 const floating = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
 assert.ok(floating.includes(":not(.nexus-layer-search input)"),
   "A pesquisa da árvore deve preservar o input embutido no próprio contêiner.");
-assert.equal((floating.match(/:not\\(\\.nexus-layer-row\\):not\\(\\.nexus-layer-state\\)/g) || []).length, 3,
+assert.equal((floating.match(/:not\(\.nexus-layer-row\):not\(\.nexus-layer-state\)/g) || []).length, 3,
   "Regras genéricas de botão base, hover e disabled devem excluir os controles da árvore.");
 
 // Contrato com template e JS: classes/atributos consumidos pelos listeners continuam presentes.
