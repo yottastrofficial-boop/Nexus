@@ -2596,3 +2596,17 @@ html.nexus-design-system .nexus-behavior-editor .nexus-interaction-empty-state p
   html.nexus-design-system .nexus-behavior-editor .nexus-interaction-action-config { grid-template-columns: minmax(0,1fr); }
   html.nexus-design-system .nexus-behavior-editor .nexus-interaction-flow-heading { grid-template-columns: minmax(0,1fr) auto; }
 }
+
+/* Keyboard navigation: fields need the same unmistakable focus language as buttons. */
+html.nexus-design-system :is(
+  .application.nexus-themed-application,
+  .window-app.nexus-themed-application,
+  .nexus-sheet,
+  .nexus-panel-window,
+  .nexus-library-application,
+  .nexus-design-surface
+) :is(input, select, textarea):focus-visible {
+  outline: 2px solid var(--nexus-focus-ring, var(--nexus-ui-accent));
+  outline-offset: 2px;
+  border-color: var(--nexus-focus-ring, var(--nexus-ui-accent));
+}
