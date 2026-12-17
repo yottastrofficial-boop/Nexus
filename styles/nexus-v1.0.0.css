@@ -8443,3 +8443,32 @@ html.nexus-design-system .nexus-sheet .nexus-canvas :is(.nexus-component,.nexus-
 }
 @media (max-width: 480px) {
 }
+
+
+/* Fallback for alias search controls when the optional NEXUS Design System is disabled. */
+.nexus-alias-search {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin: 0;
+  color: var(--nexus-panel-muted, #a5b6c9);
+  font-size: 11px;
+  font-weight: 600;
+}
+.nexus-alias-search input {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 34px;
+  padding: 7px 9px;
+  border: 1px solid var(--nexus-panel-border, #40546b);
+  border-radius: var(--nexus-radius-control, 6px);
+  color: var(--nexus-panel-text, #edf2f8);
+  background: var(--nexus-panel-input-bg, #101b27);
+}
+.nexus-alias-search-status {
+  margin: -4px 0 0;
+  color: var(--nexus-panel-muted, #a5b6c9);
+  font-size: 11px;
+}
+.nexus-alias-search-status[hidden] { display: none; }
