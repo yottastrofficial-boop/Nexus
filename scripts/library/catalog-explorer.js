@@ -496,7 +496,7 @@ const normalizePreviewRange = (currentValue, maxValue) => {
   const rawMax = Number(maxValue);
   const max = Number.isFinite(rawMax) && rawMax > 0 ? rawMax : 40;
   const rawCurrent = Number(currentValue);
-  const current = Number.isFinite(rawCurrent) ? rawCurrent : max * 0.6;
+  const current = Number.isFinite(rawCurrent) ? rawCurrent : max * 0.8;
   return Object.freeze({
     current, max,
     percent: Math.max(0, Math.min(100, current / max * 100)),
@@ -679,9 +679,17 @@ export function getLibraryResourcePreviewModel(resource = {}, resolved = {}) {
       ? getLibraryResourcePreviewModel({ kind: "media", reference: { collection: "media" } }, { path: source })
       : null;
     const previewLabel = String(
-      (type === "custom-card" ? settings.customLabel ?? data.customLabel : undefined) ??
-      settings.label ?? settings.title ?? data.label ?? resource.name ?? type
+      type === "sheet-resource" ? settings.sheetContent1 ?? data.sheetContent1 ?? "PV"
+        : type.replace(/[^a-z0-9]/gi, "").toLowerCase() === "resourcemeter"
+          ? settings.customLabel ?? settings.resourceLabel ?? data.resourceLabel ?? settings.label ?? resource.name ?? "Medidor"
+          : settings.customLabel ?? data.customLabel ?? settings.label ?? settings.title ?? data.label ?? resource.name ?? type
     ).slice(0, 80);
+    const safePreviewColor = value => typeof value === "string" && /^#[0-9a-f]{3,8}$/i.test(value) ? value : "";
+    const sheetResource = type === "sheet-resource";
+    const sheetResourceIcon = sheetResource ? String(settings.sheetContent2 ?? data.sheetContent2 ?? "❤️").slice(0, 32) : "";
+    const resourceColor = sheetResource ? safePreviewColor(settings.sheetColor ?? data.sheetColor) : "";
+    const resourceTrackColor = sheetResource ? safePreviewColor(settings.sheetTrackColor ?? data.sheetTrackColor) : "";
+    const resourceOrientation = sheetResource && settings.sheetOrientation === "vertical" ? "vertical" : "horizontal";
     const previewValue = String(
       settings.previewValue ?? settings.value ?? settings.text ?? data.previewValue ?? data.text ?? ""
     ).slice(0, 80);
@@ -697,7 +705,13 @@ export function getLibraryResourcePreviewModel(resource = {}, resolved = {}) {
       max: range.max,
       percent: range.percent,
       hasConfiguredRange: range.configured,
-      source: sourcePreview?.mediaType === "image" ? sourcePreview.source : ""
+      source: sourcePreview?.mediaType === "image" ? sourcePreview.source : "",
+      sheetResource,
+      sheetResourceIcon,
+      resourceColor,
+      resourceTrackColor,
+      resourceOrientation,
+      labelPosition: ["top-left", "top-center", "side-left"].includes(settings.labelPosition) ? settings.labelPosition : "top-left"
     };
     return {
       kind: "component",
@@ -1047,7 +1061,17 @@ function renderLibraryResourcePreview(resource, resolved) {
     } else if (LIBRARY_RESOURCE_PREVIEW_TYPES.has(type.replace(/[^a-z0-9]/g, ""))) {
       const heading = makeElement("div", "nexus-library-component-preview-heading");
       const rangeLabel = preview.hasConfiguredRange ? String(preview.current) + " / " + String(preview.max) : "Prévia";
-      heading.append(makeElement("strong", "", preview.label), makeElement("small", "", rangeLabel));
+      if (preview.sheetResource) {
+        const identity = makeElement("span", "nexus-library-component-preview-resource-identity");
+        identity.append(makeElement("span", "nexus-library-component-preview-resource-icon", preview.sheetResourceIcon),
+          makeElement("strong", "", preview.label));
+        heading.append(identity, makeElement("small", "", rangeLabel));
+        if (preview.resourceColor) surface.style.setProperty("--nexus-resource-color", preview.resourceColor);
+        if (preview.resourceTrackColor) surface.style.setProperty("--nexus-resource-track-color", preview.resourceTrackColor);
+        surface.dataset.orientation = preview.resourceOrientation;
+      } else {
+        heading.append(makeElement("strong", "", preview.label), makeElement("small", "", rangeLabel));
+      }
       const normalizedType = type.replace(/[^a-z0-9]/g, "");
       if (["pvring", "pmring", "pering"].includes(normalizedType)) {
         const ring = makeElement("span", "nexus-library-component-preview-ring");
@@ -1056,9 +1080,13 @@ function renderLibraryResourcePreview(resource, resolved) {
         ring.setAttribute("aria-label", "Prévia de preenchimento: " + Math.round(preview.percent) + "%");
         surface.append(heading, ring);
       } else {
-        const track = makeElement("span", "nexus-library-component-preview-track");
+        const vertical = preview.sheetResource && preview.resourceOrientation === "vertical";
+        const track = makeElement("span", "nexus-library-component-preview-track" + (vertical ? " is-vertical" : ""));
         const fill = makeElement("i", "");
-        fill.style.width = preview.percent + "%";
+        if (vertical) {
+          fill.style.height = preview.percent + "%";
+          fill.style.width = "100%";
+        } else fill.style.width = preview.percent + "%";
         track.append(fill);
         surface.append(heading, track);
       }
