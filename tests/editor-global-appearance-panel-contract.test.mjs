@@ -34,7 +34,10 @@ assert.match(floating, /\.nexus-menu-panel:not\(\.nexus-settings-panel\):not\(\.
   "O gap padrão não deve ser aplicado à Aparência Global.");
 assert.match(floating, /\.nexus-menu-panel:not\(\.nexus-behavior-editor\):not\(\[data-tool-panel="style"\]\)[\s\S]*?padding: 12px 14px 16px !important;/,
   "O padding padrão não deve ser aplicado à Aparência Global.");
-assert.doesNotMatch(floating.slice(floating.indexOf("/* Global appearance editor:")), /!important/,
+const appearanceStart = floating.indexOf("/* Global appearance editor:");
+const appearanceEnd = floating.indexOf("/* Actor sheet floating page rail:", appearanceStart);
+assert.ok(appearanceStart >= 0 && appearanceEnd > appearanceStart, "A camada de Aparência Global deve ter limites explícitos.");
+assert.doesNotMatch(floating.slice(appearanceStart, appearanceEnd), /!important/,
   "A reconstrução não deve depender de novos !important.");
 assert.ok(legacy.includes(".nexus-panel-window nexus-color-picker"), "Os estilos genéricos do seletor de cor devem permanecer.");
 
