@@ -150,3 +150,41 @@ Correções aplicadas:
 - As verificações continuam protegendo o shell, as três colunas em desktop, o Inspector responsivo, menus e estados de foco.
 
 Essa correção remove uma contradição entre documentação, propriedade declarada e testes. Ela não remove ainda os blocos históricos da folha universal: essa consolidação fica para a próxima rodada, depois da matriz de dependências e da validação dos seletores auxiliares.
+
+
+## 9. Inventário dos módulos auxiliares
+
+A leitura dos módulos confirmou fronteiras funcionais que precisam permanecer separadas durante a modernização:
+
+- `library-navigation-controller.js`: histórico, localização atual, breadcrumbs e botões voltar/avançar/subir. Os breadcrumbs são construídos com nós de texto, mantêm o último destino desabilitado e não inserem markup recebido de recursos.
+- `explorer-tree-renderer.js`: árvore semântica com `role=tree`/`treeitem`, níveis, seleção, expansão, foco móvel e comandos de teclado (setas, Home, End, Enter e Espaço). A renderização preserva posição de rolagem e tenta restaurar o foco após atualizar o DOM.
+- `library-tab-manager.js`: adaptador da Biblioteca sobre o Workspace Core. Identidade das abas, estado isolado, histórico, agrupamento e janelas continuam fora da camada visual.
+- `preview-renderer.js`: escala somente nós DOM inertes produzidos pelo NEXUS; markup importado não é executado.
+- `theme-inspector.js`: modelos de prévia de tema e confirmação de aplicação no escopo permitido.
+- `logic-editors.js`: editores especializados de lógica, com validação, erros inline, `aria-invalid`, relações `aria-describedby`, regiões de anúncio e estados vazios próprios.
+- `library-preferences.js`: normalização/versionamento de preferências, pastas, favoritos, recentes, atalhos, conjuntos e aparência; a UI não deve duplicar regras de integridade.
+- `library-resource-registry.js`: registro de providers, resolução, operações e agregação de erros por origem.
+
+### Consequência para o redesenho
+
+Esses módulos não precisam ser reescritos para corrigir a hierarquia visual da Biblioteca. O trabalho deve concentrar-se em templates, folhas proprietárias e adaptadores de apresentação, preservando as interfaces públicas e os contratos de estado. Os editores lógicos devem ser tratados como uma superfície especializada própria, não como mais uma grade de formulários genéricos do catálogo.
+
+## 10. Estado da validação após alinhar os contratos
+
+A execução GitHub Actions **Validate NEXUS #6692** concluiu com sucesso após alinhar os contratos à camada final:
+
+- Sintaxe JavaScript: 121/121.
+- Arquivos de teste: 147/147.
+- Validação do pacote: aprovada.
+- Workflow: concluído com sucesso.
+
+A execução anterior #6690 registrou 145/147, revelando duas expectativas antigas de CSS. As correções subsequentes alinharam os testes às medidas efetivas (navegação mínima de 190px, Inspector com fallback de 200px) e aos seletores reais dos menus. Nenhum layout foi redesenhado nesta rodada.
+
+## 11. Próxima rodada técnica
+
+A próxima implementação deve começar pela consolidação estrutural da cascata, agora que os testes apontam para a camada proprietária. O trabalho precisa:
+1. Inventariar regras de geometria por seletor e contexto responsivo, sem confundir repetição de seletor com redundância.
+2. Comparar declarações efetivas com os três breakpoints usados atualmente e os tokens de largura definidos em JavaScript.
+3. Retirar apenas declarações comprovadamente substituídas, preservando estilos de conteúdo, prévias, estados e fallback.
+4. Criar um contrato que detecte regressões de propriedade sem proibir regras responsivas legítimas.
+5. Só então reorganizar barra de comandos, menus, árvore, catálogo e Inspector em mudanças separadas.
