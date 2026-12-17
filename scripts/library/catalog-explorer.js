@@ -517,7 +517,7 @@ export function getLibraryResourceBarCardPreviewModel(resource = {}, resolved = 
   );
   return Object.freeze({
     type,
-    label: String(settings.customLabel ?? (String(settings.sheetContent1 ?? "").trim() || String(settings.resourceLabel ?? "").trim() || settings.label || resource.name || resource.label || "Recurso")).slice(0, 48),
+    label: String(settings.customLabel ?? (type === "sheetresource" ? (String(settings.sheetContent1 ?? "").trim() || "PV") : type === "resourcemeter" ? (String(settings.resourceLabel ?? "").trim() || "Medidor") : settings.label || resource.name || resource.label || "Recurso")).slice(0, 48),
     ...range
   });
 }
