@@ -28,6 +28,7 @@ export function createFoundryLibraryProvider({ documentBridge } = {}) {
       ...(record.pack ? { pack: record.pack } : {})
     },
     capabilities: ["resolve"],
+    supportsStableSort: true,
     isExternal: false,
     isCompendium: record.isCompendium
   });
@@ -42,7 +43,8 @@ export function createFoundryLibraryProvider({ documentBridge } = {}) {
     ids = [],
     tags = [],
     origin = "all",
-    libraryFolderId = ""
+    libraryFolderId = "",
+    sortMode = "name-asc"
   } = {}) => {
     if (kind !== "all" && kind !== "document") {
       return { items: [], total: 0, hasMore: false, nextCursor: null };
@@ -85,7 +87,8 @@ export function createFoundryLibraryProvider({ documentBridge } = {}) {
       limit: safeLimit(limit),
       compendiumIds,
       tags,
-      origin
+      origin,
+      sortMode
     });
     return {
       items: page.items.map(toResource).filter(resource => origin === "all" || resource.origin === origin),
