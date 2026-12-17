@@ -337,6 +337,7 @@ Implementação:
 - Os campos de proficiência passam a ter 24px de altura, com estados de foco visíveis e realce discreto da linha em foco.
 - A tabela usa container queries: três colunas em cartões largos, duas em cartões intermediários e uma coluna em cartões estreitos. Os pontos de quebra consideram a largura do próprio componente, não a largura da janela.
 - Cabeçalhos de perícia, rótulos de seção e áreas de ação deixam de depender de caixa alta e tracking artificial; rótulos auxiliares passam a 10px e títulos de seção a 13px, usando tokens de tema.
+- Indicadores de recurso passam a respeitar as cores configuradas para trilha e preenchimento, além dos tokens de texto do tema; valores numéricos usam alinhamento tabular e os rótulos mantêm leitura consistente.
 
 Preservados: as 18 perícias canônicas, ordem dos registros, rolagens, botões de proficiência, níveis numéricos, atributos `data-*`, listeners, valores calculados, persistência, conteúdo e dimensões definidas pelo usuário. Não houve alteração no modelo de dados nem no renderizador.
 
