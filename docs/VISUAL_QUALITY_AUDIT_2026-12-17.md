@@ -104,11 +104,8 @@ A leitura detalhada de `nexus-universal-library.css` confirmou que a contagem de
 
 Não removi blocos históricos nesta rodada. Antes de excluir regras, ainda é necessário cruzar cada seletor com a estrutura DOM produzida pela Biblioteca e com os comportamentos dos redimensionadores; a simples presença de um override posterior não prova que todas as propriedades anteriores sejam descartáveis.
 
-Mudança implementada:
-- O menu de criação da Biblioteca agora apresenta um contorno de foco visível dedicado a `:focus-visible`, em vez de depender somente da mudança de fundo/borda.
-- O estado `[hidden]` do menu continua explicitamente respeitado.
-- Foi criado `tests/library-layout-visual-contract.test.mjs`, cobrindo as três colunas funcionais (navegação, navegador, Inspector), os dois trilhos de redimensionamento, o foco de teclado e a adaptação do Inspector para janelas estreitas.
+A revisão da ordem real de carregamento revelou que `nexus-library-final-overrides.css` é a última camada de estilos, conforme também exigido por testes existentes. Essa camada já mantém o layout efetivo do Explorer, os dois redimensionadores, o comportamento responsivo e o foco visível dos menus. Portanto, não seria correto atribuir essas garantias ao bloco mais antigo de `nexus-universal-library.css` nem adicionar outro override redundante. Removi a tentativa de duplicar essa regra e descartei o teste redundante; os contratos existentes `library-final-cascade-layout.test.mjs` e `library-cascade-and-menu-contract.test.mjs` já cobrem esses pontos.
 
 ## Limites e próximo passo da Biblioteca
 
-A consolidação estrutural da cascata ainda não está concluída. O próximo passo seguro é comparar a estrutura DOM e os handlers de redimensionamento com o contrato visual, então retirar somente declarações antigas comprovadamente sem efeito. Em seguida, a auditoria segue para os menus do Editor. Os novos testes são contratos estáticos; ainda precisam ser executados no checkout completo e complementados por validação no Foundry.
+A consolidação estrutural da cascata ainda não está concluída. O próximo passo seguro é comparar a estrutura DOM e os handlers de redimensionamento com o contrato visual, então retirar somente declarações antigas comprovadamente sem efeito. Em seguida, a auditoria segue para os menus do Editor. A validação estática deve ser executada no checkout completo e complementada por inspeção funcional no Foundry.
