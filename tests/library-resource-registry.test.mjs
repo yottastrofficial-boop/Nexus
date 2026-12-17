@@ -372,9 +372,10 @@ const sortedRegistry = createLibraryResourceRegistry();
 const sortedProvider = (id, names) => ({
   id,
   supportsStableSort: true,
-  list: async ({ limit = 2, cursor = null } = {}) => {
+  list: async ({ limit = 2, cursor = null, sortMode = "name-asc" } = {}) => {
     const offset = Number(cursor?.offset ?? 0);
-    const items = names.slice(offset, offset + limit).map((name, index) => ({
+    const ordered = sortMode === "name-desc" ? [...names].reverse() : [...names];
+    const items = ordered.slice(offset, offset + limit).map((name, index) => ({
       id: `${id}-${offset + index}`, kind: "asset", type: "test", name, reference: {}
     }));
     return {
@@ -401,6 +402,16 @@ assert.equal(new Set(sortedPages).size, sortedPages.length,
   "Global pagination must neither repeat nor drop buffered resources.");
 assert.equal(sortedResult.sortComplete, true);
 assert.equal(sortedResult.total, 8);
+let descendingCursor = {};
+const descendingNames = [];
+do {
+  const descendingPage = await sortedRegistry.list({ limit: 3, cursor: descendingCursor, sortMode: "name-desc" });
+  descendingNames.push(...descendingPage.items.map(item => item.name));
+  descendingCursor = descendingPage.cursor;
+  if (!descendingPage.hasMore) break;
+} while (true);
+assert.deepEqual(descendingNames, ["H", "G", "F", "E", "D", "C", "B", "A"],
+  "The selected sort direction must be forwarded consistently to every provider.");
 
 const brokenRegistry = createLibraryResourceRegistry();
 brokenRegistry.register({
@@ -414,6 +425,8 @@ brokenRegistry.register({
 const partial = await brokenRegistry.list();
 assert.equal(partial.items.length, 1);
 assert.equal(partial.errors[0].message, "fonte indisponível");
+assert.equal(partial.sortComplete, false,
+  "A registry must not claim a complete global sort when a provider is not sort-capable or fails.");
 
 const moduleFolderRegistry = createLibraryResourceRegistry();
 let requestedModuleFolder = "";
