@@ -31,7 +31,7 @@ assert.match(template, /<section class="nexus-library-section-panel[^"]*"[\s\S]*
 const libraryTypography = css.slice(css.lastIndexOf("/* Library menus:"));
 const actionHeading = libraryTypography.match(/\.nexus-library-actions-popover > strong\s*\{[^}]*\}/)?.[0] ?? "";
 const menuButtons = libraryTypography.match(/:is\(\.nexus-library-new-menu, \.nexus-library-actions-popover\) > button\s*\{[^}]*\}/)?.[0] ?? "";
-const operationPath = libraryTypography.match(/\.nexus-library-operation-summary span\s*\{[^}]*\}/)?.[0] ?? "";
+const operationPath = css.match(/\.nexus-library-operation-summary span\s*\{[^}]*\}/)?.[0] ?? "";
 assert.ok(actionHeading, "O menu de ações precisa de título de grupo legível.");
 assert.match(actionHeading, /font-size: 12px/);
 assert.match(actionHeading, /text-transform: none/);
