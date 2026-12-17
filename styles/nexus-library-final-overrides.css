@@ -1,3 +1,5 @@
+/* NEXUS 1.0.0.259 — authoritative Explorer layout and menu surfaces.
+   This layer owns the effective shell geometry after legacy and shared styles. */
 /* NEXUS Library — final cascade layer.
    Loaded after the legacy sheet and Design System so layout ownership is deterministic. */
 html.nexus-design-system .nexus-library-application {
