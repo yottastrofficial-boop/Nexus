@@ -281,3 +281,23 @@ html.nexus-design-system .nexus-library-application [hidden] { display: none !im
     flex-wrap: wrap !important;
   }
 }
+
+
+/* Library menus: readable group labels and command text. */
+html.nexus-design-system .nexus-library-application .nexus-library-actions-popover > strong {
+  padding: 7px 9px 8px !important;
+  color: var(--nexus-panel-text, #edf2f8) !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  line-height: 1.35 !important;
+  letter-spacing: 0 !important;
+  text-transform: none !important;
+}
+html.nexus-design-system .nexus-library-application :is(.nexus-library-new-menu, .nexus-library-actions-popover) > button {
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-operation-summary span {
+  font-size: 11px !important;
+  line-height: 1.45 !important;
+}
