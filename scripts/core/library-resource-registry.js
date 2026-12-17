@@ -175,11 +175,12 @@ export function createLibraryResourceRegistry() {
       total = results.reduce((sum, result) => sum + result.total, 0);
       hasMore = results.some(result => result.hasMore);
     }
+    const sortComplete = stableSort && results.every(result => !result.error && !result.warnings.length);
     return Object.freeze({
       items: Object.freeze(items),
       total,
       hasMore,
-      sortComplete: stableSort,
+      sortComplete,
       cursor: Object.freeze(nextCursor),
       sources: Object.freeze(results.map(result => Object.freeze({
         providerId: result.providerId,
