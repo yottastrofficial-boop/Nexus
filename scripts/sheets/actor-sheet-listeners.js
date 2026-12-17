@@ -233,8 +233,6 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         try {
           const rect = canvas.getBoundingClientRect();
           const layout = sheet._currentLayout ?? {};
-          const scaleX = rect.width > 0 ? Number(layout.width || 800) / rect.width : 1;
-          const scaleY = rect.height > 0 ? Number(layout.height || 800) / rect.height : 1;
           let entries = [];
           if (hasLibraryPayload) {
             const raw = event.dataTransfer.getData("application/x-nexus-library-resource");
