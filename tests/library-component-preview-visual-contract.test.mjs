@@ -5,6 +5,8 @@ import { readFileSync } from "node:fs";
 const renderer = readFileSync(new URL("../scripts/library/catalog-explorer.js", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../styles/nexus-library-final-overrides.css", import.meta.url), "utf8");
 const manifest = readFileSync(new URL("../system.json", import.meta.url), "utf8");
+const template = readFileSync(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
+const actorSheet = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
 
 test("resource previews derive visible values from normalized configuration", () => {
   assert.ok(renderer.includes("const normalizePreviewRange = (currentValue, maxValue)"));
@@ -20,6 +22,20 @@ test("all canonical resource bar and ring variants use the same preview path", (
   }
   assert.ok(renderer.includes("nexus-library-component-preview-ring"));
   assert.ok(renderer.includes("Math.max(0, Math.min(100, current / max * 100))"));
+});
+
+
+test("Library previews reflect the same editable resource fields used by actor sheets", () => {
+  for (const setting of ["customLabel", "resourceLabel", "sheetContent1", "sheetContent2", "sheetColor", "sheetTrackColor", "sheetOrientation", "previewCurrent", "previewMax"]) {
+    assert.ok(template.includes('data-component-setting="' + setting + '"') || renderer.includes("settings." + setting), setting);
+  }
+  assert.ok(actorSheet.includes("component.sheetContent1"));
+  assert.ok(actorSheet.includes("component.sheetContent2"));
+  assert.ok(actorSheet.includes("component.sheetColor"));
+  assert.ok(actorSheet.includes("component.sheetTrackColor"));
+  assert.ok(actorSheet.includes("component.sheetOrientation"));
+  assert.ok(!template.includes("remove legacy typography selects"), "editor implementation notes must not leak into the rendered template");
+  assert.ok(template.includes('data-component-setting="labelPosition"'), "the existing label position control remains available");
 });
 
 test("component previews have one semantic surface and theme-aware visual states", () => {
