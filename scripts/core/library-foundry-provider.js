@@ -28,7 +28,6 @@ export function createFoundryLibraryProvider({ documentBridge } = {}) {
       ...(record.pack ? { pack: record.pack } : {})
     },
     capabilities: ["resolve"],
-    supportsStableSort: true,
     isExternal: false,
     isCompendium: record.isCompendium
   });
@@ -103,6 +102,7 @@ export function createFoundryLibraryProvider({ documentBridge } = {}) {
     id: "foundry-documents",
     label: "Documentos Foundry",
     kinds: Object.freeze(["document"]),
+    supportsStableSort: true,
     list,
     resolve: reference => documentBridge.resolve(reference),
     getActions: reference => [
