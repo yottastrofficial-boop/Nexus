@@ -874,7 +874,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel:not(.nexus-behavi
   font-weight: 700 !important;
   line-height: 1.35 !important;
 }
-html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(label, .nexus-inspector-field) {
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel:not([data-tool-panel="style"]) :is(label, .nexus-inspector-field) {
   display: flex !important;
   flex-direction: column !important;
   align-items: stretch !important;
