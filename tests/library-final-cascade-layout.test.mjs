@@ -39,6 +39,14 @@ assert.match(actionHeading, /letter-spacing: 0/);
 assert.match(menuButtons, /font-size: 12px/);
 assert.match(operationPath, /font-size: 11px/);
 
+
+const selectorOccurrences = selector => (css.match(new RegExp(selector, "g")) ?? []).length;
+assert.equal(selectorOccurrences("nexus-library-operation-summary span"), 1);
+assert.equal(selectorOccurrences("nexus-library-component-preview-surface"), 1);
+assert.equal(selectorOccurrences("nexus-library-component-preview-value"), 1);
+assert.match(css, /nexus-library-component-preview-surface\\s*\\{[\\s\\S]*?min-height: 76px;[\\s\\S]*?padding: 11px 13px;[\\s\\S]*?nexus-radius-panel/);
+assert.match(css, /nexus-library-component-preview-value\\s*\\{[\\s\\S]*?font-size: 21px;[\\s\\S]*?line-height: 1\\.2/);
+
 console.log("NEXUS final library cascade and footer layout: OK");
 
 
