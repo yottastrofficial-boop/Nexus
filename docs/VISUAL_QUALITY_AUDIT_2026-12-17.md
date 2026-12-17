@@ -54,6 +54,23 @@ A Biblioteca tem uma cascata histórica extensa. Na inspeção estática atual:
 
 Esses números são indicadores para revisão, não autorização para apagar regras automaticamente: parte delas representa breakpoints, estados ou correções específicas. A próxima etapa deve consolidar as regras por componente e breakpoint, preservando o comportamento final efetivo.
 
+
+## Terceira rodada — legibilidade da Biblioteca
+
+Os rótulos e metadados das prévias de medidores de recurso passaram de 8px para 9px. O objetivo é evitar microtexto em conteúdo auxiliar que ainda precisa ser lido, sem inflar a escala dos elementos principais.
+
+Foi ampliado o contrato visual para exigir 9px nessas duas superfícies de texto.
+
+## Verificação estática desta rodada
+
+- Os seletores e limites do compositor do chat foram encontrados e conferidos.
+- O bloco do compositor tem chaves balanceadas.
+- A apresentação externa está sem fundo e sem moldura de cartão; a fila usa separadores discretos.
+- A área de arrastar, foco visível e estados de erro/sucesso permanecem presentes.
+- A regra global de superfícies genéricas não define mais fundos.
+- Os dois contratos visuais têm três casos cada.
+
+Essas verificações são estáticas, executadas sobre os arquivos recuperados do branch. Não equivalem à execução da suíte Node nem à validação visual no Foundry.
 ## Limitações da validação atual
 
 A inspeção estática confirma que os seletores e propriedades esperados estão presentes. A suíte Node do repositório ainda precisa ser executada em ambiente com o checkout completo. A inspeção visual e funcional no Foundry VTT 14.360 permanece pendente.
