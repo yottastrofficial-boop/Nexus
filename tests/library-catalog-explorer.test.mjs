@@ -271,6 +271,12 @@ test("sheet component previews mirror the settings consumed by the final actor s
   assert.equal(resource.preview.resourceOrientation, "vertical");
   assert.equal(resource.preview.percent, 50);
   assert.equal(resource.preview.labelPosition, "top-left");
+  const mana = getLibraryResourcePreviewModel(
+    { kind: "component", type: "sheet-resource", name: "Indicador", reference: { collection: "components", id: "mana" } },
+    { type: "sheet-resource", settings: { sheetCode: "PM", sheetContent1: "Mana" } }
+  );
+  assert.equal(mana.preview.resourceColor, "#3979d8");
+  assert.equal(mana.preview.sheetResourceIcon, "💧");
 
   const meter = getLibraryResourcePreviewModel(
     { kind: "component", type: "resource-meter", name: "Medidor", reference: { collection: "components", id: "meter-custom" } },
