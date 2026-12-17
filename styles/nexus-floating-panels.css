@@ -1960,3 +1960,51 @@ html.nexus-design-system .nexus-panel-window .nexus-tool-panel[data-tool-panel="
   outline: 2px solid var(--nexus-highlight-color, #78b7e8) !important;
   outline-offset: 2px !important;
 }
+
+
+/* No-slop direction: editor windows are working tools, not stacks of cards.
+   Keep one elevated window surface; let headings, spacing and separators carry
+   hierarchy inside it. The window shadow is retained because it is an overlay. */
+html.nexus-design-system .nexus-panel-window .window-header {
+  background: var(--nexus-panel-bg, #172332);
+}
+
+html.nexus-design-system .nexus-panel-window .window-header .window-title {
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0;
+}
+
+html.nexus-design-system .nexus-panel-window .nexus-native-panel-content {
+  gap: 16px;
+  padding: 4px 16px 16px;
+}
+
+/* An empty inspector is guidance, not a placeholder card. */
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-inspector-empty {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  margin: 0;
+  padding: 10px 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--nexus-panel-muted, #a5b6c9);
+  background: transparent;
+  box-shadow: none;
+  text-align: left;
+}
+
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-inspector-empty :is(h3, h4, strong) {
+  color: var(--nexus-panel-text, #edf2f8);
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-inspector-empty :is(p, small) {
+  max-width: 38ch;
+  color: var(--nexus-panel-muted, #a5b6c9);
+  font-size: 11px;
+  line-height: 1.5;
+}
