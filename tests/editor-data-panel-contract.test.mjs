@@ -61,6 +61,8 @@ assert.doesNotMatch(genericSurfaceSelectors, /nexus-alias-(?:existing|create|for
 
 assert.match(floating, /\.nexus-alias-manager[\s\S]*?overflow-y: auto;/,
   "A rolagem deve pertencer ao painel de dados.");
+assert.ok(floating.includes(":not(.nexus-inspector-tabs button):not(.nexus-data-mode button)"),
+  "As abas Campos próprios/Dados do sistema devem manter a apresentação de navegação.");
 assert.ok(floating.includes(":not(.nexus-alias-search input)"),
   "A pesquisa de aliases deve preservar a dimensão e o preenchimento compactos definidos pelo painel.");
 assert.match(floating, /\.nexus-alias-create > summary[\s\S]*?cursor: pointer;/,
