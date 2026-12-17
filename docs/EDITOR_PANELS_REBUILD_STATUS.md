@@ -23,10 +23,13 @@ A navegação lateral de categoria foi removida porque existia apenas uma catego
 
 Contrato: `tests/editor-settings-panel-contract.test.mjs`.
 
-## Critérios de aceitação (1–14): continuam pendentes, exceto 13 (testes automáticos anteriores aprovados). Os contratos de Configurações, Estrutura de Dados e Propriedades foram adicionados ou ampliados, mas ainda não foram executados; nenhum painel foi validado visualmente.
+## Validação e critérios de aceitação
+Os contratos dedicados dos painéis foram criados ou ampliados, mas ainda não foram executados nesta branch. As verificações realizadas até aqui são inspeções estáticas de estrutura, seletores, hooks e cascata CSS; não equivalem à execução dos testes nem à validação visual/funcional no Foundry VTT 14.360. Portanto, nenhum painel deve ser considerado homologado.
 
-## Versão
-Nenhuma alteração de versão/manifesto. Recomendação: **1.0.0.260** somente após a reconstrução dos sete painéis e a validação visual no Foundry; `manifest.json` e `system.json` devem ser atualizados juntos, com release criada pelo fluxo oficial e autorização expressa.
+A suíte oficial é `node tests/run-all.mjs` (Node.js 22), conforme `.github/workflows/release.yml` e `docs/TESTING.md`. A branch `ui/editor-panels-rebuild` não dispara os workflows de push atualmente configurados; sem abrir PR, a suíte não será executada pelo CI. Não abrir PR ou disparar publicação como atalho sem autorização.
+
+## Versão e publicação
+Nenhuma alteração de versão, manifesto, `system.json` ou release nesta branch. Qualquer atualização desses metadados, criação de PR para validação ou publicação deve aguardar a conclusão dos testes e da homologação visual e depender de autorização expressa.
 
 
 ## Estrutura de Dados — reconstrução
@@ -62,3 +65,9 @@ Foram preservados os hooks `data-layout-setting`, `data-global-typography` e as 
 A Biblioteca não foi reconstruída nesta rodada. Ela possui uma folha de cascata dedicada (`nexus-library-final-overrides.css`) com 40 regras e 201 declarações `!important`, carregada por último em `system.json`. O contrato `tests/library-final-cascade-layout.test.mjs` protege a geometria do shell, as colunas de navegação/Inspector, a posição do rodapé de operações e os menus flutuantes; `tests/library-cascade-and-menu-contract.test.mjs` também protege o uso da cascata final e os fluxos de menu.
 
 A decisão é manter essa camada intacta até existir captura de referência e validação visual no Foundry VTT 14.360. Uma limpeza estática sem reproduzir a interface poderia quebrar o layout que a folha final foi criada para estabilizar.
+
+
+## Auditoria cruzada — superfícies compartilhadas
+Na revisão posterior dos painéis, identifiquei que a regra compartilhada de estados vazios ainda incluía `.nexus-alias-empty` junto de `.nexus-inspector-empty`, com `!important`. Isso fazia o estado vazio de Estrutura de Dados herdar borda tracejada, fundo e padding de cartão, sobrepondo a apresentação específica já definida para aliases. Removi somente `.nexus-alias-empty` da regra compartilhada e ampliei `tests/editor-data-panel-contract.test.mjs` para impedir o retorno dessa herança. A apresentação vazia do Inspetor de Propriedades permanece intacta.
+
+A alteração não modifica dados, renderização, listeners ou comportamento de criação de aliases; corrige apenas a precedência visual da folha compartilhada.
