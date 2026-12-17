@@ -1,0 +1,28 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const css = readFileSync(new URL("../styles/nexus-floating-panels.css", import.meta.url), "utf8");
+const direction = readFileSync(new URL("../docs/NEXUS_VISUAL_DIRECTION_NO_SLOP.md", import.meta.url), "utf8");
+
+test("editor windows use one elevated surface instead of nested panel chrome", () => {
+  const rule = css.match(/\/\* No-slop direction:[\s\S]*?\.nexus-inspector-empty :is\(p, small\)\s*\{[^}]*\}/)?.[0] ?? "";
+  assert.ok(rule, "The editor menu visual direction must be explicit.");
+  assert.match(rule, /\.window-header\s*\{[^}]*background: var\(--nexus-panel-bg/s);
+  assert.match(rule, /\.nexus-native-panel-content\s*\{[^}]*gap: 16px/s);
+  assert.match(rule, /\.nexus-inspector-empty\s*\{[^}]*border: 0/s);
+  assert.match(rule, /\.nexus-inspector-empty\s*\{[^}]*background: transparent/s);
+  assert.match(rule, /\.nexus-inspector-empty\s*\{[^}]*box-shadow: none/s);
+  assert.doesNotMatch(rule, /backdrop-filter|linear-gradient|radial-gradient|text-shadow/);
+});
+
+test("the NEXUS visual direction is product-specific and covers all seven editor menus", () => {
+  for (const section of ["Configurações do editor", "Aparência global", "Propriedades", "Organização/Camadas", "Estrutura de dados", "Comportamento", "Biblioteca de elementos"]) {
+    assert.ok(direction.includes(section), `Missing menu direction: ${section}`);
+  }
+  assert.match(direction, /Prompt de revisão para agentes de código/);
+  assert.match(direction, /Prompt para revisão de menus/);
+  assert.match(direction, /Não troque um clichê por outro/);
+});
+
+console.log("NEXUS editor menu anti-slop contract: OK");
