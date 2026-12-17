@@ -183,3 +183,21 @@ Os botões de página, adicionar página e abrir Biblioteca deixam de projetar s
 Foi criado `tests/actor-sheet-visual-quality.test.mjs` para proteger a relação com a estrutura real, os estados acessíveis e o escopo visual. A inspeção estática confirmou que a ficha define nomes acessíveis para ferramentas e navegação de páginas, e usa `aria-pressed` para o estado dos painéis.
 
 A execução da suíte completa e a validação visual em Foundry ainda são necessárias; esta rodada não altera o comportamento de abrir painéis, trocar páginas ou adicionar layouts.
+
+
+## Décima primeira rodada — direção anti-AI-slop e menus do Editor
+
+A revisão deixou de tratar “AI slop” como sinônimo de gradiente ou estética específica. O critério adotado é falta de intenção: padrões intercambiáveis que não decorrem da tarefa, do conteúdo, do estado ou da identidade do NEXUS.
+
+Foi criado `docs/NEXUS_VISUAL_DIRECTION_NO_SLOP.md`, com:
+- Direção visual própria para uma ferramenta de autoria do Foundry VTT.
+- Catálogo de padrões a procurar e substituições orientadas por função.
+- Critérios específicos para os sete menus do Editor.
+- Dois prompts reutilizáveis para agentes: auditoria geral e revisão de menus.
+- Referências externas de anti-patterns e diretrizes de navegação/toolbar.
+
+Na implementação dos menus, a janela flutuante permanece como a única superfície elevada (a sombra externa é mantida por ser uma janela sobreposta). O cabeçalho agora compartilha a superfície da janela em vez de formar mais uma faixa-card. A área interna usa espaçamento mais intencional. O estado vazio do inspetor deixa de ser uma caixa tracejada com fundo e passa a ser orientação textual integrada ao fluxo do painel.
+
+Foi adicionado `tests/editor-menu-no-slop.test.mjs` para proteger a superfície única, o empty state sem cartão decorativo e a cobertura da direção dos sete menus.
+
+**Limites desta rodada:** a alteração foi aplicada à camada compartilhada e ao estado vazio do inspetor. Não representa ainda a revisão completa, menu por menu, dos controles e conteúdos internos. Essa revisão exige conferir cada estrutura real e seus estados no Foundry; não se deve declarar a interface livre de AI slop até essa etapa e a inspeção visual.
