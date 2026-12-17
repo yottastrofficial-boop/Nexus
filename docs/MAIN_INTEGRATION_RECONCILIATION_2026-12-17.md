@@ -47,7 +47,7 @@ Há 20 PRs abertas. A soma bruta dos commits listados nelas é 615, mas esse nú
 | #213 | 8 | 6 | Separação dos provedores NEXUS/Foundry. Os módulos de provider e helpers já existem em `main`, em versões posteriores. A PR é uma etapa histórica da arquitetura, não uma unidade para integração. |
 | #212 | 2 | 2 | Testes de ciclo de vida da Biblioteca. Existe cobertura equivalente em `tests/library-application.test.mjs`; comparar cenários de renderização/fechamento concorrente e portar somente lacunas. |
 | #211 | 9 | 25 | Estabilização transversal de Canvas, grupos, migração e propriedades. Baseia-se numa revisão anterior da branch que sustentou #210; o código diverge do contrato atual. Não mesclar diretamente. |
-| #209 | 67 | 55 | Reconstrução seletiva da ficha: serviço de propriedades, lifecycle, aliases, Canvas, operações hierárquicas e gravação. É a maior fonte de melhorias ainda a avaliar; portar por domínio, não os 67 commits como bloco. |
+| #209 | 67 | 55 | Reconstrução seletiva da ficha. Grande parte já foi substituída por serviços atuais em `main`; a fachada de escrita da PR conflita com a API pública deliberadamente somente leitura. Não portar a PR como bloco; revisar apenas regressões funcionais pontuais. |
 | #193 | 122 | 65 | Remove menus/painéis flutuantes e a arquitetura `NexusPanelWindow`. Conflita com a arquitetura de painéis flutuantes que está sendo preservada e reconstruída. Não portar as remoções. |
 | #190 | 29 | 24 | Restaura resize de molduras de grupos, alças e gestos. Contradiz a decisão atual de manter quadros de grupo sem redimensionamento manual. Não reintroduzir essa interface; revisar somente correções de ponteiro/hierarquia que não dependam do resize. |
 | #187 | 64 | 31 | Remove menus embutidos e infraestrutura de painéis flutuantes. Sobrepõe-se à #193 e conflita com a arquitetura atual. Não mesclar. |
@@ -84,8 +84,10 @@ Há 20 PRs abertas. A soma bruta dos commits listados nelas é 615, mas esse nú
 ### 4.3 Ficha e propriedades
 
 - `property-read-model.js`, `property-resolver.js`, `property-registry.js`, `actor-property-definitions.js` e `actor-property-writes.js` já existem em `main`.
-- `actor-property-service.js` e `sheet-render-lifecycle.js`, propostos pela #209, não existem com esses caminhos no principal.
-- A oportunidade real é avaliar a fachada pública e o controle de geração do lifecycle da #209, conectando-os aos serviços atuais em vez de copiar o bootstrap e os módulos antigos.
+- `actor-property-service.js` e `sheet-render-lifecycle.js`, propostos pela #209, não existem com esses caminhos no principal, mas isso não significa ausência de capacidade equivalente.
+- `actor-property-read-service.js` já expõe `game.nexus.properties` como API pública somente leitura; o comentário no bootstrap declara que a escrita fica fora desse contrato até ter revisão própria de permissões e notificações. A implementação da #209 que expõe `write()` não deve ser portada.
+- `actor-sheet-v1.0.0.js` já invalida gerações de `_onRender` após renders concorrentes e em `_onClose`, além de invalidar restaurações de foco/scroll. O helper isolado da #209 é funcionalmente redundante neste estado.
+- `actor-property-writes.js`, `actor-property-runtime.js`, `actor-property-definitions.js` e `actor-document-lifecycle.js` também existem em `main`. A PR #209 é principalmente uma base histórica para comparação; só portar uma correção específica se houver evidência de que o comportamento atual ainda falha.
 
 ### 4.4 Chat
 
@@ -110,13 +112,13 @@ A integração será feita em uma branch baseada no `main`, criada para esse fim
 - Revisar o diff líquido de 57 arquivos, especialmente ordem/escopo de CSS, templates, hooks e estilos do host.
 - Preparar uma única PR de integração do candidato visual; não criar PRs por folha de estilo ou por painel.
 
-### Etapa 2 — ficha: fachada de propriedades e lifecycle
+### Etapa 2 — ficha: confirmar equivalência e fechar lacunas da #209
 
-- Reconciliar #209 com os serviços existentes.
-- Implementar a fachada pública somente se os métodos e permissões forem claros e compatíveis com o contrato atual.
-- Portar o controle de geração/invalidação de renderização e fechamento de forma independente.
-- Preservar serialização de gravações, histórico, aliases, dados legados e APIs públicas.
-- Adicionar testes comportamentais para concorrência, render obsoleto, fechamento e round-trip de propriedades.
+- Não criar uma segunda fachada de propriedades: manter `game.nexus.properties` somente leitura.
+- Não duplicar o controle de geração já presente em `_onRender`/`_onClose`.
+- Comparar os testes da #209 com os testes atuais e identificar apenas cenários de concorrência, aliases, migração ou Canvas que ainda não estejam cobertos.
+- Portar somente uma correção reproduzível que falhe no código atual, com teste de regressão específico.
+- Manter gravações internas serializadas e separadas da API pública de leitura.
 
 ### Etapa 3 — Biblioteca: cards e extensibilidade por módulos
 
@@ -176,4 +178,4 @@ A ordem prioriza primeiro o que já está pronto para integração, depois os co
 - Branch de integração criada a partir de `main`: `integration/mainline-consolidation-2026-12-17`.
 - Nenhuma PR foi mesclada, fechada ou alterada nesta auditoria.
 - Nenhum código de produção foi copiado de PR antiga para `main`.
-- Próxima implementação recomendada nesta branch: fachada de propriedades e lifecycle da ficha, aproveitando os serviços já existentes e portando apenas a parte ainda ausente da #209.
+- Próxima implementação recomendada nesta branch: concluir a reconciliação do candidato visual e, em seguida, decidir se o pacote portátil e a persistência de cards de módulos (#137/#139/#141) entram no escopo da atualização. A #209 não justifica criar uma nova fachada ou lifecycle: esses contratos já existem no principal.
