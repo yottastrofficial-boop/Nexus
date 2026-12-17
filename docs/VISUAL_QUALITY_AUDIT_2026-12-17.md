@@ -368,3 +368,18 @@ A comparação direta com `_componentContext()` e com os controles do Inspector 
 Validação desta rodada: revisão estática dos caminhos de modelo/renderização, dos tipos canônicos, da camada CSS e do manifesto; verificações de consistência dos contratos adicionados. A suíte Node ainda não foi executada e não houve inspeção visual no Foundry. A prévia é uma representação de configuração, não uma simulação interativa nem uma garantia pixel a pixel do resultado final da ficha.
 
 A última conferência dos padrões internos do renderizador também alinhou os valores de demonstração padrão (32/40), os ícones e as cores de referência de PV/PM/PE, os fallbacks para campos vazios e a orientação vertical do indicador. A grade compacta evita apresentar valores numéricos fictícios quando o catálogo não fornece uma configuração resolvida.
+
+## Vigésima terceira rodada — remoção de superfícies duplicadas nas prévias
+
+A revisão da cascata efetiva identificou uma repetição de superfície em dois pontos: a prévia de componente tinha uma moldura externa e outra superfície interna; o Inspector também envolvia a prévia de recurso em uma caixa completa, embora já estivesse dentro do painel de detalhes. Isso criava o efeito de cartão dentro de cartão sem representar níveis de interação distintos.
+
+Implementação:
+- A moldura externa da prévia de componente foi neutralizada. A superfície interna permanece como representação visual única do componente configurado.
+- A prévia de recurso no Inspector passou a ser conteúdo integrado ao painel, sem borda, fundo ou sombra próprios. A separação entre conteúdo e fatos usa um divisor semântico.
+- Swatches, mídia e metadados foram ajustados para usar tokens do tema e dimensões mais legíveis.
+- Rótulos e valores das propriedades da prévia passam a 11px, com grade responsiva e quebra de conteúdo longo.
+- Prévia genérica de recurso mantém distinção entre nome e tipo sem acrescentar molduras decorativas.
+
+Preservados: modelos de prévia, dados e configurações de componentes, mídias e controles do Inspector, tipos de recurso, seleção, importação e aplicação à ficha. Nenhuma definição persistida foi migrada ou reescrita.
+
+Validação: contrato estático dedicado para a camada final, ordem de carregamento, remoção das superfícies externas, hierarquia tipográfica e adaptação do bloco de propriedades. A execução da suíte Node e a inspeção no Foundry permanecem pendentes.
