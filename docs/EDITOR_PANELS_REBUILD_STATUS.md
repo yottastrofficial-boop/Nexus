@@ -71,3 +71,7 @@ A decisão é manter essa camada intacta até existir captura de referência e v
 Na revisão posterior dos painéis, identifiquei que a regra compartilhada de estados vazios ainda incluía `.nexus-alias-empty` junto de `.nexus-inspector-empty`, com `!important`. Isso fazia o estado vazio de Estrutura de Dados herdar borda tracejada, fundo e padding de cartão, sobrepondo a apresentação específica já definida para aliases. Removi somente `.nexus-alias-empty` da regra compartilhada e ampliei `tests/editor-data-panel-contract.test.mjs` para impedir o retorno dessa herança. A apresentação vazia do Inspetor de Propriedades permanece intacta.
 
 A alteração não modifica dados, renderização, listeners ou comportamento de criação de aliases; corrige apenas a precedência visual da folha compartilhada.
+
+
+### Precedência dos layouts próprios
+A auditoria também encontrou duas colisões na camada compartilhada `.nexus-menu-panel`: o `gap`/padding global com `!important` se sobrepunha ao espaçamento próprio de Configurações, Comportamento e Aparência Global; e a regra compartilhada de rótulos forçava `display:flex`, impedindo a grade de duas colunas da Aparência Global. Separei as propriedades comuns do espaçamento padrão, excluí os três painéis com layout explícito das regras de gap/padding e excluí Aparência Global da regra flex genérica de rótulos. Os contratos dos três painéis foram ampliados para proteger essas exceções. Não acrescentei novos `!important` nem alterei o HTML, os dados ou os listeners.
