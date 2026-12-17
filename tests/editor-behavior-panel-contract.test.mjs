@@ -21,9 +21,9 @@ for (const hook of [
   "data-interaction-media-input", "data-interaction-media-preview"
 ]) assert.ok(listeners.includes(hook) || renderer.includes(hook), `Hook ${hook} deve continuar em uso.`);
 
-assert.doesNotMatch(legacy, /\\.nexus-(?:interaction|behavior-editor)-[a-zA-Z0-9_-]+/,
+assert.ok(!legacy.includes(".nexus-interaction-") && !legacy.includes(".nexus-behavior-editor"),
   "O CSS principal não deve conservar camadas antigas do editor de comportamentos.");
-assert.doesNotMatch(legacy, /\\.nexus-interaction-(?:flowbar|flow|trigger-row|condition-row|action-sequence)/,
+assert.ok(!legacy.includes(".nexus-interaction-flowbar") && !legacy.includes(".nexus-interaction-trigger-row"),
   "Os seletores atuais do editor não devem continuar duplicados no CSS principal.");
 for (const selector of [
   ".nexus-behavior-editor", ".nexus-interaction-editor", ".nexus-interaction-flowbar",
@@ -33,9 +33,9 @@ for (const selector of [
 ]) assert.ok(floating.includes(selector), `A fundação consolidada deve definir ${selector}.`);
 assert.doesNotMatch(floating.slice(floating.indexOf("/* Behavior editor:")), /!important/,
   "A reconstrução não deve depender de novos !important.");
-assert.match(legacy, /\\.nexus-data-media-preview/,
+assert.match(legacy, /\.nexus-data-media-preview/,
   "A prévia de mídia compartilhada com o inspetor deve ser preservada.");
-assert.match(legacy, /\\.nexus-property-presentation-rule/,
+assert.match(legacy, /\.nexus-property-presentation-rule/,
   "O editor de apresentação de propriedades deve permanecer preservado.");
 
 console.log("NEXUS behavior panel contract: OK");
