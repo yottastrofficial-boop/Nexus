@@ -247,3 +247,12 @@ A auditoria da área de dados mostrou que os formulários principais já estavam
 Os metadados mais importantes foram elevados para 11px (rótulo de origem para 10px), com altura de linha adequada para caminhos longos. A área de ações ganhou alvos ligeiramente maiores e texto de 11px. O status de busca e a ajuda de fórmulas também passam a 11px. A alteração não mexe em nomes de campos, tipos, dados, eventos, regras de cálculo ou persistência.
 
 O contrato `editor-data-panel-contract.test.mjs` agora protege esses limites mínimos de leitura e o tamanho dos controles. Validação estática da cascata e dos seletores; execução Node e inspeção visual em Foundry continuam pendentes.
+
+
+## Décima sexta rodada — estado vazio de Organização/Camadas
+
+A inspeção da cascata revelou que o estado vazio da busca de camadas ainda tinha uma regra antiga que o desenhava como caixa tracejada centralizada. Uma regra posterior já o achatava visualmente, mas manter ambas deixava a intenção ambígua e tornava a interface dependente da ordem da cascata.
+
+A regra antiga foi removida em vez de continuar sendo neutralizada por override. O estado vazio permanece como texto de status integrado à árvore, alinhado à esquerda e sem borda/fundo. O status da busca também sobe de 10px para 11px para manter a leitura em painéis estreitos.
+
+Os contratos `editor-menu-no-slop.test.mjs` e `layers-panel-tree-contract.test.mjs` agora impedem o retorno da caixa tracejada. A árvore, o recuo hierárquico, a seleção e os controles de visibilidade/bloqueio não foram alterados. Validação estática; execução Node e inspeção visual no Foundry continuam pendentes.
