@@ -455,7 +455,7 @@ html.nexus-design-system .nexus-library-application .nexus-library-operation-new
   }
 }
 
-/* Etapa 22 — prévias de componentes devem representar a variante configurada sem simular controles ativos. */
+/* Component previews show configured values as static content, never as active controls. */
 html.nexus-design-system .nexus-library-application .nexus-library-component-preview {
   display: grid;
   place-items: center;
