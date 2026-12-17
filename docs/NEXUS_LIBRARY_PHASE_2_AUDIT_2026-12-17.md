@@ -251,3 +251,17 @@ Correção aplicada:
 - Mantida a busca por etiquetas pela sintaxe avançada da busca global; a ordenação por etiqueta também permanece disponível.
 
 Os contratos agora protegem a ausência de estado de filtro invisível e impedem a reintrodução do segundo caminho de filtragem. Não houve alteração nas preferências de recursos, metadados de etiquetas ou ordenação.
+
+## 15. Foco consistente na árvore de pastas
+
+A revisão da navegação por teclado identificou que a árvore implementava foco móvel no elemento `treeitem`, mas a restauração após uma atualização do DOM podia devolver o foco a um botão interno de pasta ou de expansão. Isso criava dois modelos de foco: a navegação por setas focava a linha, enquanto a atualização após clique podia focar um descendente.
+
+Correção aplicada:
+- A renderização identifica a linha proprietária do elemento que estava focado antes de reconstruir a árvore.
+- Depois da reconstrução, restaura o foco diretamente no `treeitem` correspondente, se ele continuar visível.
+- Atualiza o roving tabindex para manter somente esse item como parada de Tab.
+- Preserva a posição de rolagem e mantém seleção/expansão sob responsabilidade dos controladores existentes.
+
+O contrato de UI verifica que a restauração use a linha `treeitem`. Nenhum estado de pasta, persistência, drag-and-drop, seleção ou estilo foi alterado.
+
+Validação: a CI **Validate NEXUS #6724** concluiu com sucesso para o conjunto anterior. A correção desta seção ainda requer uma execução de CI própria.
