@@ -256,3 +256,14 @@ A inspeção da cascata revelou que o estado vazio da busca de camadas ainda tin
 A regra antiga foi removida em vez de continuar sendo neutralizada por override. O estado vazio permanece como texto de status integrado à árvore, alinhado à esquerda e sem borda/fundo. O status da busca também sobe de 10px para 11px para manter a leitura em painéis estreitos.
 
 Os contratos `editor-menu-no-slop.test.mjs` e `layers-panel-tree-contract.test.mjs` agora impedem o retorno da caixa tracejada. A árvore, o recuo hierárquico, a seleção e os controles de visibilidade/bloqueio não foram alterados. Validação estática; execução Node e inspeção visual no Foundry continuam pendentes.
+
+
+## Décima sétima rodada — hierarquia de Propriedades
+
+A revisão do inspetor identificou um padrão visual herdado: subtítulos como “Valores do indicador”, “Organização interna” e “Identificação” eram exibidos em caixa alta, com tracking artificial e tamanho de metadado. Os títulos de seções (“Cartão”, “Componente”, “Indicador” e “Grupo”) também ficavam em 11px, com contraste insuficiente para sua função hierárquica.
+
+Ajustei apenas a tipografia desses títulos no escopo do inspetor: títulos de seção passam a usar o token de corpo (12px), peso 650 e capitalização natural; subtítulos também usam 12px, peso 600 e sem tracking/caixa alta. As linhas divisórias continuam marcando as seções principais; não foram adicionados cartões, fundos ou sombras.
+
+A alteração não muda o DOM, as três abas, os campos condicionais, as ações de restauração, os valores, a seleção, os eventos nem a persistência. O contrato `editor-properties-panel-contract.test.mjs` agora protege essa hierarquia e impede o retorno de microtítulos em caixa alta.
+
+Validação estática da folha e do contrato: realizada. Execução da suíte Node e inspeção visual/funcional no Foundry ainda pendentes.
