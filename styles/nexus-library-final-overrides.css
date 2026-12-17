@@ -353,7 +353,8 @@ html.nexus-design-system .nexus-library-application .nexus-library-operation-new
   font-size: 12px !important;
 }
 
-/* Narrow Library windows retain access to smart views and personal folders. */
+/* Narrow Library windows retain access to smart views and personal folders.
+   Superseded hide-all navigation rules were removed; this is the single layout owner. */
 @media (max-width: 900px) {
   html.nexus-design-system .nexus-library-application .nexus-library-commandbar {
     flex-wrap: wrap !important;
