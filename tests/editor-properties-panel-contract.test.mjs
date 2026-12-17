@@ -32,13 +32,9 @@ for (const hook of [
 assert.ok(!legacy.includes(".nexus-inspector-section {"),
   "O CSS legado não deve continuar definindo superfícies do inspetor.");
 
-const flatSelector = `.nexus-inspector-section,
-  .nexus-group-inspector-block`;
-const flatRuleStart = floating.indexOf(flatSelector);
-assert.notEqual(flatRuleStart, -1, "A regra plana das seções do inspetor deve existir.");
-const flatRuleOpen = floating.indexOf("{", flatRuleStart);
-const flatRuleEnd = floating.indexOf("}", flatRuleOpen);
-const flatRule = floating.slice(flatRuleOpen, flatRuleEnd + 1);
+const flatRuleMatch = floating.match(/\.nexus-menu-panel :is\(\.nexus-inspector-section, \.nexus-group-inspector-block\)\s*\{[^}]*\}/);
+assert.ok(flatRuleMatch, "A regra plana das seções do inspetor deve existir.");
+const flatRule = flatRuleMatch[0];
 assert.match(flatRule, /border-bottom: 1px solid/);
 assert.match(flatRule, /background: transparent/);
 assert.doesNotMatch(flatRule, /border: 1px solid|padding: 12px|background: color-mix/,
