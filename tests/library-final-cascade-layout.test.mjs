@@ -20,7 +20,7 @@ assert.match(css, /\.nexus-library-commandbar\s*\{[\s\S]*?z-index:\s*60[\s\S]*?o
 assert.match(css, /\.nexus-library-new-menu:not\(\[hidden\]\)\s*\{/);
 assert.match(css, /\.nexus-library-actions-popover\s*\{/);
 assert.match(css, /\.nexus-universal-context-menu \.nexus-universal-context-submenu\s*\{/);
-assert.match(css, /@media \(max-width: 760px\)[\s\S]*?grid-template-rows:\s*minmax\(0, 1fr\)/);
+assert.match(css, /@media \(max-width: 760px\)[\s\S]*?grid-template-rows:\s*auto minmax\(0, 1fr\)/);
 assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.nexus-library-operation-footer\s*\{[\s\S]*?grid-row:\s*6/);
 
 assert.match(template, /<section class="nexus-library-operation-footer"[^>]*data-library-operation-footer/);
