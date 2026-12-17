@@ -1,0 +1,136 @@
+# Fase 2 — inventário técnico da Biblioteca
+
+Data: 17/12/2026  
+Branch: `ui/visual-quality-audit-2026-12-17`  
+Base: `main`  
+Escopo desta rodada: inventário estático da estrutura, apresentação e interação da Biblioteca antes de qualquer alteração visual.
+
+## Objetivo
+
+Mapear os componentes reais da Biblioteca, seus contratos de interação e os pontos em que a implementação atual depende de regras históricas ou de compensações na cascata. Esta etapa não altera a interface. As correções serão executadas somente depois de cruzar DOM, CSS, handlers, persistência e testes.
+
+## 1. Estado confirmado da branch
+
+- A branch existe e está 273 commits à frente de `main`, sem commits atrás.
+- `main` não foi modificada.
+- O manifesto carrega, nesta ordem, a folha-base, a camada universal da Biblioteca, o Design System, os painéis flutuantes, os overrides finais da Biblioteca e a camada de qualidade da ficha.
+- A versão declarada no manifesto é 1.0.0.259.
+- O contrato de layout da Biblioteca exige a camada final depois das folhas históricas e antes da camada da ficha.
+
+## 2. Inventário funcional visível no template
+
+Arquivo: `templates/library/library.hbs`
+
+| Área | Elementos e responsabilidades | Contratos a preservar |
+|---|---|---|
+| Abas | Alternância entre áreas abertas da Biblioteca | Tablist, estado ativo e navegação por teclado |
+| Navegação de histórico | Voltar, avançar, subir e breadcrumbs | Estado disabled, caminho atual e histórico |
+| Barra de comandos | Criar, pesquisar, recortar, copiar, colar, renomear, excluir e atualizar | Atalhos, seleção, estados disabled e rótulos acessíveis |
+| Ordenação e visualização | Ordenação por nome/categoria/tipo/origem/tamanho/data/etiqueta; grade ou lista | Preferências, aria-pressed e estado sincronizado |
+| Filtros | Origem, compêndios e tamanho dos itens | Permissões dos compêndios e filtros persistentes |
+| Navegação de conteúdo | Biblioteca, favoritos, recentes, pastas e conjuntos | Identidade dos recursos, hierarquia e seleção |
+| Catálogo | Cabeçalho de lista, filtros por coluna e itens | Ordenação, filtragem, paginação e seleção |
+| Inspector | Detalhes e prévias do recurso selecionado | Contexto, mídia segura, rolagem e seleção |
+| Redimensionamento | Navegação e Inspector | Ponteiro, teclado, limites, aria-valuenow e tokens CSS |
+| Rodapé de operação | Destino, nome, cancelar e confirmar | Visibilidade, confirmação e cancelamento |
+
+O template também expõe menus de criação, ações, filtros de coluna e menu contextual. Esses elementos não devem ser redesenhados sem conferir os handlers que os controlam.
+
+## 3. Achados técnicos confirmados
+
+### 3.1 Geometria duplicada em duas folhas
+
+`styles/nexus-universal-library.css` ainda declara uma geração anterior da geometria:
+- shell em duas colunas;
+- corpo com `display: contents`;
+- navegação e painel de seção posicionados nessa estrutura;
+- workspace com catálogo e Inspector sem coluna explícita para o redimensionador;
+- breakpoint de 720px com navegação horizontal.
+
+`styles/nexus-library-final-overrides.css`, carregada depois, define a geometria efetiva atual:
+- shell em seis faixas;
+- corpo em três colunas: navegação, redimensionador e conteúdo;
+- workspace em três colunas: catálogo, redimensionador e Inspector;
+- rodapé de operação como filho direto do shell;
+- em viewport estreita, navegação oculta e Inspector convertido em painel inferior com redimensionador horizontal.
+
+As duas folhas ainda declaram os mesmos seletores estruturais. Parte das declarações antigas é neutralizada pela camada final e por `!important`. Isso é dívida de cascata, mas não autoriza remoção automática: antes é necessário identificar quais regras universais ainda atendem ao modo sem Design System, a superfícies de prévia e a componentes auxiliares.
+
+### 3.2 Redimensionadores têm contrato funcional real
+
+Arquivo: `scripts/library/library-application.js`
+
+A implementação:
+- mantém larguras separadas para navegação e Inspector;
+- limita navegação a 180–360px e Inspector a 200–460px;
+- atualiza os tokens `--nexus-library-navigation-width`, `--nexus-library-sidebar-width` e `--nexus-library-inspector-width`;
+- oferece redimensionamento por ponteiro com captura e encerramento em pointerup, pointercancel e lostpointercapture;
+- oferece ajuste por setas do teclado, com passo maior usando Shift;
+- mantém aria-valuemin, aria-valuemax e aria-valuenow.
+
+Qualquer mudança na estrutura de grid, nos breakpoints ou nos elementos separadores precisa preservar esses contratos e a direção correta de movimento do Inspector.
+
+### 3.3 O Explorer separa catálogo de persistência
+
+Arquivo: `scripts/library/catalog-explorer.js`
+
+O módulo declara que é responsável por apresentação e seleção do catálogo, recebendo registry e callbacks do chamador. A implementação contém contratos para:
+- identidade de recursos com escopo de provider;
+- referências legadas e referências do Foundry;
+- páginas imutáveis dos providers e cópia local para filtragem;
+- acesso a compêndios conforme permissões do Foundry;
+- ordenação de recentes e retenção de seleção visível;
+- paginação de smart views;
+- prévias seguras de mídia e recursos.
+
+A revisão visual não deve deslocar essas responsabilidades para CSS ou para o template.
+
+## 4. Problemas e riscos priorizados
+
+| Prioridade | Achado | Evidência | Tratamento proposto |
+|---|---|---|---|
+| P0 | Duas gerações de layout disputam os mesmos seletores | Regras estruturais em universal e final overrides | Consolidar por proprietário, mantendo uma única definição efetiva por modo e breakpoint |
+| P0 | Uso amplo de `!important` na geometria final | A camada final precisa neutralizar a geometria antiga | Reduzir a necessidade de prioridade após remover a origem do conflito, sem enfraquecer contratos |
+| P1 | Breakpoints antigos e atuais descrevem comportamentos diferentes | 720px na camada universal e 760px na camada final | Definir matriz de largura e validar transições, sem escolher breakpoint por conveniência |
+| P1 | A barra de comandos concentra muitas ações | Busca, edição, ordenação, visualização, filtros e backup no mesmo toolbar | Rever agrupamento e prioridade por frequência/tarefa; não remover capacidades |
+| P1 | Navegação, catálogo e Inspector precisam de hierarquia inequívoca | Três áreas independentes com redimensionadores | Rever proporções, títulos, estados vazios, seleção e comportamento em largura reduzida |
+| P1 | Menu de criação e menu de ações têm muitos destinos | Sete opções de criação e seis ações de backup/integridade | Agrupar semanticamente, conferir descoberta e foco, preservar comandos |
+| P2 | Metadados e prévias precisam de matriz de legibilidade | Há prévias de tipos distintos no Explorer | Testar imagem, áudio, vídeo, fonte, tema, componente, layout e conteúdo indisponível |
+| P2 | Contratos automatizados não comprovam a experiência renderizada | Testes estáticos cobrem estrutura e propriedades | Complementar com execução real no Foundry 14.360 |
+
+## 5. Matriz de inspeção visual e funcional obrigatória
+
+A Biblioteca deverá ser conferida nas seguintes combinações:
+
+- Desktop amplo: navegação, catálogo e Inspector lado a lado; testar ambos os redimensionadores.
+- Desktop intermediário: conferir truncamento, rolagem, barra de comandos e limites mínimos.
+- Janela estreita: conferir transição para Inspector inferior, acesso à navegação e ausência de conteúdo inacessível.
+- Catálogo em grade e em lista.
+- Sem seleção, seleção única e seleção múltipla.
+- Busca vazia, busca com resultados, busca sem resultados e filtros combinados.
+- Pastas vazias, pastas aninhadas, favoritos, recentes e conjuntos.
+- Inspector com recurso de cada família e sem recurso selecionado.
+- Menu de criação, menu de ações, filtros de coluna e menu contextual.
+- Operações com confirmação, cancelamento, erro e sucesso.
+- Foco por teclado, Escape, leitores de tela e estados disabled.
+- Temas disponíveis do Foundry e tema próprio do NEXUS.
+
+## 6. Sequência segura de implementação
+
+1. Mapear todas as regras da Biblioteca por componente, seletor, folha, breakpoint e estado.
+2. Cruzar cada regra com o DOM do template e com a lógica que injeta conteúdo dinâmico.
+3. Identificar regras realmente inertes, regras de fallback e regras que ainda atendem a modos distintos.
+4. Consolidar primeiro a geometria estrutural e os redimensionadores; não misturar essa mudança com redesenho de cartões ou tipografia.
+5. Reorganizar a barra de comandos e os menus por prioridade de tarefa, preservando cada ação e seus atributos.
+6. Revisar navegação, catálogo e Inspector separadamente, com estados vazios, carregamento, erro e seleção.
+7. Adicionar ou atualizar contratos automatizados por comportamento visual relevante.
+8. Executar `node tests/run-all.mjs`, validação do pacote e CI.
+9. Fazer homologação visual e funcional no Foundry VTT 14.360 antes de declarar a fase concluída.
+
+## 7. Limites desta rodada
+
+Esta é uma auditoria estática de arquivos e contratos. Não houve alteração de CSS, templates, JavaScript, persistência, versão ou manifesto. A inspeção real no Foundry ainda não foi realizada; portanto, nenhum resultado visual foi declarado como homologado.
+
+## Critério de conclusão da Fase 2
+
+A Biblioteca só será considerada modernizada quando a cascata tiver propriedade clara, os componentes refletirem suas tarefas, todos os estados e breakpoints estiverem cobertos, os contratos funcionais permanecerem íntegros, a suíte e o pacote forem aprovados e a interface for validada no Foundry real.
