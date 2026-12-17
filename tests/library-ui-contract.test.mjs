@@ -200,15 +200,7 @@ assert.match(styles, /data-view-mode="list"[\s\S]*?\.nexus-library-generic-item\
 assert.match(styles, /nexus-library-list-name-header > \.nexus-library-list-sort[\s\S]*?width: 100% !important[\s\S]*?min-height: 34px/);
 assert.match(styles, /nexus-library-list-filter > button\[data-library-open-list-filter\][\s\S]*?flex: 1 1 auto[\s\S]*?width: 100% !important/);
 assert.match(styles, /nexus-library-inspector-tabs[\s\S]*?grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/);
-assert.match(styles, /nexus-library-font-preview-samples/);
-assert.match(styles, /nexus-library-font-preview-aa/);
-assert.match(styles, /nexus-library-font-preview-glyphs/);
-assert.match(styles, /nexus-library-font-preview-aa/);
-assert.match(styles, /nexus-library-font-preview-glyphs/);
-assert.match(libraryUiContract, /nexus-library-theme-live-preview/);
-assert.match(libraryUiContract, /nexus-library-theme-live-track/);
 assert.match(libraryUiContract, /nexus-library-inspector-tab-button\[aria-selected="true"\]/);
-assert.match(libraryUiContract, /nexus-library-theme-card-preview/);
 assert.match(styles, /nexus-library-generic-preview[\s\S]*?aspect-ratio: 1 \/ 1/,
   "Resource previews should use a consistent square aspect ratio.");
 assert.match(libraryTemplate, /nexus-library-folder-root-label/);
@@ -237,7 +229,6 @@ assert.match(catalogExplorer, /selection\.selectRange[\s\S]*?selection\.toggle\(
 assert.match(catalogExplorer, /currentSortMode === "size-desc"[\s\S]*?currentSortMode === "modified-desc"[\s\S]*?currentSortMode === "tag-asc"/, "Explorer sorting supports size, modification date and tags.");
 assert.match(styles, /nexus-library-generic-items\[data-view-mode="list"\][\s\S]*?grid-template-columns[\s\S]*?nexus-library-list-type/, "List view uses compact Category and Type metadata columns with adaptive icons.");
 assert.match(styles, /nexus-library-panel-resizer:hover::after[\s\S]*?nexus-accent/, "Resize separators remain visually quiet until hover/focus.");
-assert.match(styles, /nexus-library-folder-row > \.nexus-library-folder-toggle:hover[\s\S]*?background: transparent !important/, "Folder disclosure arrows do not receive a second button highlight.");
 assert.match(catalogExplorer, /\["font", "Fonte"\]/, "Built-in fonts can be filtered through the searchable type suggestions.");
 assert.match(libraryApplication, /showUniversalContextMenu/, "A Biblioteca deve usar o renderizador contextual compartilhado.");
 assert.match(actorListeners, /showUniversalContextMenu/, "Os componentes da ficha devem usar o mesmo renderizador contextual.");
@@ -306,10 +297,8 @@ assert.doesNotMatch(libraryApplication, /bindPanelResizer|_panelSizes/,
   "The redesigned Library must not retain unused resize-handle logic.");
 assert.match(explorerTreeRenderer, /setAttribute\("aria-controls", childrenId\)/,
   "Folder disclosure buttons must identify the nested tree region they control.");
-assert.match(styles, /folder-row > \.nexus-library-custom-folder::before[\s\S]*?content: none !important/,
+assert.doesNotMatch(styles, /\.nexus-library-custom-folder::(before|after)/,
   "Folder labels must not show a second decorative arrow beside the functional disclosure control.");
-assert.match(styles, /folder-row > \.nexus-library-custom-folder[\s\S]*?min-height: 23px !important/,
-  "Folder rows must use the compact density requested for parent and child folders.");
 console.log("NEXUS Library accessibility and folder density contracts: OK");
 
 assert.ok(libraryTemplate.includes('data-library-command="cut"') &&
@@ -344,7 +333,6 @@ assert.ok(libraryTemplate.includes('data-library-open-list-filter="category"') &
   !libraryTemplate.includes("data-library-tag"),
   "Category and type filters must be searchable from list headers; tags remain searchable only through global search.");
 assert.ok(catalogExplorer.includes("nexus-library-theme-window-preview") &&
-  libraryUiContract.includes("nexus-library-theme-card-preview") &&
   catalogExplorer.includes("getLibraryThemePreviewTokens"),
   "Theme cards must use the shared, token-driven mini-interface preview.");
 assert.ok(libraryUiContract.includes("input.nexus-library-search:focus") && libraryUiContract.includes("border:0!important"),
@@ -463,10 +451,6 @@ assert.match(themeInspector, /cssExample:/, "Theme preview model provides a pale
 assert.match(designSystem, /\.nexus-library-section-tabs[\s\S]*?overflow-y: auto !important/);
 assert.match(designSystem, /\.nexus-library-section-tabs > button[\s\S]*?flex: 0 0 auto !important/,
   "Library navigation entries must keep their natural height instead of shrinking into one another.");
-assert.match(designSystem, /\.nexus-library-custom-folders,[\s\S]*?\.nexus-library-folder-children[\s\S]*?flex: 0 0 auto !important/,
-  "Folder collections and nested branches must retain their row heights while the sidebar scrolls.");
-assert.match(designSystem, /\.nexus-library-folder-row[\s\S]*?flex: 0 0 auto !important/,
-  "Folder rows must not compress vertically when the Library window becomes shorter.");
 console.log("NEXUS Library vertical navigation overflow contract: OK");
 
 

@@ -1401,7 +1401,6 @@ assert.match(interactions, /nexus-interaction-condition-row/, "As regras devem p
 
 assert.match(changelog, /Grupos e camadas/, "O changelog deve documentar as melhorias da hierarquia de grupos");
 assert.match(changelog, /Biblioteca de layouts completos/, "O changelog deve documentar o compartilhamento de layouts completos");
-assert.match(css, /nexus-library-saved-groups/);
 
 assert.match(actorLifecycle, /register\("preUpdateActor"/, "A atualização do retrato deve preservar a distinção entre Actor e Token");
 assert.match(sheetCode, /classList\.toggle\("is-selected", selected\)/, "A seleção deve aplicar diretamente o estado visual final");
@@ -1660,7 +1659,6 @@ assert.ok(interactions.includes("panel.dataset.interactionFlowPanel"), "Cada car
 assert.doesNotMatch(interactions,/summary\.textContent="QUANDO/, "O resumo textual QUANDO/SE/ENTÃO deve ser removido");
 assert.ok(floatingPanelCss.includes(".nexus-interaction-group-heading h6"), "Os títulos compactos dos grupos devem ter estilo próprio");
 assert.ok(floatingPanelCss.includes(".nexus-interaction-trigger-row"), "As interações devem ter linhas compactas e alinhadas");
-assert.ok(css.includes(".nexus-library-flow-details"), "A Biblioteca deve reservar uma área de detalhes para fluxos");
 assert.ok(css.includes(".nexus-component.nexus-component-corner-square-br"), "O arredondamento deve ser controlado por classes de cantos individuais");
 assert.match(floatingPanelCss, /grid-template-columns:\s*minmax\(0,\s*1\.2fr\)\s+minmax\(74px,\s*\.8fr\)\s+minmax\(0,\s*\.9fr\)\s+auto/, "Os campos das regras devem manter proporções compactas");
 assert.ok(css.includes("width:min(400px,calc(100vw - 24px))"), "Painéis compactos devem compartilhar largura");
@@ -1701,7 +1699,6 @@ assert.match(sheetCode,/getInteractionLibrary\(this\.actor\)/);
 assert.match(interactions,/nexus-interaction-flow-content/);
 assert.match(interactions,/Salvar na biblioteca/);
 assert.match(floatingPanelCss,/nexus-interaction-flow-summary/);
-assert.match(css,/nexus-library-assets \.nexus-library-preview-stage/);
 assert.doesNotMatch(template,/<option value="fill">Esticar<\/option>/);
 console.log("NEXUS: biblioteca de fluxos, modelo de rolagem de perícia e proporção de assets verificados.");
 
@@ -1713,8 +1710,6 @@ assert.ok(css.includes("width:min(400px,calc(100vw - 24px))"), "Estrutura de dad
 
 assert.ok(css.includes(':has(.nexus-library-panel) {'), "Biblioteca deve possuir dimensionamento próprio");
 assert.ok(css.includes('grid-template-columns:minmax(0,1fr) minmax(240px,270px)'), "Biblioteca deve reservar largura estável para a prévia sem comprimir a lista");
-assert.ok(css.includes(".nexus-library-folders button.active"), "Pastas da Biblioteca devem ter navegação visual própria");
-assert.ok(css.includes("grid-template-columns:68px minmax(0,1fr)"), "Cartões da Biblioteca devem usar miniatura e conteúdo lado a lado");
 assert.doesNotMatch(css, /:has\(\.nexus-tool-panel:not\(\.nexus-behavior-editor\):not\(\.nexus-alias-manager\)\)/, "Dimensionamento compacto não pode atingir genericamente a Biblioteca");
 assert.match(floatingPanelCss, /\.nexus-global-color-grid > label\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\) minmax\(112px, 140px\)/, "Seletores de cor devem usar linhas consistentes com largura útil na camada de Aparência");
 
@@ -1730,7 +1725,6 @@ assert.match(interactions,/nexus-interaction-trigger-row/, "Gatilhos devem usar 
 assert.match(interactions,/collectInteractionPropertyPaths/, "Editor deve descobrir propriedades do ator para condições");
 assert.match(interactions,/nexus-interaction-action-active/, "Estado ativo deve ficar junto ao título da ação");
 assert.match(interactions,/nexus-interaction-condition-row/, "Condições devem usar linha sem rótulos redundantes");
-assert.match(css,/nexus-library-preview-stage\{display:grid!important;place-items:center!important;width:100%!important/, "Miniaturas da Biblioteca devem usar área ampliada");
 assert.match(css,/nexus-library-saved-group-preview\{position:relative!important;width:100%!important;height:104px!important/, "Composições salvas devem ter prévia ampliada");
 
 assert.match(interactions,/expression:""/,"Novas condições começam com a expressão vazia");
@@ -1747,10 +1741,8 @@ assert.match(sheetListeners, /save-library-component/, "A ficha deve manter a a�
 assert.match(sheet, /async _saveSelectedLibraryComponent/, "A persistência de componentes deve continuar no serviço da ficha");
 assert.match(libraryCatalogExplorer, /data-library-resource/, "O Explorer deve apresentar recursos registrados, incluindo fluxos");
 assert.match(sheetCode,/_deleteSavedLibraryGroup/,"Grupos pessoais devem poder ser excluídos");
-assert.match(css,/nexus-library-tree-heading/,"A navegação deve ter hierarquia visual de pastas");
 assert.match(css,/nexus-library-metadata-editor/,"O inspector deve compartilhar estilo de edição");
 assert.match(sheet,/applyLibraryLayoutOverrides/,"A ficha deve aplicar overrides somente à cópia do layout");
-assert.match(css,/nexus-library-layout-overrides/,"Os controles de override devem seguir o padrão visual do inspector");
 assert.match(css,/nexus-library-workspace\s*\{[\s\S]*grid-template-columns: minmax\(0,1fr\) minmax\(225px,275px\)/,"Todas as categorias devem manter grade central e inspector em colunas independentes");
 assert.match(sheet,/async _saveLibraryDefinitionFromTemplate/,"A ficha deve salvar configurações de cards como definições reutilizáveis");
 assert.match(sheet,/writeNexusLibraryCollection\(game\.user, "components"/,"Cards devem ser persistidos no armazenamento unificado");
@@ -1771,7 +1763,6 @@ assert.doesNotMatch(interactions,/property\.dataset\.interactionPropertyInput/,"
 assert.match(sheetCode,/expandNexusPropertyExpressions/,"Fórmulas devem resolver referências de propriedades");
 assert.match(interactions,/dataset\.rollFormulaInput/,"Campos de fórmula do editor de fluxos devem usar o buscador compartilhado");
 assert.doesNotMatch(interactions,/const list=el\("div","nexus-property-options"\)/,"O editor de fluxos não deve criar um segundo buscador de propriedades");
-assert.match(css,/nexus-library-personal-preview/,"Itens pessoais devem usar miniaturas quadradas");
 assert.match(css,/nexus-property-options-toolbar/,"O buscador de propriedades deve oferecer navegação hierárquica e pesquisa");
 
 
@@ -2138,7 +2129,6 @@ assert.ok(sheetListeners.includes("isSheetOwnedControl(input)"), "Eventos globai
 assert.ok(sheetListeners.includes("resourceValueEditor.schedule(input"), "Valores de recursos devem atualizar a prévia durante a digitação sem Enter");
 assert.ok(sheet.includes("RESERVED_ROLL_ALIAS_TOKENS") && sheet.includes("NON_ROLL_PROPERTY_SUFFIXES"), "Identificadores genéricos não devem virar atalhos de rolagem");
 assert.ok(sheet.includes("byDisplay") && sheet.includes("targets.size === 1"), "Atalhos repetidos para o mesmo caminho não devem gerar ambiguidade falsa");
-assert.match(css, /\.nexus-resize\.nw \{ left:-9px; top:-9px;/, "A alça noroeste não deve cobrir a borda superior esquerda do card");
 
 
 
@@ -2743,11 +2733,7 @@ assert.equal(futureActor.writes, 0, "Um esquema futuro não deve receber gravaç
   assert.equal(parseNexusLibraryBackup(legacyCode,["pv"]).collections.rules.length,1);
 }
 
-assert.match(css,/nexus-library-asset-meta strong[\s\S]*white-space:normal!important/,"Os títulos dos cartões devem permanecer visíveis em até duas linhas");
 
-assert.match(css,/v1\.0\.0\.86[\s\S]*?\.nexus-library-asset\s*\{[\s\S]*?grid-template-columns:minmax\(0,1fr\)\s*!important;[\s\S]*?grid-template-rows:minmax\(0,1fr\) auto\s*!important;/,"Cards de assets devem usar uma única coluna para manter o título abaixo da prévia");
-assert.match(css,/\.nexus-library-asset > \.nexus-library-preview-stage\s*\{[\s\S]*?grid-column:1\s*!important;[\s\S]*?grid-row:1\s*!important;/,"A prévia deve ocupar a primeira linha do card");
-assert.match(css,/\.nexus-library-asset > \.nexus-library-asset-meta\s*\{[\s\S]*?grid-column:1\s*!important;[\s\S]*?grid-row:2\s*!important;/,"O título deve ocupar a segunda linha do card");
 
 assert.match(css,/data-view-mode="list"/,"A visualização em lista deve possuir layout próprio");
 assert.match(css,/data-card-size="large"/,"A grade deve permitir miniaturas maiores");

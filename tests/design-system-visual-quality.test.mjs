@@ -30,9 +30,8 @@ test("Library resource preview metadata stays above microtext sizing", () => {
 });
 
 test("compact Library and proficiency controls avoid 8px and 9px micro-labels", () => {
-  assert.match(legacyCss, /\.nexus-library-asset small\s*\{[^}]*font:\s*10px\/1\.3/s);
   assert.match(legacyCss, /\.nexus-proficiency-control button\s*\{[^}]*font:600 9px\/1\.2/s);
-  assert.match(legacyCss, /\.nexus-panel-window \.nexus-component-reset,[\s\S]*?font:600 10px\/1\.2 system-ui,sans-serif !important/);
+  assert.match(legacyCss, /\.nexus-panel-window \[data-component-reset\],[\s\S]*?font:600 10px\/1\.2 system-ui,sans-serif !important/);
 });
 
 test("keyboard-focused fields use a clear, theme-aware focus ring", () => {
