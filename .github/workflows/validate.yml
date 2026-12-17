@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - "refactor/**"
+      - "integration/**"
 
 permissions:
   contents: read
