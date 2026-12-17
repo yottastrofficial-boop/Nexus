@@ -185,3 +185,20 @@ Estas comparações foram feitas depois da integração da PR #309. As contagens
 - **Decisão:** não mesclar nem portar o arquivo antigo. A main possui contrato mais seguro para ApplicationV2 e o teste de aplicação já está idêntico.
 
 **Resultado desta rodada:** quatro branches órfãs foram examinadas em nível de arquivo/contrato. Nenhuma exigiu integração. Não foram apagadas branches nem encerradas PRs.
+
+
+## PR #310 — breadcrumbs adaptativos e prévia de drop do Canvas
+
+- PR: https://github.com/yottastrofficial-boop/Nexus/pull/310
+- Base: main em 87c1c3b0a1cb6d0d508e8923b5b965875497be07.
+- Merge por squash: 74454967eab1f21a133e8bb602523956053b91d8.
+- Biblioteca: preserva o primeiro e o último nível do caminho, substitui ancestrais intermediários por elipse quando a largura não comporta o caminho completo e mantém os ancestrais mais próximos que couberem. A elipse navega para o nível intermediário oculto mais próximo.
+- Ciclo de vida: ResizeObserver acompanha mudanças de largura; o controlador é descartado ao ser substituído e ao fechar a aplicação.
+- Canvas: a prévia usa dimensões declaradas no recurso ou dimensões canônicas do tipo, centraliza no cursor, respeita os limites visíveis e mantém o mesmo centro na posição final de inserção.
+- Dragover: como DataTransfer pode proteger o conteúdo durante a movimentação, o Explorer mantém metadados transitórios em memória compartilhada e os limpa no dragend. O payload transferido/persistido não foi alterado.
+- Imagens: thumbnails só são usadas em fontes permitidas; falhas de carregamento removem a imagem sem quebrar a prévia.
+- Testes adicionados: library-breadcrumb-layout.test.mjs, library-drop-preview.test.mjs e library-navigation-visual-contract.test.mjs.
+- CI pré-merge no HEAD d038ed05e2a6f191a5fd87e5fccdad67ae74f443: sintaxe 125/125; suíte 151/151 arquivos de teste; pacote Foundry construído e validado; publicação ignorada.
+- CI pós-merge disparado no commit 74454967eab1f21a133e8bb602523956053b91d8; resultado ainda pendente no momento desta atualização documental.
+- Nenhum schema, dado persistido ou contrato público foi alterado. Versão estável permanece 1.0.0.259; sem tag, release ou publicação.
+- Homologação visual/funcional no Foundry VTT 14.360 continua pendente.
