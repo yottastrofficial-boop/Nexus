@@ -517,7 +517,7 @@ export function getLibraryResourceBarCardPreviewModel(resource = {}, resolved = 
   );
   return Object.freeze({
     type,
-    label: String(settings.customLabel ?? settings.resourceLabel ?? settings.sheetContent1 ?? settings.label ?? resource.name ?? resource.label ?? "Recurso").slice(0, 48),
+    label: String(settings.customLabel ?? (String(settings.sheetContent1 ?? "").trim() || String(settings.resourceLabel ?? "").trim() || settings.label || resource.name || resource.label || "Recurso")).slice(0, 48),
     ...range
   });
 }
@@ -679,16 +679,16 @@ export function getLibraryResourcePreviewModel(resource = {}, resolved = {}) {
       ? getLibraryResourcePreviewModel({ kind: "media", reference: { collection: "media" } }, { path: source })
       : null;
     const previewLabel = String(
-      type === "sheet-resource" ? settings.sheetContent1 ?? data.sheetContent1 ?? "PV"
+      type === "sheet-resource" ? (String(settings.sheetContent1 ?? data.sheetContent1 ?? "").trim() || "PV")
         : type.replace(/[^a-z0-9]/gi, "").toLowerCase() === "resourcemeter"
-          ? settings.customLabel ?? settings.resourceLabel ?? data.resourceLabel ?? settings.label ?? resource.name ?? "Medidor"
+          ? settings.customLabel ?? (String(settings.resourceLabel ?? data.resourceLabel ?? "").trim() || settings.label || resource.name || "Medidor")
           : settings.customLabel ?? data.customLabel ?? settings.label ?? settings.title ?? data.label ?? resource.name ?? type
     ).slice(0, 80);
     const safePreviewColor = value => typeof value === "string" && /^#[0-9a-f]{3,8}$/i.test(value) ? value : "";
     const sheetResource = type === "sheet-resource";
-    const sheetResourceIcon = sheetResource ? String(settings.sheetContent2 ?? data.sheetContent2 ?? "❤️").slice(0, 32) : "";
-    const resourceColor = sheetResource ? safePreviewColor(settings.sheetColor ?? data.sheetColor) : "";
-    const resourceTrackColor = sheetResource ? safePreviewColor(settings.sheetTrackColor ?? data.sheetTrackColor) : "";
+    const sheetResourceIcon = sheetResource ? (String(settings.sheetContent2 ?? data.sheetContent2 ?? "").trim() || "❤️").slice(0, 32) : "";
+    const resourceColor = sheetResource ? (safePreviewColor(settings.sheetColor ?? data.sheetColor) || "#d94b4b") : "";
+    const resourceTrackColor = sheetResource ? (safePreviewColor(settings.sheetTrackColor ?? data.sheetTrackColor) || "#080d14") : "";
     const resourceOrientation = sheetResource && settings.sheetOrientation === "vertical" ? "vertical" : "horizontal";
     const previewValue = String(
       settings.previewValue ?? settings.value ?? settings.text ?? data.previewValue ?? data.text ?? ""
