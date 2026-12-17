@@ -320,8 +320,10 @@ const folderThemePage = await registry.list({ libraryFolderId: "nexus-base-nexus
 assert.ok(folderThemePage.items.some(item => item.reference?.id === "theme-preview"),
   "The unified registry must discover default-folder resources without explicit personal assignments.");
 const unifiedPage = await registry.list({ limit: 2 });
-assert.equal(unifiedPage.items.length, 4,
-  "Cada provedor pode contribuir uma página para o mesmo explorador.");
+assert.equal(unifiedPage.items.length, 2,
+  "O registro deve devolver uma página global, não concatenar páginas independentes dos providers.");
+assert.equal(unifiedPage.sortComplete, true,
+  "Os providers nativos declaram ordenação estável e permitem mesclagem global.");
 assert.deepEqual(unifiedPage.sources.map(source => source.providerId).sort(),
   ["foundry-documents", "nexus-library"]);
 assert.equal(unifiedPage.hasMore, true);
@@ -363,6 +365,40 @@ const excludedFoundryReference = await registry.list({
   references: [{ providerId: "foundry-documents", id: "Scene.xyz" }]
 });
 assert.equal(excludedFoundryReference.total, 0);
+
+const sortedRegistry = createLibraryResourceRegistry();
+const sortedProvider = (id, names) => ({
+  id,
+  supportsStableSort: true,
+  list: async ({ limit = 2, cursor = null } = {}) => {
+    const offset = Number(cursor?.offset ?? 0);
+    const items = names.slice(offset, offset + limit).map((name, index) => ({
+      id: `${id}-${offset + index}`, kind: "asset", type: "test", name, reference: {}
+    }));
+    return {
+      items,
+      total: names.length,
+      hasMore: offset + items.length < names.length,
+      nextCursor: { offset: offset + items.length }
+    };
+  }
+});
+sortedRegistry.register(sortedProvider("provider-alpha", ["A", "C", "E", "G"]));
+sortedRegistry.register(sortedProvider("provider-beta", ["B", "D", "F", "H"]));
+const sortedPages = [];
+let sortedCursor = {};
+let sortedResult;
+do {
+  sortedResult = await sortedRegistry.list({ limit: 3, cursor: sortedCursor, sortMode: "name-asc" });
+  sortedPages.push(...sortedResult.items.map(item => item.name));
+  sortedCursor = sortedResult.cursor;
+} while (sortedResult.hasMore);
+assert.deepEqual(sortedPages, ["A", "B", "C", "D", "E", "F", "G", "H"],
+  "The registry must globally merge provider pages and retain unconsumed lookahead items.");
+assert.equal(new Set(sortedPages).size, sortedPages.length,
+  "Global pagination must neither repeat nor drop buffered resources.");
+assert.equal(sortedResult.sortComplete, true);
+assert.equal(sortedResult.total, 8);
 
 const brokenRegistry = createLibraryResourceRegistry();
 brokenRegistry.register({
