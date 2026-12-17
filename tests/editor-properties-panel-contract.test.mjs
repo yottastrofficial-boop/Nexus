@@ -53,4 +53,16 @@ assert.ok(floating.includes(":not(.nexus-inspector-tabs button):not(.nexus-data-
 assert.equal((floating.match(/:not\(\.nexus-inspector-tabs button\):not\(\.nexus-data-mode button\)/g) || []).length, 3,
   "Regras genéricas de botão base, hover e disabled devem excluir as abas.");
 
+
+const propertyHeadingRules = floating.slice(floating.lastIndexOf("/* Properties inspector:"));
+const sectionHeadingRule = propertyHeadingRules.match(/:is\(\.nexus-inspector-section-heading, \.nexus-group-inspector-heading\)[\s\S]*?\{[^}]*\}/)?.[0] ?? "";
+const subsectionHeadingRule = propertyHeadingRules.match(/:is\(\.nexus-inspector-subsection h5, \.nexus-group-inspector-block h5\)\s*\{[^}]*\}/)?.[0] ?? "";
+assert.ok(sectionHeadingRule, "Os títulos das seções de Propriedades precisam de hierarquia própria.");
+assert.match(sectionHeadingRule, /font-size: var\(--nexus-type-body, 12px\)/);
+assert.match(sectionHeadingRule, /text-transform: none/);
+assert.ok(subsectionHeadingRule, "Os subtítulos de Propriedades precisam de hierarquia própria.");
+assert.match(subsectionHeadingRule, /font-size: var\(--nexus-type-body, 12px\)/);
+assert.match(subsectionHeadingRule, /letter-spacing: 0/);
+assert.match(subsectionHeadingRule, /text-transform: none/);
+
 console.log("NEXUS properties panel contract: OK");
