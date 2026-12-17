@@ -596,3 +596,30 @@ html.nexus-design-system .nexus-library-application .nexus-library-resource-mete
   font-size: 10px;
   color: var(--nexus-panel-muted, #a5b6c9);
 }
+html.nexus-design-system .nexus-library-application .nexus-library-component-preview-resource-identity {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 7px;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-component-preview-resource-icon {
+  flex: 0 0 auto;
+  color: var(--nexus-resource-color, var(--nexus-highlight-color, #78b7e8));
+  font-size: 14px;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-component-preview-surface[data-component-type="sheet-resource"] .nexus-library-component-preview-track {
+  background: var(--nexus-resource-track-color, var(--nexus-panel-input, #111b27));
+}
+html.nexus-design-system .nexus-library-application .nexus-library-component-preview-surface[data-component-type="sheet-resource"] .nexus-library-component-preview-track > i {
+  background: var(--nexus-resource-color, var(--nexus-highlight-color, #78b7e8));
+}
+html.nexus-design-system .nexus-library-application .nexus-library-component-preview-track.is-vertical {
+  display: flex;
+  align-items: flex-end;
+  width: 9px;
+  height: 58px;
+  justify-self: center;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-component-preview-track.is-vertical > i {
+  width: 100%;
+}
