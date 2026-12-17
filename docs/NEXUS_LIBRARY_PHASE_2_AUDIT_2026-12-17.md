@@ -265,3 +265,18 @@ Correção aplicada:
 O contrato de UI verifica que a restauração use a linha `treeitem`. Nenhum estado de pasta, persistência, drag-and-drop, seleção ou estilo foi alterado.
 
 Validação: a CI **Validate NEXUS #6724** concluiu com sucesso para o conjunto anterior. A correção desta seção ainda requer uma execução de CI própria.
+
+## 16. Responsabilidade única para Ctrl+A no catálogo
+
+A revisão dos atalhos encontrou dois listeners tratando o mesmo Ctrl+A quando o foco estava em um recurso do catálogo:
+- O listener delegado do Explorer selecionava os recursos carregados e atualizava o estado visual/ARIA.
+- O listener geral da aplicação repetia a seleção e sincronizava a barra de comandos.
+
+A duplicidade foi corrigida sem retirar o atalho global:
+- Quando o alvo está dentro de `[data-library-generic-items]`, o Explorer permanece como proprietário da seleção; a aplicação apenas atualiza a barra de comandos.
+- Quando o foco está em outra área não editável da Biblioteca, o listener geral continua selecionando os recursos disponíveis.
+- Campos editáveis continuam excluídos do atalho global, preservando a seleção nativa de texto.
+
+Foi acrescentado um contrato automatizado para impedir que a aplicação volte a chamar `selectAllVisible` quando o catálogo já controla a operação.
+
+Validação anterior à correção: **Validate NEXUS #6728** concluiu com sucesso. A alteração e o novo contrato precisam de uma execução própria antes de serem considerados aprovados.
