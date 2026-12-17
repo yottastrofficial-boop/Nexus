@@ -40,11 +40,11 @@ assert.match(menuButtons, /font-size: 12px/);
 assert.match(operationPath, /font-size: 11px/);
 
 
-assert.equal((css.match(/\\.nexus-library-operation-summary span\\s*\\{/g) ?? []).length, 1);
-assert.equal((css.match(/\\.nexus-library-component-preview-surface\\s*\\{/g) ?? []).length, 1);
-assert.equal((css.match(/\\.nexus-library-component-preview-value\\s*\\{/g) ?? []).length, 1);
-assert.match(css, /\\.nexus-library-component-preview-surface\\s*\\{[^}]*min-height: 76px;[^}]*padding: 11px 13px;[^}]*nexus-radius-panel/);
-assert.match(css, /\\.nexus-library-component-preview-value\\s*\\{[^}]*font-size: 21px;[^}]*line-height: 1\\.2/);
+assert.equal((css.match(/\.nexus-library-operation-summary span\s*\{/g) ?? []).length, 1);
+assert.equal((css.match(/\.nexus-library-component-preview-surface\s*\{/g) ?? []).length, 1);
+assert.equal((css.match(/\.nexus-library-component-preview-value\s*\{/g) ?? []).length, 1);
+assert.match(css, /\.nexus-library-component-preview-surface\s*\{[^}]*min-height: 76px;[^}]*padding: 11px 13px;[^}]*nexus-radius-panel/);
+assert.match(css, /\.nexus-library-component-preview-value\s*\{[^}]*font-size: 21px;[^}]*line-height: 1\.2/);
 
 console.log("NEXUS final library cascade and footer layout: OK");
 
