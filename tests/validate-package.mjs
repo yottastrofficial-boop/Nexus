@@ -1353,12 +1353,12 @@ for (let index = 0; index < css.length; index++) {
   }
   if (quote) {
     if (escaped) { escaped = false; continue; }
-    if (char === "\\\\") { escaped = true; continue; }
+    if (char === "\\") { escaped = true; continue; }
     if (char === quote) quote = "";
     continue;
   }
   if (char === "/" && next === "*") { inComment = true; index++; continue; }
-  if (char === "\\\"" || char === "\\'") { quote = char; continue; }
+  if (char === '"' || char === "'") { quote = char; continue; }
   if (char === "{") depth++;
   if (char === "}") depth--;
   assert.ok(depth >= 0, "CSS fecha um bloco antes de abri-lo");
