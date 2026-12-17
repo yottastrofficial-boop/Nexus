@@ -212,21 +212,22 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel button:hover {
 }
 
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-inspector-context {
-  margin: -4px 0 8px;
-  padding: 8px 10px;
-  border: 1px solid var(--nexus-border, #52647b);
-  border-radius: 7px;
-  color: var(--nexus-text-muted, #aab7c6);
-  background: color-mix(in srgb, var(--nexus-panel, #273443) 82%, transparent);
-  font-size: 0.82rem;
-  line-height: 1.4;
+  margin: 0 0 10px;
+  padding: 8px 0;
+  border: 0;
+  border-radius: 0;
+  color: var(--nexus-panel-muted, #a5b6c9);
+  background: transparent;
+  font-size: var(--nexus-type-body, 12px);
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-inspector-context[data-context-kind="component"],
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-inspector-context[data-context-kind="group"] {
-  color: var(--nexus-text, #e7edf4);
-  border-color: color-mix(in srgb, var(--nexus-accent, #78b7e8) 48%, var(--nexus-border, #52647b));
+  padding-left: 9px;
+  border-left: 2px solid var(--nexus-highlight-color, #78b7e8);
+  color: var(--nexus-panel-text, #edf2f8);
 }
 
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-component-inspector {
