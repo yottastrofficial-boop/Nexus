@@ -148,6 +148,12 @@ export function formatLibraryCatalogCount({ loadedCount = 0, total = 0, hasMore 
     : `${loaded} exibidos · ${found} encontrados${sourceWarning}`;
 }
 
+/** Returns the canonical value and label used by the catalog's type filter. */
+export function getLibraryTypeFilterOption(resource) {
+  const value = String(resource?.type ?? "").trim();
+  return value ? Object.freeze({ value, label: value }) : null;
+}
+
 export function mergeLibraryResourcePages(previousResources, nextResources) {
   const merged = [];
   const seen = new Set();
