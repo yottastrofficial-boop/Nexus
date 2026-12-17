@@ -173,3 +173,13 @@ Os botões já tinham um indicador de foco visível, mas campos de texto, seleto
 A alteração é exclusivamente visual: não muda foco programático, ordem de tabulação, eventos, valores ou dimensões dos controles. O teste `design-system-visual-quality.test.mjs` agora protege a presença e as propriedades do anel de foco.
 
 Validação estática do código e do contrato: concluída por inspeção da alteração. A execução de `node tests/run-all.mjs` e a verificação de navegação por teclado no Foundry continuam pendentes.
+
+## Décima rodada — navegação flutuante das fichas
+
+A inspeção do fluxo real da ficha mostrou que, no modo de edição, as barras laterais antigas são removidas e substituídas por uma navegação flutuante: ferramentas do editor à esquerda e páginas da ficha à direita. Portanto, a melhoria foi aplicada ao rail realmente renderizado, não aos seletores legados.
+
+Os botões de página, adicionar página e abrir Biblioteca deixam de projetar sombras individuais, reduzindo o efeito de uma pilha de pequenos cartões. A página ativa mantém um contorno interno de destaque mais contido; os controles preservam hover, foco visível e transições de cor/fundo/borda. Nenhuma regra alcança o Canvas ou os componentes configurados pelo usuário.
+
+Foi criado `tests/actor-sheet-visual-quality.test.mjs` para proteger a relação com a estrutura real, os estados acessíveis e o escopo visual. A inspeção estática confirmou que a ficha define nomes acessíveis para ferramentas e navegação de páginas, e usa `aria-pressed` para o estado dos painéis.
+
+A execução da suíte completa e a validação visual em Foundry ainda são necessárias; esta rodada não altera o comportamento de abrir painéis, trocar páginas ou adicionar layouts.
