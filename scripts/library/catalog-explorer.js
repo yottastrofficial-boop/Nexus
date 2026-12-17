@@ -531,7 +531,7 @@ function createLibraryResourceBarCardPreview(resource) {
   const fill = makeElement("i", "");
   fill.style.width = model.percent + "%";
   track.append(fill);
-  preview.append(track, makeElement("strong", "", model.current + " / " + model.max));
+  preview.append(track, makeElement("strong", "", model.configured ? model.current + " / " + model.max : "Prévia"));
   return preview;
 }
 
@@ -1074,13 +1074,21 @@ function renderLibraryResourcePreview(resource, resolved) {
       const table = makeElement("div", "nexus-library-component-preview-table");
       for (let index = 0; index < 9; index += 1) table.append(makeElement("span", index < 3 ? "is-heading" : ""));
       surface.append(makeElement("strong", "", preview.label), table);
-    } else if (["asset-notes", "notes"].includes(type)) {
+    } else if (["asset-notes", "notes", "sheet-skill-group"].includes(type)) {
       surface.append(makeElement("strong", "", preview.label));
       for (let index = 0; index < 3; index += 1) surface.append(makeElement("span", "nexus-library-component-preview-line"));
-    } else if (["asset-field", "text-field", "sheet-name", "sheet-lineage"].includes(type)) {
+    } else if (["asset-field", "text-field", "sheet-name", "sheet-lineage", "sheet-legacy", "sheet-physiognomy"].includes(type)) {
       surface.append(makeElement("small", "", preview.label), makeElement("span", "nexus-library-component-preview-input", preview.value || "Conteúdo de exemplo"));
-    } else if (["asset-value", "sheet-level"].includes(type)) {
+    } else if (["asset-value", "sheet-level", "sheet-derived", "sheet-attribute"].includes(type)) {
       surface.append(makeElement("small", "", preview.label), makeElement("strong", "nexus-library-component-preview-value", preview.value || "16"));
+    } else if (type === "sheet-section") {
+      surface.append(makeElement("strong", "nexus-library-component-preview-section", preview.label));
+    } else if (type === "sheet-skill" || type === "sheet-proficiency") {
+      surface.append(makeElement("strong", "", preview.label));
+      if (preview.value) surface.append(makeElement("span", "nexus-library-component-preview-input", preview.value));
+    } else if (["sheet-action-attack", "sheet-action-general", "sheet-action-reaction"].includes(type)) {
+      surface.append(makeElement("strong", "", preview.label));
+      if (preview.value) surface.append(makeElement("span", "nexus-library-component-preview-input", preview.value));
     } else if (type === "asset-link") {
       surface.append(makeElement("strong", "", preview.label), makeElement("span", "nexus-library-component-preview-link", "Abrir recurso"));
     } else {
