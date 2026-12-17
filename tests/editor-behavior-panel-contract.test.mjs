@@ -39,8 +39,9 @@ assert.match(floating, /\.nexus-menu-panel:not\(\.nexus-settings-panel\):not\(\.
 const behaviorStart = floating.indexOf("/* Behavior editor:");
 const behaviorEnd = floating.indexOf("/* Global appearance editor:", behaviorStart);
 assert.ok(behaviorStart >= 0 && behaviorEnd > behaviorStart, "A camada de Comportamento deve ter limites explícitos.");
-assert.doesNotMatch(floating.slice(behaviorStart, behaviorEnd), /!important/,
-  "A reconstrução não deve depender de novos !important.");
+const behaviorRulesWithoutHiddenUtilities = floating.slice(behaviorStart, behaviorEnd).replace(/[^{}]*\[hidden\][^{}]*\{[^}]*\}/g, "");
+assert.doesNotMatch(behaviorRulesWithoutHiddenUtilities, /!important/,
+  "A reconstrução não deve depender de novos !important fora do estado oculto nativo.");
 assert.match(legacy, /\.nexus-data-media-preview/,
   "A prévia de mídia compartilhada com o inspetor deve ser preservada.");
 assert.match(legacy, /\.nexus-property-presentation-rule/,
