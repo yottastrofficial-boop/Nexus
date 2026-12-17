@@ -20,7 +20,7 @@ A regra de trabalho será:
 
 ## 2. Candidato visual já preparado
 
-A branch `ui/visual-quality-audit-2026-12-17` é descendente direta do `main` auditado: 368 commits à frente, 0 atrás. O diff líquido naquele checkpoint era de 57 arquivos, com 5.480 adições e 4.046 remoções. A maior parte do trabalho está concentrada em CSS, templates, contratos visuais, Biblioteca e documentação.
+A branch `ui/visual-quality-audit-2026-12-17` é descendente direta do `main` auditado: 372 commits à frente, 0 atrás. O diff líquido atual é de 58 arquivos, com 5.498 adições e 4.046 remoções. O código foi validado no HEAD `1953c476`; os commits seguintes atualizam somente documentação. A maior parte do trabalho está concentrada em CSS, templates, contratos visuais, Biblioteca e documentação.
 
 O conteúdo dessa branch não deve ser refeito por cherry-picks individuais. É uma unidade candidata de integração, sujeita a uma única revisão consolidada do diff.
 
@@ -30,7 +30,8 @@ O conteúdo dessa branch não deve ser refeito por cherry-picks individuais. É 
 - Node.js 22 e comando `node tests/run-all.mjs`.
 - 148 arquivos `.mjs` na pasta de testes; o runner executou 147/147 módulos de teste.
 - A suíte automatizada terminou com sucesso.
-- O workflow `Validate and Release` foi habilitado também para `ui/**`. No HEAD visual `1953c476`, a validação e o build ZIP passaram; artefato `nexus-1.0.0.259` de 692.888 bytes foi gerado e o job de publicação foi ignorado (canal `validate`).
+- **Validate NEXUS #50009530759**: sucesso no candidato visual, 147/147 módulos de teste.
+- **Validate and Release #50009530790**: sucesso; ZIP validado e artefato `nexus-1.0.0.259` (692.888 bytes) enviado. O job de publicação foi ignorado (canal `validate`).
 - A inspeção visual/funcional dentro do Foundry VTT 14.360 não foi executada.
 - A versão estável continua 1.0.0.259. Nenhum bump ou publicação foi feito.
 
@@ -178,5 +179,6 @@ A ordem prioriza primeiro o que já está pronto para integração, depois os co
 - Branch de integração criada a partir de `main`: `integration/mainline-consolidation-2026-12-17`.
 - Nenhuma PR foi mesclada, fechada ou alterada nesta auditoria.
 - Nenhum código de produção foi copiado de PR antiga para `main`.
+- O CI inicial da branch de integração revelou um erro real no README: ele indicava 1.0.0.258 como estável, enquanto o manifesto publicado já era 1.0.0.259. A correção foi portada para a branch de integração e para o candidato visual; os workflows seguintes passaram.
 - Workflows `Validate NEXUS` e `Validate and Release` agora incluem branches `integration/**`; pushes nessa branch devem executar testes e build de pacote, mantendo o canal em validação e sem publicar release.
 - Próxima implementação recomendada nesta branch: iniciar a arquitetura de cards de módulos sobre store schema 5 e backup `NEXUS-LIBRARY/5`, depois de fechar a homologação do candidato visual. A #209 não justifica criar uma nova fachada ou lifecycle: esses contratos já existem no principal.
