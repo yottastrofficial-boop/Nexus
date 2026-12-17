@@ -298,17 +298,36 @@ Validação: **Validate NEXUS #6734** aprovou a implementação da deduplicaçã
 
 ## 18. Escopo explícito da ordenação durante a paginação
 
-A revisão do registro e dos providers confirmou que a consulta agrega páginas independentes por provider. O Explorer ordena o conjunto já carregado, mas não pode garantir uma ordenação global do catálogo enquanto houver providers com páginas ainda não consultadas. Mover a ordenação local para o registro, sem alterar o contrato de paginação dos providers, apenas deslocaria a inconsistência.
+A primeira revisão confirmou que a ordenação local do Explorer não garantia a ordem global do catálogo. A etapa seguinte substituiu essa limitação por um contrato explícito de ordenação estável por provider e mesclagem paginada no registro. O aviso de ordenação parcial continua sendo usado como fallback para providers que não implementem esse contrato ou quando alguma fonte falhar.
 
-Correção aplicada nesta etapa:
-- Enquanto houver páginas pendentes, o contador informa quantos recursos foram carregados e quantos foram encontrados.
-- O mesmo estado declara explicitamente que a ordenação se aplica aos itens carregados, evitando sugerir que a ordem global já foi estabelecida.
-- Quando a paginação termina, o contador volta ao formato de total exibido/encontrado.
-- O aviso de fontes indisponíveis permanece presente e foi coberto no teste do formatador.
+Os filtros de categoria, tipo, origem e busca continuam sendo encaminhados ao registro e aos providers, com reaplicação defensiva no registro. As opções de categoria/tipo sugeridas por datalist continuam representando os valores já carregados; isso limita sugestões, não a consulta filtrada.
 
-Limite técnico identificado:
-- O contrato atual dos providers não oferece uma ordenação global coordenada nem um merge paginado entre origens. Uma garantia real de ordenação global exige um contrato de ordenação por provider e uma estratégia de merge que preserve itens excedentes e cursores opacos. Isso não deve ser improvisado no cliente nem resolvido carregando o catálogo inteiro sem limite.
-- Filtros de categoria, tipo, origem e busca são enviados ao registro e encaminhados aos providers; o registro reaplica filtros relevantes como validação defensiva. A revisão não encontrou base suficiente para alterar essa semântica nesta rodada.
-- As opções de categoria/tipo sugeridas por datalist são construídas a partir dos recursos carregados, embora os filtros em si sejam enviados ao provider. Isso limita sugestões, não o resultado filtrado; fica registrado para uma futura melhoria de descoberta de valores.
+## 19. Ordenação global e paginação coordenada entre providers
 
-Validação pendente: executar a suíte e a CI sobre o HEAD resultante. A inspeção visual no Foundry continua necessária para confirmar legibilidade do contador em larguras reduzidas.
+A implementação anterior buscava uma página independente de cada provider e concatenava os resultados. Isso não podia garantir que o primeiro resultado global fosse realmente o primeiro recurso do catálogo unificado. Também havia uma diferença entre as origens: o provider NEXUS ordenava seus metadados antes de paginar, enquanto o bridge Foundry percorria coleções e compêndios na ordem de iteração.
+
+Contrato e implementação:
+- Criado `library-resource-order.js` como fonte única para normalização dos modos de ordenação e comparação determinística dos recursos.
+- NEXUS ordena o conjunto filtrado antes de aplicar o offset.
+- O bridge Foundry aceita o modo de ordenação e seleciona os resultados ordenados antes de aplicar offset/limite. A seleção usa um heap limitado a `offset + pageSize`, evitando manter todos os metadados correspondentes em memória.
+- O bridge declara explicitamente suporte à ordenação estável; o provider Foundry só anuncia essa capacidade quando o bridge injetado a declara.
+- O registro só promete ordenação global quando todos os providers selecionados declaram suporte. Providers externos sem esse contrato continuam funcionais, mas o resultado informa que a ordenação global não está garantida.
+- O registro mescla os conjuntos ordenados e retorna somente a página global solicitada.
+- Recursos excedentes ficam em buffers associados aos cursores do provider. O cursor preserva o cursor opaco original, os itens ainda não consumidos, o estado de continuação e o total conhecido. Isso evita descartar itens que já foram consultados, mas pertencem à página seguinte.
+- A ordenação escolhida pelo usuário é encaminhada em todas as consultas normais e de pastas.
+- O contador diferencia ordenação global preservada de ordenação limitada aos itens carregados. Se uma fonte falhar ou emitir avisos, o estado não declara a ordenação global completa.
+
+Cobertura automatizada:
+- Ordenação ascendente e descendente no bridge Foundry, incluindo offset entre páginas.
+- Mesclagem de duas origens intercaladas, com cursores opacos.
+- Consumo de buffers entre páginas, sem duplicar nem perder recursos.
+- Encaminhamento da direção de ordenação a todos os providers.
+- Fallback explícito quando uma fonte não declara suporte ou falha.
+- Estados do contador para ordenação global e parcial.
+
+Limites e cautelas:
+- A ordenação global depende de cada provider declarar e cumprir o contrato de páginas ordenadas para o modo solicitado. Um provider externo que não o implemente não pode ser tratado como estável.
+- O bridge Foundry precisa percorrer os metadados correspondentes para calcular o total e selecionar a página ordenada. O heap limita memória ao prefixo necessário para o offset atual, mas consultas profundas naturalmente exigem manter um prefixo maior.
+- A ordenação global não equivale a uma fotografia transacional: alterações em documentos entre páginas podem mudar posições e totais. A deduplicação por identidade continua protegendo a apresentação, mas uma futura camada de snapshot seria necessária para consistência absoluta durante mutações concorrentes.
+
+Validação: execução da CI sobre o HEAD desta etapa pendente. A inspeção visual no Foundry continua necessária para confirmar a legibilidade do contador em larguras reduzidas.
