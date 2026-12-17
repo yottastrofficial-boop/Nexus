@@ -147,3 +147,41 @@ Após a integração da PR #308, as PRs antigas foram comparadas novamente contr
 - manifest.json e system.json continuam idênticos; versão estável permanece 1.0.0.259.
 - Não houve nova tag, release ou publicação.
 - Homologação manual no Foundry VTT 14.360 continua pendente.
+
+
+## Auditoria adicional de branches órfãs — Canvas, painéis e Biblioteca
+
+Estas comparações foram feitas depois da integração da PR #309. As contagens ahead/behind são históricas; blobs idênticos e contratos atuais foram usados para decidir se existia algo a portar.
+
+### fix/canvas-component-reference-integrity-2026-12-14
+
+- Comparação: 5 commits à frente / 507 atrás.
+- scripts/core/canvas-structure.js tem o mesmo blob SHA na branch e na main: 0b01d1b07aa654ddcd3fa6f9f1d398e63de64321. Não há mudança de produção a recuperar nesse arquivo.
+- A versão de actor-sheet-v1.0.0.js da branch mantém resolução de propriedades embutida na ficha e não contém a composição atual por actor-property-runtime e actor-property-write-service.
+- O validate-package.mjs da branch também está vinculado à arquitetura antiga.
+- **Decisão:** não portar a branch. O código central de estrutura do Canvas já é idêntico; o restante é uma implementação anterior da ficha.
+
+### fix/canvas-contact-edge-segments-2026-12-15
+
+- Comparação: 24 commits à frente / 439 atrás.
+- scripts/sheets/canvas-connected-corners.js tem o mesmo blob SHA na branch e na main: 520598960fe797e37e97fb0824647d3fe3fb02a3.
+- O algoritmo de segmentos de contato já está na main; o delta restante da branch concentra-se em documentação, manifesto e testes antigos.
+- **Decisão:** não portar código de geometria. A branch está funcionalmente supersedida para o algoritmo principal de contato.
+
+### docs/editor-panels-plan-2026-12-17
+
+- Comparação: 6 commits à frente / 5 atrás.
+- A branch reorganiza CSS e remove parte do legado, mas a versão atual da main já separa os estilos de painéis flutuantes e mantém testes que verificam a propriedade e a quantidade das regras compartilhadas.
+- O CSS da branch reintroduz regras concorrentes e estilos antigos de baixa granularidade; também contém tipografia excessivamente reduzida e tratamentos visuais que não correspondem ao padrão nativo do Foundry.
+- O teste editor-panels-tokens.test.mjs da main é mais completo e inclui a camada nexus-floating-panels.css; não há assertions exclusivas da branch que justifiquem recuperar o teste antigo.
+- **Decisão:** não portar CSS nem testes da branch. Usar a main como fonte canônica e revisar problemas visuais reais diretamente nos componentes proprietários.
+
+### fix/library-app-frozen-options-and-menu-interactions-2026-12-16
+
+- Comparação: 17 commits à frente / 80 atrás.
+- tests/library-application.test.mjs tem o mesmo blob SHA na branch e na main: c5f6d691bef537e3951ca79cf7cee85227dd5bef.
+- A branch de panel-window.js volta a usar mergeObject com janela redimensionável; a main atual reconstrói opções mutáveis e mantém os painéis não redimensionáveis devido ao comportamento de opções congeladas observado no Foundry V14. Reintroduzir a versão antiga reabriria o risco que a main já evita.
+- A branch também contém lógica de filtro por tag sem controles correspondentes no template atual; esse trecho não constitui uma funcionalidade integrada.
+- **Decisão:** não mesclar nem portar o arquivo antigo. A main possui contrato mais seguro para ApplicationV2 e o teste de aplicação já está idêntico.
+
+**Resultado desta rodada:** quatro branches órfãs foram examinadas em nível de arquivo/contrato. Nenhuma exigiu integração. Não foram apagadas branches nem encerradas PRs.
