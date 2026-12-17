@@ -53,4 +53,12 @@ assert.match(contextMenu, /const maxTop = Math\.max\(padding, viewportHeight - m
 assert.match(contextMenu, /submenu\.style\.position = "fixed"/);
 assert.match(contextMenu, /const opensLeft = anchor\.right \+ rect\.width > viewportWidth - 8/);
 
+
+assert.match(final, /Phase 2B — restrained editorial interface/);
+assert.match(final, /--nexus-library-accent-soft/);
+assert.match(final, /\.nexus-library-application \.nexus-library-breadcrumbs/);
+assert.match(final, /\.nexus-library-application \.nexus-library-details[\s\S]*?border-left: 1px solid var\(--nexus-library-line\)/);
+assert.match(final, /@media \(max-width: 460px\)/);
+assert.match(final, /prefers-reduced-motion: reduce/);
+
 console.log("NEXUS Library cascade, proportions and menu contract: OK");
