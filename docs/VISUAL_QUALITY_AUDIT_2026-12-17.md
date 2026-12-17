@@ -34,6 +34,26 @@ Reduzir padrões visuais artificiais, genéricos e excessivamente decorativos se
 1. `styles/nexus-v1.0.0.css`: compositor do chat integrado visualmente ao fluxo nativo; removidos fundo, borda externa completa e cartões individuais na fila; preservados drop target, controles, estados e foco visível.
 2. `tests/chat-composer-visual-contract.test.mjs`: contrato para impedir o retorno da hierarquia excessivamente encaixotada e proteger foco/estados.
 
+
+## Segunda rodada — Design System e superfícies genéricas
+
+Foi removida uma regra global que pintava indistintamente `.panel`, `.card`, `.directory-list` e `.directory-header` com o mesmo fundo. Agora:
+- Painéis e cartões genéricos recebem somente tokens de cor de texto e borda; o fundo fica sob responsabilidade do componente que sabe se aquela superfície deve existir.
+- Listas de diretório não recebem mais fundo de cartão por herança global.
+- Cabeçalhos de diretório continuam usando a cor semântica da borda.
+- Superfícies intencionais, como filtros da Biblioteca e prévias de componentes, continuam definindo seus próprios fundos.
+
+Foi adicionado `tests/design-system-visual-quality.test.mjs` para proteger essa separação entre tokens globais e superfícies pertencentes aos componentes.
+
+## Achados de auditoria da cascata
+
+A Biblioteca tem uma cascata histórica extensa. Na inspeção estática atual:
+- `nexus-universal-library.css`: 600 seletores distintos e 100 seletores redefinidos em mais de um ponto; os principais são workspace (14 definições), navegação lateral (13), painel de seção (13), corpo (11) e detalhes/Inspector (11).
+- `nexus-v1.0.0.css`: 2.208 seletores distintos e 345 redefinições.
+- `nexus-floating-panels.css`: 254 seletores distintos e 17 redefinições.
+
+Esses números são indicadores para revisão, não autorização para apagar regras automaticamente: parte delas representa breakpoints, estados ou correções específicas. A próxima etapa deve consolidar as regras por componente e breakpoint, preservando o comportamento final efetivo.
+
 ## Limitações da validação atual
 
 A inspeção estática confirma que os seletores e propriedades esperados estão presentes. A suíte Node do repositório ainda precisa ser executada em ambiente com o checkout completo. A inspeção visual e funcional no Foundry VTT 14.360 permanece pendente.
