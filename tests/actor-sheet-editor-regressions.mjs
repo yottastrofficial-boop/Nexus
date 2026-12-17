@@ -54,8 +54,8 @@ const template = readFileSync(new URL("../templates/actors/actor-sheet.hbs", imp
 const canvasInteractions = readFileSync(new URL("../scripts/sheets/canvas-interactions.js", import.meta.url), "utf8");
 const groupRenderer = readFileSync(new URL("../scripts/sheets/canvas-group-rendering.js", import.meta.url), "utf8");
 const connectedCorners = readFileSync(new URL("../scripts/sheets/canvas-connected-corners.js", import.meta.url), "utf8");
-const canvasStyles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
-assert.match(canvasStyles, /nexus-alias-search[\s\S]*?nexus-alias-search-status/,
+const fallbackStyles = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
+assert.match(fallbackStyles, /\.nexus-alias-search[\s\S]*?\.nexus-alias-search-status/,
   "data property search controls must remain styled when the optional Design System is disabled");
 const interactions = readFileSync(new URL("../scripts/core/interactions.js", import.meta.url), "utf8");
 const library = readFileSync(new URL("../scripts/library/library-application.js", import.meta.url), "utf8");
