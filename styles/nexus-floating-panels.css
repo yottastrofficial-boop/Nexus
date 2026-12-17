@@ -896,7 +896,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
   input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
   select,
   textarea
-) {
+):not(.nexus-layer-search input):not(.nexus-alias-search input) {
   box-sizing: border-box !important;
   width: 100% !important;
   max-width: 100% !important;
@@ -914,7 +914,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel textarea {
   min-height: 76px !important;
   resize: vertical !important;
 }
-html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(button, .nexus-button):not([aria-label]):not(:has(> i:only-child)) {
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(button, .nexus-button):not([aria-label]):not(:has(> i:only-child)):not(.nexus-layer-row):not(.nexus-layer-state) {
   box-sizing: border-box !important;
   min-height: 32px !important;
   padding: 6px 9px !important;
@@ -926,12 +926,12 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(button, .nexu
   font: 600 11px/1.25 var(--nexus-font-ui, system-ui, sans-serif) !important;
   cursor: pointer;
 }
-html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(button, .nexus-button):hover:not(:disabled) {
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(button, .nexus-button):not(.nexus-layer-row):not(.nexus-layer-state):hover:not(:disabled) {
   border-color: var(--nexus-highlight-color, #78b7e8) !important;
   background: var(--nexus-panel-hover, #30445a) !important;
   filter: none !important;
 }
-html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(button, .nexus-button):disabled {
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(button, .nexus-button):not(.nexus-layer-row):not(.nexus-layer-state):disabled {
   opacity: .42 !important;
   cursor: not-allowed !important;
 }
