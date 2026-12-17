@@ -62,3 +62,38 @@ Na linha principal, `manifest.json` e `system.json` estavam idênticos antes da 
 ## Limites conhecidos
 
 Este inventário decide o destino de integração de cada PR aberta, mas não declara todas as diferenças residuais como corrigidas. PRs classificadas como “reconciliar” ou “adiar” exigem comparação de conteúdo e testes específicos antes de qualquer port. Branches antigas não devem ser apagadas nem PRs encerradas automaticamente.
+
+
+## Branches sem PR e commits fora da linha principal
+
+A listagem do GitHub retornou **343 branches**. Isso inclui branches históricas, branches de release, tentativas de recuperação, duplicatas de trabalho e branches que já estão atrás da linha principal. Não é seguro tratar cada ponta de branch como código pendente válido.
+
+Foi feita uma comparação adicional de 12 branches recentes ou relacionadas aos subsistemas revisados, usando a `main` pós-merge como base:
+
+| Branch | Diferença reportada | Avaliação |
+|---|---:|---|
+| `docs/editor-panels-plan-2026-12-17` | 6 commits à frente / 2 atrás; 7 arquivos | Divergente e sobreposta ao rebuild de painéis integrado em #308, mas os blobs não são idênticos. Não mesclar; revisar o delta de tokens/estilos e os testes antes de qualquer port. |
+| `fix/library-and-menu-layouts-2026-12-16` | 13 à frente / 81 atrás; 10 arquivos | Branch antiga com manifesto, documentação e CSS divergentes. Não mesclar; comparar apenas correções de layout ainda reproduzíveis. |
+| `fix/library-app-frozen-options-and-menu-interactions-2026-12-16` | 17 à frente / 77 atrás; 12 arquivos | Sobrepõe aplicação da Biblioteca e janelas; um teste de aplicação já é idêntico ao da main, mas os arquivos de produção divergem. Não mesclar integralmente. |
+| `fix/library-cascade-menus-and-panel-layout-2026-12-16` | 0 à frente / 18 atrás | Sem commits exclusivos em relação à main; não há delta a integrar. |
+| `fix/library-restoration-and-applicationv2-2026-12-16` | 13 à frente / 79 atrás; 11 arquivos | Variante antiga da aplicação/janelas. Não mesclar; revalidar somente comportamentos ainda ausentes. |
+| `fix/library-restore-200px-columns-and-panel-v2-2026-12-16` | 21 à frente / 75 atrás; 12 arquivos | Variante divergente com mudanças em colunas, painéis e aplicação. Não mesclar diretamente. |
+| `feat/unified-floating-menu-shell-2026-12-14` | 0 à frente / 453 atrás | Sem commits exclusivos; já está inteiramente atrás da main. |
+| `feat/canvas-hierarchical-layers-ux-2026-12-13` | 44 à frente / 511 atrás; 14 arquivos | Grande divergência em Canvas, ficha e hierarquia. Não mesclar; revisar os contratos atuais e portar somente bugs ainda existentes. |
+| `fix/canvas-component-reference-integrity-2026-12-14` | 5 à frente / 504 atrás; 3 arquivos | Delta pequeno, mas em código de Canvas que mudou bastante. Requer comparação funcional e teste focado antes de portar. |
+| `fix/canvas-connected-corners-and-selection-2026-12-14` | 0 à frente / 471 atrás | Sem commits exclusivos em relação à main. |
+| `fix/canvas-contact-edge-segments-2026-12-15` | 24 à frente / 436 atrás; 12 arquivos | Branch antiga e divergente; alterações de geometria/contato não podem ser transplantadas sem reproduzir cenários no Canvas atual. |
+| `fix/canvas-create-group-click-2026-12-13` | 2 à frente / 581 atrás; 2 arquivos | Delta pequeno em listener/teste, mas a base é muito antiga; verificar se o comportamento já foi corrigido por commits posteriores antes de portar. |
+
+A comparação `ahead/behind` é histórica e não substitui comparação semântica de conteúdo quando as bases divergiram. Em particular, uma branch “à frente” pode conter commits antigos cuja mudança líquida já foi substituída por outra implementação.
+
+**Resultado:** nenhuma dessas branches foi mesclada automaticamente. As branches sem commits exclusivos foram classificadas como sem delta; as divergentes permanecem preservadas para revisão seletiva. O inventário de 343 branches não significa que 343 mudanças devam entrar no produto.
+
+## Estado após a atualização
+
+- PR #308: merged em `main` por squash, commit `3ebe09fe29598dced710475665e150760de69ea6`.
+- Atualização documental posterior: commit `ac1ad27625013878d505dad1529509c8f595c6c5`.
+- `manifest.json` e `system.json`: idênticos na main.
+- Versão/URL de distribuição: permanecem em `1.0.0.259`.
+- CI pós-merge: ambos os workflows concluídos com sucesso; publicação ignorada.
+- Homologação manual no Foundry VTT 14.360: ainda pendente.
