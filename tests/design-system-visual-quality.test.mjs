@@ -1,0 +1,22 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const css = readFileSync(new URL("../styles/nexus-design-system.css", import.meta.url), "utf8");
+
+test("generic Foundry wrappers do not all become painted cards", () => {
+  const rule = css.match(/\/\* Theme semantic tokens do not turn every wrapper[\s\S]*?\.directory-header\s*\{[^}]*\}/)?.[0] ?? "";
+  assert.ok(rule, "The generic surface policy must remain explicit.");
+  assert.match(rule, /:is\(\.panel, \.card\)/);
+  assert.match(rule, /:is\(\.directory-list, \.directory-header\)/);
+  assert.doesNotMatch(rule, /background(?:-color)?\s*:/,
+    "Generic panels, cards and directory wrappers must retain component-owned surfaces.");
+  assert.match(rule, /\.directory-header\s*\{[^}]*border-color:/);
+});
+
+test("semantic theme surfaces remain available to components that explicitly own them", () => {
+  assert.match(css, /--nexus-ui-surface:\s*var\(--nexus-panel-surface/);
+  assert.match(css, /--nexus-ui-field:\s*var\(--nexus-field-bg/);
+  assert.match(css, /\.nexus-library-filter-wrap\s*\{[^}]*background:\s*var\(--nexus-ui-surface\)/s);
+  assert.match(css, /\.nexus-library-component-preview\s*\{[^}]*background:\s*var\(--nexus-ui-field\)/s);
+});
