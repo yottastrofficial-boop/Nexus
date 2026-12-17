@@ -222,3 +222,7 @@ Foi acrescentado um contrato para proteger a navegação horizontal em telas est
 4. Revisar os editores especializados por fluxo e necessidade real, sem transformá-los em formulários genéricos.
 5. Validar navegação por teclado, leitores de tela, foco e estados vazios/erro/carregamento.
 6. Executar a suíte completa e homologar no Foundry com o tema padrão.
+
+### Histórico de validação da limpeza responsiva
+
+A execução **Validate NEXUS #6701** rodou sobre o commit anterior às últimas correções de contrato e terminou em 145/147. As duas falhas eram expectativas antigas dos testes: uma exigia o grid responsivo anterior e outra selecionava o segundo breakpoint de 760px, que deixou de ser o proprietário da navegação depois da remoção do bloco obsoleto. Os contratos foram ajustados para apontar ao breakpoint ativo e à faixa horizontal de smart views. O HEAD posterior ainda precisa de uma execução limpa; a falha #6701 não deve ser apresentada como aprovação.
