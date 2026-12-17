@@ -3,8 +3,9 @@
 ## Checkpoint de referência
 
 - Repositório: yottastrofficial-boop/Nexus.
-- Base auditada: main em 77875cea4af38602c132df15a44a98f0912c7316.
-- system.json: candidata 1.0.0.259.
+- Base auditada inicialmente: main em 77875cea4af38602c132df15a44a98f0912c7316.
+- Main após integrações: 9674e247af961098cc19611a1ac825ddb1c05c74.
+- system.json na integração: 1.0.0.259; preparação seguinte: 1.0.0.260.
 - Manifesto de instalação estável: 1.0.0.258, apontando para v1.0.0.258/nexus.zip.
 - Foundry alvo: V14 build 360.
 - Nenhuma validação manual dentro do Foundry foi executada nesta auditoria.
@@ -15,7 +16,7 @@ A main e o manifesto cumprem papéis diferentes durante a preparação: system.j
 
 | PR | Situação observada | Decisão de integração |
 |---|---|---|
-| [#311](https://github.com/yottastrofficial-boop/Nexus/pull/311) — migração de perícias legadas | 2 arquivos; correção isolada; CI Validate NEXUS e Validate and Release aprovadas; job de release ignorado; sem review registrado; ainda draft. | **Candidata prioritária.** Revisar o contrato da migração e os testes; depois marcar pronta e integrar por squash. Não altera versão nem manifesto. |
+| [#311](https://github.com/yottastrofficial-boop/Nexus/pull/311) — migração de perícias legadas | 2 arquivos; correção isolada; CI Validate NEXUS e Validate and Release aprovadas; marcada pronta e integrada por squash no commit `9674e247af961098cc19611a1ac825ddb1c05c74`. | **Integrada.** Preserva campos legados ausentes no registro canônico, mantém precedência canônica e adiciona teste de regressão. Homologação com Actors descartáveis ainda pendente. |
 | [#215](https://github.com/yottastrofficial-boop/Nexus/pull/215) — cache e registro de módulos | Depende de #214; cadeia baseada em commits antigos. A main já possui validação contra IDs duplicados no registro e cache de promessas em library-resource-cache.js. | Não integrar. O comportamento relevante já existe em implementação posterior. |
 | [#214](https://github.com/yottastrofficial-boop/Nexus/pull/214) — controlador de navegação | Depende de #213. A main já contém library-navigation-controller.js e seus testes, em versão posterior. | Não integrar. Extração já está representada na main. |
 | [#213](https://github.com/yottastrofficial-boop/Nexus/pull/213) — provedores da Biblioteca | Base antiga; a main já separa library-foundry-provider.js, library-nexus-provider.js e library-resource-registry.js. | Não integrar. Arquitetura equivalente e mais evoluída já está presente. |
@@ -51,15 +52,16 @@ A main e o manifesto cumprem papéis diferentes durante a preparação: system.j
 - [x] Confirmar que a candidata de código é 1.0.0.259 em system.json.
 - [x] Confirmar que a release estável publicada continua sendo 1.0.0.258.
 - [x] Restaurar manifest.json para a descrição exata da distribuição 1.0.0.258, incluindo versão, URL de download e lista de CSS correspondente.
-- [ ] Revisar e integrar a PR corretiva do manifesto.
-- [ ] Após merge, verificar que o manifesto remoto e o pacote da release estável continuam coerentes.
+- [x] Revisar e integrar a PR #312 por squash; CI aprovada.
+- [x] Após merge, verificar `manifest.json` 1.0.0.258 e `system.json` de desenvolvimento sem misturar os canais.
+- [x] Confirmar que a URL do manifesto continua apontando para o pacote estável v1.0.0.258 e mantém somente os CSS daquela release.
 
 ### Etapa B — correção de migração
 
 - [x] Isolar a perda de campos quando um registro canônico parcial oculta campos ainda existentes na chave legada.
 - [x] Criar teste cobrindo precedência canônica, recuperação de descrição/proficiência, valor escalar, fórmula e remoção das chaves antigas.
 - [x] Confirmar CI aprovada na cabeça da PR #311; release não publicada.
-- [ ] Fazer revisão final da #311, marcar pronta e integrar por squash.
+- [x] Revisar a #311, marcar pronta e integrar por squash; CI da PR aprovada.
 - [ ] Testar a migração com Actors descartáveis no Foundry, preservando backup e confirmando que nenhuma propriedade não relacionada é alterada.
 
 ### Etapa C — estabilização funcional da ficha e do Canvas
@@ -80,7 +82,8 @@ A main e o manifesto cumprem papéis diferentes durante a preparação: system.j
 
 ### Etapa E — preparação de release
 
-- [ ] Congelar escopo e decidir o próximo número de candidata após as integrações reais; não reutilizar número de build sem revisar tags e artefatos.
+- [x] Identificar a referência versionada v1.0.0.259 e reservar 1.0.0.260 para a próxima build, evitando reutilizar o número anterior.
+- [ ] Congelar escopo da 1.0.0.260 após CI e homologação no Foundry.
 - [ ] Executar node tests/run-all.mjs, validação de pacote, sintaxe/imports, documentação e build ZIP no commit final.
 - [ ] Homologar no Foundry VTT 14.360 em mundo descartável e registrar resultados.
 - [ ] Somente após aprovação, usar o workflow oficial para publicar o pacote e atualizar manifest.json e system.json.
@@ -97,4 +100,4 @@ A main e o manifesto cumprem papéis diferentes durante a preparação: system.j
 
 ## Estado desta auditoria
 
-Esta branch prepara a correção do manifesto estável e documenta o plano atualizado de integração. Ela não altera a main, não publica release e não integra automaticamente a PR #311. O próximo gate de código é a revisão final da #311; o próximo gate de produto é a homologação funcional real da ficha e da Biblioteca no Foundry VTT 14.360.
+As PRs #312 e #311 foram integradas à main. A CI da integração passou e o workflow construiu o artefato `nexus-1.0.0.259`; o job de publicação foi ignorado e nenhuma release foi criada. O manifesto continua corretamente em 1.0.0.258. A próxima build em preparação será 1.0.0.260 para evitar reutilizar a referência versionada v1.0.0.259. O gate de produto permanece a homologação real da ficha, Biblioteca e migração de Actors no Foundry VTT 14.360.
