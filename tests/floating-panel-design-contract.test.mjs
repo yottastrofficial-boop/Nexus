@@ -114,10 +114,10 @@ assert.match(designStudioTemplate, /nexus-design-studio-shell nexus-design-studi
 assert.match(libraryTemplate, /nexus-library-standalone nexus-ui-surface/,
   "The standalone Library must expose the shared surface hook.");
 
-assert.ok(designSystem.includes(".nexus-behavior-editor .nexus-interaction-flowbar"),
-  "The behavior builder must use the shared visual design tokens.");
-assert.ok(designSystem.includes(".nexus-behavior-editor .nexus-interaction-flow-content"),
-  "Flow cards must use the shared spacing and surface system.");
+assert.ok(styles.includes(".nexus-interaction-flowbar") && styles.includes("var(--nexus-panel-border"),
+  "The behavior builder must use the floating-panel layer and shared semantic tokens.");
+assert.ok(styles.includes(".nexus-interaction-flow-content"),
+  "Flow cards must remain owned by the floating-panel presentation layer.");
 assert.ok(designSystem.includes(":not([aria-label]):not(:has(> i:only-child))"),
   "Shared button sizing must not distort accessible icon-only controls.");
 
