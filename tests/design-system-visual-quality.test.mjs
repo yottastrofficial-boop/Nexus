@@ -20,3 +20,10 @@ test("semantic theme surfaces remain available to components that explicitly own
   assert.match(css, /\.nexus-library-filter-wrap\s*\{[^}]*background:\s*var\(--nexus-ui-surface\)/s);
   assert.match(css, /\.nexus-library-component-preview\s*\{[^}]*background:\s*var\(--nexus-ui-field\)/s);
 });
+
+test("Library resource preview metadata stays above microtext sizing", () => {
+  const preview = css.match(/\.nexus-library-resource-meter-card-preview\s*\{([^}]*)\}/)?.[1] ?? "";
+  const metadata = css.match(/\.nexus-library-resource-meter-card-preview > small\s*\{([^}]*)\}/)?.[1] ?? "";
+  assert.match(preview, /font-size:\s*9px/);
+  assert.match(metadata, /font-size:\s*9px/);
+});
