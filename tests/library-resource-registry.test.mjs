@@ -312,6 +312,7 @@ const pagedReferenceRecords = new Map(Array.from({ length: 5 }, (_, index) => {
 }));
 const pagedReferenceProvider = createFoundryLibraryProvider({
   documentBridge: {
+    supportsStableSort: true,
     types: { actors: {} },
     async list() { return { items: [], total: 0, hasMore: false, errors: [] }; },
     async resolve({ uuid }) {
