@@ -160,12 +160,12 @@ export function createFoundryDocumentBridge({
     const requestedTags = Array.isArray(tags) ? tags.map(value => String(value).toLocaleLowerCase()).slice(0, 32) : [];
     const start = Math.max(0, Math.floor(Number(offset) || 0));
     const pageSize = safeLimit(limit);
-    const matches = [];
+    const matchedRecords = [];
     let total = 0;
     const errors = [];
     const append = record => {
       if (!matches(record, search, requestedTags, origin)) return;
-      matches.push(record);
+      matchedRecords.push(record);
       total++;
     };
 
@@ -218,7 +218,7 @@ export function createFoundryDocumentBridge({
       }
     }
 
-    const ordered = matches.sort((left, right) => compareLibraryResources(left, right, normalizeLibrarySortMode(sortMode)));
+    const ordered = matchedRecords.sort((left, right) => compareLibraryResources(left, right, normalizeLibrarySortMode(sortMode)));
     const items = ordered.slice(start, start + pageSize);
     return Object.freeze({
       items: Object.freeze(items), total, offset: start, limit: pageSize,
