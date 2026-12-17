@@ -1304,6 +1304,33 @@ html.nexus-design-system .nexus-panel-window .nexus-interaction-flow-tools {
   gap: 6px;
   min-width: 0;
 }
+html.nexus-design-system .nexus-panel-window .nexus-interaction-add-flow {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 1px solid var(--nexus-panel-border, #40546b);
+  border-radius: 50%;
+  color: var(--nexus-panel-text, #edf2f8);
+  background: var(--nexus-panel-surface, #202d3d);
+  box-shadow: none;
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+html.nexus-design-system .nexus-panel-window .nexus-interaction-add-flow:hover {
+  border-color: var(--nexus-highlight-color, #78b7e8);
+  background: var(--nexus-panel-hover, #30445a);
+}
+html.nexus-design-system .nexus-panel-window .nexus-interaction-add-flow:focus-visible {
+  outline: 2px solid var(--nexus-focus-ring, var(--nexus-highlight-color, #78b7e8));
+  outline-offset: 2px;
+}
 html.nexus-design-system .nexus-panel-window .nexus-interaction-button {
   display: inline-flex;
   align-items: center;
