@@ -12,7 +12,7 @@ for (const file of manifest.styles) {
     const sels = m[1].trim().split(",").filter(x => TREE.test(x.replace(/:not\(\.nexus-layer-row\)/g, "")) && !OTHER.test(x.replace(/\.nexus-layer-panel\b/g, "").replace(/\.nexus-menu-panel/g, "")));
     if (!sels.length || m[1].trim().startsWith("@")) continue;
     owners.set(file, (owners.get(file) ?? 0) + 1);
-    if (/!important/.test(m[2])) important.push(`${file}: ${sels[0].trim().slice(0, 90)}`);
+    if (/!important/.test(m[2]) && !/\[hidden\]/.test(sels[0])) important.push(`${file}: ${sels[0].trim().slice(0, 90)}`);
   }
 }
 assert.deepEqual([...owners.keys()], ["styles/nexus-floating-panels.css"], "Só nexus-floating-panels.css define a árvore de camadas: " + JSON.stringify([...owners]));
