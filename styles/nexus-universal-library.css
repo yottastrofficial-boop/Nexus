@@ -5300,7 +5300,10 @@ html.nexus-design-system .nexus-library-application .nexus-library-new-menu butt
 html.nexus-design-system .nexus-library-application .nexus-library-new-menu button:focus-visible {
   border-color: var(--nexus-panel-border, #40546b) !important;
   background: var(--nexus-panel-hover, #30445a) !important;
-  outline: none;
+}
+html.nexus-design-system .nexus-library-application .nexus-library-new-menu button:focus-visible {
+  outline: 2px solid var(--nexus-focus-ring, var(--nexus-highlight-color, #78b7e8)) !important;
+  outline-offset: 1px !important;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-actions-menu {
   position: relative !important;
