@@ -1,0 +1,64 @@
+# Reconciliação da integração principal — 17/12/2026
+
+## Objetivo e regra de integração
+
+Este inventário registra as PRs abertas no repositório no momento da revisão e distingue:
+- mudanças que já possuem equivalente no código atual;
+- mudanças candidatas a integração seletiva;
+- propostas incompatíveis, obsoletas ou dependentes de migração;
+- alterações que só podem entrar depois de rebase, testes e validação específica.
+
+**Não se deve mesclar todas as PRs em lote.** Uma PR aberta ou um commit exclusivo não prova que o conteúdo ainda é correto para a arquitetura atual. A integração deve preservar os contratos públicos `game.nexus.*`, os dados persistidos e a compatibilidade Foundry 14.
+
+## Base observada
+
+- `main`: `1c90764ef7ece55dfb33cbc827d52a514cd3c1a4`.
+- Candidata visual: PR #308, branch `ui/visual-quality-audit-2026-12-17`.
+- HEAD da candidata após sincronizar o manifesto: `a7254669fe39c2756b2b29c4700b51c2b8169e79`.
+- A comparação da candidata com `main` mostra 375 commits no histórico e delta líquido de 59 arquivos; a contagem de commits não deve ser confundida com 375 mudanças independentes a reaplicar.
+- Versão estável mantida: `1.0.0.259`. Nenhuma tag ou release deve ser criada/reutilizada nesta reconciliação.
+
+## Inventário das PRs abertas
+
+| PR | Alteração / dependência | Estado da revisão | Decisão de integração |
+|---|---|---|---|
+| #308 | Consolidação visual, Biblioteca fase 2, testes de contrato, CI e documentação; 375 commits no histórico, delta líquido de 59 arquivos. | Candidata atual; checks de push aprovados. A homologação manual Foundry 14.360 não foi executada. | Candidata principal para atualizar a linha de código. O manifesto deve espelhar exatamente os arquivos declarados em `system.json`. Merge não equivale a release nem a homologação visual. |
+| #215 | Cache assíncrono de metadados e validação de tipos de cards; depende de #214 e #213; 4 commits / 4 arquivos. | Os módulos de registro e provedores correspondentes já existem em `main`; a alteração incremental de cache/validação ainda requer comparação semântica contra o código atual. | Não mesclar a cadeia antiga. Extrair apenas diferenças reproduzíveis que não estejam presentes; testar concorrência, invalidação e rejeição atômica de declarações inválidas. |
+| #214 | Extração do controlador de navegação do Explorer; depende de #213; 8 commits / 4 arquivos. | `scripts/library/library-navigation-controller.js` já existe em `main`. | Funcionalidade-base já representada. Não reaplicar a extração; comparar apenas eventuais correções residuais. |
+| #213 | Separação dos provedores NEXUS e Foundry; 8 commits / 6 arquivos. | `library-foundry-provider.js`, `library-nexus-provider.js`, `library-resource-utils.js` e registro correspondente já existem em `main`. | Arquitetura-base já representada. Não mesclar a branch antiga; verificar apenas deltas pontuais após #308. |
+| #212 | Testes de ciclo de vida da Biblioteca; 2 commits / 2 arquivos. | Testes relacionados já existem na suíte atual, mas a equivalência de cada cenário deve ser verificada antes de encerrar a PR. | Não mesclar automaticamente. Portar somente cenários de regressão ainda ausentes. |
+| #211 | Geometria, persistência e integridade de grupos; depende de #210 e usa uma estratégia de limites diferente da #210. | GitHub reporta conflito; `surfaceInsets` diverge de `manualBounds` e das decisões atuais. | Bloquear merge direto. Extrair apenas bugs reproduzidos no modelo atual; não combinar dois modelos de redimensionamento. |
+| #209 | Reconstrução seletiva da ficha a partir da 1.0.0.185; 67 commits / 55 arquivos. | Parte do ciclo de vida e do Read Model já existe; a fachada de propriedades é somente leitura por decisão de arquitetura. A PR inclui alterações extensas de ficha, Canvas e dados. | Não mesclar a reconstrução inteira. Comparar por subsistema e portar correções comprovadas sem introduzir API de escrita incompatível ou regressão de persistência. |
+| #193 | Remoção de menus legados da ficha e arquitetura Inspector; 122 commits / 65 arquivos. | Sobrepõe a arquitetura de menus/painéis preservada no produto atual. | Não integrar a remoção ampla. Só reavaliar correções isoladas que não removam fluxos deliberados. |
+| #190 | Redimensionamento manual de molduras de grupos e estabilidade de ponteiro; 29 commits / 24 arquivos. | A proposta de moldura manual conflita com a decisão atual de produto e com o modelo de composição. | Não mesclar. Reaproveitar apenas correções de ponteiro que sejam independentes e demonstráveis. |
+| #187 | Remoção de menus incorporados e migração para ferramentas flutuantes; 64 commits / 31 arquivos. | Sobreposição direta com a arquitetura de menus/painéis que foi mantida. | Não integrar a remoção estrutural. Revisar apenas correções independentes. |
+| #185 | Consolidação de ownership de renderização de grupos; 13 commits / 12 arquivos. | Branch antiga, baseada em estado anterior; sobrepõe mudanças posteriores de Canvas. | Não mesclar diretamente. Revalidar o ownership atual e portar somente falhas ainda existentes. |
+| #156 | Motor seguro de expressões e base de mensagens de recursos no chat; 27 commits / 9 arquivos. | Motor de expressões e adaptador de áudio já estão no código atual; há possíveis diferenças residuais de bootstrap, chat, CSS e testes. | Não mesclar a PR inteira. Fazer comparação residual e integrar separadamente apenas o que estiver ausente e compatível. |
+| #155 | Refinamentos de breadcrumbs, árvore e drop na ficha; 30 commits / 6 arquivos. | Sobreposição com o Explorer atual e com a revisão da Biblioteca da PR #308. | Reconciliar após #308; portar somente comportamentos ausentes, com testes de navegação e drag-and-drop. |
+| #144 | Transferência tipada de Actors, Items e cards universais; 49 commits / 24 arquivos. | Família de cards usa schema anterior ao schema 4 atual. | Adiar. Reprojetar sobre schema 4 e planejar migração aditiva 4→5, backup e parser retrocompatível antes de integrar. |
+| #143 | Importação de cenas pela sidebar; depende de #142; 9 commits / 5 arquivos. | Dependência e contratos de transferência ainda não reconciliados com o código atual. | Adiar com #142; revisar depois da migração de cards e da estabilização da Biblioteca. |
+| #142 | Cards universais e transferência de documentos Foundry; 23 commits / 11 arquivos. | Usa a família de schema anterior e sobrepõe a Biblioteca atual. | Adiar; não mesclar até haver schema 4→5, migração, backup e testes de round-trip. |
+| #141 | Cards extensíveis para módulos e transferência para ficha; 28 commits / 14 arquivos. | Parte do ecossistema de cards; sobreposição com #137–#144 e incompatibilidade de schema. | Adiar; consolidar como uma única proposta arquitetural, não integrar em paralelo. |
+| #140 | Provedores modulares e drag-and-drop de grupos; 19 commits / 12 arquivos. | Sobreposição com providers já existentes e com o ecossistema de cards. | Reconciliar depois da revisão do schema; não mesclar a branch antiga. |
+| #139 | Módulos extensíveis, cards tipados e drag-and-drop; 37 commits / 14 arquivos. | Mesmo conjunto funcional de #137–#144; sobreposição entre PRs. | Adiar e consolidar em uma única implementação compatível com schema 4. |
+| #137 | Fundação de transferência modular de cards; 46 commits / 20 arquivos. | Base de #137–#144, mas schema e contratos não correspondem ao estado atual. | Adiar até especificação consolidada e migração aditiva. |
+| #124 | Estabilização 1.0.0.143 e pesquisa estruturada da Biblioteca; 21 commits / 14 arquivos. | Base muito antiga; os módulos centrais de busca e Explorer evoluíram desde então. | Não mesclar diretamente. Comparar apenas requisitos de busca ainda não atendidos e adicionar testes direcionados se houver lacuna. |
+
+## Manifestos
+
+A revisão encontrou uma inconsistência real na candidata #308: `system.json` declarava `styles/nexus-actor-sheet-quality.css`, mas `manifest.json` não. O manifesto da branch candidata foi atualizado para espelhar o conteúdo de `system.json`, mantendo a versão estável `1.0.0.259` e o download/tag existentes. A validação automatizada precisa confirmar o pacote após essa sincronização.
+
+Na linha principal, `manifest.json` e `system.json` estavam idênticos antes da integração. Não se deve incrementar a versão apenas para sincronizar arquivos nem apontar o download para um artefato que ainda não foi publicado.
+
+## Gate de integração e release
+
+1. Executar CI após a sincronização dos manifestos.
+2. Confirmar que todos os caminhos declarados em `styles`, `esmodules` e `languages` existem no pacote.
+3. Executar os testes automatizados e validar o ZIP.
+4. Fazer homologação funcional/visual em Foundry VTT 14.360; CI não substitui essa etapa.
+5. Integrar os deltas residuais em commits/PRs pequenos por subsistema, sempre baseados no HEAD atualizado.
+6. Só depois da homologação e aprovação preparar uma nova versão e uma nova tag; nunca reutilizar `v1.0.0.259`.
+
+## Limites conhecidos
+
+Este inventário decide o destino de integração de cada PR aberta, mas não declara todas as diferenças residuais como corrigidas. PRs classificadas como “reconciliar” ou “adiar” exigem comparação de conteúdo e testes específicos antes de qualquer port. Branches antigas não devem ser apagadas nem PRs encerradas automaticamente.
