@@ -17,7 +17,7 @@ export function createFoundryLibraryProvider({ documentBridge } = {}) {
     name: record.name,
     modifiedAt: record.modifiedAt ?? "",
     description: "",
-    tags: [record.type, record.isCompendium ? "compendium" : "world"],
+    tags: [record.type, record.documentType, record.isCompendium ? "compendium" : "world"].filter(Boolean),
     thumbnail: record.img,
     folder: record.folder,
     origin: record.isCompendium ? "compendium" : "world",
