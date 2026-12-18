@@ -85,7 +85,7 @@ const dataSourceLabel = floating.match(/\.nexus-alias-native-source span\s*\{[^}
 const dataSourcePath = floating.match(/\.nexus-alias-native-source code\s*\{[^}]*\}/)?.[0] ?? "";
 const dataActionMeta = floating.match(/\.nexus-alias-card-actions small\s*\{[^}]*\}/)?.[0] ?? "";
 const dataActionButtons = floating.match(/\.nexus-alias-card-actions button\s*\{[^}]*\}/)?.[0] ?? "";
-assert.match(dataSourceLabel, /font-size: 10px/);
+assert.match(dataSourceLabel, /font-size: var\(--nexus-type-meta, 11px\)/);
 assert.match(dataSourcePath, /font-size: 11px/);
 assert.match(dataActionMeta, /font-size: 11px/);
 assert.match(dataActionButtons, /min-height: 30px/);
