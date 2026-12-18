@@ -317,7 +317,7 @@
 .nexus-asset-field { min-height:32px; padding:6px 8px; }
 .nexus-asset-notes { height:100%; min-height:80px; padding:8px; resize:none; line-height:1.45; }
 .nexus-asset-meter { width:100%; height:12px; overflow:hidden; border-radius:8px; background:#111c28; box-shadow:inset 0 0 0 1px #52677f; }
-.nexus-asset-meter-fill { height:100%; border-radius:inherit; background:linear-gradient(90deg,#547da8,#a6c7e9); }
+.nexus-asset-meter-fill { height:100%; border-radius:inherit; background:var(--nexus-resource-color,var(--nexus-accent-color,#547da8)); }
 .nexus-asset-table { display:grid; grid-template-columns:repeat(var(--nexus-table-columns,3),minmax(0,1fr)); grid-template-rows:repeat(var(--nexus-table-rows,3),minmax(0,1fr)); width:100%; height:100%; min-height:60px; border-top:1px solid #758ba4; border-left:1px solid #758ba4; overflow:hidden; }
 .nexus-asset-table span { min-width:0; min-height:0; border-right:1px solid #758ba4; border-bottom:1px solid #758ba4; }
 .nexus-asset-image { display:block; width:100%; height:100%; object-fit:contain; }
@@ -1335,8 +1335,7 @@
 .nexus-sheet[data-theme="steam"] .nexus-side-section button{
   border-radius:2px; text-transform:uppercase; font-weight:700;
 }
-.nexus-sheet[data-theme="steam"] .nexus-side-section button{
-  background:linear-gradient(90deg,#2a475e,#1a9fff); border:0; color:#fff;
+.nexus-sheet[data-theme="steam"] .nexus-side-section button{ border:0; color:#fff;
 }
 .nexus-sheet[data-theme="steam"] .nexus-canvas-stage { background:#0e141b; }
 .nexus-sheet[data-theme="steam"] .nexus-canvas-scroll { background:#0e141b; }
@@ -1438,16 +1437,13 @@
 
 /* Temas aplicados também à janela nativa do Foundry, não apenas ao Canvas. */
 .nexus-window[data-theme="steam"] { border:1px solid #31516b !important; border-radius:2px !important; box-shadow:0 8px 28px #0009 !important; background:#0c1725 !important; }
-.nexus-window[data-theme="steam"] .window-header { min-height:34px; border-bottom:1px solid #31516b !important; border-radius:0 !important; background:linear-gradient(180deg,#24435d 0%,#16283b 100%) !important; color:#e7f1fb !important; }
-.nexus-window[data-theme="steam"] .window-content { background:linear-gradient(135deg,#0c1725 0%,#14263a 55%,#101b2b 100%) !important; }
+.nexus-window[data-theme="steam"] .window-header { min-height:34px; border-bottom:1px solid #31516b !important; border-radius:0 !important; color:#e7f1fb !important; }
 .nexus-window[data-theme="steam"] button,.nexus-panel-window[data-theme="steam"] button { border-radius:2px !important; border-color:#31516b !important; background:linear-gradient(180deg,#24435d,#1769a6) !important; color:#e7f1fb !important; }
 .nexus-window[data-theme="steam"] input,.nexus-window[data-theme="steam"] select,.nexus-window[data-theme="steam"] textarea { border-radius:2px !important; border-color:#31516b !important; background:#0b1624 !important; color:#e7f1fb !important; }
 .nexus-window[data-theme="linux"] { border:1px solid #51466b !important; border-radius:10px !important; box-shadow:0 10px 32px #080611aa !important; }
-.nexus-window[data-theme="linux"] .window-header { background:linear-gradient(90deg,#6554a3,#262338 70%) !important; border-bottom:1px solid #51466b !important; }
-.nexus-window[data-theme="linux"] .window-content { background:radial-gradient(ellipse at top left,#302a49 0%,#191724 62%) !important; }
+.nexus-window[data-theme="linux"] .window-header { border-bottom:1px solid #51466b !important; }
 .nexus-window[data-theme="medieval"] { border:3px double #80633d !important; border-radius:5px !important; box-shadow:0 8px 28px #000a !important; }
-.nexus-window[data-theme="medieval"] .window-header { background:linear-gradient(180deg,#5a4028,#30251b) !important; border-bottom:2px solid #85663f !important; color:#f0e3c7 !important; }
-.nexus-window[data-theme="medieval"] .window-content { background:radial-gradient(ellipse at top,#403020,#1b1712 72%) !important; }
+.nexus-window[data-theme="medieval"] .window-header { border-bottom:2px solid #85663f !important; color:#f0e3c7 !important; }
 
 .nexus-skill-row:nth-child(-n/**/+6),.nexus-skill-row:nth-child(n/**/+7):nth-child(-n/**/+12) { border-right:1px solid var(--nexus-panel-border,#31516b); padding-right:10px; }
 
@@ -1947,7 +1943,7 @@ dialog:has(.nexus-layout-edit-form) input { color:var(--nexus-panel-text,#e7edf5
 .nexus-text-size { display:inline-flex; align-items:center; gap:4px; height:29px; padding:0 5px; border:1px solid var(--nexus-panel-border,#3c5067); border-radius:5px; color:var(--nexus-panel-muted,#9aadc2); }
 .nexus-text-size input { width:39px; min-height:24px !important; padding:2px 3px; border:0 !important; background:transparent !important; color:var(--nexus-panel-text,#e7edf5); text-align:center; box-shadow:none !important; font:11px ui-monospace,monospace; }
 .nexus-text-toolbar nexus-color-picker { width:34px !important; min-width:34px !important; min-height:30px !important; height:30px !important; }
-.nexus-text-font-menu { position:absolute; top:34px; left:0; z-index:30; display:grid; min-width:130px; padding:5px; border:1px solid var(--nexus-panel-border,#3c5067); border-radius:7px; background:var(--nexus-panel-bg,#182330); box-shadow:0 8px 22px #0009; }
+.nexus-text-font-menu { position:absolute; top:34px; left:0; z-index:30; display:grid; min-width:130px; padding:5px; border:1px solid var(--nexus-panel-border,#3c5067); border-radius:7px; background:var(--nexus-panel-bg,#182330); box-shadow:var(--nexus-shadow-overlay, 0 8px 24px #0008); }
 .nexus-text-font-menu button { padding:6px 8px; border:0; border-radius:4px; color:var(--nexus-panel-text,#e7edf5); background:transparent; text-align:left; font:11px Inter,system-ui,sans-serif; }
 .nexus-text-font-menu button:hover { background:var(--nexus-panel-hover,#2a3d52); }
 .nexus-text-advanced { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
@@ -2555,7 +2551,7 @@ dialog:has(.nexus-layout-edit-form) input { color:var(--nexus-panel-text,#e7edf5
   box-sizing: border-box !important; overflow-x: hidden !important; overflow-y: auto !important;
   overscroll-behavior: contain !important; border: 1px solid var(--nexus-panel-border, #52647b) !important;
   border-radius: 9px !important; background: var(--nexus-menu-bg, #202f40) !important;
-  color: var(--nexus-panel-text, #e7edf5) !important; box-shadow: 0 12px 32px #0009 !important;
+  color: var(--nexus-panel-text, #e7edf5) !important; box-shadow: var(--nexus-shadow-overlay, 0 8px 24px #0008) !important;
   scrollbar-width: thin !important;
 }
 .nexus-property-options[hidden] { display: none !important; }
@@ -4703,6 +4699,7 @@ html.nexus-design-system .nexus-themed-application .directory-item {
    The same semantic tokens drive NEXUS windows and the native Foundry surfaces. */
 html.nexus-design-system {
   --nexus-foundry-shadow: 0 8px 26px color-mix(in srgb, #000 34%, transparent);
+  --nexus-shadow-overlay: 0 8px 24px #0008; /* menus, popovers e listas flutuantes: uma única profundidade */
 }
 html.nexus-design-system :is(.application.nexus, .application.nexus-themed-application, .window-app.nexus-window, .window-app.nexus-panel-window) {
   color: var(--nexus-text-primary, var(--nexus-panel-text, #e7edf5)) !important;
@@ -6015,7 +6012,7 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   border: 1px solid #43546a;
   border-radius: var(--nexus-radius-control, 6px);
   background: var(--nexus-menu-color, #202e3e);
-  box-shadow: 0 8px 24px #0008;
+  box-shadow: var(--nexus-shadow-overlay, 0 8px 24px #0008);
 }
 .nexus-layer-add-options button { width: 100%; text-align: left; }
 
@@ -6083,7 +6080,7 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   border:1px solid var(--nexus-panel-border,#354356);
   border-radius:var(--nexus-radius-control, 5px);
   background:var(--nexus-menu-color,#202e3e);
-  box-shadow:0 6px 16px #0006;
+  box-shadow:var(--nexus-shadow-overlay, 0 8px 24px #0008);
 }
 .nexus-layer-add-options button {
   display:flex;
@@ -6199,7 +6196,7 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   box-sizing:border-box !important; min-width:208px !important; padding:5px !important;
   border:1px solid var(--nexus-panel-border,#43546a) !important; border-radius:8px !important;
   color:var(--nexus-panel-text,#e7edf5) !important; background:var(--nexus-panel-surface,#202d3c) !important;
-  box-shadow:0 8px 22px #0007 !important; font-family:inherit !important;
+  box-shadow:var(--nexus-shadow-overlay, 0 8px 24px #0008) !important; font-family:inherit !important;
 }
 .nexus-universal-context-menu .nexus-universal-context-entry { position:relative; margin:1px 0; }
 .nexus-universal-context-menu button{

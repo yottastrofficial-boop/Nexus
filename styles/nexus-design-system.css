@@ -736,7 +736,7 @@ html.nexus-design-system .nexus-library-actions-popover {
   border: 1px solid var(--nexus-ui-border);
   border-radius: 8px;
   background: var(--nexus-ui-surface);
-  box-shadow: 0 10px 28px #0008;
+  box-shadow: var(--nexus-shadow-overlay, 0 8px 24px #0008);
 }
 
 html.nexus-design-system .nexus-library-actions-popover > strong {
