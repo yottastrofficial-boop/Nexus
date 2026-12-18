@@ -229,6 +229,8 @@ assert.match(catalogExplorer, /selection\.selectRange[\s\S]*?selection\.toggle\(
 assert.match(catalogExplorer, /currentSortMode === "size-desc"[\s\S]*?currentSortMode === "modified-desc"[\s\S]*?currentSortMode === "tag-asc"/, "Explorer sorting supports size, modification date and tags.");
 assert.match(styles, /nexus-library-generic-items\[data-view-mode="list"\][\s\S]*?grid-template-columns[\s\S]*?nexus-library-list-type/, "List view uses compact Category and Type metadata columns with adaptive icons.");
 assert.match(styles, /nexus-library-panel-resizer:hover::after[\s\S]*?nexus-accent/, "Resize separators remain visually quiet until hover/focus.");
+assert.match(designSystem, /nexus-library-application \.nexus-library-custom-folders\s*\{[^}]*flex: 0 0 auto !important[^}]*min-height: max-content/,
+  "Folder collections must not compress vertically while the sidebar scrolls (current tree markup).");
 assert.match(catalogExplorer, /\["font", "Fonte"\]/, "Built-in fonts can be filtered through the searchable type suggestions.");
 assert.match(libraryApplication, /showUniversalContextMenu/, "A Biblioteca deve usar o renderizador contextual compartilhado.");
 assert.match(actorListeners, /showUniversalContextMenu/, "Os componentes da ficha devem usar o mesmo renderizador contextual.");

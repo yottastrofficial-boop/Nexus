@@ -46,4 +46,4 @@ Os números medem remoção de CSS morto e sobreposto; **não** são o critério
 - Fontes abaixo de 11px (~240 no `v1`) e ~2500 `!important` restantes no `v1`.
 - Sombras de `.nexus-library-component`/cartões salvos e demais regras da Biblioteca dependem da
   camada `nexus-library-final-overrides.css` (fora de escopo).
-- Regra `.nexus-panel-window nexus-color-picker` (sem ponto) protegida por teste legado; é seletor de elemento, provável erro de digitação.
+- `.nexus-panel-window nexus-color-picker` é um seletor de elemento correto (custom element); a suspeita de erro de digitação registrada antes estava errada. Ver `docs/NEXUS_HOVER_AND_COLOR_PICKER_AUDIT_2026-12-17.md`.
