@@ -15,7 +15,6 @@ html.nexus-design-system .nexus-panel-window {
   border: 1px solid var(--nexus-panel-border, #40546b);
   border-radius: var(--nexus-radius-panel, 9px);
   background: var(--nexus-panel-bg, #172332);
-  box-shadow: 0 16px 44px #0008, 0 2px 8px #0005;
 }
 
 html.nexus-design-system .nexus-panel-window .window-header {

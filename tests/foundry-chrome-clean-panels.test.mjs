@@ -18,8 +18,8 @@ const floatingRightRule = legacy.slice(legacy.indexOf("NEXUS 1.0.0.117 — rails
 assert.ok(floatingRightRule.includes(".nexus-floating-ui .nexus-floating-right {") &&
   floatingRightRule.includes("background:transparent !important; box-shadow:none !important; backdrop-filter:none !important;"),
   "The right rail container must be transparent while each button keeps its own surface.");
-assert.match(legacy, /\.nexus-floating-tabs \.nexus-layout-tab,[\s\S]*?box-shadow:0 3px 10px #0005 !important;/,
-  "Each layout button must retain its own floating surface.");
+assert.match(legacy, /\.nexus-floating-tabs \.nexus-layout-tab,[\s\S]*?border:1px solid var\(--nexus-panel-border[\s\S]*?background:var\(--nexus-panel-surface/,
+  "Each layout button must retain its own surface (border and fill); depth comes from the border, not a drop shadow.");
 assert.match(legacy, /html\.nexus-design-system #hotbar #action-bar,[\s\S]*?background:transparent !important/,
   "Only the action-bar backdrop behind the macro slots is made transparent.");
 assert.match(legacy, /html\.nexus-design-system #hotbar \.macro:hover/,
