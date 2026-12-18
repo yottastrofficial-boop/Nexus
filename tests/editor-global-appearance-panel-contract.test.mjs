@@ -39,7 +39,14 @@ const appearanceEnd = floating.indexOf("/* Actor sheet floating page rail:", app
 assert.ok(appearanceStart >= 0 && appearanceEnd > appearanceStart, "A camada de Aparência Global deve ter limites explícitos.");
 assert.doesNotMatch(floating.slice(appearanceStart, appearanceEnd), /!important/,
   "A reconstrução não deve depender de novos !important.");
-assert.ok(legacy.includes(".nexus-panel-window nexus-color-picker"), "Os estilos genéricos do seletor de cor devem permanecer.");
+// nexus-color-picker é um custom element (tag), não uma classe: o CSS deve selecioná-lo pelo nome do elemento.
+const sheetScript = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
+assert.match(sheetScript, /customElements\.define\("nexus-color-picker"/, "O seletor de cor deve ser registrado como elemento personalizado.");
+const allStyles = ["nexus-v1.0.0", "nexus-design-system", "nexus-floating-panels", "nexus-universal-library", "nexus-actor-sheet-quality"]
+  .map(name => readFileSync(new URL(`../styles/${name}.css`, import.meta.url), "utf8")).join("\n");
+assert.doesNotMatch(allStyles, /\.nexus-color-picker(?![\w-])/, "O seletor de cor é uma tag; um seletor de classe .nexus-color-picker nunca corresponde a nada.");
+assert.match(legacy, /\.nexus-panel-window nexus-color-picker:focus-within\s*\{[^}]*outline:\s*2px solid/,
+  "O seletor de cor em janelas de painel deve manter indicador de foco visível para teclado.");
 
 
 assert.equal((panel.match(/<h3>/g) || []).length, 1, "O painel deve ter um único título principal.");
