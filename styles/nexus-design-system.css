@@ -1025,7 +1025,7 @@ html.nexus-design-system .nexus-design-surface :is(button,.button,.ui-control,.c
   border-width:var(--nexus-component-buttons-border-width,1px);
   border-radius:var(--nexus-component-buttons-radius,var(--nexus-ui-radius));
 }
-html.nexus-design-system .nexus-design-surface :is(button,.button,.ui-control,.control-tool):hover { filter:brightness(1.08); }
+html.nexus-design-system .nexus-design-surface :is(button,.button,.ui-control,.control-tool):hover:where(:not(:disabled, [aria-disabled="true"])) { filter:brightness(1.08); }
 html.nexus-design-system .nexus-design-surface :is(.nexus-panel-window,.nexus-tool-panel,.nexus-sidebar,.nexus-sidebar-right,.nexus-side-section,.nexus-library-panel,.nexus-design-sample-panel) {
   color:var(--nexus-component-panels-text,var(--nexus-ui-text));
   background-color:var(--nexus-component-panels-background,var(--nexus-ui-surface));
