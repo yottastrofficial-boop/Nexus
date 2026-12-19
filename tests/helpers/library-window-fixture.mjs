@@ -9,7 +9,7 @@ const TEMPLATE = readFileSync(new URL("../../templates/library/library.hbs", imp
  * ApplicationV2 (ciclo de vida/`element`) e o registro de provedores (dados).
  * O template é HTML estático (sem expressões Handlebars), então é usado como está.
  */
-export const mountLibraryWindow = async ({ document, resources = [], preferences = {}, registryOverrides = {} } = {}) => {
+export const mountLibraryWindow = async ({ document, resources = [], preferences = {}, registryOverrides = {}, beforeRender = null } = {}) => {
   let prefs = normalizeLibraryPreferences({ ...createEmptyLibraryPreferences(), ...preferences });
   const saves = [];
   const calls = { list: [], resolve: [] };
@@ -40,6 +40,7 @@ export const mountLibraryWindow = async ({ document, resources = [], preferences
     savePreferences: async update => { prefs = normalizeLibraryPreferences(await update(prefs)); saves.push(prefs); return prefs; }
   });
   const application = new Application();
+  beforeRender?.(application);
   const render = async () => {
     const root = document.createElement("div");
     root.className = "window-app nexus-library-application";

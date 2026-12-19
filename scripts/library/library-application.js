@@ -842,6 +842,8 @@ export function createLibraryApplicationClass({
         );
       }, { signal: uiController.signal });
       if (nativeHeader && tabStrip && !nativeHeader.contains(tabStrip)) {
+        // Uma nova renderização cria outra barra; a antiga, movida para o cabeçalho, ficaria órfã.
+        nativeHeader.querySelectorAll("[data-library-tabs]").forEach(stale => stale.remove());
         nativeHeader.classList.add("nexus-library-native-header");
         tabStrip.classList.add("nexus-library-native-tabs");
         nativeHeader.prepend(tabStrip);
@@ -1221,6 +1223,11 @@ export function createLibraryApplicationClass({
         updateCommandbar();
         return result;
       };
+      // Eventos de filtro/busca não aguardam o render: uma falha não pode virar rejeição sem tratamento.
+      const renderSafely = () => render().catch(error => {
+        console.error("NEXUS | Falha ao atualizar a Biblioteca", error);
+        notify("error", "Não foi possível atualizar a Biblioteca: " + String(error?.message ?? error));
+      });
       this._libraryNavigationController?.dispose?.();
       navigation = createLibraryNavigationController({
         root,
@@ -1315,6 +1322,11 @@ export function createLibraryApplicationClass({
         const clipboard = this._libraryClipboard;
         if (!clipboard) return;
         if (clipboard.type === "folder") {
+          if (!normalizeLibraryPreferences(this._getPreferences()).folders.some(folder => folder.id === clipboard.folderId)) {
+            this._libraryClipboard = null;
+            updateCommandbar();
+            throw new Error("A pasta copiada não existe mais. A área de transferência foi limpa.");
+          }
           await savePreferences(current => clipboard.mode === "copy"
             ? duplicateLibraryFolderTree(current, clipboard.folderId, {
               parentId: targetFolderId,
@@ -1348,6 +1360,12 @@ export function createLibraryApplicationClass({
                 ? this._registry.getActions?.(reference, entry.resource) ?? [] : [];
               if (!entry.shortcutId && actions.some(action => action.id === "duplicate")) duplicates.push(entry);
               else shortcuts.push(entry);
+            }
+            for (const entry of shortcuts) {
+              const reference = entry.shortcutReference ?? getLibraryCatalogPreferenceReference(entry.resourceKey);
+              if (!reference || !(reference.id || reference.uuid)) {
+                throw new Error("Este recurso não permite duplicação nem criação de atalho: " + (entry.name || entry.resourceKey));
+              }
             }
             const createdCopies = [];
             for (const entry of duplicates) {
@@ -1508,7 +1526,7 @@ export function createLibraryApplicationClass({
           this._searchTimer = 0;
         }
         syncSearchClear();
-        void render();
+        void renderSafely();
         search.focus();
       };
       searchClear?.addEventListener("click", clearSearch);
@@ -1546,38 +1564,38 @@ export function createLibraryApplicationClass({
         if (this._searchTimer) clearTimeout(this._searchTimer);
         this._searchTimer = setTimeout(() => {
           this._searchTimer = 0;
-          void render();
+          void renderSafely();
         }, 160);
       });
       origin?.addEventListener("change", () => {
         this._state.origin = origin.value || "all";
-        void render();
+        void renderSafely();
       });
       kind?.addEventListener("change", () => {
         this._state.kind = kind.value || "all";
-        void render();
+        void renderSafely();
       });
       type?.addEventListener("change", () => {
         this._state.type = type.value || "all";
-        void render();
+        void renderSafely();
       });
       compendiums?.addEventListener("change", () => {
         this._state.compendiumIds = [...compendiums.selectedOptions].map(option => option.value).filter(Boolean).slice(0, 32);
-        void render();
+        void renderSafely();
       });
       cardSize?.addEventListener("change", () => {
         this._state.cardSize = ["small", "medium", "large"].includes(cardSize.value) ? cardSize.value : "medium";
-        void render();
+        void renderSafely();
       });
       sortControl?.addEventListener("change", () => {
         const allowedSortModes = ["name-asc", "name-desc", "type-asc", "type-desc", "source-asc", "source-desc", "size-desc", "size-asc", "modified-desc", "modified-asc", "tag-asc", "tag-desc"];
         this._state.sortMode = allowedSortModes.includes(sortControl.value) ? sortControl.value : "name-asc";
-        void render();
+        void renderSafely();
       });
       nameSortControl?.addEventListener("click", () => {
         this._state.sortMode = this._state.sortMode === "name-asc" ? "name-desc" : "name-asc";
         if (sortControl) sortControl.value = this._state.sortMode;
-        void render();
+        void renderSafely();
       });
       viewControls.forEach(button => button.addEventListener("click", () => {
         this._state.viewMode = button.dataset.libraryCollectionViewMode === "list" ? "list" : "grid";
@@ -1586,7 +1604,7 @@ export function createLibraryApplicationClass({
           item.classList.toggle("active", active);
           item.setAttribute("aria-pressed", String(active));
         });
-        void render();
+        void renderSafely();
       }));
 
       root.querySelectorAll("[data-library-smart-view]").forEach(button => button.addEventListener("click", () => {
@@ -1596,7 +1614,7 @@ export function createLibraryApplicationClass({
         root.querySelectorAll("[data-library-smart-view]").forEach(item => item.classList.toggle("active", item === button));
         refreshFolders();
         refreshCollections();
-        void render();
+        void renderSafely();
       }));
       const folderNav = root.querySelector("[data-library-app-folders]");
       folderNav?.addEventListener("keydown", event => {

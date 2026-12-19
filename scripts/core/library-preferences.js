@@ -501,6 +501,11 @@ export function duplicateLibraryFolderTree(raw, folderId, { parentId = "", idPre
   const preferences = normalizeLibraryPreferences(raw);
   const source = preferences.folders.find(folder => folder.id === folderId);
   if (!source) throw new Error("A pasta selecionada não existe.");
+  // Copiar uma pasta para dentro de si mesma faria a cópia percorrer a própria cópia.
+  for (let currentId = String(parentId ?? ""), guard = 0; currentId && guard <= preferences.folders.length; guard++) {
+    if (currentId === folderId) throw new Error("Não é possível copiar uma pasta para dentro de sua própria hierarquia.");
+    currentId = preferences.folders.find(folder => folder.id === currentId)?.parentId ?? "";
+  }
   const childrenOf = parent => preferences.folders.filter(folder => folder.parentId === parent);
   const makeId = original => (idPrefix + "-" + original + "-" + (globalThis.foundry?.utils?.randomID?.(5) ?? Math.random().toString(36).slice(2, 7))).slice(0, 64);
   const copyNode = (node, destinationParent, root = false) => {

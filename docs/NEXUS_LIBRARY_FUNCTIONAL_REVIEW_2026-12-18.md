@@ -93,6 +93,42 @@ Menus de contexto de recursos, coleções e árvore (apenas o da pasta foi exerc
 ### Resultados
 `node tests/run-all.mjs`: 164/164 arquivos. `validate-package`: rc=0. `nexus-library-final-overrides.css` e manifestos sem diferença para `main`. Nada foi validado visualmente nem no Foundry.
 
+## 7C. Revisão final de integração (2026-12-19)
+
+### Fluxos pendentes — análise
+| Fluxo | Como funciona | Riscos | Automatizado | Só no Foundry |
+|---|---|---|---|---|
+| Menus de recurso/coleção/árvore | `contextmenu` no contêiner → `showUniversalContextMenu`; ações chamam botões da barra de comandos (Excluir), `savePreferences` e o registry. Erros caem no `onError` padrão (aviso). Atalho de teclado (Menu/Shift+F10) redispara `contextmenu`. | Ação que delega a clique de botão depende do estado de habilitação do botão. | Menu da pasta pela janela real; menu universal em 10 testes; clipboard de recursos (lote inválido). | Posição nas bordas, foco real, menus de recurso/coleção com provedores reais. |
+| Recortar/colar pastas | `_libraryClipboard` na instância; `pasteClipboardInto` usa `moveLibraryFolder`/`duplicateLibraryFolderTree` dentro de `savePreferences(fn)` (atômico). | **Corrigidos:** copiar para a própria subárvore dava erro enganoso; clipboard com pasta já excluída ficava travado; cópias de recursos eram criadas antes de validar o lote (órfãs). | 5 testes de janela + guarda pura. | Atalhos Ctrl+X/C/V com foco real. |
+| Arrastar abas / destacar janela | `dragstart/over/drop` com `dataTransfer` customizado; `coordinator.detachTab/moveTab`; reorder/agrupar via `_tabManager`. | **Corrigido:** barra de abas movida para o cabeçalho nativo podia ser duplicada a cada nova renderização do app. | Reordenar/agrupar/fechar (tab-manager e janela); cabeçalho sem duplicata. | Arrastar de verdade, janela destacada do Foundry, mover entre janelas. Não simulado (DnD e janelas são nativos). |
+| Excluir pasta com subpastas abertas em outra aba | Exclusão calcula descendentes dentro do `savePreferences`, limpa `_tabManager` (`clearFolderReferences`) e o estado ativo. | Sem defeito: nenhuma aba mantém referência removida; ativar a outra aba não mostra pasta inexistente. | Teste de janela com 2 abas. | Histórico voltar/avançar após exclusão. |
+| Download do backup `.json` | `Blob` (application/json) + `URL.createObjectURL` + âncora `download` + `revokeObjectURL` após 1 s. | Âncora não anexada ao DOM (ok em Chromium/Electron). | Conteúdo, tipo e liberação da URL. | O arquivo realmente baixado, nome e diálogo do sistema. |
+
+### Revisão crítica — resultado
+Corrigidos (todos com teste de regressão que falha sem a correção): (1) cópia de pasta na própria hierarquia; (2) clipboard obsoleto com pasta excluída; (3) cópias órfãs quando um item do lote não aceita duplicar/atalho; (4) barra de abas duplicada no cabeçalho; (5) 11 `void render()` de filtros/busca podiam gerar rejeição sem tratamento → `renderSafely` avisa o usuário.
+Sem achado: listeners globais (nenhum `document/window.addEventListener` fora do `signal`; timers limpos no `close`), persistência por `savePreferences(fn)`, importação de backup aditiva e validada, erros de menu não silenciosos.
+Observações, sem alteração: o "Adicionar aos favoritos" do menu de recursos mantém regra própria de lote (alternar todos) e literal 500 igual a `MAX_FAVORITES`; o rótulo não muda para "Remover". `library-application.js` (~2800 linhas) e `catalog-explorer.js` seguem grandes; divisão só quando houver necessidade concreta.
+
+### Arquivos alterados nesta etapa
+`scripts/core/library-preferences.js`, `scripts/library/library-application.js`, `tests/helpers/library-window-fixture.mjs` (gancho `beforeRender`), `tests/library-window-flows-dom.test.mjs` (23 testes).
+
+### Resultados
+Suíte 164/164; `validate-package` rc=0; `nexus-library-final-overrides.css` e manifestos sem diferença para `main`.
+
+### Roteiro de homologação manual (NÃO realizado — requer Foundry 14.360)
+Repetir em cada tema: **Padrão, Steam, Linux, Medieval**; estados: normal, hover, foco (teclado), selecionado, desabilitado.
+1. **Janela/ciclo de vida:** abrir, fechar, reabrir (abas e filtros restaurados), abrir duas vezes (uma instância), redimensionar do mínimo ao maior, painéis 1120 px/900 px em tela estreita, sem barra de abas duplicada após a ficha reabrir a Biblioteca.
+2. **Navegação/persistência:** pastas, coleções, Favoritos/Recentes, voltar/avançar, recarregar a página e conferir preferências.
+3. **Menus:** botão direito e tecla Menu/Shift+F10 em pasta, recurso (um e vários), coleção e árvore; Escape, clique fora, Tab; menu perto das bordas; ações Abrir/Copiar caminho/Enviar/Excluir/Propriedades.
+4. **Pastas:** criar, subpasta, renomear, recortar/copiar/colar (inclusive dentro de si mesma e após excluir a origem), excluir com subpastas abertas em outra aba, restaurar padrão.
+5. **Abas:** nova, trocar, fechar, fechar a última, reordenar, agrupar/desagrupar, arrastar para fora (janela destacada) e de volta, mover entre janelas.
+6. **Backup:** exportar (arquivo `.json` baixado e abre), copiar código, importar arquivo e código válidos, inválidos, >5 MB, cancelar a confirmação, importar o mesmo backup duas vezes (sem duplicar).
+7. **Redimensionadores:** colunas da lista e painéis, com mouse e persistência.
+Registrar evidência (captura/vídeo) por tema antes de marcar como validado.
+
+### Estado da revisão funcional automatizada
+Critérios atendidos: fluxos críticos cobertos, riscos identificados, problemas corrigidos ou documentados, suíte e `validate-package` aprovados, limites do harness e pendências de homologação explícitos. Biblioteca **revisada no nível automatizado**; **não homologada** no Foundry.
+
 ## 8. Decisão de layout (autorizada pelo dono)
 Mantidos, sem padronizar: painel da **Biblioteca 1120px** (`min(1120px, calc(100vw - 24px))`) e painel de **Comportamento 900px** (`floating-panels`). A janela `ApplicationV2` da Biblioteca declara posição inicial 900×600 em `DEFAULT_OPTIONS`; a relação entre essas larguras deve ser conferida na homologação. **Entra na homologação responsiva**: comparar as duas larguras em janela estreita (< 1144px), padrão e larga, nos 4 temas.
 

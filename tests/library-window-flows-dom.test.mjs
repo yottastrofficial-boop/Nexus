@@ -280,3 +280,167 @@ test("exportar backup liga o listener ao signal da renderização (removido ao f
   await ui.application.close();
   assert.ok(button.listenerCount("click") < before, "o listener é removido no fechamento");
 }));
+
+// ---- Etapa final: integração (recortar/colar, exclusão com abas, cabeçalho, download) ----
+const queueNames = names => async () => ({ name: names.shift() });
+const createFolder = async (ui, selectId = null) => {
+  if (selectId) fire(folderButtons(ui).find(button => button.dataset.libraryFolder === selectId), "click");
+  else fire(ui.root.querySelector('[data-library-smart-view="all"]'), "click"); // volta para a raiz
+  await settle();
+  fire(ui.root.querySelector("[data-library-create-folder]"), "click");
+  await settle();
+};
+const idOf = (ui, name) => ui.getPrefs().folders.find(folder => folder.name === name)?.id;
+const runFolderMenu = async (ui, id, label) => {
+  fire(folderButtons(ui).find(button => button.dataset.libraryFolder === id), "contextmenu", { clientX: 4, clientY: 4 });
+  const item = [...(ctxMenu()?.querySelectorAll('[role="menuitem"]') ?? [])].find(entry => entry.textContent.trim() === label);
+  assert.ok(item, "item de menu: " + label);
+  const disabled = item.disabled;
+  if (!disabled) item.click();
+  await settle();
+  return disabled;
+};
+
+test("copiar pasta para dentro da própria hierarquia é recusado com mensagem clara e sem alterar dados", withEnv({ input: queueNames(["A", "B"]) }, async ({ notes }) => {
+  const ui = await mountLibraryWindow({ document });
+  await settle();
+  await createFolder(ui);
+  await createFolder(ui, idOf(ui, "A"));
+  const idA = idOf(ui, "A"), idB = idOf(ui, "B");
+  const count = ui.getPrefs().folders.length;
+  await runFolderMenu(ui, idA, "Copiar");
+  await runFolderMenu(ui, idB, "Colar dentro");
+  assert.equal(ui.getPrefs().folders.length, count);
+  assert.ok(notes.some(([kind, message]) => kind === "warn" && /própria hierarquia/.test(message)));
+}));
+
+test("recortar pasta e colar em uma subpasta dela é recusado; colar em outra pasta move e limpa a área de transferência", withEnv({ input: queueNames(["A", "B", "C"]) }, async ({ notes }) => {
+  const ui = await mountLibraryWindow({ document });
+  await settle();
+  await createFolder(ui);
+  await createFolder(ui, idOf(ui, "A"));
+  await createFolder(ui);
+  const [idA, idB, idC] = ["A", "B", "C"].map(name => idOf(ui, name));
+  await runFolderMenu(ui, idA, "Recortar");
+  await runFolderMenu(ui, idB, "Colar dentro");
+  assert.equal(ui.getPrefs().folders.find(folder => folder.id === idA).parentId ?? "", "");
+  assert.ok(notes.some(([kind, message]) => kind === "warn" && /própria hierarquia/.test(message)));
+  await runFolderMenu(ui, idC, "Colar dentro");
+  assert.equal(ui.getPrefs().folders.find(folder => folder.id === idA).parentId, idC);
+  assert.equal(await runFolderMenu(ui, idC, "Colar dentro"), true, "após mover, Colar fica desabilitado");
+}));
+
+test("área de transferência com pasta já excluída avisa, é limpa e não deixa Colar travado", withEnv({ input: queueNames(["X", "Y"]) }, async ({ notes }) => {
+  const ui = await mountLibraryWindow({ document });
+  await settle();
+  await createFolder(ui);
+  await createFolder(ui);
+  const idX = idOf(ui, "X"), idY = idOf(ui, "Y");
+  await runFolderMenu(ui, idX, "Copiar");
+  await runFolderMenu(ui, idX, "Excluir");
+  assert.equal(idOf(ui, "X"), undefined);
+  await runFolderMenu(ui, idY, "Colar dentro");
+  assert.ok(notes.some(([kind, message]) => kind === "warn" && /não existe mais/.test(message)));
+  assert.equal(await runFolderMenu(ui, idY, "Colar dentro"), true, "a área de transferência foi limpa");
+}));
+
+test("excluir pasta com subpasta aberta em outra aba limpa a referência dessa aba", withEnv({ input: queueNames(["Pai", "Filha"]) }, async () => {
+  const ui = await mountLibraryWindow({ document });
+  await settle();
+  await createFolder(ui);
+  await createFolder(ui, idOf(ui, "Pai"));
+  const idPai = idOf(ui, "Pai"), idFilha = idOf(ui, "Filha");
+  fire(folderButtons(ui).find(button => button.dataset.libraryFolder === idFilha), "click");
+  await settle();
+  fire(ui.root.querySelector(".nexus-library-tab-add"), "click");
+  await settle();
+  fire(tabsOf(ui)[0].querySelector(".nexus-library-tab-select"), "click");
+  await settle();
+  await runFolderMenu(ui, idPai, "Excluir");
+  assert.equal(idOf(ui, "Filha"), undefined);
+  for (const tab of ui.application._tabManager.getTabs()) {
+    const state = tab.state ?? {};
+    assert.notEqual(state.folder, idFilha, "nenhuma aba aponta para a subpasta removida");
+    assert.notEqual(state.folder, idPai);
+  }
+  fire(tabsOf(ui)[1].querySelector(".nexus-library-tab-select"), "click");
+  await settle();
+  assert.equal(ui.application._state.folder ?? "", "", "ativar a outra aba não mostra pasta inexistente");
+}));
+
+test("nova renderização não acumula barras de abas no cabeçalho nativo da janela", withEnv({}, async () => {
+  const header = document.createElement("header");
+  header.className = "window-header";
+  const ui = await mountLibraryWindow({ document, beforeRender: application => { application.window = { header }; } });
+  await settle();
+  await ui.render();
+  await ui.render();
+  assert.equal(header.querySelectorAll("[data-library-tabs]").length, 1);
+  assert.ok(header.querySelector("[data-library-tabs]").classList.contains("nexus-library-native-tabs"));
+}));
+
+test("exportar backup gera um Blob JSON com o código do serviço e libera a URL depois", withEnv({ backup: validBackup() }, async () => {
+  const blobs = [], revoked = [], timers = [];
+  const saved = { create: URL.createObjectURL, revoke: URL.revokeObjectURL, timeout: globalThis.setTimeout };
+  URL.createObjectURL = blob => { blobs.push(blob); return "blob:fake-" + blobs.length; };
+  URL.revokeObjectURL = url => revoked.push(url);
+  globalThis.setTimeout = (callback, delay) => { timers.push([callback, delay]); return 0; };
+  try {
+    const ui = await mountLibraryWindow({ document });
+    await settle();
+    fire(ui.root.querySelector("[data-library-backup-export]"), "click");
+    await settle();
+    assert.equal(blobs.length, 1);
+    assert.match(blobs[0].type, /json/);
+    assert.equal(await blobs[0].text(), '{"ok":true}');
+    assert.deepEqual(revoked, [], "a URL só é liberada depois do download iniciar");
+    for (const [callback] of timers.filter(([, delay]) => delay === 1000)) callback();
+    assert.deepEqual(revoked, ["blob:fake-1"]);
+  } finally {
+    URL.createObjectURL = saved.create; URL.revokeObjectURL = saved.revoke; globalThis.setTimeout = saved.timeout;
+  }
+}));
+
+test("copiar recursos: item sem referência válida recusa o lote antes de duplicar qualquer outro", withEnv({ input: queueNames(["Destino"]) }, async ({ notes }) => {
+  let duplicated = 0;
+  const ui = await mountLibraryWindow({
+    document,
+    registryOverrides: {
+      getActions: reference => (reference?.collection ? [{ id: "duplicate" }] : []),
+      executeAction: async () => { duplicated++; return { entry: { id: "novo" + duplicated } }; }
+    }
+  });
+  await settle();
+  await createFolder(ui);
+  const target = idOf(ui, "Destino");
+  const good = { resourceKey: "components:c1", providerId: "nexus-library", reference: { providerId: "nexus-library", collection: "components", id: "c1" }, name: "Bom", resource: {}, shortcutId: "" };
+  const bad = { resourceKey: "externo:", providerId: "externo", reference: {}, name: "Ruim", resource: {}, shortcutId: "" };
+  ui.application._libraryClipboard = { type: "resource", mode: "copy", resources: [good, bad] };
+  const before = JSON.stringify(ui.getPrefs());
+  await runFolderMenu(ui, target, "Colar dentro");
+  assert.equal(duplicated, 0, "nenhuma cópia órfã foi criada");
+  assert.equal(JSON.stringify(ui.getPrefs()), before);
+  assert.ok(notes.some(([kind, message]) => kind === "warn" && /não permite duplicação/.test(message)));
+}));
+
+test("falha interna ao atualizar a Biblioteca após mudar um filtro é avisada, sem rejeição sem tratamento", withEnv({}, async ({ notes }) => {
+  const ui = await mountLibraryWindow({ document });
+  await settle();
+  const unhandled = [];
+  const onUnhandled = reason => unhandled.push(reason);
+  process.on("unhandledRejection", onUnhandled);
+  const originalError = console.error;
+  console.error = () => {};
+  try {
+    ui.application._tabManager.setActiveState = () => { throw new Error("falha interna"); };
+    const origin = ui.root.querySelector("[data-library-origin]");
+    fire(origin, "change");
+    await settle();
+    await new Promise(resolve => setTimeout(resolve, 20));
+    assert.equal(unhandled.length, 0, "nenhuma rejeição sem tratamento");
+    assert.ok(notes.some(([kind, message]) => kind === "error" && /falha interna/.test(message)));
+  } finally {
+    console.error = originalError;
+    process.off("unhandledRejection", onUnhandled);
+  }
+}));
