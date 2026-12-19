@@ -109,7 +109,7 @@ const parseCompound = source => {
         if (name === "not") out.nots.push(parseSelectorList(inner));
         else if (name === "is" || name === "where") out.pseudos.push({ name: "is", list: parseSelectorList(inner) });
         else throw new Error(`Pseudo-classe não suportada: :${name}()`);
-      } else if (["first-child", "last-child", "disabled", "enabled", "checked", "empty"].includes(name)) out.pseudos.push({ name });
+      } else if (["first-child", "last-child", "disabled", "enabled", "checked", "empty", "scope"].includes(name)) out.pseudos.push({ name });
       else throw new Error(`Pseudo-classe não suportada: :${name}`);
     } else throw new Error(`Seletor não suportado: ${source}`);
   }
@@ -158,6 +158,7 @@ const matchCompound = (el, c) => {
     if (p.name === "enabled" && el.disabled) return false;
     if (p.name === "checked" && !el.checked) return false;
     if (p.name === "empty" && el.childNodes.length) return false;
+    if (p.name === "scope" && el !== scopeRoot) return false;
   }
   return true;
 };
@@ -181,6 +182,7 @@ class MiniNode {
   }
   // Evita que falhas de asserção tentem imprimir a árvore inteira (referências circulares gigantes).
   [Symbol.for("nodejs.util.inspect.custom")]() { return this.nodeType === 1 ? `<${this.localName}${this.className ? "." + this.className.split(/\s+/).join(".") : ""}>` : `[nó ${this.nodeType}]`; }
+  get parentElement() { return this.parentNode?.nodeType === 1 ? this.parentNode : null; }
   get firstChild() { return this.childNodes[0] ?? null; }
   get lastChild() { return this.childNodes.at(-1) ?? null; }
   get children() { return this.childNodes.filter(n => n.nodeType === 1); }
@@ -244,8 +246,11 @@ export class MiniFragment extends MiniNode {
   get textContent() { return this.childNodes.map(n => n.textContent).join(""); }
 }
 
+let scopeRoot = null;
 const queryAll = (root, selector, first = false) => {
   const lists = compile(selector); const found = [];
+  const previousScope = scopeRoot; scopeRoot = root;
+  try {
   const walk = node => {
     for (const child of node.childNodes) {
       if (child.nodeType !== 1) continue;
@@ -255,6 +260,7 @@ const queryAll = (root, selector, first = false) => {
     return false;
   };
   walk(root);
+  } finally { scopeRoot = previousScope; }
   return found;
 };
 
@@ -342,7 +348,7 @@ export class MiniElement extends MiniNode {
   }
   blur() { const doc = this.ownerDocument; if (doc.activeElement === this) { doc.activeElement = doc.body; dispatch(this, new MiniEvent("blur")); } }
   select() {} scrollIntoView() {} scrollTo() {} setPointerCapture(id) { this.capturedPointer = id; } releasePointerCapture() { this.capturedPointer = null; }
-  click() { dispatch(this, new MiniEvent("click", { bubbles: true, cancelable: true, button: 0 })); }
+  click() { if (this.disabled) return; dispatch(this, new MiniEvent("click", { bubbles: true, cancelable: true, button: 0 })); }
   getBoundingClientRect() { return { ...this._rect }; }
   /** Define o retângulo devolvido por getBoundingClientRect (o harness não calcula layout). */
   setRect(rect) { const r = { left: 0, top: 0, width: 0, height: 0, ...rect }; r.right = r.left + r.width; r.bottom = r.top + r.height; r.x = r.left; r.y = r.top; this._rect = r; return this; }
@@ -404,14 +410,16 @@ export const fire = (target, type, init = {}) => {
 export const installMiniDom = () => {
   const document = new MiniDocument();
   const names = ["document", "window", "HTMLElement", "Element", "Node", "Event", "CustomEvent"];
+  // MouseEvent/KeyboardEvent/PointerEvent são registrados abaixo e restaurados junto.
   const previous = new Map(names.map(n => [n, Object.getOwnPropertyDescriptor(globalThis, n)]));
   class CustomEvent extends MiniEvent { constructor(type, init = {}) { super(type, init); this.detail = init.detail ?? null; } }
   const define = (n, value) => Object.defineProperty(globalThis, n, { value, configurable: true, writable: true });
   define("document", document); define("window", globalThis);
   define("HTMLElement", MiniElement); define("Element", MiniElement); define("Node", MiniNode);
   define("Event", MiniEvent); define("CustomEvent", CustomEvent);
+  for (const name of ["MouseEvent", "KeyboardEvent", "PointerEvent"]) { previous.set(name, Object.getOwnPropertyDescriptor(globalThis, name)); define(name, class extends MiniEvent {}); }
   return {
     document,
-    restore() { for (const [n, d] of previous) { if (d) Object.defineProperty(globalThis, n, d); else delete globalThis[n]; } }
+    restore() { for (const [n, d] of [...previous]) { if (d) Object.defineProperty(globalThis, n, d); else delete globalThis[n]; } }
   };
 };

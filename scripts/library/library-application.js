@@ -1468,11 +1468,14 @@ export function createLibraryApplicationClass({
           setTimeout(() => URL.revokeObjectURL(url), 1000);
           notify("info", "Backup da Biblioteca exportado.");
         } catch (error) { notify("error", error.message); }
-      });
+      }, { signal: uiController.signal });
 
       root.querySelector("[data-library-backup-import-code]")?.addEventListener("click", async () => {
         const DialogV2 = globalThis.foundry?.applications?.api?.DialogV2;
-        if (typeof DialogV2?.input !== "function") return;
+        if (typeof DialogV2?.input !== "function") {
+          notify("error", "O diálogo de entrada do Foundry não está disponível.");
+          return;
+        }
         try {
           const result = await DialogV2.input({
             window: { title: "Importar backup da Biblioteca" },

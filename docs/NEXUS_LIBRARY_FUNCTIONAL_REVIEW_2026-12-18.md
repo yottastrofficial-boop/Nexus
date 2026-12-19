@@ -72,12 +72,33 @@ Não há jsdom/happy-dom nem rede. Foi escrito um DOM mínimo, testado por si (`
 ### 7.5 Resultados
 `node tests/run-all.mjs`: 161/161 arquivos. `node tests/validate-package.mjs`: rc=0. Sem mudança em `main`, versão, manifestos, `nexus-library-final-overrides.css` ou CSS.
 
+## 7B. Segunda rodada — menus, pastas, abas, backup/importação (2026-12-19)
+
+### Cobertura alcançada (código real; só ApplicationV2, registro, DialogV2, `ui.notifications` e o serviço de backup do Foundry são substituídos)
+- **Menu de contexto universal** (`tests/context-menu-dom.test.mjs`, 10): posição/ARIA/foco, ação fecha e devolve o foco, desabilitados, erro vai para `onError`, Escape/clique fora/Tab cancelam e removem os listeners do documento, navegação por teclado, submenus, segundo menu substitui o primeiro, cleanup idempotente.
+- **Janela real** (`tests/library-window-flows-dom.test.mjs`, 15): Nova pasta (raiz, subpasta herdando coleção, nome vazio/cancelado sem salvar, nome aparado), menu da pasta (Excluir com confirmar/cancelar e menu fechado, Renomear desabilitado em pasta padrão e funcional em pasta própria), menu removido ao fechar a janela, abas (nova, trocar restaurando o estado de cada aba, persistir após nova renderização, fechar, fechar a última fecha a janela), backup (importar código confirmar/cancelar/vazio, arquivo inválido, limite de 5 MB, serviço ausente, prévia, copiar, exportar).
+- **Serviço de backup** (`tests/library-backup-integrity.test.mjs`, 5): entradas inválidas não alteram dados; reimportar o próprio backup não duplica nem sobrescreve; prévia não grava; plano inválido recusado; falha ao espelhar flags antigas vira aviso sem perder a importação.
+
+### Problemas encontrados e corrigidos
+- Importar código sem `DialogV2.input` retornava em silêncio → agora avisa o erro.
+- Botão Exportar backup era o único do grupo sem `signal` da renderização → agora é removido no fechamento.
+- Nenhum risco de perda de dados encontrado: a importação é aditiva (conflitos preservados), validada antes de gravar, e a confirmação só grava se a Biblioteca não mudou desde a prévia.
+
+### Limites do harness
+Sem layout/CSS reais, sem `dataTransfer`/arraste nativo, sem foco real do navegador, sem `<details>` nativo; `Blob`/download e `File` são simulados. O fluxo de exclusão de pasta com subpastas e referências em abas é coberto por testes puros (`library-tab-manager`), não pela janela.
+
+### Riscos remanescentes / validação manual no Foundry 14.360
+Menus de contexto de recursos, coleções e árvore (apenas o da pasta foi exercitado pela janela); arrastar abas e destacar janela; download real do `.json` e seletor de arquivo; colar/recortar pastas; exclusão de pasta com subpastas abertas em outras abas; posicionamento do menu perto das bordas.
+
+### Resultados
+`node tests/run-all.mjs`: 164/164 arquivos. `validate-package`: rc=0. `nexus-library-final-overrides.css` e manifestos sem diferença para `main`. Nada foi validado visualmente nem no Foundry.
+
 ## 8. Decisão de layout (autorizada pelo dono)
 Mantidos, sem padronizar: painel da **Biblioteca 1120px** (`min(1120px, calc(100vw - 24px))`) e painel de **Comportamento 900px** (`floating-panels`). A janela `ApplicationV2` da Biblioteca declara posição inicial 900×600 em `DEFAULT_OPTIONS`; a relação entre essas larguras deve ser conferida na homologação. **Entra na homologação responsiva**: comparar as duas larguras em janela estreita (< 1144px), padrão e larga, nos 4 temas.
 
 ## 9. Pendências (a Biblioteca NÃO está concluída)
 - **Homologação no Foundry 14.360** (Padrão, Steam, Linux, Medieval; normal/hover/foco/selecionado/desabilitado; responsividade): pendente.
 - **Verificação de comportamento real no Foundry**: pendente (favoritos pelo inspetor, arrastes, drag-and-drop de recursos/abas, menus de contexto, importação/exportação, backup).
-- Sem teste de DOM ainda para: menus de contexto, criação/renomeação/exclusão de pastas, abas, backup/importação, drag-and-drop (usa `dataTransfer` nativo).
+- Sem teste de DOM ainda para: drag-and-drop (usa `dataTransfer` nativo) e menus de recurso/coleção/árvore (ver §7B).
 - Eventual normalização de `tags` no contrato do inspetor.
 - Próxima interface (Editor) **não** iniciada, conforme instrução.
