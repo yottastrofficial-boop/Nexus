@@ -169,6 +169,6 @@ console.log("NEXUS sheet theme scope: OK");
   const css = readFileSync(new URL("../styles/nexus-v1.0.0.css", import.meta.url), "utf8");
   for (const needle of [
     ".nexus-component.is-selected { outline:1px solid var(--nexus-accent-color,#a9c9ef)",
-    "88%,var(--nexus-accent-color,#a9c9ef) 12%"
+    "background: color-mix(in srgb, var(--nexus-component-bg, #273443) 82%, var(--nexus-highlight-color, #8fc8ff) 18%) !important"
   ]) assert.ok(css.includes(needle), `Token de seleção ausente: ${needle}`);
 }

@@ -1664,7 +1664,8 @@ assert.match(floatingPanelCss, /grid-template-columns:\s*minmax\(0,\s*1\.2fr\)\s
 assert.ok(css.includes("width:min(400px,calc(100vw - 24px))"), "Painéis compactos devem compartilhar largura");
 assert.ok(css.includes("width:min(400px,calc(100vw - 24px))"), "Estrutura de dados deve usar largura compacta padronizada");
 assert.match(floatingPanelCss, /\.nexus-interaction-action-head\s*\{[\s\S]*?display:\s*grid/, "Cabeçalho da ação deve alinhar título, ativo e ferramentas");
-assert.ok(css.includes("width:min(900px,calc(100vw - 24px))"), "Comportamento e Biblioteca devem compartilhar a mesma largura");
+assert.ok(css.includes("width: min(1120px, calc(100vw - 24px))"), "A Biblioteca deve usar a largura efetiva atual (1120px); 900px era legado anulado");
+assert.match(floatingPanelCss, /width:\s*min\(900px,\s*calc\(100vw - 24px\)\)/, "O painel de Comportamento mantém a largura de 900px");
 assert.match(interactions,/condition-row/, "Condição deve renderizar linha sem legendas redundantes");
 assert.match(interactions,/control\("input",pathValue/,"A propriedade da regra deve ser digitável diretamente");
 assert.match(interactions,/Propriedade a verificar/,"O campo da propriedade deve possuir nome acessível");
@@ -1725,7 +1726,7 @@ assert.match(interactions,/nexus-interaction-trigger-row/, "Gatilhos devem usar 
 assert.match(interactions,/collectInteractionPropertyPaths/, "Editor deve descobrir propriedades do ator para condições");
 assert.match(interactions,/nexus-interaction-action-active/, "Estado ativo deve ficar junto ao título da ação");
 assert.match(interactions,/nexus-interaction-condition-row/, "Condições devem usar linha sem rótulos redundantes");
-assert.match(css,/nexus-library-saved-group-preview\{position:relative!important;width:100%!important;height:104px!important/, "Composições salvas devem ter prévia ampliada");
+assert.match(css,/\.nexus-panel-window:has\(\.nexus-library-panel\) \.nexus-library-saved-group-preview\s*\{[^}]*height:\s*100% !important/, "Na Biblioteca, a prévia da composição preenche o card (o 104px legado era anulado)");
 
 assert.match(interactions,/expression:""/,"Novas condições começam com a expressão vazia");
 assert.doesNotMatch(interactions,/expression\.placeholder/,"Campos de condição não devem exibir placeholders");

@@ -544,9 +544,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-sort-control 
 }
 
 html.nexus-design-system .nexus-library-application .nexus-library-body {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) !important;
-  grid-template-rows: auto minmax(0, 1fr) !important;
   gap: 0 !important;
   min-width: 0;
   min-height: 0;
@@ -598,9 +595,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-section-panel
 }
 
 html.nexus-design-system .nexus-library-application .nexus-library-workspace {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1fr) !important;
-  grid-template-rows: minmax(0, 1fr) minmax(88px, 132px) !important;
   gap: 0 !important;
   width: 100%;
   height: 100%;
