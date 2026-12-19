@@ -27,10 +27,10 @@ Branch `ui/slop-cleanup-1.0.0.260`. Sem alteração de `main`, versão, manifest
 | F-2 | Baixa | Limites de favoritos (500) e recentes (30) duplicados como literais no explorer, fora de `library-preferences`; `toggleLibraryFavorite`/`recordLibraryRecent` só eram usados por testes. | Lógica reimplementada na UI. | **Corrigido** (helpers únicos) |
 | F-3 | Baixa | Texto incorreto: "Nenhuma conjunto criada." | Erro de concordância. | **Corrigido** ("Nenhum conjunto criado.") |
 | F-4 | Baixa | Esqueleto de arrasto por ponteiro (move/finish/captura) copiado nos dois redimensionadores (colunas da lista e painéis), com `finish` podendo rodar mais de uma vez. | Duplicação. | **Corrigido** (`pointer-drag.js`, finalização idempotente) |
-| F-5 | Baixa | `data-library-list-heading` sem consumidor. | Legado. | Aberto (remoção trivial, aguardando confirmar que nenhum tema externo usa) |
-| F-6 | Alta (manutenção) | Dois fechamentos gigantes (≈2750 e ≈1200 linhas) concentram estado, DOM e eventos; sem testes de DOM. Qualquer refatoração é arriscada sem homologação. | Crescimento incremental. | Aberto; exige harness de DOM ou validação no Foundry antes de dividir |
-| F-7 | Média | Sem cobertura: `library-foundry-provider`, `library-resource-order`. | — | Aberto |
-| F-8 | Média | Biblioteca e Comportamento têm larguras distintas (1120px × 900px) e o teste antigo afirmava que eram iguais (já corrigido na auditoria de `!important`). Confirmar a intenção. | Decisão não documentada. | Aberto (decisão do dono) |
+| F-5 | Baixa | `data-library-list-heading` sem consumidor. | Legado. | **Corrigido**: sem referências em scripts, estilos, testes, templates ou docs (busca no repositório inteiro); removido do template, com contrato em `library-ui-contract` |
+| F-6 | Alta (manutenção) | Dois fechamentos gigantes (≈2750 e ≈1200 linhas) concentram estado, DOM e eventos; sem testes de DOM. Qualquer refatoração é arriscada sem homologação. | Crescimento incremental. | Parcial: harness de DOM criado (§7); a divisão ainda não é recomendada, ver §7.4 |
+| F-7 | Média | Sem cobertura: `library-foundry-provider`, `library-resource-order`. | — | **Corrigido** (§7.3) |
+| F-8 | Média | Biblioteca e Comportamento têm larguras distintas (1120px × 900px) e o teste antigo afirmava que eram iguais (já corrigido na auditoria de `!important`). Confirmar a intenção. | Decisão não documentada. | **Decisão registrada** (§8): mantidos 1120px e 900px; entra na homologação responsiva |
 
 ## 4. Correções implementadas
 Grupo A (F-1..F-3): `toggleLibraryFavoriteKey` e `pushLibraryRecentKey` em `library-preferences.js` (puras, sem mutar); o explorer as usa nos três pontos; `toggleLibraryFavorite`/`recordLibraryRecent` passam a delegar a elas; remover favorito no inspetor em "Favoritos" re-renderiza a lista.
@@ -47,3 +47,37 @@ Grupo B (F-4): `scripts/library/pointer-drag.js` substitui os dois blocos duplic
 3. Criar harness mínimo de DOM para o explorer (sem dependência de rede) **antes** de dividir `createLibraryCatalogExplorer`/`createLibraryApplicationClass`.
 4. Testes para `library-foundry-provider` e `library-resource-order`.
 5. Próxima interface: **Editor** — mapear painéis (`NexusPanelWindow`, inspetor, color-picker), o mesmo inventário estático, e usar o resultado de consolidação do `nexus-color-picker` da auditoria anterior.
+
+## 7. Atualização — harness de DOM e conclusão da etapa (2026-12-19)
+
+### 7.1 Harness (`tests/helpers/mini-dom.mjs`)
+Não há jsdom/happy-dom nem rede. Foi escrito um DOM mínimo, testado por si (`mini-dom.test.mjs`, 6 casos), que executa o **código real** da Biblioteca: elementos, `classList`/`dataset`/atributos, seletores (classe, id, atributo com operadores, `:not`, `:is`, `:disabled`, combinadores), `closest`/`matches`, eventos com bubbling/`stopPropagation`/`once`/`AbortSignal`, `CustomEvent`, `replaceChildren`/fragmentos/`innerHTML` simples, foco e `setRect` para medidas. **Seletor ou pseudo-classe não suportados lançam erro** (não passam em silêncio). Falhas de asserção não imprimem a árvore (evita estouro de memória). Só se substituem dependências do Foundry: `ApplicationV2` e o registro de provedores/documentos. As preferências usam a normalização real.
+**Limites**: sem layout/CSS, foco real, drag-and-drop nativo, `ResizeObserver` ou Handlebars do Foundry; não prova comportamento visual nem integração com o Foundry 14.360.
+
+### 7.2 Cobertura nova (componentes reais)
+- `library-explorer-dom.test.mjs` (12): cards na lista, estado vazio, vazio em Favoritos, falha do registro, favorito pelo card, remoção em Favoritos pelo card **e pelo inspetor (F-1)**, inspetor fora de Favoritos sem re-render, seleção/ctrl/Escape/aria/notificação, recentes sem duplicar, erro de `resolve`, `dispose` e re-render sem acumular listeners. Verificado por mutação: removendo a correção de F-1 o teste falha.
+- `library-window-dom.test.mjs` (7): a **janela real** monta com o template; navegação para Favoritos; integração janela→explorer→preferências (remover favorito pelo inspetor); redimensionar painel e persistência entre renderizações; coluna da lista por ponteiro e teclado; fechar descarta o explorer e **todos** os listeners; re-renderizar limpa a renderização anterior.
+- `library-resizers-dom.test.mjs` (9): colunas e painéis por ponteiro (captura, mínimo/máximo, só botão principal, fim por `pointerup`/`pointercancel`/`lostpointercapture`, nada após soltar) e teclado (passos 8/24 e 10/25, direção invertida do inspetor, limites), token histórico `--nexus-library-sidebar-width`. Mutação: remover o fim do arrasto ou o limite mínimo faz os testes falharem.
+- `library-pointer-drag.test.mjs` (4), `library-resource-order.test.mjs` (6: 12 modos, acentos/numeração natural, desempate determinístico, dados incompletos), `library-foundry-provider.test.mjs` (8: bridge obrigatório, listagem/cursor, tipo desconhecido, kind, pasta sem ids, ids com falha/arma de Item, paginação com concorrência ≤ 50, ausência de `reference`, ações e gate de GM).
+
+### 7.3 Problemas concretos encontrados pelos testes
+1. **Listeners sem `AbortSignal`** em `library-application.js`: 5 (`nexus-library-folder-selected`, `-folder-context`, `-remove-shortcut`, `contextmenu` e `click` do container) continuavam registrados após fechar/re-renderizar. Corrigido amarrando-os a `uiController.signal` (comportamento igual; só o ciclo de vida muda). Impacto prático baixo (o DOM é descartado), mas era inconsistente com os demais.
+2. **Redimensionadores presos a `_onMount`**: lógica de arrasto/teclado e largura vivia dentro do método gigante e só era testável montando a janela inteira. Extraída para `scripts/library/library-resizers.js` (`bindLibraryListColumnResizers`, `bindLibraryPanelResizers`, `normalizeLibraryPanelSizes`), preservando nomes de estado da janela (`_libraryListColumnWidths`, `_libraryPanelSizes`). Três contratos de texto que fixavam limites (200/180/360, 200/200/460) e o token histórico passaram a verificar **valores em execução** e a apontar o módulo novo; nenhuma asserção foi removida.
+3. Contrato do recurso: o inspetor assume `resource.tags` como array (providers reais sempre normalizam). Um provedor externo que omitir `tags` quebra o inspetor (`.join`). Fica como risco para provedores novos; não alterei o comportamento.
+4. **Sobre dividir os dois arquivos grandes**: o coração do acoplamento é que `_mountExplorer` (~2.500 linhas) mistura abas, navegação, menus, operações, backup e arrasto sobre o mesmo `root`. A única separação segura e provada necessária foi a dos redimensionadores. Próximos candidatos (a decidir com testes por área, não agora): menus de contexto, painel de backup, abas. Não foram divididos.
+
+### 7.4 Arquivos alterados nesta etapa
+`scripts/library/library-application.js` (usa os redimensionadores, 5 listeners com signal), **novo** `scripts/library/library-resizers.js`, `templates/library/library.hbs` (atributo inerte), testes: `library-ui-contract`, `library-layout-regression`, `library-cascade-and-menu-contract` (reapontados), **novos** `mini-dom`, `library-explorer-dom`, `library-window-dom`, `library-resizers-dom`, `library-resource-order`, `library-foundry-provider`, e `tests/helpers/{mini-dom,library-explorer-fixture,library-window-fixture}.mjs`.
+
+### 7.5 Resultados
+`node tests/run-all.mjs`: 161/161 arquivos. `node tests/validate-package.mjs`: rc=0. Sem mudança em `main`, versão, manifestos, `nexus-library-final-overrides.css` ou CSS.
+
+## 8. Decisão de layout (autorizada pelo dono)
+Mantidos, sem padronizar: painel da **Biblioteca 1120px** (`min(1120px, calc(100vw - 24px))`) e painel de **Comportamento 900px** (`floating-panels`). A janela `ApplicationV2` da Biblioteca declara posição inicial 900×600 em `DEFAULT_OPTIONS`; a relação entre essas larguras deve ser conferida na homologação. **Entra na homologação responsiva**: comparar as duas larguras em janela estreita (< 1144px), padrão e larga, nos 4 temas.
+
+## 9. Pendências (a Biblioteca NÃO está concluída)
+- **Homologação no Foundry 14.360** (Padrão, Steam, Linux, Medieval; normal/hover/foco/selecionado/desabilitado; responsividade): pendente.
+- **Verificação de comportamento real no Foundry**: pendente (favoritos pelo inspetor, arrastes, drag-and-drop de recursos/abas, menus de contexto, importação/exportação, backup).
+- Sem teste de DOM ainda para: menus de contexto, criação/renomeação/exclusão de pastas, abas, backup/importação, drag-and-drop (usa `dataTransfer` nativo).
+- Eventual normalização de `tags` no contrato do inspetor.
+- Próxima interface (Editor) **não** iniciada, conforme instrução.

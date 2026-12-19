@@ -4,7 +4,7 @@ import { createLibraryThemeApplicationAdapter } from "./theme-inspector.js";
 import { createLibraryFolder, normalizeLibraryPreferences, ensureLibraryDefaultFolders, getLibraryFolderIdByPath, renameLibraryFolder, removeLibraryFolder, moveLibraryFolder, duplicateLibraryFolderTree, assignLibraryEntryFolder, createLibraryCollection, renameLibraryCollection, removeLibraryCollection, createLibraryShortcut, removeLibraryShortcut, moveLibraryShortcut, renameLibraryShortcut, moveLibraryEntryToRoot, removeLibraryResourceReferences, updateLibraryFolderAppearance, resetLibraryFolderAppearance, setLibraryFolderCollapsed } from "../core/library-preferences.js";
 import { updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryTabManager } from "./library-tab-manager.js";
-import { startPointerDrag } from "./pointer-drag.js";
+import { bindLibraryListColumnResizers, bindLibraryPanelResizers, normalizeLibraryPanelSizes } from "./library-resizers.js";
 import { createLibraryNavigationController } from "./library-navigation-controller.js";
 import { renderExplorerTree, handleExplorerTreeKeydown } from "./explorer-tree-renderer.js";
 import { NEXUS_COMPONENTS } from "../core/component-types.js";
@@ -585,7 +585,7 @@ export function createLibraryApplicationClass({
         filterToggle.setAttribute("aria-label", filterPanel.hidden ? "Mostrar filtros" : "Ocultar filtros");
         filterToggle.title = filterPanel.hidden ? "Mostrar filtros" : "Ocultar filtros";
         filterToggle.classList.toggle("active", !filterPanel.hidden);
-      });
+      }, { signal: uiController.signal });
       const origin = root.querySelector("[data-library-origin]");
       const kind = root.querySelector("[data-library-kind]");
       const type = root.querySelector("[data-library-type]");
@@ -599,7 +599,7 @@ export function createLibraryApplicationClass({
       const closeListFilterPopovers = () => root.querySelectorAll("[data-library-list-filter-popover]").forEach(popover => {
         popover.hidden = true;
         root.querySelector('[data-library-open-list-filter="' + popover.dataset.libraryListFilterPopover + '"]')?.setAttribute("aria-expanded", "false");
-      });
+      }, { signal: uiController.signal });
       root.querySelectorAll("[data-library-open-list-filter]").forEach(button => {
         button.addEventListener("click", event => {
           event.preventDefault();
@@ -621,45 +621,12 @@ export function createLibraryApplicationClass({
       listenOnRoot("keydown", event => {
         if (event.key === "Escape") closeListFilterPopovers();
       }, { signal: uiController.signal });
-      const applyListColumnWidths = () => {
-        const widths = this._libraryListColumnWidths;
-        if (!widths || widths.length < 3) return;
-        const template = widths.slice(0, 3).map(width => Math.round(width) + "px").join(" ");
-        listHeader?.style.setProperty("--nexus-library-list-columns", template);
-        container.style.setProperty("--nexus-library-list-columns", template);
+      const application = this;
+      const columnState = {
+        get widths() { return application._libraryListColumnWidths; },
+        set widths(value) { application._libraryListColumnWidths = value; }
       };
-      if (this._libraryListColumnWidths) applyListColumnWidths();
-      listColumnHandles.forEach((handle, index) => {
-        handle.addEventListener("pointerdown", event => {
-          if (event.button !== 0) return;
-          event.preventDefault();
-          if (!this._libraryListColumnWidths) {
-            this._libraryListColumnWidths = [...(listHeader?.querySelectorAll("[data-library-list-column]") ?? [])]
-              .slice(0, 3).map((column, columnIndex) => Math.max([180, 100, 110][columnIndex], column.getBoundingClientRect().width));
-          }
-          const widths = this._libraryListColumnWidths;
-          const startX = event.clientX;
-          const startWidth = widths[index];
-          const minWidth = [180, 100, 100][index];
-          startPointerDrag(handle, event, {
-            onMove: moveEvent => {
-              widths[index] = Math.max(minWidth, startWidth + moveEvent.clientX - startX);
-              applyListColumnWidths();
-            }
-          });
-        });
-        handle.addEventListener("keydown", event => {
-          if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
-          event.preventDefault();
-          if (!this._libraryListColumnWidths) {
-            this._libraryListColumnWidths = [...(listHeader?.querySelectorAll("[data-library-list-column]") ?? [])]
-              .slice(0, 3).map((column, columnIndex) => Math.max([180, 100, 110][columnIndex], column.getBoundingClientRect().width));
-          }
-          const direction = event.key === "ArrowRight" ? 1 : -1;
-          this._libraryListColumnWidths[index] = Math.max([180, 100, 100][index], this._libraryListColumnWidths[index] + direction * (event.shiftKey ? 24 : 8));
-          applyListColumnWidths();
-        });
-      });
+      bindLibraryListColumnResizers({ handles: listColumnHandles, header: listHeader, container, state: columnState });
       if (search) search.value = this._state.query;
       const syncSearchClear = () => {
         const hasQuery = Boolean(search?.value?.trim());
@@ -880,55 +847,8 @@ export function createLibraryApplicationClass({
         nativeHeader.prepend(tabStrip);
       }
       appRoot.classList.add("nexus-library-native-window");
-      const clampPanelWidth = (value, fallback, min, max) => {
-        const numeric = Number(value);
-        return Math.max(min, Math.min(max, Number.isFinite(numeric) && numeric > 0 ? Math.round(numeric) : fallback));
-      };
-      this._libraryPanelSizes = {
-        navigation: clampPanelWidth(this._libraryPanelSizes?.navigation, 200, 180, 360),
-        inspector: clampPanelWidth(this._libraryPanelSizes?.inspector, 200, 200, 460)
-      };
-      const applyLibraryPanelSizes = () => {
-        const navigationWidth = this._libraryPanelSizes.navigation + "px";
-        const inspectorWidth = this._libraryPanelSizes.inspector + "px";
-        appRoot.style.setProperty("--nexus-library-navigation-width", navigationWidth);
-        // Keep the historical sidebar token in sync with the current JS token.
-        appRoot.style.setProperty("--nexus-library-sidebar-width", navigationWidth);
-        appRoot.style.setProperty("--nexus-library-inspector-width", inspectorWidth);
-      };
-      applyLibraryPanelSizes();
-      root.querySelectorAll("[data-library-resize]").forEach(handle => {
-        const type = handle.dataset.libraryResize;
-        const isNavigation = type === "sidebar";
-        const min = isNavigation ? 180 : 200;
-        const max = isNavigation ? 360 : 460;
-        handle.setAttribute("aria-valuemin", String(min));
-        handle.setAttribute("aria-valuemax", String(max));
-        handle.setAttribute("aria-valuenow", String(isNavigation ? this._libraryPanelSizes.navigation : this._libraryPanelSizes.inspector));
-        const update = value => {
-          const clamped = Math.max(min, Math.min(max, Math.round(value)));
-          this._libraryPanelSizes[type === "sidebar" ? "navigation" : "inspector"] = clamped;
-          handle.setAttribute("aria-valuenow", String(clamped));
-          applyLibraryPanelSizes();
-        };
-        handle.addEventListener("pointerdown", event => {
-          if (event.button !== 0) return;
-          event.preventDefault();
-          const startX = event.clientX;
-          const startWidth = isNavigation ? this._libraryPanelSizes.navigation : this._libraryPanelSizes.inspector;
-          handle.classList.add("is-resizing");
-          startPointerDrag(handle, event, {
-            onMove: moveEvent => update(startWidth + (isNavigation ? 1 : -1) * (moveEvent.clientX - startX)),
-            onFinish: () => handle.classList.remove("is-resizing")
-          });
-        });
-        handle.addEventListener("keydown", event => {
-          if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
-          event.preventDefault();
-          const direction = (event.key === "ArrowRight" ? 1 : -1) * (isNavigation ? 1 : -1);
-          update((isNavigation ? this._libraryPanelSizes.navigation : this._libraryPanelSizes.inspector) + direction * (event.shiftKey ? 25 : 10));
-        });
-      });
+      this._libraryPanelSizes = normalizeLibraryPanelSizes(this._libraryPanelSizes);
+      bindLibraryPanelResizers({ root, appRoot, sizes: this._libraryPanelSizes });
       const breadcrumbs = root.querySelector("[data-library-breadcrumbs]");
       let navigation;
       let refreshBreadcrumbsAfterRename = () => navigation?.renderBreadcrumbs();
@@ -1533,7 +1453,7 @@ export function createLibraryApplicationClass({
           if (!copied) throw new Error("Não foi possível copiar o backup.");
           notify("info", "Backup da Biblioteca copiado.");
         } catch (error) { notify("error", error.message); }
-      });
+      }, { signal: uiController.signal });
 
       root.querySelector("[data-library-backup-export]")?.addEventListener("click", () => {
         try {
@@ -2290,12 +2210,12 @@ export function createLibraryApplicationClass({
             ["Atalho", entry?.shortcutId ? "Sim — o original será preservado" : "Não"]
           ])}
         ]);
-      });
+      }, { signal: uiController.signal });
 
       resourceContainer?.addEventListener("click", event => {
         if (!event.target?.closest?.("[data-library-folder-select]")) this._librarySelectedFolderId = "";
         updateCommandbar();
-      });
+      }, { signal: uiController.signal });
       folderNav?.addEventListener("click", () => queueMicrotask(updateCommandbar));
 
       const selectedResourceCard = () => {

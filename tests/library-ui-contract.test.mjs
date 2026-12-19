@@ -215,7 +215,9 @@ assert.doesNotMatch(libraryApplication, /source\.tag|fallback\.tag|data-library-
 assert.doesNotMatch(catalogExplorer, /currentTag|tags:\s*currentTag|nexus-library-tag-options/,
   "Tags must be searched through the global query rather than a second inaccessible provider filter.");
 const pointerDrag = readFileSync(new URL("../scripts/library/pointer-drag.js", import.meta.url), "utf8");
-assert.match(libraryApplication, /data-library-resize[\s\S]*?pointerdown[\s\S]*?startPointerDrag\(/, "Sidebar and Inspector resize hit areas must work with pointer input.");
+const resizers = readFileSync(new URL("../scripts/library/library-resizers.js", import.meta.url), "utf8");
+assert.match(resizers, /data-library-resize[\s\S]*?pointerdown[\s\S]*?startPointerDrag\(/, "Sidebar and Inspector resize hit areas must work with pointer input.");
+assert.match(libraryApplication, /bindLibraryPanelResizers\(\{ root, appRoot/, "A janela deve ligar os redimensionadores de painel.");
 assert.match(pointerDrag, /setPointerCapture/, "O arrasto compartilhado deve capturar o ponteiro.");
 assert.doesNotMatch(libraryApplication, /defaultFolderFilters/, "Folders must not be hard-filtered by resource type; personal assignment controls location.");
 assert.ok(resourceUtils.includes("getDefaultLibraryFolderId") && nexusProvider.includes("libraryFolderId: entry.libraryFolderId ?? getDefaultLibraryFolderId(collection, entry)"), "Personal themes and styles must receive canonical default folder IDs.");
@@ -277,9 +279,15 @@ assert.match(styles, /--nexus-library-inspector-width/,
   "The Inspector width should be controlled by a user-adjustable CSS variable.");
 assert.match(styles, /--nexus-library-navigation-width: 200px/);
 assert.match(styles, /--nexus-library-inspector-width: 200px/);
-assert.match(libraryApplication, /navigation: clampPanelWidth\(this\._libraryPanelSizes\?\.navigation, 200, 180, 360\)/);
-assert.match(libraryApplication, /inspector: clampPanelWidth\(this\._libraryPanelSizes\?\.inspector, 200, 200, 460\)/);
-assert.match(libraryApplication, /setProperty\("--nexus-library-sidebar-width", navigationWidth\)/,
+{
+  const { normalizeLibraryPanelSizes, LIBRARY_PANEL_LIMITS } = await import("../scripts/library/library-resizers.js");
+  assert.match(libraryApplication, /normalizeLibraryPanelSizes\(this\._libraryPanelSizes\)/, "A janela deve normalizar os tamanhos preservados dos painéis.");
+  assert.deepEqual(normalizeLibraryPanelSizes(undefined), { navigation: 200, inspector: 200 });
+  assert.deepEqual(normalizeLibraryPanelSizes({ navigation: 9999, inspector: 9999 }), { navigation: 360, inspector: 460 });
+  assert.deepEqual(normalizeLibraryPanelSizes({ navigation: 1, inspector: 1 }), { navigation: 180, inspector: 200 });
+  assert.deepEqual([LIBRARY_PANEL_LIMITS.navigation.min, LIBRARY_PANEL_LIMITS.navigation.max, LIBRARY_PANEL_LIMITS.inspector.min, LIBRARY_PANEL_LIMITS.inspector.max], [180, 360, 200, 460]);
+}
+assert.match(resizers, /setProperty\("--nexus-library-sidebar-width", navigationWidth\)/,
   "The historical sidebar token must stay synchronized with the navigation width.");
 assert.ok(libraryApplication.includes("openOperation(options = {})"));
 assert.ok(libraryApplication.includes("data-library-operation-footer") &&
@@ -328,7 +336,7 @@ assert.ok(libraryTemplate.includes('data-library-column-resize="name"') &&
   libraryTemplate.includes('data-library-column-resize="category"') &&
   libraryTemplate.includes('data-library-column-resize="type"'),
   "The compact Name/Category/Type list headers must expose adjustable column separators.");
-assert.ok(libraryApplication.includes("applyListColumnWidths") && libraryApplication.includes("startPointerDrag(handle, event"),
+assert.ok(libraryApplication.includes("bindLibraryListColumnResizers(") && resizers.includes("--nexus-library-list-columns") && resizers.includes("startPointerDrag(handle, event"),
   "Column resizing must respond to pointer input and apply shared grid widths.");
 assert.ok(libraryTemplate.includes('data-library-open-list-filter="category"') &&
   libraryTemplate.includes('data-library-open-list-filter="type"') &&
@@ -531,3 +539,5 @@ assert.ok(
   libraryApplication.includes("if (!catalogOwnsSelection) this._explorer?.selectAllVisible?.();"),
   "Ctrl+A in the catalog must be handled by the Explorer once; the application listener only synchronizes command state."
 );
+
+assert.doesNotMatch(libraryTemplate, /data-library-list-heading/, "Atributo legado sem consumidor removido em 2026-12-18.");

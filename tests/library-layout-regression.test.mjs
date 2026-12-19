@@ -41,9 +41,16 @@ for (const hook of [
 
 assert.match(application, /createToggle\?\.addEventListener\("click"/);
 assert.match(application, /actionsMenu\.addEventListener\("keydown"/);
-assert.match(application, /setProperty\("--nexus-library-sidebar-width", navigationWidth\)/);
-assert.match(application, /navigation: clampPanelWidth\(this\._libraryPanelSizes\?\.navigation, 200, 180, 360\)/);
-assert.match(application, /inspector: clampPanelWidth\(this\._libraryPanelSizes\?\.inspector, 200, 200, 460\)/);
+const resizers = (await import("node:fs")).readFileSync(new URL("../scripts/library/library-resizers.js", import.meta.url), "utf8");
+assert.match(resizers, /setProperty\("--nexus-library-sidebar-width", navigationWidth\)/);
+{
+  const { normalizeLibraryPanelSizes, LIBRARY_PANEL_LIMITS } = await import("../scripts/library/library-resizers.js");
+  assert.match(application, /normalizeLibraryPanelSizes\(this\._libraryPanelSizes\)/, "A janela deve normalizar os tamanhos preservados dos painéis.");
+  assert.deepEqual(normalizeLibraryPanelSizes(undefined), { navigation: 200, inspector: 200 });
+  assert.deepEqual(normalizeLibraryPanelSizes({ navigation: 9999, inspector: 9999 }), { navigation: 360, inspector: 460 });
+  assert.deepEqual(normalizeLibraryPanelSizes({ navigation: 1, inspector: 1 }), { navigation: 180, inspector: 200 });
+  assert.deepEqual([LIBRARY_PANEL_LIMITS.navigation.min, LIBRARY_PANEL_LIMITS.navigation.max, LIBRARY_PANEL_LIMITS.inspector.min, LIBRARY_PANEL_LIMITS.inspector.max], [180, 360, 200, 460]);
+}
 assert.ok(finalCss.includes("NEXUS 1.0.0.259 — authoritative Explorer layout and menu surfaces."),
   "The final Library stylesheet must own the effective Explorer layout.");
 
