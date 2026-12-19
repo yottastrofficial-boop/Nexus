@@ -4,6 +4,7 @@ import { createLibraryThemeApplicationAdapter } from "./theme-inspector.js";
 import { createLibraryFolder, normalizeLibraryPreferences, ensureLibraryDefaultFolders, getLibraryFolderIdByPath, renameLibraryFolder, removeLibraryFolder, moveLibraryFolder, duplicateLibraryFolderTree, assignLibraryEntryFolder, createLibraryCollection, renameLibraryCollection, removeLibraryCollection, createLibraryShortcut, removeLibraryShortcut, moveLibraryShortcut, renameLibraryShortcut, moveLibraryEntryToRoot, removeLibraryResourceReferences, updateLibraryFolderAppearance, resetLibraryFolderAppearance, setLibraryFolderCollapsed } from "../core/library-preferences.js";
 import { updateNexusLibraryCollection } from "../core/library-store.js";
 import { createLibraryTabManager } from "./library-tab-manager.js";
+import { startPointerDrag } from "./pointer-drag.js";
 import { createLibraryNavigationController } from "./library-navigation-controller.js";
 import { renderExplorerTree, handleExplorerTreeKeydown } from "./explorer-tree-renderer.js";
 import { NEXUS_COMPONENTS } from "../core/component-types.js";
@@ -640,21 +641,12 @@ export function createLibraryApplicationClass({
           const startX = event.clientX;
           const startWidth = widths[index];
           const minWidth = [180, 100, 100][index];
-          const move = moveEvent => {
-            widths[index] = Math.max(minWidth, startWidth + moveEvent.clientX - startX);
-            applyListColumnWidths();
-          };
-          const finish = () => {
-            handle.removeEventListener("pointermove", move);
-            handle.removeEventListener("pointerup", finish);
-            handle.removeEventListener("pointercancel", finish);
-            handle.removeEventListener("lostpointercapture", finish);
-          };
-          handle.addEventListener("pointermove", move);
-          handle.addEventListener("pointerup", finish);
-          handle.addEventListener("pointercancel", finish);
-          handle.addEventListener("lostpointercapture", finish);
-          try { handle.setPointerCapture(event.pointerId); } catch {}
+          startPointerDrag(handle, event, {
+            onMove: moveEvent => {
+              widths[index] = Math.max(minWidth, startWidth + moveEvent.clientX - startX);
+              applyListColumnWidths();
+            }
+          });
         });
         handle.addEventListener("keydown", event => {
           if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;
@@ -925,19 +917,10 @@ export function createLibraryApplicationClass({
           const startX = event.clientX;
           const startWidth = isNavigation ? this._libraryPanelSizes.navigation : this._libraryPanelSizes.inspector;
           handle.classList.add("is-resizing");
-          const move = moveEvent => update(startWidth + (isNavigation ? 1 : -1) * (moveEvent.clientX - startX));
-          const finish = () => {
-            handle.classList.remove("is-resizing");
-            handle.removeEventListener("pointermove", move);
-            handle.removeEventListener("pointerup", finish);
-            handle.removeEventListener("pointercancel", finish);
-            handle.removeEventListener("lostpointercapture", finish);
-          };
-          handle.addEventListener("pointermove", move);
-          handle.addEventListener("pointerup", finish);
-          handle.addEventListener("pointercancel", finish);
-          handle.addEventListener("lostpointercapture", finish);
-          try { handle.setPointerCapture(event.pointerId); } catch {}
+          startPointerDrag(handle, event, {
+            onMove: moveEvent => update(startWidth + (isNavigation ? 1 : -1) * (moveEvent.clientX - startX)),
+            onFinish: () => handle.classList.remove("is-resizing")
+          });
         });
         handle.addEventListener("keydown", event => {
           if (!["ArrowLeft", "ArrowRight"].includes(event.key)) return;

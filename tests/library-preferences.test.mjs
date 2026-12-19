@@ -472,3 +472,34 @@ test("atalhos preservam identidade e modo de Modelos Base e Compartilhados", () 
   assert.equal(normalized.shortcuts.find(item => item.id === "shared-shortcut").reference.resourceMode, "shared");
   assert.equal(normalized.shortcuts.find(item => item.id === "shared-shortcut").reference.definitionVersion, 3);
 });
+
+import { toggleLibraryFavoriteKey, pushLibraryRecentKey, LIBRARY_RECENT_LIMIT, LIBRARY_FAVORITES_LIMIT } from "../scripts/core/library-preferences.js";
+
+test("favoritos: alternar adiciona no topo, remove sem mutar e respeita o limite", () => {
+  const base = ["a", "b"];
+  const added = toggleLibraryFavoriteKey(base, "c");
+  assert.deepEqual(added, { active: false, favorites: ["c", "a", "b"] });
+  assert.deepEqual(base, ["a", "b"], "a lista original não pode ser mutada");
+  assert.deepEqual(toggleLibraryFavoriteKey(added.favorites, "a"), { active: true, favorites: ["c", "b"] });
+  const full = Array.from({ length: LIBRARY_FAVORITES_LIMIT }, (_, i) => `k${i}`);
+  const overflow = toggleLibraryFavoriteKey(full, "novo").favorites;
+  assert.equal(overflow.length, LIBRARY_FAVORITES_LIMIT);
+  assert.equal(overflow[0], "novo");
+  assert.deepEqual(toggleLibraryFavoriteKey(undefined, "x").favorites, ["x"]);
+});
+
+test("recentes: move para o topo sem duplicar e respeita o limite", () => {
+  assert.deepEqual(pushLibraryRecentKey(["a", "b", "c"], "b"), ["b", "a", "c"]);
+  const full = Array.from({ length: LIBRARY_RECENT_LIMIT }, (_, i) => `k${i}`);
+  const next = pushLibraryRecentKey(full, "novo");
+  assert.equal(next.length, LIBRARY_RECENT_LIMIT);
+  assert.deepEqual([next[0], next.at(-1)], ["novo", `k${LIBRARY_RECENT_LIMIT - 2}`]);
+});
+
+test("as funções de preferências e as da interface compartilham a mesma regra", () => {
+  const prefs = createEmptyLibraryPreferences();
+  const fav = toggleLibraryFavorite(prefs, "components", "x");
+  assert.equal(fav.favorites.length, 1);
+  assert.equal(toggleLibraryFavorite(fav, "components", "x").favorites.length, 0);
+  assert.equal(recordLibraryRecent(prefs, "components", "x").recent.length, 1);
+});

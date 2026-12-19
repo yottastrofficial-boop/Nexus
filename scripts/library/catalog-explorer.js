@@ -5,7 +5,7 @@
  * about Actor sheets, Canvas components, or the persistence implementation.
  * The caller supplies the registry and user-preference callbacks.
  */
-import { toggleLibraryCollectionResource, removeLibraryResourceReferences } from "../core/library-preferences.js";
+import { toggleLibraryCollectionResource, removeLibraryResourceReferences, toggleLibraryFavoriteKey, pushLibraryRecentKey } from "../core/library-preferences.js";
 import { setActiveLibraryDragPreview, clearActiveLibraryDragPreview } from "../core/library-drop-preview.js";
 import { getLibraryDesignProfilePreviewModel } from "./theme-inspector.js";
 import { createLibraryPreviewFrame, getLibraryPreviewRenderer } from "./preview-renderer.js";
@@ -1537,7 +1537,7 @@ export function createLibraryCatalogExplorer({
     try {
       await savePreferences(current => ({
         ...current,
-        recent: [key, ...current.recent.filter(item => item !== key)].slice(0, 30)
+        recent: pushLibraryRecentKey(current.recent, key)
       }));
     } catch (error) {
       if (version !== detailRequestVersion) return;
@@ -1576,11 +1576,9 @@ export function createLibraryCatalogExplorer({
       let active = false;
       try {
         await savePreferences(current => {
-          active = current.favorites.includes(favoriteKey);
-          const favorites = active
-            ? current.favorites.filter(item => item !== favoriteKey)
-            : [favoriteKey, ...current.favorites].slice(0, 500);
-          return { ...current, favorites };
+          const result = toggleLibraryFavoriteKey(current.favorites, favoriteKey);
+          active = result.active;
+          return { ...current, favorites: result.favorites };
         });
       } catch (error) {
         detail.append(makeElement("p", "nexus-library-empty", "Não foi possível atualizar os favoritos: " + error.message));
@@ -1601,6 +1599,8 @@ export function createLibraryCatalogExplorer({
         button.title = button.getAttribute("aria-label");
         button.replaceChildren(makeElement("i", active ? "fa-regular fa-star" : "fa-solid fa-star"));
       });
+      // Em "Favoritos", remover um favorito deve tirá-lo da lista, como no botão do próprio card.
+      if (active && currentSmartView === "favorites") await render();
     });
     heading.append(detailFavorite);
     const meta = makeElement("p", "nexus-library-summary-meta",
@@ -1714,7 +1714,7 @@ export function createLibraryCatalogExplorer({
     const collectionSection = makeElement("div", "nexus-library-resource-collections");
     collectionSection.append(makeElement("strong", "", "Conjuntos"));
     if (!preferences.collections.length) {
-      collectionSection.append(makeElement("p", "", "Nenhuma conjunto criada."));
+      collectionSection.append(makeElement("p", "", "Nenhum conjunto criado."));
     } else {
       for (const collection of preferences.collections) {
         const label = makeElement("label", "nexus-library-collection-membership");
@@ -2242,12 +2242,7 @@ export function createLibraryCatalogExplorer({
       if (!resource) return;
       const key = resourceKey(resource);
       try {
-        await savePreferences(current => {
-          const favorites = current.favorites.includes(key)
-            ? current.favorites.filter(item => item !== key)
-            : [key, ...current.favorites].slice(0, 500);
-          return { ...current, favorites };
-        });
+        await savePreferences(current => ({ ...current, favorites: toggleLibraryFavoriteKey(current.favorites, key).favorites }));
       } catch (error) {
         globalThis.ui?.notifications?.warn?.("Não foi possível atualizar os favoritos: " + error.message);
         return;

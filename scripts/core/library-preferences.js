@@ -533,22 +533,34 @@ export function assignLibraryEntryFolder(raw, collection, entryId, folderId = ""
   return preferences;
 }
 
+export const LIBRARY_RECENT_LIMIT = MAX_RECENT;
+export const LIBRARY_FAVORITES_LIMIT = MAX_FAVORITES;
+
+/** Alterna uma chave de favorito sem mutar a lista recebida. `active` informa o estado anterior. */
+export function toggleLibraryFavoriteKey(favorites, key) {
+  const list = Array.isArray(favorites) ? favorites : [];
+  const active = list.includes(key);
+  return {
+    active,
+    favorites: active ? list.filter(item => item !== key) : [key, ...list].slice(0, MAX_FAVORITES)
+  };
+}
+
+/** Move a chave para o topo de Recentes, sem duplicatas e respeitando o limite. */
+export function pushLibraryRecentKey(recent, key) {
+  const list = Array.isArray(recent) ? recent : [];
+  return [key, ...list.filter(item => item !== key)].slice(0, MAX_RECENT);
+}
+
 export function toggleLibraryFavorite(raw, collection, entryId) {
   const preferences = normalizeLibraryPreferences(raw);
-  const key = referenceKey(collection, entryId);
-  const index = preferences.favorites.indexOf(key);
-  if (index >= 0) preferences.favorites.splice(index, 1);
-  else {
-    preferences.favorites.unshift(key);
-    preferences.favorites = preferences.favorites.slice(0, MAX_FAVORITES);
-  }
+  preferences.favorites = toggleLibraryFavoriteKey(preferences.favorites, referenceKey(collection, entryId)).favorites;
   return preferences;
 }
 
 export function recordLibraryRecent(raw, collection, entryId) {
   const preferences = normalizeLibraryPreferences(raw);
-  const key = referenceKey(collection, entryId);
-  preferences.recent = [key, ...preferences.recent.filter(item => item !== key)].slice(0, MAX_RECENT);
+  preferences.recent = pushLibraryRecentKey(preferences.recent, referenceKey(collection, entryId));
   return preferences;
 }
 

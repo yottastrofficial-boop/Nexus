@@ -214,7 +214,9 @@ assert.doesNotMatch(libraryApplication, /source\.tag|fallback\.tag|data-library-
   "A removed tag control must not leave a persisted, invisible filter in Library view state.");
 assert.doesNotMatch(catalogExplorer, /currentTag|tags:\s*currentTag|nexus-library-tag-options/,
   "Tags must be searched through the global query rather than a second inaccessible provider filter.");
-assert.match(libraryApplication, /data-library-resize[\s\S]*?pointerdown[\s\S]*?setPointerCapture/, "Sidebar and Inspector resize hit areas must work with pointer input.");
+const pointerDrag = readFileSync(new URL("../scripts/library/pointer-drag.js", import.meta.url), "utf8");
+assert.match(libraryApplication, /data-library-resize[\s\S]*?pointerdown[\s\S]*?startPointerDrag\(/, "Sidebar and Inspector resize hit areas must work with pointer input.");
+assert.match(pointerDrag, /setPointerCapture/, "O arrasto compartilhado deve capturar o ponteiro.");
 assert.doesNotMatch(libraryApplication, /defaultFolderFilters/, "Folders must not be hard-filtered by resource type; personal assignment controls location.");
 assert.ok(resourceUtils.includes("getDefaultLibraryFolderId") && nexusProvider.includes("libraryFolderId: entry.libraryFolderId ?? getDefaultLibraryFolderId(collection, entry)"), "Personal themes and styles must receive canonical default folder IDs.");
 assert.match(resourceUtils, /nexus-base-nexus-temas/);
@@ -326,7 +328,7 @@ assert.ok(libraryTemplate.includes('data-library-column-resize="name"') &&
   libraryTemplate.includes('data-library-column-resize="category"') &&
   libraryTemplate.includes('data-library-column-resize="type"'),
   "The compact Name/Category/Type list headers must expose adjustable column separators.");
-assert.ok(libraryApplication.includes("applyListColumnWidths") && libraryApplication.includes("setPointerCapture"),
+assert.ok(libraryApplication.includes("applyListColumnWidths") && libraryApplication.includes("startPointerDrag(handle, event"),
   "Column resizing must respond to pointer input and apply shared grid widths.");
 assert.ok(libraryTemplate.includes('data-library-open-list-filter="category"') &&
   libraryTemplate.includes('data-library-open-list-filter="type"') &&

@@ -599,3 +599,14 @@ test("catalog count states when ordering is limited to loaded pages", () => {
     "12 carregados · total em apuração · ordenação aplicada aos itens carregados"
   );
 });
+
+test("o explorer usa as regras compartilhadas de favoritos e recentes (sem limites duplicados)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const source = readFileSync(new URL("../scripts/library/catalog-explorer.js", import.meta.url), "utf8");
+  assert.match(source, /toggleLibraryFavoriteKey\(/);
+  assert.match(source, /pushLibraryRecentKey\(/);
+  assert.doesNotMatch(source, /favorites[^;\n]*\.slice\(0,\s*\d+\)/, "o limite de favoritos pertence a library-preferences");
+  assert.doesNotMatch(source, /recent:[^;\n]*\.slice\(0,\s*\d+\)/, "o limite de recentes pertence a library-preferences");
+  assert.doesNotMatch(source, /Nenhuma conjunto/);
+  assert.match(source, /if \(active && currentSmartView === "favorites"\) await render\(\)/, "remover favorito no inspetor deve atualizar a visão Favoritos");
+});
