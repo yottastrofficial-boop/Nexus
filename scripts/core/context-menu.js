@@ -49,8 +49,6 @@ export function showUniversalContextMenu(event, items = [], {
     button.setAttribute("aria-expanded", "true");
     submenu.style.position = "fixed";
     submenu.style.zIndex = "100001";
-    submenu.style.width = "236px";
-    submenu.style.maxWidth = "min(280px, calc(100vw - 16px))";
     submenu.style.maxHeight = "min(520px, calc(100vh - 16px))";
     submenu.style.overflowY = "auto";
     const rect = submenu.getBoundingClientRect();
@@ -130,8 +128,6 @@ export function showUniversalContextMenu(event, items = [], {
   const viewportHeight = windowRef?.innerHeight ?? 720;
   menu.style.position = "fixed";
   menu.style.zIndex = "100000";
-  menu.style.width = "248px";
-  menu.style.maxWidth = "min(280px, calc(100vw - 16px))";
   menu.style.maxHeight = Math.max(80, viewportHeight - padding * 2) + "px";
   menu.style.overflowY = "auto";
   menu.style.overflowX = "hidden";

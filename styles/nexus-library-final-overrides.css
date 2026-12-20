@@ -154,110 +154,89 @@ html.nexus-design-system .nexus-library-application .nexus-library-generic-items
   min-height: 0 !important;
   overflow: auto !important;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-new-menu:not([hidden]),
-html.nexus-design-system .nexus-library-application .nexus-library-actions-popover {
+
+
+
+
+
+
+
+
+html.nexus-design-system .nexus-library-application [hidden] { display: none !important; }
+
+/* Menus suspensos da Biblioteca ("Novo" e ações): um único bloco. A geometria vem de
+   --nexus-popup-*, a mesma do menu de contexto universal. `!important` é necessário apenas
+   porque `.nexus-library-commandbar button` impõe padding com `!important` nos itens. */
+html.nexus-design-system .nexus-library-application :is(.nexus-library-new-menu:not([hidden]), .nexus-library-actions-popover) {
   box-sizing: border-box !important;
+  position: absolute !important;
   z-index: 10000 !important;
+  top: calc(100% + 5px) !important;
+  gap: var(--nexus-popup-gap, 2px) !important;
+  width: var(--nexus-popup-width, 248px) !important;
+  min-width: var(--nexus-popup-min-width, 220px) !important;
+  max-width: var(--nexus-popup-max-width, min(280px, calc(100vw - 16px))) !important;
+  max-height: min(440px, calc(100vh - 24px)) !important;
+  overflow: auto !important;
+  padding: var(--nexus-space, 8px) !important;
   border: 1px solid var(--nexus-panel-border, #40546b) !important;
-  border-radius: 9px !important;
-  background: var(--nexus-panel-surface, #202d3d) !important;
-  box-shadow: 0 14px 34px #0009 !important;
+  border-radius: var(--nexus-popup-radius, 8px) !important;
   color: var(--nexus-panel-text, #edf2f8) !important;
+  background: var(--nexus-panel-surface, #202d3d) !important;
+  box-shadow: var(--nexus-popup-shadow, 0 8px 24px #0008) !important;
   pointer-events: auto !important;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-new-menu:not([hidden]) {
-  position: absolute !important;
-  top: calc(100% + 5px) !important;
-  left: 0 !important;
-  display: grid !important;
-  gap: 3px !important;
-  width: min(270px, calc(100vw - 24px)) !important;
-  max-height: min(440px, calc(100vh - 24px)) !important;
-  overflow: auto !important;
-  padding: var(--nexus-space, 8px) !important;
-}
+html.nexus-design-system .nexus-library-application .nexus-library-new-menu:not([hidden]) { display: grid !important; left: 0 !important; right: auto !important; }
+html.nexus-design-system .nexus-library-application .nexus-library-actions-popover { display: flex !important; flex-direction: column !important; right: 0 !important; left: auto !important; }
 html.nexus-design-system .nexus-library-application .nexus-library-actions-menu[open] { position: relative !important; z-index: 10001 !important; }
-html.nexus-design-system .nexus-library-application .nexus-library-actions-popover {
-  position: absolute !important;
-  top: calc(100% + 5px) !important;
-  right: 0 !important;
-  left: auto !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 3px !important;
-  width: min(270px, calc(100vw - 24px)) !important;
-  max-height: min(440px, calc(100vh - 24px)) !important;
-  overflow: auto !important;
-  padding: var(--nexus-space, 8px) !important;
-}
-html.nexus-design-system .nexus-library-application .nexus-library-new-menu button,
-html.nexus-design-system .nexus-library-application .nexus-library-actions-popover button {
+html.nexus-design-system .nexus-library-application :is(.nexus-library-new-menu, .nexus-library-actions-popover) button {
   display: flex !important;
   align-items: center !important;
-  gap: 9px !important;
+  justify-content: flex-start !important;
+  gap: var(--nexus-popup-item-gap, 8px) !important;
   width: 100% !important;
   min-width: 0 !important;
-  min-height: 34px !important;
+  min-height: var(--nexus-popup-item-height, 34px) !important;
   padding: var(--nexus-space, 8px) !important;
   border: 1px solid transparent !important;
-  border-radius: 6px !important;
+  border-radius: var(--nexus-popup-item-radius, 6px) !important;
   color: inherit !important;
   background: transparent !important;
+  box-shadow: none !important;
   text-align: left !important;
+  font-size: var(--nexus-popup-font-size, 12px) !important;
+  line-height: 1.35 !important;
 }
-html.nexus-design-system .nexus-library-application .nexus-library-new-menu button:hover,
-html.nexus-design-system .nexus-library-application .nexus-library-new-menu button:focus-visible,
-html.nexus-design-system .nexus-library-application .nexus-library-actions-popover button:hover,
-html.nexus-design-system .nexus-library-application .nexus-library-actions-popover button:focus-visible {
-  border-color: var(--nexus-panel-border, #40546b) !important;
+html.nexus-design-system .nexus-library-application :is(.nexus-library-new-menu, .nexus-library-actions-popover) button > i {
+  flex: 0 0 16px !important;
+  width: 16px !important;
+  color: var(--nexus-panel-muted, #a5b6c9) !important;
+  text-align: center !important;
+}
+html.nexus-design-system .nexus-library-application :is(.nexus-library-new-menu, .nexus-library-actions-popover) button:hover,
+html.nexus-design-system .nexus-library-application :is(.nexus-library-new-menu, .nexus-library-actions-popover) button:focus-visible {
   background: var(--nexus-panel-hover, #30445a) !important;
+}
+html.nexus-design-system .nexus-library-application :is(.nexus-library-new-menu, .nexus-library-actions-popover) button:focus-visible {
   outline: 2px solid var(--nexus-focus-ring, #78b7e8) !important;
   outline-offset: 1px !important;
 }
-html.nexus-design-system body .nexus-universal-context-menu {
-  box-sizing: border-box !important;
-  min-width: 224px !important;
-  width: 248px !important;
-  max-width: calc(100vw - 16px) !important;
-  max-height: calc(100vh - 16px) !important;
-  overflow: auto !important;
+html.nexus-design-system .nexus-library-application .nexus-library-actions-popover > strong {
   padding: var(--nexus-space, 8px) !important;
-  border: 1px solid var(--nexus-panel-border, #40546b) !important;
-  border-radius: 9px !important;
-  background: var(--nexus-panel-surface, #202d3d) !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--nexus-panel-border, #40546b) 70%, transparent) !important;
   color: var(--nexus-panel-text, #edf2f8) !important;
-  box-shadow: 0 14px 34px #0009 !important;
+  font-size: var(--nexus-popup-font-size, 12px) !important;
+  font-weight: 650 !important;
+  line-height: 1.35 !important;
 }
-html.nexus-design-system body .nexus-universal-context-menu .nexus-universal-context-submenu {
-  position: fixed !important;
-  z-index: 100001 !important;
-  min-width: 220px !important;
-  width: 236px !important;
-  max-width: calc(100vw - 16px) !important;
-  max-height: calc(100vh - 16px) !important;
-  overflow: auto !important;
-}
-html.nexus-design-system body .nexus-universal-context-menu [hidden],
-html.nexus-design-system .nexus-library-application [hidden] { display: none !important; }
 
 
 
 
 
 /* Library menus: readable group labels and command text. */
-html.nexus-design-system .nexus-library-application .nexus-library-actions-popover > strong {
-  padding: var(--nexus-space, 8px) !important;
-  color: var(--nexus-panel-text, #edf2f8) !important;
-  font-size: 12px !important;
-  font-weight: 650 !important;
-  line-height: 1.35 !important;
-  letter-spacing: 0 !important;
-  text-transform: none !important;
-}
-html.nexus-design-system .nexus-library-application :is(.nexus-library-new-menu, .nexus-library-actions-popover) > button {
-  font-size: 12px !important;
-  line-height: 1.35 !important;
-}
+
+
 
 
 /* Library typography follows the active Foundry theme tokens and shared type scale. */

@@ -722,52 +722,13 @@ html.nexus-design-system .nexus-library-actions-menu > summary:hover {
   background: var(--nexus-ui-surface-hover);
 }
 
-html.nexus-design-system .nexus-library-actions-popover {
-  position: absolute;
-  z-index: 80;
-  top: calc(100% + 7px);
-  right: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  width: max-content;
-  min-width: 210px;
-  padding: var(--nexus-space, 8px);
-  border: 1px solid var(--nexus-ui-border);
-  border-radius: 8px;
-  background: var(--nexus-ui-surface);
-  box-shadow: var(--nexus-shadow-overlay, 0 8px 24px #0008);
-}
 
-html.nexus-design-system .nexus-library-actions-popover > strong {
-  padding: 4px var(--nexus-space, 8px) var(--nexus-space, 8px);
-  color: var(--nexus-ui-muted);
-  font-size: var(--nexus-type-meta, 11px);
-  font-weight: 700;
-}
 
-html.nexus-design-system .nexus-library-actions-popover > button {
-  display: flex !important;
-  align-items: center;
-  justify-content: flex-start !important;
-  gap: 9px;
-  width: 100% !important;
-  min-width: 0 !important;
-  min-height: 34px !important;
-  padding: var(--nexus-space, 8px) !important;
-  border: 1px solid transparent !important;
-  border-radius: 5px !important;
-  color: var(--nexus-ui-text) !important;
-  background: transparent !important;
-  text-align: left;
-  box-shadow: none !important;
-}
 
-html.nexus-design-system .nexus-library-actions-popover > button:hover,
-html.nexus-design-system .nexus-library-actions-popover > button:focus-visible {
-  border-color: var(--nexus-ui-border) !important;
-  background: var(--nexus-ui-surface-hover) !important;
-}
+
+
+
+
 
 html.nexus-design-system:not([data-nexus-theme="foundry"]) #navigation {
   box-sizing: border-box;
@@ -1763,6 +1724,17 @@ html.nexus-design-system :is(
   --nexus-radius-surface: 8px;
   /* Espaçamento interno padrão de janelas, menus, cartões e linhas (8px). */
   --nexus-space: 8px;
+  /* Menus suspensos (contexto, "Novo", ações): geometria única; raios seguem o tema ativo. */
+  --nexus-popup-radius: var(--nexus-radius-panel, 8px);
+  --nexus-popup-item-radius: var(--nexus-radius-small, 6px);
+  --nexus-popup-width: 248px;
+  --nexus-popup-min-width: 220px;
+  --nexus-popup-max-width: min(280px, calc(100vw - 16px));
+  --nexus-popup-item-height: 34px;
+  --nexus-popup-item-gap: 8px;
+  --nexus-popup-gap: 2px;
+  --nexus-popup-font-size: 12px;
+  --nexus-popup-shadow: var(--nexus-shadow-overlay, 0 8px 24px #0008);
 }
 
 /* Common typography and content rhythm. */

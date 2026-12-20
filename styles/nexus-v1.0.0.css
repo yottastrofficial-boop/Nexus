@@ -1678,7 +1678,7 @@ dialog:has(.nexus-layout-edit-form) input { color:var(--nexus-panel-text,#e7edf5
 .nexus-text-size { display:inline-flex; align-items:center; gap:4px; height:29px; padding: 0 var(--nexus-space, 8px); border:1px solid var(--nexus-panel-border,#3c5067); border-radius:5px; color:var(--nexus-panel-muted,#9aadc2); }
 .nexus-text-size input { width:39px; min-height:24px !important; padding:2px 3px; border:0 !important; background:transparent !important; color:var(--nexus-panel-text,#e7edf5); text-align:center; box-shadow:none !important; font:11px ui-monospace,monospace; }
 .nexus-text-toolbar nexus-color-picker { min-height:30px !important; height:30px !important; }
-.nexus-text-font-menu { position:absolute; top:34px; left:0; z-index:30; display:grid; min-width:130px; padding: var(--nexus-space, 8px); border:1px solid var(--nexus-panel-border,#3c5067); border-radius:7px; background:var(--nexus-panel-bg,#182330); box-shadow:var(--nexus-shadow-overlay, 0 8px 24px #0008); }
+.nexus-text-font-menu { position:absolute; top:34px; left:0; z-index:30; display:grid; min-width:130px; padding: var(--nexus-space, 8px); border:1px solid var(--nexus-panel-border,#3c5067); border-radius: var(--nexus-popup-radius, 8px); background:var(--nexus-panel-bg,#182330); box-shadow:var(--nexus-shadow-overlay, 0 8px 24px #0008); }
 .nexus-text-font-menu button { padding: var(--nexus-space, 8px); border:0; border-radius:4px; color:var(--nexus-panel-text,#e7edf5); background:transparent; text-align:left; font:11px Inter,system-ui,sans-serif; }
 .nexus-text-font-menu button:hover { background:var(--nexus-panel-hover,#2a3d52); }
 .nexus-text-advanced { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }

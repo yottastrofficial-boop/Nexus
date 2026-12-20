@@ -19,7 +19,7 @@ assert.match(css, /\.nexus-library-workspace\s*\{[\s\S]*?grid-template-columns:\
 assert.match(css, /\.nexus-library-commandbar\s*\{[\s\S]*?z-index:\s*60[\s\S]*?overflow:\s*visible/);
 assert.match(css, /\.nexus-library-new-menu:not\(\[hidden\]\)\s*\{/);
 assert.match(css, /\.nexus-library-actions-popover\s*\{/);
-assert.match(css, /\.nexus-universal-context-menu \.nexus-universal-context-submenu\s*\{/);
+assert.match(read('../styles/nexus-universal-library.css'), /\.nexus-universal-context-submenu\s*\{[\s\S]*?position:\s*fixed[\s\S]*?max-height:\s*calc\(100vh - 16px\)/);
 assert.match(css, /@media \(max-width: 760px\)[\s\S]*?grid-template-rows:\s*auto minmax\(0, 1fr\)/);
 assert.match(css, /@media \(max-width: 760px\)[\s\S]*?\.nexus-library-operation-footer\s*\{[\s\S]*?grid-row:\s*6/);
 
@@ -28,15 +28,14 @@ assert.match(template, /<section class="nexus-library-section-panel[^"]*"[\s\S]*
   "The operation footer must be a direct child of the shell grid, not nested inside the body grid.");
 
 
-const libraryTypography = css.slice(css.lastIndexOf("/* Library menus:"));
+const libraryTypography = css.slice(css.lastIndexOf("/* Menus suspensos da Biblioteca"));
 const actionHeading = libraryTypography.match(/\.nexus-library-actions-popover > strong\s*\{[^}]*\}/)?.[0] ?? "";
-const menuButtons = libraryTypography.match(/:is\(\.nexus-library-new-menu, \.nexus-library-actions-popover\) > button\s*\{[^}]*\}/)?.[0] ?? "";
+const menuButtons = libraryTypography.match(/:is\(\.nexus-library-new-menu, \.nexus-library-actions-popover\) button\s*\{[^}]*\}/)?.[0] ?? "";
 const operationPath = css.match(/\.nexus-library-operation-summary span\s*\{[^}]*\}/)?.[0] ?? "";
 assert.ok(actionHeading, "O menu de ações precisa de título de grupo legível.");
-assert.match(actionHeading, /font-size: 12px/);
-assert.match(actionHeading, /text-transform: none/);
-assert.match(actionHeading, /letter-spacing: 0/);
-assert.match(menuButtons, /font-size: 12px/);
+assert.match(actionHeading, /font-size: var\(--nexus-popup-font-size, 12px\)/);
+assert.doesNotMatch(css + read("../styles/nexus-universal-library.css"), /actions-popover > strong\s*\{[^}]*text-transform: uppercase/);
+assert.match(menuButtons, /font-size: var\(--nexus-popup-font-size, 12px\)/);
 assert.match(operationPath, /font-size: 11px/);
 
 

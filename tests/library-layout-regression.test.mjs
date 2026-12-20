@@ -16,8 +16,8 @@ assert.match(finalCss, /\.nexus-library-body\s*\{[\s\S]*?grid-template-columns: 
 assert.match(finalCss, /\.nexus-library-workspace\s*\{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) 6px var\(--nexus-library-inspector-width/);
 assert.match(finalCss, /\.nexus-library-operation-footer\s*\{[\s\S]*?grid-column: 1 \/ -1[\s\S]*?grid-row: 6/);
 assert.match(finalCss, /\.nexus-library-new-menu:not\(\[hidden\]\)[\s\S]*?z-index: 10000/);
-assert.match(finalCss, /\.nexus-library-actions-popover\s*\{[\s\S]*?position: absolute/);
-assert.match(finalCss, /\.nexus-universal-context-menu\s*\{[\s\S]*?max-height: calc\(100vh - 16px\)[\s\S]*?overflow: auto/);
+assert.match(finalCss, /:is\(\.nexus-library-new-menu:not\(\[hidden\]\), \.nexus-library-actions-popover\)\s*\{[\s\S]*?position: absolute/);
+assert.match(read('../scripts/core/context-menu.js'), /menu\.style\.maxHeight[\s\S]*?menu\.style\.overflowY = \"auto\"/);
 
 const narrowMarker = finalCss.indexOf("/* Narrow Library windows");
 const narrowStart = finalCss.indexOf("@media (max-width: 760px)", narrowMarker);
