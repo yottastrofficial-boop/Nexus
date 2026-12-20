@@ -86,11 +86,11 @@ const dataSourcePath = floating.match(/\.nexus-alias-native-source code\s*\{[^}]
 const dataActionMeta = floating.match(/\.nexus-alias-card-actions small\s*\{[^}]*\}/)?.[0] ?? "";
 const dataActionButtons = floating.match(/\.nexus-alias-card-actions button\s*\{[^}]*\}/)?.[0] ?? "";
 assert.match(dataSourceLabel, /font-size: var\(--nexus-type-meta, 11px\)/);
-assert.match(dataSourcePath, /font-size: 11px/);
-assert.match(dataActionMeta, /font-size: 11px/);
+assert.match(dataSourcePath, /font-size: var\(--nexus-type-meta, 11px\)/);
+assert.match(dataActionMeta, /font-size: var\(--nexus-type-meta, 11px\)/);
 assert.match(dataActionButtons, /min-height: 30px/);
-assert.match(dataActionButtons, /font-size: 11px/);
-assert.match(floating, /\.nexus-alias-search-status\s*\{[^}]*font-size: 11px/s);
-assert.match(floating, /\.nexus-alias-formula small\s*\{[^}]*font-size: 11px/s);
+assert.match(dataActionButtons, /font-size: var\(--nexus-type-meta, 11px\)/);
+assert.match(floating, /\.nexus-alias-search-status\s*\{[^}]*font-size: var\(--nexus-type-meta, 11px\)/s);
+assert.match(floating, /\.nexus-alias-formula small\s*\{[^}]*font-size: var\(--nexus-type-meta, 11px\)/s);
 
 console.log("NEXUS editor data panel contract: OK");
