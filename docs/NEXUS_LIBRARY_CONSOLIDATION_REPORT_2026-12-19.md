@@ -54,5 +54,9 @@ Sem homologação no Foundry; conflito C-1 do chat (fundo do `#chat-log .message
 ## 16. Próximas ações
 1. Homologar a 1.0.0.261 no Foundry 14.360 com o roteiro. 2. Decidir o conflito C-1. 3. Só então publicar (`[release]`) e avançar `manifest.json`. 4. Iniciar a revisão do Editor.
 
-## 11–13. Commits, branch e `main`
-Preenchido após a integração (seção final abaixo).
+## 11–13. Commits, branch, `main` e resultados finais
+- **Commits desta rodada:** `fa79786` (integração final), `4568387` (consolidação, `system.json` 1.0.0.261). Total na branch: 15 commits à frente da `main` (`376a5c3` … `4568387`), sem commits de terceiros no intervalo.
+- **Verificação antes da integração:** suíte completa 164/164 arquivos; `validate-package` rc=0; `package-version-contract` e `docs-consistency` aprovados; `nexus-library-final-overrides.css` e `manifest.json` idênticos à `main`; diff revisado (59 arquivos, nenhum arquivo estranho, nenhuma exclusão de arquivo).
+- **Branch `ui/slop-cleanup-1.0.0.260`:** publicada no remoto em `4568387`.
+- **`main`: NÃO integrada.** Continua em `31586ef`. A integração seria um fast-forward (a `main` não se moveu), mas o `push` direto para a `main` foi bloqueado pelo ambiente de execução automático. Nada foi tentado por outra via. Pendente de decisão do responsável: autorizar o push de fast-forward, ou integrar por PR.
+- **Tag/release:** nenhuma criada. Nenhum commit contém o marcador `[release]`, portanto a integração na `main` não publicará release.
