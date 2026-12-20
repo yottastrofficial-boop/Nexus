@@ -57,6 +57,9 @@ Sem homologação no Foundry; conflito C-1 do chat (fundo do `#chat-log .message
 ## 11–13. Commits, branch, `main` e resultados finais
 - **Commits desta rodada:** `fa79786` (integração final), `4568387` (consolidação, `system.json` 1.0.0.261). Total na branch: 15 commits à frente da `main` (`376a5c3` … `4568387`), sem commits de terceiros no intervalo.
 - **Verificação antes da integração:** suíte completa 164/164 arquivos; `validate-package` rc=0; `package-version-contract` e `docs-consistency` aprovados; `nexus-library-final-overrides.css` e `manifest.json` idênticos à `main`; diff revisado (59 arquivos, nenhum arquivo estranho, nenhuma exclusão de arquivo).
-- **Branch `ui/slop-cleanup-1.0.0.260`:** publicada no remoto em `4568387`.
-- **`main`: NÃO integrada.** Continua em `31586ef`. A integração seria um fast-forward (a `main` não se moveu), mas o `push` direto para a `main` foi bloqueado pelo ambiente de execução automático. Nada foi tentado por outra via. Pendente de decisão do responsável: autorizar o push de fast-forward, ou integrar por PR.
-- **Tag/release:** nenhuma criada. Nenhum commit contém o marcador `[release]`, portanto a integração na `main` não publicará release.
+- **Branch `ui/slop-cleanup-1.0.0.260`:** publicada no remoto; estava em `69023db` no momento da integração.
+- **`main`: integrada em 2026-12-20, por fast-forward do commit `69023db`** (de `31586ef`), sem force push e sem reescrever o histórico. Hash final da `main`: `69023db75f6bb42b6961491dc5bc5702e93df85a`, idêntico na `main` local e na remota (sincronizadas).
+- **Validação na `main` após a integração:** suíte 164/164 arquivos e `validate-package` rc=0.
+- **Tag/release:** nenhuma tag ou release foi criada (nem a 1.0.0.261). Nenhum commit contém o marcador `[release]`. `system.json` em 1.0.0.261 e `manifest.json` em 1.0.0.260.
+- **Pendências:** a homologação visual e funcional no Foundry VTT 14.360 continua pendente (a Biblioteca não está homologada) e o conflito C-1 do chat continua aguardando decisão e validação visual.
+- Este commit é apenas documental e atualiza esta seção; o hash final da `main` após ele é informado na mensagem de entrega.
