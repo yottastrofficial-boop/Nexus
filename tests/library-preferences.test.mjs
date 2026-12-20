@@ -503,3 +503,15 @@ test("as funções de preferências e as da interface compartilham a mesma regra
   assert.equal(toggleLibraryFavorite(fav, "components", "x").favorites.length, 0);
   assert.equal(recordLibraryRecent(prefs, "components", "x").recent.length, 1);
 });
+
+test("copiar pasta para a própria hierarquia é recusado e não altera as preferências", () => {
+  let preferences = createLibraryFolder({}, { id: "pai", name: "Pai" }).preferences;
+  preferences = createLibraryFolder(preferences, { id: "filha", name: "Filha", parentId: "pai" }).preferences;
+  const before = JSON.stringify(preferences);
+  for (const destination of ["pai", "filha"]) {
+    assert.throws(() => duplicateLibraryFolderTree(preferences, "pai", { parentId: destination }), /própria hierarquia/);
+  }
+  assert.equal(JSON.stringify(preferences), before);
+  const copied = duplicateLibraryFolderTree(preferences, "filha", { parentId: "" }).preferences.folders;
+  assert.equal(copied.filter(folder => /^Filha/.test(folder.name)).length, 2, "copiar para fora da hierarquia continua permitido");
+});

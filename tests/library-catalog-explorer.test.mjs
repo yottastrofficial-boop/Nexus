@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getLibraryPreviewScale, getLibraryPreviewRenderer } from "../scripts/library/preview-renderer.js";
-import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, getLibraryTypeFilterOption, resolveLibrarySmartViewPage, sortLibraryRecentResources, retainVisibleLibrarySelection, mergeLibraryResourcePages, formatLibraryCatalogCount, createLibraryEventScope, getLibraryTabIndexForKey, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel, getLibraryFolderPath, createLibraryResourceDragPayload, cloneLibraryPageForFiltering } from "../scripts/library/catalog-explorer.js";
+import { getLibraryCatalogResourceKey, getLibraryCatalogPreferenceReference, getLibraryTypeFilterOption, resolveLibrarySmartViewPage, sortLibraryRecentResources, mergeLibraryResourcePages, formatLibraryCatalogCount, createLibraryEventScope, getLibraryTabIndexForKey, populateLibraryCompendiumSelect, getLibraryResourceIcon, getLibraryResourcePreviewModel, getLibraryMediaInsertionSource, getLibraryThemePreviewColors, getLibraryThemePreviewTokens, getLibraryResourceBarCardPreviewModel, getLibraryFolderPath, createLibraryResourceDragPayload, cloneLibraryPageForFiltering } from "../scripts/library/catalog-explorer.js";
 
 assert.equal(
   getLibraryCatalogResourceKey({
@@ -425,14 +425,6 @@ test("paginação elimina recursos repetidos sem alterar a ordem de chegada", ()
   assert.deepEqual(merged.map(resource => resource.id), ["Actor.a", "Actor.b", "Actor.c"]);
   assert.equal(merged[1].name, "B", "A primeira ocorrência mantém a identidade e os dados já exibidos.");
   assert.equal(mergeLibraryResourcePages([], next).length, 2);
-});
-
-test("seleção múltipla remove referências que deixam de estar visíveis", () => {
-  const retained = retainVisibleLibrarySelection(
-    new Set(["components:a", "components:b", "foundry-documents:Actor.hidden"]),
-    ["components:a", "components:b", "components:c"]
-  );
-  assert.deepEqual([...retained], ["components:a", "components:b"]);
 });
 
 

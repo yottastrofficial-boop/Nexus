@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { saveSheetResourceToLibrary, getLibraryFolderOptions, promptSaveSheetResource } from "../scripts/core/library-sheet-save.js";
-import { ensureLibraryDefaultFolders } from "../scripts/core/library-preferences.js";
+import { saveSheetResourceToLibrary, promptSaveSheetResource } from "../scripts/core/library-sheet-save.js";
+import { ensureLibraryDefaultFolders, getLibraryFolderIdByPath } from "../scripts/core/library-preferences.js";
 import { updateNexusLibraryCollection } from "../scripts/core/library-store.js";
 
 function createUser() {
@@ -57,7 +57,7 @@ test("atribui o recurso à pasta escolhida em uma única atualização de prefer
   const user = createUser();
   let preferences = ensureLibraryDefaultFolders({});
   let writes = 0;
-  const targetFolderId = getLibraryFolderOptions(preferences).find(option => option.label === "Sistema / Componentes").id;
+  const targetFolderId = getLibraryFolderIdByPath(preferences, ["Sistema", "Componentes"]);
   const result = await saveSheetResourceToLibrary({
     format: "NEXUS-SHEET-RESOURCE",
     version: 1,
@@ -77,10 +77,10 @@ test("atribui o recurso à pasta escolhida em uma única atualização de prefer
   assert.equal(Object.values(preferences.assignments).length, 1);
 });
 
-test("lista destinos hierárquicos da Biblioteca", () => {
-  const options = getLibraryFolderOptions({});
-  assert.ok(options.some(option => option.label === "Sistema / Componentes"));
-  assert.ok(options.some(option => option.label === "Campanha / Atores"));
+test("as pastas padrão de destino existem na Biblioteca vazia", () => {
+  const preferences = ensureLibraryDefaultFolders({});
+  assert.ok(getLibraryFolderIdByPath(preferences, ["Sistema", "Componentes"]));
+  assert.ok(getLibraryFolderIdByPath(preferences, ["Campanha", "Atores"]));
 });
 
 test("rejeita payloads de ficha inválidos antes de gravar", async () => {

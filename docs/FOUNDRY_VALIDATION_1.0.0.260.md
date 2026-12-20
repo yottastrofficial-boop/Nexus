@@ -8,8 +8,8 @@ Validar a build 1.0.0.260 no Foundry VTT 14, build 360, antes de qualquer public
 - Artefato CI: `nexus-1.0.0.260`.
 - SHA-256: `39470d0d20617e60759f9a4eeba57eef446df11d1a85c01dea60a894c85b469c`.
 - Workflow: [Validate and Release — execução 9219](https://github.com/yottastrofficial-boop/Nexus/actions/runs/50067628286).
-- Manifesto público: 1.0.0.258. Não o altere para apontar para a build em teste.
-- Release 1.0.0.260: não publicada.
+- Manifesto público: 1.0.0.260 (publicada em 2026-12-17 por autorização explícita; homologação manual ainda pendente). Não o altere para apontar para builds em preparação.
+- Release 1.0.0.260: publicada. Builds posteriores usam números novos (1.0.0.261 em preparação).
 
 ## Preparação segura
 

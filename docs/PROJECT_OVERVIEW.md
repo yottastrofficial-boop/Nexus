@@ -1,3 +1,7 @@
+## Build 1.0.0.261 — consolidação da Biblioteca em preparação
+
+A build em preparação (`system.json` 1.0.0.261, não publicada) reúne a limpeza de CSS, a revisão funcional da Biblioteca com testes de comportamento e correções de integração (pastas, abas, backup, filtros). A 1.0.0.260 já está publicada; a homologação no Foundry VTT 14.360 continua pendente. Detalhes em `docs/NEXUS_LIBRARY_CONSOLIDATION_REPORT_2026-12-19.md`.
+
 ## Build 1.0.0.260 — preparação integrada para homologação
 
 A build em preparação consolida as correções de Biblioteca, menus e layout da linha 1.0.0.259 e a correção de migração de perícias legadas integrada pela PR #311. A migração combina dados legados e canônicos, mantém a precedência dos campos canônicos e recupera campos ausentes no registro canônico, com teste de regressão dedicado. A CI da integração na main aprovou 151 de 152 arquivos de teste; o único arquivo pendente era a consistência documental, pois esta visão ainda não mencionava a versão atual. A preparação 1.0.0.260 atualiza a numeração para não reutilizar a referência versionada v1.0.0.259. O manifesto público permanece em 1.0.0.258 até publicação oficial e confirmação do pacote. A homologação visual e funcional manual no Foundry VTT 14.360 continua obrigatória.

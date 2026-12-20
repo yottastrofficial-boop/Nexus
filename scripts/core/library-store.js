@@ -243,17 +243,6 @@ export function readNexusLibraryStore(user, legacyFlags = {}) {
   return { store: migrateLegacyNexusLibrary(legacyFlags), migrated: true };
 }
 
-/** Writes one canonical flag to avoid partial imports across many independent flags. */
-export function writeNexusLibraryStore(user, raw) {
-  if (typeof user?.setFlag !== "function") throw new Error("Não foi possível acessar o armazenamento pessoal da Biblioteca.");
-  const store = normalizeNexusLibraryStore(raw);
-  return enqueueLibraryWrite(user, async () => {
-    await user.setFlag("nexus", "libraryStore", store);
-    globalThis.Hooks?.callAll?.("nexusLibraryUpdated", user);
-    return store;
-  });
-}
-
 /**
  * Applies a read-modify-write operation against the latest stored snapshot.
  * The updater runs inside the per-user queue to avoid stale full-store writes.

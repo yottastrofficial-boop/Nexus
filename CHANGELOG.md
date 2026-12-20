@@ -1,3 +1,11 @@
+## 1.0.0.261 — limpeza de CSS, revisão funcional da Biblioteca e correções de integração
+
+- **Biblioteca (correções):** copiar uma pasta para dentro da própria hierarquia agora é recusado com mensagem clara; colar com a pasta de origem já excluída limpa a área de transferência em vez de travar o Colar; copiar um lote de recursos valida todos os itens antes de duplicar qualquer um; excluir uma pasta padrão preserva as subpastas do usuário e as abas que as mantêm abertas; a barra de abas movida para o cabeçalho nativo não é mais duplicada em novas renderizações; falhas ao atualizar após filtro/busca são avisadas ao usuário; favoritos e recentes têm uma única regra; listeners de arrasto/redimensionamento passam a ser descartados ao fechar a janela; importar código de backup sem o diálogo do Foundry avisa o erro.
+- **Simplificação:** exclusão de pasta consolidada em uma única rota; removidos código morto (`getLibraryMenuFocusIndex`, `retainVisibleLibrarySelection`, `writeNexusLibraryStore`, `getLibraryFolderOptions`) e regras CSS exatamente duplicadas; CSS morto sem emissor, decorações sobrepostas e `!important` comprovadamente anulados removidos (4746 → 3782 ocorrências, com contrato de cascata); escala tipográfica mínima unificada.
+- **Testes:** harness de DOM mínimo para testar a Biblioteca com o código real (explorer, janela, menus, pastas, abas, backup, redimensionadores) e testes de comportamento no lugar de contratos de texto do menu de contexto.
+- Nenhuma regra mecânica do NEXUS e nenhum dado persistido foram alterados. `nexus-library-final-overrides.css` permanece idêntico.
+- **Pendente:** homologação visual e funcional no Foundry VTT 14, build 360 (temas Padrão, Steam, Linux e Medieval). Esta versão não foi publicada; `manifest.json` permanece em 1.0.0.260 até a homologação, a publicação oficial e a confirmação do asset `nexus.zip`.
+
 ## 1.0.0.260 — preparação para homologação no Foundry VTT 14.360
 
 - Consolida as correções de Biblioteca, menus e layout preparadas na linha 1.0.0.259.
@@ -6,6 +14,7 @@
 - A CI da integração na main passou e o workflow construiu o pacote `nexus-1.0.0.259`; esta preparação usa a versão 1.0.0.260 para não reutilizar a referência versionada v1.0.0.259.
 - O manifesto público permanece em 1.0.0.258 até a homologação no Foundry, publicação oficial e confirmação do asset `nexus.zip`.
 - **Pendente:** homologação visual e funcional no Foundry VTT 14, build 360, em mundo descartável. Nenhuma release 1.0.0.260 foi publicada.
+- **Atualização (2026-12-19):** a 1.0.0.260 foi publicada em 2026-12-17 por autorização explícita e `manifest.json` aponta para `v1.0.0.260`; as frases acima sobre o manifesto em 1.0.0.258 e a ausência de release descrevem o momento da preparação. A homologação manual continua pendente.
 
 ## 1.0.0.259 — correções finais da Biblioteca e menus
 

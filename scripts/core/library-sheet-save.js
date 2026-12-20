@@ -57,30 +57,6 @@ function normalizeSheetPayload(payload, componentTypes) {
   return normalized;
 }
 
-export function getLibraryFolderOptions(rawPreferences) {
-  const preferences = ensureLibraryDefaultFolders(rawPreferences);
-  const byParent = new Map();
-  for (const folder of preferences.folders.filter(item => !item.collection)) {
-    const parentId = folder.parentId || "";
-    if (!byParent.has(parentId)) byParent.set(parentId, []);
-    byParent.get(parentId).push(folder);
-  }
-  for (const children of byParent.values()) {
-    children.sort((a, b) => a.name.localeCompare(b.name, "pt-BR", { sensitivity: "base" }));
-  }
-  const options = [{ id: "", label: "Pasta padrão da Biblioteca" }];
-  const walk = (parentId = "", prefix = [], depth = 0) => {
-    if (depth > 12) return;
-    for (const folder of byParent.get(parentId) ?? []) {
-      const path = [...prefix, folder.name];
-      options.push({ id: folder.id, label: path.join(" / ") });
-      walk(folder.id, path, depth + 1);
-    }
-  };
-  walk();
-  return options;
-}
-
 /** Saves one or more sheet components/groups with a single canonical store write. */
 export async function saveSheetResourceToLibrary(payload, {
   user,

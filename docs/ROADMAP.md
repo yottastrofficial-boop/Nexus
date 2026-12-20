@@ -2,6 +2,12 @@
 
 A matriz de PRs, decisões de integração e gates está em [Auditoria de integração e plano de atualização](./INTEGRATION_AUDIT_2026-12-17.md). As PRs #312, #311 e #313 foram integradas por squash na main; as PRs históricas restantes não devem ser integradas em bloco. O manifesto público permanece na última release estável publicada (1.0.0.258), enquanto `system.json` prepara a build 1.0.0.260 para homologação no Foundry VTT 14.360.
 
+## Versão em preparação 1.0.0.261 — limpeza de CSS e consolidação funcional da Biblioteca
+
+- **Concluído e validado por testes automatizados:** remoção de CSS morto e de `!important` comprovadamente anulados, escala tipográfica unificada, favoritos/recentes com regra única, exclusão de pasta consolidada, correções de colar/copiar pastas e lotes de recursos, barra de abas sem duplicação, testes de comportamento com harness de DOM (ver [relatório de consolidação](./NEXUS_LIBRARY_CONSOLIDATION_REPORT_2026-12-19.md)).
+- **Estado:** a 1.0.0.260 já foi publicada (2026-12-17) e `manifest.json` aponta para ela. `system.json` declara 1.0.0.261, ainda não publicada.
+- **Pendente:** homologação visual e funcional no Foundry VTT 14.360 (Padrão, Steam, Linux, Medieval) com o roteiro do [relatório funcional da Biblioteca](./NEXUS_LIBRARY_FUNCTIONAL_REVIEW_2026-12-18.md). Em seguida, Editor → Ficha → Painéis flutuantes → Chat.
+
 ## Versão em preparação 1.0.0.260 — Biblioteca, menus e migração de perícias
 
 - Diagnóstico confirmado: o override de layout adicionado à 1.0.0.258 usava seletores menos específicos que os seletores legados html.nexus-design-system, então não prevalecia na cascata real.

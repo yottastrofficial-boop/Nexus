@@ -132,12 +132,6 @@ export function sortLibraryRecentResources(resources, recentKeys) {
   });
 }
 
-/** Removes hidden/stale selections when a new non-appended result page replaces the catalog. */
-export function retainVisibleLibrarySelection(selectedKeys, visibleKeys) {
-  const visible = new Set(Array.from(visibleKeys ?? [], String));
-  return new Set(Array.from(selectedKeys ?? [], String).filter(key => visible.has(key)));
-}
-
 /** Merges catalog pages by stable resource identity, preserving the first occurrence. */
 /** Describes the actual scope of the current catalog ordering while pagination is incomplete. */
 export function formatLibraryCatalogCount({ loadedCount = 0, total = 0, hasMore = false, hasErrors = false, sortComplete = false, totalKnown = true } = {}) {

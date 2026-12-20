@@ -1,3 +1,7 @@
+## Atualização de 2026-12-19
+
+A 1.0.0.260 foi publicada em 2026-12-17 por autorização explícita e `manifest.json` aponta para ela; as seções abaixo descrevem a preparação e mantêm o histórico. A build seguinte é a 1.0.0.261 em `system.json`: o manifesto público só avança após homologação no Foundry VTT 14.360, publicação oficial e confirmação do asset `nexus.zip`. Uma publicação estável continua exigindo o marcador `[release]` no commit da `main`.
+
 ## Checkpoint de distribuição — atualização após integração das PRs #311, #312 e #313
 
 A versão de desenvolvimento em preparação passa a ser 1.0.0.260 em `system.json`. O manifesto público permanece em 1.0.0.258, apontando para a última release estável publicada. Não igualar os dois arquivos durante a preparação: o manifesto só avança após homologação no Foundry VTT 14.360, publicação oficial e confirmação do asset `nexus.zip`. A auditoria de PRs e os gates atualizados estão em [INTEGRATION_AUDIT_2026-12-17.md](./INTEGRATION_AUDIT_2026-12-17.md).

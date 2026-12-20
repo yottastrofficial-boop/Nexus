@@ -548,9 +548,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-navigation-co
   background: transparent;
   color: var(--nexus-panel-text, #edf0f6);
 }
-html.nexus-design-system .nexus-library-application .nexus-library-navigation-controls button:hover:not(:disabled) {
-  background: var(--nexus-panel-hover, #35485f);
-}
 html.nexus-design-system .nexus-library-application .nexus-library-navigation-controls button:disabled {
   opacity: .35;
   cursor: default;
@@ -652,9 +649,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-section-panel
 html.nexus-design-system .nexus-library-application .nexus-library-main {
   grid-column: 1;
   padding-right: 8px;
-}
-html.nexus-design-system .nexus-library-application .nexus-library-inspector-resizer {
-  grid-column: 2;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-details {
   grid-column: 3;
@@ -1358,10 +1352,6 @@ html.nexus-design-system .nexus-library-application .nexus-library-section-tabs 
   grid-row: 1;
   box-shadow: none !important;
   padding: 6px 5px;
-}
-html.nexus-design-system .nexus-library-application .nexus-library-sidebar-resizer {
-  grid-column: 2;
-  grid-row: 1;
 }
 html.nexus-design-system .nexus-library-application .nexus-library-section-panel {
   grid-column: 3;

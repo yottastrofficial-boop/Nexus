@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { installMiniDom, fire } from "./helpers/mini-dom.mjs";
+import { installMiniDom, fire, MiniDocument } from "./helpers/mini-dom.mjs";
 import { showUniversalContextMenu } from "../scripts/core/context-menu.js";
 
 const env = installMiniDom();
@@ -146,4 +146,28 @@ test("o cleanup é idempotente e entradas inválidas são ignoradas", () => {
   ui.close(); ui.close();
   assert.equal(ui.menu(), null);
   assert.throws(() => showUniversalContextMenu(null, []), /obrigatórios/);
+});
+
+test("separador vira role=separator, não recebe foco e não conta como item", () => {
+  cleanDocument();
+  const ui = open([{ label: "A", action() {} }, { separator: true }, { label: "B", action() {} }]);
+  const separator = ui.menu().querySelector('[role="separator"]');
+  assert.ok(separator, "o separador é exposto como separador acessível");
+  assert.equal(separator.querySelector("button"), null);
+  assert.equal(ui.menu().querySelectorAll('[role="menuitem"]').length, 2);
+});
+
+test("o menu abre no documento da janela de origem do evento (janela destacada), não no principal", () => {
+  cleanDocument();
+  const popout = new MiniDocument();
+  popout.defaultView = { innerWidth: 500, innerHeight: 400, requestAnimationFrame: callback => callback() };
+  const anchor = popout.createElement("button");
+  popout.body.append(anchor);
+  const event = new MouseEvent("contextmenu", { clientX: 10, clientY: 10 });
+  event.target = anchor;
+  const close = showUniversalContextMenu(event, [{ label: "Item", action() {} }], { onError() {} });
+  assert.ok(popout.body.querySelector(".nexus-universal-context-menu"), "aberto no documento do evento");
+  assert.equal(document.body.querySelector(".nexus-universal-context-menu"), null, "nada no documento principal");
+  close();
+  assert.equal(popout.body.querySelector(".nexus-universal-context-menu"), null);
 });

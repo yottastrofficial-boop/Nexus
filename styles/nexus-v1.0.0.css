@@ -106,7 +106,6 @@
 .nexus-layer-controls { display:grid; grid-template-columns:1fr 1fr; gap:5px; }
 .nexus-layer-controls button { min-width:0; padding:6px 4px; border:1px solid #43546a; border-radius:var(--nexus-radius-control, 5px); color:#dce6f2; background:#263344; cursor:pointer; font-size:var(--nexus-type-meta, 11px); }
 .nexus-tool-panel input:focus,.nexus-sheet input:focus { outline:1px solid var(--nexus-accent-color,#52647b) !important; }
-.nexus-component { z-index:var(--nexus-layer,1); }
 .window-app.nexus-window .window-content > .nexus-sheet { border:0 !important; }
 .nexus-canvas-stage,.nexus-canvas-scroll { background:var(--nexus-scroll-bg,#111923) !important; }
 
@@ -293,7 +292,6 @@
 .nexus-library-panel { display:flex; flex-direction:column; gap:10px; min-width:0; }
 
 .nexus-library-content { min-width:0; min-height:300px; max-height:min(66vh,690px); overflow:auto; padding:7px 2px 4px; border:0; background:transparent; }
-.nexus-library-assets { align-content:start; }
 
 .nexus-asset-text { width:100%; height:100%; overflow:auto; color:inherit; font-size:var(--nexus-component-font,13px); white-space:pre-wrap; overflow-wrap:anywhere; }
 .nexus-asset-value { display:grid; place-items:center; width:100%; height:100%; font-size:clamp(20px,2.2em,34px); font-weight:800; }
@@ -1529,7 +1527,6 @@ dialog:has(.nexus-layout-edit-form) input { color:var(--nexus-panel-text,#e7edf5
 .nexus-layout-tab.active { outline: 2px solid var(--nexus-highlight-color, #78b7e8) !important; outline-offset: 1px !important; }
 
 /* v1.31.0 — compact property binding and paired resource paths */
-.nexus-resource-path-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .nexus-data-binding [data-component-path-input] { width: 100%; }
 .nexus-inspector-subsection[data-custom-card-config] { display: grid; gap: 8px; }
 .nexus-property-option { display: flex; flex-direction: column; width: 100%; gap: 2px; padding: 6px 8px; border: 0; border-radius: var(--nexus-radius-control, 5px); color: var(--nexus-panel-text, #e7edf5); background: transparent; text-align: left; cursor: pointer; }
@@ -1590,7 +1587,6 @@ dialog:has(.nexus-layout-edit-form) input { color:var(--nexus-panel-text,#e7edf5
 .nexus-data-media-preview { display:flex; align-items:center; justify-content:center; min-height:44px; max-height:190px; overflow:hidden; padding:8px; border:1px solid var(--nexus-panel-border, #3c5067); border-radius:6px; background:var(--nexus-panel-input, #111b27); }
 .nexus-data-media-preview[hidden] { display:none !important; }
 .nexus-data-media-preview img, .nexus-data-media-preview video { display:block; max-width:100%; max-height:174px; object-fit:contain; border-radius:4px; }
-.nexus-data-media-preview audio { width:100%; max-width:100%; }
 .nexus-data-media-preview small { color:var(--nexus-panel-muted, #9aadc2); }
 
 /* Foundry V14 native nexus-color-picker: linked visual and hexadecimal controls. */
@@ -3763,10 +3759,8 @@ dialog:has(.nexus-layout-edit-form) input { color:var(--nexus-panel-text,#e7edf5
 .nexus-library-graph-builder{display:grid;gap:10px;padding:12px;border:1px solid var(--nexus-border-color,rgba(128,128,128,.25));border-radius:8px;min-width:0}
 .nexus-library-graph-toolbar,.nexus-library-graph-section-head,.nexus-library-graph-node-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .nexus-library-graph-toolbar>div{display:grid;gap:3px}.nexus-library-graph-toolbar strong,.nexus-library-graph-section-head strong{font-size:12px}.nexus-library-graph-toolbar small{font-size:var(--nexus-type-meta, 11px);color:var(--nexus-muted-color,#888)}
-.nexus-library-graph-content{display:grid;gap:12px;min-width:0}.nexus-library-graph-edges{display:grid;gap:8px;min-width:0}
-.nexus-library-graph-node{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;border:1px solid var(--nexus-border-color,rgba(128,128,128,.2));border-radius:7px;background:var(--nexus-panel-background,rgba(128,128,128,.04));min-width:0}
+.nexus-library-graph-content{display:grid;gap:12px;min-width:0}.nexus-library-graph-node{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px;border:1px solid var(--nexus-border-color,rgba(128,128,128,.2));border-radius:7px;background:var(--nexus-panel-background,rgba(128,128,128,.04));min-width:0}
 .nexus-library-graph-node-head{grid-column:1/-1}.nexus-library-graph-node-head strong{font-size:11px}
-.nexus-library-graph-node .wide{grid-column:1/-1}
 .nexus-library-graph-edge{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;align-items:end;gap:8px;padding:8px;border-radius:6px;background:var(--nexus-panel-background,rgba(128,128,128,.05));min-width:0}
 .nexus-library-graph-edge label{min-width:0}
 @media(max-width:640px){.nexus-library-graph-node,.nexus-library-graph-edge{grid-template-columns:minmax(0,1fr)}.nexus-library-graph-node-head{grid-column:1}}
@@ -4742,10 +4736,6 @@ html.nexus-design-system :is(.nexus-library-application, .nexus-panel-window:has
 .nexus-design-studio :is(.nexus-design-studio-preview,.nexus-design-studio-editor,.nexus-design-sample-scroll)::-webkit-scrollbar-track { border-radius:var(--nexus-radius-surface, 8px); background:var(--nexus-scrollbar-track,#172332); }
 .nexus-design-studio :is(.nexus-design-studio-preview,.nexus-design-studio-editor,.nexus-design-sample-scroll)::-webkit-scrollbar-thumb {
   border:2px solid var(--nexus-scrollbar-track,#172332); border-radius:8px; background:var(--nexus-scrollbar-thumb,#7188a4);
-}
-@media (max-width:980px) {
-  .nexus-design-studio .nexus-design-studio-body { grid-template-columns:104px minmax(0,1fr); }
-  .nexus-design-studio .nexus-design-studio-preview { display:none; }
 }
 @media (max-width:620px) {
   .nexus-design-studio .nexus-design-studio-toolbar { align-items:stretch; flex-direction:column; }

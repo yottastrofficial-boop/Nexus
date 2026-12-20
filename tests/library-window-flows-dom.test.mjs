@@ -444,3 +444,21 @@ test("falha interna ao atualizar a Biblioteca após mudar um filtro é avisada, 
     process.off("unhandledRejection", onUnhandled);
   }
 }));
+
+test("excluir pasta padrão preserva a subpasta do usuário e a aba que a mantém aberta", withEnv({ input: queueNames(["Minha"]) }, async () => {
+  const ui = await mountLibraryWindow({ document });
+  await settle();
+  const system = ui.getPrefs().folders.find(folder => folder.isDefault && folder.name === "Sistema");
+  assert.ok(system, "pasta padrão Sistema existe");
+  await createFolder(ui, system.id);
+  const mine = idOf(ui, "Minha");
+  fire(folderButtons(ui).find(button => button.dataset.libraryFolder === mine), "click");
+  await settle();
+  assert.equal(ui.application._state.folder, mine);
+  await runFolderMenu(ui, system.id, "Excluir");
+  const after = ui.getPrefs().folders;
+  assert.ok(!after.some(folder => folder.id === system.id), "a pasta padrão foi removida");
+  const survivor = after.find(folder => folder.id === mine);
+  assert.ok(survivor, "a subpasta do usuário continua existindo");
+  assert.equal(ui.application._state.folder, mine, "a aba continua na pasta que sobreviveu");
+}));

@@ -12,7 +12,7 @@ import { createLibraryDefinition } from "../core/library-models.js";
 import { createNexusSharePackage, parseNexusSharePackage } from "../core/library-sharing.js";
 import { createLibraryComposition } from "../core/library-compositions.js";
 import { saveSheetResourceToLibrary } from "../core/library-sheet-save.js";
-import { showUniversalContextMenu, getUniversalMenuFocusIndex } from "../core/context-menu.js";
+import { showUniversalContextMenu } from "../core/context-menu.js";
 
 const LIBRARY_FOLDER_ICON_CLASSES = Object.freeze({
   folder: "fa-regular fa-folder", actors: "fa-solid fa-user-group", dragon: "fa-solid fa-dragon",
@@ -35,10 +35,6 @@ const LIBRARY_FOLDER_ICON_LABELS = Object.freeze({
  * by the sheet adapter. It owns window lifecycle and navigation, not providers
  * or persisted definitions.
  */
-export function getLibraryMenuFocusIndex(key, currentIndex, count) {
-  return getUniversalMenuFocusIndex(key, currentIndex, count);
-}
-
 const showLibraryContextMenu = (event, items) => showUniversalContextMenu(event, items, {
   ariaLabel: "Ações contextuais da Biblioteca"
 });
@@ -1318,6 +1314,32 @@ export function createLibraryApplicationClass({
       const getClipboardResources = clipboard => Array.isArray(clipboard?.resources)
         ? clipboard.resources
         : clipboard?.resourceKey ? [clipboard] : [];
+      /** Única rota de exclusão de pasta (menu de contexto e barra de comandos). */
+      const deleteFolderWithConfirmation = async folderId => {
+        const folder = normalizeLibraryPreferences(this._getPreferences()).folders.find(item => item.id === folderId);
+        if (!folder) throw new Error("A pasta selecionada não existe.");
+        const accepted = await confirmLibraryAction("Excluir pasta",
+          "<p>A pasta e suas subpastas serão removidas da organização. Os recursos continuarão na Biblioteca, sem serem apagados.</p>" +
+          (folder.isDefault ? "<p><strong>Atenção:</strong> esta é uma pasta padrão importante do NEXUS. Ela poderá ser restaurada em Verificar integridade.</p>" : ""));
+        if (!accepted) return;
+        let removed = new Set();
+        await savePreferences(current => {
+          const latest = normalizeLibraryPreferences(current);
+          const next = removeLibraryFolder(latest, folderId, { allowDefault: true });
+          // O que sai de fato é a diferença: subpastas próprias de uma pasta padrão são preservadas.
+          const kept = new Set(next.folders.map(item => item.id));
+          removed = new Set(latest.folders.filter(item => !kept.has(item.id)).map(item => item.id));
+          return next;
+        });
+        if (removed.has(this._state.folder)) this._state.folder = "";
+        this._librarySelectedFolderId = "";
+        this._tabManager.setActiveState(this._state);
+        this._tabManager.clearFolderReferences(removed);
+        for (const id of removed) this._collapsedLibraryFolders.delete(id);
+        refreshFolders();
+        refreshBreadcrumbsAfterRename();
+        await render();
+      };
       const pasteClipboardInto = async (targetFolderId = "") => {
         const clipboard = this._libraryClipboard;
         if (!clipboard) return;
@@ -1892,26 +1914,7 @@ export function createLibraryApplicationClass({
             await savePreferences(current => moveLibraryFolder(current, folderId, ""));
             refreshFolders(); await render();
           }},
-          { label: "Excluir", danger: true, action: async () => {
-            const accepted = await confirmLibraryAction("Excluir pasta", "<p>A pasta e suas subpastas serão removidas da organização. Os recursos continuarão na Biblioteca, sem serem apagados.</p>" + (folder.isDefault ? "<p><strong>Atenção:</strong> esta é uma pasta padrão importante do NEXUS. Ela poderá ser restaurada em Verificar integridade; confirme apenas se deseja removê-la agora.</p>" : ""));
-            if (!accepted) return;
-            let descendants = new Set([folderId]);
-            await savePreferences(current => {
-              const latest = normalizeLibraryPreferences(current);
-              descendants = new Set([folderId]);
-              let changed = true;
-              while (changed) {
-                changed = false;
-                for (const item of latest.folders) if (item.parentId && descendants.has(item.parentId) && !descendants.has(item.id)) { descendants.add(item.id); changed = true; }
-              }
-              return removeLibraryFolder(latest, folderId, { allowDefault: true });
-            });
-            if (descendants.has(this._state.folder)) this._state.folder = "";
-            this._tabManager.setActiveState(this._state);
-            this._tabManager.clearFolderReferences(descendants);
-            for (const id of descendants) this._collapsedLibraryFolders.delete(id);
-            refreshFolders(); await render();
-          }},
+          { label: "Excluir", danger: true, action: () => deleteFolderWithConfirmation(folderId) },
           { label: "Propriedades", action: () => showLibraryProperties("Propriedades da pasta", [
             ["Nome", folder.name],
             ["Caminho", getLibraryFolderPath(this._getPreferences(), folderId)],
@@ -2385,31 +2388,7 @@ export function createLibraryApplicationClass({
             await render();
             updateCommandbar();
           } else if ((this._librarySelectedFolderId || this._state.folder) && !selectedResourceCard()) {
-            const folderId = this._librarySelectedFolderId || this._state.folder;
-            const currentFolder = normalizeLibraryPreferences(this._getPreferences()).folders.find(item => item.id === folderId);
-            const accepted = await confirmLibraryAction("Excluir pasta", "<p>A pasta e suas subpastas serão removidas da organização. Os recursos continuarão na Biblioteca.</p>" + (currentFolder?.isDefault ? "<p><strong>Atenção:</strong> esta é uma pasta padrão importante do NEXUS. Ela poderá ser restaurada em Verificar integridade.</p>" : ""));
-            if (!accepted) return;
-            let descendants = new Set([folderId]);
-            await savePreferences(current => {
-              const latest = normalizeLibraryPreferences(current);
-              descendants = new Set([folderId]);
-              let changed = true;
-              while (changed) {
-                changed = false;
-                for (const item of latest.folders) {
-                  if (item.parentId && descendants.has(item.parentId) && !descendants.has(item.id)) {
-                    descendants.add(item.id); changed = true;
-                  }
-                }
-              }
-              return removeLibraryFolder(latest, folderId, { allowDefault: true });
-            });
-            if (descendants.has(this._state.folder)) this._state.folder = "";
-            this._librarySelectedFolderId = "";
-            this._tabManager.setActiveState(this._state);
-            this._tabManager.clearFolderReferences(descendants);
-            refreshFolders(); refreshBreadcrumbsAfterRename();
-            await render();
+            await deleteFolderWithConfirmation(this._librarySelectedFolderId || this._state.folder);
           } else {
             const action = detail.querySelector('[data-library-action="delete"]');
             if (!action) { notify("warn", "Este recurso não oferece exclusão pela Biblioteca."); return; }
