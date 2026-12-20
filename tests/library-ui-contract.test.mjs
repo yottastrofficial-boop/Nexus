@@ -38,7 +38,7 @@ assert.ok(manifest.styles.indexOf("styles/nexus-library-final-overrides.css") >=
   "The Library cascade must follow shared/floating styles while actor-sheet quality remains last.");
 assert.ok(manifest.styles.includes("styles/nexus-universal-library.css"),
   "A camada complementar deve ser carregada depois do stylesheet legado.");
-assert.match(libraryFinalStyles, /\.nexus-library-application \.nexus-library-workspace[\s\S]*?grid-template-columns: minmax\(0, 1fr\) 6px minmax\(200px, var\(--nexus-library-inspector-width(?:,\s*200px)?\)/,
+assert.match(libraryFinalStyles, /\.nexus-library-application \.nexus-library-workspace[\s\S]*?grid-template-columns: minmax\(0, 1fr\) 6px var\(--nexus-library-inspector-width(?:,\s*200px)?\)/,
   "A Biblioteca independente deve manter o Inspector lateral em desktop.");
 assert.match(libraryFinalStyles, /\.nexus-library-application \.nexus-library-details[\s\S]*?overflow: auto/,
   "O Inspector deve ter rolagem independente e não ser recortado.");
@@ -284,8 +284,8 @@ assert.match(styles, /--nexus-library-inspector-width: 200px/);
   assert.match(libraryApplication, /normalizeLibraryPanelSizes\(this\._libraryPanelSizes\)/, "A janela deve normalizar os tamanhos preservados dos painéis.");
   assert.deepEqual(normalizeLibraryPanelSizes(undefined), { navigation: 200, inspector: 200 });
   assert.deepEqual(normalizeLibraryPanelSizes({ navigation: 9999, inspector: 9999 }), { navigation: 360, inspector: 460 });
-  assert.deepEqual(normalizeLibraryPanelSizes({ navigation: 1, inspector: 1 }), { navigation: 180, inspector: 200 });
-  assert.deepEqual([LIBRARY_PANEL_LIMITS.navigation.min, LIBRARY_PANEL_LIMITS.navigation.max, LIBRARY_PANEL_LIMITS.inspector.min, LIBRARY_PANEL_LIMITS.inspector.max], [180, 360, 200, 460]);
+  assert.deepEqual(normalizeLibraryPanelSizes({ navigation: 1, inspector: 1 }), { navigation: 200, inspector: 200 });
+  assert.deepEqual([LIBRARY_PANEL_LIMITS.navigation.min, LIBRARY_PANEL_LIMITS.navigation.max, LIBRARY_PANEL_LIMITS.inspector.min, LIBRARY_PANEL_LIMITS.inspector.max], [200, 360, 200, 460]);
 }
 assert.match(resizers, /setProperty\("--nexus-library-sidebar-width", navigationWidth\)/,
   "The historical sidebar token must stay synchronized with the navigation width.");

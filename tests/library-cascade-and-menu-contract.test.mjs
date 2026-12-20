@@ -27,15 +27,15 @@ for (const selector of cascadeSafeSelectors) {
   assert.ok(final.includes(selector), `The final layout must use the legacy cascade specificity: ${selector}`);
 }
 
-assert.match(final, /grid-template-columns:\s*minmax\(190px, var\(--nexus-library-navigation-width, 200px\)\) 6px minmax\(0, 1fr\)/);
-assert.match(final, /grid-template-columns:\s*minmax\(0, 1fr\) 6px minmax\(200px, var\(--nexus-library-inspector-width, 200px\)\)/);
+assert.match(final, /grid-template-columns:\s*var\(--nexus-library-navigation-width, 200px\) 6px minmax\(0, 1fr\)/);
+assert.match(final, /grid-template-columns:\s*minmax\(0, 1fr\) 6px var\(--nexus-library-inspector-width, 200px\)/);
 {
   const { normalizeLibraryPanelSizes, LIBRARY_PANEL_LIMITS } = await import("../scripts/library/library-resizers.js");
   assert.match(app, /normalizeLibraryPanelSizes\(this\._libraryPanelSizes\)/, "A janela deve normalizar os tamanhos preservados dos painéis.");
   assert.deepEqual(normalizeLibraryPanelSizes(undefined), { navigation: 200, inspector: 200 });
   assert.deepEqual(normalizeLibraryPanelSizes({ navigation: 9999, inspector: 9999 }), { navigation: 360, inspector: 460 });
-  assert.deepEqual(normalizeLibraryPanelSizes({ navigation: 1, inspector: 1 }), { navigation: 180, inspector: 200 });
-  assert.deepEqual([LIBRARY_PANEL_LIMITS.navigation.min, LIBRARY_PANEL_LIMITS.navigation.max, LIBRARY_PANEL_LIMITS.inspector.min, LIBRARY_PANEL_LIMITS.inspector.max], [180, 360, 200, 460]);
+  assert.deepEqual(normalizeLibraryPanelSizes({ navigation: 1, inspector: 1 }), { navigation: 200, inspector: 200 });
+  assert.deepEqual([LIBRARY_PANEL_LIMITS.navigation.min, LIBRARY_PANEL_LIMITS.navigation.max, LIBRARY_PANEL_LIMITS.inspector.min, LIBRARY_PANEL_LIMITS.inspector.max], [200, 360, 200, 460]);
 }
 assert.match(final, /flex-wrap:\s*nowrap\s*!important/);
 assert.match(final, /\.nexus-library-new-menu:not\(\[hidden\]\),[\s\S]*?\.nexus-library-actions-popover\s*\{[\s\S]*?z-index:\s*10000\s*!important/);

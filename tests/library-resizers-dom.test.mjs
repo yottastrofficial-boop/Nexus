@@ -87,7 +87,7 @@ test("painéis: valores iniciais, limites ARIA e variáveis CSS (inclui o token 
   assert.equal(ui.css("--nexus-library-navigation-width"), "200px");
   assert.equal(ui.css("--nexus-library-sidebar-width"), "200px");
   assert.equal(ui.css("--nexus-library-inspector-width"), "200px");
-  assert.deepEqual([ui.sidebar.getAttribute("aria-valuemin"), ui.sidebar.getAttribute("aria-valuemax"), ui.sidebar.getAttribute("aria-valuenow")], ["180", "360", "200"]);
+  assert.deepEqual([ui.sidebar.getAttribute("aria-valuemin"), ui.sidebar.getAttribute("aria-valuemax"), ui.sidebar.getAttribute("aria-valuenow")], ["200", "360", "200"]);
   assert.deepEqual([ui.inspector.getAttribute("aria-valuemin"), ui.inspector.getAttribute("aria-valuemax")], ["200", "460"]);
 });
 
@@ -126,7 +126,7 @@ test("painéis: teclado (10px, Shift 25px, direção invertida no inspetor) resp
   fire(ui.sidebar, "keydown", { key: "ArrowRight" });
   assert.equal(ui.sizes.navigation, 210);
   fire(ui.sidebar, "keydown", { key: "ArrowLeft", shiftKey: true });
-  assert.equal(ui.sizes.navigation, 185);
+  assert.equal(ui.sizes.navigation, 200, "mínimo da navegação (200px)");
   fire(ui.inspector, "keydown", { key: "ArrowLeft" });
   assert.equal(ui.sizes.inspector, 210, "no inspetor, seta para a esquerda alarga");
   for (let i = 0; i < 40; i += 1) fire(ui.inspector, "keydown", { key: "ArrowRight", shiftKey: true });
@@ -136,5 +136,5 @@ test("painéis: teclado (10px, Shift 25px, direção invertida no inspetor) resp
 test("tamanhos preservados são normalizados (inválidos, negativos e fora do intervalo)", () => {
   assert.deepEqual(normalizeLibraryPanelSizes({ navigation: "abc", inspector: -5 }), { navigation: 200, inspector: 200 });
   assert.deepEqual(normalizeLibraryPanelSizes({ navigation: 1000, inspector: 10 }), { navigation: 360, inspector: 200 });
-  assert.equal(clampPanelWidth(250.6, 200, 180, 360), 251);
+  assert.equal(clampPanelWidth(250.6, 200, 200, 360), 251);
 });

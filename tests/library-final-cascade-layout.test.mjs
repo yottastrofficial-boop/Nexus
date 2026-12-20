@@ -12,10 +12,10 @@ assert.ok(libraryStyleIndex >= 0 && actorSheetStyleIndex === system.styles.lengt
   "The final Library cascade must load after legacy/design-system styles and before the final actor-sheet quality layer.");
 
 const body = css.slice(css.indexOf(".nexus-library-application .nexus-library-body {"));
-assert.match(body, /grid-template-columns:\s*minmax\(190px,[\s\S]*?minmax\(0, 1fr\)/);
+assert.match(body, /grid-template-columns:\s*var\(--nexus-library-navigation-width,[\s\S]*?minmax\(0, 1fr\)/);
 assert.match(body, /grid-template-rows:\s*minmax\(0, 1fr\)/);
 assert.match(css, /\.nexus-library-operation-footer\s*\{[\s\S]*?grid-column:\s*1 \/ -1[\s\S]*?grid-row:\s*6/);
-assert.match(css, /\.nexus-library-workspace\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\) 6px minmax\(200px/);
+assert.match(css, /\.nexus-library-workspace\s*\{[\s\S]*?grid-template-columns:\s*minmax\(0, 1fr\) 6px var\(--nexus-library-inspector-width/);
 assert.match(css, /\.nexus-library-commandbar\s*\{[\s\S]*?z-index:\s*60[\s\S]*?overflow:\s*visible/);
 assert.match(css, /\.nexus-library-new-menu:not\(\[hidden\]\)\s*\{/);
 assert.match(css, /\.nexus-library-actions-popover\s*\{/);
@@ -43,7 +43,7 @@ assert.match(operationPath, /font-size: 11px/);
 assert.equal((css.match(/\.nexus-library-operation-summary span\s*\{/g) ?? []).length, 1);
 assert.equal((css.match(/\.nexus-library-component-preview-surface\s*\{/g) ?? []).length, 1);
 assert.equal((css.match(/\.nexus-library-component-preview-value\s*\{/g) ?? []).length, 1);
-assert.match(css, /\.nexus-library-component-preview-surface\s*\{[^}]*min-height: 76px;[^}]*padding: 11px 13px;[^}]*nexus-radius-panel/);
+assert.match(css, /\.nexus-library-component-preview-surface\s*\{[^}]*min-height: 76px;[^}]*padding: var\(--nexus-space, 8px\);[^}]*nexus-radius-panel/);
 assert.match(css, /\.nexus-library-component-preview-value\s*\{[^}]*font-size: 21px;[^}]*line-height: 1\.2/);
 
 console.log("NEXUS final library cascade and footer layout: OK");
