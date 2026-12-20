@@ -4,7 +4,7 @@
 - **Simplificação:** exclusão de pasta consolidada em uma única rota; removidos código morto (`getLibraryMenuFocusIndex`, `retainVisibleLibrarySelection`, `writeNexusLibraryStore`, `getLibraryFolderOptions`) e regras CSS exatamente duplicadas; CSS morto sem emissor, decorações sobrepostas e `!important` comprovadamente anulados removidos (4746 → 3782 ocorrências, com contrato de cascata); escala tipográfica mínima unificada.
 - **Testes:** harness de DOM mínimo para testar a Biblioteca com o código real (explorer, janela, menus, pastas, abas, backup, redimensionadores) e testes de comportamento no lugar de contratos de texto do menu de contexto.
 - Nenhuma regra mecânica do NEXUS e nenhum dado persistido foram alterados. `nexus-library-final-overrides.css` permanece idêntico.
-- **Pendente:** homologação visual e funcional no Foundry VTT 14, build 360 (temas Padrão, Steam, Linux e Medieval). Esta versão não foi publicada; `manifest.json` permanece em 1.0.0.260 até a homologação, a publicação oficial e a confirmação do asset `nexus.zip`.
+- **Homologação:** a validação visual e funcional no Foundry VTT 14, build 360 (temas Padrão, Steam, Linux e Medieval) continua pendente e não é substituída pelos testes automatizados. **Publicação 1.0.0.261 autorizada pelo mantenedor em 2026-12-20**; o workflow oficial fará a validação, publicação do pacote e sincronização do manifesto somente após confirmar o asset `nexus.zip`.
 
 ## 1.0.0.260 — preparação para homologação no Foundry VTT 14.360
 
