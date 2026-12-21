@@ -1068,7 +1068,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (!this._nexusActorUpdateHookId) {
       this._nexusActorUpdateHookId = Hooks.on("updateActor", (updatedActor, changes) => {
         if (updatedActor?.id !== this.actor?.id || !this.element?.isConnected) return;
-        this._refreshBoundComponents(changes, previewValues);
+        this._refreshBoundComponents(changes);
       });
     }
     this._bindComponentQuickEdit(form);
@@ -1218,7 +1218,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
   _refreshBoundComponentsSafely(changes = null, previewValues = null) {
     try {
-      this._refreshBoundComponents(changes);
+      this._refreshBoundComponents(changes, previewValues);
       return true;
     } catch (error) {
       console.error("NEXUS | A gravação foi concluída, mas a atualização visual dos componentes falhou.", error);
