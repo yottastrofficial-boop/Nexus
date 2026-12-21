@@ -1,5 +1,7 @@
 // Carrega a NexusActorSheet real com stubs mínimos do Foundry e um DOM falso mínimo.
 // Não é o Foundry: ApplicationV2, jQuery, Hooks e Actor são simulações.
+import { installMiniDom } from "./mini-dom.mjs";
+
 const STUBBED = ["foundry", "customElements", "HTMLElement", "Hooks", "$", "document", "ui", "requestAnimationFrame"];
 
 class FakeAppV2 {
@@ -28,7 +30,8 @@ export const createFakeResourceCard = (id, current, max) => {
   return card;
 };
 
-export const loadActorSheetFixture = async () => {
+// Opções: `miniDom` troca o `document` falso pelo mini-DOM real do repositório; `$` injeta o adaptador jQuery.
+export const loadActorSheetFixture = async ({ miniDom = false, $: jquery = null } = {}) => {
   const previous = new Map(STUBBED.map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
   const hooks = { callbacks: new Map(), nextId: 1, off: [] };
   const define = (key, value) => Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
@@ -38,8 +41,9 @@ export const loadActorSheetFixture = async () => {
   });
   define("customElements", { get: () => null, define() {} });
   define("HTMLElement", class {});
-  define("document", { activeElement: null, querySelectorAll: () => [], querySelector: () => null });
-  define("$", node => [node]);
+  const dom = miniDom ? installMiniDom() : null;
+  if (!dom) define("document", { activeElement: null, querySelectorAll: () => [], querySelector: () => null });
+  define("$", jquery ?? (node => [node]));
   define("ui", { notifications: { warn: message => hooks.warnings.push(message) } });
   hooks.warnings = [];
   define("Hooks", {
@@ -49,9 +53,10 @@ export const loadActorSheetFixture = async () => {
   define("requestAnimationFrame", callback => callback());
   const { NexusActorSheet } = await import("../../scripts/sheets/actor-sheet-v1.0.0.js");
   const restore = () => {
+    dom?.restore();
     for (const [key, descriptor] of previous) { if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete globalThis[key]; }
   };
-  return { NexusActorSheet, hooks, restore };
+  return { NexusActorSheet, hooks, restore, dom };
 };
 
 export const createSheetInstance = (NexusActorSheet, { actor, cards, layoutComponents }) => {
