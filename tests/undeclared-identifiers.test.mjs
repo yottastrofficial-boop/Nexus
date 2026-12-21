@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
@@ -75,16 +75,22 @@ test("o analisador entende escopo: reconhece declarações legítimas e aponta n
   assert.deepEqual(names(byId["erro-template"].problems), ["semDeclarar@1"]);
 });
 
-test("os módulos JavaScript da ficha não referenciam identificadores inexistentes", t => {
-  const dir = join(root, "scripts", "sheets");
-  const files = readdirSync(dir).filter(name => name.endsWith(".js")).sort();
-  const results = analyze(files.map(name => ({ id: name, code: readFileSync(join(dir, name), "utf8") })));
+const listScripts = dir => readdirSync(dir).sort().flatMap(name => {
+  const path = join(dir, name);
+  return statSync(path).isDirectory() ? listScripts(path) : name.endsWith(".js") ? [path] : [];
+});
+
+test("nenhum módulo JavaScript do sistema (scripts/**) referencia identificadores inexistentes", t => {
+  const files = listScripts(join(root, "scripts"));
+  const label = path => path.slice(root.length).replaceAll("\\", "/");
+  const results = analyze(files.map(path => ({ id: label(path), code: readFileSync(path, "utf8") })));
   if (!results) return analyzerUnavailable(t);
   const failures = results.flatMap(result => result.error
     ? [`${result.id}: não foi possível analisar (${result.error})`]
-    : result.problems.map(problem => `scripts/sheets/${result.id}:${problem.line} — '${problem.name}' não está declarado`));
-  assert.deepEqual(failures, [], `Identificadores inexistentes na ficha:\n${failures.join("\n")}`);
+    : result.problems.map(problem => `${result.id}:${problem.line} — '${problem.name}' não está declarado`));
+  assert.deepEqual(failures, [], `Identificadores inexistentes:\n${failures.join("\n")}`);
   assert.equal(results.length, files.length);
+  assert.ok(files.length > 100, "a varredura cobre o sistema inteiro, não só a ficha");
 });
 
 test("sem --expose-internals o analisador sinaliza indisponibilidade (e a suíte falha em vez de pular)", () => {
