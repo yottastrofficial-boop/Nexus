@@ -1,4 +1,4 @@
-import { installMiniDom } from "./mini-dom.mjs";
+import { installMiniDom, fire } from "./mini-dom.mjs";
 
 /**
  * Monta `activateCanvasInteractions` (código real) sobre um DOM simulado e devolve
@@ -6,7 +6,7 @@ import { installMiniDom } from "./mini-dom.mjs";
  * é o fluxo de colagem, a remapeação de ids e a geometria; o Foundry não é simulado
  * além de `foundry.utils.randomID` e do registro do listener de teclado em `window`.
  */
-export const mountCanvasPasteFixture = async ({ layout, clipboard, mode = "edit", layoutMissing = false }) => {
+export const mountCanvasPasteFixture = async ({ layout, clipboard, mode = "edit", layoutMissing = false, writeFails = false }) => {
   const env = installMiniDom();
   const { document } = env;
   const previous = new Map();
@@ -53,7 +53,7 @@ export const mountCanvasPasteFixture = async ({ layout, clipboard, mode = "edit"
     actor: { getFlag: () => ({ main: layout }) },
     _activeLayoutId: () => "main",
     _readLayouts: async () => (layoutMissing ? {} : { main: layout }),
-    _writeLayouts: async layouts => { events.push("write"); writes.push(structuredClone(layouts.main)); },
+    _writeLayouts: async layouts => { events.push("write"); if (writeFails) throw new Error("falha ao gravar layouts"); writes.push(structuredClone(layouts.main)); },
     _captureHistory: () => { events.push("history"); history.push(structuredClone({ components: layout.components, groups: layout.groups ?? [] })); },
     render: () => {},
     _setSelection: () => {},
@@ -63,16 +63,24 @@ export const mountCanvasPasteFixture = async ({ layout, clipboard, mode = "edit"
   const { activateCanvasInteractions } = await import("../../scripts/sheets/canvas-interactions.js");
   await activateCanvasInteractions(sheet, [root], { COMPONENTS: {}, clone: value => structuredClone(value), clamp: (v, a, b) => Math.min(b, Math.max(a, v)) });
 
-  const pressPaste = async () => {
+  const pressPaste = async ({ target = canvas } = {}) => {
     document.activeElement = document.body;
     const event = new KeyboardEvent("keydown", { key: "v", ctrlKey: true });
-    event.target = canvas;
+    event.target = target;
     for (const handler of [...(handlers.get("keydown") ?? [])]) await handler(event);
     return event;
   };
 
+  // Abre o menu de contexto REAL do canvas (showUniversalContextMenu) e devolve o botão pelo rótulo.
+  const openContextMenu = () => {
+    document.body.querySelectorAll(".nexus-universal-context-menu").forEach(menu => menu.remove());
+    fire(canvas, "contextmenu", { clientX: 30, clientY: 30 });
+    const menu = document.body.querySelector(".nexus-universal-context-menu");
+    return { menu, item: label => [...(menu?.querySelectorAll("button") ?? [])].find(button => button.textContent.replace("›", "").trim() === label) ?? null };
+  };
+
   return {
-    sheet, layout, history, writes, events, pressPaste, handlers,
+    sheet, layout, canvas, openContextMenu, history, writes, events, pressPaste, handlers,
     restore() {
       sheet._nexusKeyCleanup?.();
       for (const [name, descriptor] of previous) {

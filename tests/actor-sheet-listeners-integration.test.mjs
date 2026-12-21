@@ -31,6 +31,7 @@ const make = (tag, props = {}, parent = null) => {
 
 const setup = async ({ updateImpl } = {}) => {
   jquery.reset();
+  fixture.hooks.warnings.length = 0;
   document.body.childNodes.slice().forEach(node => document.body.removeChild(node));
   const form = make("div", { class: "nexus-sheet" }, document.body);
   const card = make("div", { class: "nexus-component", data: { id: "c1" } }, form);
@@ -95,6 +96,7 @@ test("confirmar (change): grava o valor correto com render:false e a ficha mostr
   assert.deepEqual(updates[0].options, { render: false });
   assert.equal(actor.system.resources.pv.value, 7);
   assert.equal(current.textContent, "7");
+  assert.deepEqual(fixture.hooks.warnings, [], "fluxo normal sem nenhuma falha visual (o refresh completo roda no mini-DOM)");
 });
 
 test("perda de foco (focusout) também grava", async () => {
@@ -125,6 +127,7 @@ test("falha na persistência: rollback restaura o valor persistido na ficha", as
   });
   assert.equal(actor.system.resources.pv.value, 10);
   assert.equal(current.textContent, "10", "interface volta ao valor persistido, sem ficar em 7");
+  assert.deepEqual(fixture.hooks.warnings, [], "o rollback em si não falha");
 });
 
 test("falha na atualização visual não bloqueia a gravação", async () => {
@@ -134,7 +137,7 @@ test("falha na atualização visual não bloqueia a gravação", async () => {
   await silenceErrors(async () => { await jquery.trigger(input, "change"); await flushTimers(); });
   assert.equal(actor.system.resources.pv.value, 7);
   assert.equal(updates.length, 1);
-  assert.equal(fixture.hooks.warnings.length > 0, true, "o usuário é avisado da falha visual");
+  assert.equal(fixture.hooks.warnings.length, 2, "avisos: prévia do change e atualização pós-gravação; nenhum bloqueia a gravação");
 });
 
 test("nova renderização: o namespace é limpo antes de registrar de novo e a gravação ocorre uma única vez", async () => {
@@ -172,4 +175,15 @@ test("slider do modo de jogo: input atualiza a prévia no card sem gravar", asyn
   await jquery.trigger(slider, "input");
   assert.equal(sliderCurrent.textContent, "14");
   assert.equal(updates.length, 0, "a gravação do slider só ocorre no evento change");
+});
+
+test("gravação concluída depois de a ficha perder o elemento (fechada) não lança nem tenta atualizar a tela", async () => {
+  const { sheet, actor, updates, input, current } = await setup();
+  await typeValue(input, 7);
+  sheet.element = null; // o ApplicationV2 descarta o elemento ao fechar
+  await silenceErrors(async () => { sheet._onClose({}); await flushTimers(); });
+  assert.equal(actor.system.resources.pv.value, 7, "a edição pendente ainda é gravada");
+  assert.equal(updates.length, 1);
+  assert.equal(current.textContent, "7", "o DOM antigo não é mexido após o fechamento");
+  assert.deepEqual(fixture.hooks.warnings, [], "sem aviso falso de falha visual");
 });

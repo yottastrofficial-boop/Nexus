@@ -109,7 +109,7 @@ const parseCompound = source => {
         if (name === "not") out.nots.push(parseSelectorList(inner));
         else if (name === "is" || name === "where") out.pseudos.push({ name: "is", list: parseSelectorList(inner) });
         else throw new Error(`Pseudo-classe não suportada: :${name}()`);
-      } else if (["first-child", "last-child", "disabled", "enabled", "checked", "empty", "scope"].includes(name)) out.pseudos.push({ name });
+      } else if (["first-child", "last-child", "first-of-type", "last-of-type", "disabled", "enabled", "checked", "empty", "scope"].includes(name)) out.pseudos.push({ name });
       else throw new Error(`Pseudo-classe não suportada: :${name}`);
     } else throw new Error(`Seletor não suportado: ${source}`);
   }
@@ -154,6 +154,8 @@ const matchCompound = (el, c) => {
     if (p.name === "is" && !p.list.some(complex => matchComplex(el, complex))) return false;
     if (p.name === "first-child" && el.parentNode?.children?.[0] !== el) return false;
     if (p.name === "last-child" && el.parentNode?.children?.at(-1) !== el) return false;
+    if (p.name === "first-of-type" && el.parentNode?.children?.find(child => child.localName === el.localName) !== el) return false;
+    if (p.name === "last-of-type" && el.parentNode?.children?.findLast(child => child.localName === el.localName) !== el) return false;
     if (p.name === "disabled" && !el.disabled) return false;
     if (p.name === "enabled" && el.disabled) return false;
     if (p.name === "checked" && !el.checked) return false;

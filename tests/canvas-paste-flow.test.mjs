@@ -1,11 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { mountCanvasPasteFixture } from "./helpers/canvas-paste-fixture.mjs";
+import { fire } from "./helpers/mini-dom.mjs";
 import { createGroupClipboardPayload } from "../scripts/core/group-clipboard.js";
 
 // Executa o código real de `activateCanvasInteractions` (atalho Ctrl+V, remapeamento de ids,
 // geometria e histórico) sobre um DOM simulado. A ficha é um registrador: o que NÃO é
 // exercitado aqui é a renderização no Foundry e a persistência real em `actor.update`.
+
 
 const makeLayout = () => ({
   width: 800, height: 800, gridSize: 20,
@@ -156,5 +158,58 @@ test("8. não cria histórico nem grava quando a colagem não pode alterar nada"
   await withFixture({ layout: makeLayout(), clipboard: mixedClipboard(makeLayout()), mode: "play" }, async fx => {
     await fx.pressPaste();
     assert.deepEqual([fx.history.length, fx.writes.length], [0, 0], "fora do modo de edição");
+  });
+});
+
+// ---- Lote 6B: cenários ainda não cobertos ----
+
+test("9. menu de contexto real: 'Colar' habilitado com clipboard, cola pelo mesmo fluxo e grava uma vez", async () => {
+  const layout = makeLayout();
+  await withFixture({ layout, clipboard: payloadOf(layout, { selectedComponentIds: ["cmp-c"] }) }, async fx => {
+    const { item } = fx.openContextMenu();
+    const paste = item("Colar");
+    assert.ok(paste, "o menu real foi aberto");
+    assert.equal(paste.disabled === true || paste.getAttribute("aria-disabled") === "true", false);
+    fire(paste, "click");
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(fx.events, ["history", "write"]);
+    assert.equal(fx.writes[0].components.length, 4);
+  });
+});
+
+test("9b. menu de contexto: 'Colar' fica desabilitado e não grava com clipboard vazio", async () => {
+  const layout = makeLayout();
+  await withFixture({ layout, clipboard: { components: [], groups: [] } }, async fx => {
+    const paste = fx.openContextMenu().item("Colar");
+    assert.ok(paste);
+    assert.equal(paste.disabled === true || paste.getAttribute("aria-disabled") === "true", true);
+    fire(paste, "click");
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual([fx.history.length, fx.writes.length], [0, 0]);
+  });
+});
+
+test("10. Ctrl+V dentro de um campo de texto não cola componentes no canvas", async () => {
+  const layout = makeLayout();
+  await withFixture({ layout, clipboard: payloadOf(layout, { selectedComponentIds: ["cmp-c"] }) }, async fx => {
+    const field = globalThis.document.createElement("input");
+    fx.canvas.appendChild(field);
+    const event = await fx.pressPaste({ target: field });
+    assert.deepEqual([fx.history.length, fx.writes.length], [0, 0]);
+    assert.equal(event.defaultPrevented, false, "o campo mantém o comportamento nativo de colar texto");
+  });
+});
+
+test("11. falha assíncrona ao gravar: não renderiza, não troca a seleção e não altera o clipboard", async () => {
+  const layout = makeLayout();
+  const clipboard = payloadOf(layout, { selectedComponentIds: ["cmp-c"] });
+  await withFixture({ layout, clipboard, writeFails: true }, async fx => {
+    const snapshot = structuredClone(clipboard);
+    let rendered = 0; fx.sheet.render = () => { rendered += 1; };
+    await assert.rejects(() => fx.pressPaste(), /falha ao gravar layouts/);
+    assert.equal(rendered, 0, "sem render após a falha");
+    assert.equal(fx.sheet._selectedIds.size, 0, "seleção anterior preservada");
+    assert.deepEqual(fx.sheet._clipboard, snapshot, "clipboard permanece utilizável");
+    assert.equal(fx.writes.length, 0, "nada foi gravado");
   });
 });
