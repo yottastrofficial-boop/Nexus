@@ -3297,9 +3297,21 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const layouts = pending?.layouts ?? (this.actor.getFlag("nexus", "layouts") ?? {});
     const active = pending?.active ?? this._activeLayoutId();
     this._undoStack ??= []; this._redoStack ??= [];
-    this._undoStack.push({layouts:clone(layouts),active});
+    const entry = {layouts:clone(layouts),active};
+    const redo = this._redoStack;
+    const dropped = this._undoStack.length >= 80 ? this._undoStack[0] : null;
+    this._undoStack.push(entry);
     if (this._undoStack.length > 80) this._undoStack.shift();
     this._redoStack = [];
+    return { entry, redo, dropped };
+  }
+  /** Desfaz uma captura de histórico cuja gravação falhou, restaurando as pilhas ao estado anterior. */
+  _discardHistory(token) {
+    if (!token || this._undoStack?.at(-1) !== token.entry) return false;
+    this._undoStack.pop();
+    if (token.dropped) this._undoStack.unshift(token.dropped);
+    this._redoStack = token.redo;
+    return true;
   }
   async _restoreHistory(stack, other) {
     const queueKey = this.actor.uuid ?? this.actor;

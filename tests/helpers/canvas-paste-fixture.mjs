@@ -33,6 +33,8 @@ export const mountCanvasPasteFixture = async ({ layout, clipboard, mode = "edit"
   define("removeEventListener", (type, fn) => { handlers.set(type, (handlers.get(type) ?? []).filter(item => item !== fn)); });
 
   define("$", node => [node]);
+  const notifications = [];
+  define("ui", { notifications: { error: message => notifications.push(message) } });
   const root = document.createElement("div"); root.className = "nexus-sheet";
   const canvas = document.createElement("div"); canvas.className = "nexus-canvas"; canvas.tabIndex = 0;
   Object.assign(canvas.dataset, { layoutWidth: "800", layoutHeight: "800", gridSize: "20" });
@@ -54,7 +56,8 @@ export const mountCanvasPasteFixture = async ({ layout, clipboard, mode = "edit"
     _activeLayoutId: () => "main",
     _readLayouts: async () => (layoutMissing ? {} : { main: layout }),
     _writeLayouts: async layouts => { events.push("write"); if (writeFails) throw new Error("falha ao gravar layouts"); writes.push(structuredClone(layouts.main)); },
-    _captureHistory: () => { events.push("history"); history.push(structuredClone({ components: layout.components, groups: layout.groups ?? [] })); },
+    _captureHistory: () => { events.push("history"); const entry = structuredClone({ components: layout.components, groups: layout.groups ?? [] }); history.push(entry); return { entry }; },
+    _discardHistory: token => { events.push("discard"); const index = history.indexOf(token?.entry); if (index >= 0) history.splice(index, 1); return index >= 0; },
     render: () => {},
     _setSelection: () => {},
     _deleteComponents: async () => {}
@@ -80,7 +83,7 @@ export const mountCanvasPasteFixture = async ({ layout, clipboard, mode = "edit"
   };
 
   return {
-    sheet, layout, canvas, openContextMenu, history, writes, events, pressPaste, handlers,
+    sheet, layout, canvas, openContextMenu, history, writes, events, notifications, pressPaste, handlers,
     restore() {
       sheet._nexusKeyCleanup?.();
       for (const [name, descriptor] of previous) {

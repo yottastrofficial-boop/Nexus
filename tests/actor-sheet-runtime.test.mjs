@@ -141,3 +141,46 @@ test("_onClose remove os hooks registrados e zera os ids", async () => {
   assert.equal(sheet._nexusActorUpdateHookId, null);
   assert.equal(fixture.hooks.callbacks.size, 0);
 });
+
+// ---- Histórico de desfazer (métodos reais _captureHistory/_discardHistory) ----
+const historySheet = () => {
+  const actor = { id: "h1", name: "H", flags: {}, getFlag: (scope, key) => (key === "layouts" ? { principal: { id: "principal", components: [] } } : "principal") };
+  const sheet = new fixture.NexusActorSheet({});
+  sheet.actor = actor;
+  return sheet;
+};
+
+test("histórico: _discardHistory desfaz a captura e restaura a pilha de refazer", () => {
+  const sheet = historySheet();
+  sheet._undoStack = [{ layouts: {}, active: "principal" }];
+  sheet._redoStack = [{ layouts: {}, active: "principal" }];
+  const redoBefore = sheet._redoStack;
+  const token = sheet._captureHistory();
+  assert.equal(sheet._undoStack.length, 2);
+  assert.equal(sheet._redoStack.length, 0, "capturar limpa o refazer");
+  assert.equal(sheet._discardHistory(token), true);
+  assert.equal(sheet._undoStack.length, 1);
+  assert.equal(sheet._redoStack, redoBefore, "refazer restaurado");
+});
+
+test("histórico: no limite de 80 o item descartado volta ao fundo da pilha", () => {
+  const sheet = historySheet();
+  sheet._undoStack = Array.from({ length: 80 }, (_, index) => ({ layouts: {}, active: `a${index}` }));
+  const first = sheet._undoStack[0];
+  const token = sheet._captureHistory();
+  assert.equal(sheet._undoStack.length, 80);
+  assert.notEqual(sheet._undoStack[0], first, "o mais antigo saiu ao capturar");
+  sheet._discardHistory(token);
+  assert.equal(sheet._undoStack.length, 80);
+  assert.equal(sheet._undoStack[0], first, "o mais antigo foi devolvido");
+});
+
+test("histórico: não descarta se outra captura aconteceu depois (evita remover o passo errado)", () => {
+  const sheet = historySheet();
+  const first = sheet._captureHistory();
+  const second = sheet._captureHistory();
+  assert.equal(sheet._discardHistory(first), false);
+  assert.equal(sheet._undoStack.length, 2);
+  assert.equal(sheet._discardHistory(second), true);
+  assert.equal(sheet._discardHistory(null), false);
+});

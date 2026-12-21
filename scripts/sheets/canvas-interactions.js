@@ -255,11 +255,12 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       sheet._clipboard = payload;
       return true;
     };
+    const clipboardHasContent = clipboard => Boolean(clipboard?.components?.length || clipboard?.groups?.length);
     const pasteClipboardComponents = async () => {
       const clipboard = Array.isArray(sheet._clipboard)
         ? { components: sheet._clipboard, groups: [] }
         : sheet._clipboard;
-      if (!clipboard || (!clipboard.components?.length && !clipboard.groups?.length)) return false;
+      if (!clipboardHasContent(clipboard)) return false;
       const layouts = await sheet._readLayouts();
       const active = sheet._activeLayoutId();
       const layout = layouts[active];
@@ -279,11 +280,19 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }));
       const groupCopies = remapped.groups.map(group => translateGroupFrame(group, dx, dy));
       if (!copies.length && !groupCopies.length) return false;
-      sheet._captureHistory();
+      const history = sheet._captureHistory();
       layout.components.push(...copies);
       layout.groups ??= [];
       layout.groups.push(...groupCopies);
-      await sheet._writeLayouts(layouts, active);
+      try {
+        await sheet._writeLayouts(layouts, active);
+      } catch (error) {
+        // A gravação falhou: não deixa passo de desfazer sem mudança real; clipboard e seleção ficam como estavam.
+        sheet._discardHistory?.(history);
+        console.error("NEXUS | Falha ao colar componentes", error);
+        globalThis.ui?.notifications?.error?.("Não foi possível colar: a gravação do layout falhou. Nada foi alterado.");
+        return false;
+      }
       sheet._selectedIds = new Set(copies.map(component => component.id));
       const rootGroupIds = groupCopies.filter(group => !group.parentGroupId).map(group => String(group.id));
       sheet._selectedGroupIds = new Set(rootGroupIds);
@@ -346,7 +355,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       sheet._closeContextMenu = showUniversalContextMenu(event, [
         { label: "Recortar", disabled: count === 0, action: cutSelectedComponents },
         { label: "Copiar", disabled: count === 0, action: copySelectedComponents },
-        { label: "Colar", disabled: !(sheet._clipboard?.components?.length || Array.isArray(sheet._clipboard)), action: pasteClipboardComponents },
+        { label: "Colar", disabled: !(Array.isArray(sheet._clipboard) ? sheet._clipboard.length : clipboardHasContent(sheet._clipboard)), action: pasteClipboardComponents },
         { separator: true },
         { label: "Novo", children: [
           { label: "Card", action: async () => sheet._addComponent("custom-card", { template: { customLabel: "Card", text: "" } }) }

@@ -200,16 +200,35 @@ test("10. Ctrl+V dentro de um campo de texto não cola componentes no canvas", a
   });
 });
 
-test("11. falha assíncrona ao gravar: não renderiza, não troca a seleção e não altera o clipboard", async () => {
+test("11. falha ao gravar: sem passo de desfazer falso, erro comunicado, clipboard e seleção intactos", async () => {
   const layout = makeLayout();
   const clipboard = payloadOf(layout, { selectedComponentIds: ["cmp-c"] });
   await withFixture({ layout, clipboard, writeFails: true }, async fx => {
     const snapshot = structuredClone(clipboard);
     let rendered = 0; fx.sheet.render = () => { rendered += 1; };
-    await assert.rejects(() => fx.pressPaste(), /falha ao gravar layouts/);
+    const selection = new Set(["cmp-a"]); fx.sheet._selectedIds = selection;
+    const event = await fx.pressPaste();
+    assert.equal(event.defaultPrevented, true);
+    assert.deepEqual(fx.events, ["history", "write", "discard"], "o histórico capturado é descartado quando a gravação falha");
+    assert.equal(fx.history.length, 0, "nenhuma entrada falsa em desfazer");
+    assert.equal(fx.notifications.length, 1, "o usuário é avisado");
+    assert.match(fx.notifications[0], /colar/i);
     assert.equal(rendered, 0, "sem render após a falha");
-    assert.equal(fx.sheet._selectedIds.size, 0, "seleção anterior preservada");
+    assert.equal(fx.sheet._selectedIds, selection, "seleção anterior preservada");
     assert.deepEqual(fx.sheet._clipboard, snapshot, "clipboard permanece utilizável");
-    assert.equal(fx.writes.length, 0, "nada foi gravado");
+  });
+});
+
+test("12. menu de contexto: 'Colar' habilitado quando o clipboard tem apenas grupos", async () => {
+  const layout = makeLayout();
+  const clipboard = { components: [], groups: [{ id: "grp-solo", parentGroupId: "", componentIds: [], geometryMode: "fixed", frame: { x: 40, y: 500, w: 200, h: 100 } }] };
+  await withFixture({ layout, clipboard }, async fx => {
+    const paste = fx.openContextMenu().item("Colar");
+    assert.ok(paste);
+    assert.equal(paste.disabled === true || paste.getAttribute("aria-disabled") === "true", false);
+    fire(paste, "click");
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(fx.writes.length, 1);
+    assert.equal(fx.writes[0].groups.length, 3);
   });
 });
