@@ -1,3 +1,7 @@
+## Build 1.0.0.262 — consolidação da ficha, Canvas, Biblioteca e histórico
+
+A build candidata 1.0.0.262 integra a consolidação visual e estrutural de menus e espaçamentos, correções do runtime da ficha e listeners, fortalecimento do histórico de gravação/desfazer/refazer, tratamento de falhas em gestos e operações de Canvas, correção de referências da Biblioteca no chat e extrações puras de geometria e ordenação. A suíte de testes da branch passou com 178/178 arquivos e a validação da integração na `main` foi aprovada. O manifesto estável permanece na 1.0.0.261 até o pacote da nova versão ser publicado e confirmado pelo workflow. A homologação manual no Foundry VTT 14.360 ainda está pendente; testes simulados não substituem essa etapa.
+
 ## Build 1.0.0.261 — consolidação da Biblioteca em preparação
 
 A build em preparação (`system.json` 1.0.0.261, não publicada) reúne a limpeza de CSS, a revisão funcional da Biblioteca com testes de comportamento e correções de integração (pastas, abas, backup, filtros). A 1.0.0.260 já está publicada; a homologação no Foundry VTT 14.360 continua pendente. Detalhes em `docs/NEXUS_LIBRARY_CONSOLIDATION_REPORT_2026-12-19.md`.

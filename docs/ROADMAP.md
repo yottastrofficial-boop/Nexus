@@ -1,3 +1,11 @@
+## Versão em publicação 1.0.0.262 — consolidação da ficha, Canvas, Biblioteca e histórico
+
+- Integra a consolidação de estilos, tokens de espaçamento e menus; correções do runtime da ficha, listeners e atualização de componentes; tratamento consistente de histórico e falhas no Canvas; correção da atualização de referências da Biblioteca no chat.
+- Inclui testes comportamentais para ficha, colagem, gestos, teclado, drop, histórico e ordenação do catálogo, além de um fluxo integrado em Node que percorre interação, `_saveCanvas` e `_writeLayouts` reais com dependências do Foundry simuladas.
+- A branch foi entregue com 178/178 arquivos de teste aprovados; a validação da PR e a validação pós-merge da integração passaram. A primeira execução de validação da nova numeração apontou apenas inconsistências entre os metadados e a versão, corrigidas nesta atualização.
+- **Estado:** pacote candidato 1.0.0.262 em validação/publicação pelo workflow oficial. O manifesto estável permanece em 1.0.0.261 até o workflow confirmar o asset `nexus.zip`.
+- **Pendente:** homologação visual e funcional real no Foundry VTT 14.360. Os testes automatizados usam mini-DOM e simulações de partes do Foundry; não confirmam a integração real com ApplicationV2, jQuery, temas ou persistência no ambiente de jogo.
+
 ## Auditoria de integração — 17/12/2026
 
 A matriz de PRs, decisões de integração e gates está em [Auditoria de integração e plano de atualização](./INTEGRATION_AUDIT_2026-12-17.md). As PRs #312, #311 e #313 foram integradas por squash na main; as PRs históricas restantes não devem ser integradas em bloco. O manifesto público permanece na última release estável publicada (1.0.0.258), enquanto `system.json` prepara a build 1.0.0.260 para homologação no Foundry VTT 14.360.
