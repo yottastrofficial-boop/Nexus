@@ -1,0 +1,98 @@
+# NEXUS — Histórico de gravação, código morto e diagnóstico dos monólitos (2026-12-21)
+
+**Branch:** `ui/slop-cleanup-1.0.0.260` · parte de `be9d94e` · sem alteração de `main`, versão, manifest, `system.json` ou CHANGELOG.
+**Estado de validação:** implementado e coberto por testes automatizados em Node (ficha real + ator em memória, mini-DOM, jQuery simulado, `_replace` e `CSS` stubados). **Não** validado no Foundry 14.360. Nada aqui é homologação.
+
+## 1. Inventário dos 46 pontos de `_captureHistory()` e classificação
+
+Modelo do histórico: `_captureHistory()` empilha o estado **persistido** (ou o snapshot pendente da fila) e zera o refazer. Logo, o momento da captura não altera o conteúdo capturado; só decide se sobra um passo quando a gravação não acontece ou falha.
+
+| Classe | Descrição | Risco | Pontos |
+|---|---|---|---|
+| A | capturar → mutar → **uma** gravação, sem retorno no meio | Baixo: só falha de `actor.update` deixava passo falso | 31 na ficha (`actor-sheet-v1.0.0.js`), 8 em `actor-sheet-listeners.js` (441, 452, 460, 520, 1296, 1306, 1324, 1331, 1353), 2 em `actor-sheet-library-context.js`, `drop` do canvas |
+| B | captura **antes** de guarda/retorno antecipado/lote sem sucesso (passo falso **sem** falha de gravação) | **Real** | `_addComponentsBatch`, `_updateLayoutSetting` (width/height), `_updateComponentSetting` (3 retornos), `_addSavedGroupToCanvas`, `persistInteractionEditor` (save-flow, fluxo/template ausente, comando recusado), handler de `component-setting` (5 retornos, ex. `customBinding` inválido), editor de apresentação (captura no `input`, gravação só no `change`) |
+| C | gravação feita por helper/outro evento | Médio | gesto por ponteiro (`finish` → `_saveCanvas`), movimento por teclado (captura na 1ª seta, grava no flush; sem movimento deixava passo), `_saveCanvas` (retorno sem layout) |
+| D | multi-gravação / pós-gravação que pode lançar | Baixo | `_removeLayout` (verificações depois da gravação), `_newLayout`/`_addSavedLayoutToActor` |
+| E | colar | Corrigido no checkpoint `cff7a91` | `pasteClipboardComponents` |
+
+Não alterado de propósito: gravações sem captura de histórico (ex. `updateSource` do handler de componente) — não é ponto de captura; fora do escopo.
+
+## 2. Correções feitas (commits)
+
+- `cf400a1` — **mecanismo**: `_writeLayouts(layouts, active, { render, history })`. Se a gravação rejeitar, o token é descartado (só se ainda for o topo da pilha; restaura refazer e a entrada que o limite de 80 havia expulsado) e o erro é propagado. Sem token, comportamento idêntico ao anterior. Opção aditiva: contratos de assinatura em `validate-package` reapontados (a opção `render` continua opcional).
+- `aa8989b` — classe B da ficha: captura movida para imediatamente antes da gravação (4 operações).
+- `bed9d90` + `fe04207` — classe A da ficha: 23 sites passam o token (inclui `_addComponent` avulso, `_addSavedLayoutToActor`).
+- `68fc510` — listeners (classes A/B/C), `_saveCanvas` com token (ponteiro e teclado; teclado sem movimento descarta), `drop`, `library-context` (a falha já era tratada com aviso, deixando passo falso). Editor de apresentação passou a capturar no `change`, junto da gravação (o `input` só alterava memória; o estado anterior capturado é o mesmo).
+- Contratos de texto reapontados ao comportamento (sem enfraquecer): `validate-package` (3 regex aceitam o `history` aditivo) e `actor-write-coordination` (regex idem). Nenhum teste removido.
+
+Não mudei operações corretas só para uniformizar: `pasteClipboardComponents` mantém o próprio `try/catch` (precisa da notificação ao usuário); o descarte duplo é inofensivo (`_discardHistory` só age no topo).
+
+## 3. Código morto — verificado, **nada removido**
+
+| Item | Evidência | Conclusão |
+|---|---|---|
+| `scripts/core/actor-property-resolver.js` | Sem import em `scripts/`; só `tests/actor-property-resolver.test.mjs`. A auditoria `PROPERTY_RUNTIME_INTEGRATION_AUDIT_2026-12-15.md` o registra como contrato genérico "implementado e testado", com integração aos consumidores "ainda não iniciada" e proíbe trocar `resolveNexusBinding()` mecanicamente. | Base planejada, ainda não conectada. **Não é resíduo.** Teste é comportamental (leitura de caminho próprio, segurança de segmentos). |
+| `scripts/sheets/canvas-group-container-prototype.js` + `styles/nexus-canvas-group-dom-prototype.css` | CSS fora de `system.json`/`manifest.json`/`@import` (o cabeçalho diz "experimental, excluído"); JS só em `tests/group-container-prototype.test.mjs` e `validate-package`. ROADMAP 1.0.0.233: protótipo isolado "para homologação"; "a integração definitiva depende desse teste". `RELEASE_STABILITY_POLICY` §6: remover protótipo só após identificar consumidores e registrar em `docs/archive/`. | Experimento deliberado aguardando decisão do dono sobre nova tentativa de containers DOM. **Não removi.** O bloco em `validate-package` que proíbe ligar o renderer experimental à ficha é um guarda válido. |
+
+Decisão pendente (sua): arquivar o protótipo DOM (registrar em `docs/archive/` e remover JS, CSS e 2 testes; o Git preserva) ou mantê-lo até a homologação. Recomendo manter até você decidir sobre containers DOM, pois a remoção é barata de fazer depois e cara de desfazer em contexto.
+Também sem uso: 18 exports (maioria constantes), deixados.
+
+## 4. Testes adicionados e o que realmente executam
+
+Fixture `tests/helpers/sheet-history-fixture.mjs`: `NexusActorSheet` **real** + ator em memória (`getFlag`/`update` com falha injetável). Executam código de produção: `_readLayouts`, `_normalizeLayout`, `_writeLayouts` (fila, merge, normalização), `_captureHistory`, `_discardHistory`, `_restoreHistory` e as operações. Simulados: ApplicationV2, `render`, `_replace` (identidade), `CSS.escape`.
+
+- `sheet-history-write.test.mjs` (7): sucesso (passo = estado anterior, refazer limpo); falha na gravação (sem passo, mesma pilha de refazer, dado intacto, erro propagado); fila funcional após falha; sem token nada muda; token antigo não descarta passo mais novo; desfazer/refazer coerentes; guarda estrutural de texto (nenhuma captura sem token — é texto, não comportamento).
+- `sheet-history-operations.test.mjs` (9): `_updateLayoutSetting`, `_updateComponentSetting`, `_addComponentsBatch`, `_addComponent`, `_deleteComponents`, `_resetGlobalAppearance` — sucesso, retorno antecipado/no-op sem passo, falha na gravação, estado anterior exato no passo.
+- `sheet-history-listeners.test.mjs` (5): handlers reais `config-component-text` e `group-setting` (via jQuery simulado) e `_saveCanvas` com token (falha, sucesso, sem layout).
+- Mutação verificada: remover o `catch`/descarte, remover o token dos listeners e reverter a posição da captura fazem testes falharem.
+
+Lacunas de teste: gestos reais de ponteiro/teclado em `canvas-interactions.js` (`finish`, `flushKeyboardMove`, `drop`) e `persistInteractionEditor`/`component-setting` com retornos antecipados foram alterados e passam na suíte existente, mas **não têm teste comportamental novo** (dependem de DOM/gesto mais pesado). Só `_saveCanvas` (o elo de gravação) está coberto.
+
+## 5. Resultados
+
+Suíte (`node tests/run-all.mjs`): 174/174 arquivos; `node tests/validate-package.mjs`: exit 0 (execução em Node 22 local, sem Foundry).
+
+## 6. Pendências e riscos
+
+- Foundry 14.360: nada disto foi validado lá (desfazer após falha real de `actor.update`, gestos reais).
+- Não revisei `_restoreHistory` quanto a falhas de gravação durante desfazer/refazer.
+- Sites sem teste novo listados em §4.
+- `_replace`/`_del` e presença de jQuery no V14 seguem sem confirmação oficial (conferir no console do Foundry: `typeof _replace`, `typeof _del`, `_replace({}) instanceof foundry.data.operators.ForcedReplacement`).
+- Editor de apresentação continua alterando `_currentLayout` em memória a cada tecla; se a gravação do `change` falhar, a tela diverge do dado até o próximo render (anterior a este trabalho, não é histórico).
+- Decisão do dono sobre o protótipo DOM (§3).
+
+## 7. Plano arquitetural dos monólitos (somente diagnóstico; nada refatorado)
+
+Medidas (linhas / listeners / closures de 1º nível): `activateActorSheetListeners` 1330 / 44 `.on` + 15 `addEventListener` / 19; `activateCanvasInteractions` 919 / 72 closures, 1 `AbortController`; `createLibraryApplicationClass` 2675 / 76 `addEventListener`; `_mountExplorer` 2312 / 73; `createLibraryCatalogExplorer` 1224 / 112 closures de 1º nível, 11 listeners. Regra geral: **não dividir só para encolher**; cortar apenas onde há fronteira de estado/ciclo de vida.
+
+### `activateActorSheetListeners` (`actor-sheet-listeners.js:24`)
+- Responsabilidades misturadas: ciclo de vida/namespace (limpeza do render anterior), criação de grupos, edição de recursos/valores (já extraída em parte: `activateActorSheetSkillListeners/ResourceListeners/PropertyValueListeners/AliasListeners/PropertyPickerListeners`), inspetor de componente/grupo (`data-component-setting`, `data-group-setting`), editor de interações (`persistInteractionEditor`), camadas/arrastar, tema/tipografia.
+- Estado compartilhado: `sheet` (estado de interação, seleção, `_currentLayout`), `inspectorNamespace`, `isSheetOwnedControl`, `getInspectorComponent*`, `persistInteractionEditor`, `renderSheetIfOpen`. Acoplamento forte via closures.
+- Fronteiras naturais: (1) inspetor de componente (1033–1290), (2) inspetor de grupo (1290–1360), (3) editor de interações (`persistInteractionEditor` + handlers), (4) camadas/painel (800–990). O padrão `activateActor*Listeners(sheet, ns, isOwned, deps)` já existente é o molde.
+- Ciclo de vida: cada módulo extraído deve registrar só no `inspectorNamespace` e entrar na mesma limpeza (`$(document).off(namespace)`); nunca criar segundo namespace.
+- Riscos: perder ordem de registro (delegados no `document` vs diretos), handlers duplicados após re-render, `_componentEditorTargetId` e foco/scroll restaurados (`restoreEditorViewport`).
+- Ordem e testes por passo: 1º extrair o helper `persistInteractionEditor` (testar com o harness de integração: salvar fluxo, comando recusado, histórico); 2º inspetor de grupo (já coberto parcialmente por `sheet-history-listeners`); 3º inspetor de componente (maior; exige teste de `component-setting` com retornos antecipados e restauração de viewport); 4º camadas. Após cada passo: `actor-sheet-listeners-integration` (contagem de vínculos por namespace, limpeza ao fechar) e o analisador de identificadores.
+
+### `activateCanvasInteractions` (`canvas-interactions.js:96`)
+- Mistura: geometria/guias/snap, renderização de grupos e cantos conectados, clipboard (copiar/colar/recortar), seleção/inspetor, gesto por ponteiro (`beginGroupMove`, `processPointerMove`, `finish`, `cancel`), teclado (`beginKeyboardMove`…`flush`), menu de contexto, drag preview/drop da biblioteca.
+- Estado compartilhado denso: `gesture`, `keyboardMove*`, `componentElements`, `guides`, `selectionBox`, `canvas`, e `sheet._nexusInteractionActive`. Um único `AbortController` (`listenerScope`) cobre ciclo de vida; `sheet._nexusKeyCleanup` faz flush.
+- Fronteiras naturais: **clipboard** (já testável: fixture de colagem), **geometria pura** (`anchors/alignMove/alignResize/otherRects`: funções sem DOM, candidatas a módulo puro com testes numéricos), **drag preview/drop** (autônomo). Ponteiro e teclado compartilham `gesture`/`restoreCanvasKeyboardFocus`/`saveAfterGesture` e **não** devem ser separados sem um objeto de estado explícito.
+- Riscos: perda do cleanup único, corrida entre flush do teclado e novo render, histórico/gravação (token passado a `_saveCanvas`).
+- Passos/testes: 1º geometria pura (testes de unidade de alinhamento/snap com tabelas); 2º clipboard (testes existentes de paste); 3º drag preview/drop; deixar ponteiro+teclado por último, só com testes de gesto simulados (a escrever antes).
+
+### `createLibraryApplicationClass` (`library-application.js:126`) e `_mountExplorer` (449–2760, 2312 linhas dentro da classe)
+- A "função" é uma fábrica de classe ApplicationV2 com `_mountExplorer` ocupando ~86% dela: monta toda a UI imperativamente (barra de comandos, pastas, preferências, backup, menu de contexto, teclado, arrastar/soltar, tear-off) com 73 `addEventListener` e 136 `await`.
+- Estado: `savePreferences`, `refreshFolders`, `renderSafely`, `backupService`, seleção, `render()` local; só um `AbortController`/limpeza parcial (4 menções de cleanup) → risco de listeners acumulados.
+- Fronteiras naturais: commandbar, árvore de pastas, backup/importação, menu de contexto, drag/drop e tear-off. Cada uma consome o mesmo `render`/estado da biblioteca.
+- Riscos: ordem de montagem, closures capturando `render`, vazamento de listeners no re-render, regressões visuais (não testáveis sem Foundry).
+- Pré-requisito antes de qualquer corte: levantar o contrato de estado compartilhado (um objeto `explorerContext` explícito) e testes de montagem/limpeza em mini-DOM; só então extrair uma seção por vez (começando por backup/importação, de menor acoplamento visual).
+
+### `createLibraryCatalogExplorer` (`catalog-explorer.js:1197`)
+- Fábrica de componente com 112 closures de 1º nível (estado + helpers + render de detalhes). Maior coesão que os demais: é um módulo pequeno sob forma de função longa.
+- Fronteiras: normalização/filtragem do catálogo (pura), renderização de lista, `renderDetails`, seleção (`notifySelectionChanged`).
+- Risco menor; candidato a primeiro corte dentro da biblioteca: extrair funções puras (filtro/ordenação) com testes numéricos, mantendo a fábrica como orquestradora.
+
+### Ordem global sugerida (quando autorizado)
+1. Funções puras com testes (geometria do canvas, filtros do catálogo). 2. `persistInteractionEditor` + inspetor de grupo. 3. Clipboard/drag do canvas. 4. Inspetor de componente. 5. Seções do `_mountExplorer` após contrato de estado. Cada passo: commit próprio, suíte completa, `validate-package`, e homologação no Foundry antes de passar ao seguinte nos itens visuais.
+
+*Este documento não declara o projeto concluído nem pronto para homologação final.*
