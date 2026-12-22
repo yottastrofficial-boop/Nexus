@@ -1,3 +1,14 @@
+## 1.0.0.262 — consolidação da ficha, Canvas, Biblioteca e histórico
+
+- **Ficha e runtime:** corrige a atualização de componentes vinculados, a passagem de valores de prévia, a importação da geometria de grupos e problemas identificados na integração dos listeners.
+- **Canvas e histórico:** fortalece a consistência de desfazer/refazer em gravações, retornos antecipados e falhas; corrige o tratamento de falhas em gestos, teclado e operações de soltar, com restauração visual e aviso ao usuário.
+- **Colagem e Biblioteca:** alinha a disponibilidade da ação Colar com o conteúdo da área de transferência, inclusive grupos; trata falhas sem deixar entradas falsas no histórico e melhora a ordenação e a geometria dos painéis.
+- **Chat:** corrige a atualização de referências da Biblioteca usando o documento proprietário do elemento.
+- **Organização visual:** consolida tokens de espaçamento e menus suspensos, reduz regras CSS concorrentes e centraliza os estilos de popups sem remover a identidade dos temas.
+- **Extrações e testes:** separa funções puras de geometria do Canvas e ordenação do catálogo, comparando o comportamento com as implementações anteriores. A branch foi entregue com 178/178 arquivos de teste aprovados e `validate-package` concluído; a validação da integração na `main` também passou.
+- **Compatibilidade:** mantém o alvo Foundry VTT 14.360. Não foram intencionalmente alteradas regras mecânicas do NEXUS nem formatos de dados persistidos.
+- **Homologação pendente:** testes automatizados usam mini-DOM e simulações de partes do Foundry. A validação visual e funcional em uma instalação real do Foundry VTT 14.360 continua necessária; esta publicação disponibiliza a consolidação para teste e não declara a homologação concluída.
+
 ## 1.0.0.261 — limpeza de CSS, revisão funcional da Biblioteca e correções de integração
 
 - **Biblioteca (correções):** copiar uma pasta para dentro da própria hierarquia agora é recusado com mensagem clara; colar com a pasta de origem já excluída limpa a área de transferência em vez de travar o Colar; copiar um lote de recursos valida todos os itens antes de duplicar qualquer um; excluir uma pasta padrão preserva as subpastas do usuário e as abas que as mantêm abertas; a barra de abas movida para o cabeçalho nativo não é mais duplicada em novas renderizações; falhas ao atualizar após filtro/busca são avisadas ao usuário; favoritos e recentes têm uma única regra; listeners de arrasto/redimensionamento passam a ser descartados ao fechar a janela; importar código de backup sem o diálogo do Foundry avisa o erro.
