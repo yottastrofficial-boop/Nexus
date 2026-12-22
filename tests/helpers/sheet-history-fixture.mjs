@@ -24,6 +24,9 @@ export const mountSheetHistoryFixture = async ({ layouts, active = "principal" }
   const renders = [];
   Object.assign(sheet, { actor, render: async options => { renders.push(options); }, _captureLibraryViewport: () => null });
   sheet._undoStack = []; sheet._redoStack = [];
+  sheet._interactionState = { selectedIds: new Set(), selectedGroupId: null, selectedGroupIds: new Set() };
+  const previousCss = Object.getOwnPropertyDescriptor(globalThis, "CSS");
+  Object.defineProperty(globalThis, "CSS", { value: { escape: value => String(value) }, configurable: true, writable: true });
 
   const stacks = () => ({ undo: sheet._undoStack.length, redo: sheet._redoStack.length });
   return {
@@ -31,6 +34,7 @@ export const mountSheetHistoryFixture = async ({ layouts, active = "principal" }
     layout: (id = flags.activeLayout) => flags.layouts[id],
     restore() {
       if (previousReplace) Object.defineProperty(globalThis, "_replace", previousReplace); else delete globalThis._replace;
+      if (previousCss) Object.defineProperty(globalThis, "CSS", previousCss); else delete globalThis.CSS;
       base.restore();
     }
   };

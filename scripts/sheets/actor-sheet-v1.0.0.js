@@ -2038,7 +2038,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const active = layouts[requestedActive] ? requestedActive : "principal";
     const layout = this._normalizeLayout(clone(layouts[active] ?? DEFAULT_LAYOUT));
     layout.components = Array.isArray(layout.components) ? layout.components : [];
-    this._captureHistory();
     const batchContext = { layouts, active, layout, ids: [] };
     const failures = [];
     for (const entry of entries) {
@@ -2052,7 +2051,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
     layouts[active] = layout;
     this._selectedIds = new Set(batchContext.ids);
     this._selectedGroupId = null;
-    await this._writeLayouts(layouts, active);
+    const history = this._captureHistory();
+    await this._writeLayouts(layouts, active, { history });
     this._currentLayout = layout;
     await this.render({ force: true });
     return { ids: batchContext.ids, failures };
@@ -2437,12 +2437,13 @@ export class NexusActorSheet extends NexusActorSheetBase {
       }
     }
     const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active]; if (!layout) return;
-    this._captureHistory();
     if (key === "width" || key === "height") {
       layout.width = 800;
       layout.height = 800;
       return;
-    } else if (key === "gridSize") layout.gridSize = clamp(Number(input.value) || 20, 5, 100);
+    }
+    const history = this._captureHistory();
+    if (key === "gridSize") layout.gridSize = clamp(Number(input.value) || 20, 5, 100);
     else if (["canvasColor", "cardColor", "accentColor", "highlightColor", "buttonColor", "scrollColor", "windowHeaderColor", "windowContentColor", "menuColor", "placeholderColor", "fontFamily"].includes(key)) layout[key] = input.value;
     else if (key === "theme") {
       delete layout.customThemeId;
@@ -2450,7 +2451,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       Object.assign(layout, clone(THEME_PALETTES[layout.theme] ?? THEME_PALETTES["nexus-dark"]));
       layout.fontFamily = THEME_TOKENS[layout.theme]?.fontFamily ?? "Inter";
     } else layout[key] = input.checked;
-    await this._writeLayouts(layouts, active);
+    await this._writeLayouts(layouts, active, { history });
     this._currentLayout = layout;
     const panelRoots = [...(this._nexusPanelWindows?.values?.() ?? [])].map(instance => instance?.element).filter(Boolean);
     const themeRoots = [this.element, ...panelRoots].filter(Boolean);
@@ -3170,7 +3171,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
           y: clamp(Number(position.y), 0, Math.max(0, layout.height - safeHeight))
         }
       : this._findFreePosition(layout, safeWidth, safeHeight);
-    this._captureHistory();
 
     let stackOrder = Math.max(-1, ...(layout.components ?? []).map(existing => Number(existing.stackOrder) || 0));
     for (const item of sourceComponents) {
@@ -3218,7 +3218,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
       layout.groups = layout.groups.filter(group => !groupIds.has(String(group.id)));
       return false;
     }
-    await this._writeLayouts(layouts, active);
+    const history = this._captureHistory();
+    await this._writeLayouts(layouts, active, { history });
     this._selectedIds = new Set(selectedComponentIds);
     this._selectedGroupId = rootGroupId;
     this.render({ force: true });
@@ -3284,15 +3285,15 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
   async _updateComponentSetting(input) {
     const ids = [...(this._selectedIds ?? [])]; if (ids.length !== 1) return;
-    this._captureHistory();
     const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active]; if (!layout) return;
     const component = layout.components.find(c => c.id === ids[0]); if (!component) return;
+    const history = this._captureHistory();
     const key = input.dataset.componentSetting;
     if (key === "format") { const family=component.type.startsWith("pv")?"pv":component.type.startsWith("pm")?"pm":component.type.startsWith("pe")?"pe":null; if(family){const format=input.value;component.type=format==="bar"?`${family}-bar`:format==="ring"&&family==="pv"?"pv-ring":family;} }
     else if (["width","height"].includes(key)) {
       component[key === "width" ? "w" : "h"] = clamp(Number(input.value) || 20, 20, key === "width" ? layout.width : layout.height);
     }
-    await this._writeLayouts(layouts,active); this._currentLayout = layout;
+    await this._writeLayouts(layouts,active,{ history }); this._currentLayout = layout;
     if (key === "format" || key === "width" || key === "height") {
       this.render({ force:true });
       return;
