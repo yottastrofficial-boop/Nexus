@@ -115,3 +115,18 @@ for (const [name, call, check] of simpleOps.filter(op => op[2])) {
     });
   });
 }
+
+test("_addComponent (avulso): sucesso = 1 passo; tipo inválido lança sem passo; falha na gravação = 0 passo", async () => {
+  await run(async fx => {
+    await assert.rejects(() => fx.sheet._addComponent("tipo-que-nao-existe"));
+    assert.deepEqual(fx.stacks(), { undo: 0, redo: 0 });
+    const before = snapshotData(fx);
+    fx.control.failNext = 1;
+    await assert.rejects(() => fx.sheet._addComponent("custom-card"));
+    assert.deepEqual(fx.stacks(), { undo: 0, redo: 0 });
+    assert.equal(snapshotData(fx), before);
+    const id = await fx.sheet._addComponent("custom-card");
+    assert.deepEqual(fx.stacks(), { undo: 1, redo: 0 });
+    assert.ok(fx.layout().components.some(c => c.id === id));
+  });
+});

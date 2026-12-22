@@ -89,3 +89,19 @@ test("desfazer e refazer continuam coerentes após operação com histórico", a
     assert.equal(fx.layout().components.length, 3, "refazer reaplica");
   });
 });
+
+// Guarda estrutural (texto, não comportamento): toda captura precisa guardar o token para poder ser descartada.
+// Complementa os testes comportamentais acima; não os substitui.
+test("nenhuma chamada a _captureHistory() descarta o token retornado", async () => {
+  const { readFile, readdir } = await import("node:fs/promises");
+  const dir = new URL("../scripts/sheets/", import.meta.url);
+  const offenders = [];
+  for (const name of await readdir(dir)) {
+    if (!name.endsWith(".js")) continue;
+    const lines = (await readFile(new URL(name, dir), "utf8")).split("\n");
+    lines.forEach((line, index) => {
+      if (/_captureHistory\??\.?\(\)/.test(line) && !/(const|let)\s+\w+\s*=|\w+\s*=\s*sheet\._captureHistory|_captureHistory\(\)\s*\{|^\s*(\/\/|\*|\/\*\*)/.test(line)) offenders.push(`${name}:${index + 1}`);
+    });
+  }
+  assert.deepEqual(offenders, [], "capturas sem token: " + offenders.join(", "));
+});

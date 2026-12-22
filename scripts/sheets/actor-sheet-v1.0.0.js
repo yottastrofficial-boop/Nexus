@@ -1961,7 +1961,6 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const layout = batchContext?.layout ?? this._normalizeLayout(clone(layouts[active] ?? DEFAULT_LAYOUT));
     const d = COMPONENTS[type];
     layout.components = Array.isArray(layout.components) ? layout.components : [];
-    if (!batchContext) this._captureHistory();
     const verticalResource = type === "sheet-resource" && options.template?.sheetOrientation === "vertical";
     const baseW = clamp(Number(options.template?.w) || (verticalResource ? 100 : Number(d.w)) || 160, 80, Math.min(600, layout.width));
     const baseH = clamp(Number(options.template?.h) || (verticalResource ? 190 : Number(d.h)) || 90, 48, Math.min(500, layout.height));
@@ -2023,7 +2022,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
       return id;
     }
     this._selectedIds = new Set([id]); this._selectedGroupId = null;
-    await this._writeLayouts(layouts, active);
+    const history = this._captureHistory();
+    await this._writeLayouts(layouts, active, { history });
     this._currentLayout = layout;
     await this.render({ force: true });
     return id;
