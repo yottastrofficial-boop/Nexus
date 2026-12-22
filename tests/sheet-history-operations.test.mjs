@@ -92,3 +92,26 @@ test("_addComponentsBatch: tipo inválido em todos = sem gravação e sem passo;
     assert.equal(fx.sheet._undoStack[0].layouts.principal.components.length, 2);
   });
 });
+
+// Lote 3: operações simples (capturar → mutar → gravar uma vez) que adotaram o token de histórico.
+const simpleOps = [
+  ["_deleteComponents", fx => fx.sheet._deleteComponents(["a"]), fx => fx.layout().components.length === 1],
+  ["_resetGlobalAppearance", fx => fx.sheet._resetGlobalAppearance("colors"), fx => fx.layout().accentColor === "#52647b"],
+  ["_setProficiencyLevel", fx => { fx.layout().components[0].proficiencyLevel = 0; return fx.sheet._setProficiencyLevel("a", 2); }, null]
+];
+for (const [name, call, check] of simpleOps.filter(op => op[2])) {
+  test(`${name}: sucesso = 1 passo; falha na gravação = 0 passo, dado e refazer intactos`, async () => {
+    await run(async fx => {
+      const before = snapshotData(fx);
+      fx.sheet._redoStack = [{ layouts: {}, active: "principal" }];
+      fx.control.failNext = 1;
+      await assert.rejects(() => call(fx));
+      assert.deepEqual(fx.stacks(), { undo: 0, redo: 1 }, "sem entrada falsa; refazer preservado");
+      assert.equal(snapshotData(fx), before, "dado persistido intacto");
+      await call(fx);
+      assert.deepEqual(fx.stacks(), { undo: 1, redo: 0 });
+      assert.ok(check(fx), "dado gravado");
+      assert.equal(JSON.stringify(fx.sheet._undoStack[0].layouts), before, "o passo guarda o estado anterior exato");
+    });
+  });
+}

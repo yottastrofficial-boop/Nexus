@@ -1503,11 +1503,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (key === "textTransform" && !["none","uppercase","lowercase","capitalize"].includes(value)) return;
     if (key === "letterSpacing") normalized = clamp(Number(value) || 0, -2, 12);
     if (key === "lineHeight") normalized = clamp(Number(value) || 1.35, 0.8, 2.4);
-    this._captureHistory();
+    const history = this._captureHistory();
     component[target + "Style"] ??= {};
     component[target + "Style"][key] = normalized;
     this._currentLayout = layout;
-    await this._writeLayouts(layouts, active);
+    await this._writeLayouts(layouts, active, { history });
     const node = this.element?.querySelector?.(".nexus-component[data-id=\"" + CSS.escape(componentId) + "\"]");
     this._applyComponentTextStyles(node, component);
     const inspector = this._nexusPanelWindows?.get("component")?.panel?.querySelector?.(".nexus-component-inspector") ?? this.element?.querySelector?.(".nexus-component-inspector");
@@ -1535,9 +1535,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
       return;
     }
 
-    this._captureHistory();
+    const history = this._captureHistory();
     component.proficiencyLevel = nextLevel;
-    await this._writeLayouts(layouts, active);
+    await this._writeLayouts(layouts, active, { history });
     const card = this.element?.querySelector?.(".nexus-component[data-id=\"" + CSS.escape(componentId) + "\"]");
     card?.querySelectorAll("[data-proficiency-level]").forEach(button => {
       const active = Number(button.dataset.proficiencyLevel) === nextLevel;
@@ -1591,9 +1591,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
       globalThis.ui?.notifications?.warn?.("Configure um card de destino válido nas propriedades de interação.");
       return;
     }
-    this._captureHistory();
+    const history = this._captureHistory();
     target.hidden = !target.hidden;
-    await this._writeLayouts(layouts, active);
+    await this._writeLayouts(layouts, active, { history });
     await this.render({ force: true });
   }
 
@@ -2152,7 +2152,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active] ?? clone(DEFAULT_LAYOUT);
     const items = composition.components.map(item => ({ ...item, definition: COMPONENTS[item.type] })).filter(item => item.definition);
     if (!items.length) return;
-    this._captureHistory();
+    const history = this._captureHistory();
     const totalWidth = Math.max(...items.map(item => (item.x ?? 0) + (item.w ?? item.definition.w)));
     const totalHeight = Math.max(...items.map(item => (item.y ?? 0) + (item.h ?? item.definition.h)));
     const origin = this._findFreePosition(layout, Math.min(totalWidth, layout.width), Math.min(totalHeight, layout.height));
@@ -2184,7 +2184,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     layouts[active] = layout;
     this._selectedIds = new Set(ids); this._selectedGroupId = null;
-    await this._writeLayouts(layouts, active); this.render({ force: true });
+    await this._writeLayouts(layouts, active, { history }); this.render({ force: true });
   }
 
 
@@ -2201,10 +2201,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
       });
       if (!confirmed) return;
     }
-    this._captureHistory();
+    const history = this._captureHistory();
     layouts[active] = removeCanvasComponentsFromLayout(layout, valid);
     this._currentLayout = layouts[active];
-    await this._writeLayouts(layouts, active);
+    await this._writeLayouts(layouts, active, { history });
     this._selectedIds = new Set(); this._selectedGroupId = null; this._componentEditorTargetId = null;
     this.render({ force: true });
   }
@@ -2224,7 +2224,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       ].filter(Boolean)
     });
     if (!payload.components.length && !payload.groups.length) return;
-    this._captureHistory();
+    const history = this._captureHistory();
     const offset = Number(layout.gridSize) || 20;
     const remapped = remapGroupClipboardPayload(payload, type =>
       `${type === "group" ? "grp" : "cmp"}-${foundry.utils.randomID(8)}`
@@ -2241,7 +2241,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     layout.components.push(...copies);
     layout.groups ??= [];
     layout.groups.push(...duplicatedGroups);
-    await this._writeLayouts(layouts, active);
+    await this._writeLayouts(layouts, active, { history });
     this._selectedIds = new Set(copies.map(component => component.id));
     const rootGroupIds = duplicatedGroups.filter(group => !group.parentGroupId).map(group => String(group.id));
     this._selectedGroupIds = new Set(rootGroupIds);
@@ -2250,10 +2250,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
   async _newLayout() {
     const layouts = await this._readLayouts();
-    this._captureHistory();
+    const history = this._captureHistory();
     const id = `layout-${foundry.utils.randomID(5)}`;
     layouts[id] = { ...clone(DEFAULT_LAYOUT), id, name: `Layout ${Object.keys(layouts).length + 1}`, tabMode: "icon", tabValue: "fa-solid fa-star", tabIcon: "fa-solid fa-star", components: [] };
-    await this._writeLayouts(layouts, id);
+    await this._writeLayouts(layouts, id, { history });
     this._selectedIds = new Set();
     this._selectedGroupId = null;
     this.render({ force: true });
@@ -2343,8 +2343,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const next = { ...layout, name, tabValue, tabMode: "auto", tabIcon: "fa-solid fa-star", tabImage: "" };
     const auto = this._layoutTabPresentation(next);
     Object.assign(layout, next, auto);
-    this._captureHistory();
-    await this._writeLayouts(layouts, this._activeLayoutId());
+    const history = this._captureHistory();
+    await this._writeLayouts(layouts, this._activeLayoutId(), { history });
     this._currentLayout = layouts[this._activeLayoutId()];
     this.render({ force: true });
   }
@@ -2375,11 +2375,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
       delete layouts[targetId];
       if (!layouts.principal) layouts.principal = clone(DEFAULT_LAYOUT);
       const nextActive = currentActive === targetId || !layouts[currentActive] ? "principal" : currentActive;
-      this._captureHistory();
+      const history = this._captureHistory();
 
       // _writeLayouts uses Foundry's forced-replacement operator, so the
       // persisted object contains exactly the remaining layouts.
-      await this._writeLayouts(layouts, nextActive);
+      await this._writeLayouts(layouts, nextActive, { history });
 
       const persistedLayouts = this.actor.getFlag("nexus", "layouts") ?? {};
       if (Object.hasOwn(persistedLayouts, targetId)) {
@@ -2518,9 +2518,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
       sourcePath: candidatePaths.length === 1 ? candidatePaths[0] : "",
       members
     };
-    this._captureHistory();
+    const history = this._captureHistory();
     layout.links.push(link);
-    await this._writeLayouts(layouts, active);
+    await this._writeLayouts(layouts, active, { history });
     this._currentLayout = layouts[active];
     ui.notifications?.info?.("Vínculo criado. Os componentes continuam independentes; a relação está registrada para configuração funcional.");
     this.render({ force: true });
@@ -2558,7 +2558,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       kind: "folder",
       layoutMode: "free"
     };
-    this._captureHistory();
+    const history = this._captureHistory();
     layout.groups = [...groups, group];
     if (parentId) {
       const parent = layout.groups.find(item => String(item.id) === parentId);
@@ -2573,7 +2573,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
       ];
     }
 
-    await this._writeLayouts(layouts, active);
+    await this._writeLayouts(layouts, active, { history });
     this._currentLayout = layouts[active];
     this._selectedGroupId = id;
     this._selectedIds = new Set();
@@ -2626,10 +2626,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     if (!result.changed) return true;
 
-    this._captureHistory();
+    const history = this._captureHistory();
     layout.groups = result.groups;
     layout.rootOrder = result.layout.rootOrder;
-    await this._writeLayouts(layouts, active);
+    await this._writeLayouts(layouts, active, { history });
     this._currentLayout = layouts[active];
 
     if (nodeRef.type === "group") {
@@ -2685,10 +2685,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
       const bottom = Math.max(...members.map(item => (Number(item.y) || 0) + (Number(item.h) || 0)));
       Object.assign(result.group, { x: left, y: top, w: right - left, h: bottom - top });
     }
-    this._captureHistory();
+    const history = this._captureHistory();
     layout.groups = result.groups;
     layout.rootOrder = result.layout.rootOrder;
-    await this._writeLayouts(layouts, active);
+    await this._writeLayouts(layouts, active, { history });
     this._currentLayout = layout;
     this._selectedGroupId = groupId;
     this._selectedIds = new Set(result.selectedComponentIds);
@@ -2964,11 +2964,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (!theme?.palette) return false;
     const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active];
     if (!layout) return false;
-    this._captureHistory();
+    const history = this._captureHistory();
     layout.theme = "nexus-dark";
     layout.customThemeId = themeId;
     Object.assign(layout, clone(theme.palette));
-    await this._writeLayouts(layouts, active);
+    await this._writeLayouts(layouts, active, { history });
     this._currentLayout = layout;
     applyScopedTheme(this.element, layout);
     for (const instance of this._nexusPanelWindows?.values?.() ?? []) applyScopedTheme(instance.element, layout);
@@ -3245,10 +3245,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const result = ungroupCanvasNodes(groups, components, layout, selectedGroups.map(group => String(group.id)));
     if (!result.ok || !result.changed) return false;
 
-    this._captureHistory();
+    const history = this._captureHistory();
     layout.groups = result.groups;
     layout.rootOrder = result.layout.rootOrder;
-    await this._writeLayouts(layouts, active);
+    await this._writeLayouts(layouts, active, { history });
     this._currentLayout = layout;
     this._selectedGroupIds = new Set();
     this._selectedIds = new Set(result.selectedComponentIds);
@@ -3257,17 +3257,17 @@ export class NexusActorSheet extends NexusActorSheetBase {
   }
   async _resetGlobalAppearance(kind) {
     const layouts=await this._readLayouts(),active=this._activeLayoutId(),layout=layouts[active];if(!layout)return;
-    this._captureHistory();
+    const history = this._captureHistory();
     if(kind==="colors") Object.assign(layout,{canvasColor:"#171f2a",cardColor:"#273443",accentColor:"#52647b",highlightColor:"#78b7e8",buttonColor:"#315b7d",theme:"nexus-dark"});
     else Object.assign(layout,{fontFamily:THEME_TOKENS[layout.theme]?.fontFamily ?? "Inter",fontSize:13,secondaryFontSize:11,valueFontSize:20});
-    await this._writeLayouts(layouts,active);this._currentLayout=layout;this.render({force:true});
+    await this._writeLayouts(layouts,active, { history });this._currentLayout=layout;this.render({force:true});
   }
   async _toggleLayerState(kind,id,property) {
     const layouts=await this._readLayouts(),active=this._activeLayoutId(),layout=layouts[active];if(!layout)return;
     const target=kind==="group"?(layout.groups??[]).find(item=>item.id===id):layout.components.find(item=>item.id===id);if(!target)return;
-    this._captureHistory();target[property]=!target[property];
+    const history = this._captureHistory();target[property]=!target[property];
     if(property==="hidden" && target.hidden){ if(kind==="group") this._selectedIds=new Set(); else this._selectedIds = new Set([...this._selectedIds].filter(selectedId => selectedId !== id)); this._selectedGroupId=null; this._componentEditorTargetId=null; }
-    await this._writeLayouts(layouts,active);this._currentLayout=layout;this.render({force:true});
+    await this._writeLayouts(layouts,active, { history });this._currentLayout=layout;this.render({force:true});
   }
   async _updateGlobalTypography(input) {
     const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active]; if (!layout) return;
@@ -3277,8 +3277,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const [min,max,fallback] = limits[key];
     const parsed = Number(input.value);
     layout[key] = clamp(Number.isFinite(parsed) && parsed !== 0 ? parsed : fallback, min, max);
-    this._captureHistory();
-    await this._writeLayouts(layouts,active); this._currentLayout = layout;
+    const history = this._captureHistory();
+    await this._writeLayouts(layouts,active, { history }); this._currentLayout = layout;
     const cssKey = {fontSize:"--nexus-font-size",secondaryFontSize:"--nexus-secondary-font-size",valueFontSize:"--nexus-value-font-size"}[key];
     const nodes = [this.element?.querySelector(".nexus-canvas"), this.element?.querySelector(".nexus-appearance-drawer")].filter(Boolean);
     for (const node of nodes) if (cssKey) node.style.setProperty(cssKey, `${layout[key]}px`);
@@ -3376,10 +3376,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     if (!layout) return;
     const target = kind === "group" ? (layout.groups ?? []).find(item => item.id === id) : layout.components.find(item => item.id === id);
     if (!target) return;
-    this._captureHistory();
+    const history = this._captureHistory();
     if (kind === "group") target.name = name;
     else target.customLabel = name;
-    await this._writeLayouts(layouts, active);
+    await this._writeLayouts(layouts, active, { history });
     this._currentLayout = layout;
     this.render({ force: true });
   }
@@ -3419,10 +3419,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     if (!result.changed) return false;
 
-    this._captureHistory();
+    const history = this._captureHistory();
     layout.groups = result.groups;
     layout.rootOrder = result.layout.rootOrder;
-    await this._writeLayouts(layouts, active);
+    await this._writeLayouts(layouts, active, { history });
     this._currentLayout = layout;
     this._selectedIds = new Set(result.selectedComponentIds ?? selection.selectedComponentIds);
     this._selectedGroupIds = new Set(selection.selectedGroups.map(group => String(group.id)));
@@ -3509,7 +3509,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const componentOrderChanged = originalComponentOrder.some((id, index) => id !== nextComponentOrder[index]);
     if (!groupsChanged && !componentOrderChanged) return false;
 
-    this._captureHistory();
+    const history = this._captureHistory();
     layout.groups = nextGroups;
     layout.components = nextComponents;
     const nextHierarchy = buildGroupHierarchy(layout.groups, layout.components);
@@ -3520,7 +3520,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
         .filter(Boolean);
       if (members.length) group.z = Math.min(...members.map(component => Number(component.z) || 0));
     }
-    await this._writeLayouts(layouts, active);
+    await this._writeLayouts(layouts, active, { history });
     this._currentLayout = layout;
     this.render({ force: true });
     return true;
@@ -3580,10 +3580,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
       }
     }
 
-    this._captureHistory();
+    const history = this._captureHistory();
     layout.groups = result.groups;
     layout.rootOrder = result.layout.rootOrder;
-    await this._writeLayouts(layouts, active);
+    await this._writeLayouts(layouts, active, { history });
     this._currentLayout = layout;
     this._selectedGroupIds = new Set(result.movedGroupIds);
     this._selectedIds = new Set(result.selectedComponentIds);
