@@ -109,3 +109,65 @@ test("_saveCanvas: sem layout ou com falha de gravação descarta o token; suces
     assert.equal(t.stacks().undo, 1, "sem gravação, o passo é descartado");
   });
 });
+
+// ---- component-setting (retornos antecipados) e persistInteractionEditor (editor de interações) ----
+const inspectorInput = (t, attrs, value = "") => {
+  const inspector = document.createElement("div"); inspector.className = "nexus-component-inspector"; t.form.appendChild(inspector);
+  const el = document.createElement("input"); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); el.value = value; inspector.appendChild(el);
+  return el;
+};
+
+test("component-setting: caminho inválido (retorno antecipado) NÃO cria passo; valor válido cria 1; falha descarta", async () => {
+  await silence(async () => {
+    const t = await setup();
+    t.sheet._selectedIds = new Set(["a"]);
+    const bad = inspectorInput(t, { "data-component-setting": "customBinding" }, "../../__proto__");
+    await jquery.trigger(bad, "change"); await tick();
+    assert.deepEqual(t.stacks(), { undo: 0, redo: 0 }, "retorno antecipado sem passo");
+    assert.equal(t.control.failNext, 0);
+    const missing = inspectorInput(t, { "data-component-setting": "width" }, "150");
+    t.sheet._currentLayout = { components: [{ id: "fantasma" }] }; t.sheet._selectedIds = new Set(["fantasma"]);
+    await jquery.trigger(missing, "change"); await tick();
+    assert.deepEqual(t.stacks(), { undo: 0, redo: 0 }, "componente fora do dado persistido: sem passo");
+    t.sheet._currentLayout = structuredClone(t.flags.layouts.principal); t.sheet._selectedIds = new Set(["a"]);
+    const good = inspectorInput(t, { "data-component-setting": "width" }, "150");
+    t.control.failNext = 1;
+    const before = JSON.stringify(t.flags.layouts);
+    await jquery.trigger(good, "change").catch(() => {}); await tick();
+    assert.deepEqual(t.stacks(), { undo: 0, redo: 0 }, "falha na gravação: sem passo");
+    assert.equal(JSON.stringify(t.flags.layouts), before);
+    await jquery.trigger(good, "change"); await tick();
+    assert.deepEqual(t.stacks(), { undo: 1, redo: 0 });
+    assert.equal(t.flags.layouts.principal.components[0].w, 150);
+  });
+});
+
+const editorButton = (t, action, attrs = {}) => {
+  const editor = document.createElement("div"); editor.className = "nexus-behavior-editor"; editor.dataset.interactionEditor = ""; editor.dataset.componentId = "a"; t.form.appendChild(editor);
+  const button = document.createElement("button"); button.setAttribute("data-interaction-action", action); button.dataset.interactionAction = action; button.dataset.componentId = "a";
+  for (const [k, v] of Object.entries(attrs)) button.dataset[k] = v;
+  editor.appendChild(button); return button;
+};
+
+test("persistInteractionEditor: add-flow = 1 passo; falha = 0; comando recusado/sem fluxo/sem template = 0 e sem gravação", async () => {
+  await silence(async () => {
+    const t = await setup();
+    const warnings = []; globalThis.ui = { notifications: { warn: m => warnings.push(m), info: () => {}, error: () => {} } };
+    const before = JSON.stringify(t.flags.layouts);
+    t.control.failNext = 1;
+    await jquery.trigger(editorButton(t, "add-flow"), "click"); await tick();
+    assert.deepEqual(t.stacks(), { undo: 0, redo: 0 }, "falha na gravação: sem passo");
+    assert.equal(JSON.stringify(t.flags.layouts), before);
+    assert.ok(warnings.length >= 1, "o usuário é avisado da falha");
+    await jquery.trigger(editorButton(t, "add-flow"), "click"); await tick();
+    assert.deepEqual(t.stacks(), { undo: 1, redo: 0 });
+    assert.ok((t.flags.layouts.principal.components[0].interactions ?? []).length >= 1, "fluxo gravado");
+    const afterOk = JSON.stringify(t.flags.layouts);
+    await jquery.trigger(editorButton(t, "remove-flow", { interactionId: "nao-existe" }), "click"); await tick();
+    await jquery.trigger(editorButton(t, "save-flow", { interactionId: "nao-existe" }), "click"); await tick();
+    await jquery.trigger(editorButton(t, "add-library-flow", { templateId: "nao-existe" }), "click"); await tick();
+    assert.deepEqual(t.stacks(), { undo: 1, redo: 0 }, "nenhuma entrada extra por comandos sem gravação");
+    assert.equal(JSON.stringify(t.flags.layouts), afterOk, "dado intacto");
+    delete globalThis.ui;
+  });
+});
