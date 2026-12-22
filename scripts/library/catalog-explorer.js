@@ -9,6 +9,7 @@ import { toggleLibraryCollectionResource, removeLibraryResourceReferences, toggl
 import { setActiveLibraryDragPreview, clearActiveLibraryDragPreview } from "../core/library-drop-preview.js";
 import { getLibraryDesignProfilePreviewModel } from "./theme-inspector.js";
 import { createLibraryPreviewFrame, getLibraryPreviewRenderer } from "./preview-renderer.js";
+import { filterLibraryVisibleResources, createLibraryResourceComparator, getLibraryFolderEntries } from "./catalog-sorting.js";
 import { createExplorerSelectionModel } from "../core/explorer-selection-model.js";
 import { getLibraryMediaPreviewModel, normalizeSafeLibraryMediaSource as safeMediaSource } from "../core/library-media-model.js";
 export { getLibraryMediaInsertionSource } from "../core/library-media-model.js";
@@ -2087,53 +2088,12 @@ export function createLibraryCatalogExplorer({
       item => categoryLabels[item.kind] || item.kind, "Todas", categoryDefaults));
     typeOptions?.replaceChildren(...optionList(currentResources, item => getLibraryTypeFilterOption(item)?.value,
       item => getLibraryTypeFilterOption(item)?.label ?? "", "Todos", typeDefaults));
-    let visible = currentResources.filter(resource => {
-      const key = resourceKey(resource);
-      if (currentSmartView === "favorites" && !preferences.favorites.includes(key)) return false;
-      if (currentSmartView === "recent" && !preferences.recent.includes(key)) return false;
-      if (smartKeys && !smartKeys.includes(key)) return false;
-      return true;
-    });
+    let visible = filterLibraryVisibleResources(currentResources, { smartView: currentSmartView, smartKeys, favorites: preferences.favorites, recent: preferences.recent, resourceKey });
     const preserveRecentOrder = currentSmartView === "recent" && currentSortMode === "name-asc";
     if (preserveRecentOrder) visible = sortLibraryRecentResources(visible, preferences.recent);
-    const compareText = (left, right) => String(left ?? "").localeCompare(String(right ?? ""), "pt-BR", { sensitivity: "base", numeric: true });
-    if (!preserveRecentOrder) visible.sort((left, right) => {
-      if (currentSortMode === "name-desc") return compareText(right.name ?? right.title ?? right.label, left.name ?? left.title ?? left.label);
-      if (currentSortMode === "type-asc" || currentSortMode === "type-desc") {
-        const categoryLabel = resource => resource.kind === "theme" ? "Conjunto visual"
-          : resource.reference?.builtin === "font" ? "Fonte"
-            : resource.documentType ?? resource.kind ?? resource.type;
-        const order = compareText(categoryLabel(left), categoryLabel(right));
-        return (currentSortMode === "type-desc" ? -order : order) || compareText(left.name ?? left.title, right.name ?? right.title);
-      }
-      if (currentSortMode === "source-asc" || currentSortMode === "source-desc") {
-        const order = compareText(left.origin ?? left.source ?? left.providerId, right.origin ?? right.source ?? right.providerId);
-        return (currentSortMode === "source-desc" ? -order : order) || compareText(left.name ?? left.title, right.name ?? right.title);
-      }
-      if (currentSortMode === "size-desc" || currentSortMode === "size-asc") {
-        const order = (Number(left.sizeBytes) || 0) - (Number(right.sizeBytes) || 0);
-        return (currentSortMode === "size-desc" ? -order : order) || compareText(left.name, right.name);
-      }
-      if (currentSortMode === "modified-desc" || currentSortMode === "modified-asc") {
-        const order = (Date.parse(left.modifiedAt ?? "") || 0) - (Date.parse(right.modifiedAt ?? "") || 0);
-        return (currentSortMode === "modified-desc" ? -order : order) || compareText(left.name, right.name);
-      }
-      if (currentSortMode === "tag-asc" || currentSortMode === "tag-desc") {
-        const order = compareText((left.tags ?? []).join(", "), (right.tags ?? []).join(", "));
-        return (currentSortMode === "tag-desc" ? -order : order) || compareText(left.name, right.name);
-      }
-      return compareText(left.name ?? left.title ?? left.label, right.name ?? right.title ?? right.label);
-    });
+    if (!preserveRecentOrder) visible.sort(createLibraryResourceComparator(currentSortMode));
 
-    const folderEntries = currentSmartView === "all" &&
-      (Boolean(currentFolder) || (currentKind === "all" && currentType === "all"))
-      ? preferences.folders
-        .filter(folder => (folder.parentId || "") === currentFolder)
-        .filter(folder => !currentQuery || folder.name.toLocaleLowerCase("pt-BR").includes(currentQuery.toLocaleLowerCase("pt-BR")))
-        .sort((left, right) => currentSortMode === "name-desc"
-          ? compareText(right.name, left.name)
-          : compareText(left.name, right.name))
-      : [];
+    const folderEntries = getLibraryFolderEntries(preferences.folders, { smartView: currentSmartView, currentFolder, kind: currentKind, type: currentType, query: currentQuery, sortMode: currentSortMode });
 
     container.replaceChildren();
     for (const folder of folderEntries) container.append(renderFolderCard(folder, preferences));
