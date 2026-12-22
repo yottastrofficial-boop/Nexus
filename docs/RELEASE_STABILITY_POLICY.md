@@ -1,6 +1,6 @@
 ## Atualização de 2026-12-22 — build 1.0.0.262
 
-A `main` recebeu a consolidação da ficha, Canvas, Biblioteca, menus e histórico. `system.json` declara a build candidata 1.0.0.262 e reserva o pacote `v1.0.0.262/nexus.zip`; `manifest.json` continua apontando para a última versão estável publicada, 1.0.0.261. O workflow oficial só publica a release e sincroniza o manifesto depois de validar os testes, construir o ZIP e confirmar que o asset foi enviado. A homologação visual e funcional no Foundry VTT 14.360 continua pendente e não é substituída pela CI.
+A `main` recebeu a consolidação da ficha, Canvas, Biblioteca, menus e histórico. `system.json` declara a build 1.0.0.262 em preparação e reserva o pacote `v1.0.0.262/nexus.zip`; `manifest.json` continua apontando para a última versão estável publicada, 1.0.0.261. O workflow oficial só publica a release e sincroniza o manifesto depois de validar os testes, construir o ZIP e confirmar que o asset foi enviado. A homologação visual e funcional no Foundry VTT 14.360 continua pendente e não é substituída pela CI.
 
 ## Atualização de 2026-12-19
 
