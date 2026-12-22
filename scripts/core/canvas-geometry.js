@@ -106,3 +106,68 @@ export function getCanvasDropRect(point = {}, layout = {}, definition = {}) {
   return { x: Math.min(Math.max(0, x), Math.max(0, width - w)),
     y: Math.min(Math.max(0, y), Math.max(0, height - h)), w, h };
 }
+
+/**
+ * Ajusta (arredonda e limita) uma caixa ao tamanho do layout. Mantém o contrato anterior: devolve a MESMA caixa,
+ * alterada no lugar. `layout` = { width, height }.
+ */
+export function clampCanvasBox(box, layout) {
+  const bound = (value, min, max) => Math.min(max, Math.max(min, value));
+  box.x = Math.round(box.x); box.y = Math.round(box.y);
+  box.w = Math.round(Math.max(20, Math.min(box.w, layout.width - box.x)));
+  box.h = Math.round(Math.max(20, Math.min(box.h, layout.height - box.y)));
+  box.x = Math.round(bound(box.x, 0, layout.width - box.w));
+  box.y = Math.round(bound(box.y, 0, layout.height - box.h));
+  return box;
+}
+
+/** Alinhamento inteligente de um movimento: devolve o deslocamento corrigido e as guias a desenhar. */
+export function computeMoveAlignment(starts, dx, dy, targets, tolerance = 7) {
+  const moved = starts.map(s => ({ x: s.x + dx, y: s.y + dy, w: s.w, h: s.h }));
+  const mx = findBestAlignmentMatch(moved, targets, "x", tolerance), my = findBestAlignmentMatch(moved, targets, "y", tolerance);
+  const lines = [];
+  if (mx) { dx += mx.delta; lines.push({ axis: "v", pos: mx.pos, distance: mx.distance, labelAt: mx.labelAt }); }
+  if (my) { dy += my.delta; lines.push({ axis: "h", pos: my.pos, distance: my.distance, labelAt: my.labelAt }); }
+  return { dx, dy, lines };
+}
+
+/** Alinhamento inteligente de um redimensionamento (`direction` ex.: "se"). Não altera a caixa recebida. */
+export function computeResizeAlignment(box, targets, direction, tolerance = 7) {
+  const next = { ...box }, lines = [];
+  for (const axis of ["x", "y"]) {
+    const edge = axis === "x" ? (direction.includes("w") ? "w" : direction.includes("e") ? "e" : null)
+      : (direction.includes("n") ? "n" : direction.includes("s") ? "s" : null);
+    if (!edge) continue;
+    const start = axis === "x" ? next.x : next.y, size = axis === "x" ? next.w : next.h;
+    // O ponto fixo do lado oposto permanece parado; a borda e o centro móvel podem encaixar nos três pontos-alvo.
+    const candidates = edge === "e" || edge === "s" ? [{ v: start + size, factor: 1 }, { v: start + size / 2, factor: 0.5 }]
+      : [{ v: start, factor: 1 }, { v: start + size / 2, factor: 0.5 }];
+    let best = null;
+    for (const own of candidates) for (const target of targets) for (const other of getAxisAnchors(target, axis)) {
+      const delta = other - own.v;
+      if (Math.abs(delta) <= tolerance && (!best || Math.abs(delta) < Math.abs(best.delta))) best = { delta, pos: other, factor: own.factor };
+    }
+    if (best) {
+      const amount = best.delta / best.factor;
+      if (axis === "x") { if (edge === "w") { next.x += amount; next.w -= amount; } else next.w += amount; }
+      else if (edge === "n") { next.y += amount; next.h -= amount; } else next.h += amount;
+      lines.push({ axis: axis === "x" ? "v" : "h", pos: best.pos });
+    }
+  }
+  return { box: next, lines };
+}
+
+/** Borda/canto de redimensionamento ("n","se",...) sob o ponto (offsetX, offsetY) dentro de `rect`; null no miolo. */
+export function getResizeEdge(rect, offsetX, offsetY, threshold = 7) {
+  const north = offsetY <= threshold, south = offsetY >= rect.height - threshold;
+  const west = offsetX <= threshold, east = offsetX >= rect.width - threshold;
+  return `${north ? "n" : south ? "s" : ""}${west ? "w" : east ? "e" : ""}` || null;
+}
+
+/** Retângulo que envolve todos os retângulos dados; null se a lista for vazia. */
+export function getRectsUnion(rects) {
+  if (!rects?.length) return null;
+  const x = Math.min(...rects.map(rect => rect.x)), y = Math.min(...rects.map(rect => rect.y));
+  const right = Math.max(...rects.map(rect => rect.x + rect.w)), bottom = Math.max(...rects.map(rect => rect.y + rect.h));
+  return { x, y, w: right - x, h: bottom - y };
+}

@@ -1,4 +1,4 @@
-import { findBestAlignmentMatch, getCanvasDropRect } from "../core/canvas-geometry.js";
+import { findBestAlignmentMatch, getCanvasDropRect, clampCanvasBox, computeMoveAlignment, computeResizeAlignment, getResizeEdge, getRectsUnion } from "../core/canvas-geometry.js";
 import { computeGroupFrames, translateGroupContents, normalizeGroupFrame, translateGroupFrame } from "../core/group-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { createGroupClipboardPayload, remapGroupClipboardPayload, getGroupClipboardTranslation } from "../core/group-clipboard.js";
@@ -119,7 +119,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     const componentElements = [...canvas.querySelectorAll(".nexus-component")];
     const elements = () => componentElements;
     const rectOf = el => ({ x: parseFloat(el.style.left)||0, y: parseFloat(el.style.top)||0, w: parseFloat(el.style.width)||el.offsetWidth, h: parseFloat(el.style.height)||el.offsetHeight });
-    const clampBox = (b,l) => { b.x=Math.round(b.x); b.y=Math.round(b.y); b.w=Math.round(Math.max(20,Math.min(b.w,l.width-b.x))); b.h=Math.round(Math.max(20,Math.min(b.h,l.height-b.y))); b.x=Math.round(clamp(b.x,0,l.width-b.w)); b.y=Math.round(clamp(b.y,0,l.height-b.h)); return b; };
+    const clampBox = (b,l) => clampCanvasBox(b,l);
     const clearGuides = () => { if (guides) guides.replaceChildren(); };
     const drawGuides = lines => {
       if (!guides) return;
@@ -134,7 +134,6 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         return [line, label];
       }));
     };
-    const anchors = (r,axis) => axis==="x" ? [r.x,r.x+r.w/2,r.x+r.w] : [r.y,r.y+r.h/2,r.y+r.h];
     const otherRects = excluded => {
       const out = [];
       const rectsById = new Map();
@@ -152,11 +151,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         if (!members.length) continue;
         // Group alignment targets must follow live member geometry. Persisted group
         // coordinates may be legacy/stale and are not authoritative surface bounds.
-        const x = Math.min(...members.map(rect => rect.x));
-        const y = Math.min(...members.map(rect => rect.y));
-        const right = Math.max(...members.map(rect => rect.x + rect.w));
-        const bottom = Math.max(...members.map(rect => rect.y + rect.h));
-        out.push({ x, y, w: right - x, h: bottom - y });
+        out.push(getRectsUnion(members));
       }
       return out;
     };
@@ -164,31 +159,16 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     const bestMatch = (sources, targets, axis, tolerance = 7) =>
       findBestAlignmentMatch(sources, targets, axis, tolerance);
     const alignMove = (starts, dx, dy, targets) => {
-      const moved=starts.map(s=>({x:s.x+dx,y:s.y+dy,w:s.w,h:s.h}));
-      const mx=bestMatch(moved,targets,"x"),my=bestMatch(moved,targets,"y");
-      const lines=[];if(mx) {dx+=mx.delta;lines.push({axis:"v",pos:mx.pos,distance:mx.distance,labelAt:mx.labelAt});}if(my){dy+=my.delta;lines.push({axis:"h",pos:my.pos,distance:my.distance,labelAt:my.labelAt});}drawGuides(lines);return {dx,dy};
+      const aligned = computeMoveAlignment(starts, dx, dy, targets);
+      drawGuides(aligned.lines);
+      return { dx: aligned.dx, dy: aligned.dy };
     };
     const alignResize = (box, targets, direction) => {
-      const lines=[];
-      for(const axis of ["x","y"]){
-        const edge=axis==="x"?(direction.includes("w")?"w":direction.includes("e")?"e":null):(direction.includes("n")?"n":direction.includes("s")?"s":null);
-        if(!edge)continue;
-        const start=axis==="x"?box.x:box.y, size=axis==="x"?box.w:box.h;
-        // O ponto fixo do lado oposto permanece parado; a borda e o centro móvel podem encaixar nos três pontos-alvo.
-        const candidates=edge==="e"||edge==="s"?[{v:start+size,factor:1},{v:start+size/2,factor:0.5}]:[{v:start,factor:1},{v:start+size/2,factor:0.5}];
-        let best=null;
-        for(const own of candidates)for(const target of targets)for(const other of anchors(target,axis)){
-          const delta=other-own.v;if(Math.abs(delta)<=7&&(!best||Math.abs(delta)<Math.abs(best.delta)))best={delta,pos:other,factor:own.factor};
-        }
-        if(best){const amount=best.delta/best.factor;if(axis==="x"){if(edge==="w"){box.x+=amount;box.w-=amount;}else box.w+=amount;}else{if(edge==="n"){box.y+=amount;box.h-=amount;}else box.h+=amount;}lines.push({axis:axis==="x"?"v":"h",pos:best.pos});}
-      }
-      drawGuides(lines);return box;
+      const aligned = computeResizeAlignment(box, targets, direction);
+      drawGuides(aligned.lines);
+      return aligned.box;
     };
-    const edgeAt = (el,e) => {
-      const r=el.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top, t=7;
-      const n=y<=t,s=y>=r.height-t,w=x<=t, east=x>=r.width-t;
-      return `${n?"n":s?"s":""}${w?"w":east?"e":""}` || null;
-    };
+    const edgeAt = (el,e) => { const r=el.getBoundingClientRect(); return getResizeEdge(r, e.clientX-r.left, e.clientY-r.top); };
     // Grupos são superfícies independentes; os componentes nunca são reparentados.
     let membersByGroupId = new Map();
     let groupsById = new Map();
