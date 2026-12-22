@@ -2838,7 +2838,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const nameBase = base.name; let name = nameBase, suffix = 2;
     while (Object.values(layouts).some(item => String(item.name).toLocaleLowerCase("pt-BR") === name.toLocaleLowerCase("pt-BR"))) name = `${nameBase.slice(0, 26)} (${suffix++})`;
     base.name = name; layouts[layoutIdNew] = this._normalizeLayout(base);
-    this._captureHistory(); await this._writeLayouts(layouts, layoutIdNew);
+    const history = this._captureHistory(); await this._writeLayouts(layouts, layoutIdNew, { history });
     this._selectedIds = new Set(); this._selectedGroupId = null; this.render({ force: true });
     ui.notifications?.info?.(`Layout "${name}" adicionado à ficha como uma nova aba.`); return true;
   }
@@ -3591,11 +3591,12 @@ export class NexusActorSheet extends NexusActorSheetBase {
     return true;
   }
 
-  async _saveCanvas(html, touchedIds = []) {
+  /** `history`: token de `_captureHistory()` do gesto; é descartado se não houver gravação (sem layout) ou se ela falhar. */
+  async _saveCanvas(html, touchedIds = [], { history = null } = {}) {
     const layouts = await this._readLayouts();
     const active = this._activeLayoutId();
     const layout = layouts[active];
-    if (!layout) return;
+    if (!layout) { if (history) this._discardHistory(history); return; }
 
     const componentsById = new Map();
     for (const component of layout.components ?? []) {
@@ -3658,7 +3659,7 @@ export class NexusActorSheet extends NexusActorSheetBase {
 
     this._currentLayout = layout;
     layouts[active] = layout;
-    await this._writeLayouts(layouts, active);
+    await this._writeLayouts(layouts, active, { history });
   }
   _setSelection(html, ids) {
     const components = this._currentLayout?.components ?? [];

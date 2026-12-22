@@ -1621,7 +1621,7 @@ assert.ok(sheetCode.includes("_executeComponentAction"));
 assert.match(sheet, /normalizeInteractionPropertyPath\(config\.path\)/, "Ação update deve normalizar caminhos canônicos");
 assert.match(sheet, /await roll\.evaluate\(\)/, "Rolagens assíncronas devem usar a API atual do Foundry");
 assert.doesNotMatch(sheet, /evaluate\(\{\s*async:\s*true\s*\}\)/, "A opção async removida não pode ser usada");
-assert.match(sheetListeners, /await sheet\._writeLayouts\(layouts, active, \{ render: false \}\)/, "Editar um fluxo não deve reconstruir a ficha inteira");
+assert.match(sheetListeners, /await sheet\._writeLayouts\(layouts, active, \{ render: false(, history)? \}\)/, "Editar um fluxo não deve reconstruir a ficha inteira");
 assert.match(sheetListeners, /behaviorEditor\.dataset\.activeInteractionId = activeInteractionId;[\s\S]*?renderInteractionEditor\(behaviorEditor/, "A aba ativa deve ser restaurada antes de redesenhar o editor");
 assert.match(propertyWriteService, /const updatePath = actorRootPath \? updateTargetPath : "system\." \+ updateTargetPath/, "Propriedades do documento devem ser gravadas fora de Actor.system");
 console.log("NEXUS 1.0.0.15: editor visual de interações validado.");
@@ -2098,7 +2098,7 @@ assert.match(canvasGroups,/observeCanvasConnectedCorners/,"O renderer da .185 de
 assert.ok(!sheetListeners.includes("persistInteractionEditor(control, null, { render: false, captureHistory: false })"),"Regras de apresentação não devem gravar a cada tecla e interromper a digitação");
 assert.ok(!sheetListeners.includes("capturedInteractionInputHistory"),"O histórico de edição de regras não deve ser capturado a cada tecla");
 assert.ok(/async _writeLayouts\(layouts, active, \{ render = true(, history = null)? \} = \{\}\)/.test(sheet), "A supressão de renderização deve ser opcional para não afetar outros comandos");
-assert.ok(sheetListeners.includes("await sheet._writeLayouts(layouts, active, { render: false })"), "Editar fluxos e condições deve salvar sem renderização integral da ficha");
+assert.ok(/await sheet\._writeLayouts\(layouts, active, \{ render: false(, history)? \}\)/.test(sheetListeners), "Editar fluxos e condições deve salvar sem renderização integral da ficha");
 assert.ok(sheet.includes("labelSuffix") && sheet.includes("NON_ROLL_PROPERTY_SUFFIXES.has(labelSuffix)"), "Rótulos genéricos também devem ser excluídos dos atalhos");
 
 assert.ok(sheetListeners.includes("render: !isPresentationField"), "Alterações de condição e conteúdo não devem reconstruir o editor");

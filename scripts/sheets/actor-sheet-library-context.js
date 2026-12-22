@@ -110,10 +110,10 @@ export function createActorSheetLibraryContext(sheet) {
         position: { x: latestComponent.x, y: latestComponent.y }
       });
       for (const key of ["z", "stackOrder"]) if (latestComponent[key] !== undefined) updatedInstance[key] = latestComponent[key];
-      sheet._captureHistory?.();
+      const history = sheet._captureHistory?.();
       latestLayout.components[latestIndex] = updatedInstance;
       try {
-        await sheet._writeLayouts(latestLayouts, active);
+        await sheet._writeLayouts(latestLayouts, active, { history });
       } catch (error) {
         ui.notifications?.warn?.("A definição foi salva, mas a instância não pôde ser atualizada e foi preservada: " + error.message);
         return true;
@@ -149,11 +149,11 @@ export function createActorSheetLibraryContext(sheet) {
         selectedInstanceKeys: preview.available.map(item => item.key)
       });
       if (!plan.updatedCount) return false;
-      sheet._captureHistory?.();
+      const history = sheet._captureHistory?.();
       for (const [layoutId, updatedLayout] of Object.entries(plan.layouts)) {
         if (layouts[layoutId] && Array.isArray(updatedLayout?.components)) layouts[layoutId].components = updatedLayout.components;
       }
-      await sheet._writeLayouts(layouts, sheet._activeLayoutId());
+      await sheet._writeLayouts(layouts, sheet._activeLayoutId(), { history });
       sheet._currentLayout = layouts[sheet._activeLayoutId()];
       if (sheet.rendered === true && sheet.element?.isConnected && sheet._nexusRenderGeneration === renderGeneration) {
         await sheet.render({ force: true });

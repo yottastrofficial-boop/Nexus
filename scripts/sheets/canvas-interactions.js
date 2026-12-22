@@ -424,7 +424,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.();
       openComponentInspector();
     }, true);
-    const saveAfterGesture = async touched => { await sheet._saveCanvas(html, touched); };
+    const saveAfterGesture = async (touched, history = null) => { await sheet._saveCanvas(html, touched, { history }); };
     const clearPointerIntent = () => {
       sheet._nexusInteractionActive = false;
       delete canvas.dataset.nexusGestureActive;
@@ -673,7 +673,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const touchedIds = shouldSave ? gesture.starts.map(item => item.el.dataset.id) : [];
       // History is captured only after a successful pointerup. A canceled gesture
       // must not leave a no-op entry in the undo stack.
-      if (shouldSave) sheet._captureHistory();
+      const history = shouldSave ? sheet._captureHistory() : null;
       gesture = null;
       sheet._nexusInteractionActive = false;
       delete canvas.dataset.nexusGestureActive;
@@ -682,7 +682,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       renderGroups();
       scheduleConnectedCorners();
       if (shouldSave) {
-        await saveAfterGesture(touchedIds);
+        await saveAfterGesture(touchedIds, history);
         sheet._refreshBoundComponents?.();
       }
     };
@@ -725,6 +725,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }));
     };
     let keyboardMoveHistoryCaptured = false;
+    let keyboardMoveHistory = null;
     let keyboardMoveTouched = new Set();
     let keyboardMoveFrame = 0;
     let keyboardMoveDeltaX = 0;
@@ -742,7 +743,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       keyboardMoveElements = getMovableCanvasElements(keyboardMoveAllElements, sheet._selectedIds);
       if (!keyboardMoveElements.length) return false;
       keyboardMoveStarts = keyboardMoveElements.map(el => ({ el, ...rectOf(el) }));
-      sheet._captureHistory();
+      keyboardMoveHistory = sheet._captureHistory();
       canvas.dataset.nexusGestureActive = "true";
       keyboardMoveHistoryCaptured = true;
       keyboardMoveTouched = new Set();
@@ -781,6 +782,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       else if (keyboardMovePending) applyKeyboardMoveFrame();
       if (!keyboardMoveHistoryCaptured) return;
       const touched = [...keyboardMoveTouched];
+      const history = keyboardMoveHistory;
+      keyboardMoveHistory = null;
       keyboardMoveHistoryCaptured = false;
       keyboardMoveTouched = new Set();
       keyboardMoveElements = [];
@@ -794,9 +797,9 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if (touched.length) {
         renderGroups();
         scheduleConnectedCorners();
-        try { await saveAfterGesture(touched); }
+        try { await saveAfterGesture(touched, history); }
         finally { restoreCanvasKeyboardFocus(); }
-      }
+      } else if (history) sheet._discardHistory?.(history);
     };
     const keyboardMoveKeyUp = event => {
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) void flushKeyboardMove();
@@ -1000,12 +1003,12 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const rect = getCanvasDropRect(dropPoint, {
         width: layout.width, height: layout.height, snapEnabled: layout.snapEnabled, gridSize: layout.gridSize
       }, COMPONENTS[type]);
-      sheet._captureHistory();
+      const history = sheet._captureHistory();
       const id = `cmp-${foundry.utils.randomID(8)}`;
       layout.components.push({ id, type, ...rect, z: 0,
         stackOrder: Math.max(-1, ...layout.components.map(component => Number(component.stackOrder) || 0)) + 1 });
       sheet._selectedIds = new Set([id]);
-      await sheet._writeLayouts(layouts,active);
+      await sheet._writeLayouts(layouts,active,{ history });
       sheet.render({ force: true });
     });
 }
