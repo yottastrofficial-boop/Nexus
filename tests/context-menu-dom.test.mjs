@@ -171,3 +171,16 @@ test("o menu abre no documento da janela de origem do evento (janela destacada),
   close();
   assert.equal(popout.body.querySelector(".nexus-universal-context-menu"), null);
 });
+
+test("a largura vem do CSS (tokens --nexus-popup-*), não de estilo em linha no menu nem no submenu", () => {
+  cleanDocument();
+  const ui = open([{ label: "Mais", children: [{ label: "Interno", action() {} }] }, { label: "Abrir", action() {} }]);
+  const menu = ui.menu();
+  assert.equal(menu.style.width, "", "menu sem largura em linha");
+  assert.equal(menu.style.maxWidth, "", "menu sem largura máxima em linha");
+  assert.equal(menu.style.position, "fixed", "posicionamento funcional continua em linha (janelas destacadas)");
+  fire(menu.querySelector("button"), "click");
+  const submenu = menu.querySelector(".nexus-universal-context-submenu");
+  assert.ok(submenu && !submenu.hidden, "submenu aberto");
+  assert.equal(submenu.style.width, "", "submenu sem largura em linha");
+});

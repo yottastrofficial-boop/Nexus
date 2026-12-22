@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { createLibraryResourceComparator } from "../scripts/library/catalog-sorting.js";
 
 const manifest = JSON.parse(readFileSync(new URL("../system.json", import.meta.url), "utf8"));
 const styles = readFileSync(new URL("../styles/nexus-universal-library.css", import.meta.url), "utf8");
@@ -38,7 +39,7 @@ assert.ok(manifest.styles.indexOf("styles/nexus-library-final-overrides.css") >=
   "The Library cascade must follow shared/floating styles while actor-sheet quality remains last.");
 assert.ok(manifest.styles.includes("styles/nexus-universal-library.css"),
   "A camada complementar deve ser carregada depois do stylesheet legado.");
-assert.match(libraryFinalStyles, /\.nexus-library-application \.nexus-library-workspace[\s\S]*?grid-template-columns: minmax\(0, 1fr\) 6px minmax\(200px, var\(--nexus-library-inspector-width(?:,\s*200px)?\)/,
+assert.match(libraryFinalStyles, /\.nexus-library-application \.nexus-library-workspace[\s\S]*?grid-template-columns: minmax\(0, 1fr\) 6px var\(--nexus-library-inspector-width(?:,\s*200px)?\)/,
   "A Biblioteca independente deve manter o Inspector lateral em desktop.");
 assert.match(libraryFinalStyles, /\.nexus-library-application \.nexus-library-details[\s\S]*?overflow: auto/,
   "O Inspector deve ter rolagem independente e não ser recortado.");
@@ -230,7 +231,15 @@ assert.ok(libraryApplication.includes("if (!targetFolderId) return moveLibraryEn
 
 assert.match(libraryApplication, /Compactar seleção[\s\S]*?selectedKeys\.slice\(0, 500\)/, "Right-clicking a multi-selection creates a Conjunto of the selected resource references.");
 assert.match(catalogExplorer, /selection\.selectRange[\s\S]*?selection\.toggle\(key\)[\s\S]*?nexus-library-multi-selection-context/, "The selection model supports Ctrl/Shift multi-selection and context actions.");
-assert.match(catalogExplorer, /currentSortMode === "size-desc"[\s\S]*?currentSortMode === "modified-desc"[\s\S]*?currentSortMode === "tag-asc"/, "Explorer sorting supports size, modification date and tags.");
+{
+  // Comportamento: tamanho, data de modificação e tags ordenam em ambos os sentidos (lógica em catalog-sorting.js).
+  const order = (mode, items) => items.map(item => ({ ...item })).sort(createLibraryResourceComparator(mode)).map(item => item.name);
+  const items = [{ name: "b", sizeBytes: 5, modifiedAt: "2026-02-01", tags: ["z"] }, { name: "a", sizeBytes: 50, modifiedAt: "2025-01-01", tags: ["a"] }, { name: "c", sizeBytes: 1, modifiedAt: "2026-06-01", tags: ["m"] }];
+  assert.deepEqual(order("size-desc", items), ["a", "b", "c"]); assert.deepEqual(order("size-asc", items), ["c", "b", "a"]);
+  assert.deepEqual(order("modified-desc", items), ["c", "b", "a"]); assert.deepEqual(order("modified-asc", items), ["a", "b", "c"]);
+  assert.deepEqual(order("tag-asc", items), ["a", "c", "b"]); assert.deepEqual(order("tag-desc", items), ["b", "c", "a"]);
+  assert.match(catalogExplorer, /createLibraryResourceComparator\(currentSortMode\)/, "Explorer sorting uses the shared comparator");
+}
 assert.match(styles, /nexus-library-generic-items\[data-view-mode="list"\][\s\S]*?grid-template-columns[\s\S]*?nexus-library-list-type/, "List view uses compact Category and Type metadata columns with adaptive icons.");
 assert.match(styles, /nexus-library-panel-resizer:hover::after[\s\S]*?nexus-accent/, "Resize separators remain visually quiet until hover/focus.");
 assert.match(designSystem, /nexus-library-application \.nexus-library-custom-folders\s*\{[^}]*flex: 0 0 auto !important[^}]*min-height: max-content/,
@@ -265,8 +274,8 @@ assert.match(libraryApplication, /title: ""/,
   "The native window header must not repeat the Library title beside its tabs.");
 assert.match(libraryTemplate, /data-library-sort/,
   "The command row must expose functional sorting.");
-assert.match(catalogExplorer, /currentSortMode === "name-desc"/,
-  "The catalog must apply the selected sorting mode.");
+assert.match(catalogExplorer, /visible\.sort\(createLibraryResourceComparator\(currentSortMode\)\)/,
+  "The catalog must apply the selected sorting mode (comparator tested by behavior in catalog-sorting-extraction.test.mjs).");
 assert.match(libraryTemplate, /data-library-create-new-toggle[\s\S]*?data-library-create-new-menu/,
   "The New menu must be anchored in the command bar.");
 assert.doesNotMatch(libraryTemplate, /<span>(Recortar|Copiar|Colar|Renomear|Excluir|Atualizar)<\/span>/,
@@ -284,8 +293,8 @@ assert.match(styles, /--nexus-library-inspector-width: 200px/);
   assert.match(libraryApplication, /normalizeLibraryPanelSizes\(this\._libraryPanelSizes\)/, "A janela deve normalizar os tamanhos preservados dos painéis.");
   assert.deepEqual(normalizeLibraryPanelSizes(undefined), { navigation: 200, inspector: 200 });
   assert.deepEqual(normalizeLibraryPanelSizes({ navigation: 9999, inspector: 9999 }), { navigation: 360, inspector: 460 });
-  assert.deepEqual(normalizeLibraryPanelSizes({ navigation: 1, inspector: 1 }), { navigation: 180, inspector: 200 });
-  assert.deepEqual([LIBRARY_PANEL_LIMITS.navigation.min, LIBRARY_PANEL_LIMITS.navigation.max, LIBRARY_PANEL_LIMITS.inspector.min, LIBRARY_PANEL_LIMITS.inspector.max], [180, 360, 200, 460]);
+  assert.deepEqual(normalizeLibraryPanelSizes({ navigation: 1, inspector: 1 }), { navigation: 200, inspector: 200 });
+  assert.deepEqual([LIBRARY_PANEL_LIMITS.navigation.min, LIBRARY_PANEL_LIMITS.navigation.max, LIBRARY_PANEL_LIMITS.inspector.min, LIBRARY_PANEL_LIMITS.inspector.max], [200, 360, 200, 460]);
 }
 assert.match(resizers, /setProperty\("--nexus-library-sidebar-width", navigationWidth\)/,
   "The historical sidebar token must stay synchronized with the navigation width.");

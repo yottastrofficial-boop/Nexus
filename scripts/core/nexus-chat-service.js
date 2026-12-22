@@ -287,7 +287,7 @@ export function createNexusChatService({
         image.src = thumbnail;
         image.alt = String(descriptor.name ?? descriptor.title ?? "Recurso NEXUS");
       } else if (!image && thumbnail) {
-        const nextImage = documentRef?.createElement?.("img");
+        const nextImage = (node.ownerDocument ?? globalThis.document)?.createElement?.("img");
         if (nextImage) {
           nextImage.className = "nexus-chat-resource-image";
           nextImage.loading = "lazy";

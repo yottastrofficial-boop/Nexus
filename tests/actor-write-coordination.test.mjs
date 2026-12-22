@@ -188,7 +188,7 @@ test("bound proficiency markers persist only their source property", () => {
   assert.ok(start >= 0 && end > start, "proficiency update must remain an identifiable method");
   const method = sheet.slice(start, end);
   const boundBranchStart = method.indexOf("if (component.actionPath) {");
-  const unboundBranchStart = method.indexOf("this._captureHistory();", boundBranchStart);
+  const unboundBranchStart = method.indexOf("this._captureHistory();", boundBranchStart); // aceita `const history = this._captureHistory();`
   assert.ok(boundBranchStart >= 0 && unboundBranchStart > boundBranchStart);
   const boundBranch = method.slice(boundBranchStart, unboundBranchStart);
   assert.match(boundBranch, /await this\._updateSystemValue\(/,
@@ -197,6 +197,6 @@ test("bound proficiency markers persist only their source property", () => {
     "a bound marker must not also persist redundant layout state");
   const unboundBranch = method.slice(unboundBranchStart);
   assert.match(unboundBranch, /component\.proficiencyLevel\s*=\s*nextLevel/);
-  assert.match(unboundBranch, /await this\._writeLayouts\(layouts, active\)/,
+  assert.match(unboundBranch, /await this\._writeLayouts\(layouts, active(, \{ history \})?\)/,
     "an unbound marker must keep its proficiency level in the layout");
 });

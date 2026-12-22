@@ -1,5 +1,5 @@
-import { findBestAlignmentMatch, getCanvasDropRect } from "../core/canvas-geometry.js";
-import { computeGroupFrames, translateGroupContents, normalizeGroupFrame } from "../core/group-geometry.js";
+import { findBestAlignmentMatch, getCanvasDropRect, clampCanvasBox, computeMoveAlignment, computeResizeAlignment, getResizeEdge, getRectsUnion } from "../core/canvas-geometry.js";
+import { computeGroupFrames, translateGroupContents, normalizeGroupFrame, translateGroupFrame } from "../core/group-geometry.js";
 import { updateCanvasConnectedCorners } from "./canvas-connected-corners.js";
 import { createGroupClipboardPayload, remapGroupClipboardPayload, getGroupClipboardTranslation } from "../core/group-clipboard.js";
 /** Restores the visual geometry captured when a pointer gesture began. */
@@ -119,7 +119,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     const componentElements = [...canvas.querySelectorAll(".nexus-component")];
     const elements = () => componentElements;
     const rectOf = el => ({ x: parseFloat(el.style.left)||0, y: parseFloat(el.style.top)||0, w: parseFloat(el.style.width)||el.offsetWidth, h: parseFloat(el.style.height)||el.offsetHeight });
-    const clampBox = (b,l) => { b.x=Math.round(b.x); b.y=Math.round(b.y); b.w=Math.round(Math.max(20,Math.min(b.w,l.width-b.x))); b.h=Math.round(Math.max(20,Math.min(b.h,l.height-b.y))); b.x=Math.round(clamp(b.x,0,l.width-b.w)); b.y=Math.round(clamp(b.y,0,l.height-b.h)); return b; };
+    const clampBox = (b,l) => clampCanvasBox(b,l);
     const clearGuides = () => { if (guides) guides.replaceChildren(); };
     const drawGuides = lines => {
       if (!guides) return;
@@ -134,7 +134,6 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         return [line, label];
       }));
     };
-    const anchors = (r,axis) => axis==="x" ? [r.x,r.x+r.w/2,r.x+r.w] : [r.y,r.y+r.h/2,r.y+r.h];
     const otherRects = excluded => {
       const out = [];
       const rectsById = new Map();
@@ -152,11 +151,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         if (!members.length) continue;
         // Group alignment targets must follow live member geometry. Persisted group
         // coordinates may be legacy/stale and are not authoritative surface bounds.
-        const x = Math.min(...members.map(rect => rect.x));
-        const y = Math.min(...members.map(rect => rect.y));
-        const right = Math.max(...members.map(rect => rect.x + rect.w));
-        const bottom = Math.max(...members.map(rect => rect.y + rect.h));
-        out.push({ x, y, w: right - x, h: bottom - y });
+        out.push(getRectsUnion(members));
       }
       return out;
     };
@@ -164,31 +159,16 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
     const bestMatch = (sources, targets, axis, tolerance = 7) =>
       findBestAlignmentMatch(sources, targets, axis, tolerance);
     const alignMove = (starts, dx, dy, targets) => {
-      const moved=starts.map(s=>({x:s.x+dx,y:s.y+dy,w:s.w,h:s.h}));
-      const mx=bestMatch(moved,targets,"x"),my=bestMatch(moved,targets,"y");
-      const lines=[];if(mx) {dx+=mx.delta;lines.push({axis:"v",pos:mx.pos,distance:mx.distance,labelAt:mx.labelAt});}if(my){dy+=my.delta;lines.push({axis:"h",pos:my.pos,distance:my.distance,labelAt:my.labelAt});}drawGuides(lines);return {dx,dy};
+      const aligned = computeMoveAlignment(starts, dx, dy, targets);
+      drawGuides(aligned.lines);
+      return { dx: aligned.dx, dy: aligned.dy };
     };
     const alignResize = (box, targets, direction) => {
-      const lines=[];
-      for(const axis of ["x","y"]){
-        const edge=axis==="x"?(direction.includes("w")?"w":direction.includes("e")?"e":null):(direction.includes("n")?"n":direction.includes("s")?"s":null);
-        if(!edge)continue;
-        const start=axis==="x"?box.x:box.y, size=axis==="x"?box.w:box.h;
-        // O ponto fixo do lado oposto permanece parado; a borda e o centro móvel podem encaixar nos três pontos-alvo.
-        const candidates=edge==="e"||edge==="s"?[{v:start+size,factor:1},{v:start+size/2,factor:0.5}]:[{v:start,factor:1},{v:start+size/2,factor:0.5}];
-        let best=null;
-        for(const own of candidates)for(const target of targets)for(const other of anchors(target,axis)){
-          const delta=other-own.v;if(Math.abs(delta)<=7&&(!best||Math.abs(delta)<Math.abs(best.delta)))best={delta,pos:other,factor:own.factor};
-        }
-        if(best){const amount=best.delta/best.factor;if(axis==="x"){if(edge==="w"){box.x+=amount;box.w-=amount;}else box.w+=amount;}else{if(edge==="n"){box.y+=amount;box.h-=amount;}else box.h+=amount;}lines.push({axis:axis==="x"?"v":"h",pos:best.pos});}
-      }
-      drawGuides(lines);return box;
+      const aligned = computeResizeAlignment(box, targets, direction);
+      drawGuides(aligned.lines);
+      return aligned.box;
     };
-    const edgeAt = (el,e) => {
-      const r=el.getBoundingClientRect(), x=e.clientX-r.left, y=e.clientY-r.top, t=7;
-      const n=y<=t,s=y>=r.height-t,w=x<=t, east=x>=r.width-t;
-      return `${n?"n":s?"s":""}${w?"w":east?"e":""}` || null;
-    };
+    const edgeAt = (el,e) => { const r=el.getBoundingClientRect(); return getResizeEdge(r, e.clientX-r.left, e.clientY-r.top); };
     // Grupos são superfícies independentes; os componentes nunca são reparentados.
     let membersByGroupId = new Map();
     let groupsById = new Map();
@@ -255,11 +235,12 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       sheet._clipboard = payload;
       return true;
     };
+    const clipboardHasContent = clipboard => Boolean(clipboard?.components?.length || clipboard?.groups?.length);
     const pasteClipboardComponents = async () => {
       const clipboard = Array.isArray(sheet._clipboard)
         ? { components: sheet._clipboard, groups: [] }
         : sheet._clipboard;
-      if (!clipboard || (!clipboard.components?.length && !clipboard.groups?.length)) return false;
+      if (!clipboardHasContent(clipboard)) return false;
       const layouts = await sheet._readLayouts();
       const active = sheet._activeLayoutId();
       const layout = layouts[active];
@@ -279,11 +260,19 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }));
       const groupCopies = remapped.groups.map(group => translateGroupFrame(group, dx, dy));
       if (!copies.length && !groupCopies.length) return false;
-      sheet._captureHistory();
+      const history = sheet._captureHistory();
       layout.components.push(...copies);
       layout.groups ??= [];
       layout.groups.push(...groupCopies);
-      await sheet._writeLayouts(layouts, active);
+      try {
+        await sheet._writeLayouts(layouts, active);
+      } catch (error) {
+        // A gravação falhou: não deixa passo de desfazer sem mudança real; clipboard e seleção ficam como estavam.
+        sheet._discardHistory?.(history);
+        console.error("NEXUS | Falha ao colar componentes", error);
+        globalThis.ui?.notifications?.error?.("Não foi possível colar: a gravação do layout falhou. Nada foi alterado.");
+        return false;
+      }
       sheet._selectedIds = new Set(copies.map(component => component.id));
       const rootGroupIds = groupCopies.filter(group => !group.parentGroupId).map(group => String(group.id));
       sheet._selectedGroupIds = new Set(rootGroupIds);
@@ -346,7 +335,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       sheet._closeContextMenu = showUniversalContextMenu(event, [
         { label: "Recortar", disabled: count === 0, action: cutSelectedComponents },
         { label: "Copiar", disabled: count === 0, action: copySelectedComponents },
-        { label: "Colar", disabled: !(sheet._clipboard?.components?.length || Array.isArray(sheet._clipboard)), action: pasteClipboardComponents },
+        { label: "Colar", disabled: !(Array.isArray(sheet._clipboard) ? sheet._clipboard.length : clipboardHasContent(sheet._clipboard)), action: pasteClipboardComponents },
         { separator: true },
         { label: "Novo", children: [
           { label: "Card", action: async () => sheet._addComponent("custom-card", { template: { customLabel: "Card", text: "" } }) }
@@ -415,7 +404,18 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.();
       openComponentInspector();
     }, true);
-    const saveAfterGesture = async touched => { await sheet._saveCanvas(html, touched); };
+    // Falha de gravação do Canvas: registra, avisa o usuário UMA vez (o erro é marcado para que outra camada que o
+    // receba depois não repita o aviso) e deixa o chamador desfazer o efeito visual. O histórico já foi descartado
+    // por `_writeLayouts`/`_saveCanvas` através do token.
+    const reportPersistFailure = (error, message) => {
+      console.error("NEXUS | Falha ao gravar o layout do Canvas", error);
+      if (error && typeof error === "object") {
+        if (error.nexusUserNotified) return;
+        try { error.nexusUserNotified = true; } catch (_error) { /* objeto congelado: segue sem marca */ }
+      }
+      globalThis.ui?.notifications?.error?.(message);
+    };
+    const saveAfterGesture = async (touched, history = null) => { await sheet._saveCanvas(html, touched, { history }); };
     const clearPointerIntent = () => {
       sheet._nexusInteractionActive = false;
       delete canvas.dataset.nexusGestureActive;
@@ -664,7 +664,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const touchedIds = shouldSave ? gesture.starts.map(item => item.el.dataset.id) : [];
       // History is captured only after a successful pointerup. A canceled gesture
       // must not leave a no-op entry in the undo stack.
-      if (shouldSave) sheet._captureHistory();
+      const history = shouldSave ? sheet._captureHistory() : null;
+      const finishedGesture = gesture;
       gesture = null;
       sheet._nexusInteractionActive = false;
       delete canvas.dataset.nexusGestureActive;
@@ -673,7 +674,15 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       renderGroups();
       scheduleConnectedCorners();
       if (shouldSave) {
-        await saveAfterGesture(touchedIds);
+        try { await saveAfterGesture(touchedIds, history); }
+        catch (error) {
+          // Nada foi persistido: devolve a geometria de antes do gesto para a tela não sugerir sucesso.
+          restoreCanvasGestureStart(finishedGesture);
+          renderGroups();
+          scheduleConnectedCorners();
+          reportPersistFailure(error, "Não foi possível salvar a alteração no Canvas: a gravação falhou. A posição e o tamanho anteriores foram mantidos.");
+          return;
+        }
         sheet._refreshBoundComponents?.();
       }
     };
@@ -716,6 +725,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }));
     };
     let keyboardMoveHistoryCaptured = false;
+    let keyboardMoveHistory = null;
     let keyboardMoveTouched = new Set();
     let keyboardMoveFrame = 0;
     let keyboardMoveDeltaX = 0;
@@ -733,7 +743,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       keyboardMoveElements = getMovableCanvasElements(keyboardMoveAllElements, sheet._selectedIds);
       if (!keyboardMoveElements.length) return false;
       keyboardMoveStarts = keyboardMoveElements.map(el => ({ el, ...rectOf(el) }));
-      sheet._captureHistory();
+      keyboardMoveHistory = sheet._captureHistory();
       canvas.dataset.nexusGestureActive = "true";
       keyboardMoveHistoryCaptured = true;
       keyboardMoveTouched = new Set();
@@ -772,6 +782,9 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       else if (keyboardMovePending) applyKeyboardMoveFrame();
       if (!keyboardMoveHistoryCaptured) return;
       const touched = [...keyboardMoveTouched];
+      const history = keyboardMoveHistory;
+      const startsBeforeFlush = keyboardMoveStarts;
+      keyboardMoveHistory = null;
       keyboardMoveHistoryCaptured = false;
       keyboardMoveTouched = new Set();
       keyboardMoveElements = [];
@@ -785,14 +798,30 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if (touched.length) {
         renderGroups();
         scheduleConnectedCorners();
-        try { await saveAfterGesture(touched); }
+        try { await saveAfterGesture(touched, history); }
+        catch (error) {
+          restoreCanvasGestureStart({ starts: startsBeforeFlush });
+          renderGroups();
+          scheduleConnectedCorners();
+          reportPersistFailure(error, "Não foi possível salvar a movimentação no Canvas: a gravação falhou. A posição anterior foi mantida.");
+        }
         finally { restoreCanvasKeyboardFocus(); }
-      }
+      } else if (history) sheet._discardHistory?.(history);
     };
     const keyboardMoveKeyUp = event => {
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) void flushKeyboardMove();
     };
     const keyboardMoveBlur = () => { void flushKeyboardMove(); };
+    // Desfazer/refazer: se a gravação falhar, `_restoreHistory` já mantém as pilhas intactas; aqui só se avisa o usuário
+    // (antes a rejeição escapava do atalho sem feedback e sem devolver o foco ao Canvas).
+    const restoreHistorySafely = async (stack, other) => {
+      try { return await sheet._restoreHistory(stack, other); }
+      catch (error) {
+        console.error("NEXUS | Falha ao restaurar o histórico", error);
+        globalThis.ui?.notifications?.error?.("Não foi possível desfazer/refazer: a gravação do layout falhou. O histórico foi mantido.");
+        return false;
+      }
+    };
         const keyHandler=async event=>{
       const isTypingTarget = event.target?.matches?.("input,textarea,select,[contenteditable=true]") || event.target?.isContentEditable;
       const inlinePanel = sheet.element?.querySelector(".nexus-appearance-drawer");
@@ -826,8 +855,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }
       if (!focusedInCanvas || focusedInPanel || isTypingTarget) return;
       const mod=event.ctrlKey||event.metaKey;
-      if(mod&&event.key.toLowerCase()==="z"){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();if(event.shiftKey)await sheet._restoreHistory(sheet._redoStack,sheet._undoStack);else await sheet._restoreHistory(sheet._undoStack,sheet._redoStack);restoreCanvasKeyboardFocus();return;}
-      if(mod&&event.key.toLowerCase()==="y"){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();await sheet._restoreHistory(sheet._redoStack,sheet._undoStack);restoreCanvasKeyboardFocus();return;}
+      if(mod&&event.key.toLowerCase()==="z"){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();if(event.shiftKey)await restoreHistorySafely(sheet._redoStack,sheet._undoStack);else await restoreHistorySafely(sheet._undoStack,sheet._redoStack);restoreCanvasKeyboardFocus();return;}
+      if(mod&&event.key.toLowerCase()==="y"){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();await restoreHistorySafely(sheet._redoStack,sheet._undoStack);restoreCanvasKeyboardFocus();return;}
       if(mod&&event.key.toLowerCase()==="c"){
         if(!copySelectedComponents())return;
         event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();return;
@@ -991,12 +1020,17 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const rect = getCanvasDropRect(dropPoint, {
         width: layout.width, height: layout.height, snapEnabled: layout.snapEnabled, gridSize: layout.gridSize
       }, COMPONENTS[type]);
-      sheet._captureHistory();
+      const history = sheet._captureHistory();
       const id = `cmp-${foundry.utils.randomID(8)}`;
       layout.components.push({ id, type, ...rect, z: 0,
         stackOrder: Math.max(-1, ...layout.components.map(component => Number(component.stackOrder) || 0)) + 1 });
+      try { await sheet._writeLayouts(layouts,active,{ history }); }
+      catch (error) {
+        // Nada foi persistido: a seleção atual e o layout permanecem como estavam; sem render de "sucesso".
+        reportPersistFailure(error, "Não foi possível adicionar o componente: a gravação do layout falhou. Nada foi alterado.");
+        return;
+      }
       sheet._selectedIds = new Set([id]);
-      await sheet._writeLayouts(layouts,active);
       sheet.render({ force: true });
     });
 }

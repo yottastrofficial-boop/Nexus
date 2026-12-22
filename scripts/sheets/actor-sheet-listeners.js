@@ -438,9 +438,9 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const layouts = await sheet._readLayouts(), active = sheet._activeLayoutId();
       const component = layouts[active]?.components?.find(item => item.id === componentId);
       if (!component) return;
-      sheet._captureHistory();
+      const history = sheet._captureHistory();
       component.localValue = String(input.value ?? "").slice(0, 5000);
-      await sheet._writeLayouts(layouts, active);
+      await sheet._writeLayouts(layouts, active, { history });
     });
     activateActorPropertyValueListeners(sheet, inspectorNamespace, isSheetOwnedControl, dependencies);
     html.find("[data-config-system-path]").on("change", event => { const input = event.currentTarget; input.dataset.systemPath = input.dataset.configSystemPath; sheet._updateSystemValue(input); });
@@ -449,16 +449,16 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const layouts = await sheet._readLayouts(), active = sheet._activeLayoutId();
       const component = layouts[active]?.components?.find(item => item.id === id);
       if (!component) return;
-      sheet._captureHistory(); component.sheetCode = String(input.value ?? "").slice(0, 24);
-      await sheet._writeLayouts(layouts, active);
+      const history = sheet._captureHistory(); component.sheetCode = String(input.value ?? "").slice(0, 24);
+      await sheet._writeLayouts(layouts, active, { history });
     });
     html.find("[data-config-component-text]").on("change", async event => {
       const input = event.currentTarget, id = input.dataset.componentId;
       const layouts = await sheet._readLayouts(), active = sheet._activeLayoutId();
       const component = layouts[active]?.components?.find(item => item.id === id);
       if (!component) return;
-      sheet._captureHistory(); component.text = String(input.value ?? "").slice(0, 500);
-      await sheet._writeLayouts(layouts, active);
+      const history = sheet._captureHistory(); component.text = String(input.value ?? "").slice(0, 500);
+      await sheet._writeLayouts(layouts, active, { history });
     });
     sheet._nexusSheetLibraryContextCleanup?.();
     sheet._nexusSheetLibraryContextCleanup = null;
@@ -517,8 +517,8 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       if (!componentId || !Number.isInteger(index) || index < 0) return;
       const layouts = await sheet._readLayouts(), active = sheet._activeLayoutId(), layout = layouts[active];
       const component = layout?.components?.find(item => item.id === componentId); if (!component) return;
-      sheet._captureHistory(); component.cells ??= []; component.cells[index] = String(input.value).slice(0, 120);
-      await sheet._writeLayouts(layouts, active);
+      const history = sheet._captureHistory(); component.cells ??= []; component.cells[index] = String(input.value).slice(0, 120);
+      await sheet._writeLayouts(layouts, active, { history });
     });
     html.find("[data-layout-select]").on("change", event => sheet._switchLayout(event.currentTarget.value));
     html.find("[data-layout-name]").on("change", event => sheet._updateLayoutName(event.currentTarget.value));
@@ -842,7 +842,6 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         ui.notifications?.warn?.("O componente associado a este editor não está mais disponível. Atualize a seleção antes de continuar.");
         return false;
       }
-      if (options.captureHistory !== false) sheet._captureHistory();
       const data = { interactionId, componentId, triggerIndex: control.dataset.triggerIndex, conditionIndex: control.dataset.conditionIndex, actionIndex: control.dataset.actionIndex, ruleIndex: control.dataset.ruleIndex, direction: control.dataset.direction, sourcePath: control.dataset.sourcePath };
       if (command === "save-flow") {
         const flow = getComponentInteractions(component).find(item => item.id === interactionId);
@@ -872,7 +871,8 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       }
       if (command === "remove-flow" && activeInteractionId === interactionId) activeInteractionId = component.interactions?.[0]?.id ?? "";
       if (command !== "save-flow") {
-        await sheet._writeLayouts(layouts, active, { render: false });
+        const history = options.captureHistory !== false ? sheet._captureHistory() : null;
+        await sheet._writeLayouts(layouts, active, { render: false, history });
         const liveComponent = sheet._currentLayout?.components?.find(item => item.id === componentId);
         if (liveComponent && Array.isArray(component.interactions)) liveComponent.interactions = structuredClone(component.interactions);
         if (liveComponent) {
@@ -970,10 +970,8 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const componentId = control.dataset.componentId || control.closest("[data-property-presentation-editor]")?.dataset.componentId;
       const component = sheet._currentLayout?.components?.find(item => item.id === componentId);
       if (!component) return;
-      if (control.dataset.nexusPresentationHistoryCaptured !== "true") {
-        sheet._captureHistory();
-        control.dataset.nexusPresentationHistoryCaptured = "true";
-      }
+      // Histórico: capturado em `change`, junto da gravação (o snapshot lê o dado persistido, então o estado
+      // anterior é o mesmo). Capturar a cada `input` deixava passo falso se o `change` não viesse ou a gravação falhasse.
       applyInteractionEditorChange(component, {
         scope: control.dataset.interactionScope,
         interactionId: control.dataset.interactionId || "",
@@ -986,12 +984,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       const control = event.currentTarget;
       event.stopPropagation();
       const isPresentationField = control.dataset.interactionScope?.startsWith("propertyPresentation");
-      const historyAlreadyCaptured = control.dataset.nexusPresentationHistoryCaptured === "true";
-      await persistInteractionEditor(control, null, {
-        render: !isPresentationField,
-        captureHistory: !isPresentationField || !historyAlreadyCaptured
-      });
-      if (isPresentationField) delete control.dataset.nexusPresentationHistoryCaptured;
+      await persistInteractionEditor(control, null, { render: !isPresentationField });
     });
     const getTextStyleTarget = () => sheet._textStyleTarget === "heading" ? "heading" : "content";
     const getInspectorComponentId = () => {
@@ -1087,7 +1080,6 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         return;
       }
       if (key === "updateSource") { component.updateSource = !!input.checked; await sheet._writeLayouts(layouts,active); renderSheetIfOpen({force:true}); return; }
-      sheet._captureHistory();
       if(key==="width") component.w=clamp(Number(input.value)||component.w,20,layout.width);
       else if(key==="height") component.h=clamp(Number(input.value)||component.h,20,layout.height);
       else if(key==="x") component.x=clamp(Number(input.value)||0,0,layout.width-component.w);
@@ -1167,7 +1159,8 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       else if(key==="rows") component.rows=clamp(Number(input.value)||3,1,20);
       else if(key==="columns") component.columns=clamp(Number(input.value)||3,1,12);
       else if(key==="placeholder") component.placeholder=String(input.value).slice(0,100);
-      await sheet._writeLayouts(layouts,active);
+      const history = sheet._captureHistory();
+      await sheet._writeLayouts(layouts,active,{ history });
       sheet._componentEditorTargetId = id;
       sheet._selectedIds = new Set([id]);
       restoreEditorViewport();
@@ -1293,9 +1286,9 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         return;
       }
       if (String(group.parentGroupId ?? "") === parentId) return;
-      sheet._captureHistory();
+      const history = sheet._captureHistory();
       group.parentGroupId = parentId;
-      await sheet._writeLayouts(layouts, active);
+      await sheet._writeLayouts(layouts, active, { history });
       sheet._selectedGroupId = groupId;
       sheet._selectedIds = new Set(sheet._groupHierarchy?.descendants.get(groupId) ?? []);
       renderSheetIfOpen({ force: true });
@@ -1303,7 +1296,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
     html.find("[data-group-setting]").on("change", async event => {
       const input=event.currentTarget,groupId=sheet._selectedGroupId;if(!groupId)return;
       const layouts=await sheet._readLayouts(),active=sheet._activeLayoutId(),layout=layouts[active],group=layout?.groups?.find(item=>item.id===groupId);if(!group)return;
-      sheet._captureHistory();const key=input.dataset.groupSetting,value=input.type==="checkbox"?input.checked:input.value;
+      const history = sheet._captureHistory();const key=input.dataset.groupSetting,value=input.type==="checkbox"?input.checked:input.value;
       if(key==="name")group.name=String(value??"").trim().slice(0,48)||"Grupo";
       else if(key==="title")group.title=String(value??"").slice(0,48);
       else if(key==="kind"){group.kind=["folder","container","section"].includes(value)?value:"container";if(group.kind==="section"&&group.showHeader===undefined)group.showHeader=true;}
@@ -1315,26 +1308,26 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       else if(key==="borderRadius")group.borderRadius=clamp(Number(value)||0,0,32);
       else if(key==="backgroundColor"||key==="borderColor")group[key]=String(value);
       sheet._currentLayout=sheet._normalizeLayout(layout);layouts[active]=sheet._currentLayout;
-      await sheet._writeLayouts(layouts,active);renderSheetIfOpen({force:true});
+      await sheet._writeLayouts(layouts,active, { history });renderSheetIfOpen({force:true});
     });
     html.find("[data-component-setting-reset]").on("click", async event => {
       const id = sheet._componentEditorTargetId ?? [...(sheet._selectedIds ?? [])][0]; if (!id) return;
       const key = event.currentTarget.dataset.componentSettingReset;
       const layouts = await sheet._readLayouts(), active = sheet._activeLayoutId(), component = layouts[active]?.components?.find(item => item.id === id); if (!component) return;
-      sheet._captureHistory(); delete component[key]; await sheet._writeLayouts(layouts, active); renderSheetIfOpen({ force: true });
+      const history = sheet._captureHistory(); delete component[key]; await sheet._writeLayouts(layouts, active, { history }); renderSheetIfOpen({ force: true });
     });
     html.find("[data-component-reset]").on("click", async event => {
       const id = getInspectorComponentId(); if (!id) return;
       const kind=event.currentTarget.dataset.componentReset;
       const layouts=await sheet._readLayouts(), active=sheet._activeLayoutId(), layout=layouts[active];
       const component=layout?.components?.find(item=>item.id===id); if(!component)return;
-      sheet._captureHistory();
+      const history = sheet._captureHistory();
       if(kind==="style") for(const key of ["backgroundColor","borderColor","borderRadius","opacity"]) delete component[key];
       if(kind==="typography") { delete component.fontSize; delete component.fontFamily; delete component.headingFontSize; delete component.headingFontFamily; delete component.contentStyle; delete component.headingStyle; delete component.labelPosition; }
       if(kind==="token") { delete component.tokenImage; delete component.tokenFallback; }
       if(kind==="resource") Object.assign(component,{sheetContent1:component.sheetCode??"PV",sheetContent2:({PV:"❤️",PM:"💧",PE:"⚡"})[String(component.sheetCode??"PV").toUpperCase()]??"✦",sheetColor:({PV:"#d94b4b",PM:"#3979d8",PE:"#39a86b",REC:"#8b9bad"})[String(component.sheetCode??"PV").toUpperCase()]??"#8b9bad",sheetTrackColor:"#080d14",sheetOrientation:"horizontal",previewCurrent:32,previewMax:40});
       if(kind==="attribute") { Object.assign(component,{text:"Força",dataPath:"attributes.for",attributePreset:"for"}); }
-      await sheet._writeLayouts(layouts,active); sheet._currentLayout = layout;
+      await sheet._writeLayouts(layouts,active, { history }); sheet._currentLayout = layout;
       const componentNode = sheet.element?.querySelector(`.nexus-component[data-id="${CSS.escape(component.id)}"]`);
       if (componentNode && kind === "typography") {
         componentNode.style.setProperty("--nexus-component-font-size", `${layout.fontSize ?? 13}px`);
@@ -1350,8 +1343,8 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
     html.find("[data-group-reset]").on("click", async () => {
       const groupId=sheet._selectedGroupId;if(!groupId)return;
       const layouts=await sheet._readLayouts(),active=sheet._activeLayoutId(),group=layouts[active]?.groups?.find(item=>item.id===groupId);if(!group)return;
-      sheet._captureHistory(); delete group.backgroundColor; delete group.borderColor; delete group.borderRadius;
-      await sheet._writeLayouts(layouts,active); renderSheetIfOpen({force:true});
+      const history = sheet._captureHistory(); delete group.backgroundColor; delete group.borderColor; delete group.borderRadius;
+      await sheet._writeLayouts(layouts,active, { history }); renderSheetIfOpen({force:true});
     });
     const appWindow = html[0].closest(".application, .window-app");
     if (appWindow) { appWindow.classList.add("nexus-window"); applyScopedTheme(appWindow, sheet._currentLayout ?? {}, { base: false, windowTokens: true }); }

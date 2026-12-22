@@ -32,7 +32,7 @@ assert.match(floating, /\.nexus-tool-panel\[data-tool-panel="style"\] > label\s*
 assert.match(floating, /\.nexus-global-color-grid > label\s*\{[\s\S]*?display: grid;/, "Os rótulos da paleta devem manter a grade de duas colunas.");
 assert.match(floating, /\.nexus-menu-panel:not\(\.nexus-settings-panel\):not\(\.nexus-behavior-editor\):not\(\[data-tool-panel="style"\]\)[\s\S]*?gap: 12px !important;/,
   "O gap padrão não deve ser aplicado à Aparência Global.");
-assert.match(floating, /\.nexus-menu-panel:not\(\.nexus-behavior-editor\):not\(\[data-tool-panel="style"\]\)[\s\S]*?padding: 12px 14px 16px !important;/,
+assert.match(floating, /\.nexus-menu-panel:not\(\.nexus-behavior-editor\):not\(\[data-tool-panel="style"\]\)[\s\S]*?padding: var\(--nexus-space, 8px\) !important;/,
   "O padding padrão não deve ser aplicado à Aparência Global.");
 const appearanceStart = floating.indexOf("/* Global appearance editor:");
 const appearanceEnd = floating.indexOf("/* Actor sheet floating page rail:", appearanceStart);

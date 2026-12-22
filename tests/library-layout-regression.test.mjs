@@ -12,12 +12,12 @@ assert.ok(manifest.styles.indexOf("styles/nexus-library-final-overrides.css") >=
   manifest.styles.indexOf("styles/nexus-library-final-overrides.css") < manifest.styles.indexOf("styles/nexus-actor-sheet-quality.css"),
   "The Library cascade must load after shared styles and before the final actor-sheet-only layer.");
 assert.match(finalCss, /\.nexus-library-panel\s*\{[\s\S]*?grid-template-rows: auto auto auto auto minmax\(0, 1fr\) auto/);
-assert.match(finalCss, /\.nexus-library-body\s*\{[\s\S]*?grid-template-columns: minmax\(190px,[\s\S]*?minmax\(0, 1fr\)/);
-assert.match(finalCss, /\.nexus-library-workspace\s*\{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) 6px minmax\(200px/);
+assert.match(finalCss, /\.nexus-library-body\s*\{[\s\S]*?grid-template-columns: var\(--nexus-library-navigation-width,[\s\S]*?minmax\(0, 1fr\)/);
+assert.match(finalCss, /\.nexus-library-workspace\s*\{[\s\S]*?grid-template-columns: minmax\(0, 1fr\) 6px var\(--nexus-library-inspector-width/);
 assert.match(finalCss, /\.nexus-library-operation-footer\s*\{[\s\S]*?grid-column: 1 \/ -1[\s\S]*?grid-row: 6/);
 assert.match(finalCss, /\.nexus-library-new-menu:not\(\[hidden\]\)[\s\S]*?z-index: 10000/);
-assert.match(finalCss, /\.nexus-library-actions-popover\s*\{[\s\S]*?position: absolute/);
-assert.match(finalCss, /\.nexus-universal-context-menu\s*\{[\s\S]*?max-height: calc\(100vh - 16px\)[\s\S]*?overflow: auto/);
+assert.match(finalCss, /:is\(\.nexus-library-new-menu:not\(\[hidden\]\), \.nexus-library-actions-popover\)\s*\{[\s\S]*?position: absolute/);
+assert.match(read('../scripts/core/context-menu.js'), /menu\.style\.maxHeight[\s\S]*?menu\.style\.overflowY = \"auto\"/);
 
 const narrowMarker = finalCss.indexOf("/* Narrow Library windows");
 const narrowStart = finalCss.indexOf("@media (max-width: 760px)", narrowMarker);
@@ -48,8 +48,8 @@ assert.match(resizers, /setProperty\("--nexus-library-sidebar-width", navigation
   assert.match(application, /normalizeLibraryPanelSizes\(this\._libraryPanelSizes\)/, "A janela deve normalizar os tamanhos preservados dos painéis.");
   assert.deepEqual(normalizeLibraryPanelSizes(undefined), { navigation: 200, inspector: 200 });
   assert.deepEqual(normalizeLibraryPanelSizes({ navigation: 9999, inspector: 9999 }), { navigation: 360, inspector: 460 });
-  assert.deepEqual(normalizeLibraryPanelSizes({ navigation: 1, inspector: 1 }), { navigation: 180, inspector: 200 });
-  assert.deepEqual([LIBRARY_PANEL_LIMITS.navigation.min, LIBRARY_PANEL_LIMITS.navigation.max, LIBRARY_PANEL_LIMITS.inspector.min, LIBRARY_PANEL_LIMITS.inspector.max], [180, 360, 200, 460]);
+  assert.deepEqual(normalizeLibraryPanelSizes({ navigation: 1, inspector: 1 }), { navigation: 200, inspector: 200 });
+  assert.deepEqual([LIBRARY_PANEL_LIMITS.navigation.min, LIBRARY_PANEL_LIMITS.navigation.max, LIBRARY_PANEL_LIMITS.inspector.min, LIBRARY_PANEL_LIMITS.inspector.max], [200, 360, 200, 460]);
 }
 assert.ok(finalCss.includes("NEXUS 1.0.0.259 — authoritative Explorer layout and menu surfaces."),
   "The final Library stylesheet must own the effective Explorer layout.");

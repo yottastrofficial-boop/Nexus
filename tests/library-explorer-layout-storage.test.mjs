@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { normalizeNexusLibraryStore } from "../scripts/core/library-store.js";
+import { createLibraryResourceComparator } from "../scripts/library/catalog-sorting.js";
 import { createFoundryMediaStorageAdapter } from "../scripts/core/media-storage.js";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
@@ -16,7 +17,12 @@ test("Library Name header toggles alphabetical direction", () => {
   assert.match(template, /data-library-sort-name/);
   assert.match(application, /nameSortControl\?\.addEventListener\("click"/);
   assert.match(application, /this\._state\.sortMode === "name-asc" \? "name-desc" : "name-asc"/);
-  assert.match(explorer, /currentSortMode === "name-desc"[\s\S]*?compareText\(right\.name, left\.name\)/);
+  // Comportamento (a lógica de ordenação foi extraída para catalog-sorting.js): "name-desc" inverte "name-asc".
+  const compare = createLibraryResourceComparator("name-desc"), up = createLibraryResourceComparator("name-asc");
+  const sorted = names => names.map(name => ({ name })).sort(compare).map(item => item.name);
+  assert.deepEqual(sorted(["b", "a", "c"]), ["c", "b", "a"]);
+  assert.deepEqual(["b", "a", "c"].map(name => ({ name })).sort(up).map(item => item.name), ["a", "b", "c"]);
+  assert.match(explorer, /createLibraryResourceComparator\(currentSortMode\)/, "o explorador usa o comparador compartilhado");
 });
 
 test("list rows use exactly Name, Category and Type, including folders", () => {

@@ -12,7 +12,7 @@ export const LIBRARY_LIST_COLUMN_MIN = Object.freeze([180, 100, 100]);
 const LIST_COLUMN_INITIAL_MIN = Object.freeze([180, 100, 110]);
 
 export const LIBRARY_PANEL_LIMITS = Object.freeze({
-  navigation: Object.freeze({ fallback: 200, min: 180, max: 360 }),
+  navigation: Object.freeze({ fallback: 200, min: 200, max: 360 }),
   inspector: Object.freeze({ fallback: 200, min: 200, max: 460 })
 });
 
