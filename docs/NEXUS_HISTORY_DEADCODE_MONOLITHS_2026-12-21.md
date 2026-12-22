@@ -34,7 +34,7 @@ Não mudei operações corretas só para uniformizar: `pasteClipboardComponents`
 | `scripts/core/actor-property-resolver.js` | Sem import em `scripts/`; só `tests/actor-property-resolver.test.mjs`. A auditoria `PROPERTY_RUNTIME_INTEGRATION_AUDIT_2026-12-15.md` o registra como contrato genérico "implementado e testado", com integração aos consumidores "ainda não iniciada" e proíbe trocar `resolveNexusBinding()` mecanicamente. | Base planejada, ainda não conectada. **Não é resíduo.** Teste é comportamental (leitura de caminho próprio, segurança de segmentos). |
 | `scripts/sheets/canvas-group-container-prototype.js` + `styles/nexus-canvas-group-dom-prototype.css` | CSS fora de `system.json`/`manifest.json`/`@import` (o cabeçalho diz "experimental, excluído"); JS só em `tests/group-container-prototype.test.mjs` e `validate-package`. ROADMAP 1.0.0.233: protótipo isolado "para homologação"; "a integração definitiva depende desse teste". `RELEASE_STABILITY_POLICY` §6: remover protótipo só após identificar consumidores e registrar em `docs/archive/`. | Experimento deliberado aguardando decisão do dono sobre nova tentativa de containers DOM. **Não removi.** O bloco em `validate-package` que proíbe ligar o renderer experimental à ficha é um guarda válido. |
 
-Decisão pendente (sua): arquivar o protótipo DOM (registrar em `docs/archive/` e remover JS, CSS e 2 testes; o Git preserva) ou mantê-lo até a homologação. Recomendo manter até você decidir sobre containers DOM, pois a remoção é barata de fazer depois e cara de desfazer em contexto.
+**Decisão do dono (2026-12-22): MANTER** o protótipo DOM (JS, CSS, `tests/group-container-prototype.test.mjs` e as proteções em `validate-package`) como experimento reservado para uma possível implementação futura de containers DOM; não integrar à ficha nem alterar seu comportamento. **Manter** também `actor-property-resolver.js` e seus testes como base planejada (sem substituir mecanicamente os mecanismos atuais). Nenhum dos dois foi tocado.
 Também sem uso: 18 exports (maioria constantes), deixados.
 
 ## 4. Testes adicionados e o que realmente executam
@@ -46,7 +46,7 @@ Fixture `tests/helpers/sheet-history-fixture.mjs`: `NexusActorSheet` **real** + 
 - `sheet-history-listeners.test.mjs` (5): handlers reais `config-component-text` e `group-setting` (via jQuery simulado) e `_saveCanvas` com token (falha, sucesso, sem layout).
 - Mutação verificada: remover o `catch`/descarte, remover o token dos listeners e reverter a posição da captura fazem testes falharem.
 
-Lacunas de teste: gestos reais de ponteiro/teclado em `canvas-interactions.js` (`finish`, `flushKeyboardMove`, `drop`) e `persistInteractionEditor`/`component-setting` com retornos antecipados foram alterados e passam na suíte existente, mas **não têm teste comportamental novo** (dependem de DOM/gesto mais pesado). Só `_saveCanvas` (o elo de gravação) está coberto.
+[Superado pela seção 8 — lacunas tratadas em 2026-12-22.] Lacunas de teste: gestos reais de ponteiro/teclado em `canvas-interactions.js` (`finish`, `flushKeyboardMove`, `drop`) e `persistInteractionEditor`/`component-setting` com retornos antecipados foram alterados e passam na suíte existente, mas **não têm teste comportamental novo** (dependem de DOM/gesto mais pesado). Só `_saveCanvas` (o elo de gravação) está coberto.
 
 ## 5. Resultados
 
@@ -95,4 +95,38 @@ Medidas (linhas / listeners / closures de 1º nível): `activateActorSheetListen
 ### Ordem global sugerida (quando autorizado)
 1. Funções puras com testes (geometria do canvas, filtros do catálogo). 2. `persistInteractionEditor` + inspetor de grupo. 3. Clipboard/drag do canvas. 4. Inspetor de componente. 5. Seções do `_mountExplorer` após contrato de estado. Cada passo: commit próprio, suíte completa, `validate-package`, e homologação no Foundry antes de passar ao seguinte nos itens visuais.
 
-*Este documento não declara o projeto concluído nem pronto para homologação final.*
+
+## 8. Atualização 2026-12-22 — revisão complementar e preparação arquitetural
+
+Decisões do dono aplicadas: manter protótipo DOM e `actor-property-resolver` (§3); fechar as lacunas de teste do histórico; extrair somente funções puras isoláveis em Node; **não** dividir `activateActorSheetListeners`, `activateCanvasInteractions` nem `_mountExplorer` antes da homologação correspondente.
+
+### 8.1 Histórico — lacunas fechadas
+Commits: `1881db5`, `a674496`.
+- **`_restoreHistory` com falha de gravação** (código real + ator em memória): falha ao desfazer ou refazer preserva as DUAS pilhas e o dado persistido; a fila serializada não trava (a restauração seguinte funciona); com duas restaurações simultâneas e a 1ª falhando, a 2ª aplica só um passo. Achado: `_restoreHistory` já estava correto; o **atalho Ctrl+Z/Ctrl+Shift+Z/Ctrl+Y** deixava a rejeição escapar (sem aviso e sem devolver o foco ao Canvas). Corrigido com `restoreHistorySafely` (log, notificação de erro, retorna `false`, foco restaurado). Caminho feliz preservado e testado.
+- **Gestos reais do Canvas** (`tests/canvas-gestures-history.test.mjs`, 8 testes; fixture `tests/helpers/canvas-gesture-fixture.mjs`): executa o `activateCanvasInteractions` REAL sobre o mini-DOM. Arrastar = 1 captura e token repassado a `_saveCanvas`; clique sem mover e `pointercancel` = nenhuma captura/gravação; falha na gravação = sem passo falso e o erro continua visível; teclado (várias setas) = 1 captura e 1 gravação no `keyup`; seleção bloqueada = nenhuma captura; `drop` com sucesso/tipo inválido/falha; Ctrl+Z/Y com falha.
+- **`component-setting` e `persistInteractionEditor`** (`tests/sheet-history-listeners.test.mjs`, agora 7 testes): caminho inválido (`customBinding`) e componente fora do dado persistido = sem passo; valor válido = 1 passo com estado anterior exato; falha = 0 passo e dado intacto; `add-flow` = 1 passo, falha = 0 e usuário avisado; `remove-flow`/`save-flow`/`add-library-flow` recusados = 0 passos e dado intacto.
+- Mutação verificada: remover o token de `_saveCanvas`, capturar cedo demais (pointer, component-setting, interações) e remover o tratamento do atalho fazem testes falharem.
+- O que é simulado: ficha do Canvas (registrador mínimo cujo `_saveCanvas`/`_writeLayouts` seguem o contrato "falha ⇒ descarta o token", já provado na ficha real), rAF síncrono, geometria dos elementos, jQuery, `_replace`, `CSS.escape`. Não é Foundry.
+
+### 8.2 Extrações puras (sem mudança de comportamento)
+- `4b25b73` — `scripts/core/canvas-geometry.js` ganhou `clampCanvasBox`, `computeMoveAlignment`, `computeResizeAlignment`, `getResizeEdge`, `getRectsUnion`; `canvas-interactions.js` delega (as guias continuam desenhadas no closure; a duplicata local `anchors` virou `getAxisAnchors`). Teste (`canvas-geometry-extraction.test.mjs`, 6) compara com cópia literal da implementação anterior em milhares de entradas pseudoaleatórias (inclusive fora dos limites e com encaixes reais) e verifica que a entrada não é alterada.
+- `2572131` — novo `scripts/library/catalog-sorting.js`: `filterLibraryVisibleResources`, `createLibraryResourceComparator`, `getLibraryFolderEntries`; `render()` do explorador delega. Teste (`catalog-sorting-extraction.test.mjs`, 2) compara com o bloco literal anterior em mais de 5.000 cenários (13 modos × 4 visões). Três asserções de TEXTO sobre a ordenação (`library-ui-contract`, `library-explorer-layout-storage`) foram reapontadas ao comportamento do comparador, mantendo a intenção (nome alterna sentido; tamanho/data/tags ordenam nos dois sentidos).
+- Contratos públicos e dados persistidos: inalterados; `createLibraryCatalogExplorer` mantém a mesma API. Nada de `game.nexus.*`, formatos ou CSS tocado. Os monólitos continuam como estavam (apenas menores por delegação, sem divisão de responsabilidades).
+
+### 8.3 Resultados
+Suíte: 177/177 arquivos; `validate-package` exit 0 (Node local, sem Foundry).
+
+### 8.4 Riscos ainda pendentes
+- Tudo acima é automatizado em Node; **nenhum** fluxo foi observado no Foundry 14.360 (gestos reais de ponteiro/teclado, `drop` a partir da Biblioteca, Ctrl+Z após falha real de `actor.update`, edição no inspetor).
+- O pointerup/`drop` com falha de gravação ainda propaga a rejeição do listener (erro visível no console, sem aviso ao usuário); o histórico fica consistente, mas não há notificação nesses dois fluxos (decisão de UX pendente).
+- Fixture de gestos usa ficha simulada: a integração real `finish` → `_saveCanvas` real está coberta por partes (wiring aqui, `_saveCanvas` real em `sheet-history-listeners`), não de ponta a ponta.
+- `_replace`/`_del` e jQuery no V14: confirmação oficial continua pendente.
+- Editor de apresentação ainda atualiza `_currentLayout` em memória a cada tecla.
+
+### 8.5 O que continua dependendo de homologação real
+Qualquer divisão de `activateActorSheetListeners`, `activateCanvasInteractions` ou `_mountExplorer`; validação visual/funcional de arrastar, teclado, soltar da Biblioteca e desfazer/refazer no Foundry 14.360; a integração (ou arquivamento) do protótipo de containers DOM e do `actor-property-resolver`.
+
+### 8.6 Próximos passos seguros (sem homologação)
+Mais extrações puras com oráculo (por exemplo, `otherRects` com dados em vez de elementos, cálculo de `smartKeys` do catálogo, helpers de `keyboardMove`), sempre com teste contra a implementação anterior e sem tocar em listeners ou ciclo de vida.
+
+*Este documento não declara a consolidação concluída nem o projeto pronto para homologação final.*
