@@ -1800,7 +1800,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
     return layouts;
   }
 
-  async _writeLayouts(layouts, active, { render = true } = {}) {
+  /**
+   * Grava os layouts do ator. `history` recebe o token de `_captureHistory()` da operação: se a gravação
+   * falhar, a captura é descartada aqui e o desfazer/refazer permanece como estava.
+   */
+  async _writeLayouts(layouts, active, { render = true, history = null } = {}) {
     const queueKey = this.actor.uuid ?? this.actor;
     const scheduledBase = layoutReadSnapshots.get(layouts);
     const previousPending = layoutPendingSnapshots.get(queueKey);
@@ -1876,6 +1880,9 @@ export class NexusActorSheet extends NexusActorSheetBase {
     layoutWriteQueues.set(queueKey, operation);
     try {
       return await operation;
+    } catch (error) {
+      if (history) this._discardHistory(history);
+      throw error;
     } finally {
       if (layoutWriteQueues.get(queueKey) === operation) layoutWriteQueues.delete(queueKey);
       if (layoutPendingSnapshots.get(queueKey) === pendingSnapshot) layoutPendingSnapshots.delete(queueKey);
