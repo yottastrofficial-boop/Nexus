@@ -56,14 +56,42 @@ test("clique sem mover e gesto cancelado: nenhuma captura, nenhuma gravação", 
   } finally { fx.restore(); }
 });
 
-test("arrastar com falha na gravação: sem passo falso (token descartado) e o erro sobe do pointerup", async () => {
+test("arrastar com falha na gravação: nenhuma rejeição solta, UM aviso, sem passo falso, geometria e seleção preservadas", async () => {
   const fx = await mount({ saveFails: true });
   try {
     down(fx, "a", 150, 130); move(fx, 190, 130);
-    const rejections = await collectRejections(() => silence(async () => { fire(fx.canvas, "pointerup", { pointerId: 1, clientX: 190, clientY: 130 }); }));
+    assert.equal(el(fx, "a").style.left, "140px", "durante o gesto a tela acompanha o ponteiro");
+    const rejections = await collectRejections(() => silence(async () => { await up(fx, 190, 130); }));
+    assert.deepEqual(rejections, [], "nenhuma rejeição sem tratamento");
     assert.equal(fx.saves.length, 1, "tentou gravar");
-    assert.match(String(rejections[0]?.message), /falha ao gravar/, "o erro continua visível (não é engolido)");
+    assert.equal(fx.notifications.length, 1);
+    assert.match(fx.notifications[0], /Não foi possível salvar a alteração no Canvas/);
     assert.equal(fx.history.length, 0, "nenhuma entrada falsa em desfazer");
+    assert.equal(el(fx, "a").style.left, "100px", "geometria anterior restaurada: a tela não sugere sucesso");
+    assert.deepEqual([...fx.sheet._selectedIds], ["a"], "seleção preservada");
+    assert.equal(fx.layout.components[0].x, 100, "dado do layout intacto");
+  } finally { fx.restore(); }
+});
+
+test("arrastar com sucesso: nenhum aviso de erro e UMA captura", async () => {
+  const ok = await mount();
+  try {
+    down(ok, "a", 150, 130); move(ok, 190, 130); await up(ok, 190, 130);
+    assert.equal(ok.notifications.length, 0, "sucesso não notifica erro");
+    assert.equal(ok.history.length, 1);
+    assert.equal(el(ok, "a").style.left, "140px");
+  } finally { ok.restore(); }
+});
+
+test("falha já comunicada por outra camada (erro marcado) não gera aviso duplicado", async () => {
+  const fx = await mount({ saveFails: true });
+  try {
+    const original = fx.sheet._saveCanvas;
+    fx.sheet._saveCanvas = async (...args) => { try { await original(...args); } catch (error) { error.nexusUserNotified = true; throw error; } };
+    down(fx, "a", 150, 130); move(fx, 190, 130);
+    await collectRejections(() => silence(async () => { await up(fx, 190, 130); }));
+    assert.equal(fx.notifications.length, 0);
+    assert.equal(el(fx, "a").style.left, "100px", "mesmo sem novo aviso, a tela volta ao estado persistido");
   } finally { fx.restore(); }
 });
 
@@ -115,13 +143,48 @@ test("soltar componente: sucesso = 1 captura e gravação com token; tipo invál
   } finally { fx.restore(); }
 });
 
-test("soltar componente com falha na gravação: token descartado (sem passo falso)", async () => {
+test("soltar componente com falha na gravação: UM aviso, sem rejeição solta, sem passo falso, seleção e render preservados", async () => {
   const fx = await mount({ saveFails: true });
   try {
+    fx.sheet._selectedIds = new Set(["b"]);
+    let renders = 0; fx.sheet.render = () => { renders++; };
     const rejections = await collectRejections(() => silence(() => drop(fx)));
-    assert.match(String(rejections[0]?.message), /falha ao gravar/);
+    assert.deepEqual(rejections, []);
+    assert.equal(fx.notifications.length, 1);
+    assert.match(fx.notifications[0], /Não foi possível adicionar o componente/);
     assert.equal(fx.history.length, 0);
+    assert.deepEqual([...fx.sheet._selectedIds], ["b"], "seleção anterior preservada (o novo componente não foi criado)");
+    assert.equal(renders, 0, "nenhum render de sucesso");
     assert.ok(fx.events.includes("write"));
+  } finally { fx.restore(); }
+});
+
+test("soltar componente com sucesso: seleciona o novo componente, renderiza e não notifica erro", async () => {
+  const fx = await mount();
+  try {
+    let renders = 0; fx.sheet.render = () => { renders++; };
+    await drop(fx);
+    assert.equal(fx.notifications.length, 0);
+    assert.equal(renders, 1);
+    assert.equal(fx.sheet._selectedIds.size, 1);
+    assert.ok(![...fx.sheet._selectedIds].some(id => ["a", "b"].includes(id)));
+  } finally { fx.restore(); }
+});
+
+test("teclado com falha na gravação: UM aviso, sem rejeição solta, posição restaurada, sem passo falso", async () => {
+  const fx = await mount({ saveFails: true });
+  try {
+    fx.sheet._selectedIds = new Set(["a"]);
+    const press = key => { const e = new KeyboardEvent("keydown", { key }); e.target = fx.canvas; return Promise.all([...(fx.handlers.get("keydown") ?? [])].map(h => h(e))); };
+    const rejections = await collectRejections(() => silence(async () => {
+      await press("ArrowRight");
+      for (const h of [...(fx.handlers.get("keyup") ?? [])]) await h(new KeyboardEvent("keyup", { key: "ArrowRight" }));
+    }));
+    assert.deepEqual(rejections, []);
+    assert.equal(fx.notifications.length, 1);
+    assert.match(fx.notifications[0], /movimentação no Canvas/);
+    assert.equal(el(fx, "a").style.left, "100px");
+    assert.equal(fx.history.length, 0);
   } finally { fx.restore(); }
 });
 

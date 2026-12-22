@@ -404,6 +404,17 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       event.preventDefault(); event.stopPropagation(); event.stopImmediatePropagation?.();
       openComponentInspector();
     }, true);
+    // Falha de gravação do Canvas: registra, avisa o usuário UMA vez (o erro é marcado para que outra camada que o
+    // receba depois não repita o aviso) e deixa o chamador desfazer o efeito visual. O histórico já foi descartado
+    // por `_writeLayouts`/`_saveCanvas` através do token.
+    const reportPersistFailure = (error, message) => {
+      console.error("NEXUS | Falha ao gravar o layout do Canvas", error);
+      if (error && typeof error === "object") {
+        if (error.nexusUserNotified) return;
+        try { error.nexusUserNotified = true; } catch (_error) { /* objeto congelado: segue sem marca */ }
+      }
+      globalThis.ui?.notifications?.error?.(message);
+    };
     const saveAfterGesture = async (touched, history = null) => { await sheet._saveCanvas(html, touched, { history }); };
     const clearPointerIntent = () => {
       sheet._nexusInteractionActive = false;
@@ -654,6 +665,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       // History is captured only after a successful pointerup. A canceled gesture
       // must not leave a no-op entry in the undo stack.
       const history = shouldSave ? sheet._captureHistory() : null;
+      const finishedGesture = gesture;
       gesture = null;
       sheet._nexusInteractionActive = false;
       delete canvas.dataset.nexusGestureActive;
@@ -662,7 +674,15 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       renderGroups();
       scheduleConnectedCorners();
       if (shouldSave) {
-        await saveAfterGesture(touchedIds, history);
+        try { await saveAfterGesture(touchedIds, history); }
+        catch (error) {
+          // Nada foi persistido: devolve a geometria de antes do gesto para a tela não sugerir sucesso.
+          restoreCanvasGestureStart(finishedGesture);
+          renderGroups();
+          scheduleConnectedCorners();
+          reportPersistFailure(error, "Não foi possível salvar a alteração no Canvas: a gravação falhou. A posição e o tamanho anteriores foram mantidos.");
+          return;
+        }
         sheet._refreshBoundComponents?.();
       }
     };
@@ -763,6 +783,7 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if (!keyboardMoveHistoryCaptured) return;
       const touched = [...keyboardMoveTouched];
       const history = keyboardMoveHistory;
+      const startsBeforeFlush = keyboardMoveStarts;
       keyboardMoveHistory = null;
       keyboardMoveHistoryCaptured = false;
       keyboardMoveTouched = new Set();
@@ -778,6 +799,12 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
         renderGroups();
         scheduleConnectedCorners();
         try { await saveAfterGesture(touched, history); }
+        catch (error) {
+          restoreCanvasGestureStart({ starts: startsBeforeFlush });
+          renderGroups();
+          scheduleConnectedCorners();
+          reportPersistFailure(error, "Não foi possível salvar a movimentação no Canvas: a gravação falhou. A posição anterior foi mantida.");
+        }
         finally { restoreCanvasKeyboardFocus(); }
       } else if (history) sheet._discardHistory?.(history);
     };
@@ -997,8 +1024,13 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       const id = `cmp-${foundry.utils.randomID(8)}`;
       layout.components.push({ id, type, ...rect, z: 0,
         stackOrder: Math.max(-1, ...layout.components.map(component => Number(component.stackOrder) || 0)) + 1 });
+      try { await sheet._writeLayouts(layouts,active,{ history }); }
+      catch (error) {
+        // Nada foi persistido: a seleção atual e o layout permanecem como estavam; sem render de "sucesso".
+        reportPersistFailure(error, "Não foi possível adicionar o componente: a gravação do layout falhou. Nada foi alterado.");
+        return;
+      }
       sheet._selectedIds = new Set([id]);
-      await sheet._writeLayouts(layouts,active,{ history });
       sheet.render({ force: true });
     });
 }
