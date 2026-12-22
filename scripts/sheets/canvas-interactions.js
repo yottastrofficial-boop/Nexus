@@ -805,6 +805,16 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) void flushKeyboardMove();
     };
     const keyboardMoveBlur = () => { void flushKeyboardMove(); };
+    // Desfazer/refazer: se a gravação falhar, `_restoreHistory` já mantém as pilhas intactas; aqui só se avisa o usuário
+    // (antes a rejeição escapava do atalho sem feedback e sem devolver o foco ao Canvas).
+    const restoreHistorySafely = async (stack, other) => {
+      try { return await sheet._restoreHistory(stack, other); }
+      catch (error) {
+        console.error("NEXUS | Falha ao restaurar o histórico", error);
+        globalThis.ui?.notifications?.error?.("Não foi possível desfazer/refazer: a gravação do layout falhou. O histórico foi mantido.");
+        return false;
+      }
+    };
         const keyHandler=async event=>{
       const isTypingTarget = event.target?.matches?.("input,textarea,select,[contenteditable=true]") || event.target?.isContentEditable;
       const inlinePanel = sheet.element?.querySelector(".nexus-appearance-drawer");
@@ -838,8 +848,8 @@ export function activateCanvasInteractions(sheet, html, dependencies) {
       }
       if (!focusedInCanvas || focusedInPanel || isTypingTarget) return;
       const mod=event.ctrlKey||event.metaKey;
-      if(mod&&event.key.toLowerCase()==="z"){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();if(event.shiftKey)await sheet._restoreHistory(sheet._redoStack,sheet._undoStack);else await sheet._restoreHistory(sheet._undoStack,sheet._redoStack);restoreCanvasKeyboardFocus();return;}
-      if(mod&&event.key.toLowerCase()==="y"){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();await sheet._restoreHistory(sheet._redoStack,sheet._undoStack);restoreCanvasKeyboardFocus();return;}
+      if(mod&&event.key.toLowerCase()==="z"){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();if(event.shiftKey)await restoreHistorySafely(sheet._redoStack,sheet._undoStack);else await restoreHistorySafely(sheet._undoStack,sheet._redoStack);restoreCanvasKeyboardFocus();return;}
+      if(mod&&event.key.toLowerCase()==="y"){event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();await restoreHistorySafely(sheet._redoStack,sheet._undoStack);restoreCanvasKeyboardFocus();return;}
       if(mod&&event.key.toLowerCase()==="c"){
         if(!copySelectedComponents())return;
         event.preventDefault();event.stopPropagation();event.stopImmediatePropagation?.();return;

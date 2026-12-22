@@ -105,3 +105,55 @@ test("nenhuma chamada a _captureHistory() descarta o token retornado", async () 
   }
   assert.deepEqual(offenders, [], "capturas sem token: " + offenders.join(", "));
 });
+
+// Falhas durante desfazer/refazer (`_restoreHistory` real + ator em memória com falha injetável).
+test("_restoreHistory: falha de gravação mantém as DUAS pilhas e o dado; novo desfazer funciona depois", async () => {
+  await withFixture(async fx => {
+    const layouts = await fx.sheet._readLayouts();
+    layouts.principal.components.push(component("c", 300));
+    await fx.sheet._writeLayouts(layouts, "principal", { history: fx.sheet._captureHistory() });
+    const undoBefore = [...fx.sheet._undoStack], redoBefore = [...fx.sheet._redoStack];
+    const persisted = JSON.stringify(fx.flags.layouts);
+    fx.control.failNext = 1;
+    await assert.rejects(() => fx.sheet._restoreHistory(fx.sheet._undoStack, fx.sheet._redoStack), /falha simulada/);
+    assert.deepEqual(fx.sheet._undoStack, undoBefore);
+    assert.deepEqual(fx.sheet._redoStack, redoBefore);
+    assert.equal(JSON.stringify(fx.flags.layouts), persisted, "dado persistido intacto");
+    assert.equal(await fx.sheet._restoreHistory(fx.sheet._undoStack, fx.sheet._redoStack), true, "a fila não ficou travada");
+    assert.equal(fx.layout().components.length, 2);
+    assert.deepEqual(fx.stacks(), { undo: 0, redo: 1 });
+  });
+});
+
+test("_restoreHistory: falha ao REFAZER mantém as pilhas; refazer depois da falha reaplica", async () => {
+  await withFixture(async fx => {
+    const layouts = await fx.sheet._readLayouts();
+    layouts.principal.components.push(component("c", 300));
+    await fx.sheet._writeLayouts(layouts, "principal", { history: fx.sheet._captureHistory() });
+    await fx.sheet._restoreHistory(fx.sheet._undoStack, fx.sheet._redoStack);
+    fx.control.failNext = 1;
+    await assert.rejects(() => fx.sheet._restoreHistory(fx.sheet._redoStack, fx.sheet._undoStack));
+    assert.deepEqual(fx.stacks(), { undo: 0, redo: 1 });
+    assert.equal(fx.layout().components.length, 2);
+    await fx.sheet._restoreHistory(fx.sheet._redoStack, fx.sheet._undoStack);
+    assert.equal(fx.layout().components.length, 3);
+    assert.deepEqual(fx.stacks(), { undo: 1, redo: 0 });
+  });
+});
+
+test("_restoreHistory: duas restaurações simultâneas, a 1ª falha — a 2ª continua coerente (fila serializada)", async () => {
+  await withFixture(async fx => {
+    for (const x of [300, 400]) {
+      const layouts = await fx.sheet._readLayouts();
+      layouts.principal.components.push(component(`c${x}`, x));
+      await fx.sheet._writeLayouts(layouts, "principal", { history: fx.sheet._captureHistory() });
+    }
+    fx.control.failNext = 1;
+    const first = fx.sheet._restoreHistory(fx.sheet._undoStack, fx.sheet._redoStack);
+    const second = fx.sheet._restoreHistory(fx.sheet._undoStack, fx.sheet._redoStack);
+    await assert.rejects(() => first);
+    assert.equal(await second, true);
+    assert.equal(fx.layout().components.length, 3, "apenas um passo foi desfeito");
+    assert.deepEqual(fx.stacks(), { undo: 1, redo: 1 });
+  });
+});
