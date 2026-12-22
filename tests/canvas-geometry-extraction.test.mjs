@@ -87,3 +87,37 @@ test("getRectsUnion: envelope dos retângulos; lista vazia = null", () => {
   assert.equal(getRectsUnion([]), null);
   assert.deepEqual(getRectsUnion([{ x: 10, y: 20, w: 30, h: 40 }, { x: 100, y: 5, w: 10, h: 10 }]), { x: 10, y: 5, w: 100, h: 55 });
 });
+
+// ---- Limites e entradas inválidas (caracterização) ----
+test("clampCanvasBox: limites idênticos ao comportamento anterior (NaN, layout menor que o mínimo, tamanho zero/negativo)", () => {
+  const cases = [
+    [{ x: NaN, y: 1, w: 50, h: 50 }, { width: 800, height: 800 }],
+    [{ x: 10, y: 10, w: 500, h: 500 }, { width: 10, height: 10 }],
+    [{ x: 0, y: 0, w: 0, h: -5 }, { width: 800, height: 800 }],
+    [{ x: 799.6, y: 799.6, w: 100, h: 100 }, { width: 800, height: 800 }]
+  ];
+  for (const [box, layout] of cases) assert.deepEqual(clampCanvasBox({ ...box }, layout), legacyClampBox({ ...box }, layout));
+});
+
+test("computeResizeAlignment: direção ausente/não textual não lança e não alinha (antes lançava TypeError)", () => {
+  for (const direction of [undefined, null, "", 42]) {
+    const result = computeResizeAlignment({ x: 0, y: 0, w: 50, h: 50 }, [{ x: 3, y: 0, w: 10, h: 10 }], direction);
+    assert.deepEqual(result, { box: { x: 0, y: 0, w: 50, h: 50 }, lines: [] });
+  }
+});
+
+test("computeMoveAlignment: sem origem/alvos devolve o deslocamento recebido; tolerância personalizada é respeitada", () => {
+  assert.deepEqual(computeMoveAlignment([], 5, 5, []), { dx: 5, dy: 5, lines: [] });
+  const starts = [{ x: 0, y: 0, w: 10, h: 10 }], targets = [{ x: 14, y: 400, w: 10, h: 10 }];
+  assert.equal(computeMoveAlignment(starts, 0, 0, targets, 7).lines.length, 1);
+  assert.equal(computeMoveAlignment(starts, 0, 0, targets, 2).lines.length, 0);
+});
+
+test("funções puras não dependem de DOM/Foundry (módulos carregam e rodam sem globais de navegador)", async () => {
+  const { readFile } = await import("node:fs/promises");
+  for (const file of ["../scripts/core/canvas-geometry.js", "../scripts/library/catalog-sorting.js"]) {
+    const source = await readFile(new URL(file, import.meta.url), "utf8");
+    assert.doesNotMatch(source, /\b(document|window|globalThis|game|foundry|ui|Hooks|Element|HTMLElement)\b\./, file);
+    assert.doesNotMatch(source, /^import .*(sheets|actor-sheet)/m, "sem import de ficha/DOM");
+  }
+});

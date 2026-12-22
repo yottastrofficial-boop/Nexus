@@ -129,4 +129,45 @@ Qualquer divisão de `activateActorSheetListeners`, `activateCanvasInteractions`
 ### 8.6 Próximos passos seguros (sem homologação)
 Mais extrações puras com oráculo (por exemplo, `otherRects` com dados em vez de elementos, cálculo de `smartKeys` do catálogo, helpers de `keyboardMove`), sempre com teste contra a implementação anterior e sem tocar em listeners ou ciclo de vida.
 
+## 9. Fechamento da etapa (2026-12-22)
+
+### 9.1 Notificações de falha no Canvas (`66850a8`)
+`pointerup`/`finish`, soltar da Biblioteca (`drop`) e liberação do teclado tinham a rejeição solta (erro só no console). Agora, em falha de gravação: log + **um** aviso ao usuário (erro marcado `nexusUserNotified` impede aviso duplicado se outra camada já o comunicou), geometria anterior restaurada na tela (gesto e teclado) para não sugerir sucesso, histórico consistente (token descartado), seleção preservada no `drop` (a nova seleção só é aplicada após gravar) e nenhum `render` de sucesso. Sucesso e gestos normais não mudam. Ctrl+Z/Y já tratava a falha (§8.1). Nenhuma camada inferior (`_saveCanvas`, `_writeLayouts`) notifica, então não há duplicidade hoje; a marca protege futuras camadas.
+
+### 9.2 Teste ponta a ponta (`9f7cfe5`, `tests/canvas-e2e-history.test.mjs`, 4 testes)
+Cadeia **real**: `activateCanvasInteractions` → eventos `pointerdown/move/up` (e teclado) → `finish`/`flushKeyboardMove` → `NexusActorSheet._saveCanvas` → `_writeLayouts` (fila, merge, normalização) → `actor.update`; também reais `_captureHistory`, `_discardHistory`, `_readLayouts`, `_setSelection`, `_restoreHistory`. Comprova: uma captura por operação válida; gravação correta (e demais componentes intactos); estado anterior no desfazer e desfazer/refazer restaurando; falha real sem passo falso, pilhas idênticas às de antes, dado intacto, um aviso, tela restaurada e recuperação posterior; clique sem mover e `pointercancel` sem captura nem `actor.update`; teclado (1 captura/1 gravação; falha restaura). Mutação verificada (remover o descarte em `_writeLayouts` derruba 2 testes aqui e 2 em `sheet-history-write`; captura incondicional e token ausente também derrubam).
+**Continua simulado:** mini-DOM (sem layout/estilo/foco reais), jQuery (adaptador só com `find().each`), rAF síncrono, `render` da ficha, `_replace`, `CSS.escape`, `ui.notifications`, `Actor.update` do Foundry (ator em memória) e o ciclo ApplicationV2. Achado de fixture: um rAF síncrono que devolve id não nulo trava `pointerMoveFrame`; a fixture devolve 0.
+
+### 9.3 Revisão das extrações puras
+- Exports/imports corretos; `canvas-geometry.js` e `catalog-sorting.js` **sem DOM/Foundry** (teste de texto confirma ausência de globais e imports de ficha). A duplicata local `anchors` já virou `getAxisAnchors`; o `compareText` do explorador foi removido. Resta uma comparação textual parecida em `explorer-tree-renderer.js` (sem `numeric: true`, semântica diferente): **deixada** de propósito.
+- Os testes comparam **comportamento anterior × novo**: oráculos com cópia literal do código antigo (geometria: milhares de entradas; catálogo: >5.000 cenários × 13 modos), com verificação de que há encaixes reais exercitados. Mutação confirmada.
+- Limites/entradas inválidas: NaN, layout menor que o mínimo, tamanhos zero/negativos e arredondamentos de borda foram **caracterizados contra o legado** (idênticos). Endurecimentos mínimos, sem efeito em entradas válidas: `computeResizeAlignment` com direção ausente/não textual não lança (antes `TypeError`) e `getLibraryFolderEntries` com pastas ausentes devolve `[]`. Não endurecidos (herdam o legado; chamadores sempre passam dados válidos): recurso `null` no comparador e pasta sem `name` com busca ativa lançam como antes.
+
+### 9.4 Inventário de outras funções puras (SOMENTE inventário; nada extraído)
+| Candidato | Onde | Observação / risco |
+|---|---|---|
+| Clamp do deslocamento por união de caixas (`clamp(dx,-minX,W-maxR)`) | `canvas-interactions` ~594 (ponteiro) e ~763 (teclado) | Mesma matemática duplicada; extração segura com oráculo. Mover só a conta, não o loop de DOM. |
+| Cálculo de `smartKeys` (favoritos/recentes/coleção/atalho/raiz) | `catalog-explorer` ~1939 | Pura dado `preferences`/visão/`hiddenResourceKeySet`; boa candidata com oráculo. |
+| Validação de caminho de `customBinding` (regex) e normalização `system.` | `actor-sheet-listeners` ~1089 | Pura; extrair deve preservar mensagens e retornos antecipados (cobertos por teste). |
+| Interpretação numérica por chave (`width`/`height`/fonte) no `component-setting` | `actor-sheet-listeners` | Pura em parte; separar do DOM exige cuidado. |
+| `clipboardHasContent` | `canvas-interactions` ~238 | Trivial; extrair não compensa. |
+| `pick` de cor de tema | `catalog-explorer` ~490 | Pura, pequena; sem ganho real. |
+| Comparação de nomes da árvore | `explorer-tree-renderer` | Semântica distinta do catálogo; não unificar sem decisão. |
+Fora de escopo (dependem de DOM, estado compartilhado ou ciclo de vida): corpo dos listeners, `finish`/`cancel`/teclado, `_mountExplorer`, `createLibraryApplicationClass`.
+
+### 9.5 Verificar no Foundry 14.360 (lista objetiva)
+1. Arrastar e redimensionar componente: posição gravada; Ctrl+Z restaura; Ctrl+Shift+Z/Ctrl+Y refaz.
+2. Mesmo gesto com gravação bloqueada (ex.: ator sem permissão de edição): aparece UM aviso de erro, o componente volta à posição anterior e o Ctrl+Z não desfaz nada "fantasma".
+3. Clique sem mover, duplo clique e Esc/cancelamento durante o gesto: nada gravado e nenhum passo no Ctrl+Z.
+4. Setas do teclado (várias seguidas): um único passo; falha de gravação restaura a posição.
+5. Arrastar um item da Biblioteca para o Canvas: componente criado, selecionado e desfazível; sem permissão: um aviso, seleção anterior mantida, nenhum componente criado.
+6. Ctrl+Z/Y com falha real de `actor.update`: aviso e foco no Canvas.
+7. Inspetor: alterar valores de componente/grupo, `customBinding` inválido (não cria passo), editor de interações (adicionar/remover/salvar fluxo).
+8. Catálogo da Biblioteca: todos os modos de ordenação (nome, tipo, origem, tamanho, data, tag), visões favoritos/recentes/coleções e a listagem de pastas conferem com o comportamento anterior.
+9. Console do Foundry: `typeof _replace`, `typeof _del`, `_replace({}) instanceof foundry.data.operators.ForcedReplacement`; presença de jQuery em `ActorSheetV2`.
+10. Nenhuma regressão visual no Canvas após o aviso/restauração de geometria (grupos, cantos conectados).
+
+### 9.6 Resultados e riscos restantes
+Suíte: 178/178 arquivos de teste · `validate-package`: exit 0 (Node local). Riscos: tudo acima é automatizado em Node, nada visto no Foundry; `reportPersistFailure` usa `ui.notifications.error` (API pública, mas a mensagem em pt-BR ainda não foi vista na UI); gestos de grupo/marquee com falha não têm teste dedicado (usam o mesmo `finish`); o protótipo DOM e o `actor-property-resolver` permanecem intocados.
+
 *Este documento não declara a consolidação concluída nem o projeto pronto para homologação final.*

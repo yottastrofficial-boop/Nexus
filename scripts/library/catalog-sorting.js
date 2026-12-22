@@ -51,6 +51,7 @@ export function createLibraryResourceComparator(sortMode) {
 
 /** Pastas exibidas na listagem atual (ordem por nome; "name-desc" inverte). Não altera `folders`. */
 export function getLibraryFolderEntries(folders, { smartView, currentFolder = "", kind = "all", type = "all", query = "", sortMode }) {
+  if (!Array.isArray(folders)) return [];
   if (!(smartView === "all" && (Boolean(currentFolder) || (kind === "all" && type === "all")))) return [];
   return folders
     .filter(folder => (folder.parentId || "") === currentFolder)

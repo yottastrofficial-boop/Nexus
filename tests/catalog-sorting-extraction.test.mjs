@@ -104,3 +104,12 @@ test("getLibraryFolderEntries não altera a lista de pastas recebida e respeita 
   assert.deepEqual(getLibraryFolderEntries(folders, { smartView: "all", currentFolder: "", kind: "theme", sortMode: "name-asc" }), [], "filtro de categoria oculta pastas na raiz");
   assert.deepEqual(folders, snapshot);
 });
+
+test("entradas inválidas: pastas ausentes devolvem lista vazia; recursos sem nome ordenam sem lançar; modo desconhecido = nome crescente", () => {
+  assert.deepEqual(getLibraryFolderEntries(undefined, { smartView: "all", sortMode: "name-asc" }), []);
+  const resources = [{ id: 2, name: "b" }, { id: 1 }, { id: 3, name: "a" }];
+  assert.doesNotThrow(() => [...resources].sort(createLibraryResourceComparator("modo-inexistente")));
+  assert.deepEqual([...resources].sort(createLibraryResourceComparator("modo-inexistente")).map(r => r.id), [1, 3, 2]);
+  assert.deepEqual(filterLibraryVisibleResources([], { smartView: "favorites", resourceKey }), []);
+  assert.deepEqual(filterLibraryVisibleResources(resources, { smartView: "favorites", favorites: ["2"], resourceKey }).map(r => r.id), [2]);
+});

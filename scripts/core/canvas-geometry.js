@@ -134,9 +134,10 @@ export function computeMoveAlignment(starts, dx, dy, targets, tolerance = 7) {
 /** Alinhamento inteligente de um redimensionamento (`direction` ex.: "se"). Não altera a caixa recebida. */
 export function computeResizeAlignment(box, targets, direction, tolerance = 7) {
   const next = { ...box }, lines = [];
+  const sides = typeof direction === "string" ? direction : "";
   for (const axis of ["x", "y"]) {
-    const edge = axis === "x" ? (direction.includes("w") ? "w" : direction.includes("e") ? "e" : null)
-      : (direction.includes("n") ? "n" : direction.includes("s") ? "s" : null);
+    const edge = axis === "x" ? (sides.includes("w") ? "w" : sides.includes("e") ? "e" : null)
+      : (sides.includes("n") ? "n" : sides.includes("s") ? "s" : null);
     if (!edge) continue;
     const start = axis === "x" ? next.x : next.y, size = axis === "x" ? next.w : next.h;
     // O ponto fixo do lado oposto permanece parado; a borda e o centro móvel podem encaixar nos três pontos-alvo.
