@@ -8,6 +8,11 @@ html.nexus-design-system :is(.nexus-panel-window, .nexus-design-studio) {
   --nexus-menu-tab-height: 38px;
   --nexus-menu-tab-gap: 4px;
   --nexus-menu-tab-padding: 0 var(--nexus-menu-space-3, 12px);
+  /* Alturas por categoria: campo > botão de ação > ação compacta em cabeçalho de seção.
+     Controle de ícone ao lado de um campo adota a altura do campo; em listas densas, a do botão. */
+  --nexus-menu-field-height: 34px;
+  --nexus-menu-button-height: 32px;
+  --nexus-menu-compact-height: 28px;
 }
 
 html.nexus-design-system .nexus-panel-window {
@@ -47,6 +52,7 @@ html.nexus-design-system .nexus-panel-window .window-header .window-title {
   letter-spacing: .015em;
   text-overflow: ellipsis;
   white-space: nowrap;
+  transition: color .16s ease, box-shadow .16s ease;
 }
 
 html.nexus-design-system .nexus-panel-window :is(.window-content, .application-content) {
@@ -146,12 +152,12 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(input, select
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) {
   width: 100%;
   min-width: 0;
-  min-height: var(--nexus-menu-control-height);
+  min-height: var(--nexus-menu-field-height);
   padding: var(--nexus-space, 8px);
   border: 1px solid var(--nexus-panel-border, #40546b);
   border-radius: var(--nexus-menu-radius);
   color: var(--nexus-panel-text, #edf2f8);
-  background: var(--nexus-panel-input-bg, #101b27);
+  background: var(--nexus-panel-input, #101b27);
   box-shadow: none;
   font-size: 12px;
 }
@@ -166,7 +172,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel input[type="radio
 }
 
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel button {
-  min-height: 30px;
+  min-height: var(--nexus-menu-button-height);
   padding: var(--nexus-space, 8px);
   border: 1px solid var(--nexus-panel-border, #40546b);
   border-radius: var(--nexus-menu-radius);
@@ -204,7 +210,11 @@ html.nexus-design-system :is(
   scrollbar-width: thin;
 }
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-tabs, .nexus-data-mode) {
+  position: sticky;
+  top: 0;
+  z-index: 8;
   margin-inline: calc(-1 * var(--nexus-space, 8px));
+  background: var(--nexus-panel-bg, #172332);
 }
 html.nexus-design-system :is(
   .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-tabs, .nexus-data-mode),
@@ -282,7 +292,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-layer-sear
   border: 1px solid var(--nexus-panel-border, #40546b);
   border-radius: 7px;
   color: var(--nexus-panel-muted, #a5b6c9);
-  background: var(--nexus-panel-input-bg, #101b27);
+  background: var(--nexus-panel-input, #101b27);
 }
 
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-layer-search input {
@@ -851,7 +861,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
   border: 1px solid var(--nexus-panel-border, #40546b) !important;
   border-radius: var(--nexus-radius-control, 6px) !important;
   color: var(--nexus-panel-text, #edf2f8) !important;
-  background: var(--nexus-panel-input-bg, #101b27) !important;
+  background: var(--nexus-panel-input, #101b27) !important;
   box-shadow: none !important;
   font: 500 12px/1.35 var(--nexus-font-ui, system-ui, sans-serif) !important;
 }
@@ -1080,7 +1090,7 @@ html.nexus-design-system .nexus-panel-window .nexus-alias-manager :is(input:not(
   border: 1px solid var(--nexus-panel-border, #40546b);
   border-radius: 6px;
   color: var(--nexus-panel-text, #edf2f8);
-  background: var(--nexus-panel-input-bg, #101b27);
+  background: var(--nexus-panel-input, #101b27);
   font: 500 11px/1.35 var(--nexus-font-ui, system-ui, sans-serif);
 }
 html.nexus-design-system .nexus-panel-window .nexus-alias-create [data-alias-create] {
@@ -1385,7 +1395,7 @@ html.nexus-design-system .nexus-panel-window .nexus-interaction-search {
   border: 1px solid var(--nexus-panel-border, #40546b);
   border-radius: var(--nexus-radius-control, 6px);
   color: var(--nexus-panel-text, #edf2f8);
-  background: var(--nexus-panel-input-bg, #101b27);
+  background: var(--nexus-panel-input, #101b27);
   font: 500 var(--nexus-type-body, 12px)/1.35 var(--nexus-font-ui, system-ui, sans-serif);
 }
 html.nexus-design-system .nexus-panel-window .nexus-interaction-search-status {
@@ -1550,7 +1560,7 @@ html.nexus-design-system .nexus-panel-window .nexus-interaction-flow-name-input 
   border: 1px solid var(--nexus-panel-border, #40546b);
   border-radius: var(--nexus-radius-control, 6px);
   color: var(--nexus-panel-text, #edf2f8);
-  background: var(--nexus-panel-input-bg, #101b27);
+  background: var(--nexus-panel-input, #101b27);
   font: 500 var(--nexus-type-body, 12px)/1.35 var(--nexus-font-ui, system-ui, sans-serif);
 }
 html.nexus-design-system .nexus-panel-window .nexus-interaction-flow-enabled,
@@ -1643,7 +1653,7 @@ html.nexus-design-system .nexus-panel-window .nexus-interaction-keycap {
   border: 1px solid var(--nexus-panel-border, #40546b);
   border-radius: var(--nexus-radius-control, 6px);
   color: var(--nexus-panel-text, #edf2f8);
-  background: var(--nexus-panel-input-bg, #101b27);
+  background: var(--nexus-panel-input, #101b27);
   font: 700 11px/1.2 ui-monospace, Consolas, monospace;
   letter-spacing: .03em;
   white-space: nowrap;
@@ -1705,7 +1715,7 @@ html.nexus-design-system .nexus-panel-window .nexus-interaction-field :is(input:
   border: 1px solid var(--nexus-panel-border, #40546b);
   border-radius: var(--nexus-radius-control, 6px);
   color: var(--nexus-panel-text, #edf2f8);
-  background: var(--nexus-panel-input-bg, #101b27);
+  background: var(--nexus-panel-input, #101b27);
   font: 500 var(--nexus-type-body, 12px)/1.35 var(--nexus-font-ui, system-ui, sans-serif);
 }
 html.nexus-design-system .nexus-panel-window .nexus-interaction-field input[type="checkbox"] {
@@ -1788,7 +1798,7 @@ html.nexus-design-system .nexus-panel-window .nexus-interaction-action-title {
   border: 1px solid var(--nexus-panel-border, #40546b);
   border-radius: var(--nexus-radius-control, 6px);
   color: var(--nexus-panel-text, #edf2f8);
-  background: var(--nexus-panel-input-bg, #101b27);
+  background: var(--nexus-panel-input, #101b27);
   font: 500 var(--nexus-type-body, 12px)/1.35 var(--nexus-font-ui, system-ui, sans-serif);
 }
 html.nexus-design-system .nexus-panel-window .nexus-interaction-action-type {
@@ -1967,7 +1977,7 @@ html.nexus-design-system .nexus-panel-window .nexus-tool-panel[data-tool-panel="
   padding: 2px;
   border: 1px solid var(--nexus-panel-border, #40546b);
   border-radius: var(--nexus-radius-control, 6px);
-  background: var(--nexus-panel-input-bg, #101b27);
+  background: var(--nexus-panel-input, #101b27);
 }
 html.nexus-design-system .nexus-panel-window .nexus-tool-panel[data-tool-panel="style"] > hr {
   width: 100%;
@@ -2097,4 +2107,11 @@ html.nexus-design-system .nexus-panel-window .nexus-component-inspector :is(.nex
   line-height: 1.4 !important;
   letter-spacing: 0 !important;
   text-transform: none !important;
+}
+
+/* Ação compacta no cabeçalho de seção (ex.: "Adicionar"): menor que o botão de ação, alinhada ao título. */
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-inspector-section-heading button {
+  min-height: var(--nexus-menu-compact-height);
+  padding: 0 var(--nexus-menu-space-2, 8px);
+  font-size: var(--nexus-type-meta, 11px);
 }

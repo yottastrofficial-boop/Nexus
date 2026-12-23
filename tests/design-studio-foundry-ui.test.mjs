@@ -26,7 +26,7 @@ assert.ok(nativeSidebarStart >= 0 && nativeSidebarEnd > nativeSidebarStart);
 assert.doesNotMatch(nativeSidebarStyle, /font-family\s*:/i);
 assert.match(css, /\.directory-list \.directory-item/);
 // Layout do Estúdio: abas no topo (largura total), editor e prévia na linha abaixo.
-const studioBody = css.match(/\.nexus-design-studio \.nexus-design-studio-body \{[^}]*grid-template-columns:\s*minmax\(300px,1fr\) minmax\(270px,300px\);[^}]*\}/);
+const studioBody = css.match(/\.nexus-design-studio \.nexus-design-studio-body \{[^}]*grid-template-columns:\s*minmax\(0,1fr\) clamp\(250px,34%,320px\);[^}]*\}/);
 assert.ok(studioBody, "grade do corpo do Estúdio com editor + prévia");
 assert.match(studioBody[0], /grid-template-rows:\s*auto minmax\(0,1fr\)/);
 assert.match(css, /\.nexus-design-studio-nav \{ grid-column: 1 \/ -1; \}/);
