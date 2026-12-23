@@ -1,6 +1,15 @@
 /* NEXUS Editor Menus — unified medium-window presentation.
    Content and data hooks stay owned by each feature; this layer owns layout only. */
 
+/* Padrão de componentes dos menus (painéis do Editor e Estúdio de Aparência).
+   A Biblioteca não consome este bloco. Uma única definição de raio, altura e aba. */
+html.nexus-design-system :is(.nexus-panel-window, .nexus-design-studio) {
+  --nexus-menu-radius: var(--nexus-radius-control, 6px);
+  --nexus-menu-tab-height: 38px;
+  --nexus-menu-tab-gap: 4px;
+  --nexus-menu-tab-padding: 0 var(--nexus-menu-space-3, 12px);
+}
+
 html.nexus-design-system .nexus-panel-window {
   --nexus-menu-space: 12px;
   --nexus-menu-control-height: 34px;
@@ -140,7 +149,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(input:not([ty
   min-height: var(--nexus-menu-control-height);
   padding: var(--nexus-space, 8px);
   border: 1px solid var(--nexus-panel-border, #40546b);
-  border-radius: 6px;
+  border-radius: var(--nexus-menu-radius);
   color: var(--nexus-panel-text, #edf2f8);
   background: var(--nexus-panel-input-bg, #101b27);
   box-shadow: none;
@@ -160,7 +169,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel button {
   min-height: 30px;
   padding: var(--nexus-space, 8px);
   border: 1px solid var(--nexus-panel-border, #40546b);
-  border-radius: 6px;
+  border-radius: var(--nexus-menu-radius);
   color: var(--nexus-panel-text, #edf2f8);
   background: var(--nexus-panel-surface, #202d3d);
   box-shadow: none;
@@ -172,15 +181,19 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel button:hover {
   border-color: var(--nexus-highlight-color, #78b7e8);
   background: color-mix(in srgb, var(--nexus-panel-surface, #202d3d) 82%, var(--nexus-highlight-color, #78b7e8));
   filter: none;
-}html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-tabs, .nexus-data-mode)
-{
+}
+
+/* Abas: sublinhado, mesma altura, espaçamento e estados em todos os menus. */
+html.nexus-design-system :is(
+  .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-tabs, .nexus-data-mode),
+  .nexus-design-studio .nexus-design-studio-nav
+) {
   display: flex;
   flex: 0 0 auto;
   align-items: stretch;
-  gap: 18px;
+  gap: var(--nexus-menu-tab-gap);
   min-width: 0;
-  min-height: 40px;
-  margin: 0 -14px;
+  min-height: var(--nexus-menu-tab-height);
   padding: 0 var(--nexus-space, 8px);
   overflow-x: auto;
   overflow-y: hidden;
@@ -189,19 +202,40 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel button:hover {
   border-radius: 0;
   background: transparent;
   scrollbar-width: thin;
-}html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-tabs, .nexus-data-mode) button
-{
+}
+html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-tabs, .nexus-data-mode) {
+  margin-inline: calc(-1 * var(--nexus-space, 8px));
+}
+html.nexus-design-system :is(
+  .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-tabs, .nexus-data-mode),
+  .nexus-design-studio .nexus-design-studio-nav
+) > button {
   flex: 0 0 auto;
   min-width: max-content;
-  min-height: 40px;
-  padding: 0 2px;
+  min-height: var(--nexus-menu-tab-height);
+  padding: var(--nexus-menu-tab-padding);
   border: 0;
   border-radius: 0;
   color: var(--nexus-panel-muted, #a5b6c9);
   background: transparent;
   box-shadow: inset 0 -2px transparent;
-}html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-tabs, .nexus-data-mode) button.active
-{
+  font-size: var(--nexus-type-body, 12px);
+  font-weight: 600;
+  white-space: nowrap;
+}
+html.nexus-design-system :is(
+  .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-tabs, .nexus-data-mode),
+  .nexus-design-studio .nexus-design-studio-nav
+) > button:hover {
+  color: var(--nexus-panel-text, #edf2f8);
+  background: transparent;
+  border-color: transparent;
+  filter: none;
+}
+html.nexus-design-system :is(
+  .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-tabs, .nexus-data-mode),
+  .nexus-design-studio .nexus-design-studio-nav
+) > button:is(.active, .is-active, [aria-selected="true"]) {
   color: var(--nexus-panel-text, #edf2f8);
   box-shadow: inset 0 -2px var(--nexus-highlight-color, #78b7e8);
 }

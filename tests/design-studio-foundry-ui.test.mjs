@@ -25,7 +25,12 @@ const nativeSidebarStyle = css.slice(nativeSidebarStart, nativeSidebarEnd);
 assert.ok(nativeSidebarStart >= 0 && nativeSidebarEnd > nativeSidebarStart);
 assert.doesNotMatch(nativeSidebarStyle, /font-family\s*:/i);
 assert.match(css, /\.directory-list \.directory-item/);
-assert.match(css, /grid-template-columns:\s*158px minmax\(0, 1\.12fr\) minmax\(260px, \.88fr\)/);
+// Layout do Estúdio: abas no topo (largura total), editor e prévia na linha abaixo.
+const studioBody = css.match(/\.nexus-design-studio \.nexus-design-studio-body \{[^}]*grid-template-columns:\s*minmax\(300px,1fr\) minmax\(270px,300px\);[^}]*\}/);
+assert.ok(studioBody, "grade do corpo do Estúdio com editor + prévia");
+assert.match(studioBody[0], /grid-template-rows:\s*auto minmax\(0,1fr\)/);
+assert.match(css, /\.nexus-design-studio-nav \{ grid-column: 1 \/ -1; \}/);
+assert.doesNotMatch(css, /grid-template-columns:\s*158px/, "trilho lateral antigo removido");
 assert.match(template, /data-design-category-filter/);
 assert.match(template, /data-design-setting="designAllowPlayerOverrides"/);
 assert.match(template, /data-design-setting="designUserMode"/);
