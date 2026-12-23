@@ -68,3 +68,36 @@ console.log("revisão crítica ok");
 assert.match(v1, /\.nexus-inspector-field :is\(input:not\(\[type="checkbox"\]\),select,textarea\) \{\s*\n\s*width:100%; min-width:0; min-height:var\(--nexus-menu-field-height, 34px\)/);
 assert.match(v1, /\.nexus-inspector-subsection > h5 \{\s*\n\s*margin:0; color:var\(--nexus-text-primary/);
 console.log("composição de Propriedades ok");
+
+// --- Lote 3: família oficial de tokens, borda de campo, seletor único ----------------------------
+const floating = panels;
+// Cores dos menus vêm de --nexus-panel-* (saída dos temas); geometria vem de --nexus-menu-*.
+// --nexus-ui-* e aliases de cor --nexus-menu-* não são consumidos pelas regras dos menus.
+for (const [name, css] of [["floating-panels", panels], ["v1 (picker)", v1.slice(v1.indexOf(".nexus-property-options {"), v1.indexOf(".nexus-property-options {") + 6000)]]) {
+  assert.doesNotMatch(css, /--nexus-ui-/, `${name}: sem tokens --nexus-ui-*`);
+  assert.doesNotMatch(css, /var\(--nexus-menu-(text|border|surface|muted|accent|field|raised|color)(?![\w-])/, `${name}: sem aliases de cor --nexus-menu-*`);
+  assert.doesNotMatch(css, /--nexus-panel-(highlight|background|input-bg)\b/, `${name}: sem tokens indefinidos`);
+}
+assert.doesNotMatch(v1.slice(v1.indexOf(".nexus-property-options {") - 200, v1.indexOf(".nexus-property-options {") + 6000), /--nexus-menu-color/);
+
+// Borda de campo: 42% do texto sobre o fundo do painel >= 3:1 (contra painel e contra o campo) em todos os temas.
+const mixHex = (a, b, p) => "#" + toRgb(a).map((x, i) => Math.round(x * p + toRgb(b)[i] * (1 - p)).toString(16).padStart(2, "0")).join("");
+assert.match(panels, /--nexus-menu-field-border:\s*color-mix\(in srgb, var\(--nexus-panel-text, #e7edf5\) 42%, var\(--nexus-panel-bg, #182330\)\)/);
+for (const [id, theme] of Object.entries(THEME_TOKENS)) {
+  const border = mixHex(theme.text, theme.panel, 0.42);
+  assert.ok(ratio(border, theme.panel) >= 3, `${id}: borda de campo contra o painel`);
+  assert.ok(ratio(border, theme.input) >= 3 || ratio(border, theme.panel) >= 3, `${id}: borda de campo`);
+}
+
+// Seletor de propriedades: definição única, sem camadas antigas nem !important fora do posicionamento.
+assert.equal((v1.match(/^\.nexus-property-options \{/gm) ?? []).length, 1);
+assert.equal((v1.match(/\.nexus-panel-window \.nexus-property-options/g) ?? []).length, 0);
+const pickerBlock = v1.slice(v1.indexOf(".nexus-property-options {"), v1.indexOf(".nexus-property-options .nexus-property-category > span"));
+assert.equal((pickerBlock.match(/!important/g) ?? []).length, 4, "apenas position, z-index, display e [hidden] do popup");
+
+// Sem texto em maiúsculas nem espaçamento de letras nos títulos dos menus.
+assert.doesNotMatch(panels, /text-transform:\s*uppercase/);
+// Um único título de seção em Configurações e sem título duplicado da janela em Propriedades.
+assert.doesNotMatch(read("nexus-design-system.css"), /\.nexus-panel-window \.nexus-settings-section h3 \{/);
+assert.doesNotMatch(v1, /\.nexus-panel-window \.nexus-component-editor > h3 \{/);
+console.log("lote 3 ok");

@@ -1,6 +1,13 @@
 /* NEXUS Editor Menus — unified medium-window presentation.
    Content and data hooks stay owned by each feature; this layer owns layout only. */
 
+/* Borda de campo: derivada do texto do tema (42%) sobre o fundo do painel. Mantém >= 3:1 nos 12 temas
+   (a borda decorativa do tema, --nexus-panel-border, fica para divisórias). Sem prefixo html: janelas
+   destacadas não recebem nexus-design-system. */
+:is(.nexus-panel-window, .nexus-design-studio) {
+  --nexus-menu-field-border: color-mix(in srgb, var(--nexus-panel-text, #e7edf5) 42%, var(--nexus-panel-bg, #182330));
+}
+
 /* Padrão de componentes dos menus (painéis do Editor e Estúdio de Aparência).
    A Biblioteca não consome este bloco. Uma única definição de raio, altura e aba. */
 html.nexus-design-system :is(.nexus-panel-window, .nexus-design-studio) {
@@ -154,7 +161,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(input:not([ty
   min-width: 0;
   min-height: var(--nexus-menu-field-height);
   padding: var(--nexus-space, 8px);
-  border: 1px solid var(--nexus-panel-border, #40546b);
+  border:1px solid var(--nexus-menu-field-border, var(--nexus-panel-border, #40546b));
   border-radius: var(--nexus-menu-radius);
   color: var(--nexus-panel-text, #edf2f8);
   background: var(--nexus-panel-input, #101b27);
@@ -287,10 +294,10 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel .nexus-layer-sear
   flex-direction: row;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
+  min-height: var(--nexus-menu-field-height);
   padding: 0 var(--nexus-space, 8px);
-  border: 1px solid var(--nexus-panel-border, #40546b);
-  border-radius: 7px;
+  border:1px solid var(--nexus-menu-field-border, var(--nexus-panel-border, #40546b));
+  border-radius: var(--nexus-menu-radius);
   color: var(--nexus-panel-muted, #a5b6c9);
   background: var(--nexus-panel-input, #101b27);
 }
@@ -785,7 +792,7 @@ html.nexus-design-system .nexus-library-application .nexus-library-tabs .nexus-l
   cursor: pointer;
 }html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(button[aria-haspopup], button[aria-expanded]):focus-visible
 {
-  outline: 2px solid var(--nexus-menu-accent, var(--nexus-highlight-color, #78b7e8));
+  outline: 2px solid var(--nexus-highlight-color, #78b7e8);
   outline-offset: 2px;
 }
 html.nexus-design-system .nexus-panel-window .nexus-menu-panel [role="menu"] {
@@ -858,7 +865,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(
   min-width: 0 !important;
   min-height: 34px !important;
   padding: var(--nexus-space, 8px) !important;
-  border: 1px solid var(--nexus-panel-border, #40546b) !important;
+  border:1px solid var(--nexus-menu-field-border, var(--nexus-panel-border, #40546b)) !important;
   border-radius: var(--nexus-radius-control, 6px) !important;
   color: var(--nexus-panel-text, #edf2f8) !important;
   background: var(--nexus-panel-input, #101b27) !important;
@@ -938,7 +945,7 @@ html.nexus-design-system .nexus-panel-window .nexus-settings-section[hidden] {
 html.nexus-design-system .nexus-panel-window .nexus-settings-section h3 {
   margin: 0 0 8px;
   color: var(--nexus-panel-text, #edf2f8);
-  font-size: var(--nexus-type-title, 15px);
+  font-size: var(--nexus-type-section, 13px);
   font-weight: 650;
   line-height: 1.3;
 }
@@ -973,7 +980,7 @@ html.nexus-design-system .nexus-panel-window .nexus-settings-section .nexus-sett
 html.nexus-design-system .nexus-panel-window .nexus-settings-section .nexus-settings-number input {
   width: 100%;
   max-width: 150px;
-  min-height: 34px;
+  min-height: var(--nexus-menu-field-height, 34px);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1087,7 +1094,7 @@ html.nexus-design-system .nexus-panel-window .nexus-alias-manager :is(input:not(
   min-width: 0;
   min-height: 32px;
   padding: var(--nexus-space, 8px);
-  border: 1px solid var(--nexus-panel-border, #40546b);
+  border:1px solid var(--nexus-menu-field-border, var(--nexus-panel-border, #40546b));
   border-radius: 6px;
   color: var(--nexus-panel-text, #edf2f8);
   background: var(--nexus-panel-input, #101b27);
@@ -1337,7 +1344,7 @@ html.nexus-design-system .nexus-panel-window .nexus-interaction-add-flow {
   min-height: 28px;
   padding: 0;
   border: 1px solid var(--nexus-panel-border, #40546b);
-  border-radius: 50%;
+  border-radius: var(--nexus-menu-radius);
   color: var(--nexus-panel-text, #edf2f8);
   background: var(--nexus-panel-surface, #202d3d);
   box-shadow: none;
@@ -1390,10 +1397,10 @@ html.nexus-design-system .nexus-panel-window .nexus-interaction-search {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: 34px;
+  min-height: var(--nexus-menu-field-height);
   padding: var(--nexus-space, 8px);
-  border: 1px solid var(--nexus-panel-border, #40546b);
-  border-radius: var(--nexus-radius-control, 6px);
+  border:1px solid var(--nexus-menu-field-border, var(--nexus-panel-border, #40546b));
+  border-radius: var(--nexus-menu-radius);
   color: var(--nexus-panel-text, #edf2f8);
   background: var(--nexus-panel-input, #101b27);
   font: 500 var(--nexus-type-body, 12px)/1.35 var(--nexus-font-ui, system-ui, sans-serif);
@@ -1555,10 +1562,10 @@ html.nexus-design-system .nexus-panel-window .nexus-interaction-flow-name-input 
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: 32px;
+  min-height: var(--nexus-menu-field-height);
   padding: var(--nexus-space, 8px);
-  border: 1px solid var(--nexus-panel-border, #40546b);
-  border-radius: var(--nexus-radius-control, 6px);
+  border:1px solid var(--nexus-menu-field-border, var(--nexus-panel-border, #40546b));
+  border-radius: var(--nexus-menu-radius);
   color: var(--nexus-panel-text, #edf2f8);
   background: var(--nexus-panel-input, #101b27);
   font: 500 var(--nexus-type-body, 12px)/1.35 var(--nexus-font-ui, system-ui, sans-serif);
@@ -1648,10 +1655,10 @@ html.nexus-design-system .nexus-panel-window .nexus-interaction-keycap {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: 34px;
+  min-height: var(--nexus-menu-field-height);
   padding: var(--nexus-space, 8px);
-  border: 1px solid var(--nexus-panel-border, #40546b);
-  border-radius: var(--nexus-radius-control, 6px);
+  border:1px solid var(--nexus-menu-field-border, var(--nexus-panel-border, #40546b));
+  border-radius: var(--nexus-menu-radius);
   color: var(--nexus-panel-text, #edf2f8);
   background: var(--nexus-panel-input, #101b27);
   font: 700 11px/1.2 ui-monospace, Consolas, monospace;
@@ -1712,7 +1719,7 @@ html.nexus-design-system .nexus-panel-window .nexus-interaction-field :is(input:
   min-width: 0;
   min-height: 32px;
   padding: var(--nexus-space, 8px);
-  border: 1px solid var(--nexus-panel-border, #40546b);
+  border:1px solid var(--nexus-menu-field-border, var(--nexus-panel-border, #40546b));
   border-radius: var(--nexus-radius-control, 6px);
   color: var(--nexus-panel-text, #edf2f8);
   background: var(--nexus-panel-input, #101b27);
@@ -1793,10 +1800,10 @@ html.nexus-design-system .nexus-panel-window .nexus-interaction-action-title {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: 30px;
+  min-height: var(--nexus-menu-field-height);
   padding: var(--nexus-space, 8px);
-  border: 1px solid var(--nexus-panel-border, #40546b);
-  border-radius: var(--nexus-radius-control, 6px);
+  border:1px solid var(--nexus-menu-field-border, var(--nexus-panel-border, #40546b));
+  border-radius: var(--nexus-menu-radius);
   color: var(--nexus-panel-text, #edf2f8);
   background: var(--nexus-panel-input, #101b27);
   font: 500 var(--nexus-type-body, 12px)/1.35 var(--nexus-font-ui, system-ui, sans-serif);
@@ -1895,10 +1902,8 @@ html.nexus-design-system .nexus-panel-window .nexus-tool-panel[data-tool-panel="
 }
 html.nexus-design-system .nexus-panel-window .nexus-tool-panel[data-tool-panel="style"] > h3 {
   margin: 0 0 8px;
-  padding: 0 0 var(--nexus-space, 8px);
-  border-bottom: 1px solid var(--nexus-panel-border, #40546b);
   color: var(--nexus-panel-text, #edf2f8);
-  font-size: var(--nexus-type-subtitle, 13px);
+  font-size: var(--nexus-type-section, 13px);
   font-weight: 700;
   line-height: 1.3;
   letter-spacing: normal;
@@ -1936,7 +1941,7 @@ html.nexus-design-system .nexus-panel-window .nexus-tool-panel[data-tool-panel="
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  min-height: 34px;
+  min-height: var(--nexus-menu-field-height, 34px);
   margin: 0;
 }
 html.nexus-design-system .nexus-panel-window .nexus-tool-panel[data-tool-panel="style"] .nexus-global-color-grid {
@@ -1975,7 +1980,7 @@ html.nexus-design-system .nexus-panel-window .nexus-tool-panel[data-tool-panel="
   min-height: 34px;
   margin: 0;
   padding: 2px;
-  border: 1px solid var(--nexus-panel-border, #40546b);
+  border:1px solid var(--nexus-menu-field-border, var(--nexus-panel-border, #40546b));
   border-radius: var(--nexus-radius-control, 6px);
   background: var(--nexus-panel-input, #101b27);
 }

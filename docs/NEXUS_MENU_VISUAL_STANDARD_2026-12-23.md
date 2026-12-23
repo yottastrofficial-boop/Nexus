@@ -40,3 +40,32 @@ Sublinhado/painel: 6,2–10,2:1 (mín. exigido 3:1). Texto da aba ativa: 12,8–
 3. Campos com a cor do tema (antes eram fixos).
 4. Cada um dos 12 temas: sublinhado visível, hover, foco por teclado.
 5. Ficha, Canvas e Biblioteca idênticos ao anterior.
+
+## Lote 3 — consolidação de tokens, campos, seletor de propriedades (2026-12-23)
+
+### Família oficial de tokens (nenhuma família nova)
+| Papel | Família oficial | Observação |
+|---|---|---|
+| Cor (fundo, superfície, campo, texto, borda decorativa, hover) | `--nexus-panel-*` + `--nexus-highlight-color` | Saída dos temas (`theme.js`); as definições em CSS são só reserva |
+| Geometria e tipografia dos menus | `--nexus-menu-*` (raio, alturas de campo/botão/compacta, aba, espaços) | Única fonte; definidos em `nexus-floating-panels.css` |
+| `--nexus-ui-*` | Legado: alias de cor usado pelo chrome do Foundry e pela ficha | Não é mais consumido pelas regras dos menus; não remover (ficha) |
+| `--nexus-menu-(text, border, muted, accent, field)` | Alias de cor legado | Sem uso nos menus; ainda lidos pelo bloco compartilhado com a Biblioteca (mantidos). `menu-surface` e `menu-raised` (sem uso) removidos |
+Migrados nos menus: 69 usos de aliases/indefinidos (`--nexus-panel-highlight`, `-background`, `-input-bg`, `--nexus-menu-color`, `--nexus-ui-*`). Não eram definidos e caíam em cor fixa, ou seja, ignoravam o tema.
+`--nexus-layer-depth` e `--nexus-layer-indent` **não são indefinidos**: são definidos inline em `actor-sheet.hbs`. `--nexus-inspector-*` (Biblioteca/inspetor de preview) e `--nexus-panel-highlight/-background/-canvas/-accent-soft` restantes ficam na Biblioteca e na ficha, fora do escopo.
+
+### Contraste dos campos
+Nova borda `--nexus-menu-field-border` = 42% do texto do tema sobre o fundo do painel; ≥ 3:1 nos 12 temas (calculado em teste). A borda decorativa do tema continua nas divisórias. Aplicada a 28 regras de campo e a busca, título de ação, captura de tecla e nome de fluxo. Altura de esses campos passou a `--nexus-menu-field-height`; raio, `--nexus-menu-radius`.
+
+### Títulos
+Escala única: título de seção 13px/650; subtítulo 12px/650; rótulo 11px. Removidos: `h3` de Configurações duplicado (15px × 13px), regra do primeiro título (12px) coberta por regras mais fortes, `h3` de Propriedades que repetia o título da janela, borda inferior do título do painel Aparência, e caixa alta com espaçamento de letras em 3 regras.
+
+### Seletor de propriedades
+35 regras em 4 camadas (177 `!important`) viraram **um** bloco: superfície, raio e sombra do menu de contexto universal, linhas planas sem divisórias, hover e foco por fundo do tema. Só posicionamento e `[hidden]` mantêm `!important`.
+
+### Menus de contexto
+O menu universal (`.nexus-universal-context-menu`) tem definição única, compartilhada com Canvas e Biblioteca; **não alterado**. O menu nativo do Foundry (`.context-menu`, `.application-menu`) passa a usar tokens do tema e `--nexus-popup-radius`.
+
+### Pendente
+- Revisão de composição visual dos painéis Organização, Aparência Global, Configurações, Comportamento, Estrutura de Dados e Propriedades **não foi feita com renderização**; o trabalho foi em tokens, camadas, alturas, títulos e bordas. Qualquer julgamento de beleza depende do Foundry.
+- Tokens indefinidos que pertencem à Biblioteca/ficha.
+- Janelas destacadas (sem `nexus-design-system`) usam só os valores de reserva.
