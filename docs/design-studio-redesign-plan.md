@@ -17,8 +17,7 @@ Problemas estruturais a resolver:
 - As abas superiores transformam propriedades de aparência em destinos separados, em vez de categorias de personalização dentro de um mesmo fluxo.
 - A prévia atual representa uma ficha inteira e uma sequência de cartões de amostra; não deixa claro qual componente está sendo editado.
 - Biblioteca UI, estilos por categoria e CSS por componente estão em áreas diferentes, embora sejam facetas do mesmo objeto selecionado.
-- Não existe um ponto único e evidente para aplicar um preset a todo o sistema ou substituir globalmente uma família de cores.
-- A distribuição atual privilegia o formulário e comprime a prévia; falta uma hierarquia estável de seleção → visualização/edição → tipo de personalização.
+- A distribuição anterior privilegiava o formulário e comprimia a prévia; a nova hierarquia seleção → visualização/edição → tipo de personalização já foi implementada.
 
 ## 2. Arquitetura visual pretendida
 
@@ -38,14 +37,13 @@ Problemas estruturais a resolver:
 
 ### Painel direito — Tipos de personalização
 Navegação vertical, com categorias claras:
-1. **Temas:** presets oficiais e temas salvos/importados; aplicar um tema globalmente ou como base do componente atual.
-2. **Cores:** paleta global do sistema, edição de tokens e ações para aplicar/redefinir cores de forma global.
-3. **Estilos:** variantes, superfícies, bordas, raios, estados, densidade e dimensões.
-4. **Tipografia:** família, escalas e hierarquia tipográfica.
-5. **Layout:** espaçamento, altura dos controles e densidade.
-6. **Acessibilidade:** contraste, foco e movimento reduzido.
-7. **CSS:** editor de código contextual ao componente selecionado, com opção de CSS global apenas se houver escopo e validação próprios.
-8. **Preferências:** destino Campanha/Meu usuário e permissões aplicáveis.
+1. **Temas e cores:** presets oficiais, paleta global e Biblioteca de Aparências.
+2. **Estilos:** variantes e tamanhos do componente selecionado, além das superfícies, bordas, raios e estados das categorias gerais.
+3. **Tipografia:** família, escalas e hierarquia tipográfica.
+4. **Layout:** espaçamento, altura dos controles e densidade.
+5. **Acessibilidade:** contraste, foco e movimento reduzido.
+6. **CSS:** editor de código do componente selecionado e CSS global por categoria, com validadores e escopos separados.
+7. **Preferências:** destino Campanha/Meu usuário e permissões aplicáveis.
 A seleção no painel direito muda o conjunto de controles mostrado abaixo da prévia; não muda o componente selecionado à esquerda.
 
 ## 3. Temas e personalização global
@@ -71,9 +69,9 @@ A seleção no painel direito muda o conjunto de controles mostrado abaixo da pr
 
 ## 5. Sequência de implementação
 ### Etapa A — Inventário e contratos
-- Registrar o mapeamento de funcionalidades, eventos, caminhos de perfil e persistência.
-- Criar testes de contrato para seleção do componente, troca de categoria de personalização, precedência de tema e ações globais.
-- Não modificar main, manifesto de release ou versão estável.
+- [x] Registrar o mapeamento de funcionalidades, eventos, caminhos de perfil e persistência.
+- [x] Criar testes de contrato para seleção do componente, troca de categoria de personalização e preservação de exceções ao aplicar preset.
+- [x] Não modificar main, manifesto de release ou versão estável.
 
 ### Etapa B — Nova estrutura de três painéis
 - [x] Reorganizar o Handlebars em painel esquerdo, centro e painel direito.
@@ -87,13 +85,14 @@ A seleção no painel direito muda o conjunto de controles mostrado abaixo da pr
 - [x] Manter seleção de componente à esquerda e remover a seleção duplicada da navegação direita.
 - [x] Colocar variante/tamanho em Estilos e CSS específico do componente na categoria CSS.
 - [x] Exibir apenas os controles da categoria selecionada, mantendo a prévia do componente visível.
-- Integrar editor CSS contextual com validação e atualização ao vivo.
-- Remover cartões duplicados e prévias repetidas.
+- [x] Integrar editor CSS contextual com validação e atualização ao vivo.
+- [x] Remover cartões duplicados e prévias repetidas.
 
 ### Etapa D — Temas e operações globais
-- Galeria de presets e Biblioteca de Aparências no painel direito.
-- Aplicação global de tema e paleta com confirmação, preservação opcional de sobrescritas e feedback claro.
-- Aplicação local ao componente selecionado sem afetar os demais.
+- [x] Galeria de presets no editor central e Biblioteca de Aparências na seção Temas e cores.
+- [x] Aplicação global do preset com opção de preservar ou redefinir variantes e CSS específicos por componente.
+- [x] Edição global da paleta e restauração independente das cores do preset.
+- [x] Aplicação local de variante, tamanho e CSS ao tipo de componente selecionado.
 
 ### Etapa E — Revisão e homologação
 - Executar suíte completa e validar pacote.
@@ -106,7 +105,7 @@ A seleção no painel direito muda o conjunto de controles mostrado abaixo da pr
 - Os três painéis têm papéis distintos e permanecem visíveis em janela ampla.
 - Selecionar um componente à esquerda atualiza a prévia central e os editores contextuais.
 - Selecionar Temas/Cores/Estilos/etc. à direita altera somente o editor central, sem perder a seleção do componente.
-- Aplicar um preset ou paleta global altera todos os componentes abrangidos e informa o que será sobrescrito.
+- Aplicar um preset ou editar a paleta global altera o perfil inteiro; a opção de preservação deixa explícito quais exceções por componente permanecem.
 - Sobrescritas locais são preservadas quando a opção correspondente for escolhida.
 - CSS global e CSS de componente são separados, validados e escopados.
 - Rascunho, prévia, salvar, descartar, importação, exportação e Biblioteca continuam funcionando.
