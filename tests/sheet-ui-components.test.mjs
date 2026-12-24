@@ -6,6 +6,7 @@ import {
   SHEET_UI_COMPONENT_RUNTIME_TYPES,
   getSheetUIComponent,
   listSheetUIComponents,
+  normalizeSheetUIAppearance,
   normalizeSheetUIComponent
 } from "../scripts/core/sheet-ui-components.js";
 import {
@@ -20,6 +21,16 @@ assert.equal(Object.keys(SHEET_UI_COMPONENTS).length, 64, "The semantic catalog 
 assert.equal(SHEET_UI_COMPONENT_RUNTIME_TYPES.length, 62, "Only the 62 independently rendered components belong to the new runtime.");
 assert.equal(getSheetUIComponent("text-field").renderer, "legacy");
 assert.equal(getSheetUIComponent("table").renderer, "legacy");
+assert.deepEqual(normalizeSheetUIAppearance({ variant: "standard", size: "medium" }), {
+  schemaVersion: 2, theme: "inherit", variant: "inherit", size: "inherit", customCss: ""
+});
+assert.deepEqual(normalizeSheetUIAppearance({ schemaVersion: 2, variant: "standard", size: "medium" }), {
+  schemaVersion: 2, theme: "inherit", variant: "standard", size: "medium", customCss: ""
+});
+assert.deepEqual(normalizeSheetUIAppearance({ variant: "outlined", size: "large" }), {
+  schemaVersion: 2, theme: "inherit", variant: "outlined", size: "large", customCss: ""
+});
+
 assert.equal(listSheetUIComponents({ runtimeOnly: true }).length, 62);
 assert.equal(listSheetUIComponents({ runtimeOnly: true }).some(item => item.id === "text-field" || item.id === "table"), false);
 assert.ok(Object.keys(SHEET_UI_COMPONENT_CATEGORIES).length >= 8);
