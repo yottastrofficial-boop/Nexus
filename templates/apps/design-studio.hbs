@@ -17,6 +17,7 @@
     <nav class="nexus-design-studio-nav" aria-label="Seções do editor" role="tablist">
       <button type="button" class="is-active" id="nexus-design-tab-palette" data-design-section="palette" role="tab" aria-controls="nexus-design-palette" aria-selected="true" tabindex="0">Paleta</button>
       <button type="button" id="nexus-design-tab-components" data-design-section="components" role="tab" aria-controls="nexus-design-components" aria-selected="false" tabindex="-1">Componentes</button>
+      <button type="button" id="nexus-design-tab-component-library" data-design-section="component-library" role="tab" aria-controls="nexus-design-component-library" aria-selected="false" tabindex="-1">Biblioteca UI</button>
       <button type="button" id="nexus-design-tab-typography" data-design-section="typography" role="tab" aria-controls="nexus-design-typography" aria-selected="false" tabindex="-1">Tipografia</button>
       <button type="button" id="nexus-design-tab-layout" data-design-section="layout" role="tab" aria-controls="nexus-design-layout" aria-selected="false" tabindex="-1">Layout</button>
       <button type="button" id="nexus-design-tab-accessibility" data-design-section="accessibility" role="tab" aria-controls="nexus-design-accessibility" aria-selected="false" tabindex="-1">Acessibilidade</button>
@@ -62,6 +63,69 @@
             </div>
           </details>
           {{/each}}
+        </div>
+      </section>
+
+      <section class="nexus-design-studio-section nexus-design-component-library" id="nexus-design-component-library" data-design-section-panel="component-library" role="tabpanel" aria-labelledby="nexus-design-tab-component-library" hidden>
+        <div class="nexus-design-section-heading">
+          <div><h3>Biblioteca de componentes</h3><p>Escolha um controle, ajuste sua variante e personalize a aparência sem alterar seu comportamento.</p></div>
+        </div>
+        <label class="nexus-design-field">
+          <span>Componente</span>
+          <select data-design-component-select>
+            {{#each sheetComponentChoices}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}} · {{category}}</option>{{/each}}
+          </select>
+        </label>
+        <div class="nexus-design-component-summary">
+          <strong>{{selectedSheetComponent.label}}</strong>
+          <span>{{selectedSheetComponent.description}}</span>
+          <small>Tipo funcional: {{selectedSheetComponent.behavior}} · Valor: {{selectedSheetComponent.valueKind}}</small>
+        </div>
+        <div class="nexus-design-settings-grid">
+          <label class="nexus-design-field"><span>Variante</span><select data-design-component-option="{{selectedSheetComponent.id}}:variant">{{#each componentVariantChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label class="nexus-design-field"><span>Tamanho</span><select data-design-component-option="{{selectedSheetComponent.id}}:size">{{#each componentSizeChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        </div>
+        <div class="nexus-design-component-preview">
+          <div class="nexus-design-preview-heading"><strong>Prévia funcional</strong><span>Controles nativos de demonstração</span></div>
+          {{#if (eq selectedSheetComponent.id "checkbox")}}
+          <div class="nexus-ui-component" data-nexus-ui-type="checkbox" data-state="unchecked">
+            <label data-nexus-ui-slot="label"><input type="checkbox" data-nexus-ui-slot="control"><span data-nexus-ui-slot="indicator" aria-hidden="true"></span><span>Habilitar opção</span></label>
+          </div>
+          {{else if (eq selectedSheetComponent.id "switch")}}
+          <label class="nexus-ui-component" data-nexus-ui-type="switch" data-state="unchecked"><input type="checkbox" data-nexus-ui-slot="control" role="switch"><span data-nexus-ui-slot="track"><span data-nexus-ui-slot="thumb"></span></span><span data-nexus-ui-slot="label">Alternar recurso</span></label>
+          {{else if (eq selectedSheetComponent.id "combobox")}}
+          <div class="nexus-ui-component" data-nexus-ui-type="combobox" data-state="empty">
+            <label data-nexus-ui-slot="label" for="nexus-component-combobox">Classe do personagem</label>
+            <input id="nexus-component-combobox" data-nexus-ui-slot="input" type="text" list="nexus-component-combobox-options" placeholder="Buscar ou selecionar…">
+            <datalist id="nexus-component-combobox-options"><option value="Combatente"><option value="Explorador"><option value="Místico"><option value="Especialista"></datalist>
+          </div>
+          {{else if (eq selectedSheetComponent.id "accordion")}}
+          <details class="nexus-ui-component" data-nexus-ui-type="accordion" data-state="closed">
+            <summary data-nexus-ui-slot="trigger"><span data-nexus-ui-slot="title">Detalhes do personagem</span><span data-nexus-ui-slot="icon">⌄</span></summary>
+            <div data-nexus-ui-slot="content">Conteúdo expandido do acordeão. O estado aberto pode receber um estilo independente.</div>
+          </details>
+          {{else if (eq selectedSheetComponent.id "button")}}
+          <div class="nexus-ui-component" data-nexus-ui-type="button" data-state="idle"><button type="button" data-nexus-ui-slot="control">Executar ação</button></div>
+          {{else if (eq selectedSheetComponent.id "text-field")}}
+          <div class="nexus-ui-component" data-nexus-ui-type="text-field" data-state="idle"><label data-nexus-ui-slot="label" for="nexus-component-text">Nome</label><input id="nexus-component-text" data-nexus-ui-slot="control" type="text" placeholder="Digite um nome"></div>
+          {{else}}
+          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle"><button type="button" data-nexus-ui-slot="control">{{selectedSheetComponent.label}} · demonstração</button></div>
+          {{/if}}
+        </div>
+        <div class="nexus-design-component-code">
+          <div class="nexus-design-section-heading"><div><h4>CSS deste componente</h4><p>Use apenas :scope e os slots declarados acima. O código é validado e não pode executar JavaScript.</p></div></div>
+          <textarea rows="12" spellcheck="false" autocomplete="off" data-design-component-css="{{selectedSheetComponent.id}}" aria-label="CSS personalizado para {{selectedSheetComponent.label}}">{{selectedComponentCss}}</textarea>
+          <p class="nexus-design-css-error" data-design-component-css-error="{{selectedSheetComponent.id}}" aria-live="polite">:scope { ... } estiliza o componente; :slot(nome) { ... } estiliza uma parte interna.</p>
+          <pre class="nexus-design-css-example"><code>:scope {
+  background-color: #26384b;
+  border-radius: 8px;
+}
+:slot(label) {
+  color: #ffffff;
+}
+:scope:state(checked) {
+  background-color: #315b7d;
+}</code></pre>
         </div>
       </section>
 
@@ -185,7 +249,7 @@
       <section class="nexus-design-library-panel" aria-label="Biblioteca de aparências">
         <div class="nexus-design-library-heading"><div><strong>Biblioteca de aparências</strong><small>Perfis reutilizáveis da sua coleção pessoal</small></div><span>{{libraryProfiles.length}}</span></div>
         {{#if libraryUnavailable}}<p class="nexus-design-library-empty">A Biblioteca está indisponível no momento; a edição e a prévia continuam funcionando.</p>{{/if}}
-        <button type="button" class="nexus-design-library-save" data-design-action="save-library"><i class="fa-solid fa-bookmark" aria-hidden="true"></i> Salvar rascunho na Biblioteca</button>
+        <button type="button" class="nexus-design-library-save" data-design-action="save-library"><i class="fa-solid fa-bookmark" aria-hidden="true"></i> Salvar como novo tema</button>
         {{#if libraryProfiles.length}}
           <div class="nexus-design-library-list">
             {{#each libraryProfiles}}
@@ -213,7 +277,9 @@
 
   <footer class="nexus-design-studio-footer">
     <div class="nexus-design-studio-file-actions">
-      <button type="button" data-design-action="import"><i class="fa-solid fa-file-import" aria-hidden="true"></i> Importar</button>
+      <button type="button" data-design-action="import"><i class="fa-solid fa-file-import" aria-hidden="true"></i> Perfil</button>
+      <button type="button" data-design-action="import-theme"><i class="fa-solid fa-palette" aria-hidden="true"></i> Tema externo</button>
+      <button type="button" data-design-action="export-theme"><i class="fa-solid fa-file-code" aria-hidden="true"></i> Exportar tema</button>
       <button type="button" data-design-action="export"><i class="fa-solid fa-file-export" aria-hidden="true"></i> Exportar</button>
       <button type="button" data-design-action="reset"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Restaurar preset</button>
     </div>
