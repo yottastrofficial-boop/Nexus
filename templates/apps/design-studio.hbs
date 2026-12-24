@@ -29,91 +29,90 @@
     <main class="nexus-design-studio-editor">
       <section class="nexus-design-live-preview" aria-label="Prévia do componente selecionado">
         <div class="nexus-design-live-preview-heading"><strong>Prévia</strong><span>{{selectedSheetComponent.label}}</span></div>
-                <div class="nexus-design-component-preview">
-                  <div class="nexus-design-preview-heading"><strong>Prévia funcional</strong><span>Controles nativos de demonstração</span></div>
-                  {{#if (eq selectedSheetComponent.id "checkbox")}}
-                  <div class="nexus-ui-component" data-nexus-ui-type="checkbox" data-state="unchecked" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}">
-                    <label data-nexus-ui-slot="label"><input type="checkbox" data-nexus-ui-slot="control"><span data-nexus-ui-slot="indicator" aria-hidden="true"></span><span>Habilitar opção</span></label>
-                  </div>
-                  {{else if (eq selectedSheetComponent.id "switch")}}
-                  <label class="nexus-ui-component" data-nexus-ui-type="switch" data-state="unchecked" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><input type="checkbox" data-nexus-ui-slot="control" role="switch"><span data-nexus-ui-slot="track"><span data-nexus-ui-slot="thumb"></span></span><span data-nexus-ui-slot="label">Alternar recurso</span></label>
-                  {{else if (eq selectedSheetComponent.id "combobox")}}
-                  <div class="nexus-ui-component" data-nexus-ui-type="combobox" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}">
-                    <label data-nexus-ui-slot="label" for="nexus-component-combobox">Classe do personagem</label>
-                    <input id="nexus-component-combobox" data-nexus-ui-slot="input" type="text" list="nexus-component-combobox-options" placeholder="Buscar ou selecionar…">
-                    <datalist id="nexus-component-combobox-options"><option value="Combatente"><option value="Explorador"><option value="Místico"><option value="Especialista"></datalist>
-                  </div>
-                  {{else if (eq selectedSheetComponent.id "accordion")}}
-                  <details class="nexus-ui-component" data-nexus-ui-type="accordion" data-state="closed" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}">
-                    <summary data-nexus-ui-slot="trigger"><span data-nexus-ui-slot="title">Detalhes do personagem</span><span data-nexus-ui-slot="icon">⌄</span></summary>
-                    <div data-nexus-ui-slot="content">Conteúdo expandido do acordeão. O estado aberto pode receber um estilo independente.</div>
-                  </details>
-                  {{else if (eq selectedSheetComponent.id "button")}}
-                  <div class="nexus-ui-component" data-nexus-ui-type="button" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><button type="button" data-nexus-ui-slot="control">Executar ação</button></div>
-                  {{else if (eq selectedSheetComponent.id "text-field")}}
-                  <div class="nexus-ui-component" data-nexus-ui-type="text-field" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><label data-nexus-ui-slot="label" for="nexus-component-text">Nome</label><input id="nexus-component-text" data-nexus-ui-slot="control" type="text" placeholder="Digite um nome"></div>
-                  {{else if (eq selectedSheetComponent.behavior "boolean")}}
-                  <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="unchecked" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><input type="checkbox" data-nexus-ui-slot="control"><span data-nexus-ui-slot="indicator"></span><span data-nexus-ui-slot="label">{{selectedSheetComponent.label}}</span></label>
-                  {{else if (eq selectedSheetComponent.behavior "text")}}
-                  <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}">
-                    <span data-nexus-ui-slot="label">{{selectedSheetComponent.label}}</span>
-                    <input data-nexus-ui-slot="control" type="{{#if (eq selectedSheetComponent.id "password-field")}}password{{else if (eq selectedSheetComponent.id "email-field")}}email{{else if (eq selectedSheetComponent.id "url-field")}}url{{else if (eq selectedSheetComponent.id "search-field")}}search{{else}}text{{/if}}" placeholder="Digite um valor de exemplo">
-                  </label>
-                  {{else if (eq selectedSheetComponent.behavior "number")}}
-                  <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}">
-                    <span data-nexus-ui-slot="label">{{selectedSheetComponent.label}}</span>
-                    <input data-nexus-ui-slot="control" type="{{#if (eq selectedSheetComponent.id "slider")}}range{{else}}number{{/if}}" min="0" max="100" value="35">
-                  </label>
-                  {{else if (eq selectedSheetComponent.behavior "date")}}
-                  <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSheetComponent.label}}</span><input data-nexus-ui-slot="control" type="date"></label>
-                  {{else if (eq selectedSheetComponent.behavior "date-range")}}
-                  <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><label data-nexus-ui-slot="label">Início<input type="date" data-nexus-ui-slot="start"></label><label data-nexus-ui-slot="label">Fim<input type="date" data-nexus-ui-slot="end"></label></div>
-                  {{else if (eq selectedSheetComponent.behavior "time")}}
-                  <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSheetComponent.label}}</span><input data-nexus-ui-slot="control" type="time"></label>
-                  {{else if (eq selectedSheetComponent.behavior "color")}}
-                  <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSheetComponent.label}}</span><input data-nexus-ui-slot="control" type="color" value="#78b7e8"></label>
-                  {{else if (eq selectedSheetComponent.behavior "file")}}
-                  <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSheetComponent.label}}</span><input data-nexus-ui-slot="control" type="text" placeholder="Caminho do arquivo"><button type="button">Procurar</button></div>
-                  {{else if (eq selectedSheetComponent.behavior "single-select")}}
-                  <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSheetComponent.label}}</span><select data-nexus-ui-slot="control"><option>Selecione…</option><option>Opção A</option><option>Opção B</option><option>Opção C</option></select></label>
-                  {{else if (eq selectedSheetComponent.behavior "multi-select")}}
-                  <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSheetComponent.label}}</span><select data-nexus-ui-slot="control" multiple size="3"><option>Opção A</option><option>Opção B</option><option>Opção C</option></select></label>
-                  {{else if (eq selectedSheetComponent.behavior "progress")}}
-                  <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSheetComponent.label}}</span><progress data-nexus-ui-slot="track" max="100" value="65"></progress><output data-nexus-ui-slot="value">65%</output></div>
-                  {{else if (eq selectedSheetComponent.behavior "press")}}
-                  <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><button type="button" data-nexus-ui-slot="icon">✦</button></div>
-                  {{else if (eq selectedSheetComponent.behavior "press-group")}}
-                  <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><button type="button" data-nexus-ui-slot="item">Opção A</button><button type="button" data-nexus-ui-slot="item">Opção B</button><button type="button" data-nexus-ui-slot="item">Opção C</button></div>
-                  {{else if (eq selectedSheetComponent.behavior "tabs")}}
-                  <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><nav role="tablist" data-nexus-ui-slot="list"><button type="button" role="tab" aria-selected="true" data-nexus-ui-slot="tab">Principal</button><button type="button" role="tab" aria-selected="false" data-nexus-ui-slot="tab">Detalhes</button></nav><div data-nexus-ui-slot="panel">Conteúdo da aba selecionada.</div></div>
-                  {{else if (eq selectedSheetComponent.behavior "disclosure")}}
-                  <details class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="closed" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><summary data-nexus-ui-slot="trigger">{{selectedSheetComponent.label}}</summary><div data-nexus-ui-slot="content">Conteúdo expandido de demonstração.</div></details>
-                  {{else if (eq selectedSheetComponent.behavior "dialog")}}
-                  <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><button type="button" data-nexus-ui-slot="trigger">Abrir {{selectedSheetComponent.label}}</button></div>
-                  {{else if (eq selectedSheetComponent.behavior "menu")}}
-                  <details class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="closed" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><summary data-nexus-ui-slot="trigger">{{selectedSheetComponent.label}}</summary><div data-nexus-ui-slot="panel"><button type="button" data-nexus-ui-slot="item">Ação A</button><button type="button" data-nexus-ui-slot="item">Ação B</button></div></details>
-                  {{else if (eq selectedSheetComponent.behavior "popover")}}
-                  <details class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="closed" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><summary data-nexus-ui-slot="trigger">Mostrar {{selectedSheetComponent.label}}</summary><div data-nexus-ui-slot="panel">Conteúdo do popover.</div></details>
-                  {{else if (eq selectedSheetComponent.behavior "tooltip")}}
-                  <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><button type="button" title="Dica contextual de exemplo" data-nexus-ui-slot="trigger">Passe o cursor</button></div>
-                  {{else if (eq selectedSheetComponent.behavior "calendar")}}
-                  <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><input type="date" data-nexus-ui-slot="day"></div>
-                  {{else if (eq selectedSheetComponent.behavior "container")}}
-                  <article class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><strong data-nexus-ui-slot="title">{{selectedSheetComponent.label}}</strong><p data-nexus-ui-slot="content">Conteúdo do cartão.</p></article>
-                  {{else if (eq selectedSheetComponent.behavior "tree")}}
-                  <ul class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><li data-nexus-ui-slot="item">Grupo principal<ul data-nexus-ui-slot="children"><li>Subitem A</li><li>Subitem B</li></ul></li></ul>
-                  {{else if (eq selectedSheetComponent.behavior "navigation")}}
-                  <nav class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}" aria-label="Prévia de navegação"><button type="button" data-nexus-ui-slot="item">Anterior</button><button type="button" data-nexus-ui-slot="item" aria-current="page">1</button><button type="button" data-nexus-ui-slot="item">Próximo</button></nav>
-                  {{else if (eq selectedSheetComponent.behavior "collection")}}
-                  <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><ul data-nexus-ui-slot="item"><li>Primeiro item</li><li>Segundo item</li><li>Terceiro item</li></ul></div>
-                  {{else if (eq selectedSheetComponent.behavior "static")}}
-                  <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><strong data-nexus-ui-slot="title">{{selectedSheetComponent.label}}</strong><p data-nexus-ui-slot="description">Exemplo de conteúdo e apresentação visual.</p></div>
-                  {{else if (eq selectedSheetComponent.behavior "status")}}
-                  <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="loading" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="indicator" aria-hidden="true">◌</span><span data-nexus-ui-slot="label">Carregando…</span></div>
-                  {{else}}
-                  <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSheetComponent.label}}</span></div>
-                  {{/if}}
-                </div>
+        <div class="nexus-design-component-preview">
+          {{#if (eq selectedSheetComponent.id "checkbox")}}
+          <div class="nexus-ui-component" data-nexus-ui-type="checkbox" data-state="unchecked" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}">
+            <label data-nexus-ui-slot="label"><input type="checkbox" data-nexus-ui-slot="control"><span data-nexus-ui-slot="indicator" aria-hidden="true"></span><span>Habilitar opção</span></label>
+          </div>
+          {{else if (eq selectedSheetComponent.id "switch")}}
+          <label class="nexus-ui-component" data-nexus-ui-type="switch" data-state="unchecked" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><input type="checkbox" data-nexus-ui-slot="control" role="switch"><span data-nexus-ui-slot="track"><span data-nexus-ui-slot="thumb"></span></span><span data-nexus-ui-slot="label">Alternar recurso</span></label>
+          {{else if (eq selectedSheetComponent.id "combobox")}}
+          <div class="nexus-ui-component" data-nexus-ui-type="combobox" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}">
+            <label data-nexus-ui-slot="label" for="nexus-component-combobox">Classe do personagem</label>
+            <input id="nexus-component-combobox" data-nexus-ui-slot="input" type="text" list="nexus-component-combobox-options" placeholder="Buscar ou selecionar…">
+            <datalist id="nexus-component-combobox-options"><option value="Combatente"><option value="Explorador"><option value="Místico"><option value="Especialista"></datalist>
+          </div>
+          {{else if (eq selectedSheetComponent.id "accordion")}}
+          <details class="nexus-ui-component" data-nexus-ui-type="accordion" data-state="closed" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}">
+            <summary data-nexus-ui-slot="trigger"><span data-nexus-ui-slot="title">Detalhes do personagem</span><span data-nexus-ui-slot="icon">⌄</span></summary>
+            <div data-nexus-ui-slot="content">Conteúdo expandido do acordeão. O estado aberto pode receber um estilo independente.</div>
+          </details>
+          {{else if (eq selectedSheetComponent.id "button")}}
+          <div class="nexus-ui-component" data-nexus-ui-type="button" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><button type="button" data-nexus-ui-slot="control">Executar ação</button></div>
+          {{else if (eq selectedSheetComponent.id "text-field")}}
+          <div class="nexus-ui-component" data-nexus-ui-type="text-field" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><label data-nexus-ui-slot="label" for="nexus-component-text">Nome</label><input id="nexus-component-text" data-nexus-ui-slot="control" type="text" placeholder="Digite um nome"></div>
+          {{else if (eq selectedSheetComponent.behavior "boolean")}}
+          <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="unchecked" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><input type="checkbox" data-nexus-ui-slot="control"><span data-nexus-ui-slot="indicator"></span><span data-nexus-ui-slot="label">{{selectedSheetComponent.label}}</span></label>
+          {{else if (eq selectedSheetComponent.behavior "text")}}
+          <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}">
+            <span data-nexus-ui-slot="label">{{selectedSheetComponent.label}}</span>
+            <input data-nexus-ui-slot="control" type="{{#if (eq selectedSheetComponent.id "password-field")}}password{{else if (eq selectedSheetComponent.id "email-field")}}email{{else if (eq selectedSheetComponent.id "url-field")}}url{{else if (eq selectedSheetComponent.id "search-field")}}search{{else}}text{{/if}}" placeholder="Digite um valor de exemplo">
+          </label>
+          {{else if (eq selectedSheetComponent.behavior "number")}}
+          <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}">
+            <span data-nexus-ui-slot="label">{{selectedSheetComponent.label}}</span>
+            <input data-nexus-ui-slot="control" type="{{#if (eq selectedSheetComponent.id "slider")}}range{{else}}number{{/if}}" min="0" max="100" value="35">
+          </label>
+          {{else if (eq selectedSheetComponent.behavior "date")}}
+          <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSheetComponent.label}}</span><input data-nexus-ui-slot="control" type="date"></label>
+          {{else if (eq selectedSheetComponent.behavior "date-range")}}
+          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><label data-nexus-ui-slot="label">Início<input type="date" data-nexus-ui-slot="start"></label><label data-nexus-ui-slot="label">Fim<input type="date" data-nexus-ui-slot="end"></label></div>
+          {{else if (eq selectedSheetComponent.behavior "time")}}
+          <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSheetComponent.label}}</span><input data-nexus-ui-slot="control" type="time"></label>
+          {{else if (eq selectedSheetComponent.behavior "color")}}
+          <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSheetComponent.label}}</span><input data-nexus-ui-slot="control" type="color" value="#78b7e8"></label>
+          {{else if (eq selectedSheetComponent.behavior "file")}}
+          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSheetComponent.label}}</span><input data-nexus-ui-slot="control" type="text" placeholder="Caminho do arquivo"><button type="button">Procurar</button></div>
+          {{else if (eq selectedSheetComponent.behavior "single-select")}}
+          <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSheetComponent.label}}</span><select data-nexus-ui-slot="control"><option>Selecione…</option><option>Opção A</option><option>Opção B</option><option>Opção C</option></select></label>
+          {{else if (eq selectedSheetComponent.behavior "multi-select")}}
+          <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="empty" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSheetComponent.label}}</span><select data-nexus-ui-slot="control" multiple size="3"><option>Opção A</option><option>Opção B</option><option>Opção C</option></select></label>
+          {{else if (eq selectedSheetComponent.behavior "progress")}}
+          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSheetComponent.label}}</span><progress data-nexus-ui-slot="track" max="100" value="65"></progress><output data-nexus-ui-slot="value">65%</output></div>
+          {{else if (eq selectedSheetComponent.behavior "press")}}
+          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><button type="button" data-nexus-ui-slot="icon">✦</button></div>
+          {{else if (eq selectedSheetComponent.behavior "press-group")}}
+          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><button type="button" data-nexus-ui-slot="item">Opção A</button><button type="button" data-nexus-ui-slot="item">Opção B</button><button type="button" data-nexus-ui-slot="item">Opção C</button></div>
+          {{else if (eq selectedSheetComponent.behavior "tabs")}}
+          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><nav role="tablist" data-nexus-ui-slot="list"><button type="button" role="tab" aria-selected="true" data-nexus-ui-slot="tab">Principal</button><button type="button" role="tab" aria-selected="false" data-nexus-ui-slot="tab">Detalhes</button></nav><div data-nexus-ui-slot="panel">Conteúdo da aba selecionada.</div></div>
+          {{else if (eq selectedSheetComponent.behavior "disclosure")}}
+          <details class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="closed" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><summary data-nexus-ui-slot="trigger">{{selectedSheetComponent.label}}</summary><div data-nexus-ui-slot="content">Conteúdo expandido de demonstração.</div></details>
+          {{else if (eq selectedSheetComponent.behavior "dialog")}}
+          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><button type="button" data-nexus-ui-slot="trigger">Abrir {{selectedSheetComponent.label}}</button></div>
+          {{else if (eq selectedSheetComponent.behavior "menu")}}
+          <details class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="closed" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><summary data-nexus-ui-slot="trigger">{{selectedSheetComponent.label}}</summary><div data-nexus-ui-slot="panel"><button type="button" data-nexus-ui-slot="item">Ação A</button><button type="button" data-nexus-ui-slot="item">Ação B</button></div></details>
+          {{else if (eq selectedSheetComponent.behavior "popover")}}
+          <details class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="closed" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><summary data-nexus-ui-slot="trigger">Mostrar {{selectedSheetComponent.label}}</summary><div data-nexus-ui-slot="panel">Conteúdo do popover.</div></details>
+          {{else if (eq selectedSheetComponent.behavior "tooltip")}}
+          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><button type="button" title="Dica contextual de exemplo" data-nexus-ui-slot="trigger">Passe o cursor</button></div>
+          {{else if (eq selectedSheetComponent.behavior "calendar")}}
+          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><input type="date" data-nexus-ui-slot="day"></div>
+          {{else if (eq selectedSheetComponent.behavior "container")}}
+          <article class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><strong data-nexus-ui-slot="title">{{selectedSheetComponent.label}}</strong><p data-nexus-ui-slot="content">Conteúdo do cartão.</p></article>
+          {{else if (eq selectedSheetComponent.behavior "tree")}}
+          <ul class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><li data-nexus-ui-slot="item">Grupo principal<ul data-nexus-ui-slot="children"><li>Subitem A</li><li>Subitem B</li></ul></li></ul>
+          {{else if (eq selectedSheetComponent.behavior "navigation")}}
+          <nav class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}" aria-label="Prévia de navegação"><button type="button" data-nexus-ui-slot="item">Anterior</button><button type="button" data-nexus-ui-slot="item" aria-current="page">1</button><button type="button" data-nexus-ui-slot="item">Próximo</button></nav>
+          {{else if (eq selectedSheetComponent.behavior "collection")}}
+          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><ul data-nexus-ui-slot="item"><li>Primeiro item</li><li>Segundo item</li><li>Terceiro item</li></ul></div>
+          {{else if (eq selectedSheetComponent.behavior "static")}}
+          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><strong data-nexus-ui-slot="title">{{selectedSheetComponent.label}}</strong><p data-nexus-ui-slot="description">Exemplo de conteúdo e apresentação visual.</p></div>
+          {{else if (eq selectedSheetComponent.behavior "status")}}
+          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="loading" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="indicator" aria-hidden="true">◌</span><span data-nexus-ui-slot="label">Carregando…</span></div>
+          {{else}}
+          <div class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><span data-nexus-ui-slot="label">{{selectedSheetComponent.label}}</span></div>
+          {{/if}}
+        </div>
       </section>
       <section class="nexus-design-studio-section is-current" id="nexus-design-palette" data-design-section-panel="palette" role="region" aria-label="Temas e cores">
         <div class="nexus-design-section-heading"><div><h3>Paleta de cores</h3><p>Escolha um preset como ponto de partida e ajuste cada superfície individualmente.</p></div></div>
