@@ -70,7 +70,7 @@ export const SHEET_UI_COMPONENTS = Object.freeze({
     defaults: { value: false, size: "medium" }
   }),
   "checkbox-group": define("checkbox-group", "Grupo de caixas", "selection", "multi-select", ["root", "label", "item", "control", "indicator", "item-label", "helper"], {
-    valueKind: "multi", supportsLocalState: true, supportsBinding: true,
+    valueKind: "multi", supportsLocalState: true,
     props: { options, orientation: { type: "enum", values: ["vertical", "horizontal"], default: "vertical" } }
   }),
   radio: define("radio", "Botão de opção", "selection", "single-select", ["root", "control", "indicator", "label", "description"], {
@@ -90,7 +90,7 @@ export const SHEET_UI_COMPONENTS = Object.freeze({
     props: { options, placeholder: { type: "string", default: "Buscar ou selecionar…" }, allowCustomValue: { type: "boolean", default: false }, clearable: { type: "boolean", default: true } }
   }),
   "multi-select": define("multi-select", "Seleção múltipla", "selection", "multi-select", ["root", "label", "control", "value", "tag", "tag-remove", "popover", "option", "helper"], {
-    valueKind: "multi", supportsLocalState: true, supportsBinding: true,
+    valueKind: "multi", supportsLocalState: true,
     props: { options, placeholder: { type: "string", default: "Selecionar opções…" }, maxSelected: { type: "number", min: 1, max: 100, default: 100 } }
   }),
   slider: define("slider", "Controle deslizante", "inputs", "number", ["root", "label", "track", "range", "thumb", "value", "helper"], {
