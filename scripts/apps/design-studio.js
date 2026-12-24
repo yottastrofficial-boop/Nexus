@@ -309,6 +309,25 @@ export function createDesignStudioApplicationClass({
     }
 
     _onProfileInput(event) {
+      const categoryCss = event.target?.closest?.("[data-design-css-path]");
+      if (categoryCss && this._draft) {
+        const category = categoryCss.dataset.designCssPath;
+        if (!Object.hasOwn(DESIGN_COMPONENT_CATEGORIES, category)) return;
+        const result = validateDesignCss(categoryCss.value);
+        const error = this.element?.querySelector('[data-design-css-error="' + category + '"]');
+        if (error) {
+          error.textContent = result.valid
+            ? "CSS válido · limitado a esta categoria."
+            : result.error;
+          error.classList.toggle("is-invalid", !result.valid);
+        }
+        if (!result.valid) return;
+        this._draft.customCss ??= {};
+        this._draft.customCss[category] = result.css;
+        this._dirty = true;
+        this._applyPreview();
+        return;
+      }
       const componentCss = event.target?.closest?.("[data-design-component-css]");
       if (componentCss && this._draft) {
         const type = componentCss.dataset.designComponentCss;
