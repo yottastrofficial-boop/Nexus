@@ -86,7 +86,7 @@ function renderCatalogControl(sheet, component, content, doc, ui, props, value, 
   wrap.append(heading);
   if (helper) wrap.append(createUiNode(doc, "small", "nexus-sheet-ui-helper", helper));
 
-  if (["textarea","number-field","slider","date-picker","time-picker","date-range-picker","color-picker","rating","search-field","password-field","email-field","url-field"].includes(type)) {
+  if (["textarea","number-field","slider","date-picker","time-picker","color-picker","rating","search-field","password-field","email-field","url-field","file-picker"].includes(type)) {
     const input = doc.createElement(type === "textarea" ? "textarea" : "input");
     input.dataset.sheetUiControl = "value";
     if (type !== "textarea") input.type = ({ "number-field": "number", slider: "range", "date-picker": "date", "time-picker": "time", "color-picker": "color", rating: "number", "password-field": "password", "email-field": "email", "url-field": "url", "search-field": "search" })[type] || "text";
@@ -96,7 +96,7 @@ function renderCatalogControl(sheet, component, content, doc, ui, props, value, 
       input.min = String(props.min ?? 0); input.max = String(props.max ?? (type === "rating" ? 5 : 100));
       input.step = String(props.step ?? (type === "rating" && props.allowHalf ? .5 : 1));
     }
-    input.disabled = disabled; input.required = props.required === true;
+    input.disabled = disabled; input.required = props.required === true; input.readOnly = props.readOnly === true;
     applySlot(input, "control", ui, disabled ? "disabled" : "idle");
     input.addEventListener("pointerdown", event => event.stopPropagation());
     wrap.append(input); content.append(wrap); return true;
@@ -174,7 +174,7 @@ function renderCatalogControl(sheet, component, content, doc, ui, props, value, 
     row.append(input, track, text); content.append(row); return true;
   }
 
-  if (["collapsible", "popover", "dropdown-menu", "dialog", "drawer", "tooltip"].includes(type)) {
+  if (["accordion", "collapsible", "popover", "dropdown-menu", "dialog", "drawer", "tooltip"].includes(type)) {
     const details = createUiNode(doc, "details", "nexus-sheet-ui-disclosure");
     details.open = component.ui?.expanded === true || props.initiallyExpanded === true;
     const summary = createUiNode(doc, "summary", "", label);
