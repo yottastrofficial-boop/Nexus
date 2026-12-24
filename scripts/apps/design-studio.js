@@ -289,22 +289,6 @@ export function createDesignStudioApplicationClass({
           family.hidden = !visible;
         });
       }, listenerOptions);
-      root?.addEventListener("keydown", event => {
-        const current = event.target?.closest?.("[data-design-section]");
-        if (!current || !root.contains(current)) return;
-        const tabs = [...root.querySelectorAll("[data-design-section]")];
-        const index = tabs.indexOf(current);
-        if (index < 0 || !tabs.length) return;
-        let nextIndex = -1;
-        if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
-        else if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
-        else if (event.key === "Home") nextIndex = 0;
-        else if (event.key === "End") nextIndex = tabs.length - 1;
-        if (nextIndex < 0) return;
-        event.preventDefault();
-        tabs[nextIndex].focus();
-        tabs[nextIndex].click();
-      }, listenerOptions);
       root?.addEventListener("click", event => void this._onStudioAction(event), listenerOptions);
       root?.querySelectorAll("[data-design-customization]").forEach(item => {
         const active = item.dataset.designCustomization === this._selectedCustomization;
