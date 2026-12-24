@@ -85,3 +85,69 @@ export function buildDesignCustomCss(raw={}){
   }
   return out.join("\n");
 }
+
+
+// Component-level CSS uses a separate selector grammar. The component
+// registry supplies the only valid slot names; user CSS cannot escape the
+// component root or target another component, the Foundry host, or the page.
+import { getSheetUIComponent } from "./sheet-ui-components.js";
+
+function parseSheetComponentCss(type, source) {
+  const definition = getSheetUIComponent(type);
+  if (!definition) return { valid: false, css: "", error: "Componente desconhecido." };
+  const css = String(source ?? "");
+  if (css.length > 12000) return { valid: false, css: "", error: "Limite de 12.000 caracteres por componente." };
+  if (BAD.test(css)) return { valid: false, css: "", error: "URLs, imports, código executável e regras globais não são permitidos." };
+  const clean = css.replace(/\\*[\\s\\S]*?\\*\\//g, "").trim();
+  if (!clean) return { valid: true, css: "", error: "" };
+  const slotNames = new Set(definition.slots);
+  const re = /([^{}]+)\\{([^{}]*)\\}/g;
+  const blocks = [];
+  let match, position = 0;
+  while ((match = re.exec(clean))) {
+    if (clean.slice(position, match.index).trim()) return { valid: false, css: "", error: "Estrutura CSS inválida." };
+    const selector = match[1].trim();
+    let validSelector = false;
+    if ([":scope", ":scope:hover", ":scope:focus-visible", ":scope:active", ":scope.is-active"].includes(selector)) validSelector = true;
+    const slotMatch = selector.match(/^:slot\\(([a-z0-9-]+)\\)(?::(hover|focus-visible|active))?$/);
+    if (slotMatch && slotNames.has(slotMatch[1])) validSelector = true;
+    if (!validSelector) return { valid: false, css: "", error: "Seletor ou slot não permitido: " + selector };
+    const parsed = decls(match[2]);
+    if (!parsed.ok) return { valid: false, css: "", error: parsed.error };
+    if (parsed.out.length) blocks.push(selector + " {\\n  " + parsed.out.join(";\\n  ") + ";\\n}");
+    position = re.lastIndex;
+  }
+  if (clean.slice(position).trim() || !blocks.length) return { valid: false, css: "", error: "CSS incompleto. Use :scope { ... } ou :slot(nome) { ... }." };
+  return { valid: true, css: blocks.join("\\n\\n"), error: "" };
+}
+
+export function validateSheetUIComponentCss(type, source) {
+  return parseSheetComponentCss(type, source);
+}
+
+export function buildSheetUIComponentCss(componentStyles = {}) {
+  const output = [];
+  for (const [type, source] of Object.entries(componentStyles ?? {})) {
+    const definition = getSheetUIComponent(type);
+    if (!definition) continue;
+    const validated = parseSheetComponentCss(type, source);
+    if (!validated.valid || !validated.css) continue;
+    const root = 'html.nexus-design-system .nexus-design-surface .nexus-sheet .nexus-ui-component[data-nexus-ui-type="' + type + '"]';
+    const re = /([^{}]+)\\{([^{}]*)\\}/g;
+    let match;
+    while ((match = re.exec(validated.css))) {
+      const selector = match[1].trim();
+      let target = root;
+      if (selector.startsWith(":slot(")) {
+        const slot = selector.match(/^:slot\\(([a-z0-9-]+)\\)/)?.[1];
+        target += ' [data-nexus-ui-slot="' + slot + '"]';
+        const state = selector.slice(selector.indexOf(")") + 1);
+        target += state;
+      } else {
+        target += selector.slice(":scope".length);
+      }
+      output.push(target + " { " + match[2].trim().replace(/\\n/g, " ") + " }");
+    }
+  }
+  return output.join("\\n");
+}
