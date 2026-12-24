@@ -7,7 +7,7 @@
  */
 const freezeDefinition = definition => Object.freeze({
   ...definition,
-  slots: Object.freeze([...definition.slots]),
+  slots: Object.freeze([...new Set(definition.slots.filter(slot => slot !== "root"))]),
   props: Object.freeze({ ...definition.props }),
   defaults: Object.freeze({ ...definition.defaults })
 });
