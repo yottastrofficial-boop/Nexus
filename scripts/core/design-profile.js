@@ -80,6 +80,8 @@ export function createDefaultDesignProfile(themeId = DEFAULT_DESIGN_THEME) {
     palette: Object.fromEntries(DESIGN_PROFILE_PALETTE_KEYS.map(key => [key, theme[key]])),
     components: createDefaultComponentStyles(theme),
     customCss: Object.fromEntries(Object.keys(DESIGN_COMPONENT_CATEGORIES).map(key => [key, ""])),
+    componentStyles: Object.fromEntries(Object.keys(SHEET_UI_COMPONENTS).map(type => [type, ""])),
+    componentOptions: Object.fromEntries(Object.keys(SHEET_UI_COMPONENTS).map(type => [type, { variant: "standard", size: "medium" }])),
     typography: {
       family: theme.fontFamily ?? "Inter",
       baseSize: 13,
@@ -104,7 +106,7 @@ export function normalizeDesignProfile(raw, { fallbackPreset = DEFAULT_DESIGN_TH
   const source = isRecord(raw) ? raw : {};
   const preset = Object.hasOwn(DESIGN_THEME_CHOICES, source.preset) ? source.preset : fallbackPreset;
   const defaults = createDefaultDesignProfile(preset);
-  const sourceVersion = Number(source.schemaVersion ?? 1);
+  const sourceVersion = Number(source.schemaVersion ?? DESIGN_PROFILE_SCHEMA_VERSION);
   const legacyProfile = sourceVersion < 4;
   const paletteSource = !legacyProfile && isRecord(source.palette) ? source.palette : {};
   const typographySource = !legacyProfile && isRecord(source.typography) ? source.typography : {};
