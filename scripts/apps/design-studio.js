@@ -1,5 +1,6 @@
 import {
   createDefaultDesignProfile,
+  applyDesignPreset,
   normalizeDesignProfile,
   getDesignProfileDiagnostics,
   exportDesignProfile,
@@ -113,6 +114,7 @@ export function createDesignStudioApplicationClass({
       this._busy = false;
       this._selectedComponentType = "checkbox";
       this._selectedCustomization = "palette";
+      this._preserveComponentOverrides = true;
     }
 
     _canRender(options) {
@@ -142,6 +144,7 @@ export function createDesignStudioApplicationClass({
         ...context,
         profile: this._draft,
         target: this._target,
+        preserveComponentOverrides: this._preserveComponentOverrides,
         libraryProfiles,
         hasDesignLibrary: Boolean(this._library),
         libraryUnavailable,
@@ -341,6 +344,11 @@ export function createDesignStudioApplicationClass({
     }
 
     _onProfileChange(event) {
+      const preserveOverrides = event.target?.closest?.("[data-design-preserve-component-overrides]");
+      if (preserveOverrides) {
+        this._preserveComponentOverrides = Boolean(preserveOverrides.checked);
+        return;
+      }
       const componentSelect = event.target?.closest?.("[data-design-component-select]");
       if (componentSelect) {
         this._selectedComponentType = getSheetUIComponent(componentSelect.value) ? componentSelect.value : "checkbox";
@@ -363,9 +371,9 @@ export function createDesignStudioApplicationClass({
       }
       const control = event.target?.closest?.("[data-design-preset]");
       if (!control) return;
-      const next = createDefaultDesignProfile(control.value);
-      next.name = this._draft.name;
-      this._draft = next;
+      this._draft = applyDesignPreset(this._draft, control.value, {
+        preserveComponentOverrides: this._preserveComponentOverrides
+      });
       this._dirty = true;
       void this.render({ force: true });
     }
