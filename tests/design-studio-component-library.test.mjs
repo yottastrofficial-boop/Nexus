@@ -17,6 +17,15 @@ assert.match(template, /data-design-component-css=/);
 assert.match(template, /data-nexus-ui-type="checkbox"/);
 assert.match(template, /data-nexus-ui-type="combobox"/);
 assert.match(template, /data-nexus-ui-type="accordion"/);
+assert.match(template, /selectedSheetComponent\.behavior "text"/);
+assert.match(template, /selectedSheetComponent\.behavior "single-select"/);
+assert.match(template, /selectedSheetComponent\.behavior "date-range"/);
+assert.match(template, /selectedSheetComponent\.behavior "dialog"/);
+assert.match(template, /selectedSheetComponent\.behavior "collection"/);
+assert.match(template, /selectedSheetComponent\.behavior "tree"/);
+assert.match(template, /selectedSheetComponent\.behavior "container"/);
+assert.match(template, /selectedSheetComponent\.behavior "calendar"/);
+
 assert.match(sheet, /class="nexus-component nexus-ui-component/);
 assert.match(sheet, /data-nexus-ui-type="{{component.type}}"/);
 assert.match(sheet, /data-nexus-ui-slot="control"/);
