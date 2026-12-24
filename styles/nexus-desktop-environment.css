@@ -22,7 +22,8 @@
 html[data-nexus-desktop-profile] :is(.nexus-panel-window, .nexus-design-studio) {
   box-sizing: border-box;
   border: 1px solid var(--nexus-desktop-window-border);
-  --nexus-menu-space: var(--nexus-desktop-content-space, var(--nexus-space, 8px));
+  --nexus-space: var(--nexus-desktop-content-space, 8px);
+  --nexus-menu-space: var(--nexus-desktop-content-space, 8px);
   border-radius: var(--nexus-desktop-window-radius);
   background: var(--nexus-desktop-window-bg);
   box-shadow: var(--nexus-desktop-window-shadow);
