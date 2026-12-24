@@ -16,7 +16,8 @@ function getComponent(sheet, id) {
 }
 
 function getBoundValue(sheet, component) {
-  if (!component?.dataPath) return component?.ui?.value;
+  const definition = getSheetUIComponent(component?.type);
+  if (!component?.dataPath || !definition?.supportsBinding || definition.valueKind === "multi") return component?.ui?.value;
   const context = sheet?._componentContext?.(component);
   return context?.value ?? component?.ui?.value;
 }
