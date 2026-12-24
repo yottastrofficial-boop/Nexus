@@ -83,7 +83,9 @@ A seleção no painel direito muda o conjunto de controles mostrado abaixo da pr
 - [ ] Validar os contratos de renderização e interação no Foundry V14.360.
 
 ### Etapa C — Editores contextuais
-- [ ] Consolidar paleta, variantes/estilos, tipografia, layout, acessibilidade e preferências no fluxo central.
+- [x] Consolidar paleta, variantes/estilos, tipografia, layout, acessibilidade e preferências no fluxo central.
+- [x] Manter seleção de componente à esquerda e remover a seleção duplicada da navegação direita.
+- [x] Colocar variante/tamanho em Estilos e CSS específico do componente na categoria CSS.
 - [x] Exibir apenas os controles da categoria selecionada, mantendo a prévia do componente visível.
 - Integrar editor CSS contextual com validação e atualização ao vivo.
 - Remover cartões duplicados e prévias repetidas.
