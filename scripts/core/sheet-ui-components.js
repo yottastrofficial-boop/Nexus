@@ -131,12 +131,14 @@ export const SHEET_UI_COMPONENTS = Object.freeze({
     props: { orientation: { type: "enum", values: ["horizontal", "vertical"], default: "horizontal" }, label: { type: "string", default: "" } }
   }),
   list: define("list", "Lista", "data", "collection", ["root", "item", "icon", "title", "description", "meta"], {
+    valueKind: "single", supportsLocalState: true, supportsBinding: true,
     props: { options, selectable: { type: "boolean", default: false } }
   }),
   table: define("table", "Tabela de dados", "data", "collection", ["root", "table", "header", "row", "cell", "caption", "empty"], {
     props: { options, striped: { type: "boolean", default: false }, compact: { type: "boolean", default: false } }
   }),
   "tree-view": define("tree-view", "Árvore hierárquica", "data", "tree", ["root", "item", "branch", "label", "icon", "expander", "children"], {
+    valueKind: "single", supportsLocalState: true, supportsBinding: true,
     props: { options, selectable: { type: "boolean", default: true } }
   }),
   alert: define("alert", "Alerta", "feedback", "static", ["root", "icon", "title", "description", "action"], {
@@ -223,9 +225,11 @@ export const SHEET_UI_COMPONENTS = Object.freeze({
   }),
   timeline: define("timeline", "Linha do tempo", "data", "collection", ["root", "item", "marker", "title", "description", "time"], { props: { options } }),
   statistic: define("statistic", "Estatística", "display", "static", ["root", "label", "value", "trend", "description"], {
+    valueKind: "number", supportsLocalState: true, supportsBinding: true,
     props: { text: { type: "string", default: "0" }, trend: { type: "enum", values: ["none", "up", "down"], default: "none" } }
   }),
   metric: define("metric", "Métrica", "display", "static", ["root", "label", "value", "unit", "trend"], {
+    valueKind: "number", supportsLocalState: true, supportsBinding: true,
     props: { text: { type: "string", default: "0" }, unit: { type: "string", default: "" } }
   }),
   "empty-state": define("empty-state", "Estado vazio", "feedback", "static", ["root", "icon", "title", "description", "action"], {
