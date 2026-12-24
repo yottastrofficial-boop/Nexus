@@ -23,6 +23,9 @@ assert.deepEqual(reset.componentOptions.checkbox, { variant: "standard", size: "
 assert.equal(reset.componentStyles.checkbox, "");
 
 
+const template = readFileSync(new URL("../templates/apps/design-studio.hbs", import.meta.url), "utf8");
+const app = readFileSync(new URL("../scripts/apps/design-studio.js", import.meta.url), "utf8");
+
 const restoredPalette = restoreDesignPalette(profile);
 assert.equal(restoredPalette.palette.panel, createDefaultDesignProfile(themes[0]).palette.panel);
 assert.deepEqual(restoredPalette.componentOptions.checkbox, profile.componentOptions.checkbox);
@@ -30,8 +33,6 @@ assert.equal(restoredPalette.componentStyles.checkbox, profile.componentStyles.c
 assert.match(template, /data-design-action="restore-palette"/);
 assert.match(app, /restoreDesignPalette\(this\._draft\)/);
 
-const template = readFileSync(new URL("../templates/apps/design-studio.hbs", import.meta.url), "utf8");
-const app = readFileSync(new URL("../scripts/apps/design-studio.js", import.meta.url), "utf8");
 assert.match(template, /data-design-preserve-component-overrides/);
 assert.match(app, /applyDesignPreset\(this\._draft, control\.value/);
 console.log("NEXUS preset inheritance and component override preservation: OK");
