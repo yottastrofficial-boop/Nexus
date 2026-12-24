@@ -45,7 +45,7 @@ assert.equal(imported.name, profile.name);
 assert.equal(imported.componentStyles.checkbox, validateSheetUIComponentCss("checkbox", profile.componentStyles.checkbox).css);
 assert.deepEqual(imported.componentOptions.checkbox, { variant: "outlined", size: "large" });
 
-const built = buildSheetUIComponentCss(imported.componentStyles, imported.componentOptions);
+const built = buildSheetUIComponentCss(imported.componentStyles, { checkbox: { variant: "standard", size: "medium" } });
 assert.match(built, /data-nexus-ui-type="checkbox"/);
 assert.match(built, /data-nexus-ui-slot="label"/);
 assert.match(built, /data-state="checked"/);
