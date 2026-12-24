@@ -124,6 +124,17 @@ export function installNexusDesignSystem({
     return { ...resolved, theme: profile.preset, profile };
   };
 
+  const applyComponentOptions = (scope, profile) => {
+    if (!scope?.querySelectorAll) return;
+    const nodes = [...(scope.matches?.(".nexus-ui-component[data-nexus-ui-type]") ? [scope] : []),
+      ...scope.querySelectorAll(".nexus-ui-component[data-nexus-ui-type]")];
+    for (const node of nodes) {
+      const options = profile?.componentOptions?.[node.dataset?.nexusUiType] ?? {};
+      node.dataset.variant = ["standard", "outlined", "filled", "soft", "ghost"].includes(options.variant) ? options.variant : "standard";
+      node.dataset.size = ["small", "medium", "large"].includes(options.size) ? options.size : "medium";
+    }
+  };
+
   const apply = () => {
     const root = documentRef?.documentElement;
     const resolved = getEffectiveTheme();
@@ -143,6 +154,7 @@ export function installNexusDesignSystem({
       }
     });
     const customCss = [buildDesignCustomCss(resolved.profile.customCss), buildSheetUIComponentCss(resolved.profile.componentStyles, resolved.profile.componentOptions)].filter(Boolean).join("\n");
+    applyComponentOptions(documentRef, resolved.profile);
     let style = documentRef?.getElementById?.("nexus-design-custom-css");
     if (customCss) { if (!style) { style = documentRef?.createElement?.("style"); if (style) { style.id = "nexus-design-custom-css"; (documentRef?.head ?? root).append?.(style); } } if (style) style.textContent = customCss; } else style?.remove?.();
     root.classList?.add("nexus-design-system");
@@ -216,6 +228,7 @@ export function installNexusDesignSystem({
       element?.classList?.add("nexus-themed-directory");
     }
     if (isNexusApplication) element?.classList?.add("nexus-design-surface");
+    if (isNexusApplication) applyComponentOptions(element, getEffectiveTheme().profile);
   };
 
   const register = () => {
