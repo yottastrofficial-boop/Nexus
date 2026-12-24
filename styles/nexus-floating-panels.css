@@ -2562,3 +2562,7 @@ html.nexus-design-system .nexus-design-global-actions button:hover{background:va
 
 html.nexus-design-system .nexus-design-preserve-overrides{display:flex;align-items:flex-start;gap:8px;margin:10px 0 14px;color:var(--nexus-panel-muted);font-size:11px;line-height:1.4}
 html.nexus-design-system .nexus-design-preserve-overrides input{flex:0 0 auto;margin:2px 0 0;accent-color:var(--nexus-highlight-color)}
+
+html.nexus-design-system .nexus-design-palette-actions{display:flex;justify-content:flex-end;margin:0 0 12px}
+html.nexus-design-system .nexus-design-palette-actions button{min-height:30px;padding:var(--nexus-space, 8px);border:0;border-radius:var(--nexus-menu-radius);color:var(--nexus-panel-muted);background:transparent;font:inherit;font-size:11px;cursor:pointer}
+html.nexus-design-system .nexus-design-palette-actions button:hover{color:var(--nexus-panel-text);background:var(--nexus-menu-hover)}
