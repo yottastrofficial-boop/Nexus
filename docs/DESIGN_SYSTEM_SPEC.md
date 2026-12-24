@@ -114,9 +114,12 @@ A cascata de aparência deve seguir uma ordem previsível:
 2. estilos globais da categoria;
 3. variante e tamanho padrão definidos no perfil para o tipo de componente;
 4. variante e tamanho explicitamente definidos na instância;
-5. CSS validado do tipo de componente, condicionado aos estados, variantes e tamanhos emitidos pelo runtime.
+5. CSS validado do tipo de componente, condicionado aos estados, variantes e tamanhos emitidos pelo runtime;
+6. CSS validado e escopado da instância, com maior especificidade que o CSS do tipo.
 
-Uma alteração de tema atualiza todos os componentes que herdam tokens. Uma variante ou tamanho definido na instância prevalece sobre o padrão do perfil, sem alterar outras instâncias. O CSS personalizado disponível no Estúdio é associado ao tipo selecionado e afeta suas instâncias; um editor de CSS individual por instância ainda não faz parte do fluxo atual.
+Uma alteração de tema atualiza todos os componentes que herdam tokens. Uma variante ou tamanho definido na instância prevalece sobre o padrão do perfil, sem alterar outras instâncias. O CSS do Estúdio é associado ao tipo selecionado; o CSS editado no Inspetor é associado somente à instância selecionada. Ambos usam o mesmo validador e a mesma gramática de `:scope` e slots, sem JavaScript ou seletores globais.
+
+A migração da aparência antiga trata `standard` e `medium` sem versão de aparência como valores padrão herdados do perfil. Valores explicitamente diferentes são preservados. A versão atual da aparência permite que o usuário escolha `standard` ou `medium` explicitamente sem que a migração os converta novamente em herança.
 
 ### Inspiração e adaptação técnica
 
