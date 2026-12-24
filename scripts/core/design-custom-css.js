@@ -91,7 +91,7 @@ export function buildDesignCustomCss(raw={}){
 // Component-level CSS uses a separate selector grammar. The component
 // registry supplies the only valid slot names; user CSS cannot escape the
 // component root or target another component, the Foundry host, or the page.
-const SHEET_COMPONENT_STYLE_STATES = new Set(["open", "closed", "checked", "unchecked", "selected", "disabled", "invalid", "loading", "pressed", "expanded", "collapsed", "readonly", "busy", "empty"]);
+const SHEET_COMPONENT_STYLE_STATES = new Set(["idle", "open", "closed", "checked", "unchecked", "selected", "disabled", "invalid", "loading", "pressed", "expanded", "collapsed", "readonly", "busy", "empty"]);
 
 function parseSheetComponentCss(type, source) {
   const definition = getSheetUIComponent(type);
