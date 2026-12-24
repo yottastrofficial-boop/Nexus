@@ -65,8 +65,8 @@ for (const [id, theme] of Object.entries(THEME_TOKENS)) {
 console.log("revisão crítica ok");
 
 // Propriedades: campos e ação compacta usam as categorias de altura; título de subseção acima do rótulo.
-assert.match(v1, /\.nexus-inspector-field :is\(input:not\(\[type="checkbox"\]\),select,textarea\) \{\s*\n\s*width:100%; min-width:0; min-height:var\(--nexus-menu-field-height, 34px\)/);
-assert.match(v1, /\.nexus-inspector-subsection > h5 \{\s*\n\s*margin:0; color:var\(--nexus-text-primary/);
+assert.match(panels, /\.nexus-inspector-field :is\(input:not\(\[type="checkbox"\]\),select,textarea\) \{\s*\n\s*width:100%; min-width:0; min-height:var\(--nexus-menu-field-height, 34px\)/);
+assert.match(panels, /\.nexus-inspector-subsection > h5 \{\s*\n\s*margin:0; color:var\(--nexus-text-primary/);
 console.log("composição de Propriedades ok");
 
 // --- Lote 3: família oficial de tokens, borda de campo, seletor único ----------------------------
@@ -101,3 +101,8 @@ assert.doesNotMatch(panels, /text-transform:\s*uppercase/);
 assert.doesNotMatch(read("nexus-design-system.css"), /\.nexus-panel-window \.nexus-settings-section h3 \{/);
 assert.doesNotMatch(v1, /\.nexus-panel-window \.nexus-component-editor > h3 \{/);
 console.log("lote 3 ok");
+
+// Propriedades: o bloco histórico 1.0.0.61 foi consolidado em um único dono (nexus-floating-panels.css).
+assert.ok(!/1\.0\.0\.61/.test(v1), "bloco 1.0.0.61 não deve voltar para nexus-v1.0.0.css");
+assert.match(panels, /Propriedades — definição única do inspector/, "definição única de Propriedades ausente em floating-panels");
+console.log("Propriedades: dono único ok");
