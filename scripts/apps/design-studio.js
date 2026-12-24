@@ -195,7 +195,6 @@ export function createDesignStudioApplicationClass({
           value, label,
           components: listSheetUIComponents({ category: value }).map(item => ({ ...item, selected: item.id === this._selectedComponentType }))
         })),
-        sheetComponentChoices: listSheetUIComponents().map(item => ({ ...item, selected: item.id === this._selectedComponentType })),
         selectedSheetComponent: getSheetUIComponent(this._selectedComponentType) ?? getSheetUIComponent("checkbox"),
         selectedComponentOptions: (this._draft.componentOptions ?? {})[this._selectedComponentType] ?? { variant: "standard", size: "medium" },
         selectedComponentCss: (this._draft.componentStyles ?? {})[this._selectedComponentType] ?? "",
@@ -273,10 +272,10 @@ export function createDesignStudioApplicationClass({
         }
         const item = event.target?.closest?.("[data-design-component-item]");
         if (item && root.contains(item)) {
-          const select = root.querySelector("[data-design-component-select]");
-          if (select && select.value !== item.dataset.designComponentItem) {
-            select.value = item.dataset.designComponentItem;
-            select.dispatchEvent(new Event("change", { bubbles: true }));
+          const nextType = item.dataset.designComponentItem;
+          if (getSheetUIComponent(nextType) && nextType !== this._selectedComponentType) {
+            this._selectedComponentType = nextType;
+            void this.render({ force: true });
           }
         }
       }, listenerOptions);
@@ -348,12 +347,6 @@ export function createDesignStudioApplicationClass({
       const preserveOverrides = event.target?.closest?.("[data-design-preserve-component-overrides]");
       if (preserveOverrides) {
         this._preserveComponentOverrides = Boolean(preserveOverrides.checked);
-        return;
-      }
-      const componentSelect = event.target?.closest?.("[data-design-component-select]");
-      if (componentSelect) {
-        this._selectedComponentType = getSheetUIComponent(componentSelect.value) ? componentSelect.value : "checkbox";
-        void this.render({ force: true });
         return;
       }
       const componentOption = event.target?.closest?.("[data-design-component-option]");
