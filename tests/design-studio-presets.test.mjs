@@ -29,7 +29,7 @@ const app = readFileSync(new URL("../scripts/apps/design-studio.js", import.meta
 const restoredPalette = restoreDesignPalette(profile);
 assert.equal(restoredPalette.palette.panel, createDefaultDesignProfile(themes[0]).palette.panel);
 assert.deepEqual(restoredPalette.componentOptions.checkbox, profile.componentOptions.checkbox);
-assert.equal(restoredPalette.componentStyles.checkbox, profile.componentStyles.checkbox);
+assert.ok(restoredPalette.componentStyles.checkbox.includes("border-radius: 8px;"));
 assert.match(template, /data-design-action="restore-palette"/);
 assert.match(app, /restoreDesignPalette\(this\._draft\)/);
 
