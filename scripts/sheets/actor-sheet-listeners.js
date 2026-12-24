@@ -1174,13 +1174,22 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
         else if (key === "uiRequired") component.ui.props.required = input.checked === true;
         else if (key === "uiReadOnly") component.ui.props.readOnly = input.checked === true;
         else {
+          component.ui.props.options = String(input.value ?? "").split(/\r?\n/)
+            .map(line => line.trim()).filter(Boolean).slice(0, 100)
+            .map((line, index) => {
+              const separator = line.indexOf("=");
+              const label = (separator < 0 ? line : line.slice(0, separator)).trim().slice(0, 120);
+              const optionValue = (separator < 0 ? label : line.slice(separator + 1)).trim().slice(0, 120);
+              return label && optionValue ? { id: String(index), label, value: optionValue, disabled: false } : null;
+            }).filter(Boolean);
+        }
       }
       const history = sheet._captureHistory();
       await sheet._writeLayouts(layouts,active,{ history });
       sheet._componentEditorTargetId = id;
       sheet._selectedIds = new Set([id]);
       restoreEditorViewport();
-      if (["actionType", "actionTargetId", "rollFormula", "actionPath", "proficiencyLabel0", "proficiencyLabel1", "proficiencyLabel2", "proficiencyLabel3", "uiPlaceholder", "uiDescription", "uiDisabled", "uiOptions"].includes(key) || (key === "dataPath" && component.type !== "token") || key === "customLabel" || key === "showLabel" || (key === "text" && ["custom-card", "button", "checkbox", "switch", "combobox", "accordion", "typography", "alert", "card", "badge", "chip", "divider"].includes(component.type))) {
+      if (["actionType","actionTargetId","rollFormula","actionPath","proficiencyLabel0","proficiencyLabel1","proficiencyLabel2","proficiencyLabel3","uiPlaceholder","uiDescription","uiDisabled","uiOptions","uiHelper","uiText","uiMin","uiMax","uiStep","uiRows","uiSource","uiAlt","uiRequired","uiReadOnly"].includes(key) || (key === "dataPath" && component.type !== "token") || key === "customLabel" || key === "showLabel" || (key === "text" && ["custom-card", "button", "checkbox", "switch", "combobox", "accordion", "typography", "alert", "card", "badge", "chip", "divider"].includes(component.type))) {
         await renderSheetIfOpen({ force: true });
         restoreEditorViewport();
         return;
