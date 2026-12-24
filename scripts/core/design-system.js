@@ -132,6 +132,10 @@ export function installNexusDesignSystem({
       const options = profile?.componentOptions?.[node.dataset?.nexusUiType] ?? {};
       node.dataset.variant = ["standard", "outlined", "filled", "soft", "ghost"].includes(options.variant) ? options.variant : "standard";
       node.dataset.size = ["small", "medium", "large"].includes(options.size) ? options.size : "medium";
+      node.querySelectorAll?.("[data-nexus-ui-slot]").forEach(slot => {
+        slot.dataset.variant = node.dataset.variant;
+        slot.dataset.size = node.dataset.size;
+      });
     }
   };
 
