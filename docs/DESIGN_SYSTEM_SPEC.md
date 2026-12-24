@@ -65,6 +65,74 @@ A Biblioteca de Aparências reutiliza a coleção canônica `themes` do Universa
 - O salvamento no escopo `world` exige GM; o escopo `user` respeita a política de temas individuais da campanha.
 - O perfil pessoal não substitui a preferência de herança: `world`, `system` e `personal` continuam determinando a origem efetiva.
 
+
+## Biblioteca de componentes funcionais para fichas — contrato de evolução
+
+A personalização avançada deixa de tratar os elementos apenas como categorias genéricas de CSS. O NEXUS passa a distinguir três camadas:
+
+1. **Componente funcional:** define semântica, valor, estado, eventos, validação, acessibilidade e vínculo de dados.
+2. **Apresentação:** define estrutura visual e slots estáveis do componente, sem assumir a lógica de interação.
+3. **Tema e estilo:** fornece tokens, variantes e CSS personalizado limitado à instância ou ao tipo do componente.
+
+O catálogo de controles de ficha fica em `scripts/core/sheet-ui-components.js`. Ele é separado de `scripts/core/component-types.js`, que continua descrevendo os elementos posicionáveis do Canvas. O catálogo é declarativo e não contém HTML, callbacks executáveis ou código de renderização. O renderizador e os adaptadores de interação devem consumir essas definições, sem duplicar os contratos de dados.
+
+### Famílias previstas
+
+- **Ações:** botão, botão de ícone, grupo de botões e alternador.
+- **Campos:** texto, texto multilinha, número, data, horário, cor e arquivo.
+- **Seleção:** checkbox, grupo de checkboxes, radio, switch, select, combobox, seleção múltipla, slider e avaliação.
+- **Estrutura:** acordeão, seção recolhível, abas, cartão e divisor.
+- **Dados:** lista, tabela e árvore hierárquica.
+- **Feedback:** alerta, indicador, progresso, carregamento e skeleton.
+- **Sobreposições:** tooltip, popover, menu suspenso, diálogo e painel lateral.
+- **Navegação:** trilha, paginação e etapas.
+- **Exibição:** avatar, imagem e texto tipográfico.
+
+### Separação obrigatória entre lógica e aparência
+
+A lógica do componente é responsável por seu valor, eventos, foco, teclado, abertura/fechamento, seleção, validação, persistência e vínculo com propriedades do Actor. O tema não pode substituir esses mecanismos. Um checkbox deve continuar sendo um checkbox, um combobox deve continuar oferecendo busca e seleção, e um acordeão deve continuar controlando sua região expandida, mesmo quando sua aparência for completamente alterada.
+
+Os estados funcionais (disabled, required, expanded, checked, selected, invalid, loading e focus-visible) são emitidos pelo runtime. CSS pode apresentá-los, mas não pode alterar o valor, os eventos, a ordem de foco, a semântica ou as permissões.
+
+### Slots e personalização por código
+
+Cada componente declara slots estáveis, como `root`, `label`, `control`, `indicator`, `trigger`, `option`, `content`, `track` e `thumb`. O editor de aparência permite estilizar o componente inteiro ou apenas esses slots:
+
+- `:scope { ... }` estiliza a raiz do componente;
+- `:scope:hover { ... }` e `:scope:focus-visible { ... }` estilizam estados da raiz;
+- `:slot(control) { ... }` estiliza um slot declarado pelo componente;
+- `:slot(option):hover { ... }` estiliza o estado de um slot declarado.
+
+A validação confere o componente e seus slots antes de compilar os seletores para atributos internos. CSS personalizado permanece limitado ao componente selecionado. Seletores globais, URLs, imports, código executável, propriedades de posicionamento/interação e `!important` são recusados. O CSS não pode criar elementos, substituir templates, registrar listeners ou alterar o comportamento.
+
+### Precedência visual
+
+A cascata de aparência deve seguir uma ordem previsível:
+
+1. tokens do tema efetivo;
+2. estilo padrão do tipo de componente;
+3. variante e tamanho escolhidos;
+4. ajustes visuais da instância;
+5. CSS personalizado escopado da instância.
+
+Uma alteração de tema atualiza todos os componentes que herdam tokens. Um ajuste individual não modifica o tema global nem outros componentes. Restaurar um componente remove somente suas personalizações locais.
+
+### Inspiração e adaptação técnica
+
+Materia UI serve como referência de catálogo e exploração visual de componentes, variantes e estados. O projeto Materia UI é uma biblioteca React com identidade visual inspirada em Final Fantasy VII; não é a biblioteca Google Material UI. O NEXUS adota a ideia de catálogo e personalização, mas mantém Foundry VTT/ApplicationV2 e seus templates/controles nativos, sem introduzir React ou uma dependência visual que concorra com o runtime existente. As diretrizes visuais serão inspiradas no Material Design, com linguagem própria do NEXUS.
+
+### Etapas de implementação
+
+1. Catálogo semântico, schema de propriedades e contrato de slots.
+2. Renderizador base e infraestrutura de estados/eventos acessíveis.
+3. Controles de entrada e seleção, começando por checkbox, combobox, campos e select.
+4. Acordeão, collapsible, abas e componentes de estrutura.
+5. Menus, popovers, diálogos e componentes de navegação/feedback.
+6. Inspector de aparência por componente, prévia de estados, variantes e editor CSS.
+7. Migração, persistência, importação/exportação de temas e testes no Foundry VTT 14.360.
+
+Cada etapa deve preservar o formato de layout existente ou incluir migração explícita e reversível. A biblioteca não deve ser considerada concluída enquanto os componentes não tiverem testes de comportamento e homologação visual/funcional em uma instalação real do Foundry.
+
 ## Superfícies integradas nesta etapa
 
 - Sidebar principal e navegação de abas.
