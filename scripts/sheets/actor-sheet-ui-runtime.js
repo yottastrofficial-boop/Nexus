@@ -1,4 +1,5 @@
 import { SHEET_UI_COMPONENT_RUNTIME_TYPES, getSheetUIComponent, normalizeSheetUIComponent } from "../core/sheet-ui-components.js";
+import { buildSheetUIInstanceCss } from "../core/design-custom-css.js";
 
 export const SHEET_UI_RUNTIME_TYPES = new Set(SHEET_UI_COMPONENT_RUNTIME_TYPES);
 const RUNTIME_TYPES = SHEET_UI_RUNTIME_TYPES;
@@ -534,6 +535,29 @@ function renderControl(sheet, component, card, content, documentRef) {
 
   renderCatalogControl(sheet, component, content, documentRef, ui, props, value, disabled, labelText);}
 
+let sheetUiStyleScopeSequence = 0;
+
+export function refreshSheetUIInstanceStyles(sheet, root) {
+  if (!root?.querySelector || !root?.dataset || !root?.ownerDocument) return;
+  let scope = root.dataset.nexusSheetUiScope;
+  if (!scope) {
+    scope = "nexus-sheet-" + (++sheetUiStyleScopeSequence);
+    root.dataset.nexusSheetUiScope = scope;
+  }
+  const css = buildSheetUIInstanceCss(sheet?._currentLayout?.components ?? [], scope);
+  let style = root.querySelector("style[data-nexus-sheet-ui-instance-styles]");
+  if (!css) {
+    style?.remove?.();
+    return;
+  }
+  if (!style) {
+    style = root.ownerDocument.createElement("style");
+    style.dataset.nexusSheetUiInstanceStyles = "true";
+    root.append(style);
+  }
+  style.textContent = css;
+}
+
 export function renderSheetUIComponents(sheet, root) {
   if (!root?.querySelectorAll) return;
   const components = new Map((sheet?._currentLayout?.components ?? []).map(item => [String(item.id), item]));
@@ -543,6 +567,7 @@ export function renderSheetUIComponents(sheet, root) {
     const content = card.querySelector(".nexus-component-content");
     if (content) renderControl(sheet, component, card, content, root.ownerDocument ?? document);
   });
+  refreshSheetUIInstanceStyles(sheet, root);
 
   if (!root.dataset || typeof root.addEventListener !== "function") return;
   if (root.dataset.nexusSheetUiRuntimeBound === "true") return;
