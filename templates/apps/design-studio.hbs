@@ -49,8 +49,6 @@
           </details>
           {{else if (eq selectedSheetComponent.id "button")}}
           <div class="nexus-ui-component" data-nexus-ui-type="button" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><button type="button" data-nexus-ui-slot="control">Executar ação</button></div>
-          {{else if (eq selectedSheetComponent.id "text-field")}}
-          <div class="nexus-ui-component" data-nexus-ui-type="text-field" data-state="idle" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><label data-nexus-ui-slot="label" for="nexus-component-text">Nome</label><input id="nexus-component-text" data-nexus-ui-slot="control" type="text" placeholder="Digite um nome"></div>
           {{else if (eq selectedSheetComponent.behavior "boolean")}}
           <label class="nexus-ui-component" data-nexus-ui-type="{{selectedSheetComponent.id}}" data-state="unchecked" data-variant="{{selectedComponentOptions.variant}}" data-size="{{selectedComponentOptions.size}}"><input type="checkbox" data-nexus-ui-slot="control"><span data-nexus-ui-slot="indicator"></span><span data-nexus-ui-slot="label">{{selectedSheetComponent.label}}</span></label>
           {{else if (eq selectedSheetComponent.behavior "text")}}
