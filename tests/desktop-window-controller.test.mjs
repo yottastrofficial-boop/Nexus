@@ -74,6 +74,7 @@ function fixture(profile = "plasma") {
   let saves = 0;
   const session = { async restore() { return false; }, async save() { saves += 1; return true; } };
   const document = {
+    body: new FakeElement("document-body"),
     listeners: new Map(),
     createElement() { return new FakeElement(); },
     querySelectorAll() { return []; },
@@ -123,10 +124,10 @@ test("minimiza e restaura uma janela sem destruir a ApplicationV2", async () => 
   await settle();
   assert.equal(f.element.hidden, true);
   assert.equal(f.workspace.getActiveTab("panel-settings").state.minimized, true);
-  assert.equal(f.portal.children[0].hidden, false);
-  assert.equal(f.portal.children[0].children.length, 1);
+  assert.equal(f.document.body.children[0].hidden, false);
+  assert.equal(f.document.body.children[0].children.length, 1);
 
-  f.portal.children[0].children[0].dispatchEvent("click");
+  f.document.body.children[0].children[0].dispatchEvent("click");
   await settle();
   assert.equal(f.element.hidden, false);
   assert.equal(f.workspace.getActiveTab("panel-settings").state.minimized, false);
