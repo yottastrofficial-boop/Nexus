@@ -115,6 +115,15 @@ function renderCatalogControl(sheet, component, content, doc, ui, props, value, 
       });
       wrap.append(browse);
     }
+    if (type === "search-field" && props.clearable !== false) {
+      const clear = createUiNode(doc, "button", "nexus-sheet-ui-button nexus-sheet-ui-clear", "Limpar");
+      clear.type = "button"; clear.disabled = disabled;
+      clear.addEventListener("click", event => {
+        event.stopPropagation(); input.value = "";
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+      wrap.append(clear);
+    }
     content.append(wrap); return true;
   }
 
@@ -195,7 +204,12 @@ function renderCatalogControl(sheet, component, content, doc, ui, props, value, 
       button.setAttribute("aria-pressed", String(String(value ?? "") === option.value));
       const definition = getSheetUIComponent(type);
       if (definition.slots.includes("item")) applySlot(button, "item", ui);
-      button.addEventListener("click", event => { event.stopPropagation(); if (!button.disabled) void persistComponentField(sheet, component.id, "value", option.value); });
+      button.addEventListener("click", event => {
+        event.stopPropagation();
+        if (button.disabled) return;
+        if (["toolbar", "menu-bar"].includes(type)) void sheet._runComponentAction?.(component.id, "click");
+        else void persistComponentField(sheet, component.id, "value", option.value);
+      });
       group.append(button);
     }
     content.append(group); return true;
@@ -281,7 +295,11 @@ function renderCatalogControl(sheet, component, content, doc, ui, props, value, 
       const list = createUiNode(doc, type === "command-menu" ? "div" : "ol", "nexus-sheet-ui-list");
       if (type === "command-menu") list.setAttribute("role", "menu");
       for (const option of props.options || []) {
-        const item = createUiNode(doc, "div", "nexus-sheet-ui-list-item", option.label);
+        const item = createUiNode(doc, type === "command-menu" ? "button" : "div", "nexus-sheet-ui-list-item", option.label);
+        if (type === "command-menu") {
+          item.type = "button"; item.setAttribute("role", "menuitem");
+          item.addEventListener("click", event => { event.stopPropagation(); void sheet._runComponentAction?.(component.id, "click"); });
+        }
         if (option.description) item.append(createUiNode(doc, "small", "", option.description));
         list.append(item);
       }
@@ -339,8 +357,25 @@ function renderCatalogControl(sheet, component, content, doc, ui, props, value, 
     const list = createUiNode(doc, type === "breadcrumb" ? "nav" : "ul", "nexus-sheet-ui-list");
     if (type === "breadcrumb") list.setAttribute("aria-label", label);
     for (const option of props.options || []) {
-      const item = createUiNode(doc, "li", "", option.label);
-      if (type === "tree-view") { const details = createUiNode(doc, "details"); details.append(createUiNode(doc, "summary", "", option.label), createUiNode(doc, "div", "", option.description || "")); item.replaceChildren(details); }
+      const item = createUiNode(doc, "li", "", "");
+      if (type === "tree-view") {
+        const details = createUiNode(doc, "details");
+        const summary = createUiNode(doc, "summary", "", option.label);
+        const body = createUiNode(doc, "div", "", option.description || "");
+        details.append(summary, body);
+        if (props.selectable !== false) {
+          const choose = createUiNode(doc, "button", "nexus-sheet-ui-list-select", "Selecionar");
+          choose.type = "button"; choose.setAttribute("aria-pressed", String(String(value ?? "") === option.value));
+          choose.addEventListener("click", event => { event.stopPropagation(); void persistComponentField(sheet, component.id, "value", option.value); });
+          details.append(choose);
+        }
+        item.append(details);
+      } else if (type === "list" && props.selectable === true) {
+        const choose = createUiNode(doc, "button", "nexus-sheet-ui-list-select", option.label);
+        choose.type = "button"; choose.setAttribute("aria-pressed", String(String(value ?? "") === option.value));
+        choose.addEventListener("click", event => { event.stopPropagation(); void persistComponentField(sheet, component.id, "value", option.value); });
+        item.append(choose);
+      } else item.textContent = option.label;
       list.append(item);
     }
     content.append(list); return true;
