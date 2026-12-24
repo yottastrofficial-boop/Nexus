@@ -312,7 +312,7 @@ export function createNexusDesktopWindowController({
       documentRef.addEventListener("pointerup", event => {
         if (resizeState) {
           resizeState = null;
-          void saveGeometry(key, instance, { open: true, minimized: false });
+          void saveGeometry(key, instance, { open: true, minimized: false, maximized: false, restoreGeometry: null });
           return;
         }
         if (!pointer) return;
@@ -326,7 +326,10 @@ export function createNexusDesktopWindowController({
             void snapToZone(key, instance, event.clientX, event.clientY).then(snapped => {
               if (!snapped) return saveGeometry(key, instance, { open: true, minimized: false });
             });
-          } else void saveGeometry(key, instance, { open: true, minimized: false });
+          } else void saveGeometry(key, instance, {
+          open: true, minimized: false,
+          ...(moved ? { maximized: false, restoreGeometry: null } : {})
+        });
         });
       }, { signal, capture: true });
       instance.element.addEventListener("pointerdown", () => {
