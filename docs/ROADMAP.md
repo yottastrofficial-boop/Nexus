@@ -1,3 +1,11 @@
+## Versão 1.0.0.265 — reversão do ambiente desktop e biblioteca de componentes
+
+- Remove os perfis de desktop Linux e o gerenciamento experimental de janelas da 1.0.0.264.
+- Restaura a integração anterior dos painéis ApplicationV2 do Editor.
+- Preserva a base de padronização dos menus publicada na 1.0.0.263.
+- **Próxima etapa:** construir componentes funcionais com estado, acessibilidade e eventos independentes de templates e estilos; adicionar temas, variantes e CSS personalizado escopado.
+- **Validação:** testes automatizados e pacote devem passar; homologação visual e funcional no Foundry VTT 14.360 permanece pendente.
+
 ## Versão 1.0.0.264 — ambiente desktop inspirado em Linux
 
 - Integra cinco perfis visuais para os painéis flutuantes do Editor: Plasma, GNOME, Cinnamon, XFCE e Tiling.
@@ -7,7 +15,7 @@
 - **Validação:** 181/181 arquivos de teste passaram na PR #317; a validação pós-merge encontrou referências documentais de versão, corrigidas nesta atualização. A CI de publicação está sendo repetida.
 - **Pendente:** homologação visual e funcional em instalação real do Foundry VTT 14.360. Testes automatizados não substituem essa etapa.
 
-## Versão em publicação 1.0.0.263 — padronização e reconstrução dos menus do Editor
+## Versão estável 1.0.0.263 — padronização e reconstrução dos menus do Editor
 
 - Consolida tokens de cor, geometria e tipografia; padroniza abas, campos, botões, títulos, estados interativos e popups dos menus do Editor e do Estúdio de Aparência.
 - Reorganiza os painéis Organização, Configurações, Estrutura de Dados, Comportamento e Aparência Global; consolida o seletor de propriedades e move o bloco histórico do inspector para a fundação dos painéis.
