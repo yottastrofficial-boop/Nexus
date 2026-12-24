@@ -1053,6 +1053,19 @@ export class NexusActorSheet extends NexusActorSheetBase {
     }
     const form = this.element?.querySelector?.(".nexus-sheet") ?? this.element;
     if (!form) return;
+    this._nexusComponentThemeAbort?.abort();
+    this._nexusComponentThemeAbort = new AbortController();
+    const syncComponentState = component => {
+      if (!component) return;
+      const control = component.querySelector("input,textarea,select");
+      if (!control) { component.dataset.state = "idle"; return; }
+      if (control.type === "checkbox" || control.type === "radio") component.dataset.state = control.checked ? "checked" : "unchecked";
+      else component.dataset.state = String(control.value ?? "").length ? "selected" : "empty";
+    };
+    form.querySelectorAll(".nexus-ui-component[data-nexus-ui-type]").forEach(syncComponentState);
+    const updateComponentState = event => syncComponentState(event.target?.closest?.(".nexus-ui-component[data-nexus-ui-type]"));
+    form.addEventListener("input", updateComponentState, { signal: this._nexusComponentThemeAbort.signal });
+    form.addEventListener("change", updateComponentState, { signal: this._nexusComponentThemeAbort.signal });
     this._syncScopedThemeSurfaces(this._currentLayout ?? DEFAULT_LAYOUT);
     const appWindow = form.closest(".application, .window-app");
     appWindow?.classList.add("nexus-window");
@@ -4326,6 +4339,7 @@ if (!hasPath) propertyValueInput.value = "";
     this._nexusRefreshGeneration = (this._nexusRefreshGeneration ?? 0) + 1;
     this._nexusRefreshScheduled = false;
     this._nexusCanvasEditorGeneration = (this._nexusCanvasEditorGeneration ?? 0) + 1;
+    this._nexusComponentThemeAbort?.abort(); this._nexusComponentThemeAbort = null;
     this._groupGeometryCleanup?.(); this._groupGeometryCleanup = null;
     this._nexusKeyCleanup?.(); this._nexusKeyCleanup = null;
     this._nexusPlayCleanup?.(); this._nexusPlayCleanup = null;
