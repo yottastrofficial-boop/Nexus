@@ -205,7 +205,7 @@ export function createNexusDesktopWindowController({
     ready,
     setPortal(portal) {
       const bar = ensureTaskbar();
-      if (bar.parentElement !== portal) portal?.append(bar);
+      if (bar.parentElement !== documentRef.body) documentRef.body?.append(bar);
       renderTaskbar();
     },
     getGeometry(key) {
