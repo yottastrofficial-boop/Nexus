@@ -26,7 +26,7 @@ profile.componentOptions.checkbox = { variant: "outlined", size: "large" };
 const cssPackage = exportDesignThemeCss(profile);
 assert.match(cssPackage, /@component checkbox/);
 const cssImported = importDesignThemeCss(cssPackage, createDefaultDesignProfile("nexus-dark"));
-assert.equal(cssImported.componentStyles.checkbox, profile.componentStyles.checkbox);
+assert.equal(cssImported.componentStyles.checkbox, validateSheetUIComponentCss("checkbox", profile.componentStyles.checkbox).css);
 assert.throws(() => importDesignThemeCss("@import url(https://example.com/theme.css);"), /somente blocos @component/);
 assert.throws(() => importDesignThemeCss("@component unknown { :scope { color: red; } }"), /Componente desconhecido/);
 assert.throws(() => importDesignThemeCss("@component checkbox { body { color: red; } }"), /CSS recusado/);
