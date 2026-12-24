@@ -6,6 +6,8 @@ import {
   importDesignProfile,
   exportDesignTheme,
   importDesignTheme,
+  exportDesignThemeCss,
+  importDesignThemeCss,
   DESIGN_PROFILE_PALETTE_KEYS,
   DESIGN_FONT_CHOICES,
   DESIGN_DENSITY_CHOICES,
@@ -494,6 +496,44 @@ export function createDesignStudioApplicationClass({
           this._previewing = false;
           design.clearPreview();
           await this.render({ force: true });
+          return;
+        }
+        if (action === "export-theme-css") {
+          const code = exportDesignThemeCss(this._draft);
+          const blob = new Blob([code], { type: "text/css;charset=utf-8" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "nexus-theme-components.css";
+          link.click();
+          globalThis.setTimeout?.(() => URL.revokeObjectURL(url), 1000);
+          return;
+        }
+        if (action === "import-theme-css") {
+          const input = document.createElement("input");
+          input.type = "file";
+          input.accept = ".css,text/css";
+          input.hidden = true;
+          const cleanupInput = () => input.remove();
+          input.addEventListener("cancel", cleanupInput, { once: true });
+          input.addEventListener("change", async () => {
+            const file = input.files?.[0];
+            if (!file) { cleanupInput(); return; }
+            try {
+              if (file.size > 256 * 1024) throw new RangeError("O CSS externo excede 256 KB.");
+              this._draft = importDesignThemeCss(await file.text(), this._draft);
+              this._dirty = true;
+              this._applyPreview();
+              await this.render({ force: true });
+              globalThis.ui?.notifications?.info?.("Estilos externos carregados para pré-visualização. Salve o tema para aplicar.");
+            } catch (error) {
+              globalThis.ui?.notifications?.error?.("CSS externo recusado: " + error.message);
+            } finally {
+              cleanupInput();
+            }
+          }, { once: true });
+          try { document.body.append(input); input.click(); }
+          catch (error) { cleanupInput(); throw error; }
           return;
         }
         if (action === "export-theme") {
