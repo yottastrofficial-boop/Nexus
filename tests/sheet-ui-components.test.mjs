@@ -181,4 +181,4 @@ assert.match(actorSheetSource, /new Set\(SHEET_UI_COMPONENT_RUNTIME_TYPES\)/);
 assert.match(actorSheetTemplate, /data-sheet-ui-appearance-row/);
 assert.match(actorSheetTemplate, /data-component-setting="uiCustomCss"/);
 assert.match(actorSheetListeners, /validateSheetUIComponentCss\(component\?\.type, value\)/);
-assert.match(actorSheetListeners, /refreshSheetUIInstanceStyles\(sheet, sheet\.element \?\? html\[0\]\)/);
+assert.match(actorSheetListeners, /refreshSheetUIInstanceStyles\(sheet, currentRoot\)/);
