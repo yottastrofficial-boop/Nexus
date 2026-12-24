@@ -1,6 +1,6 @@
-import { SHEET_UI_COMPONENTS, getSheetUIComponent, normalizeSheetUIComponent } from "../core/sheet-ui-components.js";
+import { SHEET_UI_COMPONENT_RUNTIME_TYPES, getSheetUIComponent, normalizeSheetUIComponent } from "../core/sheet-ui-components.js";
 
-export const SHEET_UI_RUNTIME_TYPES = new Set(Object.keys(SHEET_UI_COMPONENTS).filter(type => !["text-field", "table"].includes(type)));
+export const SHEET_UI_RUNTIME_TYPES = new Set(SHEET_UI_COMPONENT_RUNTIME_TYPES);
 const RUNTIME_TYPES = SHEET_UI_RUNTIME_TYPES;
 const RESERVED_PATH_PARTS = new Set(["__proto__", "prototype", "constructor"]);
 
