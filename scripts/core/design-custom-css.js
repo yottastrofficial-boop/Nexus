@@ -1,3 +1,4 @@
+import { getSheetUIComponent } from "./sheet-ui-components.js";
 const C={buttons:".nexus-design-surface :is(button,.button,.ui-control,.control-tool)",panels:".nexus-design-surface :is(.nexus-panel-window,.nexus-tool-panel,.nexus-sidebar,.nexus-sidebar-right,.nexus-side-section,.nexus-library-panel,.nexus-design-sample-panel)",containers:".nexus-design-surface :is(.nexus-component:not(.is-group-member),.nexus-sheet-element,.nexus-library-card,.nexus-design-sample-container)",highlights:'.nexus-design-surface :is(.is-selected,.is-active,.active,[aria-selected="true"],[aria-pressed="true"])',fields:'.nexus-design-surface :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea)'};
 
 const S={":scope":"",":scope:hover":":hover",":scope:focus-visible":":focus-visible",":scope:active":":active",":scope.is-active":".is-active"};
@@ -90,18 +91,16 @@ export function buildDesignCustomCss(raw={}){
 // Component-level CSS uses a separate selector grammar. The component
 // registry supplies the only valid slot names; user CSS cannot escape the
 // component root or target another component, the Foundry host, or the page.
-import { getSheetUIComponent } from "./sheet-ui-components.js";
-
 function parseSheetComponentCss(type, source) {
   const definition = getSheetUIComponent(type);
   if (!definition) return { valid: false, css: "", error: "Componente desconhecido." };
   const css = String(source ?? "");
   if (css.length > 12000) return { valid: false, css: "", error: "Limite de 12.000 caracteres por componente." };
   if (BAD.test(css)) return { valid: false, css: "", error: "URLs, imports, código executável e regras globais não são permitidos." };
-  const clean = css.replace(/\\*[\\s\\S]*?\\*\\//g, "").trim();
+  const clean = css.replace(/\/\*[\s\S]*?\*\//g, "").trim();
   if (!clean) return { valid: true, css: "", error: "" };
   const slotNames = new Set(definition.slots);
-  const re = /([^{}]+)\\{([^{}]*)\\}/g;
+  const re = /([^{}]+)\{([^{}]*)\}/g;
   const blocks = [];
   let match, position = 0;
   while ((match = re.exec(clean))) {
@@ -109,16 +108,16 @@ function parseSheetComponentCss(type, source) {
     const selector = match[1].trim();
     let validSelector = false;
     if ([":scope", ":scope:hover", ":scope:focus-visible", ":scope:active", ":scope.is-active"].includes(selector)) validSelector = true;
-    const slotMatch = selector.match(/^:slot\\(([a-z0-9-]+)\\)(?::(hover|focus-visible|active))?$/);
+    const slotMatch = selector.match(/^:slot\(([a-z0-9-]+)\)(?::(hover|focus-visible|active))?$/);
     if (slotMatch && slotNames.has(slotMatch[1])) validSelector = true;
     if (!validSelector) return { valid: false, css: "", error: "Seletor ou slot não permitido: " + selector };
     const parsed = decls(match[2]);
     if (!parsed.ok) return { valid: false, css: "", error: parsed.error };
-    if (parsed.out.length) blocks.push(selector + " {\\n  " + parsed.out.join(";\\n  ") + ";\\n}");
+    if (parsed.out.length) blocks.push(selector + " {\n  " + parsed.out.join(";\n  ") + ";\n}");
     position = re.lastIndex;
   }
   if (clean.slice(position).trim() || !blocks.length) return { valid: false, css: "", error: "CSS incompleto. Use :scope { ... } ou :slot(nome) { ... }." };
-  return { valid: true, css: blocks.join("\\n\\n"), error: "" };
+  return { valid: true, css: blocks.join("\n\n"), error: "" };
 }
 
 export function validateSheetUIComponentCss(type, source) {
@@ -133,21 +132,21 @@ export function buildSheetUIComponentCss(componentStyles = {}) {
     const validated = parseSheetComponentCss(type, source);
     if (!validated.valid || !validated.css) continue;
     const root = 'html.nexus-design-system .nexus-design-surface .nexus-sheet .nexus-ui-component[data-nexus-ui-type="' + type + '"]';
-    const re = /([^{}]+)\\{([^{}]*)\\}/g;
+    const re = /([^{}]+)\{([^{}]*)\}/g;
     let match;
     while ((match = re.exec(validated.css))) {
       const selector = match[1].trim();
       let target = root;
       if (selector.startsWith(":slot(")) {
-        const slot = selector.match(/^:slot\\(([a-z0-9-]+)\\)/)?.[1];
+        const slot = selector.match(/^:slot\(([a-z0-9-]+)\)/)?.[1];
         target += ' [data-nexus-ui-slot="' + slot + '"]';
         const state = selector.slice(selector.indexOf(")") + 1);
         target += state;
       } else {
         target += selector.slice(":scope".length);
       }
-      output.push(target + " { " + match[2].trim().replace(/\\n/g, " ") + " }");
+      output.push(target + " { " + match[2].trim().replace(/\n/g, " ") + " }");
     }
   }
-  return output.join("\\n");
+  return output.join("\n");
 }
