@@ -8,6 +8,8 @@ const studio = readFileSync(new URL("../scripts/apps/design-studio.js", import.m
 const template = readFileSync(new URL("../templates/apps/design-studio.hbs", import.meta.url), "utf8");
 const system = readFileSync(new URL("../scripts/core/design-system.js", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../styles/nexus-design-system.css", import.meta.url), "utf8");
+const menuFoundation = readFileSync(new URL("../styles/nexus-menu-foundation.css", import.meta.url), "utf8");
+const manifest = JSON.parse(readFileSync(new URL("../system.json", import.meta.url), "utf8"));
 const sheet = readFileSync(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
 
 assert.ok(Object.keys(SHEET_UI_COMPONENTS).length >= 60);
@@ -39,6 +41,14 @@ assert.match(studio, /action === "export-theme-css"/);
 assert.match(system, /buildSheetUIComponentCss\(resolved\.profile\.componentStyles, resolved\.profile\.componentOptions\)/);
 assert.match(styles, /data-variant="outlined"/);
 assert.match(styles, /data-size="large"/);
+assert.ok(manifest.styles.at(-1) === "styles/nexus-menu-foundation.css");
+assert.match(menuFoundation, /--nexus-menu-control-height: clamp\(28px, var\(--nexus-control-height, 34px\), 44px\)/);
+assert.match(menuFoundation, /--nexus-menu-tab-height: 36px/);
+assert.match(menuFoundation, /inset 0 -2px var\(--nexus-highlight-color/);
+assert.match(menuFoundation, /--nexus-menu-selected/);
+assert.match(menuFoundation, /\.nexus-layer-row\.active/);
+assert.match(menuFoundation, /prefers-reduced-motion: reduce/);
+
 
 const profile = createDefaultDesignProfile();
 profile.componentStyles.accordion = ":scope { border-radius: 8px; }";
