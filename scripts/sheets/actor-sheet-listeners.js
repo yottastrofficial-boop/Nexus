@@ -1159,12 +1159,29 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
       else if(key==="rows") component.rows=clamp(Number(input.value)||3,1,20);
       else if(key==="columns") component.columns=clamp(Number(input.value)||3,1,12);
       else if(key==="placeholder") component.placeholder=String(input.value).slice(0,100);
+      else if (["uiPlaceholder", "uiDescription", "uiDisabled", "uiOptions"].includes(key)) {
+        component.ui ??= { type: component.type, props: {}, value: null, appearance: { theme: "inherit", variant: "standard", size: "medium", customCss: "" } };
+        component.ui.props ??= {};
+        if (key === "uiPlaceholder") component.ui.props.placeholder = String(input.value ?? "").slice(0, 120);
+        else if (key === "uiDescription") component.ui.props.description = String(input.value ?? "").slice(0, 500);
+        else if (key === "uiDisabled") component.ui.props.disabled = input.checked === true;
+        else {
+          component.ui.props.options = String(input.value ?? "").split(/\r?\n/)
+            .map(line => line.trim()).filter(Boolean).slice(0, 100)
+            .map((line, index) => {
+              const separator = line.indexOf("=");
+              const label = (separator < 0 ? line : line.slice(0, separator)).trim().slice(0, 120);
+              const optionValue = (separator < 0 ? label : line.slice(separator + 1)).trim().slice(0, 120);
+              return label && optionValue ? { id: String(index), label, value: optionValue, disabled: false } : null;
+            }).filter(Boolean);
+        }
+      }
       const history = sheet._captureHistory();
       await sheet._writeLayouts(layouts,active,{ history });
       sheet._componentEditorTargetId = id;
       sheet._selectedIds = new Set([id]);
       restoreEditorViewport();
-      if (["actionType", "actionTargetId", "rollFormula", "actionPath", "proficiencyLabel0", "proficiencyLabel1", "proficiencyLabel2", "proficiencyLabel3"].includes(key) || (key === "dataPath" && component.type !== "token") || key === "customLabel" || key === "showLabel" || (key === "text" && component.type === "custom-card")) {
+      if (["actionType", "actionTargetId", "rollFormula", "actionPath", "proficiencyLabel0", "proficiencyLabel1", "proficiencyLabel2", "proficiencyLabel3", "uiPlaceholder", "uiDescription", "uiDisabled", "uiOptions"].includes(key) || (key === "dataPath" && component.type !== "token") || key === "customLabel" || key === "showLabel" || (key === "text" && ["custom-card", "button", "checkbox", "switch", "combobox", "accordion"].includes(component.type))) {
         await renderSheetIfOpen({ force: true });
         restoreEditorViewport();
         return;
