@@ -231,7 +231,7 @@ export function exportDesignTheme(raw) {
 
 export function importDesignTheme(payload) {
   const source = typeof payload === "string" ? payload : JSON.stringify(payload);
-  if (source.length > 256 * 1024) throw new RangeError("O tema externo excede o limite de 256 KB.");
+  if (source.length > 640 * 1024) throw new RangeError("O tema externo excede o limite de 640 KB.");
   let parsed;
   try { parsed = JSON.parse(source); }
   catch { throw new TypeError("O pacote externo não contém JSON válido."); }
@@ -263,7 +263,7 @@ export function exportDesignThemeCss(raw) {
 
 export function importDesignThemeCss(source, baseRaw = null) {
   const input = String(source ?? "");
-  if (input.length > 256 * 1024) throw new RangeError("O CSS externo excede o limite de 256 KB.");
+  if (input.length > 640 * 1024) throw new RangeError("O CSS externo excede o limite de 640 KB.");
   const clean = input.replace(/\/\*[\s\S]*?\*\//g, "").trim();
   if (!clean) throw new TypeError("O arquivo CSS não contém blocos @component.");
   const profile = normalizeDesignProfile(baseRaw ?? createDefaultDesignProfile());
