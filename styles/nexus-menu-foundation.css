@@ -321,3 +321,36 @@ html.nexus-design-system :is(
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Design Studio three-panel workspace */
+html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout{display:grid;grid-template-columns:minmax(185px,220px) minmax(360px,1fr) minmax(165px,190px);gap:0;min-height:0;height:100%;overflow:hidden}
+html.nexus-design-system .nexus-design-studio-components,html.nexus-design-system .nexus-design-studio-customizations{display:flex;flex-direction:column;min-width:0;min-height:0;padding:12px;overflow:hidden}
+html.nexus-design-system .nexus-design-studio-components{border-inline-end:1px solid var(--nexus-menu-divider)}
+html.nexus-design-system .nexus-design-studio-customizations{border-inline-start:1px solid var(--nexus-menu-divider)}
+html.nexus-design-system .nexus-design-panel-heading{display:grid;gap:3px;margin-bottom:10px}
+html.nexus-design-system .nexus-design-panel-heading strong{font-size:13px;color:var(--nexus-panel-text)}
+html.nexus-design-system .nexus-design-panel-heading small{font-size:11px;color:var(--nexus-panel-muted)}
+html.nexus-design-system .nexus-design-component-search{display:flex;align-items:center;gap:7px;margin-bottom:10px}
+html.nexus-design-system .nexus-design-component-search input{width:100%;min-width:0}
+html.nexus-design-system .nexus-design-component-tree{min-height:0;overflow:auto}
+html.nexus-design-system .nexus-design-component-family{display:grid;gap:2px;margin-bottom:10px}
+html.nexus-design-system .nexus-design-component-family h3{margin:7px 0 3px;color:var(--nexus-panel-muted);font-size:10px;font-weight:700;text-transform:uppercase}
+html.nexus-design-system .nexus-design-component-item{display:flex;width:100%;min-height:28px;padding:5px 8px;border:0;border-radius:4px;color:var(--nexus-panel-text);background:transparent;text-align:start;font:inherit;cursor:pointer}
+html.nexus-design-system .nexus-design-component-item:hover{background:var(--nexus-menu-hover)}
+html.nexus-design-system .nexus-design-component-item.is-active{background:var(--nexus-menu-selected);box-shadow:inset 2px 0 var(--nexus-highlight-color)}
+html.nexus-design-system .nexus-design-component-item[hidden],html.nexus-design-system .nexus-design-component-family[hidden]{display:none}
+html.nexus-design-system .nexus-design-component-global,html.nexus-design-system .nexus-design-panel-footer{display:grid;gap:3px;margin-top:auto;padding-top:10px;border-top:1px solid var(--nexus-menu-divider);font-size:11px;color:var(--nexus-panel-muted)}
+html.nexus-design-system .nexus-design-component-global strong,html.nexus-design-system .nexus-design-panel-footer strong{font-size:12px;color:var(--nexus-panel-text)}
+html.nexus-design-system .nexus-design-customization-nav{display:grid;gap:3px}
+html.nexus-design-system .nexus-design-customization-nav button{display:flex;align-items:center;gap:9px;min-height:34px;padding:6px 8px;border:0;border-radius:4px;color:var(--nexus-panel-muted);background:transparent;text-align:start;font:inherit;cursor:pointer}
+html.nexus-design-system .nexus-design-customization-nav button i{width:16px;text-align:center}
+html.nexus-design-system .nexus-design-customization-nav button:hover{background:var(--nexus-menu-hover);color:var(--nexus-panel-text)}
+html.nexus-design-system .nexus-design-customization-nav button.is-active{background:var(--nexus-menu-selected);box-shadow:inset 2px 0 var(--nexus-highlight-color);color:var(--nexus-panel-text)}
+html.nexus-design-system .nexus-design-studio-editor{min-width:0;min-height:0;overflow:auto;padding:18px 20px}
+html.nexus-design-system .nexus-design-studio-editor>[data-design-section-panel]{display:none}
+html.nexus-design-system .nexus-design-studio-editor>[data-design-section-panel].is-current{display:block}
+html.nexus-design-system .nexus-design-global-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+html.nexus-design-system .nexus-design-global-actions button{min-height:32px;padding:6px 10px;border:1px solid var(--nexus-panel-border);border-radius:var(--nexus-menu-radius);color:var(--nexus-panel-text);background:transparent;font:inherit;cursor:pointer}
+html.nexus-design-system .nexus-design-global-actions button:hover{background:var(--nexus-menu-hover)}
+@media(max-width:850px){html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout{grid-template-columns:minmax(145px,175px) minmax(260px,1fr)}html.nexus-design-system .nexus-design-studio-customizations{grid-column:1/-1;border-inline-start:0;border-top:1px solid var(--nexus-menu-divider);padding-block:7px}html.nexus-design-system .nexus-design-customization-nav{display:flex;overflow-x:auto}html.nexus-design-system .nexus-design-customization-nav button{flex:0 0 auto}}
+@media(max-width:600px){html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout{grid-template-columns:1fr;overflow:auto}html.nexus-design-system .nexus-design-studio-components{max-height:175px;border-inline-end:0;border-bottom:1px solid var(--nexus-menu-divider)}html.nexus-design-system .nexus-design-studio-customizations{grid-column:auto}html.nexus-design-system .nexus-design-studio-editor{min-height:320px;overflow:visible;padding:12px}}
