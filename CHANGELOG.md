@@ -1,3 +1,14 @@
+## 1.0.0.264 — ambiente desktop inspirado em Linux
+
+- **Perfis visuais:** adiciona cinco ambientes para as janelas do Editor: Plasma, GNOME, Cinnamon, XFCE e Tiling.
+- **Personalização:** registra nas configurações nativas do Foundry preferências independentes de densidade, alinhamento dos títulos, lado dos controles, formato dos cantos, sombras e cor de destaque. As preferências são locais ao usuário e aplicadas imediatamente.
+- **Gerenciamento de janelas:** adiciona minimizar/restaurar sem destruir a instância ApplicationV2, barra de tarefas para janelas minimizadas, maximização com retorno à geometria anterior, redimensionamento pelas laterais e cantos e foco/empilhamento integrados ao Workspace existente.
+- **Persistência e Tiling:** salva posição, dimensões e estados das janelas por ficha/usuário; o perfil Tiling permite encaixe em metades e quadrantes próximos às bordas da tela.
+- **Arquitetura:** reutiliza `workspace-manager.js` e `workspace-session-manager.js`; não cria um segundo gerenciador de janelas. A folha visual é restrita às janelas do Editor NEXUS.
+- **Testes:** validação automatizada aprovada na PR #317 com 181/181 arquivos de teste e validação de pacote/ZIP. A homologação visual e funcional em instalação real do Foundry VTT 14.360 continua pendente.
+- **Limitações conhecidas:** Tiling ainda não redistribui automaticamente todas as janelas; docking entre janelas, abas agrupadas, zonas personalizadas e temas/controles livres ficam para etapas posteriores.
+- **Escopo:** não altera regras mecânicas nem formatos de dados de personagens.
+
 ## 1.0.0.263 — padronização e reconstrução dos menus do Editor
 
 - **Padrão visual:** consolida tokens de cor, geometria e tipografia; padroniza abas, campos, botões, alturas e estados interativos nos menus do Editor e no Estúdio de Aparência.
