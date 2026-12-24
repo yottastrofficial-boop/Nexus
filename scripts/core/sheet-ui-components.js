@@ -192,7 +192,7 @@ export const SHEET_UI_COMPONENTS = Object.freeze({
   }),
   typography: define("typography", "Texto", "display", "static", ["root", "text", "emphasis", "meta"], {
     props: { text: { type: "string", default: "" }, as: { type: "enum", values: ["p", "span", "h1", "h2", "h3", "small"], default: "p" } }
-  })
+  }),
   "search-field": define("search-field", "Campo de busca", "inputs", "text", ["root", "label", "control", "icon", "clear", "results"], {
     valueKind: "text", supportsLocalState: true, supportsBinding: true,
     props: { placeholder: { type: "string", default: "Buscar…" }, clearable: { type: "boolean", default: true } }
