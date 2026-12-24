@@ -182,8 +182,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel button:hover {
 
 /* Abas: sublinhado, mesma altura, espaçamento e estados em todos os menus. */
 html.nexus-design-system :is(
-  .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-tabs, .nexus-data-mode),
-  .nexus-design-studio .nexus-design-studio-nav
+  .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-tabs, .nexus-data-mode)
 ) {
   display: flex;
   flex: 0 0 auto;
@@ -208,8 +207,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel :is(.nexus-inspec
   background: var(--nexus-panel-bg, #172332);
 }
 html.nexus-design-system :is(
-  .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-tabs, .nexus-data-mode),
-  .nexus-design-studio .nexus-design-studio-nav
+  .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-tabs, .nexus-data-mode)
 ) > button {
   flex: 0 0 auto;
   min-width: max-content;
@@ -225,8 +223,7 @@ html.nexus-design-system :is(
   white-space: nowrap;
 }
 html.nexus-design-system :is(
-  .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-tabs, .nexus-data-mode),
-  .nexus-design-studio .nexus-design-studio-nav
+  .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-tabs, .nexus-data-mode)
 ) > button:hover {
   color: var(--nexus-panel-text, #edf2f8);
   background: transparent;
@@ -234,8 +231,7 @@ html.nexus-design-system :is(
   filter: none;
 }
 html.nexus-design-system :is(
-  .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-tabs, .nexus-data-mode),
-  .nexus-design-studio .nexus-design-studio-nav
+  .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-tabs, .nexus-data-mode)
 ) > button:is(.active, .is-active, [aria-selected="true"]) {
   color: var(--nexus-panel-text, #edf2f8);
   box-shadow: inset 0 -2px var(--nexus-highlight-color, #78b7e8);
@@ -2339,8 +2335,7 @@ html.nexus-design-system .nexus-panel-window .nexus-menu-panel button:hover:not(
 /* One text-first tab treatment across editor tools and the standalone Library. */
 html.nexus-design-system :is(
   .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-tabs, .nexus-data-mode),
-  .nexus-library-application :is(.nexus-library-tabs, .nexus-library-inspector-tabs),
-  .nexus-design-studio .nexus-design-studio-nav
+  .nexus-library-application :is(.nexus-library-tabs, .nexus-library-inspector-tabs)
 ) {
   display: flex;
   align-items: stretch;
@@ -2359,8 +2354,7 @@ html.nexus-design-system :is(
 
 html.nexus-design-system :is(
   .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-tabs, .nexus-data-mode),
-  .nexus-library-application :is(.nexus-library-tabs, .nexus-library-inspector-tabs),
-  .nexus-design-studio .nexus-design-studio-nav
+  .nexus-library-application :is(.nexus-library-tabs, .nexus-library-inspector-tabs)
 ) > button {
   display: inline-flex;
   flex: 0 0 auto;
@@ -2380,8 +2374,7 @@ html.nexus-design-system :is(
 
 html.nexus-design-system :is(
   .nexus-panel-window .nexus-menu-panel :is(.nexus-inspector-tabs, .nexus-data-mode),
-  .nexus-library-application :is(.nexus-library-tabs, .nexus-library-inspector-tabs),
-  .nexus-design-studio .nexus-design-studio-nav
+  .nexus-library-application :is(.nexus-library-tabs, .nexus-library-inspector-tabs)
 ) > button:is(.active, .is-active, [aria-selected="true"]) {
   color: var(--nexus-panel-text, #edf2f8);
   background: transparent;
@@ -2554,9 +2547,6 @@ html.nexus-design-system .nexus-design-live-preview-heading span{font-size:12px;
 html.nexus-design-system .nexus-design-live-preview .nexus-design-component-preview{display:grid;gap:10px;margin:0;min-height:100px;padding:0;border:0;border-radius:0;background:transparent}
 html.nexus-design-system .nexus-design-studio-editor>[data-design-section-panel].is-current{min-height:0;overflow:auto;padding-top:calc(var(--nexus-space, 8px) * 2)}
 
-html.nexus-design-system .nexus-design-global-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-html.nexus-design-system .nexus-design-global-actions button{min-height:32px;padding:var(--nexus-space, 8px);border:1px solid var(--nexus-panel-border);border-radius:var(--nexus-menu-radius);color:var(--nexus-panel-text);background:transparent;font:inherit;cursor:pointer}
-html.nexus-design-system .nexus-design-global-actions button:hover{background:var(--nexus-menu-hover)}
 @media(max-width:850px){html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout{grid-template-columns:minmax(145px,175px) minmax(260px,1fr)}html.nexus-design-system .nexus-design-studio-customizations{grid-column:1/-1;border-inline-start:0;border-top:1px solid var(--nexus-menu-divider);padding-block:var(--nexus-space, 8px)}html.nexus-design-system .nexus-design-customization-nav{display:flex;overflow-x:auto}html.nexus-design-system .nexus-design-customization-nav button{flex:0 0 auto}}
 @media(max-width:600px){html.nexus-design-system .nexus-design-studio .nexus-design-studio-body.nexus-design-studio-layout{grid-template-columns:1fr;overflow:auto}html.nexus-design-system .nexus-design-studio-components{max-height:175px;border-inline-end:0;border-bottom:1px solid var(--nexus-menu-divider)}html.nexus-design-system .nexus-design-studio-customizations{grid-column:auto}html.nexus-design-system .nexus-design-studio-editor{min-height:420px;overflow:hidden;padding:0 var(--nexus-space, 8px) var(--nexus-space, 8px)}}
 
