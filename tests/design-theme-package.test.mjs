@@ -45,8 +45,8 @@ const built = buildSheetUIComponentCss(imported.componentStyles);
 assert.match(built, /data-nexus-ui-type="checkbox"/);
 assert.match(built, /data-nexus-ui-slot="label"/);
 assert.match(built, /data-state="checked"/);
-assert.match(built, /data-variant="outlined"/);
-assert.match(built, /data-size="large"/);
+assert.match(built, /border: 1px solid #78b7e8/);
+assert.match(built, /min-height: 44px/);
 assert.match(built, /nexus-design-studio/);
 
 assert.equal(validateSheetUIComponentCss("checkbox", ":scope { position: fixed; }").valid, false);
