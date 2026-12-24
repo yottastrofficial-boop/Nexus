@@ -249,9 +249,6 @@ export function createDesignStudioApplicationClass({
         root.querySelectorAll("[data-design-category]").forEach(section => {
           section.hidden = selected !== "all" && section.dataset.designCategory !== selected;
         });
-        root.querySelectorAll("[data-design-preview-category]").forEach(item => {
-          item.hidden = selected !== "all" && item.dataset.designPreviewCategory !== selected;
-        });
       }, listenerOptions);
       root?.addEventListener("click", event => {
         const category = event.target?.closest?.("[data-design-customization]");
