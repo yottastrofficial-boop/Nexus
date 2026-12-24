@@ -37,9 +37,9 @@ const panelsOnly = panels;
 // e os campos ficavam com cor fixa em todos os temas.
 assert.doesNotMatch(panelsOnly, /--nexus-panel-input-bg/);
 for (const token of ["--nexus-menu-field-height", "--nexus-menu-button-height", "--nexus-menu-compact-height"]) {
-  const declarations = [...panelsOnly.matchAll(new RegExp(`${token}:\\\\s*([^;]+);`, "g"))];
+  const declarations = panelsOnly.split(`${token}:`).slice(1);
   assert.equal(declarations.length, 1, `${token} definido uma única vez`);
-  assert.ok(declarations[0][1].trim().length > 0, `${token} possui valor`);
+  assert.ok(declarations[0].split(";")[0].trim().length > 0, `${token} possui valor`);
 }
 // Sem camadas antigas de abas do Inspetor concorrendo com o padrão.
 // (a regra de movimento reduzido continua válida: apenas desliga a transição do padrão)
