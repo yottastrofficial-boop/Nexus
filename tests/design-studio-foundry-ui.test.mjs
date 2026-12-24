@@ -26,7 +26,7 @@ assert.ok(nativeSidebarStart >= 0 && nativeSidebarEnd > nativeSidebarStart);
 assert.doesNotMatch(nativeSidebarStyle, /font-family\s*:/i);
 assert.match(css, /\.directory-list \.directory-item/);
 // O Estúdio usa três painéis: componentes, prévia/edição e tipos de personalização.
-const menuCss = readFileSync(new URL("../styles/nexus-floating-panels.css", root), "utf8");
+const menuCss = readFileSync(new URL("styles/nexus-floating-panels.css", root), "utf8");
 assert.match(menuCss, /nexus-design-studio-layout\{display:grid;grid-template-columns:minmax\(185px,220px\) minmax\(360px,1fr\) minmax\(165px,190px\)/);
 assert.match(menuCss, /nexus-design-studio-editor\{display:grid;grid-template-rows:auto minmax\(0,1fr\)/);
 assert.match(template, /data-design-customization="preferences"/);
