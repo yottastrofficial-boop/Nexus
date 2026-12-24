@@ -3,7 +3,8 @@ import { installNexusDesignSystem } from "../scripts/core/design-system.js";
 import { createDefaultDesignProfile } from "../scripts/core/design-profile.js";
 import { THEME_TOKENS, applyThemeTokens } from "../scripts/core/theme.js";
 
-const component = { dataset: { nexusUiType: "checkbox" } };
+const componentSlot = { dataset: { nexusUiSlot: "control" } };
+const component = { dataset: { nexusUiType: "checkbox" }, querySelectorAll() { return [componentSlot]; } };
 const documentRef = {
   documentElement: {
     style: { setProperty() {}, getPropertyValue() { return ""; }, getPropertyPriority() { return ""; }, removeProperty() {} },
@@ -36,6 +37,8 @@ profile.componentOptions.checkbox = { variant: "outlined", size: "large" };
 design.preview(profile);
 assert.equal(component.dataset.variant, "outlined");
 assert.equal(component.dataset.size, "large");
+assert.equal(componentSlot.dataset.variant, "outlined");
+assert.equal(componentSlot.dataset.size, "large");
 
 const lateComponent = { dataset: { nexusUiType: "checkbox" } };
 const appRoot = {
