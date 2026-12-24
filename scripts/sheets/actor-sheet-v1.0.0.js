@@ -1068,8 +1068,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
     };
     form.querySelectorAll(".nexus-ui-component[data-nexus-ui-type]").forEach(syncComponentState);
     const updateComponentState = event => syncComponentState(event.target?.closest?.(".nexus-ui-component[data-nexus-ui-type]"));
-    form.addEventListener("input", updateComponentState, { signal: this._nexusComponentThemeAbort.signal });
-    form.addEventListener("change", updateComponentState, { signal: this._nexusComponentThemeAbort.signal });
+    form.addEventListener?.("input", updateComponentState, { signal: this._nexusComponentThemeAbort.signal });
+    form.addEventListener?.("change", updateComponentState, { signal: this._nexusComponentThemeAbort.signal });
     this._syncScopedThemeSurfaces(this._currentLayout ?? DEFAULT_LAYOUT);
     const appWindow = form.closest(".application, .window-app");
     appWindow?.classList.add("nexus-window");
