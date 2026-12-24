@@ -131,7 +131,7 @@ export const SHEET_UI_COMPONENTS = Object.freeze({
   list: define("list", "Lista", "data", "collection", ["root", "item", "icon", "title", "description", "meta"], {
     props: { options, selectable: { type: "boolean", default: false } }
   }),
-  table: define("table", "Tabela de dados", "data", "collection", ["root", "header", "row", "cell", "caption", "empty"], {
+  table: define("table", "Tabela de dados", "data", "collection", ["root", "table", "header", "row", "cell", "caption", "empty"], {
     props: { options, striped: { type: "boolean", default: false }, compact: { type: "boolean", default: false } }
   }),
   "tree-view": define("tree-view", "Árvore hierárquica", "data", "tree", ["root", "item", "branch", "label", "icon", "expander", "children"], {
