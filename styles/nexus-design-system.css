@@ -2030,3 +2030,70 @@ html.nexus-design-system :is(
 .nexus-sheet-ui-accordion { width: 100%; text-align: left; }
 .nexus-sheet-ui-accordion > summary { cursor: pointer; font-weight: 600; }
 .nexus-sheet-ui-accordion-content { padding: 8px 0 0; color: var(--nexus-muted, inherit); }
+ 
+.nexus-sheet-ui-inline { position: relative; }
+.nexus-sheet-ui-native-control {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.nexus-sheet-ui-checkbox-indicator {
+  display: inline-flex;
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--nexus-border, currentColor);
+  border-radius: 3px;
+  background: var(--nexus-input, transparent);
+}
+.nexus-sheet-ui-native-control:checked + .nexus-sheet-ui-checkbox-indicator {
+  border-color: var(--nexus-accent, #78b7e8);
+  background: var(--nexus-accent, #78b7e8);
+}
+.nexus-sheet-ui-native-control:checked + .nexus-sheet-ui-checkbox-indicator::after {
+  content: "";
+  width: 7px;
+  height: 4px;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg) translateY(-1px);
+}
+.nexus-sheet-ui-native-control:focus-visible + .nexus-sheet-ui-checkbox-indicator,
+.nexus-sheet-ui-native-control:focus-visible + .nexus-sheet-ui-switch-track {
+  outline: 2px solid var(--nexus-accent, #78b7e8);
+  outline-offset: 2px;
+}
+.nexus-sheet-ui-switch-track {
+  display: inline-flex;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 17px;
+  align-items: center;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--nexus-border, #667788);
+  transition: background-color 120ms ease;
+}
+.nexus-sheet-ui-switch-thumb {
+  display: block;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--nexus-panel, #fff);
+  transform: translateX(0);
+  transition: transform 120ms ease;
+}
+.nexus-sheet-ui-native-control:checked + .nexus-sheet-ui-switch-track {
+  background: var(--nexus-accent, #78b7e8);
+}
+.nexus-sheet-ui-native-control:checked + .nexus-sheet-ui-switch-track .nexus-sheet-ui-switch-thumb {
+  transform: translateX(13px);
+}
+.nexus-sheet-ui-native-control:disabled + .nexus-sheet-ui-checkbox-indicator,
+.nexus-sheet-ui-native-control:disabled + .nexus-sheet-ui-switch-track { opacity: .55; }
