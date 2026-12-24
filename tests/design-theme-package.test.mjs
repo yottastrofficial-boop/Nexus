@@ -72,6 +72,12 @@ assert.throws(() => importDesignTheme(JSON.stringify({
   engineVersion: 2,
   profile
 })), /versão mais recente/);
+assert.throws(() => importDesignTheme(JSON.stringify({
+  format: DESIGN_THEME_PACKAGE_FORMAT,
+  engine: "NEXUS-UI",
+  engineVersion: "unknown",
+  profile
+})), /Versão do motor visual NEXUS inválida/);
 
 const legacy = normalizeDesignProfile({
   schemaVersion: 4,
