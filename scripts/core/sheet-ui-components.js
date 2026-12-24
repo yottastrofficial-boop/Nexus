@@ -264,8 +264,8 @@ export function normalizeSheetUIComponent(type, raw = {}) {
     value,
     appearance: {
       theme: typeof appearance.theme === "string" ? appearance.theme.slice(0, 48) : "inherit",
-      variant: ["standard", "outlined", "filled", "soft", "ghost"].includes(appearance.variant) ? appearance.variant : "standard",
-      size: ["small", "medium", "large"].includes(appearance.size) ? appearance.size : "medium",
+      variant: ["inherit", "standard", "outlined", "filled", "soft", "ghost"].includes(appearance.variant) ? appearance.variant : "inherit",
+      size: ["inherit", "small", "medium", "large"].includes(appearance.size) ? appearance.size : "inherit",
       customCss: typeof appearance.customCss === "string" ? appearance.customCss.slice(0, 12000) : ""
     }
   };
