@@ -96,6 +96,7 @@ const SHEET_COMPONENT_STYLE_STATES = new Set(["idle", "open", "closed", "checked
 function parseSheetComponentCss(type, source) {
   const definition = getSheetUIComponent(type);
   if (!definition) return { valid: false, css: "", error: "Componente desconhecido." };
+  if (definition.renderer !== "catalog") return { valid: false, css: "", error: "Este componente usa um renderizador legado e não aceita CSS individual do catálogo." };
   const css = String(source ?? "");
   if (css.length > 12000) return { valid: false, css: "", error: "Limite de 12.000 caracteres por componente." };
   if (BAD.test(css)) return { valid: false, css: "", error: "URLs, imports, código executável e regras globais não são permitidos." };
