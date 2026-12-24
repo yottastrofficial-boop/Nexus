@@ -189,6 +189,58 @@ export const SHEET_UI_COMPONENTS = Object.freeze({
   typography: define("typography", "Texto", "display", "static", ["root", "text", "emphasis", "meta"], {
     props: { text: { type: "string", default: "" }, as: { type: "enum", values: ["p", "span", "h1", "h2", "h3", "small"], default: "p" } }
   })
+  "search-field": define("search-field", "Campo de busca", "inputs", "text", ["root", "label", "control", "icon", "clear", "results"], {
+    valueKind: "text", supportsLocalState: true, supportsBinding: true,
+    props: { placeholder: { type: "string", default: "Buscar…" }, clearable: { type: "boolean", default: true } }
+  }),
+  "password-field": define("password-field", "Campo de senha", "inputs", "text", ["root", "label", "control", "visibility", "helper"], {
+    valueKind: "text", supportsLocalState: true, supportsBinding: true,
+    props: { placeholder: { type: "string", default: "" }, maxLength: { type: "number", min: 1, max: 5000, default: 256 } }
+  }),
+  "email-field": define("email-field", "Campo de e-mail", "inputs", "text", ["root", "label", "control", "helper", "error"], {
+    valueKind: "text", supportsLocalState: true, supportsBinding: true,
+    props: { placeholder: { type: "string", default: "nome@exemplo.com" } }
+  }),
+  "url-field": define("url-field", "Campo de endereço web", "inputs", "text", ["root", "label", "control", "helper", "error"], {
+    valueKind: "text", supportsLocalState: true, supportsBinding: true,
+    props: { placeholder: { type: "string", default: "https://" } }
+  }),
+  "segmented-control": define("segmented-control", "Controle segmentado", "selection", "single-select", ["root", "item", "indicator", "label"], {
+    valueKind: "single", supportsLocalState: true, supportsBinding: true, props: { options }
+  }),
+  "switch-group": define("switch-group", "Grupo de interruptores", "selection", "multi-select", ["root", "item", "track", "thumb", "label"], {
+    valueKind: "multi", supportsLocalState: true, props: { options, orientation: { type: "enum", values: ["vertical", "horizontal"], default: "vertical" } }
+  }),
+  "date-range-picker": define("date-range-picker", "Seletor de período", "inputs", "date-range", ["root", "label", "start", "end", "calendar", "helper"], {
+    valueKind: "text", supportsLocalState: true, props: { placeholder: { type: "string", default: "Período" } }
+  }),
+  calendar: define("calendar", "Calendário", "data", "calendar", ["root", "header", "month", "weekday", "day", "selected"], {
+    valueKind: "date", supportsLocalState: true, props: { showWeekNumbers: { type: "boolean", default: false } }
+  }),
+  timeline: define("timeline", "Linha do tempo", "data", "collection", ["root", "item", "marker", "title", "description", "time"], { props: { options } }),
+  statistic: define("statistic", "Estatística", "display", "static", ["root", "label", "value", "trend", "description"], {
+    props: { text: { type: "string", default: "0" }, trend: { type: "enum", values: ["none", "up", "down"], default: "none" } }
+  }),
+  metric: define("metric", "Métrica", "display", "static", ["root", "label", "value", "unit", "trend"], {
+    props: { text: { type: "string", default: "0" }, unit: { type: "string", default: "" } }
+  }),
+  "empty-state": define("empty-state", "Estado vazio", "feedback", "static", ["root", "icon", "title", "description", "action"], {
+    props: { text: { type: "string", default: "Nada por aqui" } }
+  }),
+  callout: define("callout", "Destaque informativo", "feedback", "static", ["root", "icon", "title", "content"], {
+    props: { severity: { type: "enum", values: ["info", "success", "warning", "danger"], default: "info" } }
+  }),
+  toolbar: define("toolbar", "Barra de ferramentas", "navigation", "press-group", ["root", "item", "separator", "icon", "label"], {
+    props: { options, orientation: { type: "enum", values: ["horizontal", "vertical"], default: "horizontal" } }
+  }),
+  "menu-bar": define("menu-bar", "Barra de menus", "navigation", "menu", ["root", "trigger", "panel", "item", "separator"], { props: { options } }),
+  carousel: define("carousel", "Carrossel", "containers", "collection", ["root", "viewport", "item", "previous", "next", "indicator"], { props: { options } }),
+  "code-block": define("code-block", "Bloco de código", "display", "static", ["root", "code", "language", "copy"], {
+    props: { text: { type: "string", default: "" }, language: { type: "string", default: "text" } }
+  }),
+  "key-value": define("key-value", "Pares de propriedades", "data", "collection", ["root", "row", "key", "value"], { props: { options } }),
+  "command-menu": define("command-menu", "Menu de comandos", "overlays", "menu", ["root", "trigger", "panel", "item", "search"], { props: { options } })
+
 });
 
 export const SHEET_UI_COMPONENT_CATEGORIES = Object.freeze({
