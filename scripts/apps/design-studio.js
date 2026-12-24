@@ -112,6 +112,7 @@ export function createDesignStudioApplicationClass({
       this._previewing = false;
       this._busy = false;
       this._selectedComponentType = "checkbox";
+      this._selectedCustomization = "palette";
     }
 
     _canRender(options) {
@@ -250,19 +251,42 @@ export function createDesignStudioApplicationClass({
         });
       }, listenerOptions);
       root?.addEventListener("click", event => {
-        const tab = event.target?.closest?.("[data-design-section]");
-        if (!tab || !root.contains(tab)) return;
-        event.preventDefault();
-        event.stopPropagation();
-        const selected = tab.dataset.designSection;
-        root.querySelectorAll("[data-design-section]").forEach(item => {
-          const active = item === tab;
-          item.classList.toggle("is-active", active);
-          item.setAttribute("aria-selected", String(active));
-          item.setAttribute("tabindex", active ? "0" : "-1");
-        });
-        root.querySelectorAll("[data-design-section-panel]").forEach(panel => {
-          panel.hidden = panel.dataset.designSectionPanel !== selected;
+        const category = event.target?.closest?.("[data-design-customization]");
+        if (category && root.contains(category)) {
+          event.preventDefault();
+          this._selectedCustomization = category.dataset.designCustomization;
+          root.querySelectorAll("[data-design-customization]").forEach(item => {
+            const active = item === category;
+            item.classList.toggle("is-active", active);
+            item.setAttribute("aria-pressed", String(active));
+          });
+          root.querySelectorAll("[data-design-section-panel]").forEach(panel => {
+            const active = panel.dataset.designSectionPanel === this._selectedCustomization;
+            panel.classList.toggle("is-current", active);
+            panel.hidden = !active;
+          });
+          return;
+        }
+        const item = event.target?.closest?.("[data-design-component-item]");
+        if (item && root.contains(item)) {
+          const select = root.querySelector("[data-design-component-select]");
+          if (select && select.value !== item.dataset.designComponentItem) {
+            select.value = item.dataset.designComponentItem;
+            select.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        }
+      }, listenerOptions);
+      root?.addEventListener("input", event => {
+        const search = event.target?.closest?.("[data-design-component-search]");
+        if (!search) return;
+        const query = search.value.trim().toLocaleLowerCase("pt-BR");
+        root.querySelectorAll(".nexus-design-component-family").forEach(family => {
+          let visible = false;
+          family.querySelectorAll("[data-design-component-item]").forEach(item => {
+            const match = !query || (item.dataset.label + " " + item.dataset.designComponentItem).toLocaleLowerCase("pt-BR").includes(query);
+            item.hidden = !match; visible ||= match;
+          });
+          family.hidden = !visible;
         });
       }, listenerOptions);
       root?.addEventListener("keydown", event => {
@@ -405,6 +429,24 @@ export function createDesignStudioApplicationClass({
           this._target = next;
           this._draft = clone(design.getProfile(next));
           this._dirty = false;
+          await this.render({ force: true });
+          return;
+        }
+        if (action === "apply-palette-global" || action === "apply-theme-global") {
+          const isPalette = action === "apply-palette-global";
+          const confirm = globalThis.foundry?.applications?.api?.DialogV2?.confirm;
+          const accepted = typeof confirm === "function" && await confirm({
+            window: { title: "Aplicar alteração global?" },
+            content: "<p>" + (isPalette ? "A paleta atual será aplicada ao sistema inteiro." : "O tema atual será aplicado como base de todos os componentes.") + " Sobrescritas específicas existentes serão preservadas.</p>",
+            yes: { label: "Aplicar globalmente" }, no: { label: "Cancelar" }, rejectClose: false
+          });
+          if (!accepted) return;
+          if (!isPalette) {
+            this._draft.globalComponentOptions = { variant: "standard", size: "medium" };
+          }
+          this._draft = normalizeDesignProfile(this._draft);
+          this._dirty = true; this._applyPreview();
+          globalThis.ui?.notifications?.info?.(isPalette ? "Paleta global aplicada ao rascunho." : "Tema global aplicado ao rascunho.");
           await this.render({ force: true });
           return;
         }
