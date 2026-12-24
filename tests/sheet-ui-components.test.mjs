@@ -73,6 +73,7 @@ assert.equal(validateSheetUIComponentCss("checkbox", ":scope { position: fixed; 
 assert.equal(validateSheetUIComponentCss("checkbox", ":scope { pointer-events: none; }").valid, false);
 assert.equal(validateSheetUIComponentCss("checkbox", ":scope { color: #fff !important; }").valid, false);
 assert.equal(validateSheetUIComponentCss("checkbox", ":slot(panel) { color: #fff; }").valid, false);
+assert.equal(validateSheetUIComponentCss("checkbox", ":scope:state(execute) { color: #fff; }").valid, false);
 assert.equal(validateSheetUIComponentCss("unknown", ":scope { color: #fff; }").valid, false);
 
 const built = buildSheetUIComponentCss({
