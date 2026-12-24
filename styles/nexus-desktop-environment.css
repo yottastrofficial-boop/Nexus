@@ -125,7 +125,7 @@ html[data-nexus-desktop-profile="xfce"] {
   --nexus-desktop-accent: #9da8b7;
 }
 html[data-nexus-desktop-profile="xfce"] :is(.nexus-panel-window, .nexus-design-studio) {
-  border-radius: 3px;
+  border-radius: var(--nexus-desktop-window-radius);
 }
 html[data-nexus-desktop-profile="xfce"] :is(.nexus-panel-window, .nexus-design-studio) .window-header {
   padding-inline: var(--nexus-space, 8px);
@@ -143,8 +143,8 @@ html[data-nexus-desktop-profile="tiling"] {
   --nexus-desktop-accent: #8fbd9b;
 }
 html[data-nexus-desktop-profile="tiling"] :is(.nexus-panel-window, .nexus-design-studio) {
-  border-radius: 2px;
-  box-shadow: none;
+  border-radius: var(--nexus-desktop-window-radius);
+  box-shadow: var(--nexus-desktop-window-shadow);
 }
 html[data-nexus-desktop-profile="tiling"] :is(.nexus-panel-window, .nexus-design-studio) .window-header {
   padding-inline: var(--nexus-space, 8px);
@@ -321,6 +321,9 @@ html[data-nexus-desktop-density="spacious"] {
 
 html[data-nexus-desktop-title-alignment="center"] :is(.nexus-panel-window, .nexus-design-studio) .window-header {
   justify-content: center;
+}
+html[data-nexus-desktop-title-alignment="start"] :is(.nexus-panel-window, .nexus-design-studio) .window-header {
+  justify-content: flex-start;
 }
 html[data-nexus-desktop-title-alignment="start"] :is(.nexus-panel-window, .nexus-design-studio) .window-title {
   text-align: start;
