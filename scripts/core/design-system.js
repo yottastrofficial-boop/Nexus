@@ -39,6 +39,15 @@ export function resolveSheetUIComponentAppearance(profile, type, instance = {}) 
   return { variant, size };
 }
 
+export const SHEET_UI_VARIANT_LABELS = Object.freeze({ standard: "Padrão", outlined: "Contornado", filled: "Preenchido", soft: "Suave", ghost: "Discreto" });
+export const SHEET_UI_SIZE_LABELS = Object.freeze({ small: "Pequeno", medium: "Médio", large: "Grande" });
+
+/** Rótulos do valor que uma instância herda do perfil quando não tem sobrescrita local. */
+export function describeInheritedSheetUIAppearance(profile, type) {
+  const { variant, size } = resolveSheetUIComponentAppearance(profile, type, {});
+  return { variant: SHEET_UI_VARIANT_LABELS[variant], size: SHEET_UI_SIZE_LABELS[size] };
+}
+
 const knownTheme = (value, themeIds) => {
   const id = String(value ?? "");
   return themeIds.has(id) ? id : DEFAULT_DESIGN_THEME;

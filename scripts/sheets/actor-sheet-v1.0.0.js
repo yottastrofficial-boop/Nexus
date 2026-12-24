@@ -26,6 +26,7 @@ import { activateCanvasPlayInteractions } from "./canvas-play-interactions.js";
 import { renderActorSheetRichMedia, renderActorSheetAdaptiveContent } from "./actor-sheet-rendering.js";
 import { renderSheetUIComponents, refreshSheetUIComponents } from "./actor-sheet-ui-runtime.js";
 import { getSheetUIComponent, normalizeSheetUIComponent, SHEET_UI_COMPONENT_RUNTIME_TYPES } from "../core/sheet-ui-components.js";
+import { describeInheritedSheetUIAppearance } from "../core/design-system.js";
 import { renderCanvasGroups } from "./canvas-group-rendering.js";
 import { buildGroupHierarchy, normalizeGroupSelection, getGroupDescendantComponentIds, getEffectiveGroupState, getEffectiveGroupFlags, getUniqueGroupDefinitions, getGroupsForUngroup, expandComponentSelectionToGroupSubtrees, validateGroupParent, validateGroupHierarchy, reparentGroup, reorderGroup, reparentGroups, moveComponentToGroup, getGroupTreeSnapshot } from "../core/group-hierarchy.js";
 import { buildCanvasStructure, removeCanvasComponentsFromLayout, moveCanvasNode, groupCanvasNodes, moveCanvasNodes, reorderCanvasNodes, ungroupCanvasNodes } from "../core/canvas-structure.js";
@@ -4027,6 +4028,13 @@ if (!hasPath) propertyValueInput.value = "";
       const actorNameInput = inspector.querySelector('[data-component-setting="actorName"]'); if (actorNameInput) actorNameInput.value = this.actor.name ?? "";
       const dataRow=inspector.querySelector("[data-component-data-row]"); const uiDefinition=one ? getSheetUIComponent(one.type) : null; if(dataRow)dataRow.hidden=!one || (!!uiDefinition && !uiDefinition.supportsBinding && !["text-field","table"].includes(one.type));
       const uiAppearanceSection=inspector.querySelector("[data-sheet-ui-appearance-row]"); if(uiAppearanceSection)uiAppearanceSection.hidden=!uiDefinition || uiDefinition.renderer!=="catalog";
+      if(uiAppearanceSection && one && uiDefinition?.renderer==="catalog"){
+        const inherited=describeInheritedSheetUIAppearance(game.nexus?.design?.getEffectiveTheme?.()?.profile,one.type);
+        for(const [setting,label] of [["uiVariant",inherited.variant],["uiSize",inherited.size]]){
+          const opt=uiAppearanceSection.querySelector(`[data-component-setting="${setting}"] option[value="inherit"]`);
+          if(opt) opt.textContent=`Herdar do perfil (${label})`;
+        }
+      }
       const dataBindingLabel=dataRow?.querySelector("[data-component-path-input]")?.closest("label"); if(dataBindingLabel){const labelText=dataBindingLabel.firstChild; if(labelText?.nodeType===Node.TEXT_NODE) labelText.textContent="Propriedade relacionada";}
       const textRow=inspector.querySelector("[data-component-text-row]"); if(textRow)textRow.hidden=!one;
       const tableSettings=inspector.querySelector("[data-component-table-settings]"); if(tableSettings)tableSettings.hidden=one?.type!=="asset-table";
