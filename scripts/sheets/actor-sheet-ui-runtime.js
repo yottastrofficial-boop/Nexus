@@ -60,7 +60,7 @@ function renderControl(sheet, component, card, content, documentRef) {
   const definition = getSheetUIComponent(component.type);
   if (!definition) return;
   const ui = normalizeSheetUIComponent(component.type, component.ui ?? {});
-  component.ui = ui;
+  component.ui = { ...(component.ui ?? {}), ...ui };
   const props = ui.props;
   const labelText = String(component.customLabel || component.text || props.label || definition.label);
   const value = getBoundValue(sheet, component);
