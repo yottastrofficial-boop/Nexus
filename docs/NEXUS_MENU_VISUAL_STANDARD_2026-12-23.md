@@ -69,3 +69,30 @@ O menu universal (`.nexus-universal-context-menu`) tem definição única, compa
 - Revisão de composição visual dos painéis Organização, Aparência Global, Configurações, Comportamento, Estrutura de Dados e Propriedades **não foi feita com renderização**; o trabalho foi em tokens, camadas, alturas, títulos e bordas. Qualquer julgamento de beleza depende do Foundry.
 - Tokens indefinidos que pertencem à Biblioteca/ficha.
 - Janelas destacadas (sem `nexus-design-system`) usam só os valores de reserva.
+
+## Lote 4 — cinco painéis, popups e mapa de Propriedades
+
+Estado: implementado e coberto por testes de contrato. **Não validado visualmente no Foundry 14.360; nenhuma composição está homologada.**
+
+### Avaliação e mudanças por painel
+| Painel | Problemas encontrados | Implementado |
+|---|---|---|
+| Organização | Barra de ações em 4 camadas antigas em `nexus-v1.0.0.css` (cores fixas `#43546a/#263344`, 4 regras `!important`); itens do popup "Adicionar" caíam na regra genérica de botão do painel e apareciam como botões com borda de 32px dentro do popup | Definição única em `nexus-floating-panels.css` (botão padrão, popup no padrão do seletor de propriedades, ordenação em ícones de 28px); 4 camadas removidas de v1; popup e ordenação excluídos da regra genérica de botão |
+| Configurações | Título interno "Organização" repetia o nome de outro painel; divisória em cada linha; campo numérico empilhado e limitado a 150px | Título "Grade e alinhamento"; divisórias removidas; linhas de 34px; número em linha (rótulo à esquerda, campo à direita) |
+| Estrutura de Dados | 6 divisórias dentro do mesmo cartão de alias; texto literal "ORIGEM DO NEXUS" em caixa alta com letter-spacing | Divisórias de origem/vínculo/fórmula removidas (mantidas: criação/lista, lista/editor, ações); "Origem no NEXUS"; sem letter-spacing |
+| Comportamento | ~10 divisórias aninhadas (fluxo > grupo > condição > ação > configuração); cor fixa `#e5b66d` em avisos | Divisórias por linha de condição, passo de ação, configuração de ação e cabeçalho de fluxo removidas (espaçamento agrupa; mantidas as de fluxo, grupo e execução). `#e5b66d` mantida: não há token de aviso e a regra proíbe nova família de tokens |
+| Aparência Global | Divisória em cada uma das ~14 linhas; lista de 10 cores em coluna única | Divisórias removidas; grade de cores `auto-fit minmax(260px,1fr)` (2 colunas quando a janela comporta) |
+
+### Popups internos auditados
+- `.nexus-layer-add-options`: reconstruído (acima).
+- `.nexus-property-options`: já consolidado no lote 3.
+- `.nexus-text-font-menu`: já é uma camada única com tokens; mantido.
+- `.nexus-universal-context-menu`: compartilhado com Biblioteca/Canvas; fora de escopo.
+
+### Mapa das camadas de Propriedades (nada removido nesta etapa)
+1. `nexus-v1.0.0.css` ~1330–1564 (44 regras, 42 `!important`): base do inspector — wrapper/abas ocultas, grid, campos, subseções, picker de cor, campo+reset, vínculo de dados.
+2. `nexus-v1.0.0.css` ~1856–1934 (14 regras, 16 `!important`): ajuste de densidade/tamanho de janela — padding, gaps, fonte e altura de campos, grid de 2 colunas, reset e picker em linha.
+3. `nexus-v1.0.0.css` ~2106–2431 (64 regras): seletor de propriedades, apresentação/representação de propriedades (em uso; já parcialmente consolidado).
+4. `nexus-v1.0.0.css` ~2501–2546: bloco de grupo (`nexus-group-inspector-block`) e regra de apresentação, sem `!important`.
+5. `nexus-floating-panels.css`: regras de fundação `html.nexus-design-system …` + a definição única (ex-bloco 1.0.0.61) no fim do arquivo.
+As camadas 1 e 2 redefinem as mesmas propriedades (grid, campo, subseção, h5, reset) entre si e com a fundação. A consolidação exige decidir o vencedor de cada propriedade por `!important` → especificidade → ordem e confirmar o resultado renderizado; por isso **não foi executada sem validação visual**. Proposta: um passo com captura de tela do inspector (todos os temas) antes e depois, removendo primeiro as camadas 1+2 já cobertas pela definição única.

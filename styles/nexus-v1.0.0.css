@@ -103,8 +103,6 @@
 .nexus-canvas[data-grid="true"] { background-image:none !important; }
 .nexus-sheet[data-mode="edit"] .nexus-canvas[data-grid="true"] { background-image:radial-gradient(color-mix(in srgb,var(--nexus-accent-color,#52647b) 72%,transparent) .75px,transparent .8px) !important; }
 .nexus-sheet[data-mode="play"] .nexus-canvas { background-image:none !important; }
-.nexus-layer-controls { display:grid; grid-template-columns:1fr 1fr; gap:5px; }
-.nexus-layer-controls button { min-width:0; padding: var(--nexus-space, 8px) 4px; border:1px solid #43546a; border-radius:var(--nexus-radius-control, 5px); color:#dce6f2; background:#263344; cursor:pointer; font-size:var(--nexus-type-meta, 11px); }
 .nexus-tool-panel input:focus,.nexus-sheet input:focus { outline:1px solid var(--nexus-accent-color,#52647b) !important; }
 .window-app.nexus-window .window-content > .nexus-sheet { border:0 !important; }
 .nexus-canvas-stage,.nexus-canvas-scroll { background:var(--nexus-scroll-bg,#111923) !important; }
@@ -871,15 +869,13 @@
 
 /* Complemento de aplicação dos tokens: botões e superfícies que antes mantinham cores fixas. */
 .nexus-floating-left-rail button,
-.nexus-floating-add,
-.nexus-layer-controls button{
+.nexus-floating-add{
   border-color: var(--nexus-panel-border, #3c5067);
   color: var(--nexus-panel-text, #e7edf5);
   background: var(--nexus-button-color, #315b7d);
 }
 .nexus-floating-left-rail button:hover,
-.nexus-floating-add:hover,
-.nexus-layer-controls button:hover{
+.nexus-floating-add:hover{
   border-color: var(--nexus-highlight-color, #78b7e8);
 }
 .nexus-canvas[data-theme="light"] .nexus-component input,
@@ -945,8 +941,6 @@
 .nexus-panel-window .placeholder,
 .nexus-sheet .placeholder { color:var(--nexus-placeholder-color,#91a6bd) !important; opacity:1 !important; }
 
-.nexus-panel-window .nexus-layer-controls button{ background-color:var(--nexus-menu-bg,#202f40) !important; }
-.nexus-panel-window .nexus-layer-controls button:hover{ background-color:var(--nexus-panel-hover,#2a3d52) !important; }
 .nexus-canvas-stage, .nexus-canvas-scroll { background-color:var(--nexus-scroll-bg,#111923) !important; }
 .nexus-panel-window input::placeholder, .nexus-panel-window textarea::placeholder,
 .nexus-sheet input::placeholder, .nexus-sheet textarea::placeholder,
@@ -990,9 +984,6 @@
   background-color: var(--nexus-panel-input, #111b27) !important;
 }
 
-.nexus-panel-window .nexus-layer-controls{
-  color: var(--nexus-panel-text, #e7edf5) !important;
-}
 .nexus-panel-window .nexus-library-detail-placeholder{ color: var(--nexus-panel-text, #e7edf5) !important; }
 .nexus-panel-window .nexus-library-panel,
 .nexus-panel-window .nexus-tool-panel { color: var(--nexus-panel-text, #e7edf5) !important; }
@@ -1040,7 +1031,6 @@
 .nexus-library-content,
 .nexus-library-details,
 .nexus-tool-panel{ color:var(--nexus-panel-text,#e7edf5); background-color:var(--nexus-panel-bg,#182330); }
-.nexus-layer-controls button { color:var(--nexus-panel-text,#e7edf5) !important; background:var(--nexus-panel-surface,#202e3e) !important; border-color:var(--nexus-panel-border,#3c5067) !important; }
 .nexus-library-detail-placeholder,
 .nexus-library-detail-heading{ color:var(--nexus-panel-text,#e7edf5); }
 .nexus-panel-window .window-header .window-title,
@@ -5367,37 +5357,6 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   outline-color: var(--nexus-highlight-color, #78b7e8) !important;
 }
 
-/* Menu unificado para inserir cards e grupos na organização do Canvas. */
-.nexus-layer-add-menu { position: relative; min-width: 0; }
-.nexus-layer-add-menu > summary {
-  padding: var(--nexus-space, 8px) 4px;
-  border: 1px solid #43546a;
-  border-radius: var(--nexus-radius-control, 5px);
-  color: #dce6f2;
-  background: #263344;
-  cursor: pointer;
-  font-size: var(--nexus-type-meta, 11px);
-  list-style: none;
-  text-align: center;
-}
-.nexus-layer-add-menu > summary::-webkit-details-marker { display: none; }
-.nexus-layer-add-menu[open] { z-index: 20; }
-.nexus-layer-add-options {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  z-index: 30;
-  display: grid;
-  min-width: 150px;
-  gap: 4px;
-  padding: var(--nexus-space, 8px);
-  border: 1px solid #43546a;
-  border-radius: var(--nexus-radius-control, 6px);
-  background: var(--nexus-panel-surface, #202e3e);
-  box-shadow: var(--nexus-shadow-overlay, 0 8px 24px #0008);
-}
-.nexus-layer-add-options button { width: 100%; text-align: left; }
-
 /* Canvas — painel de camadas compacto e hierarquia visual */
 .nexus-layer-panel {
   display:flex;
@@ -5420,99 +5379,6 @@ html.nexus-design-system #players .player { border-color:var(--nexus-panel-borde
   letter-spacing:0;
 }
 .nexus-layer-panel-header p{ display:none!important; }
-
-.nexus-layer-controls {
-  display:flex;
-  align-items:center;
-  gap:8px;
-  margin:0!important;
-}
-.nexus-layer-add-menu { position:relative; min-width:0; }
-.nexus-layer-add-menu > summary {
-  display:flex;
-  align-items:center;
-  gap:6px;
-  min-height:28px;
-  padding: 4px var(--nexus-space, 8px);
-  border:0!important;
-  border-radius:var(--nexus-radius-control, 4px);
-  color:var(--nexus-panel-text,#dce6f2);
-  background:transparent!important;
-  cursor:pointer;
-  font-size:11px;
-  font-weight:500;
-  list-style:none;
-}
-.nexus-layer-add-menu > summary::-webkit-details-marker { display:none; }
-.nexus-layer-add-menu > summary:hover,
-.nexus-layer-add-menu[open] > summary {
-  color:var(--nexus-highlight-color,#78b7e8);
-  background:var(--nexus-panel-hover,#2a3d52)!important;
-}
-.nexus-layer-add-caret { margin-left:2px; color:var(--nexus-panel-muted,#9aadc2); font-size:var(--nexus-type-meta, 11px); }
-.nexus-layer-add-options {
-  position:absolute;
-  top:calc(100% + 3px);
-  left:0;
-  z-index:30;
-  display:grid;
-  gap:2px;
-  min-width:165px;
-  padding:4px;
-  border:1px solid var(--nexus-panel-border,#354356);
-  border-radius:var(--nexus-radius-control, 5px);
-  background:var(--nexus-panel-surface,#202e3e);
-  box-shadow:var(--nexus-shadow-overlay, 0 8px 24px #0008);
-}
-.nexus-layer-add-options button {
-  display:flex;
-  align-items:center;
-  gap:8px;
-  min-height:29px;
-  padding: var(--nexus-space, 8px);
-  border:0!important;
-  border-radius:3px;
-  color:var(--nexus-panel-text,#e7edf5)!important;
-  background:transparent!important;
-  text-align:left;
-  font-size:11px;
-}
-.nexus-layer-add-options button:hover { background:var(--nexus-panel-hover,#2a3d52)!important; }
-.nexus-layer-add-options button i { width:14px; color:var(--nexus-panel-muted,#9aadc2); text-align:center; }
-
-.nexus-layer-order-controls {
-  display:flex;
-  align-items:center;
-  gap:2px;
-  margin-left:auto;
-}
-.nexus-layer-order-controls button {
-  display:grid;
-  place-items:center;
-  width:27px;
-  min-width:27px;
-  height:27px;
-  min-height:27px;
-  padding:0;
-  border:0!important;
-  border-radius:var(--nexus-radius-control, 4px);
-  color:var(--nexus-panel-muted,#9aadc2)!important;
-  background:transparent!important;
-  font-size:11px;
-}
-.nexus-layer-order-controls button:hover {
-  color:var(--nexus-panel-text,#e7edf5)!important;
-  background:var(--nexus-panel-hover,#2a3d52)!important;
-}
-.nexus-layer-order-controls button span { display:none; }
-.nexus-layer-add-menu > summary:focus-visible,
-.nexus-layer-order-controls button:focus-visible {
-  outline:2px solid var(--nexus-highlight-color,#78b7e8)!important;
-  outline-offset:1px;
-}
-@media(prefers-reduced-motion:reduce) {
-  .nexus-layer-add-menu > summary { transition:none!important; }
-}
 
 /* Grupos desenham a superfície compartilhada.
    Membros não exibem molduras individuais, exceto quando possuem borda própria. */

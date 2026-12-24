@@ -106,3 +106,14 @@ console.log("lote 3 ok");
 assert.ok(!/1\.0\.0\.61/.test(v1), "bloco 1.0.0.61 não deve voltar para nexus-v1.0.0.css");
 assert.match(panels, /Propriedades — definição única do inspector/, "definição única de Propriedades ausente em floating-panels");
 console.log("Propriedades: dono único ok");
+
+// Painéis reconstruídos: divisórias por linha removidas, popup de Organização com dono único.
+const tpl = await (await import("node:fs/promises")).readFile(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
+assert.ok(!/ORIGEM DO NEXUS/.test(tpl), "texto em caixa alta literal não deve voltar");
+assert.ok(!/\.nexus-layer-(controls|add-options|add-menu)/.test(v1), "barra/popup de Organização pertencem a nexus-floating-panels.css");
+assert.equal((panels.match(/^\.nexus-panel-window \.nexus-layer-add-options \{/gm) || []).length, 1, "popup Adicionar com definição única");
+for (const sel of ["nexus-interaction-condition-row", "nexus-interaction-action-step", "nexus-interaction-action-config", "nexus-alias-link", "nexus-alias-formula", "nexus-settings-section .nexus-check", "data-tool-panel=\"style\"] > label"]) {
+  const i = panels.indexOf(sel + " {"); assert.ok(i >= 0, sel);
+  assert.doesNotMatch(panels.slice(i, panels.indexOf("}", i)), /border-(top|bottom):\s*1px/, `${sel}: divisória por linha`);
+}
+console.log("Painéis: contratos estruturais ok");
