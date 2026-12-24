@@ -1,0 +1,35 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { SHEET_UI_COMPONENTS } from "../scripts/core/sheet-ui-components.js";
+import { buildSheetUIComponentCss } from "../scripts/core/design-custom-css.js";
+import { createDefaultDesignProfile, exportDesignThemeCss, importDesignThemeCss } from "../scripts/core/design-profile.js";
+
+const studio = readFileSync(new URL("../scripts/apps/design-studio.js", import.meta.url), "utf8");
+const template = readFileSync(new URL("../templates/apps/design-studio.hbs", import.meta.url), "utf8");
+const system = readFileSync(new URL("../scripts/core/design-system.js", import.meta.url), "utf8");
+const styles = readFileSync(new URL("../styles/nexus-design-system.css", import.meta.url), "utf8");
+
+assert.ok(Object.keys(SHEET_UI_COMPONENTS).length >= 40);
+assert.match(template, /data-design-section="component-library"/);
+assert.match(template, /data-design-component-select/);
+assert.match(template, /data-design-component-css=/);
+assert.match(template, /data-nexus-ui-type="checkbox"/);
+assert.match(template, /data-nexus-ui-type="combobox"/);
+assert.match(template, /data-nexus-ui-type="accordion"/);
+assert.match(studio, /validateSheetUIComponentCss/);
+assert.match(studio, /importDesignThemeCss/);
+assert.match(studio, /exportDesignThemeCss/);
+assert.match(studio, /action === "import-theme"/);
+assert.match(studio, /action === "import-theme-css"/);
+assert.match(studio, /action === "export-theme-css"/);
+assert.match(system, /buildSheetUIComponentCss\(resolved\.profile\.componentStyles\)/);
+assert.match(styles, /data-variant="outlined"/);
+assert.match(styles, /data-size="large"/);
+
+const profile = createDefaultDesignProfile();
+profile.componentStyles.accordion = ":scope { border-radius: 8px; }";
+const css = exportDesignThemeCss(profile);
+assert.match(css, /@component accordion/);
+assert.equal(importDesignThemeCss(css, createDefaultDesignProfile()).componentStyles.accordion, profile.componentStyles.accordion);
+
+console.log("NEXUS Design Studio component-library integration contract: OK");
