@@ -324,7 +324,9 @@ export function createNexusDesktopWindowController({
           if (attached.get(key)?.element !== instance.element) return;
           if (moved && String(getProfile()) === "tiling") {
             void snapToZone(key, instance, event.clientX, event.clientY).then(snapped => {
-              if (!snapped) return saveGeometry(key, instance, { open: true, minimized: false });
+              if (!snapped) return saveGeometry(key, instance, {
+                open: true, minimized: false, maximized: false, restoreGeometry: null
+              });
             });
           } else void saveGeometry(key, instance, {
           open: true, minimized: false,
@@ -337,6 +339,8 @@ export function createNexusDesktopWindowController({
         focus(instance);
       }, { signal });
       const state = getState(key);
+      const maximizeButton = header?.querySelector(".nexus-desktop-window-controls")?.children?.[1];
+      if (state.maximized) maximizeButton?.setAttribute("aria-label", "Restaurar tamanho da janela");
       if (state.geometry) applyGeometry(instance, this.getGeometry(key));
       if (state.minimized) {
         instance.element.hidden = true;
