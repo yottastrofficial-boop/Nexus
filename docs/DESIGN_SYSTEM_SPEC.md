@@ -101,7 +101,8 @@ Cada componente declara slots estáveis, como `root`, `label`, `control`, `indic
 - `:scope { ... }` estiliza a raiz do componente;
 - `:scope:hover { ... }` e `:scope:focus-visible { ... }` estilizam estados da raiz;
 - `:slot(control) { ... }` estiliza um slot declarado pelo componente;
-- `:slot(option):hover { ... }` estiliza o estado de um slot declarado.
+- `:slot(option):hover { ... }` estiliza o estado de um slot declarado;
+- `:scope:state(checked) { ... }` e `:slot(trigger):state(open) { ... }` estilizam estados funcionais emitidos pelo runtime, sem implementar a interação no CSS.
 
 A validação confere o componente e seus slots antes de compilar os seletores para atributos internos. CSS personalizado permanece limitado ao componente selecionado. Seletores globais, URLs, imports, código executável, propriedades de posicionamento/interação e `!important` são recusados. O CSS não pode criar elementos, substituir templates, registrar listeners ou alterar o comportamento.
 
