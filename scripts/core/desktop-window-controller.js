@@ -38,7 +38,6 @@ export function createNexusDesktopWindowController({
   const minimized = new Map();
   let taskbar = null;
   let readyPromise = null;
-  let disposed = false;
 
   const windowIdFor = key => "panel-" + String(key);
   const getTab = key => workspace.getActiveTab(windowIdFor(key));
@@ -168,7 +167,7 @@ export function createNexusDesktopWindowController({
       if (maximizeButton) maximizeButton.setAttribute("aria-label", "Maximizar janela");
     } else {
       const geometry = readGeometry(instance);
-      if (!geometry) return;
+      if (!geometry) return false;
       writeState(key, { geometry, restoreGeometry: geometry, maximized: true });
       applyGeometry(instance, {
         left: 8, top: 8,
@@ -180,7 +179,7 @@ export function createNexusDesktopWindowController({
     await saveGeometry(key, instance, { maximized: !state.maximized });
   };
   const snapToZone = async (key, instance, x, y) => {
-    if (String(getProfile()) !== "tiling") return;
+    if (String(getProfile()) !== "tiling") return false;
     const edge = 22;
     const width = windowRef.innerWidth;
     const height = windowRef.innerHeight;
@@ -195,6 +194,7 @@ export function createNexusDesktopWindowController({
     if (!geometry) return;
     applyGeometry(instance, geometry);
     await saveGeometry(key, instance, { maximized: false, restoreGeometry: null });
+    return true;
   };
 
   const api = {
@@ -266,8 +266,11 @@ export function createNexusDesktopWindowController({
         if (!pointer) return;
         const moved = Math.abs(event.clientX - pointer.x) + Math.abs(event.clientY - pointer.y) > 4;
         pointer = null;
-        if (moved) void snapToZone(key, instance, event.clientX, event.clientY);
-        else void saveGeometry(key, instance, { open: true, minimized: false });
+        if (moved && String(getProfile()) === "tiling") {
+          void snapToZone(key, instance, event.clientX, event.clientY).then(snapped => {
+            if (!snapped) return saveGeometry(key, instance, { open: true, minimized: false });
+          });
+        } else void saveGeometry(key, instance, { open: true, minimized: false });
       }, { signal, capture: true });
       instance.element.addEventListener("pointerdown", () => {
         workspace.activateWindow?.(windowIdFor(key));
@@ -309,7 +312,6 @@ export function createNexusDesktopWindowController({
       await persist();
     },
     dispose() {
-      disposed = true;
       for (const entry of attached.values()) entry.controller.abort();
       attached.clear();
       minimized.clear();
