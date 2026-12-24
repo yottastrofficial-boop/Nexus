@@ -5,7 +5,8 @@ import {
   normalizeDesignWorldSettings,
   normalizeDesignUserSettings,
   resolveDesignTheme,
-  installNexusDesignSystem
+  installNexusDesignSystem,
+  resolveSheetUIComponentAppearance
 } from "../scripts/core/design-system.js";
 import { THEME_TOKENS, applyThemeTokens } from "../scripts/core/theme.js";
 import { DESIGN_THEME_CHOICES } from "../scripts/core/design-constants.js";
@@ -35,6 +36,15 @@ test("the rebuilt theme catalog contains only the NEXUS base, seven color themes
       assert.match(theme[key], /^#[0-9a-f]{6}$/i, "every preset must define the complete semantic palette");
     }
   }
+});
+
+test("component appearance resolves instance overrides before profile defaults", () => {
+  const profile = createDefaultDesignProfile();
+  profile.componentOptions.checkbox = { variant: "soft", size: "small" };
+  assert.deepEqual(resolveSheetUIComponentAppearance(profile, "checkbox"), { variant: "soft", size: "small" });
+  assert.deepEqual(resolveSheetUIComponentAppearance(profile, "checkbox", { variant: "outlined", size: "large" }), { variant: "outlined", size: "large" });
+  assert.deepEqual(resolveSheetUIComponentAppearance(profile, "checkbox", { variant: "inherit", size: "invalid" }), { variant: "soft", size: "small" });
+  assert.deepEqual(resolveSheetUIComponentAppearance(profile, "unknown"), { variant: "standard", size: "medium" });
 });
 
 test("legacy theme profiles reset to the NEXUS base during schema migration", () => {
