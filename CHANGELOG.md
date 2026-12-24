@@ -1,3 +1,13 @@
+## 1.0.0.263 — padronização e reconstrução dos menus do Editor
+
+- **Padrão visual:** consolida tokens de cor, geometria e tipografia; padroniza abas, campos, botões, alturas e estados interativos nos menus do Editor e no Estúdio de Aparência.
+- **Propriedades:** reúne o bloco histórico do inspector em uma única definição no CSS dos painéis e consolida o seletor de propriedades, removendo camadas duplicadas e regras antigas comprovadamente sobrescritas.
+- **Painéis do Editor:** reorganiza Organização, Configurações, Estrutura de Dados, Comportamento e Aparência Global; reduz divisórias redundantes, corrige a hierarquia de títulos e melhora a distribuição dos controles e da grade de cores.
+- **Popups e temas:** padroniza o popup Adicionar e os menus nativos do Foundry com tokens temáticos; preserva o menu universal compartilhado com Biblioteca e Canvas.
+- **Testes e documentação:** amplia contratos de CSS e templates; a branch de trabalho reportou 179/179 arquivos de teste aprovados e `validate-package` concluído. A integração será novamente validada pelo workflow oficial.
+- **Escopo:** não foram intencionalmente alteradas regras mecânicas, scripts de runtime ou formatos de dados persistidos. As alterações no template da ficha limitam-se aos textos dos painéis do Editor.
+- **Homologação pendente:** nenhuma composição visual foi homologada. A validação funcional e visual em instalação real do Foundry VTT 14.360 continua necessária, incluindo os seis painéis, popups, temas e a confirmação de que ficha, Canvas e Biblioteca permanecem inalterados.
+ 
 ## 1.0.0.262 — consolidação da ficha, Canvas, Biblioteca e histórico
 
 - **Ficha e runtime:** corrige a atualização de componentes vinculados, a passagem de valores de prévia, a importação da geometria de grupos e problemas identificados na integração dos listeners.
