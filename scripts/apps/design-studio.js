@@ -4,6 +4,8 @@ import {
   getDesignProfileDiagnostics,
   exportDesignProfile,
   importDesignProfile,
+  exportDesignTheme,
+  importDesignTheme,
   DESIGN_PROFILE_PALETTE_KEYS,
   DESIGN_FONT_CHOICES,
   DESIGN_DENSITY_CHOICES,
@@ -13,7 +15,8 @@ import {
   DESIGN_BORDER_STYLE_CHOICES,
 } from "../core/design-profile.js";
 import { DESIGN_THEME_CHOICES, DESIGN_MODE_CHOICES } from "../core/design-constants.js";
-import { validateDesignCss } from "../core/design-custom-css.js";
+import { validateDesignCss, validateSheetUIComponentCss } from "../core/design-custom-css.js";
+import { SHEET_UI_COMPONENT_CATEGORIES, listSheetUIComponents, getSheetUIComponent } from "../core/sheet-ui-components.js";
 
 // Foundry's deepClone may preserve non-extensible descriptors on frozen
 // submenu options. ApplicationV2 mutates its merged position object, so clone
@@ -106,6 +109,7 @@ export function createDesignStudioApplicationClass({
       this._dirty = false;
       this._previewing = false;
       this._busy = false;
+      this._selectedComponentType = "checkbox";
     }
 
     _canRender(options) {
@@ -178,7 +182,14 @@ export function createDesignStudioApplicationClass({
         contrastChoices: Object.entries(DESIGN_CONTRAST_CHOICES).map(([value, label]) => ({ value, label, selected: value === this._draft.accessibility.contrast })),
         diagnostics,
         warnings: diagnostics.warnings,
-        dirty: this._dirty
+        dirty: this._dirty,
+        sheetComponentCategories: Object.entries(SHEET_UI_COMPONENT_CATEGORIES).map(([value, label]) => ({ value, label })),
+        sheetComponentChoices: listSheetUIComponents().map(item => ({ ...item, selected: item.id === this._selectedComponentType })),
+        selectedSheetComponent: getSheetUIComponent(this._selectedComponentType) ?? getSheetUIComponent("checkbox"),
+        selectedComponentOptions: (this._draft.componentOptions ?? {})[this._selectedComponentType] ?? { variant: "standard", size: "medium" },
+        selectedComponentCss: (this._draft.componentStyles ?? {})[this._selectedComponentType] ?? "",
+        componentVariantChoices: ["standard", "outlined", "filled", "soft", "ghost"].map(value => ({ value, label: ({standard:"Padrão",outlined:"Contornado",filled:"Preenchido",soft:"Suave",ghost:"Discreto"})[value], selected: value === ((this._draft.componentOptions ?? {})[this._selectedComponentType]?.variant ?? "standard") })),
+        componentSizeChoices: ["small", "medium", "large"].map(value => ({ value, label: ({small:"Pequeno",medium:"Médio",large:"Grande"})[value], selected: value === ((this._draft.componentOptions ?? {})[this._selectedComponentType]?.size ?? "medium") }))
       };
     }
 
@@ -252,6 +263,22 @@ export function createDesignStudioApplicationClass({
     }
 
     _onProfileInput(event) {
+      const componentCss = event.target?.closest?.("[data-design-component-css]");
+      if (componentCss && this._draft) {
+        const type = componentCss.dataset.designComponentCss;
+        const result = validateSheetUIComponentCss(type, componentCss.value);
+        const error = this.element?.querySelector('[data-design-component-css-error="' + type + '"]');
+        if (error) {
+          error.textContent = result.valid ? "CSS válido · limitado a este componente." : result.error;
+          error.classList.toggle("is-invalid", !result.valid);
+        }
+        if (!result.valid) return;
+        this._draft.componentStyles ??= {};
+        this._draft.componentStyles[type] = result.css;
+        this._dirty = true;
+        this._applyPreview();
+        return;
+      }
       const control = event.target?.closest?.("[data-design-path]");
       if (!control || !this._draft) return;
       const path = control.dataset.designPath;
@@ -268,9 +295,29 @@ export function createDesignStudioApplicationClass({
     }
 
     _onProfileChange(event) {
+      const componentSelect = event.target?.closest?.("[data-design-component-select]");
+      if (componentSelect) {
+        this._selectedComponentType = getSheetUIComponent(componentSelect.value) ? componentSelect.value : "checkbox";
+        void this.render({ force: true });
+        return;
+      }
+      const componentOption = event.target?.closest?.("[data-design-component-option]");
+      if (componentOption && this._draft) {
+        const [type, key] = componentOption.dataset.designComponentOption.split(":");
+        if (getSheetUIComponent(type) && ["variant", "size"].includes(key)) {
+          this._draft.componentOptions ??= {};
+          this._draft.componentOptions[type] ??= { variant: "standard", size: "medium" };
+          this._draft.componentOptions[type][key] = componentOption.value;
+          this._dirty = true;
+          this._applyPreview();
+        }
+        return;
+      }
       const control = event.target?.closest?.("[data-design-preset]");
       if (!control) return;
-      this._draft = createDefaultDesignProfile(control.value);
+      const next = createDefaultDesignProfile(control.value);
+      next.name = this._draft.name;
+      this._draft = next;
       this._dirty = true;
       void this.render({ force: true });
     }
