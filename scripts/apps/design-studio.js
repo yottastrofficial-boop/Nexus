@@ -306,6 +306,21 @@ export function createDesignStudioApplicationClass({
         tabs[nextIndex].click();
       }, listenerOptions);
       root?.addEventListener("click", event => void this._onStudioAction(event), listenerOptions);
+      root?.querySelectorAll("[data-design-customization]").forEach(item => {
+        const active = item.dataset.designCustomization === this._selectedCustomization;
+        item.classList.toggle("is-active", active);
+        item.setAttribute("aria-pressed", String(active));
+      });
+      root?.querySelectorAll("[data-design-section-panel]").forEach(panel => {
+        const active = panel.dataset.designSectionPanel === this._selectedCustomization;
+        panel.classList.toggle("is-current", active);
+        panel.hidden = !active;
+      });
+      root?.querySelectorAll("[data-design-component-item]").forEach(item => {
+        const active = item.dataset.designComponentItem === this._selectedComponentType;
+        item.classList.toggle("is-active", active);
+        item.setAttribute("aria-pressed", String(active));
+      });
       if (this._dirty) this._applyPreview();
     }
 
@@ -429,24 +444,6 @@ export function createDesignStudioApplicationClass({
           this._target = next;
           this._draft = clone(design.getProfile(next));
           this._dirty = false;
-          await this.render({ force: true });
-          return;
-        }
-        if (action === "apply-palette-global" || action === "apply-theme-global") {
-          const isPalette = action === "apply-palette-global";
-          const confirm = globalThis.foundry?.applications?.api?.DialogV2?.confirm;
-          const accepted = typeof confirm === "function" && await confirm({
-            window: { title: "Aplicar alteração global?" },
-            content: "<p>" + (isPalette ? "A paleta atual será aplicada ao sistema inteiro." : "O tema atual será aplicado como base de todos os componentes.") + " Sobrescritas específicas existentes serão preservadas.</p>",
-            yes: { label: "Aplicar globalmente" }, no: { label: "Cancelar" }, rejectClose: false
-          });
-          if (!accepted) return;
-          if (!isPalette) {
-            this._draft.globalComponentOptions = { variant: "standard", size: "medium" };
-          }
-          this._draft = normalizeDesignProfile(this._draft);
-          this._dirty = true; this._applyPreview();
-          globalThis.ui?.notifications?.info?.(isPalette ? "Paleta global aplicada ao rascunho." : "Tema global aplicado ao rascunho.");
           await this.render({ force: true });
           return;
         }
