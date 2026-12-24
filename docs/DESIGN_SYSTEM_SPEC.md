@@ -154,7 +154,7 @@ O catálogo semântico atual reúne **64 definições em nove famílias**:
 - **Sobreposições:** tooltip, popover, menu suspenso, diálogo e painel lateral.
 - **Exibição:** tipografia, badges, chips, avatares, imagens, estatísticas, métricas e blocos de código.
 
-Cada definição declara categoria, comportamento, tipo de valor, suporte a vínculo, propriedades normalizadas e slots de estilo. As 62 definições novas/independentes têm tipo inserível no Canvas e renderer registrado; o campo de texto e a tabela já existentes continuam usando seus renderizadores especializados para evitar duplicação.
+Cada definição declara categoria, comportamento, tipo de valor, suporte a vínculo, propriedades normalizadas e slots de estilo. As 62 definições novas/independentes têm tipo inserível no Canvas e renderer registrado. O campo de texto legado e a tabela existente continuam usando seus renderizadores especializados; por isso, são identificados como `renderer: legacy` e não aparecem no seletor de estilos por componente nem recebem CSS do novo runtime. Seus controles permanecem disponíveis nos fluxos antigos da ficha.
 
 O runtime utiliza elementos nativos do navegador/Foundry, com persistência local no layout, estados, eventos e Inspector compartilhado. Campos com suporte a vínculo gravam pelo serviço central de propriedades do Actor. Componentes compostos podem usar conteúdo e opções configuráveis; CSS externo continua restrito aos slots e propriedades validados. A existência de uma definição no catálogo não significa que toda interação avançada específica (por exemplo, drag-and-drop de uma árvore ou edição de células de tabela) esteja implementada: recursos compostos avançados seguem sendo incrementados e precisam de testes comportamentais próprios.
 
