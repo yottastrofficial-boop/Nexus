@@ -10,7 +10,7 @@ const system = readFileSync(new URL("../scripts/core/design-system.js", import.m
 const styles = readFileSync(new URL("../styles/nexus-design-system.css", import.meta.url), "utf8");
 const sheet = readFileSync(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
 
-assert.ok(Object.keys(SHEET_UI_COMPONENTS).length >= 40);
+assert.ok(Object.keys(SHEET_UI_COMPONENTS).length >= 60);
 assert.match(template, /data-design-section="component-library"/);
 assert.match(template, /data-design-component-select/);
 assert.match(template, /data-design-component-css=/);
