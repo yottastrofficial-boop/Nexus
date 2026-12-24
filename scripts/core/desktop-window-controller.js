@@ -279,7 +279,8 @@ export function createNexusDesktopWindowController({
           event.stopPropagation();
           void toggleMaximize(key, instance, maximizeButton);
         }, { signal });
-        controls.append(minimizeButton, maximizeButton);
+        controls.append(minimizeButton);
+        controls.append(maximizeButton);
         const nativeControls = header.querySelector(".window-controls, .window-header-controls");
         if (nativeControls) header.insertBefore(controls, nativeControls);
         else header.append(controls);
