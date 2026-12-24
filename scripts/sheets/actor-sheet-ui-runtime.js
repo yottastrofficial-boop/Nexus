@@ -86,10 +86,10 @@ function renderCatalogControl(sheet, component, content, doc, ui, props, value, 
   wrap.append(heading);
   if (helper) wrap.append(createUiNode(doc, "small", "nexus-sheet-ui-helper", helper));
 
-  if (["textarea", "number-field", "slider", "date-picker", "time-picker", "color-picker", "rating"].includes(type)) {
+  if (["textarea","number-field","slider","date-picker","time-picker","date-range-picker","color-picker","rating","search-field","password-field","email-field","url-field"].includes(type)) {
     const input = doc.createElement(type === "textarea" ? "textarea" : "input");
     input.dataset.sheetUiControl = "value";
-    if (type !== "textarea") input.type = ({ "number-field": "number", slider: "range", "date-picker": "date", "time-picker": "time", "color-picker": "color", rating: "number" })[type] || "text";
+    if (type !== "textarea") input.type = ({ "number-field": "number", slider: "range", "date-picker": "date", "time-picker": "time", "color-picker": "color", rating: "number", "password-field": "password", "email-field": "email", "url-field": "url", "search-field": "search" })[type] || "text";
     input.value = String(value ?? (type === "color-picker" ? "#78b7e8" : ""));
     if (type === "textarea") { input.rows = Number(props.rows || 4); input.maxLength = Number(props.maxLength || 2000); input.placeholder = String(props.placeholder || ""); }
     if (["number-field", "slider", "rating"].includes(type)) {
@@ -135,6 +135,24 @@ function renderCatalogControl(sheet, component, content, doc, ui, props, value, 
     content.append(wrap); return true;
   }
 
+  if (["icon-button", "button-group", "segmented-control", "toolbar", "menu-bar"].includes(type)) {
+    const group = createUiNode(doc, "div", "nexus-sheet-ui-button-group");
+    group.dataset.orientation = props.orientation || "horizontal";
+    if (type === "icon-button") {
+      const button = createUiNode(doc, "button", "nexus-sheet-ui-button nexus-sheet-ui-icon-button", props.icon || label);
+      button.type = "button"; button.disabled = disabled; button.setAttribute("aria-label", props.ariaLabel || label);
+      button.addEventListener("click", event => { event.stopPropagation(); if (!disabled) void sheet._runComponentAction?.(component.id, "click"); });
+      group.append(button);
+    } else for (const option of props.options || []) {
+      const button = createUiNode(doc, "button", "nexus-sheet-ui-button", option.label);
+      button.type = "button"; button.disabled = disabled || option.disabled === true;
+      button.setAttribute("aria-pressed", String(String(value ?? "") === option.value));
+      button.addEventListener("click", event => { event.stopPropagation(); if (!button.disabled) void persistComponentField(sheet, component.id, "value", option.value); });
+      group.append(button);
+    }
+    content.append(group); return true;
+  }
+
   if (type === "toggle") {
     const row = createUiNode(doc, "label", "nexus-sheet-ui-inline is-switch");
     const input = doc.createElement("input"); input.type = "checkbox"; input.checked = value === true;
@@ -160,6 +178,50 @@ function renderCatalogControl(sheet, component, content, doc, ui, props, value, 
       void persistComponentField(sheet, component.id, "expanded", details.open);
     });
     content.append(details); return true;
+  }
+
+  if (["statistic", "metric", "empty-state", "callout", "timeline", "code-block", "key-value", "carousel", "command-menu", "calendar"].includes(type)) {
+    if (type === "calendar") {
+      const input = doc.createElement("input"); input.type = "date"; input.dataset.sheetUiControl = "value";
+      input.value = String(value || ""); input.disabled = disabled; applySlot(input, "control", ui); content.append(input); return true;
+    }
+    if (type === "carousel") {
+      const items = props.options || []; const index = Math.max(0, items.findIndex(item => item.value === String(value || items[0]?.value || "")));
+      const wrap = createUiNode(doc, "div", "nexus-sheet-ui-carousel");
+      wrap.append(createUiNode(doc, "div", "nexus-sheet-ui-carousel-item", items[index]?.label || "Sem itens"));
+      const controls = createUiNode(doc, "div", "nexus-sheet-ui-button-group");
+      for (const [caption, next] of [["‹", Math.max(0, index - 1)], ["›", Math.min(items.length - 1, index + 1)]]) {
+        const button = createUiNode(doc, "button", "nexus-sheet-ui-button", caption); button.type = "button"; button.disabled = disabled || !items.length || next === index;
+        button.addEventListener("click", event => { event.stopPropagation(); if (!button.disabled) void persistComponentField(sheet, component.id, "value", items[next].value); });
+        controls.append(button);
+      }
+      wrap.append(controls); content.append(wrap); return true;
+    }
+    if (type === "key-value") {
+      const dl = createUiNode(doc, "dl", "nexus-sheet-ui-key-value");
+      for (const option of props.options || []) { dl.append(createUiNode(doc, "dt", "", option.label), createUiNode(doc, "dd", "", option.value)); }
+      content.append(dl); return true;
+    }
+    if (type === "code-block") {
+      const pre = createUiNode(doc, "pre", "nexus-sheet-ui-code");
+      pre.append(createUiNode(doc, "code", "", props.text || component.text || "")); content.append(pre); return true;
+    }
+    if (type === "timeline" || type === "command-menu") {
+      const list = createUiNode(doc, type === "command-menu" ? "div" : "ol", "nexus-sheet-ui-list");
+      if (type === "command-menu") list.setAttribute("role", "menu");
+      for (const option of props.options || []) {
+        const item = createUiNode(doc, "div", "nexus-sheet-ui-list-item", option.label);
+        if (option.description) item.append(createUiNode(doc, "small", "", option.description));
+        list.append(item);
+      }
+      content.append(list); return true;
+    }
+    const panel = createUiNode(doc, "section", "nexus-sheet-ui-" + type);
+    panel.append(createUiNode(doc, "strong", "", props.text || label));
+    if (props.description || props.unit) panel.append(createUiNode(doc, "p", "", props.description || props.unit));
+    if (type === "callout") panel.dataset.severity = props.severity || "info";
+    if (type === "statistic" || type === "metric") panel.append(createUiNode(doc, "output", "nexus-sheet-ui-value", value ?? props.text ?? "0"));
+    content.append(panel); return true;
   }
 
   if (type === "progress") {
