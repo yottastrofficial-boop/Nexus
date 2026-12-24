@@ -288,7 +288,9 @@ export function createNexusDesktopWindowController({
       await persist();
       return true;
     },
+    async restorePanel(key, instance) { return restore(key, instance); },
     async onClose(key, instance) {
+      await saveGeometry(key, instance, { open: false, minimized: false });
       const entry = attached.get(key);
       if (entry?.element === instance?.element) {
         entry.controller.abort();
