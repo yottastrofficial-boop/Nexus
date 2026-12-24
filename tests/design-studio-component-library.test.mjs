@@ -75,6 +75,6 @@ assert.ok(template.indexOf('nexus-design-live-preview') < template.indexOf('data
 assert.doesNotMatch(template, /nexus-design-studio-preview/);
 assert.match(menuFoundation, /nexus-design-live-preview/);
 
-const handlebarsOpenBlocks = (template.match(/{{#(?:if|unless|each|with)\\b/g) ?? []).length;
-const handlebarsCloseBlocks = (template.match(/{{\\/(?:if|unless|each|with)}}/g) ?? []).length;
+const handlebarsOpenBlocks = (template.match(/{{#(?:if|unless|each|with)\b/g) ?? []).length;
+const handlebarsCloseBlocks = (template.match(/{{\/(?:if|unless|each|with)}}/g) ?? []).length;
 assert.equal(handlebarsOpenBlocks, handlebarsCloseBlocks, "Design Studio Handlebars blocks must be balanced");
