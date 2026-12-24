@@ -177,6 +177,16 @@
                     <label class="nexus-inspector-field" data-component-custom-label>Rótulo do cartão<input type="text" maxlength="48" data-component-setting="customLabel" autocomplete="off"></label>
                     <label class="nexus-inspector-check" data-component-show-label><input type="checkbox" data-component-setting="showLabel" checked> Mostrar rótulo</label>
                   </div>
+                  <section class="nexus-inspector-subsection" data-sheet-ui-appearance-row hidden>
+                    <h5>Aparência do controle</h5>
+                    <div class="nexus-inspector-grid">
+                      <label class="nexus-inspector-field">Variante<select data-component-setting="uiVariant"><option value="inherit">Herdar do perfil</option><option value="standard">Padrão</option><option value="outlined">Contornado</option><option value="filled">Preenchido</option><option value="soft">Suave</option><option value="ghost">Discreto</option></select></label>
+                      <label class="nexus-inspector-field">Tamanho<select data-component-setting="uiSize"><option value="inherit">Herdar do perfil</option><option value="small">Pequeno</option><option value="medium">Médio</option><option value="large">Grande</option></select></label>
+                    </div>
+                    <label class="nexus-inspector-field">CSS desta instância<textarea rows="5" maxlength="12000" data-component-setting="uiCustomCss" spellcheck="false" placeholder=":scope { border-radius: 8px; }"></textarea></label>
+                    <small data-sheet-ui-instance-css-error aria-live="polite">Válido apenas para esta instância. Use :scope e os slots do componente.</small>
+                  </section>
+                  </div>
                   <section class="nexus-text-tools" data-text-tools hidden>
                     <h5>Formatação do texto</h5>
                     <div class="nexus-text-target-tabs"><button type="button" class="active" data-text-style-target="content" data-text-style-control="target-content">Conteúdo</button><button type="button" data-text-style-target="heading" data-text-style-control="target-heading">Título</button></div>
