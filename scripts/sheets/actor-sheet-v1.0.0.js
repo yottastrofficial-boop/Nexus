@@ -4020,7 +4020,7 @@ if (!hasPath) propertyValueInput.value = "";
       const showLabelRow = inspector.querySelector("[data-component-show-label]"); if (showLabelRow) showLabelRow.hidden = !one || ["token", "sheet-resource", "asset-text", "asset-notes", "asset-image", "asset-link"].includes(one.type);
       if (identitySection) identitySection.hidden = !isNameComponent;
       const actorNameInput = inspector.querySelector('[data-component-setting="actorName"]'); if (actorNameInput) actorNameInput.value = this.actor.name ?? "";
-      const dataRow=inspector.querySelector("[data-component-data-row]"); if(dataRow)dataRow.hidden=!one;
+      const dataRow=inspector.querySelector("[data-component-data-row]"); const uiDefinition=one ? getSheetUIComponent(one.type) : null; if(dataRow)dataRow.hidden=!one || (!!uiDefinition && !uiDefinition.supportsBinding && !["text-field","table"].includes(one.type));
       const dataBindingLabel=dataRow?.querySelector("[data-component-path-input]")?.closest("label"); if(dataBindingLabel){const labelText=dataBindingLabel.firstChild; if(labelText?.nodeType===Node.TEXT_NODE) labelText.textContent="Propriedade relacionada";}
       const textRow=inspector.querySelector("[data-component-text-row]"); if(textRow)textRow.hidden=!one;
       const tableSettings=inspector.querySelector("[data-component-table-settings]"); if(tableSettings)tableSettings.hidden=one?.type!=="asset-table";
