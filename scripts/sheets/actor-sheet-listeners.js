@@ -1055,7 +1055,7 @@ export function activateActorSheetListeners(sheet, html, dependencies) {
           component.ui ??= { type: component.type, props: {}, value: null, appearance: { schemaVersion: 2, theme: "inherit", variant: "inherit", size: "inherit", customCss: "" } };
           component.ui.appearance = normalizeSheetUIAppearance(component.ui.appearance);
           component.ui.appearance.customCss = result.css;
-          refreshSheetUIInstanceStyles(sheet, sheet.element ?? html[0]);
+          refreshSheetUIInstanceStyles(sheet, currentRoot);
         }
         return;
       }
