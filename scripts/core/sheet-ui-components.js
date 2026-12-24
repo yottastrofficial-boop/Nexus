@@ -46,6 +46,7 @@ export const SHEET_UI_COMPONENTS = Object.freeze({
     defaults: { size: "medium", variant: "standard" }
   }),
   "button-group": define("button-group", "Grupo de botões", "actions", "press-group", ["root", "item", "icon", "label"], {
+    valueKind: "single", supportsLocalState: true,
     props: { orientation: { type: "enum", values: ["horizontal", "vertical"], default: "horizontal" } }
   }),
   toggle: define("toggle", "Alternador", "actions", "boolean", ["root", "indicator", "icon", "label"], {
@@ -120,6 +121,7 @@ export const SHEET_UI_COMPONENTS = Object.freeze({
     props: { initiallyExpanded: { type: "boolean", default: false } }
   }),
   tabs: define("tabs", "Abas", "navigation", "tabs", ["root", "list", "tab", "tab-indicator", "panel"], {
+    valueKind: "single", supportsLocalState: true,
     props: { orientation: { type: "enum", values: ["horizontal", "vertical"], default: "horizontal" } }
   }),
   card: define("card", "Cartão", "containers", "container", ["root", "header", "title", "description", "content", "footer", "media"], {
@@ -175,9 +177,11 @@ export const SHEET_UI_COMPONENTS = Object.freeze({
     props: { options }
   }),
   pagination: define("pagination", "Paginação", "navigation", "navigation", ["root", "item", "previous", "next", "ellipsis"], {
+    valueKind: "number", supportsLocalState: true,
     props: { page: { type: "number", min: 1, default: 1 }, pageCount: { type: "number", min: 1, max: 1000, default: 1 } }
   }),
   stepper: define("stepper", "Etapas", "navigation", "navigation", ["root", "step", "indicator", "title", "description", "connector"], {
+    valueKind: "number", supportsLocalState: true,
     props: { options, orientation: { type: "enum", values: ["horizontal", "vertical"], default: "horizontal" } }
   }),
   avatar: define("avatar", "Avatar", "display", "static", ["root", "image", "fallback", "status"], {
@@ -234,7 +238,7 @@ export const SHEET_UI_COMPONENTS = Object.freeze({
     props: { options, orientation: { type: "enum", values: ["horizontal", "vertical"], default: "horizontal" } }
   }),
   "menu-bar": define("menu-bar", "Barra de menus", "navigation", "menu", ["root", "trigger", "panel", "item", "separator"], { props: { options } }),
-  carousel: define("carousel", "Carrossel", "containers", "collection", ["root", "viewport", "item", "previous", "next", "indicator"], { props: { options } }),
+  carousel: define("carousel", "Carrossel", "containers", "collection", ["root", "viewport", "item", "previous", "next", "indicator"], { valueKind: "single", supportsLocalState: true, props: { options } }),
   "code-block": define("code-block", "Bloco de código", "display", "static", ["root", "code", "language", "copy"], {
     props: { text: { type: "string", default: "" }, language: { type: "string", default: "text" } }
   }),
