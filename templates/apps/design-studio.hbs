@@ -171,6 +171,16 @@
 
       <section class="nexus-design-studio-section" id="nexus-design-components" data-design-section-panel="components" role="region" hidden>
         <div class="nexus-design-section-heading"><div><h3>Estilos por categoria</h3><p>Personalize os elementos sem alterar suas funções. As alterações são aplicadas na prévia antes de salvar.</p></div></div>
+        <div class="nexus-design-selected-component">
+          <strong>{{selectedSheetComponent.label}}</strong>
+          <span>{{selectedSheetComponent.description}}</span>
+          <small>Variante e tamanho do componente selecionado</small>
+        </div>
+        <div class="nexus-design-settings-grid">
+          <label class="nexus-design-field"><span>Variante</span><select data-design-component-option="{{selectedSheetComponent.id}}:variant">{{#each componentVariantChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+          <label class="nexus-design-field"><span>Tamanho</span><select data-design-component-option="{{selectedSheetComponent.id}}:size">{{#each componentSizeChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
+        </div>
+
         <label class="nexus-design-field nexus-design-category-filter"><span>Categoria do elemento</span><select data-design-category-filter><option value="all">Todas as categorias</option>{{#each componentStyleCategories}}<option value="{{key}}">{{label}}</option>{{/each}}</select></label>
         <div class="nexus-design-style-categories">
           {{#each componentStyleCategories}}
@@ -189,41 +199,7 @@
         </div>
       </section>
 
-      <section class="nexus-design-studio-section nexus-design-component-library" id="nexus-design-component-library" data-design-section-panel="component-library" role="region" hidden>
-        <div class="nexus-design-section-heading">
-          <div><h3>Biblioteca de componentes</h3><p>Escolha um controle, ajuste sua variante e personalize a aparência sem alterar seu comportamento.</p></div>
-        </div>
-        <label class="nexus-design-field">
-          <span>Componente</span>
-          <select data-design-component-select>
-            {{#each sheetComponentGroups}}<optgroup label="{{label}}">{{#each components}}<option value="{{id}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</optgroup>{{/each}}
-          </select>
-        </label>
-        <div class="nexus-design-component-summary">
-          <strong>{{selectedSheetComponent.label}}</strong>
-          <span>{{selectedSheetComponent.description}}</span>
-          <small>Tipo funcional: {{selectedSheetComponent.behavior}} · Valor: {{selectedSheetComponent.valueKind}}</small>
-        </div>
-        <div class="nexus-design-settings-grid">
-          <label class="nexus-design-field"><span>Variante</span><select data-design-component-option="{{selectedSheetComponent.id}}:variant">{{#each componentVariantChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-          <label class="nexus-design-field"><span>Tamanho</span><select data-design-component-option="{{selectedSheetComponent.id}}:size">{{#each componentSizeChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}</select></label>
-        </div>
-        <div class="nexus-design-component-code">
-          <div class="nexus-design-section-heading"><div><h4>CSS deste componente</h4><p>Use apenas :scope e os slots declarados acima. O código é validado e não pode executar JavaScript.</p></div></div>
-          <textarea rows="12" spellcheck="false" autocomplete="off" data-design-component-css="{{selectedSheetComponent.id}}" aria-label="CSS personalizado para {{selectedSheetComponent.label}}">{{selectedComponentCss}}</textarea>
-          <p class="nexus-design-css-error" data-design-component-css-error="{{selectedSheetComponent.id}}" aria-live="polite">:scope { ... } estiliza o componente; :slot(nome) { ... } estiliza uma parte interna.</p>
-          <pre class="nexus-design-css-example"><code>:scope {
-  background-color: #26384b;
-  border-radius: 8px;
-}
-:slot(label) {
-  color: #ffffff;
-}
-:scope:state(checked) {
-  background-color: #315b7d;
-}</code></pre>
-        </div>
-      </section>
+      
 
       <section class="nexus-design-studio-section" id="nexus-design-typography" data-design-section-panel="typography" role="region" hidden>
         <div class="nexus-design-section-heading"><div><h3>Tipografia</h3><p>Controle a família tipográfica e a hierarquia de leitura.</p></div></div>
@@ -250,6 +226,23 @@
       <section class="nexus-design-studio-section" id="nexus-design-advanced" data-design-section-panel="advanced" role="region" hidden>
 <div class="nexus-design-section-heading"><div><h3>Personalização avançada por CSS</h3><p>Edite cada categoria com regras escopadas. A prévia atualiza ao digitar; salvar o perfil persiste as alterações.</p></div></div>
 <div class="nexus-design-css-guidance"><strong>Como funciona</strong><p>Use <code>:scope</code>, <code>:scope:hover</code> e <code>:scope:focus-visible</code>. Há suporte a sombras, transformações, transições e animações NEXUS.</p><small>Seletores globais, URLs externas, imports e código executável são bloqueados. O CSS fica limitado à categoria escolhida.</small></div>
+        <div class="nexus-design-component-code">
+          <div class="nexus-design-section-heading"><div><h4>CSS do componente selecionado</h4><p>Personaliza apenas o componente escolhido à esquerda. Use :scope e os slots declarados; o código é validado e não executa JavaScript.</p></div></div>
+          <textarea rows="12" spellcheck="false" autocomplete="off" data-design-component-css="{{selectedSheetComponent.id}}" aria-label="CSS personalizado para {{selectedSheetComponent.label}}">{{selectedComponentCss}}</textarea>
+          <p class="nexus-design-css-error" data-design-component-css-error="{{selectedSheetComponent.id}}" aria-live="polite">:scope { ... } estiliza o componente; :slot(nome) { ... } estiliza uma parte interna.</p>
+          <pre class="nexus-design-css-example"><code>:scope {
+  background-color: #26384b;
+  border-radius: 8px;
+}
+:slot(label) {
+  color: #ffffff;
+}
+:scope:state(checked) {
+  background-color: #315b7d;
+}</code></pre>
+        </div>
+ 
+
 <div class="nexus-design-css-editors">{{#each componentStyleCategories}}<details class="nexus-design-css-editor"><summary><strong>{{label}}</strong><span>CSS personalizado</span></summary><label><span>Regras CSS para {{label}}</span><textarea rows="9" spellcheck="false" autocomplete="off" data-design-css-path="{{key}}" aria-label="CSS avançado para {{label}}">{{customCss}}</textarea></label><p class="nexus-design-css-error" data-design-css-error="{{key}}" aria-live="polite">Use :scope { ... } para definir o estilo base.</p></details>{{/each}}</div>
 <pre class="nexus-design-css-example"><code>:scope {
   box-shadow: 0 4px 16px #0005;
@@ -288,7 +281,6 @@
       <nav class="nexus-design-customization-nav" aria-label="Tipos de personalização">
         <button type="button" data-design-customization="palette" class="is-active" aria-pressed="true"><i class="fa-solid fa-swatchbook"></i><span>Temas e cores</span></button>
         <button type="button" data-design-customization="components" aria-pressed="false"><i class="fa-solid fa-shapes"></i><span>Estilos</span></button>
-        <button type="button" data-design-customization="component-library" aria-pressed="false"><i class="fa-solid fa-cubes"></i><span>Biblioteca UI</span></button>
         <button type="button" data-design-customization="typography" aria-pressed="false"><i class="fa-solid fa-font"></i><span>Tipografia</span></button>
         <button type="button" data-design-customization="layout" aria-pressed="false"><i class="fa-solid fa-ruler-combined"></i><span>Layout</span></button>
         <button type="button" data-design-customization="accessibility" aria-pressed="false"><i class="fa-solid fa-universal-access"></i><span>Acessibilidade</span></button>
