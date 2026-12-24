@@ -43,9 +43,9 @@ async function persistComponentField(sheet, id, field, value) {
   else return false;
 
   component.ui = normalized;
+  sheet._currentLayout = layout;
   const history = sheet._captureHistory();
   await sheet._writeLayouts(layouts, active, { render: false, history });
-  sheet._currentLayout = layout;
   return true;
 }
 
@@ -106,17 +106,30 @@ function renderControl(sheet, component, card, content, documentRef) {
     label.className = "nexus-sheet-ui-inline" + (component.type === "switch" ? " is-switch" : "");
     const input = documentRef.createElement("input");
     input.type = "checkbox";
-    input.className = "nexus-sheet-ui-control";
+    input.className = "nexus-sheet-ui-native-control";
     input.dataset.sheetUiControl = "value";
     input.checked = value === true;
     input.disabled = disabled;
     if (component.type === "switch") input.setAttribute("role", "switch");
     input.setAttribute("aria-label", labelText);
     input.addEventListener("pointerdown", event => event.stopPropagation());
+    const indicator = documentRef.createElement("span");
+    const state = disabled ? "disabled" : (input.checked ? "checked" : "unchecked");
+    if (component.type === "switch") {
+      const thumb = documentRef.createElement("span");
+      indicator.className = "nexus-sheet-ui-switch-track";
+      thumb.className = "nexus-sheet-ui-switch-thumb";
+      applySlot(indicator, "track", ui, state);
+      applySlot(thumb, "thumb", ui, state);
+      indicator.append(thumb);
+    } else {
+      indicator.className = "nexus-sheet-ui-checkbox-indicator";
+      applySlot(indicator, "indicator", ui, state);
+    }
     const labelTextNode = createLabel(documentRef, labelText);
-    applySlot(input, "control", ui, disabled ? "disabled" : (input.checked ? "checked" : "unchecked"));
+    applySlot(input, "control", ui, state);
     applySlot(labelTextNode, "label", ui);
-    label.append(input, labelTextNode);
+    label.append(input, indicator, labelTextNode);
     content.append(label);
     return;
   }
@@ -156,7 +169,7 @@ function renderControl(sheet, component, card, content, documentRef) {
   if (component.type === "accordion") {
     const details = documentRef.createElement("details");
     details.className = "nexus-sheet-ui-accordion";
-    details.open = component.ui?.expanded === true || props.initiallyExpanded === true;
+    details.open = Object.hasOwn(component.ui ?? {}, "expanded") ? component.ui.expanded === true : props.initiallyExpanded === true;
     applySlot(details, "item", ui, details.open ? "expanded" : "collapsed");
     const summary = documentRef.createElement("summary");
     const title = createLabel(documentRef, labelText);
