@@ -131,7 +131,7 @@ export function buildSheetUIComponentCss(componentStyles = {}, componentOptions 
   const output = [];
   for (const [type, source] of Object.entries(componentStyles ?? {})) {
     const definition = getSheetUIComponent(type);
-    if (!definition) continue;
+    if (!definition || definition.renderer !== "catalog") continue;
     const validated = parseSheetComponentCss(type, source);
     if (!validated.valid || !validated.css) continue;
     const root = ':is(html.nexus-design-system .nexus-design-surface .nexus-sheet,html.nexus-design-system .nexus-design-studio.nexus-design-surface) .nexus-ui-component[data-nexus-ui-type="' + type + '"]';
