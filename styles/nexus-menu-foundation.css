@@ -349,11 +349,11 @@ html.nexus-design-system .nexus-design-customization-nav button.is-active{backgr
 html.nexus-design-system .nexus-design-studio-editor{display:grid;grid-template-rows:auto minmax(0,1fr);min-width:0;min-height:0;overflow:hidden;padding:0 20px 18px}
 html.nexus-design-system .nexus-design-studio-editor>[data-design-section-panel]{display:none}
 html.nexus-design-system .nexus-design-studio-editor>[data-design-section-panel].is-current{display:block}
-html.nexus-design-system .nexus-design-live-preview{min-width:0;padding:16px 0 14px;border-bottom:1px solid var(--nexus-menu-divider)}
+html.nexus-design-system .nexus-design-live-preview{min-width:0;max-height:260px;overflow:auto;padding:16px 0 14px;border-bottom:1px solid var(--nexus-menu-divider)}
 html.nexus-design-system .nexus-design-live-preview-heading{display:flex;align-items:baseline;gap:10px;margin-bottom:10px;color:var(--nexus-panel-text)}
 html.nexus-design-system .nexus-design-live-preview-heading strong{font-size:13px;font-weight:650}
 html.nexus-design-system .nexus-design-live-preview-heading span{font-size:12px;color:var(--nexus-panel-muted)}
-html.nexus-design-system .nexus-design-live-preview .nexus-design-component-preview{margin:0;min-height:100px}
+html.nexus-design-system .nexus-design-live-preview .nexus-design-component-preview{display:grid;gap:10px;margin:0;min-height:100px;padding:0;border:0;border-radius:0;background:transparent}
 html.nexus-design-system .nexus-design-studio-editor>[data-design-section-panel].is-current{min-height:0;overflow:auto;padding-top:16px}
 
 html.nexus-design-system .nexus-design-global-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
