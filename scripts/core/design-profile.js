@@ -102,6 +102,22 @@ export function createDefaultDesignProfile(themeId = DEFAULT_DESIGN_THEME) {
   };
 }
 
+/**
+ * Applies a preset to the whole appearance profile.
+ * Component-specific variants and CSS are explicit exceptions and can be preserved.
+ */
+export function applyDesignPreset(raw, themeId, { preserveComponentOverrides = true } = {}) {
+  const current = normalizeDesignProfile(raw);
+  const next = createDefaultDesignProfile(themeId);
+  next.id = current.id;
+  next.name = current.name;
+  if (preserveComponentOverrides) {
+    next.componentOptions = current.componentOptions;
+    next.componentStyles = current.componentStyles;
+  }
+  return normalizeDesignProfile(next);
+}
+
 export function normalizeDesignProfile(raw, { fallbackPreset = DEFAULT_DESIGN_THEME } = {}) {
   const source = isRecord(raw) ? raw : {};
   const preset = Object.hasOwn(DESIGN_THEME_CHOICES, source.preset) ? source.preset : fallbackPreset;
