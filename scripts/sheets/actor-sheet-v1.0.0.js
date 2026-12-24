@@ -1059,8 +1059,11 @@ export class NexusActorSheet extends NexusActorSheetBase {
       if (!component) return;
       const control = component.querySelector("input,textarea,select");
       if (!control) { component.dataset.state = "idle"; return; }
-      if (control.type === "checkbox" || control.type === "radio") component.dataset.state = control.checked ? "checked" : "unchecked";
-      else component.dataset.state = String(control.value ?? "").length ? "selected" : "empty";
+      const state = control.type === "checkbox" || control.type === "radio"
+        ? (control.checked ? "checked" : "unchecked")
+        : (String(control.value ?? "").length ? "selected" : "empty");
+      component.dataset.state = state;
+      if (control.dataset?.nexusUiSlot) control.dataset.state = state;
     };
     form.querySelectorAll(".nexus-ui-component[data-nexus-ui-type]").forEach(syncComponentState);
     const updateComponentState = event => syncComponentState(event.target?.closest?.(".nexus-ui-component[data-nexus-ui-type]"));
