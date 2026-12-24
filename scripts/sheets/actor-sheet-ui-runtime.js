@@ -136,13 +136,31 @@ function renderCatalogControl(sheet, component, content, doc, ui, props, value, 
       group.setAttribute("role", type === "radio" ? "radiogroup" : "group");
       group.dataset.orientation = props.orientation || "vertical";
       for (const option of options) {
-        const row = createUiNode(doc, "label", "nexus-sheet-ui-choice");
+        const row = createUiNode(doc, "label", type === "switch-group" ? "nexus-sheet-ui-choice is-switch" : "nexus-sheet-ui-choice");
         const input = doc.createElement("input");
         input.type = type === "radio" ? "radio" : "checkbox";
         input.name = "nexus-ui-" + component.id; input.value = option.value;
         input.checked = type === "radio" ? String(value ?? "") === option.value : Array.isArray(value) && value.includes(option.value);
         input.disabled = disabled || option.disabled === true; input.dataset.sheetUiControl = "value";
-        row.append(input, createUiNode(doc, "span", "nexus-sheet-ui-label", option.label)); group.append(row);
+        const definition = getSheetUIComponent(type);
+        if (definition.slots.includes("item")) applySlot(row, "item", ui);
+        if (definition.slots.includes("control")) applySlot(input, "control", ui, input.checked ? "checked" : "unchecked");
+        if (type === "switch-group") {
+          input.className = "nexus-sheet-ui-native-control";
+          const track = createUiNode(doc, "span", "nexus-sheet-ui-switch-track");
+          const thumb = createUiNode(doc, "span", "nexus-sheet-ui-switch-thumb");
+          applySlot(track, "track", ui, input.checked ? "checked" : "unchecked");
+          applySlot(thumb, "thumb", ui, input.checked ? "checked" : "unchecked");
+          track.append(thumb); row.append(input, track);
+        } else {
+          const indicator = createUiNode(doc, "span", "nexus-sheet-ui-choice-indicator");
+          if (definition.slots.includes("indicator")) applySlot(indicator, "indicator", ui, input.checked ? "checked" : "unchecked");
+          row.append(input, indicator);
+        }
+        const text = createUiNode(doc, "span", "nexus-sheet-ui-label", option.label);
+        if (definition.slots.includes("item-label")) applySlot(text, "item-label", ui);
+        else if (definition.slots.includes("label")) applySlot(text, "label", ui);
+        row.append(text); group.append(row);
       }
       wrap.append(group);
     } else {
@@ -174,6 +192,8 @@ function renderCatalogControl(sheet, component, content, doc, ui, props, value, 
       const button = createUiNode(doc, "button", "nexus-sheet-ui-button", option.label);
       button.type = "button"; button.disabled = disabled || option.disabled === true;
       button.setAttribute("aria-pressed", String(String(value ?? "") === option.value));
+      const definition = getSheetUIComponent(type);
+      if (definition.slots.includes("item")) applySlot(button, "item", ui);
       button.addEventListener("click", event => { event.stopPropagation(); if (!button.disabled) void persistComponentField(sheet, component.id, "value", option.value); });
       group.append(button);
     }
