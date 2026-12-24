@@ -49,6 +49,7 @@ assert.match(studio, /action === "export-theme-css"/);
 assert.match(system, /buildSheetUIComponentCss\(resolved\.profile\.componentStyles, resolved\.profile\.componentOptions\)/);
 assert.match(styles, /data-variant="outlined"/);
 assert.match(styles, /data-size="large"/);
+assert.doesNotMatch(styles, /nexus-design-component-library|nexus-design-component-summary|nexus-design-preview-components|nexus-design-studio-nav/, "The old gallery and horizontal tab styles must not remain in the active design system.");
 assert.ok(manifest.styles.at(-1) === "styles/nexus-actor-sheet-quality.css");
 assert.match(menuFoundation, /--nexus-menu-control-height: clamp\(28px, var\(--nexus-control-height, 34px\), 44px\)/);
 assert.match(menuFoundation, /--nexus-menu-tab-height: 38px/);
