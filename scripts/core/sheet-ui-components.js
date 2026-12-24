@@ -153,7 +153,7 @@ export const SHEET_UI_COMPONENTS = Object.freeze({
   spinner: define("spinner", "Carregamento", "feedback", "status", ["root", "indicator", "label"], {
     props: { label: { type: "string", default: "Carregando…" } }
   }),
-  skeleton: define("skeleton", "Esqueleto", "feedback", "static", ["root"], {
+  skeleton: define("skeleton", "Esqueleto", "feedback", "static", ["root", "shape", "line"], {
     props: { shape: { type: "enum", values: ["text", "rectangle", "circle"], default: "text" }, lines: { type: "number", min: 1, max: 8, default: 2 } }
   }),
   tooltip: define("tooltip", "Dica flutuante", "overlays", "tooltip", ["root", "trigger", "content", "arrow"], {
