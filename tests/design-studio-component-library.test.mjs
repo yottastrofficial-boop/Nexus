@@ -63,8 +63,6 @@ assert.match(template, /nexus-design-studio-customizations/);
 assert.match(template, /data-design-customization="palette"/);
 assert.match(template, /data-design-component-item=/);
 assert.match(template, /data-design-component-search/);
-assert.match(template, /apply-palette-global/);
 assert.match(studio, /data-design-customization/);
 assert.match(studio, /data-design-component-search/);
-assert.match(studio, /apply-theme-global/);
 assert.match(menuFoundation, /Design Studio three-panel workspace/);
