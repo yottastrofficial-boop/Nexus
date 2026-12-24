@@ -139,7 +139,7 @@ assert.doesNotMatch(built, /body\s*\{/);
 const instanceComponents = [{
   id: "checkbox_1",
   type: "checkbox",
-  ui: { appearance: { customCss: ":scope:variant(outlined) { border-radius: 8px; }\\n:slot(indicator):state(checked) { color: #ffffff; }" } }
+  ui: { appearance: { customCss: ":scope:variant(outlined) { border-radius: 8px; }\n:slot(indicator):state(checked) { color: #ffffff; }" } }
 }];
 const instanceCss = buildSheetUIInstanceCss(instanceComponents, "sheet-test");
 assert.match(instanceCss, /data-nexus-sheet-ui-scope="sheet-test".*data-id="checkbox_1".*data-variant="outlined"/);
@@ -156,7 +156,7 @@ const root = {
 };
 refreshSheetUIInstanceStyles({ _currentLayout: { components: instanceComponents } }, root);
 assert.ok(injectedStyle);
-assert.match(injectedStyle.textContent, /data-nexus-sheet-ui-scope="nexus-sheet-\\d+"/);
+assert.match(injectedStyle.textContent, /data-nexus-sheet-ui-scope="nexus-sheet-\d+"/);
 assert.match(injectedStyle.textContent, /checkbox_1/);
 refreshSheetUIInstanceStyles({ _currentLayout: { components: [] } }, root);
 assert.equal(injectedStyle, null);
