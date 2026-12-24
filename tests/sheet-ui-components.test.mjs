@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   SHEET_UI_COMPONENTS,
   SHEET_UI_COMPONENT_CATEGORIES,
@@ -136,3 +137,6 @@ assert.doesNotMatch(built, /data-nexus-ui-type="text-field"|data-nexus-ui-type="
 assert.doesNotMatch(built, /body\s*\{/);
 
 console.log("NEXUS sheet UI component catalog and scoped CSS contracts: OK");
+
+const actorSheetSource = readFileSync(new URL("../scripts/sheets/actor-sheet-v1.0.0.js", import.meta.url), "utf8");
+assert.match(actorSheetSource, /new Set\(SHEET_UI_COMPONENT_RUNTIME_TYPES\)/);
