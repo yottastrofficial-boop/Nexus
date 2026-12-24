@@ -1,0 +1,153 @@
+/*
+ * NEXUS Desktop Environment — Linux-inspired window chrome.
+ *
+ * This layer deliberately styles only NEXUS editor windows. It does not
+ * replace Foundry ApplicationV2, the actor sheet, Canvas, or Library.
+ *
+ * Profiles are opt-in through:
+ *   document.documentElement.dataset.nexusDesktopProfile
+ * Supported values: plasma, gnome, cinnamon, xfce, tiling.
+ */
+:root {
+  --nexus-desktop-titlebar-height: 38px;
+  --nexus-desktop-window-radius: 8px;
+  --nexus-desktop-window-border: color-mix(in srgb, var(--nexus-panel-text, #e7edf5) 17%, transparent);
+  --nexus-desktop-window-shadow: 0 12px 34px rgb(0 0 0 / 28%);
+  --nexus-desktop-titlebar-bg: var(--nexus-panel-surface, #202d3d);
+  --nexus-desktop-window-bg: var(--nexus-panel-bg, #172332);
+}
+
+/* Shared desktop window foundation. */
+html[data-nexus-desktop-profile] :is(.nexus-panel-window, .nexus-design-studio) {
+  box-sizing: border-box;
+  border: 1px solid var(--nexus-desktop-window-border);
+  border-radius: var(--nexus-desktop-window-radius);
+  background: var(--nexus-desktop-window-bg);
+  box-shadow: var(--nexus-desktop-window-shadow);
+  overflow: clip;
+}
+
+html[data-nexus-desktop-profile] :is(.nexus-panel-window, .nexus-design-studio) .window-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--nexus-desktop-titlebar-height);
+  height: var(--nexus-desktop-titlebar-height);
+  padding-inline: 10px;
+  border: 0;
+  border-bottom: 1px solid var(--nexus-desktop-window-border);
+  border-radius: 0;
+  background: var(--nexus-desktop-titlebar-bg);
+  cursor: grab;
+  user-select: none;
+}
+
+html[data-nexus-desktop-profile] :is(.nexus-panel-window, .nexus-design-studio) .window-header:active {
+  cursor: grabbing;
+}
+
+html[data-nexus-desktop-profile] :is(.nexus-panel-window, .nexus-design-studio) .window-title {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: .01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+html[data-nexus-desktop-profile] :is(.nexus-panel-window, .nexus-design-studio) .window-header .header-control,
+html[data-nexus-desktop-profile] :is(.nexus-panel-window, .nexus-design-studio) .window-header button {
+  min-width: 25px;
+  min-height: 25px;
+  padding: 3px 6px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  box-shadow: none;
+}
+
+html[data-nexus-desktop-profile] :is(.nexus-panel-window, .nexus-design-studio) .window-header :is(.header-control, button):hover {
+  background: color-mix(in srgb, var(--nexus-panel-text, white) 12%, transparent);
+}
+
+/* KDE Plasma: conventional independent windows, visible titlebar and controls. */
+html[data-nexus-desktop-profile="plasma"] {
+  --nexus-desktop-titlebar-height: 38px;
+  --nexus-desktop-window-radius: 7px;
+  --nexus-desktop-window-shadow: 0 14px 38px rgb(0 0 0 / 34%);
+}
+html[data-nexus-desktop-profile="plasma"] :is(.nexus-panel-window, .nexus-design-studio) .window-header {
+  background: color-mix(in srgb, var(--nexus-panel-surface, #26384b) 90%, #527eaa);
+}
+
+/* GNOME: restrained chrome, softer corners and centered title. */
+html[data-nexus-desktop-profile="gnome"] {
+  --nexus-desktop-titlebar-height: 44px;
+  --nexus-desktop-window-radius: 11px;
+  --nexus-desktop-window-shadow: 0 18px 48px rgb(0 0 0 / 32%);
+}
+html[data-nexus-desktop-profile="gnome"] :is(.nexus-panel-window, .nexus-design-studio) .window-header {
+  justify-content: center;
+  position: relative;
+}
+html[data-nexus-desktop-profile="gnome"] :is(.nexus-panel-window, .nexus-design-studio) .window-title {
+  text-align: center;
+}
+html[data-nexus-desktop-profile="gnome"] :is(.nexus-panel-window, .nexus-design-studio) .window-header .header-control:first-child {
+  margin-right: auto;
+}
+
+/* Cinnamon: traditional desktop titlebar and compact, explicit controls. */
+html[data-nexus-desktop-profile="cinnamon"] {
+  --nexus-desktop-titlebar-height: 36px;
+  --nexus-desktop-window-radius: 5px;
+  --nexus-desktop-window-shadow: 0 8px 24px rgb(0 0 0 / 30%);
+}
+html[data-nexus-desktop-profile="cinnamon"] :is(.nexus-panel-window, .nexus-design-studio) .window-header {
+  background: var(--nexus-panel-surface, #202d3d);
+  border-bottom-width: 2px;
+}
+html[data-nexus-desktop-profile="cinnamon"] :is(.nexus-panel-window, .nexus-design-studio) .window-title {
+  font-weight: 700;
+}
+
+/* XFCE: flatter, dense and low-decoration. */
+html[data-nexus-desktop-profile="xfce"] {
+  --nexus-desktop-titlebar-height: 32px;
+  --nexus-desktop-window-radius: 3px;
+  --nexus-desktop-window-shadow: 0 5px 18px rgb(0 0 0 / 24%);
+}
+html[data-nexus-desktop-profile="xfce"] :is(.nexus-panel-window, .nexus-design-studio) {
+  border-radius: 3px;
+}
+html[data-nexus-desktop-profile="xfce"] :is(.nexus-panel-window, .nexus-design-studio) .window-header {
+  padding-inline: 8px;
+}
+html[data-nexus-desktop-profile="xfce"] :is(.nexus-panel-window, .nexus-design-studio) .window-title {
+  font-size: 11px;
+}
+
+/* Tiling: application windows become flush panes inside a future workspace grid.
+   The grid host is supplied by the workspace adapter, not by this stylesheet. */
+html[data-nexus-desktop-profile="tiling"] {
+  --nexus-desktop-titlebar-height: 30px;
+  --nexus-desktop-window-radius: 2px;
+  --nexus-desktop-window-shadow: none;
+}
+html[data-nexus-desktop-profile="tiling"] :is(.nexus-panel-window, .nexus-design-studio) {
+  border-radius: 2px;
+  box-shadow: none;
+}
+html[data-nexus-desktop-profile="tiling"] :is(.nexus-panel-window, .nexus-design-studio) .window-header {
+  padding-inline: 7px;
+}
+
+@media (max-width: 640px) {
+  html[data-nexus-desktop-profile] {
+    --nexus-desktop-titlebar-height: 36px;
+  }
+  html[data-nexus-desktop-profile="gnome"] {
+    --nexus-desktop-window-radius: 8px;
+  }
+}
