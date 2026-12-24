@@ -19,7 +19,7 @@ test("Design Studio keeps the component preview persistent while customization c
   assert.match(template, /nexus-design-live-preview/);
   assert.match(script, /this\._selectedCustomization = category\.dataset\.designCustomization/);
   assert.match(script, /panel\.dataset\.designSectionPanel === this\._selectedCustomization/);
-  assert.match(script, /this\._selectedComponentType = getSheetUIComponent/);
+  assert.ok(script.includes("this._selectedComponentType = nextType"));
   assert.doesNotMatch(template, /nexus-design-studio-preview/);
   assert.doesNotMatch(script, /\[data-design-section\]/);
 });
