@@ -118,6 +118,13 @@ export function applyDesignPreset(raw, themeId, { preserveComponentOverrides = t
   return normalizeDesignProfile(next);
 }
 
+/** Restores only the global palette to the selected preset, preserving all other profile edits. */
+export function restoreDesignPalette(raw) {
+  const current = normalizeDesignProfile(raw);
+  const defaults = createDefaultDesignProfile(current.preset);
+  return normalizeDesignProfile({ ...current, palette: defaults.palette });
+}
+
 export function normalizeDesignProfile(raw, { fallbackPreset = DEFAULT_DESIGN_THEME } = {}) {
   const source = isRecord(raw) ? raw : {};
   const preset = Object.hasOwn(DESIGN_THEME_CHOICES, source.preset) ? source.preset : fallbackPreset;
