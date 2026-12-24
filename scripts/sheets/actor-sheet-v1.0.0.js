@@ -3313,6 +3313,10 @@ export class NexusActorSheet extends NexusActorSheetBase {
     const nodes = [this.element?.querySelector(".nexus-canvas"), this.element?.querySelector(".nexus-appearance-drawer")].filter(Boolean);
     for (const node of nodes) if (cssKey) node.style.setProperty(cssKey, `${layout[key]}px`);
   }
+  async _writeSheetUIBoundValue(path, value, kind = "string") {
+    return actorPropertyWriteService.write(this.actor, path, value, kind);
+  }
+
   async _updateComponentSetting(input) {
     const ids = [...(this._selectedIds ?? [])]; if (ids.length !== 1) return;
     const layouts = await this._readLayouts(), active = this._activeLayoutId(), layout = layouts[active]; if (!layout) return;
