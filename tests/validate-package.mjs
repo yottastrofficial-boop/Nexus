@@ -652,7 +652,7 @@ assert.ok(changelog.includes(`## ${manifest.version} —`), "CHANGELOG deve pres
 assert.equal(manifest.compatibility.minimum, "14", "Versão mínima do Foundry incorreta");
 assert.match(sheetCode, /activateActorSheetListeners\(this, html/);
 assert.match(sheet, /import \{[^}]*evaluateNexusSkillFormula[^}]*\} from "\.\.\/core\/skills\.js"/, "A fórmula de perícia deve estar importada no módulo da ficha");
-assert.match(sheet, /this\._refreshBoundComponents\(\);\s*this\._activateCanvas\(\$\(form\)\);/, "O Canvas deve registrar os gatilhos automaticamente após cada renderização da ficha");
+assert.match(sheet, /this\._refreshBoundComponents\(\);\s*renderSheetUIComponents\(this, form\);\s*this\._activateCanvas\(\$\(form\)\);/, "O Canvas deve atualizar os componentes UI antes de registrar os gatilhos após cada renderização");
 assert.match(template, /data-group-parent/, "O Inspector deve expor a escolha de grupo superior");
 assert.match(template,/data-group-setting="layoutMode"/);
 assert.match(template,/data-group-setting="kind"/);
