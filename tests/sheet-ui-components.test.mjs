@@ -10,10 +10,11 @@ import {
 } from "../scripts/core/sheet-ui-components.js";
 import {
   validateSheetUIComponentCss,
-  buildSheetUIComponentCss
+  buildSheetUIComponentCss,
+  buildSheetUIInstanceCss
 } from "../scripts/core/design-custom-css.js";
 import { NEXUS_COMPONENTS } from "../scripts/core/component-types.js";
-import { normalizeSheetUIBoundPath, SHEET_UI_RUNTIME_TYPES } from "../scripts/sheets/actor-sheet-ui-runtime.js";
+import { normalizeSheetUIBoundPath, SHEET_UI_RUNTIME_TYPES, refreshSheetUIInstanceStyles } from "../scripts/sheets/actor-sheet-ui-runtime.js";
 
 assert.equal(Object.keys(SHEET_UI_COMPONENTS).length, 64, "The semantic catalog should retain all 64 definitions.");
 assert.equal(SHEET_UI_COMPONENT_RUNTIME_TYPES.length, 62, "Only the 62 independently rendered components belong to the new runtime.");
@@ -133,8 +134,32 @@ assert.match(built, /data-nexus-ui-slot="label"/);
 assert.match(built, /data-nexus-ui-slot="option"/);
 assert.doesNotMatch(built, /unknown/);
 assert.doesNotMatch(built, /data-nexus-ui-type="text-field"|data-nexus-ui-type="table"/, "Legacy renderers must not receive selectors from the new runtime.");
-assert.doesNotMatch(built, /data-nexus-ui-type="text-field"|data-nexus-ui-type="table"/, "Legacy renderers must not receive selectors from the new runtime.");
 assert.doesNotMatch(built, /body\s*\{/);
+
+const instanceComponents = [{
+  id: "checkbox_1",
+  type: "checkbox",
+  ui: { appearance: { customCss: ":scope:variant(outlined) { border-radius: 8px; }\\n:slot(indicator):state(checked) { color: #ffffff; }" } }
+}];
+const instanceCss = buildSheetUIInstanceCss(instanceComponents, "sheet-test");
+assert.match(instanceCss, /data-nexus-sheet-ui-scope="sheet-test".*data-id="checkbox_1".*data-variant="outlined"/);
+assert.match(instanceCss, /data-nexus-ui-slot="indicator".*data-state="checked"/);
+assert.equal(buildSheetUIInstanceCss([{ id: "bad", type: "text-field", ui: { appearance: { customCss: ":scope { color: #fff; }" } } }], "sheet-test"), "");
+assert.equal(buildSheetUIInstanceCss([{ id: "bad", type: "checkbox", ui: { appearance: { customCss: "body { color: red; }" } } }], "sheet-test"), "");
+
+let injectedStyle = null;
+const root = {
+  dataset: {},
+  ownerDocument: { createElement: () => ({ dataset: {}, textContent: "", remove() { injectedStyle = null; } }) },
+  querySelector: () => injectedStyle,
+  append: style => { injectedStyle = style; }
+};
+refreshSheetUIInstanceStyles({ _currentLayout: { components: instanceComponents } }, root);
+assert.ok(injectedStyle);
+assert.match(injectedStyle.textContent, /data-nexus-sheet-ui-scope="nexus-sheet-\\d+"/);
+assert.match(injectedStyle.textContent, /checkbox_1/);
+refreshSheetUIInstanceStyles({ _currentLayout: { components: [] } }, root);
+assert.equal(injectedStyle, null);
 
 console.log("NEXUS sheet UI component catalog and scoped CSS contracts: OK");
 
