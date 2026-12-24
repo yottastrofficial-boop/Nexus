@@ -100,7 +100,22 @@ function renderCatalogControl(sheet, component, content, doc, ui, props, value, 
     input.disabled = disabled; input.required = props.required === true; input.readOnly = props.readOnly === true;
     applySlot(input, "control", ui, disabled ? "disabled" : "idle");
     input.addEventListener("pointerdown", event => event.stopPropagation());
-    wrap.append(input); content.append(wrap); return true;
+    wrap.append(input);
+    if (type === "file-picker") {
+      const browse = createUiNode(doc, "button", "nexus-sheet-ui-button", "Procurar arquivo");
+      browse.type = "button"; browse.disabled = disabled;
+      browse.addEventListener("click", event => {
+        event.stopPropagation();
+        const Picker = globalThis.FilePicker;
+        if (typeof Picker !== "function") return;
+        new Picker({ type: "image", current: input.value, callback: path => {
+          input.value = String(path || "");
+          input.dispatchEvent(new Event("change", { bubbles: true }));
+        } }).render(true);
+      });
+      wrap.append(browse);
+    }
+    content.append(wrap); return true;
   }
 
   if (type === "date-range-picker") {
@@ -175,7 +190,30 @@ function renderCatalogControl(sheet, component, content, doc, ui, props, value, 
     row.append(input, track, text); content.append(row); return true;
   }
 
-  if (["accordion", "collapsible", "popover", "dropdown-menu", "dialog", "drawer", "tooltip"].includes(type)) {
+  if (type === "dialog" || type === "drawer") {
+    const trigger = createUiNode(doc, "button", "nexus-sheet-ui-button", label);
+    trigger.type = "button"; trigger.disabled = disabled;
+    const dialog = createUiNode(doc, "dialog", type === "drawer" ? "nexus-sheet-ui-dialog is-drawer" : "nexus-sheet-ui-dialog");
+    dialog.setAttribute("aria-label", label);
+    const header = createUiNode(doc, "header", "nexus-sheet-ui-dialog-header");
+    header.append(createUiNode(doc, "strong", "", label));
+    const close = createUiNode(doc, "button", "nexus-sheet-ui-button", "Fechar");
+    close.type = "button"; close.addEventListener("click", event => { event.stopPropagation(); dialog.close?.(); });
+    header.append(close);
+    const body = createUiNode(doc, "div", "nexus-sheet-ui-dialog-content", props.content || props.description || helper || "Conteúdo do diálogo.");
+    dialog.append(header, body);
+    trigger.addEventListener("click", event => {
+      event.stopPropagation();
+      if (typeof dialog.showModal === "function") dialog.showModal();
+      else dialog.setAttribute("open", "");
+    });
+    dialog.addEventListener("click", event => {
+      if (event.target === dialog) dialog.close?.();
+    });
+    content.append(trigger, dialog); return true;
+  }
+
+  if (["accordion", "collapsible", "popover", "dropdown-menu", "tooltip"].includes(type)) {
     const details = createUiNode(doc, "details", "nexus-sheet-ui-disclosure");
     details.open = Object.hasOwn(component.ui ?? {}, "expanded") ? component.ui.expanded === true : props.initiallyExpanded === true;
     const summary = createUiNode(doc, "summary", "", label);
@@ -257,7 +295,9 @@ function renderCatalogControl(sheet, component, content, doc, ui, props, value, 
       const img = doc.createElement("img"); img.src = String(props.src); img.alt = String(props.alt || label); img.loading = "lazy";
       img.style.objectFit = type === "image" ? (props.fit || "contain") : "cover"; display.replaceChildren(img);
     }
-    applySlot(display, "content", ui); content.append(display); return true;
+    const slotName = ({ badge: "label", chip: "label", alert: "description", divider: "label", typography: "text", spinner: "indicator", skeleton: "shape", card: "content", avatar: props.src ? "image" : "fallback", image: "image", statistic: "value", metric: "value", "empty-state": "description", callout: "content" })[type];
+    if (slotName) applySlot(display, slotName, ui);
+    content.append(display); return true;
   }
 
   if (["list", "tree-view", "breadcrumb", "stepper"].includes(type)) {
