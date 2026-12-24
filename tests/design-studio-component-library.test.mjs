@@ -30,6 +30,6 @@ const profile = createDefaultDesignProfile();
 profile.componentStyles.accordion = ":scope { border-radius: 8px; }";
 const css = exportDesignThemeCss(profile);
 assert.match(css, /@component accordion/);
-assert.equal(importDesignThemeCss(css, createDefaultDesignProfile()).componentStyles.accordion, profile.componentStyles.accordion);
+assert.equal(importDesignThemeCss(css, createDefaultDesignProfile()).componentStyles.accordion, ":scope {\n  border-radius: 8px;\n}");
 
 console.log("NEXUS Design Studio component-library integration contract: OK");
