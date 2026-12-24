@@ -197,7 +197,7 @@ test("design profile diagnostics calculate text contrast and imports use a versi
   assert.equal(report.checks.length, 4);
   assert.ok(report.checks.every(check => Number.isFinite(check.ratio)));
   const serialized = exportDesignProfile(dark);
-  assert.deepEqual(importDesignProfile(serialized), dark);
+  assert.deepEqual(importDesignProfile(serialized), normalizeDesignProfile(dark));
   assert.throws(() => importDesignProfile('{"format":"OTHER","profile":{}}'), /incompatível/);
   assert.throws(() => importDesignProfile(JSON.stringify({ format: "NEXUS-DESIGN/1", profile: { schemaVersion: 99 } })), /versão mais recente/);
   assert.throws(() => importDesignProfile("x".repeat(64 * 1024 + 1)), /64 KB/);
