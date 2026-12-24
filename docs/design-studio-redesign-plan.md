@@ -76,14 +76,15 @@ A seleção no painel direito muda o conjunto de controles mostrado abaixo da pr
 - Não modificar main, manifesto de release ou versão estável.
 
 ### Etapa B — Nova estrutura de três painéis
-- Reorganizar o Handlebars em painel esquerdo, centro e painel direito.
-- Introduzir estado explícito selectedComponentType e selectedCustomization.
-- Preservar as rotas de eventos existentes ou migrá-las com testes equivalentes.
-- Tornar a prévia do componente o elemento central do fluxo.
+- [x] Reorganizar o Handlebars em painel esquerdo, centro e painel direito.
+- [x] Introduzir estado explícito selectedComponentType e selectedCustomization.
+- [x] Preservar as rotas de eventos de seleção e troca de categoria.
+- [x] Tornar a prévia do componente uma região permanente do painel central, independente da categoria selecionada.
+- [ ] Validar os contratos de renderização e interação no Foundry V14.360.
 
 ### Etapa C — Editores contextuais
-- Migrar paleta, variantes/estilos, tipografia, layout, acessibilidade e preferências para o painel de edição central.
-- Exibir apenas controles relevantes à categoria selecionada.
+- [ ] Consolidar paleta, variantes/estilos, tipografia, layout, acessibilidade e preferências no fluxo central.
+- [x] Exibir apenas os controles da categoria selecionada, mantendo a prévia do componente visível.
 - Integrar editor CSS contextual com validação e atualização ao vivo.
 - Remover cartões duplicados e prévias repetidas.
 
