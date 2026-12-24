@@ -3887,6 +3887,8 @@ export class NexusActorSheet extends NexusActorSheetBase {
           const input = inspector.querySelector('[data-component-setting="' + key + '"]');
           if (input) input.checked = one.ui?.props?.[prop] === true;
         }
+        const selectableInput = inspector.querySelector('[data-component-setting="uiSelectable"]');
+        if (selectableInput) selectableInput.checked = one.ui?.props?.selectable === true;
         for (const [key, prop] of [["uiRequired", "required"], ["uiReadOnly", "readOnly"]]) {
           const input = inspector.querySelector('[data-component-setting="' + key + '"]');
           if (input) input.checked = one.ui?.props?.[prop] === true;
@@ -4039,6 +4041,7 @@ if (!hasPath) propertyValueInput.value = "";
       showUiRow("[data-sheet-ui-media-row]", ["avatar","image"].includes(one?.type));
       showUiRow("[data-sheet-ui-required-row]", ["textarea","number-field","date-picker","time-picker","date-range-picker","select","combobox","radio","checkbox-group","search-field","password-field","email-field","url-field"].includes(one?.type));
       showUiRow("[data-sheet-ui-readonly-row]", ["textarea","number-field","date-picker","time-picker","color-picker","search-field","password-field","email-field","url-field","file-picker"].includes(one?.type));
+      showUiRow("[data-sheet-ui-selectable-row]", ["list","tree-view"].includes(one?.type));
       const contentSection=inspector.querySelector("[data-inspector-content]");
       if(contentSection)contentSection.hidden=!Array.from(contentSection.children).some(child=>child.tagName!=="H4"&&!child.hidden);
     }
