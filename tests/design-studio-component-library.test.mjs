@@ -46,7 +46,7 @@ assert.match(studio, /exportDesignThemeCss/);
 assert.match(studio, /action === "import-theme"/);
 assert.match(studio, /action === "import-theme-css"/);
 assert.match(studio, /action === "export-theme-css"/);
-assert.match(system, /buildSheetUIComponentCss\(resolved\.profile\.componentStyles, resolved\.profile\.componentOptions\)/);
+assert.match(system, /buildSheetUIComponentCss\(resolved\.profile\.componentStyles\)/);
 assert.match(styles, /data-variant="outlined"/);
 assert.match(styles, /data-size="large"/);
 assert.doesNotMatch(styles, /nexus-design-component-library|nexus-design-component-summary|nexus-design-preview-components|nexus-design-studio-nav/, "The old gallery and horizontal tab styles must not remain in the active design system.");
