@@ -208,13 +208,19 @@ export function createDesignStudioApplicationClass({
       root?.addEventListener("change", event => {
         const component = event.target?.closest?.(".nexus-ui-component");
         if (!component || !root.contains(component)) return;
-        if (event.target?.type === "checkbox") component.dataset.state = event.target.checked ? "checked" : "unchecked";
-        else if (event.target?.value) component.dataset.state = "selected";
-        else component.dataset.state = "empty";
+        const state = event.target?.type === "checkbox"
+          ? (event.target.checked ? "checked" : "unchecked")
+          : (event.target?.value ? "selected" : "empty");
+        component.dataset.state = state;
+        if (event.target?.dataset?.nexusUiSlot) event.target.dataset.state = state;
       }, listenerOptions);
       root?.addEventListener("toggle", event => {
         const component = event.target?.closest?.(".nexus-ui-component");
-        if (component && root.contains(component) && component.matches("details")) component.dataset.state = component.open ? "open" : "closed";
+        if (component && root.contains(component) && component.matches("details")) {
+          const state = component.open ? "open" : "closed";
+          component.dataset.state = state;
+          component.querySelectorAll('[data-nexus-ui-slot="trigger"],[data-nexus-ui-slot="icon"]').forEach(slot => { slot.dataset.state = state; });
+        }
       }, { ...listenerOptions, capture: true });
       root?.addEventListener("input", event => this._onProfileInput(event), listenerOptions);
       root?.addEventListener("change", event => this._onProfileChange(event), listenerOptions);
