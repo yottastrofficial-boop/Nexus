@@ -13,7 +13,7 @@ const manifest = JSON.parse(readFileSync(new URL("../system.json", import.meta.u
 const sheet = readFileSync(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
 
 assert.ok(Object.keys(SHEET_UI_COMPONENTS).length >= 60);
-assert.match(template, /data-design-section="component-library"/);
+assert.match(template, /data-design-section-panel="component-library"/);
 assert.match(template, /data-design-component-select/);
 assert.match(template, /data-design-component-css=/);
 assert.match(template, /data-nexus-ui-type="checkbox"/);
@@ -66,3 +66,11 @@ assert.match(template, /data-design-component-search/);
 assert.match(studio, /data-design-customization/);
 assert.match(studio, /data-design-component-search/);
 assert.match(menuFoundation, /Design Studio three-panel workspace/);
+
+assert.match(template, /nexus-design-live-preview/);
+assert.match(template, /data-design-component-item=/);
+assert.match(template, /data-design-component-search/);
+assert.match(template, /nexus-design-component-preview/);
+assert.ok(template.indexOf('nexus-design-live-preview') < template.indexOf('data-design-section-panel="palette"'));
+assert.doesNotMatch(template, /nexus-design-studio-preview/);
+assert.match(menuFoundation, /nexus-design-live-preview/);
