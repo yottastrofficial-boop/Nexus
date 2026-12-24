@@ -112,6 +112,10 @@ export function createNexusDesktopWindowController({
   };
   const focus = instance => {
     if (!instance || instance.element?.hidden) return;
+    documentRef.querySelectorAll?.(".nexus-window-active").forEach(element => {
+      element.classList.remove("nexus-window-active");
+    });
+    instance.element?.classList?.add("nexus-window-active");
     instance.bringToFront?.();
     instance.element?.focus?.({ preventScroll: true });
   };
@@ -268,15 +272,20 @@ export function createNexusDesktopWindowController({
         if (!pointer) return;
         const moved = Math.abs(event.clientX - pointer.x) + Math.abs(event.clientY - pointer.y) > 4;
         pointer = null;
-        if (moved && String(getProfile()) === "tiling") {
-          void snapToZone(key, instance, event.clientX, event.clientY).then(snapped => {
-            if (!snapped) return saveGeometry(key, instance, { open: true, minimized: false });
-          });
-        } else void saveGeometry(key, instance, { open: true, minimized: false });
+        // Wait until Foundry's own drag handler has committed the final window
+        // position; the capture phase would otherwise persist the old bounds.
+        queueMicrotask(() => {
+          if (attached.get(key)?.element !== instance.element) return;
+          if (moved && String(getProfile()) === "tiling") {
+            void snapToZone(key, instance, event.clientX, event.clientY).then(snapped => {
+              if (!snapped) return saveGeometry(key, instance, { open: true, minimized: false });
+            });
+          } else void saveGeometry(key, instance, { open: true, minimized: false });
+        });
       }, { signal, capture: true });
       instance.element.addEventListener("pointerdown", () => {
         workspace.activateWindow?.(windowIdFor(key));
-        instance.bringToFront?.();
+        focus(instance);
       }, { signal });
       const state = getState(key);
       if (state.geometry) applyGeometry(instance, this.getGeometry(key));
