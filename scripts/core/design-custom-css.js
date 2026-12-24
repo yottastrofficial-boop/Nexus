@@ -148,6 +148,8 @@ export function buildSheetUIComponentCss(componentStyles = {}, componentOptions 
         const selected = componentOptions[type] ?? {};
         if (slotMatch[4] && (selected.variant ?? "standard") !== slotMatch[4]) continue;
         if (slotMatch[5] && (selected.size ?? "medium") !== slotMatch[5]) continue;
+        if (slotMatch[4]) target += '[data-variant="' + slotMatch[4] + '"]';
+        if (slotMatch[5]) target += '[data-size="' + slotMatch[5] + '"]';
       } else {
         const rootMatch = selector.match(/^:scope(?::(hover|focus-visible|active))?(\.is-active)?(?::state\(([a-z-]+)\))?(?::variant\((standard|outlined|filled|soft|ghost)\))?(?::size\((small|medium|large)\))?$/);
         if (rootMatch[1]) target += ":" + rootMatch[1];
@@ -156,6 +158,8 @@ export function buildSheetUIComponentCss(componentStyles = {}, componentOptions 
         const selected = componentOptions[type] ?? {};
         if (rootMatch[4] && (selected.variant ?? "standard") !== rootMatch[4]) continue;
         if (rootMatch[5] && (selected.size ?? "medium") !== rootMatch[5]) continue;
+        if (rootMatch[4]) target += '[data-variant="' + rootMatch[4] + '"]';
+        if (rootMatch[5]) target += '[data-size="' + rootMatch[5] + '"]';
       }
       output.push(target + " { " + match[2].trim().replace(/\n/g, " ") + " }");
     }
