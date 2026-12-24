@@ -1,3 +1,7 @@
+## Atualização de 2026-12-24 — build 1.0.0.264
+
+A `main` integra o ambiente desktop inspirado em Linux pela PR #317. `system.json` declara 1.0.0.264 e aponta para o asset correspondente; `manifest.json` permanece na última versão estável até o workflow validar os testes, construir o ZIP, publicar a release e confirmar o asset. A validação da PR passou com 181/181 arquivos de teste; a CI pós-merge identificou referências documentais de versão que estão sendo corrigidas antes da nova publicação. A homologação visual e funcional no Foundry VTT 14.360 continua pendente e não é substituída pela CI.
+
 ## Atualização de 2026-12-24 — build 1.0.0.263
 
 A `main` recebeu a padronização e reconstrução dos menus do Editor e do Estúdio de Aparência. `system.json` declara a build 1.0.0.263 e reserva o pacote `v1.0.0.263/nexus.zip`; `manifest.json` permanece na última versão estável publicada até que o workflow valide os testes, construa o ZIP, publique a release e confirme o asset. A primeira execução pós-merge encontrou referências documentais antigas no README, que foram atualizadas antes de repetir a validação. A homologação visual e funcional no Foundry VTT 14.360 continua pendente e não é substituída pela CI.
