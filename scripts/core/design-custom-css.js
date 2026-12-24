@@ -97,7 +97,7 @@ function parseSheetComponentCss(type, source) {
   const css = String(source ?? "");
   if (css.length > 12000) return { valid: false, css: "", error: "Limite de 12.000 caracteres por componente." };
   if (BAD.test(css)) return { valid: false, css: "", error: "URLs, imports, código executável e regras globais não são permitidos." };
-  const clean = css.replace(/\/\*[\s\S]*?\*\//g, "").trim();
+  const clean = css.trim();
   if (!clean) return { valid: true, css: "", error: "" };
   const slotNames = new Set(definition.slots);
   const re = /([^{}]+)\{([^{}]*)\}/g;
