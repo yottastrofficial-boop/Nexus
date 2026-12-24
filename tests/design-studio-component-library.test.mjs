@@ -8,6 +8,7 @@ const studio = readFileSync(new URL("../scripts/apps/design-studio.js", import.m
 const template = readFileSync(new URL("../templates/apps/design-studio.hbs", import.meta.url), "utf8");
 const system = readFileSync(new URL("../scripts/core/design-system.js", import.meta.url), "utf8");
 const styles = readFileSync(new URL("../styles/nexus-design-system.css", import.meta.url), "utf8");
+const sheet = readFileSync(new URL("../templates/actors/actor-sheet.hbs", import.meta.url), "utf8");
 
 assert.ok(Object.keys(SHEET_UI_COMPONENTS).length >= 40);
 assert.match(template, /data-design-section="component-library"/);
@@ -16,6 +17,10 @@ assert.match(template, /data-design-component-css=/);
 assert.match(template, /data-nexus-ui-type="checkbox"/);
 assert.match(template, /data-nexus-ui-type="combobox"/);
 assert.match(template, /data-nexus-ui-type="accordion"/);
+assert.match(sheet, /class="nexus-component nexus-ui-component/);
+assert.match(sheet, /data-nexus-ui-type="{{component.type}}"/);
+assert.match(sheet, /data-nexus-ui-slot="control"/);
+assert.match(sheet, /data-nexus-ui-slot="table"/);
 assert.match(studio, /validateSheetUIComponentCss/);
 assert.match(studio, /importDesignThemeCss/);
 assert.match(studio, /exportDesignThemeCss/);
