@@ -1935,3 +1935,23 @@ html.nexus-design-system :is(
 }
 .nexus-design-studio .nexus-design-css-error.is-invalid { color: #ef8d8d; }
 .nexus-design-studio .nexus-design-component-library [hidden] { display: none !important; }
+
+.nexus-design-studio .nexus-ui-component[data-variant="outlined"] {
+  background: transparent;
+  border: 1px solid var(--nexus-ui-border, #64748b);
+}
+.nexus-design-studio .nexus-ui-component[data-variant="filled"] {
+  background: var(--nexus-ui-accent, #315b7d);
+  border: 1px solid transparent;
+}
+.nexus-design-studio .nexus-ui-component[data-variant="soft"] {
+  background: color-mix(in srgb, var(--nexus-ui-accent, #78b7e8) 16%, transparent);
+  border: 1px solid transparent;
+}
+.nexus-design-studio .nexus-ui-component[data-variant="ghost"] {
+  background: transparent;
+  border-color: transparent;
+}
+.nexus-design-studio .nexus-ui-component[data-size="small"] { font-size: .875em; min-height: 28px; }
+.nexus-design-studio .nexus-ui-component[data-size="medium"] { font-size: 1em; min-height: 34px; }
+.nexus-design-studio .nexus-ui-component[data-size="large"] { font-size: 1.125em; min-height: 42px; }
