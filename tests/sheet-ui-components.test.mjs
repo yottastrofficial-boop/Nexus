@@ -18,6 +18,7 @@ for (const definition of Object.values(SHEET_UI_COMPONENTS)) {
   assert.ok(definition.label);
   assert.ok(SHEET_UI_COMPONENT_CATEGORIES[definition.category], "Unknown category: " + definition.category);
   assert.ok(definition.slots.length > 0, "Missing style slots: " + definition.id);
+  assert.ok(!definition.slots.includes("root"), "The root is styled through :scope, not an inner slot.");
   assert.ok(definition.props.size);
   assert.ok(definition.props.variant);
 }
