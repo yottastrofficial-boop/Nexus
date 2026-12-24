@@ -33,7 +33,11 @@ async function persistComponentField(sheet, id, field, value) {
       globalThis.ui?.notifications?.warn?.("O vínculo deste controle não é um caminho válido de dados do Actor.");
       return false;
     }
-    await sheet.actor.update({ ["system." + path]: value });
+    if (typeof sheet._writeSheetUIBoundValue !== "function") {
+      throw new Error("O serviço de propriedades do Actor não está disponível para este controle.");
+    }
+    const kind = component.type === "checkbox" || component.type === "switch" ? "boolean" : "string";
+    await sheet._writeSheetUIBoundValue(component.dataPath, value, kind);
     return true;
   }
 
