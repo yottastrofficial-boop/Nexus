@@ -116,6 +116,8 @@ assert.equal(validateSheetUIComponentCss("checkbox", ":scope { color: #fff !impo
 assert.equal(validateSheetUIComponentCss("checkbox", ":slot(panel) { color: #fff; }").valid, false);
 assert.equal(validateSheetUIComponentCss("checkbox", ":scope:state(execute) { color: #fff; }").valid, false);
 assert.equal(validateSheetUIComponentCss("unknown", ":scope { color: #fff; }").valid, false);
+assert.equal(validateSheetUIComponentCss("text-field", ":scope { color: #fff; }").valid, false);
+assert.equal(validateSheetUIComponentCss("table", ":scope { color: #fff; }").valid, false);
 
 const built = buildSheetUIComponentCss({
   checkbox: ":scope { background-color: #223344; } :slot(label) { color: #ffffff; }",
