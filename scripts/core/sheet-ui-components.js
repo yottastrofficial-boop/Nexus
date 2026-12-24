@@ -26,6 +26,7 @@ const options = { type: "options", default: [] };
 
 const define = (id, label, category, behavior, slots, extra = {}) => freezeDefinition({
   id, label, category, behavior,
+  renderer: extra.renderer ?? "catalog",
   valueKind: extra.valueKind ?? "none",
   supportsBinding: extra.supportsBinding ?? false,
   supportsLocalState: extra.supportsLocalState ?? false,
@@ -54,6 +55,7 @@ export const SHEET_UI_COMPONENTS = Object.freeze({
     defaults: { value: false, size: "medium" }
   }),
   "text-field": define("text-field", "Campo de texto", "inputs", "text", ["root", "label", "control", "leading-icon", "trailing-icon", "helper", "error"], {
+    renderer: "legacy",
     valueKind: "text", supportsLocalState: true, supportsBinding: true,
     props: { placeholder: { type: "string", default: "" }, maxLength: { type: "number", min: 1, max: 5000, default: 256 }, readOnly: { type: "boolean", default: false } }
   }),
@@ -135,6 +137,7 @@ export const SHEET_UI_COMPONENTS = Object.freeze({
     props: { options, selectable: { type: "boolean", default: false } }
   }),
   table: define("table", "Tabela de dados", "data", "collection", ["root", "table", "header", "row", "cell", "caption", "empty"], {
+    renderer: "legacy",
     props: { options, striped: { type: "boolean", default: false }, compact: { type: "boolean", default: false } }
   }),
   "tree-view": define("tree-view", "Árvore hierárquica", "data", "tree", ["root", "item", "branch", "label", "icon", "expander", "children"], {
@@ -291,9 +294,14 @@ export function getSheetUIComponent(type) {
   return Object.hasOwn(SHEET_UI_COMPONENTS, String(type)) ? SHEET_UI_COMPONENTS[String(type)] : null;
 }
 
-export function listSheetUIComponents({ category = "", query = "" } = {}) {
+export const SHEET_UI_COMPONENT_RUNTIME_TYPES = Object.freeze(
+  Object.values(SHEET_UI_COMPONENTS).filter(definition => definition.renderer === "catalog").map(definition => definition.id)
+);
+
+export function listSheetUIComponents({ category = "", query = "", runtimeOnly = false } = {}) {
   const normalizedQuery = String(query).trim().toLocaleLowerCase("pt-BR");
   return Object.values(SHEET_UI_COMPONENTS).filter(definition => {
+    if (runtimeOnly && definition.renderer !== "catalog") return false;
     if (category && definition.category !== category) return false;
     if (!normalizedQuery) return true;
     return (definition.label + " " + definition.id + " " + definition.description).toLocaleLowerCase("pt-BR").includes(normalizedQuery);
