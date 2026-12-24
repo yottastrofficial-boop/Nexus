@@ -568,7 +568,7 @@ export function refreshSheetUIComponents(sheet, root) {
     const component = getComponent(sheet, card.dataset.id);
     if (!component) return;
     const control = card.querySelector("[data-sheet-ui-control='value']");
-    if (!control || control === root.ownerDocument?.activeElement) return;
+    if (!control || card.contains(root.ownerDocument?.activeElement)) return;
     const value = getBoundValue(sheet, component);
     if (component.type === "date-range-picker") {
       const parts = String(value || "").split("|");
