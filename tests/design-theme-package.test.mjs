@@ -1,0 +1,78 @@
+import assert from "node:assert/strict";
+import {
+  createDefaultDesignProfile,
+  normalizeDesignProfile,
+  exportDesignTheme,
+  importDesignTheme,
+  DESIGN_PROFILE_SCHEMA_VERSION,
+  DESIGN_THEME_PACKAGE_FORMAT
+} from "../scripts/core/design-profile.js";
+import {
+  validateSheetUIComponentCss,
+  buildSheetUIComponentCss
+} from "../scripts/core/design-custom-css.js";
+
+const profile = createDefaultDesignProfile("nexus-dark");
+assert.equal(DESIGN_PROFILE_SCHEMA_VERSION, 5);
+assert.ok(profile.componentStyles.checkbox === "");
+assert.deepEqual(profile.componentOptions.checkbox, { variant: "standard", size: "medium" });
+
+profile.name = "Tema de teste externo";
+profile.componentStyles.checkbox = ":scope {\n  background-color: #26384b;\n  border-radius: 8px;\n  display: flex;\n  gap: 8px;\n}\n:slot(label) {\n  color: #ffffff;\n}\n:scope:state(checked) {\n  background-color: #315b7d;\n}\n:scope:variant(outlined) {\n  border: 1px solid #78b7e8;\n}\n:scope:size(large) {\n  min-height: 44px;\n}";
+profile.componentOptions.checkbox = { variant: "outlined", size: "large" };
+
+const packageText = exportDesignTheme(profile);
+const parsed = JSON.parse(packageText);
+assert.equal(parsed.format, DESIGN_THEME_PACKAGE_FORMAT);
+assert.equal(parsed.engine, "NEXUS-UI");
+const imported = importDesignTheme(packageText);
+assert.equal(imported.name, profile.name);
+assert.equal(imported.componentStyles.checkbox, profile.componentStyles.checkbox);
+assert.deepEqual(imported.componentOptions.checkbox, { variant: "outlined", size: "large" });
+
+const built = buildSheetUIComponentCss(imported.componentStyles);
+assert.match(built, /data-nexus-ui-type="checkbox"/);
+assert.match(built, /data-nexus-ui-slot="label"/);
+assert.match(built, /data-state="checked"/);
+assert.match(built, /data-variant="outlined"/);
+assert.match(built, /data-size="large"/);
+assert.match(built, /nexus-design-studio/);
+
+assert.equal(validateSheetUIComponentCss("checkbox", ":scope { position: fixed; }").valid, false);
+assert.equal(validateSheetUIComponentCss("checkbox", ":scope { pointer-events: none; }").valid, false);
+assert.equal(validateSheetUIComponentCss("checkbox", ":scope { background: url(https://example.com/x); }").valid, false);
+assert.equal(validateSheetUIComponentCss("checkbox", ":scope:variant(other) { color: #fff; }").valid, false);
+assert.equal(validateSheetUIComponentCss("checkbox", ":scope:size(huge) { color: #fff; }").valid, false);
+assert.throws(() => importDesignTheme(JSON.stringify({
+  format: DESIGN_THEME_PACKAGE_FORMAT,
+  engine: "NEXUS-UI",
+  engineVersion: 1,
+  profile: { ...profile, componentStyles: { checkbox: "body { color: red; }" } }
+})), /estilos recusados/);
+assert.throws(() => importDesignTheme(JSON.stringify({
+  format: DESIGN_THEME_PACKAGE_FORMAT,
+  engine: "NEXUS-UI",
+  engineVersion: 1,
+  profile: { ...profile, componentStyles: { "unknown-component": ":scope { color: red; }" } }
+})), /Componente desconhecido/);
+assert.throws(() => importDesignTheme(JSON.stringify({
+  format: DESIGN_THEME_PACKAGE_FORMAT,
+  engine: "NEXUS-UI",
+  engineVersion: 2,
+  profile
+})), /versão mais recente/);
+
+const legacy = normalizeDesignProfile({
+  schemaVersion: 4,
+  preset: "nexus-dark",
+  name: "Tema legado",
+  palette: profile.palette,
+  components: profile.components,
+  customCss: profile.customCss
+});
+assert.equal(legacy.name, "Tema legado");
+assert.equal(legacy.palette.panel, profile.palette.panel);
+assert.equal(legacy.componentStyles.checkbox, "");
+assert.equal(legacy.componentOptions.checkbox.variant, "standard");
+
+console.log("NEXUS external theme package and component styling contracts: OK");
