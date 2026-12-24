@@ -128,6 +128,7 @@ assert.match(built, /data-nexus-ui-slot="label"/);
 assert.match(built, /data-nexus-ui-slot="option"/);
 assert.doesNotMatch(built, /unknown/);
 assert.doesNotMatch(built, /data-nexus-ui-type="text-field"|data-nexus-ui-type="table"/, "Legacy renderers must not receive selectors from the new runtime.");
+assert.doesNotMatch(built, /data-nexus-ui-type="text-field"|data-nexus-ui-type="table"/, "Legacy renderers must not receive selectors from the new runtime.");
 assert.doesNotMatch(built, /body\s*\{/);
 
 console.log("NEXUS sheet UI component catalog and scoped CSS contracts: OK");
