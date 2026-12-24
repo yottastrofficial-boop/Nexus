@@ -27,7 +27,7 @@
       <div class="nexus-design-component-global"><span>Escopo global</span><strong>Todos os componentes</strong><small>Temas e cores podem ser aplicados ao perfil inteiro.</small></div>
     </aside>
     <main class="nexus-design-studio-editor">
-      <section class="nexus-design-studio-section" id="nexus-design-palette" data-design-section-panel="palette" role="region" aria-label="Temas e cores">
+      <section class="nexus-design-studio-section is-current" id="nexus-design-palette" data-design-section-panel="palette" role="region" aria-label="Temas e cores">
         <div class="nexus-design-section-heading"><div><h3>Paleta de cores</h3><p>Escolha um preset como ponto de partida e ajuste cada superfície individualmente.</p></div></div>
         <label class="nexus-design-field"><span>Nome do perfil</span><input type="text" maxlength="64" value="{{profile.name}}" data-design-path="name"></label>
         <label class="nexus-design-field nexus-design-preset">
@@ -36,8 +36,7 @@
             {{#each presetChoices}}<option value="{{value}}" {{#if selected}}selected{{/if}}>{{label}}</option>{{/each}}
           </select>
         </label>
-        <div class="nexus-design-global-actions"><button type="button" data-design-action="apply-palette-global">Aplicar paleta ao sistema inteiro</button><button type="button" data-design-action="apply-theme-global">Aplicar tema a todos os componentes</button></div>
-      <div class="nexus-design-color-grid">
+        <div class="nexus-design-color-grid">
           {{#each paletteFields}}
           <label class="nexus-design-color-field">
             <span>{{label}}</span>
