@@ -68,14 +68,11 @@ assert.match(textButtonRule, /:is\(button, \.button, \.ui-control, \.control-too
 assert.match(textButtonRule, /:not\(\[class~="fas"\]\):not\(\[class~="far"\]\)/,
   "All icon-family exclusions must remain attached to the same button element.");
 assert.match(textButtonRule, /font:\s*inherit/);
-assert.match(template, /role="tablist"/);
-assert.match(template, /data-design-section="palette"/);
-assert.match(template, /aria-selected="true" tabindex="0"/);
-assert.match(template, /aria-selected="false" tabindex="-1"/);
-assert.match(app, /event\.key === "ArrowRight"/);
-assert.match(app, /event\.key === "ArrowLeft"/);
-assert.match(app, /event\.key === "Home"/);
-assert.match(app, /event\.key === "End"/);
+assert.match(template, /data-design-customization="palette"/);
+assert.match(template, /data-design-section-panel="palette"/);
+assert.match(app, /this\._selectedCustomization/);
+assert.match(app, /data-design-component-item/);
+assert.doesNotMatch(app, /\[data-design-section\]/);
 assert.match(template, /data-design-section-panel="palette"/);
 assert.match(template, /data-design-action="save"/);
 console.log("Foundry UI, Design Studio opening and icon-font contracts passed.");
