@@ -2109,7 +2109,7 @@ html.nexus-design-system :is(
   box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%;
   color: var(--nexus-text, inherit); background: var(--nexus-input, transparent);
   border: 1px solid var(--nexus-border, currentColor); border-radius: var(--nexus-radius, 4px);
-  font: inherit; padding: 6px 8px;
+  font: inherit; padding: var(--nexus-space);
 }
 .nexus-sheet-ui-field > input[type="range"],
 .nexus-sheet-ui-field > input[type="color"] { padding: 2px; }
@@ -2124,13 +2124,13 @@ html.nexus-design-system :is(
 .nexus-sheet-ui-icon-button { width: 36px; min-width: 36px; }
 .nexus-sheet-ui-disclosure { width: 100%; min-width: 0; }
 .nexus-sheet-ui-disclosure > summary { cursor: pointer; font-weight: 600; }
-.nexus-sheet-ui-disclosure-content { padding: 8px 0 0; color: var(--nexus-muted, inherit); }
+.nexus-sheet-ui-disclosure-content { padding: var(--nexus-space) 0 0; color: var(--nexus-muted, inherit); }
 .nexus-sheet-ui-value { font-variant-numeric: tabular-nums; font-weight: 600; }
 .nexus-sheet-ui-badge,
-.nexus-sheet-ui-chip { display: inline-flex; align-items: center; width: fit-content; padding: 3px 8px; border-radius: 999px; background: var(--nexus-surface, #293747); border: 1px solid var(--nexus-border, #52647b); }
+.nexus-sheet-ui-chip { display: inline-flex; align-items: center; width: fit-content; padding: calc(var(--nexus-space) * .375) var(--nexus-space); border-radius: 999px; background: var(--nexus-surface, #293747); border: 1px solid var(--nexus-border, #52647b); }
 .nexus-sheet-ui-alert,
 .nexus-sheet-ui-callout,
-.nexus-sheet-ui-empty-state { display: grid; gap: 6px; padding: 9px 11px; border-inline-start: 3px solid var(--nexus-accent, #78b7e8); background: var(--nexus-surface, #293747); }
+.nexus-sheet-ui-empty-state { display: grid; gap: 6px; padding: calc(var(--nexus-space) * 1.125) calc(var(--nexus-space) * 1.375); border-inline-start: 3px solid var(--nexus-accent, #78b7e8); background: var(--nexus-surface, #293747); }
 .nexus-sheet-ui-alert[data-severity="warning"],
 .nexus-sheet-ui-callout[data-severity="warning"] { border-inline-start-color: #d8a34b; }
 .nexus-sheet-ui-alert[data-severity="danger"],
@@ -2146,17 +2146,17 @@ html.nexus-design-system :is(
 .nexus-sheet-ui-skeleton { width: 100%; min-height: 22px; border-radius: 4px; background: linear-gradient(90deg, var(--nexus-surface, #293747), var(--nexus-border, #52647b), var(--nexus-surface, #293747)); background-size: 200% 100%; animation: nexus-ui-shimmer 1.3s ease-in-out infinite; }
 .nexus-sheet-ui-skeleton[data-shape="circle"] { width: 44px; min-height: 44px; border-radius: 50%; }
 @keyframes nexus-ui-shimmer { to { background-position: -200% 0; } }
-.nexus-sheet-ui-card { display: grid; gap: 7px; width: 100%; padding: 9px; border: 1px solid var(--nexus-border, #52647b); border-radius: var(--nexus-radius, 4px); background: var(--nexus-surface, #293747); }
+.nexus-sheet-ui-card { display: grid; gap: 7px; width: 100%; padding: calc(var(--nexus-space) * 1.125); border: 1px solid var(--nexus-border, #52647b); border-radius: var(--nexus-radius, 4px); background: var(--nexus-surface, #293747); }
 .nexus-sheet-ui-list { display: grid; gap: 5px; margin: 0; padding-inline-start: 18px; }
 .nexus-sheet-ui-list-item { display: flex; flex-direction: column; gap: 3px; padding: 4px 0; }
 .nexus-sheet-ui-list-item small { color: var(--nexus-muted, #a8b4c2); }
 .nexus-sheet-ui-tabs { display: grid; gap: 8px; width: 100%; }
 .nexus-sheet-ui-tab[aria-selected="true"] { border-color: var(--nexus-accent, #78b7e8); color: var(--nexus-text, inherit); }
-.nexus-sheet-ui-tab-panel { min-height: 24px; padding: 6px 0; }
+.nexus-sheet-ui-tab-panel { min-height: 24px; padding: calc(var(--nexus-space) * .75) 0; }
 .nexus-sheet-ui-key-value { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 5px 10px; margin: 0; }
 .nexus-sheet-ui-key-value dt { color: var(--nexus-muted, #a8b4c2); }
 .nexus-sheet-ui-key-value dd { margin: 0; text-align: end; overflow-wrap: anywhere; }
-.nexus-sheet-ui-code { width: 100%; max-height: 100%; overflow: auto; margin: 0; padding: 8px; background: var(--nexus-surface, #202d3d); border-radius: 4px; white-space: pre-wrap; }
+.nexus-sheet-ui-code { width: 100%; max-height: 100%; overflow: auto; margin: 0; padding: var(--nexus-space); background: var(--nexus-surface, #202d3d); border-radius: 4px; white-space: pre-wrap; }
 .nexus-sheet-ui-date-range { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .nexus-sheet-ui-carousel { display: grid; gap: 8px; width: 100%; }
 .nexus-sheet-ui-carousel-item { min-height: 44px; display: grid; place-items: center; }
