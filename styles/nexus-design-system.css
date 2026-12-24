@@ -1872,7 +1872,7 @@ html.nexus-design-system :is(
 .nexus-design-studio .nexus-design-component-summary {
   display: grid;
   gap: 4px;
-  padding: 10px 0;
+  padding: var(--nexus-space, 8px) 0;
   border-block: 1px solid var(--nexus-ui-border, #465466);
 }
 .nexus-design-studio .nexus-design-component-summary strong { color: var(--nexus-ui-text, #edf2f7); }
@@ -1881,7 +1881,7 @@ html.nexus-design-system :is(
 .nexus-design-studio .nexus-design-component-preview {
   display: grid;
   gap: 10px;
-  padding: 12px;
+  padding: var(--nexus-space, 8px);
   background: var(--nexus-ui-surface, #202d3d);
   border: 1px solid var(--nexus-ui-border, #465466);
   border-radius: var(--nexus-radius-md, 8px);
@@ -1920,7 +1920,7 @@ html.nexus-design-system :is(
   gap: 12px;
 }
 .nexus-design-studio details.nexus-ui-component [data-nexus-ui-slot="content"] {
-  padding-block: 10px 2px;
+  padding-block: var(--nexus-space, 8px) 2px;
 }
 .nexus-design-studio .nexus-design-component-code {
   display: grid;
