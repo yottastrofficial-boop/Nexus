@@ -102,9 +102,20 @@ function renderCatalogControl(sheet, component, content, doc, ui, props, value, 
     wrap.append(input); content.append(wrap); return true;
   }
 
-  if (["select", "multi-select", "radio", "checkbox-group"].includes(type)) {
+  if (type === "date-range-picker") {
+    const parts = String(value || "").split("|");
+    const range = createUiNode(doc, "div", "nexus-sheet-ui-date-range");
+    for (const [index, part] of ["start", "end"].entries()) {
+      const input = doc.createElement("input"); input.type = "date"; input.dataset.sheetUiControl = "value";
+      input.dataset.rangePart = part; input.value = parts[index] || ""; input.disabled = disabled;
+      applySlot(input, "control", ui); range.append(input);
+    }
+    wrap.append(range); content.append(wrap); return true;
+  }
+
+  if (["select", "multi-select", "radio", "checkbox-group", "switch-group"].includes(type)) {
     const options = props.options || [];
-    if (type === "radio" || type === "checkbox-group") {
+    if (type === "radio" || type === "checkbox-group" || type === "switch-group") {
       const group = createUiNode(doc, "div", "nexus-sheet-ui-choice-group");
       group.setAttribute("role", type === "radio" ? "radiogroup" : "group");
       group.dataset.orientation = props.orientation || "vertical";
@@ -406,7 +417,13 @@ export function renderSheetUIComponents(sheet, root) {
     const component = getComponent(sheet, card?.dataset.id);
     if (!component) return;
     let value;
-    if (control.type === "checkbox") value = control.checked;
+    if (component.type === "date-range-picker") {
+      const start = card.querySelector('[data-range-part="start"]')?.value ?? "";
+      const end = card.querySelector('[data-range-part="end"]')?.value ?? "";
+      value = start + "|" + end;
+    } else if (component.type === "checkbox-group" || component.type === "switch-group") {
+      value = [...card.querySelectorAll("input[type='checkbox'][data-sheet-ui-control='value']:checked")].map(input => input.value);
+    } else if (control.type === "checkbox") value = control.checked;
     else if (control.multiple) value = [...control.selectedOptions].map(option => option.value);
     else if (control.type === "number" || control.type === "range") value = Number(control.value);
     else value = String(control.value ?? "");
